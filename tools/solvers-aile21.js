@@ -95,4 +95,39 @@ S["fiz10-kaldirma-seviye-ters-orta"] = (s) => {
   return s.m / (s.A * s.dh);
 };
 
+// ---------- manyetizma kolay: SI birimlerinde vektörel toplam (μ₀ = 4π·10⁻⁷), sonuç μT ya da oran ----------
+const MU0 = 4 * Math.PI * 1e-7;
+// sayfaya dik tel (x0, y0) [m], akım I (+: sayfadan dışarı); (x, y) noktasındaki alan vektörü (sayfa düzleminde), T
+const dikAlan = (x0, y0, I, x, y) => { const dx = x - x0, dy = y - y0, r2 = dx * dx + dy * dy, k = MU0 * I / (2 * Math.PI * r2); return [-k * dy, k * dx]; };
+const topla = (...vs) => vs.reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]);
+const buyukluk = (v) => Math.hypot(v[0], v[1]);
+const telB = (I, r) => MU0 * I / (2 * Math.PI * r);        // tek düz tel, T
+const bobinB = (N, I, L) => MU0 * N * I / L;                // uzun bobin, T (L m)
+S["fiz10-manyetizma-iki-tel-net-kolay"] = (s) => {
+  const k = s.kurgu, cm = 0.01;
+  if (k === 1) return buyukluk(topla(dikAlan(0, 0, s.I1, s.d * cm / 2, 0), dikAlan(s.d * cm, 0, -s.I2, s.d * cm / 2, 0))) * 1e6;
+  if (k === 2) return buyukluk(topla(dikAlan(0, 0, s.I1, s.d * cm / 2, 0), dikAlan(s.d * cm, 0, s.I2, s.d * cm / 2, 0))) * 1e6;
+  if (k === 3) { const x = (0.5 + s.r) * cm; return buyukluk(topla(dikAlan(0, 0, -s.I, x, 0), dikAlan(0.5 * cm, 0, s.I, x, 0))) * 1e6; }
+  if (k === 4) { const x = (s.d + s.x) * cm; return buyukluk(topla(dikAlan(0, 0, s.I2, x, 0), dikAlan(s.d * cm, 0, s.I1, x, 0))) * 1e6; }
+  // k5: yatay telin alanı sayfaya dik (z), dik telin alanı sayfa düzleminde → üç boyutta büyüklük
+  const Bz = telB(s.I1, s.r1 * cm), Bd = buyukluk(dikAlan(0, 0, s.I2, s.r2 * cm, 0));
+  return Math.hypot(Bz, Bd) * 1e6;
+};
+S["fiz10-manyetizma-tel-oran-kolay"] = (s) => {
+  const k = s.kurgu, cm = 0.01, h = 8;                      // havai hat örneğinde yükseklik oranı etkilemez
+  if (k === 1) return telB(s.I2, h) / telB(s.I1, h);
+  if (k === 2) return telB(5, s.r2 * cm) / telB(5, s.r1 * cm);
+  if (k === 3) return telB(s.b, s.r2 * cm) / telB(s.a, s.r1 * cm);
+  if (k === 4) return buyukluk(dikAlan(0, 0, -s.I2, 0.03, 0)) / buyukluk(dikAlan(0, 0, s.I1, 0.03, 0));
+  return telB(7, (s.r1 + s.x) * cm) / telB(7, s.r1 * cm);
+};
+S["fiz10-manyetizma-bobin-oran-kolay"] = (s) => {
+  const k = s.kurgu, cm = 0.01, I = 2;
+  if (k === 1) return bobinB(s.N2, I, s.L * cm) / bobinB(s.N1, I, s.L * cm);
+  if (k === 2) return bobinB(s.N, I, s.L2 * cm) / bobinB(s.N, I, s.L1 * cm);
+  if (k === 3) return bobinB(s.N / 2, I, s.L * cm / 2) / bobinB(s.N, I, s.L * cm);
+  if (k === 4) return bobinB(s.NM, I, s.LM * cm) / bobinB(s.NK, I, s.LK * cm);
+  return bobinB(100, s.I2, s.L2 * cm) / bobinB(100, s.I1, s.L1 * cm);
+};
+
 module.exports = S;

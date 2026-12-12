@@ -831,4 +831,7 @@ QB.curriculum({
   "fiz10-kaldirma-terazi-ters-orta": 9,  // FİZ.9.3.5 kaldırma kuvvetinin terazi okumasına yansıması (ters)
   "fiz10-kaldirma-tasirma-ters-orta": 9,  // FİZ.9.3.5 taşan sıvı ve kaldırma kuvveti (ters)
   "fiz10-kaldirma-seviye-ters-orta": 9,  // FİZ.9.3.5 yer değiştiren sıvı hacmi ve kaptaki seviye (ters)
+  "fiz10-manyetizma-iki-tel-net-kolay": 11,      // FİZ.11.2.5 iki düz telin bileşke manyetik alanı
+  "fiz10-manyetizma-tel-oran-kolay": 11,         // FİZ.11.2.5 düz telde B ∝ I / r (oran)
+  "fiz10-manyetizma-bobin-oran-kolay": 11,       // FİZ.11.2.6 bobin içinde B = μ₀·N·I / L (oran)
 });

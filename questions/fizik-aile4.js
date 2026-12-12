@@ -496,6 +496,221 @@
     });
   }
 
+  // ==================== aile-21 (K14 parti 18, #27): 10. sınıf manyetizma KOLAY +3 ====================
+  // ---------- Aile "manyetizma-iki-tel" (kolay): iki uzun telin bir noktadaki bileşke alanı (B = 2·10⁻⁷·I / r) ----------
+  { // blok kapsamı
+    const ust = (f, x, y, s, a) => f.text(x, y, s, a ? { halo: true, a } : { halo: true });
+    QB.add({
+      id: "fiz10-manyetizma-iki-tel-net-kolay", subject: "fizik", topic: "manyetizma", grade: 10, level: 1,
+      aile: "manyetizma-iki-tel",
+      unit: "μT", decimals: 1,
+      scenarios: [
+        { // k1 laboratuvar: zıt akımlı iki çubuk, tam ortadaki nokta → alanlar aynı yönde, toplanır
+          vars: { I1: { values: [2, 3, 4, 5] }, I2: { values: [1, 2, 3, 4, 6] }, d: { values: [4, 5, 8, 10] }, B: "40 * (I1 + I2) / d" },
+          where: ["I1 != I2", ex("B", 1)],
+          answer: "B", distractors: ["40 * abs(I1 - I2) / d", "20 * (I1 + I2) / d", "2 * B", "2 * pi * B"],
+          figure: (v, f) => { const s = f.svg(300, 120); s.add(f.dikTel(70, 55, true), ust(f, 70, 28, "I₁ = " + v.I1 + " A"), f.dikTel(230, 55, false), ust(f, 230, 28, "I₂ = " + v.I2 + " A"), f.dot(150, 55, 4), ust(f, 150, 38, "P"), f.dimH(70, 230, 92, "d = " + v.d + " cm", true)); return s; },
+          text: X((w) => w("Bir laboratuvarda kâğıt düzlemine dik, uzun ve birbirine paralel iki bakır çubuk arasındaki uzaklık d = {d} cm'dir. Çubuklardan birinden sayfadan dışarı I₁ = {I1} A, ötekinden sayfadan içeri I₂ = {I2} A akım geçiyor. Çubukların tam ortasındaki P noktasında bileşke manyetik alanın büyüklüğü kaç μT'dir? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "In a lab, two long parallel copper rods perpendicular to the page are d = {d} cm apart. One carries I₁ = {I1} A out of the page, the other I₂ = {I2} A into the page. What is the magnitude, in μT, of the net magnetic field at the point P exactly midway between the rods? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "In einem Labor stehen zwei lange parallele Kupferstäbe senkrecht zur Blattebene im Abstand d = {d} cm. Einer führt I₁ = {I1} A aus der Ebene heraus, der andere I₂ = {I2} A in die Ebene hinein. Wie groß ist in μT das resultierende Magnetfeld im Punkt P genau in der Mitte zwischen den Stäben? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("P her çubuktan r = {=d/2:1} cm = {=d/200:3} m uzaktadır. B₁ = 2·10⁻⁷·{I1} / {=d/200:3} = {=40*I1/d:1} μT, B₂ = {=40*I2/d:1} μT.", "P is r = {=d/2:1} cm = {=d/200:3} m from each rod. B₁ = 2·10⁻⁷·{I1} / {=d/200:3} = {=40*I1/d:1} μT, B₂ = {=40*I2/d:1} μT.", "P ist von jedem Stab r = {=d/2:1} cm = {=d/200:3} m entfernt. B₁ = 2·10⁻⁷·{I1} / {=d/200:3} = {=40*I1/d:1} μT, B₂ = {=40*I2/d:1} μT."),
+            w("Akımlar zıt yönlü olduğundan iki telin arasında alanlar aynı yöndedir ve toplanır: B = {=40*I1/d:1} + {=40*I2/d:1} = {B:1} μT.", "With opposite currents the two fields point the same way between the wires and add: B = {=40*I1/d:1} + {=40*I2/d:1} = {B:1} μT.", "Bei entgegengesetzten Strömen zeigen die Felder zwischen den Drähten in dieselbe Richtung und addieren sich: B = {=40*I1/d:1} + {=40*I2/d:1} = {B:1} μT."),
+          ]),
+        },
+        { // k2 duvar içinde aynı yönde akım taşıyan iki düşey kablo, ortadaki pusula → alanlar zıt, çıkarılır
+          vars: { I1: { values: [10, 16, 20, 25] }, I2: { values: [4, 5, 8, 10] }, d: { values: [20, 40, 50] }, B: "40 * (I1 - I2) / d" },
+          where: ["I1 > I2", ex("B", 1)],
+          answer: "B", distractors: ["40 * (I1 + I2) / d", "20 * (I1 - I2) / d", "2 * B", "B / 2"],
+          figure: (v, f) => { const s = f.svg(300, 180); s.add(f.rect(40, 8, 220, 140, "ghost"), f.akimTeli(100, 140, 100, 16, { et: "", off: 14 }), f.akimTeli(200, 140, 200, 16, { et: "", off: -14 }), ust(f, 92, 40, "I₁ = " + v.I1 + " A", "end"), ust(f, 208, 40, "I₂ = " + v.I2 + " A", "start"), f.pusula(150, 90, 10), ust(f, 150, 70, "P"), f.dimH(100, 200, 156, "d = " + v.d + " cm", true)); return s; },
+          text: X((w) => w("Bir binada duvarın içinden birbirine paralel, düşey ve uzun iki elektrik kablosu geçiyor; kablolar arası uzaklık d = {d} cm'dir. Kablolardan birinde I₁ = {I1} A, ötekinde I₂ = {I2} A akım vardır ve iki akım da yukarı doğrudur. Kabloların tam ortasındaki P noktasına konan pusulanın bulunduğu yerde, kabloların oluşturduğu bileşke manyetik alan kaç μT'dir? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Two long, parallel, vertical electric cables run inside a wall, d = {d} cm apart. One carries I₁ = {I1} A and the other I₂ = {I2} A, both upward. A compass is placed at the point P exactly midway between them. What is the net magnetic field of the cables at P, in μT? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "In einer Wand verlaufen zwei lange, parallele, senkrechte Stromkabel im Abstand d = {d} cm. Eines führt I₁ = {I1} A, das andere I₂ = {I2} A, beide nach oben. Im Punkt P genau in der Mitte steht ein Kompass. Wie groß ist in μT das resultierende Magnetfeld der Kabel in P? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("P her kablodan {=d/2:0} cm = {=d/200:2} m uzaktadır: B₁ = {=40*I1/d:1} μT, B₂ = {=40*I2/d:1} μT.", "P is {=d/2:0} cm = {=d/200:2} m from each cable: B₁ = {=40*I1/d:1} μT, B₂ = {=40*I2/d:1} μT.", "P ist von jedem Kabel {=d/2:0} cm = {=d/200:2} m entfernt: B₁ = {=40*I1/d:1} μT, B₂ = {=40*I2/d:1} μT."),
+            w("Aynı yönlü akımlarda iki telin arasında alanlar zıt yöndedir: B = {=40*I1/d:1} − {=40*I2/d:1} = {B:1} μT.", "For currents in the same direction the fields oppose between the wires: B = {=40*I1/d:1} − {=40*I2/d:1} = {B:1} μT.", "Bei gleichgerichteten Strömen sind die Felder zwischen den Drähten entgegengesetzt: B = {=40*I1/d:1} − {=40*I2/d:1} = {B:1} μT."),
+          ]),
+        },
+        { // k3 uzatma kablosunun iki damarı (zıt akım), damarların dışındaki nokta → fark
+          vars: { I: { values: [4, 5, 8, 10, 16] }, r: { values: [0.5, 2] }, B: "20 * I / r - 20 * I / (r + 0.5)" },
+          where: [ex("B", 1)],
+          answer: "B", distractors: ["20 * I / r + 20 * I / (r + 0.5)", "20 * I / r", "20 * I / (r + 0.5)", "2 * B"],
+          figure: (v, f) => { const s = f.svg(300, 125), px = 75 + 50 * v.r; s.add(f.rect(36, 38, 54, 34, "ghost"), f.dikTel(50, 55, false, { r: 8 }), f.dikTel(75, 55, true, { r: 8 }), ust(f, 62, 24, "I = " + v.I + " A"), f.dot(px, 55, 4), ust(f, px, 38, "P"), f.dimH(50, 75, 88, f.n(0.5) + " cm", true), f.dimH(75, px, 106, "r = " + f.n(v.r) + " cm", true)); return s; },
+          text: X((w) => w("Bir uzatma kablosunun içindeki iki damar birbirine paralel ve aralarındaki uzaklık 0,5 cm'dir. Prize takılı bir ısıtıcı çalışırken damarlardan I = {I} A'lik akım zıt yönlerde geçiyor (biri gidiş, öteki dönüş). Damarların bulunduğu doğru üzerinde, damarların dışında ve yakın damardan r = {r} cm uzaktaki P noktasında bileşke manyetik alan kaç μT'dir? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "The two conductors inside an extension cord are parallel and 0.5 cm apart. While a heater plugged into it is on, a current I = {I} A flows in opposite directions in the two conductors (out and back). On the line through the conductors, outside them, at the point P a distance r = {r} cm from the nearer conductor, what is the net magnetic field, in μT? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Die beiden Adern in einem Verlängerungskabel sind parallel und 0,5 cm voneinander entfernt. Während ein angeschlossener Heizlüfter läuft, fließt in den Adern I = {I} A in entgegengesetzten Richtungen (hin und zurück). Wie groß ist in μT das resultierende Magnetfeld im Punkt P auf der Verbindungslinie der Adern, außerhalb davon, r = {r} cm von der näheren Ader entfernt? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("Yakın damar: B₁ = 2·10⁻⁷·{I} / {=r/100:3} = {=20*I/r:1} μT. Uzak damar r + 0,5 = {=r+0.5:1} cm uzakta: B₂ = {=20*I/(r+0.5):1} μT.", "Near conductor: B₁ = 2·10⁻⁷·{I} / {=r/100:3} = {=20*I/r:1} μT. Far conductor at r + 0.5 = {=r+0.5:1} cm: B₂ = {=20*I/(r+0.5):1} μT.", "Nahe Ader: B₁ = 2·10⁻⁷·{I} / {=r/100:3} = {=20*I/r:1} μT. Ferne Ader in r + 0,5 = {=r+0.5:1} cm: B₂ = {=20*I/(r+0.5):1} μT."),
+            w("Zıt akımlarda tellerin dışında alanlar zıt yöndedir: B = {=20*I/r:1} − {=20*I/(r+0.5):1} = {B:1} μT.", "For opposite currents the fields oppose outside the wires: B = {=20*I/r:1} − {=20*I/(r+0.5):1} = {B:1} μT.", "Bei entgegengesetzten Strömen sind die Felder außerhalb der Drähte entgegengesetzt: B = {=20*I/r:1} − {=20*I/(r+0.5):1} = {B:1} μT."),
+          ]),
+        },
+        { // k4 trafo merkezinde aynı yönlü iki bara, baraların dışındaki nokta → toplam
+          vars: { I1: { values: [100, 200, 300, 400] }, I2: { values: [100, 200, 300] }, d: { values: [10, 20] }, x: { values: [10, 20, 30] }, B: "20 * I1 / x + 20 * I2 / (x + d)" },
+          where: [ex("B", 1), "abs(I1 / x - I2 / (x + d)) > 1"],
+          answer: "B", distractors: ["abs(20 * I1 / x - 20 * I2 / (x + d))", "20 * (I1 + I2) / x", "20 * I1 / x", "B / 2"],
+          figure: (v, f) => { const s = f.svg(300, 125), xK = 40, xL = 40 + 4 * v.d, xP = xL + 4 * v.x; s.add(f.dikTel(xK, 50, true, { r: 9 }), f.dikTel(xL, 50, true, { r: 9 }), ust(f, xK, 24, "K"), ust(f, xL, 24, "L"), f.dot(xP, 50, 4), ust(f, xP, 32, "P"), f.dimH(xK, xL, 84, "d = " + v.d + " cm", true), f.dimH(xL, xP, 104, "x = " + v.x + " cm", true)); return s; },
+          text: X((w) => w("Bir trafo merkezinde kâğıt düzlemine dik, uzun ve birbirine paralel K ve L bakır baralarından aynı yönde (sayfadan dışarı) akım geçiyor: K'de {I2} A, L'de {I1} A. Baralar arası uzaklık d = {d} cm'dir. Baraların bulunduğu doğru üzerinde, L barasından x = {x} cm uzaktaki (K'nın karşı tarafındaki) P noktasında bileşke manyetik alan kaç μT'dir? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "In a substation, two long parallel copper busbars K and L, perpendicular to the page, carry currents in the same direction (out of the page): {I2} A in K and {I1} A in L. The busbars are d = {d} cm apart. On the line through them, at the point P a distance x = {x} cm from L (on the side away from K), what is the net magnetic field, in μT? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "In einem Umspannwerk führen zwei lange parallele Kupferschienen K und L senkrecht zur Blattebene Ströme in gleicher Richtung (aus der Ebene heraus): {I2} A in K und {I1} A in L. Die Schienen sind d = {d} cm voneinander entfernt. Wie groß ist in μT das resultierende Magnetfeld im Punkt P auf ihrer Verbindungslinie, x = {x} cm von L entfernt (auf der von K abgewandten Seite)? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("L'nin alanı: B_L = 2·10⁻⁷·{I1} / {=x/100:2} = {=20*I1/x:1} μT. K, P'den {=x+d:0} cm uzakta: B_K = {=20*I2/(x+d):1} μT.", "Field of L: B_L = 2·10⁻⁷·{I1} / {=x/100:2} = {=20*I1/x:1} μT. K is {=x+d:0} cm from P: B_K = {=20*I2/(x+d):1} μT.", "Feld von L: B_L = 2·10⁻⁷·{I1} / {=x/100:2} = {=20*I1/x:1} μT. K ist {=x+d:0} cm von P entfernt: B_K = {=20*I2/(x+d):1} μT."),
+            w("Aynı yönlü akımlarda tellerin dışında alanlar aynı yöndedir: B = {=20*I1/x:1} + {=20*I2/(x+d):1} = {B:1} μT.", "For currents in the same direction the fields add outside the wires: B = {=20*I1/x:1} + {=20*I2/(x+d):1} = {B:1} μT.", "Bei gleichgerichteten Strömen addieren sich die Felder außerhalb der Drähte: B = {=20*I1/x:1} + {=20*I2/(x+d):1} = {B:1} μT."),
+          ]),
+        },
+        { // k5 biri kâğıt düzleminde, öteki düzleme dik iki tel → alanlar birbirine dik
+          vars: { s: { min: 1, max: 5 }, I1: "pick(s, 6, 15, 10, 20, 9)", r1: "pick(s, 4, 5, 4, 5, 4)", I2: "pick(s, 10, 20, 12, 15, 12)", r2: "pick(s, 5, 5, 2, 5, 4)", B: "sqrt((20 * I1 / r1) ^ 2 + (20 * I2 / r2) ^ 2)" },
+          answer: "B", distractors: ["20 * I1 / r1 + 20 * I2 / r2", "abs(20 * I1 / r1 - 20 * I2 / r2)", "20 * I1 / r1", "20 * I2 / r2"],
+          figure: (v, f) => { const s = f.svg(300, 150), xP = 210, yP = 30 + 12 * v.r1, xO = xP - 12 * v.r2; s.add(f.akimTeli(20, 30, 280, 30, { et: "I₁ = " + v.I1 + " A", off: -14 }), f.dikTel(xO, yP, true, { r: 9 }), f.text(xO - 14, yP, "I₂ = " + v.I2 + " A", { a: "end", halo: true }), f.dot(xP, yP, 4), f.text(xP + 10, yP, "P", { a: "start", halo: true }), f.dimV(xP + 34, 30, yP, "r₁ = " + v.r1 + " cm", false, true), f.dimH(xO, xP, yP + 24, "r₂ = " + v.r2 + " cm", true, true)); return s; },
+          text: X((w) => w("Bir deney masasında, kâğıt düzleminde yatay duran uzun bir telden I₁ = {I1} A, kâğıt düzlemine dik duran uzun bir telden I₂ = {I2} A akım geçiyor; teller birbirine değmiyor. P noktası yatay telden r₁ = {r1} cm, dik telden r₂ = {r2} cm uzaktadır (şekil). P'de bileşke manyetik alanın büyüklüğü kaç μT'dir? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "On a lab bench, a long horizontal wire lying in the plane of the page carries I₁ = {I1} A and a long wire perpendicular to the page carries I₂ = {I2} A; the wires do not touch. The point P is r₁ = {r1} cm from the horizontal wire and r₂ = {r2} cm from the perpendicular wire (see figure). What is the magnitude of the net magnetic field at P, in μT? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Auf einem Labortisch führt ein langer waagerechter Draht in der Blattebene I₁ = {I1} A und ein langer Draht senkrecht zur Blattebene I₂ = {I2} A; die Drähte berühren sich nicht. Der Punkt P ist r₁ = {r1} cm vom waagerechten und r₂ = {r2} cm vom senkrechten Draht entfernt (Abbildung). Wie groß ist in μT das resultierende Magnetfeld in P? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("Yatay telin P'deki alanı kâğıt düzlemine diktir: B₁ = {=20*I1/r1:1} μT. Dik telin alanı ise kâğıt düzlemindedir: B₂ = {=20*I2/r2:1} μT.", "The horizontal wire's field at P is perpendicular to the page: B₁ = {=20*I1/r1:1} μT. The perpendicular wire's field lies in the page: B₂ = {=20*I2/r2:1} μT.", "Das Feld des waagerechten Drahts in P steht senkrecht zur Blattebene: B₁ = {=20*I1/r1:1} μT. Das Feld des senkrechten Drahts liegt in der Ebene: B₂ = {=20*I2/r2:1} μT."),
+            w("Alanlar birbirine dik: B = √({=20*I1/r1:1}² + {=20*I2/r2:1}²) = {B:1} μT.", "The fields are perpendicular: B = √({=20*I1/r1:1}² + {=20*I2/r2:1}²) = {B:1} μT.", "Die Felder stehen senkrecht aufeinander: B = √({=20*I1/r1:1}² + {=20*I2/r2:1}²) = {B:1} μT."),
+          ]),
+        },
+      ],
+    });
+  }
+
+  // ---------- Aile "manyetizma-tel-oran" (kolay): tek düz telde B ∝ I / r — akım ya da uzaklık değişince alan kaç B? ----------
+  {
+    QB.add({
+      id: "fiz10-manyetizma-tel-oran-kolay", subject: "fizik", topic: "manyetizma", grade: 10, level: 1,
+      aile: "manyetizma-tel-oran",
+      unit: "B", decimals: 2,
+      steps: X((w) => [
+        w("Uzun düz telin alanı B = μ₀·I / (2π·r): akımla doğru, uzaklıkla ters orantılıdır.", "For a long straight wire B = μ₀·I / (2π·r): proportional to the current, inversely proportional to the distance.", "Für einen langen geraden Draht gilt B = μ₀·I / (2π·r): proportional zum Strom, umgekehrt proportional zum Abstand."),
+        w("{if:kurgu == 2|B'/B = r₁ / r₂ = {r1} / {r2}|{if:kurgu == 3|B'/B = (I₂ / I₁)·(r₁ / r₂) = ({b} / {a})·({r1} / {r2})|{if:kurgu == 5|B'/B = r / (r + x) = {r1} / {=r1+x:0}|{if:kurgu == 4|Akımın yönü yalnız alanın yönünü değiştirir; büyüklük için B'/B = I₂ / I₁ = {I2} / {I1}|B'/B = I₂ / I₁ = {I2} / {I1}}}}} = {=ans:2}, yani alan {=ans:2}·B olur.",
+          "{if:kurgu == 2|B'/B = r₁ / r₂ = {r1} / {r2}|{if:kurgu == 3|B'/B = (I₂ / I₁)·(r₁ / r₂) = ({b} / {a})·({r1} / {r2})|{if:kurgu == 5|B'/B = r / (r + x) = {r1} / {=r1+x:0}|{if:kurgu == 4|Reversing the current only changes the field's direction; for the magnitude B'/B = I₂ / I₁ = {I2} / {I1}|B'/B = I₂ / I₁ = {I2} / {I1}}}}} = {=ans:2}, so the field becomes {=ans:2}·B.",
+          "{if:kurgu == 2|B'/B = r₁ / r₂ = {r1} / {r2}|{if:kurgu == 3|B'/B = (I₂ / I₁)·(r₁ / r₂) = ({b} / {a})·({r1} / {r2})|{if:kurgu == 5|B'/B = r / (r + x) = {r1} / {=r1+x:0}|{if:kurgu == 4|Die Stromumkehr ändert nur die Feldrichtung; für den Betrag gilt B'/B = I₂ / I₁ = {I2} / {I1}|B'/B = I₂ / I₁ = {I2} / {I1}}}}} = {=ans:2}, das Feld wird also {=ans:2}·B."),
+      ]),
+      scenarios: [
+        { // k1 havai hat: gündüz ve akşam akımı, aynı yer noktası
+          vars: { I1: { values: [200, 300, 400] }, I2: { values: [100, 150, 500, 600, 800] }, ans: "I2 / I1" },
+          where: [ex("ans")],
+          answer: "ans", distractors: ["I1 / I2", "2 * I2 / I1", "I2 / (2 * I1)", "(I2 / I1) * (I2 / I1)"],
+          figure: (v, f) => { const s = f.svg(300, 130); s.add(f.akimTeli(30, 30, 270, 30, { et: "I: " + v.I1 + " A → " + v.I2 + " A", off: -14 }), f.ground(40, 260, 112), f.dot(210, 112, 4), f.text(224, 102, "P", { halo: true }), f.dimV(210, 30, 112, "h", false)); return s; },
+          text: X((w) => w("Bir havai enerji hattının uzun ve düz iletkeninden gündüz I₁ = {I1} A akım geçerken, iletkenin tam altındaki P yer noktasında akımın oluşturduğu manyetik alanın büyüklüğü B'dir. Akşam saatlerinde hattın akımı I₂ = {I2} A oluyor. Aynı P noktasında alanın büyüklüğü kaç B olur?",
+            "During the day the long straight conductor of an overhead power line carries I₁ = {I1} A, and the magnetic field of this current at the ground point P directly below it has magnitude B. In the evening the line carries I₂ = {I2} A. What is the magnitude of the field at the same point P, in terms of B?",
+            "Tagsüber führt der lange gerade Leiter einer Freileitung I₁ = {I1} A; das Magnetfeld dieses Stroms am Bodenpunkt P genau darunter hat den Betrag B. Am Abend führt die Leitung I₂ = {I2} A. Wie groß ist das Feld im selben Punkt P, ausgedrückt in B?")),
+        },
+        { // k2 laboratuvar: algılayıcı telden uzaklaştırılıyor ya da yaklaştırılıyor
+          vars: { r1: { values: [2, 3, 4, 6] }, r2: { values: [1, 4, 6, 8, 12] }, ans: "r1 / r2" },
+          where: ["r1 != r2", ex("ans")],
+          answer: "ans", distractors: ["r2 / r1", "(r1 / r2) * (r1 / r2)", "2 * r1 / r2", "r1 / (2 * r2)"],
+          figure: (v, f) => { const s = f.svg(300, 130), x1 = 50 + 15 * v.r1, x2 = 50 + 15 * v.r2; s.add(f.dikTel(50, 50, true), f.dot(x1, 50, 4), f.text(x1, 32, "1", { halo: true }), f.box(x2 - 14, 40, 28, 20, "S"), f.dimH(50, x1, 88, "r₁ = " + v.r1 + " cm", true, true), f.dimH(50, x2, 110, "r₂ = " + v.r2 + " cm", true, true)); return s; },
+          text: X((w) => w("Bir fizik laboratuvarında kâğıt düzlemine dik uzun bir iletkenden sabit akım geçiyor. İletkenden r₁ = {r1} cm uzaktaki 1 noktasında bulunan S manyetik alan algılayıcısı B büyüklüğünde alan ölçüyor. Algılayıcı, iletkenden r₂ = {r2} cm uzaktaki yeni yerine taşınıyor. Algılayıcı şimdi kaç B ölçer?",
+            "In a physics lab a long conductor perpendicular to the page carries a constant current. A magnetic-field sensor S at point 1, r₁ = {r1} cm from the conductor, measures a field of magnitude B. The sensor is moved to a new place r₂ = {r2} cm from the conductor. What does it measure now, in terms of B?",
+            "In einem Physiklabor führt ein langer Leiter senkrecht zur Blattebene einen konstanten Strom. Ein Magnetfeldsensor S im Punkt 1, r₁ = {r1} cm vom Leiter entfernt, misst ein Feld vom Betrag B. Der Sensor wird an eine neue Stelle r₂ = {r2} cm vom Leiter versetzt. Was misst er jetzt, ausgedrückt in B?")),
+        },
+        { // k3 öğrenci deneyi: hem akım hem uzaklık değişiyor
+          vars: { a: { values: [2, 3, 4] }, b: { values: [1, 6, 8, 12] }, r1: { values: [2, 4, 5] }, r2: { values: [4, 8, 10] }, ans: "(b / a) * (r1 / r2)" },
+          where: [ex("ans"), "ans != 1"],
+          answer: "ans", distractors: ["(b / a) * (r2 / r1)", "(a / b) * (r1 / r2)", "b / a", "r1 / r2"],
+          figure: (v, f) => { const s = f.svg(300, 150), y1 = 30 + 10 * v.r1, y2 = 30 + 10 * v.r2; s.add(f.akimTeli(20, 30, 280, 30, { et: "I: " + v.a + " A → " + v.b + " A", off: -14 }), f.dot(90, y1, 4), f.text(102, y1, "1", { a: "start", halo: true }), f.dot(200, y2, 4), f.text(188, y2, "2", { a: "end", halo: true }), f.dimV(76, 30, y1, "r₁ = " + v.r1 + " cm", true, true), f.dimV(214, 30, y2, "r₂ = " + v.r2 + " cm", false, true)); return s; },
+          text: X((w) => w("Bir öğrenci, masaya gerdiği uzun düz telden I₁ = {a} A akım geçirirken telden r₁ = {r1} cm uzaktaki 1 noktasında manyetik alanı B ölçüyor. Sonra akımı I₂ = {b} A yapıyor ve ölçümü telden r₂ = {r2} cm uzaktaki 2 noktasında tekrarlıyor. 2 noktasında ölçtüğü alan kaç B'dir?",
+            "A student passes I₁ = {a} A through a long straight wire stretched across a table and measures the magnetic field B at point 1, r₁ = {r1} cm from the wire. The student then changes the current to I₂ = {b} A and repeats the measurement at point 2, r₂ = {r2} cm from the wire. What field is measured at point 2, in terms of B?",
+            "Eine Schülerin schickt I₁ = {a} A durch einen langen geraden Draht, der über einen Tisch gespannt ist, und misst im Punkt 1, r₁ = {r1} cm vom Draht entfernt, das Magnetfeld B. Dann stellt sie den Strom auf I₂ = {b} A und wiederholt die Messung im Punkt 2, r₂ = {r2} cm vom Draht entfernt. Welches Feld misst sie im Punkt 2, ausgedrückt in B?")),
+        },
+        { // k4 vinç motoru: yük indirilirken akımın yönü ters, büyüklüğü değişiyor
+          vars: { I1: { values: [10, 20, 25] }, I2: { values: [5, 15, 30, 40] }, ans: "I2 / I1" },
+          where: [ex("ans")],
+          answer: "ans", distractors: ["I1 / I2", "2 * I2 / I1", "I2 / I1 + 1", "(I2 / I1) * (I2 / I1)"],
+          figure: (v, f) => { const s = f.svg(300, 120); s.add(f.dikTel(60, 55, true), f.text(60, 28, "I₁ = " + v.I1 + " A", { halo: true }), f.dot(120, 55, 4), f.text(120, 38, "P", { halo: true }), f.dimH(60, 120, 92, "r", true), f.line(150, 12, 150, 108, "thin"), f.dikTel(190, 55, false), f.text(190, 28, "I₂ = " + v.I2 + " A", { halo: true }), f.dot(250, 55, 4), f.text(250, 38, "P", { halo: true }), f.dimH(190, 250, 92, "r", true)); return s; },
+          text: X((w) => w("Bir vincin motorunu besleyen uzun ve düz kablodan, yük kaldırılırken I₁ = {I1} A akım geçiyor ve kablodan r uzaktaki P noktasında alanın büyüklüğü B oluyor. Yük indirilirken motor ters yönde dönüyor: kablodaki akımın yönü tersine dönüyor ve büyüklüğü I₂ = {I2} A oluyor. P noktasında alanın büyüklüğü kaç B olur?",
+            "The long straight cable feeding a crane motor carries I₁ = {I1} A while a load is being lifted, and the field at the point P a distance r from the cable has magnitude B. While the load is lowered the motor runs backwards: the current in the cable reverses direction and its magnitude becomes I₂ = {I2} A. What is the magnitude of the field at P now, in terms of B?",
+            "Das lange gerade Kabel eines Kranmotors führt beim Heben einer Last I₁ = {I1} A; das Feld im Punkt P im Abstand r vom Kabel hat den Betrag B. Beim Absenken läuft der Motor rückwärts: Der Strom im Kabel kehrt seine Richtung um und hat den Betrag I₂ = {I2} A. Wie groß ist das Feld in P jetzt, ausgedrückt in B?")),
+        },
+        { // k5 kablo kanalı: kablo P'den uzaklaşacak biçimde kaydırılıyor, akım aynı
+          vars: { r1: { values: [2, 4, 5, 10] }, x: { values: [2, 3, 5, 6, 10, 15] }, ans: "r1 / (r1 + x)" },
+          where: [ex("ans"), "r1 + x <= 20"],
+          answer: "ans", distractors: ["(r1 + x) / r1", "r1 / x", "x / (r1 + x)", "(r1 / (r1 + x)) * (r1 / (r1 + x))"],
+          figure: (v, f) => { const s = f.svg(300, 130), k = Math.min(40, 220 / (v.r1 + v.x)), xP = 270, xa = xP - k * v.r1, xb = xa - k * v.x; s.add(f.dikTel(xa, 50, true, { cls: "ghost" }), f.dikTel(xb, 50, true), f.pusula(xP, 50, 9), f.text(xP, 30, "P", { halo: true }), f.dimH(xa, xP, 82, "r = " + v.r1 + " cm", true, true), f.dimH(xb, xa, 104, "x = " + v.x + " cm", true, true)); return s; },
+          text: X((w) => w("Bir binanın kablo kanalında kâğıt düzlemine dik uzun bir kablo, P noktasındaki pusuladan r = {r1} cm uzaktadır ve P'de B büyüklüğünde manyetik alan oluşturur. Tadilat sırasında kablo, akımı değişmeden, P'den uzaklaşacak biçimde x = {x} cm kaydırılıyor (şekilde soluk çizilen eski yeridir). Kablonun P'deki alanı kaç B olur?",
+            "In a building's cable duct, a long cable perpendicular to the page is r = {r1} cm from a compass at point P and produces a magnetic field of magnitude B at P. During renovation the cable, with its current unchanged, is moved x = {x} cm further away from P (its old place is drawn faintly). What is the cable's field at P now, in terms of B?",
+            "In einem Kabelkanal eines Gebäudes ist ein langes Kabel senkrecht zur Blattebene r = {r1} cm von einem Kompass im Punkt P entfernt und erzeugt dort ein Magnetfeld vom Betrag B. Bei einer Renovierung wird das Kabel bei gleichem Strom um x = {x} cm von P weg verschoben (die alte Lage ist blass gezeichnet). Wie groß ist das Feld des Kabels in P jetzt, ausgedrückt in B?")),
+        },
+      ],
+    });
+  }
+
+  // ---------- Aile "manyetizma-bobin-oran" (kolay): bobin içinde B = μ₀·N·I / L — değişiklikten sonra alan kaç B? ----------
+  {
+    const sarim = (N) => Math.max(4, Math.min(22, Math.round(N / 25)));   // çizilecek sarım (ölçekli, sınırlı)
+    QB.add({
+      id: "fiz10-manyetizma-bobin-oran-kolay", subject: "fizik", topic: "manyetizma", grade: 10, level: 1,
+      aile: "manyetizma-bobin-oran",
+      unit: "B", decimals: 2,
+      scenarios: [
+        { // k1 aynı uzunluğa daha çok sarım (sıklaştırma)
+          vars: { N1: { values: [100, 200, 300] }, N2: { values: [150, 400, 500, 600] }, L: { values: [10, 15, 20] }, ans: "N2 / N1" },
+          where: ["N2 > N1", ex("ans")],
+          answer: "ans", distractors: ["N1 / N2", "(N2 / N1) * (N2 / N1)", "N2 / N1 / 2", "N2 / N1 + 1"],
+          figure: (v, f) => { const s = f.svg(300, 170), w = 9 * v.L; s.add(f.bobin(40, 18, w, 36, sarim(v.N1), { akim: 1, uclar: 10 }), f.text(50 + w, 36, "N₁ = " + v.N1, { a: "start", halo: true }), f.bobin(40, 100, w, 36, sarim(v.N2), { akim: 1, uclar: 10 }), f.text(50 + w, 118, "N₂ = " + v.N2, { a: "start", halo: true }), f.dimH(40, 40 + w, 162, "L = " + v.L + " cm", false, true)); return s; },
+          text: X((w) => w("Bir laboratuvarda L = {L} cm uzunluğundaki karton boruya N₁ = {N1} sarım tel sarılmış bir bobinden I akımı geçerken bobinin içinde manyetik alan B'dir. Tel sökülüp aynı boruya, yine aynı {L} cm'lik uzunluğa N₂ = {N2} sarım olacak biçimde daha sık sarılıyor ve bobinden yine aynı I akımı geçiriliyor. Bobinin içindeki alan kaç B olur?",
+            "In a lab a coil of N₁ = {N1} turns wound on a cardboard tube of length L = {L} cm carries a current I, and the magnetic field inside is B. The wire is rewound more tightly on the same tube, giving N₂ = {N2} turns over the same {L} cm, and the same current I is passed again. What is the field inside the coil now, in terms of B?",
+            "In einem Labor führt eine Spule mit N₁ = {N1} Windungen auf einem L = {L} cm langen Papprohr den Strom I; das Magnetfeld innen ist B. Der Draht wird dichter auf dasselbe Rohr gewickelt, sodass auf denselben {L} cm N₂ = {N2} Windungen liegen, und es fließt wieder derselbe Strom I. Wie groß ist das Feld in der Spule jetzt, ausgedrückt in B?")),
+          steps: X((w) => [
+            w("Bobinin içinde B = μ₀·N·I / L; I ve L değişmediğinden B sarım sayısıyla doğru orantılıdır.", "Inside a coil B = μ₀·N·I / L; with I and L unchanged, B is proportional to the number of turns.", "In einer Spule gilt B = μ₀·N·I / L; da I und L gleich bleiben, ist B proportional zur Windungszahl."),
+            w("B'/B = N₂ / N₁ = {N2} / {N1} = {ans:2} ⇒ alan {ans:2}·B.", "B'/B = N₂ / N₁ = {N2} / {N1} = {ans:2} ⇒ the field is {ans:2}·B.", "B'/B = N₂ / N₁ = {N2} / {N1} = {ans:2} ⇒ das Feld ist {ans:2}·B."),
+          ]),
+        },
+        { // k2 bobin yay gibi gerilerek uzatılıyor (sarım ve akım aynı)
+          vars: { L1: { values: [10, 12, 15, 20] }, L2: { values: [20, 24, 30, 40] }, N: { values: [200, 300, 400] }, ans: "L1 / L2" },
+          where: ["L2 > L1", ex("ans")],
+          answer: "ans", distractors: ["L2 / L1", "(L1 / L2) * (L1 / L2)", "L1 / L2 / 2", "1"],
+          figure: (v, f) => { const s = f.svg(300, 170), w1 = 6 * v.L1, w2 = 6 * v.L2; s.add(f.bobin(30, 14, w1, 32, 10, { akim: 1, uclar: 10 }), f.dimH(30, 30 + w1, 70, "L₁ = " + v.L1 + " cm", true, true), f.bobin(30, 96, w2, 32, 10, { akim: 1, uclar: 10 }), f.dimH(30, 30 + w2, 152, "L₂ = " + v.L2 + " cm", true, true)); return s; },
+          text: X((w) => w("Esnek bir bobin, N = {N} sarımlı ve L₁ = {L1} cm uzunluğundayken içinden I akımı geçince içinde B büyüklüğünde manyetik alan oluşuyor. Bobin bir yay gibi çekilerek sarımları düzgün aralıklı kalacak biçimde L₂ = {L2} cm uzunluğa getiriliyor; sarım sayısı ve akım değişmiyor. Bobinin içindeki alan kaç B olur?",
+            "A flexible coil with N = {N} turns and length L₁ = {L1} cm carries a current I and has a magnetic field of magnitude B inside. The coil is stretched like a spring to a length L₂ = {L2} cm with its turns still evenly spaced; the number of turns and the current stay the same. What is the field inside the coil now, in terms of B?",
+            "Eine biegsame Spule mit N = {N} Windungen und der Länge L₁ = {L1} cm führt den Strom I; das Feld innen hat den Betrag B. Die Spule wird wie eine Feder auf L₂ = {L2} cm auseinandergezogen, die Windungen bleiben gleichmäßig verteilt; Windungszahl und Strom ändern sich nicht. Wie groß ist das Feld in der Spule jetzt, ausgedrückt in B?")),
+          steps: X((w) => [
+            w("B = μ₀·N·I / L; N ve I aynı kaldığından B uzunlukla ters orantılıdır.", "B = μ₀·N·I / L; with N and I unchanged, B is inversely proportional to the length.", "B = μ₀·N·I / L; da N und I gleich bleiben, ist B umgekehrt proportional zur Länge."),
+            w("B'/B = L₁ / L₂ = {L1} / {L2} = {ans:2} ⇒ alan {ans:2}·B.", "B'/B = L₁ / L₂ = {L1} / {L2} = {ans:2} ⇒ the field is {ans:2}·B.", "B'/B = L₁ / L₂ = {L1} / {L2} = {ans:2} ⇒ das Feld ist {ans:2}·B."),
+          ]),
+        },
+        { // k3 bobin ortadan ikiye kesiliyor; yarısından aynı akım geçiyor
+          vars: { N: { values: [200, 400, 600, 800] }, L: { values: [20, 30, 40] }, ans: "((N / 2) / (L / 2)) / (N / L)" },
+          answer: "ans", distractors: ["0.5", "2", "0.25", "4"],
+          figure: (v, f) => { const s = f.svg(300, 132), w = 5 * v.L; s.add(f.bobin(30, 30, w / 2, 34, 8, { akim: 1, uclar: 12 }), f.bobin(30 + w / 2 + 16, 30, w / 2, 34, 8, { akim: 0, uclar: 0 }), f.line(30 + w / 2 + 8, 16, 30 + w / 2 + 8, 82, "thin"), f.dimH(30, 30 + w + 16, 104, "L = " + v.L + " cm, N = " + v.N, true, true)); return s; },
+          text: X((w) => w("N = {N} sarımlı, L = {L} cm uzunluğundaki uzun bir bobinden I akımı geçerken içindeki manyetik alan B'dir. Bobin, sarımları düzgün dağılmış hâliyle tam ortasından ikiye kesiliyor. Parçalardan birinin uçları aynı üretece bağlanıyor ve ondan da I akımı geçiyor. Bu yarım bobinin içindeki alan kaç B'dir?",
+            "A long coil with N = {N} turns and length L = {L} cm carries a current I and the field inside is B. With its turns evenly spread, the coil is cut exactly in half. One piece is connected so that it also carries the current I. What is the field inside this half coil, in terms of B?",
+            "Eine lange Spule mit N = {N} Windungen und der Länge L = {L} cm führt den Strom I; das Feld innen ist B. Die Spule mit gleichmäßig verteilten Windungen wird genau in der Mitte durchgeschnitten. Eines der Stücke wird so angeschlossen, dass es ebenfalls den Strom I führt. Wie groß ist das Feld in dieser halben Spule, ausgedrückt in B?")),
+          steps: X((w) => [
+            w("Yarım bobinde sarım sayısı N/2 = {=N/2:0}, uzunluk L/2 = {=L/2:0} cm olur; birim uzunluktaki sarım sayısı N/L değişmez.", "The half coil has N/2 = {=N/2:0} turns over L/2 = {=L/2:0} cm; the number of turns per unit length N/L is unchanged.", "Die halbe Spule hat N/2 = {=N/2:0} Windungen auf L/2 = {=L/2:0} cm; die Windungszahl pro Länge N/L bleibt gleich."),
+            w("B = μ₀·(N/L)·I aynı kaldığından alan yine B'dir: 1·B.", "Since B = μ₀·(N/L)·I is unchanged, the field is still B: 1·B.", "Da B = μ₀·(N/L)·I gleich bleibt, ist das Feld weiterhin B: 1·B."),
+          ]),
+        },
+        { // k4 seri bağlı iki farklı bobin, aynı akım: M'nin alanı kaç B_K?
+          vars: { NK: { values: [200, 300] }, LK: { values: [10, 20] }, a: { values: [2, 3, 4] }, b: { values: [1, 2, 3, 4] }, NM: "a * NK", LM: "b * LK", ans: "(NM / LM) / (NK / LK)" },
+          where: ["a != b", ex("ans"), "LM <= 40"],
+          answer: "ans", distractors: ["(NK / LK) / (NM / LM)", "NM / NK", "LM / LK", "(NM / NK) * (LM / LK)"],
+          figure: (v, f) => { const s = f.svg(300, 130), wK = 3 * v.LK, wM = 3 * v.LM, xM = 70 + wK; s.add(f.bobin(30, 30, wK, 30, sarim(v.NK), { akim: 1, uclar: 0 }), f.text(30 + wK / 2, 16, "K", { halo: true }), f.line(30 + wK, 60, xM, 60, "thin"), f.bobin(xM, 30, wM, 30, sarim(v.NM), { akim: 1, uclar: 0 }), f.text(xM + wM / 2, 16, "M", { halo: true }), f.text(30, 84, "K: N = " + v.NK + ", L = " + v.LK + " cm", { a: "start", halo: true }), f.text(30, 104, "M: N = " + v.NM + ", L = " + v.LM + " cm", { a: "start", halo: true })); return s; },
+          text: X((w) => w("Bir rölede K ve M bobinleri seri bağlıdır, yani ikisinden de aynı akım geçer. K bobini {NK} sarımlı ve {LK} cm uzunluğunda, M bobini {NM} sarımlı ve {LM} cm uzunluğundadır. K bobininin içindeki manyetik alan B ise M bobininin içindeki alan kaç B'dir?",
+            "In a relay the coils K and M are connected in series, so the same current flows through both. Coil K has {NK} turns and a length of {LK} cm; coil M has {NM} turns and a length of {LM} cm. If the magnetic field inside K is B, what is the field inside M, in terms of B?",
+            "In einem Relais sind die Spulen K und M in Reihe geschaltet, beide führen also denselben Strom. Spule K hat {NK} Windungen und ist {LK} cm lang, Spule M hat {NM} Windungen und ist {LM} cm lang. Wenn das Feld in K gleich B ist, wie groß ist das Feld in M, ausgedrückt in B?")),
+          steps: X((w) => [
+            w("Akım aynı; alan birim uzunluktaki sarım sayısıyla orantılıdır: K'de {NK}/{LK} = {=NK/LK:0} sarım/cm, M'de {NM}/{LM} = {=NM/LM:1} sarım/cm.", "The current is the same; the field is proportional to the turns per unit length: K has {NK}/{LK} = {=NK/LK:0} turns/cm, M has {NM}/{LM} = {=NM/LM:1} turns/cm.", "Der Strom ist gleich; das Feld ist proportional zur Windungszahl pro Länge: K hat {NK}/{LK} = {=NK/LK:0} Windungen/cm, M hat {NM}/{LM} = {=NM/LM:1} Windungen/cm."),
+            w("B_M / B_K = {=NM/LM:1} / {=NK/LK:0} = {ans:2} ⇒ B_M = {ans:2}·B.", "B_M / B_K = {=NM/LM:1} / {=NK/LK:0} = {ans:2} ⇒ B_M = {ans:2}·B.", "B_M / B_K = {=NM/LM:1} / {=NK/LK:0} = {ans:2} ⇒ B_M = {ans:2}·B."),
+          ]),
+        },
+        { // k5 reosta ile akım artırılıyor ve bobin sıkıştırılıyor (sarım aynı)
+          vars: { I1: { values: [1, 2] }, I2: { values: [3, 4, 5] }, L1: { values: [20, 30] }, L2: { values: [10, 15, 25] }, ans: "(I2 / I1) * (L1 / L2)" },
+          where: ["L2 < L1", ex("ans")],
+          answer: "ans", distractors: ["(I2 / I1) * (L2 / L1)", "(I1 / I2) * (L1 / L2)", "I2 / I1", "L1 / L2"],
+          figure: (v, f) => { const s = f.svg(300, 170), w1 = 6 * v.L1, w2 = 6 * v.L2; s.add(f.bobin(30, 14, w1, 30, 10, { akim: 1, uclar: 10 }), f.text(40 + w1, 30, "I₁ = " + v.I1 + " A", { a: "start", halo: true }), f.dimH(30, 30 + w1, 66, "L₁ = " + v.L1 + " cm", true, true), f.bobin(30, 96, w2, 30, 10, { akim: 1, uclar: 10 }), f.text(40 + w2, 112, "I₂ = " + v.I2 + " A", { a: "start", halo: true }), f.dimH(30, 30 + w2, 148, "L₂ = " + v.L2 + " cm", true, true)); return s; },
+          text: X((w) => w("Bir öğrenci, reostalı bir devreye bağladığı esnek bir bobinden I₁ = {I1} A akım geçirirken, bobin L₁ = {L1} cm uzunluğundadır ve içindeki manyetik alan B'dir. Öğrenci reostayı ayarlayarak akımı I₂ = {I2} A'e çıkarıyor ve bobini sıkıştırarak (sarım sayısı değişmeden) uzunluğunu L₂ = {L2} cm yapıyor. Bobinin içindeki alan kaç B olur?",
+            "A student passes I₁ = {I1} A through a flexible coil in a circuit with a rheostat; the coil is L₁ = {L1} cm long and the field inside is B. Using the rheostat the student raises the current to I₂ = {I2} A and squeezes the coil (same number of turns) to a length L₂ = {L2} cm. What is the field inside the coil now, in terms of B?",
+            "Eine Schülerin schickt durch eine biegsame Spule in einem Stromkreis mit Schiebewiderstand I₁ = {I1} A; die Spule ist L₁ = {L1} cm lang, das Feld innen ist B. Mit dem Schiebewiderstand erhöht sie den Strom auf I₂ = {I2} A und drückt die Spule (gleiche Windungszahl) auf L₂ = {L2} cm zusammen. Wie groß ist das Feld in der Spule jetzt, ausgedrückt in B?")),
+          steps: X((w) => [
+            w("B = μ₀·N·I / L; N aynı. Akım {=I2/I1:2} katına çıkar, uzunluk {=L2/L1:2} katına iner.", "B = μ₀·N·I / L; N is unchanged. The current becomes {=I2/I1:2} times larger, the length {=L2/L1:2} times as long.", "B = μ₀·N·I / L; N bleibt gleich. Der Strom wird {=I2/I1:2}-mal so groß, die Länge {=L2/L1:2}-mal so lang."),
+            w("B'/B = ({I2}/{I1}) · ({L1}/{L2}) = {ans:2} ⇒ alan {ans:2}·B.", "B'/B = ({I2}/{I1}) · ({L1}/{L2}) = {ans:2} ⇒ the field is {ans:2}·B.", "B'/B = ({I2}/{I1}) · ({L1}/{L2}) = {ans:2} ⇒ das Feld ist {ans:2}·B."),
+          ]),
+        },
+      ],
+    });
+  }
+
   // ---------- Aile "kuvvet-vagon" (zor): halatla bağlı üç cisim — önce ortak ivme, sonra bağlantı gerilmesi ----------
   { // blok kapsamı
     const tren = (f, o) => {   // o: {tur, et:[m1,m2,m3], F, soru (1: 1–2 arası, 2: 2–3 arası), Fet}
