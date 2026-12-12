@@ -73,4 +73,22 @@ S["fiz11-enerji-yay-grafik-kolay"] = (s) => {
   return alanF([[0, s.F1], [s.x1, s.F1]]) + alanF([[0, -s.F2], [s.x2 - s.x1, -s.F2]]);
 };
 
+// Tork: r × F vektör çarpımının z bileşeni (yönler 3-4-5 üçgeninden; metindeki sin/cos değerleriyle tutarlı)
+const cross = (rx, ry, Fx, Fy) => rx * Fy - ry * Fx;
+const yonv = (th) => ({ 30: [Math.sqrt(3) / 2, 0.5], 37: [0.8, 0.6], 53: [0.6, 0.8], 60: [0.5, Math.sqrt(3) / 2] }[th]);
+S["fiz11-tork-acili-kuvvet-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { // kapı yüzeyi x ekseni; kuvvet yüzeyle th açısı yapar
+    const u = k === 1 && s.th === 30 ? [0.866025, 0.5] : yonv(s.th); return Math.abs(cross(s.d, 0, -s.F * u[0], -s.F * u[1]));
+  }
+  if (k === 2) { // kol x ekseninde; kuvvet düşeyden th açısı sapmış
+    const u = yonv(s.th); const Fx = s.F * u[1], Fy = s.F * u[0]; return Math.abs(cross(s.L / 100, 0, Fx, Fy)); // sin(th)=u[1] hariç: cos = u[0] düşey bileşen
+  }
+  if (k === 3) { // kol yatayın th altında; kuvvet aşağı düşey
+    const u = yonv(s.th), Lm = s.L / 100; return Math.abs(cross(Lm * u[0], -Lm * u[1], 0, -s.F));
+  }
+  if (k === 4) return Math.abs(cross(s.x, s.y, s.Fx, s.Fy));
+  return s.F * (s.D / 2 / 100); // çıkrık: teğet → r × F, r ⟂ F
+};
+
 module.exports = S;

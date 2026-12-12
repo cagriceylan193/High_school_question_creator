@@ -563,5 +563,111 @@
     });
   }
 
+  // ---------- fiz11-tork-acili-kuvvet-kolay: tork = kuvvet × dik kol (açılı kuvvet, bileşenler, teğetsel ip) ----------
+  {
+    const O = { subject: "fizik", topic: "tork", grade: 11, level: 1 };
+    const rad = (d) => (d * Math.PI) / 180;
+    const SIN = "if(th == 30, 0.5, if(th == 37, 0.6, 0.8))", COS = "if(th == 37, 0.8, if(th == 53, 0.6, 0.5))";
+    // açı yayı: merkez (cx, cy), yarıçap R, ekrandaki başlangıç/bitiş açıları (derece, ekran y aşağı → yukarı için negatif sin)
+    const yay = (f, cx, cy, R, a1, a2) => f.path(`M ${cx + R * Math.cos(rad(a1))} ${cy - R * Math.sin(rad(a1))} A ${R} ${R} 0 0 ${a2 > a1 ? 0 : 1} ${cx + R * Math.cos(rad(a2))} ${cy - R * Math.sin(rad(a2))}`, "thin");
+    QB.add({
+      id: "fiz11-tork-acili-kuvvet-kolay", ...O, aile: "tork-acili", unit: "N·m",
+      scenarios: [
+        { // k1 kapı (üstten görünüş), kuvvet kapı yüzeyiyle θ açısı yapar → sinθ
+          vars: { F: { values: [20, 30, 40, 50, 60, 80] }, d: { values: [0.4, 0.5, 0.6, 0.8, 1] }, th: { values: [30, 37, 53] } },
+          where: tamD("F * d * " + SIN, 2),
+          answer: "F * d * " + SIN, decimals: 2, unit: "N·m",
+          distractors: ["F * d * if(th == 30, 0.87, if(th == 37, 0.8, 0.6))", "F * d", "F * " + SIN, "F * d / " + SIN],
+          figure: (v, f) => {
+            const s = f.svg(340, 170), y = 110, px = 50 + v.d * 200, tx = px + 70 * Math.cos(rad(v.th)), ty = y - 70 * Math.sin(rad(v.th));
+            s.add(f.line(50, y, 310, y, "ln thick"), f.circle(50, y, 5), f.text(50, y + 18, "O", { cls: "b", halo: true }), f.arrow(tx, ty, px + 2, y - 2, "acc", 9), f.text(tx + 6, ty - 8, "F = " + f.n(v.F) + " N", { a: "start", halo: true }),
+              yay(f, px, y, 34, 0, v.th), f.text(px + 46 * Math.cos(rad(v.th / 2)), y - 46 * Math.sin(rad(v.th / 2)) + 4, f.n(v.th) + "°", { a: "start", halo: true, size: 12 }), f.dimH(50, px, y + 40, "d = " + f.n(v.d) + " m", false, true));
+            return s;
+          },
+          text: X((w) => w("Şekilde üstten görünen kapı, O noktasındaki menteşe etrafında dönebilmektedir. Menteşeden d = {d} m uzaklıkta kapıya {F} N büyüklüğünde bir kuvvet, kapı yüzeyi ile {th}° açı yapacak biçimde uygulanıyor. Kuvvetin menteşeye göre torkunun büyüklüğü kaç N·m'dir? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)",
+            "The door, seen from above in the figure, can turn about the hinge at O. A force of {F} N is applied to the door at a distance d = {d} m from the hinge, at an angle of {th}° to the door surface. What is the magnitude of the torque of the force about the hinge, in N·m? (sin 30° = 0.5; sin 37° = 0.6; sin 53° = 0.8)",
+            "Die in der Abbildung von oben gezeigte Tür kann sich um das Scharnier bei O drehen. Im Abstand d = {d} m vom Scharnier greift eine Kraft von {F} N unter einem Winkel von {th}° zur Türfläche an. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich des Scharniers in N·m? (sin 30° = 0,5; sin 37° = 0,6; sin 53° = 0,8)")),
+          steps: X((w) => [
+            w("Tork için kuvvetin kola dik bileşeni gerekir: F⊥ = F · sin{th}° = {F} · {=if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):1} = {=F*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):1} N.", "Only the component of the force perpendicular to the arm produces torque: F⊥ = F · sin{th}° = {F} · {=if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):1} = {=F*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):1} N.", "Nur die zum Hebelarm senkrechte Kraftkomponente erzeugt ein Drehmoment: F⊥ = F · sin{th}° = {F} · {=if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):1} = {=F*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):1} N."),
+            w("τ = F⊥ · d = {=F*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):1} · {d} = {=F*d*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):2} N·m.", "τ = F⊥ · d = {=F*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):1} · {d} = {=F*d*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):2} N·m.", "τ = F⊥ · d = {=F*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):1} · {d} = {=F*d*if(th == 30, 0.5, if(th == 37, 0.6, 0.8)):2} N·m.")]),
+        },
+        { // k2 somun anahtarı: kuvvet kolun dikmesi ile θ açısı yapar → cosθ
+          vars: { F: { values: [20, 30, 40, 50, 60, 80, 100] }, L: { values: [20, 25, 30, 40, 50] }, th: { values: [37, 53, 60] } },
+          where: tamD("F * L * " + COS + " / 100", 2),
+          answer: "F * L * " + COS + " / 100", decimals: 2, unit: "N·m",
+          distractors: ["F * L / 100", "F * L * if(th == 37, 0.6, if(th == 53, 0.8, 0.87)) / 100", "F * L * " + COS, "F * L / (100 * " + COS + ")"],
+          figure: (v, f) => {
+            const s = f.svg(340, 170), y = 70, px = 50 + v.L * 5, tx = px + 66 * Math.sin(rad(v.th)), ty = y + 66 * Math.cos(rad(v.th));
+            const hex = [0, 1, 2, 3, 4, 5].map((i) => [50 + 15 * Math.cos(rad(60 * i)), y + 15 * Math.sin(rad(60 * i))]);
+            s.add(f.poly(hex), f.line(50, y, px, y, "ln thick"), f.text(50, y - 26, "O", { cls: "b", halo: true }), f.line(px, y, px, y + 70, "dash"), f.arrow(tx, ty, px + Math.sin(rad(v.th)) * 3, y + Math.cos(rad(v.th)) * 3, "acc", 9), f.text(tx + 6, ty + 2, "F = " + f.n(v.F) + " N", { a: "start", halo: true }),
+              yay(f, px, y, 36, -90, -90 + v.th), f.text(px - 6, y + 64, f.n(v.th) + "°", { a: "end", halo: true, size: 12 }), f.dimH(50, px, y - 34, "L = " + f.n(v.L) + " cm", false, true));
+            return s;
+          },
+          text: X((w) => w("Bir somunu sıkmak için uzunluğu L = {L} cm olan bir anahtar, somunun merkezi O etrafında döndürülüyor. Kuvvet anahtarın ucuna, {F} N büyüklüğünde ve anahtara dik doğrultu ile {th}° açı yapacak biçimde uygulanıyor. Kuvvetin O'ya göre torku kaç N·m'dir? (cos 37° = 0,8; cos 53° = 0,6; cos 60° = 0,5)",
+            "To tighten a nut, a wrench of length L = {L} cm is turned about the nut's centre O. A force of {F} N is applied at the end of the wrench, at an angle of {th}° to the direction perpendicular to the wrench. What is the torque of the force about O, in N·m? (cos 37° = 0.8; cos 53° = 0.6; cos 60° = 0.5)",
+            "Zum Anziehen einer Mutter wird ein Schraubenschlüssel der Länge L = {L} cm um den Mittelpunkt O der Mutter gedreht. Am Ende des Schlüssels greift eine Kraft von {F} N unter einem Winkel von {th}° zur Senkrechten auf den Schlüssel an. Wie groß ist das Drehmoment der Kraft bezüglich O in N·m? (cos 37° = 0,8; cos 53° = 0,6; cos 60° = 0,5)")),
+          steps: X((w) => [
+            w("Kuvvet, kola dik doğrultudan {th}° saptığı için kola dik bileşen F⊥ = F · cos{th}° = {F} · {=if(th == 37, 0.8, if(th == 53, 0.6, 0.5)):1} = {=F*if(th == 37, 0.8, if(th == 53, 0.6, 0.5)):1} N.", "The force deviates by {th}° from the perpendicular to the wrench, so its perpendicular component is F⊥ = F · cos{th}° = {F} · {=if(th == 37, 0.8, if(th == 53, 0.6, 0.5)):1} = {=F*if(th == 37, 0.8, if(th == 53, 0.6, 0.5)):1} N.", "Die Kraft weicht um {th}° von der Senkrechten zum Schlüssel ab, ihre senkrechte Komponente ist F⊥ = F · cos{th}° = {F} · {=if(th == 37, 0.8, if(th == 53, 0.6, 0.5)):1} = {=F*if(th == 37, 0.8, if(th == 53, 0.6, 0.5)):1} N."),
+            w("τ = F⊥ · L = {=F*if(th == 37, 0.8, if(th == 53, 0.6, 0.5)):1} · {=L/100:2} = {=F*L*if(th == 37, 0.8, if(th == 53, 0.6, 0.5))/100:2} N·m.", "τ = F⊥ · L = {=F*if(th == 37, 0.8, if(th == 53, 0.6, 0.5)):1} · {=L/100:2} = {=F*L*if(th == 37, 0.8, if(th == 53, 0.6, 0.5))/100:2} N·m.", "τ = F⊥ · L = {=F*if(th == 37, 0.8, if(th == 53, 0.6, 0.5)):1} · {=L/100:2} = {=F*L*if(th == 37, 0.8, if(th == 53, 0.6, 0.5))/100:2} N·m.")]),
+        },
+        { // k3 pedal: düşey kuvvet, pedal kolu yatayla θ açısında → cosθ
+          vars: { F: { values: [100, 150, 200, 250, 300, 400] }, L: { values: [16, 17.5, 20, 25] }, th: { values: [37, 53, 60] } },
+          where: tamD("F * L * " + COS + " / 100", 2),
+          answer: "F * L * " + COS + " / 100", decimals: 2, unit: "N·m",
+          distractors: ["F * L / 100", "F * L * if(th == 37, 0.6, if(th == 53, 0.8, 0.87)) / 100", "F * L * " + COS, "F * L / (100 * " + COS + ")"],
+          figure: (v, f) => {
+            const s = f.svg(340, 170), ox = 110, oy = 60, ex = ox + v.L * 6 * Math.cos(rad(v.th)), ey = oy + v.L * 6 * Math.sin(rad(v.th));
+            s.add(f.circle(ox, oy, 14), f.dot(ox, oy, 3), f.line(ox, oy, ex, ey, "ln thick"), f.rect(ex - 16, ey - 3, 32, 6, "obj", 2), f.line(ox, oy, ox + v.L * 6 + 40, oy, "dash"), yay(f, ox, oy, 44, 0, -v.th), f.text(ox + 52 * Math.cos(rad(v.th / 2)), oy + 52 * Math.sin(rad(v.th / 2)), f.n(v.th) + "°", { a: "start", halo: true, size: 12 }),
+              f.arrow(ex, ey - 48, ex, ey - 8, "acc", 9), f.text(ex + 10, ey - 30, "F = " + f.n(v.F) + " N", { a: "start", halo: true }), f.text(ox - 12, oy - 22, "O", { cls: "b", halo: true }), f.text(ox + (ex - ox) / 2 - 14, oy + (ey - oy) / 2 + 16, "L = " + f.n(v.L) + " cm", { a: "end", halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Bir bisikletin ayak pedalının kolu, orta eksen O etrafında dönmektedir; kol uzunluğu L = {L} cm'dir. Kol yatayla {th}° açı yapacak konumdayken pedala düşey doğrultuda, aşağı yönde {F} N'luk kuvvet uygulanıyor. Kuvvetin O'ya göre torku kaç N·m'dir? (cos 37° = 0,8; cos 53° = 0,6; cos 60° = 0,5)",
+            "The crank arm of a bicycle pedal turns about the axle O; its length is L = {L} cm. With the arm at {th}° to the horizontal, a downward vertical force of {F} N is applied to the pedal. What is the torque of this force about O, in N·m? (cos 37° = 0.8; cos 53° = 0.6; cos 60° = 0.5)",
+            "Die Tretkurbel eines Fahrradpedals dreht sich um die Achse O; ihre Länge beträgt L = {L} cm. Steht die Kurbel unter {th}° zur Waagerechten, wirkt auf das Pedal eine senkrecht nach unten gerichtete Kraft von {F} N. Wie groß ist das Drehmoment dieser Kraft bezüglich O in N·m? (cos 37° = 0,8; cos 53° = 0,6; cos 60° = 0,5)")),
+          steps: X((w) => [
+            w("Kuvvet düşeydir; kuvvetin kolu, O'dan kuvvetin doğrultusuna olan dik uzaklıktır: d = L · cos{th}° = {=L/100:3} · {=if(th == 37, 0.8, if(th == 53, 0.6, 0.5)):1} = {=L*if(th == 37, 0.8, if(th == 53, 0.6, 0.5))/100:3} m.", "The force is vertical; its lever arm is the perpendicular distance from O to its line of action: d = L · cos{th}° = {=L/100:3} · {=if(th == 37, 0.8, if(th == 53, 0.6, 0.5)):1} = {=L*if(th == 37, 0.8, if(th == 53, 0.6, 0.5))/100:3} m.", "Die Kraft ist senkrecht; ihr Hebelarm ist der senkrechte Abstand von O zur Wirkungslinie: d = L · cos{th}° = {=L/100:3} · {=if(th == 37, 0.8, if(th == 53, 0.6, 0.5)):1} = {=L*if(th == 37, 0.8, if(th == 53, 0.6, 0.5))/100:3} m."),
+            w("τ = F · d = {F} · {=L*if(th == 37, 0.8, if(th == 53, 0.6, 0.5))/100:3} = {=F*L*if(th == 37, 0.8, if(th == 53, 0.6, 0.5))/100:2} N·m.", "τ = F · d = {F} · {=L*if(th == 37, 0.8, if(th == 53, 0.6, 0.5))/100:3} = {=F*L*if(th == 37, 0.8, if(th == 53, 0.6, 0.5))/100:2} N·m.", "τ = F · d = {F} · {=L*if(th == 37, 0.8, if(th == 53, 0.6, 0.5))/100:3} = {=F*L*if(th == 37, 0.8, if(th == 53, 0.6, 0.5))/100:2} N·m.")]),
+        },
+        { // k4 bileşenlerle: τ = x·Fy − y·Fx
+          vars: { Fx: { values: [10, 20, 30] }, Fy: { values: [20, 30, 40, 50] }, x: { values: [0.2, 0.4, 0.5] }, y: { values: [0.1, 0.2, 0.3] } },
+          where: "x * Fy - y * Fx > 0.5 and " + tamD("x * Fy - y * Fx", 2),
+          answer: "x * Fy - y * Fx", decimals: 2, unit: "N·m",
+          distractors: ["x * Fy + y * Fx", "x * Fx + y * Fy", "x * Fy", "y * Fx"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), ox = 56, oy = 160, sc = 300, px = ox + v.x * sc, py = oy - v.y * sc;
+            s.add(f.arrow(ox, oy, 300, oy), f.arrow(ox, oy, ox, 20), f.text(310, oy, "x", { a: "start" }), f.text(ox, 10, "y"), f.circle(ox, oy, 4), f.text(ox - 10, oy + 14, "O", { a: "end", cls: "b", halo: true }), f.line(px, py, px, oy, "dash"), f.line(px, py, ox, py, "dash"), f.dot(px, py, 4),
+              f.dimH(ox, px, oy + 20, "x = " + f.n(v.x) + " m", true, true), f.arrow(px, py, px + 1.8 * v.Fx, py, "acc", 8), f.text(px + 1.8 * v.Fx + 6, py + 2, "Fₓ = " + f.n(v.Fx) + " N", { a: "start", halo: true, size: 12 }), f.arrow(px, py, px, py - 1.8 * v.Fy, "acc", 8), f.text(px + 8, py - 1.8 * v.Fy - 4, "Fᵧ = " + f.n(v.Fy) + " N", { a: "start", halo: true, size: 12 }),
+              f.text(ox + 6, py + (oy - py) / 2, "y = " + f.n(v.y) + " m", { a: "start", halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Bir levha, orijinindeki O noktasından geçen eksen etrafında dönebilmektedir. Levhanın üzerindeki x = {x} m, y = {y} m koordinatlı noktaya uygulanan kuvvetin bileşenleri Fₓ = {Fx} N ve Fᵧ = {Fy} N'dur. Kuvvetin O'ya göre torkunun büyüklüğü kaç N·m'dir?",
+            "A plate can rotate about an axis through the origin O. The force applied at the point with coordinates x = {x} m, y = {y} m on the plate has components Fₓ = {Fx} N and Fᵧ = {Fy} N. What is the magnitude of the torque of the force about O, in N·m?",
+            "Eine Platte kann sich um eine Achse durch den Ursprung O drehen. Die im Punkt mit den Koordinaten x = {x} m, y = {y} m auf der Platte angreifende Kraft hat die Komponenten Fₓ = {Fx} N und Fᵧ = {Fy} N. Wie groß ist der Betrag des Drehmoments der Kraft bezüglich O in N·m?")),
+          steps: X((w) => [
+            w("Fᵧ bileşeninin kolu x'tir ve levhayı bir yönde, Fₓ bileşeninin kolu y'dir ve ters yönde döndürür: τ_y = x · Fᵧ = {x} · {Fy} = {=x*Fy:2} N·m, τ_x = y · Fₓ = {y} · {Fx} = {=y*Fx:2} N·m.", "The arm of Fᵧ is x and it turns the plate one way; the arm of Fₓ is y and it turns the plate the opposite way: τ_y = x · Fᵧ = {x} · {Fy} = {=x*Fy:2} N·m, τ_x = y · Fₓ = {y} · {Fx} = {=y*Fx:2} N·m.", "Der Hebelarm von Fᵧ ist x und dreht die Platte in die eine Richtung; der Hebelarm von Fₓ ist y und dreht in die Gegenrichtung: τ_y = x · Fᵧ = {x} · {Fy} = {=x*Fy:2} N·m, τ_x = y · Fₓ = {y} · {Fx} = {=y*Fx:2} N·m."),
+            w("Net tork: τ = {=x*Fy:2} − {=y*Fx:2} = {=x*Fy-y*Fx:2} N·m.", "Net torque: τ = {=x*Fy:2} − {=y*Fx:2} = {=x*Fy-y*Fx:2} N·m.", "Nettodrehmoment: τ = {=x*Fy:2} − {=y*Fx:2} = {=x*Fy-y*Fx:2} N·m.")]),
+        },
+        { // k5 çıkrık: teğetsel ip, çap verilmiş
+          vars: { F: { values: [20, 30, 40, 50, 60, 80, 100] }, D: { values: [20, 30, 40, 50, 60] } },
+          where: tamD("F * D / 200", 2),
+          answer: "F * D / 200", decimals: 2, unit: "N·m",
+          distractors: ["F * D / 100", "F * D / 20000", "F * D", "F * D / 400"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), r = v.D * 1.2, cx = 150, cy = 80;
+            s.add(f.circle(cx, cy, r), f.dot(cx, cy, 4), f.text(cx - 8, cy - 12, "O", { a: "end", cls: "b", halo: true }), f.line(cx + r, cy, cx + r, cy + 56, "ln thick"), f.arrow(cx + r, cy + 56, cx + r, cy + 96, "acc", 9), f.text(cx + r + 8, cy + 78, "F = " + f.n(v.F) + " N", { a: "start", halo: true }),
+              f.dimH(cx - r, cx + r, cy + r + 24, "D = " + f.n(v.D) + " cm", false, true));
+            return s;
+          },
+          text: X((w) => w("Çapı D = {D} cm olan bir çıkrık (silindir), merkezinden geçen yatay O ekseni etrafında dönebilmektedir. Çıkrığın çevresine sarılı bir ipin serbest ucu, çıkrığa teğet olacak biçimde düşey doğrultuda {F} N'luk kuvvetle çekiliyor. Bu kuvvetin O eksenine göre torku kaç N·m'dir?",
+            "A winch drum of diameter D = {D} cm can rotate about a horizontal axis O through its centre. The free end of a rope wound around the drum is pulled vertically, tangent to the drum, with a force of {F} N. What is the torque of this force about axis O, in N·m?",
+            "Eine Seiltrommel mit dem Durchmesser D = {D} cm kann sich um eine waagerechte Achse O durch ihren Mittelpunkt drehen. Das freie Ende eines um die Trommel gewickelten Seils wird tangential zur Trommel senkrecht mit {F} N gezogen. Wie groß ist das Drehmoment dieser Kraft bezüglich der Achse O in N·m?")),
+          steps: X((w) => [
+            w("İp çıkrığa teğettir; kuvvetin kolu yarıçaptır: r = D / 2 = {=D/2:1} cm = {=D/200:3} m.", "The rope is tangent to the drum, so the lever arm is the radius: r = D / 2 = {=D/2:1} cm = {=D/200:3} m.", "Das Seil liegt tangential an; der Hebelarm ist der Radius: r = D / 2 = {=D/2:1} cm = {=D/200:3} m."),
+            w("τ = F · r = {F} · {=D/200:3} = {=F*D/200:2} N·m.", "τ = F · r = {F} · {=D/200:3} = {=F*D/200:2} N·m.", "τ = F · r = {F} · {=D/200:3} = {=F*D/200:2} N·m.")]),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
