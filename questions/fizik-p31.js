@@ -559,7 +559,7 @@
       ]),
       scenarios: [
         { // k1 X termometresi: okunan değer → °C
-          vars: { t: { values: [1, 2, 3, 4] }, a: AB("t").a, b: AB("t").b, C: { values: [10, 20, 30, 40, 50, 60, 70, 80, 90] }, x: "a + (b - a) * C / 100" },
+          vars: { t: { values: [1, 2, 3, 4] }, a: AB("t").a, b: AB("t").b, C: { values: [20, 30, 40, 50, 60, 70, 80] }, x: "a + (b - a) * C / 100" },
           where: DW("C", ["x - a", "100 * x / (b - a)", "100 * (x - a) / b", "x"], ["x >= 1"]),
           unit: "°C", decimals: 0, answer: "C", distractors: ["x - a", "100 * x / (b - a)", "100 * (x - a) / b", "x"],
           figure: (v, f) => { const s = f.svg(300, 150); tube(f, s, 150, v.C / 100); s.add(f.text(130, 30, v.b + " °X", { a: "end", halo: true }), f.text(130, 110, v.a + " °X", { a: "end", halo: true }), f.text(172, 30, FC(f, "kaynayan su", "boiling water", "siedendes Wasser"), { a: "start", size: 11, cls: "mut", halo: true }), f.text(172, 110, FC(f, "erimekte buz", "melting ice", "schmelzendes Eis"), { a: "start", size: 11, cls: "mut", halo: true })); okuma(f, s, 150, yr(v.C / 100), "", ""); s.add(f.text(28, yr(v.C / 100), "x = " + v.x + " °X", { a: "start", halo: true }), f.text(172, yr(v.C / 100), "t = ?", { a: "start", halo: true })); return s; },
@@ -568,7 +568,7 @@
             "Ein Schüler eicht sein selbst gebautes X-Thermometer so, dass es in schmelzendem Eis {a} °X und in siedendem Wasser {b} °X anzeigt. Zeigt das Thermometer in einer Tasse Tee {x} °X an, wie hoch ist die Temperatur des Tees in °C?")),
         },
         { // k2 °C → X okuması
-          vars: { t: { values: [1, 2, 3, 4] }, a: AB("t").a, b: AB("t").b, C: { values: [10, 20, 30, 40, 50, 60, 70, 80, 90] }, x: "a + (b - a) * C / 100" },
+          vars: { t: { values: [1, 2, 3, 4] }, a: AB("t").a, b: AB("t").b, C: { values: [20, 30, 40, 50, 60, 70, 80] }, x: "a + (b - a) * C / 100" },
           where: DW("x", ["C", "a + C", "b * C / 100", "(b - a) * C / 100"], ["x >= 1", "a + C >= 1", "(b - a) * C / 100 >= 1"]),
           unit: "°X", decimals: 0, answer: "x", distractors: ["C", "a + C", "b * C / 100", "(b - a) * C / 100"],
           figure: (v, f) => { const s = f.svg(300, 150); tube(f, s, 150, v.C / 100); s.add(f.text(130, 30, v.b + " °X", { a: "end", halo: true }), f.text(130, 110, v.a + " °X", { a: "end", halo: true }), f.text(172, 30, "100 °C", { a: "start", halo: true }), f.text(172, 110, "0 °C", { a: "start", halo: true })); okuma(f, s, 150, yr(v.C / 100), "", ""); s.add(f.text(28, yr(v.C / 100), "x = ?", { a: "start", halo: true }), f.text(172, yr(v.C / 100), "t = " + v.C + " °C", { a: "start", halo: true })); return s; },
@@ -595,7 +595,7 @@
             "Die Erwärmung einer Flüssigkeit wird mit einem X-Thermometer verfolgt, das in schmelzendem Eis {a} °X und in siedendem Wasser {b} °X anzeigt. Steigt die Temperatur der Flüssigkeit um {dC} °C, um wie viele °X steigt die Anzeige des X-Thermometers?")),
         },
         { // k5 iki ölçek: X okuması → Y okuması
-          vars: { u: { values: [1, 2, 3, 4] }, a1: "pick(u, -20, 0, 10, -10)", b1: "pick(u, 180, 250, 60, 140)", a2: "pick(u, 10, -10, -20, 0)", b2: "pick(u, 60, 140, 180, 250)", C: { values: [10, 20, 30, 40, 50, 60, 70, 80, 90] }, x: "a1 + (b1 - a1) * C / 100", y: "a2 + (b2 - a2) * C / 100" },
+          vars: { u: { values: [1, 2, 3, 4] }, a1: "pick(u, -20, 0, 10, -10)", b1: "pick(u, 180, 250, 60, 140)", a2: "pick(u, 10, -10, -20, 0)", b2: "pick(u, 60, 140, 180, 250)", C: { values: [20, 30, 40, 50, 60, 70, 80] }, x: "a1 + (b1 - a1) * C / 100", y: "a2 + (b2 - a2) * C / 100" },
           where: DW("y", ["C", "x * (b2 - a2) / (b1 - a1)", "(x - a1) + a2", "x"], ["x >= 1", "y >= 1", "(x - a1) + a2 >= 1", "x * (b2 - a2) / (b1 - a1) >= 1"]),
           unit: "°Y", decimals: 0, answer: "y", distractors: ["C", "x * (b2 - a2) / (b1 - a1)", "(x - a1) + a2", "x"],
           figure: (v, f) => { const s = f.svg(300, 150); tube(f, s, 90, v.C / 100); tube(f, s, 210, v.C / 100); const yy = yr(v.C / 100); s.add(f.text(70, 30, v.b1 + " °X", { a: "end", halo: true }), f.text(70, 110, v.a1 + " °X", { a: "end", halo: true }), f.text(230, 30, v.b2 + " °Y", { a: "start", halo: true }), f.text(230, 110, v.a2 + " °Y", { a: "start", halo: true }), f.dashed(98, yy, 202, yy), f.text(108, yy - 12, "x = " + v.x + " °X", { a: "start", size: 12, halo: true }), f.text(192, yy + 14, "y = ?", { a: "end", size: 12, halo: true })); return s; },
