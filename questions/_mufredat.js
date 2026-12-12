@@ -822,4 +822,6 @@ QB.curriculum({
   "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07)
   // --- questions/fizik-hareket-kavram.js (aile-19) ---
   "fiz9-hareket-esit-yol-ortalama-surat-zor": 9,  // FİZ.9.2.6 ortalama sürat
+  // --- questions/fizik-hareket-kavram.js (aile-19) ---
+  "fiz9-hareket-dik-rota-ortalama-hiz-zor": 9,  // FİZ.9.2.6 yer değiştirme, ortalama hız
 });

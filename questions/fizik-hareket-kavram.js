@@ -531,4 +531,120 @@
     });
     QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
   }
+
+  // ---------- Aile "hareket-dik-rota" (9 | hareket, zor): birbirine dik iki (üç) doğru parçalı rota → yer değiştirme (Pisagor) → ortalama hız / sürat ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    const pusulaK = (f, dy = 0) => f.arrow(292, 54 + dy, 292, 26 + dy, "ln") + f.text(292, 16 + dy, FC(f, "K", "N", "N")) + f.arrow(262, 66 + dy, 290, 66 + dy, "ln") + f.text(300, 66 + dy, FC(f, "D", "E", "O"), { a: "start" });
+    // ölçekli harita rotası: A → (doğuya a) → (kuzeye b) [→ batıya c]. u = px/birim. bilgi: sol üstte satırlar
+    const bilgi = (f, L) => L.map((t, i) => f.text(10, 10 + 16 * i, t, { a: "start", cls: "mut" })).join("");
+    const rota = (f, a, b, c, o = {}) => {
+      const u = 84 / Math.max(a, b), x0 = 54, y0 = 128, P = [x0 + a * u, y0], Q = [x0 + a * u, y0 - b * u], R = [Q[0] - (c || 0) * u, Q[1]];
+      const E = c ? R : Q;
+      const s = f.svg(320, 164);
+      s.add(f.polyline(c ? [[x0, y0], P, Q, R] : [[x0, y0], P, Q], "ln thick"), f.line(x0, y0, E[0], E[1], "dash"), f.dot(x0, y0, 3.5), f.dot(E[0], E[1], 3.5),
+        f.text(x0 - 12, y0 + 2, "A", { a: "end" }), f.text(E[0] + (c ? -10 : 0), E[1] - 10 + (c ? 8 : 0), "B", { a: c ? "end" : "middle" }), pusulaK(f), bilgi(f, o.bilgi || []),
+        f.dimH(x0 + (o.ax || 0), P[0], y0 + 14, o.la, true, true), f.dimV(P[0] + 12, Q[1], P[1], o.lb, false, true));
+      if (c) s.add(f.dimH(R[0], Q[0], Q[1] - 14, o.lc, false, true));
+      if (o.ek) s.add(o.ek(x0, y0));
+      return s;
+    };
+    QB.add({
+      id: "fiz9-hareket-dik-rota-ortalama-hiz-zor", subject: "fizik", topic: "hareket", grade: 9, level: 3,
+      aile: "hareket-dik-rota", unit: "km/sa", decimals: 1,
+      scenarios: [
+        { // k1 bisikletli gezi: doğuya a, kuzeye b, süre dk → ortalama hız büyüklüğü
+          vars: { s: S, a: "pick(s, 3, 6, 5, 9, 8)", b: "pick(s, 4, 8, 12, 12, 15)", t: "pick(s, 20, 40, 39, 45, 51)", P: "60 * sqrt(a * a + b * b) / t", d1: "60 * (a + b) / t", d2: "60 * abs(a - b) / t", d3: "60 * (a * a + b * b) / t", d4: "60 * max(a, b) / t" },
+          where: [isInt("P", 1), ...dist(["P", "d1", "d2", "d3", "d4"], 1)],
+          answer: "P", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => rota(f, v.a, v.b, 0, { la: "a = " + f.$("a") + " km", lb: "b = " + f.$("b") + " km", bilgi: [FC(f, "süre: ", "time: ", "Zeit: ") + f.$("t") + " " + FC(f, "dk", "min", "min")], ek: (x0, y0) => f.simge("bike", x0 + 4, y0 - 14) }),
+          text: X((w) => w("Bir bisikletli, A noktasından çıkıp önce doğuya doğru {a} km, sonra kuzeye doğru {b} km gidiyor ve B noktasında duruyor; yolculuk toplam {t} dakika sürüyor. Bisikletlinin A'dan B'ye ortalama hızının büyüklüğü kaç km/sa'dır?",
+            "A cyclist leaves point A, rides {a} km east, then {b} km north and stops at point B; the whole trip takes {t} minutes. What is the magnitude of the cyclist's average velocity from A to B, in km/h?",
+            "Ein Radfahrer startet in A, fährt {a} km nach Osten, dann {b} km nach Norden und hält in B; die ganze Fahrt dauert {t} Minuten. Wie groß ist der Betrag seiner mittleren Geschwindigkeit (Vektor) von A nach B, in km/h?")),
+          steps: X((w) => [
+            w("Yer değiştirme A'dan B'ye düz çizgidir; iki yol dik olduğundan |Δx| = √({a}² + {b}²) = {=sqrt(a*a+b*b):1} km.", "The displacement is the straight line from A to B; the two legs are perpendicular, so |Δx| = √({a}² + {b}²) = {=sqrt(a*a+b*b):1} km.", "Die Verschiebung ist die Gerade von A nach B; die beiden Teilstrecken stehen senkrecht, also |Δx| = √({a}² + {b}²) = {=sqrt(a*a+b*b):1} km."),
+            w("Süre t = {t} dk = {=t/60:3} sa. Ortalama hız büyüklüğü = {=sqrt(a*a+b*b):1} / {=t/60:3} = {=60*sqrt(a*a+b*b)/t:1} km/sa. (Yola göre ortalama sürat {=60*(a+b)/t:1} km/sa olurdu; hızda yer değiştirme kullanılır.)", "Time t = {t} min = {=t/60:3} h. Magnitude of average velocity = {=sqrt(a*a+b*b):1} / {=t/60:3} = {=60*sqrt(a*a+b*b)/t:1} km/h. (Average speed would be {=60*(a+b)/t:1} km/h; velocity uses the displacement.)", "Zeit t = {t} min = {=t/60:3} h. Betrag der mittleren Geschwindigkeit = {=sqrt(a*a+b*b):1} / {=t/60:3} = {=60*sqrt(a*a+b*b)/t:1} km/h. (Die mittlere Bahngeschwindigkeit wäre {=60*(a+b)/t:1} km/h; die Geschwindigkeit nutzt die Verschiebung.)"),
+          ]),
+        },
+        { // k2 dron: yatay a m, sonra düşey b m → ortalama hız (m/s)
+          vars: { s: S, a: "pick(s, 24, 48, 20, 36, 15)", b: "pick(s, 32, 14, 48, 48, 36)", t: "pick(s, 10, 10, 13, 12, 13)", P: "sqrt(a * a + b * b) / t", d1: "(a + b) / t", d2: "a / t", d3: "b / t", d4: "abs(a - b) / t" },
+          unit: "m/s", decimals: 1,
+          where: [isInt("P", 1), ...dist(["P", "d1", "d2", "d3", "d4"], 1)],
+          answer: "P", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const u = 84 / Math.max(v.a, v.b), x0 = 54, y0 = 108, P = [x0 + v.a * u, y0], Q = [P[0], y0 - v.b * u], s = f.svg(320, 160);
+            s.add(f.ground(20, 300, 146), f.polyline([[x0, y0], P, Q], "ln thick"), f.line(x0, y0, Q[0], Q[1], "dash"), f.dot(Q[0], Q[1], 3.5), f.dot(x0, y0, 3.5), f.dron(x0, y0 - 14), f.text(Q[0], Q[1] - 12, "B"),
+              f.text(x0 - 12, y0 + 2, "A", { a: "end" }), f.dimH(x0, P[0], y0 + 14, "a = " + f.$("a") + " m", true, true), f.dimV(P[0] + 12, Q[1], P[1], FC(f, "yükselme: ", "climb: ", "Steigen: ") + f.$("b") + " m", false, true),
+              f.text(10, 10, FC(f, "süre: ", "time: ", "Zeit: ") + f.$("t") + " s", { cls: "mut", a: "start" }));
+            return s;
+          },
+          text: X((w) => w("Bir dron, aynı yükseklikte A noktasından yatay doğrultuda {a} m ileri gidiyor, sonra düşey olarak {b} m yükselip B noktasında havada duruyor. Tüm hareket {t} s sürdüğüne göre dronun A'dan B'ye ortalama hızının büyüklüğü kaç m/s'dir?",
+            "A drone flies {a} m forward horizontally from point A at constant height, then climbs vertically {b} m and hovers at point B. The whole motion takes {t} s. What is the magnitude of the drone's average velocity from A to B, in m/s?",
+            "Eine Drohne fliegt von A aus in konstanter Höhe {a} m waagerecht vorwärts, steigt dann senkrecht {b} m und schwebt in B. Die ganze Bewegung dauert {t} s. Wie groß ist der Betrag der mittleren Geschwindigkeit der Drohne von A nach B, in m/s?")),
+          steps: X((w) => [
+            w("Yatay ve düşey hareketler birbirine diktir: yer değiştirme |Δx| = √({a}² + {b}²) = {=sqrt(a*a+b*b):1} m.", "The horizontal and vertical legs are perpendicular: displacement |Δx| = √({a}² + {b}²) = {=sqrt(a*a+b*b):1} m.", "Waagerechte und senkrechte Teilbewegung stehen senkrecht: Verschiebung |Δx| = √({a}² + {b}²) = {=sqrt(a*a+b*b):1} m."),
+            w("Ortalama hız büyüklüğü = |Δx| / t = {=sqrt(a*a+b*b):1} / {t} = {=sqrt(a*a+b*b)/t:1} m/s.", "Magnitude of average velocity = |Δx| / t = {=sqrt(a*a+b*b):1} / {t} = {=sqrt(a*a+b*b)/t:1} m/s.", "Betrag der mittleren Geschwindigkeit = |Δx| / t = {=sqrt(a*a+b*b):1} / {t} = {=sqrt(a*a+b*b)/t:1} m/s."),
+          ]),
+        },
+        { // k3 motorlu kurye (ters): ortalama hız ve süre bilinir, ikinci ayağın uzunluğu sorulur
+          vars: { s: S, a: "pick(s, 9, 12, 15, 18, 24)", V: "pick(s, 30, 26, 34, 40, 40)", t: "pick(s, 30, 30, 30, 45, 45)", D: "V * t / 60", P: "sqrt(D * D - a * a)", d1: "D - a", d2: "D", d3: "sqrt(D * D + a * a)", d4: "D + a" },
+          unit: "km", decimals: 1,
+          where: [isInt("P", 1), ...dist(["P", "d1", "d2", "d3", "d4"], 1)],
+          answer: "P", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const b = Math.sqrt(Math.pow(v.V * v.t / 60, 2) - v.a * v.a);
+            return rota(f, v.a, b, 0, { la: "a = " + f.$("a") + " km", lb: "b = ?", bilgi: [FC(f, "ort. hız büyüklüğü: ", "avg. velocity (magn.): ", "mittl. Geschw. (Betrag): ") + f.$("V") + " km/sa", FC(f, "süre: ", "time: ", "Zeit: ") + f.$("t") + " " + FC(f, "dk", "min", "min")] });
+          },
+          text: X((w) => w("Bir motorlu kurye, A noktasından çıkıp önce doğuya doğru {a} km gidiyor, sonra kuzeye doğru bir miktar daha gidip B noktasında duruyor. A'dan B'ye yolculuk {t} dakika sürüyor ve ortalama hızının büyüklüğü {V} km/sa olarak ölçülüyor. Kuryenin kuzeye doğru gittiği yol kaç km'dir?",
+            "A motorcycle courier leaves point A, rides {a} km east, then some distance north and stops at point B. The trip from A to B takes {t} minutes and the magnitude of the average velocity is measured as {V} km/h. How many km did the courier ride north?",
+            "Ein Motorradkurier startet in A, fährt {a} km nach Osten, dann noch eine Strecke nach Norden und hält in B. Die Fahrt von A nach B dauert {t} Minuten; der Betrag der mittleren Geschwindigkeit beträgt {V} km/h. Wie viele km ist der Kurier nach Norden gefahren?")),
+          steps: X((w) => [
+            w("Yer değiştirme: |Δx| = V · t = {V} · {=t/60:3} = {=V*t/60:1} km.", "Displacement: |Δx| = V · t = {V} · {=t/60:3} = {=V*t/60:1} km.", "Verschiebung: |Δx| = V · t = {V} · {=t/60:3} = {=V*t/60:1} km."),
+            w("Dik üçgende |Δx|² = a² + b² olduğundan b = √({=V*t/60:1}² − {a}²) = {=sqrt(D*D-a*a):1} km.", "In the right triangle |Δx|² = a² + b², so b = √({=V*t/60:1}² − {a}²) = {=sqrt(D*D-a*a):1} km.", "Im rechtwinkligen Dreieck gilt |Δx|² = a² + b², also b = √({=V*t/60:1}² − {a}²) = {=sqrt(D*D-a*a):1} km."),
+          ]),
+        },
+        { // k4 gemi: batıya a, güneye b; ortalama hız büyüklüğü verilir → ortalama sürat
+          vars: { s: S, a: "pick(s, 30, 60, 50, 90, 80)", b: "pick(s, 40, 80, 120, 120, 150)", Vh: "pick(s, 10, 15, 26, 20, 17)", P: "Vh * (a + b) / sqrt(a * a + b * b)", d1: "Vh", d2: "Vh * sqrt(a * a + b * b) / (a + b)", d3: "Vh * abs(a - b) / sqrt(a * a + b * b)", d4: "Vh * (a + b) / max(a, b)" },
+          where: [isInt("P", 1), ...dist(["P", "d1", "d2", "d3", "d4"], 1)],
+          answer: "P", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const a = v.a, b = v.b, u = 96 / Math.max(a, b), xe = 240, y0 = 58, A = [xe, y0], P = [xe - a * u, y0], Q = [P[0], y0 + b * u], s = f.svg(320, 166);
+            s.add(f.polyline([A, P, Q], "ln thick"), f.line(A[0], A[1], Q[0], Q[1], "dash"), f.dot(A[0], A[1], 3.5), f.dot(Q[0], Q[1], 3.5), f.tekne(A[0] + 42, A[1] - 4, "", 30), pusulaK(f, 84),
+              f.text(A[0] + 8, A[1] + 14, "A", { a: "start" }), f.text(Q[0] + 10, Q[1] + 2, "B", { a: "start" }), f.dimH(P[0], A[0], A[1] - 14, FC(f, "batıya ", "west ", "nach Westen ") + f.$("a") + " km", false, true),
+              f.dimV(P[0] - 10, P[1], Q[1], FC(f, "güneye ", "south ", "nach Süden ") + f.$("b") + " km", true, true),
+              f.text(10, 10, FC(f, "ort. hız büyüklüğü: ", "avg. velocity (magn.): ", "mittl. Geschw. (Betrag): ") + f.$("Vh") + " km/sa", { a: "start", cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Bir tekne, A limanından çıkıp önce batıya doğru {a} km, sonra güneye doğru {b} km gidiyor ve B noktasında duruyor. A'dan B'ye ortalama hızının büyüklüğü {Vh} km/sa olduğuna göre teknenin tüm yolculuk boyunca ortalama sürati kaç km/sa'dır?",
+            "A boat leaves harbour A, sails {a} km west and then {b} km south and stops at point B. The magnitude of its average velocity from A to B is {Vh} km/h. What is the boat's average speed over the whole trip, in km/h?",
+            "Ein Boot legt in Hafen A ab, fährt {a} km nach Westen, dann {b} km nach Süden und hält in B. Der Betrag der mittleren Geschwindigkeit von A nach B beträgt {Vh} km/h. Wie groß ist die mittlere Bahngeschwindigkeit des Bootes auf der gesamten Fahrt, in km/h?")),
+          steps: X((w) => [
+            w("Yer değiştirme: |Δx| = √({a}² + {b}²) = {=sqrt(a*a+b*b):1} km. Süre t = |Δx| / V_hız = {=sqrt(a*a+b*b):1} / {Vh} = {=sqrt(a*a+b*b)/Vh:3} sa.", "Displacement: |Δx| = √({a}² + {b}²) = {=sqrt(a*a+b*b):1} km. Time t = |Δx| / V_vel = {=sqrt(a*a+b*b):1} / {Vh} = {=sqrt(a*a+b*b)/Vh:3} h.", "Verschiebung: |Δx| = √({a}² + {b}²) = {=sqrt(a*a+b*b):1} km. Zeit t = |Δx| / V_Geschw. = {=sqrt(a*a+b*b):1} / {Vh} = {=sqrt(a*a+b*b)/Vh:3} h."),
+            w("Alınan yol {a} + {b} = {=a+b:0} km. Ortalama sürat = yol / süre = {=a+b:0} / {=sqrt(a*a+b*b)/Vh:3} = {=Vh*(a+b)/sqrt(a*a+b*b):1} km/sa.", "Distance travelled {a} + {b} = {=a+b:0} km. Average speed = distance / time = {=a+b:0} / {=sqrt(a*a+b*b)/Vh:3} = {=Vh*(a+b)/sqrt(a*a+b*b):1} km/h.", "Zurückgelegter Weg {a} + {b} = {=a+b:0} km. Mittlere Bahngeschwindigkeit = Weg / Zeit = {=a+b:0} / {=sqrt(a*a+b*b)/Vh:3} = {=Vh*(a+b)/sqrt(a*a+b*b):1} km/h."),
+          ]),
+        },
+        { // k5 laboratuvar robotu: doğuya a, kuzeye b, batıya c → ortalama hız (m/s)
+          vars: { s: S, a: "pick(s, 7, 10, 9, 12, 11)", b: "pick(s, 4, 8, 12, 12, 15)", c: "pick(s, 4, 4, 4, 3, 3)", t: "pick(s, 10, 25, 26, 60, 34)", P: "sqrt((a - c) * (a - c) + b * b) / t", d1: "(a + b + c) / t", d2: "sqrt((a + c) * (a + c) + b * b) / t", d3: "(a + b - c) / t", d4: "sqrt(a * a + b * b) / t" },
+          unit: "m/s", decimals: 2,
+          where: [isInt("P", 2), ...dist(["P", "d1", "d2", "d3", "d4"], 2)],
+          answer: "P", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            return rota(f, v.a, v.b, v.c, { ax: 30, la: FC(f, "doğuya ", "east ", "nach Osten ") + f.$("a") + " m", lb: FC(f, "kuzeye ", "north ", "nach Norden ") + f.$("b") + " m", lc: FC(f, "batıya ", "west ", "nach Westen ") + f.$("c") + " m", bilgi: [FC(f, "süre: ", "time: ", "Zeit: ") + f.$("t") + " s"], ek: (x0, y0) => f.simge("robot", x0 + 14, y0 - 16) });
+          },
+          text: X((w) => w("Bir laboratuvar robotu, yatay zeminde A noktasından başlayıp önce doğuya {a} m, sonra kuzeye {b} m, en sonunda batıya {c} m gidiyor ve B noktasında duruyor. Hareket {t} s sürdüğüne göre robotun A'dan B'ye ortalama hızının büyüklüğü kaç m/s'dir?",
+            "A laboratory robot starts at point A on a level floor, drives {a} m east, then {b} m north and finally {c} m west and stops at point B. The motion takes {t} s. What is the magnitude of the robot's average velocity from A to B, in m/s?",
+            "Ein Laborroboter startet in A auf ebenem Boden, fährt {a} m nach Osten, dann {b} m nach Norden und zuletzt {c} m nach Westen und hält in B. Die Bewegung dauert {t} s. Wie groß ist der Betrag der mittleren Geschwindigkeit des Roboters von A nach B, in m/s?")),
+          steps: X((w) => [
+            w("Doğu–batı bileşeni: {a} − {c} = {=a-c:0} m (doğuya); kuzey bileşeni {b} m. Yer değiştirme |Δx| = √({=a-c:0}² + {b}²) = {=sqrt((a-c)*(a-c)+b*b):2} m.", "East–west component: {a} − {c} = {=a-c:0} m (east); north component {b} m. Displacement |Δx| = √({=a-c:0}² + {b}²) = {=sqrt((a-c)*(a-c)+b*b):2} m.", "Ost–West-Komponente: {a} − {c} = {=a-c:0} m (nach Osten); Nord-Komponente {b} m. Verschiebung |Δx| = √({=a-c:0}² + {b}²) = {=sqrt((a-c)*(a-c)+b*b):2} m."),
+            w("Ortalama hız büyüklüğü = {=sqrt((a-c)*(a-c)+b*b):2} / {t} = {=sqrt((a-c)*(a-c)+b*b)/t:2} m/s. (Alınan yol {=a+b+c:0} m, sürat {=(a+b+c)/t:2} m/s olurdu.)", "Magnitude of average velocity = {=sqrt((a-c)*(a-c)+b*b):2} / {t} = {=sqrt((a-c)*(a-c)+b*b)/t:2} m/s. (The distance travelled is {=a+b+c:0} m, giving a speed of {=(a+b+c)/t:2} m/s.)", "Betrag der mittleren Geschwindigkeit = {=sqrt((a-c)*(a-c)+b*b):2} / {t} = {=sqrt((a-c)*(a-c)+b*b)/t:2} m/s. (Der Weg beträgt {=a+b+c:0} m, die Bahngeschwindigkeit wäre {=(a+b+c)/t:2} m/s.)"),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
 })();

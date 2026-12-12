@@ -18,4 +18,15 @@ S["fiz9-hareket-esit-yol-ortalama-surat-zor"] = (s) => {
   return ort([s.v1, s.v2, s.v3]);
 };
 
+// ---- 9 | hareket zor: dik rotalar, yer değiştirme (Pisagor) ----
+S["fiz9-hareket-dik-rota-ortalama-hiz-zor"] = (s) => {
+  const k = s.kurgu;
+  const yd = (dx, dy) => Math.hypot(dx, dy); // yer değiştirme büyüklüğü (x, y bileşenleri)
+  if (k === 1) return yd(s.a, s.b) / (s.t / 60); // km/sa
+  if (k === 2) return yd(s.a, s.b) / s.t;
+  if (k === 3) { const D = s.V * (s.t / 60); return bisect((b) => yd(s.a, b), 0, 1e4, D, true); } // b arttıkça yer değiştirme artar
+  if (k === 4) { const t = yd(-s.a, -s.b) / s.Vh; return (s.a + s.b) / t; } // yol / süre
+  return yd(s.a - s.c, s.b) / s.t; // doğu − batı bileşeni
+};
+
 module.exports = S;
