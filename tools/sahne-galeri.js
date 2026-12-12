@@ -106,6 +106,9 @@ const ORNEK = [
   // Basınç
   ["kapSekilleri", "Basınç", 360, 190, `f.kapSekilleri({ x: 30, yb: 150, h: 110, kaplar: [{ sekil: "silindir", et: "K" }, { sekil: "koni", et: "L" }, { sekil: "ters", et: "M" }, { sekil: "boyun", et: "N" }], seviye: true, seviyeEt: "h", derinlik: { et: "h" } })`],
   ["silindirSahne", "Basınç", 0, 0, `f.silindirSahne(320, 100, [{ x: 50, kat: [{ v: 40, cls: "liq", et: "su" }], okuma: [{ v: 40, et: "40 cm³" }] }, { x: 215, kat: [{ v: 40, cls: "liq" }], cisim: { v: 20, kind: "kure" }, M: "? g" }])`],
+  ["vantuz", "Basınç", 200, 120, `f.vantuz(30, 60, 50, { kuvvet: { et: "F", L: 40 } })`],
+  ["kapakliKap", "Basınç", 240, 150, `f.kapakliKap(40, 40, 110, 80, { kapak: "ust", dis: { et: "P_d", L: 26 }, ic: { et: "P_i", L: 12 }, ad: "kapak" })`],
+  ["pistonKap", "Basınç", 240, 170, `f.pistonKap(70, 40, 80, 110, { yon: "dik", yuk: { et: "m" }, et: "gaz" })`],
   // BHH
   ["yayCiz", "BHH", 220, 50, `f.yayCiz(10, 25, 210, 25)`],
   ["yatayYay", "BHH", 330, 110, `f.yatayYay({ xW: 24, yZ: 84, xc: 200, bw: 46, bh: 28, tur: "cart", ad: "m", zemin: "plain", xEnd: 322, xO: 160, adO: "x = 0", A: 40, adA: "A" })`],

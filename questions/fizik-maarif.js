@@ -133,7 +133,7 @@
             },
             rubric: [
               { points: 1, text: { tr: "Doğrusal parçanın sabit hız (sabit eğim) anlamına geldiğini belirtir.", en: "States that a straight section means constant velocity (constant slope).", de: "Gibt an, dass ein gerader Abschnitt konstante Geschwindigkeit (konstante Steigung) bedeutet." } },
-              { points: 2, text: { tr: "Eğimlerden bölüm hızlarını hesaplayıp karşılaştırır.", en: "Calculates and compares the section velocities from the slopes.", de: "Berechnet die Abschnittsgeschwindigkeiten aus den Steigungen und vergleicht sie." } },
+              { points: 2, text: { tr: "Eğimlerden bölüm hızlarını hesaplayıp karşılaştırır.", en: "Calculates and compares the section velocities from the slopes.", de: "Berechnet die Abschnitts­geschwindigkeiten aus den Steigungen und vergleicht sie." } },
               { points: 1, text: { tr: "Hareketin bütün olarak düzgün olmadığı sonucuna varır.", en: "Concludes that the motion as a whole is not uniform.", de: "Folgert, dass die Bewegung insgesamt nicht gleichförmig ist." } },
             ],
           },

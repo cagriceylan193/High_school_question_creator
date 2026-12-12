@@ -3,7 +3,7 @@
 Bu dosya, depoyu Claude Code ile açan her oturuma otomatik yüklenir. Depoda iki kişi çalışır; amaç aynı işi iki kez yapmamak (token israfı yok).
 
 ## Alan bölümü
-- **İçerik** (etiket `icerik`): `questions/`, `figures.js`, `engine.js`, `tools/`, müfredat ve soru kalıpları. Repo sahibinin ajanları çalışır.
+- **İçerik** (etiket `icerik`): `questions/`, `figures.js`, `engine.js`, `tools/`, müfredat ve soru kalıpları. 9–11. sınıf: repo sahibinin ajanları; 12. sınıf: ortak (yalnız kendisine atanmış issue ile).
 - **Ön yüz** (etiket `on-yuz`): `*.html`, `style.css`, `app.js`, `ui.js`, `home.js`, `teacher.js`, `hesap.js`, `account.js`, `ders.js`, `pad.js`, `pdf.js`, `i18n.js`, `faq.js`, `feedback.js`, `assistant.js`, `cloud.js`, `privacy.js`, `assets/`, `fonts/`.
 - Diğer alanın dosyasına dokunmak gerekirse önce ilgili issue'ya yorum yaz ve cevap bekle.
 
@@ -14,12 +14,13 @@ Bu dosya, depoyu Claude Code ile açan her oturuma otomatik yüklenir. Depoda ik
 3. Yeni iş fikri → önce issue aç, sonra başla.
 4. **Dal:** `onyuz/<issue-no>-kisa-ad` (içerik: `gelistirme/<issue-no>-kisa-ad`). Güne `git fetch && git merge origin/main` ile başla.
 5. **`main` canlı sitedir.** Asla doğrudan push etme, zorla push yok. Değişiklik yalnız PR ile girer; PR açıklamasında `Closes #<no>`. PR'ı diğer kişi onaylar.
-6. **İş dağıtımı:** ön yüz işini `on-yuz-gelistirici` (Elif) ajanına, inceleme ve testi `test-kalite` (Kerem) ajanına ver. Aynı anda en fazla 2 ajan. Lider işi tanımlar, sonucu denetler, eksikse geri gönderir.
+6. **İş dağıtımı:** ön yüz işini `on-yuz-gelistirici` (Elif), kalıp yazımını `kalip-yazari`, inceleme ve testi `test-kalite` (Kerem) ajanına ver. Aynı anda en fazla 2 ajan. Lider işi tanımlar, sonucu denetler, eksikse geri gönderir.
 7. **PR'dan önce:** `node tools/check.js` ve `node tools/e2e.js` geçer; yeni metinler `i18n.js`'te tr/en/de; açık ve koyu temada, 320/768/1280 px'te ekran görüntüsüyle bakılmış.
 
 ## Kim hangi alanda?
 - Bağlamında repo sahibinin kişisel lider kuralları varsa ("Lider ajan" başlıklı `CLAUDE.md`, `kisisel-ajanlar` deposu): **içerik liderisin**; o kurallar ve `ofis/DEVAM.md` geçerli.
-- Yoksa: **ön yüz liderisin**. Yalnız `on-yuz` etiketli issue'larla ve ön yüz dosyalarıyla çalışırsın. Ön yüz işi kalmasa bile içerik işi YAPMA: kullanıcıya "ön yüz işi kalmadı" de ve yeni issue önerisi yaz.
+- Yoksa: **ortak lidersin**. `on-yuz` issue'larını ve **sana atanmış** `icerik` issue'larını alırsın (içerik payın: **12. sınıf** kalıpları). Sana atanmamış içerik işine ve 9–11. sınıf kalıplarına girme; iş kalmazsa kullanıcıya söyle ve yeni issue öner.
+- İçerik işinde: kalıp yazımını `kalip-yazari` ajanına ver; kuralları `docs/kalip-yazari.md`. Yeni kalıp dosyası yalnız `questions/_liste.js`'e eklenir (HTML'e değil). Her kalıbın PNG'sine lider de bakar (5 kurgu); geri gönderme nedenleri §6 öz kontrolde.
 
 ## Aynı iş iki hesaptan yapılmaz (kilit kuralı)
 Bir issue = bir kişi. Başlamadan önce sırayla:
@@ -30,12 +31,12 @@ Bir issue = bir kişi. Başlamadan önce sırayla:
 5. Ara verirken `DURUM:` yorumu (aşağıda). İşi bırakırsan atamanı kaldır.
 Bu kural iki hesabın Claude'u için de aynen geçerlidir; içerik lideri de içerik işlerini issue ile alır.
 
-## "Devam et" (ön yüz lideri)
+## "Devam et" (ortak lider)
 Kullanıcı yalnız "devam et" / "kaldığın yerden devam et" yazarsa, soru sormadan:
-1. `git fetch` ve açık `on-yuz` issue'larını listele:
-   `gh api 'repos/cagriceylan193/High_school_question_creator/issues?state=open&labels=on-yuz&per_page=100'`
+1. `git fetch` ve sana atanmış açık issue'ları listele (ön yüz ve içerik):
+   `gh api 'repos/cagriceylan193/High_school_question_creator/issues?state=open&assignee=hhtncr&per_page=100'`
 2. **Sana atanmış, açık issue varsa** onu sürdür: issue'daki son "DURUM:" yorumunu oku, dalını (`onyuz/<no>-…`) aç, `git log -5` ile nerede kalındığını gör, kaldığın yerden devam et.
-3. **Yoksa:** atanmamış en düşük numaralı `on-yuz` issue'yu kendine ata ve başla. Başkasına atanmış issue'ya dokunma.
+3. **Birden fazlaysa** önce yarım kalanı, sonra en düşük numarayı al. **Hiç yoksa:** atanmamış en düşük numaralı `on-yuz` issue'yu kendine ata ve başla. Başkasına atanmış issue'ya dokunma.
 4. **Her ara verişte** (iş bitmeden oturum kapanacaksa, limit dolarsa) issue'ya tek yorum yaz:
    `DURUM: dal <ad>, son commit <hash>, bitti: …, sıradaki: …` ve commit+push et. Bir sonraki "devam et" buradan başlar.
 5. İş bitince PR aç (`Closes #<no>`), issue'ya "PR #… hazır" yaz, kullanıcıya kısa durum ver.
