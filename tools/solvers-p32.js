@@ -124,4 +124,17 @@ S["fiz11-elektrikalan-oran-kolay"] = (s) => {
   const q = yukBul(s.E1, s.r1); return Ealan(s.n * q, s.r2 / 100) / 1e3;
 };
 
+// Dik alanlar: her yükün alanı vektör olarak kurulup bileşenleri toplanır (kN/C); yönler koordinatlarla verilir
+const alanVek = (q, kx, ky, px, py) => { const dx = px - kx, dy = py - ky, r2 = dx * dx + dy * dy, r = Math.sqrt(r2); return [(KC * q * dx) / (r2 * r), (KC * q * dy) / (r2 * r)]; };
+S["fiz11-elektrikalan-dik-bilesen-kolay"] = (s) => {
+  const k = s.kurgu, nC = 1e-9, cm = 0.01;
+  let Ex = 0, Ey = 0, v;
+  if (k === 1) { v = alanVek(s.q1 * nC, s.d1 * cm, 0, 0, 0); Ex += v[0]; Ey += v[1]; v = alanVek(s.q2 * nC, 0, s.d2 * cm, 0, 0); Ex += v[0]; Ey += v[1]; }
+  else if (k === 2) { v = alanVek(s.q * nC, s.a * cm, 0, 0, 0); Ex += v[0]; Ey += v[1]; v = alanVek(s.q * nC, 0, s.b * cm, 0, 0); Ex += v[0]; Ey += v[1]; }
+  else if (k === 3) return Math.hypot(s.Fx, s.Fy) / s.q0;                                // μN / nC = kN/C
+  else if (k === 4) { v = alanVek(s.q1 * nC, -s.d * cm, 0, 0, 0); Ex += v[0]; Ey += v[1]; v = alanVek(s.q2 * nC, s.d * cm, 0, 0, 0); Ex += v[0]; Ey += v[1]; v = alanVek(s.q3 * nC, 0, s.e * cm, 0, 0); Ex += v[0]; Ey += v[1]; }
+  else { v = alanVek(s.q * nC, s.a * cm, 0, 0, 0); Ex += v[0]; Ey += v[1]; v = alanVek(-s.q * nC, 0, s.a * cm, 0, 0); Ex += v[0]; Ey += v[1]; return Math.hypot(Ex, Ey) / 1e3 * (1.41 / Math.SQRT2); }
+  return Math.hypot(Ex, Ey) / 1e3;
+};
+
 module.exports = S;

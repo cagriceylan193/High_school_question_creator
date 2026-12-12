@@ -967,5 +967,109 @@
     });
   }
 
+  // ---------- fiz11-elektrikalan-dik-bilesen-kolay: birbirine dik alan vektörlerinin bileşkesi ----------
+  {
+    const O = { subject: "fizik", topic: "elektrikalan", grade: 11, level: 1 };
+    const Qv = { values: [4, 5, 6, 8, 9, 10, 12, 15, 16, 20, 24, 25] }, Dv = { values: [5, 10, 15] };
+    const e1 = "90 * q1 / (d1 * d1)", e2 = "90 * q2 / (d2 * d2)", H = (a, b) => "sqrt((" + a + ") * (" + a + ") + (" + b + ") * (" + b + "))";
+    const tc = (a) => tamD(a, 1);
+    QB.add({
+      id: "fiz11-elektrikalan-dik-bilesen-kolay", ...O, aile: "elektrikalan-dik", unit: "kN/C",
+      scenarios: [
+        { // k1 yükler birbirine dik iki eksen üzerinde
+          vars: { q1: Qv, q2: Qv, d1: Dv, d2: Dv },
+          where: "q1 != q2 and " + tc(e1) + " and " + tc(e2) + " and " + tc(H(e1, e2)),
+          answer: H(e1, e2), decimals: 1, unit: "kN/C",
+          distractors: [e1 + " + " + e2, "abs(" + e1 + " - " + e2 + ")", e1, e2],
+          figure: (v, f) => {
+            const s = f.svg(340, 200), sc = 130 / Math.max(v.d1, v.d2), ox = 60, oy = 160;
+            s.add(f.line(ox, oy, ox + v.d1 * sc - 11, oy, "thin"), f.line(ox, oy, ox, oy - v.d2 * sc + 11, "thin"), f.dot(ox, oy, 4), f.text(ox - 10, oy + 14, "P", { a: "end", cls: "b", halo: true }),
+              f.yuk(ox + v.d1 * sc, oy, "+", { r: 11 }), f.text(ox + v.d1 * sc, oy - 24, "+" + f.n(v.q1) + " nC", { halo: true, size: 12 }), f.dimH(ox, ox + v.d1 * sc, oy + 34, "d₁ = " + f.n(v.d1) + " cm", false, true),
+              f.yuk(ox, oy - v.d2 * sc, "+", { r: 11 }), f.text(ox + 20, oy - v.d2 * sc, "+" + f.n(v.q2) + " nC", { a: "start", halo: true, size: 12 }), f.dimV(ox - 28, oy - v.d2 * sc, oy, "d₂ = " + f.n(v.d2) + " cm", true, true));
+            return s;
+          },
+          text: X((w) => w("Birbirine dik iki doğrunun kesişim noktası P'dir. P'ye d₁ = {d1} cm uzaklıkta, bir doğru üzerinde +{q1} nC'luk, d₂ = {d2} cm uzaklıkta, diğer doğru üzerinde +{q2} nC'luk noktasal yükler sabitlenmiştir. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dur? (k = 9·10⁹ N·m²/C²)",
+            "P is the intersection of two perpendicular lines. Point charges of +{q1} nC at a distance d₁ = {d1} cm from P on one line and +{q2} nC at a distance d₂ = {d2} cm from P on the other line are fixed in place. What is the magnitude of the resultant electric field at P, in kN/C? (k = 9·10⁹ N·m²/C²)",
+            "P ist der Schnittpunkt zweier senkrecht zueinander stehender Geraden. Punktladungen von +{q1} nC im Abstand d₁ = {d1} cm von P auf der einen und +{q2} nC im Abstand d₂ = {d2} cm von P auf der anderen Geraden sind festgehalten. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P in kN/C? (k = 9·10⁹ N·m²/C²)")),
+          steps: X((w) => [
+            w("Her yükün P'deki alanı E = kq/d² ile bulunur: E₁ = 9·10⁹ · {q1}·10⁻⁹ / ({d1}·10⁻²)² = {=90*q1/(d1*d1):1} kN/C, E₂ = {=90*q2/(d2*d2):1} kN/C.", "Each charge's field at P follows E = kq/d²: E₁ = 9·10⁹ · {q1}·10⁻⁹ / ({d1}·10⁻²)² = {=90*q1/(d1*d1):1} kN/C, E₂ = {=90*q2/(d2*d2):1} kN/C.", "Das Feld jeder Ladung in P folgt aus E = kq/d²: E₁ = 9·10⁹ · {q1}·10⁻⁹ / ({d1}·10⁻²)² = {=90*q1/(d1*d1):1} kN/C, E₂ = {=90*q2/(d2*d2):1} kN/C."),
+            w("İki alan birbirine dik olduğundan bileşke: E = √(E₁² + E₂²) = √({=90*q1/(d1*d1):1}² + {=90*q2/(d2*d2):1}²) = {=sqrt((90*q1/(d1*d1))*(90*q1/(d1*d1))+(90*q2/(d2*d2))*(90*q2/(d2*d2))):1} kN/C.", "The two fields are perpendicular, so the resultant is E = √(E₁² + E₂²) = √({=90*q1/(d1*d1):1}² + {=90*q2/(d2*d2):1}²) = {=sqrt((90*q1/(d1*d1))*(90*q1/(d1*d1))+(90*q2/(d2*d2))*(90*q2/(d2*d2))):1} kN/C.", "Die beiden Felder stehen senkrecht zueinander, das Gesamtfeld ist also E = √(E₁² + E₂²) = √({=90*q1/(d1*d1):1}² + {=90*q2/(d2*d2):1}²) = {=sqrt((90*q1/(d1*d1))*(90*q1/(d1*d1))+(90*q2/(d2*d2))*(90*q2/(d2*d2))):1} kN/C.")]),
+        },
+        { // k2 dikdörtgenin köşeleri: P dik köşede, aynı yüklü komşu köşelerde
+          vars: { q: { values: [4, 5, 8, 10, 12, 16, 20, 25] }, a: { values: [10, 15, 20, 30] }, b: { values: [10, 15, 20, 30] } },
+          where: "a != b",
+          answer: H("90 * q / (a * a)", "90 * q / (b * b)"), decimals: 1, unit: "kN/C",
+          distractors: ["90 * q / (a * a) + 90 * q / (b * b)", "abs(90 * q / (a * a) - 90 * q / (b * b))", "90 * q / (a * a)", "90 * q / (b * b)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), sc = 5, x0 = 70, y0 = 150, W = v.a * sc, Hh = v.b * sc;
+            s.add(f.line(x0, y0, x0 + W - 11, y0, "thin"), f.line(x0, y0, x0, y0 - Hh + 11, "thin"), f.line(x0 + 11, y0 - Hh, x0 + W, y0 - Hh, "dash"), f.line(x0 + W, y0 - Hh + 0, x0 + W, y0 - 11, "dash"), f.dot(x0, y0, 4), f.text(x0 - 10, y0 + 12, "P", { a: "end", cls: "b", halo: true }), f.yuk(x0 + W, y0, "+", { r: 11 }), f.text(x0 + W + 18, y0, "+" + f.n(v.q) + " nC", { a: "start", halo: true, size: 12 }),
+              f.yuk(x0, y0 - Hh, "+", { r: 11 }), f.text(x0 + 18, y0 - Hh - 14, "+" + f.n(v.q) + " nC", { a: "start", halo: true, size: 12 }), f.dimH(x0, x0 + W, y0 + 30, "a = " + f.n(v.a) + " cm", false, true), f.dimV(x0 - 30, y0 - Hh, y0, "b = " + f.n(v.b) + " cm", true, true));
+            return s;
+          },
+          text: X((w) => w("Kenar uzunlukları a = {a} cm ve b = {b} cm olan dikdörtgen şeklindeki bir levhanın P köşesine komşu iki köşesine, her biri +{q} nC olan noktasal yükler yerleştirilmiştir. P köşesindeki bileşke elektrik alanın büyüklüğü kaç kN/C'dur? (k = 9·10⁹ N·m²/C²)",
+            "A rectangular plate has sides a = {a} cm and b = {b} cm. Point charges of +{q} nC each are placed at the two corners adjacent to corner P. What is the magnitude of the resultant electric field at corner P, in kN/C? (k = 9·10⁹ N·m²/C²)",
+            "Eine rechteckige Platte hat die Seitenlängen a = {a} cm und b = {b} cm. An den beiden zur Ecke P benachbarten Ecken sitzen Punktladungen von je +{q} nC. Wie groß ist der Betrag des resultierenden elektrischen Feldes in der Ecke P in kN/C? (k = 9·10⁹ N·m²/C²)")),
+          steps: X((w) => [
+            w("Komşu köşeler P'ye a ve b uzaklıktadır; alanlar dikdörtgenin dik kenarları boyunca birbirine diktir: E_a = 90 · {q} / {a}² = {=90*q/(a*a):2} kN/C, E_b = 90 · {q} / {b}² = {=90*q/(b*b):2} kN/C.", "The adjacent corners are a and b away from P; the fields point along the perpendicular sides of the rectangle: E_a = 90 · {q} / {a}² = {=90*q/(a*a):2} kN/C, E_b = 90 · {q} / {b}² = {=90*q/(b*b):2} kN/C.", "Die benachbarten Ecken sind a und b von P entfernt; die Felder verlaufen entlang der senkrechten Rechteckseiten: E_a = 90 · {q} / {a}² = {=90*q/(a*a):2} kN/C, E_b = 90 · {q} / {b}² = {=90*q/(b*b):2} kN/C."),
+            w("E = √(E_a² + E_b²) = √({=90*q/(a*a):2}² + {=90*q/(b*b):2}²) = {=sqrt((90*q/(a*a))*(90*q/(a*a))+(90*q/(b*b))*(90*q/(b*b))):1} kN/C.", "E = √(E_a² + E_b²) = √({=90*q/(a*a):2}² + {=90*q/(b*b):2}²) = {=sqrt((90*q/(a*a))*(90*q/(a*a))+(90*q/(b*b))*(90*q/(b*b))):1} kN/C.", "E = √(E_a² + E_b²) = √({=90*q/(a*a):2}² + {=90*q/(b*b):2}²) = {=sqrt((90*q/(a*a))*(90*q/(a*a))+(90*q/(b*b))*(90*q/(b*b))):1} kN/C.")]),
+        },
+        { // k3 test yüküne etki eden kuvvetin bileşenlerinden alan
+          vars: { Fx: { values: [3, 4, 5, 6, 8, 9, 12, 15, 16, 20] }, Fy: { values: [3, 4, 5, 6, 8, 9, 12, 15, 16, 20] }, q0: { values: [1, 2, 4, 5] } },
+          where: "Fx != Fy and " + tc("sqrt(Fx * Fx + Fy * Fy) / q0"),
+          answer: "sqrt(Fx * Fx + Fy * Fy) / q0", decimals: 1, unit: "kN/C",
+          distractors: ["(Fx + Fy) / q0", "sqrt(Fx * Fx + Fy * Fy)", "Fx / q0", "sqrt(Fx * Fx + Fy * Fy) * q0"],
+          figure: (v, f) => {
+            const s = f.svg(340, 180), px = 120, py = 120;
+            s.add(f.yuk(px, py, "+", { r: 9 }), f.text(px - 14, py + 18, "P", { a: "end", cls: "b", halo: true }), f.text(px - 14, py + 36, "q₀ = " + f.n(v.q0) + " nC", { a: "end", halo: true, size: 12 }),
+              f.arrow(px + 11, py, px + 11 + v.Fx * 8, py, "acc", 9), f.text(px + 11 + v.Fx * 8 + 8, py, "Fₓ = " + f.n(v.Fx) + " μN", { a: "start", halo: true, size: 12 }), f.arrow(px, py - 11, px, py - 11 - v.Fy * 4.4, "acc", 9), f.text(px + 10, py - 11 - v.Fy * 4.4 - 4, "Fᵧ = " + f.n(v.Fy) + " μN", { a: "start", halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Bir elektrik alan içindeki P noktasına konulan {q0} nC'luk pozitif deneme yüküne, birbirine dik Fₓ = {Fx} μN ve Fᵧ = {Fy} μN'luk iki kuvvet bileşeni etki ediyor (başka kuvvet yoktur). P noktasındaki elektrik alanın büyüklüğü kaç kN/C'dur?",
+            "A positive test charge of {q0} nC placed at a point P in an electric field experiences two mutually perpendicular force components, Fₓ = {Fx} μN and Fᵧ = {Fy} μN (no other forces act). What is the magnitude of the electric field at P, in kN/C?",
+            "Auf eine in einem Punkt P eines elektrischen Feldes befindliche positive Probeladung von {q0} nC wirken zwei zueinander senkrechte Kraftkomponenten Fₓ = {Fx} μN und Fᵧ = {Fy} μN (andere Kräfte wirken nicht). Wie groß ist der Betrag des elektrischen Feldes in P in kN/C?")),
+          steps: X((w) => [
+            w("Deneme yüküne etki eden toplam kuvvet: F = √(Fₓ² + Fᵧ²) = √({Fx}² + {Fy}²) = {=sqrt(Fx*Fx+Fy*Fy):1} μN.", "The total force on the test charge is F = √(Fₓ² + Fᵧ²) = √({Fx}² + {Fy}²) = {=sqrt(Fx*Fx+Fy*Fy):1} μN.", "Die gesamte Kraft auf die Probeladung beträgt F = √(Fₓ² + Fᵧ²) = √({Fx}² + {Fy}²) = {=sqrt(Fx*Fx+Fy*Fy):1} μN."),
+            w("E = F / q₀ = {=sqrt(Fx*Fx+Fy*Fy):1}·10⁻⁶ / ({q0}·10⁻⁹) = {=sqrt(Fx*Fx+Fy*Fy)/q0:1} kN/C.", "E = F / q₀ = {=sqrt(Fx*Fx+Fy*Fy):1}·10⁻⁶ / ({q0}·10⁻⁹) = {=sqrt(Fx*Fx+Fy*Fy)/q0:1} kN/C.", "E = F / q₀ = {=sqrt(Fx*Fx+Fy*Fy):1}·10⁻⁶ / ({q0}·10⁻⁹) = {=sqrt(Fx*Fx+Fy*Fy)/q0:1} kN/C.")]),
+        },
+        { // k4 üç yük: P'nin iki yanında zıt, üstte biri dik
+          vars: { q1: { values: [2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 20, 24, 25] }, q2: { values: [2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 20, 24, 25] }, q3: { values: [2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 20, 24, 25] }, d: Dv, e: Dv },
+          where: "q1 > q2 and " + tc("90 * (q1 - q2) / (d * d)") + " and " + tc("90 * q3 / (e * e)") + " and " + tc(H("90 * (q1 - q2) / (d * d)", "90 * q3 / (e * e)")),
+          answer: H("90 * (q1 - q2) / (d * d)", "90 * q3 / (e * e)"), decimals: 1, unit: "kN/C",
+          distractors: ["90 * (q1 - q2) / (d * d) + 90 * q3 / (e * e)", H("90 * (q1 + q2) / (d * d)", "90 * q3 / (e * e)"), "90 * (q1 - q2) / (d * d)", "90 * q3 / (e * e)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 210), sc = Math.min(120 / v.d, 100 / v.e), px = 170, py = 130;
+            s.add(f.dot(px, py, 4), f.text(px + 8, py + 14, "P", { a: "start", cls: "b", halo: true }), f.yuk(px - v.d * sc, py, "+", { r: 11 }), f.text(px - v.d * sc, py - 24, "+" + f.n(v.q1) + " nC", { halo: true, size: 12 }), f.yuk(px + v.d * sc, py, "+", { r: 11 }), f.text(px + v.d * sc, py - 24, "+" + f.n(v.q2) + " nC", { halo: true, size: 12 }),
+              f.yuk(px, py - v.e * sc, "+", { r: 11 }), f.text(px + 18, py - v.e * sc, "+" + f.n(v.q3) + " nC", { a: "start", halo: true, size: 12 }), f.dimH(px - v.d * sc, px + v.d * sc, py + 40, "d + d = " + f.n(2 * v.d) + " cm", false, true), f.dimV(px - 24, py - v.e * sc, py, "e = " + f.n(v.e) + " cm", true, true));
+            return s;
+          },
+          text: X((w) => w("Şekildeki gibi, P noktasının iki yanında d = {d} cm uzaklıkta +{q1} nC ve +{q2} nC'luk iki yük, P'nin tam üstünde e = {e} cm uzaklıkta +{q3} nC'luk bir yük sabitlenmiştir. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dur? (k = 9·10⁹ N·m²/C²)",
+            "As in the figure, charges of +{q1} nC and +{q2} nC are fixed on either side of a point P, each d = {d} cm away, and a charge of +{q3} nC is fixed directly above P at a distance e = {e} cm. What is the magnitude of the resultant electric field at P, in kN/C? (k = 9·10⁹ N·m²/C²)",
+            "Wie in der Abbildung sind Ladungen von +{q1} nC und +{q2} nC beiderseits eines Punktes P im Abstand von je d = {d} cm festgehalten, und eine Ladung von +{q3} nC liegt senkrecht über P im Abstand e = {e} cm. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P in kN/C? (k = 9·10⁹ N·m²/C²)")),
+          steps: X((w) => [
+            w("Yatay doğrultuda iki alan zıt yönlüdür: E_x = 90 · ({q1} − {q2}) / {d}² = {=90*(q1-q2)/(d*d):1} kN/C. Düşey doğrultuda tek alan vardır: E_y = 90 · {q3} / {e}² = {=90*q3/(e*e):1} kN/C.", "In the horizontal direction the two fields are opposite: E_x = 90 · ({q1} − {q2}) / {d}² = {=90*(q1-q2)/(d*d):1} kN/C. In the vertical direction there is one field: E_y = 90 · {q3} / {e}² = {=90*q3/(e*e):1} kN/C.", "In waagerechter Richtung sind die beiden Felder entgegengerichtet: E_x = 90 · ({q1} − {q2}) / {d}² = {=90*(q1-q2)/(d*d):1} kN/C. In senkrechter Richtung gibt es ein Feld: E_y = 90 · {q3} / {e}² = {=90*q3/(e*e):1} kN/C."),
+            w("E = √(E_x² + E_y²) = {=sqrt((90*(q1-q2)/(d*d))*(90*(q1-q2)/(d*d))+(90*q3/(e*e))*(90*q3/(e*e))):1} kN/C.", "E = √(E_x² + E_y²) = {=sqrt((90*(q1-q2)/(d*d))*(90*(q1-q2)/(d*d))+(90*q3/(e*e))*(90*q3/(e*e))):1} kN/C.", "E = √(E_x² + E_y²) = {=sqrt((90*(q1-q2)/(d*d))*(90*(q1-q2)/(d*d))+(90*q3/(e*e))*(90*q3/(e*e))):1} kN/C.")]),
+        },
+        { // k5 karenin köşeleri: komşu iki yük +q ve −q, P karşı köşe
+          vars: { q: { values: [4, 5, 8, 10, 12, 16, 20, 25, 30] }, a: { values: [10, 15, 20, 30] } },
+          where: "1.41 * 90 * q / (a * a) >= 3",
+          answer: "1.41 * 90 * q / (a * a)", decimals: 1, unit: "kN/C",
+          distractors: ["2 * 90 * q / (a * a)", "90 * q / (a * a)", "1.41 * 90 * q / a", "90 * q / (2 * a * a)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), sc = 3.6, x0 = 110, y0 = 150, W = v.a * sc;
+            s.add(f.line(x0, y0, x0 + W - 11, y0, "thin"), f.line(x0, y0, x0, y0 - W + 11, "thin"), f.dot(x0, y0, 4), f.text(x0 - 10, y0 + 12, "P", { a: "end", cls: "b", halo: true }), f.yuk(x0 + W, y0, "+", { r: 11 }), f.text(x0 + W + 18, y0, "+" + f.n(v.q) + " nC", { a: "start", halo: true, size: 12 }),
+              f.yuk(x0, y0 - W, "−", { r: 11 }), f.text(x0 + 18, y0 - W - 14, "−" + f.n(v.q) + " nC", { a: "start", halo: true, size: 12 }), f.dimH(x0, x0 + W, y0 + 28, "a = " + f.n(v.a) + " cm", false, true));
+            return s;
+          },
+          text: X((w) => w("Kenar uzunluğu a = {a} cm olan karenin bir köşesinde P noktası bulunur. P'ye komşu iki köşeye +{q} nC ve −{q} nC'luk noktasal yükler konulmuştur. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dur? (k = 9·10⁹ N·m²/C²; √2 = 1,41)",
+            "Point P is a corner of a square of side a = {a} cm. Point charges of +{q} nC and −{q} nC are placed at the two corners adjacent to P. What is the magnitude of the resultant electric field at P, in kN/C? (k = 9·10⁹ N·m²/C²; √2 = 1.41)",
+            "Der Punkt P ist eine Ecke eines Quadrats der Seitenlänge a = {a} cm. An den beiden zu P benachbarten Ecken sitzen Punktladungen von +{q} nC und −{q} nC. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P in kN/C? (k = 9·10⁹ N·m²/C²; √2 = 1,41)")),
+          steps: X((w) => [
+            w("İki yük de P'ye a uzaklıktadır ve eşit büyüklükte alan oluşturur: E₁ = E₂ = 90 · {q} / {a}² = {=90*q/(a*a):2} kN/C; alanlar kare kenarları boyunca birbirine diktir.", "Both charges are a from P and produce fields of equal magnitude: E₁ = E₂ = 90 · {q} / {a}² = {=90*q/(a*a):2} kN/C; the fields lie along the square's sides, perpendicular to each other.", "Beide Ladungen sind a von P entfernt und erzeugen Felder gleichen Betrags: E₁ = E₂ = 90 · {q} / {a}² = {=90*q/(a*a):2} kN/C; die Felder liegen entlang der Quadratseiten, senkrecht zueinander."),
+            w("E = √2 · E₁ = 1,41 · {=90*q/(a*a):2} = {=1.41*90*q/(a*a):1} kN/C.", "E = √2 · E₁ = 1.41 · {=90*q/(a*a):2} = {=1.41*90*q/(a*a):1} kN/C.", "E = √2 · E₁ = 1,41 · {=90*q/(a*a):2} = {=1.41*90*q/(a*a):1} kN/C.")]),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
