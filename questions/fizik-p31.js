@@ -411,6 +411,69 @@
     });
   }
 
+  // ---------- Aile "isi-ozisi" (kolay): Q = m·c·ΔT ----------
+  QB.add({
+    id: "fiz9-isi-ozisi-q-kolay", subject: "fizik", topic: "isi", grade: 9, level: 1,
+    aile: "isi-ozisi",
+    unit: "kJ", decimals: 1,
+    steps: X((w) => [
+      w("Sıcaklığı ΔT kadar değişen m kütleli cismin aldığı (ya da verdiği) ısı Q = m·c·ΔT'dir; ΔT = son sıcaklık − ilk sıcaklık (soğurken büyüklük alınır). m'yi g, c'yi J/g·°C alırsan Q J çıkar; 1 kJ = 1000 J.",
+        "A body of mass m whose temperature changes by ΔT absorbs (or gives off) Q = m·c·ΔT; ΔT = final − initial temperature (take the magnitude when cooling). With m in g and c in J/g·°C, Q comes out in J; 1 kJ = 1000 J.",
+        "Ein Körper der Masse m, dessen Temperatur sich um ΔT ändert, nimmt Q = m·c·ΔT auf (bzw. gibt sie ab); ΔT = Endtemperatur − Anfangstemperatur (beim Abkühlen den Betrag nehmen). Mit m in g und c in J/g·°C erhält man Q in J; 1 kJ = 1000 J."),
+      w("{if:kurgu == 1|ΔT = {T2} − {T1} = {=T2-T1} °C; Q = {m} · 4,2 · {=T2-T1} = {=m*4.2*(T2-T1):0} J = {Q:1} kJ.|{if:kurgu == 2|ΔT = {T2} − {T1} = {=T2-T1} °C; Q = {m} · 0,9 · {=T2-T1} = {Q:0} J.|{if:kurgu == 3|ΔT = {T1} − {T2} = {=T1-T2} °C; Q = {m} · 0,45 · {=T1-T2} = {=m*0.45*(T1-T2):0} J = {Q:2} kJ.|{if:kurgu == 4|Q = {Qk:2} kJ = {=Qk*1000:0} J; ΔT = Q / (m·c) = {=Qk*1000:0} / ({m} · 4,2) = {dT} °C; T_son = {T0} + {dT} = {Tf} °C.|ΔT = {T2} − {T1} = {=T2-T1} °C; Q = C·ΔT = {C} · {=T2-T1} = {=C*(T2-T1)} J = {Q:1} kJ.}}}}",
+        "{if:kurgu == 1|ΔT = {T2} − {T1} = {=T2-T1} °C; Q = {m} · 4.2 · {=T2-T1} = {=m*4.2*(T2-T1):0} J = {Q:1} kJ.|{if:kurgu == 2|ΔT = {T2} − {T1} = {=T2-T1} °C; Q = {m} · 0.9 · {=T2-T1} = {Q:0} J.|{if:kurgu == 3|ΔT = {T1} − {T2} = {=T1-T2} °C; Q = {m} · 0.45 · {=T1-T2} = {=m*0.45*(T1-T2):0} J = {Q:2} kJ.|{if:kurgu == 4|Q = {Qk:2} kJ = {=Qk*1000:0} J; ΔT = Q / (m·c) = {=Qk*1000:0} / ({m} · 4.2) = {dT} °C; T_final = {T0} + {dT} = {Tf} °C.|ΔT = {T2} − {T1} = {=T2-T1} °C; Q = C·ΔT = {C} · {=T2-T1} = {=C*(T2-T1)} J = {Q:1} kJ.}}}}",
+        "{if:kurgu == 1|ΔT = {T2} − {T1} = {=T2-T1} °C; Q = {m} · 4,2 · {=T2-T1} = {=m*4.2*(T2-T1):0} J = {Q:1} kJ.|{if:kurgu == 2|ΔT = {T2} − {T1} = {=T2-T1} °C; Q = {m} · 0,9 · {=T2-T1} = {Q:0} J.|{if:kurgu == 3|ΔT = {T1} − {T2} = {=T1-T2} °C; Q = {m} · 0,45 · {=T1-T2} = {=m*0.45*(T1-T2):0} J = {Q:2} kJ.|{if:kurgu == 4|Q = {Qk:2} kJ = {=Qk*1000:0} J; ΔT = Q / (m·c) = {=Qk*1000:0} / ({m} · 4,2) = {dT} °C; T_Ende = {T0} + {dT} = {Tf} °C.|ΔT = {T2} − {T1} = {=T2-T1} °C; Q = C·ΔT = {C} · {=T2-T1} = {=C*(T2-T1)} J = {Q:1} kJ.}}}}"),
+      w("(Sık hatalar: ΔT yerine son sıcaklığı kullanmak; kütleyi c'siz çarpmak; J ile kJ'yi karıştırmak.)", "(Common mistakes: using the final temperature instead of ΔT; leaving out c; confusing J and kJ.)", "(Häufige Fehler: statt ΔT die Endtemperatur einsetzen; c weglassen; J und kJ verwechseln.)"),
+    ]),
+    scenarios: [
+      { // k1 ocakta beherdeki su
+        vars: { m: { values: [100, 200, 250, 300, 400, 500] }, T1: { values: [20, 25, 30] }, dT: { values: [10, 20, 30, 40, 50, 60] }, T2: "T1 + dT", Q: "m * 4.2 * dT / 1000" },
+        where: DW("Q", ["m * 4.2 * T2 / 1000", "m * dT / 1000", "Q * 1000", "Q / 1000"], ["T2 <= 90"]),
+        unit: "kJ", decimals: 1, answer: "Q", distractors: ["m * 4.2 * T2 / 1000", "m * dT / 1000", "Q * 1000", "Q / 1000"],
+        figure: (v, f) => { const s = f.svg(300, 170); s.add(f.isiKap(60, 40, 84, 70, "beher", { sivi: 0.6, etiket: v.m + " g " + FC(f, "su", "water", "Wasser") }), f.isitici(62, 124, 80, "ocak"), f.text(222, 60, "T₁ = " + v.T1 + " °C", { halo: true }), f.arrow(222, 72, 222, 100, "acc", 8), f.text(222, 114, "T₂ = " + v.T2 + " °C", { halo: true })); return s; },
+        text: X((w) => w("Bir ocak üzerindeki beherde bulunan {m} g suyun sıcaklığı {T1} °C'den {T2} °C'ye çıkarılıyor. Suyun öz ısısı 4,2 J/g·°C olduğuna göre suya verilen ısı kaç kJ'dir? (Beherin ve çevrenin ısı alışverişi ihmal edilecek.)",
+          "The temperature of {m} g of water in a beaker on a stove is raised from {T1} °C to {T2} °C. If the specific heat of water is 4.2 J/g·°C, how much heat, in kJ, is given to the water? (Heat exchange with the beaker and surroundings is neglected.)",
+          "Die Temperatur von {m} g Wasser in einem Becherglas auf einem Herd wird von {T1} °C auf {T2} °C erhöht. Die spezifische Wärmekapazität von Wasser beträgt 4,2 J/g·°C. Wie viel Wärme in kJ wird dem Wasser zugeführt? (Wärmeaustausch mit Becherglas und Umgebung wird vernachlässigt.)")),
+      },
+      { // k2 alüminyum tencere (J)
+        vars: { m: { values: [200, 300, 400, 500, 600, 800] }, T1: { values: [20, 25] }, dT: { values: [20, 40, 60, 80] }, T2: "T1 + dT", Q: "0.9 * m * dT" },
+        where: DW("Q", ["0.9 * m * T2", "m * dT", "Q / 1000", "2 * Q"], ["T2 <= 120"]),
+        unit: "J", decimals: 0, answer: "Q", distractors: ["0.9 * m * T2", "m * dT", "Q / 1000", "2 * Q"],
+        figure: (v, f) => { const s = f.svg(300, 160); s.add(f.isiKap(50, 38, 100, 60, "tencere", { sivi: 0, kapak: false }), f.isitici(54, 112, 92, "plaka"), f.text(100, 70, FC(f, "alüminyum", "aluminium", "Aluminium"), { cls: "mut", halo: true }), f.text(100, 22, v.m + " g", { halo: true }), f.text(222, 62, v.T1 + " °C", { halo: true }), f.arrow(222, 74, 222, 102, "acc", 8), f.text(222, 116, v.T2 + " °C", { halo: true })); return s; },
+        text: X((w) => w("Kütlesi {m} g olan boş bir alüminyum tencere elektrikli plaka üzerinde {T1} °C'den {T2} °C'ye ısıtılıyor. Alüminyumun öz ısısı 0,9 J/g·°C olduğuna göre tencerenin aldığı ısı kaç J'dür?",
+          "An empty aluminium pan of mass {m} g is heated on an electric hotplate from {T1} °C to {T2} °C. If the specific heat of aluminium is 0.9 J/g·°C, how much heat, in J, does the pan absorb?",
+          "Ein leerer Aluminiumtopf der Masse {m} g wird auf einer Elektrokochplatte von {T1} °C auf {T2} °C erwärmt. Die spezifische Wärmekapazität von Aluminium beträgt 0,9 J/g·°C. Wie viel Wärme in J nimmt der Topf auf?")),
+      },
+      { // k3 demir blok soğuyor
+        vars: { m: { values: [500, 1000, 2000, 3000] }, T1: { values: [200, 300, 400] }, T2: { values: [20, 30] }, Q: "0.45 * m * (T1 - T2) / 1000" },
+        where: DW("Q", ["0.45 * m * T1 / 1000", "0.45 * m * (T1 + T2) / 1000", "m * (T1 - T2) / 1000", "Q * 1000"], [ex("Q", 2)]),
+        unit: "kJ", decimals: 2, answer: "Q", distractors: ["0.45 * m * T1 / 1000", "0.45 * m * (T1 + T2) / 1000", "m * (T1 - T2) / 1000", "Q * 1000"],
+        figure: (v, f) => { const s = f.svg(300, 150); s.add(f.isiKap(60, 40, 120, 60, "blok", { etiket: "" }), f.ground(40, 200, 100), f.text(120, 80, FC(f, "demir", "iron", "Eisen") + " " + f.n(v.m) + " g", { halo: true }), f.text(120, 24, v.T1 + " °C → " + v.T2 + " °C", { halo: true }), f.arrow(196, 78, 256, 78, "acc", 9), f.text(228, 64, "Q = ?", { halo: true })); return s; },
+        text: X((w) => w("Kütlesi {m} g olan, {T1} °C'ye kadar ısıtılmış bir demir blok havada soğuyarak {T2} °C'ye düşüyor. Demirin öz ısısı 0,45 J/g·°C olduğuna göre blok çevreye kaç kJ ısı vermiştir?",
+          "An iron block of mass {m} g, heated to {T1} °C, cools in air to {T2} °C. If the specific heat of iron is 0.45 J/g·°C, how much heat, in kJ, has the block given to its surroundings?",
+          "Ein auf {T1} °C erhitzter Eisenblock der Masse {m} g kühlt an der Luft auf {T2} °C ab. Die spezifische Wärmekapazität von Eisen beträgt 0,45 J/g·°C. Wie viel Wärme in kJ hat der Block an die Umgebung abgegeben?")),
+      },
+      { // k4 daldırma ısıtıcı: son sıcaklık
+        vars: { m: { values: [200, 250, 500, 1000] }, T0: { values: [15, 20, 25] }, dT: { values: [10, 20, 30, 40, 50] }, Qk: "4.2 * m * dT / 1000", Tf: "T0 + dT" },
+        where: DW("Tf", ["dT", "T0 + 2 * dT", "T0 + Qk", "T0 + dT / 10"], [ex("Qk", 2), "Tf <= 90"]),
+        unit: "°C", decimals: 0, answer: "Tf", distractors: ["dT", "T0 + 2 * dT", "T0 + Qk", "T0 + dT / 10"],
+        figure: (v, f) => { const s = f.svg(300, 160); s.add(f.isiKap(70, 50, 90, 80, "beher", { sivi: 0.65 }), f.text(115, 148, v.m + " g " + FC(f, "su", "water", "Wasser"), { halo: true }), f.isitici(86, 60, 58, "daldirma"), f.text(224, 66, "T₀ = " + v.T0 + " °C", { halo: true }), f.text(224, 96, "Q = " + f.n(v.Qk) + " kJ", { halo: true }), f.text(224, 126, "T = ?", { halo: true })); return s; },
+        text: X((w) => w("Başlangıç sıcaklığı {T0} °C olan {m} g suya daldırma ısıtıcıyla toplam {Qk} kJ ısı veriliyor. Isı kaybı olmadığını ve suyun öz ısısının 4,2 J/g·°C olduğunu varsayarak suyun son sıcaklığını bulunuz (°C).",
+          "A total of {Qk} kJ of heat is given by an immersion heater to {m} g of water at an initial temperature of {T0} °C. Assuming no heat loss and a specific heat of water of 4.2 J/g·°C, find the final temperature of the water (°C).",
+          "Mit einem Tauchsieder werden {m} g Wasser von {T0} °C insgesamt {Qk} kJ Wärme zugeführt. Unter der Annahme, dass keine Wärme verloren geht und die spezifische Wärmekapazität von Wasser 4,2 J/g·°C beträgt, bestimme die Endtemperatur des Wassers (°C).")),
+      },
+      { // k5 ısı sığası verilmiş kalorimetre
+        vars: { C: { values: [200, 400, 500, 600, 800] }, T1: { values: [15, 20, 25] }, dT: { values: [10, 20, 30, 40, 50] }, T2: "T1 + dT", Q: "C * dT / 1000" },
+        where: DW("Q", ["C * dT", "C * T2 / 1000", "C * (T1 + T2) / 1000", "C / dT"], ["T2 <= 80"]),
+        unit: "kJ", decimals: 1, answer: "Q", distractors: ["C * dT", "C * T2 / 1000", "C * (T1 + T2) / 1000", "C / dT"],
+        figure: (v, f) => { const s = f.svg(300, 170); s.add(f.isiKap(60, 56, 100, 80, "kalorimetre", { sivi: 0.5, kapak: true, termo: true }), f.text(110, 158, "C = " + v.C + " J/°C", { halo: true }), f.text(232, 66, v.T1 + " °C", { halo: true }), f.arrow(232, 78, 232, 106, "acc", 8), f.text(232, 120, v.T2 + " °C", { halo: true })); return s; },
+        text: X((w) => w("Isı sığası C = {C} J/°C olan bir kalorimetre kabı, içindeki sıvıyla birlikte {T1} °C'den {T2} °C'ye ısıtılıyor (C, kap ve sıvının toplam ısı sığasıdır). Sisteme verilen ısı kaç kJ'dür?",
+          "A calorimeter vessel with a heat capacity C = {C} J/°C (the total for vessel and liquid) is heated, together with its liquid, from {T1} °C to {T2} °C. How much heat, in kJ, is supplied to the system?",
+          "Ein Kalorimetergefäß mit der Wärmekapazität C = {C} J/°C (Gesamtwert für Gefäß und Flüssigkeit) wird samt Flüssigkeit von {T1} °C auf {T2} °C erwärmt. Wie viel Wärme in kJ wird dem System zugeführt?")),
+      },
+    ],
+  });
+
 
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

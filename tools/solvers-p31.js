@@ -79,4 +79,15 @@ S["fiz10-elektrostatik-ozdes-kure-ortak-kolay"] = (s) => {
   return yakinsat([s.Q].concat(Array(s.n - 1).fill(0)));
 };
 
+// ---- 9 ısı: öz ısı — sıcaklığı küçük adımlarla yükselterek (her adımda dQ = m·c·dT toplanır); bilinmeyen için ısıyı adım adım harcar ----
+const adimQ = (mc, T0, T1) => { const n = 2000, dT = (T1 - T0) / n; let q = 0; for (let i = 0; i < n; i++) q += mc * Math.abs(dT); return q; }; // J (mc: J/°C)
+S["fiz9-isi-ozisi-q-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return adimQ(s.m * 4.2, s.T1, s.T1 + s.dT) / 1000;                 // kJ
+  if (k === 2) return adimQ(s.m * 0.9, s.T1, s.T1 + s.dT);                          // J
+  if (k === 3) return adimQ(s.m * 0.45, s.T2, s.T1) / 1000;                         // soğurken verilen ısı, kJ
+  if (k === 4) { let T = s.T0, q = s.Qk * 1000; const mc = s.m * 4.2, h = 0.001; while (q > 1e-9) { const dq = Math.min(q, mc * h); T += dq / mc; q -= dq; } return T; } // °C
+  return s.C * (s.T2 - s.T1) / 1000;                                                // C·ΔT, kJ
+};
+
 module.exports = S;
