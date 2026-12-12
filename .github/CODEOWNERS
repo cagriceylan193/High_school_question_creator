@@ -1,0 +1,23 @@
+# PR açılınca inceleme otomatik bu kişilerden istenir (alan bölümü: CLAUDE.md, issue #1).
+# Varsayılan: içerik ve altyapı
+*                @cagriceylan193
+# Ön yüz
+/*.html          @hhtncr
+/style.css       @hhtncr
+/app.js          @hhtncr
+/ui.js           @hhtncr
+/home.js         @hhtncr
+/teacher.js      @hhtncr
+/hesap.js        @hhtncr
+/account.js      @hhtncr
+/ders.js         @hhtncr
+/pad.js          @hhtncr
+/pdf.js          @hhtncr
+/i18n.js         @hhtncr
+/faq.js          @hhtncr
+/feedback.js     @hhtncr
+/assistant.js    @hhtncr
+/cloud.js        @hhtncr
+/privacy.js      @hhtncr
+/assets/         @hhtncr
+/fonts/          @hhtncr

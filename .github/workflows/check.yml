@@ -1,4 +1,6 @@
 name: Şablon kontrolü
+# Her push ve PR'da tam test paketi GitHub'da koşar; ajanlar bu testleri yerelde
+# tekrar koşmaz (token tasarrufu). main koruma kuralında "Require status checks" ile zorunlu.
 on: [push, pull_request]
 jobs:
   check:
@@ -9,3 +11,21 @@ jobs:
         with:
           node-version: 20
       - run: node tools/check.js
+      - run: node tools/uyum.js
+  dogruluk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/dogruluk.js
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g playwright && npx playwright install --with-deps chromium
+      - run: NODE_PATH=$(npm root -g) node tools/e2e.js
