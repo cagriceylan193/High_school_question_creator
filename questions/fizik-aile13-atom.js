@@ -451,12 +451,13 @@
           f.text(210, 128, "H-3 → He-3", { size: 11, cls: "b", halo: true }));
         return s;
       },
-      4: (v, f) => { // F-18 şişesi ve güvenli sınır
+      4: (v, f) => { // F-18 şişesi, taşıma süresi, hastanede kullanım sınırı
         const s = f.svg(340, 150);
-        s.add(f.rect(40, 44, 56, 70, "obj", 8), f.rect(52, 32, 32, 14, "ghost", 3), f.text(68, 84, "F-18", { size: 11, cls: "b" }), f.text(68, 132, "A₀ = " + f.n(v.A0) + " MBq", { halo: true, size: 11 }),
-          f.text(68, 18, "T = " + f.n(v.T) + FC(f, " dak", " min", " Min."), { halo: true, size: 11 }),
-          f.rect(170, 40, 120, 22, "ghost"), f.rect(170, 40, 120 / pow2(v.m), 22, "obj"), f.text(230, 80, "A ≤ " + f.n(v.As) + " MBq", { halo: true }), f.text(230, 30, FC(f, "çubuk: A₀, koyu pay: sınır", "bar: A₀, dark part: limit", "Balken: A₀, dunkel: Grenze"), { halo: true, cls: "mut", size: 10 }),
-          f.text(230, 112, FC(f, "kullanım sınırı", "usage limit", "Verwendungsgrenze"), { halo: true, cls: "mut" }));
+        s.add(f.rect(24, 40, 56, 66, "obj", 8), f.rect(36, 28, 32, 14, "ghost", 3), f.text(52, 76, "F-18", { size: 11, cls: "b" }), f.text(52, 126, "A₀ = " + f.n(v.A0) + " MBq", { halo: true, size: 11 }),
+          f.text(52, 20, "T = " + f.n(v.T) + FC(f, " dak", " min", " Min."), { halo: true, size: 11 }), f.text(52, 143, FC(f, "üretim merkezi", "production site", "Herstellungsort"), { halo: true, cls: "mut", size: 10 }),
+          f.arrow(90, 79, 170, 79, "acc", 6), f.text(130, 64, f.n(v.n1 * v.T) + FC(f, " dak", " min", " Min."), { halo: true, size: 11 }), f.text(130, 98, FC(f, "taşıma", "transport", "Transport"), { halo: true, cls: "mut", size: 10 }),
+          f.rect(180, 44, 56, 70, "obj", 8), f.rect(192, 32, 32, 14, "ghost", 3), f.text(208, 143, FC(f, "PET merkezi", "PET centre", "PET-Zentrum"), { halo: true, cls: "mut", size: 10 }),
+          f.text(286, 70, "A ≤ " + f.n(v.As) + " MBq", { halo: true, size: 11 }), f.text(286, 90, FC(f, "atma sınırı", "disposal limit", "Entsorgungsgrenze"), { halo: true, cls: "mut", size: 10 }));
         return s;
       },
       5: (v, f) => { // Geiger sayacı, Ba-137m kaynağı, arka plan
@@ -508,15 +509,16 @@
             w("Önce kalan trityumu bul: n = {t} / {T} = {nn} yarı ömür; kalan = {N0} / 2<sup>{nn}</sup> = {=N0/pow(2,nn):2} µg.", "First find the remaining tritium: n = {t} / {T} = {nn} half-lives; remaining = {N0} / 2<sup>{nn}</sup> = {=N0/pow(2,nn):2} µg.", "Bestimme zuerst das verbleibende Tritium: n = {t} / {T} = {nn} Halbwertszeiten; Rest = {N0} / 2<sup>{nn}</sup> = {=N0/pow(2,nn):2} µg."),
             w("Bozunan her trityum çekirdeği bir helyum-3 çekirdeği olur; kütle korunur: He-3 = {N0} − {=N0/pow(2,nn):2} = {=N0-N0/pow(2,nn):2} µg.", "Every decayed tritium nucleus becomes one helium-3 nucleus; mass is conserved: He-3 = {N0} − {=N0/pow(2,nn):2} = {=N0-N0/pow(2,nn):2} µg.", "Jeder zerfallene Tritiumkern wird zu einem Helium-3-Kern; die Masse bleibt erhalten: He-3 = {N0} − {=N0/pow(2,nn):2} = {=N0-N0/pow(2,nn):2} µg."),
           ]) },
-        { // k4: F-18, kullanım sınırına inmek için bekleme süresi
-          vars: { T: "110", m: { values: [3, 4, 5] }, A0: { values: [640, 960, 1280] }, As: "A0 / pow(2, m)", ans: "m * T", d1: "pow(2, m) * T", d2: "(m + 1) * T", d3: "(m - 1) * T", d4: "m * T / 2" },
-          where: [ex("As", 2)], unit: L3("dk", "min", "Min."), answer: "ans", distractors: ["d1", "d2", "d3", "d4"], figure: figs[4],
-          text: X((w) => w("Bir PET merkezinde flor-18 (yarı ömrü T = {T} dakika) içeren bir şişenin aktivitesi hazırlandığında {A0} MBq'dir. Şişedeki madde, aktivitesi {As} MBq'ye ya da altına inince kullanım dışı bırakılıyor. Şişe hazırlandıktan en az kaç dakika sonra kullanım dışı bırakılabilir?",
-            "At a PET centre, a vial containing fluorine-18 (half-life T = {T} minutes) has an activity of {A0} MBq when prepared. The contents are taken out of use once the activity has fallen to {As} MBq or below. What is the least time after preparation, in minutes, at which the vial can be taken out of use?",
-            "In einem PET-Zentrum hat eine Ampulle mit Fluor-18 (Halbwertszeit T = {T} Minuten) bei der Herstellung eine Aktivität von {A0} MBq. Der Inhalt wird außer Gebrauch genommen, sobald die Aktivität auf {As} MBq oder darunter gefallen ist. Nach mindestens wie vielen Minuten nach der Herstellung kann die Ampulle außer Gebrauch genommen werden?")),
+        { // k4: F-18, taşıma + kullanım sınırına inene dek bekleme
+          vars: { T: "110", n1: { values: [1, 2] }, m: { values: [4, 5, 6] }, A0: { values: [640, 960, 1280] }, As: "A0 / pow(2, m)", ans: "(m - n1) * T", d1: "m * T", d2: "(m + n1) * T", d3: "(m - n1 - 1) * T", d4: "2 * (m - n1) * T" },
+          where: ["m != 2 * n1", "m != 3 * n1", ex("As", 2)], unit: L3("dk", "min", "Min."), answer: "ans", distractors: ["d1", "d2", "d3", "d4"], figure: figs[4],
+          text: X((w) => w("Bir üretim merkezinde hazırlanan flor-18 şişesinin (yarı ömrü T = {T} dakika) aktivitesi {A0} MBq'dir. Şişe, hazırlandıktan {=n1*T:0} dakika sonra bir PET merkezine ulaşıyor. Merkez, aktivitesi {As} MBq'ye ya da altına inen şişeyi atıyor. Şişe merkeze ulaştıktan en az kaç dakika sonra atılabilir?",
+            "A vial of fluorine-18 (half-life T = {T} minutes) prepared at a production site has an activity of {A0} MBq. The vial reaches a PET centre {=n1*T:0} minutes after it was prepared. The centre disposes of a vial once its activity has fallen to {As} MBq or below. What is the least time after the vial arrives at the centre, in minutes, at which it can be disposed of?",
+            "Eine an einem Herstellungsort vorbereitete Fluor-18-Ampulle (Halbwertszeit T = {T} Minuten) hat eine Aktivität von {A0} MBq. Die Ampulle erreicht {=n1*T:0} Minuten nach der Herstellung ein PET-Zentrum. Das Zentrum entsorgt eine Ampulle, sobald ihre Aktivität auf {As} MBq oder darunter gefallen ist. Nach mindestens wie vielen Minuten nach der Ankunft im Zentrum kann sie entsorgt werden?")),
           steps: X((w) => [
-            w("Önce gereken yarı ömür sayısı: {A0} / {As} = {=A0/As:0} = 2<sup>m</sup> → m = {m} yarı ömür.", "First the number of half-lives needed: {A0} / {As} = {=A0/As:0} = 2<sup>m</sup> → m = {m} half-lives.", "Zuerst die benötigte Zahl der Halbwertszeiten: {A0} / {As} = {=A0/As:0} = 2<sup>m</sup> → m = {m} Halbwertszeiten."),
-            w("Sonra süre: t = m · T = {m} · {T} = {=m*T:0} dakika.", "Then the time: t = m · T = {m} · {T} = {=m*T:0} minutes.", "Dann die Zeit: t = m · T = {m} · {T} = {=m*T:0} Minuten."),
+            w("Taşıma sırasında bozunma: {=n1*T:0} / {T} = {n1} yarı ömür; varışta aktivite {A0} / 2<sup>{n1}</sup> = {=A0/pow(2,n1):2} MBq.", "Decay during transport: {=n1*T:0} / {T} = {n1} half-lives; activity on arrival {A0} / 2<sup>{n1}</sup> = {=A0/pow(2,n1):2} MBq.", "Zerfall während des Transports: {=n1*T:0} / {T} = {n1} Halbwertszeiten; Aktivität bei der Ankunft {A0} / 2<sup>{n1}</sup> = {=A0/pow(2,n1):2} MBq."),
+            w("Sınıra inmek için toplam yarı ömür: {A0} / {As} = {=A0/As:0} = 2<sup>{m}</sup>; bunun {n1} tanesi yolda geçti, merkezde {=m-n1} yarı ömür daha gerekir.", "Total half-lives needed to reach the limit: {A0} / {As} = {=A0/As:0} = 2<sup>{m}</sup>; {n1} of them passed in transit, so {=m-n1} more are needed at the centre.", "Insgesamt nötige Halbwertszeiten bis zur Grenze: {A0} / {As} = {=A0/As:0} = 2<sup>{m}</sup>; {n1} davon sind unterwegs vergangen, im Zentrum werden noch {=m-n1} benötigt."),
+            w("Süre: ({m} − {n1}) · {T} = {=(m-n1)*T:0} dakika.", "Time: ({m} − {n1}) · {T} = {=(m-n1)*T:0} minutes.", "Zeit: ({m} − {n1}) · {T} = {=(m-n1)*T:0} Minuten."),
           ]) },
         { // k5: Geiger sayacı, arka plan düzeltmesi
           vars: { T: "2.5", nn: { values: [2, 4, 6] }, t: "nn * T", net: { values: [640, 960, 1280] }, b: { values: [20, 30, 40, 50] }, R0: "net + b", ans: "net / pow(2, nn) + b", d1: "R0 / pow(2, nn)", d2: "net / pow(2, nn)", d3: "R0 / pow(2, nn) + b", d4: "R0 / pow(2, nn) - b" },

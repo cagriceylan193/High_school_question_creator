@@ -16,7 +16,7 @@ S["fiz12-atom-yari-omur-zor"] = (s) => {
     case 1: return yari(s.a0, Math.round(s.t / s.TA)) + yari(s.b0, Math.round(s.t / s.TB));          // iki izotop, ayrı yarı ömür, toplam
     case 2: return yari(yari(s.A0, Math.round((s.n1 * s.T) / s.T)) / 2, Math.round((s.n2 * s.T) / s.T)); // bekle, ikiye böl, bekle
     case 3: return s.N0 - yari(s.N0, Math.round(s.t / s.T));                                            // oluşan kararlı ürün = ilk − kalan
-    case 4: { let A = s.A0, g = 0; while (A > s.As + 1e-9) { A /= 2; g++; } return g * s.T; }          // kullanım sınırına inene dek yarılama
+    case 4: { let A = yari(s.A0, s.n1), g = 0; while (A > s.As + 1e-9) { A /= 2; g++; } return g * s.T; }          // kullanım sınırına inene dek yarılama
     case 5: return yari(s.R0 - s.b, Math.round(s.t / s.T)) + s.b;                                       // arka plan çıkar, bozun, geri ekle
     default: return NaN;
   }
