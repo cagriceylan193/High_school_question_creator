@@ -701,4 +701,107 @@
       ],
     },
   });
+  // >>> aile20-vektor BAŞ
+  // ---------- aile-20 (#23): 11. sınıf vektör — 3 kolay + 3 zor kalıp ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const D2R = Math.PI / 180;
+    const TX = "pick(p, 3, 4, 6, 8, 5, 12, 9, 12)", TY = "pick(p, 4, 3, 8, 6, 12, 5, 12, 9)", TR = "pick(p, 5, 5, 10, 10, 13, 13, 15, 15)"; // x² + y² = R²
+    const pusulaOk = (f, s, x, y) => s.add(f.arrow(x, y + 12, x, y - 14, "acc"), f.text(x, y - 24, FC(f, "K", "N", "N"), { cls: "mut", size: 11 }));
+
+    // ---------- 1) fiz11-vektor-yol-yer-degistirme-2b (kolay): üç-dört parçalı yolda yer değiştirme büyüklüğü ----------
+    const yolFig = (f, legs, unit, ikon) => {
+      const s = f.svg(340, 200), pts = [[0, 0]];
+      legs.forEach((l) => pts.push([pts[pts.length - 1][0] + l[0], pts[pts.length - 1][1] + l[1]]));
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+      const k = Math.min(230 / Math.max(mxx - mnx, 1e-9), 122 / Math.max(mxy - mny, 1e-9));
+      const P = pts.map((p) => [140 + (p[0] - (mnx + mxx) / 2) * k, 92 - (p[1] - (mny + mxy) / 2) * k]);
+      const cg = [P.reduce((t, p) => t + p[0], 0) / P.length, P.reduce((t, p) => t + p[1], 0) / P.length];
+      s.add(f.dashed(P[0][0], P[0][1], P[P.length - 1][0], P[P.length - 1][1]));
+      legs.forEach((l, i) => {
+        const [x1, y1] = P[i], [x2, y2] = P[i + 1], mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+        let nx = -dy / L, ny = dx / L;
+        if ((mx + nx - cg[0]) ** 2 + (my + ny - cg[1]) ** 2 < (mx - nx - cg[0]) ** 2 + (my - ny - cg[1]) ** 2) { nx = -nx; ny = -ny; }
+        s.add(f.arrow(x1, y1, x2, y2, "acc"), f.text(mx + nx * 9, my + ny * 9, String(i + 1), { cls: "b", size: 11, halo: true }));
+      });
+      [0, P.length - 1].forEach((i) => { // A: ilk parçanın tersi yönünde, B: son parçanın devamında
+        const p = P[i], q = i === 0 ? P[1] : P[P.length - 2], dx = i === 0 ? p[0] - q[0] : p[0] - q[0], dy = p[1] - q[1], L = Math.hypot(dx, dy) || 1;
+        s.add(f.dot(p[0], p[1], 3), f.text(p[0] + dx / L * 13, p[1] + dy / L * 13, i === 0 ? "A" : "B", { cls: "b", halo: true }));
+      });
+      s.add(f.simgeBuyuk(ikon, 34, 184, 0.55), f.text(200, 187, legs.map((l, i) => (i + 1) + ": " + f.n(Math.abs(l[0] || l[1])) + " " + unit).join("   "), { halo: true }));
+      pusulaOk(f, s, 312, 44);
+      return s;
+    };
+    const yv = (extra) => { // önce değer kümeleri, sonra dx/dy/R, sonra türetilenler (değişkenler sırayla hesaplanır)
+      const val = {}, der = {};
+      Object.keys(extra).forEach((k) => { (typeof extra[k] === "string" ? der : val)[k] = extra[k]; });
+      return Object.assign({ p: { values: [1, 2, 3, 4, 5, 6, 7, 8] } }, val, { dx: "s * " + TX, dy: "s * " + TY, R: "s * " + TR }, der);
+    };
+    const ay = (dxS, dyS, u, ayni) => X((w) => [
+      w((ayni ? "Aynı yöndeki parçalar toplanır, zıt yöndekiler çıkarılır. " : "Zıt yönlü parçalar birbirinden çıkarılır. ") + "Doğu–batı yönünde net yer değiştirme " + dxS + " = {dx} " + u + "; kuzey–güney yönünde " + dyS + " = {dy} " + u + ".",
+        (ayni ? "Parts in the same direction add, opposite parts subtract. " : "Opposite parts subtract. ") + "Net displacement east–west: " + dxS + " = {dx} " + u + "; north–south: " + dyS + " = {dy} " + u + ".",
+        (ayni ? "Gleichgerichtete Teile addieren sich, entgegengesetzte werden subtrahiert. " : "Entgegengesetzte Teile werden subtrahiert. ") + "Netto-Verschiebung Ost–West: " + dxS + " = {dx} " + u + "; Nord–Süd: " + dyS + " = {dy} " + u + "."),
+      w("Bileşenler birbirine dik olduğundan yer değiştirme = √({dx}² + {dy}²) = {R} " + u + ". (Alınan yol {L} " + u + "'dir; A ile B arasındaki doğrusal uzaklık yer değiştirmedir.)",
+        "The components are perpendicular, so displacement = √({dx}² + {dy}²) = {R} " + u + ". (The distance travelled is {L} " + u + "; the straight-line distance from A to B is the displacement.)",
+        "Die Anteile stehen senkrecht aufeinander, also Verschiebung = √({dx}² + {dy}²) = {R} " + u + ". (Der zurückgelegte Weg beträgt {L} " + u + "; der geradlinige Abstand von A nach B ist die Verschiebung.)"),
+    ]);
+    QB.add({
+      id: "fiz11-vektor-yol-yer-degistirme-2b", subject: "fizik", topic: "vektor", grade: 11, level: 1,
+      aile: "vektor-yol-2b", outcome: "FİZ.9.2.4", beceri: ["FBAB10"], // Maarif 9: vektörlerin toplanması
+      unit: "m", decimals: 0,
+      scenarios: [
+        { // k1 yürüyüş: kuzey, doğu, güney
+          vars: yv({ q: { values: [1, 2] }, s: { values: [10, 20] }, a: "dx", c: "s * q", b: "dy + c", L: "a + b + c" }),
+          unit: "m", answer: "R", distractors: ["L", "a + b - c", "a + b", "b - c"],
+          figure: (v, f) => yolFig(f, [[0, v.b], [v.a, 0], [0, -v.c]], "m", "person"),
+          text: X((w) => w("Bir öğrenci okul bahçesinde A noktasından yürümeye başlıyor: önce {b} m kuzeye, sonra {a} m doğuya, en sonda {c} m güneye yürüyüp B noktasında duruyor (şekil). A ile B arasındaki doğrusal uzaklık kaç m'dir?",
+            "A student starts walking at point A in a schoolyard: first {b} m north, then {a} m east, and finally {c} m south, stopping at point B (figure). What is the straight-line distance between A and B, in m?",
+            "Eine Schülerin geht auf dem Schulhof von Punkt A los: zuerst {b} m nach Norden, dann {a} m nach Osten und zuletzt {c} m nach Süden, und bleibt in Punkt B stehen (Abbildung). Wie groß ist der geradlinige Abstand zwischen A und B, in m?")),
+          steps: ay("{a}", "{b} − {c}", "m", false),
+        },
+        { // k2 gemi: doğu, kuzey, batı
+          vars: yv({ q: { values: [1, 2] }, s: { values: [2, 4] }, a: "dy", c: "s * q", b: "dx + c", L: "a + b + c" }),
+          unit: "km", answer: "R", distractors: ["L", "a + b - c", "a + b", "b - c"],
+          figure: (v, f) => yolFig(f, [[v.b, 0], [0, v.a], [-v.c, 0]], "km", "boat"),
+          text: X((w) => w("Bir yük gemisi limandan (A) çıkıp önce doğuya {b} km, sonra kuzeye {a} km gidiyor; yasak bölge yüzünden batıya {c} km dönüp demirliyor (B) (şekil). Geminin limana kuş uçuşu uzaklığı kaç km'dir?",
+            "A cargo ship leaves port (A), sails {b} km east and then {a} km north; because of a restricted zone it turns back {c} km west and anchors (B) (figure). What is the ship's straight-line distance from the port, in km?",
+            "Ein Frachtschiff verlässt den Hafen (A), fährt zuerst {b} km nach Osten und dann {a} km nach Norden; wegen eines Sperrgebiets kehrt es {c} km nach Westen um und ankert (B) (Abbildung). Wie groß ist die Luftlinie des Schiffes zum Hafen, in km?")),
+          steps: ay("{b} − {c}", "{a}", "km", false),
+        },
+        { // k3 depo arabası: kuzey, doğu, kuzey
+          vars: yv({ p: { values: [1, 2, 3, 4] }, q: { values: [1, 2] }, s: { values: [5, 10] }, a: "dx", c: "s * q", b: "dy - c", L: "a + b + c" }),
+          unit: "m", answer: "R", distractors: ["abs(dy - dx)", "dx + dy", "dx", "dy"],
+          figure: (v, f) => yolFig(f, [[0, v.b], [v.a, 0], [0, v.c]], "m", "cart"),
+          text: X((w) => w("Depodaki otomatik yük arabası A noktasından çıkıp önce kuzeye {b} m, sonra doğuya {a} m gidiyor, yeniden kuzeye {c} m giderek B noktasında duruyor (şekil). A ile B arasındaki doğrusal uzaklık kaç m'dir?",
+            "An automated guided cart in a warehouse leaves point A, moves {b} m north, then {a} m east, and then {c} m north again, stopping at point B (figure). What is the straight-line distance between A and B, in m?",
+            "Ein fahrerloses Transportfahrzeug im Lager startet in Punkt A, fährt zuerst {b} m nach Norden, dann {a} m nach Osten und anschließend wieder {c} m nach Norden und hält in Punkt B (Abbildung). Wie groß ist der geradlinige Abstand zwischen A und B, in m?")),
+          steps: ay("{b} + {c}", "{a}", "m", true),
+        },
+        { // k4 labirent robotu: doğu, kuzey, batı, kuzey
+          vars: yv({ p: { values: [1, 2, 3, 4] }, q: { values: [1, 2] }, s: { values: [10, 20] }, b1: "s * q", a2: "dx", a1: "dx + a2", b2: "dy - b1", L: "a1 + b1 + a2 + b2" }),
+          unit: "cm", answer: "R", distractors: ["L", "dx + dy", "a1 + b1", "dy"],
+          figure: (v, f) => yolFig(f, [[v.a1, 0], [0, v.b1], [-v.a2, 0], [0, v.b2]], "cm", "robot"),
+          text: X((w) => w("Bir labirent robotu A noktasından çıkıp sırasıyla {a1} cm doğuya, {b1} cm kuzeye, {a2} cm batıya ve {b2} cm kuzeye gidip B noktasında duruyor (şekil). Robotun A'ya göre yer değiştirmesinin büyüklüğü kaç cm'dir?",
+            "A maze robot leaves point A and moves {a1} cm east, {b1} cm north, {a2} cm west and {b2} cm north in that order, stopping at point B (figure). What is the magnitude of the robot's displacement from A, in cm?",
+            "Ein Labyrinth-Roboter startet in Punkt A und fährt nacheinander {a1} cm nach Osten, {b1} cm nach Norden, {a2} cm nach Westen und {b2} cm nach Norden und bleibt in Punkt B stehen (Abbildung). Wie groß ist der Betrag der Verschiebung des Roboters gegenüber A, in cm?")),
+          steps: ay("{a1} − {a2}", "{b1} + {b2}", "cm", true),
+        },
+        { // k5 kurye: kuzey, doğu, güney, doğu
+          vars: yv({ p: { values: [1, 2, 3, 4] }, q: { values: [1, 2] }, s: { values: [50, 100] }, b2: "s * q", b1: "dy + b2", a2: "dx / 2", a1: "dx / 2", L: "a1 + b1 + a2 + b2" }),
+          unit: "m", answer: "R", distractors: ["L", "dx + dy", "b1 + a1", "dx"],
+          figure: (v, f) => yolFig(f, [[0, v.b1], [v.a1, 0], [0, -v.b2], [v.a2, 0]], "m", "bike"),
+          text: X((w) => w("Bisikletli bir kurye A noktasından çıkıp {b1} m kuzeye, {a1} m doğuya, {b2} m güneye ve son olarak {a2} m doğuya gidip B adresine ulaşıyor (şekil). Kuryenin A'ya göre yer değiştirmesinin büyüklüğü kaç m'dir?",
+            "A cyclist courier leaves point A and rides {b1} m north, {a1} m east, {b2} m south and finally {a2} m east to reach address B (figure). What is the magnitude of the courier's displacement from A, in m?",
+            "Ein Fahrradkurier startet in Punkt A und fährt {b1} m nach Norden, {a1} m nach Osten, {b2} m nach Süden und zuletzt {a2} m nach Osten bis zur Adresse B (Abbildung). Wie groß ist der Betrag der Verschiebung des Kuriers gegenüber A, in m?")),
+          steps: ay("{a1} + {a2}", "{b1} − {b2}", "m", false),
+        },
+      ],
+    });
+
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
+
+  // <<< aile20-vektor SON
 })();
