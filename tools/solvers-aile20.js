@@ -106,4 +106,34 @@ S["fiz11-vektor-dorduncu-kuvvet-denge"] = (s) => {
   return boy([-t[0], -t[1]]);
 };
 
+// ---- 10 dalga ----
+// iki ip: her parçada v = √(T/μ) ayrı hesaplanır; süre = yol/hız toplamı (ms)
+S["fiz10-dalga-iki-ip-gecis-suresi"] = (s) => {
+  const T = s.kurgu === 2 ? s.M * 10 : s.m1 / 1000 * s.v1 * s.v1; // k2: gerilme asılı kütleden; v1 buradan geri bulunmaz, μ'den
+  const mu1 = (s.kurgu === 2 ? s.a1 / 2 : s.m1) / 1000, mu2 = s.kurgu === 4 ? 4 * mu1 : (s.kurgu === 2 ? s.a2 / 2 : s.m2) / 1000;
+  const v1 = Math.sqrt(T / mu1), v2 = Math.sqrt(T / mu2);
+  const seg = { 1: [[s.L1, v1], [s.L2, v2]], 2: [[s.L1, v1], [s.L2, v2]], 3: [[s.L1, v1], [s.L2, v2], [s.L3, v1]], 4: [[s.L1, v1], [s.L2, v2]], 5: [[s.L1, v1], [s.L2, v2], [s.L2, v2], [s.L1, v1]] }[s.kurgu];
+  return seg.reduce((t, [L, v]) => t + L / v, 0) * 1000;
+};
+
+// leğen: frekans her bölgede sabit (λ, v ölçülerinden); kırılmada Snell; süre = yol / hız
+S["fiz10-dalga-legen-kirilma-sure"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return s.d / (s.f * s.la2);
+  if (k === 2) { const f = s.v1 / s.la1; return s.d / (f * s.la2); }
+  if (k === 3) { const sn = { 53: 0.8, 37: 0.6 }; return s.f * s.la1 * sn[37] / sn[53]; }
+  if (k === 4) { const f = s.N / s.tau; return s.d / (f * s.la2); }
+  return s.d1 / (s.f * s.lc) + s.d2 / (s.f * s.ld);
+};
+
+// tepe sayımı: n tepe arası (n−1) dalga boyu; frekans = sayı/süre
+S["fiz10-dalga-tepe-sayimi-hiz"] = (s) => {
+  const k = s.kurgu;
+  if (k === 4) { const T = s.tm / (s.k - 1); return s.la / T; }
+  const lam = s.d / (s.n - 1);
+  if (k === 3) return s.f * lam;
+  if (k === 5) { const f = s.v / lam; return f * s.tau; }
+  const f = s.N / s.tau; return f * lam;
+};
+
 module.exports = S;

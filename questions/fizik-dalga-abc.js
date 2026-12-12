@@ -844,4 +844,265 @@
       ],
     },
   });
+  // ---------- aile-20 (#23): 10. sınıf dalga — 3 zor kalıp (iki ipte geçiş süresi, leğende kırılma + süre, tepe sayımından hız) ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const D2R = Math.PI / 180;
+
+    // ---------- 1) fiz10-dalga-iki-ip-gecis-suresi (zor): gerilme + μ → hızlar → toplam geçiş süresi ----------
+    // ipler: [{L (m), kalin (0 ince / 1 kalın)}]; uzunluklar ölçekli, kalın ip daha kalın çizilir
+    const ipFig = (f, seg, o) => {
+      const s = f.svg(340, 170), tot = seg.reduce((t, q) => t + q.L, 0), W = 250, x0 = 40, y = 78, k = W / tot;
+      let x = x0;
+      s.add(f.box(6, y - 20, 30, 40, f.t({ tr: "Ü", en: "G", de: "E" })));
+      seg.forEach((q, i) => {
+        const w = q.L * k;
+        s.add(f.rect(x, y - (q.kalin ? 5 : 2), w, q.kalin ? 10 : 4, "obj"), f.dimH(x, x + w, y + 26, f.n(q.L) + " m", true, true), f.text(x + w / 2, y - 22, q.et, { halo: true }));
+        x += w;
+      });
+      s.add(f.arrow(x0 + 26, y - 40, x0 + 62, y - 40, "acc"), f.text(x0 + 44, y - 52, f.t({ tr: "atma", en: "pulse", de: "Impuls" }), { cls: "mut", halo: true }));
+      if (o.ust) s.add(f.text(170, 150, o.ust, { halo: true }));
+      return s;
+    };
+    const IV = (v1S, extra) => Object.assign({ m1: { values: [5, 10, 20] }, r: { values: [2, 3, 4] }, v1: { values: v1S }, L1: { values: [6, 12, 18, 24] }, L2: { values: [6, 12, 18, 24] }, v2: "v1 / r", T: "m1 * v1 * v1 / 1000", m2: "r * r * m1" }, extra || {});
+    const dis = () => ["1000 * (L1 + L2) / v1", "1000 * (L1 + L2) / v2", "1000 * (L1 / v1 + L2 * r * r / v1)", "1000 * (L1 / v1 + L2 / (v1 * r))"];
+    const ip3 = ["1000 * (L1 + L2 + L3) / v1", "1000 * (L1 + L2 + L3) / v2", "1000 * ((L1 + L3) / v1 + L2 * r * r / v1)", "1000 * ((L1 + L3) / v1 + L2 / (v1 * r))"];
+    QB.add({
+      id: "fiz10-dalga-iki-ip-gecis-suresi", subject: "fizik", topic: "dalga", grade: 10, level: 3,
+      aile: "dalga-ip-gecis", outcome: "FİZ.10.4.4", beceri: ["FBAB3"], // yayılma süratini etkileyen etmenler
+      unit: "ms", decimals: 0,
+      scenarios: [
+        { // k1 ince + kalın ip, gerilme verilmiş
+          vars: Object.assign(IV([60, 120]), { t: "1000 * (L1 / v1 + L2 / v2)" }), answer: "t", distractors: dis(), unit: "ms",
+          figure: (v, f) => ipFig(f, [{ L: v.L1, kalin: 0, et: "μ₁" }, { L: v.L2, kalin: 1, et: "μ₂" }], { ust: "T = " + f.n(v.T) + " N,  μ₁ = " + f.n(v.m1) + " g/m,  μ₂ = " + f.n(v.m2) + " g/m" }),
+          text: X((w) => w("Dalga üretecine bağlı, {L1} m uzunluğunda ince bir ipin ucuna {L2} m uzunluğunda kalın bir ip eklenmiştir (şekil). İnce ipin birim uzunluk kütlesi {m1} g/m, kalın ipin {m2} g/m'dir; ipler her yerde {T} N'luk aynı gerilme kuvvetiyle gerilmiştir. Üreteçte oluşturulan bir atma ince ipin başından kalın ipin sonuna kaç ms'de ulaşır? (Ek noktasındaki yansıma ihmal edilecektir.)",
+            "A {L2} m long thick string is joined to the end of a {L1} m long thin string connected to a wave generator (figure). The thin string has mass per unit length {m1} g/m and the thick string {m2} g/m; both are stretched everywhere with the same tension of {T} N. How many ms does a pulse made at the generator need to travel from the start of the thin string to the end of the thick string? (Ignore the reflection at the junction.)",
+            "An ein {L1} m langes dünnes Seil, das an einen Wellenerzeuger angeschlossen ist, ist ein {L2} m langes dickes Seil angefügt (Abbildung). Das dünne Seil hat die Massenbelegung {m1} g/m, das dicke {m2} g/m; beide sind überall mit derselben Zugkraft von {T} N gespannt. Wie viele ms braucht ein am Erzeuger erzeugter Impuls vom Anfang des dünnen bis zum Ende des dicken Seils? (Die Reflexion an der Verbindungsstelle wird vernachlässigt.)")),
+          steps: X((w) => [
+            w("Hız v = √(T / μ) bağıntısıyla bulunur; iki ipte de gerilme aynıdır. İnce ipte v₁ = √({T} / {=m1/1000:3}) = {v1} m/s.", "The speed follows from v = √(T / μ); the tension is the same in both strings. In the thin string v₁ = √({T} / {=m1/1000:3}) = {v1} m/s.", "Die Geschwindigkeit folgt aus v = √(T / μ); die Zugkraft ist in beiden Seilen gleich. Im dünnen Seil ist v₁ = √({T} / {=m1/1000:3}) = {v1} m/s."),
+            w("Kalın ipte μ₂ = {m2} g/m = {=m2/1000:3} kg/m olduğundan v₂ = √({T} / {=m2/1000:3}) = {v2} m/s.", "In the thick string μ₂ = {m2} g/m = {=m2/1000:3} kg/m, so v₂ = √({T} / {=m2/1000:3}) = {v2} m/s.", "Im dicken Seil ist μ₂ = {m2} g/m = {=m2/1000:3} kg/m, also v₂ = √({T} / {=m2/1000:3}) = {v2} m/s."),
+            w("t = {L1} / {v1} + {L2} / {v2} = {=L1/v1:3} + {=L2/v2:3} = {=t/1000:3} s = {t} ms.", "t = {L1} / {v1} + {L2} / {v2} = {=L1/v1:3} + {=L2/v2:3} = {=t/1000:3} s = {t} ms.", "t = {L1} / {v1} + {L2} / {v2} = {=L1/v1:3} + {=L2/v2:3} = {=t/1000:3} s = {t} ms."),
+          ]),
+        },
+        { // k2 gerilme asılı kütleden, μ parça kütlelerinden
+          vars: Object.assign(IV([60]), { M: "T / 10", a1: "2 * m1", a2: "2 * m2", t: "1000 * (L1 / v1 + L2 / v2)" }), answer: "t", distractors: dis(), unit: "ms",
+          figure: (v, f) => { const s = ipFig(f, [{ L: v.L1, kalin: 0, et: "m₁" }, { L: v.L2, kalin: 1, et: "m₂" }], { ust: "M = " + f.n(v.M) + " kg,  m₁ = " + f.n(v.a1) + " g,  m₂ = " + f.n(v.a2) + " g (2 m)" }); return s; },
+          text: X((w) => w("Yatay bir ipin ince kısmı {L1} m, kalın kısmı {L2} m uzunluğundadır; ip, ucundan sürtünmesiz bir makaradan geçirilerek {M} kg kütleli bir cisme bağlanmıştır (g = 10 m/s²). İnce ipten alınan 2 m'lik parçanın kütlesi {a1} g, kalın ipten alınan 2 m'lik parçanın kütlesi {a2} g'dır. Üretecin gönderdiği bir atma ince ipin başından kalın ipin sonuna kaç ms'de ulaşır? (Ek noktasındaki yansıma ihmal edilecektir.)",
+            "A horizontal string has a thin part of {L1} m and a thick part of {L2} m; its end passes over a frictionless pulley and carries a {M} kg mass (g = 10 m/s²). A 2 m piece of the thin string has a mass of {a1} g and a 2 m piece of the thick string has a mass of {a2} g. How many ms does a pulse sent by the generator need to go from the start of the thin string to the end of the thick string? (Ignore the reflection at the junction.)",
+            "Ein waagerechtes Seil hat einen dünnen Teil von {L1} m und einen dicken Teil von {L2} m; sein Ende läuft über eine reibungsfreie Rolle und trägt einen Körper von {M} kg (g = 10 m/s²). Ein 2 m langes Stück des dünnen Seils hat die Masse {a1} g, ein 2 m langes Stück des dicken Seils {a2} g. Wie viele ms braucht ein vom Erzeuger gesendeter Impuls vom Anfang des dünnen bis zum Ende des dicken Seils? (Die Reflexion an der Verbindungsstelle wird vernachlässigt.)")),
+          steps: X((w) => [
+            w("Gerilme asılı cismin ağırlığıdır: T = M·g = {M} · 10 = {T} N. İnce ipin μ₁ = {a1} g / 2 m = {m1} g/m, kalın ipin μ₂ = {a2} g / 2 m = {m2} g/m.", "The tension is the weight of the hanging mass: T = M·g = {M} · 10 = {T} N. Thin string μ₁ = {a1} g / 2 m = {m1} g/m, thick string μ₂ = {a2} g / 2 m = {m2} g/m.", "Die Zugkraft ist die Gewichtskraft des Körpers: T = M·g = {M} · 10 = {T} N. Dünnes Seil μ₁ = {a1} g / 2 m = {m1} g/m, dickes Seil μ₂ = {a2} g / 2 m = {m2} g/m."),
+            w("v = √(T / μ): v₁ = √({T} / {=m1/1000:3}) = {v1} m/s, v₂ = √({T} / {=m2/1000:3}) = {v2} m/s.", "v = √(T / μ): v₁ = √({T} / {=m1/1000:3}) = {v1} m/s, v₂ = √({T} / {=m2/1000:3}) = {v2} m/s.", "v = √(T / μ): v₁ = √({T} / {=m1/1000:3}) = {v1} m/s, v₂ = √({T} / {=m2/1000:3}) = {v2} m/s."),
+            w("t = {L1} / {v1} + {L2} / {v2} = {=L1/v1:3} + {=L2/v2:3} = {=t/1000:3} s = {t} ms.", "t = {L1} / {v1} + {L2} / {v2} = {=L1/v1:3} + {=L2/v2:3} = {=t/1000:3} s = {t} ms.", "t = {L1} / {v1} + {L2} / {v2} = {=L1/v1:3} + {=L2/v2:3} = {=t/1000:3} s = {t} ms."),
+          ]),
+        },
+        { // k3 üç parçalı ip: ince–kalın–ince
+          vars: Object.assign(IV([60, 120], { L3: { values: [6, 12, 18, 24] } }), { t: "1000 * ((L1 + L3) / v1 + L2 / v2)" }), answer: "t", distractors: ip3, unit: "ms",
+          figure: (v, f) => ipFig(f, [{ L: v.L1, kalin: 0, et: "μ₁" }, { L: v.L2, kalin: 1, et: "μ₂" }, { L: v.L3, kalin: 0, et: "μ₁" }], { ust: "T = " + f.n(v.T) + " N,  μ₁ = " + f.n(v.m1) + " g/m,  μ₂ = " + f.n(v.m2) + " g/m" }),
+          text: X((w) => w("Üç parçadan oluşan bir ipte ince (μ₁ = {m1} g/m), kalın (μ₂ = {m2} g/m) ve yine ince olmak üzere uzunluklar sırasıyla {L1} m, {L2} m ve {L3} m'dir (şekil). İp her yerde {T} N'luk aynı gerilmeyle gerilmiştir. Bir ucundan gönderilen atma ipin diğer ucuna kaç ms'de ulaşır? (Ek noktalarındaki yansımalar ihmal edilecektir.)",
+            "A string made of three parts is thin (μ₁ = {m1} g/m), thick (μ₂ = {m2} g/m) and thin again, with lengths {L1} m, {L2} m and {L3} m respectively (figure). It is stretched everywhere with the same tension of {T} N. How many ms does a pulse sent from one end need to reach the other end? (Ignore reflections at the junctions.)",
+            "Ein aus drei Teilen bestehendes Seil ist dünn (μ₁ = {m1} g/m), dick (μ₂ = {m2} g/m) und wieder dünn, mit den Längen {L1} m, {L2} m und {L3} m (Abbildung). Es ist überall mit derselben Zugkraft von {T} N gespannt. Wie viele ms braucht ein an einem Ende gesendeter Impuls bis zum anderen Ende? (Reflexionen an den Verbindungsstellen werden vernachlässigt.)")),
+          steps: X((w) => [
+            w("v = √(T / μ): ince parçalarda v₁ = √({T} / {=m1/1000:3}) = {v1} m/s, kalın parçada v₂ = √({T} / {=m2/1000:3}) = {v2} m/s.", "v = √(T / μ): in the thin parts v₁ = √({T} / {=m1/1000:3}) = {v1} m/s, in the thick part v₂ = √({T} / {=m2/1000:3}) = {v2} m/s.", "v = √(T / μ): in den dünnen Teilen v₁ = √({T} / {=m1/1000:3}) = {v1} m/s, im dicken Teil v₂ = √({T} / {=m2/1000:3}) = {v2} m/s."),
+            w("t = ({L1} + {L3}) / {v1} + {L2} / {v2} = {=(L1+L3)/v1:3} + {=L2/v2:3} = {=t/1000:3} s = {t} ms.", "t = ({L1} + {L3}) / {v1} + {L2} / {v2} = {=(L1+L3)/v1:3} + {=L2/v2:3} = {=t/1000:3} s = {t} ms.", "t = ({L1} + {L3}) / {v1} + {L2} / {v2} = {=(L1+L3)/v1:3} + {=L2/v2:3} = {=t/1000:3} s = {t} ms."),
+          ]),
+        },
+        { // k4 aynı maddeden, çapı iki katı: μ 4 katı
+          vars: Object.assign(IV([60, 120]), { r: { values: [2] }, t: "1000 * (L1 / v1 + L2 / v2)" }), answer: "t", distractors: ["1000 * (L1 + L2) / v1", "1000 * (L1 / v1 + L2 / (v1 * 4))", "1000 * (L1 / v1 + L2 / (v1 * 2))", "1000 * (L1 + L2) / v2"], unit: "ms",
+          figure: (v, f) => ipFig(f, [{ L: v.L1, kalin: 0, et: "d" }, { L: v.L2, kalin: 1, et: "2d" }], { ust: "T = " + f.n(v.T) + " N,  μ₁ = " + f.n(v.m1) + " g/m" }),
+          text: X((w) => w("Aynı maddeden yapılmış iki ip uç uca eklenmiştir: birincisinin çapı d ve uzunluğu {L1} m, ikincisinin çapı 2d ve uzunluğu {L2} m'dir (şekil). İnce ipin birim uzunluk kütlesi {m1} g/m'dir ve iplerin her ikisi de {T} N'luk aynı gerilmeyle gerilmiştir. Birinci ipin ucundan gönderilen atma ikinci ipin ucuna kaç ms'de ulaşır? (Birim uzunluk kütlesi çapın karesiyle orantılıdır; ek noktasındaki yansıma ihmal edilecektir.)",
+            "Two strings of the same material are joined end to end: the first has diameter d and length {L1} m, the second has diameter 2d and length {L2} m (figure). The thin string has mass per unit length {m1} g/m and both are stretched with the same tension of {T} N. How many ms does a pulse sent from the end of the first string need to reach the end of the second? (Mass per unit length is proportional to the square of the diameter; ignore the reflection at the junction.)",
+            "Zwei Seile aus demselben Material sind aneinandergefügt: das erste hat den Durchmesser d und die Länge {L1} m, das zweite den Durchmesser 2d und die Länge {L2} m (Abbildung). Das dünne Seil hat die Massenbelegung {m1} g/m, beide sind mit derselben Zugkraft von {T} N gespannt. Wie viele ms braucht ein am Ende des ersten Seils gesendeter Impuls bis zum Ende des zweiten? (Die Massenbelegung ist proportional zum Quadrat des Durchmessers; die Reflexion an der Verbindungsstelle wird vernachlässigt.)")),
+          steps: X((w) => [
+            w("Çap iki katına çıkınca kesit alanı ve kütle 4 katına çıkar: μ₂ = 4·μ₁ = 4 · {m1} = {m2} g/m.", "Doubling the diameter quadruples the cross-section and mass: μ₂ = 4·μ₁ = 4 · {m1} = {m2} g/m.", "Verdoppelt sich der Durchmesser, vervierfachen sich Querschnitt und Masse: μ₂ = 4·μ₁ = 4 · {m1} = {m2} g/m."),
+            w("v = √(T / μ): v₁ = √({T} / {=m1/1000:3}) = {v1} m/s, v₂ = √({T} / {=m2/1000:3}) = {v2} m/s (yarısı).", "v = √(T / μ): v₁ = √({T} / {=m1/1000:3}) = {v1} m/s, v₂ = √({T} / {=m2/1000:3}) = {v2} m/s (half).", "v = √(T / μ): v₁ = √({T} / {=m1/1000:3}) = {v1} m/s, v₂ = √({T} / {=m2/1000:3}) = {v2} m/s (die Hälfte)."),
+            w("t = {L1} / {v1} + {L2} / {v2} = {=L1/v1:3} + {=L2/v2:3} = {=t/1000:3} s = {t} ms.", "t = {L1} / {v1} + {L2} / {v2} = {=L1/v1:3} + {=L2/v2:3} = {=t/1000:3} s = {t} ms.", "t = {L1} / {v1} + {L2} / {v2} = {=L1/v1:3} + {=L2/v2:3} = {=t/1000:3} s = {t} ms."),
+          ]),
+        },
+        { // k5 atma sabit uçtan yansıyıp dönüyor
+          vars: Object.assign(IV([60, 120]), { t1: "1000 * (L1 / v1 + L2 / v2)", t: "2 * t1" }), answer: "t", distractors: ["t1", "2 * 1000 * (L1 + L2) / v1", "2 * 1000 * (L1 / v1 + L2 * r * r / v1)", "t1 + 1000 * L2 / v2"], unit: "ms",
+          figure: (v, f) => { const s = ipFig(f, [{ L: v.L1, kalin: 0, et: "μ₁" }, { L: v.L2, kalin: 1, et: "μ₂" }], { ust: "T = " + f.n(v.T) + " N,  μ₁ = " + f.n(v.m1) + " g/m,  μ₂ = " + f.n(v.m2) + " g/m" }); s.add(f.line(292, 50, 292, 108, "obj")); return s; },
+          text: X((w) => w("Dalga üretecine bağlı {L1} m uzunluğundaki ince ipe {L2} m uzunluğunda kalın bir ip eklenmiş ve kalın ipin ucu duvara sabitlenmiştir (şekil). İnce ipin birim uzunluk kütlesi {m1} g/m, kalın ipin {m2} g/m'dir; ipler her yerde {T} N'luk aynı gerilmeyle gerilmiştir. Üretecin gönderdiği bir atma duvardan yansıyıp üretece geri dönene kadar kaç ms geçer? (Ek noktasındaki kısmi yansımalar ihmal edilecektir.)",
+            "A {L2} m long thick string is joined to a {L1} m long thin string connected to a wave generator, and the end of the thick string is fixed to a wall (figure). The thin string has mass per unit length {m1} g/m and the thick string {m2} g/m; both are stretched everywhere with the same tension of {T} N. How many ms pass until a pulse sent by the generator is reflected from the wall and returns to the generator? (Ignore the partial reflections at the junction.)",
+            "An ein {L1} m langes dünnes Seil am Wellenerzeuger ist ein {L2} m langes dickes Seil angefügt, dessen Ende an der Wand befestigt ist (Abbildung). Das dünne Seil hat die Massenbelegung {m1} g/m, das dicke {m2} g/m; beide sind überall mit derselben Zugkraft von {T} N gespannt. Wie viele ms vergehen, bis ein vom Erzeuger gesendeter Impuls an der Wand reflektiert wird und zum Erzeuger zurückkehrt? (Die Teilreflexionen an der Verbindungsstelle werden vernachlässigt.)")),
+          steps: X((w) => [
+            w("v = √(T / μ): v₁ = √({T} / {=m1/1000:3}) = {v1} m/s, v₂ = √({T} / {=m2/1000:3}) = {v2} m/s.", "v = √(T / μ): v₁ = √({T} / {=m1/1000:3}) = {v1} m/s, v₂ = √({T} / {=m2/1000:3}) = {v2} m/s.", "v = √(T / μ): v₁ = √({T} / {=m1/1000:3}) = {v1} m/s, v₂ = √({T} / {=m2/1000:3}) = {v2} m/s."),
+            w("Duvara gidiş süresi: {L1} / {v1} + {L2} / {v2} = {=L1/v1:3} + {=L2/v2:3} = {=t1/1000:3} s.", "Time to the wall: {L1} / {v1} + {L2} / {v2} = {=L1/v1:3} + {=L2/v2:3} = {=t1/1000:3} s.", "Zeit bis zur Wand: {L1} / {v1} + {L2} / {v2} = {=L1/v1:3} + {=L2/v2:3} = {=t1/1000:3} s."),
+            w("Atma aynı yolu geri döner (yansıma hızı değiştirmez): toplam süre = 2 · {=t1/1000:3} = {=t/1000:3} s = {t} ms.", "The pulse comes back along the same path (reflection does not change the speed): total time = 2 · {=t1/1000:3} = {=t/1000:3} s = {t} ms.", "Der Impuls läuft denselben Weg zurück (die Reflexion ändert die Geschwindigkeit nicht): Gesamtzeit = 2 · {=t1/1000:3} = {=t/1000:3} s = {t} ms."),
+          ]),
+        },
+      ],
+    });
+
+    // ---------- 2) fiz10-dalga-legen-kirilma-sure (zor): leğende kırılma → sığ bölgede hız → geçiş süresi ----------
+    const PL = [[6, 4], [8, 6], [8, 4], [10, 6], [12, 8], [12, 9], [10, 5], [6, 3]]; // [λ derin, λ sığ] cm
+    const pk = (i) => "pick(p, " + PL.map((r) => r[i]).join(", ") + ")";
+    const LV = (extra) => Object.assign({ p: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, la1: pk(0), la2: pk(1), d: { values: [30, 40, 50, 60, 70] } }, extra);
+    const legFig = (f, v, o) => {
+      const s = f.svg(340, 190), x = 14, y = 10, h = 108, k = 2.8, xb = x + 100, w = 100 + v.d * 2.4, P = 3;
+      s.add(f.suDalgaLegeni(Object.assign({ x, y, w, h, xb, lam1: v.la1 * P, lam2: v.la2 * P, et1: f.t({ tr: "derin", en: "deep", de: "tief" }), et2: f.t({ tr: "sığ", en: "shallow", de: "flach" }), etKutu: true, ok: true }, o.legen || {})), f.dimH(xb, x + w, 152, "d = " + f.n(v.d) + " cm", true, true));
+      if (o.alt) s.add(f.text(170, 182, o.alt, { halo: true }));
+      return s;
+    };
+    const dLeg = ["d / (f * la1)", "d / (f * la2) * la2 / la1", "d * la2 / (f * la1 * la1)", "d / f"];
+    const tadim = X((w) => [
+      w("Frekans kırılmada değişmez; sığ bölgede dalganın sürati v₂ = f · λ₂ = {f} · {la2} = {=f*la2} cm/s.", "The frequency does not change on refraction; in the shallow region the wave speed is v₂ = f · λ₂ = {f} · {la2} = {=f*la2} cm/s.", "Die Frequenz ändert sich bei der Brechung nicht; im flachen Bereich ist die Geschwindigkeit v₂ = f · λ₂ = {f} · {la2} = {=f*la2} cm/s."),
+      w("Sığ bölgeyi geçme süresi t = d / v₂ = {d} / {=f*la2} = {t} s.", "Time to cross the shallow region: t = d / v₂ = {d} / {=f*la2} = {t} s.", "Zeit zum Durchqueren des flachen Bereichs: t = d / v₂ = {d} / {=f*la2} = {t} s."),
+    ]);
+    QB.add({
+      id: "fiz10-dalga-legen-kirilma-sure", subject: "fizik", topic: "dalga", grade: 10, level: 3,
+      aile: "dalga-legen", outcome: "FİZ.10.4.5", beceri: ["FBAB10"], // su dalgalarında kırılma
+      unit: "s", decimals: 2,
+      scenarios: [
+        { // k1 frekans verilmiş, dik geliş
+          vars: LV({ f: { values: [2, 4, 5, 10] }, t: "d / (f * la2)" }), where: ["d * 10 % (f * la2) == 0"], answer: "t", distractors: ["d / (f * la1)", "d / f", "d * la2 / (f * la1 * la1)", "d / la2"], unit: "s",
+          figure: (v, f) => legFig(f, v, { alt: "f = " + f.n(v.f) + " Hz,  λ₁ = " + f.n(v.la1) + " cm,  λ₂ = " + f.n(v.la2) + " cm" }),
+          text: X((w) => w("Bir dalga leğeninde frekansı {f} Hz olan düzlem su dalgaları, derin bölgeden sığ bölgeye sınıra dik olarak ilerliyor (şekil). Derin bölgede dalga boyu {la1} cm, sığ bölgede {la2} cm'dir ve sığ bölgenin genişliği {d} cm'dir. Dalga cephesi sığ bölgeyi kaç saniyede geçer?",
+            "In a ripple tank, plane water waves of frequency {f} Hz travel from the deep region to the shallow region perpendicular to the boundary (figure). The wavelength is {la1} cm in the deep region and {la2} cm in the shallow region, and the shallow region is {d} cm wide. How many seconds does a wavefront need to cross the shallow region?",
+            "In einer Wellenwanne laufen ebene Wasserwellen der Frequenz {f} Hz senkrecht zur Grenze vom tiefen in den flachen Bereich (Abbildung). Die Wellenlänge beträgt im tiefen Bereich {la1} cm und im flachen Bereich {la2} cm; der flache Bereich ist {d} cm breit. Wie viele Sekunden braucht eine Wellenfront, um den flachen Bereich zu durchqueren?")),
+          steps: tadim,
+        },
+        { // k2 derindeki sürat verilmiş
+          vars: LV({ f0: { values: [2, 4, 5, 10] }, v1: "f0 * la1", f: "f0", t: "d / (f0 * la2)" }), where: ["d * 10 % (f0 * la2) == 0"], answer: "t", distractors: ["d / v1", "d * la1 / (v1 * la2)", "d / (v1 * la1 / la2)", "d / la2"], unit: "s",
+          figure: (v, f) => legFig(f, v, { alt: "v₁ = " + f.n(v.v1) + " cm/s,  λ₁ = " + f.n(v.la1) + " cm,  λ₂ = " + f.n(v.la2) + " cm" }),
+          text: X((w) => w("Bir dalga leğeninde düzlem su dalgaları derin bölgeden sığ bölgeye sınıra dik olarak ilerliyor (şekil). Derin bölgede dalganın sürati {v1} cm/s, dalga boyu {la1} cm'dir; sığ bölgede dalga boyu {la2} cm ve bölgenin genişliği {d} cm'dir. Dalga cephesi sığ bölgeyi kaç saniyede geçer?",
+            "In a ripple tank plane water waves travel from the deep region to the shallow region perpendicular to the boundary (figure). In the deep region the wave speed is {v1} cm/s and the wavelength is {la1} cm; in the shallow region the wavelength is {la2} cm and the region is {d} cm wide. How many seconds does a wavefront need to cross the shallow region?",
+            "In einer Wellenwanne laufen ebene Wasserwellen senkrecht zur Grenze vom tiefen in den flachen Bereich (Abbildung). Im tiefen Bereich beträgt die Geschwindigkeit {v1} cm/s und die Wellenlänge {la1} cm; im flachen Bereich beträgt die Wellenlänge {la2} cm und der Bereich ist {d} cm breit. Wie viele Sekunden braucht eine Wellenfront, um den flachen Bereich zu durchqueren?")),
+          steps: X((w) => [
+            w("Derin bölgede v₁ = f · λ₁ olduğundan f = v₁ / λ₁ = {v1} / {la1} = {f0} Hz (kırılmada frekans değişmez).", "In the deep region v₁ = f · λ₁, so f = v₁ / λ₁ = {v1} / {la1} = {f0} Hz (the frequency does not change on refraction).", "Im tiefen Bereich gilt v₁ = f · λ₁, also f = v₁ / λ₁ = {v1} / {la1} = {f0} Hz (die Frequenz ändert sich bei der Brechung nicht)."),
+            w("Sığ bölgede v₂ = f · λ₂ = {f0} · {la2} = {=f0*la2} cm/s.", "In the shallow region v₂ = f · λ₂ = {f0} · {la2} = {=f0*la2} cm/s.", "Im flachen Bereich gilt v₂ = f · λ₂ = {f0} · {la2} = {=f0*la2} cm/s."),
+            w("t = d / v₂ = {d} / {=f0*la2} = {t} s.", "t = d / v₂ = {d} / {=f0*la2} = {t} s.", "t = d / v₂ = {d} / {=f0*la2} = {t} s."),
+          ]),
+        },
+        { // k3 eğik geliş: Snell, v2 sorulur
+          vars: { la1: { values: [4, 8, 12] }, f: { values: [2, 5, 10] }, d: { values: [40] }, v1: "f * la1", v2: "v1 * 3 / 4" }, answer: "v2", distractors: ["v1 * 4 / 3", "v1 * 37 / 53", "v1", "v1 * 3 / 5"], unit: "cm/s", decimals: 1,
+          figure: (v, f) => { const s = f.svg(340, 190); s.add(f.suDalgaLegeni({ x: 14, y: 10, w: 312, h: 130, xb: 160, lam1: v.la1 * 3, lam2: v.la1 * 2.25, aci1: 53, aci2: 37, et1: f.t({ tr: "derin", en: "deep", de: "tief" }), et2: f.t({ tr: "sığ", en: "shallow", de: "flach" }), etKutu: true, normal: true, ok: true, adAci1: "θ₁ = 53°", adAci2: "θ₂ = 37°" }), f.text(170, 178, "f = " + f.n(v.f) + " Hz,  λ₁ = " + f.n(v.la1) + " cm", { halo: true })); return s; },
+          text: X((w) => w("Bir dalga leğeninde frekansı {f} Hz olan su dalgaları derin bölgeden sığ bölgeye geçerken sınırdaki normalle derin bölgede θ₁ = 53°, sığ bölgede θ₂ = 37° açı yapıyor (şekil). Derin bölgedeki dalga boyu {la1} cm olduğuna göre dalganın sığ bölgedeki sürati kaç cm/s'dir? (sin 53° = 0,8; sin 37° = 0,6)",
+            "In a ripple tank water waves of frequency {f} Hz pass from the deep to the shallow region; they make θ₁ = 53° with the normal to the boundary in the deep region and θ₂ = 37° in the shallow region (figure). If the wavelength in the deep region is {la1} cm, what is the wave speed in the shallow region, in cm/s? (sin 53° = 0.8; sin 37° = 0.6)",
+            "In einer Wellenwanne gehen Wasserwellen der Frequenz {f} Hz vom tiefen in den flachen Bereich über; sie schließen mit der Normalen der Grenze im tiefen Bereich θ₁ = 53° und im flachen Bereich θ₂ = 37° ein (Abbildung). Beträgt die Wellenlänge im tiefen Bereich {la1} cm, wie groß ist die Wellengeschwindigkeit im flachen Bereich, in cm/s? (sin 53° = 0,8; sin 37° = 0,6)")),
+          steps: X((w) => [
+            w("Derin bölgede sürat v₁ = f · λ₁ = {f} · {la1} = {v1} cm/s.", "Speed in the deep region v₁ = f · λ₁ = {f} · {la1} = {v1} cm/s.", "Geschwindigkeit im tiefen Bereich v₁ = f · λ₁ = {f} · {la1} = {v1} cm/s."),
+            w("Kırılma bağıntısı: sinθ₁ / sinθ₂ = v₁ / v₂ → v₂ = v₁ · sinθ₂ / sinθ₁ = {v1} · 0,6 / 0,8 = {v2} cm/s.", "Refraction relation: sinθ₁ / sinθ₂ = v₁ / v₂ → v₂ = v₁ · sinθ₂ / sinθ₁ = {v1} · 0.6 / 0.8 = {v2} cm/s.", "Brechungsbeziehung: sinθ₁ / sinθ₂ = v₁ / v₂ → v₂ = v₁ · sinθ₂ / sinθ₁ = {v1} · 0,6 / 0,8 = {v2} cm/s."),
+          ]),
+        },
+        { // k4 frekans titreşim sayısından
+          vars: LV({ f0: { values: [2, 4, 5] }, tau: { values: [10, 20] }, N: "f0 * tau", f: "f0", t: "d / (f0 * la2)" }), where: ["d * 10 % (f0 * la2) == 0"], answer: "t", distractors: ["d / (f0 * la1)", "d * tau / (N * la1)", "d * la1 / (N * la2)", "d / la2"], unit: "s",
+          figure: (v, f) => legFig(f, v, { alt: "N = " + f.n(v.N) + ",  τ = " + f.n(v.tau) + " s,  λ₁ = " + f.n(v.la1) + " cm,  λ₂ = " + f.n(v.la2) + " cm" }),
+          text: X((w) => w("Bir dalga leğeninde dalga kaynağı {tau} s'de {N} tam titreşim yapıyor ve oluşan düzlem dalgalar derin bölgeden sığ bölgeye sınıra dik ilerliyor (şekil). Derin bölgede dalga boyu {la1} cm, sığ bölgede {la2} cm'dir ve sığ bölgenin genişliği {d} cm'dir. Dalga cephesi sığ bölgeyi kaç saniyede geçer?",
+            "In a ripple tank the wave source makes {N} complete oscillations in {tau} s and the plane waves travel from the deep to the shallow region perpendicular to the boundary (figure). The wavelength is {la1} cm in the deep region and {la2} cm in the shallow region, and the shallow region is {d} cm wide. How many seconds does a wavefront need to cross the shallow region?",
+            "In einer Wellenwanne führt die Wellenquelle in {tau} s {N} volle Schwingungen aus und die ebenen Wellen laufen senkrecht zur Grenze vom tiefen in den flachen Bereich (Abbildung). Die Wellenlänge beträgt im tiefen Bereich {la1} cm und im flachen Bereich {la2} cm; der flache Bereich ist {d} cm breit. Wie viele Sekunden braucht eine Wellenfront, um den flachen Bereich zu durchqueren?")),
+          steps: X((w) => [
+            w("Kaynağın frekansı f = N / τ = {N} / {tau} = {f0} Hz; kırılmada frekans değişmez.", "The source frequency is f = N / τ = {N} / {tau} = {f0} Hz; it does not change on refraction.", "Die Frequenz der Quelle ist f = N / τ = {N} / {tau} = {f0} Hz; sie ändert sich bei der Brechung nicht."),
+            w("Sığ bölgede v₂ = f · λ₂ = {f0} · {la2} = {=f0*la2} cm/s.", "In the shallow region v₂ = f · λ₂ = {f0} · {la2} = {=f0*la2} cm/s.", "Im flachen Bereich gilt v₂ = f · λ₂ = {f0} · {la2} = {=f0*la2} cm/s."),
+            w("t = d / v₂ = {d} / {=f0*la2} = {t} s.", "t = d / v₂ = {d} / {=f0*la2} = {t} s.", "t = d / v₂ = {d} / {=f0*la2} = {t} s."),
+          ]),
+        },
+        { // k5 üç bölge: derin → orta → sığ
+          vars: { p: { values: [1, 2, 3, 4] }, f: { values: [2, 5, 10] }, lb: "pick(p, 8, 12, 12, 10)", lc: "pick(p, 6, 8, 9, 8)", ld: "pick(p, 4, 6, 6, 5)", d1: { values: [24, 36, 48, 60] }, d2: { values: [24, 36, 48, 60] }, t: "d1 / (f * lc) + d2 / (f * ld)" },
+          where: ["abs(t * 100 - round(t * 100)) < 0.000001"], answer: "t", distractors: ["(d1 + d2) / (f * lc)", "(d1 + d2) / (f * ld)", "d1 / (f * lb) + d2 / (f * lc)", "d1 / (f * ld) + d2 / (f * lc)"], unit: "s",
+          figure: (v, f) => {
+            const s = f.svg(340, 190), P = 2.6, x = 10, y = 10, h = 90, w0 = 80, w1 = v.d1 * 1.5, w2 = v.d2 * 1.5, xs = [x, x + w0, x + w0 + w1, x + w0 + w1 + w2], lam = [v.lb, v.lc, v.ld], fills = ["liq", "thead", "ghost"];
+            lam.forEach((L, i) => { s.add(f.rect(xs[i], y, xs[i + 1] - xs[i], h, i === 2 ? "thead" : "liq")); for (let q = xs[i] + L * P / 2; q < xs[i + 1] - 3; q += L * P) s.add(f.line(q, y + 3, q, y + h - 3, "ln")); });
+            s.add(f.rect(x, y, xs[3] - x, h, "ghost"), f.line(xs[1], y, xs[1], y + h, "dash"), f.line(xs[2], y, xs[2], y + h, "dash"),
+              f.text(xs[0] + w0 / 2, y + h + 12, "λ₁ = " + f.n(v.lb) + " cm", { halo: true }), f.text((xs[1] + xs[2]) / 2, y + h + 24, "λ₂ = " + f.n(v.lc) + " cm", { halo: true }), f.text((xs[2] + xs[3]) / 2, y + h + 12, "λ₃ = " + f.n(v.ld) + " cm", { halo: true }),
+              f.dimH(xs[1], xs[2], y + h + 44, "d₂ = " + f.n(v.d1) + " cm", true, true), f.dimH(xs[2], xs[3], y + h + 64, "d₃ = " + f.n(v.d2) + " cm", true, true), f.text(300, 20, "f = " + f.n(v.f) + " Hz", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir dalga leğeninde frekansı {f} Hz olan düzlem su dalgaları, derinliği kademeli olarak azalan üç bölgeden sınırlara dik biçimde geçiyor (şekil). Dalga boyları sırasıyla {lb} cm, {lc} cm ve {ld} cm; ikinci ve üçüncü bölgelerin genişlikleri {d1} cm ve {d2} cm'dir. Dalga cephesi, ikinci bölgenin başından üçüncü bölgenin sonuna kaç saniyede ulaşır?",
+            "In a ripple tank plane water waves of frequency {f} Hz cross three regions of gradually decreasing depth perpendicular to the boundaries (figure). The wavelengths are {lb} cm, {lc} cm and {ld} cm respectively; the second and third regions are {d1} cm and {d2} cm wide. How many seconds does a wavefront need to go from the start of the second region to the end of the third region?",
+            "In einer Wellenwanne durchlaufen ebene Wasserwellen der Frequenz {f} Hz senkrecht zu den Grenzen drei Bereiche mit stufenweise abnehmender Tiefe (Abbildung). Die Wellenlängen betragen {lb} cm, {lc} cm und {ld} cm; der zweite und dritte Bereich sind {d1} cm und {d2} cm breit. Wie viele Sekunden braucht eine Wellenfront vom Anfang des zweiten bis zum Ende des dritten Bereichs?")),
+          steps: X((w) => [
+            w("Frekans her bölgede aynıdır: ikinci bölgede v₂ = f · λ₂ = {f} · {lc} = {=f*lc} cm/s, üçüncü bölgede v₃ = f · λ₃ = {f} · {ld} = {=f*ld} cm/s.", "The frequency is the same in every region: in the second region v₂ = f · λ₂ = {f} · {lc} = {=f*lc} cm/s, in the third v₃ = f · λ₃ = {f} · {ld} = {=f*ld} cm/s.", "Die Frequenz ist in jedem Bereich gleich: im zweiten Bereich v₂ = f · λ₂ = {f} · {lc} = {=f*lc} cm/s, im dritten v₃ = f · λ₃ = {f} · {ld} = {=f*ld} cm/s."),
+            w("t = d₂ / v₂ + d₃ / v₃ = {d1} / {=f*lc} + {d2} / {=f*ld} = {=d1/(f*lc):3} + {=d2/(f*ld):3} = {t} s.", "t = d₂ / v₂ + d₃ / v₃ = {d1} / {=f*lc} + {d2} / {=f*ld} = {=d1/(f*lc):3} + {=d2/(f*ld):3} = {t} s.", "t = d₂ / v₂ + d₃ / v₃ = {d1} / {=f*lc} + {d2} / {=f*ld} = {=d1/(f*lc):3} + {=d2/(f*ld):3} = {t} s."),
+          ]),
+        },
+      ],
+    });
+
+    // ---------- 3) fiz10-dalga-tepe-sayimi-hiz (zor): tepe sayısı ve mesafe → λ; titreşim sayısı → f; v = f·λ ----------
+    const TV = (extra) => Object.assign({ n: { values: [4, 5, 6] }, la: { values: [10, 15, 20, 25, 30, 40] }, f: { values: [2, 4, 5, 8, 10] }, tau: { values: [5, 10, 20] }, N: "f * tau", d: "(n - 1) * la" }, extra || {});
+    // n tepe: ilk ve son tepe arası d; mod: "enine" (sinüs), "cephe" (üstten dalga cepheleri), "boyuna" (sıkışma bölgeleri)
+    const tepeFig = (f, v, o) => {
+      const s = f.svg(340, 190), n = v.n, ppx = 210 / v.d, lamPx = v.la * ppx, x1 = 62, ym = 84, amp = 22, xs = Array.from({ length: n }, (_, i) => x1 + i * lamPx);
+      if (o.mod === "cephe") {
+        s.add(f.rect(x1 - 30, 40, lamPx * (n - 1) + 60, 84, "liq"), ...xs.map((x) => f.line(x, 44, x, 120, "ln")), f.rect(x1 - 30, 40, lamPx * (n - 1) + 60, 84, "ghost"));
+      } else if (o.mod === "boyuna") {
+        xs.forEach((x) => { for (let j = -1; j <= 2; j++) s.add(f.line(x + (j - 0.5) * 4, 52, x + (j - 0.5) * 4, 116, "ln")); if (x < xs[n - 1]) s.add(f.line(x + lamPx / 2, 52, x + lamPx / 2, 116, "thin")); });
+        s.add(f.line(x1 - 30, 84, xs[n - 1] + 34, 84, "thin"));
+      } else {
+        s.add(f.wave(x1 - lamPx / 4, ym, lamPx, amp, (n - 1) * lamPx + lamPx / 2), ...xs.map((x) => f.dot(x, ym - amp, 2.6)), f.dashed(x1 - lamPx / 4 - 6, ym, xs[n - 1] + lamPx / 4 + 6, ym));
+      }
+      const top = o.mod === "enine" || !o.mod ? ym - amp - 14 : 34;
+      s.add(f.dimH(xs[0], xs[n - 1], top, o.ad || ("d = " + f.n(v.d) + " cm"), false, true), f.text(170, 160, o.alt, { halo: true }));
+      if (o.ek) s.add(o.ek);
+      return s;
+    };
+    const dT = ["f * d / n", "f * d", "N * d / (n - 1)", "2 * f * d / (n - 1)"];
+    const tn = (lamS) => X((w) => [
+      w("n = {n} ardışık " + lamS[0] + " arasında {=n-1} dalga boyu vardır: λ = d / ({n} − 1) = {d} / {=n-1} = {la} cm.", "Between {n} successive " + lamS[1] + " there are {=n-1} wavelengths: λ = d / ({n} − 1) = {d} / {=n-1} = {la} cm.", "Zwischen {n} aufeinanderfolgenden " + lamS[2] + " liegen {=n-1} Wellenlängen: λ = d / ({n} − 1) = {d} / {=n-1} = {la} cm."),
+      w("Frekans f = N / τ = {N} / {tau} = {f} Hz.", "Frequency f = N / τ = {N} / {tau} = {f} Hz.", "Frequenz f = N / τ = {N} / {tau} = {f} Hz."),
+      w("Sürat v = f · λ = {f} · {la} = {=f*la} cm/s.", "Speed v = f · λ = {f} · {la} = {=f*la} cm/s.", "Geschwindigkeit v = f · λ = {f} · {la} = {=f*la} cm/s."),
+    ]);
+    QB.add({
+      id: "fiz10-dalga-tepe-sayimi-hiz", subject: "fizik", topic: "dalga", grade: 10, level: 3,
+      aile: "dalga-tepe-sayimi", outcome: "FİZ.10.4.2", beceri: ["FBAB5"], // dalgaların temel kavramları
+      unit: "cm/s", decimals: 0,
+      scenarios: [
+        { // k1 gergin ip, enine dalga fotoğrafı
+          vars: TV(), answer: "f * la", distractors: dT, unit: "cm/s",
+          figure: (v, f) => tepeFig(f, v, { alt: "N = " + f.n(v.N) + ",  τ = " + f.n(v.tau) + " s" }),
+          text: X((w) => w("Bir vibratör, gergin bir ipin ucunda {tau} s'de {N} tam titreşim yapıyor. İpte oluşan sürekli dalganın bir fotoğrafında {n} ardışık tepe noktasının ilkiyle sonuncusu arasındaki uzaklık {d} cm olarak ölçülüyor (şekil). Dalganın ipteki sürati kaç cm/s'dir?",
+            "A vibrator at the end of a stretched string makes {N} complete oscillations in {tau} s. In a photograph of the continuous wave on the string, the distance between the first and last of {n} successive crests is {d} cm (figure). What is the speed of the wave on the string, in cm/s?",
+            "Ein Vibrator am Ende eines gespannten Seils führt in {tau} s {N} volle Schwingungen aus. Auf einem Foto der fortlaufenden Welle auf dem Seil beträgt der Abstand zwischen dem ersten und dem letzten von {n} aufeinanderfolgenden Wellenbergen {d} cm (Abbildung). Wie groß ist die Geschwindigkeit der Welle auf dem Seil, in cm/s?")),
+          steps: tn(["tepe arasında", "crests", "Wellenbergen"]),
+        },
+        { // k2 su yüzeyi, dalga cepheleri
+          vars: TV(), answer: "f * la", distractors: dT, unit: "cm/s",
+          figure: (v, f) => tepeFig(f, v, { mod: "cephe", alt: "N = " + f.n(v.N) + ",  τ = " + f.n(v.tau) + " s" }),
+          text: X((w) => w("Bir dalga leğeninde batan bir çubuk, {tau} s'de {N} kez suya vuruyor. Üstten çekilen bir fotoğrafta {n} ardışık dalga cephesinin (tepe çizgisinin) ilkiyle sonuncusu arasındaki uzaklık {d} cm bulunuyor (şekil). Su dalgalarının sürati kaç cm/s'dir?",
+            "In a ripple tank a dipper hits the water {N} times in {tau} s. In a photograph taken from above, the distance between the first and last of {n} successive wavefronts (crest lines) is {d} cm (figure). What is the speed of the water waves, in cm/s?",
+            "In einer Wellenwanne taucht ein Stab in {tau} s {N}-mal ins Wasser. Auf einem Foto von oben beträgt der Abstand zwischen der ersten und der letzten von {n} aufeinanderfolgenden Wellenfronten (Kammlinien) {d} cm (Abbildung). Wie groß ist die Geschwindigkeit der Wasserwellen, in cm/s?")),
+          steps: tn(["dalga cephesi arasında", "wavefronts", "Wellenfronten"]),
+        },
+        { // k3 yay, boyuna dalga, frekans doğrudan
+          vars: TV({ N: "f * 1" }), answer: "f * la", distractors: ["f * d / n", "f * d", "d / (n - 1)", "2 * f * d / (n - 1)"], unit: "cm/s",
+          figure: (v, f) => tepeFig(f, v, { mod: "boyuna", ad: "d = " + f.n(v.d) + " cm", alt: "f = " + f.n(v.f) + " Hz" }),
+          text: X((w) => w("Gevşek bir sarmal yayın bir ucu frekansı {f} Hz olan bir titreşim kaynağına bağlanmıştır. Yayda oluşan boyuna dalgada {n} ardışık sıkışma bölgesinin ilkiyle sonuncusu arasındaki uzaklık {d} cm'dir (şekil). Dalganın yaydaki sürati kaç cm/s'dir?",
+            "One end of a loose coil spring is attached to an oscillator of frequency {f} Hz. In the longitudinal wave on the spring, the distance between the first and last of {n} successive compressions is {d} cm (figure). What is the speed of the wave on the spring, in cm/s?",
+            "Ein Ende einer losen Schraubenfeder ist an einen Schwingungserzeuger der Frequenz {f} Hz angeschlossen. In der Längswelle auf der Feder beträgt der Abstand zwischen der ersten und der letzten von {n} aufeinanderfolgenden Verdichtungen {d} cm (Abbildung). Wie groß ist die Geschwindigkeit der Welle auf der Feder, in cm/s?")),
+          steps: X((w) => [
+            w("{n} ardışık sıkışma arasında {=n-1} dalga boyu vardır: λ = d / ({n} − 1) = {d} / {=n-1} = {la} cm.", "Between {n} successive compressions there are {=n-1} wavelengths: λ = d / ({n} − 1) = {d} / {=n-1} = {la} cm.", "Zwischen {n} aufeinanderfolgenden Verdichtungen liegen {=n-1} Wellenlängen: λ = d / ({n} − 1) = {d} / {=n-1} = {la} cm."),
+            w("Sürat v = f · λ = {f} · {la} = {=f*la} cm/s.", "Speed v = f · λ = {f} · {la} = {=f*la} cm/s.", "Geschwindigkeit v = f · λ = {f} · {la} = {=f*la} cm/s."),
+          ]),
+        },
+        { // k4 şamandıra: ilk tepeden N. tepeye geçen süre
+          vars: TV({ tau: { values: [5, 10, 20] }, k: { values: [5, 6, 9, 11, 21] }, f: { values: [2, 4, 5] }, tm: "(k - 1) / f" }), where: ["tm == round(tm)", "tm >= 2", "tm <= 20"], answer: "f * la", distractors: ["k / tm * la", "k * la / tm * 2", "la / tm", "(k - 2) / tm * la"], unit: "cm/s",
+          figure: (v, f) => tepeFig(f, v, { ad: "λ = " + f.n(v.la) + " cm", alt: "N = " + f.n(v.k) + ",  Δt = " + f.n(v.tm) + " s", n: 2, dd: 1 }),
+          text: X((w) => w("Göl yüzeyinde yayılan düzgün dalgalarda iki ardışık tepe arası {la} cm'dir. Duran bir şamandıranın yanından ilk tepenin geçmesinden {k}. tepenin geçmesine kadar {tm} s geçmektedir (şekil). Dalgaların sürati kaç cm/s'dir?",
+            "In regular waves on a lake the distance between two successive crests is {la} cm. From the passing of the first crest by a stationary buoy to the passing of the {k}th crest, {tm} s elapse (figure). What is the speed of the waves, in cm/s?",
+            "Bei gleichmäßigen Wellen auf einem See beträgt der Abstand zweier aufeinanderfolgender Wellenberge {la} cm. Vom Vorbeilaufen des ersten bis zum Vorbeilaufen des {k}. Wellenbergs an einer ruhenden Boje vergehen {tm} s (Abbildung). Wie groß ist die Geschwindigkeit der Wellen, in cm/s?")),
+          steps: X((w) => [
+            w("İlk tepeden {k}. tepeye kadar {=k-1} periyot geçer: T = {tm} / {=k-1} = {=tm/(k-1):3} s, yani f = {=(k-1)/tm:3} Hz = {f} Hz.", "From the first to the {k}th crest {=k-1} periods pass: T = {tm} / {=k-1} = {=tm/(k-1):3} s, so f = {=(k-1)/tm:3} Hz = {f} Hz.", "Vom ersten bis zum {k}. Wellenberg vergehen {=k-1} Perioden: T = {tm} / {=k-1} = {=tm/(k-1):3} s, also f = {=(k-1)/tm:3} Hz = {f} Hz."),
+            w("v = f · λ = {f} · {la} = {=f*la} cm/s.", "v = f · λ = {f} · {la} = {=f*la} cm/s.", "v = f · λ = {f} · {la} = {=f*la} cm/s."),
+          ]),
+        },
+        { // k5 ters: sürat verilmiş, kaynağın titreşim sayısı soruluyor
+          vars: TV({ v: "f * la" }), answer: "N", distractors: ["v * tau / d", "n * v * tau / d", "v / (d / (n - 1))", "2 * N"], unit: "", decimals: 0,
+          figure: (v, f) => tepeFig(f, v, { alt: "v = " + f.n(v.v) + " cm/s,  τ = " + f.n(v.tau) + " s" }),
+          text: X((w) => w("Bir ipte yayılan sürekli dalganın sürati {v} cm/s'dir. Dalgayı oluşturan vibratörün ucuyla birlikte çekilen bir fotoğrafta {n} ardışık tepe noktasının ilkiyle sonuncusu arasındaki uzaklık {d} cm'dir (şekil). Vibratör {tau} s'de kaç tam titreşim yapar?",
+            "The speed of a continuous wave travelling on a string is {v} cm/s. In a photograph, the distance between the first and last of {n} successive crests is {d} cm (figure). How many complete oscillations does the vibrator that makes the wave perform in {tau} s?",
+            "Die Geschwindigkeit einer fortlaufenden Welle auf einem Seil beträgt {v} cm/s. Auf einem Foto beträgt der Abstand zwischen dem ersten und dem letzten von {n} aufeinanderfolgenden Wellenbergen {d} cm (Abbildung). Wie viele volle Schwingungen führt der Vibrator, der die Welle erzeugt, in {tau} s aus?")),
+          steps: X((w) => [
+            w("{n} ardışık tepe arasında {=n-1} dalga boyu vardır: λ = d / ({n} − 1) = {d} / {=n-1} = {la} cm.", "Between {n} successive crests there are {=n-1} wavelengths: λ = d / ({n} − 1) = {d} / {=n-1} = {la} cm.", "Zwischen {n} aufeinanderfolgenden Wellenbergen liegen {=n-1} Wellenlängen: λ = d / ({n} − 1) = {d} / {=n-1} = {la} cm."),
+            w("Frekans f = v / λ = {v} / {la} = {f} Hz.", "Frequency f = v / λ = {v} / {la} = {f} Hz.", "Frequenz f = v / λ = {v} / {la} = {f} Hz."),
+            w("Titreşim sayısı N = f · τ = {f} · {tau} = {N}.", "Number of oscillations N = f · τ = {f} · {tau} = {N}.", "Anzahl der Schwingungen N = f · τ = {f} · {tau} = {N}."),
+          ]),
+        },
+      ],
+    });
+
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
+
 })();

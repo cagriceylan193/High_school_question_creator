@@ -829,5 +829,8 @@ QB.curriculum({
   "fiz11-vektor-aci-kuvvet-yer-degistirme": 11,  // FİZ.11.1.4 Newton yasaları + vektör toplama
   "fiz11-vektor-ortalama-hiz-vektoru": 9,  // FİZ.9.2.6 hareketin temel kavramları (yer değiştirme, hız)
   "fiz11-vektor-dorduncu-kuvvet-denge": 11,  // FİZ.11.1.5 serbest cisim diyagramı, denge
+  "fiz10-dalga-iki-ip-gecis-suresi": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler
+  "fiz10-dalga-legen-kirilma-sure": 10,  // FİZ.10.4.5 su dalgalarında kırılma
+  "fiz10-dalga-tepe-sayimi-hiz": 10,  // FİZ.10.4.2 dalgaların temel kavramları
   "fiz11-bagil-hiz-dik-yonler": 0,  // bağıl hız: Maarif programında yok (fiz11-bagil-hiz gibi)
 });
