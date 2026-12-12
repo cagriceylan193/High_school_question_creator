@@ -480,4 +480,115 @@
     });
     QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
   }
+
+  // ---------- ISKELET fiz10-manyetizma-iki-tel-kuvvet-zor (aile-19, Muzaffer-A19): paralel akımlı teller arasındaki kuvvet (alan + kuvvet, iki adım) ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    QB.add({
+      id: "fiz10-manyetizma-iki-tel-kuvvet-zor", subject: "fizik", topic: "manyetizma", grade: 10, level: 3,
+      aile: "manyetizma-iki-tel-kuvvet", unit: "mN", decimals: 2,
+      scenarios: [
+        { // k1 iki paralel tel (yandan görünüş), aynı yönlü akım → ℓ boyunca kuvvet
+          vars: { s: S, I1: "pick(s, 10, 20, 30, 5, 40)", I2: "pick(s, 20, 10, 30, 10, 50)", d: "pick(s, 10, 20, 15, 5, 20)", l: "pick(s, 1, 1.5, 1.5, 0.5, 2)", F: "0.02 * I1 * I2 * l / d", d1: "100 * F", d2: "F / 2", d3: "0.02 * (I1 + I2) * l / d", d4: "10 * F" },
+          where: [isInt("F", 2), ...dist(["F", "d1", "d2", "d3", "d4"], 2)],
+          answer: "F", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 176), kd = 3.6, y1 = 40, y2 = y1 + v.d * kd, kl = 64, x0 = 60, x1 = x0 + v.l * kl;
+            s.add(f.line(20, y1, 300, y1, "ln thick"), f.line(20, y2, 300, y2, "ln thick"), f.arrow(30, y1 - 12, 80, y1 - 12, "ln"), f.arrow(30, y2 + 12, 80, y2 + 12, "ln"), f.text(92, y1 - 12, "I₁ = " + f.$("I1") + " A", { a: "start", size: 12 }), f.text(92, y2 + 12, "I₂ = " + f.$("I2") + " A", { a: "start", size: 12 }),
+              f.line(x0, y1 - 3, x0, y2 + 3, "dash"), f.line(x1, y1 - 3, x1, y2 + 3, "dash"), f.dimV(14, y1, y2, "d = " + f.$("d") + " cm", true, true), f.dimH(x0, x1, y2 + 30, "ℓ = " + f.$("l") + " m", true, true), f.text(160, 168, FC(f, "paralel, uzun, aynı yönlü akımlı teller", "long parallel wires, currents in the same direction", "lange parallele Drähte, Ströme gleichgerichtet"), { size: 10, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Birbirine paralel, çok uzun iki iletken tel aralarında d = {d} cm uzaklık olacak biçimde yerleştirilmiş ve ikisinden de aynı yönde sırasıyla I₁ = {I1} A ve I₂ = {I2} A akım geçmektedir. Tellerin ℓ = {l} m'lik bir kısmının birbirine uyguladığı karşılıklı kuvvet kaç mN'dur? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Two very long parallel conducting wires are placed d = {d} cm apart and carry currents of I₁ = {I1} A and I₂ = {I2} A in the same direction. What is the magnitude of the mutual force on a length of ℓ = {l} m of the wires, in mN? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Zwei sehr lange parallele Leiterdrähte stehen im Abstand d = {d} cm und führen Ströme von I₁ = {I1} A und I₂ = {I2} A in gleicher Richtung. Wie groß ist die gegenseitige Kraft auf ein Stück von ℓ = {l} m der Drähte, in mN? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("Birinci telin ikinci telin bulunduğu yerde oluşturduğu alan B₁ = μ₀·I₁ / (2π·d) = 2·10⁻⁷ · {I1} / {=d/100:3} = {=2e-7*I1/(d/100)*1e6:1} μT.", "The field of the first wire at the position of the second is B₁ = μ₀·I₁ / (2π·d) = 2·10⁻⁷ · {I1} / {=d/100:3} = {=2e-7*I1/(d/100)*1e6:1} μT.", "Das Feld des ersten Drahts am Ort des zweiten ist B₁ = μ₀·I₁ / (2π·d) = 2·10⁻⁷ · {I1} / {=d/100:3} = {=2e-7*I1/(d/100)*1e6:1} μT."),
+            w("İkinci telin ℓ kısmına etkiyen kuvvet F = B₁·I₂·ℓ = {=2e-7*I1/(d/100)*1e6:1}·10⁻⁶ · {I2} · {l} = {=0.02*I1*I2*l/d:2} mN (akımlar aynı yönlü: çekim).", "The force on the length ℓ of the second wire is F = B₁·I₂·ℓ = {=2e-7*I1/(d/100)*1e6:1}·10⁻⁶ · {I2} · {l} = {=0.02*I1*I2*l/d:2} mN (currents in the same direction: attraction).", "Die Kraft auf das Stück ℓ des zweiten Drahts ist F = B₁·I₂·ℓ = {=2e-7*I1/(d/100)*1e6:1}·10⁻⁶ · {I2} · {l} = {=0.02*I1*I2*l/d:2} mN (Ströme gleichgerichtet: Anziehung)."),
+          ]),
+        },
+        { // k2 ters: birim uzunluk başına kuvvet verilmiş → ikinci akım (kesit görünüşü)
+          vars: { s: S, fm: "pick(s, 0.4, 0.8, 0.3, 1.5, 0.6)", I1: "pick(s, 10, 20, 10, 20, 15)", d: "pick(s, 10, 20, 20, 10, 15)", I2: "50 * fm * d / I1", d1: "I2 / 2", d2: "2 * I2", d3: "I2 / 100", d4: "100 * I2" },
+          unit: "A", decimals: 1,
+          where: [isInt("I2", 1), ...dist(["I2", "d1", "d2", "d3", "d4"], 1)],
+          answer: "I2", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), k = 5.2, xa = 160 - v.d * k / 2, xb = 160 + v.d * k / 2, y = 70;
+            s.add(f.dikTel(xa, y, true), f.dikTel(xb, y, true), f.arrow(xa + 14, y, xa + 40, y, "acc"), f.arrow(xb - 14, y, xb - 40, y, "acc"), f.dimH(xa, xb, y + 30, "d = " + f.$("d") + " cm", true, true), f.text(xa, y - 24, "I₁ = " + f.$("I1") + " A", { size: 12 }), f.text(xb, y - 24, "I₂ = ?", { size: 12, cls: "b" }),
+              f.text(160, 20, "F/ℓ = " + f.$("fm") + " mN/m", { size: 12 }), f.text(160, 140, FC(f, "kesit görünüşü: akımlar sayfadan dışarı", "cross-section: currents out of the page", "Querschnitt: Ströme aus der Zeichenebene heraus"), { size: 10, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Birbirine paralel, çok uzun ve aralarında d = {d} cm uzaklık bulunan iki telden birinden I₁ = {I1} A akım geçmektedir; her iki telden de akım aynı yöndedir. Tellerin birim uzunluğuna etkiyen karşılıklı kuvvet F/ℓ = {fm} mN/m ölçüldüğüne göre ikinci telden geçen I₂ akımı kaç A'dir? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Two very long parallel wires are d = {d} cm apart; one carries I₁ = {I1} A and the currents in both wires have the same direction. The mutual force per unit length of the wires is measured as F/ℓ = {fm} mN/m. What is the current I₂ in the second wire, in A? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Zwei sehr lange parallele Drähte sind d = {d} cm voneinander entfernt; einer führt I₁ = {I1} A, beide Ströme haben dieselbe Richtung. Die gegenseitige Kraft je Längeneinheit wird zu F/ℓ = {fm} mN/m gemessen. Wie groß ist der Strom I₂ im zweiten Draht, in A? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("Birim uzunluk başına kuvvet F/ℓ = μ₀·I₁·I₂ / (2π·d) = 2·10⁻⁷ · I₁ · I₂ / d.", "The force per unit length is F/ℓ = μ₀·I₁·I₂ / (2π·d) = 2·10⁻⁷ · I₁ · I₂ / d.", "Die Kraft je Längeneinheit ist F/ℓ = μ₀·I₁·I₂ / (2π·d) = 2·10⁻⁷ · I₁ · I₂ / d."),
+            w("I₂ = (F/ℓ)·d / (2·10⁻⁷·I₁) = ({fm}·10⁻³ · {=d/100:3}) / (2·10⁻⁷ · {I1}) = {=50*fm*d/I1:1} A.", "I₂ = (F/ℓ)·d / (2·10⁻⁷·I₁) = ({fm}·10⁻³ · {=d/100:3}) / (2·10⁻⁷ · {I1}) = {=50*fm*d/I1:1} A.", "I₂ = (F/ℓ)·d / (2·10⁻⁷·I₁) = ({fm}·10⁻³ · {=d/100:3}) / (2·10⁻⁷ · {I1}) = {=50*fm*d/I1:1} A."),
+          ]),
+        },
+        { // k3 üç paralel tel: ortadaki tele net kuvvet
+          vars: { s: S, I1: "pick(s, 40, 50, 20, 35, 45)", I3: "pick(s, 10, 10, 5, 10, 5)", I2: "pick(s, 10, 20, 20, 10, 20)", d: "pick(s, 10, 20, 10, 10, 10)", l: "pick(s, 1, 2, 1.5, 0.5, 2)", F: "0.02 * I2 * l * (I1 - I3) / d", d1: "0.02 * I2 * l * (I1 + I3) / d", d2: "0.02 * I2 * l * I1 / d", d3: "0.02 * I2 * l * I3 / d", d4: "2 * F" },
+          where: [isInt("F", 2), ...dist(["F", "d1", "d2", "d3", "d4"], 2)],
+          answer: "F", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), k = 6, xm = 160, y = 64, xl = xm - v.d * k, xr = xm + v.d * k;
+            s.add(f.dikTel(xl, y, true), f.dikTel(xm, y, true), f.dikTel(xr, y, true), f.text(xl, y - 24, "I₁", { size: 12 }), f.text(xm, y - 24, "I₂", { size: 12 }), f.text(xr, y - 24, "I₃", { size: 12 }), f.text(160, 124, "I₁ = " + f.$("I1") + " A,  I₂ = " + f.$("I2") + " A,  I₃ = " + f.$("I3") + " A", { size: 11 }),
+              f.dimH(xl, xm, y + 28, "d = " + f.$("d") + " cm", true, true), f.dimH(xm, xr, y + 28, "d", true, true), f.text(160, 14, FC(f, "kesit görünüşü: üç akım da sayfadan dışarı, ℓ = ", "cross-section: all three currents out of the page, ℓ = ", "Querschnitt: alle drei Ströme aus der Zeichenebene, ℓ = ") + f.$("l") + " m", { size: 10, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Birbirine paralel, çok uzun üç iletken tel aynı düzlemde ve eşit aralıklarla (d = {d} cm) yerleştirilmiştir. Tellerden aynı yönde sırasıyla I₁ = {I1} A, I₂ = {I2} A ve I₃ = {I3} A akım geçmektedir (I₂ ortadaki teldir). Ortadaki telin ℓ = {l} m'lik kısmına etkiyen net kuvvet kaç mN'dur? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Three very long parallel conducting wires lie in the same plane with equal spacing d = {d} cm. They carry currents of I₁ = {I1} A, I₂ = {I2} A and I₃ = {I3} A in the same direction (I₂ is the middle wire). What is the net force on a length of ℓ = {l} m of the middle wire, in mN? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Drei sehr lange parallele Leiterdrähte liegen in einer Ebene mit gleichem Abstand d = {d} cm. Sie führen Ströme von I₁ = {I1} A, I₂ = {I2} A und I₃ = {I3} A in gleicher Richtung (I₂ ist der mittlere Draht). Wie groß ist die resultierende Kraft auf ein Stück von ℓ = {l} m des mittleren Drahts, in mN? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("Aynı yönlü akımlar birbirini çeker: sol tel ortadaki teli sola, sağ tel sağa çeker. Kuvvetler: F₁ = 0,02 · I₂ · ℓ · I₁ / d = {=0.02*I2*l*I1/d:2} mN (sola), F₃ = 0,02 · I₂ · ℓ · I₃ / d = {=0.02*I2*l*I3/d:2} mN (sağa).", "Currents in the same direction attract: the left wire pulls the middle one to the left, the right wire to the right. The forces are F₁ = 0.02 · I₂ · ℓ · I₁ / d = {=0.02*I2*l*I1/d:2} mN (left), F₃ = 0.02 · I₂ · ℓ · I₃ / d = {=0.02*I2*l*I3/d:2} mN (right).", "Gleichgerichtete Ströme ziehen sich an: Der linke Draht zieht den mittleren nach links, der rechte nach rechts. Die Kräfte sind F₁ = 0,02 · I₂ · ℓ · I₁ / d = {=0.02*I2*l*I1/d:2} mN (links), F₃ = 0,02 · I₂ · ℓ · I₃ / d = {=0.02*I2*l*I3/d:2} mN (rechts)."),
+            w("Net kuvvet F = F₁ − F₃ = {=0.02*I2*l*I1/d:2} − {=0.02*I2*l*I3/d:2} = {=0.02*I2*l*(I1-I3)/d:2} mN (sola).", "Net force F = F₁ − F₃ = {=0.02*I2*l*I1/d:2} − {=0.02*I2*l*I3/d:2} = {=0.02*I2*l*(I1-I3)/d:2} mN (to the left).", "Resultierende Kraft F = F₁ − F₃ = {=0.02*I2*l*I1/d:2} − {=0.02*I2*l*I3/d:2} = {=0.02*I2*l*(I1-I3)/d:2} mN (nach links)."),
+          ]),
+        },
+        { // k4 akım ve uzaklık değişince kuvvet oranı
+          vars: { s: S, F1: "pick(s, 0.4, 0.6, 0.5, 0.8, 1.2)", a: "pick(s, 3, 2, 4, 0.5, 3)", b: "pick(s, 0.5, 0.25, 2, 0.25, 2)", F2: "F1 * a / b", d1: "F1 * a * b", d2: "F1 * a", d3: "F1 / b", d4: "F1 * a / (b * b)" },
+          unit: "mN", decimals: 1,
+          where: [isInt("F2", 1), ...dist(["F2", "d1", "d2", "d3", "d4"], 1)],
+          answer: "F2", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), d0 = 36, d1 = Math.max(9, d0 * v.b), xa = 80, xb = 242;
+            s.add(f.dikTel(xa - d0 / 2, 66, true), f.dikTel(xa + d0 / 2, 66, true), f.dikTel(xb - d1 / 2, 66, true), f.dikTel(xb + d1 / 2, 66, true), f.line(160, 30, 160, 130, "dash"),
+              f.text(xa, 24, FC(f, "önce", "before", "vorher"), { cls: "mut", size: 11 }), f.text(xb, 24, FC(f, "sonra", "after", "nachher"), { cls: "mut", size: 11 }), f.text(xa - d0 / 2, 96, "I", { size: 12 }), f.text(xa + d0 / 2, 96, "I", { size: 12 }), f.text(xb - d1 / 2, 46, "I", { size: 12 }), f.text(xb + d1 / 2, 96, f.$("a") + " · I", { size: 12 }),
+              f.text(xa, 120, "F₁ = " + f.$("F1") + " mN", { size: 12 }), f.text(xb, 120, "F₂ = ?", { size: 12, cls: "b" }), f.text(160, 142, FC(f, "tel arası uzaklık: d → ", "distance between the wires: d → ", "Abstand der Drähte: d → ") + f.$("b") + " · d", { size: 10, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Paralel, uzun ve aralarında d uzaklığı olan iki tele aynı yönde I akımı uygulandığında tellerin belirli bir uzunluğuna etkiyen karşılıklı kuvvet F₁ = {F1} mN olmaktadır. Şimdi tellerden birinin akımı eski değerinin {a} katı yapılıyor ve tel arası uzaklık eski değerinin {b} katına getiriliyor (öbür akım değişmiyor). Aynı uzunluğa etkiyen yeni karşılıklı kuvvet F₂ kaç mN olur?",
+            "Two long parallel wires a distance d apart carry the same current I in the same direction, and the mutual force on a certain length of them is F₁ = {F1} mN. Now the current in one of the wires is changed to {a} times its old value and the distance between the wires is changed to {b} times its old value (the other current stays the same). What is the new mutual force F₂ on the same length, in mN?",
+            "Zwei lange parallele Drähte im Abstand d führen denselben Strom I in gleicher Richtung; die gegenseitige Kraft auf ein bestimmtes Stück beträgt F₁ = {F1} mN. Nun wird der Strom in einem der Drähte auf das {a}-Fache seines alten Wertes geändert und der Abstand der Drähte auf das {b}-Fache seines alten Wertes (der andere Strom bleibt gleich). Wie groß ist die neue gegenseitige Kraft F₂ auf dasselbe Stück, in mN?")),
+          steps: X((w) => [
+            w("F = 2·10⁻⁷ · I₁ · I₂ · ℓ / d olduğundan F, akımların çarpımıyla doğru, uzaklıkla ters orantılıdır.", "Since F = 2·10⁻⁷ · I₁ · I₂ · ℓ / d, the force is proportional to the product of the currents and inversely proportional to the distance.", "Da F = 2·10⁻⁷ · I₁ · I₂ · ℓ / d, ist die Kraft proportional zum Produkt der Ströme und umgekehrt proportional zum Abstand."),
+            w("F₂ / F₁ = {a} / {b} = {=a/b:2} ⇒ F₂ = {F1} · {=a/b:2} = {=F1*a/b:1} mN.", "F₂ / F₁ = {a} / {b} = {=a/b:2} ⇒ F₂ = {F1} · {=a/b:2} = {=F1*a/b:1} mN.", "F₂ / F₁ = {a} / {b} = {=a/b:2} ⇒ F₂ = {F1} · {=a/b:2} = {=F1*a/b:1} mN."),
+          ]),
+        },
+        { // k5 uzun tel + yakınındaki dikdörtgen çerçeve (aynı düzlem): net kuvvet
+          vars: { s: S, I1: "pick(s, 10, 20, 30, 20, 40)", I2: "pick(s, 5, 5, 10, 10, 5)", l: "pick(s, 20, 30, 20, 10, 50)", a: "pick(s, 10, 5, 10, 20, 10)", b: "pick(s, 30, 15, 40, 30, 30)", F: "0.2 * I1 * I2 * l * (1 / a - 1 / (a + b))", d1: "0.2 * I1 * I2 * l / a", d2: "0.2 * I1 * I2 * l * (1 / a + 1 / (a + b))", d3: "0.2 * I1 * I2 * l / (a + b)", d4: "F / 2" },
+          unit: "μN", decimals: 1,
+          where: [isInt("F", 1), ...dist(["F", "d1", "d2", "d3", "d4"], 1)],
+          answer: "F", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const k = Math.min(150 / (v.a + v.b), 90 / v.l), s = f.svg(320, 170), xw = 70, xn = xw + v.a * k, xf = xn + v.b * k, y0 = 24, y1 = y0 + v.l * k;
+            s.add(f.line(xw, 10, xw, 160, "ln thick"), f.arrow(xw, 70, xw, 36, "acc"), f.text(xw - 12, 46, "I₁", { a: "end", size: 12 }), f.polyline([[xn, y0], [xf, y0], [xf, y1], [xn, y1], [xn, y0]], "ln"), f.arrow(xn, y1 - 6, xn, y0 + 6, "ln", 7), f.arrow(xf, y0 + 6, xf, y1 - 6, "ln", 7),
+              f.text((xn + xf) / 2, (y0 + y1) / 2, "I₂", { size: 12, halo: true }), f.dimH(xw, xn, y1 + 14, "a", true, true), f.dimH(xn, xf, y1 + 34, "b", true, true), f.dimV(xf + 14, y0, y1, "ℓ", false, true),
+              f.text(316, 30, "I₁ = " + f.$("I1") + " A", { a: "end", size: 11 }), f.text(316, 48, "I₂ = " + f.$("I2") + " A", { a: "end", size: 11 }), f.text(316, 100, "ℓ = " + f.$("l") + " cm", { a: "end", size: 11 }), f.text(316, 118, "a = " + f.$("a") + " cm", { a: "end", size: 11 }), f.text(316, 136, "b = " + f.$("b") + " cm", { a: "end", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Çok uzun düz bir telden I₁ = {I1} A akım geçmektedir. Telin bulunduğu düzlemde, tele paralel kenarı ℓ = {l} cm olan dikdörtgen bir tel çerçeve bulunmaktadır; çerçevenin tele yakın kenarı telden a = {a} cm, uzak kenarı a + b uzaklıktadır (b = {b} cm). Çerçeveden I₂ = {I2} A akım, yakın kenarda I₁ ile aynı yönde olacak biçimde geçmektedir. Çerçeveye etkiyen net manyetik kuvvet kaç μN'dur? (μ₀ = 4π·10⁻⁷ T·m/A; çerçevenin tele dik kenarlarındaki kuvvetler birbirini götürür.)",
+            "A very long straight wire carries a current of I₁ = {I1} A. In the plane of the wire lies a rectangular wire frame whose sides parallel to the wire have length ℓ = {l} cm; the near side of the frame is a = {a} cm from the wire and the far side is a + b away (b = {b} cm). A current I₂ = {I2} A flows in the frame, in the same direction as I₁ in the near side. What is the net magnetic force on the frame, in μN? (μ₀ = 4π·10⁻⁷ T·m/A; the forces on the sides perpendicular to the wire cancel.)",
+            "Ein sehr langer gerader Draht führt einen Strom von I₁ = {I1} A. In der Ebene des Drahts liegt ein rechteckiger Drahtrahmen, dessen zum Draht parallele Seiten die Länge ℓ = {l} cm haben; die nahe Seite des Rahmens ist a = {a} cm vom Draht entfernt, die ferne Seite a + b (b = {b} cm). Im Rahmen fließt ein Strom I₂ = {I2} A, in der nahen Seite in gleicher Richtung wie I₁. Wie groß ist die resultierende Magnetkraft auf den Rahmen, in μN? (μ₀ = 4π·10⁻⁷ T·m/A; die Kräfte auf die zum Draht senkrechten Seiten heben sich auf.)")),
+          steps: X((w) => [
+            w("Yakın kenar I₁ ile aynı yönlü: çekilir. F_y = 2·10⁻⁷ · I₁ · I₂ · ℓ / a = {=0.2*I1*I2*l/a:1} μN. Uzak kenarda akım ters yönlü: itilir. F_u = 2·10⁻⁷ · I₁ · I₂ · ℓ / (a + b) = {=0.2*I1*I2*l/(a+b):1} μN.", "The near side carries current in the same direction as I₁: it is attracted. F_n = 2·10⁻⁷ · I₁ · I₂ · ℓ / a = {=0.2*I1*I2*l/a:1} μN. In the far side the current is opposite: it is repelled. F_f = 2·10⁻⁷ · I₁ · I₂ · ℓ / (a + b) = {=0.2*I1*I2*l/(a+b):1} μN.", "Die nahe Seite führt Strom in gleicher Richtung wie I₁: Sie wird angezogen. F_n = 2·10⁻⁷ · I₁ · I₂ · ℓ / a = {=0.2*I1*I2*l/a:1} μN. In der fernen Seite ist der Strom entgegengesetzt: Sie wird abgestoßen. F_f = 2·10⁻⁷ · I₁ · I₂ · ℓ / (a + b) = {=0.2*I1*I2*l/(a+b):1} μN."),
+            w("İki kuvvet de telden çerçeveye doğru ya da tersine aynı doğrultudadır; yakın kenardaki daha büyük olduğundan net kuvvet F = {=0.2*I1*I2*l/a:1} − {=0.2*I1*I2*l/(a+b):1} = {=0.2*I1*I2*l*(1/a-1/(a+b)):1} μN (tele doğru).", "Both forces act along the same line (towards or away from the wire); the one on the near side is larger, so the net force is F = {=0.2*I1*I2*l/a:1} − {=0.2*I1*I2*l/(a+b):1} = {=0.2*I1*I2*l*(1/a-1/(a+b)):1} μN (towards the wire).", "Beide Kräfte wirken auf derselben Linie (zum Draht hin bzw. von ihm weg); die auf der nahen Seite ist größer, also ist die resultierende Kraft F = {=0.2*I1*I2*l/a:1} − {=0.2*I1*I2*l/(a+b):1} = {=0.2*I1*I2*l*(1/a-1/(a+b)):1} μN (zum Draht hin)."),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
 })();

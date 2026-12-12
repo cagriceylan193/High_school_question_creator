@@ -837,4 +837,5 @@ QB.curriculum({
   // --- questions/fizik-manyetizma-tyt-gel.js (iskelet) ---
   "fiz10-manyetizma-tel-denge-zor": 11,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz10-manyetizma-halka-merkez-zor": 11,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-manyetizma-iki-tel-kuvvet-zor": 11,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });

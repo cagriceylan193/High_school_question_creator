@@ -132,4 +132,16 @@ S["fiz10-manyetizma-halka-merkez-zor"] = (s) => {
   return bisect((I) => halkaB(s.N, I, s.R / 100) / (s.BE * 1e-6), 0, 1e6, Math.tan(Math.PI / 4), true); // tan(sapma) = B_halka / B_Dünya
 };
 
+// ---- 10 | manyetizma zor: paralel akımlı teller arasındaki kuvvet (alan B₁ = μ₀I/2πd önce SI'da hesaplanır, sonra F = B·I·ℓ) ----
+S["fiz10-manyetizma-iki-tel-kuvvet-zor"] = (s) => {
+  const k = s.kurgu, MU = 4 * Math.PI * 1e-7;
+  const B = (I, dM) => MU * I / (2 * Math.PI * dM); // tel alanı (T)
+  if (k === 1) return B(s.I1, s.d / 100) * s.I2 * s.l * 1e3; // N → mN
+  if (k === 2) return bisect((I2) => B(s.I1, s.d / 100) * I2 * 1 * 1e3, 0, 1e6, s.fm, true); // F/ℓ = fm mN/m
+  if (k === 3) { const f = (Ia) => B(Ia, s.d / 100) * s.I2 * s.l * 1e3; return Math.abs(f(s.I1) - f(s.I3)); }
+  if (k === 4) { const F = (a, b) => B(a, b) * 1; return s.F1 * F(s.a * 1, s.b * 1) / F(1, 1) * 1; } // I ve d göreli: F ∝ I/d
+  const fK = (dM) => B(s.I1, dM) * s.I2 * (s.l / 100) * 1e6; // μN
+  return Math.abs(fK(s.a / 100) - fK((s.a + s.b) / 100));
+};
+
 module.exports = S;
