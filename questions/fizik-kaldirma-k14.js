@@ -12,7 +12,7 @@
   // ---------- 1) fiz9-kaldirma-tasan-sivi-kutlesi (kolay): taşırma kabı; batan cisim kendi hacmi kadar, yüzen cisim kendi kütlesi kadar sıvı taşırır ----------
   const tasmaFig = (f, o) => {
     const s = f.svg(340, 172), x = 40, y = 30, w = 100, h = 110, sy = y + h * 0.22;
-    s.add(f.tasmaKabi(x, y, w, h, { damla: true, cls: o.cls }), o.yuzen ? f.cisimSekli(90, sy + 3, 58, 28, o.kind) : f.cisimSekli(90, 118, 36, 32, o.kind));
+    s.add(f.tasmaKabi(x, y, w, h, { damla: true, cls: o.cls }), o.yuzen ? f.cisimSekli(90, sy + (o.fr - 0.5) * 28, 58, 28, o.kind) : (o.ip ? f.line(90, 22, 90, 62, "ln") + f.cisimSekli(90, 78, 36, 32, o.kind) : f.cisimSekli(90, 118, 36, 32, o.kind)));
     s.add(f.kapSivi(165, 104, 44, 36, 14, { kind: "tup", cls: o.cls }), f.text(187, 152, FC(f, "taşan sıvı", "overflow", "Überlauf"), { cls: "mut", size: 10 }));
     s.add(f.text(90, 14, o.ad, { cls: "mut" }));
     o.et.forEach((t, i) => s.add(f.text(228, 56 + i * 20, t, { a: "start", halo: true })));
@@ -34,7 +34,7 @@
       { // k2 yüzen tahta blok, tuzlu su: taşan kütle = cismin kütlesi
         vars: { d: { values: [1.2] }, m: { values: [30, 60, 90, 120] }, V: "m / 0.6" }, unit: "g",
         answer: "m", distractors: ["d * V", "d * m", "m / d", "V"],
-        figure: (v, f) => tasmaFig(f, { cls: "liq", kind: "tahta", yuzen: true, ad: FC(f, "tuzlu su", "salt water", "Salzwasser"), et: ["V = " + f.n(v.V) + " cm³", "m = " + f.n(v.m) + " g", "d = " + f.n(v.d) + " g/cm³"] }),
+        figure: (v, f) => tasmaFig(f, { cls: "liq", kind: "tahta", yuzen: true, fr: v.m / v.V / v.d, ad: FC(f, "tuzlu su", "salt water", "Salzwasser"), et: ["V = " + f.n(v.V) + " cm³", "m = " + f.n(v.m) + " g", "d = " + f.n(v.d) + " g/cm³"] }),
         text: X((w) => w("Ağzına kadar özkütlesi {d} g/cm³ olan tuzlu suyla dolu bir taşırma kabına, kütlesi {m} g ve hacmi {V} cm³ olan bir tahta blok bırakılıyor; blok yüzüyor. Kaptan taşan tuzlu suyun kütlesi kaç g'dır?",
           "A wooden block of mass {m} g and volume {V} cm³ is placed in an overflow can filled to the brim with salt water of density {d} g/cm³; the block floats. What is the mass of the salt water that overflows, in g?",
           "In eine bis zum Rand mit Salzwasser der Dichte {d} g/cm³ gefüllte Überlaufdose wird ein Holzblock der Masse {m} g und des Volumens {V} cm³ gelegt; er schwimmt. Wie groß ist die Masse des übergelaufenen Salzwassers in g?")),
@@ -52,7 +52,7 @@
       { // k4 yüzen kütük, alkol: taşan hacim = m/d
         vars: { d: { values: [0.8] }, m: { values: [40, 80, 120] }, V: "2 * m" }, unit: "cm³",
         answer: "m / d", distractors: ["m", "m * d", "V", "V * d"],
-        figure: (v, f) => tasmaFig(f, { cls: "liq2", kind: "kutuk", yuzen: true, ad: FC(f, "alkol", "alcohol", "Alkohol"), et: ["m = " + f.n(v.m) + " g", "V = " + f.n(v.V) + " cm³", "d = " + f.n(v.d) + " g/cm³"] }),
+        figure: (v, f) => tasmaFig(f, { cls: "liq2", kind: "kutuk", yuzen: true, fr: v.m / v.V / v.d, ad: FC(f, "alkol", "alcohol", "Alkohol"), et: ["m = " + f.n(v.m) + " g", "V = " + f.n(v.V) + " cm³", "d = " + f.n(v.d) + " g/cm³"] }),
         text: X((w) => w("Ağzına kadar özkütlesi {d} g/cm³ olan alkolle dolu bir taşırma kabına, kütlesi {m} g ve hacmi {V} cm³ olan küçük bir kütük bırakılıyor; kütük yüzüyor. Kaptan taşan alkolün hacmi kaç cm³'tür?",
           "A small log of mass {m} g and volume {V} cm³ is placed in an overflow can filled to the brim with alcohol of density {d} g/cm³; the log floats. What is the volume of the alcohol that overflows, in cm³?",
           "In eine bis zum Rand mit Alkohol der Dichte {d} g/cm³ gefüllte Überlaufdose wird ein kleiner Holzstamm der Masse {m} g und des Volumens {V} cm³ gelegt; er schwimmt. Wie groß ist das Volumen des übergelaufenen Alkohols in cm³?")),
@@ -61,10 +61,10 @@
       { // k5 batan taş, gliserin: taşan sıvının ağırlığı (N)
         vars: { d: { values: [1.25] }, V: { values: [100, 200, 400] } }, unit: "N", decimals: 2,
         answer: "d * V / 100", distractors: ["V / 100", "d * V / 10", "d * V", "V / 10"],
-        figure: (v, f) => tasmaFig(f, { cls: "liq3", kind: "tas", ad: FC(f, "gliserin", "glycerine", "Glyzerin"), et: ["V = " + f.n(v.V) + " cm³", "d = " + f.n(v.d) + " g/cm³", "g = 10 N/kg"] }),
-        text: X((w) => w("Ağzına kadar özkütlesi {d} g/cm³ olan gliserinle dolu bir taşırma kabına hacmi {V} cm³ olan bir taş tamamen daldırılıyor. Taşan gliserinin ağırlığı kaç N'dur? (g = 10 N/kg)",
-          "A stone of volume {V} cm³ is completely immersed in an overflow can filled to the brim with glycerine of density {d} g/cm³. What is the weight of the glycerine that overflows, in N? (g = 10 N/kg)",
-          "Ein Stein mit {V} cm³ Volumen wird vollständig in eine bis zum Rand mit Glyzerin der Dichte {d} g/cm³ gefüllte Überlaufdose getaucht. Wie groß ist die Gewichtskraft des übergelaufenen Glyzerins in N? (g = 10 N/kg)")),
+        figure: (v, f) => tasmaFig(f, { cls: "liq3", kind: "tas", ip: true, ad: FC(f, "gliserin", "glycerine", "Glyzerin"), et: ["V = " + f.n(v.V) + " cm³", "d = " + f.n(v.d) + " g/cm³", "g = 10 N/kg"] }),
+        text: X((w) => w("Ağzına kadar özkütlesi {d} g/cm³ olan gliserinle dolu bir taşırma kabına hacmi {V} cm³ olan bir taş, bir ipe bağlanıp tamamen daldırılarak askıda tutuluyor. Taşan gliserinin ağırlığı kaç N'dur? (g = 10 N/kg)",
+          "A stone of volume {V} cm³, tied to a string, is held completely immersed and at rest in an overflow can filled to the brim with glycerine of density {d} g/cm³. What is the weight of the glycerine that overflows, in N? (g = 10 N/kg)",
+          "Ein Stein mit {V} cm³ Volumen wird an einem Faden hängend vollständig und in Ruhe in eine bis zum Rand mit Glyzerin der Dichte {d} g/cm³ gefüllte Überlaufdose getaucht. Wie groß ist die Gewichtskraft des übergelaufenen Glyzerins in N? (g = 10 N/kg)")),
         steps: X((w) => [w("Taşan gliserinin hacmi taşın hacmine eşittir; kütlesi m = d · V = {d} · {V} = {=d*V} g = {=d*V/1000} kg.", "The overflow volume equals the stone's volume; its mass is m = d · V = {d} · {V} = {=d*V} g = {=d*V/1000} kg.", "Das Überlaufvolumen ist gleich dem Steinvolumen; seine Masse ist m = d · V = {d} · {V} = {=d*V} g = {=d*V/1000} kg."),
           w("Ağırlığı G = m · g = {=d*V/1000} · 10 = {=d*V/100} N (bu aynı zamanda taşın üzerindeki kaldırma kuvvetidir).", "Its weight is G = m · g = {=d*V/1000} · 10 = {=d*V/100} N (this is also the buoyant force on the stone).", "Seine Gewichtskraft ist G = m · g = {=d*V/1000} · 10 = {=d*V/100} N (das ist zugleich die Auftriebskraft auf den Stein).")]) },
     ],
@@ -97,11 +97,17 @@
         text: X((w) => w("Alüminyum bir blok dinamometrede havada {G} N, özkütlesi {rs} g/cm³ olan tuzlu suya tamamen batırıldığında {G2} N gösteriyor. Alüminyum bloğun hacmi kaç cm³'tür? (g = 10 N/kg)",
           "An aluminium block reads {G} N on a dynamometer in air and {G2} N when completely immersed in salt water of density {rs} g/cm³. What is the volume of the block, in cm³? (g = 10 N/kg)",
           "Ein Aluminiumblock zeigt am Kraftmesser in Luft {G} N und, vollständig in Salzwasser der Dichte {rs} g/cm³ getaucht, {G2} N. Wie groß ist das Volumen des Blocks in cm³? (g = 10 N/kg)")) },
-      { vars: dvars(8.9, 0.9, [20, 50, 100]),
+      { vars: dvars(8.9, 0.9, [20, 50, 100]), unit: "g/cm³", decimals: 1,
+        answer: "G * rs / (G - G2)", distractors: ["(G - G2) * rs / G", "G * rs / G2", "G2 * rs / (G - G2)", "G / (G - G2)"],
+        steps: X((w) => [
+          w("Kaldırma kuvveti dinamometre farkıdır: F_k = G − G′ = {=G} − {=G2} = {=G-G2} N.", "The buoyant force is the difference of the readings: F_b = G − G′ = {=G} − {=G2} = {=G-G2} N.", "Die Auftriebskraft ist die Differenz der Anzeigen: F_A = G − G′ = {=G} − {=G2} = {=G-G2} N."),
+          w("Hacim V = F_k / (ρ_sıvı · g) = {=(G-G2)*100/rs} cm³; kütle m = G/g = {=G*100} g.", "Volume V = F_b / (ρ_liquid · g) = {=(G-G2)*100/rs} cm³; mass m = G/g = {=G*100} g.", "Volumen V = F_A / (ρ_Fl · g) = {=(G-G2)*100/rs} cm³; Masse m = G/g = {=G*100} g."),
+          w("Özkütle ρ = m / V = {=G*100} / {=(G-G2)*100/rs} = {=G*rs/(G-G2):1} g/cm³.", "Density ρ = m / V = {=G*100} / {=(G-G2)*100/rs} = {=G*rs/(G-G2):1} g/cm³.", "Dichte ρ = m / V = {=G*100} / {=(G-G2)*100/rs} = {=G*rs/(G-G2):1} g/cm³."),
+        ]),
         figure: (v, f) => dinFig(f, { kind: "silindir", kap: "kova", cls: "liq2", ad: FC(f, "zeytinyağı", "olive oil", "Olivenöl"), G: f.n(v.G), G2: f.n(v.G2) }),
-        text: X((w) => w("Bir kuyumcu, bakır bir silindiri dinamometreyle tartıyor: havada {G} N, özkütlesi {rs} g/cm³ olan zeytinyağında tamamen batıkken {G2} N okuyor. Silindirin hacmi kaç cm³'tür? (g = 10 N/kg)",
-          "A jeweller weighs a copper cylinder with a dynamometer: it reads {G} N in air and {G2} N when completely immersed in olive oil of density {rs} g/cm³. What is the volume of the cylinder, in cm³? (g = 10 N/kg)",
-          "Ein Juwelier wiegt einen Kupferzylinder mit einem Kraftmesser: in Luft {G} N und, vollständig in Olivenöl der Dichte {rs} g/cm³ getaucht, {G2} N. Wie groß ist das Volumen des Zylinders in cm³? (g = 10 N/kg)")) },
+        text: X((w) => w("Bir kuyumcu, saf olup olmadığını anlamak için bir metal silindiri dinamometreyle tartıyor: havada {G} N, özkütlesi {rs} g/cm³ olan zeytinyağında tamamen batıkken {G2} N okuyor. Silindirin özkütlesi kaç g/cm³'tür? (g = 10 N/kg)",
+          "To check whether it is pure, a jeweller weighs a metal cylinder with a dynamometer: it reads {G} N in air and {G2} N when completely immersed in olive oil of density {rs} g/cm³. What is the density of the cylinder, in g/cm³? (g = 10 N/kg)",
+          "Um zu prüfen, ob er rein ist, wiegt ein Juwelier einen Metallzylinder mit einem Kraftmesser: in Luft {G} N und, vollständig in Olivenöl der Dichte {rs} g/cm³ getaucht, {G2} N. Wie groß ist die Dichte des Zylinders in g/cm³? (g = 10 N/kg)")) },
       { vars: dvars(2.5, 0.8, [50, 100, 200]),
         figure: (v, f) => dinFig(f, { kind: "blok", kap: "beher", cls: "liq2", ad: FC(f, "alkol", "alcohol", "Alkohol"), G: f.n(v.G), G2: f.n(v.G2) }),
         text: X((w) => w("Laboratuvarda cam bir blok dinamometreye asılıyor: havada {G} N, özkütlesi {rs} g/cm³ olan alkole tamamen daldırılınca {G2} N okunuyor. Cam bloğun hacmi kaç cm³'tür? (g = 10 N/kg)",
@@ -210,7 +216,7 @@
   const bosFig = (f, o) => {
     const s = f.svg(340, 175), cx = 100, lh = 100, yb = 160, ys = yb - lh;
     s.add(f.kapSivi(30, 30, 140, 130, lh, { kind: o.kap, cls: o.cls }));
-    const cy = ys + (o.q === 1 ? 46 : 0) + (o.q === 0.75 ? 8 : 0) + (o.q === 0.5 ? 0 : 0);
+    const cy = ys + (o.q === 1 ? 46 : 0) + (o.q === 0.75 ? 12 : 0) + (o.q === 0.5 ? 0 : 0);
     s.add(o.cizim(f, cx, cy), f.text(cx, 18, o.ad, { cls: "mut" }));
     o.et.forEach((t, i) => s.add(f.text(200, 60 + i * 22, t, { a: "start", halo: true })));
     return s;
@@ -275,7 +281,7 @@
       { // k1 dibe bağlı top, ip kesilir → yukarı ivme
         vars: { p: { min: 1, max: 6 }, rc: tab(SB1)(0), rs: tab(SB1)(1) }, unit: "m/s²",
         answer: "10 * (rs - rc) / rc", distractors: ["10 * (rs - rc)", "10 * rs / rc", "10 * rc / rs", "10 * (rs - rc) / rs"],
-        figure: (v, f) => topFig(f, { kap: "akvaryum", cls: v.rs > 1 ? "liq" : "liq2", ad: v.rs > 1 ? FC(f, "tuzlu su", "salt water", "Salzwasser") : FC(f, "sıvı", "liquid", "Flüssigkeit"), cizim: (f2) => f2.line(95, 138, 95, 160) + f2.cisimSekli(95, 126, 24, 24, "top") + f2.text(104, 148, FC(f, "ip", "string", "Faden"), { cls: "mut", size: 10, a: "start" }), et: ["ρ_top = " + f.n(v.rc) + " g/cm³", "ρ_sıvı = " + f.n(v.rs) + " g/cm³"] }),
+        figure: (v, f) => topFig(f, { kap: "akvaryum", cls: v.rs > 1 ? "liq" : "liq2", ad: v.rs > 1 ? FC(f, "tuzlu su", "salt water", "Salzwasser") : FC(f, "sıvı", "liquid", "Flüssigkeit"), cizim: (f2) => f2.line(95, 138, 95, 160) + f2.cisimSekli(95, 126, 24, 24, "top") + f2.text(104, 148, FC(f, "ip", "string", "Faden"), { cls: "mut", size: 10, a: "start" }), et: ["ρ_t = " + f.n(v.rc) + " g/cm³", "ρ_s = " + f.n(v.rs) + " g/cm³"] }),
         text: X((w) => w("Özkütlesi {rc} g/cm³ olan, içi dolu küçük bir top, özkütlesi {rs} g/cm³ olan bir sıvının dolu olduğu kabın tabanına ince bir iple bağlanmıştır ve top tamamen sıvının içindedir. İp kesilirse topun ilk andaki ivmesi kaç m/s² olur? (g = 10 m/s²; sıvı direnci ve ipin kütlesi ihmal edilir.)",
           "A small solid ball of density {rc} g/cm³ is tied by a thin string to the bottom of a vessel filled with a liquid of density {rs} g/cm³, completely inside the liquid. If the string is cut, what is the initial acceleration of the ball, in m/s²? (g = 10 m/s²; neglect fluid drag and the string's mass.)",
           "Ein kleiner massiver Ball der Dichte {rc} g/cm³ ist mit einem dünnen Faden am Boden eines mit einer Flüssigkeit der Dichte {rs} g/cm³ gefüllten Gefäßes festgebunden und liegt ganz in der Flüssigkeit. Wird der Faden durchtrennt, wie groß ist die anfängliche Beschleunigung des Balls in m/s²? (g = 10 m/s²; Flüssigkeitswiderstand und Fadenmasse werden vernachlässigt.)")),
@@ -284,7 +290,7 @@
       { // k2 yağa bırakılan çelik bilye → aşağı ivme
         vars: { p: { min: 1, max: 6 }, rc: tab(SB2)(0), rs: tab(SB2)(1) }, unit: "m/s²",
         answer: "10 * (rc - rs) / rc", distractors: ["10 * (rc - rs)", "10 * rc / rs", "10 * rs / rc", "10 * (rc - rs) / rs"],
-        figure: (v, f) => topFig(f, { kap: "kova", cls: "liq2", ad: FC(f, "sıvı", "liquid", "Flüssigkeit"), cizim: (f2) => f2.cisimSekli(95, 56, 22, 22, "kure") + f2.text(95, 36, FC(f, "bırakılıyor", "released", "losgelassen"), { cls: "mut", size: 10 }), et: ["ρ_bilye = " + f.n(v.rc) + " g/cm³", "ρ_sıvı = " + f.n(v.rs) + " g/cm³"] }),
+        figure: (v, f) => topFig(f, { kap: "kova", cls: "liq2", ad: FC(f, "sıvı", "liquid", "Flüssigkeit"), cizim: (f2) => f2.cisimSekli(95, 56, 22, 22, "kure") + f2.text(95, 36, FC(f, "bırakılıyor", "released", "losgelassen"), { cls: "mut", size: 10 }), et: ["ρ_b = " + f.n(v.rc) + " g/cm³", "ρ_s = " + f.n(v.rs) + " g/cm³"] }),
         text: X((w) => w("Özkütlesi {rc} g/cm³ olan içi dolu bir metal bilye, özkütlesi {rs} g/cm³ olan bir sıvının içinde yüzeyin hemen altından serbest bırakılıyor ve batmaya başlıyor. Bilyenin ilk andaki ivmesi kaç m/s²'dir? (g = 10 m/s²; sıvı direnci ihmal edilir.)",
           "A solid metal ball of density {rc} g/cm³ is released just below the surface of a liquid of density {rs} g/cm³ and starts to sink. What is the initial acceleration of the ball, in m/s²? (g = 10 m/s²; neglect fluid drag.)",
           "Eine massive Metallkugel der Dichte {rc} g/cm³ wird knapp unter der Oberfläche einer Flüssigkeit der Dichte {rs} g/cm³ losgelassen und beginnt zu sinken. Wie groß ist die anfängliche Beschleunigung der Kugel in m/s²? (g = 10 m/s²; Flüssigkeitswiderstand wird vernachlässigt.)")),
@@ -294,7 +300,7 @@
         vars: { p: { min: 1, max: 6 }, rc: tab(SB1)(0), rs: tab(SB1)(1), a: tab(SB1)(2) }, unit: "g/cm³", decimals: 2,
         answer: "rs", distractors: ["rc * a / 10", "rc * (1 - a / 10)", "rc + a / 10", "a / 10"],
         where: ["rs != rc * a / 10", "rs != a / 10"],
-        figure: (v, f) => topFig(f, { kap: "beher", cls: "liq3", ad: FC(f, "bilinmeyen sıvı", "unknown liquid", "unbekannte Flüssigkeit"), cizim: (f2) => f2.cisimSekli(95, 100, 26, 26, "top") + f2.line(95, 113, 95, 138, "dash"), et: ["ρ_top = " + f.n(v.rc) + " g/cm³", "a = " + f.n(v.a) + " m/s²", "ρ_sıvı = ?"] }),
+        figure: (v, f) => topFig(f, { kap: "beher", cls: "liq3", ad: FC(f, "bilinmeyen sıvı", "unknown liquid", "unbekannte Flüssigkeit"), cizim: (f2) => f2.cisimSekli(95, 100, 26, 26, "top") + f2.line(95, 113, 95, 138, "dash"), et: ["ρ_t = " + f.n(v.rc) + " g/cm³", "a = " + f.n(v.a) + " m/s²", "ρ_s = ?"] }),
         text: X((w) => w("Özkütlesi {rc} g/cm³ olan içi dolu bir top, bilinmeyen bir sıvının içinde tamamen batık hâlde tutulurken bırakılıyor ve ilk anda yukarı yönde {a} m/s² ivmeyle hareket ediyor. Sıvının özkütlesi kaç g/cm³'tür? (g = 10 m/s²; sıvı direnci ihmal edilir.)",
           "A solid ball of density {rc} g/cm³ is released while held completely submerged in an unknown liquid and initially accelerates upward at {a} m/s². What is the density of the liquid, in g/cm³? (g = 10 m/s²; neglect fluid drag.)",
           "Ein massiver Ball der Dichte {rc} g/cm³ wird, vollständig in einer unbekannten Flüssigkeit eingetaucht gehalten, losgelassen und beschleunigt anfangs mit {a} m/s² nach oben. Wie groß ist die Dichte der Flüssigkeit in g/cm³? (g = 10 m/s²; Flüssigkeitswiderstand wird vernachlässigt.)")),
@@ -304,7 +310,7 @@
         vars: { p: { min: 1, max: 6 }, rc: tab(SB1)(0), rs: tab(SB1)(1), a: tab(SB1)(2), t: { values: [1, 2] }, h: "a * t * t / 2" }, unit: "s", decimals: 1,
         answer: "sqrt(2 * h / (10 * (rs - rc) / rc))", distractors: ["sqrt(h / 10)", "sqrt(h / (10 * (rs - rc) / rc))", "2 * t", "3 * t"],
         where: ["h <= 40", "h >= 2"],
-        figure: (v, f) => { const s = f.svg(340, 175); s.add(f.kapSivi(30, 20, 150, 140, 125, { kind: "havuz", cls: "liq" }), f.cisimSekli(105, 140, 24, 24, "top"), f.dimV(40, 35, 128, "h = " + f.n(v.h) + " m", false)); s.add(f.text(200, 70, "ρ_top = " + f.n(v.rc) + " g/cm³", { a: "start", halo: true }), f.text(200, 92, "ρ_sıvı = " + f.n(v.rs) + " g/cm³", { a: "start", halo: true }), f.text(200, 114, "t = ?", { a: "start", cls: "b", halo: true })); return s; },
+        figure: (v, f) => { const s = f.svg(340, 175); s.add(f.kapSivi(30, 20, 150, 140, 125, { kind: "havuz", cls: "liq" }), f.cisimSekli(105, 140, 24, 24, "top"), f.dimV(40, 35, 128, "h = " + f.n(v.h) + " m", false)); s.add(f.text(200, 70, "ρ_t = " + f.n(v.rc) + " g/cm³", { a: "start", halo: true }), f.text(200, 92, "ρ_s = " + f.n(v.rs) + " g/cm³", { a: "start", halo: true }), f.text(200, 114, "t = ?", { a: "start", cls: "b", halo: true })); return s; },
         text: X((w) => w("Özkütlesi {rc} g/cm³ olan içi dolu bir top, özkütlesi {rs} g/cm³ olan sıvıyla dolu bir havuzun tabanından, yüzeyin {h} m altından serbest bırakılıyor. Top sabit ivmeyle yukarı çıktığına göre yüzeye kaç saniyede ulaşır? (g = 10 m/s²; sıvı direnci ihmal edilir.)",
           "A solid ball of density {rc} g/cm³ is released from the bottom of a pool filled with liquid of density {rs} g/cm³, {h} m below the surface. If it rises with constant acceleration, how many seconds does it take to reach the surface? (g = 10 m/s²; neglect fluid drag.)",
           "Ein massiver Ball der Dichte {rc} g/cm³ wird am Boden eines mit Flüssigkeit der Dichte {rs} g/cm³ gefüllten Beckens, {h} m unter der Oberfläche, losgelassen. Steigt er mit konstanter Beschleunigung auf, nach wie vielen Sekunden erreicht er die Oberfläche? (g = 10 m/s²; Flüssigkeitswiderstand wird vernachlässigt.)")),
@@ -313,7 +319,7 @@
       { // k5 kütle ve hacim verilir
         vars: { p: { min: 1, max: 5 }, m: tab([[50], [40], [80], [60], [100]])(0), V: tab([[100], [100], [100], [100], [200]])(0), rs: tab([[1], [0.8], [1.2], [1.2], [1]])(0) }, unit: "m/s²",
         answer: "10 * (rs * V / m - 1)", distractors: ["10 * rs * V / m", "10 * (m / (rs * V) - 1)", "10 * (rs * V - m)", "10 * (1 - rs * V / m)"],
-        figure: (v, f) => topFig(f, { kap: "beher", cls: v.rs > 1 ? "liq" : "liq2", ad: FC(f, "sıvı", "liquid", "Flüssigkeit"), cizim: (f2) => f2.cisimSekli(95, 136, 40, 24, "tahta") + f2.line(95, 20, 95, 20), et: ["m = " + f.n(v.m) + " g", "V = " + f.n(v.V) + " cm³", "ρ_sıvı = " + f.n(v.rs) + " g/cm³"] }),
+        figure: (v, f) => topFig(f, { kap: "beher", cls: v.rs > 1 ? "liq" : "liq2", ad: FC(f, "sıvı", "liquid", "Flüssigkeit"), cizim: (f2) => f2.cisimSekli(95, 136, 40, 24, "tahta"), et: ["m = " + f.n(v.m) + " g", "V = " + f.n(v.V) + " cm³", "ρ_s = " + f.n(v.rs) + " g/cm³"] }),
         text: X((w) => w("Kütlesi {m} g ve hacmi {V} cm³ olan bir tahta blok, özkütlesi {rs} g/cm³ olan bir sıvının içinde, kabın tabanında bir çıtayla tutulup bırakılıyor; blok tamamen sıvının içindeyken yukarı doğru hareket ediyor. Bloğun bu andaki ivmesi kaç m/s²'dir? (g = 10 m/s²; sıvı direnci ihmal edilir.)",
           "A wooden block of mass {m} g and volume {V} cm³ is held at the bottom of a vessel by a stick inside a liquid of density {rs} g/cm³ and released; while completely inside the liquid it moves upward. What is the acceleration of the block at this moment, in m/s²? (g = 10 m/s²; neglect fluid drag.)",
           "Ein Holzblock der Masse {m} g und des Volumens {V} cm³ wird in einer Flüssigkeit der Dichte {rs} g/cm³ am Gefäßboden mit einem Stab festgehalten und losgelassen; solange er ganz in der Flüssigkeit ist, bewegt er sich nach oben. Wie groß ist die Beschleunigung des Blocks in diesem Moment in m/s²? (g = 10 m/s²; Flüssigkeitswiderstand wird vernachlässigt.)")),

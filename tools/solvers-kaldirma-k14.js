@@ -20,7 +20,9 @@ S["fiz9-kaldirma-tasan-sivi-kutlesi"] = (s) => {
 // dinamometre farkı: ΔG = ρ·V·g → V
 S["fiz9-kaldirma-dinamometre-hacim"] = (s) => {
   const dG = s.G - s.G2; // N
-  return (dG / (s.rs * KG * g)) * 1e6; // cm³
+  const V = dG / (s.rs * KG * g); // m³ (kaldırma kuvvetinden)
+  if (s.kurgu === 3) return Math.round((s.G / g) / V / KG * 10) / 10; // özkütle: kütle/hacim, g/cm³ (kg/m³ → g/cm³)
+  return V * 1e6; // cm³
 };
 
 // kaldırma kuvveti: önce hacim, sonra yeni koşulda ρ·V·g
