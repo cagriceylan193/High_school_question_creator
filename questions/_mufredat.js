@@ -820,4 +820,6 @@ QB.curriculum({
   // --- questions/fizik-aile18-tork-merdiven.js (iskelet) ---
   "fiz11-tork-merdiven-orta": 12,  // --maarif elle verildi (2026-12-07)
   "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07)
+  // --- questions/fizik-p31.js (K14 parti 21) ---
+  "fiz10-manyetizma-duz-tel-ters-orta": 11,  // FİZ.11.2.5 düz telin manyetik alanı (ters soru)
 });
