@@ -1,0 +1,21 @@
+// Aile-19 (Muzaffer-A19, Aralık 2026) kalıpları için bağımsız çözümler: şablonun formüllerini kullanmaz;
+// süreleri/kuvvetleri ayrı ayrı toplayarak ya da ters yönden (ikili arama, sayısal benzetim) hesaplar.
+// dogruluk.js tools/solvers-*.js dosyalarını otomatik yükler.
+"use strict";
+const S = {};
+const g = 10;
+const MU0 = 4 * Math.PI * 1e-7;
+const bisect = (f, lo, hi, hedef, artan = true) => { for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if ((f(mid) < hedef) === artan) lo = mid; else hi = mid; } return (lo + hi) / 2; };
+
+// ---- 9 | hareket zor: eşit yol parçalarında ortalama sürat ----
+S["fiz9-hareket-esit-yol-ortalama-surat-zor"] = (s) => {
+  const k = s.kurgu;
+  const ort = (vs) => { const x = 1; let t = 0; for (const v of vs) t += x / v; return (vs.length * x) / t; }; // yol/süre, parça başına 1 birim yol
+  if (k === 1) return ort([s.v1, s.v2]);
+  if (k === 2) return ((s.L / 2) / s.v1 + (s.L / 2) / s.v2) * 60; // dk
+  if (k === 3) { const d = s.d; return (2 * d) / (d / s.v1 + d / s.v2); }
+  if (k === 4) return bisect((v2) => 2 / (1 / s.v1 + 1 / v2), 0.01, 1e4, s.Vo, true); // dönüş sürati arttıkça ortalama artar
+  return ort([s.v1, s.v2, s.v3]);
+};
+
+module.exports = S;

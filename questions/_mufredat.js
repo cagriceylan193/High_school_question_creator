@@ -820,4 +820,6 @@ QB.curriculum({
   // --- questions/fizik-aile18-tork-merdiven.js (iskelet) ---
   "fiz11-tork-merdiven-orta": 12,  // --maarif elle verildi (2026-12-07)
   "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07)
+  // --- questions/fizik-hareket-kavram.js (aile-19) ---
+  "fiz9-hareket-esit-yol-ortalama-surat-zor": 9,  // FİZ.9.2.6 ortalama sürat
 });
