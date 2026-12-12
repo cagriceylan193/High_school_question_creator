@@ -16,4 +16,17 @@ S["fiz11-coulomb-oran-kolay"] = (s) => {
   const c = kurCoulomb(s.F0, s.r1); return coul(c.q1, c.q2, s.r2 / 100) * 1e3;
 };
 
+// Temas: yükler eşitlenir (ortalama), sonra kuvvet C ve m cinsinden hesaplanır (N)
+const temas = (qa, qb) => { const top = qa + qb; return [top / 2, top / 2]; };
+S["fiz11-coulomb-temas-kolay"] = (s) => {
+  const k = s.kurgu, uc = 1e-6;
+  if (k === 1) { const [a, b] = temas(s.q1 * uc, s.q2 * uc); return coul(a, b, s.r / 100); }
+  if (k === 2) { const [a, b] = temas(s.q1 * uc, -s.q2 * uc); return coul(a, b, s.r / 100); }
+  if (k === 3) { const [a, b] = temas(s.Q * uc, 0); return coul(a, b, s.r / 100); }
+  if (k === 4) { // F1'den q² k'yı bul: önce k·q² / r² = F1 / (a b) → temas sonrası
+    const kq2r2 = s.F1 / (s.a * s.b); const [a, b] = temas(s.a, s.b); return kq2r2 * a * b;
+  }
+  const [a, b] = temas(s.q1 * uc, s.q2 * uc); return coul(a, b, (s.n * s.r) / 100);
+};
+
 module.exports = S;
