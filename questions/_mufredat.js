@@ -826,4 +826,5 @@ QB.curriculum({
   "fiz11-coulomb-uc-yuk-kolay": 11,  // FİZ.11.2.1 Coulomb yasası
   "fiz11-enerji-guc-kolay": 10,  // FİZ.10.2.2 iş, enerji ve güç
   "fiz11-enerji-verim-kolay": 12,  // FİZ.12.2.6 mekanik sistemlerin verimi
+  "fiz11-enerji-yay-grafik-kolay": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.10.2.1 kuvvet–yer değiştirme grafiği
 });

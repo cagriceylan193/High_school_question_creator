@@ -62,4 +62,15 @@ S["fiz11-enerji-verim-kolay"] = (s) => {
   const yar = s.m * G * s.h, ver = s.F * s.L; return (yar / ver) * 100;
 };
 
+// Grafik altındaki alan: parçalı doğrusal F(x) küçük adımlarla sayısal integrallenir (orta nokta kuralı)
+const alanF = (pts) => { let W = 0; const N = 4000, X1 = pts[pts.length - 1][0]; const F = (x) => { for (let i = 1; i < pts.length; i++) { const [xa, fa] = pts[i - 1], [xb, fb] = pts[i]; if (x >= xa && x <= xb && xb > xa) return fa + ((fb - fa) * (x - xa)) / (xb - xa); } return 0; }; for (let i = 0; i < N; i++) W += F(((i + 0.5) * X1) / N) * (X1 / N); return W; };
+S["fiz11-enerji-yay-grafik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return alanF([[0, 0], [s.x0 / 100, s.F0]]);
+  if (k === 2) return alanF([[0, s.F], [s.d, s.F]]);
+  if (k === 3) return alanF([[0, 0], [s.x1, s.F1], [s.x2, s.F1]]);
+  if (k === 4) return alanF([[0, 0], [s.x2 / 100, s.k * (s.x2 / 100)]]) - alanF([[0, 0], [s.x1 / 100, s.k * (s.x1 / 100)]]);
+  return alanF([[0, s.F1], [s.x1, s.F1]]) + alanF([[0, -s.F2], [s.x2 - s.x1, -s.F2]]);
+};
+
 module.exports = S;

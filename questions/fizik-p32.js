@@ -488,5 +488,80 @@
     });
   }
 
+  // ---------- fiz11-enerji-yay-grafik-kolay: kuvvet–yer değiştirme grafiğinin altındaki alan = iş / yay enerjisi ----------
+  {
+    const O = { subject: "fizik", topic: "enerji", grade: 11, level: 1 };
+    const G0 = (o) => ({ x: 56, y: 22, w: 220, h: 130, fx: (t) => String(t).replace(".", ","), fy: (t) => String(t).replace(".", ","), ...o });
+    QB.add({
+      id: "fiz11-enerji-yay-grafik-kolay", ...O, aile: "enerji-yay-grafik", unit: "J",
+      scenarios: [
+        { // k1 yay: F–x doğrusal, enerji = üçgen alan
+          vars: { F0: { values: [10, 20, 30, 40, 60, 80] }, x0: { values: [10, 20, 30, 40] } },
+          where: tamD("F0 * x0 / 200", 2),
+          answer: "F0 * x0 / 200", decimals: 2, unit: "J",
+          distractors: ["F0 * x0 / 100", "F0 * x0 / 2", "F0 * x0 / 20000", "F0 * x0 / 400"],
+          figure: (v, f) => { const s = f.svg(340, 190); s.add(f.graph(G0({ xmax: v.x0 * 1.25, ymax: v.F0 * 1.25, xticks: [v.x0], yticks: [v.F0], pts: [[0, 0], [v.x0, v.F0]], xLabel: "x (cm)", yLabel: "F (N)" }))); return s; },
+          text: X((w) => w("Bir yayı germek için uygulanan kuvvetin yayın uzamasına göre değişimi şekildeki grafikte verilmiştir. Yay {x0} cm uzatıldığında {F0} N'luk kuvvet gerekmektedir. Bu uzamada yayda depolanan esneklik potansiyel enerjisi kaç J'dür? (yay Hooke yasasına uyar)",
+            "The graph shows how the force applied to stretch a spring depends on its extension. A force of {F0} N is needed when the spring is stretched {x0} cm. How much elastic potential energy, in J, is stored in the spring at this extension? (the spring obeys Hooke's law)",
+            "Das Diagramm zeigt, wie die zum Dehnen einer Feder aufgewendete Kraft von der Dehnung abhängt. Bei einer Dehnung von {x0} cm ist eine Kraft von {F0} N nötig. Wie viel elastische potenzielle Energie ist bei dieser Dehnung in der Feder gespeichert, in J? (die Feder folgt dem Hookeschen Gesetz)")),
+          steps: X((w) => [
+            w("Grafikte kuvvet–uzama doğrusal olduğundan enerji, eğrinin altında kalan üçgenin alanıdır; x = {x0} cm = {=x0/100:2} m.", "Since force is linear in extension, the energy equals the area of the triangle under the line; x = {x0} cm = {=x0/100:2} m.", "Da die Kraft linear mit der Dehnung wächst, ist die Energie gleich der Dreiecksfläche unter der Geraden; x = {x0} cm = {=x0/100:2} m."),
+            w("E = ½ · F · x = ½ · {F0} · {=x0/100:2} = {=F0*x0/200:2} J.", "E = ½ · F · x = ½ · {F0} · {=x0/100:2} = {=F0*x0/200:2} J.", "E = ½ · F · x = ½ · {F0} · {=x0/100:2} = {=F0*x0/200:2} J.")]),
+        },
+        { // k2 sabit kuvvet: dikdörtgen alan
+          vars: { F: { values: [20, 30, 40, 50, 60, 80] }, d: { values: [2, 3, 4, 5, 6, 8] } },
+          answer: "F * d", decimals: 0, unit: "J",
+          distractors: ["F * d / 2", "F + d", "F / d", "F * d * d"],
+          figure: (v, f) => { const s = f.svg(340, 190); s.add(f.graph(G0({ xmax: v.d * 1.25, ymax: v.F * 1.25, xticks: [v.d], yticks: [v.F], pts: [[0, v.F], [v.d, v.F]], xLabel: "x (m)", yLabel: "F (N)" }))); return s; },
+          text: X((w) => w("Yatay bir yolda bir kutuyu çeken kuvvetin, kutunun aldığı yola göre değişimi grafikte verilmiştir. Kuvvet doğrultusu hareket doğrultusundadır. Kutu {d} m yol aldığında kuvvetin yaptığı iş kaç J'dür?",
+            "The graph shows the force pulling a box along a horizontal path as a function of the distance covered. The force acts along the direction of motion. How much work, in J, does the force do while the box covers {d} m?",
+            "Das Diagramm zeigt die Kraft, die eine Kiste auf einem waagerechten Weg zieht, in Abhängigkeit vom zurückgelegten Weg. Die Kraft wirkt in Bewegungsrichtung. Wie viel Arbeit in J verrichtet die Kraft, während die Kiste {d} m zurücklegt?")),
+          steps: X((w) => [
+            w("Kuvvet sabit olduğundan grafiğin altındaki alan bir dikdörtgendir: yükseklik {F} N, taban {d} m.", "The force is constant, so the area under the graph is a rectangle: height {F} N, base {d} m.", "Die Kraft ist konstant, die Fläche unter dem Graphen ist also ein Rechteck: Höhe {F} N, Breite {d} m."),
+            w("W = F · x = {F} · {d} = {=F*d:0} J.", "W = F · x = {F} · {d} = {=F*d:0} J.", "W = F · x = {F} · {d} = {=F*d:0} J.")]),
+        },
+        { // k3 artan sonra sabit kuvvet: yamuk
+          vars: { F1: { values: [20, 30, 40, 50, 60] }, x1: { values: [2, 4, 6] }, x2: { values: [8, 10, 12] } },
+          where: "x2 > x1 + 2",
+          answer: "F1 * x1 / 2 + F1 * (x2 - x1)", decimals: 0, unit: "J",
+          distractors: ["F1 * x2", "F1 * x1 / 2", "F1 * x2 / 2", "F1 * (x2 - x1)"],
+          figure: (v, f) => { const s = f.svg(340, 190); s.add(f.graph(G0({ xmax: v.x2 * 1.2, ymax: v.F1 * 1.25, xticks: [v.x1, v.x2], yticks: [v.F1], pts: [[0, 0], [v.x1, v.F1], [v.x2, v.F1]], xLabel: "x (m)", yLabel: "F (N)" }))); return s; },
+          text: X((w) => w("Bir işçi ağır bir sandığı iterken uyguladığı yatay kuvvet, sandığın aldığı yola göre grafikteki gibi değişiyor: önce {x1} m boyunca düzgün artıyor, sonra {F1} N'da sabit kalıyor. Sandık {x2} m yol aldığında işçinin yaptığı toplam iş kaç J'dür? (kuvvet hareket doğrultusundadır)",
+            "While pushing a heavy crate, a worker's horizontal force varies with the distance covered as in the graph: it rises uniformly over the first {x1} m, then stays constant at {F1} N. How much total work, in J, does the worker do when the crate has moved {x2} m? (the force is along the direction of motion)",
+            "Beim Schieben einer schweren Kiste ändert sich die waagerechte Kraft eines Arbeiters mit dem Weg wie im Diagramm: Sie steigt auf den ersten {x1} m gleichmäßig an und bleibt dann bei {F1} N konstant. Wie viel Gesamtarbeit in J verrichtet der Arbeiter, wenn sich die Kiste um {x2} m bewegt hat? (die Kraft wirkt in Bewegungsrichtung)")),
+          steps: X((w) => [
+            w("Alan iki parçadan oluşur: 0–{x1} m arası üçgen = ½ · {F1} · {x1} = {=F1*x1/2:0} J.", "The area has two parts: from 0 to {x1} m a triangle = ½ · {F1} · {x1} = {=F1*x1/2:0} J.", "Die Fläche besteht aus zwei Teilen: von 0 bis {x1} m ein Dreieck = ½ · {F1} · {x1} = {=F1*x1/2:0} J."),
+            w("{x1}–{x2} m arası dikdörtgen = {F1} · {=x2-x1} = {=F1*(x2-x1):0} J. Toplam: W = {=F1*x1/2:0} + {=F1*(x2-x1):0} = {=F1*x1/2+F1*(x2-x1):0} J.", "From {x1} to {x2} m a rectangle = {F1} · {=x2-x1} = {=F1*(x2-x1):0} J. Total: W = {=F1*x1/2:0} + {=F1*(x2-x1):0} = {=F1*x1/2+F1*(x2-x1):0} J.", "Von {x1} bis {x2} m ein Rechteck = {F1} · {=x2-x1} = {=F1*(x2-x1):0} J. Gesamt: W = {=F1*x1/2:0} + {=F1*(x2-x1):0} = {=F1*x1/2+F1*(x2-x1):0} J.")]),
+        },
+        { // k4 yay: iki okuma noktası arasındaki ek iş (yamuk alan)
+          vars: { k: { values: [200, 400, 500, 800, 1000, 1200] }, x1: { values: [5, 10, 15, 20] }, x2: { values: [20, 30, 40, 50] } },
+          where: "x2 > x1 + 5 and " + tamD("k * (x2 * x2 - x1 * x1) / 20000", 2),
+          answer: "k * (x2 * x2 - x1 * x1) / 20000", decimals: 2, unit: "J",
+          distractors: ["k * x2 * x2 / 20000", "k * (x2 - x1) * (x2 - x1) / 20000", "k * (x2 - x1) * x2 / 10000", "k * (x2 * x2 - x1 * x1) / 200"],
+          figure: (v, f) => { const s = f.svg(340, 190), F1 = (v.k * v.x1) / 100, F2 = (v.k * v.x2) / 100; s.add(f.graph(G0({ xmax: v.x2 * 1.2, ymax: F2 * 1.2, xticks: [v.x1, v.x2], yticks: [F1, F2], pts: [[0, 0], [v.x2 * 1.1, F2 * 1.1]], xLabel: "x (cm)", yLabel: "F (N)" }))); return s; },
+          text: X((w) => w("Bir yayın kuvvet–uzama grafiği şekilde verilmiştir. Yay {x1} cm uzatılmış durumdan {x2} cm uzamaya getirildiğinde yayın esneklik potansiyel enerjisi kaç J artar? (yay Hooke yasasına uyar; yay sabiti k = {k} N/m)",
+            "The force–extension graph of a spring is shown. When the spring is stretched further from an extension of {x1} cm to {x2} cm, by how many joules does its elastic potential energy increase? (the spring obeys Hooke's law, with spring constant k = {k} N/m)",
+            "Das Kraft-Dehnungs-Diagramm einer Feder ist dargestellt. Wird die Feder von einer Dehnung von {x1} cm auf {x2} cm weiter gedehnt, um wie viel Joule nimmt ihre elastische potenzielle Energie zu? (die Feder folgt dem Hookeschen Gesetz, Federkonstante k = {k} N/m)")),
+          steps: X((w) => [
+            w("Grafikten F₁ = k·x₁ = {k} · {=x1/100:2} = {=k*x1/100:0} N ve F₂ = {k} · {=x2/100:2} = {=k*x2/100:0} N okunur.", "From the graph F₁ = k·x₁ = {k} · {=x1/100:2} = {=k*x1/100:0} N and F₂ = {k} · {=x2/100:2} = {=k*x2/100:0} N.", "Aus dem Diagramm: F₁ = k·x₁ = {k} · {=x1/100:2} = {=k*x1/100:0} N und F₂ = {k} · {=x2/100:2} = {=k*x2/100:0} N."),
+            w("Enerji artışı, iki dikey çizgi arasında kalan yamuğun alanıdır: ΔE = ½ (F₁ + F₂)(x₂ − x₁) = ½ · ({=k*x1/100:0} + {=k*x2/100:0}) · {=(x2-x1)/100:2} = {=k*(x2*x2-x1*x1)/20000:2} J.", "The energy increase is the area of the trapezoid between the two vertical lines: ΔE = ½ (F₁ + F₂)(x₂ − x₁) = ½ · ({=k*x1/100:0} + {=k*x2/100:0}) · {=(x2-x1)/100:2} = {=k*(x2*x2-x1*x1)/20000:2} J.", "Die Energiezunahme ist die Trapezfläche zwischen den beiden senkrechten Linien: ΔE = ½ (F₁ + F₂)(x₂ − x₁) = ½ · ({=k*x1/100:0} + {=k*x2/100:0}) · {=(x2-x1)/100:2} = {=k*(x2*x2-x1*x1)/20000:2} J.")]),
+        },
+        { // k5 ileri sonra geri kuvvet: net iş (alan işaretli)
+          vars: { F1: { values: [20, 30, 40, 50, 60] }, F2: { values: [10, 15, 20, 25] }, x1: { values: [2, 3, 4, 5] }, x2: { values: [6, 7, 8, 10] } },
+          where: "F1 > F2 and x2 > x1 + 1 and F1 * x1 - F2 * (x2 - x1) > 0",
+          answer: "F1 * x1 - F2 * (x2 - x1)", decimals: 0, unit: "J",
+          distractors: ["F1 * x1 + F2 * (x2 - x1)", "F1 * x1", "F2 * (x2 - x1)", "(F1 - F2) * x2"],
+          figure: (v, f) => { const s = f.svg(340, 190); s.add(f.graph(G0({ xmax: v.x2 * 1.2, ymin: -v.F2 * 1.5, ymax: v.F1 * 1.25, xticks: [v.x1, v.x2], yticks: [v.F1, -v.F2], pts: [[0, v.F1], [v.x1, v.F1], [v.x1, -v.F2], [v.x2, -v.F2]], xLabel: "x (m)", yLabel: "F (N)" }))); return s; },
+          text: X((w) => w("Düz bir yolda ilerleyen bir arabaya hareket doğrultusunda etki eden net kuvvet, aldığı yola göre grafikteki gibidir: ilk {x1} m boyunca ileri yönde {F1} N, sonraki yolda geri yönde {F2} N'dur (fren). Araba {x2} m yol aldığında net kuvvetin toplam işi kaç J'dür?",
+            "The net force along the direction of motion on a cart moving on a straight track varies with distance as in the graph: {F1} N forward for the first {x1} m, then {F2} N backward (braking). How much total work, in J, does the net force do when the cart has covered {x2} m?",
+            "Die in Bewegungsrichtung wirkende Nettokraft auf einen Wagen auf gerader Bahn ändert sich mit dem Weg wie im Diagramm: auf den ersten {x1} m {F1} N nach vorn, danach {F2} N nach hinten (Bremsen). Wie viel Gesamtarbeit in J verrichtet die Nettokraft, wenn der Wagen {x2} m zurückgelegt hat?")),
+          steps: X((w) => [
+            w("İleri yöndeki iş pozitif alandır: {F1} · {x1} = {=F1*x1:0} J. Geri yöndeki iş negatif alandır: −{F2} · {=x2-x1} = −{=F2*(x2-x1):0} J.", "Work in the forward direction is positive area: {F1} · {x1} = {=F1*x1:0} J. Work in the backward direction is negative area: −{F2} · {=x2-x1} = −{=F2*(x2-x1):0} J.", "Arbeit in Vorwärtsrichtung ist positive Fläche: {F1} · {x1} = {=F1*x1:0} J. Arbeit in Rückwärtsrichtung ist negative Fläche: −{F2} · {=x2-x1} = −{=F2*(x2-x1):0} J."),
+            w("Toplam iş: W = {=F1*x1:0} − {=F2*(x2-x1):0} = {=F1*x1-F2*(x2-x1):0} J.", "Total work: W = {=F1*x1:0} − {=F2*(x2-x1):0} = {=F1*x1-F2*(x2-x1):0} J.", "Gesamtarbeit: W = {=F1*x1:0} − {=F2*(x2-x1):0} = {=F1*x1-F2*(x2-x1):0} J.")]),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
