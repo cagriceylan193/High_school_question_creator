@@ -603,7 +603,7 @@
           distractors: ["sqrt(H / 5)", "2 * H / 10", "2 * sqrt(H / 10)", "H / 2"],
           figure: (v, f) => {
             const s = f.svg(340, 172);
-            s.add(f.atisYorungesi({ x0: 56, yb: 140, R: pxR(4 * v.H), aci: 45, olcuH: "H = " + f.$("H") + " m" }), f.rect(40, 134, 16, 6, "obj", 1), f.text(48, 152, FC(f, "fıskiye", "nozzle", "Düse"), { cls: "mut", halo: true }));
+            s.add(f.atisYorungesi({ x0: 110, yb: 140, R: Math.min(220, pxR(4 * v.H)), aci: 45, olcuH: "H = " + f.$("H") + " m" }), f.rect(94, 134, 16, 6, "obj", 1), f.text(102, 152, FC(f, "fıskiye", "nozzle", "Düse"), { cls: "mut", halo: true }));
             return s;
           },
           text: X((w) => w("Bir süs havuzundaki fıskiyeden eğik olarak fırlayan su tanecikleri, ağız seviyesinden en fazla {H} m yükseğe çıkıp ağız ile aynı seviyedeki havuz yüzeyine düşüyor. Bir su taneciği, ağızdan çıktıktan kaç saniye sonra havuza düşer? (Hava direnci önemsiz, g = 10 m/s²)",
@@ -655,7 +655,7 @@
   {
     // düşey ölçek c px/d₁; yatay atış karelerini çizer (i = 0..N): x sabit adım, y = y0 + c·i²
     const stroboYatay = (f, o) => {
-      const s = f.svg(340, 172), c = 5.2, y0 = 30, X0 = 30, DX = 38, N = 5, yi = (i) => y0 + c * i * i, xi = (i) => X0 + DX * i, rx = 262;
+      const s = f.svg(340, 172), c = 5.2, y0 = 30, X0 = 30, DX = 36, N = 5, yi = (i) => y0 + c * i * i, xi = (i) => X0 + DX * i, rx = 236;
       s.add(f.line(rx, y0, rx, yi(N), "ln"));
       if (!o.dron) s.add(f.line(4, y0 + 6, X0 - 2, y0 + 6, "ln thick"), f.line(10, y0 + 6, 10, y0 + 40, "ln"));
       for (let i = 0; i <= N; i++) s.add(f.dashed(xi(i), yi(i), rx + 6, yi(i)), f.circle(xi(i), yi(i), 4.5));
@@ -669,7 +669,7 @@
     };
     // düşey düşüş: top sütunu + sağda cetvel
     const stroboDusey = (f, o) => {
-      const s = f.svg(340, 172), c = 5.6, y0 = 14, N = 5, yi = (i) => y0 + c * i * i, cx = 120, rx = 190;
+      const s = f.svg(340, 172), c = 5.6, y0 = 14, N = 5, yi = (i) => y0 + c * i * i, cx = 100, rx = 170;
       s.add(f.line(rx, y0, rx, yi(N), "ln thick"));
       for (let i = 0; i <= N; i++) s.add(f.line(rx - 6, yi(i), rx + 6, yi(i), "ln"), f.dashed(cx, yi(i), rx - 6, yi(i)), f.circle(cx, yi(i), 3));
       if (o.ilk) s.add(f.text(rx + 12, (yi(0) + yi(1)) / 2, o.ilk, { a: "start", cls: "b", halo: true }));
@@ -763,17 +763,17 @@
   {
     // yan görünüş: kayalık/balkon/köprü + iki yörünge (yatay uzaklık hızla orantılı); o: {tur: "kaya" | "balkon" | "kopru", v1, v2 (işaretli yatay hızlar; 0 = serbest bırakma), e1, e2}
     const ikiYatay = (f, o) => {
-      const s = f.svg(340, 172), yz = 152, xs = o.tur === "kopru" ? 170 : 130, ys = yz - o.hp, K = 6;
+      const s = f.svg(340, 186), yz = 152, xs = o.tur === "kopru" ? 170 : 130, ys = yz - o.hp, K = 6;
       s.add(f.zemin("plain", 10, 330, yz));
       if (o.tur === "kaya") s.add(f.poly([[xs - 90, yz], [xs - 78, ys + 26], [xs - 40, ys + 8], [xs - 18, ys], [xs, ys], [xs, yz]], "obj"));
       else if (o.tur === "balkon") s.add(f.rect(xs - 70, ys + 10, 70, yz - ys - 10, "obj", 0), f.rect(xs - 6, ys + 6, 6, 4, "obj", 0), f.line(xs - 30, ys + 10, xs + 22, ys + 10, "ln thick"), f.line(xs + 22, ys + 10, xs + 22, ys + 2, "ln"), f.line(xs - 30, ys + 2, xs + 22, ys + 2, "ln"));
       else s.add(f.rect(xs - 54, ys, 108, 7, "obj", 0), f.line(xs - 40, ys + 7, xs - 40, yz, "ln thick"), f.line(xs + 40, ys + 7, xs + 40, yz, "ln thick"));
       const yb = o.tur === "balkon" ? ys + 2 : ys;
       for (const [vx, et, qi] of [[o.v1, o.e1, 0], [o.v2, o.e2, 1]]) {
-        if (vx === 0) { s.add(f.dashed(xs, yb - 5, xs, yz - 4), f.text(xs + 8, yb + 36, et, { a: "start", halo: true })); continue; }
+        if (vx === 0) { s.add(f.dashed(xs, yb - 5, xs, yz - 4), f.text(xs - 8, yb + 36, et, { a: "end", halo: true })); continue; }
         const sg = vx > 0 ? 1 : -1, xe = xs + sg * Math.abs(vx) * K, pts = [];
         for (let i = 0; i <= 30; i++) { const u = i / 30; pts.push([xs + (xe - xs) * u, yb - 5 + (yz - yb - 1) * u * u]); }
-        s.add(f.polyline(pts, "dash"), f.text(xe + sg * 4, yz - 14 - 16 * qi, et, { a: sg > 0 ? "start" : "end", halo: true }));
+        s.add(f.polyline(pts, "dash"), f.text(xe, yz + 13 + 15 * qi, et, { halo: true }));
       }
       s.add(f.circle(xs, yb - 5, 4));
       return s;
