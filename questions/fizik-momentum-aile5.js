@@ -8,6 +8,11 @@
   // önce–sonra iki panel (340 × 200)
   const os = (f, once, sonra, zemin) => f.onceSonra({ W: 340, ph: 100, yz: 82, zemin: zemin || "plain", once, sonra });
   const A = (x, tur, w, h, et, v, yon, r) => ({ x, tur, w, h, et, v, yon, r });
+  // insan figürü + üstünde kütle etiketi (+ hız oku ve etiketi); h boy, yon: 1 sağ, −1 sol, 0 ok yok (kişi/kıyı sahneleri)
+  const kk = (f, cx, yb, lab, yon, vlab, h, dir) => { h = h || 40; return f.kisi(cx, yb, h, dir || yon || 1) + (lab ? f.text(cx, yb - h - 6, lab, { halo: true }) : "") +
+    (yon ? f.arrow(cx - yon * 17, yb - h - 18, cx + yon * 17, yb - h - 18, "acc", 8) : "") + (yon && vlab ? f.text(cx, yb - h - 29, vlab, { cls: "b", halo: true }) : ""); };
+  // kıyı: sağda yüksekçe çimenli şerit (üst panel yz = 82, alt panel yz = 182)
+  const kiyi = (f, yz) => f.zemin("cimen", 262, 326, yz - 8) + f.rect(262, yz - 8, 64, 8, "liq2");
   // yapışma sahnesi: sol cisim (m1, v1, sağa) ve sağ cisim (m2, v2; zıt yönde ya da aynı yönde); sonra yapışık çift sağa
   // g: {tur, w, h, e1, e2 (cisim yazıları), a1, a2 (hız etiketleri), zit (bool), zemin}
   const yapFig = (f, g) => {
@@ -477,7 +482,7 @@
           vars: { m1: { values: [40, 45, 50, 60] }, m2: { values: [60, 70, 80, 90] }, v1: { values: [2, 3, 4] }, v2: "m1 * v1 / m2" },
           where: "m1 != m2 and " + dec("v2", 10),
           answer: "m2", decimals: 0, unit: "kg", distractors: dist,
-          figure: (v, f) => itFig(f, { tur: "block", w1: 44, h1: 44, w2: 52, h2: 44, e1: f.n(v.m1) + " kg", e2: "m₂ = ?", a1: vv(f, v.v1), a2: vv(f, v.v2), zemin: "buz" }),
+          figure: (v, f) => os(f, [], [], "buz").add(kk(f, 150, 82, f.n(v.m1) + " kg", 0, "", 40), kk(f, 190, 82, "m₂ = ?", 0, "", 40, -1), kk(f, 85, 182, f.n(v.m1) + " kg", -1, vv(f, v.v1)), kk(f, 255, 182, "m₂ = ?", 1, vv(f, v.v2))),
           text: X((w) => w("Sürtünmesiz bir buz pistinde durmakta olan {m1} kg kütleli bir patenci, yanındaki arkadaşını iterek zıt yönlere ayrılıyor. Patenci {v1} m/s, arkadaşı ise {v2} m/s hızla uzaklaştığına göre arkadaşının kütlesi kaç kg'dır?",
             "A skater of mass {m1} kg stands at rest on a frictionless ice rink and pushes a friend standing next to them, so that they glide apart in opposite directions. The skater moves at {v1} m/s and the friend at {v2} m/s. What is the friend's mass, in kg?",
             "Ein Eisläufer der Masse {m1} kg steht in Ruhe auf einer reibungsfreien Eisfläche und stößt einen neben ihm stehenden Freund ab, sodass beide in entgegengesetzte Richtungen gleiten. Der Eisläufer bewegt sich mit {v1} m/s, der Freund mit {v2} m/s. Wie groß ist die Masse des Freundes in kg?")),
@@ -501,7 +506,8 @@
           vars: { m1: { values: [40, 45, 50, 60] }, m2: { values: [80, 100, 120, 150] }, v1: { values: [2, 3, 4] }, v2: "m1 * v1 / m2" },
           where: dec("v2", 100),
           answer: "m2", decimals: 0, unit: "kg", distractors: dist,
-          figure: (v, f) => os(f, [A(170, "sled", 100, 30, f.t({ tr: "çocuk + kayık", en: "child + boat", de: "Kind + Boot" }), "v = 0", 0)], [A(80, "block", 36, 44, f.n(v.m1) + " kg", vv(f, v.v1), -1), A(250, "sled", 90, 30, "m₂ = ?", vv(f, v.v2), 1)], "buz"),
+          figure: (v, f) => os(f, [A(150, "sled", 100, 30, "m₂ = ?", "v = 0", 0)], [A(110, "sled", 90, 30, "m₂ = ?", vv(f, v.v2), -1)], "buz")
+            .add(kiyi(f, 82), kiyi(f, 182), kk(f, 190, 52, f.n(v.m1) + " kg"), kk(f, 300, 174, f.n(v.m1) + " kg", 1, vv(f, v.v1))),
           text: X((w) => w("Göldeki durgun bir kayığın başında duran {m1} kg kütleli çocuk, kıyıya doğru yatay olarak {v1} m/s hızla atlıyor ve kayık zıt yönde {v2} m/s hızla geri gidiyor. Suyun direnci önemsenmediğine göre kayığın kütlesi kaç kg'dır?",
             "A child of mass {m1} kg standing at the bow of a boat at rest on a lake jumps horizontally towards the shore at {v1} m/s, and the boat moves back at {v2} m/s in the opposite direction. Neglecting water resistance, what is the mass of the boat, in kg?",
             "Ein Kind der Masse {m1} kg steht am Bug eines ruhenden Bootes auf einem See und springt waagerecht mit {v1} m/s zum Ufer; das Boot fährt mit {v2} m/s in Gegenrichtung zurück. Wie groß ist die Masse des Bootes in kg, wenn der Wasserwiderstand vernachlässigt wird?")),
@@ -578,23 +584,22 @@
             w("1. adım (itişme): m₂v₂ = m₁v₁ ⇒ hafif aracın hızı v₁ = {m2}·{v2} / {m1} = {=m2*v2/m1:2} m/s.", "Step 1 (pushing apart): m₂v₂ = m₁v₁ ⇒ speed of the lighter cart v₁ = {m2}·{v2} / {m1} = {=m2*v2/m1:2} m/s.", "Schritt 1 (Abstoßen): m₂v₂ = m₁v₁ ⇒ Geschwindigkeit des leichteren Wagens v₁ = {m2}·{v2} / {m1} = {=m2*v2/m1:2} m/s."),
             w("2. adım (rampa): enerji korunumu ½m₁v₁² = m₁gh ⇒ h = v₁² / (2g) = {=(m2*v2/m1)^2/20:2} m.", "Step 2 (ramp): energy conservation ½m₁v₁² = m₁gh ⇒ h = v₁² / (2g) = {=(m2*v2/m1)^2/20:2} m.", "Schritt 2 (Rampe): Energieerhaltung ½m₁v₁² = m₁gh ⇒ h = v₁² / (2g) = {=(m2*v2/m1)^2/20:2} m.")]),
         },
-        { // k3 kayıktaki iki çocuk art arda kıyıya atlar
-          vars: { M: { values: [100, 120, 150, 200] }, mc: { values: [40, 45, 50, 60] }, v: { values: [1, 1.5, 2, 3] }, a: "2 * mc * v / M" },
-          where: dec("a", 100),
-          answer: "a", decimals: 2, unit: "m/s", distractors: ["mc * v / M", "2 * mc * v / (M + 2 * mc)", "mc * v / (M + mc)", "2 * mc * v / (M + mc)"],
+        { // k3 kayıktaki iki çocuk art arda atlar; her atlayışta hız KAYIĞA göre verilir (gerçek iki adım)
+          vars: { M: { values: [60, 75, 90, 105, 120, 135, 150, 165, 180] }, mc: { values: [20, 25, 30, 35, 40, 45, 50, 55, 60] }, u: { values: [1, 1.5, 2, 2.5, 3, 4] }, a: "mc * u * (1 / (M + 2 * mc) + 1 / (M + mc))" },
+          where: "M >= 2 * mc and a <= 2.5 and " + dec("a", 100),
+          answer: "a", decimals: 2, unit: "m/s", distractors: ["2 * mc * u / (M + 2 * mc)", "2 * mc * u / M", "mc * u / (M + 2 * mc)", "mc * u / (M + mc)"],
           figure: (v, f) => {
-            const s = os(f, [A(170, "sled", 120, 30, f.n(v.M) + " kg", "v = 0", 0)], [A(105, "sled", 120, 30, f.n(v.M) + " kg", "v' = ?", -1)], "buz");
-            const kid = (cx, yb, lab) => f.kisi(cx, yb, 30, 1) + f.text(cx, yb - 36, lab, { halo: true });
-            const kidv = (cx, yb) => f.arrow(cx - 17, yb - 50, cx + 17, yb - 50, "acc", 8) + f.text(cx, yb - 62, "v = " + f.n(v.v) + " m/s", { cls: "b", halo: true });
-            return s.add(kid(140, 52, f.n(v.mc) + " kg"), kid(200, 52, f.n(v.mc) + " kg"),
-              kid(222, 182, f.n(v.mc) + " kg"), kid(298, 182, f.n(v.mc) + " kg"), kidv(222, 182), kidv(298, 182));
+            const s = os(f, [A(150, "sled", 120, 30, f.n(v.M) + " kg", "v = 0", 0)], [A(105, "sled", 120, 30, f.n(v.M) + " kg", "v' = ?", -1)], "buz");
+            return s.add(kiyi(f, 82), kiyi(f, 182), kk(f, 120, 52, f.n(v.mc) + " kg"), kk(f, 180, 52, f.n(v.mc) + " kg"),
+              kk(f, 278, 174, f.n(v.mc) + " kg"), kk(f, 318, 174, f.n(v.mc) + " kg"),
+              f.text(78, 110, f.t({ tr: "her atlayışta kayığa göre u = ", en: "each jump: u = ", de: "jeder Sprung: u = " }) + f.n(v.u) + f.t({ tr: " m/s", en: " m/s relative to the boat", de: " m/s relativ zum Boot" }), { a: "start", cls: "mut", halo: true }));
           },
-          text: X((w) => w("Gölde durgun hâldeki {M} kg'lık bir kayığın üzerinde, {mc} kg'lık iki çocuk durmaktadır. Çocuklar sırayla, önce biri sonra diğeri, kıyıya doğru yatay olarak kıyıya göre {v} m/s hızla atlıyor. Suyun direnci önemsenmediğine göre iki çocuk da atladıktan sonra kayığın hızı kaç m/s'dir?",
-            "On a lake, two children of {mc} kg each stand on a {M} kg boat at rest. One after the other, they jump horizontally towards the shore, each at {v} m/s relative to the shore. Neglecting water resistance, what is the speed of the boat after both children have jumped, in m/s?",
-            "Auf einem See stehen zwei Kinder von je {mc} kg auf einem ruhenden Boot von {M} kg. Nacheinander springen sie waagerecht zum Ufer, jedes mit {v} m/s relativ zum Ufer. Wie groß ist die Geschwindigkeit des Bootes in m/s, nachdem beide Kinder gesprungen sind, wenn der Wasserwiderstand vernachlässigt wird?")),
+          text: X((w) => w("Gölde durgun hâldeki {M} kg'lık bir kayığın üzerinde, {mc} kg'lık iki çocuk durmaktadır. Çocuklar sırayla, önce biri sonra diğeri, kıyıya doğru yatay olarak atlıyor; her atlayışta çocuk, atlama anındaki kayığa göre {u} m/s hızla ayrılıyor. Suyun direnci önemsenmediğine göre iki çocuk da atladıktan sonra kayığın kıyıya göre hızı kaç m/s'dir?",
+            "On a lake, two children of {mc} kg each stand on a {M} kg boat at rest. One after the other they jump horizontally towards the shore; in each jump the child leaves at {u} m/s relative to the boat at the moment of the jump. Neglecting water resistance, what is the speed of the boat relative to the shore after both children have jumped, in m/s?",
+            "Auf einem See stehen zwei Kinder von je {mc} kg auf einem ruhenden Boot von {M} kg. Nacheinander springen sie waagerecht zum Ufer; bei jedem Sprung verlässt das Kind das Boot mit {u} m/s relativ zum Boot im Moment des Sprungs. Wie groß ist die Geschwindigkeit des Bootes relativ zum Ufer in m/s, nachdem beide Kinder gesprungen sind, wenn der Wasserwiderstand vernachlässigt wird?")),
           steps: X((w) => [
-            w("1. atlayış: 0 = m_ç·v − (M + m_ç)·V₁ ⇒ V₁ = {mc}·{v} / ({M} + {mc}) = {=mc*v/(M+mc):3} m/s (kayık + diğer çocuk geri gider).", "1st jump: 0 = m_c·v − (M + m_c)·V₁ ⇒ V₁ = {mc}·{v} / ({M} + {mc}) = {=mc*v/(M+mc):3} m/s (boat + other child move back).", "1. Sprung: 0 = m_K·v − (M + m_K)·V₁ ⇒ V₁ = {mc}·{v} / ({M} + {mc}) = {=mc*v/(M+mc):3} m/s (Boot + anderes Kind fahren zurück)."),
-            w("2. atlayış: −(M + m_ç)·V₁ = m_ç·v + M·(−V₂) ⇒ V₂ = 2·m_ç·v / M = 2·{mc}·{v} / {M} = {=2*mc*v/M:2} m/s.", "2nd jump: −(M + m_c)·V₁ = m_c·v + M·(−V₂) ⇒ V₂ = 2·m_c·v / M = 2·{mc}·{v} / {M} = {=2*mc*v/M:2} m/s.", "2. Sprung: −(M + m_K)·V₁ = m_K·v + M·(−V₂) ⇒ V₂ = 2·m_K·v / M = 2·{mc}·{v} / {M} = {=2*mc*v/M:2} m/s.")]),
+            w("1. atlayış (sistem durgun; atlayan çocuk kayığa göre u, kayık + öteki çocuk V₁): 0 = (M + m_ç)·V₁ + m_ç·(V₁ + u) ⇒ V₁ = −m_ç·u / (M + 2m_ç) = −{=mc*u/(M+2*mc):3} m/s.", "1st jump (system at rest; the jumper moves at u relative to the boat, boat + other child at V₁): 0 = (M + m_c)·V₁ + m_c·(V₁ + u) ⇒ V₁ = −m_c·u / (M + 2m_c) = −{=mc*u/(M+2*mc):3} m/s.", "1. Sprung (System ruht; der Springer hat u relativ zum Boot, Boot + anderes Kind V₁): 0 = (M + m_K)·V₁ + m_K·(V₁ + u) ⇒ V₁ = −m_K·u / (M + 2m_K) = −{=mc*u/(M+2*mc):3} m/s."),
+            w("2. atlayış (kayık artık V₁ hızında): (M + m_ç)·V₁ = M·V₂ + m_ç·(V₂ + u) ⇒ V₂ = V₁ − m_ç·u / (M + m_ç); |V₂| = {=mc*u*(1/(M+2*mc)+1/(M+mc)):2} m/s.", "2nd jump (boat now at V₁): (M + m_c)·V₁ = M·V₂ + m_c·(V₂ + u) ⇒ V₂ = V₁ − m_c·u / (M + m_c); |V₂| = {=mc*u*(1/(M+2*mc)+1/(M+mc)):2} m/s.", "2. Sprung (Boot nun mit V₁): (M + m_K)·V₁ = M·V₂ + m_K·(V₂ + u) ⇒ V₂ = V₁ − m_K·u / (M + m_K); |V₂| = {=mc*u*(1/(M+2*mc)+1/(M+mc)):2} m/s.")]),
         },
         { // k4 buzdaki kızaklar yayla ayrılır; t saniye sonra aralarındaki uzaklık
           vars: { m1: { values: [20, 30, 40] }, m2: { values: [50, 60, 80] }, v1: { values: [2, 3, 4, 5] }, t: { values: [2, 3, 4, 5] }, u: "m1 * v1 / m2", d: "(v1 + u) * t" },

@@ -37,10 +37,16 @@ S["fiz12-momentum-itisme-zor"] = (s) => {
     const vL = pushB(s.m2, s.v2, s.m1), th = Math.PI / 6;
     return durma(vL, G * Math.sin(th)) * Math.sin(th);
   }
-  if (k === 3) { // iki ardışık atlayış; her atlayışta çocuğun yere göre hızı v olur
-    const w1 = pushB(s.mc, s.v, s.M + s.mc);             // kayık (+ öteki çocuk) geri gider
-    const dv = pushB(s.mc, s.v + w1, s.M);                // ikinci çocuk: ona göre hız kazancı v + w1
-    return w1 + dv;
+  if (k === 3) { // iki ardışık atlayış; her atlayışta atlayanın hızı KAYIĞA göre u (darbe benzetimiyle)
+    // 1: çocuk kütlesi mc, geri kalan (M + mc) kayığa göre dv kazancı: kayığın hız kazancı b, çocuğunki = b + u ⇒ çocuk hız kazancı − b = u
+    const solve = (mj, mr) => { // mj atlayan, mr geri kalan: hız kazancı farkı u olacak biçimde genlik aranır; mr'nin kazancı döner
+      let lo = 0, hi = 1e3;
+      for (let i = 0; i < 100; i++) { const mid = (lo + hi) / 2; const dj = mid, dr = pushB(mj, mid, mr); if (dj + dr < s.u) lo = mid; else hi = mid; }
+      return pushB(mj, (lo + hi) / 2, mr);
+    };
+    const b1 = solve(s.mc, s.M + s.mc);   // kayık + öteki çocuk geri gider (hız b1)
+    const b2 = solve(s.mc, s.M);          // 2. atlayışta kayığın ek geri hızı
+    return b1 + b2;
   }
   const v2 = pushB(s.m1, s.v1, s.m2);
   if (k === 4) { let a = 0, b = 0; const dt = 1e-3; for (let i = 0, N = Math.round(s.t / dt); i < N; i++) { a -= s.v1 * dt; b += v2 * dt; } return b - a; }
