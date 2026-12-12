@@ -1338,4 +1338,115 @@
     });
     QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
   }
+
+  // ---------- ISKELET fiz10-optik-kirilma-indisi-kolay (aile-19, Muzaffer-A19): ışığın saydam ortamda sürati, dalga boyu, frekansı ve görünür derinlik (kolay) ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    QB.add({
+      id: "fiz10-optik-kirilma-indisi-kolay", subject: "fizik", topic: "optik", grade: 10, level: 1,
+      aile: "kirilma-indisi", unit: "× 10⁸ m/s", decimals: 2,
+      scenarios: [
+        { // k1 cam levha: ışığın camdaki sürati
+          vars: { s: S, n: "pick(s, 1.5, 2, 2.4, 1.2, 1.25)", v: "3 / n", d1: "3 * n", d2: "3 + n", d3: "3 / (n * n)", d4: "n" },
+          where: [isInt("v", 2), ...dist(["v", "d1", "d2", "d3", "d4"], 2)],
+          answer: "v", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150);
+            s.add(f.rect(120, 36, 90, 76, "liq2"), f.polyline([[120, 36], [210, 36], [210, 112], [120, 112]], "ln"), f.line(120, 36, 120, 112, "ln"), f.arrow(14, 74, 118, 74, "ln"), f.arrow(122, 74, 208, 74, "ln"), f.arrow(212, 74, 306, 74, "ln"),
+              f.text(66, 58, "c = 3 · 10⁸ m/s", { size: 11 }), f.text(165, 58, "v = ?", { cls: "b", size: 12 }), f.text(165, 96, "n = " + f.$("n"), { size: 12 }), f.text(165, 26, FC(f, "cam levha", "glass slab", "Glasplatte"), { cls: "mut", size: 11 }), f.text(258, 58, "c", { size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Işığın boşluktaki sürati c = 3·10⁸ m/s'dir. Kırılma indisi {n} olan saydam bir cam levha içinde ışığın sürati kaç × 10⁸ m/s olur?",
+            "The speed of light in vacuum is c = 3·10⁸ m/s. What is the speed of light, in × 10⁸ m/s, inside a transparent glass slab of refractive index {n}?",
+            "Die Lichtgeschwindigkeit im Vakuum beträgt c = 3·10⁸ m/s. Wie groß ist die Lichtgeschwindigkeit in einer durchsichtigen Glasplatte mit der Brechzahl {n}, in × 10⁸ m/s?")),
+          steps: X((w) => [
+            w("Kırılma indisi n = c / v olduğundan ortamdaki sürat v = c / n.", "The refractive index is n = c / v, so the speed in the medium is v = c / n.", "Die Brechzahl ist n = c / v, also ist die Geschwindigkeit im Medium v = c / n."),
+            w("v = 3·10⁸ / {n} = {=3/n:2}·10⁸ m/s.", "v = 3·10⁸ / {n} = {=3/n:2}·10⁸ m/s.", "v = 3·10⁸ / {n} = {=3/n:2}·10⁸ m/s."),
+          ]),
+        },
+        { // k2 ters: sürat ölçülmüş → kırılma indisi (sıvı dolu tüp)
+          vars: { s: S, v: "pick(s, 2, 1.5, 2.5, 1.25, 2.4)", n: "3 / v", d1: "v / 3", d2: "3 + v", d3: "3 * v", d4: "v" },
+          unit: "", decimals: 2,
+          where: [isInt("n", 2), ...dist(["n", "d1", "d2", "d3", "d4"], 2)],
+          answer: "n", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150);
+            s.add(f.rect(104, 52, 120, 46, "liq"), f.polyline([[104, 46], [224, 46]], "ln thick"), f.polyline([[104, 104], [224, 104]], "ln thick"), f.rect(16, 64, 34, 22, "obj", 3), f.text(33, 100, FC(f, "lazer", "laser", "Laser"), { cls: "mut", size: 11 }),
+              f.arrow(50, 75, 104, 75, "ln"), f.arrow(104, 75, 224, 75, "ln"), f.arrow(224, 75, 300, 75, "ln"), f.text(77, 60, "c", { size: 12 }), f.text(164, 36, "v = " + f.$("v") + " · 10⁸ m/s", { size: 11 }), f.text(164, 122, FC(f, "saydam sıvı, n = ?", "transparent liquid, n = ?", "durchsichtige Flüssigkeit, n = ?"), { cls: "b", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Işığın boşluktaki sürati c = 3·10⁸ m/s'dir. Bir laboratuvarda lazer ışığının saydam bir sıvı içindeki sürati {v}·10⁸ m/s olarak ölçülüyor. Sıvının kırılma indisi kaçtır?",
+            "The speed of light in vacuum is c = 3·10⁸ m/s. In a laboratory the speed of laser light in a transparent liquid is measured as {v}·10⁸ m/s. What is the refractive index of the liquid?",
+            "Die Lichtgeschwindigkeit im Vakuum beträgt c = 3·10⁸ m/s. In einem Labor wird die Geschwindigkeit von Laserlicht in einer durchsichtigen Flüssigkeit zu {v}·10⁸ m/s gemessen. Wie groß ist die Brechzahl der Flüssigkeit?")),
+          steps: X((w) => [
+            w("Kırılma indisi, boşluktaki sürat ile ortamdaki sürat oranıdır: n = c / v.", "The refractive index is the ratio of the speed in vacuum to the speed in the medium: n = c / v.", "Die Brechzahl ist das Verhältnis der Geschwindigkeit im Vakuum zu der im Medium: n = c / v."),
+            w("n = 3·10⁸ / ({v}·10⁸) = {=3/v:2}.", "n = 3·10⁸ / ({v}·10⁸) = {=3/v:2}.", "n = 3·10⁸ / ({v}·10⁸) = {=3/v:2}."),
+          ]),
+        },
+        { // k3 dalga boyu ortamda kısalır
+          vars: { s: S, l0: "pick(s, 600, 540, 480, 700, 630)", n: "pick(s, 1.5, 1.5, 1.2, 1.4, 1.5)", l: "l0 / n", d1: "l0 * n", d2: "l0", d3: "l0 / (n * n)", d4: "l0 * (1 - 1 / n)" },
+          unit: "nm", decimals: 0,
+          where: [isInt("l"), ...dist(["l", "d1", "d2", "d3", "d4"], 0)],
+          answer: "l", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), L0 = 36;
+            s.add(f.rect(160, 34, 140, 80, "liq2"), f.polyline([[160, 34], [300, 34], [300, 114], [160, 114]], "ln"), f.line(160, 34, 160, 114, "ln"), f.wave(16, 74, L0, 16, 144), f.wave(160, 74, L0 / v.n, 16, 140),
+              f.text(88, 126, FC(f, "boşluk: λ₀ = ", "vacuum: λ₀ = ", "Vakuum: λ₀ = ") + f.$("l0") + " nm", { size: 11 }), f.text(230, 126, FC(f, "cam, n = ", "glass, n = ", "Glas, n = ") + f.$("n"), { size: 11 }), f.text(230, 22, "λ = ?", { cls: "b", size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Boşlukta dalga boyu {l0} nm olan tek renkli bir ışık, kırılma indisi {n} olan bir cam içine giriyor. Işığın camdaki dalga boyu kaç nm olur?",
+            "Monochromatic light with a wavelength of {l0} nm in vacuum enters a glass of refractive index {n}. What is the wavelength of the light in the glass, in nm?",
+            "Einfarbiges Licht mit einer Wellenlänge von {l0} nm im Vakuum tritt in ein Glas der Brechzahl {n} ein. Wie groß ist die Wellenlänge des Lichts im Glas, in nm?")),
+          steps: X((w) => [
+            w("Işık ortam değiştirirken frekansı değişmez; sürat v = c / n azalır, dolayısıyla dalga boyu da aynı oranda kısalır.", "The frequency does not change when light enters another medium; the speed v = c / n decreases, so the wavelength shortens by the same factor.", "Beim Medienwechsel bleibt die Frequenz gleich; die Geschwindigkeit v = c / n nimmt ab, also verkürzt sich die Wellenlänge im gleichen Verhältnis."),
+            w("λ = λ₀ / n = {l0} / {n} = {=l0/n:0} nm.", "λ = λ₀ / n = {l0} / {n} = {=l0/n:0} nm.", "λ = λ₀ / n = {l0} / {n} = {=l0/n:0} nm."),
+          ]),
+        },
+        { // k4 frekans ortam değişince sabit
+          vars: { s: S, l0: "pick(s, 600, 500, 400, 750, 480)", n: "pick(s, 1.5, 1.6, 1.4, 2, 1.5)", fr: "3000 / l0", d1: "3000 / l0 * n", d2: "3000 / l0 / n", d3: "3000 / l0 * n * n", d4: "3000 / l0 / (n * n)" },
+          unit: "× 10¹⁴ Hz", decimals: 2,
+          where: [isInt("fr", 2), ...dist(["fr", "d1", "d2", "d3", "d4"], 2)],
+          answer: "fr", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const O = [160, 80], th1 = Math.PI / 4, th2 = Math.asin(Math.sin(th1) / v.n), L = 66;
+            const s = f.svg(320, 160);
+            s.add(f.rect(20, O[1], 280, 70, "liq2"), f.line(20, O[1], 300, O[1], "ln"), f.line(O[0], 16, O[0], 150, "dash"), f.arrow(O[0] - L * Math.sin(th1), O[1] - L * Math.cos(th1), O[0] - 1, O[1] - 1, "ln"), f.arrow(O[0], O[1], O[0] + L * Math.sin(th2), O[1] + L * Math.cos(th2), "ln"),
+              f.text(20, 18, "λ₀ = " + f.$("l0") + " nm", { a: "start", size: 11 }), f.text(20, 34, FC(f, "boşlukta", "in vacuum", "im Vakuum"), { a: "start", size: 11, cls: "mut" }), f.text(296, 128, FC(f, "cam, n = ", "glass, n = ", "Glas, n = ") + f.$("n"), { a: "end", size: 11 }), f.text(296, 106, "f = ?", { a: "end", cls: "b", size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Boşlukta dalga boyu {l0} nm olan tek renkli bir ışık demeti, kırılma indisi {n} olan bir cama giriyor. Işığın camdaki frekansı kaç × 10¹⁴ Hz'dir? (c = 3·10⁸ m/s)",
+            "A beam of monochromatic light with a wavelength of {l0} nm in vacuum enters glass of refractive index {n}. What is the frequency of the light in the glass, in × 10¹⁴ Hz? (c = 3·10⁸ m/s)",
+            "Ein einfarbiger Lichtstrahl mit einer Wellenlänge von {l0} nm im Vakuum tritt in Glas der Brechzahl {n} ein. Wie groß ist die Frequenz des Lichts im Glas, in × 10¹⁴ Hz? (c = 3·10⁸ m/s)")),
+          steps: X((w) => [
+            w("Frekans kaynağa bağlıdır, ortam değişince değişmez; boşluktaki değeri camdaki değerine eşittir: f = c / λ₀.", "The frequency is set by the source and does not change in another medium; its value in vacuum equals its value in glass: f = c / λ₀.", "Die Frequenz wird von der Quelle bestimmt und ändert sich im anderen Medium nicht; ihr Wert im Vakuum ist gleich dem im Glas: f = c / λ₀."),
+            w("f = 3·10⁸ / ({l0}·10⁻⁹) = {=3000/l0:2}·10¹⁴ Hz (n değeri sonucu etkilemez).", "f = 3·10⁸ / ({l0}·10⁻⁹) = {=3000/l0:2}·10¹⁴ Hz (the value of n does not affect the result).", "f = 3·10⁸ / ({l0}·10⁻⁹) = {=3000/l0:2}·10¹⁴ Hz (der Wert von n beeinflusst das Ergebnis nicht)."),
+          ]),
+        },
+        { // k5 havuzun görünür derinliği (n = 4/3)
+          vars: { s: S, h: "pick(s, 1.2, 2.4, 3.6, 1.6, 2)", g: "h * 3 / 4", d1: "h * 4 / 3", d2: "h / 2", d3: "h * 9 / 16", d4: "h / 4" },
+          unit: "m", decimals: 1,
+          where: [isInt("g", 1), ...dist(["g", "d1", "d2", "d3", "d4"], 1)],
+          answer: "g", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 160), y0 = 40, hp = v.h * 26;
+            s.add(f.rect(104, y0, 190, hp, "liq"), f.polyline([[104, y0 - 14], [104, y0 + hp], [294, y0 + hp], [294, y0 - 14]], "ln"), f.line(104, y0, 294, y0, "ln"), f.circle(250, y0 + hp - 5, 5, "obj"), f.dimV(86, y0, y0 + hp, "h = " + f.$("h") + " m", true, true),
+              f.kisi(150, y0 - 1, 34, 1), f.text(268, y0 + hp - 18, FC(f, "para", "coin", "Münze"), { cls: "mut", size: 11 }), f.text(190, y0 + hp / 2, FC(f, "su, n = 4/3", "water, n = 4/3", "Wasser, n = 4/3"), { halo: true, size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Gerçek derinliği {h} m olan durgun bir havuzun tabanına bir para bırakılmıştır. Havuzun kenarında duran bir gözlemci parayı çok küçük açıyla, neredeyse dik doğrultuda görüyor. Suyun kırılma indisi 4/3, havanınki 1'dir. Gözlemci parayı yüzeyden kaç m derinlikte görür?",
+            "A coin lies on the bottom of a still pool whose real depth is {h} m. An observer at the edge of the pool looks at the coin at a very small angle, almost vertically. The refractive index of water is 4/3 and that of air is 1. At what depth below the surface, in m, does the observer see the coin?",
+            "Auf dem Boden eines ruhigen Beckens mit der wirklichen Tiefe {h} m liegt eine Münze. Ein Beobachter am Beckenrand betrachtet die Münze unter sehr kleinem Winkel, fast senkrecht. Die Brechzahl von Wasser ist 4/3, die von Luft 1. In welcher Tiefe unter der Oberfläche, in m, sieht der Beobachter die Münze?")),
+          steps: X((w) => [
+            w("Neredeyse dik bakışta görünür derinlik h' = h · n_üst / n_alt = h · 1 / (4/3) = h · 3/4.", "For an almost vertical view the apparent depth is h' = h · n_upper / n_lower = h · 1 / (4/3) = h · 3/4.", "Bei fast senkrechtem Blick ist die scheinbare Tiefe h' = h · n_oben / n_unten = h · 1 / (4/3) = h · 3/4."),
+            w("h' = {h} · 3/4 = {=h*3/4:1} m (para olduğundan daha yakında görünür).", "h' = {h} · 3/4 = {=h*3/4:1} m (the coin looks closer than it really is).", "h' = {h} · 3/4 = {=h*3/4:1} m (die Münze erscheint näher, als sie ist)."),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
 })();

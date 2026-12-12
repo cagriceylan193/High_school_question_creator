@@ -99,4 +99,16 @@ S["fiz10-optik-mercek-formul-kolay"] = (s) => {
   return bisect((F) => 1 / F, 1e-9, 1e7, 1 / u + 1 / v, false);
 };
 
+// ---- 10 | optik kolay: kırılma indisi (zaman/optik yol, süreklilik ve küçük açılı Snell benzetimi) ----
+S["fiz10-optik-kirilma-indisi-kolay"] = (s) => {
+  const k = s.kurgu, c = 3e8;
+  if (k === 1) { const L = 1, t = s.n * L / c; return (L / t) / 1e8; } // geçiş süresi n·L/c; sürat = L / t
+  if (k === 2) { const L = 1, t = L / (s.v * 1e8); return (c * t / L); }
+  if (k === 3) { const f0 = c / (s.l0 * 1e-9), v = c / s.n; return (v / f0) * 1e9; } // λ = v / f
+  if (k === 4) { const v = c / s.n, lam = (s.l0 * 1e-9) / s.n; return (v / lam) / 1e14; } // f = v / λ (ortamda)
+  // k5: tabandaki noktadan küçük açıyla çıkan ışın, Snell ile havaya geçer; görünür derinlik = h·tanθsu / tanθhava
+  const th = 1e-3, n = 4 / 3, thHava = Math.asin(n * Math.sin(th));
+  return s.h * Math.tan(th) / Math.tan(thHava);
+};
+
 module.exports = S;
