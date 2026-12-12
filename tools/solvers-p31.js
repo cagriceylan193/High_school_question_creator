@@ -55,4 +55,14 @@ S["fiz10-elektrostatik-yuk-kuantumu-kolay"] = (s) => {
   return (yuk(s.b * 1e10) - yuk(-s.a * 1e10)) * 1e9;                    // q_B − q_A
 };
 
+// ---- 10 elektrostatik: yük korunumu — cisimlerin yük defterini (kayıt tablosu) tutarak: ilk toplam = son toplam ----
+S["fiz10-elektrostatik-yuk-korunumu-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const d = { A: s.a0, B: s.b0 }; d.A -= s.a0 - s.a1; return d.B + (s.a0 - s.a1); }   // A'nın verdiği B'ye geçer
+  if (k === 2) { const d = { A: s.a0, B: s.b0, C: s.c0 }; d.A = s.a1; d.B = s.b1; const kalan = s.a0 + s.b0 + s.c0 - d.A - d.B; return kalan; }
+  if (k === 3) { const e = 1.6e-19, dq = s.n * 1e10 * e * 1e9; return s.b0 + dq; }                  // B elektron verir → pozitifleşir
+  if (k === 4) return s.a1 + (s.b1 - s.b0);                                                         // A'nın sonu + B'nin kazancı
+  const kayip = (s.q0 - s.q1) * 1e-9; return Math.round(kayip / 1.6e-19 / 1e10);                    // ·10¹⁰ elektron
+};
+
 module.exports = S;

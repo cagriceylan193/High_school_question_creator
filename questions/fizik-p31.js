@@ -9,6 +9,9 @@
   "use strict";
   const T0 = QB.templates.length;
   const { X, FC } = QB.ORTAK;
+  const NE = (a, b) => `round(100 * (${a})) != round(100 * (${b}))`;
+  // doğru cevap ve çeldiriciler birbirinden farklı olsun (ekranda aynı görünen şık çıkmasın)
+  const DW = (ans, ds, extra) => { const w = []; for (let i = 0; i < ds.length; i++) w.push(NE(ans, ds[i])); for (let i = 0; i < ds.length; i++) for (let j = i + 1; j < ds.length; j++) w.push(NE(ds[i], ds[j])); return w.concat(extra || []); };
   const ex = (n, d = 2) => `abs(${Math.pow(10, d)} * ${n} - round(${Math.pow(10, d)} * ${n})) < 0.000001`;
 
   // ---------- Aile "manyetizma-duz-tel" (orta): uzun düz telin alanı B = μ₀I/2πr — ters ve iki adımlı sorular ----------
@@ -270,6 +273,69 @@
         text: X((w) => w("Başlangıçta nötr olan A küresinde {a}·10¹⁰ elektron fazlalığı, nötr olan B küresinde ise {b}·10¹⁰ elektron eksikliği oluşuyor (şekil). İki kürenin yükleri arasındaki farkın büyüklüğü, yani |q_A − q_B|, kaç nC'dir? (e = 1,6·10⁻¹⁹ C)",
           "Initially neutral sphere A ends up with an excess of {a}·10¹⁰ electrons and initially neutral sphere B with a deficit of {b}·10¹⁰ electrons (figure). What is the magnitude of the difference between the charges of the two spheres, |q_A − q_B|, in nC? (e = 1.6·10⁻¹⁹ C)",
           "Die zunächst neutrale Kugel A hat einen Überschuss von {a}·10¹⁰ Elektronen, die zunächst neutrale Kugel B einen Mangel von {b}·10¹⁰ Elektronen (Abbildung). Wie groß ist der Betrag des Ladungsunterschieds |q_A − q_B| der beiden Kugeln in nC? (e = 1,6·10⁻¹⁹ C)")),
+      },
+    ],
+  });
+
+  // ---------- Aile "elektrostatik-yuk-korunumu" (kolay): yalıtılmış sistemde toplam yük değişmez ----------
+  QB.add({
+    id: "fiz10-elektrostatik-yuk-korunumu-kolay", subject: "fizik", topic: "elektrostatik", grade: 10, level: 1,
+    aile: "elektrostatik-yuk-korunumu",
+    unit: "nC", decimals: 1,
+    steps: X((w) => [
+      w("Dış dünyayla yük alışverişi olmayan yalıtılmış bir sistemde toplam yük korunur: ΔQ = 0, yani (ilk toplam yük) = (son toplam yük). Bir cismin kaybettiği yük diğerlerinin kazandığı yüke eşittir.",
+        "In an isolated system that exchanges no charge with its surroundings the total charge is conserved: (initial total) = (final total). The charge one body loses equals the charge the others gain.",
+        "In einem abgeschlossenen System ohne Ladungsaustausch mit der Umgebung bleibt die Gesamtladung erhalten: (Anfangssumme) = (Endsumme). Was ein Körper an Ladung verliert, gewinnen die anderen."),
+      w("{if:kurgu == 1|Toplam: {a0} + {b0} = {=a0+b0} nC. B'nin son yükü = {=a0+b0} − {a1} = {=a0+b0-a1} nC.|{if:kurgu == 2|İlk toplam: {a0} + {b0} + {c0} = {=a0+b0+c0} nC. C'nin son yükü = {=a0+b0+c0} − {a1} − {b1} = {=a0+b0+c0-a1-b1} nC.|{if:kurgu == 3|{n}·10¹⁰ elektron B'den A'ya geçer: Δq = {n}·10¹⁰·1,6·10⁻¹⁹ = {=1.6*n:1} nC. Elektron veren B daha pozitif olur: q_B = {b0} + {=1.6*n:1} = {=b0+1.6*n:1} nC.|{if:kurgu == 4|Son toplam: {a1} + {b1} = {=a1+b1} nC. İlk toplam bu değere eşit: q_A + {b0} = {=a1+b1} → q_A = {=a1+b1} − {b0} = {=a1+b1-b0} nC.|A'nın yük azalması {=1.6*m:1} − {=1.6*(m-a):1} = {=1.6*a:1} nC = n·1,6·10⁻¹⁹ → n = {a}·10¹⁰ elektron (A elektron kazanmıştır).}}}}",
+        "{if:kurgu == 1|Total: {a0} + {b0} = {=a0+b0} nC. Final charge of B = {=a0+b0} − {a1} = {=a0+b0-a1} nC.|{if:kurgu == 2|Initial total: {a0} + {b0} + {c0} = {=a0+b0+c0} nC. Final charge of C = {=a0+b0+c0} − {a1} − {b1} = {=a0+b0+c0-a1-b1} nC.|{if:kurgu == 3|{n}·10¹⁰ electrons move from B to A: Δq = {n}·10¹⁰·1.6·10⁻¹⁹ = {=1.6*n:1} nC. B, having given up electrons, becomes more positive: q_B = {b0} + {=1.6*n:1} = {=b0+1.6*n:1} nC.|{if:kurgu == 4|Final total: {a1} + {b1} = {=a1+b1} nC. The initial total equals this: q_A + {b0} = {=a1+b1} → q_A = {=a1+b1} − {b0} = {=a1+b1-b0} nC.|The charge of A decreased by {=1.6*m:1} − {=1.6*(m-a):1} = {=1.6*a:1} nC = n·1.6·10⁻¹⁹ → n = {a}·10¹⁰ electrons (A gained electrons).}}}}",
+        "{if:kurgu == 1|Summe: {a0} + {b0} = {=a0+b0} nC. Endladung von B = {=a0+b0} − {a1} = {=a0+b0-a1} nC.|{if:kurgu == 2|Anfangssumme: {a0} + {b0} + {c0} = {=a0+b0+c0} nC. Endladung von C = {=a0+b0+c0} − {a1} − {b1} = {=a0+b0+c0-a1-b1} nC.|{if:kurgu == 3|{n}·10¹⁰ Elektronen wandern von B nach A: Δq = {n}·10¹⁰·1,6·10⁻¹⁹ = {=1.6*n:1} nC. B gibt Elektronen ab und wird positiver: q_B = {b0} + {=1.6*n:1} = {=b0+1.6*n:1} nC.|{if:kurgu == 4|Endsumme: {a1} + {b1} = {=a1+b1} nC. Die Anfangssumme ist gleich: q_A + {b0} = {=a1+b1} → q_A = {=a1+b1} − {b0} = {=a1+b1-b0} nC.|Die Ladung von A nahm um {=1.6*m:1} − {=1.6*(m-a):1} = {=1.6*a:1} nC ab = n·1,6·10⁻¹⁹ → n = {a}·10¹⁰ Elektronen (A hat Elektronen aufgenommen).}}}}"),
+      w("(Sık hatalar: işaretleri hesaba katmamak; elektron geçişinin yönünü karıştırmak; toplam yerine farkı korumak.)", "(Common mistakes: ignoring signs; mixing up the direction of electron flow; conserving the difference instead of the sum.)", "(Häufige Fehler: Vorzeichen ignorieren; Richtung des Elektronenflusses verwechseln; die Differenz statt der Summe erhalten.)"),
+    ]),
+    scenarios: [
+      { // k1 iki yalıtkan çubuk, birbirine sürtülüyor: B'nin son yükü
+        vars: { a0: { values: [6, 8, 10, 12] }, b0: { values: [2, 4, 6] }, a1: { values: [2, 3, 4, 5] }, B1: "a0 + b0 - a1" },
+        where: DW("B1", ["a0 + b0 + a1", "a0 - a1", "b0 + a1", "a0 + b0"]),
+        unit: "nC", decimals: 0, answer: "B1", distractors: ["a0 + b0 + a1", "a0 - a1", "b0 + a1", "a0 + b0"],
+        figure: (v, f) => { const s = f.svg(300, 140); s.add(f.yukluCubuk(30, 32, 120, "+", { sap: 26, et: "A" }), f.yukluCubuk(30, 92, 120, "+", { sap: 26, et: "B" }), f.text(166, 30, FC(f, "önce: +", "before: +", "vorher: +") + v.a0 + " nC", { a: "start", halo: true }), f.text(166, 50, FC(f, "sonra: +", "after: +", "nachher: +") + v.a1 + " nC", { a: "start", halo: true }), f.text(166, 90, FC(f, "önce: +", "before: +", "vorher: +") + v.b0 + " nC", { a: "start", halo: true }), f.text(166, 110, FC(f, "sonra: ?", "after: ?", "nachher: ?"), { a: "start", halo: true })); return s; },
+        text: X((w) => w("Yalıtkan ipliklerle asılı, +{a0} nC ve +{b0} nC yüklü A ve B çubukları birbirine sürtülüp ayrılıyor. Dış dünyayla yük alışverişi olmadığına göre, ayrıldıktan sonra A'nın yükü +{a1} nC ise B'nin yükü kaç nC olur?",
+          "Rods A and B, hung on insulating threads and carrying +{a0} nC and +{b0} nC, are rubbed against each other and separated. With no charge exchange with the surroundings, if A then has +{a1} nC, what is the charge of B, in nC?",
+          "Die an Isolierfäden hängenden Stäbe A und B mit +{a0} nC und +{b0} nC werden aneinander gerieben und getrennt. Ohne Ladungsaustausch mit der Umgebung: Hat A danach +{a1} nC, wie groß ist die Ladung von B in nC?")),
+      },
+      { // k2 üç cisim: C'nin son yükü
+        vars: { a0: { values: [4, 6, 8, 10] }, b0: { values: [2, 4, 6] }, c0: { values: [1, 2, 3] }, a1: { values: [2, 3, 4, 5] }, b1: { values: [1, 2, 3, 4] }, C1: "a0 + b0 + c0 - a1 - b1" },
+        where: DW("C1", ["a0 + b0 + c0", "a1 + b1", "a0 + b0 - a1 - b1", "a0 + b0 + c0 + a1 + b1"], ["C1 >= 1"]),
+        unit: "nC", decimals: 0, answer: "C1", distractors: ["a0 + b0 + c0", "a1 + b1", "a0 + b0 - a1 - b1", "a0 + b0 + c0 + a1 + b1"],
+        figure: (v, f) => { const s = f.svg(300, 130); s.add(f.table(20, 14, [60, 90, 90], 26, [["", FC(f, "önce (nC)", "before (nC)", "vorher (nC)"), FC(f, "sonra (nC)", "after (nC)", "nachher (nC)")], ["A", "+" + v.a0, "+" + v.a1], ["B", "+" + v.b0, "+" + v.b1], ["C", "+" + v.c0, "?"]])); return s; },
+        text: X((w) => w("Yalıtılmış bir düzenekte A, B ve C cisimleri birbirine sürtülüyor; başlangıçtaki yükleri sırasıyla +{a0} nC, +{b0} nC ve +{c0} nC'dir. İşlem sonunda A'nın yükü +{a1} nC, B'nin yükü +{b1} nC olduğuna göre C'nin son yükü kaç nC'dir?",
+          "Bodies A, B and C in an isolated set-up are rubbed against one another; their initial charges are +{a0} nC, +{b0} nC and +{c0} nC. At the end A has +{a1} nC and B has +{b1} nC. What is the final charge of C, in nC?",
+          "In einem abgeschlossenen Aufbau werden die Körper A, B und C aneinander gerieben; ihre Anfangsladungen sind +{a0} nC, +{b0} nC und +{c0} nC. Am Ende hat A +{a1} nC und B +{b1} nC. Wie groß ist die Endladung von C in nC?")),
+      },
+      { // k3 elektron geçişi: B'nin son yükü
+        vars: { qa: { values: [4, 6, 8] }, b0: { values: [8, 10, 12] }, n: { values: [1, 2, 3, 4, 5] }, qb: "b0 + 1.6 * n" },
+        where: DW("qb", ["b0 - 1.6 * n", "b0 + 16 * n", "1.6 * n", "qa + 1.6 * n"], ["b0 > 1.6 * n", "qa != b0"]),
+        unit: "nC", decimals: 1, answer: "qb", distractors: ["b0 - 1.6 * n", "b0 + 16 * n", "1.6 * n", "qa + 1.6 * n"],
+        figure: (v, f) => { const s = f.svg(300, 150); s.add(f.yukluKure(70, 60, 30, "+", { ayak: 24, et: "A  +" + v.qa + " nC" }), f.yukluKure(230, 60, 30, "+", { ayak: 24, et: "B  +" + v.b0 + " nC" }), f.arrow(190, 60, 112, 60, "acc"), f.text(150, 44, "e⁻", { halo: true }), f.text(150, 80, v.n + "·10¹⁰", { halo: true }), f.text(230, 128, "q_B = ?", { halo: true })); return s; },
+        text: X((w) => w("Yalıtkan ayaklı iletken A ve B kürelerinin yükleri +{qa} nC ve +{b0} nC'dir. Küreler bir iletken telle kısa süre birleştirilince B'den A'ya {n}·10¹⁰ elektron geçiyor. Bu geçişten sonra B'nin yükü kaç nC olur? (e = 1,6·10⁻¹⁹ C)",
+          "Conducting spheres A and B on insulating stands carry +{qa} nC and +{b0} nC. When they are briefly joined by a conducting wire, {n}·10¹⁰ electrons move from B to A. What is the charge of B after this transfer, in nC? (e = 1.6·10⁻¹⁹ C)",
+          "Die Leiterkugeln A und B auf Isolierfüßen tragen +{qa} nC und +{b0} nC. Werden sie kurz durch einen Leiterdraht verbunden, wandern {n}·10¹⁰ Elektronen von B nach A. Wie groß ist die Ladung von B nach diesem Übergang in nC? (e = 1,6·10⁻¹⁹ C)")),
+      },
+      { // k4 ters: A'nın ilk yükü
+        vars: { a1: { values: [2, 3, 4, 5, 6] }, b1: { values: [3, 4, 5, 6, 8] }, b0: { values: [1, 2, 3] }, A0: "a1 + b1 - b0" },
+        where: DW("A0", ["a1 + b1 + b0", "a1 + b1", "b1 + b0", "a1 + b0"], ["a1 != b1"]),
+        unit: "nC", decimals: 0, answer: "A0", distractors: ["a1 + b1 + b0", "a1 + b1", "b1 + b0", "a1 + b0"],
+        figure: (v, f) => { const s = f.svg(300, 150); s.add(f.yukluKure(80, 62, 32, "+", { ayak: 24, et: "A" }), f.yukluKure(220, 62, 32, "+", { ayak: 24, et: "B" }), f.text(80, 128, FC(f, "önce: ?", "before: ?", "vorher: ?"), { halo: true }), f.text(80, 144, FC(f, "sonra: +", "after: +", "nachher: +") + v.a1 + " nC", { halo: true }), f.text(220, 128, FC(f, "önce: +", "before: +", "vorher: +") + v.b0 + " nC", { halo: true }), f.text(220, 144, FC(f, "sonra: +", "after: +", "nachher: +") + v.b1 + " nC", { halo: true })); return s; },
+        text: X((w) => w("A ve B iletken kürelerinden oluşan yalıtılmış sistemde, kürelerin birbirine dokundurulup yük alışverişi yapmasından sonra A'nın yükü +{a1} nC, B'nin yükü +{b1} nC ölçülüyor. B'nin işlemden önceki yükü +{b0} nC olduğuna göre A'nın ilk yükü kaç nC'dir?",
+          "In an isolated system of conducting spheres A and B, after the spheres touch and exchange charge, A is measured at +{a1} nC and B at +{b1} nC. If B had +{b0} nC before the process, what was the initial charge of A, in nC?",
+          "In einem abgeschlossenen System aus den Leiterkugeln A und B misst man nach Berührung und Ladungsaustausch bei A +{a1} nC und bei B +{b1} nC. Hatte B vor dem Vorgang +{b0} nC, wie groß war die Anfangsladung von A in nC?")),
+      },
+      { // k5 çubuk + kumaş: kaç ·10¹⁰ elektron geçti
+        vars: { m: { values: [4, 5, 6, 8, 10] }, a: { values: [1, 2, 3, 4, 5, 6] }, q0: "1.6 * m", q1: "1.6 * (m - a)" },
+        where: ["m > a", ex("q0", 1)], unit: "·10¹⁰ elektron", decimals: 0,
+        answer: "a", distractors: ["10 * a", "a / 10", "1.6 * a", "a / 1.6"],
+        figure: (v, f) => { const s = f.svg(300, 140); s.add(f.yukluCubuk(30, 44, 150, "+", { sap: 30, et: FC(f, "çubuk", "rod", "Stab") }), f.box(200, 24, 70, 40, FC(f, "kumaş", "cloth", "Tuch")), f.text(105, 14, FC(f, "önce: +", "before: +", "vorher: +") + f.n(v.q0) + " nC", { halo: true }), f.text(105, 92, FC(f, "sonra: +", "after: +", "nachher: +") + f.n(v.q1) + " nC", { halo: true }), f.text(235, 100, "n = ?", { halo: true })); return s; },
+        text: X((w) => w("+{q0} nC yüklü bir cam çubuk kuru bir kumaşla ovuluyor ve çubuğun yükü +{q1} nC'ye düşüyor. Çubuk ve kumaş arasında kaç ·10¹⁰ adet elektron geçmiştir? (e = 1,6·10⁻¹⁹ C)",
+          "A glass rod charged to +{q0} nC is rubbed with a dry cloth and its charge falls to +{q1} nC. How many ·10¹⁰ electrons passed between the rod and the cloth? (e = 1.6·10⁻¹⁹ C)",
+          "Ein auf +{q0} nC geladener Glasstab wird mit einem trockenen Tuch gerieben, seine Ladung sinkt auf +{q1} nC. Wie viele ·10¹⁰ Elektronen sind zwischen Stab und Tuch übergegangen? (e = 1,6·10⁻¹⁹ C)")),
       },
     ],
   });
