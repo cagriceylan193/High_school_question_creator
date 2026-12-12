@@ -826,4 +826,6 @@ QB.curriculum({
   "fiz9-hareket-dik-rota-ortalama-hiz-zor": 9,  // FİZ.9.2.6 yer değiştirme, ortalama hız
   // --- questions/fizik-hareket-kavram.js (aile-19) ---
   "fiz9-hareket-etap-ortalama-surat-zor": 9,  // FİZ.9.2.6 ortalama sürat (etaplı)
+  // --- questions/fizik-basinc-gel.js (iskelet) ---
+  "fiz9-basinc-sivi-dogrudan-kolay": 9,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });

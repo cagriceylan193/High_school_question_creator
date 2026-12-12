@@ -40,4 +40,16 @@ S["fiz9-hareket-etap-ortalama-surat-zor"] = (s) => {
   return ort([[s.v1, s.t1], [s.v2, s.t2], [s.v3, s.t3]]);
 };
 
+// ---- 9 | basınç kolay: durgun sıvı basıncı (kolon ağırlığı / taban alanı ile bağımsız hesap) ----
+S["fiz9-basinc-sivi-dogrudan-kolay"] = (s) => {
+  const k = s.kurgu;
+  // 1 m² tabanlı sıvı sütununun ağırlığı / 1 m² → Pa; kPa'ya çevir
+  const kolon = (rho, hM) => { const m = rho * 1 * hM; return (m * g) / 1 / 1000; };
+  if (k === 1) return kolon(1000, s.h);
+  if (k === 2) return kolon(800, s.h);
+  if (k === 3) return kolon(13600, s.h / 100);
+  if (k === 4) return kolon(s.rho * 1000, s.h);
+  return kolon(800, s.H - s.y);
+};
+
 module.exports = S;
