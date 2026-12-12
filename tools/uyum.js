@@ -30,7 +30,12 @@ function load(root) {
   const html = fs.readFileSync(path.join(root, "sorular.html"), "utf8");
   const srcs = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1])
     .filter((s) => ["config.js", "i18n.js", "engine.js", "figures.js"].includes(s) || s.startsWith("questions/"));
-  for (const s of srcs) vm.runInContext(fs.readFileSync(path.join(root, s), "utf8"), ctx, { filename: s });
+  const run = (s) => vm.runInContext(fs.readFileSync(path.join(root, s), "utf8"), ctx, { filename: s });
+  for (const s of srcs) {
+    run(s);
+    // questions/_liste.js tarayıcıda listedeki dosyaları bu noktada sırayla yükler; burada da aynısı
+    if (s === "questions/_liste.js") for (const f of ctx.QB_LISTE) run("questions/" + f);
+  }
   return ctx.QB;
 }
 
