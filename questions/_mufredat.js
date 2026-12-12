@@ -820,4 +820,16 @@ QB.curriculum({
   // --- questions/fizik-aile18-tork-merdiven.js (iskelet) ---
   "fiz11-tork-merdiven-orta": 12,  // --maarif elle verildi (2026-12-07)
   "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07)
+  "fiz12-atom-yari-omur-kolay": 0,  // Yarı ömür Maarif 12.sınıfta yok (AYT; aile açık uçlusuyla aynı)
+  "fiz12-atom-yari-omur-zor": 0,  // Yarı ömür Maarif 12.sınıfta yok (AYT; aile açık uçlusuyla aynı)
+  "fiz12-atom-hidrojen-bohr-kolay": 12,  // FİZ.12.4.7 Bohr atom modeli
+  "fiz12-atom-hidrojen-bohr-zor": 12,  // FİZ.12.4.7 Bohr atom modeli
+  "fiz12-atom-nukleer-enerji-kolay": 12,  // FİZ.12.4.8 Nükleer enerji / tepkimeler
+  "fiz12-atom-nukleer-enerji-zor": 12,  // FİZ.12.4.8 Nükleer enerji / tepkimeler
+  "fiz12-momentum-itisme-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-itisme-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-yapisma-hareketli-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
 });
