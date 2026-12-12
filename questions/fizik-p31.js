@@ -736,6 +736,73 @@
     });
   }
 
+  // ---------- Aile "hareket-konum-tablo" (kolay): eşit zaman aralıklarında konum tablosu — sabit sürat ----------
+  { // blok kapsamı
+    const tab = (f, o) => { const s = f.svg(300, o.h || 98), ts = [0, 1, 2, 3].map((i) => i * o.dt), rows = [["t (s)"].concat(ts.map((t) => f.n(t)))].concat(o.rows.map((r) => [r.ad].concat(ts.map((t) => f.n(r.x0 + r.v * t)))));
+      s.add(f.table(20, 18, [62, 54, 54, 54, 54].slice(0, 5), 28, rows)); if (o.alt) s.add(f.text(150, (o.h || 98) - 12, o.alt, { cls: "mut", halo: true })); return s; };
+    QB.add({
+      id: "fiz9-hareket-konum-tablo-kolay", subject: "fizik", topic: "hareket", grade: 9, level: 1,
+      aile: "hareket-konum-tablo",
+      unit: "m/s", decimals: 0,
+      steps: X((w) => [
+        w("Eşit zaman aralıklarında konum eşit miktarda değişiyorsa sürat sabittir: v = Δx / Δt (herhangi iki sütun alınabilir). Konum azalıyorsa hareket ters yöndedir; sürat büyüklüğü yine |Δx| / Δt'dir. Sonraki konum x = x₀ + v·t, ulaşma zamanı t = (x − x₀) / v.",
+          "If the position changes by equal amounts in equal time intervals the speed is constant: v = Δx / Δt (any two columns will do). If the position decreases the motion is in the opposite direction; the speed is still the magnitude of Δx divided by Δt. Later position x = x₀ + v·t, time to reach a position t = (x − x₀) / v.",
+          "Ändert sich der Ort in gleichen Zeitintervallen um gleiche Beträge, ist die Geschwindigkeit konstant: v = Δx / Δt (zwei beliebige Spalten genügen). Nimmt der Ort ab, verläuft die Bewegung in Gegenrichtung; der Betrag ist weiterhin Δx durch Δt. Späterer Ort x = x₀ + v·t, Zeit bis zum Erreichen eines Ortes t = (x − x₀) / v."),
+        w("{if:kurgu == 1|Δx = {=x0+v*dt} − {x0} = {=v*dt} m, Δt = {dt} s; v = {=v*dt} / {dt} = {v} m/s.|{if:kurgu == 2|Her {dt} s'de konum {=v*dt} m azalıyor: sürat = {=v*dt} / {dt} = {v} m/s.|{if:kurgu == 3|Önce sürat: v = {=v*dt} / {dt} = {v} m/s. Sonra x({T}) = {x0} + {v} · {T} = {xT} m.|{if:kurgu == 4|Önce sürat: v = {=v*dt} / {dt} = {v} m/s. Hedefe kalan yol {X} − {x0} = {=X-x0} m; t = {=X-x0} / {v} = {t} s.|Hızlar: v_K = {=vK*dt} / {dt} = {vK} m/s, v_L = {=vL*dt} / {dt} = {vL} m/s; fark = {vL} − {vK} = {dv} m/s.}}}}",
+          "{if:kurgu == 1|Δx = {=x0+v*dt} − {x0} = {=v*dt} m, Δt = {dt} s; v = {=v*dt} / {dt} = {v} m/s.|{if:kurgu == 2|The position decreases by {=v*dt} m every {dt} s: speed = {=v*dt} / {dt} = {v} m/s.|{if:kurgu == 3|First the speed: v = {=v*dt} / {dt} = {v} m/s. Then x({T}) = {x0} + {v} · {T} = {xT} m.|{if:kurgu == 4|First the speed: v = {=v*dt} / {dt} = {v} m/s. Distance still to go {X} − {x0} = {=X-x0} m; t = {=X-x0} / {v} = {t} s.|Speeds: v_K = {=vK*dt} / {dt} = {vK} m/s, v_L = {=vL*dt} / {dt} = {vL} m/s; difference = {vL} − {vK} = {dv} m/s.}}}}",
+          "{if:kurgu == 1|Δx = {=x0+v*dt} − {x0} = {=v*dt} m, Δt = {dt} s; v = {=v*dt} / {dt} = {v} m/s.|{if:kurgu == 2|Der Ort nimmt alle {dt} s um {=v*dt} m ab: Geschwindigkeitsbetrag = {=v*dt} / {dt} = {v} m/s.|{if:kurgu == 3|Zuerst die Geschwindigkeit: v = {=v*dt} / {dt} = {v} m/s. Dann x({T}) = {x0} + {v} · {T} = {xT} m.|{if:kurgu == 4|Zuerst die Geschwindigkeit: v = {=v*dt} / {dt} = {v} m/s. Restweg {X} − {x0} = {=X-x0} m; t = {=X-x0} / {v} = {t} s.|Geschwindigkeiten: v_K = {=vK*dt} / {dt} = {vK} m/s, v_L = {=vL*dt} / {dt} = {vL} m/s; Unterschied = {vL} − {vK} = {dv} m/s.}}}}"),
+        w("(Sık hatalar: son konumu son zamana bölmek (başlangıç konumu sıfır değilse yanlış); konumları toplamak; tablodaki aralığı 1 s sanmak.)", "(Common mistakes: dividing the last position by the last time (wrong unless the start is at zero); adding positions; assuming the interval is 1 s.)", "(Häufige Fehler: den letzten Ort durch die letzte Zeit teilen (falsch, wenn der Start nicht bei null liegt); Orte addieren; das Intervall für 1 s halten.)"),
+      ]),
+      scenarios: [
+        { // k1 kaykaycı: konum artıyor, sürat
+          vars: { x0: { values: [5, 10, 20] }, v: { values: [2, 3, 4, 5, 6, 8] }, dt: { values: [1, 2, 3] } },
+          where: DW("v", ["(x0 + 3 * v * dt) / (3 * dt)", "v * dt", "3 * v * dt", "x0 + v"], []),
+          unit: "m/s", decimals: 0, answer: "v", distractors: ["(x0 + 3 * v * dt) / (3 * dt)", "v * dt", "3 * v * dt", "x0 + v"],
+          figure: (v, f) => tab(f, { dt: v.dt, rows: [{ ad: "x (m)", x0: v.x0, v: v.v }], alt: FC(f, "kaykaycı, düz yol", "skateboarder, straight path", "Skateboarder, gerader Weg") }),
+          text: X((w) => w("Düz bir yolda sabit süratle ilerleyen bir kaykaycının, eşit aralıklarla alınan konum ölçümleri tabloda verilmiştir. Kaykaycının sürati kaç m/s'dir?",
+            "The position measurements of a skateboarder moving along a straight path at constant speed, taken at equal intervals, are given in the table. What is the skateboarder's speed, in m/s?",
+            "Die in gleichen Abständen gemessenen Orte eines Skateboarders, der mit konstanter Geschwindigkeit auf einem geraden Weg fährt, stehen in der Tabelle. Wie groß ist seine Geschwindigkeit in m/s?")),
+        },
+        { // k2 azalan konum: kamyon geri geri
+          vars: { x0: { values: [40, 60, 80, 100] }, v: { values: [2, 3, 4, 5, 6, 8] }, dt: { values: [2, 3, 4] }, xs: "x0 - 3 * v * dt" },
+          where: DW("v", ["x0 / (3 * dt)", "xs / (3 * dt)", "v * dt", "3 * v * dt"], ["xs >= 1"]),
+          unit: "m/s", decimals: 0, answer: "v", distractors: ["x0 / (3 * dt)", "xs / (3 * dt)", "v * dt", "3 * v * dt"],
+          figure: (v, f) => tab(f, { dt: v.dt, rows: [{ ad: "x (m)", x0: v.x0, v: -v.v }], alt: FC(f, "kamyon, kilometre taşına göre konum", "lorry, position measured from a marker", "Lkw, Ort gemessen von einer Markierung") }),
+          text: X((w) => w("Düz bir yolda bir sabitleme noktasından ölçülen bir kamyonun konumu, eşit zaman aralıklarında tabloda verilmiştir. Kamyonun konumu azalmaktadır. Kamyonun sürati kaç m/s'dir?",
+            "The position of a lorry on a straight road, measured from a fixed point at equal time intervals, is given in the table. The position is decreasing. What is the lorry's speed, in m/s?",
+            "Der von einem festen Punkt gemessene Ort eines Lkw auf einer geraden Straße steht in gleichen Zeitabständen in der Tabelle. Der Ort nimmt ab. Wie groß ist die Geschwindigkeit des Lkw in m/s?")),
+        },
+        { // k3 koşucu: tablodan sürat, sonra ileri zaman
+          vars: { x0: { values: [10, 20, 30] }, v: { values: [2, 3, 4, 5, 6] }, dt: { values: [2, 3, 4] }, T: { values: [12, 15, 20, 24] }, xT: "x0 + v * T", xl: "x0 + 3 * v * dt" },
+          where: DW("xT", ["v * T", "xl + T", "xl * T / (3 * dt)", "x0 + T"], ["T > 3 * dt + 2", "abs(xl * T / (3 * dt) - round(xl * T / (3 * dt))) < 0.000001"]),
+          unit: "m", decimals: 0, answer: "xT", distractors: ["v * T", "xl + T", "xl * T / (3 * dt)", "x0 + T"],
+          figure: (v, f) => tab(f, { dt: v.dt, rows: [{ ad: "x (m)", x0: v.x0, v: v.v }], alt: FC(f, "koşucu, ilk ölçümler", "runner, first measurements", "Läufer, erste Messungen") }),
+          text: X((w) => w("Bir koşucu düz bir pistte sabit süratle koşuyor; ilk saniyelerdeki konum ölçümleri tabloda verilmiştir. Koşucu aynı süratle koşmaya devam ederse t = {T} s anında konumu kaç m olur?",
+            "A runner runs along a straight track at constant speed; the position measurements of the first seconds are in the table. If the runner keeps the same speed, what is the position, in m, at t = {T} s?",
+            "Ein Läufer läuft mit konstanter Geschwindigkeit auf einer geraden Bahn; die Ortsmessungen der ersten Sekunden stehen in der Tabelle. Behält er die Geschwindigkeit bei, wie groß ist sein Ort in m zur Zeit t = {T} s?")),
+        },
+        { // k4 bisikletli: hedefe varış zamanı
+          vars: { x0: { values: [10, 20, 30] }, v: { values: [2, 3, 4, 5, 6] }, dt: { values: [2, 3, 4] }, Tn: { values: [10, 12, 15, 20, 25, 30] }, X: "x0 + v * Tn", t: "Tn" },
+          where: DW("t", ["X / v", "(X - x0) * v", "X - x0", "(X + x0) / v"], ["Tn > 3 * dt"]),
+          unit: "s", decimals: 0, answer: "t", distractors: ["X / v", "(X - x0) * v", "X - x0", "(X + x0) / v"],
+          figure: (v, f) => tab(f, { dt: v.dt, rows: [{ ad: "x (m)", x0: v.x0, v: v.v }], alt: "x = " + v.X + " m ?" }),
+          text: X((w) => w("Düz bir bisiklet yolunda sabit süratle giden bir bisikletlinin konum ölçümleri tabloda verilmiştir. Bisikletli, referans noktasından {X} m uzaktaki tabelaya kaç saniye sonra ulaşır? (Zaman, tablodaki t = 0 anından itibaren ölçülür.)",
+            "The position measurements of a cyclist riding along a straight cycle path at constant speed are in the table. How many seconds after t = 0 in the table does the cyclist reach the sign {X} m from the reference point?",
+            "Die Ortsmessungen eines Radfahrers, der mit konstanter Geschwindigkeit auf einem geraden Radweg fährt, stehen in der Tabelle. Wie viele Sekunden nach t = 0 der Tabelle erreicht der Radfahrer das {X} m vom Bezugspunkt entfernte Schild?")),
+        },
+        { // k5 iki araç: sürat farkı
+          vars: { xK0: { values: [0, 10, 20] }, xL0: { values: [5, 15, 30] }, vK: { values: [2, 3, 4, 5] }, dv: { values: [1, 2, 3, 4, 5, 6] }, dt: { values: [1, 2, 3] }, vL: "vK + dv" },
+          where: DW("dv", ["vL + vK", "vL * dt", "xL0 - xK0", "vL / vK"], []),
+          unit: "m/s", decimals: 0, answer: "dv", distractors: ["vL + vK", "vL * dt", "xL0 - xK0", "vL / vK"],
+          figure: (v, f) => tab(f, { dt: v.dt, h: 128, rows: [{ ad: "K, x (m)", x0: v.xK0, v: v.vK }, { ad: "L, x (m)", x0: v.xL0, v: v.vL }], alt: FC(f, "iki araç, aynı yolda", "two vehicles on the same road", "zwei Fahrzeuge auf derselben Straße") }),
+          text: X((w) => w("Aynı düz yolda, sabit süratlerle giden K ve L araçlarının eşit zaman aralıklarında ölçülen konumları tabloda verilmiştir. L aracı K'dan kaç m/s daha süratlidir?",
+            "The positions of vehicles K and L, travelling on the same straight road at constant speeds and measured at equal time intervals, are in the table. By how many m/s is L faster than K?",
+            "Die in gleichen Zeitabständen gemessenen Orte der Fahrzeuge K und L, die auf derselben geraden Straße mit konstanten Geschwindigkeiten fahren, stehen in der Tabelle. Um wie viele m/s ist L schneller als K?")),
+        },
+      ],
+    });
+  }
+
 
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

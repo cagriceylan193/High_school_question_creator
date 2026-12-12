@@ -136,4 +136,16 @@ S["fiz9-hareket-konum-zaman-grafik-kolay"] = (s) => {
   const f = parcali([[0, s.x0], [s.t1, s.x1], [s.T, s.x0 + (s.x1 - s.x0) / s.t1 * s.T]]); return f(s.T); // doğrusal uzatma
 };
 
+// ---- 9 hareket: konum tablosu — tablodaki konumları (satırları) yeniden üretip ardışık farkların ortalamasından sürat bulur ----
+const sutunlar = (x0, v, dt) => [0, 1, 2, 3].map((i) => x0 + v * i * dt);
+const ortFark = (xs, dt) => { let t = 0; for (let i = 1; i < xs.length; i++) t += Math.abs(xs[i] - xs[i - 1]) / dt; return t / (xs.length - 1); };
+S["fiz9-hareket-konum-tablo-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ortFark(sutunlar(s.x0, s.v, s.dt), s.dt);
+  if (k === 2) return ortFark(sutunlar(s.x0, -s.v, s.dt), s.dt);
+  if (k === 3) { const v = ortFark(sutunlar(s.x0, s.v, s.dt), s.dt); let x = s.x0; for (let t = 0; t < s.T; t++) x += v; return x; }   // saniye saniye ilerle
+  if (k === 4) { const v = ortFark(sutunlar(s.x0, s.v, s.dt), s.dt); let x = s.x0, t = 0; while (x < s.X - 1e-9) { x += v; t += 1; } return t; }
+  return ortFark(sutunlar(s.xL0, s.vL, s.dt), s.dt) - ortFark(sutunlar(s.xK0, s.vK, s.dt), s.dt);
+};
+
 module.exports = S;
