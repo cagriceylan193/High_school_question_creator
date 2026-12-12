@@ -82,4 +82,28 @@ S["fiz11-manyetizma-faraday-ortalama-emk"] = (s) => {
   const slope = ((s.F1 + s.dF) / 1000 - s.F1 / 1000) / s.T; return Math.abs(s.N * slope);
 };
 
+// açılı kuvvetler: iki kuvvet vektörünü açıkça topla, a = |ΣF|/m, konumu adım adım izle (durgun hâlden)
+S["fiz11-vektor-aci-kuvvet-yer-degistirme"] = (s) => {
+  const ac = { 1: [30, -30], 2: [150, 30], 3: [150, 90], 4: [100, 220], 5: [60, 120] }[s.kurgu];
+  const top = topla([s.fa, s.fb].map((q, i) => [q * Math.cos(ac[i] * D), q * Math.sin(ac[i] * D)]));
+  const a = boy(top) / s.m; let v = 0, x = 0; const dt = 1e-4, n = Math.round(s.t / dt);
+  for (let i = 0; i < n; i++) { x += (v + a * dt / 2) * dt; v += a * dt; }
+  return x;
+};
+
+// ortalama hız: konum vektörü (yönlere göre) / toplam süre
+S["fiz11-vektor-ortalama-hiz-vektoru"] = (s) => {
+  const yon = { 1: [[1, 0], [0, 1]], 2: [[0, 1], [-1, 0]], 3: [[-1, 0], [0, -1]], 4: [[0, -1], [1, 0]], 5: [[1, 0], [0, -1]] }[s.kurgu];
+  const r = topla([[yon[0][0] * s.v1 * s.t1, yon[0][1] * s.v1 * s.t1], [yon[1][0] * s.v2 * s.t2, yon[1][1] * s.v2 * s.t2]]);
+  return boy(r) / (s.t1 + s.t2);
+};
+
+// dengeleyen dördüncü kuvvet: üç kuvvetin vektör toplamının büyüklüğü (açılar 3-4-5 birim vektörleriyle)
+S["fiz11-vektor-dorduncu-kuvvet-denge"] = (s) => {
+  const U = { 1: [[1, 0], [4, 3], [0, -1]], 2: [[0, 1], [-1, 0], [3, -4]], 3: [[-4, 3], [3, 4], [0, -1]], 4: [[1, 0], [-3, 4], [-4, -3]], 5: [[0, 1], [4, -3], [-1, 0]] }[s.kurgu];
+  const bil = (u, m) => { const n = Math.hypot(u[0], u[1]); return [m * u[0] / n, m * u[1] / n]; };
+  const t = topla([bil(U[0], s.m1), bil(U[1], s.m2), bil(U[2], s.m3)]);
+  return boy([-t[0], -t[1]]);
+};
+
 module.exports = S;
