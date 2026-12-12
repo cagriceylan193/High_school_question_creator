@@ -113,4 +113,15 @@ S["fiz9-isi-sicaklik-olcegi-kolay"] = (s) => {
   const t = ters(olcek(s.a1, s.b1), s.x), o2 = olcek(s.a2, s.b2); return o2.kes + o2.egim * t; // °Y
 };
 
+// ---- 9 hareket: sabit sürat — zaman adımlı (saniye saniye / dakika dakika) konum ilerletme benzetimi ----
+const ilerle = (vMs, tSn) => { let x = 0; const dt = 0.5; for (let t = 0; t < tSn - 1e-9; t += dt) x += vMs * dt; return x; }; // m
+S["fiz9-hareket-sabit-surat-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ilerle(s.v * 1000 / 3600, s.t);                              // m
+  if (k === 2) { let v = 0.1; while (ilerle(v, s.t) < s.x - 1e-6) v += 0.01; return Math.round(v * 100) / 100; } // m/s (hız tarayarak)
+  if (k === 3) { let t = 0; while (ilerle(s.v * 1000 / 3600, t * 60) < s.x * 1000 - 1e-6) t += 1; return t; }      // dk (dakika dakika)
+  if (k === 4) { let v = 1; while (ilerle(v / 3.6, s.t) < 400 - 1e-6) v += 0.1; return Math.round(v * 10) / 10; }  // km/h
+  return ilerle(s.v * 1000 / 3600, s.t * 60) / 1000;                                // km
+};
+
 module.exports = S;

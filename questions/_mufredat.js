@@ -830,4 +830,5 @@ QB.curriculum({
   "fiz9-isi-ozisi-q-kolay": 9,  // FİZ.9.4.2 ısı, öz ısı, ısı sığası ve sıcaklık farkı
   "fiz9-isi-hal-degisimi-q-kolay": 9,  // FİZ.9.4.3 hâl değiştirme ısısı
   "fiz9-isi-sicaklik-olcegi-kolay": 9,  // FİZ.9.4.1 sıcaklık ölçekleri (ısı ve sıcaklık)
+  "fiz9-hareket-sabit-surat-kolay": 9,  // FİZ.9.2.6 sürat, yol, süre (sabit sürat)
 });

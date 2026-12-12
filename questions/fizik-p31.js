@@ -607,6 +607,69 @@
     });
   }
 
+  // ---------- Aile "hareket-sabit-surat" (kolay): sabit sürat — x = v·t, birim dönüşümü (1 m/s = 3,6 km/h) ----------
+  QB.add({
+    id: "fiz9-hareket-sabit-surat-kolay", subject: "fizik", topic: "hareket", grade: 9, level: 1,
+    aile: "hareket-sabit-surat",
+    unit: "m", decimals: 0,
+    steps: X((w) => [
+      w("Sabit süratle giden cisim için v = x / t, x = v·t ve t = x / v'dir. Birimleri uyumlu yap: 1 m/s = 3,6 km/h, 1 h = 60 dk = 3600 s.",
+        "For a body moving at constant speed v = x / t, x = v·t and t = x / v. Make the units consistent: 1 m/s = 3.6 km/h, 1 h = 60 min = 3600 s.",
+        "Für einen Körper mit konstanter Geschwindigkeit gilt v = x / t, x = v·t und t = x / v. Einheiten angleichen: 1 m/s = 3,6 km/h, 1 h = 60 min = 3600 s."),
+      w("{if:kurgu == 1|{v} km/h = {=v/3.6:0} m/s; x = v·t = {=v/3.6:0} · {t} = {x} m.|{if:kurgu == 2|v = x / t = {x} / {t} = {v:2} m/s.|{if:kurgu == 3|t = x / v = {x} / {v} = {=x/v:2} h = {tm} dk.|{if:kurgu == 4|v = 400 m / {t} s = {=400/t:2} m/s = {=400/t:2} · 3,6 = {vk:1} km/h.|x = v·t = {v} · {=t/60:2} h = {x} km.}}}}",
+        "{if:kurgu == 1|{v} km/h = {=v/3.6:0} m/s; x = v·t = {=v/3.6:0} · {t} = {x} m.|{if:kurgu == 2|v = x / t = {x} / {t} = {v:2} m/s.|{if:kurgu == 3|t = x / v = {x} / {v} = {=x/v:2} h = {tm} min.|{if:kurgu == 4|v = 400 m / {t} s = {=400/t:2} m/s = {=400/t:2} · 3.6 = {vk:1} km/h.|x = v·t = {v} · {=t/60:2} h = {x} km.}}}}",
+        "{if:kurgu == 1|{v} km/h = {=v/3.6:0} m/s; x = v·t = {=v/3.6:0} · {t} = {x} m.|{if:kurgu == 2|v = x / t = {x} / {t} = {v:2} m/s.|{if:kurgu == 3|t = x / v = {x} / {v} = {=x/v:2} h = {tm} min.|{if:kurgu == 4|v = 400 m / {t} s = {=400/t:2} m/s = {=400/t:2} · 3.6 = {vk:1} km/h.|x = v·t = {v} · {=t/60:2} h = {x} km.}}}}"),
+      w("(Sık hatalar: km/h'yi m/s'ye çevirmeden saniyeyle çarpmak; dakikayı saate çevirmemek; bölme yerine çarpmak.)", "(Common mistakes: multiplying km/h by seconds without converting; not converting minutes to hours; multiplying instead of dividing.)", "(Häufige Fehler: km/h ohne Umrechnung mit Sekunden multiplizieren; Minuten nicht in Stunden umrechnen; multiplizieren statt dividieren.)"),
+    ]),
+    scenarios: [
+      { // k1 otomobil: km/h tabelası → yol (m)
+        vars: { v: { values: [36, 54, 72, 90, 108] }, t: { values: [10, 15, 20, 30] }, x: "v / 3.6 * t" },
+        where: DW("x", ["v * t", "v / 3.6", "v * t / 10", "x / 3.6"], ["abs(x - round(x)) < 0.000001"]),
+        unit: "m", decimals: 0, answer: "x", distractors: ["v * t", "v / 3.6", "v * t / 10", "x / 3.6"],
+        figure: (v, f) => { const s = f.svg(300, 150); s.add(f.ground(16, 284, 100), f.car(40, 98, 60), f.arrow(110, 80, 160, 80, "acc"), f.text(70, 52, v.v + " km/h", { halo: true }), f.text(200, 68, "t = " + v.t + " s", { halo: true }), f.dimH(70, 250, 122, "x = ?", true), f.dashed(70, 100, 70, 118), f.dashed(250, 100, 250, 118)); return s; },
+        text: X((w) => w("Bir otomobil, düz bir yolda hız göstergesi {v} km/h'i gösterecek biçimde sabit süratle gidiyor. Araç bu süratle {t} s boyunca hareket ederse kaç m yol alır?",
+          "A car travels along a straight road at a constant speed, its speedometer reading {v} km/h. How many metres does it cover in {t} s at this speed?",
+          "Ein Auto fährt auf einer geraden Straße mit konstanter Geschwindigkeit; der Tacho zeigt {v} km/h an. Wie viele Meter legt es bei dieser Geschwindigkeit in {t} s zurück?")),
+      },
+      { // k2 açık denizde yüzücü: sürat (m/s)
+        vars: { x: { values: [100, 200, 400, 600, 800, 1200] }, v: { values: [1, 1.2, 1.25, 1.5, 1.6, 2] }, t: "x / v" },
+        where: DW("v", ["x * t", "x / (t + 60)", "v * 3.6", "x / (t * 60)"], ["abs(t - round(t)) < 0.000001", "t <= 1000"]),
+        unit: "m/s", decimals: 2, answer: "v", distractors: ["x * t", "x / (t + 60)", "v * 3.6", "x / (t * 60)"],
+        figure: (v, f) => { const s = f.svg(300, 140); s.add(f.wave(16, 70, 40, 3, 268), f.dot(40, 70, 5), f.dot(260, 70, 5), f.text(40, 52, FC(f, "şamandıra A", "buoy A", "Boje A"), { size: 11, halo: true }), f.text(260, 52, FC(f, "şamandıra B", "buoy B", "Boje B"), { size: 11, halo: true }), f.dimH(40, 260, 100, "x = " + v.x + " m", true), f.text(150, 24, "t = " + v.t + " s", { halo: true })); return s; },
+        text: X((w) => w("Açık denizde, aralarında {x} m bulunan iki şamandıra arasında bir yüzücü sabit süratle yüzüyor ve A şamandırasından B şamandırasına {t} s'de ulaşıyor. Yüzücünün sürati kaç m/s'dir?",
+          "In open water a swimmer swims at constant speed between two buoys {x} m apart, reaching buoy B from buoy A in {t} s. What is the swimmer's speed, in m/s?",
+          "Im offenen Wasser schwimmt ein Schwimmer mit konstanter Geschwindigkeit zwischen zwei {x} m voneinander entfernten Bojen und erreicht Boje B von Boje A aus in {t} s. Wie groß ist seine Geschwindigkeit in m/s?")),
+      },
+      { // k3 tren: yol ve sürat verilmiş → süre (dk)
+        vars: { x: { values: [60, 90, 120, 150, 180, 240, 300] }, v: { values: [60, 80, 90, 100, 120] }, tm: "60 * x / v" },
+        where: DW("tm", ["x / v", "x / v * 100", "60 * v / x", "x * v / 60"], ["abs(tm - round(tm)) < 0.000001", "tm >= 20", "tm <= 300"]),
+        unit: "dk", decimals: 0, answer: "tm", distractors: ["x / v", "x / v * 100", "60 * v / x", "x * v / 60"],
+        figure: (v, f) => { const s = f.svg(330, 150); s.add(f.line(16, 98, 314, 98), f.nesne("wagon", 70, 64, 52, 34, ""), f.nesne("wagon", 128, 64, 52, 34, ""), f.nesne("wagon", 186, 64, 52, 34, ""), f.arrow(250, 80, 296, 80, "acc"), f.text(150, 40, "v = " + v.v + " km/h", { halo: true }), f.dimH(30, 300, 126, "x = " + v.x + " km", true)); return s; },
+        text: X((w) => w("Bir yolcu treni, iki şehir arasındaki {x} km'lik düz hatta sabit {v} km/h süratle gidiyor. Tren bu yolu kaç dakikada alır?",
+          "A passenger train travels the straight {x} km line between two cities at a constant {v} km/h. In how many minutes does it cover this distance?",
+          "Ein Personenzug fährt auf der geraden {x} km langen Strecke zwischen zwei Städten mit konstant {v} km/h. In wie vielen Minuten legt er diese Strecke zurück?")),
+      },
+      { // k4 atletizm pisti: tur süresi → sürat (km/h)
+        vars: { t: { values: [40, 50, 60, 80, 100, 120, 160] }, vk: "400 / t * 3.6" },
+        where: DW("vk", ["400 / t", "400 * t / 3.6", "vk * 3.6", "vk / 60"], [ex("vk", 1), "vk >= 8", "vk <= 40"]),
+        unit: "km/h", decimals: 1, answer: "vk", distractors: ["400 / t", "400 * t / 3.6", "vk * 3.6", "vk / 60"],
+        figure: (v, f) => { const s = f.svg(300, 150); s.add(f.rect(60, 28, 180, 84, "ghost", 42), f.dot(150, 28, 4), f.text(150, 14, FC(f, "başlangıç", "start", "Start"), { size: 11, halo: true }), f.text(150, 62, "t = " + v.t + " s", { halo: true }), f.text(150, 86, FC(f, "1 tur = 400 m", "1 lap = 400 m", "1 Runde = 400 m"), { size: 12, cls: "mut", halo: true }), f.arrow(222, 40, 238, 62, "acc", 8)); return s; },
+        text: X((w) => w("400 m'lik bir atletizm pistinde bir sporcu tam bir turu, sabit süratle {t} s'de koşuyor. Sporcunun sürati kaç km/h'tir?",
+          "On a 400 m athletics track an athlete runs one complete lap at constant speed in {t} s. What is the athlete's speed, in km/h?",
+          "Auf einer 400-m-Laufbahn läuft eine Sportlerin eine volle Runde mit konstanter Geschwindigkeit in {t} s. Wie groß ist ihre Geschwindigkeit in km/h?")),
+      },
+      { // k5 uçak: sürat (km/h) ve süre (dk) → yol (km)
+        vars: { v: { values: [600, 720, 800, 900] }, t: { values: [30, 45, 60, 75, 90, 120] }, x: "v * t / 60" },
+        where: DW("x", ["v * t", "v / t", "v * t / 3.6", "x / 60"], ["abs(x - round(x)) < 0.000001"]),
+        unit: "km", decimals: 0, answer: "x", distractors: ["v * t", "v / t", "v * t / 3.6", "x / 60"],
+        figure: (v, f) => { const s = f.svg(300, 140); s.add(f.dot(40, 96, 4), f.dot(260, 96, 4), f.text(40, 114, "A", { halo: true }), f.text(260, 114, "B", { halo: true }), f.path("M40,96 C100,40 200,40 260,96", "dash"), f.poly([[150, 52], [134, 58], [134, 46]], "obj"), f.text(150, 28, "v = " + v.v + " km/h", { halo: true }), f.text(150, 128, "t = " + v.t + " " + FC(f, "dk", "min", "min"), { halo: true })); return s; },
+        text: X((w) => w("Bir uçak, A ve B şehirleri arasında {v} km/h'lik sabit yer sürati ile uçarak yolculuğu {t} dakikada tamamlıyor. İki şehir arasındaki uçuş yolu kaç km'dir?",
+          "An aeroplane flies between cities A and B at a constant ground speed of {v} km/h and completes the trip in {t} minutes. How long, in km, is the flight path between the two cities?",
+          "Ein Flugzeug fliegt zwischen den Städten A und B mit konstanter Bodengeschwindigkeit von {v} km/h und braucht für die Strecke {t} Minuten. Wie lang ist der Flugweg zwischen den beiden Städten in km?")),
+      },
+    ],
+  });
+
 
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
