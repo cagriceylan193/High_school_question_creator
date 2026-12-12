@@ -363,4 +363,121 @@
     });
     QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
   }
+
+  // ---------- ISKELET fiz10-manyetizma-halka-merkez-zor (aile-19, Muzaffer-A19): akım halkasının merkezindeki manyetik alan (B = μ₀·N·I / 2R; iki adım) ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    // Halka çizimi: merkez (cx, cy), yarıçap r; yon = 1 (saat yönü) ya da −1; cls ok sınıfı
+    const halka = (f, cx, cy, r, yon, cls) => f.circle(cx, cy, r, "ghost") + f.arrow(cx - 9 * yon, cy - r, cx + 9 * yon, cy - r, cls || "ln", 7);
+    QB.add({
+      id: "fiz10-manyetizma-halka-merkez-zor", subject: "fizik", topic: "manyetizma", grade: 10, level: 3,
+      aile: "manyetizma-halka", unit: "μT", decimals: 1,
+      scenarios: [
+        { // k1 eş merkezli iki halka, zıt yönlü akımlar → merkezdeki bileşke alan
+          vars: { s: S, R1: "pick(s, 10, 10, 15, 12, 5)", I1: "pick(s, 4, 3, 5, 3, 2)", R2: "pick(s, 20, 15, 30, 30, 10)", I2: "pick(s, 2, 3, 2, 2, 2)", B: "60 * (I1 / R1 - I2 / R2)", d1: "60 * (I1 / R1 + I2 / R2)", d2: "60 * I1 / R1", d3: "B / 2", d4: "2 * B" },
+          where: [isInt("B", 1), ...dist(["B", "d1", "d2", "d3", "d4"], 1)],
+          answer: "B", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 170), k = 58 / v.R2, cx = 252, cy = 88;
+            s.add(halka(f, cx, cy, v.R2 * k, -1, "ln"), halka(f, cx, cy, v.R1 * k, 1, "acc"), f.dot(cx, cy, 3), f.text(cx + 10, cy + 12, "O", { size: 12 }),
+              f.text(6, 40, FC(f, "iç: saat yönünde", "inner: clockwise", "innen: im Uhrzeigersinn"), { a: "start", size: 11, cls: "mut" }), f.text(6, 56, "R₁ = " + f.$("R1") + " cm, I₁ = " + f.$("I1") + " A", { a: "start", size: 11 }),
+              f.text(6, 100, FC(f, "dış: saat yönünün tersine", "outer: counter-clockwise", "außen: gegen den Uhrzeigersinn"), { a: "start", size: 11, cls: "mut" }), f.text(6, 116, "R₂ = " + f.$("R2") + " cm, I₂ = " + f.$("I2") + " A", { a: "start", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Aynı düzlemde bulunan, ortak merkezli iki ince çembersel iletken halkadan iç halkanın yarıçapı R₁ = {R1} cm ve akımı I₁ = {I1} A (saat yönünde), dış halkanın yarıçapı R₂ = {R2} cm ve akımı I₂ = {I2} A (saat yönünün tersine)'dir. Ortak merkez O'daki manyetik alanın büyüklüğü kaç μT'dır? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3)",
+            "Two thin circular conducting rings lie in the same plane with a common centre. The inner ring has a radius of R₁ = {R1} cm and carries I₁ = {I1} A (clockwise); the outer ring has a radius of R₂ = {R2} cm and carries I₂ = {I2} A (counter-clockwise). What is the magnitude of the magnetic field at the common centre O, in μT? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3)",
+            "Zwei dünne kreisförmige Leiterringe liegen in derselben Ebene mit gemeinsamem Mittelpunkt. Der innere Ring hat den Radius R₁ = {R1} cm und führt I₁ = {I1} A (im Uhrzeigersinn); der äußere Ring hat den Radius R₂ = {R2} cm und führt I₂ = {I2} A (gegen den Uhrzeigersinn). Wie groß ist die Magnetfeldstärke im gemeinsamen Mittelpunkt O, in μT? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3)")),
+          steps: X((w) => [
+            w("Bir halkanın merkezindeki alan B = μ₀·I / (2R) = 2π·10⁻⁷·I / R = 6·10⁻⁷·I / R (π = 3). İç halka: B₁ = 6·10⁻⁷ · {I1} / {=R1/100:3} = {=60*I1/R1:2} μT; dış halka: B₂ = 6·10⁻⁷ · {I2} / {=R2/100:3} = {=60*I2/R2:2} μT.", "The field at the centre of a ring is B = μ₀·I / (2R) = 2π·10⁻⁷·I / R = 6·10⁻⁷·I / R (π = 3). Inner ring: B₁ = 6·10⁻⁷ · {I1} / {=R1/100:3} = {=60*I1/R1:2} μT; outer ring: B₂ = 6·10⁻⁷ · {I2} / {=R2/100:3} = {=60*I2/R2:2} μT.", "Das Feld im Mittelpunkt eines Rings ist B = μ₀·I / (2R) = 2π·10⁻⁷·I / R = 6·10⁻⁷·I / R (π = 3). Innerer Ring: B₁ = 6·10⁻⁷ · {I1} / {=R1/100:3} = {=60*I1/R1:2} μT; äußerer Ring: B₂ = 6·10⁻⁷ · {I2} / {=R2/100:3} = {=60*I2/R2:2} μT."),
+            w("Akımlar zıt yönlü olduğundan alanlar zıttır: B = B₁ − B₂ = {=60*I1/R1:2} − {=60*I2/R2:2} = {=60*(I1/R1-I2/R2):1} μT.", "The currents are opposite, so the fields are opposite: B = B₁ − B₂ = {=60*I1/R1:2} − {=60*I2/R2:2} = {=60*(I1/R1-I2/R2):1} μT.", "Die Ströme sind entgegengesetzt, also auch die Felder: B = B₁ − B₂ = {=60*I1/R1:2} − {=60*I2/R2:2} = {=60*(I1/R1-I2/R2):1} μT."),
+          ]),
+        },
+        { // k2 iç bobin N sarım, dış halka tek sarım: net alan sıfır → dış akım
+          vars: { s: S, R1: "pick(s, 10, 10, 15, 12, 5)", N: "pick(s, 2, 5, 3, 3, 2)", I1: "pick(s, 2, 1, 2, 2, 2)", R2: "pick(s, 15, 25, 20, 30, 15)", I2: "N * I1 * R2 / R1", d1: "I1 * R2 / R1", d2: "N * I1 * R1 / R2", d3: "N * I1", d4: "N * I1 * (R2 / R1) * (R2 / R1)" },
+          unit: "A", decimals: 1,
+          where: [isInt("I2", 1), ...dist(["I2", "d1", "d2", "d3", "d4"], 1)],
+          answer: "I2", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 170), k = 58 / v.R2, cx = 252, cy = 88;
+            s.add(halka(f, cx, cy, v.R2 * k, -1, "ln"));
+            for (let i = 0; i < v.N; i++) s.add(f.circle(cx, cy, v.R1 * k - 2.2 * i + 2.2 * (v.N - 1) / 2, "ghost"));
+            s.add(f.arrow(cx - 9, cy - v.R1 * k - 2.2 * (v.N - 1) / 2 - 1, cx + 9, cy - v.R1 * k - 2.2 * (v.N - 1) / 2 - 1, "acc", 7), f.dot(cx, cy, 3), f.text(cx + 3, cy + 9, "O", { size: 11 }),
+              f.text(6, 34, FC(f, "iç: ", "inner: ", "innen: ") + f.$("N") + FC(f, " sarım", " turns", " Windungen"), { a: "start", size: 11 }), f.text(6, 50, "R₁ = " + f.$("R1") + " cm, I₁ = " + f.$("I1") + " A", { a: "start", size: 11 }),
+              f.text(6, 96, FC(f, "dış: tek sarım", "outer: one turn", "außen: eine Windung"), { a: "start", size: 11 }), f.text(6, 112, "R₂ = " + f.$("R2") + " cm, I₂ = ?", { a: "start", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Aynı düzlemde ortak merkezli iki halkadan iç halka {N} sarımlı ince bir bobindir (yarıçapı R₁ = {R1} cm, akımı I₁ = {I1} A, saat yönünde); dış halka tek sarımlı olup yarıçapı R₂ = {R2} cm'dir ve saat yönünün tersine I₂ akımı taşır. Ortak merkezdeki bileşke manyetik alan sıfır olduğuna göre I₂ kaç A'dir?",
+            "Of two rings in the same plane with a common centre, the inner one is a thin coil of {N} turns (radius R₁ = {R1} cm, current I₁ = {I1} A, clockwise); the outer one has a single turn of radius R₂ = {R2} cm and carries a current I₂ counter-clockwise. If the resultant magnetic field at the common centre is zero, what is I₂, in A?",
+            "Von zwei Ringen in derselben Ebene mit gemeinsamem Mittelpunkt ist der innere eine dünne Spule mit {N} Windungen (Radius R₁ = {R1} cm, Strom I₁ = {I1} A, im Uhrzeigersinn); der äußere hat eine Windung mit dem Radius R₂ = {R2} cm und führt einen Strom I₂ gegen den Uhrzeigersinn. Ist das resultierende Magnetfeld im gemeinsamen Mittelpunkt null, wie groß ist I₂, in A?")),
+          steps: X((w) => [
+            w("Bobinin merkezindeki alan B₁ = N·6·10⁻⁷·I₁ / R₁ = {N} · 6·10⁻⁷ · {I1} / {=R1/100:3} = {=60*N*I1/R1:2} μT (π = 3).", "The field at the centre of the coil is B₁ = N·6·10⁻⁷·I₁ / R₁ = {N} · 6·10⁻⁷ · {I1} / {=R1/100:3} = {=60*N*I1/R1:2} μT (π = 3).", "Das Feld im Mittelpunkt der Spule ist B₁ = N·6·10⁻⁷·I₁ / R₁ = {N} · 6·10⁻⁷ · {I1} / {=R1/100:3} = {=60*N*I1/R1:2} μT (π = 3)."),
+            w("Akımlar zıt yönlü: B₂ = B₁ olmalı. 6·10⁻⁷ · I₂ / {=R2/100:3} = {=60*N*I1/R1:2}·10⁻⁶ ⇒ I₂ = {=N*I1*R2/R1:1} A.", "The currents are opposite, so B₂ = B₁ is required: 6·10⁻⁷ · I₂ / {=R2/100:3} = {=60*N*I1/R1:2}·10⁻⁶ ⇒ I₂ = {=N*I1*R2/R1:1} A.", "Die Ströme sind entgegengesetzt, also muss B₂ = B₁ sein: 6·10⁻⁷ · I₂ / {=R2/100:3} = {=60*N*I1/R1:2}·10⁻⁶ ⇒ I₂ = {=N*I1*R2/R1:1} A."),
+          ]),
+        },
+        { // k3 iki yarım çember (dolaşım zıt) → merkezde net alan
+          vars: { s: S, I: "pick(s, 4, 6, 5, 3, 8)", R1: "pick(s, 10, 10, 5, 6, 10)", R2: "pick(s, 25, 40, 20, 15, 50)", B: "30 * I * (1 / R1 - 1 / R2)", d1: "30 * I * (1 / R1 + 1 / R2)", d2: "60 * I * (1 / R1 - 1 / R2)", d3: "30 * I / R1", d4: "30 * I * (1 / R1 - 1 / R2) / 2" },
+          where: [isInt("B", 1), ...dist(["B", "d1", "d2", "d3", "d4"], 1)],
+          answer: "B", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 170), k = 78 / v.R2, cx = 170, cy = 110, r1 = v.R1 * k, r2 = v.R2 * k;
+            s.add(f.path(`M${cx - r2},${cy} A${r2},${r2} 0 0 1 ${cx + r2},${cy}`, "ln"), f.path(`M${cx - r1},${cy} A${r1},${r1} 0 0 1 ${cx + r1},${cy}`, "ln"), f.line(cx - r2, cy, cx - r1, cy, "ln"), f.line(cx + r1, cy, cx + r2, cy, "ln"),
+              f.arrow(cx - 8, cy - r2, cx + 8, cy - r2, "ln", 7), f.arrow(cx + 8, cy - r1, cx - 8, cy - r1, "acc", 7), f.dot(cx, cy, 3), f.text(cx + 10, cy + 12, "O", { size: 12 }),
+              f.text(6, 34, "R₁ = " + f.$("R1") + " cm", { a: "start", size: 11 }), f.text(6, 50, "R₂ = " + f.$("R2") + " cm", { a: "start", size: 11 }), f.text(6, 66, "I = " + f.$("I") + " A", { a: "start", size: 11 }), f.text(6, 140, FC(f, "tel iki yarım çember ve iki doğru parçasından oluşur", "the wire consists of two semicircles and two straight pieces", "der Draht besteht aus zwei Halbkreisen und zwei Geraden"), { a: "start", size: 10, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Şekildeki tel, ortak merkezli (O) iki yarım çemberden (yarıçaplar R₁ = {R1} cm ve R₂ = {R2} cm) ve bunları birleştiren iki doğru parçasından oluşan kapalı bir devredir; doğru parçalarının uzantısı O noktasından geçer. Devreden I = {I} A akım geçerken dış yarım çemberde saat yönünde, iç yarım çemberde saat yönünün tersine dolaşılır. O noktasındaki manyetik alanın büyüklüğü kaç μT'dır? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3; doğru parçaları O'da alan oluşturmaz.)",
+            "The wire in the figure is a closed circuit made of two concentric semicircles (centre O, radii R₁ = {R1} cm and R₂ = {R2} cm) and two straight pieces joining them; the straight pieces lie on a line through O. While the current I = {I} A flows, it runs clockwise along the outer semicircle and counter-clockwise along the inner one. What is the magnitude of the magnetic field at O, in μT? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3; the straight pieces produce no field at O.)",
+            "Der Draht in der Abbildung ist ein geschlossener Stromkreis aus zwei konzentrischen Halbkreisen (Mittelpunkt O, Radien R₁ = {R1} cm und R₂ = {R2} cm) und zwei Geraden, die sie verbinden; die Geraden liegen auf einer Linie durch O. Bei einem Strom von I = {I} A wird der äußere Halbkreis im Uhrzeigersinn, der innere gegen den Uhrzeigersinn durchlaufen. Wie groß ist die Magnetfeldstärke in O, in μT? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3; die Geraden erzeugen in O kein Feld.)")),
+          steps: X((w) => [
+            w("Yarım çember, tam halkanın alanının yarısını verir: B = μ₀·I / (4R) = 3·10⁻⁷·I / R. İç: B₁ = 3·10⁻⁷ · {I} / {=R1/100:3} = {=30*I/R1:2} μT; dış: B₂ = 3·10⁻⁷ · {I} / {=R2/100:3} = {=30*I/R2:2} μT.", "A semicircle gives half the field of a full ring: B = μ₀·I / (4R) = 3·10⁻⁷·I / R. Inner: B₁ = 3·10⁻⁷ · {I} / {=R1/100:3} = {=30*I/R1:2} μT; outer: B₂ = 3·10⁻⁷ · {I} / {=R2/100:3} = {=30*I/R2:2} μT.", "Ein Halbkreis liefert das halbe Feld eines ganzen Rings: B = μ₀·I / (4R) = 3·10⁻⁷·I / R. Innen: B₁ = 3·10⁻⁷ · {I} / {=R1/100:3} = {=30*I/R1:2} μT; außen: B₂ = 3·10⁻⁷ · {I} / {=R2/100:3} = {=30*I/R2:2} μT."),
+            w("Dolaşım yönleri zıt olduğundan alanlar zıttır: B = B₁ − B₂ = {=30*I/R1:2} − {=30*I/R2:2} = {=30*I*(1/R1-1/R2):1} μT.", "The senses of circulation are opposite, so the fields are opposite: B = B₁ − B₂ = {=30*I/R1:2} − {=30*I/R2:2} = {=30*I*(1/R1-1/R2):1} μT.", "Die Umlaufsinne sind entgegengesetzt, also auch die Felder: B = B₁ − B₂ = {=30*I/R1:2} − {=30*I/R2:2} = {=30*I*(1/R1-1/R2):1} μT."),
+          ]),
+        },
+        { // k4 aynı tel, tek halka B0 → N sarımlı küçük halka
+          vars: { s: S, B0: "pick(s, 5, 4, 6, 3, 2)", N: "pick(s, 2, 3, 4, 5, 2)", B: "N * N * B0", d1: "N * B0", d2: "B0 / N", d3: "N * (N + 1) * B0", d4: "N * N * N * B0" },
+          where: [isInt("B", 1), ...dist(["B", "d1", "d2", "d3", "d4"], 1)],
+          answer: "B", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 170), R = 52, r = R / v.N;
+            s.add(f.circle(78, 86, R, "ghost"), f.arrow(70, 86 - R, 86, 86 - R, "acc", 7), f.dot(78, 86, 3), f.text(78, 160, "B₀ = " + f.$("B0") + " μT", { size: 12 }), f.text(78, 14, FC(f, "tek halka", "single ring", "ein Ring"), { cls: "mut", size: 11 }),
+              f.arrow(150, 86, 190, 86, "ln", 8), f.text(170, 74, FC(f, "aynı tel", "same wire", "gleicher Draht"), { size: 11, cls: "mut" }));
+            for (let i = 0; i < v.N; i++) s.add(f.circle(250, 86, r + 1.8 * i - 1.8 * (v.N - 1) / 2, "ghost"));
+            s.add(f.arrow(242, 86 - r - 1.8 * (v.N - 1) / 2 - 1, 258, 86 - r - 1.8 * (v.N - 1) / 2 - 1, "acc", 6), f.dot(250, 86, 3), f.text(250, 160, "B = ?", { size: 12, cls: "b" }), f.text(250, 14, f.$("N") + FC(f, " sarımlı halka", "-turn ring", "-Windungs-Ring"), { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("İnce bir tel, yarıçapı R olan tek bir halka biçiminde bükülüp içinden I akımı geçirildiğinde halkanın merkezinde B₀ = {B0} μT'lık manyetik alan oluşuyor. Aynı tel, tamamı kullanılarak ve üst üste binen sarımlar eş merkezli olacak biçimde {N} sarımlı küçük bir halka hâline getiriliyor ve aynı I akımı geçiriliyor. Bu halkanın merkezindeki manyetik alan kaç μT olur?",
+            "A thin wire is bent into a single ring of radius R and a current I flows through it; the magnetic field at the centre of the ring is B₀ = {B0} μT. The whole wire is then made into a small ring of {N} turns with concentric overlapping turns, and the same current I flows through it. What is the magnetic field at the centre of this ring, in μT?",
+            "Ein dünner Draht wird zu einem einzelnen Ring mit dem Radius R gebogen und von einem Strom I durchflossen; das Magnetfeld im Mittelpunkt beträgt B₀ = {B0} μT. Der gesamte Draht wird dann zu einem kleinen Ring mit {N} konzentrisch übereinanderliegenden Windungen geformt und vom selben Strom I durchflossen. Wie groß ist das Magnetfeld im Mittelpunkt dieses Rings, in μT?")),
+          steps: X((w) => [
+            w("Tel uzunluğu sabit: tek halkada ℓ = 2πR; {N} sarımda ℓ = {N}·2πR' ⇒ R' = R / {N}. Alan B = μ₀·N·I / (2R) olduğundan hem sarım sayısı {N} kat, hem yarıçap 1/{N} olur.", "The wire length is fixed: for a single ring ℓ = 2πR; for {N} turns ℓ = {N}·2πR' ⇒ R' = R / {N}. Since B = μ₀·N·I / (2R), the number of turns is {N} times larger and the radius {N} times smaller.", "Die Drahtlänge ist fest: Beim einzelnen Ring ist ℓ = 2πR; bei {N} Windungen ist ℓ = {N}·2πR' ⇒ R' = R / {N}. Wegen B = μ₀·N·I / (2R) wird die Windungszahl {N}-mal größer und der Radius {N}-mal kleiner."),
+            w("B = {N} · {N} · B₀ = {N}² · {B0} = {=N*N*B0:1} μT.", "B = {N} · {N} · B₀ = {N}² · {B0} = {=N*N*B0:1} μT.", "B = {N} · {N} · B₀ = {N}² · {B0} = {=N*N*B0:1} μT."),
+          ]),
+        },
+        { // k5 halka merkezinde pusula: 45° sapma → akım
+          vars: { s: S, BE: "pick(s, 30, 40, 24, 36, 30)", R: "pick(s, 10, 15, 5, 10, 12)", N: "pick(s, 10, 20, 10, 6, 10)", I: "BE * R / (60 * N)", d1: "2 * I", d2: "I / 2", d3: "BE * R / 60", d4: "I / 10" },
+          unit: "A", decimals: 2,
+          where: [isInt("I", 2), ...dist(["I", "d1", "d2", "d3", "d4"], 2)],
+          answer: "I", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 170);
+            s.add(f.path("M246,22 C262,22 262,150 246,150 C230,150 230,22 246,22 Z", "ln"), f.pusula(246, 86, 18, { aci: 45 }), f.arrow(62, 140, 62, 100, "ln"), f.text(62, 154, FC(f, "B_{Dünya} = ", "B_{Earth} = ", "B_{Erde} = ") + f.$("BE") + " μT", { size: 11 }), f.text(62, 88, FC(f, "kuzey", "north", "Nord"), { size: 11, cls: "mut" }),
+              f.text(6, 34, FC(f, "bobin (üstten görünüş)", "coil (top view)", "Spule (Draufsicht)"), { a: "start", size: 11, cls: "mut" }), f.text(6, 50, f.$("N") + FC(f, " sarım, R = ", " turns, R = ", " Windungen, R = ") + f.$("R") + " cm", { a: "start", size: 11 }), f.text(6, 66, FC(f, "bobin düzlemi kuzey–güney", "coil plane north–south", "Spulenebene Nord–Süd"), { a: "start", size: 11, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Yarıçapı R = {R} cm olan {N} sarımlı ince bir akım makarasının düzlemi düşey ve kuzey–güney doğrultusundadır. Makaranın merkezine yerleştirilen küçük bir pusula, makaradan akım geçmezken kuzeyi gösteriyor. Bölgede Dünya'nın manyetik alanının yatay bileşeni {BE} μT'dır. Makaradan akım geçirildiğinde pusula iğnesi kuzeyden tam 45° sapıyor. Makaradan geçen akım kaç A'dır? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3; tan 45° = 1)",
+            "A thin current coil of {N} turns and radius R = {R} cm has its plane vertical and along the north–south direction. A small compass at its centre points north when there is no current. The horizontal component of the Earth's magnetic field there is {BE} μT. When a current flows through the coil, the compass needle turns exactly 45° away from north. What is the current through the coil, in A? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3; tan 45° = 1)",
+            "Eine dünne Stromspule mit {N} Windungen und dem Radius R = {R} cm steht senkrecht und liegt in Nord–Süd-Richtung. Ein kleiner Kompass in ihrem Mittelpunkt zeigt ohne Strom nach Norden. Die Horizontalkomponente des Erdmagnetfelds beträgt dort {BE} μT. Fließt ein Strom durch die Spule, dreht sich die Kompassnadel genau 45° von Norden weg. Wie groß ist der Strom durch die Spule, in A? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3; tan 45° = 1)")),
+          steps: X((w) => [
+            w("Spulenin alanı doğu–batı doğrultusundadır, Dünya'nın yatay alanına diktir. 45° sapmada tan 45° = B_bobin / B_Dünya = 1 ⇒ B_bobin = {BE} μT.", "The coil's field points east–west, perpendicular to the Earth's horizontal field. For a 45° deflection tan 45° = B_coil / B_Earth = 1 ⇒ B_coil = {BE} μT.", "Das Feld der Spule zeigt in Ost–West-Richtung, senkrecht zum horizontalen Erdfeld. Bei 45° Ablenkung gilt tan 45° = B_Spule / B_Erde = 1 ⇒ B_Spule = {BE} μT."),
+            w("B_bobin = N·6·10⁻⁷·I / R ⇒ I = {BE}·10⁻⁶ · {=R/100:3} / (6·10⁻⁷ · {N}) = {=BE*R/(60*N):2} A.", "B_coil = N·6·10⁻⁷·I / R ⇒ I = {BE}·10⁻⁶ · {=R/100:3} / (6·10⁻⁷ · {N}) = {=BE*R/(60*N):2} A.", "B_Spule = N·6·10⁻⁷·I / R ⇒ I = {BE}·10⁻⁶ · {=R/100:3} / (6·10⁻⁷ · {N}) = {=BE*R/(60*N):2} A."),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
 })();

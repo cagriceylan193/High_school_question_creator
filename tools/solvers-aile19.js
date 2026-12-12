@@ -121,4 +121,15 @@ S["fiz10-manyetizma-tel-denge-zor"] = (s) => {
   const m = s.m / 1000, F = s.B * s.I * s.L; return bisect((T) => 2 * T - m * g - F, 0, 1e4, 0, true);
 };
 
+// ---- 10 | manyetizma zor: halka merkezindeki alan (π = 3; alanlar SI'da toplanır, ters sorular ikili aramayla) ----
+S["fiz10-manyetizma-halka-merkez-zor"] = (s) => {
+  const k = s.kurgu, MU = 4 * 3e-7; // μ0 = 4π·1e-7, π = 3
+  const halkaB = (N, I, Rm) => MU * N * I / (2 * Rm); // T
+  if (k === 1) return Math.abs(halkaB(1, s.I1, s.R1 / 100) - halkaB(1, s.I2, s.R2 / 100)) * 1e6;
+  if (k === 2) return bisect((I2) => halkaB(1, I2, s.R2 / 100), 0, 1e6, halkaB(s.N, s.I1, s.R1 / 100), true);
+  if (k === 3) return Math.abs(halkaB(1, s.I, s.R1 / 100) / 2 - halkaB(1, s.I, s.R2 / 100) / 2) * 1e6;
+  if (k === 4) { const ell = 1, I = 1, b1 = halkaB(1, I, ell / (2 * 3)), bN = halkaB(s.N, I, ell / (2 * 3 * s.N)); return s.B0 * (bN / b1); }
+  return bisect((I) => halkaB(s.N, I, s.R / 100) / (s.BE * 1e-6), 0, 1e6, Math.tan(Math.PI / 4), true); // tan(sapma) = B_halka / B_Dünya
+};
+
 module.exports = S;
