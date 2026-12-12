@@ -18,8 +18,17 @@ Bu dosya, depoyu Claude Code ile açan her oturuma otomatik yüklenir. Depoda ik
 7. **PR'dan önce:** `node tools/check.js` ve `node tools/e2e.js` geçer; yeni metinler `i18n.js`'te tr/en/de; açık ve koyu temada, 320/768/1280 px'te ekran görüntüsüyle bakılmış.
 
 ## Kim hangi alanda?
-- Oturumda `kisisel-ajanlar` deposu VARSA: repo sahibinin lideri. O deponun `CLAUDE.md` ve `ofis/DEVAM.md` kuralları geçerli (içerik alanı).
-- YOKSA: sen **ön yüz liderisin**. Yalnız `on-yuz` etiketli issue'larla ve ön yüz dosyalarıyla çalışırsın; içerik işi yapmazsın.
+- Bağlamında repo sahibinin kişisel lider kuralları varsa ("Lider ajan" başlıklı `CLAUDE.md`, `kisisel-ajanlar` deposu): **içerik liderisin**; o kurallar ve `ofis/DEVAM.md` geçerli.
+- Yoksa: **ön yüz liderisin**. Yalnız `on-yuz` etiketli issue'larla ve ön yüz dosyalarıyla çalışırsın. Ön yüz işi kalmasa bile içerik işi YAPMA: kullanıcıya "ön yüz işi kalmadı" de ve yeni issue önerisi yaz.
+
+## Aynı iş iki hesaptan yapılmaz (kilit kuralı)
+Bir issue = bir kişi. Başlamadan önce sırayla:
+1. Issue'yu oku. **Başka biri atanmışsa dokunma.**
+2. Aynı issue için uzak dal var mı bak: `git fetch && git branch -r | grep '/<no>-'`. Başkasının dalıysa dokunma.
+3. Kendine ata, sonra issue'yu **tekrar oku**: atananlar listesinde senden başkası da varsa (aynı anda alındı) işi bırak, kendini çıkar, issue'ya yorum yaz.
+4. Hemen issue'ya `BAŞLADI: dal <ad>` yorumu yaz ve dalı boş bir commit'le değil ilk gerçek commit'le push et.
+5. Ara verirken `DURUM:` yorumu (aşağıda). İşi bırakırsan atamanı kaldır.
+Bu kural iki hesabın Claude'u için de aynen geçerlidir; içerik lideri de içerik işlerini issue ile alır.
 
 ## "Devam et" (ön yüz lideri)
 Kullanıcı yalnız "devam et" / "kaldığın yerden devam et" yazarsa, soru sormadan:
@@ -37,7 +46,7 @@ Kota kısıtlıdır; aşağıdakiler her oturumda varsayılandır, kullanıcı a
 2. **Ajan sayısı:** Aynı anda en fazla 2 ajan. Tek cümlelik ya da 1–2 dosyalık küçük işi ajana vermeden lider yapar.
 3. **Bir oturum = bir issue.** İş bitince yeni işe aynı uzun konuşmada değil, yeni oturumda geç (uzun konuşmada her tur pahalılaşır). Kullanıcıya günde bir kez yeni oturum açıp "devam et" yazmasını öner.
 4. **Kısa okuma:** Dosyanın tamamı yerine ilgili kısmı oku (`grep -n`, `sed -n 'a,bp'`). Büyük dosyaları (`figures.js`, `questions/*.js`, `engine.js`) baştan sona okuma. Aynı dosyayı tekrar okuma.
-5. **Test çıktısı:** `node tools/check.js 2>&1 | tail -3` gibi yalnız son satırları oku. Tam test paketi (`check.js` + `e2e.js`) iş sırasında değil, PR'dan önce **bir kez**.
+5. **Testler GitHub'da koşar** (Actions: check, uyum, dogruluk, e2e; push'ta otomatik). Yerelde yalnız ilgili hızlı test, çıktının son satırları (`| tail -3`). Tam paketi yerelde koşma; PR'daki yeşil/kırmızı işarete bak, kırmızıysa yalnız hata veren işin kaydını oku.
 6. **Ekran görüntüsü:** Kontrol için `deviceScaleFactor: 1`; aynı görüntüyü iki kez açma. 320/768/1280 px × açık/koyu kontrolü PR'dan önce bir kez.
 7. **Geri gönderme turunu azalt:** Ajan raporundan önce şu öz kontrolü yapar ve raporuna "öz kontrol: 6/6" yazar: (1) 320 px'te yatay taşma yok; (2) dokunma hedefi ≥44 px; (3) yeni metin tr/en/de `i18n.js`'te; (4) açık ve koyu temada okunur; (5) klavyeyle kullanılabilir, odak görünür; (6) `check.js` ve `e2e.js` geçti.
 8. **Kısa rapor:** Ajan raporu ≤6 satır; lider kullanıcıya ≤8 satır özet verir.
