@@ -858,4 +858,7 @@ QB.curriculum({
   "fiz10-elektrik-yuk-akim-kolay": 10,     // FİZ.10.3.1 elektrik akımı, yük ve süre
   "fiz10-elektrik-tel-direnc-kolay": 10,   // FİZ.10.3.2 iletkenin direnci (boy, kesit, özdirenç)
   "fiz10-elektrik-esdeger-kolay": 10,      // FİZ.10.3.3 seri/paralel bağlamada eşdeğer direnç
+  "fiz10-basinc-manometre-zor": 9,          // FİZ.9.3.4 açık hava basıncı, manometre (sınıf alanı 10 = TYT bankası)
+  "fiz10-basinc-akis-debi-zor": 9,          // FİZ.9.3.7 akışkanlarda süreklilik
+  "fiz10-basinc-sutun-barometre-zor": 9,    // FİZ.9.3.4 Torricelli deneyi ve sıvı sütunu
 });

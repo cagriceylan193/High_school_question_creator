@@ -17,7 +17,7 @@
     if (o.yuk === "lamba") s.add(f.line(x1, yu, xm - 14, yu), f.line(xm + 14, yu, x2, yu), f.ampul(xm, yu, 14));
     else if (o.yuk === "motor") s.add(f.line(x1, yu, xm - 15, yu), f.line(xm + 15, yu, x2, yu), f.olcuAleti(xm, yu, "M", { r: 15, cls: "b" }));
     else s.add(f.resistor(x1, yu, x2, yu, ""));
-    s.add(f.rect(x1 - 14, 86, 28, 28, "bg"), f.ampermetre(x1, 100));
+    s.add(f.ampermetre(x1, 100));
     if (o.ust) s.add(f.text(20, 16, o.ust, { a: "start", cls: "mut", halo: true }));
     if (o.ust2) s.add(f.text(320, 16, o.ust2, { a: "end", cls: "mut", halo: true }));
     if (o.alt) s.add(f.text(170, 186, o.alt, { cls: "b", halo: true }));
