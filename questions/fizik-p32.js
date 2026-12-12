@@ -7,6 +7,7 @@
   const T0 = QB.templates.length;
   const tamD = (e, d) => "abs(" + 10 ** d + " * (" + e + ") - round(" + 10 ** d + " * (" + e + "))) < 0.000001";
   const W = (w, s) => w(s, s, s); // dilden bağımsız (formül) adım
+  const kg = (f, n) => f.n(n) + " kg";
 
   // Yük satırı çizici: tur = kure (yalıtkan ayaklı iletken küre), ip (tavandan asılı balon), boncuk (çubukta), bilye (masada), araba
   function yukSat(f, tur, x, y, q, et) {
@@ -286,7 +287,6 @@
   // ---------- fiz11-enerji-guc-kolay: güç = iş / süre (yükseltme, sürtünmeli çekme) ----------
   {
     const O = { subject: "fizik", topic: "enerji", grade: 11, level: 1 };
-    const kg = (f, n) => f.n(n) + " kg";
     QB.add({
       id: "fiz11-enerji-guc-kolay", ...O, aile: "enerji-guc", unit: "kW",
       scenarios: [
@@ -382,6 +382,107 @@
           steps: X((w) => [
             w("Sabit hızda çeken kuvvet sürtünme kuvvetine eşittir: F = μmg = {mu} · {m} · 10 = {=mu*m*10:1} N.", "At constant speed the pulling force equals the friction force: F = μmg = {mu} · {m} · 10 = {=mu*m*10:1} N.", "Bei konstanter Geschwindigkeit ist die Zugkraft gleich der Reibungskraft: F = μmg = {mu} · {m} · 10 = {=mu*m*10:1} N."),
             w("W = F · x = {=mu*m*10:1} · {x} = {=mu*m*10*x:1} J; P = W / t = {=mu*m*10*x:1} / {t} = {=mu*m*10*x/t:1} W.", "W = F · x = {=mu*m*10:1} · {x} = {=mu*m*10*x:1} J; P = W / t = {=mu*m*10*x:1} / {t} = {=mu*m*10*x/t:1} W.", "W = F · x = {=mu*m*10:1} · {x} = {=mu*m*10*x:1} J; P = W / t = {=mu*m*10*x:1} / {t} = {=mu*m*10*x/t:1} W.")]),
+        },
+      ],
+    });
+  }
+
+  // ---------- fiz11-enerji-verim-kolay: verim = yararlı enerji / verilen enerji ----------
+  {
+    const O = { subject: "fizik", topic: "enerji", grade: 11, level: 1 };
+    QB.add({
+      id: "fiz11-enerji-verim-kolay", ...O, aile: "enerji-verim", unit: "%",
+      scenarios: [
+        { // k1 elektrik motoru yük kaldırır
+          vars: { m: { values: [100, 200, 300, 400, 500] }, h: { values: [4, 5, 6, 8, 10] }, E: { values: [5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60] } },
+          where: "m * h / E <= 95 and m * h / E >= 20 and " + tamD("m * h / E", 1),
+          answer: "m * h / E", decimals: 1, unit: "%",
+          distractors: ["m * h / (10 * E)", "10 * m * h / E", "100 - m * h / E", "m * h / (100 * E)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), yb = 172, yt = 44, yy = yb - 20 - v.h * 10;
+            s.add(f.ground(20, 320, yb), f.box(40, yt - 6, 60, 36, FC(f, "motor", "motor", "Motor")), f.makara(150, yt + 12, 12), f.line(100, yt + 12, 138, yt + 12, "thin"), f.line(162, yt + 12, 162, yy), f.nesne("weight", 132, yy, 60, 20, kg(f, v.m)),
+              f.dimV(214, yy + 20, yb, "h = " + f.n(v.h) + " m", false, true), f.arrow(10, yt + 12, 38, yt + 12, "acc", 8), f.text(10, yt - 16, "E = " + f.n(v.E) + " kJ", { a: "start", halo: true, size: 12 }), "");
+            return s;
+          },
+          text: X((w) => w("Bir elektrik motoru, {E} kJ'lük elektrik enerjisi harcayarak kütlesi {m} kg olan bir yükü sabit hızla {h} m yüksekliğe kaldırıyor. Motorun verimi yüzde kaçtır? (g = 10 m/s²; yük başlangıçta ve sonunda durgundur)",
+            "An electric motor uses {E} kJ of electrical energy to raise a load of mass {m} kg at constant speed to a height of {h} m. What is the motor's efficiency, in percent? (g = 10 m/s²; the load is at rest at the start and at the end)",
+            "Ein Elektromotor verbraucht {E} kJ elektrische Energie, um eine Last der Masse {m} kg mit konstanter Geschwindigkeit auf {h} m Höhe zu heben. Wie groß ist der Wirkungsgrad des Motors in Prozent? (g = 10 m/s²; die Last ruht am Anfang und am Ende)")),
+          steps: X((w) => [
+            w("Yararlı enerji, yükün potansiyel enerji artışıdır: E_yararlı = mgh = {m} · 10 · {h} = {=m*10*h} J. Harcanan enerji: {E} kJ = {=E*1000} J.", "The useful energy is the gain in potential energy: E_useful = mgh = {m} · 10 · {h} = {=m*10*h} J. Energy used: {E} kJ = {=E*1000} J.", "Die Nutzenergie ist die Zunahme der potenziellen Energie: E_Nutz = mgh = {m} · 10 · {h} = {=m*10*h} J. Aufgewendete Energie: {E} kJ = {=E*1000} J."),
+            w("Verim = {=m*10*h} / {=E*1000} · 100 = % {=m*h/E:1}.", "Efficiency = {=m*10*h} / {=E*1000} · 100 = {=m*h/E:1} %.", "Wirkungsgrad = {=m*10*h} / {=E*1000} · 100 = {=m*h/E:1} %.")]),
+        },
+        { // k2 ampul: elektrik gücü ve ısı kaybı
+          vars: { P: { values: [10, 20, 40, 60, 75, 100] }, Q: { values: [2, 4, 6, 8, 10, 15, 20, 30, 40, 45, 50, 60, 75, 80, 90] } },
+          where: "Q < P and Q >= 0.2 * P and " + tamD("100 * (P - Q) / P", 1) + " and 100 * (P - Q) / P >= 5",
+          answer: "100 * (P - Q) / P", decimals: 1, unit: "%",
+          distractors: ["100 * Q / P", "P - Q", "100 * (P - Q) / Q", "100 * P / (P + Q)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 150);
+            s.add(f.circle(170, 70, 28), f.arrow(30, 70, 138, 70, "acc", 9), f.text(30, 50, "P = " + f.n(v.P) + " W", { a: "start", halo: true }), f.arrow(196, 50, 250, 24, "acc", 8), f.text(256, 22, FC(f, "ışık", "light", "Licht"), { a: "start", halo: true }),
+              f.arrow(196, 90, 250, 116, "acc", 8), f.text(256, 120, FC(f, "ısı: ", "heat: ", "Wärme: ") + f.n(v.Q) + " W", { a: "start", halo: true }), f.text(170, 70, FC(f, "ampul", "bulb", "Lampe"), { size: 12 }));
+            return s;
+          },
+          text: X((w) => w("Elektrik gücü {P} W olan bir ampul, bu gücün {Q} W'ını ısı olarak ortama yayıyor; geri kalanı ışık olarak çıkıyor. Ampulün verimi yüzde kaçtır?",
+            "A lamp with an electrical power of {P} W gives off {Q} W of that power as heat to its surroundings; the rest leaves as light. What is the lamp's efficiency, in percent?",
+            "Eine Lampe mit einer elektrischen Leistung von {P} W gibt {Q} W dieser Leistung als Wärme an die Umgebung ab; der Rest wird als Licht abgestrahlt. Wie groß ist der Wirkungsgrad der Lampe in Prozent?")),
+          steps: X((w) => [
+            w("Işığa dönüşen (yararlı) güç: {P} − {Q} = {=P-Q} W.", "Power converted to light (useful): {P} − {Q} = {=P-Q} W.", "In Licht umgewandelte (Nutz-)Leistung: {P} − {Q} = {=P-Q} W."),
+            w("Verim = {=P-Q} / {P} · 100 = % {=100*(P-Q)/P:1}.", "Efficiency = {=P-Q} / {P} · 100 = {=100*(P-Q)/P:1} %.", "Wirkungsgrad = {=P-Q} / {P} · 100 = {=100*(P-Q)/P:1} %.")]),
+        },
+        { // k3 baraj-türbin
+          vars: { m: { values: [500, 1000, 2000, 2500] }, h: { values: [10, 20, 25, 40, 50] }, Pe: { values: [50, 80, 100, 120, 150, 200, 250, 300, 400, 500, 800] } },
+          where: "10000 * Pe / (m * h) >= 20 and 10000 * Pe / (m * h) <= 95 and " + tamD("10000 * Pe / (m * h)", 1),
+          answer: "10000 * Pe / (m * h)", decimals: 1, unit: "%",
+          distractors: ["100 * Pe / (m * h)", "1000 * Pe / (m * h)", "100000 * Pe / (m * h)", "100 - 10000 * Pe / (m * h)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), yb = 170, yw = yb - 20 - v.h * 2.4;
+            s.add(f.ground(20, 320, yb), f.poly([[110, yb], [110, yw - 16], [128, yw - 16], [128, yb]]), f.rect(20, yw, 90, yb - yw, "liq"), f.su(20, 110, yw), f.rect(128, yb - 30, 64, 30), f.text(160, yb - 15, FC(f, "türbin", "turbine", "Turbine"), { size: 10 }),
+              f.arrow(119, yw - 4, 119, yb - 34, "acc", 7), f.dimV(88, yw, yb, "h = " + f.n(v.h) + " m", true, true), f.text(20, 14, FC(f, "su: ", "water: ", "Wasser: ") + f.n(v.m) + " kg/s", { a: "start", halo: true }), f.text(310, 130, FC(f, "elektrik: ", "electrical: ", "elektrisch: ") + f.n(v.Pe) + " kW", { a: "end", halo: true }), f.arrow(196, yb - 14, 232, yb - 14, "acc", 8));
+            return s;
+          },
+          text: X((w) => w("Bir hidroelektrik santralinde her saniye {m} kg su, türbinlerin {h} m yukarısındaki bir seviyeden türbinlere akıyor ve jeneratör {Pe} kW elektrik gücü üretiyor. Santralin verimi yüzde kaçtır? (g = 10 m/s²; suyun yükselti kaybından başka enerji girdisi yoktur)",
+            "In a hydroelectric plant {m} kg of water flows every second from a level {h} m above the turbines down to the turbines, and the generator produces {Pe} kW of electrical power. What is the plant's efficiency, in percent? (g = 10 m/s²; the only energy input is the water's loss of height)",
+            "In einem Wasserkraftwerk strömen jede Sekunde {m} kg Wasser von einem {h} m über den Turbinen liegenden Niveau zu den Turbinen, und der Generator erzeugt {Pe} kW elektrische Leistung. Wie groß ist der Wirkungsgrad des Kraftwerks in Prozent? (g = 10 m/s²; die einzige Energiezufuhr ist der Höhenverlust des Wassers)")),
+          steps: X((w) => [
+            w("Suyun saniyede verdiği potansiyel enerji, yani verilen güç: P_giren = mgh = {m} · 10 · {h} = {=m*10*h} W = {=m*h/100:1} kW.", "The potential energy the water loses each second, i.e. the input power: P_in = mgh = {m} · 10 · {h} = {=m*10*h} W = {=m*h/100:1} kW.", "Die pro Sekunde verlorene potenzielle Energie des Wassers, also die zugeführte Leistung: P_zu = mgh = {m} · 10 · {h} = {=m*10*h} W = {=m*h/100:1} kW."),
+            w("Verim = {Pe} / {=m*h/100:1} · 100 = % {=10000*Pe/(m*h):1}.", "Efficiency = {Pe} / {=m*h/100:1} · 100 = {=10000*Pe/(m*h):1} %.", "Wirkungsgrad = {Pe} / {=m*h/100:1} · 100 = {=10000*Pe/(m*h):1} %.")]),
+        },
+        { // k4 otomobil motoru: yakıt enerjisi ve verimden yararlı iş (ters yön: verim verilmiş)
+          vars: { E: { values: [50, 80, 100, 120, 150, 200, 250] }, eta: { values: [20, 25, 30, 35, 40] } },
+          where: tamD("E * eta / 100", 2),
+          answer: "E * eta / 100", decimals: 2, unit: "MJ",
+          distractors: ["E * 100 / eta", "E - E * eta / 100", "E / eta", "E * eta / 10"],
+          figure: (v, f) => {
+            const s = f.svg(340, 150);
+            s.add(f.car(120, 100, 90), f.arrow(30, 82, 112, 82, "acc", 9), f.text(30, 62, FC(f, "yakıt: ", "fuel: ", "Kraftstoff: ") + f.n(v.E) + " MJ", { a: "start", halo: true }), f.arrow(216, 80, 290, 80, "acc", 9), f.text(236, 60, FC(f, "yararlı iş: ?", "useful work: ?", "Nutzarbeit: ?"), { a: "start", halo: true }),
+              f.text(166, 120, "η = % " + f.n(v.eta), { halo: true }), f.ground(20, 320, 104));
+            return s;
+          },
+          text: X((w) => w("Verimi %{eta} olan bir otomobil motoru, yakıtın yanmasından {E} MJ enerji alıyor. Motorun bu enerjiden tekerleklere aktardığı yararlı iş kaç MJ'dür?",
+            "A car engine with an efficiency of {eta} % takes {E} MJ of energy from burning fuel. How much useful work, in MJ, does the engine deliver to the wheels from this energy?",
+            "Ein Automotor mit einem Wirkungsgrad von {eta} % erhält {E} MJ Energie aus der Verbrennung des Kraftstoffs. Wie viel Nutzarbeit gibt der Motor aus dieser Energie in MJ an die Räder ab?")),
+          steps: X((w) => [
+            w("Verim, yararlı işin verilen enerjiye oranıdır: η = W_yararlı / E_verilen.", "Efficiency is the ratio of useful work to the energy supplied: η = W_useful / E_supplied.", "Der Wirkungsgrad ist das Verhältnis von Nutzarbeit zu zugeführter Energie: η = W_Nutz / E_zu."),
+            w("W_yararlı = η · E = {=eta/100:2} · {E} = {=E*eta/100:2} MJ.", "W_useful = η · E = {=eta/100:2} · {E} = {=E*eta/100:2} MJ.", "W_Nutz = η · E = {=eta/100:2} · {E} = {=E*eta/100:2} MJ.")]),
+        },
+        { // k5 eğik düzlem: verim
+          vars: { m: { values: [20, 40, 50, 60, 80] }, h: { values: [1, 1.5, 2] }, L: { values: [4, 5, 6, 8, 10] }, F: { values: [60, 80, 100, 120, 150, 160, 200, 250, 300, 400] } },
+          where: "1000 * m * h / (F * L) >= 30 and 1000 * m * h / (F * L) <= 95 and " + tamD("1000 * m * h / (F * L)", 1) + " and h / L < 0.45",
+          answer: "1000 * m * h / (F * L)", decimals: 1, unit: "%",
+          distractors: ["10 * m * h / (F * L)", "100 * m * h / (F * L)", "F * L / (10 * m * h) * 100", "100 * F * L / (1000 * m * h)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 170), L = 200, aci = (Math.asin(v.h / v.L) * 180) / Math.PI, H = L * Math.tan((aci * Math.PI) / 180) * 0.95;
+            s.add(f.egikDuzlem({ x: 50, yb: 140, L: 220, aci: Math.min(aci, 32), zemin: true, aciEt: "", blok: { w: 36, h: 24, s: 0.45 } }),
+              f.text(60, 20, FC(f, "kütle: ", "mass: ", "Masse: ") + f.n(v.m) + " kg", { a: "start", halo: true }), f.text(60, 40, FC(f, "itme kuvveti: ", "push force: ", "Schubkraft: ") + f.n(v.F) + " N (" + FC(f, "eğime paralel", "parallel to slope", "parallel zur Schräge") + ")", { a: "start", halo: true, size: 12 }),
+              f.text(280, 100, "h = " + f.n(v.h) + " m", { a: "start", halo: true }), f.text(160, 158, FC(f, "eğik yol: ", "slope length: ", "Schräge: ") + f.n(v.L) + " m", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Sürtünmeli bir eğik düzlemde kütlesi {m} kg olan bir sandık, eğik düzleme paralel ve sabit {F} N'luk bir kuvvetle, {L} m uzunluğundaki yol boyunca {h} m yüksekliğe sabit hızla çıkarılıyor. Eğik düzlemin verimi yüzde kaçtır? (g = 10 m/s²)",
+            "A crate of mass {m} kg is pushed up a rough incline by a constant force of {F} N parallel to the slope, along a path {L} m long, to a height of {h} m at constant speed. What is the efficiency of the incline, in percent? (g = 10 m/s²)",
+            "Eine Kiste der Masse {m} kg wird auf einer rauen Schräge mit einer konstanten Kraft von {F} N parallel zur Schräge entlang eines {L} m langen Weges mit konstanter Geschwindigkeit auf {h} m Höhe geschoben. Wie groß ist der Wirkungsgrad der Schräge in Prozent? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Yararlı iş yükün potansiyel enerji artışıdır: mgh = {m} · 10 · {h} = {=m*10*h:1} J. Verilen iş: F · L = {F} · {L} = {=F*L} J.", "Useful work is the gain in potential energy: mgh = {m} · 10 · {h} = {=m*10*h:1} J. Work supplied: F · L = {F} · {L} = {=F*L} J.", "Nutzarbeit ist die Zunahme der potenziellen Energie: mgh = {m} · 10 · {h} = {=m*10*h:1} J. Zugeführte Arbeit: F · L = {F} · {L} = {=F*L} J."),
+            w("Verim = {=m*10*h:1} / {=F*L} · 100 = % {=1000*m*h/(F*L):1}.", "Efficiency = {=m*10*h:1} / {=F*L} · 100 = {=1000*m*h/(F*L):1} %.", "Wirkungsgrad = {=m*10*h:1} / {=F*L} · 100 = {=1000*m*h/(F*L):1} %.")]),
         },
       ],
     });

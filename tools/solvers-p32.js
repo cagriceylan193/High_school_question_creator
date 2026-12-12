@@ -52,4 +52,14 @@ S["fiz11-enerji-guc-kolay"] = (s) => {
   const N = s.m * G, fs = s.mu * N; return (fs * s.x) / s.t;
 };
 
+// Verim: yararlı enerji / verilen enerji (g = 10); k4'te kayıp ayrıca hesaplanıp çıkarılır
+S["fiz11-enerji-verim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const yarar = s.m * G * s.h, verilen = s.E * 1000; return (yarar / verilen) * 100; }
+  if (k === 2) return ((s.P - s.Q) / s.P) * 100;
+  if (k === 3) { const girdi = (s.m * G * s.h) / 1000; return (s.Pe / girdi) * 100; }                       // kW
+  if (k === 4) { const kayip = s.E * (1 - s.eta / 100); return s.E - kayip; }
+  const yar = s.m * G * s.h, ver = s.F * s.L; return (yar / ver) * 100;
+};
+
 module.exports = S;
