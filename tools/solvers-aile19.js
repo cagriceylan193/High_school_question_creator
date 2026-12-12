@@ -111,4 +111,14 @@ S["fiz10-optik-kirilma-indisi-kolay"] = (s) => {
   return s.h * Math.tan(th) / Math.tan(thHava);
 };
 
+// ---- 10 | manyetizma zor: akımlı çubuğun dengesi (her durumda ikili aramayla denge koşulu çözülür) ----
+S["fiz10-manyetizma-tel-denge-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const m = s.m / 1000; return bisect((I) => Math.atan((s.B * I * s.L) / (m * g)) * 180 / Math.PI, 0, 1e4, 45, true); } // sapma açısı 45° olan akım
+  if (k === 2) { const m = s.m / 1000; return bisect((I) => s.B * I * s.L - s.mu * m * g, 0, 1e4, 0, true); }
+  if (k === 3) { const m = s.m / 1000, a = Math.PI / 6; return bisect((I) => s.B * I * s.L - m * g * Math.sin(a), 0, 1e4, 0, true); }
+  if (k === 4) return bisect((mk) => mk * g, 0, 1e4, s.N * s.B * s.I * s.L, true) * 1000; // g cinsinden
+  const m = s.m / 1000, F = s.B * s.I * s.L; return bisect((T) => 2 * T - m * g - F, 0, 1e4, 0, true);
+};
+
 module.exports = S;

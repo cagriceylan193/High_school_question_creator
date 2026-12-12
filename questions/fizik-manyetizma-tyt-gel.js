@@ -249,4 +249,118 @@
         "Ergebnis: {res}°. (Ein falsches Vorzeichen oder das Weglassen der Missweisung sind häufige Fehler.)"],
     },
   });
+
+  // ---------- ISKELET fiz10-manyetizma-tel-denge-zor (aile-19, Muzaffer-A19): düzgün manyetik alanda akımlı çubuğun dengesi (kuvvet + denge, iki adım) ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    // Düzgün alan simgeleri (×, içeri): xs sütunları, ys satırları
+    const alan = (f, xs, ys) => { let g = ""; for (const y of ys) for (const x of xs) g += f.text(x, y, "×", { cls: "mut" }); return g; };
+    const seq = (a, b, st) => { const o = []; for (let x = a; x <= b; x += st) o.push(x); return o; };
+    QB.add({
+      id: "fiz10-manyetizma-tel-denge-zor", subject: "fizik", topic: "manyetizma", grade: 10, level: 3,
+      aile: "manyetizma-tel-denge", unit: "A", decimals: 2,
+      scenarios: [
+        { // k1 iki ipe asılı çubuk, düşey alan, ipler 45° sapar → akım
+          vars: { s: S, m: "pick(s, 20, 30, 40, 50, 60)", L: "pick(s, 0.5, 0.4, 0.5, 0.25, 0.5)", B: "pick(s, 0.2, 0.25, 0.4, 0.2, 0.3)", I: "m / 1000 * 10 / (B * L)", d1: "I * sin(45)", d2: "I * sqrt(2)", d3: "I * 2", d4: "m / 1000 * 10 / B" },
+          where: [isInt("I", 2), ...dist(["I", "d1", "d2", "d3", "d4"], 2)],
+          answer: "I", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 170), P = [120, 22], len = 96, R = [P[0] + len * Math.sin(Math.PI / 4), P[1] + len * Math.cos(Math.PI / 4)];
+            s.add(f.line(80, P[1], 170, P[1], "ln thick"), f.line(P[0], P[1], P[0], 140, "dash"), f.line(P[0], P[1], R[0], R[1], "ln"), f.dikTel(R[0], R[1], false), f.arrow(R[0] + 12, R[1], R[0] + 62, R[1], "acc"),
+              f.text(R[0] + 56, R[1] - 16, FC(f, "manyetik kuvvet", "magnetic force", "Magnetkraft"), { size: 11, cls: "mut" }), f.text(P[0] + 20, P[1] + 56, "45°", { size: 12 }), f.arrow(236, 150, 236, 108, "ln"), f.arrow(262, 150, 262, 108, "ln"),
+              f.text(249, 162, "B = " + f.$("B") + " T", { size: 12 }), f.text(40, 70, FC(f, "çubuk: ", "rod: ", "Stab: ") + f.$("m") + " g", { a: "start", size: 11, cls: "mut" }), f.text(40, 88, "L = " + f.$("L") + " m", { a: "start", size: 11, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Kütlesi {m} g ve boyu L = {L} m olan düz bir iletken çubuk, ince yalıtkan iplerle yatay olarak asılmıştır. Çubuk, düşey yukarı yönlü B = {B} T'lık düzgün bir manyetik alan içindedir. Çubuktan sayfadan içeri doğru bir akım geçirildiğinde iplerin düşeyle yaptığı açı 45° oluyor ve denge kuruluyor. Çubuktaki akım kaç A'dir? (g = 10 m/s²; tan 45° = 1; ipler kütlesizdir.)",
+            "A straight conducting rod of mass {m} g and length L = {L} m hangs horizontally on thin insulating strings. It is in a uniform magnetic field of B = {B} T pointing vertically upwards. When a current flows through the rod into the page, the strings make an angle of 45° with the vertical and equilibrium is reached. What is the current in the rod, in A? (g = 10 m/s²; tan 45° = 1; the strings are massless.)",
+            "Ein gerader Leiterstab der Masse {m} g und der Länge L = {L} m hängt waagerecht an dünnen isolierenden Fäden. Er befindet sich in einem homogenen Magnetfeld von B = {B} T, das senkrecht nach oben zeigt. Fließt ein Strom in die Zeichenebene hinein durch den Stab, bilden die Fäden einen Winkel von 45° mit der Senkrechten und es stellt sich Gleichgewicht ein. Wie groß ist der Strom im Stab, in A? (g = 10 m/s²; tan 45° = 1; die Fäden sind masselos.)")),
+          steps: X((w) => [
+            w("Denge: gerilme düşey bileşeni ağırlığı, yatay bileşeni manyetik kuvveti dengeler; tan 45° = F / (m·g) = 1 ⇒ F = m·g = {=m/1000*10:3} N.", "Equilibrium: the vertical component of the tension balances the weight and the horizontal component balances the magnetic force; tan 45° = F / (m·g) = 1 ⇒ F = m·g = {=m/1000*10:3} N.", "Gleichgewicht: Die senkrechte Komponente der Fadenkraft hält das Gewicht, die waagerechte die Magnetkraft; tan 45° = F / (m·g) = 1 ⇒ F = m·g = {=m/1000*10:3} N."),
+            w("F = B·I·L ⇒ I = F / (B·L) = {=m/1000*10:3} / ({B} · {L}) = {=m/1000*10/(B*L):2} A.", "F = B·I·L ⇒ I = F / (B·L) = {=m/1000*10:3} / ({B} · {L}) = {=m/1000*10/(B*L):2} A.", "F = B·I·L ⇒ I = F / (B·L) = {=m/1000*10:3} / ({B} · {L}) = {=m/1000*10/(B*L):2} A."),
+          ]),
+        },
+        { // k2 yatay raylar, sürtünme: kaymaya başlamak için en az akım (üstten görünüş)
+          vars: { s: S, m: "pick(s, 100, 200, 50, 150, 100)", mu: "pick(s, 0.2, 0.25, 0.4, 0.2, 0.3)", B: "pick(s, 0.1, 0.2, 0.2, 0.1, 0.1)", L: "pick(s, 0.5, 0.4, 0.5, 0.5, 0.5)", I: "mu * m / 1000 * 10 / (B * L)", d1: "m / 1000 * 10 / (B * L)", d2: "mu * m / 1000 * 10 / B", d3: "mu * m / 1000 * 10 * L / B", d4: "(1 + mu) * m / 1000 * 10 / (B * L)" },
+          where: [isInt("I", 2), ...dist(["I", "d1", "d2", "d3", "d4"], 2)],
+          answer: "I", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 160);
+            s.add(f.rect(40, 36, 210, 90, "ghost"), alan(f, seq(52, 232, 20), [48, 68, 112]), f.line(30, 36, 262, 36, "ln thick"), f.line(30, 126, 262, 126, "ln thick"), f.line(145, 36, 145, 126, "ln thick"), f.arrow(145, 104, 145, 72, "acc"), f.text(158, 90, "I", { a: "start", size: 12 }),
+              f.dimV(274, 36, 126, "L = " + f.$("L") + " m", false, true), f.text(40, 20, FC(f, "üstten görünüş, B sayfaya dik (içe)", "top view, B into the page", "Draufsicht, B in die Seite"), { a: "start", size: 11, cls: "mut" }), f.text(40, 148, "μ = " + f.$("mu") + ",  m = " + f.$("m") + " g", { a: "start", size: 11, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Birbirine paralel iki yatay iletken ray, aralarındaki çubukla birlikte düzgün ve düşey B = {B} T'lık bir manyetik alan içindedir (şekil: üstten görünüş). Ray aralığı (çubuğun boyu) L = {L} m, çubuğun kütlesi {m} g, çubuk–ray arasındaki statik sürtünme katsayısı μ = {mu} olarak veriliyor. Çubuk ray boyunca kaymaya başlayana kadar akım artırılıyor. Çubuğun kaymaya başlaması için gereken en küçük akım kaç A'dir? (g = 10 m/s²)",
+            "Two parallel horizontal conducting rails and the rod between them are in a uniform vertical magnetic field of B = {B} T (figure: top view). The distance between the rails (the length of the rod) is L = {L} m, the rod has a mass of {m} g and the coefficient of static friction between rod and rails is μ = {mu}. The current is increased until the rod starts to slide along the rails. What is the smallest current, in A, at which the rod starts to slide? (g = 10 m/s²)",
+            "Zwei parallele waagerechte Leiterschienen und der Stab dazwischen befinden sich in einem homogenen senkrechten Magnetfeld von B = {B} T (Abbildung: Draufsicht). Der Schienenabstand (die Länge des Stabs) beträgt L = {L} m, der Stab hat eine Masse von {m} g und die Haftreibungszahl zwischen Stab und Schienen ist μ = {mu}. Der Strom wird erhöht, bis der Stab auf den Schienen zu rutschen beginnt. Bei welchem kleinsten Strom, in A, beginnt der Stab zu rutschen? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Kayma sınırında manyetik kuvvet en büyük statik sürtünmeye eşittir: f = μ·m·g = {mu} · {=m/1000*10:3} = {=mu*m/1000*10:3} N.", "At the point of sliding the magnetic force equals the maximum static friction: f = μ·m·g = {mu} · {=m/1000*10:3} = {=mu*m/1000*10:3} N.", "An der Rutschgrenze ist die Magnetkraft gleich der maximalen Haftreibung: f = μ·m·g = {mu} · {=m/1000*10:3} = {=mu*m/1000*10:3} N."),
+            w("B·I·L = f ⇒ I = {=mu*m/1000*10:3} / ({B} · {L}) = {=mu*m/1000*10/(B*L):2} A.", "B·I·L = f ⇒ I = {=mu*m/1000*10:3} / ({B} · {L}) = {=mu*m/1000*10/(B*L):2} A.", "B·I·L = f ⇒ I = {=mu*m/1000*10:3} / ({B} · {L}) = {=mu*m/1000*10/(B*L):2} A."),
+          ]),
+        },
+        { // k3 eğik düzlem: B düzleme dik, kuvvet eğim boyunca → m g sinα = B I L
+          vars: { s: S, m: "pick(s, 100, 200, 50, 150, 100)", B: "pick(s, 0.5, 0.4, 0.25, 0.3, 0.2)", L: "pick(s, 0.4, 0.5, 0.5, 0.5, 0.5)", I: "m / 1000 * 10 * sin(30) / (B * L)", d1: "m / 1000 * 10 / (B * L)", d2: "m / 1000 * 10 * cos(30) / (B * L)", d3: "I / 2", d4: "m / 1000 * 10 / B" },
+          unit: "A", decimals: 1,
+          where: [isInt("I", 1), ...dist(["I", "d1", "d2", "d3", "d4"], 1)],
+          answer: "I", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 178), a = Math.PI / 6, x0 = 36, x1 = 270, yb = 148, yt = yb - (x1 - x0) * Math.tan(a), t = 120, px = x0 + t * Math.cos(a), py = yb - t * Math.sin(a), nx = -Math.sin(a), ny = -Math.cos(a);
+            s.add(f.poly([[x0, yb], [x1, yb], [x1, yt]], "ghost"), f.line(x0, yb, x1, yt, "ln thick"), f.ground(x0 - 6, x1 + 6, yb), f.dikTel(px + 13 * nx, py + 13 * ny, false));
+            for (const q of [40, 200]) { const bx = x0 + q * Math.cos(a), by = yb - q * Math.sin(a); s.add(f.arrow(bx, by, bx + 46 * nx, by + 46 * ny, "ln", 7)); }
+            s.add(f.text(40, 84, "B = " + f.$("B") + " T", { size: 12, halo: true }), f.text(x0 + 52, yb - 8, "30°", { size: 12 }), f.text(190, 168, FC(f, "çubuk: ", "rod: ", "Stab: ") + f.$("m") + " g, L = " + f.$("L") + " m", { size: 11, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Eğim açısı 30° olan sürtünmesiz bir eğik düzlemin üzerinde, kütlesi {m} g ve boyu L = {L} m olan iletken bir çubuk, sayfa düzlemine dik olarak yatay durmaktadır. Düzgün B = {B} T'lık manyetik alan, eğik düzleme diktir (şekil). Çubuktan sayfadan içeri doğru akım geçirildiğinde çubuk eğik düzlem üzerinde yukarı doğru kuvvet görerek dengede kalıyor. Çubuktan geçen akım kaç A'dir? (g = 10 m/s²; sin 30° = 0,5)",
+            "On a frictionless inclined plane of angle 30° a conducting rod of mass {m} g and length L = {L} m lies horizontally, perpendicular to the plane of the page. A uniform magnetic field of B = {B} T is perpendicular to the incline (figure). When a current flows through the rod into the page, the rod feels a force up the incline and stays in equilibrium. What is the current through the rod, in A? (g = 10 m/s²; sin 30° = 0.5)",
+            "Auf einer reibungsfreien schiefen Ebene mit dem Neigungswinkel 30° liegt ein Leiterstab der Masse {m} g und der Länge L = {L} m waagerecht, senkrecht zur Zeichenebene. Ein homogenes Magnetfeld von B = {B} T steht senkrecht zur schiefen Ebene (Abbildung). Fließt ein Strom in die Zeichenebene hinein durch den Stab, erfährt er eine Kraft die schiefe Ebene hinauf und bleibt im Gleichgewicht. Wie groß ist der Strom durch den Stab, in A? (g = 10 m/s²; sin 30° = 0,5)")),
+          steps: X((w) => [
+            w("B düzleme dik ve akım B'ye dik olduğundan manyetik kuvvet eğik düzlem boyunca yukarı doğrudur. Ağırlığın eğim boyunca bileşeni m·g·sin 30° = {=m/1000*10*0.5:3} N.", "B is perpendicular to the plane and the current is perpendicular to B, so the magnetic force points up the incline. The component of the weight along the incline is m·g·sin 30° = {=m/1000*10*0.5:3} N.", "B steht senkrecht zur Ebene und der Strom senkrecht zu B, also zeigt die Magnetkraft die Ebene hinauf. Die Hangabtriebskraft ist m·g·sin 30° = {=m/1000*10*0.5:3} N."),
+            w("Denge: B·I·L = m·g·sin 30° ⇒ I = {=m/1000*10*0.5:3} / ({B} · {L}) = {=m/1000*10*0.5/(B*L):1} A.", "Equilibrium: B·I·L = m·g·sin 30° ⇒ I = {=m/1000*10*0.5:3} / ({B} · {L}) = {=m/1000*10*0.5/(B*L):1} A.", "Gleichgewicht: B·I·L = m·g·sin 30° ⇒ I = {=m/1000*10*0.5:3} / ({B} · {L}) = {=m/1000*10*0.5/(B*L):1} A."),
+          ]),
+        },
+        { // k4 akım terazisi: N sarımlı çerçevenin alt kenarı → kütle
+          vars: { s: S, N: "pick(s, 10, 20, 5, 10, 20)", B: "pick(s, 0.1, 0.05, 0.2, 0.1, 0.05)", I: "pick(s, 2, 1, 2, 5, 3)", L: "pick(s, 0.05, 0.1, 0.1, 0.04, 0.1)", m: "N * B * I * L / 10 * 1000", d1: "m / N", d2: "10 * m", d3: "2 * m", d4: "m / 2" },
+          unit: "g", decimals: 1,
+          where: [isInt("m", 1), ...dist(["m", "d1", "d2", "d3", "d4"], 1)],
+          answer: "m", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 172);
+            s.add(f.line(40, 44, 290, 44, "ln thick"), f.polyline([[160, 44], [150, 66], [170, 66], [160, 44]], "obj"), f.line(76, 44, 76, 70, "ln"), f.polyline([[52, 70], [100, 70], [100, 132], [52, 132], [52, 70]], "ln"), f.rect(30, 120, 92, 40, "ghost"), alan(f, seq(42, 112, 20), [145]),
+              f.line(270, 44, 270, 92, "ln"), f.box(248, 92, 44, 28, "m = ?"), f.text(160, 28, FC(f, "akım terazisi", "current balance", "Stromwaage"), { size: 11, cls: "mut" }), f.text(134, 108, "N = " + f.$("N") + FC(f, " sarım", " turns", " Windungen"), { a: "start", size: 11, cls: "mut" }), f.text(134, 126, "L = " + f.$("L") + " m", { a: "start", size: 11, cls: "mut" }), f.text(134, 144, "B = " + f.$("B") + " T, I = " + f.$("I") + " A", { a: "start", size: 11, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Bir akım terazisinde dikdörtgen çerçeve, terazi koluna asılmıştır; çerçevenin N = {N} sarımlı telinin yatay alt kenarı (uzunluğu L = {L} m) B = {B} T'lık düzgün ve yatay (sayfaya dik) bir manyetik alanın içindedir; üst kenar alanın dışındadır. Çerçeveden I = {I} A akım geçirildiğinde manyetik kuvvet çerçeveyi aşağı çekiyor ve terazi, öbür kefedeki kütle ile dengeleniyor. Kefedeki kütle kaç g'dır? (g = 10 m/s²; çerçevenin kendi ağırlığı başlangıçta dengelenmiştir.)",
+            "In a current balance a rectangular frame hangs from the balance arm; the horizontal lower side of its N = {N} turns of wire (length L = {L} m) is inside a uniform horizontal magnetic field of B = {B} T (perpendicular to the page) while the upper side is outside the field. When a current of I = {I} A flows through the frame, the magnetic force pulls the frame down and the balance is brought into equilibrium by a mass on the other pan. What is that mass, in g? (g = 10 m/s²; the weight of the frame itself was balanced beforehand.)",
+            "Bei einer Stromwaage hängt ein rechteckiger Rahmen am Waagebalken; die waagerechte untere Seite seiner N = {N} Windungen (Länge L = {L} m) liegt in einem homogenen waagerechten Magnetfeld von B = {B} T (senkrecht zur Zeichenebene), die obere Seite liegt außerhalb des Feldes. Fließt ein Strom von I = {I} A durch den Rahmen, zieht die Magnetkraft den Rahmen nach unten und die Waage wird durch eine Masse auf der anderen Schale ausgeglichen. Wie groß ist diese Masse, in g? (g = 10 m/s²; das Eigengewicht des Rahmens wurde vorher ausgeglichen.)")),
+          steps: X((w) => [
+            w("Alt kenarın her sarımı manyetik kuvvet verir; N sarım olduğundan toplam kuvvet F = N·B·I·L = {N} · {B} · {I} · {L} = {=N*B*I*L:4} N.", "Every turn of the lower side gives a magnetic force; with N turns the total force is F = N·B·I·L = {N} · {B} · {I} · {L} = {=N*B*I*L:4} N.", "Jede Windung der unteren Seite liefert eine Magnetkraft; bei N Windungen ist die Gesamtkraft F = N·B·I·L = {N} · {B} · {I} · {L} = {=N*B*I*L:4} N."),
+            w("Kefedeki kütlenin ağırlığı bu kuvvetle dengelenir: m·g = F ⇒ m = {=N*B*I*L:4} / 10 = {=N*B*I*L/10*1000:1} g.", "The weight of the mass on the pan balances this force: m·g = F ⇒ m = {=N*B*I*L:4} / 10 = {=N*B*I*L/10*1000:1} g.", "Das Gewicht der Masse auf der Schale hält dieser Kraft das Gleichgewicht: m·g = F ⇒ m = {=N*B*I*L:4} / 10 = {=N*B*I*L/10*1000:1} g."),
+          ]),
+        },
+        { // k5 iki ipte asılı çubuk, kuvvet aşağı yönlü → her ipteki gerilme
+          vars: { s: S, m: "pick(s, 60, 100, 80, 200, 100)", B: "pick(s, 0.2, 0.1, 0.25, 0.4, 0.5)", I: "pick(s, 5, 10, 4, 5, 2)", L: "pick(s, 0.5, 0.4, 0.5, 0.25, 0.6)", T: "(m / 1000 * 10 + B * I * L) / 2", d1: "m / 1000 * 10 + B * I * L", d2: "(m / 1000 * 10 - B * I * L) / 2", d3: "m / 1000 * 10 / 2", d4: "B * I * L / 2" },
+          unit: "N", decimals: 2,
+          where: [isInt("T", 2), ...dist(["T", "d1", "d2", "d3", "d4"], 2)],
+          answer: "T", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 172);
+            s.add(f.line(50, 16, 270, 16, "ln thick"), f.line(90, 16, 90, 84, "ln"), f.line(230, 16, 230, 84, "ln"), f.rect(36, 56, 248, 84, "ghost"), alan(f, seq(46, 274, 20), [66, 104, 124]), f.line(80, 84, 240, 84, "ln thick"), f.arrow(190, 84, 120, 84, "acc"), f.text(155, 95, "I", { size: 12 }),
+              f.dimH(80, 240, 152, "L = " + f.$("L") + " m", true, true), f.text(160, 28, FC(f, "çubuk: ", "rod: ", "Stab: ") + f.$("m") + " g", { cls: "mut", size: 11 }), f.text(160, 44, "B = " + f.$("B") + " T, I = " + f.$("I") + " A", { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Kütlesi {m} g ve boyu L = {L} m olan yatay bir iletken çubuk, iki özdeş ince iple asılmıştır. Çubuk, sayfaya dik içeri doğru B = {B} T'lık düzgün bir manyetik alan içindedir (şekil). Çubuktan I = {I} A'lik akım, manyetik kuvvet aşağı yönlü olacak biçimde geçiriliyor ve çubuk dengede kalıyor. Her ipteki gerilme kuvveti kaç N'dur? (g = 10 m/s²; iplerin kütlesi önemsizdir.)",
+            "A horizontal conducting rod of mass {m} g and length L = {L} m hangs from two identical thin strings. The rod is in a uniform magnetic field of B = {B} T pointing into the page (figure). A current of I = {I} A flows through the rod in such a direction that the magnetic force points downwards, and the rod stays in equilibrium. What is the tension in each string, in N? (g = 10 m/s²; ignore the mass of the strings.)",
+            "Ein waagerechter Leiterstab der Masse {m} g und der Länge L = {L} m hängt an zwei gleichen dünnen Fäden. Der Stab befindet sich in einem homogenen Magnetfeld von B = {B} T, das in die Zeichenebene zeigt (Abbildung). Durch den Stab fließt ein Strom von I = {I} A in einer Richtung, sodass die Magnetkraft nach unten zeigt; der Stab bleibt im Gleichgewicht. Wie groß ist die Fadenkraft in jedem Faden, in N? (g = 10 m/s²; Masse der Fäden vernachlässigen.)")),
+          steps: X((w) => [
+            w("Manyetik kuvvet F = B·I·L = {B} · {I} · {L} = {=B*I*L:3} N (aşağı); ağırlık m·g = {=m/1000*10:3} N (aşağı).", "The magnetic force is F = B·I·L = {B} · {I} · {L} = {=B*I*L:3} N (downwards); the weight is m·g = {=m/1000*10:3} N (downwards).", "Die Magnetkraft ist F = B·I·L = {B} · {I} · {L} = {=B*I*L:3} N (nach unten); das Gewicht ist m·g = {=m/1000*10:3} N (nach unten)."),
+            w("Düşey denge: 2T = m·g + F ⇒ T = ({=m/1000*10:3} + {=B*I*L:3}) / 2 = {=(m/1000*10+B*I*L)/2:2} N.", "Vertical equilibrium: 2T = m·g + F ⇒ T = ({=m/1000*10:3} + {=B*I*L:3}) / 2 = {=(m/1000*10+B*I*L)/2:2} N.", "Senkrechtes Gleichgewicht: 2T = m·g + F ⇒ T = ({=m/1000*10:3} + {=B*I*L:3}) / 2 = {=(m/1000*10+B*I*L)/2:2} N."),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
 })();

@@ -834,4 +834,6 @@ QB.curriculum({
   "fiz10-optik-duzlem-ayna-uzaklik-kolay": 11,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz10-optik-mercek-formul-kolay": 11,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz10-optik-kirilma-indisi-kolay": 11,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-manyetizma-tyt-gel.js (iskelet) ---
+  "fiz10-manyetizma-tel-denge-zor": 11,  // --maarif elle verildi (2026-12-12); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
