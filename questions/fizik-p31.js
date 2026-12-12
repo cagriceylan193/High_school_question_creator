@@ -142,6 +142,75 @@
     });
   }
 
+  // ---------- Aile "manyetizma-tel-kuvvet" (orta): F = B·I·L·sinθ — ters ve iki adımlı sorular ----------
+  { // blok kapsamı
+    const IC = (f) => FC(f, "içeri", "into the page", "in die Ebene");
+    QB.add({
+      id: "fiz10-manyetizma-tel-kuvvet-ters-orta", subject: "fizik", topic: "manyetizma", grade: 10, level: 2,
+      aile: "manyetizma-tel-kuvvet",
+      unit: "A", decimals: 2,
+      steps: X((w) => [
+        w("Alan içindeki düz tele F = B·I·L·sinθ kuvveti etki eder. Bilinmeyeni yalnız bırak ve her niceliği SI'ye çevir (mN → N, cm → m, mT → T, g → kg).",
+          "A straight wire in a field feels F = B·I·L·sinθ. Solve for the unknown and convert every quantity to SI (mN → N, cm → m, mT → T, g → kg).",
+          "Auf einen geraden Draht im Feld wirkt F = B·I·L·sinθ. Nach der Unbekannten umstellen und alles in SI umrechnen (mN → N, cm → m, mT → T, g → kg)."),
+        w("{if:kurgu == 1|B = F / (I·L) = {=F/1000} / ({I} · {=d/100}) = {=F/1000/(I*d/100)} T = {=F/(I*d)*100:1} mT.|{if:kurgu == 2|I = F / (B·L) = {F} / ({B} · {=L/100}) = {=F/(B*L/100):2} A.|{if:kurgu == 3|L = F / (B·I) = {F} / ({B} · {I}) = {=F/(B*I):3} m = {=F/(B*I)*100:1} cm.|{if:kurgu == 4|Tel alana θ = {th}° açı yaptığından sinθ = {sn}: I = F / (B·L·sinθ) = {F} / ({B} · {=L/100} · {sn}) = {=F/(B*L/100*sn):2} A.|Tel havada dengede: F = m·g = {=m/1000} · 10 = {=m/100} N; I = F / (B·L) = {=m/100} / ({=B/1000} · {=L/100}) = {=m/100/(B/1000*L/100):2} A.}}}}",
+          "{if:kurgu == 1|B = F / (I·L) = {=F/1000} / ({I} · {=d/100}) = {=F/1000/(I*d/100)} T = {=F/(I*d)*100:1} mT.|{if:kurgu == 2|I = F / (B·L) = {F} / ({B} · {=L/100}) = {=F/(B*L/100):2} A.|{if:kurgu == 3|L = F / (B·I) = {F} / ({B} · {I}) = {=F/(B*I):3} m = {=F/(B*I)*100:1} cm.|{if:kurgu == 4|The wire makes θ = {th}° with the field, so sinθ = {sn}: I = F / (B·L·sinθ) = {F} / ({B} · {=L/100} · {sn}) = {=F/(B*L/100*sn):2} A.|The wire hangs in equilibrium: F = m·g = {=m/1000} · 10 = {=m/100} N; I = F / (B·L) = {=m/100} / ({=B/1000} · {=L/100}) = {=m/100/(B/1000*L/100):2} A.}}}}",
+          "{if:kurgu == 1|B = F / (I·L) = {=F/1000} / ({I} · {=d/100}) = {=F/1000/(I*d/100)} T = {=F/(I*d)*100:1} mT.|{if:kurgu == 2|I = F / (B·L) = {F} / ({B} · {=L/100}) = {=F/(B*L/100):2} A.|{if:kurgu == 3|L = F / (B·I) = {F} / ({B} · {I}) = {=F/(B*I):3} m = {=F/(B*I)*100:1} cm.|{if:kurgu == 4|Der Draht bildet mit dem Feld θ = {th}°, also sinθ = {sn}: I = F / (B·L·sinθ) = {F} / ({B} · {=L/100} · {sn}) = {=F/(B*L/100*sn):2} A.|Der Draht hängt im Gleichgewicht: F = m·g = {=m/1000} · 10 = {=m/100} N; I = F / (B·L) = {=m/100} / ({=B/1000} · {=L/100}) = {=m/100/(B/1000*L/100):2} A.}}}}"),
+        w("(Sık hatalar: birim çevirmeyi unutmak; açıyı alana değil tele göre almak; sinθ'yı katmamak.)", "(Common mistakes: forgetting unit conversions; taking the angle with the wrong line; leaving out sinθ.)", "(Häufige Fehler: Einheiten nicht umrechnen; den Winkel zur falschen Linie nehmen; sinθ weglassen.)"),
+      ]),
+      scenarios: [
+        { // k1 ray üzerindeki çubuk: kuvvet ölçüldü → B (mT)
+          vars: { Bm: { values: [20, 40, 50, 80, 100, 200] }, I: { values: [5, 10, 20] }, d: { values: [10, 20, 25, 40] }, F: "Bm * I * d / 100", B: "Bm" },
+          where: [ex("F", 2), "F >= 5", "F <= 400"],
+          unit: "mT", decimals: 0, answer: "Bm", distractors: ["10 * Bm", "Bm / 10", "100 * Bm", "Bm / 100"],
+          figure: (v, f) => { const s = f.svg(330, 160); s.add(f.rect(70, 24, 180, 100, "ghost"), f.alanDik(92, 250, 58, 100, 32), f.line(70, 40, 250, 40, "ln thick"), f.line(70, 108, 250, 108, "ln thick"), f.line(140, 40, 140, 108, "ln thick"), f.arrow(172, 98, 172, 50, "acc"), f.text(262, 74, "I = " + v.I + " A", { a: "start", halo: true }), f.dimV(52, 40, 108, "d = " + v.d + " cm", true), f.text(160, 140, "B = ? (" + IC(f) + ")", { halo: true }), f.text(160, 12, "F = " + v.F + " mN", { halo: true })); return s; },
+          text: X((w) => w("Aralarındaki uzaklık d = {d} cm olan iki paralel yatay ray üzerine dik duran bir bakır çubuktan I = {I} A akım geçiyor. Raylar ve çubuk, düzleme dik düzgün bir manyetik alan içindedir ve çubuğa F = {F} mN'luk manyetik kuvvet etki ettiği ölçülüyor (şekil). Manyetik alanın büyüklüğü kaç mT'dir?",
+            "A copper rod lying across two parallel horizontal rails, d = {d} cm apart, carries I = {I} A. The rails and rod are in a uniform magnetic field perpendicular to their plane, and the magnetic force on the rod is measured as F = {F} mN (figure). What is the magnitude of the magnetic field, in mT?",
+            "Ein Kupferstab liegt quer über zwei parallelen waagerechten Schienen im Abstand d = {d} cm und führt I = {I} A. Schienen und Stab liegen in einem homogenen Magnetfeld senkrecht zu ihrer Ebene; die magnetische Kraft auf den Stab wird zu F = {F} mN gemessen (Abbildung). Wie groß ist das Magnetfeld in mT?")),
+        },
+        { // k2 mıknatıs kutupları arasında tel: akım bilinmiyor
+          vars: { B: { values: [0.1, 0.2, 0.4, 0.5] }, I: { values: [2, 4, 5, 8, 10] }, L: { values: [5, 8, 10, 20] }, F: "1000 * B * I * L / 100", Ia: "I" },
+          where: [ex("F", 2)],
+          unit: "A", decimals: 0, answer: "Ia", distractors: ["10 * Ia", "Ia / 10", "100 * Ia", "Ia / 100"],
+          figure: (v, f) => { const s = f.svg(300, 170); s.add(f.rect(96, 34, 150, 100, "ghost"), f.alanDik(112, 246, 50, 128, 40), f.akimTeli(171, 34, 171, 134, { et: "", off: -14 }), f.text(183, 24, "I = ?", { a: "start", halo: true }), f.text(150, 10, "B = " + f.n(v.B) + " T (" + IC(f) + ")", { halo: true }), f.dimH(96, 246, 146, "L = " + v.L + " cm", true), f.text(6, 84, "F = " + f.n(v.F) + " mN", { a: "start", size: 11, halo: true })); return s; },
+          text: X((w) => w("Bir mıknatısın kutupları arasındaki B = {B} T'lık düzgün manyetik alan, kâğıt düzlemine diktir ve yalnızca L = {L} cm genişliğindeki bölgededir. Alana dik duran düşey bir iletken telin bu bölgedeki parçasına F = {F} mN'luk manyetik kuvvet etki ediyor (şekil). Telden geçen akım kaç A'dır?",
+            "The uniform magnetic field between the poles of a magnet, B = {B} T, is perpendicular to the page and exists only over a region L = {L} cm wide. A vertical conducting wire perpendicular to the field feels a magnetic force of F = {F} mN on its part inside this region (figure). What is the current in the wire, in A?",
+            "Das homogene Magnetfeld zwischen den Polen eines Magneten, B = {B} T, steht senkrecht zur Blattebene und besteht nur über einen Bereich der Breite L = {L} cm. Ein senkrecht zum Feld stehender senkrechter Draht erfährt auf seinem Teil in diesem Bereich die magnetische Kraft F = {F} mN (Abbildung). Wie groß ist der Strom im Draht in A?")),
+        },
+        { // k3 ray çubuğu: ray aralığı bilinmiyor
+          vars: { B: { values: [0.1, 0.2, 0.5] }, I: { values: [5, 10, 20] }, d: { values: [10, 20, 25, 30, 40] }, F: "B * I * d / 100", La: "d" },
+          where: [ex("F", 2)],
+          unit: "cm", decimals: 0, answer: "La", distractors: ["100 * La", "La / 100", "10 * La", "La / 10"],
+          figure: (v, f) => { const s = f.svg(300, 192); s.add(f.rect(50, 92, 200, 50, "ghost"), f.alanDik(66, 250, 102, 136, 34), f.polyline([[110, 120], [110, 28], [210, 28], [210, 120]]), f.line(110, 120, 210, 120, "ln thick"), f.arrow(130, 112, 170, 112, "acc"), f.text(226, 60, "I = " + v.I + " A", { a: "start", halo: true }), f.text(150, 12, "F = " + f.n(v.F) + " N", { halo: true }), f.dimH(110, 210, 150, "L = ?", true), f.text(150, 184, "B = " + f.n(v.B) + " T (" + IC(f) + ")", { halo: true })); return s; },
+          text: X((w) => w("Dikdörtgen biçimli bir iletken çerçevenin yalnızca alt kenarı, kâğıt düzlemine dik B = {B} T'lık düzgün manyetik alanın içindedir; çerçeveden I = {I} A akım geçiyor ve alt kenara F = {F} N'luk manyetik kuvvet etki ediyor (şekil). Alan içindeki alt kenarın uzunluğu kaç cm'dir? (Alana dik olmayan kenarlardaki kuvvetler ihmal ediliyor.)",
+            "Only the lower side of a rectangular conducting frame lies in a uniform magnetic field B = {B} T perpendicular to the page; the frame carries I = {I} A and the magnetic force on the lower side is F = {F} N (figure). What is the length of the lower side in the field, in cm? (Forces on the other sides are neglected.)",
+            "Nur die untere Seite eines rechteckigen Leiterrahmens liegt in einem homogenen Magnetfeld B = {B} T senkrecht zur Blattebene; der Rahmen führt I = {I} A, und auf die untere Seite wirkt die magnetische Kraft F = {F} N (Abbildung). Wie lang ist die untere Seite im Feld in cm? (Kräfte auf die anderen Seiten werden vernachlässigt.)")),
+        },
+        { // k4 tel alanla θ açısı yapıyor: akım bilinmiyor
+          vars: { t: { values: [1, 2, 3] }, th: "pick(t, 30, 37, 53)", sn: "pick(t, 0.5, 0.6, 0.8)", B: { values: [0.2, 0.4, 0.5] }, L: { values: [10, 20, 25, 40] }, I: { values: [2, 4, 5, 10] }, F: "B * I * L / 100 * sn" },
+          where: [ex("F", 3)],
+          unit: "A", decimals: 0, answer: "I", distractors: ["I * sn", "I * sn * sn", "I / (sn * sn)", "2 * I"],
+          figure: (v, f) => { const s = f.svg(300, 160), a = v.th * Math.PI / 180, x0 = 80, y0 = 112, len = 120;
+            for (const y of [34, 62, 90, 118, 146]) s.add(f.arrow(24, y, 276, y, "ln", 7));
+            s.add(f.text(236, 132, "B = " + f.n(v.B) + " T", { halo: true }));
+            s.add(f.akimTeli(x0, y0, x0 + len * Math.cos(a), y0 - len * Math.sin(a), { et: "", off: -14 }), f.dashed(x0, y0, x0 + 64, y0), f.path(`M${x0 + 34},${y0} A34 34 0 0 0 ${x0 + 34 * Math.cos(a)},${y0 - 34 * Math.sin(a)}`), f.text(x0 + 52, y0 - 12, v.th + "°", { halo: true, size: 12 }), f.text(x0 + len * Math.cos(a) + 12, y0 - len * Math.sin(a) - 4, "I = ?", { a: "start", halo: true }), f.text(236, 20, "L = " + v.L + " cm", { halo: true })); return s; },
+          text: X((w) => w("B = {B} T'lık düzgün bir manyetik alanda, alan çizgileriyle {th}° açı yapan L = {L} cm uzunluğundaki düz bir telin tamamı alan içindedir (şekil). Tele etki eden manyetik kuvvet F = {F} N olduğuna göre telden geçen akım kaç A'dır? (sin30° = 0,5; sin37° = 0,6; sin53° = 0,8)",
+            "A straight wire of length L = {L} cm lies entirely in a uniform magnetic field B = {B} T and makes an angle of {th}° with the field lines (figure). The magnetic force on the wire is F = {F} N. What is the current in the wire, in A? (sin30° = 0.5; sin37° = 0.6; sin53° = 0.8)",
+            "Ein gerader Draht der Länge L = {L} cm liegt vollständig in einem homogenen Magnetfeld B = {B} T und bildet mit den Feldlinien einen Winkel von {th}° (Abbildung). Die magnetische Kraft auf den Draht beträgt F = {F} N. Wie groß ist der Strom im Draht in A? (sin30° = 0,5; sin37° = 0,6; sin53° = 0,8)")),
+        },
+        { // k5 havada asılı tel: denge
+          vars: { m: { values: [2, 4, 5, 8, 10] }, B: { values: [50, 100, 200, 250] }, L: { values: [10, 20, 25, 40] }, I: "1000 * m / (B * L)" },
+          where: [ex("I"), "I >= 0.5", "I <= 20"],
+          unit: "A", decimals: 2, answer: "I", distractors: ["I / 10", "10 * I", "I / 100", "100 * I"],
+          figure: (v, f) => { const s = f.svg(300, 160); s.add(f.rect(30, 60, 160, 70, "ghost"), f.alanDik(46, 190, 72, 126, 34), f.line(30, 96, 190, 96, "ln thick"), f.path("M30,96 C12,96 12,34 36,24", "ln"), f.path("M190,96 C208,96 208,34 184,24", "ln"), f.arrow(70, 112, 120, 112, "acc"), f.text(226, 60, "I = ?", { a: "start", halo: true }), f.text(226, 92, "m = " + v.m + " g", { a: "start", halo: true }), f.text(226, 124, "B = " + v.B + " mT", { a: "start", size: 11, halo: true }), f.dimH(30, 190, 142, "L = " + v.L + " cm", true)); return s; },
+          text: X((w) => w("Kütlesi m = {m} g olan L = {L} cm uzunluğundaki yatay bir bakır tel, esnek uçlarla devreye bağlanmıştır. Tel, kâğıt düzlemine dik B = {B} mT'lık düzgün bir alan içindedir (alan yalnızca telin bulunduğu bölgededir) ve manyetik kuvvet telin ağırlığını dengeleyerek onu havada tutuyor (şekil). Telden geçen akım kaç A'dır? (g = 10 N/kg)",
+            "A horizontal copper wire of mass m = {m} g and length L = {L} cm is connected to a circuit by flexible leads. It lies in a uniform field B = {B} mT perpendicular to the page (the field exists only where the wire is), and the magnetic force balances the weight of the wire so it hangs in mid-air (figure). What is the current in the wire, in A? (g = 10 N/kg)",
+            "Ein waagerechter Kupferdraht der Masse m = {m} g und Länge L = {L} cm ist über flexible Zuleitungen an einen Stromkreis angeschlossen. Er liegt in einem homogenen Feld B = {B} mT senkrecht zur Blattebene (das Feld besteht nur dort, wo der Draht ist), und die magnetische Kraft hebt sein Gewicht auf, sodass er in der Luft schwebt (Abbildung). Wie groß ist der Strom im Draht in A? (g = 10 N/kg)")),
+        },
+      ],
+    });
+  }
+
 
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

@@ -823,4 +823,5 @@ QB.curriculum({
   // --- questions/fizik-p31.js (K14 parti 21) ---
   "fiz10-manyetizma-duz-tel-ters-orta": 11,  // FİZ.11.2.5 düz telin manyetik alanı (ters soru)
   "fiz10-manyetizma-bobin-ters-orta": 11,  // FİZ.11.2.6 akım makarasının alanı (ters soru)
+  "fiz10-manyetizma-tel-kuvvet-ters-orta": 11,  // FİZ.11.2.8 manyetik alanda tele etki eden kuvvet (ters soru)
 });

@@ -32,4 +32,16 @@ S["fiz10-manyetizma-bobin-ters-orta"] = (s) => {
   const N = bis((n) => bobB(n, s.I, s.L / 100), B, 0, 1e5); return (s.L / N) * 10; // mm
 };
 
+// ---- 10 manyetizma: tele etki eden kuvvet ters — F = I·(L × B) vektörel çarpımı; bilinmeyen bisection ile ----
+const tel3 = (I, Lm, B, thDeg) => { const a = thDeg * Math.PI / 180, Lv = [Lm * Math.cos(a), Lm * Math.sin(a), 0], Bv = [B, 0, 0]; // B +x, tel x-y düzleminde
+  const c = [Lv[1] * Bv[2] - Lv[2] * Bv[1], Lv[2] * Bv[0] - Lv[0] * Bv[2], Lv[0] * Bv[1] - Lv[1] * Bv[0]]; return I * Math.hypot(...c); };
+S["fiz10-manyetizma-tel-kuvvet-ters-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return bis((B) => tel3(s.I, s.d / 100, B, 90), s.F * 1e-3, 0, 100) * 1000;     // mT
+  if (k === 2) return bis((I) => tel3(I, s.L / 100, s.B, 90), s.F * 1e-3, 0, 1e3);             // A
+  if (k === 3) return bis((L) => tel3(s.I, L, s.B, 90), s.F, 0, 1e3) * 100;                    // cm
+  if (k === 4) return bis((I) => tel3(I, s.L / 100, s.B, s.th), s.F, 0, 1e3);                  // A
+  return bis((I) => tel3(I, s.L / 100, s.B * 1e-3, 90), (s.m * 1e-3) * 10, 0, 1e3);            // A: F = m·g
+};
+
 module.exports = S;
