@@ -462,4 +462,185 @@
       ],
     });
   }
+
+  // ---------- Aile momentum-itisme · orta: TERS soru (durgun sistem, sonuçtan bilinmeyen kütle): m₂ = m₁v₁ / v₂ ----------
+  {
+    const dec = (e, k) => "abs(" + k + " * (" + e + ") - round(" + k + " * (" + e + "))) < 0.000001";
+    const dist = ["m1 * v2 / v1", "m1 * v1", "m1 * (v1 + v2) / v2", "m1 * v1 / (v1 + v2)"];
+    // ters sorularda bilinmeyen cisim sabit genişlikte çizilir (kütlesi şekilden okunamaz)
+    QB.add({
+      id: "fiz12-momentum-itisme-orta", subject: "fizik", topic: "momentum", grade: 12, level: 2,
+      aile: "momentum-itisme",
+      unit: "kg",
+      scenarios: [
+        { // k1 buz pistinde patenci arkadaşını itiyor; arkadaşın kütlesi
+          vars: { m1: { values: [40, 45, 50, 60] }, m2: { values: [60, 70, 80, 90] }, v1: { values: [2, 3, 4] }, v2: "m1 * v1 / m2" },
+          where: "m1 != m2 and " + dec("v2", 10),
+          answer: "m2", decimals: 0, unit: "kg", distractors: dist,
+          figure: (v, f) => itFig(f, { tur: "block", w1: 44, h1: 44, w2: 52, h2: 44, e1: f.n(v.m1) + " kg", e2: "m₂ = ?", a1: vv(f, v.v1), a2: vv(f, v.v2), zemin: "buz" }),
+          text: X((w) => w("Sürtünmesiz bir buz pistinde durmakta olan {m1} kg kütleli bir patenci, yanındaki arkadaşını iterek zıt yönlere ayrılıyor. Patenci {v1} m/s, arkadaşı ise {v2} m/s hızla uzaklaştığına göre arkadaşının kütlesi kaç kg'dır?",
+            "A skater of mass {m1} kg stands at rest on a frictionless ice rink and pushes a friend standing next to them, so that they glide apart in opposite directions. The skater moves at {v1} m/s and the friend at {v2} m/s. What is the friend's mass, in kg?",
+            "Ein Eisläufer der Masse {m1} kg steht in Ruhe auf einer reibungsfreien Eisfläche und stößt einen neben ihm stehenden Freund ab, sodass beide in entgegengesetzte Richtungen gleiten. Der Eisläufer bewegt sich mit {v1} m/s, der Freund mit {v2} m/s. Wie groß ist die Masse des Freundes in kg?")),
+          steps: X((w) => [
+            w("Başlangıçta toplam momentum sıfırdır; iç kuvvetler onu değiştirmez: 0 = m₁v₁ − m₂v₂.", "The total momentum is initially zero and internal forces do not change it: 0 = m₁v₁ − m₂v₂.", "Der Gesamtimpuls ist anfangs null und innere Kräfte ändern ihn nicht: 0 = m₁v₁ − m₂v₂."),
+            w("m₂ = m₁v₁ / v₂ = {m1}·{v1} / {v2} = {m2} kg.", "m₂ = m₁v₁ / v₂ = {m1}·{v1} / {v2} = {m2} kg.", "m₂ = m₁v₁ / v₂ = {m1}·{v1} / {v2} = {m2} kg.")]),
+        },
+        { // k2 hava rayı: ikinci arabanın kütlesi
+          vars: { m1: { values: [0.5, 1, 1.5, 2] }, m2: { values: [1, 2, 3, 4] }, v1: { values: [0.8, 1, 1.2, 1.5, 2] }, v2: "m1 * v1 / m2" },
+          where: "m1 != m2 and " + dec("v2", 100),
+          answer: "m2", decimals: 1, unit: "kg", distractors: dist,
+          figure: (v, f) => itFig(f, { tur: "cart", w1: 50, h1: 26, w2: 58, h2: 26, e1: f.n(v.m1) + " kg", e2: "m₂ = ?", a1: vv(f, v.v1), a2: vv(f, v.v2) }),
+          text: X((w) => w("Bir öğrenci sürtünmesiz hava rayında durgun duran, aralarında sıkıştırılmış hafif bir yay bulunan iki arabadan {m1} kg olanının kütlesini biliyor. Yay serbest bırakılınca {m1} kg'lık araba {v1} m/s, diğer araba zıt yönde {v2} m/s hıza ulaşıyor. Diğer arabanın kütlesi kaç kg'dır?",
+            "A student knows the mass of one of two carts, {m1} kg, resting on a frictionless air track with a compressed light spring between them. When the spring is released, the {m1} kg cart reaches {v1} m/s and the other cart reaches {v2} m/s in the opposite direction. What is the mass of the other cart, in kg?",
+            "Eine Schülerin kennt die Masse {m1} kg eines von zwei Wagen, die mit einer dazwischen gespannten leichten Feder auf einer reibungsfreien Luftkissenbahn ruhen. Wird die Feder gelöst, erreicht der {m1}-kg-Wagen {v1} m/s und der andere Wagen {v2} m/s in Gegenrichtung. Wie groß ist die Masse des anderen Wagens in kg?")),
+          steps: X((w) => [
+            w("Yay iç kuvvettir, sistem durgundu: m₁v₁ = m₂v₂.", "The spring is an internal force and the system started at rest: m₁v₁ = m₂v₂.", "Die Feder ist eine innere Kraft, das System ruhte: m₁v₁ = m₂v₂."),
+            w("m₂ = m₁v₁ / v₂ = {m1}·{v1} / {v2} = {m2} kg.", "m₂ = m₁v₁ / v₂ = {m1}·{v1} / {v2} = {m2} kg.", "m₂ = m₁v₁ / v₂ = {m1}·{v1} / {v2} = {m2} kg.")]),
+        },
+        { // k3 kayıktan kıyıya atlayan çocuk; kayığın kütlesi
+          vars: { m1: { values: [40, 45, 50, 60] }, m2: { values: [80, 100, 120, 150] }, v1: { values: [2, 3, 4] }, v2: "m1 * v1 / m2" },
+          where: dec("v2", 100),
+          answer: "m2", decimals: 0, unit: "kg", distractors: dist,
+          figure: (v, f) => os(f, [A(170, "sled", 100, 30, f.t({ tr: "çocuk + kayık", en: "child + boat", de: "Kind + Boot" }), "v = 0", 0)], [A(80, "block", 36, 44, f.n(v.m1) + " kg", vv(f, v.v1), -1), A(250, "sled", 90, 30, "m₂ = ?", vv(f, v.v2), 1)], "buz"),
+          text: X((w) => w("Göldeki durgun bir kayığın başında duran {m1} kg kütleli çocuk, kıyıya doğru yatay olarak {v1} m/s hızla atlıyor ve kayık zıt yönde {v2} m/s hızla geri gidiyor. Suyun direnci önemsenmediğine göre kayığın kütlesi kaç kg'dır?",
+            "A child of mass {m1} kg standing at the bow of a boat at rest on a lake jumps horizontally towards the shore at {v1} m/s, and the boat moves back at {v2} m/s in the opposite direction. Neglecting water resistance, what is the mass of the boat, in kg?",
+            "Ein Kind der Masse {m1} kg steht am Bug eines ruhenden Bootes auf einem See und springt waagerecht mit {v1} m/s zum Ufer; das Boot fährt mit {v2} m/s in Gegenrichtung zurück. Wie groß ist die Masse des Bootes in kg, wenn der Wasserwiderstand vernachlässigt wird?")),
+          steps: X((w) => [
+            w("Çocuk + kayık sistemi başlangıçta durgundur: 0 = m_çocuk·v₁ − m_kayık·v₂.", "The child + boat system starts at rest: 0 = m_child·v₁ − m_boat·v₂.", "Das System Kind + Boot ruht anfangs: 0 = m_Kind·v₁ − m_Boot·v₂."),
+            w("m_kayık = {m1}·{v1} / {v2} = {m2} kg.", "m_boat = {m1}·{v1} / {v2} = {m2} kg.", "m_Boot = {m1}·{v1} / {v2} = {m2} kg.")]),
+        },
+        { // k4 kaykaydaki çocuk topu fırlatıyor; topun kütlesi
+          vars: { m1: { values: [2, 3, 4, 5] }, m2: { values: [40, 45, 50, 60] }, v1: { values: [5, 6, 8, 10] }, v2: "m1 * v1 / m2" },
+          where: dec("v2", 100),
+          answer: "m1", decimals: 0, unit: "kg", distractors: ["m2 * v2 / v1 + 1", "m2 * v1 / v2", "m2 * v2", "m2 * v2 / (v1 + v2)"],
+          figure: (v, f) => os(f, [A(170, "block", 130, 44, f.t({ tr: "çocuk + kaykay + top", en: "child + skateboard + ball", de: "Kind + Skateboard + Ball" }), "v = 0", 0)], [A(85, "block", 50, 44, f.n(v.m2) + " kg", vv(f, v.v2), -1), A(255, "ball", 0, 0, "?", vv(f, v.v1), 1, 16)], "beton"),
+          text: X((w) => w("Düz bir zeminde, kaykayın üzerinde durgun duran bir çocuk (kaykayla birlikte {m2} kg, top hariç) elindeki ağır topu yatay olarak ileri doğru {v1} m/s hızla fırlatıyor ve kendisi kaykayla birlikte geri yönde {v2} m/s hızla kayıyor. Sürtünme önemsiz olduğuna göre topun kütlesi kaç kg'dır?",
+            "A child standing at rest on a skateboard on level ground (child and skateboard together {m2} kg, ball excluded) throws a heavy ball horizontally forward at {v1} m/s and rolls backwards with the skateboard at {v2} m/s. Friction is negligible. What is the mass of the ball, in kg?",
+            "Ein Kind steht in Ruhe auf einem Skateboard auf ebenem Boden (Kind und Skateboard zusammen {m2} kg, ohne Ball), wirft einen schweren Ball waagerecht nach vorn mit {v1} m/s und rollt mit dem Skateboard mit {v2} m/s rückwärts. Die Reibung ist vernachlässigbar. Wie groß ist die Masse des Balls in kg?")),
+          steps: X((w) => [
+            w("Başta her şey durgundu: 0 = m_top·v₁ − m_çocuk·v₂.", "Everything started at rest: 0 = m_ball·v₁ − m_child·v₂.", "Anfangs ruhte alles: 0 = m_Ball·v₁ − m_Kind·v₂."),
+            w("m_top = m_çocuk·v₂ / v₁ = {m2}·{v2} / {v1} = {m1} kg.", "m_ball = m_child·v₂ / v₁ = {m2}·{v2} / {v1} = {m1} kg.", "m_Ball = m_Kind·v₂ / v₁ = {m2}·{v2} / {v1} = {m1} kg.")]),
+        },
+        { // k5 oluktaki iki çelik bilye; bilinmeyen bilyenin kütlesi (g)
+          vars: { m1: { values: [20, 30, 40, 50] }, m2: { values: [40, 50, 60, 80, 100] }, v1: { values: [0.5, 1, 1.5, 2] }, v2: "m1 * v1 / m2" },
+          where: "m1 != m2 and " + dec("v2", 100),
+          answer: "m2", decimals: 0, unit: "g", distractors: dist,
+          figure: (v, f) => { const r1 = 14 + v.m1 / 15; return os(f, [A(170 - r1, "ball", 0, 0, f.n(v.m1) + " g", "v = 0", 0, r1), A(170 + 18, "ball", 0, 0, "?", "", 0, 18)], [A(85, "ball", 0, 0, f.n(v.m1) + " g", vv(f, v.v1), -1, r1), A(255, "ball", 0, 0, "?", vv(f, v.v2), 1, 18)]); },
+          text: X((w) => w("Bir deneyde, aralarına sıkıştırılmış çok hafif bir yay bulunan iki çelik bilye düzgün bir oluk üzerinde durgun hâldedir; bilyelerden birinin kütlesi {m1} g'dır. Yay serbest bırakılınca {m1} g'lık bilye {v1} m/s, diğer bilye zıt yönde {v2} m/s hızla fırlıyor. Diğer bilyenin kütlesi kaç g'dır? (Sürtünme önemsizdir.)",
+            "In an experiment, two steel balls with a very light compressed spring between them rest on a smooth track; the mass of one ball is {m1} g. When the spring is released, the {m1} g ball shoots off at {v1} m/s and the other ball at {v2} m/s in the opposite direction. What is the mass of the other ball, in g? (Friction is negligible.)",
+            "Bei einem Versuch ruhen zwei Stahlkugeln mit einer dazwischen gespannten sehr leichten Feder auf einer glatten Rinne; die Masse einer Kugel beträgt {m1} g. Wird die Feder gelöst, schießt die {m1}-g-Kugel mit {v1} m/s davon und die andere Kugel mit {v2} m/s in Gegenrichtung. Wie groß ist die Masse der anderen Kugel in g? (Reibung ist vernachlässigbar.)")),
+          steps: X((w) => [
+            w("Kütleler gram cinsinden kalabilir. Toplam momentum sıfır: m₁v₁ = m₂v₂.", "The masses may stay in grams. The total momentum is zero: m₁v₁ = m₂v₂.", "Die Massen dürfen in Gramm bleiben. Der Gesamtimpuls ist null: m₁v₁ = m₂v₂."),
+            w("m₂ = m₁v₁ / v₂ = {m1}·{v1} / {v2} = {m2} g.", "m₂ = m₁v₁ / v₂ = {m1}·{v1} / {v2} = {m2} g.", "m₂ = m₁v₁ / v₂ = {m1}·{v1} / {v2} = {m2} g.")]),
+        },
+      ],
+    });
+  }
+
+  // ---------- Aile momentum-itisme · zor: iki adım (itişme + ikinci durum: sürtünme / rampa / ikinci atlayış / düzgün hareket / yatay atış) ----------
+  {
+    const dec = (e, k) => "abs(" + k + " * (" + e + ") - round(" + k + " * (" + e + "))) < 0.000001";
+    const pr = (f, x) => f.n(Math.round(x * 100) / 100);
+    QB.add({
+      id: "fiz12-momentum-itisme-zor", subject: "fizik", topic: "momentum", grade: 12, level: 3,
+      aile: "momentum-itisme",
+      unit: "m",
+      scenarios: [
+        { // k1 buz pistinde patenciler ayrılır; ağır patenci kaba şeritte durana dek kayar
+          vars: { m1: { values: [40, 45, 50, 60] }, m2: { values: [70, 80, 90] }, v1: { values: [2, 3, 4, 5] }, mu: { values: [0.05, 0.1, 0.2] }, u: "m1 * v1 / m2", d: "u * u / (20 * mu)" },
+          where: dec("u", 10) + " and " + dec("d", 100) + " and d >= 0.2 and d <= 30",
+          answer: "d", decimals: 2, unit: "m", distractors: ["u * u / (10 * mu)", "v1 * v1 / (20 * mu)", "u / (10 * mu)", "m1 * v1 * v1 / (m2 * 20 * mu)"],
+          figure: (v, f) => {
+            const s = os(f, [A(170 - 24, "block", 48, 44, f.n(v.m1) + " kg", "v = 0", 0), A(170 + 28, "block", 56, 44, f.n(v.m2) + " kg", "", 0)],
+              [A(85, "block", 48, 44, f.n(v.m1) + " kg", vv(f, v.v1), -1), A(195, "block", 56, 44, f.n(v.m2) + " kg", "", 1)], "buz");
+            return s.add(f.zemin("beton", 252, 326, 182), f.text(289, 165, "μ = " + f.n(v.mu), { halo: true }), f.dimH(252, 322, 150, "d = ?", false, true));
+          },
+          text: X((w) => w("Sürtünmesiz bir buz pistinde durmakta olan {m1} kg ve {m2} kg kütleli iki patenci birbirini iterek zıt yönlere ayrılıyor; hafif patenci {v1} m/s hızla uzaklaşıyor. Ağır patenci buzda sabit hızla ilerleyip pistin sonundaki kaba bir şeride (kinetik sürtünme katsayısı μ = {mu}) giriyor ve orada durana kadar kayıyor. Şeridin girişinden itibaren kaç m kayar? (g = 10 m/s²)",
+            "Two skaters of mass {m1} kg and {m2} kg stand at rest on a frictionless ice rink and push each other apart in opposite directions; the lighter skater moves away at {v1} m/s. The heavier skater glides at constant speed over the ice and enters a rough strip at the end of the rink (kinetic friction coefficient μ = {mu}), where they slide to a stop. How far from the start of the strip do they slide? (g = 10 m/s²)",
+            "Zwei Eisläufer der Massen {m1} kg und {m2} kg stehen auf einer reibungsfreien Eisfläche in Ruhe und stoßen sich voneinander ab; der leichtere Läufer entfernt sich mit {v1} m/s. Der schwerere Läufer gleitet mit konstanter Geschwindigkeit über das Eis in einen rauen Streifen am Ende der Bahn (Gleitreibungszahl μ = {mu}) und rutscht dort bis zum Stillstand. Wie weit rutscht er ab dem Beginn des Streifens? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. adım (itişme): toplam momentum sıfır, m₁v₁ = m₂v₂ ⇒ v₂ = {m1}·{v1} / {m2} = {=m1*v1/m2:2} m/s.", "Step 1 (pushing apart): total momentum is zero, m₁v₁ = m₂v₂ ⇒ v₂ = {m1}·{v1} / {m2} = {=m1*v1/m2:2} m/s.", "Schritt 1 (Abstoßen): Gesamtimpuls null, m₁v₁ = m₂v₂ ⇒ v₂ = {m1}·{v1} / {m2} = {=m1*v1/m2:2} m/s."),
+            w("2. adım (kaba şerit): sürtünme kuvveti μmg yavaşlatır, a = μg; v₂² = 2μg·d ⇒ d = v₂² / (2μg) = {=(m1*v1/m2)^2/(20*mu):2} m.", "Step 2 (rough strip): friction μmg decelerates, a = μg; v₂² = 2μg·d ⇒ d = v₂² / (2μg) = {=(m1*v1/m2)^2/(20*mu):2} m.", "Schritt 2 (rauer Streifen): Reibung μmg bremst, a = μg; v₂² = 2μg·d ⇒ d = v₂² / (2μg) = {=(m1*v1/m2)^2/(20*mu):2} m.")]),
+        },
+        { // k2 hava rayı: yayla ayrılan hafif araba sürtünmesiz rampaya çıkar
+          vars: { m1: { values: [0.5, 1, 1.5, 2] }, m2: { values: [2, 3, 4] }, v2: { values: [0.4, 0.5, 0.6, 0.8, 1] }, u: "m2 * v2 / m1", h: "u * u / 20" },
+          where: "m1 < m2 and " + dec("u", 100) + " and " + dec("h", 1000) + " and u <= 4 and h >= 0.05",
+          answer: "h", decimals: 2, unit: "m", distractors: ["u * u / 10", "v2 * v2 / 20", "u / 20", "m2 * v2 * v2 / (20 * m1)"],
+          figure: (v, f) => {
+            const s = os(f, [A(170 - 25, "cart", 50, 26, f.n(v.m2) + " kg", "v = 0", 0), A(170 + 25, "cart", 44, 26, f.n(v.m1) + " kg", "", 0)],
+              [A(60, "cart", 50, 26, f.n(v.m2) + " kg", vv(f, v.v2), -1), A(150, "cart", 44, 26, f.n(v.m1) + " kg", "", 1)]);
+            return s.add(f.poly([[206, 182], [292, 148], [292, 182]]), f.dashed(292, 148, 306, 148), f.dimV(300, 148, 182, "h = ?", false, true));
+          },
+          text: X((w) => w("Sürtünmesiz bir hava rayında durgun hâldeki {m2} kg ve {m1} kg kütleli iki araba, aralarına sıkıştırılmış hafif bir yayın serbest bırakılmasıyla zıt yönlere fırlıyor; ağır araba {v2} m/s hıza ulaşıyor. Hafif araba daha sonra rayın ucundaki sürtünmesiz bir rampaya tırmanıyor. Hafif araba rampada anlık durana kadar kaç m yükselir? (g = 10 m/s²)",
+            "Two carts of mass {m2} kg and {m1} kg rest on a frictionless air track with a compressed light spring between them. When the spring is released they shoot off in opposite directions and the heavier cart reaches {v2} m/s. The lighter cart then climbs a frictionless ramp at the end of the track. What height does the lighter cart reach before it momentarily stops, in m? (g = 10 m/s²)",
+            "Zwei Wagen der Massen {m2} kg und {m1} kg ruhen auf einer reibungsfreien Luftkissenbahn, dazwischen eine gespannte leichte Feder. Wird die Feder gelöst, schnellen sie in entgegengesetzte Richtungen und der schwerere Wagen erreicht {v2} m/s. Der leichtere Wagen fährt dann eine reibungsfreie Rampe am Ende der Bahn hinauf. Welche Höhe erreicht der leichtere Wagen, bis er kurz stillsteht, in m? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. adım (itişme): m₂v₂ = m₁v₁ ⇒ hafif aracın hızı v₁ = {m2}·{v2} / {m1} = {=m2*v2/m1:2} m/s.", "Step 1 (pushing apart): m₂v₂ = m₁v₁ ⇒ speed of the lighter cart v₁ = {m2}·{v2} / {m1} = {=m2*v2/m1:2} m/s.", "Schritt 1 (Abstoßen): m₂v₂ = m₁v₁ ⇒ Geschwindigkeit des leichteren Wagens v₁ = {m2}·{v2} / {m1} = {=m2*v2/m1:2} m/s."),
+            w("2. adım (rampa): enerji korunumu ½m₁v₁² = m₁gh ⇒ h = v₁² / (2g) = {=(m2*v2/m1)^2/20:2} m.", "Step 2 (ramp): energy conservation ½m₁v₁² = m₁gh ⇒ h = v₁² / (2g) = {=(m2*v2/m1)^2/20:2} m.", "Schritt 2 (Rampe): Energieerhaltung ½m₁v₁² = m₁gh ⇒ h = v₁² / (2g) = {=(m2*v2/m1)^2/20:2} m.")]),
+        },
+        { // k3 kayıktaki iki çocuk art arda kıyıya atlar
+          vars: { M: { values: [100, 120, 150, 200] }, mc: { values: [40, 45, 50, 60] }, v: { values: [1, 1.5, 2, 3] }, a: "2 * mc * v / M" },
+          where: dec("a", 100),
+          answer: "a", decimals: 2, unit: "m/s", distractors: ["mc * v / M", "2 * mc * v / (M + 2 * mc)", "mc * v / (M + mc)", "2 * mc * v / (M + mc)"],
+          figure: (v, f) => {
+            const s = os(f, [A(170, "sled", 120, 30, f.n(v.M) + " kg", "v = 0", 0)], [A(105, "sled", 120, 30, f.n(v.M) + " kg", "v' = ?", -1)], "buz");
+            const kid = (cx, yb, lab) => f.kisi(cx, yb, 30, 1) + f.text(cx, yb - 36, lab, { halo: true });
+            const kidv = (cx, yb) => f.arrow(cx - 17, yb - 50, cx + 17, yb - 50, "acc", 8) + f.text(cx, yb - 62, "v = " + f.n(v.v) + " m/s", { cls: "b", halo: true });
+            return s.add(kid(140, 52, f.n(v.mc) + " kg"), kid(200, 52, f.n(v.mc) + " kg"),
+              kid(222, 182, f.n(v.mc) + " kg"), kid(298, 182, f.n(v.mc) + " kg"), kidv(222, 182), kidv(298, 182));
+          },
+          text: X((w) => w("Gölde durgun hâldeki {M} kg'lık bir kayığın üzerinde, {mc} kg'lık iki çocuk durmaktadır. Çocuklar sırayla, önce biri sonra diğeri, kıyıya doğru yatay olarak kıyıya göre {v} m/s hızla atlıyor. Suyun direnci önemsenmediğine göre iki çocuk da atladıktan sonra kayığın hızı kaç m/s'dir?",
+            "On a lake, two children of {mc} kg each stand on a {M} kg boat at rest. One after the other, they jump horizontally towards the shore, each at {v} m/s relative to the shore. Neglecting water resistance, what is the speed of the boat after both children have jumped, in m/s?",
+            "Auf einem See stehen zwei Kinder von je {mc} kg auf einem ruhenden Boot von {M} kg. Nacheinander springen sie waagerecht zum Ufer, jedes mit {v} m/s relativ zum Ufer. Wie groß ist die Geschwindigkeit des Bootes in m/s, nachdem beide Kinder gesprungen sind, wenn der Wasserwiderstand vernachlässigt wird?")),
+          steps: X((w) => [
+            w("1. atlayış: 0 = m_ç·v − (M + m_ç)·V₁ ⇒ V₁ = {mc}·{v} / ({M} + {mc}) = {=mc*v/(M+mc):3} m/s (kayık + diğer çocuk geri gider).", "1st jump: 0 = m_c·v − (M + m_c)·V₁ ⇒ V₁ = {mc}·{v} / ({M} + {mc}) = {=mc*v/(M+mc):3} m/s (boat + other child move back).", "1. Sprung: 0 = m_K·v − (M + m_K)·V₁ ⇒ V₁ = {mc}·{v} / ({M} + {mc}) = {=mc*v/(M+mc):3} m/s (Boot + anderes Kind fahren zurück)."),
+            w("2. atlayış: −(M + m_ç)·V₁ = m_ç·v + M·(−V₂) ⇒ V₂ = 2·m_ç·v / M = 2·{mc}·{v} / {M} = {=2*mc*v/M:2} m/s.", "2nd jump: −(M + m_c)·V₁ = m_c·v + M·(−V₂) ⇒ V₂ = 2·m_c·v / M = 2·{mc}·{v} / {M} = {=2*mc*v/M:2} m/s.", "2. Sprung: −(M + m_K)·V₁ = m_K·v + M·(−V₂) ⇒ V₂ = 2·m_K·v / M = 2·{mc}·{v} / {M} = {=2*mc*v/M:2} m/s.")]),
+        },
+        { // k4 buzdaki kızaklar yayla ayrılır; t saniye sonra aralarındaki uzaklık
+          vars: { m1: { values: [20, 30, 40] }, m2: { values: [50, 60, 80] }, v1: { values: [2, 3, 4, 5] }, t: { values: [2, 3, 4, 5] }, u: "m1 * v1 / m2", d: "(v1 + u) * t" },
+          where: dec("u", 100) + " and " + dec("d", 100),
+          answer: "d", decimals: 2, unit: "m", distractors: ["v1 * t", "(v1 - u) * t", "u * t", "(v1 + u) * t / 2"],
+          figure: (v, f) => {
+            const w1 = 30 + v.m1 * 0.6, w2 = 30 + v.m2 * 0.6;
+            const s = os(f, [A(170 - w1 / 2, "sled", w1, 30, f.n(v.m1) + " kg", "v = 0", 0), A(170 + w2 / 2, "sled", w2, 30, f.n(v.m2) + " kg", "", 0)],
+              [A(62, "sled", w1, 30, f.n(v.m1) + " kg", vv(f, v.v1), -1), A(262, "sled", w2, 30, f.n(v.m2) + " kg", "", 1)], "buz");
+            return s.add(f.dimH(62 + w1 / 2 + 2, 262 - w2 / 2 - 2, 170, "d = ?", false, true), f.text(332, 110, "t = " + f.n(v.t) + " s", { a: "end", cls: "mut", halo: true }));
+          },
+          text: X((w) => w("Buz üzerinde durgun hâldeki {m1} kg ve {m2} kg kütleli iki kızağın arasına sıkıştırılmış bir yay vardır. Yay serbest bırakılınca kızaklar zıt yönlere kayıyor ve hafif kızak {v1} m/s hıza ulaşıyor. Sürtünme önemsiz olduğuna göre kızaklar ayrıldıktan {t} s sonra aralarındaki uzaklık kaç m olur?",
+            "Two sleds of mass {m1} kg and {m2} kg rest on ice with a compressed spring between them. When the spring is released the sleds slide off in opposite directions and the lighter sled reaches {v1} m/s. Friction is negligible. How far apart are the sleds {t} s after they separate, in m?",
+            "Zwei Schlitten der Massen {m1} kg und {m2} kg ruhen auf Eis, dazwischen eine gespannte Feder. Wird die Feder gelöst, gleiten die Schlitten in entgegengesetzte Richtungen und der leichtere Schlitten erreicht {v1} m/s. Die Reibung ist vernachlässigbar. Wie weit sind die Schlitten {t} s nach der Trennung voneinander entfernt, in m?")),
+          steps: X((w) => [
+            w("1. adım (itişme): m₁v₁ = m₂v₂ ⇒ v₂ = {m1}·{v1} / {m2} = {=m1*v1/m2:2} m/s.", "Step 1 (pushing apart): m₁v₁ = m₂v₂ ⇒ v₂ = {m1}·{v1} / {m2} = {=m1*v1/m2:2} m/s.", "Schritt 1 (Abstoßen): m₁v₁ = m₂v₂ ⇒ v₂ = {m1}·{v1} / {m2} = {=m1*v1/m2:2} m/s."),
+            w("2. adım (düzgün hareket): zıt yönde ayrıldıkları için hızlar toplanır: d = (v₁ + v₂)·t = ({v1} + {=m1*v1/m2:2})·{t} = {=(v1+m1*v1/m2)*t:2} m.", "Step 2 (uniform motion): they move in opposite directions, so the speeds add: d = (v₁ + v₂)·t = ({v1} + {=m1*v1/m2:2})·{t} = {=(v1+m1*v1/m2)*t:2} m.", "Schritt 2 (gleichförmige Bewegung): Sie bewegen sich in entgegengesetzte Richtungen, die Geschwindigkeiten addieren sich: d = (v₁ + v₂)·t = ({v1} + {=m1*v1/m2:2})·{t} = {=(v1+m1*v1/m2)*t:2} m.")]),
+        },
+        { // k5 masa üstündeki bilyeler ayrılır; ağır bilye masa kenarından yatay atılır
+          vars: { m1: { values: [20, 30, 40, 50] }, m2: { values: [50, 60, 80, 100] }, v1: { values: [1, 1.5, 2, 2.5] }, T: { values: [0.3, 0.4, 0.5, 0.6] }, h: "5 * T * T", u: "m1 * v1 / m2", x: "u * T" },
+          where: "m1 < m2 and " + dec("u", 100) + " and " + dec("x", 100) + " and x >= 0.2",
+          answer: "x", decimals: 2, unit: "m", distractors: ["v1 * T", "u * T / 2", "u * T * 1.41", "m1 * v1 * T / (m1 + m2)"],
+          figure: (v, f) => {
+            const hm = Math.round(5 * v.T * v.T * 100) / 100, K = 50, r1 = 12 + v.m1 / 15, r2 = 12 + v.m2 / 15, xe = 262, xl = xe + K * v.x;
+            const dy = Math.max(0, Math.floor(190 - K * hm - 2 * Math.max(r1, r2) - 50)), fl = 190 - dy, yT = fl - K * hm;
+            const s = f.svg(340, fl + 30);
+            const yc = yT - r2, yl = fl - r2, par = [];
+            for (let i = 0; i <= 20; i++) { const q = i / 20; par.push([xe + (xl - xe) * q, yc + (yl - yc) * q * q]); }
+            s.add(f.zemin("plain", 14, 326, fl), f.rect(80, yT, xe - 80, 6), f.line(88, yT + 6, 88, fl), f.line(254, yT + 6, 254, fl),
+              f.circle(xl, yl, r2, "dash"), f.polyline(par, "dash"),
+              f.circle(140, yT - r1, r1, "obj"), f.text(140, yT - r1, f.n(v.m1) + " g", { size: 10, halo: true }),
+              f.circle(202, yT - r2, r2, "obj"), f.text(202, yT - r2, f.n(v.m2) + " g", { size: 10, halo: true }),
+              f.arrow(140 + 17, yT - 2 * r1 - 14, 140 - 17, yT - 2 * r1 - 14, "acc", 8), f.text(140, yT - 2 * r1 - 25, vv(f, v.v1), { cls: "b", halo: true }),
+              f.arrow(202 - 17, yT - 2 * r2 - 14, 202 + 17, yT - 2 * r2 - 14, "acc", 8),
+              f.dimV(72, yT, fl, "h = " + f.n(hm) + " m", true, true),
+              f.dashed(xe, yT + 6, xe, fl + 13), f.dashed(xl, fl, xl, fl + 13), f.dimH(xe, xl, fl + 13, "x = ?", true, true));
+            return s;
+          },
+          text: X((w) => w("Yüksekliği h olan düzgün bir masanın üzerinde, aralarına sıkıştırılmış çok hafif bir yay bulunan {m1} g ve {m2} g kütleli iki çelik bilye durgun hâldedir (masa yüksekliği şekilde verilmiştir). Yay serbest bırakılınca {m1} g'lık bilye sola doğru {v1} m/s hızla fırlıyor; {m2} g'lık bilye ise sağa doğru yuvarlanıp masanın kenarından yatay olarak atılıyor ve yere düşüyor. Bilye masanın kenarından kaç m öteye düşer? (Sürtünme ve hava direnci önemsizdir, g = 10 m/s².)",
+            "On a smooth table of height h, two steel balls of mass {m1} g and {m2} g with a very light compressed spring between them rest at rest (the table height is given in the figure). When the spring is released, the {m1} g ball shoots off to the left at {v1} m/s; the {m2} g ball rolls to the right and leaves the table edge horizontally, falling to the floor. How far beyond the table edge does the ball land, in m? (Friction and air resistance are negligible, g = 10 m/s².)",
+            "Auf einem glatten Tisch der Höhe h ruhen zwei Stahlkugeln der Massen {m1} g und {m2} g mit einer dazwischen gespannten sehr leichten Feder (die Tischhöhe steht in der Abbildung). Wird die Feder gelöst, schießt die {m1}-g-Kugel mit {v1} m/s nach links davon; die {m2}-g-Kugel rollt nach rechts, verlässt die Tischkante waagerecht und fällt zu Boden. Wie weit hinter der Tischkante landet die Kugel, in m? (Reibung und Luftwiderstand sind vernachlässigbar, g = 10 m/s².)")),
+          steps: X((w) => [
+            w("1. adım (itişme): m₁v₁ = m₂v₂ ⇒ v₂ = {m1}·{v1} / {m2} = {=m1*v1/m2:2} m/s.", "Step 1 (pushing apart): m₁v₁ = m₂v₂ ⇒ v₂ = {m1}·{v1} / {m2} = {=m1*v1/m2:2} m/s.", "Schritt 1 (Abstoßen): m₁v₁ = m₂v₂ ⇒ v₂ = {m1}·{v1} / {m2} = {=m1*v1/m2:2} m/s."),
+            w("2. adım (yatay atış): düşme süresi t = √(2h/g) = {T} s (h = {=5*T*T:2} m); x = v₂·t = {=m1*v1/m2:2}·{T} = {=m1*v1/m2*T:2} m.", "Step 2 (horizontal projectile): fall time t = √(2h/g) = {T} s (h = {=5*T*T:2} m); x = v₂·t = {=m1*v1/m2:2}·{T} = {=m1*v1/m2*T:2} m.", "Schritt 2 (waagerechter Wurf): Fallzeit t = √(2h/g) = {T} s (h = {=5*T*T:2} m); x = v₂·t = {=m1*v1/m2:2}·{T} = {=m1*v1/m2*T:2} m.")]),
+        },
+      ],
+    });
+  }
 })();
