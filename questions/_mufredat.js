@@ -882,4 +882,10 @@ QB.curriculum({
   "fiz10-basinc-hidrolik-kolay": 9,  // FİZ.9.3.3 Pascal ilkesi, hidrolik sistemler
   "fiz10-basinc-sivi-kuvvet-kolay": 9,  // FİZ.9.3.2 sıvı basıncı ve yüzeye etki eden kuvvet
   "fiz10-basinc-birim-sutun-kolay": 9,  // FİZ.9.3.4 basınç birimleri, barometre sütunları
+  "fiz9-basinc-kademeli-kap-zor": 9,     // FİZ.9.3.2 sıvı basıncı (kap biçimi, taban kuvveti)
+  "fiz9-basinc-u-boru-seviye-zor": 9,    // FİZ.9.3.2 sıvı basıncı (U borusu, seviye değişimi)
+  "fiz9-basinc-birlesik-musluk-zor": 9,  // FİZ.9.3.2 sıvı basıncı (birleşik kaplar)
+  "fiz9-kuvvet-denge-bilinmeyen-kolay": 11,   // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-tepki-yuzey-kolay": 11,        // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-statik-surtunme-kolay": 11,    // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
 });
