@@ -16,72 +16,6 @@
   const lg = (f, x, y, s, a = "start") => f.text(x, y, s, { a, cls: "mut", halo: true });
 
 
-  // ---------- ISKELET fiz11-atis-hareketli-hedef-orta (tools/iskelet.js, 2026-12-13): TODO'ları doldur; TODO kaldıkça check.js hata verir ----------
-  { // blok kapsamı: ortak yardımcılar (questions/_ortak.js) bu bloğa özel adlarla alınır
-    const { X } = QB.ORTAK;
-    QB.add({
-      id: "fiz11-atis-hareketli-hedef-orta", subject: "fizik", topic: "atis", grade: 11, level: 2,
-      aile: "atis-hareketli-hedef",
-      unit: "TODO", // TODO: birim ("" birimsiz); gerekirse decimals: N
-      scenarios: [
-        { // k1 TODO: durum/düzenek 1 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 1 sorusu (tr)", "TODO scenario 1 question (en)", "TODO Szenario 1 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 1 adım 1 (tr)", "TODO scenario 1 step 1 (en)", "TODO Szenario 1 Schritt 1 (de)"),
-            w("TODO kurgu 1 adım 2 (tr)", "TODO scenario 1 step 2 (en)", "TODO Szenario 1 Schritt 2 (de)"),
-          ]),
-        },
-        { // k2 TODO: durum/düzenek 2 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 2 sorusu (tr)", "TODO scenario 2 question (en)", "TODO Szenario 2 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 2 adım 1 (tr)", "TODO scenario 2 step 1 (en)", "TODO Szenario 2 Schritt 1 (de)"),
-            w("TODO kurgu 2 adım 2 (tr)", "TODO scenario 2 step 2 (en)", "TODO Szenario 2 Schritt 2 (de)"),
-          ]),
-        },
-        { // k3 TODO: durum/düzenek 3 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 3 sorusu (tr)", "TODO scenario 3 question (en)", "TODO Szenario 3 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 3 adım 1 (tr)", "TODO scenario 3 step 1 (en)", "TODO Szenario 3 Schritt 1 (de)"),
-            w("TODO kurgu 3 adım 2 (tr)", "TODO scenario 3 step 2 (en)", "TODO Szenario 3 Schritt 2 (de)"),
-          ]),
-        },
-        { // k4 TODO: durum/düzenek 4 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 4 sorusu (tr)", "TODO scenario 4 question (en)", "TODO Szenario 4 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 4 adım 1 (tr)", "TODO scenario 4 step 1 (en)", "TODO Szenario 4 Schritt 1 (de)"),
-            w("TODO kurgu 4 adım 2 (tr)", "TODO scenario 4 step 2 (en)", "TODO Szenario 4 Schritt 2 (de)"),
-          ]),
-        },
-        { // k5 TODO: durum/düzenek 5 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 5 sorusu (tr)", "TODO scenario 5 question (en)", "TODO Szenario 5 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 5 adım 1 (tr)", "TODO scenario 5 step 1 (en)", "TODO Szenario 5 Schritt 1 (de)"),
-            w("TODO kurgu 5 adım 2 (tr)", "TODO scenario 5 step 2 (en)", "TODO Szenario 5 Schritt 2 (de)"),
-          ]),
-        },
-      ],
-    });
-  }
   // ================= 1) atis-tepe-menzil (11 orta, ters) =================
   // Eğik atış (yerden yere): tepe yüksekliği, menzil, tepedeki hız gibi SONUÇLAR verilir; ilk hız, açı, yatay hız, yükseklik istenir.
   const tmFig = (kind) => (v, f) => {
@@ -330,6 +264,141 @@
           w("Yatayda sabit hız: v<sub>0</sub> = x/t = {x}/{t} = {=v0:1} m/s.",
             "Horizontally constant speed: v<sub>0</sub> = x/t = {x}/{t} = {=v0:1} m/s.",
             "Waagerecht konstante Geschwindigkeit: v<sub>0</sub> = x/t = {x}/{t} = {=v0:1} m/s.")]),
+      },
+    ],
+  });
+
+  // ================= 3) atis-hareketli-hedef (11 orta, ters) =================
+  // Hareketli araçtan ya da hareketli hedefe atış: yere göre yatay hız = atanın hızı (+ bağıl hız); sonuçtan hız/uzaklık/yükseklik istenir.
+  const hhFig = (kind) => (v, f) => {
+    if (kind === "dron") { // dron paket bırakır, önde giden kamyonetin kasasına düşer
+      const t = v.t, xl = v.u * t, k = Math.min(180 / (xl + 2), 110 / v.h), x0 = 130, y0 = 40, yb = y0 + k * v.h, s = f.svg(340, yb + 76), xd = x0 + k * v.d;
+      s.add(f.zemin("plain", 8, 332, yb), f.rect(x0 - 10, y0 - 12, 20, 6, "obj", 2), f.line(x0 - 16, y0 - 16, x0 - 4, y0 - 16), f.line(x0 + 4, y0 - 16, x0 + 16, y0 - 16), f.dot(x0, y0, 3), yol(f, x0, y0, v.u, 0, 0, t, k));
+      s.add(f.arrow(x0 + 22, y0 - 12, x0 + 60, y0 - 12, "ln", 8), f.text(x0 + 66, y0 - 12, "u = " + f.$("u") + " m/s", { a: "start", halo: true }));
+      s.add(f.simgeBuyuk("car", xd, yb - 16, 1.4), f.arrow(xd - 18, yb + 24, xd + 18, yb + 24, "ln", 8), f.text(xd - 24, yb + 24, "v = ?", { a: "end", cls: "b", halo: true }));
+      s.add(f.dimV(x0 - 30, y0, yb, "h = " + f.$("h") + " m", true, true), f.dashed(x0, y0, x0, yb), f.dimH(x0, xd, yb + 50, "d = " + f.$("d") + " m", true, true));
+      return s;
+    }
+    if (kind === "kopru") { // köprüden yatay atış, köprüye gelen kayık (h: elden su yüzeyine)
+      const t = v.t, D = (v.v0 + v.vb) * t, k = Math.min(200 / D, 100 / v.h), x0 = 90, yh = 66, yb = yh + k * v.h, yd = yh + 27, s = f.svg(340, yb + 72), xb = x0 + k * D;
+      s.add(f.su(8, 320, yb), f.rect(8, yd, x0 - 8, 10, "obj"), f.line(60, yd + 10, 60, yb, "ln thick"), f.kisi(x0 - 14, yd, 40, 1), yol(f, x0, yh, v.v0, 0, 0, t, k), f.dot(x0, yh, 3));
+      s.add(f.arrow(x0 + 8, yh - 30, x0 + 46, yh - 30, "ln", 8), f.text(x0 + 52, yh - 30, "v₀ = " + f.$("v0") + " m/s", { a: "start", halo: true }));
+      s.add(f.simgeBuyuk("boat", xb, yb - 6, 1.3), f.arrow(xb + 18, yb + 26, xb - 20, yb + 26, "ln", 8), f.text(xb - 26, yb + 26, "u = " + f.$("vb") + " m/s", { a: "end", halo: true }));
+      s.add(lg(f, 12, 18, "h = " + f.$("h") + " m"), f.dimH(x0, xb, yb + 46, "D = ?", true, true));
+      return s;
+    }
+    if (kind === "firlatici") { // giden deney arabasındaki düşey fırlatıcı; bilye yeniden fırlatıcıya düşer
+      const t1 = Math.sqrt(v.H / 5), u = v.L / (2 * t1), k = Math.min(190 / v.L, 90 / v.H), x0 = 90, yb = 160, yr = yb - 30, y0 = yr - 14, s = f.svg(340, yb + 46), xe = x0 + k * v.L;
+      s.add(f.zemin("ray", 8, 332, yb), f.nesne("cart", x0 - 26, yr, 52, 30, ""), f.rect(x0 - 4, y0, 8, 14, "obj"), f.rect(xe - 26, yr, 52, 26, "ghost", 4), f.rect(xe - 4, y0, 8, 14, "ghost"));
+      s.add(yol(f, x0, y0, u, 10 * t1, 0, 2 * t1, k), f.dot(x0, y0, 3), f.arrow(x0 - 70, yr - 22, x0 - 32, yr - 22, "ln", 8), f.text(x0 - 76, yr - 22, "?", { a: "end", cls: "b", halo: true }));
+      s.add(f.dashed((x0 + xe) / 2 - 30, y0 - k * v.H, (x0 + xe) / 2 + 30, y0 - k * v.H), f.dimV(xe + 40, y0 - k * v.H, y0, "H = " + f.$("H") + " m", false, true), f.dimH(x0, xe, yb + 20, "L = " + f.$("L") + " m", true, true));
+      return s;
+    }
+    if (kind === "ucak") { // yardım uçağı paketi hedefe d kala bırakır
+      const t = v.d / v.v, k = Math.min(200 / v.d, 130 / v.h), x0 = 80, y0 = 40, yb = y0 + k * v.h, s = f.svg(340, yb + 46), xt = x0 + k * v.d;
+      s.add(f.zemin("plain", 8, 332, yb), f.path(`M ${x0 - 22} ${y0 - 8} L ${x0 + 10} ${y0 - 8} Q ${x0 + 18} ${y0 - 4} ${x0 + 10} ${y0} L ${x0 - 22} ${y0} Z`, "obj"), f.path(`M ${x0 - 6} ${y0 - 4} L ${x0 - 14} ${y0 + 10} L ${x0 - 8} ${y0 + 10} L ${x0 + 4} ${y0 - 4}`, "ln"), f.path(`M ${x0 - 22} ${y0 - 8} L ${x0 - 26} ${y0 - 18} L ${x0 - 18} ${y0 - 8}`, "ln"));
+      s.add(yol(f, x0, y0 + 2, v.v, 0, 0, t, k), f.line(xt - 7, yb - 7, xt + 7, yb + 7), f.line(xt - 7, yb + 7, xt + 7, yb - 7), f.text(xt + 10, yb - 12, FC(f, "hedef", "target", "Ziel"), { a: "start", cls: "mut", halo: true }));
+      s.add(f.arrow(x0 + 24, y0 - 16, x0 + 62, y0 - 16, "ln", 8), f.text(x0 + 68, y0 - 16, "v = " + f.$("v") + " m/s", { a: "start", halo: true }));
+      s.add(f.dimV(x0 - 34, y0 + 2, yb, "h = ?", true, true), f.dashed(x0, y0 + 2, x0, yb), f.dimH(x0, xt, yb + 20, "d = " + f.$("d") + " m", true, true));
+      return s;
+    }
+    // trenin penceresinden geriye yatay atış; top ileride yere düşer
+    const t = v.t, k = Math.min(160 / v.d, 80 / v.h), x0 = 120, yb = 150, y0 = yb - k * v.h, s = f.svg(340, yb + 46), xt = x0 + k * v.d;
+    s.add(f.zemin("ray", 8, 332, yb), f.rect(10, y0 - 24, x0 - 10, yb - 10 - (y0 - 24), "obj", 4), f.rect(x0 - 30, y0 - 14, 24, 18, "thin", 2), f.circle(30, yb - 6, 6), f.circle(x0 - 20, yb - 6, 6));
+    s.add(yol(f, x0 - 6, y0, v.d / t, 0, 0, t, k), f.dot(x0 - 6, y0, 3), f.arrow(30, y0 - 58, 80, y0 - 58, "ln", 8), f.text(86, y0 - 58, "v = " + f.$("vt") + " m/s", { a: "start", halo: true }));
+    s.add(f.arrow(x0 + 50, y0 - 34, x0 + 12, y0 - 34, "ln", 8), f.text(x0 + 56, y0 - 34, "u = ?", { a: "start", cls: "b", halo: true }));
+    s.add(f.dimV(x0 + 8, y0, yb, "h = " + f.$("h") + " m", false, true), f.dimH(x0 - 6, xt - 6, yb + 20, "d = " + f.$("d") + " m", true, true));
+    return s;
+  };
+  QB.add({
+    id: "fiz11-atis-hareketli-hedef-orta", subject: "fizik", topic: "atis", grade: 11, level: 2,
+    aile: "atis-hareketli-hedef", outcome: "FİZ.11.1.3", celdiriciIsaret: true,
+    unit: "m/s",
+    scenarios: [
+      { // k1 dronun bıraktığı paket öndeki kamyonetin kasasına düşer → kamyonetin hızı
+        vars: { t: { values: [1.5, 2, 2.5, 3] }, u: { values: [8, 10, 12, 15] }, d: { values: [4, 6, 8, 10, 12] }, h: "5 * t^2", v: "u - d / t" },
+        where: ["v >= 2", "v <= 12", ex("v", 2)],
+        answer: "v", decimals: 2, unit: "m/s",
+        distractors: ["u + d / t", "d / t", "u - d / (2 * t)", "u"],
+        figure: hhFig("dron"),
+        text: X((w) => w("Yerden h = {h} m yükseklikte u = {u} m/s sabit hızla yatay uçan bir dron, taşıdığı paketi bırakıyor. Bu anda, düz yolda dronla aynı yönde sabit hızla giden bir kamyonetin kasası dronun yatayda d = {d} m önündedir. Paket kamyonetin kasasına düşüyor. Kasanın yüksekliği ve hava direnci önemsiz olduğuna göre kamyonetin hızı kaç m/s'dir? (g = 10 m/s²)",
+          "A drone flying horizontally at a constant u = {u} m/s, h = {h} m above the ground, releases its package. At that moment the bed of a pickup truck moving at constant speed in the same direction on a straight road is a horizontal distance d = {d} m ahead of the drone. The package lands in the truck bed. Neglecting the height of the bed and air resistance, what is the truck's speed, in m/s? (g = 10 m/s²)",
+          "Eine Drohne fliegt h = {h} m über dem Boden waagerecht mit konstant u = {u} m/s und lässt ihr Paket los. In diesem Moment ist die Ladefläche eines Pick-ups, der auf gerader Straße mit konstanter Geschwindigkeit in dieselbe Richtung fährt, waagerecht d = {d} m vor der Drohne. Das Paket fällt auf die Ladefläche. Wie schnell fährt der Pick-up, in m/s, wenn die Höhe der Ladefläche und der Luftwiderstand vernachlässigt werden? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Paket, dronun yatay hızıyla yatay atış yapar: h = ½·g·t² → t = √(2·{h}/10) = {t} s; bu sürede yatayda u·t = {=u*t:2} m gider.",
+            "The package is projected horizontally with the drone's velocity: h = ½·g·t² → t = √(2·{h}/10) = {t} s; meanwhile it moves u·t = {=u*t:2} m horizontally.",
+            "Das Paket führt mit der Geschwindigkeit der Drohne einen waagerechten Wurf aus: h = ½·g·t² → t = √(2·{h}/10) = {t} s; dabei legt es waagerecht u·t = {=u*t:2} m zurück."),
+          w("Aynı sürede kamyonet v·t gider ve buluşurlar: u·t = d + v·t → v = u − d/t = {u} − {d}/{t} = {=v:2} m/s.",
+            "In the same time the truck moves v·t and they meet: u·t = d + v·t → v = u − d/t = {u} − {d}/{t} = {=v:2} m/s.",
+            "In derselben Zeit fährt der Pick-up v·t, und sie treffen sich: u·t = d + v·t → v = u − d/t = {u} − {d}/{t} = {=v:2} m/s.")]),
+      },
+      { // k2 köprüden yatay atılan top köprüye gelen kayığa düşer → kayığın atış anındaki uzaklığı
+        vars: { t: { values: [1, 1.2, 1.5, 2] }, v0: { values: [3, 4, 5, 6, 8] }, vb: { values: [2, 3, 4, 5] }, h: "5 * t^2", D: "(v0 + vb) * t" },
+        where: ["abs(v0 - vb) > 0.5"],
+        answer: "D", decimals: 1, unit: "m",
+        distractors: ["abs(v0 - vb) * t", "v0 * t", "vb * t", "(v0 + vb) * t / 2"],
+        figure: hhFig("kopru"),
+        text: X((w) => w("Bir köprüde duran çocuk, elindeki topu su yüzeyinden h = {h} m yükseklikten v₀ = {v0} m/s hızla yatay olarak atıyor. Top, nehirde köprüye doğru u = {vb} m/s sabit hızla gelen bir kayığın içine düşüyor. Hava direnci önemsiz olduğuna göre top atıldığı anda kayık, topun atıldığı noktadan yatayda kaç m uzaktaydı? (g = 10 m/s²)",
+          "A child standing on a bridge throws a ball horizontally with speed v₀ = {v0} m/s from a height h = {h} m above the water. The ball lands in a boat coming towards the bridge on the river at a constant u = {vb} m/s. Neglecting air resistance, how far horizontally, in m, was the boat from the release point when the ball was thrown? (g = 10 m/s²)",
+          "Ein Kind auf einer Brücke wirft einen Ball aus der Höhe h = {h} m über dem Wasser mit v₀ = {v0} m/s waagerecht. Der Ball fällt in ein Boot, das auf dem Fluss mit konstant u = {vb} m/s auf die Brücke zufährt. Wie weit, in m, war das Boot beim Abwurf waagerecht vom Abwurfpunkt entfernt, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Düşeyde serbest düşme: h = ½·g·t² → t = √(2·{h}/10) = {t} s.",
+            "Vertically it is free fall: h = ½·g·t² → t = √(2·{h}/10) = {t} s.",
+            "Senkrecht freier Fall: h = ½·g·t² → t = √(2·{h}/10) = {t} s."),
+          w("Bu sürede top yatayda v₀·t, kayık ters yönde u·t yol alır ve buluşurlar: D = (v₀ + u)·t = ({v0} + {vb})·{t} = {=D:1} m.",
+            "In this time the ball moves v₀·t horizontally and the boat u·t in the opposite direction, and they meet: D = (v₀ + u)·t = ({v0} + {vb})·{t} = {=D:1} m.",
+            "In dieser Zeit legt der Ball waagerecht v₀·t und das Boot entgegengesetzt u·t zurück; sie treffen sich: D = (v₀ + u)·t = ({v0} + {vb})·{t} = {=D:1} m.")]),
+      },
+      { // k3 giden arabadaki düşey fırlatıcı: H ve L → arabanın hızı
+        vars: { H: { values: [0.45, 0.8, 1.25, 1.8] }, L: { values: [0.6, 0.8, 1, 1.2, 1.5, 2, 2.4] }, t: "sqrt(H / 5)", u: "L / (2 * t)" },
+        where: ["u >= 0.3", "u <= 3", "L / H >= 0.8", ex("u", 2)],
+        answer: "u", decimals: 2, unit: "m/s",
+        distractors: ["L / t", "L / (4 * t)", "sqrt(20 * H)", "L / sqrt(2 * H)"],
+        figure: hhFig("firlatici"),
+        text: X((w) => w("Düz ve yatay bir rayda sabit hızla giden bir deney arabasının üzerindeki fırlatıcı, bir bilyeyi arabaya göre düşey yukarı doğru fırlatıyor. Bilye fırlatıcının en çok H = {H} m üstüne çıkıyor ve araba L = {L} m yol aldığında yeniden fırlatıcıya düşüyor. Hava direnci önemsiz olduğuna göre arabanın hızı kaç m/s'dir? (g = 10 m/s²)",
+          "A launcher on a lab cart moving at constant speed on a straight horizontal track fires a ball vertically upward relative to the cart. The ball rises at most H = {H} m above the launcher and falls back into it after the cart has travelled L = {L} m. Neglecting air resistance, what is the cart's speed, in m/s? (g = 10 m/s²)",
+          "Ein Abschussgerät auf einem Experimentierwagen, der auf einer geraden waagerechten Schiene mit konstanter Geschwindigkeit fährt, schießt eine Kugel relativ zum Wagen senkrecht nach oben. Die Kugel steigt höchstens H = {H} m über das Gerät und fällt wieder hinein, nachdem der Wagen L = {L} m zurückgelegt hat. Wie schnell fährt der Wagen, in m/s, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Yere göre bilye eğik atış yapar; yatay hızı arabanınkine eşittir. Düşeyde tepeye çıkış: H = ½·g·t₁² → t₁ = √(2·{H}/10) = {=t:2} s; uçuş süresi 2t₁ = {=2*t:2} s.",
+            "Relative to the ground the ball is a projectile whose horizontal velocity equals the cart's. Vertically, rise to the top: H = ½·g·t₁² → t₁ = √(2·{H}/10) = {=t:2} s; time of flight 2t₁ = {=2*t:2} s.",
+            "Relativ zum Boden ist die Kugel ein schräger Wurf mit der waagerechten Geschwindigkeit des Wagens. Senkrecht Steigzeit: H = ½·g·t₁² → t₁ = √(2·{H}/10) = {=t:2} s; Flugzeit 2t₁ = {=2*t:2} s."),
+          w("Bu sürede araba L yol alır: u = L/(2t₁) = {L}/{=2*t:2} = {=u:2} m/s.",
+            "In this time the cart travels L: u = L/(2t₁) = {L}/{=2*t:2} = {=u:2} m/s.",
+            "In dieser Zeit fährt der Wagen L: u = L/(2t₁) = {L}/{=2*t:2} = {=u:2} m/s.")]),
+      },
+      { // k4 yardım uçağı paketi hedefe d kala bırakır → uçuş yüksekliği
+        vars: { v: { values: [50, 60, 70, 80] }, d: { values: [200, 240, 280, 300, 320, 350, 400, 420, 480] }, t: "d / v", h: "5 * t^2" },
+        where: ["t >= 3", "t <= 8", ex("h", 1)],
+        answer: "h", decimals: 1, unit: "m",
+        distractors: ["10 * t^2", "5 * t", "v^2 / 20", "10 * t"],
+        figure: hhFig("ucak"),
+        text: X((w) => w("Yerden h yükseklikte v = {v} m/s sabit hızla yatay uçan bir yardım uçağı, yardım paketini yerdeki hedefe yatayda d = {d} m kala bırakıyor ve paket tam hedefe düşüyor. Hava direnci önemsiz olduğuna göre h kaç m'dir? (g = 10 m/s²)",
+          "A relief aircraft flying horizontally at a constant v = {v} m/s at height h above the ground releases a supply package when it is a horizontal distance d = {d} m from a target on the ground, and the package lands exactly on the target. Neglecting air resistance, what is h, in m? (g = 10 m/s²)",
+          "Ein Hilfsflugzeug fliegt in der Höhe h waagerecht mit konstant v = {v} m/s und wirft ein Hilfspaket ab, als es waagerecht d = {d} m vor einem Ziel am Boden ist; das Paket trifft genau das Ziel. Wie groß ist h, in m, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Paket uçağın hızıyla yatay atış yapar; yatay hız sabit: t = d/v = {d}/{v} = {=t:2} s.",
+            "The package is projected horizontally with the aircraft's velocity; its horizontal velocity is constant: t = d/v = {d}/{v} = {=t:2} s.",
+            "Das Paket führt mit der Geschwindigkeit des Flugzeugs einen waagerechten Wurf aus; die waagerechte Geschwindigkeit ist konstant: t = d/v = {d}/{v} = {=t:2} s."),
+          w("Düşeyde serbest düşme: h = ½·g·t² = 5·{=t:2}² = {=h:1} m.",
+            "Vertically it is free fall: h = ½·g·t² = 5·{=t:2}² = {=h:1} m.",
+            "Senkrecht freier Fall: h = ½·g·t² = 5·{=t:2}² = {=h:1} m.")]),
+      },
+      { // k5 trenden geriye yatay atış; top ileride düşer → trene göre atış hızı
+        vars: { vt: { values: [10, 12, 15, 20] }, t: { values: [0.5, 0.6, 0.7, 0.8] }, d: { values: [1, 2, 3, 4, 5, 6] }, h: "5 * t^2", u: "vt - d / t" },
+        where: ["u >= 3", "u <= 15", ex("u", 1)],
+        answer: "u", decimals: 1, unit: "m/s",
+        distractors: ["vt + d / t", "d / t", "vt - d / (2 * t)", "vt"],
+        figure: hhFig("tren"),
+        text: X((w) => w("Düz bir rayda v = {vt} m/s sabit hızla giden bir trenin, yerden h = {h} m yükseklikteki penceresinden bir yolcu, bir topu trene göre u hızıyla, trenin hareketine zıt yönde yatay olarak atıyor. Top, atıldığı noktanın yatayda d = {d} m ilerisinde (trenin gittiği yönde) yere düşüyor. Hava direnci önemsiz olduğuna göre u kaç m/s'dir? (g = 10 m/s²)",
+          "From a window h = {h} m above the ground of a train moving at a constant v = {vt} m/s on a straight track, a passenger throws a ball horizontally with speed u relative to the train, opposite to the train's motion. The ball lands a horizontal distance d = {d} m ahead of the release point (in the direction the train is moving). Neglecting air resistance, what is u, in m/s? (g = 10 m/s²)",
+          "Aus einem Fenster h = {h} m über dem Boden eines Zuges, der auf gerader Strecke mit konstant v = {vt} m/s fährt, wirft ein Fahrgast einen Ball relativ zum Zug mit der Geschwindigkeit u waagerecht entgegen der Fahrtrichtung. Der Ball landet waagerecht d = {d} m vor dem Abwurfpunkt (in Fahrtrichtung). Wie groß ist u, in m/s, wenn der Luftwiderstand vernachlässigt wird? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Düşeyde serbest düşme: h = ½·g·t² → t = √(2·{h}/10) = {t} s. Yere göre topun yatay hızı d/t = {=d/t:2} m/s (trenin gittiği yönde).",
+            "Vertically it is free fall: h = ½·g·t² → t = √(2·{h}/10) = {t} s. The ball's horizontal velocity relative to the ground is d/t = {=d/t:2} m/s (in the train's direction).",
+            "Senkrecht freier Fall: h = ½·g·t² → t = √(2·{h}/10) = {t} s. Die waagerechte Geschwindigkeit des Balls relativ zum Boden ist d/t = {=d/t:2} m/s (in Fahrtrichtung)."),
+          w("Yere göre hız = trenin hızı − trene göre geriye atış hızı: d/t = v − u → u = {vt} − {=d/t:2} = {=u:1} m/s.",
+            "Velocity relative to the ground = train's velocity − backward throwing speed relative to the train: d/t = v − u → u = {vt} − {=d/t:2} = {=u:1} m/s.",
+            "Geschwindigkeit relativ zum Boden = Zuggeschwindigkeit − Wurfgeschwindigkeit nach hinten relativ zum Zug: d/t = v − u → u = {vt} − {=d/t:2} = {=u:1} m/s.")]),
       },
     ],
   });

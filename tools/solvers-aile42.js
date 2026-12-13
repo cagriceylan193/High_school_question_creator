@@ -61,6 +61,14 @@ S["fiz11-atis-yatay-ters-orta"] = (s) => {
   if (k === 4) return A_kok((g) => s.v0 * Math.sqrt(2 * s.h / g) - s.x, 0.01, 1000) ;
   return A_kok((v0) => A_ucus(v0, 0, s.h, 0).x - s.x, 0.01, 200);
 };
+S["fiz11-atis-hareketli-hedef-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const p = A_ucus(s.u, 0, s.h, 0); return (p.x - s.d) / p.t; }           // paketin yere göre yolu − baştaki ara = kamyonetin yolu
+  if (k === 2) { const p = A_ucus(s.v0, 0, s.h, 0); return p.x + s.vb * p.t; }
+  if (k === 3) { const vy = A_kok((q) => A_ucus(0, q).ym - s.H, 0, 100); return s.L / A_ucus(0, vy).t; }
+  if (k === 4) return A_kok((h) => A_ucus(s.v, 0, h, 0).x - s.d, 1, 5000);
+  const p = A_ucus(1, 0, s.h, 0); return s.vt - s.d / p.t;                                     // yere göre yatay hız = v − u
+};
 // ===== YAZAR A SON =====
 
 // ===== YAZAR B ===== (questions/fizik-kuvvet9-aile42.js, questions/fizik-enerji-aile42.js): şablon formüllerini kullanmaz;
@@ -123,11 +131,6 @@ S["fiz10-enerji-mekanik-toplam-orta"] = (s) => {
   if (k === 3) return kok((m) => m * g * s.h + ke(m, s.v) - s.E, 0, 1e4);
   if (k === 4) { const EA = s.m * g * s.hA + ke(s.m, s.vA); return kok((v) => s.m * g * s.hB + ke(s.m, v) - EA, 0, 1000); }
   return s.h1 + benzet(-g, s.v1, (x, v) => v <= 0).x; // yukarı hareketi durana dek benzet
-};
-
-S["fiz11-atis-hareketli-hedef-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
 };
 
 module.exports = S;
