@@ -1,0 +1,172 @@
+// FİZİK · enerji (9 zor ×3, 11 orta ×3) — K14 aile-32 (#49).
+//   9 zor : kazık çakma (iş-enerji, ortalama direnç), su pompası (güç + verim + süre), zıplayan top (oransal enerji kaybı, iki çarpışma)
+//   11 orta: looping (başlangıç yüksekliği), yokuşta sabit hız (güç), akışkan türbini (kinetik enerji akışı, hız)
+// Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız çözümle (tools/solvers-aile32.js) yeniden hesaplar. g = 10 m/s².
+(function () {
+  "use strict";
+  const T0 = QB.templates.length;
+  const { X, FC } = QB.ORTAK;
+  const ex = (e, k) => `abs(round(${10 ** k} * (${e})) - ${10 ** k} * (${e})) < 0.000001`;
+
+  // ================= 1) enerji-kazik-cakma (9 zor) =================
+  // Sol panel: cisim ground'dan h kadar yukarıda (ölçekli, 90 px); sağ panel: ayrıntı, cisim yüzeyin d kadar altına girmiş.
+  const dusFig = (kind) => (v, f) => {
+    const s = f.svg(340, 196), yg = 150, hp = 74, dp = 34, cl = 84, cr = 256;
+    const med = { kazik: "liq2", atlet: "liq2", bilye: "liq3", paket: "liq", dublor: "liq" }[kind];
+    s.add(f.rect(18, yg, 150, 36, med), f.line(18, yg, 168, yg), f.rect(188, yg, 144, 36, med), f.line(188, yg, 332, yg));
+    const nes = (cx, yb, sunk) => {
+      if (kind === "kazik") return f.nesne("weight", cx - 22, yb - 38, 44, 38, "") + (sunk ? f.rect(cx - 5, yb, 10, 40, "obj", 1) : "");
+      if (kind === "atlet") return f.kisi(cx, yb, 46, 1);
+      if (kind === "bilye") return f.nesne("ball", cx - 11, yb - 22, 22, 22, "");
+      if (kind === "paket") return f.nesne("parcel", cx - 18, yb - 26, 36, 26, "");
+      return f.kisi(cx, yb, 46, -1);
+    };
+    s.add(nes(cl, yg - hp, false));
+    if (kind === "kazik") s.add(f.rect(cl - 5, yg - 26, 10, 26 + 22, "obj", 1));
+    s.add(f.dashed(cl + 24, yg - hp, cl + 52, yg - hp), f.dimV(cl + 52, yg - hp, yg, "h = " + f.n(v.h) + " m", false, true));
+    // sağ panel: cisim d kadar girmiş
+    if (kind === "kazik") s.add(f.rect(cr - 5, yg - 26 + dp, 10, 26 + 8, "obj", 1), f.nesne("weight", cr - 22, yg - 26 + dp - 38, 44, 38, ""));
+    else s.add(nes(cr, yg + dp, true));
+    s.add(f.dashed(cr - 60, yg - 26 + (kind === "kazik" ? 0 : dp), cr + 60, yg - 26 + (kind === "kazik" ? 0 : dp)));
+    s.add(f.dimV(cr + 34, yg + (kind === "kazik" ? -26 : 0), yg + (kind === "kazik" ? -26 + dp : dp), "", false, true), f.text(cr + 42, yg - 28, "d = " + f.n(v.d) + " m", { a: "start", cls: "mut", halo: true }));
+    s.add(f.text(cr, 14, FC(f, "ayrıntı", "detail", "Detail"), { cls: "mut" }), f.text(cl, 14, "m = " + f.n(v.m) + " kg", { halo: true }));
+    return s;
+  };
+  const KF = "m * 10 * (h + d) / d";
+  const kz = (o) => ({ vars: o.vars, where: [ex(KF, 0), KF + " >= " + o.mn, KF + " <= " + o.mx], unit: "N", decimals: 0, figure: dusFig(o.kind), text: o.text });
+  QB.add({
+    id: "fiz10-enerji-kazik-cakma-zor", subject: "fizik", topic: "enerji", grade: 9, level: 3,
+    aile: "enerji-kazik-cakma", outcome: "FİZ.10.2.4",
+    answer: KF, unit: "N", decimals: 0,
+    distractors: ["m * 10 * h / d", "m * 10 * (h - d) / d", "m * 10 * (h + d) / h", "m * 10 * (h + d)"],
+    steps: X((w) => [
+      w("1. adım (harcanan enerji): Cisim h kadar düşer, ardından zemine d kadar girer; toplam düşme mesafesi h + d olduğundan kaybolan potansiyel enerji E = m·g·(h + d) = {m}·10·{=h+d:3} = {=m*10*(h+d):1} J. Cisim sonunda durur, bu enerjinin tamamı zeminin direncine karşı yapılan işe gider.", "Step 1 (energy used): the body falls through h and then sinks a further d into the ground, so the total drop is h + d and the potential energy lost is E = m·g·(h + d) = {m}·10·{=h+d:3} = {=m*10*(h+d):1} J. The body ends at rest, so all of this energy goes into work against the resistance of the ground.", "Schritt 1 (aufgewendete Energie): Der Körper fällt um h und sinkt danach noch d in den Boden ein; die gesamte Fallstrecke ist h + d, die verlorene potenzielle Energie also E = m·g·(h + d) = {m}·10·{=h+d:3} = {=m*10*(h+d):1} J. Der Körper kommt zur Ruhe, diese Energie geht also vollständig in die Arbeit gegen den Widerstand des Bodens."),
+      w("2. adım (iş = kuvvet × yol): Ortalama direnç kuvveti F yalnızca d yolu boyunca etkir: F·d = E → F = E / d = {=m*10*(h+d):1} / {d} = {=m*10*(h+d)/d:1} N.", "Step 2 (work = force × distance): the average resistive force F acts only over the distance d: F·d = E → F = E / d = {=m*10*(h+d):1} / {d} = {=m*10*(h+d)/d:1} N.", "Schritt 2 (Arbeit = Kraft × Weg): Die mittlere Widerstandskraft F wirkt nur auf dem Weg d: F·d = E → F = E / d = {=m*10*(h+d):1} / {d} = {=m*10*(h+d)/d:1} N."),
+    ]),
+    scenarios: [
+      kz({ kind: "kazik", mn: 50000, mx: 400000, vars: { m: { values: [400, 500, 600, 800] }, h: { values: [1, 1.5, 2] }, d: { values: [0.05, 0.08, 0.1, 0.12] } },
+        text: X((w) => w("Bir kazık çakma makinesinin {m} kg kütleli ağırlığı, kazığın üstünden {h} m yükseklikten serbest bırakılıyor. Kazık, çarpmanın ardından zemine {d} m girerek duruyor. Zeminin kazığa uyguladığı ortalama direnç kuvveti kaç N'dur? (g = 10 m/s²; kazığın ve ağırlığın aynı yolu aldığı kabul edilir)",
+          "The {m} kg weight of a pile driver is released from {h} m above the top of a pile. After the impact the pile sinks {d} m into the ground and stops. What is the average resistive force of the ground on the pile, in N? (g = 10 m/s²; the pile and the weight are taken to move the same distance)",
+          "Das {m} kg schwere Rammgewicht einer Ramme wird aus {h} m Höhe über dem Pfahlkopf losgelassen. Nach dem Aufprall sinkt der Pfahl {d} m in den Boden ein und bleibt stehen. Wie groß ist die mittlere Widerstandskraft des Bodens auf den Pfahl, in N? (g = 10 m/s²; Pfahl und Gewicht legen denselben Weg zurück)")) }),
+      kz({ kind: "atlet", mn: 2000, mx: 12000, vars: { m: { values: [55, 60, 70, 75] }, h: { values: [1.5, 2, 2.5] }, d: { values: [0.2, 0.25, 0.3, 0.4] } },
+        text: X((w) => w("Bir uzun atlama sporcusunun ({m} kg) kütle merkezi, kum çukuruna inişten önce zeminden {h} m yüksekte bulunuyor. Sporcu kuma {d} m batarak duruyor. Kumun sporcuya uyguladığı ortalama direnç kuvveti kaç N'dur? (g = 10 m/s²; hava direnci önemsizdir)",
+          "The centre of mass of a long jumper ({m} kg) is {h} m above the surface just before landing in the sand pit. The jumper sinks {d} m into the sand and stops. What is the average resistive force of the sand on the jumper, in N? (g = 10 m/s²; air resistance is negligible)",
+          "Der Schwerpunkt eines Weitspringers ({m} kg) befindet sich vor der Landung {h} m über der Sandoberfläche. Der Springer sinkt {d} m in den Sand ein und kommt zum Stillstand. Wie groß ist die mittlere Widerstandskraft des Sandes auf den Springer, in N? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
+      kz({ kind: "bilye", mn: 50, mx: 2000, vars: { m: { values: [0.1, 0.2, 0.25, 0.5] }, h: { values: [1, 1.5, 2] }, d: { values: [0.01, 0.02, 0.025] } },
+        text: X((w) => w("Bir deneyde {m} kg kütleli çelik bir bilye, düz bir kil yüzeyinin {h} m üstünden bırakılıyor ve kile {d} m girerek duruyor. Kilin bilyeye uyguladığı ortalama direnç kuvveti kaç N'dur? (g = 10 m/s²; hava direnci önemsizdir)",
+          "In an experiment, a steel ball of mass {m} kg is dropped from {h} m above a flat clay surface and sinks {d} m into the clay before stopping. What is the average resistive force of the clay on the ball, in N? (g = 10 m/s²; air resistance is negligible)",
+          "In einem Versuch wird eine Stahlkugel der Masse {m} kg aus {h} m Höhe über einer ebenen Tonfläche losgelassen und sinkt {d} m in den Ton ein, bevor sie stehen bleibt. Wie groß ist die mittlere Widerstandskraft des Tons auf die Kugel, in N? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
+      kz({ kind: "paket", mn: 200, mx: 3000, vars: { m: { values: [1.5, 2, 3, 5] }, h: { values: [0.8, 1, 1.2, 1.5] }, d: { values: [0.02, 0.025, 0.03, 0.05] } },
+        text: X((w) => w("Bir ambalaj düşürme testinde {m} kg'lık paket, köpük bir altlığın {h} m üstünden bırakılıyor. Paket köpüğü {d} m ezerek duruyor. Köpüğün pakete uyguladığı ortalama direnç kuvveti kaç N'dur? (g = 10 m/s²; hava direnci önemsizdir)",
+          "In a packaging drop test, a {m} kg parcel is released from {h} m above a foam pad. The parcel compresses the foam by {d} m and stops. What is the average resistive force of the foam on the parcel, in N? (g = 10 m/s²; air resistance is negligible)",
+          "Bei einem Verpackungs-Falltest wird ein Paket von {m} kg aus {h} m Höhe über einer Schaumstoffunterlage losgelassen. Das Paket drückt den Schaumstoff {d} m weit ein und bleibt stehen. Wie groß ist die mittlere Widerstandskraft des Schaumstoffs auf das Paket, in N? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
+      kz({ kind: "dublor", mn: 3000, mx: 20000, vars: { m: { values: [65, 70, 75, 80] }, h: { values: [2, 3, 4, 5] }, d: { values: [0.4, 0.5, 0.6] } },
+        text: X((w) => w("Bir film çekiminde {m} kg kütleli dublör, kütle merkezi hava yastığının {h} m üstündeyken düşmeye başlıyor ve yastığı {d} m bastırarak duruyor. Yastığın dublöre uyguladığı ortalama direnç kuvveti kaç N'dur? (g = 10 m/s²; hava direnci önemsizdir)",
+          "On a film set, a stuntman of mass {m} kg starts to fall with his centre of mass {h} m above an air cushion, presses it down {d} m and stops. What is the average resistive force of the cushion on the stuntman, in N? (g = 10 m/s²; air resistance is negligible)",
+          "Bei einem Filmdreh beginnt ein Stuntman der Masse {m} kg zu fallen, wobei sein Schwerpunkt {h} m über einem Luftkissen liegt; er drückt es {d} m weit ein und kommt zum Stillstand. Wie groß ist die mittlere Widerstandskraft des Kissens auf den Stuntman, in N? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
+    ],
+  });
+
+  // ================= 2) enerji-su-pompasi (9 zor) =================
+  // tank yüksekliği h (kaynağın su seviyesinden), V litre (1 L = 1 kg), P motor gücü (W), η verim.
+  const pompaFig = (kind) => (v, f) => {
+    const s = f.svg(340, 200), yS = 170, yT = 56;
+    const tank = (x, y) => f.rect(x, y, 56, 30, "liq") + f.line(x - 4, y, x + 60, y, "thin");
+    const sivi = (x, y, w, h) => f.rect(x, y, w, h, "liq");
+    if (kind === "bina") { s.add(f.rect(206, yT + 30, 70, 88, "obj", 1), tank(213, yT), sivi(30, 150, 80, 24), f.ground(14, 126, 174), f.ground(206, 300, 174)); s.add(f.polyline([[126, 168], [190, 168], [190, yT + 14], [213, yT + 14]])); }
+    else if (kind === "kuyu") { s.add(f.ground(14, 120, 112), f.ground(200, 320, 112), f.rect(120, 112, 80, 70, "liq3"), sivi(126, 150, 68, 28), tank(206, 82)); s.add(f.polyline([[160, 142], [160, 98], [206, 98]])); }
+    else if (kind === "tepe") { s.add(f.poly([[14, 174], [150, 174], [215, 74], [270, 74], [286, 174]], "obj"), sivi(30, 156, 80, 18), tank(235, 44)); s.add(f.polyline([[108, 159], [150, 150], [215, 50], [235, 50]])); }
+    else if (kind === "kule") { s.add(f.ground(14, 320, 174), sivi(24, 150, 90, 24), tank(220, yT), f.line(228, yT + 30, 218, 174), f.line(268, yT + 30, 278, 174), f.line(223, 124, 273, 124, "thin")); s.add(f.polyline([[126, 168], [200, 168], [200, yT + 14], [220, yT + 14]])); }
+    else { s.add(f.ground(14, 320, 120), f.rect(14, 120, 150, 56, "liq3"), sivi(20, 150, 100, 26), f.rect(210, 58, 56, 62, "obj", 1), tank(213, 28), f.ground(190, 320, 120)); s.add(f.polyline([[110, 152], [110, 130], [190, 130], [190, 42], [213, 42]])); }
+    const [yw1, yw2] = kind === "bina" ? [yT, 150] : kind === "kuyu" ? [82, 150] : kind === "tepe" ? [44, 156] : kind === "kule" ? [yT, 150] : [28, 150];
+    s.add(f.dashed(250, yw1, 336, yw1), f.dashed(250, yw2, 336, yw2), f.line(332, yw1, 332, yw2, "thin"), f.line(327, yw1, 337, yw1, "thin"), f.line(327, yw2, 337, yw2, "thin"), f.text(326, yw1 + 16, "h = " + f.n(v.h) + " m", { a: "end", cls: "mut", halo: true }));
+    s.add(f.text(8, 10, "V = " + f.n(v.V) + " L  ·  P = " + f.n(v.P) + " W  ·  η = " + f.n(v.eta), { a: "start", halo: true }));
+    const px = kind === "bina" || kind === "kule" ? 118 : kind === "kuyu" ? 160 : kind === "tepe" ? 100 : 110, py = kind === "kuyu" ? 150 : kind === "tepe" ? 160 : kind === "bina" || kind === "kule" ? 168 : 160;
+    s.add(f.circle(px, py, 8, "obj"), f.text(px, py, "P", { cls: "b" }));
+    return s;
+  };
+  const PT = "V * 10 * h / (eta * P)";
+  const pz = (o) => ({ vars: o.vars, where: [ex(PT, 0), PT + " >= " + o.mn, PT + " <= " + o.mx], unit: "s", decimals: 0, figure: pompaFig(o.kind), text: o.text });
+  QB.add({
+    id: "fiz10-enerji-su-pompasi-zor", subject: "fizik", topic: "enerji", grade: 9, level: 3,
+    aile: "enerji-su-pompasi", outcome: "FİZ.10.2.2",
+    answer: PT, unit: "s", decimals: 0,
+    distractors: ["V * 10 * h / P", "V * 10 * h * eta / P", "V * h / (eta * P)", "V * 10 * h / (eta * P) / 60"],
+    steps: X((w) => [
+      w("1. adım (yararlı enerji): V litre su {V} kg'dır. Suyu h kadar yükseltmek için gerekli enerji E<sub>yararlı</sub> = m·g·h = {V}·10·{h} = {=V*10*h:1} J.", "Step 1 (useful energy): V litres of water have a mass of {V} kg. The energy needed to raise the water through h is E<sub>useful</sub> = m·g·h = {V}·10·{h} = {=V*10*h:1} J.", "Schritt 1 (Nutzenergie): V Liter Wasser haben eine Masse von {V} kg. Die Energie zum Heben des Wassers um h beträgt E<sub>Nutz</sub> = m·g·h = {V}·10·{h} = {=V*10*h:1} J."),
+      w("2. adım (verim ve güç): Motorun harcaması gereken enerji E<sub>motor</sub> = E<sub>yararlı</sub> / η = {=V*10*h:1} / {eta} = {=V*10*h/eta:1} J. Güç P = E<sub>motor</sub> / t olduğundan t = {=V*10*h/eta:1} / {P} = {=V*10*h/(eta*P):1} s.", "Step 2 (efficiency and power): the motor has to supply E<sub>motor</sub> = E<sub>useful</sub> / η = {=V*10*h:1} / {eta} = {=V*10*h/eta:1} J. Since P = E<sub>motor</sub> / t, t = {=V*10*h/eta:1} / {P} = {=V*10*h/(eta*P):1} s.", "Schritt 2 (Wirkungsgrad und Leistung): Der Motor muss E<sub>Motor</sub> = E<sub>Nutz</sub> / η = {=V*10*h:1} / {eta} = {=V*10*h/eta:1} J liefern. Wegen P = E<sub>Motor</sub> / t ist t = {=V*10*h/eta:1} / {P} = {=V*10*h/(eta*P):1} s."),
+    ]),
+    scenarios: [
+      pz({ kind: "bina", mn: 60, mx: 1500, vars: { V: { values: [1000, 2000, 3000, 5000] }, h: { values: [12, 15, 18, 24, 30] }, P: { values: [1000, 1500, 2000, 3000] }, eta: { values: [0.5, 0.6, 0.75, 0.8] } },
+        text: X((w) => w("Bir apartmanın çatısındaki depoya, zemindeki sarnıçtan elektrik motorlu pompayla su basılıyor. Sarnıçtaki su seviyesi ile deponun seviyesi arasındaki fark {h} m'dir. Motorun gücü {P} W, verimi {eta} değerindedir. {V} litrelik depoyu doldurmak kaç s sürer? (1 L suyun kütlesi 1 kg; g = 10 m/s²)",
+          "Water is pumped by an electric motor pump from a cistern at ground level into a tank on the roof of an apartment block; the water level in the tank is {h} m above that in the cistern. The motor has a power of {P} W and an efficiency of {eta}. How many seconds does it take to fill the {V} litre tank? (1 L of water has a mass of 1 kg; g = 10 m/s²)",
+          "Eine Elektropumpe fördert Wasser aus einer Zisterne am Boden in einen Tank auf dem Dach eines Mehrfamilienhauses; der Wasserspiegel im Tank liegt {h} m über dem in der Zisterne. Der Motor hat eine Leistung von {P} W und einen Wirkungsgrad von {eta}. Wie viele Sekunden dauert es, den Tank mit {V} Litern zu füllen? (1 L Wasser hat die Masse 1 kg; g = 10 m/s²)")) }),
+      pz({ kind: "kuyu", mn: 60, mx: 1800, vars: { V: { values: [1000, 1500, 2000, 3000] }, h: { values: [8, 10, 12, 15, 20] }, P: { values: [500, 750, 1000, 1500] }, eta: { values: [0.4, 0.5, 0.6, 0.8] } },
+        text: X((w) => w("Bir çiftçi, kuyudaki su seviyesinin {h} m yukarısındaki sulama tankını bir pompayla dolduruyor. Pompanın motor gücü {P} W, verimi {eta} değerindedir. {V} litre su kaç s'de tanka çıkarılır? (1 L suyun kütlesi 1 kg; g = 10 m/s²)",
+          "A farmer fills an irrigation tank, whose water level is {h} m above the water level in the well, using a pump. The pump motor has a power of {P} W and an efficiency of {eta}. How many seconds does it take to lift {V} litres of water into the tank? (1 L of water has a mass of 1 kg; g = 10 m/s²)",
+          "Ein Landwirt füllt mit einer Pumpe einen Bewässerungstank, dessen Wasserspiegel {h} m über dem Wasserspiegel im Brunnen liegt. Der Pumpenmotor hat eine Leistung von {P} W und einen Wirkungsgrad von {eta}. Wie viele Sekunden dauert es, {V} Liter Wasser in den Tank zu fördern? (1 L Wasser hat die Masse 1 kg; g = 10 m/s²)")) }),
+      pz({ kind: "tepe", mn: 100, mx: 3000, vars: { V: { values: [2000, 3000, 4000, 5000] }, h: { values: [40, 50, 60, 80] }, P: { values: [2000, 2500, 3000, 4000] }, eta: { values: [0.5, 0.6, 0.75, 0.8] } },
+        text: X((w) => w("Bir yayla köyünde, derenin kenarındaki pompa istasyonu suyu tepedeki köy deposuna basıyor; depodaki su seviyesi dere seviyesinden {h} m yüksektir. Pompanın motor gücü {P} W, verimi {eta} değerindedir. Depoya {V} litre su çıkarmak kaç s sürer? (1 L suyun kütlesi 1 kg; g = 10 m/s²)",
+          "In a mountain village, a pumping station by the stream pushes water up to the village tank on the hill; the water level in the tank is {h} m above the stream. The pump motor has a power of {P} W and an efficiency of {eta}. How many seconds does it take to lift {V} litres of water into the tank? (1 L of water has a mass of 1 kg; g = 10 m/s²)",
+          "In einem Bergdorf pumpt eine Pumpstation am Bach Wasser zum Dorftank auf dem Hügel; der Wasserspiegel im Tank liegt {h} m über dem Bach. Der Pumpenmotor hat eine Leistung von {P} W und einen Wirkungsgrad von {eta}. Wie viele Sekunden dauert es, {V} Liter Wasser in den Tank zu fördern? (1 L Wasser hat die Masse 1 kg; g = 10 m/s²)")) }),
+      pz({ kind: "kule", mn: 100, mx: 2400, vars: { V: { values: [3000, 4000, 5000, 8000] }, h: { values: [15, 20, 25, 30] }, P: { values: [2000, 2500, 3000, 4000, 5000] }, eta: { values: [0.5, 0.6, 0.8] } },
+        text: X((w) => w("Bir su kulesinin deposu, yer seviyesindeki havuzdan {h} m yüksekte bulunuyor. Motorlu pompa havuzdan kuleye su basıyor; motor gücü {P} W, verimi {eta} değerindedir. {V} litrelik su kaç s'de kuleye çıkarılır? (1 L suyun kütlesi 1 kg; g = 10 m/s²)",
+          "The tank of a water tower is {h} m above the pond at ground level. A motor pump lifts water from the pond into the tower; the motor has a power of {P} W and an efficiency of {eta}. How many seconds does it take to lift {V} litres of water into the tower? (1 L of water has a mass of 1 kg; g = 10 m/s²)",
+          "Der Behälter eines Wasserturms liegt {h} m über dem Teich am Boden. Eine Motorpumpe fördert Wasser aus dem Teich in den Turm; der Motor hat eine Leistung von {P} W und einen Wirkungsgrad von {eta}. Wie viele Sekunden dauert es, {V} Liter Wasser in den Turm zu fördern? (1 L Wasser hat die Masse 1 kg; g = 10 m/s²)")) }),
+      pz({ kind: "bodrum", mn: 100, mx: 2400, vars: { V: { values: [800, 1000, 1500, 2000] }, h: { values: [25, 30, 36, 40, 45] }, P: { values: [1000, 1200, 1500, 2000] }, eta: { values: [0.5, 0.6, 0.75, 0.8] } },
+        text: X((w) => w("Bir hastanenin bodrumundaki su sarnıcından, binanın çatısındaki depoya pompayla su çıkarılıyor. Çatıdaki depodaki su seviyesi sarnıçtakinden {h} m yüksektir. Pompanın motor gücü {P} W, verimi {eta} değerindedir. {V} litre su kaç s'de depoya ulaşır? (1 L suyun kütlesi 1 kg; g = 10 m/s²)",
+          "Water is pumped from the cistern in a hospital basement up to a tank on the building's roof; the water level in the roof tank is {h} m above that in the cistern. The pump motor has a power of {P} W and an efficiency of {eta}. How many seconds does it take for {V} litres of water to reach the tank? (1 L of water has a mass of 1 kg; g = 10 m/s²)",
+          "Aus der Zisterne im Keller eines Krankenhauses wird Wasser in einen Tank auf dem Dach gepumpt; der Wasserspiegel im Dachtank liegt {h} m über dem in der Zisterne. Der Pumpenmotor hat eine Leistung von {P} W und einen Wirkungsgrad von {eta}. Wie viele Sekunden dauert es, bis {V} Liter Wasser den Tank erreichen? (1 L Wasser hat die Masse 1 kg; g = 10 m/s²)")) }),
+    ],
+  });
+
+  // ================= 3) enerji-ziplayan-top (9 zor) =================
+  // Her çarpışmada enerjinin aynı oranı kalır: E ∝ h → h₂ = h₁²/h₀; 2. çarpışmada ısıya/sese dönüşen enerji = m·g·(h₁ − h₂).
+  const topFig = (kind, zem) => (v, f) => {
+    const s = f.svg(340, 196), yg = 166, k = 120 / v.h0, p0 = v.h0 * k, p1 = v.h1 * k;
+    s.add(f.zemin(zem, 14, 326, yg));
+    const top = (cx, yb, r, g) => (g ? f.circle(cx, yb - r, r, "thin") : f.circle(cx, yb - r, r, "obj")) + (kind === "voleybol" || kind === "tenis" ? f.path(`M ${cx - r} ${yb - r} Q ${cx} ${yb - r - r * 0.7} ${cx + r} ${yb - r}`, "thin") : kind === "celik" ? f.circle(cx, yb - r, r - 3, "thin") : "");
+    const r = { basket: 11, tenis: 6, futbol: 10, celik: 5, voleybol: 10, pinpon: 4 }[kind] || 8;
+    s.add(top(104, yg - p0, r, false), f.dimV(78, yg - p0, yg, "h₀ = " + f.n(v.h0) + " m", true, true));
+    s.add(top(222, yg - p1, r, true), f.dimV(198, yg - p1, yg, "h₁ = " + f.n(v.h1) + " m", true, true));
+    s.add(top(300, yg, r, true), f.text(300, yg - 2 * r - 12, "h₂ = ?", { cls: "b", halo: true }), f.text(8, 10, "m = " + f.n(v.m) + " kg", { a: "start", halo: true }));
+    return s;
+  };
+  const ZE = "m * 10 * (h1 - h1 * h1 / h0)";
+  const zt3 = (o) => ({ vars: o.vars, where: [ex(ZE, 2), ex("h1 * h1 / h0", 2), "h1 < h0", ZE + " >= 0.01"], unit: "J", decimals: 2, figure: topFig(o.kind, o.zem), text: o.text });
+  QB.add({
+    id: "fiz10-enerji-ziplayan-top-zor", subject: "fizik", topic: "enerji", grade: 9, level: 3,
+    aile: "enerji-ziplayan-top", outcome: "FİZ.10.2.4",
+    answer: ZE, unit: "J", decimals: 2,
+    distractors: ["m * 10 * (h0 - h1)", "m * 10 * h1 * h1 / h0", "m * 10 * (h0 - h1 * h1 / h0)", "m * 20 * (h1 - h1 * h1 / h0)"],
+    steps: X((w) => [
+      w("1. adım (enerji oranı): Enerji yüksekliğle orantılıdır (E = m·g·h). 1. çarpışmada enerji h₀'dan h₁'e düştüğüne göre her çarpışmada enerjinin h₁/h₀ = {=h1/h0:3} katı kalır.", "Step 1 (energy fraction): energy is proportional to height (E = m·g·h). Since the energy drops from h₀ to h₁ in the 1st impact, a fraction h₁/h₀ = {=h1/h0:3} of the energy remains after each impact.", "Schritt 1 (Energieanteil): Die Energie ist proportional zur Höhe (E = m·g·h). Da sie beim 1. Aufprall von h₀ auf h₁ sinkt, bleibt nach jedem Aufprall der Bruchteil h₁/h₀ = {=h1/h0:3} der Energie."),
+      w("2. adım (2. sıçrama yüksekliği): h₂ = h₁·(h₁/h₀) = {h1}·{=h1/h0:3} = {=h1*h1/h0:3} m.", "Step 2 (height of the 2nd bounce): h₂ = h₁·(h₁/h₀) = {h1}·{=h1/h0:3} = {=h1*h1/h0:3} m.", "Schritt 2 (Höhe des 2. Sprungs): h₂ = h₁·(h₁/h₀) = {h1}·{=h1/h0:3} = {=h1*h1/h0:3} m."),
+      w("3. adım (kayıp): 2. çarpışmada ısıya ve sese dönüşen enerji ΔE = m·g·(h₁ − h₂) = {m}·10·({h1} − {=h1*h1/h0:3}) = {=m*10*(h1-h1*h1/h0):3} J.", "Step 3 (loss): the energy turned into heat and sound in the 2nd impact is ΔE = m·g·(h₁ − h₂) = {m}·10·({h1} − {=h1*h1/h0:3}) = {=m*10*(h1-h1*h1/h0):3} J.", "Schritt 3 (Verlust): Die beim 2. Aufprall in Wärme und Schall umgewandelte Energie ist ΔE = m·g·(h₁ − h₂) = {m}·10·({h1} − {=h1*h1/h0:3}) = {=m*10*(h1-h1*h1/h0):3} J."),
+    ]),
+    scenarios: [
+      zt3({ kind: "basket", zem: "parke", vars: { m: { values: [0.5, 0.6, 0.62] }, h0: { values: [1.25, 1.8, 2, 2.5] }, h1: { values: [1, 1.2, 1.5, 1.6, 2] } },
+        text: X((w) => w("Parke zemine {h0} m yükseklikten düşürülen {m} kg kütleli bir basketbol topu, ilk çarpışmadan sonra {h1} m yüksekliğe çıkıyor. Her çarpışmada topun mekanik enerjisinin aynı oranı kalıyor. Topun ikinci çarpışmasında ısıya ve sese dönüşen enerji kaç J'dur? (g = 10 m/s²; hava direnci önemsizdir)",
+          "A basketball of mass {m} kg dropped from {h0} m onto a parquet floor rises to {h1} m after the first impact. The same fraction of the ball's mechanical energy remains after every impact. How much energy is turned into heat and sound in the second impact, in J? (g = 10 m/s²; air resistance is negligible)",
+          "Ein Basketball der Masse {m} kg, der aus {h0} m Höhe auf einen Parkettboden fällt, springt nach dem ersten Aufprall bis {h1} m hoch. Nach jedem Aufprall bleibt derselbe Bruchteil der mechanischen Energie erhalten. Wie viel Energie wird beim zweiten Aufprall in Wärme und Schall umgewandelt, in J? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
+      zt3({ kind: "tenis", zem: "plain", vars: { m: { values: [0.05, 0.06] }, h0: { values: [2, 2.5, 3.2, 4, 5] }, h1: { values: [1.5, 1.6, 2, 2.4, 2.5, 3.2, 4] } },
+        text: X((w) => w("Sert bir kort zeminine {h0} m yükseklikten bırakılan {m} kg kütleli bir tenis topu ilk çarpışmadan sonra {h1} m yüksekliğe çıkıyor. Her çarpışmada topun mekanik enerjisinin aynı oranı kalıyor. İkinci çarpışmada ısıya ve sese dönüşen enerji kaç J'dur? (g = 10 m/s²; hava direnci önemsizdir)",
+          "A tennis ball of mass {m} kg released from {h0} m above a hard court rises to {h1} m after the first impact. The same fraction of its mechanical energy remains after every impact. How much energy is turned into heat and sound in the second impact, in J? (g = 10 m/s²; air resistance is negligible)",
+          "Ein Tennisball der Masse {m} kg, der aus {h0} m Höhe über einem Hartplatz losgelassen wird, springt nach dem ersten Aufprall bis {h1} m hoch. Nach jedem Aufprall bleibt derselbe Bruchteil seiner mechanischen Energie erhalten. Wie viel Energie wird beim zweiten Aufprall in Wärme und Schall umgewandelt, in J? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
+      zt3({ kind: "celik", zem: "beton", vars: { m: { values: [0.05, 0.1, 0.2] }, h0: { values: [1, 1.25, 1.5, 2] }, h1: { values: [0.8, 1, 1.2, 1.5] } },
+        text: X((w) => w("Beton zemine {h0} m yükseklikten bırakılan {m} kg kütleli çelik bir bilye ilk çarpışmadan sonra {h1} m yüksekliğe sıçrıyor. Her çarpışmada bilyenin mekanik enerjisinin aynı oranı kalıyor. İkinci çarpışmada ısıya ve sese dönüşen enerji kaç J'dur? (g = 10 m/s²; hava direnci önemsizdir)",
+          "A steel ball of mass {m} kg dropped from {h0} m onto a concrete floor bounces to {h1} m after the first impact. The same fraction of its mechanical energy remains after every impact. How much energy is turned into heat and sound in the second impact, in J? (g = 10 m/s²; air resistance is negligible)",
+          "Eine Stahlkugel der Masse {m} kg, die aus {h0} m Höhe auf einen Betonboden fällt, springt nach dem ersten Aufprall bis {h1} m hoch. Nach jedem Aufprall bleibt derselbe Bruchteil ihrer mechanischen Energie erhalten. Wie viel Energie wird beim zweiten Aufprall in Wärme und Schall umgewandelt, in J? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
+      zt3({ kind: "futbol", zem: "cimen", vars: { m: { values: [0.4, 0.43, 0.45] }, h0: { values: [2, 2.5, 3, 4] }, h1: { values: [1.2, 1.5, 1.6, 2, 2.4] } },
+        text: X((w) => w("Kütlesi {m} kg olan bir futbol topu, çim sahada {h0} m yükseklikten düşüyor ve ilk sekmede {h1} m yüksekliğe ulaşıyor. Her yere çarpışta enerjinin aynı yüzdesi kaybolduğuna göre topun ikinci kez yere çarptığında açığa çıkan ısı ve ses enerjisi kaç J'dur? (g = 10 m/s²; hava direnci yoktur)",
+          "A football of mass {m} kg falls {h0} m onto a grass pitch and reaches {h1} m on its first bounce. If the same percentage of energy is lost at every impact, how much heat and sound energy is released when the ball hits the ground for the second time, in J? (g = 10 m/s²; no air resistance)",
+          "Ein Fußball der Masse {m} kg fällt aus {h0} m Höhe auf einen Rasenplatz und erreicht beim ersten Sprung {h1} m. Wenn bei jedem Aufprall derselbe Prozentsatz der Energie verloren geht: Wie viel Wärme- und Schallenergie wird frei, wenn der Ball zum zweiten Mal auf den Boden trifft, in J? (g = 10 m/s²; kein Luftwiderstand)")) }),
+      zt3({ kind: "voleybol", zem: "hali", vars: { m: { values: [0.26, 0.27, 0.28] }, h0: { values: [2, 2.5, 3.2, 4] }, h1: { values: [1.6, 2, 2.4, 2.5] } },
+        text: X((w) => w("Bir voleybol topu ({m} kg) halı kaplı bir zemine {h0} m'den bırakılıyor. İlk sekmede en çok {h1} m'ye çıkıyor. Her çarpmada mekanik enerjinin aynı kesri kaybolduğuna göre topun halıya ikinci çarpışında kaybettiği mekanik enerji kaç J'dur? (g = 10 m/s²; hava direnci önemsizdir)",
+          "A volleyball ({m} kg) is dropped from {h0} m onto a carpeted floor. On its first bounce it rises to {h1} m at most. If the same fraction of mechanical energy is lost at every hit, how much mechanical energy does the ball lose at its second hit on the carpet, in J? (g = 10 m/s²; air resistance is negligible)",
+          "Ein Volleyball ({m} kg) wird aus {h0} m Höhe auf einen Teppichboden fallen gelassen. Beim ersten Sprung steigt er höchstens auf {h1} m. Wenn bei jedem Aufprall derselbe Bruchteil der mechanischen Energie verloren geht: Wie viel mechanische Energie verliert der Ball beim zweiten Aufprall auf dem Teppich, in J? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
+    ],
+  });
+
+  QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+})();

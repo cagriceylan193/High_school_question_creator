@@ -983,4 +983,7 @@ QB.curriculum({
   "fiz11-tork-kaldirac-zinciri-zor": 12,  // FİZ.12.1.2 denge, kaldıraç
   "fiz11-tork-cikrik-orta": 12,  // FİZ.12.1.1 torkun modeli
   "fiz11-tork-cikrik-zor": 12,  // FİZ.12.1.1 torkun modeli
+  "fiz10-enerji-kazik-cakma-zor": 10,  // FİZ.10.2.4 mekanik enerji
+  "fiz10-enerji-su-pompasi-zor": 10,  // FİZ.10.2.2 iş, enerji, güç
+  "fiz10-enerji-ziplayan-top-zor": 10,  // FİZ.10.2.4 mekanik enerji
 });

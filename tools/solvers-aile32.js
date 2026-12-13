@@ -37,4 +37,17 @@ S["fiz11-tork-cikrik-zor"] = (s) => {
   return kok((F) => F * s.R - W * s.r, 0, 1e7);
 };
 
+// kazık: cisim v = √(2·g·h) hızıyla çarpar; d yolunda durması için gereken sabit F (yavaşlama a = (F − m·g)/m) ikiye bölmeyle aranır.
+S["fiz10-enerji-kazik-cakma-zor"] = (s) => {
+  const v2 = 2 * g * s.h;
+  return kok((F) => v2 - 2 * ((F - s.m * g) / s.m) * s.d, s.m * g, 1e9);
+};
+// pompa: zaman adım adım ilerletilir; yararlı enerji η·P·t, m·g·h değerine ulaşana dek.
+S["fiz10-enerji-su-pompasi-zor"] = (s) => kok((t) => s.eta * s.P * t - s.V * g * s.h, 0, 1e7);
+// zıplayan top: her çarpışma sonrası enerji oranı sabit; E₀ = m·g·h₀, E₁ = m·g·h₁, E₂ = E₁·(E₁/E₀); ΔE₂ = E₁ − E₂
+S["fiz10-enerji-ziplayan-top-zor"] = (s) => {
+  const E0 = s.m * g * s.h0, E1 = s.m * g * s.h1, E2 = E1 * (E1 / E0);
+  return E1 - E2;
+};
+
 module.exports = S;
