@@ -985,4 +985,6 @@ QB.curriculum({
   "yazili-vektor-egik-kuvvet-bilesen-tepki": 9,          // FİZ.9.2.4 bileşenlerine ayırma
   "yazili-manyetizma-tel-kuvvet-ivme": 11,               // FİZ.11.2.8 manyetik alanda akım taşıyan tele etki eden kuvvet (sınıf alanı 10)
   "yazili-manyetizma-iki-tel-bileske-alan": 11,          // FİZ.11.2.5 akım taşıyan düz telin manyetik alanı (sınıf alanı 10)
+  "yazili-optik-duzlem-ayna-goruntu-hiz-boy": 11,        // FİZ.11.3.2 düzlem aynalar (sınıf alanı 10)
+  "yazili-optik-kirilma-gorunur-derinlik-isik-dairesi": 11, // FİZ.11.3.5 / 11.3.6 ışığın kırılması, görünür derinlik (sınıf alanı 10)
 });

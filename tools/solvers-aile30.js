@@ -111,4 +111,31 @@ S["yazili-manyetizma-iki-tel-bileske-alan"] = { parts: (() => {
   return { 0: (s) => Math.hypot(...hepsi(s).a), 1: (s) => Math.hypot(...hepsi(s).b), 2: (s) => hepsi(s).n };
 })() };
 
+// ---- yazili-optik-duzlem-ayna-goruntu-hiz-boy: kişi ve aynanın konumları zamanla ilerletilir, görüntü yansıtmayla bulunur ----
+S["yazili-optik-duzlem-ayna-goruntu-hiz-boy"] = { parts: (() => {
+  const sinv = (s) => (s.al === 37 ? 0.6 : 0.8);
+  const D = (s, t) => { // kişi ile görüntü arası uzaklık, t anında. Normal eksen: kişi −d'de, ayna 0'da
+    const k = s.kurgu, vn = k === 1 || k === 3 ? s.v : k === 5 ? s.v * sinv(s) : 0, um = k === 2 ? s.u : k === 3 ? -s.u : 0;
+    const p = -s.d + vn * t, m = um * t, img = 2 * m - p; return Math.abs(img - p);
+  };
+  const oran = (s) => { const dt = 1e-3; return Math.abs(D(s, dt) - D(s, 0)) / dt; };
+  const aynaBoy = (s) => { // göz (−d, e), baş (−d, h), ayak (−d, 0); aynanın x = 0 düzleminde kesişimler
+    const kes = (yHedef) => (s.e + yHedef) / 2; return (kes(s.h) - kes(0)) ;
+  };
+  return { 0: (s) => D(s, 0), 1: (s) => oran(s), 2: (s) => aynaBoy(s), 3: (s) => (s.e + 0) / 2 };
+})() };
+
+// ---- yazili-optik-kirilma-gorunur-derinlik-isik-dairesi: Snell yasasıyla sayısal ışın izleme ----
+S["yazili-optik-kirilma-gorunur-derinlik-isik-dairesi"] = { parts: (() => {
+  const kat = (s) => (s.h2 > 0 ? [[s.h1, s.n1], [s.h2, s.n2]] : [[s.h1, s.n1]]);
+  const dikis = (s, sinHava) => { // kaynaktan çıkan ışının yüzeye ulaştığı yatay uzaklık (sinHava: havadaki çıkış açısının sinüsü)
+    let x = 0; for (const [h, n] of kat(s)) { const sn = sinHava / n; x += h * sn / Math.sqrt(1 - sn * sn); } return x;
+  };
+  return {
+    0: (s) => 3 / kat(s)[kat(s).length - 1][1],
+    1: (s) => { const e = 1e-6, x = dikis(s, e); return x / Math.tan(Math.asin(e)); }, // görünür derinlik: x / tan(θ_hava), küçük açı
+    2: (s) => { let lo = 0, hi = 1; for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (kat(s).every(([h, n]) => mid / n < 1)) lo = mid; else hi = mid; } return dikis(s, 1 - 1e-12); },
+  };
+})() };
+
 module.exports = S;
