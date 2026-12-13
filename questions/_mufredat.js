@@ -1190,6 +1190,13 @@ QB.curriculum({
   "fiz11-hareket-dusey-gecis-orta": 11,  // FİZ.11.1.1 serbest düşme / düşey atış (aynı seviyeden iki geçiş)
   "fiz11-hareket-ardisik-aralik-orta": 10,  // FİZ.10.1.3 sabit ivmeli hareket (art arda eşit sürelerde yol)
   "fiz11-hareket-dusey-karsilasma-orta": 11,  // FİZ.11.1.1 serbest düşme / düşey atış (iki cismin karşılaşması)
+  // --- k11p1 (#106) ---
+  "fiz11-hareket-v2-konum-grafigi-orta": 10,     // FİZ.10.1.3 sabit ivmeli hareket (v² = v₀² + 2ax)
+  "fiz11-hareket-yon-degistirme-yol-orta": 10,   // FİZ.10.1.3 sabit ivmeli hareket (yol, yer değiştirme)
+  "fiz11-hareket-esit-bolum-sureleri-zor": 10,   // FİZ.10.1.3 sabit ivmeli hareket
+  "fiz11-hareket-aralik-gecis-zor": 11,          // FİZ.11.1.1 serbest düşme
+  "fiz11-enerji-atis-carpma-surati-orta": 11,    // FİZ.10.2.4 mekanik enerji + FİZ.11.1.3 atışlar
+  "fiz11-enerji-kubbe-ayrilma-zor": 11,          // FİZ.10.2.4 mekanik enerji + FİZ.11.1.10 çembersel hareket
   "fiz10-kaldirma-iki-sivi-arayuz-orta": 9,  // FİZ.9.3.5 kaldırma kuvveti (iki sıvının ara yüzeyinde denge)
   "fiz10-kaldirma-iki-sivida-dinamometre-orta": 9,  // FİZ.9.3.5 kaldırma kuvveti (dinamometre okumaları)
   "fiz10-kaldirma-balon-yuk-orta": 9,  // FİZ.9.3.5 kaldırma kuvveti (gaz balonu)
