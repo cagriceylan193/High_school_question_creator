@@ -900,6 +900,13 @@ QB.curriculum({
   "fiz9-kaldirma-yuzmeye-baslama-zor": 9,      // FİZ.9.3.6
   "fiz9-kaldirma-iki-maddeli-cisim-zor": 9,    // FİZ.9.3.6
   "fiz9-kaldirma-taban-tepki-zor": 9,          // FİZ.9.3.6
+  // --- aile96 (#96) ---
+  "fiz11-coulomb-dielektrik-ortam-zor": 11,    // FİZ.11.2.1 Coulomb kuvveti (ortam etkisi)
+  "fiz11-coulomb-simetrik-dizilim-zor": 11,    // FİZ.11.2.1 Coulomb kuvveti (bileşke)
+  "fiz11-atis-egik-duzleme-yatay-atis-zor": 11, // FİZ.11.1.3 atışlar
+  "fiz11-atis-ruzgar-ivmeli-zor": 11,          // FİZ.11.1.3 atışlar
+  "fiz11-kuvvet-acili-cekme-kolay": 11,        // FİZ.11.1.4 Newton'un hareket yasaları
+  "fiz11-kuvvet-limit-hiz-kolay": 11,          // FİZ.11.1.4 Newton'un hareket yasaları (hava direnci)
   // --- questions/fizik-elektrostatik-aile27.js (iskelet) ---
   "fiz11-elektrostatik-levha-hiz-orta": 0,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz11-elektrostatik-levha-iki-bolge-zor": 0,
