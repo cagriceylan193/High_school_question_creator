@@ -88,6 +88,16 @@ S["fiz9-madde-oyuk-cisim-zor"] = (s) => {
   if (k === 4) { const Vb = (s.m2 - s.m1) / 1; return s.m1 / (Math.pow(s.a, 3) - Vb); }
   const Vb = B_bosluk(s.a * s.b * s.c, s.m * 1000, 2.5); return 2.5 * Vb / 1000;
 };
+// kaplama: katman hacmi doğrudan geometriden (dış hacim − iç hacim ya da alan × kalınlık), kütle oranından ayrı yoldan.
+S["fiz9-madde-kaplama-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const tcm = s.tu * 1e-4, alan = 6 * s.a ** 2; return 2.7 * s.a ** 3 + 19.3 * alan * tcm; }
+  if (k === 2) { const A = (D) => Math.PI * (D / 20) ** 2; const L = 100; // 1 m kablo, cm
+    const mC = 8.9 * A(s.D1) * L, mP = 1.4 * (A(s.D1 + s.e) - A(s.D1)) * L; return (mC + mP) / (A(s.D1 + s.e) * L); }
+  if (k === 3) { const A = 1; const mCelik = 7.8 * A * s.T / 10, mZn = 7.1 * A * 2 * (s.tu / 1e4); return 100 * mZn / mCelik; }
+  if (k === 4) { const a = [10, 8, 12][s.i - 1], b = 5; const dm = s.m2 - s.m1; return dm / 8.9 / (2 * a * b) * 1e4; }
+  const kure = (cap) => 4 / 3 * 3 * (cap / 2) ** 3; return (kure(s.D) - kure(s.d)) * 1.3 * s.N;
+};
 // ===== YAZAR B SON =====
 
 S["fiz10-optik-kirilma-yatay-kayma-zor"] = (s) => {

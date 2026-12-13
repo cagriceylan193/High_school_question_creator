@@ -148,4 +148,148 @@
       ],
     });
   }
+
+  // ---------- fiz9-madde-kaplama-zor ----------
+  { // önce kaplama/katman hacmi (yüzey alanı × kalınlık ya da hacim farkı), sonra kütle / ortalama özkütle / kalınlık
+    const { X, FC } = QB.ORTAK;
+    QB.add({
+      id: "fiz9-madde-kaplama-zor", subject: "fizik", topic: "madde", grade: 9, level: 3,
+      aile: "madde-kaplama",
+      celdiriciIsaret: true,
+      unit: "g",
+      scenarios: [
+        { // k1 altın kaplı alüminyum küp hediyelik: V_k = 6a²t, toplam kütle
+          vars: {
+            a: { values: [2, 3, 4] }, tu: { values: [20, 50, 100] },
+            t: "tu / 10000", mAl: "2.7 * a * a * a", mk: "19.3 * 6 * a * a * t", mt: "mAl + mk",
+            d1: "mAl + 19.3 * a * a * t", d2: "mk", d3: "mAl + 19.3 * 6 * a * t", d4: "mAl + 19.3 * 6 * a * a * tu / 1000",
+          },
+          where: [...FARK("100 * mt", "100 * d1", "100 * d2", "100 * d3", "100 * d4")],
+          answer: "mt", decimals: 2,
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(380, 200), w = 26 * v.a, yb = 170, x = 40;
+            s.add(f.prizma(x, yb, w, w, { dz: w * 0.35 }),
+              f.dimH(x, x + w, yb + 14, "a = " + f.n(v.a) + " cm", true, true),
+              f.text(x + w * 1.35 + 24, 70, FC(f, "alüminyum: 2,7 g/cm³", "aluminium: 2.7 g/cm³", "Aluminium: 2,7 g/cm³"), { a: "start", size: 11, cls: "mut", halo: true }),
+              f.text(x + w * 1.35 + 24, 94, FC(f, "altın: 19,3 g/cm³", "gold: 19.3 g/cm³", "Gold: 19,3 g/cm³"), { a: "start", size: 11, cls: "mut", halo: true }),
+              f.text(x + w * 1.35 + 24, 118, FC(f, "kaplama: t = ", "plating: t = ", "Schicht: t = ") + f.n(v.tu) + " µm", { a: "start", size: 11, halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir hediyelik eşya atölyesinde kenarı a = {a} cm olan dolu alüminyum (2,7 g/cm³) bir küpün altı yüzü de t = {tu} µm kalınlığında altınla (19,3 g/cm³) kaplanıyor. Kaplama çok ince olduğundan hacmi, yüzey alanı × kalınlık alınabilir. Kaplanmış küpün kütlesi kaç g'dır? (1 µm = 0,0001 cm)",
+            "In a souvenir workshop all six faces of a solid aluminium (2.7 g/cm³) cube of edge a = {a} cm are plated with gold (19.3 g/cm³) of thickness t = {tu} µm. As the plating is very thin, its volume may be taken as surface area × thickness. What is the mass of the plated cube, in g? (1 µm = 0.0001 cm)",
+            "In einer Souvenirwerkstatt werden alle sechs Flächen eines massiven Aluminiumwürfels (2,7 g/cm³) mit der Kante a = {a} cm mit Gold (19,3 g/cm³) der Dicke t = {tu} µm überzogen. Da die Schicht sehr dünn ist, darf ihr Volumen als Oberfläche × Dicke genommen werden. Welche Masse hat der vergoldete Würfel, in g? (1 µm = 0,0001 cm)")),
+          steps: X((w) => [
+            w("Kaplamanın hacmi: V<sub>k</sub> = 6a²·t = 6·{a}²·{t} = {=6*a*a*t:4} cm³; kütlesi 19,3·{=6*a*a*t:4} = {=mk:2} g.", "Plating volume: V<sub>p</sub> = 6a²·t = 6·{a}²·{t} = {=6*a*a*t:4} cm³; its mass 19.3·{=6*a*a*t:4} = {=mk:2} g.", "Schichtvolumen: V<sub>S</sub> = 6a²·t = 6·{a}²·{t} = {=6*a*a*t:4} cm³; Masse 19,3·{=6*a*a*t:4} = {=mk:2} g."),
+            w("Alüminyum küpün kütlesi 2,7·{a}³ = {=mAl:1} g; toplam {=mAl:1} + {=mk:2} = {mt} g.", "Mass of the aluminium cube 2.7·{a}³ = {=mAl:1} g; total {=mAl:1} + {=mk:2} = {mt} g.", "Masse des Aluminiumwürfels 2,7·{a}³ = {=mAl:1} g; insgesamt {=mAl:1} + {=mk:2} = {mt} g."),
+          ]),
+        },
+        { // k2 bakır kablo + PVC yalıtım: kesit alanlarıyla hacim payları, ortalama özkütle
+          vars: {
+            D1: { values: [2, 3, 4] }, e: { values: [1, 2] }, D2: "D1 + e",
+            dort: "(8.9 * D1 * D1 + 1.4 * (D2 * D2 - D1 * D1)) / (D2 * D2)",
+            d1: "(8.9 + 1.4) / 2", d2: "(8.9 * D1 + 1.4 * (D2 - D1)) / D2", d3: "(8.9 * D1 * D1 + 1.4 * D2 * D2) / (D2 * D2)", d4: "(8.9 * D1 * D1 + 1.4 * (D2 * D2 - D1 * D1)) / (D2 * D2 - D1 * D1)",
+          },
+          where: [...FARK("100 * dort", "100 * d1", "100 * d2", "100 * d3", "100 * d4")],
+          answer: "dort", decimals: 2, unit: "g/cm³",
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(380, 210), k = 14, R1 = k * v.D1 / 2, R2 = k * v.D2 / 2, cx = 270, cy = 92;
+            s.add(f.rect(20, cy - R2, 120, 2 * R2, "liq3"), f.rect(140, cy - R1, 40, 2 * R1, "wire"),
+              f.text(80, cy + R2 + 18, FC(f, "yandan", "side view", "Seitenansicht"), { size: 11, cls: "mut", halo: true }),
+              f.circle(cx, cy, R2, "liq3"), f.circle(cx, cy, R2, "ghost"), f.circle(cx, cy, R1, "wire"),
+              f.dimH(cx - R1, cx + R1, cy - R2 - 10, "D₁ = " + f.n(v.D1) + " mm", false, true),
+              f.dimH(cx - R2, cx + R2, cy + R2 + 14, "D₂ = " + f.n(v.D2) + " mm", true, true),
+              f.text(10, 196, FC(f, "bakır: 8,9 g/cm³; PVC: 1,4 g/cm³", "copper: 8.9 g/cm³; PVC: 1.4 g/cm³", "Kupfer: 8,9 g/cm³; PVC: 1,4 g/cm³"), { a: "start", size: 11, cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir elektrik kablosu, çapı D<sub>1</sub> = {D1} mm olan dolu bakır (8,9 g/cm³) telin üzerine, dış çapı D<sub>2</sub> = {D2} mm olacak biçimde sıkıca giydirilmiş PVC (1,4 g/cm³) yalıtkandan oluşuyor. Kablonun ortalama özkütlesi kaç g/cm³'tür?",
+            "An electric cable consists of a solid copper (8.9 g/cm³) wire of diameter D<sub>1</sub> = {D1} mm with a tightly fitting PVC (1.4 g/cm³) insulation of outer diameter D<sub>2</sub> = {D2} mm. What is the average density of the cable, in g/cm³?",
+            "Ein Elektrokabel besteht aus einem massiven Kupferdraht (8,9 g/cm³) mit dem Durchmesser D<sub>1</sub> = {D1} mm und einer eng anliegenden PVC-Isolierung (1,4 g/cm³) mit dem Außendurchmesser D<sub>2</sub> = {D2} mm. Welche mittlere Dichte hat das Kabel, in g/cm³?")),
+          steps: X((w) => [
+            w("Aynı uzunlukta hacimler kesit alanlarıyla, alanlar da çapın karesiyle orantılıdır: bakır ∝ {D1}² = {=D1*D1}, PVC ∝ {D2}² − {D1}² = {=D2*D2-D1*D1}, kablo ∝ {D2}² = {=D2*D2}.", "For the same length the volumes are proportional to the cross-sections, i.e. to the diameters squared: copper ∝ {D1}² = {=D1*D1}, PVC ∝ {D2}² − {D1}² = {=D2*D2-D1*D1}, cable ∝ {D2}² = {=D2*D2}.", "Bei gleicher Länge sind die Volumina proportional zu den Querschnitten, also zum Quadrat der Durchmesser: Kupfer ∝ {D1}² = {=D1*D1}, PVC ∝ {D2}² − {D1}² = {=D2*D2-D1*D1}, Kabel ∝ {D2}² = {=D2*D2}."),
+            w("Ortalama özkütle = toplam kütle / toplam hacim = (8,9·{=D1*D1} + 1,4·{=D2*D2-D1*D1}) / {=D2*D2} = {dort} g/cm³.", "Average density = total mass / total volume = (8.9·{=D1*D1} + 1.4·{=D2*D2-D1*D1}) / {=D2*D2} = {dort} g/cm³.", "Mittlere Dichte = Gesamtmasse / Gesamtvolumen = (8,9·{=D1*D1} + 1,4·{=D2*D2-D1*D1}) / {=D2*D2} = {dort} g/cm³."),
+          ]),
+        },
+        { // k3 galvanizli çelik sac: iki yüzde çinko katmanı → yüzde kütle artışı
+          vars: {
+            T: { values: [0.5, 0.8, 1, 1.2] }, tu: { values: [20, 40, 50] },
+            yz: "7.1 * 2 * tu / 1000 / (7.8 * T) * 100",
+            d1: "yz / 2", d2: "2 * tu / 1000 / T * 100", d3: "7.8 * 2 * tu / 1000 / (7.1 * T) * 100", d4: "7.1 * 2 * tu / 1000 / (7.8 * T + 7.1 * 2 * tu / 1000) * 100",
+          },
+          where: [...FARK("10 * yz", "10 * d1", "10 * d2", "10 * d3", "10 * d4")],
+          answer: "yz", decimals: 1, unit: "%",
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(380, 230), k = 100, hT = k * v.T, hz = k * v.tu / 1000, x = 40, w = 180, y0 = 100 - hT / 2;
+            s.add(f.rect(x, y0 - hz, w, hz, "liq3"), f.rect(x, y0, w, hT, "obj"), f.rect(x, y0 + hT, w, hz, "liq3"),
+              f.dimV(x + w + 16, y0, y0 + hT, "T = " + f.n(v.T) + " mm", false, true),
+              f.text(x + w / 2, y0 - hz - 10, FC(f, "çinko, t = ", "zinc, t = ", "Zink, t = ") + f.n(v.tu) + " µm", { size: 11, halo: true }),
+              f.text(x + w / 2, y0 + hT + hz + 18, FC(f, "çinko, t = ", "zinc, t = ", "Zink, t = ") + f.n(v.tu) + " µm", { size: 11, halo: true }),
+              f.text(x + w / 2, 222, FC(f, "kesit (çelik 7,8 g/cm³; çinko 7,1 g/cm³)", "cross-section (steel 7.8 g/cm³; zinc 7.1 g/cm³)", "Querschnitt (Stahl 7,8 g/cm³; Zink 7,1 g/cm³)"), { size: 11, cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir çatı ustası, kalınlığı T = {T} mm olan çelik (7,8 g/cm³) sacları kullanmadan önce galvanizletiyor: sacın iki yüzü de t = {tu} µm kalınlığında çinkoyla (7,1 g/cm³) kaplanıyor (kenarlar önemsiz). Sacın kütlesi yüzde kaç artar? (1 mm = 1000 µm)",
+            "Before use, a roofer has steel (7.8 g/cm³) sheets of thickness T = {T} mm galvanised: both faces of the sheet are coated with zinc (7.1 g/cm³) of thickness t = {tu} µm (edges negligible). By what percentage does the mass of the sheet increase? (1 mm = 1000 µm)",
+            "Ein Dachdecker lässt Stahlbleche (7,8 g/cm³) der Dicke T = {T} mm vor dem Einsatz verzinken: beide Seiten werden mit Zink (7,1 g/cm³) der Dicke t = {tu} µm überzogen (Kanten vernachlässigbar). Um wie viel Prozent nimmt die Masse des Blechs zu? (1 mm = 1000 µm)")),
+          steps: X((w) => [
+            w("Aynı A alanı için: çelik hacmi A·{T} mm, çinko hacmi A·2·{tu} µm = A·{=2*tu/1000:2} mm.", "For the same area A: steel volume A·{T} mm, zinc volume A·2·{tu} µm = A·{=2*tu/1000:2} mm.", "Für dieselbe Fläche A: Stahlvolumen A·{T} mm, Zinkvolumen A·2·{tu} µm = A·{=2*tu/1000:2} mm."),
+            w("Kütle oranı: (7,1·{=2*tu/1000:2}) / (7,8·{T}) = {=yz/100:4} → artış %{yz}.", "Mass ratio: (7.1·{=2*tu/1000:2}) / (7.8·{T}) = {=yz/100:4} → increase {yz} %.", "Massenverhältnis: (7,1·{=2*tu/1000:2}) / (7,8·{T}) = {=yz/100:4} → Zunahme {yz} %."),
+          ]),
+        },
+        { // k4 ters soru: nikel kaplanan çelik plakanın kaplamadan önce/sonra kütlesi → kalınlık (µm)
+          vars: {
+            i: { values: [1, 2, 3] }, t: { values: [10, 20, 30, 40] },
+            a: "pick(i, 10, 8, 12)", b: "5", m1: "7.8 * a * b * 0.2", dm: "8.9 * 2 * a * b * t / 10000", m2: "m1 + dm",
+            d1: "2 * t", d2: "t * 8.9 / 7.8", d3: "10 * t", d4: "t / 2",
+          },
+          where: [...FARK("t", "d1", "d2", "d3", "d4")],
+          answer: "t", decimals: 0, unit: "µm",
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(380, 160), k = 12, w = k * v.a, h = k * v.b, x = 80, y = 50, xt = x + w + 30;
+            s.add(f.rect(x, y, w, h, "liq3"), f.dimH(x, x + w, y + h + 14, "a = " + f.n(v.a) + " cm", true, true), f.dimV(x - 14, y, y + h, "b = " + f.n(v.b) + " cm", true, true),
+              f.text(xt, 70, FC(f, "önce: ", "before: ", "vorher: ") + f.n(v.m1) + " g", { a: "start", size: 11, halo: true }),
+              f.text(xt, 94, FC(f, "sonra: ", "after: ", "nachher: ") + f.n(v.m2) + " g", { a: "start", size: 11, halo: true }),
+              f.text(xt, 118, FC(f, "nikel: 8,9 g/cm³", "nickel: 8.9 g/cm³", "Nickel: 8,9 g/cm³"), { a: "start", size: 11, cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Kenarları a = {a} cm, b = {b} cm olan ince bir çelik plaka, iki yüzü de aynı kalınlıkta nikelle (8,9 g/cm³) kaplanıyor (kenarlar önemsiz). Plakanın kütlesi kaplamadan önce {m1} g, sonra {m2} g ölçülüyor. Nikel kaplamanın kalınlığı kaç µm'dir? (1 cm = 10 000 µm)",
+            "A thin steel plate with sides a = {a} cm and b = {b} cm is plated with nickel (8.9 g/cm³) of the same thickness on both faces (edges negligible). The plate's mass is {m1} g before and {m2} g after plating. What is the thickness of the nickel layer, in µm? (1 cm = 10 000 µm)",
+            "Eine dünne Stahlplatte mit den Seiten a = {a} cm und b = {b} cm wird auf beiden Seiten gleich dick vernickelt (8,9 g/cm³; Kanten vernachlässigbar). Die Masse der Platte beträgt vorher {m1} g und nachher {m2} g. Wie dick ist die Nickelschicht, in µm? (1 cm = 10 000 µm)")),
+          steps: X((w) => [
+            w("Nikelin kütlesi {m2} − {m1} = {=dm:4} g; hacmi {=dm:4} / 8,9 = {=dm/8.9:4} cm³.", "Nickel mass {m2} − {m1} = {=dm:4} g; its volume {=dm:4} / 8.9 = {=dm/8.9:4} cm³.", "Nickelmasse {m2} − {m1} = {=dm:4} g; Volumen {=dm:4} / 8,9 = {=dm/8.9:4} cm³."),
+            w("Kaplanan alan 2·{a}·{b} = {=2*a*b} cm²; kalınlık {=dm/8.9:4} / {=2*a*b} = {=t/10000:4} cm = {t} µm.", "Plated area 2·{a}·{b} = {=2*a*b} cm²; thickness {=dm/8.9:4} / {=2*a*b} = {=t/10000:4} cm = {t} µm.", "Beschichtete Fläche 2·{a}·{b} = {=2*a*b} cm²; Dicke {=dm/8.9:4} / {=2*a*b} = {=t/10000:4} cm = {t} µm."),
+          ]),
+        },
+        { // k5 çikolata kaplı fındık: kabuk hacmi 4(R³ − r³) (π = 3), N tanenin çikolata kütlesi
+          vars: {
+            d: { values: [1, 1.2] }, D: { values: [2, 2.4] }, N: { values: [100, 250, 500] },
+            r: "d / 2", R: "D / 2", mc: "4 * (R * R * R - r * r * r) * 1.3 * N",
+            d1: "4 * R * R * R * 1.3 * N", d2: "4 * (R - r) * (R - r) * (R - r) * 1.3 * N", d3: "4 / 3 * (R * R * R - r * r * r) * 1.3 * N", d4: "4 * (R * R * R - r * r * r) * N",
+          },
+          where: [...FARK("mc", "d1", "d2", "d3", "d4")],
+          answer: "mc", decimals: 0,
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(380, 230), k = 60, R = k * v.R, r = k * v.r, cx = 110, cy = 106;
+            s.add(f.circle(cx, cy, R, "liq2"), f.circle(cx, cy, R, "ghost"), f.circle(cx, cy, r, "obj"),
+              f.dimH(cx - r, cx + r, cy + R + 14, "d = " + f.n(v.d) + " cm", true, true),
+              f.dimH(cx - R, cx + R, cy - R - 10, "D = " + f.n(v.D) + " cm", false, true),
+              f.text(cx + R + 30, 70, FC(f, "kesit", "cross-section", "Querschnitt"), { a: "start", size: 11, cls: "mut", halo: true }),
+              f.text(cx + R + 30, 94, FC(f, "çikolata: 1,3 g/cm³", "chocolate: 1.3 g/cm³", "Schokolade: 1,3 g/cm³"), { a: "start", size: 11, cls: "mut", halo: true }),
+              f.text(cx + R + 30, 118, "N = " + f.n(v.N) + FC(f, " adet", " pieces", " Stück"), { a: "start", size: 11, halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir şekerleme imalathanesinde çapı d = {d} cm olan küre biçimli fındıklar, dış çapı D = {D} cm olan küreler oluşacak biçimde çikolatayla (1,3 g/cm³) kaplanıyor. {N} adet fındığı kaplamak için kaç g çikolata gerekir? (Kürenin hacmi (4/3)·π·r³; π = 3)",
+            "In a confectionery, spherical hazelnuts of diameter d = {d} cm are coated with chocolate (1.3 g/cm³) so that spheres of outer diameter D = {D} cm are formed. How many g of chocolate are needed to coat {N} hazelnuts? (Volume of a sphere (4/3)·π·r³; π = 3)",
+            "In einer Konditorei werden kugelförmige Haselnüsse mit dem Durchmesser d = {d} cm so mit Schokolade (1,3 g/cm³) überzogen, dass Kugeln mit dem Außendurchmesser D = {D} cm entstehen. Wie viel g Schokolade braucht man für {N} Haselnüsse? (Kugelvolumen (4/3)·π·r³; π = 3)")),
+          steps: X((w) => [
+            w("π = 3 ile küre hacmi 4r³. Bir taneki çikolata kabuğu: 4·({=R:2}³ − {=r:2}³) = {=4*(R*R*R-r*r*r):3} cm³.", "With π = 3 a sphere's volume is 4r³. Chocolate shell of one piece: 4·({=R:2}³ − {=r:2}³) = {=4*(R*R*R-r*r*r):3} cm³.", "Mit π = 3 ist das Kugelvolumen 4r³. Schokoladenschale eines Stücks: 4·({=R:2}³ − {=r:2}³) = {=4*(R*R*R-r*r*r):3} cm³."),
+            w("Kütlesi 1,3·{=4*(R*R*R-r*r*r):3} = {=5.2*(R*R*R-r*r*r):3} g; {N} tane için {N}·{=5.2*(R*R*R-r*r*r):3} = {mc} g.", "Its mass 1.3·{=4*(R*R*R-r*r*r):3} = {=5.2*(R*R*R-r*r*r):3} g; for {N} pieces {N}·{=5.2*(R*R*R-r*r*r):3} = {mc} g.", "Masse 1,3·{=4*(R*R*R-r*r*r):3} = {=5.2*(R*R*R-r*r*r):3} g; für {N} Stück {N}·{=5.2*(R*R*R-r*r*r):3} = {mc} g."),
+          ]),
+        },
+      ],
+    });
+  }
 })();

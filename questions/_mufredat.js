@@ -1055,4 +1055,5 @@ QB.curriculum({
   "fiz10-optik-iki-mercek-sistemi-zor": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   // --- questions/fizik-madde-aile41.js (iskelet) ---
   "fiz9-madde-oyuk-cisim-zor": 0,  // Oyuk cisimde boşluk hacmi ve doldurma (özkütle): Maarif fizik programında yok (TYT)
+  "fiz9-madde-kaplama-zor": 0,  // Kaplama: ince katman hacmi ve özkütle; Maarif fizik programında yok (TYT)
 });
