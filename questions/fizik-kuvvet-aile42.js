@@ -302,6 +302,150 @@
     ],
   });
 
+  // ================= 3) kuvvet-itisme (11 zor) =================
+  // 1. adım: etki-tepki (Newton'un 3. yasası) → iki cisme eşit büyüklükte zıt kuvvet; Newton'un 2. yasası → ivme/hız;
+  // 2. adım: hareket denklemleri → uzaklık / süre / buluşma noktası.
+  const itsFig = (kind) => (v, f) => {
+    const L1 = (s) => f.text(12, 18, s, { a: "start", cls: "mut", halo: true }), L2 = (s) => f.text(12, 36, s, { a: "start", cls: "mut", halo: true });
+    const kaykay = (x, yb, w) => f.rect(x, yb - 9, w, 5, "obj", 2) + f.circle(x + 7, yb - 4, 4) + f.circle(x + w - 7, yb - 4, 4);
+    if (kind === "kizak") { // karlı zeminde iki kızak; çocuklar birbirini itiyor
+      const s = f.svg(340, 150), yz = 126;
+      s.add(f.zemin("kar", 8, 332, yz), f.nesne("sled", 98, yz - 22, 72, 22, ""), f.nesne("sled", 172, yz - 22, 72, 22, ""), f.text(120, yz - 44, "m₁", { halo: true }), f.text(222, yz - 44, "m₂", { halo: true }));
+      s.add(f.kisi(150, yz - 22, 44, 1), f.kisi(188, yz - 22, 44, -1));
+      s.add(f.arrow(94, yz - 11, 50, yz - 11, "ln", 8), f.text(60, yz - 24, "F", { cls: "b", halo: true }), f.arrow(248, yz - 11, 292, yz - 11, "ln", 8), f.text(282, yz - 24, "F", { cls: "b", halo: true }));
+      s.add(L1("m₁ = " + f.$("m1") + " kg, m₂ = " + f.$("m2") + " kg"), L2("F = " + f.$("F") + " N, Δt = " + f.$("dt") + " s, μ = " + f.$("mu")));
+      return s;
+    }
+    if (kind === "uzay") { // istasyon dışında astronot alet kutusunu istasyondan uzağa itiyor
+      const s = f.svg(340, 150), xa = 42 + 10 * v.L;
+      s.add(f.duvar(34, 40, 132, -1), f.rect(34, 64, 8, 40, "thin", 2), f.text(48, 58, FC(f, "kapak", "hatch", "Luke"), { a: "start", cls: "mut", halo: true }));
+      s.add(f.kisi(xa, 112, 46, 1), f.text(xa - 14, 98, "m₁", { a: "end", halo: true }), f.rect(xa + 18, 70, 28, 22, "obj", 2), f.text(xa + 32, 62, "m₂", { halo: true }));
+      s.add(f.arrow(xa + 50, 81, xa + 94, 81, "ln", 8), f.text(xa + 102, 81, "F", { a: "start", cls: "b", halo: true }));
+      s.add(f.dimH(42, xa, 130, "L = " + f.$("L") + " m", true, true));
+      s.add(f.text(330, 18, "m₁ = " + f.$("m1") + " kg, m₂ = " + f.$("m2") + " kg", { a: "end", cls: "mut", halo: true }), f.text(330, 36, "F = " + f.$("F") + " N, Δt = " + f.$("dt") + " s", { a: "end", cls: "mut", halo: true }));
+      return s;
+    }
+    if (kind === "ip") { // buzda iki kızak bir iple birbirine çekiliyor
+      const s = f.svg(340, 150), yz = 112, g = 12 * v.L, xl = (340 - 120 - g) / 2, xr = xl + 60 + g;
+      s.add(f.zemin("buz", 8, 332, yz), f.nesne("sled", xl, yz - 22, 60, 22, ""), f.nesne("sled", xr, yz - 22, 60, 22, ""), f.line(xl + 60, yz - 14, xr, yz - 14), f.text(xl + 30, yz - 32, "m₁", { halo: true }), f.text(xr + 30, yz - 32, "m₂", { halo: true }));
+      s.add(f.arrow(xl + 8, yz - 52, xl + 52, yz - 52, "ln", 8), f.text(xl + 30, yz - 64, "T", { cls: "b", halo: true }), f.arrow(xr + 52, yz - 52, xr + 8, yz - 52, "ln", 8), f.text(xr + 30, yz - 64, "T", { cls: "b", halo: true }));
+      s.add(f.dimH(xl + 60, xr, yz + 16, "L = " + f.$("L") + " m", true, true));
+      s.add(L1("m₁ = " + f.$("m1") + " kg, m₂ = " + f.$("m2") + " kg, T = " + f.$("T") + " N"));
+      return s;
+    }
+    if (kind === "duvar") { // kaykaydaki çocuk duvarı iterek uzaklaşıyor
+      const s = f.svg(340, 150), yz = 124;
+      s.add(f.zemin("plain", 8, 332, yz), f.duvar(40, 40, yz, -1), kaykay(46, yz, 50), f.kisi(64, yz - 9, 52, -1));
+      s.add(f.arrow(80, yz - 36, 126, yz - 36, "ln", 8), f.text(134, yz - 36, "F", { a: "start", cls: "b", halo: true }));
+      s.add(f.text(330, 18, "m = " + f.$("m") + " kg, F = " + f.$("F") + " N", { a: "end", cls: "mut", halo: true }), f.text(330, 36, "Δt = " + f.$("dt") + " s, f = " + f.$("f") + " N", { a: "end", cls: "mut", halo: true }));
+      return s;
+    }
+    // kaykaydaki çocuk ip ile bahçe arabasını kendine çekiyor
+    const s = f.svg(340, 150), yz = 116, xc = 60, xa = xc + 16 * v.L, hx = xc + 0.35 * 52, hy = yz - 9 - 0.68 * 52;
+    s.add(f.zemin("plain", 8, 332, yz), kaykay(xc - 25, yz, 50), f.kisi(xc, yz - 9, 52, 1), f.nesne("cart", xa, yz - 34, 64, 34, "m₂"), f.line(hx, hy, xa, yz - 22));
+    s.add(f.text(xc, yz - 70, "m₁", { halo: true }), f.dimH(xc, xa, yz + 16, "L = " + f.$("L") + " m", true, true));
+    s.add(L1("T = " + f.$("T") + " N"), f.text(330, 18, "m₁ = " + f.$("m1") + " kg, f₁ = " + f.$("f1") + " N", { a: "end", cls: "mut", halo: true }), f.text(330, 36, "m₂ = " + f.$("m2") + " kg, f₂ = " + f.$("f2") + " N", { a: "end", cls: "mut", halo: true }));
+    return s;
+  };
+  QB.add({
+    id: "fiz11-kuvvet-itisme-ayrilma-zor", subject: "fizik", topic: "kuvvet", grade: 11, level: 3,
+    aile: "kuvvet-itisme", outcome: "FİZ.11.1.4", celdiriciIsaret: true,
+    unit: "m",
+    scenarios: [
+      { // k1 karda iki kızak itişiyor (itmede de sürtünme var) → ayrılınca durana kadar aradaki uzaklığın artışı
+        vars: { m1: { values: [40, 50, 60] }, m2: { values: [30, 40, 50] }, F: { values: [120, 150, 200, 240] }, dt: { values: [0.2, 0.25, 0.3, 0.4, 0.5] }, mu: { values: [0.05, 0.1] },
+          v1: "F * dt / m1 - 10 * mu * dt", v2: "F * dt / m2 - 10 * mu * dt", D: "(v1^2 + v2^2) / (20 * mu)" },
+        where: ["abs(m1 - m2) > 1", "v1 >= 0.5", "v2 >= 0.5", "v1 <= 3", "v2 <= 3", "D <= 30", ex("D", 2)],
+        answer: "D", decimals: 2, unit: "m",
+        distractors: ["((F * dt / m1)^2 + (F * dt / m2)^2) / (20 * mu)", "(v1 + v2)^2 / (20 * mu)", "(v1^2 + v2^2) / (10 * mu)", "v1^2 / (20 * mu) + v2^2 / (20 * mu) + (v1 + v2) * dt / 2"],
+        figure: itsFig("kizak"),
+        text: X((w) => w("Karla kaplı düz bir zeminde, kızaklarıyla birlikte kütleleri m₁ = {m1} kg ve m₂ = {m2} kg olan iki çocuk yan yana durmaktadır. Çocuklar Δt = {dt} s boyunca birbirlerini F = {F} N büyüklüğünde sabit kuvvetle itip ayrılıyor. Kızaklarla kar arasındaki sürtünme katsayısı μ = {mu} olup sürtünme itme sırasında da etki etmektedir. İtme bittiği andan kızakların ikisi de durana kadar kızaklar arasındaki uzaklık kaç m artar? (g = 10 m/s²)",
+          "On a flat snow-covered ground, two children who, together with their sleds, have masses m₁ = {m1} kg and m₂ = {m2} kg are at rest side by side. They push each other with a constant force of magnitude F = {F} N for Δt = {dt} s and move apart. The coefficient of friction between the sleds and the snow is μ = {mu}, and friction also acts during the push. From the moment the push ends until both sleds stop, by how many metres does the distance between the sleds increase? (g = 10 m/s²)",
+          "Auf einem ebenen, schneebedeckten Boden stehen zwei Kinder, die samt Schlitten die Massen m₁ = {m1} kg und m₂ = {m2} kg haben, nebeneinander in Ruhe. Sie stoßen sich Δt = {dt} s lang mit einer konstanten Kraft vom Betrag F = {F} N voneinander ab. Die Reibungszahl zwischen Schlitten und Schnee ist μ = {mu}; die Reibung wirkt auch während des Abstoßens. Um wie viele Meter wächst der Abstand der Schlitten vom Ende des Abstoßens, bis beide Schlitten stehen? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("1. adım (etki-tepki + Newton'un 2. yasası, itme sırasında): iki kızağa eşit büyüklükte, zıt yönlü F etki eder; sürtünme de var. a₁ = F/m₁ − μ·g, v₁ = a₁·Δt = {=v1:2} m/s; a₂ = F/m₂ − μ·g, v₂ = a₂·Δt = {=v2:2} m/s.",
+            "Step 1 (action–reaction + Newton's second law, during the push): the two sleds receive forces of equal magnitude F in opposite directions; friction also acts. a₁ = F/m₁ − μ·g, v₁ = a₁·Δt = {=v1:2} m/s; a₂ = F/m₂ − μ·g, v₂ = a₂·Δt = {=v2:2} m/s.",
+            "Schritt 1 (actio = reactio + zweites newtonsches Gesetz, während des Abstoßens): Beide Schlitten erfahren gleich große, entgegengesetzte Kräfte F; dazu wirkt Reibung. a₁ = F/m₁ − μ·g, v₁ = a₁·Δt = {=v1:2} m/s; a₂ = F/m₂ − μ·g, v₂ = a₂·Δt = {=v2:2} m/s."),
+          w("2. adım (ayrıldıktan sonra yalnız sürtünme, yavaşlama μ·g): her kızak v²/(2·μ·g) kadar kayar ve zıt yönlerde gider. Uzaklık artışı = (v₁² + v₂²)/(2·μ·g) = {=D:2} m.",
+            "Step 2 (after separating only friction acts, deceleration μ·g): each sled slides v²/(2·μ·g) and they move in opposite directions. Increase in distance = (v₁² + v₂²)/(2·μ·g) = {=D:2} m.",
+            "Schritt 2 (nach dem Trennen nur Reibung, Verzögerung μ·g): Jeder Schlitten gleitet v²/(2·μ·g) weit, in entgegengesetzte Richtungen. Zunahme des Abstands = (v₁² + v₂²)/(2·μ·g) = {=D:2} m.")]),
+      },
+      { // k2 astronot alet kutusunu istasyondan uzağa itiyor → kapağa varma süresi
+        vars: { m1: { values: [100, 120, 150] }, m2: { values: [10, 20, 25, 30] }, F: { values: [40, 50, 60, 80] }, dt: { values: [0.5, 1, 1.5] }, L: { values: [6, 8, 10, 12, 15] },
+          v1: "F * dt / m1", tt: "L / v1" },
+        where: ["tt >= 5", "tt <= 60", ex("tt", 0)],
+        answer: "tt", decimals: 0, unit: "s",
+        distractors: ["L * m2 / (F * dt)", "L * (m1 + m2) / (F * dt)", "L * m1 / (2 * F * dt)", "L * m1 / F"],
+        figure: itsFig("uzay"),
+        text: X((w) => w("İstasyonun dışında, kapağa L = {L} m uzaklıkta duran ve donanımıyla birlikte kütlesi m₁ = {m1} kg olan bir astronot, elindeki m₂ = {m2} kg kütleli alet kutusunu istasyondan uzaklaşacak yönde Δt = {dt} s boyunca F = {F} N büyüklüğünde sabit kuvvetle itiyor. Astronotun itme sırasındaki yer değiştirmesi önemsenmeyecek kadar küçüktür ve başka kuvvet etki etmemektedir. İtme bittikten kaç s sonra astronot kapağa ulaşır?",
+          "Outside the station, an astronaut who, with equipment, has mass m₁ = {m1} kg is at rest L = {L} m from the hatch. The astronaut pushes a tool box of mass m₂ = {m2} kg away from the station with a constant force of magnitude F = {F} N for Δt = {dt} s. The astronaut's displacement during the push is negligible and no other force acts. How many seconds after the push ends does the astronaut reach the hatch?",
+          "Außerhalb der Station ruht ein Astronaut, der mit Ausrüstung die Masse m₁ = {m1} kg hat, im Abstand L = {L} m von der Luke. Er stößt eine Werkzeugkiste der Masse m₂ = {m2} kg Δt = {dt} s lang mit einer konstanten Kraft vom Betrag F = {F} N von der Station weg. Seine Verschiebung während des Stoßens ist vernachlässigbar, und es wirken keine weiteren Kräfte. Wie viele Sekunden nach dem Stoß erreicht der Astronaut die Luke?")),
+        steps: X((w) => [
+          w("1. adım (etki-tepki + Newton'un 2. yasası): kutu da astronotu F büyüklüğünde ve istasyona doğru iter. a₁ = F/m₁, v₁ = F·Δt/m₁ = {F}·{dt}/{m1} = {=v1:3} m/s (kutunun kütlesi astronotun hızını değiştirmez).",
+            "Step 1 (action–reaction + Newton's second law): the box pushes the astronaut with a force of magnitude F towards the station. a₁ = F/m₁, v₁ = F·Δt/m₁ = {F}·{dt}/{m1} = {=v1:3} m/s (the box's mass does not affect the astronaut's speed).",
+            "Schritt 1 (actio = reactio + zweites newtonsches Gesetz): Die Kiste drückt den Astronauten mit dem Betrag F zur Station hin. a₁ = F/m₁, v₁ = F·Δt/m₁ = {F}·{dt}/{m1} = {=v1:3} m/s (die Masse der Kiste ändert seine Geschwindigkeit nicht)."),
+          w("2. adım (sabit hızlı hareket): t = L/v₁ = {L}/{=v1:3} = {=tt} s.",
+            "Step 2 (uniform motion): t = L/v₁ = {L}/{=v1:3} = {=tt} s.",
+            "Schritt 2 (gleichförmige Bewegung): t = L/v₁ = {L}/{=v1:3} = {=tt} s.")]),
+      },
+      { // k3 buzda ip ile birbirine çekilen iki kızak → karşılaşma süresi
+        vars: { m1: { values: [30, 40, 50, 60] }, m2: { values: [20, 25, 30, 40] }, T: { values: [10, 15, 20, 24, 25, 30, 40, 50] }, L: { values: [4, 5, 6, 8, 9, 10, 12, 15] },
+          a1: "T / m1", a2: "T / m2", tt: "sqrt(2 * L / (a1 + a2))" },
+        where: ["tt <= 6", "abs(m1 - m2) > 1", ex("tt", 2)],
+        answer: "tt", decimals: 2, unit: "s",
+        distractors: ["sqrt(2 * L / a1)", "sqrt(L / (a1 + a2))", "sqrt(2 * L * (m1 + m2) / T)", "sqrt(2 * L / a2)"],
+        figure: itsFig("ip"),
+        text: X((w) => w("Sürtünmesiz kabul edilen buz üzerinde, aralarında L = {L} m uzaklık bulunan ve kütleleri (çocuklarıyla birlikte) m₁ = {m1} kg ile m₂ = {m2} kg olan iki kızak durmaktadır. Kızaklar arasındaki gergin ip çekilerek ipteki gerilme kuvveti T = {T} N değerinde sabit tutuluyor. Kızaklar harekete başladıktan kaç s sonra karşılaşır? (Kızakların boyutları önemsizdir.)",
+          "Two sleds whose masses (with the children) are m₁ = {m1} kg and m₂ = {m2} kg rest on ice, taken to be frictionless, a distance L = {L} m apart. The taut rope between them is pulled so that the tension in it stays constant at T = {T} N. How many seconds after they start moving do the sleds meet? (The sizes of the sleds are negligible.)",
+          "Auf Eis, das als reibungsfrei gilt, ruhen im Abstand L = {L} m zwei Schlitten mit den Massen (samt Kindern) m₁ = {m1} kg und m₂ = {m2} kg. Am straffen Seil zwischen ihnen wird so gezogen, dass die Seilkraft konstant T = {T} N bleibt. Nach wie vielen Sekunden treffen sich die Schlitten? (Die Ausdehnung der Schlitten ist vernachlässigbar.)")),
+        steps: X((w) => [
+          w("1. adım (ip iki kızağı eşit T ile birbirine doğru çeker; Newton'un 2. yasası): a₁ = T/m₁ = {=a1:3} m/s², a₂ = T/m₂ = {=a2:3} m/s².",
+            "Step 1 (the rope pulls both sleds towards each other with the same T; Newton's second law): a₁ = T/m₁ = {=a1:3} m/s², a₂ = T/m₂ = {=a2:3} m/s².",
+            "Schritt 1 (das Seil zieht beide Schlitten mit gleichem T zueinander; zweites newtonsches Gesetz): a₁ = T/m₁ = {=a1:3} m/s², a₂ = T/m₂ = {=a2:3} m/s²."),
+          w("2. adım (ikisinin aldığı yolların toplamı L): ½·a₁·t² + ½·a₂·t² = L → t = √(2L/(a₁ + a₂)) = {=tt:2} s.",
+            "Step 2 (the two distances add up to L): ½·a₁·t² + ½·a₂·t² = L → t = √(2L/(a₁ + a₂)) = {=tt:2} s.",
+            "Schritt 2 (die beiden Wege ergeben zusammen L): ½·a₁·t² + ½·a₂·t² = L → t = √(2L/(a₁ + a₂)) = {=tt:2} s.")]),
+      },
+      { // k4 kaykaydaki çocuk duvarı itiyor (yuvarlanma direnci var) → durduğunda duvara uzaklık
+        vars: { m: { values: [40, 45, 50, 60] }, F: { values: [100, 120, 150, 180, 200] }, f: { values: [10, 15, 20, 25, 30] }, dt: { values: [0.4, 0.5, 0.6, 0.8] },
+          v: "(F - f) * dt / m", d1: "v * dt / 2", d2: "m * v^2 / (2 * f)", dd: "d1 + d2" },
+        where: ["v >= 0.8", "v <= 3", "dd <= 15", ex("dd", 2)],
+        answer: "dd", decimals: 2, unit: "m",
+        distractors: ["d2", "m * (F * dt / m)^2 / (2 * f) + F * dt^2 / (2 * m)", "v * dt + d2", "d1 + m * v^2 / f"],
+        figure: itsFig("duvar"),
+        text: X((w) => w("Kaykayıyla birlikte kütlesi m = {m} kg olan bir çocuk, duvarın dibinde durgun hâldeyken duvarı Δt = {dt} s boyunca iterek duvardan uzaklaşıyor. İtme sırasında duvarın çocuğa uyguladığı kuvvet F = {F} N büyüklüğünde ve sabittir. Kaykaya hareket boyunca f = {f} N büyüklüğünde sabit bir yuvarlanma direnci etki etmektedir. Çocuk durduğunda duvara uzaklığı kaç m olur?",
+          "A child who, with the skateboard, has mass m = {m} kg is at rest next to a wall and pushes on the wall for Δt = {dt} s, moving away from it. During the push the force the wall exerts on the child is constant with magnitude F = {F} N. A constant rolling resistance of magnitude f = {f} N acts on the skateboard throughout the motion. How far from the wall, in m, is the child when coming to rest?",
+          "Ein Kind, das samt Skateboard die Masse m = {m} kg hat, steht ruhig an einer Wand und stößt sich Δt = {dt} s lang von ihr ab. Während des Abstoßens übt die Wand auf das Kind eine konstante Kraft vom Betrag F = {F} N aus. Auf das Skateboard wirkt während der ganzen Bewegung ein konstanter Rollwiderstand vom Betrag f = {f} N. Wie weit, in m, ist das Kind von der Wand entfernt, wenn es zum Stehen kommt?")),
+        steps: X((w) => [
+          w("1. adım (çocuk duvarı iter, duvar da çocuğu F ile iter; itme süresince): a = (F − f)/m, v = a·Δt = {=v:2} m/s, bu sürede alınan yol v·Δt/2 = {=d1:2} m.",
+            "Step 1 (the child pushes the wall, the wall pushes the child with F; during the push): a = (F − f)/m, v = a·Δt = {=v:2} m/s, distance covered meanwhile v·Δt/2 = {=d1:2} m.",
+            "Schritt 1 (das Kind drückt gegen die Wand, die Wand drückt mit F zurück; während des Abstoßens): a = (F − f)/m, v = a·Δt = {=v:2} m/s, dabei zurückgelegter Weg v·Δt/2 = {=d1:2} m."),
+          w("2. adım (yalnız direnç, yavaşlama f/m): v² = 2·(f/m)·x → x = m·v²/(2f) = {=d2:2} m. Duvara uzaklık = {=d1:2} + {=d2:2} = {=dd:2} m.",
+            "Step 2 (only the resistance, deceleration f/m): v² = 2·(f/m)·x → x = m·v²/(2f) = {=d2:2} m. Distance from the wall = {=d1:2} + {=d2:2} = {=dd:2} m.",
+            "Schritt 2 (nur der Widerstand, Verzögerung f/m): v² = 2·(f/m)·x → x = m·v²/(2f) = {=d2:2} m. Abstand zur Wand = {=d1:2} + {=d2:2} = {=dd:2} m.")]),
+      },
+      { // k5 kaykaydaki çocuk ip ile bahçe arabasını çekiyor (ikisine de direnç) → buluşma noktası
+        vars: { m1: { values: [40, 50, 60] }, m2: { values: [20, 25, 30, 40] }, T: { values: [60, 80, 100, 120] }, f1: { values: [10, 15, 20] }, f2: { values: [10, 15, 20] }, L: { values: [6, 8, 10, 12] },
+          a1: "(T - f1) / m1", a2: "(T - f2) / m2", x1: "L * a1 / (a1 + a2)" },
+        where: ["a1 <= 3", "a2 <= 4", "abs(x1 - L * m2 / (m1 + m2)) > 0.05", "abs(x1 - L / 2) > 0.05", ex("x1", 2)],
+        answer: "x1", decimals: 2, unit: "m",
+        distractors: ["L * m2 / (m1 + m2)", "L - x1", "L * (T - f1) / (2 * T - f1 - f2)", "L / 2"],
+        figure: itsFig("cekme"),
+        text: X((w) => w("Kaykayıyla birlikte kütlesi m₁ = {m1} kg olan bir çocuk, L = {L} m ötedeki m₂ = {m2} kg kütleli tekerlekli el arabasına bağlı yatay ipi çekiyor; ikisi de başlangıçta durgundur. İpteki gerilme kuvveti T = {T} N değerinde sabittir. Kaykaya f₁ = {f1} N, arabaya f₂ = {f2} N büyüklüğünde sabit yuvarlanma direnci etki etmektedir. Çocuk ile araba, çocuğun başlangıç konumundan kaç m uzakta karşılaşır?",
+          "A child who, with the skateboard, has mass m₁ = {m1} kg pulls a horizontal rope tied to a hand cart of mass m₂ = {m2} kg standing L = {L} m away; both are initially at rest. The tension in the rope is constant at T = {T} N. Constant rolling resistances of magnitude f₁ = {f1} N on the skateboard and f₂ = {f2} N on the cart act. How far from the child's starting position, in m, do the child and the cart meet?",
+          "Ein Kind, das samt Skateboard die Masse m₁ = {m1} kg hat, zieht an einem waagerechten Seil, das an einem L = {L} m entfernten Handwagen der Masse m₂ = {m2} kg befestigt ist; beide sind anfangs in Ruhe. Die Seilkraft ist konstant T = {T} N. Auf das Skateboard wirkt ein konstanter Rollwiderstand vom Betrag f₁ = {f1} N, auf den Wagen f₂ = {f2} N. In welchem Abstand, in m, von der Startposition des Kindes treffen sich Kind und Wagen?")),
+        steps: X((w) => [
+          w("1. adım (ip ikisini de T ile birbirine doğru çeker; Newton'un 2. yasası): a₁ = (T − f₁)/m₁ = {=a1:3} m/s², a₂ = (T − f₂)/m₂ = {=a2:3} m/s².",
+            "Step 1 (the rope pulls both towards each other with T; Newton's second law): a₁ = (T − f₁)/m₁ = {=a1:3} m/s², a₂ = (T − f₂)/m₂ = {=a2:3} m/s².",
+            "Schritt 1 (das Seil zieht beide mit T zueinander; zweites newtonsches Gesetz): a₁ = (T − f₁)/m₁ = {=a1:3} m/s², a₂ = (T − f₂)/m₂ = {=a2:3} m/s²."),
+          w("2. adım (aynı t sürede, ikisi de durgundan): x₁ = ½·a₁·t², x₂ = ½·a₂·t², x₁ + x₂ = L → x₁ = L·a₁/(a₁ + a₂) = {=x1:2} m.",
+            "Step 2 (same time t, both from rest): x₁ = ½·a₁·t², x₂ = ½·a₂·t², x₁ + x₂ = L → x₁ = L·a₁/(a₁ + a₂) = {=x1:2} m.",
+            "Schritt 2 (gleiche Zeit t, beide aus der Ruhe): x₁ = ½·a₁·t², x₂ = ½·a₂·t², x₁ + x₂ = L → x₁ = L·a₁/(a₁ + a₂) = {=x1:2} m.")]),
+      },
+    ],
+  });
+
   //@@KALIPLAR@@
+
 
 })();
