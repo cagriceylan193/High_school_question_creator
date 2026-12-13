@@ -10,7 +10,7 @@
 
   // ================= 1) enerji-kazik-cakma (9 zor) =================
   // Sol panel: cisim ground'dan h kadar yukarıda (ölçekli, 90 px); sağ panel: ayrıntı, cisim yüzeyin d kadar altına girmiş.
-  const dusFig = (kind) => (v, f) => {
+  const dusFig = (kind, ask) => (v, f) => {
     const s = f.svg(340, 196), yg = 150, hp = 74, dp = 34, cl = 84, cr = 256;
     const med = { kazik: "liq2", atlet: "liq2", bilye: "liq3", paket: "liq", dublor: "liq" }[kind];
     s.add(f.rect(18, yg, 150, 36, med), f.line(18, yg, 168, yg), f.rect(188, yg, 144, 36, med), f.line(188, yg, 332, yg));
@@ -23,16 +23,27 @@
     };
     s.add(nes(cl, yg - hp, false));
     if (kind === "kazik") s.add(f.rect(cl - 5, yg - 26, 10, 26 + 22, "obj", 1));
-    s.add(f.dashed(cl + 24, yg - hp, cl + 52, yg - hp), f.dimV(cl + 52, yg - hp, yg, "h = " + f.n(v.h) + " m", false, true));
+    s.add(f.dashed(cl + 24, yg - hp, cl + 52, yg - hp), f.dimV(cl + 52, yg - hp, yg, ask === "h" ? "h = ?" : "h = " + f.n(v.h) + " m", false, true));
     // sağ panel: cisim d kadar girmiş
     if (kind === "kazik") s.add(f.rect(cr - 5, yg - 26 + dp, 10, 26 + 8, "obj", 1), f.nesne("weight", cr - 22, yg - 26 + dp - 38, 44, 38, ""));
     else s.add(nes(cr, yg + dp, true));
     s.add(f.dashed(cr - 60, yg - 26 + (kind === "kazik" ? 0 : dp), cr + 60, yg - 26 + (kind === "kazik" ? 0 : dp)));
-    s.add(f.dimV(cr + 34, yg + (kind === "kazik" ? -26 : 0), yg + (kind === "kazik" ? -26 + dp : dp), "", false, true), f.text(cr + 42, yg - 28, "d = " + f.n(v.d) + " m", { a: "start", cls: "mut", halo: true }));
+    s.add(f.dimV(cr + 34, yg + (kind === "kazik" ? -26 : 0), yg + (kind === "kazik" ? -26 + dp : dp), "", false, true), f.text(cr + 42, yg - 28, ask === "d" ? "d = ?" : "d = " + f.n(v.d) + " m", { a: "start", cls: "mut", halo: true }));
     s.add(f.text(cr, 14, FC(f, "ayrıntı", "detail", "Detail"), { cls: "mut" }), f.text(cl, 14, "m = " + f.n(v.m) + " kg", { halo: true }));
+    if (ask) s.add(f.text(cr, 44, FC(f, "ort. direnç F = ", "mean resistance F = ", "mittl. Widerstand F = ") + f.n(v.F) + " N", { halo: true }));
     return s;
   };
   const KF = "m * 10 * (h + d) / d";
+  const KH = "F * d / (m * 10) - d", KD = "m * 10 * h / (F - m * 10)";
+  const stK = (w1, w2) => X((w) => [w1(w), w2(w)]);
+  const kzH = (o) => ({ vars: Object.assign({}, o.vars, { F: KF }), where: [ex(KF, 0), ex(KH, 1), KF + " >= " + o.mn, KF + " <= " + o.mx], unit: "m", decimals: 1, answer: KH, distractors: ["F * d / (m * 10) + d", "m * 10 * d / F - d", "F * d / (m * 20) - d", "F * d / (m * 10)"], figure: dusFig(o.kind, "h"), text: o.text,
+    steps: X((w) => [
+      w("1. adım (iş): Ortalama direnç F yalnızca d yolu boyunca etkir; yaptığı iş W = F·d = {F}·{d} = {=F*d:1} J. Cisim başlangıçta ve sonunda durgun olduğundan bu iş, kaybolan potansiyel enerjiye eşittir.", "Step 1 (work): the average resistance F acts only along the distance d; the work it does is W = F·d = {F}·{d} = {=F*d:1} J. The body is at rest at the start and at the end, so this work equals the potential energy lost.", "Schritt 1 (Arbeit): Die mittlere Widerstandskraft F wirkt nur auf dem Weg d; ihre Arbeit ist W = F·d = {F}·{d} = {=F*d:1} J. Der Körper ruht am Anfang und am Ende, diese Arbeit ist also gleich der verlorenen potenziellen Energie."),
+      w("2. adım (enerji): m·g·(h + d) = F·d → h = F·d/(m·g) − d = {=F*d:1}/({m}·10) − {d} = {=F*d/(m*10)-d:2} m.", "Step 2 (energy): m·g·(h + d) = F·d → h = F·d/(m·g) − d = {=F*d:1}/({m}·10) − {d} = {=F*d/(m*10)-d:2} m.", "Schritt 2 (Energie): m·g·(h + d) = F·d → h = F·d/(m·g) − d = {=F*d:1}/({m}·10) − {d} = {=F*d/(m*10)-d:2} m.")]) });
+  const kzD = (o) => ({ vars: Object.assign({}, o.vars, { F: KF }), where: [ex(KF, 0), ex(KD, 1), KF + " >= " + o.mn, KF + " <= " + o.mx], unit: "m", decimals: 1, answer: KD, distractors: ["m * 10 * h / F", "m * 10 * h / (F + m * 10)", "h * F / (m * 10)", "m * 10 * h / (F - 10)"], figure: dusFig(o.kind, "d"), text: o.text,
+    steps: X((w) => [
+      w("1. adım (enerji denklemi): Düşme boyunca kaybolan potansiyel enerji m·g·(h + d), direncin işi F·d'ye eşittir: m·g·h + m·g·d = F·d → m·g·h = (F − m·g)·d. Burada m·g·h = {=m*10*h:1} J ve F − m·g = {=F-m*10:1} N.", "Step 1 (energy equation): the potential energy lost over the whole drop, m·g·(h + d), equals the work of the resistance, F·d: m·g·h + m·g·d = F·d → m·g·h = (F − m·g)·d. Here m·g·h = {=m*10*h:1} J and F − m·g = {=F-m*10:1} N.", "Schritt 1 (Energiegleichung): Die über den ganzen Fall verlorene potenzielle Energie m·g·(h + d) ist gleich der Arbeit des Widerstands F·d: m·g·h + m·g·d = F·d → m·g·h = (F − m·g)·d. Hier ist m·g·h = {=m*10*h:1} J und F − m·g = {=F-m*10:1} N."),
+      w("2. adım (çözüm): d = m·g·h / (F − m·g) = {=m*10*h:1} / {=F-m*10:1} = {=m*10*h/(F-m*10):2} m.", "Step 2 (solve): d = m·g·h / (F − m·g) = {=m*10*h:1} / {=F-m*10:1} = {=m*10*h/(F-m*10):2} m.", "Schritt 2 (Lösung): d = m·g·h / (F − m·g) = {=m*10*h:1} / {=F-m*10:1} = {=m*10*h/(F-m*10):2} m.")]) });
   const kz = (o) => ({ vars: o.vars, where: [ex(KF, 0), KF + " >= " + o.mn, KF + " <= " + o.mx], unit: "N", decimals: 0, figure: dusFig(o.kind), text: o.text });
   QB.add({
     id: "fiz10-enerji-kazik-cakma-zor", subject: "fizik", topic: "enerji", grade: 9, level: 3,
@@ -56,14 +67,14 @@
         text: X((w) => w("Bir deneyde {m} kg kütleli çelik bir bilye, düz bir kil yüzeyinin {h} m üstünden bırakılıyor ve kile {d} m girerek duruyor. Kilin bilyeye uyguladığı ortalama direnç kuvveti kaç N'dur? (g = 10 m/s²; hava direnci önemsizdir)",
           "In an experiment, a steel ball of mass {m} kg is dropped from {h} m above a flat clay surface and sinks {d} m into the clay before stopping. What is the average resistive force of the clay on the ball, in N? (g = 10 m/s²; air resistance is negligible)",
           "In einem Versuch wird eine Stahlkugel der Masse {m} kg aus {h} m Höhe über einer ebenen Tonfläche losgelassen und sinkt {d} m in den Ton ein, bevor sie stehen bleibt. Wie groß ist die mittlere Widerstandskraft des Tons auf die Kugel, in N? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
-      kz({ kind: "paket", mn: 200, mx: 3000, vars: { m: { values: [1.5, 2, 3, 5] }, h: { values: [0.8, 1, 1.2, 1.5] }, d: { values: [0.02, 0.025, 0.03, 0.05] } },
-        text: X((w) => w("Bir ambalaj düşürme testinde {m} kg'lık paket, köpük bir altlığın {h} m üstünden bırakılıyor. Paket köpüğü {d} m ezerek duruyor. Köpüğün pakete uyguladığı ortalama direnç kuvveti kaç N'dur? (g = 10 m/s²; hava direnci önemsizdir)",
-          "In a packaging drop test, a {m} kg parcel is released from {h} m above a foam pad. The parcel compresses the foam by {d} m and stops. What is the average resistive force of the foam on the parcel, in N? (g = 10 m/s²; air resistance is negligible)",
-          "Bei einem Verpackungs-Falltest wird ein Paket von {m} kg aus {h} m Höhe über einer Schaumstoffunterlage losgelassen. Das Paket drückt den Schaumstoff {d} m weit ein und bleibt stehen. Wie groß ist die mittlere Widerstandskraft des Schaumstoffs auf das Paket, in N? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
-      kz({ kind: "dublor", mn: 3000, mx: 20000, vars: { m: { values: [65, 70, 75, 80] }, h: { values: [2, 3, 4, 5] }, d: { values: [0.4, 0.5, 0.6] } },
-        text: X((w) => w("Bir film çekiminde {m} kg kütleli dublör, kütle merkezi hava yastığının {h} m üstündeyken düşmeye başlıyor ve yastığı {d} m bastırarak duruyor. Yastığın dublöre uyguladığı ortalama direnç kuvveti kaç N'dur? (g = 10 m/s²; hava direnci önemsizdir)",
-          "On a film set, a stuntman of mass {m} kg starts to fall with his centre of mass {h} m above an air cushion, presses it down {d} m and stops. What is the average resistive force of the cushion on the stuntman, in N? (g = 10 m/s²; air resistance is negligible)",
-          "Bei einem Filmdreh beginnt ein Stuntman der Masse {m} kg zu fallen, wobei sein Schwerpunkt {h} m über einem Luftkissen liegt; er drückt es {d} m weit ein und kommt zum Stillstand. Wie groß ist die mittlere Widerstandskraft des Kissens auf den Stuntman, in N? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
+      kzH({ kind: "paket", mn: 200, mx: 3000, vars: { m: { values: [1.5, 2, 3, 5] }, h: { values: [0.8, 1, 1.2, 1.5] }, d: { values: [0.02, 0.025, 0.03, 0.05] } },
+        text: X((w) => w("Bir ambalaj düşürme testinde {m} kg'lık paket bir köpük altlığın üstünden bırakılıyor, köpüğü {d} m ezerek duruyor. Köpüğün pakete uyguladığı ortalama direnç kuvveti {F} N olduğuna göre paket, köpüğün kaç m üstünden bırakılmıştır? (g = 10 m/s²; hava direnci önemsizdir)",
+          "In a packaging drop test a {m} kg parcel is released above a foam pad and compresses the foam by {d} m before stopping. The average resistive force of the foam on the parcel is {F} N. From what height above the foam was the parcel released? (g = 10 m/s²; air resistance is negligible)",
+          "Bei einem Verpackungs-Falltest wird ein Paket von {m} kg über einer Schaumstoffunterlage losgelassen und drückt den Schaumstoff {d} m weit ein, bevor es stehen bleibt. Die mittlere Widerstandskraft des Schaumstoffs auf das Paket beträgt {F} N. Aus welcher Höhe über dem Schaumstoff wurde das Paket losgelassen? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
+      kzD({ kind: "dublor", mn: 3000, mx: 20000, vars: { m: { values: [65, 70, 75, 80] }, h: { values: [2, 3, 4, 5] }, d: { values: [0.4, 0.5, 0.6] } },
+        text: X((w) => w("Bir film çekiminde {m} kg kütleli dublörün kütle merkezi hava yastığının {h} m üstündeyken düşmeye başlıyor. Yastığın dublöre uyguladığı ortalama direnç kuvveti {F} N olduğuna göre dublör yastığı kaç m bastırarak durur? (g = 10 m/s²; hava direnci önemsizdir)",
+          "On a film set, a stuntman of mass {m} kg starts to fall with his centre of mass {h} m above an air cushion. The average resistive force of the cushion on the stuntman is {F} N. How far does he press the cushion down before stopping? (g = 10 m/s²; air resistance is negligible)",
+          "Bei einem Filmdreh beginnt ein Stuntman der Masse {m} kg zu fallen, sein Schwerpunkt liegt {h} m über einem Luftkissen. Die mittlere Widerstandskraft des Kissens auf den Stuntman beträgt {F} N. Wie weit drückt er das Kissen ein, bevor er zum Stillstand kommt? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
     ],
   });
 

@@ -43,6 +43,8 @@ S["fiz11-tork-cikrik-zor"] = (s) => {
 
 // kazık: cisim v = √(2·g·h) hızıyla çarpar; d yolunda durması için gereken sabit F (yavaşlama a = (F − m·g)/m) ikiye bölmeyle aranır.
 S["fiz10-enerji-kazik-cakma-zor"] = (s) => {
+  if (s.kurgu === 4) return kok((h) => s.m * g * (h + s.d) - s.F * s.d, 0, 1e4); // F ve d verilmiş: yükseklik aranır
+  if (s.kurgu === 5) return kok((d) => s.m * g * (s.h + d) - s.F * d, 1e-9, 100); // F ve h verilmiş: batma aranır
   const v2 = 2 * g * s.h;
   return kok((F) => v2 - 2 * ((F - s.m * g) / s.m) * s.d, s.m * g, 1e9);
 };
