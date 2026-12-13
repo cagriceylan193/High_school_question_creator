@@ -1220,4 +1220,5 @@ QB.curriculum({
   "fiz11-vektor-olcekli-cizim-kolay": 9,  // FİZ.9.2.4 vektörlerin toplanması (ölçekli çizim)
   // --- questions/fizik-enerji-aile50.js (iskelet) ---
   "fiz11-enerji-isi-sicaklik-artisi-zor": 12,  // FİZ.12.2.5 enerjinin dönüşümü ve korunumu (mekanik enerji → iç enerji, sıcaklık artışı)
+  "fiz11-manyetizma-devre-akim-kuvvet-zor": 11,  // FİZ.11.2.8 manyetik alanda akım taşıyan tele etkiyen kuvvet (devre akımı + F = B·I·L)
 });

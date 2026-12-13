@@ -1,4 +1,6 @@
 // FİZİK · manyetizma (11. sınıf) — K14 aile-50 (#108).
+//   devre-akim-kuvvet (zor): iki adım — devreden tele düşen akım (iç direnç, q/t, paralel kol, telin kendi direnci) → F = B·I·L;
+//                          k4 ters yoldan (ölçülen kuvvetten akım, akımdan direnç).
 //   duz-tel-alan (kolay) : akım geçen uzun düz telin çevresindeki manyetik alan B = k·I/d (k = 2·10⁻⁷ T·m/A); alan değişimi, ters soru (akım,
 //                          uzaklık), orantı, güçten akım. (fiz10-manyetizma-duz-tel-alan-kolay doğrudan B = k·I/r hesabıdır; burada durumlar farklı.)
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır. Cevaplar kodla hesaplanır;
@@ -139,6 +141,162 @@
             w("B = k·I/d = 2·10⁻⁷·{=I:1}/{=d/100:2} = {=B:1}·10⁻⁶ T = {=B:1} μT.",
               "B = k·I/d = 2·10⁻⁷·{=I:1}/{=d/100:2} = {=B:1}·10⁻⁶ T = {=B:1} μT.",
               "B = k·I/d = 2·10⁻⁷·{=I:1}/{=d/100:2} = {=B:1}·10⁻⁶ T = {=B:1} μT.")]),
+        },
+      ],
+    });
+  }
+
+  // ================= fiz11-manyetizma-devre-akim-kuvvet-zor =================
+  // İki adım: (1) devreden tele düşen akım (iç direnç, yük/süre, paralel kol, telin kendi direnci) → (2) F = B·I·L.
+  // k4 ters yoldan: ölçülen kuvvetten akım, akımdan devrenin direnci. Teller alana diktir; L cm, F N.
+  {
+    const { X, FC } = QB.ORTAK;
+    const ex = (e, k) => `abs(round(${10 ** k} * (${e})) - ${10 ** k} * (${e})) < 0.000001`;
+    const lg = (f, x, y, s, a = "start", cls = "mut") => f.text(x, y, s, { a, cls, halo: true });
+    // alan bölgesi: × işaretleri (sayfaya doğru), sınırları kesikli düşey çizgi
+    const alan = (f, x1, x2, ys, y1, y2) => {
+      const n = Math.max(2, Math.round((x2 - x1) / 26)), d = (x2 - x1) / n; let g = f.dashed(x1, y1, x1, y2) + f.dashed(x2, y1, x2, y2);
+      for (let i = 0; i < n; i++) for (const y of ys) g += f.text(x1 + d * (i + 0.5), y, "×", { cls: "mut" });
+      return g;
+    };
+    const bEt = (f, x, y, a = "start") => lg(f, x, y, FC(f, "× : B = ", "× : B = ", "× : B = ") + f.$("B") + FC(f, " T (sayfaya doğru)", " T (into the page)", " T (in die Ebene)"), a);
+    const fig = (kind) => (v, f) => {
+      if (kind === "pil") { // akü (iç dirençli) + reosta; üst kenardaki bakır çubuğun L kadarı alanda
+        const s = f.svg(340, 200), yt = 64, yb = 158, w = 120 * v.L / 50, xa = 170 - w / 2, xb = 170 + w / 2;
+        s.add(f.polyline([[140, yb], [40, yb], [40, 136]]), f.resistor(40, 136, 40, 86, ""), f.polyline([[40, 86], [40, yt], [300, yt], [300, yb], [200, yb]]));
+        s.add(f.line(xa, yt, xb, yt, "ln thick"), f.battery(140, yb, 200, yb, ""), lg(f, 170, yb + 28, "ε = " + f.$("e") + " V,  r = " + f.$("r") + " Ω", "middle"));
+        s.add(lg(f, 52, 111, "R = " + f.$("R") + " Ω"), alan(f, xa, xb, [42, 86], 30, 98), f.dimH(xa, xb, 116, "L = " + f.$("L") + " cm", true, true));
+        s.add(bEt(f, 14, 14), lg(f, xb + 12, yt - 14, "F = ?", "start", "b"));
+        return s;
+      }
+      if (kind === "sarj") { // şarj cihazı → akü kablosu; üst kablonun L kadarı elektromıknatıs alanında
+        const s = f.svg(340, 168), y1 = 58, y2 = 100, w = 150 * v.L / 0.5, xa = 170 - w / 2, xb = 170 + w / 2;
+        s.add(f.rect(14, 40, 76, 78, "obj", 4), lg(f, 52, 70, FC(f, "şarj", "charger", "Lade-"), "middle"), lg(f, 52, 88, FC(f, "cihazı", "", "gerät"), "middle"));
+        s.add(f.rect(250, 46, 76, 66, "obj", 4), lg(f, 288, 79, FC(f, "akü", "battery", "Akku"), "middle"));
+        s.add(f.line(90, y1, 250, y1), f.line(90, y2, 250, y2), f.line(xa, y1, xb, y1, "ln thick"), alan(f, xa, xb, [36, 80], 26, 88));
+        s.add(f.dimH(xa, xb, 124, "L = " + f.$("L") + " m", true, true), lg(f, 14, 14, "q = " + f.$("q") + " C,   t = " + f.$("t") + FC(f, " dk", " min", " min")));
+        s.add(bEt(f, 14, 156), lg(f, 326, 14, "F = ?", "end", "b"));
+        return s;
+      }
+      if (kind === "paralel") { // iki paralel kol; alttaki kolun düz kısmı alanda
+        const s = f.svg(340, 222), xl = 50, xr = 300, yk = 54, yl = 120, yb = 188, w = 100 * v.L / 50, xb = 286, xa = xb - w;
+        s.add(f.polyline([[150, yb], [xl, yb], [xl, yk], [110, yk]]), f.resistor(110, yk, 190, yk, "R_1 = " + f.$("R1") + " Ω"), f.polyline([[190, yk], [xr, yk], [xr, yb], [200, yb]]));
+        s.add(f.polyline([[xl, yl], [80, yl]]), f.resistor(80, yl, 150, yl, ""), f.polyline([[150, yl], [xr, yl]]), lg(f, 115, yl + 22, "R_2 = " + f.$("R2") + " Ω", "middle"));
+        s.add(f.dot(xl, yl, 3), f.dot(xr, yl, 3), f.line(xa, yl, xb, yl, "ln thick"), alan(f, xa, xb, [96, 144], 84, 156));
+        s.add(f.battery(150, yb, 200, yb, ""), f.arrow(236, yb, 270, yb, "ln", 8), lg(f, 253, yb + 16, "I = " + f.$("I") + " A", "middle"));
+        s.add(f.dimH(xa, xb, 166, "L = " + f.$("L") + " cm", true, true), bEt(f, 14, 14), lg(f, xa - 8, yl - 14, "F = ?", "end", "b"));
+        return s;
+      }
+      if (kind === "sensor") { // kuvvet sensörüne asılı çubuk; devrede bilinmeyen direnç
+        const s = f.svg(340, 202), yr = 92, yb = 162, w = 120 * v.L / 50, xa = 170 - w / 2, xb = 170 + w / 2;
+        s.add(f.rect(146, 18, 48, 22, "obj", 3), lg(f, 202, 29, "F = " + f.$("F") + " N", "start", "b"), f.line(170, 40, 170, yr));
+        s.add(f.polyline([[xa, yr], [40, yr], [40, yb], [80, yb]]), f.battery(80, yb, 120, yb, ""), lg(f, 100, yb + 28, "ε = " + f.$("e") + " V", "middle"));
+        s.add(f.polyline([[120, yb], [220, yb]]), f.resistor(220, yb, 290, yb, "R = ?"), f.polyline([[290, yb], [300, yb], [300, yr], [xb, yr]]));
+        s.add(f.line(xa, yr, xb, yr, "ln thick"), alan(f, xa, xb, [70, 114], 58, 124), f.dimH(xa, xb, 136, "L = " + f.$("L") + " cm", true, true), bEt(f, 326, yb + 28, "end"));
+        return s;
+      }
+      // köpük kesme makinesi: nikrom telin tamamı devrede, L kadarı alanda
+      const s = f.svg(340, 200), yw = 76, yb = 162, w = 260 * v.L / (100 * v.l), xa = 170 - w / 2, xb = 170 + w / 2;
+      s.add(f.line(40, yw, 300, yw, "ln thick"), f.dimH(40, 300, 32, "ℓ = " + f.$("l") + " m", false, true), alan(f, xa, xb, [54, 98], 44, 108));
+      s.add(f.dimH(xa, xb, 122, "L = " + f.$("L") + " cm", true, true), f.polyline([[40, yw], [40, yb], [100, yb]]), f.battery(100, yb, 140, yb, ""), f.polyline([[140, yb], [300, yb], [300, yw]]));
+      s.add(lg(f, 120, yb + 28, "ε = " + f.$("e") + " V", "middle"), lg(f, 14, 12, FC(f, "nikrom tel: ", "nichrome wire: ", "Nichromdraht: ") + f.$("lam") + " Ω/m"), bEt(f, 326, yb + 28, "end"));
+      s.add(lg(f, xb + 10, yw + 14, "F = ?", "start", "b"));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-manyetizma-devre-akim-kuvvet-zor", subject: "fizik", topic: "manyetizma", grade: 11, level: 3,
+      aile: "manyetizma-devre-akim-kuvvet", outcome: "FİZ.11.2.8", celdiriciIsaret: true,
+      unit: "N",
+      scenarios: [
+        { // k1 iç direnci olan akü + reosta: önce akım (I = ε/(R + r)), sonra çubuğa etkiyen kuvvet
+          vars: { e: { values: [6, 9, 12, 18] }, r: { values: [0.5, 1, 2] }, R: { values: [2.5, 4, 5, 7, 10] }, L: { values: [20, 25, 40, 50] }, B: { values: [0.2, 0.4, 0.5, 0.8] },
+            I: "e / (R + r)", F: "B * I * L / 100" },
+          where: [ex("I", 2), "I >= 1", "I <= 5", ex("F", 2), "F >= 0.1"],
+          answer: "F", decimals: 2, unit: "N",
+          distractors: ["B * e / R * L / 100", "B * e * L / 100", "100 * F", "B * I / (L / 100)"],
+          figure: fig("pil"),
+          text: X((w) => w("Bir öğrenci, emk'sı ε = {e} V ve iç direnci r = {r} Ω olan bir aküyü R = {R} Ω'luk bir reostaya seri bağlıyor. Devrenin üst kenarındaki yatay bakır çubuğun L = {L} cm'lik kısmı, büyüklüğü {B} T olan düzgün manyetik alanın içinde ve alana diktir (şekil). Çubuğun alandaki kısmına etkiyen manyetik kuvvetin büyüklüğü kaç N'dir?",
+            "A student connects a battery of emf ε = {e} V and internal resistance r = {r} Ω in series with a rheostat of R = {R} Ω. A length L = {L} cm of the horizontal copper rod on the top side of the circuit lies inside a uniform magnetic field of {B} T, perpendicular to the field (figure). What is the magnitude of the magnetic force on the part of the rod inside the field, in N?",
+            "Ein Schüler schaltet einen Akku mit der Quellenspannung ε = {e} V und dem Innenwiderstand r = {r} Ω in Reihe mit einem Schiebewiderstand R = {R} Ω. Ein Stück L = {L} cm des waagerechten Kupferstabs an der Oberseite des Stromkreises liegt senkrecht zu einem homogenen Magnetfeld von {B} T (Abbildung). Wie groß ist die magnetische Kraft auf den Teil des Stabs im Feld, in N?")),
+          steps: X((w) => [
+            w("1. adım (akım): iç direnç de devrede olduğundan I = ε / (R + r) = {e} / ({R} + {r}) = {=I:2} A.",
+              "Step 1 (current): the internal resistance is also in the circuit, so I = ε / (R + r) = {e} / ({R} + {r}) = {=I:2} A.",
+              "1. Schritt (Strom): Der Innenwiderstand liegt mit im Kreis, also I = ε / (R + r) = {e} / ({R} + {r}) = {=I:2} A."),
+            w("2. adım (kuvvet): F = B·I·L = {B}·{=I:2}·{=L/100:2} = {=F:2} N (L metreye çevrildi).",
+              "Step 2 (force): F = B·I·L = {B}·{=I:2}·{=L/100:2} = {=F:2} N (L converted to metres).",
+              "2. Schritt (Kraft): F = B·I·L = {B}·{=I:2}·{=L/100:2} = {=F:2} N (L in Meter umgerechnet).")]),
+        },
+        { // k2 akü şarjı: t dakikada geçen yükten akım (I = q/t), sonra kabloya etkiyen kuvvet
+          vars: { t: { values: [1, 2, 5] }, q: { values: [300, 360, 480, 600, 720, 900, 1200, 1500, 1800] }, L: { values: [0.2, 0.3, 0.4, 0.5] }, B: { values: [0.1, 0.2, 0.3, 0.5] },
+            I: "q / (60 * t)", F: "B * I * L" },
+          where: [ex("I", 2), "I >= 2", "I <= 20", ex("F", 2), "F >= 0.1"],
+          answer: "F", decimals: 2, unit: "N",
+          distractors: ["B * q / t * L", "B * q * L", "B * I / L", "B * q / (3600 * t) * L"],
+          figure: fig("sarj"),
+          text: X((w) => w("Bir otomobil aküsü şarj edilirken şarj cihazını aküye bağlayan kablonun kesitinden t = {t} dakikada q = {q} C yük geçiyor. Bir deneyde kablonun L = {L} m'lik düz kısmı, bir elektromıknatısın oluşturduğu {B} T'lık düzgün manyetik alana dik olarak yerleştiriliyor (şekil). Kablonun bu kısmına etkiyen manyetik kuvvet kaç N'dir?",
+            "While a car battery is being charged, a charge of q = {q} C passes through a cross-section of the cable joining the charger to the battery in t = {t} minutes. In an experiment, a straight L = {L} m length of the cable is placed perpendicular to a uniform {B} T magnetic field produced by an electromagnet (figure). What is the magnetic force on this part of the cable, in N?",
+            "Beim Laden eines Autoakkus fließt in t = {t} Minuten die Ladung q = {q} C durch einen Querschnitt des Kabels zwischen Ladegerät und Akku. In einem Versuch wird ein gerades Stück L = {L} m des Kabels senkrecht in ein homogenes Magnetfeld von {B} T eines Elektromagneten gebracht (Abbildung). Wie groß ist die magnetische Kraft auf dieses Kabelstück, in N?")),
+          steps: X((w) => [
+            w("1. adım (akım): t = {t} dk = {=60*t} s; I = q / t = {q} / {=60*t} = {=I:2} A.",
+              "Step 1 (current): t = {t} min = {=60*t} s; I = q / t = {q} / {=60*t} = {=I:2} A.",
+              "1. Schritt (Strom): t = {t} min = {=60*t} s; I = q / t = {q} / {=60*t} = {=I:2} A."),
+            w("2. adım (kuvvet): F = B·I·L = {B}·{=I:2}·{L} = {=F:2} N.",
+              "Step 2 (force): F = B·I·L = {B}·{=I:2}·{L} = {=F:2} N.",
+              "2. Schritt (Kraft): F = B·I·L = {B}·{=I:2}·{L} = {=F:2} N.")]),
+        },
+        { // k3 paralel kollar: ana koldaki akım ikiye ayrılır; alandaki koldan geçen akım, sonra kuvvet
+          vars: { I: { values: [3, 6, 9, 12] }, c: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, L: { values: [20, 25, 40, 50] }, B: { values: [0.2, 0.4, 0.5] },
+            R1: "pick(c, 2, 4, 3, 6, 2, 6, 4, 8)", R2: "pick(c, 4, 2, 6, 3, 6, 2, 8, 4)", I2: "I * R1 / (R1 + R2)", F: "B * I2 * L / 100" },
+          where: [ex("I2", 2), ex("F", 2), "F >= 0.1"],
+          answer: "F", decimals: 2, unit: "N",
+          distractors: ["B * I * L / 100", "B * I * R2 / (R1 + R2) * L / 100", "B * I / 2 * L / 100", "100 * F"],
+          figure: fig("paralel"),
+          text: X((w) => w("Bir deney panosunda üretecin ana kolundan I = {I} A akım geçiyor. Akım, dirençleri R<sub>1</sub> = {R1} Ω ve R<sub>2</sub> = {R2} Ω olan iki paralel kola ayrılıyor. R<sub>2</sub>'nin bulunduğu koldaki düz telin L = {L} cm'lik kısmı, {B} T'lık düzgün manyetik alanın içinde ve alana diktir (şekil). Bu tel parçasına etkiyen manyetik kuvvet kaç N'dir?",
+            "On a lab board, a current I = {I} A flows in the main branch of the source. It divides between two parallel branches with resistances R<sub>1</sub> = {R1} Ω and R<sub>2</sub> = {R2} Ω. A length L = {L} cm of the straight wire in the branch containing R<sub>2</sub> lies inside a uniform {B} T magnetic field, perpendicular to it (figure). What is the magnetic force on this piece of wire, in N?",
+            "Auf einer Versuchstafel fließt im Hauptzweig der Quelle der Strom I = {I} A. Er teilt sich auf zwei parallele Zweige mit den Widerständen R<sub>1</sub> = {R1} Ω und R<sub>2</sub> = {R2} Ω auf. Ein Stück L = {L} cm des geraden Drahts im Zweig mit R<sub>2</sub> liegt senkrecht in einem homogenen Magnetfeld von {B} T (Abbildung). Wie groß ist die magnetische Kraft auf dieses Drahtstück, in N?")),
+          steps: X((w) => [
+            w("1. adım (akım bölünmesi): paralel kollarda gerilim eşittir, akım dirençle ters orantılı bölünür: I<sub>2</sub> = I·R<sub>1</sub> / (R<sub>1</sub> + R<sub>2</sub>) = {I}·{R1} / {=R1+R2} = {=I2:2} A.",
+              "Step 1 (current division): the parallel branches have equal voltage, so the current divides inversely with resistance: I<sub>2</sub> = I·R<sub>1</sub> / (R<sub>1</sub> + R<sub>2</sub>) = {I}·{R1} / {=R1+R2} = {=I2:2} A.",
+              "1. Schritt (Stromteilung): Parallele Zweige haben dieselbe Spannung, der Strom teilt sich umgekehrt zum Widerstand: I<sub>2</sub> = I·R<sub>1</sub> / (R<sub>1</sub> + R<sub>2</sub>) = {I}·{R1} / {=R1+R2} = {=I2:2} A."),
+            w("2. adım (kuvvet): F = B·I<sub>2</sub>·L = {B}·{=I2:2}·{=L/100:2} = {=F:2} N.",
+              "Step 2 (force): F = B·I<sub>2</sub>·L = {B}·{=I2:2}·{=L/100:2} = {=F:2} N.",
+              "2. Schritt (Kraft): F = B·I<sub>2</sub>·L = {B}·{=I2:2}·{=L/100:2} = {=F:2} N.")]),
+        },
+        { // k4 ters soru: kuvvet sensörünün okuduğu kuvvetten akım, akımdan devredeki direnç
+          vars: { e: { values: [6, 9, 12] }, I: { values: [1.5, 2, 3, 4] }, L: { values: [20, 25, 40, 50] }, B: { values: [0.2, 0.4, 0.5] },
+            F: "B * I * L / 100", R: "e / I" },
+          where: [ex("R", 1), ex("F", 2)],
+          answer: "R", decimals: 1, unit: "Ω",
+          distractors: ["e * I", "100 * R", "e / F", "e / (F * B * L / 100)"],
+          figure: fig("sensor"),
+          text: X((w) => w("Yatay bir iletken çubuk, bir kuvvet sensörüne asılmıştır. Çubuğun L = {L} cm'lik kısmı {B} T'lık düzgün manyetik alanın içinde ve alana diktir. Çubuk, iç direnci önemsiz ε = {e} V'luk bir üretece ve değeri bilinmeyen bir R direncine bağlanınca sensör, manyetik kuvveti F = {F} N olarak ölçüyor (şekil). Çubuğun ve bağlantı tellerinin direnci önemsiz olduğuna göre R kaç Ω'dur?",
+            "A horizontal conducting rod hangs from a force sensor. A length L = {L} cm of the rod lies inside a uniform {B} T magnetic field, perpendicular to it. When the rod is connected to a source of ε = {e} V with negligible internal resistance and an unknown resistor R, the sensor measures a magnetic force of F = {F} N (figure). If the rod and the leads have negligible resistance, what is R, in Ω?",
+            "Ein waagerechter leitender Stab hängt an einem Kraftsensor. Ein Stück L = {L} cm des Stabs liegt senkrecht in einem homogenen Magnetfeld von {B} T. Wird der Stab an eine Quelle mit ε = {e} V (Innenwiderstand vernachlässigbar) und einen unbekannten Widerstand R angeschlossen, misst der Sensor die magnetische Kraft F = {F} N (Abbildung). Stab und Zuleitungen haben vernachlässigbaren Widerstand. Wie groß ist R, in Ω?")),
+          steps: X((w) => [
+            w("1. adım (akım): F = B·I·L → I = F / (B·L) = {F} / ({B}·{=L/100:2}) = {=I:2} A.",
+              "Step 1 (current): F = B·I·L → I = F / (B·L) = {F} / ({B}·{=L/100:2}) = {=I:2} A.",
+              "1. Schritt (Strom): F = B·I·L → I = F / (B·L) = {F} / ({B}·{=L/100:2}) = {=I:2} A."),
+            w("2. adım (direnç): ε = I·R → R = ε / I = {e} / {=I:2} = {=R:1} Ω.",
+              "Step 2 (resistance): ε = I·R → R = ε / I = {e} / {=I:2} = {=R:1} Ω.",
+              "2. Schritt (Widerstand): ε = I·R → R = ε / I = {e} / {=I:2} = {=R:1} Ω.")]),
+        },
+        { // k5 köpük kesme makinesi: nikrom telin tamamının direncinden akım, sonra alandaki kısma etkiyen kuvvet
+          vars: { e: { values: [6, 9, 12] }, lam: { values: [2, 4, 5] }, l: { values: [1, 1.5, 2] }, L: { values: [20, 25, 40, 50] }, B: { values: [0.2, 0.4, 0.5] },
+            Rt: "lam * l", I: "e / Rt", F: "B * I * L / 100" },
+          where: [ex("I", 2), "I >= 1", "I <= 6", ex("F", 2), "F >= 0.1"],
+          answer: "F", decimals: 2, unit: "N",
+          distractors: ["B * e / lam", "B * e * L / 100", "100 * F", "B * e * Rt * L / 100"],
+          figure: fig("kopuk"),
+          text: X((w) => w("Bir köpük kesme makinesinde, metresinin direnci {lam} Ω olan nikrom telin ℓ = {l} m uzunluğundaki tamamı, iç direnci önemsiz ε = {e} V'luk bir üretece bağlıdır. Bir deneyde telin L = {L} cm'lik kısmı {B} T'lık düzgün manyetik alanın içine, alana dik gelecek biçimde sokuluyor (şekil). Bağlantı tellerinin direnci önemsiz olduğuna göre telin alandaki kısmına etkiyen manyetik kuvvet kaç N'dir?",
+            "In a foam-cutting machine, the whole ℓ = {l} m length of a nichrome wire whose resistance is {lam} Ω per metre is connected to a source of ε = {e} V with negligible internal resistance. In an experiment, a length L = {L} cm of the wire is placed inside a uniform {B} T magnetic field, perpendicular to it (figure). If the leads have negligible resistance, what is the magnetic force on the part of the wire inside the field, in N?",
+            "In einer Styroporschneidemaschine ist ein Nichromdraht mit dem Widerstand {lam} Ω pro Meter auf seiner ganzen Länge ℓ = {l} m an eine Quelle mit ε = {e} V (Innenwiderstand vernachlässigbar) angeschlossen. In einem Versuch liegt ein Stück L = {L} cm des Drahts senkrecht in einem homogenen Magnetfeld von {B} T (Abbildung). Die Zuleitungen haben vernachlässigbaren Widerstand. Wie groß ist die magnetische Kraft auf den Drahtteil im Feld, in N?")),
+          steps: X((w) => [
+            w("1. adım (akım): telin tamamının direnci R = {lam}·{l} = {=Rt:1} Ω; I = ε / R = {e} / {=Rt:1} = {=I:2} A.",
+              "Step 1 (current): resistance of the whole wire R = {lam}·{l} = {=Rt:1} Ω; I = ε / R = {e} / {=Rt:1} = {=I:2} A.",
+              "1. Schritt (Strom): Widerstand des ganzen Drahts R = {lam}·{l} = {=Rt:1} Ω; I = ε / R = {e} / {=Rt:1} = {=I:2} A."),
+            w("2. adım (kuvvet): yalnız alandaki kısım kuvvet görür: F = B·I·L = {B}·{=I:2}·{=L/100:2} = {=F:2} N.",
+              "Step 2 (force): only the part inside the field feels a force: F = B·I·L = {B}·{=I:2}·{=L/100:2} = {=F:2} N.",
+              "2. Schritt (Kraft): Nur der Teil im Feld erfährt eine Kraft: F = B·I·L = {B}·{=I:2}·{=L/100:2} = {=F:2} N.")]),
         },
       ],
     });

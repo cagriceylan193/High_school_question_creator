@@ -51,4 +51,18 @@ S["fiz11-enerji-isi-sicaklik-artisi-zor"] = (s) => {
   let T = 0; const n = 6000; for (let i = 0; i < n; i++) T += (s.p / 100) * s.P * (s.t / n) / (s.m * 900); return T; // güç × küçük süre
 };
 
+// devre → tele etkiyen kuvvet: akım Kirchhoff denkleminin kökü (ikiye bölme) olarak bulunur; kuvvet, alandaki telin
+// küçük parçalarına etkiyen B·I·dl katkılarının toplamıdır. k4'te R, ölçülen kuvveti veren direnç olarak kökten bulunur.
+const kuvvetTop = (B, I, Lm) => { const n = 2000; let F = 0; for (let i = 0; i < n; i++) F += B * I * (Lm / n); return F; };
+S["fiz11-manyetizma-devre-akim-kuvvet-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const I = kok((i) => s.e - i * s.r - i * s.R, 0, 100); return kuvvetTop(s.B, I, s.L / 100); }
+  if (k === 2) return kuvvetTop(s.B, s.q / (s.t * 60), s.L);
+  if (k === 3) { const R1 = [2, 4, 3, 6, 2, 6, 4, 8][s.c - 1], R2 = [4, 2, 6, 3, 6, 2, 8, 4][s.c - 1];
+    const V = kok((u) => u / R1 + u / R2 - s.I, 0, 1000); return kuvvetTop(s.B, V / R2, s.L / 100); } // düğüm: iki koldaki akımların toplamı ana akım
+  if (k === 4) return kok((R) => kuvvetTop(s.B, s.e / R, s.L / 100) - s.F, 0.01, 1000);
+  let Rt = 0; const n = 1000; for (let i = 0; i < n; i++) Rt += s.lam * (s.l / n); // telin direnci parça parça
+  return kuvvetTop(s.B, s.e / Rt, s.L / 100);
+};
+
 module.exports = S;
