@@ -56,4 +56,31 @@ S["yazili-hareket-tepe-yuksekligi"] = { parts: {
   2: (s) => tepe(s).ust,
 } };
 
+// ---- hareket: duraktan durağa. Fren başlangıç noktası xb'yi ikiye bölmeyle bul: adım adım koşu B'de (D) dursun ----
+function seyir(s, xb) {   // {x1 (hızlanma yolu), dur (durduğu konum), T}
+  const dt = 1e-3 * s.vm / Math.max(s.a1, s.a2); let x = 0, v = 0, t = 0, x1 = null;
+  for (let i = 0; i < 5e7; i++) {
+    let a = x >= xb ? -s.a2 : v < s.vm ? s.a1 : 0;
+    if (a > 0 && v + a * dt > s.vm) { const k = (s.vm - v) / (a * dt); x += v * dt * k + 0.5 * a * (dt * k) ** 2; t += dt * k; v = s.vm; if (x1 === null) x1 = x; continue; }
+    if (a < 0 && v + a * dt <= 0) { const k = v / (-a * dt); x += v * dt * k + 0.5 * a * (dt * k) ** 2; t += dt * k; v = 0; break; }
+    if (a >= 0 && x + v * dt + 0.5 * a * dt * dt > xb) {   // fren noktasını adımın içinde yakala
+      const h = a > 0 ? (-v + Math.sqrt(v * v + 2 * a * (xb - x))) / a : (xb - x) / v;
+      x = xb; t += h; v += a * h; continue;
+    }
+    x += v * dt + 0.5 * a * dt * dt; v += a * dt; t += dt;
+    if (x1 === null && v >= s.vm) x1 = x;
+  }
+  return { x1, dur: x, T: t };
+}
+function durak(s) {
+  const xb = kok((xb) => seyir(s, xb).dur - s.D, 0, s.D);
+  const r = seyir(s, xb);
+  return { x1: r.x1, x3: s.D - xb, T: r.T };
+}
+S["yazili-hareket-duraktan-duraga"] = { parts: {
+  0: (s) => durak(s).x1,
+  1: (s) => durak(s).x3,
+  2: (s) => durak(s).T,
+} };
+
 module.exports = S;

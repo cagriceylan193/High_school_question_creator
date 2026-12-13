@@ -1,6 +1,7 @@
 // FİZİK · hareket (11. sınıf, açık uçlu ×4) — K14 parti 52 (#117), aile52.
 //   yazili-hareket-iki-isaret-arasi : iki işaret noktası arasında sabit ivmeli hareket (tren, bisikletli, tekne, hava rayı kızağı, otomobil); ivme, süre, orta noktadaki hız
 //   yazili-hareket-tepe-yuksekligi  : tepe yüksekliğinden geriye düşey atış (pire, fıskiye, yaylı atıcı, Ay, tenis servisi); v₀, uçuş süresi, üst yarıda geçen süre
+//   yazili-hareket-duraktan-duraga  : durgun hâlden başlayıp durarak biten üç evreli hareket (metro, forklift, mekik koşusu, trafik ışıkları, robot araç); evre yolları, toplam süre
 // Şekiller ölçekli (hız okları hızla orantılı). Cevaplar kodla hesaplanır; tools/solvers-aile52.js hareketi zaman adımlarıyla bağımsız benzetir.
 (function () {
   "use strict";
@@ -152,6 +153,83 @@
           vars: { g: 10, h: { values: [1.25, 1.8, 2.45] } },
           figure: (v, f) => tepeFig(f, v, "tenis", 2.45),
           text: X((w) => w("Servis atacak bir tenisçi, topu elinden düşey yukarı bırakıyor; top elinin {h} m yukarısına kadar yükselip vuruş yapılmazsa yeniden el hizasına iniyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "Before serving, a tennis player releases the ball vertically upwards from the hand; it rises up to {h} m above the hand and, if it is not hit, comes back down to hand level. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Vor dem Aufschlag wirft eine Tennisspielerin den Ball senkrecht aus der Hand nach oben; er steigt bis {h} m über die Hand und fällt, wenn er nicht geschlagen wird, wieder auf Handhöhe zurück. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen."))
+        },
+      ],
+    });
+  }
+
+  // ================= 3) duraktan durağa: hızlanma, sabit hız, yavaşlama =================
+  {
+    const { X, L3 } = QB.ORTAK;
+    const X1 = "vm ^ 2 / (2 * a1)", X3 = "vm ^ 2 / (2 * a2)", TT = "vm / a1 + vm / a2 + (D - vm ^ 2 / (2 * a1) - vm ^ 2 / (2 * a2)) / vm";
+    // başlangıç (A, x = 40) ve bitiş (B, x = 300) durakları; araç A'da; D ölçüsü; veriler üstte iki satır
+    function durakFig(f, v, tur) {
+      const s = f.svg(340, 180), xa = 40, xb = 300, yz = 130;
+      const dur = (x) => tur === "metro" ? f.rect(x - 22, yz - 14, 44, 14, "obj") : tur === "forklift" ? f.rect(x - 4, yz - 56, 8, 56, "obj") + f.line(x - 16, yz - 20, x + 16, yz - 20) + f.line(x - 16, yz - 40, x + 16, yz - 40)
+        : tur === "mekik" ? f.line(x, yz - 3, x, yz + 6, "ln thick") : tur === "trafik" ? f.line(x, yz, x, yz - 44) + f.rect(x - 6, yz - 62, 12, 20, "obj", 2) + f.circle(x, yz - 56, 3, "obj") + f.circle(x, yz - 48, 3, "obj")
+        : f.rect(x - 14, yz - 22, 28, 22, "obj", 2) + f.line(x - 14, yz - 14, x + 14, yz - 14, "thin");
+      const hs = { metro: 14, forklift: 56, mekik: 4, trafik: 62, robot: 22 }[tur], dx = 0;
+      s.add(f.zemin(tur === "metro" ? "ray" : tur === "mekik" ? "parke" : tur === "trafik" ? "beton" : "plain", 14, 326, yz), dur(xa), dur(xb));
+      if (tur === "metro") s.add(f.simgeBuyuk("train", xa + 40, yz - 17, 1.3));
+      else if (tur === "forklift") s.add(f.nesne("cart", xa + 16, yz - 20, 40, 20, ""), f.nesne("crate", xa + 22, yz - 42, 26, 22, ""));
+      else if (tur === "mekik") s.add(f.kosucu(xa + 22, yz, ""));
+      else if (tur === "trafik") s.add(f.car(xa + 12, yz - 2, 48));
+      else s.add(f.nesne("robot", xa + 20, yz - 26, 40, 26, ""));
+      s.add(f.text(xa + dx, yz - hs - 12, "A", { cls: "b", halo: true }), f.text(xb + dx, yz - hs - 12, "B", { cls: "b", halo: true }), f.dimH(xa, xb, yz + 22, "D = " + nf(f, v.D) + " m", true, true),
+        f.text(14, 14, "a₁ = " + nf(f, v.a1) + " m/s²,  a₂ = " + nf(f, v.a2) + " m/s²", { a: "start", cls: "mut", halo: true }),
+        f.text(14, 32, "v_{max} = " + nf(f, v.vm) + " m/s", { a: "start", cls: "mut", halo: true }));
+      return s;
+    }
+    QB.add({
+      id: "yazili-hareket-duraktan-duraga", subject: "fizik", topic: "hareket", grade: 11, level: 3,
+      aile: "aile52-hareket-durak", type: "yazili", skills: ["hesap", "gerekce"],
+      parts: [
+        { kind: "number", points: 2, unit: "m", answer: X1, decimals: 2,
+          text: L3("Hızlanma evresinde (A'dan çıkıp v<sub>max</sub> hızına ulaşana kadar) alınan yolu bulunuz.", "Find the distance covered in the speeding-up phase (from leaving A until reaching v<sub>max</sub>).", "Bestimme den Weg in der Beschleunigungsphase (vom Verlassen von A bis zum Erreichen von v<sub>max</sub>)."),
+          partial: [{ points: 1, text: L3("Durgun hâlden başladığını kullanarak v<sub>max</sub>² = 2·a₁·x₁ yazar.", "Uses the start from rest and writes v<sub>max</sub>² = 2·a₁·x₁.", "Nutzt den Start aus der Ruhe und schreibt v<sub>max</sub>² = 2·a₁·x₁.") }],
+          solution: L3("x₁ = v<sub>max</sub>² / (2·a₁) = {vm}² / (2·{a1}) = {=" + X1 + ":2} m", "x₁ = v<sub>max</sub>² / (2·a₁) = {vm}² / (2·{a1}) = {=" + X1 + ":2} m", "x₁ = v<sub>max</sub>² / (2·a₁) = {vm}² / (2·{a1}) = {=" + X1 + ":2} m") },
+        { kind: "number", points: 2, unit: "m", answer: X3, decimals: 2,
+          text: L3("Yavaşlama evresinde (frene basıldığı andan B'de durana kadar) alınan yolu bulunuz.", "Find the distance covered in the slowing-down phase (from the start of braking until stopping at B).", "Bestimme den Weg in der Bremsphase (vom Beginn des Bremsens bis zum Halt bei B)."),
+          partial: [{ points: 1, text: L3("Son hız sıfır olduğundan 0 = v<sub>max</sub>² − 2·a₂·x₃ yazar.", "Since the final speed is zero, writes 0 = v<sub>max</sub>² − 2·a₂·x₃.", "Da die Endgeschwindigkeit null ist, schreibt 0 = v<sub>max</sub>² − 2·a₂·x₃.") }],
+          solution: L3("x₃ = v<sub>max</sub>² / (2·a₂) = {vm}² / (2·{a2}) = {=" + X3 + ":2} m", "x₃ = v<sub>max</sub>² / (2·a₂) = {vm}² / (2·{a2}) = {=" + X3 + ":2} m", "x₃ = v<sub>max</sub>² / (2·a₂) = {vm}² / (2·{a2}) = {=" + X3 + ":2} m") },
+        { kind: "number", points: 4, unit: "s", answer: TT, decimals: 2,
+          text: L3("A'dan B'ye gidiş için geçen toplam süreyi bulunuz.", "Find the total time for the trip from A to B.", "Bestimme die Gesamtzeit für die Fahrt von A nach B."),
+          partial: [{ points: 1, text: L3("Hızlanma ve yavaşlama sürelerini v<sub>max</sub>/a₁ ve v<sub>max</sub>/a₂ olarak bulur.", "Finds the speeding-up and slowing-down times as v<sub>max</sub>/a₁ and v<sub>max</sub>/a₂.", "Bestimmt die Beschleunigungs- und Bremszeit als v<sub>max</sub>/a₁ und v<sub>max</sub>/a₂.") }, { points: 1, text: L3("Sabit hız evresinin yolunu D − x₁ − x₃ olarak alır.", "Takes the distance of the constant-speed phase as D − x₁ − x₃.", "Nimmt den Weg der Phase mit konstanter Geschwindigkeit als D − x₁ − x₃.") }, { points: 1, text: L3("Sabit hız süresini bu yolu v<sub>max</sub>'a bölerek bulup üç süreyi toplar.", "Finds the constant-speed time by dividing this distance by v<sub>max</sub> and adds the three times.", "Bestimmt die Zeit mit konstanter Geschwindigkeit als diesen Weg durch v<sub>max</sub> und addiert die drei Zeiten.") }],
+          solution: L3("t₁ = {vm}/{a1} = {=vm/a1:2} s; t₃ = {vm}/{a2} = {=vm/a2:2} s; x₂ = {D} − {=" + X1 + ":2} − {=" + X3 + ":2} = {=D-(" + X1 + ")-(" + X3 + "):2} m → t₂ = x₂ / {vm} = {=(D-(" + X1 + ")-(" + X3 + "))/vm:2} s; t = t₁ + t₂ + t₃ = {=" + TT + ":2} s", "t₁ = {vm}/{a1} = {=vm/a1:2} s; t₃ = {vm}/{a2} = {=vm/a2:2} s; x₂ = {D} − {=" + X1 + ":2} − {=" + X3 + ":2} = {=D-(" + X1 + ")-(" + X3 + "):2} m → t₂ = x₂ / {vm} = {=(D-(" + X1 + ")-(" + X3 + "))/vm:2} s; t = t₁ + t₂ + t₃ = {=" + TT + ":2} s", "t₁ = {vm}/{a1} = {=vm/a1:2} s; t₃ = {vm}/{a2} = {=vm/a2:2} s; x₂ = {D} − {=" + X1 + ":2} − {=" + X3 + ":2} = {=D-(" + X1 + ")-(" + X3 + "):2} m → t₂ = x₂ / {vm} = {=(D-(" + X1 + ")-(" + X3 + "))/vm:2} s; t = t₁ + t₂ + t₃ = {=" + TT + ":2} s") },
+        { kind: "text",
+          text: L3("A–B arasındaki ortalama sürati hesaplayınız. Bu değerin neden v<sub>max</sub>/2'den büyük, v<sub>max</sub>'tan küçük olduğunu hız–zaman grafiğinin biçimiyle açıklayınız.", "Calculate the average speed between A and B. Using the shape of the velocity–time graph, explain why this value is larger than v<sub>max</sub>/2 but smaller than v<sub>max</sub>.", "Berechne die mittlere Geschwindigkeit zwischen A und B. Erkläre mit der Form des Geschwindigkeit-Zeit-Diagramms, warum dieser Wert größer als v<sub>max</sub>/2, aber kleiner als v<sub>max</sub> ist."),
+          model: L3("v<sub>ort</sub> = D / t = {D} / {=" + TT + ":2} = {=D/(" + TT + "):2} m/s. Hız–zaman grafiği bir yamuktur: alanı (yol) D'dir. Araç bütün süre v<sub>max</sub> ile gitseydi alan dikdörtgen olurdu (v<sub>ort</sub> = {vm} m/s); hızlanma ve yavaşlama evrelerindeki üçgenler eksik kaldığı için ortalama daha küçüktür. Grafik yalnızca bir üçgen olsaydı (sabit hız evresi yok) ortalama v<sub>max</sub>/2 = {=vm/2:2} m/s olurdu; sabit hız evresi eklendiği için ortalama bundan büyüktür.", "v<sub>avg</sub> = D / t = {D} / {=" + TT + ":2} = {=D/(" + TT + "):2} m/s. The velocity–time graph is a trapezoid whose area (the distance) is D. If the vehicle moved at v<sub>max</sub> the whole time, the area would be a rectangle (v<sub>avg</sub> = {vm} m/s); the triangles of the speeding-up and slowing-down phases are missing, so the average is smaller. If the graph were just a triangle (no constant-speed phase), the average would be v<sub>max</sub>/2 = {=vm/2:2} m/s; because there is a constant-speed phase, the average is larger than that.", "v<sub>mittel</sub> = D / t = {D} / {=" + TT + ":2} = {=D/(" + TT + "):2} m/s. Das Geschwindigkeit-Zeit-Diagramm ist ein Trapez, dessen Fläche (der Weg) D ist. Führe das Fahrzeug die ganze Zeit mit v<sub>max</sub>, wäre die Fläche ein Rechteck (v<sub>mittel</sub> = {vm} m/s); die Dreiecke der Beschleunigungs- und Bremsphase fehlen, daher ist der Mittelwert kleiner. Wäre das Diagramm nur ein Dreieck (keine Phase konstanter Geschwindigkeit), betrüge der Mittelwert v<sub>max</sub>/2 = {=vm/2:2} m/s; wegen der Phase konstanter Geschwindigkeit ist er größer."),
+          rubric: [
+            { points: 1, text: L3("Ortalama sürati D / t ile kendi sayılarıyla bulur.", "Finds the average speed as D / t with own numbers.", "Bestimmt die mittlere Geschwindigkeit als D / t mit eigenen Zahlen.") },
+            { points: 1, text: L3("Grafiğin yamuk olduğunu ve alanının yol olduğunu belirtir.", "States that the graph is a trapezoid and its area is the distance.", "Nennt, dass das Diagramm ein Trapez ist und seine Fläche der Weg ist.") },
+            { points: 1, text: L3("Dikdörtgen (v<sub>max</sub>) ve üçgen (v<sub>max</sub>/2) uç durumlarıyla karşılaştırır.", "Compares with the limiting cases rectangle (v<sub>max</sub>) and triangle (v<sub>max</sub>/2).", "Vergleicht mit den Grenzfällen Rechteck (v<sub>max</sub>) und Dreieck (v<sub>max</sub>/2).") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 iki istasyon arasında metro
+          vars: { a1: { values: [1, 1.2] }, a2: { values: [1.2, 1.5] }, vm: { values: [15, 18, 20] }, D: { values: [1200, 1500] } },
+          figure: (v, f) => durakFig(f, v, "metro"),
+          text: X((w) => w("Bir metro treni A istasyonunda durgun hâlden {a1} m/s² ivmeyle hızlanıyor, {vm} m/s hıza ulaşınca bu hızla yoluna devam ediyor ve B istasyonuna yaklaşırken {a2} m/s² büyüklüğünde sabit ivmeyle yavaşlayarak tam peronda duruyor. İki istasyon arasındaki yol {D} m'dir. Aşağıdaki soruları cevaplayınız.", "A metro train starts from rest at station A with an acceleration of {a1} m/s², continues at {vm} m/s once it reaches this speed, and when approaching station B slows down with a constant deceleration of {a2} m/s², stopping exactly at the platform. The track between the two stations is {D} m long. Answer the following questions.", "Eine U-Bahn fährt in Station A aus der Ruhe mit {a1} m/s² an, fährt nach Erreichen von {vm} m/s mit dieser Geschwindigkeit weiter und bremst vor Station B mit konstant {a2} m/s² ab, sodass sie genau am Bahnsteig hält. Die Strecke zwischen den Stationen ist {D} m lang. Beantworte die folgenden Fragen."))
+        },
+        { // k2 depoda iki raf arasında yük taşıyan forklift
+          vars: { a1: { values: [0.5, 0.8] }, a2: { values: [1, 1.25] }, vm: { values: [2, 2.5, 3] }, D: { values: [40, 60] } },
+          figure: (v, f) => durakFig(f, v, "forklift"),
+          text: X((w) => w("Bir depoda, kasa taşıyan bir forklift A rafının önünden durgun hâlden {a1} m/s² ivmeyle kalkıyor; yükü düşürmemek için hızı en çok {vm} m/s'ye çıkıyor ve B rafına {a2} m/s² büyüklüğünde sabit ivmeyle yavaşlayarak yaklaşıp tam rafın önünde duruyor. İki raf arası {D} m'dir. Aşağıdaki soruları cevaplayınız.", "In a warehouse a forklift carrying a crate starts from rest in front of shelf A with an acceleration of {a1} m/s²; so as not to drop the load its speed goes up to at most {vm} m/s, and it approaches shelf B slowing down with a constant deceleration of {a2} m/s², stopping right in front of the shelf. The distance between the shelves is {D} m. Answer the following questions.", "In einem Lager fährt ein Gabelstapler mit einer Kiste vor Regal A aus der Ruhe mit {a1} m/s² an; damit die Last nicht fällt, fährt er höchstens {vm} m/s und nähert sich Regal B mit einer konstanten Bremsverzögerung von {a2} m/s², bis er genau vor dem Regal hält. Die Regale sind {D} m voneinander entfernt. Beantworte die folgenden Fragen."))
+        },
+        { // k3 mekik koşusu: bir çizgiden ötekine koşup durma
+          vars: { a1: { values: [2, 2.5, 3] }, a2: { values: [4, 5] }, vm: { values: [6, 7] }, D: { values: [20, 25] } },
+          figure: (v, f) => durakFig(f, v, "mekik"),
+          text: X((w) => w("Bir spor salonundaki mekik koşusunda bir sporcu, A çizgisinde durgun hâlden {a1} m/s² ivmeyle hızlanıyor, en yüksek hızı olan {vm} m/s ile koşmayı sürdürüyor ve {D} m ötedeki B çizgisine {a2} m/s² büyüklüğünde sabit ivmeyle yavaşlayarak tam çizgi üzerinde duruyor. Sporcuyu nokta cisim sayarak aşağıdaki soruları cevaplayınız.", "In a shuttle run in a sports hall an athlete starts from rest at line A with an acceleration of {a1} m/s², keeps running at a top speed of {vm} m/s and slows down with a constant deceleration of {a2} m/s² to stop exactly on line B, {D} m away. Treating the athlete as a point object, answer the following questions.", "Bei einem Pendellauf in einer Sporthalle startet eine Sportlerin an Linie A aus der Ruhe mit {a1} m/s², läuft mit ihrer Höchstgeschwindigkeit von {vm} m/s weiter und bremst mit konstant {a2} m/s² ab, sodass sie genau auf der {D} m entfernten Linie B stehen bleibt. Betrachte die Sportlerin als Massenpunkt und beantworte die folgenden Fragen."))
+        },
+        { // k4 iki trafik ışığı arasında otomobil (kırmızıdan kırmızıya)
+          vars: { a1: { values: [2, 2.5] }, a2: { values: [3, 4] }, vm: { values: [14, 16] }, D: { values: [300, 400] } },
+          figure: (v, f) => durakFig(f, v, "trafik"),
+          text: X((w) => w("Bir otomobil A trafik ışığında yeşil yanınca durgun hâlden {a1} m/s² ivmeyle kalkıyor ve hız sınırı olan {vm} m/s'ye ulaşınca bu hızla ilerliyor. {D} m ilerideki B ışığının kırmızı olduğunu görünce {a2} m/s² büyüklüğünde sabit ivmeyle frenleyip tam ışığın hizasında duruyor. Aşağıdaki soruları cevaplayınız.", "When the light turns green at traffic light A, a car starts from rest with an acceleration of {a1} m/s² and drives on at the speed limit of {vm} m/s once it reaches it. Seeing that light B, {D} m ahead, is red, it brakes with a constant deceleration of {a2} m/s² and stops exactly at the light. Answer the following questions.", "Als Ampel A grün wird, fährt ein Auto aus der Ruhe mit {a1} m/s² an und fährt nach Erreichen der erlaubten Höchstgeschwindigkeit von {vm} m/s mit dieser weiter. Als es sieht, dass die {D} m entfernte Ampel B rot ist, bremst es mit konstant {a2} m/s² und hält genau an der Ampel. Beantworte die folgenden Fragen."))
+        },
+        { // k5 fabrikada iki istasyon arasında otomatik güdümlü robot araç
+          vars: { a1: { values: [0.4, 0.5] }, a2: { values: [0.5, 0.8] }, vm: { values: [1.5, 2] }, D: { values: [30, 50] } },
+          figure: (v, f) => durakFig(f, v, "robot"),
+          text: X((w) => w("Bir fabrikada parça taşıyan otomatik güdümlü bir robot araç, A montaj istasyonundan durgun hâlden {a1} m/s² ivmeyle çıkıyor, yazılımında sınırlanmış en yüksek hız olan {vm} m/s ile ilerliyor ve {D} m ötedeki B istasyonuna {a2} m/s² büyüklüğünde sabit ivmeyle yavaşlayarak yanaşıp duruyor. Aşağıdaki soruları cevaplayınız.", "In a factory an automated guided robot vehicle carrying parts leaves assembly station A from rest with an acceleration of {a1} m/s², moves at the top speed of {vm} m/s set in its software, and docks at station B, {D} m away, slowing down with a constant deceleration of {a2} m/s² until it stops. Answer the following questions.", "In einer Fabrik verlässt ein fahrerloses Transportfahrzeug mit Bauteilen die Montagestation A aus der Ruhe mit {a1} m/s², fährt mit der in seiner Software begrenzten Höchstgeschwindigkeit von {vm} m/s und legt an der {D} m entfernten Station B an, wobei es mit konstant {a2} m/s² abbremst, bis es steht. Beantworte die folgenden Fragen."))
         },
       ],
     });
