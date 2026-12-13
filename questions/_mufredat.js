@@ -976,4 +976,17 @@ QB.curriculum({
   "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  // --- aile35 (#51) ---
+  "fiz12-cembersel-ucak-donus-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvet)
+  "fiz12-cembersel-bisiklet-tekerlek-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri
+  "fiz12-kc-ikili-yildiz-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kc-uydu-gezegen-kutle-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-momentum-balistik-sarkac-acik": 12,  // FİZ.12.1.4 momentumun korunumu
+  "fiz12-momentum-carpisma-suresi-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi
+  "fiz12-tork-tahterevalli-kolay": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
+  "fiz12-tork-levye-kolay": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
+  "fiz12-tork-net-tork-kolay": 12,  // FİZ.12.1.1 tork
+  "fiz12-tork-kutleli-makara-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  "fiz12-tork-yuvarlanma-egik-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti
+  "fiz12-tork-fren-disk-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
 });
