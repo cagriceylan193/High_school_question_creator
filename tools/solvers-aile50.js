@@ -16,4 +16,17 @@ S["fiz11-atis-anlik-yukseklik-kolay"] = (s) => {
   return dusey(s.h0, s.v0 * 0.6, s.t);
 };
 
+// manyetizma: Biot–Savart yasasının sayısal integrali (μ₀ = 4π·10⁻⁷); tel θ ∈ (−90°, 90°) üzerinden toplanır.
+const MU0 = 4 * Math.PI * 1e-7;
+const telB = (I, d) => { const n = 4000, h = Math.PI / n; let t = 0; for (let i = 0; i < n; i++) { const th = -Math.PI / 2 + (i + 0.5) * h; t += Math.cos(th) * h; } return MU0 * I / (4 * Math.PI * d) * t; };
+const kok = (fn, lo, hi) => { let flo = fn(lo); for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2, fm = fn(m); if ((fm > 0) === (flo > 0)) { lo = m; flo = fm; } else hi = m; } return (lo + hi) / 2; };
+S["fiz11-manyetizma-duz-tel-alan-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return (telB(s.I2, s.d / 100) - telB(s.I1, s.d / 100)) * 1e6; // iki durumun farkı
+  if (k === 2) return kok((I) => telB(I, s.d / 100) * 1e6 - s.B, 0, 1e4);
+  if (k === 3) return kok((d) => telB(s.I, d / 100) * 1e6 - s.Bm, 1e-3, 1e3);
+  if (k === 4) { const I = kok((I) => telB(I, s.d1 / 100) * 1e6 - s.B1, 0, 1e4); return telB(I, s.d2 / 100) * 1e6; }
+  return telB(s.P / s.U, s.d / 100) * 1e6;
+};
+
 module.exports = S;
