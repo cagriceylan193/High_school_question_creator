@@ -135,4 +135,40 @@ S["yazili-enerji-mekanik-korunum-pist"] = { parts: {
   2: (s) => enYuksek(s.vA, s.hA),
 } };
 
+// ---- enerji (yay + sürtünme): yol boyunca kuvvetler (yay, sürtünme, ağırlık bileşeni) zaman adımlarıyla integre edilir ----
+// mode 0: yatay; yay bölgesi ve şerit dışı sürtünmesiz, şerit (L) pürüzlü, sonra 30° sürtünmesiz rampa h yükselene dek
+// mode 1: yatay; şerit sonrası masa kenarı, H yükseklikten düşüş (vx sabit, vy serbest düşme)
+// mode 2 / 4: eğik düzlem (yukarı / aşağı), sürtünme ve ağırlık bileşeni yay bölgesi dâhil L boyunca; mode 3: düşey, sabit f
+function yaySurt(s) {
+  const g = 10, xc = s.x / 100, dt = 2e-6; let v = 0, p = 0, W = 0;   // p: yol (m), W: sürtünmenin işi (büyüklük)
+  const th = (s.th || 0) * Math.PI / 180;
+  const kuv = (q) => {   // {F: yol yönünde net kuvvet (sürtünme hariç), fs: sürtünme kuvveti büyüklüğü}
+    const Fy = q < xc ? s.k * (xc - q) : 0;
+    if (s.mode === 0) { const a = xc + 0.05; return { F: Fy, fs: q >= a && q < a + s.L ? s.mu * s.m * g : 0 }; }
+    if (s.mode === 1) { const a = xc + 0.05; return { F: Fy, fs: q >= a && q < a + s.L ? s.mu * s.m * g : 0 }; }
+    if (s.mode === 2) return { F: Fy - s.m * g * Math.sin(th), fs: s.mu * s.m * g * Math.cos(th) };
+    if (s.mode === 3) return { F: Fy - s.m * g, fs: s.f };
+    return { F: Fy + s.m * g * Math.sin(th), fs: s.mu * s.m * g * Math.cos(th) };
+  };
+  const son = s.mode < 2 ? xc + 0.05 + s.L + 0.05 : s.L;
+  const ac = (q) => { const k = kuv(q); return { a: (k.F - k.fs) / s.m, fs: k.fs }; };
+  while (p < son) {   // hız Verlet; son adımda uç noktaya doğrusal oranla
+    const k0 = ac(p), dp = v * dt + 0.5 * k0.a * dt * dt, k1 = ac(p + dp), vn = v + 0.5 * (k0.a + k1.a) * dt;
+    if (p + dp >= son) { const r = (son - p) / dp; W += k0.fs * (son - p); v += (vn - v) * r; p = son; break; }
+    W += 0.5 * (k0.fs + k1.fs) * dp; p += dp; v = vn;
+    if (v <= 0 && p > 0) return { v: NaN, W };
+  }
+  if (s.mode === 0) {   // 30° rampa: h yükselene dek yavaşla
+    const d = s.h / Math.sin(Math.PI / 6); let q = 0;
+    while (q < d) { const dq = v * dt - 0.25 * g * dt * dt; if (q + dq >= d) { v -= g * 0.5 * dt * (d - q) / dq; break; } q += dq; v -= g * 0.5 * dt; if (v <= 0) return { v: NaN, W }; }
+  }
+  if (s.mode === 1) { let y = 0, vy = 0; while (true) { const dy = vy * dt + 0.5 * g * dt * dt; if (y + dy >= s.H) { vy += g * dt * (s.H - y) / dy; break; } y += dy; vy += g * dt; } v = Math.hypot(v, vy); }
+  return { v, W };
+}
+S["yazili-enerji-yay-surtunme-isi"] = { parts: {
+  0: (s) => { let E = 0; const n = 100000, xc = s.x / 100; for (let i = 0; i < n; i++) E += s.k * (xc - (i + 0.5) * xc / n) * (xc / n); return E; },
+  1: (s) => yaySurt(s).W,
+  2: (s) => yaySurt(s).v,
+} };
+
 module.exports = S;

@@ -1225,4 +1225,5 @@ QB.curriculum({
   "yazili-elektrostatik-asili-kure": 11,  // FİZ.11.2.1 elektriksel kuvvet / FİZ.11.2.2 elektrik alan (asılı yüklü küre)
   // --- questions/fizik-enerji-aile46.js (iskelet) ---
   "yazili-enerji-mekanik-korunum-pist": 10,  // FİZ.10.2.4 mekanik enerjiyi çözümleme (korunum: A → B, en büyük yükseklik)
+  "yazili-enerji-yay-surtunme-isi": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.12.2.4 sürtünme kuvvetinin işi / FİZ.12.2.5 enerjinin dönüşümü
 });
