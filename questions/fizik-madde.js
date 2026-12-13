@@ -744,6 +744,7 @@
 
   QB.add({
     id: "fiz-basinc-tugla",
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     subject: "fizik",
     topic: "basinc",
     grade: 10,

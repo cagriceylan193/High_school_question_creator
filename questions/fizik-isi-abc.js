@@ -134,6 +134,7 @@
   // ---------- buz + ılık su (yol B): buzun bir kısmı kalır, denge 0 °C ----------
   add({
     id: "fiz9-isi-buz-kismi-erime", topic: "isi", grade: 9, level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       mb: { values: [200, 250, 300, 400, 500] },
       Tb: { values: [-20, -10] },

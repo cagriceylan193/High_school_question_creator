@@ -182,6 +182,7 @@
   // R = V/I (grafiğin eğiminin tersi) ; seri: I = V/(R_X + R_Y) ; paralel: I = V/R_X + V/R_Y
   add({
     id: "fiz10-elektrik-iv-grafik-seri-paralel", level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       V0: { values: [6, 12] },
       IX: { values: [0.5, 1, 1.5, 2, 3, 4] },

@@ -23,6 +23,7 @@
 
   add({
     id: "fiz11-limit-hiz-kutle", topic: "kuvvet", grade: 11, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       vK: { values: [6, 8, 10, 12, 15, 20] },
       s: { values: [1, 2, 3] },
@@ -301,6 +302,7 @@
   };
   add({
     id: "fiz11-surtunme-acili-cekme", topic: "kuvvet", grade: 11, level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       s: { values: [1, 2] },
       ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", cs: "pick(s, 0.8, 0.6)",
@@ -1482,6 +1484,7 @@
 
   add({
     id: "fiz11-cembersel-cizgisel-hiz", topic: "cembersel", grade: 12, level: 1,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       r: { values: [0.2, 0.3, 0.5, 1, 2] },
       n: { values: [2, 5, 10, 20, 30, 60] },
@@ -1715,6 +1718,7 @@
 
   add({
     id: "fiz11-cembersel-dusey-ip", topic: "cembersel", grade: 12, level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       m: { values: [0.2, 0.5, 1, 2] },
       r: { values: [0.5, 0.8, 1, 1.6, 2] },
@@ -1843,6 +1847,7 @@
 
   add({
     id: "fiz11-cembersel-tumsek", topic: "cembersel", grade: 12, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       m: { values: [800, 1000, 1200, 1500] },
       r: { values: [20, 40, 50, 80, 100] },
@@ -2062,6 +2067,7 @@
 
   add({
     id: "fiz10-guc-kuvvet-hiz", topic: "enerji", grade: 9, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       P: { values: [20, 30, 40, 50, 60, 80] },
       v: { values: [10, 15, 20, 25, 30] },
@@ -2226,6 +2232,7 @@
 
   add({
     id: "fiz10-enerji-surtunme-isi", topic: "enerji", grade: 9, level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       m: { values: [1, 2, 4, 5] },
       h: { values: [2, 3, 5, 8, 10] },

@@ -20,6 +20,7 @@
   const F = { values: [10, 15, 20, 25, 30, 35, 40, 45, 50, 60] }, D = { values: [-1, 1] };
   add({
     id: "fiz9-vektor-tasima-arabasi-dort-kuvvet", level: 1,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     outcome: "FİZ.9.2.3", beceri: ["FBAB8"],
     vars: {
       f1: F, f2: F, f3: F, f4: F, s1: D, s2: D, s3: D, s4: D,

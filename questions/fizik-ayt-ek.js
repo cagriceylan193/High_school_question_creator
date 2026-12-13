@@ -104,6 +104,7 @@ const dstTr = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
 
   add({
     id: "fiz11-transformator", topic: "manyetizma", grade: 11, level: 1,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { Np: { values: [100, 200, 400, 500, 1000] }, Ns: { values: [50, 100, 200, 1000, 2000] }, Vp: { values: [12, 24, 110, 220] }, Vs: "Vp * Ns / Np" },
     where: ["Np != Ns", "abs(Vs * 10 - round(Vs * 10)) < 0.000001"],
     answer: "Vs", unit: "V",
@@ -160,6 +161,7 @@ const dstTr = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
 
   add({
     id: "fiz12-gezegen-g", topic: "kutlecekim", grade: 12, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { k: { values: [2, 3, 4, 8, 9] }, n: { values: [2, 3] }, g: "10 * k / (n * n)" },
     where: "abs(g * 100 - round(g * 100)) < 0.000001",
     answer: "g", unit: "m/s²",
@@ -254,6 +256,7 @@ const dstTr = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
 
   add({
     id: "fiz12-young", topic: "dalga", grade: 12, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { lam: { values: [400, 500, 600] }, L: { values: [1, 1.5, 2] }, d: { values: [0.2, 0.25, 0.5, 1] }, dx: "lam * L / d / 1000" },
     where: "abs(dx * 100 - round(dx * 100)) < 0.000001",
     answer: "dx", unit: "mm",
@@ -303,6 +306,7 @@ const dstTr = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
 
   add({
     id: "fiz12-de-broglie", topic: "modern", grade: 12, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { lam: { values: [12, 24, 36, 48, 60] }, k: { values: [2, 3, 4] }, n: { values: [2, 3] }, L2: "lam / (k * n)" },
     where: "abs(L2 * 10 - round(L2 * 10)) < 0.000001",
     answer: "L2", unit: "pm",

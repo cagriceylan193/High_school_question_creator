@@ -359,6 +359,7 @@
   // ---------- 5) Katı basıncı: iki adımlı durumlar ----------
   basinc({
     id: "fiz9-basinc-kati-ust-uste-devirme", unit: "Pa",
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     scenarios: [
       { // k1 üstüne ikinci blok konuyor: yeni basınç
         vars: { m1: { values: [4, 6, 8, 10] }, m2: { values: [2, 3, 4, 5, 6] }, A: { values: [20, 25, 40, 50, 100] } },
@@ -554,6 +555,7 @@
   // ---------- 7) Üç kuvvetin bileşkesi ve türevleri ----------
   vektor({
     id: "fiz9-vektor-uc-kuvvet-bileske", unit: "N", decimals: 0,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     scenarios: [
       { // k1 halka, üç kuvvet, bileşke büyüklüğü
         vars: { q: { values: [2, 3, 4, 5] }, rx: { values: V5 }, ry: { values: V5 }, kx: { values: V4 }, ky: { values: V4 }, lx: { values: V4 }, ly: { values: V4 }, mx: "rx - kx - lx", my: "ry - ky - ly" },
@@ -1120,6 +1122,7 @@
   // ---------- 12) v–t grafiği: iki evreli hareket ----------
   hareket({
     id: "fiz10-hareket-vt-grafik-iki-evre", unit: "m", decimals: 0,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     scenarios: [
       { // k1 hızlanma + sabit hız: toplam yer değiştirme
         vars: { v: { values: [4, 6, 8, 10, 12, 16, 20] }, t1: { values: [2, 4, 5, 10] }, t2: { values: [3, 5, 6, 8, 10] } },

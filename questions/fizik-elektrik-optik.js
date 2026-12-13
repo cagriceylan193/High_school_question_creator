@@ -875,6 +875,7 @@
 
   QB.add({
     id: "fiz-elektrik-kwh",
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     subject: "fizik",
     topic: "elektrik",
     grade: 10,
@@ -1116,6 +1117,7 @@
 
   QB.add({
     id: "fiz-optik-ayna",
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     subject: "fizik",
     topic: "optik",
     grade: 10,

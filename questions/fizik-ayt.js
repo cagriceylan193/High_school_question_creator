@@ -106,6 +106,7 @@
 
   add({
     id: "fiz11-bagil-hiz", topic: "vektor", grade: 11, level: 1,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { vK: { values: [10, 15, 20, 25] }, vL: { values: [5, 10, 15, 20, 30] }, same: { values: [0, 1] } },
     where: "vK != vL",
     answer: "if(same, abs(vL - vK), vL + vK)", unit: "m/s",
@@ -440,6 +441,7 @@
 
   add({
     id: "fiz11-yatay-atis", topic: "atis", grade: 11, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { t: { values: [1, 2, 3, 4] }, h: "5 * t * t", v0: { values: [5, 10, 15, 20, 25] } },
     answer: "v0 * t", unit: "m",
     distractors: ["v0 * t + 5", "v0 * (t + 1)", "2 * v0 * t", "v0 * t / 2", "v0 * t + h"],
@@ -830,6 +832,7 @@
 
   add({
     id: "fiz11-surtunme-durma", topic: "enerji", grade: 11, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { v0: { values: [4, 6, 8, 10, 12] }, k: { values: [0.2, 0.25, 0.4, 0.5] }, x: "v0 * v0 / (20 * k)" },
     where: "abs(x * 10 - round(x * 10)) < 0.000001",
     answer: "x", unit: "m",
@@ -995,6 +998,7 @@
 
   add({
     id: "fiz11-itme-kuvvet", topic: "momentum", grade: 11, level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { m: { values: [0.2, 0.4, 0.5] }, v1: { values: [10, 15, 20] }, v2: { values: [5, 10, 15] }, dt: { values: [0.01, 0.02, 0.05, 0.1] }, F: "m * (v1 + v2) / dt" },
     where: "F == round(F)",
     answer: "F", unit: "N",
@@ -1222,6 +1226,7 @@
 
   add({
     id: "fiz11-potansiyel-is", topic: "elektrikalan", grade: 11, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { q: { values: [2, 3, 4, 5, 6] }, VA: { values: [10, 20, 30, 40, 50] }, VB: { values: [-10, 0, 5, 15, 60] }, W: "q * (VA - VB)" },
     where: "VA != VB",
     answer: "W", unit: "μJ",
@@ -1285,6 +1290,7 @@
 
   add({
     id: "fiz11-manyetik-kuvvet", topic: "manyetizma", grade: 11, level: 1,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { B: { values: [0.2, 0.4, 0.5, 0.8] }, I: { values: [2, 4, 5, 10] }, L: { values: [0.5, 1, 2] } },
     answer: "B * I * L", unit: "N",
     distractors: ["B * I / L", "I * L / B", "B * L", "2 * B * I * L"],
@@ -1342,6 +1348,7 @@
 
   add({
     id: "fiz11-induksiyon", topic: "manyetizma", grade: 11, level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { B: { values: [0.2, 0.5, 1] }, L: { values: [0.5, 1, 2] }, v: { values: [2, 4, 5, 10] }, R: { values: [1, 2, 4, 5] }, I: "B * L * v / R" },
     where: "abs(I * 100 - round(I * 100)) < 0.000001",
     answer: "I", unit: "A",
@@ -1400,6 +1407,7 @@
 
   add({
     id: "fiz12-cembersel-kuvvet", topic: "cembersel", grade: 12, level: 1,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { m: { values: [0.5, 1, 2, 4] }, v: { values: [2, 3, 4, 6] }, r: { values: [0.5, 1, 2] } },
     answer: "m * v * v / r", unit: "N",
     distractors: ["m * v / r", "m * v * v * r", "m * v * v / (2 * r)", "m * v * v"],
@@ -1458,6 +1466,7 @@
 
   add({
     id: "fiz12-cembersel-ivme", topic: "cembersel", grade: 12, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { r: { values: [0.5, 1, 2, 3] }, T: { values: [1, 2, 3, 4] }, a: "36 * r / (T * T)" },
     where: "abs(a * 100 - round(a * 100)) < 0.000001",
     answer: "a", unit: "m/s²",
@@ -1517,6 +1526,7 @@
 
   add({
     id: "fiz12-bhh-yay", topic: "bhh", grade: 12, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { q: { values: [1, 2, 3, 4, 5] }, k: { values: [10, 20, 40, 100] }, m: "k * q * q / 100" },
     where: "m <= 10",
     answer: "6 * q / 10", unit: "s",
@@ -1596,6 +1606,7 @@
 
   add({
     id: "fiz12-sarkac", topic: "bhh", grade: 12, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { q: { values: [1, 2, 3, 4, 5] }, L: "q * q / 10" },
     answer: "6 * q / 10", unit: "s",
     distractors: ["3 * q / 10", "12 * q / 10", "6 * q * q / 100", "6 * q / 100"],
@@ -1672,6 +1683,7 @@
 
   add({
     id: "fiz12-fotoelektrik", topic: "modern", grade: 12, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { Ef: { values: [4, 5, 6, 8, 10] }, W0: { values: [2, 2.5, 3, 3.5, 4.5] } },
     where: "Ef > W0",
     answer: "Ef - W0", decimals: 1, unit: "V",
@@ -1745,6 +1757,7 @@
 
   add({
     id: "fiz12-foton-enerji", topic: "modern", grade: 12, level: 1,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { lam: { values: [124, 155, 248, 310, 620] } },
     answer: "1240 / lam", unit: "eV",
     distractors: ["620 / lam", "2480 / lam", "1240 / lam + 1", "lam / 124"],

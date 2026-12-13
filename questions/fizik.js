@@ -7,6 +7,7 @@
 
 QB.add({
   id: "fiz-madde-yogunluk",
+  celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
   subject: "fizik",
   topic: "madde",
   grade: 9,
@@ -383,6 +384,7 @@ QB.add({
 
 QB.add({
   id: "fiz-hareket-ivme",
+  celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
   subject: "fizik",
   topic: "hareket",
   grade: 10,
@@ -745,6 +747,7 @@ QB.add({
 
 QB.add({
   id: "fiz-kuvvet-newton2",
+  celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
   subject: "fizik",
   topic: "kuvvet",
   grade: 9,
@@ -1322,6 +1325,7 @@ QB.add({
 
 QB.add({
   id: "fiz-elektrik-seri",
+  celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
   subject: "fizik",
   topic: "elektrik",
   grade: 10,
