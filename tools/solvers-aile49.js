@@ -18,4 +18,17 @@ S["fiz11-elektrostatik-dokunma-kuvvet-orta"] = (s) => {
 };
 // fiz11-elektrostatik-dokunma-kuvvet-orta]]
 
+// [[fiz11-elektrostatik-kuvvet-olcum-orta
+// ölçüm düzenekleri: okumadan SI'de kuvveti bulur, Coulomb yasasını sayısal olarak ters çevirir (ikiye bölme ile kök arama)
+const kok49 = (g, a, b) => { for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (g(a) * g(m) <= 0) b = m; else a = m; } return (a + b) / 2; };
+S["fiz11-elektrostatik-kuvvet-olcum-orta"] = (s) => {
+  const k = s.kurgu, nC = 1e-9, uC = 1e-6, g = 10;
+  if (k === 1) { const F = (s.D / 1000) * g; return kok49((Q) => C49.F(s.q * nC, Q * nC, s.r / 100) - F, 0, 1e4); }
+  if (k === 2) { const F = (s.D / 1000) * g; return kok49((r) => C49.F(s.q * nC, s.Q * nC, r) - F, 1e-4, 10) * 100; }
+  if (k === 3) return kok49((q) => C49.F(q * uC, s.Q * uC, s.r / 100) - s.F, 0, 1e3);
+  if (k === 4) { const Fmin = (s.m / 1000) * g / s.mu; return kok49((Q) => C49.F(s.q * nC, Q * nC, s.r / 100) - Fmin, 0, 1e5); }
+  return C49.F(s.q * nC, s.Q * nC, s.r / 100) / g * 1000;
+};
+// fiz11-elektrostatik-kuvvet-olcum-orta]]
+
 module.exports = S;

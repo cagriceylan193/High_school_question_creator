@@ -121,4 +121,128 @@
       ],
     });
   }
+
+  // ---------- Aile "coulomb-olcum" (11 | elektrostatik | orta): ölçüm aletinin okumasından Coulomb kuvveti, oradan bilinmeyen yük/uzaklık (ters soru) ----------
+  // 1. adım: aletin gösterdiği değerden (tartı, terazi, sensör, sürtünme sınırı, asılı kütle) kuvvet; 2. adım: F = k·q·Q/r² ters çözülür.
+  // nC ve cm ile F (N) = 9·10⁻⁵·q·Q/r²; buna karşılık gelen kütle (g) = 0,009·q·Q/r² (g = 10 N/kg).
+  {
+    const { X, FC } = QB.ORTAK;
+    const E2 = (e) => `abs(100 * (${e}) - round(100 * (${e}))) < 0.000001`;
+    const E1 = (e) => `abs(10 * (${e}) - round(10 * (${e}))) < 0.000001`;
+    const KG = (w) => w("(k = 9·10⁹ N·m²/C², g = 10 N/kg)", "(k = 9·10⁹ N·m²/C², g = 10 N/kg)", "(k = 9·10⁹ N·m²/C², g = 10 N/kg)");
+    const K9 = (w) => w("(k = 9·10⁹ N·m²/C²)", "(k = 9·10⁹ N·m²/C²)", "(k = 9·10⁹ N·m²/C²)");
+    const et = (f, x, y, s, a = "middle") => f.text(x, y, s, { a, halo: true });
+    QB.add({
+      id: "fiz11-elektrostatik-kuvvet-olcum-orta", subject: "fizik", topic: "elektrostatik", grade: 11, level: 2,
+      aile: "coulomb-olcum", celdiriciIsaret: true,
+      unit: "nC",
+      scenarios: [
+        { // k1 dijital tartının gösterdiği değer artıyor → üstteki kürenin yükü
+          vars: { q: { values: [50, 100, 150, 200] }, Q: { values: [40, 60, 80, 120] }, r: { values: [2, 3, 4] }, m0: { values: [180, 240, 315] }, D: "0.009 * q * Q / (r * r)" },
+          where: [E2("D"), "D >= 1", "D <= 60"],
+          answer: "Q", decimals: 0, unit: "nC",
+          distractors: ["Q / 10", "Q / r", "Q * (m0 + D) / D", "10 * Q"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), x = 190, yb = 140, y1 = yb - 40, y2 = y1 - 14 * v.r;
+            s.add(f.terazi(132, 140, 116, f.n(v.m0 + v.D) + " g"), f.line(x, y1 + 10, x, 140, "ln thick"), f.yuk(x, y1, "+", { r: 10, size: 11 }),
+              f.line(60, 10, 60, 172, "ln thick"), f.line(48, 172, 72, 172), f.line(60, 10, x, 10, "ln thick"), f.line(x, 10, x, y2 - 10, "ln thick"), f.yuk(x, y2, "+", { r: 10, size: 11 }),
+              et(f, x - 18, y1, "+" + f.n(v.q) + " nC", "end"), et(f, x - 18, y2, "Q = ?", "end"),
+              f.dimV(x + 30, y2, y1, f.n(v.r) + " cm"),
+              et(f, 300, 22, FC(f, "önce: ", "before: ", "vorher: ") + f.n(v.m0) + " g", "end"));
+            return s;
+          },
+          text: X((w) => w("Dijital bir tartının kefesine, yalıtkan bir ayak üzerinde +{q} nC yüklü küçük bir küre konuyor; tartı {m0} g gösteriyor. Yalıtkan bir kıskaçla tutulan pozitif yüklü ikinci küçük küre, merkezi birincinin {r} cm tam üstünde olacak biçimde getirilince tartı {=m0+D:2} g göstermeye başlıyor. Üstteki kürenin yükü Q kaç nC'dur? " + KG(w),
+            "A small sphere carrying +{q} nC is placed on an insulating stand on the pan of a digital scale; the scale reads {m0} g. A second small, positively charged sphere held by an insulating clamp is brought so that its centre is {r} cm directly above the first, and the scale now reads {=m0+D:2} g. What is the charge Q of the upper sphere, in nC? " + KG(w),
+            "Auf die Schale einer Digitalwaage wird auf einem isolierenden Fuß eine kleine Kugel mit +{q} nC gestellt; die Waage zeigt {m0} g. Eine zweite kleine, positiv geladene Kugel an einer isolierenden Klemme wird so gebracht, dass ihr Mittelpunkt {r} cm genau über der ersten liegt; jetzt zeigt die Waage {=m0+D:2} g. Wie groß ist die Ladung Q der oberen Kugel, in nC? " + KG(w))),
+          steps: X((w) => [
+            w("Artış itme kuvvetinden gelir: F = Δm·g = ({=D:2}·10⁻³ kg)·10 = {=D/100:4} N.", "The increase comes from the repulsion: F = Δm·g = ({=D:2}·10⁻³ kg)·10 = {=D/100:4} N.", "Die Zunahme kommt von der Abstoßung: F = Δm·g = ({=D:2}·10⁻³ kg)·10 = {=D/100:4} N."),
+            w("Q = F·r²/(k·q) = {=D/100:4} · ({=r/100:2})² / (9·10⁹ · {q}·10⁻⁹) = {Q}·10⁻⁹ C = {Q} nC.", "Q = F·r²/(k·q) = {=D/100:4} · ({=r/100:2})² / (9·10⁹ · {q}·10⁻⁹) = {Q}·10⁻⁹ C = {Q} nC.", "Q = F·r²/(k·q) = {=D/100:4} · ({=r/100:2})² / (9·10⁹ · {q}·10⁻⁹) = {Q}·10⁻⁹ C = {Q} nC.")]),
+        },
+        { // k2 eşit kollu terazi: asılı kürenin altına zıt yük konunca denge için sağ kefeye kütle ekleniyor → uzaklık
+          vars: { q: { values: [100, 150, 200] }, Q: { values: [100, 200, 300] }, r: { values: [2, 3, 4, 5] }, D: "0.009 * q * Q / (r * r)" },
+          where: [E2("D"), "D >= 1"],
+          answer: "r", decimals: 1, unit: "cm",
+          distractors: ["r * r", "r * sqrt(10)", "10 * r", "r * sqrt(2)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 200), xl = 90, xr = 250, yk = 40, y1 = 96, y2 = y1 + 14 * v.r;
+            s.add(f.line(170, yk, 170, 186, "ln thick"), f.line(140, 186, 200, 186), f.line(xl, yk, xr, yk, "ln thick"), f.circle(170, yk, 4),
+              f.line(xl, yk, xl, y1 - 10), f.yuk(xl, y1, "+", { r: 10, size: 11 }), et(f, xl - 16, y1, "+" + f.n(v.q) + " nC", "end"),
+              f.yuk(xl, y2, "−", { r: 10, size: 11 }), f.line(xl, y2 + 10, xl, 186, "ln thick"), f.line(xl - 14, 186, xl + 14, 186), et(f, xl - 16, y2, "−" + f.n(v.Q) + " nC", "end"),
+              f.dimV(xl + 24, y1, y2, "r = ?"),
+              f.line(xr, yk, xr - 26, 104), f.line(xr, yk, xr + 26, 104), f.line(xr - 30, 104, xr + 30, 104, "ln thick"),
+              f.rect(xr - 15, 82, 30, 22, "obj", 2), et(f, xr, 122, "Δm = " + f.n(v.D) + " g"));
+            return s;
+          },
+          text: X((w) => w("Eşit kollu bir terazinin sol koluna yalıtkan bir iple, +{q} nC yüklü küçük bir küre asılmıştır ve terazi yatay dengededir. Kürenin tam altına, yalıtkan ayak üzerinde −{Q} nC yüklü ikinci bir küre konunca terazinin yeniden yatay dengeye gelmesi için sağ kefeye {D} g eklemek gerekiyor. Kürelerin merkezleri arasındaki uzaklık r kaç cm'dir? " + KG(w),
+            "A small sphere carrying +{q} nC hangs from the left arm of an equal-arm balance on an insulating thread, and the balance is level. When a second sphere carrying −{Q} nC is placed on an insulating stand directly below it, {D} g must be added to the right pan to make the balance level again. What is the distance r between the centres of the spheres, in cm? " + KG(w),
+            "Am linken Arm einer gleicharmigen Balkenwaage hängt an einem isolierenden Faden eine kleine Kugel mit +{q} nC; die Waage steht waagerecht. Wird genau darunter auf einem isolierenden Fuß eine zweite Kugel mit −{Q} nC aufgestellt, muss man {D} g auf die rechte Schale legen, damit die Waage wieder waagerecht steht. Wie groß ist der Abstand r der Kugelmittelpunkte, in cm? " + KG(w))),
+          steps: X((w) => [
+            w("Kollar eşit olduğundan eklenen ağırlık çekim kuvvetine eşittir: F = Δm·g = {=D/1000:5}·10 = {=D/100:4} N.", "As the arms are equal, the added weight equals the attraction: F = Δm·g = {=D/1000:5}·10 = {=D/100:4} N.", "Da die Arme gleich lang sind, ist das zusätzliche Gewicht gleich der Anziehung: F = Δm·g = {=D/1000:5}·10 = {=D/100:4} N."),
+            w("r² = k·q·Q/F = 9·10⁹ · {q}·10⁻⁹ · {Q}·10⁻⁹ / {=D/100:4} = {=r*r/10000:4} m² → r = {=r/100:2} m = {r} cm.", "r² = k·q·Q/F = 9·10⁹ · {q}·10⁻⁹ · {Q}·10⁻⁹ / {=D/100:4} = {=r*r/10000:4} m² → r = {=r/100:2} m = {r} cm.", "r² = k·q·Q/F = 9·10⁹ · {q}·10⁻⁹ · {Q}·10⁻⁹ / {=D/100:4} = {=r*r/10000:4} m² → r = {=r/100:2} m = {r} cm.")]),
+        },
+        { // k3 hava rayı: kızak iple kuvvet sensörüne bağlı, sabit yük kızağı itiyor → kızağın yükü
+          vars: { q: { values: [1, 2, 3, 4] }, Q: { values: [2, 4, 5] }, r: { values: [20, 30] }, F: "90 * q * Q / (r * r)" },
+          where: [E2("F"), "F >= 0.2"],
+          answer: "q", decimals: 0, unit: "μC",
+          distractors: ["100 * q / r", "2 * q", "q * Q", "q + Q"],
+          figure: (v, f) => {
+            const s = f.svg(340, 150), yr = 104, xq = 300, xk = xq - 5 * v.r;
+            s.add(f.duvar(18, 40, 120), f.line(18, yr, 326, yr, "ln thick"), f.rect(24, 66, 34, 22, "obj", 3), et(f, 41, 56, f.n(v.F) + " N"),
+              f.line(58, 77, xk - 14, 77), f.rect(xk - 14, 68, 28, 34, "obj", 3), f.text(xk, 85, "+", { size: 12 }), et(f, xk, 56, "q = ?"),
+              f.yuk(xq, 85, "+", { r: 11, size: 11 }), f.line(xq, 96, xq, yr, "ln thick"), et(f, xq, 62, "+" + f.n(v.Q) + " μC"),
+              f.dimH(xk, xq, yr + 18, f.n(v.r) + " cm", true));
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz yatay bir hava rayındaki yüklü küçük bir kızak, yatay bir iple soldaki duvara bağlı bir kuvvet sensörüne bağlıdır. Rayın sağ ucunda +{Q} μC'luk yük sabittir ve kızağın merkezi bu yükten {r} cm uzaktadır. Kızak dururken sensör {F} N gösteriyor. Kızağın yükü q kaç μC'dur? " + K9(w),
+            "A small charged glider on a frictionless horizontal air track is tied by a horizontal string to a force sensor on the left wall. A +{Q} μC charge is fixed at the right end of the track, and the centre of the glider is {r} cm from it. With the glider at rest the sensor reads {F} N. What is the charge q of the glider, in μC? " + K9(w),
+            "Ein kleiner geladener Gleiter auf einer reibungsfreien waagerechten Luftkissenbahn ist mit einem waagerechten Faden an einen Kraftsensor an der linken Wand gebunden. Am rechten Ende der Bahn ist eine Ladung von +{Q} μC befestigt; der Mittelpunkt des Gleiters ist {r} cm davon entfernt. Bei ruhendem Gleiter zeigt der Sensor {F} N. Wie groß ist die Ladung q des Gleiters, in μC? " + K9(w))),
+          steps: X((w) => [
+            w("Kızak dengede: ipteki gerilme (sensörün okuduğu) itme kuvvetine eşittir, F = {F} N.", "The glider is in equilibrium: the string tension (the sensor reading) equals the repulsion, F = {F} N.", "Der Gleiter ist im Gleichgewicht: die Fadenkraft (Sensoranzeige) ist gleich der Abstoßung, F = {F} N."),
+            w("q = F·r²/(k·Q) = {F} · ({=r/100:2})² / (9·10⁹ · {Q}·10⁻⁶) = {q}·10⁻⁶ C = {q} μC.", "q = F·r²/(k·Q) = {F} · ({=r/100:2})² / (9·10⁹ · {Q}·10⁻⁶) = {q}·10⁻⁶ C = {q} μC.", "q = F·r²/(k·Q) = {F} · ({=r/100:2})² / (9·10⁹ · {Q}·10⁻⁶) = {q}·10⁻⁶ C = {q} μC.")]),
+        },
+        { // k4 ince yalıtkan duvarın iki yanı: çekim kuvveti bloğu duvara bastırıyor, sürtünme ağırlığı tutuyor → en küçük yük
+          vars: { Q: { values: [100, 150, 200, 250, 300] }, q: { values: [100, 200] }, mu: { values: [0.4, 0.5, 0.6] }, r: { values: [2, 3] }, m: "0.009 * mu * q * Q / (r * r)" },
+          where: [E1("m"), "m >= 5", "m <= 120"],
+          answer: "Q", decimals: 0, unit: "nC",
+          distractors: ["Q * mu * mu", "Q * mu", "Q / r", "Q / 10"],
+          figure: (v, f) => {
+            const s = f.svg(340, 180), xw = 170, yc = 100, xb = xw - 16, xq = xb + 20 * v.r;
+            s.add(f.rect(xw, 56, 8, 110, "obj"), f.ground(110, 260, 166), f.rect(xb - 16, yc - 14, 32, 28, "obj", 2), f.text(xb, yc, "−", { size: 12 }),
+              et(f, xb - 22, yc - 22, "−" + f.n(v.q) + " nC, " + f.n(v.m) + " g", "end"), et(f, xb - 22, yc + 22, "μ_s = " + f.n(v.mu), "end"),
+              f.yuk(xq, yc, "+", { r: 11, size: 11 }), f.line(xq, yc + 11, xq, 166, "ln thick"), et(f, xq + 16, yc - 20, "Q = ?", "start"),
+              f.dimH(xb, xq, 36, f.n(v.r) + " cm"));
+            return s;
+          },
+          text: X((w) => w("İnce, düşey ve yalıtkan bir plastik levhanın sol yüzüne {m} g kütleli, −{q} nC yüklü küçük bir blok tutuluyor. Levhanın arkasında, merkezi bloğun merkezinden {r} cm uzakta olacak biçimde pozitif yüklü bir küre sabitlenip blok bırakılıyor. Blok ile levha arasındaki statik sürtünme katsayısı μ<sub>s</sub> = {mu} olarak veriliyor. Bloğun kaymadan kalabilmesi için kürenin yükü Q en az kaç nC olmalıdır? " + KG(w),
+            "A small block of mass {m} g with charge −{q} nC is held against the left face of a thin, vertical, insulating plastic sheet. Behind the sheet a positively charged sphere is fixed so that its centre is {r} cm from the centre of the block, and the block is released. The coefficient of static friction between block and sheet is {mu}. What is the smallest charge Q of the sphere, in nC, for which the block does not slide? " + KG(w),
+            "Ein kleiner Klotz der Masse {m} g mit der Ladung −{q} nC wird an die linke Seite einer dünnen, senkrechten, isolierenden Kunststoffplatte gehalten. Hinter der Platte wird eine positiv geladene Kugel so befestigt, dass ihr Mittelpunkt {r} cm vom Mittelpunkt des Klotzes entfernt ist; dann wird der Klotz losgelassen. Die Haftreibungszahl zwischen Klotz und Platte ist {mu}. Wie groß muss die Ladung Q der Kugel mindestens sein, damit der Klotz nicht rutscht, in nC? " + KG(w))),
+          steps: X((w) => [
+            w("Çekim kuvveti bloğu levhaya bastırır: N = F. Kaymama sınırında μ<sub>s</sub>·F = m·g → F = {=m/100:3} / {mu} = {=m/(100*mu):4} N.", "The attraction presses the block onto the sheet: N = F. At the limit of slipping μ<sub>s</sub>·F = m·g → F = {=m/100:3} / {mu} = {=m/(100*mu):4} N.", "Die Anziehung drückt den Klotz an die Platte: N = F. An der Rutschgrenze gilt μ<sub>s</sub>·F = m·g → F = {=m/100:3} / {mu} = {=m/(100*mu):4} N."),
+            w("Q = F·r²/(k·q) = {=m/(100*mu):4} · ({=r/100:2})² / (9·10⁹ · {q}·10⁻⁹) = {Q}·10⁻⁹ C = {Q} nC.", "Q = F·r²/(k·q) = {=m/(100*mu):4} · ({=r/100:2})² / (9·10⁹ · {q}·10⁻⁹) = {Q}·10⁻⁹ C = {Q} nC.", "Q = F·r²/(k·q) = {=m/(100*mu):4} · ({=r/100:2})² / (9·10⁹ · {q}·10⁻⁹) = {Q}·10⁻⁹ C = {Q} nC.")]),
+        },
+        { // k5 makaralı düzenek: masadaki yüklü bloğu asılı kütle çekiyor, zıt yüklü küre tutuyor → asılı kütle
+          vars: { q: { values: [100, 200, 300] }, Q: { values: [100, 150, 200] }, r: { values: [2, 3, 5] } },
+          where: [E1("0.009 * q * Q / (r * r)"), "0.009 * q * Q / (r * r) >= 3"],
+          answer: "0.009 * q * Q / (r * r)", decimals: 1, unit: "g",
+          distractors: ["0.09 * q * Q / (r * r)", "0.0045 * q * Q / (r * r)", "0.009 * q * Q / r", "0.018 * q * Q / (r * r)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 180), yt = 92, xb = 200, xq = xb - 20 * v.r, xp = 272;
+            s.add(f.ground(20, xp - 6, yt), f.rect(xb - 16, yt - 26, 32, 26, "obj", 2), f.text(xb, yt - 13, "+", { size: 12 }),
+              et(f, xb, yt - 38, "+" + f.n(v.q) + " nC"),
+              f.yuk(xq, yt - 15, "−", { r: 10, size: 11 }), f.line(xq, yt - 5, xq, yt, "ln thick"), et(f, xq, yt - 34, "−" + f.n(v.Q) + " nC"),
+              f.line(xb + 16, yt - 13, xp, yt - 13), f.makara(xp, yt - 3, 10), f.line(xp + 10, yt - 3, xp + 10, 136),
+              f.rect(xp - 4, 136, 28, 26, "obj", 2), et(f, xp + 10, 174, "m = ?"),
+              f.dimH(xq, xb, yt + 18, f.n(v.r) + " cm", true));
+            return s;
+          },
+          text: X((w) => w("Sürtünmesiz yatay bir masadaki +{q} nC yüklü küçük blok, masanın kenarındaki hafif ve sürtünmesiz bir makaradan geçen iple asılı bir cisme bağlıdır. Bloğun solunda, masaya yalıtkan ayakla sabitlenmiş −{Q} nC yüklü küçük bir küre vardır. Merkezler arası uzaklık {r} cm iken sistem hareketsiz kalıyor. Asılı cismin kütlesi kaç g'dır? " + KG(w),
+            "A small block carrying +{q} nC on a frictionless horizontal table is tied to a hanging object by a string over a light, frictionless pulley at the edge of the table. To the left of the block a small sphere carrying −{Q} nC is fixed to the table on an insulating stand. With the centres {r} cm apart the system stays at rest. What is the mass of the hanging object, in g? " + KG(w),
+            "Ein kleiner Klotz mit +{q} nC auf einem reibungsfreien waagerechten Tisch ist über eine leichte, reibungsfreie Rolle an der Tischkante mit einem hängenden Körper verbunden. Links vom Klotz ist auf einem isolierenden Fuß eine kleine Kugel mit −{Q} nC am Tisch befestigt. Bei {r} cm Mittelpunktsabstand bleibt das System in Ruhe. Wie groß ist die Masse des hängenden Körpers, in g? " + KG(w))),
+          steps: X((w) => [
+            w("Çekim kuvveti: F = k·q·Q/r² = 9·10⁹ · {q}·10⁻⁹ · {Q}·10⁻⁹ / ({=r/100:2})² = {=0.00009*q*Q/(r*r):5} N.", "Attraction: F = k·q·Q/r² = 9·10⁹ · {q}·10⁻⁹ · {Q}·10⁻⁹ / ({=r/100:2})² = {=0.00009*q*Q/(r*r):5} N.", "Anziehung: F = k·q·Q/r² = 9·10⁹ · {q}·10⁻⁹ · {Q}·10⁻⁹ / ({=r/100:2})² = {=0.00009*q*Q/(r*r):5} N."),
+            w("Sistem dengede: ipteki gerilme hem F'ye hem asılı cismin ağırlığına eşit, m·g = F → m = {=0.00009*q*Q/(r*r):5} / 10 kg = {=0.009*q*Q/(r*r):1} g.", "The system is in equilibrium: the tension equals both F and the weight of the hanging object, m·g = F → m = {=0.00009*q*Q/(r*r):5} / 10 kg = {=0.009*q*Q/(r*r):1} g.", "Das System ist im Gleichgewicht: die Fadenkraft ist gleich F und gleich der Gewichtskraft des hängenden Körpers, m·g = F → m = {=0.00009*q*Q/(r*r):5} / 10 kg = {=0.009*q*Q/(r*r):1} g.")]),
+        },
+      ],
+    });
+  }
 })();

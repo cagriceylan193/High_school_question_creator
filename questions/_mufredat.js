@@ -1214,4 +1214,5 @@ QB.curriculum({
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
   // --- questions/fizik-elektrostatik-aile49.js (iskelet) ---
   "fiz11-elektrostatik-dokunma-kuvvet-orta": 11,  // FİZ.11.2.1 Coulomb kuvveti (dokunma/telle yük paylaşımı, Faraday kafesi FİZ.11.2.3)
+  "fiz11-elektrostatik-kuvvet-olcum-orta": 11,  // FİZ.11.2.1 Coulomb kuvveti (ölçüm düzeneklerinden ters soru)
 });
