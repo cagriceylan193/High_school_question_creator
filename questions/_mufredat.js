@@ -1212,4 +1212,6 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- questions/fizik-atis-aile51.js (iskelet) ---
+  "yazili-atis-yatay-hedef-hizi": 11,  // FİZ.11.1.3 iki boyutta hareket (yatay atış, ters soru: atış hızı)
 });
