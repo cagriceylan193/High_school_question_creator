@@ -61,5 +61,34 @@ S["fiz9-kaldirma-ek-yuk-tam-batma-kolay"] = (s) => {
   if (k === 4) return 1000 * (s.A * s.H) - s.m;                                 // kg
   return (900 * s.V * 1e-6 - s.m / 1000) * 1000;                                // g
 };
+// ---- optik ----
+S["fiz10-optik-isik-sure-mesafe-kolay"] = (s) => {
+  const c = 3e8, k = s.kurgu;
+  if (k === 1) return (s.d * 1e10) / c;                    // s
+  if (k === 2) return (2 * s.d * 1e8) / c;                 // s (gidiş-dönüş)
+  if (k === 3) { const v = c / 1.5; return ((s.L * 1e3) / v) * 1e3; } // ms
+  if (k === 4) return ((s.h * 1e3) / c) * 1e3;             // ms
+  return (c * s.t) / 4e7;                                  // tur
+};
+
+S["fiz10-optik-golge-nokta-kaynak-kolay"] = (s) => {
+  const k = s.kurgu;
+  // ışın doğrultusu: kaynaktan perdeye kadar boyut orantılı büyür (benzer üçgen); kenarlar ayrı ayrı izlenir
+  const buyut = (yarim, a, D) => 2 * (yarim * (D / a));
+  if (k === 1) return buyut(s.d / 2, s.a, s.D);
+  if (k === 2) return buyut(s.h / 2, s.a, s.D);
+  if (k === 3) return buyut(s.h / 2, s.a, s.D);
+  if (k === 4) return buyut(s.l / 2, s.a, s.D);
+  const kenar = buyut(s.e / 2, s.a, s.D); return kenar * kenar;
+};
+
+S["fiz10-optik-mercek-guc-diyoptri-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return 1 / (s.f / 100);                      // D
+  if (k === 2) return 1 / (-s.f / 100);                     // D (ıraksak)
+  if (k === 3) return (1 / s.P) * 100;                      // cm
+  if (k === 4) return 1 / (s.f1 / 100) + 1 / (s.f2 / 100);  // D
+  return (1 / s.P) * 100;                                   // cm (büyüklük)
+};
 
 module.exports = S;
