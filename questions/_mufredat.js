@@ -1215,4 +1215,5 @@ QB.curriculum({
   // --- questions/fizik-atis-aile51.js (iskelet) ---
   "yazili-atis-yatay-hedef-hizi": 11,  // FİZ.11.1.3 iki boyutta hareket (yatay atış, ters soru: atış hızı)
   "yazili-atis-egik-olcumden-hiz": 11,  // FİZ.11.1.3 iki boyutta hareket (eğik atış, ölçülen menzil/süre/yükseklikten ilk hız)
+  "yazili-atis-engel-ustunden": 11,  // FİZ.11.1.3 iki boyutta hareket (eğik/yatay atış, engelin üstünden geçme)
 });

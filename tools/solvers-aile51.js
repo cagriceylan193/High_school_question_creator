@@ -43,4 +43,20 @@ S["yazili-atis-egik-olcumden-hiz"] = { parts: {
   2: (s) => egikUc(olcumV0(s), s.sn, s.c, s.g).vmin,
 } };
 
+// engel: genel atış adım adım (vx, vy, y0); d hizasındaki yükseklik ve yere iniş x'i
+function genelUc(s) {
+  let x = 0, y = s.y0, vy = s.vy, t = 0, yd = NaN; const dt = 1e-5;
+  while (true) {
+    const xn = x + s.vx * dt, yn = y + vy * dt - 0.5 * s.g * dt * dt;
+    if (isNaN(yd) && xn >= s.d) { const k = (s.d - x) / (xn - x); yd = y + (yn - y) * k; var td = t + dt * k; }
+    if (yn < 0 && t > 0) { const k = y / (y - yn); return { td, yd, xL: x + (xn - x) * k }; }
+    x = xn; y = yn; vy -= s.g * dt; t += dt;
+  }
+}
+S["yazili-atis-engel-ustunden"] = { parts: {
+  0: (s) => genelUc(s).td,
+  1: (s) => genelUc(s).yd - s.H,
+  2: (s) => genelUc(s).xL - s.d,
+} };
+
 module.exports = S;

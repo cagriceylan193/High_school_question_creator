@@ -207,4 +207,89 @@
       },
     ],
   });
+
+  // ================= 3) engelin üstünden geçen atış (zor: yatay adım + düşey adım + iniş) =================
+  // genel atış yolu ölçekli: (x0, yb) zemin, s px/m; o {y0, vx, vy, g}; döndürür {g: svg parçası, xL (m)}
+  const yolGenel = (f, x0, yb, s, o) => {
+    const T = (o.vy + Math.sqrt(o.vy * o.vy + 2 * o.g * o.y0)) / o.g, p = [];
+    for (let i = 0; i <= 80; i++) { const t = T * i / 80; p.push([x0 + s * o.vx * t, yb - s * (o.y0 + o.vy * t - o.g * t * t / 2)]); }
+    return { g: f.polyline(p, "plot") + f.dot(x0, yb - s * o.y0, 3), xL: o.vx * T };
+  };
+  const T1 = "d / vx", DY = "y0 + vy * d / vx - g / 2 * (d / vx) ^ 2 - H", XB = "vx * (vy + sqrt(vy ^ 2 + 2 * g * y0)) / g - d";
+  function engelFig(f, v, tur) {
+    const T = (v.vy + Math.sqrt(v.vy * v.vy + 2 * v.g * v.y0)) / v.g, xL = v.vx * T, ym = v.y0 + v.vy * v.vy / (2 * v.g);
+    const s = Math.min(236 / xL, 118 / ym), x0 = tur === "sur" ? 84 : 70, yb = s * ym + 40, ys = yb - s * v.y0, xo = x0 + s * v.d, Hp = s * v.H;
+    const fig = f.svg(340, yb + 40), yol = yolGenel(f, x0, yb, s, v);
+    fig.add(f.zemin(tur === "golf" || tur === "futbol" ? "cimen" : "plain", 14, 330, yb));
+    if (tur === "futbol") fig.add(f.kisi(xo - 6, yb, Hp, -1), f.kisi(xo + 2, yb, Hp, -1), f.circle(x0, yb - 4, 4));
+    if (tur === "tenis") fig.add(f.kisi(x0 - 0.35 * s * v.y0 / 0.68, yb, s * v.y0 / 0.68, 1), f.kisi(xo + 0.35 * 1.8 * s, yb, 1.8 * s, -1), f.line(xo, yb - 0.68 * 1.8 * s, xo, yb - Hp + 12, "ln thick"), f.circle(xo, yb - Hp + 6, 6, "obj"));
+    if (tur === "golf") fig.add(f.line(xo, yb, xo, yb - Hp * 0.5, "ln thick"), f.circle(xo, yb - Hp * 0.72, Hp * 0.28, "obj"));
+    if (tur === "itfaiye") fig.add(f.line(x0 - 4, yb, x0 - 4, ys + 4, "ln thick"), f.rect(x0 - 9, ys - 3, 12, 6, "obj"), f.rect(xo, yb - Hp, 0.4 * s, Hp, "obj"));
+    if (tur === "sur") fig.add(f.rect(x0 - 40, ys, 40, s * v.y0, "obj"), f.rect(x0 - 40, ys - 8, 10, 8, "obj"), f.rect(x0 - 20, ys - 8, 10, 8, "obj"), f.rect(xo, yb - Hp, 1.5 * s, Hp, "obj"));
+    fig.add(yol.g);
+    // ilk hız oku (yola teğet, biraz üstünde) ve açı
+    const a = Math.atan2(v.vy, v.vx), c = Math.cos(a), sn = Math.sin(a);
+    fig.add(f.arrow(x0 - 16 * sn - 6 * c, ys - 16 * c + 6 * sn, x0 - 16 * sn + 34 * c, ys - 16 * c - 34 * sn, "acc", 8),
+      f.text(x0 - 26 * sn + 22 * c, ys - 26 * c - 22 * sn - (v.vy ? 0 : 4), "v₀", { a: v.vy ? "end" : "middle", cls: "b", halo: true }));
+    if (v.vy) fig.add(f.path(`M ${x0 + 24} ${ys} A 24 24 0 0 0 ${(x0 + 24 * c).toFixed(1)} ${(ys - 24 * sn).toFixed(1)}`, "thin"), f.text(x0 + 30, ys - 9, v.th + "°", { a: "start", cls: "mut", halo: true }));
+    const xr = xo + (tur === "tenis" ? 0.49 * 1.8 * s : tur === "sur" ? 1.5 * s : tur === "itfaiye" ? 0.4 * s : tur === "golf" ? Hp * 0.28 : 0);
+    fig.add(f.dimV(xr + 14, yb - Hp, yb, nf(f, v.H) + " m", false, true), f.dimH(x0, xo, yb + 20, nf(f, v.d) + " m", true, true));
+    if (v.y0 > 0) fig.add(f.dimV(x0 - (tur === "sur" ? 52 : 26), ys, yb, nf(f, v.y0) + " m", true, true));
+    return fig;
+  }
+  QB.add({
+    id: "yazili-atis-engel-ustunden", subject: "fizik", topic: "atis", grade: 11, level: 3,
+    aile: "aile51-atis-engel", type: "yazili", skills: ["hesap", "gerekce"],
+    parts: [
+      { kind: "number", points: 2, unit: "s", answer: T1, decimals: 2,
+        text: L3("Cismin, atıldığı andan engelin bulunduğu düşey hizaya gelinceye kadar geçen süreyi bulunuz.", "Find the time from the launch until the object reaches the vertical line of the obstacle.", "Bestimme die Zeit vom Abwurf, bis der Körper die senkrechte Linie des Hindernisses erreicht."),
+        partial: [{ points: 1, text: L3("Yatay hareketin düzgün olduğunu kullanır: d = v₀ₓ·t.", "Uses uniform horizontal motion: d = v₀ₓ·t.", "Nutzt die gleichförmige horizontale Bewegung: d = v₀ₓ·t.") }],
+        solution: L3("1. adım (yatay): v₀ₓ = {=vx:2} m/s sabit; t₁ = d / v₀ₓ = {d} / {=vx:2} = {=" + T1 + ":3} s", "Step 1 (horizontal): v₀ₓ = {=vx:2} m/s is constant; t₁ = d / v₀ₓ = {d} / {=vx:2} = {=" + T1 + ":3} s", "Schritt 1 (horizontal): v₀ₓ = {=vx:2} m/s ist konstant; t₁ = d / v₀ₓ = {d} / {=vx:2} = {=" + T1 + ":3} s") },
+      { kind: "number", points: 3, unit: "m", answer: DY, decimals: 2,
+        text: L3("Cisim engelin üst ucunun kaç metre üstünden geçer?", "How many metres above the top of the obstacle does the object pass?", "Wie viele Meter über der Oberkante des Hindernisses fliegt der Körper vorbei?"),
+        partial: [{ points: 1, text: L3("t₁ anındaki yüksekliği düşey konum denklemiyle bulur: y = y₀ + v₀ᵧ·t − ½·g·t².", "Finds the height at t₁ with the vertical position equation: y = y₀ + v₀ᵧ·t − ½·g·t².", "Bestimmt die Höhe zur Zeit t₁ mit der Gleichung y = y₀ + v₀ᵧ·t − ½·g·t².") }, { points: 1, text: L3("Engelin yüksekliğini çıkarır.", "Subtracts the height of the obstacle.", "Zieht die Höhe des Hindernisses ab.") }],
+        solution: L3("2. adım (düşey): y = y₀ + v₀ᵧ·t₁ − ½·g·t₁² = {y0} + {=vy:2}·{=" + T1 + ":3} − ½·{g}·{=" + T1 + ":3}² = {=" + DY + "+H:2} m; Δy = y − H = {=" + DY + "+H:2} − {H} = {=" + DY + ":2} m", "Step 2 (vertical): y = y₀ + v₀ᵧ·t₁ − ½·g·t₁² = {y0} + {=vy:2}·{=" + T1 + ":3} − ½·{g}·{=" + T1 + ":3}² = {=" + DY + "+H:2} m; Δy = y − H = {=" + DY + "+H:2} − {H} = {=" + DY + ":2} m", "Schritt 2 (vertikal): y = y₀ + v₀ᵧ·t₁ − ½·g·t₁² = {y0} + {=vy:2}·{=" + T1 + ":3} − ½·{g}·{=" + T1 + ":3}² = {=" + DY + "+H:2} m; Δy = y − H = {=" + DY + "+H:2} − {H} = {=" + DY + ":2} m") },
+      { kind: "number", points: 3, unit: "m", answer: XB, decimals: 2,
+        text: L3("Cisim yere, engelin bulunduğu hizadan yatay olarak kaç metre ileride çarpar?", "How many metres horizontally beyond the line of the obstacle does the object hit the ground?", "Wie viele Meter horizontal hinter der Linie des Hindernisses schlägt der Körper auf dem Boden auf?"),
+        partial: [{ points: 1, text: L3("Uçuş süresini 0 = y₀ + v₀ᵧ·T − ½·g·T² denkleminden bulur.", "Finds the flight time from 0 = y₀ + v₀ᵧ·T − ½·g·T².", "Bestimmt die Flugzeit aus 0 = y₀ + v₀ᵧ·T − ½·g·T².") }, { points: 1, text: L3("Toplam yatay yoldan d'yi çıkarır.", "Subtracts d from the total horizontal distance.", "Zieht d von der gesamten horizontalen Strecke ab.") }],
+        solution: L3("T = [v₀ᵧ + √(v₀ᵧ² + 2·g·y₀)] / g = {=(vy+sqrt(vy^2+2*g*y0))/g:3} s; x = v₀ₓ·T = {=vx*(vy+sqrt(vy^2+2*g*y0))/g:2} m; engelden uzaklık = x − d = {=" + XB + ":2} m", "T = [v₀ᵧ + √(v₀ᵧ² + 2·g·y₀)] / g = {=(vy+sqrt(vy^2+2*g*y0))/g:3} s; x = v₀ₓ·T = {=vx*(vy+sqrt(vy^2+2*g*y0))/g:2} m; distance beyond the obstacle = x − d = {=" + XB + ":2} m", "T = [v₀ᵧ + √(v₀ᵧ² + 2·g·y₀)] / g = {=(vy+sqrt(vy^2+2*g*y0))/g:3} s; x = v₀ₓ·T = {=vx*(vy+sqrt(vy^2+2*g*y0))/g:2} m; Abstand hinter dem Hindernis = x − d = {=" + XB + ":2} m") },
+      { kind: "text",
+        text: L3("Cisim engelin üstünden geçerken yükselmekte midir, alçalmakta mıdır? Engele varış süresini tepe noktasına çıkış süresiyle karşılaştırarak gerekçelendiriniz.", "Is the object rising or falling as it passes over the obstacle? Justify by comparing the time to reach the obstacle with the time to reach the top of the trajectory.", "Steigt oder fällt der Körper, wenn er über das Hindernis fliegt? Begründe, indem du die Zeit bis zum Hindernis mit der Steigzeit bis zum Gipfelpunkt vergleichst."),
+        model: L3("Tepe noktasına çıkış süresi t<sub>tepe</sub> = v₀ᵧ / g = {=vy/g:3} s'dir. Engele varış süresi t₁ = {=" + T1 + ":3} s{if:d / vx < vy / g| bundan küçük olduğundan cisim henüz tepe noktasına ulaşmamıştır; engelin üstünden geçerken yükselmektedir (düşey hızı yukarı yönde, {=vy-g*d/vx:2} m/s).| bundan büyük olduğundan cisim tepe noktasını geçmiştir; engelin üstünden geçerken alçalmaktadır (düşey hızı aşağı yönde, {=g*d/vx-vy:2} m/s).}",
+          "The time to reach the top is t<sub>top</sub> = v₀ᵧ / g = {=vy/g:3} s. The time to reach the obstacle is t₁ = {=" + T1 + ":3} s{if:d / vx < vy / g|, which is smaller, so the object has not yet reached the top; it is rising as it passes over the obstacle (vertical velocity upwards, {=vy-g*d/vx:2} m/s).|, which is larger, so the object has passed the top; it is falling as it passes over the obstacle (vertical velocity downwards, {=g*d/vx-vy:2} m/s).}",
+          "Die Steigzeit bis zum Gipfel beträgt t<sub>Gipfel</sub> = v₀ᵧ / g = {=vy/g:3} s. Die Zeit bis zum Hindernis ist t₁ = {=" + T1 + ":3} s{if:d / vx < vy / g|, also kleiner; der Körper hat den Gipfel noch nicht erreicht und steigt über dem Hindernis (vertikale Geschwindigkeit nach oben, {=vy-g*d/vx:2} m/s).|, also größer; der Körper hat den Gipfel überschritten und fällt über dem Hindernis (vertikale Geschwindigkeit nach unten, {=g*d/vx-vy:2} m/s).}"),
+        rubric: [
+          { points: 1, text: L3("Tepe noktasına çıkış süresini (v₀ᵧ / g) doğru hesaplar.", "Computes the rise time (v₀ᵧ / g) correctly.", "Berechnet die Steigzeit (v₀ᵧ / g) richtig.") },
+          { points: 1, text: L3("t₁ ile karşılaştırarak yükselme ya da alçalmayı doğru belirler.", "Compares with t₁ and correctly states rising or falling.", "Vergleicht mit t₁ und gibt Steigen oder Fallen richtig an.") },
+          { points: 1, text: L3("Düşey hızın yönünü ya da işaretini gerekçe olarak kullanır.", "Uses the direction or sign of the vertical velocity as justification.", "Nutzt Richtung oder Vorzeichen der vertikalen Geschwindigkeit als Begründung.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 futbol serbest vuruşu: yerden 37°, oyuncu barajının üstünden
+        vars: { th: 37, g: 10, y0: 0, v0: { values: [15, 20] }, vx: "0.8 * v0", vy: "0.6 * v0", d: { values: [9, 10] }, H: 1.8 },
+        figure: (v, f) => engelFig(f, v, "futbol"),
+        text: X((w) => w("Serbest vuruşta futbolcu, yerdeki topa yatayla 37° açı yapan {v0} m/s büyüklüğünde hız kazandırıyor. Toptan yatay olarak {d} m uzakta, boyları {H} m olan oyunculardan oluşan bir baraj vardır. Topu noktasal kabul edip hava direncini önemsemeyerek, g = {g} m/s², sin 37° = 0,6 ve cos 37° = 0,8 alarak aşağıdaki soruları cevaplayınız.", "At a free kick a footballer gives the ball on the ground a velocity of {v0} m/s at 37° to the horizontal. A wall of players {H} m tall stands {d} m horizontally from the ball. Treating the ball as a point, ignoring air resistance and taking g = {g} m/s², sin 37° = 0.6 and cos 37° = 0.8, answer the following questions.", "Beim Freistoß gibt ein Fußballer dem am Boden liegenden Ball eine Geschwindigkeit von {v0} m/s unter 37° zur Waagerechten. {d} m horizontal vom Ball entfernt steht eine Mauer aus {H} m großen Spielern. Betrachte den Ball als punktförmig und beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s², sin 37° = 0,6 und cos 37° = 0,8."))
+      },
+      { // k2 tenis lobu: raket yerden 1 m yüksekte, 53°, file önündeki rakibin raketinin üstünden
+        vars: { th: 53, g: 10, y0: 1, v0: { values: [10, 12.5] }, vx: "0.6 * v0", vy: "0.8 * v0", d: { values: [4, 5] }, H: 2.8 },
+        figure: (v, f) => engelFig(f, v, "tenis"),
+        text: X((w) => w("Bir tenisçi, topa yerden {y0} m yükseklikte vurarak yatayla 53° açı yapan {v0} m/s büyüklüğünde hız kazandırıyor (lob vuruşu). Yatay olarak {d} m ileride, raketini yukarı uzatmış rakibin raketinin üst ucu yerden {H} m yüksektedir. Topu noktasal kabul edip hava direncini önemsemeyerek, g = {g} m/s², sin 53° = 0,8 ve cos 53° = 0,6 alarak aşağıdaki soruları cevaplayınız.", "A tennis player hits the ball {y0} m above the ground, giving it a velocity of {v0} m/s at 53° to the horizontal (a lob). {d} m ahead horizontally, the top of the raised racket of the opponent is {H} m above the ground. Treating the ball as a point, ignoring air resistance and taking g = {g} m/s², sin 53° = 0.8 and cos 53° = 0.6, answer the following questions.", "Eine Tennisspielerin trifft den Ball {y0} m über dem Boden und gibt ihm eine Geschwindigkeit von {v0} m/s unter 53° zur Waagerechten (Lob). {d} m horizontal entfernt ist die Oberkante des hochgestreckten Schlägers der Gegnerin {H} m über dem Boden. Betrachte den Ball als punktförmig und beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s², sin 53° = 0,8 und cos 53° = 0,6."))
+      },
+      { // k3 golf: yerden 37°, ağacın tepesinin üstünden
+        vars: { th: 37, g: 10, y0: 0, v0: { values: [25, 30] }, vx: "0.8 * v0", vy: "0.6 * v0", d: { values: [35, 45] }, H: 8 },
+        figure: (v, f) => engelFig(f, v, "golf"),
+        text: X((w) => w("Bir golfçü, çimdeki topa yatayla 37° açı yapan {v0} m/s büyüklüğünde hız kazandırıyor. Yatay olarak {d} m ileride boyu {H} m olan bir ağaç vardır (ağacın tepesi bu hizadadır). Topu noktasal kabul edip hava direncini önemsemeyerek, g = {g} m/s², sin 37° = 0,6 ve cos 37° = 0,8 alarak aşağıdaki soruları cevaplayınız.", "A golfer gives the ball on the grass a velocity of {v0} m/s at 37° to the horizontal. {d} m ahead horizontally there is a tree {H} m tall (its top is on this line). Treating the ball as a point, ignoring air resistance and taking g = {g} m/s², sin 37° = 0.6 and cos 37° = 0.8, answer the following questions.", "Ein Golfer gibt dem Ball auf dem Rasen eine Geschwindigkeit von {v0} m/s unter 37° zur Waagerechten. {d} m horizontal entfernt steht ein {H} m hoher Baum (seine Spitze liegt auf dieser Linie). Betrachte den Ball als punktförmig und beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s², sin 37° = 0,6 und cos 37° = 0,8."))
+      },
+      { // k4 itfaiye: yerden 1,5 m'deki hortum ucundan 53°, bahçe duvarının üstünden
+        vars: { th: 53, g: 10, y0: 1.5, v0: { values: [15, 20] }, vx: "0.6 * v0", vy: "0.8 * v0", d: { values: [6, 9] }, H: 4 },
+        figure: (v, f) => engelFig(f, v, "itfaiye"),
+        text: X((w) => w("Bir itfaiyeci, yerden {y0} m yükseklikte tuttuğu hortumun ucundan suyu yatayla 53° açı yapan {v0} m/s büyüklüğünde hızla püskürtüyor. Hortum ucundan yatay olarak {d} m ileride yüksekliği {H} m olan ince bir duvar vardır. Hava direncini önemsemeyip g = {g} m/s², sin 53° = 0,8 ve cos 53° = 0,6 alarak suyun bir damlası için aşağıdaki soruları cevaplayınız (duvarın arkasındaki zemin de aynı seviyededir).", "A firefighter sprays water from the end of a hose held {y0} m above the ground with a velocity of {v0} m/s at 53° to the horizontal. {d} m ahead of the hose end horizontally there is a thin wall {H} m high. Ignoring air resistance and taking g = {g} m/s², sin 53° = 0.8 and cos 53° = 0.6, answer the following questions for a drop of water (the ground behind the wall is at the same level).", "Ein Feuerwehrmann spritzt Wasser aus einem Schlauchende, das er {y0} m über dem Boden hält, mit {v0} m/s unter 53° zur Waagerechten. {d} m horizontal vor dem Schlauchende steht eine dünne, {H} m hohe Mauer. Beantworte die folgenden Fragen für einen Wassertropfen ohne Luftwiderstand und mit g = {g} m/s², sin 53° = 0,8 und cos 53° = 0,6 (der Boden hinter der Mauer liegt auf derselben Höhe)."))
+      },
+      { // k5 kale burcundan yatay atış: dış surun üstünden hendeğin ötesine
+        vars: { th: 0, g: 10, y0: 20, v0: { values: [12, 15] }, vx: "v0", vy: 0, d: 12, H: 6 },
+        figure: (v, f) => engelFig(f, v, "sur"),
+        text: X((w) => w("Bir kale burcunun yerden {y0} m yükseklikteki tepesinden bir taş yatay doğrultuda {v0} m/s hızla atılıyor. Burcun önünde, ondan yatay olarak {d} m uzakta yüksekliği {H} m olan dış sur vardır; surun ötesindeki zemin de aynı seviyededir. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız (sur kalınlığını önemsemeyiniz).", "A stone is thrown horizontally at {v0} m/s from the top of a castle tower {y0} m above the ground. In front of the tower, {d} m away horizontally, stands the outer wall, {H} m high; the ground beyond the wall is at the same level. Ignoring air resistance and taking g = {g} m/s², answer the following questions (neglect the thickness of the wall).", "Von der Spitze eines Burgturms {y0} m über dem Boden wird ein Stein mit {v0} m/s waagerecht geworfen. Vor dem Turm steht horizontal {d} m entfernt die {H} m hohe Außenmauer; der Boden hinter der Mauer liegt auf derselben Höhe. Beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s² (die Dicke der Mauer wird vernachlässigt)."))
+      },
+    ],
+  });
 })();
