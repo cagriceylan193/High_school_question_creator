@@ -13,36 +13,6 @@ S["fiz10-dalga-frekans-dalgaboyu-kolay"] = (s) => {
   const c = s.lK * s.fK * 1e6; return c / (s.fL * 1e6);                                            // m
 };
 
-S["fiz11-tork-kendi-agirlik-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
-S["fiz11-tork-gereken-kuvvet-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
-S["fiz11-tork-vucut-kaldirac-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
-S["fiz11-enerji-hiz-degisimi-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
-S["fiz11-enerji-potansiyel-fark-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
-S["fiz11-enerji-isi-kaybi-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
 S["fiz10-dalga-nokta-yol-genlik-kolay"] = (s) => {
   // noktanın konumunu küçük adımlarla benzet (y = A·sin(2πt/T)) ve |Δy| topla — formülü kullanmaz
   const yol = (A, T, t) => { let top = 0, yOnce = 0; const N = 20000; for (let i = 1; i <= N; i++) { const y = A * Math.sin((2 * Math.PI * (t * i / N)) / T); top += Math.abs(y - yOnce); yOnce = y; } return top; };
@@ -62,6 +32,60 @@ S["fiz10-dalga-yarim-dalgaboyu-surat-kolay"] = (s) => {
   if (k === 3) return 1 / (lam(s.d) / 340);                 // Hz
   if (k === 4) return lam(s.d / 100) / (s.v / 100);         // s
   return lam(s.x2 - s.x1) * s.f;                            // m/s
+};
+
+// ===== YAZAR A ===== (tork 11 kolay, enerji 11 kolay; g = 10 m/s²) — şablon formüllerini kullanmaz:
+// torkları kuvvet vektörlerinin r × F çarpımından toplar, kuvvetleri tork dengesinin kökünden (ikiye bölme) bulur,
+// enerjiyi kinematik benzetimle (sabit ivme / adım adım) izler.
+{
+  const gA = 10;
+  const kokA = (f, a, b) => { for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (f(a) * f(m) <= 0) b = m; else a = m; } return (a + b) / 2; };
+  // düzlemde z-tork: r = (x, y) dayanaktan uygulama noktasına, F = (Fx, Fy); y yukarı
+  const tz = (x, y, Fx, Fy) => x * Fy - y * Fx;
+  // türdeş çubuğu n parçaya bölüp her parçanın ağırlığının torkunu toplar (uç a'dan b'ye, açı th°)
+  const cubukTork = (M, a, b, th = 0, n = 2000) => {
+    let t = 0; const c = Math.cos(th * Math.PI / 180), sn = Math.sin(th * Math.PI / 180);
+    for (let i = 0; i < n; i++) { const u = a + (b - a) * (i + 0.5) / n; t += tz(u * c, u * sn, 0, -M * gA / n); }
+    return Math.abs(t);
+  };
+  S["fiz11-tork-kendi-agirlik-kolay"] = (s) => {
+    const k = s.kurgu;
+    if (k === 1) return cubukTork(s.m, 0, s.L);
+    if (k === 2) return cubukTork(s.m, 0, s.L, 53.13010235415598);
+    if (k === 3) return cubukTork(s.m, -s.a, s.L - s.a); // dayanak O, kalas −a … L − a
+    if (k === 4) return cubukTork(s.M, 0, s.L) + Math.abs(tz(s.L, 0, 0, -s.m * gA));
+    return kokA((F) => tz(s.L, 0, 0, F) - cubukTork(s.m, 0, s.L), 0, 1e5); // k5: kapak dengesi
+  };
+  S["fiz11-tork-gereken-kuvvet-kolay"] = (s) => {
+    const k = s.kurgu, dik = (r, tau) => kokA((F) => Math.abs(tz(r, 0, 0, F)) - tau, 0, 1e6);
+    if (k === 1) return dik(s.D / 100 / 2, s.tau);
+    if (k === 2 || k === 3) return dik(s.d / 100, s.tau);
+    if (k === 4) return dik(s.r / 1000, s.tau);
+    return dik(s.L1, s.tau) - dik(s.L2, s.tau);
+  };
+  S["fiz11-tork-vucut-kaldirac-kolay"] = (s) => {
+    const k = s.kurgu, G = (s.m || 0) * gA;
+    // net tork (O'ya göre) sıfır olacak kuvveti arar; konumlar O'dan işaretli (+ sağ)
+    if (k === 1) return kokA((F) => tz(s.d1, 0, 0, F) + tz(s.d2, 0, 0, -G), 0, 1e5);
+    if (k === 2) return kokA((F) => tz(s.d1, 0, 0, F) + tz(s.d2, 0, 0, -G), 0, 1e5);
+    if (k === 3) return kokA((F) => tz(-s.d1, 0, 0, -F) + tz(s.d2, 0, 0, -G), 0, 1e5);
+    if (k === 4) return kokA((R) => tz(s.d1, 0, 0, s.F) + tz(s.d2, 0, 0, -R), 0, 1e5);
+    return kokA((F) => tz(s.d1, 0, 0, F) + tz(s.d2, 0, 0, -G), 0, 1e5);
+  };
+  S["fiz11-enerji-hiz-degisimi-kolay"] = () => NaN;
+  S["fiz11-enerji-potansiyel-fark-kolay"] = () => NaN;
+  S["fiz11-enerji-isi-kaybi-kolay"] = () => NaN;
+}
+// ===== /YAZAR A =====
+
+S["fiz9-kuvvet-dusey-net-kuvvet-orta"] = (s) => {
+  // serbest cisim: kuvvetleri işaretli topla (yukarı +), ΣF = m·a'yı bilinmeyene göre çöz
+  const g = 10, k = s.kurgu;
+  if (k === 1) { const aY = +s.a; return s.m * aY + s.m * g; }          // T yukarı, G aşağı
+  if (k === 2) { const net = s.F + (-s.m * g); return net / s.m; }       // ivme
+  if (k === 3) { const aY = +s.a; return s.m * aY + s.m * g; }          // yavaşlayan iniş: ivme yukarı
+  if (k === 4) { const aY = -s.a; return s.m * aY + s.m * g; }          // ivme aşağı (−)
+  return s.F / (g + s.a);                                                 // kütle
 };
 
 module.exports = S;

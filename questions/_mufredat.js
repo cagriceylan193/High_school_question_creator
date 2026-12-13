@@ -1053,4 +1053,6 @@ QB.curriculum({
   "fiz11-enerji-isi-kaybi-kolay": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz10-dalga-nokta-yol-genlik-kolay": 10,  // FİZ.10.4.2 dalganın temel kavramları (genlik, periyot; ortam noktasının hareketi)
   "fiz10-dalga-yarim-dalgaboyu-surat-kolay": 10,  // FİZ.10.4.2 dalganın temel kavramları (dalga boyu, tepe–çukur, sıkışma–genleşme)
+  // --- questions/fizik-kuvvet-aile39.js (iskelet) ---
+  "fiz9-kuvvet-dusey-net-kuvvet-orta": 11,  // FİZ.11.1.5 Newton yasaları, serbest cisim diyagramı (sınıf alanı 9 = TYT bankası)
 });
