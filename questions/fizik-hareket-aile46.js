@@ -82,8 +82,12 @@
   function yolFig(f, v, tur) {
     const s = f.svg(340, 150), th = Math.asin(v.sl) / D, x0 = 24, x1 = 316, ya = (x) => 96 + (x - 170) * Math.tan(th * D);
     s.add(f.line(x0, ya(x0), x1, ya(x1), "ln thick"));
-    if (tur === "islak") for (let x = 50; x < 310; x += 26) s.add(f.line(x, 14, x - 6, 30, "thin"), f.line(x + 12, 40, x + 6, 56, "thin"));
     const cx = 110, cy = ya(cx), ar = tur === "tren" ? "train" : v.tir ? "wagon" : "car";
+    if (tur === "islak") { // yağmur: hız oku ve "v = …" yazısının çevresi boş bırakılır
+      const bx0 = cx - 46, bx1 = cx + 12 + 7.5 * ("v = " + nf(f, v.vk) + " km/h").length + 8, by0 = cy - 76, by1 = cy - 48;
+      const damla = (x, y) => (x + 2 < bx0 || x - 8 > bx1 || y + 18 < by0 || y - 2 > by1) && s.add(f.line(x, y, x - 6, y + 16, "thin"));
+      for (let x = 50; x < 310; x += 26) { damla(x, 14); damla(x + 12, 40); if (x > cx + 50 || x + 4 < cx - 38) damla(x + 4, 66); }
+    }
     s.add(f.simgeBuyuk(ar, cx, cy - 19, 1.3, th), f.arrow(cx - 36, cy - 62, cx + 6, cy - 62, "acc", 8), f.text(cx + 12, cy - 62, "v = " + nf(f, v.vk) + " km/h", { a: "start", cls: "b", halo: true }));
     if (v.sl !== 0) s.add(f.text(x0, 138, f.t({ tr: "eğim %" + f.n(Math.abs(v.sl) * 100, 0) + (v.sl > 0 ? " (iniş)" : " (çıkış)"), en: "slope " + f.n(Math.abs(v.sl) * 100, 0) + " %" + (v.sl > 0 ? " (down)" : " (up)"), de: "Gefälle " + f.n(Math.abs(v.sl) * 100, 0) + " %" + (v.sl > 0 ? " (abwärts)" : " (aufwärts)") }), { a: "start", cls: "mut", halo: true }));
     s.add(f.text(x1 - 4, 138, tur === "tren" ? "" : f.t({ tr: "tepki süresi t_r = " + f.n(v.tr, 1) + " s", en: "reaction time t_r = " + f.n(v.tr, 1) + " s", de: "Reaktionszeit t_r = " + f.n(v.tr, 1) + " s" }), { a: "end", cls: "mut", halo: true }));
