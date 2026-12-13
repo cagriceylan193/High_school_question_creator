@@ -205,4 +205,17 @@ S["yazili-tork-merdiven-kayma-siniri"] = { parts: {
   2: (s) => kok((x) => merdiven(s, x).mu - s.mu, 0, s.L * 5),
 } };
 
+// ---- tork: kapı menteşeleri. Kapı ince levha olarak şeritlere bölünüp ÜST menteşeye göre tork toplanır (B'nin yatay kuvveti bilinmeyen); M_max: kök ----
+function kapi(s, M) {
+  const g = 10, n = 400; let tq = 0;
+  for (let i = 0; i < n; i++) { const x = (i + 0.5) * s.w / n; tq += (s.m / n) * g * x; }   // kapının kendi ağırlığı (düzgün dağılmış)
+  tq += M * g * s.w;
+  return tq / s.d;   // A'ya göre: H_B·d = tork → |H_B| = |H_A| (yatay denge)
+}
+S["yazili-tork-kapi-mentese-kuvvetleri"] = { parts: {
+  0: (s) => kapi(s, 0),
+  1: (s) => kapi(s, s.M),
+  2: (s) => kok((x) => kapi(s, x) - s.F, -100, 1e4),
+} };
+
 module.exports = S;
