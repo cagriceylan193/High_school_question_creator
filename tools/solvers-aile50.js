@@ -40,4 +40,15 @@ S["fiz11-vektor-olcekli-cizim-kolay"] = (s) => {
   return kok((w) => vtop([[s.v1, 90], [w, 0]]) / s.s - s.L, 0, 1e4);
 };
 
+// enerji → ısı: hareket adım adım benzetilir; her adımda sürtünme kuvvetinin işi (F·Δx) ısıya, ısının payı cismin sıcaklığına eklenir.
+const fren = (m, v0, pay, mc) => { const F = 0.6 * m * G, h = 1e-4; let v = v0, T = 0; while (v > 0) { const vn = Math.max(0, v - F / m * h), dx = (v + vn) / 2 * h; T += pay * F * dx / mc; v = vn; } return T; };
+S["fiz11-enerji-isi-sicaklik-artisi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return fren(s.m, s.v, s.p / 100, s.md * 450);
+  if (k === 2) { let T = 0; for (let i = 0; i < s.n; i++) { const n = 1000; for (let j = 0; j < n; j++) T += s.M * G * (s.h / n) / (s.ms * 4200); } return T; } // sabit süratte ipteki kuvvet = Mg
+  if (k === 3) return fren(s.mg / 1000, s.v, s.p / 100, (s.mg / 1000) * 130);
+  if (k === 4) { let T = 0; for (let i = 0; i < s.n; i++) T += fren(s.M, s.v, s.p / 100, (s.mg / 1000) * 450); return T; }
+  let T = 0; const n = 6000; for (let i = 0; i < n; i++) T += (s.p / 100) * s.P * (s.t / n) / (s.m * 900); return T; // güç × küçük süre
+};
+
 module.exports = S;
