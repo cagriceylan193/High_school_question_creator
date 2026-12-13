@@ -52,6 +52,7 @@ if (require.main === module) {
   if (QB.problems.length) { QB.problems.forEach((p) => console.error(`HATA ${p.id}: ${p.message}`)); process.exit(1); }
   const t = table(QB);
   const file = process.argv[2];
+  if (file && file.startsWith("-")) { console.error(`kurgu-say: bilinmeyen seçenek ${file} (kullanım: node tools/kurgu-say.js [çıktı-dosyası])`); process.exit(2); }
   if (!file) { console.log(t.text); process.exit(0); }
   let head = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
   const i = head.indexOf(MARK);
