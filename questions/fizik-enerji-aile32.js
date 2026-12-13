@@ -168,5 +168,147 @@
     ],
   });
 
+
+  // ================= 4) enerji-looping (11 orta) =================
+  // Looping: tepe noktasında hız v verilmiş; sürtünmesiz; başlangıç yüksekliği (yükseklik cinsinden) bulunur. h = 2R + v²/2g
+  const loopFig = (simge, sk) => (v, f) => {
+    const s = f.svg(340, 196), yg = 172, Rp = 42, cx = 224, cy = yg - Rp, yT = 44, xT = 22;
+    s.add(f.poly([[xT, yT], [150, yg], [xT, yg]], "obj"), f.ground(xT - 8, 330, yg), f.circle(cx, cy, Rp), f.line(150, yg, cx - 4, yg));
+    const [px, py] = [xT + 34, yT + 34 * (yg - yT) / (150 - xT)];
+    s.add(f.simgeBuyuk(simge, px + 6, py - 15 * sk, sk));
+    s.add(f.dashed(xT - 14, yT, xT + 60, yT), f.dimV(xT - 8, yT, yg, "h = ?", false, true));
+    s.add(f.line(cx, cy, cx + Rp * 0.7, cy - Rp * 0.7, "thin"), f.text(cx + Rp * 0.7 + 6, cy - Rp * 0.7 + 2, "R = " + f.n(v.R) + " m", { a: "start", cls: "mut", halo: true }));
+    s.add(f.arrow(cx + 22, cy - Rp - 8, cx - 22, cy - Rp - 8, "acc"), f.text(cx, cy - Rp - 22, "v = " + f.n(v.v) + " m/s", { cls: "b", halo: true }));
+    return s;
+  };
+  const LH = "2 * R + v * v / 20";
+  const lp = (o) => ({ vars: o.vars, where: [ex(LH, 2)], unit: "m", decimals: 2, figure: loopFig(o.simge, o.sk || 1), text: o.text });
+  QB.add({
+    id: "fiz11-enerji-looping-orta", subject: "fizik", topic: "enerji", grade: 11, level: 2,
+    aile: "enerji-looping", outcome: "FİZ.10.2.4",
+    answer: LH, unit: "m", decimals: 2,
+    distractors: ["v * v / 20", "R + v * v / 20", "2.5 * R", "2 * R + v * v / 10"],
+    steps: X((w) => [
+      w("Sürtünme yok, mekanik enerji korunur. Tepe noktası alt seviyeden 2R = {=2*R:2} m yüksektedir; orada hem hız (v = {v} m/s) hem de yükseklik enerjisi vardır: birim kütle için ½·v² + g·2R.", "There is no friction, so mechanical energy is conserved. The top of the loop is 2R = {=2*R:2} m above the bottom, and there the body has both speed (v = {v} m/s) and height energy: ½·v² + g·2R per unit mass.", "Es gibt keine Reibung, die mechanische Energie bleibt erhalten. Der höchste Punkt liegt 2R = {=2*R:2} m über dem tiefsten Punkt; dort hat der Körper sowohl Geschwindigkeit (v = {v} m/s) als auch Höhenenergie: ½·v² + g·2R pro Masseneinheit."),
+      w("Başlangıçta yalnız yükseklik enerjisi vardır: g·h = ½·v² + g·2R → h = 2R + v²/(2g) = 2·{R} + {v}²/20 = {=2*R+v*v/20:2} m.", "At the start there is only height energy: g·h = ½·v² + g·2R → h = 2R + v²/(2g) = 2·{R} + {v}²/20 = {=2*R+v*v/20:2} m.", "Am Anfang gibt es nur Höhenenergie: g·h = ½·v² + g·2R → h = 2R + v²/(2g) = 2·{R} + {v}²/20 = {=2*R+v*v/20:2} m."),
+    ]),
+    scenarios: [
+      lp({ simge: "cart", sk: 1, vars: { R: { values: [6, 8, 10, 12] }, v: { values: [8, 10, 12, 14] } },
+        text: X((w) => w("Bir hız treni vagonu, yarıçapı {R} m olan düşey bir çemberin (loop) tepe noktasından {v} m/s hızla geçiyor. Sürtünme önemsiz olduğuna göre vagon, loopun en alt noktasından kaç m yükseklikten ilk hızsız bırakılmıştır? (g = 10 m/s²)",
+          "A roller coaster car passes the top of a vertical loop of radius {R} m at {v} m/s. Friction is negligible. From what height above the lowest point of the loop was the car released from rest, in m? (g = 10 m/s²)",
+          "Ein Achterbahnwagen fährt mit {v} m/s durch den höchsten Punkt eines senkrechten Loopings mit dem Radius {R} m. Die Reibung ist vernachlässigbar. Aus welcher Höhe über dem tiefsten Punkt des Loopings wurde der Wagen aus der Ruhe losgelassen, in m? (g = 10 m/s²)")) }),
+      lp({ simge: "ball", sk: 0.6, vars: { R: { values: [0.1, 0.15, 0.2, 0.25] }, v: { values: [2, 3, 4] } },
+        text: X((w) => w("Bir fizik deneyinde bilye, yarıçapı {R} m olan düşey bir çember pistin tepe noktasından {v} m/s hızla geçiyor. Sürtünme önemsiz olduğuna göre bilye pistin en alt noktasının kaç m üstünden ilk hızsız bırakılmıştır? (g = 10 m/s²)",
+          "In a physics experiment a marble passes the top of a vertical circular track of radius {R} m at {v} m/s. Friction is negligible. From what height above the lowest point of the track was the marble released from rest, in m? (g = 10 m/s²)",
+          "In einem Physikversuch durchläuft eine Murmel den höchsten Punkt einer senkrechten Kreisbahn mit dem Radius {R} m mit {v} m/s. Die Reibung ist vernachlässigbar. Aus welcher Höhe über dem tiefsten Punkt der Bahn wurde die Murmel aus der Ruhe losgelassen, in m? (g = 10 m/s²)")) }),
+      lp({ simge: "skate", sk: 0.9, vars: { R: { values: [2, 2.5, 3, 4] }, v: { values: [4, 6, 8] } },
+        text: X((w) => w("Bir kaykayçı, yarıçapı {R} m olan çember biçimli bir pistin tepe noktasından {v} m/s hızla geçiyor. Sürtünme önemsiz olduğuna göre kaykayçı pistin en alt noktasının kaç m üstünden ilk hızsız kaymaya başlamıştır? (g = 10 m/s²)",
+          "A skateboarder passes the top of a circular track of radius {R} m at {v} m/s. Friction is negligible. From what height above the lowest point of the track did the skateboarder start from rest, in m? (g = 10 m/s²)",
+          "Ein Skateboarder fährt mit {v} m/s durch den höchsten Punkt einer kreisförmigen Bahn mit dem Radius {R} m. Die Reibung ist vernachlässigbar. Aus welcher Höhe über dem tiefsten Punkt der Bahn ist der Skateboarder aus der Ruhe gestartet, in m? (g = 10 m/s²)")) }),
+      lp({ simge: "bike", sk: 0.9, vars: { R: { values: [3, 4, 5] }, v: { values: [8, 10, 12] } },
+        text: X((w) => w("Bir sirk gösterisinde bisikletli, yarıçapı {R} m olan düşey bir çemberin tepe noktasından {v} m/s hızla geçiyor. Pedal çevirilmediğine ve sürtünmenin önemsiz olduğuna göre bisikletli rampaya çemberin en alt noktasının kaç m üstünden pedalsız inmeye başlamıştır? (g = 10 m/s²)",
+          "In a circus act a cyclist passes the top of a vertical circle of radius {R} m at {v} m/s. The cyclist does not pedal and friction is negligible. From what height above the lowest point of the circle did the cyclist start coasting down the ramp, in m? (g = 10 m/s²)",
+          "In einer Zirkusnummer fährt ein Radfahrer mit {v} m/s durch den höchsten Punkt eines senkrechten Kreises mit dem Radius {R} m. Er tritt nicht in die Pedale, und die Reibung ist vernachlässigbar. Aus welcher Höhe über dem tiefsten Punkt des Kreises begann er, die Rampe hinabzurollen, in m? (g = 10 m/s²)")) }),
+      lp({ simge: "car", sk: 0.7, vars: { R: { values: [0.2, 0.25, 0.3, 0.4] }, v: { values: [2, 3, 4] } },
+        text: X((w) => w("Bir oyuncak araba pistinde, yarıçapı {R} m olan düşey çemberin tepe noktasından geçen araba {v} m/s hıza sahiptir. Sürtünme önemsiz olduğuna göre araba, çemberin en alt noktasının kaç m üstünden serbest bırakılmıştır? (g = 10 m/s²)",
+          "On a toy car track, the car passing the top of a vertical circle of radius {R} m has a speed of {v} m/s. Friction is negligible. From what height above the lowest point of the circle was the car released, in m? (g = 10 m/s²)",
+          "Auf einer Spielzeugautobahn hat das Auto am höchsten Punkt eines senkrechten Kreises mit dem Radius {R} m eine Geschwindigkeit von {v} m/s. Die Reibung ist vernachlässigbar. Aus welcher Höhe über dem tiefsten Punkt des Kreises wurde das Auto losgelassen, in m? (g = 10 m/s²)")) }),
+    ],
+  });
+
+  // ================= 5) enerji-yokus-guc (11 orta) =================
+  // Sabit hızla yokuş çıkış: F = m·g·sinα + f, P = F·v. Motor gücü verilmiş, hız bulunur (v gizli değişken; P onunla üretilir).
+  const yokFig = (simge, sk) => (v, f) => {
+    const s = f.svg(340, 170), a = Math.asin(v.sn) * 180 / Math.PI, L = 250, yb = 140, x0 = 30;
+    s.add(f.egikDuzlem({ x: x0, yb, L, aci: a, aciEt: "", zemin: true }));
+    const [px, py] = f.egikNokta({ x: x0, yb, L, aci: a }, 0.55);
+    s.add(f.simgeBuyuk(simge, px, py - 14 * sk, sk));
+    s.add(f.text(x0 + L - 6, yb - L * Math.tan(a * Math.PI / 180) - 14, "sin α = " + f.n(v.sn), { a: "end", halo: true }), f.text(8, 12, "m = " + f.n(v.m) + " kg  ·  f = " + f.n(v.f) + " N", { a: "start", halo: true }));
+    return s;
+  };
+  const YV = "P / (m * 10 * sn + f)", YP = "(m * 10 * sn + f) * v";
+  const yk = (o) => ({ vars: Object.assign({}, o.vars, { P: YP }), where: [ex(YP, 0), ex("m * 10 * sn", 0)], unit: "m/s", decimals: 0, figure: yokFig(o.simge, o.sk), text: o.text });
+  QB.add({
+    id: "fiz11-enerji-yokus-guc-orta", subject: "fizik", topic: "enerji", grade: 11, level: 2,
+    aile: "enerji-yokus-guc", outcome: "FİZ.10.2.2",
+    answer: YV, unit: "m/s", decimals: 0,
+    distractors: ["P / (m * 10 * sn)", "P / (m * 10 * sn - f)", "P / f", "P / (m * sn + f)"],
+    steps: X((w) => [
+      w("Hız sabit olduğundan net kuvvet sıfırdır: motorun çekme kuvveti F = m·g·sinα + f = {m}·10·{sn} + {f} = {=m*10*sn+f:1} N.", "The speed is constant, so the net force is zero: the driving force is F = m·g·sinα + f = {m}·10·{sn} + {f} = {=m*10*sn+f:1} N.", "Die Geschwindigkeit ist konstant, die Nettokraft also null: Die Antriebskraft ist F = m·g·sinα + f = {m}·10·{sn} + {f} = {=m*10*sn+f:1} N."),
+      w("Güç P = F·v olduğundan v = P / F = {P} / {=m*10*sn+f:1} = {=P/(m*10*sn+f):1} m/s.", "Since P = F·v, v = P / F = {P} / {=m*10*sn+f:1} = {=P/(m*10*sn+f):1} m/s.", "Wegen P = F·v ist v = P / F = {P} / {=m*10*sn+f:1} = {=P/(m*10*sn+f):1} m/s."),
+    ]),
+    scenarios: [
+      yk({ simge: "bike", sk: 1, vars: { m: { values: [70, 80, 90] }, sn: { values: [0.05, 0.08, 0.1] }, f: { values: [10, 15, 20] }, v: { values: [3, 4, 5, 6, 7, 8] } },
+        text: X((w) => w("Kütlesi (bisikletle birlikte) {m} kg olan bir bisikletli, yatayla yaptığı açının sinüsü {sn} olan bir yokuşu sabit hızla çıkıyor. Sürtünme ve hava direnci toplamı {f} N ve bisikletlinin harcadığı güç {P} W ise bisikletlinin hızı kaç m/s'dir? (g = 10 m/s²)",
+          "A cyclist (with bicycle) of mass {m} kg climbs a hill at constant speed; the sine of the slope angle is {sn}. If friction and air resistance together amount to {f} N and the cyclist delivers {P} W, what is the speed in m/s? (g = 10 m/s²)",
+          "Ein Radfahrer (samt Rad) der Masse {m} kg fährt mit konstanter Geschwindigkeit einen Hang hinauf; der Sinus des Steigungswinkels beträgt {sn}. Wenn Reibung und Luftwiderstand zusammen {f} N betragen und der Radfahrer {P} W leistet, wie groß ist die Geschwindigkeit in m/s? (g = 10 m/s²)")) }),
+      yk({ simge: "sled", sk: 0.9, vars: { m: { values: [350, 400, 450] }, sn: { values: [0.1, 0.15, 0.2] }, f: { values: [100, 150, 200] }, v: { values: [4, 5, 6, 7, 8, 10] } },
+        text: X((w) => w("Kütlesi {m} kg olan motorlu bir kızak (kar motosikleti), yatayla yaptığı açının sinüsü {sn} olan karlı yamacı sabit hızla çıkıyor. Kızağa etkiyen sürtünme {f} N ve motorun yararlı gücü {P} W ise hızı kaç m/s'dir? (g = 10 m/s²)",
+          "A motorised sled (snowmobile) of mass {m} kg climbs a snowy slope at constant speed; the sine of the slope angle is {sn}. If the friction on the sled is {f} N and the useful power of the engine is {P} W, what is its speed in m/s? (g = 10 m/s²)",
+          "Ein Motorschlitten (Schneemobil) der Masse {m} kg fährt mit konstanter Geschwindigkeit einen verschneiten Hang hinauf; der Sinus des Steigungswinkels beträgt {sn}. Wenn die Reibung am Schlitten {f} N beträgt und die Nutzleistung des Motors {P} W, wie groß ist seine Geschwindigkeit in m/s? (g = 10 m/s²)")) }),
+      yk({ simge: "scooter", sk: 0.9, vars: { m: { values: [90, 100, 110] }, sn: { values: [0.05, 0.1] }, f: { values: [8, 10, 15] }, v: { values: [3, 4, 5, 6, 7, 8] } },
+        text: X((w) => w("Sürücüsüyle birlikte {m} kg olan elektrikli bir scooter, yatayla yaptığı açının sinüsü {sn} olan rampayı sabit hızla çıkıyor. Toplam direnç kuvveti {f} N ve motorun verdiği güç {P} W ise scooterın hızı kaç m/s'dir? (g = 10 m/s²)",
+          "An electric scooter with rider, {m} kg in total, climbs a ramp at constant speed; the sine of the ramp angle is {sn}. If the total resistive force is {f} N and the motor delivers {P} W, what is the speed of the scooter in m/s? (g = 10 m/s²)",
+          "Ein Elektroroller samt Fahrer mit insgesamt {m} kg fährt mit konstanter Geschwindigkeit eine Rampe hinauf; der Sinus des Rampenwinkels beträgt {sn}. Wenn die gesamte Widerstandskraft {f} N beträgt und der Motor {P} W liefert, wie groß ist die Geschwindigkeit des Rollers in m/s? (g = 10 m/s²)")) }),
+      yk({ simge: "train", sk: 0.8, vars: { m: { values: [15000, 20000, 25000] }, sn: { values: [0.03, 0.04, 0.05] }, f: { values: [3000, 4000, 5000] }, v: { values: [6, 8, 10] } },
+        text: X((w) => w("Kütlesi {m} kg olan bir tramvay, yatayla yaptığı açının sinüsü {sn} olan bir yokuşu sabit hızla çıkıyor. Raylardaki sürtünme ve hava direnci toplamı {f} N, motorların harcadığı güç {P} W ise tramvayın hızı kaç m/s'dir? (g = 10 m/s²)",
+          "A tram of mass {m} kg climbs a gradient at constant speed; the sine of the gradient angle is {sn}. If friction on the rails and air resistance together are {f} N and the motors deliver {P} W, what is the speed of the tram in m/s? (g = 10 m/s²)",
+          "Eine Straßenbahn der Masse {m} kg fährt mit konstanter Geschwindigkeit eine Steigung hinauf; der Sinus des Steigungswinkels beträgt {sn}. Wenn Schienenreibung und Luftwiderstand zusammen {f} N betragen und die Motoren {P} W leisten, wie groß ist die Geschwindigkeit der Bahn in m/s? (g = 10 m/s²)")) }),
+      yk({ simge: "car", sk: 0.9, vars: { m: { values: [1000, 1200, 1400] }, sn: { values: [0.05, 0.06, 0.08] }, f: { values: [300, 400, 500] }, v: { values: [10, 12, 15, 20] } },
+        text: X((w) => w("Kütlesi {m} kg olan bir otomobil, yatayla yaptığı açının sinüsü {sn} olan bir yokuşu sabit hızla çıkıyor. Sürtünme ve hava direnci toplamı {f} N, motorun tekerleklere ilettiği güç {P} W ise otomobilin hızı kaç m/s'dir? (g = 10 m/s²)",
+          "A car of mass {m} kg climbs a hill at constant speed; the sine of the slope angle is {sn}. If friction and air resistance together are {f} N and the engine delivers {P} W to the wheels, what is the speed of the car in m/s? (g = 10 m/s²)",
+          "Ein Auto der Masse {m} kg fährt mit konstanter Geschwindigkeit einen Hang hinauf; der Sinus des Steigungswinkels beträgt {sn}. Wenn Reibung und Luftwiderstand zusammen {f} N betragen und der Motor {P} W an die Räder abgibt, wie groß ist die Geschwindigkeit des Autos in m/s? (g = 10 m/s²)")) }),
+    ],
+  });
+
+  // ================= 6) enerji-akiskan-turbin (11 orta) =================
+  // Akışkanın kinetik enerjisi: dm = ρ·A·v·dt, P = ½·ρ·A·v³·η. Güç ve özellikler verilmiş, akış hızı bulunur.
+  const turbFig = (kind) => (v, f) => {
+    const s = f.svg(340, 190), hx = 200, hy = 86, hh = 40;
+    if (kind === "ruzgar") s.add(f.ground(30, 320, 176), f.line(hx, hy, hx, 176));
+    else if (kind === "nehir") s.add(f.rect(14, 40, 312, 130, "liq"), f.line(14, 40, 326, 40, "liq-edge"), f.ground(14, 326, 170));
+    else if (kind === "ev") s.add(f.poly([[150, 176], [150, 146], [200, 122], [250, 146], [250, 176]], "obj"), f.ground(120, 290, 176), f.line(hx, 122, hx, hy));
+    else if (kind === "deniz") s.add(f.rect(14, 36, 312, 134, "liq"), f.line(14, 36, 326, 36, "liq-edge"), f.ground(14, 326, 170), f.rect(hx - 4, hy, 8, 84, "obj"));
+    else s.add(f.rect(14, 120, 312, 56, "liq"), f.line(14, 120, 326, 120, "liq-edge"), f.simgeBuyuk("boat", hx, 128, 1.5), f.line(hx, 118, hx, hy));
+    for (const dy of [-28, 0, 28]) s.add(f.arrow(40, hy + dy, 150, hy + dy, "acc"));
+    s.add(f.rect(hx - 4, hy - hh, 8, 2 * hh, "obj", 2), f.circle(hx, hy, 4, "obj"), f.text(94, hy + 48, "v = ?", { cls: "b", halo: true }));
+    s.add(f.text(8, 10, "A = " + f.n(v.A) + " m²  ·  ρ = " + f.n(v.rho) + " kg/m³  ·  η = " + f.n(v.eta), { a: "start", halo: true }));
+    return s;
+  };
+  const TV = "pow(2 * P / (rho * A * eta), 1 / 3)", TP = "0.5 * rho * A * eta * v * v * v";
+  const tb = (o) => ({ vars: Object.assign({}, o.vars, { P: TP }), where: [ex(TP, 0), ex("P / 1000", 2)], unit: "m/s", decimals: 0, figure: turbFig(o.kind), text: o.text });
+  QB.add({
+    id: "fiz11-enerji-akiskan-turbin-orta", subject: "fizik", topic: "enerji", grade: 11, level: 2,
+    aile: "enerji-akiskan-turbin", outcome: "FİZ.10.2.2",
+    answer: TV, unit: "m/s", decimals: 0,
+    distractors: ["sqrt(2 * P / (rho * A * eta))", "pow(P / (rho * A * eta), 1 / 3)", "pow(2 * P / (rho * A), 1 / 3)", "pow(2 * P * eta / (rho * A), 1 / 3)"],
+    steps: X((w) => [
+      w("Dt süresinde türbin alanından ρ·A·v·Dt kütleli akışkan geçer; kinetik enerjisi ½·(ρ·A·v·Dt)·v². Birim zamandaki enerji: ½·ρ·A·v³. Verim η kadarı elektriğe dönüşür: P = ½·ρ·A·η·v³.", "In a time Dt a mass ρ·A·v·Dt of fluid passes through the turbine area, with kinetic energy ½·(ρ·A·v·Dt)·v². The energy per unit time is ½·ρ·A·v³, and the fraction η becomes electric power: P = ½·ρ·A·η·v³.", "In der Zeit Dt strömt die Masse ρ·A·v·Dt durch die Turbinenfläche, ihre kinetische Energie ist ½·(ρ·A·v·Dt)·v². Die Energie pro Zeit beträgt ½·ρ·A·v³, der Anteil η wird zu elektrischer Leistung: P = ½·ρ·A·η·v³."),
+      w("v³ = 2P / (ρ·A·η) = 2·{P} / ({rho}·{A}·{eta}) = {=2*P/(rho*A*eta):1} → v = {=pow(2*P/(rho*A*eta),1/3):2} m/s.", "v³ = 2P / (ρ·A·η) = 2·{P} / ({rho}·{A}·{eta}) = {=2*P/(rho*A*eta):1} → v = {=pow(2*P/(rho*A*eta),1/3):2} m/s.", "v³ = 2P / (ρ·A·η) = 2·{P} / ({rho}·{A}·{eta}) = {=2*P/(rho*A*eta):1} → v = {=pow(2*P/(rho*A*eta),1/3):2} m/s."),
+    ]),
+    scenarios: [
+      tb({ kind: "ruzgar", vars: { rho: { values: [1.2] }, A: { values: [200, 300, 400, 500] }, eta: { values: [0.4, 0.5] }, v: { values: [6, 8, 9, 10, 12, 14] } },
+        text: X((w) => w("Süpürme alanı {A} m² olan bir rüzgâr türbini, rüzgârın kinetik enerjisinin {eta} oranını elektriğe çeviriyor. Havanın yoğunluğu {rho} kg/m³ ve türbinin elektrik gücü {=P/1000:2} kW olduğuna göre rüzgârın hızı kaç m/s'dir?",
+          "A wind turbine with a swept area of {A} m² converts a fraction {eta} of the wind's kinetic energy into electricity. The air density is {rho} kg/m³ and the electrical power of the turbine is {=P/1000:2} kW. What is the wind speed in m/s?",
+          "Eine Windturbine mit einer überstrichenen Fläche von {A} m² wandelt den Anteil {eta} der kinetischen Energie des Windes in Strom um. Die Luftdichte beträgt {rho} kg/m³, die elektrische Leistung der Turbine {=P/1000:2} kW. Wie groß ist die Windgeschwindigkeit in m/s?")) }),
+      tb({ kind: "nehir", vars: { rho: { values: [1000] }, A: { values: [0.5, 1, 2, 3] }, eta: { values: [0.3, 0.4, 0.5] }, v: { values: [1, 2, 3, 4] } },
+        text: X((w) => w("Bir nehrin akıntısına batırılmış türbinin kesit alanı {A} m²'dir ve türbin, akan suyun kinetik enerjisinin {eta} oranını elektriğe çeviriyor. Suyun yoğunluğu {rho} kg/m³ ve türbinin elektrik gücü {=P/1000:2} kW olduğuna göre akıntının hızı kaç m/s'dir?",
+          "A turbine submerged in a river current has a cross-section of {A} m² and converts a fraction {eta} of the kinetic energy of the flowing water into electricity. The water density is {rho} kg/m³ and the turbine's electrical power is {=P/1000:2} kW. What is the speed of the current in m/s?",
+          "Eine in die Strömung eines Flusses getauchte Turbine hat eine Querschnittsfläche von {A} m² und wandelt den Anteil {eta} der kinetischen Energie des fließenden Wassers in Strom um. Die Wasserdichte beträgt {rho} kg/m³, die elektrische Leistung der Turbine {=P/1000:2} kW. Wie groß ist die Strömungsgeschwindigkeit in m/s?")) }),
+      tb({ kind: "ev", vars: { rho: { values: [1.2] }, A: { values: [2, 3, 4, 5] }, eta: { values: [0.3, 0.4, 0.5] }, v: { values: [4, 5, 6, 7, 8, 9, 10, 12] } },
+        text: X((w) => w("Bir evin çatısındaki küçük rüzgâr gülünün pervane alanı {A} m²'dir ve rüzgârın kinetik enerjisinin {eta} oranını elektriğe çeviriyor. Havanın yoğunluğu {rho} kg/m³ ve elde edilen elektrik gücü {P} W olduğuna göre rüzgârın hızı kaç m/s'dir?",
+          "The rotor of a small wind turbine on a house roof has an area of {A} m² and converts a fraction {eta} of the wind's kinetic energy into electricity. The air density is {rho} kg/m³ and the electrical power obtained is {P} W. What is the wind speed in m/s?",
+          "Der Rotor einer kleinen Windkraftanlage auf einem Hausdach hat eine Fläche von {A} m² und wandelt den Anteil {eta} der kinetischen Energie des Windes in Strom um. Die Luftdichte beträgt {rho} kg/m³, die gewonnene elektrische Leistung {P} W. Wie groß ist die Windgeschwindigkeit in m/s?")) }),
+      tb({ kind: "deniz", vars: { rho: { values: [1000] }, A: { values: [10, 20, 30, 40] }, eta: { values: [0.3, 0.4, 0.5] }, v: { values: [1, 2, 3, 4] } },
+        text: X((w) => w("Deniz tabanına sabitlenmiş bir gel-git türbininin pervane alanı {A} m²'dir ve akıntının kinetik enerjisinin {eta} oranını elektriğe çeviriyor. Deniz suyunun yoğunluğu {rho} kg/m³ ve elektrik gücü {=P/1000:2} kW olduğuna göre akıntının hızı kaç m/s'dir?",
+          "A tidal turbine fixed to the seabed has a rotor area of {A} m² and converts a fraction {eta} of the current's kinetic energy into electricity. The density of the water is {rho} kg/m³ and the electrical power is {=P/1000:2} kW. What is the speed of the current in m/s?",
+          "Eine am Meeresboden verankerte Gezeitenturbine hat eine Rotorfläche von {A} m² und wandelt den Anteil {eta} der kinetischen Energie der Strömung in Strom um. Die Wasserdichte beträgt {rho} kg/m³, die elektrische Leistung {=P/1000:2} kW. Wie groß ist die Strömungsgeschwindigkeit in m/s?")) }),
+      tb({ kind: "tekne", vars: { rho: { values: [1.2] }, A: { values: [0.5, 1, 1.5, 2] }, eta: { values: [0.3, 0.4, 0.5] }, v: { values: [5, 6, 7, 8, 9, 10, 12] } },
+        text: X((w) => w("Bir yelkenli teknenin direğindeki rüzgâr jeneratörünün pervane alanı {A} m²'dir ve rüzgârın kinetik enerjisinin {eta} oranını elektriğe çeviriyor. Havanın yoğunluğu {rho} kg/m³ ve jeneratörün verdiği güç {P} W olduğuna göre rüzgârın hızı kaç m/s'dir?",
+          "The wind generator on the mast of a sailing boat has a rotor area of {A} m² and converts a fraction {eta} of the wind's kinetic energy into electricity. The air density is {rho} kg/m³ and the generator delivers {P} W. What is the wind speed in m/s?",
+          "Der Windgenerator am Mast eines Segelboots hat eine Rotorfläche von {A} m² und wandelt den Anteil {eta} der kinetischen Energie des Windes in Strom um. Die Luftdichte beträgt {rho} kg/m³, der Generator liefert {P} W. Wie groß ist die Windgeschwindigkeit in m/s?")) }),
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

@@ -50,4 +50,14 @@ S["fiz10-enerji-ziplayan-top-zor"] = (s) => {
   return E1 - E2;
 };
 
+// looping: tepe noktasında enerji (kinetik + 2R yükseklik) başlangıç yüksekliğine eşit; h ikiye bölmeyle (enerji dengesi) aranır.
+S["fiz11-enerji-looping-orta"] = (s) => kok((h) => g * h - (0.5 * s.v * s.v + g * 2 * s.R), 0, 1e4);
+// yokuş: sabit hızda net kuvvet 0 → çekme kuvveti = bileşen + sürtünme; P(v) = F·v, hedef P'ye eşitlenene dek v aranır.
+S["fiz11-enerji-yokus-guc-orta"] = (s) => {
+  const F = s.m * g * s.sn + s.f; // sinα dik üçgenle: karşı/hipotenüs → bileşen m·g·sinα
+  return kok((v) => F * v - s.P, 0, 1e6);
+};
+// türbin: 0,5·ρ·A·v³·η = P; v ikiye bölmeyle aranır (v³ monoton).
+S["fiz11-enerji-akiskan-turbin-orta"] = (s) => kok((v) => 0.5 * s.rho * s.A * v * v * v * s.eta - s.P, 0, 1e4);
+
 module.exports = S;
