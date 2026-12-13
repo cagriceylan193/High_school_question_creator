@@ -155,4 +155,19 @@ S["fiz12-cembersel-platform-kayma-zor"] = (s) => {
   }
 };
 
+S["fiz12-dalga-kirinim-agi-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz12-dalga-cift-kaynak-cizgi-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz12-dalga-tek-yarik-aci-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
 module.exports = S;

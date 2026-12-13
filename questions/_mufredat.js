@@ -999,4 +999,7 @@ QB.curriculum({
   "fiz12-cembersel-kasnak-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri
   "fiz12-cembersel-dusey-tepe-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
   "fiz12-cembersel-platform-kayma-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
+  "fiz12-dalga-kirinim-agi-zor": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
+  "fiz12-dalga-cift-kaynak-cizgi-zor": 12,  // FİZ.12.3.2 dairesel su dalgalarında girişim
+  "fiz12-dalga-tek-yarik-aci-zor": 12,  // FİZ.12.3.4 ışıkta kırınım (tek yarık)
 });
