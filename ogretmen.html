@@ -74,10 +74,20 @@
       <div class="actions">
         <p class="muted" data-i18n="previewLead"></p>
         <button type="button" id="reroll" data-i18n="reroll"></button>
-        <span class="muted small" id="tplCount"></span>
+        <span class="muted small" id="tplCount" aria-live="polite"></span>
+      </div>
+      <div class="fields pv-filters" role="search">
+        <label class="field"><span data-i18n="pvGrade"></span><select id="pvGrade"></select></label>
+        <label class="field"><span data-i18n="topicsLabel"></span><select id="pvTopic"></select></label>
+        <label class="field"><span data-i18n="levelsLabel"></span><select id="pvLevel"></select></label>
+        <label class="field"><span data-i18n="pvSearch"></span><input type="text" id="pvSearch" data-i18n-placeholder="pvSearchPh" autocomplete="off"></label>
       </div>
       <div id="problems"></div>
       <div id="tplList" class="tpl-list"></div>
+      <p class="muted" id="pvNone" data-i18n="pvNone" hidden></p>
+      <div class="actions pv-more">
+        <button type="button" id="pvMore" hidden></button>
+      </div>
     </section>
 
     <div id="printArea"></div>

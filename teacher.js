@@ -11,7 +11,7 @@
     $("tab-preview").setAttribute("aria-selected", name === "preview");
     $("panel-key").hidden = name !== "key";
     $("panel-preview").hidden = name !== "preview";
-    if (name === "preview") renderPreview();
+    if (name === "preview") renderPreview(true);
   }
   $("tab-key").addEventListener("click", () => showTab("key"));
   $("tab-preview").addEventListener("click", () => showTab("preview"));
@@ -198,13 +198,42 @@
   }
 
   // --- Şablon önizleme --------------------------------------------------------
+  // Yüzlerce şablonun hepsini birden çizmek telefonda sayfayı kilitliyordu (#9):
+  // sınıf/konu/zorluk/arama süzgeci ve sayfa sayfa (PAGE kadar) tembel çizim.
+  const PAGE = 10;
   let roll = 0;
-  $("reroll").addEventListener("click", () => { roll++; renderPreview(); });
+  let matches = []; // süzgece uyan şablonlar
+  let shown = 0;    // çizilen kart sayısı
+  $("reroll").addEventListener("click", () => { roll++; renderPreview(true); });
 
-  function renderPreview() {
-    const lang = UI.lang;
-    const tpls = QB.active();
-    $("tplCount").textContent = t("templateCount", { n: tpls.length });
+  function fillSelect(sel, opts) {
+    const keep = sel.value;
+    sel.innerHTML = "";
+    sel.append(el("option", { value: "" }, t("allSubjects")));
+    for (const [v, label] of opts) sel.append(el("option", { value: v }, label));
+    sel.value = opts.some(([v]) => v === keep) ? keep : "";
+  }
+  function renderPreviewFilters() {
+    fillSelect($("pvGrade"), QB.GROUPS.map((g) => [g, UI.gradeName(g)]));
+    const pool = $("pvGrade").value ? QB.poolFor($("pvGrade").value) : QB.active();
+    fillSelect($("pvTopic"), UI.topicKeys(pool).map((k) => [k, UI.topicName(k)]));
+    const have = new Set(pool.map(QB.levelOf));
+    fillSelect($("pvLevel"), [1, 2, 3].filter((lv) => have.has(lv)).map((lv) => [String(lv), UI.levelName(lv)]));
+  }
+  function metaOf(tpl) {
+    const mg = QB.maarifGrade(tpl);
+    return [UI.topicName(QB.topicOf(tpl)), mg ? t("grade", { g: mg }) : t("notInMaarif"), UI.levelName(QB.levelOf(tpl)), QB.kindOf(tpl)].filter(Boolean).join(" · ");
+  }
+  const fold = (s) => String(s).toLocaleLowerCase(UI.lang === "tr" ? "tr" : "en");
+
+  function renderPreview(keep) {
+    if (!$("pvGrade").options.length) renderPreviewFilters();
+    const g = $("pvGrade").value, tp = $("pvTopic").value, lv = Number($("pvLevel").value);
+    const q = fold($("pvSearch").value.trim());
+    matches = (g ? QB.poolFor(g) : QB.active()).filter((tpl) =>
+      (!tp || QB.topicOf(tpl) === tp) &&
+      (!lv || QB.levelOf(tpl) === lv) &&
+      (!q || fold(tpl.id + " " + metaOf(tpl)).includes(q)));
 
     const pb = $("problems");
     pb.innerHTML = "";
@@ -214,13 +243,23 @@
       pb.append(el("div", { class: "panel tpl broken" }, el("h3", { class: "error" }, t("problemsTitle")), ul));
     }
 
+    const target = keep ? Math.max(shown, PAGE) : PAGE;
+    $("tplList").innerHTML = "";
+    shown = 0;
+    $("pvNone").hidden = matches.length > 0;
+    appendCards(target);
+  }
+
+  function appendCards(n) {
+    const lang = UI.lang;
     const list = $("tplList");
-    list.innerHTML = "";
-    for (const tpl of tpls) {
+    const end = Math.min(matches.length, shown + n);
+    let first = null;
+    for (; shown < end; shown++) {
+      const tpl = matches[shown];
       const card = el("div", { class: "panel tpl" });
-      const mg = QB.maarifGrade(tpl);
-      const meta = [UI.topicName(QB.topicOf(tpl)), mg ? t("grade", { g: mg }) : t("notInMaarif"), UI.levelName(QB.levelOf(tpl)), QB.kindOf(tpl)].filter(Boolean).join(" · ");
-      card.append(el("div", { class: "tpl-head" }, el("span", { class: "tpl-id" }, tpl.id), el("span", { class: "muted small" }, meta)));
+      const id = el("span", { class: "tpl-id", tabindex: "-1" }, tpl.id);
+      card.append(el("div", { class: "tpl-head" }, id, el("span", { class: "muted small" }, metaOf(tpl))));
       const ol = el("ol", { class: "samples" });
       for (let k = 1; k <= 2; k++) {
         try {
@@ -241,12 +280,35 @@
       }
       card.append(ol);
       list.append(card);
+      if (!first) first = id;
     }
+    $("tplCount").textContent = t("pvShown", { shown, n: matches.length });
+    const left = matches.length - shown;
+    const more = $("pvMore");
+    more.hidden = left <= 0;
+    more.textContent = t("pvMore", { k: Math.min(PAGE, left) });
+    return first;
   }
+
+  $("pvMore").addEventListener("click", () => {
+    const first = appendCards(PAGE);
+    // Son sayfada düğme kaybolur; odak boşa düşmesin, yeni ilk karta geçsin
+    if (first && $("pvMore").hidden) first.focus();
+  });
+  for (const id of ["pvGrade", "pvTopic", "pvLevel"]) $(id).addEventListener("change", () => {
+    if (id === "pvGrade") renderPreviewFilters();
+    renderPreview(false);
+  });
+  let searchTimer = 0;
+  $("pvSearch").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => renderPreview(false), 250);
+  });
 
   UI.onLang(() => {
     renderTopics();
     renderKey();
-    if (!$("panel-preview").hidden) renderPreview();
+    if ($("pvGrade").options.length) renderPreviewFilters();
+    if (!$("panel-preview").hidden) renderPreview(true);
   });
 })();
