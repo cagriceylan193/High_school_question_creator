@@ -107,7 +107,9 @@
     // gök cisminin üstünde cisim: büyük daire (gök cismi) + cisim + dinamometre benzeri etiket
     const gokFig = (o) => (v, f) => {
       const s = f.svg(340, 150), cx = 170, R = o.R, ytop = 122; // R: gök cisimlerinin gerçek yarıçaplarıyla orantılı (Mars = 260 px)
-      s.add(f.circle(cx, ytop + R, R, "obj"));
+      // yalnız görünen kubbe (şeklin altına dek): tam daire büyük R'de 320 px'te taşıyordu
+      const yb = 150, hw = Math.sqrt(R * R - (R - (yb - ytop)) ** 2);
+      s.add(f.path(`M${(cx - hw).toFixed(1)} ${yb} A${R} ${R} 0 0 1 ${(cx + hw).toFixed(1)} ${yb} Z`, "obj"));
       const g = o.cisim(f, v, cx, ytop);
       s.add(g);
       s.add(f.text(60, 22, o.ad(f), { cls: "b", halo: true, a: "start" }), f.text(60, 42, "g = " + f.$("g") + " m/s²", { cls: "mut", halo: true, a: "start" }), f.text(280, 22, "m = " + f.$("m") + " kg", { cls: "mut", halo: true, a: "end" }));
