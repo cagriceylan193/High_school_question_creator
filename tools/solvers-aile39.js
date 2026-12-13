@@ -72,9 +72,40 @@ S["fiz10-dalga-yarim-dalgaboyu-surat-kolay"] = (s) => {
     if (k === 4) return kokA((R) => tz(s.d1, 0, 0, s.F) + tz(s.d2, 0, 0, -R), 0, 1e5);
     return kokA((F) => tz(s.d1, 0, 0, F) + tz(s.d2, 0, 0, -G), 0, 1e5);
   };
-  S["fiz11-enerji-hiz-degisimi-kolay"] = () => NaN;
-  S["fiz11-enerji-potansiyel-fark-kolay"] = () => NaN;
-  S["fiz11-enerji-isi-kaybi-kolay"] = () => NaN;
+  // ---- enerji: iş integrali (P = F·v, sayısal) ve yol boyunca m·g·dy toplamı ile bağımsız çözüm ----
+  const isNet = (m, v1, v2, n = 4000) => { // sabit ivmeyle v1→v2: W = Σ F·v·dt (orta nokta, doğrusal v için kesin)
+    const T = 1, a = (v2 - v1) / T, dt = T / n; let W = 0;
+    for (let i = 0; i < n; i++) { const v = v1 + a * (i + 0.5) * dt; W += m * a * v * dt; }
+    return W;
+  };
+  const pYol = (m, y1, y2, n = 2000) => { let E = 0; const dy = (y2 - y1) / n; for (let i = 0; i < n; i++) E += m * gA * dy; return E; };
+  S["fiz11-enerji-hiz-degisimi-kolay"] = (s) => {
+    const k = s.kurgu;
+    if (k === 1) return isNet(s.m, s.v1, s.v2) / 1000;
+    if (k === 2) return isNet(s.m, s.v1, s.v2);
+    if (k === 3) return -isNet(s.m / 1000, s.v1, s.v2); // yön değişimi enerjiye girmez; sürat v1 → v2
+    if (k === 4) return isNet(1, 1, s.n) / isNet(1, 0, 1);
+    return Math.abs(isNet(s.m / 1000, s.v1, s.v2));
+  };
+  S["fiz11-enerji-potansiyel-fark-kolay"] = (s) => {
+    const k = s.kurgu;
+    if (k === 1) return pYol(s.m, 3 * s.n1, 3 * s.n2) / 1000;
+    if (k === 2) return -pYol(s.m, s.h1, s.h2);
+    if (k === 3) return pYol(s.V, -s.h1, s.h2) / 1000;
+    if (k === 4) { const m = s.E1 / (gA * s.h1); return pYol(m, 0, s.h2); }
+    // k5: direk dilimlerinin her birinin yükselişi toplanır
+    let E = 0; const n = 2000;
+    for (let i = 0; i < n; i++) E += pYol(s.m / n, 0, (i + 0.5) * s.L / n, 1);
+    return E;
+  };
+  S["fiz11-enerji-isi-kaybi-kolay"] = (s) => {
+    const k = s.kurgu; // ısı = −(ΔE_k + ΔE_p)
+    if (k === 1) return -(isNet(s.m, 0, s.v) + pYol(s.m, s.h, 0));
+    if (k === 2) return -(isNet(s.m, s.v, s.v) + pYol(s.m, s.dh, 0));
+    if (k === 3) return -isNet(s.m, s.v, 0);
+    if (k === 4) return -(isNet(s.m, s.v0, 0) + pYol(s.m, 0, s.h));
+    return -(isNet(s.m, 0, 0) + pYol(s.m, s.h1, s.h2));
+  };
 }
 // ===== /YAZAR A =====
 
