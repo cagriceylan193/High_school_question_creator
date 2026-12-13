@@ -22,12 +22,6 @@ S["fiz9-kaldirma-tasiyici-hacim-ters-orta"] = (s) => {
 };
 
 // YAZAR A NOTU: bu taslak, dosyayı yanlışlıkla yeniden yazdığım için iskelet biçiminde geri eklendi; yazdıysan çözümünü yeniden koy.
-S["fiz11-vektor-eksik-vektor-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
-// YAZAR A NOTU: bu taslak, dosyayı yanlışlıkla yeniden yazdığım için iskelet biçiminde geri eklendi; yazdıysan çözümünü yeniden koy.
 S["fiz11-vektor-iki-hareketli-uzaklik-zor"] = (s) => {
   const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
   return NaN;
@@ -55,6 +49,17 @@ S["fiz9-kaldirma-ek-yuk-ters-orta"] = (s) => {
   return kok((mj) => 900 * Vj * g - (mj + mb) * g, 0, 10) * 1000;                                                  // g
 };
 
+
+// ---- enerji ----
+S["fiz10-enerji-mekanik-toplam-kolay"] = (s) => {
+  const k = s.kurgu;
+  // enerji = yerden o yüksekliğe çıkarmak için gereken iş (F·yol) + durgundan o hıza çıkarmak için gereken iş (F·d, F = m·a, d = v²/2a)
+  const toplam = (m, h, v) => { const a = 2, d = v * v / (2 * a); return m * g * h + m * a * d; };
+  if (k === 1) return toplam(s.m, s.h, s.v);
+  if (k === 3) return toplam(s.m, s.h0 + s.dh, s.v);
+  return toplam(s.m, s.h, s.v) / 1000;                                 // kJ
+};
+
 // ===== YAZAR B BAŞLANGIÇ =====
 // Yazar B — vektör (zor), dalga, atış. Bağımsız yol: vektörleri uç uca ekleyen bir "yürüyüş" (çokgen kapanışı) ile bitiş noktasının
 // başlangıca uzaklığı; doğrultular 3-4-5 üçgeninden (37°/53°) birim vektör olarak kurulur, şablonun bileşen formülleri kullanılmaz.
@@ -66,6 +71,15 @@ S["fiz11-vektor-egik-bilesen-bileske-zor"] = (s) => {
   if (k === 3) return B_yuru([[s.L1, 3, 4], [s.L2, 0, 1]]).d;
   if (k === 4) return B_yuru([[s.F1, 1, 0], [s.F2, -4, 3], [s.F3, 0, -1]]).d;
   return B_yuru([[s.u, 1, 0], [s.v, s.al === 37 ? -4 : -3, s.al === 37 ? 3 : 4]]).d;
+};
+// eksik vektör: bileşkenin ucu ile bilinen vektörün ucu arasındaki uzaklık (iki nokta arası mesafe)
+S["fiz11-vektor-eksik-vektor-zor"] = (s) => {
+  const k = s.kurgu, ara = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  if (k === 1) return ara(B_yuru([[s.R, 4, 3]]), B_yuru([[s.A, 1, 0]]));
+  if (k === 2) return ara(B_yuru([[s.R, s.al === 37 ? 4 : 3, s.al === 37 ? 3 : 4]]), B_yuru([[s.A, 1, 0]]));
+  if (k === 3) return ara(B_yuru([[s.R, 0, 1]]), B_yuru([[s.A, 3, 4]]));
+  if (k === 4) return ara(B_yuru([[s.R, 3, 4]]), B_yuru([[s.A, 1, 0]]));
+  return ara(B_yuru([[s.R, 1, 0]]), B_yuru([[s.A, 4, -3]]));
 };
 // ===== YAZAR B BİTİŞ =====
 

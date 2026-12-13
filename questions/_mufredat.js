@@ -1049,4 +1049,6 @@ QB.curriculum({
   "fiz11-vektor-iki-hareketli-uzaklik-zor": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz9-kaldirma-batik-derinlik-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti
   "fiz9-kaldirma-ek-yuk-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti
+  // --- questions/fizik-enerji-aile37.js (iskelet) ---
+  "fiz10-enerji-mekanik-toplam-kolay": 10,  // FİZ.10.2.4 Mekanik enerji
 });
