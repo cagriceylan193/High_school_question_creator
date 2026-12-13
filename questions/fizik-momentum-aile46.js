@@ -85,7 +85,7 @@
   const J = "F * (t1 / 2 + t2 + t3 / 2) / 1000";            // N·s (t ms)
   const VS = "abs(v0 + sg * " + J + " / m)";
   function ftFig(f, v, ic) {
-    const s = f.svg(340, 180), x0 = 52, y0 = 132, W = 250, H = 90, T = v.t1 + v.t2 + v.t3, k = W / T;
+    const s = f.svg(340, 206), x0 = 52, y0 = 158, W = 250, H = 90, T = v.t1 + v.t2 + v.t3, k = W / T;
     const xs = [x0, x0 + k * v.t1, x0 + k * (v.t1 + v.t2), x0 + W];
     s.add(f.arrow(x0, y0, x0 + W + 28, y0, "ln", 8), f.arrow(x0, y0, x0, y0 - H - 24, "ln", 8), f.text(x0 + W + 28, y0 + 32, "t (ms)", { a: "end", cls: "mut", halo: true }), f.text(x0 + 4, y0 - H - 28, "F (N)", { a: "start", cls: "mut" }));
     const top = y0 - H, Y = (g) => (g ? top : y0), P = [[x0, y0]];
