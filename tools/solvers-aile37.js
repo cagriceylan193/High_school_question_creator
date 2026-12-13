@@ -126,4 +126,17 @@ S["yazili-atis-egik-yukseklik-farki"] = {
   },
 };
 
+S["fiz9-basinc-yaz-taban-kuvvet-masa"] = (() => {
+  // SI birimleriyle: her kurgu için [taban basıncı Pa, taban kuvveti N, masaya/yere basınç Pa]
+  const hesap = (s) => {
+    const k = s.kurgu, cm = 0.01, cm2 = 1e-4;
+    if (k === 1) { const p = 1000 * g * s.h * cm, Ab = s.A * cm2, G = (1000 * Ab * s.h * cm + s.mk / 1000) * g; return [p, p * Ab, G / Ab]; }
+    if (k === 2) { const p = 900 * g * (s.h1 + s.h2) * cm, Ab = s.A1 * cm2, V = Ab * s.h1 * cm + s.A2 * cm2 * s.h2 * cm, G = (900 * V + s.mk / 1000) * g; return [p, p * Ab, G / Ab]; }
+    if (k === 3) { const p = 1000 * g * s.h * cm, Ab = s.A * cm2; return [p, p * Ab, (s.ms + s.mk) * g / Ab]; }
+    if (k === 4) { const p = 1000 * g * s.hs * cm + 800 * g * s.hy * cm, Ab = s.A * cm2, G = (1000 * Ab * s.hs * cm + 800 * Ab * s.hy * cm + s.mk / 1000) * g; return [p, p * Ab, G / Ab]; }
+    const Ab = s.L * cm * s.W * cm, p = 1000 * g * s.h * cm, G = (1000 * Ab * s.h * cm + s.ma) * g; return [p, p * Ab, G / (4 * s.a * cm2)];
+  };
+  return { parts: { 0: (s) => hesap(s)[0] / 1000, 1: (s) => hesap(s)[1], 2: (s) => hesap(s)[2] / 1000 } };
+})();
+
 module.exports = S;

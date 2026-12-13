@@ -1053,4 +1053,6 @@ QB.curriculum({
   "fiz10-enerji-mekanik-toplam-kolay": 10,  // FİZ.10.2.4 Mekanik enerji
   "fiz10-enerji-guc-sure-kolay": 10,  // FİZ.10.2.2 İş, enerji ve güç
   "fiz10-enerji-kinetik-oran-kolay": 10,  // FİZ.10.2.4 Mekanik enerji
+  // --- questions/fizik-basinc-aile37.js (iskelet) ---
+  "fiz9-basinc-yaz-taban-kuvvet-masa": 9,  // FİZ.9.3.2 Durgun sıvılarda basınç (açık uçlu)
 });
