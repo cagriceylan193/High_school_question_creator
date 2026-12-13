@@ -19,6 +19,7 @@
     };
     QB.add({
       id: "fiz11-momentum-itme-momentum-temel", subject: "fizik", topic: "momentum", grade: 11, level: 1,
+      celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
       aile: "momentum-itme-temel",
       unit: "m/s",
       scenarios: [

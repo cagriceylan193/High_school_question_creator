@@ -92,6 +92,7 @@
 
   add({
     id: "fiz12-kutle-cekim-gezegen-ozkutle", topic: "kutlecekim", grade: 12, level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { n: { values: [0.5, 2, 3, 4] }, dd: { values: [0.5, 2, 3] }, g: "10 * n * dd" },
     where: "n * dd != 1",
     answer: "g", unit: "m/s²",
@@ -400,6 +401,7 @@
   // ---------- momentum ----------
   add({
     id: "fiz12-momentum-geri-tepme", topic: "momentum", grade: 12, level: 1,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { M: { values: [2, 3, 4, 5] }, m: { values: [10, 20, 25, 40] }, v: { values: [300, 400, 500, 600, 800] }, V: "m / 1000 * v / M" },
     answer: "V", unit: "m/s",
     distractors: ["m * v / M / 100", "m / 1000 * v * M", "2 * m / 1000 * v / M", "m / 1000 * v / (2 * M)"],
@@ -774,6 +776,7 @@
   // ---------- basit harmonik hareket ----------
   add({
     id: "fiz12-bhh-max-ivme", topic: "bhh", grade: 12, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { A: { values: [0.1, 0.2, 0.3, 0.5] }, T: { values: [0.5, 1, 2, 3] }, w: "6 / T", a: "w * w * A" },
     answer: "a", unit: "m/s²",
     distractors: ["w * A", "w * w * A / 2", "w * A * A", "2 * w * w * A"],
@@ -916,6 +919,7 @@
 
   add({
     id: "fiz12-bhh-yay-baglama", topic: "bhh", grade: 12, level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       m: { values: [0.5, 1, 2, 4] }, k: { values: [50, 100, 200, 400] }, n: { values: [2, 3, 4] }, par: { values: [0, 1] },
       Te: "6 * sqrt(if(par, m / (n * k), n * m / k))",
@@ -1107,6 +1111,7 @@
 
   add({
     id: "fiz12-bhh-konum-hiz", topic: "bhh", grade: 12, level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       s: { min: 1, max: 5 },
       A: "pick(s, 5, 5, 10, 10, 13)", x: "pick(s, 3, 4, 6, 8, 5)", r: "pick(s, 4, 3, 8, 6, 12)",
@@ -2158,6 +2163,7 @@ const dstTel = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${
 
   add({
     id: "fiz11-manyetik-alan-tel", topic: "manyetizma", grade: 11, level: 1,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { I: { values: [2, 4, 5, 10, 20] }, d: { values: [2, 4, 5, 10] }, B: "20 * I / d" },
     answer: "B", decimals: 2, unit: "μT",
     distractors: ["2 * I / d", "20 * I * d", "40 * I / d", "10 * I / d"],
@@ -2213,6 +2219,7 @@ const dstTel = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${
 
   add({
     id: "fiz11-manyetik-alfa-proton-yaricap", topic: "manyetizma", grade: 11, level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { r: { values: [2, 4, 6, 8, 10, 12] }, c: { values: [1, 2, 3] }, ra: "r * pick(c, 2, 0.5, 1)" },
     answer: "ra", unit: "cm",
     distractors: ["2 * r", "r / 2", "r", "4 * r", "r / 4"],
@@ -2410,6 +2417,7 @@ const dstFar = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${
 
   add({
     id: "fiz11-induksiyon-faraday", topic: "manyetizma", grade: 11, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       N: { values: [50, 100, 200] }, A: { values: [0.02, 0.05, 0.1] }, B1: { values: [0.2, 0.4] }, B2: { values: [0.6, 0.8, 1] },
       dt: { values: [0.1, 0.2, 0.5] }, e: "N * A * (B2 - B1) / dt",
@@ -3089,6 +3097,7 @@ const dstTa = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
 
   add({
     id: "fiz12-durdurma-gerilimi", topic: "modern", grade: 12, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { lam: { values: [200, 248, 310, 400] }, W0: { values: [1.8, 2, 2.2, 2.5] }, Vd: "1240 / lam - W0" },
     where: "Vd > 0.3",
     answer: "Vd", unit: "V",
@@ -3548,6 +3557,7 @@ const dstTa = (e, k) => e.flatMap((a, i) => e.slice(i + 1).map((b) => `round(${1
 
   add({
     id: "fiz12-tork-acili-kuvvet", topic: "tork", grade: 12, level: 1,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { F: { values: [10, 20, 30, 40, 50] }, d: { values: [0.5, 0.8, 1, 1.2, 2] }, ang: { values: [37, 53, 90] }, tau: "F * d * if(ang == 90, 1, if(ang == 37, 0.6, 0.8))" },
     answer: "tau", unit: "N·m",
     distractors: ["F * d", "F * d * if(ang == 90, 0.5, if(ang == 37, 0.8, 0.6))", "F / d", "F * d / 2"],

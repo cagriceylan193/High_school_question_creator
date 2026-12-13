@@ -77,6 +77,7 @@
     const yan = (f, s) => s.add(f.text(18, 14, "← K", { a: "start", cls: "b" }), f.text(282, 14, "G →", { a: "end", cls: "b" }));
     QB.add({
       id: "fiz10-manyetizma-duz-tel-dunya-alani-zor", subject: "fizik", topic: "manyetizma", grade: 10, level: 3,
+      celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
       aile: "manyetizma-duz-tel",
       unit: "μT", decimals: 0,
       steps: X((w) => [
@@ -226,6 +227,7 @@
     };
     QB.add({
       id: "fiz10-manyetizma-bobin-alan-kolay", subject: "fizik", topic: "manyetizma", grade: 10, level: 1,
+      celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
       aile: "manyetizma-bobin",
       unit: "mT", decimals: 2,
       steps: X((w) => [
@@ -289,6 +291,7 @@
     const U = "{if:kurgu == 5|μT|mT}";
     QB.add({
       id: "fiz10-manyetizma-bobin-alan-zor", subject: "fizik", topic: "manyetizma", grade: 10, level: 3,
+      celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
       aile: "manyetizma-bobin",
       unit: "mT", decimals: 2,
       scenarios: [
@@ -441,6 +444,7 @@
   { // blok kapsamı
         QB.add({
       id: "fiz10-manyetizma-tel-kuvvet-kolay", subject: "fizik", topic: "manyetizma", grade: 10, level: 1,
+      celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
       aile: "manyetizma-tel-kuvvet",
       unit: "N", decimals: 2,
       steps: X((w) => [

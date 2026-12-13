@@ -49,6 +49,7 @@
   // ---------- 1) Doğru üzerindeki üç yük: ortadaki ya da uçtaki yüke bileşke kuvvet ----------
   add({
     id: "fiz11-coulomb-dogrusal-bileske", grade: 11, level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       qK: { values: [-8, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 8] },
       qL: { values: [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5] },
@@ -169,6 +170,7 @@
   // ---------- 2) İpe asılı yüklü kürenin dengesi: kütle (şekilli) ----------
   add({
     id: "fiz11-coulomb-ip-denge", grade: 11, level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       qK: { min: 1, max: 9 },                      // büyüklükler (μC)
       qL: { min: 1, max: 9 },

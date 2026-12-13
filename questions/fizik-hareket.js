@@ -374,6 +374,7 @@
 
   QB.add({
     id: "fiz-hareket-vt-ortalama",
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     subject: "fizik",
     topic: "hareket",
     grade: 9,
@@ -1006,6 +1007,7 @@
 
   QB.add({
     id: "fiz-kuvvet-surtunme",
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     subject: "fizik",
     topic: "kuvvet",
     grade: 9,
@@ -1336,6 +1338,7 @@
 
   QB.add({
     id: "fiz-enerji-verim",
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     subject: "fizik",
     topic: "enerji",
     grade: 9,

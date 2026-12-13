@@ -162,6 +162,7 @@
   // F₁ = 90·q₀·|q₁| / a², F₂ = 90·q₀·|q₂| / b² (N; μC, cm) ; kuvvetler dik → F = √(F₁² + F₂²)
   add({
     id: "fiz11-coulomb-dik-ucgen-bileske-kuvvet", grade: 11, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       q0: { values: [1, 2, 3, 4, 5] },
       q1: { values: [-8, -6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 8] },
