@@ -983,4 +983,6 @@ QB.curriculum({
   "yazili-kuvvet-agirlik-gok-cismi-kaldirma": 0,         // gök cisimlerinde ağırlık: Maarif programında yok
   "yazili-vektor-dik-hizlar-bileske-gecis": 9,           // FİZ.9.2.4 vektörlerin toplanması (dik bileşke)
   "yazili-vektor-egik-kuvvet-bilesen-tepki": 9,          // FİZ.9.2.4 bileşenlerine ayırma
+  "yazili-manyetizma-tel-kuvvet-ivme": 11,               // FİZ.11.2.8 manyetik alanda akım taşıyan tele etki eden kuvvet (sınıf alanı 10)
+  "yazili-manyetizma-iki-tel-bileske-alan": 11,          // FİZ.11.2.5 akım taşıyan düz telin manyetik alanı (sınıf alanı 10)
 });

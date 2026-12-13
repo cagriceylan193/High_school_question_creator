@@ -75,4 +75,40 @@ S["yazili-vektor-egik-kuvvet-bilesen-tepki"] = { parts: (() => {
   };
 })() };
 
+// ---- yazili-manyetizma-tel-kuvvet-ivme: F = I (L × B) vektör çarpımıyla; ivme adım adım hız toplamıyla ----
+S["yazili-manyetizma-tel-kuvvet-ivme"] = { parts: (() => {
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = (a) => Math.hypot(...a);
+  const sinv = (th) => (th === 90 ? 1 : th === 53 ? 0.8 : th === 37 ? 0.6 : 0.5); // sorudaki verilen sin değerleri
+  const kuvvet = (s) => { // mN
+    const th = Math.atan2(sinv(s.th), Math.sqrt(1 - sinv(s.th) ** 2)); // sinθ verilen değerden açı
+    const Lv = [Math.cos(th) * (s.L / 100), Math.sin(th) * (s.L / 100), 0], Bv = [1000 ? s.B / 1000 : 0, 0, 0]; // B x ekseni; tel θ açıda
+    const Fv = cross(Lv, Bv).map((c) => c * s.I); return norm(Fv) * 1000;
+  };
+  const ivme = (s) => {
+    const F = kuvvet(s), m = s.m, k = s.kurgu;
+    const net = k === 1 ? F - m * 10 : k === 4 ? F - s.f : k === 5 ? F * (s.al === 37 ? 0.8 : 0.6) - m * 10 * (s.al === 37 ? 0.6 : 0.8) : F;
+    return net / m;
+  };
+  return { 0: (s) => kuvvet(s), 1: (s) => ivme(s), 2: (s) => { let v = 0; const n = 1000, dt = s.t / n; for (let i = 0; i < n; i++) v += ivme(s) * dt; return v; } };
+})() };
+
+// ---- yazili-manyetizma-iki-tel-bileske-alan: her telin alanı I·ẑ × r̂ ile vektör olarak toplanır ----
+S["yazili-manyetizma-iki-tel-bileske-alan"] = { parts: (() => {
+  const yer = (s) => { // [K, L, P] (cm); akım işareti +1: dışarı (ẑ), −1: içeri
+    const k = s.kurgu;
+    if (k === 1) return { K: [0, 0], L: [s.r1 + s.r2, 0], P: [s.r1, 0], iK: 1, iL: 1 };
+    if (k === 2) return { K: [0, 0], L: [s.r1 + s.r2, 0], P: [s.r1, 0], iK: 1, iL: -1 };
+    if (k === 3) return { L: [0, 0], K: [s.d, 0], P: [s.d + s.r1, 0], iK: 1, iL: 1 };
+    if (k === 4) return { L: [0, 0], K: [s.d, 0], P: [s.d + s.r1, 0], iK: 1, iL: -1 };
+    return { K: [0, s.r1], L: [s.r2, 0], P: [0, 0], iK: 1, iL: -1 };
+  };
+  const alan = (tel, P, I, isr) => { // μT; B = 2e-7·I / r, yön ẑ × r̂ (r̂: telden P'ye)
+    const dx = P[0] - tel[0], dy = P[1] - tel[1], r = Math.hypot(dx, dy) / 100, b = (2e-7 * I) / r * 1e6 * isr;
+    return [(-dy / (r * 100)) * b, (dx / (r * 100)) * b];
+  };
+  const hepsi = (s) => { const y = yer(s), a = alan(y.K, y.P, s.I1, y.iK), b = alan(y.L, y.P, s.I2, y.iL); return { a, b, n: Math.hypot(a[0] + b[0], a[1] + b[1]) }; };
+  return { 0: (s) => Math.hypot(...hepsi(s).a), 1: (s) => Math.hypot(...hepsi(s).b), 2: (s) => hepsi(s).n };
+})() };
+
 module.exports = S;
