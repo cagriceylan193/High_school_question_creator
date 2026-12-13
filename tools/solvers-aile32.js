@@ -8,11 +8,13 @@ const kok = (f, a, b) => { for (let i = 0; i < 200; i++) { const m = (a + b) / 2
 
 // kenara göre net tork (sağ/aşağı +): tahta ağırlığı L/2'de, kenar L − s'de, yük ucunda
 S["fiz11-tork-tasma-tahta-orta"] = (s) => {
+  if (s.kurgu >= 4) return kok((M) => M * g * (s.L / 2 - (s.L - s.s)) + s.m * g * (s.L - (s.L - s.s)), 0, 1e5); // kurgu 4-5: tahta kütlesi bilinmiyor
   const kenar = s.L - s.s;
   return kok((m) => s.M * g * (s.L / 2 - kenar) + m * g * (s.L - kenar), 0, 1e5);
 };
 // sol uçtaki cisim x = 0, tahta merkezi L/2, kenar a'da; kişi kenardan y ötede (x = a + y)
 S["fiz11-tork-tasma-tahta-zor"] = (s) => {
+  if (s.kurgu >= 4) return kok((m1) => m1 * g * (0 - s.a) + s.M * g * (s.L / 2 - s.a) + s.m2 * g * (s.L - s.a), 0, 1e5); // kişi uçta, m1 aranır
   return kok((y) => s.m1 * g * (0 - s.a) + s.M * g * (s.L / 2 - s.a) + s.m2 * g * y, 0, s.L) ;
 };
 
@@ -27,12 +29,14 @@ S["fiz11-tork-kaldirac-turu-orta"] = (s) => {
 };
 // iki kaldıraç: önce P, sonra R aranır
 S["fiz11-tork-kaldirac-zinciri-zor"] = (s) => {
+  if (s.kurgu >= 4) { const P = kok((p) => p * s.d2 - s.R * s.e2, 0, 1e8); return kok((F) => F * s.d1 - P * s.e1, 0, 1e8); } // R verilmiş, F aranır
   const P = kok((p) => s.F * s.d1 - p * s.e1, 0, 1e7);
   return kok((R) => P * s.d2 - R * s.e2, 0, 1e8);
 };
 // çıkrık: tambur yarıçapı r, kol R; F·R = W·r
-S["fiz11-tork-cikrik-orta"] = (s) => kok((m) => s.F * s.R - m * g * s.r, 0, 1e6);
+S["fiz11-tork-cikrik-orta"] = (s) => s.kurgu >= 4 ? kok((F) => F * s.R - s.m * g * s.r, 0, 1e7) : kok((m) => s.F * s.R - m * g * s.r, 0, 1e6);
 S["fiz11-tork-cikrik-zor"] = (s) => {
+  if (s.kurgu >= 4) return kok((m) => s.F * s.R - (m + s.lam * s.ell) * g * s.r, 0, 1e6); // F verilmiş, yük kütlesi aranır
   const W = (s.m + s.lam * s.ell) * g; // kova + sarkan ip
   return kok((F) => F * s.R - W * s.r, 0, 1e7);
 };
