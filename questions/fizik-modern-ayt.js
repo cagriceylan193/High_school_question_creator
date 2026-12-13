@@ -23,6 +23,7 @@
   // λ' = λ + λ_C·(1 − cosθ), λ_C = h/(m_e·c) ≈ 2,4 pm
   QB.add({
     id: "fiz12-compton-sacilan-dalgaboyu",
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     subject: "fizik", topic: "modern", grade: 12, level: 2,
     vars: {
       lam: { values: [10, 12, 15, 20, 24, 30] },
@@ -683,6 +684,7 @@
   // e·V = h·c / λ_min → λ_min (pm) = 1240 / V(kV)
   QB.add({
     id: "fiz12-x-isini-tupu-en-kisa-dalgaboyu",
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     subject: "fizik", topic: "modern", grade: 12, level: 2,
     vars: {
       V: { values: [10, 20, 25, 31, 40, 50, 62, 80] },

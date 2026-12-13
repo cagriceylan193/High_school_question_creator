@@ -361,6 +361,7 @@
 
   add({
     id: "fiz9-genlesme", topic: "isi", grade: 9, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { L0: { values: [10, 20, 50, 100] }, k: { values: [1, 1.2, 2, 2.4] }, dT: { values: [20, 25, 40, 50] }, dL: "L0 * k * dT / 100" },
     answer: "dL", unit: "mm",
     distractors: ["L0 * k * dT / 1000", "L0 * k * dT / 10", "L0 * k / 100", "2 * dL"],
@@ -781,6 +782,7 @@
 
   add({
     id: "fiz10-manometre", topic: "basinc", grade: 10, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { P0: { values: [70, 72, 74, 76] }, h: { values: [5, 10, 12, 15, 20, 24] }, up: { values: [0, 1] } },
     answer: "P0 + if(up, h, -h)", unit: "cmHg",
     distractors: ["P0 + if(up, -h, h)", "P0", "h", "P0 + 2 * h"],
@@ -1376,6 +1378,7 @@
 
   add({
     id: "fiz10-dalga-hiz", topic: "dalga", grade: 10, level: 1,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: { n: { values: [5, 10, 20, 40] }, t: { values: [1, 2, 4, 5] }, lam: { values: [2, 4, 5, 10] }, f: "n / t" },
     where: "f == round(f)",
     answer: "lam * n / t", unit: "cm/s",

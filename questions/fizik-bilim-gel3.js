@@ -338,6 +338,7 @@
   // kabın kütlesini (grafiğin başlangıç değerini) çıkarmadan m/L oranını almak.
   add({
     id: "fiz9-bilim-tel-kutle-grafik-egim", level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       m0: { values: [20, 24, 25, 30, 36, 40, 45, 50] },     // kabın kütlesi (g)
       lam: { values: [0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.12, 0.14, 0.15, 0.16, 0.18, 0.2, 0.25, 0.3] },  // g/cm

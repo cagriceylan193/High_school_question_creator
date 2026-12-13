@@ -497,6 +497,7 @@
       T = Object.assign({}, tpl, tpl.v1 || {});
       delete T.scenarios;
       delete T.v1;
+      delete T.celdiriciIsaret;   // v1'de yoktu (sonradan eklenen yuvarlama artığı '0' süzgeci); v1 aynen kalır
       // v1 = ad6e2be: şekillerde halo yoktu (ölçü etiketleri, kurgu sahneleri sonradan halo aldı)
       if (typeof T.figure === "function") {
         const fg0 = T.figure;

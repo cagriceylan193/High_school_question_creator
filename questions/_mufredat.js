@@ -976,6 +976,19 @@ QB.curriculum({
   "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  // --- aile28 (#40) ---
+  "fiz11-enerji-durma-mesafesi-acik": 12,  // FİZ.12.2.4 sürtünme kuvvetinin işi (iş–enerji)
+  "fiz11-enerji-sarkac-ip-acik": 12,  // FİZ.12.2.5 mekanik enerjinin korunumu
+  "fiz11-momentum-geri-tepme-acik": 12,  // FİZ.12.1.4 momentumun korunumu (ayrılma)
+  "fiz11-momentum-sekme-itme-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi
+  "fiz11-tork-iki-destek-kiris-acik": 12,  // FİZ.12.1.2 dengedeki cisim (iki destek, tork + kuvvet dengesi)
+  "fiz11-tork-acili-kuvvet-acik": 12,  // FİZ.12.1.1 tork (τ = F·d·sin θ)
+  "fiz11-vektor-yagmur-bagil-acik": 0,  // bağıl hareket programda yok (AYT); vektör farkı
+  "fiz11-vektor-iki-halat-bileske-acik": 9,  // FİZ.9.2.4 vektörlerin toplanması
+  "fiz11-manyetizma-tel-kuvvet-acik": 11,  // FİZ.11.2.8 akım geçen tele etki eden kuvvet
+  "fiz11-manyetizma-trafo-verim-acik": 11,  // FİZ.11.2.13 transformatör
+  "fiz11-elektrostatik-levha-alan-acik": 11,  // FİZ.11.2.2 elektrik alan (levhalar arası düzgün alan)
+  "fiz11-elektrostatik-sigac-enerji-acik": 0,  // sığaç programda yok (AYT)
   // --- aile29 (#44) ---
   "fiz9-hareket-hareketli-yanki-zor": 10,       // FİZ.10.1.1 düzgün doğrusal hareket (ses ve kaynak)
   "fiz9-hareket-yuruyen-bant-zor": 9,           // FİZ.9.2.3 aynı doğrultudaki vektörler (hızların toplanması)

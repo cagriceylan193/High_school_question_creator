@@ -649,6 +649,7 @@
 
   QB.add({
     id: "fiz-ozinduksiyon-it-grafik-emk",
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     subject: "fizik", topic: "manyetizma", grade: 11, level: 2,
     vars: {
       L: { values: [20, 40, 50, 100, 200] },

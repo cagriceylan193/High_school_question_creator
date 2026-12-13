@@ -29,6 +29,7 @@
     const dec2 = (e) => "abs(100 * (" + e + ") - round(100 * (" + e + "))) < 0.000001";
     QB.add({
       id: "fiz12-momentum-yapisma-hareketli-kolay", subject: "fizik", topic: "momentum", grade: 12, level: 1,
+      celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
       aile: "momentum-yapisma-hareketli",
       unit: "m/s",
       scenarios: [

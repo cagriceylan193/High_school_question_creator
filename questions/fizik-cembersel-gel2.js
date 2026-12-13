@@ -44,6 +44,7 @@
   // Aynı ω. Dış cisim L: F_KL = m_L·ω²·r_L. İç cisim K: F_OK − F_KL = m_K·ω²·r_K → F_OK = ω²·(m_K·r_K + m_L·r_L).
   add({
     id: "fiz11-cembersel-iki-cisim-ic-ip", level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       m1: { values: [0.1, 0.2, 0.25, 0.4, 0.5, 1] },
       m2: { values: [0.1, 0.2, 0.25, 0.4, 0.5, 1] },

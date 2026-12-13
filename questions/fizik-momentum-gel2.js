@@ -25,6 +25,7 @@
   // (M + m)·υ0 = M·υ1 − m·u → υ1 = ((M + m)·υ0 + m·u) / M ; M·υ1 = (M + M2)·υ → υ = ((M + m)·υ0 + m·u) / (M + M2)
   add({
     id: "fiz12-momentum-vagondan-atlama-kenetlenme", level: 3,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       M: { values: [40, 50, 60, 80, 100] },
       m: { values: [20, 25, 30, 40, 50] },
