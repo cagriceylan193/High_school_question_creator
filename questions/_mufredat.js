@@ -1212,4 +1212,17 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- aile42-12 (#90) ---
+  "fiz12-bhh-salinim-sayma-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-genlik-yol-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-dalga-renk-filtre-kolay": 12,  // FİZ.12.3.6 ışık ve renk (renk filtresi, renkli ışıkta cisim rengi)
+  "fiz12-dalga-kirinim-belirginlik-kolay": 12,  // FİZ.12.3.1 su dalgalarında kırınım (yarık genişliği ile dalga boyu)
+  "fiz12-dalga-young-ortam-zor": 12,  // FİZ.12.3.3 ışıkta girişim (Young deneyi, düzenek suya alınınca)
+  "fiz12-dalga-ses-girisim-hoparlor-zor": 12,  // FİZ.12.3.2 dalgalarda girişim (iki hoparlör, yol farkı)
+  "fiz12-dalga-cd-kirinim-acik": 12,  // FİZ.12.3.4 ışıkta kırınım (CD/DVD kırınım ağı gibi)
+  "fiz12-dalga-gps-sinyal-acik": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (GPS sinyali, c·Δt)
+  "fiz12-modern-esik-dalgaboyu-kolay": 12,  // FİZ.12.4.2 fotoelektrik olay (eşik dalga boyu)
+  "fiz12-modern-foton-enerji-renk-kolay": 12,  // FİZ.12.4.2 foton enerjisi (E = hc/λ, renkler)
+  "fiz12-momentum-toplam-vektor-kolay": 12,  // FİZ.12.1.3 momentum vektörel büyüklük (toplam momentum)
+  "fiz12-momentum-yuk-dusme-vagon-kolay": 12,  // FİZ.12.1.4 momentumun korunumu (yük düşen araba)
 });
