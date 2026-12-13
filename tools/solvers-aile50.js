@@ -88,4 +88,20 @@ S["fiz11-vektor-yonlu-bileske-zor"] = (s) => {
   return vtop([[s.F, -A37], [s.W, 270]]);
 };
 
+// temas eden iki cisim: her cisim ayrı ele alınır; temas kuvveti, iki cismin ivmesini eşitleyen değer olarak kökle bulunur.
+// d: { F, m1, m2, k1: m1'e F dışında etkiyen geri çekici kuvvet, k2: m2'ye etkiyen geri çekici kuvvet }
+const temas = (s) => {
+  const k = s.kurgu;
+  let d;
+  if (k === 1) d = { F: s.F, m1: s.m1, m2: s.m2, k1: s.mu * s.m1 * G, k2: s.mu * s.m2 * G };
+  else if (k === 2) d = { F: s.F, m1: s.m1, m2: s.m2, k1: 0, k2: 0 };
+  else if (k === 3) d = { F: s.F, m1: s.m1, m2: s.m2, k1: s.m1 * G, k2: s.m2 * G };
+  else if (k === 4) { const sn = Math.sin(Math.atan(0.75)); d = { F: s.F, m1: s.m1, m2: s.m2, k1: s.m1 * G * sn, k2: s.m2 * G * sn }; }
+  else d = { F: s.F, m1: s.m1, m2: s.m2, k1: s.mu1 * s.m1 * G, k2: s.mu2 * s.m2 * G };
+  const a1 = (N) => (d.F - N - d.k1) / d.m1, a2 = (N) => (N - d.k2) / d.m2;
+  const N = kok((x) => a1(x) - a2(x), 0, d.F);
+  return { a: a2(N), N };
+};
+S["yazili-kuvvet-temas-itme"] = { parts: { 0: (s) => temas(s).a, 1: (s) => temas(s).N } };
+
 module.exports = S;

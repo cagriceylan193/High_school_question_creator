@@ -1224,4 +1224,6 @@ QB.curriculum({
   // --- questions/fizik-tork-aile50.js (iskelet) ---
   "fiz11-tork-kol-aktarim-zor": 12,  // FİZ.12.1.2 dengedeki cisimde tork dengesi (+ FİZ.12.1.1 tork; ikinci adım sürtünme/Hooke/kaldırma/basınç)
   "fiz11-vektor-yonlu-bileske-zor": 9,  // FİZ.9.2.4 bileşenlerine ayırma ve toplama (bileşke doğrultusu verili)
+  // --- questions/fizik-kuvvet-aile50.js (iskelet) ---
+  "yazili-kuvvet-temas-itme": 11,  // FİZ.11.1.5 Newton yasaları ve serbest cisim diyagramı (temas kuvveti)
 });
