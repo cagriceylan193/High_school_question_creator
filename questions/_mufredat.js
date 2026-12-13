@@ -1041,6 +1041,22 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  // --- questions/fizik-basinc-aile41.js (iskelet) ---
+  "fiz10-basinc-hidrolik-seviye-farki-zor": 9,  // FİZ.9.3.3 Pascal ilkesi, hidrolik sistemler (sınıf alanı 10)
+  // --- questions/fizik-momentum-aile41.js (iskelet) ---
+  "fiz11-momentum-carpisma-rampa-zor": 12,  // FİZ.12.1.4 momentumun korunumu + mekanik enerji (aile41)
+  "fiz11-momentum-etkilesim-kuvveti-zor": 12,  // FİZ.12.1.3 itme–momentum değişimi + korunum (aile41)
+  "fiz11-momentum-yay-sikisma-zor": 12,  // FİZ.12.1.4 momentumun korunumu + yay enerjisi (aile41)
+  "fiz10-basinc-ince-sutun-kuvvet-zor": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve yüzeye kuvvet; FİZ.9.3.3 (sınıf alanı 10)
+  "fiz10-basinc-gaz-basinc-iletimi-zor": 9,  // FİZ.9.3.4 açık hava basıncı, kapalı gazın basıncı ve yüzeye kuvvet (sınıf alanı 10)
+  // --- questions/fizik-optik-aile41.js (iskelet) ---
+  "fiz10-optik-kirilma-yatay-kayma-zor": 11,  // FİZ.11.3.5 ışığın kırılması (Snell) + geometri (sınıf alanı 10, aile41)
+  "fiz10-optik-gorunur-derinlik-iki-adim-zor": 11,  // FİZ.11.3.6 görünür derinlik, katmanlar / ayna (sınıf alanı 10, aile41)
+  "fiz10-optik-iki-mercek-sistemi-zor": 11,  // FİZ.11.3.10 / 11.3.9 mercek sistemleri, mercek gücü (sınıf alanı 10, aile41)
+  // --- questions/fizik-madde-aile41.js (iskelet) ---
+  "fiz9-madde-oyuk-cisim-zor": 0,  // Oyuk cisimde boşluk hacmi ve doldurma (özkütle): Maarif fizik programında yok (TYT)
+  "fiz9-madde-kaplama-zor": 0,  // Kaplama: ince katman hacmi ve özkütle; Maarif fizik programında yok (TYT)
+  "fiz9-madde-bicim-degisimi-zor": 0,  // Biçim değişiminde kütle/hacim korunumu (tel, folyo, döküm, donma); Maarif fizik programında yok (TYT)
   // --- questions/fizik-elektrik-aile40.js (iskelet) ---
   "fiz10-elektrik-pil-baglama-kolay": 10,  // FİZ.10.3.5 üreteçlerin bağlanması ve potansiyel fark
   "fiz10-elektrik-gerilim-toplam-kolay": 10,  // FİZ.10.3.1 potansiyel fark (seri/paralel)
