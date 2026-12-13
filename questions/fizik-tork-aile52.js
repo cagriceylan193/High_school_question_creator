@@ -1,5 +1,6 @@
 // FİZİK · tork (12. sınıf Maarif, eski program 11; açık uçlu ×4) — K14 parti 52 (#117), aile52.
 //   yazili-tork-cikrik-kol-tamburu : kollu çıkrık (kuyu, iskele, olta makarası, sahne dekoru, laboratuvar); yük torku, kol kuvveti, tur sayısı, iş
+//   yazili-tork-surgulu-kantar     : sürgülü kantar (pazar, balık kasası, bebek sepeti, okul çıtası, ambar çuvalı); sıfır çizgisi, karşı ağırlık konumu, kanca kuvveti, ölçek aralığı
 // Cevaplar kodla hesaplanır; tools/solvers-aile52.js tork dengesini ve dönmeyi sayısal olarak benzeterek bağımsız doğrular.
 (function () {
   "use strict";
@@ -78,6 +79,85 @@
           vars: { m: { values: [0.5, 0.8, 1] }, r: { values: [0.02, 0.03] }, R: { values: [0.12, 0.15] }, h: { values: [0.5, 0.6, 0.8] } },
           figure: (v, f) => cikFig(f, v, "lab"),
           text: X((w) => w("Fizik laboratuvarında masanın kenarına tutturulmuş bir çıkrık modelinde ip, yarıçapı r = {r} m olan mile sarılıyor; mil, yarıçapı R = {R} m olan bir kolla çevriliyor. İpin ucuna {m} kg kütleli bir ağırlık asılmıştır. Aşağıdaki soruları cevaplayınız.", "In the physics lab, a model windlass is clamped to the edge of a bench: the string winds onto an axle of radius r = {r} m, which is turned by a handle of radius R = {R} m. A weight of mass {m} kg hangs from the end of the string. Answer the following questions.", "Im Physiklabor ist ein Haspelmodell am Tischrand befestigt: Die Schnur wickelt sich auf eine Welle mit dem Radius r = {r} m, die mit einer Kurbel mit dem Radius R = {R} m gedreht wird. Am Ende der Schnur hängt ein Wägestück von {m} kg. Beantworte die folgenden Fragen."))
+        },
+      ],
+    });
+  }
+
+  // ================= 2) sürgülü (çengelli) kantar: kolun kendi ağırlığı + kayan karşı ağırlık =================
+  {
+    const { X, L3 } = QB.ORTAK;
+    const X0 = "mc * c / m0", XX = "(M * a + mc * c) / m0", NA = "(M + mc + m0) * 10";
+    // Yandan görünüş: O asma kancası; yük O'nun a kadar solunda, kolun kütle merkezi (KM) c kadar solunda (a ve c ölçekli);
+    // kayan ağırlık sağda, konumu bilinmediği için ölçeksiz ve "x = ?" ile gösterilir
+    function kanFig(f, v, tur) {
+      const s = f.svg(340, 200), O = 170, yb = 92, k = 80 / v.a, xa = O - v.a * k, xc = O - v.c * k, xw = 284;
+      s.add(f.line(O, 8, O, yb - 6), f.path(`M${O},${yb - 6} q-7,0 -7,6`, "ln"), f.rect(xa - 14, yb - 4, 330 - xa, 8, "obj", 3), f.dot(O, yb, 2.5),
+        f.dot(xc, yb, 2), f.text(xc, yb - 10, f.t({ tr: "KM", en: "CM", de: "SP" }), { cls: "mut", halo: true, size: 11 }),
+        f.dimH(xa, O, yb - 22, "a = " + nf(f, v.a) + " cm", false, true), f.dimH(xc, O, yb + 16, "c = " + nf(f, v.c) + " cm", true, true),
+        f.dimH(O, xw, yb - 22, "x = ?", false, true));
+      for (let t = O + 20; t < 312; t += 12) s.add(f.line(t, yb - 4, t, yb + 1, "thin"));
+      s.add(f.line(xw, yb + 4, xw, yb + 22), f.nesne("weight", xw - 12, yb + 22, 24, 28, ""), f.text(xw, yb + 68, "m_0 = " + nf(f, v.m0) + " kg", { cls: "mut", halo: true, size: 12 }));
+      const yl = yb + 34;
+      s.add(f.line(xa, yb + 4, xa, yl));
+      if (tur === "karpuz") s.add(f.line(xa, yl, xa - 14, yl + 8, "thin"), f.line(xa, yl, xa + 14, yl + 8, "thin"), f.circle(xa, yl + 24, 18, "obj"), f.path(`M${xa - 8},${yl + 8} Q${xa - 14},${yl + 24} ${xa - 8},${yl + 40}`, "thin"), f.path(`M${xa + 8},${yl + 8} Q${xa + 14},${yl + 24} ${xa + 8},${yl + 40}`, "thin"));
+      if (tur === "kasa") s.add(f.line(xa, yl, xa - 20, yl + 10, "thin"), f.line(xa, yl, xa + 20, yl + 10, "thin"), f.nesne("crate", xa - 22, yl + 10, 44, 32, ""));
+      if (tur === "sepet") s.add(f.nesne("basket", xa - 22, yl, 44, 34, ""));
+      if (tur === "telefon") s.add(f.rect(xa - 9, yl, 18, 32, "obj", 3), f.rect(xa - 6, yl + 4, 12, 22, "thin", 1));
+      if (tur === "cuval") s.add(f.nesne("bag", xa - 20, yl, 40, 44, ""));
+      s.add(f.text(xa + 30, yl + 30, "M = " + nf(f, v.M) + " kg", { a: "start", cls: "mut", halo: true, size: 12 }));
+      return s;
+    }
+    QB.add({
+      id: "yazili-tork-surgulu-kantar", subject: "fizik", topic: "tork", grade: 11, level: 2,
+      aile: "aile52-tork-kantar", type: "yazili", skills: ["hesap", "gerekce"],
+      parts: [
+        { kind: "number", points: 3, unit: "cm", answer: X0, decimals: 1,
+          text: L3("Kantarın sıfır çizgisi, yük kancası boşken kolun yatay dengede kaldığı karşı ağırlık konumudur. Sıfır çizgisi O noktasının kaç cm sağındadır?", "The zero mark of the steelyard is the position of the counterweight at which the arm stays level with the load hook empty. How many cm to the right of point O is the zero mark?", "Die Nullmarke der Laufgewichtswaage ist die Stellung des Laufgewichts, bei der der Arm bei leerem Lasthaken waagerecht bleibt. Wie viele cm rechts vom Punkt O liegt die Nullmarke?"),
+          partial: [{ points: 1, text: L3("O noktasına göre tork dengesini yazar.", "Writes torque balance about point O.", "Schreibt das Drehmomentgleichgewicht um den Punkt O.") }, { points: 1, text: L3("Kolun ağırlığını KM'ye koyar: m<sub>ç</sub>·g·c = m<sub>0</sub>·g·x<sub>0</sub>.", "Puts the arm's weight at the CM: m<sub>a</sub>·g·c = m<sub>0</sub>·g·x<sub>0</sub>.", "Setzt das Gewicht des Arms im SP an: m<sub>A</sub>·g·c = m<sub>0</sub>·g·x<sub>0</sub>.") }],
+          solution: L3("m<sub>ç</sub>·c = m<sub>0</sub>·x<sub>0</sub> → x<sub>0</sub> = {mc}·{c} / {m0} = {=" + X0 + ":1} cm", "m<sub>a</sub>·c = m<sub>0</sub>·x<sub>0</sub> → x<sub>0</sub> = {mc}·{c} / {m0} = {=" + X0 + ":1} cm", "m<sub>A</sub>·c = m<sub>0</sub>·x<sub>0</sub> → x<sub>0</sub> = {mc}·{c} / {m0} = {=" + X0 + ":1} cm") },
+        { kind: "number", points: 3, unit: "cm", answer: XX, decimals: 1,
+          text: L3("Kancaya {M} kg kütleli yük asıldığında kolu yatay dengede tutmak için karşı ağırlık O noktasından kaç cm uzağa (x) getirilmelidir?", "When a load of mass {M} kg hangs from the hook, how far from point O (x) must the counterweight be placed to keep the arm level?", "Wie weit vom Punkt O (x) muss das Laufgewicht geschoben werden, damit der Arm mit einer Last von {M} kg am Haken waagerecht bleibt?"),
+          partial: [{ points: 1, text: L3("Yükün ve kolun torklarını aynı tarafta toplar.", "Adds the torques of the load and the arm on the same side.", "Addiert die Drehmomente von Last und Arm auf derselben Seite.") }, { points: 1, text: L3("M·a + m<sub>ç</sub>·c = m<sub>0</sub>·x eşitliğini kurar.", "Sets up M·a + m<sub>a</sub>·c = m<sub>0</sub>·x.", "Stellt M·a + m<sub>A</sub>·c = m<sub>0</sub>·x auf.") }],
+          solution: L3("M·a + m<sub>ç</sub>·c = m<sub>0</sub>·x → x = ({M}·{a} + {mc}·{c}) / {m0} = {=" + XX + ":1} cm", "M·a + m<sub>a</sub>·c = m<sub>0</sub>·x → x = ({M}·{a} + {mc}·{c}) / {m0} = {=" + XX + ":1} cm", "M·a + m<sub>A</sub>·c = m<sub>0</sub>·x → x = ({M}·{a} + {mc}·{c}) / {m0} = {=" + XX + ":1} cm") },
+        { kind: "number", points: 2, unit: "N", answer: NA, decimals: 1,
+          text: L3("Bu durumda kantarın asıldığı kancaya (O noktasına) etki eden kuvvetin büyüklüğünü bulunuz. (g = 10 m/s²)", "In this situation, find the magnitude of the force on the hook (point O) from which the steelyard hangs. (g = 10 m/s²)", "Bestimme in dieser Lage den Betrag der Kraft auf den Haken (Punkt O), an dem die Waage hängt. (g = 10 m/s²)"),
+          partial: [{ points: 1, text: L3("Düşey kuvvet dengesinden üç ağırlığı toplar.", "Adds the three weights from vertical force balance.", "Addiert aus dem senkrechten Kräftegleichgewicht die drei Gewichtskräfte.") }],
+          solution: L3("T = (M + m<sub>ç</sub> + m<sub>0</sub>)·g = ({M} + {mc} + {m0})·10 = {=" + NA + ":1} N", "T = (M + m<sub>a</sub> + m<sub>0</sub>)·g = ({M} + {mc} + {m0})·10 = {=" + NA + ":1} N", "T = (M + m<sub>A</sub> + m<sub>0</sub>)·g = ({M} + {mc} + {m0})·10 = {=" + NA + ":1} N") },
+        { kind: "text",
+          text: L3("Kantarın kolu üzerindeki kilogram çizgileri eşit aralıklı mıdır? Kendi sayılarınızla 1 kg'lık aralığı hesaplayarak açıklayınız. Karşı ağırlık daha ağır seçilseydi aralık ve kantarın tartabileceği en büyük yük nasıl değişirdi?", "Are the kilogram marks on the arm of the steelyard equally spaced? Explain by calculating the spacing for 1 kg with your own numbers. If a heavier counterweight were chosen, how would the spacing and the largest load the steelyard can weigh change?", "Sind die Kilogrammstriche auf dem Arm der Waage gleichabständig? Erkläre, indem du mit deinen eigenen Zahlen den Abstand für 1 kg berechnest. Wie würden sich der Abstand und die größte wägbare Last ändern, wenn ein schwereres Laufgewicht gewählt würde?"),
+          model: L3("x = x<sub>0</sub> + (a/m<sub>0</sub>)·M olduğundan x, M ile doğrusal artar; çizgiler eşit aralıklıdır. 1 kg için aralık a/m<sub>0</sub> = {a}/{m0} = {=a/m0:2} cm'dir ({M} kg → x − x<sub>0</sub> = {=M*a/m0:1} cm). Daha ağır karşı ağırlıkla aralık küçülür (okuma hassasiyeti azalır), ama kol boyu aynı kaldığından tartılabilecek en büyük yük artar.", "Since x = x<sub>0</sub> + (a/m<sub>0</sub>)·M, x increases linearly with M, so the marks are equally spaced. The spacing for 1 kg is a/m<sub>0</sub> = {a}/{m0} = {=a/m0:2} cm ({M} kg → x − x<sub>0</sub> = {=M*a/m0:1} cm). With a heavier counterweight the spacing becomes smaller (the reading is less precise), but since the arm length stays the same the largest load that can be weighed increases.", "Wegen x = x<sub>0</sub> + (a/m<sub>0</sub>)·M wächst x linear mit M; die Striche sind gleichabständig. Der Abstand für 1 kg beträgt a/m<sub>0</sub> = {a}/{m0} = {=a/m0:2} cm ({M} kg → x − x<sub>0</sub> = {=M*a/m0:1} cm). Mit einem schwereren Laufgewicht wird der Abstand kleiner (die Ablesung ungenauer), aber da die Armlänge gleich bleibt, steigt die größte wägbare Last."),
+          rubric: [
+            { points: 1, text: L3("x'in M ile doğrusal değiştiğini gösterir.", "Shows that x changes linearly with M.", "Zeigt, dass sich x linear mit M ändert.") },
+            { points: 1, text: L3("1 kg'lık aralığı a/m<sub>0</sub> olarak kendi sayılarıyla hesaplar.", "Calculates the 1 kg spacing as a/m<sub>0</sub> with own numbers.", "Berechnet den Abstand für 1 kg als a/m<sub>0</sub> mit eigenen Zahlen.") },
+            { points: 1, text: L3("Ağır karşı ağırlıkta aralığın küçüldüğünü, en büyük yükün arttığını açıklar.", "Explains that with a heavier counterweight the spacing gets smaller and the maximum load increases.", "Erklärt, dass bei schwererem Laufgewicht der Abstand kleiner und die Höchstlast größer wird.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 semt pazarında karpuz tartan çengelli kantar
+          vars: { M: { values: [4, 5, 6, 8] }, a: { values: [6, 8] }, mc: { values: [1.2, 1.5] }, c: { values: [2, 3] }, m0: { values: [1, 1.5] } },
+          figure: (v, f) => kanFig(f, v, "karpuz"),
+          text: X((w) => w("Bir semt pazarında satıcı, karpuzları çengelli bir kantarla tartıyor. Kantar O noktasındaki kancasından asılıdır; karpuz filesi O'nun a = {a} cm solundaki kancaya takılıyor. Kütlesi m<sub>ç</sub> = {mc} kg olan çelik kolun kütle merkezi O'nun c = {c} cm solundadır. Kolun sağ tarafında m<sub>0</sub> = {m0} kg kütleli bir ağırlık kaydırılıyor. Aşağıdaki soruları cevaplayınız.", "At a neighbourhood market, a seller weighs watermelons with a steelyard. The steelyard hangs from its hook at point O; the net with the watermelon is hung on the hook a = {a} cm to the left of O. The centre of mass of the steel arm, of mass m<sub>a</sub> = {mc} kg, is c = {c} cm to the left of O. A weight of mass m<sub>0</sub> = {m0} kg slides along the right side of the arm. Answer the following questions.", "Auf einem Wochenmarkt wiegt ein Händler Wassermelonen mit einer Laufgewichtswaage. Die Waage hängt an ihrem Haken im Punkt O; das Netz mit der Melone hängt am Haken a = {a} cm links von O. Der Schwerpunkt des Stahlarms mit der Masse m<sub>A</sub> = {mc} kg liegt c = {c} cm links von O. Auf der rechten Seite des Arms wird ein Laufgewicht der Masse m<sub>0</sub> = {m0} kg verschoben. Beantworte die folgenden Fragen."))
+        },
+        { // k2 balıkçı barınağında balık kasası tartımı
+          vars: { M: { values: [10, 12, 15, 20] }, a: { values: [10, 12] }, mc: { values: [2, 2.5] }, c: { values: [4, 5] }, m0: { values: [3, 4] } },
+          figure: (v, f) => kanFig(f, v, "kasa"),
+          text: X((w) => w("Bir balıkçı barınağında tekneden çıkan balık kasaları, direğe asılmış büyük bir sürgülü kantarla tartılıyor. Kasa, O asma noktasının a = {a} cm solundaki kancaya iplerle bağlanıyor. Kütlesi m<sub>ç</sub> = {mc} kg olan kolun kütle merkezi O'nun c = {c} cm solundadır; kolun sağ tarafında m<sub>0</sub> = {m0} kg kütleli sürgü ağırlığı kaydırılıyor. Aşağıdaki soruları cevaplayınız.", "In a fishing harbour, the fish crates unloaded from the boats are weighed with a large steelyard hanging from a post. The crate is tied with ropes to the hook a = {a} cm to the left of the suspension point O. The centre of mass of the arm, of mass m<sub>a</sub> = {mc} kg, is c = {c} cm to the left of O; a sliding weight of mass m<sub>0</sub> = {m0} kg moves along the right side of the arm. Answer the following questions.", "In einem Fischerhafen werden die Fischkisten aus den Booten mit einer großen, an einem Pfosten hängenden Laufgewichtswaage gewogen. Die Kiste wird mit Seilen am Haken a = {a} cm links vom Aufhängepunkt O befestigt. Der Schwerpunkt des Arms mit der Masse m<sub>A</sub> = {mc} kg liegt c = {c} cm links von O; auf der rechten Seite wird ein Laufgewicht der Masse m<sub>0</sub> = {m0} kg verschoben. Beantworte die folgenden Fragen."))
+        },
+        { // k3 köy sağlık ocağında eski tip sepetli bebek kantarı
+          vars: { M: { values: [3, 3.5, 4, 5] }, a: { values: [5, 6] }, mc: { values: [0.8, 1] }, c: { values: [2] }, m0: { values: [0.5, 0.6] } },
+          figure: (v, f) => kanFig(f, v, "sepet"),
+          text: X((w) => w("Bir köy sağlık ocağında bebekler, eski tip sepetli bir kantarla tartılıyor. Kantar O noktasından asılıdır; bebek sepeti O'nun a = {a} cm solundaki kancaya takılıyor ve sepetin kütlesi sıfır çizgisi ayarına katılmıştır, yani M = {M} kg yalnız bebeğin kütlesi gibi düşünülebilir. Kütlesi m<sub>ç</sub> = {mc} kg olan kolun kütle merkezi O'nun c = {c} cm solundadır; sağda m<sub>0</sub> = {m0} kg kütleli bir ağırlık kayar. Aşağıdaki soruları cevaplayınız.", "In a village health centre, babies are weighed with an old-style steelyard with a basket. The steelyard hangs from point O; the basket is hung on the hook a = {a} cm to the left of O, and its mass is included in the zero setting, so M = {M} kg can be treated as the baby's mass alone. The centre of mass of the arm, of mass m<sub>a</sub> = {mc} kg, is c = {c} cm to the left of O; a weight of mass m<sub>0</sub> = {m0} kg slides on the right. Answer the following questions.", "In einer Dorfgesundheitsstation werden Babys mit einer alten Laufgewichtswaage mit Korb gewogen. Die Waage hängt im Punkt O; der Korb hängt am Haken a = {a} cm links von O, seine Masse ist in die Nulleinstellung einbezogen, sodass M = {M} kg als Masse des Babys allein gelten kann. Der Schwerpunkt des Arms mit der Masse m<sub>A</sub> = {mc} kg liegt c = {c} cm links von O; rechts gleitet ein Laufgewicht der Masse m<sub>0</sub> = {m0} kg. Beantworte die folgenden Fragen."))
+        },
+        { // k4 okul projesi: ahşap çıta ve 100 g'lık kütleyle cep telefonu tartma
+          vars: { M: { values: [0.15, 0.18, 0.2, 0.25] }, a: { values: [12, 15] }, mc: { values: [0.12, 0.15] }, c: { values: [4, 5] }, m0: { values: [0.1] } },
+          figure: (v, f) => kanFig(f, v, "telefon"),
+          text: X((w) => w("Bir okul projesinde öğrenciler ahşap bir çıtadan kantar yapıyor: çıta O noktasından bir iple asılıyor, cep telefonu O'nun a = {a} cm solundaki kıskaca takılıyor. Kütlesi m<sub>ç</sub> = {mc} kg olan çıtanın kütle merkezi O'nun c = {c} cm solunda kalıyor; sağ tarafta m<sub>0</sub> = {m0} kg'lık bir laboratuvar kütlesi kaydırılıyor. Aşağıdaki soruları cevaplayınız.", "In a school project, students build a steelyard from a wooden lath: the lath hangs from a string at point O, and a mobile phone is clipped on a = {a} cm to the left of O. The centre of mass of the lath, of mass m<sub>a</sub> = {mc} kg, lies c = {c} cm to the left of O; a laboratory mass of m<sub>0</sub> = {m0} kg slides along the right side. Answer the following questions.", "In einem Schulprojekt bauen Schülerinnen und Schüler aus einer Holzlatte eine Laufgewichtswaage: Die Latte hängt an einer Schnur im Punkt O, ein Handy wird a = {a} cm links von O festgeklemmt. Der Schwerpunkt der Latte mit der Masse m<sub>A</sub> = {mc} kg liegt c = {c} cm links von O; auf der rechten Seite wird ein Wägestück von m<sub>0</sub> = {m0} kg verschoben. Beantworte die folgenden Fragen."))
+        },
+        { // k5 hasatta un/buğday çuvalı tartan büyük ambar kantarı
+          vars: { M: { values: [20, 25, 30, 40] }, a: { values: [10, 12] }, mc: { values: [4, 5] }, c: { values: [4, 5] }, m0: { values: [5, 6] } },
+          figure: (v, f) => kanFig(f, v, "cuval"),
+          text: X((w) => w("Hasat zamanı bir ambarda buğday çuvalları, kirişe asılmış büyük bir sürgülü kantarla tartılıyor. Çuval, O asma noktasının a = {a} cm solundaki çengele takılıyor. Kütlesi m<sub>ç</sub> = {mc} kg olan demir kolun kütle merkezi O'nun c = {c} cm solundadır; sağ tarafta m<sub>0</sub> = {m0} kg kütleli bir sürgü ağırlığı kayıyor. Aşağıdaki soruları cevaplayınız.", "At harvest time, sacks of wheat in a barn are weighed with a large steelyard hanging from a beam. The sack is hung on the hook a = {a} cm to the left of the suspension point O. The centre of mass of the iron arm, of mass m<sub>a</sub> = {mc} kg, is c = {c} cm to the left of O; a sliding weight of mass m<sub>0</sub> = {m0} kg moves on the right side. Answer the following questions.", "Zur Erntezeit werden in einer Scheune Weizensäcke mit einer großen, an einem Balken hängenden Laufgewichtswaage gewogen. Der Sack hängt am Haken a = {a} cm links vom Aufhängepunkt O. Der Schwerpunkt des Eisenarms mit der Masse m<sub>A</sub> = {mc} kg liegt c = {c} cm links von O; rechts gleitet ein Laufgewicht der Masse m<sub>0</sub> = {m0} kg. Beantworte die folgenden Fragen."))
         },
       ],
     });

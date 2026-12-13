@@ -175,4 +175,15 @@ S["yazili-tork-cikrik-kol-tamburu"] = { parts: {
   2: (s) => cikrik(s).n,
 } };
 
+// ---- tork: sürgülü kantar. Konumlar: O'ya göre net tork fonksiyonunun kökü (sağ +); kanca kuvveti: düşey kuvvet toplamı ----
+function kantar(s) {
+  const tork = (M, x) => s.m0 * 10 * x - (M * 10 * s.a + s.mc * 10 * s.c);   // cm·N
+  return { x0: kok((x) => tork(0, x), 0, 1e4), x: kok((x) => tork(s.M, x), 0, 1e4), T: [s.M, s.mc, s.m0].reduce((t, m) => t + m * 10, 0) };
+}
+S["yazili-tork-surgulu-kantar"] = { parts: {
+  0: (s) => kantar(s).x0,
+  1: (s) => kantar(s).x,
+  2: (s) => kantar(s).T,
+} };
+
 module.exports = S;
