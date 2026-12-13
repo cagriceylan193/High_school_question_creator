@@ -530,17 +530,17 @@
             w("Başta her şey durgundu: 0 = m_top·v₁ − m_çocuk·v₂.", "Everything started at rest: 0 = m_ball·v₁ − m_child·v₂.", "Anfangs ruhte alles: 0 = m_Ball·v₁ − m_Kind·v₂."),
             w("m_top = m_çocuk·v₂ / v₁ = {m2}·{v2} / {v1} = {m1} kg.", "m_ball = m_child·v₂ / v₁ = {m2}·{v2} / {v1} = {m1} kg.", "m_Ball = m_Kind·v₂ / v₁ = {m2}·{v2} / {v1} = {m1} kg.")]),
         },
-        { // k5 oluktaki iki çelik bilye; bilinmeyen bilyenin kütlesi (g)
-          vars: { m1: { values: [20, 30, 40, 50] }, m2: { values: [40, 50, 60, 80, 100] }, v1: { values: [0.5, 1, 1.5, 2] }, v2: "m1 * v1 / m2" },
+        { // k5 oluktaki iki çelik bilye BİRLİKTE hareket ederken yay açılır (toplam momentum sıfır DEĞİL); bilinmeyen kütle
+          vars: { m1: { values: [20, 30, 40, 50] }, m2: { values: [40, 60, 80, 100] }, V: { values: [0.5, 1, 1.5, 2] }, v2: "(m1 + m2) * V / m2" },
           where: "m1 != m2 and " + dec("v2", 100),
-          answer: "m2", decimals: 0, unit: "g", distractors: dist,
-          figure: (v, f) => { const r1 = 14 + v.m1 / 15; return os(f, [A(170 - r1, "ball", 0, 0, f.n(v.m1) + " g", "v = 0", 0, r1), A(170 + 18, "ball", 0, 0, "?", "", 0, 18)], [A(85, "ball", 0, 0, f.n(v.m1) + " g", vv(f, v.v1), -1, r1), A(255, "ball", 0, 0, "?", vv(f, v.v2), 1, 18)]); },
-          text: X((w) => w("Bir deneyde, aralarına sıkıştırılmış çok hafif bir yay bulunan iki çelik bilye düzgün bir oluk üzerinde durgun hâldedir; bilyelerden birinin kütlesi {m1} g'dır. Yay serbest bırakılınca {m1} g'lık bilye {v1} m/s, diğer bilye zıt yönde {v2} m/s hızla fırlıyor. Diğer bilyenin kütlesi kaç g'dır? (Sürtünme önemsizdir.)",
-            "In an experiment, two steel balls with a very light compressed spring between them rest on a smooth track; the mass of one ball is {m1} g. When the spring is released, the {m1} g ball shoots off at {v1} m/s and the other ball at {v2} m/s in the opposite direction. What is the mass of the other ball, in g? (Friction is negligible.)",
-            "Bei einem Versuch ruhen zwei Stahlkugeln mit einer dazwischen gespannten sehr leichten Feder auf einer glatten Rinne; die Masse einer Kugel beträgt {m1} g. Wird die Feder gelöst, schießt die {m1}-g-Kugel mit {v1} m/s davon und die andere Kugel mit {v2} m/s in Gegenrichtung. Wie groß ist die Masse der anderen Kugel in g? (Reibung ist vernachlässigbar.)")),
+          answer: "m2", decimals: 0, unit: "g", distractors: ["m1 * V / v2", "m1 * (v2 - V) / V", "m1 * v2 / V", "m1 * V / (v2 + V)"],
+          figure: (v, f) => { const r1 = 14 + v.m1 / 15; return os(f, [A(170 - r1, "ball", 0, 0, f.n(v.m1) + " g", vv(f, v.V), 1, r1), A(170 + 18, "ball", 0, 0, "?", "", 1, 18)], [A(85, "ball", 0, 0, f.n(v.m1) + " g", "v = 0", 0, r1), A(255, "ball", 0, 0, "?", vv(f, v.v2), 1, 18)]); },
+          text: X((w) => w("Düzgün bir olukta, aralarına çok hafif bir yay sıkıştırılıp iple bağlanmış iki çelik bilye {V} m/s ortak hızla ilerliyor; bilyelerden birinin kütlesi {m1} g'dır. İp kopunca yay açılıyor; {m1} g'lık bilye duruyor, diğer bilye aynı yönde {v2} m/s hızla yoluna devam ediyor. Diğer bilyenin kütlesi kaç g'dır? (Sürtünme önemsizdir.)",
+            "On a smooth track two steel balls with a very light compressed spring between them, held by a thread, move together at {V} m/s; the mass of one ball is {m1} g. When the thread snaps the spring expands: the {m1} g ball stops and the other ball continues in the same direction at {v2} m/s. What is the mass of the other ball, in g? (Friction is negligible.)",
+            "Auf einer glatten Rinne bewegen sich zwei durch einen Faden gehaltene Stahlkugeln mit einer dazwischen gespannten sehr leichten Feder gemeinsam mit {V} m/s; die Masse einer Kugel beträgt {m1} g. Reißt der Faden, entspannt sich die Feder: Die {m1}-g-Kugel bleibt stehen und die andere Kugel bewegt sich in gleicher Richtung mit {v2} m/s weiter. Wie groß ist die Masse der anderen Kugel in g? (Reibung ist vernachlässigbar.)")),
           steps: X((w) => [
-            w("Kütleler gram cinsinden kalabilir. Toplam momentum sıfır: m₁v₁ = m₂v₂.", "The masses may stay in grams. The total momentum is zero: m₁v₁ = m₂v₂.", "Die Massen dürfen in Gramm bleiben. Der Gesamtimpuls ist null: m₁v₁ = m₂v₂."),
-            w("m₂ = m₁v₁ / v₂ = {m1}·{v1} / {v2} = {m2} g.", "m₂ = m₁v₁ / v₂ = {m1}·{v1} / {v2} = {m2} g.", "m₂ = m₁v₁ / v₂ = {m1}·{v1} / {v2} = {m2} g.")]),
+            w("Yay iç kuvvettir; toplam momentum korunur (başta sıfır değil, bilyeler birlikte gidiyor): (m₁ + m₂)·V = 0 + m₂v₂.", "The spring is an internal force, so the total momentum is conserved (not zero at the start, the balls move together): (m₁ + m₂)·V = 0 + m₂v₂.", "Die Feder ist eine innere Kraft, der Gesamtimpuls bleibt erhalten (anfangs nicht null, die Kugeln bewegen sich gemeinsam): (m₁ + m₂)·V = 0 + m₂v₂."),
+            w("m₂(v₂ − V) = m₁V ⇒ m₂ = m₁V / (v₂ − V) = {m1}·{V} / ({v2} − {V}) = {m2} g.", "m₂(v₂ − V) = m₁V ⇒ m₂ = m₁V / (v₂ − V) = {m1}·{V} / ({v2} − {V}) = {m2} g.", "m₂(v₂ − V) = m₁V ⇒ m₂ = m₁V / (v₂ − V) = {m1}·{V} / ({v2} − {V}) = {m2} g.")]),
         },
       ],
     });

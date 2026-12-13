@@ -48,6 +48,11 @@ function esnek(m1, v1, m2, v2) {
 
 S["fiz12-momentum-itisme-orta"] = (s) => {
   const k = s.kurgu;
+  if (k === 5) { // birlikte giden bilyeler: ikinci bilyenin son hızı (m1+m)V/m = v2 olacak m ikili aranır (azalan fonksiyon)
+    let lo = 1e-3, hi = 1e5;
+    for (let i = 0; i < 100; i++) { const mid = Math.sqrt(lo * hi); if ((s.m1 + mid) * s.V / mid > s.v2) lo = mid; else hi = mid; }
+    return Math.sqrt(lo * hi);
+  }
   // bilinmeyen kütle: B'nin hız kazancı verilen v2 olana dek kütle ikili aranır
   const [mA, vA, vB] = k === 4 ? [s.m2, s.v2, s.v1] : [s.m1, s.v1, s.v2];
   let lo = 1e-3, hi = 1e5;
