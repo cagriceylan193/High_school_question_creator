@@ -107,4 +107,15 @@ S["yazili-elektrostatik-deneme-yuku-alan"] = { parts: {
   2: (s) => denemeAlan(s).EP,
 } };
 
+// askıda damla: SI birimlerinde qE = mg; kütle verilmemişse yarıçaptan (π = 3, ρ = 1000 kg/m³)
+function damla(s) {
+  const E = s.V / (s.d / 100), m = s.r > 0 ? 1000 * (4 / 3) * 3 * Math.pow(s.r * 1e-6, 3) : s.mm * 1e-15, q = m * s.g / E;
+  return { E: E / 1e3, q: q / 1e-19, n: q / 1.6e-19 };
+}
+S["yazili-elektrostatik-damla-denge"] = { parts: {
+  0: (s) => damla(s).E,
+  1: (s) => damla(s).q,
+  2: (s) => damla(s).n,
+} };
+
 module.exports = S;

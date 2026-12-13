@@ -116,4 +116,103 @@
       },
     ],
   });
+
+  // ================= 2) yüklü damlacığın levhalar arasında askıda kalması =================
+  // levhalar: (x1..x2) yatay iki levha, üst levha yu, aralık gap px; solda güç kaynağı kutusu (kutup işareti yok)
+  const levha = (f, x1, x2, yu, gap, Vs, delik) => {
+    const ya = yu + gap, xb = x1 - 54, yb = yu + gap / 2;
+    return (delik ? f.rect(x1, yu - 6, delik - 5 - x1, 6, "obj") + f.rect(delik + 5, yu - 6, x2 - delik - 5, 6, "obj") : f.rect(x1, yu - 6, x2 - x1, 6, "obj")) + f.rect(x1, ya, x2 - x1, 6, "obj") +
+      f.rect(xb - 29, yb - 16, 58, 32, "obj") + f.text(xb, yb, Vs, { size: 12 }) +
+      f.polyline([[xb, yb - 16], [xb, yu - 3], [x1, yu - 3]], "ln") + f.polyline([[xb, yb + 16], [xb, ya + 3], [x1, ya + 3]], "ln");
+  };
+  const QE = "V / (10 * d)", QQ2 = "100 * mm * g * d / V";
+  QB.add({
+    id: "yazili-elektrostatik-damla-denge", subject: "fizik", topic: "elektrostatik", grade: 11, level: 2,
+    aile: "aile51-elektrostatik-damla", type: "yazili", skills: ["hesap", "gerekce"],
+    parts: [
+      { kind: "number", points: 2, unit: "kN/C", answer: QE, decimals: 1,
+        text: L3("Levhalar arasındaki düzgün elektrik alanın büyüklüğünü bulunuz.", "Find the magnitude of the uniform electric field between the plates.", "Bestimme den Betrag des homogenen elektrischen Feldes zwischen den Platten."),
+        partial: [{ points: 1, text: L3("E = V / d bağıntısını yazar ve d'yi metreye çevirir.", "Writes E = V / d and converts d to metres.", "Schreibt E = U / d und rechnet d in Meter um.") }],
+        solution: L3("E = V / d = {V} V / {=d/100:3} m = {=" + QE + "*1000:0} N/C = {=" + QE + ":1} kN/C.", "E = V / d = {V} V / {=d/100:3} m = {=" + QE + "*1000:0} N/C = {=" + QE + ":1} kN/C.", "E = U / d = {V} V / {=d/100:3} m = {=" + QE + "*1000:0} N/C = {=" + QE + ":1} kN/C.") },
+      { kind: "number", points: 3, unit: "× 10⁻¹⁹ C", answer: QQ2, decimals: 1,
+        text: L3("Parçacığın yükünün büyüklüğünü bulunuz.", "Find the magnitude of the charge of the particle.", "Bestimme den Betrag der Ladung des Teilchens."),
+        partial: [{ points: 1, text: L3("Askıda kalma koşulunu yazar: q·E = m·g.", "Writes the condition for hovering: q·E = m·g.", "Schreibt die Schwebebedingung: q·E = m·g.") }, { points: 1, text: L3("Parçacığın ağırlığını doğru hesaplar.", "Calculates the weight of the particle correctly.", "Berechnet das Gewicht des Teilchens richtig.") }],
+        solution: L3("{if:r > 0|m = ρ·(4/3)·π·r³ = 1000·4·({r}·10⁻⁶)³ = {mm}·10⁻¹⁵ kg; |}q·E = m·g → q = m·g / E = {mm}·10⁻¹⁵ · {g} / ({=" + QE + "*1000:0}) = {=" + QQ2 + ":1}·10⁻¹⁹ C.", "{if:r > 0|m = ρ·(4/3)·π·r³ = 1000·4·({r}·10⁻⁶)³ = {mm}·10⁻¹⁵ kg; |}q·E = m·g → q = m·g / E = {mm}·10⁻¹⁵ · {g} / ({=" + QE + "*1000:0}) = {=" + QQ2 + ":1}·10⁻¹⁹ C.", "{if:r > 0|m = ρ·(4/3)·π·r³ = 1000·4·({r}·10⁻⁶)³ = {mm}·10⁻¹⁵ kg; |}q·E = m·g → q = m·g / E = {mm}·10⁻¹⁵ · {g} / ({=" + QE + "*1000:0}) = {=" + QQ2 + ":1}·10⁻¹⁹ C.") },
+      { kind: "number", points: 2, unit: "", answer: QQ2 + " / 1.6", decimals: 0,
+        text: L3("Parçacığın {if:qs < 0|fazla|eksik} elektron sayısını bulunuz. (e = 1,6·10⁻¹⁹ C)", "Find the number of {if:qs < 0|excess|missing} electrons on the particle. (e = 1.6·10⁻¹⁹ C)", "Bestimme die Anzahl der {if:qs < 0|überschüssigen|fehlenden} Elektronen des Teilchens. (e = 1,6·10⁻¹⁹ C)"),
+        partial: [{ points: 1, text: L3("Yükün kuantumlu olduğunu kullanır: q = n·e.", "Uses that charge is quantised: q = n·e.", "Nutzt, dass die Ladung gequantelt ist: q = n·e.") }],
+        solution: L3("n = q / e = {=" + QQ2 + ":1}·10⁻¹⁹ / (1,6·10⁻¹⁹) = {=" + QQ2 + "/1.6:0}.", "n = q / e = {=" + QQ2 + ":1}·10⁻¹⁹ / (1.6·10⁻¹⁹) = {=" + QQ2 + "/1.6:0}.", "n = q / e = {=" + QQ2 + ":1}·10⁻¹⁹ / (1,6·10⁻¹⁹) = {=" + QQ2 + "/1.6:0}.") },
+      { kind: "text",
+        text: L3("Parçacığın askıda kalabilmesi için levhalardan hangisi pozitif olmalıdır? Gerekçesini yazınız. Gerilim biraz artırılırsa parçacığın hareketi nasıl değişir?", "Which plate must be positive for the particle to hover? Give your reasoning. How does the motion of the particle change if the voltage is increased slightly?", "Welche Platte muss positiv sein, damit das Teilchen schwebt? Begründe. Wie ändert sich die Bewegung des Teilchens, wenn die Spannung etwas erhöht wird?"),
+        model: L3("Elektriksel kuvvet, ağırlığı dengelemek için yukarı yönlü olmalıdır. Parçacık {if:qs < 0|negatif yüklüdür; negatif yüke etki eden kuvvet alana zıt yöndedir, bu yüzden alan aşağı yönlü olmalı ve üst levha pozitif olmalıdır|pozitif yüklüdür; pozitif yüke etki eden kuvvet alanla aynı yöndedir, bu yüzden alan yukarı yönlü olmalı ve alt levha pozitif olmalıdır}. Gerilim artırılırsa E = V / d büyür, q·E ağırlıktan büyük olur ve net kuvvet yukarı yönlü olur; parçacık yukarı doğru hızlanarak üst levhaya doğru gider.", "The electric force must point upwards to balance the weight. The particle is {if:qs < 0|negatively charged; the force on a negative charge is opposite to the field, so the field must point downwards and the upper plate must be positive|positively charged; the force on a positive charge is along the field, so the field must point upwards and the lower plate must be positive}. If the voltage is increased, E = V / d grows, q·E becomes larger than the weight and the net force points upwards; the particle accelerates upwards towards the upper plate.", "Die elektrische Kraft muss nach oben zeigen, um die Gewichtskraft auszugleichen. Das Teilchen ist {if:qs < 0|negativ geladen; die Kraft auf eine negative Ladung ist dem Feld entgegengerichtet, also muss das Feld nach unten zeigen und die obere Platte positiv sein|positiv geladen; die Kraft auf eine positive Ladung zeigt in Feldrichtung, also muss das Feld nach oben zeigen und die untere Platte positiv sein}. Wird die Spannung erhöht, wächst E = U / d, q·E wird größer als die Gewichtskraft und die Gesamtkraft zeigt nach oben; das Teilchen wird nach oben zur oberen Platte hin beschleunigt."),
+        rubric: [
+          { points: 1, text: L3("Elektriksel kuvvetin yukarı yönlü olması gerektiğini belirtir.", "States that the electric force must point upwards.", "Nennt, dass die elektrische Kraft nach oben zeigen muss.") },
+          { points: 1, text: L3("Yükün işaretine göre alanın yönünü ve pozitif levhayı doğru belirler.", "Determines the field direction and the positive plate correctly from the sign of the charge.", "Bestimmt aus dem Vorzeichen der Ladung die Feldrichtung und die positive Platte richtig.") },
+          { points: 1, text: L3("Gerilim artınca q·E > m·g olacağını ve parçacığın yukarı hızlanacağını açıklar.", "Explains that with a higher voltage q·E > m·g and the particle accelerates upwards.", "Erklärt, dass bei höherer Spannung q·E > m·g gilt und das Teilchen nach oben beschleunigt wird.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 Millikan düzeneği: püskürtücüden üst levhadaki delikten giren yağ damlası, fazla elektronlu
+        vars: { g: 10, V: { values: [500, 600] }, d: 1, nn: { values: [2, 3, 5] }, mm: "0.0016 * nn * V / d", r: 0, qs: -1 },
+        figure: (v, f) => {
+          const x1 = 90, x2 = 320, yu = 70, gap = 110, xc = 200, fig = f.svg(390, 200);
+          fig.add(levha(f, x1, x2, yu, gap, nf(f, v.V) + " V", xc),
+            f.rect(xc - 9, 14, 18, 34, "obj"), f.poly([[xc - 4, 48], [xc + 4, 48], [xc, 58]], "obj"), f.line(xc + 9, 24, xc + 34, 24, "ln thick"), f.circle(xc + 48, 24, 14, "obj"),
+            yk(f, xc + 20, yu + 58, "−", 7), f.dimV(x2 + 14, yu, yu + gap, nf(f, v.d) + " cm", false, true));
+          return fig;
+        },
+        text: X((w) => w("Millikan deneyinin bir okul düzeneğinde, bir püskürtücüden çıkan yağ damlacıkları üst levhadaki küçük delikten, aralarında d = {d} cm uzaklık bulunan iki yatay metal levhanın arasına giriyor. Levhalar arasına {V} V gerilim uygulandığında, kütlesi {mm}·10⁻¹⁵ kg olan ve fazla elektron taşıyan bir damlacık mikroskopta askıda (hareketsiz) görülüyor. g = {g} m/s² alarak ve havanın kaldırma kuvvetini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "In a school version of Millikan's experiment, oil droplets from an atomiser enter through a small hole in the upper plate into the space between two horizontal metal plates a distance d = {d} cm apart. When a voltage of {V} V is applied between the plates, a droplet of mass {mm}·10⁻¹⁵ kg carrying excess electrons is seen hovering (at rest) in the microscope. Taking g = {g} m/s² and neglecting the buoyancy of the air, answer the following questions.",
+          "In einer Schulversion des Millikan-Versuchs gelangen Öltröpfchen aus einem Zerstäuber durch ein kleines Loch in der oberen Platte zwischen zwei waagerechte Metallplatten im Abstand d = {d} cm. Liegt zwischen den Platten eine Spannung von {V} V an, sieht man im Mikroskop ein Tröpfchen der Masse {mm}·10⁻¹⁵ kg mit überschüssigen Elektronen schweben (in Ruhe). Nimm g = {g} m/s², vernachlässige den Auftrieb der Luft und beantworte die folgenden Fragen.")),
+      },
+      { // k2 polistiren mikroküre, elektron eksikliği (pozitif); yanda yatay mikroskop objektifi
+        vars: { g: 10, V: { values: [250, 300] }, d: 0.5, nn: { values: [3, 4, 6] }, mm: "0.0016 * nn * V / d", r: 0, qs: 1 },
+        figure: (v, f) => {
+          const x1 = 90, x2 = 300, yu = 44, gap = 110, yc = yu + gap / 2, fig = f.svg(390, 180);
+          fig.add(levha(f, x1, x2, yu, gap, nf(f, v.V) + " V"), f.rect(x2 + 6, yc - 10, 40, 20, "obj"), f.rect(x2 + 46, yc - 15, 34, 30, "obj"),
+            yk(f, 210, yc, "+", 7), f.dimV(x1 + 22, yu, yu + gap, nf(f, v.d) + " cm", false, true));
+          return fig;
+        },
+        text: X((w) => w("Bir üniversite laboratuvarında, aralarında d = {d} cm uzaklık bulunan iki yatay levha arasına kütlesi {mm}·10⁻¹⁵ kg olan küçük bir polistiren küre bırakılıyor. Küre, sürtünmeyle bir miktar elektron kaybettiği için pozitif yüklüdür. Levhalar arasındaki gerilim {V} V'a ayarlandığında küre, yandaki mikroskopta askıda kalmış görülüyor. g = {g} m/s² alarak ve havanın etkisini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "In a university laboratory a small polystyrene sphere of mass {mm}·10⁻¹⁵ kg is released between two horizontal plates a distance d = {d} cm apart. The sphere is positively charged because it lost some electrons through friction. When the voltage between the plates is set to {V} V, the sphere is seen hovering in the microscope at the side. Taking g = {g} m/s² and neglecting the effect of the air, answer the following questions.",
+          "In einem Universitätslabor wird eine kleine Polystyrolkugel der Masse {mm}·10⁻¹⁵ kg zwischen zwei waagerechte Platten im Abstand d = {d} cm gebracht. Die Kugel ist positiv geladen, weil sie durch Reibung einige Elektronen verloren hat. Wird die Spannung zwischen den Platten auf {V} V eingestellt, sieht man die Kugel im seitlichen Mikroskop schweben. Nimm g = {g} m/s², vernachlässige den Einfluss der Luft und beantworte die folgenden Fragen.")),
+      },
+      { // k3 bulut odasında su damlacığı: kütle yarıçap ve yoğunluktan; fazla elektronlu
+        vars: { g: 10, r: 1, d: { values: [1, 2] }, nn: { values: [2, 4, 5] }, V: "2500 * d / nn", mm: "4 * r ^ 3", qs: -1 },
+        figure: (v, f) => {
+          const x1 = 96, x2 = 290, yu = 50, gap = 100, yc = yu + gap / 2, fig = f.svg(390, 196);
+          fig.add(f.rect(x1 - 10, 18, x2 - x1 + 20, 160, "thin"), levha(f, x1, x2, yu, gap, nf(f, v.V) + " V"),
+            yk(f, 190, yc + 6, "−", 7), f.dimV(x2 + 34, yu, yu + gap, nf(f, v.d) + " cm", false, true), f.dashed(x2 + 4, yu, x2 + 38, yu), f.dashed(x2 + 4, yu + gap, x2 + 38, yu + gap));
+          return fig;
+        },
+        text: X((w) => w("Bulut fiziği araştıran bir ekip, kapalı bir deney odasında aralarında d = {d} cm uzaklık bulunan iki yatay levha arasında yarıçapı {r} μm olan küresel bir su damlacığını inceliyor. Damlacık fazla elektron taşımaktadır ve levhalar arasındaki gerilim {V} V olduğunda askıda kalıyor. Suyun yoğunluğunu 1000 kg/m³, π = 3 ve g = {g} m/s² alıp havanın etkisini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "A team studying cloud physics observes a spherical water droplet of radius {r} μm between two horizontal plates a distance d = {d} cm apart inside a closed test chamber. The droplet carries excess electrons and hovers when the voltage between the plates is {V} V. Taking the density of water as 1000 kg/m³, π = 3 and g = {g} m/s², and neglecting the effect of the air, answer the following questions.",
+          "Ein Team, das Wolkenphysik erforscht, beobachtet in einer geschlossenen Versuchskammer zwischen zwei waagerechten Platten im Abstand d = {d} cm ein kugelförmiges Wassertröpfchen mit dem Radius {r} μm. Das Tröpfchen trägt überschüssige Elektronen und schwebt, wenn zwischen den Platten die Spannung {V} V anliegt. Nimm die Dichte von Wasser zu 1000 kg/m³, π = 3 und g = {g} m/s², vernachlässige den Einfluss der Luft und beantworte die folgenden Fragen.")),
+      },
+      { // k4 Ay'daki araştırma istasyonu: g = 1,6 m/s², toz tanesi fazla elektronlu, levhalar ayaklı sehpada
+        vars: { g: 1.6, V: { values: [400, 500] }, d: 1, nn: { values: [2, 3, 4] }, mm: "0.016 * nn * V / (g * d)", r: 0, qs: -1 },
+        figure: (v, f) => {
+          const x1 = 96, x2 = 300, yu = 40, gap = 100, fig = f.svg(390, 196);
+          fig.add(levha(f, x1, x2, yu, gap, nf(f, v.V) + " V"), f.line(x1 + 20, yu + gap + 6, x1 + 20, 182, "ln thick"), f.line(x2 - 20, yu + gap + 6, x2 - 20, 182, "ln thick"), f.zemin("plain", 20, 370, 182),
+            yk(f, 230, yu + 44, "−", 7), f.dimV(x2 + 34, yu, yu + gap, nf(f, v.d) + " cm", false, true), f.dashed(x2 + 4, yu, x2 + 38, yu), f.dashed(x2 + 4, yu + gap, x2 + 38, yu + gap));
+          return fig;
+        },
+        text: X((w) => w("Ay'daki bir araştırma istasyonunda (g = {g} m/s²), Ay tozunun elektriksel davranışı inceleniyor. Kütlesi {mm}·10⁻¹⁵ kg olan ve fazla elektron taşıyan bir toz tanesi, aralarında d = {d} cm uzaklık bulunan iki yatay levha arasında, levhalara {V} V gerilim uygulandığında askıda kalıyor. Ortam vakum olduğundan başka etki yoktur. Aşağıdaki soruları cevaplayınız.",
+          "At a research station on the Moon (g = {g} m/s²) the electrical behaviour of lunar dust is being studied. A dust grain of mass {mm}·10⁻¹⁵ kg carrying excess electrons hovers between two horizontal plates a distance d = {d} cm apart when a voltage of {V} V is applied to the plates. The surroundings are a vacuum, so there are no other effects. Answer the following questions.",
+          "In einer Forschungsstation auf dem Mond (g = {g} m/s²) wird das elektrische Verhalten von Mondstaub untersucht. Ein Staubkorn der Masse {mm}·10⁻¹⁵ kg mit überschüssigen Elektronen schwebt zwischen zwei waagerechten Platten im Abstand d = {d} cm, wenn an die Platten eine Spannung von {V} V angelegt wird. Die Umgebung ist ein Vakuum, es gibt also keine weiteren Einflüsse. Beantworte die folgenden Fragen.")),
+      },
+      { // k5 elektrostatik püskürtücüden çıkan sis damlacığı, elektron eksikliği (pozitif); meme levhaların solunda
+        vars: { g: 10, V: { values: [1000, 1200] }, d: 2, nn: { values: [3, 5, 6] }, mm: "0.0016 * nn * V / d", r: 0, qs: 1 },
+        figure: (v, f) => {
+          const x1 = 96, x2 = 300, yu = 34, gap = 120, yc = yu + gap / 2, fig = f.svg(390, 172);
+          fig.add(levha(f, x1, x2, yu, gap, nf(f, v.V) + " V"), f.rect(x2 + 8, yc - 8, 40, 16, "obj"), f.poly([[x2 + 8, yc - 4], [x2 + 8, yc + 4], [x2 - 2, yc]], "obj"), f.rect(x2 + 48, yc - 18, 26, 36, "obj"),
+            yk(f, 200, yc - 10, "+", 7), f.dimV(x1 + 22, yu, yu + gap, nf(f, v.d) + " cm", false, true));
+          return fig;
+        },
+        text: X((w) => w("Elektrostatik tarım ilaçlaması üzerine çalışan bir ekip, bir püskürtücü memeden çıkan ve elektron kaybederek pozitif yüklenen sis damlacıklarını inceliyor. Kütlesi {mm}·10⁻¹⁵ kg olan bir damlacık, aralarında d = {d} cm uzaklık bulunan iki yatay levha arasında, levhalara {V} V gerilim uygulandığında askıda kalıyor. g = {g} m/s² alarak ve havanın etkisini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "A team working on electrostatic crop spraying studies mist droplets that leave a spray nozzle and become positively charged by losing electrons. A droplet of mass {mm}·10⁻¹⁵ kg hovers between two horizontal plates a distance d = {d} cm apart when a voltage of {V} V is applied to the plates. Taking g = {g} m/s² and neglecting the effect of the air, answer the following questions.",
+          "Ein Team, das an elektrostatischem Pflanzenschutz-Sprühen arbeitet, untersucht Nebeltröpfchen, die eine Sprühdüse verlassen und durch Elektronenverlust positiv geladen werden. Ein Tröpfchen der Masse {mm}·10⁻¹⁵ kg schwebt zwischen zwei waagerechten Platten im Abstand d = {d} cm, wenn an die Platten eine Spannung von {V} V angelegt wird. Nimm g = {g} m/s², vernachlässige den Einfluss der Luft und beantworte die folgenden Fragen.")),
+      },
+    ],
+  });
 })();
