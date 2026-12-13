@@ -1041,4 +1041,10 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  // --- questions/fizik-basinc-aile41.js (iskelet) ---
+  "fiz10-basinc-hidrolik-seviye-farki-zor": 9,  // FİZ.9.3.3 Pascal ilkesi, hidrolik sistemler (sınıf alanı 10)
+  // --- questions/fizik-momentum-aile41.js (iskelet) ---
+  "fiz11-momentum-carpisma-rampa-zor": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-momentum-etkilesim-kuvveti-zor": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-momentum-yay-sikisma-zor": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
