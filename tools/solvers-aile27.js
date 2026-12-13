@@ -120,4 +120,25 @@ S["fiz11-elektrostatik-levha-iki-bolge-zor"] = (s) => {
   const m = 6.64e-27, v0 = Math.sqrt(2 * s.K0 * ee / m), a = -2 * ee * s.V2 / (m * s.d2 / 100); return 1000 * v0 * v0 / (2 * -a); // mm
 };
 
+// ---- 11 elektrostatik: potansiyel enerji. Orta: U(r) = k·q1·q2/r denkleminin sayısal kökü. Zor: indirgenmiş kütle (kütle merkezi çerçevesi).
+const kC = 9e9;
+const kokR = (qq, U) => kok((r) => kC * qq / r - U, 1e-18, 1e3); // r (m)
+S["fiz11-elektrostatik-pot-enerji-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 2) return 100 * kokR(s.q1 * 1e-6 * s.q2 * 1e-6, s.U * 1e-3); // cm
+  if (k === 3) return 1e12 * kokR(1.6e-19 * 1.6e-19, s.U * 1.6e-19); // pm
+  if (k === 4) return 1e3 * kokR(s.q1 * 1e-9 * s.q2 * 1e-9, s.U * 1e-6); // mm
+  return 1e15 * kokR(2 * 1.6e-19 * 79 * 1.6e-19, s.K * 1e6 * 1.6e-19); // fm
+};
+// iki cisim: bağıl hız v = √(2ΔU/μ); cisim 1 hızı = v·m2/(m1 + m2)
+const hizIkili = (m1, m2, dU) => { const mu = m1 * m2 / (m1 + m2); return Math.sqrt(2 * dU / mu) * m2 / (m1 + m2); };
+S["fiz11-elektrostatik-pot-enerji-serbest-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return hizIkili(s.m1 * 1e-3, s.m2 * 1e-3, kC * s.q1 * 1e-6 * s.q2 * 1e-6 / (s.r1 / 100));
+  if (k === 2) return hizIkili(s.m1 * 1.66e-27, s.m2 * 1.66e-27, kC * 1.6e-19 * 1.6e-19 / (s.r1 * 1e-9)) / 1000;
+  if (k === 3) return hizIkili(s.m1 * 1e-3, s.m2 * 1e-3, kC * s.q1 * 1e-6 * s.q2 * 1e-6 * (100 / s.r1 - 100 / s.r2));
+  if (k === 4) return hizIkili(s.m * 1e-6, s.m * 1e-6, kC * (s.q * 1e-9) ** 2 / (s.r1 * 1e-3));
+  return hizIkili(s.m2, s.m1, kC * s.q1 * 1e-6 * s.q2 * 1e-6 / (s.r1 / 100)); // v2: indirgenmiş formülde roller yer değiştirir
+};
+
 module.exports = S;

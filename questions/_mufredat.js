@@ -902,5 +902,7 @@ QB.curriculum({
   "fiz9-kaldirma-taban-tepki-zor": 9,          // FİZ.9.3.6
   // --- questions/fizik-elektrostatik-aile27.js (iskelet) ---
   "fiz11-elektrostatik-levha-hiz-orta": 0,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-elektrostatik-levha-iki-bolge-zor": 0,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-elektrostatik-levha-iki-bolge-zor": 0,
+  "fiz11-elektrostatik-pot-enerji-orta": 0,        // potansiyel enerji programda yok (AYT)
+  "fiz11-elektrostatik-pot-enerji-serbest-zor": 0, // potansiyel enerji programda yok (AYT)  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });

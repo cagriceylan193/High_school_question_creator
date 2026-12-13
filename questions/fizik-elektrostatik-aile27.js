@@ -196,5 +196,178 @@
     ],
   });
 
+  // ---------- ortak şekil: iki noktasal yük (araları r) ----------
+  // o: {a: [x, işaret, ad, yarıçap], b: [...], r: "r = ?", not: [[x, y, metin]], ok: [[x1, x2, y]]}
+  const ikiYuk = (f, o) => {
+    const s = f.svg(340, 160);
+    s.add(f.yuk(o.a[0], 60, o.a[1], { r: o.a[3] || 13, et: o.a[2], etDy: 28 }), f.yuk(o.b[0], 60, o.b[1], { r: o.b[3] || 13, et: o.b[2], etDy: 28 }),
+      f.dimH(o.a[0], o.b[0], 116, o.r, false, true));
+    (o.ok || []).forEach((k) => s.add(f.arrow(k[0], k[2], k[1], k[2], "ln", 8)));
+    (o.not || []).forEach((k) => s.add(f.text(k[0], k[1], k[2], k[3] || {})));
+    return s;
+  };
+
+  // ---------- Aile "elektrostatik-pot-enerji" (11 | elektrostatik | orta): potansiyel enerjiden uzaklık ----------
+  QB.add({
+    id: "fiz11-elektrostatik-pot-enerji-orta", subject: "fizik", topic: "elektrostatik", grade: 11, level: 2,
+    aile: "elektrostatik-pot-enerji",
+    unit: "cm", decimals: 1,
+    scenarios: [
+      { // k1 iki yalıtkan küre, itici
+        vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [3, 4, 6] }, U: { values: [90, 120, 180, 225, 360, 450] } },
+        where: ["900 * q1 * q2 / U >= 5", "900 * q1 * q2 / U <= 60", tieYok("900 * q1 * q2 / U", 10)],
+        answer: "900 * q1 * q2 / U",
+        distractors: ["1800 * q1 * q2 / U", "450 * q1 * q2 / U", "9000 * q1 * q2 / U", "100 * q1 * q2 / U"],
+        figure: (v, f) => ikiYuk(f, { a: [70, 1, "q_1 = " + f.n(v.q1) + " μC"], b: [270, 1, "q_2 = " + f.n(v.q2) + " μC"], r: "r = ?", not: [[170, 146, "U = " + f.n(v.U) + " mJ"]] }),
+        text: X((w) => w("Havada birbirinden r uzaklıkta duran, yükleri +{q1} μC ve +{q2} μC olan iki küçük yalıtkan kürenin oluşturduğu sistemin elektriksel potansiyel enerjisi {U} mJ'dür. Küreler arasındaki uzaklık kaç cm'dir? (k = 9·10⁹ N·m²/C²)",
+          "The electric potential energy of a system of two small insulating spheres in air, carrying charges +{q1} μC and +{q2} μC at a distance r apart, is {U} mJ. What is the distance between the spheres, in cm? (k = 9·10⁹ N·m²/C²)",
+          "Die elektrische potenzielle Energie eines Systems aus zwei kleinen isolierenden Kugeln in Luft mit den Ladungen +{q1} μC und +{q2} μC im Abstand r beträgt {U} mJ. Wie groß ist der Abstand der Kugeln in cm? (k = 9·10⁹ N·m²/C²)")),
+        steps: X((w) => [
+          w("İki noktasal yükün potansiyel enerjisi U = k·q₁·q₂/r.", "The potential energy of two point charges is U = k·q₁·q₂/r.", "Die potenzielle Energie zweier Punktladungen ist U = k·q₁·q₂/r."),
+          w("r = k·q₁·q₂/U = 9·10⁹·{q1}·10⁻⁶·{q2}·10⁻⁶/({U}·10⁻³) = {=900*q1*q2/U:1} cm.", "r = k·q₁·q₂/U = 9·10⁹·{q1}·10⁻⁶·{q2}·10⁻⁶/({U}·10⁻³) = {=900*q1*q2/U:1} cm.", "r = k·q₁·q₂/U = 9·10⁹·{q1}·10⁻⁶·{q2}·10⁻⁶/({U}·10⁻³) = {=900*q1*q2/U:1} cm.")]),
+      },
+      { // k2 zıt işaretli küreler: U negatif
+        vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [3, 4, 6] }, U: { values: [90, 120, 180, 225, 360, 450] } },
+        where: ["900 * q1 * q2 / U >= 5", "900 * q1 * q2 / U <= 60", tieYok("900 * q1 * q2 / U", 10)],
+        answer: "900 * q1 * q2 / U",
+        distractors: ["1800 * q1 * q2 / U", "450 * q1 * q2 / U", "9000 * q1 * q2 / U", "900 * (q1 + q2) / U"],
+        figure: (v, f) => ikiYuk(f, { a: [70, -1, "q_1 = −" + f.n(v.q1) + " μC"], b: [270, 1, "q_2 = +" + f.n(v.q2) + " μC"], r: "r = ?", not: [[170, 146, "U = −" + f.n(v.U) + " mJ"]], ok: [[140, 180, 34], [200, 160, 34]] }),
+        text: X((w) => w("Bir statik elektrik deneyinde, yalıtkan bir tabana sabitlenmiş zıt işaretli iki iletken küreden birinin yükü −{q1} μC, diğerinin yükü +{q2} μC'dur. Öğrenci, kürelerin birbirine uyguladığı çekim nedeniyle sistemin elektriksel potansiyel enerjisini −{U} mJ buluyor. Kürelerin merkezleri arasındaki uzaklık kaç cm'dir? (k = 9·10⁹ N·m²/C²)",
+          "Two small spheres fixed on an insulating base, with charges −{q1} μC and +{q2} μC, form a system whose electric potential energy is −{U} mJ. What is the distance between the spheres, in cm? (k = 9·10⁹ N·m²/C²)",
+          "Zwei auf einer isolierenden Unterlage befestigte kleine Kugeln mit den Ladungen −{q1} μC und +{q2} μC bilden ein System mit der elektrischen potenziellen Energie −{U} mJ. Wie groß ist der Abstand der Kugeln in cm? (k = 9·10⁹ N·m²/C²)")),
+        steps: X((w) => [
+          w("Zıt yükler için U = k·q₁·q₂/r negatiftir; büyüklükler alınır: |U| = k·|q₁|·|q₂|/r.", "For opposite charges U = k·q₁·q₂/r is negative; use magnitudes: |U| = k·|q₁|·|q₂|/r.", "Bei ungleichnamigen Ladungen ist U = k·q₁·q₂/r negativ; mit Beträgen: |U| = k·|q₁|·|q₂|/r."),
+          w("r = 9·10⁹·{q1}·10⁻⁶·{q2}·10⁻⁶/({U}·10⁻³) = {=900*q1*q2/U:1} cm.", "r = 9·10⁹·{q1}·10⁻⁶·{q2}·10⁻⁶/({U}·10⁻³) = {=900*q1*q2/U:1} cm.", "r = 9·10⁹·{q1}·10⁻⁶·{q2}·10⁻⁶/({U}·10⁻³) = {=900*q1*q2/U:1} cm.")]),
+      },
+      { // k3 hidrojen atomu: proton–elektron
+        vars: { U: { values: [3.4, 6.8, 13.6, 27.2] } },
+        unit: "pm", decimals: 0,
+        where: [tieYok("1440 / U", 1)],
+        answer: "1440 / U",
+        distractors: ["2880 / U", "720 / U", "14400 / U", "1440 / (2 * U)"],
+        figure: (v, f) => ikiYuk(f, { a: [70, 1, "p⁺", 14], b: [270, -1, "e⁻", 9], r: "r = ?", not: [[170, 146, "U = −" + f.n(v.U) + " eV"]] }),
+        text: X((w) => w("Bir hidrojen atomunda proton ile elektronun elektriksel potansiyel enerjisi −{U} eV olduğunda aralarındaki uzaklık kaç pm'dir? (k·e² = 1,44 eV·nm; 1 nm = 1000 pm)",
+          "In a hydrogen atom the electric potential energy of the proton and the electron is −{U} eV. What is the distance between them, in pm? (k·e² = 1.44 eV·nm; 1 nm = 1000 pm)",
+          "In einem Wasserstoffatom beträgt die elektrische potenzielle Energie von Proton und Elektron −{U} eV. Wie groß ist ihr Abstand in pm? (k·e² = 1,44 eV·nm; 1 nm = 1000 pm)")),
+        steps: X((w) => [
+          w("|U| = k·e²/r olduğundan r = k·e²/|U|.", "Since |U| = k·e²/r, r = k·e²/|U|.", "Wegen |U| = k·e²/r gilt r = k·e²/|U|."),
+          w("r = 1,44 eV·nm/{U} eV = {=1.44/U:3} nm = {=1440/U:0} pm.", "r = 1.44 eV·nm/{U} eV = {=1.44/U:3} nm = {=1440/U:0} pm.", "r = 1,44 eV·nm/{U} eV = {=1.44/U:3} nm = {=1440/U:0} pm.")]),
+      },
+      { // k4 boya tozu: nC / µJ / mm
+        vars: { q1: { values: [10, 20, 30] }, q2: { values: [10, 20, 40] }, U: { values: [90, 180, 360, 450, 900] } },
+        where: ["9 * q1 * q2 / U >= 2", "9 * q1 * q2 / U <= 80", tieYok("9 * q1 * q2 / U", 10)],
+        unit: "mm", decimals: 1,
+        answer: "9 * q1 * q2 / U",
+        distractors: ["18 * q1 * q2 / U", "4.5 * q1 * q2 / U", "90 * q1 * q2 / U", "0.9 * q1 * q2 / U"],
+        figure: (v, f) => ikiYuk(f, { a: [70, -1, "q_1 = " + f.n(v.q1) + " nC", 10], b: [270, -1, "q_2 = " + f.n(v.q2) + " nC", 10], r: "r = ?", not: [[170, 146, "U = " + f.n(v.U) + " μJ"]] }),
+        text: X((w) => w("Bir fotokopi makinesinde yüklü iki toner tozu parçacığı −{q1} nC ve −{q2} nC yüke sahiptir. İkisinin oluşturduğu sistemin elektriksel potansiyel enerjisi {U} μJ ise parçacıklar arasındaki uzaklık kaç mm'dir? (k = 9·10⁹ N·m²/C²)",
+          "In a photocopier two charged toner particles carry −{q1} nC and −{q2} nC. If the electric potential energy of the pair is {U} μJ, what is the distance between the particles, in mm? (k = 9·10⁹ N·m²/C²)",
+          "In einem Kopierer tragen zwei geladene Tonerteilchen −{q1} nC und −{q2} nC. Beträgt die elektrische potenzielle Energie des Paares {U} μJ, wie groß ist dann der Abstand der Teilchen in mm? (k = 9·10⁹ N·m²/C²)")),
+        steps: X((w) => [
+          w("Aynı işaretli yüklerde U = k·q₁·q₂/r pozitiftir.", "For like charges U = k·q₁·q₂/r is positive.", "Bei gleichnamigen Ladungen ist U = k·q₁·q₂/r positiv."),
+          w("r = 9·10⁹·{q1}·10⁻⁹·{q2}·10⁻⁹/({U}·10⁻⁶) m = {=9*q1*q2/U:1} mm.", "r = 9·10⁹·{q1}·10⁻⁹·{q2}·10⁻⁹/({U}·10⁻⁶) m = {=9*q1*q2/U:1} mm.", "r = 9·10⁹·{q1}·10⁻⁹·{q2}·10⁻⁹/({U}·10⁻⁶) m = {=9*q1*q2/U:1} mm.")]),
+      },
+      { // k5 alfa parçacığı altın çekirdeğine yaklaşıyor: en yakın uzaklık
+        vars: { K: { values: [4, 5, 6, 7.5] } },
+        unit: "fm", decimals: 1,
+        where: [tieYok("227.52 / K", 10)],
+        answer: "227.52 / K",
+        distractors: ["455.04 / K", "113.76 / K", "2275.2 / K", "1.44 * 79 / K"],
+        figure: (v, f) => ikiYuk(f, { a: [70, 2, "α", 11], b: [270, 79, "Au", 17], r: "r_{min} = ?", not: [[170, 146, "K = " + f.n(v.K) + " MeV"]], ok: [[90, 140, 34]] }),
+        text: X((w) => w("Bir alfa parçacığı (+2e), çok uzaktan durgun kabul edilen bir altın çekirdeğine (+79e) doğru {K} MeV kinetik enerjiyle doğrudan fırlatılıyor. Alfa parçacığı çekirdeğe en çok kaç fm yaklaşır? (k·e² = 1,44 MeV·fm; çekirdek sabit kabul edilir.)",
+          "An alpha particle (+2e) is fired from far away straight at a gold nucleus (+79e), assumed at rest, with a kinetic energy of {K} MeV. How close, in fm, does the alpha particle get to the nucleus? (k·e² = 1.44 MeV·fm; the nucleus is taken as fixed.)",
+          "Ein Alphateilchen (+2e) wird aus großer Entfernung mit einer kinetischen Energie von {K} MeV direkt auf einen als ruhend angenommenen Goldkern (+79e) geschossen. Wie nahe kommt das Alphateilchen dem Kern in fm? (k·e² = 1,44 MeV·fm; der Kern gilt als fest.)")),
+        steps: X((w) => [
+          w("En yakın noktada alfa durur: tüm kinetik enerji potansiyel enerjiye dönüşür, U = K = {K} MeV.", "At the closest point the alpha stops: all kinetic energy becomes potential energy, U = K = {K} MeV.", "Im nächsten Punkt steht das Alphateilchen still: die gesamte kinetische Energie wird potenzielle Energie, U = K = {K} MeV."),
+          w("U = k·(2e)(79e)/r → r = 1,44·2·79/{K} = {=227.52/K:1} fm.", "U = k·(2e)(79e)/r → r = 1.44·2·79/{K} = {=227.52/K:1} fm.", "U = k·(2e)(79e)/r → r = 1,44·2·79/{K} = {=227.52/K:1} fm.")]),
+      },
+    ],
+  });
+
+  // ---------- Aile "elektrostatik-pot-enerji" (11 | elektrostatik | zor): serbest bırakılan iki yüklü cisim ----------
+  // İki yüklü cisim durgun hâlden bırakılır; potansiyel enerji azalması kinetik enerjiye, momentum korunumu hızlara dağıtır.
+  const serbest = (f, o) => {
+    const s = f.svg(340, 170);
+    s.add(f.line(20, 98, 320, 98, "thin"),
+      f.yuk(130, 70, o.s1 || 1, { r: 14, et: o.e1, etDy: 40 }), f.yuk(210, 70, o.s2 || 1, { r: 14, et: o.e2, etDy: 40 }),
+      f.arrow(110, 70, 60, 70, "ln", 8), f.arrow(230, 70, 280, 70, "ln", 8), f.dimH(130, 210, 24, o.r, false, true));
+    if (o.not) s.add(f.text(170, 150, o.not, { cls: "mut" }));
+    return s;
+  };
+  QB.add({
+    id: "fiz11-elektrostatik-pot-enerji-serbest-zor", subject: "fizik", topic: "elektrostatik", grade: 11, level: 3,
+    aile: "elektrostatik-pot-enerji",
+    unit: "m/s", decimals: 1,
+    scenarios: [
+      { // k1 yalıtkan yatay masada iki küre, çok uzağa
+        vars: { q1: { values: [2, 3, 4, 5] }, q2: { values: [3, 4, 5] }, r1: { values: [10, 20, 30] }, m1: { values: [20, 40, 60] }, m2: { values: [40, 80, 100, 120] } },
+        where: ["m1 != m2", "1800 * q1 * q2 * m2 / (r1 * m1 * (m1 + m2)) >= 1", "1800 * q1 * q2 * m2 / (r1 * m1 * (m1 + m2)) <= 225", tieYok("sqrt(1800 * q1 * q2 * m2 / (r1 * m1 * (m1 + m2)))", 10)],
+        answer: "sqrt(1800 * q1 * q2 * m2 / (r1 * m1 * (m1 + m2)))",
+        distractors: ["sqrt(1800 * q1 * q2 * m1 / (r1 * m2 * (m1 + m2)))", "sqrt(1800 * q1 * q2 / (r1 * m1))", "sqrt(900 * q1 * q2 / (r1 * m1))", "sqrt(1800 * q1 * q2 / (r1 * (m1 + m2)))"],
+        figure: (v, f) => serbest(f, { e1: "m_1 = " + f.n(v.m1) + " g", e2: "m_2 = " + f.n(v.m2) + " g", r: "r_1 = " + f.n(v.r1) + " cm", not: FC(f, "q_1 = +" + f.n(v.q1) + " μC, q_2 = +" + f.n(v.q2) + " μC", "q_1 = +" + f.n(v.q1) + " μC, q_2 = +" + f.n(v.q2) + " μC", "q_1 = +" + f.n(v.q1) + " μC, q_2 = +" + f.n(v.q2) + " μC") }),
+        text: X((w) => w("Sürtünmesiz yatay bir masada, aralarında {r1} cm uzaklık bulunan ve yükleri +{q1} μC ile +{q2} μC olan {m1} g ve {m2} g kütleli iki küçük küre durgun hâlden serbest bırakılıyor. Küreler birbirinden çok uzaklaştığında {m1} g kütleli kürenin hızı kaç m/s olur? (k = 9·10⁹ N·m²/C²)",
+          "On a frictionless horizontal table two small spheres of {m1} g and {m2} g, with charges +{q1} μC and +{q2} μC and {r1} cm apart, are released from rest. When the spheres are very far apart, what is the speed of the {m1} g sphere, in m/s? (k = 9·10⁹ N·m²/C²)",
+          "Auf einem reibungsfreien waagerechten Tisch werden zwei kleine Kugeln der Massen {m1} g und {m2} g mit den Ladungen +{q1} μC und +{q2} μC im Abstand {r1} cm aus der Ruhe losgelassen. Wie groß ist die Geschwindigkeit der {m1}-g-Kugel in m/s, wenn die Kugeln sehr weit voneinander entfernt sind? (k = 9·10⁹ N·m²/C²)")),
+        steps: X((w) => [
+          w("Enerji: U = k·q₁·q₂/r₁ = {=0.9*q1*q2/r1:2} J sistemin toplam kinetik enerjisi olur: ½·m₁·v₁² + ½·m₂·v₂² = U.", "Energy: U = k·q₁·q₂/r₁ = {=0.9*q1*q2/r1:2} J becomes the total kinetic energy: ½·m₁·v₁² + ½·m₂·v₂² = U.", "Energie: U = k·q₁·q₂/r₁ = {=0.9*q1*q2/r1:2} J wird zur gesamten kinetischen Energie: ½·m₁·v₁² + ½·m₂·v₂² = U."),
+          w("Momentum korunumu: m₁·v₁ = m₂·v₂. İkisi birlikte çözülünce v₁ = √(2U·m₂/(m₁(m₁ + m₂))) = {=sqrt(1800*q1*q2*m2/(r1*m1*(m1+m2))):1} m/s.", "Momentum conservation: m₁·v₁ = m₂·v₂. Solving both gives v₁ = √(2U·m₂/(m₁(m₁ + m₂))) = {=sqrt(1800*q1*q2*m2/(r1*m1*(m1+m2))):1} m/s.", "Impulserhaltung: m₁·v₁ = m₂·v₂. Beide zusammen ergeben v₁ = √(2U·m₂/(m₁(m₁ + m₂))) = {=sqrt(1800*q1*q2*m2/(r1*m1*(m1+m2))):1} m/s.")]),
+      },
+      { // k2 iyon çifti, nm / u / km/s
+        vars: { m1: { values: [7, 23, 39] }, m2: { values: [23, 39, 85] }, r1: { values: [0.2, 0.3, 0.4, 0.5] } },
+        where: ["m1 != m2", tieYok("sqrt(277.59 * m2 / (r1 * m1 * (m1 + m2)))", 10)],
+        unit: "km/s",
+        answer: "sqrt(277.59 * m2 / (r1 * m1 * (m1 + m2)))",
+        distractors: ["sqrt(277.59 * m1 / (r1 * m2 * (m1 + m2)))", "sqrt(277.59 / (r1 * m1))", "sqrt(138.795 / (r1 * m1))", "sqrt(277.59 / (r1 * (m1 + m2)))"],
+        figure: (v, f) => serbest(f, { e1: "m_1 = " + f.n(v.m1) + " u", e2: "m_2 = " + f.n(v.m2) + " u", r: "r_1 = " + f.n(v.r1) + " nm", not: "+e, +e" }),
+        text: X((w) => w("Bir iyon tuzağında, aralarında {r1} nm uzaklık bulunan {m1} u ve {m2} u kütleli iki tek değerlikli pozitif iyon (yükleri +e) durgun hâlden bırakılıyor. İyonlar birbirinden çok uzaklaştığında {m1} u kütleli iyonun hızı kaç km/s olur? (k·e² = 2,304·10⁻²⁸ J·m; 1 u = 1,66·10⁻²⁷ kg)",
+          "In an ion trap two singly charged positive ions (charge +e) of {m1} u and {m2} u, {r1} nm apart, are released from rest. When the ions are very far apart, what is the speed of the {m1} u ion, in km/s? (k·e² = 2.304·10⁻²⁸ J·m; 1 u = 1.66·10⁻²⁷ kg)",
+          "In einer Ionenfalle werden zwei einfach positiv geladene Ionen (Ladung +e) der Massen {m1} u und {m2} u im Abstand {r1} nm aus der Ruhe losgelassen. Wie groß ist die Geschwindigkeit des {m1}-u-Ions in km/s, wenn die Ionen sehr weit voneinander entfernt sind? (k·e² = 2,304·10⁻²⁸ J·m; 1 u = 1,66·10⁻²⁷ kg)")),
+        steps: X((w) => [
+          w("U = k·e²/r₁ = 2,304·10⁻²⁸/({r1}·10⁻⁹) = {=2.304e-19/r1*1e19:2}·10⁻¹⁹ J toplam kinetik enerjiye dönüşür.", "U = k·e²/r₁ = 2.304·10⁻²⁸/({r1}·10⁻⁹) = {=2.304e-19/r1*1e19:2}·10⁻¹⁹ J becomes the total kinetic energy.", "U = k·e²/r₁ = 2,304·10⁻²⁸/({r1}·10⁻⁹) = {=2.304e-19/r1*1e19:2}·10⁻¹⁹ J wird zur gesamten kinetischen Energie."),
+          w("Momentum korunumu ile v₁ = √(2U·m₂/(m₁(m₁ + m₂))) = {=sqrt(277.59*m2/(r1*m1*(m1+m2))):1} km/s.", "With momentum conservation v₁ = √(2U·m₂/(m₁(m₁ + m₂))) = {=sqrt(277.59*m2/(r1*m1*(m1+m2))):1} km/s.", "Mit der Impulserhaltung folgt v₁ = √(2U·m₂/(m₁(m₁ + m₂))) = {=sqrt(277.59*m2/(r1*m1*(m1+m2))):1} km/s.")]),
+      },
+      { // k3 sonlu uzaklıkta: r1'den r2'ye
+        vars: { q1: { values: [3, 4, 5] }, q2: { values: [4, 5, 6] }, r1: { values: [10, 15, 20] }, r2: { values: [30, 40, 60] }, m1: { values: [30, 50, 60] }, m2: { values: [60, 90, 150] } },
+        where: ["m1 != m2", "r2 > r1 + 10", tieYok("sqrt(1800 * q1 * q2 * (1 / r1 - 1 / r2) * m2 / (m1 * (m1 + m2)))", 10), "1800 * q1 * q2 * (1 / r1 - 1 / r2) * m2 / (m1 * (m1 + m2)) <= 150"],
+        answer: "sqrt(1800 * q1 * q2 * (1 / r1 - 1 / r2) * m2 / (m1 * (m1 + m2)))",
+        distractors: ["sqrt(1800 * q1 * q2 * (1 / r1) * m2 / (m1 * (m1 + m2)))", "sqrt(1800 * q1 * q2 * (1 / r1 - 1 / r2) / m1)", "sqrt(1800 * q1 * q2 * (1 / r1 - 1 / r2) * m1 / (m2 * (m1 + m2)))", "sqrt(1800 * q1 * q2 * (1 / r1 + 1 / r2) * m2 / (m1 * (m1 + m2)))"],
+        figure: (v, f) => serbest(f, { e1: "m_1 = " + f.n(v.m1) + " g", e2: "m_2 = " + f.n(v.m2) + " g", r: "r_1 = " + f.n(v.r1) + " cm", not: "r_2 = " + f.n(v.r2) + " cm" }),
+        text: X((w) => w("Yalıtkan, sürtünmesiz bir yatay rayda, yükleri +{q1} μC ve +{q2} μC olan {m1} g ve {m2} g kütleli iki küçük kızak, aralarında {r1} cm uzaklık varken durgun hâlden serbest bırakılıyor. Aralarındaki uzaklık {r2} cm olduğu anda {m1} g kütleli kızağın hızı kaç m/s'dir? (k = 9·10⁹ N·m²/C²)",
+          "On an insulating, frictionless horizontal track two small sliders of {m1} g and {m2} g, with charges +{q1} μC and +{q2} μC, are released from rest when they are {r1} cm apart. What is the speed of the {m1} g slider, in m/s, at the moment they are {r2} cm apart? (k = 9·10⁹ N·m²/C²)",
+          "Auf einer isolierenden, reibungsfreien waagerechten Schiene werden zwei kleine Gleiter der Massen {m1} g und {m2} g mit den Ladungen +{q1} μC und +{q2} μC im Abstand {r1} cm aus der Ruhe losgelassen. Wie groß ist die Geschwindigkeit des {m1}-g-Gleiters in m/s, wenn ihr Abstand {r2} cm beträgt? (k = 9·10⁹ N·m²/C²)")),
+        steps: X((w) => [
+          w("Potansiyel enerji azalması: ΔU = k·q₁·q₂·(1/r₁ − 1/r₂) = {=0.9*q1*q2*(1/r1-1/r2):3} J = toplam kinetik enerji.", "Decrease of potential energy: ΔU = k·q₁·q₂·(1/r₁ − 1/r₂) = {=0.9*q1*q2*(1/r1-1/r2):3} J = total kinetic energy.", "Abnahme der potenziellen Energie: ΔU = k·q₁·q₂·(1/r₁ − 1/r₂) = {=0.9*q1*q2*(1/r1-1/r2):3} J = gesamte kinetische Energie."),
+          w("Momentum korunumu m₁v₁ = m₂v₂ ile v₁ = √(2ΔU·m₂/(m₁(m₁ + m₂))) = {=sqrt(1800*q1*q2*(1/r1-1/r2)*m2/(m1*(m1+m2))):1} m/s.", "With momentum conservation m₁v₁ = m₂v₂: v₁ = √(2ΔU·m₂/(m₁(m₁ + m₂))) = {=sqrt(1800*q1*q2*(1/r1-1/r2)*m2/(m1*(m1+m2))):1} m/s.", "Mit der Impulserhaltung m₁v₁ = m₂v₂ folgt v₁ = √(2ΔU·m₂/(m₁(m₁ + m₂))) = {=sqrt(1800*q1*q2*(1/r1-1/r2)*m2/(m1*(m1+m2))):1} m/s.")]),
+      },
+      { // k4 özdeş iki toz parçacığı
+        vars: { q: { values: [20, 30, 40] }, r1: { values: [5, 10, 20] }, m: { values: [5, 10, 20] } },
+        where: [tieYok("3 * q / sqrt(r1 * m)", 10), "3 * q / sqrt(r1 * m) <= 20"],
+        answer: "3 * q / sqrt(r1 * m)",
+        distractors: ["6 * q / sqrt(r1 * m)", "3 * q / sqrt(2 * r1 * m)", "1.5 * q / sqrt(r1 * m)", "4.2426 * q / sqrt(r1 * m)"],
+        figure: (v, f) => serbest(f, { e1: "m = " + f.n(v.m) + " mg", e2: "m = " + f.n(v.m) + " mg", s1: -1, s2: -1, r: "r_1 = " + f.n(v.r1) + " mm", not: "q = " + f.n(v.q) + " nC" }),
+        text: X((w) => w("Bir boya püskürtücüde kütleleri {m} mg olan iki özdeş boya damlası, her biri −{q} nC yüklü olarak aralarında {r1} mm uzaklık varken durgun hâlden serbest kalıyor. Damlalar birbirinden çok uzaklaştığında her birinin hızı kaç m/s olur? (k = 9·10⁹ N·m²/C²; yerçekimi ve hava direnci önemsizdir.)",
+          "In a paint sprayer two identical droplets of mass {m} mg, each carrying −{q} nC, are released from rest {r1} mm apart. When the droplets are very far apart, what is the speed of each, in m/s? (k = 9·10⁹ N·m²/C²; ignore gravity and air resistance.)",
+          "In einem Farbspritzgerät werden zwei gleiche Tröpfchen der Masse {m} mg mit je −{q} nC im Abstand {r1} mm aus der Ruhe losgelassen. Wie groß ist die Geschwindigkeit jedes Tröpfchens in m/s, wenn sie sehr weit voneinander entfernt sind? (k = 9·10⁹ N·m²/C²; Schwerkraft und Luftwiderstand vernachlässigen.)")),
+        steps: X((w) => [
+          w("U = k·q²/r₁ = 9·10⁹·({q}·10⁻⁹)²/({r1}·10⁻³) = {=9e-6*q*q/r1:5} J toplam kinetik enerji olur.", "U = k·q²/r₁ = 9·10⁹·({q}·10⁻⁹)²/({r1}·10⁻³) = {=9e-6*q*q/r1:5} J becomes the total kinetic energy.", "U = k·q²/r₁ = 9·10⁹·({q}·10⁻⁹)²/({r1}·10⁻³) = {=9e-6*q*q/r1:5} J wird zur gesamten kinetischen Energie."),
+          w("Kütleler eşit olduğundan hızlar eşittir (momentum korunumu): 2·½·m·v² = U → v = √(U/m) = {=3*q/sqrt(r1*m):1} m/s.", "The masses are equal, so the speeds are equal (momentum conservation): 2·½·m·v² = U → v = √(U/m) = {=3*q/sqrt(r1*m):1} m/s.", "Die Massen sind gleich, also auch die Geschwindigkeiten (Impulserhaltung): 2·½·m·v² = U → v = √(U/m) = {=3*q/sqrt(r1*m):1} m/s.")]),
+      },
+      { // k5 yüklü laboratuvar kızakları, kg
+        vars: { q1: { values: [4, 5, 6, 8] }, q2: { values: [5, 6, 8] }, r1: { values: [10, 20] }, m1: { values: [0.5, 1, 1.5] }, m2: { values: [1.5, 2, 3] } },
+        where: ["m1 < m2", tieYok("sqrt(1.8 * q1 * q2 / r1 * m1 / (m2 * (m1 + m2)))", 100), "sqrt(1.8 * q1 * q2 / r1 * m1 / (m2 * (m1 + m2))) >= 0.3"],
+        decimals: 2,
+        answer: "sqrt(1.8 * q1 * q2 / r1 * m1 / (m2 * (m1 + m2)))",
+        distractors: ["sqrt(1.8 * q1 * q2 / r1 * m2 / (m1 * (m1 + m2)))", "sqrt(1.8 * q1 * q2 / (r1 * m2))", "sqrt(0.9 * q1 * q2 / (r1 * m2))", "sqrt(1.8 * q1 * q2 / (r1 * (m1 + m2)))"],
+        figure: (v, f) => serbest(f, { e1: "m_1 = " + f.n(v.m1) + " kg", e2: "m_2 = " + f.n(v.m2) + " kg", r: "r_1 = " + f.n(v.r1) + " cm", not: FC(f, "yüklü kızaklar: +" + f.n(v.q1) + " μC ve +" + f.n(v.q2) + " μC", "charged sliders: +" + f.n(v.q1) + " μC and +" + f.n(v.q2) + " μC", "geladene Gleiter: +" + f.n(v.q1) + " μC und +" + f.n(v.q2) + " μC") }),
+        text: X((w) => w("Bir laboratuvarda yükleri +{q1} μC ve +{q2} μC olan {m1} kg ve {m2} kg kütleli iki yalıtkan kızak, sürtünmesiz rayda aralarında {r1} cm uzaklık varken durgun hâlden bırakılıyor. Kızaklar birbirinden çok uzaklaştığında {m2} kg kütleli kızağın hızı kaç m/s olur? (k = 9·10⁹ N·m²/C²)",
+          "In a laboratory two insulating sliders of {m1} kg and {m2} kg, with charges +{q1} μC and +{q2} μC, are released from rest on a frictionless track {r1} cm apart. When the sliders are very far apart, what is the speed of the {m2} kg slider, in m/s? (k = 9·10⁹ N·m²/C²)",
+          "In einem Labor werden zwei isolierende Gleiter der Massen {m1} kg und {m2} kg mit den Ladungen +{q1} μC und +{q2} μC auf einer reibungsfreien Schiene im Abstand {r1} cm aus der Ruhe losgelassen. Wie groß ist die Geschwindigkeit des {m2}-kg-Gleiters in m/s, wenn die Gleiter sehr weit voneinander entfernt sind? (k = 9·10⁹ N·m²/C²)")),
+        steps: X((w) => [
+          w("U = k·q₁·q₂/r₁ = {=0.9*q1*q2/r1:2} J, bütün enerji kinetik enerji olur: ½·m₁·v₁² + ½·m₂·v₂² = U.", "U = k·q₁·q₂/r₁ = {=0.9*q1*q2/r1:2} J, all of it becomes kinetic energy: ½·m₁·v₁² + ½·m₂·v₂² = U.", "U = k·q₁·q₂/r₁ = {=0.9*q1*q2/r1:2} J, alles wird kinetische Energie: ½·m₁·v₁² + ½·m₂·v₂² = U."),
+          w("m₁·v₁ = m₂·v₂ ile v₂ = √(2U·m₁/(m₂(m₁ + m₂))) = {=sqrt(1.8*q1*q2/r1*m1/(m2*(m1+m2))):2} m/s.", "With m₁·v₁ = m₂·v₂: v₂ = √(2U·m₁/(m₂(m₁ + m₂))) = {=sqrt(1.8*q1*q2/r1*m1/(m2*(m1+m2))):2} m/s.", "Mit m₁·v₁ = m₂·v₂ folgt v₂ = √(2U·m₁/(m₂(m₁ + m₂))) = {=sqrt(1.8*q1*q2/r1*m1/(m2*(m1+m2))):2} m/s.")]),
+      },
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
