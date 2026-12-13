@@ -66,4 +66,12 @@ const torkAci = (d, F, sn) => { const th = Math.asin(sn), r = [d, 0], Fv = [F * 
 const gerekenF = (tau, d, sn) => { let lo = 0, hi = 1e6; for (let i = 0; i < 120; i++) { const mid = (lo + hi) / 2; if (torkAci(d, mid, sn) < tau) lo = mid; else hi = mid; } return (lo + hi) / 2; };
 S["fiz11-tork-acili-kuvvet-acik"] = { parts: { 0: (s) => gerekenF(s.tau, s.d, 1), 1: (s) => gerekenF(s.tau, s.d, s.sn), 2: (s) => gerekenF(s.tau, s.d2, 1) } };
 
+// --- vektör: bağıl hız bileşenlerle (yağmur − gözlemci) ---
+const bagil = (s) => { const yag = [0, -s.vy], goz = [s.vx, 0], r = [yag[0] - goz[0], yag[1] - goz[1]]; return { mag: Math.hypot(r[0], r[1]), tan: Math.abs(r[0]) / Math.abs(r[1]), kay: Math.abs(r[0]) * (s.h / Math.abs(r[1])) }; };
+S["fiz11-vektor-yagmur-bagil-acik"] = { parts: { 0: (s) => bagil(s).mag, 1: (s) => bagil(s).tan, 2: (s) => bagil(s).kay } };
+// --- vektör: iki kuvvetin bileşkesi bileşenlerle; en küçük değer açı taranarak ---
+const bileske = (F1, F2, th) => Math.hypot(F1 + F2 * Math.cos(th), F2 * Math.sin(th));
+const enKucuk = (F1, F2) => { let m = Infinity; for (let i = 0; i <= 3600; i++) m = Math.min(m, bileske(F1, F2, (i / 3600) * Math.PI)); return m; };
+S["fiz11-vektor-iki-halat-bileske-acik"] = { parts: { 0: (s) => bileske(s.F1, s.F2, Math.PI / 2), 1: (s) => bileske(s.F1, s.F2, Math.PI / 3), 2: (s) => enKucuk(s.F1, s.F2) } };
+
 module.exports = S;

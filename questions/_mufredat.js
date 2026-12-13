@@ -971,4 +971,6 @@ QB.curriculum({
   "fiz11-momentum-sekme-itme-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi
   "fiz11-tork-iki-destek-kiris-acik": 12,  // FİZ.12.1.2 dengedeki cisim (iki destek, tork + kuvvet dengesi)
   "fiz11-tork-acili-kuvvet-acik": 12,  // FİZ.12.1.1 tork (τ = F·d·sin θ)
+  "fiz11-vektor-yagmur-bagil-acik": 0,  // bağıl hareket programda yok (AYT); vektör farkı
+  "fiz11-vektor-iki-halat-bileske-acik": 9,  // FİZ.9.2.4 vektörlerin toplanması
 });
