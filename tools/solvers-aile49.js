@@ -142,4 +142,17 @@ S["fiz11-tork-asili-mobil-orta"] = (s) => {
 };
 // fiz11-tork-asili-mobil-orta]]
 
+// [[fiz11-hareket-dusus-frenleme-zor
+// düşüş + frenleme: iki evre küçük zaman adımlarıyla ayrı ayrı benzetilir (1. evre g ile hızlanma, 2. evre a ile yavaşlama)
+const evre49 = (v0, ivme, dur) => { let v = v0, x = 0, t = 0; const dt = 1e-5; while (!dur(v, x, t)) { x += v * dt + ivme * dt * dt / 2; v += ivme * dt; t += dt; } return { v, x, t }; };
+S["fiz11-hareket-dusus-frenleme-zor"] = (s) => {
+  const k = s.kurgu, g = 10;
+  if (k === 1) { const vb = Math.sqrt(2 * g * s.h1); const e2 = evre49(vb, -s.a, (v) => v <= s.vf); return s.h1 + e2.x ; }
+  if (k === 2) { const v = Math.sqrt(2 * g * s.h); return kok49((a) => v * v / (2 * a) - s.d, 0.01, 1000); }
+  if (k === 3) { const v = Math.sqrt(2 * g * s.h), a = kok49((a) => v * v / (2 * a) - s.d / 100, 0.01, 1e5); return (v / a) * 1000; }
+  if (k === 4) { const v1 = s.v0 + g * s.t1; const e2 = evre49(v1, -s.a, (v) => v <= 0); return s.v0 * s.t1 + 5 * s.t1 * s.t1 + e2.x ; }
+  const t1 = Math.sqrt(2 * s.L / g), v = g * t1, a = v * v / (2 * (s.D - s.L)); return t1 + v / a;
+};
+// fiz11-hareket-dusus-frenleme-zor]]
+
 module.exports = S;

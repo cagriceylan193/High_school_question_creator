@@ -229,4 +229,120 @@
       ],
     });
   }
+
+  // ---------- Aile "dusus-frenleme" (11 | hareket | zor): önce serbest düşme (g = 10 m/s²), sonra sabit ivmeyle yavaşlama — iki ayrı evre ----------
+  // Ortak model: 1. evrenin sonundaki hız (v² = v₀² + 2·g·h) 2. evrenin başlangıç hızıdır; 2. evrede v² = v₁² − 2·a·d ve d = (v₁ + v₂)·t/2.
+  {
+    const { X, FC } = QB.ORTAK;
+    const Ed = (e, d) => `abs(${Math.pow(10, d)} * (${e}) - round(${Math.pow(10, d)} * (${e}))) < 0.000001`;
+    const et = (f, x, y, s, a = "middle") => f.text(x, y, s, { a, halo: true });
+    const su = (f, x1, x2, y) => f.path(`M${x1},${y} ` + Array.from({ length: Math.floor((x2 - x1) / 20) }, () => "q5,-4 10,0 q5,4 10,0").join(" "), "thin");
+    QB.add({
+      id: "fiz11-hareket-dusus-frenleme-zor", subject: "fizik", topic: "hareket", grade: 11, level: 3,
+      aile: "dusus-frenleme", celdiriciIsaret: true,
+      unit: "m",
+      scenarios: [
+        { // k1 paraşütçü: serbest düşme + paraşütle yavaşlama → atlama yüksekliği
+          vars: { h1: { values: [45, 80, 125, 180] }, a: { values: [5, 6, 8, 10] }, vf: { values: [4, 5, 6] } },
+          where: [Ed("h1 + (20 * h1 - vf * vf) / (2 * a)", 1)],
+          answer: "h1 + (20 * h1 - vf * vf) / (2 * a)", decimals: 1, unit: "m",
+          distractors: ["(20 * h1 - vf * vf) / (2 * a)", "h1 + 20 * h1 / (2 * a)", "2 * h1", "h1 + (20 * h1 - vf * vf) / a"],
+          figure: (v, f) => {
+            const s = f.svg(340, 220), x = 150, yt = 18, yo = 92, yg = 204;
+            s.add(f.ground(60, 260, yg), f.simge("person", x, yt + 13), f.line(x, yt + 28, x, yo - 30, "dash"), f.path(`M${x - 34},${yo - 4} Q${x},${yo - 40} ${x + 34},${yo - 4}`), f.line(x - 34, yo - 4, x - 4, yo + 10, "thin"), f.line(x + 34, yo - 4, x + 4, yo + 10, "thin"),
+              f.simge("person", x, yo + 22), f.line(x, yo + 38, x, yg - 6, "dash"), f.dimV(70, yt, yo, f.n(v.h1) + " m", true), f.dimV(290, yt, yg, "H = ?"),
+              et(f, x + 20, yt + 14, FC(f, "serbest düşme", "free fall", "freier Fall"), "start"), et(f, x + 44, yo + 30, "a = " + f.n(v.a) + " m/s²", "start"),
+              f.arrow(x + 50, yo + 40, x + 50, yo + 70), et(f, x + 14, yg - 14, "v = " + f.n(v.vf) + " m/s", "start"));
+            return s;
+          },
+          text: X((w) => w("Bir paraşütçü, havada asılı duran bir helikopterden durgun hâlden atlıyor ve {h1} m boyunca paraşütü kapalı olarak serbest düşüyor (hava direnci önemsiz). Paraşüt açılınca sabit {a} m/s² büyüklüğünde ivmeyle yavaşlıyor ve yere {vf} m/s süratle iniyor. Helikopter yerden kaç m yükseklikteydi? (g = 10 m/s²)",
+            "A parachutist jumps from rest out of a hovering helicopter and falls freely for {h1} m with the parachute closed (air resistance negligible). When the parachute opens, the parachutist slows down with a constant deceleration of magnitude {a} m/s² and lands at {vf} m/s. How high above the ground, in m, was the helicopter? (g = 10 m/s²)",
+            "Ein Fallschirmspringer springt aus der Ruhe aus einem schwebenden Hubschrauber und fällt {h1} m frei mit geschlossenem Schirm (Luftwiderstand vernachlässigbar). Nach dem Öffnen des Schirms wird er gleichmäßig mit {a} m/s² langsamer und landet mit {vf} m/s. In welcher Höhe über dem Boden, in m, schwebte der Hubschrauber? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. evre (serbest düşme): v₁² = 2·g·h₁ = 20·{h1} = {=20*h1} → v₁ = {=sqrt(20*h1)} m/s.", "Phase 1 (free fall): v₁² = 2·g·h₁ = 20·{h1} = {=20*h1} → v₁ = {=sqrt(20*h1)} m/s.", "Phase 1 (freier Fall): v₁² = 2·g·h₁ = 20·{h1} = {=20*h1} → v₁ = {=sqrt(20*h1)} m/s."),
+            w("2. evre (yavaşlama): d = (v₁² − v²)/(2a) = ({=20*h1} − {=vf*vf})/{=2*a} = {=(20*h1-vf*vf)/(2*a):2} m.", "Phase 2 (slowing): d = (v₁² − v²)/(2a) = ({=20*h1} − {=vf*vf})/{=2*a} = {=(20*h1-vf*vf)/(2*a):2} m.", "Phase 2 (Abbremsen): d = (v₁² − v²)/(2a) = ({=20*h1} − {=vf*vf})/{=2*a} = {=(20*h1-vf*vf)/(2*a):2} m."),
+            w("Yükseklik H = {h1} + {=(20*h1-vf*vf)/(2*a):2} = {=h1+(20*h1-vf*vf)/(2*a):1} m.", "Height H = {h1} + {=(20*h1-vf*vf)/(2*a):2} = {=h1+(20*h1-vf*vf)/(2*a):1} m.", "Höhe H = {h1} + {=(20*h1-vf*vf)/(2*a):2} = {=h1+(20*h1-vf*vf)/(2*a):1} m.")]),
+        },
+        { // k2 tramplenden suya düşen dalgıç: suda durma derinliğinden suyun içindeki yavaşlama ivmesi
+          vars: { h: { values: [3, 5, 7.5, 10] }, d: { values: [2, 2.5, 3, 4] } },
+          where: [Ed("10 * h / d", 1)],
+          answer: "10 * h / d", decimals: 1, unit: "m/s²",
+          distractors: ["10 * d / h", "20 * h / d", "10 * h / (h + d)", "10 * (h + d) / d"],
+          figure: (v, f) => {
+            const s = f.svg(340, 210), yp = 30, yw = 120, x = 160;
+            s.add(f.rect(40, yp, 90, 8, "obj", 1), f.line(50, yp + 8, 50, 200), f.simge("person", 116, yp - 13), su(f, 40, 320, yw), f.line(x, yp + 10, x, yw, "dash"), f.line(x, yw, x, yw + 18 * v.d, "dash"),
+              f.dot(x, yw + 18 * v.d, 3), f.dimV(250, yp + 4, yw, f.n(v.h) + " m"), f.dimV(250, yw, yw + 18 * v.d, f.n(v.d) + " m"),
+              et(f, x - 10, yw - 40, FC(f, "serbest düşme", "free fall", "freier Fall"), "end"), et(f, x - 12, yw + 30, "a = ?", "end"));
+            return s;
+          },
+          text: X((w) => w("Bir dalgıç, su yüzeyinden {h} m yükseklikteki atlama platformunun kenarından kendini durgun hâlden bırakıyor ve suya kadar serbest düşüyor (hava direnci önemsiz). Suya girdikten sonra düşey doğrultuda sabit ivmeyle yavaşlayarak su yüzeyinin {d} m altında duruyor. Dalgıcın sudaki yavaşlama ivmesinin büyüklüğü kaç m/s²'dir? (g = 10 m/s²)",
+            "A diver lets go from rest at the edge of a platform {h} m above the water and falls freely down to the water (air resistance negligible). After entering the water the diver slows down vertically with constant deceleration and stops {d} m below the surface. What is the magnitude of the diver's deceleration in the water, in m/s²? (g = 10 m/s²)",
+            "Ein Turmspringer lässt sich aus der Ruhe von der Kante einer Plattform {h} m über dem Wasser fallen und fällt frei bis zum Wasser (Luftwiderstand vernachlässigbar). Im Wasser wird er senkrecht gleichmäßig langsamer und kommt {d} m unter der Oberfläche zur Ruhe. Wie groß ist der Betrag seiner Verzögerung im Wasser, in m/s²? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. evre: suya giriş hızı v² = 2·g·h = 20·{h} = {=20*h} → v = {=sqrt(20*h):2} m/s.", "Phase 1: entry speed v² = 2·g·h = 20·{h} = {=20*h} → v = {=sqrt(20*h):2} m/s.", "Phase 1: Eintrittsgeschwindigkeit v² = 2·g·h = 20·{h} = {=20*h} → v = {=sqrt(20*h):2} m/s."),
+            w("2. evre: 0 = v² − 2·a·d → a = {=20*h}/(2·{d}) = {=10*h/d:1} m/s².", "Phase 2: 0 = v² − 2·a·d → a = {=20*h}/(2·{d}) = {=10*h/d:1} m/s².", "Phase 2: 0 = v² − 2·a·d → a = {=20*h}/(2·{d}) = {=10*h/d:1} m/s².")]),
+        },
+        { // k3 yumurta düşürme yarışması: köpük minderde geçen durma süresi (ms)
+          vars: { h: { values: [1.25, 1.8, 3.2, 5] }, d: { values: [4, 5, 8, 10] } },
+          where: [Ed("20 * d / sqrt(20 * h)", 1)],
+          answer: "20 * d / sqrt(20 * h)", decimals: 1, unit: "ms",
+          distractors: ["10 * d / sqrt(20 * h)", "1000 * sqrt(2 * h / 10)", "40 * d / sqrt(20 * h)", "20 * d / sqrt(10 * h)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 200), x = 160, ye = 26, yk = 150, hk = 30;
+            s.add(f.path(`M${x},${ye - 10} C${x + 9},${ye - 10} ${x + 9},${ye + 10} ${x},${ye + 10} C${x - 9},${ye + 10} ${x - 9},${ye - 10} ${x},${ye - 10} Z`, "obj"), f.line(x, ye + 14, x, yk - 4, "dash"),
+              f.rect(90, yk, 140, hk, "ghost", 3), f.line(70, yk + hk, 250, yk + hk, "ln thick"), f.dimV(270, ye + 10, yk, f.n(v.h) + " m"), f.dimV(70, yk, yk + 18, f.n(v.d) + " cm", true),
+              et(f, 160, yk + 22, FC(f, "köpük minder", "foam pad", "Schaumstoffmatte")), et(f, x + 14, 80, FC(f, "serbest düşme", "free fall", "freier Fall"), "start"));
+            return s;
+          },
+          text: X((w) => w("Bir yumurta düşürme yarışmasında yumurta, köpük minderin {h} m yukarısından durgun hâlden bırakılıyor ve mindere kadar serbest düşüyor (hava direnci önemsiz). Yumurta minderin içine {d} cm gömülerek sabit ivmeyle yavaşlayıp duruyor ve kırılmıyor. Yumurtanın minderin içinde yavaşlayarak durması kaç milisaniye sürer? (g = 10 m/s²)",
+            "In an egg-drop contest an egg is released from rest {h} m above a foam pad and falls freely down to the pad (air resistance negligible). The egg sinks {d} cm into the pad, slowing down with constant deceleration until it stops, and does not break. How many milliseconds does it take the egg to stop inside the pad? (g = 10 m/s²)",
+            "Bei einem Eierfall-Wettbewerb wird ein Ei aus der Ruhe {h} m über einer Schaumstoffmatte losgelassen und fällt frei bis zur Matte (Luftwiderstand vernachlässigbar). Das Ei sinkt {d} cm in die Matte ein, wird dabei gleichmäßig langsamer, bleibt liegen und zerbricht nicht. Wie viele Millisekunden dauert das Abbremsen in der Matte? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. evre: mindere çarpma hızı v = √(2·g·h) = √{=20*h} = {=sqrt(20*h)} m/s.", "Phase 1: impact speed on the pad v = √(2·g·h) = √{=20*h} = {=sqrt(20*h)} m/s.", "Phase 1: Aufprallgeschwindigkeit v = √(2·g·h) = √{=20*h} = {=sqrt(20*h)} m/s."),
+            w("2. evre: sabit ivmede ortalama hız v/2 olduğundan d = (v/2)·t → t = 2·{=d/100:2}/{=sqrt(20*h)} s = {=20*d/sqrt(20*h):1} ms.", "Phase 2: with constant deceleration the average speed is v/2, so d = (v/2)·t → t = 2·{=d/100:2}/{=sqrt(20*h)} s = {=20*d/sqrt(20*h):1} ms.", "Phase 2: Bei konstanter Verzögerung ist die mittlere Geschwindigkeit v/2, also d = (v/2)·t → t = 2·{=d/100:2}/{=sqrt(20*h)} s = {=20*d/sqrt(20*h):1} ms.")]),
+        },
+        { // k4 aşağı inen asansörün halatı kopuyor: serbest düşme + acil fren → kopmadan durmaya kadar yol
+          vars: { v0: { values: [1, 2] }, t1: { values: [0.5, 1, 1.5] }, a: { values: [15, 20, 25] } },
+          where: [Ed("v0 * t1 + 5 * t1 * t1 + (v0 + 10 * t1) * (v0 + 10 * t1) / (2 * a)", 1)],
+          answer: "v0 * t1 + 5 * t1 * t1 + (v0 + 10 * t1) * (v0 + 10 * t1) / (2 * a)", decimals: 1, unit: "m",
+          distractors: ["5 * t1 * t1 + 100 * t1 * t1 / (2 * a)", "v0 * t1 + 5 * t1 * t1", "(v0 + 10 * t1) * (v0 + 10 * t1) / (2 * a)", "v0 * t1 + 5 * t1 * t1 + (v0 + 10 * t1) * (v0 + 10 * t1) / a"],
+          figure: (v, f) => {
+            const s = f.svg(340, 210), x = 160;
+            s.add(f.line(110, 6, 110, 204), f.line(210, 6, 210, 204), f.line(x, 6, x, 30), f.polyline([[x, 30], [x - 5, 36], [x + 5, 42], [x - 3, 48]]), f.polyline([[x + 3, 60], [x - 5, 66], [x + 4, 72], [x, 78]]),
+              f.rect(x - 30, 80, 60, 50, "obj", 2), f.arrow(x + 64, 90, x + 64, 130), et(f, x + 72, 112, "v₀ = " + f.n(v.v0) + " m/s", "start"),
+              et(f, x - 56, 60, FC(f, "halat koptu", "cable snapped", "Seil gerissen"), "end"), et(f, x - 56, 150, FC(f, "fren: ", "brake: ", "Bremse: ") + f.n(v.a) + " m/s²", "end"),
+              f.line(x, 130, x, 196, "dash"), et(f, x + 6, 190, FC(f, "durma", "stop", "Halt"), "start"));
+            return s;
+          },
+          text: X((w) => w("Bir yük asansörünün kabini {v0} m/s sabit hızla aşağı inerken taşıyıcı halatı kopuyor. Kabin {t1} s boyunca serbest düşüyor (sürtünme önemsiz); bu sürenin sonunda acil durum frenleri devreye giriyor ve kabin {a} m/s² büyüklüğünde sabit ivmeyle yavaşlayarak duruyor. Halatın koptuğu andan kabin durana kadar kabin kaç m yol alır? (g = 10 m/s²)",
+            "The car of a goods lift is moving down at a constant {v0} m/s when its hoisting cable snaps. The car falls freely for {t1} s (friction negligible); then the emergency brakes engage and the car slows down with a constant deceleration of magnitude {a} m/s² until it stops. How far, in m, does the car travel from the moment the cable snaps until it stops? (g = 10 m/s²)",
+            "Die Kabine eines Lastenaufzugs fährt mit konstant {v0} m/s abwärts, als das Tragseil reißt. Die Kabine fällt {t1} s lang frei (Reibung vernachlässigbar); dann greifen die Notbremsen und die Kabine wird mit konstant {a} m/s² bis zum Stillstand langsamer. Welchen Weg, in m, legt die Kabine vom Reißen des Seils bis zum Stillstand zurück? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. evre (ilk hızlı serbest düşme): v₁ = {v0} + 10·{t1} = {=v0+10*t1} m/s, yol d₁ = {v0}·{t1} + 5·{t1}² = {=v0*t1+5*t1*t1:2} m.", "Phase 1 (free fall with initial speed): v₁ = {v0} + 10·{t1} = {=v0+10*t1} m/s, distance d₁ = {v0}·{t1} + 5·{t1}² = {=v0*t1+5*t1*t1:2} m.", "Phase 1 (freier Fall mit Anfangsgeschwindigkeit): v₁ = {v0} + 10·{t1} = {=v0+10*t1} m/s, Weg d₁ = {v0}·{t1} + 5·{t1}² = {=v0*t1+5*t1*t1:2} m."),
+            w("2. evre (fren): d₂ = v₁²/(2a) = {=(v0+10*t1)*(v0+10*t1)}/{=2*a} = {=(v0+10*t1)*(v0+10*t1)/(2*a):2} m.", "Phase 2 (braking): d₂ = v₁²/(2a) = {=(v0+10*t1)*(v0+10*t1)}/{=2*a} = {=(v0+10*t1)*(v0+10*t1)/(2*a):2} m.", "Phase 2 (Bremsen): d₂ = v₁²/(2a) = {=(v0+10*t1)*(v0+10*t1)}/{=2*a} = {=(v0+10*t1)*(v0+10*t1)/(2*a):2} m."),
+            w("Toplam yol {=v0*t1+5*t1*t1:2} + {=(v0+10*t1)*(v0+10*t1)/(2*a):2} = {=v0*t1+5*t1*t1+(v0+10*t1)*(v0+10*t1)/(2*a):1} m.", "Total distance {=v0*t1+5*t1*t1:2} + {=(v0+10*t1)*(v0+10*t1)/(2*a):2} = {=v0*t1+5*t1*t1+(v0+10*t1)*(v0+10*t1)/(2*a):1} m.", "Gesamtweg {=v0*t1+5*t1*t1:2} + {=(v0+10*t1)*(v0+10*t1)/(2*a):2} = {=v0*t1+5*t1*t1+(v0+10*t1)*(v0+10*t1)/(2*a):1} m.")]),
+        },
+        { // k5 bungee: ip gerilene kadar serbest düşme, sonra (yaklaşık) sabit ivmeyle yavaşlama → en alt noktaya toplam süre
+          vars: { L: { values: [20, 45, 80] }, e: { values: [10, 15, 20, 30] }, D: "L + e" },
+          where: [Ed("sqrt(L / 5) + 2 * e / sqrt(20 * L)", 2)],
+          answer: "sqrt(L / 5) + 2 * e / sqrt(20 * L)", decimals: 2, unit: "s",
+          distractors: ["sqrt(D / 5)", "sqrt(L / 5)", "sqrt(L / 5) + e / sqrt(20 * L)", "sqrt(L / 5) + 2 * D / sqrt(20 * L)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 220), x = 160, yb = 24, sc = 170 / v.D, yL = yb + sc * v.L, yD = yb + sc * v.D;
+            s.add(f.rect(40, yb - 12, 240, 12, "obj", 1), f.line(x, yb, x, yL), f.polyline([[x, yL], [x - 6, yL + (yD - yL) * 0.25], [x + 6, yL + (yD - yL) * 0.5], [x - 6, yL + (yD - yL) * 0.75], [x, yD - 27]]), f.simge("person", x, yD - 13),
+              f.dimV(250, yb, yL, f.n(v.L) + " m"), f.dimV(300, yb, yD, f.n(v.D) + " m"), f.line(x + 10, yL, 244, yL, "thin"), f.line(x + 10, yD, 294, yD, "thin"),
+              et(f, x - 12, (yb + yL) / 2, FC(f, "gevşek ip", "slack cord", "schlaffes Seil"), "end"), et(f, x - 12, (yL + yD) / 2 + 6, FC(f, "gergin ip", "taut cord", "straffes Seil"), "end"));
+            return s;
+          },
+          text: X((w) => w("Bir köprüden kendini durgun hâlden bırakan bir bungee atlayıcısı, {L} m uzunluğundaki ipi gerilinceye kadar serbest düşüyor (hava direnci önemsiz). İp gerildikten sonra atlayıcının sabit ivmeyle yavaşladığı ve köprünün {D} m altında anlık olarak durduğu kabul ediliyor. Atlayıcı, köprüden ayrıldıktan kaç saniye sonra en alt noktaya ulaşır? (g = 10 m/s²)",
+            "A bungee jumper lets go from rest on a bridge and falls freely until the {L} m cord becomes taut (air resistance negligible). After that the jumper is assumed to slow down with constant deceleration and to come momentarily to rest {D} m below the bridge. How many seconds after leaving the bridge does the jumper reach the lowest point? (g = 10 m/s²)",
+            "Ein Bungeespringer lässt sich aus der Ruhe von einer Brücke fallen und fällt frei, bis das {L} m lange Seil straff wird (Luftwiderstand vernachlässigbar). Danach soll er gleichmäßig langsamer werden und {D} m unter der Brücke kurz zur Ruhe kommen. Wie viele Sekunden nach dem Absprung erreicht er den tiefsten Punkt? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. evre (serbest düşme): t₁ = √(2·{L}/10) = {=sqrt(L/5)} s, ip gerildiğinde v = √(20·{L}) = {=sqrt(20*L)} m/s.", "Phase 1 (free fall): t₁ = √(2·{L}/10) = {=sqrt(L/5)} s; when the cord becomes taut v = √(20·{L}) = {=sqrt(20*L)} m/s.", "Phase 1 (freier Fall): t₁ = √(2·{L}/10) = {=sqrt(L/5)} s; wenn das Seil straff wird, v = √(20·{L}) = {=sqrt(20*L)} m/s."),
+            w("2. evre (sabit ivmeyle yavaşlama, {=D-L} m): ortalama hız v/2 → t₂ = 2·{=D-L}/{=sqrt(20*L)} = {=2*e/sqrt(20*L):2} s.", "Phase 2 (constant deceleration over {=D-L} m): average speed v/2 → t₂ = 2·{=D-L}/{=sqrt(20*L)} = {=2*e/sqrt(20*L):2} s.", "Phase 2 (gleichmäßiges Abbremsen auf {=D-L} m): mittlere Geschwindigkeit v/2 → t₂ = 2·{=D-L}/{=sqrt(20*L)} = {=2*e/sqrt(20*L):2} s."),
+            w("Toplam t = {=sqrt(L/5)} + {=2*e/sqrt(20*L):2} = {=sqrt(L/5)+2*e/sqrt(20*L):2} s.", "Total t = {=sqrt(L/5)} + {=2*e/sqrt(20*L):2} = {=sqrt(L/5)+2*e/sqrt(20*L):2} s.", "Gesamt t = {=sqrt(L/5)} + {=2*e/sqrt(20*L):2} = {=sqrt(L/5)+2*e/sqrt(20*L):2} s.")]),
+        },
+      ],
+    });
+  }
 })();
