@@ -353,7 +353,8 @@
 
   // ---- Nesne simgeleri: şekil içinde küçük/büyütülmüş nesne çizimi (şerit yok) ----
   // simge(ad, cx, cy): cx,cy simge merkezi (yaklaşık 40×26 kutu); simgeBuyuk ölçekler.
-  function simgeBuyuk(ad, cx, cy, k = 1.5) { return `<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${simge(ad, cx, cy)}</g>`; }
+  // rot (°, saat yönü +; varsayılan 0 = davranış değişmez): simge merkezi (cx, cy) çevresinde döndürülür (eğik yüzeye oturtmak için)
+  function simgeBuyuk(ad, cx, cy, k = 1.5, rot = 0) { return `<g transform="${rot ? `rotate(${rot} ${cx} ${cy}) ` : ""}translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${simge(ad, cx, cy)}</g>`; }
   function simge(ad, cx, cy) {
     const x = cx - 20, y = cy - 13, W = (cx0, cy0, rr) => circle(cx0, cy0, rr, "obj");
     switch (ad) {
