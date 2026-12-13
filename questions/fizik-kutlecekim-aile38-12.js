@@ -37,7 +37,7 @@
         const etk = merkez(f, s, Rp, FC(f, "Dünya", "Earth", "Erde"));
         const [x1, y1] = polar(r1, 40), [x2, y2] = polar(r2 - 13, 40), [xs, ys] = polar(r2, 40);
         s.add(f.yorunge(CX, CY, r1), f.yorunge(CX, CY, r2), f.dot(x1, y1, 3), f.arrow(x1, y1, x2, y2, "acc", 7), f.uydu(xs, ys, ""),
-          yaricap(f, r1, 180, "r_1"), yaricap(f, r2, 215, "r_2"));
+          yaricap(f, r1, 15, "r_1"), yaricap(f, r2, 215, "r_2"));
         lejant(f, s, ["r_1 = " + f.n(v.a) + "R", "r_2 = " + f.n(v.b) + "R", "m = " + f.n(v.m) + " kg", "R = 6400 km", "g = 10 m/s²"]);
         s.add(etk);
         return s;
@@ -372,9 +372,10 @@
       `Schritt 1 — Fallbeschleunigung auf dem Planeten ${ad}: g = G·M / R² → g<sub>${ad}</sub> = g·(Massenverhältnis) / (Radiusverhältnis)² = 10 · {a} / {b}² = {gX:2} m/s².`];
     const figs = {
       1: (v, f) => { // sarkaçlı saat
-        const s = f.svg(340, 200), Lp = 48 * v.L;
+        const s = f.svg(340, 200), Lp = Math.min(130, 34 + 38 * v.L); // ölçeksiz: kısa ip de okunur kalsın
         gezBilgi(f, s, v, "X");
-        s.add(f.sarkac({ px: 250, py: 24, L: Lp, aci: 14, r: 9, adL: "L = " + f.n(v.L) + " m", iki: true, tavanW: 44 }),
+        s.add(f.sarkac({ px: 250, py: 24, L: Lp, aci: 14, r: 9, iki: true, tavanW: 44 }),
+          f.text(214, 24 + Lp / 2, "L = " + f.n(v.L) + " m", { a: "end", halo: true }),
           f.text(250, 24 + Lp + 32 > 192 ? 192 : 24 + Lp + 32, "T = ?", { halo: true }));
         return s;
       },
