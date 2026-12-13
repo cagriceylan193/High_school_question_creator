@@ -269,7 +269,7 @@
         f.text(px + 50 * Math.cos(th / 2), py - 50 * Math.sin(th / 2), "θ = " + v.th + "°", { a: "start", cls: "mut", halo: true, size: 12 }),
         f.text((px + ex) / 2 - 14 * Math.sin(th), (py + ey) / 2 - 10 * Math.cos(th), "d = " + nf(f, v.d) + " m", { a: "end", cls: "b", halo: true }),
         f.text(60, py + 30, "m_A = " + nf(f, v.mA) + " kg", { cls: "mut", halo: true, size: 12 }), f.text(px + 26, 232, "m_B = " + nf(f, v.mB) + " kg", { a: "start", cls: "mut", halo: true, size: 12 }),
-        f.text(326, 236, "μ = " + nf(f, v.mu), { a: "end", cls: "mut", halo: true, size: 12 }),
+        f.text(320, 128, "μ = " + nf(f, v.mu), { a: "end", cls: "mut", halo: true, size: 12 }),
         f.arrow(30, 58, 30, 22, "ln", 6), f.text(30, 70, f.t({ tr: "K", en: "N", de: "N" }), { cls: "b", halo: true, size: 12 }));
       return s;
     }
