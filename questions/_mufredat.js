@@ -979,4 +979,6 @@ QB.curriculum({
   // --- aile30 ---
   "yazili-hareket-parcali-yolda-ortalama-surat": 9,    // FİZ.9.2.6
   "yazili-hareket-karsilasma-yetisme-iki-hareketli": 10, // FİZ.10.1.1 (sınıf alanı 9)
+  "yazili-kuvvet-yay-sabiti-uzama": 0,                   // yay kuvveti (Hooke) Maarif programında yok
+  "yazili-kuvvet-agirlik-gok-cismi-kaldirma": 0,         // gök cisimlerinde ağırlık: Maarif programında yok
 });

@@ -35,4 +35,22 @@ S["yazili-hareket-karsilasma-yetisme-iki-hareketli"] = { parts: (() => {
   return { 0: (s) => sim(s).vg, 1: (s) => sim(s).tL, 2: (s) => sim(s).xK, 3: (s) => sim(s).yolL };
 })() };
 
+// ---- yazili-kuvvet-yay-sabiti-uzama: serbest bırakılan cisim doğal boydan başlar, en büyük uzama 2x (enerji korunumu) ----
+S["yazili-kuvvet-yay-sabiti-uzama"] = { parts: (() => {
+  const sinv = (s) => (s.al === 30 ? 0.5 : s.al === 37 ? 0.6 : 0.8); // soruda verilen sin değerleri
+  const F = (s) => s.m * s.g * (s.kurgu === 5 ? sinv(s) : 1);
+  const kEs = (s) => { const h = 2 * (s.x / 100); return (F(s) * h) / (0.5 * h * h); }; // F·h = ½·k·h² (h = 2x)
+  return { 0: (s) => F(s), 1: (s) => kEs(s) / (s.kurgu === 3 ? 2 : 1), 2: (s) => ((F(s) * (s.m2 / s.m)) / kEs(s)) * 100 };
+})() };
+
+// ---- yazili-kuvvet-agirlik-gok-cismi-kaldirma: g ile ölçeklenen kuvvet; kaldırılabilen kütle ikili aramayla ----
+S["yazili-kuvvet-agirlik-gok-cismi-kaldirma"] = { parts: (() => {
+  const g = (s) => s.g;
+  return {
+    0: (s) => { let w = 0; for (let i = 0; i < 1000; i++) w += (s.m / 1000) * g(s); return w; },
+    1: (s) => { let w = 0; for (let i = 0; i < 1000; i++) w += (s.m / 1000) * 10; return w; },
+    2: (s) => { let lo = 0, hi = 1e6; for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (mid * g(s) > s.Fk) hi = mid; else lo = mid; } return lo; },
+  };
+})() };
+
 module.exports = S;
