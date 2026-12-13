@@ -951,4 +951,17 @@ QB.curriculum({
   "fiz9-hareket-sabit-surat-kolay": 9,  // FİZ.9.2.6 sürat, yol, süre (sabit sürat)
   "fiz9-hareket-konum-zaman-grafik-kolay": 9,  // FİZ.9.2.6 konum–zaman grafiği ve sürat
   "fiz9-hareket-konum-tablo-kolay": 9,  // FİZ.9.2.6 konum–zaman tablosu ve sürat
+  // --- questions/fizik-p32.js (K14 parti 22, #32) ---
+  "fiz11-coulomb-oran-kolay": 11,  // FİZ.11.2.1 Coulomb yasası
+  "fiz11-coulomb-temas-kolay": 11,  // FİZ.11.2.1 Coulomb yasası
+  "fiz11-coulomb-uc-yuk-kolay": 11,  // FİZ.11.2.1 Coulomb yasası
+  "fiz11-enerji-guc-kolay": 10,  // FİZ.10.2.2 iş, enerji ve güç
+  "fiz11-enerji-verim-kolay": 12,  // FİZ.12.2.6 mekanik sistemlerin verimi
+  "fiz11-enerji-yay-grafik-kolay": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.10.2.1 kuvvet–yer değiştirme grafiği
+  "fiz11-tork-acili-kuvvet-kolay": 12,  // FİZ.12.1.1 torkun matematiksel modeli
+  "fiz11-tork-net-kolay": 12,  // FİZ.12.1.1 net tork
+  "fiz11-tork-kuvvet-cifti-kolay": 12,  // FİZ.12.1.1 kuvvet çiftinin torku
+  "fiz11-elektrikalan-oran-kolay": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-dik-bilesen-kolay": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-test-yuku-kolay": 11,  // FİZ.11.2.2 elektrik alan
 });
