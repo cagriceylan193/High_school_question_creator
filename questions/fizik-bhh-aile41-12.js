@@ -61,7 +61,7 @@
         s.add(f.circle(cx, cy, R, "obj"), tunel(f, cx, cy, R, 0, -dp), kutu(f, cx - h + 8, cy - dp), f.dot(cx, cy, 2.5), f.text(cx + 10, cy + 6, "O", { a: "start", halo: true, size: 11 }),
           f.dashed(cx, cy, cx, cy - dp), f.dot(cx - h, cy - dp, 3), f.dot(cx + h, cy - dp, 3),
           f.text(cx - h - 8, cy - dp - 6, "A", { a: "end", halo: true, cls: "b", size: 12 }), f.text(cx + h + 8, cy - dp - 6, "B", { a: "start", halo: true, cls: "b", size: 12 }),
-          f.dimH(cx - h, cx + h, cy - dp + 18, "L", true, true), f.text(cx, cy + R + 12, FC(f, "Dünya", "Earth", "Erde"), { cls: "mut", size: 11 }),
+          f.dimH(cx - h, cx + h, cy - dp - 30, "L", true, true), f.text(cx, cy + R + 12, FC(f, "Dünya", "Earth", "Erde"), { cls: "mut", size: 11 }),
           veri(f, 206, 70, ["R = 6370 km", "g = " + FC(f, "9,8", "9.8", "9,8") + " m/s²", "L = " + f.n(v.L) + " km"]), f.text(206, 136, OLC(f), { a: "start", cls: "mut", size: 11 }));
         return s;
       },

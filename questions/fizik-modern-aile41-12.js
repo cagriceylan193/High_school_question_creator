@@ -199,7 +199,7 @@
         const s = f.svg(340, 210), cx = 84, cy = 112, R = 64;
         for (let i = 0; i < 18; i++) { const t = (i / 18) * 2 * Math.PI; s.add(`<g transform="rotate(${((t * 180) / Math.PI).toFixed(1)} ${(cx + R * Math.cos(t)).toFixed(1)} ${(cy + R * Math.sin(t)).toFixed(1)})">` + f.rect(cx + R * Math.cos(t) - 6, cy + R * Math.sin(t) - 5, 12, 10, i === 0 ? "dot" : "obj", 1) + "</g>"); }
         s.add(f.circle(cx, cy, 22, "liq"), f.dot(cx, cy, 2.5), f.arrow(cx + 3, cy, cx + R - 9, cy, "acc", 7), f.arrow(cx - 3, cy, cx - R + 9, cy, "acc", 7),
-          f.text(cx + 24, cy - 16, "511 keV", { a: "start", halo: true, size: 11 }), f.dashed(cx + R + 8, cy, 192, cy),
+          f.text(cx, cy - 34, "511 keV", { halo: true, size: 11 }), f.dashed(cx + R + 8, cy, 192, cy),
           f.rect(196, 98, 30, 30, "liq3"), f.rect(196, 98, 30, 30, "ghost"), f.rect(226, 100, 76, 26, "obj", 8),
           f.text(211, 142, FC(f, "kristal", "crystal", "Kristall"), { cls: "mut", size: 11 }), f.text(264, 142, "PMT", { cls: "mut", size: 11 }),
           veri(f, 180, 24, [FC(f, "ışık: ", "light: ", "Licht: ") + PCT(f, v.y) + ", λ = 420 nm", "η = " + PCT(f, v.eta) + ",  G = 10⁶", "R = " + f.n(v.R) + "·10³ /s"]));
