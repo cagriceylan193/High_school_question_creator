@@ -156,18 +156,92 @@ S["fiz12-cembersel-platform-kayma-zor"] = (s) => {
 };
 
 S["fiz12-dalga-kirinim-agi-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // SI birimlerinde; açılar asin ile bulunur, aydınlık koşulu komşu yarıklardan gelen yol farkı d·sinθ = n·λ
+  switch (s.kurgu) {
+    case 1: { // ayar: bilinen çizgiden ağ aralığı; sonra aynı ağda bilinmeyen çizgi
+      const th0 = Math.asin(s.s0), d = (s.lam0 * 1e-9) / Math.sin(th0);
+      const th = Math.asin(s.s1); return ((d * Math.sin(th)) / s.n) * 1e9;
+    }
+    case 2: { // n₁. mertebede λ₁'in doğrultusu; aynı doğrultuda n₂. mertebeye düşen dalga boyu
+      const d = 1e-3 / s.N, th = Math.asin((s.n1 * s.l1 * 1e-9) / d); return ((d * Math.sin(th)) / s.n2) * 1e9;
+    }
+    case 3: { // su dalgası: hız derinliğe bağlı (sabit); yeni frekansta yeni dalga boyu
+      const d = s.d / 100, lam1 = d * s.s1, hiz = lam1 * s.f1, lam2 = hiz / s.f2; return Math.sin(Math.asin(lam2 / d));
+    }
+    case 4: { // duvarda leke: θ = asin(λ/d), konum L·tanθ (iki yan)
+      const d = 1e-3 / s.N, th = Math.asin((s.lam * 1e-9) / d); return 2 * s.L * Math.tan(th) * 100;
+    }
+    case 5: { // yarım silindir perde: her doğrultu görülür; n·λ < d olan mertebeler sayılır (iki yan + merkez)
+      const d = 1e-3 / s.N, say = (lam) => { let n = 0; while ((n + 1) * lam < d) n++; return 2 * n + 1; };
+      return say(s.l2 * 1e-9) - say(s.l1 * 1e-9);
+    }
+    default: return NaN;
+  }
 };
 
 S["fiz12-dalga-cift-kaynak-cizgi-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // İki aynı frekanslı kaynak: P'deki bileşke genlik ∝ |cos(π·Δx/λ + φ/2)| (φ: kaynaklar arası faz farkı).
+  const genlik = (dx, lam, zit) => Math.abs(Math.cos((Math.PI * dx) / lam + (zit ? Math.PI / 2 : 0)));
+  switch (s.kurgu) {
+    case 1: { // uzak cetvel: Δx ≈ d·y/L; birinci düğümde Δx = λ/2 (genlik 0) → λ = 2·d·y₁/L, y₁ = x/2
+      const y1 = s.x / 2, lam = (2 * s.d * y1) / s.L; return lam * s.f;
+    }
+    case 2: { // S₂ kayarken Δx = s; aynı fazlı bileşke cos(π·s/λ) işaret değiştirdikçe genlik sıfırdan geçer (en zayıf)
+      const lam = (340 / (s.f * 1000)) * 1000, c = (x) => Math.cos((Math.PI * x) / lam), adim = lam / 200; // mm
+      let say = 0;
+      for (let x = adim; x < 20 * lam; x += adim) {
+        if (Math.sign(c(x)) === Math.sign(c(x - adim))) continue;
+        if (++say < s.n) continue;
+        let lo = x - adim, hi = x;
+        for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (Math.sign(c(m)) === Math.sign(c(lo))) lo = m; else hi = m; }
+        return (lo + hi) / 2;
+      }
+      return NaN;
+    }
+    case 3: { // zıt faz; frekans f'den yukarı taranır, genliğin ilk tepe yaptığı (=1) frekans
+      const dx = s.b - s.a; let k = 1; while (((k - 0.5) * 340) / dx <= s.f + 1e-9) k++;
+      const f = ((k - 0.5) * 340) / dx; return genlik(dx, 340 / f, true) > 0.999999 ? f : NaN;
+    }
+    case 4: { // dik üçgen; zıt faz, P orta dikmeden sonraki n. en güçlü çizgide
+      const ps2 = Math.hypot(s.d, s.y), dx = ps2 - s.y, lam = dx / (s.n - 0.5);
+      if (genlik(dx, lam, true) < 0.999999) return NaN; return 3e8 / lam / 1e6;
+    }
+    case 5: { // uzantıda Δx = d; frekans taranır, genliğin k. kez sıfır olduğu frekans
+      let say = 0;
+      for (let j = 1; j < 20; j++) { const f = ((j - 0.5) * s.v) / s.d; if (genlik(s.d, s.v / f, false) < 1e-9) { say++; if (say === s.k) return f; } }
+      return NaN;
+    }
+    default: return NaN;
+  }
 };
 
 S["fiz12-dalga-tek-yarik-aci-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // Tek yarık: n. karanlık doğrultusu a·sinθ = n·λ (yarığın iki yarısından gelen dalgalar birbirini söndürür)
+  switch (s.kurgu) {
+    case 1: { // ilk durumdan P'nin doğrultusu; yeni dalga boyunda n₂. karanlık P'ye düşecek genişlik (ikiye bölme)
+      const sin = (s.lam1 * 1e-9) / (s.a1 * 1e-6); let lo = 1e-7, hi = 1e-3;
+      for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((s.n2 * s.lam2 * 1e-9) / m > sin) lo = m; else hi = m; }
+      return ((lo + hi) / 2) * 1e6;
+    }
+    case 2: { // iki rengin karanlık doğrultularını sırayla üret, ilk ortak sinθ
+      const a = s.a * 1000, A = [], B = [];
+      for (let n = 1; n * s.l1 < a; n++) A.push((n * s.l1) / a);
+      for (let n = 1; n * s.l2 < a; n++) B.push((n * s.l2) / a);
+      for (const x of A) if (B.some((y) => Math.abs(x - y) < 1e-12)) return x;
+      return NaN;
+    }
+    case 3: { // hız sabit; karanlık ancak λ < a iken var → sınırda λ = a
+      const hiz = s.a * s.s * s.f; return hiz / s.a;
+    }
+    case 4: { // alıcı geometrisi → θ; birinci karanlık → λ; f = c/λ
+      const th = Math.atan2(s.y, s.L), lam = (s.a / 100) * Math.sin(th); return 3e8 / lam / 1e9;
+    }
+    case 5: { // bir yanda n·λ < a olan karanlık doğrultuları sayılır
+      const say = (f) => { const lam = 340 / f; let n = 0; while ((n + 1) * lam < s.a) n++; return n; };
+      return say(s.f2) - say(s.f1);
+    }
+    default: return NaN;
+  }
 };
 
 module.exports = S;
