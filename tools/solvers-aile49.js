@@ -128,4 +128,18 @@ S["fiz11-enerji-atis-surat-orta"] = (s) => {
 };
 // fiz11-enerji-atis-surat-orta]]
 
+// [[fiz11-tork-asili-mobil-orta
+// asılı mobil: her çubuk için ip noktasına göre tork dengesi; bilinmeyen kök bulma ile çözülür, alttan üste toplam kütle taşınır
+const tork49 = (yukler, xp) => yukler.reduce((t, [m, x]) => t + m * (x - xp), 0); // [kütle, konum] listesi, ip noktasına göre net tork
+S["fiz11-tork-asili-mobil-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const alt = kok49((mt) => tork49([[s.mA, 0], [mt, s.a1 + s.b1]], s.a1), 0, 1e4); return alt - s.mB; } // alt düzeneğin toplamından alt sol kütle çıkar
+  if (k === 2) return kok49((x) => tork49([[s.m1, 0], [s.M, s.L / 2], [s.m2, s.L]], x), 0, s.L);
+  if (k === 3) return kok49((x) => tork49([[s.mA, 0], [s.mB + s.mC, s.L1]], x), 0, s.L1);
+  if (k === 4) { const x0 = kok49((x) => tork49([[s.m1, 0], [s.m2, s.L]], x), 0, s.L), x1 = kok49((x) => tork49([[s.m1, 0], [s.m2 + s.dm, s.L]], x), 0, s.L); return x1 - x0; }
+  const m3 = kok49((m) => tork49([[m, 0], [s.q, s.a3 + s.b3]], s.a3), 0, 1e4), m2 = kok49((m) => tork49([[m, 0], [m3 + s.q, s.a2 + s.b2]], s.a2), 0, 1e4);
+  const m1 = kok49((m) => tork49([[m, 0], [m2 + m3 + s.q, s.a1 + s.b1]], s.a1), 0, 1e4); return m1 + m2 + m3 + s.q;
+};
+// fiz11-tork-asili-mobil-orta]]
+
 module.exports = S;

@@ -1226,4 +1226,6 @@ QB.curriculum({
   "fiz11-momentum-kutle-degisimi-orta": 12,  // FİZ.12.1.4 Momentumun korunumu (kütlesi değişen sistemler, yatay momentum)
   // --- questions/fizik-enerji-aile49.js (iskelet) ---
   "fiz11-enerji-atis-surat-orta": 10,  // FİZ.10.2.4 Mekanik enerjinin korunumu (atış hareketinde sürat, açıdan bağımsız)
+  // --- questions/fizik-tork-aile49.js (iskelet) ---
+  "fiz11-tork-asili-mobil-orta": 12,  // FİZ.12.1.2 Denge (asılı mobil, iç içe çubuklarda tork dengesi)
 });
