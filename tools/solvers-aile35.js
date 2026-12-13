@@ -1,0 +1,43 @@
+// questions/fizik-*-aile35.js için bağımsız çözümler: şablonun kısa formüllerini kullanmaz; durumu sayısal olarak benzetir
+// ya da başka bir yoldan (denklem kökleri, enerji, bağıl hareket) hesaplar. dogruluk.js tools/solvers-*.js dosyalarını otomatik yükler.
+"use strict";
+const S = {};
+const g = 10;
+
+// ---- hareket ----
+// düşey atış: y(t) = v t − 5 t²; h seviyesindeki iki kök
+const kokler = (v, h) => { const D = v * v - 4 * 5 * h; const r = Math.sqrt(D); return [(v - r) / 10, (v + r) / 10]; };
+S["fiz11-hareket-dusey-gecis-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const S2 = Math.sqrt(s.dt * s.dt + 0.8 * s.h); return 5 * S2; }          // kökler toplamı = v/5, çarpımı = h/5
+  if (k === 2) { let hm = 0; const v = 5 * Math.sqrt(s.dt * s.dt + 0.8 * s.h); for (let t = 0; t <= 2 * v / g; t += 1e-4) hm = Math.max(hm, v * t - 0.5 * g * t * t); return hm; }
+  if (k === 3) { const [a, b] = kokler(s.v0, s.h); return b - a; }
+  if (k === 4) { let lo = 0, hi = s.v0 * s.v0 / 20; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; const [a, b] = kokler(s.v0, m); (b - a > s.dt ? lo = m : hi = m); } return (lo + hi) / 2; }
+  const [a] = kokler(s.v0, s.h); return Math.abs(s.v0 - g * a);                              // yükselirken t1 anında hız
+};
+
+S["fiz11-hareket-ardisik-aralik-orta"] = (s) => {
+  const k = s.kurgu, T = s.t;
+  const pos = (v0, a, t) => v0 * t + 0.5 * a * t * t;
+  // x1, x2 verilerinden iki bilinmeyenli (v0, a) çözüm: x1 = v0 T + a T²/2 ; x1 + x2 = 2 v0 T + 2 a T²
+  const bil = () => { const A = s.x1, B = s.x1 + s.x2; const a = (B - 2 * A) / (T * T); const v0 = (A - 0.5 * a * T * T) / T; return { a, v0 }; };
+  const { a, v0 } = bil();
+  if (k === 1) return a;
+  if (k === 2) return v0 + a * T;
+  if (k === 3) return -a;
+  if (k === 4) return v0;
+  return pos(v0, a, 3 * T) - pos(v0, a, 2 * T);
+};
+
+S["fiz11-hareket-dusey-karsilasma-orta"] = (s) => {
+  const k = s.kurgu, dt = 1e-4;
+  // sayısal benzetim: A yukarıdan, B yerden
+  const sim = (yA0, vA, vB) => { let t = 0, yA = yA0, yB = 0, va = -vA, vb = vB; while (yA > yB && t < 100) { yA += va * dt; yB += vb * dt; va -= g * dt; vb -= g * dt; t += dt; } return { t, y: yB, va }; };
+  if (k === 1) return sim(s.d, 0, s.v0).t;
+  if (k === 2) return sim(s.d, 0, s.v0).y;
+  if (k === 3) return sim(s.d, s.vA, s.vB).t;
+  if (k === 4) { let lo = 1, hi = 100; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; (sim(s.d, s.vA, m).t > s.t ? lo = m : hi = m); } return (lo + hi) / 2; }
+  return -sim(s.d, 0, s.v0).va;
+};
+
+module.exports = S;

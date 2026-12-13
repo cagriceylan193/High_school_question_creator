@@ -976,4 +976,20 @@ QB.curriculum({
   "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  // --- questions/fizik-hareket-aile35.js (iskelet) ---
+  "fiz11-hareket-dusey-gecis-orta": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-hareket-ardisik-aralik-orta": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-hareket-dusey-karsilasma-orta": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-kaldirma-aile35.js (iskelet) ---
+  "fiz10-kaldirma-iki-sivi-arayuz-orta": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-kaldirma-iki-sivida-dinamometre-orta": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-kaldirma-balon-yuk-orta": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-vektor-aile35.js (iskelet) ---
+  "fiz9-vektor-nehir-bilesik-hiz-orta": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz9-vektor-ortalama-surat-hiz-rota-orta": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz9-vektor-skaler-kat-izgara-orta": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-dalga-aile35.js (iskelet) ---
+  "fiz10-dalga-yanki-iki-yamac-zor": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-dalga-ses-iki-ortam-gecikme-zor": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-dalga-atma-yansima-karsilasma-zor": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
