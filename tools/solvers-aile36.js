@@ -28,4 +28,40 @@ S["fiz11-vektor-cember-yer-degistirme-kolay"] = (s) => {
   return Math.hypot(P[0] - Q[0], P[1] - Q[1]);
 };
 
+// ---- atış: hareket dt = 1e-4 s adımlarla benzetilir (g = 10) ----
+const G = 10, DT = 1e-4;
+// 37° ve 53° için ders kitabı değerleri (sin37 = 0,6), diğerleri tam
+const RAD = (a) => (a === 37 ? Math.asin(0.6) : a === 53 ? Math.asin(0.8) : a * D);
+// (vx, vy0, y0) → { T (yere varış), ymax, tTop, vxTop, vyTop }
+function uc(vx, vy0, y0) {
+  let t = 0, y = y0, vy = vy0, ymax = y0, tTop = 0, vyTop = vy0;
+  for (let i = 0; i < 4e7; i++) {
+    const yn = y + vy * DT - 0.5 * G * DT * DT;
+    if (vy > 0 && vy - G * DT <= 0) { ymax = yn + 0; tTop = t + DT; vyTop = vy - G * DT; }
+    if (yn <= 0 && t > 0) return { T: t + DT * y / (y - yn), ymax, tTop, vxTop: vx, vyTop };
+    y = yn; vy -= G * DT; t += DT;
+  }
+  return { T: NaN };
+}
+// tamamlayıcı açı: T₁ ve θ₁ verilir → v₀ bulunur (ikili arama) → 90°−θ₁ ile benzetim
+S["fiz11-atis-tamamlayici-aci-kolay"] = (s) => {
+  let lo = 1, hi = 200;
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; const T = uc(m * Math.cos(RAD(s.th1)), m * Math.sin(RAD(s.th1)), 0).T; if (T < s.T1) lo = m; else hi = m; }
+  const v0 = (lo + hi) / 2, th2 = RAD(90 - s.th1);
+  return uc(v0 * Math.cos(th2), v0 * Math.sin(th2), 0).T;
+};
+// tepe yüksekliği H → ilk düşey hız (ikili arama) → toplam süre
+S["fiz11-atis-tepe-yuksekligi-ucus-suresi-kolay"] = (s) => {
+  let lo = 0.1, hi = 300;
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; const r = uc(7, m, 0); if (r.ymax < s.H) lo = m; else hi = m; }
+  const vy0 = (lo + hi) / 2;
+  return uc(7, vy0, 0).T;
+};
+// tepe noktasında kinetik enerji: tepe anındaki hız bileşenlerinden
+S["fiz11-atis-tepe-kinetik-enerji-kolay"] = (s) => {
+  const h0 = s.kurgu === 3 ? 40 : 0;
+  const r = uc(s.v * Math.cos(RAD(s.th)), s.v * Math.sin(RAD(s.th)), h0);
+  return 0.5 * s.m * (r.vxTop * r.vxTop + r.vyTop * r.vyTop);
+};
+
 module.exports = S;

@@ -980,4 +980,7 @@ QB.curriculum({
   "fiz11-vektor-cikarma-izgara-kolay": 9,  // FİZ.9.2.4 Vektörlerin toplanması / bileşenleri (vektör farkı)
   "fiz11-vektor-bilesen-pisagor-kolay": 9,  // FİZ.9.2.4 Bileşenlerine ayırma
   "fiz11-vektor-cember-yer-degistirme-kolay": 9,  // FİZ.9.2.6 Yer değiştirme ve yol
+  "fiz11-atis-tamamlayici-aci-kolay": 11,  // FİZ.11.1.3 İki boyutta sabit ivmeli hareket
+  "fiz11-atis-tepe-yuksekligi-ucus-suresi-kolay": 11,  // FİZ.11.1.3
+  "fiz11-atis-tepe-kinetik-enerji-kolay": 11,  // FİZ.11.1.3
 });
