@@ -1041,6 +1041,22 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  // --- questions/fizik-elektrik-aile40.js (iskelet) ---
+  "fiz10-elektrik-pil-baglama-kolay": 10,  // FİZ.10.3.5 üreteçlerin bağlanması ve potansiyel fark
+  "fiz10-elektrik-gerilim-toplam-kolay": 10,  // FİZ.10.3.1 potansiyel fark (seri/paralel)
+  "fiz10-elektrik-dugum-akim-kolay": 10,  // FİZ.10.3.2 elektrik akımı (düğüm, seri/paralel)
+  // --- questions/fizik-elektrikalan-aile40.js (iskelet) ---
+  "fiz11-elektrikalan-sifir-nokta-kolay": 11,  // FİZ.11.2.2 elektrik alan (sıfır alan noktası)
+  "fiz11-elektrikalan-net-kuvvet-kolay": 11,  // FİZ.11.2.1 elektriksel kuvvet (bileşke)
+  "fiz11-elektrikalan-karsilikli-ivme-kolay": 11,  // FİZ.11.2.1 elektriksel kuvvet (etki-tepki)
+  // --- questions/fizik-isi-aile40.js (iskelet) ---
+  "fiz9-isi-isi-sigasi-kolay": 9,  // FİZ.9.4.2 ısı sığası (C = m·c = Q/ΔT)
+  "fiz9-isi-isitici-sure-kolay": 9,  // FİZ.9.4.2 ısı, öz ısı, sıcaklık farkı (ısıtıcıdan alınan ısı)
+  "fiz9-isi-isil-denge-kolay": 9,  // FİZ.9.4.4 ısıl denge (verilen ısı = alınan ısı)
+  // --- questions/fizik-hareket-aile40.js (iskelet) ---
+  "fiz9-hareket-yer-degistirme-geometri-kolay": 9,  // FİZ.9.2.6 yol ve yer değiştirme
+  "fiz9-hareket-yanki-uzaklik-kolay": 9,  // FİZ.9.2.6 sabit sürat, yol, süre (ses ve yankı)
+  "fiz9-hareket-yuruyen-bant-kolay": 9,  // FİZ.9.2.3 aynı doğrultudaki vektörler (hızların toplanması)
   // --- questions/fizik-dalga-aile39.js (iskelet) ---
   "fiz10-dalga-frekans-dalgaboyu-kolay": 10,  // FİZ.10.4.4 yayılma sürati ortama bağlı, v = λ·f
   // --- questions/fizik-tork-aile39.js (iskelet) ---
