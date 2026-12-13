@@ -1212,4 +1212,17 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- aile43 ---
+  "fiz10-manyetizma-halka-merkez-kolay": 11,  // FİZ.11.2.6 akım makarasının merkez alanı (halka)
+  "fiz10-manyetizma-bobin-tel-boyu-kolay": 11,  // FİZ.11.2.6 akım makarasının alanı (telden bobin)
+  "fiz10-manyetizma-yuk-akim-alan-kolay": 11,  // FİZ.11.2.5 düz telin alanı (yük akışı → akım)
+  "fiz10-manyetizma-halka-merkez-ters-orta": 11,  // FİZ.11.2.6 akım makarasının merkez alanı (ters soru)
+  "fiz10-manyetizma-bobin-tel-boyu-ters-orta": 11,  // FİZ.11.2.6 akım makarasının alanı (ters soru, telden bobin)
+  "fiz10-manyetizma-yuk-akim-alan-ters-orta": 11,  // FİZ.11.2.5 düz telin alanı (ters soru)
+  "fiz10-dalga-ortam-gecisi-lambda-orta": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (ortam değişimi)
+  "fiz10-dalga-yanki-sonar-orta": 10,  // FİZ.10.4.4 ses dalgasının yayılma sürati (yankı)
+  "fiz10-dalga-iki-alici-zaman-orta": 10,  // FİZ.10.4.7 depremle ilgili model (iki istasyon)
+  "fiz10-hareket-kmh-ivmeli-yol-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
 });
