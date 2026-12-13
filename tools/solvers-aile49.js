@@ -59,4 +59,16 @@ S["fiz11-hareket-oran-olcekleme-orta"] = (s) => {
 };
 // fiz11-hareket-oran-olcekleme-orta]]
 
+// [[fiz11-kuvvet-ust-uste-blok-orta
+// üst üste bloklar: her cisim için ayrı Newton denklemi; kaymama sınırı üstteki cismin en büyük sürtünme kuvvetinden
+S["fiz11-kuvvet-ust-uste-blok-orta"] = (s) => {
+  const k = s.kurgu, g = 10;
+  if (k === 1) { const aMax = (s.mu * s.m * g) / s.m; return (s.M + s.m) * aMax; }
+  if (k === 2) { const aMax = s.mu * g; return s.v / aMax; }
+  if (k === 3) { const fMax = s.mu * s.m * g, aMax = fMax / s.M; return s.m * aMax + fMax; } // üstteki: F − f = m·a
+  if (k === 4) { const aMax = s.mu * g; return (s.v * s.v) / (2 * aMax); }
+  const a = kok49((a) => s.F - s.mk * (s.M + s.m) * g - (s.M + s.m) * a, -100, 100); return s.m * a;
+};
+// fiz11-kuvvet-ust-uste-blok-orta]]
+
 module.exports = S;

@@ -213,6 +213,7 @@
     "fizik-bhh-aile33.js",
     "fizik-elektrostatik-aile49.js",
     "fizik-hareket-aile49.js",
+    "fizik-kuvvet-aile49.js",
   ];
   g.QB_LISTE = LISTE;
   // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve

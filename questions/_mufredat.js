@@ -1218,4 +1218,6 @@ QB.curriculum({
   // --- questions/fizik-hareket-aile49.js (iskelet) ---
   "fiz11-hareket-karsilikli-yaklasma-orta": 11,  // FİZ.11.1.3 Sabit ivmeli hareket (karşılıklı yaklaşma, yolların toplamı)
   "fiz11-hareket-oran-olcekleme-orta": 11,  // FİZ.11.1.3 Sabit ivmeli hareket (x ∝ t², x ∝ v² oranları)
+  // --- questions/fizik-kuvvet-aile49.js (iskelet) ---
+  "fiz11-kuvvet-ust-uste-blok-orta": 11,  // FİZ.11.1.5 Newton'un hareket yasaları (üst üste cisimler, statik sürtünme sınırı)
 });
