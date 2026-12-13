@@ -144,6 +144,12 @@
     "fizik-elektrostatik-aile27.js",
     "fizik-p31.js",
     "fizik-p32.js",
+    "fizik-enerji-aile28.js",
+    "fizik-momentum-aile28.js",
+    "fizik-tork-aile28.js",
+    "fizik-vektor-aile28.js",
+    "fizik-manyetizma-aile28.js",
+    "fizik-elektrostatik-aile28.js",
   ];
   g.QB_LISTE = LISTE;
   // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve
