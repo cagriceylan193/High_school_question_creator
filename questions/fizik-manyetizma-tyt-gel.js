@@ -249,4 +249,346 @@
         "Ergebnis: {res}°. (Ein falsches Vorzeichen oder das Weglassen der Missweisung sind häufige Fehler.)"],
     },
   });
+
+  // ---------- ISKELET fiz10-manyetizma-tel-denge-zor (aile-19, Muzaffer-A19): düzgün manyetik alanda akımlı çubuğun dengesi (kuvvet + denge, iki adım) ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    // Düzgün alan simgeleri (×, içeri): xs sütunları, ys satırları
+    const alan = (f, xs, ys) => { let g = ""; for (const y of ys) for (const x of xs) g += f.text(x, y, "×", { cls: "mut" }); return g; };
+    const seq = (a, b, st) => { const o = []; for (let x = a; x <= b; x += st) o.push(x); return o; };
+    QB.add({
+      id: "fiz10-manyetizma-tel-denge-zor", subject: "fizik", topic: "manyetizma", grade: 10, level: 3,
+      aile: "manyetizma-tel-denge", unit: "A", decimals: 2,
+      scenarios: [
+        { // k1 iki ipe asılı çubuk, düşey alan, ipler 45° sapar → akım
+          vars: { s: S, m: "pick(s, 20, 30, 40, 50, 60)", L: "pick(s, 0.5, 0.4, 0.5, 0.25, 0.5)", B: "pick(s, 0.2, 0.25, 0.4, 0.2, 0.3)", I: "m / 1000 * 10 / (B * L)", d1: "I * sin(45)", d2: "I * sqrt(2)", d3: "I * 2", d4: "m / 1000 * 10 / B" },
+          where: [isInt("I", 2), ...dist(["I", "d1", "d2", "d3", "d4"], 2)],
+          answer: "I", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 170), P = [120, 22], len = 96, R = [P[0] + len * Math.sin(Math.PI / 4), P[1] + len * Math.cos(Math.PI / 4)];
+            s.add(f.line(80, P[1], 170, P[1], "ln thick"), f.line(P[0], P[1], P[0], 140, "dash"), f.line(P[0], P[1], R[0], R[1], "ln"), f.dikTel(R[0], R[1], false), f.arrow(R[0] + 12, R[1], R[0] + 62, R[1], "acc"),
+              f.text(R[0] + 56, R[1] - 16, FC(f, "manyetik kuvvet", "magnetic force", "Magnetkraft"), { size: 11, cls: "mut" }), f.text(P[0] + 20, P[1] + 56, "45°", { size: 12 }), f.arrow(236, 150, 236, 108, "ln"), f.arrow(262, 150, 262, 108, "ln"),
+              f.text(249, 162, "B = " + f.$("B") + " T", { size: 12 }), f.text(40, 70, FC(f, "çubuk: ", "rod: ", "Stab: ") + f.$("m") + " g", { a: "start", size: 11, cls: "mut" }), f.text(40, 88, "L = " + f.$("L") + " m", { a: "start", size: 11, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Kütlesi {m} g ve boyu L = {L} m olan düz bir iletken çubuk, ince yalıtkan iplerle yatay olarak asılmıştır. Çubuk, düşey yukarı yönlü B = {B} T'lık düzgün bir manyetik alan içindedir. Çubuktan sayfadan içeri doğru bir akım geçirildiğinde iplerin düşeyle yaptığı açı 45° oluyor ve denge kuruluyor. Çubuktaki akım kaç A'dir? (g = 10 m/s²; tan 45° = 1; ipler kütlesizdir.)",
+            "A straight conducting rod of mass {m} g and length L = {L} m hangs horizontally on thin insulating strings. It is in a uniform magnetic field of B = {B} T pointing vertically upwards. When a current flows through the rod into the page, the strings make an angle of 45° with the vertical and equilibrium is reached. What is the current in the rod, in A? (g = 10 m/s²; tan 45° = 1; the strings are massless.)",
+            "Ein gerader Leiterstab der Masse {m} g und der Länge L = {L} m hängt waagerecht an dünnen isolierenden Fäden. Er befindet sich in einem homogenen Magnetfeld von B = {B} T, das senkrecht nach oben zeigt. Fließt ein Strom in die Zeichenebene hinein durch den Stab, bilden die Fäden einen Winkel von 45° mit der Senkrechten und es stellt sich Gleichgewicht ein. Wie groß ist der Strom im Stab, in A? (g = 10 m/s²; tan 45° = 1; die Fäden sind masselos.)")),
+          steps: X((w) => [
+            w("Denge: gerilme düşey bileşeni ağırlığı, yatay bileşeni manyetik kuvveti dengeler; tan 45° = F / (m·g) = 1 ⇒ F = m·g = {=m/1000*10:3} N.", "Equilibrium: the vertical component of the tension balances the weight and the horizontal component balances the magnetic force; tan 45° = F / (m·g) = 1 ⇒ F = m·g = {=m/1000*10:3} N.", "Gleichgewicht: Die senkrechte Komponente der Fadenkraft hält das Gewicht, die waagerechte die Magnetkraft; tan 45° = F / (m·g) = 1 ⇒ F = m·g = {=m/1000*10:3} N."),
+            w("F = B·I·L ⇒ I = F / (B·L) = {=m/1000*10:3} / ({B} · {L}) = {=m/1000*10/(B*L):2} A.", "F = B·I·L ⇒ I = F / (B·L) = {=m/1000*10:3} / ({B} · {L}) = {=m/1000*10/(B*L):2} A.", "F = B·I·L ⇒ I = F / (B·L) = {=m/1000*10:3} / ({B} · {L}) = {=m/1000*10/(B*L):2} A."),
+          ]),
+        },
+        { // k2 yatay raylar, sürtünme: kaymaya başlamak için en az akım (üstten görünüş)
+          vars: { s: S, m: "pick(s, 100, 200, 50, 150, 100)", mu: "pick(s, 0.2, 0.25, 0.4, 0.2, 0.3)", B: "pick(s, 0.1, 0.2, 0.2, 0.1, 0.1)", L: "pick(s, 0.5, 0.4, 0.5, 0.5, 0.5)", I: "mu * m / 1000 * 10 / (B * L)", d1: "m / 1000 * 10 / (B * L)", d2: "mu * m / 1000 * 10 / B", d3: "mu * m / 1000 * 10 * L / B", d4: "(1 + mu) * m / 1000 * 10 / (B * L)" },
+          where: [isInt("I", 2), ...dist(["I", "d1", "d2", "d3", "d4"], 2)],
+          answer: "I", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 160);
+            s.add(f.rect(40, 36, 210, 90, "ghost"), alan(f, seq(52, 232, 20), [48, 68, 112]), f.line(30, 36, 262, 36, "ln thick"), f.line(30, 126, 262, 126, "ln thick"), f.line(145, 36, 145, 126, "ln thick"), f.arrow(145, 104, 145, 72, "acc"), f.text(158, 90, "I", { a: "start", size: 12 }),
+              f.dimV(274, 36, 126, "L = " + f.$("L") + " m", false, true), f.text(40, 20, FC(f, "üstten görünüş, B sayfaya dik (içe)", "top view, B into the page", "Draufsicht, B in die Seite"), { a: "start", size: 11, cls: "mut" }), f.text(40, 148, "μ = " + f.$("mu") + ",  m = " + f.$("m") + " g", { a: "start", size: 11, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Birbirine paralel iki yatay iletken ray, aralarındaki çubukla birlikte düzgün ve düşey B = {B} T'lık bir manyetik alan içindedir (şekil: üstten görünüş). Ray aralığı (çubuğun boyu) L = {L} m, çubuğun kütlesi {m} g, çubuk–ray arasındaki statik sürtünme katsayısı μ = {mu} olarak veriliyor. Çubuk ray boyunca kaymaya başlayana kadar akım artırılıyor. Çubuğun kaymaya başlaması için gereken en küçük akım kaç A'dir? (g = 10 m/s²)",
+            "Two parallel horizontal conducting rails and the rod between them are in a uniform vertical magnetic field of B = {B} T (figure: top view). The distance between the rails (the length of the rod) is L = {L} m, the rod has a mass of {m} g and the coefficient of static friction between rod and rails is μ = {mu}. The current is increased until the rod starts to slide along the rails. What is the smallest current, in A, at which the rod starts to slide? (g = 10 m/s²)",
+            "Zwei parallele waagerechte Leiterschienen und der Stab dazwischen befinden sich in einem homogenen senkrechten Magnetfeld von B = {B} T (Abbildung: Draufsicht). Der Schienenabstand (die Länge des Stabs) beträgt L = {L} m, der Stab hat eine Masse von {m} g und die Haftreibungszahl zwischen Stab und Schienen ist μ = {mu}. Der Strom wird erhöht, bis der Stab auf den Schienen zu rutschen beginnt. Bei welchem kleinsten Strom, in A, beginnt der Stab zu rutschen? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Kayma sınırında manyetik kuvvet en büyük statik sürtünmeye eşittir: f = μ·m·g = {mu} · {=m/1000*10:3} = {=mu*m/1000*10:3} N.", "At the point of sliding the magnetic force equals the maximum static friction: f = μ·m·g = {mu} · {=m/1000*10:3} = {=mu*m/1000*10:3} N.", "An der Rutschgrenze ist die Magnetkraft gleich der maximalen Haftreibung: f = μ·m·g = {mu} · {=m/1000*10:3} = {=mu*m/1000*10:3} N."),
+            w("B·I·L = f ⇒ I = {=mu*m/1000*10:3} / ({B} · {L}) = {=mu*m/1000*10/(B*L):2} A.", "B·I·L = f ⇒ I = {=mu*m/1000*10:3} / ({B} · {L}) = {=mu*m/1000*10/(B*L):2} A.", "B·I·L = f ⇒ I = {=mu*m/1000*10:3} / ({B} · {L}) = {=mu*m/1000*10/(B*L):2} A."),
+          ]),
+        },
+        { // k3 eğik düzlem: B düzleme dik, kuvvet eğim boyunca → m g sinα = B I L
+          vars: { s: S, m: "pick(s, 100, 200, 50, 150, 100)", B: "pick(s, 0.5, 0.4, 0.25, 0.3, 0.2)", L: "pick(s, 0.4, 0.5, 0.5, 0.5, 0.5)", I: "m / 1000 * 10 * sin(30) / (B * L)", d1: "m / 1000 * 10 / (B * L)", d2: "m / 1000 * 10 * cos(30) / (B * L)", d3: "I / 2", d4: "m / 1000 * 10 / B" },
+          unit: "A", decimals: 1,
+          where: [isInt("I", 1), ...dist(["I", "d1", "d2", "d3", "d4"], 1)],
+          answer: "I", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 178), a = Math.PI / 6, x0 = 36, x1 = 270, yb = 148, yt = yb - (x1 - x0) * Math.tan(a), t = 120, px = x0 + t * Math.cos(a), py = yb - t * Math.sin(a), nx = -Math.sin(a), ny = -Math.cos(a);
+            s.add(f.poly([[x0, yb], [x1, yb], [x1, yt]], "ghost"), f.line(x0, yb, x1, yt, "ln thick"), f.ground(x0 - 6, x1 + 6, yb), f.dikTel(px + 13 * nx, py + 13 * ny, false));
+            for (const q of [40, 200]) { const bx = x0 + q * Math.cos(a), by = yb - q * Math.sin(a); s.add(f.arrow(bx, by, bx + 46 * nx, by + 46 * ny, "ln", 7)); }
+            s.add(f.text(40, 84, "B = " + f.$("B") + " T", { size: 12, halo: true }), f.text(x0 + 52, yb - 8, "30°", { size: 12 }), f.text(190, 168, FC(f, "çubuk: ", "rod: ", "Stab: ") + f.$("m") + " g, L = " + f.$("L") + " m", { size: 11, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Eğim açısı 30° olan sürtünmesiz bir eğik düzlemin üzerinde, kütlesi {m} g ve boyu L = {L} m olan iletken bir çubuk, sayfa düzlemine dik olarak yatay durmaktadır. Düzgün B = {B} T'lık manyetik alan, eğik düzleme diktir (şekil). Çubuktan sayfadan içeri doğru akım geçirildiğinde çubuk eğik düzlem üzerinde yukarı doğru kuvvet görerek dengede kalıyor. Çubuktan geçen akım kaç A'dir? (g = 10 m/s²; sin 30° = 0,5)",
+            "On a frictionless inclined plane of angle 30° a conducting rod of mass {m} g and length L = {L} m lies horizontally, perpendicular to the plane of the page. A uniform magnetic field of B = {B} T is perpendicular to the incline (figure). When a current flows through the rod into the page, the rod feels a force up the incline and stays in equilibrium. What is the current through the rod, in A? (g = 10 m/s²; sin 30° = 0.5)",
+            "Auf einer reibungsfreien schiefen Ebene mit dem Neigungswinkel 30° liegt ein Leiterstab der Masse {m} g und der Länge L = {L} m waagerecht, senkrecht zur Zeichenebene. Ein homogenes Magnetfeld von B = {B} T steht senkrecht zur schiefen Ebene (Abbildung). Fließt ein Strom in die Zeichenebene hinein durch den Stab, erfährt er eine Kraft die schiefe Ebene hinauf und bleibt im Gleichgewicht. Wie groß ist der Strom durch den Stab, in A? (g = 10 m/s²; sin 30° = 0,5)")),
+          steps: X((w) => [
+            w("B düzleme dik ve akım B'ye dik olduğundan manyetik kuvvet eğik düzlem boyunca yukarı doğrudur. Ağırlığın eğim boyunca bileşeni m·g·sin 30° = {=m/1000*10*0.5:3} N.", "B is perpendicular to the plane and the current is perpendicular to B, so the magnetic force points up the incline. The component of the weight along the incline is m·g·sin 30° = {=m/1000*10*0.5:3} N.", "B steht senkrecht zur Ebene und der Strom senkrecht zu B, also zeigt die Magnetkraft die Ebene hinauf. Die Hangabtriebskraft ist m·g·sin 30° = {=m/1000*10*0.5:3} N."),
+            w("Denge: B·I·L = m·g·sin 30° ⇒ I = {=m/1000*10*0.5:3} / ({B} · {L}) = {=m/1000*10*0.5/(B*L):1} A.", "Equilibrium: B·I·L = m·g·sin 30° ⇒ I = {=m/1000*10*0.5:3} / ({B} · {L}) = {=m/1000*10*0.5/(B*L):1} A.", "Gleichgewicht: B·I·L = m·g·sin 30° ⇒ I = {=m/1000*10*0.5:3} / ({B} · {L}) = {=m/1000*10*0.5/(B*L):1} A."),
+          ]),
+        },
+        { // k4 akım terazisi: N sarımlı çerçevenin alt kenarı → kütle
+          vars: { s: S, N: "pick(s, 10, 20, 5, 10, 20)", B: "pick(s, 0.1, 0.05, 0.2, 0.1, 0.05)", I: "pick(s, 2, 1, 2, 5, 3)", L: "pick(s, 0.05, 0.1, 0.1, 0.04, 0.1)", m: "N * B * I * L / 10 * 1000", d1: "m / N", d2: "10 * m", d3: "2 * m", d4: "m / 2" },
+          unit: "g", decimals: 1,
+          where: [isInt("m", 1), ...dist(["m", "d1", "d2", "d3", "d4"], 1)],
+          answer: "m", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 172);
+            s.add(f.line(40, 44, 290, 44, "ln thick"), f.polyline([[160, 44], [150, 66], [170, 66], [160, 44]], "obj"), f.line(76, 44, 76, 70, "ln"), f.polyline([[52, 70], [100, 70], [100, 132], [52, 132], [52, 70]], "ln"), f.rect(30, 120, 92, 40, "ghost"), alan(f, seq(42, 112, 20), [145]),
+              f.line(270, 44, 270, 92, "ln"), f.box(248, 92, 44, 28, "m = ?"), f.text(160, 28, FC(f, "akım terazisi", "current balance", "Stromwaage"), { size: 11, cls: "mut" }), f.text(134, 108, "N = " + f.$("N") + FC(f, " sarım", " turns", " Windungen"), { a: "start", size: 11, cls: "mut" }), f.text(134, 126, "L = " + f.$("L") + " m", { a: "start", size: 11, cls: "mut" }), f.text(134, 144, "B = " + f.$("B") + " T, I = " + f.$("I") + " A", { a: "start", size: 11, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Bir akım terazisinde dikdörtgen çerçeve, terazi koluna asılmıştır; çerçevenin N = {N} sarımlı telinin yatay alt kenarı (uzunluğu L = {L} m) B = {B} T'lık düzgün ve yatay (sayfaya dik) bir manyetik alanın içindedir; üst kenar alanın dışındadır. Çerçeveden I = {I} A akım geçirildiğinde manyetik kuvvet çerçeveyi aşağı çekiyor ve terazi, öbür kefedeki kütle ile dengeleniyor. Kefedeki kütle kaç g'dır? (g = 10 m/s²; çerçevenin kendi ağırlığı başlangıçta dengelenmiştir.)",
+            "In a current balance a rectangular frame hangs from the balance arm; the horizontal lower side of its N = {N} turns of wire (length L = {L} m) is inside a uniform horizontal magnetic field of B = {B} T (perpendicular to the page) while the upper side is outside the field. When a current of I = {I} A flows through the frame, the magnetic force pulls the frame down and the balance is brought into equilibrium by a mass on the other pan. What is that mass, in g? (g = 10 m/s²; the weight of the frame itself was balanced beforehand.)",
+            "Bei einer Stromwaage hängt ein rechteckiger Rahmen am Waagebalken; die waagerechte untere Seite seiner N = {N} Windungen (Länge L = {L} m) liegt in einem homogenen waagerechten Magnetfeld von B = {B} T (senkrecht zur Zeichenebene), die obere Seite liegt außerhalb des Feldes. Fließt ein Strom von I = {I} A durch den Rahmen, zieht die Magnetkraft den Rahmen nach unten und die Waage wird durch eine Masse auf der anderen Schale ausgeglichen. Wie groß ist diese Masse, in g? (g = 10 m/s²; das Eigengewicht des Rahmens wurde vorher ausgeglichen.)")),
+          steps: X((w) => [
+            w("Alt kenarın her sarımı manyetik kuvvet verir; N sarım olduğundan toplam kuvvet F = N·B·I·L = {N} · {B} · {I} · {L} = {=N*B*I*L:4} N.", "Every turn of the lower side gives a magnetic force; with N turns the total force is F = N·B·I·L = {N} · {B} · {I} · {L} = {=N*B*I*L:4} N.", "Jede Windung der unteren Seite liefert eine Magnetkraft; bei N Windungen ist die Gesamtkraft F = N·B·I·L = {N} · {B} · {I} · {L} = {=N*B*I*L:4} N."),
+            w("Kefedeki kütlenin ağırlığı bu kuvvetle dengelenir: m·g = F ⇒ m = {=N*B*I*L:4} / 10 = {=N*B*I*L/10*1000:1} g.", "The weight of the mass on the pan balances this force: m·g = F ⇒ m = {=N*B*I*L:4} / 10 = {=N*B*I*L/10*1000:1} g.", "Das Gewicht der Masse auf der Schale hält dieser Kraft das Gleichgewicht: m·g = F ⇒ m = {=N*B*I*L:4} / 10 = {=N*B*I*L/10*1000:1} g."),
+          ]),
+        },
+        { // k5 iki ipte asılı çubuk, kuvvet aşağı yönlü → her ipteki gerilme
+          vars: { s: S, m: "pick(s, 60, 100, 80, 200, 100)", B: "pick(s, 0.2, 0.1, 0.25, 0.4, 0.5)", I: "pick(s, 5, 10, 4, 5, 2)", L: "pick(s, 0.5, 0.4, 0.5, 0.25, 0.6)", T: "(m / 1000 * 10 + B * I * L) / 2", d1: "m / 1000 * 10 + B * I * L", d2: "(m / 1000 * 10 - B * I * L) / 2", d3: "m / 1000 * 10 / 2", d4: "B * I * L / 2" },
+          unit: "N", decimals: 2,
+          where: [isInt("T", 2), ...dist(["T", "d1", "d2", "d3", "d4"], 2)],
+          answer: "T", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 172);
+            s.add(f.line(50, 16, 270, 16, "ln thick"), f.line(90, 16, 90, 84, "ln"), f.line(230, 16, 230, 84, "ln"), f.rect(36, 56, 248, 84, "ghost"), alan(f, seq(46, 274, 20), [66, 104, 124]), f.line(80, 84, 240, 84, "ln thick"), f.arrow(190, 84, 120, 84, "acc"), f.text(155, 95, "I", { size: 12 }),
+              f.dimH(80, 240, 152, "L = " + f.$("L") + " m", true, true), f.text(160, 28, FC(f, "çubuk: ", "rod: ", "Stab: ") + f.$("m") + " g", { cls: "mut", size: 11 }), f.text(160, 44, "B = " + f.$("B") + " T, I = " + f.$("I") + " A", { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Kütlesi {m} g ve boyu L = {L} m olan yatay bir iletken çubuk, iki özdeş ince iple asılmıştır. Çubuk, sayfaya dik içeri doğru B = {B} T'lık düzgün bir manyetik alan içindedir (şekil). Çubuktan I = {I} A'lik akım, manyetik kuvvet aşağı yönlü olacak biçimde geçiriliyor ve çubuk dengede kalıyor. Her ipteki gerilme kuvveti kaç N'dur? (g = 10 m/s²; iplerin kütlesi önemsizdir.)",
+            "A horizontal conducting rod of mass {m} g and length L = {L} m hangs from two identical thin strings. The rod is in a uniform magnetic field of B = {B} T pointing into the page (figure). A current of I = {I} A flows through the rod in such a direction that the magnetic force points downwards, and the rod stays in equilibrium. What is the tension in each string, in N? (g = 10 m/s²; ignore the mass of the strings.)",
+            "Ein waagerechter Leiterstab der Masse {m} g und der Länge L = {L} m hängt an zwei gleichen dünnen Fäden. Der Stab befindet sich in einem homogenen Magnetfeld von B = {B} T, das in die Zeichenebene zeigt (Abbildung). Durch den Stab fließt ein Strom von I = {I} A in einer Richtung, sodass die Magnetkraft nach unten zeigt; der Stab bleibt im Gleichgewicht. Wie groß ist die Fadenkraft in jedem Faden, in N? (g = 10 m/s²; Masse der Fäden vernachlässigen.)")),
+          steps: X((w) => [
+            w("Manyetik kuvvet F = B·I·L = {B} · {I} · {L} = {=B*I*L:3} N (aşağı); ağırlık m·g = {=m/1000*10:3} N (aşağı).", "The magnetic force is F = B·I·L = {B} · {I} · {L} = {=B*I*L:3} N (downwards); the weight is m·g = {=m/1000*10:3} N (downwards).", "Die Magnetkraft ist F = B·I·L = {B} · {I} · {L} = {=B*I*L:3} N (nach unten); das Gewicht ist m·g = {=m/1000*10:3} N (nach unten)."),
+            w("Düşey denge: 2T = m·g + F ⇒ T = ({=m/1000*10:3} + {=B*I*L:3}) / 2 = {=(m/1000*10+B*I*L)/2:2} N.", "Vertical equilibrium: 2T = m·g + F ⇒ T = ({=m/1000*10:3} + {=B*I*L:3}) / 2 = {=(m/1000*10+B*I*L)/2:2} N.", "Senkrechtes Gleichgewicht: 2T = m·g + F ⇒ T = ({=m/1000*10:3} + {=B*I*L:3}) / 2 = {=(m/1000*10+B*I*L)/2:2} N."),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
+
+  // ---------- ISKELET fiz10-manyetizma-halka-merkez-zor (aile-19, Muzaffer-A19): akım halkasının merkezindeki manyetik alan (B = μ₀·N·I / 2R; iki adım) ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    // Halka çizimi: merkez (cx, cy), yarıçap r; yon = 1 (saat yönü) ya da −1; cls ok sınıfı
+    const halka = (f, cx, cy, r, yon, cls) => f.circle(cx, cy, r, "ghost") + f.arrow(cx - 9 * yon, cy - r, cx + 9 * yon, cy - r, cls || "ln", 7);
+    QB.add({
+      id: "fiz10-manyetizma-halka-merkez-zor", subject: "fizik", topic: "manyetizma", grade: 10, level: 3,
+      aile: "manyetizma-halka", unit: "μT", decimals: 1,
+      scenarios: [
+        { // k1 eş merkezli iki halka, zıt yönlü akımlar → merkezdeki bileşke alan
+          vars: { s: S, R1: "pick(s, 10, 10, 15, 12, 5)", I1: "pick(s, 4, 3, 5, 3, 2)", R2: "pick(s, 20, 15, 30, 30, 10)", I2: "pick(s, 2, 3, 2, 2, 2)", B: "60 * (I1 / R1 - I2 / R2)", d1: "60 * (I1 / R1 + I2 / R2)", d2: "60 * I1 / R1", d3: "B / 2", d4: "2 * B" },
+          where: [isInt("B", 1), ...dist(["B", "d1", "d2", "d3", "d4"], 1)],
+          answer: "B", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 170), k = 58 / v.R2, cx = 252, cy = 88;
+            s.add(halka(f, cx, cy, v.R2 * k, -1, "ln"), halka(f, cx, cy, v.R1 * k, 1, "acc"), f.dot(cx, cy, 3), f.text(cx + 10, cy + 12, "O", { size: 12 }),
+              f.text(6, 40, FC(f, "iç: saat yönünde", "inner: clockwise", "innen: im Uhrzeigersinn"), { a: "start", size: 11, cls: "mut" }), f.text(6, 56, "R₁ = " + f.$("R1") + " cm, I₁ = " + f.$("I1") + " A", { a: "start", size: 11 }),
+              f.text(6, 100, FC(f, "dış: saat yönünün tersine", "outer: counter-clockwise", "außen: gegen den Uhrzeigersinn"), { a: "start", size: 11, cls: "mut" }), f.text(6, 116, "R₂ = " + f.$("R2") + " cm, I₂ = " + f.$("I2") + " A", { a: "start", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Aynı düzlemde bulunan, ortak merkezli iki ince çembersel iletken halkadan iç halkanın yarıçapı R₁ = {R1} cm ve akımı I₁ = {I1} A (saat yönünde), dış halkanın yarıçapı R₂ = {R2} cm ve akımı I₂ = {I2} A (saat yönünün tersine)'dir. Ortak merkez O'daki manyetik alanın büyüklüğü kaç μT'dır? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3)",
+            "Two thin circular conducting rings lie in the same plane with a common centre. The inner ring has a radius of R₁ = {R1} cm and carries I₁ = {I1} A (clockwise); the outer ring has a radius of R₂ = {R2} cm and carries I₂ = {I2} A (counter-clockwise). What is the magnitude of the magnetic field at the common centre O, in μT? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3)",
+            "Zwei dünne kreisförmige Leiterringe liegen in derselben Ebene mit gemeinsamem Mittelpunkt. Der innere Ring hat den Radius R₁ = {R1} cm und führt I₁ = {I1} A (im Uhrzeigersinn); der äußere Ring hat den Radius R₂ = {R2} cm und führt I₂ = {I2} A (gegen den Uhrzeigersinn). Wie groß ist die Magnetfeldstärke im gemeinsamen Mittelpunkt O, in μT? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3)")),
+          steps: X((w) => [
+            w("Bir halkanın merkezindeki alan B = μ₀·I / (2R) = 2π·10⁻⁷·I / R = 6·10⁻⁷·I / R (π = 3). İç halka: B₁ = 6·10⁻⁷ · {I1} / {=R1/100:3} = {=60*I1/R1:2} μT; dış halka: B₂ = 6·10⁻⁷ · {I2} / {=R2/100:3} = {=60*I2/R2:2} μT.", "The field at the centre of a ring is B = μ₀·I / (2R) = 2π·10⁻⁷·I / R = 6·10⁻⁷·I / R (π = 3). Inner ring: B₁ = 6·10⁻⁷ · {I1} / {=R1/100:3} = {=60*I1/R1:2} μT; outer ring: B₂ = 6·10⁻⁷ · {I2} / {=R2/100:3} = {=60*I2/R2:2} μT.", "Das Feld im Mittelpunkt eines Rings ist B = μ₀·I / (2R) = 2π·10⁻⁷·I / R = 6·10⁻⁷·I / R (π = 3). Innerer Ring: B₁ = 6·10⁻⁷ · {I1} / {=R1/100:3} = {=60*I1/R1:2} μT; äußerer Ring: B₂ = 6·10⁻⁷ · {I2} / {=R2/100:3} = {=60*I2/R2:2} μT."),
+            w("Akımlar zıt yönlü olduğundan alanlar zıttır: B = B₁ − B₂ = {=60*I1/R1:2} − {=60*I2/R2:2} = {=60*(I1/R1-I2/R2):1} μT.", "The currents are opposite, so the fields are opposite: B = B₁ − B₂ = {=60*I1/R1:2} − {=60*I2/R2:2} = {=60*(I1/R1-I2/R2):1} μT.", "Die Ströme sind entgegengesetzt, also auch die Felder: B = B₁ − B₂ = {=60*I1/R1:2} − {=60*I2/R2:2} = {=60*(I1/R1-I2/R2):1} μT."),
+          ]),
+        },
+        { // k2 iç bobin N sarım, dış halka tek sarım: net alan sıfır → dış akım
+          vars: { s: S, R1: "pick(s, 10, 10, 15, 12, 5)", N: "pick(s, 2, 5, 3, 3, 2)", I1: "pick(s, 2, 1, 2, 2, 2)", R2: "pick(s, 15, 25, 20, 30, 15)", I2: "N * I1 * R2 / R1", d1: "I1 * R2 / R1", d2: "N * I1 * R1 / R2", d3: "N * I1", d4: "N * I1 * (R2 / R1) * (R2 / R1)" },
+          unit: "A", decimals: 1,
+          where: [isInt("I2", 1), ...dist(["I2", "d1", "d2", "d3", "d4"], 1)],
+          answer: "I2", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 170), k = 58 / v.R2, cx = 252, cy = 88;
+            s.add(halka(f, cx, cy, v.R2 * k, -1, "ln"));
+            for (let i = 0; i < v.N; i++) s.add(f.circle(cx, cy, v.R1 * k - 2.2 * i + 2.2 * (v.N - 1) / 2, "ghost"));
+            s.add(f.arrow(cx - 9, cy - v.R1 * k - 2.2 * (v.N - 1) / 2 - 1, cx + 9, cy - v.R1 * k - 2.2 * (v.N - 1) / 2 - 1, "acc", 7), f.dot(cx, cy, 3), f.text(cx + 3, cy + 9, "O", { size: 11 }),
+              f.text(6, 34, FC(f, "iç: ", "inner: ", "innen: ") + f.$("N") + FC(f, " sarım", " turns", " Windungen"), { a: "start", size: 11 }), f.text(6, 50, "R₁ = " + f.$("R1") + " cm, I₁ = " + f.$("I1") + " A", { a: "start", size: 11 }),
+              f.text(6, 96, FC(f, "dış: tek sarım", "outer: one turn", "außen: eine Windung"), { a: "start", size: 11 }), f.text(6, 112, "R₂ = " + f.$("R2") + " cm, I₂ = ?", { a: "start", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Aynı düzlemde ortak merkezli iki halkadan iç halka {N} sarımlı ince bir bobindir (yarıçapı R₁ = {R1} cm, akımı I₁ = {I1} A, saat yönünde); dış halka tek sarımlı olup yarıçapı R₂ = {R2} cm'dir ve saat yönünün tersine I₂ akımı taşır. Ortak merkezdeki bileşke manyetik alan sıfır olduğuna göre I₂ kaç A'dir?",
+            "Of two rings in the same plane with a common centre, the inner one is a thin coil of {N} turns (radius R₁ = {R1} cm, current I₁ = {I1} A, clockwise); the outer one has a single turn of radius R₂ = {R2} cm and carries a current I₂ counter-clockwise. If the resultant magnetic field at the common centre is zero, what is I₂, in A?",
+            "Von zwei Ringen in derselben Ebene mit gemeinsamem Mittelpunkt ist der innere eine dünne Spule mit {N} Windungen (Radius R₁ = {R1} cm, Strom I₁ = {I1} A, im Uhrzeigersinn); der äußere hat eine Windung mit dem Radius R₂ = {R2} cm und führt einen Strom I₂ gegen den Uhrzeigersinn. Ist das resultierende Magnetfeld im gemeinsamen Mittelpunkt null, wie groß ist I₂, in A?")),
+          steps: X((w) => [
+            w("Bobinin merkezindeki alan B₁ = N·6·10⁻⁷·I₁ / R₁ = {N} · 6·10⁻⁷ · {I1} / {=R1/100:3} = {=60*N*I1/R1:2} μT (π = 3).", "The field at the centre of the coil is B₁ = N·6·10⁻⁷·I₁ / R₁ = {N} · 6·10⁻⁷ · {I1} / {=R1/100:3} = {=60*N*I1/R1:2} μT (π = 3).", "Das Feld im Mittelpunkt der Spule ist B₁ = N·6·10⁻⁷·I₁ / R₁ = {N} · 6·10⁻⁷ · {I1} / {=R1/100:3} = {=60*N*I1/R1:2} μT (π = 3)."),
+            w("Akımlar zıt yönlü: B₂ = B₁ olmalı. 6·10⁻⁷ · I₂ / {=R2/100:3} = {=60*N*I1/R1:2}·10⁻⁶ ⇒ I₂ = {=N*I1*R2/R1:1} A.", "The currents are opposite, so B₂ = B₁ is required: 6·10⁻⁷ · I₂ / {=R2/100:3} = {=60*N*I1/R1:2}·10⁻⁶ ⇒ I₂ = {=N*I1*R2/R1:1} A.", "Die Ströme sind entgegengesetzt, also muss B₂ = B₁ sein: 6·10⁻⁷ · I₂ / {=R2/100:3} = {=60*N*I1/R1:2}·10⁻⁶ ⇒ I₂ = {=N*I1*R2/R1:1} A."),
+          ]),
+        },
+        { // k3 iki yarım çember (dolaşım zıt) → merkezde net alan
+          vars: { s: S, I: "pick(s, 4, 6, 5, 3, 8)", R1: "pick(s, 10, 10, 5, 6, 10)", R2: "pick(s, 25, 40, 20, 15, 50)", B: "30 * I * (1 / R1 - 1 / R2)", d1: "30 * I * (1 / R1 + 1 / R2)", d2: "60 * I * (1 / R1 - 1 / R2)", d3: "30 * I / R1", d4: "30 * I * (1 / R1 - 1 / R2) / 2" },
+          where: [isInt("B", 1), ...dist(["B", "d1", "d2", "d3", "d4"], 1)],
+          answer: "B", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 170), k = 78 / v.R2, cx = 170, cy = 110, r1 = v.R1 * k, r2 = v.R2 * k;
+            s.add(f.path(`M${cx - r2},${cy} A${r2},${r2} 0 0 1 ${cx + r2},${cy}`, "ln"), f.path(`M${cx - r1},${cy} A${r1},${r1} 0 0 1 ${cx + r1},${cy}`, "ln"), f.line(cx - r2, cy, cx - r1, cy, "ln"), f.line(cx + r1, cy, cx + r2, cy, "ln"),
+              f.arrow(cx - 8, cy - r2, cx + 8, cy - r2, "ln", 7), f.arrow(cx + 8, cy - r1, cx - 8, cy - r1, "acc", 7), f.dot(cx, cy, 3), f.text(cx + 10, cy + 12, "O", { size: 12 }),
+              f.text(6, 34, "R₁ = " + f.$("R1") + " cm", { a: "start", size: 11 }), f.text(6, 50, "R₂ = " + f.$("R2") + " cm", { a: "start", size: 11 }), f.text(6, 66, "I = " + f.$("I") + " A", { a: "start", size: 11 }), f.text(6, 140, FC(f, "tel iki yarım çember ve iki doğru parçasından oluşur", "the wire consists of two semicircles and two straight pieces", "der Draht besteht aus zwei Halbkreisen und zwei Geraden"), { a: "start", size: 10, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Şekildeki tel, ortak merkezli (O) iki yarım çemberden (yarıçaplar R₁ = {R1} cm ve R₂ = {R2} cm) ve bunları birleştiren iki doğru parçasından oluşan kapalı bir devredir; doğru parçalarının uzantısı O noktasından geçer. Devreden I = {I} A akım geçerken dış yarım çemberde saat yönünde, iç yarım çemberde saat yönünün tersine dolaşılır. O noktasındaki manyetik alanın büyüklüğü kaç μT'dır? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3; doğru parçaları O'da alan oluşturmaz.)",
+            "The wire in the figure is a closed circuit made of two concentric semicircles (centre O, radii R₁ = {R1} cm and R₂ = {R2} cm) and two straight pieces joining them; the straight pieces lie on a line through O. While the current I = {I} A flows, it runs clockwise along the outer semicircle and counter-clockwise along the inner one. What is the magnitude of the magnetic field at O, in μT? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3; the straight pieces produce no field at O.)",
+            "Der Draht in der Abbildung ist ein geschlossener Stromkreis aus zwei konzentrischen Halbkreisen (Mittelpunkt O, Radien R₁ = {R1} cm und R₂ = {R2} cm) und zwei Geraden, die sie verbinden; die Geraden liegen auf einer Linie durch O. Bei einem Strom von I = {I} A wird der äußere Halbkreis im Uhrzeigersinn, der innere gegen den Uhrzeigersinn durchlaufen. Wie groß ist die Magnetfeldstärke in O, in μT? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3; die Geraden erzeugen in O kein Feld.)")),
+          steps: X((w) => [
+            w("Yarım çember, tam halkanın alanının yarısını verir: B = μ₀·I / (4R) = 3·10⁻⁷·I / R. İç: B₁ = 3·10⁻⁷ · {I} / {=R1/100:3} = {=30*I/R1:2} μT; dış: B₂ = 3·10⁻⁷ · {I} / {=R2/100:3} = {=30*I/R2:2} μT.", "A semicircle gives half the field of a full ring: B = μ₀·I / (4R) = 3·10⁻⁷·I / R. Inner: B₁ = 3·10⁻⁷ · {I} / {=R1/100:3} = {=30*I/R1:2} μT; outer: B₂ = 3·10⁻⁷ · {I} / {=R2/100:3} = {=30*I/R2:2} μT.", "Ein Halbkreis liefert das halbe Feld eines ganzen Rings: B = μ₀·I / (4R) = 3·10⁻⁷·I / R. Innen: B₁ = 3·10⁻⁷ · {I} / {=R1/100:3} = {=30*I/R1:2} μT; außen: B₂ = 3·10⁻⁷ · {I} / {=R2/100:3} = {=30*I/R2:2} μT."),
+            w("Dolaşım yönleri zıt olduğundan alanlar zıttır: B = B₁ − B₂ = {=30*I/R1:2} − {=30*I/R2:2} = {=30*I*(1/R1-1/R2):1} μT.", "The senses of circulation are opposite, so the fields are opposite: B = B₁ − B₂ = {=30*I/R1:2} − {=30*I/R2:2} = {=30*I*(1/R1-1/R2):1} μT.", "Die Umlaufsinne sind entgegengesetzt, also auch die Felder: B = B₁ − B₂ = {=30*I/R1:2} − {=30*I/R2:2} = {=30*I*(1/R1-1/R2):1} μT."),
+          ]),
+        },
+        { // k4 aynı tel, tek halka B0 → N sarımlı küçük halka
+          vars: { s: S, B0: "pick(s, 5, 4, 6, 3, 2)", N: "pick(s, 2, 3, 4, 5, 2)", B: "N * N * B0", d1: "N * B0", d2: "B0 / N", d3: "N * (N + 1) * B0", d4: "N * N * N * B0" },
+          where: [isInt("B", 1), ...dist(["B", "d1", "d2", "d3", "d4"], 1)],
+          answer: "B", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 170), R = 52, r = R / v.N;
+            s.add(f.circle(78, 86, R, "ghost"), f.arrow(70, 86 - R, 86, 86 - R, "acc", 7), f.dot(78, 86, 3), f.text(78, 160, "B₀ = " + f.$("B0") + " μT", { size: 12 }), f.text(78, 14, FC(f, "tek halka", "single ring", "ein Ring"), { cls: "mut", size: 11 }),
+              f.arrow(150, 86, 190, 86, "ln", 8), f.text(170, 74, FC(f, "aynı tel", "same wire", "gleicher Draht"), { size: 11, cls: "mut" }));
+            for (let i = 0; i < v.N; i++) s.add(f.circle(250, 86, r + 1.8 * i - 1.8 * (v.N - 1) / 2, "ghost"));
+            s.add(f.arrow(242, 86 - r - 1.8 * (v.N - 1) / 2 - 1, 258, 86 - r - 1.8 * (v.N - 1) / 2 - 1, "acc", 6), f.dot(250, 86, 3), f.text(250, 160, "B = ?", { size: 12, cls: "b" }), f.text(250, 14, f.$("N") + FC(f, " sarımlı halka", "-turn ring", "-Windungs-Ring"), { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("İnce bir tel, yarıçapı R olan tek bir halka biçiminde bükülüp içinden I akımı geçirildiğinde halkanın merkezinde B₀ = {B0} μT'lık manyetik alan oluşuyor. Aynı tel, tamamı kullanılarak ve üst üste binen sarımlar eş merkezli olacak biçimde {N} sarımlı küçük bir halka hâline getiriliyor ve aynı I akımı geçiriliyor. Bu halkanın merkezindeki manyetik alan kaç μT olur?",
+            "A thin wire is bent into a single ring of radius R and a current I flows through it; the magnetic field at the centre of the ring is B₀ = {B0} μT. The whole wire is then made into a small ring of {N} turns with concentric overlapping turns, and the same current I flows through it. What is the magnetic field at the centre of this ring, in μT?",
+            "Ein dünner Draht wird zu einem einzelnen Ring mit dem Radius R gebogen und von einem Strom I durchflossen; das Magnetfeld im Mittelpunkt beträgt B₀ = {B0} μT. Der gesamte Draht wird dann zu einem kleinen Ring mit {N} konzentrisch übereinanderliegenden Windungen geformt und vom selben Strom I durchflossen. Wie groß ist das Magnetfeld im Mittelpunkt dieses Rings, in μT?")),
+          steps: X((w) => [
+            w("Tel uzunluğu sabit: tek halkada ℓ = 2πR; {N} sarımda ℓ = {N}·2πR' ⇒ R' = R / {N}. Alan B = μ₀·N·I / (2R) olduğundan hem sarım sayısı {N} kat, hem yarıçap 1/{N} olur.", "The wire length is fixed: for a single ring ℓ = 2πR; for {N} turns ℓ = {N}·2πR' ⇒ R' = R / {N}. Since B = μ₀·N·I / (2R), the number of turns is {N} times larger and the radius {N} times smaller.", "Die Drahtlänge ist fest: Beim einzelnen Ring ist ℓ = 2πR; bei {N} Windungen ist ℓ = {N}·2πR' ⇒ R' = R / {N}. Wegen B = μ₀·N·I / (2R) wird die Windungszahl {N}-mal größer und der Radius {N}-mal kleiner."),
+            w("B = {N} · {N} · B₀ = {N}² · {B0} = {=N*N*B0:1} μT.", "B = {N} · {N} · B₀ = {N}² · {B0} = {=N*N*B0:1} μT.", "B = {N} · {N} · B₀ = {N}² · {B0} = {=N*N*B0:1} μT."),
+          ]),
+        },
+        { // k5 halka merkezinde pusula: 45° sapma → akım
+          vars: { s: S, BE: "pick(s, 30, 40, 24, 36, 30)", R: "pick(s, 10, 15, 5, 10, 12)", N: "pick(s, 10, 20, 10, 6, 10)", I: "BE * R / (60 * N)", d1: "2 * I", d2: "I / 2", d3: "BE * R / 60", d4: "I / 10" },
+          unit: "A", decimals: 2,
+          where: [isInt("I", 2), ...dist(["I", "d1", "d2", "d3", "d4"], 2)],
+          answer: "I", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 170);
+            s.add(f.path("M246,22 C262,22 262,150 246,150 C230,150 230,22 246,22 Z", "ln"), f.pusula(246, 86, 18, { aci: 45 }), f.arrow(62, 140, 62, 100, "ln"), f.text(62, 154, FC(f, "B_{Dünya} = ", "B_{Earth} = ", "B_{Erde} = ") + f.$("BE") + " μT", { size: 11 }), f.text(62, 88, FC(f, "kuzey", "north", "Nord"), { size: 11, cls: "mut" }),
+              f.text(6, 34, FC(f, "bobin (üstten görünüş)", "coil (top view)", "Spule (Draufsicht)"), { a: "start", size: 11, cls: "mut" }), f.text(6, 50, f.$("N") + FC(f, " sarım, R = ", " turns, R = ", " Windungen, R = ") + f.$("R") + " cm", { a: "start", size: 11 }), f.text(6, 66, FC(f, "bobin düzlemi kuzey–güney", "coil plane north–south", "Spulenebene Nord–Süd"), { a: "start", size: 11, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Yarıçapı R = {R} cm olan {N} sarımlı ince bir akım makarasının düzlemi düşey ve kuzey–güney doğrultusundadır. Makaranın merkezine yerleştirilen küçük bir pusula, makaradan akım geçmezken kuzeyi gösteriyor. Bölgede Dünya'nın manyetik alanının yatay bileşeni {BE} μT'dır. Makaradan akım geçirildiğinde pusula iğnesi kuzeyden tam 45° sapıyor. Makaradan geçen akım kaç A'dır? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3; tan 45° = 1)",
+            "A thin current coil of {N} turns and radius R = {R} cm has its plane vertical and along the north–south direction. A small compass at its centre points north when there is no current. The horizontal component of the Earth's magnetic field there is {BE} μT. When a current flows through the coil, the compass needle turns exactly 45° away from north. What is the current through the coil, in A? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3; tan 45° = 1)",
+            "Eine dünne Stromspule mit {N} Windungen und dem Radius R = {R} cm steht senkrecht und liegt in Nord–Süd-Richtung. Ein kleiner Kompass in ihrem Mittelpunkt zeigt ohne Strom nach Norden. Die Horizontalkomponente des Erdmagnetfelds beträgt dort {BE} μT. Fließt ein Strom durch die Spule, dreht sich die Kompassnadel genau 45° von Norden weg. Wie groß ist der Strom durch die Spule, in A? (μ₀ = 4π·10⁻⁷ T·m/A, π = 3; tan 45° = 1)")),
+          steps: X((w) => [
+            w("Spulenin alanı doğu–batı doğrultusundadır, Dünya'nın yatay alanına diktir. 45° sapmada tan 45° = B_bobin / B_Dünya = 1 ⇒ B_bobin = {BE} μT.", "The coil's field points east–west, perpendicular to the Earth's horizontal field. For a 45° deflection tan 45° = B_coil / B_Earth = 1 ⇒ B_coil = {BE} μT.", "Das Feld der Spule zeigt in Ost–West-Richtung, senkrecht zum horizontalen Erdfeld. Bei 45° Ablenkung gilt tan 45° = B_Spule / B_Erde = 1 ⇒ B_Spule = {BE} μT."),
+            w("B_bobin = N·6·10⁻⁷·I / R ⇒ I = {BE}·10⁻⁶ · {=R/100:3} / (6·10⁻⁷ · {N}) = {=BE*R/(60*N):2} A.", "B_coil = N·6·10⁻⁷·I / R ⇒ I = {BE}·10⁻⁶ · {=R/100:3} / (6·10⁻⁷ · {N}) = {=BE*R/(60*N):2} A.", "B_Spule = N·6·10⁻⁷·I / R ⇒ I = {BE}·10⁻⁶ · {=R/100:3} / (6·10⁻⁷ · {N}) = {=BE*R/(60*N):2} A."),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
+
+  // ---------- ISKELET fiz10-manyetizma-iki-tel-kuvvet-zor (aile-19, Muzaffer-A19): paralel akımlı teller arasındaki kuvvet (alan + kuvvet, iki adım) ----------
+  { // blok kapsamı (aile-19, Muzaffer-A19)
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const dist = (exprs, k) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };
+    const isInt = (x, k = 0) => `abs((${x}) * ${Math.pow(10, k)} - round((${x}) * ${Math.pow(10, k)})) < 0.000001`;
+    const S = { min: 1, max: 5 };
+    QB.add({
+      id: "fiz10-manyetizma-iki-tel-kuvvet-zor", subject: "fizik", topic: "manyetizma", grade: 10, level: 3,
+      aile: "manyetizma-iki-tel-kuvvet", unit: "mN", decimals: 2,
+      scenarios: [
+        { // k1 iki paralel tel (yandan görünüş), aynı yönlü akım → ℓ boyunca kuvvet
+          vars: { s: S, I1: "pick(s, 10, 20, 30, 5, 40)", I2: "pick(s, 20, 10, 30, 10, 50)", d: "pick(s, 10, 20, 15, 5, 20)", l: "pick(s, 1, 1.5, 1.5, 0.5, 2)", F: "0.02 * I1 * I2 * l / d", d1: "100 * F", d2: "F / 2", d3: "0.02 * (I1 + I2) * l / d", d4: "10 * F" },
+          where: [isInt("F", 2), ...dist(["F", "d1", "d2", "d3", "d4"], 2)],
+          answer: "F", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 176), kd = 3.6, y1 = 40, y2 = y1 + v.d * kd, kl = 64, x0 = 60, x1 = x0 + v.l * kl;
+            s.add(f.line(20, y1, 300, y1, "ln thick"), f.line(20, y2, 300, y2, "ln thick"), f.arrow(30, y1 - 12, 80, y1 - 12, "ln"), f.arrow(30, y2 + 12, 80, y2 + 12, "ln"), f.text(92, y1 - 12, "I₁ = " + f.$("I1") + " A", { a: "start", size: 12 }), f.text(92, y2 + 12, "I₂ = " + f.$("I2") + " A", { a: "start", size: 12 }),
+              f.line(x0, y1 - 3, x0, y2 + 3, "dash"), f.line(x1, y1 - 3, x1, y2 + 3, "dash"), f.dimV(14, y1, y2, "d = " + f.$("d") + " cm", true, true), f.dimH(x0, x1, y2 + 30, "ℓ = " + f.$("l") + " m", true, true), f.text(160, 168, FC(f, "paralel, uzun, aynı yönlü akımlı teller", "long parallel wires, currents in the same direction", "lange parallele Drähte, Ströme gleichgerichtet"), { size: 10, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Birbirine paralel, çok uzun iki iletken tel aralarında d = {d} cm uzaklık olacak biçimde yerleştirilmiş ve ikisinden de aynı yönde sırasıyla I₁ = {I1} A ve I₂ = {I2} A akım geçmektedir. Tellerin ℓ = {l} m'lik bir kısmının birbirine uyguladığı karşılıklı kuvvet kaç mN'dur? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Two very long parallel conducting wires are placed d = {d} cm apart and carry currents of I₁ = {I1} A and I₂ = {I2} A in the same direction. What is the magnitude of the mutual force on a length of ℓ = {l} m of the wires, in mN? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Zwei sehr lange parallele Leiterdrähte stehen im Abstand d = {d} cm und führen Ströme von I₁ = {I1} A und I₂ = {I2} A in gleicher Richtung. Wie groß ist die gegenseitige Kraft auf ein Stück von ℓ = {l} m der Drähte, in mN? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("Birinci telin ikinci telin bulunduğu yerde oluşturduğu alan B₁ = μ₀·I₁ / (2π·d) = 2·10⁻⁷ · {I1} / {=d/100:3} = {=2e-7*I1/(d/100)*1e6:1} μT.", "The field of the first wire at the position of the second is B₁ = μ₀·I₁ / (2π·d) = 2·10⁻⁷ · {I1} / {=d/100:3} = {=2e-7*I1/(d/100)*1e6:1} μT.", "Das Feld des ersten Drahts am Ort des zweiten ist B₁ = μ₀·I₁ / (2π·d) = 2·10⁻⁷ · {I1} / {=d/100:3} = {=2e-7*I1/(d/100)*1e6:1} μT."),
+            w("İkinci telin ℓ kısmına etkiyen kuvvet F = B₁·I₂·ℓ = {=2e-7*I1/(d/100)*1e6:1}·10⁻⁶ · {I2} · {l} = {=0.02*I1*I2*l/d:2} mN (akımlar aynı yönlü: çekim).", "The force on the length ℓ of the second wire is F = B₁·I₂·ℓ = {=2e-7*I1/(d/100)*1e6:1}·10⁻⁶ · {I2} · {l} = {=0.02*I1*I2*l/d:2} mN (currents in the same direction: attraction).", "Die Kraft auf das Stück ℓ des zweiten Drahts ist F = B₁·I₂·ℓ = {=2e-7*I1/(d/100)*1e6:1}·10⁻⁶ · {I2} · {l} = {=0.02*I1*I2*l/d:2} mN (Ströme gleichgerichtet: Anziehung)."),
+          ]),
+        },
+        { // k2 ters: birim uzunluk başına kuvvet verilmiş → ikinci akım (kesit görünüşü)
+          vars: { s: S, fm: "pick(s, 0.4, 0.8, 0.3, 1.5, 0.6)", I1: "pick(s, 10, 20, 10, 20, 15)", d: "pick(s, 10, 20, 20, 10, 15)", I2: "50 * fm * d / I1", d1: "I2 / 2", d2: "2 * I2", d3: "I2 / 100", d4: "100 * I2" },
+          unit: "A", decimals: 1,
+          where: [isInt("I2", 1), ...dist(["I2", "d1", "d2", "d3", "d4"], 1)],
+          answer: "I2", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), k = 5.2, xa = 160 - v.d * k / 2, xb = 160 + v.d * k / 2, y = 70;
+            s.add(f.dikTel(xa, y, true), f.dikTel(xb, y, true), f.arrow(xa + 14, y, xa + 40, y, "acc"), f.arrow(xb - 14, y, xb - 40, y, "acc"), f.dimH(xa, xb, y + 30, "d = " + f.$("d") + " cm", true, true), f.text(xa, y - 24, "I₁ = " + f.$("I1") + " A", { size: 12 }), f.text(xb, y - 24, "I₂ = ?", { size: 12, cls: "b" }),
+              f.text(160, 20, "F/ℓ = " + f.$("fm") + " mN/m", { size: 12 }), f.text(160, 140, FC(f, "kesit görünüşü: akımlar sayfadan dışarı", "cross-section: currents out of the page", "Querschnitt: Ströme aus der Zeichenebene heraus"), { size: 10, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Birbirine paralel, çok uzun ve aralarında d = {d} cm uzaklık bulunan iki telden birinden I₁ = {I1} A akım geçmektedir; her iki telden de akım aynı yöndedir. Tellerin birim uzunluğuna etkiyen karşılıklı kuvvet F/ℓ = {fm} mN/m ölçüldüğüne göre ikinci telden geçen I₂ akımı kaç A'dir? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Two very long parallel wires are d = {d} cm apart; one carries I₁ = {I1} A and the currents in both wires have the same direction. The mutual force per unit length of the wires is measured as F/ℓ = {fm} mN/m. What is the current I₂ in the second wire, in A? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Zwei sehr lange parallele Drähte sind d = {d} cm voneinander entfernt; einer führt I₁ = {I1} A, beide Ströme haben dieselbe Richtung. Die gegenseitige Kraft je Längeneinheit wird zu F/ℓ = {fm} mN/m gemessen. Wie groß ist der Strom I₂ im zweiten Draht, in A? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("Birim uzunluk başına kuvvet F/ℓ = μ₀·I₁·I₂ / (2π·d) = 2·10⁻⁷ · I₁ · I₂ / d.", "The force per unit length is F/ℓ = μ₀·I₁·I₂ / (2π·d) = 2·10⁻⁷ · I₁ · I₂ / d.", "Die Kraft je Längeneinheit ist F/ℓ = μ₀·I₁·I₂ / (2π·d) = 2·10⁻⁷ · I₁ · I₂ / d."),
+            w("I₂ = (F/ℓ)·d / (2·10⁻⁷·I₁) = ({fm}·10⁻³ · {=d/100:3}) / (2·10⁻⁷ · {I1}) = {=50*fm*d/I1:1} A.", "I₂ = (F/ℓ)·d / (2·10⁻⁷·I₁) = ({fm}·10⁻³ · {=d/100:3}) / (2·10⁻⁷ · {I1}) = {=50*fm*d/I1:1} A.", "I₂ = (F/ℓ)·d / (2·10⁻⁷·I₁) = ({fm}·10⁻³ · {=d/100:3}) / (2·10⁻⁷ · {I1}) = {=50*fm*d/I1:1} A."),
+          ]),
+        },
+        { // k3 üç paralel tel: ortadaki tele net kuvvet
+          vars: { s: S, I1: "pick(s, 40, 50, 20, 35, 45)", I3: "pick(s, 10, 10, 5, 10, 5)", I2: "pick(s, 10, 20, 20, 10, 20)", d: "pick(s, 10, 20, 10, 10, 10)", l: "pick(s, 1, 2, 1.5, 0.5, 2)", F: "0.02 * I2 * l * (I1 - I3) / d", d1: "0.02 * I2 * l * (I1 + I3) / d", d2: "0.02 * I2 * l * I1 / d", d3: "0.02 * I2 * l * I3 / d", d4: "2 * F" },
+          where: [isInt("F", 2), ...dist(["F", "d1", "d2", "d3", "d4"], 2)],
+          answer: "F", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), k = 6, xm = 160, y = 64, xl = xm - v.d * k, xr = xm + v.d * k;
+            s.add(f.dikTel(xl, y, true), f.dikTel(xm, y, true), f.dikTel(xr, y, true), f.text(xl, y - 24, "I₁", { size: 12 }), f.text(xm, y - 24, "I₂", { size: 12 }), f.text(xr, y - 24, "I₃", { size: 12 }), f.text(160, 124, "I₁ = " + f.$("I1") + " A,  I₂ = " + f.$("I2") + " A,  I₃ = " + f.$("I3") + " A", { size: 11 }),
+              f.dimH(xl, xm, y + 28, "d = " + f.$("d") + " cm", true, true), f.dimH(xm, xr, y + 28, "d", true, true), f.text(160, 14, FC(f, "kesit görünüşü: üç akım da sayfadan dışarı, ℓ = ", "cross-section: all three currents out of the page, ℓ = ", "Querschnitt: alle drei Ströme aus der Zeichenebene, ℓ = ") + f.$("l") + " m", { size: 10, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Birbirine paralel, çok uzun üç iletken tel aynı düzlemde ve eşit aralıklarla (d = {d} cm) yerleştirilmiştir. Tellerden aynı yönde sırasıyla I₁ = {I1} A, I₂ = {I2} A ve I₃ = {I3} A akım geçmektedir (I₂ ortadaki teldir). Ortadaki telin ℓ = {l} m'lik kısmına etkiyen net kuvvet kaç mN'dur? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Three very long parallel conducting wires lie in the same plane with equal spacing d = {d} cm. They carry currents of I₁ = {I1} A, I₂ = {I2} A and I₃ = {I3} A in the same direction (I₂ is the middle wire). What is the net force on a length of ℓ = {l} m of the middle wire, in mN? (μ₀ = 4π·10⁻⁷ T·m/A)",
+            "Drei sehr lange parallele Leiterdrähte liegen in einer Ebene mit gleichem Abstand d = {d} cm. Sie führen Ströme von I₁ = {I1} A, I₂ = {I2} A und I₃ = {I3} A in gleicher Richtung (I₂ ist der mittlere Draht). Wie groß ist die resultierende Kraft auf ein Stück von ℓ = {l} m des mittleren Drahts, in mN? (μ₀ = 4π·10⁻⁷ T·m/A)")),
+          steps: X((w) => [
+            w("Aynı yönlü akımlar birbirini çeker: sol tel ortadaki teli sola, sağ tel sağa çeker. Kuvvetler: F₁ = 0,02 · I₂ · ℓ · I₁ / d = {=0.02*I2*l*I1/d:2} mN (sola), F₃ = 0,02 · I₂ · ℓ · I₃ / d = {=0.02*I2*l*I3/d:2} mN (sağa).", "Currents in the same direction attract: the left wire pulls the middle one to the left, the right wire to the right. The forces are F₁ = 0.02 · I₂ · ℓ · I₁ / d = {=0.02*I2*l*I1/d:2} mN (left), F₃ = 0.02 · I₂ · ℓ · I₃ / d = {=0.02*I2*l*I3/d:2} mN (right).", "Gleichgerichtete Ströme ziehen sich an: Der linke Draht zieht den mittleren nach links, der rechte nach rechts. Die Kräfte sind F₁ = 0,02 · I₂ · ℓ · I₁ / d = {=0.02*I2*l*I1/d:2} mN (links), F₃ = 0,02 · I₂ · ℓ · I₃ / d = {=0.02*I2*l*I3/d:2} mN (rechts)."),
+            w("Net kuvvet F = F₁ − F₃ = {=0.02*I2*l*I1/d:2} − {=0.02*I2*l*I3/d:2} = {=0.02*I2*l*(I1-I3)/d:2} mN (sola).", "Net force F = F₁ − F₃ = {=0.02*I2*l*I1/d:2} − {=0.02*I2*l*I3/d:2} = {=0.02*I2*l*(I1-I3)/d:2} mN (to the left).", "Resultierende Kraft F = F₁ − F₃ = {=0.02*I2*l*I1/d:2} − {=0.02*I2*l*I3/d:2} = {=0.02*I2*l*(I1-I3)/d:2} mN (nach links)."),
+          ]),
+        },
+        { // k4 akım ve uzaklık değişince kuvvet oranı
+          vars: { s: S, F1: "pick(s, 0.4, 0.6, 0.5, 0.8, 1.2)", a: "pick(s, 3, 2, 4, 0.5, 3)", b: "pick(s, 0.5, 0.25, 2, 0.25, 2)", F2: "F1 * a / b", d1: "F1 * a * b", d2: "F1 * a", d3: "F1 / b", d4: "F1 * a / (b * b)" },
+          unit: "mN", decimals: 1,
+          where: [isInt("F2", 1), ...dist(["F2", "d1", "d2", "d3", "d4"], 1)],
+          answer: "F2", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(320, 150), d0 = 36, d1 = Math.max(28, d0 * v.b), xa = 80, xb = 242;
+            s.add(f.dikTel(xa - d0 / 2, 66, true), f.dikTel(xa + d0 / 2, 66, true), f.dikTel(xb - d1 / 2, 66, true), f.dikTel(xb + d1 / 2, 66, true), f.line(160, 30, 160, 130, "dash"),
+              f.text(xa, 24, FC(f, "önce", "before", "vorher"), { cls: "mut", size: 11 }), f.text(xb, 24, FC(f, "sonra", "after", "nachher"), { cls: "mut", size: 11 }), f.text(xa - d0 / 2, 96, "I", { size: 12 }), f.text(xa + d0 / 2, 96, "I", { size: 12 }), f.text(xb - d1 / 2, 46, "I", { size: 12 }), f.text(xb + d1 / 2, 96, f.$("a") + " · I", { size: 12 }),
+              f.text(xa, 120, "F₁ = " + f.$("F1") + " mN", { size: 12 }), f.text(xb, 120, "F₂ = ?", { size: 12, cls: "b" }), f.text(160, 142, FC(f, "tel arası uzaklık: d → ", "distance between the wires: d → ", "Abstand der Drähte: d → ") + f.$("b") + " · d", { size: 10, cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Paralel, uzun ve aralarında d uzaklığı olan iki tele aynı yönde I akımı uygulandığında tellerin belirli bir uzunluğuna etkiyen karşılıklı kuvvet F₁ = {F1} mN olmaktadır. Şimdi tellerden birinin akımı eski değerinin {a} katı yapılıyor ve tel arası uzaklık eski değerinin {b} katına getiriliyor (öbür akım değişmiyor). Aynı uzunluğa etkiyen yeni karşılıklı kuvvet F₂ kaç mN olur?",
+            "Two long parallel wires a distance d apart carry the same current I in the same direction, and the mutual force on a certain length of them is F₁ = {F1} mN. Now the current in one of the wires is changed to {a} times its old value and the distance between the wires is changed to {b} times its old value (the other current stays the same). What is the new mutual force F₂ on the same length, in mN?",
+            "Zwei lange parallele Drähte im Abstand d führen denselben Strom I in gleicher Richtung; die gegenseitige Kraft auf ein bestimmtes Stück beträgt F₁ = {F1} mN. Nun wird der Strom in einem der Drähte auf das {a}-Fache seines alten Wertes geändert und der Abstand der Drähte auf das {b}-Fache seines alten Wertes (der andere Strom bleibt gleich). Wie groß ist die neue gegenseitige Kraft F₂ auf dasselbe Stück, in mN?")),
+          steps: X((w) => [
+            w("F = 2·10⁻⁷ · I₁ · I₂ · ℓ / d olduğundan F, akımların çarpımıyla doğru, uzaklıkla ters orantılıdır.", "Since F = 2·10⁻⁷ · I₁ · I₂ · ℓ / d, the force is proportional to the product of the currents and inversely proportional to the distance.", "Da F = 2·10⁻⁷ · I₁ · I₂ · ℓ / d, ist die Kraft proportional zum Produkt der Ströme und umgekehrt proportional zum Abstand."),
+            w("F₂ / F₁ = {a} / {b} = {=a/b:2} ⇒ F₂ = {F1} · {=a/b:2} = {=F1*a/b:1} mN.", "F₂ / F₁ = {a} / {b} = {=a/b:2} ⇒ F₂ = {F1} · {=a/b:2} = {=F1*a/b:1} mN.", "F₂ / F₁ = {a} / {b} = {=a/b:2} ⇒ F₂ = {F1} · {=a/b:2} = {=F1*a/b:1} mN."),
+          ]),
+        },
+        { // k5 uzun tel + yakınındaki dikdörtgen çerçeve (aynı düzlem): net kuvvet
+          vars: { s: S, I1: "pick(s, 10, 20, 30, 20, 40)", I2: "pick(s, 5, 5, 10, 10, 5)", l: "pick(s, 20, 30, 20, 10, 50)", a: "pick(s, 10, 5, 10, 20, 10)", b: "pick(s, 30, 15, 40, 30, 30)", F: "0.2 * I1 * I2 * l * (1 / a - 1 / (a + b))", d1: "0.2 * I1 * I2 * l / a", d2: "0.2 * I1 * I2 * l * (1 / a + 1 / (a + b))", d3: "0.2 * I1 * I2 * l / (a + b)", d4: "F / 2" },
+          unit: "μN", decimals: 1,
+          where: [isInt("F", 1), ...dist(["F", "d1", "d2", "d3", "d4"], 1)],
+          answer: "F", distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const k = Math.min(150 / (v.a + v.b), 90 / v.l), s = f.svg(320, 170), xw = 70, xn = xw + v.a * k, xf = xn + v.b * k, y0 = 24, y1 = y0 + v.l * k;
+            s.add(f.line(xw, 10, xw, 160, "ln thick"), f.arrow(xw, 70, xw, 36, "acc"), f.text(xw - 12, 46, "I₁", { a: "end", size: 12 }), f.polyline([[xn, y0], [xf, y0], [xf, y1], [xn, y1], [xn, y0]], "ln"), f.arrow(xn, y1 - 6, xn, y0 + 6, "ln", 7), f.arrow(xf, y0 + 6, xf, y1 - 6, "ln", 7),
+              f.text((xn + xf) / 2, (y0 + y1) / 2, "I₂", { size: 12, halo: true }), f.dimH(xw, xn, y1 + 14, "a", true, true), f.dimH(xn, xf, y1 + 34, "b", true, true), f.dimV(xf + 14, y0, y1, "ℓ", false, true),
+              f.text(316, 30, "I₁ = " + f.$("I1") + " A", { a: "end", size: 11 }), f.text(316, 48, "I₂ = " + f.$("I2") + " A", { a: "end", size: 11 }), f.text(316, 100, "ℓ = " + f.$("l") + " cm", { a: "end", size: 11 }), f.text(316, 118, "a = " + f.$("a") + " cm", { a: "end", size: 11 }), f.text(316, 136, "b = " + f.$("b") + " cm", { a: "end", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Çok uzun düz bir telden I₁ = {I1} A akım geçmektedir. Telin bulunduğu düzlemde, tele paralel kenarı ℓ = {l} cm olan dikdörtgen bir tel çerçeve bulunmaktadır; çerçevenin tele yakın kenarı telden a = {a} cm, uzak kenarı a + b uzaklıktadır (b = {b} cm). Çerçeveden I₂ = {I2} A akım, yakın kenarda I₁ ile aynı yönde olacak biçimde geçmektedir. Çerçeveye etkiyen net manyetik kuvvet kaç μN'dur? (μ₀ = 4π·10⁻⁷ T·m/A; çerçevenin tele dik kenarlarındaki kuvvetler birbirini götürür.)",
+            "A very long straight wire carries a current of I₁ = {I1} A. In the plane of the wire lies a rectangular wire frame whose sides parallel to the wire have length ℓ = {l} cm; the near side of the frame is a = {a} cm from the wire and the far side is a + b away (b = {b} cm). A current I₂ = {I2} A flows in the frame, in the same direction as I₁ in the near side. What is the net magnetic force on the frame, in μN? (μ₀ = 4π·10⁻⁷ T·m/A; the forces on the sides perpendicular to the wire cancel.)",
+            "Ein sehr langer gerader Draht führt einen Strom von I₁ = {I1} A. In der Ebene des Drahts liegt ein rechteckiger Drahtrahmen, dessen zum Draht parallele Seiten die Länge ℓ = {l} cm haben; die nahe Seite des Rahmens ist a = {a} cm vom Draht entfernt, die ferne Seite a + b (b = {b} cm). Im Rahmen fließt ein Strom I₂ = {I2} A, in der nahen Seite in gleicher Richtung wie I₁. Wie groß ist die resultierende Magnetkraft auf den Rahmen, in μN? (μ₀ = 4π·10⁻⁷ T·m/A; die Kräfte auf die zum Draht senkrechten Seiten heben sich auf.)")),
+          steps: X((w) => [
+            w("Yakın kenar I₁ ile aynı yönlü: çekilir. F_y = 2·10⁻⁷ · I₁ · I₂ · ℓ / a = {=0.2*I1*I2*l/a:1} μN. Uzak kenarda akım ters yönlü: itilir. F_u = 2·10⁻⁷ · I₁ · I₂ · ℓ / (a + b) = {=0.2*I1*I2*l/(a+b):1} μN.", "The near side carries current in the same direction as I₁: it is attracted. F_n = 2·10⁻⁷ · I₁ · I₂ · ℓ / a = {=0.2*I1*I2*l/a:1} μN. In the far side the current is opposite: it is repelled. F_f = 2·10⁻⁷ · I₁ · I₂ · ℓ / (a + b) = {=0.2*I1*I2*l/(a+b):1} μN.", "Die nahe Seite führt Strom in gleicher Richtung wie I₁: Sie wird angezogen. F_n = 2·10⁻⁷ · I₁ · I₂ · ℓ / a = {=0.2*I1*I2*l/a:1} μN. In der fernen Seite ist der Strom entgegengesetzt: Sie wird abgestoßen. F_f = 2·10⁻⁷ · I₁ · I₂ · ℓ / (a + b) = {=0.2*I1*I2*l/(a+b):1} μN."),
+            w("İki kuvvet de telden çerçeveye doğru ya da tersine aynı doğrultudadır; yakın kenardaki daha büyük olduğundan net kuvvet F = {=0.2*I1*I2*l/a:1} − {=0.2*I1*I2*l/(a+b):1} = {=0.2*I1*I2*l*(1/a-1/(a+b)):1} μN (tele doğru).", "Both forces act along the same line (towards or away from the wire); the one on the near side is larger, so the net force is F = {=0.2*I1*I2*l/a:1} − {=0.2*I1*I2*l/(a+b):1} = {=0.2*I1*I2*l*(1/a-1/(a+b)):1} μN (towards the wire).", "Beide Kräfte wirken auf derselben Linie (zum Draht hin bzw. von ihm weg); die auf der nahen Seite ist größer, also ist die resultierende Kraft F = {=0.2*I1*I2*l/a:1} − {=0.2*I1*I2*l/(a+b):1} = {=0.2*I1*I2*l*(1/a-1/(a+b)):1} μN (zum Draht hin)."),
+          ]),
+        },
+      ],
+    });
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
 })();

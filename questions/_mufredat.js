@@ -701,6 +701,18 @@ QB.curriculum({
   "fiz11-atis-iki-gecis-ilk-hiz": 11,  // FİZ.11.1.3 atışlar
   "fiz11-atis-iki-gecis-yukseklik": 11,  // FİZ.11.1.3 atışlar
   "yazili-atis-iki-gecis": 11,  // FİZ.11.1.3 atışlar
+  "fiz11-atis-egik-ucus-suresi": 11,  // FİZ.11.1.3 atışlar (aile-22)
+  "fiz11-atis-strobo-aralik": 11,  // FİZ.11.1.3 atışlar (aile-22)
+  "fiz11-atis-es-zamanli-uzaklik": 11,  // FİZ.11.1.3 atışlar (aile-22)
+  "fiz11-momentum-geri-tepme-kolay": 12,  // FİZ.12.1.4 momentumun korunumu: durgun sistemin ayrılması (aile-22)
+  "fiz11-momentum-pt-egim-kolay": 12,  // FİZ.12.1.3 itme–momentum: p–t grafiğinin eğimi net kuvvet (aile-22)
+  "fiz11-momentum-oran-kolay": 12,  // FİZ.12.1.3 momentum p = m·v, iki cismin oranı (aile-22)
+  "fiz11-momentum-uc-parca-zor": 12,  // FİZ.12.1.4 momentumun korunumu, iki boyutta parçalanma (aile-22)
+  "fiz11-momentum-carpisma-kayma-zor": 12,  // FİZ.12.1.4 çarpışmada korunum + sürtünmeli kayma (aile-22)
+  "fiz11-momentum-ardisik-zor": 12,  // FİZ.12.1.4 ardışık etkileşimlerde korunum (aile-22)
+  "fiz11-vektor-kosinus-orta": 9,  // FİZ.9.2.4 bileşke vektör, aralarında açı olan iki vektör (aile-22)
+  "fiz11-vektor-izgara-bileske-orta": 9,  // FİZ.9.2.4 bileşke vektör, bileşenlerle (aile-22)
+  "fiz11-vektor-hiz-degisim-orta": 9,  // FİZ.9.2.4 vektör farkı: hız değişimi (aile-22)
   "fiz11-atis-hiz-yonu-tan": 11,  // FİZ.11.1.3 atışlar
   "yazili-atis-hiz-yonu": 11,  // FİZ.11.1.3 atışlar
   // --- questions/fizik-elektrostatik-aile11.js (iskelet) ---
@@ -820,4 +832,148 @@ QB.curriculum({
   // --- questions/fizik-aile18-tork-merdiven.js (iskelet) ---
   "fiz11-tork-merdiven-orta": 12,  // --maarif elle verildi (2026-12-07)
   "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07)
+  // --- aile-21 (K14 p18, #27): 10. sınıf hareket ---
+  "fiz10-hareket-ortalama-surat-kolay": 10,  // FİZ.10.1.1 sabit hızlı hareket
+  "fiz10-hareket-ortalama-ters-orta": 10,  // FİZ.10.1.1 sabit hızlı hareket
+  "fiz10-hareket-vt-egim-kolay": 10,  // FİZ.10.1.3 hız–zaman grafiğinin eğimi
+  "fiz10-hareket-vt-egim-ters-orta": 10,  // FİZ.10.1.3 hız–zaman grafiğinin eğimi
+  "fiz10-hareket-isaretli-hiz-kolay": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "fiz10-hareket-donus-ani-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  // --- aile-21 (K14 p18, #27): 10. sınıf kaldırma orta ---
+  "fiz10-kaldirma-terazi-ters-orta": 9,  // FİZ.9.3.5 kaldırma kuvvetinin terazi okumasına yansıması (ters)
+  "fiz10-kaldirma-tasirma-ters-orta": 9,  // FİZ.9.3.5 taşan sıvı ve kaldırma kuvveti (ters)
+  "fiz10-kaldirma-seviye-ters-orta": 9,  // FİZ.9.3.5 yer değiştiren sıvı hacmi ve kaptaki seviye (ters)
+  "fiz10-manyetizma-iki-tel-net-kolay": 11,      // FİZ.11.2.5 iki düz telin bileşke manyetik alanı
+  "fiz10-manyetizma-tel-oran-kolay": 11,         // FİZ.11.2.5 düz telde B ∝ I / r (oran)
+  "fiz10-manyetizma-bobin-oran-kolay": 11,       // FİZ.11.2.6 bobin içinde B = μ₀·N·I / L (oran)
+  "fiz9-kuvvet-hiz-degisim-orta": 11,     // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-birlesik-kutle-orta": 11,  // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-sabit-hiz-orta": 11,       // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-ust-uste-blok-zor": 11,    // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-iki-deney-zor": 11,        // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-ip-kopma-zor": 11,         // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-basinc-sivi-fark-orta": 9,       // FİZ.9.3.2 sıvı basıncı: iki nokta arasındaki fark
+  "fiz9-basinc-seviye-artis-orta": 9,    // FİZ.9.3.2 sıvı basıncı: eklenen hacim ve seviye artışı
+  "fiz9-basinc-mutlak-orta": 9,          // FİZ.9.3.2 / 9.3.3 açık hava basıncı ve sıvı basıncı
+  "fiz10-elektrik-yuk-akim-kolay": 10,     // FİZ.10.3.1 elektrik akımı, yük ve süre
+  "fiz10-elektrik-tel-direnc-kolay": 10,   // FİZ.10.3.2 iletkenin direnci (boy, kesit, özdirenç)
+  "fiz10-elektrik-esdeger-kolay": 10,      // FİZ.10.3.3 seri/paralel bağlamada eşdeğer direnç
+  "fiz10-basinc-manometre-zor": 9,          // FİZ.9.3.4 açık hava basıncı, manometre (sınıf alanı 10 = TYT bankası)
+  "fiz10-basinc-akis-debi-zor": 9,          // FİZ.9.3.7 akışkanlarda süreklilik
+  "fiz10-basinc-sutun-barometre-zor": 9,    // FİZ.9.3.4 Torricelli deneyi ve sıvı sütunu
+  "fiz11-kuvvet-bileske-ivme-kolay": 11,  // FİZ.11.1.4–5 bileşke kuvvet ve Newton'un ikinci yasası
+  "fiz11-kuvvet-grafik-newton-kolay": 11,  // FİZ.11.1.4–5 F–a ve v–t grafiklerinden kütle, net kuvvet, μ
+  "fiz11-kuvvet-masa-makara-kolay": 11,  // FİZ.11.1.4–7 masa üstünde blok ve makaradan sarkan cisim
+  "fiz9-madde-oyuk-cisim-kolay": 0,  // Oyuk cisimde özkütle ve hacim: Maarif fizik programında yok (TYT)
+  "fiz9-madde-dayaniklilik-oran-kolay": 0,  // Dayanıklılık (kesit/hacim): Maarif fizik programında yok (TYT)
+  "fiz9-madde-esit-kutle-hacim-kolay": 0,  // Aynı kütle/hacimde özkütle karşılaştırması: Maarif fizik programında yok (TYT)
+  "fiz10-kaldirma-net-kuvvet-kolay": 9,  // FİZ.9.3.6 kaldırma kuvveti: sıvıda bırakılan cismin net kuvveti
+  "fiz10-kaldirma-sivi-karsilastirma-kolay": 9,  // FİZ.9.3.6 yüzen cisimle sıvı özkütlesi karşılaştırma
+  "fiz10-kaldirma-ip-gerilme-kolay": 9,  // FİZ.9.3.6 kaldırma kuvveti ve ip gerilmesi
+  "fiz9-vektor-yol-yer-degistirme-kolay": 9,  // FİZ.9.2.6 alınan yol ve yer değiştirme
+  "fiz9-vektor-bilesen-toplam-kolay": 9,  // FİZ.9.2.4 bileşenleri verilen vektörlerin toplamı
+  "fiz9-vektor-bileske-sinir-kolay": 9,  // FİZ.9.2.4 bileşkenin en büyük ve en küçük değeri
+  "fiz9-vektor-cokgen-toplam-zor": 9,  // FİZ.9.2.4 çokgen üzerinde vektör toplamı
+  "fiz9-vektor-dogrultu-sart-zor": 9,  // FİZ.9.2.4 bileşenlere ayırma, bileşkenin doğrultusu
+  "fiz9-vektor-hiz-degisim-zor": 9,  // FİZ.9.2.5 vektörlerin farkı (hız değişimi)
+  "fiz11-hareket-yavaslama-kolay": 10,  // FİZ.10.1.3 düzgün yavaşlayan hareket
+  "fiz11-hareket-serbest-dusme-sure-kolay": 11,  // serbest düşme (11. sınıf atışlar ünitesi)
+  "fiz11-hareket-at-grafik-kolay": 10,  // FİZ.10.1.3 ivme–zaman grafiği
+  "fiz10-basinc-hidrolik-kolay": 9,  // FİZ.9.3.3 Pascal ilkesi, hidrolik sistemler
+  "fiz10-basinc-sivi-kuvvet-kolay": 9,  // FİZ.9.3.2 sıvı basıncı ve yüzeye etki eden kuvvet
+  "fiz10-basinc-birim-sutun-kolay": 9,  // FİZ.9.3.4 basınç birimleri, barometre sütunları
+  "fiz9-basinc-kademeli-kap-zor": 9,     // FİZ.9.3.2 sıvı basıncı (kap biçimi, taban kuvveti)
+  "fiz9-basinc-u-boru-seviye-zor": 9,    // FİZ.9.3.2 sıvı basıncı (U borusu, seviye değişimi)
+  "fiz9-basinc-birlesik-musluk-zor": 9,  // FİZ.9.3.2 sıvı basıncı (birleşik kaplar)
+  "fiz9-kuvvet-denge-bilinmeyen-kolay": 11,   // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-tepki-yuzey-kolay": 11,        // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-statik-surtunme-kolay": 11,    // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
+  "fiz11-enerji-makara-iki-cisim-zor": 11,     // FİZ.11.1.10 enerji korunumu
+  "fiz11-enerji-egik-cikis-donus-zor": 11,     // FİZ.11.1.10 enerji korunumu ve sürtünme
+  "fiz11-enerji-zincir-masa-zor": 11,          // FİZ.11.1.10 enerji korunumu
+  "fiz10-hareket-ardisik-aralik-zor": 10,      // FİZ.10.1.3
+  "fiz10-hareket-durak-arasi-en-kisa-zor": 10, // FİZ.10.1.3
+  "fiz10-hareket-orta-nokta-hiz-zor": 10,      // FİZ.10.1.3
+  "fiz10-elektrik-en-buyuk-guc-zor": 10,       // FİZ.10.3.5
+  "fiz10-elektrik-kisa-devre-zor": 10,         // FİZ.10.3.4 / 10.3.5
+  "fiz10-elektrik-kopru-dengesi-zor": 10,      // FİZ.10.3.4
+  "fiz9-kaldirma-yuzmeye-baslama-zor": 9,      // FİZ.9.3.6
+  "fiz9-kaldirma-iki-maddeli-cisim-zor": 9,    // FİZ.9.3.6
+  "fiz9-kaldirma-taban-tepki-zor": 9,          // FİZ.9.3.6
+  // --- questions/fizik-elektrostatik-aile27.js (iskelet) ---
+  "fiz11-elektrostatik-levha-hiz-orta": 0,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-elektrostatik-levha-iki-bolge-zor": 0,
+  "fiz11-elektrostatik-pot-enerji-orta": 0,        // potansiyel enerji programda yok (AYT)
+  "fiz11-elektrostatik-sigac-esdeger-orta": 0,      // sığaç programda yok (AYT)
+  "fiz11-elektrostatik-sigac-yuk-paylasim-zor": 0, // sığaç programda yok (AYT)
+  "fiz11-elektrostatik-pot-enerji-serbest-zor": 0, // potansiyel enerji programda yok (AYT)  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-hareket-kavram.js (aile-19) ---
+  "fiz9-hareket-esit-yol-ortalama-surat-zor": 9,  // FİZ.9.2.6 ortalama sürat
+  // --- questions/fizik-hareket-kavram.js (aile-19) ---
+  "fiz9-hareket-dik-rota-ortalama-hiz-zor": 9,  // FİZ.9.2.6 yer değiştirme, ortalama hız
+  // --- questions/fizik-hareket-kavram.js (aile-19) ---
+  "fiz9-hareket-etap-ortalama-surat-zor": 9,  // FİZ.9.2.6 ortalama sürat (etaplı)
+  // --- questions/fizik-basinc-gel.js (iskelet) ---
+  "fiz9-basinc-sivi-dogrudan-kolay": 9,  // FİZ.9.3.2 durgun sıvılarda basınç
+  "fiz9-basinc-acik-hava-torricelli-kolay": 9,  // FİZ.9.3.4 açık hava basıncı
+  "fiz9-basinc-pascal-hidrolik-kolay": 9,  // FİZ.9.3.3 sıvılarda basıncın kullanıldığı hidrolik sistemler (Pascal)
+  // --- questions/fizik-optik-gel2.js (iskelet) ---
+  "fiz10-optik-duzlem-ayna-uzaklik-kolay": 11,  // FİZ.11.3.2 düzlem aynalar (sınıf alanı 10 = TYT bankası)
+  "fiz10-optik-mercek-formul-kolay": 11,  // FİZ.11.3.10 mercekte görüntü (sınıf alanı 10 = TYT bankası)
+  "fiz10-optik-kirilma-indisi-kolay": 11,  // FİZ.11.3.5/11.3.6 saydam ortamda ışık, görünür derinlik (sınıf alanı 10 = TYT bankası)
+  // --- questions/fizik-manyetizma-tyt-gel.js (iskelet) ---
+  "fiz10-manyetizma-tel-denge-zor": 11,  // FİZ.11.2.8 akımlı tele etkiyen kuvvet (sınıf alanı 10 = TYT bankası)
+  "fiz10-manyetizma-halka-merkez-zor": 11,  // FİZ.11.2.6 akım makarasının merkez alanı (sınıf alanı 10 = TYT bankası)
+  "fiz10-manyetizma-iki-tel-kuvvet-zor": 11,  // FİZ.11.2.5/11.2.8 paralel akımlı teller arası kuvvet (sınıf alanı 10 = TYT bankası)
+  // --- aile-20 (#23) ---
+  "fiz11-vektor-yol-yer-degistirme-2b": 9,  // FİZ.9.2.4 vektörlerin toplanması
+  "fiz11-vektor-dik-kuvvet-ivme": 11,  // FİZ.11.1.4 Newton yasaları + vektör toplama
+  "fiz11-manyetizma-manyetik-aki": 11,  // FİZ.11.2.10 manyetik akıya etki eden etmenler
+  "fiz11-manyetizma-hareketli-iletken-emk": 11,  // FİZ.11.2.11 indüksiyon gerilimi
+  "fiz11-manyetizma-faraday-ortalama-emk": 11,  // FİZ.11.2.11 indüksiyon gerilimi
+  "fiz11-vektor-aci-kuvvet-yer-degistirme": 11,  // FİZ.11.1.4 Newton yasaları + vektör toplama
+  "fiz11-vektor-ortalama-hiz-vektoru": 9,  // FİZ.9.2.6 hareketin temel kavramları (yer değiştirme, hız)
+  "fiz11-vektor-dorduncu-kuvvet-denge": 11,  // FİZ.11.1.5 serbest cisim diyagramı, denge
+  "fiz10-dalga-iki-ip-gecis-suresi": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler
+  "fiz10-dalga-legen-kirilma-sure": 10,  // FİZ.10.4.5 su dalgalarında kırılma
+  "fiz10-dalga-tepe-sayimi-hiz": 10,  // FİZ.10.4.2 dalgaların temel kavramları
+  "fiz11-bagil-hiz-dik-yonler": 0,  // bağıl hız: Maarif programında yok (fiz11-bagil-hiz gibi)
+  // --- questions/fizik-p31.js (K14 parti 21) ---
+  "fiz10-manyetizma-duz-tel-ters-orta": 11,  // FİZ.11.2.5 düz telin manyetik alanı (ters soru)
+  "fiz10-manyetizma-bobin-ters-orta": 11,  // FİZ.11.2.6 akım makarasının alanı (ters soru)
+  "fiz10-manyetizma-tel-kuvvet-ters-orta": 11,  // FİZ.11.2.8 manyetik alanda tele etki eden kuvvet (ters soru)
+  "fiz10-elektrostatik-yuk-kuantumu-kolay": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-yuk-korunumu-kolay": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-ozdes-kure-ortak-kolay": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz9-isi-ozisi-q-kolay": 9,  // FİZ.9.4.2 ısı, öz ısı, ısı sığası ve sıcaklık farkı
+  "fiz9-isi-hal-degisimi-q-kolay": 9,  // FİZ.9.4.3 hâl değiştirme ısısı
+  "fiz9-isi-sicaklik-olcegi-kolay": 9,  // FİZ.9.4.1 sıcaklık ölçekleri (ısı ve sıcaklık)
+  "fiz9-hareket-sabit-surat-kolay": 9,  // FİZ.9.2.6 sürat, yol, süre (sabit sürat)
+  "fiz9-hareket-konum-zaman-grafik-kolay": 9,  // FİZ.9.2.6 konum–zaman grafiği ve sürat
+  "fiz9-hareket-konum-tablo-kolay": 9,  // FİZ.9.2.6 konum–zaman tablosu ve sürat
+  // --- questions/fizik-p32.js (K14 parti 22, #32) ---
+  "fiz11-coulomb-oran-kolay": 11,  // FİZ.11.2.1 Coulomb yasası
+  "fiz11-coulomb-temas-kolay": 11,  // FİZ.11.2.1 Coulomb yasası
+  "fiz11-coulomb-uc-yuk-kolay": 11,  // FİZ.11.2.1 Coulomb yasası
+  "fiz11-enerji-guc-kolay": 10,  // FİZ.10.2.2 iş, enerji ve güç
+  "fiz11-enerji-verim-kolay": 12,  // FİZ.12.2.6 mekanik sistemlerin verimi
+  "fiz11-enerji-yay-grafik-kolay": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.10.2.1 kuvvet–yer değiştirme grafiği
+  "fiz11-tork-acili-kuvvet-kolay": 12,  // FİZ.12.1.1 torkun matematiksel modeli
+  "fiz11-tork-net-kolay": 12,  // FİZ.12.1.1 net tork
+  "fiz11-tork-kuvvet-cifti-kolay": 12,  // FİZ.12.1.1 kuvvet çiftinin torku
+  "fiz11-elektrikalan-oran-kolay": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-dik-bilesen-kolay": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-test-yuku-kolay": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz12-atom-yari-omur-kolay": 0,  // Yarı ömür Maarif 12.sınıfta yok (AYT; aile açık uçlusuyla aynı)
+  "fiz12-atom-yari-omur-zor": 0,  // Yarı ömür Maarif 12.sınıfta yok (AYT; aile açık uçlusuyla aynı)
+  "fiz12-atom-hidrojen-bohr-kolay": 12,  // FİZ.12.4.7 Bohr atom modeli
+  "fiz12-atom-hidrojen-bohr-zor": 12,  // FİZ.12.4.7 Bohr atom modeli
+  "fiz12-atom-nukleer-enerji-kolay": 12,  // FİZ.12.4.8 Nükleer enerji / tepkimeler
+  "fiz12-atom-nukleer-enerji-zor": 12,  // FİZ.12.4.8 Nükleer enerji / tepkimeler
+  "fiz12-momentum-itisme-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-itisme-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-yapisma-hareketli-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
 });
