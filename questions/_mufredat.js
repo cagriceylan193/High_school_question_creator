@@ -1173,4 +1173,6 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- aile44 ---
+  "yazili-kaldirma-ipli-batik-gerilme": 9,  // FİZ.9.3.5 kaldırma kuvveti, ipli batık cisim
 });
