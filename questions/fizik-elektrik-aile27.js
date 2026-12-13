@@ -11,9 +11,9 @@
 
   // Üreteç (E, r) ve üstte dış direnç(ler)den oluşan tek halkalı devre. o.ust: [[etiket, tür]] (tür: "R" | "reo" | "lamba")
   const halka = (f, v, o) => {
-    const s = f.svg(330, 200), L = 50, Rt = 280, yt = 50, yb = 160;
+    const s = f.svg(330, 212), L = 50, Rt = 280, yt = 50, yb = 160;
     s.add(f.line(L, yt, L, yb), f.line(Rt, yt, Rt, yb), f.line(L, yb, 130, yb), f.battery(130, yb, 200, yb, ""), f.line(200, yb, Rt, yb),
-      f.rect(90, yb + 12, 150, 22, "thin", 4), f.text(165, yb + 27, o.ur || "E, r", { size: 12 }));
+      f.rect(90, yb + 22, 150, 22, "thin", 4), f.text(165, yb + 34, o.ur || "E, r", { size: 12 }));
     if (o.reo) s.add(f.resistor(L, yt, Rt, yt, ""), f.arrow(140, yt + 18, 190, yt - 18, "ln", 7), f.text(165, yt - 22, o.reo, { halo: true }));
     else s.add(f.resistor(L, yt, Rt, yt, o.R || "R"));
     if (o.not) o.not.forEach((t, i) => s.add(f.text(165, 92 + 20 * i, t, { halo: true })));
@@ -97,7 +97,7 @@
     s.add(f.line(L, yt, L, yb), f.line(Rt, yt, Rt, yb), f.line(L, yb, 135, yb), f.battery(135, yb, 205, yb, ""), f.line(205, yb, Rt, yb), f.text(170, yb + 30, o.ur, { size: 12 }));
     if (o.lamba) s.add(f.line(L, yt, 87, yt), f.ampul(100, yt, 13), f.line(113, yt, 170, yt), f.ampul(220, yt, 13), f.line(170, yt, 207, yt), f.line(233, yt, Rt, yt), f.text(100, yt + 32, o.e1), f.text(220, yt + 32, o.e2));
     else s.add(f.resistor(L, yt, 170, yt, o.e1), f.resistor(170, yt, Rt, yt, o.e2));
-    s.add(f.line(170, yt, 170, 24), f.line(Rt, yt, Rt, 24), f.line(170, 24, 200, 24), (o.kapali ? f.switchClosed(200, 24, 260, "") : f.switchOpen(200, 24, 260, "")), f.line(260, 24, Rt, 24), f.text(230, 14, "S", { cls: "b" }));
+    s.add(f.line(170, yt, 170, 24), f.line(Rt, yt, Rt, 24), f.line(170, 24, 200, 24), (o.kapali ? f.switchClosed(200, 24, 260, "") : f.switchOpen(200, 24, 260, "")), f.line(260, 24, Rt, 24), f.text(220, 8, "S", { cls: "b" }));
     if (o.not) s.add(f.text(170, 128, o.not, { halo: true }));
     return s;
   };
@@ -128,10 +128,10 @@
         distractors: ["E / R", "2 * E / (3 * R)", "E / (2 * R)", "E / (6 * R)"],
         figure: (v, f) => {
           const s = f.svg(340, 230), L = 40, Rt = 300, yt = 60, yb = 190;
-          s.add(f.line(L, yt, L, yb), f.line(Rt, yt, Rt, yb), f.line(L, yb, 135, yb), f.battery(135, yb, 205, yb, ""), f.line(205, yb, Rt, yb), f.text(170, yb + 30, "E = " + f.n(v.E) + " V", { size: 12 }),
+          s.add(f.line(L, yt, L, yb), f.line(Rt, yt, Rt, yb), f.line(L, yb, 59, yb), f.line(81, yb, 135, yb), f.battery(135, yb, 205, yb, ""), f.line(205, yb, Rt, yb), f.text(170, yb + 30, "E = " + f.n(v.E) + " V", { size: 12 }),
             f.line(L, yt, 85, yt), f.ampul(100, yt, 13), f.text(100, yt - 22, "L_1"), f.line(113, yt, 170, yt),
             f.line(170, yt, 170, 120), f.line(170, yt, 240, yt), f.ampul(255, yt, 13), f.text(255, yt - 22, "L_2"), f.line(268, yt, Rt, yt),
-            f.line(170, 120, 240, 120), f.ampul(255, 120, 13), f.text(255, 102, "L_3"), f.line(268, 120, Rt, 120),
+            f.line(170, 120, 240, 120), f.ampul(255, 120, 13), f.text(255, 96, "L_3"), f.line(268, 120, Rt, 120),
             f.line(170, 120, 170, 150), f.line(170, 150, 200, 150), f.switchOpen(200, 150, 260, ""), f.line(260, 150, Rt, 150), f.text(230, 170, "S", { cls: "b" }), met(f, 70, yb, "A"));
           return s;
         },
@@ -177,7 +177,7 @@
         distractors: ["144 / Rk", "144 / (r + Rk)", "144 * r / ((r + Rk) * (r + Rk))", "12 / (r + Rk)"],
         figure: (v, f) => {
           const s = f.svg(330, 190);
-          s.add(f.rect(80, 90, 170, 80, "obj", 6), f.rect(110, 74, 24, 16, "obj", 2), f.rect(196, 74, 24, 16, "obj", 2), f.text(122, 66, "+", { cls: "b" }), f.text(208, 66, "−", { cls: "b" }),
+          s.add(f.rect(80, 90, 170, 80, "obj", 6), f.rect(110, 74, 24, 16, "obj", 2), f.rect(196, 74, 24, 16, "obj", 2), f.text(122, 104, "+", { cls: "b" }), f.text(208, 104, "−", { cls: "b" }),
             f.rect(104, 56, 122, 10, "thick", 3), f.text(165, 40, FC(f, "anahtar: ", "spanner: ", "Schlüssel: ") + f.n(v.Rk) + " Ω", { halo: true }),
             f.text(165, 128, "E = 12 V", { cls: "b" }), f.text(165, 150, "r = " + f.n(v.r) + " Ω", {}), f.text(300, 130, "P = ?", { a: "end", halo: true }));
           return s;
@@ -197,7 +197,7 @@
     const s = f.svg(360, 272), xl = 80, xr = 260, yt = 56, ym = 146, yb = 236;
     s.add(f.line(xl, yt, xr, yt), f.line(xl, yb, xr, yb), f.resistor(xl, yt, xl, ym, o.r1), f.resistor(xl, ym, xl, yb, o.r2), f.resistor(xr, yt, xr, ym, o.r3), f.resistor(xr, ym, xr, yb, o.r4),
       f.line(170, yt, 170, 20), f.line(170, 20, 130, 20), f.battery(60, 20, 130, 20, ""), f.line(60, 20, 16, 20), f.line(16, 20, 16, 260), f.line(16, 260, 170, 260), f.line(170, 260, 170, yb),
-      f.text(95, 46, o.ur || "E", { size: 12, halo: true }), f.dot(xl, ym, 3), f.dot(xr, ym, 3), f.text(xl - 12, ym + 4, "C", { a: "end", cls: "b" }), f.text(xr - 12, ym + 4, "D", { a: "end", cls: "b" }));
+      f.text(95, 46, o.ur || "E", { size: 12, halo: true }), f.dot(xl, ym, 3), f.dot(xr, ym, 3), f.text(xl - 16, ym, "C", { a: "end", cls: "b" }), f.text(xr + 16, ym, "D", { a: "start", cls: "b" }));
     if (o.orta === "R") s.add(f.resistor(xl, ym, xr, ym, o.r5));
     else s.add(f.line(xl, ym, 158, ym), met(f, 170, ym, o.orta || "A"), f.line(182, ym, xr, ym), f.text(170, ym + 26, o.okuma || "0", { halo: true }));
     return s;
@@ -209,7 +209,7 @@
       f.line(170, yu, 170, 86), met(f, 170, 98, "G"), f.line(170, 110, x, yw - 10), f.poly([[x, yw - 2], [x - 5, yw - 12], [x + 5, yw - 12]], "obj"),
       f.line(x1, yw, x1, 196), f.line(x1, 196, 135, 196), f.battery(135, 196, 205, 196, ""), f.line(205, 196, x2, 196), f.line(x2, 196, x2, yw));
     for (let k = 0; k <= 10; k++) { const xx = x1 + (x2 - x1) * k / 10; s.add(f.line(xx, yw + 4, xx, yw + 10, "thin")); }
-    s.add(f.text(x1, yw + 24, "0", { cls: "mut" }), f.text(x2, yw + 24, "100 cm", { cls: "mut" }), f.text(x, yw - 24 > 120 ? yw - 24 : 128, o.xet, { halo: true }));
+    s.add(f.text(x1 + 12, yw + 24, "0", { cls: "mut" }), f.text(x2 - 28, yw + 24, "100 cm", { cls: "mut" }), f.text(x, yw - 24 > 120 ? yw - 24 : 128, o.xet, { halo: true }));
     return s;
   };
 

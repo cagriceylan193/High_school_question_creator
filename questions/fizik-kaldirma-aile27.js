@@ -17,7 +17,7 @@
     s.add(f.polyline([[x, y], [x, yb], [x + w, yb], [x + w, y]], "ln thick"));
     const bx = x + (w - o.bw) / 2 + (o.dx || 0);
     s.add(f.rect(bx, yb - o.bh - (o.lift || 0), o.bw, o.bh, "obj"));
-    if (o.yuk) s.add(f.rect(bx + o.bw / 2 - 12, yb - o.bh - 14 - (o.lift || 0), 24, 14, "obj", 2), f.text(bx + o.bw / 2, yb - o.bh - 20 - (o.lift || 0), o.yuk, { halo: true }));
+    if (o.yuk) s.add(f.rect(bx + o.bw / 2 - 12, yb - o.bh - 14 - (o.lift || 0), 24, 14, "obj", 2), f.text(bx + o.bw / 2, yb - o.bh - 27 - (o.lift || 0), o.yuk, { halo: true }));
     if (o.H) s.add(f.dashed(bx + o.bw, yb - o.bh - (o.lift || 0), x + w + 14, yb - o.bh - (o.lift || 0)), f.dimV(x + w + 14, yb - o.bh - (o.lift || 0), yb - (o.lift || 0), o.H));
     if (o.h) s.add(f.dimV(x - 10, yb - o.hs, yb, o.h, true));
     if (o.musluk) s.add(f.line(x + 20, 12, x + 20, 22, "thick"), f.line(x + 6, 12, x + 20, 12, "thick"), f.dashed(x + 20, 24, x + 20, yb - (o.hs || 0)));
@@ -161,7 +161,7 @@
         answer: "mcu",
         distractors: ["mal", "M / 2", "M - V", "9 * V"],
         figure: (v, f) => {
-          const s = kapBlok(f, { hs: 150, bw: 44, bh: 36, sag: ["M = " + f.n(v.M) + " g", FC(f, "taşan: ", "overflow: ", "übergelaufen: ") + f.n(v.V) + " cm³", "m_bakır = ?"] });
+          const s = kapBlok(f, { hs: 150, bw: 44, bh: 36, sag: ["M = " + f.n(v.M) + " g", FC(f, "taşan: ", "overflow: ", "Überlauf: ") + f.n(v.V) + " cm³", FC(f, "m_{bakır} = ?", "m_{Cu} = ?", "m_{Cu} = ?")] });
           s.add(f.line(250, 60, 286, 60, "thick"), f.rect(286, 150, 46, 60, "liq"), f.polyline([[286, 120], [286, 210], [332, 210], [332, 120]], "ln"), f.text(309, 228, FC(f, "bakır 9, alüm. 3", "copper 9, alum. 3", "Kupfer 9, Alu 3"), { cls: "mut" }));
           return s;
         },
