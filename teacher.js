@@ -295,6 +295,12 @@
     // Son sayfada düğme kaybolur; odak boşa düşmesin, yeni ilk karta geçsin
     if (first && $("pvMore").hidden) first.focus();
   });
+  // Masaüstünde eski davranış korunur: liste kaydırdıkça kendiliğinden uzar (düğme klavye/yedek yol)
+  if ("IntersectionObserver" in window) {
+    const near = () => { const b = $("pvMore"); return !b.hidden && !$("panel-preview").hidden && b.getBoundingClientRect().top < innerHeight + 800; };
+    const grow = () => { if (!near()) return; appendCards(PAGE); setTimeout(grow, 50); };
+    new IntersectionObserver((ents) => { if (ents.some((e) => e.isIntersecting)) grow(); }, { rootMargin: "800px 0px" }).observe($("pvMore"));
+  }
   for (const id of ["pvGrade", "pvTopic", "pvLevel"]) $(id).addEventListener("change", () => {
     if (id === "pvGrade") renderPreviewFilters();
     renderPreview(false);
