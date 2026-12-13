@@ -20,7 +20,7 @@
           f.line(cx - 18, 8, cx - 18, cy - 18, "thin"), f.line(cx + 18, 8, cx + 18, cy - 18, "thin"), f.line(cx - 18, cy + 18, cx - 18, 212, "thin"), f.line(cx + 18, cy + 18, cx + 18, 212, "thin"),
           f.rect(36, cy - 8, 36, 16, "obj", 3), f.arrow(76, cy, 122, cy, "acc", 8), f.text(54, cy + 32, "m_1 = " + f.n(v.m1) + " kg", { halo: true, size: 12 }), f.text(96, cy - 30, "v_1 = " + f.n(v.v1) + " m/s", { halo: true, size: 12 }),
           f.rect(cx - 9, 164, 18, 40, "obj", 3), f.arrow(cx, 160, cx, 128, "acc", 8), f.text(cx + 26, 190, "m_2 = " + f.n(v.m2) + " kg", { a: "start", halo: true, size: 12 }), f.text(cx + 26, 146, "v_2 = " + f.n(v.v2) + " m/s", { a: "start", halo: true, size: 12 }),
-          f.text(70, 36, "p_{top} = ?", { halo: true }), pusula(f, 296, 34));
+          f.text(70, 36, FC(f, "p_{top}", "p_{tot}", "p_{ges}") + " = ?", { halo: true }), pusula(f, 296, 34));
         return s;
       },
       2: (v, f) => { // buz pistinde karşılıklı kayan iki patenci (yandan)
@@ -29,7 +29,7 @@
           f.arrow(92, 72, 136, 72, "acc", 8), f.arrow(248, 72, 204, 72, "acc", 8),
           f.text(70, 30, "m_1 = " + f.n(v.m1) + " kg", { halo: true }), f.text(114, 56, "v_1 = " + f.n(v.v1) + " m/s", { halo: true, size: 12 }),
           f.text(270, 30, "m_2 = " + f.n(v.m2) + " kg", { halo: true }), f.text(226, 56, "v_2 = " + f.n(v.v2) + " m/s", { halo: true, size: 12 }),
-          f.text(170, 104, "p_{top} = ?", { halo: true }));
+          f.text(170, 104, FC(f, "p_{top}", "p_{tot}", "p_{ges}") + " = ?", { halo: true }));
         return s;
       },
       3: (v, f) => { // masada aynı yönde yuvarlanan iki bilye (yandan)
@@ -39,14 +39,14 @@
           { x: 230, tur: "ball", r: 6 + v.m2 / 10, v: "v_2 = " + f.n(v.v2) + " m/s", yon: 1 }] }),
           f.line(34, yz + 8, 34, 146), f.line(306, yz + 8, 306, 146),
           f.text(90, 116, "m_1 = " + f.n(v.m1) + " g", { halo: true, size: 12 }), f.text(230, 116, "m_2 = " + f.n(v.m2) + " g", { halo: true, size: 12 }),
-          f.text(160, 18, "p_{top} = ?", { halo: true }));
+          f.text(160, 18, FC(f, "p_{top}", "p_{tot}", "p_{ges}") + " = ?", { halo: true }));
         return s;
       },
       4: (v, f) => { // aynı yükseklikte uçan iki dron (üstten); toplam momentum ölçülmüş
         const s = f.svg(340, 220);
         s.add(dronUst(f, 70, 110), f.arrow(90, 110, 140, 110, "acc", 8), f.text(70, 140, "m_A = " + f.n(v.m1) + " kg", { halo: true, size: 12 }), f.text(118, 94, "v_A = " + f.n(v.v1) + " m/s", { halo: true, size: 12 }),
           dronUst(f, 210, 180), f.arrow(210, 160, 210, 112, "acc", 8), f.text(232, 186, "m_B = " + f.n(v.m2) + " kg", { a: "start", halo: true, size: 12 }), f.text(222, 134, "v_B = ?", { a: "start", halo: true, size: 12 }),
-          f.text(140, 30, "p_{top} = " + f.n(v.P) + " kg·m/s", { halo: true }), pusula(f, 296, 34),
+          f.text(140, 30, FC(f, "p_{top}", "p_{tot}", "p_{ges}") + " = " + f.n(v.P) + " kg·m/s", { halo: true }), pusula(f, 296, 34),
           f.text(170, 212, FC(f, "(üstten görünüş)", "(top view)", "(Draufsicht)"), { cls: "mut", size: 11 }));
         return s;
       },
@@ -55,7 +55,7 @@
         s.add(f.zemin("cimen", 10, 330, yz), f.nesne("robot", 50, yz - 42, 46, 42, ""), f.arrow(102, 104, 148, 104, "acc", 8),
           f.circle(252, yz - 9, 9, "obj"), f.arrow(264, 104, 218, 104, "acc", 8),
           f.text(73, 74, "m = " + f.n(v.mr) + " kg", { halo: true, size: 12 }), f.text(125, 88, "v = " + f.n(v.vr) + " m/s", { halo: true, size: 12 }),
-          f.text(252, 74, f.n(0.45) + " kg", { halo: true, size: 12 }), f.text(241, 88, "v_{top} = ?", { halo: true, size: 12 }),
+          f.text(252, 74, f.n(0.45) + " kg", { halo: true, size: 12 }), f.text(241, 88, FC(f, "v_{top}", "v_{ball}", "v_{Ball}") + " = ?", { halo: true, size: 12 }),
           f.text(170, 24, FC(f, "toplam: p = ", "total: p = ", "gesamt: p = ") + f.n(v.P) + FC(f, " kg·m/s (sağa)", " kg·m/s (to the right)", " kg·m/s (nach rechts)"), { halo: true, size: 12 }),
           f.text(170, 156, FC(f, "robot futbolu", "robot football", "Roboterfußball"), { cls: "mut", size: 11 }));
         return s;
