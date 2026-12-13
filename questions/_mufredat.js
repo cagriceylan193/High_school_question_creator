@@ -1054,6 +1054,19 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  // --- aile39-12 (#74) ---
+  "fiz12-atom-iyonlasma-kolay": 12,  // FİZ.12.4.7 modern atom teorisi (enerji düzeyleri, iyonlaşma)
+  "fiz12-atom-standart-model-kolay": 12,  // FİZ.12.4.6 standart model (kuark bileşimi, yük)
+  "fiz12-atom-reaktor-guc-kolay": 12,  // FİZ.12.4.8 nükleer enerji (reaktör gücü)
+  "fiz12-atom-reaktor-yakit-zor": 12,  // FİZ.12.4.8 nükleer enerji (fisyon, yakıt tüketimi)
+  "fiz12-atom-fuzyon-kutle-zor": 12,  // FİZ.12.4.8 nükleer enerji (füzyon, kütle açığı)
+  "fiz12-atom-lazer-foton-zor": 12,  // FİZ.12.4.7 modern atom teorisi (geçiş enerjisi, foton sayısı)
+  "fiz12-modern-fotosel-akim-zor": 12,  // FİZ.12.4.3 fotoelektrik etkinin uygulamaları (fotosel akımı)
+  "fiz12-modern-gunes-paneli-zor": 12,  // FİZ.12.4.3 fotoelektrik etkinin uygulamaları (güneş paneli)
+  "fiz12-modern-led-bant-zor": 12,  // FİZ.12.4.4 yarı iletkenler (LED bant aralığı)
+  "fiz12-kutlecekim-yuzey-g-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-sabit-uydu-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-kutle-olcumu-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
   // --- aile38-12 (#66) ---
   "fiz12-dalga-young-sacak-acik": 12,  // FİZ.12.3.3 ışıkta girişim (Young deneyi, saçak aralığı)
   "fiz12-dalga-su-girisim-acik": 12,  // FİZ.12.3.2 dairesel su dalgalarında girişim
