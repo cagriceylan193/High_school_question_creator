@@ -137,7 +137,7 @@
           const s = f.svg(340, 200), xb = 190, yc = 100, R = 82;
           s.add(f.kirinimDuzenek({ x2: xb + R, yc, xk: 60, kaynak: "lazer", xb, engel: "ag", ny: 34, dPx: sinir(2400 / v.N, 4, 12),
             engelEt: "N = " + f.$("N") + " " + cizEt(f), engelEtAlt: true, merkez: true }));
-          s.add(f.path(`M ${xb} ${yc - R} A ${R} ${R} 0 0 1 ${xb} ${yc + R}`, "screen"));
+          s.add(f.path(`M ${xb} ${yc - R} A ${R} ${R} 0 0 1 ${xb} ${yc + R}`, "track"));
           s.add(f.text(xb + R * 0.72 + 8, yc - R * 0.72 - 6, FC(f, "perde", "screen", "Schirm"), { a: "start", cls: "mut", halo: true, size: 11 }));
           s.add(f.text(12, 150, "λ_1 = " + f.$("l1") + " nm", { a: "start", cls: "mut", halo: true, size: 11 }), f.text(12, 168, "λ_2 = " + f.$("l2") + " nm", { a: "start", cls: "mut", halo: true, size: 11 }));
           return s;
