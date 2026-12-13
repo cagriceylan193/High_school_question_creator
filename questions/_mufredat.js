@@ -1041,4 +1041,16 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  // --- questions/fizik-momentum-aile38.js (iskelet) ---
+  "fiz11-momentum-ft-alan-itme-kolay": 12,  // FİZ.12.1.3 itme–momentum: F–t grafiğinin alanı (aile38)
+  // --- questions/fizik-hareket-aile38.js (iskelet) ---
+  "fiz10-hareket-zamansiz-son-hiz-kolay": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-hareket-ivme-hiz-degisimi-kolay": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-hareket-varis-farki-kolay": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-momentum-ortalama-kuvvet-kolay": 12,  // FİZ.12.1.3 itme–momentum: ortalama kuvvet = Δp/Δt (aile38)
+  "fiz11-momentum-carpisma-son-hiz-kolay": 12,  // FİZ.12.1.4 momentumun korunumu: çarpışmada son hız (aile38)
+  // --- questions/fizik-elektrostatik-aile38.js (iskelet) ---
+  "fiz11-coulomb-denge-kuvvet-kolay": 11,  // FİZ.11.2.1 Coulomb kuvveti ile denge (aile38)
+  "fiz11-coulomb-veri-grafik-kolay": 11,  // FİZ.11.2.1 Coulomb yasası: veri/grafikten model (aile38)
+  "fiz11-coulomb-cembersel-kolay": 11,  // FİZ.11.2.1 Coulomb kuvveti merkezcil kuvvet (FİZ.11.1.10) (aile38)
 });
