@@ -1,5 +1,8 @@
 // FİZİK · enerji (11. sınıf, açık uçlu ×4) — K14 (#116), aile51.
 //   yazili-enerji-mekanik-kayip-yuzde : iki konumdaki mekanik enerjiden kaybolan enerji ve yüzdesi
+//   yazili-enerji-yay-gerekli-sikisma : hedef enerji için gereken yay sıkışması ve yay kuvveti
+//   yazili-enerji-acili-kuvvet-is     : açılı kuvvetin işi, sürtünmenin işi ve son hız
+//   yazili-enerji-yaya-dusme-sikisma  : yaya çarpma hızı, en büyük şekil değişimi ve en büyük yay kuvveti
 // Şekiller ölçeklidir (aynı şekilde yatay ve düşey aynı px/m). Cevaplar kodla hesaplanır; tools/solvers-aile51.js bağımsız doğrular.
 (function () {
   "use strict";
@@ -296,6 +299,115 @@
         text: X((w) => w("Ormanda kesilmiş {m} kg kütleli bir kütük, durgun hâlden başlayarak bir ucuna bağlı halatla yatayla {th}° açı yapan {F} N'luk sabit bir kuvvetle yukarı doğru eğik çekiliyor ve toprak zemin üzerinde {d} m sürükleniyor. Kütük ile zemin arasında kinetik sürtünme katsayısı μ = {mu} olan sürtünme vardır. sin {th}° = {sn}, cos {th}° = {c} ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
           "A felled log of mass {m} kg starts from rest and is pulled by a rope tied to one end with a constant force of {F} N directed upwards at {th}° to the horizontal; it is dragged {d} m over the soil. The coefficient of kinetic friction between the log and the ground is μ = {mu}. Taking sin {th}° = {sn}, cos {th}° = {c} and g = {g} m/s², answer the following questions.",
           "Ein gefällter Baumstamm der Masse {m} kg wird aus der Ruhe an einem Seil, das an einem Ende befestigt ist, mit einer konstanten Kraft von {F} N, die unter {th}° zur Waagerechten schräg nach oben zeigt, gezogen und {d} m über den Erdboden geschleift. Die Gleitreibungszahl zwischen Stamm und Boden beträgt μ = {mu}. Nimm sin {th}° = {sn}, cos {th}° = {c} und g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+    ],
+  });
+
+  // ================= 4) yaya çarpma: çarpma hızı, en büyük şekil değişimi ve en büyük yay kuvveti =================
+  // s: ağırlığın hareket doğrultusundaki bileşen oranı (düşey 1, yatay 0, eğik düzlem sin θ); hh: yay kuvveti başlamadan önceki düşey iniş
+  const YD = { V1: "sqrt(u ^ 2 + 2 * g * hh)", X: "(m * g * s + sqrt((m * g * s) ^ 2 + k * m * V1 ^ 2)) / k" };
+  const yayDik = (f, x, y1, y2, n = 7) => f.yayCiz(x, y1, x, y2, n, 8) + f.line(x - 16, y2, x + 16, y2, "ln thick");
+  QB.add({
+    id: "yazili-enerji-yaya-dusme-sikisma", subject: "fizik", topic: "enerji", grade: 11, level: 3,
+    aile: "aile51-enerji-yaya-dusme", type: "yazili", skills: ["hesap", "gerekce"],
+    parts: [
+      { kind: "number", points: 2, unit: "m/s", answer: "V1", decimals: 2,
+        text: L3("Yay kuvveti cisme etkimeye başladığı anda cismin hızını bulunuz.", "Find the speed of the object at the moment the spring force starts to act on it.", "Bestimme die Geschwindigkeit des Körpers in dem Moment, in dem die Federkraft auf ihn zu wirken beginnt."),
+        partial: [{ points: 1, text: L3("Bu ana kadar mekanik enerjinin korunduğunu yazar: ½·m·v₁² = ½·m·u² + m·g·h.", "Writes that mechanical energy is conserved up to this moment: ½·m·v₁² = ½·m·u² + m·g·h.", "Schreibt, dass die mechanische Energie bis zu diesem Moment erhalten bleibt: ½·m·v₁² = ½·m·u² + m·g·h.") }],
+        solution: L3("Bu ana kadar cismin düşey inişi h = {=hh:2} m'dir. ½·m·v₁² = ½·m·u² + m·g·h → v₁ = √({u}² + 2·{g}·{=hh:2}) = {=V1:2} m/s.",
+          "Up to this moment the object descends vertically by h = {=hh:2} m. ½·m·v₁² = ½·m·u² + m·g·h → v₁ = √({u}² + 2·{g}·{=hh:2}) = {=V1:2} m/s.",
+          "Bis zu diesem Moment sinkt der Körper senkrecht um h = {=hh:2} m. ½·m·v₁² = ½·m·u² + m·g·h → v₁ = √({u}² + 2·{g}·{=hh:2}) = {=V1:2} m/s.") },
+      { kind: "number", points: 3, unit: "m", answer: "X", decimals: 2,
+        text: L3("Yaydaki en büyük şekil değişimini (sıkışma ya da uzama miktarını) bulunuz.", "Find the maximum deformation of the spring (its compression or extension).", "Bestimme die größte Verformung der Feder (Stauchung bzw. Dehnung)."),
+        partial: [{ points: 1, text: L3("En büyük şekil değişiminde cismin bir an durduğunu ve enerjinin yayın esneklik potansiyel enerjisine dönüştüğünü yazar.", "Writes that the object stops momentarily at maximum deformation and the energy turns into the elastic potential energy of the spring.", "Schreibt, dass der Körper bei größter Verformung kurz anhält und die Energie in Spannenergie der Feder übergeht.") }, { points: 1, text: L3("Şekil değişimi sırasında ağırlığın hareket doğrultusundaki bileşeninin yaptığı işi hesaba katar.", "Takes into account the work done by the component of the weight along the motion during the deformation.", "Berücksichtigt die Arbeit der Gewichtskomponente in Bewegungsrichtung während der Verformung.") }],
+        solution: L3("{if:s > 0|Şekil değişimi sırasında ağırlığın hareket doğrultusundaki bileşeni G∥ = {=m*g*s:1} N iş yapmaya devam eder: ½·k·x² = ½·m·v₁² + G∥·x → {=k/2:1}·x² − {=m*g*s:1}·x − {=0.5*m*V1^2:1} = 0 → x = {=X:2} m.|Yatay düzlemde ağırlık iş yapmaz: ½·k·x² = ½·m·v₁² → x = v₁·√(m / k) = {=V1:2}·√({m} / {k}) = {=X:2} m.}",
+          "{if:s > 0|During the deformation the weight component along the motion, G∥ = {=m*g*s:1} N, keeps doing work: ½·k·x² = ½·m·v₁² + G∥·x → {=k/2:1}·x² − {=m*g*s:1}·x − {=0.5*m*V1^2:1} = 0 → x = {=X:2} m.|On the horizontal the weight does no work: ½·k·x² = ½·m·v₁² → x = v₁·√(m / k) = {=V1:2}·√({m} / {k}) = {=X:2} m.}",
+          "{if:s > 0|Während der Verformung verrichtet die Gewichtskomponente in Bewegungsrichtung, G∥ = {=m*g*s:1} N, weiter Arbeit: ½·k·x² = ½·m·v₁² + G∥·x → {=k/2:1}·x² − {=m*g*s:1}·x − {=0.5*m*V1^2:1} = 0 → x = {=X:2} m.|Waagerecht verrichtet das Gewicht keine Arbeit: ½·k·x² = ½·m·v₁² → x = v₁·√(m / k) = {=V1:2}·√({m} / {k}) = {=X:2} m.}") },
+      { kind: "number", points: 2, unit: "N", answer: "k * X", decimals: 0,
+        text: L3("Yayın cisme uyguladığı en büyük kuvveti bulunuz.", "Find the maximum force exerted by the spring on the object.", "Bestimme die größte Kraft, die die Feder auf den Körper ausübt."),
+        partial: [{ points: 1, text: L3("En büyük kuvvetin en büyük şekil değişiminde olduğunu yazar: F = k·x.", "Writes that the force is maximum at maximum deformation: F = k·x.", "Schreibt, dass die Kraft bei größter Verformung am größten ist: F = k·x.") }],
+        solution: L3("F_max = k·x = {k}·{=X:3} ≈ {=k*X:0} N.", "F_max = k·x = {k}·{=X:3} ≈ {=k*X:0} N.", "F_max = k·x = {k}·{=X:3} ≈ {=k*X:0} N.") },
+      { kind: "text",
+        text: L3("Cismin hızı, yay kuvveti etkimeye başladığı anda mı en büyüktür? Gerekçelendiriniz; değilse hızın en büyük olduğu şekil değişimini bulunuz.", "Is the speed of the object greatest at the moment the spring force starts to act? Justify; if not, find the deformation at which the speed is greatest.", "Ist die Geschwindigkeit des Körpers in dem Moment am größten, in dem die Federkraft zu wirken beginnt? Begründe; falls nicht, bestimme die Verformung, bei der die Geschwindigkeit am größten ist."),
+        model: L3("{if:s > 0|Hayır. Yay kuvveti başta küçüktür ve ağırlığın hareket doğrultusundaki bileşeni ({=m*g*s:1} N) ondan büyük olduğundan cisim hızlanmayı sürdürür. Hız, iki kuvvetin eşitlendiği k·x₀ = {=m*g*s:1} N konumunda, x₀ = {=m*g*s/k:3} m'de en büyüktür; sonra yay kuvveti büyük gelir ve cisim yavaşlar.|Evet. Yatay düzlemde ağırlığın hareket doğrultusunda bileşeni yoktur; yaya değdiği andan sonra hareket doğrultusundaki tek kuvvet harekete zıt yönlü yay kuvvetidir. Bu yüzden cisim hemen yavaşlamaya başlar ve hızı yaya değdiği anda ({=V1:2} m/s) en büyüktür.}",
+          "{if:s > 0|No. At first the spring force is small, and the weight component along the motion ({=m*g*s:1} N) is larger, so the object keeps speeding up. The speed is greatest where the two forces are equal, k·x₀ = {=m*g*s:1} N, i.e. at x₀ = {=m*g*s/k:3} m; after that the spring force is larger and the object slows down.|Yes. On the horizontal the weight has no component along the motion; after the contact the only force along the motion is the spring force opposing it. So the object starts slowing down at once, and its speed is greatest at the moment of contact ({=V1:2} m/s).}",
+          "{if:s > 0|Nein. Anfangs ist die Federkraft klein, und die Gewichtskomponente in Bewegungsrichtung ({=m*g*s:1} N) ist größer, daher wird der Körper weiter schneller. Die Geschwindigkeit ist dort am größten, wo beide Kräfte gleich sind, k·x₀ = {=m*g*s:1} N, also bei x₀ = {=m*g*s/k:3} m; danach überwiegt die Federkraft und der Körper wird langsamer.|Ja. Waagerecht hat das Gewicht keine Komponente in Bewegungsrichtung; nach der Berührung ist die einzige Kraft in Bewegungsrichtung die entgegengesetzte Federkraft. Der Körper wird also sofort langsamer, und seine Geschwindigkeit ist im Moment der Berührung ({=V1:2} m/s) am größten.}"),
+        rubric: [
+          { points: 1, text: L3("Doğru cevabı verir (eğimli/düşey hareket: hayır; yatay hareket: evet).", "Gives the correct answer (vertical or inclined motion: no; horizontal motion: yes).", "Gibt die richtige Antwort (senkrechte oder schiefe Bewegung: nein; waagerechte Bewegung: ja).") },
+          { points: 1, text: L3("Hareket doğrultusundaki kuvvetleri karşılaştırarak gerekçelendirir.", "Justifies by comparing the forces along the motion.", "Begründet durch Vergleich der Kräfte in Bewegungsrichtung.") },
+          { points: 1, text: L3("Gerekiyorsa hızın en büyük olduğu konumu k·x₀ = G∥ ile bulur.", "Where needed, finds the position of maximum speed from k·x₀ = G∥.", "Bestimmt gegebenenfalls die Stelle größter Geschwindigkeit aus k·x₀ = G∥.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 laboratuvar: blok, düşey yayın üzerine bırakılıyor
+        vars: { g: 10, m: 2, k: 2000, h: { values: [0.45, 0.8] }, u: 0, s: 1, hh: "h", ...YD },
+        figure: (v, f) => {
+          const sc = 150, yz = 210, x = 170, yt = yz - 0.3 * sc, yb = yt - v.h * sc, fig = f.svg(320, 236);
+          fig.add(f.zemin("beton", 40, 300, yz), yayDik(f, x, yz, yt), f.rect(x - 16, yb - 26, 32, 26, "obj", 2),
+            f.dimV(x - 40, yb, yt, nf(f, v.h) + " m", true, true), f.dashed(x - 46, yb, x - 18, yb), f.dashed(x - 46, yt, x - 18, yt), lg(f, x + 22, yt + 20, "k"));
+          return fig;
+        },
+        text: X((w) => w("Laboratuvarda kütlesi {m} kg olan bir blok, yay sabiti k = {k} N/m olan düşey bir yayın üst ucundan {h} m yukarıda durgun hâlden serbest bırakılıyor. Blok yaya çarpıp yayı sıkıştırıyor. Yayın kütlesini ve hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "In a laboratory a block of mass {m} kg is released from rest {h} m above the top of a vertical spring with spring constant k = {k} N/m. The block hits the spring and compresses it. Neglecting the mass of the spring and air resistance and taking g = {g} m/s², answer the following questions.",
+          "Im Labor wird ein Block der Masse {m} kg aus der Ruhe {h} m über dem oberen Ende einer senkrechten Feder mit der Federkonstante k = {k} N/m losgelassen. Der Block trifft auf die Feder und staucht sie. Vernachlässige die Masse der Feder und den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+      { // k2 asansör kabini, kuyu dibindeki tampon yaya düşüyor (ilk hızı var)
+        vars: { g: 10, m: 600, k: 20000, h: { values: [0.45, 0.8] }, u: 1, s: 1, hh: "h", ...YD },
+        figure: (v, f) => {
+          const sc = 50, yz = 238, x = 170, yt = yz - 0.6 * sc, yb = yt - v.h * sc, fig = f.svg(340, 260);
+          fig.add(f.zemin("beton", 80, 260, yz), f.duvar(80, 20, yz, -1), f.duvar(260, 20, yz, 1), yayDik(f, x, yz, yt, 6),
+            f.rect(x - 50, yb - 110, 100, 110, "obj", 2), f.line(x, 20, x, yb - 110, "thin"),
+            f.dimV(x + 66, yb, yt, nf(f, v.h) + " m", true, true), f.dashed(x + 52, yb, x + 72, yb), f.dashed(x + 20, yt, x + 72, yt),
+            ok(f, x - 63, yb - 60, x - 63, yb - 30, "u", -9, 4, "end"));
+          return fig;
+        },
+        text: X((w) => w("Bir asansör deneme düzeneğinde {m} kg kütleli kabin, kuyunun dibindeki yay sabiti k = {k} N/m olan tampon yayın {h} m yukarısındayken {u} m/s hızla aşağı doğru iniyor ve fren sistemi devre dışı kalıyor. Kabin tampon yaya çarpıp onu sıkıştırıyor. Sürtünmeleri, yayın kütlesini ve kablonun etkisini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "In an elevator test rig a cabin of mass {m} kg is moving downwards at {u} m/s when it is {h} m above the buffer spring (spring constant k = {k} N/m) at the bottom of the shaft, and the brake system is switched off. The cabin hits the buffer spring and compresses it. Neglecting friction, the mass of the spring and the effect of the cable, and taking g = {g} m/s², answer the following questions.",
+          "In einer Aufzugs-Prüfanlage bewegt sich eine Kabine der Masse {m} kg mit {u} m/s abwärts, als sie {h} m über der Pufferfeder (Federkonstante k = {k} N/m) am Schachtboden ist, und das Bremssystem wird abgeschaltet. Die Kabine trifft auf die Pufferfeder und staucht sie. Vernachlässige Reibung, die Masse der Feder und den Einfluss des Seils, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+      { // k3 oyuncak araba, sürtünmesiz rampadan inip yatay yaya çarpıyor
+        vars: { g: 10, m: 0.2, k: 80, h: { values: [0.2, 0.45] }, u: 0, s: 0, hh: "h", ...YD },
+        figure: (v, f) => {
+          const sc = 200, yz = 170, hp = v.h * sc, xw = 310, fig = f.svg(340, 194);
+          fig.add(f.zemin("plain", 20, xw, yz), f.duvar(xw, yz - 40, yz, 1),
+            f.path(`M 70 ${yz - hp} L 106 ${yz - hp} C 150 ${yz - hp} 150 ${yz} 210 ${yz}`, "ln"), f.line(70, yz - hp, 70, yz, "thin"),
+            f.yayCiz(xw, yz - 12, xw - 60, yz - 12, 7, 6), f.line(xw - 60, yz - 22, xw - 60, yz - 2, "ln thick"),
+            f.nesne("cart", 70, yz - hp - 22, 36, 22, ""), f.dimV(60, yz - hp, yz, nf(f, v.h) + " m", true, true), lg(f, xw - 30, yz - 30, "k", "middle"));
+          return fig;
+        },
+        text: X((w) => w("Kütlesi {m} kg olan oyuncak bir araba, {h} m yükseklikteki sürtünmesiz bir rampanın tepesinden durgun hâlden bırakılıyor. Araba rampadan inip sürtünmesiz yatay yolda ilerliyor ve yolun sonundaki yay sabiti k = {k} N/m olan yatay yaya çarpıyor. Arabayı noktasal cisim kabul edip yayın kütlesini önemsemeyerek ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "A toy car of mass {m} kg is released from rest at the top of a frictionless ramp {h} m high. The car runs down the ramp, moves along a frictionless horizontal track and hits a horizontal spring with spring constant k = {k} N/m at the end of the track. Treating the car as a point object, neglecting the mass of the spring and taking g = {g} m/s², answer the following questions.",
+          "Ein Spielzeugauto der Masse {m} kg wird oben auf einer reibungsfreien, {h} m hohen Rampe aus der Ruhe losgelassen. Es rollt die Rampe hinab, fährt auf einer reibungsfreien waagerechten Bahn weiter und trifft am Ende auf eine waagerechte Feder mit der Federkonstante k = {k} N/m. Betrachte das Auto als punktförmig, vernachlässige die Masse der Feder, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+      { // k4 sürtünmesiz eğik düzlemde kayan blok, alttaki yaya çarpıyor
+        vars: { g: 10, m: 4, k: 1000, d: { values: [0.9, 1.6] }, th: 30, sn: 0.5, u: 0, s: 0.5, hh: "d * sn", ...YD },
+        figure: (v, f) => {
+          const o = { x: 30, yb: 200, L: 260, aci: 30, aciEt: "30°" }, a = Math.PI / 6, hyp = o.L / Math.cos(a), sc = 120;
+          const P = (t, n) => { const [px, py] = f.egikNokta(o, t / hyp); return [px - n * Math.sin(a), py - n * Math.cos(a)]; };
+          const t0 = 12, t1 = t0 + 0.3 * sc, tb = t1 + v.d * sc, fig = f.svg(320, 222);
+          const [s0x, s0y] = P(t0, 11), [s1x, s1y] = P(t1, 11), [w0x, w0y] = P(t0, 0), [w1x, w1y] = P(t0, 26), [d0x, d0y] = P(t1, 38), [d1x, d1y] = P(tb, 38), [mx, my] = P((t1 + tb) / 2, 52);
+          const [p1x, p1y] = P(t1, 0), [p2x, p2y] = P(tb, 0), [p3x, p3y] = P(tb + 34, 0), [p4x, p4y] = P(tb + 34, 22), [p5x, p5y] = P(tb, 22);
+          fig.add(f.zemin("plain", 10, 310, o.yb), f.egikDuzlem(o), f.line(w0x, w0y, w1x, w1y, "ln thick"), f.yayCiz(s0x, s0y, s1x, s1y, 6, 6),
+            f.poly([[p2x, p2y], [p3x, p3y], [p4x, p4y], [p5x, p5y]], "obj"),
+            f.line(d0x, d0y, d1x, d1y, "thin"), f.dashed(p1x, p1y, d0x, d0y), f.dashed(p2x, p2y, d1x, d1y), lg(f, mx, my, nf(f, v.d) + " m", "middle"));
+          return fig;
+        },
+        text: X((w) => w("Kütlesi {m} kg olan bir blok, eğim açısı {th}° olan sürtünmesiz bir eğik düzlemde, düzlemin alt ucuna sabitlenmiş yay sabiti k = {k} N/m olan yayın serbest ucundan eğik düzlem boyunca {d} m yukarıda durgun hâlden bırakılıyor. Blok kayarak yaya çarpıyor ve yayı sıkıştırıyor. sin {th}° = {sn}, g = {g} m/s² alıp yayın kütlesini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "A block of mass {m} kg is released from rest on a frictionless incline of angle {th}°, {d} m up the incline from the free end of a spring (spring constant k = {k} N/m) fixed at the bottom of the incline. The block slides down, hits the spring and compresses it. Taking sin {th}° = {sn} and g = {g} m/s² and neglecting the mass of the spring, answer the following questions.",
+          "Ein Block der Masse {m} kg wird auf einer reibungsfreien schiefen Ebene mit dem Neigungswinkel {th}° aus der Ruhe losgelassen, {d} m entlang der Ebene oberhalb des freien Endes einer am unteren Ende befestigten Feder (Federkonstante k = {k} N/m). Der Block gleitet hinab, trifft auf die Feder und staucht sie. Nimm sin {th}° = {sn} und g = {g} m/s², vernachlässige die Masse der Feder und beantworte die folgenden Fragen.")),
+      },
+      { // k5 bungee: ip gerilmeye başlayınca yay gibi davranır
+        vars: { g: 10, m: { values: [60, 75] }, k: 200, L: 12, u: 0, s: 1, hh: "L", ...YD },
+        figure: (v, f) => {
+          const sc = 7, y0 = 40, yL = y0 + v.L * sc, fig = f.svg(320, 270);
+          fig.add(f.rect(40, y0, 120, 12, "obj", 1), f.line(40, y0 + 12, 40, 250, "thin"), f.zemin("plain", 20, 300, 250), f.kisi(146, y0, 26, 1),
+            f.path(`M 156 ${y0 + 6} Q 200 ${y0 + 50} 172 ${y0 + 80} Q 150 ${y0 + 105} 150 ${y0 - 2}`, "thin"),
+            f.dashed(160, yL, 260, yL), f.dimV(244, y0 + 6, yL, "L = " + nf(f, v.L) + " m", false, true));
+          return fig;
+        },
+        text: X((w) => w("Kütlesi {m} kg olan bir bungee atlayıcısı, bir köprüden durgun hâlden kendini bırakıyor. Atlayıcının ayağına bağlı esnek ip {L} m boyunca gevşek kalıyor; ip gerilmeye başladıktan sonra yay sabiti k = {k} N/m olan bir yay gibi davranıyor. Atlayıcıyı noktasal cisim kabul edip hava direncini ve ipin kütlesini önemsemeyerek ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız (sorulardaki “yay” bu ipi anlatır).",
+          "A bungee jumper of mass {m} kg steps off a bridge from rest. The elastic cord tied to the jumper's feet stays slack for {L} m; once it starts to stretch, it behaves like a spring with spring constant k = {k} N/m. Treating the jumper as a point object, neglecting air resistance and the mass of the cord, and taking g = {g} m/s², answer the following questions (“spring” in the questions means this cord).",
+          "Ein Bungeespringer der Masse {m} kg lässt sich aus der Ruhe von einer Brücke fallen. Das an den Füßen befestigte elastische Seil bleibt {L} m lang schlaff; sobald es sich zu dehnen beginnt, verhält es sich wie eine Feder mit der Federkonstante k = {k} N/m. Betrachte den Springer als punktförmig, vernachlässige Luftwiderstand und Seilmasse, nimm g = {g} m/s² und beantworte die folgenden Fragen („Feder“ bezeichnet in den Fragen dieses Seil).")),
       },
     ],
   });

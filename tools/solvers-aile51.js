@@ -186,4 +186,18 @@ S["yazili-enerji-acili-kuvvet-is"] = { parts: {
   2: (s) => aciliIs(s).v,
 } };
 
+// yaya çarpma: hareket doğrultusunda adım adım (ağırlık bileşeni g·s, yay kuvveti k·x), en büyük şekil değişimi ve kuvvet sayısal bulunur
+function yayaCarp(v) {
+  const dt = 1e-6, gs = v.g * v.s;
+  const hh = v.h != null ? v.h : v.L != null ? v.L : v.d * v.sn;
+  let vv = Math.sqrt(v.u * v.u + 2 * v.g * hh), x = 0; const v1 = vv;
+  while (vv > 0) { const a = gs - v.k * x / v.m; vv += a * dt; x += vv * dt; }
+  return { v1, x, F: v.k * x };
+}
+S["yazili-enerji-yaya-dusme-sikisma"] = { parts: {
+  0: (s) => yayaCarp(s).v1,
+  1: (s) => yayaCarp(s).x,
+  2: (s) => yayaCarp(s).F,
+} };
+
 module.exports = S;
