@@ -1214,4 +1214,5 @@ QB.curriculum({
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
   // --- questions/fizik-hareket-aile52.js (iskelet) ---
   "yazili-hareket-iki-isaret-arasi": 10,  // FİZ.10.1.3 yatay doğrultuda sabit ivmeli hareket
+  "yazili-hareket-tepe-yuksekligi": 11,  // FİZ.11.1.1 serbest düşme ivmesi; düşey yukarı atış
 });

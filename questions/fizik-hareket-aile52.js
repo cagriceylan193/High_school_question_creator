@@ -1,5 +1,6 @@
 // FİZİK · hareket (11. sınıf, açık uçlu ×4) — K14 parti 52 (#117), aile52.
 //   yazili-hareket-iki-isaret-arasi : iki işaret noktası arasında sabit ivmeli hareket (tren, bisikletli, tekne, hava rayı kızağı, otomobil); ivme, süre, orta noktadaki hız
+//   yazili-hareket-tepe-yuksekligi  : tepe yüksekliğinden geriye düşey atış (pire, fıskiye, yaylı atıcı, Ay, tenis servisi); v₀, uçuş süresi, üst yarıda geçen süre
 // Şekiller ölçekli (hız okları hızla orantılı). Cevaplar kodla hesaplanır; tools/solvers-aile52.js hareketi zaman adımlarıyla bağımsız benzetir.
 (function () {
   "use strict";
@@ -76,6 +77,81 @@
           vars: { vA: { values: [25, 30] }, vB: { values: [12, 15] }, d: { values: [100, 120, 150] } },
           figure: (v, f) => isaretFig(f, v, "otomobil"),
           text: X((w) => w("Otoyoldan çıkan bir sürücü, çıkış yolunda sabit ivmeyle frenleyerek yavaşlıyor. Otomobil A trafik levhasının hizasından {vA} m/s, {d} m ilerideki B levhasının hizasından {vB} m/s hızla geçiyor. Aşağıdaki soruları cevaplayınız.", "A driver leaving the motorway brakes with constant deceleration on the exit ramp. The car passes road sign A at {vA} m/s and road sign B, {d} m further on, at {vB} m/s. Answer the following questions.", "Ein Fahrer verlässt die Autobahn und bremst auf der Ausfahrt gleichmäßig ab. Das Auto passiert das Verkehrsschild A mit {vA} m/s und das {d} m weiter stehende Schild B mit {vB} m/s. Beantworte die folgenden Fragen."))
+        },
+      ],
+    });
+  }
+
+  // ================= 2) tepe yüksekliğinden geriye: ilk hız, uçuş süresi, üst yarıda geçen süre =================
+  {
+    const { X, L3 } = QB.ORTAK;
+    const V0 = "sqrt(2 * g * h)", TT = "2 * sqrt(2 * h / g)", TU = "2 * sqrt(h / g)";
+    // ölçekli: ppm (px/m) kurgunun en büyük h'sine göre seçilir (en büyük h = 124 px); kişi 1,8 m, atıcı 0,25 m aynı ölçekle çizilir
+    function tepeFig(f, v, tur, hmax) {
+      const ppm = 124 / hmax, hp = v.h * ppm, y0 = 160, yT = y0 - hp, ym = (y0 + yT) / 2, xo = 110, xd = 250, H = 1.8 * ppm;
+      const alt = tur === "ay" || tur === "tenis" ? 0.68 * H : tur === "fiskiye" ? 30 : tur === "pire" ? 14 : 0.25 * ppm + 14;
+      const s = f.svg(340, Math.round(y0 + alt + 22));
+      if (tur === "pire") s.add(f.zemin("parke", 20, 320, y0), f.circle(xo, y0 - 2, 2, "dot"));
+      else if (tur === "fiskiye") s.add(f.rect(30, y0 + 12, 170, 14, "liq"), f.su(30, 200, y0 + 12), f.zemin("plain", 20, 210, y0 + 26), f.rect(xo - 5, y0, 10, 0.3 * ppm + 4, "obj"), f.circle(xo, y0 - 3, 3, "obj"));
+      else if (tur === "atici") { const hb = 0.25 * ppm; s.add(f.zemin("plain", 20, 320, y0 + hb), f.rect(xo - 9, y0, 18, hb, "obj", 2), f.top(xo, y0 - 5, 5)); }
+      else if (tur === "ay") s.add(f.zemin("plain", 20, 320, y0 + alt), f.kisi(xo - 0.35 * H, y0 + alt, H, 1), f.rect(xo - 5, y0 - 2, 10, 4, "obj", 1), f.bayrak(200, y0 + alt, ""));
+      else s.add(f.zemin("beton", 20, 320, y0 + alt), f.kisi(xo - 0.35 * H, y0 + alt, H, 1), f.top(xo, y0 - 5, 4));
+      s.add(f.dashed(xo + 14, yT, xd, yT), f.dashed(xo + 14, ym, xd, ym), f.dashed(xo + 14, y0, xd, y0),
+        f.dimV(xd, yT, y0, "h = " + nf(f, v.h) + " m", false, true), f.text(xd - 6, ym - 9, "h/2", { a: "end", cls: "mut", halo: true }),
+        f.arrow(xo + 30, y0 - 4, xo + 30, y0 - 34, "acc", 8), f.text(xo + 38, y0 - 22, "v₀", { a: "start", cls: "b", halo: true }),
+        f.text(14, 14, "g = " + nf(f, v.g) + " m/s²", { a: "start", cls: "mut", halo: true }));
+      return s;
+    }
+    QB.add({
+      id: "yazili-hareket-tepe-yuksekligi", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+      aile: "aile52-hareket-tepe", type: "yazili", skills: ["hesap", "gerekce"],
+      parts: [
+        { kind: "number", points: 2, unit: "m/s", answer: V0, decimals: 2,
+          text: L3("Cismin fırlatma düzeyinden ayrılırken sahip olduğu düşey ilk hızın (v₀) büyüklüğünü bulunuz.", "Find the magnitude of the vertical initial velocity (v₀) with which the object leaves the launch level.", "Bestimme den Betrag der senkrechten Anfangsgeschwindigkeit (v₀), mit der der Körper die Startebene verlässt."),
+          partial: [{ points: 1, text: L3("En yüksek noktada hızın sıfır olduğunu kullanarak 0 = v₀² − 2·g·h yazar.", "Uses zero velocity at the highest point and writes 0 = v₀² − 2·g·h.", "Nutzt, dass die Geschwindigkeit im höchsten Punkt null ist, und schreibt 0 = v₀² − 2·g·h.") }],
+          solution: L3("0 = v₀² − 2·g·h → v₀ = √(2·{g}·{h}) = {=" + V0 + ":2} m/s", "0 = v₀² − 2·g·h → v₀ = √(2·{g}·{h}) = {=" + V0 + ":2} m/s", "0 = v₀² − 2·g·h → v₀ = √(2·{g}·{h}) = {=" + V0 + ":2} m/s") },
+        { kind: "number", points: 3, unit: "s", answer: TT, decimals: 2,
+          text: L3("Cismin fırlatma düzeyinden ayrıldığı andan yeniden bu düzeye döndüğü ana kadar geçen toplam süreyi bulunuz.", "Find the total time from the moment the object leaves the launch level until it returns to it.", "Bestimme die Gesamtzeit vom Verlassen der Startebene bis zur Rückkehr auf diese Ebene."),
+          partial: [{ points: 1, text: L3("Çıkış süresini t = v₀ / g ile bulur.", "Finds the rise time with t = v₀ / g.", "Bestimmt die Steigzeit mit t = v₀ / g.") }, { points: 1, text: L3("İniş süresinin çıkış süresine eşit olduğunu kullanır.", "Uses that the fall time equals the rise time.", "Nutzt, dass die Fallzeit gleich der Steigzeit ist.") }],
+          solution: L3("t<sub>çıkış</sub> = v₀ / g = {=" + V0 + ":2} / {g} = {=" + V0 + "/g:2} s; t<sub>toplam</sub> = 2·t<sub>çıkış</sub> = {=" + TT + ":2} s", "t<sub>rise</sub> = v₀ / g = {=" + V0 + ":2} / {g} = {=" + V0 + "/g:2} s; t<sub>total</sub> = 2·t<sub>rise</sub> = {=" + TT + ":2} s", "t<sub>Steig</sub> = v₀ / g = {=" + V0 + ":2} / {g} = {=" + V0 + "/g:2} s; t<sub>gesamt</sub> = 2·t<sub>Steig</sub> = {=" + TT + ":2} s") },
+        { kind: "number", points: 3, unit: "s", answer: TU, decimals: 2,
+          text: L3("Cisim, uçuşu boyunca (çıkarken ve inerken toplam) h/2 düzeyinin üstünde kaç saniye kalır?", "For how many seconds in total (going up and coming down) is the object above the level h/2 during its flight?", "Wie viele Sekunden insgesamt (beim Steigen und beim Fallen) befindet sich der Körper während des Fluges oberhalb der Höhe h/2?"),
+          partial: [{ points: 1, text: L3("Tepeden h/2 kadar düşme süresini √(2·(h/2)/g) olarak yazar.", "Writes the time to fall h/2 from the top as √(2·(h/2)/g).", "Schreibt die Fallzeit vom höchsten Punkt über h/2 als √(2·(h/2)/g).") }, { points: 1, text: L3("Simetriden çıkış ve iniş için iki katını alır.", "Doubles it by symmetry for the way up and down.", "Verdoppelt sie wegen der Symmetrie für Auf- und Abstieg.") }],
+          solution: L3("Tepeden h/2 düşme süresi: t = √(2·(h/2)/g) = √({h}/{g}) = {=sqrt(h/g):2} s; çıkışta da aynı süre geçtiğinden t<sub>üst</sub> = 2·{=sqrt(h/g):2} = {=" + TU + ":2} s", "Time to fall h/2 from the top: t = √(2·(h/2)/g) = √({h}/{g}) = {=sqrt(h/g):2} s; the same time passes on the way up, so t<sub>upper</sub> = 2·{=sqrt(h/g):2} = {=" + TU + ":2} s", "Fallzeit vom höchsten Punkt über h/2: t = √(2·(h/2)/g) = √({h}/{g}) = {=sqrt(h/g):2} s; beim Steigen vergeht dieselbe Zeit, also t<sub>oben</sub> = 2·{=sqrt(h/g):2} = {=" + TU + ":2} s") },
+        { kind: "text",
+          text: L3("Cisim, yüksekliğin yalnızca üst yarısında bulunduğu hâlde uçuş süresinin yarısından fazlasını orada geçirir. 2. ve 3. maddelerdeki sonuçlarınızla bu oranı hesaplayınız ve nedenini hızın değişimiyle açıklayınız.", "Although the upper half is only half of the height, the object spends more than half of its flight time there. Calculate this fraction with your results from parts 2 and 3 and explain why, using how the speed changes.", "Obwohl die obere Hälfte nur die halbe Höhe ist, verbringt der Körper dort mehr als die Hälfte seiner Flugzeit. Berechne diesen Anteil mit deinen Ergebnissen aus Teil 2 und 3 und begründe ihn mit der Änderung der Geschwindigkeit."),
+          model: L3("Oran = {=" + TU + ":2} / {=" + TT + ":2} ≈ {=" + TU + "/(" + TT + "):2}, yani uçuş süresinin yaklaşık %71'i üst yarıda geçer (oran h ve g'den bağımsız olarak 1/√2'dir). Cisim yükseldikçe yavaşlar; h/2 düzeyinde hızı v₀/√2 = {=" + V0 + "/sqrt(2):2} m/s'ye, tepede sıfıra iner. Üst yarıdaki hızlar alt yarıdakilerden küçük olduğundan aynı yükseklik farkını almak daha uzun sürer; iniş de simetrik olduğu için cisim üstte 'asılı kalıyormuş' gibi görünür.", "Fraction = {=" + TU + ":2} / {=" + TT + ":2} ≈ {=" + TU + "/(" + TT + "):2}, i.e. about 71% of the flight time is spent in the upper half (the fraction is 1/√2, independent of h and g). The object slows down as it rises; at the level h/2 its speed has dropped to v₀/√2 = {=" + V0 + "/sqrt(2):2} m/s and at the top to zero. Because the speeds in the upper half are smaller than in the lower half, covering the same height takes longer; the way down is symmetric, so the object seems to 'hang' near the top.", "Anteil = {=" + TU + ":2} / {=" + TT + ":2} ≈ {=" + TU + "/(" + TT + "):2}, d. h. etwa 71 % der Flugzeit liegen in der oberen Hälfte (der Anteil ist 1/√2, unabhängig von h und g). Der Körper wird beim Steigen langsamer; in der Höhe h/2 beträgt seine Geschwindigkeit nur noch v₀/√2 = {=" + V0 + "/sqrt(2):2} m/s, oben null. Weil die Geschwindigkeiten oben kleiner sind als unten, dauert dieselbe Höhendifferenz länger; der Abstieg ist symmetrisch, daher scheint der Körper oben zu 'schweben'."),
+          rubric: [
+            { points: 1, text: L3("Oranı kendi sayılarıyla yaklaşık 0,71 olarak bulur.", "Finds the fraction with own numbers as about 0.71.", "Bestimmt den Anteil mit eigenen Zahlen zu etwa 0,71.") },
+            { points: 1, text: L3("Cismin yükseldikçe yavaşladığını, üst yarıda hızın küçük olduğunu söyler.", "States that the object slows down as it rises, so the speed in the upper half is small.", "Nennt, dass der Körper beim Steigen langsamer wird und die Geschwindigkeit oben klein ist.") },
+            { points: 1, text: L3("Çıkış ve inişin simetrik olduğunu kullanır.", "Uses that the way up and the way down are symmetric.", "Nutzt, dass Auf- und Abstieg symmetrisch sind.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 masadan düşey sıçrayan pire
+          vars: { g: 10, h: { values: [0.15, 0.18, 0.2] } },
+          figure: (v, f) => tepeFig(f, v, "pire", 0.2),
+          text: X((w) => w("Bir pire, yatay bir masanın yüzeyinden düşey olarak sıçrıyor; masanın en çok {h} m yukarısına kadar çıkıp aynı noktaya iniyor. Pireyi nokta cisim sayıp hava direncini önemsemeyerek g = {g} m/s² alınız ve aşağıdaki soruları cevaplayınız.", "A flea jumps vertically off the surface of a horizontal table; it rises at most {h} m above the table and lands at the same spot. Treat the flea as a point object, ignore air resistance, take g = {g} m/s² and answer the following questions.", "Ein Floh springt senkrecht von der Oberfläche eines waagerechten Tisches ab; er steigt höchstens {h} m über den Tisch und landet an derselben Stelle. Betrachte den Floh als Massenpunkt, vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen."))
+        },
+        { // k2 süs havuzundaki fıskiye
+          vars: { g: 10, h: { values: [2.45, 3.2, 5] } },
+          figure: (v, f) => tepeFig(f, v, "fiskiye", 5),
+          text: X((w) => w("Bir süs havuzundaki fıskiyenin ağzından düşey yukarı fışkıran su damlaları, ağzın {h} m üzerine kadar yükselip yeniden ağız hizasına düşüyor. Hava direncini önemsemeyip g = {g} m/s² alarak tek bir damla için aşağıdaki soruları cevaplayınız.", "Water drops shoot vertically upwards from the nozzle of a fountain in an ornamental pool, rise up to {h} m above the nozzle and fall back to the level of the nozzle. Ignore air resistance, take g = {g} m/s² and answer the following questions for a single drop.", "Aus der Düse eines Springbrunnens in einem Zierbecken spritzen Wassertropfen senkrecht nach oben, steigen bis {h} m über die Düse und fallen wieder auf Düsenhöhe zurück. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen für einen einzelnen Tropfen."))
+        },
+        { // k3 laboratuvarda yaylı atıcıdan düşey fırlatılan bilye
+          vars: { g: 10, h: { values: [0.8, 1, 1.25] } },
+          figure: (v, f) => tepeFig(f, v, "atici", 1.25),
+          text: X((w) => w("Bir laboratuvarda zemine dik yerleştirilmiş yaylı bir atıcı, plastik bir bilyeyi namlusunun ağzından düşey yukarı fırlatıyor; bilye ağzın {h} m yukarısına kadar çıkıp yeniden ağız hizasına düşüyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "In a laboratory a spring launcher standing upright on the floor fires a plastic ball vertically upwards from its muzzle; the ball rises up to {h} m above the muzzle and falls back to the level of the muzzle. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "In einem Labor schießt ein senkrecht auf dem Boden stehender Federwerfer eine Kunststoffkugel aus seiner Mündung senkrecht nach oben; die Kugel steigt bis {h} m über die Mündung und fällt wieder auf Mündungshöhe zurück. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen."))
+        },
+        { // k4 Ay'da astronotun yukarı attığı anahtar
+          vars: { g: 1.6, h: { values: [2.5, 3.6, 4.9] } },
+          figure: (v, f) => tepeFig(f, v, "ay", 4.9),
+          text: X((w) => w("Ay yüzeyinde bir astronot, elindeki küçük bir anahtarı düşey yukarı fırlatıyor; anahtar elinin {h} m yukarısına kadar çıkıp yeniden el hizasına iniyor. Ay'da hava yoktur ve çekim ivmesi g = {g} m/s²'dir. Aşağıdaki soruları cevaplayınız.", "On the surface of the Moon an astronaut tosses a small wrench vertically upwards; it rises up to {h} m above the hand and comes back down to hand level. There is no air on the Moon and the gravitational acceleration is g = {g} m/s². Answer the following questions.", "Auf der Mondoberfläche wirft ein Astronaut einen kleinen Schraubenschlüssel senkrecht nach oben; er steigt bis {h} m über die Hand und fällt wieder auf Handhöhe zurück. Auf dem Mond gibt es keine Luft, die Fallbeschleunigung beträgt g = {g} m/s². Beantworte die folgenden Fragen."))
+        },
+        { // k5 tenis servisinde topun havaya atılması
+          vars: { g: 10, h: { values: [1.25, 1.8, 2.45] } },
+          figure: (v, f) => tepeFig(f, v, "tenis", 2.45),
+          text: X((w) => w("Servis atacak bir tenisçi, topu elinden düşey yukarı bırakıyor; top elinin {h} m yukarısına kadar yükselip vuruş yapılmazsa yeniden el hizasına iniyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "Before serving, a tennis player releases the ball vertically upwards from the hand; it rises up to {h} m above the hand and, if it is not hit, comes back down to hand level. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Vor dem Aufschlag wirft eine Tennisspielerin den Ball senkrecht aus der Hand nach oben; er steigt bis {h} m über die Hand und fällt, wenn er nicht geschlagen wird, wieder auf Handhöhe zurück. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen."))
         },
       ],
     });
