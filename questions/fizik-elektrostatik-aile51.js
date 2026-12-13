@@ -215,4 +215,99 @@
       },
     ],
   });
+
+  // ================= 3) levhalar arasına dik giren yüklü parçacığın sapması =================
+  // levhalar yatay; parçacık sol uçtan, levhaların tam ortasından v₀ ile girer. sapmaFig: ortak çizim (kaynak kurguya özel eklenir)
+  const sapmaFig = (f, v, x1, yc, s) => {
+    const x2 = x1 + v.L * s, h = v.d * s / 2, ust = v.us > 0 ? "+" : "−", alt = v.us > 0 ? "−" : "+";
+    let g = f.rect(x1, yc - h - 6, x2 - x1, 6, "obj") + f.rect(x1, yc + h, x2 - x1, 6, "obj");
+    for (let i = 0; i < 5; i++) { const x = x1 + (x2 - x1) * (i + 0.5) / 5; g += f.text(x, yc - h - 16, ust, { size: 13 }) + f.text(x, yc + h + 17, alt, { size: 13 }); }
+    return g + f.dot(x1 - 40, yc, 4) + f.arrow(x1 - 34, yc, x1 - 4, yc, "acc", 8) + f.text(x1 - 20, yc - 12, "v₀", { cls: "b", halo: true }) +
+      f.dimH(x1, x2, yc + h + 40, nf(f, v.L) + " cm", true, true) + f.dimV(x2 + 18, yc - h, yc + h, nf(f, v.d) + " cm", false, true);
+  };
+  const SA = "100 * q * V / (d * m)", ST = "L / (100 * v0)", SY = "500 * " + SA + " * (" + ST + ") ^ 2", SV = SA + " * " + ST + " / 10 ^ 5";
+  QB.add({
+    id: "yazili-elektrostatik-levha-sapma", subject: "fizik", topic: "elektrostatik", grade: 11, level: 3,
+    aile: "aile51-elektrostatik-sapma", type: "yazili", skills: ["hesap", "gerekce"],
+    parts: [
+      { kind: "number", points: 2, unit: "ns", answer: ST + " * 10 ^ 9", decimals: 2,
+        text: L3("Parçacığın levhalar arasında kaldığı süreyi bulunuz.", "Find the time the particle spends between the plates.", "Bestimme die Zeit, die das Teilchen zwischen den Platten verbringt."),
+        partial: [{ points: 1, text: L3("Levhalara paralel doğrultuda hızın değişmediğini kullanır: t = L / v₀.", "Uses that the velocity parallel to the plates does not change: t = L / v₀.", "Nutzt, dass sich die Geschwindigkeit parallel zu den Platten nicht ändert: t = L / v₀.") }],
+        solution: L3("{if:U0 > 0|Önce hızlandırıcı gerilimden: q·U₀ = ½·m·v₀² → v₀ = √(2·q·U₀ / m) = {=v0/10^7:3}·10⁷ m/s. |}Levhalara paralel ivme yoktur: t = L / v₀ = {=L/100:2} m / ({=v0/10^6:3}·10⁶ m/s) = {=" + ST + " * 10 ^ 9:2}·10⁻⁹ s = {=" + ST + " * 10 ^ 9:2} ns.", "{if:U0 > 0|First from the accelerating voltage: q·U₀ = ½·m·v₀² → v₀ = √(2·q·U₀ / m) = {=v0/10^7:3}·10⁷ m/s. |}There is no acceleration parallel to the plates: t = L / v₀ = {=L/100:2} m / ({=v0/10^6:3}·10⁶ m/s) = {=" + ST + " * 10 ^ 9:2}·10⁻⁹ s = {=" + ST + " * 10 ^ 9:2} ns.", "{if:U0 > 0|Zuerst aus der Beschleunigungsspannung: q·U₀ = ½·m·v₀² → v₀ = √(2·q·U₀ / m) = {=v0/10^7:3}·10⁷ m/s. |}Parallel zu den Platten gibt es keine Beschleunigung: t = L / v₀ = {=L/100:2} m / ({=v0/10^6:3}·10⁶ m/s) = {=" + ST + " * 10 ^ 9:2}·10⁻⁹ s = {=" + ST + " * 10 ^ 9:2} ns.") },
+      { kind: "number", points: 3, unit: "mm", answer: SY, decimals: 2,
+        text: L3("Parçacığın levhalar arasından çıkarken giriş doğrultusundan ne kadar saptığını (dik sapma miktarını) bulunuz.", "Find how far the particle has been deflected from its entry line (the perpendicular deflection) when it leaves the plates.", "Bestimme, wie weit das Teilchen beim Verlassen der Platten von seiner Eintrittslinie abgelenkt ist (senkrechte Ablenkung)."),
+        partial: [{ points: 1, text: L3("Levhalara dik ivmeyi bulur: a = q·E / m, E = V / d.", "Finds the acceleration perpendicular to the plates: a = q·E / m, E = V / d.", "Bestimmt die Beschleunigung senkrecht zu den Platten: a = q·E / m, E = U / d.") }, { points: 1, text: L3("Dik doğrultuda ilk hızın sıfır olduğunu kullanarak y = ½·a·t² yazar.", "Uses that the initial perpendicular velocity is zero and writes y = ½·a·t².", "Nutzt, dass die Anfangsgeschwindigkeit senkrecht null ist, und schreibt y = ½·a·t².") }],
+        solution: L3("E = V / d = {V} / {=d/100:2} = {=V*100/d:0} N/C; a = q·E / m = {=" + SA + " / 10 ^ 12:2}·10¹² m/s²; y = ½·a·t² = ½·{=" + SA + " / 10 ^ 12:2}·10¹² · ({=" + ST + " * 10 ^ 9:2}·10⁻⁹)² = {=" + SY + ":2} mm.", "E = V / d = {V} / {=d/100:2} = {=V*100/d:0} N/C; a = q·E / m = {=" + SA + " / 10 ^ 12:2}·10¹² m/s²; y = ½·a·t² = ½·{=" + SA + " / 10 ^ 12:2}·10¹² · ({=" + ST + " * 10 ^ 9:2}·10⁻⁹)² = {=" + SY + ":2} mm.", "E = U / d = {V} / {=d/100:2} = {=V*100/d:0} N/C; a = q·E / m = {=" + SA + " / 10 ^ 12:2}·10¹² m/s²; y = ½·a·t² = ½·{=" + SA + " / 10 ^ 12:2}·10¹² · ({=" + ST + " * 10 ^ 9:2}·10⁻⁹)² = {=" + SY + ":2} mm.") },
+      { kind: "number", points: 3, unit: "× 10⁵ m/s", answer: SV, decimals: 2,
+        text: L3("Parçacığın levhalardan çıkarken levhalara dik hız bileşeninin büyüklüğünü bulunuz.", "Find the magnitude of the velocity component perpendicular to the plates as the particle leaves them.", "Bestimme den Betrag der Geschwindigkeitskomponente senkrecht zu den Platten beim Verlassen der Platten."),
+        partial: [{ points: 1, text: L3("Dik hızın düzgün hızlanan harekete göre değiştiğini yazar: v_y = a·t.", "Writes that the perpendicular velocity changes as in uniformly accelerated motion: v_y = a·t.", "Schreibt, dass sich die senkrechte Geschwindigkeit gleichmäßig beschleunigt ändert: v_y = a·t.") }],
+        solution: L3("v_y = a·t = {=" + SA + " / 10 ^ 12:2}·10¹² · {=" + ST + " * 10 ^ 9:2}·10⁻⁹ = {=" + SV + ":2}·10⁵ m/s.", "v_y = a·t = {=" + SA + " / 10 ^ 12:2}·10¹² · {=" + ST + " * 10 ^ 9:2}·10⁻⁹ = {=" + SV + ":2}·10⁵ m/s.", "v_y = a·t = {=" + SA + " / 10 ^ 12:2}·10¹² · {=" + ST + " * 10 ^ 9:2}·10⁻⁹ = {=" + SV + ":2}·10⁵ m/s.") },
+      { kind: "text",
+        text: L3("Parçacık levhalar arasında hangi yöne sapar ve levhalara çarpmadan çıkabilir mi? Gerekçelendiriniz. Giriş hızı iki katına çıkarılsaydı sapma miktarı ne olurdu?", "In which direction is the particle deflected between the plates, and can it leave without hitting a plate? Give reasons. What would the deflection be if the entry speed were doubled?", "In welche Richtung wird das Teilchen zwischen den Platten abgelenkt, und kann es sie verlassen, ohne eine Platte zu treffen? Begründe. Wie groß wäre die Ablenkung bei doppelter Eintrittsgeschwindigkeit?"),
+        model: L3("Parçacık {if:qs > 0|pozitif|negatif} yüklüdür ve {if:us > 0|üst|alt} levha pozitiftir; kuvvet {if:qs * us < 0|üst|alt} levhaya doğrudur, parçacık {if:qs * us < 0|yukarı|aşağı} sapar. Levhaların tam ortasından girdiği için çarpması için d/2 = {=5*d:1} mm sapması gerekir; sapma {=" + SY + ":2} mm < {=5*d:1} mm olduğundan levhalara çarpmadan çıkar. Giriş hızı iki katına çıkarsa levhalar arasındaki süre yarıya iner; y = ½·a·t² olduğundan sapma dörtte bire, {=" + SY + "/4:2} mm'ye iner.", "The particle is {if:qs > 0|positively|negatively} charged and the {if:us > 0|upper|lower} plate is positive; the force points towards the {if:qs * us < 0|upper|lower} plate, so the particle is deflected {if:qs * us < 0|upwards|downwards}. Since it enters exactly midway between the plates, it would have to be deflected by d/2 = {=5*d:1} mm to hit one; the deflection is {=" + SY + ":2} mm < {=5*d:1} mm, so it leaves without hitting a plate. If the entry speed is doubled, the time between the plates is halved; since y = ½·a·t², the deflection drops to a quarter, {=" + SY + "/4:2} mm.", "Das Teilchen ist {if:qs > 0|positiv|negativ} geladen, und die {if:us > 0|obere|untere} Platte ist positiv; die Kraft zeigt zur {if:qs * us < 0|oberen|unteren} Platte, das Teilchen wird nach {if:qs * us < 0|oben|unten} abgelenkt. Da es genau in der Mitte zwischen den Platten eintritt, müsste es um d/2 = {=5*d:1} mm abgelenkt werden, um eine Platte zu treffen; die Ablenkung beträgt {=" + SY + ":2} mm < {=5*d:1} mm, es verlässt die Platten also ohne Aufprall. Bei doppelter Eintrittsgeschwindigkeit halbiert sich die Zeit zwischen den Platten; wegen y = ½·a·t² sinkt die Ablenkung auf ein Viertel, {=" + SY + "/4:2} mm."),
+        rubric: [
+          { points: 1, text: L3("Yükün işareti ve levhaların kutbuna göre sapma yönünü doğru belirler.", "Determines the direction of deflection correctly from the sign of the charge and the polarity of the plates.", "Bestimmt die Ablenkrichtung richtig aus dem Vorzeichen der Ladung und der Polung der Platten.") },
+          { points: 1, text: L3("Sapmayı d/2 ile karşılaştırarak parçacığın çarpmadan çıktığını gösterir.", "Shows that the particle leaves without hitting by comparing the deflection with d/2.", "Zeigt durch Vergleich der Ablenkung mit d/2, dass das Teilchen ohne Aufprall austritt.") },
+          { points: 1, text: L3("Hız iki katına çıkınca sapmanın dörtte bire indiğini t² ilişkisiyle gerekçelendirir.", "Justifies with the t² relation that the deflection becomes a quarter when the speed doubles.", "Begründet mit der t²-Beziehung, dass die Ablenkung bei doppelter Geschwindigkeit auf ein Viertel sinkt.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 osiloskop tüpü: elektron, üst levha pozitif, yukarı sapar; ekran sağda
+        vars: { q: "1.6 / 10 ^ 19", m: "9.1 / 10 ^ 31", vm: { values: [2, 2.5, 3] }, v0: "vm * 10 ^ 7", U0: 0, L: { values: [4, 5] }, d: 2, V: { values: [100, 150] }, qs: -1, us: 1 },
+        figure: (v, f) => {
+          const s = 30, x1 = 80, yc = 80, x2 = x1 + v.L * s, fig = f.svg(380, 172);
+          fig.add(sapmaFig(f, v, x1, yc, s), f.rect(8, yc - 12, 26, 24, "obj"), f.rect(x2 + 66, yc - 60, 8, 120, "obj"));
+          return fig;
+        },
+        text: X((w) => w("Bir osiloskop tüpünde elektron tabancasından çıkan elektronlar, vakumda v₀ = {vm}·10⁷ m/s hızla, uzunluğu L = {L} cm olan iki yatay saptırıcı levhanın tam ortasından levhalara paralel giriyor. Levhalar arası uzaklık d = {d} cm, levhalar arasındaki gerilim {V} V'tur ve üst levha pozitiftir. Elektronun yükü 1,6·10⁻¹⁹ C, kütlesi {=m*10^31:1}·10⁻³¹ kg'dır; yer çekimini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "In an oscilloscope tube, electrons leaving the electron gun enter in vacuum with speed v₀ = {vm}·10⁷ m/s, parallel to the plates and exactly midway between two horizontal deflecting plates of length L = {L} cm. The plate separation is d = {d} cm, the voltage between the plates is {V} V and the upper plate is positive. The charge of the electron is 1.6·10⁻¹⁹ C and its mass is {=m*10^31:1}·10⁻³¹ kg; neglecting gravity, answer the following questions.",
+          "In einer Oszilloskopröhre treten Elektronen aus der Elektronenkanone im Vakuum mit v₀ = {vm}·10⁷ m/s parallel zu den Platten genau in der Mitte zwischen zwei waagerechte Ablenkplatten der Länge L = {L} cm ein. Der Plattenabstand ist d = {d} cm, die Spannung zwischen den Platten {V} V, und die obere Platte ist positiv. Die Ladung des Elektrons ist 1,6·10⁻¹⁹ C, seine Masse {=m*10^31:1}·10⁻³¹ kg; vernachlässige die Schwerkraft und beantworte die folgenden Fragen.")),
+      },
+      { // k2 elektron önce U₀ ile hızlandırılıyor, sonra alt levha pozitif olan levhalara giriyor (aşağı sapar)
+        vars: { q: "1.6 / 10 ^ 19", m: "9.1 / 10 ^ 31", U0: { values: [1000, 1500, 2000] }, v0: "sqrt(2 * q * U0 / m)", L: 6, d: 2, V: { values: [100, 200] }, qs: -1, us: -1 },
+        figure: (v, f) => {
+          const s = 30, x1 = 130, yc = 80, fig = f.svg(380, 172);
+          fig.add(sapmaFig(f, v, x1, yc, s), f.rect(8, yc - 12, 22, 24, "obj"), f.line(46, yc - 34, 46, yc + 34, "ln thick"), f.line(76, yc - 34, 76, yc - 5, "ln thick"), f.line(76, yc + 5, 76, yc + 34, "ln thick"),
+            f.text(46, yc - 46, "−", { size: 13 }), f.text(76, yc - 46, "+", { size: 13 }), lg(f, 61, yc + 48, "U₀", "middle"));
+          return fig;
+        },
+        text: X((w) => w("Durgun hâlden harekete başlayan elektronlar, vakumda önce aralarındaki gerilim U₀ = {U0} V olan iki levha arasında hızlandırılıyor. Elektronlar daha sonra uzunluğu L = {L} cm, aralarındaki uzaklık d = {d} cm olan iki yatay levhanın tam ortasından levhalara paralel giriyor. Bu levhalar arasındaki gerilim {V} V'tur ve alt levha pozitiftir. Elektronun yükü 1,6·10⁻¹⁹ C, kütlesi {=m*10^31:1}·10⁻³¹ kg'dır; yer çekimini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "Electrons starting from rest are first accelerated in vacuum between two plates with a voltage of U₀ = {U0} V between them. The electrons then enter, parallel to the plates and exactly midway, between two horizontal plates of length L = {L} cm and separation d = {d} cm. The voltage between these plates is {V} V and the lower plate is positive. The charge of the electron is 1.6·10⁻¹⁹ C and its mass is {=m*10^31:1}·10⁻³¹ kg; neglecting gravity, answer the following questions.",
+          "Aus der Ruhe startende Elektronen werden im Vakuum zunächst zwischen zwei Platten mit der Spannung U₀ = {U0} V beschleunigt. Danach treten sie parallel zu den Platten genau in der Mitte zwischen zwei waagerechte Platten der Länge L = {L} cm und mit dem Abstand d = {d} cm ein. Zwischen diesen Platten liegt die Spannung {V} V, und die untere Platte ist positiv. Die Ladung des Elektrons ist 1,6·10⁻¹⁹ C, seine Masse {=m*10^31:1}·10⁻³¹ kg; vernachlässige die Schwerkraft und beantworte die folgenden Fragen.")),
+      },
+      { // k3 hızlandırıcıdan gelen proton demeti, üst levha pozitif, aşağı sapar; demet borusu solda
+        vars: { q: "1.6 / 10 ^ 19", m: "1.67 / 10 ^ 27", vm: { values: [1, 1.5, 2] }, v0: "vm * 10 ^ 6", U0: 0, L: 5, d: 2, V: { values: [500, 1000] }, qs: 1, us: 1 },
+        figure: (v, f) => {
+          const s = 34, x1 = 110, yc = 80, fig = f.svg(380, 176);
+          fig.add(sapmaFig(f, v, x1, yc, s), f.line(4, yc - 14, 60, yc - 14, "ln thick"), f.line(4, yc + 14, 60, yc + 14, "ln thick"));
+          return fig;
+        },
+        text: X((w) => w("Bir hızlandırıcı laboratuvarında vakum borusundan çıkan protonlar, v₀ = {vm}·10⁶ m/s hızla, uzunluğu L = {L} cm olan iki yatay levhanın tam ortasından levhalara paralel giriyor. Levhalar arası uzaklık d = {d} cm, gerilim {V} V'tur ve üst levha pozitiftir. Protonun yükü 1,6·10⁻¹⁹ C, kütlesi {=m*10^27:2}·10⁻²⁷ kg'dır; yer çekimini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "In an accelerator laboratory, protons leaving a vacuum pipe enter with speed v₀ = {vm}·10⁶ m/s, parallel to the plates and exactly midway between two horizontal plates of length L = {L} cm. The plate separation is d = {d} cm, the voltage is {V} V and the upper plate is positive. The charge of the proton is 1.6·10⁻¹⁹ C and its mass is {=m*10^27:2}·10⁻²⁷ kg; neglecting gravity, answer the following questions.",
+          "In einem Beschleunigerlabor treten Protonen aus einem Vakuumrohr mit v₀ = {vm}·10⁶ m/s parallel zu den Platten genau in der Mitte zwischen zwei waagerechte Platten der Länge L = {L} cm ein. Der Plattenabstand ist d = {d} cm, die Spannung {V} V, und die obere Platte ist positiv. Die Ladung des Protons ist 1,6·10⁻¹⁹ C, seine Masse {=m*10^27:2}·10⁻²⁷ kg; vernachlässige die Schwerkraft und beantworte die folgenden Fragen.")),
+      },
+      { // k4 kurşun blok içindeki radyoaktif kaynaktan alfa parçacığı, alt levha pozitif, yukarı sapar
+        vars: { q: "3.2 / 10 ^ 19", m: "6.64 / 10 ^ 27", vm: { values: [4, 5] }, v0: "vm * 10 ^ 6", U0: 0, L: 10, d: 1, V: { values: [1500, 2000] }, qs: 1, us: -1 },
+        figure: (v, f) => {
+          const s = 22, x1 = 100, yc = 74, fig = f.svg(380, 156);
+          fig.add(sapmaFig(f, v, x1, yc, s), f.rect(6, yc - 26, 44, 20, "obj"), f.rect(6, yc + 6, 44, 20, "obj"), f.rect(6, yc - 6, 14, 12, "obj"));
+          return fig;
+        },
+        text: X((w) => w("Vakumlu bir deney odasında, kurşun blok içindeki radyoaktif bir kaynaktan dar bir yarıktan çıkan alfa parçacıkları v₀ = {vm}·10⁶ m/s hızla, uzunluğu L = {L} cm olan iki yatay levhanın tam ortasından levhalara paralel giriyor. Levhalar arası uzaklık d = {d} cm, gerilim {V} V'tur ve alt levha pozitiftir. Alfa parçacığının yükü 3,2·10⁻¹⁹ C, kütlesi {=m*10^27:2}·10⁻²⁷ kg'dır; yer çekimini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "In a vacuum chamber, alpha particles from a radioactive source inside a lead block leave through a narrow slit and enter with speed v₀ = {vm}·10⁶ m/s, parallel to the plates and exactly midway between two horizontal plates of length L = {L} cm. The plate separation is d = {d} cm, the voltage is {V} V and the lower plate is positive. The charge of the alpha particle is 3.2·10⁻¹⁹ C and its mass is {=m*10^27:2}·10⁻²⁷ kg; neglecting gravity, answer the following questions.",
+          "In einer Vakuumkammer treten Alphateilchen aus einer radioaktiven Quelle in einem Bleiblock durch einen schmalen Spalt aus und gelangen mit v₀ = {vm}·10⁶ m/s parallel zu den Platten genau in die Mitte zwischen zwei waagerechte Platten der Länge L = {L} cm. Der Plattenabstand ist d = {d} cm, die Spannung {V} V, und die untere Platte ist positiv. Die Ladung des Alphateilchens ist 3,2·10⁻¹⁹ C, seine Masse {=m*10^27:2}·10⁻²⁷ kg; vernachlässige die Schwerkraft und beantworte die folgenden Fragen.")),
+      },
+      { // k5 kütle spektrometresinde Li⁺ iyonu, alt levha pozitif, yukarı sapar; levhaların sonrasında dedektör
+        vars: { q: "1.6 / 10 ^ 19", m: "1.16 / 10 ^ 26", vm: { values: [3, 4] }, v0: "vm * 10 ^ 5", U0: 0, L: 4, d: 1, V: { values: [200, 300] }, qs: 1, us: -1 },
+        figure: (v, f) => {
+          const s = 40, x1 = 100, yc = 74, x2 = x1 + v.L * s, fig = f.svg(380, 166);
+          fig.add(sapmaFig(f, v, x1, yc, s), f.rect(8, yc - 16, 34, 32, "obj"), f.rect(x2 + 82, yc - 40, 16, 80, "obj"));
+          return fig;
+        },
+        text: X((w) => w("Bir kütle spektrometresinin iyon kaynağından çıkan lityum iyonları (Li⁺), vakumda v₀ = {vm}·10⁵ m/s hızla, uzunluğu L = {L} cm olan iki yatay levhanın tam ortasından levhalara paralel giriyor; iyonlar levhalardan sonra bir dedektöre ulaşıyor. Levhalar arası uzaklık d = {d} cm, gerilim {V} V'tur ve alt levha pozitiftir. İyonun yükü 1,6·10⁻¹⁹ C, kütlesi {=m*10^26:2}·10⁻²⁶ kg'dır; yer çekimini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "Lithium ions (Li⁺) leaving the ion source of a mass spectrometer enter in vacuum with speed v₀ = {vm}·10⁵ m/s, parallel to the plates and exactly midway between two horizontal plates of length L = {L} cm; after the plates the ions reach a detector. The plate separation is d = {d} cm, the voltage is {V} V and the lower plate is positive. The charge of the ion is 1.6·10⁻¹⁹ C and its mass is {=m*10^26:2}·10⁻²⁶ kg; neglecting gravity, answer the following questions.",
+          "Lithiumionen (Li⁺) aus der Ionenquelle eines Massenspektrometers treten im Vakuum mit v₀ = {vm}·10⁵ m/s parallel zu den Platten genau in der Mitte zwischen zwei waagerechte Platten der Länge L = {L} cm ein; hinter den Platten erreichen sie einen Detektor. Der Plattenabstand ist d = {d} cm, die Spannung {V} V, und die untere Platte ist positiv. Die Ladung des Ions ist 1,6·10⁻¹⁹ C, seine Masse {=m*10^26:2}·10⁻²⁶ kg; vernachlässige die Schwerkraft und beantworte die folgenden Fragen.")),
+      },
+    ],
+  });
 })();

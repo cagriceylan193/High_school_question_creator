@@ -118,4 +118,19 @@ S["yazili-elektrostatik-damla-denge"] = { parts: {
   2: (s) => damla(s).n,
 } };
 
+// levha sapması: zaman adımlarıyla (dik doğrultuda sabit kuvvet) parçacığı levha boyunca ilerlet
+function sapma(s) {
+  const q = s.q, m = s.m;
+  const v0 = s.U0 > 0 ? Math.sqrt(2 * 1.6e-19 * s.U0 / m) : s.v0;
+  const E = s.V / (s.d / 100), a = q * E / m, L = s.L / 100, N = 20000, dt = L / v0 / N;
+  let x = 0, y = 0, vy = 0, t = 0;
+  for (let i = 0; i < N; i++) { y += vy * dt + 0.5 * a * dt * dt; vy += a * dt; x += v0 * dt; t += dt; }
+  return { t: t * 1e9, y: y * 1e3, vy: vy / 1e5 };
+}
+S["yazili-elektrostatik-levha-sapma"] = { parts: {
+  0: (s) => sapma(s).t,
+  1: (s) => sapma(s).y,
+  2: (s) => sapma(s).vy,
+} };
+
 module.exports = S;
