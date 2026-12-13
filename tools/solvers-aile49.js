@@ -31,4 +31,20 @@ S["fiz11-elektrostatik-kuvvet-olcum-orta"] = (s) => {
 };
 // fiz11-elektrostatik-kuvvet-olcum-orta]]
 
+// [[fiz11-hareket-karsilikli-yaklasma-orta
+// karşılıklı yaklaşma: iki cismin konumlarını ayrı ayrı yazar, aradaki uzaklığın sıfırlandığı anı ikiye bölmeyle bulur
+S["fiz11-hareket-karsilikli-yaklasma-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kok49((t) => s.d - s.a1 * t * t / 2 - s.a2 * t * t / 2, 0, 1e3);
+  if (k === 2) { const t = kok49((t) => s.d - s.v * t - s.a * t * t / 2, 0, 1e3); return s.a * t * t / 2; }
+  if (k === 3) { const yK = (t) => s.h - s.a * t * t / 2, yA = (t) => s.a * t * t / 2; return kok49((t) => yK(t) - yA(t), 0, 1e3); }
+  if (k === 4) { // her araç ayrı ayrı durana kadar yürütülür (küçük adımlarla)
+    const dur = (v, a) => { let x = 0, u = v; const dt = 1e-5; while (u > 0) { x += u * dt - a * dt * dt / 2; u -= a * dt; } return x; };
+    return dur(s.v1, 5) + dur(s.v2, 4);
+  }
+  const xA = (t) => s.vA * t, xB = (t) => (t > s.T0 ? s.a * (t - s.T0) * (t - s.T0) / 2 : 0);
+  return kok49((t) => s.d - xA(t) - xB(t), 0, 1e3);
+};
+// fiz11-hareket-karsilikli-yaklasma-orta]]
+
 module.exports = S;
