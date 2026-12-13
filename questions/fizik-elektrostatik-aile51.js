@@ -1,5 +1,8 @@
 // FİZİK · elektrostatik (11. sınıf, açık uçlu ×4) — K14 (#116), aile51.
 //   yazili-elektrostatik-deneme-yuku-alan : deneme yükündeki kuvvetten alan, kaynak yük ve başka noktadaki alan
+//   yazili-elektrostatik-damla-denge      : levhalar arasında askıda kalan yüklü parçacık; alan, yük, elektron sayısı
+//   yazili-elektrostatik-levha-sapma      : levhalara paralel giren yüklü parçacık; süre, sapma, dik hız bileşeni
+//   yazili-elektrostatik-dusey-alan-ivme  : düşey alanda ağırlık + elektriksel kuvvet; kuvvet, ivme, levhaya varış hızı
 // Şekiller ölçeklidir (uzaklıklar aynı px/cm). Cevaplar kodla hesaplanır; tools/solvers-aile51.js bağımsız doğrular.
 (function () {
   "use strict";
@@ -307,6 +310,90 @@
         text: X((w) => w("Bir kütle spektrometresinin iyon kaynağından çıkan lityum iyonları (Li⁺), vakumda v₀ = {vm}·10⁵ m/s hızla, uzunluğu L = {L} cm olan iki yatay levhanın tam ortasından levhalara paralel giriyor; iyonlar levhalardan sonra bir dedektöre ulaşıyor. Levhalar arası uzaklık d = {d} cm, gerilim {V} V'tur ve alt levha pozitiftir. İyonun yükü 1,6·10⁻¹⁹ C, kütlesi {=m*10^26:2}·10⁻²⁶ kg'dır; yer çekimini önemsemeyerek aşağıdaki soruları cevaplayınız.",
           "Lithium ions (Li⁺) leaving the ion source of a mass spectrometer enter in vacuum with speed v₀ = {vm}·10⁵ m/s, parallel to the plates and exactly midway between two horizontal plates of length L = {L} cm; after the plates the ions reach a detector. The plate separation is d = {d} cm, the voltage is {V} V and the lower plate is positive. The charge of the ion is 1.6·10⁻¹⁹ C and its mass is {=m*10^26:2}·10⁻²⁶ kg; neglecting gravity, answer the following questions.",
           "Lithiumionen (Li⁺) aus der Ionenquelle eines Massenspektrometers treten im Vakuum mit v₀ = {vm}·10⁵ m/s parallel zu den Platten genau in der Mitte zwischen zwei waagerechte Platten der Länge L = {L} cm ein; hinter den Platten erreichen sie einen Detektor. Der Plattenabstand ist d = {d} cm, die Spannung {V} V, und die untere Platte ist positiv. Die Ladung des Ions ist 1,6·10⁻¹⁹ C, seine Masse {=m*10^26:2}·10⁻²⁶ kg; vernachlässige die Schwerkraft und beantworte die folgenden Fragen.")),
+      },
+    ],
+  });
+
+  // ================= 4) düşey düzgün alanda yüklü küçük cisim: ağırlık + elektriksel kuvvet =================
+  // duseyFig: yatay levhalar (s px/cm), kutup işaretleri, cisim ve h ölçüsü; md = +1 aşağı, −1 yukarı hareket
+  const duseyFig = (f, v, s) => {
+    const x1 = 110, x2 = 300, yu = 34, yl = yu + v.d * s, xb = 210, y0 = v.md > 0 ? v.d - v.h : v.h, yb = yu + y0 * s;
+    const ust = v.us > 0 ? "+" : "−", alt = v.us > 0 ? "−" : "+";
+    let g = levha(f, x1, x2, yu, v.d * s, nf(f, v.V) + " kV");
+    for (let i = 0; i < 5; i++) { const x = x1 + (x2 - x1) * (i + 0.5) / 5; g += f.text(x, yu - 16, ust, { size: 13 }) + f.text(x, yl + 17, alt, { size: 13 }); }
+    const yh = v.md > 0 ? yl : yu;
+    return g + yk(f, xb, yb, v.qs > 0 ? "+" : "−", 8) + f.dimV(x2 + 18, yu, yl, nf(f, v.d) + " cm", false, true) +
+      f.dimV(xb - 46, yb, yh, nf(f, v.h) + " cm", true, true) + f.dashed(xb - 52, yb, xb - 12, yb);
+  };
+  const DF = "0.1 * q * V / d", DE = "100 * q * V / (d * m)";
+  QB.add({
+    id: "yazili-elektrostatik-dusey-alan-ivme", subject: "fizik", topic: "elektrostatik", grade: 11, level: 3,
+    aile: "aile51-elektrostatik-dusey", type: "yazili", skills: ["hesap", "gerekce"],
+    parts: [
+      { kind: "number", points: 2, unit: "mN", answer: DF, decimals: 3,
+        text: L3("Cisme etki eden elektriksel kuvvetin büyüklüğünü bulunuz.", "Find the magnitude of the electric force on the object.", "Bestimme den Betrag der elektrischen Kraft auf den Körper."),
+        partial: [{ points: 1, text: L3("Levhalar arasındaki alanı bulur: E = V / d.", "Finds the field between the plates: E = V / d.", "Bestimmt das Feld zwischen den Platten: E = U / d.") }],
+        solution: L3("E = V / d = {V}·10³ V / {=d/100:2} m = {=1000*V/d*100:0} N/C; F = q·E = {q}·10⁻⁹ C · {=1000*V/d*100:0} N/C = {=" + DF + ":3}·10⁻³ N = {=" + DF + ":3} mN.", "E = V / d = {V}·10³ V / {=d/100:2} m = {=1000*V/d*100:0} N/C; F = q·E = {q}·10⁻⁹ C · {=1000*V/d*100:0} N/C = {=" + DF + ":3}·10⁻³ N = {=" + DF + ":3} mN.", "E = U / d = {V}·10³ V / {=d/100:2} m = {=1000*V/d*100:0} N/C; F = q·E = {q}·10⁻⁹ C · {=1000*V/d*100:0} N/C = {=" + DF + ":3}·10⁻³ N = {=" + DF + ":3} mN.") },
+      { kind: "number", points: 3, unit: "m/s²", answer: "abs(g + fy * " + DE + ")", decimals: 2,
+        text: L3("Cismin levhalar arasındaki ivmesinin büyüklüğünü bulunuz.", "Find the magnitude of the acceleration of the object between the plates.", "Bestimme den Betrag der Beschleunigung des Körpers zwischen den Platten."),
+        partial: [{ points: 1, text: L3("Ağırlığı ve elektriksel kuvvetin yönünü doğru belirler.", "Determines the weight and the direction of the electric force correctly.", "Bestimmt die Gewichtskraft und die Richtung der elektrischen Kraft richtig.") }, { points: 1, text: L3("Net kuvveti yazar: F_net = m·g {if:fy > 0|+|−} q·E.", "Writes the net force: F_net = m·g {if:fy > 0|+|−} q·E.", "Schreibt die Gesamtkraft: F_ges = m·g {if:fy > 0|+|−} q·E.") }],
+        solution: L3("G = m·g = {m}·10⁻⁶ kg · {g} = {=m*g/1000:3} mN, elektriksel kuvvet {if:fy > 0|aşağı|yukarı} yönlü {=" + DF + ":3} mN; a = |G {if:fy > 0|+|−} F| / m = {=abs(m*g/1000 + fy * " + DF + "):3}·10⁻³ N / ({m}·10⁻⁶ kg) = {=abs(g + fy * " + DE + "):2} m/s² ({if:g + fy * " + DE + " > 0|aşağı|yukarı} yönlü).", "W = m·g = {m}·10⁻⁶ kg · {g} = {=m*g/1000:3} mN, electric force {if:fy > 0|downwards|upwards} {=" + DF + ":3} mN; a = |W {if:fy > 0|+|−} F| / m = {=abs(m*g/1000 + fy * " + DF + "):3}·10⁻³ N / ({m}·10⁻⁶ kg) = {=abs(g + fy * " + DE + "):2} m/s² ({if:g + fy * " + DE + " > 0|downwards|upwards}).", "G = m·g = {m}·10⁻⁶ kg · {g} = {=m*g/1000:3} mN, elektrische Kraft nach {if:fy > 0|unten|oben} {=" + DF + ":3} mN; a = |G {if:fy > 0|+|−} F| / m = {=abs(m*g/1000 + fy * " + DF + "):3}·10⁻³ N / ({m}·10⁻⁶ kg) = {=abs(g + fy * " + DE + "):2} m/s² (nach {if:g + fy * " + DE + " > 0|unten|oben}).") },
+      { kind: "number", points: 3, unit: "m/s", answer: "sqrt(u ^ 2 + 2 * md * (g + fy * " + DE + ") * h / 100)", decimals: 2,
+        text: L3("Cismin {if:md > 0|alt|üst} levhaya ulaştığı andaki hızının büyüklüğünü bulunuz.", "Find the speed of the object at the moment it reaches the {if:md > 0|lower|upper} plate.", "Bestimme den Betrag der Geschwindigkeit des Körpers in dem Moment, in dem er die {if:md > 0|untere|obere} Platte erreicht."),
+        partial: [{ points: 1, text: L3("İvmenin hız ile aynı ya da zıt yönlü olduğunu dikkate alarak v² = v₀² ± 2·a·h yazar.", "Writes v² = v₀² ± 2·a·h, taking into account whether the acceleration is along or against the velocity.", "Schreibt v² = v₀² ± 2·a·h und berücksichtigt, ob die Beschleunigung in oder gegen die Bewegungsrichtung zeigt.") }],
+        solution: L3("İvme hareket {if:md * (g + fy * " + DE + ") < 0|yönüne zıt|yönünde} olduğundan v² = {u}² {if:md * (g + fy * " + DE + ") < 0|−|+} 2·{=abs(g + fy * " + DE + "):2}·{=h/100:2} → v = {=sqrt(u ^ 2 + 2 * md * (g + fy * " + DE + ") * h / 100):2} m/s.", "Since the acceleration is {if:md * (g + fy * " + DE + ") < 0|against|along} the motion, v² = {u}² {if:md * (g + fy * " + DE + ") < 0|−|+} 2·{=abs(g + fy * " + DE + "):2}·{=h/100:2} → v = {=sqrt(u ^ 2 + 2 * md * (g + fy * " + DE + ") * h / 100):2} m/s.", "Da die Beschleunigung {if:md * (g + fy * " + DE + ") < 0|entgegen der|in} Bewegungsrichtung zeigt, gilt v² = {u}² {if:md * (g + fy * " + DE + ") < 0|−|+} 2·{=abs(g + fy * " + DE + "):2}·{=h/100:2} → v = {=sqrt(u ^ 2 + 2 * md * (g + fy * " + DE + ") * h / 100):2} m/s.") },
+      { kind: "text",
+        text: L3("Levhaların kutupları değiştirilmeden aralarındaki gerilim iki katına çıkarılsaydı cismin ivmesinin büyüklüğü ve yönü ne olurdu? Gerekçelendiriniz.", "If the voltage between the plates were doubled without changing their polarity, what would the magnitude and direction of the acceleration of the object be? Give reasons.", "Wie groß wäre die Beschleunigung des Körpers und in welche Richtung zeigte sie, wenn die Spannung zwischen den Platten ohne Änderung der Polung verdoppelt würde? Begründe."),
+        model: L3("E = V / d olduğundan alan ve elektriksel kuvvet iki katına, 2·{=" + DF + ":3} = {=2*" + DF + ":3} mN'a çıkar; ağırlık değişmez. Elektriksel kuvvet {if:fy > 0|aşağı (ağırlıkla aynı)|yukarı (ağırlığa zıt)} yönlü olduğundan yeni ivme |g {if:fy > 0|+|−} 2·qE/m| = {=abs(g + 2 * fy * " + DE + "):2} m/s² olur ve {if:g + 2 * fy * " + DE + " > 0|aşağı|yukarı} yönlüdür{if:(g + fy * " + DE + ") * (g + 2 * fy * " + DE + ") < 0| (yönü tersine döner)|}.", "Since E = V / d, the field and the electric force double to 2·{=" + DF + ":3} = {=2*" + DF + ":3} mN; the weight does not change. The electric force points {if:fy > 0|downwards (along the weight)|upwards (against the weight)}, so the new acceleration is |g {if:fy > 0|+|−} 2·qE/m| = {=abs(g + 2 * fy * " + DE + "):2} m/s², directed {if:g + 2 * fy * " + DE + " > 0|downwards|upwards}{if:(g + fy * " + DE + ") * (g + 2 * fy * " + DE + ") < 0| (its direction reverses)|}.", "Wegen E = U / d verdoppeln sich Feld und elektrische Kraft auf 2·{=" + DF + ":3} = {=2*" + DF + ":3} mN; die Gewichtskraft bleibt gleich. Die elektrische Kraft zeigt nach {if:fy > 0|unten (wie die Gewichtskraft)|oben (gegen die Gewichtskraft)}, also ist die neue Beschleunigung |g {if:fy > 0|+|−} 2·qE/m| = {=abs(g + 2 * fy * " + DE + "):2} m/s² und zeigt nach {if:g + 2 * fy * " + DE + " > 0|unten|oben}{if:(g + fy * " + DE + ") * (g + 2 * fy * " + DE + ") < 0| (ihre Richtung kehrt sich um)|}."),
+        rubric: [
+          { points: 1, text: L3("Elektriksel kuvvetin iki katına çıktığını, ağırlığın değişmediğini belirtir.", "States that the electric force doubles while the weight stays the same.", "Nennt, dass sich die elektrische Kraft verdoppelt und die Gewichtskraft gleich bleibt.") },
+          { points: 1, text: L3("Kuvvetleri yönleriyle birleştirerek yeni ivmeyi sayısıyla bulur.", "Combines the forces with their directions and finds the new acceleration with its value.", "Fasst die Kräfte mit ihren Richtungen zusammen und bestimmt die neue Beschleunigung mit Zahl.") },
+          { points: 1, text: L3("Yeni ivmenin yönünü doğru belirtir.", "States the direction of the new acceleration correctly.", "Gibt die Richtung der neuen Beschleunigung richtig an.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 ipe asılı pozitif köpük boncuk, ip yakılınca durgun hâlden düşüyor; üst levha +, kuvvet aşağı
+        vars: { g: 10, q: { values: [10, 20] }, m: { values: [50, 80] }, V: { values: [5, 6] }, d: 20, h: 15, u: 0, qs: 1, us: 1, fy: 1, md: 1 },
+        figure: (v, f) => { const fig = f.svg(380, 252); fig.add(duseyFig(f, v, 9), f.line(210, 34, 210, 34 + (v.d - v.h) * 9 - 8, "thin")); return fig; },
+        text: X((w) => w("Aralarında d = {d} cm uzaklık bulunan iki yatay metal levhaya {V} kV gerilim uygulanmıştır; üst levha pozitiftir. Kütlesi {m} mg, yükü +{q} nC olan küçük bir köpük boncuk, üst levhaya bağlı ince bir iplikle levhalar arasında asılıdır. İplik yakılınca boncuk durgun hâlden harekete başlayıp alt levhaya {h} cm yol alarak ulaşıyor. g = {g} m/s² alıp hava direncini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "A voltage of {V} kV is applied to two horizontal metal plates a distance d = {d} cm apart; the upper plate is positive. A small foam bead of mass {m} mg and charge +{q} nC hangs between the plates from a thin thread attached to the upper plate. When the thread is burnt, the bead starts from rest and reaches the lower plate after travelling {h} cm. Taking g = {g} m/s² and neglecting air resistance, answer the following questions.",
+          "An zwei waagerechte Metallplatten im Abstand d = {d} cm liegt eine Spannung von {V} kV; die obere Platte ist positiv. Eine kleine Schaumstoffperle der Masse {m} mg mit der Ladung +{q} nC hängt an einem dünnen Faden, der an der oberen Platte befestigt ist, zwischen den Platten. Wird der Faden durchgebrannt, startet die Perle aus der Ruhe und erreicht die untere Platte nach {h} cm. Nimm g = {g} m/s², vernachlässige den Luftwiderstand und beantworte die folgenden Fragen.")),
+      },
+      { // k2 vakum kabında negatif köpük top serbest bırakılıyor; üst levha +, kuvvet yukarı ama ağırlıktan küçük (yavaş düşüş)
+        vars: { g: 10, q: { values: [10, 15] }, m: { values: [80, 100] }, V: { values: [4, 5] }, d: 20, h: 18, u: 0, qs: -1, us: 1, fy: -1, md: 1 },
+        figure: (v, f) => { const fig = f.svg(380, 252); fig.add(f.rect(100, 8, 208, 228, "thin"), duseyFig(f, v, 9)); return fig; },
+        text: X((w) => w("Havası boşaltılmış bir kabın içinde, aralarında d = {d} cm uzaklık bulunan iki yatay levhaya {V} kV gerilim uygulanmıştır; üst levha pozitiftir. Kütlesi {m} mg, yükü −{q} nC olan, yüzeyi metal kaplı küçük bir köpük top, alt levhanın {h} cm yukarısından serbest bırakılıyor. g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "Inside an evacuated container a voltage of {V} kV is applied to two horizontal plates a distance d = {d} cm apart; the upper plate is positive. A small metal-coated foam ball of mass {m} mg and charge −{q} nC is released {h} cm above the lower plate. Taking g = {g} m/s², answer the following questions.",
+          "In einem luftleer gepumpten Gefäß liegt an zwei waagerechten Platten im Abstand d = {d} cm eine Spannung von {V} kV; die obere Platte ist positiv. Eine kleine metallbeschichtete Schaumstoffkugel der Masse {m} mg mit der Ladung −{q} nC wird {h} cm über der unteren Platte losgelassen. Nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+      { // k3 alt levha +, pozitif yüklü kâğıt top alttan yukarı kalkıyor (elektriksel kuvvet ağırlıktan büyük)
+        vars: { g: 10, q: { values: [30, 40] }, m: { values: [50, 60] }, V: { values: [8, 10] }, d: 16, h: 14, u: 0, qs: 1, us: -1, fy: -1, md: -1 },
+        figure: (v, f) => { const fig = f.svg(380, 220); fig.add(duseyFig(f, v, 10)); return fig; },
+        text: X((w) => w("Bir fen şenliğinde aralarında d = {d} cm uzaklık bulunan iki yatay levhaya {V} kV gerilim uygulanmıştır; alt levha pozitiftir. Kütlesi {m} mg, yükü +{q} nC olan küçük bir alüminyum folyo top, alt levhanın hemen üstünde durgun hâldeyken bırakılıyor ve yukarı doğru {h} cm yol alarak üst levhaya ulaşıyor. g = {g} m/s² alıp hava direncini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "At a science fair a voltage of {V} kV is applied to two horizontal plates a distance d = {d} cm apart; the lower plate is positive. A small aluminium-foil ball of mass {m} mg and charge +{q} nC is released from rest just above the lower plate and travels {h} cm upwards until it reaches the upper plate. Taking g = {g} m/s² and neglecting air resistance, answer the following questions.",
+          "Auf einer Wissenschaftsmesse liegt an zwei waagerechten Platten im Abstand d = {d} cm eine Spannung von {V} kV; die untere Platte ist positiv. Eine kleine Alufolienkugel der Masse {m} mg mit der Ladung +{q} nC wird knapp über der unteren Platte aus der Ruhe losgelassen und legt {h} cm nach oben zurück, bis sie die obere Platte erreicht. Nimm g = {g} m/s², vernachlässige den Luftwiderstand und beantworte die folgenden Fragen.")),
+      },
+      { // k4 alt levha +, negatif damlacık aşağı doğru u hızıyla püskürtülüyor; kuvvet aşağı
+        vars: { g: 10, q: { values: [10, 20] }, m: { values: [60, 80] }, V: { values: [5, 6] }, d: 20, h: 12, u: { values: [1, 1.5] }, qs: -1, us: -1, fy: 1, md: 1 },
+        figure: (v, f) => {
+          const fig = f.svg(380, 252), yb = 34 + (v.d - v.h) * 9;
+          fig.add(duseyFig(f, v, 9), f.arrow(232, yb - 12, 232, yb + 24, "acc", 8), f.text(244, yb + 14, "u", { a: "start", cls: "b", halo: true }));
+          return fig;
+        },
+        text: X((w) => w("Aralarında d = {d} cm uzaklık bulunan iki yatay levhaya {V} kV gerilim uygulanmıştır; alt levha pozitiftir. Üst levhadaki küçük bir delikten geçen ince bir memeden, kütlesi {m} mg, yükü −{q} nC olan bir sıvı damlası alt levhanın {h} cm yukarısındaki noktadan düşey aşağı u = {u} m/s hızla geçiyor. g = {g} m/s² alıp hava direncini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "A voltage of {V} kV is applied to two horizontal plates a distance d = {d} cm apart; the lower plate is positive. A liquid drop of mass {m} mg and charge −{q} nC, coming from a thin nozzle through a small hole in the upper plate, passes a point {h} cm above the lower plate moving vertically downwards with speed u = {u} m/s. Taking g = {g} m/s² and neglecting air resistance, answer the following questions.",
+          "An zwei waagerechte Platten im Abstand d = {d} cm liegt eine Spannung von {V} kV; die untere Platte ist positiv. Ein Flüssigkeitstropfen der Masse {m} mg mit der Ladung −{q} nC aus einer dünnen Düse, die durch ein kleines Loch in der oberen Platte führt, passiert einen Punkt {h} cm über der unteren Platte senkrecht nach unten mit u = {u} m/s. Nimm g = {g} m/s², vernachlässige den Luftwiderstand und beantworte die folgenden Fragen.")),
+      },
+      { // k5 üst levha +, pozitif mantar top alt levhadan yukarı u hızıyla fırlatılıyor; kuvvet ve ağırlık aşağı → yavaşlayarak üst levhaya ulaşır
+        vars: { g: 10, q: { values: [10, 15] }, m: { values: [80, 100] }, V: { values: [4, 5] }, d: 20, h: 10, u: { values: [2.5, 3] }, qs: 1, us: 1, fy: 1, md: -1 },
+        figure: (v, f) => {
+          const fig = f.svg(380, 252), yb = 34 + v.h * 9;
+          fig.add(duseyFig(f, v, 9), f.arrow(232, yb + 12, 232, yb - 24, "acc", 8), f.text(244, yb - 14, "u", { a: "start", cls: "b", halo: true }));
+          return fig;
+        },
+        text: X((w) => w("Aralarında d = {d} cm uzaklık bulunan iki yatay levhaya {V} kV gerilim uygulanmıştır; üst levha pozitiftir. Kütlesi {m} mg, yükü +{q} nC olan küçük bir mantar top, levhalar arasında üst levhanın {h} cm altındaki noktadan düşey yukarı u = {u} m/s hızla geçiyor. g = {g} m/s² alıp hava direncini önemsemeyerek aşağıdaki soruları cevaplayınız.",
+          "A voltage of {V} kV is applied to two horizontal plates a distance d = {d} cm apart; the upper plate is positive. A small cork ball of mass {m} mg and charge +{q} nC passes, between the plates, a point {h} cm below the upper plate moving vertically upwards with speed u = {u} m/s. Taking g = {g} m/s² and neglecting air resistance, answer the following questions.",
+          "An zwei waagerechte Platten im Abstand d = {d} cm liegt eine Spannung von {V} kV; die obere Platte ist positiv. Eine kleine Korkkugel der Masse {m} mg mit der Ladung +{q} nC passiert zwischen den Platten einen Punkt {h} cm unter der oberen Platte senkrecht nach oben mit u = {u} m/s. Nimm g = {g} m/s², vernachlässige den Luftwiderstand und beantworte die folgenden Fragen.")),
       },
     ],
   });

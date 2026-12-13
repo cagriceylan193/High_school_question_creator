@@ -1221,4 +1221,5 @@ QB.curriculum({
   "yazili-elektrostatik-deneme-yuku-alan": 11,  // FİZ.11.2.2 elektrik alan (deneme yükü, noktasal yükün alanı)
   "yazili-elektrostatik-damla-denge": 11,  // FİZ.11.2.2 düzgün elektrik alan (askıda yüklü parçacık, yükün kuantumlanması)
   "yazili-elektrostatik-levha-sapma": 11,  // FİZ.11.2.2 düzgün elektrik alanda yüklü parçacığın hareketi (levhalar arasında sapma)
+  "yazili-elektrostatik-dusey-alan-ivme": 11,  // FİZ.11.2.2 düzgün elektrik alan / FİZ.11.1.1 düzgün hızlanan hareket (ağırlık ve elektriksel kuvvet birlikte)
 });

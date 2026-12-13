@@ -133,4 +133,19 @@ S["yazili-elektrostatik-levha-sapma"] = { parts: {
   2: (s) => sapma(s).vy,
 } };
 
+// düşey alan: kuvvetleri SI'da yönleriyle topla (aşağı +), sonra zaman adımlarıyla h yolunu al
+function duseyAlan(s) {
+  const q = s.q * 1e-9, m = s.m * 1e-6, E = s.V * 1e3 / (s.d / 100);
+  const yukIsaret = s.qs, alanAsagi = s.us > 0 ? 1 : -1;            // üst levha + ise alan aşağı
+  const Fe = q * E, Fy = yukIsaret * alanAsagi * Fe, a = (m * s.g + Fy) / m;   // aşağı yönlü ivme
+  let y = 0, vy = s.md * s.u; const H = s.h / 100, dt = 1e-6;            // aşağı +, hedef: md yönünde H
+  for (let i = 0; i < 5e6; i++) { const yn = y + vy * dt + 0.5 * a * dt * dt; const vn = vy + a * dt; if (s.md * yn >= H) { const k = (H - s.md * y) / (s.md * (yn - y)); vy = vy + (vn - vy) * k; break; } y = yn; vy = vn; }
+  return { F: Fe * 1e3, a: Math.abs(a), v: Math.abs(vy) };
+}
+S["yazili-elektrostatik-dusey-alan-ivme"] = { parts: {
+  0: (s) => duseyAlan(s).F,
+  1: (s) => duseyAlan(s).a,
+  2: (s) => duseyAlan(s).v,
+} };
+
 module.exports = S;
