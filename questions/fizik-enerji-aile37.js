@@ -116,4 +116,103 @@
       },
     ],
   });
+
+  // ---------- 2) fiz10-enerji-guc-sure-kolay: aktarılan enerji = güç × süre (birim dönüşümüyle) ----------
+  const etiketler = (s, f, P, t) => yazilar(s, f, 220, 60, ["P = " + P, "t = " + t]);
+  QB.add({
+    id: "fiz10-enerji-guc-sure-kolay", subject: "fizik", topic: "enerji", grade: 9, level: 1,
+    aile: "enerji-guc-sure", outcome: "FİZ.10.2.2", beceri: ["KB2.10"], celdiriciIsaret: true,
+    unit: "kJ", decimals: 0,
+    scenarios: [
+      { // k1 elektrikli su ısıtıcısı (kettle), dakika → saniye
+        vars: { P: { values: [1800, 2000, 2200] }, t: { values: [2, 3, 4] } },
+        answer: "P * t * 60 / 1000", distractors: ["P * t / 1000", "P * t * 60", "P * t * 3.6", "P / (t * 60)"],
+        figure: (v, f) => {
+          const s = f.svg(340, 190), cx = 110, yb = 160;
+          s.add(f.rect(cx - 50, yb, 100, 12, "obj", 3), f.poly([[cx - 36, yb], [cx + 36, yb], [cx + 28, yb - 86], [cx - 28, yb - 86]]),
+            f.rect(cx - 18, yb - 94, 36, 8, "obj", 3), f.path(`M${cx + 30} ${yb - 70} C${cx + 64} ${yb - 70} ${cx + 64} ${yb - 16} ${cx + 34} ${yb - 16}`),
+            f.path(`M${cx - 30} ${yb - 60} L${cx - 54} ${yb - 80} L${cx - 48} ${yb - 84} L${cx - 29} ${yb - 72}`), f.text(cx, yb + 26, FC(f, "su ısıtıcısı", "kettle", "Wasserkocher"), { cls: "mut", halo: true }));
+          etiketler(s, f, f.n(v.P) + " W", f.n(v.t) + " min");
+          return s;
+        },
+        text: X((w) => w("Gücü {P} W olan elektrikli bir su ısıtıcısı {t} dakika çalıştırılıyor. Bu sürede ısıtıcıya aktarılan elektrik enerjisi kaç kJ'dür?",
+          "An electric kettle with a power of {P} W is switched on for {t} minutes. How much electrical energy is transferred to the kettle in this time, in kJ?",
+          "Ein Wasserkocher mit einer Leistung von {P} W ist {t} Minuten eingeschaltet. Wie viel elektrische Energie wird in dieser Zeit an den Wasserkocher übertragen, in kJ?")),
+        steps: X((w) => [
+          w("Süreyi saniyeye çevir: t = {t} · 60 = {=t*60:0} s.", "Convert the time to seconds: t = {t} · 60 = {=t*60:0} s.", "Zeit in Sekunden: t = {t} · 60 = {=t*60:0} s."),
+          w("E = P·t = {P} · {=t*60:0} = {=P*t*60:0} J = {=P*t*60/1000:0} kJ.", "E = P·t = {P} · {=t*60:0} = {=P*t*60:0} J = {=P*t*60/1000:0} kJ.", "E = P·t = {P} · {=t*60:0} = {=P*t*60:0} J = {=P*t*60/1000:0} kJ.")]),
+      },
+      { // k2 LED ampul gece boyunca açık, Wh
+        unit: "Wh", decimals: 0,
+        vars: { P: { values: [6, 9, 12] }, t: { values: [5, 6, 8, 10] } },
+        answer: "P * t", distractors: ["P * t * 60", "P * t * 3600", "P / t", "P * 24"],
+        figure: (v, f) => {
+          const s = f.svg(340, 190), cx = 110;
+          s.add(f.line(cx, 10, cx, 40), f.rect(cx - 9, 40, 18, 18, "obj", 2), f.ampul(cx, 82, 24), f.text(cx, 132, "LED", { cls: "mut", halo: true }));
+          etiketler(s, f, f.n(v.P) + " W", f.n(v.t) + " h");
+          return s;
+        },
+        text: X((w) => w("Gücü {P} W olan bir LED ampul bir gece boyunca {t} saat açık kalıyor. Ampulün bu sürede harcadığı elektrik enerjisi kaç Wh'tir (watt-saat)?",
+          "An LED bulb with a power of {P} W stays on for {t} hours during one night. How much electrical energy does the bulb use in this time, in Wh (watt-hours)?",
+          "Eine LED-Lampe mit {P} W Leistung brennt in einer Nacht {t} Stunden lang. Wie viel elektrische Energie verbraucht sie in dieser Zeit, in Wh (Wattstunden)?")),
+        steps: X((w) => [
+          w("Güç watt, süre saat cinsinden verildiğinde P·t doğrudan watt-saat (Wh) verir.", "With the power in watts and the time in hours, P·t gives the energy directly in watt-hours (Wh).", "Mit der Leistung in Watt und der Zeit in Stunden ergibt P·t die Energie direkt in Wattstunden (Wh)."),
+          w("E = P·t = {P} W · {t} h = {=P*t:0} Wh.", "E = P·t = {P} W · {t} h = {=P*t:0} Wh.", "E = P·t = {P} W · {t} h = {=P*t:0} Wh.")]),
+      },
+      { // k3 elektrikli otomobil ev şarj ünitesi, kWh
+        unit: "kWh", decimals: 1,
+        vars: { P: { values: [3.7, 7.4, 11] }, t: { values: [2, 3, 4, 5] } },
+        answer: "P * t", distractors: ["P * t * 60", "P / t", "P * t * 1000", "P * t * 3600"],
+        figure: (v, f) => {
+          const s = f.svg(340, 190), yb = 160;
+          s.add(f.ground(14, 326, yb), f.car(30, yb, 120), f.rect(170, yb - 70, 26, 70, "obj", 4), f.rect(175, yb - 62, 16, 12, "thead", 2),
+            f.path(`M170 ${yb - 40} C150 ${yb - 40} 150 ${yb - 22} 136 ${yb - 22}`));
+          etiketler(s, f, f.n(v.P) + " kW", f.n(v.t) + " h");
+          return s;
+        },
+        text: X((w) => w("Bir elektrikli otomobil, gücü {P} kW olan bir ev şarj ünitesine bağlanıyor ve {t} saat şarj ediliyor. Bu sürede şarj ünitesinin aktardığı enerji kaç kWh'tir?",
+          "An electric car is connected to a home charger with a power of {P} kW and charged for {t} hours. How much energy does the charger transfer in this time, in kWh?",
+          "Ein Elektroauto wird an eine Heimladestation mit {P} kW Leistung angeschlossen und {t} Stunden geladen. Wie viel Energie überträgt die Ladestation in dieser Zeit, in kWh?")),
+        steps: X((w) => [
+          w("Güç kilowatt, süre saat cinsinden olduğundan P·t kilowatt-saat (kWh) verir.", "The power is in kilowatts and the time in hours, so P·t is in kilowatt-hours (kWh).", "Die Leistung ist in Kilowatt, die Zeit in Stunden, also ergibt P·t Kilowattstunden (kWh)."),
+          w("E = {P} kW · {t} h = {=P*t:1} kWh.", "E = {P} kW · {t} h = {=P*t:1} kWh.", "E = {P} kW · {t} h = {=P*t:1} kWh.")]),
+      },
+      { // k4 güneş paneli: W ve saat → kWh
+        unit: "kWh", decimals: 2,
+        vars: { P: { values: [250, 300, 400] }, t: { values: [4, 5, 6] } },
+        answer: "P * t / 1000", distractors: ["P * t", "P * t / 100", "P * t * 3.6", "P * t / 60"],
+        figure: (v, f) => {
+          const s = f.svg(340, 190), yb = 170;
+          s.add(f.ground(14, 326, yb), f.poly([[40, yb - 40], [150, yb - 40], [180, yb - 110], [70, yb - 110]]));
+          for (let i = 1; i < 4; i++) s.add(f.line(40 + i * 27.5, yb - 40, 70 + i * 27.5, yb - 110, "thin"));
+          s.add(f.line(55, yb - 75, 165, yb - 75, "thin"), f.line(110, yb - 40, 110, yb), f.circle(40, 30, 14, "lamp"));
+          etiketler(s, f, f.n(v.P) + " W", f.n(v.t) + " h");
+          return s;
+        },
+        text: X((w) => w("Bir çatıdaki güneş paneli, güneşli bir günde ortalama {P} W güçle {t} saat boyunca elektrik üretiyor. Panelin bu sürede ürettiği elektrik enerjisi kaç kWh'tir?",
+          "On a sunny day a solar panel on a roof produces electricity with an average power of {P} W for {t} hours. How much electrical energy does the panel produce in this time, in kWh?",
+          "Ein Solarmodul auf einem Dach erzeugt an einem sonnigen Tag {t} Stunden lang Strom mit einer mittleren Leistung von {P} W. Wie viel elektrische Energie erzeugt es in dieser Zeit, in kWh?")),
+        steps: X((w) => [
+          w("E = P·t = {P} W · {t} h = {=P*t:0} Wh.", "E = P·t = {P} W · {t} h = {=P*t:0} Wh.", "E = P·t = {P} W · {t} h = {=P*t:0} Wh."),
+          w("1 kWh = 1000 Wh ⇒ E = {=P*t:0} / 1000 = {=P*t/1000:2} kWh.", "1 kWh = 1000 Wh ⇒ E = {=P*t:0} / 1000 = {=P*t/1000:2} kWh.", "1 kWh = 1000 Wh ⇒ E = {=P*t:0} / 1000 = {=P*t/1000:2} kWh.")]),
+      },
+      { // k5 pedal çeviren bisikletçi: kas gücü, dakika → saniye
+        vars: { P: { values: [120, 150, 200] }, t: { values: [15, 20, 30] } },
+        answer: "P * t * 60 / 1000", distractors: ["P * t / 1000", "P * t * 60", "P * t", "P * t * 3.6"],
+        figure: (v, f) => {
+          const s = f.svg(340, 190), yb = 160;
+          s.add(f.zemin("beton", 14, 326, yb), f.simgeBuyuk("bike", 110, yb - 38, 2.6), f.circle(112, yb - 96, 8), f.line(110, yb - 88, 100, yb - 62), f.line(100, yb - 62, 110, yb - 44),
+            f.line(108, yb - 82, 130, yb - 66));
+          etiketler(s, f, f.n(v.P) + " W", f.n(v.t) + " min");
+          return s;
+        },
+        text: X((w) => w("Bir bisikletçi, düz bir yolda {t} dakika boyunca pedallara ortalama {P} W güç aktarıyor. Bisikletçinin bu sürede pedallara aktardığı enerji kaç kJ'dür?",
+          "A cyclist delivers an average power of {P} W to the pedals for {t} minutes on a flat road. How much energy does the cyclist deliver to the pedals in this time, in kJ?",
+          "Eine Radfahrerin bringt auf einer ebenen Straße {t} Minuten lang im Mittel {P} W Leistung auf die Pedale. Wie viel Energie überträgt sie in dieser Zeit auf die Pedale, in kJ?")),
+        steps: X((w) => [
+          w("t = {t} min = {=t*60:0} s.", "t = {t} min = {=t*60:0} s.", "t = {t} min = {=t*60:0} s."),
+          w("E = P·t = {P} · {=t*60:0} = {=P*t*60:0} J = {=P*t*60/1000:0} kJ.", "E = P·t = {P} · {=t*60:0} = {=P*t*60:0} J = {=P*t*60/1000:0} kJ.", "E = P·t = {P} · {=t*60:0} = {=P*t*60:0} J = {=P*t*60/1000:0} kJ.")]),
+      },
+    ],
+  });
 })();

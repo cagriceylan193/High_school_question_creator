@@ -83,4 +83,14 @@ S["fiz11-vektor-eksik-vektor-zor"] = (s) => {
 };
 // ===== YAZAR B BİTİŞ =====
 
+S["fiz10-enerji-guc-sure-kolay"] = (s) => {
+  const k = s.kurgu;
+  // her saniye P joule: saniye saniye topla, sonra istenen birime çevir
+  const joule = (Pw, saniye) => { let E = 0; for (let i = 0; i < saniye; i++) E += Pw; return E; };
+  if (k === 1 || k === 5) return joule(s.P, s.t * 60) / 1000;           // kJ
+  if (k === 2) return joule(s.P, s.t * 3600) / 3600;                    // Wh
+  if (k === 3) return joule(s.P * 1000, s.t * 3600) / 3.6e6;            // kWh
+  return joule(s.P, s.t * 3600) / 3.6e6;                                // kWh
+};
+
 module.exports = S;
