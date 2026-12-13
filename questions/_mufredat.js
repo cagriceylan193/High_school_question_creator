@@ -1054,6 +1054,19 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  // --- aile37-12 (#62) ---
+  "fiz12-atom-bozunma-zinciri-acik": 0,  // radyoaktif bozunma Maarif 12. sınıfta yok (AYT)
+  "fiz12-atom-uyarilma-carpisma-acik": 12,  // FİZ.12.4.7 Modern atom teorisi (enerji düzeyleri, uyarılma)
+  "fiz12-modern-x-isini-tupu-acik": 0,  // X-ışını tüpü kesme dalga boyu Maarif'te yok (AYT)
+  "fiz12-modern-de-broglie-acik": 0,  // de Broglie Maarif'te yok (AYT)
+  "fiz12-bhh-yay-sistemi-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-sarkac-saat-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-tork-devrilme-siniri-acik": 12,  // FİZ.12.1.2 denge ve kütle merkezi (+ FİZ.12.1.1 tork)
+  "fiz12-tork-serbest-cubuk-acik": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  "fiz12-bhh-yay-olcum-kolay": 0,  // BHH Maarif'te yok (AYT); yay sabiti ölçümü FİZ.12.2.1
+  "fiz12-bhh-grafik-okuma-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-modern-compton-kolay": 0,  // Compton saçılması Maarif'te yok (AYT)
+  "fiz12-modern-foton-momentum-kolay": 0,  // foton momentumu Maarif'te yok (AYT; foton kavramı FİZ.12.4.2)
   // --- questions/fizik-kuvvet-aile42.js (iskelet) ---
   "fiz11-kuvvet-ayrilma-sonrasi-zor": 11,  // FİZ.11.1.5 Newton'un hareket yasaları, bağlı cisimlerin ayrılma sonrası hareketi
   // --- questions/fizik-kuvvet9-aile42.js (iskelet) ---
