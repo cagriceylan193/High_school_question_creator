@@ -186,4 +186,23 @@ S["yazili-tork-surgulu-kantar"] = { parts: {
   2: (s) => kantar(s).T,
 } };
 
+// ---- tork: merdiven. Üç denge denklemi (ΣFx, ΣFy, merdivenin ÜST ucuna göre tork) Gauss eliminasyonuyla; s_max: μ_gerekli(s) = μ kökü ----
+function cozLin(A, y) {
+  const n = y.length, M = A.map((r, i) => [...r, y[i]]);
+  for (let i = 0; i < n; i++) { let p = i; for (let j = i + 1; j < n; j++) if (Math.abs(M[j][i]) > Math.abs(M[p][i])) p = j; [M[i], M[p]] = [M[p], M[i]];
+    for (let j = 0; j < n; j++) if (j !== i) { const c = M[j][i] / M[i][i]; for (let k = i; k <= n; k++) M[j][k] -= c * M[i][k]; } }
+  return M.map((r, i) => r[n] / r[i]);
+}
+function merdiven(s, sPos) {
+  const g = 10, h = Math.sqrt(s.L * s.L - s.b * s.b), xP = sPos * s.b / s.L;   // kişinin ayaktan yatay uzaklığı
+  // bilinmeyenler [Nw, Nf, f]; üst uca göre tork: Nf·b − f·h − m·g·(b/2) − M·g·(b − xP) = 0
+  const [Nw, Nf, f] = cozLin([[-1, 0, 1], [0, 1, 0], [0, s.b, -h]], [0, (s.m + s.M) * g, s.m * g * s.b / 2 + s.M * g * (s.b - xP)]);
+  return { Nw, mu: f / Nf };
+}
+S["yazili-tork-merdiven-kayma-siniri"] = { parts: {
+  0: (s) => merdiven(s, s.s).Nw,
+  1: (s) => merdiven(s, s.s).mu,
+  2: (s) => kok((x) => merdiven(s, x).mu - s.mu, 0, s.L * 5),
+} };
+
 module.exports = S;

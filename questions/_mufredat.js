@@ -1225,4 +1225,5 @@ QB.curriculum({
   // --- questions/fizik-tork-aile52.js (iskelet) ---
   "yazili-tork-cikrik-kol-tamburu": 12,  // FİZ.12.1.1 tork; FİZ.12.1.2 denge (çıkrık)
   "yazili-tork-surgulu-kantar": 12,  // FİZ.12.1.1 tork; FİZ.12.1.2 denge ve kütle merkezi (sürgülü kantar)
+  "yazili-tork-merdiven-kayma-siniri": 12,  // FİZ.12.1.1 tork; FİZ.12.1.2 denge (duvara dayalı merdiven)
 });
