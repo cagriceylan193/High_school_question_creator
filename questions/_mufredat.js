@@ -1053,4 +1053,6 @@ QB.curriculum({
   "fiz10-optik-kirilma-yatay-kayma-zor": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz10-optik-gorunur-derinlik-iki-adim-zor": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz10-optik-iki-mercek-sistemi-zor": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-madde-aile41.js (iskelet) ---
+  "fiz9-madde-oyuk-cisim-zor": 0,  // Oyuk cisimde boşluk hacmi ve doldurma (özkütle): Maarif fizik programında yok (TYT)
 });

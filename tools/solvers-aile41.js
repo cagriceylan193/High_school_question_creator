@@ -78,6 +78,16 @@ S["fiz10-basinc-gaz-basinc-iletimi-zor"] = (s) => {
   if (k === 4) { const Pgaz = P0 - B_sutun([[13600, s.h / 100]]); return B_kok((M) => P0 * s.A * 1e-4 - Pgaz * s.A * 1e-4 - M * B_g, 0, 1000); }
   return (s.P * 1000) * s.a * 1e-4 - P0 * s.a * 1e-4;
 };
+// oyuk cisim: boşluk hacmi hacim bilançosuyla (dış hacmi dolduran madde + boşluk) ikiye bölmeyle bulunur, sonra doldurma hesaplanır.
+const B_bosluk = (Vdis, kutle, ro) => B_kok((Vb) => ro * (Vdis - Vb) - kutle, 0, Vdis);
+S["fiz9-madde-oyuk-cisim-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const Vb = B_bosluk(s.V, s.m, 8); return s.m + 1 * Vb; }
+  if (k === 2) { const Vb = B_bosluk(s.V, s.m, 8.8); return (s.m + 0.9 * Vb) / s.V; }
+  if (k === 3) return B_bosluk(3 * s.r * s.r * s.h, s.m, 8);
+  if (k === 4) { const Vb = (s.m2 - s.m1) / 1; return s.m1 / (Math.pow(s.a, 3) - Vb); }
+  const Vb = B_bosluk(s.a * s.b * s.c, s.m * 1000, 2.5); return 2.5 * Vb / 1000;
+};
 // ===== YAZAR B SON =====
 
 S["fiz10-optik-kirilma-yatay-kayma-zor"] = (s) => {
