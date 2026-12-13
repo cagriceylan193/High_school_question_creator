@@ -132,5 +132,117 @@
     });
   }
 
+
+  // ---------- 2) fiz10-dalga-nokta-yol-genlik-kolay: ortam noktası bir periyotta 4A yol alır (dalga ise λ ilerler) ----------
+  {
+    const { X, FC } = QB.ORTAK;
+    // su yüzeyi (yandan): dalgalı yüzey + altı su; xs..xe, orta y, lam px, A px
+    const suKesit = (f, xs, xe, y, lp, ap, alt) => {
+      const p = [];
+      for (let x = xs; x <= xe + 0.01; x += 2) p.push([x, y - ap * Math.sin((2 * Math.PI * (x - xs)) / lp)]);
+      return f.poly(p.concat([[xe, alt], [xs, alt]]), "liq") + f.polyline(p, "ln");
+    };
+    QB.add({
+      id: "fiz10-dalga-nokta-yol-genlik-kolay", subject: "fizik", topic: "dalga", grade: 10, level: 1,
+      aile: "dalga-nokta-yol", outcome: "FİZ.10.4.2", beceri: ["FBAB5"], celdiriciIsaret: true,
+      unit: "cm", decimals: 0,
+      scenarios: [
+        { // k1 gergin ipteki K noktası: genlik ve frekans verili, t sürede alınan yol
+          vars: { A: { values: [2, 3, 4, 5] }, f: { values: [2, 4, 5] }, t: { values: [2, 3, 4] }, lam: { values: [20, 30, 40] } },
+          answer: "4 * A * f * t", distractors: ["lam * f * t", "2 * A * f * t", "A * f * t", "4 * A * t"],
+          figure: (v, f) => {
+            const s = f.svg(380, 160), y = 82, x0 = 24, lp = 3 * v.lam, ap = 6 * v.A, xK = x0 + lp / 4;
+            const n = Math.floor((260 - lp / 4) / lp), L = (n + 0.25) * lp, xd = x0 + L + 16;
+            s.add(f.dashed(x0, y, xd, y), f.wave(x0, y, lp, ap, L), f.circle(xK, y - ap, 4, "obj"), f.text(xK, y - ap - 13, "K", { cls: "b", halo: true }),
+              f.dashed(x0 + L + 4, y - ap, xd + 5, y - ap), f.dimV(xd, y - ap, y, "A = " + f.n(v.A) + " cm", false, true),
+              f.text(350, 146, "f = " + f.n(v.f) + " Hz, λ = " + f.n(v.lam) + " cm", { a: "end", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Gergin bir ipte genliği {A} cm, frekansı {f} Hz ve dalga boyu {lam} cm olan periyodik enine dalgalar ilerliyor. İp üzerindeki K noktası {t} s boyunca kaç cm yol alır?",
+            "Periodic transverse waves of amplitude {A} cm, frequency {f} Hz and wavelength {lam} cm travel along a taut string. How far does point K of the string travel in {t} s, in cm?",
+            "Auf einem gespannten Seil laufen periodische Transversalwellen mit der Amplitude {A} cm, der Frequenz {f} Hz und der Wellenlänge {lam} cm. Welchen Weg legt der Punkt K des Seils in {t} s zurück, in cm?")),
+          steps: X((w) => [
+            w("K noktası dalga ile ilerlemez, denge konumu çevresinde aşağı yukarı titreşir. Bir periyotta tepe → denge → çukur → denge → tepe giderek 4A = {=4*A} cm yol alır.", "Point K does not travel with the wave; it oscillates up and down about its equilibrium. In one period it goes crest → equilibrium → trough → equilibrium → crest, covering 4A = {=4*A} cm.", "Der Punkt K wandert nicht mit der Welle, er schwingt um seine Ruhelage. In einer Periode legt er Berg → Ruhelage → Tal → Ruhelage → Berg zurück, also 4A = {=4*A} cm."),
+            w("{t} s'de f·t = {f} · {t} = {=f*t} tam titreşim yapar: yol = {=f*t} · {=4*A} = {=4*A*f*t} cm (λ·f·t = {=lam*f*t} cm dalganın ilerlediği uzaklıktır, noktanın yolu değil).", "In {t} s it makes f·t = {f} · {t} = {=f*t} full oscillations: path = {=f*t} · {=4*A} = {=4*A*f*t} cm (λ·f·t = {=lam*f*t} cm is how far the wave travels, not the point).", "In {t} s macht er f·t = {f} · {t} = {=f*t} volle Schwingungen: Weg = {=f*t} · {=4*A} = {=4*A*f*t} cm (λ·f·t = {=lam*f*t} cm ist die Strecke der Welle, nicht des Punktes).")]),
+        },
+        { // k2 göl yüzeyindeki olta mantarı: tepe–çukur DÜŞEY uzaklığı ve periyot verili
+          vars: { h: { values: [4, 6, 8, 10, 12] }, T: { values: [1.5, 2, 2.5] }, t: { values: [10, 12, 15, 30] } },
+          where: [isI("t / T")],
+          answer: "2 * h * t / T", distractors: ["4 * h * t / T", "h * t / T", "2 * h * t", "2 * h"],
+          figure: (v, f) => {
+            const s = f.svg(360, 160), y = 80, x0 = 20, lp = 120, ap = 3 * v.h, xm = x0 + lp / 4;
+            s.add(suKesit(f, x0, 340, y, lp, ap, 150), f.circle(xm, y - ap - 5, 5, "obj"), f.line(xm, y - ap - 10, xm, y - ap - 22, "ln"),
+              f.dashed(xm + 12, y - ap, x0 + lp + lp / 4 + 30, y - ap), f.dashed(x0 + (3 * lp) / 4 - 10, y + ap, x0 + lp + lp / 4 + 30, y + ap),
+              f.dimV(x0 + lp + lp / 4 + 24, y - ap, y + ap, "", false, true), f.text(x0 + lp + lp / 4 + 30, y - ap - 14, "h = " + f.n(v.h) + " cm", { a: "start", cls: "mut", halo: true }),
+              f.text(xm, 16, FC(f, "mantar", "float", "Schwimmer"), { cls: "mut", halo: true }), f.text(300, 16, "T = " + f.n(v.T) + " s", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir gölde ilerleyen düzgün dalgalarda, dalga tepesi ile dalga çukuru arasındaki düşey uzaklık {h} cm'dir. Su yüzeyinde duran bir olta mantarı, dalgalar geçerken {T} s periyotla aşağı yukarı hareket ediyor. Mantar {t} s'de düşey doğrultuda toplam kaç cm yol alır?",
+            "In regular waves on a lake, the vertical distance between a crest and a trough is {h} cm. A fishing float resting on the surface moves up and down with a period of {T} s as the waves pass. What total vertical distance does the float cover in {t} s, in cm?",
+            "Bei gleichmäßigen Wellen auf einem See beträgt der senkrechte Abstand zwischen Wellenberg und Wellental {h} cm. Ein Angelschwimmer auf der Oberfläche bewegt sich beim Durchlaufen der Wellen mit der Periode {T} s auf und ab. Welchen senkrechten Gesamtweg legt er in {t} s zurück, in cm?")),
+          steps: X((w) => [
+            w("Tepe–çukur düşey uzaklığı 2A'dır: A = {h} / 2 = {=h/2} cm. Mantar bir periyotta yukarıdan aşağı ve aşağıdan yukarı birer kez gider: 2h = {=2*h} cm (= 4A).", "The crest–trough vertical distance is 2A: A = {h} / 2 = {=h/2} cm. In one period the float goes down once and up once: 2h = {=2*h} cm (= 4A).", "Der senkrechte Abstand Berg–Tal ist 2A: A = {h} / 2 = {=h/2} cm. In einer Periode bewegt sich der Schwimmer einmal hinunter und einmal hinauf: 2h = {=2*h} cm (= 4A)."),
+            w("Periyot sayısı {t} / {T} = {=t/T}; yol = {=t/T} · {=2*h} = {=2*h*t/T} cm.", "Number of periods {t} / {T} = {=t/T}; path = {=t/T} · {=2*h} = {=2*h*t/T} cm.", "Anzahl der Perioden {t} / {T} = {=t/T}; Weg = {=t/T} · {=2*h} = {=2*h*t/T} cm.")]),
+        },
+        { // k3 deprem: zemindeki noktanın toplam yolu ölçülmüş, GENLİK soruluyor (ters)
+          vars: { A: { values: [1, 2, 3, 4] }, f: { values: [1, 2, 4] }, t: { values: [3, 5, 10] }, L: "4 * A * f * t" },
+          where: ["L <= 200"],
+          answer: "L / (4 * f * t)", distractors: ["L / (2 * f * t)", "L / (f * t)", "L / (4 * t)", "L / (8 * f * t)"],
+          figure: (v, f) => {
+            const s = f.svg(360, 160), y = 112;
+            const p = []; for (let x = 20; x <= 340; x += 2) p.push([x, y - 7 * Math.sin((2 * Math.PI * (x - 20)) / 80)]);
+            s.add(f.poly(p.concat([[340, 150], [20, 150]]), "liq2"), f.polyline(p, "ln"),
+              f.rect(150, y - 52, 40, 46, "obj", 1), f.poly([[144, y - 52], [170, y - 72], [196, y - 52]]),
+              f.arrow(214, y - 34, 214, y - 6, "ln", 7), f.arrow(214, y - 34, 214, y - 62, "ln", 7),
+              f.text(26, 22, "f = " + f.n(v.f) + " Hz", { a: "start", halo: true }), f.text(26, 44, "t = " + f.n(v.t) + " s", { a: "start", halo: true }),
+              f.text(334, 22, FC(f, "yol = ", "path = ", "Weg = ") + f.n(v.L) + " cm", { a: "end", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir deprem sırasında, bir binanın temelindeki ölçüm aleti zeminin {f} Hz frekansla düşey doğrultuda titreştiğini ve {t} s içinde toplam {L} cm yol aldığını kaydediyor. Titreşimin genliği sabit kabul edilirse kaç cm'dir?",
+            "During an earthquake, an instrument at the foundation of a building records that the ground vibrates vertically with a frequency of {f} Hz and covers a total path of {L} cm in {t} s. Assuming a constant amplitude, what is the amplitude of the vibration, in cm?",
+            "Während eines Erdbebens zeichnet ein Messgerät im Fundament eines Gebäudes auf, dass der Boden senkrecht mit {f} Hz schwingt und in {t} s insgesamt {L} cm Weg zurücklegt. Wie groß ist die (als konstant angenommene) Amplitude der Schwingung in cm?")),
+          steps: X((w) => [
+            w("{t} s'de titreşim sayısı f·t = {f} · {t} = {=f*t}. Her tam titreşimde zemin noktası 4A yol alır.", "In {t} s the number of oscillations is f·t = {f} · {t} = {=f*t}. In each full oscillation the ground point covers 4A.", "In {t} s ist die Anzahl der Schwingungen f·t = {f} · {t} = {=f*t}. Bei jeder vollen Schwingung legt der Bodenpunkt 4A zurück."),
+            w("{L} = {=f*t} · 4A → A = {L} / {=4*f*t} = {=L/(4*f*t)} cm.", "{L} = {=f*t} · 4A → A = {L} / {=4*f*t} = {=L/(4*f*t)} cm.", "{L} = {=f*t} · 4A → A = {L} / {=4*f*t} = {=L/(4*f*t)} cm.")]),
+        },
+        { // k4 dalga havuzu + kenardaki cetvel: süre YARIM periyotlu (n + ½)T
+          vars: { A: { values: [10, 15, 20, 25, 30] }, T: { values: [2, 4] }, n: { values: [1, 2, 3] }, t: "(n + 0.5) * T" },
+          answer: "4 * A * t / T", distractors: ["4 * A * n", "2 * A * t / T", "A * t / T", "4 * A * (n + 1)"],
+          figure: (v, f) => {
+            const s = f.svg(360, 170), y = 92, lp = 140, ap = 1.6 * v.A, xs = 70;
+            s.add(f.rect(26, 20, 14, 140, "obj"), suKesit(f, 40, 340, y, lp, ap, 160));
+            for (let k = 0; k <= 12; k++) s.add(f.line(40, 26 + k * 11, k % 2 ? 46 : 50, 26 + k * 11, "thin"));
+            const xc = 40 + (5 * lp) / 4;
+            s.add(f.dashed(40, y, 340, y), f.dimV(xc, y, y - ap, "", false, true), f.text(xc, y - ap - 14, "A = " + f.n(v.A) + " cm", { cls: "mut", halo: true }),
+              f.text(334, 14, "T = " + f.n(v.T) + " s", { a: "end", halo: true }), f.text(48, 12, FC(f, "cetvel", "ruler", "Lineal"), { a: "start", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir dalga havuzunda makine, genliği {A} cm ve periyodu {T} s olan dalgalar üretiyor. Havuzun kenarındaki düşey cetvelin önünde su yüzeyi, başlangıçta denge seviyesindedir. Su yüzeyinin cetvel önündeki noktası {t} s içinde düşey doğrultuda toplam kaç cm yol alır?",
+            "In a wave pool a machine produces waves of amplitude {A} cm and period {T} s. In front of a vertical ruler at the edge of the pool, the water surface starts at its equilibrium level. What total vertical distance does the water surface at the ruler cover in {t} s, in cm?",
+            "In einem Wellenbad erzeugt eine Maschine Wellen mit der Amplitude {A} cm und der Periode {T} s. Vor einem senkrechten Lineal am Beckenrand befindet sich die Wasseroberfläche anfangs auf Ruhehöhe. Welchen senkrechten Gesamtweg legt die Wasseroberfläche am Lineal in {t} s zurück, in cm?")),
+          steps: X((w) => [
+            w("{t} s = {n} tam periyot + yarım periyot ({t} / {T} = {=t/T}). Tam periyotta yol 4A, yarım periyotta (denge → tepe → denge ya da denge → çukur → denge) 2A'dır.", "{t} s = {n} full periods + half a period ({t} / {T} = {=t/T}). The path is 4A per full period and 2A per half period (equilibrium → crest → equilibrium or equilibrium → trough → equilibrium).", "{t} s = {n} volle Perioden + eine halbe Periode ({t} / {T} = {=t/T}). Der Weg ist 4A pro voller und 2A pro halber Periode (Ruhelage → Berg → Ruhelage oder Ruhelage → Tal → Ruhelage)."),
+            w("Yol = {n} · 4 · {A} + 2 · {A} = {=4*A*t/T} cm.", "Path = {n} · 4 · {A} + 2 · {A} = {=4*A*t/T} cm.", "Weg = {n} · 4 · {A} + 2 · {A} = {=4*A*t/T} cm.")]),
+        },
+        { // k5 bas gitar telinin orta noktası: konum–zaman GRAFİĞİNDEN genlik ve periyot okunuyor
+          unit: "mm",
+          vars: { A: { values: [2, 3, 4] }, T: { values: [4, 5, 8, 10] }, m: { values: [3, 4, 5, 6, 7] }, t: "m * T / 2" },
+          answer: "2 * A * m", distractors: ["A * m", "4 * A * m", "2 * A * (m - 1)", "4 * A"],
+          figure: (v, f) => {
+            const s = f.svg(360, 170);
+            s.add(f.salinimGrafik({ x: 84, y: 22, w: 230, h: 120, tur: "sin", n: v.m / 2, yT: [[1, "A = " + f.n(v.A) + " mm"], [-1, "−" + f.n(v.A)]], xT: [[1, f.n(v.T) + " ms", "r"]], yEt: "y", xEt: "t (ms)" }));
+            return s;
+          },
+          text: X((w) => w("Titreşen bir bas gitar telinin orta noktasının konum–zaman grafiği şekildeki gibidir. Telin orta noktası 0 – {t} ms aralığında toplam kaç mm yol alır?",
+            "The figure shows the position–time graph of the midpoint of a vibrating bass guitar string. What total distance does the midpoint cover between 0 and {t} ms, in mm?",
+            "Die Abbildung zeigt das Ort-Zeit-Diagramm des Mittelpunkts einer schwingenden Bassgitarrensaite. Welchen Gesamtweg legt der Mittelpunkt zwischen 0 und {t} ms zurück, in mm?")),
+          steps: X((w) => [
+            w("Grafikten A = {A} mm ve T = {T} ms okunur; {t} ms = {=t/T} periyot = {m} yarım periyot.", "From the graph A = {A} mm and T = {T} ms; {t} ms = {=t/T} periods = {m} half periods.", "Aus dem Diagramm: A = {A} mm und T = {T} ms; {t} ms = {=t/T} Perioden = {m} halbe Perioden."),
+            w("Her yarım periyotta nokta 2A = {=2*A} mm yol alır: yol = {m} · {=2*A} = {=2*A*m} mm.", "In each half period the point covers 2A = {=2*A} mm: path = {m} · {=2*A} = {=2*A*m} mm.", "In jeder halben Periode legt der Punkt 2A = {=2*A} mm zurück: Weg = {m} · {=2*A} = {=2*A*m} mm.")]),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

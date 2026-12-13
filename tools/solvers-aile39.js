@@ -43,4 +43,15 @@ S["fiz11-enerji-isi-kaybi-kolay"] = (s) => {
   return NaN;
 };
 
+S["fiz10-dalga-nokta-yol-genlik-kolay"] = (s) => {
+  // noktanın konumunu küçük adımlarla benzet (y = A·sin(2πt/T)) ve |Δy| topla — formülü kullanmaz
+  const yol = (A, T, t) => { let top = 0, yOnce = 0; const N = 20000; for (let i = 1; i <= N; i++) { const y = A * Math.sin((2 * Math.PI * (t * i / N)) / T); top += Math.abs(y - yOnce); yOnce = y; } return top; };
+  const k = s.kurgu;
+  if (k === 1) return yol(s.A, 1 / s.f, s.t);
+  if (k === 2) return yol(s.h / 2, s.T, s.t);
+  if (k === 3) return s.L / yol(1, 1 / s.f, s.t); // yol genlikle orantılı: birim genlikteki yola böl
+  if (k === 4) return yol(s.A, s.T, s.t);
+  return yol(s.A, s.T, s.t);
+};
+
 module.exports = S;
