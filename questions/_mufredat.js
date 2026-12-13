@@ -1002,4 +1002,30 @@ QB.curriculum({
   "fiz10-kaldirma-buz-erime-zor": 9,            // FİZ.9.3.5 yer değiştiren sıvı hacmi ve kaptaki seviye
   "fiz10-kaldirma-hidrometre-zor": 9,           // FİZ.9.3.6 yüzme koşulu, yüzen cisimde batan hacim
   "fiz10-kaldirma-terazi-daldirma-zor": 9,      // FİZ.9.3.5 kaldırma kuvveti ve terazi okuması
+  // --- aile30 ---
+  "yazili-hareket-parcali-yolda-ortalama-surat": 9,    // FİZ.9.2.6
+  "yazili-hareket-karsilasma-yetisme-iki-hareketli": 10, // FİZ.10.1.1 (sınıf alanı 9)
+  "yazili-kuvvet-yay-sabiti-uzama": 0,                   // yay kuvveti (Hooke) Maarif programında yok
+  "yazili-kuvvet-agirlik-gok-cismi-kaldirma": 0,         // gök cisimlerinde ağırlık: Maarif programında yok
+  "yazili-vektor-dik-hizlar-bileske-gecis": 9,           // FİZ.9.2.4 vektörlerin toplanması (dik bileşke)
+  "yazili-vektor-egik-kuvvet-bilesen-tepki": 9,          // FİZ.9.2.4 bileşenlerine ayırma
+  "yazili-manyetizma-tel-kuvvet-ivme": 11,               // FİZ.11.2.8 manyetik alanda akım taşıyan tele etki eden kuvvet (sınıf alanı 10)
+  "yazili-manyetizma-iki-tel-bileske-alan": 11,          // FİZ.11.2.5 akım taşıyan düz telin manyetik alanı (sınıf alanı 10)
+  "yazili-optik-duzlem-ayna-goruntu-hiz-boy": 11,        // FİZ.11.3.2 düzlem aynalar (sınıf alanı 10)
+  "yazili-optik-kirilma-gorunur-derinlik-isik-dairesi": 11, // FİZ.11.3.5 / 11.3.6 ışığın kırılması, görünür derinlik (sınıf alanı 10)
+  "yazili-ealan-iki-yuk-bileske-nokta": 11,              // FİZ.11.2.2 elektriksel alan
+  "yazili-ealan-yuklu-parcacik-ivme-hiz": 11,            // FİZ.11.2.2 elektriksel alan, yüklü parçacığa etki eden kuvvet
+  // --- aile32 ---
+  "fiz11-tork-tasma-tahta-orta": 12,  // FİZ.12.1.2 denge, kütle merkezi
+  "fiz11-tork-tasma-tahta-zor": 12,  // FİZ.12.1.2 denge, kütle merkezi
+  "fiz11-tork-kaldirac-turu-orta": 12,  // FİZ.12.1.2 denge, kaldıraç
+  "fiz11-tork-kaldirac-zinciri-zor": 12,  // FİZ.12.1.2 denge, kaldıraç
+  "fiz11-tork-cikrik-orta": 12,  // FİZ.12.1.1 torkun modeli
+  "fiz11-tork-cikrik-zor": 12,  // FİZ.12.1.1 torkun modeli
+  "fiz10-enerji-kazik-cakma-zor": 10,  // FİZ.10.2.4 mekanik enerji
+  "fiz10-enerji-su-pompasi-zor": 10,  // FİZ.10.2.2 iş, enerji, güç
+  "fiz10-enerji-ziplayan-top-zor": 10,  // FİZ.10.2.4 mekanik enerji
+  "fiz11-enerji-looping-orta": 11,  // FİZ.10.2.4 + FİZ.11.1.10 enerji korunumu ve çembersel hareket
+  "fiz11-enerji-yokus-guc-orta": 10,  // FİZ.10.2.2 iş, enerji ve güç
+  "fiz11-enerji-akiskan-turbin-orta": 10,  // FİZ.10.2.2 iş, enerji ve güç
 });
