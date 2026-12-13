@@ -160,4 +160,17 @@ S["yazili-enerji-mekanik-kayip-yuzde"] = { parts: {
   2: (s) => kayip(s).p,
 } };
 
+// gereken sıkışma: bırakılan yayın enerjisini x'e göre ikiye bölmeyle ara; hedef enerji ayrı ayrı toplanır (SI)
+function gerekliX(s) {
+  const hedef = s.m * s.vt * s.vt / 2 + s.m * s.g * s.ht + s.fs * s.Ls;
+  let lo = 0, hi = 2;
+  for (let i = 0; i < 200; i++) { const x = (lo + hi) / 2; if (s.k * x * x / 2 < hedef) lo = x; else hi = x; }
+  return { E: hedef, x: lo * 100, F: s.k * lo };
+}
+S["yazili-enerji-yay-gerekli-sikisma"] = { parts: {
+  0: (s) => gerekliX(s).E,
+  1: (s) => gerekliX(s).x,
+  2: (s) => gerekliX(s).F,
+} };
+
 module.exports = S;

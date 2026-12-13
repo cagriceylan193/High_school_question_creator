@@ -106,4 +106,98 @@
       },
     ],
   });
+
+  // ================= 2) hedefe göre gereken yay sıkışması =================
+  const EG = "(0.5 * m * vt ^ 2 + m * g * ht + fs * Ls)", XC = "100 * sqrt(2 * " + EG + " / k)", FK = "k * sqrt(2 * " + EG + " / k)";
+  QB.add({
+    id: "yazili-enerji-yay-gerekli-sikisma", subject: "fizik", topic: "enerji", grade: 11, level: 2,
+    aile: "aile51-enerji-yay-gerekli", type: "yazili", skills: ["hesap", "gerekce"],
+    parts: [
+      { kind: "number", points: 2, unit: "J", answer: EG, decimals: 2,
+        text: L3("İstenen sonucun elde edilmesi için yayda depolanması gereken en küçük esneklik potansiyel enerjisini bulunuz.", "Find the minimum elastic potential energy that must be stored in the spring to achieve the required result.", "Bestimme die kleinste elastische potentielle Energie, die in der Feder gespeichert sein muss, damit das gewünschte Ergebnis erreicht wird."),
+        partial: [{ points: 1, text: L3("Yayın enerjisinin hangi enerjilere ve işe dönüştüğünü doğru yazar.", "Writes correctly which energies and which work the spring energy turns into.", "Schreibt richtig, in welche Energien und welche Arbeit die Federenergie umgewandelt wird.") }],
+        solution: L3("E_yay = ½·m·v² + m·g·h + W_sürt = ½·{m}·{vt}² + {m}·{g}·{ht} + {=fs:2}·{Ls} = {=" + EG + ":2} J.", "E_spring = ½·m·v² + m·g·h + W_fric = ½·{m}·{vt}² + {m}·{g}·{ht} + {=fs:2}·{Ls} = {=" + EG + ":2} J.", "E_Feder = ½·m·v² + m·g·h + W_Reib = ½·{m}·{vt}² + {m}·{g}·{ht} + {=fs:2}·{Ls} = {=" + EG + ":2} J.") },
+      { kind: "number", points: 3, unit: "cm", answer: XC, decimals: 1,
+        text: L3("Yayın en az ne kadar sıkıştırılması gerektiğini bulunuz.", "Find the minimum compression of the spring that is needed.", "Bestimme, wie weit die Feder mindestens zusammengedrückt werden muss."),
+        partial: [{ points: 1, text: L3("Esneklik potansiyel enerjisini yazar: E = ½·k·x².", "Writes the elastic potential energy: E = ½·k·x².", "Schreibt die elastische potentielle Energie: E = ½·k·x².") }],
+        solution: L3("½·k·x² = E → x = √(2·{=" + EG + ":2} / {k}) = {=" + XC + "/100:3} m = {=" + XC + ":1} cm.", "½·k·x² = E → x = √(2·{=" + EG + ":2} / {k}) = {=" + XC + "/100:3} m = {=" + XC + ":1} cm.", "½·k·x² = E → x = √(2·{=" + EG + ":2} / {k}) = {=" + XC + "/100:3} m = {=" + XC + ":1} cm.") },
+      { kind: "number", points: 2, unit: "N", answer: FK, decimals: 1,
+        text: L3("Bu sıkışmada yayın cisme uyguladığı kuvvetin büyüklüğünü bulunuz.", "Find the magnitude of the force the spring exerts on the object at this compression.", "Bestimme den Betrag der Kraft, die die Feder bei dieser Stauchung auf den Körper ausübt."),
+        partial: [{ points: 1, text: L3("Hooke yasasını kullanır: F = k·x.", "Uses Hooke's law: F = k·x.", "Verwendet das hookesche Gesetz: F = k·x.") }],
+        solution: L3("F = k·x = {k}·{=" + XC + "/100:3} = {=" + FK + ":1} N.", "F = k·x = {k}·{=" + XC + "/100:3} = {=" + FK + ":1} N.", "F = k·x = {k}·{=" + XC + "/100:3} = {=" + FK + ":1} N.") },
+      { kind: "text",
+        text: L3("Aynı iş için yay sabiti iki katı olan bir yay kullanılsaydı gereken sıkışma ve bu sıkışmada yayın uyguladığı kuvvet ne olurdu? Gerekçelendiriniz.", "If a spring with twice the spring constant were used for the same task, what would the required compression and the spring force at that compression be? Give reasons.", "Wie groß wären die nötige Stauchung und die Federkraft bei dieser Stauchung, wenn für dieselbe Aufgabe eine Feder mit doppelter Federkonstante verwendet würde? Begründe."),
+        model: L3("Gereken enerji ({=" + EG + ":2} J) aynı kalır. ½·(2k)·x'² = ½·k·x² → x' = x / √2 = {=" + XC + "/sqrt(2):1} cm olur. Kuvvet F' = 2k·x' = √2·F = {=sqrt(2)*" + FK + ":1} N'a çıkar: yay daha az sıkışır ama daha büyük kuvvet uygular.", "The required energy ({=" + EG + ":2} J) stays the same. ½·(2k)·x'² = ½·k·x² → x' = x / √2 = {=" + XC + "/sqrt(2):1} cm. The force becomes F' = 2k·x' = √2·F = {=sqrt(2)*" + FK + ":1} N: the spring is compressed less but exerts a larger force.", "Die nötige Energie ({=" + EG + ":2} J) bleibt gleich. ½·(2k)·x'² = ½·k·x² → x' = x / √2 = {=" + XC + "/sqrt(2):1} cm. Die Kraft wird F' = 2k·x' = √2·F = {=sqrt(2)*" + FK + ":1} N: Die Feder wird weniger gestaucht, übt aber eine größere Kraft aus."),
+        rubric: [
+          { points: 1, text: L3("Gereken enerjinin yay sabitine bağlı olmadığını belirtir.", "States that the required energy does not depend on the spring constant.", "Nennt, dass die nötige Energie nicht von der Federkonstante abhängt.") },
+          { points: 1, text: L3("Yeni sıkışmanın x / √2 olduğunu sayısıyla bulur.", "Finds the new compression x / √2 with its value.", "Bestimmt die neue Stauchung x / √2 mit Zahl.") },
+          { points: 1, text: L3("Kuvvetin √2 katına çıktığını sayısıyla gösterir.", "Shows with the value that the force becomes √2 times larger.", "Zeigt mit Zahl, dass die Kraft √2-mal so groß wird.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 düşey oyuncak dart tabancası: dart, çıkış noktasından ht yukarıdaki hedefe ulaşmalı
+        vars: { g: 10, m: 0.02, k: 400, vt: 0, ht: { values: [2, 2.5, 3] }, fs: 0, Ls: 0 },
+        figure: (v, f) => {
+          const s = 40, yb = 214, cx = 120, yt = yb - 84, yh = yt - v.ht * s, fig = f.svg(300, 230);
+          fig.add(f.zemin("plain", 30, 280, yb), f.rect(cx - 11, yb - 76, 22, 76, "thin"), f.yayCiz(cx, yb - 2, cx, yb - 32, 7, 6), f.rect(cx - 4, yb - 74, 8, 42, "obj"), f.poly([[cx - 4, yt + 10], [cx + 4, yt + 10], [cx, yt]], "obj"),
+            f.dashed(cx + 14, yt, 236, yt), f.dashed(cx - 40, yh, 236, yh), f.rect(cx - 22, yh - 6, 44, 6, "obj"), f.dimV(232, yh, yt, nf(f, v.ht) + " m", false, true));
+          return fig;
+        },
+        text: X((w) => w("Düşey tutulan oyuncak bir dart tabancasının yayının sabiti k = {k} N/m, dartın kütlesi {m} kg'dır. Yay sıkıştırılıp bırakıldığında dartın, tabancanın namlu ağzından {ht} m yukarıdaki hedefe ulaşması isteniyor. Sürtünmeyi, hava direncini ve sıkışma sırasındaki yükseklik değişimini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "The spring of a toy dart gun held vertically has spring constant k = {k} N/m, and the dart has a mass of {m} kg. When the spring is compressed and released, the dart is to reach a target {ht} m above the muzzle. Neglecting friction, air resistance and the change in height during the compression, and taking g = {g} m/s², answer the following questions.",
+          "Die Feder einer senkrecht gehaltenen Spielzeug-Dartpistole hat die Federkonstante k = {k} N/m, der Pfeil hat die Masse {m} kg. Wird die Feder gestaucht und losgelassen, soll der Pfeil ein Ziel {ht} m über der Mündung erreichen. Vernachlässige Reibung, Luftwiderstand und die Höhenänderung beim Stauchen, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+      { // k2 yatay oyuncak langırt: bilye belirli bir hızla çıkmalı
+        vars: { g: 10, m: 0.1, k: 250, vt: { values: [3, 3.5, 4] }, ht: 0, fs: 0, Ls: 0 },
+        figure: (v, f) => {
+          const yz = 76, fig = f.svg(340, 100);
+          fig.add(f.zemin("plain", 20, 320, yz), f.duvar(20, yz - 44, yz, -1), f.yayCiz(20, yz - 12, 92, yz - 12, 8, 7), f.rect(92, yz - 26, 10, 26, "obj"), f.circle(114, yz - 12, 12),
+            f.dashed(220, yz - 40, 220, yz), ok(f, 232, yz - 12, 272, yz - 12, "v", 10, 0, "start"));
+          return fig;
+        },
+        text: X((w) => w("Yatay duran oyuncak bir langırtta, yay sabiti k = {k} N/m olan yayın önündeki itici ile {m} kg kütleli bir bilye fırlatılıyor. Bilyenin yaydan ayrıldıktan sonra kesikli çizgiyle gösterilen kapıdan {vt} m/s hızla geçmesi isteniyor. Sürtünmeyi önemsemeyip g = {g} m/s² alarak ve itici plakanın kütlesini ihmal ederek aşağıdaki soruları cevaplayınız.",
+          "In a toy pinball game lying horizontally, a ball of mass {m} kg is launched by the plunger in front of a spring with spring constant k = {k} N/m. After leaving the spring, the ball is to pass through the gate shown by the dashed line with a speed of {vt} m/s. Neglecting friction and the mass of the plunger plate, and taking g = {g} m/s², answer the following questions.",
+          "In einem waagerecht liegenden Spielzeug-Flipper wird eine Kugel der Masse {m} kg mit dem Stößel vor einer Feder mit der Federkonstante k = {k} N/m abgeschossen. Nach dem Verlassen der Feder soll die Kugel das gestrichelt gezeichnete Tor mit {vt} m/s passieren. Vernachlässige die Reibung und die Masse der Stößelplatte, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+      { // k3 sürtünmesiz bölgede yayla itilen blok, ardından pürüzlü bölgede L kadar kayıp durmalı
+        vars: { g: 10, m: { values: [2, 3] }, k: 3000, mu: 0.25, vt: 0, ht: 0, fs: "mu * m * g", Ls: { values: [1.6, 2] } },
+        figure: (v, f) => {
+          const s = 80, yz = 70, xa = 170, fig = f.svg(360, 124);
+          fig.add(f.yayAtici({ xW: 20, yz, xb: 92, bw: 40, bh: 28, tur: "block", x2: 340, purus: [xa, xa + v.Ls * s] }), f.text(xa + v.Ls * s / 2, yz - 14, "μ = " + nf(f, v.mu), { cls: "mut", halo: true }),
+            f.dimH(xa, xa + v.Ls * s, yz + 30, nf(f, v.Ls) + " m", true, true));
+          return fig;
+        },
+        text: X((w) => w("Kütlesi {m} kg olan bir blok, sürtünmesiz yatay bir yüzeyde yay sabiti k = {k} N/m olan yayı sıkıştırıp bırakılıyor. Blok yaydan ayrıldıktan sonra kinetik sürtünme katsayısı μ = {mu} olan pürüzlü bölgeye giriyor ve bu bölgede tam {Ls} m kayıp durması isteniyor. g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "A block of mass {m} kg compresses a spring with spring constant k = {k} N/m on a frictionless horizontal surface and is released. After leaving the spring, the block enters a rough region with coefficient of kinetic friction μ = {mu}, and it is to slide exactly {Ls} m in this region before stopping. Taking g = {g} m/s², answer the following questions.",
+          "Ein Klotz der Masse {m} kg drückt auf einer reibungsfreien waagerechten Fläche eine Feder mit der Federkonstante k = {k} N/m zusammen und wird losgelassen. Nach dem Verlassen der Feder gelangt er in einen rauen Bereich mit der Gleitreibungszahl μ = {mu} und soll dort genau {Ls} m gleiten und dann stehen bleiben. Nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+      { // k4 oyuncak araba yay rampası: araba rampanın tepesinden belirli bir hızla geçmeli
+        vars: { g: 10, m: 0.5, k: 1000, vt: 2, ht: { values: [0.8, 1] }, fs: 0, Ls: 0 },
+        figure: (v, f) => {
+          const s = 100, yz = 170, H = v.ht * s, L = H / Math.tan(Math.PI / 6), xr = 150, fig = f.svg(380, 190);
+          fig.add(f.yayAtici({ xW: 20, yz, xb: 80, bw: 40, bh: 22, tur: "cart", x2: xr + L + 40, rampa: { x: xr, L, aci: 30, et: nf(f, v.ht) + " m" } }),
+            ok(f, xr + L - 6, yz - H - 18, xr + L + 28, yz - H - 18, "v", 0, -12));
+          return fig;
+        },
+        text: X((w) => w("Kütlesi {m} kg olan oyuncak bir araba, yay sabiti k = {k} N/m olan bir yayı sıkıştırıp bırakılıyor. Arabanın yataydan sonra sürtünmesiz rampayı çıkıp yerden {ht} m yükseklikteki rampa tepesinden {vt} m/s hızla geçmesi isteniyor. Sürtünmeyi önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "A toy car of mass {m} kg compresses a spring with spring constant k = {k} N/m and is released. After the horizontal section, the car is to climb the frictionless ramp and pass the top of the ramp, {ht} m above the floor, with a speed of {vt} m/s. Neglecting friction and taking g = {g} m/s², answer the following questions.",
+          "Ein Spielzeugauto der Masse {m} kg drückt eine Feder mit der Federkonstante k = {k} N/m zusammen und wird losgelassen. Nach dem waagerechten Stück soll es die reibungsfreie Rampe hinauffahren und deren Spitze {ht} m über dem Boden mit {vt} m/s passieren. Vernachlässige die Reibung, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+      { // k5 fabrika hattı: yaylı itici, kutuyu sürtünmeli eğik banttan tepeye kadar (tepede durarak) çıkarmalı
+        vars: { g: 10, m: { values: [4, 5] }, k: 6000, vt: 0, ht: 0.6, fs: { values: [8, 10] }, Ls: 1.2 },
+        figure: (v, f) => {
+          const s = 180, a = Math.PI / 6, L = v.Ls * s * Math.cos(a), o = { x: 60, yb: 180, L, aci: 30, aciEt: "30°", blok: { s: 0.4, w: 36, h: 24 } }, fig = f.svg(380, 200);
+          const [p0x, p0y] = f.egikNokta(o, 0.04), [p1x, p1y] = f.egikNokta(o, 0.4 - 18 / (v.Ls * s));
+          const nx = -Math.sin(a), ny = -Math.cos(a);
+          fig.add(f.zemin("plain", 20, 360, 180), f.egikDuzlem(o), f.line(p0x + nx * 2, p0y + ny * 2, p0x + nx * 34, p0y + ny * 34, "ln thick"),
+            f.yayCiz(p0x + nx * 12, p0y + ny * 12, p1x + nx * 12, p1y + ny * 12, 7, 6), f.dimV(60 + L + 16, 180 - L * Math.tan(a), 180, nf(f, v.ht) + " m", false, true),
+            f.text(f.egikNokta(o, 0.75)[0] + nx * 18, f.egikNokta(o, 0.75)[1] + ny * 18, nf(f, v.Ls) + " m", { cls: "mut", halo: true, a: "end" }));
+          return fig;
+        },
+        text: X((w) => w("Bir fabrikada {m} kg'lık kutular, eğik bir bandın dibindeki yay sabiti k = {k} N/m olan yaylı bir itici ile itiliyor. Kutunun 30° eğimli, {Ls} m uzunluğundaki eğik yüzeyi çıkıp {ht} m yükseklikteki tepeye tam durarak ulaşması isteniyor. Eğik yüzeyde kutuya {fs} N büyüklüğünde sabit sürtünme kuvveti etki ediyor. Yayın sıkışması sırasındaki yükseklik değişimini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "In a factory, boxes of {m} kg are pushed by a spring pusher with spring constant k = {k} N/m at the bottom of an inclined belt. The box is to climb the inclined surface, which is {Ls} m long and inclined at 30°, and just come to rest at the top, {ht} m high. A constant friction force of {fs} N acts on the box on the inclined surface. Neglecting the change in height during the compression and taking g = {g} m/s², answer the following questions.",
+          "In einer Fabrik werden Kisten von {m} kg von einem Federstößel mit der Federkonstante k = {k} N/m am unteren Ende eines schrägen Bandes angeschoben. Die Kiste soll die {Ls} m lange, um 30° geneigte Fläche hinaufgleiten und genau oben in {ht} m Höhe zum Stehen kommen. Auf der schiefen Fläche wirkt eine konstante Reibungskraft von {fs} N auf die Kiste. Vernachlässige die Höhenänderung beim Stauchen, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+    ],
+  });
 })();
