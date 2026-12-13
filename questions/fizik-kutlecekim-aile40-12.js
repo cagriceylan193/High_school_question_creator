@@ -22,7 +22,7 @@
     const figs = {
       1: (v, f) => { // Ay yüzeyi (kesit), iniş aracının kalkış basamağı
         const s = f.svg(340, 210), cx = 170, top = 140;
-        s.add(f.circle(cx, top + 420, 420, "obj"), f.circle(80, 170, 9, "ghost"), f.circle(250, 182, 6, "ghost"),
+        s.add(f.path(`M0 ${(top + 420 - Math.sqrt(420 * 420 - cx * cx)).toFixed(1)} A420 420 0 0 1 340 ${(top + 420 - Math.sqrt(420 * 420 - cx * cx)).toFixed(1)} L340 ${210} L0 ${210} Z`, "obj"), f.circle(80, 170, 9, "ghost"), f.circle(250, 182, 6, "ghost"),
           f.line(cx - 18, top, cx - 10, top - 14), f.line(cx + 18, top, cx + 10, top - 14), f.rect(cx - 15, top - 26, 30, 14, "obj"),
           f.poly([[cx - 11, top - 26], [cx + 11, top - 26], [cx + 7, top - 42], [cx - 7, top - 42]], "obj"),
           f.arrow(cx, top - 46, cx, top - 92, "acc", 8), f.text(cx + 8, top - 82, "v_k = ?", { a: "start", halo: true, size: 12 }),
@@ -60,7 +60,7 @@
       },
       5: (v, f) => { // Europa yüzeyi (kesit, ölçekli: R = 1561 km ↔ 420 px), çatlaktan su fıskiyesi H
         const s = f.svg(340, 220), cx = 170, top = 180, k = 420 / 1561, Hp = v.H * k;
-        s.add(f.circle(cx, top + 420, 420, "obj"), f.line(cx - 6, top, cx, top + 10), f.line(cx, top + 10, cx + 6, top));
+        s.add(f.path(`M0 ${(top + 420 - Math.sqrt(420 * 420 - cx * cx)).toFixed(1)} A420 420 0 0 1 340 ${(top + 420 - Math.sqrt(420 * 420 - cx * cx)).toFixed(1)} L340 ${220} L0 ${220} Z`, "obj"), f.line(cx - 6, top, cx, top + 10), f.line(cx, top + 10, cx + 6, top));
         for (const a of [-14, -7, 0, 7, 14]) { const t = (a * Math.PI) / 180; s.add(f.dashed(cx, top, cx + Hp * Math.tan(t) * 0.9, top - Hp * Math.cos(t))); }
         s.add(f.dimV(cx + 40, top - Hp, top, "H = " + f.n(v.H) + " km"), f.text(cx - 22, top - Hp / 2, "v_0 = ?", { a: "end", halo: true, size: 12 }),
           veri(f, 16, 24, ["Europa", "M = " + FC(f, "4,80", "4.80", "4,80") + "·10²² kg", "R = 1561 km"]),
