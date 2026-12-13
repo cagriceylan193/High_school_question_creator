@@ -976,4 +976,11 @@ QB.curriculum({
   "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  // --- aile29 (#44) ---
+  "fiz9-hareket-hareketli-yanki-zor": 10,       // FİZ.10.1.1 düzgün doğrusal hareket (ses ve kaynak)
+  "fiz9-hareket-yuruyen-bant-zor": 9,           // FİZ.9.2.3 aynı doğrultudaki vektörler (hızların toplanması)
+  "fiz9-hareket-ikinci-karsilasma-zor": 10,     // FİZ.10.1.1 düzgün doğrusal hareket, karşılaşma
+  "fiz11-hareket-hareketli-birakma-zor": 11,    // FİZ.11.1.1 / 11.1.2 serbest düşme, düşey atış
+  "fiz11-hareket-ardisik-katman-zor": 10,       // FİZ.10.1.3 sabit ivmeli hareket
+  "fiz11-hareket-fren-takip-zor": 10,           // FİZ.10.1.3 sabit ivmeli hareket, durma mesafesi
 });
