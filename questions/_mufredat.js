@@ -914,6 +914,13 @@ QB.curriculum({
   "fiz11-hareket-ivmeli-uzun-cisim-kolay": 10,   // FİZ.10.1.3 sabit ivmeli hareket
   "fiz9-madde-kilcal-yukselme-kolay": 0,         // kılcallık Maarif'te yok (TYT)
   "fiz9-madde-gaz-ozkutle-degisim-kolay": 0,     // Özkütle (sabit kütleli gaz): Maarif fizik programında yok (TYT)
+  // --- aile98 (#105) ---
+  "fiz10-basinc-u-boru-iki-sivi-kolay": 9,       // FİZ.9.3.2 sıvı basıncı, birleşik kaplar
+  "fiz10-basinc-yan-yuzey-kuvvet-kolay": 9,      // FİZ.9.3.2 sıvı basıncı ve yüzeye etki eden kuvvet
+  "fiz10-kaldirma-duba-yuk-batma-kolay": 9,      // FİZ.9.3.5 yüzme şartı, batan hacim
+  "fiz10-kaldirma-kuvvet-hacim-grafik-kolay": 9, // FİZ.9.3.5 kaldırma kuvveti ile batan hacim ilişkisi
+  "fiz9-bilim-yuzde-hata-kolay": 0,              // yüzde hata/belirsizlik Maarif fizik programında yok (TYT)
+  "fiz9-bilim-bilimsel-gosterim-us-kolay": 9,    // FİZ.9.2.1 SI birimleri, ön ekler ve dönüşüm
   // --- questions/fizik-elektrostatik-aile27.js (iskelet) ---
   "fiz11-elektrostatik-levha-hiz-orta": 0,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz11-elektrostatik-levha-iki-bolge-zor": 0,
