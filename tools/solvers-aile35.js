@@ -40,4 +40,34 @@ S["fiz11-hareket-dusey-karsilasma-orta"] = (s) => {
   return -sim(s.d, 0, s.v0).va;
 };
 
+// ---- kaldırma ----
+S["fiz10-kaldirma-iki-sivi-arayuz-orta"] = (s) => {
+  const k = s.kurgu;
+  // kuvvet dengesi: V = 1 birim hacim, ağırlık = toplam kaldırma
+  if (k === 1) { const alt = s.q / 4; return (1 - alt) * 0.8 + alt * 1.0; }
+  if (k === 2) { let lo = 0, hi = 1; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; ((1 - m) * 0.9 + m * 1.0 < s.dc ? lo = m : hi = m); } return 100 * (lo + hi) / 2; }
+  if (k === 3) { const alt = s.q / 4; return (1 - alt) * 1.0 + alt * 13.6; }
+  if (k === 4) { let lo = 0, hi = s.V; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; ((s.V - m) * 0.8 + m * 1.0 < s.m ? lo = m : hi = m); } return (lo + hi) / 2; }
+  { const alt = s.q / 4; const dc = s.dc; let lo = 0.8, hi = 3; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; ((1 - alt) * 0.8 + alt * m < dc ? lo = m : hi = m); } return (lo + hi) / 2; }
+};
+
+S["fiz10-kaldirma-iki-sivida-dinamometre-orta"] = (s) => {
+  const k = s.kurgu, g = 10;
+  const SI = (d_gcm3) => d_gcm3 * 1000;
+  if (k === 1) { const Vm = (s.G - s.Fw) / (SI(1) * g); return (s.G - s.Fx) / (Vm * g) / 1000; }
+  if (k === 2) { const Vm = (s.G - s.Fw) / (SI(1) * g); return s.G - SI(s.dx) * Vm * g; }
+  if (k === 3) { const V = (s.Fw - s.Fx) / ((SI(s.dx) - SI(1)) * g); return V * 1e6; }
+  if (k === 4) { const V = (s.Fw - s.Fx) / ((SI(s.dx) - SI(1)) * g); return s.Fw + SI(1) * V * g; }
+  const B = 2 * (s.G - s.Fh); return s.G - B;                                              // yarı batık: B/2 ölçüldü
+};
+
+S["fiz10-kaldirma-balon-yuk-orta"] = (s) => {
+  const k = s.kurgu, g = 10, rhoA = 1.2;
+  if (k === 1) { const F = rhoA * s.V * g; return (F - (0.2 * s.V + s.mb) * g) / g; }
+  if (k === 2) { const F = rhoA * s.V * g; return (F - (0.9 * s.V + s.mb) * g) / g; }
+  if (k === 3) { let lo = 1, hi = 2000; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; (rhoA * m * g >= (0.1 * m + s.mb + s.my) * g ? hi = m : lo = m); } return (lo + hi) / 2; }
+  if (k === 4) return rhoA * s.V * g - 0.2 * s.V * g - s.mb * g;
+  const net = rhoA * s.V * g - (0.2 * s.V + s.mb) * g; return net / (0.2 * s.V + s.mb);
+};
+
 module.exports = S;
