@@ -215,4 +215,103 @@
       },
     ],
   });
+
+  // ---------- 3) fiz9-kaldirma-ek-yuk-ters-orta: cismi tam batıran (üst yüzü sıvı hizasına getiren) ek yükten cismin özelliği ----------
+  // sıvı + üst yüzü tam sıvı hizasında duran cisim; o: {W, cls, kind ("tahta" | "buz" | "kutu"), bw, bh, ust: (s, cx, ytop) => üstteki yük çizimi, et: sağ yazılar, ad}
+  const hizaFig = (f, o) => {
+    const s = f.svg(o.W || 340, 200), surf = 112, cx = o.cx || 120;
+    s.add(f.rect(10, surf, (o.W || 340) - 20, 76, o.cls || "liq"), f.line(10, surf, (o.W || 340) - 10, surf, "liq-edge"));
+    s.add(f.cisimSekli(cx, surf + o.bh / 2, o.bw, o.bh, o.kind || "blok"));
+    o.ust(s, cx, surf);
+    yazilar(s, f, o.ex || 200, 26, o.et);
+    if (o.ad) s.add(f.text((o.W || 340) - 16, 178, o.ad, { a: "end", cls: "mut", halo: true }));
+    return s;
+  };
+  QB.add({
+    id: "fiz9-kaldirma-ek-yuk-ters-orta", subject: "fizik", topic: "kaldirma", grade: 9, level: 2,
+    aile: "kaldirma-ek-yuk", outcome: "FİZ.9.3.6", beceri: ["KB2.10"], celdiriciIsaret: true,
+    unit: "g/cm³", decimals: 2,
+    scenarios: [
+      { // k1 tahta blok + üstüne konan kütle: blok özkütlesi
+        vars: { V: { values: [200, 400, 500, 800] }, rc: { values: [0.6, 0.7, 0.75, 0.8] }, mek: "V * (1 - rc)" },
+        where: [isI("V * (1 - rc)", 0)],
+        answer: "1 - mek / V", distractors: ["mek / V", "1 + mek / V", "(V - mek) / mek", "V / (V + mek)"],
+        figure: (v, f) => hizaFig(f, { kind: "tahta", bw: 60 * Math.cbrt(v.V / 400), bh: 44 * Math.cbrt(v.V / 400),
+          ust: (s, cx, y) => s.add(f.nesne("weight", cx - 14, y - 26, 28, 26)), et: ["V = " + f.n(v.V) + " cm³", FC(f, "üstteki kütle: ", "mass on top: ", "Masse oben: ") + f.n(v.mek) + " g"],
+          ad: FC(f, "su: 1 g/cm³", "water: 1 g/cm³", "Wasser: 1 g/cm³") }),
+        text: X((w) => w("Hacmi {V} cm³ olan türdeş bir tahta blok suda yüzüyor. Bloğun üstüne {mek} g kütleli bir ağırlık konunca blok, üst yüzü tam su yüzeyi hizasına gelecek biçimde dengeye geliyor (ağırlık suya değmiyor). Tahtanın özkütlesi kaç g/cm³'tür? (Suyun özkütlesi 1 g/cm³)",
+          "A uniform wooden block of volume {V} cm³ floats in water. When a weight of mass {mek} g is put on top of it, the block comes to rest with its top face exactly at the water surface (the weight does not touch the water). What is the density of the wood, in g/cm³? (Density of water 1 g/cm³)",
+          "Ein homogener Holzblock mit {V} cm³ Volumen schwimmt im Wasser. Legt man ein Gewicht der Masse {mek} g darauf, kommt der Block so zur Ruhe, dass seine Oberseite genau auf Höhe der Wasseroberfläche liegt (das Gewicht berührt das Wasser nicht). Wie groß ist die Dichte des Holzes in g/cm³? (Dichte von Wasser 1 g/cm³)")),
+        steps: X((w) => [
+          w("Blok tamamen batık: kaldırma kuvveti {V} g suyun ağırlığıdır ve blok ile ağırlığın toplam ağırlığına eşittir: m + {mek} = {V} ⇒ m = {=V-mek:0} g.", "The block is fully submerged: the buoyant force is the weight of {V} g of water and equals the total weight of block and weight: m + {mek} = {V} ⇒ m = {=V-mek:0} g.", "Der Block ist ganz eingetaucht: der Auftrieb ist die Gewichtskraft von {V} g Wasser und gleich der Gesamtgewichtskraft von Block und Gewicht: m + {mek} = {V} ⇒ m = {=V-mek:0} g."),
+          w("Özkütle d = m / V = {=V-mek:0} / {V} = {=1-mek/V:2} g/cm³.", "Density ρ = m / V = {=V-mek:0} / {V} = {=1-mek/V:2} g/cm³.", "Dichte ρ = m / V = {=V-mek:0} / {V} = {=1-mek/V:2} g/cm³.")]),
+      },
+      { // k2 buz levhası + araştırmacılar denizde: levhanın hacmi
+        unit: "m³", decimals: 1,
+        vars: { M: { values: [390, 455, 520, 650] } },
+        answer: "M / 130", distractors: ["M / 100", "M / 900", "M / 1030", "M / 1930"],
+        figure: (v, f) => hizaFig(f, { kind: "buz", cls: "liq3", cx: 110, bw: 150 * Math.cbrt(v.M / 520), bh: 34 * Math.cbrt(v.M / 520),
+          ust: (s, cx, y) => s.add(f.kisi(cx - 34, y, 46), f.kisi(cx - 6, y, 50), f.kisi(cx + 22, y, 44), f.nesne("crate", cx + 38, y - 18, 20, 18)),
+          et: ["M = " + f.n(v.M) + " kg", FC(f, "buz: 900 kg/m³", "ice: 900 kg/m³", "Eis: 900 kg/m³"), FC(f, "deniz: 1030 kg/m³", "sea: 1030 kg/m³", "Meer: 1030 kg/m³")] }),
+        text: X((w) => w("Kutup denizinde yüzen düz bir buz levhasının üzerine üç araştırmacı ekipmanlarıyla birlikte çıkıyor; araştırmacılarla ekipmanın toplam kütlesi M = {M} kg'dır. Bu durumda levhanın üst yüzü tam deniz yüzeyi hizasına geliyor. Buz levhasının hacmi kaç m³'tür? (Buzun özkütlesi 900 kg/m³, deniz suyunun özkütlesi 1030 kg/m³)",
+          "Three researchers with their equipment climb onto a flat ice floe floating in a polar sea; the researchers and equipment have a total mass of M = {M} kg. The top of the floe is then exactly at sea level. What is the volume of the ice floe, in m³? (Density of ice 900 kg/m³, density of sea water 1030 kg/m³)",
+          "Drei Forschende steigen mit ihrer Ausrüstung auf eine flache Eisscholle, die in einem Polarmeer schwimmt; Forschende und Ausrüstung haben zusammen die Masse M = {M} kg. Die Oberseite der Scholle liegt dann genau auf Meereshöhe. Wie groß ist das Volumen der Eisscholle in m³? (Dichte von Eis 900 kg/m³, Dichte von Meerwasser 1030 kg/m³)")),
+        steps: X((w) => [
+          w("Levha tamamen batık: 1030·V·g = 900·V·g + {M}·g (kaldırma = buzun ağırlığı + yük).", "The floe is fully submerged: 1030·V·g = 900·V·g + {M}·g (buoyancy = weight of ice + load).", "Die Scholle ist ganz eingetaucht: 1030·V·g = 900·V·g + {M}·g (Auftrieb = Gewichtskraft des Eises + Last)."),
+          w("(1030 − 900)·V = {M} ⇒ V = {M} / 130 = {=M/130:1} m³.", "(1030 − 900)·V = {M} ⇒ V = {M} / 130 = {=M/130:1} m³.", "(1030 − 900)·V = {M} ⇒ V = {M} / 130 = {=M/130:1} m³.")]),
+      },
+      { // k3 yüzer iskele (ponton) + insanlar gölde: taban alanı
+        unit: "m²", decimals: 1,
+        vars: { m: { values: [600, 800, 1000] }, H: { values: [0.4, 0.5] }, M: { values: [400, 600, 800] } },
+        where: [isI("(m + M) / (1000 * H)", 1)],
+        answer: "(m + M) / (1000 * H)", distractors: ["M / (1000 * H)", "(m + M) / 1000", "(m + M) * H / 1000", "m / (1000 * H)"],
+        figure: (v, f) => hizaFig(f, { kind: "blok", cx: 115, bw: 70 * Math.sqrt((v.m + v.M) / (1000 * v.H) / 2.5), bh: 80 * v.H,
+          ust: (s, cx, y) => { s.add(f.kisi(cx - 22, y, 48), f.kisi(cx + 2, y, 52), f.kisi(cx + 26, y, 46)); s.add(f.dimV(cx - 70 * Math.sqrt((v.m + v.M) / (1000 * v.H) / 2.5) / 2 - 12, y, y + 80 * v.H, "H = " + f.n(v.H) + " m", true, true)); },
+          et: [FC(f, "iskele: ", "pontoon: ", "Ponton: ") + f.n(v.m) + " kg", FC(f, "ziyaretçiler: ", "visitors: ", "Besucher: ") + f.n(v.M) + " kg"], ad: FC(f, "göl: 1000 kg/m³", "lake: 1000 kg/m³", "See: 1000 kg/m³") }),
+        text: X((w) => w("Dikdörtgenler prizması biçiminde, yüksekliği H = {H} m ve kütlesi {m} kg olan yüzer bir iskele gölde yüzüyor. İskeleye toplam kütlesi {M} kg olan bir grup ziyaretçi çıkınca iskelenin üst yüzü tam su yüzeyi hizasına geliyor. İskelenin taban alanı kaç m²'dir? (Suyun özkütlesi 1000 kg/m³)",
+          "A floating pontoon shaped like a rectangular box, of height H = {H} m and mass {m} kg, floats on a lake. When a group of visitors with a total mass of {M} kg steps onto it, its top surface is exactly at the water surface. What is the base area of the pontoon, in m²? (Density of water 1000 kg/m³)",
+          "Ein quaderförmiger Schwimmsteg mit der Höhe H = {H} m und der Masse {m} kg schwimmt auf einem See. Als eine Besuchergruppe mit der Gesamtmasse {M} kg ihn betritt, liegt seine Oberseite genau auf Höhe der Wasseroberfläche. Wie groß ist die Grundfläche des Stegs in m²? (Dichte von Wasser 1000 kg/m³)")),
+        steps: X((w) => [
+          w("İskele tamamen batık: kaldırma kuvveti = toplam ağırlık ⇒ 1000 · A · {H} · g = ({m} + {M}) · g.", "The pontoon is fully submerged: buoyant force = total weight ⇒ 1000 · A · {H} · g = ({m} + {M}) · g.", "Der Steg ist ganz eingetaucht: Auftrieb = Gesamtgewichtskraft ⇒ 1000 · A · {H} · g = ({m} + {M}) · g."),
+          w("A = {=m+M:0} / (1000 · {H}) = {=(m+M)/(1000*H):1} m².", "A = {=m+M:0} / (1000 · {H}) = {=(m+M)/(1000*H):1} m².", "A = {=m+M:0} / (1000 · {H}) = {=(m+M)/(1000*H):1} m².")]),
+      },
+      { // k4 deniz şamandırası + üstüne bağlanan yük: şamandıranın hacmi
+        unit: "L", decimals: 0,
+        vars: { V: { values: [50, 80, 100, 120] }, m: { values: [20, 30, 40] }, mek: "1.03 * V - m" },
+        where: ["mek > 10", "mek <= 60"],
+        answer: "(m + mek) / 1.03", distractors: ["m + mek", "mek / 1.03", "1.03 * (m + mek)", "m / 1.03"],
+        figure: (v, f) => {
+          const r = 30 * Math.cbrt(v.V / 80);
+          return hizaFig(f, { kind: "kure", cls: "liq3", bw: 2 * r, bh: 2 * r, ust: (s, cx, y) => s.add(f.line(cx, y, cx, y - 8), f.nesne("crate", cx - 14, y - 30, 28, 22)),
+            et: [FC(f, "şamandıra: ", "buoy: ", "Boje: ") + f.n(v.m) + " kg", FC(f, "fener: ", "lamp: ", "Lampe: ") + f.n(v.mek) + " kg"], ad: FC(f, "deniz suyu: 1,03 kg/L", "sea water: 1.03 kg/L", "Meerwasser: 1,03 kg/L") });
+        },
+        text: X((w) => w("Kütlesi {m} kg olan küre biçimli bir işaret şamandırası denizde yüzüyor. Şamandıranın tepesine {mek} kg kütleli bir fener düzeneği takılınca şamandıra, tepesi tam deniz yüzeyi hizasına gelecek kadar batıyor (fener suya değmiyor). Şamandıranın hacmi kaç L'dir? (Deniz suyunun özkütlesi 1,03 kg/L)",
+          "A spherical marker buoy of mass {m} kg floats in the sea. When a lamp unit of mass {mek} kg is fixed on its top, the buoy sinks until its top is exactly at sea level (the lamp stays out of the water). What is the volume of the buoy, in L? (Density of sea water 1.03 kg/L)",
+          "Eine kugelförmige Markierungsboje der Masse {m} kg schwimmt im Meer. Wird oben eine Lampeneinheit der Masse {mek} kg befestigt, sinkt die Boje, bis ihr höchster Punkt genau auf Meereshöhe liegt (die Lampe bleibt über Wasser). Wie groß ist das Volumen der Boje in L? (Dichte von Meerwasser 1,03 kg/L)")),
+        steps: X((w) => [
+          w("Şamandıra tamamen batık; kaldırma kuvveti, şamandıra ile fenerin toplam ağırlığına eşittir: 1,03 · V = {m} + {mek} = {=m+mek:1} (kg).", "The buoy is fully submerged; the buoyant force equals the total weight of buoy and lamp: 1.03 · V = {m} + {mek} = {=m+mek:1} (kg).", "Die Boje ist ganz eingetaucht; der Auftrieb ist gleich der Gesamtgewichtskraft von Boje und Lampe: 1,03 · V = {m} + {mek} = {=m+mek:1} (kg)."),
+          w("V = {=m+mek:1} / 1,03 = {=(m+mek)/1.03:0} L.", "V = {=m+mek:1} / 1.03 = {=(m+mek)/1.03:0} L.", "V = {=m+mek:1} / 1,03 = {=(m+mek)/1.03:0} L.")]),
+      },
+      { // k5 kapaklı kavanoz + içine atılan bilyeler zeytinyağında askıda: kavanozun kütlesi
+        unit: "g", decimals: 0,
+        vars: { V: { values: [400, 500] }, n: { values: [6, 8, 10] }, mb: { values: [15, 20] } },
+        where: ["0.9 * V - n * mb >= 150", "0.9 * V - n * mb <= 330"],
+        answer: "0.9 * V - n * mb", distractors: ["V - n * mb", "0.9 * V", "n * mb", "0.9 * V + n * mb"],
+        figure: (v, f) => {
+          const s = f.svg(340, 210), jw = 70 * Math.cbrt(v.V / 400), jh = 1.2 * jw, cx = 110, cy = 112;
+          s.add(f.kapSivi(30, 24, 160, 176, 160, { kind: "beher", cls: "liq2" }));
+          s.add(f.rect(cx - jw / 2, cy - jh / 2, jw, jh, "obj", 8), f.rect(cx - jw / 2 + 4, cy - jh / 2 - 8, jw - 8, 9, "obj", 2));
+          for (let i = 0; i < v.n; i++) s.add(f.circle(cx - jw / 2 + 11 + (i % 5) * ((jw - 22) / 4), cy + jh / 2 - 9 - Math.floor(i / 5) * 11, 4.5));
+          yazilar(s, f, 206, 40, ["V = " + f.n(v.V) + " cm³", FC(f, "bilye: ", "ball: ", "Kugel: ") + f.n(v.n) + " × " + f.n(v.mb) + " g", FC(f, "zeytinyağı:", "olive oil:", "Olivenöl:"), "0,9 g/cm³"].map((t, i) => i === 3 ? FC(f, "0,9 g/cm³", "0.9 g/cm³", "0,9 g/cm³") : t));
+          return s;
+        },
+        text: X((w) => w("Dış hacmi {V} cm³ olan kapaklı boş bir cam kavanozun içine her biri {mb} g kütleli {n} metal bilye konup kapağı kapatılıyor. Kavanoz, özkütlesi 0,9 g/cm³ olan zeytinyağına bırakılınca tamamen yağın içinde askıda kalıyor. Kapaklı kavanozun kendi kütlesi kaç g'dır?",
+          "{n} metal balls, each of mass {mb} g, are put into an empty glass jar with a lid whose outer volume is {V} cm³, and the lid is closed. When the jar is placed in olive oil of density 0.9 g/cm³, it hovers completely under the oil surface. What is the mass of the jar itself (with lid), in g?",
+          "In ein leeres Glas mit Deckel und {V} cm³ Außenvolumen werden {n} Metallkugeln von je {mb} g gelegt und der Deckel wird geschlossen. In Olivenöl der Dichte 0,9 g/cm³ schwebt das Glas vollständig unter der Öloberfläche. Wie groß ist die Masse des Glases selbst (mit Deckel) in g?")),
+        steps: X((w) => [
+          w("Askıda: kaldırma kuvveti = toplam ağırlık; kavanozun yer değiştirdiği yağın kütlesi 0,9 · {V} = {=0.9*V:0} g'dır.", "Hovering: buoyant force = total weight; the oil displaced by the jar has a mass of 0.9 · {V} = {=0.9*V:0} g.", "Schweben: Auftrieb = Gesamtgewichtskraft; das vom Glas verdrängte Öl hat die Masse 0,9 · {V} = {=0.9*V:0} g."),
+          w("m<sub>kavanoz</sub> + {n} · {mb} = {=0.9*V:0} ⇒ m<sub>kavanoz</sub> = {=0.9*V:0} − {=n*mb:0} = {=0.9*V-n*mb:0} g.", "m<sub>jar</sub> + {n} · {mb} = {=0.9*V:0} ⇒ m<sub>jar</sub> = {=0.9*V:0} − {=n*mb:0} = {=0.9*V-n*mb:0} g.", "m<sub>Glas</sub> + {n} · {mb} = {=0.9*V:0} ⇒ m<sub>Glas</sub> = {=0.9*V:0} − {=n*mb:0} = {=0.9*V-n*mb:0} g.")]),
+      },
+    ],
+  });
 })();

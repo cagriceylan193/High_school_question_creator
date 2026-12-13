@@ -1044,4 +1044,5 @@ QB.curriculum({
   // --- questions/fizik-kaldirma-aile37.js (iskelet) ---
   "fiz9-kaldirma-tasiyici-hacim-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti
   "fiz9-kaldirma-batik-derinlik-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti
+  "fiz9-kaldirma-ek-yuk-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti
 });

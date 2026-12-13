@@ -22,12 +22,6 @@ S["fiz9-kaldirma-tasiyici-hacim-ters-orta"] = (s) => {
 };
 
 // YAZAR A NOTU: bu taslak, dosyayı yanlışlıkla yeniden yazdığım için iskelet biçiminde geri eklendi; yazdıysan çözümünü yeniden koy.
-S["fiz11-vektor-egik-bilesen-bileske-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
-// YAZAR A NOTU: bu taslak, dosyayı yanlışlıkla yeniden yazdığım için iskelet biçiminde geri eklendi; yazdıysan çözümünü yeniden koy.
 S["fiz11-vektor-eksik-vektor-zor"] = (s) => {
   const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
   return NaN;
@@ -49,5 +43,30 @@ S["fiz9-kaldirma-batik-derinlik-ters-orta"] = (s) => {
   const A = s.A * 1e-4, artis = (s.M1 - s.M0) / 1000 * g;              // terazideki artış = suya uygulanan tepki
   return kok((h) => 1000 * g * A * h - artis, 0, 1) / cm;
 };
+
+S["fiz9-kaldirma-ek-yuk-ters-orta"] = (s) => {
+  const k = s.kurgu;
+  // üst yüzü sıvı hizasında (tam batık) cisim: bilinmeyeni net kuvvet = 0'dan bul
+  if (k === 1) { const V = s.V * 1e-6; const rho = kok((r) => 1000 * V * g - (r * V + s.mek / 1000) * g, 0, 5000); return rho / 1000; } // g/cm³
+  if (k === 2) return kok((V) => 1030 * V * g - (900 * V + s.M) * g, 0, 1e3);                                      // m³
+  if (k === 3) return kok((A) => 1000 * A * s.H * g - (s.m + s.M) * g, 0, 1e3);                                    // m²
+  if (k === 4) return kok((V) => 1030 * V * g - (s.m + s.mek) * g, 0, 10) * 1000;                                  // L
+  const Vj = s.V * 1e-6, mb = s.n * s.mb / 1000;
+  return kok((mj) => 900 * Vj * g - (mj + mb) * g, 0, 10) * 1000;                                                  // g
+};
+
+// ===== YAZAR B BAŞLANGIÇ =====
+// Yazar B — vektör (zor), dalga, atış. Bağımsız yol: vektörleri uç uca ekleyen bir "yürüyüş" (çokgen kapanışı) ile bitiş noktasının
+// başlangıca uzaklığı; doğrultular 3-4-5 üçgeninden (37°/53°) birim vektör olarak kurulur, şablonun bileşen formülleri kullanılmaz.
+const B_yuru = (adimlar) => { let x = 0, y = 0; for (const [m, ux, uy] of adimlar) { const n = Math.hypot(ux, uy); x += m * ux / n; y += m * uy / n; } return { x, y, d: Math.hypot(x, y) }; };
+S["fiz11-vektor-egik-bilesen-bileske-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return B_yuru([[s.F1, 4, 3], [s.F2, 4, -3]]).d;
+  if (k === 2) return B_yuru([[s.v, 4, 3], [s.u, -1, 0]]).d;
+  if (k === 3) return B_yuru([[s.L1, 3, 4], [s.L2, 0, 1]]).d;
+  if (k === 4) return B_yuru([[s.F1, 1, 0], [s.F2, -4, 3], [s.F3, 0, -1]]).d;
+  return B_yuru([[s.u, 1, 0], [s.v, s.al === 37 ? -4 : -3, s.al === 37 ? 3 : 4]]).d;
+};
+// ===== YAZAR B BİTİŞ =====
 
 module.exports = S;
