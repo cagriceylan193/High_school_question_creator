@@ -35,19 +35,41 @@ S["fiz11-vektor-ucuca-yol-orta"] = (s) => {
   return (len([[s.a, 0], [0, s.b]]) - Math.hypot(s.a, s.b)) * s.s;
 };
 
+// merkezcil = manyetik kuvvet dengesi ikiye bölmeyle çözülür (r, v ya da B aranır); periyot = çevre / hız
+const Q_E = 1.6e-19, M_E = 9.1e-31, M_P = 1.67e-27;
+const bisek = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+const yaricap = (m, q, v, B) => bisek((r) => m * v * v / r - q * v * B, 1e-9, 1e3);
 S["fiz11-manyetizma-parcacik-yaricap-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return 1000 * yaricap(M_E, Q_E, s.v * 1e6, s.B * 1e-3);
+  if (k === 2) return bisek((v) => yaricap(M_P, Q_E, v, s.B) - s.r / 100, 1, 1e9) / 1e6;
+  if (k === 3) { const v = s.vv * 1e5; return bisek((E) => Q_E * E - Q_E * v * s.B, 0, 1e9) / 1000; }
+  if (k === 4) return 100 * yaricap(M_P, Q_E, 1e6 * s.kv, 1 * s.kB) / yaricap(M_P, Q_E, 1e6, 1) * (s.r / 100) / 1; // oran: r'/r = kv/kB (aynı parçacık)
+  const v = 1e6, r = yaricap(M_P, Q_E, v, s.B); return (2 * 3.14 * r / v) * 1e9;
 };
 
+// iki dik tel (x = 0: K, x = d: L); doğru üzerinde B_y(x) = Σ σ·I / (x − x_i) (σ = +1 dışarı); sıfır ikiye bölmeyle aranır
+const Bnet = (x, w) => w.reduce((q, t) => q + t.sg * t.I / (x - t.x), 0);
+const sifir = (w, lo, hi) => { let a = lo, b = hi; for (let i = 0; i < 300; i++) { const m = (a + b) / 2; if (Bnet(a, w) * Bnet(m, w) <= 0) b = m; else a = m; } return (a + b) / 2; };
 S["fiz11-manyetizma-sifir-alan-noktasi-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, e = 1e-9;
+  if (k === 1) return sifir([{ x: 0, I: s.IK, sg: 1 }, { x: s.d, I: s.IL, sg: 1 }], e, s.d - e);
+  if (k === 2) { const x = sifir([{ x: 0, I: s.Ib, sg: 1 }, { x: s.d, I: s.Is, sg: -1 }], s.d + e, s.d * 100); return x - s.d; }
+  if (k === 3) { let lo = 0.001, hi = 1000; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2, B = Bnet(s.x, [{ x: 0, I: s.IK, sg: 1 }, { x: s.d, I: m, sg: 1 }]); if (B > 0) lo = m; else hi = m; } return (lo + hi) / 2; }
+  if (k === 4) return sifir([{ x: 0, I: s.I, sg: 1 }, { x: s.d, I: s.n * s.I, sg: 1 }], e, s.d - e);
+  // pusula: 45° → B_tel = B_yer; B_tel = 2e-7·I/d (SI) → I
+  return (s.Be * 1e-6) * (s.dd / 100) / 2e-7;
 };
 
+// Ampère: B·L = μ₀·N·I (μ₀ = 12·10⁻⁷, π = 3); B mT, uzunluk cm
+const MU0 = 4 * 3 * 1e-7;
 S["fiz11-manyetizma-makara-alan-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return (MU0 * s.N * s.I) / (s.L / 100) * 1000;
+  if (k === 2) return (s.Bm / 1000) * (s.L / 100) / (MU0 * s.N);
+  if (k === 3) { const C = (s.B1 / 1000) * (s.L1 / 100); return (C / (s.L2 / 100)) * 1000; } // B·L sabit (μ₀·N·I)
+  if (k === 4) { const B1 = MU0 * s.N1 * s.I1; return B1 / (MU0 * s.N2); }
+  return (s.Bm / 1000) * (s.L / 100) / (MU0 * s.I);
 };
 
 S["fiz9-bilim-ortalama-mutlak-hata-orta"] = (s) => {
