@@ -1180,4 +1180,6 @@ QB.curriculum({
   "yazili-kaldirma-iki-sivi-arayuzde-yuzen": 9,  // FİZ.9.3.5 iki sıvı arasında yüzen cisim (sınıf alanı 10)
   "yazili-bilim-tekrarli-olcum-hata": 9,  // FİZ.9.1.4 ölçme, ölçümde hata (ortalama, mutlak/bağıl hata)
   "yazili-bilim-dogrusal-grafik-egim-okuma": 9,  // FİZ.9.1.4 grafik okuma, eğim (doğru orantı)
+  "yazili-basinc-kap-taban-kuvvet-agirlik": 9,  // FİZ.9.3.2 durgun sıvılarda basınç, taban kuvveti
+  "yazili-basinc-acik-manometre-gaz-basinci": 9,  // FİZ.9.3.4 açık uçlu manometre, gaz basıncı
 });

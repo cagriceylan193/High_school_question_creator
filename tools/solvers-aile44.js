@@ -60,4 +60,24 @@ S["yazili-bilim-dogrusal-grafik-egim-okuma"] = { parts: {
   2: (s) => (s.s * s.xi) / egim(s),
 } };
 
+// ---- 9 basınç: kap tabanı (SI: Pa, m², N) ----
+const KAPD = { 1: 1000, 2: 800, 3: 1200, 4: 700 };
+const taban = (s) => {
+  const Am = s.A * 1e-4;
+  const P = s.kurgu === 5 ? (1000 * s.h1 + 800 * s.h2) / 100 * g : KAPD[s.kurgu] * g * (s.h / 100);
+  return { P, F: P * Am, G: (s.m / 1000) * g };
+};
+S["yazili-basinc-kap-taban-kuvvet-agirlik"] = { parts: {
+  0: (s) => taban(s).P,
+  1: (s) => taban(s).F,
+  2: (s) => taban(s).G,
+} };
+
+// ---- 9 basınç: açık manometre (SI) ----
+const MAND = { 1: [1000, 1], 2: [13600, 1], 3: [1000, -1], 4: [800, 1], 5: [13600, -1] };
+S["yazili-basinc-acik-manometre-gaz-basinci"] = { parts: {
+  0: (s) => MAND[s.kurgu][0] * g * (s.dh / 100) / 1000,
+  1: (s) => 100 + MAND[s.kurgu][1] * (MAND[s.kurgu][0] * g * (s.dh / 100)) / 1000,
+} };
+
 module.exports = S;
