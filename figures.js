@@ -1405,7 +1405,8 @@
   //       dayanak: "ucgen" (varsayılan; altında zemin çizgisi) | "yok", ad (dayanak etiketi, örn. "O"), zemin (false: zemin çizgisi yok),
   //       yukler: [{a (dayanaktan çubuk boyunca px; − sol), tur: "kutu" | "top" | "kisi" | "asili", et, w = 28, h = 24}],
   //       oklar: [{a, yon: 1 (aşağı) | −1 (yukarı), boy = 36, et}] (çubuğa uygulanan kuvvet),
-  //       kol: [{a, et}] (zemin altında dayanaktan o noktaya yatay uzaklık ölçüsü; satırlar otomatik alt alta)}
+  //       kol: [{a, et}] (zemin altında dayanaktan o noktaya yatay uzaklık ölçüsü; satırlar otomatik alt alta),
+  //       kolSira (true: sağ kollar üstte, sol kollar yakından uzağa; satır arası kolAra = 30; sığmayan etiket: sağda ölçü ucunun yanına, solda kendi kesikli çizgisinin sağına), kolAra}
   function kaldirac(o) {
     const F = kendi(this), th = o.th || 8, a = ((o.aci || 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
     const B = (u) => [o.cx + u * ca, o.y - u * sa], nx = sa * (th / 2), ny = ca * (th / 2);
@@ -1429,6 +1430,19 @@
       const [x, y] = B(k.a), L = k.boy || 36;
       if ((k.yon || 1) > 0) g += F.arrow(x, y - ny - L - 2, x, y - ny - 1, "acc", 8) + (k.et ? F.text(x + 6, y - ny - L - 6, k.et, { a: "start", cls: "b", halo: true }) : "");
       else g += F.arrow(x, y + ny + L + 2, x, y + ny + 1, "acc", 8) + (k.et ? F.text(x + 6, y + ny + L + 8, k.et, { a: "start", cls: "b", halo: true }) : "");
+    }
+    if (o.kolSira) { // ayrık düzen: sağ kollar üst satırda, sol kollar dayanağa yakından uzağa alt alta; uzun satırın kesikli çizgisi kısa satırın etiketini kesmez
+      const kl = o.kol || [], sag = kl.filter((k) => k.a > 0), sol = kl.filter((k) => k.a <= 0).sort((p, q) => q.a - p.a), ara = o.kolAra || 30, wt = (t) => 7 * String(t).length;
+      const ust = (o.yukler || []);
+      [...sag, ...sol].forEach((k, i) => {
+        const x = B(k.a)[0], yy = yz + 40 + ara * i, L = Math.abs(x - o.cx), w = wt(k.et);
+        g += F.dashed(x, ust.some((u) => u.a === k.a && u.tur === "asili") ? B(k.a)[1] + ny + 38 : B(k.a)[1] + ny, x, yy);
+        g += x < o.cx ? F.dimH(x, o.cx, yy, "", false, true) : F.dimH(o.cx, x, yy, "", false, true);
+        if (L >= w + 10) g += F.text((x + o.cx) / 2, yy - 10, k.et, { cls: "mut", halo: true });
+        else if (k.a > 0) g += F.text(x + 8, yy, k.et, { cls: "mut", halo: true, a: "start" });
+        else g += F.text(Math.max((x + o.cx) / 2 - w / 2, x + 6), yy - 10, k.et, { cls: "mut", halo: true, a: "start" }); // kendi kesikli çizgisinin sağında, ölçünün üstünde
+      });
+      return g;
     }
     (o.kol || []).forEach((k, i) => {
       const x = B(k.a)[0], yy = yz + 36 + 20 * i;
