@@ -96,4 +96,28 @@ S["fiz9-kaldirma-taban-tepki-zor"] = (s) => {
   return 100 * (s.dc - 1) / s.dc;
 };
 
+// ---- 11 elektrostatik: levhalar arası yük hareketi (kinematikle: v² = 2·a·d, a = q·E/m; enerji korunumu kullanılmaz)
+const ee = 1.6e-19;
+// d uzaklıkta durgun hâlden v hızına çıkaran gerilim (V): a = v²/(2d), F = m·a, E = F/q, V = E·d
+const gerilimHizdan = (m, q, v) => { const d = 0.01, a = v * v / (2 * d); return (m * a / q) * d; };
+S["fiz11-elektrostatik-levha-hiz-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return gerilimHizdan(9.1e-31, ee, s.v * 1e6);
+  if (k === 2) return gerilimHizdan(1.67e-27, ee, s.v * 1e3);
+  if (k === 3) return gerilimHizdan(6.64e-27, 2 * ee, s.v * 1e3);
+  if (k === 4) return gerilimHizdan(2.18e-25, ee, s.v * 1e3);
+  return gerilimHizdan(s.m * 1e-6, s.q * 1e-9, s.v);
+};
+
+// iki bölge: bölge 1'de a1 = q·V1/(m·d1) ile v1; bölge 2'de ivme a2 = ±q·V2/(m·d2)
+S["fiz11-elektrostatik-levha-iki-bolge-zor"] = (s) => {
+  const k = s.kurgu, d1 = 0.02;
+  const hizBolge1 = (m, q, V1) => Math.sqrt(2 * (q * V1 / (m * d1)) * d1);
+  if (k === 1) { const m = 9.1e-31, v1 = hizBolge1(m, ee, s.V1), a2 = -ee * s.V2 / (m * s.d2 / 100); return 1000 * v1 * v1 / (2 * -a2); } // mm
+  if (k === 2) { const m = 1.67e-27, v1 = hizBolge1(m, ee, s.V1), a2 = ee * s.V2 / (m * s.d2 / 100), xx = s.x / 100, v = Math.sqrt(v1 * v1 + 2 * a2 * xx); return 0.5 * m * v * v / ee; } // eV
+  if (k === 3) { const m = 6.64e-27, v1 = hizBolge1(m, 2 * ee, s.V1), a2 = -2 * ee * s.V2 / (m * 0.05), v = Math.sqrt(v1 * v1 + 2 * a2 * 0.05); return 0.5 * m * v * v / ee / 1000; } // keV (ikinci bölge uzaklığı 5 cm alındı; sonuç uzaklıktan bağımsızdır)
+  if (k === 4) { const m = 2.18e-25, v1 = hizBolge1(m, ee, s.V1), a2 = ee * s.V2 / (m * 0.03), v = Math.sqrt(v1 * v1 + 2 * a2 * 0.03); return v / 1000; } // km/s
+  const m = 6.64e-27, v0 = Math.sqrt(2 * s.K0 * ee / m), a = -2 * ee * s.V2 / (m * s.d2 / 100); return 1000 * v0 * v0 / (2 * -a); // mm
+};
+
 module.exports = S;
