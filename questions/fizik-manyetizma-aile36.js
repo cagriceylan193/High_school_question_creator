@@ -12,28 +12,29 @@
   // ================== KOLAY 1) fiz11-manyetizma-trafo-gerilim-kolay: ideal transformatör V_s / V_p = N_s / N_p ==================
   // tur: "dikdortgen" (iki bacak: birincil solda, ikincil sağda), "halka" (toroid), "altust" (birincil üstte, ikincil altta)
   const trafoFig = (f, o) => {
-    const s = f.svg(340, 180), cx = 170, cy = 88, nP = 9, nS = Math.max(3, Math.min(15, Math.round(9 * o.Ns / o.Np)));
-    const lp = "N_p = " + f.n(o.Np), ls = "N_s = " + f.n(o.Ns);
+    const s = f.svg(340, o.iEt ? 200 : 180), cx = 170, cy = 88, nP = 9, nS = Math.max(3, Math.min(15, Math.round(9 * o.Ns / o.Np)));
+    const lp = "N_p = " + (o.NpEt || f.n(o.Np)), ls = "N_s = " + (o.NsEt || f.n(o.Ns)), vsT = o.VsEt === null ? "" : "V_s = " + (o.VsEt || "?"), fT = (x, y, t, op) => (t ? f.text(x, y, t, op) : "");
     if (o.tur === "halka") {
       const R1 = 50, R2 = 30;
       s.add(f.circle(cx, cy, R1, "ln thick"), f.circle(cx, cy, R2, "ln thick"));
       const sar = (a0, a1, n) => { let g = ""; for (let i = 0; i < n; i++) { const a = (a0 + (a1 - a0) * (i + 0.5) / n) * D2R; g += f.line(cx + (R2 - 6) * Math.cos(a), cy - (R2 - 6) * Math.sin(a), cx + (R1 + 6) * Math.cos(a + 0.1), cy - (R1 + 6) * Math.sin(a + 0.1), "ln"); } return g; };
       s.add(sar(135, 225, nP), sar(-45, 45, nS));
       s.add(f.line(cx - R1 - 6, cy - 22, 70, cy - 40, "thin"), f.line(cx - R1 - 6, cy + 22, 70, cy + 40, "thin"), f.line(cx + R1 + 6, cy - 22, 270, cy - 40, "thin"), f.line(cx + R1 + 6, cy + 22, 270, cy + 40, "thin"));
-      s.add(f.text(70, cy - 52, "V_p = " + o.Vp, { cls: "b", halo: true }), f.text(270, cy - 52, "V_s = ?", { cls: "b", halo: true }), f.text(cx - R1 - 16, cy + 62, lp, { halo: true }), f.text(cx + R1 + 16, cy + 62, ls, { halo: true }));
+      s.add(f.text(70, cy - 52, "V_p = " + o.Vp, { cls: "b", halo: true }), fT(270, cy - 52, vsT, { cls: "b", halo: true }), f.text(cx - R1 - 16, cy + 62, lp, { halo: true }), f.text(cx + R1 + 16, cy + 62, ls, { halo: true }));
     } else if (o.tur === "altust") {
       s.add(f.rect(90, 38, 160, 100, "ln thick"), f.rect(116, 62, 108, 52, "ln thick"));
       const sar = (y0, n) => { let g = ""; for (let i = 0; i < n; i++) { const x = 126 + (88 * (i + 0.5)) / n; g += f.line(x - 2, y0 - 4, x + 5, y0 + 28, "ln"); } return g; };
       s.add(sar(34, nP), sar(110, nS));
       s.add(f.line(122, 34, 60, 34, "thin"), f.line(120, 138, 60, 138, "thin"), f.line(218, 34, 280, 34, "thin"), f.line(218, 138, 280, 138, "thin"));
-      s.add(f.text(52, 20, "V_p = " + o.Vp, { a: "start", cls: "b", halo: true }), f.text(288, 156, "V_s = ?", { a: "end", cls: "b", halo: true }), f.text(258, 48, lp, { a: "start", halo: true }), f.text(258, 128, ls, { a: "start", halo: true }));
+      s.add(f.text(52, 20, "V_p = " + o.Vp, { a: "start", cls: "b", halo: true }), fT(288, 156, vsT, { a: "end", cls: "b", halo: true }), f.text(258, 48, lp, { a: "start", halo: true }), f.text(258, 128, ls, { a: "start", halo: true }));
     } else {
       s.add(f.rect(110, 28, 120, 120, "ln thick"), f.rect(138, 56, 64, 64, "ln thick"));
       const sar = (x0, n) => { let g = ""; for (let i = 0; i < n; i++) { const y = 36 + (104 * (i + 0.5)) / n; g += f.line(x0 - 4, y - 3, x0 + 32, y + 3, "ln"); } return g; };
       s.add(sar(106, nP), sar(206, nS));
       s.add(f.line(102, 40, 56, 40, "thin"), f.line(102, 136, 56, 136, "thin"), f.line(238, 40, 284, 40, "thin"), f.line(238, 136, 284, 136, "thin"));
-      s.add(f.text(52, 88, "V_p = " + o.Vp, { a: "end", cls: "b", halo: true }), f.text(290, 88, "V_s = ?", { a: "start", cls: "b", halo: true }), f.text(60, 168, lp, { halo: true, a: "start" }), f.text(284, 168, ls, { halo: true, a: "end" }));
+      s.add(f.text(52, 88, "V_p = " + o.Vp, { a: "end", cls: "b", halo: true }), fT(290, 88, vsT, { a: "start", cls: "b", halo: true }), f.text(60, 168, lp, { halo: true, a: "start" }), f.text(284, 168, ls, { halo: true, a: "end" }));
     }
+    if (o.iEt) s.add(f.text(170, 190, o.iEt, { cls: "b", halo: true }));
     if (o.dekor === "fis") s.add(f.circle(28, 40, 6), f.circle(28, 136, 6), f.line(34, 40, 52, 40, "thin"), f.line(34, 136, 52, 136, "thin"));
     return s;
   };
@@ -51,40 +52,55 @@
         "V_s = V_p · N_s / N_p = {Vp} · {Ns} / {Np} = {=Vp*Ns/Np:1}."),
     ]),
     scenarios: [
-      { // k1 telefon şarj adaptörü, indirici, dikdörtgen çekirdek
+      { // k1 telefon şarj adaptörü, indirici, dikdörtgen çekirdek: V_s aranıyor
         vars: { Vp: { values: [220] }, Np: { values: [1100, 2200] }, Ns: { values: [50, 60, 100] } },
         figure: (v, f) => trafoFig(f, { tur: "dikdortgen", Vp: f.n(v.Vp) + " V", Np: v.Np, Ns: v.Ns, dekor: "fis" }),
         text: X((w) => w("Bir cep telefonu şarj adaptöründeki ideal transformatörün birincil sargısı {Np}, ikincil sargısı {Ns} sarımlıdır (şekil). Birincil sargıya {Vp} V'luk şebeke gerilimi uygulanırsa ikincil sargıdaki gerilim kaç V olur?",
-          "The ideal transformer in a mobile-phone charger has a primary winding of {Np} turns and a secondary winding of {Ns} turns (figure). If the mains voltage of {Vp} V is applied to the primary, what is the voltage across the secondary, in V?",
-          "Der ideale Transformator in einem Handy-Ladegerät hat eine Primärwicklung mit {Np} und eine Sekundärwicklung mit {Ns} Windungen (Abbildung). Liegt an der Primärwicklung die Netzspannung von {Vp} V, wie groß ist dann die Spannung an der Sekundärwicklung, in V?")),
+          "The ideal transformer in a phone charger has a primary of {Np} turns and a secondary of {Ns} turns (figure). If the {Vp} V mains voltage is applied to the primary, what is the voltage across the secondary, in V?",
+          "Der ideale Transformator in einem Handy-Ladegerät hat eine Primärwicklung mit {Np} und eine Sekundärwicklung mit {Ns} Windungen (Abbildung). Liegt die Netzspannung von {Vp} V an der Primärwicklung, wie groß ist die Spannung an der Sekundärwicklung, in V?")),
       },
-      { // k2 kapı zili, toroid
-        unit: "V", vars: { Vp: { values: [220] }, Np: { values: [1100, 2200] }, Ns: { values: [40, 60, 80] } },
-        figure: (v, f) => trafoFig(f, { tur: "halka", Vp: f.n(v.Vp) + " V", Np: v.Np, Ns: v.Ns }),
-        text: X((w) => w("Bir kapı zili düzeneğinde halka biçimli demir çekirdek üzerine sarılmış ideal bir transformatör kullanılıyor: birincil sargı {Np} sarım, ikincil sargı {Ns} sarımdır (şekil). Birincil uçlara {Vp} V uygulanırsa zile kaç V gerilim ulaşır?",
-          "A door-bell circuit uses an ideal transformer wound on a ring-shaped iron core: the primary has {Np} turns and the secondary {Ns} turns (figure). If {Vp} V is applied to the primary, what voltage reaches the bell, in V?",
-          "In einer Türklingelanlage wird ein idealer Transformator auf einem ringförmigen Eisenkern verwendet: Die Primärwicklung hat {Np}, die Sekundärwicklung {Ns} Windungen (Abbildung). Liegen {Vp} V an der Primärseite, welche Spannung erreicht die Klingel, in V?")),
+      { // k2 kapı zili, toroid: N_s aranıyor (ters soru)
+        unit: "", vars: { Vp: { values: [110] }, Np: { values: [550, 1100, 1650] }, Vs: { values: [6, 12] }, Ns: "Vs * Np / Vp" },
+        answer: "Ns", distractors: ["Np * Vp / Vs", "Np * Vs", "Vp * Vs / Np", "Np + Vs"], decimals: 0,
+        steps: X((w) => [
+          w("İdeal transformatörde V_s / V_p = N_s / N_p olduğundan N_s = N_p · V_s / V_p'dir.", "In an ideal transformer V_s / V_p = N_s / N_p, so N_s = N_p · V_s / V_p.", "Beim idealen Transformator gilt V_s / V_p = N_s / N_p, also N_s = N_p · V_s / V_p."),
+          w("N_s = {Np} · {Vs} / {Vp} = {Ns} sarım.", "N_s = {Np} · {Vs} / {Vp} = {Ns} turns.", "N_s = {Np} · {Vs} / {Vp} = {Ns} Windungen."),
+        ]),
+        figure: (v, f) => trafoFig(f, { tur: "halka", Vp: f.n(v.Vp) + " V", VsEt: f.n(v.Vs) + " V", Np: v.Np, Ns: v.Ns, NsEt: "?" }),
+        text: X((w) => w("Bir kapı zili düzeneğinde halka biçimli demir çekirdek üzerine sarılmış ideal bir transformatör kullanılıyor: birincil sargı {Np} sarımdır ve {Vp} V'luk gerilime bağlanmıştır (şekil). Zilin {Vs} V'luk gerilimle çalışması isteniyorsa ikincil sargı kaç sarımlı olmalıdır?",
+          "An ideal transformer wound on a ring-shaped iron core is used in a doorbell: the primary has {Np} turns and is connected to {Vp} V (figure). If the bell is to work at {Vs} V, how many turns must the secondary have?",
+          "In einer Türklingel wird ein idealer Transformator auf einem ringförmigen Eisenkern verwendet: Die Primärwicklung hat {Np} Windungen und liegt an {Vp} V (Abbildung). Soll die Klingel mit {Vs} V arbeiten, wie viele Windungen muss die Sekundärwicklung haben?")),
       },
       { // k3 santral çıkışı, yükseltici (kV), üst-alt sargı
         unit: "kV", vars: { Vp: { values: [11, 22] }, Np: { values: [100, 200] }, Ns: { values: [700, 1000, 1400] } },
         figure: (v, f) => trafoFig(f, { tur: "altust", Vp: f.n(v.Vp) + " kV", Np: v.Np, Ns: v.Ns }),
         text: X((w) => w("Bir santralde jeneratör çıkışındaki {Vp} kV'luk gerilim, ideal bir yükseltici transformatörle iletim hattına verilecektir. Birincil sargı {Np}, ikincil sargı {Ns} sarımlıdır (şekil). İletim hattına uygulanan gerilim kaç kV olur?",
-          "At a power station the {Vp} kV generator output is fed to the transmission line through an ideal step-up transformer. The primary has {Np} turns and the secondary {Ns} turns (figure). What voltage is applied to the transmission line, in kV?",
-          "In einem Kraftwerk wird die Generatorspannung von {Vp} kV über einen idealen Aufwärtstransformator in die Übertragungsleitung eingespeist. Die Primärwicklung hat {Np}, die Sekundärwicklung {Ns} Windungen (Abbildung). Welche Spannung liegt an der Leitung, in kV?")),
+          "At a power plant the {Vp} kV generator output is to be fed into the transmission line through an ideal step-up transformer. The primary has {Np} turns and the secondary {Ns} turns (figure). What voltage is applied to the transmission line, in kV?",
+          "In einem Kraftwerk soll die Generatorspannung von {Vp} kV über einen idealen Aufwärtstransformator in die Übertragungsleitung eingespeist werden. Die Primärwicklung hat {Np}, die Sekundärwicklung {Ns} Windungen (Abbildung). Welche Spannung liegt an der Übertragungsleitung, in kV?")),
       },
-      { // k4 neon tabela, yükseltici (V), dikdörtgen
-        unit: "V", vars: { Vp: { values: [220] }, Np: { values: [200, 400] }, Ns: { values: [4000, 5000, 6000] } },
-        figure: (v, f) => trafoFig(f, { tur: "dikdortgen", Vp: f.n(v.Vp) + " V", Np: v.Np, Ns: v.Ns }),
-        text: X((w) => w("Bir neon tabelanın ideal transformatörünün birincil sargısı {Np}, ikincil sargısı {Ns} sarımdır (şekil). Birincil sargı {Vp} V'luk şebekeye bağlandığında neon lambaya uygulanan gerilim kaç V olur?",
-          "The ideal transformer of a neon sign has a primary of {Np} turns and a secondary of {Ns} turns (figure). With the primary connected to the {Vp} V mains, what voltage is applied to the neon lamp, in V?",
-          "Der ideale Transformator einer Neonreklame hat eine Primärwicklung mit {Np} und eine Sekundärwicklung mit {Ns} Windungen (Abbildung). Ist die Primärwicklung an das {Vp}-V-Netz angeschlossen, welche Spannung liegt an der Neonröhre, in V?")),
+      { // k4 neon tabela, yükseltici: şebekeden çekilen akım (güç korunumu)
+        unit: "A", vars: { Vp: { values: [230] }, Np: { values: [230, 460] }, Ns: { values: [2300, 4600] }, Is: { values: [0.02, 0.05, 0.1] }, Ip: "Is * Ns / Np" },
+        answer: "Ip", distractors: ["Is * Np / Ns", "Is", "Is * Ns / Np / 2", "Is + Ns / Np"], decimals: 2,
+        steps: X((w) => [
+          w("İdeal transformatörde P_p = P_s → V_p·I_p = V_s·I_s ve V_s / V_p = N_s / N_p olduğundan I_p = I_s · N_s / N_p'dir.", "In an ideal transformer P_p = P_s → V_p·I_p = V_s·I_s and V_s / V_p = N_s / N_p, so I_p = I_s · N_s / N_p.", "Beim idealen Transformator gilt P_p = P_s → V_p·I_p = V_s·I_s und V_s / V_p = N_s / N_p, also I_p = I_s · N_s / N_p."),
+          w("I_p = {Is} · {Ns} / {Np} = {=Is*Ns/Np:2} A.", "I_p = {Is} · {Ns} / {Np} = {=Is*Ns/Np:2} A.", "I_p = {Is} · {Ns} / {Np} = {=Is*Ns/Np:2} A."),
+        ]),
+        figure: (v, f) => trafoFig(f, { tur: "dikdortgen", Vp: f.n(v.Vp) + " V", VsEt: null, Np: v.Np, Ns: v.Ns, iEt: "I_p = ?,  I_s = " + f.n(v.Is) + " A" }),
+        text: X((w) => w("Bir neon tabelanın ideal transformatörünün birincil sargısı {Np}, ikincil sargısı {Ns} sarımdır ve birincil sargı {Vp} V'luk şebekeye bağlıdır. Neon lambanın ikincil sargıdan çektiği akım {Is} A olduğuna göre (şekil) şebekeden çekilen akım kaç A'dır?",
+          "The ideal transformer of a neon sign has a primary of {Np} turns and a secondary of {Ns} turns, and the primary is connected to the {Vp} V mains. If the neon lamp draws {Is} A from the secondary (figure), what current is drawn from the mains, in A?",
+          "Der ideale Transformator einer Neonreklame hat eine Primärwicklung mit {Np} und eine Sekundärwicklung mit {Ns} Windungen; die Primärwicklung liegt am {Vp}-V-Netz. Zieht die Neonröhre {Is} A aus der Sekundärwicklung (Abbildung), welcher Strom wird dem Netz entnommen, in A?")),
       },
-      { // k5 kaynak makinesi, indirici, üst-alt
-        unit: "V", vars: { Vp: { values: [220] }, Np: { values: [440, 880] }, Ns: { values: [40, 60, 80] } },
-        figure: (v, f) => trafoFig(f, { tur: "altust", Vp: f.n(v.Vp) + " V", Np: v.Np, Ns: v.Ns }),
-        text: X((w) => w("Bir kaynak makinesinin ideal transformatöründe birincil sargı {Np}, ikincil sargı {Ns} sarımlıdır (şekil). Birincil sargı {Vp} V'luk şebekeye bağlıysa kaynak elektrotlarına uygulanan gerilim kaç V'tur?",
-          "In the ideal transformer of a welding machine the primary has {Np} turns and the secondary {Ns} turns (figure). If the primary is connected to the {Vp} V mains, what voltage is applied to the welding electrodes, in V?",
-          "Im idealen Transformator eines Schweißgeräts hat die Primärwicklung {Np} und die Sekundärwicklung {Ns} Windungen (Abbildung). Ist die Primärwicklung an das {Vp}-V-Netz angeschlossen, welche Spannung liegt an den Schweißelektroden, in V?")),
+      { // k5 laboratuvar güç kaynağı, indirici: ikincil akım
+        unit: "A", vars: { Vp: { values: [12] }, Np: { values: [100, 200] }, Ns: { values: [2000, 4000] }, Ip: { values: [4, 6] }, Is: "Ip * Np / Ns" },
+        answer: "Is", distractors: ["Ip * Ns / Np", "Ip", "Ip * Vp / Np", "Ip + Np / Ns"], decimals: 3,
+        steps: X((w) => [
+          w("İdeal transformatörde V_p·I_p = V_s·I_s ve V_s / V_p = N_s / N_p olduğundan I_s = I_p · N_p / N_s'tir (sarım sayısı çok olan sargıda akım küçüktür).", "In an ideal transformer V_p·I_p = V_s·I_s and V_s / V_p = N_s / N_p, so I_s = I_p · N_p / N_s (the winding with more turns carries the smaller current).", "Beim idealen Transformator gilt V_p·I_p = V_s·I_s und V_s / V_p = N_s / N_p, also I_s = I_p · N_p / N_s (die Wicklung mit mehr Windungen führt den kleineren Strom)."),
+          w("I_s = {Ip} · {Np} / {Ns} = {=Ip*Np/Ns:3} A.", "I_s = {Ip} · {Np} / {Ns} = {=Ip*Np/Ns:3} A.", "I_s = {Ip} · {Np} / {Ns} = {=Ip*Np/Ns:3} A."),
+        ]),
+        figure: (v, f) => trafoFig(f, { tur: "altust", Vp: f.n(v.Vp) + " V", VsEt: null, Np: v.Np, Ns: v.Ns, iEt: "I_p = " + f.n(v.Ip) + " A,  I_s = ?" }),
+        text: X((w) => w("Bir laboratuvar yükselticisinde {Vp} V'luk kaynağa bağlı ideal transformatörün birincil sargısı {Np}, ikincil sargısı {Ns} sarımdır. Birincil sargıdan {Ip} A akım geçtiğine göre (şekil) ikincil sargıdan geçen akım kaç A'dır?",
+          "In a laboratory amplifier the ideal transformer connected to a {Vp} V source has a primary of {Np} turns and a secondary of {Ns} turns. If the primary carries {Ip} A (figure), what current flows in the secondary, in A?",
+          "In einem Laborverstärker hat der an eine {Vp}-V-Quelle angeschlossene ideale Transformator eine Primärwicklung mit {Np} und eine Sekundärwicklung mit {Ns} Windungen. Führt die Primärwicklung {Ip} A (Abbildung), welcher Strom fließt in der Sekundärwicklung, in A?")),
       },
     ],
   });
@@ -96,15 +112,22 @@
     s.add(f.miknatis(30, cy - 17, 70, 34, {}), f.miknatis(240, cy - 17, 70, 34, {}));
     s.add(f.arrow(104, cy - 36, 236, cy - 36, "ln", 7), f.text(100, cy - 36, "B = " + o.Bet, { a: "end", cls: "b", halo: true }));
     s.add(f.rect(cx - 36, cy - 24, 72, 48, "obj", 2), f.line(cx, cy - 60, cx, cy + 62, "dash"));
-    s.add(f.text(cx, cy, "N = " + f.n(o.N), { halo: true }), f.text(cx + 44, cy + 36, "A = " + o.Aet, { a: "start", cls: "mut", halo: true }));
+    s.add(f.text(cx, cy, "N = " + (o.Net || f.n(o.N)), { halo: true }), f.text(cx + 44, cy + 36, "A = " + o.Aet, { a: "start", cls: "mut", halo: true }));
     s.add(f.path(`M ${cx + 24} ${cy - 62} A 28 12 0 1 1 ${cx - 24} ${cy - 62}`, "acc"), f.text(cx - 40, cy - 70, "ω = " + o.wet, { a: "end", cls: "b", halo: true }));
     if (o.dekor === "krank") s.add(f.line(cx, cy + 62, cx, cy + 70, "ln thick"), f.line(cx, cy + 70, cx + 30, cy + 70, "ln thick"), f.circle(cx + 30, cy + 70, 4), f.text(cx + 40, cy + 70, FC(f, "el krankı", "hand crank", "Handkurbel"), { a: "start", cls: "mut", halo: true }));
     else if (o.dekor === "turbin") { s.add(f.line(cx, cy + 62, cx, cy + 84, "ln thick")); for (const a of [90, 210, 330]) s.add(f.line(cx, cy + 84, cx + 26 * Math.cos(a * D2R), cy + 84 - 26 * Math.sin(a * D2R), "ln thick")); s.add(f.text(cx + 40, cy + 92, FC(f, "rüzgâr türbini", "wind turbine", "Windturbine"), { a: "start", cls: "mut", halo: true })); }
     else if (o.dekor === "su") s.add(f.line(cx, cy + 62, cx, cy + 76, "ln thick"), f.circle(cx, cy + 90, 14), f.path(`M ${cx - 70} ${cy + 74} q 8 6 16 0 q 8 6 16 0`, "thin"), f.text(cx + 24, cy + 90, FC(f, "su çarkı", "water wheel", "Wasserrad"), { a: "start", cls: "mut", halo: true }));
     else if (o.dekor === "dinamo") s.add(f.line(cx, cy + 62, cx, cy + 74, "ln thick"), f.circle(cx, cy + 86, 12), f.text(cx + 20, cy + 86, FC(f, "bisiklet tekeri", "bicycle wheel", "Fahrradrad"), { a: "start", cls: "mut", halo: true }));
     else if (o.dekor === "kayis") s.add(f.line(cx, cy + 62, cx, cy + 70, "ln thick"), f.circle(cx, cy + 82, 8), f.line(cx - 8, cy + 82, cx - 60, cy + 82, "thin"), f.circle(cx - 68, cy + 82, 8), f.text(cx + 16, cy + 82, FC(f, "motor kayışı", "engine belt", "Motorriemen"), { a: "start", cls: "mut", halo: true }));
+    if (o.eEt) s.add(f.text(330, 14, o.eEt, { a: "end", cls: "b", halo: true }));
     return s;
   };
+  const jAd = (a, b, c) => X((w) => [
+    w("Düzgün manyetik alanda sabit açısal hızla dönen N sarımlı çerçevede en büyük emk, akının değişim hızının en büyük olduğu anda oluşur: ε_max = N·B·A·ω. Alan SI'ye çevrilir: A (cm²) / 10⁴ = A (m²).",
+      "In a frame of N turns rotating at constant angular velocity in a uniform field the greatest emf occurs when the flux changes fastest: ε_max = N·B·A·ω. The area is converted to SI: A (cm²) / 10⁴ = A (m²).",
+      "In einem mit konstanter Winkelgeschwindigkeit im homogenen Feld rotierenden Rahmen mit N Windungen tritt die größte EMK auf, wenn sich der Fluss am schnellsten ändert: ε_max = N·B·A·ω. Die Fläche wird in SI umgerechnet: A (cm²) / 10⁴ = A (m²)."),
+    w(a, b, c),
+  ]);
   QB.add({
     id: "fiz11-manyetizma-jenerator-emk-kolay", subject: "fizik", topic: "manyetizma", grade: 11, level: 1,
     aile: "aile36-manyetizma-jenerator", outcome: "FİZ.11.2.12", beceri: ["FBAB8"],
@@ -119,40 +142,48 @@
         "ε_max = {N} · {B} · {=A/10000:4} · {w} = {=N*B*A/10000*w:1} V."),
     ]),
     scenarios: [
-      { // k1 laboratuvar, el krankı
+      { // k1 laboratuvar, el krankı: ε_max aranıyor
         vars: { N: { values: [50, 100] }, B: { values: [0.1, 0.2] }, A: { values: [100, 200] }, w: { values: [10, 20, 30] } },
         figure: (v, f) => jenFig(f, { N: v.N, Bet: f.n(v.B) + " T", Aet: f.n(v.A) + " cm²", wet: f.n(v.w) + " rad/s", dekor: "krank" }),
         text: X((w) => w("Bir laboratuvar jeneratöründe {N} sarımlı, {A} cm² alanlı dikdörtgen çerçeve, B = {B} T'lık düzgün manyetik alanda el krankıyla ω = {w} rad/s sabit açısal hızla döndürülüyor (şekil). Çerçevede oluşan en büyük emk kaç V'tur?",
-          "In a laboratory generator a rectangular coil of {N} turns and area {A} cm² is turned by a hand crank at a constant angular velocity of ω = {w} rad/s in a uniform magnetic field of B = {B} T (figure). What is the greatest emf induced in the coil, in V?",
-          "In einem Laborgenerator wird eine rechteckige Spule mit {N} Windungen und {A} cm² Fläche mit einer Handkurbel mit der konstanten Winkelgeschwindigkeit ω = {w} rad/s in einem homogenen Magnetfeld von B = {B} T gedreht (Abbildung). Wie groß ist die größte in der Spule induzierte EMK, in V?")),
+          "In a laboratory generator a rectangular frame of {N} turns and area {A} cm² is turned by a hand crank at a constant angular velocity of ω = {w} rad/s in a uniform magnetic field of B = {B} T (figure). What is the greatest emf induced in the frame, in V?",
+          "In einem Laborgenerator wird ein rechteckiger Rahmen mit {N} Windungen und {A} cm² Fläche mit einer Handkurbel gleichmäßig mit ω = {w} rad/s in einem homogenen Magnetfeld von B = {B} T gedreht (Abbildung). Wie groß ist die größte im Rahmen induzierte EMK, in V?")),
       },
-      { // k2 rüzgâr türbini
-        vars: { N: { values: [200, 400] }, B: { values: [0.5, 1] }, A: { values: [500, 1000] }, w: { values: [20, 40] } },
-        figure: (v, f) => jenFig(f, { N: v.N, Bet: f.n(v.B) + " T", Aet: f.n(v.A) + " cm²", wet: f.n(v.w) + " rad/s", dekor: "turbin" }),
-        text: X((w) => w("Bir rüzgâr türbininin jeneratöründe {N} sarımlı, {A} cm² alanlı çerçeve B = {B} T'lık düzgün alanda türbin kanatlarıyla ω = {w} rad/s açısal hızla dönmektedir (şekil). Jeneratörde oluşan en büyük emk kaç V'tur?",
-          "In the generator of a wind turbine a coil of {N} turns and area {A} cm² is turned by the turbine blades at an angular velocity of ω = {w} rad/s in a uniform field of B = {B} T (figure). What is the greatest emf produced in the generator, in V?",
-          "Im Generator einer Windturbine wird eine Spule mit {N} Windungen und {A} cm² Fläche von den Turbinenblättern mit der Winkelgeschwindigkeit ω = {w} rad/s in einem homogenen Feld von B = {B} T gedreht (Abbildung). Wie groß ist die größte im Generator erzeugte EMK, in V?")),
+      { // k2 rüzgâr türbini: ω aranıyor (ters soru)
+        unit: "rad/s", vars: { N: { values: [200, 400] }, B: { values: [0.5, 1] }, A: { values: [500, 1000] }, w: { values: [20, 40] }, E: "N * B * A / 10000 * w" },
+        answer: "w", distractors: ["E / (N * B * A)", "E / (B * A / 10000)", "E * N * B * A / 10000", "E / (N * B * A / 10000) / 2"], decimals: 0,
+        steps: jAd("ω = ε_max / (N·B·A) = {E} / ({N} · {B} · {=A/10000:4}) = {w} rad/s.", "ω = ε_max / (N·B·A) = {E} / ({N} · {B} · {=A/10000:4}) = {w} rad/s.", "ω = ε_max / (N·B·A) = {E} / ({N} · {B} · {=A/10000:4}) = {w} rad/s."),
+        figure: (v, f) => jenFig(f, { N: v.N, Bet: f.n(v.B) + " T", Aet: f.n(v.A) + " cm²", wet: "?", eEt: "ε_{max} = " + f.n(v.E) + " V", dekor: "turbin" }),
+        text: X((w) => w("Bir rüzgâr türbininin jeneratöründe {N} sarımlı, {A} cm² alanlı çerçeve B = {B} T'lık düzgün alanda dönüyor ve çıkışta en büyük emk {E} V ölçülüyor (şekil). Türbinin açısal hızı kaç rad/s'dir?",
+          "In the generator of a wind turbine a frame of {N} turns and area {A} cm² rotates in a uniform field of B = {B} T and a greatest emf of {E} V is measured at the output (figure). What is the angular velocity of the turbine, in rad/s?",
+          "Im Generator einer Windkraftanlage dreht sich ein Rahmen mit {N} Windungen und {A} cm² Fläche in einem homogenen Feld von B = {B} T; am Ausgang wird eine größte EMK von {E} V gemessen (Abbildung). Wie groß ist die Winkelgeschwindigkeit der Turbine, in rad/s?")),
       },
-      { // k3 hidroelektrik, su çarkı
-        vars: { N: { values: [100, 200] }, B: { values: [0.5, 1] }, A: { values: [2000, 4000] }, w: { values: [5, 10] } },
-        figure: (v, f) => jenFig(f, { N: v.N, Bet: f.n(v.B) + " T", Aet: f.n(v.A) + " cm²", wet: f.n(v.w) + " rad/s", dekor: "su" }),
-        text: X((w) => w("Küçük bir su çarkı jeneratöründe {N} sarımlı, {A} cm² alanlı çerçeve, B = {B} T'lık düzgün alanda su çarkıyla ω = {w} rad/s açısal hızla döndürülüyor (şekil). Çıkış uçlarında oluşan en büyük emk kaç V'tur?",
-          "In a small water-wheel generator a coil of {N} turns and area {A} cm² is turned by the water wheel at ω = {w} rad/s in a uniform field of B = {B} T (figure). What is the greatest emf at the output terminals, in V?",
-          "In einem kleinen Wasserrad-Generator wird eine Spule mit {N} Windungen und {A} cm² Fläche vom Wasserrad mit ω = {w} rad/s in einem homogenen Feld von B = {B} T gedreht (Abbildung). Wie groß ist die größte EMK an den Ausgangsklemmen, in V?")),
+      { // k3 hidroelektrik, su çarkı: N aranıyor
+        unit: "", vars: { B: { values: [0.5, 1] }, A: { values: [2000, 4000] }, w: { values: [5, 10] }, N: { values: [100, 200, 300] }, E: "N * B * A / 10000 * w" },
+        answer: "N", distractors: ["E / (B * A / 10000)", "E / (B * A * w)", "E * 10000 / (B * A)", "N * 2"], decimals: 0,
+        steps: jAd("N = ε_max / (B·A·ω) = {E} / ({B} · {=A/10000:4} · {w}) = {N} sarım.", "N = ε_max / (B·A·ω) = {E} / ({B} · {=A/10000:4} · {w}) = {N} turns.", "N = ε_max / (B·A·ω) = {E} / ({B} · {=A/10000:4} · {w}) = {N} Windungen."),
+        figure: (v, f) => jenFig(f, { N: v.N, Net: "?", Bet: f.n(v.B) + " T", Aet: f.n(v.A) + " cm²", wet: f.n(v.w) + " rad/s", eEt: "ε_{max} = " + f.n(v.E) + " V", dekor: "su" }),
+        text: X((w) => w("Küçük bir su çarkı jeneratöründe {A} cm² alanlı çerçeve, B = {B} T'lık düzgün alanda su çarkıyla ω = {w} rad/s açısal hızla döndürülüyor ve çıkış uçlarında en büyük emk {E} V ölçülüyor (şekil). Çerçevenin sarım sayısı kaçtır?",
+          "In a small water-wheel generator a frame of area {A} cm² is turned by the water wheel at ω = {w} rad/s in a uniform field of B = {B} T and a greatest emf of {E} V is measured at the terminals (figure). How many turns does the frame have?",
+          "In einem kleinen Wasserrad-Generator wird ein Rahmen mit {A} cm² Fläche vom Wasserrad mit ω = {w} rad/s in einem homogenen Feld von B = {B} T gedreht; an den Klemmen wird eine größte EMK von {E} V gemessen (Abbildung). Wie viele Windungen hat der Rahmen?")),
       },
-      { // k4 bisiklet dinamosu
-        vars: { N: { values: [500, 1000] }, B: { values: [0.05, 0.1] }, A: { values: [4, 8] }, w: { values: [100, 200] } },
-        figure: (v, f) => jenFig(f, { N: v.N, Bet: f.n(v.B) + " T", Aet: f.n(v.A) + " cm²", wet: f.n(v.w) + " rad/s", dekor: "dinamo" }),
-        text: X((w) => w("Bir bisiklet dinamosunda {N} sarımlı, {A} cm² alanlı küçük bir bobin, bisiklet tekerleğinin döndürdüğü milde ω = {w} rad/s açısal hızla ve B = {B} T'lık düzgün alanda dönmektedir (şekil). Dinamonun üretebileceği en büyük emk kaç V'tur?",
-          "In a bicycle dynamo a small coil of {N} turns and area {A} cm² is turned at ω = {w} rad/s on a shaft driven by the bicycle wheel, in a uniform field of B = {B} T (figure). What is the greatest emf the dynamo can produce, in V?",
-          "In einem Fahrraddynamo dreht sich eine kleine Spule mit {N} Windungen und {A} cm² Fläche auf einer vom Fahrradrad angetriebenen Welle mit ω = {w} rad/s in einem homogenen Feld von B = {B} T (Abbildung). Wie groß ist die größte EMK, die der Dynamo erzeugen kann, in V?")),
+      { // k4 bisiklet dinamosu: tekerlek hızı iki katına çıkınca ε_max
+        unit: "V", vars: { N: { values: [500, 1000] }, B: { values: [0.05, 0.1] }, A: { values: [4, 8] }, w: { values: [100, 150] }, E2: "2 * N * B * A / 10000 * w" },
+        answer: "E2", distractors: ["N * B * A / 10000 * w", "4 * N * B * A / 10000 * w", "N * B * A / 10000 * w / 2", "2 * N * B * A * w"], decimals: 2,
+        steps: jAd("Bobinin hızı iki katına çıkınca ω₂ = 2·{w} = {=2*w} rad/s olur ve ε_max ω ile doğru orantılıdır: ε₂ = N·B·A·ω₂ = {N} · {B} · {=A/10000:4} · {=2*w} = {E2} V.", "When the speed doubles, ω₂ = 2·{w} = {=2*w} rad/s and ε_max is proportional to ω: ε₂ = N·B·A·ω₂ = {N} · {B} · {=A/10000:4} · {=2*w} = {E2} V.", "Verdoppelt sich die Drehzahl, ist ω₂ = 2·{w} = {=2*w} rad/s und ε_max ist proportional zu ω: ε₂ = N·B·A·ω₂ = {N} · {B} · {=A/10000:4} · {=2*w} = {E2} V."),
+        figure: (v, f) => jenFig(f, { N: v.N, Bet: f.n(v.B) + " T", Aet: f.n(v.A) + " cm²", wet: f.n(v.w) + " rad/s", eEt: "ε₂ = ?", dekor: "dinamo" }),
+        text: X((w) => w("Bir bisiklet dinamosunda {N} sarımlı, {A} cm² alanlı küçük bir bobin, B = {B} T'lık düzgün alanda ω = {w} rad/s açısal hızla dönmektedir (şekil). Bisikletçi hızlanıp bobinin açısal hızını iki katına çıkarırsa dinamonun üretebileceği en büyük emk kaç V olur?",
+          "In a bicycle dynamo a small coil of {N} turns and area {A} cm² rotates at ω = {w} rad/s in a uniform field of B = {B} T (figure). If the cyclist speeds up so that the angular velocity of the coil doubles, what is the greatest emf the dynamo can produce, in V?",
+          "In einem Fahrraddynamo dreht sich eine kleine Spule mit {N} Windungen und {A} cm² Fläche mit ω = {w} rad/s in einem homogenen Feld von B = {B} T (Abbildung). Beschleunigt der Radfahrer so, dass sich die Winkelgeschwindigkeit der Spule verdoppelt, wie groß ist dann die größte EMK des Dynamos, in V?")),
       },
-      { // k5 araç alternatörü, kayış
-        vars: { N: { values: [60, 100] }, B: { values: [0.1, 0.2] }, A: { values: [50, 100] }, w: { values: [200, 400] } },
-        figure: (v, f) => jenFig(f, { N: v.N, Bet: f.n(v.B) + " T", Aet: f.n(v.A) + " cm²", wet: f.n(v.w) + " rad/s", dekor: "kayis" }),
-        text: X((w) => w("Bir otomobilin alternatöründe {N} sarımlı, {A} cm² alanlı çerçeve, motor kayışının döndürdüğü milde ω = {w} rad/s açısal hızla ve B = {B} T'lık düzgün alanda dönmektedir (şekil). Alternatörde oluşan en büyük emk kaç V'tur?",
-          "In a car alternator a coil of {N} turns and area {A} cm² is turned at ω = {w} rad/s on a shaft driven by the engine belt, in a uniform field of B = {B} T (figure). What is the greatest emf produced in the alternator, in V?",
-          "In der Lichtmaschine eines Autos dreht sich eine Spule mit {N} Windungen und {A} cm² Fläche auf einer vom Motorriemen angetriebenen Welle mit ω = {w} rad/s in einem homogenen Feld von B = {B} T (Abbildung). Wie groß ist die größte in der Lichtmaschine erzeugte EMK, in V?")),
+      { // k5 araç alternatörü: B aranıyor
+        unit: "T", vars: { N: { values: [60, 100] }, A: { values: [50, 100] }, w: { values: [200, 400] }, B: { values: [0.1, 0.2, 0.25] }, E: "N * B * A / 10000 * w" },
+        answer: "B", distractors: ["E / (N * A * w)", "E * 10000 / (N * A)", "E / (N * A / 10000 * w) * 2", "E / (N * A / 10000)"], decimals: 2,
+        steps: jAd("B = ε_max / (N·A·ω) = {E} / ({N} · {=A/10000:4} · {w}) = {B} T.", "B = ε_max / (N·A·ω) = {E} / ({N} · {=A/10000:4} · {w}) = {B} T.", "B = ε_max / (N·A·ω) = {E} / ({N} · {=A/10000:4} · {w}) = {B} T."),
+        figure: (v, f) => jenFig(f, { N: v.N, Bet: "?", Aet: f.n(v.A) + " cm²", wet: f.n(v.w) + " rad/s", eEt: "ε_{max} = " + f.n(v.E) + " V", dekor: "kayis" }),
+        text: X((w) => w("Bir otomobilin alternatöründe {N} sarımlı, {A} cm² alanlı çerçeve, motor kayışının döndürdüğü milde ω = {w} rad/s açısal hızla dönmektedir ve çıkışta en büyük emk {E} V ölçülmektedir (şekil). Düzgün manyetik alanın büyüklüğü kaç T'dır?",
+          "In a car alternator a frame of {N} turns and area {A} cm² rotates at ω = {w} rad/s on a shaft turned by the engine belt and a greatest emf of {E} V is measured at the output (figure). What is the magnitude of the uniform magnetic field, in T?",
+          "In der Lichtmaschine eines Autos dreht sich ein Rahmen mit {N} Windungen und {A} cm² Fläche mit ω = {w} rad/s auf einer vom Keilriemen angetriebenen Welle; am Ausgang wird eine größte EMK von {E} V gemessen (Abbildung). Wie groß ist die Flussdichte des homogenen Magnetfelds, in T?")),
       },
     ],
   });
@@ -168,8 +199,11 @@
     s.add(f.dimH(P1[0], P2[0], 130, "b = " + o.bet, true, true), f.text((P2[0] + P3[0]) / 2 + 16, (P2[1] + P3[1]) / 2 + 20, "a = " + o.aet, { a: "start", halo: true }));
     const m12 = mid(P1, P2), m43 = mid(P4, P3);
     s.add(f.dashed(m12[0], m12[1] + 10, m43[0] + (m43[0] - m12[0]) * 0.4, m43[1] - (m12[1] - m43[1]) * 0.4));
-    s.add(f.text(P4[0] - 4, P4[1] - 12, "N = " + f.n(o.N), { halo: true }), f.text(318, 176, "I = " + o.Iet, { a: "end", cls: "b", halo: true }));
+    s.add(f.text(P4[0] - 4, P4[1] - 12, "N = " + (o.Net || f.n(o.N)), { halo: true }), f.text(318, 176, "I = " + o.Iet, { a: "end", cls: "b", halo: true }));
     s.add(f.arrow(P2[0], P2[1] - 2, P3[0] - 5, P3[1] + 4, "acc", 7));
+    if (o.tEt) s.add(f.text(332, 58, o.tEt, { a: "end", cls: "b", halo: true }));
+    if (o.aciEt) s.add(f.text(12, 176, o.aciEt, { a: "start", cls: "mut", halo: true }));
+    if (false) s.add(f.text(170, 46, o.aciEt, { cls: "mut", halo: true }));
     const mx = m12[0] + 84;
     if (o.dekor === "komutator") s.add(f.path(`M ${mx - 10} ${m12[1] + 24} a 10 10 0 0 1 20 0`, "ln thick"), f.path(`M ${mx - 10} ${m12[1] + 30} a 10 10 0 0 0 20 0`, "ln thick"), f.text(mx + 36, m12[1] + 30, FC(f, "komütatör", "commutator", "Kommutator"), { a: "start", cls: "mut", halo: true }));
     else if (o.dekor === "pervane") { for (const a of [90, 210, 330]) s.add(f.line(mx + 12, m12[1] + 38, mx + 12 + 20 * Math.cos(a * D2R), m12[1] + 38 - 20 * Math.sin(a * D2R), "ln thick")); s.add(f.text(mx + 40, m12[1] + 38, FC(f, "kanat", "blade", "Flügel"), { a: "start", cls: "mut", halo: true })); }
@@ -178,6 +212,12 @@
     else if (o.dekor === "makara") s.add(f.circle(mx, m12[1] + 30, 10), f.line(mx + 10, m12[1] + 30, mx + 10, m12[1] + 46, "ln"), f.rect(mx + 4, m12[1] + 46, 12, 10, "obj", 1), f.text(mx + 24, m12[1] + 50, FC(f, "yük", "load", "Last"), { a: "start", cls: "mut", halo: true }));
     return s;
   };
+  const mAd = (a, b, c) => X((w) => [
+    w("Alana dik olan her kenara (uzunluk a, N sarım) F = N·B·I·a kuvveti etkir; iki kenardaki kuvvetler zıt yönlüdür ve kuvvet çifti oluşturur. Çerçeve alana paralel olduğunda kuvvet kolu b'dir: τ = N·B·I·a·b (a, b metreye çevrilir).",
+      "A force F = N·B·I·a acts on each side (length a, N turns) perpendicular to the field; the forces on the two sides are opposite and form a couple. When the frame is parallel to the field the lever arm is b: τ = N·B·I·a·b (a, b converted to metres).",
+      "Auf jede zum Feld senkrechte Seite (Länge a, N Windungen) wirkt F = N·B·I·a; die Kräfte auf die beiden Seiten sind entgegengesetzt und bilden ein Kräftepaar. Liegt der Rahmen parallel zum Feld, ist der Hebelarm b: τ = N·B·I·a·b (a, b in Meter umgerechnet)."),
+    w(a, b, c),
+  ]);
   QB.add({
     id: "fiz11-manyetizma-motor-cerceve-tork-kolay", subject: "fizik", topic: "manyetizma", grade: 11, level: 1,
     aile: "aile36-manyetizma-motor", outcome: "FİZ.11.2.9", beceri: ["KB2.15"],
@@ -192,40 +232,48 @@
         "τ = N·B·I·a·b = {N} · {B} · {I} · {=a/100:3} · {=b/100:3} = {=N*B*I*a*b/10000:4} N·m = {=N*B*I*a*b/10:1} mN·m."),
     ]),
     scenarios: [
-      { // k1 matkap motoru
+      { // k1 matkap motoru: τ aranıyor
         vars: { N: { values: [100, 200] }, B: { values: [0.4, 0.5] }, I: { values: [2, 3, 4] }, a: { values: [8, 10] }, b: { values: [5, 6] } },
-        figure: (v, f) => motorFig(f, { N: v.N, a: v.a, b: v.b, Bet: f.n(v.B) + " T", Iet: f.n(v.I) + " A", aet: f.n(v.a) + " cm", bet: f.n(v.b) + " cm", dekor: "komutator" }),
+        figure: (v, f) => motorFig(f, { N: v.N, a: v.a, b: v.b, Bet: f.n(v.B) + " T", Iet: f.n(v.I) + " A", aet: f.n(v.a) + " cm", bet: f.n(v.b) + " cm", dekor: "komutator", tEt: "τ = ?" }),
         text: X((w) => w("Bir matkap motorunda {N} sarımlı dikdörtgen çerçevenin kenarları a = {a} cm ve b = {b} cm'dir (şekil). Çerçeve, B = {B} T'lık düzgün alana paralel konumdayken içinden I = {I} A akım geçmektedir. Çerçeveye etkiyen torkun büyüklüğü kaç mN·m'dir?",
-          "In a drill motor a rectangular coil of {N} turns has sides a = {a} cm and b = {b} cm (figure). While the coil lies parallel to the uniform field of B = {B} T, it carries a current of I = {I} A. What is the magnitude of the torque on the coil, in mN·m?",
-          "In einem Bohrmaschinenmotor hat eine rechteckige Spule mit {N} Windungen die Seiten a = {a} cm und b = {b} cm (Abbildung). Liegt die Spule parallel zum homogenen Feld von B = {B} T, fließt durch sie ein Strom von I = {I} A. Wie groß ist der Betrag des Drehmoments auf die Spule, in mN·m?")),
+          "In a drill motor the sides of the rectangular frame of {N} turns are a = {a} cm and b = {b} cm (figure). With the frame parallel to the uniform field B = {B} T it carries a current I = {I} A. What is the magnitude of the torque on the frame, in mN·m?",
+          "Beim Bohrmotor hat der rechteckige Rahmen mit {N} Windungen die Seiten a = {a} cm und b = {b} cm (Abbildung). Liegt der Rahmen parallel zum homogenen Feld B = {B} T, fließt I = {I} A. Wie groß ist der Betrag des Drehmoments auf den Rahmen, in mN·m?")),
       },
-      { // k2 vantilatör motoru
-        vars: { N: { values: [150, 300] }, B: { values: [0.2, 0.4] }, I: { values: [1, 2] }, a: { values: [6, 10] }, b: { values: [4, 5] } },
-        figure: (v, f) => motorFig(f, { N: v.N, a: v.a, b: v.b, Bet: f.n(v.B) + " T", Iet: f.n(v.I) + " A", aet: f.n(v.a) + " cm", bet: f.n(v.b) + " cm", dekor: "pervane", ters: true }),
-        text: X((w) => w("Bir vantilatör motorunun {N} sarımlı çerçevesinin kenarları a = {a} cm ve b = {b} cm'dir (şekil). Çerçeve B = {B} T'lık düzgün alana paralelken I = {I} A akım taşımaktadır. Çerçeveye etkiyen torkun büyüklüğü kaç mN·m'dir?",
-          "The coil of a fan motor has {N} turns and sides a = {a} cm and b = {b} cm (figure). While parallel to the uniform field of B = {B} T it carries I = {I} A. What is the magnitude of the torque on the coil, in mN·m?",
-          "Die Spule eines Ventilatormotors hat {N} Windungen und die Seiten a = {a} cm und b = {b} cm (Abbildung). Liegt sie parallel zum homogenen Feld von B = {B} T, führt sie I = {I} A. Wie groß ist der Betrag des Drehmoments auf die Spule, in mN·m?")),
+      { // k2 vantilatör motoru: I aranıyor (ters soru)
+        unit: "A", vars: { N: { values: [150, 300] }, B: { values: [0.2, 0.4] }, I: { values: [1, 2] }, a: { values: [6, 10] }, b: { values: [4, 5] }, tau: "N * B * I * a * b / 10" },
+        answer: "I", distractors: ["tau / (N * B * a * b)", "tau * 10 / (N * B * a)", "tau / (N * B * a * b / 10) * 2", "tau * 10 / (B * a * b)"], decimals: 1,
+        steps: mAd("τ = N·B·I·a·b → I = τ / (N·B·a·b) = {=tau/1000:3} / ({N} · {B} · {=a/100:3} · {=b/100:3}) = {I} A.", "τ = N·B·I·a·b → I = τ / (N·B·a·b) = {=tau/1000:3} / ({N} · {B} · {=a/100:3} · {=b/100:3}) = {I} A.", "τ = N·B·I·a·b → I = τ / (N·B·a·b) = {=tau/1000:3} / ({N} · {B} · {=a/100:3} · {=b/100:3}) = {I} A."),
+        figure: (v, f) => motorFig(f, { N: v.N, a: v.a, b: v.b, Bet: f.n(v.B) + " T", Iet: "?", aet: f.n(v.a) + " cm", bet: f.n(v.b) + " cm", dekor: "pervane", ters: true, tEt: "τ = " + f.n(v.tau) + " mN·m" }),
+        text: X((w) => w("Bir vantilatör motorunun {N} sarımlı çerçevesinin kenarları a = {a} cm ve b = {b} cm'dir (şekil). Çerçeve B = {B} T'lık düzgün alana paralelken üzerine {tau} mN·m'lik tork etkimektedir. Çerçeveden geçen akım kaç A'dır?",
+          "The frame of a fan motor has {N} turns and sides a = {a} cm and b = {b} cm (figure). With the frame parallel to the uniform field B = {B} T a torque of {tau} mN·m acts on it. What current flows in the frame, in A?",
+          "Der Rahmen eines Ventilatormotors hat {N} Windungen und die Seiten a = {a} cm und b = {b} cm (Abbildung). Liegt der Rahmen parallel zum homogenen Feld B = {B} T, wirkt auf ihn ein Drehmoment von {tau} mN·m. Welcher Strom fließt im Rahmen, in A?")),
       },
-      { // k3 vinç motoru (dişli)
-        vars: { N: { values: [200, 400] }, B: { values: [0.5, 0.8] }, I: { values: [5, 10] }, a: { values: [15, 20] }, b: { values: [8, 10] } },
-        figure: (v, f) => motorFig(f, { N: v.N, a: v.a, b: v.b, Bet: f.n(v.B) + " T", Iet: f.n(v.I) + " A", aet: f.n(v.a) + " cm", bet: f.n(v.b) + " cm", dekor: "dis" }),
-        text: X((w) => w("Küçük bir vinç motorunun dişli kutusuna bağlı rotorunda {N} sarımlı çerçevenin kenarları a = {a} cm ve b = {b} cm'dir (şekil). Çerçeve, B = {B} T'lık düzgün alana paralel konumdayken I = {I} A akım taşıyor. Çerçevenin torku kaç mN·m'dir?",
-          "In the rotor of a small crane motor, connected to a gearbox, a coil of {N} turns has sides a = {a} cm and b = {b} cm (figure). While the coil is parallel to the uniform field of B = {B} T it carries I = {I} A. What is the torque on the coil, in mN·m?",
-          "Im Rotor eines kleinen Kranmotors, der mit einem Getriebe verbunden ist, hat eine Spule mit {N} Windungen die Seiten a = {a} cm und b = {b} cm (Abbildung). Liegt die Spule parallel zum homogenen Feld von B = {B} T, führt sie I = {I} A. Wie groß ist das Drehmoment auf die Spule, in mN·m?")),
+      { // k3 vinç motoru: N aranıyor (τ N·m)
+        unit: "", vars: { B: { values: [0.5, 0.8] }, I: { values: [5, 10] }, a: { values: [15, 20] }, b: { values: [8, 10] }, N: { values: [200, 400] }, tau: "N * B * I * a * b / 10000" },
+        answer: "N", distractors: ["tau * 100 / (B * I * a * b)", "tau / (B * I * a * b)", "tau * 10000 / (B * I * a)", "N / 2"], decimals: 0,
+        steps: mAd("τ = N·B·I·a·b → N = τ / (B·I·a·b) = {tau} / ({B} · {I} · {=a/100:3} · {=b/100:3}) = {N} sarım.", "τ = N·B·I·a·b → N = τ / (B·I·a·b) = {tau} / ({B} · {I} · {=a/100:3} · {=b/100:3}) = {N} turns.", "τ = N·B·I·a·b → N = τ / (B·I·a·b) = {tau} / ({B} · {I} · {=a/100:3} · {=b/100:3}) = {N} Windungen."),
+        figure: (v, f) => motorFig(f, { N: v.N, Net: "?", a: v.a, b: v.b, Bet: f.n(v.B) + " T", Iet: f.n(v.I) + " A", aet: f.n(v.a) + " cm", bet: f.n(v.b) + " cm", dekor: "dis", tEt: "τ = " + f.n(v.tau) + " N·m" }),
+        text: X((w) => w("Küçük bir vinç motorunun dişli kutusuna bağlı rotorunda kenarları a = {a} cm ve b = {b} cm olan dikdörtgen çerçeve vardır (şekil). Çerçeve, B = {B} T'lık düzgün alana paralel konumdayken I = {I} A akım taşıyor ve çerçeveye {tau} N·m'lik tork etkiyor. Çerçevenin sarım sayısı kaçtır?",
+          "The rotor of a small crane motor, coupled to a gearbox, has a rectangular frame with sides a = {a} cm and b = {b} cm (figure). With the frame parallel to the uniform field B = {B} T it carries I = {I} A and a torque of {tau} N·m acts on it. How many turns does the frame have?",
+          "Der Rotor eines kleinen Kranmotors mit Getriebe hat einen rechteckigen Rahmen mit den Seiten a = {a} cm und b = {b} cm (Abbildung). Liegt der Rahmen parallel zum homogenen Feld B = {B} T, führt er I = {I} A und es wirkt ein Drehmoment von {tau} N·m. Wie viele Windungen hat der Rahmen?")),
       },
-      { // k4 ampermetre (ibreli) bobini
-        vars: { N: { values: [100, 200] }, B: { values: [0.1, 0.2] }, I: { values: [1, 2, 5] }, a: { values: [3, 4] }, b: { values: [2, 3] } },
-        figure: (v, f) => motorFig(f, { N: v.N, a: v.a, b: v.b, Bet: f.n(v.B) + " T", Iet: f.n(v.I) + " A", aet: f.n(v.a) + " cm", bet: f.n(v.b) + " cm", dekor: "ibre" }),
-        text: X((w) => w("İbreli bir ölçü aletinin bobininde {N} sarımlı çerçevenin kenarları a = {a} cm ve b = {b} cm'dir (şekil). Çerçeve ilk anda B = {B} T'lık düzgün alana paralel olup I = {I} A akım taşımaktadır. Çerçeveye etkiyen ilk tork kaç mN·m'dir?",
-          "In the coil of a pointer-type measuring instrument a rectangular coil of {N} turns has sides a = {a} cm and b = {b} cm (figure). At first it lies parallel to the uniform field of B = {B} T and carries I = {I} A. What is the initial torque on the coil, in mN·m?",
-          "In der Spule eines Zeigermessgeräts hat eine rechteckige Spule mit {N} Windungen die Seiten a = {a} cm und b = {b} cm (Abbildung). Zunächst liegt sie parallel zum homogenen Feld von B = {B} T und führt I = {I} A. Wie groß ist das anfängliche Drehmoment auf die Spule, in mN·m?")),
+      { // k4 ibreli ölçü aleti: çerçeve alanla θ açısı yapıyor (tork cosθ ile azalır)
+        unit: "mN·m", vars: { w: { values: [1, 2] }, N: { values: [100, 200] }, B: { values: [0.1, 0.2] }, I: { values: [1, 2, 5] }, a: { values: [3, 4] }, b: { values: [2, 3] }, th: "pick(w, 37, 53)", ct: "pick(w, 0.8, 0.6)" },
+        answer: "N * B * I * a * b / 10 * ct", distractors: ["N * B * I * a * b / 10", "N * B * I * a * b / 10 * (1 - ct)", "N * B * I * a * b / 10 * sqrt(1 - ct ^ 2)", "N * B * I * a * b / 10 / ct"], decimals: 2,
+        steps: mAd("Çerçeve düzlemi alanla θ = {th}° yaptığında alana dik kenarların kuvvet kolu b·cosθ olur: τ = N·B·I·a·b·cosθ = {N} · {B} · {I} · {=a/100:3} · {=b/100:3} · {ct} = {=N*B*I*a*b/10*ct:2} mN·m.", "When the plane of the frame makes θ = {th}° with the field, the lever arm of the forces on the sides perpendicular to the field is b·cosθ: τ = N·B·I·a·b·cosθ = {N} · {B} · {I} · {=a/100:3} · {=b/100:3} · {ct} = {=N*B*I*a*b/10*ct:2} mN·m.", "Bildet die Rahmenebene den Winkel θ = {th}° mit dem Feld, ist der Hebelarm der Kräfte auf die zum Feld senkrechten Seiten b·cosθ: τ = N·B·I·a·b·cosθ = {N} · {B} · {I} · {=a/100:3} · {=b/100:3} · {ct} = {=N*B*I*a*b/10*ct:2} mN·m."),
+        figure: (v, f) => motorFig(f, { N: v.N, a: v.a, b: v.b, Bet: f.n(v.B) + " T", Iet: f.n(v.I) + " A", aet: f.n(v.a) + " cm", bet: f.n(v.b) + " cm", dekor: "ibre", aciEt: "θ = " + v.th + "° (düzlem – B)", tEt: "τ = ?" }),
+        text: X((w) => w("İbreli bir ölçü aletinin bobininde {N} sarımlı dikdörtgen çerçevenin kenarları a = {a} cm ve b = {b} cm'dir (şekil). Çerçevenin düzlemi B = {B} T'lık düzgün alanla {th}° açı yaptığı anda I = {I} A akım geçmektedir. Bu anda çerçeveye etkiyen torkun büyüklüğü kaç mN·m'dir? (sin37° = cos53° = 0,6; cos37° = sin53° = 0,8)",
+          "In the coil of a pointer instrument the rectangular frame of {N} turns has sides a = {a} cm and b = {b} cm (figure). At the instant when the plane of the frame makes {th}° with the uniform field B = {B} T, a current I = {I} A flows. What is the magnitude of the torque on the frame at this instant, in mN·m? (sin37° = cos53° = 0.6; cos37° = sin53° = 0.8)",
+          "In der Spule eines Zeigerinstruments hat der rechteckige Rahmen mit {N} Windungen die Seiten a = {a} cm und b = {b} cm (Abbildung). Im Moment, in dem die Rahmenebene {th}° mit dem homogenen Feld B = {B} T bildet, fließt I = {I} A. Wie groß ist der Betrag des Drehmoments auf den Rahmen in diesem Moment, in mN·m? (sin37° = cos53° = 0,6; cos37° = sin53° = 0,8)")),
       },
-      { // k5 asansör makarası
-        vars: { N: { values: [250, 500] }, B: { values: [0.3, 0.5] }, I: { values: [4, 6] }, a: { values: [12, 20] }, b: { values: [10, 15] } },
-        figure: (v, f) => motorFig(f, { N: v.N, a: v.a, b: v.b, Bet: f.n(v.B) + " T", Iet: f.n(v.I) + " A", aet: f.n(v.a) + " cm", bet: f.n(v.b) + " cm", dekor: "makara", ters: true }),
-        text: X((w) => w("Bir asansör makarasını çeviren motorun rotorunda {N} sarımlı dikdörtgen çerçevenin kenarları a = {a} cm ve b = {b} cm'dir (şekil). Çerçeve B = {B} T'lık düzgün alana paralelken I = {I} A akım geçiyor. Çerçevenin makarayı döndüren torku kaç mN·m'dir?",
-          "In the rotor of the motor that turns a lift pulley a rectangular coil of {N} turns has sides a = {a} cm and b = {b} cm (figure). With the coil parallel to the uniform field of B = {B} T a current of I = {I} A flows. What is the torque of the coil that turns the pulley, in mN·m?",
-          "Im Rotor des Motors, der die Aufzugrolle dreht, hat eine rechteckige Spule mit {N} Windungen die Seiten a = {a} cm und b = {b} cm (Abbildung). Liegt die Spule parallel zum homogenen Feld von B = {B} T, fließt I = {I} A. Wie groß ist das Drehmoment der Spule, die die Rolle dreht, in mN·m?")),
+      { // k5 asansör makarası: B aranıyor (τ N·m)
+        unit: "T", vars: { N: { values: [250, 500] }, I: { values: [4, 6] }, a: { values: [12, 20] }, b: { values: [10, 15] }, B: { values: [0.3, 0.5] }, tau: "N * B * I * a * b / 10000" },
+        answer: "B", distractors: ["tau / (N * I * a * b)", "tau * 100 / (N * I * a * b)", "tau * 10000 / (N * I * a)", "2 * B"], decimals: 1,
+        steps: mAd("τ = N·B·I·a·b → B = τ / (N·I·a·b) = {tau} / ({N} · {I} · {=a/100:3} · {=b/100:3}) = {B} T.", "τ = N·B·I·a·b → B = τ / (N·I·a·b) = {tau} / ({N} · {I} · {=a/100:3} · {=b/100:3}) = {B} T.", "τ = N·B·I·a·b → B = τ / (N·I·a·b) = {tau} / ({N} · {I} · {=a/100:3} · {=b/100:3}) = {B} T."),
+        figure: (v, f) => motorFig(f, { N: v.N, a: v.a, b: v.b, Bet: "?", Iet: f.n(v.I) + " A", aet: f.n(v.a) + " cm", bet: f.n(v.b) + " cm", dekor: "makara", ters: true, tEt: "τ = " + f.n(v.tau) + " N·m" }),
+        text: X((w) => w("Bir asansör makarasını çeviren motorun rotorunda {N} sarımlı dikdörtgen çerçevenin kenarları a = {a} cm ve b = {b} cm'dir (şekil). Çerçeve düzgün alana paralelken I = {I} A akım geçiyor ve çerçeveye {tau} N·m'lik tork etkiyor. Manyetik alan kaç T'dır?",
+          "In the rotor of a motor driving an elevator pulley the rectangular frame of {N} turns has sides a = {a} cm and b = {b} cm (figure). With the frame parallel to the uniform field it carries I = {I} A and a torque of {tau} N·m acts on it. What is the magnetic field, in T?",
+          "Im Rotor eines Motors, der eine Aufzugsrolle antreibt, hat der rechteckige Rahmen mit {N} Windungen die Seiten a = {a} cm und b = {b} cm (Abbildung). Liegt der Rahmen parallel zum homogenen Feld, führt er I = {I} A und es wirkt ein Drehmoment von {tau} N·m. Wie groß ist die Flussdichte, in T?")),
       },
     ],
   });
@@ -357,7 +405,7 @@
       s.add(f.egikDuzlem(ob));
       const P = f.egikNokta(ob, o.mod === "egik" ? 0.45 : 0.4), nx = -Math.sin(37 * D2R), ny = -Math.cos(37 * D2R);
       s.add(f.dikTel(P[0] + 11 * nx, P[1] + 11 * ny, true));
-      if (o.mod === "egik") for (const x of [76, 126, 176]) { const ys = 164 - 0.75 * (x - 40); s.add(f.arrow(x, Math.max(10, ys - 70), x, ys - 8, "ln", 7)); s.add(lab(x + 12, Math.max(10, ys - 70) + 6, "B", "start", "b")); }
+      if (o.mod === "egik") for (const x of [62, 156, 202]) { const ys = 164 - 0.75 * (x - 40); s.add(f.arrow(x, Math.max(10, ys - 70), x, ys - 8, "ln", 7)); s.add(lab(x + 12, Math.max(10, ys - 70) + 6, "B", "start", "b")); }
       else for (const t of [0.2, 0.7]) { const Q = f.egikNokta(ob, t); s.add(f.arrow(Q[0] + 44 * nx, Q[1] + 44 * ny, Q[0] + 8 * nx, Q[1] + 8 * ny, "ln", 7)); s.add(lab(Q[0] + 52 * nx, Q[1] + 52 * ny, "B", "middle", "b")); }
       s.add(lab(170, 196, "I = " + o.Iet + ",  L = " + o.Let + ",  m = " + o.met, "middle", "b"), lab(170, 216, "B = " + o.Bet + (o.mod === "egik" ? " (" + FC(f, "düşey", "vertical", "senkrecht") + ")" : " (" + FC(f, "düzleme dik", "⟂ plane", "⟂ Ebene") + ")"), "middle", "b"));
     }

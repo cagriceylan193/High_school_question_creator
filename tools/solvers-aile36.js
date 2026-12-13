@@ -93,32 +93,51 @@ S["fiz11-atis-tepe-kinetik-enerji-kolay"] = (s) => {
 // ---- manyetizma (kolay) ----
 // transformatör: ortak akı değişimi; sarım başına emk = V_p / N_p, ikincil sargı bu emk'nın N_s katını verir
 S["fiz11-manyetizma-trafo-gerilim-kolay"] = (s) => {
-  const turBasinaEmk = s.Vp / s.Np;
+  const k = s.kurgu, turBasinaEmk = s.Vp / s.Np;
+  if (k === 2) return s.Vs / turBasinaEmk;
+  if (k === 4) { const Vs = s.Ns * turBasinaEmk; return Vs * s.Is / s.Vp; } // güç korunumu
+  if (k === 5) { const Vs = s.Ns * turBasinaEmk; return s.Vp * s.Ip / Vs; }
   return s.Ns * turBasinaEmk;
 };
 // dönen çerçeve: Φ(t) = N·B·A·cos(ωt); emk = −dΦ/dt sayısal türevle, bir periyotta en büyük değer
-S["fiz11-manyetizma-jenerator-emk-kolay"] = (s) => {
-  const A = s.A * 1e-4, T = 2 * Math.PI / s.w, n = 20000, h = T / n;
-  const phi = (t) => s.N * s.B * A * Math.cos(s.w * t);
+const emfMax = (N, B, Acm2, w) => { // Φ = N·B·A·cos(ωt); ε = −dΦ/dt sayısal türev, bir periyotta en büyük değer
+  const A = Acm2 * 1e-4, T = 2 * Math.PI / w, n = 20000, h = T / n, phi = (t) => N * B * A * Math.cos(w * t);
   let mx = 0;
   for (let i = 0; i < n; i++) { const t = i * h, e = -(phi(t + h / 2) - phi(t - h / 2)) / h; mx = Math.max(mx, Math.abs(e)); }
   return mx;
 };
-// motor çerçevesi: B +x yönünde; çerçeve xz düzleminde (alana paralel), eksen z. Dört kenarın kuvveti N·I·(dl × B) sayısal toplanır, z eksenine göre tork alınır
-S["fiz11-manyetizma-motor-cerceve-tork-kolay"] = (s) => {
-  const a = s.a / 100, b = s.b / 100, kenarlar = [[[0, 0], [b, 0]], [[b, 0], [b, a]], [[b, a], [0, a]], [[0, a], [0, 0]]]; // (x,y) düzleminde; alan x yönünde, eksen y yönünde (x = b/2)
-  // düzlem: x–y; alan x'e paralel. Kuvvet dl × B yalnız ±z (sayfa dışı); tork ekseni y, x = b/2
+const bul = (f, hedef, lo, hi) => { for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (f(m) < hedef) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz11-manyetizma-jenerator-emk-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 2) return bul((w) => emfMax(s.N, s.B, s.A, w), s.E, 0.5, 500);
+  if (k === 3) return bul((N) => emfMax(N, s.B, s.A, s.w), s.E, 1, 5000);
+  if (k === 4) return emfMax(s.N, s.B, s.A, 2 * s.w);
+  if (k === 5) return bul((B) => emfMax(s.N, B, s.A, s.w), s.E, 0.001, 5);
+  return emfMax(s.N, s.B, s.A, s.w);
+};
+// motor çerçevesi: çerçeve x–y düzleminde, eksen y (x = b/2); B = B·(cosθ, 0, sinθ) (θ: düzlem ile alan arası açı; paralel için 0).
+// Her kenar için F = N·I·(dl × B) sayısal toplanır; tork_y = z·Fx − x·Fz. Sonuç mN·m.
+const motorTork = (N, B, I, acm, bcm, th) => {
+  const a = acm / 100, b = bcm / 100, kenarlar = [[[0, 0], [b, 0]], [[b, 0], [b, a]], [[b, a], [0, a]], [[0, a], [0, 0]]];
+  const Bv = [B * Math.cos(th), 0, B * Math.sin(th)];
   let tork = 0;
   for (const [p, q] of kenarlar) {
     const n = 2000;
     for (let i = 0; i < n; i++) {
-      const m = [p[0] + (q[0] - p[0]) * (i + 0.5) / n, p[1] + (q[1] - p[1]) * (i + 0.5) / n], dl = [(q[0] - p[0]) / n, (q[1] - p[1]) / n];
-      // dl × B (B = B x̂): z bileşeni = −dl_y·B
-      const Fz = s.N * s.I * (-dl[1] * s.B);
-      tork += Math.abs(0) + (m[0] - b / 2) * Fz * -1; // tork_y = z·Fx − x·Fz → yalnız −x·Fz
+      const m = [p[0] + (q[0] - p[0]) * (i + 0.5) / n, p[1] + (q[1] - p[1]) * (i + 0.5) / n, 0], dl = [(q[0] - p[0]) / n, (q[1] - p[1]) / n, 0];
+      const F = [N * I * (dl[1] * Bv[2] - dl[2] * Bv[1]), N * I * (dl[2] * Bv[0] - dl[0] * Bv[2]), N * I * (dl[0] * Bv[1] - dl[1] * Bv[0])];
+      tork += m[2] * F[0] - (m[0] - b / 2) * F[2];
     }
   }
-  return Math.abs(tork) * 1000; // mN·m
+  return Math.abs(tork) * 1000;
+};
+S["fiz11-manyetizma-motor-cerceve-tork-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 2) return bul((I) => motorTork(s.N, s.B, I, s.a, s.b, 0), s.tau, 0.01, 50);
+  if (k === 3) return bul((N) => motorTork(N, s.B, s.I, s.a, s.b, 0), s.tau * 1000, 1, 5000);
+  if (k === 4) return motorTork(s.N, s.B, s.I, s.a, s.b, Math.asin(s.th === 37 ? 0.6 : 0.8) * (s.th === 37 ? 1 : 1));
+  if (k === 5) return bul((B) => motorTork(s.N, B, s.I, s.a, s.b, 0), s.tau * 1000, 0.001, 5);
+  return motorTork(s.N, s.B, s.I, s.a, s.b, 0);
 };
 
 // ---- manyetizma (zor, 10. sınıf programı) ----
