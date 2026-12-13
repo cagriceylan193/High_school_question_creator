@@ -244,5 +244,119 @@
     });
   }
 
+
+  // ---------- 3) fiz10-dalga-yarim-dalgaboyu-surat-kolay: tepe–çukur / sıkışma–genleşme arası λ/2 → v = λ·f ----------
+  {
+    const { X, FC } = QB.ORTAK;
+    // havada molekül katmanları: sıkışma merkezleri x0 + λ/2 + nλ (lam px)
+    const havaKatman = (f, x0, x1, y, lam, p = 6, h = 26) => {
+      let g = "";
+      for (let s = 0; s <= x1 - x0; s += p) { const x = x0 + s + (lam / 9) * Math.sin((2 * Math.PI * s) / lam); if (x <= x1) g += f.line(x, y - h, x, y + h, "thin"); }
+      return g;
+    };
+    QB.add({
+      id: "fiz10-dalga-yarim-dalgaboyu-surat-kolay", subject: "fizik", topic: "dalga", grade: 10, level: 1,
+      aile: "dalga-yarim-dalgaboyu", outcome: "FİZ.10.4.2", beceri: ["FBAB5"], celdiriciIsaret: true,
+      unit: "cm/s", decimals: 0,
+      scenarios: [
+        { // k1 sarmal yay (boyuna): sıkışma merkezi ile ardışık genleşme merkezi arası d, frekans f
+          vars: { d: { values: [10, 15, 20, 25] }, f: { values: [2, 3, 4, 5] } },
+          answer: "2 * d * f", distractors: ["d * f", "4 * d * f", "2 * d / f", "d / f"],
+          figure: (v, f) => {
+            const s = f.svg(360, 150), y = 70, lp = 4.8 * v.d, x0 = 40, x1 = 330, xs = x0 + lp / 2, xg = x0 + lp;
+            s.add(f.rect(14, y - 18, 22, 36, "obj", 4), yayHalka(f, x0, x1, y, lp),
+              f.text(xs, y - 30, FC(f, "sıkışma", "compression", "Verdichtung"), { cls: "mut", halo: true }),
+              f.text(xg, y - 48, FC(f, "genleşme", "rarefaction", "Verdünnung"), { cls: "mut", halo: true }),
+              f.dimH(xs, xg, y + 32, "", true, true), f.text(xg + 8, y + 32, "d = " + f.n(v.d) + " cm", { a: "start", cls: "mut", halo: true }), f.text(334, 136, "f = " + f.n(v.f) + " Hz", { a: "end", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Masa üzerindeki uzun bir sarmal yayın ucu {f} Hz frekansla yay doğrultusunda ileri geri hareket ettirilerek boyuna dalgalar oluşturuluyor. Bir sıkışma bölgesinin ortası ile ona en yakın genleşme bölgesinin ortası arasındaki uzaklık {d} cm'dir. Dalgaların yay üzerindeki sürati kaç cm/s'dir?",
+            "The end of a long spring on a table is moved back and forth along the spring at {f} Hz, producing longitudinal waves. The distance from the middle of a compression to the middle of the nearest rarefaction is {d} cm. What is the speed of the waves on the spring, in cm/s?",
+            "Das Ende einer langen Schraubenfeder auf einem Tisch wird mit {f} Hz in Federrichtung hin- und herbewegt; es entstehen Längswellen. Der Abstand von der Mitte einer Verdichtung zur Mitte der nächsten Verdünnung beträgt {d} cm. Wie groß ist die Geschwindigkeit der Wellen auf der Feder in cm/s?")),
+          steps: X((w) => [
+            w("Sıkışmadan sonraki sıkışmaya bir dalga boyudur; sıkışma ile en yakın genleşme arası yarım dalga boyudur: λ = 2d = {=2*d} cm.", "From one compression to the next is one wavelength; from a compression to the nearest rarefaction is half a wavelength: λ = 2d = {=2*d} cm.", "Von einer Verdichtung zur nächsten ist eine Wellenlänge; von einer Verdichtung zur nächsten Verdünnung eine halbe: λ = 2d = {=2*d} cm."),
+            w("v = λ·f = {=2*d} · {f} = {=2*d*f} cm/s.", "v = λ·f = {=2*d} · {f} = {=2*d*f} cm/s.", "v = λ·f = {=2*d} · {f} = {=2*d*f} cm/s.")]),
+        },
+        { // k2 gergin ip (enine): tepe ile ardışık çukur arası YATAY uzaklık d, periyot T
+          vars: { d: { values: [15, 20, 25, 30, 40] }, T: { values: [0.2, 0.25, 0.4, 0.5] } },
+          where: [isI("2 * d / T")],
+          answer: "2 * d / T", distractors: ["d / T", "4 * d / T", "2 * d * T", "d * T"],
+          figure: (v, f) => {
+            const s = f.svg(360, 160), y = 70, lp = 4 * v.d, ap = 22, x0 = 30, xc = x0 + lp / 4, xt = x0 + (3 * lp) / 4, yd = y + ap + 30;
+            s.add(f.wave(x0, y, lp, ap, Math.min(300, 3.25 * lp)), f.dashed(xc, y - ap, xc, yd + 5), f.dashed(xt, y + ap, xt, yd + 5),
+              f.text(xc, y - ap - 12, FC(f, "tepe", "crest", "Berg"), { cls: "mut", halo: true }), f.text(xt - 6, y + ap + 12, FC(f, "çukur", "trough", "Tal"), { a: "end", cls: "mut", halo: true }),
+              f.dimH(xc, xt, yd, "", true, true), f.text(xt + 8, yd, "d = " + f.n(v.d) + " cm", { a: "start", cls: "mut", halo: true }), f.text(334, 150, "T = " + f.n(v.T) + " s", { a: "end", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Gergin bir ipte periyodu {T} s olan periyodik enine dalgalar ilerliyor. Şekilde bir dalga tepesi ile ona en yakın dalga çukuru arasındaki yatay uzaklık {d} cm olarak gösterilmiştir. Dalgaların ipteki sürati kaç cm/s'dir?",
+            "Periodic transverse waves with a period of {T} s travel along a taut string. The figure shows that the horizontal distance between a crest and the nearest trough is {d} cm. What is the speed of the waves on the string, in cm/s?",
+            "Auf einem gespannten Seil laufen periodische Transversalwellen mit der Periode {T} s. Die Abbildung zeigt, dass der waagerechte Abstand zwischen einem Wellenberg und dem nächsten Wellental {d} cm beträgt. Wie groß ist die Geschwindigkeit der Wellen auf dem Seil in cm/s?")),
+          steps: X((w) => [
+            w("Tepe ile en yakın çukur arası yarım dalga boyudur: λ = 2 · {d} = {=2*d} cm.", "A crest and the nearest trough are half a wavelength apart: λ = 2 · {d} = {=2*d} cm.", "Berg und nächstes Tal liegen eine halbe Wellenlänge auseinander: λ = 2 · {d} = {=2*d} cm."),
+            w("Dalga bir periyotta bir dalga boyu ilerler: v = λ / T = {=2*d} / {T} = {=2*d/T} cm/s.", "A wave advances one wavelength per period: v = λ / T = {=2*d} / {T} = {=2*d/T} cm/s.", "Eine Welle läuft in einer Periode eine Wellenlänge weit: v = λ / T = {=2*d} / {T} = {=2*d/T} cm/s.")]),
+        },
+        { // k3 hoparlör, havada ses (v = 340 m/s): sıkışma–seyrelme arası d → FREKANS (ters)
+          unit: "Hz",
+          vars: { d: { values: [0.17, 0.25, 0.34, 0.5, 0.85, 1.7] } },
+          answer: "340 / (2 * d)", distractors: ["340 / d", "340 / (4 * d)", "2 * d * 340", "d * 340"],
+          figure: (v, f) => {
+            const s = f.svg(360, 150), y = 70, lp = Math.min(150, 70 + 50 * v.d), x0 = 52, xs = x0 + lp / 2, xg = x0 + lp;
+            s.add(f.rect(14, y - 16, 14, 32, "obj", 2), f.poly([[28, y - 10], [44, y - 28], [44, y + 28], [28, y + 10]]), havaKatman(f, x0, 340, y, lp),
+              f.text(xs, y - 38, FC(f, "sıkışma", "compression", "Verdichtung"), { cls: "mut", halo: true }),
+              f.text(xg + 6, y - 38, FC(f, "seyrelme", "rarefaction", "Verdünnung"), { a: "start", cls: "mut", halo: true }),
+              f.dimH(xs, xg, y + 40, "", true, true), f.text(xg + 8, y + 40, "d = " + f.n(v.d) + " m", { a: "start", cls: "mut", halo: true }),
+              f.text(334, 140, FC(f, "havada ses: 340 m/s", "sound in air: 340 m/s", "Schall in Luft: 340 m/s"), { a: "end", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir hoparlörün havada oluşturduğu ses dalgasında, bir sıkışma bölgesinin ortası ile ona en yakın seyrelme bölgesinin ortası arasındaki uzaklık {d} m'dir. Sesin havadaki sürati 340 m/s olduğuna göre hoparlörün frekansı kaç Hz'dir?",
+            "In the sound wave produced in air by a loudspeaker, the distance from the middle of a compression to the middle of the nearest rarefaction is {d} m. The speed of sound in air is 340 m/s. What is the frequency of the loudspeaker, in Hz?",
+            "In der von einem Lautsprecher in Luft erzeugten Schallwelle beträgt der Abstand von der Mitte einer Verdichtung zur Mitte der nächsten Verdünnung {d} m. Die Schallgeschwindigkeit in Luft ist 340 m/s. Wie groß ist die Frequenz des Lautsprechers in Hz?")),
+          steps: X((w) => [
+            w("Sıkışma ile en yakın seyrelme arası yarım dalga boyudur: λ = 2 · {d} = {=2*d} m.", "A compression and the nearest rarefaction are half a wavelength apart: λ = 2 · {d} = {=2*d} m.", "Verdichtung und nächste Verdünnung liegen eine halbe Wellenlänge auseinander: λ = 2 · {d} = {=2*d} m."),
+            w("f = v / λ = 340 / {=2*d} = {=340/(2*d)} Hz.", "f = v / λ = 340 / {=2*d} = {=340/(2*d)} Hz.", "f = v / λ = 340 / {=2*d} = {=340/(2*d)} Hz.")]),
+        },
+        { // k4 dalga leğeni (üstten): tepe çizgisi ile ardışık çukur çizgisi arası d, sürat verili → PERİYOT
+          unit: "s", decimals: 2,
+          vars: { d: { values: [1, 1.5, 2, 2.5, 3] }, v: { values: [15, 20, 24, 30] } },
+          where: [isI("2 * d / v", 2)],
+          answer: "2 * d / v", distractors: ["d / v", "4 * d / v", "v / (2 * d)", "2 * d * v / 100"],
+          figure: (v, f) => {
+            const s = f.svg(360, 175), x = 24, y = 30, W = 310, H = 100, lp = 20 * v.d, x0 = x + 26;
+            s.add(f.rect(x, y, W, H, "liq"), f.rect(x + 6, y + 6, 10, H - 12, "obj", 2));
+            for (let k = 0; x0 + (k * lp) / 2 < x + W - 4; k++) { const xx = x0 + (k * lp) / 2; s.add(k % 2 ? f.dashed(xx, y + 4, xx, y + H - 4) : f.line(xx, y + 4, xx, y + H - 4, "ln")); }
+            s.add(f.dimH(x0, x0 + lp / 2, y + H + 12, "", true, true), f.text(x0 + lp / 2 + 8, y + H + 12, "d = " + f.n(v.d) + " cm", { a: "start", cls: "mut", halo: true }),
+              f.text(x + W, y + H + 34, FC(f, "— tepe   - - çukur", "— crest   - - trough", "— Berg   - - Tal"), { a: "end", cls: "mut", halo: true }),
+              f.text(x + W / 2, 16, FC(f, "üstten görünüş · v = ", "top view · v = ", "Draufsicht · v = ") + f.n(v.v) + " cm/s", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir dalga leğeninde düz bir çubukla oluşturulan doğrusal dalgaların üstten görünüşü şekildeki gibidir; düz çizgiler dalga tepelerini, kesikli çizgiler dalga çukurlarını gösterir. Bir tepe çizgisi ile ona en yakın çukur çizgisi arası {d} cm, dalgaların sürati {v} cm/s'dir. Dalgaların periyodu kaç s'dir?",
+            "The figure shows a top view of straight waves made by a straight bar in a ripple tank; solid lines are crests and dashed lines are troughs. A crest line is {d} cm from the nearest trough line, and the waves travel at {v} cm/s. What is the period of the waves, in s?",
+            "Die Abbildung zeigt die Draufsicht gerader Wellen, die ein gerader Stab in einer Wellenwanne erzeugt; durchgezogene Linien sind Wellenberge, gestrichelte Wellentäler. Eine Berglinie ist {d} cm von der nächsten Tallinie entfernt, die Wellen laufen mit {v} cm/s. Wie groß ist die Periode der Wellen in s?")),
+          steps: X((w) => [
+            w("Tepe çizgisi ile en yakın çukur çizgisi arası λ/2'dir: λ = 2 · {d} = {=2*d} cm.", "A crest line and the nearest trough line are λ/2 apart: λ = 2 · {d} = {=2*d} cm.", "Berg- und nächste Tallinie liegen λ/2 auseinander: λ = 2 · {d} = {=2*d} cm."),
+            w("T = λ / v = {=2*d} / {v} = {=2*d/v:2} s.", "T = λ / v = {=2*d} / {v} = {=2*d/v:2} s.", "T = λ / v = {=2*d} / {v} = {=2*d/v:2} s.")]),
+        },
+        { // k5 dalga kanalı: su yüzeyi yüksekliği–konum GRAFİĞİNDEN tepe ve çukur konumları okunuyor
+          unit: "m/s", decimals: 1,
+          vars: { x1: { values: [1, 2] }, d: { values: [1.5, 2, 2.5, 3] }, f: { values: [0.5, 1] }, x2: "x1 + d" },
+          answer: "2 * d * f", distractors: ["x2 * f", "d * f", "2 * x2 * f", "4 * d * f"],
+          figure: (v, f) => {
+            const s = f.svg(360, 175), lam = 2 * v.d, xmax = v.x1 + 2.2 * lam, pts = [];
+            for (let i = 0; i <= 200; i++) { const x = (xmax * i) / 200; pts.push([x, Math.cos((2 * Math.PI * (x - v.x1)) / lam)]); }
+            s.add(f.graph({ x: 50, y: 30, w: 240, h: 110, xmax, ymin: -1.3, ymax: 1.3, xticks: [v.x1, v.x2], pts, fx: (t) => f.n(t), xLabel: "x (m)", yLabel: "y" }),
+              f.text(334, 18, "f = " + f.n(v.f) + " Hz", { a: "end", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Uzun bir dalga kanalında periyodik dalgalar {f} Hz frekansla üretiliyor. Bir anda su yüzeyinin denge seviyesine göre yüksekliğinin kanal boyunca konuma bağlı grafiği şekildeki gibidir; x = {x1} m'de bir tepe, x = {x2} m'de ona en yakın çukur vardır. Dalgaların sürati kaç m/s'dir?",
+            "Periodic waves are produced at {f} Hz in a long wave channel. At one instant, the height of the water surface relative to equilibrium along the channel is shown in the graph; there is a crest at x = {x1} m and the nearest trough at x = {x2} m. What is the speed of the waves, in m/s?",
+            "In einem langen Wellenkanal werden periodische Wellen mit {f} Hz erzeugt. Das Diagramm zeigt zu einem Zeitpunkt die Höhe der Wasseroberfläche über der Ruhelage entlang des Kanals; bei x = {x1} m liegt ein Wellenberg, bei x = {x2} m das nächste Wellental. Wie groß ist die Geschwindigkeit der Wellen in m/s?")),
+          steps: X((w) => [
+            w("Tepe ile en yakın çukur arası {x2} − {x1} = {d} m'dir ve bu yarım dalga boyudur: λ = 2 · {d} = {=2*d} m.", "The crest and the nearest trough are {x2} − {x1} = {d} m apart, which is half a wavelength: λ = 2 · {d} = {=2*d} m.", "Berg und nächstes Tal liegen {x2} − {x1} = {d} m auseinander, eine halbe Wellenlänge: λ = 2 · {d} = {=2*d} m."),
+            w("v = λ·f = {=2*d} · {f} = {=2*d*f:1} m/s.", "v = λ·f = {=2*d} · {f} = {=2*d*f:1} m/s.", "v = λ·f = {=2*d} · {f} = {=2*d*f:1} m/s.")]),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

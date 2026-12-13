@@ -54,4 +54,14 @@ S["fiz10-dalga-nokta-yol-genlik-kolay"] = (s) => {
   return yol(s.A, s.T, s.t);
 };
 
+S["fiz10-dalga-yarim-dalgaboyu-surat-kolay"] = (s) => {
+  // bir periyotta dalga bir λ ilerler; λ'yı tepe(sıkışma)→tepe(sıkışma) aralığı olarak kur: iki yarım aralık
+  const k = s.kurgu, lam = (yarim) => yarim + yarim;
+  if (k === 1) return lam(s.d) / (1 / s.f);                 // cm/s
+  if (k === 2) return lam(s.d) / s.T;                       // cm/s
+  if (k === 3) return 1 / (lam(s.d) / 340);                 // Hz
+  if (k === 4) return lam(s.d / 100) / (s.v / 100);         // s
+  return lam(s.x2 - s.x1) * s.f;                            // m/s
+};
+
 module.exports = S;
