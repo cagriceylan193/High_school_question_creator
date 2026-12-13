@@ -226,6 +226,9 @@
     return s;
   };
   const hizOk = (s, f, x, yz, h, et) => s.add(f.arrow(x, yz - h - 12, x + 46, yz - h - 12, "acc"), f.text(x + 52, yz - h - 12, et, { a: "start", halo: true }));
+  // bisiklet üstündeki çöp adam (k4): x sele hizası, yz şerit zemini; arka = arkadaki yolcu (kolu öndekinin beline)
+  const surucu = (s, f, x, yz, arka) => { s.add(f.circle(x + 2, yz - 70, 6), f.line(x, yz - 64, x - 8, yz - 46), f.line(x - 8, yz - 46, x + 2, yz - 34),
+    arka ? f.line(x - 3, yz - 58, x + 10, yz - 52) : f.line(x - 2, yz - 60, x + 16, yz - 48)); };
   const onceSonra = (f) => [FC(f, "Önce", "Before", "Vorher"), FC(f, "Sonra", "After", "Nachher")];
   // kaykay / scooter: tahta, tekerlekler, (scooter'da) gidon; üstünde sürücü
   const kaykay = (s, f, yz, scooter) => {
@@ -284,8 +287,8 @@
         vars: { m1: { values: [60, 80] }, k: { values: [1.5, 2] }, v1: { values: [4, 6, 8] }, m2: "k * m1", v2: "v1 / 2", E1: "0.5 * m1 * v1 * v1" },
         answer: "E1 * k / 4", distractors: ["E1 * k / 2", "E1 / 4", "E1 * k", "E1 * k * k / 4"],
         figure: (v, f) => { const [a, b] = onceSonra(f); return ikiSerit(f, a, b,
-          (s, yz) => { s.add(f.simgeBuyuk("bike", 90, yz - 26, 2)); hizOk(s, f, 140, yz, 44, f.n(v.v1) + " m/s"); s.add(f.text(326, 30, "m = " + f.n(v.m1) + " kg", { a: "end", halo: true }), f.text(326, 50, "E_k = " + f.n(v.E1) + " J", { a: "end", halo: true })); },
-          (s, yz) => { s.add(f.simgeBuyuk("bike", 90, yz - 26, 2)); hizOk(s, f, 140, yz, 44, f.n(v.v2) + " m/s"); s.add(f.text(326, 134, "m = " + f.n(v.m2) + " kg", { a: "end", halo: true }), f.text(326, 154, "E_k = ?", { a: "end", halo: true })); }); },
+          (s, yz) => { s.add(f.simgeBuyuk("bike", 90, yz - 26, 2)); surucu(s, f, 92, yz); hizOk(s, f, 140, yz, 44, f.n(v.v1) + " m/s"); s.add(f.text(326, 30, "m = " + f.n(v.m1) + " kg", { a: "end", halo: true }), f.text(326, 50, "E_k = " + f.n(v.E1) + " J", { a: "end", halo: true })); },
+          (s, yz) => { s.add(f.simgeBuyuk("bike", 90, yz - 26, 2)); surucu(s, f, 92, yz); surucu(s, f, 76, yz, true); hizOk(s, f, 140, yz, 44, f.n(v.v2) + " m/s"); s.add(f.text(326, 134, "m = " + f.n(v.m2) + " kg", { a: "end", halo: true }), f.text(326, 154, "E_k = ?", { a: "end", halo: true })); }); },
         text: X((w) => w("Bisikletiyle birlikte kütlesi {m1} kg olan bir bisikletçi {v1} m/s süratle giderken kinetik enerjisi {E1} J'dür. Bir arkadaşını arkasına alınca toplam kütle {m2} kg oluyor ve bisikletçi süratini {v2} m/s'ye düşürüyor. Bisikletin (yolcularıyla) yeni kinetik enerjisi kaç J'dür?",
           "A cyclist whose mass together with the bicycle is {m1} kg rides at {v1} m/s and has a kinetic energy of {E1} J. After a friend gets on the back, the total mass is {m2} kg and the cyclist slows to {v2} m/s. What is the new kinetic energy of the bicycle with its riders, in J?",
           "Ein Radfahrer hat zusammen mit dem Fahrrad die Masse {m1} kg, fährt mit {v1} m/s und hat die kinetische Energie {E1} J. Nachdem ein Freund hinten aufgestiegen ist, beträgt die Gesamtmasse {m2} kg und er fährt nur noch {v2} m/s. Wie groß ist die neue kinetische Energie des Fahrrads mit den Fahrern in J?")),

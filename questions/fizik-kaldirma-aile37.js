@@ -83,7 +83,7 @@
           s.add(f.kapSivi(16, 20, 308, 160, 146, { kind: "havuz" }));
           s.add(f.rect(cx - L / 2, cy - H / 2, L, H, "obj", H / 2), f.rect(cx - 0.12 * L, cy - H / 2 - 0.12 * L, 0.2 * L, 0.12 * L, "obj", 3),
             f.rect(cx - 0.22 * L, cy - H / 2 + 6, 0.44 * L, H - 12, "ghost"));
-          s.add(f.text(cx, cy + H / 2 + 14, FC(f, "balast tankı (kesikli)", "ballast tank (dashed)", "Ballasttank (gestrichelt)"), { size: 11, cls: "mut", halo: true }));
+          s.add(f.text(cx, cy + H / 2 + 14, FC(f, "balast tankı", "ballast tank", "Ballasttank"), { size: 11, cls: "mut", halo: true }));
           yazilar(s, f, 26, 48, ["V = " + f.n(v.V) + " L", "m = " + f.n(v.m) + " kg"]);
           s.add(f.text(314, 48, FC(f, "su: 1 kg/L", "water: 1 kg/L", "Wasser: 1 kg/L"), { a: "end", cls: "mut", halo: true }));
           return s;

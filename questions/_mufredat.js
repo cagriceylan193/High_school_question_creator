@@ -1041,22 +1041,17 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
-  // --- questions/fizik-kaldirma-aile37.js (iskelet) ---
+  // --- aile37 ---
   "fiz9-kaldirma-tasiyici-hacim-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti
-  // --- questions/fizik-vektor-aile37.js (iskelet) ---
-  "fiz11-vektor-egik-bilesen-bileske-zor": 9,  // FİZ.9.2.4 vektörlerin toplanması, bileşenlere ayırma
-  "fiz11-vektor-eksik-vektor-zor": 9,  // FİZ.9.2.4 vektörlerin toplanması, bileşenlere ayırma
-  "fiz11-vektor-iki-hareketli-uzaklik-zor": 9,  // FİZ.9.2.4 vektörlerin toplanması, bileşenlere ayırma
   "fiz9-kaldirma-batik-derinlik-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti
   "fiz9-kaldirma-ek-yuk-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti
-  // --- questions/fizik-enerji-aile37.js (iskelet) ---
   "fiz10-enerji-mekanik-toplam-kolay": 10,  // FİZ.10.2.4 Mekanik enerji
   "fiz10-enerji-guc-sure-kolay": 10,  // FİZ.10.2.2 İş, enerji ve güç
   "fiz10-enerji-kinetik-oran-kolay": 10,  // FİZ.10.2.4 Mekanik enerji
-  // --- questions/fizik-dalga-aile37.js (iskelet) ---
-  "yazili-dalga-iki-dalga-varis-farki": 10,  // FİZ.10.4.4 dalgaların yayılma sürati, λ = v/f (varış farkından uzaklık)
-  // --- questions/fizik-atis-aile37.js (iskelet) ---
-  "yazili-atis-egik-yukseklik-farki": 11,  // FİZ.11.1.3 eğik atış (farklı seviyeye iniş)
-  // --- questions/fizik-basinc-aile37.js (iskelet) ---
   "fiz9-basinc-yaz-taban-kuvvet-masa": 9,  // FİZ.9.3.2 Durgun sıvılarda basınç (açık uçlu)
+  "fiz11-vektor-egik-bilesen-bileske-zor": 9,  // FİZ.9.2.4 vektörlerin toplanması, bileşenlere ayırma
+  "fiz11-vektor-eksik-vektor-zor": 9,  // FİZ.9.2.4 vektörlerin toplanması, bileşenlere ayırma
+  "fiz11-vektor-iki-hareketli-uzaklik-zor": 9,  // FİZ.9.2.4 vektörlerin toplanması, bileşenlere ayırma
+  "yazili-dalga-iki-dalga-varis-farki": 10,  // FİZ.10.4.4 dalgaların yayılma sürati, λ = v/f (varış farkından uzaklık)
+  "yazili-atis-egik-yukseklik-farki": 11,  // FİZ.11.1.3 eğik atış (farklı seviyeye iniş)
 });

@@ -37,7 +37,7 @@
       const cx = Xp(y.x), cy = Yp(y.y), p = [];
       const kisa = Math.min(...o.vek.filter((q) => q.x0 === y.x && q.y0 === y.y).map((q) => Math.hypot(q.dx, q.dy) * k), 999), r = Math.max(12, Math.min(y.r || 26, 0.7 * kisa));
       for (let i = 0; i <= 16; i++) { const a = (y.a0 + ((y.a1 - y.a0) * i) / 16) * D2R; p.push([cx + r * Math.cos(a), cy - r * Math.sin(a)]); }
-      const am = ((y.a0 + y.a1) / 2) * D2R;
+      const am = (y.etA != null ? y.etA : (y.a0 + y.a1) / 2) * D2R;   // etA: dar açıda etiket yayın dışına (yalnız yazı)
       s.add(f.polyline(p, "thin"), f.text(cx + (r + 15) * Math.cos(am), cy - (r + 15) * Math.sin(am), y.et, { cls: "mut", halo: true, size: 11 }));
     });
     o.vek.forEach((q) => {
@@ -231,7 +231,7 @@
         figure: (v, f) => vekFig(f, {
           vek: [{ x0: 0, y0: 0, dx: 0, dy: v.R, et: "R = " + f.n(v.R) + " kN", yan: 1 }, { x0: 0, y0: 0, dx: 0.6 * v.A, dy: 0.8 * v.A, et: "F₁ = " + f.n(v.A) + " kN" },
             { x0: 0.6 * v.A, y0: 0.8 * v.A, dx: -0.6 * v.A, dy: v.R - 0.8 * v.A, et: "F₂ = ?", cls: "ln", yan: -1 }],
-          yay: [{ x: 0, y: 0, a0: 53, a1: 90, et: "37°", r: 30 }],
+          yay: [{ x: 0, y: 0, a0: 53, a1: 90, et: "37°", r: 30, etA: 106 }],
           nokta: [{ x: 0, y: 0, et: FC(f, "gemi", "ship", "Schiff"), dy: 14 }], pusula: true, ust: KUS(f),
         }),
         text: X((w) => w("Limana yanaşan bir gemiyi iki römorkör yatay halatlarla çekiyor. Birinci römorkörün kuvveti F<sub>1</sub> = {A} kN olup kuzey doğrultusuyla 37° açı yapacak biçimde kuzeydoğuya yöneliktir. İki römorkörün gemiye uyguladığı bileşke kuvvet tam kuzeye doğru ve büyüklüğü R = {R} kN'dur. İkinci römorkörün uyguladığı F<sub>2</sub> kuvvetinin büyüklüğü kaç kN'dur? " + S37(w),
