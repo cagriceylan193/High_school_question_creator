@@ -907,4 +907,22 @@ QB.curriculum({
   "fiz11-elektrostatik-sigac-esdeger-orta": 0,      // sığaç programda yok (AYT)
   "fiz11-elektrostatik-sigac-yuk-paylasim-zor": 0, // sığaç programda yok (AYT)
   "fiz11-elektrostatik-pot-enerji-serbest-zor": 0, // potansiyel enerji programda yok (AYT)  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-hareket-kavram.js (aile-19) ---
+  "fiz9-hareket-esit-yol-ortalama-surat-zor": 9,  // FİZ.9.2.6 ortalama sürat
+  // --- questions/fizik-hareket-kavram.js (aile-19) ---
+  "fiz9-hareket-dik-rota-ortalama-hiz-zor": 9,  // FİZ.9.2.6 yer değiştirme, ortalama hız
+  // --- questions/fizik-hareket-kavram.js (aile-19) ---
+  "fiz9-hareket-etap-ortalama-surat-zor": 9,  // FİZ.9.2.6 ortalama sürat (etaplı)
+  // --- questions/fizik-basinc-gel.js (iskelet) ---
+  "fiz9-basinc-sivi-dogrudan-kolay": 9,  // FİZ.9.3.2 durgun sıvılarda basınç
+  "fiz9-basinc-acik-hava-torricelli-kolay": 9,  // FİZ.9.3.4 açık hava basıncı
+  "fiz9-basinc-pascal-hidrolik-kolay": 9,  // FİZ.9.3.3 sıvılarda basıncın kullanıldığı hidrolik sistemler (Pascal)
+  // --- questions/fizik-optik-gel2.js (iskelet) ---
+  "fiz10-optik-duzlem-ayna-uzaklik-kolay": 11,  // FİZ.11.3.2 düzlem aynalar (sınıf alanı 10 = TYT bankası)
+  "fiz10-optik-mercek-formul-kolay": 11,  // FİZ.11.3.10 mercekte görüntü (sınıf alanı 10 = TYT bankası)
+  "fiz10-optik-kirilma-indisi-kolay": 11,  // FİZ.11.3.5/11.3.6 saydam ortamda ışık, görünür derinlik (sınıf alanı 10 = TYT bankası)
+  // --- questions/fizik-manyetizma-tyt-gel.js (iskelet) ---
+  "fiz10-manyetizma-tel-denge-zor": 11,  // FİZ.11.2.8 akımlı tele etkiyen kuvvet (sınıf alanı 10 = TYT bankası)
+  "fiz10-manyetizma-halka-merkez-zor": 11,  // FİZ.11.2.6 akım makarasının merkez alanı (sınıf alanı 10 = TYT bankası)
+  "fiz10-manyetizma-iki-tel-kuvvet-zor": 11,  // FİZ.11.2.5/11.2.8 paralel akımlı teller arası kuvvet (sınıf alanı 10 = TYT bankası)
 });
