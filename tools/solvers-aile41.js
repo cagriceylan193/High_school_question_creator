@@ -3,16 +3,6 @@
 "use strict";
 const S = {};
 
-S["fiz11-momentum-etkilesim-kuvveti-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
-S["fiz11-momentum-yay-sikisma-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
 // ===== YAZAR A ===== (momentum ve optik kalıpları; B'nin bölümüne dokunulmaz)
 // Bağımsız çözüm: çarpışma kısa süreli yapışkan (sönümlü) temas kuvvetiyle, yükselme/düşme küçük zaman adımlarıyla benzetilir;
 // ters sorular ikiye bölmeyle çözülür. Şablon formülleri kullanılmaz.
@@ -31,6 +21,29 @@ S["fiz11-momentum-carpisma-rampa-zor"] = (s) => {
   if (k === 4) return A_yapis(s.m1, A_hizDen(s.h), s.M, 0);
   return 100 * A_yuksel(A_yapis(s.mA, A_hizDen(s.hc / 100), s.mB, 0));
 };
+// itme: ortalama kuvvet = (son momentum − ilk momentum) / Δt; çarpışma A_yapis ile
+S["fiz11-momentum-etkilesim-kuvveti-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return s.mB * (A_yapis(s.mA, s.vA, s.mB, 0) - 0) / s.dt;
+  if (k === 2) return s.m2 * (A_yapis(s.m1, s.v1, s.m2, s.v2) - s.v2) / s.dt / 1000;
+  if (k === 3) { const p0 = s.m1 * s.u, p2 = s.F * s.dt; return (p0 - p2) / s.m1; } // 2. topun kazandığı momentum 1.'nin kaybettiği
+  if (k === 4) return s.m * (s.u - A_yapis(s.m, s.u, s.M, 0)) / s.dt;
+  const V = s.F * s.dt / s.m2; return A_kok((u) => A_yapis(s.m1, u, s.m2, 0) - V, 0, 50);
+};
+// yaylı çarpışma: iki cisim arasındaki yayın kuvveti (F = k·sıkışma) küçük adımlarla benzetilir; en büyük sıkışma ve ayrılma hızları ölçülür
+function A_yayCarp(m1, v1, m2, v2, k) { // v1 > v2 (1 arkadan/soldan yaklaşır)
+  const dt = Math.min(1e-4, 0.002 * Math.sqrt(Math.min(m1, m2) / k)); let x = 0, xmax = 0, t = 0;
+  do { const F = k * x; v1 -= F / m1 * dt; v2 += F / m2 * dt; x += (v1 - v2) * dt; if (x > xmax) xmax = x; t += dt; } while (x > 0 && t < 100);
+  return { xmax, v1, v2 };
+}
+S["fiz11-momentum-yay-sikisma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return 100 * A_yayCarp(s.m1, s.u, s.m2, 0, s.k).xmax;
+  if (k === 2) { const x = A_yayCarp(s.m1, s.v1, s.m2, s.v2, 1e4).xmax; return 0.5 * 1e4 * x * x; } // yay sabiti seçimi sonucu değiştirmez
+  if (k === 3) return A_kok((u) => 100 * A_yayCarp(1000 * s.m1, u, 1000 * s.m2, 0, 1e6 * s.k / 1000).xmax - s.x, 0, 20);
+  if (k === 4) return A_yayCarp(s.m1, s.u, s.m2, 0, 500).v2;
+  return 100 * A_yayCarp(s.m1, s.v1, s.m2, -s.v2, 1000 * s.kk).xmax;
+};
 // ===== YAZAR A SON =====
 
 // ===== YAZAR B ===== (madde ve basınç kalıpları; A'nın bölümüne dokunulmaz)
@@ -45,6 +58,16 @@ S["fiz10-basinc-hidrolik-seviye-farki-zor"] = (s) => {
   if (k === 3) { const fark = (h) => tabanBasinci(s.m1 * B_g, 20 * cm2, 1000, zB - h) - tabanBasinci(s.m2 * B_g, 100 * cm2, 1000, zB); return 100 * B_kok(fark, 0, zB); }
   if (k === 4) { const PB = tabanBasinci(s.F1, s.A1 * cm2, 900, zB); return (PB - 900 * B_g * (zB + s.h)) * s.A2 / B_g; }
   const PB = tabanBasinci(s.M * B_g / 2, s.A2 * cm2, 900, zB); return (PB - 900 * B_g * zB) * s.A1 * cm2;
+};
+// ince sütun / yüzeye kuvvet: basıncı ince dilimlerin ağırlığını toplayarak (∑ρ·g·Δz) bulur; ters soruda ikiye bölme.
+const B_sutun = (katmanlar) => { let P = 0; for (const [rho, h] of katmanlar) { const n = 1000, dz = h / n; for (let i = 0; i < n; i++) P += rho * B_g * dz; } return P; };
+S["fiz10-basinc-ince-sutun-kuvvet-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const hm = (s.V * 1e-6) / (s.a * 1e-4); return B_sutun([[1000, hm]]) * s.A; }
+  if (k === 2) return B_kok((M) => M * B_g / s.A - B_sutun([[1000, s.h / 100]]), 0, 500);
+  if (k === 3) return (s.F / (s.a * 1e-4)) * (s.A * 1e-4);
+  if (k === 4) return B_sutun([[800, s.h1], [1000, s.h2]]) * s.a * 1e-4;
+  const yuzey = s.H + s.d; return B_sutun([[1000, yuzey - s.y]]) * s.a * 1e-4;
 };
 // ===== YAZAR B SON =====
 

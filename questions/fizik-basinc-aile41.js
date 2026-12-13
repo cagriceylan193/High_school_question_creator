@@ -148,4 +148,151 @@
       ],
     });
   }
+
+  // ---------- fiz10-basinc-ince-sutun-kuvvet-zor ----------
+  { // önce sıvı sütununun derinliği/basıncı (ya da iletilen basınç), sonra büyük yüzeye etki eden kuvvet
+    const { X, FC } = QB.ORTAK;
+    QB.add({
+      id: "fiz10-basinc-ince-sutun-kuvvet-zor", subject: "fizik", topic: "basinc", grade: 10, level: 3,
+      aile: "basinc-sivi-kuvvet",
+      celdiriciIsaret: true,
+      unit: "N",
+      scenarios: [
+        { // k1 Pascal fıçısı: borudaki su sütunu h = V/a, kapağa ek kuvvet ΔF = ρ·g·h·A
+          vars: {
+            V: { values: [500, 1000, 1500, 2000, 3000] }, a: { values: [2, 2.5, 4, 5] }, A: { values: [0.2, 0.25, 0.4, 0.5] },
+            hc: "V / a", F: "100 * hc * A",
+            d1: "V / 100", d2: "50 * hc * A", d3: "100 * hc * A + V / 100", d4: "1000 * hc * A",
+          },
+          where: ["hc >= 200", "hc <= 700", TAM("F"), ...FARK("F", "d1", "d2", "d3", "d4")],
+          answer: "F", decimals: 0,
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(340, 240), yl = 154, top = yl - 20 * v.hc / 100;
+            s.add(f.ground(30, 310, 224), f.rect(90, 160, 140, 64, "liq", 6), f.rect(90, 160, 140, 64, "ln", 6), f.rect(86, 154, 148, 6, "obj"),
+              f.rect(156, top, 8, yl - top, "liq"), f.line(156, 10, 156, yl), f.line(164, 10, 164, yl),
+              f.text(172, 22, "a = " + f.n(v.a) + " cm²", { a: "start", size: 11, halo: true }),
+              f.text(148, (top + yl) / 2, "V = " + f.n(v.V) + " cm³", { a: "end", size: 11, halo: true }),
+              f.text(160, 182, FC(f, "kapak: A = ", "lid: A = ", "Deckel: A = ") + f.n(v.A) + " m²", { size: 11, halo: true }),
+              f.text(160, 204, "ΔF = ?", { size: 11, cls: "b", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Tamamen su dolu kapalı bir fıçının kapağının alanı A = {A} m²'dir. Kapağın ortasına takılan, iç kesit alanı a = {a} cm² olan ince ve uzun düşey bir boruya yukarıdan V = {V} cm³ su dökülüyor ve su boruda birikiyor. Borudaki su, fıçının kapağına içeriden etki eden kuvveti kaç N artırır? (Suyun özkütlesi 1 g/cm³, g = 10 m/s²)",
+            "A closed barrel is completely full of water; its lid has area A = {A} m². A long thin vertical pipe with inner cross-section a = {a} cm² is fitted at the middle of the lid, and V = {V} cm³ of water is poured into it and stays in the pipe. By how many N does the water in the pipe increase the force exerted on the lid from inside? (Density of water 1 g/cm³, g = 10 m/s²)",
+            "Ein geschlossenes Fass ist vollständig mit Wasser gefüllt; sein Deckel hat die Fläche A = {A} m². In die Deckelmitte ist ein langes, dünnes senkrechtes Rohr mit dem Innenquerschnitt a = {a} cm² eingesetzt, in das V = {V} cm³ Wasser gegossen werden, die im Rohr stehen bleiben. Um wie viel N erhöht das Wasser im Rohr die Kraft, die von innen auf den Deckel wirkt? (Dichte von Wasser 1 g/cm³, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Borudaki su sütununun yüksekliği: h = V / a = {V} / {a} = {hc} cm = {=hc/100:2} m.", "Height of the water column in the pipe: h = V / a = {V} / {a} = {hc} cm = {=hc/100:2} m.", "Höhe der Wassersäule im Rohr: h = V / a = {V} / {a} = {hc} cm = {=hc/100:2} m."),
+            w("Kapak hizasında basınç ρ·g·h = 1000·10·{=hc/100:2} = {=100*hc} Pa artar; bu artış kapağın her yerine iletilir: ΔF = ΔP·A = {=100*hc}·{A} = {F} N (borudaki suyun ağırlığı yalnız {=V/100} N'dur).", "At the lid the pressure rises by ρ·g·h = 1000·10·{=hc/100:2} = {=100*hc} Pa, and this rise acts on the whole lid: ΔF = ΔP·A = {=100*hc}·{A} = {F} N (the water in the pipe weighs only {=V/100} N).", "Am Deckel steigt der Druck um ρ·g·h = 1000·10·{=hc/100:2} = {=100*hc} Pa, und zwar auf der ganzen Deckelfläche: ΔF = ΔP·A = {=100*hc}·{A} = {F} N (das Wasser im Rohr wiegt nur {=V/100} N)."),
+          ]),
+        },
+        { // k2 su torbası + tahta + öğrenci (ters soru): borudaki su yüksekliğinden basınç, basınçtan kütle
+          vars: {
+            A: { values: [0.1, 0.15, 0.2, 0.25] }, h: { values: [15, 20, 25, 30, 40] },
+            M: "10 * h * A",
+            d1: "100 * h * A", d2: "5 * h * A", d3: "10 * h / A", d4: "h * A",
+          },
+          where: [TAM("M"), "M >= 30", "M <= 70", "d4 >= 2", ...FARK("M", "d1", "d2", "d3", "d4")],
+          answer: "M", decimals: 0, unit: "kg",
+          figure: (v, f) => {
+            const s = f.svg(340, 236), yb = 186, yw = yb - 2.2 * v.h;
+            s.add(f.ground(20, 320, 210), f.rect(60, yb, 150, 24, "liq", 10), f.rect(60, yb, 150, 24, "ln", 10), f.rect(54, yb - 8, 162, 8, "obj"),
+              f.rect(110, yb - 66, 50, 58, "obj", 6), f.text(135, yb - 37, "M = ?", { cls: "b", halo: true }),
+              f.rect(210, 194, 24, 8, "liq"), f.rect(226, yw, 8, 202 - yw, "liq"),
+              f.polyline([[208, 194], [226, 194], [226, 40]]), f.polyline([[208, 202], [234, 202], [234, 40]]),
+              f.dashed(216, yb, 256, yb), f.dashed(238, yw, 256, yw), f.dimV(250, yw, yb, "h = " + f.n(v.h) + " cm", false, true),
+              f.text(135, yb - 80, FC(f, "tahta: A = ", "board: A = ", "Brett: A = ") + f.n(v.A) + " m²", { size: 11, halo: true }),
+              f.text(135, yb + 12, FC(f, "su torbası", "water bag", "Wasserbeutel"), { size: 11, cls: "mut", halo: true }));
+            return s;
+          },
+          distractors: ["d1", "d2", "d3", "d4"],
+          text: X((w) => w("Yerdeki su dolu esnek bir torbanın üstüne alanı A = {A} m² olan hafif bir tahta konuyor; torbaya bağlı ince, saydam bir boru düşey tutuluyor. Bir öğrenci tahtanın üstüne çıkıp dengede durduğunda borudaki su yüzeyi, tahtanın torbaya değdiği yüzeyden h = {h} cm yukarıda kalıyor. Öğrencinin kütlesi kaç kg'dır? (Suyun özkütlesi 1 g/cm³, g = 10 m/s²; torbanın üst yüzeyi tahtanın altı kadardır.)",
+            "A light board of area A = {A} m² is laid on a flexible water-filled bag on the ground; a thin transparent tube connected to the bag is held vertical. When a student stands still on the board, the water surface in the tube is h = {h} cm above the surface where the board touches the bag. What is the student's mass, in kg? (Density of water 1 g/cm³, g = 10 m/s²; the bag's top face is as large as the underside of the board.)",
+            "Auf einen am Boden liegenden, mit Wasser gefüllten flexiblen Beutel wird ein leichtes Brett der Fläche A = {A} m² gelegt; ein dünnes, durchsichtiges Rohr am Beutel wird senkrecht gehalten. Steht ein Schüler ruhig auf dem Brett, liegt die Wasseroberfläche im Rohr h = {h} cm über der Fläche, an der das Brett den Beutel berührt. Wie groß ist die Masse des Schülers in kg? (Dichte von Wasser 1 g/cm³, g = 10 m/s²; die Oberseite des Beutels ist so groß wie die Brettunterseite.)")),
+          steps: X((w) => [
+            w("Tahtanın altındaki su basıncı, borudaki h yüksekliğindeki su sütununun basıncına eşittir: P = ρ·g·h = 1000·10·{=h/100:2} = {=100*h} Pa.", "The water pressure under the board equals that of the water column of height h in the tube: P = ρ·g·h = 1000·10·{=h/100:2} = {=100*h} Pa.", "Der Wasserdruck unter dem Brett ist gleich dem der Wassersäule der Höhe h im Rohr: P = ρ·g·h = 1000·10·{=h/100:2} = {=100*h} Pa."),
+            w("Bu basınç tahtayı yukarı P·A ile iter ve öğrencinin ağırlığını dengeler: M·g = {=100*h}·{A} = {=10*M} N → M = {M} kg.", "This pressure pushes the board up with P·A, balancing the student's weight: M·g = {=100*h}·{A} = {=10*M} N → M = {M} kg.", "Dieser Druck drückt das Brett mit P·A nach oben und hält dem Gewicht des Schülers das Gleichgewicht: M·g = {=100*h}·{A} = {=10*M} N → M = {M} kg."),
+          ]),
+        },
+        { // k3 ağzına kadar dolu şişe: tıpaya F → basınç artışı F/a → tabana ek kuvvet F·A/a
+          vars: {
+            F: { values: [10, 15, 20, 30] }, a: { values: [2, 2.5, 4] }, A: { values: [40, 50, 60, 80] },
+            dF: "F * A / a",
+            d1: "F", d2: "F * (A - a) / a", d3: "F * A / a + F", d4: "F * a / A * 10",
+          },
+          where: [TAM("dF"), "d4 >= 2", ...FARK("dF", "d1", "d2", "d3", "d4")],
+          answer: "dF", decimals: 0,
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(340, 236), P = [[158, 46], [158, 78], [120, 96], [120, 206], [220, 206], [220, 96], [182, 78], [182, 46]];
+            s.add(f.poly(P, "liq"), f.polyline([[158, 34], ...P, [182, 34]]), f.rect(155, 30, 30, 16, "obj", 2),
+              f.arrow(170, 2, 170, 28), f.text(180, 12, "F = " + f.n(v.F) + " N", { a: "start", size: 11, halo: true }),
+              f.text(150, 60, FC(f, "tıpa: a = ", "cork: a = ", "Korken: a = ") + f.n(v.a) + " cm²", { a: "end", size: 11, halo: true }),
+              f.text(170, 140, FC(f, "su", "water", "Wasser"), { size: 11, cls: "mut", halo: true }), f.text(170, 180, "ΔF = ?", { size: 11, cls: "b", halo: true }),
+              f.text(170, 222, FC(f, "taban: A = ", "bottom: A = ", "Boden: A = ") + f.n(v.A) + " cm²", { size: 11, halo: true }));
+            return s;
+          },
+          text: X((w) => w("Ağzına kadar su dolu bir cam şişenin ağzına, alanı a = {a} cm² olan sızdırmaz bir tıpa yerleştiriliyor. Tıpaya düşey olarak F = {F} N'luk kuvvet uygulandığında, suyun şişenin alanı A = {A} cm² olan düz tabanına uyguladığı kuvvet kaç N artar? (Su sıkıştırılamaz kabul edilir.)",
+            "A watertight cork of area a = {a} cm² is fitted into the mouth of a glass bottle filled to the brim with water. When a vertical force F = {F} N is applied to the cork, by how many N does the force exerted by the water on the bottle's flat bottom of area A = {A} cm² increase? (Water is taken as incompressible.)",
+            "In die Öffnung einer randvoll mit Wasser gefüllten Glasflasche wird ein dichter Korken der Fläche a = {a} cm² gesetzt. Wirkt auf den Korken senkrecht eine Kraft F = {F} N, um wie viel N steigt die Kraft des Wassers auf den ebenen Flaschenboden mit der Fläche A = {A} cm²? (Wasser gilt als inkompressibel.)")),
+          steps: X((w) => [
+            w("Tıpanın suya yaptığı ek basınç: ΔP = F / a = {F} / {=a/10000:5} = {=10000*F/a} Pa.", "Extra pressure from the cork on the water: ΔP = F / a = {F} / {=a/10000:5} = {=10000*F/a} Pa.", "Zusätzlicher Druck des Korkens auf das Wasser: ΔP = F / a = {F} / {=a/10000:5} = {=10000*F/a} Pa."),
+            w("Sıvı bu basınç artışını her yöne aynen iletir (Pascal); tabana ek kuvvet: ΔF = ΔP·A = {=10000*F/a}·{=A/10000:4} = {dF} N.", "The liquid transmits this rise unchanged in all directions (Pascal); extra force on the bottom: ΔF = ΔP·A = {=10000*F/a}·{=A/10000:4} = {dF} N.", "Die Flüssigkeit überträgt den Druckanstieg unverändert nach allen Seiten (Pascal); Zusatzkraft auf den Boden: ΔF = ΔP·A = {=10000*F/a}·{=A/10000:4} = {dF} N."),
+          ]),
+        },
+        { // k4 yağ–su katmanlı tank: taban basıncı iki katmanın toplamı, sonra vana kapağına kuvvet
+          vars: {
+            h1: { values: [0.5, 1, 1.5] }, h2: { values: [1, 1.5, 2, 2.5] }, a: { values: [50, 100, 150] },
+            F: "(8000 * h1 + 10000 * h2) * a / 10000",
+            d1: "10000 * (h1 + h2) * a / 10000", d2: "8000 * (h1 + h2) * a / 10000", d3: "10000 * h2 * a / 10000", d4: "8000 * h1 * a / 10000",
+          },
+          where: ["h1 + h2 <= 3.5", TAM("F"), ...FARK("F", "d1", "d2", "d3", "d4")],
+          answer: "F", decimals: 0,
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(340, 236), yb = 196, k = 40, yw = yb - k * v.h2, yo = yw - k * v.h1;
+            s.add(f.rect(70, yo, 160, yw - yo, "liq2"), f.rect(70, yw, 160, yb - yw, "liq"), f.polyline([[70, 34], [70, yb], [230, yb], [230, 34]]),
+              f.text(150, (yo + yw) / 2, FC(f, "yağ (0,8 g/cm³)", "oil (0.8 g/cm³)", "Öl (0,8 g/cm³)"), { size: 11, halo: true }),
+              f.text(150, (yw + yb) / 2, FC(f, "su", "water", "Wasser"), { size: 11, halo: true }),
+              f.dimV(250, yo, yw, "h₁ = " + f.n(v.h1) + " m", false, true), f.dimV(250, yw, yb, "h₂ = " + f.n(v.h2) + " m", false, true),
+              f.rect(96, yb, 36, 8, "obj"), f.text(114, 220, FC(f, "vana kapağı: a = ", "valve cover: a = ", "Ventildeckel: a = ") + f.n(v.a) + " cm²", { a: "start", size: 11, halo: true }));
+            return s;
+          },
+          text: X((w) => w("Üstü açık bir depolama tankında, suyun (1 g/cm³) üstünde onunla karışmayan h₁ = {h1} m kalınlığında bir yağ (0,8 g/cm³) katmanı vardır; su katmanının yüksekliği h₂ = {h2} m'dir. Tankın düz tabanındaki tahliye vanasının kapağının alanı a = {a} cm²'dir. Sıvıların bu kapağa uyguladığı kuvvet kaç N'dur? (Açık hava basıncı kapağın iki yüzüne de etki ettiğinden hesaba katılmaz; g = 10 m/s².)",
+            "An open storage tank holds water (1 g/cm³) with a layer of oil (0.8 g/cm³), h₁ = {h1} m thick and immiscible with water, floating on top; the water layer is h₂ = {h2} m high. The cover of the drain valve in the tank's flat bottom has area a = {a} cm². What force, in N, do the liquids exert on this cover? (Atmospheric pressure acts on both sides of the cover and is ignored; g = 10 m/s².)",
+            "Ein oben offener Lagertank enthält Wasser (1 g/cm³), auf dem eine damit nicht mischbare Ölschicht (0,8 g/cm³) der Dicke h₁ = {h1} m liegt; die Wasserschicht ist h₂ = {h2} m hoch. Der Deckel des Ablassventils im ebenen Tankboden hat die Fläche a = {a} cm². Welche Kraft in N üben die Flüssigkeiten auf diesen Deckel aus? (Der Luftdruck wirkt auf beide Seiten des Deckels und bleibt unberücksichtigt; g = 10 m/s².)")),
+          steps: X((w) => [
+            w("Tabandaki sıvı basıncı iki katmanın katkılarının toplamıdır: P = ρ<sub>yağ</sub>·g·h₁ + ρ<sub>su</sub>·g·h₂ = 800·10·{h1} + 1000·10·{h2} = {=8000*h1} + {=10000*h2} = {=8000*h1+10000*h2} Pa.", "The liquid pressure at the bottom is the sum of both layers: P = ρ<sub>oil</sub>·g·h₁ + ρ<sub>water</sub>·g·h₂ = 800·10·{h1} + 1000·10·{h2} = {=8000*h1} + {=10000*h2} = {=8000*h1+10000*h2} Pa.", "Der Flüssigkeitsdruck am Boden ist die Summe beider Schichten: P = ρ<sub>Öl</sub>·g·h₁ + ρ<sub>Wasser</sub>·g·h₂ = 800·10·{h1} + 1000·10·{h2} = {=8000*h1} + {=10000*h2} = {=8000*h1+10000*h2} Pa."),
+            w("Kapağa kuvvet: F = P·a = {=8000*h1+10000*h2}·{=a/10000:3} = {F} N.", "Force on the cover: F = P·a = {=8000*h1+10000*h2}·{=a/10000:3} = {F} N.", "Kraft auf den Deckel: F = P·a = {=8000*h1+10000*h2}·{=a/10000:3} = {F} N."),
+          ]),
+        },
+        { // k5 sehpadaki varil + hortum + kapalı musluk: derinlik geometriden (H + d − y), sonra musluk contasına kuvvet
+          vars: {
+            H: { values: [1, 1.5, 2] }, d: { values: [0.6, 0.8] }, y: { values: [0.2, 0.4, 0.5] }, a: { values: [2, 3, 4] },
+            hh: "H + d - y", F: "hh * a",
+            d1: "d * a", d2: "(H + d) * a", d3: "(H + d + y) * a", d4: "hh * a / 2",
+          },
+          where: ["y < H", ...FARK("10 * F", "10 * d1", "10 * d2", "10 * d3", "10 * d4")],
+          answer: "F", decimals: 1,
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(340, 236), yg = 220, k = 50, yt = yg - k * v.H, yw = yt - k * v.d, ym = yg - k * v.y;
+            s.add(f.ground(10, 330, yg), f.line(112, yt, 112, yg), f.line(178, yt, 178, yg), f.rect(98, yt, 96, 5, "obj"),
+              f.rect(100, yw, 90, yt - yw, "liq"), f.polyline([[100, yt - k], [100, yt], [190, yt], [190, yt - k]]),
+              f.polyline([[190, yt - 6], [290, yt - 6], [290, ym - 7]]), f.rect(282, ym - 7, 16, 12, "obj", 2),
+              f.text(276, ym - 18, "a = " + f.n(v.a) + " cm²", { a: "end", size: 11, halo: true }),
+              f.dimV(30, yt, yg, "H = " + f.n(v.H) + " m", false, true), f.dimV(86, yw, yt, "d = " + f.n(v.d) + " m", true, true),
+              f.dashed(256, ym, 280, ym), f.dimV(250, ym, yg, "y = " + f.n(v.y) + " m", true, true), f.text(145, yt - k - 10, FC(f, "varil", "barrel", "Fass"), { size: 11, cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Tabanı yerden H = {H} m yükseklikteki bir sehpanın üstünde duran üstü açık bir varilde d = {d} m yüksekliğinde su vardır. Varilin alt kenarına bağlı bir hortumun ucundaki kapalı musluk, yerden y = {y} m yüksektedir. Suyun, musluğun içindeki alanı a = {a} cm² olan contaya uyguladığı kuvvet kaç N'dur? (Suyun özkütlesi 1 g/cm³, g = 10 m/s²; açık hava basıncı hesaba katılmaz.)",
+            "An open barrel standing on a stand whose top is H = {H} m above the ground contains water to a height of d = {d} m. The closed tap at the end of a hose attached near the bottom of the barrel is y = {y} m above the ground. What force, in N, does the water exert on the seal of area a = {a} cm² inside the tap? (Density of water 1 g/cm³, g = 10 m/s²; atmospheric pressure is ignored.)",
+            "Ein oben offenes Fass steht auf einem Gestell, dessen Oberseite H = {H} m über dem Boden liegt, und enthält Wasser bis zur Höhe d = {d} m. Der geschlossene Hahn am Ende eines unten am Fass angeschlossenen Schlauchs liegt y = {y} m über dem Boden. Welche Kraft in N übt das Wasser auf die Dichtung der Fläche a = {a} cm² im Hahn aus? (Dichte von Wasser 1 g/cm³, g = 10 m/s²; der Luftdruck wird nicht berücksichtigt.)")),
+          steps: X((w) => [
+            w("Basınç yalnız düşey derinliğe bağlıdır (hortumun biçimine değil): musluğun su yüzeyine göre derinliği h = H + d − y = {H} + {d} − {y} = {hh} m.", "Pressure depends only on vertical depth (not on the hose's shape): the tap's depth below the water surface is h = H + d − y = {H} + {d} − {y} = {hh} m.", "Der Druck hängt nur von der senkrechten Tiefe ab (nicht von der Schlauchform): Tiefe des Hahns unter der Wasseroberfläche h = H + d − y = {H} + {d} − {y} = {hh} m."),
+            w("P = ρ·g·h = 1000·10·{hh} = {=10000*hh} Pa; F = P·a = {=10000*hh}·{=a/10000:4} = {F} N.", "P = ρ·g·h = 1000·10·{hh} = {=10000*hh} Pa; F = P·a = {=10000*hh}·{=a/10000:4} = {F} N.", "P = ρ·g·h = 1000·10·{hh} = {=10000*hh} Pa; F = P·a = {=10000*hh}·{=a/10000:4} = {F} N."),
+          ]),
+        },
+      ],
+    });
+  }
 })();
