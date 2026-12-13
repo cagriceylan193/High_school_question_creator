@@ -292,4 +292,93 @@
       },
     ],
   });
+
+  // ================= 4) iki cismin havada karşılaşması (zor: bağıl hareketle süre + konum/hız) =================
+  // ortak değişkenler (kurgu vars): D (B atıldığı anda aradaki uzaklık), vrel (yaklaşma hızı), tb, hm, vbx, vby, vb
+  const topEt = (f, x, y, et, a = "end") => f.circle(x, y, 6, "obj") + f.text(x + (a === "end" ? -10 : 10), y, et, { a, cls: "b", halo: true });
+  const okY = (f, x, y, dy, et) => f.arrow(x, y, x, y + dy, "acc", 8) + f.text(x + 8, y + dy / 2, et, { a: "start", cls: "b", halo: true });
+  QB.add({
+    id: "yazili-atis-karsilasma-bagil", subject: "fizik", topic: "atis", grade: 11, level: 3,
+    aile: "aile51-atis-karsilasma", type: "yazili", skills: ["hesap", "gerekce"],
+    parts: [
+      { kind: "number", points: 3, unit: "s", answer: "tb", decimals: 2,
+        text: L3("B cismi atıldıktan kaç saniye sonra A ile B karşılaşır?", "How many seconds after B is launched do A and B meet?", "Wie viele Sekunden nach dem Abwurf von B treffen sich A und B?"),
+        partial: [{ points: 1, text: L3("İki cismin ivmesi aynı (g) olduğundan bağıl ivmenin sıfır olduğunu, bağıl hareketin düzgün olduğunu belirtir.", "States that both have the same acceleration g, so the relative acceleration is zero and the relative motion is uniform.", "Nennt, dass beide dieselbe Beschleunigung g haben, die Relativbeschleunigung also null und die Relativbewegung gleichförmig ist.") }, { points: 1, text: L3("B atıldığı andaki uzaklığı ve yaklaşma hızını doğru bulur.", "Finds the separation and the closing speed at the moment B is launched.", "Bestimmt Abstand und Annäherungsgeschwindigkeit beim Abwurf von B.") }],
+        solution: L3("1. adım (bağıl hareket): bağıl ivme sıfır. B atıldığı anda aradaki uzaklık D = {=D:2} m, birbirine yaklaşma hızı v<sub>bağıl</sub> = {=vrel:2} m/s → t = D / v<sub>bağıl</sub> = {=D:2} / {=vrel:2} = {=tb:3} s", "Step 1 (relative motion): the relative acceleration is zero. When B is launched the separation is D = {=D:2} m and the closing speed is v<sub>rel</sub> = {=vrel:2} m/s → t = D / v<sub>rel</sub> = {=D:2} / {=vrel:2} = {=tb:3} s", "Schritt 1 (Relativbewegung): Relativbeschleunigung null. Beim Abwurf von B ist der Abstand D = {=D:2} m, die Annäherungsgeschwindigkeit v<sub>rel</sub> = {=vrel:2} m/s → t = D / v<sub>rel</sub> = {=D:2} / {=vrel:2} = {=tb:3} s") },
+      { kind: "number", points: 2, unit: "m", answer: "hm", decimals: 2,
+        text: L3("Karşılaşma noktası, B'nin atıldığı noktadan kaç metre yukarıdadır?", "How many metres above the launch point of B is the meeting point?", "Wie viele Meter über dem Abwurfpunkt von B liegt der Treffpunkt?"),
+        partial: [{ points: 1, text: L3("B'nin düşey konum denklemini kurar: y = v<sub>By</sub>·t − ½·g·t².", "Sets up the vertical position of B: y = v<sub>By</sub>·t − ½·g·t².", "Stellt die vertikale Lage von B auf: y = v<sub>By</sub>·t − ½·g·t².") }],
+        solution: L3("2. adım (yere göre): y = v<sub>By</sub>·t − ½·g·t² = {=vby:2}·{=tb:3} − ½·{g}·{=tb:3}² = {=hm:2} m", "Step 2 (relative to the ground): y = v<sub>By</sub>·t − ½·g·t² = {=vby:2}·{=tb:3} − ½·{g}·{=tb:3}² = {=hm:2} m", "Schritt 2 (gegenüber dem Boden): y = v<sub>By</sub>·t − ½·g·t² = {=vby:2}·{=tb:3} − ½·{g}·{=tb:3}² = {=hm:2} m") },
+      { kind: "number", points: 3, unit: "m/s", answer: "vb", decimals: 2,
+        text: L3("Karşılaşma anında B cisminin yere göre hızının büyüklüğünü bulunuz.", "Find the magnitude of the velocity of B relative to the ground at the moment they meet.", "Bestimme den Betrag der Geschwindigkeit von B gegenüber dem Boden im Moment des Treffens."),
+        partial: [{ points: 1, text: L3("Düşey hızı bulur: v<sub>y</sub> = v<sub>By</sub> − g·t.", "Finds the vertical velocity: v<sub>y</sub> = v<sub>By</sub> − g·t.", "Bestimmt die vertikale Geschwindigkeit: v<sub>y</sub> = v<sub>By</sub> − g·t.") }],
+        solution: L3("v<sub>y</sub> = v<sub>By</sub> − g·t = {=vby:2} − {g}·{=tb:3} = {=vby-g*tb:2} m/s{if:vbx > 0|; yatay bileşen v<sub>Bx</sub> = {=vbx:2} m/s sabit, v = √({=vbx:2}² + {=vby-g*tb:2}²) = {=vb:2} m/s| → v = {=vb:2} m/s}", "v<sub>y</sub> = v<sub>By</sub> − g·t = {=vby:2} − {g}·{=tb:3} = {=vby-g*tb:2} m/s{if:vbx > 0|; the horizontal component v<sub>Bx</sub> = {=vbx:2} m/s is constant, v = √({=vbx:2}² + {=vby-g*tb:2}²) = {=vb:2} m/s| → v = {=vb:2} m/s}", "v<sub>y</sub> = v<sub>By</sub> − g·t = {=vby:2} − {g}·{=tb:3} = {=vby-g*tb:2} m/s{if:vbx > 0|; die horizontale Komponente v<sub>Bx</sub> = {=vbx:2} m/s ist konstant, v = √({=vbx:2}² + {=vby-g*tb:2}²) = {=vb:2} m/s| → v = {=vb:2} m/s}") },
+      { kind: "text",
+        text: L3("Karşılaşma anında A ile B'nin birbirine göre hızının büyüklüğü nedir? Yer çekiminin, iki cismin birbirine yaklaşmasını neden hızlandırmadığını ya da yavaşlatmadığını açıklayınız.", "What is the magnitude of the velocity of A relative to B at the moment they meet? Explain why gravity neither speeds up nor slows down the approach of the two objects.", "Wie groß ist der Betrag der Geschwindigkeit von A relativ zu B im Moment des Treffens? Erkläre, warum die Schwerkraft die Annäherung der beiden Körper weder beschleunigt noch verlangsamt."),
+        model: L3("İki cisim de aynı g ivmesiyle hareket eder; birinin hızındaki değişim (g·t) diğerininkiyle aynıdır, bu yüzden bağıl ivme sıfırdır. Bağıl hız, B'nin atıldığı andaki değerinde kalır: v<sub>bağıl</sub> = {=vrel:2} m/s. Karşılaşma anında da birbirlerine göre hızları {=vrel:2} m/s'dir; yer çekimi her ikisini aynı biçimde etkilediğinden yaklaşma ne hızlanır ne yavaşlar.", "Both objects move with the same acceleration g; the change in velocity (g·t) is the same for both, so the relative acceleration is zero. The relative velocity keeps its value from the moment B is launched: v<sub>rel</sub> = {=vrel:2} m/s. At the meeting point their relative speed is still {=vrel:2} m/s; gravity affects both equally, so the approach neither speeds up nor slows down.", "Beide Körper bewegen sich mit derselben Beschleunigung g; die Geschwindigkeitsänderung (g·t) ist für beide gleich, also ist die Relativbeschleunigung null. Die Relativgeschwindigkeit behält ihren Wert vom Abwurf von B: v<sub>rel</sub> = {=vrel:2} m/s. Auch beim Treffen beträgt sie {=vrel:2} m/s; die Schwerkraft wirkt auf beide gleich, die Annäherung wird weder schneller noch langsamer."),
+        rubric: [
+          { points: 1, text: L3("Bağıl hızın büyüklüğünü sayısıyla doğru verir.", "Gives the magnitude of the relative velocity correctly with the number.", "Gibt den Betrag der Relativgeschwindigkeit mit Zahl richtig an.") },
+          { points: 1, text: L3("İki cismin ivmesinin aynı olduğunu belirtir.", "States that both objects have the same acceleration.", "Nennt, dass beide Körper dieselbe Beschleunigung haben.") },
+          { points: 1, text: L3("Bu yüzden bağıl ivmenin sıfır, bağıl hızın sabit olduğunu açıklar.", "Explains that therefore the relative acceleration is zero and the relative velocity constant.", "Erklärt, dass deshalb die Relativbeschleunigung null und die Relativgeschwindigkeit konstant ist.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 balkondan serbest bırakılan top + altındaki yerden aynı anda yukarı atılan top
+        vars: { g: 10, h: { values: [20, 30] }, v0: { values: [20, 25] }, D: "h", vrel: "v0", tb: "D / vrel", vbx: 0, vby: "v0", hm: "vby * tb - g * tb ^ 2 / 2", vb: "abs(vby - g * tb)" },
+        figure: (v, f) => {
+          const s = 130 / v.h, yb = 170, x0 = 160, ya = yb - s * v.h, fig = f.svg(340, 206);
+          fig.add(f.zemin("plain", 14, 330, yb), f.rect(40, ya - 30, 80, yb - ya + 30, "obj"), f.line(40, ya, x0 + 14, ya, "ln thick"), f.rect(56, ya - 22, 16, 14, "thin"), f.rect(88, ya - 22, 16, 14, "thin"),
+            f.dashed(x0, ya + 8, x0, yb - 8), topEt(f, x0, ya - 6, "A", "start"), topEt(f, x0, yb - 6, "B", "end"),
+            okY(f, x0 + 18, yb - 10, -40, nf(f, v.v0) + " m/s"), f.dimV(x0 + 100, ya, yb, nf(f, v.h) + " m", false, true), f.dashed(x0 + 26, ya, x0 + 104, ya));
+          return fig;
+        },
+        text: X((w) => w("Yerden {h} m yükseklikteki bir balkondan A topu serbest bırakılıyor. Aynı anda, balkonun tam altındaki yerden B topu düşey yukarı {v0} m/s hızla atılıyor. Topları noktasal kabul edip hava direncini önemsemeyerek ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "Ball A is released from a balcony {h} m above the ground. At the same moment ball B is thrown vertically upwards at {v0} m/s from the ground directly below the balcony. Treating the balls as points, ignoring air resistance and taking g = {g} m/s², answer the following questions.", "Von einem Balkon {h} m über dem Boden wird Ball A losgelassen. Im selben Moment wird Ball B vom Boden direkt unter dem Balkon mit {v0} m/s senkrecht nach oben geworfen. Betrachte die Bälle als punktförmig und beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s²."))
+      },
+      { // k2 pencereden aşağı atılan top + bahçeden yukarı atılan top (ikisi de ilk hızlı)
+        vars: { g: 10, h: { values: [15, 25] }, vA: 5, v0: { values: [15, 20] }, D: "h", vrel: "vA + v0", tb: "D / vrel", vbx: 0, vby: "v0", hm: "vby * tb - g * tb ^ 2 / 2", vb: "abs(vby - g * tb)" },
+        figure: (v, f) => {
+          const s = 130 / v.h, yb = 170, x0 = 150, ya = yb - s * v.h, fig = f.svg(340, 206);
+          fig.add(f.zemin("cimen", 14, 330, yb), f.rect(30, ya - 34, 100, yb - ya + 34, "obj"), f.rect(70, ya - 14, 26, 22, "thin"),
+            f.dashed(x0, ya + 8, x0, yb - 8), topEt(f, x0, ya, "A", "end"), okY(f, x0 + 18, ya + 6, 34, nf(f, v.vA) + " m/s"), topEt(f, x0, yb - 6, "B", "end"),
+            okY(f, x0 + 18, yb - 10, -40, nf(f, v.v0) + " m/s"), f.dimV(x0 + 110, ya, yb, nf(f, v.h) + " m", false, true), f.dashed(x0 + 8, ya, x0 + 114, ya));
+          return fig;
+        },
+        text: X((w) => w("Yerden {h} m yükseklikteki bir pencereden bir çocuk A topunu düşey aşağı {vA} m/s hızla atıyor. Aynı anda pencerenin tam altındaki bahçede arkadaşı B topunu düşey yukarı {v0} m/s hızla atıyor. Topları noktasal kabul edip hava direncini önemsemeyerek ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "From a window {h} m above the ground a child throws ball A vertically downwards at {vA} m/s. At the same moment a friend in the garden directly below the window throws ball B vertically upwards at {v0} m/s. Treating the balls as points, ignoring air resistance and taking g = {g} m/s², answer the following questions.", "Aus einem Fenster {h} m über dem Boden wirft ein Kind Ball A mit {vA} m/s senkrecht nach unten. Im selben Moment wirft eine Freundin im Garten direkt unter dem Fenster Ball B mit {v0} m/s senkrecht nach oben. Betrachte die Bälle als punktförmig und beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s²."))
+      },
+      { // k3 nişan alıp atış: hedef top serbest bırakıldığı anda ona doğru eğik atılan mantar mermi
+        vars: { g: 10, k: { values: [1, 1.5] }, L: "8 * k", h: "6 * k", v0: { values: [15, 20] }, D: "10 * k", vrel: "v0", tb: "D / vrel", vbx: "0.8 * v0", vby: "0.6 * v0", hm: "vby * tb - g * tb ^ 2 / 2", vb: "sqrt(vbx ^ 2 + (vby - g * tb) ^ 2)" },
+        figure: (v, f) => {
+          const s = 200 / v.L, yb = 30 + s * v.h, x0 = 60, xa = x0 + s * v.L, ya = yb - s * v.h, fig = f.svg(340, yb + 40);
+          fig.add(f.zemin("plain", 14, 330, yb), f.line(xa + 20, yb, xa + 20, ya - 8, "ln thick"), f.line(xa + 20, ya - 8, xa + 4, ya - 8), f.line(xa + 4, ya - 8, xa + 4, ya - 4, "thin"),
+            f.dashed(x0, yb, xa, ya), topEt(f, xa, ya + 2, "A", "end"), f.dot(x0, yb, 3), f.text(x0 - 8, yb - 10, "B", { a: "end", cls: "b", halo: true }),
+            f.arrow(x0 + 6, yb - 14, x0 + 6 + 32, yb - 14 - 24, "acc", 8), f.text(x0 + 24, yb - 44, nf(f, v.v0) + " m/s", { a: "end", cls: "b", halo: true }),
+            f.dimH(x0, xa, yb + 20, nf(f, v.L) + " m", true, true), f.dimV(xa + 36, ya, yb, nf(f, v.h) + " m", false, true));
+          return fig;
+        },
+        text: X((w) => w("Bir sirk gösterisinde, yerdeki yaylı tüfekten {L} m yatay uzaklıkta ve yerden {h} m yükseklikte tutulan A hedef topu serbest bırakıldığı anda, tüfekten doğrudan A'ya nişan alınarak B mantar mermisi {v0} m/s hızla fırlatılıyor (namlu yer seviyesinde kabul edilecek). Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "In a circus act, at the moment target ball A, held {L} m horizontally from a spring gun on the ground and {h} m above the ground, is released, cork bullet B is fired from the gun aimed directly at A with a speed of {v0} m/s (take the muzzle at ground level). Ignoring air resistance and taking g = {g} m/s², answer the following questions.", "In einer Zirkusvorstellung wird in dem Moment, in dem der Zielball A ({L} m horizontal von einem Federgewehr am Boden entfernt und {h} m über dem Boden gehalten) losgelassen wird, das Korkgeschoss B direkt auf A gezielt mit {v0} m/s abgefeuert (die Mündung liegt auf Bodenhöhe). Beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s²."))
+      },
+      { // k4 jonglör: aynı elden aynı hızla Δt arayla yukarı atılan iki top
+        vars: { g: 10, v0: { values: [5, 6] }, dt: { values: [0.4, 0.6] }, D: "v0 * dt - g * dt ^ 2 / 2", vrel: "g * dt", tb: "D / vrel", vbx: 0, vby: "v0", hm: "vby * tb - g * tb ^ 2 / 2", vb: "abs(vby - g * tb)" },
+        figure: (v, f) => {
+          const s = 70, yb = 186, xh = 170, yh = yb - 1.1 * s, fig = f.svg(340, 220), y1 = yh - s * v.D;
+          fig.add(f.zemin("plain", 14, 330, yb), f.kisi(xh - 0.35 * 1.6 * s, yb, 1.6 * s, 1), f.dashed(xh, yh - 8, xh, y1 + 8), topEt(f, xh, y1, "A", "end"),
+            topEt(f, xh, yh - 6, "B", "end"), okY(f, xh + 18, yh - 10, -40, nf(f, v.v0) + " m/s"),
+            f.text(326, 18, "Δt = " + nf(f, v.dt) + " s", { a: "end", cls: "mut", halo: true }));
+          return fig;
+        },
+        text: X((w) => w("Bir jonglör A topunu elinden düşey yukarı {v0} m/s hızla atıyor; Δt = {dt} s sonra B topunu da aynı noktadan aynı hızla (düşey yukarı {v0} m/s) atıyor. Şekil, B'nin atıldığı anı gösteriyor. Topları noktasal kabul edip hava direncini önemsemeyerek ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "A juggler throws ball A vertically upwards from the hand at {v0} m/s; Δt = {dt} s later the juggler throws ball B from the same point with the same velocity (vertically upwards at {v0} m/s). The figure shows the moment B is thrown. Treating the balls as points, ignoring air resistance and taking g = {g} m/s², answer the following questions.", "Eine Jongleurin wirft Ball A mit {v0} m/s senkrecht nach oben; Δt = {dt} s später wirft sie Ball B vom selben Punkt mit derselben Geschwindigkeit ({v0} m/s senkrecht nach oben). Die Abbildung zeigt den Moment, in dem B geworfen wird. Betrachte die Bälle als punktförmig und beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s²."))
+      },
+      { // k5 su balonu oyunu: çatıdan bırakılan balon + Δt sonra yerden atılan top
+        vars: { g: 10, h: 20, dt: { values: [0.5, 1] }, v0: { values: [15, 20] }, D: "h - g * dt ^ 2 / 2", vrel: "v0 + g * dt", tb: "D / vrel", vbx: 0, vby: "v0", hm: "vby * tb - g * tb ^ 2 / 2", vb: "abs(vby - g * tb)" },
+        figure: (v, f) => {
+          const s = 130 / v.h, yb = 172, x0 = 170, ya = yb - s * v.h, fig = f.svg(340, 208);
+          fig.add(f.zemin("plain", 14, 330, yb), f.rect(40, ya, 110, yb - ya, "obj"), f.poly([[34, ya], [95, ya - 26], [156, ya]], "obj"),
+            f.dashed(x0, ya + 8, x0, yb - 8), topEt(f, x0, ya, "A", "start"), topEt(f, x0, yb - 6, "B", "end"), okY(f, x0 + 18, yb - 10, -40, nf(f, v.v0) + " m/s"),
+            f.dimV(x0 + 110, ya, yb, nf(f, v.h) + " m", false, true), f.dashed(x0 + 26, ya, x0 + 114, ya), f.text(326, 18, "Δt = " + nf(f, v.dt) + " s", { a: "end", cls: "mut", halo: true }));
+          return fig;
+        },
+        text: X((w) => w("Su balonu oyununda, yerden {h} m yükseklikteki çatının kenarında duran çocuk A balonunu serbest bırakıyor. Δt = {dt} s sonra, çatı kenarının tam altındaki arkadaşı B topunu yerden düşey yukarı {v0} m/s hızla atıyor. Balonu ve topu noktasal kabul edip hava direncini önemsemeyerek ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "In a water-balloon game a child at the edge of a roof {h} m above the ground releases balloon A. Δt = {dt} s later a friend directly below the roof edge throws ball B vertically upwards from the ground at {v0} m/s. Treating the balloon and the ball as points, ignoring air resistance and taking g = {g} m/s², answer the following questions.", "Bei einem Wasserbombenspiel lässt ein Kind am Rand eines Daches {h} m über dem Boden den Ballon A los. Δt = {dt} s später wirft eine Freundin direkt unter der Dachkante Ball B mit {v0} m/s vom Boden senkrecht nach oben. Betrachte Ballon und Ball als punktförmig und beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s²."))
+      },
+    ],
+  });
 })();

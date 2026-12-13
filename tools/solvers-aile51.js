@@ -59,4 +59,38 @@ S["yazili-atis-engel-ustunden"] = { parts: {
   2: (s) => genelUc(s).xL - s.d,
 } };
 
+// karşılaşma: iki cisim ayrı ayrı adım adım; A t = 0'da (xA, hA, vAy) ile, B t = τ'da (0, 0) noktasından (vbx, vby) ile başlar.
+// Karşılaşma: B, A'nın yatay hizasına geldiğinde (xA > 0) ya da düşey konumlar kesiştiğinde (xA = 0). Dönen süre B'nin atılışından ölçülür.
+function karsilas(o) {
+  const dt = 1e-5; let t = 0, yA = o.hA, vA = o.vAy, xB = 0, yB = 0, vB = o.vby, bas = false, onceki = null;
+  while (t < 20) {
+    if (!bas && t >= o.tau - 1e-12) bas = true;
+    const yAn = yA + vA * dt - 0.5 * o.g * dt * dt, vAn = vA - o.g * dt;
+    let yBn = yB, vBn = vB, xBn = xB;
+    if (bas) { yBn = yB + vB * dt - 0.5 * o.g * dt * dt; vBn = vB - o.g * dt; xBn = xB + o.vbx * dt; }
+    if (bas) {
+      let k = null;
+      if (o.xA > 0) { if (xBn >= o.xA) k = (o.xA - xB) / (xBn - xB); }
+      else { const d0 = yB - yA, d1 = yBn - yAn; if (d0 * d1 <= 0 && d0 !== d1) k = d0 / (d0 - d1); }
+      if (k !== null) {
+        const tB = t + dt * k - o.tau, vy = vB - o.g * dt * k;
+        return { tb: tB, hm: yB + (yBn - yB) * k, vb: Math.hypot(o.vbx, vy) };
+      }
+    }
+    yA = yAn; vA = vAn; yB = yBn; vB = vBn; xB = xBn; t += dt;
+  }
+  return { tb: NaN, hm: NaN, vb: NaN };
+}
+const kurKars = (s) => {
+  if (s.vbx > 0) return { hA: s.h, vAy: 0, xA: s.L, tau: 0, vbx: s.vbx, vby: s.vby, g: s.g };             // nişan alıp atış
+  if (s.vA) return { hA: s.h, vAy: -s.vA, xA: 0, tau: 0, vbx: 0, vby: s.v0, g: s.g };                     // ikisi de ilk hızlı
+  if (s.h === undefined) return { hA: 0, vAy: s.v0, xA: 0, tau: s.dt, vbx: 0, vby: s.v0, g: s.g };        // jonglör
+  return { hA: s.h, vAy: 0, xA: 0, tau: s.dt || 0, vbx: 0, vby: s.v0, g: s.g };                           // serbest bırakma (+ gecikme)
+};
+S["yazili-atis-karsilasma-bagil"] = { parts: {
+  0: (s) => karsilas(kurKars(s)).tb,
+  1: (s) => karsilas(kurKars(s)).hm,
+  2: (s) => karsilas(kurKars(s)).vb,
+} };
+
 module.exports = S;
