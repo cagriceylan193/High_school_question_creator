@@ -148,67 +148,134 @@
     });
   }
 
-  // ---------- ISKELET fiz9-basinc-tipa-kuvvet-orta (tools/iskelet.js, 2026-12-13): TODO'ları doldur; TODO kaldıkça check.js hata verir ----------
-  { // blok kapsamı: ortak yardımcılar (questions/_ortak.js) bu bloğa özel adlarla alınır
-    const { X } = QB.ORTAK;
+  // ======================================================================================================
+  // 2) fiz9-basinc-tipa-kuvvet-orta — sıvının tıpaya/vanaya uyguladığı kuvvetten (F = ρ·g·h·A) ters yönde derinlik, özkütle, alan
+  //    küvet tıpası (en büyük derinlik), bilinmeyen sıvı (özkütle), sandal tabanı (en büyük alan), su kulesi vanası (seviye düşüşü),
+  //    iki tıpalı kap (taban → yan tıpa oranı)
+  // ======================================================================================================
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    const E12 = { size: 12, halo: true }, E12s = { size: 12, a: "start", halo: true }, E11 = { size: 11, halo: true, cls: "mut" };
+    const IKI2 = (e) => `abs((${e}) * 100 - round((${e}) * 100)) < 0.000001`;
     QB.add({
       id: "fiz9-basinc-tipa-kuvvet-orta", subject: "fizik", topic: "basinc", grade: 9, level: 2,
       aile: "aile45-basinc-tipa",
-      unit: "TODO", // TODO: birim ("" birimsiz); gerekirse decimals: N
+      celdiriciIsaret: true,
+      unit: "N",
       scenarios: [
-        { // k1 TODO: durum/düzenek 1 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 1 sorusu (tr)", "TODO scenario 1 question (en)", "TODO Szenario 1 Frage (de)")),
+        { // k1 küvet tıpası en çok F'ye dayanıyor → küvete doldurulabilecek en büyük su derinliği (cm)
+          vars: { A: { values: [10, 12, 16, 20] }, F: { values: [3, 4, 5, 6, 8] }, h: "100 * F / A" },
+          where: [TAM("h"), "h >= 20", "h <= 60"],
+          answer: "h", unit: "cm",
+          distractors: ["1000 * F / A", "F / A", "10 * F / A", "50 * F / A"],
+          figure: (v, f) => {
+            const s = f.svg(330, 186), x = 24, y = 40, w = 200, H = 92, yb = y + H, lh = 1.3 * v.h, xt = x + 46;
+            s.add(f.tipaSahne({ tur: "kap", kuvet: true, x, y, w, h: H, lh, tipalar: [{ yer: "taban", u: 46, b: 14 }] }),
+              f.dimV(x + w - 34, yb - lh, yb, "h = ?", true, true),
+              f.arrow(xt, yb + 10, xt, yb + 34, "acc"), f.text(xt + 8, yb + 26, "F", { size: 13, a: "start", halo: true }),
+              f.text(x + w + 14, yb - 34, FC(f, "tıpa:", "plug:", "Stöpsel:"), { size: 11, a: "start", halo: true, cls: "mut" }),
+              f.text(x + w + 14, yb - 16, "A = " + f.n(v.A) + " cm²", { size: 11, a: "start", halo: true }),
+              f.text(x + w + 14, yb + 2, "F ≤ " + f.n(v.F) + " N", { size: 11, a: "start", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir küvetin tabanındaki gider deliği, kesit alanı {A} cm² olan lastik bir tıpayla kapatılmıştır. Tıpa, suyun kendisine uyguladığı kuvvet en çok {F} N olana kadar yerinde kalabiliyor. Tıpa yerinden çıkmadan küvete doldurulabilecek suyun derinliği en çok kaç cm'dir? (ρ<sub>su</sub> = 1000 kg/m³, g = 10 N/kg; açık hava basıncı hesaba katılmaz.)",
+            "The drain hole in the bottom of a bathtub is closed by a rubber plug of cross-section {A} cm². The plug stays in place as long as the force the water exerts on it is at most {F} N. What is the greatest depth of water, in cm, that can be filled into the tub without the plug coming out? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 N/kg; ignore atmospheric pressure.)",
+            "Das Abflussloch im Boden einer Badewanne ist mit einem Gummistöpsel des Querschnitts {A} cm² verschlossen. Der Stöpsel hält, solange die Kraft des Wassers auf ihn höchstens {F} N beträgt. Wie tief darf das Wasser in der Wanne höchstens sein, in cm, ohne dass der Stöpsel herausgedrückt wird? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 N/kg; Luftdruck wird nicht berücksichtigt.)")),
           steps: X((w) => [
-            w("TODO kurgu 1 adım 1 (tr)", "TODO scenario 1 step 1 (en)", "TODO Szenario 1 Schritt 1 (de)"),
-            w("TODO kurgu 1 adım 2 (tr)", "TODO scenario 1 step 2 (en)", "TODO Szenario 1 Schritt 2 (de)"),
+            w("Tıpanın dayanabileceği en büyük basınç: P = F / A = {F} / {=A/10000:4} m² = {=10000*F/A} Pa.", "Greatest pressure the plug can withstand: P = F / A = {F} / {=A/10000:4} m² = {=10000*F/A} Pa.", "Größter Druck, den der Stöpsel aushält: P = F / A = {F} / {=A/10000:4} m² = {=10000*F/A} Pa."),
+            w("P = ρ · g · h → h = {=10000*F/A} / (1000 · 10) = {=F/A:2} m = {h} cm.", "P = ρ · g · h → h = {=10000*F/A} / (1000 · 10) = {=F/A:2} m = {h} cm.", "P = ρ · g · h → h = {=10000*F/A} / (1000 · 10) = {=F/A:2} m = {h} cm."),
           ]),
         },
-        { // k2 TODO: durum/düzenek 2 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 2 sorusu (tr)", "TODO scenario 2 question (en)", "TODO Szenario 2 Frage (de)")),
+        { // k2 bilinmeyen sıvı: tabandaki tıpaya etkiyen kuvvet ölçülüyor → sıvının özkütlesi (g/cm³)
+          vars: { d: { values: [0.8, 0.9, 1.1, 1.25] }, h: { values: [20, 40, 50] }, A: { values: [10, 20, 25] }, F: "d * h * A / 100" },
+          where: [IKI2("F")],
+          answer: "d", unit: "g/cm³", decimals: 2,
+          distractors: ["10 * d", "d / 10", "2 * d", "d / 2"],
+          figure: (v, f) => {
+            const s = f.svg(310, 200), x = 92, y = 24, w = 90, H = 140, yb = y + H, lh = 2.2 * v.h, xt = x + w / 2;
+            s.add(f.tipaSahne({ tur: "kap", cls: "liq2", x, y, w, h: H, lh, tipalar: [{ yer: "taban", u: w / 2, b: 14 }] }),
+              f.dimV(x - 14, yb - lh, yb, "h = " + f.n(v.h) + " cm", true, true),
+              f.arrow(xt, yb + 10, xt, yb + 32, "acc"), f.text(xt + 8, yb + 24, "F = " + f.n(v.F) + " N", { size: 12, a: "start", halo: true }),
+              f.text(x + w + 12, yb - 12, FC(f, "tıpa: ", "plug: ", "Stöpsel: ") + f.n(v.A) + " cm²", { size: 11, a: "start", halo: true }),
+              f.text(xt, yb - lh / 2, "?", E12));
+            return s;
+          },
+          text: X((w) => w("Bir laboratuvarda, tabanında kesit alanı {A} cm² olan bir tıpa bulunan silindir biçimli bir kaba cinsi bilinmeyen bir sıvı, {h} cm yüksekliğe kadar dolduruluyor. Tıpaya bağlı bir kuvvet algılayıcısı, sıvının tıpaya uyguladığı kuvveti {F} N ölçüyor. Sıvının özkütlesi kaç g/cm³'tür? (g = 10 N/kg; açık hava basıncı hesaba katılmaz.)",
+            "In a laboratory, an unknown liquid is poured to a height of {h} cm into a cylindrical vessel that has a plug of cross-section {A} cm² in its bottom. A force sensor attached to the plug measures the force of the liquid on the plug as {F} N. What is the density of the liquid, in g/cm³? (g = 10 N/kg; ignore atmospheric pressure.)",
+            "Im Labor wird eine unbekannte Flüssigkeit bis zur Höhe {h} cm in ein zylindrisches Gefäß gefüllt, in dessen Boden ein Stöpsel des Querschnitts {A} cm² sitzt. Ein am Stöpsel befestigter Kraftsensor misst die Kraft der Flüssigkeit auf den Stöpsel zu {F} N. Wie groß ist die Dichte der Flüssigkeit in g/cm³? (g = 10 N/kg; Luftdruck wird nicht berücksichtigt.)")),
           steps: X((w) => [
-            w("TODO kurgu 2 adım 1 (tr)", "TODO scenario 2 step 1 (en)", "TODO Szenario 2 Schritt 1 (de)"),
-            w("TODO kurgu 2 adım 2 (tr)", "TODO scenario 2 step 2 (en)", "TODO Szenario 2 Schritt 2 (de)"),
+            w("Tabandaki sıvı basıncı: P = F / A = {F} / {=A/10000:4} m² = {=10000*F/A} Pa.", "Liquid pressure at the bottom: P = F / A = {F} / {=A/10000:4} m² = {=10000*F/A} Pa.", "Flüssigkeitsdruck am Boden: P = F / A = {F} / {=A/10000:4} m² = {=10000*F/A} Pa."),
+            w("ρ = P / (g · h) = {=10000*F/A} / (10 · {=h/100:2}) = {=1000*d} kg/m³ = {d} g/cm³.", "ρ = P / (g · h) = {=10000*F/A} / (10 · {=h/100:2}) = {=1000*d} kg/m³ = {d} g/cm³.", "ρ = P / (g · h) = {=10000*F/A} / (10 · {=h/100:2}) = {=1000*d} kg/m³ = {d} g/cm³."),
           ]),
         },
-        { // k3 TODO: durum/düzenek 3 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 3 sorusu (tr)", "TODO scenario 3 question (en)", "TODO Szenario 3 Frage (de)")),
+        { // k3 sandal tabanındaki tahliye deliği: su tıpayı alttan iter; tıpanın dayanımı → deliğin en büyük alanı (cm²)
+          vars: { h: { values: [40, 50, 60, 80] }, F: { values: [6, 8, 10, 12, 15, 16] }, A: "100 * F / h" },
+          where: [TAM("A"), "A >= 10", "A <= 30"],
+          answer: "A", unit: "cm²",
+          distractors: ["F / h", "10 * F / h", "1000 * F / h", "200 * F / h"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), yw = 74, dal = 1.1 * v.h, cx = 196, xt = cx - 60 + 84;
+            s.add(f.tipaSahne({ tur: "tekne", x: 14, y: yw, w: 312, h: 112, cx, gw: 120, dalma: dal, tipalar: [{ u: 84, b: 14 }] }),
+              f.dimV(cx - 108, yw, yw + dal, "h = " + f.n(v.h) + " cm", true, true),
+              f.arrow(xt, yw + dal + 34, xt, yw + dal + 10, "acc"), f.text(xt + 8, yw + dal + 26, "F", { size: 13, a: "start", halo: true }),
+              f.text(cx, 22, FC(f, "tıpa en çok ", "plug holds at most ", "Stöpsel hält höchstens ") + f.n(v.F) + " N", E12));
+            return s;
+          },
+          text: X((w) => w("Bir sandalın tabanındaki su tahliye deliği, içeriden lastik bir tıpayla kapatılmıştır. Sandal göl suyunda yüzerken tabanı su yüzeyinin {h} cm altındadır. Tıpa, suyun kendisine alttan uyguladığı kuvvet en çok {F} N olana kadar yerinde kalabildiğine göre, deliğin kesit alanı en çok kaç cm² olabilir? (ρ<sub>su</sub> = 1000 kg/m³, g = 10 N/kg; açık hava basıncı hesaba katılmaz.)",
+            "The drain hole in the bottom of a rowing boat is closed from inside by a rubber plug. While the boat floats on a lake, its bottom is {h} cm below the water surface. The plug stays in place as long as the force the water exerts on it from below is at most {F} N. What is the largest possible cross-sectional area of the hole, in cm²? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 N/kg; ignore atmospheric pressure.)",
+            "Das Ablaufloch im Boden eines Ruderboots ist von innen mit einem Gummistöpsel verschlossen. Schwimmt das Boot auf einem See, liegt sein Boden {h} cm unter der Wasseroberfläche. Der Stöpsel hält, solange die Kraft des Wassers von unten höchstens {F} N beträgt. Wie groß darf die Querschnittsfläche des Lochs höchstens sein, in cm²? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 N/kg; Luftdruck wird nicht berücksichtigt.)")),
           steps: X((w) => [
-            w("TODO kurgu 3 adım 1 (tr)", "TODO scenario 3 step 1 (en)", "TODO Szenario 3 Schritt 1 (de)"),
-            w("TODO kurgu 3 adım 2 (tr)", "TODO scenario 3 step 2 (en)", "TODO Szenario 3 Schritt 2 (de)"),
+            w("Sandal tabanı hizasında su basıncı: P = ρ · g · h = 1000 · 10 · {=h/100:2} = {=100*h} Pa.", "Water pressure at the level of the boat's bottom: P = ρ · g · h = 1000 · 10 · {=h/100:2} = {=100*h} Pa.", "Wasserdruck in Höhe des Bootsbodens: P = ρ · g · h = 1000 · 10 · {=h/100:2} = {=100*h} Pa."),
+            w("A = F / P = {F} / {=100*h} = {=A/10000:4} m² = {A} cm².", "A = F / P = {F} / {=100*h} = {=A/10000:4} m² = {A} cm².", "A = F / P = {F} / {=100*h} = {=A/10000:4} m² = {A} cm²."),
           ]),
         },
-        { // k4 TODO: durum/düzenek 4 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 4 sorusu (tr)", "TODO scenario 4 question (en)", "TODO Szenario 4 Frage (de)")),
+        { // k4 su kulesi: zemindeki vanaya etkiyen kuvvet F1'den F2'ye düşüyor → depodaki seviyenin alçalması (m)
+          vars: { A: { values: [20, 25, 40, 50] }, dh: { values: [2, 3, 4, 5] }, h2: { values: [12, 15, 18, 20] }, F1: "(h2 + dh) * A", F2: "h2 * A" },
+          where: [...FARK("dh", "10 * dh", "h2 + dh", "h2", "dh / 10")],
+          answer: "dh", unit: "m",
+          distractors: ["10 * (F1 - F2) / A", "F1 / A", "F2 / A", "(F1 - F2) / A / 10"],
+          figure: (v, f) => {
+            const s = f.svg(330, 200), yb = 184, sc = 5, yv = yb - 9, ys2 = yv - v.h2 * sc, ys1 = ys2 - v.dh * sc, x = 40, w = 76, xv = 200;
+            s.add(f.tipaSahne({ tur: "kule", x, y: ys1 - 8, w, h: v.dh * sc + 22, lh: 14, yb, xv }),
+              f.dashed(x, ys1, x + w, ys1), f.text(x + w + 8, ys1, FC(f, "sabah", "morning", "morgens"), { size: 10, a: "start", cls: "mut", halo: true }),
+              f.text(x + w + 8, ys2 + 2, FC(f, "akşam", "evening", "abends"), { size: 10, a: "start", cls: "mut", halo: true }),
+              f.text(xv - 4, yv - 64, FC(f, "vana: ", "valve: ", "Ventil: ") + f.n(v.A) + " cm²", { size: 11, a: "start", halo: true }),
+              f.text(xv - 4, yv - 46, "F₁ = " + f.n(v.F1) + " N", { size: 11, a: "start", halo: true }),
+              f.text(xv + 28, yv - 9, "F₂ = " + f.n(v.F2) + " N", { size: 11, a: "start", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir su kulesinin deposundan inen boru, zemindeki kapalı bir vanaya bağlıdır ve boru tamamen suyla doludur. Sabah, suyun vananın {A} cm²'lik kapağına uyguladığı kuvvet {F1} N'dur. Gün içinde depodaki su kullanıldıkça akşam bu kuvvet {F2} N'a düşüyor. Depodaki su seviyesi kaç m alçalmıştır? (ρ<sub>su</sub> = 1000 kg/m³, g = 10 N/kg; açık hava basıncı hesaba katılmaz.)",
+            "The pipe coming down from the tank of a water tower is connected to a closed valve at ground level, and the pipe is completely full of water. In the morning, the force of the water on the {A} cm² valve disc is {F1} N. As water is used during the day, this force has dropped to {F2} N by the evening. By how many m has the water level in the tank fallen? (ρ<sub>water</sub> = 1000 kg/m³, g = 10 N/kg; ignore atmospheric pressure.)",
+            "Das vom Behälter eines Wasserturms herabführende Rohr ist am Boden mit einem geschlossenen Ventil verbunden; das Rohr ist vollständig mit Wasser gefüllt. Morgens übt das Wasser auf die {A} cm² große Ventilscheibe eine Kraft von {F1} N aus. Weil tagsüber Wasser entnommen wird, sinkt diese Kraft bis zum Abend auf {F2} N. Um wie viele m ist der Wasserspiegel im Behälter gesunken? (ρ<sub>Wasser</sub> = 1000 kg/m³, g = 10 N/kg; Luftdruck wird nicht berücksichtigt.)")),
           steps: X((w) => [
-            w("TODO kurgu 4 adım 1 (tr)", "TODO scenario 4 step 1 (en)", "TODO Szenario 4 Schritt 1 (de)"),
-            w("TODO kurgu 4 adım 2 (tr)", "TODO scenario 4 step 2 (en)", "TODO Szenario 4 Schritt 2 (de)"),
+            w("Vanadaki basıncın azalması: ΔP = (F<sub>1</sub> − F<sub>2</sub>) / A = {=F1-F2} / {=A/10000:4} m² = {=10000*dh} Pa.", "Decrease of pressure at the valve: ΔP = (F<sub>1</sub> − F<sub>2</sub>) / A = {=F1-F2} / {=A/10000:4} m² = {=10000*dh} Pa.", "Druckabnahme am Ventil: ΔP = (F<sub>1</sub> − F<sub>2</sub>) / A = {=F1-F2} / {=A/10000:4} m² = {=10000*dh} Pa."),
+            w("Basınç yalnız seviye farkına bağlıdır: Δh = ΔP / (ρ · g) = {=10000*dh} / 10000 = {dh} m.", "The pressure depends only on the height of the level: Δh = ΔP / (ρ · g) = {=10000*dh} / 10000 = {dh} m.", "Der Druck hängt nur von der Höhe des Wasserspiegels ab: Δh = ΔP / (ρ · g) = {=10000*dh} / 10000 = {dh} m."),
           ]),
         },
-        { // k5 TODO: durum/düzenek 5 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 5 sorusu (tr)", "TODO scenario 5 question (en)", "TODO Szenario 5 Frage (de)")),
+        { // k5 iki tıpalı kap: tabandaki tıpaya F1 → yan duvardaki tıpanın derinliği (h1 − u) ve alanıyla F2 (sıvı bilinmiyor; oran)
+          vars: {
+            d: { values: [0.8, 0.9, 1.2] }, h1: { values: [60, 80, 100] }, u: { values: [20, 30, 40] }, A1: { values: [10, 20] }, A2: { values: [20, 30, 40] },
+            F1: "d * h1 * A1 / 100", F2: "d * (h1 - u) * A2 / 100",
+          },
+          where: [IKI("F1"), IKI("F2"), "A2 != A1", ...FARK("F2", "F1 * A2 / A1", "F1 * (h1 - u) / h1", "F1 * u * A2 / (h1 * A1)", "F1 * h1 * A2 / ((h1 - u) * A1)")],
+          answer: "F2", unit: "N", decimals: 1,
+          distractors: ["F1 * A2 / A1", "F1 * (h1 - u) / h1", "F1 * u * A2 / (h1 * A1)", "F1 * h1 * A2 / ((h1 - u) * A1)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 200), x = 96, y = 26, w = 140, k = 1.2, lh = k * v.h1, H = lh + 14, yb = y + H, xt = x + 50;
+            s.add(f.tipaSahne({ tur: "kap", x, y, w, h: H, lh, tipalar: [{ yer: "taban", u: 50, b: 14 }, { yer: "sag", u: k * v.u, b: 14 }] }),
+              f.dimV(x - 14, yb - lh, yb, "h = " + f.n(v.h1) + " cm", true, true),
+              f.dimV(x + w + 28, yb - k * v.u, yb, f.n(v.u) + " cm", false, true),
+              f.arrow(xt, yb + 10, xt, yb + 30, "acc"), f.text(xt + 8, yb + 22, "F₁ = " + f.n(v.F1) + " N", { size: 11, a: "start", halo: true }),
+              f.text(x + w + 14, yb - k * v.u - 24, "A₂ = " + f.n(v.A2) + " cm²", { size: 11, a: "start", halo: true }),
+              f.text(xt - 8, yb + 22, "A₁ = " + f.n(v.A1) + " cm²", { size: 11, a: "end", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Cinsi bilinmeyen bir sıvıyla {h1} cm yüksekliğe kadar doldurulmuş bir kapta iki tıpa vardır: tabandaki tıpanın kesit alanı {A1} cm², yan duvardaki tıpanın kesit alanı {A2} cm²'dir ve yan tıpanın merkezi tabandan {u} cm yukarıdadır. Sıvının tabandaki tıpaya uyguladığı kuvvet {F1} N olduğuna göre, yan duvardaki tıpaya uyguladığı kuvvet kaç N'dur? (Yan tıpa küçük olduğundan basıncı merkezindeki basınç alınır; açık hava basıncı hesaba katılmaz.)",
+            "A vessel filled to a height of {h1} cm with an unknown liquid has two plugs: the plug in the bottom has a cross-section of {A1} cm², the plug in the side wall has a cross-section of {A2} cm², and the centre of the side plug is {u} cm above the bottom. The liquid exerts a force of {F1} N on the bottom plug. What force, in N, does it exert on the side plug? (The side plug is small, so take the pressure at its centre; ignore atmospheric pressure.)",
+            "Ein Gefäß ist bis zur Höhe {h1} cm mit einer unbekannten Flüssigkeit gefüllt und hat zwei Stöpsel: Der Stöpsel im Boden hat den Querschnitt {A1} cm², der Stöpsel in der Seitenwand den Querschnitt {A2} cm²; die Mitte des Seitenstöpsels liegt {u} cm über dem Boden. Die Flüssigkeit übt auf den Bodenstöpsel eine Kraft von {F1} N aus. Welche Kraft in N übt sie auf den Seitenstöpsel aus? (Der Seitenstöpsel ist klein; es gilt der Druck in seiner Mitte; Luftdruck wird nicht berücksichtigt.)")),
           steps: X((w) => [
-            w("TODO kurgu 5 adım 1 (tr)", "TODO scenario 5 step 1 (en)", "TODO Szenario 5 Schritt 1 (de)"),
-            w("TODO kurgu 5 adım 2 (tr)", "TODO scenario 5 step 2 (en)", "TODO Szenario 5 Schritt 2 (de)"),
+            w("Yan tıpanın derinliği yüzeyden ölçülür: h<sub>2</sub> = {h1} − {u} = {=h1-u} cm. Aynı sıvıda basınç derinlikle orantılıdır: P<sub>2</sub> / P<sub>1</sub> = {=h1-u} / {h1}.", "The depth of the side plug is measured from the surface: h<sub>2</sub> = {h1} − {u} = {=h1-u} cm. In the same liquid, pressure is proportional to depth: P<sub>2</sub> / P<sub>1</sub> = {=h1-u} / {h1}.", "Die Tiefe des Seitenstöpsels wird von der Oberfläche gemessen: h<sub>2</sub> = {h1} − {u} = {=h1-u} cm. In derselben Flüssigkeit ist der Druck proportional zur Tiefe: P<sub>2</sub> / P<sub>1</sub> = {=h1-u} / {h1}."),
+            w("F = P · A → F<sub>2</sub> = F<sub>1</sub> · (h<sub>2</sub> / h<sub>1</sub>) · (A<sub>2</sub> / A<sub>1</sub>) = {F1} · ({=h1-u} / {h1}) · ({A2} / {A1}) = {F2} N.", "F = P · A → F<sub>2</sub> = F<sub>1</sub> · (h<sub>2</sub> / h<sub>1</sub>) · (A<sub>2</sub> / A<sub>1</sub>) = {F1} · ({=h1-u} / {h1}) · ({A2} / {A1}) = {F2} N.", "F = P · A → F<sub>2</sub> = F<sub>1</sub> · (h<sub>2</sub> / h<sub>1</sub>) · (A<sub>2</sub> / A<sub>1</sub>) = {F1} · ({=h1-u} / {h1}) · ({A2} / {A1}) = {F2} N."),
           ]),
         },
       ],

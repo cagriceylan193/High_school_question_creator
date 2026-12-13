@@ -114,9 +114,15 @@ S["fiz9-basinc-ek-kuvvet-taban-orta"] = (s) => {
   const G = s.P0 * s.A * 1e-4; return ara((F) => (G + F) / G, s.n, 1, 500);
 };
 
+// tıpa kuvveti: sıvı sütununun tıpa üzerindeki ağırlığı (ρ·V·g, V = A·h) ile kuvvet; aranan nicelik ileri hesabın taranmasıyla bulunur
 S["fiz9-basinc-tipa-kuvvet-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, g = 10, kuvvet = (rho, h_m, A_cm2) => rho * (A_cm2 * 1e-4 * h_m) * g; // tıpanın üstündeki sıvı sütununun ağırlığı
+  const ara = (f, hedef, adim, ust) => { for (let x = adim; x <= ust + 1e-9; x += adim) if (Math.abs(f(x) - hedef) < 1e-6) return Math.round(x / adim) * adim; return NaN; };
+  if (k === 1) return ara((hcm) => kuvvet(1000, hcm / 100, s.A), s.F, 1, 200);
+  if (k === 2) return ara((d) => kuvvet(d * 1000, s.h / 100, s.A), s.F, 0.01, 20);
+  if (k === 3) return ara((A) => kuvvet(1000, s.h / 100, A), s.F, 1, 500);
+  if (k === 4) { const h1 = s.F1 / (1000 * g * s.A * 1e-4), h2 = s.F2 / (1000 * g * s.A * 1e-4); return h1 - h2; }
+  const rho = s.F1 / ((s.A1 * 1e-4) * (s.h1 / 100) * g); return kuvvet(rho, (s.h1 - s.u) / 100, s.A2);
 };
 
 S["fiz9-basinc-alan-grafik-orta"] = (s) => {
