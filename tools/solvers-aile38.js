@@ -4,6 +4,33 @@
 const S = {};
 
 // ===== YAZAR A ===== (momentum + elektrostatik, aile38)
+// -- elektrostatik (questions/fizik-elektrostatik-aile38.js): SI birimlerinde Coulomb kuvveti + Newton / merkezcil kuvvetle çözer --
+const C38 = { k: 9e9, g: 10, F: (q1, q2, r) => 9e9 * Math.abs(q1 * q2) / (r * r) };
+S["fiz11-coulomb-denge-kuvvet-kolay"] = (s) => {
+  const k = s.kurgu, nC = 1e-9, uC = 1e-6;
+  if (k === 1) return (C38.F(s.Q * nC, s.q * nC, s.r / 100) / C38.g) * 1000;         // kg → g
+  if (k === 2) return Math.sqrt(C38.k * s.Q * nC * s.q * nC / ((s.m / 1000) * C38.g)) * 100; // m → cm
+  if (k === 3) { const F = C38.F(s.Q * uC, s.q * uC, s.r / 100); return F < s.mu * s.m * C38.g ? F : NaN; }
+  const G = (s.m / 1000) * C38.g, F = C38.F(s.Q * uC, s.q * uC, s.r / 100);
+  return k === 4 ? G + F : G - F;                                                      // k4 çekme (aşağı), k5 itme (yukarı)
+};
+S["fiz11-coulomb-veri-grafik-kolay"] = (s) => {
+  const k = s.kurgu, uC = 1e-6;
+  if (k === 1) { const F = 0.1 * s.q1 * s.a; return F * 0.09 / (C38.k * s.a * uC) / uC; } // grafikteki nokta (a, F)
+  if (k === 2) { const F = 0.009 * s.q * s.q * s.X; return Math.sqrt(F / (C38.k * s.X)) / uC; }
+  if (k === 3) { const c = s.F0 * s.r0 * s.r0; return c / (3 * s.r0) ** 2; }           // F·r² sabit
+  if (k === 4) { const F = 90 * s.P / (s.r * s.r); return Math.sqrt(C38.k * s.P * 1e-12 / F) * 100; }
+  return Math.sqrt(s.FK / s.FL);                                                       // F ∝ 1/r² → r_L/r_K = √(F_K/F_L)
+};
+S["fiz11-coulomb-cembersel-kolay"] = (s) => {
+  const k = s.kurgu, uC = 1e-6;
+  if (k === 1) return Math.sqrt(C38.F(s.Q * uC, s.q * uC, s.r / 100) * (s.r / 100) / (s.m / 1000));
+  if (k === 2) return Math.sqrt(C38.F(s.q * uC, s.q * uC, s.d / 100) * (s.d / 200) / (s.m / 1000));
+  if (k === 3) { const F = (s.m / 1000) * s.v * s.v / (s.r / 100); return F * (s.r / 100) ** 2 / (C38.k * s.q * uC) / uC; }
+  if (k === 4) { const e = 1.6e-19, r = s.r * 1e-12; return Math.sqrt(C38.F(s.Z * e, e, r) * r / 9.1e-31) / 1e6; }
+  const F = C38.F(s.Q * uC, s.q * uC, s.r / 100), mv2 = F * (s.r / 100);
+  return 0.5 * mv2 * 1000;                                                              // J → mJ
+};
 // -- momentum (questions/fizik-momentum-aile38.js): SI'ye çevirip sayısal alan / genel korunum denklemiyle çözer --
 const A38 = {
   // F–t çokgeninin altındaki işaretli alan (yamuk kuralı); t'ler s cinsinden
