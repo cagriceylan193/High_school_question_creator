@@ -921,6 +921,13 @@ QB.curriculum({
   "fiz10-kaldirma-kuvvet-hacim-grafik-kolay": 9, // FİZ.9.3.5 kaldırma kuvveti ile batan hacim ilişkisi
   "fiz9-bilim-yuzde-hata-kolay": 0,              // yüzde hata/belirsizlik Maarif fizik programında yok (TYT)
   "fiz9-bilim-bilimsel-gosterim-us-kolay": 9,    // FİZ.9.2.1 SI birimleri, ön ekler ve dönüşüm
+  // --- aile99 (#109) ---
+  "fiz9-kuvvet-yay-uzama-kolay": 0,                  // Hooke yasası Maarif fizik programında ayrı kazanım değil (TYT)
+  "fiz9-kuvvet-dinamometre-seri-paralel-kolay": 0,   // dinamometre bağlama (TYT)
+  "fiz10-elektrik-isitici-seri-paralel-sure-zor": 10, // FİZ.10.3.x direnç bağlama, elektrik enerjisi ve güç
+  "fiz10-elektrik-tel-kesme-demet-zor": 10,          // FİZ.10.3.x direnç ve direnç bağlama
+  "fiz10-enerji-baraj-santral-guc-zor": 10,          // FİZ.10.2.x enerji dönüşümleri, güç ve verim
+  "fiz10-enerji-verim-zinciri-zor": 10,              // FİZ.10.2.x verim
   // --- questions/fizik-elektrostatik-aile27.js (iskelet) ---
   "fiz11-elektrostatik-levha-hiz-orta": 0,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz11-elektrostatik-levha-iki-bolge-zor": 0,

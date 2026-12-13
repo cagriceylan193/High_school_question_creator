@@ -29,7 +29,7 @@
   const siringaFig = (f, o) => {
     const s = f.svg(340, 170), y = 60, h = 44, x0 = 40;
     s.add(f.rect(x0, y, 220, h, "ln"), f.rect(x0, y, o.L1, h, "liq"), f.rect(x0 - 10, y + h / 2 - 4, 10, 8, "obj"));
-    s.add(f.rect(x0 + o.L1, y + 2, 8, h - 4, "obj"), f.line(x0 + o.L1 + 8, y + h / 2, x0 + o.L1 + 80, y + h / 2, "thick"), f.rect(x0 + o.L1 + 80, y + 8, 8, h - 16, "obj"));
+    s.add(f.rect(x0 + o.L1, y + 2, 8, h - 4, "obj"), f.line(x0 + o.L1 + 8, y + h / 2, x0 + o.L1 + 80, y + h / 2, "ln thick"), f.rect(x0 + o.L1 + 80, y + 8, 8, h - 16, "obj"));
     s.add(f.text(x0 + o.L1 / 2, y + h / 2, o.gazEt || FC(f, "hava", "air", "Luft"), { size: 12 }));
     if (o.L2) s.add(f.dashed(x0 + o.L2, y - 10, x0 + o.L2, y + h + 10), f.arrow(x0 + o.L1 + 40, y + h + 22, x0 + o.L2 + 40, y + h + 22, "acc"));
     s.add(f.dimH(x0, x0 + o.L1, y - 16, o.et));
@@ -42,7 +42,7 @@
     if (o.tup) s.add(f.rect(cx - 70, cy - 34, 140, 68, "liq"), f.rect(cx - 70, cy - 34, 140, 68, "ln"), f.rect(cx + 70, cy - 8, 18, 16, "obj"));
     else s.add(f.circle(cx, cy, 52, "liq"), f.circle(cx, cy, 52, "ln"));
     s.add(f.text(cx, cy, o.et, { size: 13 }));
-    if (o.pompa) s.add(f.line(cx + 52, cy, cx + 100, cy, "thick"), f.rect(cx + 100, cy - 14, 54, 28, "obj"), f.arrow(cx + 92, cy - 20, cx + 60, cy - 20, "acc"), f.text(cx + 127, cy + 30, FC(f, "pompa", "pump", "Pumpe"), { size: 12, cls: "mut" }));
+    if (o.pompa) s.add(f.line(cx + 52, cy, cx + 100, cy, "ln thick"), f.rect(cx + 100, cy - 14, 54, 28, "obj"), f.arrow(cx + 92, cy - 20, cx + 60, cy - 20, "acc"), f.text(cx + 127, cy + 30, FC(f, "pompa", "pump", "Pumpe"), { size: 12, cls: "mut" }));
     if (o.vana) s.add(f.arrow(cx + 92, cy, cx + 130, cy - 22, "acc"), f.text(cx + 134, cy - 30, FC(f, "gaz çıkışı", "gas out", "Gas strömt aus"), { a: "start", size: 12, cls: "mut" }));
     (o.sag || []).forEach((t, i) => s.add(f.text(332, 22 + 20 * i, t, { a: "end" })));
     return s;

@@ -22,12 +22,12 @@
   // Tren ve direk / köprü / tünel (yandan). o: {direk, kopru, tunel, ust: [...], alt}
   const trenFig = (f, o) => {
     const s = f.svg(340, 214), yb = 150, tx = o.tx ?? 40, tw = 150;
-    if (o.kopru) { const [k0, k1] = o.kopru; s.add(f.rect(k0, yb + 14, k1 - k0, 22, "liq"), f.line(10, yb + 6, k0, yb + 6, "thick"), f.line(k1, yb + 6, 330, yb + 6, "thick"), f.rect(k0, yb + 6, k1 - k0, 8, "obj"), f.line(k0, yb + 6, k0, yb + 40, "ln"), f.line(k1, yb + 6, k1, yb + 40, "ln"), f.dimH(k0, k1, yb + 46, o.kopruEt, true)); }
-    else s.add(f.line(10, yb + 6, 330, yb + 6, "thick"));
+    if (o.kopru) { const [k0, k1] = o.kopru; s.add(f.rect(k0, yb + 14, k1 - k0, 22, "liq"), f.line(10, yb + 6, k0, yb + 6, "ln thick"), f.line(k1, yb + 6, 330, yb + 6, "ln thick"), f.rect(k0, yb + 6, k1 - k0, 8, "obj"), f.line(k0, yb + 6, k0, yb + 40, "ln"), f.line(k1, yb + 6, k1, yb + 40, "ln"), f.dimH(k0, k1, yb + 46, o.kopruEt, true)); }
+    else s.add(f.line(10, yb + 6, 330, yb + 6, "ln thick"));
     if (o.tunel) s.add(f.rect(o.tunel[0], yb - 62, o.tunel[1] - o.tunel[0], 18, "obj"), f.rect(o.tunel[0], yb - 44, 8, 50, "obj"), f.rect(o.tunel[1] - 8, yb - 44, 8, 50, "obj"), f.dimH(o.tunel[0], o.tunel[1], yb - 70, o.tunelEt));
     for (let k = 0; k < 3; k++) { const x = tx + k * 50; s.add(f.rect(x + 2, yb - 30, 46, 30, "obj", 3), f.circle(x + 12, yb + 1, 5), f.circle(x + 38, yb + 1, 5)); }
     s.add(f.dimH(tx + 2, tx + tw - 2, yb - 40, o.boyEt));
-    if (o.direk != null) s.add(f.line(o.direk, yb + 6, o.direk, yb - 58, "thick"), f.circle(o.direk, yb - 62, 5, "acc"), f.text(o.direk, yb - 76, FC(f, "direk", "post", "Mast"), { cls: "mut" }));
+    if (o.direk != null) s.add(f.line(o.direk, yb + 6, o.direk, yb - 58, "ln thick"), f.circle(o.direk, yb - 62, 5, "acc"), f.text(o.direk, yb - 76, FC(f, "direk", "post", "Mast"), { cls: "mut" }));
     if (o.ok) s.add(f.arrow(tx + tw + 4, yb - 16, tx + tw + 34, yb - 16, "acc"), f.text(tx + tw + 20, yb - 28, o.ok, { size: 12 }));
     (o.sag || []).forEach((t, i) => s.add(f.text(332, 20 + 18 * i, t, { a: "end" })));
     return s;

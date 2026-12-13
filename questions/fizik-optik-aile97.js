@@ -15,10 +15,10 @@
     const xs = x0 + H / tn; // gölge ucu
     if (o.duvar) {
       const xw = o.duvar.x, yw = yb - (H - (xw - x0) * tn);
-      s.add(f.rect(xw, 40, 14, yb - 40, "obj"), f.line(x0, yb, xw, yb, "thick"), f.line(xw, yb, xw, yw, "thick"),
+      s.add(f.rect(xw, 40, 14, yb - 40, "obj"), f.line(x0, yb, xw, yb, "ln thick"), f.line(xw, yb, xw, yw, "ln thick"),
         f.dashed(x0, yb - H, xw, yw), f.dimH(x0, xw, yb + 18, o.duvar.et, true), f.dimV(xw + 30, yw, yb, o.duvar.yEt));
-    } else s.add(f.rect(x0, yb - 4, xs - x0, 4, "liq3"), f.line(x0, yb, xs, yb, "thick"), f.dashed(x0, yb - H, xs, yb), f.dimH(x0, xs, yb + 18, o.golgeEt, true));
-    s.add(f.line(x0, yb, x0, yb - H, "thick"), f.text(x0 - 8, yb - H / 2, o.cisimEt, { a: "end", halo: true }));
+    } else s.add(f.rect(x0, yb - 4, xs - x0, 4, "liq3"), f.line(x0, yb, xs, yb, "ln thick"), f.dashed(x0, yb - H, xs, yb), f.dimH(x0, xs, yb + 18, o.golgeEt, true));
+    s.add(f.line(x0, yb, x0, yb - H, "ln thick"), f.text(x0 - 8, yb - H / 2, o.cisimEt, { a: "end", halo: true }));
     { const L = Math.sqrt(1 + tn * tn), ux = 1 / L, uy = tn / L, px = tn / L, py = -1 / L;
       for (let j = 1; j <= 2; j++) { const ex = x0 + j * 24 * px - 8 * ux, ey = yb - H + j * 24 * py - 8 * uy; s.add(f.arrow(ex - 56 * ux, ey - 56 * uy, ex, ey, "thin")); } }
     if (o.aci) s.add(f.text(xs - 34, yb - 10, o.aci, { a: "end", cls: "mut" }));

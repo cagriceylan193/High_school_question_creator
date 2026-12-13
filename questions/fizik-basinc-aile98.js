@@ -27,8 +27,8 @@
   const yanFig = (f, o) => {
     const s = f.svg(340, 210), yb = 180, x0 = 100, x1 = 250, hp = o.hp || 120;
     s.add(f.rect(x0, yb - hp, x1 - x0, hp, o.cls || "liq"), f.line(x0, yb - hp - 20, x0, yb, "ln"), f.line(x0, yb, x1, yb, "ln"));
-    if (o.kapak) { const kb = o.kapak; s.add(f.line(x1, yb - hp - 20, x1, yb - kb, "thick"), f.rect(x1 - 4, yb - kb, 8, kb, "obj"), f.dimV(x1 + 22, yb - kb, yb, o.kapakEt)); }
-    else s.add(f.line(x1, yb - hp - 20, x1, yb, "thick"));
+    if (o.kapak) { const kb = o.kapak; s.add(f.line(x1, yb - hp - 20, x1, yb - kb, "ln thick"), f.rect(x1 - 4, yb - kb, 8, kb, "obj"), f.dimV(x1 + 22, yb - kb, yb, o.kapakEt)); }
+    else s.add(f.line(x1, yb - hp - 20, x1, yb, "ln thick"));
     for (let i = 1; i <= 4; i++) { const y = yb - hp + (hp * i) / 4.5, L = (40 * i) / 4; s.add(f.arrow(x1 - 8 - L, y, x1 - 4, y, "acc")); }
     s.add(f.dimV(x0 - 14, yb - hp, yb, o.hEt, true));
     (o.sag || []).forEach((t, i) => s.add(f.text(332, 22 + 20 * i, t, { a: "end" })));
