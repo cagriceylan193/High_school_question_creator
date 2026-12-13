@@ -989,4 +989,17 @@ QB.curriculum({
   "fiz11-manyetizma-trafo-verim-acik": 11,  // FİZ.11.2.13 transformatör
   "fiz11-elektrostatik-levha-alan-acik": 11,  // FİZ.11.2.2 elektrik alan (levhalar arası düzgün alan)
   "fiz11-elektrostatik-sigac-enerji-acik": 0,  // sığaç programda yok (AYT)
+  // --- aile29 (#44) ---
+  "fiz9-hareket-hareketli-yanki-zor": 10,       // FİZ.10.1.1 düzgün doğrusal hareket (ses ve kaynak)
+  "fiz9-hareket-yuruyen-bant-zor": 9,           // FİZ.9.2.3 aynı doğrultudaki vektörler (hızların toplanması)
+  "fiz9-hareket-ikinci-karsilasma-zor": 10,     // FİZ.10.1.1 düzgün doğrusal hareket, karşılaşma
+  "fiz11-hareket-hareketli-birakma-zor": 11,    // FİZ.11.1.1 / 11.1.2 serbest düşme, düşey atış
+  "fiz11-hareket-ardisik-katman-zor": 10,       // FİZ.10.1.3 sabit ivmeli hareket
+  "fiz11-hareket-fren-takip-zor": 10,           // FİZ.10.1.3 sabit ivmeli hareket, durma mesafesi
+  "fiz10-elektrostatik-ici-bos-kure-zor": 0,    // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-yaricap-cikarim-zor": 0, // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-yuk-yogunlugu-zor": 0,   // elektriklenme Maarif programında yok (TYT)
+  "fiz10-kaldirma-buz-erime-zor": 9,            // FİZ.9.3.5 yer değiştiren sıvı hacmi ve kaptaki seviye
+  "fiz10-kaldirma-hidrometre-zor": 9,           // FİZ.9.3.6 yüzme koşulu, yüzen cisimde batan hacim
+  "fiz10-kaldirma-terazi-daldirma-zor": 9,      // FİZ.9.3.5 kaldırma kuvveti ve terazi okuması
 });
