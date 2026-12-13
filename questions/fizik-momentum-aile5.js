@@ -665,6 +665,7 @@
     QB.add({
       id: "fiz12-momentum-yapisma-hareketli-orta", subject: "fizik", topic: "momentum", grade: 12, level: 2,
       aile: "momentum-yapisma-hareketli",
+      celdiriciIsaret: true,
       unit: "m/s",
       scenarios: [
         { // k1 hava rayı, zıt yön; ilk arabanın hızı bilinmiyor
@@ -837,6 +838,7 @@
     QB.add({
       id: "fiz12-momentum-esnek-bilye-orta", subject: "fizik", topic: "momentum", grade: 12, level: 2,
       aile: "momentum-esnek-bilye",
+      celdiriciIsaret: true,
       unit: "g",
       scenarios: [
         { // k1 oluktaki çelik bilyeler: durgun bilyenin kütlesi bilinmiyor
@@ -909,6 +911,7 @@
     QB.add({
       id: "fiz12-momentum-esnek-bilye-zor", subject: "fizik", topic: "momentum", grade: 12, level: 3,
       aile: "momentum-esnek-bilye",
+      celdiriciIsaret: true,
       unit: "m",
       scenarios: [
         { // k1 metal blok tahta bloğa çarpar; tahta blok kaba şeritte durana dek kayar
