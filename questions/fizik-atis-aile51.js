@@ -104,4 +104,107 @@
       },
     ],
   });
+
+  // ================= 2) eğik atış: ölçülen menzil / uçuş süresi / tepe yüksekliğinden ilk hız =================
+  // düz zeminde eğik atış yolu (yatay ve düşey aynı ölçek): R px menzil, a derece; açı yayı + v₀ oku
+  const egikYol = (f, x0, yb, R, a, et) => {
+    const ta = Math.tan(a * Math.PI / 180), p = [];
+    for (let i = 0; i <= 60; i++) { const u = i / 60; p.push([x0 + R * u, yb - R * ta * u * (1 - u)]); }
+    const c = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180);
+    return f.polyline(p, "plot") + f.dot(x0, yb, 3) + f.path(`M ${x0 + 24} ${yb} A 24 24 0 0 0 ${(x0 + 24 * c).toFixed(1)} ${(yb - 24 * sn).toFixed(1)}`, "thin") +
+      f.text(x0 + 30, yb - 9, et, { a: "start", cls: "mut", halo: true }) +
+      f.arrow(x0 - 16 * sn - 6 * c, yb - 16 * c + 6 * sn, x0 - 16 * sn + 34 * c, yb - 16 * c - 34 * sn, "acc", 8) +
+      f.text(x0 - 26 * sn + 22 * c, yb - 26 * c - 22 * sn, "v₀", { a: "end", cls: "b", halo: true });
+  };
+  const VY = "vy", V0 = "vy / sn", VT = "vy * c / sn";
+  const vyCoz = (tr) => tr ? "{if:mode == 0|R = 2·v₀ₓ·v₀ᵧ / g ve v₀ₓ = v₀ᵧ·cos {th}° / sin {th}° → v₀ᵧ = √(g·R·sin {th}° / (2·cos {th}°)) = √({g}·{R}·{sn} / (2·{c})) = {=vy:2} m/s|}{if:mode == 1|Çıkış ve iniş süreleri eşittir: T = 2·v₀ᵧ / g → v₀ᵧ = g·T / 2 = {g}·{T} / 2 = {=vy:2} m/s|}{if:mode == 2|Tepe noktasında düşey hız sıfırdır: v₀ᵧ² = 2·g·H → v₀ᵧ = √(2·{g}·{H}) = {=vy:2} m/s|}" : "";
+  QB.add({
+    id: "yazili-atis-egik-olcumden-hiz", subject: "fizik", topic: "atis", grade: 11, level: 2,
+    aile: "aile51-atis-egik-olcum", type: "yazili", skills: ["hesap", "gerekce"],
+    parts: [
+      { kind: "number", points: 3, unit: "m/s", answer: VY, decimals: 2,
+        text: L3("Verilen ölçümü kullanarak ilk hızın düşey bileşeninin büyüklüğünü (v₀ᵧ) bulunuz.", "Using the given measurement, find the magnitude of the vertical component of the initial velocity (v₀ᵧ).", "Bestimme mithilfe der angegebenen Messung den Betrag der vertikalen Komponente der Anfangsgeschwindigkeit (v₀ᵧ)."),
+        partial: [{ points: 1, text: L3("Ölçülen nicelikle v₀ᵧ arasındaki bağıntıyı doğru kurar (menzil, uçuş süresi ya da tepe yüksekliği).", "Sets up the correct relation between the measured quantity and v₀ᵧ (range, flight time or maximum height).", "Stellt die richtige Beziehung zwischen der Messgröße und v₀ᵧ auf (Weite, Flugzeit oder Gipfelhöhe).") }],
+        solution: L3(vyCoz(1),
+          "{if:mode == 0|R = 2·v₀ₓ·v₀ᵧ / g and v₀ₓ = v₀ᵧ·cos {th}° / sin {th}° → v₀ᵧ = √(g·R·sin {th}° / (2·cos {th}°)) = √({g}·{R}·{sn} / (2·{c})) = {=vy:2} m/s|}{if:mode == 1|Rise and fall times are equal: T = 2·v₀ᵧ / g → v₀ᵧ = g·T / 2 = {g}·{T} / 2 = {=vy:2} m/s|}{if:mode == 2|At the top the vertical velocity is zero: v₀ᵧ² = 2·g·H → v₀ᵧ = √(2·{g}·{H}) = {=vy:2} m/s|}",
+          "{if:mode == 0|R = 2·v₀ₓ·v₀ᵧ / g und v₀ₓ = v₀ᵧ·cos {th}° / sin {th}° → v₀ᵧ = √(g·R·sin {th}° / (2·cos {th}°)) = √({g}·{R}·{sn} / (2·{c})) = {=vy:2} m/s|}{if:mode == 1|Steig- und Fallzeit sind gleich: T = 2·v₀ᵧ / g → v₀ᵧ = g·T / 2 = {g}·{T} / 2 = {=vy:2} m/s|}{if:mode == 2|Im Gipfelpunkt ist die vertikale Geschwindigkeit null: v₀ᵧ² = 2·g·H → v₀ᵧ = √(2·{g}·{H}) = {=vy:2} m/s|}") },
+      { kind: "number", points: 2, unit: "m/s", answer: V0, decimals: 2,
+        text: L3("İlk hızın büyüklüğünü (v₀) bulunuz.", "Find the magnitude of the initial velocity (v₀).", "Bestimme den Betrag der Anfangsgeschwindigkeit (v₀)."),
+        partial: [{ points: 1, text: L3("v₀ᵧ = v₀·sin θ bağıntısını kullanır.", "Uses v₀ᵧ = v₀·sin θ.", "Nutzt v₀ᵧ = v₀·sin θ.") }],
+        solution: L3("v₀ = v₀ᵧ / sin {th}° = {=vy:2} / sin {th}° = {=" + V0 + ":2} m/s", "v₀ = v₀ᵧ / sin {th}° = {=vy:2} / sin {th}° = {=" + V0 + ":2} m/s", "v₀ = v₀ᵧ / sin {th}° = {=vy:2} / sin {th}° = {=" + V0 + ":2} m/s") },
+      { kind: "number", points: 2, unit: "m/s", answer: VT, decimals: 2,
+        text: L3("Cismin yörüngesinin tepe noktasındaki hızının büyüklüğünü bulunuz.", "Find the speed of the object at the top of its trajectory.", "Bestimme den Betrag der Geschwindigkeit des Körpers im Gipfelpunkt der Bahn."),
+        partial: [{ points: 1, text: L3("Tepe noktasında düşey bileşenin sıfır, yatay bileşenin değişmediğini belirtir.", "States that at the top the vertical component is zero and the horizontal component is unchanged.", "Nennt, dass im Gipfelpunkt die vertikale Komponente null und die horizontale unverändert ist.") }],
+        solution: L3("Tepede v_y = 0, yatay bileşen sabit: v = v₀·cos {th}° = {=" + V0 + ":2}·cos {th}° = {=" + VT + ":2} m/s", "At the top v_y = 0 and the horizontal component is constant: v = v₀·cos {th}° = {=" + V0 + ":2}·cos {th}° = {=" + VT + ":2} m/s", "Im Gipfel ist v_y = 0, die horizontale Komponente konstant: v = v₀·cos {th}° = {=" + V0 + ":2}·cos {th}° = {=" + VT + ":2} m/s") },
+      { kind: "text",
+        text: L3("Bulduğunuz ilk hız büyüklüğü değişmeden atış açısı değiştirilirse, aynı yatay düzleme düşen cismin menzili en büyük hangi açıda olur ve bu en büyük menzil kaç metredir? Bu kurgudaki açının tümleri olan açıyla atılsaydı menzil ne olurdu? Gerekçelendiriniz.", "If the launch angle were changed while keeping the initial speed you found, at which angle would the range on the same horizontal level be largest, and how many metres would this maximum range be? What would the range be for the complementary angle of the angle in this situation? Justify.", "Wenn der Abwurfwinkel bei gleichem Anfangsbetrag der Geschwindigkeit geändert würde, bei welchem Winkel wäre die Weite auf derselben Höhe am größten und wie viele Meter betrüge sie? Wie groß wäre die Weite beim Komplementärwinkel des Winkels dieser Situation? Begründe."),
+        model: L3("Aynı düzleme dönen atışta R = v₀²·sin 2θ / g'dir. sin 2θ en büyük (1) değerini θ = 45°'de alır; R<sub>max</sub> = v₀² / g = {=" + V0 + ":2}² / {g} = {=(" + V0 + ")^2/g:2} m. Bu atışta menzil {=2*vy*vy*c/(sn*g):2} m'dir. {if:th == 45|Açı zaten 45° olduğundan tümleri de 45°'dir ve menzil zaten en büyük değerdedir.|Tümler açı (90° − {th}°) için sin 2θ aynı kaldığından (sin(180° − 2θ) = sin 2θ) menzil yine {=2*vy*vy*c/(sn*g):2} m olur; yalnız tepe yüksekliği ve uçuş süresi değişir.}",
+          "For a launch returning to the same level R = v₀²·sin 2θ / g. sin 2θ is largest (1) at θ = 45°: R<sub>max</sub> = v₀² / g = {=" + V0 + ":2}² / {g} = {=(" + V0 + ")^2/g:2} m. The range of this launch is {=2*vy*vy*c/(sn*g):2} m. {if:th == 45|The angle is already 45°, so its complement is also 45° and the range is already the maximum.|For the complementary angle (90° − {th}°) sin 2θ is the same (sin(180° − 2θ) = sin 2θ), so the range is again {=2*vy*vy*c/(sn*g):2} m; only the maximum height and the flight time change.}",
+          "Bei Rückkehr auf dieselbe Höhe gilt R = v₀²·sin 2θ / g. sin 2θ ist bei θ = 45° am größten (1): R<sub>max</sub> = v₀² / g = {=" + V0 + ":2}² / {g} = {=(" + V0 + ")^2/g:2} m. Die Weite dieses Wurfs beträgt {=2*vy*vy*c/(sn*g):2} m. {if:th == 45|Der Winkel ist bereits 45°, also ist auch der Komplementärwinkel 45° und die Weite schon maximal.|Für den Komplementärwinkel (90° − {th}°) bleibt sin 2θ gleich (sin(180° − 2θ) = sin 2θ), die Weite ist wieder {=2*vy*vy*c/(sn*g):2} m; nur Gipfelhöhe und Flugzeit ändern sich.}"),
+        rubric: [
+          { points: 1, text: L3("Menzil bağıntısını (R = v₀²·sin 2θ / g) yazar ve 45°'yi gerekçesiyle seçer.", "Writes the range formula (R = v₀²·sin 2θ / g) and justifies 45°.", "Schreibt die Weitenformel (R = v₀²·sin 2θ / g) und begründet 45°.") },
+          { points: 1, text: L3("En büyük menzili kendi v₀ değeriyle doğru hesaplar.", "Computes the maximum range correctly with his/her own v₀.", "Berechnet die größte Weite mit dem eigenen v₀ richtig.") },
+          { points: 1, text: L3("Tümler açılarda menzilin eşit olduğunu sin 2θ ile açıklar.", "Explains with sin 2θ that complementary angles give the same range.", "Erklärt mit sin 2θ, dass Komplementärwinkel dieselbe Weite ergeben.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 gülle atıcı: menzil ölçülüyor (37°)
+        vars: { mode: 0, th: 37, sn: 0.6, c: 0.8, g: 10, u: { values: [2, 2.5, 3] }, vy: "3 * u", R: "2.4 * u ^ 2" },
+        figure: (v, f) => {
+          const s = 240 / v.R, x0 = 80, Rp = s * v.R, yb = Rp * 0.75 / 4 + 70;
+          const fig = f.svg(340, yb + 42);
+          fig.add(f.zemin("plain", 14, 330, yb), f.kisi(x0 - 44, yb, 1.8 * s, 1), egikYol(f, x0, yb, Rp, 37, "37°"),
+            f.circle(x0 + Rp, yb - 4, 4), f.dimH(x0, x0 + Rp, yb + 22, nf(f, v.R) + " m", true, true));
+          return fig;
+        },
+        text: X((w) => w("Bir atlet, gülleyi yatayla 37° açı yapacak biçimde atıyor; gülle {R} m ötede yere düşüyor. Güllenin atıldığı nokta ile düştüğü noktayı aynı yatay düzlemde kabul edip hava direncini önemsemeyerek, g = {g} m/s², sin 37° = 0,6 ve cos 37° = 0,8 alarak aşağıdaki soruları cevaplayınız.", "An athlete throws a shot at 37° to the horizontal; it lands {R} m away. Taking the launch and landing points on the same horizontal level, ignoring air resistance and taking g = {g} m/s², sin 37° = 0.6 and cos 37° = 0.8, answer the following questions.", "Eine Athletin stößt die Kugel unter 37° zur Waagerechten; die Kugel landet {R} m entfernt. Nimm Abwurf- und Landepunkt auf derselben Höhe an und beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s², sin 37° = 0,6 und cos 37° = 0,8."))
+      },
+      { // k2 yunus: suda kalma dışındaki uçuş süresi ölçülüyor (53°)
+        vars: { mode: 1, th: 53, sn: 0.8, c: 0.6, g: 10, u: { values: [1.5, 2] }, vy: "4 * u", T: "0.8 * u" },
+        figure: (v, f) => {
+          const Rm = 2 * 3 * v.u * v.vy / 10, s = 220 / Rm, x0 = 70, Rp = s * Rm, yb = Rp / 3 + 50;
+          const fig = f.svg(340, yb + 30);
+          fig.add(f.rect(14, yb, 316, 22, "liq"), f.su(14, 330, yb), egikYol(f, x0, yb, Rp, 53, "53°"),
+            f.text(x0 + Rp / 2, yb - Rp * 4 / 3 / 4 - 16, "T = " + nf(f, v.T) + " s", { cls: "mut", halo: true }));
+          return fig;
+        },
+        text: X((w) => w("Bir yunus su yüzeyinden yatayla 53° açı yapacak biçimde sıçrıyor ve T = {T} s sonra yeniden su yüzeyine giriyor. Yunusu noktasal kabul edip hava direncini önemsemeyerek, g = {g} m/s², sin 53° = 0,8 ve cos 53° = 0,6 alarak aşağıdaki soruları cevaplayınız.", "A dolphin leaps out of the water surface at 53° to the horizontal and enters the water surface again T = {T} s later. Treating the dolphin as a point, ignoring air resistance and taking g = {g} m/s², sin 53° = 0.8 and cos 53° = 0.6, answer the following questions.", "Ein Delfin springt unter 53° zur Waagerechten aus der Wasseroberfläche und taucht T = {T} s später wieder ein. Betrachte den Delfin als punktförmig und beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s², sin 53° = 0,8 und cos 53° = 0,6."))
+      },
+      { // k3 kanguru: sıçramanın tepe yüksekliği ölçülüyor (45°)
+        vars: { mode: 2, th: 45, sn: "sqrt(2) / 2", c: "sqrt(2) / 2", g: 10, vy: { values: [5, 6] }, H: "vy ^ 2 / 20" },
+        figure: (v, f) => {
+          const Rm = 2 * v.vy * v.vy / 10, s = 220 / Rm, x0 = 70, Rp = s * Rm, Hp = s * v.H, yb = Hp + 50;
+          const fig = f.svg(340, yb + 22);
+          fig.add(f.zemin("cimen", 14, 330, yb), egikYol(f, x0, yb, Rp, 45, "45°"),
+            f.dashed(x0 + Rp / 2, yb - Hp, x0 + Rp + 30, yb - Hp), f.dimV(x0 + Rp + 24, yb - Hp, yb, nf(f, v.H) + " m", false, true));
+          return fig;
+        },
+        text: X((w) => w("Bir kanguru düz bir çayırda yatayla 45° açı yapacak biçimde sıçrıyor. Kanguruyu noktasal kabul edersek, sıçrama sırasında yerden en fazla {H} m yükseliyor. Hava direncini önemsemeyip g = {g} m/s² ve sin 45° = cos 45° = √2/2 alarak aşağıdaki soruları cevaplayınız.", "A kangaroo leaps at 45° to the horizontal on a flat meadow. Treated as a point, it rises at most {H} m above the ground during the leap. Ignoring air resistance and taking g = {g} m/s² and sin 45° = cos 45° = √2/2, answer the following questions.", "Ein Känguru springt auf einer ebenen Wiese unter 45° zur Waagerechten. Als punktförmig betrachtet steigt es beim Sprung höchstens {H} m über den Boden. Beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s² und sin 45° = cos 45° = √2/2."))
+      },
+      { // k4 Ay'da golf: menzil ölçülüyor, g = 1,6
+        vars: { mode: 0, th: 37, sn: 0.6, c: 0.8, g: 1.6, u: { values: [4, 5] }, vy: "3 * u", R: "2 * 4 * u * vy / g" },
+        figure: (v, f) => {
+          const s = 240 / v.R, x0 = 80, Rp = s * v.R, yb = Rp * 0.75 / 4 + 74;
+          const fig = f.svg(340, yb + 42);
+          fig.add(f.zemin("plain", 14, 330, yb), f.simgeBuyuk("person", x0 - 48, yb - 13, 1), egikYol(f, x0, yb, Rp, 37, "37°"),
+            f.circle(x0 + Rp, yb - 3, 3), f.dimH(x0, x0 + Rp, yb + 22, nf(f, v.R) + " m", true, true),
+            f.text(326, 16, "g = 1,6 m/s²".replace("1,6", nf(f, 1.6)), { a: "end", cls: "mut", halo: true }));
+          return fig;
+        },
+        text: X((w) => w("Ay yüzeyinde bir astronot, golf topuna yatayla 37° açı yapacak biçimde vuruyor; top {R} m ötede yüzeye düşüyor. Atış ve düşme noktalarını aynı yatay düzlemde kabul edip havasız ortamda Ay'daki çekim ivmesini g = {g} m/s², sin 37° = 0,6 ve cos 37° = 0,8 alarak aşağıdaki soruları cevaplayınız.", "On the surface of the Moon an astronaut hits a golf ball at 37° to the horizontal; the ball lands {R} m away. Taking the launch and landing points on the same horizontal level, in the airless environment with the lunar gravitational acceleration g = {g} m/s², sin 37° = 0.6 and cos 37° = 0.8, answer the following questions.", "Auf der Mondoberfläche schlägt ein Astronaut einen Golfball unter 37° zur Waagerechten; der Ball landet {R} m entfernt. Nimm Abschlag- und Landepunkt auf derselben Höhe an und beantworte die folgenden Fragen in der luftleeren Umgebung mit der Mondfallbeschleunigung g = {g} m/s², sin 37° = 0,6 und cos 37° = 0,8."))
+      },
+      { // k5 süs havuzu fıskiyesi: eğik memeden çıkan suyun tepe yüksekliği ölçülüyor (53°)
+        vars: { mode: 2, th: 53, sn: 0.8, c: 0.6, g: 10, vy: { values: [4, 5, 6] }, H: "vy ^ 2 / 20" },
+        figure: (v, f) => {
+          const Rm = 2 * 0.75 * v.vy * v.vy / 10, s = Math.min(160 / Rm, 100 / v.H), x0 = 64, Rp = s * Rm, Hp = s * v.H, yb = Hp + 52;
+          const fig = f.svg(340, yb + 32);
+          fig.add(f.rect(30, yb, 280, 18, "liq"), f.line(30, yb, 310, yb, "liq-edge"), f.line(26, yb - 6, 26, yb + 22), f.line(314, yb - 6, 314, yb + 22), f.line(26, yb + 22, 314, yb + 22),
+            f.rect(x0 - 5, yb - 2, 10, 6, "obj"), egikYol(f, x0, yb - 2, Rp, 53, "53°"),
+            f.dashed(x0 + Rp / 2, yb - 2 - Hp, x0 + Rp + 24, yb - 2 - Hp), f.dimV(x0 + Rp + 18, yb - 2 - Hp, yb - 2, nf(f, v.H) + " m", false, true));
+          return fig;
+        },
+        text: X((w) => w("Bir süs havuzundaki fıskiyenin memesi suyu yatayla 53° açı yapacak biçimde püskürtüyor. Su, memenin hizasından en fazla {H} m yükseliyor ve yeniden meme hizasındaki havuz yüzeyine düşüyor. Hava direncini önemsemeyip g = {g} m/s², sin 53° = 0,8 ve cos 53° = 0,6 alarak suyun bir damlası için aşağıdaki soruları cevaplayınız.", "The nozzle of a fountain in an ornamental pool sprays water at 53° to the horizontal. The water rises at most {H} m above the nozzle and falls back onto the pool surface at the level of the nozzle. Ignoring air resistance and taking g = {g} m/s², sin 53° = 0.8 and cos 53° = 0.6, answer the following questions for a drop of the water.", "Die Düse eines Springbrunnens in einem Zierbecken spritzt Wasser unter 53° zur Waagerechten. Das Wasser steigt höchstens {H} m über die Düse und fällt auf die Beckenoberfläche in Höhe der Düse zurück. Beantworte die folgenden Fragen für einen Wassertropfen ohne Luftwiderstand und mit g = {g} m/s², sin 53° = 0,8 und cos 53° = 0,6."))
+      },
+    ],
+  });
 })();

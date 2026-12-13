@@ -21,4 +21,26 @@ S["yazili-atis-yatay-hedef-hizi"] = { parts: {
   2: (s) => yatayUc(hedefV0(s.h, s.x, s.g), s.h, s.g).v,
 } };
 
+// eğik atış: v0 ve metindeki sin/cos ile adım adım; aynı düzleme dönüş {T, R, H, vTepe (en küçük hız)}
+function egikUc(v0, sn, c, g) {   // sn, c: metinde verilen sin θ, cos θ
+  const vx = v0 * c; let vy = v0 * sn, y = 0, t = 0, H = 0, vmin = Math.hypot(vx, vy); const dt = 1e-4;
+  while (true) {
+    const yn = y + vy * dt - 0.5 * g * dt * dt, vyn = vy - g * dt;
+    if (vy > 0 && vyn <= 0) { H = y + vy * vy / (2 * g); vmin = vx; }   // adım içinde tepe: düşey hız sıfırdan geçer
+    if (yn < 0 && t > 0) { const k = y / (y - yn); t += dt * k; return { T: t, R: vx * t, H, vmin }; }
+    y = yn; vy = vyn; t += dt;
+  }
+}
+// moda göre ölçülen niceliği (R, T ya da H) veren v0'ı ikiye bölmeyle bul
+function olcumV0(s) {
+  const hedef = [s.R, s.T, s.H][s.mode], k = ["R", "T", "H"][s.mode]; let a = 0, b = 200;
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (egikUc(m, s.sn, s.c, s.g)[k] < hedef) a = m; else b = m; }
+  return (a + b) / 2;
+}
+S["yazili-atis-egik-olcumden-hiz"] = { parts: {
+  0: (s) => olcumV0(s) * s.sn,
+  1: (s) => olcumV0(s),
+  2: (s) => egikUc(olcumV0(s), s.sn, s.c, s.g).vmin,
+} };
+
 module.exports = S;
