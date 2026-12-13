@@ -973,4 +973,6 @@ QB.curriculum({
   "fiz11-tork-acili-kuvvet-acik": 12,  // FİZ.12.1.1 tork (τ = F·d·sin θ)
   "fiz11-vektor-yagmur-bagil-acik": 0,  // bağıl hareket programda yok (AYT); vektör farkı
   "fiz11-vektor-iki-halat-bileske-acik": 9,  // FİZ.9.2.4 vektörlerin toplanması
+  "fiz11-manyetizma-tel-kuvvet-acik": 11,  // FİZ.11.2.8 akım geçen tele etki eden kuvvet
+  "fiz11-manyetizma-trafo-verim-acik": 11,  // FİZ.11.2.13 transformatör
 });

@@ -74,4 +74,13 @@ const bileske = (F1, F2, th) => Math.hypot(F1 + F2 * Math.cos(th), F2 * Math.sin
 const enKucuk = (F1, F2) => { let m = Infinity; for (let i = 0; i <= 3600; i++) m = Math.min(m, bileske(F1, F2, (i / 3600) * Math.PI)); return m; };
 S["fiz11-vektor-iki-halat-bileske-acik"] = { parts: { 0: (s) => bileske(s.F1, s.F2, Math.PI / 2), 1: (s) => bileske(s.F1, s.F2, Math.PI / 3), 2: (s) => enKucuk(s.F1, s.F2) } };
 
+// --- manyetizma: F = I·L⃗ × B⃗ vektörel çarpımla; gereken akım ikiye bölmeyle ---
+const capraz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const telF = (B, I, L, sn) => { const th = Math.asin(sn), Lv = [L * Math.cos(th), L * Math.sin(th), 0], Bv = [B, 0, 0], F = capraz(Lv, Bv); return I * Math.hypot(F[0], F[1], F[2]); };
+const telI = (B, L, F) => { let lo = 0, hi = 1e6; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (telF(B, m, L, 1) < F) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz11-manyetizma-tel-kuvvet-acik"] = { parts: { 0: (s) => s.c * telF(s.B, s.I, s.L, 1), 2: (s) => s.c * telF(s.B, s.I, s.L, s.sn), 3: (s) => telI(s.B, s.L, s.Fh / s.c) } };
+// --- manyetizma: transformatör; sarım başına gerilim ve güç dengesi (P₁ = P₂ / η) ---
+const trafo = (s) => { const vSarim = s.V1 / s.N1, V2 = vSarim * s.N2, P1 = s.P2 / s.eta; return { V2, I2: (s.q * s.P2) / V2, I1: (s.q * P1) / s.V1 }; };
+S["fiz11-manyetizma-trafo-verim-acik"] = { parts: { 0: (s) => trafo(s).V2, 1: (s) => trafo(s).I2, 2: (s) => trafo(s).I1 } };
+
 module.exports = S;
