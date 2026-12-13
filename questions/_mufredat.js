@@ -976,4 +976,7 @@ QB.curriculum({
   "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  // --- aile32 ---
+  "fiz11-tork-tasma-tahta-orta": 12,  // FİZ.12.1.2 denge, kütle merkezi
+  "fiz11-tork-tasma-tahta-zor": 12,  // FİZ.12.1.2 denge, kütle merkezi
 });
