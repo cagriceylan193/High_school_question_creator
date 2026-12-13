@@ -84,4 +84,19 @@ S["fiz11-kuvvet-dusey-ip-zinciri-orta"] = (s) => {
 };
 // fiz11-kuvvet-dusey-ip-zinciri-orta]]
 
+// [[fiz11-momentum-kutle-merkezi-yurume-orta
+// kütle merkezi: konumları yazıp toplam kütle merkezinin başlangıç ve son konumunu eşitleyen yer değiştirmeyi kökle bulur
+const km49 = (ms, xs) => ms.reduce((t, m, i) => t + m * xs[i], 0) / ms.reduce((t, m) => t + m, 0);
+S["fiz11-momentum-kutle-merkezi-yurume-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 4) { // küçük cisim büyüğe göre +L gider; büyük cisim X kadar kayar (işaretli)
+    const m = s.m, M = s.M, L = s.L, X = kok49((X) => km49([m, M], [L + X, X]) - km49([m, M], [0, 0]), -100, 100);
+    return k === 1 ? Math.abs(X) : Math.abs(X) * 100;
+  }
+  if (k === 2) { const Y = kok49((Y) => km49([s.m, s.M], [s.h + Y, Y]), -100, 100); return s.h + Y; }
+  if (k === 3) { const xA = kok49((xA) => km49([s.mA, s.mB], [xA, xA]) - km49([s.mA, s.mB], [0, s.L]), -100, 100); return xA; }
+  return kok49((m) => km49([m, s.M], [s.L - s.x, -s.x]), 0.001, 1e4); // köpek suya göre L − x, sal −x; kütle merkezi 0'da kalmalı
+};
+// fiz11-momentum-kutle-merkezi-yurume-orta]]
+
 module.exports = S;
