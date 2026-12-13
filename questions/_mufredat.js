@@ -976,4 +976,20 @@ QB.curriculum({
   "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  // --- questions/fizik-basinc-aile31.js (iskelet) ---
+  "fiz9-basinc-birimler-donusum-kolay": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz9-basinc-katlari-oran-kolay": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz9-basinc-lastik-yuk-kolay": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-kaldirma-aile31.js (iskelet) ---
+  "fiz9-kaldirma-batar-yuzer-karar-kolay": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz9-kaldirma-kismi-batma-kuvvet-kolay": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz9-kaldirma-ek-yuk-tam-batma-kolay": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-optik-aile31.js (iskelet) ---
+  "fiz10-optik-isik-sure-mesafe-kolay": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-optik-golge-nokta-kaynak-kolay": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-optik-mercek-guc-diyoptri-kolay": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-bilim-aile31.js (iskelet) ---
+  "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz9-bilim-olcek-buyutme-zor": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
