@@ -3,34 +3,90 @@
 "use strict";
 const S = {};
 
+// ---- B42_ ortak (yalnız fiz12-bhh aile42-12 kalıpları) ----
+// B42_say: [0, sure] aralığında olay aralığı 'adim' olan sayaç; sure içinde kaç olay biter (kayan nokta payıyla)
+const B42_say = (sure, adim) => { let n = 0, z = 0; while (z + adim <= sure * (1 + 1e-9)) { z += adim; n++; } return n; };
+// B42_yol: x(τ) = −A·cos(2π·τ/T) hareketini sayısal örnekleyip |Δx| toplar (yol) ve son yer değiştirmeyi verir
+const B42_yol = (A, T, t, adim = 200000) => {
+  const x = (z) => -A * Math.cos((2 * Math.PI * z) / T);
+  let yol = 0, onceki = x(0);
+  for (let i = 1; i <= adim; i++) { const xi = x((t * i) / adim); yol += Math.abs(xi - onceki); onceki = xi; }
+  return { yol, yd: Math.abs(onceki - x(0)) };
+};
+
+// salınım sayma: olaylar tek tek sayılarak (tık, geçiş) ya da süre/sayı oranının tersi alınarak
 S["fiz12-bhh-salinim-sayma-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) { const f = s.N / s.t; return 1 / f; }                       // frekansın tersi
+  if (k === 2) return Math.floor(B42_say(60 * s.t, s.tau) / 2);             // tıkları say, iki tık = bir salınım
+  if (k === 3) { const T = s.t / s.N; return 1 / T; }
+  if (k === 4) return B42_say(s.t / 1000, 1 / 32768);                       // her 1/32768 s'de bir titreşim
+  return 2 * (s.t / s.n);                                                    // geçişler arası süre yarım periyot
 };
 
+// genlik–yol: konum sayısal örneklenir; yol = Σ|Δx|, yer değiştirme = |x(t) − x(0)|; ters soruda birim genlik yolu ile bölünür
 S["fiz12-bhh-genlik-yol-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return B42_yol(s.A, s.T, s.t).yol;
+  if (k === 2) return B42_yol(s.A, s.T, s.t).yd;
+  if (k === 3) return s.s / B42_yol(1, s.T, s.t).yol;
+  if (k === 4) return B42_yol(s.A, 1 / s.fr, s.t).yol / 100;               // cm → m
+  return B42_yol(s.d / 2, 60 / s.rpm, s.t).yol / 100;                       // genlik = strok/2
 };
 
+// ---- P42_ ortak (yalnız fiz12-modern aile42-12 kalıpları): SI birimlerinde frekans üzerinden ----
+// P42_H: soruda verilen h·c = 1240 eV·nm ile tutarlı Planck sabiti (J·s); e = 1,6·10⁻¹⁹ C, c = 3·10⁸ m/s
+const P42_E = 1.6e-19, P42_C = 3e8, P42_H = (1240e-9 * 1.6e-19) / 3e8;
+const P42_fFoton = (lamNm) => P42_C / (lamNm * 1e-9);                     // Hz
+const P42_eV = (lamNm) => (P42_H * P42_fFoton(lamNm)) / P42_E;             // h·f → eV
+const P42_lamEv = (eV) => (P42_C / ((eV * P42_E) / P42_H)) * 1e9;          // enerji → frekans → dalga boyu (nm)
+
+// eşik dalga boyu: bağlanma enerjisinden eşik frekansı (f₀ = W / h), sonra λ₀ = c / f₀; ters soruda ikiye bölme ile W
 S["fiz12-modern-esik-dalgaboyu-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k <= 3) return P42_lamEv(s.W);
+  if (k === 4) return (P42_C / (s.f0 * 1e14)) * 1e9;
+  let a = 0.1, b = 20;                                                       // W öyle ki eşik dalga boyu λ₀ olsun
+  for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (P42_lamEv(m) > s.lam0) a = m; else b = m; }
+  return (a + b) / 2;
 };
 
+// foton enerjisi: frekans üzerinden h·f; k5'te saniyedeki foton sayısı, verilen h = 6,63·10⁻³⁴ J·s ile (enerji paketleri sayılır)
 S["fiz12-modern-foton-enerji-renk-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return P42_eV(s.l2) / P42_eV(s.l1);
+  if (k === 2) return P42_eV(s.lam);
+  if (k === 3) return P42_lamEv(s.E);
+  if (k === 4) return P42_eV(s.lR) - P42_eV(s.lIR);
+  const Ef = 6.63e-34 * (P42_C / 589e-9);                                    // J
+  return s.P / Ef / 1e19;
 };
 
+// ---- M42_ ortak (yalnız fiz12-momentum aile42-12 kalıpları) ----
+// M42_top: [kütle, vx, vy] listesinden toplam momentum vektörü (bileşen bileşen)
+const M42_top = (cs) => cs.reduce((p, [m, vx, vy]) => [p[0] + m * vx, p[1] + m * vy], [0, 0]);
+const M42_kok = (g, a, b) => { let ga = g(a); for (let i = 0; i < 200; i++) { const m = (a + b) / 2, gm = g(m); if ((gm > 0) === (ga > 0)) { a = m; ga = gm; } else b = m; } return (a + b) / 2; };
+// M42_yukle: hareketli araca düşey yük parça parça eklenir; her parçada yatay momentum korunur (sayısal benzetim)
+const M42_yukle = (M, v, m, n = 2000) => { let kutle = M, hiz = v; const dm = m / n; for (let i = 0; i < n; i++) { hiz = (kutle * hiz + dm * 0) / (kutle + dm); kutle += dm; } return hiz; };
+
+// toplam momentum: hız bileşenleriyle vektör toplamı (x doğu/sağ, y kuzey); ters sorular ikiye bölme ile
 S["fiz12-momentum-toplam-vektor-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return Math.hypot(...M42_top([[s.m1, s.v1, 0], [s.m2, 0, s.v2]]));
+  if (k === 2) return Math.hypot(...M42_top([[s.m1, s.v1, 0], [s.m2, -s.v2, 0]]));
+  if (k === 3) return Math.hypot(...M42_top([[s.m1 / 1000, s.v1, 0], [s.m2 / 1000, s.v2, 0]]));
+  if (k === 4) return M42_kok((vb) => Math.hypot(...M42_top([[s.m1, s.v1, 0], [s.m2, 0, vb]])) - s.P, 0, 100);
+  return M42_kok((vt) => M42_top([[s.mr, s.vr, 0], [0.45, -vt, 0]])[0] - s.P, 0, 100);
 };
 
+// yük düşme: yük parça parça eklenerek benzetilir; ters sorular ikiye bölme ile
 S["fiz12-momentum-yuk-dusme-vagon-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return M42_yukle(s.M, s.v, s.m);
+  if (k === 2) return M42_yukle(s.mk, s.v, s.mc);
+  if (k === 3) return M42_kok((m) => M42_yukle(s.M, s.v1, m) - s.v2, 0, 10 * s.M);
+  if (k === 4) return 100 * (1 - M42_yukle(s.M, s.v, s.m) / s.v);
+  return M42_kok((v0) => M42_yukle(s.M, v0, s.m) - s.v2, 0, 50);
 };
 
 // ---- D42_ ortak (yalnız fiz12-dalga aile42-12 kalıpları) ----
