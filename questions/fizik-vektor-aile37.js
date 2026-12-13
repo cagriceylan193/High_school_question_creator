@@ -10,7 +10,7 @@
   const D2R = Math.PI / 180;
 
   // vekFig: fiziksel koordinatlarda (x doğu/sağ, y kuzey/yukarı) verilen vektörleri ölçekli çizer; çizim çerçeveye sığdırılır.
-  //   o: {vek: [{x0, y0, dx, dy, et, yan (±1: etiket okun ortasında, hangi yanında), ustte (etiket ucun üstünde); ikisi de yoksa etiket ucun ötesinde}], ref: [[x0, y0, x1, y1]] (kesikli doğrultu),
+  //   o: {vek: [{x0, y0, dx, dy, et, yan (±1: etiket okun ortasında, hangi yanında), ustte (etiket ucun üstünde), cls (ok sınıfı; "ln": istenen vektör, ince); ikisi de yoksa etiket ucun ötesinde}], ref: [[x0, y0, x1, y1]] (kesikli doğrultu),
   //       yay: [{x, y, a0, a1, et}] (açı yayı; derece, saat yönünün tersi), nokta: [{x, y, et, a}] (adlı nokta),
   //       pusula (true: sol üstte kuzey oku), ust (sağ üstte not), zeminY (fiziksel y: altta kıyı/zemin çizgisi), W, H}
   function vekFig(f, o) {
@@ -37,7 +37,7 @@
     o.vek.forEach((q) => {
       const sx = Xp(q.x0), sy = Yp(q.y0), ex = Xp(q.x0 + q.dx), ey = Yp(q.y0 + q.dy), L = Math.hypot(ex - sx, ey - sy) || 1;
       const ux = (ex - sx) / L, uy = (ey - sy) / L;
-      s.add(f.arrow(sx, sy, ex, ey, "acc", 8));
+      s.add(f.arrow(sx, sy, ex, ey, q.cls || "acc", 8));
       if (q.yan) { // etiket okun ortasında, bir yanında
         const nx = uy * q.yan, ny = -ux * q.yan, mx = (sx + ex) / 2 + nx * 12, my = (sy + ey) / 2 + ny * 12;
         s.add(f.text(mx, my + (Math.abs(nx) < 0.35 ? ny * 6 : 0), q.et, { a: nx > 0.35 ? "start" : nx < -0.35 ? "end" : "middle", cls: "b", halo: true }));
@@ -167,72 +167,113 @@
     ],
   });
 
-  // ---------- ISKELET fiz11-vektor-eksik-vektor-zor (tools/iskelet.js, 2026-12-13): TODO'ları doldur; TODO kaldıkça check.js hata verir ----------
-  { // blok kapsamı: ortak yardımcılar (questions/_ortak.js) bu bloğa özel adlarla alınır
-    const { X } = QB.ORTAK;
-    QB.add({
-      id: "fiz11-vektor-eksik-vektor-zor", subject: "fizik", topic: "vektor", grade: 11, level: 3,
-      aile: "vektor-eksik-vektor",
-      unit: "TODO", // TODO: birim ("" birimsiz); gerekirse decimals: N
-      scenarios: [
-        { // k1 TODO: durum/düzenek 1 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 1 sorusu (tr)", "TODO scenario 1 question (en)", "TODO Szenario 1 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 1 adım 1 (tr)", "TODO scenario 1 step 1 (en)", "TODO Szenario 1 Schritt 1 (de)"),
-            w("TODO kurgu 1 adım 2 (tr)", "TODO scenario 1 step 2 (en)", "TODO Szenario 1 Schritt 2 (de)"),
-          ]),
-        },
-        { // k2 TODO: durum/düzenek 2 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 2 sorusu (tr)", "TODO scenario 2 question (en)", "TODO Szenario 2 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 2 adım 1 (tr)", "TODO scenario 2 step 1 (en)", "TODO Szenario 2 Schritt 1 (de)"),
-            w("TODO kurgu 2 adım 2 (tr)", "TODO scenario 2 step 2 (en)", "TODO Szenario 2 Schritt 2 (de)"),
-          ]),
-        },
-        { // k3 TODO: durum/düzenek 3 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 3 sorusu (tr)", "TODO scenario 3 question (en)", "TODO Szenario 3 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 3 adım 1 (tr)", "TODO scenario 3 step 1 (en)", "TODO Szenario 3 Schritt 1 (de)"),
-            w("TODO kurgu 3 adım 2 (tr)", "TODO scenario 3 step 2 (en)", "TODO Szenario 3 Schritt 2 (de)"),
-          ]),
-        },
-        { // k4 TODO: durum/düzenek 4 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 4 sorusu (tr)", "TODO scenario 4 question (en)", "TODO Szenario 4 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 4 adım 1 (tr)", "TODO scenario 4 step 1 (en)", "TODO Szenario 4 Schritt 1 (de)"),
-            w("TODO kurgu 4 adım 2 (tr)", "TODO scenario 4 step 2 (en)", "TODO Szenario 4 Schritt 2 (de)"),
-          ]),
-        },
-        { // k5 TODO: durum/düzenek 5 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 5 sorusu (tr)", "TODO scenario 5 question (en)", "TODO Szenario 5 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 5 adım 1 (tr)", "TODO scenario 5 step 1 (en)", "TODO Szenario 5 Schritt 1 (de)"),
-            w("TODO kurgu 5 adım 2 (tr)", "TODO scenario 5 step 2 (en)", "TODO Szenario 5 Schritt 2 (de)"),
-          ]),
-        },
-      ],
-    });
-  }
+  // ================= 2) vektor-eksik-vektor (11 zor): bileşke (R) ve bir vektör (A) bilinirken eksik vektör B = R − A =================
+  // 1. adım: R ve A'yı bileşenlerine ayır, B'nin bileşenleri = R'ninki − A'nınki; 2. adım: |B| = √(Bx² + By²). Şekilde B ince okla, "?" ile.
+  const S53 = (w) => w("(sin 53° = {=0.8}; cos 53° = {=0.6})", "(sin 53° = {=0.8}; cos 53° = {=0.6})", "(sin 53° = {=0.8}; cos 53° = {=0.6})");
+  const eksikSteps = (o) => X((w) => [
+    w("1. adım (bileşenler): " + o.tr1, "Step 1 (components): " + o.en1, "Schritt 1 (Komponenten): " + o.de1),
+    w("2. adım (büyüklük): " + o.ad + " = √(" + o.bx + "² + " + o.by + "²) = " + o.son + " " + o.u + ". Büyüklükler doğrudan çıkarılmaz; çıkarma bileşenlerle yapılır.",
+      "Step 2 (magnitude): " + o.ad + " = √(" + o.bx + "² + " + o.by + "²) = " + o.son + " " + o.u + ". The magnitudes cannot simply be subtracted; the subtraction is done component by component.",
+      "Schritt 2 (Betrag): " + o.ad + " = √(" + o.bx + "² + " + o.by + "²) = " + o.son + " " + o.u + ". Die Beträge dürfen nicht einfach subtrahiert werden; man subtrahiert komponentenweise."),
+  ]);
+  QB.add({
+    id: "fiz11-vektor-eksik-vektor-zor", subject: "fizik", topic: "vektor", grade: 11, level: 3,
+    aile: "vektor-eksik-vektor", outcome: "FİZ.9.2.4",
+    unit: "m", decimals: 0,
+    scenarios: [
+      { // k1 dron: 1. uçuş doğuya, toplam yer değiştirme doğuyla 37° (kuzeydoğu); 2. uçuşun yer değiştirmesi
+        vars: { i: { values: [0, 1, 2, 3, 4, 5, 6, 7] }, R: "pick(i + 1, 100, 100, 100, 125, 125, 60, 55, 40)", A: "pick(i + 1, 35, 55, 105, 60, 140, 125, 100, 50)" },
+        answer: "sqrt((0.8 * R - A) ^ 2 + (0.6 * R) ^ 2)", unit: "m", decimals: 0,
+        distractors: ["abs(R - A)", "R + A", "sqrt(R ^ 2 + A ^ 2)", "sqrt((0.6 * R - A) ^ 2 + (0.8 * R) ^ 2)"],
+        figure: (v, f) => vekFig(f, {
+          vek: [{ x0: 0, y0: 0, dx: v.A, dy: 0, et: f.n(v.A) + " m", yan: -1 }, { x0: 0, y0: 0, dx: 0.8 * v.R, dy: 0.6 * v.R, et: f.n(v.R) + " m", yan: 1 },
+            { x0: v.A, y0: 0, dx: 0.8 * v.R - v.A, dy: 0.6 * v.R, et: "?", cls: "ln", yan: -1 }],
+          yay: [{ x: 0, y: 0, a0: 0, a1: 37, et: "37°", r: 30 }],
+          nokta: [{ x: 0, y: 0, et: FC(f, "kalkış", "take-off", "Start"), dx: -8, dy: 0, a: "end" }, { x: 0.8 * v.R, y: 0.6 * v.R, et: FC(f, "iniş", "landing", "Landung"), dx: 0, dy: -14 }], pusula: true, ust: KUS(f),
+        }),
+        text: X((w) => w("Bir dron kalkış noktasından önce doğuya doğru {A} m uçuyor, ardından yönünü değiştirip düz bir çizgi boyunca ikinci bir uçuş yaparak iniş noktasına konuyor. İniş noktası, kalkış noktasından {R} m uzakta ve kalkış noktasına göre doğu doğrultusuyla 37° açı yapan kuzeydoğu doğrultusundadır. Dronun ikinci uçuştaki yer değiştirmesinin büyüklüğü kaç m'dir? " + S37(w),
+          "A drone first flies {A} m due east from its take-off point, then changes direction and makes a second straight flight to its landing point. The landing point is {R} m from the take-off point, in the north-east direction at 37° to the east direction. What is the magnitude of the drone's displacement during the second flight, in m? " + S37(w),
+          "Eine Drohne fliegt vom Startpunkt zuerst {A} m nach Osten, ändert dann die Richtung und fliegt auf einer zweiten geraden Strecke zum Landepunkt. Der Landepunkt liegt {R} m vom Startpunkt entfernt in nordöstlicher Richtung, unter 37° zur Ostrichtung. Wie groß ist der Betrag der Verschiebung der Drohne beim zweiten Flug, in m? " + S37(w))),
+        steps: eksikSteps({ ad: "|d<sub>2</sub>|", u: "m", bx: "{=0.8*R-A:1}", by: "{=0.6*R:1}", son: "{=sqrt((0.8*R-A)^2+(0.6*R)^2):1}",
+          tr1: "Toplam yer değiştirme d = d<sub>1</sub> + d<sub>2</sub> → d<sub>2</sub> = d − d<sub>1</sub>. d'nin bileşenleri: doğu {R}·cos 37° = {=0.8*R:1} m, kuzey {R}·sin 37° = {=0.6*R:1} m. d<sub>1</sub> yalnız doğuya {A} m. d<sub>2</sub>: doğu {=0.8*R:1} − {A} = {=0.8*R-A:1} m, kuzey {=0.6*R:1} m.",
+          en1: "Total displacement d = d<sub>1</sub> + d<sub>2</sub> → d<sub>2</sub> = d − d<sub>1</sub>. Components of d: east {R}·cos 37° = {=0.8*R:1} m, north {R}·sin 37° = {=0.6*R:1} m. d<sub>1</sub> is {A} m due east. d<sub>2</sub>: east {=0.8*R:1} − {A} = {=0.8*R-A:1} m, north {=0.6*R:1} m.",
+          de1: "Gesamtverschiebung d = d<sub>1</sub> + d<sub>2</sub> → d<sub>2</sub> = d − d<sub>1</sub>. Komponenten von d: Osten {R}·cos 37° = {=0.8*R:1} m, Norden {R}·sin 37° = {=0.6*R:1} m. d<sub>1</sub> sind {A} m genau nach Osten. d<sub>2</sub>: Osten {=0.8*R:1} − {A} = {=0.8*R-A:1} m, Norden {=0.6*R:1} m." }),
+      },
+      { // k2 taşıma bandı üzerinde robot: yere göre hız ve bant hızı bilinir; robotun banda göre hızı
+        vars: { i: { values: [0, 1] }, al: "pick(i + 1, 37, 53)", R: "pick(i + 1, 2, 1.5)", A: "pick(i + 1, 0.7, 0.4)", c: "if(al == 37, 0.8, 0.6)", sn: "if(al == 37, 0.6, 0.8)" },
+        answer: "sqrt((c * R - A) ^ 2 + (sn * R) ^ 2)", unit: "m/s", decimals: 1,
+        distractors: ["abs(R - A)", "R + A", "sqrt(R ^ 2 + A ^ 2)", "sqrt((sn * R - A) ^ 2 + (c * R) ^ 2)"],
+        figure: (v, f) => vekFig(f, {
+          vek: [{ x0: 0, y0: 0, dx: v.A, dy: 0, et: "u = " + f.n(v.A) + " m/s", yan: -1 }, { x0: 0, y0: 0, dx: v.c * v.R, dy: v.sn * v.R, et: "v = " + f.n(v.R) + " m/s", yan: 1 },
+            { x0: v.A, y0: 0, dx: v.c * v.R - v.A, dy: v.sn * v.R, et: "?", cls: "ln", yan: -1 }],
+          ref: [[v.A, 0, 1.0 * v.R, 0]],
+          yay: [{ x: 0, y: 0, a0: 0, a1: v.al, et: v.al + "°", r: 30 }],
+          nokta: [{ x: 0, y: 0, et: FC(f, "robot", "robot", "Roboter"), dx: -8, dy: 0, a: "end" }], ust: KUS(f),
+        }),
+        text: X((w) => w("Bir fabrikada yatay bir taşıma bandı, yere göre u = {A} m/s hızla doğrusal hareket ediyor. Bandın üzerinde giden küçük bir robotun yere göre hızı v = {R} m/s olup bandın hareket yönüyle {al}° açı yapıyor. Robotun banda göre hızının büyüklüğü kaç m/s'dir? " + "{if:al == 37|(sin 37° = {=0.6}; cos 37° = {=0.8})|(sin 53° = {=0.8}; cos 53° = {=0.6})}",
+          "In a factory a horizontal conveyor belt moves in a straight line at u = {A} m/s relative to the ground. A small robot moving on the belt has a velocity v = {R} m/s relative to the ground, at {al}° to the direction of motion of the belt. What is the magnitude of the robot's velocity relative to the belt, in m/s? " + "{if:al == 37|(sin 37° = {=0.6}; cos 37° = {=0.8})|(sin 53° = {=0.8}; cos 53° = {=0.6})}",
+          "In einer Fabrik bewegt sich ein waagerechtes Förderband geradlinig mit u = {A} m/s relativ zum Boden. Ein kleiner Roboter auf dem Band hat relativ zum Boden die Geschwindigkeit v = {R} m/s, unter {al}° zur Bewegungsrichtung des Bandes. Wie groß ist die Geschwindigkeit des Roboters relativ zum Band, in m/s? " + "{if:al == 37|(sin 37° = {=0.6}; cos 37° = {=0.8})|(sin 53° = {=0.8}; cos 53° = {=0.6})}")),
+        steps: eksikSteps({ ad: "|v<sub>bant</sub>|", u: "m/s", bx: "{=c*R-A:2}", by: "{=sn*R:2}", son: "{=sqrt((c*R-A)^2+(sn*R)^2):2}",
+          tr1: "Yere göre hız = banda göre hız + bant hızı → banda göre hız = v − u. v'nin bileşenleri: bant yönünde {R}·cos {al}° = {=c*R:2} m/s, banda dik {R}·sin {al}° = {=sn*R:2} m/s. Banda göre hız: bant yönünde {=c*R:2} − {A} = {=c*R-A:2} m/s, dik bileşen {=sn*R:2} m/s.",
+          en1: "Velocity relative to the ground = velocity relative to the belt + belt velocity → velocity relative to the belt = v − u. Components of v: along the belt {R}·cos {al}° = {=c*R:2} m/s, across the belt {R}·sin {al}° = {=sn*R:2} m/s. Relative to the belt: along {=c*R:2} − {A} = {=c*R-A:2} m/s, across {=sn*R:2} m/s.",
+          de1: "Geschwindigkeit relativ zum Boden = Geschwindigkeit relativ zum Band + Bandgeschwindigkeit → relativ zum Band: v − u. Komponenten von v: in Bandrichtung {R}·cos {al}° = {=c*R:2} m/s, quer zum Band {R}·sin {al}° = {=sn*R:2} m/s. Relativ zum Band: längs {=c*R:2} − {A} = {=c*R-A:2} m/s, quer {=sn*R:2} m/s." }),
+      },
+      { // k3 iki römorkör: bileşke tam kuzeye, 1. römorkör kuzeyle 37° (kuzeydoğu); 2. römorkörün kuvveti
+        vars: { i: { values: [0, 1, 2, 3, 4, 5, 6, 7] }, R: "pick(i + 1, 100, 100, 125, 150, 100, 125, 175, 75)", A: "pick(i + 1, 35, 80, 100, 120, 105, 60, 140, 60)" },
+        answer: "sqrt((0.6 * A) ^ 2 + (R - 0.8 * A) ^ 2)", unit: "kN", decimals: 0,
+        distractors: ["abs(R - A)", "R + A", "sqrt(R ^ 2 + A ^ 2)", "sqrt((0.8 * A) ^ 2 + (R - 0.6 * A) ^ 2)"],
+        figure: (v, f) => vekFig(f, {
+          vek: [{ x0: 0, y0: 0, dx: 0, dy: v.R, et: "R = " + f.n(v.R) + " kN", yan: 1 }, { x0: 0, y0: 0, dx: 0.6 * v.A, dy: 0.8 * v.A, et: "F₁ = " + f.n(v.A) + " kN" },
+            { x0: 0.6 * v.A, y0: 0.8 * v.A, dx: -0.6 * v.A, dy: v.R - 0.8 * v.A, et: "F₂ = ?", cls: "ln", yan: -1 }],
+          yay: [{ x: 0, y: 0, a0: 53, a1: 90, et: "37°", r: 30 }],
+          nokta: [{ x: 0, y: 0, et: FC(f, "gemi", "ship", "Schiff"), dy: 14 }], pusula: true, ust: KUS(f),
+        }),
+        text: X((w) => w("Limana yanaşan bir gemiyi iki römorkör yatay halatlarla çekiyor. Birinci römorkörün kuvveti F<sub>1</sub> = {A} kN olup kuzey doğrultusuyla 37° açı yapacak biçimde kuzeydoğuya yöneliktir. İki römorkörün gemiye uyguladığı bileşke kuvvet tam kuzeye doğru ve büyüklüğü R = {R} kN'dur. İkinci römorkörün uyguladığı F<sub>2</sub> kuvvetinin büyüklüğü kaç kN'dur? " + S37(w),
+          "Two tugboats pull a ship towards the harbour with horizontal ropes. The force of the first tug is F<sub>1</sub> = {A} kN, pointing north-east at 37° to the north direction. The resultant force of the two tugs on the ship points due north and has magnitude R = {R} kN. What is the magnitude of the force F<sub>2</sub> of the second tug, in kN? " + S37(w),
+          "Zwei Schlepper ziehen ein Schiff mit waagerechten Seilen in den Hafen. Die Kraft des ersten Schleppers beträgt F<sub>1</sub> = {A} kN und zeigt nach Nordosten, unter 37° zur Nordrichtung. Die resultierende Kraft beider Schlepper auf das Schiff zeigt genau nach Norden und hat den Betrag R = {R} kN. Wie groß ist die Kraft F<sub>2</sub> des zweiten Schleppers, in kN? " + S37(w))),
+        steps: eksikSteps({ ad: "F<sub>2</sub>", u: "kN", bx: "{=0.6*A:1}", by: "{=R-0.8*A:1}", son: "{=sqrt((0.6*A)^2+(R-0.8*A)^2):1}",
+          tr1: "F<sub>2</sub> = R − F<sub>1</sub>. F<sub>1</sub>'in bileşenleri: doğu {A}·sin 37° = {=0.6*A:1} kN, kuzey {A}·cos 37° = {=0.8*A:1} kN. R yalnız kuzeye. F<sub>2</sub>: batıya {=0.6*A:1} kN (doğu bileşenini sıfırlamalı), kuzeye {R} − {=0.8*A:1} = {=R-0.8*A:1} kN.",
+          en1: "F<sub>2</sub> = R − F<sub>1</sub>. Components of F<sub>1</sub>: east {A}·sin 37° = {=0.6*A:1} kN, north {A}·cos 37° = {=0.8*A:1} kN. R points due north. F<sub>2</sub>: {=0.6*A:1} kN west (it must cancel the east component) and {R} − {=0.8*A:1} = {=R-0.8*A:1} kN north.",
+          de1: "F<sub>2</sub> = R − F<sub>1</sub>. Komponenten von F<sub>1</sub>: Osten {A}·sin 37° = {=0.6*A:1} kN, Norden {A}·cos 37° = {=0.8*A:1} kN. R zeigt genau nach Norden. F<sub>2</sub>: {=0.6*A:1} kN nach Westen (die Ostkomponente muss aufgehoben werden) und {R} − {=0.8*A:1} = {=R-0.8*A:1} kN nach Norden." }),
+      },
+      { // k4 buz üzerindeki sandık: 1. ip doğuya, bileşke doğuyla 53°; 2. ipin kuvveti
+        vars: { i: { values: [0, 1, 2, 3, 4, 5, 6, 7] }, R: "pick(i + 1, 50, 60, 75, 90, 105, 45, 30, 70)", A: "pick(i + 1, 105, 100, 125, 150, 50, 75, 50, 75)" },
+        answer: "sqrt((0.6 * R - A) ^ 2 + (0.8 * R) ^ 2)", unit: "N", decimals: 0,
+        distractors: ["abs(R - A)", "R + A", "sqrt(R ^ 2 + A ^ 2)", "sqrt((0.8 * R - A) ^ 2 + (0.6 * R) ^ 2)"],
+        figure: (v, f) => vekFig(f, {
+          vek: [{ x0: 0, y0: 0, dx: v.A, dy: 0, et: "F₁ = " + f.n(v.A) + " N", yan: -1 }, { x0: 0, y0: 0, dx: 0.6 * v.R, dy: 0.8 * v.R, et: "R = " + f.n(v.R) + " N" },
+            { x0: v.A, y0: 0, dx: 0.6 * v.R - v.A, dy: 0.8 * v.R, et: "F₂ = ?", cls: "ln", yan: -1 }],
+          yay: [{ x: 0, y: 0, a0: 0, a1: 53, et: "53°", r: 26 }],
+          nokta: [{ x: 0, y: 0, et: FC(f, "sandık", "crate", "Kiste"), dx: -8, dy: 0, a: "end" }], pusula: true, ust: KUS(f),
+        }),
+        text: X((w) => w("Donmuş bir göl üzerindeki sandık, iki ip ile yatay olarak çekiliyor. Birinci ip sandığı doğuya doğru F<sub>1</sub> = {A} N'luk kuvvetle çekiyor. Sandığın hareketinden, iki ipin uyguladığı bileşke kuvvetin büyüklüğünün R = {R} N olduğu ve doğu doğrultusuyla 53° açı yapacak biçimde kuzeydoğuya yöneldiği bulunuyor. İkinci ipin uyguladığı F<sub>2</sub> kuvvetinin büyüklüğü kaç N'dur? " + S53(w),
+          "A crate on a frozen lake is pulled horizontally with two ropes. The first rope pulls the crate towards the east with a force F<sub>1</sub> = {A} N. From the motion of the crate it is found that the resultant force of the two ropes has magnitude R = {R} N and points north-east at 53° to the east direction. What is the magnitude of the force F<sub>2</sub> of the second rope, in N? " + S53(w),
+          "Eine Kiste auf einem zugefrorenen See wird mit zwei Seilen waagerecht gezogen. Das erste Seil zieht die Kiste mit F<sub>1</sub> = {A} N nach Osten. Aus der Bewegung der Kiste ergibt sich, dass die resultierende Kraft der beiden Seile den Betrag R = {R} N hat und nach Nordosten zeigt, unter 53° zur Ostrichtung. Wie groß ist die Kraft F<sub>2</sub> des zweiten Seils, in N? " + S53(w))),
+        steps: eksikSteps({ ad: "F<sub>2</sub>", u: "N", bx: "{=0.6*R-A:1}", by: "{=0.8*R:1}", son: "{=sqrt((0.6*R-A)^2+(0.8*R)^2):1}",
+          tr1: "F<sub>2</sub> = R − F<sub>1</sub>. R'nin bileşenleri: doğu {R}·cos 53° = {=0.6*R:1} N, kuzey {R}·sin 53° = {=0.8*R:1} N. F<sub>1</sub> yalnız doğuya {A} N. F<sub>2</sub>: doğu {=0.6*R:1} − {A} = {=0.6*R-A:1} N (eksi: batıya), kuzey {=0.8*R:1} N.",
+          en1: "F<sub>2</sub> = R − F<sub>1</sub>. Components of R: east {R}·cos 53° = {=0.6*R:1} N, north {R}·sin 53° = {=0.8*R:1} N. F<sub>1</sub> is {A} N due east. F<sub>2</sub>: east {=0.6*R:1} − {A} = {=0.6*R-A:1} N (negative: towards the west), north {=0.8*R:1} N.",
+          de1: "F<sub>2</sub> = R − F<sub>1</sub>. Komponenten von R: Osten {R}·cos 53° = {=0.6*R:1} N, Norden {R}·sin 53° = {=0.8*R:1} N. F<sub>1</sub> sind {A} N genau nach Osten. F<sub>2</sub>: Osten {=0.6*R:1} − {A} = {=0.6*R-A:1} N (negativ: nach Westen), Norden {=0.8*R:1} N." }),
+      },
+      { // k5 kros kayakçısı: 1. bölüm güneydoğuya (doğuyla 37°), varış tam doğuda; 2. bölümün yer değiştirmesi
+        vars: { i: { values: [0, 1, 2, 3, 4, 5, 6, 7] }, A: "pick(i + 1, 55, 80, 105, 110, 120, 125, 160, 175)", R: "pick(i + 1, 100, 100, 100, 200, 150, 140, 200, 240)" },
+        answer: "sqrt((R - 0.8 * A) ^ 2 + (0.6 * A) ^ 2)", unit: "m", decimals: 0,
+        distractors: ["abs(R - A)", "R + A", "sqrt(R ^ 2 + A ^ 2)", "sqrt((R - 0.6 * A) ^ 2 + (0.8 * A) ^ 2)"],
+        figure: (v, f) => vekFig(f, {
+          vek: [{ x0: 0, y0: 0, dx: 0.8 * v.A, dy: -0.6 * v.A, et: f.n(v.A) + " m", yan: -1 }, { x0: 0, y0: 0, dx: v.R, dy: 0, et: f.n(v.R) + " m", yan: 1 },
+            { x0: 0.8 * v.A, y0: -0.6 * v.A, dx: v.R - 0.8 * v.A, dy: 0.6 * v.A, et: "?", cls: "ln", yan: -1 }],
+          yay: [{ x: 0, y: 0, a0: -37, a1: 0, et: "37°", r: 30 }],
+          nokta: [{ x: 0, y: 0, et: FC(f, "başlangıç", "start", "Start"), dx: -8, dy: 0, a: "end" }, { x: v.R, y: 0, et: FC(f, "kulübe", "hut", "Hütte"), dx: 0, dy: -14 }], pusula: true, ust: KUS(f),
+        }),
+        text: X((w) => w("Bir kros kayakçısı başlangıç noktasından önce doğu doğrultusuyla 37° açı yapacak biçimde güneydoğuya doğru {A} m düz bir iz boyunca kayıyor. Ardından yönünü değiştirip ikinci bir düz iz boyunca kayarak başlangıç noktasının {R} m tam doğusundaki kulübeye varıyor. Kayakçının ikinci izdeki yer değiştirmesinin büyüklüğü kaç m'dir? " + S37(w),
+          "A cross-country skier first skis {A} m along a straight track towards the south-east, at 37° to the east direction. Then the skier changes direction and skis along a second straight track to a hut {R} m due east of the starting point. What is the magnitude of the skier's displacement on the second track, in m? " + S37(w),
+          "Ein Langläufer fährt vom Startpunkt zuerst {A} m auf einer geraden Spur nach Südosten, unter 37° zur Ostrichtung. Danach ändert er die Richtung und fährt auf einer zweiten geraden Spur zu einer Hütte, die {R} m genau östlich des Startpunkts liegt. Wie groß ist der Betrag der Verschiebung auf der zweiten Spur, in m? " + S37(w))),
+        steps: eksikSteps({ ad: "|d<sub>2</sub>|", u: "m", bx: "{=R-0.8*A:1}", by: "{=0.6*A:1}", son: "{=sqrt((R-0.8*A)^2+(0.6*A)^2):1}",
+          tr1: "d<sub>2</sub> = d − d<sub>1</sub>. d<sub>1</sub>'in bileşenleri: doğu {A}·cos 37° = {=0.8*A:1} m, güney {A}·sin 37° = {=0.6*A:1} m. d yalnız doğuya {R} m. d<sub>2</sub>: doğu {R} − {=0.8*A:1} = {=R-0.8*A:1} m, kuzey {=0.6*A:1} m (güneye gidileni geri almalı).",
+          en1: "d<sub>2</sub> = d − d<sub>1</sub>. Components of d<sub>1</sub>: east {A}·cos 37° = {=0.8*A:1} m, south {A}·sin 37° = {=0.6*A:1} m. d is {R} m due east. d<sub>2</sub>: east {R} − {=0.8*A:1} = {=R-0.8*A:1} m, north {=0.6*A:1} m (it must undo the southward part).",
+          de1: "d<sub>2</sub> = d − d<sub>1</sub>. Komponenten von d<sub>1</sub>: Osten {A}·cos 37° = {=0.8*A:1} m, Süden {A}·sin 37° = {=0.6*A:1} m. d sind {R} m genau nach Osten. d<sub>2</sub>: Osten {R} − {=0.8*A:1} = {=R-0.8*A:1} m, Norden {=0.6*A:1} m (der Weg nach Süden muss ausgeglichen werden)." }),
+      },
+    ],
+  });
 
   // ---------- ISKELET fiz11-vektor-iki-hareketli-uzaklik-zor (tools/iskelet.js, 2026-12-13): TODO'ları doldur; TODO kaldıkça check.js hata verir ----------
   { // blok kapsamı: ortak yardımcılar (questions/_ortak.js) bu bloğa özel adlarla alınır
