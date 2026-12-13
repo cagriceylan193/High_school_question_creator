@@ -141,4 +141,34 @@ S["fiz11-elektrostatik-pot-enerji-serbest-zor"] = (s) => {
   return hizIkili(s.m2, s.m1, kC * s.q1 * 1e-6 * s.q2 * 1e-6 / (s.r1 / 100)); // v2: indirgenmiş formülde roller yer değiştirir
 };
 
+// ---- 11 elektrostatik: sığaç. Orta: devre için ileri model (seri/paralel) + ikiye bölme ile bilinmeyen sığa. Zor: R üzerinden boşalmanın sayısal benzetimi.
+const sigacCe = (k, c1, x, c2) => {
+  if (k === 1 || k === 5) return c1 + x;
+  if (k === 2) return c1 * x / (c1 + x);
+  if (k === 3) { const p = c1 + c2; return p * x / (p + x); }
+  const p = c2 + x; return c1 * p / (c1 + p);
+};
+S["fiz11-elektrostatik-sigac-esdeger-orta"] = (s) => {
+  const k = s.kurgu;
+  const hedef = k === 5 ? s.Q / s.V : s.Ce;
+  return kok((x) => sigacCe(k, s.C1, x, s.C2) - hedef, 1e-6, 1e6);
+};
+// iki sığaç R = 1 Ω ile bağlanır; q1, q2 yükleri Euler adımlarıyla paylaştırılır (V2 işaretli: ters bağlamada negatif)
+const paylas = (C1, C2, V1, V2) => {
+  let q1 = C1 * V1, q2 = C2 * V2, kayip = 0;
+  const tau = 1 * C1 * C2 / (C1 + C2), dt = tau / 4000;
+  for (let i = 0; i < 4000 * 25; i++) { // Heun (ikinci mertebe)
+    const I = (q1 / C1 - q2 / C2), a1 = q1 - I * dt, a2 = q2 + I * dt, J = (a1 / C1 - a2 / C2);
+    q1 -= (I + J) / 2 * dt; q2 += (I + J) / 2 * dt; kayip += (I * I + J * J) / 2 * dt; }
+  return { v: q1 / C1, q1, q2, kayip, e0: 0.5 * C1 * V1 * V1 + 0.5 * C2 * V2 * V2, e1: 0.5 * q1 * q1 / C1 + 0.5 * q2 * q2 / C2 };
+};
+S["fiz11-elektrostatik-sigac-yuk-paylasim-zor"] = (s) => {
+  const k = s.kurgu, C1 = s.C1 * 1e-6, C2 = s.C2 * 1e-6;
+  if (k === 1) return paylas(C1, C2, s.V1, 0).kayip * 1000;       // mJ
+  if (k === 2) return paylas(C1, C2, s.V1, s.V2).v;               // V
+  if (k === 3) return paylas(C1, C2, s.V1, -s.V2).v;              // V (ters bağlama)
+  if (k === 4) return paylas(C1, C2, s.V1, 0).q2 * 1000;          // mC
+  const r = paylas(C1, C2, s.V1, 0); return 100 * r.e1 / (0.5 * C1 * s.V1 * s.V1); // %
+};
+
 module.exports = S;

@@ -904,5 +904,7 @@ QB.curriculum({
   "fiz11-elektrostatik-levha-hiz-orta": 0,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz11-elektrostatik-levha-iki-bolge-zor": 0,
   "fiz11-elektrostatik-pot-enerji-orta": 0,        // potansiyel enerji programda yok (AYT)
+  "fiz11-elektrostatik-sigac-esdeger-orta": 0,      // sığaç programda yok (AYT)
+  "fiz11-elektrostatik-sigac-yuk-paylasim-zor": 0, // sığaç programda yok (AYT)
   "fiz11-elektrostatik-pot-enerji-serbest-zor": 0, // potansiyel enerji programda yok (AYT)  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });

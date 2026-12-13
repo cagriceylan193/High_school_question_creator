@@ -369,5 +369,196 @@
     ],
   });
 
+  // ---------- Aile "elektrostatik-sigac" (11 | elektrostatik | orta): eşdeğer sığadan bilinmeyen sığaç ----------
+  // Uçları A ve B olan sığaç düzenekleri. tur: par | seri | grupSeri (C1 ∥ C2 sonra C3 ile seri) | seriGrup (C1 ile seri, C2 ∥ C3)
+  const sigacDuzenek = (f, v, tur, ce, adlar) => {
+    const s = f.svg(340, 150), n = adlar;
+    const uc = () => s.add(f.dot(22, 75, 3), f.dot(318, 75, 3), f.text(22, 58, "A"), f.text(318, 58, "B"));
+    uc();
+    if (tur === "par") {
+      s.add(f.line(22, 75, 70, 75), f.line(270, 75, 318, 75), f.line(70, 40, 70, 110), f.line(270, 40, 270, 110),
+        f.kondansator(70, 270, 40, n[0]), f.kondansator(70, 270, 110, n[1]));
+    } else if (tur === "seri") {
+      s.add(f.kondansator(22, 170, 75, n[0]), f.kondansator(170, 318, 75, n[1]));
+    } else if (tur === "grupSeri") {
+      s.add(f.line(22, 75, 50, 75), f.line(50, 40, 50, 110), f.line(170, 40, 170, 110), f.kondansator(50, 170, 40, n[0]), f.kondansator(50, 170, 110, n[1]),
+        f.line(170, 75, 190, 75), f.kondansator(190, 318, 75, n[2]));
+    } else {
+      s.add(f.kondansator(22, 130, 75, n[0]), f.line(130, 75, 140, 75), f.line(140, 40, 140, 110), f.line(290, 40, 290, 110),
+        f.kondansator(140, 290, 40, n[1]), f.kondansator(140, 290, 110, n[2]), f.line(290, 75, 318, 75));
+    }
+    s.add(f.text(170, 140, ce, { halo: true }));
+    return s;
+  };
+  const ceEt = (f, ce) => FC(f, "C_{eş} = ", "C_{eq} = ", "C_{ges} = ") + f.n(ce) + " μF";
+  QB.add({
+    id: "fiz11-elektrostatik-sigac-esdeger-orta", subject: "fizik", topic: "elektrostatik", grade: 11, level: 2,
+    aile: "elektrostatik-sigac",
+    unit: "μF", decimals: 0,
+    scenarios: [
+      { // k1 paralel
+        vars: { C1: { values: [2, 3, 4, 6] }, Ce: { values: [5, 8, 10, 12] } },
+        where: ["Ce > C1 + 1"],
+        answer: "Ce - C1",
+        distractors: ["Ce + C1", "Ce * C1 / (Ce + C1)", "Ce * C1 / (Ce - C1)", "Ce / C1"],
+        figure: (v, f) => sigacDuzenek(f, v, "par", ceEt(f, v.Ce), ["C_1 = " + f.n(v.C1) + " μF", "C_2 = ?"]),
+        text: X((w) => w("Birbirine paralel bağlı iki sığaçtan birinin sığası {C1} μF'tır. Düzeneğin A–B uçları arasındaki eşdeğer sığa {Ce} μF olduğuna göre diğer sığacın sığası kaç μF'tır?",
+          "Two capacitors are connected in parallel and one of them has a capacitance of {C1} μF. The equivalent capacitance between the terminals A and B is {Ce} μF. What is the capacitance of the other capacitor, in μF?",
+          "Zwei Kondensatoren sind parallel geschaltet, einer hat die Kapazität {C1} μF. Die Ersatzkapazität zwischen den Anschlüssen A und B beträgt {Ce} μF. Wie groß ist die Kapazität des anderen Kondensators in μF?")),
+        steps: X((w) => [
+          w("Paralel bağlamada sığalar toplanır: C_eş = C₁ + C₂.", "In parallel the capacitances add: C_eq = C₁ + C₂.", "Bei Parallelschaltung addieren sich die Kapazitäten: C_ges = C₁ + C₂."),
+          w("C₂ = {Ce} − {C1} = {=Ce-C1:0} μF.", "C₂ = {Ce} − {C1} = {=Ce-C1:0} μF.", "C₂ = {Ce} − {C1} = {=Ce-C1:0} μF.")]),
+      },
+      { // k2 seri
+        vars: { C1: { values: [6, 12, 15, 20] }, Ce: { values: [2, 3, 4, 5, 6, 8] } },
+        where: ["C1 > Ce", tam("C1 * Ce / (C1 - Ce)")],
+        answer: "C1 * Ce / (C1 - Ce)",
+        distractors: ["C1 - Ce", "C1 + Ce", "C1 * Ce / (C1 + Ce)", "C1 / Ce"],
+        figure: (v, f) => sigacDuzenek(f, v, "seri", ceEt(f, v.Ce), ["C_1 = " + f.n(v.C1) + " μF", "C_2 = ?"]),
+        text: X((w) => w("Bir radyo ayar devresine arka arkaya (seri) bağlanmış iki sığaçtan birinin değeri {C1} μF'tır. A–B uçlarından ölçülen eşdeğer sığa {Ce} μF ise öbür sığaç kaç μF'lıktır?",
+          "Two capacitors in a radio tuning circuit are connected one after the other (in series); one is rated {C1} μF. The equivalent capacitance measured at A and B is {Ce} μF. What is the rating of the other capacitor, in μF?",
+          "In einer Radio-Abstimmschaltung liegen zwei Kondensatoren hintereinander (in Reihe); einer hat {C1} μF. Zwischen A und B wird die Ersatzkapazität {Ce} μF gemessen. Wie viel μF hat der andere Kondensator?")),
+        steps: X((w) => [
+          w("Seri bağlamada 1/C_eş = 1/C₁ + 1/C₂.", "In series 1/C_eq = 1/C₁ + 1/C₂.", "In Reihe gilt 1/C_ges = 1/C₁ + 1/C₂."),
+          w("1/C₂ = 1/{Ce} − 1/{C1} → C₂ = {C1}·{Ce}/({C1} − {Ce}) = {=C1*Ce/(C1-Ce):0} μF.", "1/C₂ = 1/{Ce} − 1/{C1} → C₂ = {C1}·{Ce}/({C1} − {Ce}) = {=C1*Ce/(C1-Ce):0} μF.", "1/C₂ = 1/{Ce} − 1/{C1} → C₂ = {C1}·{Ce}/({C1} − {Ce}) = {=C1*Ce/(C1-Ce):0} μF.")]),
+      },
+      { // k3 (C1 ∥ C2) seri C3
+        vars: { C1: { values: [2, 3, 4, 6] }, C2: { values: [3, 4, 6, 8] }, Ce: { values: [1, 2, 3, 4] } },
+        where: ["C1 + C2 > Ce", tam("Ce * (C1 + C2) / (C1 + C2 - Ce)")],
+        answer: "Ce * (C1 + C2) / (C1 + C2 - Ce)",
+        distractors: ["Ce - C1 - C2", "C1 + C2 - Ce", "Ce * (C1 + C2) / (C1 + C2 + Ce)", "(C1 + C2) / Ce"],
+        figure: (v, f) => sigacDuzenek(f, v, "grupSeri", ceEt(f, v.Ce), ["C_1 = " + f.n(v.C1) + " μF", "C_2 = " + f.n(v.C2) + " μF", "C_3 = ?"]),
+        text: X((w) => w("Sığaları {C1} μF ve {C2} μF olan iki sığaç birbirine paralel bağlanmış, bu grup sığası bilinmeyen C₃ sığacıyla şekildeki gibi seri bağlanmıştır. A–B uçları arasındaki eşdeğer sığa {Ce} μF olduğuna göre C₃ kaç μF'tır?",
+          "Two capacitors of {C1} μF and {C2} μF are connected in parallel, and this group is connected in series with an unknown capacitor C₃ as shown. The equivalent capacitance between A and B is {Ce} μF. What is C₃, in μF?",
+          "Zwei Kondensatoren mit {C1} μF und {C2} μF sind parallel geschaltet; diese Gruppe liegt wie abgebildet in Reihe mit einem unbekannten Kondensator C₃. Die Ersatzkapazität zwischen A und B beträgt {Ce} μF. Wie groß ist C₃ in μF?")),
+        steps: X((w) => [
+          w("Paralel grup: C₁₂ = {C1} + {C2} = {=C1+C2:0} μF; C₁₂ ile C₃ seri: 1/C_eş = 1/C₁₂ + 1/C₃.", "Parallel group: C₁₂ = {C1} + {C2} = {=C1+C2:0} μF; C₁₂ and C₃ are in series: 1/C_eq = 1/C₁₂ + 1/C₃.", "Parallelgruppe: C₁₂ = {C1} + {C2} = {=C1+C2:0} μF; C₁₂ und C₃ in Reihe: 1/C_ges = 1/C₁₂ + 1/C₃."),
+          w("C₃ = C₁₂·C_eş/(C₁₂ − C_eş) = {=C1+C2:0}·{Ce}/({=C1+C2:0} − {Ce}) = {=Ce*(C1+C2)/(C1+C2-Ce):0} μF.", "C₃ = C₁₂·C_eq/(C₁₂ − C_eq) = {=C1+C2:0}·{Ce}/({=C1+C2:0} − {Ce}) = {=Ce*(C1+C2)/(C1+C2-Ce):0} μF.", "C₃ = C₁₂·C_ges/(C₁₂ − C_ges) = {=C1+C2:0}·{Ce}/({=C1+C2:0} − {Ce}) = {=Ce*(C1+C2)/(C1+C2-Ce):0} μF.")]),
+      },
+      { // k4 C1 ile seri, (C2 ∥ C3)
+        vars: { C1: { values: [6, 8, 12] }, C2: { values: [2, 4] }, Ce: { values: [3, 4, 4.8, 6] } },
+        where: ["C1 > Ce", tam("C1 * Ce / (C1 - Ce) - C2"), "C1 * Ce / (C1 - Ce) - C2 >= 1"],
+        answer: "C1 * Ce / (C1 - Ce) - C2",
+        distractors: ["C1 * Ce / (C1 - Ce)", "Ce - C1 - C2", "C1 * Ce / (C1 + Ce) - C2", "C1 - Ce - C2"],
+        figure: (v, f) => sigacDuzenek(f, v, "seriGrup", ceEt(f, v.Ce), ["C_1 = " + f.n(v.C1) + " μF", "C_2 = " + f.n(v.C2) + " μF", "C_3 = ?"]),
+        text: X((w) => w("{C1} μF'lık bir sığaç, birbirine paralel bağlı {C2} μF'lık ve sığası bilinmeyen C₃ sığaçlarından oluşan grupla şekildeki gibi seri bağlanmıştır. A–B uçları arasındaki eşdeğer sığa {Ce} μF olduğuna göre C₃ kaç μF'tır?",
+          "A {C1} μF capacitor is connected in series, as shown, with a group made of a {C2} μF capacitor and an unknown capacitor C₃ in parallel. The equivalent capacitance between A and B is {Ce} μF. What is C₃, in μF?",
+          "Ein Kondensator mit {C1} μF liegt wie abgebildet in Reihe mit einer Gruppe aus einem {C2}-μF-Kondensator und einem unbekannten Kondensator C₃ in Parallelschaltung. Die Ersatzkapazität zwischen A und B beträgt {Ce} μF. Wie groß ist C₃ in μF?")),
+        steps: X((w) => [
+          w("C₁ ile paralel grup (C_p) seri: 1/C_eş = 1/C₁ + 1/C_p → C_p = C₁·C_eş/(C₁ − C_eş) = {=C1*Ce/(C1-Ce):0} μF.", "C₁ and the parallel group (C_p) are in series: 1/C_eq = 1/C₁ + 1/C_p → C_p = C₁·C_eq/(C₁ − C_eq) = {=C1*Ce/(C1-Ce):0} μF.", "C₁ und die Parallelgruppe (C_p) liegen in Reihe: 1/C_ges = 1/C₁ + 1/C_p → C_p = C₁·C_ges/(C₁ − C_ges) = {=C1*Ce/(C1-Ce):0} μF."),
+          w("Paralel grupta C_p = C₂ + C₃ → C₃ = {=C1*Ce/(C1-Ce):0} − {C2} = {=C1*Ce/(C1-Ce)-C2:0} μF.", "In the parallel group C_p = C₂ + C₃ → C₃ = {=C1*Ce/(C1-Ce):0} − {C2} = {=C1*Ce/(C1-Ce)-C2:0} μF.", "In der Parallelgruppe gilt C_p = C₂ + C₃ → C₃ = {=C1*Ce/(C1-Ce):0} − {C2} = {=C1*Ce/(C1-Ce)-C2:0} μF.")]),
+      },
+      { // k5 pile + toplam yük
+        vars: { C1: { values: [2, 4, 5] }, Q: { values: [60, 90, 120, 150] }, V: { values: [10, 12, 15, 20] } },
+        where: ["Q / V > C1", tam("Q / V - C1")],
+        answer: "Q / V - C1",
+        distractors: ["Q / V", "Q / V + C1", "Q / (V * C1)", "Q * V - C1"],
+        figure: (v, f) => {
+          const s = f.svg(340, 160);
+          s.add(f.line(120, 35, 120, 130), f.line(300, 35, 300, 130), f.kondansator(120, 300, 35, "C_1 = " + f.n(v.C1) + " μF"), f.kondansator(120, 300, 85, "C_2 = ?"),
+            f.line(120, 130, 170, 130), f.battery(170, 130, 250, 130, ""), f.line(250, 130, 300, 130), f.text(210, 108, FC(f, "V = ", "V = ", "V = ") + f.n(v.V) + " V", { halo: true }),
+            f.text(60, 60, FC(f, "toplam yük", "total charge", "Gesamtladung"), { cls: "mut" }), f.text(60, 80, "Q = " + f.n(v.Q) + " μC"));
+          return s;
+        },
+        text: X((w) => w("Sığaları {C1} μF ve bilinmeyen C₂ olan iki sığaç birbirine paralel bağlanıp {V} V'luk bir üretece bağlanıyor. Tam yüklendiklerinde iki sığaçta depolanan toplam yük {Q} μC olduğuna göre C₂ kaç μF'tır?",
+          "Two capacitors, one of {C1} μF and one of unknown capacitance C₂, are connected in parallel to a {V} V source. When fully charged, the total charge stored on the two capacitors is {Q} μC. What is C₂, in μF?",
+          "Zwei Kondensatoren, einer mit {C1} μF und einer mit unbekannter Kapazität C₂, werden parallel an eine {V}-V-Quelle angeschlossen. Vollständig geladen speichern beide zusammen die Ladung {Q} μC. Wie groß ist C₂ in μF?")),
+        steps: X((w) => [
+          w("Paralel kolda gerilim ortaktır; toplam yük Q = C_eş·V → C_eş = {Q}/{V} = {=Q/V:0} μF.", "In parallel the voltage is common; total charge Q = C_eq·V → C_eq = {Q}/{V} = {=Q/V:0} μF.", "Bei Parallelschaltung ist die Spannung gleich; Gesamtladung Q = C_ges·V → C_ges = {Q}/{V} = {=Q/V:0} μF."),
+          w("C_eş = C₁ + C₂ → C₂ = {=Q/V:0} − {C1} = {=Q/V-C1:0} μF.", "C_eq = C₁ + C₂ → C₂ = {=Q/V:0} − {C1} = {=Q/V-C1:0} μF.", "C_ges = C₁ + C₂ → C₂ = {=Q/V:0} − {C1} = {=Q/V-C1:0} μF.")]),
+      },
+    ],
+  });
+
+  // ---------- Aile "elektrostatik-sigac" (11 | elektrostatik | zor): yük paylaşımı ----------
+  // Yüklü sığaç(lar) anahtarla bağlanır. o: {v1, v2 (etiket ya da ""), p1: [sol, sağ] C1 plaka işaretleri, p2: C2 plaka işaretleri}
+  const paylasim = (f, o) => {
+    const s = f.svg(340, 160);
+    s.add(f.kondansator(30, 120, 60, ""), f.text(75, 34, "C_1 = " + o.c1), f.line(120, 60, 148, 60), f.switchOpen(148, 60, 208, "S"), f.line(208, 60, 230, 60),
+      f.kondansator(230, 320, 60, ""), f.text(275, 34, "C_2 = " + o.c2),
+      f.line(30, 60, 30, 125), f.line(30, 125, 320, 125), f.line(320, 60, 320, 125));
+    if (o.p1) s.add(f.text(69, 85, o.p1[0], { size: 13, cls: "b" }), f.text(81, 85, o.p1[1], { size: 13, cls: "b" }));
+    if (o.p2 && o.p2[0]) s.add(f.text(269, 85, o.p2[0], { size: 13, cls: "b" }), f.text(281, 85, o.p2[1], { size: 13, cls: "b" }));
+    s.add(f.text(75, 108, o.v1, { halo: true }), f.text(275, 108, o.v2, { halo: true }));
+    if (o.not) s.add(f.text(175, 146, o.not, { cls: "mut" }));
+    return s;
+  };
+  QB.add({
+    id: "fiz11-elektrostatik-sigac-yuk-paylasim-zor", subject: "fizik", topic: "elektrostatik", grade: 11, level: 3,
+    aile: "elektrostatik-sigac",
+    unit: "mJ", decimals: 1,
+    scenarios: [
+      { // k1 yüklü + yüksüz: kaybolan enerji
+        vars: { C1: { values: [100, 200, 300, 400] }, C2: { values: [100, 200, 300, 600] }, V1: { values: [20, 30, 40, 50] } },
+        where: ["C1 != C2", tieYok("0.0005 * C1 * C2 / (C1 + C2) * V1 * V1", 10)],
+        answer: "0.0005 * C1 * C2 / (C1 + C2) * V1 * V1",
+        distractors: ["0.0005 * C1 * V1 * V1", "0.001 * C1 * C2 / (C1 + C2) * V1 * V1", "0.0005 * C1 * C1 / (C1 + C2) * V1 * V1", "0.0005 * C2 * V1 * V1"],
+        figure: (v, f) => paylasim(f, { c1: f.n(v.C1) + " μF", c2: f.n(v.C2) + " μF", v1: "V_1 = " + f.n(v.V1) + " V", v2: FC(f, "yüksüz", "uncharged", "ungeladen"), p1: ["−", "+"], p2: ["", ""], not: FC(f, "kayıp enerji = ?", "lost energy = ?", "verlorene Energie = ?") }),
+        text: X((w) => w("Bir fotoğraf makinesinin flaş devresinde {C1} μF'lık bir sığaç {V1} V'a kadar yüklenmiş, {C2} μF'lık ikinci sığaç ise yüksüzdür. Üreteç sökülüp S anahtarı kapatılıyor ve sığaçlar aynı kutuplar birbirine gelecek biçimde paralel bağlanıyor. Denge kurulana dek ısı ve kıvılcım olarak kaç mJ enerji kaybolur?",
+          "In a camera flash circuit a {C1} μF capacitor is charged to {V1} V and a second {C2} μF capacitor is uncharged. The source is removed and switch S is closed, connecting the capacitors in parallel with like polarities together. How much energy, in mJ, is lost as heat and spark until equilibrium is reached?",
+          "In der Blitzschaltung einer Kamera ist ein {C1}-μF-Kondensator auf {V1} V geladen, ein zweiter {C2}-μF-Kondensator ist ungeladen. Die Quelle wird entfernt und der Schalter S geschlossen, sodass die Kondensatoren mit gleichen Polen parallel geschaltet werden. Wie viel Energie in mJ geht bis zum Gleichgewicht als Wärme und Funke verloren?")),
+        steps: X((w) => [
+          w("Yük korunur: Q = C₁·V₁ = {=C1*V1:0} μC; ortak gerilim V' = Q/(C₁ + C₂) = {=C1*V1/(C1+C2):2} V.", "Charge is conserved: Q = C₁·V₁ = {=C1*V1:0} μC; common voltage V' = Q/(C₁ + C₂) = {=C1*V1/(C1+C2):2} V.", "Die Ladung bleibt erhalten: Q = C₁·V₁ = {=C1*V1:0} μC; gemeinsame Spannung V' = Q/(C₁ + C₂) = {=C1*V1/(C1+C2):2} V."),
+          w("Kayıp = ½C₁V₁² − ½(C₁ + C₂)V'² = ½·C₁C₂/(C₁ + C₂)·V₁² = {=0.0005*C1*C2/(C1+C2)*V1*V1:1} mJ.", "Loss = ½C₁V₁² − ½(C₁ + C₂)V'² = ½·C₁C₂/(C₁ + C₂)·V₁² = {=0.0005*C1*C2/(C1+C2)*V1*V1:1} mJ.", "Verlust = ½C₁V₁² − ½(C₁ + C₂)V'² = ½·C₁C₂/(C₁ + C₂)·V₁² = {=0.0005*C1*C2/(C1+C2)*V1*V1:1} mJ.")]),
+      },
+      { // k2 iki yüklü sığaç, aynı kutuplar
+        vars: { C1: { values: [100, 200, 300, 400] }, C2: { values: [100, 200, 300, 600] }, V1: { values: [10, 20, 30, 40] }, V2: { values: [20, 30, 40, 50] } },
+        where: ["C1 != C2", "V1 != V2", tieYok("(C1 * V1 + C2 * V2) / (C1 + C2)", 10)],
+        unit: "V", decimals: 1,
+        answer: "(C1 * V1 + C2 * V2) / (C1 + C2)",
+        distractors: ["(V1 + V2) / 2", "(C1 * V1 - C2 * V2) / (C1 + C2)", "V1 + V2", "(C1 * V1 + C2 * V2) / (2 * (C1 + C2))"],
+        figure: (v, f) => paylasim(f, { c1: f.n(v.C1) + " μF", c2: f.n(v.C2) + " μF", v1: "V_1 = " + f.n(v.V1) + " V", v2: "V_2 = " + f.n(v.V2) + " V", p1: ["−", "+"], p2: ["+", "−"] }),
+        text: X((w) => w("Bir elektronik kartta {C1} μF'lık sığaç {V1} V'a, {C2} μF'lık sığaç ise {V2} V'a yüklenmiştir. Üreteçler sökülüp S anahtarı kapatılıyor; sığaçlar, aynı işaretli levhalar birbirine bağlanacak biçimde paralel bağlanıyor. Denge kurulduğunda sığaçların ortak gerilimi kaç V olur?",
+          "On an electronic board a {C1} μF capacitor is charged to {V1} V and a {C2} μF capacitor to {V2} V. The sources are removed and switch S is closed, connecting the capacitors in parallel with plates of the same sign joined together. What is the common voltage of the capacitors at equilibrium, in V?",
+          "Auf einer Platine ist ein {C1}-μF-Kondensator auf {V1} V und ein {C2}-μF-Kondensator auf {V2} V geladen. Die Quellen werden entfernt und der Schalter S geschlossen; die Kondensatoren werden so parallel geschaltet, dass gleichnamige Platten verbunden sind. Wie groß ist die gemeinsame Spannung im Gleichgewicht in V?")),
+        steps: X((w) => [
+          w("Aynı işaretli levhalar birleştiği için yükler toplanır: Q = C₁V₁ + C₂V₂ = {=C1*V1+C2*V2:0} μC.", "Plates of the same sign are joined, so the charges add: Q = C₁V₁ + C₂V₂ = {=C1*V1+C2*V2:0} μC.", "Gleichnamige Platten werden verbunden, die Ladungen addieren sich: Q = C₁V₁ + C₂V₂ = {=C1*V1+C2*V2:0} μC."),
+          w("V' = Q/(C₁ + C₂) = {=C1*V1+C2*V2:0}/{=C1+C2:0} = {=(C1*V1+C2*V2)/(C1+C2):1} V.", "V' = Q/(C₁ + C₂) = {=C1*V1+C2*V2:0}/{=C1+C2:0} = {=(C1*V1+C2*V2)/(C1+C2):1} V.", "V' = Q/(C₁ + C₂) = {=C1*V1+C2*V2:0}/{=C1+C2:0} = {=(C1*V1+C2*V2)/(C1+C2):1} V.")]),
+      },
+      { // k3 ters bağlama
+        vars: { C1: { values: [100, 200, 300, 400] }, C2: { values: [100, 200, 300, 600] }, V1: { values: [10, 20, 30, 40] }, V2: { values: [20, 30, 40, 50] } },
+        where: ["C1 * V1 > C2 * V2", tieYok("(C1 * V1 - C2 * V2) / (C1 + C2)", 10)],
+        unit: "V", decimals: 1,
+        answer: "(C1 * V1 - C2 * V2) / (C1 + C2)",
+        distractors: ["(C1 * V1 + C2 * V2) / (C1 + C2)", "(V1 - V2) / 2", "(C1 * V1 - C2 * V2) / (2 * (C1 + C2))", "V1 - V2"],
+        figure: (v, f) => paylasim(f, { c1: f.n(v.C1) + " μF", c2: f.n(v.C2) + " μF", v1: "V_1 = " + f.n(v.V1) + " V", v2: "V_2 = " + f.n(v.V2) + " V", p1: ["−", "+"], p2: ["−", "+"] }),
+        text: X((w) => w("Bir öğrenci {C1} μF'lık sığacı {V1} V'a, {C2} μF'lık sığacı {V2} V'a yüklüyor, sonra üreteçleri söküp sığaçları yanlışlıkla ters kutuplarla (artı levha eksi levhaya) paralel bağlıyor (şekilde S kapatılıyor). Denge kurulduğunda sığaçların ortak gerilimi kaç V olur?",
+          "A student charges a {C1} μF capacitor to {V1} V and a {C2} μF capacitor to {V2} V, removes the sources and by mistake connects the capacitors in parallel with opposite polarities (positive plate to negative plate) by closing S. What is the common voltage at equilibrium, in V?",
+          "Ein Schüler lädt einen {C1}-μF-Kondensator auf {V1} V und einen {C2}-μF-Kondensator auf {V2} V, entfernt die Quellen und schaltet die Kondensatoren versehentlich mit entgegengesetzten Polen (Pluspol an Minuspol) parallel, indem er S schließt. Wie groß ist die gemeinsame Spannung im Gleichgewicht in V?")),
+        steps: X((w) => [
+          w("Zıt levhalar birleşince yükler birbirini götürür: Q = C₁V₁ − C₂V₂ = {=C1*V1-C2*V2:0} μC.", "Joining opposite plates makes the charges cancel: Q = C₁V₁ − C₂V₂ = {=C1*V1-C2*V2:0} μC.", "Beim Verbinden ungleichnamiger Platten heben sich Ladungen auf: Q = C₁V₁ − C₂V₂ = {=C1*V1-C2*V2:0} μC."),
+          w("V' = Q/(C₁ + C₂) = {=C1*V1-C2*V2:0}/{=C1+C2:0} = {=(C1*V1-C2*V2)/(C1+C2):1} V.", "V' = Q/(C₁ + C₂) = {=C1*V1-C2*V2:0}/{=C1+C2:0} = {=(C1*V1-C2*V2)/(C1+C2):1} V.", "V' = Q/(C₁ + C₂) = {=C1*V1-C2*V2:0}/{=C1+C2:0} = {=(C1*V1-C2*V2)/(C1+C2):1} V.")]),
+      },
+      { // k4 yüksüz sığaca geçen yük
+        vars: { C1: { values: [100, 200, 300, 400] }, C2: { values: [100, 200, 300, 600] }, V1: { values: [20, 30, 40, 50] } },
+        where: ["C1 != C2", tieYok("C1 * C2 * V1 / (C1 + C2) / 1000", 10)],
+        unit: "mC", decimals: 1,
+        answer: "C1 * C2 * V1 / (C1 + C2) / 1000",
+        distractors: ["C1 * V1 / 1000", "C2 * V1 / 1000", "C1 * C2 * V1 / (C1 + C2) / 500", "C1 * V1 / (C1 + C2) / 1000"],
+        figure: (v, f) => paylasim(f, { c1: f.n(v.C1) + " μF", c2: f.n(v.C2) + " μF", v1: "V_1 = " + f.n(v.V1) + " V", v2: "V_2 = 0", p1: ["−", "+"], p2: ["", ""], not: "Q_2 = ?" }),
+        text: X((w) => w("Bir defibrilatör deney düzeneğinde {C1} μF'lık sığaç {V1} V'a yüklenmiş, {C2} μF'lık yedek sığaç yüksüzdür. Üreteç sökülüp S kapatıldığında ve denge kurulduğunda yedek sığaçta kaç mC yük birikir?",
+          "In a defibrillator test set-up a {C1} μF capacitor is charged to {V1} V and a spare {C2} μF capacitor is uncharged. The source is removed and S is closed. How much charge, in mC, is stored on the spare capacitor once equilibrium is reached?",
+          "In einem Defibrillator-Versuchsaufbau ist ein {C1}-μF-Kondensator auf {V1} V geladen, ein {C2}-μF-Ersatzkondensator ungeladen. Die Quelle wird entfernt und S geschlossen. Welche Ladung in mC befindet sich im Gleichgewicht auf dem Ersatzkondensator?")),
+        steps: X((w) => [
+          w("Yük korunur: Q = C₁V₁ = {=C1*V1:0} μC; ortak gerilim V' = Q/(C₁ + C₂) = {=C1*V1/(C1+C2):2} V.", "Charge is conserved: Q = C₁V₁ = {=C1*V1:0} μC; common voltage V' = Q/(C₁ + C₂) = {=C1*V1/(C1+C2):2} V.", "Die Ladung bleibt erhalten: Q = C₁V₁ = {=C1*V1:0} μC; gemeinsame Spannung V' = Q/(C₁ + C₂) = {=C1*V1/(C1+C2):2} V."),
+          w("Yedek sığaçta Q₂ = C₂·V' = {C2}·{=C1*V1/(C1+C2):2} = {=C1*C2*V1/(C1+C2):0} μC = {=C1*C2*V1/(C1+C2)/1000:1} mC.", "On the spare capacitor Q₂ = C₂·V' = {C2}·{=C1*V1/(C1+C2):2} = {=C1*C2*V1/(C1+C2):0} μC = {=C1*C2*V1/(C1+C2)/1000:1} mC.", "Auf dem Ersatzkondensator Q₂ = C₂·V' = {C2}·{=C1*V1/(C1+C2):2} = {=C1*C2*V1/(C1+C2):0} μC = {=C1*C2*V1/(C1+C2)/1000:1} mC.")]),
+      },
+      { // k5 enerjinin yüzde kaçı kalıyor
+        vars: { C1: { values: [100, 200, 300, 400] }, C2: { values: [100, 200, 300, 600] }, V1: { values: [20, 30, 40, 50] } },
+        where: ["C1 != C2", tieYok("100 * C1 / (C1 + C2)", 1)],
+        unit: "%", decimals: 0,
+        answer: "100 * C1 / (C1 + C2)",
+        distractors: ["100 * C2 / (C1 + C2)", "50", "100 * C1 * C1 / ((C1 + C2) * (C1 + C2))", "100 * C1 / C2"],
+        figure: (v, f) => paylasim(f, { c1: f.n(v.C1) + " μF", c2: f.n(v.C2) + " μF", v1: "V_1 = " + f.n(v.V1) + " V", v2: FC(f, "yüksüz", "uncharged", "ungeladen"), p1: ["−", "+"], p2: ["", ""], not: "U' / U_0 = ?" }),
+        text: X((w) => w("Bir robot yarışmasında {C1} μF'lık sığaç {V1} V'a yüklenip yüksüz {C2} μF'lık ikinci bir sığaçla S anahtarı kapatılarak paralel bağlanıyor. Sığaçlarda denge kurulduktan sonra depolanan toplam enerji, başlangıçta {C1} μF'lık sığaçta depolanan enerjinin yüzde kaçıdır?",
+          "In a robot competition a {C1} μF capacitor is charged to {V1} V and then connected in parallel, by closing S, to an uncharged {C2} μF capacitor. Once equilibrium is reached, the total energy stored in the capacitors is what percentage of the energy initially stored in the {C1} μF capacitor?",
+          "Bei einem Roboterwettbewerb wird ein {C1}-μF-Kondensator auf {V1} V geladen und durch Schließen von S parallel an einen ungeladenen {C2}-μF-Kondensator angeschlossen. Wie viel Prozent der anfangs im {C1}-μF-Kondensator gespeicherten Energie beträgt die im Gleichgewicht insgesamt gespeicherte Energie?")),
+        steps: X((w) => [
+          w("Yük korunur: V' = C₁V₁/(C₁ + C₂); son enerji U' = ½(C₁ + C₂)V'² = ½·(C₁V₁)²/(C₁ + C₂).", "Charge is conserved: V' = C₁V₁/(C₁ + C₂); final energy U' = ½(C₁ + C₂)V'² = ½·(C₁V₁)²/(C₁ + C₂).", "Die Ladung bleibt erhalten: V' = C₁V₁/(C₁ + C₂); Endenergie U' = ½(C₁ + C₂)V'² = ½·(C₁V₁)²/(C₁ + C₂)."),
+          w("U'/U₀ = C₁/(C₁ + C₂) = {C1}/{=C1+C2:0} → %{=100*C1/(C1+C2):0}.", "U'/U₀ = C₁/(C₁ + C₂) = {C1}/{=C1+C2:0} → {=100*C1/(C1+C2):0}%.", "U'/U₀ = C₁/(C₁ + C₂) = {C1}/{=C1+C2:0} → {=100*C1/(C1+C2):0} %.")]),
+      },
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
