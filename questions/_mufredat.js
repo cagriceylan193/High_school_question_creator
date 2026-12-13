@@ -975,4 +975,6 @@ QB.curriculum({
   "fiz11-vektor-iki-halat-bileske-acik": 9,  // FİZ.9.2.4 vektörlerin toplanması
   "fiz11-manyetizma-tel-kuvvet-acik": 11,  // FİZ.11.2.8 akım geçen tele etki eden kuvvet
   "fiz11-manyetizma-trafo-verim-acik": 11,  // FİZ.11.2.13 transformatör
+  "fiz11-elektrostatik-levha-alan-acik": 11,  // FİZ.11.2.2 elektrik alan (levhalar arası düzgün alan)
+  "fiz11-elektrostatik-sigac-enerji-acik": 0,  // sığaç programda yok (AYT)
 });

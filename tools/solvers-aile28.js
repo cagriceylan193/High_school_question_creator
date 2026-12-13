@@ -83,4 +83,11 @@ S["fiz11-manyetizma-tel-kuvvet-acik"] = { parts: { 0: (s) => s.c * telF(s.B, s.I
 const trafo = (s) => { const vSarim = s.V1 / s.N1, V2 = vSarim * s.N2, P1 = s.P2 / s.eta; return { V2, I2: (s.q * s.P2) / V2, I1: (s.q * P1) / s.V1 }; };
 S["fiz11-manyetizma-trafo-verim-acik"] = { parts: { 0: (s) => trafo(s).V2, 1: (s) => trafo(s).I2, 2: (s) => trafo(s).I1 } };
 
+// --- elektrostatik: levhalar arası alan SI birimlerinde; iş, kuvvetin yol boyunca toplamıyla ---
+const levhaSI = (s) => { const q = s.q * 1e-9, U = s.V * 1e3, dm = s.d / 100, E = U / dm, F = q * E; let W = 0; const n = 1000; for (let i = 0; i < n; i++) W += F * (dm / n); return { E: E / 1e3, F: F * 1e6, W: W * 1e6 }; };
+S["fiz11-elektrostatik-levha-alan-acik"] = { parts: { 0: (s) => levhaSI(s).E, 1: (s) => levhaSI(s).F, 2: (s) => levhaSI(s).W } };
+// --- elektrostatik: sığaç enerjisi, yükleme işi dq·(q/C) toplanarak ---
+const sigacIs = (C, Q1, Q2) => { let W = 0; const n = 20000, dq = (Q2 - Q1) / n; for (let i = 0; i < n; i++) { const qm = Q1 + (i + 0.5) * dq; W += (qm / C) * dq; } return W; };
+S["fiz11-elektrostatik-sigac-enerji-acik"] = { parts: { 0: (s) => s.cQ * s.C * s.V, 1: (s) => s.cE * sigacIs(s.C, 0, s.C * s.V), 2: (s) => s.cE * sigacIs(s.C, s.C * s.V / 2, s.C * s.V) } };
+
 module.exports = S;
