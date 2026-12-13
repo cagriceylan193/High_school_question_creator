@@ -173,4 +173,17 @@ S["yazili-enerji-yay-gerekli-sikisma"] = { parts: {
   2: (s) => gerekliX(s).F,
 } };
 
+// açılı kuvvet: kuvvet bileşenleri, Newton'un 2. yasasıyla ivme, adım adım hız; işler ayrı ayrı
+function aciliIs(s) {
+  const Fx = s.F * s.c, Fy = s.sg * s.F * s.sn, N = s.m * s.g - Fy, fk = s.mu * N, a = (Fx - fk) / s.m;
+  let x = 0, v = s.v0; const dt = 1e-5;
+  while (x < s.d) { const xn = x + v * dt + 0.5 * a * dt * dt; if (xn >= s.d) { v = Math.sqrt(v * v + 2 * a * (s.d - x)); break; } x = xn; v += a * dt; }
+  return { WF: Fx * s.d, Ws: fk * s.d, v };
+}
+S["yazili-enerji-acili-kuvvet-is"] = { parts: {
+  0: (s) => aciliIs(s).WF,
+  1: (s) => aciliIs(s).Ws,
+  2: (s) => aciliIs(s).v,
+} };
+
 module.exports = S;

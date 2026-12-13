@@ -1225,4 +1225,5 @@ QB.curriculum({
   // --- questions/fizik-enerji-aile51.js (iskelet) ---
   "yazili-enerji-mekanik-kayip-yuzde": 10,  // FİZ.10.2.4 mekanik enerji (korunmayan mekanik enerji, kayıp yüzdesi)
   "yazili-enerji-yay-gerekli-sikisma": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.12.2.5 enerji dönüşümü
+  "yazili-enerji-acili-kuvvet-is": 12,  // FİZ.12.2.4 sürtünme kuvvetinin işi / FİZ.12.2.2 iş-kinetik enerji (açılı kuvvet)
 });

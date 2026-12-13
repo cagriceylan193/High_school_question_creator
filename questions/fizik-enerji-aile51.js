@@ -200,4 +200,103 @@
       },
     ],
   });
+
+  // ================= 3) açılı kuvvetin işi, sürtünmenin işi ve son hız =================
+  // kuvvetOk: (x, y) tutma noktası; sg = +1 yukarı doğru çekme (ok noktadan çıkar), −1 aşağı doğru itme (ok noktaya gelir)
+  const acOk = (f, v, x, y, L = 62) => {
+    const ux = v.c, uy = -v.sg * v.sn, R = 24;
+    const [x1, y1, x2, y2] = v.sg > 0 ? [x, y, x + ux * L, y + uy * L] : [x - ux * L, y - uy * L, x, y];
+    const [ax, ay] = v.sg > 0 ? [x, y] : [x2, y2], bx = v.sg > 0 ? 1 : -1;
+    const ex = ax + bx * R * v.c, ey = ay + (v.sg > 0 ? -1 : -1) * R * v.sn;
+    const yay = f.path(`M ${ax + bx * R} ${ay} A ${R} ${R} 0 0 ${v.sg > 0 ? 0 : 1} ${ex} ${ey}`, "thin");
+    return f.dashed(ax, ay, ax + bx * (R + 22), ay) + yay + f.text(ax + bx * (R + 8), ay - 8 * 1 - (v.sg > 0 ? 0 : 0), nf(f, v.th) + "°", { a: bx > 0 ? "start" : "end", cls: "mut", halo: true }) +
+      f.arrow(x1, y1, x2, y2, "acc", 8) + bt(f, (v.sg > 0 ? x2 + 6 : x1 - 6), (v.sg > 0 ? y2 - 8 : y1 - 8), "F", v.sg > 0 ? "start" : "end");
+  };
+  const WF = "F * d * c", NN = "(m * g - sg * F * sn)", WS = "mu * " + NN + " * d", VS = "sqrt(v0 ^ 2 + 2 * (" + WF + " - " + WS + ") / m)";
+  QB.add({
+    id: "yazili-enerji-acili-kuvvet-is", subject: "fizik", topic: "enerji", grade: 11, level: 3,
+    aile: "aile51-enerji-acili-is", type: "yazili", skills: ["hesap", "gerekce"],
+    parts: [
+      { kind: "number", points: 2, unit: "J", answer: WF, decimals: 1,
+        text: L3("F kuvvetinin bu yol boyunca yaptığı işi bulunuz.", "Find the work done by the force F along this path.", "Bestimme die Arbeit der Kraft F auf diesem Weg."),
+        partial: [{ points: 1, text: L3("İşte yalnız yer değiştirme doğrultusundaki bileşenin etkili olduğunu yazar: W = F·d·cos θ.", "Writes that only the component along the displacement does work: W = F·d·cos θ.", "Schreibt, dass nur die Komponente in Bewegungsrichtung Arbeit verrichtet: W = F·d·cos θ.") }],
+        solution: L3("W_F = F·d·cos θ = {F}·{d}·{c} = {=" + WF + ":1} J.", "W_F = F·d·cos θ = {F}·{d}·{c} = {=" + WF + ":1} J.", "W_F = F·d·cos θ = {F}·{d}·{c} = {=" + WF + ":1} J.") },
+      { kind: "number", points: 3, unit: "J", answer: WS, decimals: 1,
+        text: L3("Sürtünme kuvvetinin bu yol boyunca yaptığı işin büyüklüğünü bulunuz.", "Find the magnitude of the work done by the friction force along this path.", "Bestimme den Betrag der Arbeit der Reibungskraft auf diesem Weg."),
+        partial: [{ points: 1, text: L3("Yüzeyin tepki kuvvetini kuvvetin düşey bileşeniyle birlikte bulur: N = m·g {if:sg > 0|−|+} F·sin θ.", "Finds the normal force including the vertical component of the force: N = m·g {if:sg > 0|−|+} F·sin θ.", "Bestimmt die Normalkraft mit der senkrechten Komponente der Kraft: N = m·g {if:sg > 0|−|+} F·sin θ.") }, { points: 1, text: L3("Sürtünme kuvvetini ve işini yazar: f = μ·N, W = f·d.", "Writes the friction force and its work: f = μ·N, W = f·d.", "Schreibt Reibungskraft und ihre Arbeit: f = μ·N, W = f·d.") }],
+        solution: L3("N = m·g {if:sg > 0|−|+} F·sin θ = {=m*g:0} {if:sg > 0|−|+} {=F*sn:1} = {=" + NN + ":1} N; f = μ·N = {mu}·{=" + NN + ":1} = {=mu*" + NN + ":2} N; |W_s| = f·d = {=" + WS + ":1} J.", "N = m·g {if:sg > 0|−|+} F·sin θ = {=m*g:0} {if:sg > 0|−|+} {=F*sn:1} = {=" + NN + ":1} N; f = μ·N = {mu}·{=" + NN + ":1} = {=mu*" + NN + ":2} N; |W_f| = f·d = {=" + WS + ":1} J.", "N = m·g {if:sg > 0|−|+} F·sin θ = {=m*g:0} {if:sg > 0|−|+} {=F*sn:1} = {=" + NN + ":1} N; f = μ·N = {mu}·{=" + NN + ":1} = {=mu*" + NN + ":2} N; |W_R| = f·d = {=" + WS + ":1} J.") },
+      { kind: "number", points: 3, unit: "m/s", answer: VS, decimals: 2,
+        text: L3("Cismin bu yolun sonundaki hızının büyüklüğünü bulunuz.", "Find the speed of the object at the end of this path.", "Bestimme den Betrag der Geschwindigkeit des Körpers am Ende dieses Weges."),
+        partial: [{ points: 1, text: L3("İş-enerji teoremini yazar: W_net = ΔE_k.", "Writes the work–energy theorem: W_net = ΔE_k.", "Schreibt den Arbeitssatz: W_ges = ΔE_kin.") }],
+        solution: L3("W_net = {=" + WF + ":1} − {=" + WS + ":1} = {=" + WF + " - " + WS + ":1} J; ½·m·v² = ½·m·v₀² + W_net → v = √({v0}² + 2·{if:" + WF + " - " + WS + " < 0|({=" + WF + " - " + WS + ":1})|{=" + WF + " - " + WS + ":1}} / {m}) = {=" + VS + ":2} m/s.", "W_net = {=" + WF + ":1} − {=" + WS + ":1} = {=" + WF + " - " + WS + ":1} J; ½·m·v² = ½·m·v₀² + W_net → v = √({v0}² + 2·{if:" + WF + " - " + WS + " < 0|({=" + WF + " - " + WS + ":1})|{=" + WF + " - " + WS + ":1}} / {m}) = {=" + VS + ":2} m/s.", "W_ges = {=" + WF + ":1} − {=" + WS + ":1} = {=" + WF + " - " + WS + ":1} J; ½·m·v² = ½·m·v₀² + W_ges → v = √({v0}² + 2·{if:" + WF + " - " + WS + " < 0|({=" + WF + " - " + WS + ":1})|{=" + WF + " - " + WS + ":1}} / {m}) = {=" + VS + ":2} m/s.") },
+      { kind: "text",
+        text: L3("Aynı büyüklükteki kuvvet yatay doğrultuda uygulansaydı cisme yapılan net iş artar mı, azalır mı? İki durumu sayılarla karşılaştırarak gerekçelendiriniz.", "If a force of the same magnitude were applied horizontally, would the net work done on the object increase or decrease? Justify by comparing the two cases with numbers.", "Würde die am Körper verrichtete Gesamtarbeit zu- oder abnehmen, wenn eine gleich große Kraft waagerecht wirkte? Begründe durch einen Zahlenvergleich der beiden Fälle."),
+        model: L3("Yatay kuvvette W_F' = F·d = {=F*d:1} J olur, ama düşey bileşen kalmadığından N = m·g = {=m*g:0} N ve |W_s'| = μ·m·g·d = {=mu*m*g*d:1} J olur. Net iş {=F*d - mu*m*g*d:1} J, açılı durumda ise {=" + WF + " - " + WS + ":1} J'dür; yani net iş {if:F*d - mu*m*g*d > " + WF + " - " + WS + "|artar|azalır}. {if:sg > 0|Açılı çekmede kuvvetin bir kısmı cismi kaldırarak sürtünmeyi azaltıyordu; bu kazanç ile cos θ kaybı karşılaştırılır.|Açılı itmede düşey bileşen cismi zemine bastırıp sürtünmeyi artırıyordu; yatay itmede bu ek sürtünme olmaz ve yatay bileşen de büyür.}", "With a horizontal force W_F' = F·d = {=F*d:1} J, but with no vertical component N = m·g = {=m*g:0} N and |W_f'| = μ·m·g·d = {=mu*m*g*d:1} J. The net work is then {=F*d - mu*m*g*d:1} J, compared with {=" + WF + " - " + WS + ":1} J in the angled case; so the net work {if:F*d - mu*m*g*d > " + WF + " - " + WS + "|increases|decreases}. {if:sg > 0|When pulling at an angle, part of the force lifted the object and reduced friction; this gain is weighed against the loss due to cos θ.|When pushing at an angle, the vertical component pressed the object onto the floor and increased friction; with a horizontal push this extra friction disappears and the horizontal component is also larger.}", "Bei waagerechter Kraft ist W_F' = F·d = {=F*d:1} J, ohne senkrechte Komponente aber N = m·g = {=m*g:0} N und |W_R'| = μ·m·g·d = {=mu*m*g*d:1} J. Die Gesamtarbeit beträgt dann {=F*d - mu*m*g*d:1} J gegenüber {=" + WF + " - " + WS + ":1} J im schrägen Fall; die Gesamtarbeit {if:F*d - mu*m*g*d > " + WF + " - " + WS + "|nimmt zu|nimmt ab}. {if:sg > 0|Beim schrägen Ziehen hob ein Teil der Kraft den Körper an und verringerte die Reibung; dieser Gewinn wird mit dem Verlust durch cos θ verglichen.|Beim schrägen Schieben drückte die senkrechte Komponente den Körper auf den Boden und vergrößerte die Reibung; beim waagerechten Schieben fällt diese zusätzliche Reibung weg, und die waagerechte Komponente ist größer.}"),
+        rubric: [
+          { points: 1, text: L3("Yatay kuvvette kuvvetin işini ve yeni tepki kuvvetini doğru bulur.", "Finds the work of the force and the new normal force correctly for a horizontal force.", "Bestimmt für eine waagerechte Kraft ihre Arbeit und die neue Normalkraft richtig.") },
+          { points: 1, text: L3("İki durumdaki net işi sayılarla karşılaştırır.", "Compares the net work in the two cases with numbers.", "Vergleicht die Gesamtarbeit in beiden Fällen mit Zahlen.") },
+          { points: 1, text: L3("Farkı kuvvetin düşey bileşeninin tepki kuvvetine etkisiyle açıklar.", "Explains the difference by the effect of the vertical component on the normal force.", "Erklärt den Unterschied durch den Einfluss der senkrechten Komponente auf die Normalkraft.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 tekerleksiz valiz, sapından yukarı doğru açılı çekiliyor (parke)
+        vars: { g: 10, m: 20, F: { values: [50, 55] }, th: 37, sn: 0.6, c: 0.8, sg: 1, mu: 0.2, d: { values: [6, 8] }, v0: 0 },
+        figure: (v, f) => {
+          const yz = 150, x = 70, fig = f.svg(340, 176);
+          fig.add(f.zemin("parke", 20, 320, yz), f.rect(x, yz - 50, 78, 50, "obj", 4), f.path(`M ${x + 70} ${yz - 30} q 12 0 12 -10`, "ln"), acOk(f, v, x + 82, yz - 40));
+          return fig;
+        },
+        text: X((w) => w("Kütlesi {m} kg olan tekerleksiz bir valiz, durgun hâlden başlayarak parke zemin üzerinde sapından yatayla {th}° açı yapan {F} N'luk sabit bir kuvvetle yukarı doğru eğik çekiliyor ve {d} m sürükleniyor. Valiz ile zemin arasında kinetik sürtünme katsayısı μ = {mu} olan sürtünme vardır. sin {th}° = {sn}, cos {th}° = {c} ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "A suitcase without wheels of mass {m} kg starts from rest and is pulled by its handle across a parquet floor with a constant force of {F} N directed upwards at {th}° to the horizontal; it is dragged {d} m. The coefficient of kinetic friction between the suitcase and the floor is μ = {mu}. Taking sin {th}° = {sn}, cos {th}° = {c} and g = {g} m/s², answer the following questions.",
+          "Ein Koffer ohne Räder der Masse {m} kg wird aus der Ruhe an seinem Griff mit einer konstanten Kraft von {F} N, die unter {th}° zur Waagerechten schräg nach oben zeigt, über einen Parkettboden gezogen und {d} m weit geschleift. Die Gleitreibungszahl zwischen Koffer und Boden beträgt μ = {mu}. Nimm sin {th}° = {sn}, cos {th}° = {c} und g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+      { // k2 çim biçme makinesi, sapından aşağı doğru açılı itiliyor (çim)
+        vars: { g: 10, m: 30, F: { values: [120, 150] }, th: 37, sn: 0.6, c: 0.8, sg: -1, mu: 0.25, d: 5, v0: 0 },
+        figure: (v, f) => {
+          const yz = 160, x = 170, fig = f.svg(340, 184), hx = x - 0.8 * 90, hy = yz - 22 - 0.6 * 90;
+          fig.add(f.zemin("cimen", 20, 320, yz), f.rect(x, yz - 30, 80, 22, "obj", 6), f.circle(x + 12, yz - 8, 8), f.circle(x + 68, yz - 8, 8),
+            f.line(x + 4, yz - 26, hx, hy, "ln thick"), f.line(hx - 6, hy - 8, hx + 6, hy + 8, "ln thick"), acOk(f, v, hx + 0.8 * 18 + 16, hy + 0.6 * 18 - 22, 56));
+          return fig;
+        },
+        text: X((w) => w("Kütlesi {m} kg olan bir çim biçme makinesi, durgun hâlden başlayarak sapından yatayla {th}° açı yapan {F} N'luk sabit bir kuvvetle aşağı doğru eğik itiliyor ve çim üzerinde {d} m ilerliyor. Makineye etki eden yuvarlanma ve sürtünme dirençleri, kinetik sürtünme katsayısı μ = {mu} olan bir sürtünme gibi davranıyor. sin {th}° = {sn}, cos {th}° = {c} ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "A lawn mower of mass {m} kg starts from rest and is pushed by its handle with a constant force of {F} N directed downwards at {th}° to the horizontal; it moves {d} m across the grass. The rolling and friction resistances on the mower behave like friction with a coefficient of kinetic friction μ = {mu}. Taking sin {th}° = {sn}, cos {th}° = {c} and g = {g} m/s², answer the following questions.",
+          "Ein Rasenmäher der Masse {m} kg wird aus der Ruhe an seinem Griff mit einer konstanten Kraft von {F} N, die unter {th}° zur Waagerechten schräg nach unten zeigt, geschoben und fährt {d} m über den Rasen. Roll- und Reibungswiderstände wirken wie Reibung mit der Gleitreibungszahl μ = {mu}. Nimm sin {th}° = {sn}, cos {th}° = {c} und g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+      { // k3 kızak, ipinden yukarı doğru 53° ile çekiliyor (kar), ilk hızı var
+        vars: { g: 10, m: 25, F: { values: [60, 80] }, th: 53, sn: 0.8, c: 0.6, sg: 1, mu: 0.1, d: 10, v0: 1 },
+        figure: (v, f) => {
+          const yz = 160, x = 60, fig = f.svg(340, 184);
+          fig.add(f.zemin("kar", 20, 320, yz), f.nesne("sled", x, yz - 20, 70, 20, ""), f.line(x + 70, yz - 14, x + 70 + 0.6 * 70, yz - 14 - 0.8 * 70, "ln"), acOk(f, v, x + 70, yz - 14, 50),
+            ok(f, x + 10, yz - 34, x + 44, yz - 34, "v₀", -40, 0, "end"));
+          return fig;
+        },
+        text: X((w) => w("Bir çocuk ve kızağı birlikte {m} kg'dır. Kızak, {v0} m/s hızla giderken ipinden yatayla {th}° açı yapan {F} N'luk sabit bir kuvvetle yukarı doğru eğik çekiliyor ve kar üzerinde {d} m daha ilerliyor. Kızak ile kar arasında kinetik sürtünme katsayısı μ = {mu} olan sürtünme vardır. sin {th}° = {sn}, cos {th}° = {c} ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "A child and a sledge together have a mass of {m} kg. While the sledge is moving at {v0} m/s, it is pulled by its rope with a constant force of {F} N directed upwards at {th}° to the horizontal and moves a further {d} m over the snow. The coefficient of kinetic friction between the sledge and the snow is μ = {mu}. Taking sin {th}° = {sn}, cos {th}° = {c} and g = {g} m/s², answer the following questions.",
+          "Ein Kind und sein Schlitten haben zusammen die Masse {m} kg. Während der Schlitten mit {v0} m/s fährt, wird er am Seil mit einer konstanten Kraft von {F} N, die unter {th}° zur Waagerechten schräg nach oben zeigt, gezogen und legt {d} m weiter auf dem Schnee zurück. Die Gleitreibungszahl zwischen Schlitten und Schnee beträgt μ = {mu}. Nimm sin {th}° = {sn}, cos {th}° = {c} und g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+      { // k4 kayan dolap, üstten aşağı doğru açılı itiliyor; ilk hızı var (yavaşlayabilir)
+        vars: { g: 10, m: 40, F: { values: [100, 120] }, th: 37, sn: 0.6, c: 0.8, sg: -1, mu: 0.2, d: 2, v0: 1.5 },
+        figure: (v, f) => {
+          const yz = 170, x = 170, fig = f.svg(340, 192);
+          fig.add(f.zemin("hali", 20, 320, yz), f.rect(x, yz - 110, 70, 110, "obj", 2), f.line(x + 35, yz - 104, x + 35, yz - 6, "thin"),
+            acOk(f, v, x, yz - 90, 64), ok(f, x + 18, yz - 122, x + 52, yz - 122, "v₀", 10, 0, "start"));
+          return fig;
+        },
+        text: X((w) => w("Kütlesi {m} kg olan bir dolap, halı kaplı zeminde {v0} m/s hızla kayarken arkasından yatayla {th}° açı yapan {F} N'luk sabit bir kuvvetle aşağı doğru eğik itiliyor ve {d} m daha ilerliyor. Dolap ile halı arasında kinetik sürtünme katsayısı μ = {mu} olan sürtünme vardır. sin {th}° = {sn}, cos {th}° = {c} ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "A cupboard of mass {m} kg is sliding across a carpeted floor at {v0} m/s when it is pushed from behind with a constant force of {F} N directed downwards at {th}° to the horizontal; it moves a further {d} m. The coefficient of kinetic friction between the cupboard and the carpet is μ = {mu}. Taking sin {th}° = {sn}, cos {th}° = {c} and g = {g} m/s², answer the following questions.",
+          "Ein Schrank der Masse {m} kg gleitet mit {v0} m/s über einen Teppichboden, als er von hinten mit einer konstanten Kraft von {F} N, die unter {th}° zur Waagerechten schräg nach unten zeigt, geschoben wird; er legt {d} m weiter zurück. Die Gleitreibungszahl zwischen Schrank und Teppich beträgt μ = {mu}. Nimm sin {th}° = {sn}, cos {th}° = {c} und g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+      { // k5 kütük, halatla yukarı doğru açılı çekiliyor (toprak zemin, büyük sürtünme)
+        vars: { g: 10, m: 200, F: { values: [900, 1000] }, th: 37, sn: 0.6, c: 0.8, sg: 1, mu: 0.4, d: 10, v0: 0 },
+        figure: (v, f) => {
+          const yz = 150, x = 40, fig = f.svg(340, 176);
+          fig.add(f.zemin("plain", 20, 320, yz), f.rect(x, yz - 32, 150, 32, "obj", 16), f.circle(x + 16, yz - 16, 12, "thin"), acOk(f, v, x + 150, yz - 20, 70));
+          return fig;
+        },
+        text: X((w) => w("Ormanda kesilmiş {m} kg kütleli bir kütük, durgun hâlden başlayarak bir ucuna bağlı halatla yatayla {th}° açı yapan {F} N'luk sabit bir kuvvetle yukarı doğru eğik çekiliyor ve toprak zemin üzerinde {d} m sürükleniyor. Kütük ile zemin arasında kinetik sürtünme katsayısı μ = {mu} olan sürtünme vardır. sin {th}° = {sn}, cos {th}° = {c} ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
+          "A felled log of mass {m} kg starts from rest and is pulled by a rope tied to one end with a constant force of {F} N directed upwards at {th}° to the horizontal; it is dragged {d} m over the soil. The coefficient of kinetic friction between the log and the ground is μ = {mu}. Taking sin {th}° = {sn}, cos {th}° = {c} and g = {g} m/s², answer the following questions.",
+          "Ein gefällter Baumstamm der Masse {m} kg wird aus der Ruhe an einem Seil, das an einem Ende befestigt ist, mit einer konstanten Kraft von {F} N, die unter {th}° zur Waagerechten schräg nach oben zeigt, gezogen und {d} m über den Erdboden geschleift. Die Gleitreibungszahl zwischen Stamm und Boden beträgt μ = {mu}. Nimm sin {th}° = {sn}, cos {th}° = {c} und g = {g} m/s² und beantworte die folgenden Fragen.")),
+      },
+    ],
+  });
 })();
