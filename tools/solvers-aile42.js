@@ -4,15 +4,16 @@
 const S = {};
 
 // ===== YAZAR A ===== (11 kuvvet zor, 11 atış orta; B'nin bölümüne dokunulmaz)
-// Bağımsız çözüm: iş–enerji teoremi ve itme–momentum ile (şablon kinematik/ivme formüllerini kullanmaz). g = 10 m/s².
+// Bağımsız çözüm: iş–enerji teoremi, itme–momentum ve ikiye bölme ile (şablonun ivme/kinematik formüllerini kullanmaz). g = 10 m/s².
 const A_g = 10;
-S["fiz11-kuvvet-iki-evre-durma-zor"] = (s) => {
+function A_kok(fn, lo, hi) { let flo = fn(lo); for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2, fm = fn(m); if ((fm > 0) === (flo > 0)) { lo = m; flo = fm; } else hi = m; } return (lo + hi) / 2; }
+S["fiz11-kuvvet-ayrilma-sonrasi-zor"] = (s) => {
   const k = s.kurgu;
-  if (k === 1) { const v = (s.F - s.mu * s.m * A_g) * s.t1 / s.m; return 0.5 * s.m * v * v / (s.mu * s.m * A_g); } // itme: Δp = F_net·t; iş: f·d = ΔKE
-  if (k === 2) return s.F * s.d1 / (s.mu * s.m * A_g);                       // F·d₁ = ½mv² = μmg·d
-  if (k === 3) return s.mu * s.m * A_g * (s.d1 + s.d2) / s.d1;                // toplam iş = 0: F·d₁ − μmg(d₁ + d₂) = 0
-  if (k === 4) { const v = (s.F - s.m * A_g) * s.t1 / s.m, h1 = v / 2 * s.t1; return s.F * h1 / (s.m * A_g); } // W_F = m·g·H
-  return s.t1 + s.F1 * s.t1 / s.F2;                                           // F₁t₁ − F₂t₂ = 0 (toplam itme sıfır)
+  if (k === 1) { const KE = (s.m2 - s.mu * s.m1) * A_g * s.h, v2 = 2 * KE / (s.m1 + s.m2); return 0.5 * s.m1 * v2 / (s.mu * s.m1 * A_g); } // sistemin işi → kinetik enerji; sürtünmenin işi
+  if (k === 2) { const v2 = 2 * (s.m1 - s.m2) * A_g * s.h / (s.m1 + s.m2); return s.h + 0.5 * s.m2 * v2 / (s.m2 * A_g); } // ½m₂v² = m₂g·Δh
+  if (k === 3) { const sn = s.s === 1 ? Math.sin(Math.PI / 6) : 0.6, v2 = 2 * (s.m2 - s.m1 * sn) * A_g * s.h / (s.m1 + s.m2); return v2 / (2 * A_g * sn); }
+  if (k === 4) { const m = s.m, T = s.T, v = (T - m * A_g) * s.t1 / m, h = v * s.t1 / 2; return A_kok((t) => h + v * t - 0.5 * A_g * t * t, 1e-9, 100); } // itme; ortalama hız; düşüş kökü
+  const sn = s.s === 1 ? 0.5 : 0.6, v = (s.F - s.m * A_g * sn) * s.t1 / s.m; return 2 * s.m * v / (s.m * A_g * sn); // itme: m·Δv = (m g sinα)·t
 };
 // ===== YAZAR A SON =====
 

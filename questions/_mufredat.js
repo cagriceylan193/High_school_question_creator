@@ -1042,7 +1042,7 @@ QB.curriculum({
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   // --- questions/fizik-kuvvet-aile42.js (iskelet) ---
-  "fiz11-kuvvet-iki-evre-durma-zor": 11,  // FİZ.11.1.5 Newton'un hareket yasaları, iki evreli hareket
+  "fiz11-kuvvet-ayrilma-sonrasi-zor": 11,  // FİZ.11.1.5 Newton'un hareket yasaları, bağlı cisimlerin ayrılma sonrası hareketi
   // --- questions/fizik-kuvvet9-aile42.js (iskelet) ---
   "fiz9-kuvvet-dusey-net-kuvvet-zor": 11,  // FİZ.11.1.5 Newton yasaları, serbest cisim diyagramı (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-kutle-agirlik-zor": 11,  // FİZ.11.1.4 Newton yasaları, kütle ve ağırlık (sınıf alanı 9 = TYT bankası)
