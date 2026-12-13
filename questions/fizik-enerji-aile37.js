@@ -215,4 +215,98 @@
       },
     ],
   });
+
+  // ---------- 3) fiz10-enerji-kinetik-oran-kolay: Ek = ½mv² — kütle ve süratle değişim ----------
+  // iki şerit (üst: "önce"/1. cisim, alt: "sonra"/2. cisim); her şerit için ciz(s, yz) zemin y'si yz olan çizim
+  const ikiSerit = (f, et1, et2, ciz1, ciz2) => {
+    const s = f.svg(340, 210);
+    s.add(f.ground(14, 326, 92), f.ground(14, 326, 192), f.dashed(6, 104, 334, 104),
+      f.text(10, 18, et1, { a: "start", cls: "b", halo: true }), f.text(10, 122, et2, { a: "start", cls: "b", halo: true }));
+    ciz1(s, 92); ciz2(s, 192);
+    return s;
+  };
+  const hizOk = (s, f, x, yz, h, et) => s.add(f.arrow(x, yz - h - 12, x + 46, yz - h - 12, "acc"), f.text(x + 52, yz - h - 12, et, { a: "start", halo: true }));
+  const onceSonra = (f) => [FC(f, "Önce", "Before", "Vorher"), FC(f, "Sonra", "After", "Nachher")];
+  // kaykay / scooter: tahta, tekerlekler, (scooter'da) gidon; üstünde sürücü
+  const kaykay = (s, f, yz, scooter) => {
+    s.add(f.line(70, yz - 12, 140, yz - 12, "ln thick"), f.circle(80, yz - 5, 5), f.circle(130, yz - 5, 5), f.kisi(102, yz - 12, 52, 1));
+    if (scooter) s.add(f.line(138, yz - 12, 132, yz - 62, "ln thick"), f.line(124, yz - 62, 140, yz - 62, "ln thick"));
+  };
+  QB.add({
+    id: "fiz10-enerji-kinetik-oran-kolay", subject: "fizik", topic: "enerji", grade: 9, level: 1,
+    aile: "enerji-kinetik-oran", outcome: "FİZ.10.2.4", beceri: ["KB2.4"], celdiriciIsaret: true,
+    unit: "kJ", decimals: 0,
+    scenarios: [
+      { // k1 hızlanan otomobil: sürat r katı
+        vars: { E1: { values: [50, 60, 80] }, v1: { values: [30, 36, 40] }, r: { values: [2, 3] }, v2: "r * v1" },
+        answer: "E1 * r * r", distractors: ["E1 * r", "E1 * (r * r - 1)", "E1 * r * r * r", "E1 / (r * r)"],
+        figure: (v, f) => { const [a, b] = onceSonra(f); return ikiSerit(f, a, b,
+          (s, yz) => { s.add(f.car(80, yz, 70)); hizOk(s, f, 160, yz, 14, f.n(v.v1) + " km/h"); s.add(f.text(326, 30, "E_k = " + f.n(v.E1) + " kJ", { a: "end", halo: true })); },
+          (s, yz) => { s.add(f.car(80, yz, 70)); hizOk(s, f, 160, yz, 14, f.n(v.v2) + " km/h"); s.add(f.text(326, 134, "E_k = ?", { a: "end", halo: true })); }); },
+        text: X((w) => w("Düz bir yolda {v1} km/h süratle giden bir otomobilin kinetik enerjisi {E1} kJ'dür. Otomobil hızlanarak süratini {v2} km/h'e çıkarıyor. Otomobilin yeni kinetik enerjisi kaç kJ olur? (Otomobilin kütlesi değişmiyor.)",
+          "A car travelling on a straight road at {v1} km/h has a kinetic energy of {E1} kJ. The car speeds up to {v2} km/h. What is its new kinetic energy, in kJ? (The mass of the car does not change.)",
+          "Ein Auto, das auf gerader Straße mit {v1} km/h fährt, hat die kinetische Energie {E1} kJ. Es beschleunigt auf {v2} km/h. Wie groß ist seine neue kinetische Energie in kJ? (Die Masse des Autos ändert sich nicht.)")),
+        steps: X((w) => [
+          w("E<sub>k</sub> = ½·m·v²: kütle aynı kalınca kinetik enerji süratin karesiyle orantılıdır. Sürat {v2} / {v1} = {r} katına çıkıyor.", "E<sub>k</sub> = ½·m·v²: with the same mass, kinetic energy is proportional to the square of the speed. The speed becomes {v2} / {v1} = {r} times larger.", "E<sub>kin</sub> = ½·m·v²: bei gleicher Masse ist die kinetische Energie proportional zum Quadrat der Geschwindigkeit. Die Geschwindigkeit wird {v2} / {v1} = {r}-mal so groß."),
+          w("E<sub>k2</sub> = {E1} · {r}² = {=E1*r*r:0} kJ.", "E<sub>k2</sub> = {E1} · {r}² = {=E1*r*r:0} kJ.", "E<sub>kin,2</sub> = {E1} · {r}² = {=E1*r*r:0} kJ.")]),
+      },
+      { // k2 aynı süratle giden otomobil ve kamyon: kütle oranı
+        vars: { E1: { values: [150, 200, 250] }, m1: { values: [1000, 1200, 1500] }, n: { values: [3, 4, 5, 6] }, M: "n * m1" },
+        answer: "E1 * M / m1", distractors: ["E1 * (M / m1) * (M / m1)", "E1 * m1 / M", "E1", "E1 * (M - m1) / m1"],
+        figure: (v, f) => ikiSerit(f, FC(f, "otomobil", "car", "Auto"), FC(f, "kamyon", "truck", "Lkw"),
+          (s, yz) => { s.add(f.car(70, yz, 60)); hizOk(s, f, 150, yz, 14, FC(f, "v (aynı)", "v (same)", "v (gleich)")); s.add(f.text(326, 30, "m = " + f.n(v.m1) + " kg", { a: "end", halo: true }), f.text(326, 50, "E_k = " + f.n(v.E1) + " kJ", { a: "end", halo: true })); },
+          (s, yz) => { s.add(f.rect(40, yz - 40, 76, 32, "obj", 2), f.rect(118, yz - 30, 26, 22, "obj", 3), f.circle(58, yz - 5, 5), f.circle(98, yz - 5, 5), f.circle(132, yz - 5, 5));
+            hizOk(s, f, 160, yz, 30, FC(f, "v (aynı)", "v (same)", "v (gleich)")); s.add(f.text(326, 134, "M = " + f.n(v.M) + " kg", { a: "end", halo: true })); }),
+        text: X((w) => w("Kütlesi {m1} kg olan bir otomobil ile kütlesi {M} kg olan bir kamyon, bir otoyolda aynı süratle gidiyor. Otomobilin kinetik enerjisi {E1} kJ olduğuna göre kamyonun kinetik enerjisi kaç kJ'dür?",
+          "A car of mass {m1} kg and a truck of mass {M} kg travel along a motorway at the same speed. The car's kinetic energy is {E1} kJ. What is the truck's kinetic energy, in kJ?",
+          "Ein Auto der Masse {m1} kg und ein Lkw der Masse {M} kg fahren auf der Autobahn gleich schnell. Die kinetische Energie des Autos beträgt {E1} kJ. Wie groß ist die kinetische Energie des Lkw in kJ?")),
+        steps: X((w) => [
+          w("Sürat aynıyken E<sub>k</sub> = ½·m·v² kütleyle doğru orantılıdır; kamyonun kütlesi {M} / {m1} = {n} katıdır.", "At equal speed E<sub>k</sub> = ½·m·v² is proportional to the mass; the truck's mass is {M} / {m1} = {n} times larger.", "Bei gleicher Geschwindigkeit ist E<sub>kin</sub> = ½·m·v² proportional zur Masse; die Masse des Lkw ist {M} / {m1} = {n}-mal so groß."),
+          w("E<sub>kamyon</sub> = {n} · {E1} = {=n*E1:0} kJ.", "E<sub>truck</sub> = {n} · {E1} = {=n*E1:0} kJ.", "E<sub>Lkw</sub> = {n} · {E1} = {=n*E1:0} kJ.")]),
+      },
+      { // k3 yavaşlayan patenci: sürat r'de birine iniyor
+        unit: "J", decimals: 0,
+        vars: { m: { values: [40, 50, 60] }, v1: { values: [4, 6] }, r: { values: [2, 3] }, v2: "v1 / r", E1: "0.5 * m * v1 * v1" },
+        where: [isI("v1 / r", 0), isI("E1 / (r * r)", 0)],
+        answer: "E1 / (r * r)", distractors: ["E1 / r", "E1 * r * r", "E1 * (1 - 1 / (r * r))", "E1 / (r * r * r)"],
+        figure: (v, f) => { const [a, b] = onceSonra(f); return ikiSerit(f, a, b,
+          (s, yz) => { kaykay(s, f, yz, false); hizOk(s, f, 160, yz, 40, f.n(v.v1) + " m/s"); s.add(f.text(326, 30, "E_k = " + f.n(v.E1) + " J", { a: "end", halo: true })); },
+          (s, yz) => { kaykay(s, f, yz, false); hizOk(s, f, 160, yz, 40, f.n(v.v2) + " m/s"); s.add(f.text(326, 134, "E_k = ?", { a: "end", halo: true })); }); },
+        text: X((w) => w("Düz bir parkurda kaykayıyla {v1} m/s süratle giden bir gencin (kaykayla birlikte) kinetik enerjisi {E1} J'dür. Genç yavaşlayarak süratini {v2} m/s'ye düşürüyor. Yeni kinetik enerji kaç J olur?",
+          "A teenager riding a skateboard on a flat track at {v1} m/s has (together with the board) a kinetic energy of {E1} J. The rider slows down to {v2} m/s. What is the new kinetic energy, in J?",
+          "Ein Jugendlicher fährt auf einer ebenen Strecke mit {v1} m/s Skateboard und hat (samt Brett) die kinetische Energie {E1} J. Er bremst auf {v2} m/s ab. Wie groß ist die neue kinetische Energie in J?")),
+        steps: X((w) => [
+          w("Kütle aynı: E<sub>k</sub> süratin karesiyle orantılıdır. Sürat 1/{r} oranına iniyor ({v1} → {v2} m/s).", "Same mass: E<sub>k</sub> is proportional to the speed squared. The speed falls to one {if:r==2|half|third} ({v1} → {v2} m/s).", "Gleiche Masse: E<sub>kin</sub> ist proportional zum Quadrat der Geschwindigkeit. Die Geschwindigkeit sinkt auf ein {if:r==2|Halb|Drittel} ({v1} → {v2} m/s)."),
+          w("E<sub>k2</sub> = {E1} / {r}² = {=E1/(r*r):0} J.", "E<sub>k2</sub> = {E1} / {r}² = {=E1/(r*r):0} J.", "E<sub>kin,2</sub> = {E1} / {r}² = {=E1/(r*r):0} J.")]),
+      },
+      { // k4 arkasına arkadaşı binen ve yavaşlayan bisikletçi: kütle ve sürat birlikte
+        unit: "J", decimals: 0,
+        vars: { m1: { values: [60, 80] }, k: { values: [1.5, 2] }, v1: { values: [4, 6, 8] }, m2: "k * m1", v2: "v1 / 2", E1: "0.5 * m1 * v1 * v1" },
+        answer: "E1 * k / 4", distractors: ["E1 * k / 2", "E1 / 4", "E1 * k", "E1 * k * k / 4"],
+        figure: (v, f) => { const [a, b] = onceSonra(f); return ikiSerit(f, a, b,
+          (s, yz) => { s.add(f.simgeBuyuk("bike", 90, yz - 26, 2)); hizOk(s, f, 140, yz, 44, f.n(v.v1) + " m/s"); s.add(f.text(326, 30, "m = " + f.n(v.m1) + " kg", { a: "end", halo: true }), f.text(326, 50, "E_k = " + f.n(v.E1) + " J", { a: "end", halo: true })); },
+          (s, yz) => { s.add(f.simgeBuyuk("bike", 90, yz - 26, 2)); hizOk(s, f, 140, yz, 44, f.n(v.v2) + " m/s"); s.add(f.text(326, 134, "m = " + f.n(v.m2) + " kg", { a: "end", halo: true }), f.text(326, 154, "E_k = ?", { a: "end", halo: true })); }); },
+        text: X((w) => w("Bisikletiyle birlikte kütlesi {m1} kg olan bir bisikletçi {v1} m/s süratle giderken kinetik enerjisi {E1} J'dür. Bir arkadaşını arkasına alınca toplam kütle {m2} kg oluyor ve bisikletçi süratini {v2} m/s'ye düşürüyor. Bisikletin (yolcularıyla) yeni kinetik enerjisi kaç J'dür?",
+          "A cyclist whose mass together with the bicycle is {m1} kg rides at {v1} m/s and has a kinetic energy of {E1} J. After a friend gets on the back, the total mass is {m2} kg and the cyclist slows to {v2} m/s. What is the new kinetic energy of the bicycle with its riders, in J?",
+          "Ein Radfahrer hat zusammen mit dem Fahrrad die Masse {m1} kg, fährt mit {v1} m/s und hat die kinetische Energie {E1} J. Nachdem ein Freund hinten aufgestiegen ist, beträgt die Gesamtmasse {m2} kg und er fährt nur noch {v2} m/s. Wie groß ist die neue kinetische Energie des Fahrrads mit den Fahrern in J?")),
+        steps: X((w) => [
+          w("Kütle {m2} / {m1} = {k} katına çıkıyor (E<sub>k</sub> {k} katı), sürat yarıya iniyor (E<sub>k</sub> (1/2)² = 1/4 katı).", "The mass becomes {m2} / {m1} = {k} times larger (E<sub>k</sub> × {k}), the speed halves (E<sub>k</sub> × (1/2)² = 1/4).", "Die Masse wird {m2} / {m1} = {k}-mal so groß (E<sub>kin</sub> × {k}), die Geschwindigkeit halbiert sich (E<sub>kin</sub> × (1/2)² = 1/4)."),
+          w("E<sub>k2</sub> = {E1} · {k} · 1/4 = {=E1*k/4:0} J.", "E<sub>k2</sub> = {E1} · {k} · 1/4 = {=E1*k/4:0} J.", "E<sub>kin,2</sub> = {E1} · {k} · 1/4 = {=E1*k/4:0} J.")]),
+      },
+      { // k5 elektrikli scooter: enerjinin n katına çıkması için gereken sürat
+        unit: "m/s", decimals: 1,
+        vars: { v1: { values: [2, 3, 4] }, n: { values: [4, 9] } },
+        answer: "v1 * sqrt(n)", distractors: ["v1 * n", "v1 / sqrt(n)", "v1 * (n - 1)", "v1 + n"],
+        figure: (v, f) => { const [a, b] = onceSonra(f); return ikiSerit(f, a, b,
+          (s, yz) => { kaykay(s, f, yz, true); hizOk(s, f, 160, yz, 44, f.n(v.v1) + " m/s"); s.add(f.text(326, 30, "E_k", { a: "end", halo: true })); },
+          (s, yz) => { kaykay(s, f, yz, true); hizOk(s, f, 160, yz, 44, "v = ?"); s.add(f.text(326, 134, f.n(v.n) + " · E_k", { a: "end", halo: true })); }); },
+        text: X((w) => w("Elektrikli bir scooter ile sürücüsü {v1} m/s süratle giderken toplam kinetik enerjileri E<sub>k</sub>'dır. Kinetik enerjinin {n} katına çıkması için scooterın sürati kaç m/s olmalıdır? (Kütle değişmiyor.)",
+          "An electric scooter with its rider moves at {v1} m/s and has a total kinetic energy E<sub>k</sub>. What must the scooter's speed be, in m/s, for the kinetic energy to become {n} times as large? (The mass does not change.)",
+          "Ein E-Scooter mit Fahrerin fährt mit {v1} m/s und hat die gesamte kinetische Energie E<sub>kin</sub>. Wie groß muss die Geschwindigkeit in m/s sein, damit die kinetische Energie {n}-mal so groß wird? (Die Masse ändert sich nicht.)")),
+        steps: X((w) => [
+          w("E<sub>k</sub> = ½·m·v²; kütle aynıyken enerji {n} katına çıkıyorsa v² de {n} katına çıkar, v ise √{n} = {=sqrt(n):0} katına.", "E<sub>k</sub> = ½·m·v²; with the same mass, if the energy becomes {n} times larger, v² becomes {n} times larger and v becomes √{n} = {=sqrt(n):0} times larger.", "E<sub>kin</sub> = ½·m·v²; bei gleicher Masse wird bei {n}-facher Energie v² {n}-mal und v √{n} = {=sqrt(n):0}-mal so groß."),
+          w("v<sub>2</sub> = {v1} · {=sqrt(n):0} = {=v1*sqrt(n):1} m/s.", "v<sub>2</sub> = {v1} · {=sqrt(n):0} = {=v1*sqrt(n):1} m/s.", "v<sub>2</sub> = {v1} · {=sqrt(n):0} = {=v1*sqrt(n):1} m/s.")]),
+      },
+    ],
+  });
 })();

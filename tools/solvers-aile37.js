@@ -112,4 +112,18 @@ S["fiz11-vektor-iki-hareketli-uzaklik-zor"] = (s) => {
 };
 // ===== YAZAR B BİTİŞ =====
 
+S["yazili-dalga-iki-dalga-varis-farki"] = {
+  parts: {
+    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
+    1: (s) => NaN, // TODO: 2. madde
+  },
+};
+
+S["yazili-atis-egik-yukseklik-farki"] = {
+  parts: {
+    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
+    1: (s) => NaN, // TODO: 2. madde
+  },
+};
+
 module.exports = S;
