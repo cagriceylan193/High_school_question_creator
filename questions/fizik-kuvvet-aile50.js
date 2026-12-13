@@ -1,6 +1,7 @@
 // FİZİK · kuvvet (11. sınıf) — K14 aile-50 (#108), açık uçlu (yazılı) kalıplar.
 //   temas-itme : birbirine değen iki cismin ortak ivmesi ve temas kuvveti (yatay sürtünmeli/sürtünmesiz, düşey, eğik, farklı μ).
 //   rampa-yukari-kayma : rampada yukarı kayan cismin yavaşlaması, durma yolu, geri kayma ivmesi ve geri kayma koşulu.
+//   statik-kinetik-esik : aynı cismin kaymadığı ve kaydığı iki durum; en büyük statik sürtünme, gerçek sürtünme, kayarken ivme.
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır. Cevaplar kodla hesaplanır;
 // tools/dogruluk.js bağımsız çözümle (tools/solvers-aile50.js) yeniden hesaplar.
 (function () {
@@ -231,6 +232,119 @@
           text: X((w) => w("Bir buzhanede {m} kg kütleli bir buz kalıbı, eğim açısı 37° olan ıslak metal rampanın alt ucunda rampa boyunca yukarı doğru v₀ = {v} m/s hızla itilip bırakılıyor. Buz kalıbı ile rampa arasında kinetik sürtünme katsayısı {mu}, statik sürtünme katsayısı {ms} olarak veriliyor; kalıp rampanın üst ucuna ulaşmadan duruyor (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8).",
             "In an ice house, a {m} kg block of ice is pushed up a wet metal ramp inclined at 37° and released at the bottom with speed v₀ = {v} m/s along the ramp. The coefficient of kinetic friction between ice and ramp is {mu} and the coefficient of static friction is {ms}; the block stops before reaching the top (g = 10 m/s²; sin 37° = 0.6; cos 37° = 0.8).",
             "In einem Eislager wird ein Eisblock von {m} kg am unteren Ende einer nassen, um 37° geneigten Metallrampe angestoßen und mit v₀ = {v} m/s rampenaufwärts losgelassen. Die Gleitreibungszahl zwischen Eis und Rampe beträgt {mu}, die Haftreibungszahl {ms}; der Block bleibt vor dem oberen Ende stehen (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8).")),
+        },
+      ],
+    });
+  }
+
+  // ================= yazili-kuvvet-statik-kinetik-esik =================
+  // İki durum: 1. durumda cisim yüzeye göre kaymaz (statik sürtünme, büyüklüğü gerektiği kadar), 2. durumda kayar (kinetik sürtünme).
+  // Her kurguda fsm (1. durumdaki en büyük statik sürtünme), f1 (1. durumdaki sürtünme), a2 (2. durumdaki ivme) tanımlıdır.
+  {
+    const { X, L3, FC } = QB.ORTAK;
+    const ex = (e, k) => `abs(round(${10 ** k} * (${e})) - ${10 ** k} * (${e})) < 0.000001`;
+    const lg = (f, x, y, s, a = "start", cls = "mut") => f.text(x, y, s, { a, cls, halo: true });
+    QB.add({
+      id: "yazili-kuvvet-statik-kinetik-esik", subject: "fizik", topic: "kuvvet", grade: 11, level: 2,
+      aile: "kuvvet-statik-kinetik-esik", outcome: "FİZ.11.1.6",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "N", answer: "fsm", decimals: 1,
+          text: L3("1. durumda cisim ile yüzey arasındaki en büyük statik sürtünme kuvveti kaç N'dir?", "In case 1, what is the maximum static friction force between the object and the surface, in N?", "Wie groß ist im Fall 1 die maximale Haftreibungskraft zwischen Körper und Fläche, in N?"),
+          solution: L3("f<sub>s,maks</sub> = μₛ·N = {ms}·{=N1:1} = {=fsm:1} N.", "f<sub>s,max</sub> = μₛ·N = {ms}·{=N1:1} = {=fsm:1} N.", "F<sub>H,max</sub> = μ<sub>H</sub>·F<sub>N</sub> = {ms}·{=N1:1} = {=fsm:1} N.") },
+        { kind: "number", points: 2, unit: "N", answer: "f1", decimals: 1,
+          text: L3("1. durumda cisme etkiyen sürtünme kuvveti kaç N'dir?", "In case 1, what is the friction force on the object, in N?", "Wie groß ist im Fall 1 die Reibungskraft auf den Körper, in N?"),
+          solution: L3("Cisim yüzeye göre kaymadığından sürtünme statiktir ve Newton yasalarının gerektirdiği kadardır: f = {=f1:1} N (< {=fsm:1} N).", "The object does not slip on the surface, so the friction is static and only as large as Newton's laws require: f = {=f1:1} N (< {=fsm:1} N).", "Der Körper rutscht nicht, also wirkt Haftreibung, nur so groß wie nach Newton nötig: F<sub>R</sub> = {=f1:1} N (< {=fsm:1} N).") },
+        { kind: "number", points: 3, unit: "m/s²", answer: "a2", decimals: 2,
+          text: L3("2. durumda cismin yere göre ivmesinin büyüklüğü kaç m/s²'dir?", "In case 2, what is the magnitude of the object's acceleration relative to the ground, in m/s²?", "Wie groß ist im Fall 2 der Betrag der Beschleunigung des Körpers relativ zum Boden, in m/s²?"),
+          solution: L3("Cisim kayıyor: kinetik sürtünme μₖ·N; net kuvvetten a = F<sub>net</sub> / m = {=a2:2} m/s².", "The object slides: kinetic friction μₖ·N; from the net force, a = F<sub>net</sub> / m = {=a2:2} m/s².", "Der Körper gleitet: Gleitreibung μ<sub>G</sub>·F<sub>N</sub>; aus der resultierenden Kraft a = F<sub>res</sub> / m = {=a2:2} m/s².") },
+        { kind: "text",
+          text: L3("1. durumda sürtünme kuvveti neden μₛ·N değerine eşit değildir? Açıklayınız.", "Why is the friction force in case 1 not equal to μₛ·N? Explain.", "Warum ist die Reibungskraft im Fall 1 nicht gleich μ<sub>H</sub>·F<sub>N</sub>? Begründe."),
+          model: L3("1. durumda cisim yüzeye göre durgundur; statik sürtünme, cismin bu durumunu sürdürmek için gereken kadar oluşur ({=f1:1} N). μₛ·N = {=fsm:1} N yalnız statik sürtünmenin alabileceği en büyük değerdir; sürtünme bu değere ancak kayma eşiğinde ulaşır. Gereken kuvvet bu sınırı aşınca (2. durum) cisim kayar ve sürtünme kinetik olur.",
+            "In case 1 the object is at rest relative to the surface; static friction is only as large as needed to keep it so ({=f1:1} N). μₛ·N = {=fsm:1} N is just the largest value static friction can take; friction reaches it only at the point of slipping. When the force needed exceeds this limit (case 2), the object slides and the friction becomes kinetic.",
+            "Im Fall 1 ruht der Körper relativ zur Fläche; die Haftreibung ist nur so groß, wie nötig ist, um diesen Zustand zu erhalten ({=f1:1} N). μ<sub>H</sub>·F<sub>N</sub> = {=fsm:1} N ist nur der größtmögliche Wert der Haftreibung; er wird erst an der Rutschgrenze erreicht. Übersteigt die nötige Kraft diese Grenze (Fall 2), gleitet der Körper, und es wirkt Gleitreibung."),
+          rubric: [
+            { points: 1, text: L3("Statik sürtünmenin gerektiği kadar oluştuğunu belirtir.", "States that static friction is only as large as needed.", "Gibt an, dass die Haftreibung nur so groß wie nötig ist.") },
+            { points: 1, text: L3("μₛ·N'nin en büyük (sınır) değer olduğunu söyler.", "Says that μₛ·N is the maximum (limiting) value.", "Sagt, dass μ<sub>H</sub>·F<sub>N</sub> der Höchst-(Grenz-)wert ist.") },
+            { points: 1, text: L3("Sınır aşılınca kaymanın başlayıp sürtünmenin kinetik olduğunu ekler.", "Adds that beyond the limit the object slides and the friction becomes kinetic.", "Ergänzt, dass jenseits der Grenze der Körper gleitet und Gleitreibung wirkt.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 nakliyeciler parke zeminde piyanoyu itiyor: F₁ ile kımıldamaz, F₂ ile kayar
+          vars: { m: { values: [150, 200, 250] }, ms: { values: [0.4] }, mk: { values: [0.3] }, F1: { values: [300, 400, 500] }, F2: { values: [700, 800, 900, 1000, 1100] },
+            N1: "m * 10", fsm: "ms * N1", f1: "F1", a2: "(F2 - mk * N1) / m" },
+          where: ["F1 < fsm", "F2 > fsm", "a2 >= 0.2", ex("a2", 2)],
+          figure: (v, f) => {
+            const s = f.svg(340, 150), yg = 118;
+            s.add(f.zemin("parke", 14, 326, yg), f.rect(130, yg - 70, 120, 58, "obj", 3), f.rect(136, yg - 58, 108, 8, "obj"), f.line(140, yg - 12, 140, yg), f.line(240, yg - 12, 240, yg));
+            s.add(f.arrow(64, yg - 40, 124, yg - 40, "acc", 8), lg(f, 94, yg - 54, "F", "middle", "b"), lg(f, 256, yg - 56, "m = " + f.$("m") + " kg", "start"));
+            s.add(lg(f, 14, 16, FC(f, "1. durum: F₁ = ", "case 1: F₁ = ", "Fall 1: F₁ = ") + f.$("F1") + " N"), lg(f, 326, 16, FC(f, "2. durum: F₂ = ", "case 2: F₂ = ", "Fall 2: F₂ = ") + f.$("F2") + " N", "end"), lg(f, 14, 34, "μₛ = " + f.$("ms") + ",  μₖ = " + f.$("mk")));
+            return s;
+          },
+          text: X((w) => w("Parke zeminde duran {m} kg kütleli bir piyanoyu nakliyeciler yatay doğrultuda itiyor. 1. durumda uyguladıkları toplam yatay kuvvet F₁ = {F1} N iken piyano kımıldamıyor. 2. durumda kuvveti F₂ = {F2} N'a çıkarınca piyano kaymaya başlıyor. Piyano ile zemin arasında statik sürtünme katsayısı {ms}, kinetik sürtünme katsayısı {mk} olarak veriliyor (g = 10 m/s²).",
+            "Removal workers push a {m} kg piano standing on a parquet floor horizontally. In case 1 their total horizontal force is F₁ = {F1} N and the piano does not move. In case 2 they increase the force to F₂ = {F2} N and the piano starts to slide. The coefficient of static friction between piano and floor is {ms} and the coefficient of kinetic friction is {mk} (g = 10 m/s²).",
+            "Möbelpacker schieben ein Klavier der Masse {m} kg auf Parkettboden waagerecht. Im Fall 1 beträgt ihre gesamte waagerechte Kraft F₁ = {F1} N, und das Klavier bewegt sich nicht. Im Fall 2 erhöhen sie die Kraft auf F₂ = {F2} N, und das Klavier beginnt zu gleiten. Die Haftreibungszahl zwischen Klavier und Boden beträgt {ms}, die Gleitreibungszahl {mk} (g = 10 m/s²).")),
+        },
+        { // k2 kamyonet kasasındaki sandık: yavaş hızlanmada kaymaz, sert hızlanmada kasada kayar
+          vars: { m: { values: [20, 30, 40] }, ms: { values: [0.5] }, mk: { values: [0.3, 0.35, 0.4] }, A1: { values: [2, 3, 4] }, A2: { values: [6, 7] },
+            N1: "m * 10", fsm: "ms * N1", f1: "m * A1", a2: "mk * 10" },
+          where: ["f1 < fsm", "m * A2 > fsm", ex("a2", 2)],
+          figure: (v, f) => {
+            const s = f.svg(340, 170), yg = 142, x0 = 70;
+            s.add(f.line(14, yg + 8, 326, yg + 8), f.rect(x0, yg - 34, 150, 26, "obj", 2), f.rect(x0 + 150, yg - 62, 54, 54, "obj", 4), f.rect(x0 + 160, yg - 54, 30, 20, "obj", 3));
+            s.add(f.circle(x0 + 34, yg, 8, "obj"), f.circle(x0 + 176, yg, 8, "obj"), f.rect(x0 + 50, yg - 64, 46, 30, "obj", 2), lg(f, x0 + 73, yg - 76, "m = " + f.$("m") + " kg", "middle"));
+            s.add(f.arrow(x0 + 214, yg - 82, x0 + 254, yg - 82, "acc", 8), lg(f, x0 + 210, yg - 82, "a", "end", "b"));
+            s.add(lg(f, 14, 16, FC(f, "1. durum: a₁ = ", "case 1: a₁ = ", "Fall 1: a₁ = ") + f.$("A1") + " m/s²"), lg(f, 14, 34, FC(f, "2. durum: a₂ = ", "case 2: a₂ = ", "Fall 2: a₂ = ") + f.$("A2") + " m/s²"), lg(f, 326, 16, "μₛ = " + f.$("ms") + ",  μₖ = " + f.$("mk"), "end"));
+            return s;
+          },
+          text: X((w) => w("Bir kamyonetin yatay kasasında {m} kg kütleli bir sandık bağlanmadan duruyor. 1. durumda kamyonet düz yolda a₁ = {A1} m/s² ivmeyle hızlanıyor ve sandık kasaya göre kaymıyor. 2. durumda kamyonet a₂ = {A2} m/s² ivmeyle hızlanıyor ve sandık kasa üzerinde kaymaya başlıyor. Sandık ile kasa arasında statik sürtünme katsayısı {ms}, kinetik sürtünme katsayısı {mk} olarak veriliyor (g = 10 m/s²).",
+            "A {m} kg crate stands unsecured on the horizontal bed of a pickup truck. In case 1 the truck speeds up on a level road with a₁ = {A1} m/s² and the crate does not slip on the bed. In case 2 the truck speeds up with a₂ = {A2} m/s² and the crate starts to slide on the bed. The coefficient of static friction between crate and bed is {ms} and the coefficient of kinetic friction is {mk} (g = 10 m/s²).",
+            "Auf der waagerechten Ladefläche eines Pick-ups steht ungesichert eine Kiste der Masse {m} kg. Im Fall 1 beschleunigt der Pick-up auf ebener Straße mit a₁ = {A1} m/s², und die Kiste rutscht nicht. Im Fall 2 beschleunigt er mit a₂ = {A2} m/s², und die Kiste beginnt auf der Ladefläche zu gleiten. Die Haftreibungszahl zwischen Kiste und Ladefläche beträgt {ms}, die Gleitreibungszahl {mk} (g = 10 m/s²).")),
+        },
+        { // k3 duvara bastırılan kitap: büyük bastırma kuvvetinde durur, küçük kuvvette aşağı kayar
+          vars: { m: { values: [0.5, 0.8, 1] }, ms: { values: [0.5] }, mk: { values: [0.4] }, P1: { values: [20, 25, 30] }, P2: { values: [6, 8, 10, 12] },
+            N1: "P1", fsm: "ms * P1", f1: "m * 10", a2: "(m * 10 - mk * P2) / m" },
+          where: ["f1 < fsm", "ms * P2 < m * 10", ex("a2", 2), "a2 >= 0.5"],
+          figure: (v, f) => {
+            const s = f.svg(340, 160), xw = 230;
+            s.add(f.duvar(xw, 20, 150, 1), f.rect(xw - 18, 56, 18, 60, "obj", 2), f.arrow(150, 86, xw - 22, 86, "acc", 8), lg(f, 186, 72, "P", "middle", "b"));
+            s.add(lg(f, xw - 26, 132, "m = " + f.$("m") + " kg", "end"), lg(f, 14, 16, FC(f, "1. durum: P₁ = ", "case 1: P₁ = ", "Fall 1: P₁ = ") + f.$("P1") + " N"), lg(f, 14, 34, FC(f, "2. durum: P₂ = ", "case 2: P₂ = ", "Fall 2: P₂ = ") + f.$("P2") + " N"));
+            s.add(lg(f, 14, 52, "μₛ = " + f.$("ms") + ",  μₖ = " + f.$("mk")));
+            return s;
+          },
+          text: X((w) => w("Bir öğrenci {m} kg kütleli bir kitabı eliyle düşey bir duvara yatay doğrultuda bastırıyor. 1. durumda bastırma kuvveti P₁ = {P1} N iken kitap duvarda hareketsiz kalıyor. 2. durumda bastırma kuvvetini P₂ = {P2} N'a azaltınca kitap duvar boyunca aşağı kaymaya başlıyor. Kitap ile duvar arasında statik sürtünme katsayısı {ms}, kinetik sürtünme katsayısı {mk} olarak veriliyor (g = 10 m/s²).",
+            "A student presses a {m} kg book horizontally against a vertical wall by hand. In case 1 the pressing force is P₁ = {P1} N and the book stays at rest on the wall. In case 2 the pressing force is reduced to P₂ = {P2} N and the book starts to slide down the wall. The coefficient of static friction between book and wall is {ms} and the coefficient of kinetic friction is {mk} (g = 10 m/s²).",
+            "Jemand drückt ein Buch der Masse {m} kg mit der Hand waagerecht gegen eine senkrechte Wand. Im Fall 1 beträgt die Andruckkraft P₁ = {P1} N, und das Buch bleibt an der Wand in Ruhe. Im Fall 2 wird die Andruckkraft auf P₂ = {P2} N verringert, und das Buch beginnt an der Wand hinabzurutschen. Die Haftreibungszahl zwischen Buch und Wand beträgt {ms}, die Gleitreibungszahl {mk} (g = 10 m/s²).")),
+        },
+        { // k4 eğik çatıdaki kiremit yığını: kendiliğinden durur; aşağı doğru itilince kayar
+          vars: { m: { values: [2, 4, 5] }, ms: { values: [0.8] }, mk: { values: [0.6] }, F2: { values: [2, 3, 4, 6] },
+            N1: "m * 10 * 0.8", fsm: "ms * N1", f1: "m * 10 * 0.6", a2: "(F2 + m * 10 * 0.6 - mk * N1) / m" },
+          where: ["F2 + f1 > fsm", ex("a2", 2)],
+          figure: (v, f) => {
+            const s = f.svg(340, 186), x0 = 40, y0 = 170, L = 260, P = (d, h) => [x0 + 0.8 * d - 0.6 * h, y0 - 0.6 * d - 0.8 * h];
+            s.add(f.poly([[x0, y0], [x0 + 0.8 * L, y0], [x0 + 0.8 * L, y0 - 0.6 * L]], "ln"), f.poly([P(100, 0), P(140, 0), P(140, 22), P(100, 22)], "obj"));
+            s.add(f.arrow(...P(200, 11), ...P(146, 11), "acc", 8), lg(f, ...P(190, 34), "F₂ = " + f.$("F2") + " N", "start", "b"), lg(f, ...P(118, 40), "m = " + f.$("m") + " kg", "end"));
+            s.add(f.path(`M ${x0 + 36} ${y0} A 36 36 0 0 0 ${(x0 + 28.8).toFixed(1)} ${(y0 - 21.6).toFixed(1)}`, "thin"), lg(f, x0 + 44, y0 - 10, "37°"), lg(f, 14, 16, "μₛ = " + f.$("ms") + ",  μₖ = " + f.$("mk")));
+            return s;
+          },
+          text: X((w) => w("Bir çatı ustası, eğimi 37° olan bir çatı panelinin üzerine {m} kg kütleli bir kiremit paketi koyuyor. 1. durumda paket, kendi hâlinde panel üzerinde hareketsiz kalıyor. 2. durumda usta pakete panele paralel ve aşağı yönlü F₂ = {F2} N'luk kuvvet uygulayınca paket aşağı kaymaya başlıyor. Paket ile panel arasında statik sürtünme katsayısı {ms}, kinetik sürtünme katsayısı {mk} olarak veriliyor (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8).",
+            "A roofer places a {m} kg pack of tiles on a roof panel inclined at 37°. In case 1 the pack stays at rest on the panel by itself. In case 2 the roofer applies a force F₂ = {F2} N parallel to the panel and down the slope, and the pack starts to slide down. The coefficient of static friction between pack and panel is {ms} and the coefficient of kinetic friction is {mk} (g = 10 m/s²; sin 37° = 0.6; cos 37° = 0.8).",
+            "Auf ein um 37° geneigtes Dachpaneel wird ein Ziegelpaket der Masse {m} kg gelegt. Im Fall 1 bleibt das Paket von selbst auf dem Paneel liegen. Im Fall 2 wirkt auf das Paket eine paneelparallele, hangabwärts gerichtete Kraft F₂ = {F2} N, und es beginnt hinabzugleiten. Die Haftreibungszahl zwischen Paket und Paneel beträgt {ms}, die Gleitreibungszahl {mk} (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8).")),
+        },
+        { // k5 karda yatay iple çekilen yük kızağı: hafif çekişte kımıldamaz, güçlü çekişte hızlanır
+          vars: { m: { values: [20, 30, 40] }, ms: { values: [0.2] }, mk: { values: [0.1] }, F1: { values: [20, 30] }, F2: { values: [90, 100, 120] },
+            N1: "m * 10", fsm: "ms * N1", f1: "F1", a2: "(F2 - mk * N1) / m" },
+          where: ["F1 < fsm", "F2 > fsm", ex("a2", 2)],
+          figure: (v, f) => {
+            const s = f.svg(340, 140), yg = 112;
+            s.add(f.line(14, yg, 326, yg), lg(f, 20, yg + 14, FC(f, "kar", "snow", "Schnee")), f.rect(90, yg - 34, 100, 22, "obj", 4), f.line(92, yg - 4, 192, yg - 4, "ln thick"), f.line(104, yg - 12, 104, yg - 4), f.line(176, yg - 12, 176, yg - 4));
+            s.add(f.line(190, yg - 23, 250, yg - 23), f.arrow(250, yg - 23, 300, yg - 23, "acc", 8), lg(f, 275, yg - 38, "F", "middle", "b"), lg(f, 140, yg - 48, "m = " + f.$("m") + " kg", "middle"));
+            s.add(lg(f, 14, 16, FC(f, "1. durum: F₁ = ", "case 1: F₁ = ", "Fall 1: F₁ = ") + f.$("F1") + " N"), lg(f, 326, 16, FC(f, "2. durum: F₂ = ", "case 2: F₂ = ", "Fall 2: F₂ = ") + f.$("F2") + " N", "end"), lg(f, 14, 34, "μₛ = " + f.$("ms") + ",  μₖ = " + f.$("mk")));
+            return s;
+          },
+          text: X((w) => w("Karla kaplı düz bir yolda duran ve yüküyle birlikte kütlesi {m} kg olan bir yük kızağı, yatay bir iple çekiliyor. 1. durumda ipteki kuvvet F₁ = {F1} N iken kızak kımıldamıyor. 2. durumda ipteki kuvvet F₂ = {F2} N olunca kızak kayarak hızlanıyor. Kızak ile kar arasında statik sürtünme katsayısı {ms}, kinetik sürtünme katsayısı {mk} olarak veriliyor (g = 10 m/s²).",
+            "A cargo sledge with a total mass of {m} kg (including its load) stands on a level snowy road and is pulled by a horizontal rope. In case 1 the rope force is F₁ = {F1} N and the sledge does not move. In case 2 the rope force is F₂ = {F2} N and the sledge slides and speeds up. The coefficient of static friction between sledge and snow is {ms} and the coefficient of kinetic friction is {mk} (g = 10 m/s²).",
+            "Ein Lastschlitten mit der Gesamtmasse {m} kg (samt Ladung) steht auf einer ebenen verschneiten Straße und wird an einem waagerechten Seil gezogen. Im Fall 1 beträgt die Seilkraft F₁ = {F1} N, und der Schlitten bewegt sich nicht. Im Fall 2 beträgt sie F₂ = {F2} N, und der Schlitten gleitet beschleunigt. Die Haftreibungszahl zwischen Schlitten und Schnee beträgt {ms}, die Gleitreibungszahl {mk} (g = 10 m/s²).")),
         },
       ],
     });

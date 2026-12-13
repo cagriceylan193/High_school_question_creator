@@ -113,4 +113,16 @@ S["yazili-kuvvet-rampa-yukari-kayma"] = { parts: {
   2: (s) => rampaK(s).asagi,
 } };
 
+// statik/kinetik: 1. durumda gereken sürtünme (cismin ivmesini yüzeyinkine eşitleyen kuvvet) bulunur, sınırı aşmadığı denetlenir;
+// 2. durumda kinetik sürtünmeyle net kuvvetten ivme. Açı 3-4-5 üçgeninden.
+const esik = (s) => {
+  const k = s.kurgu, th = Math.atan(0.75);
+  if (k === 1) { const N = s.m * G; return { fsm: s.ms * N, f1: kok((f) => s.F1 - f, 0, 1e5), a2: (s.F2 - s.mk * N) / s.m }; }
+  if (k === 2) { const N = s.m * G; return { fsm: s.ms * N, f1: kok((f) => f / s.m - s.A1, 0, 1e5), a2: s.mk * N / s.m }; } // sandığı kasa ile birlikte hızlandıran tek yatay kuvvet sürtünmedir
+  if (k === 3) { const N = s.P1; return { fsm: s.ms * N, f1: kok((f) => f - s.m * G, 0, 1e5), a2: (s.m * G - s.mk * s.P2) / s.m }; }
+  if (k === 4) { const N = s.m * G * Math.cos(th); return { fsm: s.ms * N, f1: kok((f) => f - s.m * G * Math.sin(th), 0, 1e5), a2: (s.F2 + s.m * G * Math.sin(th) - s.mk * N) / s.m }; }
+  const N = s.m * G; return { fsm: s.ms * N, f1: kok((f) => s.F1 - f, 0, 1e5), a2: (s.F2 - s.mk * N) / s.m };
+};
+S["yazili-kuvvet-statik-kinetik-esik"] = { parts: { 0: (s) => esik(s).fsm, 1: (s) => esik(s).f1, 2: (s) => esik(s).a2 } };
+
 module.exports = S;
