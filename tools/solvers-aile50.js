@@ -76,4 +76,16 @@ S["fiz11-tork-kol-aktarim-zor"] = (s) => {
   const T = kok((t) => t * s.r1 / 100 - s.F * s.a / 100, 0, 1e6); return kok((f) => f * s.R / 100 - T * s.r2 / 100, 0, 1e6);
 };
 
+// yönlü bileşke: açılar 3-4-5 üçgeninden (37° = atan(3/4)); vektörler bileşenleriyle toplanır, bilinmeyen büyüklük kökle bulunur.
+const A37 = Math.atan(0.75) * 180 / Math.PI, A53 = 90 - A37;
+const vbil = (vs) => { let x = 0, y = 0; for (const [m, a] of vs) { x += m * Math.cos(a * Math.PI / 180); y += m * Math.sin(a * Math.PI / 180); } return [x, y]; };
+S["fiz11-vektor-yonlu-bileske-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const T2 = kok((t) => vbil([[s.T, A37], [t, -A53]])[1], 0, 1e5); return vtop([[s.T, A37], [T2, -A53]]); }
+  if (k === 2) { const w = kok((u) => vbil([[s.a, 90 - A37], [s.b, 90], [u, 180]])[0], 0, 1e5); return vtop([[s.a, 90 - A37], [s.b, 90], [w, 180]]); }
+  if (k === 3) { const F3 = kok((u) => vbil([[s.F1, 0], [s.F2, 180 - A53], [u, 270]])[1] - 0, 0, 1e4) ; return vtop([[s.F1, 0], [s.F2, 180 - A53], [F3, 270]]); }
+  if (k === 4) return vtop([[s.a, 90 - A37], [s.a, 90 + A37]]) / s.t;
+  return vtop([[s.F, -A37], [s.W, 270]]);
+};
+
 module.exports = S;
