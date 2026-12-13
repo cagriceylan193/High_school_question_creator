@@ -138,4 +138,34 @@ S["yazili-optik-kirilma-gorunur-derinlik-isik-dairesi"] = { parts: (() => {
   };
 })() };
 
+// ---- yazili-ealan-iki-yuk-bileske-nokta: iki yükün alanı 2B vektörlerle (Coulomb) toplanır ----
+S["yazili-ealan-iki-yuk-bileske-nokta"] = { parts: (() => {
+  const yer = (s) => {
+    const k = s.kurgu;
+    if (k === 1 || k === 2) return { K: [0, 0], L: [s.r1 + s.r2, 0], P: [s.r1, 0] };
+    if (k === 3 || k === 4) return { L: [0, 0], K: [s.d, 0], P: [s.d + s.r1, 0] };
+    return { K: [0, s.r1], L: [s.r2, 0], P: [0, 0] }; // PK ⟂ PL
+  };
+  const alan = (q, kaynak, P) => { // kN/C, vektör (q: μC, konumlar cm)
+    const dx = P[0] - kaynak[0], dy = P[1] - kaynak[1], r = Math.hypot(dx, dy) / 100, E = (9e9 * q * 1e-6) / (r * r) / 1000;
+    return [(E * dx) / Math.hypot(dx, dy), (E * dy) / Math.hypot(dx, dy)];
+  };
+  const hepsi = (s) => { const y = yer(s), a = alan(s.q1, y.K, y.P), b = alan(s.s2 * s.q2, y.L, y.P); return { a, b, n: Math.hypot(a[0] + b[0], a[1] + b[1]) }; };
+  return { 0: (s) => Math.hypot(...hepsi(s).a), 1: (s) => Math.hypot(...hepsi(s).b), 2: (s) => hepsi(s).n };
+})() };
+
+// ---- yazili-ealan-yuklu-parcacik-ivme-hiz: kuvvet vektörlerinin toplamı, hız küçük zaman adımlarıyla ----
+S["yazili-ealan-yuklu-parcacik-ivme-hiz"] = { parts: (() => {
+  const fv = (s) => { // μN; x: sağ, y: yukarı
+    const Fe = s.q * s.E, W = 10 * s.m, k = s.kurgu;
+    if (k === 1) return [Fe, 0];
+    if (k === 2) return [0, -Fe - W];
+    if (k === 3) return [0, Fe - W];
+    if (k === 4) return [Fe - s.fr, 0];
+    return [Fe, -W];
+  };
+  const a = (s) => { const [x, y] = fv(s); return Math.hypot(x, y) / s.m; };
+  return { 0: (s) => s.q * s.E, 1: (s) => a(s), 2: (s) => { let v = 0; const n = 2000, dt = s.t / n; for (let i = 0; i < n; i++) v += a(s) * dt; return v; } };
+})() };
+
 module.exports = S;
