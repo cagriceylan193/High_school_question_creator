@@ -1215,4 +1215,6 @@ QB.curriculum({
   // --- questions/fizik-hareket-aile48.js (iskelet) ---
   "yazili-hareket-hedef-ortalama-surat-bilinmeyen-bolum": 9,  // FİZ.9.2.6 ortalama sürat (ters soru)
   "yazili-hareket-yol-yer-degistirme-cok-yonlu": 9,  // FİZ.9.2.6 yol, yer değiştirme, ortalama sürat ve hız
+  // --- questions/fizik-isi-aile48.js (iskelet) ---
+  "yazili-isi-hedef-denge-sicakligi-bilinmeyen-kutle": 9,  // FİZ.9.4.4 ısıl denge (ters soru: bilinmeyen kütle)
 });

@@ -51,4 +51,29 @@ S["yazili-hareket-yol-yer-degistirme-cok-yonlu"] = { parts: (() => {
   return { 0: (s) => yuru(s).t, 1: (s) => yuru(s).yol / yuru(s).t, 2: (s) => yuru(s).yer, 3: (s) => yuru(s).yer / yuru(s).t };
 })() };
 
+// ---- yazili-isi-hedef-denge-sicakligi-bilinmeyen-kutle: ısı alışverişi küçük adımlarla benzetilir; bilinmeyen kütle, denge hedefe eşit olana dek ikiye bölmeyle aranır ----
+S["yazili-isi-hedef-denge-sicakligi-bilinmeyen-kutle"] = { parts: (() => {
+  const C = { 1: [4.2, 4.2], 2: [0.45, 4.2], 3: [4.2, 4], 4: [0.8, 4.2], 5: [0.5, 2] }; // [sıcak c, soğuk c]
+  // iki cismi küçük ısı paketleriyle dengeye getir (sıcaktan soğuğa dq aktar)
+  const dengele = (mh, ch, Th, mc, cc, Tc) => {
+    let a = Th, b = Tc;
+    for (let i = 0; i < 200 && a - b > 1e-9; i++) { const dq = (a - b) / (1 / (mh * ch) + 1 / (mc * cc)) * 0.5; a -= dq / (mh * ch); b += dq / (mc * cc); }
+    return (a + b) / 2;
+  };
+  const coz = (s) => {
+    const k = s.kurgu, [ch, cc] = C[k], sicakBilinmez = k === 4;
+    const Th = s.T1, Tc = s.T2, bilinen = sicakBilinmez ? s.m2 : s.m1;
+    const Q = sicakBilinmez ? bilinen * cc * (s.Td - Tc) : bilinen * ch * (Th - s.Td);
+    let lo = 1e-4, hi = 1000;
+    for (let i = 0; i < 100; i++) {
+      const m = Math.sqrt(lo * hi), T = sicakBilinmez ? dengele(m, ch, Th, bilinen, cc, Tc) : dengele(bilinen, ch, Th, m, cc, Tc);
+      if ((T > s.Td) === sicakBilinmez) hi = m; else lo = m;
+    }
+    const mx = Math.sqrt(lo * hi);
+    const Tp = sicakBilinmez ? dengele(2 * mx, ch, Th, bilinen, cc, Tc) : dengele(bilinen, ch, Th, 2 * mx, cc, Tc);
+    return { Q, mx, Tp };
+  };
+  return { 0: (s) => coz(s).Q, 1: (s) => coz(s).mx, 2: (s) => coz(s).Tp };
+})() };
+
 module.exports = S;
