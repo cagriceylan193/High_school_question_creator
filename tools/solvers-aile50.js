@@ -29,4 +29,15 @@ S["fiz11-manyetizma-duz-tel-alan-kolay"] = (s) => {
   return telB(s.P / s.U, s.d / 100) * 1e6;
 };
 
+// vektör: kutupsal biçimde verilen vektörler bileşenlerle toplanır (açı derece, 0 = doğu, 90 = kuzey)
+const vtop = (vs) => { let x = 0, y = 0; for (const [m, a] of vs) { x += m * Math.cos(a * Math.PI / 180); y += m * Math.sin(a * Math.PI / 180); } return Math.hypot(x, y); };
+S["fiz11-vektor-olcekli-cizim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return vtop([[s.F1, 0], [s.F2, 90]]) / s.s;
+  if (k === 2) return vtop([[s.a, 0], [s.b, -90]]) / s.s;
+  if (k === 3) return vtop([[s.F1, 180], [s.F2, 0]]) / s.s;
+  if (k === 4) return vtop([[s.F, 30], [s.F, 150]]) / s.s;
+  return kok((w) => vtop([[s.v1, 90], [w, 0]]) / s.s - s.L, 0, 1e4);
+};
+
 module.exports = S;

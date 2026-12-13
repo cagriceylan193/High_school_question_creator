@@ -1216,4 +1216,6 @@ QB.curriculum({
   "fiz11-atis-anlik-yukseklik-kolay": 11,  // FİZ.11.1.3 iki boyutta sabit ivmeli hareket (atış, t anındaki konum)
   // --- questions/fizik-manyetizma-aile50.js (iskelet) ---
   "fiz11-manyetizma-duz-tel-alan-kolay": 11,  // FİZ.11.2.5 akım geçen düz telin manyetik alanı
+  // --- questions/fizik-vektor-aile50.js (iskelet) ---
+  "fiz11-vektor-olcekli-cizim-kolay": 9,  // FİZ.9.2.4 vektörlerin toplanması (ölçekli çizim)
 });
