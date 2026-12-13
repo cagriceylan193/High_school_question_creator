@@ -1,6 +1,6 @@
 // FİZİK · kutlecekim (12. sınıf) — yeni kalıplar (tools/iskelet.js ile açıldı, 2026-12-13).
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılacaktır. Cevaplar kodla hesaplanır;
-// tools/dogruluk.js bağımsız çözümle (tools/solvers-aile35.js) yeniden hesaplar.
+// tools/dogruluk.js bağımsız çözümle (tools/solvers-aile35-12.js) yeniden hesaplar.
 (function () {
   "use strict";
 
