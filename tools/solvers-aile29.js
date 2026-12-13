@@ -151,4 +151,46 @@ S["fiz10-elektrostatik-yuk-yogunlugu-zor"] = (s) => {
   const r = 1, R = Math.cbrt(s.n * r * r * r); return sig(s.n * s.q, R) / sig(s.q, r);
 };
 
+// ---- 10 kaldırma: hacim hesabı (seviyenin altındaki "dolu" hacim) ve kuvvet dengesi
+// Silindir kapta seviye = (sıvı hacmi + seviyenin altındaki katı/ yüzen cisim hacmi) / A.
+const dsu = 1;
+S["fiz10-kaldirma-buz-erime-zor"] = (s) => {
+  const k = s.kurgu;
+  const yuzenBatan = (kutle, d) => kutle / d; // yüzerken batan hacim (yer değiştirilen sıvı)
+  if (k === 1 || k === 4 || k === 5) {
+    const mb = 500; // buz kütlesi sonucu etkilemez
+    const once = (mt) => yuzenBatan(mb + mt, dsu), sonra = (mt) => mb / dsu + mt / s.dt;
+    if (k === 1) return (once(s.mt) - sonra(s.mt)) / s.A;
+    if (k === 5) return once(s.mt) - sonra(s.mt);
+    return kok((mt) => (once(mt) - sonra(mt)) / s.A - s.dh, 0, 10000);
+  }
+  if (k === 2) { const once = yuzenBatan(s.mb, s.ds), sonra = s.mb / dsu; return (sonra - once) / s.A; }
+  const once = s.m / 0.9, sonra = s.m / dsu; return (once - sonra) / s.A; // k3
+};
+S["fiz10-kaldirma-hidrometre-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { // iki denge: M = S·h1, M + n·m0 = S·(h1 + dh)
+    const Sk = kok((S0) => S0 * (s.h1 + s.dh) - S0 * s.h1 - s.n * s.m0, 0, 1000); return Sk * s.h1;
+  }
+  if (k === 2) { // ton ve m³: nehirde batan hacim − denizde batan hacim = A·Δh
+    const dh = kok((x) => s.M / 1 - (s.M / 1.025 + s.A * x), 0, 100); return dh * 100;
+  }
+  if (k === 3) { // küp yoğunluğu ilk dengeden; sonra su–yağ katmanında yeni denge
+    const dc = (s.a - s.x) / s.a; return kok((y) => 1 * y + 0.6 * (s.a - y) - dc * s.a, 0, s.a);
+  }
+  if (k === 4) { const dA = s.h1 / s.h2, dk = (dsu + dA) / 2; return kok((h) => h * dk - s.h1 * dsu, 0, 1000); }
+  // k5: bardak kesiti ikinci dengeden; ağız su hizasına gelene kadar eklenebilecek su
+  const Sk = s.V / (s.h2 - s.h1); return kok((ek) => s.h2 + ek / Sk - s.H, 0, 100000);
+};
+S["fiz10-kaldirma-terazi-daldirma-zor"] = (s) => {
+  const k = s.kurgu;
+  // kollara etkiyen "görünür kütle" = m − V·d_sıvı; denge farkı eklenmesi gereken kütledir
+  const gorunur = (m, d, dsv) => m - (m / d) * dsv;
+  if (k === 1) return gorunur(s.m, s.dL, 1) - gorunur(s.m, s.dK, 1);
+  if (k === 2) return gorunur(s.m, s.dL, 0.8) - gorunur(s.m, s.dK, 1);
+  if (k === 3) { const V = s.m / s.d; return V * s.dl; } // sıvıya etki eden tepki kuvveti kefeye biner
+  if (k === 4) return kok((d) => gorunur(s.m, s.dL, 1) - gorunur(s.m, d, 1) - s.x, 1.01, 100);
+  const tasan = (s.m / s.d) * dsu; return s.m - tasan; // k5
+};
+
 module.exports = S;

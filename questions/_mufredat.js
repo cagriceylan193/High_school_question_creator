@@ -986,4 +986,7 @@ QB.curriculum({
   "fiz10-elektrostatik-ici-bos-kure-zor": 0,    // elektriklenme Maarif programında yok (TYT)
   "fiz10-elektrostatik-yaricap-cikarim-zor": 0, // elektriklenme Maarif programında yok (TYT)
   "fiz10-elektrostatik-yuk-yogunlugu-zor": 0,   // elektriklenme Maarif programında yok (TYT)
+  "fiz10-kaldirma-buz-erime-zor": 9,            // FİZ.9.3.5 yer değiştiren sıvı hacmi ve kaptaki seviye
+  "fiz10-kaldirma-hidrometre-zor": 9,           // FİZ.9.3.6 yüzme koşulu, yüzen cisimde batan hacim
+  "fiz10-kaldirma-terazi-daldirma-zor": 9,      // FİZ.9.3.5 kaldırma kuvveti ve terazi okuması
 });
