@@ -119,6 +119,7 @@
         ]),
       },
       { // k2 düşey yay, m ve k → ω; v_maks
+        celdiriciIsaret: true, // #6: yuvarlama artığı "0" çeldiricisi alınmaz
         vars: { m: { values: [0.25, 0.5, 1, 2, 4] }, wv: { values: [4, 5, 10, 20] }, k: "round(m * wv * wv)", A: { values: [2, 3, 4, 5, 6, 8] } },
         where: "abs(m * wv * wv - round(m * wv * wv)) < 0.001",
         answer: "wv * A", unit: "cm/s", decimals: 0,
@@ -203,6 +204,7 @@
         ]),
       },
       { // k2 mikrodalga fırın: λ (cm)
+        celdiriciIsaret: true, // #6: yuvarlama artığı "0" çeldiricisi alınmaz
         vars: { fg: { values: [1, 1.5, 2, 3, 5, 6] } },
         answer: "30 / fg", unit: "cm", decimals: 0,
         distractors: ["3 / fg", "300 / fg", "fg / 30", "30 * fg"],
@@ -229,6 +231,7 @@
         ]),
       },
       { // k4 yer istasyonu–uydu: mesafe = c·t
+        celdiriciIsaret: true, // #6: yuvarlama artığı "0" çeldiricisi alınmaz
         vars: { t: { values: [0.12, 0.13, 0.14, 0.15, 0.2, 0.25] } },
         answer: "300 * t", unit: { tr: "bin km", en: "thousand km", de: "tausend km" }, decimals: 0,
         distractors: ["3 * t", "30 * t", "3000 * t", "150 * t"],
@@ -242,6 +245,7 @@
         ]),
       },
       { // k5 dalga boyundan periyot
+        celdiriciIsaret: true, // #6: yuvarlama artığı "0" çeldiricisi alınmaz
         vars: { l: { values: [3, 6, 9, 12, 15, 30] } },
         answer: "l / 3", unit: { tr: "·10⁻⁸ s", en: "·10⁻⁸ s", de: "·10⁻⁸ s" }, decimals: 0,
         distractors: ["l * 3", "3 / l", "l / 30", "l"],
@@ -477,6 +481,7 @@
         ]),
       },
       { // k3 U borusu: yağın yoğunluğu
+        celdiriciIsaret: true, // #6: yuvarlama artığı "0" çeldiricisi alınmaz
         vars: { ho: { values: [10, 15, 20] }, hw: { values: [6, 8, 9, 12, 16, 18] } },
         where: ["hw < ho", "abs(1000 * hw / ho - round(1000 * hw / ho)) < 0.000001"],
         answer: "1000 * hw / ho", unit: "kg/m³", decimals: 0,
@@ -830,6 +835,7 @@
         ]),
       },
       { // k3 hacim ve özkütleden kaldırma kuvveti
+        celdiriciIsaret: true, // #6: yuvarlama artığı "0" çeldiricisi alınmaz
         vars: { d: { values: [0.8, 1, 1.2] }, V: { values: [50, 100, 150, 200, 250, 300, 400] } },
         where: "abs(d * V / 10 - round(d * V / 10)) < 0.000001",
         answer: "d * V / 100", decimals: 1,
@@ -846,6 +852,7 @@
         ]),
       },
       { // k4 ters: kaldırma kuvvetinden hacim
+        celdiriciIsaret: true, // #6: yuvarlama artığı "0" çeldiricisi alınmaz
         vars: { d: { values: [0.8, 1.2, 1.5] }, Fk: { values: [0.6, 0.8, 1.2, 1.5, 1.6, 2, 2.4, 3, 3.6, 4, 5] } },
         where: "abs(100 * Fk / d - round(100 * Fk / d)) < 0.000001",
         answer: "100 * Fk / d", unit: "cm³", decimals: 0,
@@ -867,6 +874,7 @@
         ]),
       },
       { // k5 ters: iki okumadan sıvının özkütlesi
+        celdiriciIsaret: true, // #6: yuvarlama artığı "0" çeldiricisi alınmaz
         vars: { d: { values: [0.8, 1, 1.2, 1.5] }, V: { values: [100, 150, 200, 250, 300, 400] }, G: { values: [4, 5, 6, 8, 10] }, F: "round((G - d * V / 100) * 10) / 10" },
         where: ["abs(d * V / 10 - round(d * V / 10)) < 0.000001", "F >= 0.5"],
         answer: "100 * (G - F) / V", unit: "g/cm³", decimals: 1,
@@ -914,6 +922,7 @@
         ]),
       },
       { // k2 özkütlelerden batan yüzde
+        celdiriciIsaret: true, // #6: yuvarlama artığı "0" çeldiricisi alınmaz
         vars: { dc: { values: [0.4, 0.5, 0.6, 0.75, 0.8] }, ds: { values: [0.8, 1, 1.2, 1.5] } },
         where: ["dc < ds", "abs(100 * dc / ds - round(100 * dc / ds)) < 0.000001", "abs(100 * dc / ds - 50) > 0.001"],
         answer: "100 * dc / ds", unit: "%", decimals: 0,
@@ -946,6 +955,7 @@
         ]),
       },
       { // k4 sal/tekne: yük eklenince ek batma
+        celdiriciIsaret: true, // #6: yuvarlama artığı "0" çeldiricisi alınmaz
         vars: { mm: { values: [100, 200, 300, 400, 500, 600] }, A: { values: [2, 4, 5, 10] } },
         answer: "mm / (10 * A)", unit: "cm", decimals: 1,
         distractors: ["mm / A", "mm / (100 * A)", "mm / (1000 * A)", "mm / (5 * A)", "mm * A / 10"],
@@ -967,6 +977,7 @@
         ]),
       },
       { // k5 ters: batan orandan cismin özkütlesi
+        celdiriciIsaret: true, // #6: yuvarlama artığı "0" çeldiricisi alınmaz
         vars: { p: { values: [40, 60, 75, 80] }, ds: { values: [0.8, 1.2, 1.5] } },
         where: "abs(ds * p / 10 - round(ds * p / 10)) < 0.000001",
         answer: "ds * p / 100", unit: "g/cm³", decimals: 1,
