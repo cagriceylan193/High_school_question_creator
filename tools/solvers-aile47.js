@@ -50,4 +50,26 @@ S["yazili-dalga-atma-yansima-iletim"] = {
   parts: { 0: (s) => AT(s).t1, 1: (s) => AT(s).a2 },   // (seçim maddesi dogruluk.js kapsamında değil)
 };
 
+// ---- manyetizma: pusula sapması. Düz telin alanı Biot–Savart integraliyle (μ₀/4π = 1e-7, ±5 km tel, Simpson) sayısal bulunur;
+// makara ve halka için π = 3 alınmış μ₀ (metindeki gibi). İğne, iki dik alanın bileşke vektörü doğrultusunda durur.
+const BS_tel = (I, d) => { const L = 5000, fm = Math.atan(L / d), n = 400, h = (2 * fm) / n; let sum = 0; for (let i = 0; i <= n; i++) { const w = i === 0 || i === n ? 1 : i % 2 ? 4 : 2; sum += w * Math.cos(-fm + i * h); } return (1e-7 * I / d) * (sum * h / 3); };   // x = d·tan φ ile Simpson
+const PS_B = (s, I) => {        // μT
+  if (s.kurgu === 1 || s.kurgu === 5) return BS_tel(I, s.d / 100) * 1e6;
+  if (s.kurgu === 2) return BS_tel(I, s.r / 100) * 1e6;
+  const mu0 = 4 * 3 * 1e-7;
+  if (s.kurgu === 3) return (mu0 * s.N * I / (s.l / 100)) * 1e6;
+  return (mu0 * s.N * I / (2 * s.r / 100)) * 1e6;
+};
+const PS_aci = (s, I) => { const bx = PS_B(s, I), by = s.BD; return (Math.atan2(bx, by) * 180) / Math.PI; };
+S["yazili-manyetizma-pusula-sapma"] = {
+  parts: {
+    0: (s) => PS_B(s, s.I),
+    1: (s) => Math.tan((PS_aci(s, s.I) * Math.PI) / 180),
+    2: (s) => {
+      if (s.kurgu === 5) { const Bmax = s.BD * 0.18; let a = 1, b = 5000; for (let k = 0; k < 80; k++) { const m = (a + b) / 2; if (BS_tel(s.I, m / 100) * 1e6 > Bmax) a = m; else b = m; } return (a + b) / 2; }
+      let a = 0, b = 100 * s.I; for (let k = 0; k < 80; k++) { const m = (a + b) / 2; if (PS_aci(s, m) < 45) a = m; else b = m; } return (s.kurgu === 3 ? 1000 : 1) * (a + b) / 2;
+    },
+  },
+};
+
 module.exports = S;

@@ -1215,4 +1215,6 @@ QB.curriculum({
   // --- questions/fizik-dalga-aile47.js (iskelet) ---
   "yazili-dalga-derin-sig-gecis": 10,  // FİZ.10.4.5 su dalgalarında kırılma (derin/sığ), frekans korunur
   "yazili-dalga-atma-yansima-iletim": 10,  // FİZ.10.4.4 atmanın sürati ortama bağlı; yansıma ve iletim
+  // --- questions/fizik-manyetizma-aile47.js (iskelet) ---
+  "yazili-manyetizma-pusula-sapma": 11,  // FİZ.11.2.5 akımın manyetik alanı, pusula sapması (sınıf alanı 10)
 });
