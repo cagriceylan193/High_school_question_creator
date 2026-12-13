@@ -119,4 +119,21 @@ S["yazili-momentum-kenetlenen-iki-cisim"] = { parts: {
   2: (s) => kenet(s).I,
 } };
 
+// ---- momentum: üstten yük binmesi. Sabit sürtünme F ile yük (0'dan) hızlanır, taşıyıcı yavaşlar; hızlar Δt'de eşitlenecek F ikiye bölmeyle ----
+function suruklen(M, v0, m, F) {   // {t (eşitlenme anı), vM, vm}
+  let vM = v0, vm = 0, t = 0; const dt = v0 / (F / m + F / M) / 20000;
+  while (vm < vM) { const h = Math.min(dt, (vM - vm) / (F / m + F / M)); vM -= F / M * h; vm += F / m * h; t += h; }
+  return { t, vM, vm };
+}
+function yukBin(s) {
+  const F = kok((F) => suruklen(s.M, s.v0, s.m, F).t - s.dt, 1e-6 * s.m * s.v0 / s.dt, 1e3 * s.m * s.v0 / s.dt);
+  const r = suruklen(s.M, s.v0, s.m, F);
+  return { v: r.vM, I: s.m * r.vm, F };
+}
+S["yazili-momentum-ustten-yuk-binmesi"] = { parts: {
+  0: (s) => yukBin(s).v,
+  1: (s) => yukBin(s).I,
+  2: (s) => yukBin(s).F,
+} };
+
 module.exports = S;
