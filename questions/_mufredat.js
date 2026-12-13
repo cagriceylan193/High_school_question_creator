@@ -1178,4 +1178,6 @@ QB.curriculum({
   "yazili-kaldirma-yuzme-batik-hacim-orani": 9,  // FİZ.9.3.5 yüzen cismin batık hacmi
   "yazili-kaldirma-bagli-cisimler-batik-hacim": 9,  // FİZ.9.3.5 iki cisimli yüzme (sınıf alanı 10)
   "yazili-kaldirma-iki-sivi-arayuzde-yuzen": 9,  // FİZ.9.3.5 iki sıvı arasında yüzen cisim (sınıf alanı 10)
+  "yazili-bilim-tekrarli-olcum-hata": 9,  // FİZ.9.1.4 ölçme, ölçümde hata (ortalama, mutlak/bağıl hata)
+  "yazili-bilim-dogrusal-grafik-egim-okuma": 9,  // FİZ.9.1.4 grafik okuma, eğim (doğru orantı)
 });

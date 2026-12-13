@@ -43,4 +43,21 @@ S["yazili-kaldirma-iki-sivi-arayuzde-yuzen"] = { parts: {
   2: (s) => { const [d1, d2] = IKI[s.kurgu], Am = s.A * 1e-4; const kutle = d1 * Am * s.h1 / 100 + d2 * Am * (s.H - s.h1) / 100; return kutle * 1000; },
 } };
 
+// ---- 9 bilim: tekrarlı ölçüm (okumalar yeniden kurulur, istatistik elle hesaplanır) ----
+const okumalar = (s) => [s.x0 + s.d2, s.x0 - s.d1, s.x0 + s.d1, s.x0 - s.d2];
+const ort = (a) => a.reduce((t, x) => t + x, 0) / a.length;
+S["yazili-bilim-tekrarli-olcum-hata"] = { parts: {
+  0: (s) => ort(okumalar(s)),
+  1: (s) => { const a = okumalar(s), m = ort(a); return Math.max(...a.map((x) => Math.abs(x - m))); },
+  2: (s) => { const a = okumalar(s), m = ort(a); return Math.max(...a.map((x) => Math.abs(x - m))) / m * 100; },
+} };
+
+// ---- 9 bilim: doğrusal grafik; eğim iki noktadan, okuma ve ters okuma doğrusal ilişkiden ----
+const egim = (s) => (s.s * s.xa - 0) / (s.xa - 0);
+S["yazili-bilim-dogrusal-grafik-egim-okuma"] = { parts: {
+  0: (s) => egim(s),
+  1: (s) => egim(s) * s.xq,
+  2: (s) => (s.s * s.xi) / egim(s),
+} };
+
 module.exports = S;
