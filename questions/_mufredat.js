@@ -1212,4 +1212,17 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- aile43-12 (#95) ---
+  "fiz12-cembersel-yatay-ip-gerilme-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-duz-viraj-surtunme-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-rotor-duvar-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-delikten-asili-kutle-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-enerji-dusey-cember-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-ip-kopma-atis-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-tork-kapi-kolu-kolay": 12,  // FİZ.12.1.1 tork
+  "fiz12-tork-tahterevalli-denge-kolay": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
+  "fiz12-tork-yuvarlanan-cisim-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ enerji korunumu)
+  "fiz12-tork-agir-makara-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  "fiz12-kutlecekim-ikili-yildiz-zor": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-uydu-gezegen-yogunluk-zor": 0,  // kütle çekim Maarif programında yok (AYT)
 });
