@@ -135,7 +135,7 @@
       },
       { // k3 kamyondan geriye atılan çuval: yere göre çok yavaş ilerler
         vars: { vc: { values: [12, 15, 18] }, w: { values: [2, 3] }, vrd: "vc - w", vr: "0 - vrd", vx: "vc + vr", tt: { values: [0.5, 0.6] }, vy: 0, g: { values: [10] }, h: "g * tt ^ 2 / 2" },
-        figure: (v, f) => { const r = yorFig(f, { h: v.h, vx: v.vx, vy: 0, g: 10, kule: false, platform: true }); plat(f, r, v, "kamyon"); return r.fig; },
+        figure: (v, f) => { const r = yorFig(f, { h: v.h, vx: v.vx, vy: 0, g: 10, kule: false, platform: true, dimx: 68 }); plat(f, r, v, "kamyon"); return r.fig; },
         text: X((w) => w("Düz bir yolda yere göre {vc} m/s sabit hızla giden bir kamyonun kasasında duran işçi, elindeki çuvalı yerden {h} m yükseklikten kamyonun hareketine zıt yönde, kamyona göre yatay {vrd} m/s hızla fırlatıyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "A worker standing on the bed of a truck travelling on a straight road at a constant {vc} m/s relative to the ground throws a sack from {h} m above the ground horizontally opposite to the truck's motion at {vrd} m/s relative to the truck. Ignoring air resistance and taking g = {g} m/s², answer the following questions.", "Ein Arbeiter auf der Ladefläche eines Lastwagens, der auf gerader Straße mit konstant {vc} m/s gegenüber dem Boden fährt, wirft einen Sack aus {h} m Höhe entgegen der Fahrtrichtung mit {vrd} m/s relativ zum Lastwagen waagerecht ab. Beantworte die folgenden Fragen ohne Luftwiderstand und mit g = {g} m/s²."))
       },
       { // k4 bisikletliden ileri-yukarı
