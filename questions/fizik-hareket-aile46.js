@@ -18,9 +18,9 @@
     s.add(f.dimV(80, y0, yb, "h = " + nf(f, v.h) + " m", true, true));
     if (tur === "kuyu") s.add(f.line(xo - 34, y0 + 10, xo - 34, yb, "ln thick"), f.line(xo + 34, y0 + 10, xo + 34, yb, "ln thick"), f.zemin("beton", xo - 54, xo + 54, yb), f.text(xo + 44, yb - 40, "kuyu", { a: "start", cls: "mut", halo: true }));
     if (tur === "kopru") s.add(f.line(xo - 60, y0 + 10, xo + 30, y0 + 10, "ln thick"), f.line(xo + 20, y0 + 10, xo + 20, yb, "ln thick"), f.line(xo - 50, y0 + 10, xo - 50, yb, "ln thick"), f.su(xo - 100, xo + 120, yb), f.zemin("plain", xo - 100, xo + 120, yb + 6));
-    if (tur === "ay") s.add(f.zemin("plain", xo - 90, xo + 100, yb), f.bayrak(xo + 70, yb, ""), f.text(xo + 100, y0 + 12, "g = " + f.n(v.g, 1) + " m/s²", { a: "end", cls: "mut", halo: true }));
+    if (tur === "ay") s.add(f.zemin("plain", xo - 90, xo + 100, yb), f.bayrak(xo + 70, yb, ""), f.text(xo + 100, yb - 56, "g = " + f.n(v.g, 1) + " m/s²", { a: "end", cls: "mut", halo: true }));
     if (tur === "havuz") s.add(f.rect(xo - 90, y0 + 10, 70, yb - y0 - 10, "obj"), f.line(xo - 90, y0 + 10, xo - 14, y0 + 10, "ln thick"), f.rect(xo - 20, yb - 22, 130, 22, "liq"), f.su(xo - 20, xo + 110, yb - 22), f.zemin("plain", xo - 100, xo + 112, yb));
-    if (tur === "mars") s.add(f.zemin("plain", xo - 90, xo + 100, yb), f.rect(xo + 30, yb - 12, 30, 12, "obj", 2), f.text(xo + 100, y0 + 12, "g = " + f.n(v.g, 1) + " m/s²", { a: "end", cls: "mut", halo: true }));
+    if (tur === "mars") s.add(f.zemin("plain", xo - 90, xo + 100, yb), f.rect(xo + 30, yb - 12, 30, 12, "obj", 2), f.text(xo + 100, yb - 56, "g = " + f.n(v.g, 1) + " m/s²", { a: "end", cls: "mut", halo: true }));
     return s;
   }
   QB.add({
