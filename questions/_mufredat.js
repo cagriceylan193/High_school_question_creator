@@ -1212,4 +1212,6 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- questions/fizik-hareket-aile48.js (iskelet) ---
+  "yazili-hareket-hedef-ortalama-surat-bilinmeyen-bolum": 9,  // FİZ.9.2.6 ortalama sürat (ters soru)
 });
