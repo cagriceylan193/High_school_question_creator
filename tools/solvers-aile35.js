@@ -70,4 +70,36 @@ S["fiz10-kaldirma-balon-yuk-orta"] = (s) => {
   const net = rhoA * s.V * g - (0.2 * s.V + s.mb) * g; return net / (0.2 * s.V + s.mb);
 };
 
+// ---- vektör ----
+S["fiz9-vektor-nehir-bilesik-hiz-orta"] = (s) => {
+  const k = s.kurgu, hyp = (x, y) => Math.hypot(x, y);
+  if (k === 1) return Math.abs(s.vb) + Math.abs(s.vc);                                    // aynı yönde
+  if (k === 2) return Math.abs(Math.abs(s.vb) - Math.abs(s.vc));
+  if (k === 3) return hyp(s.vb, s.vc);
+  if (k === 4) { for (let v = 0.5; v < 100; v += 0.5) if (Math.abs(hyp(v, s.vc) - s.R) < 1e-9) return v; return NaN; }
+  return s.vd - (s.vd - s.vw);                                                           // rüzgâr = dron hızı − yere göre hız
+};
+
+S["fiz9-vektor-ortalama-surat-hiz-rota-orta"] = (s) => {
+  const k = s.kurgu;
+  const rota = (legs) => { let x = 0, y = 0, L = 0; for (const [dx, dy] of legs) { x += dx; y += dy; L += Math.abs(dx) + Math.abs(dy); } return { r: Math.hypot(x, y), L }; };
+  if (k === 1) return rota([[s.a, 0], [0, s.b]]).r / s.t;
+  if (k === 2) return rota([[s.a, 0], [0, s.b], [s.c, 0]]).L / s.t;
+  if (k === 3) { for (let b = 1; b < 60; b++) if (Math.abs(rota([[-s.a, 0], [0, -b]]).r - s.v * s.t) < 1e-9) return b; return NaN; }
+  if (k === 4) return rota([[s.a, 0], [0, s.b], [-s.c, 0]]).r / s.t;
+  const q = rota([[0, s.b], [s.a, 0]]); return (q.L - q.r) / s.t;
+};
+
+S["fiz9-vektor-skaler-kat-izgara-orta"] = (s) => {
+  const k = s.kurgu, m = (cx, cy) => Math.hypot(cx, cy);
+  const K = [s.x0, s.y0], L = [s.x1, s.y1], M = [s.x2, s.y2];
+  let R;
+  if (k === 1) R = [K[0] + L[0], K[1] + L[1]];
+  else if (k === 2) R = [L[0] - K[0], L[1] - K[1]];
+  else if (k === 3) R = [2 * K[0] + L[0], 2 * K[1] + L[1]];
+  else if (k === 4) R = [K[0] + L[0] + M[0], K[1] + L[1] + M[1]];
+  else R = [K[0] - 2 * L[0], K[1] - 2 * L[1]];
+  return s.s * m(R[0], R[1]);
+};
+
 module.exports = S;
