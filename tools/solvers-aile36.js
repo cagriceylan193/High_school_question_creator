@@ -64,4 +64,35 @@ S["fiz11-atis-tepe-kinetik-enerji-kolay"] = (s) => {
   return 0.5 * s.m * (r.vxTop * r.vxTop + r.vyTop * r.vyTop);
 };
 
+// ---- manyetizma (kolay) ----
+// transformatör: ortak akı değişimi; sarım başına emk = V_p / N_p, ikincil sargı bu emk'nın N_s katını verir
+S["fiz11-manyetizma-trafo-gerilim-kolay"] = (s) => {
+  const turBasinaEmk = s.Vp / s.Np;
+  return s.Ns * turBasinaEmk;
+};
+// dönen çerçeve: Φ(t) = N·B·A·cos(ωt); emk = −dΦ/dt sayısal türevle, bir periyotta en büyük değer
+S["fiz11-manyetizma-jenerator-emk-kolay"] = (s) => {
+  const A = s.A * 1e-4, T = 2 * Math.PI / s.w, n = 20000, h = T / n;
+  const phi = (t) => s.N * s.B * A * Math.cos(s.w * t);
+  let mx = 0;
+  for (let i = 0; i < n; i++) { const t = i * h, e = -(phi(t + h / 2) - phi(t - h / 2)) / h; mx = Math.max(mx, Math.abs(e)); }
+  return mx;
+};
+// motor çerçevesi: B +x yönünde; çerçeve xz düzleminde (alana paralel), eksen z. Dört kenarın kuvveti N·I·(dl × B) sayısal toplanır, z eksenine göre tork alınır
+S["fiz11-manyetizma-motor-cerceve-tork-kolay"] = (s) => {
+  const a = s.a / 100, b = s.b / 100, kenarlar = [[[0, 0], [b, 0]], [[b, 0], [b, a]], [[b, a], [0, a]], [[0, a], [0, 0]]]; // (x,y) düzleminde; alan x yönünde, eksen y yönünde (x = b/2)
+  // düzlem: x–y; alan x'e paralel. Kuvvet dl × B yalnız ±z (sayfa dışı); tork ekseni y, x = b/2
+  let tork = 0;
+  for (const [p, q] of kenarlar) {
+    const n = 2000;
+    for (let i = 0; i < n; i++) {
+      const m = [p[0] + (q[0] - p[0]) * (i + 0.5) / n, p[1] + (q[1] - p[1]) * (i + 0.5) / n], dl = [(q[0] - p[0]) / n, (q[1] - p[1]) / n];
+      // dl × B (B = B x̂): z bileşeni = −dl_y·B
+      const Fz = s.N * s.I * (-dl[1] * s.B);
+      tork += Math.abs(0) + (m[0] - b / 2) * Fz * -1; // tork_y = z·Fx − x·Fz → yalnız −x·Fz
+    }
+  }
+  return Math.abs(tork) * 1000; // mN·m
+};
+
 module.exports = S;

@@ -983,4 +983,7 @@ QB.curriculum({
   "fiz11-atis-tamamlayici-aci-kolay": 11,  // FİZ.11.1.3 İki boyutta sabit ivmeli hareket
   "fiz11-atis-tepe-yuksekligi-ucus-suresi-kolay": 11,  // FİZ.11.1.3
   "fiz11-atis-tepe-kinetik-enerji-kolay": 11,  // FİZ.11.1.3
+  "fiz11-manyetizma-trafo-gerilim-kolay": 11,  // FİZ.11.2.13 Transformatör
+  "fiz11-manyetizma-jenerator-emk-kolay": 11,  // FİZ.11.2.12 Alternatif akım (dönen çerçeve)
+  "fiz11-manyetizma-motor-cerceve-tork-kolay": 11,  // FİZ.11.2.9 Elektrik motoru
 });
