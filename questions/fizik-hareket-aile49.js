@@ -196,7 +196,7 @@
             const s = f.svg(340, 160), yg = 86, xs = 300, xb = 236;
             s.add(f.line(14, yg, 326, yg, "ln thick"), f.simge("train", 60, yg - 13), f.arrow(86, yg - 34, 130, yg - 34), et(f, 140, yg - 34, "v₀ = ?", "start"),
               f.line(xs, yg, xs, yg - 56), f.rect(xs - 14, yg - 74, 28, 18, "obj", 2), et(f, xs - 20, yg - 64, FC(f, "durak", "stop", "Haltestelle"), "end"),
-              f.line(xb, yg - 6, xb, yg + 6), f.dimH(xb, xs, yg + 30, FC(f, "son 1 s: ", "last 1 s: ", "letzte 1 s: ") + f.n(v.x1) + " m", true),
+              f.line(xb, yg - 6, xb, yg + 6), f.dimH(xb, xs, yg + 30, ""), f.text((xb + xs) / 2, yg + 48, FC(f, "son 1 s: ", "last 1 s: ", "letzte 1 s: ") + f.n(v.x1) + " m", { cls: "mut", halo: true }),
               et(f, 40, yg + 52, FC(f, "fren süresi: ", "braking time: ", "Bremsdauer: ") + f.n(v.T) + " s", "start"));
             return s;
           },

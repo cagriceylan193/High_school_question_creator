@@ -62,7 +62,7 @@
           figure: (v, f) => {
             const s = f.svg(340, 200), yg = 180, xn = 110, yH = 100, xd = 137;
             s.add(f.rect(60, yg - 14, 200, 14, "obj", 2), f.rect(xn - 5, yg - 28, 10, 14, "obj", 1), yol(f, xn, yg - 28, xn + 50, 10, xn + 130, yg - 14),
-              f.circle(xd, yH, 4, "obj"), f.dimV(40, yg - 28, yH, f.n(v.H) + " m", true), f.line(xd - 6, yH, 46, yH, "thin"), f.line(xn - 8, yg - 28, 46, yg - 28, "thin"),
+              f.circle(xd, yH, 4, "obj"), f.dimV(62, yg - 28, yH, "", true), f.text(48, (yg - 28 + yH) / 2, f.n(v.H) + " m", { a: "end", cls: "mut", halo: true }), f.line(xd - 6, yH, 68, yH, "thin"), f.line(xn - 8, yg - 28, 68, yg - 28, "thin"),
               et(f, xd - 8, yH - 10, "v = " + f.n(v.v) + " m/s", "end"), et(f, xn + 14, yg - 36, "v₀ = ?", "start"), et(f, 300, yg - 22, FC(f, "havuz", "pool", "Becken"), "end"));
             return s;
           },

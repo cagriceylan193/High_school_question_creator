@@ -138,7 +138,7 @@
             s.add(f.line(14, yr, 326, yr, "ln thick"), f.rect(x1, yr - 46, x2 - x1, 34, "obj", 2), tek(f, x1 + 16, yr - 6), tek(f, x2 - 16, yr - 6),
               f.rect(140, 10, 60, 34, "obj", 2), f.poly([[140, 44], [200, 44], [178, 64], [162, 64]], "obj"));
             for (const [x, y] of [[164, 76], [176, 82], [168, 90], [172, 70]]) s.add(f.dot(x, y, 2.5));
-            s.add(f.arrow(x2 + 10, yr - 30, x2 + 60, yr - 30), et(f, x2 + 70, yr - 26, "v = " + f.n(v.v) + " m/s", "start"), et(f, 210, 30, FC(f, "silo", "hopper", "Bunker"), "start"),
+            s.add(f.arrow(x2 + 10, yr - 30, x2 + 50, yr - 30), et(f, x2 + 62, yr - 30, "v = " + f.n(v.v) + " m/s", "start"), et(f, 210, 30, FC(f, "silo", "hopper", "Bunker"), "start"),
               et(f, x1 - 8, yr - 26, f.n(v.M) + " kg", "end"), et(f, 130, 84, f.n(v.m) + " kg", "end"));
             return s;
           },
