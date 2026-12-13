@@ -964,4 +964,7 @@ QB.curriculum({
   "fiz11-elektrikalan-oran-kolay": 11,  // FİZ.11.2.2 elektrik alan
   "fiz11-elektrikalan-dik-bilesen-kolay": 11,  // FİZ.11.2.2 elektrik alan
   "fiz11-elektrikalan-test-yuku-kolay": 11,  // FİZ.11.2.2 elektrik alan
+  // --- aile28 (#40) ---
+  "fiz11-enerji-durma-mesafesi-acik": 12,  // FİZ.12.2.4 sürtünme kuvvetinin işi (iş–enerji)
+  "fiz11-enerji-sarkac-ip-acik": 12,  // FİZ.12.2.5 mekanik enerjinin korunumu
 });
