@@ -78,13 +78,6 @@ S["fiz10-enerji-kinetik-oran-kolay"] = (s) => {
 };
 
 
-S["yazili-atis-egik-yukseklik-farki"] = {
-  parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
-  },
-};
-
 S["fiz9-basinc-yaz-taban-kuvvet-masa"] = (() => {
   // SI birimleriyle: her kurgu için [taban basıncı Pa, taban kuvveti N, masaya/yere basınç Pa]
   const hesap = (s) => {
@@ -97,6 +90,7 @@ S["fiz9-basinc-yaz-taban-kuvvet-masa"] = (() => {
   };
   return { parts: { 0: (s) => hesap(s)[0] / 1000, 1: (s) => hesap(s)[1], 2: (s) => hesap(s)[2] / 1000 } };
 })();
+
 
 // ===== YAZAR B BAŞLANGIÇ =====
 // Yazar B — vektör (zor), dalga, atış. Bağımsız yol: vektörleri uç uca ekleyen bir "yürüyüş" (çokgen kapanışı) ile bitiş noktasının
@@ -140,6 +134,28 @@ S["yazili-dalga-iki-dalga-varis-farki"] = {
     0: (s) => B_varisD(s),
     1: (s) => B_varisD(s) / s.v2,
     2: (s) => s.v2 / s.f,
+  },
+};
+
+// ---- atış: eğik atış, iniş seviyesi farklı. Hareket küçük adımlarla (dt = 1e-5 s, tam düşey hız formülüyle) izlenir.
+const B_atis = (s) => {
+  const dt = 1e-5; let t = 0, x = 0, y = s.h0, tTepe = NaN, ymax = s.h0;
+  for (let i = 0; i < 5e6; i++) {
+    const vy0 = s.vy - s.g * t, vy1 = s.vy - s.g * (t + dt);
+    const yn = y + (vy0 + vy1) / 2 * dt;               // sabit ivmede adım içi ortalama hız
+    if (isNaN(tTepe) && vy0 > 0 && vy1 <= 0) tTepe = t + vy0 / s.g;
+    if (yn > ymax) ymax = yn;
+    if (vy1 < 0 && yn <= 0) { const u = y / (y - yn); t += u * dt; x += s.vx * u * dt; break; }
+    y = yn; x += s.vx * dt; t += dt;
+  }
+  return { tTepe, H: ymax - s.h0, T: t, x };
+};
+S["yazili-atis-egik-yukseklik-farki"] = {
+  parts: {
+    0: (s) => B_atis(s).tTepe,
+    1: (s) => B_atis(s).H,
+    2: (s) => B_atis(s).T,
+    3: (s) => B_atis(s).x,
   },
 };
 // ===== YAZAR B BİTİŞ =====
