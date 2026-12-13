@@ -72,19 +72,36 @@ S["fiz11-manyetizma-makara-alan-orta"] = (s) => {
   return (s.Bm / 1000) * (s.L / 100) / (MU0 * s.I);
 };
 
+const ort = (a) => a.reduce((q, x) => q + x, 0) / a.length;
 S["fiz9-bilim-ortalama-mutlak-hata-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return ort([s.t1, s.t2, s.t3, s.t4, s.t5]);
+  if (k === 2) return 5 * s.Mn - ort([s.g1, s.g2, s.g3, s.g4]) * 4; // tablodaki dört ölçüm bilinir
+  if (k === 3) return (Math.abs(ort([s.g1, s.g2, s.g3, s.g4]) - 9.8) / 9.8) * 100;
+  if (k === 4) { // altı ölçüm; ortancaya en uzak olan atılır
+    const a = [s.m1, s.m2, s.m3, s.ou, s.m5, s.m6], srt = [...a].sort((x, y) => x - y), med = (srt[2] + srt[3]) / 2;
+    let j = 0; a.forEach((x, i) => { if (Math.abs(x - med) > Math.abs(a[j] - med)) j = i; });
+    return ort(a.filter((_, i) => i !== j));
+  }
+  const x = [s.x1, s.x2, s.x3, s.x4, s.x5], m = ort(x); return Math.max(...x.map((q) => Math.abs(q - m)));
 };
 
 S["fiz9-bilim-olcu-aleti-okuma-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return Math.round(s.b * 10) - Math.round(s.a * 10); // mm çizgi sayısı farkı
+  if (k === 2) return (s.t2 / 2 - s.t1 / 2) * 2; // 2 °C'lik bölme sayısı farkı
+  if (k === 3) return (s.F / 10) * 1000; // N → kg → g
+  if (k === 4) return (s.V * 1000) / 3600;
+  let ticks = 0; for (let y = s.lo; y <= s.hi + 1e-9; y += s.span / s.n) ticks++; return s.span / (ticks - 1); // aralık sayısı = çizgi sayısı − 1
 };
 
 S["fiz9-bilim-dolayli-olcum-yigin-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return (s.T / s.n) * 1000;
+  if (k === 2) { let c = 0; while (c * s.d < s.H * 10 - 1e-9) c++; return c; }
+  if (k === 3) return s.L / s.N;
+  if (k === 4) return ((s.Mt - s.Kc) / s.n) * 1000;
+  let c = 0; while ((c + 1) * s.dc <= s.L * 1000 + 1e-9) c++; return c;
 };
 
 S["fiz9-basinc-ek-kuvvet-taban-orta"] = (s) => {
