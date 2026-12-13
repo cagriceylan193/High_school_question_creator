@@ -214,7 +214,6 @@
     "fizik-atis-aile50.js",
     "fizik-manyetizma-aile50.js",
     "fizik-vektor-aile50.js",
-    "fizik-enerji-aile50.js",
     "fizik-tork-aile50.js",
     "fizik-kuvvet-aile50.js",
   ];
