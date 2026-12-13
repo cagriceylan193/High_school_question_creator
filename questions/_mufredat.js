@@ -1228,4 +1228,5 @@ QB.curriculum({
   "yazili-kuvvet-temas-itme": 11,  // FİZ.11.1.5 Newton yasaları ve serbest cisim diyagramı (temas kuvveti)
   "yazili-kuvvet-rampa-yukari-kayma": 11,  // FİZ.11.1.7 sürtünme kuvvetinin matematiksel modeli (+ FİZ.11.1.6 statik/kinetik)
   "yazili-kuvvet-statik-kinetik-esik": 11,  // FİZ.11.1.6 statik ve kinetik sürtünme kuvvetlerinin karşılaştırılması
+  "yazili-kuvvet-acili-cekme-sabit-hiz": 11,  // FİZ.11.1.7 sürtünme kuvvetinin matematiksel modeli (eğik kuvvet, sabit hız)
 });

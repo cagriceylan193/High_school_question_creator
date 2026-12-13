@@ -2,6 +2,7 @@
 //   temas-itme : birbirine değen iki cismin ortak ivmesi ve temas kuvveti (yatay sürtünmeli/sürtünmesiz, düşey, eğik, farklı μ).
 //   rampa-yukari-kayma : rampada yukarı kayan cismin yavaşlaması, durma yolu, geri kayma ivmesi ve geri kayma koşulu.
 //   statik-kinetik-esik : aynı cismin kaymadığı ve kaydığı iki durum; en büyük statik sürtünme, gerçek sürtünme, kayarken ivme.
+//   acili-cekme-sabit-hiz : eğik iple sabit hızla çekilen cisimde dik tepki kuvveti, μₖ ve yatay çekişle karşılaştırma.
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır. Cevaplar kodla hesaplanır;
 // tools/dogruluk.js bağımsız çözümle (tools/solvers-aile50.js) yeniden hesaplar.
 (function () {
@@ -345,6 +346,132 @@
           text: X((w) => w("Karla kaplı düz bir yolda duran ve yüküyle birlikte kütlesi {m} kg olan bir yük kızağı, yatay bir iple çekiliyor. 1. durumda ipteki kuvvet F₁ = {F1} N iken kızak kımıldamıyor. 2. durumda ipteki kuvvet F₂ = {F2} N olunca kızak kayarak hızlanıyor. Kızak ile kar arasında statik sürtünme katsayısı {ms}, kinetik sürtünme katsayısı {mk} olarak veriliyor (g = 10 m/s²).",
             "A cargo sledge with a total mass of {m} kg (including its load) stands on a level snowy road and is pulled by a horizontal rope. In case 1 the rope force is F₁ = {F1} N and the sledge does not move. In case 2 the rope force is F₂ = {F2} N and the sledge slides and speeds up. The coefficient of static friction between sledge and snow is {ms} and the coefficient of kinetic friction is {mk} (g = 10 m/s²).",
             "Ein Lastschlitten mit der Gesamtmasse {m} kg (samt Ladung) steht auf einer ebenen verschneiten Straße und wird an einem waagerechten Seil gezogen. Im Fall 1 beträgt die Seilkraft F₁ = {F1} N, und der Schlitten bewegt sich nicht. Im Fall 2 beträgt sie F₂ = {F2} N, und der Schlitten gleitet beschleunigt. Die Haftreibungszahl zwischen Schlitten und Schnee beträgt {ms}, die Gleitreibungszahl {mk} (g = 10 m/s²).")),
+        },
+      ],
+    });
+  }
+
+  // ================= yazili-kuvvet-acili-cekme-sabit-hiz =================
+  // Cisim yatayla θ açısı yapan ip/kayışla sabit hızla çekilir. 1) yer tepki kuvveti, 2) kinetik sürtünme katsayısı,
+  // 3) ip yatay tutulsaydı sabit hız için gereken kuvvet, 4) eğik çekişte sürtünme azaldığı hâlde gereken kuvvetin neden büyük olduğu.
+  // Tüm kurgularda μₖ < (1 − cos θ)/sin θ (37° için 1/3, 53° için 1/2): eğik çekiş her kurguda yatay çekişten fazla kuvvet ister.
+  {
+    const { X, L3, FC } = QB.ORTAK;
+    const ex = (e, k) => `abs(round(${10 ** k} * (${e})) - ${10 ** k} * (${e})) < 0.000001`;
+    const lg = (f, x, y, s, a = "start", cls = "mut") => f.text(x, y, s, { a, cls, halo: true });
+    const aciYay = (f, x, y, rad, a2) => f.path(`M ${x + rad} ${y} A ${rad} ${rad} 0 0 0 ${(x + rad * Math.cos(a2 * Math.PI / 180)).toFixed(1)} ${(y - rad * Math.sin(a2 * Math.PI / 180)).toFixed(1)}`, "thin");
+    // ip + kuvvet oku + açı: (xa, ya) bağlantı noktası; ip yatayla ang derece yapar
+    const ip = (f, s, xa, ya, ang) => {
+      const c = Math.cos(ang * Math.PI / 180), n = Math.sin(ang * Math.PI / 180), h = ang / 2 * Math.PI / 180;
+      s.add(f.line(xa, ya, xa + 62 * c, ya - 62 * n), f.arrow(xa + 62 * c, ya - 62 * n, xa + 112 * c, ya - 112 * n, "acc", 8));
+      s.add(f.dashed(xa, ya, xa + 64, ya), aciYay(f, xa, ya, 30, ang), lg(f, xa + 44 * Math.cos(h), ya - 44 * Math.sin(h) + 4, f.$("ang") + "°"));
+      s.add(lg(f, xa + 112 * c + 10, ya - 112 * n + 6, "F = " + f.$("F") + " N", "start", "b"));
+    };
+    const zem = (f, s, yg, tr, en, de) => s.add(f.zemin("plain", 14, 326, yg), lg(f, 20, yg + 26, FC(f, tr, en, de)));
+    const T37 = { tr: " (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8)", en: " (g = 10 m/s²; sin 37° = 0.6; cos 37° = 0.8)", de: " (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8)" };
+    const T53 = { tr: " (g = 10 m/s²; sin53° = 0,8; cos53° = 0,6)", en: " (g = 10 m/s²; sin 53° = 0.8; cos 53° = 0.6)", de: " (g = 10 m/s²; sin 53° = 0,8; cos 53° = 0,6)" };
+    const tanim = (m, F, ang) => ({ c: { values: [1, 2, 3] }, ang: { values: [ang] }, sn: { values: [ang === 37 ? 0.6 : 0.8] }, cs: { values: [ang === 37 ? 0.8 : 0.6] }, m, F, N: "m * 10 - F * sn", mu: "F * cs / N", Fh: "mu * m * 10" });
+    const kos = ["N > 0", "Fh < F", ex("mu", 2), ex("Fh", 1)];
+    QB.add({
+      id: "yazili-kuvvet-acili-cekme-sabit-hiz", subject: "fizik", topic: "kuvvet", grade: 11, level: 2,
+      aile: "kuvvet-acili-cekme-sabit-hiz", outcome: "FİZ.11.1.7",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "N", answer: "N", decimals: 1,
+          text: L3("Yüzeyin cisme uyguladığı dik tepki kuvvetinin büyüklüğü kaç N'dir?", "What is the magnitude of the normal force exerted by the surface on the object, in N?", "Wie groß ist die Normalkraft, die die Unterlage auf den Körper ausübt, in N?"),
+          solution: L3("Düşeyde denge: N + F·sin{ang}° = m·g → N = {=m*10:0} − {F}·{sn} = {=N:1} N.", "Vertical balance: N + F·sin {ang}° = m·g → N = {=m*10:0} − {F}·{sn} = {=N:1} N.", "Gleichgewicht in der Senkrechten: F<sub>N</sub> + F·sin {ang}° = m·g → F<sub>N</sub> = {=m*10:0} − {F}·{sn} = {=N:1} N.") },
+        { kind: "number", points: 3, unit: "", answer: "mu", decimals: 2,
+          text: L3("Cisim ile yüzey arasındaki kinetik sürtünme katsayısı kaçtır?", "What is the coefficient of kinetic friction between the object and the surface?", "Wie groß ist die Gleitreibungszahl zwischen Körper und Unterlage?"),
+          solution: L3("Hız sabit olduğundan yatayda net kuvvet sıfırdır: F·cos{ang}° = μₖ·N → μₖ = {=F*cs:1} / {=N:1} = {=mu:2}.", "The velocity is constant, so the net horizontal force is zero: F·cos {ang}° = μₖ·N → μₖ = {=F*cs:1} / {=N:1} = {=mu:2}.", "Die Geschwindigkeit ist konstant, also ist die waagerechte Gesamtkraft null: F·cos {ang}° = μ<sub>G</sub>·F<sub>N</sub> → μ<sub>G</sub> = {=F*cs:1} / {=N:1} = {=mu:2}.") },
+        { kind: "number", points: 2, unit: "N", answer: "Fh", decimals: 1,
+          text: L3("İp yatay tutularak aynı cisim aynı yüzeyde sabit hızla çekilseydi ipteki kuvvet kaç N olurdu?", "If the rope were held horizontal and the same object were pulled at constant velocity on the same surface, what would the rope force be, in N?", "Wie groß wäre die Seilkraft, wenn das Seil waagerecht gehalten und derselbe Körper auf derselben Unterlage mit konstanter Geschwindigkeit gezogen würde, in N?"),
+          solution: L3("Yatay çekişte N = m·g = {=m*10:0} N; sabit hız için F<sub>yatay</sub> = μₖ·m·g = {=mu:2}·{=m*10:0} = {=Fh:1} N.", "With a horizontal pull N = m·g = {=m*10:0} N; for constant velocity F<sub>horizontal</sub> = μₖ·m·g = {=mu:2}·{=m*10:0} = {=Fh:1} N.", "Bei waagerechtem Zug ist F<sub>N</sub> = m·g = {=m*10:0} N; für konstante Geschwindigkeit F<sub>waag</sub> = μ<sub>G</sub>·m·g = {=mu:2}·{=m*10:0} = {=Fh:1} N.") },
+        { kind: "text",
+          text: L3("Eğik çekişte sürtünme kuvveti yatay çekiştekinden küçüktür. Buna rağmen bu soruda eğik çekiş için gereken kuvvet neden yatay çekiştekinden büyük çıkmıştır? Açıklayınız.", "With the slanted pull the friction force is smaller than with a horizontal pull. Why, nevertheless, is the force needed for the slanted pull larger than for the horizontal pull in this problem? Explain.", "Beim schrägen Zug ist die Reibungskraft kleiner als beim waagerechten Zug. Warum ist in dieser Aufgabe die für den schrägen Zug nötige Kraft trotzdem größer als beim waagerechten Zug? Begründe."),
+          model: L3("Eğik çekişte F'nin düşey bileşeni F·sin{ang}° cismi yukarı doğru çeker; dik tepki kuvveti m·g'den küçük olur ({=N:1} N) ve sürtünme μₖ·N azalır. Ancak cismi ilerleten yalnız yatay bileşen F·cos{ang}°'dir; kuvvetin bir kısmı düşey bileşene gider. Sürtünme katsayısı küçük ({=mu:2}) olduğundan sürtünmedeki azalma, yatay bileşendeki kaybı karşılayamaz; bu yüzden {F} N > {=Fh:1} N.",
+            "With the slanted pull, the vertical component F·sin {ang}° pulls the object upward; the normal force becomes smaller than m·g ({=N:1} N) and the friction μₖ·N decreases. But only the horizontal component F·cos {ang}° moves the object forward; part of the force goes into the vertical component. Since the friction coefficient is small ({=mu:2}), the decrease in friction cannot make up for the loss in the horizontal component; therefore {F} N > {=Fh:1} N.",
+            "Beim schrägen Zug zieht die senkrechte Komponente F·sin {ang}° den Körper nach oben; die Normalkraft wird kleiner als m·g ({=N:1} N), und die Reibung μ<sub>G</sub>·F<sub>N</sub> nimmt ab. Vorwärts bewegt den Körper aber nur die waagerechte Komponente F·cos {ang}°; ein Teil der Kraft geht in die senkrechte Komponente. Da die Reibungszahl klein ist ({=mu:2}), gleicht die geringere Reibung den Verlust bei der waagerechten Komponente nicht aus; daher gilt {F} N > {=Fh:1} N."),
+          rubric: [
+            { points: 1, text: L3("Düşey bileşenin dik tepki kuvvetini ve sürtünmeyi azalttığını belirtir.", "States that the vertical component reduces the normal force and the friction.", "Gibt an, dass die senkrechte Komponente Normalkraft und Reibung verringert.") },
+            { points: 1, text: L3("Cismi yalnız yatay bileşenin ilerlettiğini söyler.", "Says that only the horizontal component moves the object forward.", "Sagt, dass nur die waagerechte Komponente den Körper vorwärts bewegt.") },
+            { points: 1, text: L3("Küçük μₖ'de sürtünmedeki azalmanın yatay bileşendeki kaybı karşılamadığını ekler.", "Adds that with a small μₖ the reduced friction does not make up for the lost horizontal component.", "Ergänzt, dass bei kleinem μ<sub>G</sub> die geringere Reibung den Verlust der waagerechten Komponente nicht ausgleicht.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 balıkçı kayığı ıslak kumda pruvadaki halatla kıyıya çekiliyor (37°)
+          vars: { ...tanim("pick(c, 76, 95, 114)", "pick(c, 200, 250, 300)", 37) },
+          where: kos,
+          figure: (v, f) => {
+            const s = f.svg(340, 170), yg = 140, x = 24;
+            zem(f, s, yg, "ıslak kum", "wet sand", "nasser Sand");
+            s.add(f.poly([[x, yg - 34], [x + 120, yg - 34], [x + 140, yg - 46], [x + 122, yg], [x + 14, yg]], "obj"));
+            ip(f, s, x + 140, yg - 46, 37);
+            s.add(lg(f, x + 66, yg - 48, "m = " + f.$("m") + " kg", "middle"));
+            return s;
+          },
+          text: X((w) => w("Bir balıkçı, kütlesi {m} kg olan kayığını ıslak kumsalda, pruvasına bağlı halattan tutarak kıyıya doğru çekiyor. Halat yatayla 37° açı yapıyor, halattaki kuvvet {F} N ve kayık sabit hızla ilerliyor." + T37.tr,
+            "A fisherman pulls his {m} kg rowboat up a wet beach by a rope tied to its bow. The rope makes an angle of 37° with the horizontal, the rope force is {F} N, and the boat moves at constant velocity." + T37.en,
+            "Ein Fischer zieht sein Ruderboot der Masse {m} kg an einem am Bug befestigten Seil über einen nassen Strand. Das Seil bildet mit der Waagerechten einen Winkel von 37°, die Seilkraft beträgt {F} N, und das Boot bewegt sich mit konstanter Geschwindigkeit." + T37.de)),
+        },
+        { // k2 çiftçi saman balyasını kuru çayırda bağ ipinden çekerek ahıra taşıyor (37°)
+          vars: { ...tanim("pick(c, 23, 31, 46)", "pick(c, 50, 100, 100)", 37) },
+          where: kos,
+          figure: (v, f) => {
+            const s = f.svg(340, 170), yg = 140, x = 70;
+            zem(f, s, yg, "kuru çayır", "dry meadow", "trockene Wiese");
+            s.add(f.rect(x, yg - 50, 96, 50, "obj", 3), f.line(x + 30, yg - 50, x + 30, yg), f.line(x + 66, yg - 50, x + 66, yg));
+            ip(f, s, x + 96, yg - 25, 37);
+            s.add(lg(f, x - 6, yg - 30, "m = " + f.$("m") + " kg", "end"));
+            return s;
+          },
+          text: X((w) => w("Bir çiftçi, kütlesi {m} kg olan bir saman balyasını kuru çayır üzerinde, balyanın bağ ipinden tutarak ahıra doğru sürüklüyor. İp yatayla 37° açı yapıyor, ipteki kuvvet {F} N ve balya sabit hızla kayıyor." + T37.tr,
+            "A farmer drags a {m} kg hay bale across a dry meadow towards the barn, holding it by its binding twine. The twine makes an angle of 37° with the horizontal, the force in it is {F} N, and the bale slides at constant velocity." + T37.en,
+            "Ein Landwirt schleift einen Heuballen der Masse {m} kg an dessen Bindegarn über eine trockene Wiese zur Scheune. Das Garn bildet mit der Waagerechten einen Winkel von 37°, die Kraft darin beträgt {F} N, und der Ballen gleitet mit konstanter Geschwindigkeit." + T37.de)),
+        },
+        { // k3 halıcı rulo hâlindeki halıyı mermer zeminde kemerle çekerek vitrine götürüyor (37°)
+          vars: { ...tanim("pick(c, 14, 28, 42)", "pick(c, 25, 50, 75)", 37) },
+          where: kos,
+          figure: (v, f) => {
+            const s = f.svg(340, 170), yg = 140, x = 40;
+            zem(f, s, yg, "mermer zemin", "marble floor", "Marmorboden");
+            s.add(f.rect(x, yg - 24, 140, 24, "obj", 12), f.circle(x + 128, yg - 12, 7, "obj"));
+            ip(f, s, x + 140, yg - 12, 37);
+            s.add(lg(f, x + 60, yg - 34, "m = " + f.$("m") + " kg", "middle"));
+            return s;
+          },
+          text: X((w) => w("Bir halı mağazasında çalışan biri, rulo hâlinde sarılmış {m} kg kütleli bir halıyı mermer zemin üzerinde, ucuna geçirdiği kemerden tutarak vitrine doğru sürüklüyor. Kemer yatayla 37° açı yapıyor, kemerdeki kuvvet {F} N ve halı rulosu sabit hızla kayıyor." + T37.tr,
+            "A carpet shop employee drags a rolled-up {m} kg carpet across a marble floor towards the shop window by a strap looped around its end. The strap makes an angle of 37° with the horizontal, the strap force is {F} N, and the carpet roll slides at constant velocity." + T37.en,
+            "In einem Teppichgeschäft wird ein aufgerollter Teppich der Masse {m} kg an einem um sein Ende gelegten Gurt über einen Marmorboden zum Schaufenster geschleift. Der Gurt bildet mit der Waagerechten einen Winkel von 37°, die Gurtkraft beträgt {F} N, und die Teppichrolle gleitet mit konstanter Geschwindigkeit." + T37.de)),
+        },
+        { // k4 donmuş gölde balıkçı, malzeme sandığını buz üzerinde çekiyor (37°, çok küçük μ)
+          vars: { ...tanim("pick(c, 43, 53, 86)", "pick(c, 50, 50, 100)", 37) },
+          where: kos,
+          figure: (v, f) => {
+            const s = f.svg(340, 170), yg = 140, x = 84;
+            zem(f, s, yg, "buz", "ice", "Eis");
+            s.add(f.rect(x, yg - 40, 84, 40, "obj", 2), f.line(x, yg - 30, x + 84, yg - 30));
+            ip(f, s, x + 84, yg - 20, 37);
+            s.add(lg(f, x - 6, yg - 16, "m = " + f.$("m") + " kg", "end"));
+            return s;
+          },
+          text: X((w) => w("Donmuş bir gölde buz balıkçılığına giden biri, içinde ekipmanı bulunan toplam {m} kg kütleli plastik sandığı buz üzerinde bir iple çekiyor. İp yatayla 37° açı yapıyor, ipteki kuvvet {F} N ve sandık buz üzerinde sabit hızla kayıyor." + T37.tr,
+            "On a frozen lake, an ice angler pulls a plastic chest holding the fishing gear, {m} kg in total, across the ice with a cord. The cord makes an angle of 37° with the horizontal, the cord force is {F} N, and the chest slides over the ice at constant velocity." + T37.en,
+            "Auf einem zugefrorenen See zieht jemand beim Eisangeln eine Kunststofftruhe mit Ausrüstung, insgesamt {m} kg, an einer Leine über das Eis. Die Leine bildet mit der Waagerechten einen Winkel von 37°, die Leinenkraft beträgt {F} N, und die Truhe gleitet mit konstanter Geschwindigkeit über das Eis." + T37.de)),
+        },
+        { // k5 bahçıvan yaprak dolu brandayı çim üzerinde köşesinden dik açıyla çekiyor (53°)
+          vars: { ...tanim("pick(c, 14, 21, 23)", "pick(c, 50, 75, 100)", 53) },
+          where: kos,
+          figure: (v, f) => {
+            const s = f.svg(340, 170), yg = 140, x = 50;
+            zem(f, s, yg, "çim", "lawn", "Rasen");
+            s.add(f.poly([[x, yg], [x + 22, yg - 22], [x + 96, yg - 26], [x + 118, yg - 8], [x + 124, yg - 4], [x + 120, yg]], "obj"));
+            ip(f, s, x + 124, yg - 4, 53);
+            s.add(lg(f, x + 58, yg - 36, "m = " + f.$("m") + " kg", "middle"));
+            return s;
+          },
+          text: X((w) => w("Bir bahçıvan, üzerine toplanmış yapraklarla birlikte kütlesi {m} kg olan bir brandayı çim üzerinde, köşesinden tutarak kompost alanına sürüklüyor. Brandayı tuttuğu kol yatayla 53° açı yapıyor, uyguladığı kuvvet {F} N ve branda sabit hızla kayıyor." + T53.tr,
+            "A gardener drags a tarp loaded with raked leaves, {m} kg in total, across the lawn to the compost area, holding it by one corner. The arm holding the tarp makes an angle of 53° with the horizontal, the applied force is {F} N, and the tarp slides at constant velocity." + T53.en,
+            "Jemand im Garten schleift eine Plane mit zusammengerechtem Laub, insgesamt {m} kg, an einer Ecke über den Rasen zum Kompostplatz. Der Zug an der Ecke bildet mit der Waagerechten einen Winkel von 53°, die Zugkraft beträgt {F} N, und die Plane gleitet mit konstanter Geschwindigkeit." + T53.de)),
         },
       ],
     });

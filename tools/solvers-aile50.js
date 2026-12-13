@@ -125,4 +125,12 @@ const esik = (s) => {
 };
 S["yazili-kuvvet-statik-kinetik-esik"] = { parts: { 0: (s) => esik(s).fsm, 1: (s) => esik(s).f1, 2: (s) => esik(s).a2 } };
 
+// eğik çekiş, sabit hız: düşey dengeden N kök bulmayla; μₖ yatay dengeden; yatay çekişte gereken kuvvet μₖ·m·g dengesinden kök bulmayla.
+const aciliCek = (s) => {
+  const th = s.ang === 37 ? Math.atan(0.75) : Math.atan(4 / 3), Fx = s.F * Math.cos(th), Fy = s.F * Math.sin(th);
+  const N = kok((n) => n + Fy - s.m * G, 0, s.m * G), mu = Fx / N;
+  return { N, mu, Fh: kok((F) => F - mu * s.m * G, 0, 1e5) };
+};
+S["yazili-kuvvet-acili-cekme-sabit-hiz"] = { parts: { 0: (s) => aciliCek(s).N, 1: (s) => aciliCek(s).mu, 2: (s) => aciliCek(s).Fh } };
+
 module.exports = S;
