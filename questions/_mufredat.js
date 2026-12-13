@@ -967,4 +967,6 @@ QB.curriculum({
   // --- aile28 (#40) ---
   "fiz11-enerji-durma-mesafesi-acik": 12,  // FİZ.12.2.4 sürtünme kuvvetinin işi (iş–enerji)
   "fiz11-enerji-sarkac-ip-acik": 12,  // FİZ.12.2.5 mekanik enerjinin korunumu
+  "fiz11-momentum-geri-tepme-acik": 12,  // FİZ.12.1.4 momentumun korunumu (ayrılma)
+  "fiz11-momentum-sekme-itme-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi
 });

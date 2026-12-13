@@ -31,4 +31,27 @@ const sarkac = (s) => {
 };
 S["fiz11-enerji-sarkac-ip-acik"] = { parts: { 0: (s) => sarkac(s).h, 1: (s) => sarkac(s).E, 2: (s) => sarkac(s).v } };
 
+// ---------- momentum ----------
+// Ayrılma: A'ya Δt boyunca sabit F, B'ye −F (Newton III) uygulanır; F, A'nın v0'dan vA'ya çıkmasından bulunur;
+// hızlar adım adım güncellenir (sayısal), enerji farkı sonda hesaplanır.
+const ayril = (s) => {
+  const v0 = s.v0 || 0, n = 20000, h = s.dt / n;
+  let F = 0, a = v0; // A'nın hızı adım adım, F ikili aramayla
+  let lo = 0, hi = 1e6;
+  for (let it = 0; it < 80; it++) { const mid = (lo + hi) / 2; let va = v0; for (let i = 0; i < 200; i++) va += (mid / s.mA) * (s.dt / 200); if (va < s.vA) lo = mid; else hi = mid; }
+  F = (lo + hi) / 2;
+  let vb = v0; a = v0;
+  for (let i = 0; i < n; i++) { a += (F / s.mA) * h; vb -= (F / s.mB) * h; }
+  const dE = 0.5 * s.mA * a * a + 0.5 * s.mB * vb * vb - 0.5 * (s.mA + s.mB) * v0 * v0;
+  return { vB: Math.abs(vb), F, dE: dE * (s.kurgu === 1 || s.kurgu === 5 ? 1000 : 1) };
+};
+S["fiz11-momentum-geri-tepme-acik"] = { parts: { 0: (s) => ayril(s).vB, 1: (s) => ayril(s).F, 2: (s) => ayril(s).dE } };
+
+// Sekme / delip geçme: işaretli hızlarla (çarpma yönü +) Δp = m·(v_son − v_ilk).
+const sekme = (s) => {
+  const vi = s.v1, vs = s.kurgu === 5 ? s.v2 : -s.v2, dp = Math.abs(s.m * (vs - vi));
+  return { dp, F: dp / s.dt, dE: 0.5 * s.m * vi * vi - 0.5 * s.m * vs * vs };
+};
+S["fiz11-momentum-sekme-itme-acik"] = { parts: { 0: (s) => sekme(s).dp, 1: (s) => sekme(s).F, 2: (s) => sekme(s).dE } };
+
 module.exports = S;
