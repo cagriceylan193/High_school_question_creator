@@ -128,4 +128,18 @@ S["yazili-elektrik-ampul-devre-akim-guc-parlaklik"] = { parts: {
   2: (s) => devreCoz(s).Pk,
 } };
 
+// ---- 10 elektrik: pil grubu; emk kutuplu toplamla, kapasite kol sayısıyla, akım ve süre ayrı ayrı hesaplanır ----
+const GRUP = { 1: { ns: 3, np: 1, ters: 0 }, 2: { ns: 1, np: 2, ters: 0 }, 3: { ns: 2, np: 2, ters: 0 }, 4: { ns: 3, np: 1, ters: 1 }, 5: { ns: 2, np: 3, ters: 0 } };
+function pilGrubu(s) {
+  const G = GRUP[s.kurgu]; let emk = 0;
+  for (let j = 0; j < G.ns; j++) emk += G.ters && j === 1 ? -1.5 : 1.5;   // ters takılan (ikinci) pil kutup yönüne göre çıkarılır
+  const I = emk / s.R, kap = s.Q * G.np;                           // A, mAh
+  return { emk, I: I * 1000, t: kap / (I * 1000) };
+}
+S["yazili-elektrik-pil-grubu-ampul-yanma-suresi"] = { parts: {
+  0: (s) => pilGrubu(s).emk,
+  1: (s) => pilGrubu(s).I,
+  2: (s) => pilGrubu(s).t,
+} };
+
 module.exports = S;

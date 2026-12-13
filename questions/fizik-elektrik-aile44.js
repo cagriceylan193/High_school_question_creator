@@ -105,4 +105,82 @@
       },
     ],
   });
+
+  // ---- şekil: pil grubu (np satır paralel, her satırda ns pil seri; ters bağlı pil: satırın nr'inci pili) ----
+  function pilFig(f, v, ters) {
+    const ns = v.ns, np = v.np, yT = 34, xr = 60 + ns * 42, yA = 72, dy = 38, yL = yA + dy * (np - 1), s = f.svg(340, yL + 50);
+    s.add(f.line(36, yT, xr, yT), f.line(36, yT, 36, yL), f.line(xr, yT, xr, yL), f.ampul((36 + xr) / 2, yT, 13), f.text((36 + xr) / 2, yT - 22, "R = " + f.$("R") + " Ω"));
+    for (let r = 0; r < np; r++) {
+      const y = yA + dy * r;
+      s.add(f.line(36, y, 60, y), f.line(52 + ns * 42, y, xr, y));
+      for (let j = 0; j < ns; j++) {
+        const x = 60 + 42 * j;
+        if (ters && j === 1) { // ters bağlı pil: plakalar yer değiştirmiş (kısa kalın plaka solda)
+          s.add(f.line(x, y, x + 13, y), f.line(x + 21, y, x + 34, y), f.line(x + 13, y - 7, x + 13, y + 7, "ln thick"), f.line(x + 21, y - 13, x + 21, y + 13), f.text(x + 17, y + 24, FC(f, "ters", "reversed", "umgekehrt"), { halo: true, size: 11 }));
+        } else s.add(f.battery(x, y, x + 34, y));
+        if (j < ns - 1) s.add(f.line(x + 34, y, x + 42, y));
+      }
+      if (np > 1) { s.add(f.dot(36, y), f.dot(xr, y)); }
+    }
+    s.add(f.text(170, yL + 40, FC(f, "Her pil: 1,5 V; kapasite " + v.Qs + " mAh", "Each cell: 1.5 V; capacity " + v.Qs + " mAh", "Jede Zelle: 1,5 V; Kapazität " + v.Qs + " mAh"), { cls: "mut" }));
+    return s;
+  }
+
+  // ======================= pil-grubu-sure =======================
+  QB.add({
+    id: "yazili-elektrik-pil-grubu-ampul-yanma-suresi", subject: "fizik", topic: "elektrik", grade: 10, level: 3,
+    aile: "elektrik-pil-grubu", type: "yazili", outcome: "FİZ.10.3.5",
+    parts: [
+      { kind: "number", points: 2, unit: U("V"), answer: "eps", decimals: 1,
+        partial: [{ points: 1, text: L3("Seri bağlı pillerin emk'sinin toplandığını, paralel gruplarda emk'nin değişmediğini belirtir.", "States that the emfs of series cells add up while parallel groups keep the same emf.", "Gibt an, dass sich die EMK in Reihe addiert und parallele Gruppen dieselbe EMK behalten.") }],
+        text: L3("Pil grubunun devreye uyguladığı potansiyel fark (emk) kaç V'tur? (Pillerin iç direnci ihmal edilir.)", "What potential difference (emf) does the battery group apply to the circuit, in V? (The internal resistance of the cells is neglected.)", "Welche Spannung (EMK) legt die Batteriegruppe an die Schaltung, in V? (Der Innenwiderstand der Zellen wird vernachlässigt.)"),
+        solution: L3("{if:nr > 0|Üç pilden biri ters bağlı: ters pilin emk'si çıkarılır. ε = ({ns} − 2 · {nr}) · 1,5 = {eps} V.|Bir koldaki seri piller toplanır: ε = {ns} · 1,5 = {eps} V; paralel kollar emk'yi değiştirmez.}", "{if:nr > 0|One of the cells is reversed, so its emf is subtracted: ε = ({ns} − 2 · {nr}) · 1.5 = {eps} V.|Series cells in one chain add: ε = {ns} · 1.5 = {eps} V; parallel chains do not change the emf.}", "{if:nr > 0|Eine Zelle ist umgekehrt eingesetzt, ihre EMK wird abgezogen: ε = ({ns} − 2 · {nr}) · 1,5 = {eps} V.|Zellen in Reihe addieren sich: ε = {ns} · 1,5 = {eps} V; parallele Ketten ändern die EMK nicht.}") },
+      { kind: "number", points: 2, unit: U("mA"), answer: "I", decimals: 0,
+        text: L3("Devreden geçen akım kaç mA'dir? (Ampulün direnci sabittir.)", "How large is the current in the circuit, in mA? (The lamp resistance is constant.)", "Wie groß ist der Strom im Stromkreis, in mA? (Der Lampenwiderstand ist konstant.)"),
+        solution: L3("I = ε / R = {eps} / {R} = {=eps/R:3} A = {I} mA.", "I = ε / R = {eps} / {R} = {=eps/R:3} A = {I} mA.", "I = ε / R = {eps} / {R} = {=eps/R:3} A = {I} mA.") },
+      { kind: "number", points: 3, unit: U("saat"), answer: "t", decimals: 1,
+        partial: [{ points: 1, text: L3("Paralel kolların kapasitelerinin toplandığını (toplam kapasite = kol sayısı · pil kapasitesi) belirtir.", "States that the capacities of parallel chains add (total capacity = number of chains · cell capacity).", "Gibt an, dass sich die Kapazitäten paralleler Ketten addieren (Gesamtkapazität = Kettenzahl · Zellenkapazität).") }, { points: 1, text: L3("Süreyi t = kapasite / akım ile hesaplar.", "Calculates the time as t = capacity / current.", "Berechnet die Zeit als t = Kapazität / Strom.") }],
+        text: L3("Ampul, piller tükenene kadar kaç saat yanar? (Akımın sabit kaldığını varsayınız.)", "For how many hours does the lamp burn until the cells are exhausted? (Assume the current stays constant.)", "Wie viele Stunden brennt die Lampe, bis die Zellen leer sind? (Der Strom bleibe konstant.)"),
+        solution: L3("Toplam kapasite = {np} · {Q} = {=np*Q:0} mAh (seri bağlama kapasiteyi değiştirmez, paralel kollar toplanır). t = kapasite / akım = {=np*Q:0} / {I} = {t} saat.", "Total capacity = {np} · {Q} = {=np*Q:0} mAh (series connection does not change the capacity, parallel chains add). t = capacity / current = {=np*Q:0} / {I} = {t} h.", "Gesamtkapazität = {np} · {Q} = {=np*Q:0} mAh (Reihenschaltung ändert die Kapazität nicht, parallele Ketten addieren sich). t = Kapazität / Strom = {=np*Q:0} / {I} = {t} h.") },
+      { kind: "text", points: 2,
+        text: L3("Pilleri seri ve paralel bağlamanın devreye etkisini karşılaştırınız: hangi bağlama ampulü daha parlak, hangisi daha uzun süre yakar?", "Compare the effect of connecting cells in series and in parallel: which connection makes the lamp brighter, and which makes it last longer?", "Vergleichen Sie die Wirkung von Reihen- und Parallelschaltung der Zellen: Welche Schaltung macht die Lampe heller, welche lässt sie länger brennen?"),
+        model: L3("Seri bağlama emk'yi toplar; akım ve ampulün gücü artar, ampul daha parlak yanar, ancak aynı akımı tek pil kapasitesinden çektiği için süre değişmez. Paralel bağlama emk'yi değiştirmez ama kapasiteleri toplar; ampul aynı parlaklıkta kalır, daha uzun süre yanar.", "Series connection adds the emfs; current and lamp power increase, so the lamp is brighter, but the capacity stays that of one cell, so the time does not increase. Parallel connection keeps the emf but adds the capacities; the lamp keeps its brightness and lasts longer.", "Die Reihenschaltung addiert die EMK; Strom und Lampenleistung steigen, die Lampe ist heller, die Kapazität bleibt aber die einer Zelle. Die Parallelschaltung behält die EMK, addiert aber die Kapazitäten; die Lampe bleibt gleich hell und brennt länger."),
+        rubric: [
+          { points: 1, text: L3("Seri bağlamada emk'nin toplandığını ve ampulün daha parlak olduğunu yazar.", "Writes that series connection adds emf and makes the lamp brighter.", "Schreibt, dass die Reihenschaltung die EMK addiert und die Lampe heller macht.") },
+          { points: 1, text: L3("Paralel bağlamada kapasitenin toplandığını, süre uzar sonucuna varır.", "Writes that parallel connection adds capacity and increases the running time.", "Schreibt, dass die Parallelschaltung die Kapazität addiert und die Laufzeit verlängert.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 el feneri, 3 pil seri
+        vars: { ns: 3, np: 1, nr: 0, Q: { values: [1000, 1200, 1500, 2000] }, Qs: "Q", R: { values: [9, 15, 18, 30] }, eps: "1.5 * (ns - 2 * nr)", I: "1000 * eps / R", t: "Q * np / I" },
+        where: [isInt("1000 * 4.5 / R")],
+        figure: (v, f) => pilFig(f, v, false),
+        text: X((w) => w("Bir el fenerinde, her biri 1,5 V ve {Q} mAh kapasiteli üç pil şekildeki gibi seri bağlanmış ve R = {R} Ω dirençli bir ampule bağlanmıştır. Pillerin gerilimi tükenene kadar sabit kabul edilir.", "In a torch, three cells of 1.5 V and {Q} mAh each are connected in series as shown to a lamp of resistance R = {R} Ω. The cell voltage is assumed constant until the cells are exhausted.", "In einer Taschenlampe sind drei Zellen mit je 1,5 V und {Q} mAh wie gezeigt in Reihe an eine Lampe mit R = {R} Ω angeschlossen. Die Zellenspannung gilt bis zur Entladung als konstant.")),
+      },
+      { // k2 çalar saat, 2 pil paralel
+        vars: { ns: 1, np: 2, nr: 0, Q: { values: [800, 1600, 2400] }, Qs: "Q", R: { values: [3, 5, 6] }, eps: "1.5 * (ns - 2 * nr)", I: "1000 * eps / R", t: "Q * np / I" },
+        where: [isInt("1000 * 1.5 / R")],
+        figure: (v, f) => pilFig(f, v, false),
+        text: X((w) => w("Bir masa lambasında, her biri 1,5 V ve {Q} mAh kapasiteli iki pil şekildeki gibi paralel bağlanmış ve R = {R} Ω dirençli bir ampule bağlanmıştır. Pillerin gerilimi tükenene kadar sabit kabul edilir.", "In a desk lamp, two cells of 1.5 V and {Q} mAh each are connected in parallel as shown to a lamp of resistance R = {R} Ω. The cell voltage is assumed constant until the cells are exhausted.", "In einer Tischlampe sind zwei Zellen mit je 1,5 V und {Q} mAh wie gezeigt parallel an eine Lampe mit R = {R} Ω angeschlossen. Die Zellenspannung gilt bis zur Entladung als konstant.")),
+      },
+      { // k3 iki seri × iki paralel
+        vars: { ns: 2, np: 2, nr: 0, Q: { values: [1000, 1500, 2000] }, Qs: "Q", R: { values: [6, 10, 12] }, eps: "1.5 * (ns - 2 * nr)", I: "1000 * eps / R", t: "Q * np / I" },
+        where: [isInt("1000 * 3 / R")],
+        figure: (v, f) => pilFig(f, v, false),
+        text: X((w) => w("Bir radyoda, her biri 1,5 V ve {Q} mAh kapasiteli dört pil iki iki seri bağlanıp bu iki kol birbirine paralel bağlanmış (şekil) ve R = {R} Ω dirençli bir devreye bağlanmıştır. Pillerin gerilimi tükenene kadar sabit kabul edilir.", "In a radio, four cells of 1.5 V and {Q} mAh each are connected two by two in series and the two chains are connected in parallel (figure) to a circuit of resistance R = {R} Ω. The cell voltage is assumed constant until the cells are exhausted.", "In einem Radio sind vier Zellen mit je 1,5 V und {Q} mAh zu zwei Ketten mit je zwei Zellen in Reihe geschaltet und die Ketten parallel (Abbildung) an einen Stromkreis mit R = {R} Ω angeschlossen. Die Zellenspannung gilt bis zur Entladung als konstant.")),
+      },
+      { // k4 biri ters bağlı
+        vars: { ns: 3, np: 1, nr: 1, Q: { values: [1000, 1500, 2500] }, Qs: "Q", R: { values: [10, 15, 25, 30] }, eps: "1.5 * (ns - 2 * nr)", I: "1000 * eps / R", t: "Q * np / I" },
+        where: [isInt("1000 * 1.5 / R")],
+        figure: (v, f) => pilFig(f, v, true),
+        text: X((w) => w("Bir oyuncak arabada, her biri 1,5 V ve {Q} mAh kapasiteli üç pil seri bağlanmış, ancak ikinci pil yanlışlıkla ters takılmıştır (şekil). Devrenin motor yerine geçen toplam direnci R = {R} Ω'dur. Pillerin gerilimi sabit kabul edilir.", "In a toy car, three cells of 1.5 V and {Q} mAh each are connected in series, but the second cell was inserted the wrong way round (figure). The circuit, with the motor replaced by a resistor, has R = {R} Ω. The cell voltage is assumed constant.", "In einem Spielzeugauto sind drei Zellen mit je 1,5 V und {Q} mAh in Reihe geschaltet, die zweite Zelle ist aber versehentlich falsch herum eingesetzt (Abbildung). Der Stromkreis mit dem als Widerstand ersetzten Motor hat R = {R} Ω. Die Zellenspannung gilt als konstant.")),
+      },
+      { // k5 iki seri × üç paralel
+        vars: { ns: 2, np: 3, nr: 0, Q: { values: [800, 1200, 2000] }, Qs: "Q", R: { values: [15, 20, 30] }, eps: "1.5 * (ns - 2 * nr)", I: "1000 * eps / R", t: "Q * np / I" },
+        where: [isInt("1000 * 3 / R")],
+        figure: (v, f) => pilFig(f, v, false),
+        text: X((w) => w("Bir kamp lambasında, her biri 1,5 V ve {Q} mAh kapasiteli altı pil ikişerli üç seri kol oluşturacak biçimde, kollar birbirine paralel bağlanmıştır (şekil). Lambanın direnci R = {R} Ω'dur. Pillerin gerilimi tükenene kadar sabit kabul edilir.", "In a camping lamp, six cells of 1.5 V and {Q} mAh each form three series chains of two cells, with the chains connected in parallel (figure). The lamp resistance is R = {R} Ω. The cell voltage is assumed constant until the cells are exhausted.", "In einer Campinglampe bilden sechs Zellen mit je 1,5 V und {Q} mAh drei Reihenketten mit je zwei Zellen, die Ketten sind parallel geschaltet (Abbildung). Der Lampenwiderstand beträgt R = {R} Ω. Die Zellenspannung gilt bis zur Entladung als konstant.")),
+      },
+    ],
+  });
 })();

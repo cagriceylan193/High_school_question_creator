@@ -1185,4 +1185,5 @@ QB.curriculum({
   "yazili-elektrostatik-ozdes-kureler-dokunma-yuk": 0,  // elektriklenme Maarif programında yok (TYT)
   "yazili-elektrostatik-farkli-yaricap-kure-yuk-paylasimi": 0,  // elektriklenme Maarif programında yok (TYT)
   "yazili-elektrik-ampul-devre-akim-guc-parlaklik": 10,  // FİZ.10.3.4 dirençlerin bağlanması, eşdeğer direnç, güç
+  "yazili-elektrik-pil-grubu-ampul-yanma-suresi": 10,  // FİZ.10.3.5 üreteçlerin bağlanması (seri, paralel, ters)
 });
