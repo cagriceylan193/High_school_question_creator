@@ -168,6 +168,7 @@
     "fizik-momentum-aile38.js",
     "fizik-hareket-aile38.js",
     "fizik-elektrostatik-aile38.js",
+    "fizik-basinc-aile38.js",
   ];
   g.QB_LISTE = LISTE;
   // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve

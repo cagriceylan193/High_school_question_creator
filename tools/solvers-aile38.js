@@ -110,6 +110,34 @@ S["fiz10-hareket-varis-farki-kolay"] = (s) => {
   const tB = (s.d * 1000) / kmh(s.v1), tM = s.t0 * 60 + (s.d * 1000) / kmh(s.v2);
   return (tB - tM) / 60;
 };
+// basınç (zor): ağırlık/alan ya da ρ·g·h ile SI'de ayrı ayrı hesap
+S["fiz9-basinc-kati-sivi-esdeger-zor"] = (s) => {
+  const k = s.kurgu, g = 10;
+  if (k === 1) { const P = (s.m * g) / (4 * s.A); return P / (1000 * g); }
+  if (k === 2) { const V = s.H * 1, W = s.rt * V * g, P = W / 1; return P / (800 * g); } // 1 m² tabanlı duvar parçası
+  if (k === 3) { const P = (s.m * g) / (2 * s.L * s.wp); return P / (1000 * g); }
+  if (k === 4) { const P = 1000 * g * s.H; return (P / (s.rb * g)) * 100; }
+  const A = (2 * s.A) / 1e4, P = (s.m * g) / A; return (P / (13600 * g)) * 100;
+};
+S["fiz9-basinc-karisim-taban-zor"] = (s) => {
+  const k = s.kurgu, g = 10;
+  if (k === 1) { const m = (s.V1 * 1 + s.V2 * 1.3) / 1000; return (m * g) / (s.A * 1e-4); }
+  if (k === 2) { const mSu = (s.L * s.W * s.h) / 1000; return ((mSu + s.mt) * g) / (s.L * s.W * 1e-4); }
+  if (k === 3) { const m = (s.A1 * s.h1 * 1 + s.A2 * s.h2 * 0.8) / 1000; return (m * g) / (s.A3 * 1e-4); }
+  if (k === 4) {
+    const Vt = s.Ad * s.hd, Wonce = 1000 * Vt * g, Wsonra = (1000 * (Vt - s.V / 1000) + 1200 * (s.V / 1000)) * g;
+    return (Wsonra - Wonce) / s.Ad;
+  }
+  const mToplam = (s.P * s.A * 1e-4) / g, mGl = mToplam * 1000 - s.V1; return mGl / 1.25;
+};
+S["fiz9-basinc-pascal-tipa-zor"] = (s) => {
+  const k = s.kurgu, g = 10;
+  if (k === 1) { const dP = s.F / (s.a * 1e-4), Ph = 1000 * g * (s.h / 100); return (dP + Ph) / 1000; }
+  if (k === 2) { const P = (s.m * g) / s.ap + 1000 * g * s.hm; return P * s.Ak * 1e-4; }
+  if (k === 3) { const P = s.F / (s.a * 1e-4) + 1000 * g * (s.d / 100); return P * s.At * 1e-4; }
+  if (k === 4) { const dP = s.Ps * 1000 - 800 * g * (s.h / 100); return dP * s.a * 1e-4; }
+  const P = s.F / (s.a * 1e-4) + 800 * g * (s.hy / 100) + 1000 * g * (s.hs / 100); return P / 1000;
+};
 // ===== YAZAR B sonu =====
 
 module.exports = S;

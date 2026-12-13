@@ -1053,4 +1053,8 @@ QB.curriculum({
   "fiz11-coulomb-denge-kuvvet-kolay": 11,  // FİZ.11.2.1 Coulomb kuvveti ile denge (aile38)
   "fiz11-coulomb-veri-grafik-kolay": 11,  // FİZ.11.2.1 Coulomb yasası: veri/grafikten model (aile38)
   "fiz11-coulomb-cembersel-kolay": 11,  // FİZ.11.2.1 Coulomb kuvveti merkezcil kuvvet (FİZ.11.1.10) (aile38)
+  // --- questions/fizik-basinc-aile38.js (iskelet) ---
+  "fiz9-basinc-kati-sivi-esdeger-zor": 9,  // FİZ.9.3.2 katı ve sıvı basıncı (eşdeğer derinlik)
+  "fiz9-basinc-karisim-taban-zor": 9,  // FİZ.9.3.2 sıvı basıncı (karışım, taban)
+  "fiz9-basinc-pascal-tipa-zor": 9,  // FİZ.9.3.3 Pascal ilkesi + sıvı basıncı
 });
