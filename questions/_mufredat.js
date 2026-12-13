@@ -969,4 +969,6 @@ QB.curriculum({
   "fiz11-enerji-sarkac-ip-acik": 12,  // FİZ.12.2.5 mekanik enerjinin korunumu
   "fiz11-momentum-geri-tepme-acik": 12,  // FİZ.12.1.4 momentumun korunumu (ayrılma)
   "fiz11-momentum-sekme-itme-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi
+  "fiz11-tork-iki-destek-kiris-acik": 12,  // FİZ.12.1.2 dengedeki cisim (iki destek, tork + kuvvet dengesi)
+  "fiz11-tork-acili-kuvvet-acik": 12,  // FİZ.12.1.1 tork (τ = F·d·sin θ)
 });

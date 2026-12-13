@@ -54,4 +54,16 @@ const sekme = (s) => {
 };
 S["fiz11-momentum-sekme-itme-acik"] = { parts: { 0: (s) => sekme(s).dp, 1: (s) => sekme(s).F, 2: (s) => sekme(s).dE } };
 
+// ---------- tork ----------
+// İki destek: B'ye göre tork dengesinden N_A, kuvvet dengesinden N_B; x′ ikili aramayla (N_A = 2·N_B).
+const destek = (s, x) => { const Wk = s.mk * G, W = s.m * G, NA = (Wk * s.L / 2 + W * (s.L - x)) / s.L; return { NA, NB: Wk + W - NA }; };
+S["fiz11-tork-iki-destek-kiris-acik"] = { parts: {
+  0: (s) => destek(s, s.x).NB, 1: (s) => destek(s, s.x).NA,
+  3: (s) => { let lo = 0, hi = s.L; for (let i = 0; i < 100; i++) { const mid = (lo + hi) / 2, r = destek(s, mid); if (r.NA > 2 * r.NB) lo = mid; else hi = mid; } return (lo + hi) / 2; } } };
+
+// Açılı kuvvet: tork r × F vektörel çarpımla; gereken F ikili aramayla bulunur (θ = asin(sn)).
+const torkAci = (d, F, sn) => { const th = Math.asin(sn), r = [d, 0], Fv = [F * Math.cos(th), F * Math.sin(th)]; return r[0] * Fv[1] - r[1] * Fv[0]; };
+const gerekenF = (tau, d, sn) => { let lo = 0, hi = 1e6; for (let i = 0; i < 120; i++) { const mid = (lo + hi) / 2; if (torkAci(d, mid, sn) < tau) lo = mid; else hi = mid; } return (lo + hi) / 2; };
+S["fiz11-tork-acili-kuvvet-acik"] = { parts: { 0: (s) => gerekenF(s.tau, s.d, 1), 1: (s) => gerekenF(s.tau, s.d, s.sn), 2: (s) => gerekenF(s.tau, s.d2, 1) } };
+
 module.exports = S;
