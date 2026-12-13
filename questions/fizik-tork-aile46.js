@@ -20,7 +20,7 @@
     return s;
   }
   QB.add({
-    id: "yazili-tork-kaldirac-uc-yuk", subject: "fizik", topic: "tork", grade: 12, level: 2,
+    id: "yazili-tork-kaldirac-uc-yuk", subject: "fizik", topic: "tork", grade: 11, level: 2,
     aile: "aile46-tork-kaldirac", type: "yazili", skills: ["hesap", "gerekce"],
     parts: [
       { kind: "number", points: 2, unit: "N·m", answer: TL, decimals: 2,
@@ -99,7 +99,7 @@
     return s;
   }
   QB.add({
-    id: "yazili-tork-iki-kuvvet-aci", subject: "fizik", topic: "tork", grade: 12, level: 2,
+    id: "yazili-tork-iki-kuvvet-aci", subject: "fizik", topic: "tork", grade: 11, level: 2,
     aile: "aile46-tork-aci", type: "yazili", skills: ["hesap", "gerekce"],
     parts: [
       { kind: "number", points: 2, unit: "N·m", answer: T1, decimals: 2,

@@ -28,7 +28,7 @@
     return s;
   }
   QB.add({
-    id: "yazili-momentum-ayrilma", subject: "fizik", topic: "momentum", grade: 12, level: 2,
+    id: "yazili-momentum-ayrilma", subject: "fizik", topic: "momentum", grade: 11, level: 2,
     aile: "aile46-momentum-ayrilma", type: "yazili", skills: ["hesap", "gerekce"],
     parts: [
       { kind: "number", points: 3, unit: "m/s", answer: "abs(" + V2 + ")", decimals: 2,
@@ -101,7 +101,7 @@
     return s;
   }
   QB.add({
-    id: "yazili-momentum-itme-grafik", subject: "fizik", topic: "momentum", grade: 12, level: 2,
+    id: "yazili-momentum-itme-grafik", subject: "fizik", topic: "momentum", grade: 11, level: 2,
     aile: "aile46-momentum-itme", type: "yazili", skills: ["hesap", "gerekce"],
     parts: [
       { kind: "number", points: 3, unit: "N·s", answer: J, decimals: 2,
