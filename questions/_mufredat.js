@@ -1226,4 +1226,5 @@ QB.curriculum({
   "fiz11-vektor-yonlu-bileske-zor": 9,  // FİZ.9.2.4 bileşenlerine ayırma ve toplama (bileşke doğrultusu verili)
   // --- questions/fizik-kuvvet-aile50.js (iskelet) ---
   "yazili-kuvvet-temas-itme": 11,  // FİZ.11.1.5 Newton yasaları ve serbest cisim diyagramı (temas kuvveti)
+  "yazili-kuvvet-rampa-yukari-kayma": 11,  // FİZ.11.1.7 sürtünme kuvvetinin matematiksel modeli (+ FİZ.11.1.6 statik/kinetik)
 });

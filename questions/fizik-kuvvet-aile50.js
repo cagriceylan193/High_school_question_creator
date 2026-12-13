@@ -1,5 +1,6 @@
 // FİZİK · kuvvet (11. sınıf) — K14 aile-50 (#108), açık uçlu (yazılı) kalıplar.
 //   temas-itme : birbirine değen iki cismin ortak ivmesi ve temas kuvveti (yatay sürtünmeli/sürtünmesiz, düşey, eğik, farklı μ).
+//   rampa-yukari-kayma : rampada yukarı kayan cismin yavaşlaması, durma yolu, geri kayma ivmesi ve geri kayma koşulu.
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır. Cevaplar kodla hesaplanır;
 // tools/dogruluk.js bağımsız çözümle (tools/solvers-aile50.js) yeniden hesaplar.
 (function () {
@@ -112,6 +113,124 @@
           text: X((w) => w("Yatay bir masada {m1} kg kütleli tahta bir blok ile onun önünde duran, tabanı kauçuk kaplı {m2} kg kütleli ikinci bir blok birbirine değiyor. Tahta bloğa uygulanan {F} N'luk yatay kuvvetle iki blok birlikte kayıyor. Kinetik sürtünme katsayıları tahta blok için {mu1}, kauçuk tabanlı blok için {mu2} olarak veriliyor (g = 10 m/s²).",
             "On a horizontal table, a wooden block of {m1} kg touches a second block of {m2} kg in front of it whose base is covered with rubber. A horizontal force of {F} N applied to the wooden block makes both blocks slide together. The coefficients of kinetic friction are {mu1} for the wooden block and {mu2} for the rubber-based block (g = 10 m/s²).",
             "Auf einem waagerechten Tisch berührt ein Holzblock von {m1} kg einen davor stehenden zweiten Block von {m2} kg mit gummierter Unterseite. Eine waagerechte Kraft von {F} N am Holzblock lässt beide Blöcke gemeinsam gleiten. Die Gleitreibungszahlen sind {mu1} für den Holzblock und {mu2} für den gummierten Block (g = 10 m/s²).")),
+        },
+      ],
+    });
+  }
+
+  // ================= yazili-kuvvet-rampa-yukari-kayma =================
+  // Rampa boyunca yukarı doğru v₀ ile kaydırılan cisim: 1) çıkışta yavaşlama ivmesi g(sinθ + μₖcosθ), 2) durana kadar yol,
+  // 3) geri kayarken ivme g(sinθ − μₖcosθ), 4) neden geri kaydığı (m·g·sinθ > μₛ·m·g·cosθ). Tüm kurgularda μₛ < tanθ.
+  {
+    const { X, L3, FC } = QB.ORTAK;
+    const lg = (f, x, y, s, a = "start", cls = "mut") => f.text(x, y, s, { a, cls, halo: true });
+    const yarimDegil = (e, d) => `abs(${10 ** d} * (${e}) - floor(${10 ** d} * (${e})) - 0.5) > 0.02`;
+    // rampa: sol alt köşe (x0, y0), eğik kenar boyu L, açı (37 | 53); P(d, h) eğik kenar boyunca d, dik yukarı h
+    const rampa = (f, x0, y0, L, al) => {
+      const c = al === 37 ? 0.8 : 0.6, sn = al === 37 ? 0.6 : 0.8, u = [c, -sn], n = [-sn, -c];
+      const P = (d, h) => [x0 + u[0] * d + n[0] * h, y0 + u[1] * d + n[1] * h];
+      const g = f.poly([[x0, y0], [x0 + c * L, y0], [x0 + c * L, y0 - sn * L]], "ln") +
+        f.path(`M ${x0 + 34} ${y0} A 34 34 0 0 0 ${(x0 + 34 * c).toFixed(1)} ${(y0 - 34 * sn).toFixed(1)}`, "thin") + lg(f, x0 + 42, y0 - 10, al + "°");
+      return { g, P, blok: (d1, d2, h, cls = "obj") => f.poly([P(d1, 0), P(d2, 0), P(d2, h), P(d1, h)], cls) };
+    };
+    const ortak = (al) => ({ sn: al === 37 ? 0.6 : 0.8, cs: al === 37 ? 0.8 : 0.6 });
+    QB.add({
+      id: "yazili-kuvvet-rampa-yukari-kayma", subject: "fizik", topic: "kuvvet", grade: 11, level: 2,
+      aile: "kuvvet-rampa-yukari-kayma", outcome: "FİZ.11.1.7",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "m/s²", answer: "au", decimals: 2,
+          text: L3("Cisim rampa boyunca yukarı çıkarken yavaşlama ivmesinin büyüklüğü kaç m/s²'dir?", "While the object moves up the ramp, what is the magnitude of its deceleration, in m/s²?", "Wie groß ist der Betrag der Verzögerung, während der Körper die Rampe hinaufgleitet, in m/s²?"),
+          solution: L3("Yukarı çıkarken ağırlığın rampa bileşeni ve kinetik sürtünme ikisi de aşağı yönlüdür: a = g·(sinθ + μₖ·cosθ) = 10·({=sn} + {mu}·{=cs}) = {=au:2} m/s².", "Going up, both the component of the weight along the ramp and kinetic friction point down the ramp: a = g·(sinθ + μₖ·cosθ) = 10·({=sn} + {mu}·{=cs}) = {=au:2} m/s².", "Beim Hinaufgleiten zeigen Hangabtriebskraft und Gleitreibung beide hangabwärts: a = g·(sinθ + μ<sub>G</sub>·cosθ) = 10·({=sn} + {mu}·{=cs}) = {=au:2} m/s².") },
+        { kind: "number", points: 2, unit: "m", answer: "d", decimals: 2,
+          text: L3("Cisim durana kadar rampa boyunca kaç m yol alır?", "How far along the ramp does the object travel before it stops, in m?", "Welche Strecke legt der Körper entlang der Rampe bis zum Stillstand zurück, in m?"),
+          solution: L3("v² = v₀² − 2·a·d ve son hız 0: d = v₀² / (2·a) = {v}² / (2·{=au:2}) = {=d:2} m.", "v² = v₀² − 2·a·d with final speed 0: d = v₀² / (2·a) = {v}² / (2·{=au:2}) = {=d:2} m.", "v² = v₀² − 2·a·d mit Endgeschwindigkeit 0: d = v₀² / (2·a) = {v}² / (2·{=au:2}) = {=d:2} m.") },
+        { kind: "number", points: 2, unit: "m/s²", answer: "ad", decimals: 2,
+          text: L3("Cisim durduktan sonra rampa boyunca geri kayıyor. Aşağı kayarken ivmesinin büyüklüğü kaç m/s²'dir?", "After stopping, the object slides back down the ramp. What is the magnitude of its acceleration while sliding down, in m/s²?", "Nach dem Stillstand rutscht der Körper die Rampe wieder hinab. Wie groß ist der Betrag seiner Beschleunigung beim Hinabrutschen, in m/s²?"),
+          solution: L3("Aşağı kayarken kinetik sürtünme yukarı yönlüdür: a = g·(sinθ − μₖ·cosθ) = 10·({=sn} − {mu}·{=cs}) = {=ad:2} m/s².", "Sliding down, kinetic friction points up the ramp: a = g·(sinθ − μₖ·cosθ) = 10·({=sn} − {mu}·{=cs}) = {=ad:2} m/s².", "Beim Hinabrutschen zeigt die Gleitreibung hangaufwärts: a = g·(sinθ − μ<sub>G</sub>·cosθ) = 10·({=sn} − {mu}·{=cs}) = {=ad:2} m/s².") },
+        { kind: "text",
+          text: L3("Cisim en üst noktada bir an durduktan sonra neden orada kalmayıp geri kayar? Kuvvetleri sayısal olarak karşılaştırarak açıklayınız.", "Why does the object not stay at the highest point after stopping there for an instant, but slide back? Explain by comparing the forces numerically.", "Warum bleibt der Körper am höchsten Punkt nach dem kurzen Stillstand nicht liegen, sondern rutscht zurück? Begründe durch einen Zahlenvergleich der Kräfte."),
+          model: L3("Durduğu anda cismi aşağı çeken ağırlık bileşeni m·g·sinθ = {=Wx:1} N'dir. Statik sürtünme en fazla μₛ·m·g·cosθ = {=fs:1} N olabilir. {=Wx:1} N > {=fs:1} N olduğundan statik sürtünme cismi tutamaz ve cisim geri kayar (μₛ = {ms} < tanθ).",
+            "At the instant it stops, the component of the weight pulling it down the ramp is m·g·sinθ = {=Wx:1} N. Static friction can be at most μₛ·m·g·cosθ = {=fs:1} N. Since {=Wx:1} N > {=fs:1} N, static friction cannot hold the object and it slides back (μₛ = {ms} < tanθ).",
+            "Im Moment des Stillstands zieht die Hangabtriebskraft m·g·sinθ = {=Wx:1} N den Körper hinab. Die Haftreibung kann höchstens μ<sub>H</sub>·m·g·cosθ = {=fs:1} N betragen. Da {=Wx:1} N > {=fs:1} N, kann die Haftreibung den Körper nicht halten, und er rutscht zurück (μ<sub>H</sub> = {ms} < tanθ)."),
+          rubric: [
+            { points: 1, text: L3("Ağırlığın rampa bileşenini doğru hesaplar.", "Calculates the component of the weight along the ramp correctly.", "Berechnet die Hangabtriebskraft richtig.") },
+            { points: 1, text: L3("En büyük statik sürtünmeyi μₛ·N ile hesaplar.", "Calculates the maximum static friction as μₛ·N.", "Berechnet die maximale Haftreibung mit μ<sub>H</sub>·F<sub>N</sub>.") },
+            { points: 1, text: L3("İkisini karşılaştırıp geri kayma sonucuna varır.", "Compares the two and concludes that it slides back.", "Vergleicht beide und folgert, dass er zurückrutscht.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 depo: koli eğimli yükleme rampasında yukarı doğru itilip bırakılıyor
+          vars: { m: { values: [4, 5, 8, 10] }, v: { values: [4, 5, 6, 8] }, mu: { values: [0.25, 0.5] }, ms: { values: [0.6] }, al: { values: [37] }, sn: "0.6", cs: "0.8",
+            au: "10 * (sn + mu * cs)", d: "v^2 / (2 * au)", ad: "10 * (sn - mu * cs)", Wx: "m * 10 * sn", fs: "ms * m * 10 * cs" },
+          where: [yarimDegil("d", 2)],
+          figure: (v, f) => {
+            const s = f.svg(340, 196), R = rampa(f, 30, 180, 250, 37);
+            s.add(R.g, f.rect(230, 30, 100, 10, "obj"), R.blok(60, 100, 30), f.arrow(...R.P(80, 42), ...R.P(140, 42), "acc", 8), lg(f, ...R.P(112, 60), "v₀ = " + f.$("v") + " m/s", "end", "b"));
+            s.add(lg(f, 14, 16, "m = " + f.$("m") + " kg,  μₖ = " + f.$("mu") + ",  μₛ = " + f.$("ms")), lg(f, 280, 54, FC(f, "yükleme yeri", "loading bay", "Ladefläche"), "middle"));
+            return s;
+          },
+          text: X((w) => w("Bir depo çalışanı, kütlesi {m} kg olan bir koliyi eğim açısı 37° olan yükleme rampasının alt ucunda rampa boyunca yukarı doğru v₀ = {v} m/s hızla iterek bırakıyor. Koli ile rampa arasında kinetik sürtünme katsayısı {mu}, statik sürtünme katsayısı {ms} olarak veriliyor; koli rampanın üst ucuna ulaşmadan duruyor (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8).",
+            "A warehouse worker pushes a {m} kg box up a loading ramp inclined at 37° and releases it at the bottom with speed v₀ = {v} m/s along the ramp. The coefficient of kinetic friction between box and ramp is {mu} and the coefficient of static friction is {ms}; the box stops before reaching the top of the ramp (g = 10 m/s²; sin 37° = 0.6; cos 37° = 0.8).",
+            "Ein Lagerarbeiter stößt einen Karton von {m} kg am unteren Ende einer um 37° geneigten Laderampe an und lässt ihn mit v₀ = {v} m/s rampenaufwärts los. Die Gleitreibungszahl zwischen Karton und Rampe beträgt {mu}, die Haftreibungszahl {ms}; der Karton bleibt vor dem oberen Ende stehen (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8).")),
+        },
+        { // k2 kayakçı: düzlükten gelip karlı yokuşa hızla giriyor, kayaklarla yukarı kayıyor
+          vars: { m: { values: [60, 70, 80] }, v: { values: [8, 10, 12] }, mu: { values: [0.05, 0.1] }, ms: { values: [0.15] }, al: { values: [37] }, sn: "0.6", cs: "0.8",
+            au: "10 * (sn + mu * cs)", d: "v^2 / (2 * au)", ad: "10 * (sn - mu * cs)", Wx: "m * 10 * sn", fs: "ms * m * 10 * cs" },
+          where: [yarimDegil("d", 2)],
+          figure: (v, f) => {
+            const s = f.svg(340, 196), R = rampa(f, 110, 180, 230, 37), [xs, ys] = R.P(40, 0);
+            s.add(f.line(14, 180, 110, 180), R.g, f.line(...R.P(22, 3), ...R.P(62, 3), "ln thick"), f.kisi(xs, ys - 4, 44, 1), f.arrow(...R.P(70, 26), ...R.P(124, 26), "acc", 8));
+            s.add(lg(f, ...R.P(100, 46), "v₀ = " + f.$("v") + " m/s", "end", "b"), lg(f, 14, 16, "m = " + f.$("m") + " kg,  μₖ = " + f.$("mu") + ",  μₛ = " + f.$("ms")), lg(f, 20, 166, FC(f, "kar", "snow", "Schnee")));
+            return s;
+          },
+          text: X((w) => w("Düz bir pistten gelen ve kütlesi donanımıyla birlikte {m} kg olan bir kayakçı, eğim açısı 37° olan karlı bir yokuşun eteğine v₀ = {v} m/s hızla giriyor ve batonlarını kullanmadan yokuş yukarı kayıyor. Kayaklar ile kar arasında kinetik sürtünme katsayısı {mu}, statik sürtünme katsayısı {ms} olarak veriliyor (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8).",
+            "A skier of total mass {m} kg (with equipment), coming from a level run, enters the foot of a snowy slope inclined at 37° with speed v₀ = {v} m/s and glides up the slope without using the poles. The coefficient of kinetic friction between skis and snow is {mu} and the coefficient of static friction is {ms} (g = 10 m/s²; sin 37° = 0.6; cos 37° = 0.8).",
+            "Ein Skifahrer mit Ausrüstung (zusammen {m} kg) kommt von einer ebenen Piste, fährt mit v₀ = {v} m/s in den Fuß eines um 37° geneigten Schneehangs und gleitet ohne Stockeinsatz hangaufwärts. Die Gleitreibungszahl zwischen Skiern und Schnee beträgt {mu}, die Haftreibungszahl {ms} (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8).")),
+        },
+        { // k3 laboratuvar: 53° eğimli tahta düzlemde fırlatılan küçük tahta blok
+          vars: { m: { values: [0.2, 0.5, 1] }, v: { values: [2, 3, 4, 5] }, mu: { values: [0.25, 0.5] }, ms: { values: [0.7] }, al: { values: [53] }, sn: "0.8", cs: "0.6",
+            au: "10 * (sn + mu * cs)", d: "v^2 / (2 * au)", ad: "10 * (sn - mu * cs)", Wx: "m * 10 * sn", fs: "ms * m * 10 * cs" },
+          where: [yarimDegil("d", 2), "d >= 0.1"],
+          figure: (v, f) => {
+            const s = f.svg(340, 196), R = rampa(f, 60, 176, 180, 53);
+            s.add(R.g, f.line(60, 176, 60 + 0.6 * 180, 176 - 0.8 * 180, "ln thick"), R.blok(30, 58, 18), f.arrow(...R.P(48, 30), ...R.P(96, 30), "acc", 8));
+            s.add(lg(f, ...R.P(70, 50), "v₀ = " + f.$("v") + " m/s", "end", "b"), lg(f, 14, 16, "m = " + f.$("m") + " kg,  μₖ = " + f.$("mu") + ",  μₛ = " + f.$("ms")), lg(f, 184, 150, FC(f, "tahta eğik düzlem", "wooden incline", "Holzebene"), "start"));
+            return s;
+          },
+          text: X((w) => w("Bir fizik laboratuvarında eğim açısı 53° olarak ayarlanmış tahta bir eğik düzlemin alt ucundaki {m} kg kütleli küçük tahta blok, düzlem boyunca yukarı doğru v₀ = {v} m/s hızla fırlatılıyor. Blok ile düzlem arasında kinetik sürtünme katsayısı {mu}, statik sürtünme katsayısı {ms} olarak veriliyor (g = 10 m/s²; sin53° = 0,8; cos53° = 0,6).",
+            "In a physics lab, a small wooden block of mass {m} kg at the bottom of a wooden incline set to 53° is launched up the incline with speed v₀ = {v} m/s. The coefficient of kinetic friction between block and incline is {mu} and the coefficient of static friction is {ms} (g = 10 m/s²; sin 53° = 0.8; cos 53° = 0.6).",
+            "In einem Physiklabor wird ein kleiner Holzblock der Masse {m} kg am unteren Ende einer auf 53° eingestellten Holzebene mit v₀ = {v} m/s die Ebene hinaufgestoßen. Die Gleitreibungszahl zwischen Block und Ebene beträgt {mu}, die Haftreibungszahl {ms} (g = 10 m/s²; sin 53° = 0,8; cos 53° = 0,6).")),
+        },
+        { // k4 oyun parkı: kaydırağın alt ucundan yukarı doğru kayarak tırmanmaya çalışan çocuk
+          vars: { m: { values: [20, 25, 30] }, v: { values: [3, 4, 5] }, mu: { values: [0.25, 0.3] }, ms: { values: [0.4] }, al: { values: [37] }, sn: "0.6", cs: "0.8",
+            au: "10 * (sn + mu * cs)", d: "v^2 / (2 * au)", ad: "10 * (sn - mu * cs)", Wx: "m * 10 * sn", fs: "ms * m * 10 * cs" },
+          where: [yarimDegil("d", 2)],
+          figure: (v, f) => {
+            const s = f.svg(340, 196), R = rampa(f, 40, 176, 210, 37), [xc, yc] = R.P(40, 0), xt = 40 + 0.8 * 210, yt = 176 - 0.6 * 210;
+            s.add(f.zemin("plain", 14, 326, 176), R.g, f.line(xt, yt, xt + 60, yt), f.line(xt + 60, yt, xt + 60, 176));
+            for (let i = 1; i <= 4; i++) s.add(f.line(xt + 46, yt + i * 23, xt + 74, yt + i * 23));
+            s.add(f.kisi(xc, yc - 4, 36, 1), f.arrow(...R.P(66, 26), ...R.P(118, 26), "acc", 8), lg(f, ...R.P(96, 46), "v₀ = " + f.$("v") + " m/s", "end", "b"));
+            s.add(lg(f, 14, 16, "m = " + f.$("m") + " kg,  μₖ = " + f.$("mu") + ",  μₛ = " + f.$("ms")));
+            return s;
+          },
+          text: X((w) => w("Bir oyun parkında kütlesi {m} kg olan bir çocuk, eğim açısı 37° olan plastik kaydırağın alt ucundan koşarak gelip kaydırak boyunca yukarı doğru v₀ = {v} m/s hızla kaymaya başlıyor (tutunmuyor ve itmiyor). Çocuğun giysisi ile kaydırak arasında kinetik sürtünme katsayısı {mu}, statik sürtünme katsayısı {ms} olarak veriliyor (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8).",
+            "In a playground, a child of mass {m} kg runs to the bottom of a plastic slide inclined at 37° and starts sliding up along it with speed v₀ = {v} m/s (without holding on or pushing). The coefficient of kinetic friction between the child's clothes and the slide is {mu} and the coefficient of static friction is {ms} (g = 10 m/s²; sin 37° = 0.6; cos 37° = 0.8).",
+            "Auf einem Spielplatz läuft ein Kind der Masse {m} kg zum unteren Ende einer um 37° geneigten Kunststoffrutsche und beginnt, mit v₀ = {v} m/s auf ihr hinaufzurutschen (ohne sich festzuhalten oder abzustoßen). Die Gleitreibungszahl zwischen Kleidung und Rutsche beträgt {mu}, die Haftreibungszahl {ms} (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8).")),
+        },
+        { // k5 buzhane: buz kalıbı ıslak metal rampada yukarı itilip bırakılıyor
+          vars: { m: { values: [10, 20, 25] }, v: { values: [3, 4, 5, 6] }, mu: { values: [0.1] }, ms: { values: [0.15] }, al: { values: [37] }, sn: "0.6", cs: "0.8",
+            au: "10 * (sn + mu * cs)", d: "v^2 / (2 * au)", ad: "10 * (sn - mu * cs)", Wx: "m * 10 * sn", fs: "ms * m * 10 * cs" },
+          where: [yarimDegil("d", 2)],
+          figure: (v, f) => {
+            const s = f.svg(340, 196), R = rampa(f, 30, 180, 270, 37);
+            s.add(R.g, f.line(30, 180, 30 + 0.8 * 270, 180 - 0.6 * 270, "ln thick"), R.blok(50, 96, 26, "liq"), R.blok(50, 96, 26, "ln"), f.arrow(...R.P(76, 40), ...R.P(132, 40), "acc", 8));
+            s.add(lg(f, ...R.P(104, 58), "v₀ = " + f.$("v") + " m/s", "end", "b"), lg(f, 14, 16, "m = " + f.$("m") + " kg,  μₖ = " + f.$("mu") + ",  μₛ = " + f.$("ms")), lg(f, 130, 166, FC(f, "metal rampa", "metal ramp", "Metallrampe"), "start"));
+            return s;
+          },
+          text: X((w) => w("Bir buzhanede {m} kg kütleli bir buz kalıbı, eğim açısı 37° olan ıslak metal rampanın alt ucunda rampa boyunca yukarı doğru v₀ = {v} m/s hızla itilip bırakılıyor. Buz kalıbı ile rampa arasında kinetik sürtünme katsayısı {mu}, statik sürtünme katsayısı {ms} olarak veriliyor; kalıp rampanın üst ucuna ulaşmadan duruyor (g = 10 m/s²; sin37° = 0,6; cos37° = 0,8).",
+            "In an ice house, a {m} kg block of ice is pushed up a wet metal ramp inclined at 37° and released at the bottom with speed v₀ = {v} m/s along the ramp. The coefficient of kinetic friction between ice and ramp is {mu} and the coefficient of static friction is {ms}; the block stops before reaching the top (g = 10 m/s²; sin 37° = 0.6; cos 37° = 0.8).",
+            "In einem Eislager wird ein Eisblock von {m} kg am unteren Ende einer nassen, um 37° geneigten Metallrampe angestoßen und mit v₀ = {v} m/s rampenaufwärts losgelassen. Die Gleitreibungszahl zwischen Eis und Rampe beträgt {mu}, die Haftreibungszahl {ms}; der Block bleibt vor dem oberen Ende stehen (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8).")),
         },
       ],
     });

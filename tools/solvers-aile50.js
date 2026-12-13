@@ -104,4 +104,13 @@ const temas = (s) => {
 };
 S["yazili-kuvvet-temas-itme"] = { parts: { 0: (s) => temas(s).a, 1: (s) => temas(s).N } };
 
+// rampada yukarı kayma: açı 3-4-5 üçgeninden; ivmeler kuvvet toplamından, durma yolu küçük zaman adımlarıyla benzetilir.
+const rampaK = (s) => { const th = s.al === 37 ? Math.atan(0.75) : Math.atan(4 / 3), m = s.m, W = m * G * Math.sin(th), N = m * G * Math.cos(th);
+  return { yukari: (W + s.mu * N) / m, asagi: (W - s.mu * N) / m }; };
+S["yazili-kuvvet-rampa-yukari-kayma"] = { parts: {
+  0: (s) => rampaK(s).yukari,
+  1: (s) => { const a = rampaK(s).yukari, h = 1e-5; let v = s.v, x = 0; while (v > 0) { const vn = Math.max(0, v - a * h); const dt = (v - vn) / a; x += (v + vn) / 2 * dt; v = vn; } return x; },
+  2: (s) => rampaK(s).asagi,
+} };
+
 module.exports = S;
