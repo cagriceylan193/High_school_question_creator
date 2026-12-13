@@ -1054,6 +1054,45 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  // --- aile39-12 (#74) ---
+  "fiz12-atom-iyonlasma-kolay": 12,  // FİZ.12.4.7 modern atom teorisi (enerji düzeyleri, iyonlaşma)
+  "fiz12-atom-standart-model-kolay": 12,  // FİZ.12.4.6 standart model (kuark bileşimi, yük)
+  "fiz12-atom-reaktor-guc-kolay": 12,  // FİZ.12.4.8 nükleer enerji (reaktör gücü)
+  "fiz12-atom-reaktor-yakit-zor": 12,  // FİZ.12.4.8 nükleer enerji (fisyon, yakıt tüketimi)
+  "fiz12-atom-fuzyon-kutle-zor": 12,  // FİZ.12.4.8 nükleer enerji (füzyon, kütle açığı)
+  "fiz12-atom-lazer-foton-zor": 12,  // FİZ.12.4.7 modern atom teorisi (geçiş enerjisi, foton sayısı)
+  "fiz12-modern-fotosel-akim-zor": 12,  // FİZ.12.4.3 fotoelektrik etkinin uygulamaları (fotosel akımı)
+  "fiz12-modern-gunes-paneli-zor": 12,  // FİZ.12.4.3 fotoelektrik etkinin uygulamaları (güneş paneli)
+  "fiz12-modern-led-bant-zor": 12,  // FİZ.12.4.4 yarı iletkenler (LED bant aralığı)
+  "fiz12-kutlecekim-yuzey-g-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-sabit-uydu-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-kutle-olcumu-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  // --- aile38-12 (#66) ---
+  "fiz12-dalga-young-sacak-acik": 12,  // FİZ.12.3.3 ışıkta girişim (Young deneyi, saçak aralığı)
+  "fiz12-dalga-su-girisim-acik": 12,  // FİZ.12.3.2 dairesel su dalgalarında girişim
+  "fiz12-dalga-tek-yarik-genislik-acik": 12,  // FİZ.12.3.4 ışıkta kırınım (tek yarık)
+  "fiz12-dalga-em-anten-orta": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (anten, c = λ·f)
+  "fiz12-dalga-radar-yanki-orta": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (radar yankısı)
+  "fiz12-dalga-mikrodalga-dugum-orta": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (mikrodalga fırın, duran dalga)
+  "fiz12-kutlecekim-yorunge-degistirme-zor": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-yukseklik-periyot-zor": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-gezegen-sarkac-zor": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-momentum-duvar-sekme-orta": 12,  // FİZ.12.1.3 itme ve momentum değişimi (duvardan sekme)
+  "fiz12-momentum-ft-grafik-orta": 12,  // FİZ.12.1.3 itme: F–t grafiğinin alanı
+  "fiz12-momentum-dik-yapisma-orta": 12,  // FİZ.12.1.4 momentumun korunumu (iki boyutta yapışma)
+  // --- aile37-12 (#62) ---
+  "fiz12-atom-bozunma-zinciri-acik": 0,  // radyoaktif bozunma Maarif 12. sınıfta yok (AYT)
+  "fiz12-atom-uyarilma-carpisma-acik": 12,  // FİZ.12.4.7 Modern atom teorisi (enerji düzeyleri, uyarılma)
+  "fiz12-modern-x-isini-tupu-acik": 0,  // X-ışını tüpü kesme dalga boyu Maarif'te yok (AYT)
+  "fiz12-modern-de-broglie-acik": 0,  // de Broglie Maarif'te yok (AYT)
+  "fiz12-bhh-yay-sistemi-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-sarkac-saat-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-tork-devrilme-siniri-acik": 12,  // FİZ.12.1.2 denge ve kütle merkezi (+ FİZ.12.1.1 tork)
+  "fiz12-tork-serbest-cubuk-acik": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  "fiz12-bhh-yay-olcum-kolay": 0,  // BHH Maarif'te yok (AYT); yay sabiti ölçümü FİZ.12.2.1
+  "fiz12-bhh-grafik-okuma-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-modern-compton-kolay": 0,  // Compton saçılması Maarif'te yok (AYT)
+  "fiz12-modern-foton-momentum-kolay": 0,  // foton momentumu Maarif'te yok (AYT; foton kavramı FİZ.12.4.2)
   // --- questions/fizik-kuvvet-aile42.js (iskelet) ---
   "fiz11-kuvvet-ayrilma-sonrasi-zor": 11,  // FİZ.11.1.5 Newton'un hareket yasaları, bağlı cisimlerin ayrılma sonrası hareketi
   // --- questions/fizik-kuvvet9-aile42.js (iskelet) ---
