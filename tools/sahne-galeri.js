@@ -91,6 +91,9 @@ const ORNEK = [
   ["suDalgaLegeni", "Dalga", 340, 170, `f.suDalgaLegeni({ x: 20, y: 34, w: 300, h: 110, xb: 170, lam1: 30, lam2: 16, et1: "derin", et2: "sığ", lamEt1: "λ₁", lamEt2: "λ₂", ok: true })`],
   ["suDalgaLegeni", "Dalga", 340, 170, `f.suDalgaLegeni({ x: 20, y: 20, w: 300, h: 130, xb: 170, lam1: 34, lam2: 20, aci1: 35, et1: "derin", et2: "sığ", normal: true, ok: true, adAci1: "θ₁", adAci2: "θ₂" })`],
   ["girisimKaynak", "Dalga", 340, 220, `f.girisimKaynak({ x: 10, y: 10, w: 320, h: 200, s1: [130, 30], s2: [210, 30], lam: 26, n: 5, cizgi: true, ad1: "S₁", ad2: "S₂", P: [190, 150, "P"] })`],
+  ["kirinimDuzenek", "Dalga", 340, 200, `f.kirinimDuzenek({ x2: 326, yc: 100, xk: 40, kaynak: "lazer", kaynakEt: "λ = 520 nm", xb: 150, engel: "ag", ny: 70, dPx: 6, engelEt: "N = 200 çizgi/mm", engelEtAlt: true, isinlar: [{ aci: 30, et: "n = 1", cift: true }], aciEt: "θ", merkez: true, perde: 318 })`],
+  ["yansimaAgi", "Dalga", 340, 200, `f.yansimaAgi({ x1: 30, x2: 310, y0: 160, xc: 170, ytop: 26, dPx: 8, yuzeyEt: "CD yüzeyi", lazerEt: "λ = 532 nm", dEt: "d = 1,6 µm", isinlar: [{ aci: 40, et: "n = 1", cift: true }], aciEt: "θ" })`],
+  ["ciftKaynakSahne", "Dalga", 340, 200, `f.ciftKaynakSahne({ x: 10, y: 8, w: 320, h: 152, ys: 112, dPx: 200, lamPx: 30, n: 6, tur: "su", su: true, ad1: "S_1", ad2: "S_2", dEt: "d = 7 cm", altEt: "λ = 2,5 cm" })`],
   // Enerji ve atış
   ["kaykayYolu", "Enerji ve atış", 340, 190, `f.kaykayYolu({ x0: 20, x1: 320, yb: 150, h: 110, profil: "vadi", nesne: [{ x: 60, tur: "top", et: "A" }, { x: 170, tur: "top", et: "B" }], seviye: [{ y: 40, x1: 20, x2: 60 }, { y: 150, x1: 20, x2: 60 }], olcu: [{ x: 36, y1: 40, y2: 150, et: "h" }] })`],
   ["kaykayYolu", "Enerji ve atış", 340, 190, `f.kaykayYolu({ x0: 20, x1: 320, yb: 150, h: 100, profil: "rampa", rw: 150, nesne: [{ x: 50, tur: "kaykay", et: "m" }], olcu: [{ x: 30, y1: 50, y2: 150, et: "h = 5 m" }] })`],
