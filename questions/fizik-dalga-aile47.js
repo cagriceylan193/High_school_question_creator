@@ -194,4 +194,154 @@
       ],
     });
   }
+  // ---------- yazili-dalga-atma-yansima-iletim (zor) ----------
+  {
+    const { FC, L3 } = QB.ORTAK;
+    // ip/yay parçası: x1→x2, y denge çizgisi; atmalar [{x, A, s}] Gauss biçimli
+    const ip = (f, x1, x2, y, cls, atm = []) => {
+      const p = [];
+      for (let x = x1; x <= x2 + 0.01; x += 2) { let d = 0; for (const a of atm) d += a.A * Math.exp(-(((x - a.x) / (a.s || 12)) ** 2)); p.push([x, y - d]); }
+      return f.polyline(p, cls);
+    };
+    const et = (f, x, y, s, o = {}) => f.text(x, y, s, Object.assign({ halo: true, size: 11 }, o));
+    const ok = (f, x, y, yon) => f.arrow(x - yon * 13, y, x + yon * 13, y, "acc", 7);
+    // k1/k2: iki farklı ip/yay eklemi (sol ortamda atma), sağ uç uzakta direğe bağlı
+    function eklemFig(f, v, ad1, ad2, kal1, kal2) {
+      const W = 340, y = 104, xh = 46, xe = 46 + 170, sc = 150 / v.d, xp = xe - v.d * sc;
+      const s = f.svg(W, 190);
+      s.add(f.kisi(xh - 16, y + 44, 64, 1), ip(f, xh, xe, y, kal1 ? "ln thick" : "ln", [{ x: xp + 4, A: 22, s: 10 }]), ip(f, xe, W - 22, y, kal2 ? "ln thick" : "ln"));
+      s.add(f.rect(W - 22, y - 40, 8, 84, "obj"), f.dot(xe, y, 4), ok(f, xp + 4, y - 40, 1));
+      s.add(et(f, (xh + xe) / 2 + 10, y + 22, ad1 + ": v₁ = " + f.n(v.v1) + " m/s"), et(f, W - 32, y - 18, ad2 + ": v₂ = " + f.n(v.v2) + " m/s", { a: "end" }));
+      s.add(et(f, xe, y + 40, FC(f, "eklem", "joint", "Verbindung"), { cls: "mut" }), f.dimH(xp + 4, xe, y + 58, "d = " + f.n(v.d) + " m", true, true));
+      return s;
+    }
+    function sabitFig(f, v) { // k3: duvara bağlı ip, ilk atma
+      const W = 340, y = 100, xh = 46, xw = 312, sc = (xw - xh) / v.L;
+      const s = f.svg(W, 176);
+      s.add(f.kisi(xh - 16, y + 44, 64, 1), ip(f, xh, xw, y, "ln thick", [{ x: xh + 26, A: 22, s: 10 }]), f.rect(xw, y - 50, 14, 100, "obj"), f.duvar(xw, y - 50, y + 50, 1));
+      s.add(ok(f, xh + 26, y - 40, 1), et(f, (xh + xw) / 2 + 20, y - 18, "v = " + f.n(v.v1) + " m/s"), et(f, xw - 4, y - 62, FC(f, "duvar", "wall", "Wand"), { cls: "mut", a: "end" }));
+      s.add(f.dimH(xh, xw, y + 58, "L = " + f.n(v.L) + " m", true, true), et(f, 14, 14, FC(f, "2. atma: Δt = ", "2nd pulse: Δt = ", "2. Puls: Δt = ") + f.n(v.dt) + FC(f, " s sonra", " s later", " s später"), { a: "start" }));
+      void sc; return s;
+    }
+    function serbestFig(f, v) { // k4: düşey çubuktaki hafif halkaya bağlı ip
+      const W = 340, y = 96, xh = 46, xr = 306;
+      const s = f.svg(W, 176);
+      s.add(f.kisi(xh - 16, y + 44, 64, 1), ip(f, xh, xr, y, "ln thick", [{ x: xh + 26, A: 22, s: 10 }]));
+      s.add(f.line(xr + 4, y - 56, xr + 4, y + 62, "ln thick"), f.circle(xr + 4, y, 5, "obj"), f.ground(xr - 20, xr + 28, y + 62));
+      s.add(ok(f, xh + 26, y - 40, 1), et(f, (xh + xr) / 2 + 20, y - 18, "v = " + f.n(v.v1) + " m/s"), et(f, xr - 2, y - 66, FC(f, "halka", "ring", "Ring"), { cls: "mut", a: "end" }));
+      s.add(f.dimH(xh, xr + 4, y + 40, "L = " + f.n(v.L) + " m", true, true));
+      return s;
+    }
+    function agacFig(f, v) { // k5: ağaca bağlı halat, işaret s₀'da
+      const W = 340, y = 120, xh = 46, xt = 300, sc = 120 / v.s0, xi = xh + v.s0 * sc;
+      const s = f.svg(W, 204);
+      s.add(f.rect(xt, y - 70, 14, 110, "liq2"), f.line(xt, y - 70, xt, y + 40), f.line(xt + 14, y - 70, xt + 14, y + 40), f.circle(xt + 7, y - 86, 26, "liq"), f.ground(14, W - 14, y + 40));
+      s.add(f.kisi(xh - 16, y + 40, 64, 1), ip(f, xh, xt, y, "ln thick", [{ x: xh + 24, A: 20, s: 10 }]), f.line(xi, y - 8, xi, y + 8, "ln thick"));
+      s.add(ok(f, xh + 24, y - 36, 1), et(f, xi, y - 18, FC(f, "işaret", "mark", "Markierung"), { cls: "mut" }), et(f, xt - 26, y - 92, FC(f, "ağaç", "tree", "Baum"), { cls: "mut", a: "end" }));
+      s.add(f.dimH(xh, xi, y + 22, "s₀ = " + f.n(v.s0) + " m", true, true), f.dimH(xh, xt, y - 58, "L = ?", false, true));
+      return s;
+    }
+
+    const opt = [L3("Düz (tepe olarak)", "Upright (as a crest)", "Aufrecht (als Berg)"), L3("Ters (çukur olarak)", "Inverted (as a trough)", "Umgekehrt (als Tal)")];
+    const sol1 = (tr, en, de) => ({ solution: L3(tr, en, de) });
+    QB.add({
+      id: "yazili-dalga-atma-yansima-iletim", subject: "fizik", topic: "dalga", grade: 10, level: 3,
+      aile: "dalga-atma-yansima", type: "yazili", skills: ["hesap", "gerekce"], outcome: "FİZ.10.4.4",
+      parts: [
+        { kind: "number", points: 2, unit: "s", answer: "A1", decimals: 2,
+          text: L3("Atma, elden çıktıktan kaç s sonra eklem noktasına ulaşır?", "How many seconds after leaving the hand does the pulse reach the joint?", "Wie viele Sekunden nach dem Verlassen der Hand erreicht der Puls die Verbindungsstelle?"),
+          partial: [{ points: 1, text: L3("t = d / v bağıntısını kullanır.", "Uses t = d / v.", "Verwendet t = d / v.") }],
+          solution: L3("t₁ = d / v₁ = {d} / {v1} = {A1:2} s", "t₁ = d / v₁ = {d} / {v1} = {A1:2} s", "t₁ = d / v₁ = {d} / {v1} = {A1:2} s") },
+        { kind: "number", points: 3, unit: "m", answer: "A2", decimals: 2,
+          text: L3("Atma gönderildikten t = {t} s sonra yansıyan atma ile iletilen atma arasındaki uzaklık kaç m'dir?", "What is the distance between the reflected and the transmitted pulse t = {t} s after the pulse was sent, in m?", "Wie groß ist t = {t} s nach dem Aussenden der Abstand zwischen dem reflektierten und dem durchgelassenen Puls, in m?"),
+          partial: [{ points: 1, text: L3("Eklemden sonra geçen süreyi t − t₁ olarak alır.", "Takes the time after the joint as t − t₁.", "Nimmt die Zeit nach der Verbindungsstelle als t − t₁.") }, { points: 1, text: L3("İki atmanın eklemden uzaklıklarını kendi ortamlarının süratleriyle bulur.", "Finds the distances of the two pulses from the joint using the speed of each medium.", "Bestimmt die Abstände der beiden Pulse von der Verbindungsstelle mit der Geschwindigkeit des jeweiligen Mediums.") }],
+          solution: L3("Eklemden sonra {=t - A1:2} s geçer. Yansıyan: v₁·{=t - A1:2} = {=v1*(t - A1):2} m geri; iletilen: v₂·{=t - A1:2} = {=v2*(t - A1):2} m ileri; aradaki uzaklık {A2:2} m",
+            "{=t - A1:2} s pass after the joint. Reflected: v₁·{=t - A1:2} = {=v1*(t - A1):2} m back; transmitted: v₂·{=t - A1:2} = {=v2*(t - A1):2} m on; distance between them {A2:2} m",
+            "Nach der Verbindungsstelle vergehen {=t - A1:2} s. Reflektiert: v₁·{=t - A1:2} = {=v1*(t - A1):2} m zurück; durchgelassen: v₂·{=t - A1:2} = {=v2*(t - A1):2} m weiter; Abstand {A2:2} m") },
+        { kind: "select", points: 2, answer: "R", options: opt,
+          text: L3("Yansıyan atma, gelen atmaya göre nasıldır?", "How is the reflected pulse compared with the incoming pulse?", "Wie ist der reflektierte Puls im Vergleich zum einlaufenden Puls?"),
+          solution: L3("{if:R == 2|Atma sabit uca ya da daha yavaş ilerlediği (ağır) ortama geldiği için ters yansır.|Atma serbest uca ya da daha hızlı ilerlediği (hafif) ortama geldiği için düz yansır.}", "{if:R == 2|The pulse meets a fixed end or a medium in which it travels more slowly (heavier), so it is reflected inverted.|The pulse meets a free end or a medium in which it travels faster (lighter), so it is reflected upright.}", "{if:R == 2|Der Puls trifft auf ein festes Ende oder ein Medium, in dem er langsamer läuft (schwerer), deshalb wird er umgekehrt reflektiert.|Der Puls trifft auf ein freies Ende oder ein Medium, in dem er schneller läuft (leichter), deshalb wird er aufrecht reflektiert.}") },
+        { kind: "text", points: 4,
+          text: L3("Bir arkadaşınız “Bir atma yansıdığında her zaman ters döner ve yansıma sırasında sürati de değişir.” diyor. Bu görüşü bu sorudaki duruma göre değerlendiriniz.", "A classmate says: “When a pulse is reflected it is always inverted, and its speed also changes on reflection.” Evaluate this view for the situation in this problem.", "Ein Mitschüler sagt: „Wenn ein Puls reflektiert wird, kehrt er sich immer um, und bei der Reflexion ändert sich auch seine Geschwindigkeit.“ Beurteile diese Aussage für die Situation in dieser Aufgabe."),
+          model: L3("Görüşe katılmam. Yansıyan atmanın ters dönüp dönmemesi, atmanın geldiği ucun ya da ortamın özelliğine bağlıdır: sabit uca ya da atmanın daha yavaş ilerlediği ortama gelen atma ters, serbest uca ya da daha hızlı ilerlediği ortama gelen atma düz yansır. Bu soruda yansıyan atma {if:R == 2|terstir|düzdür}. Sürat yansımayla değişmez; sürati ipin ya da yayın türü ve gerginliği (ortam) belirler. Yansıyan atma geldiği ortamda yine {v1} m/s ile ilerler.",
+            "I disagree. Whether the reflected pulse is inverted depends on the end or medium it meets: a pulse meeting a fixed end or a medium in which it travels more slowly is reflected inverted; one meeting a free end or a medium in which it travels faster is reflected upright. In this problem the reflected pulse is {if:R == 2|inverted|upright}. Reflection does not change the speed; the speed is set by the type and tension of the rope or spring (the medium). The reflected pulse still travels at {v1} m/s in its own medium.",
+            "Ich stimme nicht zu. Ob der reflektierte Puls umgekehrt ist, hängt vom Ende oder Medium ab, auf das er trifft: Trifft er auf ein festes Ende oder ein Medium, in dem er langsamer läuft, wird er umgekehrt reflektiert; an einem freien Ende oder in einem Medium, in dem er schneller läuft, aufrecht. In dieser Aufgabe ist der reflektierte Puls {if:R == 2|umgekehrt|aufrecht}. Die Reflexion ändert die Geschwindigkeit nicht; sie wird von Art und Spannung des Seils oder der Feder (dem Medium) bestimmt. Der reflektierte Puls läuft in seinem Medium weiterhin mit {v1} m/s."),
+          rubric: [
+            { points: 1, text: L3("Her yansımada ters dönme olmadığını belirtir.", "States that a pulse is not inverted on every reflection.", "Gibt an, dass ein Puls nicht bei jeder Reflexion umgekehrt wird.") },
+            { points: 1, text: L3("Ters/düz yansıma koşulunu bu sorudaki uca ya da ortama uygular.", "Applies the condition for inverted/upright reflection to the end or medium in this problem.", "Wendet die Bedingung für umgekehrte/aufrechte Reflexion auf das Ende bzw. Medium dieser Aufgabe an.") },
+            { points: 2, text: L3("Süratin ortama bağlı olduğunu ve yansımayla değişmediğini söyler.", "Says that the speed depends on the medium and does not change on reflection.", "Sagt, dass die Geschwindigkeit vom Medium abhängt und sich bei der Reflexion nicht ändert.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 ince (hafif) yay → kalın (ağır) yay: iletilen yavaş, yansıyan ters
+          vars: { d: { values: [1.2, 1.5, 1.8] }, v1: { values: [2.4, 3] }, v2: { values: [1.2, 1.5, 1.8] }, t: { values: [0.8, 1, 1.2] },
+            R: "2", A1: "d / v1", A2: "(v1 + v2) * (t - d / v1)" },
+          where: ["v2 <= 0.7 * v1", "t >= d / v1 + 0.15", "v1 * (t - d / v1) <= d - 0.1"],
+          figure: (v, f) => eklemFig(f, v, FC(f, "ince yay", "thin spring", "dünne Feder"), FC(f, "kalın yay", "thick spring", "dicke Feder"), false, true),
+          text: L3("Yatay bir masa üzerinde ince bir yay, kalın ve daha ağır bir yaya eklenmiştir; kalın yayın öbür ucu uzaktaki bir direğe bağlıdır. Bir öğrenci ince yayın ucundan tek bir atma gönderiyor. Atma ince yayda v₁ = {v1} m/s, kalın yayda v₂ = {v2} m/s süratle ilerliyor. Atmanın merkezi başlangıçta eklemden d = {d} m uzaktadır. Atma ekleme ulaşınca bir kısmı yansıyor, bir kısmı kalın yaya geçiyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "On a horizontal table a thin spring is joined to a thicker, heavier spring; the far end of the thick spring is tied to a distant post. A student sends a single pulse from the end of the thin spring. The pulse travels at v₁ = {v1} m/s on the thin spring and at v₂ = {v2} m/s on the thick spring. At the start the centre of the pulse is d = {d} m from the joint. When the pulse reaches the joint, part of it is reflected and part passes into the thick spring. Answer the following questions.",
+            "Auf einem waagerechten Tisch ist eine dünne Feder mit einer dickeren, schwereren Feder verbunden; das andere Ende der dicken Feder ist an einem entfernten Pfosten befestigt. Ein Schüler sendet vom Ende der dünnen Feder einen einzelnen Puls. Der Puls läuft auf der dünnen Feder mit v₁ = {v1} m/s, auf der dicken mit v₂ = {v2} m/s. Zu Beginn ist die Mitte des Pulses d = {d} m von der Verbindungsstelle entfernt. An der Verbindungsstelle wird ein Teil reflektiert, ein Teil läuft in die dicke Feder weiter. Beantworte die folgenden Fragen."),
+        },
+        { // k2 kalın halat → ince ip: iletilen hızlı, yansıyan düz
+          vars: { d: { values: [3, 4, 5] }, v1: { values: [4, 5] }, v2: { values: [8, 10, 12] }, t: { values: [1.2, 1.5, 1.8] }, L2: { values: [8, 10] },
+            R: "1", A1: "d / v1", A2: "(v1 + v2) * (t - d / v1)" },
+          where: ["t >= d / v1 + 0.15", "v1 * (t - d / v1) <= d - 0.2", "v2 * (t - d / v1) <= L2 - 0.5"],
+          figure: (v, f) => eklemFig(f, v, FC(f, "halat", "rope", "Tau"), FC(f, "ince ip", "thin cord", "dünne Schnur"), true, false),
+          text: L3("Spor salonunda kalın ve ağır bir halatın ucuna {L2} m uzunluğunda ince, hafif bir ip eklenmiş; ipin öbür ucu bir direğe bağlanmıştır. Bir sporcu halatın ucunu bir kez sallayarak tek bir atma oluşturuyor. Atma halatta v₁ = {v1} m/s, ince ipte v₂ = {v2} m/s süratle ilerliyor; atmanın merkezi başlangıçta eklemden d = {d} m uzaktadır. Atma ekleme ulaşınca bir kısmı yansıyor, bir kısmı ince ipe geçiyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "In a gym a thin, light cord {L2} m long is joined to the end of a thick, heavy rope; the other end of the cord is tied to a post. An athlete shakes the end of the rope once and makes a single pulse. The pulse travels at v₁ = {v1} m/s on the rope and at v₂ = {v2} m/s on the thin cord; at the start the centre of the pulse is d = {d} m from the joint. When the pulse reaches the joint, part of it is reflected and part passes into the cord. Answer the following questions.",
+            "In einer Sporthalle ist an das Ende eines dicken, schweren Taus eine {L2} m lange dünne, leichte Schnur geknüpft; das andere Ende der Schnur ist an einem Pfosten befestigt. Ein Sportler schwingt das Tauende einmal und erzeugt einen einzelnen Puls. Der Puls läuft im Tau mit v₁ = {v1} m/s, in der Schnur mit v₂ = {v2} m/s; zu Beginn ist seine Mitte d = {d} m von der Verbindungsstelle entfernt. An der Verbindungsstelle wird ein Teil reflektiert, ein Teil läuft in die Schnur weiter. Beantworte die folgenden Fragen."),
+        },
+        { // k3 duvara bağlı ip (sabit uç): yansıyan ters atma, Δt sonra gönderilen ikinci atmayla karşılaşır
+          vars: { L: { values: [4, 5, 6] }, v1: { values: [4, 5, 6] }, dt: { values: [0.5, 0.8, 1] },
+            R: "2", A1: "L / v1", A2: "L - v1 * dt / 2", d: "L" },
+          where: ["L - v1 * dt / 2 >= 0.8", "dt < 2 * L / v1"],
+          figure: (v, f) => sabitFig(f, v),
+          text: L3("Uzunluğu L = {L} m olan gergin bir ipin bir ucu duvara sıkıca bağlıdır. Bir öğrenci ipin öbür ucundan (elinden) bir atma gönderiyor; Δt = {dt} s sonra aynı yönde ikinci bir atma gönderiyor. Atmalar ipte v = {v1} m/s süratle ilerliyor. Birinci atma duvardan yansıyıp geri dönerken ikinci atmayla karşılaşıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "One end of a taut rope of length L = {L} m is tied firmly to a wall. A student sends a pulse from the other end (the hand); Δt = {dt} s later the student sends a second pulse in the same way. The pulses travel along the rope at v = {v1} m/s. On its way back after reflecting from the wall, the first pulse meets the second pulse. Answer the following questions.",
+            "Ein Ende eines gespannten, L = {L} m langen Seils ist fest an einer Wand befestigt. Ein Schüler sendet vom anderen Ende (der Hand) einen Puls; Δt = {dt} s später sendet er auf dieselbe Weise einen zweiten Puls. Die Pulse laufen mit v = {v1} m/s über das Seil. Auf dem Rückweg nach der Reflexion an der Wand trifft der erste Puls auf den zweiten. Beantworte die folgenden Fragen."),
+          parts: [
+            Object.assign({ text: L3("Birinci atma, elden çıktıktan kaç s sonra duvara ulaşır?", "How many seconds after leaving the hand does the first pulse reach the wall?", "Wie viele Sekunden nach dem Verlassen der Hand erreicht der erste Puls die Wand?") },
+              sol1("t₁ = L / v = {L} / {v1} = {A1:2} s", "t₁ = L / v = {L} / {v1} = {A1:2} s", "t₁ = L / v = {L} / {v1} = {A1:2} s")),
+            { text: L3("İki atma, öğrencinin elinden kaç m uzakta karşılaşır?", "How far from the student's hand do the two pulses meet, in m?", "In welchem Abstand von der Hand des Schülers treffen sich die beiden Pulse, in m?"),
+              partial: [{ points: 1, text: L3("Yansıyan atmanın konumunu 2L − v·t ile yazar.", "Writes the position of the reflected pulse as 2L − v·t.", "Schreibt den Ort des reflektierten Pulses als 2L − v·t.") }, { points: 1, text: L3("İkinci atmanın konumunu v·(t − Δt) ile yazıp eşitler.", "Writes the position of the second pulse as v·(t − Δt) and equates them.", "Schreibt den Ort des zweiten Pulses als v·(t − Δt) und setzt gleich.") }],
+              solution: L3("Elden uzaklık: yansıyan 2L − v·t, ikinci v·(t − Δt). Eşitlenirse t = (2L + v·Δt) / (2v) = {=(2*L + v1*dt)/(2*v1):2} s; x = v·(t − Δt) = L − v·Δt/2 = {A2:2} m", "Distance from the hand: reflected 2L − v·t, second v·(t − Δt). Equating gives t = (2L + v·Δt) / (2v) = {=(2*L + v1*dt)/(2*v1):2} s; x = v·(t − Δt) = L − v·Δt/2 = {A2:2} m", "Abstand von der Hand: reflektiert 2L − v·t, zweiter v·(t − Δt). Gleichsetzen ergibt t = (2L + v·Δt) / (2v) = {=(2*L + v1*dt)/(2*v1):2} s; x = v·(t − Δt) = L − v·Δt/2 = {A2:2} m") },
+            {}, {}],
+        },
+        { // k4 düşey çubuktaki hafif halkaya bağlı ip (serbest uç): yansıyan düz; t anında halkaya uzaklık
+          vars: { L: { values: [3, 4, 5] }, v1: { values: [2.5, 4, 5] }, t: { values: [1, 1.2, 1.5, 1.8] },
+            R: "1", A1: "L / v1", A2: "v1 * t - L", d: "L" },
+          where: ["v1 * t - L >= 0.4", "v1 * t <= 2 * L - 0.3"],
+          figure: (v, f) => serbestFig(f, v),
+          text: L3("Uzunluğu L = {L} m olan bir ipin bir ucu, düşey sürtünmesiz bir çubuk üzerinde serbestçe kayabilen hafif bir halkaya bağlıdır. Bir öğrenci ipin öbür ucundan tek bir atma gönderiyor; atma ipte v = {v1} m/s süratle ilerliyor. Atma halkaya ulaşınca halka çubuk üzerinde kayarak atmayı geri yansıtıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "One end of a rope of length L = {L} m is tied to a light ring that can slide freely on a vertical frictionless rod. A student sends a single pulse from the other end of the rope; it travels along the rope at v = {v1} m/s. When the pulse reaches the ring, the ring slides on the rod and the pulse is reflected back. Answer the following questions.",
+            "Ein Ende eines L = {L} m langen Seils ist an einem leichten Ring befestigt, der reibungsfrei an einer senkrechten Stange gleiten kann. Ein Schüler sendet vom anderen Ende einen einzelnen Puls, der mit v = {v1} m/s über das Seil läuft. Erreicht der Puls den Ring, gleitet der Ring an der Stange und der Puls wird zurückgeworfen. Beantworte die folgenden Fragen."),
+          parts: [
+            Object.assign({ text: L3("Atma, elden çıktıktan kaç s sonra halkaya ulaşır?", "How many seconds after leaving the hand does the pulse reach the ring?", "Wie viele Sekunden nach dem Verlassen der Hand erreicht der Puls den Ring?") },
+              sol1("t₁ = L / v = {L} / {v1} = {A1:2} s", "t₁ = L / v = {L} / {v1} = {A1:2} s", "t₁ = L / v = {L} / {v1} = {A1:2} s")),
+            { text: L3("Atma gönderildikten t = {t} s sonra yansıyan atmanın merkezi halkadan kaç m uzaktadır?", "t = {t} s after the pulse was sent, how far is the centre of the reflected pulse from the ring, in m?", "Wie weit ist t = {t} s nach dem Aussenden die Mitte des reflektierten Pulses vom Ring entfernt, in m?"),
+              partial: [{ points: 1, text: L3("Halkadan sonra geçen süreyi t − t₁ olarak alır.", "Takes the time after the ring as t − t₁.", "Nimmt die Zeit nach dem Ring als t − t₁.") }],
+              solution: L3("Yansımadan sonra {=t - A1:2} s geçer; atma aynı süratle döner: x = v·(t − t₁) = {v1}·{=t - A1:2} = {A2:2} m", "{=t - A1:2} s pass after the reflection; the pulse returns at the same speed: x = v·(t − t₁) = {v1}·{=t - A1:2} = {A2:2} m", "Nach der Reflexion vergehen {=t - A1:2} s; der Puls läuft gleich schnell zurück: x = v·(t − t₁) = {v1}·{=t - A1:2} = {A2:2} m") },
+            {}, {}],
+        },
+        { // k5 ağaca bağlı halat (sabit uç): sürat işaretten, yansıyan atmanın dönüş süresinden halat boyu (ters soru)
+          vars: { s0: { values: [2, 3] }, t0: { values: [0.4, 0.5, 0.6] }, Td: { values: [2, 2.4, 3] },
+            v1: "s0 / t0", R: "2", A1: "s0 / t0", A2: "s0 / t0 * Td / 2" },
+          where: ["s0 / t0 * Td / 2 >= 4", "s0 / t0 * Td / 2 <= 15"],
+          figure: (v, f) => agacFig(f, v),
+          text: L3("Bir bahçede bir ucu ağaca sıkıca bağlı uzun bir halat gergin tutuluyor. Bir çocuk halatın öbür ucundan tek bir atma gönderiyor. Atma, çocuğun elinden s₀ = {s0} m uzaktaki işarete {t0} s'de ulaşıyor. Ağaçtan yansıyan atma, çocuğun eline atma gönderildikten {Td} s sonra geri geliyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "In a garden a long rope is held taut with one end tied firmly to a tree. A child sends a single pulse from the other end. The pulse reaches a mark s₀ = {s0} m from the child's hand in {t0} s. The pulse reflected from the tree comes back to the child's hand {Td} s after it was sent. Answer the following questions.",
+            "In einem Garten wird ein langes Seil gespannt gehalten, dessen eines Ende fest an einem Baum befestigt ist. Ein Kind sendet vom anderen Ende einen einzelnen Puls. Der Puls erreicht eine Markierung s₀ = {s0} m von der Hand des Kindes in {t0} s. Der am Baum reflektierte Puls kommt {Td} s nach dem Aussenden wieder an der Hand des Kindes an. Beantworte die folgenden Fragen."),
+          parts: [
+            { text: L3("Atmanın halattaki sürati kaç m/s'dir?", "What is the speed of the pulse on the rope, in m/s?", "Wie groß ist die Geschwindigkeit des Pulses auf dem Seil, in m/s?"), unit: "m/s",
+              partial: [{ points: 1, text: L3("v = s₀ / t₀ bağıntısını kullanır.", "Uses v = s₀ / t₀.", "Verwendet v = s₀ / t₀.") }],
+              solution: L3("v = s₀ / t₀ = {s0} / {t0} = {A1:2} m/s", "v = s₀ / t₀ = {s0} / {t0} = {A1:2} m/s", "v = s₀ / t₀ = {s0} / {t0} = {A1:2} m/s") },
+            { text: L3("Halatın uzunluğu (çocuğun elinden ağaca uzaklık) kaç m'dir?", "What is the length of the rope (the distance from the child's hand to the tree), in m?", "Wie lang ist das Seil (Abstand von der Hand des Kindes bis zum Baum), in m?"),
+              partial: [{ points: 1, text: L3("Atmanın dönüşte 2L yol aldığını kullanır.", "Uses the fact that the pulse travels 2L there and back.", "Nutzt, dass der Puls hin und zurück 2L zurücklegt.") }, { points: 1, text: L3("Yansımada süratin değişmediğini kullanır.", "Uses the fact that the speed does not change on reflection.", "Nutzt, dass sich die Geschwindigkeit bei der Reflexion nicht ändert.") }],
+              solution: L3("Gidiş-dönüş yolu 2L = v·T = {A1:2}·{Td} → L = {A2:2} m", "Path there and back 2L = v·T = {A1:2}·{Td} → L = {A2:2} m", "Hin- und Rückweg 2L = v·T = {A1:2}·{Td} → L = {A2:2} m") },
+            {}, {}],
+        },
+      ],
+    });
+  }
+
 })();

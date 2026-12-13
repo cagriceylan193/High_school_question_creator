@@ -1214,4 +1214,5 @@ QB.curriculum({
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
   // --- questions/fizik-dalga-aile47.js (iskelet) ---
   "yazili-dalga-derin-sig-gecis": 10,  // FİZ.10.4.5 su dalgalarında kırılma (derin/sığ), frekans korunur
+  "yazili-dalga-atma-yansima-iletim": 10,  // FİZ.10.4.4 atmanın sürati ortama bağlı; yansıma ve iletim
 });
