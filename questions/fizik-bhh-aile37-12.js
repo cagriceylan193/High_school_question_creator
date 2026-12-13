@@ -261,134 +261,232 @@
     });
   }
 
-  // ---------- ISKELET fiz12-bhh-yay-olcum-kolay (tools/iskelet.js, 2026-12-13): TODO'ları doldur; TODO kaldıkça check.js hata verir ----------
-  { // blok kapsamı: ortak yardımcılar (questions/_ortak.js) bu bloğa özel adlarla alınır
-    const { X } = QB.ORTAK;
+  // ---------- fiz12-bhh-yay-olcum-kolay: yay sabitini bir ölçümden bul (statik uzama, F–x grafiği, çökme, dinamometre, tablo), sonra salınım ----------
+  { // aile bhh-yay-olcum (π = 3, g = 10 m/s²)
+    const { X, FC } = QB.ORTAK;
+    // çiftler farklı görünsün (k ondalıkta)
+    const ayri = (ex, k) => { const f = Math.pow(10, k), o = []; for (let i = 0; i < ex.length; i++) for (let j = i + 1; j < ex.length; j++) o.push(`round(${f} * (${ex[i]})) != round(${f} * (${ex[j]}))`); return o; };
+    const figs = {
+      1: (v, f) => { // ayakta yay: ayar ağırlığıyla statik uzama, sonra başka kütle düşey salınıyor
+        const s = f.svg(340, 200), sx = v.x1 * 4, yN = 72;
+        s.add(f.tavan(40, 300, 14),
+          f.yayCiz(90, 14, 90, yN + sx, 8, 7), f.line(66, yN, 134, yN, "dash"), f.nesne("weight", 72, yN + sx, 36, 30, ""),
+          f.dimV(140, yN, yN + sx, "", false, false), f.text(146, yN + sx / 2, "x = " + f.n(v.x1) + " cm", { a: "start", halo: true }),
+          f.text(90, yN + sx + 46, "m_1 = " + f.n(v.m1) + " kg", { halo: true }),
+          f.yayCiz(250, 14, 250, 104, 9, 7), f.nesne("weight", 232, 104, 36, 30, ""), f.arrow(292, 112, 292, 90, "acc", 8), f.arrow(292, 126, 292, 148, "acc", 8),
+          f.text(250, 150, "m_2 = " + f.n(v.m2) + " kg", { halo: true }),
+          f.text(90, 186, FC(f, "1) dengede", "1) at rest", "1) in Ruhe"), { cls: "mut", size: 11 }), f.text(250, 186, FC(f, "2) salınım", "2) oscillation", "2) Schwingung"), { cls: "mut", size: 11 }));
+        return s;
+      },
+      2: (v, f) => { // kuvvet algılayıcısından F–x grafiği
+        const s = f.svg(340, 196), F = (x) => (v.k * x) / 100;
+        s.add(f.graph({ x: 62, y: 30, w: 210, h: 130, xmax: 10, ymin: 0, ymax: F(10), xticks: [2, 4, 6, 8], yticks: [F(2), F(4), F(6), F(8)],
+          xLabel: "x (cm)", yLabel: "F (N)", xLabelDx: 14, pts: [[0, 0], [9.5, F(9.5)]], fx: (t) => f.n(t), fy: (t) => f.n(t) }),
+        f.dot(62 + 0.8 * 210, 30 + 130 - (F(8) / F(10)) * 130, 3));
+        return s;
+      },
+      3: (v, f) => { // sürücü binince gövde çöküyor
+        const s = f.svg(340, 210), dy = 8, body = (d, cls) => f.path(`M 40 ${88 + d} L 70 ${88 + d} L 100 ${52 + d} L 230 ${52 + d} L 268 ${88 + d} L 300 ${88 + d} L 300 ${112 + d} L 40 ${112 + d} Z`, cls);
+        s.add(body(0, "ghost"), body(dy, "obj"), f.kisi(165, 90 + dy, 32),
+          f.yayCiz(90, 112 + dy, 90, 154, 6, 7), f.yayCiz(250, 112 + dy, 250, 154, 6, 7), f.line(70, 156, 110, 156, "ln thick"), f.line(230, 156, 270, 156, "ln thick"),
+          f.circle(90, 170, 14), f.circle(250, 170, 14), f.ground(20, 320, 184),
+          f.dimV(318, 112, 112 + dy, "", false, false), f.line(318, 104, 318, 80, "thin"), f.text(336, 70, "x = " + f.n(v.x) + " cm", { a: "end", halo: true }),
+          f.text(165, 34, FC(f, "sürücü: ", "driver: ", "Fahrer: ") + f.n(v.ms) + " kg", { halo: true }),
+          f.text(170, 134, "M = " + f.n(v.M) + " kg", { halo: true }),
+          f.text(170, 202, FC(f, "(kesikli: sürücü binmeden önce)", "(dashed: before the driver gets in)", "(gestrichelt: bevor der Fahrer einsteigt)"), { cls: "mut", size: 11 }));
+        return s;
+      },
+      4: (v, f) => { // dinamometreyle yatay çekme, sonra buz üstünde salınım
+        const s = f.svg(340, 218), xN = 150, sx = v.x * 4, y1 = 52, y2 = 166;
+        s.add(f.rect(14, 22, 10, 60, "obj"), f.yayCiz(24, y1, xN + sx, y1, 9, 7), f.line(xN, 28, xN, 76, "dash"),
+          f.line(xN + sx, y1, xN + sx + 10, y1), f.rect(xN + sx + 10, y1 - 9, 54, 18, "obj", 4), f.line(xN + sx + 20, y1, xN + sx + 54, y1, "thin"),
+          f.arrow(xN + sx + 66, y1, xN + sx + 100, y1, "acc", 8), f.text(xN + sx + 37, y1 - 22, "F = " + f.n(v.F) + " N", { halo: true }),
+          f.dimH(xN, xN + sx, 84, "", false, false), f.text(xN + sx / 2, 98, "x = " + f.n(v.x) + " cm", { halo: true }),
+          f.rect(14, 128, 10, 52, "obj"), f.zemin("buz", 24, 320, 180), f.yayCiz(24, y2, 150, y2, 9, 7), f.nesne("block", 150, 152, 44, 28, ""),
+          f.text(172, 124, "m = " + f.n(v.m) + " kg", { halo: true }), f.arrow(180, 140, 214, 140, "ln", 7), f.arrow(164, 140, 130, 140, "ln", 7),
+          f.text(280, 206, FC(f, "buz (sürtünmesiz)", "ice (frictionless)", "Eis (reibungsfrei)"), { cls: "mut", size: 11 }));
+        return s;
+      },
+      5: (v, f) => { // ölçüm tablosu + asılı yay
+        const s = f.svg(340, 190);
+        s.add(f.table(24, 44, [76, 76], 30, [["m (kg)", "L (cm)"], [f.n(v.m1), f.n(v.L1)], [f.n(v.m2), f.n(v.L2)]]),
+          f.tavan(214, 300, 14), f.yayCiz(250, 14, 250, 104, 9, 7), f.nesne("weight", 232, 104, 36, 30, ""),
+          f.dimV(294, 14, 104, "L", false, true), f.text(250, 150, "m", { halo: true }),
+          f.text(100, 150, FC(f, "L: yayın boyu", "L: length of the spring", "L: Länge der Feder"), { cls: "mut", size: 11 }));
+        return s;
+      },
+    };
     QB.add({
       id: "fiz12-bhh-yay-olcum-kolay", subject: "fizik", topic: "bhh", grade: 12, level: 1,
       aile: "bhh-yay-olcum",
-      unit: "TODO", // TODO: birim ("" birimsiz); gerekirse decimals: N
+      celdiriciIsaret: true,
+      unit: "s", decimals: 2,
       scenarios: [
-        { // k1 TODO: durum/düzenek 1 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 1 sorusu (tr)", "TODO scenario 1 question (en)", "TODO Szenario 1 Frage (de)")),
+        { // k1: laboratuvar ayağı — ayar ağırlığıyla statik uzama, sonra başka kütle düşey salınıyor → T
+          vars: { m1: { values: [0.2, 0.4, 0.5] }, x1: { values: [2, 4, 5, 8] }, m2: { values: [0.5, 1, 2] }, k: "m1 * 1000 / x1", T: "6 * sqrt(m2 / k)" },
+          where: ["m2 != m1", "m2 * 1000 / k <= 40", ...ayri(["T", "6 * sqrt(m1 / k)", "6 * sqrt(m2 * x1 / (m1 * 10))", "1 / T", "6 * sqrt(k / m2)"], 2)],
+          answer: "T", unit: "s", decimals: 2,
+          distractors: ["6 * sqrt(m1 / k)", "6 * sqrt(m2 * x1 / (m1 * 10))", "1 / T", "6 * sqrt(k / m2)"],
+          figure: figs[1],
+          text: X((w) => w("Laboratuvarda bir ayağa asılı hafif bir yayın ucuna m<sub>1</sub> = {m1} kg kütleli bir ayar ağırlığı takılınca yay dengede x = {x1} cm uzuyor. Ağırlık çıkarılıyor; yerine m<sub>2</sub> = {m2} kg kütleli bir cisim asılıp düşey doğrultuda küçük genlikle salındırılıyor. Salınımın periyodu kaç s'dir? (g = 10 m/s², π = 3)",
+            "In the laboratory, a calibration weight of mass m<sub>1</sub> = {m1} kg is hung on a light spring attached to a stand, and at rest the spring is stretched by x = {x1} cm. The weight is removed; a body of mass m<sub>2</sub> = {m2} kg is hung in its place and set into small vertical oscillations. What is the period of the oscillation, in s? (g = 10 m/s², π = 3)",
+            "Im Labor wird an eine leichte Feder an einem Stativ ein Eichgewicht der Masse m<sub>1</sub> = {m1} kg gehängt; in Ruhe ist die Feder um x = {x1} cm gedehnt. Das Gewicht wird abgenommen; stattdessen wird ein Körper der Masse m<sub>2</sub> = {m2} kg angehängt und in kleine senkrechte Schwingungen versetzt. Wie groß ist die Periodendauer der Schwingung in s? (g = 10 m/s², π = 3)")),
           steps: X((w) => [
-            w("TODO kurgu 1 adım 1 (tr)", "TODO scenario 1 step 1 (en)", "TODO Szenario 1 Schritt 1 (de)"),
-            w("TODO kurgu 1 adım 2 (tr)", "TODO scenario 1 step 2 (en)", "TODO Szenario 1 Schritt 2 (de)"),
+            w("Dengede yay kuvveti ağırlığı dengeler: k·x = m<sub>1</sub>·g ⇒ k = {m1} · 10 / {=x1/100} = {k:0} N/m (x metreye çevrilir).", "At rest the spring force balances the weight: k·x = m<sub>1</sub>·g ⇒ k = {m1} · 10 / {=x1/100} = {k:0} N/m (x converted to metres).", "In Ruhe gleicht die Federkraft die Gewichtskraft aus: k·x = m<sub>1</sub>·g ⇒ k = {m1} · 10 / {=x1/100} = {k:0} N/m (x in Metern)."),
+            w("Salınan cisim m<sub>2</sub>'dir: T = 2π√(m<sub>2</sub> / k) = 2 · 3 · √({m2} / {k:0}) = {T:2} s.", "The oscillating body is m<sub>2</sub>: T = 2π√(m<sub>2</sub> / k) = 2 · 3 · √({m2} / {k:0}) = {T:2} s.", "Es schwingt m<sub>2</sub>: T = 2π√(m<sub>2</sub> / k) = 2 · 3 · √({m2} / {k:0}) = {T:2} s."),
           ]),
         },
-        { // k2 TODO: durum/düzenek 2 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 2 sorusu (tr)", "TODO scenario 2 question (en)", "TODO Szenario 2 Frage (de)")),
+        { // k2: kuvvet algılayıcısıyla çizilen F–x grafiği, hava rayında kızak → f
+          vars: { k: { values: [50, 100, 150, 200, 250] }, m: { values: [0.25, 0.5, 1, 2] }, fr: "sqrt(k / m) / 6" },
+          where: [...ayri(["fr", "sqrt(k / m)", "6 * sqrt(m / k)", "fr / 10", "k / (6 * m)"], 2)],
+          answer: "fr", unit: "Hz", decimals: 2,
+          distractors: ["sqrt(k / m)", "6 * sqrt(m / k)", "fr / 10", "k / (6 * m)"],
+          figure: figs[2],
+          text: X((w) => w("Bir öğrenci, bir yayı kuvvet algılayıcısıyla yavaş yavaş çekip uzama–kuvvet ölçümlerini şekildeki F–x grafiğine aktarıyor. Ardından aynı yayı, sürtünmesiz bir hava rayındaki m = {m} kg kütleli kızağa bağlayıp kızağı salındırıyor. Kızağın salınım frekansı kaç Hz'dir? (π = 3)",
+            "A student slowly pulls a spring with a force sensor and plots the extension–force readings as the F–x graph shown. Then the same spring is attached to a glider of mass m = {m} kg on a frictionless air track, and the glider is set oscillating. What is the oscillation frequency of the glider, in Hz? (π = 3)",
+            "Eine Schülerin zieht eine Feder langsam mit einem Kraftsensor und trägt die Messwerte (Dehnung, Kraft) in das abgebildete F–x-Diagramm ein. Danach wird dieselbe Feder an einem Gleiter der Masse m = {m} kg auf einer reibungsfreien Luftkissenbahn befestigt und der Gleiter zum Schwingen gebracht. Wie groß ist die Schwingungsfrequenz des Gleiters in Hz? (π = 3)")),
           steps: X((w) => [
-            w("TODO kurgu 2 adım 1 (tr)", "TODO scenario 2 step 1 (en)", "TODO Szenario 2 Schritt 1 (de)"),
-            w("TODO kurgu 2 adım 2 (tr)", "TODO scenario 2 step 2 (en)", "TODO Szenario 2 Schritt 2 (de)"),
+            w("Grafiğin eğimi yay sabitidir: x = 8 cm = 0,08 m için F = {=k*0.08} N ⇒ k = {=k*0.08} / 0,08 = {k} N/m.", "The slope of the graph is the spring constant: at x = 8 cm = 0.08 m, F = {=k*0.08} N ⇒ k = {=k*0.08} / 0.08 = {k} N/m.", "Die Steigung des Graphen ist die Federkonstante: bei x = 8 cm = 0,08 m ist F = {=k*0.08} N ⇒ k = {=k*0.08} / 0,08 = {k} N/m."),
+            w("f = (1 / 2π)·√(k / m) = (1 / 6) · √({k} / {m}) = {fr:2} Hz.", "f = (1 / 2π)·√(k / m) = (1 / 6) · √({k} / {m}) = {fr:2} Hz.", "f = (1 / 2π)·√(k / m) = (1 / 6) · √({k} / {m}) = {fr:2} Hz."),
           ]),
         },
-        { // k3 TODO: durum/düzenek 3 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 3 sorusu (tr)", "TODO scenario 3 question (en)", "TODO Szenario 3 Frage (de)")),
+        { // k3: sürücü binince otomobil gövdesi çöküyor (eşdeğer süspansiyon yayı), yüklü gövde salınıyor → T
+          vars: { ms: { values: [60, 70, 80, 90] }, x: { values: [1, 1.5, 2, 2.5] }, M: { values: [900, 1000, 1200, 1400] }, k: "ms * 1000 / x", T: "6 * sqrt(M / k)" },
+          where: [...ayri(["T", "6 * sqrt(ms / k)", "sqrt(M / k)", "6 * sqrt(M * x / (ms * 10))", "1 / T"], 2)],
+          answer: "T", unit: "s", decimals: 2,
+          distractors: ["6 * sqrt(ms / k)", "sqrt(M / k)", "6 * sqrt(M * x / (ms * 10))", "1 / T"],
+          figure: figs[3],
+          text: X((w) => w("Kütlesi {ms} kg olan sürücü otomobile binince, süspansiyon yaylarının üstündeki gövde x = {x} cm aşağı çöküyor (dört yayı tek bir eşdeğer yay gibi düşününüz). Sürücüyle birlikte yaylar üzerindeki toplam kütle M = {M} kg'dır. Amortisörler sökülmüş bu otomobilin gövdesi bir tümsekten sonra düşey salınım yaparsa periyot kaç s olur? (g = 10 m/s², π = 3)",
+            "When the driver, of mass {ms} kg, gets into the car, the body resting on the suspension springs sinks by x = {x} cm (treat the four springs as one equivalent spring). Together with the driver, the total mass on the springs is M = {M} kg. The shock absorbers have been removed; if the body oscillates vertically after a bump, what is the period, in s? (g = 10 m/s², π = 3)",
+            "Steigt der Fahrer mit der Masse {ms} kg ins Auto, senkt sich die auf den Federn ruhende Karosserie um x = {x} cm (die vier Federn als eine Ersatzfeder betrachten). Mit Fahrer beträgt die Masse auf den Federn M = {M} kg. Die Stoßdämpfer sind ausgebaut; welche Periodendauer in s hat die senkrechte Schwingung der Karosserie nach einer Bodenwelle? (g = 10 m/s², π = 3)")),
           steps: X((w) => [
-            w("TODO kurgu 3 adım 1 (tr)", "TODO scenario 3 step 1 (en)", "TODO Szenario 3 Schritt 1 (de)"),
-            w("TODO kurgu 3 adım 2 (tr)", "TODO scenario 3 step 2 (en)", "TODO Szenario 3 Schritt 2 (de)"),
+            w("Çökmeye yalnız sürücünün ağırlığı yol açar: k·x = m<sub>sürücü</sub>·g ⇒ k = {ms} · 10 / {=x/100} = {k:0} N/m.", "Only the driver's weight causes the extra sinking: k·x = m<sub>driver</sub>·g ⇒ k = {ms} · 10 / {=x/100} = {k:0} N/m.", "Nur das Gewicht des Fahrers bewirkt das Absinken: k·x = m<sub>Fahrer</sub>·g ⇒ k = {ms} · 10 / {=x/100} = {k:0} N/m."),
+            w("Salınan kütle yaylar üzerindeki toplam kütledir: T = 2π√(M / k) = 6 · √({M} / {k:0}) = {T:2} s.", "The oscillating mass is the whole mass on the springs: T = 2π√(M / k) = 6 · √({M} / {k:0}) = {T:2} s.", "Es schwingt die gesamte Masse auf den Federn: T = 2π√(M / k) = 6 · √({M} / {k:0}) = {T:2} s."),
           ]),
         },
-        { // k4 TODO: durum/düzenek 4 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 4 sorusu (tr)", "TODO scenario 4 question (en)", "TODO Szenario 4 Frage (de)")),
+        { // k4: duvardaki yatay yay dinamometreyle çekiliyor; sonra buz üstündeki blok salınıyor → ω
+          vars: { F: { values: [6, 8, 10, 12, 15] }, x: { values: [3, 4, 5, 6] }, m: { values: [0.5, 1, 1.5, 2] }, k: "F * 100 / x", om: "sqrt(k / m)" },
+          where: [...ayri(["om", "k / m", "om / 6", "om / 10", "6 * om"], 1)],
+          answer: "om", unit: "rad/s", decimals: 1,
+          distractors: ["k / m", "om / 6", "om / 10", "6 * om"],
+          figure: figs[4],
+          text: X((w) => w("Bir ucu duvara bağlı yatay bir yay, el dinamometresiyle yavaşça çekiliyor; dinamometre F = {F} N gösterdiğinde yay x = {x} cm uzamış oluyor. Sonra yay, sürtünmesiz bir buz yüzeyindeki m = {m} kg kütleli bloğa bağlanıyor ve blok basit harmonik hareket yapacak biçimde salındırılıyor. Bloğun açısal frekansı (ω) kaç rad/s'dir?",
+            "One end of a horizontal spring is fixed to a wall, and the spring is pulled slowly with a hand-held spring balance; when the balance reads F = {F} N, the spring has stretched by x = {x} cm. The spring is then attached to a block of mass m = {m} kg on a frictionless ice surface, and the block is set into simple harmonic motion. What is the angular frequency (ω) of the block, in rad/s?",
+            "Eine waagerechte Feder ist mit einem Ende an einer Wand befestigt und wird langsam mit einem Handkraftmesser gezogen; zeigt er F = {F} N an, ist die Feder um x = {x} cm gedehnt. Danach wird die Feder an einem Block der Masse m = {m} kg auf reibungsfreiem Eis befestigt und der Block zu einer harmonischen Schwingung angeregt. Wie groß ist die Kreisfrequenz (ω) des Blocks in rad/s?")),
           steps: X((w) => [
-            w("TODO kurgu 4 adım 1 (tr)", "TODO scenario 4 step 1 (en)", "TODO Szenario 4 Schritt 1 (de)"),
-            w("TODO kurgu 4 adım 2 (tr)", "TODO scenario 4 step 2 (en)", "TODO Szenario 4 Schritt 2 (de)"),
+            w("Hooke yasası: k = F / x = {F} / {=x/100} = {k:0} N/m.", "Hooke's law: k = F / x = {F} / {=x/100} = {k:0} N/m.", "Hookesches Gesetz: k = F / x = {F} / {=x/100} = {k:0} N/m."),
+            w("ω = √(k / m) = √({k:0} / {m}) = {om:1} rad/s (2π çarpanı ω'da yoktur; o T ve f'de görülür).", "ω = √(k / m) = √({k:0} / {m}) = {om:1} rad/s (there is no factor 2π in ω; it appears in T and f).", "ω = √(k / m) = √({k:0} / {m}) = {om:1} rad/s (in ω steckt kein Faktor 2π; er tritt erst bei T und f auf)."),
           ]),
         },
-        { // k5 TODO: durum/düzenek 5 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 5 sorusu (tr)", "TODO scenario 5 question (en)", "TODO Szenario 5 Frage (de)")),
+        { // k5: iki kütleyle boy ölçüm tablosu; üçüncü kütle 10 salınım → süre
+          vars: { m1: { values: [0.1, 0.2] }, dm: { values: [0.2, 0.3, 0.4] }, k: { values: [40, 50, 80, 100] }, L1: { values: [20, 24, 30] }, m3: { values: [0.4, 0.6, 0.9, 1.2] },
+            m2: "m1 + dm", dL: "dm * 1000 / k", L2: "L1 + dL", t10: "60 * sqrt(m3 / k)" },
+          where: ["abs(round(2 * dL) - 2 * dL) < 0.000001", ...ayri(["t10", "60 * sqrt(m3 * L2 / (m2 * 1000))", "6 * sqrt(m3 / k)", "60 * sqrt(m3 * dL / (m2 * 1000))", "60 * m3 / k"], 1)],
+          answer: "t10", unit: "s", decimals: 1,
+          distractors: ["60 * sqrt(m3 * L2 / (m2 * 1000))", "6 * sqrt(m3 / k)", "60 * sqrt(m3 * dL / (m2 * 1000))", "60 * m3 / k"],
+          figure: figs[5],
+          text: X((w) => w("Bir öğrenci tavana astığı hafif bir yayın ucuna önce {m1} kg, sonra {m2} kg kütle asıp her seferinde dengedeki yay boyunu ölçüyor; sonuçlar şekildeki tabloda verilmiştir. Ardından yaya m = {m3} kg kütleli bir cisim asıp cismi düşey doğrultuda küçük genlikle salındırıyor. Cisim 10 tam salınımı kaç saniyede tamamlar? (g = 10 m/s², π = 3)",
+            "A student hangs first {m1} kg and then {m2} kg on a light spring fixed to the ceiling and each time measures the length of the spring at rest; the results are given in the table. Then the student hangs a body of mass m = {m3} kg on the spring and sets it into small vertical oscillations. In how many seconds does the body complete 10 full oscillations? (g = 10 m/s², π = 3)",
+            "Ein Schüler hängt an eine leichte, an der Decke befestigte Feder zuerst {m1} kg und dann {m2} kg und misst jeweils die Länge der ruhenden Feder; die Ergebnisse stehen in der Tabelle. Dann hängt er einen Körper der Masse m = {m3} kg an und versetzt ihn in kleine senkrechte Schwingungen. In wie vielen Sekunden führt der Körper 10 volle Schwingungen aus? (g = 10 m/s², π = 3)")),
           steps: X((w) => [
-            w("TODO kurgu 5 adım 1 (tr)", "TODO scenario 5 step 1 (en)", "TODO Szenario 5 Schritt 1 (de)"),
-            w("TODO kurgu 5 adım 2 (tr)", "TODO scenario 5 step 2 (en)", "TODO Szenario 5 Schritt 2 (de)"),
+            w("Fark alınır (doğal boy bilinmese de olur): k = Δm·g / ΔL = ({m2} − {m1}) · 10 / {=dL/100} = {k} N/m.", "Take the difference (the natural length is not needed): k = Δm·g / ΔL = ({m2} − {m1}) · 10 / {=dL/100} = {k} N/m.", "Man bildet die Differenz (die ungedehnte Länge wird nicht gebraucht): k = Δm·g / ΔL = ({m2} − {m1}) · 10 / {=dL/100} = {k} N/m."),
+            w("T = 2π√(m / k) = 6 · √({m3} / {k}) = {=t10/10:2} s; 10 salınım: t = 10·T = {t10:1} s.", "T = 2π√(m / k) = 6 · √({m3} / {k}) = {=t10/10:2} s; 10 oscillations: t = 10·T = {t10:1} s.", "T = 2π√(m / k) = 6 · √({m3} / {k}) = {=t10/10:2} s; 10 Schwingungen: t = 10·T = {t10:1} s."),
           ]),
         },
       ],
     });
   }
 
-  // ---------- ISKELET fiz12-bhh-grafik-okuma-kolay (tools/iskelet.js, 2026-12-13): TODO'ları doldur; TODO kaldıkça check.js hata verir ----------
-  { // blok kapsamı: ortak yardımcılar (questions/_ortak.js) bu bloğa özel adlarla alınır
-    const { X } = QB.ORTAK;
+  // ---------- fiz12-bhh-grafik-okuma-kolay: x–t, v–t, a–t grafiğinden genlik/periyot okunur, türetilmiş nicelik bulunur ----------
+  { // aile bhh-grafik-okuma (π = 3)
+    const { X, FC } = QB.ORTAK;
+    const ayri = (ex, k) => { const f = Math.pow(10, k), o = []; for (let i = 0; i < ex.length; i++) for (let j = i + 1; j < ex.length; j++) o.push(`round(${f} * (${ex[i]})) != round(${f} * (${ex[j]}))`); return o; };
+    const r6 = (t) => Math.round(t * 1e6) / 1e6;
+    // salınım grafiği: fn(u) (u = t/T, değer −1..1), Y genlik değeri (etiket), periyot T, kaç yarım periyotta işaret
+    const graf = (f, o) => {
+      const s = f.svg(340, 200), nT = o.n, xmax = (nT + 0.2) * o.T, pts = [];
+      for (let i = 0; i <= 240; i++) { const t = (i / 240) * (nT + 0.1) * o.T; pts.push([t, o.Y * o.fn(t / o.T)]); }
+      const xt = []; for (let i = 1; i <= 2 * nT; i++) xt.push(r6((i * o.T) / 2));
+      s.add(f.graph({ x: 64, y: 30, w: 206, h: 136, xmax, ymin: -1.25 * o.Y, ymax: 1.25 * o.Y, xticks: xt, yticks: [o.Y, -o.Y], xLabel: o.xEt, yLabel: o.yEt, xLabelDx: 14,
+        pts, fx: (t) => f.n(r6(t)), fy: (y) => f.n(r6(y)) }));
+      if (o.cap) s.add(f.text(170, 194, o.cap, { cls: "mut", size: 11 }));
+      return s;
+    };
+    const SIN = (u) => Math.sin(2 * Math.PI * u), COS = (u) => Math.cos(2 * Math.PI * u);
     QB.add({
       id: "fiz12-bhh-grafik-okuma-kolay", subject: "fizik", topic: "bhh", grade: 12, level: 1,
       aile: "bhh-grafik-okuma",
-      unit: "TODO", // TODO: birim ("" birimsiz); gerekirse decimals: N
+      celdiriciIsaret: true,
+      unit: "m/s²", decimals: 2,
       scenarios: [
-        { // k1 TODO: durum/düzenek 1 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 1 sorusu (tr)", "TODO scenario 1 question (en)", "TODO Szenario 1 Frage (de)")),
+        { // k1: hareket algılayıcısı — yaya asılı cismin x–t grafiği → a_maks
+          vars: { A: { values: [2, 3, 4, 5] }, T: { values: [0.4, 0.6, 0.8, 1.2] }, w: "6 / T", am: "A / 100 * w * w" },
+          where: [...ayri(["am", "A / 100 * w", "100 * am", "4 * am", "am / 4"], 2)],
+          answer: "am", unit: "m/s²", decimals: 2,
+          distractors: ["A / 100 * w", "100 * am", "4 * am", "am / 4"],
+          figure: (v, f) => graf(f, { fn: SIN, Y: v.A, T: v.T, n: 2, xEt: "t (s)", yEt: "x (cm)" }),
+          text: X((w) => w("Düşey bir yaya asılı cismin altına yerleştirilen hareket algılayıcısı, cismin denge konumuna göre konumunu ölçüp şekildeki konum–zaman grafiğini çiziyor. Buna göre cismin ivmesinin en büyük değeri kaç m/s²'dir? (π = 3)",
+            "A motion sensor placed below a body hanging on a vertical spring measures the body's position relative to equilibrium and draws the position–time graph shown. What is the greatest magnitude of the body's acceleration, in m/s²? (π = 3)",
+            "Ein Bewegungssensor unter einem an einer senkrechten Feder hängenden Körper misst dessen Lage relativ zur Gleichgewichtslage und zeichnet das abgebildete Ort-Zeit-Diagramm. Wie groß ist der größte Betrag der Beschleunigung des Körpers in m/s²? (π = 3)")),
           steps: X((w) => [
-            w("TODO kurgu 1 adım 1 (tr)", "TODO scenario 1 step 1 (en)", "TODO Szenario 1 Schritt 1 (de)"),
-            w("TODO kurgu 1 adım 2 (tr)", "TODO scenario 1 step 2 (en)", "TODO Szenario 1 Schritt 2 (de)"),
+            w("Grafikten: genlik A = {A} cm = {=A/100} m; eğri {T} s'de bir tam salınım yapar ⇒ T = {T} s, ω = 2π / T = 6 / {T} = {w:0} rad/s.", "From the graph: amplitude A = {A} cm = {=A/100} m; the curve completes one full cycle in {T} s ⇒ T = {T} s, ω = 2π / T = 6 / {T} = {w:0} rad/s.", "Aus dem Graphen: Amplitude A = {A} cm = {=A/100} m; eine volle Schwingung dauert {T} s ⇒ T = {T} s, ω = 2π / T = 6 / {T} = {w:0} rad/s."),
+            w("a<sub>maks</sub> = ω²·A = {w:0}² · {=A/100} = {am:2} m/s² (uç noktalarda).", "a<sub>max</sub> = ω²·A = {w:0}² · {=A/100} = {am:2} m/s² (at the turning points).", "a<sub>max</sub> = ω²·A = {w:0}² · {=A/100} = {am:2} m/s² (an den Umkehrpunkten)."),
           ]),
         },
-        { // k2 TODO: durum/düzenek 2 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 2 sorusu (tr)", "TODO scenario 2 question (en)", "TODO Szenario 2 Frage (de)")),
+        { // k2: hava rayındaki kızağın v–t grafiği → genlik
+          vars: { vm: { values: [12, 18, 24, 30, 36] }, T: { values: [1.2, 1.5, 2, 3] }, w: "6 / T", A: "vm / w" },
+          where: [...ayri(["A", "vm * w", "vm * T", "2 * A", "vm / (w * w)"], 1)],
+          answer: "A", unit: "cm", decimals: 1,
+          distractors: ["vm * w", "vm * T", "2 * A", "vm / (w * w)"],
+          figure: (v, f) => graf(f, { fn: COS, Y: v.vm, T: v.T, n: 2, xEt: "t (s)", yEt: "v (cm/s)" }),
+          text: X((w) => w("Sürtünmesiz bir hava rayında iki yay arasında salınan bir kızağın hız–zaman grafiği, rayın ucundaki bir fotokapı sisteminin verileriyle şekildeki gibi çiziliyor. Buna göre kızağın salınım genliği kaç cm'dir? (π = 3)",
+            "The velocity–time graph of a glider oscillating between two springs on a frictionless air track is drawn from the data of a light-gate system at the end of the track, as shown. What is the amplitude of the glider's oscillation, in cm? (π = 3)",
+            "Das Geschwindigkeit-Zeit-Diagramm eines Gleiters, der auf einer reibungsfreien Luftkissenbahn zwischen zwei Federn schwingt, wurde aus den Daten einer Lichtschranken-Anlage am Bahnende gezeichnet (siehe Abbildung). Wie groß ist die Amplitude der Schwingung des Gleiters in cm? (π = 3)")),
           steps: X((w) => [
-            w("TODO kurgu 2 adım 1 (tr)", "TODO scenario 2 step 1 (en)", "TODO Szenario 2 Schritt 1 (de)"),
-            w("TODO kurgu 2 adım 2 (tr)", "TODO scenario 2 step 2 (en)", "TODO Szenario 2 Schritt 2 (de)"),
+            w("Grafikten: en büyük sürat v<sub>maks</sub> = {vm} cm/s (denge konumunda), periyot T = {T} s ⇒ ω = 6 / {T} = {w:0} rad/s.", "From the graph: greatest speed v<sub>max</sub> = {vm} cm/s (at equilibrium), period T = {T} s ⇒ ω = 6 / {T} = {w:0} rad/s.", "Aus dem Graphen: größte Geschwindigkeit v<sub>max</sub> = {vm} cm/s (in der Gleichgewichtslage), Periodendauer T = {T} s ⇒ ω = 6 / {T} = {w:0} rad/s."),
+            w("v<sub>maks</sub> = ω·A ⇒ A = v<sub>maks</sub> / ω = {vm} / {w:0} = {A:1} cm.", "v<sub>max</sub> = ω·A ⇒ A = v<sub>max</sub> / ω = {vm} / {w:0} = {A:1} cm.", "v<sub>max</sub> = ω·A ⇒ A = v<sub>max</sub> / ω = {vm} / {w:0} = {A:1} cm."),
           ]),
         },
-        { // k3 TODO: durum/düzenek 3 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 3 sorusu (tr)", "TODO scenario 3 question (en)", "TODO Szenario 3 Frage (de)")),
+        { // k3: deprem sarsma masası — ivmeölçerin a–t grafiği → v_maks
+          vars: { amx: { values: [1.2, 2.4, 3, 3.6, 4.8] }, T: { values: [0.5, 0.6, 1, 1.2] }, w: "6 / T", vm: "amx / w * 100" },
+          where: [...ayri(["vm", "amx * w * 100", "amx * T * 100", "2 * vm", "vm / 2"], 0)],
+          answer: "vm", unit: "cm/s", decimals: 0,
+          distractors: ["amx * w * 100", "amx * T * 100", "2 * vm", "vm / 2"],
+          figure: (v, f) => graf(f, { fn: (u) => -SIN(u), Y: v.amx, T: v.T, n: 2, xEt: "t (s)", yEt: "a (m/s²)" }),
+          text: X((w) => w("Bir deprem laboratuvarında sarsma masası yatay doğrultuda basit harmonik hareket yapıyor. Masaya yapıştırılan ivmeölçerin kaydettiği ivme–zaman grafiği şekildeki gibidir. Buna göre masanın en büyük sürati kaç cm/s'dir? (π = 3)",
+            "In an earthquake laboratory a shake table performs simple harmonic motion in the horizontal direction. The acceleration–time graph recorded by an accelerometer stuck to the table is shown. What is the greatest speed of the table, in cm/s? (π = 3)",
+            "In einem Erdbebenlabor führt ein Rütteltisch eine waagerechte harmonische Schwingung aus. Ein auf den Tisch geklebter Beschleunigungsmesser zeichnet das abgebildete Beschleunigung-Zeit-Diagramm auf. Wie groß ist die größte Geschwindigkeit des Tisches in cm/s? (π = 3)")),
           steps: X((w) => [
-            w("TODO kurgu 3 adım 1 (tr)", "TODO scenario 3 step 1 (en)", "TODO Szenario 3 Schritt 1 (de)"),
-            w("TODO kurgu 3 adım 2 (tr)", "TODO scenario 3 step 2 (en)", "TODO Szenario 3 Schritt 2 (de)"),
+            w("Grafikten: a<sub>maks</sub> = {amx} m/s², T = {T} s ⇒ ω = 6 / {T} = {w:0} rad/s.", "From the graph: a<sub>max</sub> = {amx} m/s², T = {T} s ⇒ ω = 6 / {T} = {w:0} rad/s.", "Aus dem Graphen: a<sub>max</sub> = {amx} m/s², T = {T} s ⇒ ω = 6 / {T} = {w:0} rad/s."),
+            w("a<sub>maks</sub> = ω·v<sub>maks</sub> ⇒ v<sub>maks</sub> = {amx} / {w:0} = {=amx/w:2} m/s = {vm:0} cm/s.", "a<sub>max</sub> = ω·v<sub>max</sub> ⇒ v<sub>max</sub> = {amx} / {w:0} = {=amx/w:2} m/s = {vm:0} cm/s.", "a<sub>max</sub> = ω·v<sub>max</sub> ⇒ v<sub>max</sub> = {amx} / {w:0} = {=amx/w:2} m/s = {vm:0} cm/s."),
           ]),
         },
-        { // k4 TODO: durum/düzenek 4 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 4 sorusu (tr)", "TODO scenario 4 question (en)", "TODO Szenario 4 Frage (de)")),
+        { // k4: diyapazon kolunun ucu (mm–ms) → f
+          vars: { A: { values: [0.2, 0.4, 0.5] }, T: { values: [2, 2.5, 4, 5, 8] }, fr: "1000 / T" },
+          where: [...ayri(["fr", "6000 / T", "2000 / T", "1000 / (3 * T)", "500 / T"], 0)],
+          answer: "fr", unit: "Hz", decimals: 0,
+          distractors: ["6000 / T", "2000 / T", "1000 / (3 * T)", "500 / T"],
+          figure: (v, f) => graf(f, { fn: SIN, Y: v.A, T: v.T, n: 3, xEt: "t (ms)", yEt: "x (mm)" }),
+          text: X((w) => w("Titreşen bir diyapazonun bir kolunun ucuna odaklanan lazerli bir ölçerle, kol ucunun denge konumundan uzaklığı ölçülüyor; konum–zaman grafiği şekildedir (x milimetre, t milisaniye). Diyapazonun titreşim frekansı kaç Hz'dir?",
+            "A laser gauge focused on the tip of one prong of a vibrating tuning fork measures the tip's displacement from equilibrium; the position–time graph is shown (x in millimetres, t in milliseconds). What is the vibration frequency of the tuning fork, in Hz?",
+            "Ein auf die Spitze einer Zinke einer schwingenden Stimmgabel gerichtetes Lasermessgerät misst die Auslenkung der Spitze aus der Ruhelage; das Ort-Zeit-Diagramm ist abgebildet (x in Millimetern, t in Millisekunden). Mit welcher Frequenz in Hz schwingt die Stimmgabel?")),
           steps: X((w) => [
-            w("TODO kurgu 4 adım 1 (tr)", "TODO scenario 4 step 1 (en)", "TODO Szenario 4 Schritt 1 (de)"),
-            w("TODO kurgu 4 adım 2 (tr)", "TODO scenario 4 step 2 (en)", "TODO Szenario 4 Schritt 2 (de)"),
+            w("Grafikte bir tam titreşim (aynı yönde iki ardışık sıfırdan geçiş arası) T = {T} ms = {=T/1000} s sürer; grafikte 3 tam titreşim vardır.", "On the graph one full vibration (between two successive zero crossings in the same direction) lasts T = {T} ms = {=T/1000} s; the graph shows 3 full vibrations.", "Im Graphen dauert eine volle Schwingung (zwischen zwei aufeinanderfolgenden Nulldurchgängen in gleicher Richtung) T = {T} ms = {=T/1000} s; es sind 3 volle Schwingungen zu sehen."),
+            w("f = 1 / T = 1 / {=T/1000} = {fr:0} Hz (genlik frekansı etkilemez).", "f = 1 / T = 1 / {=T/1000} = {fr:0} Hz (the amplitude does not affect the frequency).", "f = 1 / T = 1 / {=T/1000} = {fr:0} Hz (die Amplitude beeinflusst die Frequenz nicht)."),
           ]),
         },
-        { // k5 TODO: durum/düzenek 5 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 5 sorusu (tr)", "TODO scenario 5 question (en)", "TODO Szenario 5 Frage (de)")),
+        { // k5: dalgalarda inip çıkan şamandıra (dipten başlıyor) → ω
+          vars: { A: { values: [0.4, 0.5, 0.8, 1.2] }, T: { values: [2.5, 3, 4, 5, 6, 8] }, w: "6 / T" },
+          where: [...ayri(["w", "1 / T", "12 / T", "6 * T", "A * 6 / T"], 2)],
+          answer: "w", unit: "rad/s", decimals: 2,
+          distractors: ["1 / T", "12 / T", "6 * T", "A * 6 / T"],
+          figure: (v, f) => graf(f, { fn: (u) => -COS(u), Y: v.A, T: v.T, n: 1.5, xEt: "t (s)", yEt: "y (m)" }),
+          text: X((w) => w("Limandaki bir şamandıra düzgün deniz dalgalarıyla düşey doğrultuda inip çıkıyor. Şamandıranın ortalama su düzeyine göre yüksekliğinin zamana göre grafiği, gözlem t = 0'da şamandıra en alt noktadayken başlatılarak şekildeki gibi çiziliyor. Şamandıranın açısal frekansı (ω) kaç rad/s'dir? (π = 3)",
+            "A buoy in a harbour moves up and down with regular sea waves. The graph of its height relative to the mean water level against time is drawn as shown, with the observation started at t = 0 when the buoy is at its lowest point. What is the angular frequency (ω) of the buoy, in rad/s? (π = 3)",
+            "Eine Boje im Hafen bewegt sich mit gleichmäßigen Meereswellen auf und ab. Das Diagramm ihrer Höhe über dem mittleren Wasserstand gegen die Zeit ist abgebildet; die Beobachtung beginnt bei t = 0, wenn die Boje am tiefsten Punkt ist. Wie groß ist die Kreisfrequenz (ω) der Boje in rad/s? (π = 3)")),
           steps: X((w) => [
-            w("TODO kurgu 5 adım 1 (tr)", "TODO scenario 5 step 1 (en)", "TODO Szenario 5 Schritt 1 (de)"),
-            w("TODO kurgu 5 adım 2 (tr)", "TODO scenario 5 step 2 (en)", "TODO Szenario 5 Schritt 2 (de)"),
+            w("Grafikte şamandıra en alttan ({=-A} m) en üste ({A} m) {=T/2} s'de çıkar; bu yarım periyottur ⇒ T = {T} s.", "On the graph the buoy rises from the lowest point ({=-A} m) to the highest ({A} m) in {=T/2} s; this is half a period ⇒ T = {T} s.", "Im Graphen steigt die Boje in {=T/2} s vom tiefsten ({=-A} m) zum höchsten Punkt ({A} m); das ist eine halbe Periode ⇒ T = {T} s."),
+            w("ω = 2π / T = 6 / {T} = {w:2} rad/s (genlik ω'yı değiştirmez).", "ω = 2π / T = 6 / {T} = {w:2} rad/s (the amplitude does not change ω).", "ω = 2π / T = 6 / {T} = {w:2} rad/s (die Amplitude ändert ω nicht)."),
           ]),
         },
       ],

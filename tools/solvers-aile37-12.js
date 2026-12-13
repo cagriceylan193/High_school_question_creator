@@ -252,24 +252,62 @@ S["fiz12-tork-serbest-cubuk-acik"] = {
 };
 
 
+// Yay ölçümü: önce ölçümden SI birimlerinde k (Hooke: kuvvet / uzama), sonra ω = √(k/m) ile T = 2π/ω, f = ω/2π (π = 3, g = 10).
 S["fiz12-bhh-yay-olcum-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const PI = 3, g = 10, kur = s.kurgu;
+  const hooke = (kuvvet, uzamaCm) => kuvvet / (uzamaCm / 100);
+  if (kur === 1) { const k = hooke(s.m1 * g, s.x1), w = Math.sqrt(k / s.m2); return 2 * PI / w; }
+  if (kur === 2) { const k = hooke(s.k * 0.08, 8), w = Math.sqrt(k / s.m); return w / (2 * PI); } // grafikteki x = 8 cm noktası
+  if (kur === 3) { const k = hooke(s.ms * g, s.x), w = Math.sqrt(k / s.M); return 2 * PI / w; }
+  if (kur === 4) return Math.sqrt(hooke(s.F, s.x) / s.m);
+  const k = hooke((s.m2 - s.m1) * g, s.L2 - s.L1), w = Math.sqrt(k / s.m3);
+  return 10 * (2 * PI / w);
 };
 
+// Grafik okuma: grafiği sayısal örnekleyip genliği (en büyük |değer|) ve periyodu (aynı yönde ardışık sıfır geçişleri) bulur,
+// sonra türetilmiş niceliği hesaplar (π = 3).
+const grafikOku = (fn, Y, T, n) => {
+  const N = 6000, dt = (n * T) / N, val = (t) => Y * fn(t / T);
+  let tepe = 0; const yukari = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i * dt, a = val(t), b = val(t + dt); tepe = Math.max(tepe, Math.abs(a));
+    if (a < 0 && b >= 0) { const tc = t - a * dt / (b - a); if (!yukari.length || tc - yukari[yukari.length - 1] > T / 4) yukari.push(tc); }
+  }
+  return { A: tepe, T: yukari.length >= 2 ? yukari[1] - yukari[0] : NaN };
+};
 S["fiz12-bhh-grafik-okuma-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const PI = 3, kur = s.kurgu, sn = (u) => Math.sin(2 * Math.PI * u), cs = (u) => Math.cos(2 * Math.PI * u);
+  if (kur === 1) { const g = grafikOku(sn, s.A, s.T, 2.5), w = 2 * PI / g.T; return (g.A / 100) * w * w; }
+  if (kur === 2) { const g = grafikOku(cs, s.vm, s.T, 2.5), w = 2 * PI / g.T; return g.A / w; }
+  if (kur === 3) { const g = grafikOku((u) => -sn(u), s.amx, s.T, 2.5), w = 2 * PI / g.T; return (g.A / w) * 100; }
+  if (kur === 4) { const g = grafikOku(sn, s.A, s.T / 1000, 3.5); return 1 / g.T; }
+  const g = grafikOku((u) => -cs(u), s.A, s.T, 3);
+  return 2 * PI / g.T;
 };
 
+// Compton: açıdan cos (derece → radyan, en yakın verilen değere yuvarlanmış metin değerleri yerine gerçek cos'un 0,05 içindeki tablo değeri),
+// kayma λ_C(1 − cos θ); enerji ↔ dalga boyu E (keV) = 1240 / λ (pm).
+const LC = 2.4, HC_KEVPM = 1240;
+const cosTablo = (der) => { const c = Math.cos(der * Math.PI / 180); return [1, 0.8, 0.6, 0.5, 0, -0.5, -0.6, -0.8, -1].reduce((b, x) => (Math.abs(x - c) < Math.abs(b - c) ? x : b)); };
+const kayma = (der) => LC * (1 - cosTablo(der));
 S["fiz12-modern-compton-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const kur = s.kurgu;
+  if (kur === 1) return s.lam + kayma(s.th);
+  if (kur === 2) return HC_KEVPM / (s.lam + kayma(180));
+  if (kur === 3) return s.L2 - kayma(s.th); // metindeki ölçülen λ'den geriye
+  if (kur === 4) { const a1 = [60, 53, 37, 60, 53][s.j - 1], a2 = [120, 127, 143, 143, 120][s.j - 1]; return (s.lam + kayma(a2)) - (s.lam + kayma(a1)); }
+  return HC_KEVPM / s.E + kayma(90);
 };
 
+// Foton momentumu: SI birimlerinde p = E/c (E = h·f = h·c/λ), ışık basıncı F = (1 + yansıma)·P/c, elektron p = √(2mK) ya da m·v.
+const C0 = 3e8, H0 = 6.63e-34, M_EL = 9.1e-31, EV = 1.6e-19;
 S["fiz12-modern-foton-momentum-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const kur = s.kurgu;
+  if (kur === 1) { const f = C0 / (s.lam * 1e-9), E = H0 * f; return E / C0 / 1e-27; }
+  if (kur === 2) return (s.E * 1e3 * EV) / C0 / 1e-24;
+  if (kur === 3) { const P = 1360 * s.a * s.a, yansima = 1; return ((1 + yansima) * P / C0) * 1e3; }
+  if (kur === 4) { const K = s.V * EV, pe = Math.sqrt(2 * M_EL * K), pg = K / C0; return pe / pg; }
+  const p = H0 / (s.lam * 1e-9); return p / M_EL / 1e3;
 };
 
 module.exports = S;

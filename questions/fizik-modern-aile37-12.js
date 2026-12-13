@@ -267,134 +267,278 @@
     });
   }
 
-  // ---------- ISKELET fiz12-modern-compton-kolay (tools/iskelet.js, 2026-12-13): TODO'ları doldur; TODO kaldıkça check.js hata verir ----------
-  { // blok kapsamı: ortak yardımcılar (questions/_ortak.js) bu bloğa özel adlarla alınır
-    const { X } = QB.ORTAK;
+  // ---------- fiz12-modern-compton-kolay: Compton kayması Δλ = λ<sub>C</sub>(1 − cos θ), λ<sub>C</sub> = 2,4 pm; E (keV) = 1240 / λ (pm) ----------
+  { // aile modern-compton
+    const { X, FC } = QB.ORTAK;
+    const ayri = (ex, k) => { const f = Math.pow(10, k), o = []; for (let i = 0; i < ex.length; i++) for (let j = i + 1; j < ex.length; j++) o.push(`round(${f} * (${ex[i]})) != round(${f} * (${ex[j]}))`); return o; };
+    // dalgalı foton oku (x1,y1) → (x2,y2)
+    const foton = (f, x1, y1, x2, y2, cls = "ln") => {
+      const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, p = [];
+      for (let s = 0; s <= L - 10; s += 1.5) { const a = 3.5 * Math.sin((2 * Math.PI * s) / 11); p.push([x1 + ux * s - uy * a, y1 + uy * s + ux * a]); }
+      return f.polyline(p, cls) + f.arrow(x2 - ux * 12, y2 - uy * 12, x2, y2, cls, 8);
+    };
+    // θ yayı (geliş yönünden yukarı doğru), etiket orta açıda
+    const aciYay = (f, cx, cy, r, th, et, etAci) => {
+      const p = []; for (let i = 0; i <= 30; i++) { const a = (th * Math.PI / 180) * i / 30; p.push([cx + r * Math.cos(a), cy - r * Math.sin(a)]); }
+      const m = (etAci === undefined ? th / 2 : etAci) * Math.PI / 180;
+      return f.polyline(p, "thin") + f.text(cx + (r + 14) * Math.cos(m), cy - (r + 12) * Math.sin(m), et, { size: 11, halo: true });
+    };
+    const uc = (cx, cy, L, th) => [cx + L * Math.cos(th * Math.PI / 180), cy - L * Math.sin(th * Math.PI / 180)];
+    const der = (f, th) => f.n(th) + "°";
+    const figs = {
+      1: (v, f) => { // Compton deneyi: Mo X-ışını tüpü → grafit → döner kolda dedektör
+        const s = f.svg(340, 200), cx = 176, cy = 140, [dx, dy] = uc(cx, cy, 104, v.th);
+        s.add(f.rect(14, cy - 18, 58, 36, "obj", 6), f.text(43, cy + 32, FC(f, "X ışını tüpü", "X-ray tube", "Röntgenröhre"), { cls: "mut", size: 11 }),
+          foton(f, 74, cy, cx - 16, cy), f.text(116, cy - 20, "λ = " + f.n(v.lam) + " pm", { halo: true }),
+          f.rect(cx - 12, cy - 14, 24, 28, "obj"), f.text(cx, cy + 28, FC(f, "grafit", "graphite", "Graphit"), { cls: "mut", size: 11 }),
+          f.line(cx + 14, cy, cx + 150, cy, "dash"), f.line(cx, cy, dx, dy, "thin"), foton(f, ...uc(cx, cy, 20, v.th), ...uc(cx, cy, 84, v.th), "acc"),
+          f.circle(dx, dy, 10, "obj"), aciYay(f, cx, cy, 30, v.th, der(f, v.th)),
+          f.text(dx + (v.th > 90 ? -16 : 16), dy - 2, FC(f, "dedektör", "detector", "Detektor"), { cls: "mut", size: 11, a: v.th > 90 ? "end" : "start" }));
+        return s;
+      },
+      2: (v, f) => { // havalimanı geri saçılma tarayıcısı: kaynak ve dedektör aynı tarafta, foton 180° geri döner
+        const s = f.svg(340, 190), y = 96;
+        s.add(f.rect(14, y - 46, 60, 30, "obj", 4), f.text(44, y - 56, FC(f, "X ışını kaynağı", "X-ray source", "Röntgenquelle"), { cls: "mut", size: 11 }),
+          f.rect(14, y + 16, 60, 30, "obj", 4), f.text(44, y + 58, FC(f, "dedektör", "detector", "Detektor"), { cls: "mut", size: 11 }),
+          f.polyline([[74, y - 31], [96, y - 31], [96, y - 10]], "thin"), foton(f, 96, y - 10, 252, y - 10), f.text(160, y - 30, "λ = " + f.n(v.lam) + " pm", { halo: true }),
+          foton(f, 252, y + 10, 96, y + 10, "acc"), f.polyline([[96, y + 10], [96, y + 31], [74, y + 31]], "thin"), f.text(170, y + 32, "θ = 180°", { halo: true }),
+          f.kisi(282, 160, 110), f.text(282, 176, FC(f, "yolcu", "passenger", "Fluggast"), { cls: "mut", size: 11 }));
+        return s;
+      },
+      3: (v, f) => { // alüminyum folyo; dedektörde ölçülen λ'
+        const s = f.svg(340, 200), cx = 160, cy = 140, [dx, dy] = uc(cx, cy, 100, v.th);
+        s.add(foton(f, 20, cy, cx - 8, cy), f.text(84, cy + 20, "λ = ?", { halo: true }),
+          f.rect(cx - 3, cy - 26, 6, 52, "obj"), f.text(cx, cy + 40, FC(f, "alüminyum folyo", "aluminium foil", "Aluminiumfolie"), { cls: "mut", size: 11 }),
+          f.line(cx + 6, cy, cx + 160, cy, "dash"), foton(f, ...uc(cx, cy, 10, v.th), ...uc(cx, cy, 82, v.th), "acc"), f.rect(dx - 10, dy - 10, 20, 20, "obj", 3),
+          aciYay(f, cx, cy, 30, v.th, der(f, v.th)),
+          f.text(dx, dy - 22, "λ' = " + f.n(v.L2) + " pm", { halo: true }));
+        return s;
+      },
+      4: (v, f) => { // karbon hedef, iki dedektör D₁ (θ₁) ve D₂ (θ₂)
+        const s = f.svg(340, 210), cx = 170, cy = 150, [x1, y1] = uc(cx, cy, 108, v.t1), [x2, y2] = uc(cx, cy, 108, v.t2);
+        s.add(foton(f, 14, cy, cx - 12, cy), f.text(70, cy + 22, "λ = " + f.n(v.lam) + " pm", { halo: true }),
+          f.circle(cx, cy, 10, "obj"), f.text(cx, cy + 26, FC(f, "karbon", "carbon", "Kohlenstoff"), { cls: "mut", size: 11 }), f.line(cx + 12, cy, cx + 160, cy, "dash"),
+          foton(f, ...uc(cx, cy, 14, v.t1), ...uc(cx, cy, 90, v.t1), "acc"), foton(f, ...uc(cx, cy, 14, v.t2), ...uc(cx, cy, 90, v.t2), "acc"),
+          f.rect(x1 - 9, y1 - 9, 18, 18, "obj", 3), f.rect(x2 - 9, y2 - 9, 18, 18, "obj", 3),
+          f.text(x1 + 16, y1, "D_1", { a: "start", halo: true }), f.text(x2 - 16, y2, "D_2", { a: "end", halo: true }),
+          aciYay(f, cx, cy, 28, v.t1, "θ_1"), aciYay(f, cx, cy, 48, v.t2, "θ_2", (v.t1 + v.t2) / 2));
+        return s;
+      },
+      5: (v, f) => { // tıbbi görüntüleme: gama fotonu hasta dokusunda 90° saçılıp gama kamerasına gidiyor
+        const s = f.svg(340, 200), cx = 200, cy = 150;
+        s.add(f.circle(34, cy, 14, "obj"), f.text(34, cy, "γ", { size: 13 }), f.text(34, cy + 28, FC(f, "kaynak", "source", "Quelle"), { cls: "mut", size: 11 }),
+          foton(f, 50, cy, cx - 34, cy), f.text(110, cy - 20, "E = " + f.n(v.E) + " keV", { halo: true }),
+          f.rect(cx - 34, cy - 18, 68, 36, "ghost", 16), f.text(cx + 54, cy + 26, FC(f, "hasta", "patient", "Patient"), { cls: "mut", size: 11 }),
+          foton(f, cx, cy - 20, cx, 52, "acc"), f.rect(cx - 50, 22, 100, 26, "obj", 4), f.text(cx, 14, FC(f, "gama kamerası", "gamma camera", "Gammakamera"), { cls: "mut", size: 11 }),
+          f.line(cx, cy, cx + 70, cy, "dash"), aciYay(f, cx, cy, 26, 90, "90°"));
+        return s;
+      },
+    };
+    const SB = "(Compton dalga boyu λ<sub>C</sub> = h / (m<sub>e</sub>·c) = 2,4 pm", SBen = "(Compton wavelength λ<sub>C</sub> = h / (m<sub>e</sub>·c) = 2.4 pm", SBde = "(Compton-Wellenlänge λ<sub>C</sub> = h / (m<sub>e</sub>·c) = 2,4 pm";
     QB.add({
       id: "fiz12-modern-compton-kolay", subject: "fizik", topic: "modern", grade: 12, level: 1,
       aile: "modern-compton",
-      unit: "TODO", // TODO: birim ("" birimsiz); gerekirse decimals: N
+      celdiriciIsaret: true,
+      unit: "pm", decimals: 2,
       scenarios: [
-        { // k1 TODO: durum/düzenek 1 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 1 sorusu (tr)", "TODO scenario 1 question (en)", "TODO Szenario 1 Frage (de)")),
+        { // k1: Compton'un deneyi — molibden Kα X ışını grafitte saçılıyor, dedektör θ açısında → λ'
+          vars: { lam: { values: [63, 71] }, th: { values: [37, 53, 60, 120, 127, 143] }, cs: "if(th == 37, 0.8, if(th == 53, 0.6, if(th == 60, 0.5, if(th == 120, -0.5, if(th == 127, -0.6, -0.8)))))",
+            dl: "2.4 * (1 - cs)", L2: "lam + dl" },
+          where: [...ayri(["L2", "lam - dl", "lam + 2.4 * (1 + cs)", "dl", "lam"], 2)],
+          answer: "L2", unit: "pm", decimals: 2,
+          distractors: ["lam - dl", "lam + 2.4 * (1 + cs)", "dl", "lam"],
+          figure: figs[1],
+          text: X((w) => w("Compton'un deneyini tekrarlayan bir ekip, molibden anotlu tüpten çıkan λ = {lam} pm dalga boylu X ışınlarını bir grafit bloğa gönderiyor. Döner bir kol üzerindeki dedektör, geliş doğrultusuyla θ = {th}° açı yapacak konuma getiriliyor. Dedektöre ulaşan saçılmış X ışınlarının dalga boyu kaç pm'dir? " + SB + "; cos {th}° = {cs})",
+            "A team repeating Compton's experiment sends X-rays of wavelength λ = {lam} pm from a tube with a molybdenum anode onto a graphite block. A detector on a rotating arm is set at θ = {th}° to the incident direction. What is the wavelength of the scattered X-rays reaching the detector, in pm? " + SBen + "; cos {th}° = {cs})",
+            "Ein Team wiederholt Comptons Versuch und schickt Röntgenstrahlen der Wellenlänge λ = {lam} pm aus einer Röhre mit Molybdänanode auf einen Graphitblock. Ein Detektor auf einem Schwenkarm wird unter θ = {th}° zur Einfallsrichtung aufgestellt. Welche Wellenlänge in pm haben die gestreuten Röntgenstrahlen am Detektor? " + SBde + "; cos {th}° = {cs})")),
           steps: X((w) => [
-            w("TODO kurgu 1 adım 1 (tr)", "TODO scenario 1 step 1 (en)", "TODO Szenario 1 Schritt 1 (de)"),
-            w("TODO kurgu 1 adım 2 (tr)", "TODO scenario 1 step 2 (en)", "TODO Szenario 1 Schritt 2 (de)"),
+            w("Kayma: Δλ = λ<sub>C</sub>·(1 − cos θ) = 2,4 · (1 − ({cs})) = {dl:2} pm.", "Shift: Δλ = λ<sub>C</sub>·(1 − cos θ) = 2.4 · (1 − ({cs})) = {dl:2} pm.", "Verschiebung: Δλ = λ<sub>C</sub>·(1 − cos θ) = 2,4 · (1 − ({cs})) = {dl:2} pm."),
+            w("Saçılan foton enerji kaybettiği için dalga boyu uzar: λ' = λ + Δλ = {lam} + {dl:2} = {L2:2} pm.", "The scattered photon has lost energy, so its wavelength is longer: λ' = λ + Δλ = {lam} + {dl:2} = {L2:2} pm.", "Das gestreute Photon hat Energie verloren, seine Wellenlänge wird größer: λ' = λ + Δλ = {lam} + {dl:2} = {L2:2} pm."),
           ]),
         },
-        { // k2 TODO: durum/düzenek 2 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 2 sorusu (tr)", "TODO scenario 2 question (en)", "TODO Szenario 2 Frage (de)")),
+        { // k2: havalimanı geri saçılma tarayıcısı — θ = 180°, saçılan fotonun enerjisi (keV)
+          vars: { lam: { values: [12.4, 15.5, 20, 24.8, 31] }, L2: "lam + 4.8", E2: "1240 / L2" },
+          where: [...ayri(["E2", "1240 / lam", "1240 / (lam - 4.8)", "1240 / (lam + 2.4)", "1240 / 4.8"], 1)],
+          answer: "E2", unit: "keV", decimals: 1,
+          distractors: ["1240 / lam", "1240 / (lam - 4.8)", "1240 / (lam + 2.4)", "1240 / 4.8"],
+          figure: figs[2],
+          text: X((w) => w("Bir havalimanındaki geri saçılma tarayıcısı, yolcuya dalga boyu λ = {lam} pm olan X ışını fotonları gönderir; kaynağın yanındaki dedektör, vücuttaki serbest elektronlardan tam geri (θ = 180°) saçılan fotonları sayar. Dedektöre ulaşan bir fotonun enerjisi kaç keV'dir? " + SB + "; h·c = 1240 keV·pm; cos 180° = −1)",
+            "An airport backscatter scanner sends X-ray photons of wavelength λ = {lam} pm towards a passenger; a detector next to the source counts the photons scattered straight back (θ = 180°) by free electrons in the body. What is the energy of a photon reaching the detector, in keV? " + SBen + "; h·c = 1240 keV·pm; cos 180° = −1)",
+            "Ein Rückstreuscanner am Flughafen schickt Röntgenphotonen der Wellenlänge λ = {lam} pm auf einen Fluggast; ein Detektor neben der Quelle zählt die von freien Elektronen im Körper genau zurück (θ = 180°) gestreuten Photonen. Welche Energie in keV hat ein Photon, das den Detektor erreicht? " + SBde + "; h·c = 1240 keV·pm; cos 180° = −1)")),
           steps: X((w) => [
-            w("TODO kurgu 2 adım 1 (tr)", "TODO scenario 2 step 1 (en)", "TODO Szenario 2 Schritt 1 (de)"),
-            w("TODO kurgu 2 adım 2 (tr)", "TODO scenario 2 step 2 (en)", "TODO Szenario 2 Schritt 2 (de)"),
+            w("Geri saçılmada kayma en büyüktür: Δλ = 2,4 · (1 − (−1)) = 4,8 pm ⇒ λ' = {lam} + 4,8 = {L2} pm.", "In backscattering the shift is largest: Δλ = 2.4 · (1 − (−1)) = 4.8 pm ⇒ λ' = {lam} + 4.8 = {L2} pm.", "Bei Rückstreuung ist die Verschiebung am größten: Δλ = 2,4 · (1 − (−1)) = 4,8 pm ⇒ λ' = {lam} + 4,8 = {L2} pm."),
+            w("E' = h·c / λ' = 1240 / {L2} = {E2:1} keV (gelen foton {=1240/lam:1} keV idi).", "E' = h·c / λ' = 1240 / {L2} = {E2:1} keV (the incident photon had {=1240/lam:1} keV).", "E' = h·c / λ' = 1240 / {L2} = {E2:1} keV (das einfallende Photon hatte {=1240/lam:1} keV)."),
           ]),
         },
-        { // k3 TODO: durum/düzenek 3 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 3 sorusu (tr)", "TODO scenario 3 question (en)", "TODO Szenario 3 Frage (de)")),
+        { // k3: ters soru — alüminyum folyo, dedektörde λ' ölçülüyor → gelen λ
+          vars: { lam: { values: [20, 25, 30, 35, 40, 50] }, th: { values: [53, 60, 120, 143] }, cs: "if(th == 53, 0.6, if(th == 60, 0.5, if(th == 120, -0.5, -0.8)))", dl: "2.4 * (1 - cs)", L2: "lam + dl" },
+          where: [...ayri(["lam", "L2 + dl", "L2 - 2.4 * (1 + cs)", "L2", "dl"], 2)],
+          answer: "lam", unit: "pm", decimals: 2,
+          distractors: ["L2 + dl", "L2 - 2.4 * (1 + cs)", "L2", "dl"],
+          figure: figs[3],
+          text: X((w) => w("İnce bir alüminyum folyoya gönderilen tek dalga boylu X ışınlarının, geliş doğrultusuyla θ = {th}° açı yapan yönde saçılanlarının dalga boyu bir dedektörle λ' = {L2:2} pm olarak ölçülüyor. Folyoya gelen X ışınlarının dalga boyu kaç pm'dir? " + SB + "; cos {th}° = {cs})",
+            "Monochromatic X-rays are sent onto a thin aluminium foil; a detector measures the wavelength of the X-rays scattered at θ = {th}° to the incident direction as λ' = {L2:2} pm. What is the wavelength of the X-rays falling on the foil, in pm? " + SBen + "; cos {th}° = {cs})",
+            "Monochromatische Röntgenstrahlen treffen auf eine dünne Aluminiumfolie; ein Detektor misst für die unter θ = {th}° zur Einfallsrichtung gestreuten Strahlen die Wellenlänge λ' = {L2:2} pm. Welche Wellenlänge in pm haben die auf die Folie fallenden Röntgenstrahlen? " + SBde + "; cos {th}° = {cs})")),
           steps: X((w) => [
-            w("TODO kurgu 3 adım 1 (tr)", "TODO scenario 3 step 1 (en)", "TODO Szenario 3 Schritt 1 (de)"),
-            w("TODO kurgu 3 adım 2 (tr)", "TODO scenario 3 step 2 (en)", "TODO Szenario 3 Schritt 2 (de)"),
+            w("Δλ = λ<sub>C</sub>·(1 − cos θ) = 2,4 · (1 − ({cs})) = {dl:2} pm.", "Δλ = λ<sub>C</sub>·(1 − cos θ) = 2.4 · (1 − ({cs})) = {dl:2} pm.", "Δλ = λ<sub>C</sub>·(1 − cos θ) = 2,4 · (1 − ({cs})) = {dl:2} pm."),
+            w("Saçılan dalga boyu gelenden büyüktür: λ = λ' − Δλ = {L2:2} − {dl:2} = {lam} pm.", "The scattered wavelength is longer than the incident one: λ = λ' − Δλ = {L2:2} − {dl:2} = {lam} pm.", "Die gestreute Wellenlänge ist größer als die einfallende: λ = λ' − Δλ = {L2:2} − {dl:2} = {lam} pm."),
           ]),
         },
-        { // k4 TODO: durum/düzenek 4 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 4 sorusu (tr)", "TODO scenario 4 question (en)", "TODO Szenario 4 Frage (de)")),
+        { // k4: karbon hedef, iki dedektör — ölçülen dalga boyları arasındaki fark
+          vars: { lam: { values: [18, 24, 30] }, j: { values: [1, 2, 3, 4, 5] }, t1: "pick(j, 60, 53, 37, 60, 53)", t2: "pick(j, 120, 127, 143, 143, 120)",
+            c1: "pick(j, 0.5, 0.6, 0.8, 0.5, 0.6)", c2: "pick(j, -0.5, -0.6, -0.8, -0.8, -0.5)", d1: "2.4 * (1 - c1)", d2: "2.4 * (1 - c2)", fark: "d2 - d1" },
+          where: [...ayri(["fark", "d2", "d1 + d2", "lam + d1", "lam + d2"], 2)],
+          answer: "fark", unit: "pm", decimals: 2,
+          distractors: ["d2", "d1 + d2", "lam + d1", "lam + d2"],
+          figure: figs[4],
+          text: X((w) => w("λ = {lam} pm dalga boylu X ışınları küçük bir karbon hedefte saçılıyor. Geliş doğrultusuyla θ<sub>1</sub> = {t1}° açı yapan D<sub>1</sub> dedektörü ile θ<sub>2</sub> = {t2}° açı yapan D<sub>2</sub> dedektörü saçılan ışınların dalga boyunu ölçüyor. D<sub>2</sub>'nin ölçtüğü dalga boyu, D<sub>1</sub>'inkinden kaç pm büyüktür? " + SB + "; cos {t1}° = {c1}, cos {t2}° = {c2})",
+            "X-rays of wavelength λ = {lam} pm are scattered by a small carbon target. Detector D<sub>1</sub> at θ<sub>1</sub> = {t1}° and detector D<sub>2</sub> at θ<sub>2</sub> = {t2}° to the incident direction measure the wavelength of the scattered rays. By how many pm is the wavelength measured by D<sub>2</sub> larger than that measured by D<sub>1</sub>? " + SBen + "; cos {t1}° = {c1}, cos {t2}° = {c2})",
+            "Röntgenstrahlen der Wellenlänge λ = {lam} pm werden an einem kleinen Kohlenstofftarget gestreut. Der Detektor D<sub>1</sub> unter θ<sub>1</sub> = {t1}° und der Detektor D<sub>2</sub> unter θ<sub>2</sub> = {t2}° zur Einfallsrichtung messen die Wellenlänge der gestreuten Strahlen. Um wie viele pm ist die von D<sub>2</sub> gemessene Wellenlänge größer als die von D<sub>1</sub>? " + SBde + "; cos {t1}° = {c1}, cos {t2}° = {c2})")),
           steps: X((w) => [
-            w("TODO kurgu 4 adım 1 (tr)", "TODO scenario 4 step 1 (en)", "TODO Szenario 4 Schritt 1 (de)"),
-            w("TODO kurgu 4 adım 2 (tr)", "TODO scenario 4 step 2 (en)", "TODO Szenario 4 Schritt 2 (de)"),
+            w("Δλ<sub>1</sub> = 2,4 · (1 − ({c1})) = {d1:2} pm; Δλ<sub>2</sub> = 2,4 · (1 − ({c2})) = {d2:2} pm.", "Δλ<sub>1</sub> = 2.4 · (1 − ({c1})) = {d1:2} pm; Δλ<sub>2</sub> = 2.4 · (1 − ({c2})) = {d2:2} pm.", "Δλ<sub>1</sub> = 2,4 · (1 − ({c1})) = {d1:2} pm; Δλ<sub>2</sub> = 2,4 · (1 − ({c2})) = {d2:2} pm."),
+            w("Gelen λ ikisinde de aynıdır, fark yalnız kaymalardan gelir: λ'<sub>2</sub> − λ'<sub>1</sub> = {d2:2} − {d1:2} = {fark:2} pm.", "The incident λ is the same for both, so the difference comes only from the shifts: λ'<sub>2</sub> − λ'<sub>1</sub> = {d2:2} − {d1:2} = {fark:2} pm.", "Das einfallende λ ist für beide gleich; der Unterschied kommt nur von den Verschiebungen: λ'<sub>2</sub> − λ'<sub>1</sub> = {d2:2} − {d1:2} = {fark:2} pm."),
           ]),
         },
-        { // k5 TODO: durum/düzenek 5 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 5 sorusu (tr)", "TODO scenario 5 question (en)", "TODO Szenario 5 Frage (de)")),
+        { // k5: tıbbi görüntüleme — gama fotonu (enerjisi verilir) dokuda 90° saçılıyor → λ'
+          vars: { E: { values: [124, 155, 200, 248, 310] }, lam: "1240 / E", L2: "lam + 2.4" },
+          where: [...ayri(["L2", "lam", "lam - 2.4", "lam + 4.8", "2.4"], 1)],
+          answer: "L2", unit: "pm", decimals: 1,
+          distractors: ["lam", "lam - 2.4", "lam + 4.8", "2.4"],
+          figure: figs[5],
+          text: X((w) => w("Tıbbi görüntülemede kaynaktan çıkan E = {E} keV enerjili bir gama fotonu, hastanın dokusundaki serbest sayılabilecek bir elektrondan geliş doğrultusuna dik (θ = 90°) saçılarak gama kamerasına ulaşıyor. Kameraya ulaşan fotonun dalga boyu kaç pm'dir? " + SB + "; h·c = 1240 keV·pm; cos 90° = 0)",
+            "In medical imaging, a gamma photon of energy E = {E} keV from the source is scattered by an effectively free electron in the patient's tissue perpendicular to its original direction (θ = 90°) and reaches the gamma camera. What is the wavelength of the photon reaching the camera, in pm? " + SBen + "; h·c = 1240 keV·pm; cos 90° = 0)",
+            "In der medizinischen Bildgebung wird ein Gammaphoton der Energie E = {E} keV aus der Quelle an einem nahezu freien Elektron im Gewebe des Patienten senkrecht zur Einfallsrichtung (θ = 90°) gestreut und erreicht die Gammakamera. Welche Wellenlänge in pm hat das Photon an der Kamera? " + SBde + "; h·c = 1240 keV·pm; cos 90° = 0)")),
           steps: X((w) => [
-            w("TODO kurgu 5 adım 1 (tr)", "TODO scenario 5 step 1 (en)", "TODO Szenario 5 Schritt 1 (de)"),
-            w("TODO kurgu 5 adım 2 (tr)", "TODO scenario 5 step 2 (en)", "TODO Szenario 5 Schritt 2 (de)"),
+            w("Gelen fotonun dalga boyu: λ = h·c / E = 1240 / {E} = {lam:1} pm.", "Wavelength of the incident photon: λ = h·c / E = 1240 / {E} = {lam:1} pm.", "Wellenlänge des einfallenden Photons: λ = h·c / E = 1240 / {E} = {lam:1} pm."),
+            w("θ = 90°'de Δλ = 2,4 · (1 − 0) = 2,4 pm ⇒ λ' = {lam:1} + 2,4 = {L2:1} pm.", "At θ = 90°, Δλ = 2.4 · (1 − 0) = 2.4 pm ⇒ λ' = {lam:1} + 2.4 = {L2:1} pm.", "Bei θ = 90° ist Δλ = 2,4 · (1 − 0) = 2,4 pm ⇒ λ' = {lam:1} + 2,4 = {L2:1} pm."),
           ]),
         },
       ],
     });
   }
 
-  // ---------- ISKELET fiz12-modern-foton-momentum-kolay (tools/iskelet.js, 2026-12-13): TODO'ları doldur; TODO kaldıkça check.js hata verir ----------
-  { // blok kapsamı: ortak yardımcılar (questions/_ortak.js) bu bloğa özel adlarla alınır
-    const { X } = QB.ORTAK;
+  // ---------- fiz12-modern-foton-momentum-kolay: foton momentumu p = h / λ = E / c; ışık basıncı kuvveti; elektronla karşılaştırma ----------
+  { // aile modern-foton-momentum
+    const { X, FC } = QB.ORTAK;
+    const ayri = (ex, k) => { const f = Math.pow(10, k), o = []; for (let i = 0; i < ex.length; i++) for (let j = i + 1; j < ex.length; j++) o.push(`round(${f} * (${ex[i]})) != round(${f} * (${ex[j]}))`); return o; };
+    const foton = (f, x1, y1, x2, y2, cls = "ln") => {
+      const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, p = [];
+      for (let s = 0; s <= L - 10; s += 1.5) { const a = 3.5 * Math.sin((2 * Math.PI * s) / 11); p.push([x1 + ux * s - uy * a, y1 + uy * s + ux * a]); }
+      return f.polyline(p, cls) + f.arrow(x2 - ux * 12, y2 - uy * 12, x2, y2, cls, 8);
+    };
+    const figs = {
+      1: (v, f) => { // lazer işaretleyici
+        const s = f.svg(340, 150), y = 70;
+        s.add(f.rect(20, y - 10, 96, 20, "obj", 8), f.rect(30, y - 14, 18, 4, "obj", 2), f.text(68, y + 30, FC(f, "lazer işaretleyici", "laser pointer", "Laserpointer"), { cls: "mut", size: 11 }),
+          f.line(116, y, 320, y, "thin"), foton(f, 150, y, 290, y, "acc"), f.text(220, y - 26, "λ = " + f.n(v.lam) + " nm", { halo: true }), f.text(220, y + 30, "p = ?", { halo: true }));
+        return s;
+      },
+      2: (v, f) => { // diş röntgeni: tüp → diş → film
+        const s = f.svg(340, 170), y = 80;
+        s.add(f.rect(14, y - 26, 70, 52, "obj", 8), f.rect(84, y - 10, 26, 20, "obj", 3), f.text(50, y + 42, FC(f, "X ışını tüpü", "X-ray tube", "Röntgenröhre"), { cls: "mut", size: 11 }),
+          foton(f, 114, y, 246, y, "acc"), f.text(180, y - 26, "E = " + f.n(v.E) + " keV", { halo: true }),
+          f.poly([[256, y - 30], [270, y - 36], [284, y - 30], [280, y + 22], [270, y + 28], [260, y + 22]]), f.rect(298, y - 36, 8, 72, "obj"), f.text(276, y + 54, FC(f, "diş, film", "tooth, film", "Zahn, Film"), { cls: "mut", size: 11 }));
+        return s;
+      },
+      3: (v, f) => { // güneş yelkeni: ışık dik gelip yansıyor
+        const s = f.svg(340, 200), xs = 230;
+        s.add(f.line(xs, 30, xs, 170, "ln thick"), f.dimV(xs + 18, 30, 170, "a = " + f.n(v.a) + " m", false, true),
+          foton(f, 40, 60, xs - 6, 60, "acc"), foton(f, 40, 100, xs - 6, 100, "acc"), foton(f, 40, 140, xs - 6, 140, "acc"),
+          f.arrow(xs - 8, 80, 130, 80, "ghost", 7), f.arrow(xs - 8, 120, 130, 120, "ghost", 7),
+          f.text(100, 22, "I = 1360 W/m²", { halo: true }), f.arrow(xs + 4, 186, xs + 60, 186, "ln", 8), f.text(xs - 6, 186, "F = ?", { a: "end", halo: true }));
+        return s;
+      },
+      4: (v, f) => { // aynı enerjili elektron ve foton
+        const s = f.svg(340, 190), y1 = 50, y2 = 158;
+        s.add(f.line(40, y1 - 26, 40, y1 + 26, "ln thick"), f.line(110, y1 - 26, 110, y1 + 26, "ln thick"), f.text(40, y1 - 36, "−", { size: 14 }), f.text(110, y1 - 36, "+", { size: 14 }),
+          f.circle(54, y1, 7, "obj"), f.text(54, y1, "e", { size: 10 }), f.arrow(120, y1, 200, y1, "acc", 8), f.circle(212, y1, 7, "obj"), f.text(212, y1, "e", { size: 10 }),
+          f.dimH(40, 110, y1 + 40, "V = " + f.n(v.V) + " V", true, true), f.text(232, y1, "p_e = ?", { a: "start", halo: true }),
+          foton(f, 60, y2, 200, y2, "acc"), f.text(130, y2 - 24, "E = " + f.n(v.V) + " eV", { halo: true }), f.text(212, y2, "p_γ = ?", { a: "start", halo: true }));
+        return s;
+      },
+      5: (v, f) => { // aynı dalga boylu foton ve elektron
+        const s = f.svg(340, 170), y1 = 50, y2 = 120;
+        s.add(foton(f, 40, y1, 200, y1, "acc"), f.text(120, y1 - 24, FC(f, "foton", "photon", "Photon"), { cls: "mut", size: 11 }), f.text(214, y1, "λ = " + f.n(v.lam) + " nm", { a: "start", halo: true }),
+          f.circle(52, y2, 8, "obj"), f.text(52, y2, "e", { size: 10 }), f.arrow(64, y2, 200, y2, "ln", 8), f.text(120, y2 + 22, FC(f, "elektron", "electron", "Elektron"), { cls: "mut", size: 11 }),
+          f.text(214, y2 - 10, "λ = " + f.n(v.lam) + " nm", { a: "start", halo: true }), f.text(214, y2 + 12, "v = ?", { a: "start", halo: true }));
+        return s;
+      },
+    };
+    const H = "h = 6,63·10⁻³⁴ J·s", Hen = "h = 6.63·10⁻³⁴ J·s";
     QB.add({
       id: "fiz12-modern-foton-momentum-kolay", subject: "fizik", topic: "modern", grade: 12, level: 1,
       aile: "modern-foton-momentum",
-      unit: "TODO", // TODO: birim ("" birimsiz); gerekirse decimals: N
+      celdiriciIsaret: true,
+      unit: "· 10⁻²⁷ kg·m/s", decimals: 2,
       scenarios: [
-        { // k1 TODO: durum/düzenek 1 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 1 sorusu (tr)", "TODO scenario 1 question (en)", "TODO Szenario 1 Frage (de)")),
+        { // k1: lazer işaretleyicinin bir fotonu → p (×10⁻²⁷)
+          vars: { lam: { values: [405, 450, 488, 532, 635, 650] }, p: "663 / lam", pe: "sqrt(2 * 9.1e-31 * 1240 / lam * 1.6e-19) / 1e-27" },
+          where: [...ayri(["p", "2 * p", "p / 2", "10 * p", "pe"], 2)],
+          answer: "p", unit: "· 10⁻²⁷ kg·m/s", decimals: 2,
+          distractors: ["2 * p", "p / 2", "10 * p", "pe"],
+          figure: figs[1],
+          text: X((w) => w("Bir lazer işaretleyici dalga boyu λ = {lam} nm olan ışık yayıyor. Bu ışığın bir fotonunun momentumunun büyüklüğü kaç × 10⁻²⁷ kg·m/s'dir? (" + H + "; h·c = 1240 eV·nm; m<sub>e</sub> = 9,1·10⁻³¹ kg; 1 eV = 1,6·10⁻¹⁹ J)",
+            "A laser pointer emits light of wavelength λ = {lam} nm. What is the magnitude of the momentum of one photon of this light, in units of 10⁻²⁷ kg·m/s? (" + Hen + "; h·c = 1240 eV·nm; m<sub>e</sub> = 9.1·10⁻³¹ kg; 1 eV = 1.6·10⁻¹⁹ J)",
+            "Ein Laserpointer sendet Licht der Wellenlänge λ = {lam} nm aus. Wie groß ist der Impuls eines Photons dieses Lichts in 10⁻²⁷ kg·m/s? (" + H + "; h·c = 1240 eV·nm; m<sub>e</sub> = 9,1·10⁻³¹ kg; 1 eV = 1,6·10⁻¹⁹ J)")),
           steps: X((w) => [
-            w("TODO kurgu 1 adım 1 (tr)", "TODO scenario 1 step 1 (en)", "TODO Szenario 1 Schritt 1 (de)"),
-            w("TODO kurgu 1 adım 2 (tr)", "TODO scenario 1 step 2 (en)", "TODO Szenario 1 Schritt 2 (de)"),
+            w("Fotonun kütlesi yoktur; momentumu de Broglie bağıntısından gelir: p = h / λ (λ metreye çevrilir: {lam} nm = {lam}·10⁻⁹ m).", "A photon has no mass; its momentum comes from the de Broglie relation: p = h / λ (convert λ to metres: {lam} nm = {lam}·10⁻⁹ m).", "Ein Photon hat keine Masse; sein Impuls folgt aus der De-Broglie-Beziehung: p = h / λ (λ in Metern: {lam} nm = {lam}·10⁻⁹ m)."),
+            w("p = 6,63·10⁻³⁴ / ({lam}·10⁻⁹) = {p:2} · 10⁻²⁷ kg·m/s.", "p = 6.63·10⁻³⁴ / ({lam}·10⁻⁹) = {p:2} · 10⁻²⁷ kg·m/s.", "p = 6,63·10⁻³⁴ / ({lam}·10⁻⁹) = {p:2} · 10⁻²⁷ kg·m/s."),
           ]),
         },
-        { // k2 TODO: durum/düzenek 2 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 2 sorusu (tr)", "TODO scenario 2 question (en)", "TODO Szenario 2 Frage (de)")),
+        { // k2: diş röntgeni fotonu, enerjisi keV → p = E / c (×10⁻²⁴)
+          vars: { E: { values: [20, 25, 30, 40, 50, 60] }, p: "E * 1.6e-16 / 3e8 / 1e-24", pe: "sqrt(2 * 9.1e-31 * E * 1.6e-16) / 1e-24" },
+          where: [...ayri(["p", "pe", "1000 * p", "1240 / E", "2 * p"], 2)],
+          answer: "p", unit: "· 10⁻²⁴ kg·m/s", decimals: 2,
+          distractors: ["pe", "1000 * p", "1240 / E", "2 * p"],
+          figure: figs[2],
+          text: X((w) => w("Bir diş röntgeni cihazının tüpünden çıkan bir X ışını fotonunun enerjisi E = {E} keV'dir. Bu fotonun momentumunun büyüklüğü kaç × 10⁻²⁴ kg·m/s'dir? (c = 3·10⁸ m/s; 1 eV = 1,6·10⁻¹⁹ J; m<sub>e</sub> = 9,1·10⁻³¹ kg; h·c = 1240 keV·pm)",
+            "An X-ray photon leaving the tube of a dental X-ray unit has energy E = {E} keV. What is the magnitude of the momentum of this photon, in units of 10⁻²⁴ kg·m/s? (c = 3·10⁸ m/s; 1 eV = 1.6·10⁻¹⁹ J; m<sub>e</sub> = 9.1·10⁻³¹ kg; h·c = 1240 keV·pm)",
+            "Ein Röntgenphoton aus der Röhre eines Dentalröntgengeräts hat die Energie E = {E} keV. Wie groß ist sein Impuls in 10⁻²⁴ kg·m/s? (c = 3·10⁸ m/s; 1 eV = 1,6·10⁻¹⁹ J; m<sub>e</sub> = 9,1·10⁻³¹ kg; h·c = 1240 keV·pm)")),
           steps: X((w) => [
-            w("TODO kurgu 2 adım 1 (tr)", "TODO scenario 2 step 1 (en)", "TODO Szenario 2 Schritt 1 (de)"),
-            w("TODO kurgu 2 adım 2 (tr)", "TODO scenario 2 step 2 (en)", "TODO Szenario 2 Schritt 2 (de)"),
+            w("Enerji joule'e çevrilir: E = {E}·10³ · 1,6·10⁻¹⁹ = {=E*1.6} · 10⁻¹⁶ J.", "Convert the energy to joules: E = {E}·10³ · 1.6·10⁻¹⁹ = {=E*1.6} · 10⁻¹⁶ J.", "Energie in Joule: E = {E}·10³ · 1,6·10⁻¹⁹ = {=E*1.6} · 10⁻¹⁶ J."),
+            w("Foton için p = E / c = {=E*1.6}·10⁻¹⁶ / 3·10⁸ = {p:2} · 10⁻²⁴ kg·m/s (½mv² bağıntısı fotona uygulanmaz).", "For a photon p = E / c = {=E*1.6}·10⁻¹⁶ / 3·10⁸ = {p:2} · 10⁻²⁴ kg·m/s (the ½mv² relation does not apply to a photon).", "Für ein Photon gilt p = E / c = {=E*1.6}·10⁻¹⁶ / 3·10⁸ = {p:2} · 10⁻²⁴ kg·m/s (½mv² gilt für Photonen nicht)."),
           ]),
         },
-        { // k3 TODO: durum/düzenek 3 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 3 sorusu (tr)", "TODO scenario 3 question (en)", "TODO Szenario 3 Frage (de)")),
+        { // k3: kare güneş yelkeni, ışığı tam yansıtıyor → F (mN)
+          vars: { a: { values: [10, 12, 14, 20, 25, 30] }, A: "a * a", F: "2 * 1360 * A / 3e8 * 1000" },
+          where: [...ayri(["F", "F / 2", "F / 4", "2 * F", "2 * 1360 * a / 3e8 * 1000"], 2)],
+          answer: "F", unit: "mN", decimals: 2,
+          distractors: ["F / 2", "F / 4", "2 * F", "2 * 1360 * a / 3e8 * 1000"],
+          figure: figs[3],
+          text: X((w) => w("Dünya yakınındaki bir uzay aracının kenar uzunluğu a = {a} m olan kare güneş yelkeni, Güneş ışığına dik durmakta ve gelen ışığın tamamını geri yansıtmaktadır. Yelkene dik gelen ışığın şiddeti I = 1360 W/m² olduğuna göre ışığın yelkene uyguladığı kuvvet kaç mN'dir? (c = 3·10⁸ m/s)",
+            "A square solar sail with side length a = {a} m on a spacecraft near the Earth faces the Sun squarely and reflects all of the incoming light straight back. The intensity of the light falling perpendicularly on the sail is I = 1360 W/m². What force does the light exert on the sail, in mN? (c = 3·10⁸ m/s)",
+            "Ein quadratisches Sonnensegel mit der Kantenlänge a = {a} m an einer Raumsonde in Erdnähe steht senkrecht zum Sonnenlicht und reflektiert das gesamte Licht zurück. Die Intensität des senkrecht einfallenden Lichts beträgt I = 1360 W/m². Welche Kraft in mN übt das Licht auf das Segel aus? (c = 3·10⁸ m/s)")),
           steps: X((w) => [
-            w("TODO kurgu 3 adım 1 (tr)", "TODO scenario 3 step 1 (en)", "TODO Szenario 3 Schritt 1 (de)"),
-            w("TODO kurgu 3 adım 2 (tr)", "TODO scenario 3 step 2 (en)", "TODO Szenario 3 Schritt 2 (de)"),
+            w("Yelkene her saniye gelen ışık gücü: P = I·a² = 1360 · {A} = {=1360*A} W; saniyede taşınan momentum P / c'dir.", "Light power reaching the sail: P = I·a² = 1360 · {A} = {=1360*A} W; the momentum delivered per second is P / c.", "Auf das Segel fallende Lichtleistung: P = I·a² = 1360 · {A} = {=1360*A} W; pro Sekunde transportierter Impuls ist P / c."),
+            w("Tam yansımada momentum değişimi iki katıdır: F = 2P / c = 2 · {=1360*A} / 3·10⁸ = {F:2} · 10⁻³ N = {F:2} mN.", "For full reflection the momentum change is doubled: F = 2P / c = 2 · {=1360*A} / 3·10⁸ = {F:2} · 10⁻³ N = {F:2} mN.", "Bei vollständiger Reflexion verdoppelt sich die Impulsänderung: F = 2P / c = 2 · {=1360*A} / 3·10⁸ = {F:2} · 10⁻³ N = {F:2} mN."),
           ]),
         },
-        { // k4 TODO: durum/düzenek 4 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 4 sorusu (tr)", "TODO scenario 4 question (en)", "TODO Szenario 4 Frage (de)")),
+        { // k4: aynı enerjili elektron (V ile hızlandırılmış) ve foton → p_e / p_γ
+          vars: { V: { values: [5, 10, 20, 40, 50] }, r: "3e8 * sqrt(2 * 9.1e-31 / (V * 1.6e-19))" },
+          where: [...ayri(["r", "1", "r / sqrt(2)", "r / 2", "2 * r"], 0)],
+          answer: "r", unit: "", decimals: 0,
+          distractors: ["1", "r / sqrt(2)", "r / 2", "2 * r"],
+          figure: figs[4],
+          text: X((w) => w("Durgun hâlden V = {V} V gerilimle hızlandırılan bir elektronun kinetik enerjisi, enerjisi E = {V} eV olan bir fotonun enerjisine eşittir. Elektronun momentumu, fotonun momentumunun kaç katıdır? (m<sub>e</sub> = 9,1·10⁻³¹ kg; 1 eV = 1,6·10⁻¹⁹ J; c = 3·10⁸ m/s)",
+            "An electron accelerated from rest through a potential difference of V = {V} V has a kinetic energy equal to the energy of a photon with E = {V} eV. How many times the photon's momentum is the electron's momentum? (m<sub>e</sub> = 9.1·10⁻³¹ kg; 1 eV = 1.6·10⁻¹⁹ J; c = 3·10⁸ m/s)",
+            "Ein aus der Ruhe mit V = {V} V beschleunigtes Elektron hat dieselbe kinetische Energie wie ein Photon der Energie E = {V} eV. Das Wievielfache des Photonenimpulses ist der Impuls des Elektrons? (m<sub>e</sub> = 9,1·10⁻³¹ kg; 1 eV = 1,6·10⁻¹⁹ J; c = 3·10⁸ m/s)")),
           steps: X((w) => [
-            w("TODO kurgu 4 adım 1 (tr)", "TODO scenario 4 step 1 (en)", "TODO Szenario 4 Schritt 1 (de)"),
-            w("TODO kurgu 4 adım 2 (tr)", "TODO scenario 4 step 2 (en)", "TODO Szenario 4 Schritt 2 (de)"),
+            w("E = {V} · 1,6·10⁻¹⁹ = {=V*1.6} · 10⁻¹⁹ J. Elektron: p<sub>e</sub> = √(2·m<sub>e</sub>·E) = {=sqrt(2*9.1e-31*V*1.6e-19)/1e-24:2} · 10⁻²⁴ kg·m/s.", "E = {V} · 1.6·10⁻¹⁹ = {=V*1.6} · 10⁻¹⁹ J. Electron: p<sub>e</sub> = √(2·m<sub>e</sub>·E) = {=sqrt(2*9.1e-31*V*1.6e-19)/1e-24:2} · 10⁻²⁴ kg·m/s.", "E = {V} · 1,6·10⁻¹⁹ = {=V*1.6} · 10⁻¹⁹ J. Elektron: p<sub>e</sub> = √(2·m<sub>e</sub>·E) = {=sqrt(2*9.1e-31*V*1.6e-19)/1e-24:2} · 10⁻²⁴ kg·m/s."),
+            w("Foton: p<sub>γ</sub> = E / c = {=V*1.6e-19/3e8/1e-27:2} · 10⁻²⁷ kg·m/s ⇒ p<sub>e</sub> / p<sub>γ</sub> ≈ {r:0} (eşit enerji eşit momentum demek değildir).", "Photon: p<sub>γ</sub> = E / c = {=V*1.6e-19/3e8/1e-27:2} · 10⁻²⁷ kg·m/s ⇒ p<sub>e</sub> / p<sub>γ</sub> ≈ {r:0} (equal energy does not mean equal momentum).", "Photon: p<sub>γ</sub> = E / c = {=V*1.6e-19/3e8/1e-27:2} · 10⁻²⁷ kg·m/s ⇒ p<sub>e</sub> / p<sub>γ</sub> ≈ {r:0} (gleiche Energie bedeutet nicht gleichen Impuls)."),
           ]),
         },
-        { // k5 TODO: durum/düzenek 5 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 5 sorusu (tr)", "TODO scenario 5 question (en)", "TODO Szenario 5 Frage (de)")),
+        { // k5: de Broglie dalga boyu bir ışık fotonununkine eşit elektron → sürat (km/s)
+          vars: { lam: { values: [400, 450, 500, 600, 700] }, v: "6.63e-34 / (9.1e-31 * lam * 1e-9) / 1000", vE: "sqrt(2 * 1240 / lam * 1.6e-19 / 9.1e-31) / 1000" },
+          where: [...ayri(["v", "300000", "vE", "10 * v", "2 * v"], 2)],
+          answer: "v", unit: "km/s", decimals: 2,
+          distractors: ["300000", "vE", "10 * v", "2 * v"],
+          figure: figs[5],
+          text: X((w) => w("Yavaş bir elektronun de Broglie dalga boyu, dalga boyu λ = {lam} nm olan bir ışık fotonunun dalga boyuna eşittir. Bu elektronun sürati kaç km/s'dir? (" + H + "; m<sub>e</sub> = 9,1·10⁻³¹ kg; h·c = 1240 eV·nm; 1 eV = 1,6·10⁻¹⁹ J)",
+            "The de Broglie wavelength of a slow electron equals the wavelength of a light photon with λ = {lam} nm. What is the speed of this electron, in km/s? (" + Hen + "; m<sub>e</sub> = 9.1·10⁻³¹ kg; h·c = 1240 eV·nm; 1 eV = 1.6·10⁻¹⁹ J)",
+            "Die De-Broglie-Wellenlänge eines langsamen Elektrons ist gleich der Wellenlänge eines Lichtphotons mit λ = {lam} nm. Wie schnell ist dieses Elektron in km/s? (" + H + "; m<sub>e</sub> = 9,1·10⁻³¹ kg; h·c = 1240 eV·nm; 1 eV = 1,6·10⁻¹⁹ J)")),
           steps: X((w) => [
-            w("TODO kurgu 5 adım 1 (tr)", "TODO scenario 5 step 1 (en)", "TODO Szenario 5 Schritt 1 (de)"),
-            w("TODO kurgu 5 adım 2 (tr)", "TODO scenario 5 step 2 (en)", "TODO Szenario 5 Schritt 2 (de)"),
+            w("Dalga boyları eşitse momentumlar da eşittir: p = h / λ = 6,63·10⁻³⁴ / ({lam}·10⁻⁹) = {=663/lam:2} · 10⁻²⁷ kg·m/s.", "Equal wavelengths mean equal momenta: p = h / λ = 6.63·10⁻³⁴ / ({lam}·10⁻⁹) = {=663/lam:2} · 10⁻²⁷ kg·m/s.", "Gleiche Wellenlängen bedeuten gleiche Impulse: p = h / λ = 6,63·10⁻³⁴ / ({lam}·10⁻⁹) = {=663/lam:2} · 10⁻²⁷ kg·m/s."),
+            w("Elektron için p = m<sub>e</sub>·v ⇒ v = p / m<sub>e</sub> = {=663/lam:2}·10⁻²⁷ / 9,1·10⁻³¹ = {=v*1000:0} m/s = {v:2} km/s.", "For the electron p = m<sub>e</sub>·v ⇒ v = p / m<sub>e</sub> = {=663/lam:2}·10⁻²⁷ / 9.1·10⁻³¹ = {=v*1000:0} m/s = {v:2} km/s.", "Für das Elektron gilt p = m<sub>e</sub>·v ⇒ v = p / m<sub>e</sub> = {=663/lam:2}·10⁻²⁷ / 9,1·10⁻³¹ = {=v*1000:0} m/s = {v:2} km/s."),
           ]),
         },
       ],
