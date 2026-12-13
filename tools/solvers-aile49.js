@@ -47,4 +47,16 @@ S["fiz11-hareket-karsilikli-yaklasma-orta"] = (s) => {
 };
 // fiz11-hareket-karsilikli-yaklasma-orta]]
 
+// [[fiz11-hareket-oran-olcekleme-orta
+// oran-ölçekleme: önce ivmeyi verilen ilk durumdan sayısal olarak bulur, sonra istenen durumu doğrudan kinematikle hesaplar
+S["fiz11-hareket-oran-olcekleme-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const a = 2 * s.d1 / (s.t1 * s.t1); return Math.sqrt(2 * s.D / a); }
+  if (k === 2) { const a = (s.v1 * s.v1) / (2 * s.d1); return (s.v2 * s.v2) / (2 * a); }
+  if (k === 3) { const a = (s.v1 * s.v1) / (2 * s.L1); return Math.sqrt(2 * a * s.L); }
+  if (k === 4) { const a = kok49((a) => a / 2 - s.x1, 0, 100); return a * s.T; }
+  const v0 = 7, v1 = v0 / s.n, a = (v0 * v0 - v1 * v1) / (2 * s.d); return (v1 * v1) / (2 * a);
+};
+// fiz11-hareket-oran-olcekleme-orta]]
+
 module.exports = S;

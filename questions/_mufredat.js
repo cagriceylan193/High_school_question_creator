@@ -1217,4 +1217,5 @@ QB.curriculum({
   "fiz11-elektrostatik-kuvvet-olcum-orta": 11,  // FİZ.11.2.1 Coulomb kuvveti (ölçüm düzeneklerinden ters soru)
   // --- questions/fizik-hareket-aile49.js (iskelet) ---
   "fiz11-hareket-karsilikli-yaklasma-orta": 11,  // FİZ.11.1.3 Sabit ivmeli hareket (karşılıklı yaklaşma, yolların toplamı)
+  "fiz11-hareket-oran-olcekleme-orta": 11,  // FİZ.11.1.3 Sabit ivmeli hareket (x ∝ t², x ∝ v² oranları)
 });

@@ -111,4 +111,122 @@
       ],
     });
   }
+
+  // ---------- Aile "oran-olcekleme" (11 | hareket | orta): sabit ivmeli harekette x ∝ t² ve x ∝ v² oranları ----------
+  // Ortak model: ivme bilinmeden iki durumun oranı kurulur (durgun başlangıçta x = a·t²/2, v² = 2·a·x; durana kadar yavaşlamada tersi).
+  {
+    const { X, FC } = QB.ORTAK;
+    const E1 = (e) => `abs(10 * (${e}) - round(10 * (${e}))) < 0.000001`;
+    const et = (f, x, y, s, a = "middle") => f.text(x, y, s, { a, halo: true });
+    QB.add({
+      id: "fiz11-hareket-oran-olcekleme-orta", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+      aile: "oran-olcekleme", celdiriciIsaret: true,
+      unit: "s",
+      scenarios: [
+        { // k1 metro treni: ilk d₁ metre t₁ sürede → D metre kaç saniyede (x ∝ t²)
+          vars: { t1: { values: [2, 3, 4, 5] }, d1: { values: [3, 4, 5, 6, 8] }, n: { values: [9, 16, 25] }, D: "n * d1" },
+          where: ["2 * d1 / (t1 * t1) >= 0.5", "2 * d1 / (t1 * t1) <= 1.5", "D <= 200"],
+          answer: "t1 * sqrt(n)", decimals: 1, unit: "s",
+          distractors: ["t1 * n", "t1 * (sqrt(n) - 1)", "t1 * n / 2", "t1 * sqrt(2 * n)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 170), yg = 70, x0 = 40, x1 = 40 + 270 / v.n, x2 = 310;
+            s.add(f.line(14, yg, 326, yg, "ln thick"), f.simge("train", x0, yg - 13), f.line(x1, yg - 6, x1, yg + 6), f.line(x2, yg - 6, x2, yg + 6),
+              f.dimH(x0, x1, yg + 34, "", true), et(f, x0, yg + 62, f.n(v.d1) + " m, " + f.n(v.t1) + " s", "start"),
+              f.dimH(x0, x2, yg + 80, f.n(v.D) + " m, t = ?", true), et(f, x0 + 30, yg - 36, FC(f, "durgun hâlden", "from rest", "aus der Ruhe"), "start"));
+            return s;
+          },
+          text: X((w) => w("Bir metro treni duraktan durgun hâlden sabit ivmeyle harekete geçiyor ve ilk {t1} saniyede {d1} m yol alıyor. Tren aynı ivmeyle hızlanmayı sürdürürse kalkıştan itibaren {D} m yolu kaç saniyede alır?",
+            "A metro train leaves a station from rest with constant acceleration and covers {d1} m in the first {t1} seconds. If it keeps speeding up with the same acceleration, how many seconds after departure has it covered {D} m?",
+            "Eine U-Bahn fährt aus dem Stand mit konstanter Beschleunigung an und legt in den ersten {t1} Sekunden {d1} m zurück. Wie viele Sekunden nach der Abfahrt hat sie {D} m zurückgelegt, wenn sie mit derselben Beschleunigung weiter beschleunigt?")),
+          steps: X((w) => [
+            w("Durgun başlangıçta x = a·t²/2 olduğundan yol zamanın karesiyle orantılıdır: {D}/{d1} = (t/{t1})².", "Starting from rest, x = a·t²/2, so the distance is proportional to the square of the time: {D}/{d1} = (t/{t1})².", "Aus der Ruhe gilt x = a·t²/2, der Weg ist also proportional zum Quadrat der Zeit: {D}/{d1} = (t/{t1})²."),
+            w("t/{t1} = √{n} = {=sqrt(n)} → t = {t1}·{=sqrt(n)} = {=t1*sqrt(n):1} s.", "t/{t1} = √{n} = {=sqrt(n)} → t = {t1}·{=sqrt(n)} = {=t1*sqrt(n):1} s.", "t/{t1} = √{n} = {=sqrt(n)} → t = {t1}·{=sqrt(n)} = {=t1*sqrt(n):1} s.")]),
+        },
+        { // k2 uçak pistte: v₁ hızına d₁ metrede ulaşıyor → kalkış hızı v₂ için pist uzunluğu (x ∝ v²)
+          vars: { v1: { values: [20, 25, 30] }, d1: { values: [80, 100, 120, 150, 200, 250] }, v2: { values: [60, 70, 75, 80] } },
+          where: ["v1 * v1 / (2 * d1) >= 1.5", "v1 * v1 / (2 * d1) <= 4", E1("d1 * v2 * v2 / (v1 * v1)"), "d1 * v2 * v2 / (v1 * v1) <= 3000"],
+          answer: "d1 * v2 * v2 / (v1 * v1)", decimals: 1, unit: "m",
+          distractors: ["d1 * v2 / v1", "d1 * v2 * v2 / (v1 * v1) - d1", "2 * d1 * v2 / v1", "d1 * sqrt(v2 / v1)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 160), yg = 86, x0 = 40, x1 = 120, x2 = 312, px = x0 - 12;
+            s.add(f.ground(14, 326, yg),
+              f.path(`M${px},${yg - 12} L${px + 46},${yg - 12} Q${px + 56},${yg - 12} ${px + 56},${yg - 17} Q${px + 56},${yg - 22} ${px + 46},${yg - 22} L${px + 10},${yg - 22} L${px + 4},${yg - 34} L${px - 2},${yg - 34} L${px},${yg - 22} Z`, "obj"),
+              f.line(px + 18, yg - 17, px + 34, yg - 17), f.line(px + 26, yg - 12, px + 26, yg - 4), f.dot(px + 26, yg - 3, 2.5),
+              f.line(x1, yg - 6, x1, yg + 6), f.line(x2, yg - 6, x2, yg + 6),
+              et(f, x1 + 4, yg - 34, "v₁ = " + f.n(v.v1) + " m/s"), et(f, x2, yg - 22, "v₂ = " + f.n(v.v2) + " m/s", "end"),
+              f.dimH(x0, x1, yg + 30, f.n(v.d1) + " m", true), f.dimH(x0, x2, yg + 50, "?", true));
+            return s;
+          },
+          text: X((w) => w("Bir yolcu uçağı pistin başından durgun hâlden sabit ivmeyle hızlanıyor ve {d1} m yol aldığında hızı {v1} m/s oluyor. Uçağın havalanabilmesi için hızının {v2} m/s'ye ulaşması gerekiyor. Aynı ivmeyle hızlanan uçak için pistin başından itibaren en az kaç m pist gerekir?",
+            "An airliner speeds up from rest at the start of the runway with constant acceleration and reaches {v1} m/s after covering {d1} m. To take off it must reach {v2} m/s. What minimum runway length, in m from the start, does the plane need when it keeps the same acceleration?",
+            "Ein Passagierflugzeug beschleunigt am Anfang der Startbahn aus der Ruhe konstant und hat nach {d1} m die Geschwindigkeit {v1} m/s. Zum Abheben muss es {v2} m/s erreichen. Wie viele Meter Startbahn braucht das Flugzeug bei gleicher Beschleunigung mindestens, vom Anfang aus gemessen?")),
+          steps: X((w) => [
+            w("Durgun başlangıçta v² = 2·a·x; ivme aynı olduğundan yol hızın karesiyle orantılıdır: x/{d1} = ({v2}/{v1})².", "From rest, v² = 2·a·x; with the same acceleration the distance is proportional to the square of the speed: x/{d1} = ({v2}/{v1})².", "Aus der Ruhe gilt v² = 2·a·x; bei gleicher Beschleunigung ist der Weg proportional zum Quadrat der Geschwindigkeit: x/{d1} = ({v2}/{v1})²."),
+            w("x = {d1}·({=v2/v1:2})² = {=d1*v2*v2/(v1*v1):1} m.", "x = {d1}·({=v2/v1:2})² = {=d1*v2*v2/(v1*v1):1} m.", "x = {d1}·({=v2/v1:2})² = {=d1*v2*v2/(v1*v1):1} m.")]),
+        },
+        { // k3 eğik makaralı rampada kayan koli: ilk L₁ metrede v₁ → rampanın sonunda hız (v ∝ √x)
+          vars: { L1: { values: [1, 1.5, 2, 3] }, v1: { values: [1, 1.5, 2] }, n: { values: [4, 9, 16] }, L: "n * L1" },
+          where: ["v1 * v1 / (2 * L1) >= 0.3", "v1 * v1 / (2 * L1) <= 2", "L <= 30"],
+          answer: "v1 * sqrt(n)", decimals: 1, unit: "m/s",
+          distractors: ["v1 * n", "v1 * sqrt(n - 1)", "v1 * sqrt(n + 1)", "v1 * sqrt(2 * n)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 214), U = 270, xm = U / v.n, c = Math.cos(18 * Math.PI / 180), sn = Math.sin(18 * Math.PI / 180);
+            const P = (u, w) => [30 + u * c - w * sn, 40 + u * sn + w * c];  // u: rampa boyunca, w: rampaya dik (aşağı +)
+            const L = (u1, w1, u2, w2, cls) => { const [a1, b1] = P(u1, w1), [a2, b2] = P(u2, w2); return f.line(a1, b1, a2, b2, cls); };
+            const olcu = (u1, u2, w, yaz) => { const [tx, ty] = P((u1 + u2) / 2, w + 16); return L(u1, w, u2, w, "thin") + L(u1, w - 5, u1, w + 5, "thin") + L(u2, w - 5, u2, w + 5, "thin") + et(f, tx, ty + 4, yaz); };
+            const [mx, my] = P(xm, -14), [ex, ey] = P(U, -14);
+            s.add(L(0, 0, U, 0, "ln thick"), f.poly([P(0, 0), P(16, 0), P(16, -13), P(0, -13)], "obj"), L(xm, -6, xm, 6), L(U, -6, U, 6),
+              et(f, mx, my, "v₁ = " + f.n(v.v1) + " m/s", "start"), et(f, ex, ey, "v = ?", "end"),
+              olcu(0, xm, 18, f.n(v.L1) + " m"), olcu(0, U, 60, f.n(v.L) + " m"), et(f, 190, 34, FC(f, "durgun hâlden kayar", "slides from rest", "gleitet aus der Ruhe"), "start"));
+            return s;
+          },
+          text: X((w) => w("Bir kargo deposunda eğik makaralı bir rampanın üst ucuna bırakılan koli, durgun hâlden sabit ivmeyle kaymaya başlıyor. Koli rampa boyunca ilk {L1} m'yi aldığında hızı {v1} m/s oluyor. Rampanın uzunluğu {L} m olduğuna göre koli rampanın alt ucuna kaç m/s hızla ulaşır?",
+            "In a cargo depot a parcel is released at the top of an inclined roller ramp and slides from rest with constant acceleration. After the first {L1} m along the ramp its speed is {v1} m/s. The ramp is {L} m long. At what speed, in m/s, does the parcel reach the bottom of the ramp?",
+            "In einem Frachtlager wird ein Paket oben auf eine schräge Rollenbahn gelegt und gleitet aus der Ruhe mit konstanter Beschleunigung. Nach den ersten {L1} m entlang der Bahn ist es {v1} m/s schnell. Die Rollenbahn ist {L} m lang. Mit welcher Geschwindigkeit in m/s erreicht das Paket das untere Ende?")),
+          steps: X((w) => [
+            w("Durgun başlangıçta v² = 2·a·x; ivme sabit olduğundan v² yolla orantılıdır: (v/{v1})² = {L}/{L1} = {n}.", "From rest, v² = 2·a·x; with constant acceleration v² is proportional to the distance: (v/{v1})² = {L}/{L1} = {n}.", "Aus der Ruhe gilt v² = 2·a·x; bei konstanter Beschleunigung ist v² proportional zum Weg: (v/{v1})² = {L}/{L1} = {n}."),
+            w("v = {v1}·√{n} = {v1}·{=sqrt(n)} = {=v1*sqrt(n):1} m/s.", "v = {v1}·√{n} = {v1}·{=sqrt(n)} = {=v1*sqrt(n):1} m/s.", "v = {v1}·√{n} = {v1}·{=sqrt(n)} = {=v1*sqrt(n):1} m/s.")]),
+        },
+        { // k4 durağa yaklaşan tramvay: son 1 saniyedeki yol ve toplam fren süresi → fren başındaki hız
+          vars: { x1: { values: [0.5, 0.6, 0.75, 1] }, T: { values: [5, 6, 8, 10, 12] } },
+          where: ["2 * x1 * T <= 16", "2 * x1 * T >= 5"],
+          answer: "2 * x1 * T", decimals: 1, unit: "m/s",
+          distractors: ["x1 * T", "x1 * T * T", "x1 * (2 * T - 1)", "2 * x1"],
+          figure: (v, f) => {
+            const s = f.svg(340, 160), yg = 86, xs = 300, xb = 236;
+            s.add(f.line(14, yg, 326, yg, "ln thick"), f.simge("train", 60, yg - 13), f.arrow(86, yg - 34, 130, yg - 34), et(f, 140, yg - 34, "v₀ = ?", "start"),
+              f.line(xs, yg, xs, yg - 56), f.rect(xs - 14, yg - 74, 28, 18, "obj", 2), et(f, xs - 20, yg - 64, FC(f, "durak", "stop", "Haltestelle"), "end"),
+              f.line(xb, yg - 6, xb, yg + 6), f.dimH(xb, xs, yg + 30, FC(f, "son 1 s: ", "last 1 s: ", "letzte 1 s: ") + f.n(v.x1) + " m", true),
+              et(f, 40, yg + 52, FC(f, "fren süresi: ", "braking time: ", "Bremsdauer: ") + f.n(v.T) + " s", "start"));
+            return s;
+          },
+          text: X((w) => w("Durağa yaklaşan bir tramvay frene basıldığı andan itibaren sabit ivmeyle yavaşlayarak {T} s'de duruyor. Tramvay durmadan önceki son 1 saniyede {x1} m yol aldığına göre frenin başladığı andaki hızı kaç m/s'dir?",
+            "A tram approaching a stop slows down with constant deceleration from the moment the brakes are applied and stops after {T} s. In the last 1 second before stopping it covers {x1} m. What was its speed, in m/s, when braking began?",
+            "Eine Straßenbahn bremst vor einer Haltestelle ab dem Bremsbeginn gleichmäßig ab und steht nach {T} s still. In der letzten Sekunde vor dem Stillstand legt sie {x1} m zurück. Wie groß war ihre Geschwindigkeit bei Bremsbeginn, in m/s?")),
+          steps: X((w) => [
+            w("Durana kadar yavaşlayan hareket, tersten bakınca durgun hâlden hızlanmadır: son 1 s'deki yol a·1²/2 = {x1} → a = {=2*x1:1} m/s².", "Seen backwards, slowing down to rest is speeding up from rest: the distance in the last 1 s is a·1²/2 = {x1} → a = {=2*x1:1} m/s².", "Rückwärts betrachtet ist das Abbremsen bis zum Stillstand ein Beschleunigen aus der Ruhe: Weg in der letzten 1 s a·1²/2 = {x1} → a = {=2*x1:1} m/s²."),
+            w("v₀ = a·T = {=2*x1:1}·{T} = {=2*x1*T:1} m/s.", "v₀ = a·T = {=2*x1:1}·{T} = {=2*x1*T:1} m/s.", "v₀ = a·T = {=2*x1:1}·{T} = {=2*x1*T:1} m/s.")]),
+        },
+        { // k5 curling taşı: hız v₀'dan v₀/n'e düşene kadar d metre → durana kadar kalan yol
+          vars: { n: { values: [2, 3, 4] }, r: { values: [2, 2.5, 3, 4, 5] }, d: "(n * n - 1) * r" },
+          where: ["d <= 40", "d >= 6"],
+          answer: "d / (n * n - 1)", decimals: 1, unit: "m",
+          distractors: ["d / n", "d / (n * n)", "d / (n - 1)", "d * n / (n * n - 1)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 150), yg = 80, x0 = 40, xm = 220, xe = 300;
+            s.add(f.line(14, yg, 326, yg, "ln thick"), f.simge("stone", x0, yg - 13), f.arrow(x0 + 24, yg - 34, x0 + 64, yg - 34), et(f, x0 + 72, yg - 34, "v₀", "start"),
+              f.line(xm, yg - 6, xm, yg + 6), f.line(xe, yg - 6, xe, yg + 6), et(f, xm, yg - 16, "v₀/" + v.n), et(f, xe, yg - 16, "v = 0"),
+              f.dimH(x0, xm, yg + 30, f.n(v.d) + " m", true), f.dimH(xm, xe, yg + 30, "?", true));
+            return s;
+          },
+          text: X((w) => w("Buz pistinde fırlatılan bir curling taşı, buzla sürtünme yüzünden sabit ivmeyle yavaşlıyor. Taşın hızı ilk hızının 1/{n} katına düşene kadar taş {d} m yol alıyor. Bu noktadan sonra taş durana kadar kaç m daha gider?",
+            "A curling stone slides on the ice and slows down with constant deceleration because of friction. By the time its speed has dropped to 1/{n} of the initial speed it has covered {d} m. How many more metres does the stone travel from that point until it stops?",
+            "Ein Curlingstein gleitet über das Eis und wird durch die Reibung gleichmäßig langsamer. Bis seine Geschwindigkeit auf 1/{n} der Anfangsgeschwindigkeit gesunken ist, legt er {d} m zurück. Wie viele Meter legt der Stein von dort aus noch bis zum Stillstand zurück?")),
+          steps: X((w) => [
+            w("Sabit ivmede v² değişimi yolla orantılıdır: ilk bölümde v₀² − v₀²/{=n*n} = 2·a·{d}, ikinci bölümde v₀²/{=n*n} = 2·a·x.", "With constant deceleration the change in v² is proportional to the distance: first part v₀² − v₀²/{=n*n} = 2·a·{d}, second part v₀²/{=n*n} = 2·a·x.", "Bei konstanter Verzögerung ist die Änderung von v² proportional zum Weg: erster Teil v₀² − v₀²/{=n*n} = 2·a·{d}, zweiter Teil v₀²/{=n*n} = 2·a·x."),
+            w("Oranlanırsa x/{d} = 1/({=n*n} − 1) → x = {d}/{=n*n-1} = {=d/(n*n-1):1} m.", "Dividing: x/{d} = 1/({=n*n} − 1) → x = {d}/{=n*n-1} = {=d/(n*n-1):1} m.", "Division: x/{d} = 1/({=n*n} − 1) → x = {d}/{=n*n-1} = {=d/(n*n-1):1} m.")]),
+        },
+      ],
+    });
+  }
 })();
