@@ -114,46 +114,127 @@ S["fiz12-bhh-temas-kaybi-zor"] = (s) => {
   return w * w * (P[1] / 1000);                            // sıçrama eşiğinde en üstteki ivme = g
 };
 
-S["fiz12-cembersel-konik-sarkac-acik"] = {
-  parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
-  },
-};
+// ---- fiz12-cembersel-konik-sarkac-acik ----
+// İp kuvveti vektörü (yatay, düşey bileşen) ile Newton: düşey bileşen = m·g, yatay bileşen = m·v²/r = m·ω²·r.
+// Açı değerleri metindeki tablo (sin 37° = 0,6 …); k5'te açı ikiye bölmeyle (tanθ = ω²·L·sinθ/g) aranır.
+const C40_G = 10, C40_PI = 3;
+const C40_TRIG = { 37: [0.6, 0.8], 53: [0.8, 0.6] };
+const C40_bol = (f, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+function c40Konik(s) {
+  const k = s.kurgu;
+  if (k === 1) {
+    const [sn, cs] = C40_TRIG[s.s === 1 ? 37 : 53], Ty = s.m * C40_G, T = Ty / cs, Tx = T * sn;
+    const yaricap = s.d + s.L * sn;                                   // askı noktası eksenden d uzakta
+    return [T, Math.sqrt((Tx * yaricap) / s.m)];
+  }
+  if (k === 2) {
+    const yuk = Math.sqrt(s.L * s.L - s.r * s.r), T = (s.m * C40_G * s.L) / yuk;
+    const v = Math.sqrt(s.r * C40_G * (s.r / yuk));                   // tanθ = r/h
+    return [T, (2 * C40_PI * s.r) / v];
+  }
+  if (k === 3) { const Fx = (s.m * s.v * s.v) / s.r, Fy = s.m * C40_G; return [Math.hypot(Fx, Fy), Fy / Fx]; }
+  if (k === 4) {
+    const hiz = (aci) => { const [sn, cs] = C40_TRIG[aci], r = s.L * sn; return Math.sqrt(r * C40_G * (sn / cs)); };
+    return s.s === 1 ? [hiz(53), hiz(37)] : [hiz(37), hiz(53)];
+  }
+  const w = (2 * C40_PI * s.n) / (s.n * s.Tp);                      // n tur / (n·P) s
+  const th = C40_bol((t) => Math.tan(t) - (w * w * s.L * Math.sin(t)) / C40_G, 1e-6, Math.PI / 2 - 1e-6);
+  return [s.L * Math.cos(th), (s.m * C40_G) / Math.cos(th)];
+}
+S["fiz12-cembersel-konik-sarkac-acik"] = { parts: { 0: (s) => c40Konik(s)[0], 1: (s) => c40Konik(s)[1] } };
 
-S["fiz12-cembersel-viraj-egim-acik"] = {
-  parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
-  },
-};
+// ---- fiz12-cembersel-viraj-egim-acik ----
+// Eğimli yüzeyde N ve (varsa) yüzey boyunca f bilinmeyenli 2×2 denklem (Cramer): yatay m·v²/r, düşey 0 net kuvvet.
+// Demiryolunda metnin küçük açı yaklaşımı (h = s·tanθ) kullanılır; en küçük yarıçap ikiye bölmeyle aranır.
+function c40Viraj(s) {
+  const k = s.kurgu, g = C40_G;
+  const kuvvetler = (m, v, r, sn, cs) => { // N·sn + f·cs = m v²/r ; N·cs − f·sn = m g  →  [N, f]
+    const a1 = sn, b1 = cs, c1 = (m * v * v) / r, a2 = cs, b2 = -sn, c2 = m * g, D = a1 * b2 - a2 * b1;
+    return [(c1 * b2 - c2 * b1) / D, (a1 * c2 - a2 * c1) / D];
+  };
+  if (k === 1) { const v = s.vk / 3.6, tn = (v * v) / (s.r * g); return [tn, Math.sqrt(s.r2 * g * tn) * 3.6]; }
+  if (k === 2) { const v = Math.sqrt(s.r * g * (0.6 / 0.8)); return [v, kuvvetler(s.m, s.v2, s.r, 0.6, 0.8)[1]]; }
+  if (k === 3) {
+    const dever = (v, r) => 1435 * ((v * v) / r) / g;                  // merkezcil ivme / g = tanθ ≈ sinθ = h/s
+    const v2 = s.v2k / 3.6, rMin = C40_bol((r) => dever(v2, r) - 150, 100, 1e5);
+    return [dever(s.vk / 3.6, s.r), rMin];
+  }
+  if (k === 4) { const tn = s.s === 1 ? 4 / 3 : 1, r = (s.v * s.v) / (g * tn); return [r, (s.v2 * s.v2) / (r * g)]; }
+  const cs = 1 / Math.sqrt(1 + s.tn * s.tn), sn = s.tn * cs, v = Math.sqrt(s.r * g * s.tn);
+  return [v, kuvvetler(s.m, v, s.r, sn, cs)[0] / 1000];
+}
+S["fiz12-cembersel-viraj-egim-acik"] = { parts: { 0: (s) => c40Viraj(s)[0], 1: (s) => c40Viraj(s)[1] } };
 
-S["fiz12-kutlecekim-kacis-enerji-acik"] = {
-  parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
-  },
-};
+// --- kütle çekim: kaçış (çekim işi sayısal integralle) ve Schwarzschild yarıçapı (log-ikiye bölme) ---
+const K40_GN = 6.67e-11, K40_C = 3e8;
+const K40_CISIM = { 1: [7.35e22, 1.737e6], 2: [6.42e23, 3.39e6], 3: [9.39e20, 4.7e5], 4: [1.07e16, 1.13e4], 5: [4.8e22, 1.561e6] };
+// r1'den r2'ye (r2 = Infinity olabilir) birim kütleyi götürmek için çekime karşı yapılan iş: u = 1/r ile Simpson
+const K40_is = (M, r1, r2) => { const a = 1 / r2, b = 1 / r1, n = 400, h = (b - a) / n; let t = 0; for (let i = 0; i <= n; i++) { const w = i === 0 || i === n ? 1 : i % 2 ? 4 : 2; t += w * K40_GN * M; } return (t * h) / 3; };
+const K40_kok = (f, lo, hi) => { for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+function k40Kacis(s, madde) {
+  const [M, R] = K40_CISIM[s.kurgu], wInf = K40_is(M, R, Infinity), ve = Math.sqrt(2 * wInf);
+  if (madde === 0) return s.kurgu <= 2 ? ve / 1000 : ve;
+  if (s.kurgu === 1) return (s.m * wInf) / 1e9; // GJ
+  if (s.kurgu === 2 || s.kurgu === 4) { // ½v0² = iş(R → R+h)
+    const v0 = s.kurgu === 2 ? s.v0 * 1000 : s.v0;
+    const h = K40_kok((x) => K40_is(M, R, R + x) - 0.5 * v0 * v0, 0, 50 * R);
+    return s.kurgu === 2 ? h / 1000 : h;
+  }
+  if (s.kurgu === 3) return Math.sqrt(s.v0 * s.v0 - 2 * wInf); // sonsuzda kalan kinetik enerji
+  return Math.sqrt(2 * K40_is(M, R, R + s.H * 1000)); // k5
+}
+S["fiz12-kutlecekim-kacis-enerji-acik"] = { parts: { 0: (s) => k40Kacis(s, 0), 1: (s) => k40Kacis(s, 1) } };
 
-S["fiz12-kutlecekim-kara-delik-acik"] = {
-  parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
-  },
-};
+const K40_MG = 1.99e30;
+// kaçış hızı c olan yarıçap: log uzayında ikiye bölme
+const K40_rs = (M) => Math.exp(K40_kok((L) => Math.sqrt((2 * K40_GN * M) / Math.exp(L)) - K40_C, Math.log(1e-40), Math.log(1e20)));
+const K40_hacim = (r) => (4 / 3) * 3.14 * r * r * r;
+function k40Kara(s, madde) {
+  const k = s.kurgu;
+  if (k === 1) { const r = K40_rs(K40_MG); return madde === 0 ? r / 1000 : K40_rs(s.n * K40_MG) / 1000; }
+  if (k === 2) { const M = 5.97e24, r = K40_rs(M); if (madde === 0) return r * 1000; const M2 = s.n * M; return M2 / K40_hacim(K40_rs(M2)) / 1e27; }
+  if (k === 3) { const r = K40_rs(s.n * K40_MG); return madde === 0 ? r / 1000 : (s.R * 1000) / r; }
+  if (k === 4) { const M = s.Mx * 1e36, r = K40_rs(M); return madde === 0 ? r / 1e9 : M / K40_hacim(r) / 1e5; }
+  const r = K40_rs(s.m); return madde === 0 ? r / 1e-25 : 0.84e-15 / r / 1e9;
+}
+S["fiz12-kutlecekim-kara-delik-acik"] = { parts: { 0: (s) => k40Kara(s, 0), 1: (s) => k40Kara(s, 1) } };
 
-S["fiz12-momentum-roket-itki-acik"] = {
-  parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
-  },
-};
+// --- momentum: roket itkisi (küçük Δt adımlarında atılan gazın momentumu) ve tepede ayrılan cisim (vektörel momentum + sayısal atış) ---
+const M40_G = 10;
+// dt sürede atılan gazın momentum değişiminden ortalama kuvvet: Σ(dm·u)/T
+const M40_itki = (u, q) => { const dt = 1e-3, n = 1000; let p = 0; for (let i = 0; i < n; i++) p += q * dt * u; return p / (n * dt); };
+const M40_kok = (f, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+function m40Roket(s, madde) {
+  const k = s.kurgu;
+  if (k === 1) { const F = M40_itki(s.u, s.q / 1000); return madde === 0 ? F : (F - s.m * M40_G) / s.m; }
+  if (k === 2) { const F = M40_itki(s.u, s.q); if (madde === 0) return F / 1e6; const m = (s.M - s.mp) * 1000; return (F - m * M40_G) / m; }
+  if (k === 3) { const q = M40_kok((x) => M40_itki(s.u, x) - s.F, 0, 100); if (madde === 0) return q; let kalan = s.mw, t = 0; const dt = 1e-5; while (kalan > 0) { kalan -= q * dt; t += dt; } return t * 1000; }
+  if (k === 4) { const F = M40_itki(s.u, s.q / 1000); if (madde === 0) return F; let v = 0; const dt = 0.01; for (let t = 0; t < s.tb - 1e-9; t += dt) v += (F / s.M) * dt; return v; }
+  const F = M40_itki(s.u, s.q); return madde === 0 ? F : M40_kok((x) => M40_itki(s.u, x) - s.m * M40_G, 0, 10);
+}
+S["fiz12-momentum-roket-itki-acik"] = { parts: { 0: (s) => m40Roket(s, 0), 1: (s) => m40Roket(s, 1) } };
 
-S["fiz12-momentum-patlama-atis-acik"] = {
-  parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
-  },
-};
+// yerden y0 yükseklikte (vx, vy) hızlı cismin yere inene kadarki süresi ve inişteki hız bileşenleri (küçük adımlı sayısal atış)
+const M40_atis = (y0, vx, vy) => { let x = 0, y = y0, wy = vy, t = 0; const dt = 1e-4; while (true) { const ny = y + wy * dt - 0.5 * M40_G * dt * dt; if (ny <= 0) { const fr = y / (y - ny); t += fr * dt; x += vx * fr * dt; wy -= M40_G * fr * dt; return { t, x, vx, vy: wy }; } y = ny; wy -= M40_G * dt; x += vx * dt; t += dt; } };
+function m40Patlama(s, madde) {
+  const k = s.kurgu;
+  if (k === 1) { // önce p = 0; m1 batıya (−), m2 doğuya
+    const v2 = -(s.m1 * -s.v1) / s.m2; if (madde === 0) return v2;
+    const a = M40_atis(s.H, -s.v1, 0), b = M40_atis(s.H, v2, 0); return b.x - a.x;
+  }
+  if (k === 2) { const M = s.m1 + s.m2, v2 = (M * s.vx - s.m1 * 0) / s.m2; if (madde === 0) return v2; const b = M40_atis(s.H, v2, 0); return Math.hypot(b.vx, b.vy); }
+  if (k === 3) { // tepe yüksekliği sayısal: hız sıfır olana kadar yükselme
+    let y = 0, w = s.v0; const dt = 1e-5; while (w > 0) { y += w * dt - 0.5 * M40_G * dt * dt; w -= M40_G * dt; }
+    const v2 = (s.m1 * s.v1) / s.m2; if (madde === 0) return v2; return M40_atis(y, 0, -v2).t;
+  }
+  if (k === 4) { const m1 = s.m1 / 1000, m2 = s.m2 / 1000, v2 = ((m1 + m2) * s.vx - m1 * s.v1) / m2; if (madde === 0) return v2; return 0.5 * m1 * s.v1 ** 2 + 0.5 * m2 * v2 ** 2 - 0.5 * (m1 + m2) * s.vx ** 2; }
+  // k5: θ açısıyla atış; tepeye kadar sayısal; m1 fırlatıcıya dönecek hızı ikiye bölmeyle bul, sonra momentumdan v2
+  const th = (s.s === 1 ? 37 : 53) * Math.PI / 180, sn = s.s === 1 ? 0.6 : 0.8, cs = s.s === 1 ? 0.8 : 0.6; void th;
+  const vx = s.v0 * cs; let y = 0, w = s.v0 * sn, x = 0; const dt = 1e-5; while (w > 0) { y += w * dt - 0.5 * M40_G * dt * dt; w -= M40_G * dt; x += vx * dt; }
+  const u1 = M40_kok((u) => x + M40_atis(y, u, 0).x, -100, 0); // m1'in iniş noktası fırlatıcı (x = 0)
+  const v2 = ((s.m1 + s.m2) * vx - s.m1 * u1) / s.m2; if (madde === 0) return v2;
+  return x + M40_atis(y, v2, 0).x;
+}
+S["fiz12-momentum-patlama-atis-acik"] = { parts: { 0: (s) => m40Patlama(s, 0), 1: (s) => m40Patlama(s, 1) } };
 
 module.exports = S;
