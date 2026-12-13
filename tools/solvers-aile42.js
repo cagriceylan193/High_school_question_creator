@@ -24,6 +24,20 @@ S["fiz11-kuvvet-ivmeli-arac-zor"] = (s) => {
   if (k === 4) return 0.5 * s.m * s.v0 * s.v0 / s.d;                                                            // kemerin işi = yolcunun kinetik enerjisi
   const al = Math.atan(s.tq), N = A_g / Math.cos(al); return N * Math.sin(al) * s.t;                               // itme: m·v = N sinα·t (m = 1)
 };
+// itişme: iki cisim ayrı ayrı adım adım (yarı-kapalı Euler, küçük adım) benzetilir; uzaklık/süre benzetimden okunur
+const A_sim = (a, x0, v0, tSon, dur) => { let x = x0, v = v0, t = 0; const h = 1e-5; while (t < tSon) { const ac = a(v, t); const vy = v + ac * h; if (dur && v > 0 && vy <= 0) { x += v * v / (2 * -ac); return { x, v: 0, t }; } x += (v + vy) / 2 * h; v = vy; t += h; } return { x, v, t }; };
+S["fiz11-kuvvet-itisme-ayrilma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { // her kızak: itme evresi (F − μmg), sonra yalnız sürtünme; artış = ayrılmadan sonraki kayma yolları toplamı
+    const kay = (m) => { const p = A_sim(() => s.F / m - s.mu * A_g, 0, 0, s.dt); return A_sim(() => -s.mu * A_g, 0, p.v, 1e4, true).x; };
+    return kay(s.m1) + kay(s.m2);
+  }
+  if (k === 2) { const p = A_sim(() => s.F / s.m1, 0, 0, s.dt); return s.L / p.v; } // itme sonrası sabit hız
+  if (k === 3) return A_kok((t) => 0.5 * (s.T / s.m1) * t * t + 0.5 * (s.T / s.m2) * t * t - s.L, 0, 100);
+  if (k === 4) { const p = A_sim(() => (s.F - s.f) / s.m, 0, 0, s.dt); return p.x + A_sim(() => -s.f / s.m, 0, p.v, 1e4, true).x; }
+  const t = A_kok((t) => 0.5 * ((s.T - s.f1) / s.m1 + (s.T - s.f2) / s.m2) * t * t - s.L, 0, 100);
+  return 0.5 * ((s.T - s.f1) / s.m1) * t * t;
+};
 // ===== YAZAR A SON =====
 
 // ===== YAZAR B ===== (questions/fizik-kuvvet9-aile42.js, questions/fizik-enerji-aile42.js): şablon formüllerini kullanmaz;
@@ -62,18 +76,30 @@ S["fiz9-kuvvet-kayarak-durma-zor"] = (s) => {
 };
 
 S["fiz10-enerji-guc-sure-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, { kok } = B; // E = P·t bağıntısında bilinmeyeni ikiye bölmeyle arar
+  if (k === 1) return kok((t) => s.P * 60 * t - 1000 * s.E, 0, 1000);            // dk
+  if (k === 2) return kok((t) => s.P * (t / 60) - s.E, 0, 10000);                 // dk, Wh
+  if (k === 3) return kok((P) => (P / 1000) * s.tg - s.E, 0, 1e6);                // W
+  if (k === 4) return kok((t) => s.C * s.p1 / 100 + s.P * t - s.C * s.p2 / 100, 0, 1000); // saat
+  return kok((hd) => (s.P / 1000) * hd * 30 - s.E, 0, 24);                        // saat/gün
 };
 
 S["fiz10-enerji-kinetik-oran-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, { kok } = B, ke = (m, v) => m * v * v / 2;
+  if (k === 1) { const m = kok((m) => ke(m, s.v1) - s.E1, 0, 1e4); return kok((v) => ke(m, v) - s.E2, 0, 1e4); }
+  if (k === 2) { const m = kok((m) => ke(m, s.v1) - s.E1, 0, 1e4); return ke(m, s.v2) - s.E1; }
+  if (k === 3) { const E = ke(s.mk + s.mc, s.v1); return kok((v) => ke(s.mk, v) - E, 0, 1000); }
+  if (k === 4) { const E = ke(1, s.v) * (1 - s.x / 100); return kok((v) => ke(1, v) - E, 0, 1000); }
+  return ke(1000 * s.mT, s.vT) / 1000; // ton → kg, sonuç kJ
 };
 
 S["fiz10-enerji-mekanik-toplam-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, { g, kok, benzet } = B, ke = (m, v) => m * v * v / 2;
+  if (k === 1) return kok((v) => s.m * g * s.h + ke(s.m, v) - s.E, 0, 1000);
+  if (k === 2) return kok((h) => s.m * g * h + ke(s.m, s.v) - s.E, 0, 1e5);
+  if (k === 3) return kok((m) => m * g * s.h + ke(m, s.v) - s.E, 0, 1e4);
+  if (k === 4) { const EA = s.m * g * s.hA + ke(s.m, s.vA); return kok((v) => s.m * g * s.hB + ke(s.m, v) - EA, 0, 1000); }
+  return s.h1 + benzet(-g, s.v1, (x, v) => v <= 0).x; // yukarı hareketi durana dek benzet
 };
 
 module.exports = S;
