@@ -1047,4 +1047,9 @@ QB.curriculum({
   "fiz9-kuvvet-dusey-net-kuvvet-zor": 11,  // FİZ.11.1.5 Newton yasaları, serbest cisim diyagramı (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-kutle-agirlik-zor": 11,  // FİZ.11.1.4 Newton yasaları, kütle ve ağırlık (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-kayarak-durma-zor": 11,  // FİZ.11.1.6 kinetik sürtünme (sınıf alanı 9 = TYT bankası)
+  // --- questions/fizik-enerji-aile42.js (iskelet) ---
+  "fiz10-enerji-guc-sure-orta": 10,  // FİZ.10.2.2 iş, enerji ve güç
+  "fiz10-enerji-kinetik-oran-orta": 10,  // FİZ.10.2.4 mekanik enerji (kinetik enerji)
+  "fiz10-enerji-mekanik-toplam-orta": 10,  // FİZ.10.2.4 mekanik enerji
+  "fiz11-kuvvet-ivmeli-arac-zor": 11,  // FİZ.11.1.5–6 Newton yasaları, ivmeli araçta cisim (statik sürtünme sınırı)
 });

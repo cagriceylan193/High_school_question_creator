@@ -15,6 +15,15 @@ S["fiz11-kuvvet-ayrilma-sonrasi-zor"] = (s) => {
   if (k === 4) { const m = s.m, T = s.T, v = (T - m * A_g) * s.t1 / m, h = v * s.t1 / 2; return A_kok((t) => h + v * t - 0.5 * A_g * t * t, 1e-9, 100); } // itme; ortalama hız; düşüş kökü
   const sn = s.s === 1 ? 0.5 : 0.6, v = (s.F - s.m * A_g * sn) * s.t1 / s.m; return 2 * s.m * v / (s.m * A_g * sn); // itme: m·Δv = (m g sinα)·t
 };
+// ivmeli araç: cismin denge/sınır koşulu ikiye bölmeyle aranır (a bilinmeyen), sonra araç için iş/itme
+S["fiz11-kuvvet-ivmeli-arac-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const th = Math.atan(s.tq), T = A_g / Math.cos(th), a = T * Math.sin(th); return s.M * a + s.f; } // birim kütleli sarkaç: T cosθ = g
+  if (k === 2) { const a = A_kok((a) => s.mu * s.m * a - s.m * A_g, 0, 1000); return (s.M + s.m) * a; }       // μ·N = m·g sınırı
+  if (k === 3) { const a = A_kok((a) => s.mu * A_g * 0.8 - (A_g * 0.6 + a), 0, 100); return s.v / a; }         // gereken sürtünme = en büyük statik
+  if (k === 4) return 0.5 * s.m * s.v0 * s.v0 / s.d;                                                            // kemerin işi = yolcunun kinetik enerjisi
+  const al = Math.atan(s.tq), N = A_g / Math.cos(al); return N * Math.sin(al) * s.t;                               // itme: m·v = N sinα·t (m = 1)
+};
 // ===== YAZAR A SON =====
 
 // ===== YAZAR B ===== (questions/fizik-kuvvet9-aile42.js, questions/fizik-enerji-aile42.js): şablon formüllerini kullanmaz;
@@ -50,6 +59,21 @@ S["fiz9-kuvvet-kayarak-durma-zor"] = (s) => {
   if (k === 4) return kok((mu) => benzet(-mu * g, 2 * s.d / s.t, dur).t - s.t, 0.001, 2); // v0 ortalama sürat tanımından, μ süre koşulundan
   const mu = kok((m) => benzet(-m * g, s.v1, dur).x - s.d1, 0.01, 5);
   return benzet(-mu * g, s.v2, dur).x;
+};
+
+S["fiz10-enerji-guc-sure-orta"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz10-enerji-kinetik-oran-orta"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz10-enerji-mekanik-toplam-orta"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
 };
 
 module.exports = S;
