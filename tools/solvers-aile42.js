@@ -39,7 +39,7 @@ S["fiz11-kuvvet-itisme-ayrilma-zor"] = (s) => {
   return 0.5 * ((s.T - s.f1) / s.m1) * t * t;
 };
 // atış: sabit g altında adım adım (her adım kesin kinematik) uçuş benzetimi; y0'dan başlayıp y ≤ ySon olunca durur
-const A_ucus = (vx, vy, y0 = 0, ySon = 0) => { let x = 0, y = y0, w = vy, t = 0, ym = y0, ttepe = 0; const h = 1e-4;
+const A_ucus = (vx, vy, y0 = 0, ySon = 0) => { let x = 0, y = y0, w = vy, t = 0, ym = y0, ttepe = 0; const h = 1e-3;
   for (let i = 0; i < 2e6; i++) { const yy = y + w * h - 0.5 * A_g * h * h, ww = w - A_g * h;
     if (w > 0 && ww <= 0) { ttepe = t + w / A_g; ym = y + w * w / (2 * A_g); }
     if (t > 0 && yy <= ySon && ww < 0) { const a = -0.5 * A_g, b = w, c = y - ySon, d = (-b - Math.sqrt(b * b - 4 * a * c)) / (2 * a); return { x: x + vx * d, t: t + d, ym, ttepe, vy: w - A_g * d }; }
@@ -52,6 +52,14 @@ S["fiz11-atis-tepe-menzil-orta"] = (s) => {
   if (k === 3) { const vy = A_kok((q) => A_ucus(0, q).ym - s.dh, 0, 100); return s.d / A_ucus(0, vy).ttepe; }
   if (k === 4) { const tq = s.s === 1 ? 0.75 : 1, u = A_ucus(1, tq); return s.R * u.ym / u.x; }
   const vy = A_kok((q) => A_ucus(0, q).ttepe - s.t, 0, 200); return Math.hypot(s.vt, vy);
+};
+S["fiz11-atis-yatay-ters-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return A_kok((h) => { const u = A_ucus(s.v0, 0, h, 0); return Math.hypot(s.v0, u.vy) - s.v; }, 0.001, 10);
+  if (k === 2) { const t = [0.6, 0.6, 0.8, 0.8, 0.9, 1, 1.2, 1.2, 1.2, 1.5, 2][s.c - 1]; let w = 0; const h = 1e-4; for (let q = 0; q < Math.round(t / h); q++) w -= A_g * h; return A_kok((vx) => Math.hypot(vx, w) - s.v, 0, 100); }
+  if (k === 3) return A_kok((v0) => { const u = A_ucus(v0, 0, s.h, 0); return s.tq * v0 + u.vy; }, 0.01, 100); // |vy|/v0 = tan θ
+  if (k === 4) return A_kok((g) => s.v0 * Math.sqrt(2 * s.h / g) - s.x, 0.01, 1000) ;
+  return A_kok((v0) => A_ucus(v0, 0, s.h, 0).x - s.x, 0.01, 200);
 };
 // ===== YAZAR A SON =====
 
@@ -115,11 +123,6 @@ S["fiz10-enerji-mekanik-toplam-orta"] = (s) => {
   if (k === 3) return kok((m) => m * g * s.h + ke(m, s.v) - s.E, 0, 1e4);
   if (k === 4) { const EA = s.m * g * s.hA + ke(s.m, s.vA); return kok((v) => s.m * g * s.hB + ke(s.m, v) - EA, 0, 1000); }
   return s.h1 + benzet(-g, s.v1, (x, v) => v <= 0).x; // yukarı hareketi durana dek benzet
-};
-
-S["fiz11-atis-yatay-ters-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
 };
 
 S["fiz11-atis-hareketli-hedef-orta"] = (s) => {
