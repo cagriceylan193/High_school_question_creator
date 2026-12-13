@@ -214,5 +214,110 @@
     });
   }
 
+
+  // ---------- 3) fiz9-kuvvet-kayarak-durma-orta: tek kuvvet kinetik sürtünme → a = μ·g (yavaşlama), sonra hareket denklemi ----------
+  {
+    const { X, FC } = QB.ORTAK;
+    const hizOk = (f, x, y, et) => f.arrow(x, y, x + 50, y, "acc", 9) + f.text(x + 25, y - 13, et, { halo: true });
+    QB.add({
+      id: "fiz9-kuvvet-kayarak-durma-orta", subject: "fizik", topic: "kuvvet", grade: 9, level: 2,
+      aile: "kuvvet-kayarak-durma", outcome: "FİZ.11.1.6", beceri: ["KB2.7"], celdiriciIsaret: true,
+      unit: "", decimals: 3,
+      scenarios: [
+        { // k1 curling taşı: ilk sürat ve DURMA SÜRESİ → μ
+          vars: { v0: { values: [2, 2.4, 3] }, t: { values: [15, 20, 24, 25, 30] } },
+          where: ["v0 / (10 * t) >= 0.006", "v0 / (10 * t) <= 0.02", isI("v0 / (10 * t)", 3)],
+          answer: "v0 / (10 * t)", distractors: ["v0 / t", "10 * t / v0", "v0 / (20 * t)"],
+          figure: (v, f) => {
+            const s = f.svg(360, 150), yz = 96;
+            s.add(f.zemin("buz", 20, 340, yz), f.nesne("stone", 50, yz - 26, 44, 26, ""), hizOk(f, 100, yz - 14, "v₀ = " + f.n(v.v0) + " m/s"),
+              f.text(24, 24, FC(f, "curling taşı · ", "curling stone · ", "Curlingstein · ") + FC(f, "durma süresi ", "stopping time ", "Haltezeit ") + f.n(v.t) + " s", { a: "start", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Yatay buz pistinde {v0} m/s ilk süratle bırakılan bir curling taşı, yalnız buzun uyguladığı kinetik sürtünme kuvvetinin etkisiyle düzgün yavaşlayarak {t} s sonra duruyor. Taş ile buz arasındaki kinetik sürtünme katsayısı kaçtır? (g = 10 m/s², hava direnci önemsiz)",
+            "A curling stone released on a horizontal ice rink with an initial speed of {v0} m/s slows down uniformly under the kinetic friction of the ice alone and stops after {t} s. What is the coefficient of kinetic friction between the stone and the ice? (g = 10 m/s², air resistance negligible)",
+            "Ein Curlingstein, der auf einer waagerechten Eisbahn mit {v0} m/s losgelassen wird, wird nur durch die Gleitreibung des Eises gleichmäßig langsamer und hält nach {t} s an. Wie groß ist die Gleitreibungszahl zwischen Stein und Eis? (g = 10 m/s², Luftwiderstand vernachlässigbar)")),
+          steps: X((w) => [
+            w("Yavaşlama ivmesi a = v₀ / t = {v0} / {t} = {=v0/t:3} m/s².", "Deceleration a = v₀ / t = {v0} / {t} = {=v0/t:3} m/s².", "Verzögerung a = v₀ / t = {v0} / {t} = {=v0/t:3} m/s²."),
+            w("Net kuvvet sürtünmedir: μ·m·g = m·a → μ = a / g = {=v0/t:3} / 10 = {=v0/(10*t):3} (a'yı μ sanmak g'yi unutmaktır).", "The net force is friction: μ·m·g = m·a → μ = a / g = {=v0/t:3} / 10 = {=v0/(10*t):3} (taking a as μ forgets g).", "Die Nettokraft ist die Reibung: μ·m·g = m·a → μ = a / g = {=v0/t:3} / 10 = {=v0/(10*t):3} (a für μ zu halten vergisst g).")]),
+        },
+        { // k2 hokey diski: ilk sürat ve DURMA MESAFESİ → μ
+          vars: { v0: { values: [6, 8, 10] }, x: { values: [20, 25, 40, 50] } },
+          where: ["v0 * v0 / (20 * x) <= 0.15", isI("v0 * v0 / (20 * x)", 3)],
+          answer: "v0 * v0 / (20 * x)", distractors: ["v0 * v0 / (10 * x)", "v0 * v0 / (2 * x)", "v0 / (20 * x)"],
+          figure: (v, f) => {
+            const s = f.svg(360, 160), yz = 96, x0 = 40, px = 5 * v.x;
+            s.add(f.zemin("buz", 20, 340, yz), f.nesne("puck", x0 - 16, yz - 12, 32, 12, ""), hizOk(f, x0 + 22, yz - 24, "v₀ = " + f.n(v.v0) + " m/s"),
+              f.rect(x0 + px - 16, yz - 9, 32, 9, "ghost", 4), f.dimH(x0, x0 + px, yz + 30, "x = " + f.n(v.x) + " m", true, true),
+              f.text(24, 22, FC(f, "hokey diski (yandan)", "hockey puck (side view)", "Eishockeypuck (Seitenansicht)"), { a: "start", cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Yatay buz üzerinde {v0} m/s süratle vurulan bir hokey diski, yalnız buzun kinetik sürtünme kuvvetinin etkisiyle düzgün yavaşlayarak {x} m yol aldıktan sonra duruyor. Disk ile buz arasındaki kinetik sürtünme katsayısı kaçtır? (g = 10 m/s², hava direnci önemsiz)",
+            "A hockey puck hit across horizontal ice at {v0} m/s slows down uniformly under the kinetic friction of the ice alone and stops after travelling {x} m. What is the coefficient of kinetic friction between the puck and the ice? (g = 10 m/s², air resistance negligible)",
+            "Ein Eishockeypuck wird auf waagerechtem Eis mit {v0} m/s geschlagen, wird nur durch die Gleitreibung des Eises gleichmäßig langsamer und hält nach {x} m an. Wie groß ist die Gleitreibungszahl zwischen Puck und Eis? (g = 10 m/s², Luftwiderstand vernachlässigbar)")),
+          steps: X((w) => [
+            w("Son sürat 0: 0 = v₀² − 2·a·x → a = v₀² / (2x) = {=v0*v0} / {=2*x} = {=v0*v0/(2*x):2} m/s².", "Final speed 0: 0 = v₀² − 2·a·x → a = v₀² / (2x) = {=v0*v0} / {=2*x} = {=v0*v0/(2*x):2} m/s².", "Endgeschwindigkeit 0: 0 = v₀² − 2·a·x → a = v₀² / (2x) = {=v0*v0} / {=2*x} = {=v0*v0/(2*x):2} m/s²."),
+            w("Sürtünme tek yatay kuvvettir: μ·g = a → μ = {=v0*v0/(2*x):2} / 10 = {=v0*v0/(20*x):3}.", "Friction is the only horizontal force: μ·g = a → μ = {=v0*v0/(2*x):2} / 10 = {=v0*v0/(20*x):3}.", "Die Reibung ist die einzige waagerechte Kraft: μ·g = a → μ = {=v0*v0/(2*x):2} / 10 = {=v0*v0/(20*x):3}.")]),
+        },
+        { // k3 kilitli tekerlekle kayan otomobil: fren izi uzunluğu ve μ → İLK SÜRAT
+          unit: "m/s", decimals: 1,
+          vars: { i: { values: [1, 2, 3, 4, 5, 6, 7, 8] }, mu: "pick(i, 0.5, 0.5, 0.8, 0.8, 0.6, 0.6, 0.6, 0.8)", x: "pick(i, 10, 40, 25, 16, 12, 27, 48, 36)" },
+          answer: "sqrt(20 * mu * x)", distractors: ["sqrt(10 * mu * x)", "20 * mu * x", "sqrt(20 * x)"],
+          figure: (v, f) => {
+            const s = f.svg(360, 150), yz = 100, x0 = 50, px = 5 * v.x;
+            s.add(f.ground(20, 340, yz), f.line(x0, yz - 3, x0 + px, yz - 3, "dash"), f.simge("car", x0 + px + 20, yz - 13),
+              f.dimH(x0, x0 + px, yz + 24, FC(f, "fren izi ", "skid mark ", "Bremsspur ") + f.n(v.x) + " m", true, true),
+              f.text(24, 24, "μ = " + f.n(v.mu), { a: "start", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Düz ve yatay bir yolda tekerlekleri kilitlenerek kayan bir otomobil, asfaltta {x} m uzunluğunda fren izi bırakarak duruyor. Lastik ile asfalt arasındaki kinetik sürtünme katsayısı {mu} ise otomobilin frenden önceki sürati kaç m/s'dir? (g = 10 m/s², yalnız sürtünme kuvveti yavaşlatıyor)",
+            "A car skids with locked wheels on a straight horizontal road and stops, leaving a skid mark {x} m long. If the coefficient of kinetic friction between tyres and asphalt is {mu}, what was the car's speed before braking, in m/s? (g = 10 m/s², only friction slows it down)",
+            "Ein Auto rutscht auf gerader waagerechter Straße mit blockierten Rädern und hinterlässt bis zum Stillstand eine {x} m lange Bremsspur. Die Gleitreibungszahl zwischen Reifen und Asphalt ist {mu}. Wie groß war die Geschwindigkeit vor dem Bremsen in m/s? (g = 10 m/s², nur die Reibung bremst)")),
+          steps: X((w) => [
+            w("Yavaşlama ivmesi kütleden bağımsızdır: a = μ·g = {mu} · 10 = {=10*mu} m/s².", "The deceleration does not depend on mass: a = μ·g = {mu} · 10 = {=10*mu} m/s².", "Die Verzögerung hängt nicht von der Masse ab: a = μ·g = {mu} · 10 = {=10*mu} m/s²."),
+            w("v₀² = 2·a·x = 2 · {=10*mu} · {x} = {=20*mu*x} → v₀ = {=sqrt(20*mu*x):1} m/s.", "v₀² = 2·a·x = 2 · {=10*mu} · {x} = {=20*mu*x} → v₀ = {=sqrt(20*mu*x):1} m/s.", "v₀² = 2·a·x = 2 · {=10*mu} · {x} = {=20*mu*x} → v₀ = {=sqrt(20*mu*x):1} m/s.")]),
+        },
+        { // k4 masada itilip bırakılan kitap: μ ve ilk sürat → DURMA SÜRESİ
+          unit: "s", decimals: 2,
+          vars: { v0: { values: [1, 1.5, 2, 3] }, mu: { values: [0.2, 0.25, 0.3, 0.4, 0.5] } },
+          where: [isI("v0 / (10 * mu)", 2)],
+          answer: "v0 / (10 * mu)", distractors: ["v0 / mu", "v0 / (20 * mu)", "10 * mu / v0"],
+          figure: (v, f) => {
+            const s = f.svg(360, 160), yz = 80;
+            s.add(f.rect(30, yz, 300, 10, "obj"), f.line(50, yz + 10, 50, 150, "ln thick"), f.line(310, yz + 10, 310, 150, "ln thick"),
+              f.rect(70, yz - 14, 60, 14, "obj", 2), f.line(74, yz - 7, 128, yz - 7, "thin"), hizOk(f, 136, yz - 8, "v₀ = " + f.n(v.v0) + " m/s"),
+              f.text(24, 22, FC(f, "masa: μ = ", "table: μ = ", "Tisch: μ = ") + f.n(v.mu), { a: "start", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Yatay bir masada duran bir kitaba hızlıca vurulup bırakılıyor; kitap {v0} m/s süratle kaymaya başlıyor. Kitap ile masa arasındaki kinetik sürtünme katsayısı {mu} olduğuna göre kitap kaç s sonra durur? (g = 10 m/s², bırakıldıktan sonra yatayda yalnız sürtünme etki ediyor)",
+            "A book on a horizontal table is given a quick push and released; it starts sliding at {v0} m/s. If the coefficient of kinetic friction between the book and the table is {mu}, after how many seconds does the book stop? (g = 10 m/s², after release only friction acts horizontally)",
+            "Ein Buch auf einem waagerechten Tisch erhält einen kurzen Stoß und rutscht mit {v0} m/s los. Die Gleitreibungszahl zwischen Buch und Tisch ist {mu}. Nach wie vielen Sekunden hält das Buch an? (g = 10 m/s², nach dem Loslassen wirkt waagerecht nur die Reibung)")),
+          steps: X((w) => [
+            w("Sürtünme kuvveti μ·m·g, net kuvvettir: a = μ·g = {mu} · 10 = {=10*mu} m/s² (yavaşlama).", "The friction force μ·m·g is the net force: a = μ·g = {mu} · 10 = {=10*mu} m/s² (deceleration).", "Die Reibungskraft μ·m·g ist die Nettokraft: a = μ·g = {mu} · 10 = {=10*mu} m/s² (Verzögerung)."),
+            w("t = v₀ / a = {v0} / {=10*mu} = {=v0/(10*mu):2} s.", "t = v₀ / a = {v0} / {=10*mu} = {=v0/(10*mu):2} s.", "t = v₀ / a = {v0} / {=10*mu} = {=v0/(10*mu):2} s.")]),
+        },
+        { // k5 karda kayan kızak: kütle ve sürtünme KUVVETİ verili → DURMA MESAFESİ
+          unit: "m", decimals: 1,
+          vars: { m: { values: [20, 30, 40] }, fs: { values: [20, 30, 40, 60] }, v0: { values: [2, 3, 4] } },
+          where: ["m * v0 * v0 / (2 * fs) >= 1", "m * v0 * v0 / (2 * fs) <= 20", isI("m * v0 * v0 / (2 * fs)", 1)],
+          answer: "m * v0 * v0 / (2 * fs)", distractors: ["v0 * v0 / (2 * fs)", "m * v0 * v0 / fs", "m * v0 / (2 * fs)"],
+          figure: (v, f) => {
+            const s = f.svg(360, 150), yz = 100, xs = 130;
+            s.add(f.zemin("kar", 20, 340, yz), f.nesne("sled", xs, yz - 32, 70, 32, ""), hizOk(f, xs + 84, yz - 22, "v₀ = " + f.n(v.v0) + " m/s"),
+              f.arrow(xs - 4, yz - 6, xs - 60, yz - 6, "ln", 8), f.text(xs - 32, yz - 20, "f = " + f.n(v.fs) + " N", { halo: true }),
+              f.text(xs + 35, 30, "m = " + f.n(v.m) + " kg", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir çocuk, yüküyle birlikte kütlesi {m} kg olan kızağını yatay karlı zeminde {v0} m/s süratle bırakıyor. Kızak kayarken ona etki eden kinetik sürtünme kuvveti {fs} N'dur ve başka yatay kuvvet yoktur. Kızak durana kadar kaç m yol alır?",
+            "A child releases a sled, whose mass with its load is {m} kg, on horizontal snow at {v0} m/s. While it slides, the kinetic friction force on it is {fs} N and there is no other horizontal force. How far does the sled travel before it stops, in m?",
+            "Ein Kind lässt seinen Schlitten (Masse mit Ladung {m} kg) auf waagerechtem Schnee mit {v0} m/s los. Beim Gleiten wirkt auf ihn eine Gleitreibungskraft von {fs} N und keine andere waagerechte Kraft. Welchen Weg legt der Schlitten bis zum Stillstand zurück, in m?")),
+          steps: X((w) => [
+            w("Newton'ın 2. yasası: a = f / m = {fs} / {m} = {=fs/m:2} m/s² (yavaşlama).", "Newton's second law: a = f / m = {fs} / {m} = {=fs/m:2} m/s² (deceleration).", "Zweites newtonsches Gesetz: a = f / m = {fs} / {m} = {=fs/m:2} m/s² (Verzögerung)."),
+            w("0 = v₀² − 2·a·x → x = v₀² / (2a) = {=v0*v0} / {=2*fs/m:2} = {=m*v0*v0/(2*fs):1} m.", "0 = v₀² − 2·a·x → x = v₀² / (2a) = {=v0*v0} / {=2*fs/m:2} = {=m*v0*v0/(2*fs):1} m.", "0 = v₀² − 2·a·x → x = v₀² / (2a) = {=v0*v0} / {=2*fs/m:2} = {=m*v0*v0/(2*fs):1} m.")]),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

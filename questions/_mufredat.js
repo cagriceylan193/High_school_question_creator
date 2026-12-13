@@ -1056,4 +1056,5 @@ QB.curriculum({
   // --- questions/fizik-kuvvet-aile39.js (iskelet) ---
   "fiz9-kuvvet-dusey-net-kuvvet-orta": 11,  // FİZ.11.1.5 Newton yasaları, serbest cisim diyagramı (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-kutle-agirlik-gezegen-orta": 11,  // FİZ.11.1.4 Newton yasaları, kütle–ağırlık (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-kayarak-durma-orta": 11,  // FİZ.11.1.6 kinetik sürtünme, Newton yasaları (sınıf alanı 9 = TYT bankası)
 });

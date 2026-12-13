@@ -98,4 +98,16 @@ S["fiz9-kuvvet-kutle-agirlik-gezegen-orta"] = (s) => {
   const m = 1, F = m * s.a1; return F / m;      // aynı F, aynı m → aynı ivme
 };
 
+S["fiz9-kuvvet-kayarak-durma-orta"] = (s) => {
+  // hareketi küçük zaman adımlarıyla benzet (a = μg ya da f/m); bilinmeyen μ / v₀ için ikiye bölme
+  const g = 10, k = s.kurgu;
+  const kay = (v0, a) => { let v = v0, x = 0, t = 0; const dt = 1e-4; while (v > 0) { const dv = Math.min(v, a * dt); x += (v - dv / 2) * (dv / a); t += dv / a; v -= dv; } return { x, t }; };
+  const bol = (fn, hedef, lo, hi) => { for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (fn(m) < hedef) lo = m; else hi = m; } return (lo + hi) / 2; };
+  if (k === 1) return bol((mu) => -kay(s.v0, mu * g).t, -s.t, 1e-4, 1);           // t μ arttıkça azalır
+  if (k === 2) return bol((mu) => -kay(s.v0, mu * g).x, -s.x, 1e-4, 1);
+  if (k === 3) return bol((v0) => kay(v0, s.mu * g).x, s.x, 0.1, 60);
+  if (k === 4) return kay(s.v0, s.mu * g).t;
+  return kay(s.v0, s.fs / s.m).x;
+};
+
 module.exports = S;
