@@ -1044,8 +1044,9 @@ QB.curriculum({
   // --- questions/fizik-basinc-aile41.js (iskelet) ---
   "fiz10-basinc-hidrolik-seviye-farki-zor": 9,  // FİZ.9.3.3 Pascal ilkesi, hidrolik sistemler (sınıf alanı 10)
   // --- questions/fizik-momentum-aile41.js (iskelet) ---
-  "fiz11-momentum-carpisma-rampa-zor": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-momentum-etkilesim-kuvveti-zor": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-momentum-yay-sikisma-zor": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-momentum-carpisma-rampa-zor": 12,  // FİZ.12.1.4 momentumun korunumu + mekanik enerji (aile41)
+  "fiz11-momentum-etkilesim-kuvveti-zor": 12,  // FİZ.12.1.3 itme–momentum değişimi + korunum (aile41)
+  "fiz11-momentum-yay-sikisma-zor": 12,  // FİZ.12.1.4 momentumun korunumu + yay enerjisi (aile41)
   "fiz10-basinc-ince-sutun-kuvvet-zor": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve yüzeye kuvvet; FİZ.9.3.3 (sınıf alanı 10)
+  "fiz10-basinc-gaz-basinc-iletimi-zor": 9,  // FİZ.9.3.4 açık hava basıncı, kapalı gazın basıncı ve yüzeye kuvvet (sınıf alanı 10)
 });

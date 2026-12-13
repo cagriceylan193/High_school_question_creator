@@ -71,4 +71,9 @@ S["fiz10-basinc-ince-sutun-kuvvet-zor"] = (s) => {
 };
 // ===== YAZAR B SON =====
 
+S["fiz10-basinc-gaz-basinc-iletimi-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
 module.exports = S;
