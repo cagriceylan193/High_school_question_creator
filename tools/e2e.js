@@ -1013,13 +1013,14 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       // v1 (etiketsiz) ve v2 (&surum=2) bağlantıda ayrı ayrı koşar
       for (const sv of ["", "&surum=2"]) {
       // Açık uçlu cevap: birimli ve binlik ayırıcılı yazım doğru sayılmalı
-      // Kalıp havuzu değişince kodun seçtiği ilk soru açık uçlu olabilir; düz çoktan seçmeli (mc) çıkan ilk kodu kullan
+      // Kalıp havuzu değişince kodun seçtiği ilk soru açık uçlu olabilir; düz çoktan seçmeli (mc) çıkan ilk kodu kullan.
+      // Sayfa sınavı bağlantıdaki sürümle (v1/v2) kurar; burada da aynı sürüm verilir, yoksa iki taraf farklı soru seçer.
       await sp.goto(BASE + "sorular.html?ad=Ali&kod=BIRIM&n=1&sinif=9&konu=hareket" + sv);
-      const birimKod = await sp.evaluate(() => { for (let i = 0; i < 50; i++) { const c = i ? "BIRIM" + i : "BIRIM"; const q = QB.buildExam({ student: "Ali", code: c, count: 1, topics: ["hareket"], group: "9" })[0]; if (q && q.choices && QB.kindOf(q.tpl) === "mc") return c; } return "BIRIM"; });
+      const birimKod = await sp.evaluate(() => { for (let i = 0; i < 50; i++) { const c = i ? "BIRIM" + i : "BIRIM"; const q = QB.buildExam({ student: "Ali", code: c, count: 1, topics: ["hareket"], group: "9", ver: QB.verOf(new URLSearchParams(location.search).get("surum")) })[0]; if (q && q.choices && QB.kindOf(q.tpl) === "mc") return c; } return "BIRIM"; });
       await sp.goto(BASE + "sorular.html?ad=Ali&kod=" + birimKod + "&n=1&sinif=9&konu=hareket" + sv);
       await sp.waitForSelector("#exam:not([hidden])");
       const typed = await sp.evaluate((birimKod) => {
-        const inst = QB.buildExam({ student: "Ali", code: birimKod, count: 1, topics: ["hareket"], group: "9" })[0];
+        const inst = QB.buildExam({ student: "Ali", code: birimKod, count: 1, topics: ["hareket"], group: "9", ver: QB.verOf(new URLSearchParams(location.search).get("surum")) })[0];
         const c = inst.choices.findIndex((x) => x.correct);
         const r = document.querySelector(`#q0c${c}`);
         r.checked = true; r.dispatchEvent(new Event("change"));

@@ -938,4 +938,17 @@ QB.curriculum({
   "fiz10-dalga-legen-kirilma-sure": 10,  // FİZ.10.4.5 su dalgalarında kırılma
   "fiz10-dalga-tepe-sayimi-hiz": 10,  // FİZ.10.4.2 dalgaların temel kavramları
   "fiz11-bagil-hiz-dik-yonler": 0,  // bağıl hız: Maarif programında yok (fiz11-bagil-hiz gibi)
+  // --- questions/fizik-p31.js (K14 parti 21) ---
+  "fiz10-manyetizma-duz-tel-ters-orta": 11,  // FİZ.11.2.5 düz telin manyetik alanı (ters soru)
+  "fiz10-manyetizma-bobin-ters-orta": 11,  // FİZ.11.2.6 akım makarasının alanı (ters soru)
+  "fiz10-manyetizma-tel-kuvvet-ters-orta": 11,  // FİZ.11.2.8 manyetik alanda tele etki eden kuvvet (ters soru)
+  "fiz10-elektrostatik-yuk-kuantumu-kolay": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-yuk-korunumu-kolay": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-ozdes-kure-ortak-kolay": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz9-isi-ozisi-q-kolay": 9,  // FİZ.9.4.2 ısı, öz ısı, ısı sığası ve sıcaklık farkı
+  "fiz9-isi-hal-degisimi-q-kolay": 9,  // FİZ.9.4.3 hâl değiştirme ısısı
+  "fiz9-isi-sicaklik-olcegi-kolay": 9,  // FİZ.9.4.1 sıcaklık ölçekleri (ısı ve sıcaklık)
+  "fiz9-hareket-sabit-surat-kolay": 9,  // FİZ.9.2.6 sürat, yol, süre (sabit sürat)
+  "fiz9-hareket-konum-zaman-grafik-kolay": 9,  // FİZ.9.2.6 konum–zaman grafiği ve sürat
+  "fiz9-hareket-konum-tablo-kolay": 9,  // FİZ.9.2.6 konum–zaman tablosu ve sürat
 });
