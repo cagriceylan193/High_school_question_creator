@@ -976,4 +976,8 @@ QB.curriculum({
   "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  // --- aile36 ---
+  "fiz11-vektor-cikarma-izgara-kolay": 9,  // FİZ.9.2.4 Vektörlerin toplanması / bileşenleri (vektör farkı)
+  "fiz11-vektor-bilesen-pisagor-kolay": 9,  // FİZ.9.2.4 Bileşenlerine ayırma
+  "fiz11-vektor-cember-yer-degistirme-kolay": 9,  // FİZ.9.2.6 Yer değiştirme ve yol
 });
