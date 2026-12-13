@@ -110,4 +110,45 @@ S["fiz11-hareket-fren-takip-zor"] = (s) => {
   return kok((tr) => s.v * tr + s.v * s.v / (2 * s.a) - s.S, 0, 10);
 };
 
+// ---- 10 elektrostatik: yük aktarımı (dokunan iletkenlerde potansiyel eşitlenir: V = kq/r → q_i = Q·r_i/Σr)
+const dokun = (qs, rs) => { const Q = qs.reduce((a, b) => a + b, 0), R = rs.reduce((a, b) => a + b, 0); return rs.map((r) => (Q * r) / R); };
+// içi boş iletkenin iç yüzeyinde alan sıfırdır: içe dokunan cisim tüm yükünü dış yüzeye verir
+const iceDokun = (qIc, qDis) => [0, qDis + qIc];
+S["fiz10-elektrostatik-ici-bos-kure-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let [K, L] = iceDokun(s.a, s.b); [K, L] = dokun([K, L], [1, s.n]); return K; }
+  if (k === 2) { let L = 0; for (let i = 0; i < s.n; i++) L = iceDokun(s.q, L)[1]; return dokun([L, 0], [1, 1])[1]; }
+  if (k === 3) { const L = iceDokun(s.a, s.b)[1]; return dokun([L, -s.m], [1, 1])[1]; }
+  if (k === 4) { // son yükü veren başlangıç yükünü ara
+    let lo = -1000, hi = 1000; const f = (x) => dokun(iceDokun(x, s.b), [1, s.n])[0] - s.s;
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(m) > 0) hi = m; else lo = m; } return (lo + hi) / 2;
+  }
+  // k5 etki ile yüklenme: iç yüzey −q, dış +q; topraklama dış yükü siler
+  const ic = -s.q, dis = 0; const L = ic + dis; return dokun([L, 0], [1, s.m])[1];
+};
+S["fiz10-elektrostatik-yaricap-cikarim-zor"] = (s) => {
+  const k = s.kurgu;
+  // ilk dokunuştan yarıçap oranını bul (r_K = 1 al)
+  const oran = () => { let lo = 0.01, hi = 100; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (dokun([s.q, 0], [1, m])[0] > s.q1) lo = m; else hi = m; } return (lo + hi) / 2; };
+  if (k === 1) { const rL = oran(); return dokun([s.q1, 0], [1, rL])[0]; }
+  if (k === 2) { let lo = 0.01, hi = 1000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (dokun([s.a, s.b], [s.rK, m])[0] > s.s) lo = m; else hi = m; } return (lo + hi) / 2; }
+  if (k === 3) { const rL = oran(); const L = s.q - s.q1; return dokun([s.q1, L, s.c], [1, rL, rL])[2]; }
+  if (k === 4) { const rL = oran(); const L = s.q - s.q1; return dokun([0, L], [1, rL])[0]; }
+  // k5: K yükünün p yüzdesini verir
+  const K1 = s.q * (1 - s.p / 100), L1 = s.q - K1; const rL = L1 / K1; return dokun([K1, -s.c], [1, rL])[0];
+};
+S["fiz10-elektrostatik-yuk-yogunlugu-zor"] = (s) => {
+  const k = s.kurgu, pi = 3, sig = (q, r) => q / (4 * pi * r * r);
+  if (k === 1) { const [K, L] = dokun([s.a, s.b], [s.rK, s.rL]); return sig(K, s.rK) / sig(L, s.rL); }
+  if (k === 2) { const [K] = dokun([s.a, s.b], [s.rK / 100, s.rL / 100]); return sig(K, s.rK / 100); }
+  if (k === 3) { // σK/σL = m olacak yarıçap oranını ara (rK = 1)
+    let lo = 0.01, hi = 100; const f = (rL) => { const [K, L] = dokun([s.a, s.b], [1, rL]); return sig(K, 1) / sig(L, rL); };
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(m) < s.m) lo = m; else hi = m; } const rL = (lo + hi) / 2;
+    return dokun([s.a, s.b], [1, rL])[1];
+  }
+  if (k === 4) { const [K] = dokun([s.q, s.c], [1, s.m]); return sig(K, 1) / sig(s.q, 1); }
+  // k5: hacim korunur
+  const r = 1, R = Math.cbrt(s.n * r * r * r); return sig(s.n * s.q, R) / sig(s.q, r);
+};
+
 module.exports = S;

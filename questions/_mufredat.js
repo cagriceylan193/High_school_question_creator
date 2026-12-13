@@ -983,4 +983,7 @@ QB.curriculum({
   "fiz11-hareket-hareketli-birakma-zor": 11,    // FİZ.11.1.1 / 11.1.2 serbest düşme, düşey atış
   "fiz11-hareket-ardisik-katman-zor": 10,       // FİZ.10.1.3 sabit ivmeli hareket
   "fiz11-hareket-fren-takip-zor": 10,           // FİZ.10.1.3 sabit ivmeli hareket, durma mesafesi
+  "fiz10-elektrostatik-ici-bos-kure-zor": 0,    // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-yaricap-cikarim-zor": 0, // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-yuk-yogunlugu-zor": 0,   // elektriklenme Maarif programında yok (TYT)
 });
