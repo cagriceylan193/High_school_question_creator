@@ -1220,4 +1220,5 @@ QB.curriculum({
   // --- questions/fizik-momentum-aile52.js (iskelet) ---
   "yazili-momentum-kenetlenen-iki-cisim": 12,  // FİZ.12.1.4 momentumun korunumu
   "yazili-momentum-ustten-yuk-binmesi": 12,  // FİZ.12.1.3 itme–momentum değişimi; FİZ.12.1.4 korunum
+  "yazili-momentum-ayrilan-parcalarin-kaymasi": 12,  // FİZ.12.1.4 momentumun korunumu (durgun sistemin ayrılması)
 });

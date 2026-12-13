@@ -136,4 +136,18 @@ S["yazili-momentum-ustten-yuk-binmesi"] = { parts: {
   2: (s) => yukBin(s).F,
 } };
 
+// ---- momentum: ayrılan parçaların kayması. Kayma: sürtünmeyle adım adım durma yolu; ayrılma: eşit-zıt kısa kuvvet darbesi ----
+function kayYol(v, mu) { const a = mu * 10, dt = v / a / 20000; let x = 0; while (v > 0) { const h = Math.min(dt, v / a); x += v * h - a * h * h / 2; v -= a * h; } return x; }
+function ayrKay(s) {
+  const vA = kok((u) => kayYol(u, s.muA) - s.dA, 1e-6, 100);
+  const F = 1e3, tau = s.mA * vA / F;   // A'yı vA'ya getiren darbe süresi; aynı darbe B'ye ters yönde
+  let vB = 0; const n = 1000; for (let i = 0; i < n; i++) vB += F / s.mB * tau / n;
+  return { vA, vB, dB: kayYol(vB, s.muB) };
+}
+S["yazili-momentum-ayrilan-parcalarin-kaymasi"] = { parts: {
+  0: (s) => ayrKay(s).vA,
+  1: (s) => ayrKay(s).vB,
+  2: (s) => ayrKay(s).dB,
+} };
+
 module.exports = S;
