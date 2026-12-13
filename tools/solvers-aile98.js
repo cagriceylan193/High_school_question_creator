@@ -16,7 +16,8 @@ S["fiz10-basinc-u-boru-iki-sivi-kolay"] = (s) => {
   // dengede: d_ust·h_ust = d_alt·h_yukselme (g/cm³, cm)
   if (k === 1) return kok((h) => 1 * h - s.dy * s.hy, 0, 200);
   if (k === 2) return kok((d) => d * s.hy - 1 * s.hs, 0, 20);
-  if (k === 3) return kok((h) => s.dy * h - s.hs, 0, 500);
+  if (k === 3) { // sol su yüzeyi x iner, sağ x çıkar: ayırma yüzeyi sol suyun yüzeyi; fark 2x = dy·hy
+    return kok((x) => 1 * (2 * x) - s.dy * s.hy, 0, 100); }
   if (k === 4) { const hs = kok((h) => h - s.dy * s.hy, 0, 200); return s.hy - hs; }
   if (k === 5) return kok((h) => 13.6 * h - 1 * s.hsu, 0, 100);
 };
@@ -31,8 +32,8 @@ S["fiz10-basinc-yan-yuzey-kuvvet-kolay"] = (s) => {
 S["fiz10-kaldirma-duba-yuk-batma-kolay"] = (s) => {
   const k = s.kurgu, d = 1000;
   // kaldırma = d·A·h·g, ağırlık = m·g
-  if (k === 1) return 100 * kok((dh) => d * s.A * dh * g - s.m * g, 0, 10);
-  if (k === 2) return d * s.A * (s.dh / 100);
+  if (k === 1) { const A = s.M / (d * (s.h0 / 100)); return kok((m) => d * A * (s.h1 / 100) * g - (s.M + m) * g, 0, 1e5); }
+  if (k === 2) return kok((A) => d * A * (s.h / 100) * g - s.M * g, 0, 1000);
   if (k === 3) return 100 * kok((h) => d * s.A * h * g - (s.M + s.m) * g, 0, 10);
   if (k === 4) { const W = d * 1 * (s.h1 / 100) * g; return 100 * kok((h) => s.dd * 1 * h * g - W, 0, 10); }
   if (k === 5) return d * s.A * ((s.H - s.h0) / 100);
