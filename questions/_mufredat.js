@@ -1028,4 +1028,17 @@ QB.curriculum({
   "fiz11-enerji-looping-orta": 11,  // FİZ.10.2.4 + FİZ.11.1.10 enerji korunumu ve çembersel hareket
   "fiz11-enerji-yokus-guc-orta": 10,  // FİZ.10.2.2 iş, enerji ve güç
   "fiz11-enerji-akiskan-turbin-orta": 10,  // FİZ.10.2.2 iş, enerji ve güç
+  // --- aile31 ---
+  "fiz9-basinc-birimler-donusum-kolay": 9,  // FİZ.9.3.1 Basınç birimleri
+  "fiz9-basinc-katlari-oran-kolay": 9,  // FİZ.9.3.2 Basınç
+  "fiz9-basinc-lastik-yuk-kolay": 9,  // FİZ.9.3.2 Basınç
+  "fiz9-kaldirma-batar-yuzer-karar-kolay": 9,  // FİZ.9.3.6 Kaldırma kuvveti
+  "fiz9-kaldirma-kismi-batma-kuvvet-kolay": 9,  // FİZ.9.3.6 Kaldırma kuvveti
+  "fiz9-kaldirma-ek-yuk-tam-batma-kolay": 9,  // FİZ.9.3.6 Kaldırma kuvveti
+  "fiz10-optik-isik-sure-mesafe-kolay": 11,  // FİZ.11.3.5 Işığın hızı
+  "fiz10-optik-golge-nokta-kaynak-kolay": 11,  // FİZ.11.3.1 Gölge
+  "fiz10-optik-mercek-guc-diyoptri-kolay": 11,  // FİZ.11.3.9 Mercek gücü
+  "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
 });
