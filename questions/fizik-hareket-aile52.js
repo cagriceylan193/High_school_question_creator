@@ -2,6 +2,7 @@
 //   yazili-hareket-iki-isaret-arasi : iki işaret noktası arasında sabit ivmeli hareket (tren, bisikletli, tekne, hava rayı kızağı, otomobil); ivme, süre, orta noktadaki hız
 //   yazili-hareket-tepe-yuksekligi  : tepe yüksekliğinden geriye düşey atış (pire, fıskiye, yaylı atıcı, Ay, tenis servisi); v₀, uçuş süresi, üst yarıda geçen süre
 //   yazili-hareket-duraktan-duraga  : durgun hâlden başlayıp durarak biten üç evreli hareket (metro, forklift, mekik koşusu, trafik ışıkları, robot araç); evre yolları, toplam süre
+//   yazili-hareket-itki-sonrasi-yukselme : itkili kalkış + itki bitince düşey atış (model roket, su roketi, dron, Ay sondası, ters bungee); itki sonu hız/yükseklik, en büyük yükseklik
 // Şekiller ölçekli (hız okları hızla orantılı). Cevaplar kodla hesaplanır; tools/solvers-aile52.js hareketi zaman adımlarıyla bağımsız benzetir.
 (function () {
   "use strict";
@@ -230,6 +231,80 @@
           vars: { a1: { values: [0.4, 0.5] }, a2: { values: [0.5, 0.8] }, vm: { values: [1.5, 2] }, D: { values: [30, 50] } },
           figure: (v, f) => durakFig(f, v, "robot"),
           text: X((w) => w("Bir fabrikada parça taşıyan otomatik güdümlü bir robot araç, A montaj istasyonundan durgun hâlden {a1} m/s² ivmeyle çıkıyor, yazılımında sınırlanmış en yüksek hız olan {vm} m/s ile ilerliyor ve {D} m ötedeki B istasyonuna {a2} m/s² büyüklüğünde sabit ivmeyle yavaşlayarak yanaşıp duruyor. Aşağıdaki soruları cevaplayınız.", "In a factory an automated guided robot vehicle carrying parts leaves assembly station A from rest with an acceleration of {a1} m/s², moves at the top speed of {vm} m/s set in its software, and docks at station B, {D} m away, slowing down with a constant deceleration of {a2} m/s² until it stops. Answer the following questions.", "In einer Fabrik verlässt ein fahrerloses Transportfahrzeug mit Bauteilen die Montagestation A aus der Ruhe mit {a1} m/s², fährt mit der in seiner Software begrenzten Höchstgeschwindigkeit von {vm} m/s und legt an der {D} m entfernten Station B an, wobei es mit konstant {a2} m/s² abbremst, bis es steht. Beantworte die folgenden Fragen."))
+        },
+      ],
+    });
+  }
+
+  // ================= 4) itki sonrası yükselme: ivmeli kalkış + itki bitince düşey yukarı atış =================
+  {
+    const { X, L3 } = QB.ORTAK;
+    const V1 = "a * t1", H1 = "a * t1 ^ 2 / 2", HM = "a * t1 ^ 2 / 2 + (a * t1) ^ 2 / (2 * g)";
+    // cisim kalkış noktasında (zemin y = 176); net ivme oku ve itki süresi yazısı; g sol üstte
+    function itkiFig(f, v, tur) {
+      const s = f.svg(320, 196), yz = 176, xo = 110;
+      const roket = (x, y, su) => f.poly([[x, y - 46], [x + 7, y - 34], [x + 7, y - 6], [x - 7, y - 6], [x - 7, y - 34]], "obj") + f.poly([[x - 7, y - 16], [x - 14, y], [x - 7, y - 6]], "obj") + f.poly([[x + 7, y - 16], [x + 14, y], [x + 7, y - 6]], "obj") + (su ? f.rect(x - 6, y - 20, 12, 13, "liq") : "");
+      if (tur === "model") s.add(f.zemin("cimen", 20, 300, yz), f.line(xo - 16, yz, xo - 16, yz - 70, "thin"), roket(xo, yz, false));
+      else if (tur === "su") s.add(f.zemin("cimen", 20, 300, yz), f.line(xo - 12, yz, xo + 12, yz, "ln thick"), roket(xo, yz - 2, true));
+      else if (tur === "dron") s.add(f.zemin("plain", 20, 300, yz), f.dron(xo, yz - 6, ""));
+      else if (tur === "ay") s.add(f.zemin("plain", 20, 300, yz), f.rect(xo - 12, yz - 26, 24, 16, "obj", 3), f.line(xo - 10, yz - 10, xo - 18, yz), f.line(xo + 10, yz - 10, xo + 18, yz), f.poly([[xo - 5, yz - 26], [xo + 5, yz - 26], [xo, yz - 36]], "obj"), f.bayrak(230, yz, ""));
+      else s.add(f.zemin("beton", 20, 300, yz), f.line(xo - 50, yz, xo - 50, yz - 120, "ln thick"), f.line(xo + 50, yz, xo + 50, yz - 120, "ln thick"),
+        f.line(xo - 50, yz - 116, xo - 10, yz - 18, "thin"), f.line(xo + 50, yz - 116, xo + 10, yz - 18, "thin"), f.circle(xo, yz - 16, 12, "obj"));
+      s.add(f.arrow(xo + 70, yz - 30, xo + 70, yz - 80, "acc", 8), f.text(xo + 80, yz - 66, "a = " + nf(f, v.a) + " m/s²", { a: "start", cls: "b", halo: true }),
+        f.text(xo + 80, yz - 44, "t₁ = " + nf(f, v.t1) + " s", { a: "start", cls: "b", halo: true }),
+        f.text(14, 14, "g = " + nf(f, v.g) + " m/s²", { a: "start", cls: "mut", halo: true }));
+      return s;
+    }
+    QB.add({
+      id: "yazili-hareket-itki-sonrasi-yukselme", subject: "fizik", topic: "hareket", grade: 11, level: 3,
+      aile: "aile52-hareket-itki", type: "yazili", skills: ["hesap", "gerekce"],
+      parts: [
+        { kind: "number", points: 2, unit: "m/s", answer: V1, decimals: 2,
+          text: L3("İtki kesildiği anda (t₁ anında) cismin hızının büyüklüğünü bulunuz.", "Find the speed of the object at the moment the thrust stops (at time t₁).", "Bestimme den Betrag der Geschwindigkeit des Körpers in dem Moment, in dem der Schub endet (zur Zeit t₁)."),
+          partial: [{ points: 1, text: L3("Durgun hâlden sabit ivmeyle v = a·t yazar.", "Writes v = a·t for constant acceleration from rest.", "Schreibt v = a·t für konstante Beschleunigung aus der Ruhe.") }],
+          solution: L3("v₁ = a·t₁ = {a} · {t1} = {=" + V1 + ":2} m/s", "v₁ = a·t₁ = {a} · {t1} = {=" + V1 + ":2} m/s", "v₁ = a·t₁ = {a} · {t1} = {=" + V1 + ":2} m/s") },
+        { kind: "number", points: 2, unit: "m", answer: H1, decimals: 2,
+          text: L3("İtki kesildiği anda cismin kalkış noktasından yüksekliğini bulunuz.", "Find the height of the object above the launch point when the thrust stops.", "Bestimme die Höhe des Körpers über dem Startpunkt, wenn der Schub endet."),
+          partial: [{ points: 1, text: L3("Birinci evrede h₁ = a·t₁²/2 bağıntısını kullanır.", "Uses h₁ = a·t₁²/2 for the first phase.", "Verwendet h₁ = a·t₁²/2 für die erste Phase.") }],
+          solution: L3("h₁ = a·t₁² / 2 = {a} · {t1}² / 2 = {=" + H1 + ":2} m", "h₁ = a·t₁² / 2 = {a} · {t1}² / 2 = {=" + H1 + ":2} m", "h₁ = a·t₁² / 2 = {a} · {t1}² / 2 = {=" + H1 + ":2} m") },
+        { kind: "number", points: 4, unit: "m", answer: HM, decimals: 2,
+          text: L3("Cismin kalkış noktasına göre çıkabildiği en büyük yüksekliği bulunuz.", "Find the maximum height above the launch point that the object reaches.", "Bestimme die größte Höhe über dem Startpunkt, die der Körper erreicht."),
+          partial: [{ points: 1, text: L3("İtki bitince ivmenin aşağı yönde g olduğunu belirtir.", "States that after the thrust the acceleration is g downwards.", "Nennt, dass die Beschleunigung nach dem Schub g nach unten ist.") }, { points: 1, text: L3("İkinci evrede ek yükselmeyi v₁² / (2·g) ile bulur.", "Finds the extra rise in the second phase as v₁² / (2·g).", "Bestimmt den zusätzlichen Anstieg in der zweiten Phase als v₁² / (2·g).") }, { points: 1, text: L3("İki evrenin yüksekliklerini toplar.", "Adds the heights of the two phases.", "Addiert die Höhen der beiden Phasen.") }],
+          solution: L3("İtki bitince cisim v₁ = {=" + V1 + ":2} m/s ile yukarı atılmış gibi hareket eder: Δh = v₁² / (2·g) = {=" + V1 + ":2}² / (2·{g}) = {=(" + V1 + ")^2/(2*g):2} m. H = h₁ + Δh = {=" + H1 + ":2} + {=(" + V1 + ")^2/(2*g):2} = {=" + HM + ":2} m", "After the thrust the object moves as if thrown upwards at v₁ = {=" + V1 + ":2} m/s: Δh = v₁² / (2·g) = {=" + V1 + ":2}² / (2·{g}) = {=(" + V1 + ")^2/(2*g):2} m. H = h₁ + Δh = {=" + H1 + ":2} + {=(" + V1 + ")^2/(2*g):2} = {=" + HM + ":2} m", "Nach dem Schub bewegt sich der Körper wie ein mit v₁ = {=" + V1 + ":2} m/s nach oben geworfener Körper: Δh = v₁² / (2·g) = {=" + V1 + ":2}² / (2·{g}) = {=(" + V1 + ")^2/(2*g):2} m. H = h₁ + Δh = {=" + H1 + ":2} + {=(" + V1 + ")^2/(2*g):2} = {=" + HM + ":2} m") },
+        { kind: "text",
+          text: L3("Bir öğrenci 'İtki kesilince cisim hemen düşmeye başlar.' diyor. İtki kesildikten sonra ivmenin ve hızın yönlerini belirterek bu görüşü değerlendiriniz; cismin en yüksek noktaya kalkıştan kaç saniye sonra ulaştığını kendi sayılarınızla gösteriniz.", "A student says: 'When the thrust stops, the object immediately starts to fall.' Evaluate this view by stating the directions of the acceleration and the velocity after the thrust stops, and show with your own numbers how many seconds after launch the object reaches its highest point.", "Ein Schüler sagt: 'Wenn der Schub endet, beginnt der Körper sofort zu fallen.' Beurteile diese Aussage, indem du die Richtungen von Beschleunigung und Geschwindigkeit nach dem Ende des Schubs angibst, und zeige mit deinen eigenen Zahlen, wie viele Sekunden nach dem Start der Körper seinen höchsten Punkt erreicht."),
+          model: L3("Görüş yanlıştır. İtki kesildiği anda ivme aşağı yönde g = {g} m/s² olur, ama hız hâlâ yukarı yönde {=" + V1 + ":2} m/s'dir. İvme hıza zıt olduğundan cisim yavaşlayarak yükselmeye devam eder ve hızı v₁ / g = {=" + V1 + "/g:2} s sonra sıfır olur. En yüksek noktaya kalkıştan t₁ + v₁/g = {t1} + {=" + V1 + "/g:2} = {=t1+" + V1 + "/g:2} s sonra ulaşılır; düşüş ancak bundan sonra başlar.", "The view is wrong. When the thrust stops, the acceleration becomes g = {g} m/s² downwards, but the velocity is still {=" + V1 + ":2} m/s upwards. Since the acceleration is opposite to the velocity, the object keeps rising while slowing down, and its speed becomes zero after v₁ / g = {=" + V1 + "/g:2} s. The highest point is reached t₁ + v₁/g = {t1} + {=" + V1 + "/g:2} = {=t1+" + V1 + "/g:2} s after launch; only then does the fall begin.", "Die Aussage ist falsch. Wenn der Schub endet, ist die Beschleunigung g = {g} m/s² nach unten, die Geschwindigkeit aber noch {=" + V1 + ":2} m/s nach oben. Da die Beschleunigung der Geschwindigkeit entgegengesetzt ist, steigt der Körper verlangsamt weiter, bis seine Geschwindigkeit nach v₁ / g = {=" + V1 + "/g:2} s null ist. Der höchste Punkt wird t₁ + v₁/g = {t1} + {=" + V1 + "/g:2} = {=t1+" + V1 + "/g:2} s nach dem Start erreicht; erst danach beginnt der Fall."),
+          rubric: [
+            { points: 1, text: L3("İtki bitince ivmenin aşağı, hızın yukarı yönde olduğunu belirtir.", "States that after the thrust the acceleration points down while the velocity points up.", "Nennt, dass nach dem Schub die Beschleunigung nach unten, die Geschwindigkeit nach oben zeigt.") },
+            { points: 1, text: L3("Cismin yavaşlayarak yükselmeye devam ettiğini söyler.", "Says that the object keeps rising while slowing down.", "Sagt, dass der Körper verlangsamt weiter steigt.") },
+            { points: 1, text: L3("Tepeye varış süresini t₁ + v₁/g olarak kendi sayılarıyla bulur.", "Finds the time to the top as t₁ + v₁/g with own numbers.", "Bestimmt die Zeit bis zum höchsten Punkt als t₁ + v₁/g mit eigenen Zahlen.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 bilim şenliğinde model roket
+          vars: { g: 10, a: { values: [20, 30, 40] }, t1: { values: [1.5, 2] } },
+          figure: (v, f) => itkiFig(f, v, "model"),
+          text: X((w) => w("Bir bilim şenliğinde fırlatılan model roketin motoru {t1} s boyunca çalışıyor ve bu sürede rokete düşey yukarı {a} m/s² büyüklüğünde sabit net ivme kazandırıyor; sonra yakıt bitiyor. Roket fırlatma rampasından durgun hâlden kalkıyor. Hava direncini ve roketin kütle kaybını önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "At a science fair, the motor of a model rocket burns for {t1} s and during this time gives the rocket a constant net acceleration of {a} m/s² vertically upwards; then the fuel runs out. The rocket starts from rest on the launch pad. Ignoring air resistance and the loss of mass, take g = {g} m/s² and answer the following questions.", "Bei einem Wissenschaftsfest brennt der Motor einer Modellrakete {t1} s lang und erteilt ihr in dieser Zeit eine konstante Nettobeschleunigung von {a} m/s² senkrecht nach oben; danach ist der Treibstoff verbraucht. Die Rakete startet aus der Ruhe von der Startrampe. Vernachlässige Luftwiderstand und Massenverlust, nimm g = {g} m/s² und beantworte die folgenden Fragen."))
+        },
+        { // k2 basınçlı su roketi (pet şişe)
+          vars: { g: 10, a: { values: [80, 100] }, t1: { values: [0.15, 0.2] } },
+          figure: (v, f) => itkiFig(f, v, "su"),
+          text: X((w) => w("Okul bahçesinde, içine bir miktar su konup pompayla hava basılan bir pet şişe roket serbest bırakılıyor. Su püskürdüğü {t1} s boyunca roket durgun hâlden düşey yukarı {a} m/s² büyüklüğünde sabit net ivmeyle hızlanıyor; su bitince itki kesiliyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "In the school yard a plastic-bottle rocket, partly filled with water and pumped up with air, is released. During the {t1} s in which water is ejected, the rocket speeds up from rest vertically upwards with a constant net acceleration of {a} m/s²; when the water is gone, the thrust stops. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Auf dem Schulhof wird eine teilweise mit Wasser gefüllte und mit einer Pumpe unter Druck gesetzte PET-Flaschenrakete losgelassen. Während der {t1} s, in denen Wasser ausgestoßen wird, beschleunigt die Rakete aus der Ruhe senkrecht nach oben mit konstant {a} m/s²; wenn das Wasser verbraucht ist, endet der Schub. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen."))
+        },
+        { // k3 bataryası kesilen dron
+          vars: { g: 10, a: { values: [2, 3] }, t1: { values: [4, 5] } },
+          figure: (v, f) => itkiFig(f, v, "dron"),
+          text: X((w) => w("Yerde duran bir dron, pervaneleriyle düşey yukarı {a} m/s² büyüklüğünde sabit net ivmeyle havalanıyor. Kalkıştan {t1} s sonra bataryasının bağlantısı kopuyor ve pervaneler itki üretmeyi bırakıyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "A drone standing on the ground takes off with its propellers with a constant net acceleration of {a} m/s² vertically upwards. {t1} s after take-off its battery connection breaks and the propellers stop producing thrust. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Eine am Boden stehende Drohne hebt mit ihren Propellern mit einer konstanten Nettobeschleunigung von {a} m/s² senkrecht nach oben ab. {t1} s nach dem Start löst sich die Batterieverbindung und die Propeller erzeugen keinen Schub mehr. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen."))
+        },
+        { // k4 Ay yüzeyinden kalkan küçük sonda
+          vars: { g: 1.6, a: { values: [3, 4] }, t1: { values: [10, 15] } },
+          figure: (v, f) => itkiFig(f, v, "ay"),
+          text: X((w) => w("Ay yüzeyinden örnek getiren küçük bir sondanın motoru, sondayı durgun hâlden düşey yukarı {a} m/s² büyüklüğünde sabit net ivmeyle {t1} s boyunca hızlandırıyor ve sonra kapanıyor. Ay'da hava yoktur ve çekim ivmesi g = {g} m/s²'dir; bu yükseklikte g'nin değişmediğini kabul ederek aşağıdaki soruları cevaplayınız.", "The engine of a small probe returning samples from the Moon accelerates it from rest vertically upwards with a constant net acceleration of {a} m/s² for {t1} s and then shuts down. There is no air on the Moon and the gravitational acceleration is g = {g} m/s²; assuming g does not change at these heights, answer the following questions.", "Das Triebwerk einer kleinen Sonde, die Proben vom Mond zurückbringt, beschleunigt sie aus der Ruhe {t1} s lang mit konstant {a} m/s² netto senkrecht nach oben und schaltet dann ab. Auf dem Mond gibt es keine Luft, die Fallbeschleunigung beträgt g = {g} m/s²; nimm an, dass sich g in diesen Höhen nicht ändert, und beantworte die folgenden Fragen."))
+        },
+        { // k5 lunaparkta ters bungee kapsülü
+          vars: { g: 10, a: { values: [25, 30] }, t1: { values: [0.8, 1] } },
+          figure: (v, f) => itkiFig(f, v, "bungee"),
+          text: X((w) => w("Bir lunaparkta, iki kuleye esnek halatlarla bağlı oturma kapsülü yerde tutulup serbest bırakılıyor. Halatlar gerili kaldığı {t1} s boyunca kapsül durgun hâlden düşey yukarı {a} m/s² büyüklüğünde sabit net ivmeyle hızlanıyor; sonra halatlar gevşiyor ve kapsüle kuvvet uygulamıyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "In an amusement park a passenger capsule tied to two towers with elastic cords is held on the ground and then released. During the {t1} s in which the cords stay stretched, the capsule speeds up from rest vertically upwards with a constant net acceleration of {a} m/s²; then the cords go slack and exert no force on it. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "In einem Freizeitpark wird eine mit elastischen Seilen an zwei Türmen befestigte Sitzkapsel am Boden gehalten und dann losgelassen. Während der {t1} s, in denen die Seile gespannt bleiben, beschleunigt die Kapsel aus der Ruhe senkrecht nach oben mit konstant {a} m/s²; danach erschlaffen die Seile und üben keine Kraft mehr aus. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen."))
         },
       ],
     });

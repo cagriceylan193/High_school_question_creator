@@ -83,4 +83,19 @@ S["yazili-hareket-duraktan-duraga"] = { parts: {
   2: (s) => durak(s).T,
 } };
 
+// ---- hareket: itki sonrası yükselme. Kuvvet evresi (net ivme a yukarı) + serbest evre (−g) adım adım; tepe yüksekliği ----
+function itki(s) {
+  const dt = s.t1 / 20000; let y = 0, v = 0, t = 0;
+  for (let i = 0; i < 20000; i++) { y += v * dt + 0.5 * s.a * dt * dt; v += s.a * dt; t += dt; }
+  const v1 = v, h1 = y; let ym = y;
+  const dt2 = v1 / s.g / 20000;
+  while (v > 0) { const h = Math.min(dt2, v / s.g); y += v * h - 0.5 * s.g * h * h; v -= s.g * h; ym = Math.max(ym, y); }
+  return { v1, h1, H: ym };
+}
+S["yazili-hareket-itki-sonrasi-yukselme"] = { parts: {
+  0: (s) => itki(s).v1,
+  1: (s) => itki(s).h1,
+  2: (s) => itki(s).H,
+} };
+
 module.exports = S;

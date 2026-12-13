@@ -1216,4 +1216,5 @@ QB.curriculum({
   "yazili-hareket-iki-isaret-arasi": 10,  // FİZ.10.1.3 yatay doğrultuda sabit ivmeli hareket
   "yazili-hareket-tepe-yuksekligi": 11,  // FİZ.11.1.1 serbest düşme ivmesi; düşey yukarı atış
   "yazili-hareket-duraktan-duraga": 10,  // FİZ.10.1.3 sabit ivmeli hareket evreleri (hızlanma, sabit hız, yavaşlama)
+  "yazili-hareket-itki-sonrasi-yukselme": 11,  // FİZ.11.1.1 serbest düşme ivmesi; itki sonrası düşey yukarı hareket
 });
