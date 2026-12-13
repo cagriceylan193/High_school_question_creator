@@ -30,11 +30,12 @@
           yaz(f, cx + 16, cy - Rp - 12, FC(f, "sonda", "probe", "Sonde"), { a: "start" }), yaz(f, 250, 24, "g = " + f.n(v.g) + " m/s²", { a: "start" }));
         return s;
       },
-      3: (v, f) => { // asteroit üzerinde astronot (boyut ölçekli: 1 km = 4 px)
-        const s = f.svg(340, 180), w = v.R * 8, x0 = 150 - w / 2, yb = 168, h = w * 0.55;
-        s.add(f.nesne("rock", x0, yb - h, w, h, ""), f.kisi(x0 + 0.4 * w, yb - h, 22, 1), f.arrow(x0 + 0.4 * w + 16, yb - h - 8, x0 + 0.4 * w + 16, yb - h - 34, "ln", 7),
-          yaz(f, 300, 30, "M = " + f.n(v.M) + "·10¹⁵ kg", { a: "end" }), yaz(f, 300, 50, "R = " + f.n(v.R) + " km", { a: "end" }),
-          yaz(f, 150, yb - h / 2, FC(f, "asteroit", "asteroid", "Asteroid"), { cls: "mut" }));
+      3: (v, f) => { // küresel asteroit üzerinde astronot (yarıçap ölçekli: 1 km = 3,2 px)
+        const s = f.svg(340, 180), r = v.R * 3.2, cx = 140, cy = 174 - r, yt = cy - r;
+        s.add(f.gezegen(cx, cy, r, ""), f.kisi(cx, yt, 22, 1), f.arrow(cx + 16, yt - 8, cx + 16, yt - 34, "ln", 7),
+          f.line(cx, cy, cx + r, cy, "thin"), yaz(f, cx + r + 6, cy + 4, "R", { a: "start", cls: "mut" }),
+          yaz(f, 330, 30, "M = " + f.n(v.M) + "·10¹⁵ kg", { a: "end" }), yaz(f, 330, 50, "R = " + f.n(v.R) + " km", { a: "end" }),
+          yaz(f, cx, cy - 12, r > 30 ? FC(f, "asteroit", "asteroid", "Asteroid") : "", { cls: "mut" }));
         return s;
       },
       4: (v, f) => { // Dünya ve uzay istasyonu (yarıçap 36 px = 6400 km)

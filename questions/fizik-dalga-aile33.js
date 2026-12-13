@@ -179,7 +179,7 @@
         distractors: ["ans / 2", "2 * ans", "n * lam * s / 1000", "s * 1000 / (n * lam)", "ans * (n + 1) / n"],
         figure: (v, f) => {
           const s = f.svg(340, 200);
-          s.add(f.yansimaAgi({ x1: 30, x2: 310, y0: 160, xc: 170, ytop: 14, dPx: 9, yuzeyEt: FC(f, "disk yüzeyi", "disc surface", "Disc-Oberfläche"),
+          s.add(f.yansimaAgi({ x1: 30, x2: 310, y0: 160, xc: 170, ytop: 26, dPx: 9, yuzeyEt: FC(f, "disk yüzeyi", "disc surface", "Disc-Oberfläche"),
             dEt: "d = ?", lazerEt: "λ = " + f.$("lam") + " nm", isinlar: [{ aci: derece(v.s), et: "n = " + f.$("n") }], aciEt: "θ" }));
           return s;
         },

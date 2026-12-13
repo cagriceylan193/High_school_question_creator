@@ -97,7 +97,7 @@
           vars: { M: { values: [1000, 1200, 1400] }, m: { values: [160, 240, 320] }, D: { values: [2, 3, 4] } },
           where: ayri(2, k2a, k2d),
           answer: k2a, unit: "s", distractors: k2d, figure: figs[2],
-          text: X((w) => w("{M} kg kütleli bir otomobile toplam kütlesi {m} kg olan yolcular binince otomobilin gövdesi {D} cm çöküyor. Yolcularla birlikte otomobil bir tümsekten geçtikten sonra gövde düşey doğrultuda basit harmonik hareket yapıyor. Bu salınımın periyodu kaç s'dir? (Süspansiyon yaylarını tek bir eşdeğer yay gibi düşünün; sönümü ihmal edin; g = 10 m/s², π = 3)",
+          text: X((w) => w("Yolcuların toplam kütlesi {m} kg'dır. Bu yolcular {M} kg kütleli bir otomobile binince otomobilin gövdesi {D} cm çöküyor. Yolcularla birlikte otomobil bir tümsekten geçtikten sonra gövde düşey doğrultuda basit harmonik hareket yapıyor. Bu salınımın periyodu kaç s'dir? (Süspansiyon yaylarını tek bir eşdeğer yay gibi düşünün; sönümü ihmal edin; g = 10 m/s², π = 3)",
             "When passengers with a total mass of {m} kg get into a car of mass {M} kg, the car body sinks by {D} cm. After the car with its passengers passes over a bump, the body performs vertical simple harmonic motion. What is the period of this oscillation, in s? (Treat the suspension springs as one equivalent spring; ignore damping; g = 10 m/s², π = 3)",
             "Steigen in ein Auto der Masse {M} kg Insassen mit einer Gesamtmasse von {m} kg ein, senkt sich die Karosserie um {D} cm. Nachdem das Auto mit den Insassen über eine Bodenwelle gefahren ist, führt die Karosserie eine senkrechte harmonische Schwingung aus. Wie groß ist die Periodendauer dieser Schwingung, in s? (Federung als eine Ersatzfeder betrachten; Dämpfung vernachlässigen; g = 10 m/s², π = 3)")),
           steps: st2(["1. adım (denge): ek ağırlık ek çökmeyi yapar: k·Δx = m<sub>yolcu</sub>·g ⇒ k = {m} · 10 / {=D/100} = {=m*1000/D} N/m.", "Step 1 (equilibrium): the extra weight causes the extra sinking: k·Δx = m<sub>pass</sub>·g ⇒ k = {m} · 10 / {=D/100} = {=m*1000/D} N/m.", "Schritt 1 (Gleichgewicht): das Zusatzgewicht bewirkt die zusätzliche Absenkung: k·Δx = m<sub>Ins</sub>·g ⇒ k = {m} · 10 / {=D/100} = {=m*1000/D} N/m."],
@@ -276,7 +276,8 @@
       },
       5: (v, f) => { // salınan blok denge noktasından geçerken üstüne kum torbası (3 px/cm)
         const s = f.svg(340, 160), A = 3 * v.A0, bw = 34 + 8 * v.M;
-        s.add(f.yatayYay({ xW: 20, yZ: 130, xc: 170, bw, bh: 30, tur: "block", ad: f.n(v.M) + " kg", zemin: "plain", xEnd: 330, xO: 170, adO: "x = 0", A, adA: "A_0 = " + f.n(v.A0) + " cm" }),
+        s.add(f.yatayYay({ xW: 20, yZ: 130, xc: 170, bw, bh: 30, tur: "block", ad: f.n(v.M) + " kg", zemin: "plain", xEnd: 330, xO: 170, adO: "x = 0", A, adA: " " }),
+          yaz(f, 170 + A + 10, 90, "A_0 = " + f.n(v.A0) + " cm", { a: "start", cls: "mut" }),
           f.nesne("bag", 156, 8, 28, 26, ""), f.arrow(170, 38, 170, 60, "ln", 7), yaz(f, 192, 22, f.n(v.m) + " kg", { a: "start" }),
           yaz(f, 60, 30, "k = " + f.n(v.k) + " N/m"));
         return s;
