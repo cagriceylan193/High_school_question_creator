@@ -11,7 +11,7 @@
   // ================= 1) kaldıraç üç yük =================
   const TL = "(m1 * d1 + m2 * d2) / 10", XX = "(m1 * d1 + m2 * d2) / m3";
   function kalFig(f, v, tur) {
-    const s = f.svg(340, 170), mx = Math.max(v.d1, v.d2, v.x), k = 112 / mx, cx = 170 + (v.d1 + v.d2 > 0 ? 0 : 0);
+    const s = f.svg(340, 200), mx = Math.max(v.d1, v.d2, v.x), k = 112 / mx, cx = 170 + (v.d1 + v.d2 > 0 ? 0 : 0);
     const y = [], ld = [{ a: -v.d1 * k, tur, et: nf(f, v.m1) + " kg" }];
     const kol = [{ a: -v.d1 * k, et: "d₁ = " + nf(f, v.d1) + " cm" }];
     if (v.m2 > 0) { ld.push({ a: -v.d2 * k, tur, et: nf(f, v.m2) + " kg" }); kol.push({ a: -v.d2 * k, et: "d₂ = " + nf(f, v.d2) + " cm" }); }

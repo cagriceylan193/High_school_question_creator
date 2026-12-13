@@ -92,13 +92,13 @@
       s.add(f.circle(bx, by, 12, "obj"), f.text(bx, by, "q", { cls: "b" }), f.yuk(px, by, sgn, { r: 14, yaziCls: "b" }), f.text(px, by + 26, "q_2 = " + sg(sgn) + f.n(v.q2, 0) + " μC", { halo: true }), f.dimH(Math.min(bx, px), Math.max(bx, px), by + 56, f.n(v.r, 0) + " cm", true, true));
     } else if (tur === "ikiz") {
       const bx2 = cx - Lp * Math.sin(th);
-      s.add(f.line(cx, y0, bx2 + 11 * Math.sin(th), by - 11 * Math.cos(th)), f.circle(bx, by, 11, "obj"), f.circle(bx2, by, 11, "obj"), f.text(bx, by, "q", { cls: "b" }), f.text(bx2, by, "q", { cls: "b" }), f.dimH(bx2, bx, by + 34, "r", true, true), f.text(cx, 9, "L = " + f.n(v.L, 0) + " cm", { cls: "mut", halo: true }));
+      s.add(f.line(cx, y0, bx2 + 11 * Math.sin(th), by - 11 * Math.cos(th)), f.circle(bx, by, 11, "obj"), f.circle(bx2, by, 11, "obj"), f.text(bx, by, "q", { cls: "b" }), f.text(bx2, by, "q", { cls: "b" }), f.dimH(bx2, bx, by + 34, "r", true, true), f.text(cx, 13, "L = " + f.n(v.L, 0) + " cm", { cls: "mut", halo: true }));
     } else {
       // levha: iki dikey yüklü levha
       const lx1 = 60, lx2 = 280;
       s.add(f.rect(lx1 - 4, 30, 8, 140, "obj"), f.rect(lx2 - 4, 30, 8, 140, "obj"), f.text(lx1, 22, "+", { cls: "b" }), f.text(lx2, 22, "−", { cls: "b" }), f.yuk(bx, by, "", { r: 11 }), f.text(bx, by, "q", { cls: "b" }), f.arrow(lx1 + 10, 96, lx1 + 52, 96, "acc", 8), f.text(lx1 + 32, 84, "E", { cls: "b", halo: true }));
-      if (tur === "levha2") s.add(f.dimH(lx1 + 4, lx2 - 4, 184, "d = " + f.n(v.d, 0) + " cm", true, true), f.text(170, 10, "V = " + f.n(v.V, 0) + " kV", { cls: "mut", halo: true }));
-      else s.add(f.text(170, 10, "E = " + f.n(v.Ek, 0) + " kN/C", { cls: "mut", halo: true }));
+      if (tur === "levha2") s.add(f.dimH(lx1 + 4, lx2 - 4, 184, "d = " + f.n(v.d, 0) + " cm", true, true), f.text(170, 15, "V = " + f.n(v.V, 0) + " kV", { cls: "mut", halo: true }));
+      else s.add(f.text(170, 15, "E = " + f.n(v.Ek, 0) + " kN/C", { cls: "mut", halo: true }));
     }
     return s;
   }
