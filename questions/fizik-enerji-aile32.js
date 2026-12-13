@@ -80,7 +80,7 @@
 
   // ================= 2) enerji-su-pompasi (9 zor) =================
   // tank yüksekliği h (kaynağın su seviyesinden), V litre (1 L = 1 kg), P motor gücü (W), η verim.
-  const pompaFig = (kind) => (v, f) => {
+  const pompaFig = (kind, ask) => (v, f) => {
     const s = f.svg(340, 200), yS = 170, yT = 56;
     const tank = (x, y) => f.rect(x, y, 56, 30, "liq") + f.line(x - 4, y, x + 60, y, "thin");
     const sivi = (x, y, w, h) => f.rect(x, y, w, h, "liq");
@@ -91,12 +91,21 @@
     else { s.add(f.ground(14, 320, 120), f.rect(14, 120, 150, 56, "liq3"), sivi(20, 150, 100, 26), f.rect(210, 58, 56, 62, "obj", 1), tank(213, 28), f.ground(190, 320, 120)); s.add(f.polyline([[110, 152], [110, 130], [190, 130], [190, 42], [213, 42]])); }
     const [yw1, yw2] = kind === "bina" ? [yT, 150] : kind === "kuyu" ? [82, 150] : kind === "tepe" ? [44, 156] : kind === "kule" ? [yT, 150] : [28, 150];
     s.add(f.dashed(250, yw1, 336, yw1), f.dashed(250, yw2, 336, yw2), f.line(332, yw1, 332, yw2, "thin"), f.line(327, yw1, 337, yw1, "thin"), f.line(327, yw2, 337, yw2, "thin"), f.text(326, yw1 + 16, "h = " + f.n(v.h) + " m", { a: "end", cls: "mut", halo: true }));
-    s.add(f.text(8, 10, "V = " + f.n(v.V) + " L  ·  P = " + f.n(v.P) + " W  ·  η = " + f.n(v.eta), { a: "start", halo: true }));
+    if (!ask) s.add(f.text(8, 10, "V = " + f.n(v.V) + " L  ·  P = " + f.n(v.P) + " W  ·  η = " + f.n(v.eta), { a: "start", halo: true }));
+    else s.add(f.text(8, 10, "V = " + f.n(v.V) + " L  ·  " + (ask === "P" ? "η = " + f.n(v.eta) + "  ·  P = ?" : "P = " + f.n(v.P) + " W  ·  η = ?"), { a: "start", halo: true }), f.text(8, 28, "t = " + f.n(v.t) + " s", { a: "start", halo: true }));
     const px = kind === "bina" || kind === "kule" ? 118 : kind === "kuyu" ? 160 : kind === "tepe" ? 100 : 110, py = kind === "kuyu" ? 150 : kind === "tepe" ? 160 : kind === "bina" || kind === "kule" ? 168 : 160;
     s.add(f.circle(px, py, 8, "obj"), f.text(px, py, "P", { cls: "b" }));
     return s;
   };
   const PT = "V * 10 * h / (eta * P)";
+  const PP = "V * 10 * h / (eta * t)", PE = "100 * V * 10 * h / (P * t)";
+  const stPz = (kind) => X((w) => kind === "P" ? [
+    w("1. adım (yararlı güç): {V} L su {V} kg'dır; h kadar yükseltmek için gereken enerji E = m·g·h = {V}·10·{h} = {=V*10*h:1} J. t = {t} s'de harcanan yararlı güç P<sub>yararlı</sub> = E / t = {=V*10*h/t:1} W.", "Step 1 (useful power): {V} L of water have a mass of {V} kg; the energy needed to raise it through h is E = m·g·h = {V}·10·{h} = {=V*10*h:1} J. In t = {t} s the useful power is P<sub>useful</sub> = E / t = {=V*10*h/t:1} W.", "Schritt 1 (Nutzleistung): {V} L Wasser haben eine Masse von {V} kg; die Energie zum Heben um h ist E = m·g·h = {V}·10·{h} = {=V*10*h:1} J. In t = {t} s beträgt die Nutzleistung P<sub>Nutz</sub> = E / t = {=V*10*h/t:1} W."),
+    w("2. adım (motor gücü): η = P<sub>yararlı</sub> / P → P = P<sub>yararlı</sub> / η = {=V*10*h/t:1} / {eta} = {=V*10*h/(eta*t):1} W.", "Step 2 (motor power): η = P<sub>useful</sub> / P → P = P<sub>useful</sub> / η = {=V*10*h/t:1} / {eta} = {=V*10*h/(eta*t):1} W.", "Schritt 2 (Motorleistung): η = P<sub>Nutz</sub> / P → P = P<sub>Nutz</sub> / η = {=V*10*h/t:1} / {eta} = {=V*10*h/(eta*t):1} W.")] : [
+    w("1. adım (yararlı enerji): {V} L su {V} kg'dır; E<sub>yararlı</sub> = m·g·h = {V}·10·{h} = {=V*10*h:1} J. Motorun t = {t} s'de verdiği enerji E<sub>motor</sub> = P·t = {P}·{t} = {=P*t:1} J.", "Step 1 (useful energy): {V} L of water have a mass of {V} kg; E<sub>useful</sub> = m·g·h = {V}·10·{h} = {=V*10*h:1} J. The energy the motor supplies in t = {t} s is E<sub>motor</sub> = P·t = {P}·{t} = {=P*t:1} J.", "Schritt 1 (Nutzenergie): {V} L Wasser haben eine Masse von {V} kg; E<sub>Nutz</sub> = m·g·h = {V}·10·{h} = {=V*10*h:1} J. Die vom Motor in t = {t} s gelieferte Energie ist E<sub>Motor</sub> = P·t = {P}·{t} = {=P*t:1} J."),
+    w("2. adım (verim): η = E<sub>yararlı</sub> / E<sub>motor</sub> = {=V*10*h:1} / {=P*t:1} = {=V*10*h/(P*t):3}, yani yüzde {=100*V*10*h/(P*t):1}.", "Step 2 (efficiency): η = E<sub>useful</sub> / E<sub>motor</sub> = {=V*10*h:1} / {=P*t:1} = {=V*10*h/(P*t):3}, i.e. {=100*V*10*h/(P*t):1} per cent.", "Schritt 2 (Wirkungsgrad): η = E<sub>Nutz</sub> / E<sub>Motor</sub> = {=V*10*h:1} / {=P*t:1} = {=V*10*h/(P*t):3}, also {=100*V*10*h/(P*t):1} Prozent.")]);
+  const pP = (o) => ({ vars: Object.assign({}, o.vars, { t: PT }), where: [ex(PT, 0), PT + " >= " + o.tmn, PT + " <= " + o.tmx], unit: "W", decimals: 0, answer: PP, distractors: ["V * 10 * h / t", "V * 10 * h * eta / t", "V * h / (eta * t)", "V * 10 * h / (eta * t) / 2"], figure: pompaFig(o.kind, "P"), text: o.text, steps: stPz("P") });
+  const pE = (o) => ({ vars: Object.assign({}, o.vars, { t: PT }), where: [ex(PT, 0), ex(PE, 0), PT + " >= " + o.tmn, PT + " <= " + o.tmx], unit: "%", decimals: 0, answer: PE, distractors: ["V * 10 * h / (P * t)", "100 * P * t / (V * 10 * h)", "100 * V * h / (P * t)", "100 - 100 * V * 10 * h / (P * t)"], figure: pompaFig(o.kind, "eta"), text: o.text, steps: stPz("eta") });
   const pz = (o) => ({ vars: o.vars, where: [ex(PT, 0), PT + " >= " + o.mn, PT + " <= " + o.mx], unit: "s", decimals: 0, figure: pompaFig(o.kind), text: o.text });
   QB.add({
     id: "fiz10-enerji-su-pompasi-zor", subject: "fizik", topic: "enerji", grade: 9, level: 3,
@@ -120,14 +129,14 @@
         text: X((w) => w("Bir yayla köyünde, derenin kenarındaki pompa istasyonu suyu tepedeki köy deposuna basıyor; depodaki su seviyesi dere seviyesinden {h} m yüksektir. Pompanın motor gücü {P} W, verimi {eta} değerindedir. Depoya {V} litre su çıkarmak kaç s sürer? (1 L suyun kütlesi 1 kg; g = 10 m/s²)",
           "In a mountain village, a pumping station by the stream pushes water up to the village tank on the hill; the water level in the tank is {h} m above the stream. The pump motor has a power of {P} W and an efficiency of {eta}. How many seconds does it take to lift {V} litres of water into the tank? (1 L of water has a mass of 1 kg; g = 10 m/s²)",
           "In einem Bergdorf pumpt eine Pumpstation am Bach Wasser zum Dorftank auf dem Hügel; der Wasserspiegel im Tank liegt {h} m über dem Bach. Der Pumpenmotor hat eine Leistung von {P} W und einen Wirkungsgrad von {eta}. Wie viele Sekunden dauert es, {V} Liter Wasser in den Tank zu fördern? (1 L Wasser hat die Masse 1 kg; g = 10 m/s²)")) }),
-      pz({ kind: "kule", mn: 100, mx: 2400, vars: { V: { values: [3000, 4000, 5000, 8000] }, h: { values: [15, 20, 25, 30] }, P: { values: [2000, 2500, 3000, 4000, 5000] }, eta: { values: [0.5, 0.6, 0.8] } },
-        text: X((w) => w("Bir su kulesinin deposu, yer seviyesindeki havuzdan {h} m yüksekte bulunuyor. Motorlu pompa havuzdan kuleye su basıyor; motor gücü {P} W, verimi {eta} değerindedir. {V} litrelik su kaç s'de kuleye çıkarılır? (1 L suyun kütlesi 1 kg; g = 10 m/s²)",
-          "The tank of a water tower is {h} m above the pond at ground level. A motor pump lifts water from the pond into the tower; the motor has a power of {P} W and an efficiency of {eta}. How many seconds does it take to lift {V} litres of water into the tower? (1 L of water has a mass of 1 kg; g = 10 m/s²)",
-          "Der Behälter eines Wasserturms liegt {h} m über dem Teich am Boden. Eine Motorpumpe fördert Wasser aus dem Teich in den Turm; der Motor hat eine Leistung von {P} W und einen Wirkungsgrad von {eta}. Wie viele Sekunden dauert es, {V} Liter Wasser in den Turm zu fördern? (1 L Wasser hat die Masse 1 kg; g = 10 m/s²)")) }),
-      pz({ kind: "bodrum", mn: 100, mx: 2400, vars: { V: { values: [800, 1000, 1500, 2000] }, h: { values: [25, 30, 36, 40, 45] }, P: { values: [1000, 1200, 1500, 2000] }, eta: { values: [0.5, 0.6, 0.75, 0.8] } },
-        text: X((w) => w("Bir hastanenin bodrumundaki su sarnıcından, binanın çatısındaki depoya pompayla su çıkarılıyor. Çatıdaki depodaki su seviyesi sarnıçtakinden {h} m yüksektir. Pompanın motor gücü {P} W, verimi {eta} değerindedir. {V} litre su kaç s'de depoya ulaşır? (1 L suyun kütlesi 1 kg; g = 10 m/s²)",
-          "Water is pumped from the cistern in a hospital basement up to a tank on the building's roof; the water level in the roof tank is {h} m above that in the cistern. The pump motor has a power of {P} W and an efficiency of {eta}. How many seconds does it take for {V} litres of water to reach the tank? (1 L of water has a mass of 1 kg; g = 10 m/s²)",
-          "Aus der Zisterne im Keller eines Krankenhauses wird Wasser in einen Tank auf dem Dach gepumpt; der Wasserspiegel im Dachtank liegt {h} m über dem in der Zisterne. Der Pumpenmotor hat eine Leistung von {P} W und einen Wirkungsgrad von {eta}. Wie viele Sekunden dauert es, bis {V} Liter Wasser den Tank erreichen? (1 L Wasser hat die Masse 1 kg; g = 10 m/s²)")) }),
+      pP({ kind: "kule", tmn: 100, tmx: 2400, vars: { V: { values: [3000, 4000, 5000, 8000] }, h: { values: [15, 20, 25, 30] }, P: { values: [2000, 2500, 3000, 4000, 5000] }, eta: { values: [0.5, 0.6, 0.8] } },
+        text: X((w) => w("Bir su kulesinin deposu, yer seviyesindeki havuzdan {h} m yüksekte bulunuyor. Motorlu pompa havuzdan kuleye {V} litre suyu {t} s'de çıkarıyor; pompanın verimi {eta} değerindedir. Motorun gücü kaç W'dır? (1 L suyun kütlesi 1 kg; g = 10 m/s²)",
+          "The tank of a water tower is {h} m above the pond at ground level. A motor pump lifts {V} litres of water from the pond into the tower in {t} s; its efficiency is {eta}. What is the power of the motor, in W? (1 L of water has a mass of 1 kg; g = 10 m/s²)",
+          "Der Behälter eines Wasserturms liegt {h} m über dem Teich am Boden. Eine Motorpumpe fördert {V} Liter Wasser in {t} s aus dem Teich in den Turm; ihr Wirkungsgrad beträgt {eta}. Welche Leistung hat der Motor, in W? (1 L Wasser hat eine Masse von 1 kg; g = 10 m/s²)")) }),
+      pE({ kind: "bodrum", tmn: 100, tmx: 2400, vars: { V: { values: [800, 1000, 1500, 2000] }, h: { values: [25, 30, 36, 40, 45] }, P: { values: [1000, 1200, 1500, 2000] }, eta: { values: [0.5, 0.6, 0.75, 0.8] } },
+        text: X((w) => w("Bir hastanenin bodrumundaki sarnıçtan, {h} m yukarıdaki çatı deposuna {V} litre su {t} s'de çıkarılıyor. Pompa motorunun gücü {P} W olduğuna göre sistemin verimi yüzde kaçtır? (1 L suyun kütlesi 1 kg; g = 10 m/s²)",
+          "{V} litres of water are lifted from a hospital's basement cistern to a roof tank {h} m higher in {t} s. The pump motor has a power of {P} W. What is the efficiency of the system, in per cent? (1 L of water has a mass of 1 kg; g = 10 m/s²)",
+          "Aus der Zisterne im Keller eines Krankenhauses werden {V} Liter Wasser in {t} s zu einem {h} m höher gelegenen Dachtank gefördert. Der Pumpenmotor hat eine Leistung von {P} W. Wie groß ist der Wirkungsgrad der Anlage, in Prozent? (1 L Wasser hat eine Masse von 1 kg; g = 10 m/s²)")) }),
     ],
   });
 

@@ -49,7 +49,7 @@ S["fiz10-enerji-kazik-cakma-zor"] = (s) => {
   return kok((F) => v2 - 2 * ((F - s.m * g) / s.m) * s.d, s.m * g, 1e9);
 };
 // pompa: zaman adım adım ilerletilir; yararlı enerji η·P·t, m·g·h değerine ulaşana dek.
-S["fiz10-enerji-su-pompasi-zor"] = (s) => kok((t) => s.eta * s.P * t - s.V * g * s.h, 0, 1e7);
+S["fiz10-enerji-su-pompasi-zor"] = (s) => s.kurgu === 4 ? kok((P) => s.eta * P * s.t - s.V * g * s.h, 0, 1e9) : s.kurgu === 5 ? kok((e) => e * s.P * s.t - s.V * g * s.h, 0, 1e6) * 100 : kok((t) => s.eta * s.P * t - s.V * g * s.h, 0, 1e7);
 // zıplayan top: her çarpışma sonrası enerji oranı sabit; E₀ = m·g·h₀, E₁ = m·g·h₁, E₂ = E₁·(E₁/E₀); ΔE₂ = E₁ − E₂
 S["fiz10-enerji-ziplayan-top-zor"] = (s) => {
   const E0 = s.m * g * s.h0, E1 = s.m * g * s.h1, E2 = E1 * (E1 / E0);
