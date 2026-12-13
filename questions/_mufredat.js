@@ -1223,4 +1223,5 @@ QB.curriculum({
   "fiz11-kuvvet-dusey-ip-zinciri-orta": 11,  // FİZ.11.1.5 Newton'un hareket yasaları (seri ipler, düşey ivmeli sistem)
   // --- questions/fizik-momentum-aile49.js (iskelet) ---
   "fiz11-momentum-kutle-merkezi-yurume-orta": 12,  // FİZ.12.1.4 Momentumun korunumu (kütle merkezinin korunması, iç hareketle yer değiştirme)
+  "fiz11-momentum-kutle-degisimi-orta": 12,  // FİZ.12.1.4 Momentumun korunumu (kütlesi değişen sistemler, yatay momentum)
 });

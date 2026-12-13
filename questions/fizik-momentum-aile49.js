@@ -115,4 +115,122 @@
       ],
     });
   }
+
+  // ---------- Aile "kutle-degisimi" (11 | momentum | orta): hareket hâlindeki bir cismin kütlesi değişirken yatay momentumun korunması ----------
+  // Ortak model: yatay dış kuvvet yok → sistemin yatay momentumu korunur; eklenen ya da ayrılan parçanın yere göre yatay hızı hesaba katılır.
+  {
+    const { X, FC } = QB.ORTAK;
+    const Ed = (e, d) => `abs(${Math.pow(10, d)} * (${e}) - round(${Math.pow(10, d)} * (${e}))) < 0.000001`;
+    const et = (f, x, y, s, a = "middle") => f.text(x, y, s, { a, halo: true });
+    const tek = (f, x, y, r = 6) => f.circle(x, y, r, "obj");
+    QB.add({
+      id: "fiz11-momentum-kutle-degisimi-orta", subject: "fizik", topic: "momentum", grade: 11, level: 2,
+      aile: "kutle-degisimi", celdiriciIsaret: true,
+      unit: "m/s",
+      scenarios: [
+        { // k1 siloların altından geçen maden vagonuna düşey cevher boşaltılıyor → yeni hız
+          vars: { M: { values: [400, 500, 600] }, m: { values: [100, 200, 300] }, v: { values: [2, 3, 4] } },
+          where: [Ed("M * v / (M + m)", 2)],
+          answer: "M * v / (M + m)", decimals: 2, unit: "m/s",
+          distractors: ["v * (M + m) / M", "v * m / (M + m)", "v * (M - m) / M", "v * M / (M + 2 * m)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 170), yr = 150, x1 = 130, x2 = 210;
+            s.add(f.line(14, yr, 326, yr, "ln thick"), f.rect(x1, yr - 46, x2 - x1, 34, "obj", 2), tek(f, x1 + 16, yr - 6), tek(f, x2 - 16, yr - 6),
+              f.rect(140, 10, 60, 34, "obj", 2), f.poly([[140, 44], [200, 44], [178, 64], [162, 64]], "obj"));
+            for (const [x, y] of [[164, 76], [176, 82], [168, 90], [172, 70]]) s.add(f.dot(x, y, 2.5));
+            s.add(f.arrow(x2 + 10, yr - 30, x2 + 60, yr - 30), et(f, x2 + 70, yr - 26, "v = " + f.n(v.v) + " m/s", "start"), et(f, 210, 30, FC(f, "silo", "hopper", "Bunker"), "start"),
+              et(f, x1 - 8, yr - 26, f.n(v.M) + " kg", "end"), et(f, 130, 84, f.n(v.m) + " kg", "end"));
+            return s;
+          },
+          text: X((w) => w("Sürtünmesi önemsiz düz bir rayda {M} kg kütleli boş bir maden vagonu {v} m/s hızla ilerliyor. Vagon bir silonun altından geçerken silodan vagona düşey doğrultuda {m} kg cevher dökülüyor ve cevher vagonda kalıyor. Cevher döküldükten sonra vagonun hızı kaç m/s olur?",
+            "On a straight track with negligible friction, an empty mine wagon of mass {M} kg rolls at {v} m/s. As it passes under a hopper, {m} kg of ore falls vertically into it and stays there. What is the wagon's speed, in m/s, after the ore has been loaded?",
+            "Auf einer geraden Schiene mit vernachlässigbarer Reibung rollt ein leerer Grubenwagen der Masse {M} kg mit {v} m/s. Als er unter einem Bunker durchfährt, fallen {m} kg Erz senkrecht in den Wagen und bleiben darin. Wie groß ist die Geschwindigkeit des Wagens danach, in m/s?")),
+          steps: X((w) => [
+            w("Cevherin yatay hızı yoktur; yatay momentum korunur: {M}·{v} + {m}·0 = ({M} + {m})·v'.", "The ore has no horizontal velocity; horizontal momentum is conserved: {M}·{v} + {m}·0 = ({M} + {m})·v'.", "Das Erz hat keine waagerechte Geschwindigkeit; der waagerechte Impuls bleibt erhalten: {M}·{v} + {m}·0 = ({M} + {m})·v'."),
+            w("v' = {=M*v}/{=M+m} = {=M*v/(M+m):2} m/s.", "v' = {=M*v}/{=M+m} = {=M*v/(M+m):2} m/s.", "v' = {=M*v}/{=M+m} = {=M*v/(M+m):2} m/s.")]),
+        },
+        { // k2 buzda kayan kızaktaki sporcu ağırlık topunu geriye atıyor; top yere göre durgun kalıyor → kızağın yeni hızı
+          vars: { M: { values: [80, 90, 100] }, m: { values: [4, 5, 8, 10] }, v: { values: [2, 3, 4] } },
+          where: [Ed("(M + m) * v / M", 2)],
+          answer: "(M + m) * v / M", decimals: 2, unit: "m/s",
+          distractors: ["v * M / (M + m)", "v * (M + 2 * m) / M", "v * m / M", "v * (M - m) / M"],
+          figure: (v, f) => {
+            const s = f.svg(340, 150), yg = 112;
+            s.add(f.line(14, yg, 326, yg, "ln thick"), f.path(`M150,${yg - 2} L222,${yg - 2} Q232,${yg - 2} 232,${yg - 10}`), f.line(166, yg - 2, 166, yg - 12), f.line(206, yg - 2, 206, yg - 12),
+              f.rect(156, yg - 22, 62, 10, "obj", 2), f.simgeBuyuk("person", 190, yg - 44, 1.6), f.circle(156, yg - 52, 7, "obj"),
+              et(f, 146, yg - 52, FC(f, "top ", "ball ", "Kugel ") + f.n(v.m) + " kg", "end"),
+              f.arrow(240, yg - 46, 290, yg - 46), et(f, 265, yg - 56, "v = " + f.n(v.v) + " m/s"), et(f, 230, yg - 26, f.n(v.M) + " kg", "start"));
+            return s;
+          },
+          text: X((w) => w("Sürtünmesi önemsiz bir buz pistinde bir kızak, üzerindeki sporcuyla birlikte {v} m/s hızla kayıyor. Sporcunun elinde {m} kg kütleli bir ağırlık topu vardır; sporcu, kızak ve top birlikte hareket etmektedir. Sporcu topu geriye doğru öyle atıyor ki top atıldıktan sonra yere göre yatay hızı sıfır oluyor. Sporcu ile kızağın toplam kütlesi {M} kg olduğuna göre atıştan sonra kızağın hızı kaç m/s olur?",
+            "On an ice rink with negligible friction, a sledge with an athlete on it slides at {v} m/s. The athlete holds a {m} kg medicine ball; athlete, sledge and ball move together. The athlete throws the ball backwards in such a way that afterwards its horizontal velocity relative to the ground is zero. The athlete and sledge together have a mass of {M} kg. What is the sledge's speed after the throw, in m/s?",
+            "Auf einer Eisbahn mit vernachlässigbarer Reibung gleitet ein Schlitten mit einer Sportlerin darauf mit {v} m/s. Sie hält einen Medizinball von {m} kg; Sportlerin, Schlitten und Ball bewegen sich gemeinsam. Sie wirft den Ball so nach hinten, dass seine waagerechte Geschwindigkeit relativ zum Boden danach null ist. Sportlerin und Schlitten haben zusammen die Masse {M} kg. Wie schnell ist der Schlitten nach dem Wurf, in m/s?")),
+          steps: X((w) => [
+            w("Atış iç kuvvetle olur; yatay momentum korunur: ({M} + {m})·{v} = {M}·v' + {m}·0.", "The throw involves internal forces; horizontal momentum is conserved: ({M} + {m})·{v} = {M}·v' + {m}·0.", "Der Wurf erfolgt durch innere Kräfte; der waagerechte Impuls bleibt erhalten: ({M} + {m})·{v} = {M}·v' + {m}·0."),
+            w("v' = {=(M+m)*v}/{M} = {=(M+m)*v/M:2} m/s.", "v' = {=(M+m)*v}/{M} = {=(M+m)*v/M:2} m/s.", "v' = {=(M+m)*v}/{M} = {=(M+m)*v/M:2} m/s.")]),
+        },
+        { // k3 su tankeri vagonu tabandaki vanadan (vagona göre düşey) su akıtıyor → hız değişmez
+          vars: { M: { values: [20000, 24000, 30000] }, m: { values: [4000, 6000] }, v: { values: [5, 6, 8] } },
+          where: [],
+          answer: "v", decimals: 1, unit: "m/s",
+          distractors: ["v * M / (M - m)", "v * (M - m) / M", "v * M / (M + m)", "v * (M + m) / M"],
+          figure: (v, f) => {
+            const s = f.svg(340, 160), yr = 136, x1 = 90, x2 = 250;
+            s.add(f.line(14, yr, 326, yr, "ln thick"), f.rect(x1, yr - 26, x2 - x1, 8, "obj", 1), f.rect(x1 + 6, yr - 66, x2 - x1 - 12, 40, "obj", 16),
+              tek(f, x1 + 24, yr - 9), tek(f, x2 - 24, yr - 9), f.line(170, yr - 18, 170, yr - 12));
+            for (const y of [yr - 8, yr - 2]) s.add(f.line(170, y, 170, y + 3, "thin"));
+            s.add(f.arrow(x2 + 6, yr - 46, x2 + 56, yr - 46), et(f, x2 + 30, yr - 56, "v = " + f.n(v.v) + " m/s"), et(f, 170, yr - 42, f.n(v.M) + " kg"),
+              et(f, 180, yr + 18, FC(f, "vana: ", "valve: ", "Ventil: ") + f.n(v.m) + " kg " + FC(f, "su", "water", "Wasser"), "start"));
+            return s;
+          },
+          text: X((w) => w("Sürtünmesi önemsiz düz bir rayda, içi suyla dolu bir tanker vagonu {v} m/s hızla ilerliyor; vagonun su ile birlikte kütlesi {M} kg'dır. Vagon tabanındaki vana açılınca su, vagona göre düşey doğrultuda aşağı akarak boşalıyor. Vanadan {m} kg su aktıktan sonra vagonun hızı kaç m/s olur?",
+            "On a straight track with negligible friction, a tank wagon full of water moves at {v} m/s; together with the water its mass is {M} kg. When a valve in the floor is opened, the water drains out flowing vertically downwards relative to the wagon. What is the wagon's speed, in m/s, after {m} kg of water has flowed out?",
+            "Auf einer geraden Schiene mit vernachlässigbarer Reibung fährt ein mit Wasser gefüllter Kesselwagen mit {v} m/s; mit Wasser hat er die Masse {M} kg. Wird ein Ventil im Boden geöffnet, fließt das Wasser relativ zum Wagen senkrecht nach unten ab. Wie schnell ist der Wagen, nachdem {m} kg Wasser ausgeflossen sind, in m/s?")),
+          steps: X((w) => [
+            w("Su vagona göre düşey aktığından ayrılırken yere göre yatay hızı vagonunkiyle aynıdır ({v} m/s); vagona yatay itme uygulamaz.", "Because the water leaves vertically relative to the wagon, its horizontal velocity relative to the ground equals the wagon's ({v} m/s); it gives the wagon no horizontal push.", "Da das Wasser relativ zum Wagen senkrecht abfließt, hat es beim Austritt dieselbe waagerechte Geschwindigkeit wie der Wagen ({v} m/s); es übt keinen waagerechten Schub aus."),
+            w("Momentum: {M}·{v} = {=M-m}·v' + {m}·{v} → v' = {v} m/s; hız değişmez.", "Momentum: {M}·{v} = {=M-m}·v' + {m}·{v} → v' = {v} m/s; the speed does not change.", "Impuls: {M}·{v} = {=M-m}·v' + {m}·{v} → v' = {v} m/s; die Geschwindigkeit ändert sich nicht.")]),
+        },
+        { // k4 rayda ilerleyen atış arabası ileri doğru mermi atıyor → arabanın yeni hızı
+          vars: { Mb: { values: [400, 500, 800, 1000] }, m: { values: [10, 20] }, u: { values: [100, 150, 200] }, v: { values: [4, 5, 6] }, M: "Mb + m" },
+          where: ["M * v - m * u >= 0.5 * M", Ed("(M * v - m * u) / (M - m)", 2)],
+          answer: "(M * v - m * u) / (M - m)", decimals: 2, unit: "m/s",
+          distractors: ["(M * v - m * u) / (M + m)", "(M * v + m * u) / (M - m)", "v", "(M * v - m * u) / (M - m) / 2"],
+          figure: (v, f) => {
+            const s = f.svg(340, 150), yr = 124, x1 = 70, x2 = 170;
+            s.add(f.line(14, yr, 326, yr, "ln thick"), f.rect(x1, yr - 32, x2 - x1, 22, "obj", 2), tek(f, x1 + 18, yr - 6), tek(f, x2 - 18, yr - 6),
+              f.poly([[130, yr - 32], [198, yr - 50], [200, yr - 42], [134, yr - 24]], "obj"), f.circle(222, yr - 56, 5, "obj"), f.arrow(232, yr - 59, 286, yr - 73),
+              et(f, 290, yr - 84, "u = " + f.n(v.u) + " m/s", "end"), f.arrow(x1 - 4, yr - 54, x1 + 42, yr - 54), et(f, x1 + 18, yr - 64, "v = " + f.n(v.v) + " m/s"),
+              et(f, 222, yr - 38, f.n(v.m) + " kg", "start"), et(f, 120, yr + 20, FC(f, "toplam ", "total ", "gesamt ") + f.n(v.M) + " kg"));
+            return s;
+          },
+          text: X((w) => w("Sürtünmesi önemsiz düz bir rayda, üzerinde bir atış düzeneği bulunan araba {v} m/s hızla ilerliyor; arabanın düzenek ve içindeki mermiyle birlikte toplam kütlesi {M} kg'dır. Düzenek, hareket yönünde {m} kg kütleli bir mermiyi yere göre yatay {u} m/s hızla fırlatıyor. Atıştan hemen sonra arabanın hızı kaç m/s olur?",
+            "On a straight track with negligible friction, a cart carrying a launcher moves at {v} m/s; cart, launcher and projectile together have a mass of {M} kg. The launcher fires a {m} kg projectile forward with a horizontal speed of {u} m/s relative to the ground. What is the cart's speed, in m/s, just after the shot?",
+            "Auf einer geraden Schiene mit vernachlässigbarer Reibung fährt ein Wagen mit einer Abschussvorrichtung mit {v} m/s; Wagen, Vorrichtung und Geschoss haben zusammen die Masse {M} kg. Die Vorrichtung schießt ein Geschoss der Masse {m} kg in Fahrtrichtung mit der waagerechten Geschwindigkeit {u} m/s relativ zum Boden ab. Wie schnell ist der Wagen unmittelbar nach dem Schuss, in m/s?")),
+          steps: X((w) => [
+            w("Yatay momentum korunur: {M}·{v} = ({M} − {m})·v' + {m}·{u}.", "Horizontal momentum is conserved: {M}·{v} = ({M} − {m})·v' + {m}·{u}.", "Der waagerechte Impuls bleibt erhalten: {M}·{v} = ({M} − {m})·v' + {m}·{u}."),
+            w("v' = ({=M*v} − {=m*u})/{=M-m} = {=(M*v-m*u)/(M-m):2} m/s (araba yavaşlar).", "v' = ({=M*v} − {=m*u})/{=M-m} = {=(M*v-m*u)/(M-m):2} m/s (the cart slows down).", "v' = ({=M*v} − {=m*u})/{=M-m} = {=(M*v-m*u)/(M-m):2} m/s (der Wagen wird langsamer).")]),
+        },
+        { // k5 kendi kendine giden boş kaykaya arkadan koşan çocuk atlıyor → ortak hız
+          vars: { M: { values: [3, 4, 5] }, m: { values: [30, 35, 40] }, v1: { values: [1, 1.5, 2] }, v2: { values: [3, 4] } },
+          where: [Ed("(M * v1 + m * v2) / (M + m)", 2)],
+          answer: "(M * v1 + m * v2) / (M + m)", decimals: 2, unit: "m/s",
+          distractors: ["(v1 + v2) / 2", "m * v2 / (M + m)", "v2", "(M * v1 + m * v2) / m"],
+          figure: (v, f) => {
+            const s = f.svg(340, 150), yg = 118;
+            s.add(f.ground(14, 326, yg), f.path(`M180,${yg - 14} L250,${yg - 14} Q256,${yg - 14} 258,${yg - 20}`), f.path(`M180,${yg - 14} Q174,${yg - 14} 172,${yg - 20}`), tek(f, 192, yg - 5, 4.5), tek(f, 238, yg - 5, 4.5),
+              f.simgeBuyuk("person", 90, yg - 26, 2), f.arrow(110, yg - 70, 150, yg - 70), et(f, 156, yg - 66, "v₂ = " + f.n(v.v2) + " m/s", "start"),
+              f.arrow(196, yg - 34, 240, yg - 34), et(f, 246, yg - 30, "v₁ = " + f.n(v.v1) + " m/s", "start"),
+              et(f, 60, yg - 36, f.n(v.m) + " kg", "end"), et(f, 215, yg + 26, FC(f, "kaykay ", "skateboard ", "Skateboard ") + f.n(v.M) + " kg"));
+            return s;
+          },
+          text: X((w) => w("Düz ve yatay bir yolda {M} kg kütleli boş bir kaykay {v1} m/s hızla kendi kendine ilerliyor. Arkasından aynı yönde {v2} m/s hızla koşan {m} kg kütleli bir çocuk kaykayın üzerine atlıyor ve kaykayla birlikte hareket ediyor. Sürtünme önemsiz olduğuna göre çocuk atladıktan sonra kaykayın hızı kaç m/s olur?",
+            "On a straight horizontal path an empty skateboard of mass {M} kg rolls on its own at {v1} m/s. A child of mass {m} kg running behind it in the same direction at {v2} m/s jumps onto it and moves on together with the board. With friction negligible, what is the skateboard's speed after the child lands on it, in m/s?",
+            "Auf einem geraden, waagerechten Weg rollt ein leeres Skateboard der Masse {M} kg von selbst mit {v1} m/s. Ein Kind der Masse {m} kg, das in derselben Richtung mit {v2} m/s hinterherläuft, springt auf und fährt mit dem Brett weiter. Wie schnell ist das Skateboard danach bei vernachlässigbarer Reibung, in m/s?")),
+          steps: X((w) => [
+            w("Çocuk ile kaykay birlikte hareket eder (tam esnek olmayan çarpışma); yatay momentum korunur: {M}·{v1} + {m}·{v2} = ({M} + {m})·v'.", "Child and skateboard move together (perfectly inelastic collision); horizontal momentum is conserved: {M}·{v1} + {m}·{v2} = ({M} + {m})·v'.", "Kind und Skateboard bewegen sich gemeinsam (vollkommen unelastischer Stoß); der waagerechte Impuls bleibt erhalten: {M}·{v1} + {m}·{v2} = ({M} + {m})·v'."),
+            w("v' = ({=M*v1} + {=m*v2})/{=M+m} = {=(M*v1+m*v2)/(M+m):2} m/s.", "v' = ({=M*v1} + {=m*v2})/{=M+m} = {=(M*v1+m*v2)/(M+m):2} m/s.", "v' = ({=M*v1} + {=m*v2})/{=M+m} = {=(M*v1+m*v2)/(M+m):2} m/s.")]),
+        },
+      ],
+    });
+  }
 })();

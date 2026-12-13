@@ -99,4 +99,16 @@ S["fiz11-momentum-kutle-merkezi-yurume-orta"] = (s) => {
 };
 // fiz11-momentum-kutle-merkezi-yurume-orta]]
 
+// [[fiz11-momentum-kutle-degisimi-orta
+// kütle değişimi: parçaların önceki ve sonraki yatay momentumlarını ayrı ayrı yazıp bilinmeyen hızı kökle bulur
+S["fiz11-momentum-kutle-degisimi-orta"] = (s) => {
+  const k = s.kurgu, p = (ms, vs) => ms.reduce((t, m, i) => t + m * vs[i], 0);
+  if (k === 1) return kok49((x) => p([s.M + s.m], [x]) - p([s.M, s.m], [s.v, 0]), -100, 100);
+  if (k === 2) return kok49((x) => p([s.M, s.m], [x, 0]) - p([s.M + s.m], [s.v]), -100, 100);
+  if (k === 3) return kok49((x) => p([s.M - s.m, s.m], [x, s.v]) - p([s.M], [s.v]), -100, 100);
+  if (k === 4) return kok49((x) => p([s.M - s.m, s.m], [x, s.u]) - p([s.M], [s.v]), -100, 100);
+  return kok49((x) => p([s.M + s.m], [x]) - p([s.M, s.m], [s.v1, s.v2]), -100, 100);
+};
+// fiz11-momentum-kutle-degisimi-orta]]
+
 module.exports = S;
