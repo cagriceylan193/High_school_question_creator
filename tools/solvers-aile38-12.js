@@ -111,34 +111,113 @@ function mikrodalga(s) {
 }
 S["fiz12-dalga-mikrodalga-dugum-orta"] = (s) => mikrodalga(s);
 
-S["fiz12-kutlecekim-yorunge-degistirme-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
+// ---- fiz12-kutlecekim-yorunge-degistirme-zor ----
+// Uydu, dairesel yörüngede çekim kuvveti = merkezcil kuvvet: GMm/r² = mv²/r. Toplam enerji = kinetik + potansiyel (−GMm/r), SI'da toplanır.
+// Periyot: yörünge çevresi / hız, adım adım sayısal olarak (açı 2π'yi küçük adımlarla tarayarak) hesaplanır (π = 3 metindeki gibi alınır).
+const enerjiDaire = (GM, m, r) => { const v2 = KOK((u) => (m * u) / r - (GM * m) / (r * r), 0, 1e9); return 0.5 * m * v2 - (GM * m) / r; };
+function yorunge(s) {
+  const k = s.kurgu;
+  if (k === 1) { const R = 6.4e6, GM = 10 * R * R; return (enerjiDaire(GM, s.m, s.b * R) - enerjiDaire(GM, s.m, s.a * R)) / 1e9; }
+  if (k === 2) { // Mars: GM ölçülen v1 ve r1'den
+    const GM = (s.v1 * 1e3) ** 2 * s.r1 * 1e3, v2 = Math.sqrt(GM / (s.r2 * 1e3));
+    return (0.5 * s.m * v2 * v2 - 0.5 * s.m * (s.v1 * 1e3) ** 2) / 1e9;
+  }
+  if (k === 3) { // Ay: T = (çevre, π = 3) / v
+    const R = 1.7e6, GM = 1.6 * R * R, T = (r) => (2 * 3 * r) / Math.sqrt(GM / r);
+    return (T(s.b * R) - T(s.a * R)) / 60;
+  }
+  if (k === 4) { // ters: kütle, E(m) artan → ikiye bölme
+    const GM = 4e14, dE = (m) => enerjiDaire(GM, m, s.r2 * 1e3) - enerjiDaire(GM, m, s.r1 * 1e3);
+    return KOK((m) => dE(m) - s.E * 1e9, 1, 1e5);
+  }
+  const GM = 4e14, R = 6.4e6;
+  return (enerjiDaire(GM, s.m, R + s.h1 * 1e3) - enerjiDaire(GM, s.m, R + s.h2 * 1e3)) / 1e6;
+}
+S["fiz12-kutlecekim-yorunge-degistirme-zor"] = (s) => yorunge(s);
 
-S["fiz12-kutlecekim-yukseklik-periyot-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
+// ---- fiz12-kutlecekim-yukseklik-periyot-zor ----
+// G·M = g·R² (yüzeyden); yörüngede GM/r² = v²/r; periyot = 2πr/v (π = 3). Ters sorular ikiye bölmeyle.
+function yukseklik(s) {
+  const k = s.kurgu, km = 1e3, hizR = (GM, r) => Math.sqrt(GM / r);
+  if (k === 1) { const GM = 10 * (6400 * km) ** 2, r = (6400 + s.h) * km; return (6 * r) / hizR(GM, r) / 60; }
+  if (k === 2) { const GM = 3.7 * (3400 * km) ** 2; return hizR(GM, (3400 + s.h) * km) / km; }
+  if (k === 3) { const GM = 1.6 * (1700 * km) ** 2, r = KOK((rr) => s.v * km - hizR(GM, rr), 1700 * km, 1e9); return r / km - 1700; }
+  if (k === 4) { // T verilmiş → GM bul (T(GM) azalan) → g = GM / R²
+    const R = s.R * km, r = (s.R + s.h) * km, T = s.T * 60;
+    const GM = KOK((gm) => T - (6 * r) / hizR(gm, r), 1e10, 1e18);
+    return GM / (R * R);
+  }
+  // Venüs: GM/r² = q·GM/R² → r ikiye bölmeyle
+  const R = 6050 * km, GM = 8.9 * R * R, r = KOK((rr) => s.q * GM / (R * R) - GM / (rr * rr), R, 100 * R);
+  return hizR(GM, r) / km;
+}
+S["fiz12-kutlecekim-yukseklik-periyot-zor"] = (s) => yukseklik(s);
 
-S["fiz12-kutlecekim-gezegen-sarkac-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
+// ---- fiz12-kutlecekim-gezegen-sarkac-zor ----
+// Gezegenin g'si, Dünya için G·M_D = g·R_D² alınıp M = a·M_D, R = b·R_D ile kurulur. İkinci düzenek: sarkaç (π = 3),
+// dinamometre (ağırlık), serbest düşme ve düşey atış (adım adım sayısal tümleme), sıvı basıncı.
+function gezegenG(a, b) { const RD = 6.4e6, GMD = 10 * RD * RD; return (a * GMD) / (b * RD) ** 2; }
+function dusme(g, h) { let y = h, v = 0, t = 0; const dt = 1e-5; while (y > 0) { v += g * dt; y -= v * dt; t += dt; } return t; }
+function cikis(g, v0) { let y = 0, v = v0; const dt = 1e-5; while (v > 0) { y += v * dt - 0.5 * g * dt * dt; v -= g * dt; } return y; }
+function gezegen(s) {
+  const k = s.kurgu, g = gezegenG(s.a, s.b);
+  if (k === 1) return 2 * 3 * Math.sqrt(s.L / g);
+  if (k === 2) return s.m * g;
+  if (k === 3) return dusme(g, s.h);
+  if (k === 4) return cikis(g, s.v0);
+  return (1000 * g * s.hw) / 1000;
+}
+S["fiz12-kutlecekim-gezegen-sarkac-zor"] = (s) => gezegen(s);
 
+// ---- momentum ortak araçları: vektörel itme ve parçalı doğrusal F–t grafiğinin sayısal integrali ----
+const vFark = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const boy = (a) => Math.hypot(a[0], a[1]);
+const itmeVek = (m, vIlk, vSon) => vFark(vSon, vIlk).map((x) => m * x); // J = Δp (vektör)
+const tabloSin = { 37: 0.6, 53: 0.8 };                                // metindeki tablo değerleri
+const tabloCos = (th) => Math.sqrt(1 - tabloSin[th] ** 2);
+const serbestDusmeHizi = (h) => KOK((u) => 0.5 * u * u - 10 * h, 0, 1000); // ½v² = g·h (birim kütle)
+// pts: [[t, F], ...] parçalı doğrusal; alan küçük adımlarla (orta nokta) toplanır
+const egriF = (pts, t) => { for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [t0, f0] = pts[i - 1], [t1, f1] = pts[i]; return t1 === t0 ? f1 : f0 + ((f1 - f0) * (t - t0)) / (t1 - t0); } return 0; };
+const alan = (pts, N = 20000) => { const T = pts[pts.length - 1][0], d = T / N; let A = 0; for (let i = 0; i < N; i++) A += egriF(pts, (i + 0.5) * d) * d; return A; };
+
+// ---- fiz12-momentum-duvar-sekme-orta ----
+// Hız vektörleri (duvara doğru +x) ile itme vektörü bulunur; ortalama kuvvet = |J| / Δt. Ters sorular ikiye bölmeyle.
 S["fiz12-momentum-duvar-sekme-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return boy(itmeVek(s.m, [s.v1, 0], [-s.v2, 0])) / (s.Dt / 1000);
+  if (k === 2) return KOK((u) => boy(itmeVek(s.m, [s.v1, 0], [-u, 0])) / s.Dt - s.F, 0, 100);
+  if (k === 3) return KOK((t) => boy(itmeVek(s.m, [s.v1, 0], [-s.v2, 0])) / t - s.F * 1000, 1e-4, 10);
+  if (k === 4) { const sn = tabloSin[s.th], cs = tabloCos(s.th); return boy(itmeVek(s.m, [s.v * sn, s.v * cs], [s.v * sn, -s.v * cs])) / (s.Dt / 1000); }
+  // k5: aşağı + ; çarpma hızı aşağı, sekme hızı yukarı
+  const v1 = serbestDusmeHizi(s.h1), v2 = serbestDusmeHizi(s.h2);
+  return boy(itmeVek(s.m, [0, v1], [0, -v2])) / s.Dt;
 };
 
+// ---- fiz12-momentum-ft-grafik-orta ----
+// Grafiğin altındaki alan sayısal integralle bulunur; Δv = alan / m. Ters sorular ikiye bölmeyle.
 S["fiz12-momentum-ft-grafik-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return alan([[0, 0], [s.tp / 1000, s.Fm], [s.Dt / 1000, 0]]) / s.m;
+  if (k === 2) return KOK((F) => alan([[0, 0], [s.Dt / 2000, F], [s.Dt / 1000, 0]], 2000) / s.m - s.v, 1, 1e6);
+  if (k === 3) return s.v0 + alan([[0, 0], [s.t1, s.F0], [s.t1 + s.c, s.F0], [2 * s.t1 + s.c, 0]]) / s.m;
+  if (k === 4) { const vSon = s.v0 + alan([[0, -s.F0], [s.Dt / 1000, -s.F0]]) / s.m; return -vSon; } // batıya sürat
+  return KOK((t2) => alan([[0, 0], [s.t1, s.F0], [t2, s.F0]], 4000) / s.m - s.v, s.t1, 50);
 };
 
+// ---- fiz12-momentum-dik-yapisma-orta ----
+// Momentum vektörleri toplanır (doğu x, kuzey y); yapışık cismin hızı = toplam / toplam kütle.
+const ortakHiz = (m1, u1, m2, u2) => [(m1 * u1[0] + m2 * u2[0]) / (m1 + m2), (m1 * u1[1] + m2 * u2[1]) / (m1 + m2)];
 S["fiz12-momentum-dik-yapisma-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return boy(ortakHiz(s.m1, [s.v1, 0], s.m2, [0, s.v2]));
+  if (k === 2) return KOK((u) => boy(ortakHiz(s.m1, [s.v1, 0], s.m2, [0, u])) - s.V, 0, 100);
+  if (k === 3) { const V = ortakHiz(s.m1, [s.v1, 0], s.m2, [0, s.v2]); return (Math.atan2(V[1], V[0]) * 180) / Math.PI; }
+  if (k === 4) {
+    const KE = (m, u) => 0.5 * m * boy(u) ** 2, V = ortakHiz(s.m1, [s.v1, 0], s.m2, [0, s.v2]);
+    return KE(s.m1, [s.v1, 0]) + KE(s.m2, [0, s.v2]) - KE(s.m1 + s.m2, V);
+  }
+  const tn = tabloSin[s.th] / tabloCos(s.th);
+  return KOK((M) => { const V = ortakHiz(s.m1, [s.v1, 0], M, [0, s.v2]); return V[1] / V[0] - tn; }, 1, 1000);
 };
 
 module.exports = S;
