@@ -71,6 +71,6 @@ S["fiz10-enerji-verim-zinciri-zor"] = (s) => {
   if (k === 2) return kok((E) => zincir(E, s.e1, s.e2) - s.m * g * s.h, 0, 1e9) / 1000;
   if (k === 3) return kok((e2) => zincir(s.E * 1000, s.e1, e2) - s.m * g * s.h, 0, 1000);
   if (k === 4) { const motorCikis = zincir(s.E, s.e1); return motorCikis - zincir(motorCikis, s.e2); }
-  if (k === 5) return zincir(s.P * s.t, s.e1, s.e2);
+  if (k === 5) { const ust = zincir(s.E, s.e1); return zincir(ust, s.e2); }
 };
 module.exports = S;
