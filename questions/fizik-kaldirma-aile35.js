@@ -133,18 +133,17 @@
             w("Hacim aynı olduğundan kaldırma kuvvetleri özkütlelerle orantılıdır: d_X = 1 · {=G-Fx:1} / {=G-Fw:1} = {dx} g/cm³.", "The volume is the same, so the buoyant forces are proportional to the densities: d_X = 1 · {=G-Fx:1} / {=G-Fw:1} = {dx} g/cm³.", "Das Volumen ist gleich, die Auftriebe verhalten sich wie die Dichten: d_X = 1 · {=G-Fx:1} / {=G-Fw:1} = {dx} g/cm³."),
           ]),
         },
-        { // k2 başka sıvıdaki okuma
-          vars: { ...B, dx: { values: [1.2, 1.5, 1.8] }, Fx: "G - dx * V / 100" },
-          unit: U("N"), decimals: 1, answer: "Fx",
-          distractors: ["Fw * dx", "G - dx * Fw", "G + (G - Fw) * dx", "Fw / dx", "G - (G - Fw) / dx"],
-          figure: (v, f) => dinFig(f, { sah: [havada(f, v.G), { et: FC(f, "su", "water", "Wasser"), okuma: f.n(r2(v.Fw)) + " N", sivi: "liq" }, { et: FC(f, "tuzlu su", "brine", "Salzwasser"), okuma: "?", sivi: "liq3" }] }),
-          text: X((w) => w("Bir cisim dinamometreye asıldığında havada {=G:1} N, suya tamamen batırıldığında {=Fw:1} N gösteriyor. Cisim, özkütlesi {dx} g/cm³ olan tuzlu suya aynı şekilde tamamen batırılırsa dinamometre kaç N gösterir? (d_su = 1 g/cm³)",
-            "A body hung from a spring scale reads {=G:1} N in air and {=Fw:1} N when fully immersed in water. What does the scale read when the body is fully immersed in the same way in brine of density {dx} g/cm³? (d_water = 1 g/cm³)",
-            "Ein an einem Kraftmesser hängender Körper zeigt in Luft {=G:1} N und vollständig in Wasser getaucht {=Fw:1} N. Was zeigt der Kraftmesser, wenn der Körper ebenso vollständig in Salzwasser der Dichte {dx} g/cm³ getaucht wird? (d_Wasser = 1 g/cm³)")),
+        { // k2 aynı hacimli iki cisim, aynı sıvı
+          vars: { V: { values: [200, 400] }, dA: { values: [2, 3] }, dB: { values: [4, 5] }, GA: "dA * V / 100", FA: "GA - V / 100", GB: "dB * V / 100", FB: "GB - V / 100" },
+          unit: U("N"), decimals: 0, answer: "FB",
+          distractors: ["GB", "GB - FA", "FA", "GB - GA", "GB + GA - FA"],
+          figure: (v, f) => dinFig(f, { sah: [{ et: "A: G = " + f.n(v.GA) + " N", okuma: f.n(v.FA) + " N", sivi: "liq" }, { et: "B: G = " + f.n(v.GB) + " N", okuma: "?", sivi: "liq" }] }),
+          text: X((w) => w("Aynı hacimli ve farklı maddelerden yapılmış A ve B cisimlerinin havadaki ağırlıkları sırasıyla {=GA:0} N ve {=GB:0} N'dur. A cismi dinamometreye asılıp suya tamamen batırıldığında dinamometre {=FA:0} N gösteriyor. B cismi de aynı suya aynı şekilde tamamen batırılırsa dinamometre kaç N gösterir?",
+            "Bodies A and B have the same volume but are made of different materials; their weights in air are {=GA:0} N and {=GB:0} N. When A is hung from a spring scale and fully immersed in water the scale reads {=FA:0} N. What does the scale read when B is fully immersed in the same water in the same way, in N?",
+            "Die Körper A und B haben dasselbe Volumen, bestehen aber aus verschiedenen Stoffen; ihre Gewichte in Luft betragen {=GA:0} N und {=GB:0} N. Hängt A am Kraftmesser vollständig im Wasser, zeigt dieser {=FA:0} N. Was zeigt der Kraftmesser, wenn B ebenso vollständig in dasselbe Wasser getaucht wird, in N?")),
           steps: X((w) => [
-            w("Suda kaldırma kuvveti: {=G:1} − {=Fw:1} = {=G-Fw:1} N. Tuzlu suda özkütle {dx} katı olduğundan kaldırma kuvveti {=dx*(G-Fw):2} N.", "Buoyant force in water: {=G:1} − {=Fw:1} = {=G-Fw:1} N. In brine the density is {dx} times larger, so the buoyant force is {=dx*(G-Fw):2} N.", "Auftrieb in Wasser: {=G:1} − {=Fw:1} = {=G-Fw:1} N. In Salzwasser ist die Dichte {dx}-mal so groß, der Auftrieb also {=dx*(G-Fw):2} N."),
-            w("Okuma = {=G:1} − {=dx*(G-Fw):2} = {=Fx:1} N.", "Reading = {=G:1} − {=dx*(G-Fw):2} = {=Fx:1} N.", "Anzeige = {=G:1} − {=dx*(G-Fw):2} = {=Fx:1} N."),
-          ]),
+            w("Kaldırma kuvveti yalnız batan hacme ve sıvıya bağlıdır; A için B_k = {=GA:0} − {=FA:0} = {=GA-FA:0} N olur ve aynı hacimli B için de aynıdır.", "The buoyant force depends only on the submerged volume and the liquid; for A it is {=GA:0} − {=FA:0} = {=GA-FA:0} N, and the same for B of equal volume.", "Der Auftrieb hängt nur vom eingetauchten Volumen und der Flüssigkeit ab; für A beträgt er {=GA:0} − {=FA:0} = {=GA-FA:0} N und ist für B gleichen Volumens derselbe."),
+            w("B için okuma = {=GB:0} − {=GA-FA:0} = {=FB:0} N.", "Reading for B = {=GB:0} − {=GA-FA:0} = {=FB:0} N.", "Anzeige für B = {=GB:0} − {=GA-FA:0} = {=FB:0} N.")]),
         },
         { // k3 hacim isteniyor (iki sıvıda okuma farkı)
           vars: { ...B, dx: { values: [1.2, 1.5, 1.8] }, Fx: "G - dx * V / 100" },
@@ -159,18 +158,22 @@
             w("V = {=Fw-Fx:2} / (({dx} − 1) · 1000 · 10) m³ = {V} cm³ (1 g/cm³ = 1000 kg/m³).", "V = {=Fw-Fx:2} / (({dx} − 1) · 1000 · 10) m³ = {V} cm³ (1 g/cm³ = 1000 kg/m³).", "V = {=Fw-Fx:2} / (({dx} − 1) · 1000 · 10) m³ = {V} cm³ (1 g/cm³ = 1000 kg/m³)."),
           ]),
         },
-        { // k4 ağırlık isteniyor
-          vars: { ...B, dx: { values: [1.2, 1.5, 1.8] }, Fx: "G - dx * V / 100" },
+        { // k4 terazi + dinamometre birlikte: ağırlık
+          vars: { V: { values: [200, 400] }, dc: { values: [2, 3] }, dl: { values: [0.8, 1.0, 1.2] }, M0: { values: [500, 600] }, G: "dc * V / 100", F: "G - dl * V / 100", M1: "M0 + dl * V" },
           unit: U("N"), decimals: 1, answer: "G",
-          distractors: ["Fw + Fx", "Fw + (Fw - Fx) * dx", "Fw + (Fw - Fx)", "Fw + (Fw - Fx) / dx", "Fx + (Fw - Fx) / dx"],
-          figure: (v, f) => dinFig(f, { sah: [havada(f, "?"), { et: FC(f, "su", "water", "Wasser"), okuma: f.n(r2(v.Fw)) + " N", sivi: "liq" }, { et: FC(f, "sıvı", "liquid", "Flüssigkeit") + ", d = " + f.n(v.dx), okuma: f.n(r2(v.Fx)) + " N", sivi: "liq3" }] }),
-          text: X((w) => w("Bir cisim dinamometreye asılıp suya tamamen batırıldığında {=Fw:1} N, özkütlesi {dx} g/cm³ olan bir sıvıya tamamen batırıldığında {=Fx:1} N gösteriyor. Cismin havadaki ağırlığı kaç N'dur? (d_su = 1 g/cm³)",
-            "A body hung from a spring scale reads {=Fw:1} N when fully immersed in water and {=Fx:1} N when fully immersed in a liquid of density {dx} g/cm³. What is the weight of the body in air, in N? (d_water = 1 g/cm³)",
-            "Ein an einem Kraftmesser hängender Körper zeigt vollständig in Wasser getaucht {=Fw:1} N und vollständig in einer Flüssigkeit der Dichte {dx} g/cm³ getaucht {=Fx:1} N. Wie groß ist das Gewicht des Körpers in Luft, in N?")),
+          distractors: ["F", "F + (M1 - M0) / 100", "F + (M1 - M0) / 1000", "F + M1 / 100", "F - (M1 - M0) / 100"],
+          figure: (v, f) => {
+            const s = f.svg(340, 200), X0 = 30, W = 130, BY = 70, BH = 90, YB = BY + BH, cx = X0 + W / 2, cy = 120, ch = 30;
+            s.add(f.kapSivi(X0, BY, W, BH, 58, { kind: "beher", cls: v.dl === 1 ? "liq" : v.dl < 1 ? "liq2" : "liq3" }), f.dinamometre(cx, 4, f.n(r2(v.F)) + " N", { uz: cy - ch / 2 - 64 }), f.cisimSekli(cx, cy, 30, ch, "blok", {}), f.terazi(X0, YB, W, f.n(v.M1) + " g"));
+            s.add(f.text(X0 + W + 14, 90, FC(f, "önce: ", "before: ", "vorher: ") + f.n(v.M0) + " g", { a: "start", halo: true }), f.text(X0 + W + 14, 110, "d = " + f.n(v.dl) + " g/cm³", { a: "start", halo: true }), f.text(X0 + W + 14, 130, FC(f, "G = ?", "W = ?", "G = ?"), { a: "start", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Özkütlesi {dl} g/cm³ olan bir sıvıyla dolu kap terazinin üzerinde duruyor ve terazi {M0} g gösteriyor (kap + sıvı). Bir dinamometreye asılı cisim, kaba değmeden sıvıya tamamen batırılıyor; dinamometre {=F:1} N, terazi {M1} g gösteriyor. Cismin havadaki ağırlığı kaç N'dur? (g = 10 m/s²)",
+            "A vessel filled with a liquid of density {dl} g/cm³ stands on a balance reading {M0} g (vessel + liquid). A body hung from a spring scale is fully immersed in the liquid without touching the vessel; the spring scale reads {=F:1} N and the balance reads {M1} g. What is the weight of the body in air, in N? (g = 10 m/s²)",
+            "Ein mit einer Flüssigkeit der Dichte {dl} g/cm³ gefülltes Gefäß steht auf einer Waage, die {M0} g anzeigt (Gefäß + Flüssigkeit). Ein am Kraftmesser hängender Körper wird, ohne das Gefäß zu berühren, vollständig in die Flüssigkeit getaucht; der Kraftmesser zeigt {=F:1} N, die Waage {M1} g. Wie groß ist das Gewicht des Körpers in Luft, in N? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("Suda kaldırma B, sıvıda {dx} B olur: Fw − Fx = ({dx} − 1) B ⇒ B = {=Fw-Fx:2} / {=dx-1:2} = {=(Fw-Fx)/(dx-1):2} N.", "The buoyant force is B in water and {dx} B in the liquid: Fw − Fx = ({dx} − 1) B ⇒ B = {=Fw-Fx:2} / {=dx-1:2} = {=(Fw-Fx)/(dx-1):2} N.", "Der Auftrieb ist B im Wasser und {dx} B in der Flüssigkeit: Fw − Fx = ({dx} − 1) B ⇒ B = {=Fw-Fx:2} / {=dx-1:2} = {=(Fw-Fx)/(dx-1):2} N."),
-            w("Ağırlık G = Fw + B = {=Fw:1} + {=(Fw-Fx)/(dx-1):2} = {=G:1} N.", "Weight G = Fw + B = {=Fw:1} + {=(Fw-Fx)/(dx-1):2} = {=G:1} N.", "Gewicht G = Fw + B = {=Fw:1} + {=(Fw-Fx)/(dx-1):2} = {=G:1} N."),
-          ]),
+            w("Terazideki artış, cismin sıvıya uyguladığı tepki kuvvetinin (= kaldırma kuvveti) kütle karşılığıdır: {M1} − {M0} = {=M1-M0:0} g → kaldırma kuvveti {=(M1-M0)/100:1} N.", "The increase on the balance is the mass equivalent of the force the body exerts on the liquid (= buoyant force): {M1} − {M0} = {=M1-M0:0} g → buoyant force {=(M1-M0)/100:1} N.", "Die Zunahme der Waage ist das Massenäquivalent der Kraft des Körpers auf die Flüssigkeit (= Auftrieb): {M1} − {M0} = {=M1-M0:0} g → Auftrieb {=(M1-M0)/100:1} N."),
+            w("Ağırlık = dinamometre + kaldırma = {=F:1} + {=(M1-M0)/100:1} = {=G:1} N.", "Weight = spring scale + buoyancy = {=F:1} + {=(M1-M0)/100:1} = {=G:1} N.", "Gewicht = Kraftmesser + Auftrieb = {=F:1} + {=(M1-M0)/100:1} = {=G:1} N.")]),
         },
         { // k5 yarısı batık okuma → tam batık okuma
           vars: { V: { values: [200, 400, 500] }, dc: { values: [2.5, 3, 4] }, dl: { values: [0.8, 1.0, 1.2] }, G: "dc * V / 100", Fh: "G - dl * V / 200", Ft: "G - dl * V / 100" },

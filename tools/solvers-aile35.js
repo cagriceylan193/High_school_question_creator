@@ -36,7 +36,7 @@ S["fiz11-hareket-dusey-karsilasma-orta"] = (s) => {
   if (k === 1) return sim(s.d, 0, s.v0).t;
   if (k === 2) return sim(s.d, 0, s.v0, s.T0).tau;
   if (k === 3) return sim(s.d, -s.vA, s.vB).t;
-  if (k === 4) { let lo = 1, hi = 100; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; (sim(s.d, -s.vA, m).t > s.t ? lo = m : hi = m); } return (lo + hi) / 2; }
+  if (k === 4) { let lo = 1, hi = 100; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; (sim(s.d, s.vA, m).t > s.t ? lo = m : hi = m); } return (lo + hi) / 2; }
   return sim(s.d, s.u, s.v0).y;
 };
 
@@ -55,9 +55,9 @@ S["fiz10-kaldirma-iki-sivida-dinamometre-orta"] = (s) => {
   const k = s.kurgu, g = 10;
   const SI = (d_gcm3) => d_gcm3 * 1000;
   if (k === 1) { const Vm = (s.G - s.Fw) / (SI(1) * g); return (s.G - s.Fx) / (Vm * g) / 1000; }
-  if (k === 2) { const Vm = (s.G - s.Fw) / (SI(1) * g); return s.G - SI(s.dx) * Vm * g; }
+  if (k === 2) { const Vm = (s.GA - s.FA) / (SI(1) * g); return s.GB - SI(1) * Vm * g; }
   if (k === 3) { const V = (s.Fw - s.Fx) / ((SI(s.dx) - SI(1)) * g); return V * 1e6; }
-  if (k === 4) { const V = (s.Fw - s.Fx) / ((SI(s.dx) - SI(1)) * g); return s.Fw + SI(1) * V * g; }
+  if (k === 4) { const B = (s.M1 - s.M0) / 1000 * g; return s.F + B; }
   const B = 2 * (s.G - s.Fh); return s.G - B;                                              // yarı batık: B/2 ölçüldü
 };
 
@@ -106,7 +106,7 @@ S["fiz9-vektor-skaler-kat-izgara-orta"] = (s) => {
 S["fiz10-dalga-yanki-iki-yamac-zor"] = (s) => {
   const k = s.kurgu, v = 340;
   if (k === 1) return v * s.t1 / 2 + v * s.t2 / 2;
-  if (k === 2) { const yakin = v * s.t1 / 2, uzak = s.L - yakin; return 2 * uzak / v; }
+  if (k === 2) { let lo = 0, hi = 1e5; for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2, t1 = d / v, tt = t1 + (d - s.u * t1) / (v + s.u); (tt < s.t ? lo = d : hi = d); } return (lo + hi) / 2; }
   if (k === 3) { const vs = 1500; return (vs * s.t2 / 2) - (vs * s.t1 / 2); }
   if (k === 4) { let b = s.a; while (2 * (b - s.a) / v < s.dt - 1e-12) b += 0.25; return s.a + b; }
   return 2 * (s.b - s.a) / s.dt;
@@ -131,8 +131,8 @@ S["fiz10-dalga-atma-yansima-karsilasma-zor"] = (s) => {
     return { t: NaN, x: NaN };
   };
   if (k === 1) return karsila(s.v).t;
-  if (k === 2) return karsila(s.v).x;
-  if (k === 3) { const tt = (s.xm - s.xb) / s.v; let lo = 0.1, hi = 50; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; (karsila(m).t > tt ? lo = m : hi = m); } return (lo + hi) / 2; }
+  if (k === 2) { const dt = 1e-4; let xa = s.xa, xb = s.xb, t = 0; while (xa < xb) { xa += s.v * dt; xb -= s.v * dt; t += dt; } return t; }
+  if (k === 3) { let lo = 0.1, hi = 50; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; (karsila(m).t > s.t ? lo = m : hi = m); } return (lo + hi) / 2; }
   if (k === 4) return Math.abs(s.b + (-s.a));                                             // sabit uç: A ters döner
   return s.b + s.a;                                                                      // serbest uç: ters dönmez
 };

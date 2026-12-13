@@ -24,6 +24,13 @@
     if (o.nonScale) s.add(f.text(332, 164, OLCEKSIZ(f), { a: "end", cls: "mut", size: 11 }));
     return s;
   }
+  // araç duvara yaklaşır
+  function aracFig(f, o) {
+    const s = f.svg(340, 160), xR = 310, yg = 100;
+    s.add(f.ground(14, 326, yg), f.duvar(xR, 30, yg, -1), f.car(40, yg, 56), f.vektorOk(104, yg - 20, 150, yg - 20, "", { nokta: 0 }), f.text(127, yg - 32, o.u, { halo: true }));
+    s.add(f.dimH(68, xR, 140, o.dEt, false, true));
+    return s;
+  }
   // düşey: gemi, denizaltı, taban
   function sonarFig(f, o) {
     const s = f.svg(340, 190), yS = 40, yB = 168;
@@ -53,16 +60,16 @@
             w("Her yankıda ses gidiş–dönüş yapar: sol yamaca uzaklık = 340 · {t1} / 2 = {=170*t1:0} m, sağ yamaca uzaklık = 340 · {t2} / 2 = {=170*t2:0} m.", "In each echo the sound travels there and back: distance to the left slope = 340 · {t1} / 2 = {=170*t1:0} m, to the right slope = 340 · {t2} / 2 = {=170*t2:0} m.", "Bei jedem Echo legt der Schall Hin- und Rückweg zurück: Abstand zum linken Hang = 340 · {t1} / 2 = {=170*t1:0} m, zum rechten Hang = 340 · {t2} / 2 = {=170*t2:0} m."),
             w("Yamaçlar arası uzaklık = {=170*t1:0} + {=170*t2:0} = {=170*(t1+t2):0} m.", "Distance between the slopes = {=170*t1:0} + {=170*t2:0} = {=170*(t1+t2):0} m.", "Abstand der Hänge = {=170*t1:0} + {=170*t2:0} = {=170*(t1+t2):0} m.")]),
         },
-        { // k2 ters: ikinci yankının süresi
-          vars: { t1: { values: [1, 2] }, t2: { values: [3, 4, 5] }, L: "170 * (t1 + t2)" }, unit: U("s"), answer: "t2",
-          distractors: ["L / 340", "L / 170", "L / 340 + t1", "L / 340 - t1", "2 * L / 340 + t1"],
-          figure: (v, f) => yankiFig(f, { xp: 0.4, labL: "t₁ = " + f.n(v.t1) + " s", labR: "t₂ = ?", dEt: "d = " + f.n(v.L) + " m", nonScale: true }),
-          text: X((w) => w("Havada ses hızı 340 m/s'dir. Aralarında {=L:0} m uzaklık bulunan iki sarp kaya duvarın arasındaki bir kişi el çırpıyor. Birinci duvardan yansıyan yankıyı {t1} s sonra duyduğuna göre ikinci duvardan yansıyan yankıyı kaç s sonra duyar?",
-            "The speed of sound in air is 340 m/s. A person between two steep rock walls {=L:0} m apart claps their hands. If the echo from the first wall arrives after {t1} s, after how many seconds does the echo from the second wall arrive?",
-            "Die Schallgeschwindigkeit in Luft beträgt 340 m/s. Eine Person zwischen zwei steilen Felswänden im Abstand von {=L:0} m klatscht in die Hände. Kommt das Echo der ersten Wand nach {t1} s an, nach wie vielen Sekunden kommt das Echo der zweiten Wand an?")),
+        { // k2 duvara yaklaşan araç: düdük yankısı
+          vars: { u: { values: [10, 20, 30] }, t: { values: [2, 4, 6] }, d: "(340 + u) * t / 2" }, answer: "d",
+          distractors: ["170 * t", "(340 - u) * t / 2", "340 * t", "u * t", "(340 + u) * t"],
+          figure: (v, f) => aracFig(f, { u: "v = " + f.n(v.u) + " m/s", dEt: "d = ?" }),
+          text: X((w) => w("Havada ses hızı 340 m/s'dir. Dik bir kaya duvara doğru {u} m/s sabit hızla ilerleyen bir araç korna çalıyor ve kornanın yankısını {t} s sonra duyuyor. Korna çalındığı anda araç duvardan kaç m uzaktaydı?",
+            "The speed of sound in air is 340 m/s. A vehicle moving at a constant {u} m/s toward a steep rock wall sounds its horn and hears the echo {t} s later. How far from the wall was the vehicle when it sounded the horn, in m?",
+            "Die Schallgeschwindigkeit in Luft beträgt 340 m/s. Ein Fahrzeug fährt mit konstant {u} m/s auf eine steile Felswand zu, hupt und hört das Echo {t} s später. Wie weit war das Fahrzeug beim Hupen von der Wand entfernt, in m?")),
           steps: X((w) => [
-            w("Birinci duvara uzaklık = 340 · {t1} / 2 = {=170*t1:0} m; ikinci duvara uzaklık = {=L:0} − {=170*t1:0} = {=L-170*t1:0} m.", "Distance to the first wall = 340 · {t1} / 2 = {=170*t1:0} m; distance to the second wall = {=L:0} − {=170*t1:0} = {=L-170*t1:0} m.", "Abstand zur ersten Wand = 340 · {t1} / 2 = {=170*t1:0} m; Abstand zur zweiten Wand = {=L:0} − {=170*t1:0} = {=L-170*t1:0} m."),
-            w("t₂ = 2 · {=L-170*t1:0} / 340 = {t2} s.", "t₂ = 2 · {=L-170*t1:0} / 340 = {t2} s.", "t₂ = 2 · {=L-170*t1:0} / 340 = {t2} s.")]),
+            w("Ses duvara d yolu alır, geri dönerken araç da yaklaştığı için d − {u}·{t} yolu alır: 340·{t} = d + (d − {u}·{t}).", "The sound covers d to the wall and, since the vehicle keeps approaching, d − {u}·{t} on the way back: 340·{t} = d + (d − {u}·{t}).", "Der Schall legt d zur Wand zurück und, da das Fahrzeug weiterfährt, d − {u}·{t} zurück: 340·{t} = d + (d − {u}·{t})."),
+            w("d = (340 + {u})·{t} / 2 = {=d:0} m.", "d = (340 + {u})·{t} / 2 = {=d:0} m.", "d = (340 + {u})·{t} / 2 = {=d:0} m.")]),
         },
         { // k3 sonar: denizaltının tabandan yüksekliği
           vars: { t1: { values: [0.6, 0.8, 1], decimals: 1 }, dt: { values: [0.2, 0.4, 0.6], decimals: 1 }, t2: "t1 + dt" }, answer: "750 * dt", decimals: 0,
@@ -200,13 +207,14 @@
   // ---------- şekil: gergin ipte iki atma ----------
   // o: {L (m), x0, xb (m), uc, A, B (px genlik), et A/B, dEts}
   function atmaFig(f, o) {
-    const s = f.svg(340, 176), x1 = 20, x2 = 310, sc = (x2 - x1) / o.L, y = 70;
+    const s = f.svg(340, 204), x1 = 20, x2 = 310, sc = (x2 - x1) / o.L, y = 70;
     const px = (m) => x1 + m * sc;
-    s.add(f.ipAtmasi({ x1, x2, y, uc: o.uc, denge: true, atmalar: [{ x: px(o.x0), A: o.hA, s: 12, yon: 1, et: o.etA }, { x: px(o.xb), A: o.hB, s: 12, yon: 1, et: o.etB }] }));
-    if (o.xaEt) s.add(f.dimH(x1, px(o.x0), 108, o.xaEt, true, true));
-    if (o.xbEt) s.add(f.dimH(x1, px(o.xb), 142, o.xbEt, true, true));
-    s.add(f.text(x2 + 8, 128, o.ucEt || "", { a: "end", cls: "mut", halo: true }));
-    if (o.extra) s.add(f.text(332, 168, o.extra, { a: "end", cls: "mut", size: 11, halo: true }));
+    s.add(f.ipAtmasi({ x1, x2, y, uc: o.uc, denge: true, atmalar: [{ x: px(o.x0), A: o.hA, s: 12, yon: o.yonA || 1, et: o.etA }, { x: px(o.xb), A: o.hB, s: 12, yon: o.yonB || 1, et: o.etB }] }));
+    const cuk = o.hA < 0 || o.hB < 0;
+    if (o.xaEt) s.add(f.dimH(x1, px(o.x0), cuk ? 140 : 108, o.xaEt, true, true));
+    if (o.xbEt) s.add(f.dimH(x1, px(o.xb), cuk ? 172 : 142, o.xbEt, true, true));
+    s.add(f.text(x2 + 8, cuk ? 22 : 128, o.ucEt || "", { a: "end", cls: "mut", halo: true }));
+    if (o.extra) s.add(f.text(332, cuk ? 198 : 168, o.extra, { a: "end", cls: "mut", size: 11, halo: true }));
     return s;
   }
 
@@ -228,27 +236,29 @@
             w("A duvara kadar {=L-xa:0} m gidip geri döner; karşılaşma noktası x_m'de A'nın yolu (L − x_A) + (L − x_m), B'nin yolu x_m − x_B olur ve yollar eşittir: x_m = (2L − x_A + x_B)/2 = {=xm:0} m.", "A travels {=L-xa:0} m to the wall and back; at the meeting point x_m A has covered (L − x_A) + (L − x_m) and B has covered x_m − x_B, and these are equal: x_m = (2L − x_A + x_B)/2 = {=xm:0} m.", "A legt {=L-xa:0} m bis zur Wand und zurück; am Treffpunkt x_m hat A (L − x_A) + (L − x_m) und B x_m − x_B zurückgelegt, beide gleich: x_m = (2L − x_A + x_B)/2 = {=xm:0} m."),
             w("t = (x_m − x_B)/v = ({=xm:0} − {xb}) / {v} = {=t:1} s.", "t = (x_m − x_B)/v = ({=xm:0} − {xb}) / {v} = {=t:1} s.", "t = (x_m − x_B)/v = ({=xm:0} − {xb}) / {v} = {=t:1} s.")]),
         },
-        { // k2 buluşma yeri
-          vars: { ...TP }, unit: U("m"), decimals: 0, answer: "xm",
-          distractors: ["L - xa / 2", "(L + xb) / 2", "L - xb", "(xa + xb) / 2", "(2 * L - xa) / 2"],
-          figure: (v, f) => atmaFig(f, { L: v.L, x0: v.xa, xb: v.xb, uc: "sabit", hA: 28, hB: 28, etA: "A", etB: "B", xaEt: "x_A = " + f.n(v.xa) + " m", xbEt: "x_B = " + f.n(v.xb) + " m", ucEt: "L = " + f.n(v.L) + " m" }),
-          text: X((w) => w("Bir ucu elde tutulan, diğer ucu duvara sabitlenmiş {L} m'lik gergin bir ipte iki özdeş atma aynı anda sağa doğru ilerlemeye başlıyor; A atması sol uçtan {xa} m, B atması {xb} m uzaklıktadır. A atması duvardan yansıdıktan sonra B ile karşılaştığında, karşılaşma noktası sol uçtan kaç m uzaktadır?",
-            "On a taut rope {L} m long, held at one end and fixed to a wall at the other, two identical pulses start moving to the right at the same time; pulse A is {xa} m and pulse B {xb} m from the left end. When A, after reflecting from the wall, meets B, how far from the left end is the meeting point, in m?",
-            "Auf einem {L} m langen gespannten Seil, an einem Ende gehalten und am anderen an einer Wand befestigt, laufen zwei gleiche Pulse gleichzeitig nach rechts los; A ist {xa} m und B {xb} m vom linken Ende entfernt. Wie weit vom linken Ende liegt der Treffpunkt, wenn A nach der Reflexion an der Wand auf B trifft, in m?")),
+        { // k2 zıt yönlü, biri ters atma: karşılaşma zamanı
+          vars: { i: { values: [1, 2, 3, 4] }, L: "pick(i, 30, 20, 36, 40)", xa: "pick(i, 6, 2, 6, 4)", xb: "pick(i, 24, 16, 30, 34)", v: "pick(i, 3, 2, 6, 3)", t: "(xb - xa) / (2 * v)" },
+          unit: U("s"), decimals: 1, answer: "t",
+          distractors: ["(xb - xa) / v", "(xb - xa) / (4 * v)", "xb / v", "(L - xa) / (2 * v)", "(xb + xa) / (2 * v)"],
+          figure: (v, f) => atmaFig(f, { L: v.L, x0: v.xa, xb: v.xb, uc: "", hA: 28, hB: -28, yonA: 1, yonB: -1, etA: "A", etB: "B", xaEt: "x_A = " + f.n(v.xa) + " m", xbEt: "x_B = " + f.n(v.xb) + " m", ucEt: "L = " + f.n(v.L) + " m", extra: "v = " + f.n(v.v) + " m/s" }),
+          text: X((w) => w("{L} m uzunluğundaki gergin bir ipin sol ucundan {xa} m uzaklıktaki A atması (tümsek) sağa, sol ucundan {xb} m uzaklıktaki B atması (çukur) sola doğru aynı anda yayılmaya başlıyor. Atmaların ipteki hızı {v} m/s'dir. Atmalar yola çıkışlarından kaç s sonra üst üste biner (merkezleri çakışır)?",
+            "On a taut rope {L} m long, pulse A (a crest) at {xa} m from the left end starts moving right and pulse B (a trough) at {xb} m from the left end starts moving left at the same time. The pulses travel at {v} m/s along the rope. How many seconds after the start do the pulses overlap (centres coincide)?",
+            "Auf einem {L} m langen gespannten Seil läuft der Puls A (Wellenberg) bei {xa} m vom linken Ende nach rechts und gleichzeitig der Puls B (Wellental) bei {xb} m vom linken Ende nach links los. Die Pulse laufen mit {v} m/s. Nach wie vielen Sekunden überlagern sich die Pulse (Mittelpunkte fallen zusammen)?")),
           steps: X((w) => [
-            w("Atmaların hızı aynıdır; karşılaşana kadar aldıkları yollar eşittir: (L − x_A) + (L − x_m) = x_m − x_B.", "The pulses have the same speed; until they meet they cover equal paths: (L − x_A) + (L − x_m) = x_m − x_B.", "Die Pulse laufen gleich schnell; bis zum Treffen legen sie gleich lange Wege zurück: (L − x_A) + (L − x_m) = x_m − x_B."),
-            w("x_m = (2L − x_A + x_B)/2 = ({=2*L:0} − {xa} + {xb}) / 2 = {=xm:0} m.", "x_m = (2L − x_A + x_B)/2 = ({=2*L:0} − {xa} + {xb}) / 2 = {=xm:0} m.", "x_m = (2L − x_A + x_B)/2 = ({=2*L:0} − {xa} + {xb}) / 2 = {=xm:0} m.")]),
+            w("Zıt yönde ilerlediklerinden yaklaşma hızı 2v = {=2*v:0} m/s'dir; aralarındaki mesafe {xb} − {xa} = {=xb-xa:0} m.", "They move in opposite directions, so the closing speed is 2v = {=2*v:0} m/s; the gap is {xb} − {xa} = {=xb-xa:0} m.", "Sie laufen gegeneinander, die Annäherungsgeschwindigkeit ist 2v = {=2*v:0} m/s; der Abstand beträgt {xb} − {xa} = {=xb-xa:0} m."),
+            w("t = {=xb-xa:0} / {=2*v:0} = {=t:1} s. (Tümsek ile çukur üst üste binince yer değiştirmeler birbirini götürür.)", "t = {=xb-xa:0} / {=2*v:0} = {=t:1} s. (When crest and trough overlap, their displacements cancel.)", "t = {=xb-xa:0} / {=2*v:0} = {=t:1} s. (Überlagern sich Berg und Tal, heben sich die Auslenkungen auf.)")]),
         },
-        { // k3 ters: hız
-          vars: { ...TP }, unit: U("m/s"), decimals: 1, answer: "v",
+        { // k3 ters: hız, serbest uç, B çukur
+          vars: { i: { values: [1, 2, 3, 4] }, L: "pick(i, 40, 30, 50, 18)", xa: "pick(i, 24, 10, 30, 6)", xb: "pick(i, 6, 2, 10, 2)", t: "pick(i, 5, 6, 6, 7)", xm: "(2 * L - xa + xb) / 2", v: "(xm - xb) / t" },
+          unit: U("m/s"), decimals: 0, answer: "v",
           distractors: ["(L - xa) / t", "(xm - xb) / (2 * t)", "xm / t", "(2 * L - xa) / t", "(L - xb) / t"],
-          figure: (v, f) => atmaFig(f, { L: v.L, x0: v.xa, xb: v.xb, uc: "sabit", hA: 28, hB: 28, etA: "A", etB: "B", xaEt: "x_A = " + f.n(v.xa) + " m", xbEt: "x_B = " + f.n(v.xb) + " m", ucEt: "L = " + f.n(v.L) + " m", extra: "t = " + f.n(Math.round(v.t * 10) / 10) + " s" }),
-          text: X((w) => w("Bir ucu elde tutulan, diğer ucu duvara sabitlenmiş {L} m'lik gergin bir ipte A atması sol uçtan {xa} m, B atması {xb} m uzaklıktan aynı anda sağa doğru yola çıkıyor. A atması duvardan yansıdıktan sonra, yola çıkışlarından {=t:1} s sonra B atması ile karşılaşıyor. Atmaların ipteki hızı kaç m/s'dir?",
-            "On a taut rope {L} m long, held at one end and fixed to a wall at the other, pulse A starts {xa} m and pulse B {xb} m from the left end, both travelling right at the same time. After A has reflected from the wall, it meets B {=t:1} s after the start. What is the speed of the pulses along the rope, in m/s?",
-            "Auf einem {L} m langen gespannten Seil, an einem Ende gehalten und am anderen an einer Wand befestigt, laufen der Puls A bei {xa} m und der Puls B bei {xb} m vom linken Ende gleichzeitig nach rechts los. Nach der Reflexion an der Wand trifft A {=t:1} s nach dem Start auf B. Wie groß ist die Geschwindigkeit der Pulse auf dem Seil, in m/s?")),
+          figure: (v, f) => atmaFig(f, { L: v.L, x0: v.xa, xb: v.xb, uc: "serbest", hA: 28, hB: -28, etA: "A", etB: "B", xaEt: "x_A = " + f.n(v.xa) + " m", xbEt: "x_B = " + f.n(v.xb) + " m", ucEt: "L = " + f.n(v.L) + " m", extra: "t = " + f.n(v.t) + " s" }),
+          text: X((w) => w("Sağ ucu sürtünmesiz bir çubukta serbestçe kayan halkaya bağlı {L} m'lik gergin bir ipte A atması (tümsek) sol uçtan {xa} m, B atması (çukur) {xb} m uzaklıktan aynı anda sağa doğru yola çıkıyor. A atması serbest uçtan yansıdıktan sonra, yola çıkışlarından {t} s sonra B ile karşılaşıyor. Atmaların ipteki hızı kaç m/s'dir?",
+            "On a taut rope {L} m long whose right end is tied to a ring sliding freely on a frictionless rod, pulse A (a crest) starts {xa} m and pulse B (a trough) {xb} m from the left end, both travelling right at the same time. After A has reflected from the free end, it meets B {t} s after the start. What is the speed of the pulses along the rope, in m/s?",
+            "Auf einem {L} m langen gespannten Seil, dessen rechtes Ende an einem auf einer reibungsfreien Stange gleitenden Ring hängt, laufen der Puls A (Berg) bei {xa} m und der Puls B (Tal) bei {xb} m vom linken Ende gleichzeitig nach rechts los. Nach der Reflexion am freien Ende trifft A {t} s nach dem Start auf B. Wie groß ist die Geschwindigkeit der Pulse auf dem Seil, in m/s?")),
           steps: X((w) => [
-            w("Karşılaşma noktası x_m = (2L − x_A + x_B)/2 = {=xm:0} m (iki atmanın yolları eşittir).", "Meeting point x_m = (2L − x_A + x_B)/2 = {=xm:0} m (the two paths are equal).", "Treffpunkt x_m = (2L − x_A + x_B)/2 = {=xm:0} m (beide Wege sind gleich lang)."),
-            w("B atması bu sürede x_m − x_B = {=xm-xb:0} m yol alır: v = {=xm-xb:0} / {=t:1} = {v} m/s.", "In this time pulse B covers x_m − x_B = {=xm-xb:0} m: v = {=xm-xb:0} / {=t:1} = {v} m/s.", "In dieser Zeit legt B x_m − x_B = {=xm-xb:0} m zurück: v = {=xm-xb:0} / {=t:1} = {v} m/s.")]),
+            w("Serbest uçta yansıma sırasında atma ters dönmez; yolları eşit olduğundan x_m = (2L − x_A + x_B)/2 = {=xm:0} m.", "A pulse is not inverted at a free end; the paths are equal, so x_m = (2L − x_A + x_B)/2 = {=xm:0} m.", "Am freien Ende wird der Puls nicht invertiert; die Wege sind gleich, also x_m = (2L − x_A + x_B)/2 = {=xm:0} m."),
+            w("B atması {t} s'de x_m − x_B = {=xm-xb:0} m gider: v = {=xm-xb:0} / {t} = {=v:0} m/s.", "B covers x_m − x_B = {=xm-xb:0} m in {t} s: v = {=xm-xb:0} / {t} = {=v:0} m/s.", "B legt in {t} s x_m − x_B = {=xm-xb:0} m zurück: v = {=xm-xb:0} / {t} = {=v:0} m/s.")]),
         },
         { // k4 sabit uç: üst üste binme, bileşke yer değiştirme
           vars: { a: { values: [2, 3, 4] }, b: { values: [5, 6, 7] } }, unit: U("cm"), decimals: 0, answer: "b - a",

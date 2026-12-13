@@ -75,8 +75,9 @@
     else s.add(f.line(100, yA + 6, 100, yG, "ln thick"), f.line(100, yA + 6, 168, yA + 6, "ln thick"), f.duvar(100, yA + 6, yG, -1));
     s.add(f.top(x, yA, 6), f.top(x, yG - 7, 6));
     if (o.aOk) s.add(f.vektorOk(x, yA + 10, x, yA + 40, "", { nokta: 0 }));
+    if (o.aUp) s.add(f.vektorOk(x, yA - 10, x, yA - 34, "", { nokta: 0 }));
     s.add(f.vektorOk(x, yG - 16, x, yG - 50, "", { nokta: 0 }));
-    s.add(f.text(x, yA - (o.lift ? 42 : 14), o.aEt, { halo: true }), f.text(x, yG + 18, o.bEt, { halo: true }));
+    s.add(f.text(x, yA - (o.lift ? 42 : o.aUp ? 46 : 14), o.aEt, { halo: true }), f.text(x, yG + 18, o.bEt, { halo: true }));
     s.add(f.dimV(60, yA, yG, o.dEt, true, true), f.dashed(60, yA, x - 8, yA));
     if (o.tEt) s.add(f.text(x + 12, (yA + yG) / 2, o.tEt, { a: "start", halo: true, cls: "mut" }));
     if (o.mEt) s.add(f.text(x + 12, (yA + yG) / 2, o.mEt, { a: "start", halo: true, cls: "mut" }));
@@ -303,17 +304,16 @@
             w("t = d / (v_A + v_B) = {d} / {=vA+vB:0} = {=d/(vA+vB):1} s.", "t = d / (v_A + v_B) = {d} / {=vA+vB:0} = {=d/(vA+vB):1} s.", "t = d / (v_A + v_B) = {d} / {=vA+vB:0} = {=d/(vA+vB):1} s."),
           ]),
         },
-        { // k4 ters: v_B isteniyor
-          vars: KV2, where: W2, unit: U("m/s"), answer: "vB",
-          distractors: ["d / t", "d / t + vA", "d / (2 * t) - vA", "(d - vA * t) / (2 * t)", "d / t - 2 * vA"],
-          figure: (v, f) => karsiFig(f, { d: v.d, aOk: true, aEt: "v_A = " + f.$("vA") + " m/s", bEt: "v_B = ?", dEt: "d = " + f.$("d") + " m", tEt: "t = " + f.$("t") + " s" }),
-          text: X((w) => w("Yerden {d} m yükseklikteki bir platformdan A cismi düşey aşağı {vA} m/s hızla atılıyor; aynı anda doğrudan altındaki yerden B cismi düşey yukarı atılıyor. Cisimler atıldıktan {t} s sonra yan yana geliyor. Hava direnci önemsizdir (g = 10 m/s²). B cismi kaç m/s hızla atılmıştır?",
-            "From a platform {d} m above the ground, body A is thrown vertically downward at {vA} m/s; at the same moment body B is thrown vertically upward from the ground directly below. The bodies are side by side {t} s after the throw. Neglect air resistance (g = 10 m/s²). At what speed was body B thrown, in m/s?",
-            "Von einer Plattform in {d} m Höhe wird Körper A mit {vA} m/s senkrecht nach unten geworfen; im selben Moment wird direkt darunter vom Boden Körper B senkrecht nach oben geworfen. {t} s nach dem Wurf befinden sich die Körper auf gleicher Höhe. Luftwiderstand ist vernachlässigbar (g = 10 m/s²). Mit welcher Geschwindigkeit wurde Körper B geworfen, in m/s?")),
+        { // k4 A yukarı atılıyor, B yerden daha hızlı yukarı atılıyor: v_B isteniyor
+          vars: { vA: { values: [5, 10] }, vB: { values: [20, 25, 30] }, t: { values: [1, 2, 3] }, d: "(vB - vA) * t" }, where: "vB > vA + 5 * t and d <= 80", unit: U("m/s"), answer: "vB",
+          distractors: ["d / t", "d / t - vA", "d / t + 2 * vA", "(d + vA * t) / (2 * t)", "d / (2 * t) + vA"],
+          figure: (v, f) => karsiFig(f, { d: v.d, aUp: true, aEt: "v_A = " + f.n(v.vA) + " m/s", bEt: "v_B = ?", dEt: "d = " + f.n(v.d) + " m", tEt: "t = " + f.n(v.t) + " s" }),
+          text: X((w) => w("Yerden {d} m yükseklikteki bir platformdan A cismi düşey yukarı {vA} m/s hızla atılıyor; aynı anda doğrudan altındaki yerden B cismi de düşey yukarı atılıyor. B, A'ya {t} s sonra yetişip yan yana geliyor. Hava direnci önemsizdir (g = 10 m/s²). B cismi kaç m/s hızla atılmıştır?",
+            "From a platform {d} m above the ground body A is thrown vertically upward at {vA} m/s; at the same moment body B is also thrown vertically upward from the ground directly below. B catches up with A and they are side by side after {t} s. Neglect air resistance (g = 10 m/s²). At what speed was B thrown, in m/s?",
+            "Von einer Plattform in {d} m Höhe wird Körper A mit {vA} m/s senkrecht nach oben geworfen; im selben Moment wird direkt darunter vom Boden Körper B ebenfalls senkrecht nach oben geworfen. B holt A ein, nach {t} s sind sie auf gleicher Höhe. Luftwiderstand ist vernachlässigbar (g = 10 m/s²). Mit welcher Geschwindigkeit wurde B geworfen, in m/s?")),
           steps: X((w) => [
-            w("Yaklaşma hızı sabit olduğundan v_A + v_B = d / t = {d} / {t} = {=d/t:0} m/s.", "The closing speed is constant, so v_A + v_B = d / t = {d} / {t} = {=d/t:0} m/s.", "Die Annäherungsgeschwindigkeit ist konstant, also v_A + v_B = d / t = {d} / {t} = {=d/t:0} m/s."),
-            w("v_B = {=d/t:0} − {vA} = {vB} m/s.", "v_B = {=d/t:0} − {vA} = {vB} m/s.", "v_B = {=d/t:0} − {vA} = {vB} m/s."),
-          ]),
+            w("Her ikisi de g ile yavaşladığından aralarındaki fark sabit hızla kapanır: v_B − v_A = d / t = {d} / {t} = {=d/t:0} m/s.", "Both decelerate with g, so the gap closes at a constant rate: v_B − v_A = d / t = {d} / {t} = {=d/t:0} m/s.", "Beide werden mit g gebremst, der Abstand schließt sich also mit konstanter Rate: v_B − v_A = d / t = {d} / {t} = {=d/t:0} m/s."),
+            w("v_B = {=d/t:0} + {vA} = {vB} m/s.", "v_B = {=d/t:0} + {vA} = {vB} m/s.", "v_B = {=d/t:0} + {vA} = {vB} m/s.")]),
         },
         { // k5 yükselen asansörden bırakılan cisim: buluşma yüksekliği
           vars: { u: { values: [2, 4, 5] }, v0: { values: [20, 25, 30] }, t: { values: [1, 2, 3] }, d: "(v0 - u) * t" }, where: "d <= 80", unit: U("m"), decimals: 0, answer: "v0 * t - 5 * t^2",
