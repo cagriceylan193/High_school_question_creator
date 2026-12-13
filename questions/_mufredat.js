@@ -1217,4 +1217,6 @@ QB.curriculum({
   "yazili-atis-egik-olcumden-hiz": 11,  // FİZ.11.1.3 iki boyutta hareket (eğik atış, ölçülen menzil/süre/yükseklikten ilk hız)
   "yazili-atis-engel-ustunden": 11,  // FİZ.11.1.3 iki boyutta hareket (eğik/yatay atış, engelin üstünden geçme)
   "yazili-atis-karsilasma-bagil": 11,  // FİZ.11.1.1 serbest düşme / FİZ.11.1.3 atışlar (iki cismin karşılaşması, bağıl hareket)
+  // --- questions/fizik-elektrostatik-aile51.js (iskelet) ---
+  "yazili-elektrostatik-deneme-yuku-alan": 11,  // FİZ.11.2.2 elektrik alan (deneme yükü, noktasal yükün alanı)
 });

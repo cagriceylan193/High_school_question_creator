@@ -93,4 +93,18 @@ S["yazili-atis-karsilasma-bagil"] = { parts: {
   2: (s) => karsilas(kurKars(s)).vb,
 } };
 
+// deneme yükü: Coulomb yasasıyla SI birimlerinde Q'yu bul, sonra E = kQ/r²
+const K9 = 9e9;
+function denemeAlan(s) {
+  const F = s.dm > 0 ? s.dm * 1e-6 * 10 : s.F * 1e-6, q = s.q0 * 1e-9, r = s.r1 / 100;
+  const rp = (s.px > 0 ? Math.hypot(s.px, s.py) : s.r2) / 100;
+  const Q = F * r * r / (K9 * q);
+  return { E: K9 * Q / (r * r) / 1e3, Q: Q * 1e6, EP: K9 * Q / (rp * rp) / 1e3 };
+}
+S["yazili-elektrostatik-deneme-yuku-alan"] = { parts: {
+  0: (s) => denemeAlan(s).E,
+  1: (s) => denemeAlan(s).Q,
+  2: (s) => denemeAlan(s).EP,
+} };
+
 module.exports = S;
