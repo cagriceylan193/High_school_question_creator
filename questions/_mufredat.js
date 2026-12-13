@@ -1041,4 +1041,6 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  // --- questions/fizik-kaldirma-aile37.js (iskelet) ---
+  "fiz9-kaldirma-tasiyici-hacim-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti
 });
