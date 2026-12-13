@@ -89,12 +89,25 @@
     else if (tur === "plat") s.add(f.circle(O[0], O[1], mx * k + 8, "obj"), f.circle(O[0], O[1], 3, "dot"));
     else if (tur === "anahtar") s.add(f.line(O[0], O[1], e[0], e[1], "ln thick"), f.circle(O[0], O[1], 10, "obj"), f.rect(e[0] - 4, e[1] - 4, 8, 8, "obj"));
     else s.add(f.line(O[0], O[1], e[0], e[1], "ln thick"), f.circle(O[0], O[1], v.d2 * k, "obj"), f.circle(O[0], O[1], 3, "dot"), f.circle(e[0], e[1], 4, "obj"));
-    const p1 = P(v.d1), p2 = P(v.d2), w1 = dir(v.th1, 1), w2 = dir(v.th2, -1);
+    let p1 = P(v.d1), p2 = P(v.d2), w1 = dir(v.th1, 1), w2 = dir(v.th2, -1);
+    if (tur === "plat") { // platform: iki çocuk ayrı yarıçaplarda; her kol (yarıçap) O'dan uygulama noktasına çizilir ve d₁/d₂ diye adlandırılır
+      const ph2 = phi + 160, u2 = [Math.cos(ph2 * D), -Math.sin(ph2 * D)];
+      p2 = [O[0] + u2[0] * v.d2 * k, O[1] + u2[1] * v.d2 * k];
+      w2 = [Math.cos((ph2 - v.th2) * D), -Math.sin((ph2 - v.th2) * D)];
+      const kolEt = (p, ad, sg) => { const m = [(O[0] + p[0]) / 2, (O[1] + p[1]) / 2], L = Math.hypot(p[0] - O[0], p[1] - O[1]), nn = [-(p[1] - O[1]) / L * sg, (p[0] - O[0]) / L * sg];
+        return f.line(O[0], O[1], p[0], p[1], "thin") + f.dot(p[0], p[1], 2.5) + f.text(m[0] + nn[0] * 11, m[1] + nn[1] * 11, ad, { cls: "mut", halo: true }); };
+      s.add(kolEt(p1, "d₁", -1), kolEt(p2, "d₂", 1));
+    }
     // F1: noktaya doğru gelen ok; F2: noktadan çıkan ok (uç = uygulama noktası)
-    s.add(f.arrow(...tip(p1, [-w1[0], -w1[1]]).concat(p1), "acc", 8), f.arrow(...tip(p2, [-w2[0], -w2[1]]).concat(p2), "acc", 8));
-    const lb1 = tip(p1, [-w1[0], -w1[1]]), lb2 = tip(p2, [-w2[0], -w2[1]]);
-    s.add(f.text(lb1[0], lb1[1] + (lb1[1] < p1[1] ? -9 : 9), "F₁ = " + nf(f, v.F1) + " N", { cls: "b", halo: true }), f.text(lb2[0], lb2[1] + (lb2[1] < p2[1] ? -9 : 9), "F₂ = " + nf(f, v.F2) + " N", { cls: "b", halo: true }));
-    s.add(f.dot(O[0], O[1], 3), f.text(O[0] - 10, O[1] + 14, "O", { halo: true }));
+    // platformda F₂ oku uygulama noktasından başlar (iç noktadaki ok O'ya ve d₂ koluna binmesin)
+    const lb1 = tip(p1, [-w1[0], -w1[1]]), lb2 = tur === "plat" ? tip(p2, w2) : tip(p2, [-w2[0], -w2[1]]);
+    s.add(f.arrow(...lb1.concat(p1), "acc", 8), tur === "plat" ? f.arrow(...p2.concat(lb2), "acc", 8) : f.arrow(...lb2.concat(p2), "acc", 8));
+    if (tur === "plat") { // etiket ok kuyruğunun dışında, platform çemberinin dışına (O'dan uzağa) itilir
+      const dis = (q) => { const L = Math.hypot(q[0] - O[0], q[1] - O[1]); return [q[0] + (q[0] - O[0]) / L * 14, q[1] + (q[1] - O[1]) / L * 14 + 4, q[0] >= O[0] ? "start" : "end"]; };
+      const a1 = dis(lb1), a2 = dis(lb2);
+      s.add(f.text(a1[0], a1[1], "F₁ = " + nf(f, v.F1) + " N", { cls: "b", halo: true, a: a1[2] }), f.text(a2[0], a2[1], "F₂ = " + nf(f, v.F2) + " N", { cls: "b", halo: true, a: a2[2] }));
+    } else s.add(f.text(lb1[0], lb1[1] + (lb1[1] < p1[1] ? -9 : 9), "F₁ = " + nf(f, v.F1) + " N", { cls: "b", halo: true }), f.text(lb2[0], lb2[1] + (lb2[1] < p2[1] ? -9 : 9), "F₂ = " + nf(f, v.F2) + " N", { cls: "b", halo: true }));
+    s.add(f.dot(O[0], O[1], 3), tur === "anahtar" ? f.text(O[0] - 18, O[1] + 20, "O", { halo: true }) : tur === "plat" ? f.text(O[0] + 2, O[1] + 17, "O", { halo: true }) : f.text(O[0] - 10, O[1] + 14, "O", { halo: true }));
     s.add(f.text(10, 12, "d₁ = " + nf(f, v.d1) + " cm,  d₂ = " + nf(f, v.d2) + " cm", { a: "start", cls: "mut", halo: true }), f.text(10, 28, "θ₁ = " + nf(f, v.th1) + "°,  θ₂ = " + nf(f, v.th2) + "°", { a: "start", cls: "mut", halo: true }));
     return s;
   }
