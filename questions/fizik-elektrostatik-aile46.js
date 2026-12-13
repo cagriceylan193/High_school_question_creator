@@ -84,9 +84,9 @@
   const FE = "0.01 * m * t";            // N (m gram, g = 10)
   const QQ = "if(mode == 0, " + FE + " * r ^ 2 / (90 * q2), if(mode == 1, r * sqrt(" + FE + " / 90), 1000 * " + FE + " / Ek))";
   function sarkFig(f, v, tur) {
-    const s = f.svg(340, tur === "levha2" ? 210 : 190), cx = tur === "levha" ? 170 : 130, y0 = 22, Lp = 100, th = Math.atan(v.t), bx = cx + Lp * Math.sin(th), by = y0 + Lp * Math.cos(th);
+    const s = f.svg(340, tur === "levha2" ? 210 : tur === "ikiz" ? 206 : 190), cx = tur === "levha" ? 170 : 130, y0 = 22, Lp = 100, th = Math.atan(v.t), bx = cx + Lp * Math.sin(th), by = y0 + Lp * Math.cos(th);
     s.add(f.line(cx - 36, y0, cx + 36, y0, "ln thick"), f.dashed(cx, y0, cx, by + 6), f.line(cx, y0, bx - 12 * Math.sin(th), by - 12 * Math.cos(th)));
-    s.add(tur === "ikiz" ? f.text(cx, by + 58, "tan θ = " + f.n(v.t, 2), { cls: "mut", halo: true }) : f.text(tur === "sabit" ? cx - 8 : cx, tur === "sabit" ? y0 + 34 : by + 34, "tan θ = " + f.n(v.t, 2), { a: tur === "sabit" ? "end" : "middle", cls: "mut", halo: true }));
+    s.add(tur === "ikiz" ? f.text(cx, by + 70, "tan θ = " + f.n(v.t, 2), { cls: "mut", halo: true }) : f.text(tur === "sabit" ? cx - 8 : cx, tur === "sabit" ? y0 + 34 : by + 34, "tan θ = " + f.n(v.t, 2), { a: tur === "sabit" ? "end" : "middle", cls: "mut", halo: true }));
     if (tur === "sabit") {
       const px = bx + (v.att ? 80 : -80), sgn = v.att ? -1 : 1;
       s.add(f.circle(bx, by, 12, "obj"), f.text(bx, by, "q", { cls: "b" }), f.yuk(px, by, sgn, { r: 14, yaziCls: "b" }), f.text(px, by + 26, "q_2 = " + sg(sgn) + f.n(v.q2, 0) + " μC", { halo: true }), f.dimH(Math.min(bx, px), Math.max(bx, px), by + 56, f.n(v.r, 0) + " cm", true, true));
