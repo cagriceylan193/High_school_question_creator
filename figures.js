@@ -1148,6 +1148,9 @@
   // Dron: gövde merkezi (x, y)
   const dron = (x, y, s) => rect(x - 10, y - 3, 20, 7, "obj", 2) + line(x - 10, y - 2, x - 10, y - 8) + line(x + 10, y - 2, x + 10, y - 8) +
     line(x - 17, y - 8, x - 3, y - 8) + line(x + 3, y - 8, x + 17, y - 8) + (s ? text(x, y - 20, s) : "");
+  // helikopter(x, y): yandan helikopter (gövde merkezi x, y; ≈ 52×22 px); balon(x, y): sıcak hava balonu (sepet merkezi x, y; ≈ 30×44 px) — K14 aile46
+  const helikopter = (x, y) => rect(x - 14, y - 7, 28, 14, "obj", 7) + line(x + 14, y - 2, x + 28, y - 6) + line(x + 28, y - 11, x + 28, y - 1) + line(x - 20, y - 12, x + 20, y - 12) + line(x, y - 12, x, y - 7) + line(x - 12, y + 10, x + 10, y + 10) + line(x - 8, y + 7, x - 8, y + 10) + line(x + 6, y + 7, x + 6, y + 10);
+  const balon = (x, y) => circle(x, y - 28, 14) + line(x - 12, y - 20, x - 4, y - 6, "thin") + line(x + 12, y - 20, x + 4, y - 6, "thin") + rect(x - 5, y - 6, 10, 7, "obj", 1);
   // Top / küre
   const top = (x, y, r = 8, s) => circle(x, y, r) + (s ? text(x, y - r - 10, s) : "");
   // Bayrak (direk dibi x, y)
@@ -1161,7 +1164,7 @@
   const kule = (x, yTop, yBot) => rect(x - 6, yTop + 10, 12, yBot - yTop - 10) + rect(x - 16, yTop, 32, 10);
 
   root.QB_FIG = {
-    insan, kosucu, tekne, su, dron, top, bayrak, ekran, bulut, kule,
+    insan, kosucu, tekne, su, dron, helikopter, balon, top, bayrak, ekran, bulut, kule,
     olcekIzgara, askiIpi, makara, yayCiz, duvar, tavan, yatayYay, duseyYay, sarkac, salincak, salinimGrafik,
     gezegen, uydu, yorunge, yorungeOdak, uzaklik, yuzeyYukseklik, kuvvetCifti,
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
@@ -1679,12 +1682,12 @@
   }
   // atisYorungesi(o): atış yörüngesi (parabol) + zemin; istenen noktalarda hız vektörü ve bileşenleri; menzil / yükseklik ölçüleri. Ölçekli: yörünge R (menzil) ve aci'dan çizilir.
   //   o: {x0, yb (zemin y), R (menzil px), aci (° ; 0 = yatay atış), h0 (başlangıç yüksekliği px; kule/uçurum), vek: [{t (0..1 yatay konum), tur: "v" | "bilesen" (v + vx + vy), et (v etiketi), etx, ety}],
-  //       K = 40 (vx oku px; vy oku eğimle orantılı), nokta: [{t, et}], olcuR (menzil etiketi), olcuH (başlangıçtan tepe noktasına yükseklik etiketi), olcuH0 (kule yüksekliği etiketi), adAci (açı etiketi), masa (true: kule yerine ayaklı masa çizer; varsayılan false)}
+  //       K = 40 (vx oku px; vy oku eğimle orantılı), nokta: [{t, et}], olcuR (menzil etiketi), olcuH (başlangıçtan tepe noktasına yükseklik etiketi), olcuH0 (kule yüksekliği etiketi), kule (false: kule/masa çizilmez; havada bırakılan cisim), adAci (açı etiketi), masa (true: kule yerine ayaklı masa çizer; varsayılan false)}
   function atisYorungesi(o) {
     const F = kendi(this), h0 = o.h0 || 0, ys = o.yb - h0, ta = Math.tan(((o.aci || 0) * Math.PI) / 180), c = h0 + o.R * ta, K = o.K || 40;
     const Y = (u) => ys - o.R * ta * u + c * u * u, X = (u) => o.x0 + o.R * u, S = (u) => (-o.R * ta + 2 * c * u) / o.R;
     let g = F.zemin("plain", o.x0 - 40, o.x0 + o.R + 40, o.yb);
-    if (h0 > 0) g += o.masa ? F.rect(o.x0 - 40, ys, 40, Math.min(5, h0 / 3), "obj") + F.line(o.x0 - 36, ys + Math.min(5, h0 / 3), o.x0 - 36, o.yb, "ln thick") + F.line(o.x0 - 4, ys + Math.min(5, h0 / 3), o.x0 - 4, o.yb, "ln thick") : F.rect(o.x0 - 34, ys, 34, h0, "obj");
+    if (h0 > 0 && o.kule !== false) g += o.masa ? F.rect(o.x0 - 40, ys, 40, Math.min(5, h0 / 3), "obj") + F.line(o.x0 - 36, ys + Math.min(5, h0 / 3), o.x0 - 36, o.yb, "ln thick") + F.line(o.x0 - 4, ys + Math.min(5, h0 / 3), o.x0 - 4, o.yb, "ln thick") : F.rect(o.x0 - 34, ys, 34, h0, "obj");
     const pts = []; for (let i = 0; i <= 80; i++) pts.push([X(i / 80), Y(i / 80)]);
     g += F.polyline(pts, "plot") + F.dot(o.x0, ys, 3.5);
     for (const n of o.nokta || []) g += F.dot(X(n.t), Y(n.t), 3.5) + (n.et ? F.text(X(n.t) + 9, Y(n.t) - 9, n.et, { a: "start", halo: true }) : "");

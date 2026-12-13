@@ -1212,4 +1212,7 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- aile46 ---
+  "yazili-atis-baslangic-durumu": 11,  // FİZ.11.1.3 atışlar (yatay, eğik, aşağı atış; yere çarpma)
+  "yazili-atis-hareketli-platform": 11,  // FİZ.11.1.3 atışlar (hareketli araçtan atış, yere göre gözlem)
 });
