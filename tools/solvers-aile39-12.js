@@ -101,34 +101,89 @@ S["fiz12-atom-lazer-foton-zor"] = (s) => {
   return s.Ep / ((1.79 - 0) * EV) / 1e18;
 };
 
+// ---- ortak: foton (SI) ----
+// Foton enerjisi E = h·c/λ; h·c = 1240 eV·nm = 1240·1,6·10⁻¹⁹ J · 10⁻⁹ m. Yük e = 1,6·10⁻¹⁹ C.
+const QE = 1.6e-19;
+const HCJ = 1240 * QE * 1e-9;
+const fotonJ = (lamNm) => HCJ / (lamNm * 1e-9);
+
+// ---- fiz12-modern-fotosel-akim-zor ----
+// Işık gücü / foton enerjisi = saniyedeki foton; verim × foton = elektron; elektron × e = akım (SI'da, sonra birime çevrilir).
 S["fiz12-modern-fotosel-akim-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) { const N = (s.P * 1e-6) / fotonJ(s.lam); return N * (s.eta / 100) * QE * 1e6; }      // µA
+  if (k === 2) { const n = (s.I * 1e-6) / QE, N = n / (s.eta / 100); return N * fotonJ(s.lam) * 1e6; } // µW
+  if (k === 3) { const fot = ((s.Pp * 1e-12) / fotonJ(s.lam)) * s.t * 1e-3; return fot * (s.eta / 100) * QE * 1e15; } // fC
+  if (k === 4) { const N = (s.P * 1e-6) / fotonJ(s.lam), n = (s.I * 1e-6) / QE; return (n / N) * 100; } // %
+  const Ps = s.P * 1e-3 * (s.fr / 100), N = Ps / fotonJ(s.lam);
+  return N * (s.eta / 100) * QE * 1e6; // µA
 };
 
+// ---- fiz12-modern-gunes-paneli-zor ----
+// Elektrik gücü = ışınım × alan × verim (W); enerji J cinsinden hesaplanıp birime çevrilir.
 S["fiz12-modern-gunes-paneli-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, eta = s.eta / 100, guc = (I, Am2) => I * Am2 * eta;
+  if (k === 1) return (guc(s.Ir, s.n * s.Ap) * s.t * 3600) / 3.6e6;   // kWh
+  if (k === 2) return (guc(s.Ir, s.A * 1e-4) / s.V) * 1000;           // mA
+  if (k === 3) return s.Pn / guc(s.Ir, 1);                             // m² (1 m²'nin gücüyle oran)
+  if (k === 4) { const EJ = guc(s.Ir, s.A) * s.tg * 3600; return EJ / s.PL / 3600; } // h
+  return (s.Eb * 3.6e6) / guc(s.Ir, s.A) / 3600;                       // h
 };
 
+// ---- fiz12-modern-led-bant-zor ----
+// Foton enerjisi ≈ bant aralığı (eV → J); foton sayısı = verim × I / e ya da P / E; λ = h·c / E.
 S["fiz12-modern-led-bant-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) { const N = ((s.eta / 100) * s.I * 1e-3) / QE; return N * s.Eg * QE * 1e3; }       // mW
+  if (k === 2) return s.Pt / fotonJ(s.lam) / 1e18;                                                // ×10¹⁸ /s
+  if (k === 3) { const Pl = s.N * 1e17 * s.Eg * QE, Pe = s.V * s.I * 1e-3; return (Pl / Pe) * 100; } // %
+  if (k === 4) { const N = ((s.eta / 100) * s.I * 1e-3) / QE, Ef = (s.P * 1e-3) / N; return (HCJ / Ef) * 1e9; } // nm
+  return ((s.Po * 1e-3 * s.t) / (s.Eg * QE)) / 1e17;                                            // ×10¹⁷
 };
+
+// ---- kütle çekim (aile39-12) ----
+// Çekim sabiti ayrı adla; ivme 1 kg'lık deneme cismine etkiyen kuvvetten, hız açısal hızdan, kütle v²·r/G'den bulunur.
+const GN = 6.67e-11;
+const kuvvet1kg = (M, R) => (GN * M * 1) / (R * R); // 1 kg'a etkiyen çekim kuvveti (N) = g sayıca
 
 S["fiz12-kutlecekim-yuzey-g-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) { const M = [3.30e23, 1.08e23, 1.35e23, 1.08e20][s.sw - 1], R = [2.44e6, 2.41e6, 2.57e6, 2.52e5][s.sw - 1]; return kuvvet1kg(M, R) / 1; }
+  if (k === 2) { // Dünya değerleri ölçekle: kütle ×m, uzaklık ×r ⇒ kuvvet ×m/r²
+    const m = [0.107, 0.815, 14.5, 17.1][s.sw - 1], r = [0.532, 0.950, 4.01, 3.88][s.sw - 1];
+    let g = 9.8; g *= m; g /= r; g /= r; return g;
+  }
+  if (k === 3) { const M = [9.38e20, 1.30e22, 1.66e22][s.sw - 1], R = [4.73e5, 1.19e6, 1.16e6][s.sw - 1]; return GN * M * s.m / (R * R); } // doğrudan G·M·m/R²
+  if (k === 4) { // g·R² = G·M ⇒ M; ×10²² kg
+    const g = [1.31, 1.80, 1.43, 0.78][s.sw - 1], R = [1.56e6, 1.82e6, 2.63e6, 1.35e6][s.sw - 1];
+    return (g * R * R) / GN / 1e22;
+  }
+  const gAy = kuvvet1kg(7.35e22, 1.74e6);
+  const vSon = Math.sqrt(2 * gAy * s.h);   // yere çarpma hızı
+  return s.h / (vSon / 2);                // düzgün hızlanmada ortalama hız = vSon/2
 };
 
 S["fiz12-kutlecekim-sabit-uydu-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, i = s.sw - 1;
+  if (k === 1) { const r = [42200, 20400, 160000][i], Th = [24, 24.6, 9.93][i]; const w = (2 * Math.PI) / (Th * 3600); return w * r; }
+  if (k === 2) { const r = [26600, 29600, 25500][i], v = [3.87, 3.67, 3.95][i]; const w = v / r; return (2 * Math.PI) / w / 3600; }
+  if (k === 3) { const h = [420, 540, 390][i], Tm = [92.7, 95.4, 92.2][i]; const w = (2 * Math.PI) / (Tm * 60); return w * (6370 + h); }
+  if (k === 4) { const v = [5.57, 8.48, 12.6][i], Td = [15.95, 4.52, 1.37][i]; const w = (2 * Math.PI) / (Td * 86400); return v / w / 1e5; }
+  const h = [30, 50, 100][i], v = [1.66, 1.65, 1.63][i]; const w = v / (1740 + h); return (2 * Math.PI) / w / 60;
 };
 
 S["fiz12-kutlecekim-kutle-olcumu-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, i = s.sw - 1;
+  const veri = {
+    1: [[3.84e8, 27.3 * 86400], [4.22e7, 86400], [6.79e6, 92.7 * 60], 1e24],
+    2: [[9.38e6, 7.65 * 3600], [2.35e7, 30.3 * 3600], 1e23],
+    3: [[4.22e8, 1.77 * 86400], [6.71e8, 3.55 * 86400], [1.07e9, 7.15 * 86400], 1e27],
+    4: [[4.73e5, 4.32 * 3600], [9.50e5, 12.3 * 3600], [2.95e6, 67.3 * 3600], 1e20],
+    5: [[1.50e11, 365 * 86400], [2.28e11, 687 * 86400], [1.08e11, 225 * 86400], 1e30],
+  }[k];
+  const [r, T] = veri[i], olcek = veri[veri.length - 1];
+  const v = (2 * Math.PI * r) / T;   // yörünge hızı
+  return (v * v * r) / GN / olcek;    // G·M/r = v² ⇒ M = v²·r/G
 };
 
 module.exports = S;
