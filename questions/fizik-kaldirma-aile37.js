@@ -7,6 +7,7 @@
   const T0 = QB.templates.length;
   const { X, FC } = QB.ORTAK;
   // sağda alt alta yazılar
+  const isI = (e, k = 0) => `abs((${e}) * ${Math.pow(10, k)} - round((${e}) * ${Math.pow(10, k)})) < 0.000001`;
   const yazilar = (s, f, x, y, arr, dy = 18) => arr.forEach((t, i) => s.add(f.text(x, y + i * dy, t, { a: "start", halo: true })));
 
   // ---------- 1) fiz9-kaldirma-tasiyici-hacim-ters-orta: yükü dengede (askıda) tutan taşıyıcının hacmi ----------
@@ -112,6 +113,105 @@
         steps: X((w) => [
           w("Askıda: toplam kaldırma kuvveti = toplam ağırlık ⇒ 1·(V<sub>ş</sub> + {Vk}) = 0,2·V<sub>ş</sub> + {mk} (gram cinsinden).", "Hovering: total buoyant force = total weight ⇒ 1·(V<sub>f</sub> + {Vk}) = 0.2·V<sub>f</sub> + {mk} (in grams).", "Schweben: gesamter Auftrieb = gesamte Gewichtskraft ⇒ 1·(V<sub>S</sub> + {Vk}) = 0,2·V<sub>S</sub> + {mk} (in Gramm)."),
           w("0,8·V<sub>ş</sub> = {mk} − {Vk} = {=mk-Vk:0} ⇒ V<sub>ş</sub> = {=mk-Vk:0} / 0,8 = {=(mk-Vk)/0.8:2} cm³.", "0.8·V<sub>f</sub> = {mk} − {Vk} = {=mk-Vk:0} ⇒ V<sub>f</sub> = {=mk-Vk:0} / 0.8 = {=(mk-Vk)/0.8:2} cm³.", "0,8·V<sub>S</sub> = {mk} − {Vk} = {=mk-Vk:0} ⇒ V<sub>S</sub> = {=mk-Vk:0} / 0,8 = {=(mk-Vk)/0.8:2} cm³.")]),
+      },
+    ],
+  });
+
+  // ---------- 2) fiz9-kaldirma-batik-derinlik-ters-orta: kaldırma kuvvetinden / dengeden batma derinliği (aile31 kolayının tersi) ----------
+  QB.add({
+    id: "fiz9-kaldirma-batik-derinlik-ters-orta", subject: "fizik", topic: "kaldirma", grade: 9, level: 2,
+    aile: "kaldirma-kismi-batma", outcome: "FİZ.9.3.6", beceri: ["KB2.10"], celdiriciIsaret: true,
+    unit: "cm", decimals: 1,
+    scenarios: [
+      { // k1 dinamometreye asılı metal silindir kısmen suda: okuma farkından derinlik
+        vars: { A: { values: [20, 25, 40, 50] }, h: { values: [3, 4, 5, 6, 8] }, G: { values: [6, 8, 10] }, G2: "G - 0.01 * A * h" },
+        answer: "100 * (G - G2) / A", distractors: ["100 * G / A", "1000 * (G - G2) / A", "100 * G2 / A", "10 * (G - G2) / A"],
+        figure: (v, f) => {
+          const s = f.svg(340, 230), cx = 100, k = 6, H = 12 * k, ow = 18 + 0.9 * v.A, surf = 150, top = surf - (H - v.h * k);
+          s.add(f.kapSivi(30, 110, 150, 110, 70, { kind: "akvaryum" }), f.dinamometre(cx, 4, "G_2 = " + f.n(v.G2) + " N", { uz: top - 64 }));
+          s.add(f.rect(cx - ow / 2, top, ow, H, "obj", 2), f.dimV(cx + ow / 2 + 10, surf, surf + v.h * k, "", false, true), f.text(cx + ow / 2 + 18, Math.max(surf + v.h * k / 2, surf + 12), "h = ?", { a: "start", cls: "mut", halo: true }));
+          yazilar(s, f, 196, 108, [FC(f, "havada: G = ", "in air: G = ", "in Luft: G = ") + f.n(v.G) + " N", "A = " + f.n(v.A) + " cm²", FC(f, "su: 1000 kg/m³", "water: 1000 kg/m³", "Wasser: 1000 kg/m³")]);
+          return s;
+        },
+        text: X((w) => w("Taban alanı {A} cm² ve yüksekliği 12 cm olan metal bir silindir bir dinamometreye dik olarak asıldığında dinamometre havada {G} N gösteriyor. Silindir suya yavaşça indirilip bir kısmı suya batınca dinamometre {G2} N gösteriyor. Silindirin suya batan kısmının yüksekliği h kaç cm'dir? (Suyun özkütlesi 1000 kg/m³, g = 10 N/kg)",
+          "A metal cylinder with a base area of {A} cm² and a height of 12 cm hangs upright from a spring scale, which reads {G} N in air. The cylinder is lowered slowly into water until part of it is submerged; the scale then reads {G2} N. What is the height h of the submerged part, in cm? (Density of water 1000 kg/m³, g = 10 N/kg)",
+          "Ein Metallzylinder mit {A} cm² Grundfläche und 12 cm Höhe hängt aufrecht an einem Federkraftmesser, der in Luft {G} N anzeigt. Der Zylinder wird langsam ins Wasser gesenkt, bis ein Teil eingetaucht ist; der Kraftmesser zeigt dann {G2} N. Wie hoch ist der eingetauchte Teil h in cm? (Dichte von Wasser 1000 kg/m³, g = 10 N/kg)")),
+        steps: X((w) => [
+          w("Dinamometredeki azalma kaldırma kuvvetidir: F<sub>k</sub> = {G} − {G2} = {=G-G2:2} N.", "The drop in the scale reading is the buoyant force: F<sub>b</sub> = {G} − {G2} = {=G-G2:2} N.", "Die Abnahme der Anzeige ist der Auftrieb: F<sub>A</sub> = {G} − {G2} = {=G-G2:2} N."),
+          w("F<sub>k</sub> = ρ·g·A·h ⇒ h = {=G-G2:2} / (1000 · 10 · {=A/10000:4}) = {=(G-G2)/(A/10):3} m = {=100*(G-G2)/A:1} cm.", "F<sub>b</sub> = ρ·g·A·h ⇒ h = {=G-G2:2} / (1000 · 10 · {=A/10000:4}) = {=(G-G2)/(A/10):3} m = {=100*(G-G2)/A:1} cm.", "F<sub>A</sub> = ρ·g·A·h ⇒ h = {=G-G2:2} / (1000 · 10 · {=A/10000:4}) = {=(G-G2)/(A/10):3} m = {=100*(G-G2)/A:1} cm.")]),
+      },
+      { // k2 suda dik yüzen tahta kütük: ağırlıktan batma derinliği
+        vars: { m: { values: [500, 600, 700, 800, 900] }, A: { values: [50, 60, 100] } },
+        where: ["m / A >= 5", "m / A <= 15", "abs(m / A - 10) > 0.5", isI("m / A", 1)],
+        answer: "m / A", distractors: ["m / (10 * A)", "10 * m / A", "20 - m / A", "m / (0.8 * A)"],
+        figure: (v, f) => {
+          const s = f.svg(360, 200), k = 6, H = 20 * k, cx = 100, ow = 30 + 0.5 * v.A, surf = 140, hb = (v.m / v.A) * k, top = surf - (H - hb);
+          s.add(f.kapSivi(24, top - 6, 226, 196 - (top - 6), 196 - surf, { kind: "akvaryum" }));
+          s.add(f.cisimSekli(cx, top + H / 2, ow, H, "tahta"), f.dimV(cx + ow / 2 + 12, top, top + H, "H = 20 cm", false, true));
+          yazilar(s, f, 264, 30, ["m = " + f.n(v.m) + " g", "A = " + f.n(v.A) + " cm²", FC(f, "su: 1 g/cm³", "water: 1 g/cm³", "Wasser: 1 g/cm³")]);
+          return s;
+        },
+        text: X((w) => w("Kütlesi {m} g, taban alanı {A} cm² ve boyu H = 20 cm olan düzgün silindir biçimli bir tahta kütük, suyun içinde dik olarak yüzüyor. Kütüğün suya batan kısmının yüksekliği kaç cm'dir? (Suyun özkütlesi 1 g/cm³)",
+          "A uniform cylindrical wooden log of mass {m} g, base area {A} cm² and length H = 20 cm floats upright in water. How deep, in cm, is the submerged part of the log? (Density of water 1 g/cm³)",
+          "Ein homogener zylindrischer Holzstamm der Masse {m} g mit {A} cm² Grundfläche und der Länge H = 20 cm schwimmt aufrecht im Wasser. Wie tief, in cm, ist der eingetauchte Teil des Stamms? (Dichte von Wasser 1 g/cm³)")),
+        steps: X((w) => [
+          w("Yüzen kütükte kaldırma kuvveti ağırlığa eşittir: yer değiştiren suyun kütlesi {m} g, hacmi {m} cm³.", "For the floating log the buoyant force equals the weight: the displaced water has a mass of {m} g, i.e. a volume of {m} cm³.", "Beim schwimmenden Stamm ist der Auftrieb gleich der Gewichtskraft: das verdrängte Wasser hat die Masse {m} g, also das Volumen {m} cm³."),
+          w("Batık hacim A·h = {m} cm³ ⇒ h = {m} / {A} = {=m/A:1} cm.", "Submerged volume A·h = {m} cm³ ⇒ h = {m} / {A} = {=m/A:1} cm.", "Eingetauchtes Volumen A·h = {m} cm³ ⇒ h = {m} / {A} = {=m/A:1} cm.")]),
+      },
+      { // k3 kum doldurulmuş deney tüpü yağda dik yüzüyor
+        vars: { m: { values: [12, 16, 20, 24] }, A: { values: [2, 2.5] } },
+        answer: "m / (0.8 * A)", distractors: ["m / A", "0.8 * m / A", "m / (8 * A)", "18 - m / (0.8 * A)"],
+        figure: (v, f) => {
+          const s = f.svg(340, 210), k = 6, L = 18 * k, tw = 10 + 4 * v.A, cx = 110, surf = 118, hb = v.m / (0.8 * v.A) * k, top = surf - (L - hb);
+          s.add(f.kapSivi(50, 70, 150, 130, 82, { kind: "beher", cls: "liq2" }));
+          s.add(f.kapSivi(cx - tw / 2, top, tw, L, 34, { kind: "tup", cls: "liq3" }), f.dimV(cx + tw / 2 + 10, top, top + L, "18 cm", false, true));
+          yazilar(s, f, 212, 30, [FC(f, "tüp + kum: ", "tube + sand: ", "Glas + Sand: ") + f.n(v.m) + " g", "A = " + f.n(v.A) + " cm²", FC(f, "yağ: 0,8 g/cm³", "oil: 0.8 g/cm³", "Öl: 0,8 g/cm³")]);
+          return s;
+        },
+        text: X((w) => w("Boyu 18 cm, kesit alanı {A} cm² olan bir deney tüpünün dibine biraz kum konuyor; tüp ile kumun toplam kütlesi {m} g'dır. Tüp, özkütlesi 0,8 g/cm³ olan bir yağın içinde dik olarak yüzüyor. Tüpün yağa batan kısmının boyu kaç cm'dir? (Tüpün dibindeki eğriliği önemsemeyin.)",
+          "Some sand is put into the bottom of a test tube that is 18 cm long and has a cross-sectional area of {A} cm²; the tube and sand have a total mass of {m} g. The tube floats upright in oil of density 0.8 g/cm³. How long, in cm, is the part of the tube under the oil surface? (Neglect the rounded bottom of the tube.)",
+          "In ein 18 cm langes Reagenzglas mit {A} cm² Querschnitt wird etwas Sand gefüllt; Glas und Sand haben zusammen die Masse {m} g. Das Glas schwimmt aufrecht in Öl der Dichte 0,8 g/cm³. Wie lang, in cm, ist der Teil des Glases unter der Öloberfläche? (Den gerundeten Boden vernachlässigen.)")),
+        steps: X((w) => [
+          w("Yüzen tüpte yer değiştiren yağın kütlesi tüp ile kumun kütlesine eşittir: {m} g; hacmi {m} / 0,8 = {=m/0.8:1} cm³.", "For the floating tube the displaced oil has the same mass as the tube and sand: {m} g; its volume is {m} / 0.8 = {=m/0.8:1} cm³.", "Beim schwimmenden Glas hat das verdrängte Öl dieselbe Masse wie Glas und Sand: {m} g; sein Volumen ist {m} / 0,8 = {=m/0.8:1} cm³."),
+          w("A·h = {=m/0.8:1} cm³ ⇒ h = {=m/0.8:1} / {A} = {=m/(0.8*A):1} cm.", "A·h = {=m/0.8:1} cm³ ⇒ h = {=m/0.8:1} / {A} = {=m/(0.8*A):1} cm.", "A·h = {=m/0.8:1} cm³ ⇒ h = {=m/0.8:1} / {A} = {=m/(0.8*A):1} cm.")]),
+      },
+      { // k4 köpük levha üzerinde duran çocuk: gölde batma derinliği
+        vars: { M: { values: [30, 40, 50] }, mb: { values: [2, 4, 5] }, A: { values: [1, 1.5, 2] } },
+        where: [isI("(M + mb) / (10 * A)", 1)],
+        answer: "(M + mb) / (10 * A)", distractors: ["M / (10 * A)", "(M + mb) / A", "(M + mb) / (100 * A)", "10 - (M + mb) / (10 * A)"],
+        figure: (v, f) => {
+          const s = f.svg(340, 200), k = 6, T = 10 * k, bw = 90 * Math.sqrt(v.A), cx = 140, surf = 140, d = (v.M + v.mb) / (10 * v.A) * k, top = surf + d - T;
+          s.add(f.rect(10, surf, 320, 56, "liq"), f.line(10, surf, 330, surf, "liq-edge"));
+          s.add(f.rect(cx - bw / 2, top, bw, T, "obj", 2), f.kisi(cx, top, 64), f.dimV(cx + bw / 2 + 12, top, top + T, "10 cm", false, true));
+          yazilar(s, f, 220, 30, [FC(f, "çocuk: ", "child: ", "Kind: ") + f.n(v.M) + " kg", FC(f, "levha: ", "board: ", "Platte: ") + f.n(v.mb) + " kg", "A = " + f.n(v.A) + " m²"]);
+          s.add(f.text(320, 186, FC(f, "göl: 1000 kg/m³", "lake: 1000 kg/m³", "See: 1000 kg/m³"), { a: "end", cls: "mut", halo: true }));
+          return s;
+        },
+        text: X((w) => w("Taban alanı A = {A} m², kalınlığı 10 cm ve kütlesi {mb} kg olan düz bir köpük levha gölde yüzüyor. Kütlesi {M} kg olan bir çocuk levhanın ortasına çıkınca levha yatay kalarak dengeye geliyor. Levhanın suya batan kısmının kalınlığı kaç cm'dir? (Suyun özkütlesi 1000 kg/m³)",
+          "A flat foam board with a base area of A = {A} m², a thickness of 10 cm and a mass of {mb} kg floats on a lake. A child of mass {M} kg steps onto the middle of the board, which stays horizontal and comes to rest. How deep, in cm, is the board sunk into the water? (Density of water 1000 kg/m³)",
+          "Eine flache Schaumstoffplatte mit A = {A} m² Grundfläche, 10 cm Dicke und der Masse {mb} kg schwimmt auf einem See. Ein Kind der Masse {M} kg stellt sich in die Mitte der Platte, die waagerecht bleibt und zur Ruhe kommt. Wie tief, in cm, taucht die Platte ein? (Dichte von Wasser 1000 kg/m³)")),
+        steps: X((w) => [
+          w("Kaldırma kuvveti çocuk ile levhanın toplam ağırlığına eşittir: ({M} + {mb})·10 = {=10*(M+mb):0} N.", "The buoyant force equals the total weight of child and board: ({M} + {mb})·10 = {=10*(M+mb):0} N.", "Der Auftrieb ist gleich der Gesamtgewichtskraft von Kind und Platte: ({M} + {mb})·10 = {=10*(M+mb):0} N."),
+          w("1000 · 10 · {A} · d = {=10*(M+mb):0} ⇒ d = {=(M+mb)/(1000*A):4} m = {=(M+mb)/(10*A):1} cm.", "1000 · 10 · {A} · d = {=10*(M+mb):0} ⇒ d = {=(M+mb)/(1000*A):4} m = {=(M+mb)/(10*A):1} cm.", "1000 · 10 · {A} · d = {=10*(M+mb):0} ⇒ d = {=(M+mb)/(1000*A):4} m = {=(M+mb)/(10*A):1} cm.")]),
+      },
+      { // k5 standa asılı silindir terazideki su kabına kısmen daldırılıyor: terazi artışından derinlik
+        vars: { M0: { values: [600, 750, 800] }, dm: { values: [30, 40, 60, 90] }, A: { values: [10, 15, 20] }, M1: "M0 + dm" },
+        where: ["dm / A >= 2", isI("dm / A", 1)],
+        answer: "(M1 - M0) / A", distractors: ["M1 / A", "(M1 - M0) / (10 * A)", "10 * (M1 - M0) / A", "2 * (M1 - M0) / A"],
+        figure: (v, f) => {
+          const s = f.svg(340, 230), k = 7, ow = 10 + 1.4 * v.A, cx = 135, surf = 120, hb = v.dm / v.A * k, H = 70, top = surf + hb - H;
+          s.add(f.line(30, 196, 30, 12, "ln thick"), f.line(30, 14, cx, 14, "ln thick"), f.line(cx, 14, cx, top));
+          s.add(f.kapSivi(70, 86, 140, 98, 64, { kind: "beher" }), f.rect(cx - ow / 2, top, ow, H, "obj", 2), f.terazi(70, 184, 140, f.n(v.M1) + " g"));
+          s.add(f.dimV(cx + ow / 2 + 10, surf, surf + hb, "", false, true), f.text(cx + ow / 2 + 18, Math.max(surf + hb / 2, surf + 12), "h = ?", { a: "start", cls: "mut", halo: true }));
+          yazilar(s, f, 238, 40, [FC(f, "önce: ", "before: ", "vorher: ") + f.n(v.M0) + " g", "A = " + f.n(v.A) + " cm²", FC(f, "su: 1 g/cm³", "water: 1 g/cm³", "Wasser: 1 g/cm³")]);
+          return s;
+        },
+        text: X((w) => w("Terazinin üzerindeki su dolu bir beher {M0} g gösteriyor. Taban alanı {A} cm² olan metal bir silindir, bir standa iple dik asılı hâlde behere indiriliyor ve kaba değmeden bir kısmı suya batınca terazi {M1} g göstermeye başlıyor (su taşmıyor). Silindirin suya batan kısmının yüksekliği h kaç cm'dir? (Suyun özkütlesi 1 g/cm³)",
+          "A beaker of water on a balance reads {M0} g. A metal cylinder with a base area of {A} cm², hanging upright on a string from a stand, is lowered into the beaker; when part of it is under water (without touching the beaker) the balance reads {M1} g (no water spills). What is the height h of the submerged part, in cm? (Density of water 1 g/cm³)",
+          "Ein Becherglas mit Wasser auf einer Waage zeigt {M0} g. Ein Metallzylinder mit {A} cm² Grundfläche hängt aufrecht an einer Schnur an einem Stativ und wird in das Becherglas gesenkt; wenn ein Teil eingetaucht ist (ohne das Glas zu berühren), zeigt die Waage {M1} g (kein Wasser läuft über). Wie hoch ist der eingetauchte Teil h in cm? (Dichte von Wasser 1 g/cm³)")),
+        steps: X((w) => [
+          w("Su silindiri F<sub>k</sub> ile yukarı iter; silindir de suyu (dolayısıyla teraziyi) aynı büyüklükte kuvvetle aşağı iter. Terazideki artış {=M1-M0:0} g, F<sub>k</sub>'nın {=M1-M0:0} g'lık suyun ağırlığına eşit olduğunu gösterir.", "The water pushes the cylinder up with F<sub>b</sub>; the cylinder pushes the water (and so the balance) down with an equal force. The increase of {=M1-M0:0} g shows that F<sub>b</sub> equals the weight of {=M1-M0:0} g of water.", "Das Wasser drückt den Zylinder mit F<sub>A</sub> nach oben; der Zylinder drückt das Wasser (und damit die Waage) gleich stark nach unten. Die Zunahme um {=M1-M0:0} g zeigt, dass F<sub>A</sub> gleich der Gewichtskraft von {=M1-M0:0} g Wasser ist."),
+          w("Batık hacim {=M1-M0:0} cm³ = A·h ⇒ h = {=M1-M0:0} / {A} = {=(M1-M0)/A:1} cm.", "Submerged volume {=M1-M0:0} cm³ = A·h ⇒ h = {=M1-M0:0} / {A} = {=(M1-M0)/A:1} cm.", "Eingetauchtes Volumen {=M1-M0:0} cm³ = A·h ⇒ h = {=M1-M0:0} / {A} = {=(M1-M0)/A:1} cm.")]),
       },
     ],
   });

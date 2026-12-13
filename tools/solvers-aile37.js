@@ -39,4 +39,15 @@ S["fiz11-vektor-iki-hareketli-uzaklik-zor"] = (s) => {
   return NaN;
 };
 
+S["fiz9-kaldirma-batik-derinlik-ters-orta"] = (s) => {
+  const k = s.kurgu, cm = 0.01;
+  // batma derinliği h (m) için yukarı net kuvvet; kök = denge
+  if (k === 1) { const A = s.A * 1e-4; return kok((h) => 1000 * g * A * h + s.G2 - s.G, 0, 1) / cm; }
+  if (k === 2) { const A = s.A * 1e-4; return kok((h) => 1000 * g * A * h - s.m / 1000 * g, 0, 1) / cm; }
+  if (k === 3) { const A = s.A * 1e-4; return kok((h) => 800 * g * A * h - s.m / 1000 * g, 0, 1) / cm; }
+  if (k === 4) return kok((h) => 1000 * g * s.A * h - (s.M + s.mb) * g, 0, 1) / cm;
+  const A = s.A * 1e-4, artis = (s.M1 - s.M0) / 1000 * g;              // terazideki artış = suya uygulanan tepki
+  return kok((h) => 1000 * g * A * h - artis, 0, 1) / cm;
+};
+
 module.exports = S;
