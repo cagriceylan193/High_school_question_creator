@@ -976,6 +976,71 @@ QB.curriculum({
   "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  // --- aile28 (#40) ---
+  "fiz11-enerji-durma-mesafesi-acik": 12,  // FİZ.12.2.4 sürtünme kuvvetinin işi (iş–enerji)
+  "fiz11-enerji-sarkac-ip-acik": 12,  // FİZ.12.2.5 mekanik enerjinin korunumu
+  "fiz11-momentum-geri-tepme-acik": 12,  // FİZ.12.1.4 momentumun korunumu (ayrılma)
+  "fiz11-momentum-sekme-itme-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi
+  "fiz11-tork-iki-destek-kiris-acik": 12,  // FİZ.12.1.2 dengedeki cisim (iki destek, tork + kuvvet dengesi)
+  "fiz11-tork-acili-kuvvet-acik": 12,  // FİZ.12.1.1 tork (τ = F·d·sin θ)
+  "fiz11-vektor-yagmur-bagil-acik": 0,  // bağıl hareket programda yok (AYT); vektör farkı
+  "fiz11-vektor-iki-halat-bileske-acik": 9,  // FİZ.9.2.4 vektörlerin toplanması
+  "fiz11-manyetizma-tel-kuvvet-acik": 11,  // FİZ.11.2.8 akım geçen tele etki eden kuvvet
+  "fiz11-manyetizma-trafo-verim-acik": 11,  // FİZ.11.2.13 transformatör
+  "fiz11-elektrostatik-levha-alan-acik": 11,  // FİZ.11.2.2 elektrik alan (levhalar arası düzgün alan)
+  "fiz11-elektrostatik-sigac-enerji-acik": 0,  // sığaç programda yok (AYT)
+  // --- aile29 (#44) ---
+  "fiz9-hareket-hareketli-yanki-zor": 10,       // FİZ.10.1.1 düzgün doğrusal hareket (ses ve kaynak)
+  "fiz9-hareket-yuruyen-bant-zor": 9,           // FİZ.9.2.3 aynı doğrultudaki vektörler (hızların toplanması)
+  "fiz9-hareket-ikinci-karsilasma-zor": 10,     // FİZ.10.1.1 düzgün doğrusal hareket, karşılaşma
+  "fiz11-hareket-hareketli-birakma-zor": 11,    // FİZ.11.1.1 / 11.1.2 serbest düşme, düşey atış
+  "fiz11-hareket-ardisik-katman-zor": 10,       // FİZ.10.1.3 sabit ivmeli hareket
+  "fiz11-hareket-fren-takip-zor": 10,           // FİZ.10.1.3 sabit ivmeli hareket, durma mesafesi
+  "fiz10-elektrostatik-ici-bos-kure-zor": 0,    // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-yaricap-cikarim-zor": 0, // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-yuk-yogunlugu-zor": 0,   // elektriklenme Maarif programında yok (TYT)
+  "fiz10-kaldirma-buz-erime-zor": 9,            // FİZ.9.3.5 yer değiştiren sıvı hacmi ve kaptaki seviye
+  "fiz10-kaldirma-hidrometre-zor": 9,           // FİZ.9.3.6 yüzme koşulu, yüzen cisimde batan hacim
+  "fiz10-kaldirma-terazi-daldirma-zor": 9,      // FİZ.9.3.5 kaldırma kuvveti ve terazi okuması
+  // --- aile30 ---
+  "yazili-hareket-parcali-yolda-ortalama-surat": 9,    // FİZ.9.2.6
+  "yazili-hareket-karsilasma-yetisme-iki-hareketli": 10, // FİZ.10.1.1 (sınıf alanı 9)
+  "yazili-kuvvet-yay-sabiti-uzama": 0,                   // yay kuvveti (Hooke) Maarif programında yok
+  "yazili-kuvvet-agirlik-gok-cismi-kaldirma": 0,         // gök cisimlerinde ağırlık: Maarif programında yok
+  "yazili-vektor-dik-hizlar-bileske-gecis": 9,           // FİZ.9.2.4 vektörlerin toplanması (dik bileşke)
+  "yazili-vektor-egik-kuvvet-bilesen-tepki": 9,          // FİZ.9.2.4 bileşenlerine ayırma
+  "yazili-manyetizma-tel-kuvvet-ivme": 11,               // FİZ.11.2.8 manyetik alanda akım taşıyan tele etki eden kuvvet (sınıf alanı 10)
+  "yazili-manyetizma-iki-tel-bileske-alan": 11,          // FİZ.11.2.5 akım taşıyan düz telin manyetik alanı (sınıf alanı 10)
+  "yazili-optik-duzlem-ayna-goruntu-hiz-boy": 11,        // FİZ.11.3.2 düzlem aynalar (sınıf alanı 10)
+  "yazili-optik-kirilma-gorunur-derinlik-isik-dairesi": 11, // FİZ.11.3.5 / 11.3.6 ışığın kırılması, görünür derinlik (sınıf alanı 10)
+  "yazili-ealan-iki-yuk-bileske-nokta": 11,              // FİZ.11.2.2 elektriksel alan
+  "yazili-ealan-yuklu-parcacik-ivme-hiz": 11,            // FİZ.11.2.2 elektriksel alan, yüklü parçacığa etki eden kuvvet
+  // --- aile32 ---
+  "fiz11-tork-tasma-tahta-orta": 12,  // FİZ.12.1.2 denge, kütle merkezi
+  "fiz11-tork-tasma-tahta-zor": 12,  // FİZ.12.1.2 denge, kütle merkezi
+  "fiz11-tork-kaldirac-turu-orta": 12,  // FİZ.12.1.2 denge, kaldıraç
+  "fiz11-tork-kaldirac-zinciri-zor": 12,  // FİZ.12.1.2 denge, kaldıraç
+  "fiz11-tork-cikrik-orta": 12,  // FİZ.12.1.1 torkun modeli
+  "fiz11-tork-cikrik-zor": 12,  // FİZ.12.1.1 torkun modeli
+  "fiz10-enerji-kazik-cakma-zor": 10,  // FİZ.10.2.4 mekanik enerji
+  "fiz10-enerji-su-pompasi-zor": 10,  // FİZ.10.2.2 iş, enerji, güç
+  "fiz10-enerji-ziplayan-top-zor": 10,  // FİZ.10.2.4 mekanik enerji
+  "fiz11-enerji-looping-orta": 11,  // FİZ.10.2.4 + FİZ.11.1.10 enerji korunumu ve çembersel hareket
+  "fiz11-enerji-yokus-guc-orta": 10,  // FİZ.10.2.2 iş, enerji ve güç
+  "fiz11-enerji-akiskan-turbin-orta": 10,  // FİZ.10.2.2 iş, enerji ve güç
+  // --- aile31 ---
+  "fiz9-basinc-birimler-donusum-kolay": 9,  // FİZ.9.3.1 Basınç birimleri
+  "fiz9-basinc-katlari-oran-kolay": 9,  // FİZ.9.3.2 Basınç
+  "fiz9-basinc-lastik-yuk-kolay": 9,  // FİZ.9.3.2 Basınç
+  "fiz9-kaldirma-batar-yuzer-karar-kolay": 9,  // FİZ.9.3.6 Kaldırma kuvveti
+  "fiz9-kaldirma-kismi-batma-kuvvet-kolay": 9,  // FİZ.9.3.6 Kaldırma kuvveti
+  "fiz9-kaldirma-ek-yuk-tam-batma-kolay": 9,  // FİZ.9.3.6 Kaldırma kuvveti
+  "fiz10-optik-isik-sure-mesafe-kolay": 11,  // FİZ.11.3.5 Işığın hızı
+  "fiz10-optik-golge-nokta-kaynak-kolay": 11,  // FİZ.11.3.1 Gölge
+  "fiz10-optik-mercek-guc-diyoptri-kolay": 11,  // FİZ.11.3.9 Mercek gücü
+  "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   // --- aile35 ---
   "fiz11-hareket-dusey-gecis-orta": 11,  // FİZ.11.1.1 serbest düşme / düşey atış (aynı seviyeden iki geçiş)
   "fiz11-hareket-ardisik-aralik-orta": 10,  // FİZ.10.1.3 sabit ivmeli hareket (art arda eşit sürelerde yol)
