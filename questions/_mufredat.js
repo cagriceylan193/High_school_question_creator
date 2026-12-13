@@ -1050,10 +1050,11 @@ QB.curriculum({
   "fiz10-basinc-ince-sutun-kuvvet-zor": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve yüzeye kuvvet; FİZ.9.3.3 (sınıf alanı 10)
   "fiz10-basinc-gaz-basinc-iletimi-zor": 9,  // FİZ.9.3.4 açık hava basıncı, kapalı gazın basıncı ve yüzeye kuvvet (sınıf alanı 10)
   // --- questions/fizik-optik-aile41.js (iskelet) ---
-  "fiz10-optik-kirilma-yatay-kayma-zor": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz10-optik-gorunur-derinlik-iki-adim-zor": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz10-optik-iki-mercek-sistemi-zor": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-optik-kirilma-yatay-kayma-zor": 11,  // FİZ.11.3.5 ışığın kırılması (Snell) + geometri (sınıf alanı 10, aile41)
+  "fiz10-optik-gorunur-derinlik-iki-adim-zor": 11,  // FİZ.11.3.6 görünür derinlik, katmanlar / ayna (sınıf alanı 10, aile41)
+  "fiz10-optik-iki-mercek-sistemi-zor": 11,  // FİZ.11.3.10 / 11.3.9 mercek sistemleri, mercek gücü (sınıf alanı 10, aile41)
   // --- questions/fizik-madde-aile41.js (iskelet) ---
   "fiz9-madde-oyuk-cisim-zor": 0,  // Oyuk cisimde boşluk hacmi ve doldurma (özkütle): Maarif fizik programında yok (TYT)
   "fiz9-madde-kaplama-zor": 0,  // Kaplama: ince katman hacmi ve özkütle; Maarif fizik programında yok (TYT)
+  "fiz9-madde-bicim-degisimi-zor": 0,  // Biçim değişiminde kütle/hacim korunumu (tel, folyo, döküm, donma); Maarif fizik programında yok (TYT)
 });

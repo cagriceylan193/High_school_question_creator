@@ -292,4 +292,152 @@
       ],
     });
   }
+
+  // ---------- fiz9-madde-bicim-degisimi-zor ----------
+  { // önce kütleden (özkütle ile) hacim, sonra biçim değişse de hacim korunur → yeni boyut ya da adet
+    const { X, FC } = QB.ORTAK;
+    QB.add({
+      id: "fiz9-madde-bicim-degisimi-zor", subject: "fizik", topic: "madde", grade: 9, level: 3,
+      aile: "madde-hacim-korunumu",
+      celdiriciIsaret: true,
+      unit: "m",
+      scenarios: [
+        { // k1 bakır külçe → tel çekme: V = M/d, L = V / (π r²)
+          vars: {
+            i: { values: [1, 2, 3] }, D: { values: [1, 2] },
+            V: "100 * i", M: "8.9 * V / 1000", L: "V / (3 * (D / 20) * (D / 20)) / 100",
+            d1: "L / 4", d2: "3 * L", d3: "L / 100", d4: "L * 100",
+          },
+          where: [...FARK("10 * L", "10 * d1", "10 * d2", "10 * d3", "10 * d4")],
+          answer: "L", decimals: 1,
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(380, 180), e = 16 * Math.cbrt(v.V), x = 30, yb = 130;
+            s.add(f.prizma(x, yb, e * 1.6, e * 0.6, { dz: e * 0.4, cls: "wire" }),
+              f.text(x + e * 0.8, yb + 18, "M = " + f.n(v.M) + " kg", { size: 11, halo: true }),
+              f.arrow(x + e * 2.1 + 10, 100, x + e * 2.1 + 60, 100),
+              f.circle(290, 96, 44, "ln"), f.circle(290, 96, 38, "ln"), f.circle(290, 96, 32, "ln"), f.circle(290, 96, 26, "ln"),
+              f.text(290, 160, FC(f, "tel, D = ", "wire, D = ", "Draht, D = ") + f.n(v.D) + " mm", { size: 11, halo: true }),
+              f.text(10, 18, FC(f, "bakır: 8,9 g/cm³", "copper: 8.9 g/cm³", "Kupfer: 8,9 g/cm³"), { a: "start", size: 11, cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir kablo fabrikasında kütlesi M = {M} kg olan bakır (8,9 g/cm³) külçenin tamamı, çapı D = {D} mm olan silindir biçimli tel hâline getiriliyor. Elde edilen telin uzunluğu kaç m'dir? (π = 3; işlemde bakır kaybı ve özkütle değişimi yok)",
+            "In a cable factory a copper (8.9 g/cm³) ingot of mass M = {M} kg is drawn entirely into a cylindrical wire of diameter D = {D} mm. How long is the wire obtained, in m? (π = 3; no loss of copper and no change in density)",
+            "In einer Kabelfabrik wird ein Kupferbarren (8,9 g/cm³) der Masse M = {M} kg vollständig zu einem zylindrischen Draht mit dem Durchmesser D = {D} mm gezogen. Wie lang ist der Draht, in m? (π = 3; kein Kupferverlust, keine Dichteänderung)")),
+          steps: X((w) => [
+            w("Bakırın hacmi: V = M / d = {=1000*M} g / 8,9 = {V} cm³; biçim değişse de bu hacim korunur.", "Volume of copper: V = M / ρ = {=1000*M} g / 8.9 = {V} cm³; it stays the same when the shape changes.", "Kupfervolumen: V = M / ρ = {=1000*M} g / 8,9 = {V} cm³; es bleibt bei der Formänderung erhalten."),
+            w("Telin kesiti π·r² = 3·({=D/20:2} cm)² = {=3*(D/20)*(D/20):4} cm²; L = {V} / {=3*(D/20)*(D/20):4} = {=100*L:0} cm = {L} m.", "Wire cross-section π·r² = 3·({=D/20:2} cm)² = {=3*(D/20)*(D/20):4} cm²; L = {V} / {=3*(D/20)*(D/20):4} = {=100*L:0} cm = {L} m.", "Drahtquerschnitt π·r² = 3·({=D/20:2} cm)² = {=3*(D/20)*(D/20):4} cm²; L = {V} / {=3*(D/20)*(D/20):4} = {=100*L:0} cm = {L} m."),
+          ]),
+        },
+        { // k2 kurşun blok eritilip küre biçimli olta kurşunları dökülüyor: adet
+          vars: {
+            i: { values: [1, 2, 3] }, d: { values: [1, 2] },
+            V: "100 * i", M: "11.3 * V / 1000", vb: "4 * (d / 2) * (d / 2) * (d / 2)", N: "V / vb",
+            d1: "N / 2", d2: "N / 8", d3: "3 * N", d4: "2 * N",
+          },
+          where: [TAM("N"), ...FARK("N", "d1", "d2", "d3", "d4")],
+          answer: "N", decimals: 0, unit: "",
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(380, 190), k = 18, e = k * Math.cbrt(v.V), x = 30, yb = 140, rb = k * v.d / 2;
+            s.add(f.prizma(x, yb, e, e, { dz: e * 0.3 }), f.text(x + e / 2, yb + 18, "M = " + f.n(v.M) + " kg", { size: 11, halo: true }),
+              f.arrow(x + e * 1.3 + 12, 100, x + e * 1.3 + 56, 100));
+            const x0 = x + e * 1.3 + 76;
+            for (let j = 0; j < 3; j++) s.add(f.circle(x0 + rb + j * (2 * rb + 8), 100, rb, "liq3"), f.circle(x0 + rb + j * (2 * rb + 8), 100, rb, "ln"));
+            s.add(f.text(x0 + 3 * (2 * rb + 8) + 8, 104, "…", { a: "start", size: 13 }),
+              f.dimH(x0, x0 + 2 * rb, 100 + rb + 12, "", true, true), f.text(x0 + 2 * rb + 8, 100 + rb + 16, "d = " + f.n(v.d) + " cm", { a: "start", size: 11, cls: "mut", halo: true }),
+              f.text(10, 18, FC(f, "kurşun: 11,3 g/cm³", "lead: 11.3 g/cm³", "Blei: 11,3 g/cm³"), { a: "start", size: 11, cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir balıkçı, kütlesi M = {M} kg olan kurşun (11,3 g/cm³) bloğu eritip tamamından çapı d = {d} cm olan küre biçimli olta kurşunları döküyor. Kaç tane olta kurşunu elde edilir? (Kürenin hacmi (4/3)·π·r³; π = 3; kayıp ve özkütle değişimi yok)",
+            "An angler melts a lead (11.3 g/cm³) block of mass M = {M} kg and casts all of it into spherical fishing sinkers of diameter d = {d} cm. How many sinkers are obtained? (Volume of a sphere (4/3)·π·r³; π = 3; no loss, no change in density)",
+            "Ein Angler schmilzt einen Bleiblock (11,3 g/cm³) der Masse M = {M} kg und gießt daraus vollständig kugelförmige Angelbleie mit dem Durchmesser d = {d} cm. Wie viele Angelbleie erhält er? (Kugelvolumen (4/3)·π·r³; π = 3; kein Verlust, keine Dichteänderung)")),
+          steps: X((w) => [
+            w("Kurşunun hacmi: V = M / d = {=1000*M} g / 11,3 = {V} cm³.", "Volume of lead: V = M / ρ = {=1000*M} g / 11.3 = {V} cm³.", "Bleivolumen: V = M / ρ = {=1000*M} g / 11,3 = {V} cm³."),
+            w("Bir küre: (4/3)·3·({=d/2:1})³ = {vb} cm³; adet {V} / {vb} = {N}.", "One sphere: (4/3)·3·({=d/2:1})³ = {vb} cm³; number {V} / {vb} = {N}.", "Eine Kugel: (4/3)·3·({=d/2:1})³ = {vb} cm³; Anzahl {V} / {vb} = {N}."),
+          ]),
+        },
+        { // k3 alüminyum folyo rulosu: kütle → hacim → uzunluk (genişlik × kalınlık kesit)
+          vars: {
+            m: { values: [81, 135, 162] }, tu: { values: [10, 15, 20] }, w: { values: [30, 45] },
+            V: "m / 2.7", L: "V / (w * tu / 10000) / 100",
+            d1: "L / 10", d2: "2.7 * L", d3: "2.7 * 2.7 * L", d4: "100 * L",
+          },
+          where: [...FARK("10 * L", "10 * d1", "10 * d2", "10 * d3", "10 * d4")],
+          answer: "L", decimals: 1,
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(380, 170), k = 6, W = k * v.w, x = 40, cy = 80, R = 16;
+            s.add(f.rect(x, cy - R, W, 2 * R, "obj"),
+              f.path(`M${x + W},${cy - R} A${R * 0.4},${R} 0 0 1 ${x + W},${cy + R} A${R * 0.4},${R} 0 0 1 ${x + W},${cy - R}`, "obj"),
+              f.dimH(x, x + W, cy + R + 14, FC(f, "genişlik ", "width ", "Breite ") + f.n(v.w) + " cm", true, true),
+              f.text(x, 22, "m = " + f.n(v.m) + " g · t = " + f.n(v.tu) + " µm", { a: "start", size: 11, halo: true }),
+              f.text(x, 150, FC(f, "alüminyum: 2,7 g/cm³", "aluminium: 2.7 g/cm³", "Aluminium: 2,7 g/cm³"), { a: "start", size: 11, cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir mutfak folyosu rulosundaki alüminyum (2,7 g/cm³) folyonun kütlesi m = {m} g, genişliği {w} cm, kalınlığı t = {tu} µm'dir. Rulodaki folyonun uzunluğu kaç m'dir? (Karton masuranın kütlesi hesaba katılmamıştır; 1 µm = 0,0001 cm)",
+            "The aluminium (2.7 g/cm³) foil on a kitchen foil roll has mass m = {m} g, width {w} cm and thickness t = {tu} µm. How long is the foil on the roll, in m? (The cardboard core is not included in the mass; 1 µm = 0.0001 cm)",
+            "Die Aluminiumfolie (2,7 g/cm³) einer Küchenfolienrolle hat die Masse m = {m} g, die Breite {w} cm und die Dicke t = {tu} µm. Wie lang ist die Folie auf der Rolle, in m? (Die Papphülse ist in der Masse nicht enthalten; 1 µm = 0,0001 cm)")),
+          steps: X((w) => [
+            w("Folyonun hacmi: V = m / d = {m} / 2,7 = {V} cm³.", "Volume of the foil: V = m / ρ = {m} / 2.7 = {V} cm³.", "Volumen der Folie: V = m / ρ = {m} / 2,7 = {V} cm³."),
+            w("V = L·genişlik·t → L = {V} / ({w}·{=tu/10000:4}) = {=100*L:0} cm = {L} m.", "V = L·width·t → L = {V} / ({w}·{=tu/10000:4}) = {=100*L:0} cm = {L} m.", "V = L·Breite·t → L = {V} / ({w}·{=tu/10000:4}) = {=100*L:0} cm = {L} m."),
+          ]),
+        },
+        { // k4 mum bloğu eritilip silindir kalıba dökülüyor: yükseklik
+          vars: {
+            i: { values: [1, 2, 3] }, r: { values: [4, 5] },
+            V: "300 * (i + 1)", M: "0.9 * V", h: "V / (3 * r * r)",
+            d1: "h / 4", d2: "0.9 * h", d3: "0.81 * h", d4: "3 * h",
+          },
+          where: [TAM("10 * h"), ...FARK("10 * h", "10 * d1", "10 * d2", "10 * d3", "10 * d4")],
+          answer: "h", decimals: 1, unit: "cm",
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(380, 220), k = 5, W = 2 * k * v.r, H = 30 * k, yb = 190, xm = 250, e = 9 * Math.cbrt(v.V);
+            s.add(f.prizma(30, yb, e * 1.4, e * 0.8, { dz: e * 0.35 }), f.text(30 + e * 0.7, yb + 16, "M = " + f.n(v.M) + " g", { size: 11, halo: true }),
+              f.arrow(30 + e * 1.75 + 14, 120, xm - 30, 120),
+              f.polyline([[xm, yb - H], [xm, yb], [xm + W, yb], [xm + W, yb - H]]),
+              f.dimH(xm, xm + W / 2, yb - H - 10, "r = " + f.n(v.r) + " cm", false, true),
+              f.text(xm + W + 10, yb - H / 2, FC(f, "kalıp", "mould", "Form"), { a: "start", size: 11, cls: "mut", halo: true }),
+              f.text(10, 18, FC(f, "katı mum: 0,9 g/cm³", "solid wax: 0.9 g/cm³", "festes Wachs: 0,9 g/cm³"), { a: "start", size: 11, cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir mum atölyesinde kütlesi M = {M} g olan katı mum (0,9 g/cm³) bloğu eritilip tamamı, iç yarıçapı r = {r} cm olan dik silindir biçimli bir kalıba dökülüyor. Mum katılaştığında kalıptaki mumun yüksekliği kaç cm olur? (π = 3; katı mumun özkütlesi değişmiyor, kayıp yok)",
+            "In a candle workshop a solid wax (0.9 g/cm³) block of mass M = {M} g is melted and poured entirely into an upright cylindrical mould of inner radius r = {r} cm. When the wax has solidified, how high is the wax in the mould, in cm? (π = 3; the density of the solid wax is unchanged, no loss)",
+            "In einer Kerzenwerkstatt wird ein fester Wachsblock (0,9 g/cm³) der Masse M = {M} g geschmolzen und vollständig in eine aufrechte zylindrische Form mit dem Innenradius r = {r} cm gegossen. Wie hoch steht das Wachs in der Form, wenn es erstarrt ist, in cm? (π = 3; Dichte des festen Wachses unverändert, kein Verlust)")),
+          steps: X((w) => [
+            w("Katı mumun hacmi: V = M / d = {M} / 0,9 = {V} cm³; katılaşınca yine {V} cm³ olur.", "Volume of the solid wax: V = M / ρ = {M} / 0.9 = {V} cm³; after solidifying it is again {V} cm³.", "Volumen des festen Wachses: V = M / ρ = {M} / 0,9 = {V} cm³; nach dem Erstarren wieder {V} cm³."),
+            w("Silindirde V = π·r²·h → h = {V} / (3·{r}²) = {V} / {=3*r*r} = {h} cm.", "In the cylinder V = π·r²·h → h = {V} / (3·{r}²) = {V} / {=3*r*r} = {h} cm.", "Im Zylinder V = π·r²·h → h = {V} / (3·{r}²) = {V} / {=3*r*r} = {h} cm."),
+          ]),
+        },
+        { // k5 su dondurulup buz kalıbında blok: kütle korunur, hacim artar → buz yüksekliği
+          vars: {
+            j: { values: [1, 2, 3] }, i: { values: [1, 2, 3] },
+            Vs: "0.9 * j", a: "pick(i, 20, 15, 25)", b: "pick(i, 10, 10, 12)", Vb: "1000 * Vs / 0.9", h: "Vb / (a * b)",
+            d1: "0.9 * h", d2: "0.81 * h", d3: "0.99 * h", d4: "h / 10",
+          },
+          where: [...FARK("10 * h", "10 * d1", "10 * d2", "10 * d3", "10 * d4")],
+          answer: "h", decimals: 1, unit: "cm",
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(380, 230), k = 5, W = k * v.a, H = k * 25, dz = k * v.b * 0.5, x = 170, yb = 200;
+            s.add(f.vessel(30, 110, 60, 90, 90 * v.Vs / 3, "liq"), f.text(60, 222, FC(f, "su: ", "water: ", "Wasser: ") + f.n(v.Vs) + " L", { size: 11, halo: true }),
+              f.arrow(102, 150, x - 12, 150),
+              f.prizma(x, yb, W, H, { dz }), f.text(x + W / 2, yb - H / 2, FC(f, "kalıp", "mould", "Form"), { size: 11, cls: "mut", halo: true }),
+              f.dimH(x, x + W, yb + 14, "a = " + f.n(v.a) + " cm", true, true),
+              f.text(x + W + dz / 2 + 10, yb - dz / 2 + 12, "b = " + f.n(v.b) + " cm", { a: "start", size: 11, halo: true }),
+              f.text(10, 18, FC(f, "buz: 0,9 g/cm³; su: 1 g/cm³", "ice: 0.9 g/cm³; water: 1 g/cm³", "Eis: 0,9 g/cm³; Wasser: 1 g/cm³"), { a: "start", size: 11, cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir balık hâlinde, {Vs} L su; tabanı a = {a} cm × b = {b} cm olan dikdörtgen prizma biçimli, yeterince yüksek bir kalıba dökülüp tamamen donduruluyor. Oluşan buz bloğunun yüksekliği kaç cm'dir? (Su: 1 g/cm³, buz: 0,9 g/cm³; 1 L = 1000 cm³)",
+            "At a fish market, {Vs} L of water is poured into a sufficiently tall mould shaped like a rectangular prism with a base of a = {a} cm × b = {b} cm and frozen completely. How high is the ice block formed, in cm? (Water: 1 g/cm³, ice: 0.9 g/cm³; 1 L = 1000 cm³)",
+            "Auf einem Fischmarkt werden {Vs} L Wasser in eine ausreichend hohe, quaderförmige Form mit der Grundfläche a = {a} cm × b = {b} cm gegossen und vollständig gefroren. Wie hoch ist der entstandene Eisblock, in cm? (Wasser: 1 g/cm³, Eis: 0,9 g/cm³; 1 L = 1000 cm³)")),
+          steps: X((w) => [
+            w("Suyun kütlesi 1·{=1000*Vs} = {=1000*Vs} g; donunca kütle korunur. Buzun hacmi {=1000*Vs} / 0,9 = {Vb} cm³.", "Mass of the water 1·{=1000*Vs} = {=1000*Vs} g; mass is conserved on freezing. Ice volume {=1000*Vs} / 0.9 = {Vb} cm³.", "Wassermasse 1·{=1000*Vs} = {=1000*Vs} g; beim Gefrieren bleibt die Masse erhalten. Eisvolumen {=1000*Vs} / 0,9 = {Vb} cm³."),
+            w("h = V / (a·b) = {Vb} / {=a*b} = {h} cm.", "h = V / (a·b) = {Vb} / {=a*b} = {h} cm.", "h = V / (a·b) = {Vb} / {=a*b} = {h} cm."),
+          ]),
+        },
+      ],
+    });
+  }
 })();

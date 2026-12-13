@@ -44,6 +44,40 @@ S["fiz11-momentum-yay-sikisma-zor"] = (s) => {
   if (k === 4) return A_yayCarp(s.m1, s.u, s.m2, 0, 500).v2;
   return 100 * A_yayCarp(s.m1, s.v1, s.m2, -s.v2, 1000 * s.kk).xmax;
 };
+// --- optik (YAZAR A): Snell yasası ile gerçek açılar (sin/tan tablosu kullanılmaz), dike yakın ışın izleme, paraksiyel ışın aktarımı ---
+const A_NS = 4 / 3, A_I53 = Math.asin(0.8);
+const A_snell = (n1, th, n2) => Math.asin(n1 * Math.sin(th) / n2);
+// görünür uzaklık: gözlemci ortamında küçük açılı ışın; katmanlar [{t, n}] (gerçek kalınlık, indis)
+function A_gorunur(kat, nG) { const th = 1e-6; let x = 0; for (const c of kat) x += c.t * Math.tan(A_snell(nG, th, c.n)); return x / Math.tan(th); }
+// ince mercek dizisi: cisim eksende, ilk elemana u uzaklıkta; el = [{f, d}] (d: önceki elemandan uzaklık); son elemandan görüntü uzaklığı
+function A_mercek(u, el) { let y = 0, th = 1e-3; y += th * u; el.forEach((e, i) => { if (i > 0) y += th * e.d; th -= y / e.f; }); return -y / th; }
+S["fiz10-optik-kirilma-yatay-kayma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const r = A_snell(1, A_I53, A_NS); return s.a * Math.tan(A_I53) + s.h * Math.tan(r); }
+  if (k === 2) { const x = s.x, h = s.h; return A_kok((n) => Math.tan(A_snell(1, A_I53, n)) * h - x, 1.0001, 3); }
+  if (k === 3) { const ia = Math.asin(0.6), th = A_snell(A_NS, ia, 1); return A_kok((d) => d * Math.tan(ia) + s.H * Math.tan(th) - s.L, 0, 50); }
+  if (k === 4) { const i = Math.atan(s.L0 / s.D), r = A_snell(1, i, A_NS); return (s.D - s.h) * Math.tan(i) + s.h * Math.tan(r); }
+  const r = A_snell(1, A_I53, A_NS); return 2 * s.h * Math.tan(r);
+};
+S["fiz10-optik-gorunur-derinlik-iki-adim-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return s.h + A_gorunur([{ t: s.H, n: 1 }], A_NS);
+  if (k === 2) return A_gorunur([{ t: s.hy, n: 1.5 }, { t: s.hs, n: A_NS }], 1);
+  if (k === 3) return A_gorunur([{ t: s.H, n: 1 }, { t: 2 * s.h, n: A_NS }, { t: s.H, n: 1 }], 1);
+  if (k === 4) { const n = A_kok((m) => A_gorunur([{ t: s.h1, n: m }], 1) - s.g1, 1.0001, 3); return A_gorunur([{ t: s.h2, n }], 1); }
+  const L = s.L, n = A_kok((m) => A_gorunur([{ t: L, n: m }], 1) - (s.ap + s.bp), 1.0001, 3);
+  return A_kok((t) => A_gorunur([{ t, n }], 1) - s.ap, 0, L);
+};
+S["fiz10-optik-iki-mercek-sistemi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return A_mercek(s.u1, [{ f: s.f1 }, { f: s.f2, d: s.d }]);
+  if (k === 2) return A_mercek(s.u1, [{ f: -s.fa }, { f: s.f2, d: s.d }]);
+  if (k === 3) return A_mercek(s.u, [{ f: s.f }, { f: s.f, d: 2 * s.d }]); // ayna açılınca: mercek – 2d – mercek
+  if (k === 4) { // ışını L2'ye kadar izle; perdeye inmesi için gereken eğim değişimi L2'nin gücünü verir
+    let y = 1e-3 * s.u1, th = 1e-3; th -= y / s.f1; y += th * s.d; const P = (th + y / s.sc) / y; return 1 / P;
+  }
+  return A_mercek(s.u, [{ f: 100 / s.D1 }, { f: -100 / s.p, d: 0 }]);
+};
 // ===== YAZAR A SON =====
 
 // ===== YAZAR B ===== (madde ve basınç kalıpları; A'nın bölümüne dokunulmaz)
@@ -98,21 +132,15 @@ S["fiz9-madde-kaplama-zor"] = (s) => {
   if (k === 4) { const a = [10, 8, 12][s.i - 1], b = 5; const dm = s.m2 - s.m1; return dm / 8.9 / (2 * a * b) * 1e4; }
   const kure = (cap) => 4 / 3 * 3 * (cap / 2) ** 3; return (kure(s.D) - kure(s.d)) * 1.3 * s.N;
 };
+// biçim değişimi: kütle korunur; yeni biçimin bilinmeyen boyutu ikiye bölmeyle (hacim eşitliği) bulunur.
+S["fiz9-madde-bicim-degisimi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const V = s.M * 1000 / 8.9, r = s.D / 20; return B_kok((Lm) => 3 * r * r * Lm * 100 - V, 0, 1e5); }
+  if (k === 2) { const V = s.M * 1000 / 11.3, kure = 4 / 3 * 3 * (s.d / 2) ** 3; return Math.round(V / kure); }
+  if (k === 3) { const V = s.m / 2.7; return B_kok((Lm) => Lm * 100 * s.w * s.tu * 1e-4 - V, 0, 1e4); }
+  if (k === 4) { const V = s.M / 0.9; return B_kok((h) => 3 * s.r * s.r * h - V, 0, 1e3); }
+  const mSu = s.Vs * 1000 * 1, Vbuz = mSu / 0.9, ab = [200, 150, 300][s.i - 1]; return B_kok((h) => ab * h - Vbuz, 0, 1e3);
+};
 // ===== YAZAR B SON =====
-
-S["fiz10-optik-kirilma-yatay-kayma-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
-S["fiz10-optik-gorunur-derinlik-iki-adim-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
-S["fiz10-optik-iki-mercek-sistemi-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
 
 module.exports = S;
