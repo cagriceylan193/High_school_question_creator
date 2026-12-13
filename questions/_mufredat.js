@@ -894,4 +894,10 @@ QB.curriculum({
   "fiz10-hareket-ardisik-aralik-zor": 10,      // FİZ.10.1.3
   "fiz10-hareket-durak-arasi-en-kisa-zor": 10, // FİZ.10.1.3
   "fiz10-hareket-orta-nokta-hiz-zor": 10,      // FİZ.10.1.3
+  "fiz10-elektrik-en-buyuk-guc-zor": 10,       // FİZ.10.3.5
+  "fiz10-elektrik-kisa-devre-zor": 10,         // FİZ.10.3.4 / 10.3.5
+  "fiz10-elektrik-kopru-dengesi-zor": 10,      // FİZ.10.3.4
+  "fiz9-kaldirma-yuzmeye-baslama-zor": 9,      // FİZ.9.3.6
+  "fiz9-kaldirma-iki-maddeli-cisim-zor": 9,    // FİZ.9.3.6
+  "fiz9-kaldirma-taban-tepki-zor": 9,          // FİZ.9.3.6
 });
