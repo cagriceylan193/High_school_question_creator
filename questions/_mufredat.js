@@ -1217,4 +1217,6 @@ QB.curriculum({
   "yazili-hareket-tepe-yuksekligi": 11,  // FİZ.11.1.1 serbest düşme ivmesi; düşey yukarı atış
   "yazili-hareket-duraktan-duraga": 10,  // FİZ.10.1.3 sabit ivmeli hareket evreleri (hızlanma, sabit hız, yavaşlama)
   "yazili-hareket-itki-sonrasi-yukselme": 11,  // FİZ.11.1.1 serbest düşme ivmesi; itki sonrası düşey yukarı hareket
+  // --- questions/fizik-momentum-aile52.js (iskelet) ---
+  "yazili-momentum-kenetlenen-iki-cisim": 12,  // FİZ.12.1.4 momentumun korunumu
 });

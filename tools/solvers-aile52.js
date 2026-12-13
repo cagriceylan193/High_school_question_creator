@@ -98,4 +98,25 @@ S["yazili-hareket-itki-sonrasi-yukselme"] = { parts: {
   2: (s) => itki(s).H,
 } };
 
+// ---- momentum: kenetlenme. İki cisim yapışkan yay–sönüm bağıyla (kritik sönümlü) etkileştirilir; bağıl hız sönene dek adım adım ----
+function yapis(m1, u1, m2, u2) {   // u: işaretli hızlar; {w1, w2 (son hızlar)}
+  const mu = m1 * m2 / (m1 + m2), k = 1, c = 2 * Math.sqrt(k * mu), om = Math.sqrt(k / mu), dt = 0.002 / om;
+  let x1 = 0, x2 = 0, w1 = u1, w2 = u2;   // temas anından başla (aynı nokta), bağ sonradan çekip iter
+  for (let i = 0; i < 40 / 0.002; i++) {
+    const F = -k * (x1 - x2) - c * (w1 - w2);   // 1'e etki eden kuvvet; 2'ye −F
+    w1 += F / m1 * dt; w2 -= F / m2 * dt; x1 += w1 * dt; x2 += w2 * dt;
+  }
+  return { w1, w2 };
+}
+function kenet(s) {
+  const u2 = s.s * s.v2, r = yapis(s.m1, s.v1, s.m2, u2);
+  const V = (r.w1 + r.w2) / 2;
+  return { V: Math.abs(V), dK: (s.m1 * s.v1 * s.v1 + s.m2 * s.v2 * s.v2) / 2 - (s.m1 * r.w1 * r.w1 + s.m2 * r.w2 * r.w2) / 2, I: s.m2 * Math.abs(r.w2 - u2) };
+}
+S["yazili-momentum-kenetlenen-iki-cisim"] = { parts: {
+  0: (s) => kenet(s).V,
+  1: (s) => kenet(s).dK,
+  2: (s) => kenet(s).I,
+} };
+
 module.exports = S;
