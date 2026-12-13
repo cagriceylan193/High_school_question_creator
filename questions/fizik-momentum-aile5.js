@@ -622,7 +622,7 @@
             w("2. adım (düzgün hareket): zıt yönde ayrıldıkları için hızlar toplanır: d = (v₁ + v₂)·t = ({v1} + {=m1*v1/m2:2})·{t} = {=(v1+m1*v1/m2)*t:2} m.", "Step 2 (uniform motion): they move in opposite directions, so the speeds add: d = (v₁ + v₂)·t = ({v1} + {=m1*v1/m2:2})·{t} = {=(v1+m1*v1/m2)*t:2} m.", "Schritt 2 (gleichförmige Bewegung): Sie bewegen sich in entgegengesetzte Richtungen, die Geschwindigkeiten addieren sich: d = (v₁ + v₂)·t = ({v1} + {=m1*v1/m2:2})·{t} = {=(v1+m1*v1/m2)*t:2} m.")]),
         },
         { // k5 masa üstündeki bilyeler ayrılır; ağır bilye masa kenarından yatay atılır
-          vars: { m1: { values: [20, 30, 40, 50] }, m2: { values: [50, 60, 80, 100] }, v1: { values: [1, 1.5, 2, 2.5] }, T: { values: [0.3, 0.4, 0.5, 0.6] }, h: "5 * T * T", u: "m1 * v1 / m2", x: "u * T" },
+          vars: { m1: { values: [20, 30, 40, 50] }, m2: { values: [50, 60, 80, 100] }, v1: { values: [1, 1.5, 2, 2.5] }, T: { values: [0.2, 0.3, 0.4] }, h: "5 * T * T", u: "m1 * v1 / m2", x: "u * T" },
           where: "m1 < m2 and " + dec("u", 100) + " and " + dec("x", 100) + " and x >= 0.2",
           answer: "x", decimals: 2, unit: "m", distractors: ["v1 * T", "u * T / 2", "u * T * 1.41", "m1 * v1 * T / (m1 + m2)"],
           figure: (v, f) => {
@@ -962,7 +962,7 @@
             w("2. çarpışma (ikinci araba artık v₂' hızında, üçüncü durgun): v₃' = 2m₂v₂' / (m₂ + m₃) = 2·{m2}·{=2*m1*v/(m1+m2):2} / ({m2} + {m3}) = {=a:2} m/s.", "2nd collision (the second cart now moves at v₂', the third is at rest): v₃' = 2m₂v₂' / (m₂ + m₃) = 2·{m2}·{=2*m1*v/(m1+m2):2} / ({m2} + {m3}) = {=a:2} m/s.", "2. Stoß (der zweite Wagen hat nun v₂', der dritte ruht): v₃' = 2m₂v₂' / (m₂ + m₃) = 2·{m2}·{=2*m1*v/(m1+m2):2} / ({m2} + {m3}) = {=a:2} m/s.")]),
         },
         { // k4 masadaki bilye çarpar; hedef bilye masa kenarından yatay atılır
-          vars: { m1: { values: [20, 30, 40, 50] }, m2: { values: [30, 40, 60, 80] }, v: { values: [1, 1.5, 2, 2.5] }, T: { values: [0.3, 0.4, 0.5, 0.6] }, h: "5 * T * T", u: "2 * m1 * v / (m1 + m2)", x: "u * T" },
+          vars: { m1: { values: [20, 30, 40, 50] }, m2: { values: [30, 40, 60, 80] }, v: { values: [1, 1.5, 2, 2.5] }, T: { values: [0.2, 0.3, 0.4] }, h: "5 * T * T", u: "2 * m1 * v / (m1 + m2)", x: "u * T" },
           where: dec("u", 100) + " and " + dec("x", 100) + " and x >= 0.2",
           answer: "x", decimals: 2, unit: "m", distractors: ["v * T", "u * T / 2", "u * T * 1.41", "m1 * v * T / (m1 + m2)"],
           figure: (v, f) => {
