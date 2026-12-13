@@ -162,4 +162,17 @@ S["yazili-momentum-dik-carpisma-kayma-izi"] = { parts: {
   2: (s) => dikKay(s).vB,
 } };
 
+// ---- tork: çıkrık. Kuvvet: net tork = 0 kökü; tur: ip sarılarak küçük açı adımlarıyla sayılır ----
+function cikrik(s) {
+  const W = s.m * 10, tq = W * s.r;
+  const F = kok((x) => x * s.R - tq, 0, 1e5);
+  let ip = 0, ac = 0; const da = 1e-3; while (ip < s.h) { const d = Math.min(da, (s.h - ip) / s.r); ip += s.r * d; ac += d; }
+  return { tq, F, n: ac / (2 * Math.PI) };
+}
+S["yazili-tork-cikrik-kol-tamburu"] = { parts: {
+  0: (s) => cikrik(s).tq,
+  1: (s) => cikrik(s).F,
+  2: (s) => cikrik(s).n,
+} };
+
 module.exports = S;
