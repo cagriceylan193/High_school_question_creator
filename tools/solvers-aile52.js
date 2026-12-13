@@ -150,4 +150,16 @@ S["yazili-momentum-ayrilan-parcalarin-kaymasi"] = { parts: {
   2: (s) => ayrKay(s).dB,
 } };
 
+// ---- momentum: dik çarpışma–kayma izi. V: kayma simülasyonu + kök; bileşenler: her eksende yapışma simülasyonunun hız oranı ----
+function dikKay(s) {
+  const V = kok((u) => kayYol(u, s.mu) - s.d, 1e-6, 100), t = s.th * Math.PI / 180;
+  const fx = yapis(s.mA, 1, s.mB, 0).w1, fy = yapis(s.mB, 1, s.mA, 0).w1;   // ortak hız / gelen hız oranı (her eksende)
+  return { V, vA: V * Math.cos(t) / fx, vB: V * Math.sin(t) / fy };
+}
+S["yazili-momentum-dik-carpisma-kayma-izi"] = { parts: {
+  0: (s) => dikKay(s).V,
+  1: (s) => dikKay(s).vA,
+  2: (s) => dikKay(s).vB,
+} };
+
 module.exports = S;
