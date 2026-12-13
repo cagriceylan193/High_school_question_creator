@@ -44,9 +44,9 @@
           distractors: ["d1", "d2", "d3", "d4"],
           figure: (v, f) => {
             const s = f.svg(340, 170), yb = 118;
-            s.add(f.rect(24, 20, 292, yb - 20, "ghost"), alanA(f, 44, 312, 36, yb - 6, 30, "×", box(196, 16, 292, 36), box(40, 90, 62, 110), arc(112, yb, 42)));
+            s.add(f.rect(24, 20, 292, yb - 20, "ghost"), alanA(f, 44, 312, 36, yb - 6, 30, "×", box(40, 90, 62, 110), arc(112, yb, 42)));
             s.add(yay(f, 70, yb, 42), f.arrow(70, 156, 70, yb + 2, "acc"), f.text(84, 146, "v", { halo: true }), f.text(60, 100, "e⁻", { halo: true, a: "end" }));
-            s.add(f.text(290, 26, "B = " + f.n(v.B) + " mT", { a: "end", halo: true }));
+            s.add(f.text(316, yb + 16, "B = " + f.n(v.B) + " mT", { a: "end", halo: true }));
             return s;
           },
           text: X((w) => w("Bir katot ışın tüpünde hızlandırılan elektronlar, yüzeyi kâğıt düzlemine dik, büyüklüğü B = {B} mT olan düzgün manyetik alana alan çizgilerine dik olarak v = {v}·10⁶ m/s hızla giriyor. Elektronun yörüngesinin yarıçapı kaç mm'dir? (m<sub>e</sub> = 9,1·10⁻³¹ kg; e = 1,6·10⁻¹⁹ C)",
@@ -68,10 +68,10 @@
           distractors: ["d1", "d2", "d3", "d4"],
           figure: (v, f) => {
             const s = f.svg(340, 170), yb = 138, rp = 14 * v.r, x0 = 60;
-            s.add(f.rect(24, yb - rp - 22, 292, rp + 22, "ghost"), alanA(f, 44, 312, yb - rp - 4, yb - 4, 30, "•", box(214, yb - rp - 20, 310, yb - rp - 4), box(x0 + rp + 6, yb - rp / 2 - 8, x0 + rp + 72, yb - rp / 2 + 8), box(x0 - 32, yb - 28, x0 - 6, yb - 12), arc(x0 + rp, yb, rp), (x) => Math.abs(x - x0 - rp) < 8));
+            s.add(f.rect(24, yb - rp - 22, 292, rp + 22, "ghost"), alanA(f, 44, 312, yb - rp - 4, yb - 4, 30, "•", box(x0 + rp + 6, yb - rp / 2 - 8, x0 + rp + 72, yb - rp / 2 + 8), box(x0 - 32, yb - 28, x0 - 6, yb - 12), arc(x0 + rp, yb, rp), (x) => Math.abs(x - x0 - rp) < 8));
             s.add(yay(f, x0, yb, rp), f.dashed(x0 + rp, yb, x0 + rp, yb - rp), f.dot(x0 + rp, yb));
             s.add(f.text(x0 + rp + 6, yb - rp / 2, "r = " + f.n(v.r) + " cm", { a: "start", halo: true }), f.arrow(x0, 164, x0, yb + 2, "acc"), f.text(x0 + 12, 158, "v = ?", { halo: true, a: "start" }), f.text(x0 - 10, yb - 20, "p⁺", { halo: true, a: "end" }));
-            s.add(f.text(308, yb - rp - 12, "B = " + f.n(v.B) + " T", { a: "end", halo: true }));
+            s.add(f.text(316, yb - rp - 33, "B = " + f.n(v.B) + " T", { a: "end", halo: true }));
             return s;
           },
           text: X((w) => w("Bir parçacık hızlandırıcısında proton, kâğıt düzlemine dik, B = {B} T büyüklüğündeki düzgün manyetik alana alan çizgilerine dik olarak giriyor ve şekildeki gibi r = {r} cm yarıçaplı yarım çember çiziyor. Protonun hızı kaç·10⁶ m/s'dir? (m<sub>p</sub> = 1,67·10⁻²⁷ kg; e = 1,6·10⁻¹⁹ C)",
@@ -275,7 +275,7 @@
             const s = f.svg(340, 190), yw = 164, yp = yw - 20 * v.dd;
             s.add(f.dikTel(170, yw, true), f.text(190, yw + 2, FC(f, "tel (akım ·)", "wire (current •)", "Draht (Strom •)"), { a: "start", size: 11 }));
             s.add(f.pusula(170, yp, 15, { aci: 135 }), f.dimV(120, yp, yw, "d = " + f.n(v.dd) + " cm", true));
-            s.add(f.arrow(240, 74, 240, 30), f.text(262, 34, FC(f, "kuzey", "north", "Norden"), { a: "start", size: 11, halo: true }), f.text(262, 58, "B_yer = " + f.n(v.Be) + " µT", { a: "start", size: 11, halo: true }));
+            s.add(f.arrow(216, 74, 216, 30), f.text(232, 34, FC(f, "kuzey", "north", "Norden"), { a: "start", size: 11, halo: true }), f.text(232, 58, FC(f, "B_{yer}", "B_{Earth}", "B_{Erde}") + " = " + f.n(v.Be) + " µT", { a: "start", size: 11, halo: true }));
             return s;
           },
           text: X((w) => w("Yer manyetik alanının yatay bileşeni (kuzeye doğru) {Be} µT'dir. Bir pusulanın {dd} cm altından, kâğıt düzlemine dik uzun düz bir telden akım geçirildiğinde pusula iğnesi başlangıç doğrultusundan tam 45° sapıyor. Telden geçen akım kaç A'dir? (μ₀ / 2π = 2·10⁻⁷ T·m/A)",
@@ -381,10 +381,10 @@
           answer: "R", decimals: 0, unit: "A",
           distractors: ["d1", "d2", "d3", "d4"],
           figure: (v, f) => {
-            const s = f.svg(340, 190);
-            s.add(f.bobin(40, 36, 240, 96, 10, { akim: 1, uclar: 0 }), f.bobin(60, 62, 200, 44, 10, { akim: -1, uclar: 0 }));
-            s.add(f.text(160, 16, "N_1 = " + f.n(v.N1) + FC(f, " sarım, I_1 = ", " turns, I_1 = ", " Wdg., I_1 = ") + f.n(v.I1) + " A", { size: 12 }), f.text(160, 160, "N_2 = " + f.n(v.N2) + FC(f, " sarım, I_2 = ?", " turns, I_2 = ?", " Wdg., I_2 = ?"), { size: 12 }));
-            s.add(f.dimH(40, 280, 178, FC(f, "ikisinin de boyu L", "both of length L", "beide mit Länge L"), true));
+            const s = f.svg(340, 220);
+            s.add(f.text(160, 14, FC(f, "dış: ", "outer: ", "außen: ") + "N_1 = " + f.n(v.N1) + FC(f, " sarım, I_1 = ", " turns, I_1 = ", " Wdg., I_1 = ") + f.n(v.I1) + " A", { size: 12 }), f.bobin(40, 28, 240, 60, 10, { akim: 1, uclar: 0 }));
+            s.add(f.text(160, 112, FC(f, "iç: ", "inner: ", "innen: ") + "N_2 = " + f.n(v.N2) + FC(f, " sarım, I_2 = ?", " turns, I_2 = ?", " Wdg., I_2 = ?"), { size: 12 }), f.bobin(40, 128, 240, 36, 10, { akim: -1, uclar: 0 }));
+            s.add(f.dimH(40, 280, 184, FC(f, "ikisinin de boyu L", "both of length L", "beide mit Länge L"), true));
             return s;
           },
           text: X((w) => w("Aynı eksenli ve aynı uzunluktaki iki makaradan biri diğerinin içine yerleştirilmiştir. Dıştaki makaranın {N1} sarımından I<sub>1</sub> = {I1} A, içteki makaranın {N2} sarımından ise ters yönde I<sub>2</sub> akımı geçiyor. Ortak eksendeki orta bölgede bileşke manyetik alan sıfır olduğuna göre I<sub>2</sub> kaç A'dir?",

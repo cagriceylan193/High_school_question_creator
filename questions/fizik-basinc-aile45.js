@@ -55,10 +55,10 @@
           answer: "T", unit: "kN",
           distractors: ["P * A", "10 * m", "10 * m + P * A", "10 * m / A - P"],
           figure: (v, f) => {
-            const s = f.svg(300, 196), yb = 160, bw = 70 * Math.sqrt(v.A), bh = 52, xl = 150 - bw / 2, yt = yb - bh;
+            const s = f.svg(300, 196), yb = 160, bw = 84 * Math.sqrt(v.A), bh = 52, xl = 150 - bw / 2, yt = yb - bh;
             s.add(f.zemin("beton", 24, 276, yb), f.rect(xl, yt, bw, bh, "obj", 1), f.askiIpi(150, 16, yt, 34), f.line(144, yt, 156, yt, "ln thick"),
               f.arrow(172, yt - 8, 172, yt - 58, "acc"), f.text(180, yt - 40, "T", { size: 13, a: "start", halo: true }),
-              f.text(150, yt + bh / 2, "m = " + f.n(v.m) + FC(f, " ton", " t", " t"), { size: 11, halo: true }),
+              f.text(xl - 8, yt + 32, "m = " + f.n(v.m) + FC(f, " ton", " t", " t"), { size: 12, a: "end", halo: true }),
               f.text(xl - 8, yt + 12, "A = " + f.n(v.A) + " m²", { size: 12, a: "end", halo: true }),
               f.text(xl + bw + 8, yb - 12, "P = " + f.n(v.P) + " kPa", { size: 12, a: "start", halo: true }));
             return s;

@@ -248,13 +248,14 @@
           answer: "R", decimals: 0,
           distractors: ["d1", "d2", "d3", "d4"],
           figure: (v, f) => {
-            const L = Lf(v.th), yb = L * Math.tan(v.th * RAD) + 30, s = f.svg(340, yb + 40), o = { x: 100, yb, L, aci: v.th, yon: 1 }, a = v.th * RAD, k = 0.55;
+            const L = Lf(v.th), x0 = 80, yb = L * Math.tan(v.th * RAD) + 30, s = f.svg(340, yb + 40), o = { x: x0, yb, L, aci: v.th, yon: 1 }, a = v.th * RAD, k = 1.4 / v.kk;
             s.add(f.egikDuzlem({ ...o, zemin: true, aciEt: v.th + "°", blok: { s: 0.55, w: 34, h: 22 } }));
             const [px, py] = f.egikNokta(o, 0.55), cx = px - 11 * Math.sin(a), cy = py - 11 * Math.cos(a);
-            okEt(f, s, cx, cy, 180 + v.th, k * v.par, "W∥ = " + f.n(v.par) + " N", { dx: 8, dy: 0, a: "end" });
-            s.add(f.arrow(cx, cy, cx + k * v.perp * Math.sin(a), cy + k * v.perp * Math.cos(a), "acc"));
-            s.add(f.text(cx + k * v.perp * Math.sin(a) + 2, cy + k * v.perp * Math.cos(a) + 14, "W⊥ = " + f.n(v.perp) + " N", { halo: true, size: 11 }));
-            s.add(f.text(100 + L / 2, yb + 24, FC(f, "yükleme rampası", "loading ramp", "Laderampe"), { cls: "mut", size: 11 }));
+            const [qx, qy] = okEt(f, s, cx, cy, 180 + v.th, k * v.par, null);
+            s.add(f.text(qx - 6, qy - 12, "W∥ = " + f.n(v.par) + " N", { halo: true, size: 11, a: "end" }));
+            const tx = cx + k * v.perp * Math.sin(a), ty = cy + k * v.perp * Math.cos(a);
+            s.add(f.arrow(cx, cy, tx, ty, "acc"), f.text(x0 + L + 8, ty, "W⊥ = " + f.n(v.perp) + " N", { halo: true, size: 11, a: "start" }));
+            s.add(f.text(x0 + L / 2, yb + 24, FC(f, "yükleme rampası", "loading ramp", "Laderampe"), { cls: "mut", size: 11 }));
             return s;
           },
           text: X((w) => w("Bir kamyonun yükleme rampasında duran kasanın ağırlığı, rampa yüzeyine paralel ve dik iki bileşene ayrılmıştır. Paralel bileşen {par} N, dik bileşen {perp} N olduğuna göre kasanın ağırlığı kaç N'dur?",

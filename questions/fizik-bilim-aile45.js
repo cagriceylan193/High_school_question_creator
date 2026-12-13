@@ -94,10 +94,10 @@
           answer: "R", decimals: 1, unit: "%",
           distractors: ["d1", "d2", "d3", "d4"],
           figure: (v, f) => {
-            const s = f.svg(340, 140);
+            const s = f.svg(340, 150);
             simge.sarkac(f, s, 52, 66);
             tablo(f, s, 110, 12, [Bs(f, "Ölçüm", "Trial", "Messung"), "g (m/s²)"], [[1, v.g1], [2, v.g2], [3, v.g3], [4, v.g4]].map(([i, g]) => [String(i), nd(f, g, 1)]));
-            s.add(f.text(222, 116, Bs(f, "kabul edilen: 9,8 m/s²", "accepted: 9.8 m/s²", "Sollwert: 9,8 m/s²"), { size: 11 }));
+            s.add(f.text(194, 132, Bs(f, "kabul edilen: 9,8 m/s²", "accepted: 9.8 m/s²", "Sollwert: 9,8 m/s²"), { size: 11 }));
             return s;
           },
           text: X((w) => w("Bir öğrenci, basit sarkaçla yer çekimi ivmesini dört kez ölçüyor ve sonuçları şekildeki tabloya yazıyor. Kabul edilen değer 9,8 m/s² olduğuna göre, ölçümlerin ortalamasının bağıl hatası yüzde kaçtır? (Bağıl hata = |ortalama − kabul edilen değer| / kabul edilen değer · 100)",
@@ -295,6 +295,8 @@
           figure: (v, f) => {
             const s = f.svg(340, 208), yt = 44, yb = 180, xc = 150, h = yb - yt;
             s.add(f.rect(xc - 14, yt - 14, 64, h + 28, "obj", 6), f.text(xc + 18, yt - 22, "mL", { size: 11, cls: "mut" }));
+            const yl = yb - (h * Math.ceil(v.n * 0.6)) / v.n, xa = xc - 12.5, xz = xc + 48.5, ym = (xa + xz) / 2;
+            s.add(f.path(`M${xa} ${yl - 4} Q${ym} ${yl + 4} ${xz} ${yl - 4} L${xz} ${yb + 9} Q${xz} ${yb + 13} ${xz - 4} ${yb + 13} L${xa + 4} ${yb + 13} Q${xa} ${yb + 13} ${xa} ${yb + 9} Z`, "liq"), f.path(`M${xa} ${yl - 4} Q${ym} ${yl + 4} ${xz} ${yl - 4}`, "liq-edge"));
             for (let i = 0; i <= v.n; i++) {
               const y = yb - (h * i) / v.n, maj = i === 0 || i === v.n;
               s.add(f.line(xc - 14, y, xc - 14 + (maj ? 22 : 11), y, maj ? "ln" : "thin"));
