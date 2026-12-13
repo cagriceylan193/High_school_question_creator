@@ -701,4 +701,559 @@
       ],
     },
   });
+  // >>> aile20-vektor BAŞ
+  // ---------- aile-20 (#23): 11. sınıf vektör — 3 kolay + 3 zor kalıp ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const D2R = Math.PI / 180;
+    const TX = "pick(p, 3, 4, 6, 8, 5, 12, 9, 12)", TY = "pick(p, 4, 3, 8, 6, 12, 5, 12, 9)", TR = "pick(p, 5, 5, 10, 10, 13, 13, 15, 15)"; // x² + y² = R²
+    const pusulaOk = (f, s, x, y) => s.add(f.arrow(x, y + 12, x, y - 14, "acc"), f.text(x, y - 24, FC(f, "kuzey", "north", "Nord"), { cls: "mut", size: 10 }));
+
+    // ---------- 1) fiz11-vektor-yol-yer-degistirme-2b (kolay): üç-dört parçalı yolda yer değiştirme büyüklüğü ----------
+    const yolFig = (f, legs, unit, ikon) => {
+      const s = f.svg(340, 200), pts = [[0, 0]];
+      legs.forEach((l) => pts.push([pts[pts.length - 1][0] + l[0], pts[pts.length - 1][1] + l[1]]));
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+      const k = Math.min(230 / Math.max(mxx - mnx, 1e-9), 122 / Math.max(mxy - mny, 1e-9));
+      const P = pts.map((p) => [140 + (p[0] - (mnx + mxx) / 2) * k, 92 - (p[1] - (mny + mxy) / 2) * k]);
+      const cg = [P.reduce((t, p) => t + p[0], 0) / P.length, P.reduce((t, p) => t + p[1], 0) / P.length];
+      s.add(f.dashed(P[0][0], P[0][1], P[P.length - 1][0], P[P.length - 1][1]));
+      legs.forEach((l, i) => {
+        const [x1, y1] = P[i], [x2, y2] = P[i + 1], mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+        let nx = -dy / L, ny = dx / L;
+        if ((mx + nx - cg[0]) ** 2 + (my + ny - cg[1]) ** 2 < (mx - nx - cg[0]) ** 2 + (my - ny - cg[1]) ** 2) { nx = -nx; ny = -ny; }
+        s.add(f.arrow(x1, y1, x2, y2, "acc"), f.text(mx + nx * 9, my + ny * 9, String(i + 1), { cls: "b", size: 11, halo: true }));
+      });
+      [0, P.length - 1].forEach((i) => { // A: ilk parçanın tersi yönünde, B: son parçanın devamında
+        const p = P[i], q = i === 0 ? P[1] : P[P.length - 2], dx = i === 0 ? p[0] - q[0] : p[0] - q[0], dy = p[1] - q[1], L = Math.hypot(dx, dy) || 1;
+        s.add(f.dot(p[0], p[1], 3), f.text(p[0] + dx / L * 13, p[1] + dy / L * 13, i === 0 ? "A" : "B", { cls: "b", halo: true }));
+      });
+      s.add(f.simgeBuyuk(ikon, 34, 184, 0.55), f.text(200, 187, legs.map((l, i) => (i + 1) + ": " + f.n(Math.abs(l[0] || l[1])) + " " + unit).join("   "), { halo: true }));
+      pusulaOk(f, s, 312, 44);
+      return s;
+    };
+    const yv = (extra) => { // önce değer kümeleri, sonra dx/dy/R, sonra türetilenler (değişkenler sırayla hesaplanır)
+      const val = {}, der = {};
+      Object.keys(extra).forEach((k) => { (typeof extra[k] === "string" ? der : val)[k] = extra[k]; });
+      return Object.assign({ p: { values: [1, 2, 3, 4, 5, 6, 7, 8] } }, val, { dx: "s * " + TX, dy: "s * " + TY, R: "s * " + TR }, der);
+    };
+    const ay = (dxS, dyS, u, ayni) => X((w) => [
+      w((ayni ? "Aynı yöndeki parçalar toplanır, zıt yöndekiler çıkarılır. " : "Zıt yönlü parçalar birbirinden çıkarılır. ") + "Doğu–batı yönünde net yer değiştirme " + dxS + " = {dx} " + u + "; kuzey–güney yönünde " + dyS + " = {dy} " + u + ".",
+        (ayni ? "Parts in the same direction add, opposite parts subtract. " : "Opposite parts subtract. ") + "Net displacement east–west: " + dxS + " = {dx} " + u + "; north–south: " + dyS + " = {dy} " + u + ".",
+        (ayni ? "Gleichgerichtete Teile addieren sich, entgegengesetzte werden subtrahiert. " : "Entgegengesetzte Teile werden subtrahiert. ") + "Netto-Verschiebung Ost–West: " + dxS + " = {dx} " + u + "; Nord–Süd: " + dyS + " = {dy} " + u + "."),
+      w("Bileşenler birbirine dik olduğundan yer değiştirme = √({dx}² + {dy}²) = {R} " + u + ". (Alınan yol {L} " + u + "'dir; A ile B arasındaki doğrusal uzaklık yer değiştirmedir.)",
+        "The components are perpendicular, so displacement = √({dx}² + {dy}²) = {R} " + u + ". (The distance travelled is {L} " + u + "; the straight-line distance from A to B is the displacement.)",
+        "Die Anteile stehen senkrecht aufeinander, also Verschiebung = √({dx}² + {dy}²) = {R} " + u + ". (Der zurückgelegte Weg beträgt {L} " + u + "; der geradlinige Abstand von A nach B ist die Verschiebung.)"),
+    ]);
+    QB.add({
+      id: "fiz11-vektor-yol-yer-degistirme-2b", subject: "fizik", topic: "vektor", grade: 11, level: 1,
+      aile: "vektor-yol-2b", outcome: "FİZ.9.2.4", beceri: ["FBAB10"], // Maarif 9: vektörlerin toplanması
+      unit: "m", decimals: 0,
+      scenarios: [
+        { // k1 yürüyüş: kuzey, doğu, güney
+          vars: yv({ q: { values: [1, 2] }, s: { values: [10, 20] }, a: "dx", c: "s * q", b: "dy + c", L: "a + b + c" }),
+          unit: "m", answer: "R", distractors: ["L", "a + b - c", "a + b", "b - c"],
+          figure: (v, f) => yolFig(f, [[0, v.b], [v.a, 0], [0, -v.c]], "m", "person"),
+          text: X((w) => w("Bir öğrenci okul bahçesinde A noktasından yürümeye başlıyor: önce {b} m kuzeye, sonra {a} m doğuya, en sonda {c} m güneye yürüyüp B noktasında duruyor (şekil). A ile B arasındaki doğrusal uzaklık kaç m'dir?",
+            "A student starts walking at point A in a schoolyard: first {b} m north, then {a} m east, and finally {c} m south, stopping at point B (figure). What is the straight-line distance between A and B, in m?",
+            "Eine Schülerin geht auf dem Schulhof von Punkt A los: zuerst {b} m nach Norden, dann {a} m nach Osten und zuletzt {c} m nach Süden, und bleibt in Punkt B stehen (Abbildung). Wie groß ist der geradlinige Abstand zwischen A und B, in m?")),
+          steps: ay("{a}", "{b} − {c}", "m", false),
+        },
+        { // k2 gemi: doğu, kuzey, batı
+          vars: yv({ q: { values: [1, 2] }, s: { values: [2, 4] }, a: "dy", c: "s * q", b: "dx + c", L: "a + b + c" }),
+          unit: "km", answer: "R", distractors: ["L", "a + b - c", "a + b", "b - c"],
+          figure: (v, f) => yolFig(f, [[v.b, 0], [0, v.a], [-v.c, 0]], "km", "boat"),
+          text: X((w) => w("Bir yük gemisi limandan (A) çıkıp önce doğuya {b} km, sonra kuzeye {a} km gidiyor; yasak bölge yüzünden batıya {c} km dönüp demirliyor (B) (şekil). Geminin limana kuş uçuşu uzaklığı kaç km'dir?",
+            "A cargo ship leaves port (A), sails {b} km east and then {a} km north; because of a restricted zone it turns back {c} km west and anchors (B) (figure). What is the ship's straight-line distance from the port, in km?",
+            "Ein Frachtschiff verlässt den Hafen (A), fährt zuerst {b} km nach Osten und dann {a} km nach Norden; wegen eines Sperrgebiets kehrt es {c} km nach Westen um und ankert (B) (Abbildung). Wie groß ist die Luftlinie des Schiffes zum Hafen, in km?")),
+          steps: ay("{b} − {c}", "{a}", "km", false),
+        },
+        { // k3 depo arabası: kuzey, doğu, kuzey
+          vars: yv({ p: { values: [1, 2, 3, 4] }, q: { values: [1, 2] }, s: { values: [5, 10] }, a: "dx", c: "s * q", b: "dy - c", L: "a + b + c" }),
+          unit: "m", answer: "R", distractors: ["abs(dy - dx)", "dx + dy", "dx", "dy"],
+          figure: (v, f) => yolFig(f, [[0, v.b], [v.a, 0], [0, v.c]], "m", "cart"),
+          text: X((w) => w("Depodaki otomatik yük arabası A noktasından çıkıp önce kuzeye {b} m, sonra doğuya {a} m gidiyor, yeniden kuzeye {c} m giderek B noktasında duruyor (şekil). A ile B arasındaki doğrusal uzaklık kaç m'dir?",
+            "An automated guided cart in a warehouse leaves point A, moves {b} m north, then {a} m east, and then {c} m north again, stopping at point B (figure). What is the straight-line distance between A and B, in m?",
+            "Ein fahrerloses Transportfahrzeug im Lager startet in Punkt A, fährt zuerst {b} m nach Norden, dann {a} m nach Osten und anschließend wieder {c} m nach Norden und hält in Punkt B (Abbildung). Wie groß ist der geradlinige Abstand zwischen A und B, in m?")),
+          steps: ay("{b} + {c}", "{a}", "m", true),
+        },
+        { // k4 labirent robotu: doğu, kuzey, batı, kuzey
+          vars: yv({ p: { values: [1, 2, 3, 4] }, q: { values: [1, 2] }, s: { values: [10, 20] }, b1: "s * q", a2: "dx", a1: "dx + a2", b2: "dy - b1", L: "a1 + b1 + a2 + b2" }),
+          unit: "cm", answer: "R", distractors: ["L", "dx + dy", "a1 + b1", "dy"],
+          figure: (v, f) => yolFig(f, [[v.a1, 0], [0, v.b1], [-v.a2, 0], [0, v.b2]], "cm", "robot"),
+          text: X((w) => w("Bir labirent robotu A noktasından çıkıp sırasıyla {a1} cm doğuya, {b1} cm kuzeye, {a2} cm batıya ve {b2} cm kuzeye gidip B noktasında duruyor (şekil). Robotun A'ya göre yer değiştirmesinin büyüklüğü kaç cm'dir?",
+            "A maze robot leaves point A and moves {a1} cm east, {b1} cm north, {a2} cm west and {b2} cm north in that order, stopping at point B (figure). What is the magnitude of the robot's displacement from A, in cm?",
+            "Ein Labyrinth-Roboter startet in Punkt A und fährt nacheinander {a1} cm nach Osten, {b1} cm nach Norden, {a2} cm nach Westen und {b2} cm nach Norden und bleibt in Punkt B stehen (Abbildung). Wie groß ist der Betrag der Verschiebung des Roboters gegenüber A, in cm?")),
+          steps: ay("{a1} − {a2}", "{b1} + {b2}", "cm", true),
+        },
+        { // k5 kurye: kuzey, doğu, güney, doğu
+          vars: yv({ p: { values: [1, 2, 3, 4] }, q: { values: [1, 2] }, s: { values: [50, 100] }, b2: "s * q", b1: "dy + b2", a2: "dx / 2", a1: "dx / 2", L: "a1 + b1 + a2 + b2" }),
+          unit: "m", answer: "R", distractors: ["L", "dx + dy", "b1 + a1", "dx"],
+          figure: (v, f) => yolFig(f, [[0, v.b1], [v.a1, 0], [0, -v.b2], [v.a2, 0]], "m", "bike"),
+          text: X((w) => w("Bisikletli bir kurye A noktasından çıkıp {b1} m kuzeye, {a1} m doğuya, {b2} m güneye ve son olarak {a2} m doğuya gidip B adresine ulaşıyor (şekil). Kuryenin A'ya göre yer değiştirmesinin büyüklüğü kaç m'dir?",
+            "A cyclist courier leaves point A and rides {b1} m north, {a1} m east, {b2} m south and finally {a2} m east to reach address B (figure). What is the magnitude of the courier's displacement from A, in m?",
+            "Ein Fahrradkurier startet in Punkt A und fährt {b1} m nach Norden, {a1} m nach Osten, {b2} m nach Süden und zuletzt {a2} m nach Osten bis zur Adresse B (Abbildung). Wie groß ist der Betrag der Verschiebung des Kuriers gegenüber A, in m?")),
+          steps: ay("{a1} + {a2}", "{b1} − {b2}", "m", false),
+        },
+      ],
+    });
+
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
+
+  // ---------- 2) fiz11-bagil-hiz-dik-yonler (kolay): birbirine dik hareketlerde bağıl hız ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const pu = (f, s, x, y) => s.add(f.arrow(x, y + 12, x, y - 14, "acc"), f.text(x, y - 24, FC(f, "kuzey", "north", "Nord"), { cls: "mut", size: 10 }));
+    const lab = (f, ad, v, u) => ad + " = " + f.n(v) + " " + u;
+    // k1: kavşakta K (kuzeye) ve L (doğuya) araçları
+    const kavsakFig = (f, vK, vL, u) => {
+      const s = f.svg(340, 190), m = Math.max(vK, vL), lK = 78 * vK / m, lL = 96 * vL / m;
+      for (const x of [150, 190]) s.add(f.line(x, 8, x, 75, "thin"), f.line(x, 115, x, 182, "thin"));
+      for (const y of [75, 115]) s.add(f.line(8, y, 150, y, "thin"), f.line(190, y, 332, y, "thin"));
+      s.add(f.rect(160, 142, 20, 32, "obj", 3), f.text(170, 158, "K", { cls: "b", size: 12 }), f.arrow(170, 140, 170, 140 - lK, "acc"), f.text(196, 150, lab(f, "v_K", vK, u), { a: "start", halo: true }));
+      s.add(f.rect(24, 85, 32, 20, "obj", 3), f.text(40, 95, "L", { cls: "b", size: 12 }), f.arrow(58, 95, 58 + lL, 95, "acc"), f.text(58 + lL * 0.5, 80, lab(f, "v_L", vL, u), { halo: true }));
+      pu(f, s, 306, 44);
+      return s;
+    };
+    // k2: açık denizde iki gemi
+    const gemiFig = (f, vK, vL, u) => {
+      const s = f.svg(340, 190), m = Math.max(vK, vL), lK = 100 * vK / m, lL = 100 * vL / m;
+      s.add(f.simgeBuyuk("boat", 268, 70, 0.9), f.dashed(285, 70, 325, 70), f.arrow(250, 70, 250 - lK, 70, "acc"), f.text(250 - lK / 2, 52, lab(f, "v_K", vK, u), { halo: true }), f.text(268, 94, "K", { cls: "b", halo: true }));
+      s.add(f.simgeBuyuk("boat", 90, 150, 0.9), f.dashed(90, 163, 90, 183), f.arrow(90, 134, 90, 134 - lL, "acc"), f.text(98, 134 - lL / 2, lab(f, "v_L", vL, u), { a: "start", halo: true }), f.text(70, 158, "L", { cls: "b", halo: true }));
+      pu(f, s, 312, 118);
+      return s;
+    };
+    // k3: yürüyen bant ve enine yürüyen yolcu
+    const bantFig = (f, vB, vP, u) => {
+      const s = f.svg(340, 190), m = Math.max(vB, vP), lB = 130 * vB / m, lP = 70 * vP / m;
+      s.add(f.rect(30, 84, 280, 52, "obj"));
+      for (let x = 50; x < 300; x += 40) s.add(f.polyline([[x, 100], [x + 8, 110], [x, 120]], "thin"));
+      s.add(f.arrow(40, 70, 40 + lB, 70, "acc"), f.text(40 + lB / 2, 56, lab(f, "v_b", vB, u), { halo: true }));
+      s.add(f.simgeBuyuk("person", 170, 118, 0.7), f.arrow(204, 108, 204, 108 - lP, "acc"), f.text(212, 70, lab(f, "v_y", vP, u), { a: "start", halo: true }));
+      pu(f, s, 316, 50);
+      return s;
+    };
+    // k4: tren ve düşey yağmur
+    const yagmurFig = (f, vT, vY, u) => {
+      const s = f.svg(340, 190), m = Math.max(vT, vY), lT = 90 * vT / m, lY = 90 * vY / m;
+      s.add(f.line(10, 164, 330, 164, "ln thick"), f.simgeBuyuk("train", 80, 140, 1.1), f.arrow(130, 130, 130 + lT * 0.9, 130, "acc"), f.text(130 + lT * 0.45, 114, lab(f, "v_t", vT, u), { halo: true }));
+      for (const x of [215, 255, 295]) s.add(f.arrow(x, 24, x, 24 + lY, "acc"));
+      s.add(f.text(255, 24 + lY + 12, lab(f, "v_d", vY, u), { halo: true }));
+      return s;
+    };
+    // k5: nehirde tekne (kıyıdan bakan gözlemci)
+    const nehirFig = (f, vB, vA, u) => {
+      const s = f.svg(340, 190), m = Math.max(vB, vA), lB = 70 * vB / m, lA = 120 * vA / m;
+      s.add(f.line(12, 40, 328, 40, "ln thick"), f.line(12, 160, 328, 160, "ln thick"));
+      for (let x = 230; x < 320; x += 50) s.add(f.path(`M ${x} 130 q 6 -5 12 0 q 6 5 12 0`, "thin"));
+      s.add(f.simgeBuyuk("boat", 110, 140, 0.8), f.arrow(110, 122, 110, 122 - lB, "acc"), f.text(118, 122 - lB / 2, lab(f, "v_b", vB, u), { a: "start", halo: true }));
+      s.add(f.arrow(180, 90, 180 + lA, 90, "acc"), f.text(180 + lA / 2, 106, lab(f, "v_a", vA, u), { halo: true }));
+      pu(f, s, 312, 112);
+      return s;
+    };
+    const ad = (kim, u) => X((w) => [
+      w("Hızlar birbirine dik olduğundan " + kim[0] + " bileşke (bağıl) hızın büyüklüğü Pisagor ile bulunur: v = √({a}² + {b}²) = {R} " + u + ".",
+        "The velocities are perpendicular, so the magnitude of " + kim[1] + " is found with Pythagoras: v = √({a}² + {b}²) = {R} " + u + ".",
+        "Die Geschwindigkeiten stehen senkrecht aufeinander, daher folgt der Betrag " + kim[2] + " mit Pythagoras: v = √({a}² + {b}²) = {R} " + u + "."),
+      w("Hızları ya da hız farkını doğrudan toplamak/çıkarmak yalnız aynı doğrultuda geçerlidir; burada vektörlerin dik olduğu unutulmamalıdır.",
+        "Adding or subtracting the speeds directly is valid only along the same line; here the vectors are perpendicular.",
+        "Das direkte Addieren oder Subtrahieren der Beträge gilt nur auf einer Geraden; hier stehen die Vektoren senkrecht."),
+    ]);
+    const dis = ["a + b", "abs(a - b)", "max(a, b)", "min(a, b)"];
+    const tab = (...r) => (i) => "pick(p, " + r.map((x) => x[i]).join(", ") + ")";
+    const P4 = tab([3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10]);
+    QB.add({
+      id: "fiz11-bagil-hiz-dik-yonler", subject: "fizik", topic: "vektor", grade: 11, level: 1,
+      aile: "vektor-bagil-dik", outcome: "FİZ.9.2.4", beceri: ["FBAB10"],
+      unit: "m/s", decimals: 0,
+      scenarios: [
+        { // k1 kavşak, iki otomobil
+          vars: { p: { values: [1, 2, 3, 4] }, s: { values: [2, 3] }, a: "s * " + P4(0), b: "s * " + P4(1), R: "s * " + P4(2) },
+          unit: "m/s", answer: "R", distractors: dis, figure: (v, f) => kavsakFig(f, v.a, v.b, "m/s"),
+          text: X((w) => w("Bir kavşakta K otomobili kuzeye doğru {a} m/s, L otomobili doğuya doğru {b} m/s sabit süratle gidiyor (şekil). K'nin içindeki sürücüye göre L otomobilinin hızının büyüklüğü kaç m/s'dir?",
+            "At an intersection car K drives north at a constant {a} m/s and car L drives east at a constant {b} m/s (figure). What is the magnitude of the velocity of car L relative to the driver in K, in m/s?",
+            "An einer Kreuzung fährt Auto K mit konstant {a} m/s nach Norden und Auto L mit konstant {b} m/s nach Osten (Abbildung). Wie groß ist der Betrag der Geschwindigkeit von Auto L relativ zum Fahrer in K, in m/s?")),
+          steps: ad(["L'nin K'ye göre", "the velocity of L relative to K", "von L relativ zu K"], "m/s"),
+        },
+        { // k2 açık denizde iki gemi
+          vars: { p: { values: [1, 2] }, s: { values: [3, 5] }, a: "s * " + P4(0), b: "s * " + P4(1), R: "s * " + P4(2) },
+          unit: "km/h", answer: "R", distractors: dis, figure: (v, f) => gemiFig(f, v.a, v.b, "km/h"),
+          text: X((w) => w("Açık denizde K gemisi batıya doğru {a} km/h, L gemisi kuzeye doğru {b} km/h sabit süratle ilerliyor (şekil). K gemisinin kaptanına göre L gemisinin sürati kaç km/h'dir?",
+            "At sea, ship K sails west at a constant {a} km/h and ship L sails north at a constant {b} km/h (figure). What is the speed of ship L relative to the captain of ship K, in km/h?",
+            "Auf See fährt Schiff K mit konstant {a} km/h nach Westen und Schiff L mit konstant {b} km/h nach Norden (Abbildung). Wie groß ist die Geschwindigkeit von Schiff L relativ zum Kapitän von Schiff K, in km/h?")),
+          steps: ad(["L'nin K'ye göre", "the speed of L relative to K", "von L relativ zu K"], "km/h"),
+        },
+        { // k3 yürüyen bant
+          vars: { p: { values: [1, 2, 3, 4] }, a: "pick(p, 0.9, 1.2, 0.5, 1.2)", b: "pick(p, 1.2, 0.9, 1.2, 0.5)", R: "pick(p, 1.5, 1.5, 1.3, 1.3)" },
+          unit: "m/s", decimals: 1, answer: "R", distractors: dis, figure: (v, f) => bantFig(f, v.a, v.b, "m/s"),
+          text: X((w) => w("Bir havalimanında yürüyen bant yere göre {a} m/s sürati ile ilerliyor; bandın üzerindeki bir yolcu bant boyuna dik doğrultuda, banda göre {b} m/s sürati ile yürüyor (şekil). Yolcunun yere göre sürati kaç m/s'dir?",
+            "At an airport a moving walkway moves at {a} m/s relative to the ground; a passenger on it walks perpendicular to its length at {b} m/s relative to the walkway (figure). What is the passenger's speed relative to the ground, in m/s?",
+            "In einem Flughafen bewegt sich ein Laufband mit {a} m/s gegenüber dem Boden; ein Fahrgast darauf geht senkrecht zur Bandrichtung mit {b} m/s gegenüber dem Band (Abbildung). Wie groß ist die Geschwindigkeit des Fahrgastes gegenüber dem Boden, in m/s?")),
+          steps: ad(["yolcunun yere göre", "the passenger's velocity relative to the ground", "des Fahrgastes gegenüber dem Boden"], "m/s"),
+        },
+        { // k4 tren ve yağmur
+          vars: { p: { values: [1, 2, 3, 4] }, a: "pick(p, 12, 8, 15, 6)", b: "pick(p, 5, 6, 8, 8)", R: "pick(p, 13, 10, 17, 10)" },
+          unit: "m/s", answer: "R", distractors: dis, figure: (v, f) => yagmurFig(f, v.a, v.b, "m/s"),
+          text: X((w) => w("Düşey doğrultuda {b} m/s sürati ile düşen yağmur damlaları yatay raylarda {a} m/s sürati ile giden bir trenin penceresinden bakan yolcu tarafından gözleniyor (şekil). Yolcuya göre damlaların sürati kaç m/s'dir?",
+            "Raindrops fall vertically at {b} m/s and are observed by a passenger looking out of the window of a train moving at {a} m/s on horizontal rails (figure). What is the speed of the drops relative to the passenger, in m/s?",
+            "Regentropfen fallen senkrecht mit {b} m/s und werden von einem Fahrgast am Fenster eines mit {a} m/s auf waagerechten Schienen fahrenden Zuges beobachtet (Abbildung). Wie groß ist die Geschwindigkeit der Tropfen relativ zum Fahrgast, in m/s?")),
+          steps: ad(["damlaların yolcuya göre", "the drops relative to the passenger", "der Tropfen relativ zum Fahrgast"], "m/s"),
+        },
+        { // k5 nehirde tekne
+          vars: { p: { values: [1, 2, 3] }, a: "pick(p, 4, 12, 15)", b: "pick(p, 3, 5, 8)", R: "pick(p, 5, 13, 17)" },
+          unit: "m/s", answer: "R", distractors: dis, figure: (v, f) => nehirFig(f, v.a, v.b, "m/s"),
+          text: X((w) => w("Kıyıları paralel bir nehirde akıntı {b} m/s süratle akıyor; bir tekne akıntıya dik doğrultuda, suya göre {a} m/s sürati ile gidiyor (şekil). Kıyıda duran bir gözlemciye göre teknenin sürati kaç m/s'dir?",
+            "In a river with parallel banks the current flows at {b} m/s; a boat heads perpendicular to the current at {a} m/s relative to the water (figure). What is the boat's speed relative to an observer standing on the bank, in m/s?",
+            "In einem Fluss mit parallelen Ufern fließt die Strömung mit {b} m/s; ein Boot fährt senkrecht zur Strömung mit {a} m/s gegenüber dem Wasser (Abbildung). Wie groß ist die Geschwindigkeit des Bootes gegenüber einem Beobachter am Ufer, in m/s?")),
+          steps: ad(["teknenin kıyıya göre", "the boat's velocity relative to the bank", "des Bootes gegenüber dem Ufer"], "m/s"),
+        },
+      ],
+    });
+
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
+
+  // ---------- 3) fiz11-vektor-dik-kuvvet-ivme (kolay): birbirine dik kuvvetlerin bileşkesi ve ivme ----------
+  { // blok kapsamı
+    const { X } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const D2R = Math.PI / 180;
+    // merkezde cisim; kuvvetler: [{ac (°, 0 = sağ, 90 = yukarı), F, ad}] uzunluk ölçekli
+    const kuvvetFig = (f, o) => {
+      const s = f.svg(340, 190), cx = 170, cy = 100, mx = Math.max(...o.F.map((q) => q.F)), k = 48 / mx;
+      if (o.ikon === "kure") s.add(f.cisimSekli(cx, cy, 30, 30, "kure"));
+      else s.add(f.simgeBuyuk(o.ikon, cx, cy, 0.8));
+      o.F.forEach((q) => {
+        const c = Math.cos(q.ac * D2R), sn = -Math.sin(q.ac * D2R), L = q.F * k, x2 = cx + (20 + L) * c, y2 = cy + (20 + L) * sn;
+        s.add(f.arrow(cx + 20 * c, cy + 20 * sn, x2, y2, "acc"), f.text(x2 + 12 * c + (c > 0.3 ? 14 : c < -0.3 ? -14 : 0), y2 + 12 * sn, q.ad + " = " + f.n(q.F) + " N", { halo: true, a: c > 0.3 ? "start" : c < -0.3 ? "end" : "middle" }));
+      });
+      s.add(f.text(295, 172, "m = " + f.n(o.m) + " " + o.mu, { halo: true }));
+      return s;
+    };
+    const tb = (i) => "pick(p, " + [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10]].map((r) => r[i]).join(", ") + ")";
+    const st = (net) => X((w) => [
+      w("Kuvvetler birbirine dik olduğundan " + net[0] + " Pisagor ile bulunur: F = √({fa}² + {fb}²) = {R} N.",
+        "The forces are perpendicular, so " + net[1] + " follows from Pythagoras: F = √({fa}² + {fb}²) = {R} N.",
+        "Die Kräfte stehen senkrecht aufeinander, daher folgt " + net[2] + " mit Pythagoras: F = √({fa}² + {fb}²) = {R} N."),
+      w("Newton'ın ikinci yasasından a = F / m = {R} / {m} = {=R/m} m/s² (ivme, net kuvvetle aynı yönlüdür).",
+        "From Newton's second law, a = F / m = {R} / {m} = {=R/m} m/s² (the acceleration points along the net force).",
+        "Nach dem zweiten Newtonschen Gesetz ist a = F / m = {R} / {m} = {=R/m} m/s² (die Beschleunigung zeigt in Richtung der Nettokraft)."),
+    ]);
+    const dis = ["(fa + fb) / m", "abs(fa - fb) / m", "R", "max(fa, fb) / m"];
+    const vv = (m, s) => ({ p: { values: [1, 2, 3, 4] }, s: { values: s }, m: { values: m }, fa: "s * " + tb(0), fb: "s * " + tb(1), R: "s * " + tb(2) });
+    QB.add({
+      id: "fiz11-vektor-dik-kuvvet-ivme", subject: "fizik", topic: "vektor", grade: 11, level: 1,
+      aile: "vektor-dik-kuvvet", outcome: "FİZ.11.1.4", beceri: ["FBAB10"], // Newton + vektör toplama
+      unit: "m/s²", decimals: 0,
+      scenarios: [
+        { // k1 buzda sandık, iki halat (yatay/düşey)
+          vars: vv([5, 10], [2, 4, 6]), where: ["R % m == 0"], answer: "R / m", distractors: dis, unit: "m/s²",
+          figure: (v, f) => kuvvetFig(f, { ikon: "crate", m: v.m, mu: "kg", F: [{ ac: 0, F: v.fa, ad: "F_1" }, { ac: 90, F: v.fb, ad: "F_2" }] }),
+          text: X((w) => w("Sürtünmesiz buz pistinde duran {m} kg kütleli bir sandığa, birbirine dik iki halatla F₁ = {fa} N ve F₂ = {fb} N büyüklüğünde yatay kuvvetler uygulanıyor (üstten görünüş). Sandığın ivmesi kaç m/s²'dir?",
+            "Two ropes at right angles apply horizontal forces F₁ = {fa} N and F₂ = {fb} N to a {m} kg crate standing on a frictionless ice rink (top view). What is the crate's acceleration, in m/s²?",
+            "Zwei zueinander senkrechte Seile üben waagerechte Kräfte F₁ = {fa} N und F₂ = {fb} N auf eine {m} kg schwere Kiste auf einer reibungsfreien Eisfläche aus (Draufsicht). Wie groß ist die Beschleunigung der Kiste, in m/s²?")),
+          steps: st(["net kuvvet", "the net force", "die Nettokraft"]),
+        },
+        { // k2 kızak: F1 doğuya, F2 kuzeye, sürtünme F1'e ters
+          vars: Object.assign(vv([5, 10], [2, 4, 6, 8]), { fa: "s * " + tb(0) + " + 2", f: "2", fb: "s * " + tb(1) }), where: ["R % m == 0"], answer: "R / m", distractors: ["(fa + fb - f) / m", "(fa + fb) / m", "fa / m", "R"], unit: "m/s²",
+          figure: (v, f) => kuvvetFig(f, { ikon: "sled", m: v.m, mu: "kg", F: [{ ac: 0, F: v.fa, ad: "F" }, { ac: 90, F: v.fb, ad: "T" }, { ac: 180, F: v.f, ad: "f" }] }),
+          text: X((w) => w("Yatay bir kar zemininde duran {m} kg kütleli bir kızağa doğuya F = {fa} N, kuzeye T = {fb} N büyüklüğünde yatay kuvvetler uygulanıyor; zemin batıya doğru f = {f} N sürtünme kuvveti uyguluyor (üstten görünüş). Kızağın ivmesi kaç m/s²'dir?",
+            "Horizontal forces F = {fa} N east and T = {fb} N north act on a {m} kg sled on level snow; the ground exerts a friction force f = {f} N towards the west (top view). What is the sled's acceleration, in m/s²?",
+            "Auf einen {m} kg schweren Schlitten auf ebenem Schnee wirken waagerechte Kräfte F = {fa} N nach Osten und T = {fb} N nach Norden; der Boden übt eine Reibungskraft f = {f} N nach Westen aus (Draufsicht). Wie groß ist die Beschleunigung des Schlittens, in m/s²?")),
+          steps: X((w) => [
+            w("Doğu–batı yönünde net kuvvet {fa} − {f} = {=fa-f} N, kuzey yönünde {fb} N'dur; bunlar birbirine diktir: F = √({=fa-f}² + {fb}²) = {R} N.",
+              "Net force east–west is {fa} − {f} = {=fa-f} N and north it is {fb} N; these are perpendicular: F = √({=fa-f}² + {fb}²) = {R} N.",
+              "Die Nettokraft in Ost–West-Richtung ist {fa} − {f} = {=fa-f} N, nach Norden {fb} N; beide stehen senkrecht: F = √({=fa-f}² + {fb}²) = {R} N."),
+            w("a = F / m = {R} / {m} = {=R/m} m/s².", "a = F / m = {R} / {m} = {=R/m} m/s².", "a = F / m = {R} / {m} = {=R/m} m/s²."),
+          ]),
+        },
+        { // k3 uydu, eğik eksenli iki itici
+          vars: vv([5, 10, 25], [5, 10]), where: ["R % m == 0"], answer: "R / m", distractors: dis, unit: "m/s²",
+          figure: (v, f) => kuvvetFig(f, { ikon: "kure", m: v.m, mu: "kg", F: [{ ac: 30, F: v.fa, ad: "F_1" }, { ac: 120, F: v.fb, ad: "F_2" }] }),
+          text: X((w) => w("Uzayda serbest bir mikro uydunun ({m} kg) iki itici motoru birbirine dik doğrultuda F₁ = {fa} N ve F₂ = {fb} N itki uyguluyor; başka kuvvet yoktur (şekil). Uydunun ivmesinin büyüklüğü kaç m/s²'dir?",
+            "Two thrusters of a free micro-satellite ({m} kg) in space push at right angles with F₁ = {fa} N and F₂ = {fb} N; no other force acts (figure). What is the magnitude of the satellite's acceleration, in m/s²?",
+            "Zwei Triebwerke eines freien Mikrosatelliten ({m} kg) im Weltraum schieben senkrecht zueinander mit F₁ = {fa} N und F₂ = {fb} N; weitere Kräfte wirken nicht (Abbildung). Wie groß ist der Betrag der Beschleunigung des Satelliten, in m/s²?")),
+          steps: st(["bileşke kuvvet", "the resultant force", "die resultierende Kraft"]),
+        },
+        { // k4 tekne: motor itkisi kuzeye, akıntı kuvveti doğuya
+          vars: vv([20, 50, 100], [20, 40]), where: ["R % m == 0"], answer: "R / m", distractors: dis, unit: "m/s²",
+          figure: (v, f) => kuvvetFig(f, { ikon: "boat", m: v.m, mu: "kg", F: [{ ac: 90, F: v.fa, ad: "F_m" }, { ac: 0, F: v.fb, ad: "F_a" }] }),
+          text: X((w) => w("Kütlesi {m} kg olan bir sandal, motorunun kuzeye doğru uyguladığı F_m = {fa} N itki ile akıntının doğuya doğru uyguladığı F_a = {fb} N kuvvetin etkisindedir; başka yatay kuvvet yoktur (üstten görünüş). Sandalın ivmesi kaç m/s²'dir?",
+            "A {m} kg dinghy is acted on by its motor's thrust F_m = {fa} N towards the north and by the current's force F_a = {fb} N towards the east; there is no other horizontal force (top view). What is the dinghy's acceleration, in m/s²?",
+            "Ein {m} kg schweres Schlauchboot erfährt den Schub seines Motors F_m = {fa} N nach Norden und die Kraft der Strömung F_a = {fb} N nach Osten; weitere waagerechte Kräfte gibt es nicht (Draufsicht). Wie groß ist die Beschleunigung des Bootes, in m/s²?")),
+          steps: st(["bileşke kuvvet", "the resultant force", "die resultierende Kraft"]),
+        },
+        { // k5 hava hokeyi: iki oyuncu, 60° değil dik, eksenler eğik
+          vars: vv([2, 5], [1, 2, 3, 4]), where: ["R % m == 0"], answer: "R / m", distractors: dis, unit: "m/s²",
+          figure: (v, f) => kuvvetFig(f, { ikon: "puck", m: v.m, mu: "kg", F: [{ ac: 150, F: v.fa, ad: "F_1" }, { ac: 240, F: v.fb, ad: "F_2" }] }),
+          text: X((w) => w("Hava hokeyi masasında sürtünmesiz kayan {m} kg kütleli bir diske, iki oyuncu aynı anda dik doğrultularda F₁ = {fa} N ve F₂ = {fb} N büyüklüğünde yatay vuruşlar yapıyor ve vuruşlar sürerken başka kuvvet yoktur (üstten görünüş). Diskin ivmesi kaç m/s²'dir?",
+            "On a frictionless air-hockey table two players hit a {m} kg puck at the same time along perpendicular lines with horizontal forces F₁ = {fa} N and F₂ = {fb} N; no other force acts while they push (top view). What is the puck's acceleration, in m/s²?",
+            "Auf einem reibungsfreien Airhockey-Tisch schlagen zwei Spieler gleichzeitig senkrecht zueinander mit waagerechten Kräften F₁ = {fa} N und F₂ = {fb} N auf einen {m} kg schweren Puck; solange sie schieben, wirkt keine weitere Kraft (Draufsicht). Wie groß ist die Beschleunigung des Pucks, in m/s²?")),
+          steps: st(["bileşke kuvvet", "the resultant force", "die resultierende Kraft"]),
+        },
+      ],
+    });
+
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
+
+  // ---------- aile-20 (#23): 11. sınıf vektör — 3 zor kalıp (açılı kuvvetler + hareket, ortalama hız vektörü, dört kuvvetin dengesi) ----------
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    const T0 = QB.templates.length;
+    const D2R = Math.PI / 180;
+    const pickL = (p, arr) => "pick(p, " + arr.join(", ") + ")";
+    // merkezde cisim; kuvvetler: [{ac (°, 0 = sağ, 90 = yukarı), F, ad}]; uzunluk ölçekli (en büyük kuvvet 62 px)
+    const kFig = (f, o) => {
+      const s = f.svg(340, 190), cx = 170, cy = 92, mx = Math.max(...o.F.map((q) => q.F)), k = 48 / mx;
+      if (o.ikon === "kure") s.add(f.cisimSekli(cx, cy, 30, 30, "kure"));
+      else s.add(f.simgeBuyuk(o.ikon, cx, cy, 0.8));
+      o.F.forEach((q) => {
+        const c = Math.cos(q.ac * D2R), sn = -Math.sin(q.ac * D2R), L = q.F * k, x2 = cx + (20 + L) * c, y2 = cy + (20 + L) * sn;
+        s.add(f.arrow(cx + 20 * c, cy + 20 * sn, x2, y2, "acc"), f.text(x2 + 12 * c + (c > 0.3 ? 14 : c < -0.3 ? -14 : 0), y2 + 12 * sn, q.ad + " = " + (q.gizli ? "?" : f.n(q.F) + " " + (o.birim || "N")), { halo: true, a: c > 0.3 ? "start" : c < -0.3 ? "end" : "middle" }));
+      });
+      if (o.aci) s.add(f.text(cx + o.aci[0], cy + o.aci[1], o.aci[2], { halo: true, cls: "mut" }));
+      if (o.alt) s.add(f.text(300, 176, o.alt, { halo: true, a: "end" }));
+      return s;
+    };
+
+    // ---------- 1) fiz11-vektor-aci-kuvvet-yer-degistirme (zor): açılı iki kuvvet → bileşke → ivme → yer değiştirme ----------
+    const P60 = [[3, 5, 7], [5, 3, 7], [7, 8, 13], [8, 7, 13]], P120 = [[5, 8, 7], [8, 3, 7], [7, 15, 13], [15, 7, 13]]; // a² + b² + ab = c² ve a² + b² − ab = c²
+    const rot = (arr, n) => arr.slice(n % arr.length).concat(arr.slice(0, n % arr.length));
+    const av = (P, mS, tS) => ({ p: { values: rot([1, 2, 3, 4], mS) }, s: { values: rot([2, 5, 10, 20], mS) }, a: { values: rot([1, 2, 3, 4], mS) }, t: { values: tS }, fa: "s * " + pickL("p", P.map((r) => r[0])), fb: "s * " + pickL("p", P.map((r) => r[1])), R: "s * " + pickL("p", P.map((r) => r[2])), m: "R / a" });
+    const adim = (c, ad) => X((w) => [
+      w("Kuvvetlerin arasındaki açı " + ad + "° olduğundan bileşke kosinüs teoremiyle bulunur: F² = {fa}² + {fb}² " + (c > 0 ? "+" : "−") + " {fa}·{fb} (cos " + ad + "° = " + (c > 0 ? "0,5" : "−0,5") + ") → F = {R} N.",
+        "The angle between the forces is " + ad + "°, so the resultant follows from the law of cosines: F² = {fa}² + {fb}² " + (c > 0 ? "+" : "−") + " {fa}·{fb} (cos " + ad + "° = " + (c > 0 ? "0.5" : "−0.5") + ") → F = {R} N.",
+        "Der Winkel zwischen den Kräften beträgt " + ad + "°, die Resultierende folgt also aus dem Kosinussatz: F² = {fa}² + {fb}² " + (c > 0 ? "+" : "−") + " {fa}·{fb} (cos " + ad + "° = " + (c > 0 ? "0,5" : "−0,5") + ") → F = {R} N."),
+      w("İvme a = F / m = {R} / {m} = {a} m/s².", "Acceleration a = F / m = {R} / {m} = {a} m/s².", "Beschleunigung a = F / m = {R} / {m} = {a} m/s²."),
+      w("Durgun halden hareket: x = ½·a·t² = ½ · {a} · {t}² = {=a*t*t/2} m.", "Starting from rest: x = ½·a·t² = ½ · {a} · {t}² = {=a*t*t/2} m.", "Aus der Ruhe: x = ½·a·t² = ½ · {a} · {t}² = {=a*t*t/2} m."),
+    ]);
+    const dis1 = ["(fa + fb) / m * t * t / 2", "sqrt(fa * fa + fb * fb) / m * t * t / 2", "R / m * t * t", "R / m * t / 2"];
+    QB.add({
+      id: "fiz11-vektor-aci-kuvvet-yer-degistirme", subject: "fizik", topic: "vektor", grade: 11, level: 3,
+      aile: "vektor-aci-kuvvet", outcome: "FİZ.11.1.4", beceri: ["FBAB10"], // Newton + vektör toplama
+      unit: "m", decimals: 0,
+      scenarios: [
+        { // k1 buzda sandık, iki halat 60°
+          vars: av(P60, 0, [2, 4, 6]), where: ["R % a == 0"], answer: "a * t * t / 2", distractors: dis1, unit: "m",
+          figure: (v, f) => kFig(f, { ikon: "crate", F: [{ ac: 30, F: v.fa, ad: "F_1" }, { ac: -30, F: v.fb, ad: "F_2" }], alt: "m = " + f.n(v.m) + " kg", aci: [50, 0, "60°"] }),
+          text: X((w) => w("Sürtünmesiz buz pistinde durmakta olan {m} kg kütleli bir sandığa, aralarındaki açı 60° olan iki halatla F₁ = {fa} N ve F₂ = {fb} N büyüklüğünde yatay kuvvetler uygulanıyor (üstten görünüş). Sandık {t} s sonra durduğu yerden kaç m uzaklıkta olur? (cos 60° = 0,5)",
+            "Two ropes at 60° to each other apply horizontal forces F₁ = {fa} N and F₂ = {fb} N to a {m} kg crate at rest on a frictionless ice rink (top view). How far from its starting point is the crate after {t} s? (cos 60° = 0.5)",
+            "Zwei Seile im Winkel von 60° zueinander üben waagerechte Kräfte F₁ = {fa} N und F₂ = {fb} N auf eine ruhende {m} kg schwere Kiste auf einer reibungsfreien Eisfläche aus (Draufsicht). Wie weit ist die Kiste nach {t} s von ihrem Startpunkt entfernt? (cos 60° = 0,5)")),
+          steps: adim(1, "60"),
+        },
+        { // k2 hava hokeyi, 120° (kuvvetler arasında geniş açı)
+          vars: av(P120, 1, [2, 4, 6, 8]), where: ["R % a == 0", "m >= 40"], answer: "a * t * t / 2", distractors: dis1, unit: "m",
+          figure: (v, f) => kFig(f, { ikon: "person", F: [{ ac: 150, F: v.fa, ad: "F_1" }, { ac: 30, F: v.fb, ad: "F_2" }], alt: "m = " + f.n(v.m) + " kg", aci: [0, -22, "120°"] }),
+          text: X((w) => w("Buz pistinde durmakta olan {m} kg kütleli bir patenciyi iki arkadaşı aynı anda, aralarındaki açı 120° olan doğrultularda F₁ = {fa} N ve F₂ = {fb} N büyüklüğünde yatay kuvvetlerle itiyor; kuvvetler sürekli etkir ve sürtünme yoktur (üstten görünüş). Patenci {t} s sonra başlangıç noktasından kaç m uzaklıkta olur? (cos 120° = −0,5)",
+            "On an ice rink two friends push a {m} kg skater at rest at the same time along directions 120° apart with horizontal forces F₁ = {fa} N and F₂ = {fb} N; the forces act continuously and there is no friction (top view). How far from the starting point is the skater after {t} s? (cos 120° = −0.5)",
+            "Auf einer Eisfläche schieben zwei Freunde eine ruhende, {m} kg schwere Eisläuferin gleichzeitig in Richtungen, die 120° auseinanderliegen, mit waagerechten Kräften F₁ = {fa} N und F₂ = {fb} N; die Kräfte wirken dauernd und es gibt keine Reibung (Draufsicht). Wie weit ist die Eisläuferin nach {t} s vom Startpunkt entfernt? (cos 120° = −0,5)")),
+          steps: adim(-1, "120"),
+        },
+        { // k3 kar kızağı, iki traktör 60°: verilen yer değiştirmeden süre sorulur
+          vars: Object.assign(av(P60, 2, [2, 3, 4, 5, 6, 8, 10]), { x: "a * t * t / 2" }), where: ["R % a == 0", "a <= 2", "a * t * t % 2 == 0"], answer: "t", distractors: ["sqrt(2 * x * m / (fa + fb))", "sqrt(2 * x * m / sqrt(fa * fa + fb * fb))", "2 * x / a", "sqrt(x / a)"], unit: "s",
+          figure: (v, f) => kFig(f, { ikon: "sled", F: [{ ac: 150, F: v.fa, ad: "F_1" }, { ac: 90, F: v.fb, ad: "F_2" }], birim: "kN", alt: "m = " + f.n(v.m) + " t", aci: [-24, -36, "60°"] }),
+          text: X((w) => w("Düz bir kar zemininde durmakta olan {m} ton kütleli bir kızağı, iki traktör aralarındaki açı 60° olacak biçimde F₁ = {fa} kN ve F₂ = {fb} kN büyüklüğünde yatay kuvvetlerle çekiyor; zeminin sürtünmesi ihmal edilecektir (üstten görünüş; cos 60° = 0,5). Kızağın başlangıç noktasından {x} m uzaklaşması için traktörler kaç saniye çekmelidir?",
+            "Two tractors pull a {m} tonne sled at rest on level snow with horizontal forces F₁ = {fa} kN and F₂ = {fb} kN at 60° to each other; ground friction is neglected (top view; cos 60° = 0.5). For how many seconds must the tractors pull for the sled to move {x} m from its starting point?",
+            "Zwei Traktoren ziehen einen ruhenden {m} t schweren Schlitten auf ebenem Schnee mit waagerechten Kräften F₁ = {fa} kN und F₂ = {fb} kN im Winkel von 60° zueinander; Bodenreibung wird vernachlässigt (Draufsicht; cos 60° = 0,5). Wie viele Sekunden müssen die Traktoren ziehen, damit sich der Schlitten {x} m vom Startpunkt entfernt?")),
+          steps: X((w) => [
+            w("Kuvvetlerin arasındaki açı 60° olduğundan bileşke: F² = {fa}² + {fb}² + {fa}·{fb} → F = {R} kN. İvme a = F / m = {R} / {m} = {a} m/s².", "The angle between the forces is 60°, so F² = {fa}² + {fb}² + {fa}·{fb} → F = {R} kN. Acceleration a = F / m = {R} / {m} = {a} m/s².", "Der Winkel zwischen den Kräften beträgt 60°, also F² = {fa}² + {fb}² + {fa}·{fb} → F = {R} kN. Beschleunigung a = F / m = {R} / {m} = {a} m/s²."),
+            w("Durgun halden: x = ½·a·t² → t = √(2x / a) = √(2 · {x} / {a}) = {t} s.", "From rest: x = ½·a·t² → t = √(2x / a) = √(2 · {x} / {a}) = {t} s.", "Aus der Ruhe: x = ½·a·t² → t = √(2x / a) = √(2 · {x} / {a}) = {t} s."),
+          ]),
+        },
+        { // k4 uzay: iki itici 120°
+          vars: av(P120, 3, [2, 4, 6]), where: ["R % a == 0"], answer: "a * t * t / 2", distractors: dis1, unit: "m",
+          figure: (v, f) => kFig(f, { ikon: "kure", F: [{ ac: 100, F: v.fa, ad: "F_1" }, { ac: 220, F: v.fb, ad: "F_2" }], alt: "m = " + f.n(v.m) + " kg", aci: [-42, -16, "120°"] }),
+          text: X((w) => w("Uzayda göreli olarak durgun hâlde bulunan {m} kg kütleli bir uydunun iki itici motoru, itki doğrultuları arasındaki açı 120° olacak biçimde F₁ = {fa} N ve F₂ = {fb} N itki uyguluyor; başka kuvvet yoktur (şekil). Motorlar {t} s boyunca çalışırsa uydu bu sürede başlangıç noktasından kaç m uzaklaşır? (cos 120° = −0,5)",
+            "A {m} kg satellite, at rest relative to its surroundings in space, has two thrusters pushing with F₁ = {fa} N and F₂ = {fb} N along directions 120° apart; no other force acts (figure). If the thrusters run for {t} s, how far does the satellite move from its starting point in that time? (cos 120° = −0.5)",
+            "Ein {m} kg schwerer Satellit, der im Weltraum relativ ruht, wird von zwei Triebwerken mit F₁ = {fa} N und F₂ = {fb} N in Richtungen geschoben, die 120° auseinanderliegen; weitere Kräfte wirken nicht (Abbildung). Laufen die Triebwerke {t} s lang, wie weit entfernt sich der Satellit in dieser Zeit von seinem Startpunkt? (cos 120° = −0,5)")),
+          steps: adim(-1, "120"),
+        },
+        { // k5 tekne: istenen ivme için ikinci ipin kuvveti sorulur
+          vars: { p: { values: [4, 3, 2, 1] }, s: { values: [20, 10, 5] }, a: { values: [3, 1, 2] }, fa: "s * " + pickL("p", P60.map((r) => r[0])), fb: "s * " + pickL("p", P60.map((r) => r[1])), R: "s * " + pickL("p", P60.map((r) => r[2])), m: "R / a" },
+          where: ["R % a == 0", "m >= 20"], answer: "fb", distractors: ["R - fa", "R", "sqrt(R * R - fa * fa)", "R * R / fa"], unit: "N",
+          figure: (v, f) => kFig(f, { ikon: "boat", F: [{ ac: 60, F: v.fa, ad: "F_1" }, { ac: 120, F: v.fb, ad: "F_2", gizli: true }], alt: "m = " + f.n(v.m) + " kg", aci: [0, -36, "60°"] }),
+          text: X((w) => w("Durgun gölde durmakta olan {m} kg kütleli bir botu iki kayakçı, aralarındaki açı 60° olacak biçimde iplerle çekiyor; birinci ip botu F₁ = {fa} N'luk kuvvetle çekiyor (üstten görünüş; cos 60° = 0,5). Su direnci ihmal edildiğine göre botun ivmesinin {a} m/s² olması için ikinci ipin uygulaması gereken kuvvet kaç N'dir?",
+            "Two water-skiers pull a {m} kg boat at rest on a still lake with ropes at 60° to each other; the first rope pulls with F₁ = {fa} N (top view; cos 60° = 0.5). Neglecting water resistance, what force must the second rope apply so that the boat's acceleration is {a} m/s²?",
+            "Zwei Wasserskifahrer ziehen ein ruhendes {m} kg schweres Boot auf einem stillen See mit Seilen im Winkel von 60° zueinander; das erste Seil zieht mit F₁ = {fa} N (Draufsicht; cos 60° = 0,5). Welche Kraft muss das zweite Seil ausüben, damit die Beschleunigung des Bootes {a} m/s² beträgt, wenn der Wasserwiderstand vernachlässigt wird?")),
+          steps: X((w) => [
+            w("Gereken bileşke kuvvet F = m · a = {m} · {a} = {R} N.", "The required resultant force is F = m · a = {m} · {a} = {R} N.", "Die erforderliche resultierende Kraft ist F = m · a = {m} · {a} = {R} N."),
+            w("Açı 60° olduğundan F² = F₁² + F₂² + F₁·F₂ → {R}² = {fa}² + F₂² + {fa}·F₂. Bu denklemi sağlayan değer F₂ = {fb} N'dur (kontrol: {fa}² + {fb}² + {fa}·{fb} = {=fa*fa+fb*fb+fa*fb} = {R}²).", "With 60°, F² = F₁² + F₂² + F₁·F₂ → {R}² = {fa}² + F₂² + {fa}·F₂. The value that satisfies it is F₂ = {fb} N (check: {fa}² + {fb}² + {fa}·{fb} = {=fa*fa+fb*fb+fa*fb} = {R}²).", "Bei 60° gilt F² = F₁² + F₂² + F₁·F₂ → {R}² = {fa}² + F₂² + {fa}·F₂. Der Wert F₂ = {fb} N erfüllt dies (Kontrolle: {fa}² + {fb}² + {fa}·{fb} = {=fa*fa+fb*fb+fa*fb} = {R}²)."),
+          ]),
+        },
+      ],
+    });
+
+    // ---------- 2) fiz11-vektor-ortalama-hiz-vektoru (zor): etaplı hareket → yer değiştirme vektörü → ortalama hız / sürat ----------
+    const VS = [2, 3, 4, 5, 6, 8, 10], TS = [5, 10, 15, 20, 25, 30];
+    const rr = (rows, keyf, off, cap) => { // cevap değerlerine göre dönüşümlü seç: çeşitli cevaplar
+      const g = {}; rows.forEach((r) => { (g[keyf(r)] = g[keyf(r)] || []).push(r); });
+      const ks = Object.keys(g).sort((a, b) => a - b), n = ks.length ? off % ks.length : 0, k0 = ks.slice(n).concat(ks.slice(0, n)), out = [];
+      for (let i = 0; out.length < cap; i++) { let any = false; for (const k of k0) if (g[k][i]) { out.push(g[k][i]); any = true; if (out.length >= cap) break; } if (!any) break; }
+      return out;
+    };
+    const ROW = [], ROW4 = [], ROW5 = [];
+    for (const v1 of VS) for (const t1 of TS) for (const v2 of VS) for (const t2 of TS) {
+      const a = v1 * t1, b = v2 * t2, r = Math.sqrt(a * a + b * b), T = t1 + t2;
+      if (Number.isInteger(r) && a !== b && v1 !== v2 && (4 * r) % T === 0 && r / T >= 1 && r / T <= 12) ROW.push([v1, t1, v2, t2]);
+      if (a !== b && (Math.abs(a - b) * 100) % T === 0 && Math.abs(a - b) / T >= 0.25) ROW4.push([v1, t1, v2, t2]);
+      for (const v3 of VS) for (const t3 of TS) {
+        const c = v3 * t3, d = a - c, r3 = Math.sqrt(d * d + b * b), T3 = T + t3;
+        if (d !== 0 && Number.isInteger(r3) && (2 * r3) % T3 === 0 && r3 / T3 >= 0.5 && r3 / T3 <= 10 && v1 !== v3) ROW5.push([v1, t1, v2, t2, v3, t3]);
+      }
+    }
+    const colV = (rows, names) => { const o = { p: { values: rows.map((_, i) => i + 1) } }; names.forEach((nm, i) => { o[nm] = pickL("p", rows.map((r) => r[i])); }); return o; };
+    // etap listesi: [{d (yön °: 0 doğu, 90 kuzey, 180 batı, 270 güney), i (etap no)}]
+    const oFig = (f, legs, v, ikon, bir) => {
+      const s = f.svg(340, 200), pts = [[0, 0]];
+      legs.forEach((q) => { const L = v["v" + q.i] * v["t" + q.i], p = pts[pts.length - 1]; pts.push([p[0] + Math.round(Math.cos(q.d * D2R)) * L, p[1] + Math.round(Math.sin(q.d * D2R)) * L]); });
+      const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+      const k = Math.min(200 / Math.max(mxx - mnx, 1e-9), 100 / Math.max(mxy - mny, 1e-9)), P = pts.map((q) => [130 + (q[0] - (mnx + mxx) / 2) * k, 96 - (q[1] - (mny + mxy) / 2) * k]);
+      const cg = [P.reduce((t, q) => t + q[0], 0) / P.length, P.reduce((t, q) => t + q[1], 0) / P.length];
+      s.add(f.dashed(P[0][0], P[0][1], P[P.length - 1][0], P[P.length - 1][1]));
+      legs.forEach((q, i) => {
+        const [x1, y1] = P[i], [x2, y2] = P[i + 1], mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, Ln = Math.hypot(dx, dy); let nx = -dy / Ln, ny = dx / Ln;
+        if ((mx + nx - cg[0]) ** 2 + (my + ny - cg[1]) ** 2 < (mx - nx - cg[0]) ** 2 + (my - ny - cg[1]) ** 2) { nx = -nx; ny = -ny; }
+        const sp = o_hide(q, v) ? "v" + "₁₂₃"[q.i - 1] + " = ?" : "v" + "₁₂₃"[q.i - 1] + " = " + f.n(v["v" + q.i]) + " " + bir, t2 = "t" + "₁₂₃"[q.i - 1] + " = " + f.n(v["t" + q.i]) + " s";
+        s.add(f.arrow(x1, y1, x2, y2, "acc"), Math.abs(nx) > 0.5 ? f.text(mx + nx * 14, my - 8, sp, { halo: true, a: nx > 0 ? "start" : "end" }) + f.text(mx + nx * 14, my + 8, t2, { halo: true, a: nx > 0 ? "start" : "end" }) : f.text(mx, my + ny * 16, sp + ", " + t2, { halo: true }));
+      });
+      [0, P.length - 1].forEach((i) => { const j = i === 0 ? 1 : P.length - 2, dx = P[i][0] - P[j][0], dy = P[i][1] - P[j][1], Ln = Math.hypot(dx, dy) || 1; s.add(f.dot(P[i][0], P[i][1], 3), f.text(P[i][0] + dx / Ln * 13, P[i][1] + dy / Ln * 13, i === 0 ? "A" : "B", { cls: "b", halo: true })); });
+      s.add(f.simgeBuyuk(ikon, 34, 184, 0.55), f.arrow(312, 54, 312, 28, "acc"), f.text(312, 16, FC(f, "kuzey", "north", "Nord"), { cls: "mut", size: 10 }));
+      return s;
+    };
+    const o_hide = (q) => !!q.gizli;
+    // doğu–batı geri dönüşlü iki etap: ikinci etap, çizim için 22 px aşağıda gösterilir
+    const geriFig = (f, v, ikon) => {
+      const s = f.svg(340, 200), a = v.v1 * v.t1, b = v.v2 * v.t2, k = 200 / Math.max(a, b), x0 = 50 + Math.max(0, b - a) * k, y = 70, p1 = x0 + a * k, p2 = p1 - b * k;
+      s.add(f.arrow(x0, y, p1, y, "acc"), f.line(p1, y, p1, y + 22, "thin"), f.arrow(p1, y + 22, p2, y + 22, "acc"), f.dot(x0, y, 3), f.dot(p2, y + 22, 3), f.text(x0 - 12, y - 10, "A", { cls: "b", halo: true }), f.text(p2 + (p2 <= x0 ? -12 : 12), y + 34, "B", { cls: "b", halo: true }),
+        f.text((x0 + p1) / 2, y - 30, "v₁ = " + f.n(v.v1) + " m/s,  t₁ = " + f.n(v.t1) + " s", { halo: true }), f.text((p1 + p2) / 2, y + 52, "v₂ = " + f.n(v.v2) + " m/s,  t₂ = " + f.n(v.t2) + " s", { halo: true }),
+        f.simgeBuyuk(ikon, 34, 184, 0.55), f.arrow(312, 54, 312, 28, "acc"), f.text(312, 16, FC(f, "kuzey", "north", "Nord"), { cls: "mut", size: 10 }));
+      return s;
+    };
+    const bsteps = (l1, l2, l3) => X((w) => [w(l1[0], l1[1], l1[2]), w(l2[0], l2[1], l2[2]), w(l3[0], l3[1], l3[2])]);
+    QB.add({
+      id: "fiz11-vektor-ortalama-hiz-vektoru", subject: "fizik", topic: "vektor", grade: 11, level: 3,
+      aile: "vektor-ortalama-hiz", outcome: "FİZ.9.2.6", beceri: ["FBAB10"], // yer değiştirme, sürat ve hız kavramları
+      unit: "m/s", decimals: 2,
+      scenarios: [
+        { // k1 dik iki etap, ortalama hız
+          vars: Object.assign(colV(rr(ROW, (r) => Math.sqrt((r[0] * r[1]) ** 2 + (r[2] * r[3]) ** 2) / (r[1] + r[3]), 0, 40), ["v1", "t1", "v2", "t2"]), { Lx: "v1 * t1", Ly: "v2 * t2", R: "sqrt(Lx * Lx + Ly * Ly)", T: "t1 + t2" }),
+          answer: "R / T", distractors: ["(Lx + Ly) / T", "R / t1", "R / (T / 2)", "(v1 + v2) / 2"], unit: "m/s",
+          figure: (v, f) => oFig(f, [{ d: 0, i: 1 }, { d: 90, i: 2 }], v, "robot", "m/s"),
+          text: X((w) => w("Bir temizlik robotu A noktasından çıkıp önce doğuya {v1} m/s süratle {t1} s, sonra kuzeye {v2} m/s süratle {t2} s gidip B noktasında duruyor (şekil). Robotun A'dan B'ye ortalama hızının büyüklüğü kaç m/s'dir?",
+            "A cleaning robot leaves point A, drives east at {v1} m/s for {t1} s and then north at {v2} m/s for {t2} s, and stops at point B (figure). What is the magnitude of the robot's average velocity from A to B, in m/s?",
+            "Ein Reinigungsroboter startet in Punkt A, fährt {t1} s lang mit {v1} m/s nach Osten und dann {t2} s lang mit {v2} m/s nach Norden und bleibt in Punkt B stehen (Abbildung). Wie groß ist der Betrag der mittleren Geschwindigkeit des Roboters von A nach B, in m/s?")),
+          steps: bsteps(["Her etapta yol = sürat · süre: {Lx} m ve {Ly} m; etaplar birbirine dik olduğundan yer değiştirme √({Lx}² + {Ly}²) = {R} m.", "In each leg distance = speed · time: {Lx} m and {Ly} m; the legs are perpendicular, so the displacement is √({Lx}² + {Ly}²) = {R} m.", "In jedem Abschnitt gilt Weg = Geschwindigkeit · Zeit: {Lx} m und {Ly} m; die Abschnitte stehen senkrecht, die Verschiebung ist √({Lx}² + {Ly}²) = {R} m."],
+            ["Toplam süre T = {t1} + {t2} = {T} s.", "Total time T = {t1} + {t2} = {T} s.", "Gesamtzeit T = {t1} + {t2} = {T} s."],
+            ["Ortalama hızın büyüklüğü = yer değiştirme / toplam süre = {R} / {T} = {=R/T:2} m/s.", "Magnitude of average velocity = displacement / total time = {R} / {T} = {=R/T:2} m/s.", "Betrag der mittleren Geschwindigkeit = Verschiebung / Gesamtzeit = {R} / {T} = {=R/T:2} m/s."]),
+        },
+        { // k2 ters soru: ortalama hız ve birinci etap verilmiş, ikinci etabın sürati soruluyor
+          vars: Object.assign(colV(rr(ROW, (r) => r[2], 3, 40), ["v1", "t1", "v2", "t2"]), { Lx: "v1 * t1", Ly: "v2 * t2", R: "sqrt(Lx * Lx + Ly * Ly)", T: "t1 + t2", vo: "R / T" }),
+          answer: "v2", distractors: ["R / t2", "vo", "(R - Lx) / t2", "Lx / t2"], unit: "m/s", decimals: 1,
+          figure: (v, f) => oFig(f, [{ d: 90, i: 1 }, { d: 180, i: 2, gizli: true }], v, "boat", "m/s"),
+          text: X((w) => w("Bir tekne A noktasından çıkıp önce kuzeye {v1} m/s süratle {t1} s gidiyor, sonra batıya sabit bir süratle {t2} s gidip B noktasında duruyor (şekil). Teknenin A'dan B'ye ortalama hızının büyüklüğü {vo} m/s olduğuna göre ikinci etaptaki sürat kaç m/s'dir?",
+            "A boat leaves point A, goes north at {v1} m/s for {t1} s, then west at a constant speed for {t2} s and stops at point B (figure). The magnitude of its average velocity from A to B is {vo} m/s. What is its speed in the second leg, in m/s?",
+            "Ein Boot startet in Punkt A, fährt {t1} s lang mit {v1} m/s nach Norden, dann {t2} s lang mit konstanter Geschwindigkeit nach Westen und bleibt in Punkt B stehen (Abbildung). Der Betrag seiner mittleren Geschwindigkeit von A nach B beträgt {vo} m/s. Wie groß ist die Geschwindigkeit im zweiten Abschnitt, in m/s?")),
+          steps: bsteps(["Toplam süre T = {t1} + {t2} = {T} s; yer değiştirme R = ortalama hız · T = {vo} · {T} = {R} m.", "Total time T = {t1} + {t2} = {T} s; displacement R = average velocity · T = {vo} · {T} = {R} m.", "Gesamtzeit T = {t1} + {t2} = {T} s; Verschiebung R = mittlere Geschwindigkeit · T = {vo} · {T} = {R} m."],
+            ["Birinci etapta yol {Lx} m (kuzey); etaplar dik olduğundan ikinci etabın yolu √({R}² − {Lx}²) = {Ly} m.", "The first leg is {Lx} m (north); the legs are perpendicular, so the second leg is √({R}² − {Lx}²) = {Ly} m.", "Der erste Abschnitt ist {Lx} m lang (Nord); da die Abschnitte senkrecht stehen, ist der zweite Abschnitt √({R}² − {Lx}²) = {Ly} m lang."],
+            ["İkinci etabın süratı = {Ly} / {t2} = {v2} m/s.", "Speed in the second leg = {Ly} / {t2} = {v2} m/s.", "Geschwindigkeit im zweiten Abschnitt = {Ly} / {t2} = {v2} m/s."]),
+        },
+        { // k3 ortalama sürat ile ortalama hız farkı
+          vars: Object.assign(colV(rr(ROW, (r) => Math.round(((r[0] * r[1] + r[2] * r[3]) - Math.sqrt((r[0] * r[1]) ** 2 + (r[2] * r[3]) ** 2)) / (r[1] + r[3]) * 100), 5, 40), ["v1", "t1", "v2", "t2"]), { Lx: "v1 * t1", Ly: "v2 * t2", R: "sqrt(Lx * Lx + Ly * Ly)", T: "t1 + t2" }),
+          answer: "(Lx + Ly - R) / T", distractors: ["(Lx + Ly) / T", "R / T", "(Lx + Ly + R) / T", "Lx + Ly - R"], unit: "m/s",
+          figure: (v, f) => oFig(f, [{ d: 180, i: 1 }, { d: 270, i: 2 }], v, "person", "m/s"),
+          text: X((w) => w("Bir yürüyüşçü A noktasından çıkıp önce batıya {v1} m/s süratle {t1} s, sonra güneye {v2} m/s süratle {t2} s yürüyüp B noktasında duruyor (şekil). Yürüyüşçünün ortalama süratı ile ortalama hızının büyüklüğü arasındaki fark kaç m/s'dir?",
+            "A hiker leaves point A, walks west at {v1} m/s for {t1} s and then south at {v2} m/s for {t2} s, stopping at point B (figure). What is the difference between the hiker's average speed and the magnitude of the average velocity, in m/s?",
+            "Eine Wanderin startet in Punkt A, geht {t1} s lang mit {v1} m/s nach Westen und dann {t2} s lang mit {v2} m/s nach Süden und bleibt in Punkt B stehen (Abbildung). Wie groß ist der Unterschied zwischen ihrer mittleren Schnelligkeit und dem Betrag ihrer mittleren Geschwindigkeit, in m/s?")),
+          steps: bsteps(["Toplam yol = {Lx} + {Ly} = {=Lx+Ly} m; yer değiştirme √({Lx}² + {Ly}²) = {R} m; toplam süre T = {T} s.", "Total distance = {Lx} + {Ly} = {=Lx+Ly} m; displacement √({Lx}² + {Ly}²) = {R} m; total time T = {T} s.", "Gesamtweg = {Lx} + {Ly} = {=Lx+Ly} m; Verschiebung √({Lx}² + {Ly}²) = {R} m; Gesamtzeit T = {T} s."],
+            ["Ortalama sürat = toplam yol / T = {=Lx+Ly} / {T} = {=(Lx+Ly)/T:2} m/s.", "Average speed = total distance / T = {=Lx+Ly} / {T} = {=(Lx+Ly)/T:2} m/s.", "Mittlere Schnelligkeit = Gesamtweg / T = {=Lx+Ly} / {T} = {=(Lx+Ly)/T:2} m/s."],
+            ["Ortalama hızın büyüklüğü = {R} / {T} = {=R/T:2} m/s; fark = {=(Lx+Ly-R)/T:2} m/s.", "Magnitude of average velocity = {R} / {T} = {=R/T:2} m/s; difference = {=(Lx+Ly-R)/T:2} m/s.", "Betrag der mittleren Geschwindigkeit = {R} / {T} = {=R/T:2} m/s; Unterschied = {=(Lx+Ly-R)/T:2} m/s."]),
+        },
+        { // k4 geri dönüşlü (zıt yönlü) iki etap
+          vars: Object.assign(colV(rr(ROW4, (r) => Math.round(Math.abs(r[0] * r[1] - r[2] * r[3]) / (r[1] + r[3]) * 100), 2, 40), ["v1", "t1", "v2", "t2"]), { Lx: "v1 * t1", Ly: "v2 * t2", T: "t1 + t2" }),
+          answer: "abs(Lx - Ly) / T", distractors: ["(Lx + Ly) / T", "abs(Lx - Ly) / t1", "abs(v1 - v2) / 2", "abs(Lx - Ly) / (T / 2)"], unit: "m/s",
+          figure: (v, f) => geriFig(f, v, "cart"),
+          text: X((w) => w("Düz bir rayda çalışan bir yük arabası A noktasından doğuya {v1} m/s süratle {t1} s gidiyor, sonra geri dönüp batıya {v2} m/s süratle {t2} s gidiyor ve B noktasında duruyor (şekilde etaplar görülebilsin diye ayrı çizgilerde gösterilmiştir). Arabanın A'dan B'ye ortalama hızının büyüklüğü kaç m/s'dir?",
+            "A cart on a straight track leaves point A and goes east at {v1} m/s for {t1} s, then turns back and goes west at {v2} m/s for {t2} s, stopping at point B (the legs are drawn on separate lines for clarity). What is the magnitude of the cart's average velocity from A to B, in m/s?",
+            "Ein Wagen auf einer geraden Schiene fährt von Punkt A {t1} s lang mit {v1} m/s nach Osten, kehrt dann um und fährt {t2} s lang mit {v2} m/s nach Westen und bleibt in Punkt B stehen (die Abschnitte sind zur Verdeutlichung auf getrennten Linien gezeichnet). Wie groß ist der Betrag der mittleren Geschwindigkeit des Wagens von A nach B, in m/s?")),
+          steps: bsteps(["Gidiş yolu {Lx} m (doğu), dönüş yolu {Ly} m (batı); zıt yönlü olduklarından yer değiştirme |{Lx} − {Ly}| = {=abs(Lx-Ly)} m.", "Outward distance {Lx} m (east), return distance {Ly} m (west); being opposite, the displacement is |{Lx} − {Ly}| = {=abs(Lx-Ly)} m.", "Hinweg {Lx} m (Ost), Rückweg {Ly} m (West); da sie entgegengesetzt sind, ist die Verschiebung |{Lx} − {Ly}| = {=abs(Lx-Ly)} m."],
+            ["Toplam süre T = {t1} + {t2} = {T} s.", "Total time T = {t1} + {t2} = {T} s.", "Gesamtzeit T = {t1} + {t2} = {T} s."],
+            ["Ortalama hızın büyüklüğü = {=abs(Lx-Ly)} / {T} = {=abs(Lx-Ly)/T:2} m/s. (Ortalama sürat ise {=(Lx+Ly)/T:2} m/s'dir.)", "Magnitude of average velocity = {=abs(Lx-Ly)} / {T} = {=abs(Lx-Ly)/T:2} m/s. (The average speed is {=(Lx+Ly)/T:2} m/s.)", "Betrag der mittleren Geschwindigkeit = {=abs(Lx-Ly)} / {T} = {=abs(Lx-Ly)/T:2} m/s. (Die mittlere Schnelligkeit ist {=(Lx+Ly)/T:2} m/s.)"]),
+        },
+        { // k5 üç etap: doğu, kuzey, batı
+          vars: Object.assign(colV(rr(ROW5, (r) => { const d = r[0] * r[1] - r[4] * r[5]; return Math.round(Math.sqrt(d * d + (r[2] * r[3]) ** 2) / (r[1] + r[3] + r[5]) * 100); }, 1, 40), ["v1", "t1", "v2", "t2", "v3", "t3"]), { Lx: "v1 * t1", Ly: "v2 * t2", Lz: "v3 * t3", dx: "Lx - Lz", R: "sqrt(dx * dx + Ly * Ly)", T: "t1 + t2 + t3" }),
+          answer: "R / T", distractors: ["(Lx + Ly + Lz) / T", "Ly / T", "abs(dx) / T", "R / (T / 3)"], unit: "m/s",
+          figure: (v, f) => oFig(f, [{ d: 0, i: 1 }, { d: 90, i: 2 }, { d: 180, i: 3 }], v, "bike", "m/s"),
+          text: X((w) => w("Bir kurye A noktasından çıkıp önce doğuya {v1} m/s süratle {t1} s, sonra kuzeye {v2} m/s süratle {t2} s, en sonda batıya {v3} m/s süratle {t3} s gidip B adresine varıyor (şekil). Kuryenin ortalama hızının büyüklüğü kaç m/s'dir?",
+            "A courier leaves point A and rides east at {v1} m/s for {t1} s, then north at {v2} m/s for {t2} s, and finally west at {v3} m/s for {t3} s to reach address B (figure). What is the magnitude of the courier's average velocity, in m/s?",
+            "Ein Kurier startet in Punkt A und fährt {t1} s lang mit {v1} m/s nach Osten, dann {t2} s lang mit {v2} m/s nach Norden und zuletzt {t3} s lang mit {v3} m/s nach Westen bis zur Adresse B (Abbildung). Wie groß ist der Betrag der mittleren Geschwindigkeit des Kuriers, in m/s?")),
+          steps: bsteps(["Yollar: {Lx} m (doğu), {Ly} m (kuzey), {Lz} m (batı). Doğu–batı yönünde net yer değiştirme |{Lx} − {Lz}| = {=abs(dx)} m, kuzey yönünde {Ly} m.", "Distances: {Lx} m (east), {Ly} m (north), {Lz} m (west). Net displacement east–west |{Lx} − {Lz}| = {=abs(dx)} m, north {Ly} m.", "Wege: {Lx} m (Ost), {Ly} m (Nord), {Lz} m (West). Netto-Verschiebung Ost–West |{Lx} − {Lz}| = {=abs(dx)} m, nach Norden {Ly} m."],
+            ["Bu bileşenler dik olduğundan yer değiştirme √({=abs(dx)}² + {Ly}²) = {R} m; toplam süre T = {t1} + {t2} + {t3} = {T} s.", "These components are perpendicular, so the displacement is √({=abs(dx)}² + {Ly}²) = {R} m; total time T = {t1} + {t2} + {t3} = {T} s.", "Diese Komponenten stehen senkrecht, die Verschiebung ist √({=abs(dx)}² + {Ly}²) = {R} m; Gesamtzeit T = {t1} + {t2} + {t3} = {T} s."],
+            ["Ortalama hızın büyüklüğü = {R} / {T} = {=R/T:2} m/s.", "Magnitude of average velocity = {R} / {T} = {=R/T:2} m/s.", "Betrag der mittleren Geschwindigkeit = {R} / {T} = {=R/T:2} m/s."]),
+        },
+      ],
+    });
+
+    // ---------- 3) fiz11-vektor-dorduncu-kuvvet-denge (zor): üç kuvvet → bileşenler → bileşke → dengeleyen dördüncü kuvvet ----------
+    // yönler (+x doğu, +y kuzey; birim vektörler 3-4-5 üçgeninden): her kurgu için 3 yön
+    const DIRS = {
+      1: [[1, 0], [0.8, 0.6], [0, -1]], 2: [[0, 1], [-1, 0], [0.6, -0.8]], 3: [[-0.8, 0.6], [0.6, 0.8], [0, -1]], 4: [[1, 0], [-0.6, 0.8], [-0.8, -0.6]], 5: [[0, 1], [0.8, -0.6], [-1, 0]],
+    };
+    const MS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60];
+    const rows4 = (k) => {
+      const out = [], D = DIRS[k];
+      for (const a of MS) for (const b of MS) for (const c of MS) {
+        const Sx = a * D[0][0] + b * D[1][0] + c * D[2][0], Sy = a * D[0][1] + b * D[1][1] + c * D[2][1], R = Math.sqrt(Sx * Sx + Sy * Sy);
+        if (!Number.isInteger(Math.round(R * 1e9) / 1e9) || Math.abs(Sx) < 1e-9 || Math.abs(Sy) < 1e-9) continue;
+        const set = new Set([R, a + b + c, Math.abs(Sx), Math.abs(Sy), Math.abs(Sx) + Math.abs(Sy)].map((x) => Math.round(x * 1e6)));
+        if (set.size === 5 && (a !== b || b !== c) && Math.max(a, b, c) <= 4 * Math.min(a, b, c)) out.push([a, b, c, Math.round(R)]);
+      }
+      return rr(out, (r) => r[3], k, 24);
+    };
+    const dvars = (k) => {
+      const R4 = rows4(k), D = DIRS[k], cf = (j, ax) => D[j][ax];
+      return { p: { values: R4.map((_, i) => i + 1) }, m1: pickL("p", R4.map((r) => r[0])), m2: pickL("p", R4.map((r) => r[1])), m3: pickL("p", R4.map((r) => r[2])),
+        Sx: "m1 * " + cf(0, 0) + " + m2 * " + cf(1, 0) + " + m3 * " + cf(2, 0), Sy: "m1 * " + cf(0, 1) + " + m2 * " + cf(1, 1) + " + m3 * " + cf(2, 1), R: "sqrt(Sx * Sx + Sy * Sy)" };
+    };
+    const d4 = ["m1 + m2 + m3", "abs(Sx)", "abs(Sy)", "abs(Sx) + abs(Sy)"];
+    const d4st = (k) => { const D = DIRS[k], c = (j, ax, m) => "{=" + m + " * " + D[j][ax] + "}"; return X((w) => [
+      w("Üç kuvveti doğu (+x) ve kuzey (+y) bileşenlerine ayıralım (3-4-5 üçgeni: 0,6 ve 0,8). F₁ = (" + c(0, 0, "m1") + "; " + c(0, 1, "m1") + "), F₂ = (" + c(1, 0, "m2") + "; " + c(1, 1, "m2") + "), F₃ = (" + c(2, 0, "m3") + "; " + c(2, 1, "m3") + ") N.",
+        "Resolve the three forces into east (+x) and north (+y) components (3-4-5 triangle: 0.6 and 0.8). F₁ = (" + c(0, 0, "m1") + "; " + c(0, 1, "m1") + "), F₂ = (" + c(1, 0, "m2") + "; " + c(1, 1, "m2") + "), F₃ = (" + c(2, 0, "m3") + "; " + c(2, 1, "m3") + ") N.",
+        "Wir zerlegen die drei Kräfte in Ost- (+x) und Nord-Komponenten (+y) (3-4-5-Dreieck: 0,6 und 0,8). F₁ = (" + c(0, 0, "m1") + "; " + c(0, 1, "m1") + "), F₂ = (" + c(1, 0, "m2") + "; " + c(1, 1, "m2") + "), F₃ = (" + c(2, 0, "m3") + "; " + c(2, 1, "m3") + ") N."),
+      w("Bileşenleri ayrı ayrı toplarız: ΣFₓ = {Sx} N, ΣFᵧ = {Sy} N. Denge için dördüncü kuvvet bu bileşkenin tersi olmalıdır.", "Sum the components separately: ΣFₓ = {Sx} N, ΣFᵧ = {Sy} N. For equilibrium the fourth force must be the opposite of this resultant.", "Die Komponenten werden getrennt addiert: ΣFₓ = {Sx} N, ΣFᵧ = {Sy} N. Im Gleichgewicht muss die vierte Kraft das Gegenteil dieser Resultierenden sein."),
+      w("Büyüklüğü F₄ = √({Sx}² + {Sy}²) = {R} N.", "Its magnitude is F₄ = √({Sx}² + {Sy}²) = {R} N.", "Ihr Betrag ist F₄ = √({Sx}² + {Sy}²) = {R} N."),
+    ]); };
+    const fz = (k, ikon, adlar) => (v, f) => kFig(f, { ikon, F: [0, 1, 2].map((j) => ({ ac: Math.atan2(DIRS[k][j][1], DIRS[k][j][0]) / D2R, F: [v.m1, v.m2, v.m3][j], ad: adlar ? adlar[j] : "F_" + (j + 1) })) });
+    const dk = (k, ikon, tx, adlar) => ({ vars: dvars(k), answer: "R", distractors: d4, unit: "N", figure: fz(k, ikon, adlar), text: tx, steps: d4st(k) });
+    QB.add({
+      id: "fiz11-vektor-dorduncu-kuvvet-denge", subject: "fizik", topic: "vektor", grade: 11, level: 3,
+      aile: "vektor-dik-kuvvet", outcome: "FİZ.11.1.5", beceri: ["KB2.14"], // serbest cisim diyagramı
+      unit: "N", decimals: 0,
+      scenarios: [
+        dk(1, "crate", X((w) => w("Düz bir zeminde duran bir sandığa üç kişi yatay kuvvet uyguluyor: F₁ = {m1} N doğuya, F₂ = {m2} N doğu ile 37° yapacak biçimde kuzeydoğuya, F₃ = {m3} N güneye (üstten görünüş; sin 37° = 0,6, cos 37° = 0,8). Sandığı hareketsiz tutmak için dördüncü bir kişinin uygulaması gereken yatay kuvvetin büyüklüğü kaç N'dir? (Sürtünme ihmal edilecektir.)",
+          "Three people apply horizontal forces to a crate on level ground: F₁ = {m1} N east, F₂ = {m2} N north-east at 37° to east, F₃ = {m3} N south (top view; sin 37° = 0.6, cos 37° = 0.8). What is the magnitude of the horizontal force a fourth person must apply to keep the crate at rest? (Neglect friction.)",
+          "Drei Personen üben waagerechte Kräfte auf eine Kiste auf ebenem Boden aus: F₁ = {m1} N nach Osten, F₂ = {m2} N nach Nordosten im Winkel von 37° zu Osten, F₃ = {m3} N nach Süden (Draufsicht; sin 37° = 0,6, cos 37° = 0,8). Wie groß muss die waagerechte Kraft einer vierten Person sein, damit die Kiste in Ruhe bleibt? (Reibung vernachlässigen.)"))),
+        dk(2, "boat", X((w) => w("Bir tekne, rıhtıma bağlı üç halatın gerginlik kuvvetleriyle yerinde tutuluyor: F₁ = {m1} N kuzeye, F₂ = {m2} N batıya, F₃ = {m3} N doğu ile 53° yapacak biçimde güneydoğuya (üstten görünüş; sin 53° = 0,8, cos 53° = 0,6). Teknenin dengede kalması için dördüncü bir halatın uygulaması gereken kuvvetin büyüklüğü kaç N'dir?",
+          "A boat is held in place by the tension forces of three mooring ropes: F₁ = {m1} N north, F₂ = {m2} N west, F₃ = {m3} N south-east at 53° to east (top view; sin 53° = 0.8, cos 53° = 0.6). What is the magnitude of the force a fourth rope must apply to keep the boat in equilibrium?",
+          "Ein Boot wird von den Zugkräften dreier Festmacherleinen an Ort und Stelle gehalten: F₁ = {m1} N nach Norden, F₂ = {m2} N nach Westen, F₃ = {m3} N nach Südosten im Winkel von 53° zu Osten (Draufsicht; sin 53° = 0,8, cos 53° = 0,6). Wie groß muss die Kraft einer vierten Leine sein, damit das Boot im Gleichgewicht bleibt?"))),
+        dk(3, "kure", X((w) => w("Uzayda sabit hızla ilerleyen bir uzay aracına üç itici motor aynı düzlemde itki uyguluyor: F₁ = {m1} N batı ile 37° yapacak biçimde kuzeybatıya, F₂ = {m2} N doğu ile 53° yapacak biçimde kuzeydoğuya, F₃ = {m3} N güneye (şekil; sin 37° = 0,6, sin 53° = 0,8). Aracın hızının değişmemesi için dördüncü bir motorun uygulaması gereken itkinin büyüklüğü kaç N'dir?",
+          "Three thrusters apply thrust in one plane to a spacecraft moving at constant velocity in space: F₁ = {m1} N north-west at 37° to west, F₂ = {m2} N north-east at 53° to east, F₃ = {m3} N south (figure; sin 37° = 0.6, sin 53° = 0.8). What is the magnitude of thrust a fourth thruster must apply so that the craft's velocity does not change?",
+          "Drei Triebwerke üben in einer Ebene Schub auf ein Raumfahrzeug aus, das sich im Weltraum mit konstanter Geschwindigkeit bewegt: F₁ = {m1} N nach Nordwesten im Winkel von 37° zu Westen, F₂ = {m2} N nach Nordosten im Winkel von 53° zu Osten, F₃ = {m3} N nach Süden (Abbildung; sin 37° = 0,6, sin 53° = 0,8). Wie groß muss der Schub eines vierten Triebwerks sein, damit sich die Geschwindigkeit nicht ändert?"))),
+        dk(4, "sled", X((w) => w("Düz bir kar zemininde duran bir kızağı üç köpek çekiyor: F₁ = {m1} N doğuya, F₂ = {m2} N batı ile 53° yapacak biçimde kuzeybatıya, F₃ = {m3} N batı ile 37° yapacak biçimde güneybatıya (üstten görünüş; sin 37° = 0,6, cos 37° = 0,8). Kızağı hareketsiz tutmak için dördüncü bir kişinin uygulaması gereken yatay kuvvetin büyüklüğü kaç N'dir? (Sürtünme ihmal edilecektir.)",
+          "Three dogs pull a sled standing on level snow: F₁ = {m1} N east, F₂ = {m2} N north-west at 53° to west, F₃ = {m3} N south-west at 37° to west (top view; sin 37° = 0.6, cos 37° = 0.8). What is the magnitude of the horizontal force a fourth person must apply to keep the sled at rest? (Neglect friction.)",
+          "Drei Hunde ziehen einen Schlitten auf ebenem Schnee: F₁ = {m1} N nach Osten, F₂ = {m2} N nach Nordwesten im Winkel von 53° zu Westen, F₃ = {m3} N nach Südwesten im Winkel von 37° zu Westen (Draufsicht; sin 37° = 0,6, cos 37° = 0,8). Wie groß muss die waagerechte Kraft einer vierten Person sein, damit der Schlitten in Ruhe bleibt? (Reibung vernachlässigen.)"))),
+        dk(5, "puck", X((w) => w("Hava hokeyi masasında durmakta olan bir diske üç oyuncu aynı anda yatay vuruş uyguluyor: F₁ = {m1} N kuzeye, F₂ = {m2} N doğu ile 37° yapacak biçimde güneydoğuya, F₃ = {m3} N batıya (üstten görünüş; sin 37° = 0,6, cos 37° = 0,8). Diskin yerinde kalması için dördüncü bir oyuncunun uygulaması gereken kuvvetin büyüklüğü kaç N'dir? (Sürtünme yok.)",
+          "Three players hit a puck at rest on an air-hockey table at the same time with horizontal forces: F₁ = {m1} N north, F₂ = {m2} N south-east at 37° to east, F₃ = {m3} N west (top view; sin 37° = 0.6, cos 37° = 0.8). What is the magnitude of the force a fourth player must apply so that the puck stays where it is? (No friction.)",
+          "Drei Spieler schlagen gleichzeitig mit waagerechten Kräften auf einen ruhenden Puck auf einem Airhockey-Tisch: F₁ = {m1} N nach Norden, F₂ = {m2} N nach Südosten im Winkel von 37° zu Osten, F₃ = {m3} N nach Westen (Draufsicht; sin 37° = 0,6, cos 37° = 0,8). Wie groß muss die Kraft eines vierten Spielers sein, damit der Puck an seinem Platz bleibt? (Keine Reibung.)"))),
+      ],
+    });
+
+    QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
+  }
+
+  // <<< aile20-vektor SON
 })();

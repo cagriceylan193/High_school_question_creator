@@ -925,4 +925,17 @@ QB.curriculum({
   "fiz10-manyetizma-tel-denge-zor": 11,  // FİZ.11.2.8 akımlı tele etkiyen kuvvet (sınıf alanı 10 = TYT bankası)
   "fiz10-manyetizma-halka-merkez-zor": 11,  // FİZ.11.2.6 akım makarasının merkez alanı (sınıf alanı 10 = TYT bankası)
   "fiz10-manyetizma-iki-tel-kuvvet-zor": 11,  // FİZ.11.2.5/11.2.8 paralel akımlı teller arası kuvvet (sınıf alanı 10 = TYT bankası)
+  // --- aile-20 (#23) ---
+  "fiz11-vektor-yol-yer-degistirme-2b": 9,  // FİZ.9.2.4 vektörlerin toplanması
+  "fiz11-vektor-dik-kuvvet-ivme": 11,  // FİZ.11.1.4 Newton yasaları + vektör toplama
+  "fiz11-manyetizma-manyetik-aki": 11,  // FİZ.11.2.10 manyetik akıya etki eden etmenler
+  "fiz11-manyetizma-hareketli-iletken-emk": 11,  // FİZ.11.2.11 indüksiyon gerilimi
+  "fiz11-manyetizma-faraday-ortalama-emk": 11,  // FİZ.11.2.11 indüksiyon gerilimi
+  "fiz11-vektor-aci-kuvvet-yer-degistirme": 11,  // FİZ.11.1.4 Newton yasaları + vektör toplama
+  "fiz11-vektor-ortalama-hiz-vektoru": 9,  // FİZ.9.2.6 hareketin temel kavramları (yer değiştirme, hız)
+  "fiz11-vektor-dorduncu-kuvvet-denge": 11,  // FİZ.11.1.5 serbest cisim diyagramı, denge
+  "fiz10-dalga-iki-ip-gecis-suresi": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler
+  "fiz10-dalga-legen-kirilma-sure": 10,  // FİZ.10.4.5 su dalgalarında kırılma
+  "fiz10-dalga-tepe-sayimi-hiz": 10,  // FİZ.10.4.2 dalgaların temel kavramları
+  "fiz11-bagil-hiz-dik-yonler": 0,  // bağıl hız: Maarif programında yok (fiz11-bagil-hiz gibi)
 });
