@@ -65,4 +65,33 @@ S["yazili-hareket-durma-mesafesi"] = { parts: {
   2: (s) => { const r = fren(s); return r.x1 + r.x2; },
 } };
 
+// ---- momentum ----
+// ayrılma: iki parçanın momentumu zaman adımlarında, eşit-zıt iç kuvvetle (F = m1·(u1 − vc)/dt) benzetilir; v2 buradan çıkar
+function ayrilma(s) {
+  const F = s.m1 * (s.u1 - s.vc) / s.dt, n = 20000, h = s.dt / n; let v1 = s.vc, v2 = s.vc;
+  for (let i = 0; i < n; i++) { v1 += F / s.m1 * h; v2 -= F / s.m2 * h; }   // F parça 1'e +, parça 2'ye −
+  return { v1, v2, F };
+}
+S["yazili-momentum-ayrilma"] = { parts: {
+  0: (s) => Math.abs(ayrilma(s).v2),
+  1: (s) => { const r = ayrilma(s); return 0.5 * s.m1 * r.v1 * r.v1 + 0.5 * s.m2 * r.v2 * r.v2 - 0.5 * (s.m1 + s.m2) * s.vc * s.vc; },
+  2: (s) => Math.abs(ayrilma(s).F),
+} };
+// F–t: kuvvet çokgenini kesit kesit (yamuk kuralı, 1 µs) integre eder; t ms
+function itme(s) {
+  const T = (s.t1 + s.t2 + s.t3) / 1000, n = 200000, h = T / n; let J = 0;
+  const f = (t) => { const a = s.t1 / 1000, b = (s.t1 + s.t2) / 1000;
+    if (t < a) return a > 0 ? s.F * t / a : s.F;
+    if (t <= b) return s.F;
+    const c = T - b; return c > 0 ? s.F * (T - t) / c : s.F; };
+  for (let i = 0; i < n; i++) J += 0.5 * (f(i * h) + f((i + 1) * h)) * h;
+  return { J, T };
+}
+S["yazili-momentum-itme-grafik"] = { parts: {
+  0: (s) => itme(s).J,
+  1: (s) => { const J = itme(s).J; let v = s.v0; // kuvvet işareti sg; momentum adım adım
+    v += s.sg * J / s.m; return Math.abs(v); },
+  2: (s) => { const r = itme(s); return r.J / r.T; },
+} };
+
 module.exports = S;

@@ -1218,5 +1218,7 @@ QB.curriculum({
   "yazili-elektrostatik-dogrusal-uc-yuk": 11,  // FİZ.11.2.1 elektriksel kuvvet (Coulomb, doğrusal üç yük)
   "yazili-hareket-dusey-ortalama-surat": 11,  // FİZ.11.1.1 serbest düşme / düşey atış (ortalama sürat)
   "yazili-hareket-durma-mesafesi": 10,  // FİZ.10.1.3 sabit ivmeli hareket (tepki ve fren mesafesi)
+  "yazili-momentum-ayrilma": 12,  // FİZ.12.1.4 momentumun korunumu (ayrılma, patlama/itişme)
+  "yazili-momentum-itme-grafik": 12,  // FİZ.12.1.3 itme ve momentum (F–t grafiği)
   "yazili-elektrostatik-asili-kure": 11,  // FİZ.11.2.1 elektriksel kuvvet / FİZ.11.2.2 elektrik alan (asılı yüklü küre)
 });
