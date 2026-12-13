@@ -1041,4 +1041,14 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  // --- questions/fizik-dalga-aile39.js (iskelet) ---
+  "fiz10-dalga-frekans-dalgaboyu-kolay": 10,  // FİZ.10.4.4 yayılma sürati ortama bağlı, v = λ·f
+  // --- questions/fizik-tork-aile39.js (iskelet) ---
+  "fiz11-tork-kendi-agirlik-kolay": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-tork-gereken-kuvvet-kolay": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-tork-vucut-kaldirac-kolay": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-enerji-aile39.js (iskelet) ---
+  "fiz11-enerji-hiz-degisimi-kolay": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-enerji-potansiyel-fark-kolay": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-enerji-isi-kaybi-kolay": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
