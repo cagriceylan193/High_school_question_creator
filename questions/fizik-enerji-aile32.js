@@ -170,94 +170,125 @@
 
 
   // ================= 4) enerji-looping (11 orta) =================
-  // Looping: tepe noktasında hız v verilmiş; sürtünmesiz; başlangıç yüksekliği (yükseklik cinsinden) bulunur. h = 2R + v²/2g
-  const loopFig = (simge, sk) => (v, f) => {
-    const s = f.svg(340, 196), yg = 172, Rp = 42, cx = 224, cy = yg - Rp, yT = 44, xT = 22;
+  // Sürtünmesiz düşey çember (loop): enerji korunumu h = 2R + v²/2g. Kurgular bilinmeyeni/durumu değiştirir:
+  //   k1, k2: tepe hızı verilmiş → bırakma yüksekliği · k3: yükseklik verilmiş → tepe hızı · k4: yükseklik verilmiş → tepede yolun kuvveti · k5: tepede kopmama sınırı → en küçük yükseklik
+  const loopFig = (simge, sk, mod) => (v, f) => {
+    const s = f.svg(340, 196), yg = 172, Rp = 42, cx = 224, cy = yg - Rp, yT = 44, xT = 22, ang = 45, rad = ang * Math.PI / 180;
     s.add(f.poly([[xT, yT], [150, yg], [xT, yg]], "obj"), f.ground(xT - 8, 330, yg), f.circle(cx, cy, Rp), f.line(150, yg, cx - 4, yg));
-    const [px, py] = [xT + 34, yT + 34 * (yg - yT) / (150 - xT)];
-    s.add(f.simgeBuyuk(simge, px + 6, py - 15 * sk, sk));
-    s.add(f.dashed(xT - 14, yT, xT + 60, yT), f.dimV(xT - 8, yT, yg, "h = ?", false, true));
+    const sx = xT + 38, sy = yT + (sx - xT) * (yg - yT) / (150 - xT), off = 12 * sk; // yüzey noktası; simge tabanı ≈ merkez + 12·k
+    s.add(f.simgeBuyuk(simge, sx + Math.sin(rad) * off, sy - Math.cos(rad) * off, sk, ang));
+    s.add(f.dashed(xT - 14, yT, xT + 60, yT), f.dimV(xT - 8, yT, yg, mod === "v" || mod === "N" ? "h = " + f.n(v.h) + " m" : "h = ?", false, true));
     s.add(f.line(cx, cy, cx + Rp * 0.7, cy - Rp * 0.7, "thin"), f.text(cx + Rp * 0.7 + 6, cy - Rp * 0.7 + 2, "R = " + f.n(v.R) + " m", { a: "start", cls: "mut", halo: true }));
-    s.add(f.arrow(cx + 22, cy - Rp - 8, cx - 22, cy - Rp - 8, "acc"), f.text(cx, cy - Rp - 22, "v = " + f.n(v.v) + " m/s", { cls: "b", halo: true }));
+    const et = mod === "h" ? "v = " + f.n(v.v) + " m/s" : mod === "v" ? "v = ?" : mod === "N" ? "N = ?" : "N = 0";
+    s.add(f.arrow(cx + 22, cy - Rp - 8, cx - 22, cy - Rp - 8, "acc"), f.text(cx, cy - Rp - 22, et, { cls: "b", halo: true }));
+    if (mod === "N") s.add(f.text(8, 10, "m = " + f.n(v.m) + " kg", { a: "start", halo: true }));
     return s;
   };
-  const LH = "2 * R + v * v / 20";
-  const lp = (o) => ({ vars: o.vars, where: [ex(LH, 2)], unit: "m", decimals: 2, figure: loopFig(o.simge, o.sk || 1), text: o.text });
+  const LH = "2 * R + v * v / 20", LV = "sqrt(20 * (h - 2 * R))", LN = "m * 20 * (h - 2 * R) / R - m * 10", LM = "2.5 * R";
+  const lp = (o) => ({ vars: o.vars, where: o.where, unit: o.unit, decimals: o.dec, answer: o.ans, distractors: o.dis, figure: loopFig(o.simge, o.sk, o.mod), text: o.text, steps: o.steps });
+  const stLoop = {
+    h: X((w) => [
+      w("Sürtünme yok, mekanik enerji korunur. Tepe noktası alt seviyeden 2R = {=2*R:2} m yüksektir; orada hem hız (v = {v} m/s) hem de yükseklik enerjisi vardır: birim kütle için ½·v² + g·2R.", "There is no friction, so mechanical energy is conserved. The top of the loop is 2R = {=2*R:2} m above the bottom, and there the body has both speed (v = {v} m/s) and height energy: ½·v² + g·2R per unit mass.", "Es gibt keine Reibung, die mechanische Energie bleibt erhalten. Der höchste Punkt liegt 2R = {=2*R:2} m über dem tiefsten Punkt; dort hat der Körper sowohl Geschwindigkeit (v = {v} m/s) als auch Höhenenergie: ½·v² + g·2R pro Masseneinheit."),
+      w("Başlangıçta yalnız yükseklik enerjisi vardır: g·h = ½·v² + g·2R → h = 2R + v²/(2g) = 2·{R} + {v}²/20 = {=2*R+v*v/20:2} m.", "At the start there is only height energy: g·h = ½·v² + g·2R → h = 2R + v²/(2g) = 2·{R} + {v}²/20 = {=2*R+v*v/20:2} m.", "Am Anfang gibt es nur Höhenenergie: g·h = ½·v² + g·2R → h = 2R + v²/(2g) = 2·{R} + {v}²/20 = {=2*R+v*v/20:2} m.")]),
+    v: X((w) => [
+      w("Sürtünme yok: başlangıç yüksekliği h ile tepe noktası (2R = {=2*R:2} m) arasındaki yükseklik farkı kinetik enerjiye dönüşür; tepeye göre düşme yüksekliği h − 2R = {=h-2*R:2} m.", "No friction: the height difference between the start (h) and the top (2R = {=2*R:2} m) turns into kinetic energy; the drop relative to the top is h − 2R = {=h-2*R:2} m.", "Keine Reibung: Der Höhenunterschied zwischen Start (h) und höchstem Punkt (2R = {=2*R:2} m) wird zu kinetischer Energie; die Fallhöhe bezogen auf den höchsten Punkt ist h − 2R = {=h-2*R:2} m."),
+      w("½·v² = g·(h − 2R) → v = √(2g·(h − 2R)) = √(20·{=h-2*R:2}) = {=sqrt(20*(h-2*R)):2} m/s.", "½·v² = g·(h − 2R) → v = √(2g·(h − 2R)) = √(20·{=h-2*R:2}) = {=sqrt(20*(h-2*R)):2} m/s.", "½·v² = g·(h − 2R) → v = √(2g·(h − 2R)) = √(20·{=h-2*R:2}) = {=sqrt(20*(h-2*R)):2} m/s.")]),
+    N: X((w) => [
+      w("1. adım (tepe hızı): ½·m·v² = m·g·(h − 2R) → v² = 2g·(h − 2R) = 20·{=h-2*R:2} = {=20*(h-2*R):1} m²/s².", "Step 1 (speed at the top): ½·m·v² = m·g·(h − 2R) → v² = 2g·(h − 2R) = 20·{=h-2*R:2} = {=20*(h-2*R):1} m²/s².", "Schritt 1 (Geschwindigkeit oben): ½·m·v² = m·g·(h − 2R) → v² = 2g·(h − 2R) = 20·{=h-2*R:2} = {=20*(h-2*R):1} m²/s²."),
+      w("2. adım (tepede dinamik): yol ve ağırlık merkeze doğru: N + m·g = m·v²/R → N = m·v²/R − m·g = {m}·{=20*(h-2*R):1}/{R} − {=m*10:1} = {=m*20*(h-2*R)/R-m*10:1} N.", "Step 2 (dynamics at the top): the track force and the weight both point towards the centre: N + m·g = m·v²/R → N = m·v²/R − m·g = {m}·{=20*(h-2*R):1}/{R} − {=m*10:1} = {=m*20*(h-2*R)/R-m*10:1} N.", "Schritt 2 (Dynamik oben): Bahnkraft und Gewichtskraft zeigen zum Mittelpunkt: N + m·g = m·v²/R → N = m·v²/R − m·g = {m}·{=20*(h-2*R):1}/{R} − {=m*10:1} = {=m*20*(h-2*R)/R-m*10:1} N.")]),
+    min: X((w) => [
+      w("1. adım (sınır koşulu): Tepe noktasında yolun kuvveti sıfır olursa tek merkezcil kuvvet ağırlıktır: m·g = m·v²/R → v² = g·R = {=R*10:2} m²/s².", "Step 1 (limiting condition): if the track force at the top is zero, the weight alone provides the centripetal force: m·g = m·v²/R → v² = g·R = {=R*10:2} m²/s².", "Schritt 1 (Grenzbedingung): Ist die Bahnkraft oben null, liefert allein die Gewichtskraft die Zentripetalkraft: m·g = m·v²/R → v² = g·R = {=R*10:2} m²/s²."),
+      w("2. adım (enerji): g·h = ½·v² + g·2R → h = 2R + R/2 = 2,5·R = 2,5·{R} = {=2.5*R:3} m.", "Step 2 (energy): g·h = ½·v² + g·2R → h = 2R + R/2 = 2.5·R = 2.5·{R} = {=2.5*R:3} m.", "Schritt 2 (Energie): g·h = ½·v² + g·2R → h = 2R + R/2 = 2,5·R = 2,5·{R} = {=2.5*R:3} m.")]),
+  };
   QB.add({
     id: "fiz11-enerji-looping-orta", subject: "fizik", topic: "enerji", grade: 11, level: 2,
     aile: "enerji-looping", outcome: "FİZ.10.2.4",
     answer: LH, unit: "m", decimals: 2,
     distractors: ["v * v / 20", "R + v * v / 20", "2.5 * R", "2 * R + v * v / 10"],
-    steps: X((w) => [
-      w("Sürtünme yok, mekanik enerji korunur. Tepe noktası alt seviyeden 2R = {=2*R:2} m yüksektedir; orada hem hız (v = {v} m/s) hem de yükseklik enerjisi vardır: birim kütle için ½·v² + g·2R.", "There is no friction, so mechanical energy is conserved. The top of the loop is 2R = {=2*R:2} m above the bottom, and there the body has both speed (v = {v} m/s) and height energy: ½·v² + g·2R per unit mass.", "Es gibt keine Reibung, die mechanische Energie bleibt erhalten. Der höchste Punkt liegt 2R = {=2*R:2} m über dem tiefsten Punkt; dort hat der Körper sowohl Geschwindigkeit (v = {v} m/s) als auch Höhenenergie: ½·v² + g·2R pro Masseneinheit."),
-      w("Başlangıçta yalnız yükseklik enerjisi vardır: g·h = ½·v² + g·2R → h = 2R + v²/(2g) = 2·{R} + {v}²/20 = {=2*R+v*v/20:2} m.", "At the start there is only height energy: g·h = ½·v² + g·2R → h = 2R + v²/(2g) = 2·{R} + {v}²/20 = {=2*R+v*v/20:2} m.", "Am Anfang gibt es nur Höhenenergie: g·h = ½·v² + g·2R → h = 2R + v²/(2g) = 2·{R} + {v}²/20 = {=2*R+v*v/20:2} m."),
-    ]),
+    steps: stLoop.h,
     scenarios: [
-      lp({ simge: "cart", sk: 1, vars: { R: { values: [6, 8, 10, 12] }, v: { values: [8, 10, 12, 14] } },
+      lp({ simge: "cart", sk: 1, mod: "h", unit: "m", dec: 2, ans: LH, dis: ["v * v / 20", "R + v * v / 20", "2.5 * R", "2 * R + v * v / 10"], steps: stLoop.h, where: [ex(LH, 2)], vars: { R: { values: [6, 8, 10, 12] }, v: { values: [8, 10, 12, 14] } },
         text: X((w) => w("Bir hız treni vagonu, yarıçapı {R} m olan düşey bir çemberin (loop) tepe noktasından {v} m/s hızla geçiyor. Sürtünme önemsiz olduğuna göre vagon, loopun en alt noktasından kaç m yükseklikten ilk hızsız bırakılmıştır? (g = 10 m/s²)",
           "A roller coaster car passes the top of a vertical loop of radius {R} m at {v} m/s. Friction is negligible. From what height above the lowest point of the loop was the car released from rest, in m? (g = 10 m/s²)",
           "Ein Achterbahnwagen fährt mit {v} m/s durch den höchsten Punkt eines senkrechten Loopings mit dem Radius {R} m. Die Reibung ist vernachlässigbar. Aus welcher Höhe über dem tiefsten Punkt des Loopings wurde der Wagen aus der Ruhe losgelassen, in m? (g = 10 m/s²)")) }),
-      lp({ simge: "ball", sk: 0.6, vars: { R: { values: [0.1, 0.15, 0.2, 0.25] }, v: { values: [2, 3, 4] } },
+      lp({ simge: "ball", sk: 0.6, mod: "h", unit: "m", dec: 2, ans: LH, dis: ["v * v / 20", "R + v * v / 20", "2.5 * R", "2 * R + v * v / 10"], steps: stLoop.h, where: [ex(LH, 2)], vars: { R: { values: [0.1, 0.15, 0.2, 0.25] }, v: { values: [2, 3, 4] } },
         text: X((w) => w("Bir fizik deneyinde bilye, yarıçapı {R} m olan düşey bir çember pistin tepe noktasından {v} m/s hızla geçiyor. Sürtünme önemsiz olduğuna göre bilye pistin en alt noktasının kaç m üstünden ilk hızsız bırakılmıştır? (g = 10 m/s²)",
           "In a physics experiment a marble passes the top of a vertical circular track of radius {R} m at {v} m/s. Friction is negligible. From what height above the lowest point of the track was the marble released from rest, in m? (g = 10 m/s²)",
           "In einem Physikversuch durchläuft eine Murmel den höchsten Punkt einer senkrechten Kreisbahn mit dem Radius {R} m mit {v} m/s. Die Reibung ist vernachlässigbar. Aus welcher Höhe über dem tiefsten Punkt der Bahn wurde die Murmel aus der Ruhe losgelassen, in m? (g = 10 m/s²)")) }),
-      lp({ simge: "skate", sk: 0.9, vars: { R: { values: [2, 2.5, 3, 4] }, v: { values: [4, 6, 8] } },
-        text: X((w) => w("Bir kaykayçı, yarıçapı {R} m olan çember biçimli bir pistin tepe noktasından {v} m/s hızla geçiyor. Sürtünme önemsiz olduğuna göre kaykayçı pistin en alt noktasının kaç m üstünden ilk hızsız kaymaya başlamıştır? (g = 10 m/s²)",
-          "A skateboarder passes the top of a circular track of radius {R} m at {v} m/s. Friction is negligible. From what height above the lowest point of the track did the skateboarder start from rest, in m? (g = 10 m/s²)",
-          "Ein Skateboarder fährt mit {v} m/s durch den höchsten Punkt einer kreisförmigen Bahn mit dem Radius {R} m. Die Reibung ist vernachlässigbar. Aus welcher Höhe über dem tiefsten Punkt der Bahn ist der Skateboarder aus der Ruhe gestartet, in m? (g = 10 m/s²)")) }),
-      lp({ simge: "bike", sk: 0.9, vars: { R: { values: [3, 4, 5] }, v: { values: [8, 10, 12] } },
-        text: X((w) => w("Bir sirk gösterisinde bisikletli, yarıçapı {R} m olan düşey bir çemberin tepe noktasından {v} m/s hızla geçiyor. Pedal çevirilmediğine ve sürtünmenin önemsiz olduğuna göre bisikletli rampaya çemberin en alt noktasının kaç m üstünden pedalsız inmeye başlamıştır? (g = 10 m/s²)",
-          "In a circus act a cyclist passes the top of a vertical circle of radius {R} m at {v} m/s. The cyclist does not pedal and friction is negligible. From what height above the lowest point of the circle did the cyclist start coasting down the ramp, in m? (g = 10 m/s²)",
-          "In einer Zirkusnummer fährt ein Radfahrer mit {v} m/s durch den höchsten Punkt eines senkrechten Kreises mit dem Radius {R} m. Er tritt nicht in die Pedale, und die Reibung ist vernachlässigbar. Aus welcher Höhe über dem tiefsten Punkt des Kreises begann er, die Rampe hinabzurollen, in m? (g = 10 m/s²)")) }),
-      lp({ simge: "car", sk: 0.7, vars: { R: { values: [0.2, 0.25, 0.3, 0.4] }, v: { values: [2, 3, 4] } },
-        text: X((w) => w("Bir oyuncak araba pistinde, yarıçapı {R} m olan düşey çemberin tepe noktasından geçen araba {v} m/s hıza sahiptir. Sürtünme önemsiz olduğuna göre araba, çemberin en alt noktasının kaç m üstünden serbest bırakılmıştır? (g = 10 m/s²)",
-          "On a toy car track, the car passing the top of a vertical circle of radius {R} m has a speed of {v} m/s. Friction is negligible. From what height above the lowest point of the circle was the car released, in m? (g = 10 m/s²)",
-          "Auf einer Spielzeugautobahn hat das Auto am höchsten Punkt eines senkrechten Kreises mit dem Radius {R} m eine Geschwindigkeit von {v} m/s. Die Reibung ist vernachlässigbar. Aus welcher Höhe über dem tiefsten Punkt des Kreises wurde das Auto losgelassen, in m? (g = 10 m/s²)")) }),
+      lp({ simge: "skate", sk: 0.9, mod: "v", unit: "m/s", dec: 0, ans: LV, dis: ["sqrt(20 * h)", "sqrt(20 * (h - R))", "sqrt(10 * (h - 2 * R))", "sqrt(20 * (h + 2 * R))"], steps: stLoop.v, where: [ex("h", 2), ex(LV, 0)], vars: { R: { values: [2, 2.5, 3, 4] }, v0: { values: [4, 6, 8, 10] }, h: "2 * R + v0 * v0 / 20" },
+        text: X((w) => w("Bir kaykayçı, yarıçapı {R} m olan çember biçimli bir pistin en alt noktasının {h} m üstünden ilk hızsız kaymaya başlıyor. Sürtünme önemsiz olduğuna göre kaykayçının pistin tepe noktasından geçerkenki hızı kaç m/s'dir? (g = 10 m/s²)",
+          "A skateboarder starts from rest {h} m above the lowest point of a circular track of radius {R} m. Friction is negligible. What is the skateboarder's speed at the top of the track, in m/s? (g = 10 m/s²)",
+          "Ein Skateboarder startet aus der Ruhe {h} m über dem tiefsten Punkt einer Kreisbahn mit dem Radius {R} m. Die Reibung ist vernachlässigbar. Wie groß ist die Geschwindigkeit des Skateboarders am höchsten Punkt der Bahn, in m/s? (g = 10 m/s²)")) }),
+      lp({ simge: "bike", sk: 0.9, mod: "N", unit: "N", dec: 0, ans: LN, dis: ["m * 20 * (h - 2 * R) / R", "m * 20 * (h - 2 * R) / R + m * 10", "m * 10 * (h - 2 * R) / R - m * 10", "m * 20 * h / R - m * 10"], steps: stLoop.N, where: [ex("h", 2), ex(LN, 0), LN + " > 0"], vars: { R: { values: [3, 4, 5] }, v0: { values: [8, 10, 12] }, m: { values: [60, 70, 80] }, h: "2 * R + v0 * v0 / 20" },
+        text: X((w) => w("Bir sirk gösterisinde, kütlesi (bisikletle birlikte) {m} kg olan bisikletli, yarıçapı {R} m olan düşey bir çemberin en alt noktasının {h} m üstünden pedalsız inmeye başlıyor. Sürtünme önemsiz olduğuna göre bisikletli çemberin tepe noktasından geçerken çember yüzeyinin ona uyguladığı kuvvet kaç N'dur? (g = 10 m/s²)",
+          "In a circus act, a cyclist (with bicycle) of mass {m} kg starts coasting without pedalling {h} m above the lowest point of a vertical circle of radius {R} m. Friction is negligible. What force does the surface of the circle exert on the cyclist at the top, in N? (g = 10 m/s²)",
+          "In einer Zirkusnummer beginnt ein Radfahrer (samt Rad) der Masse {m} kg, ohne zu treten {h} m über dem tiefsten Punkt eines senkrechten Kreises mit dem Radius {R} m hinabzurollen. Die Reibung ist vernachlässigbar. Welche Kraft übt die Kreisfläche am höchsten Punkt auf den Radfahrer aus, in N? (g = 10 m/s²)")) }),
+      lp({ simge: "car", sk: 0.7, mod: "min", unit: "m", dec: 2, ans: LM, dis: ["2 * R", "1.5 * R", "3 * R", "5 * R"], steps: stLoop.min, where: [ex(LM, 2)], vars: { R: { values: [0.2, 0.3, 0.4, 0.5, 0.6, 0.8] } },
+        text: X((w) => w("Bir oyuncak araba pistinde araba, yarıçapı {R} m olan düşey çemberin tepe noktasından pistten ayrılmadan geçebilmelidir; tepe noktasında pist arabaya kuvvet uygulamadığı sınır durumu alınır. Sürtünme önemsiz olduğuna göre araba çemberin en alt noktasının en az kaç m üstünden ilk hızsız bırakılmalıdır? (g = 10 m/s²)",
+          "On a toy car track the car must pass the top of a vertical circle of radius {R} m without leaving the track; take the limiting case in which the track exerts no force on the car at the top. Friction is negligible. What is the minimum height above the lowest point of the circle from which the car must be released from rest, in m? (g = 10 m/s²)",
+          "Auf einer Spielzeugautobahn muss das Auto den höchsten Punkt eines senkrechten Kreises mit dem Radius {R} m durchfahren, ohne die Bahn zu verlassen; betrachtet wird der Grenzfall, in dem die Bahn oben keine Kraft auf das Auto ausübt. Die Reibung ist vernachlässigbar. Aus welcher Mindesthöhe über dem tiefsten Punkt des Kreises muss das Auto aus der Ruhe losgelassen werden, in m? (g = 10 m/s²)")) }),
     ],
   });
 
   // ================= 5) enerji-yokus-guc (11 orta) =================
-  // Sabit hızla yokuş çıkış: F = m·g·sinα + f, P = F·v. Motor gücü verilmiş, hız bulunur (v gizli değişken; P onunla üretilir).
-  const yokFig = (simge, sk) => (v, f) => {
-    const s = f.svg(340, 170), a = Math.asin(v.sn) * 180 / Math.PI, L = 250, yb = 140, x0 = 30;
-    s.add(f.egikDuzlem({ x: x0, yb, L, aci: a, aciEt: "", zemin: true }));
-    const [px, py] = f.egikNokta({ x: x0, yb, L, aci: a }, 0.55);
-    s.add(f.simgeBuyuk(simge, px, py - 14 * sk, sk));
-    s.add(f.text(x0 + L - 6, yb - L * Math.tan(a * Math.PI / 180) - 14, "sin α = " + f.n(v.sn), { a: "end", halo: true }), f.text(8, 12, "m = " + f.n(v.m) + " kg  ·  f = " + f.n(v.f) + " N", { a: "start", halo: true }));
+  // Sabit hız: net kuvvet 0. k1,k2: P → v · k3: v → P · k4: P, v → eğim (sinα) · k5: iniş yokuşunda sabit hız → motor gücü.
+  const yokFig = (simge, sk, mod) => (v, f) => {
+    const s = f.svg(340, 170), yon = mod === "ini" ? -1 : 1, a = Math.max(Math.asin(v.sn || 0.1) * 180 / Math.PI, 10), L = 230, yb = 140, x0 = 54, rad = a * Math.PI / 180;
+    s.add(f.egikDuzlem({ x: x0, yb, L, aci: a, yon, aciEt: "", zemin: true }));
+    const [px, py] = f.egikNokta({ x: x0, yb, L, aci: a, yon }, 0.55), off = 12 * sk;
+    s.add(f.simgeBuyuk(simge, px - yon * Math.sin(rad) * off, py - Math.cos(rad) * off, sk, -yon * a));
+    const xt = yon > 0 ? x0 + L : x0;
+    s.add(f.text(xt + (yon > 0 ? -6 : 6), yb - L * Math.tan(rad) - 14, mod === "sn" ? "sin α = ?" : "sin α = " + f.n(v.sn), { a: yon > 0 ? "end" : "start", halo: true }));
+    const t1 = "m = " + f.n(v.m) + " kg  ·  f = " + f.n(v.f) + " N";
+    s.add(f.text(8, 12, t1, { a: "start", halo: true }));
+    const t2 = mod === "P" || mod === "ini" ? "v = " + f.n(v.v) + " m/s" : mod === "sn" ? "v = " + f.n(v.v) + " m/s  ·  P = " + f.n(v.P) + " W" : "";
+    if (t2) s.add(f.text(8, 28, t2, { a: "start", halo: true }));
+    s.add(f.text(332, 158, FC(f, "eğim ölçekli değil", "slope not to scale", "Neigung nicht maßstäblich"), { a: "end", cls: "mut" }));
     return s;
   };
-  const YV = "P / (m * 10 * sn + f)", YP = "(m * 10 * sn + f) * v";
-  const yk = (o) => ({ vars: Object.assign({}, o.vars, { P: YP }), where: [ex(YP, 0), ex("m * 10 * sn", 0)], unit: "m/s", decimals: 0, figure: yokFig(o.simge, o.sk), text: o.text });
+  const YV = "P / (m * 10 * sn + f)", YP = "(m * 10 * sn + f) * v", YS = "(P / v - f) / (m * 10)", YI = "(f - m * 10 * sn) * v";
+  const yk = (o) => ({ vars: o.vars, where: o.where, unit: o.unit, decimals: o.dec, answer: o.ans, distractors: o.dis, figure: yokFig(o.simge, o.sk, o.mod), text: o.text, steps: o.steps });
+  const stYok = {
+    v: X((w) => [
+      w("Hız sabit olduğundan net kuvvet sıfırdır: motorun çekme kuvveti F = m·g·sinα + f = {m}·10·{sn} + {f} = {=m*10*sn+f:1} N.", "The speed is constant, so the net force is zero: the driving force is F = m·g·sinα + f = {m}·10·{sn} + {f} = {=m*10*sn+f:1} N.", "Die Geschwindigkeit ist konstant, die Nettokraft also null: Die Antriebskraft ist F = m·g·sinα + f = {m}·10·{sn} + {f} = {=m*10*sn+f:1} N."),
+      w("Güç P = F·v olduğundan v = P / F = {P} / {=m*10*sn+f:1} = {=P/(m*10*sn+f):1} m/s.", "Since P = F·v, v = P / F = {P} / {=m*10*sn+f:1} = {=P/(m*10*sn+f):1} m/s.", "Wegen P = F·v ist v = P / F = {P} / {=m*10*sn+f:1} = {=P/(m*10*sn+f):1} m/s.")]),
+    P: X((w) => [
+      w("Hız sabit olduğundan net kuvvet sıfırdır: gerekli çekme kuvveti F = m·g·sinα + f = {m}·10·{sn} + {f} = {=m*10*sn+f:1} N.", "The speed is constant, so the net force is zero: the required driving force is F = m·g·sinα + f = {m}·10·{sn} + {f} = {=m*10*sn+f:1} N.", "Die Geschwindigkeit ist konstant, die Nettokraft also null: Die nötige Antriebskraft ist F = m·g·sinα + f = {m}·10·{sn} + {f} = {=m*10*sn+f:1} N."),
+      w("Güç P = F·v = {=m*10*sn+f:1}·{v} = {=(m*10*sn+f)*v:1} W.", "Power P = F·v = {=m*10*sn+f:1}·{v} = {=(m*10*sn+f)*v:1} W.", "Leistung P = F·v = {=m*10*sn+f:1}·{v} = {=(m*10*sn+f)*v:1} W.")]),
+    sn: X((w) => [
+      w("P = F·v olduğundan çekme kuvveti F = P / v = {P} / {v} = {=P/v:1} N.", "Since P = F·v, the driving force is F = P / v = {P} / {v} = {=P/v:1} N.", "Wegen P = F·v ist die Antriebskraft F = P / v = {P} / {v} = {=P/v:1} N."),
+      w("Hız sabit: F = m·g·sinα + f → sinα = (F − f)/(m·g) = ({=P/v:1} − {f}) / ({m}·10) = {=(P/v-f)/(m*10):3}.", "The speed is constant: F = m·g·sinα + f → sinα = (F − f)/(m·g) = ({=P/v:1} − {f}) / ({m}·10) = {=(P/v-f)/(m*10):3}.", "Die Geschwindigkeit ist konstant: F = m·g·sinα + f → sinα = (F − f)/(m·g) = ({=P/v:1} − {f}) / ({m}·10) = {=(P/v-f)/(m*10):3}.")]),
+    ini: X((w) => [
+      w("İnişte ağırlığın yokuş aşağı bileşeni m·g·sinα = {m}·10·{sn} = {=m*10*sn:1} N, sürtünme f = {f} N'dur; sabit hız için motor yalnız farkı karşılar: F = f − m·g·sinα = {=f-m*10*sn:1} N (yokuş aşağı).", "Going downhill, the component of the weight along the slope is m·g·sinα = {m}·10·{sn} = {=m*10*sn:1} N and friction is f = {f} N; at constant speed the engine only supplies the difference: F = f − m·g·sinα = {=f-m*10*sn:1} N (down the slope).", "Bergab beträgt die Hangabtriebskraft m·g·sinα = {m}·10·{sn} = {=m*10*sn:1} N, die Reibung f = {f} N; bei konstanter Geschwindigkeit liefert der Motor nur die Differenz: F = f − m·g·sinα = {=f-m*10*sn:1} N (hangabwärts)."),
+      w("Motor gücü P = F·v = {=f-m*10*sn:1}·{v} = {=(f-m*10*sn)*v:1} W.", "Engine power P = F·v = {=f-m*10*sn:1}·{v} = {=(f-m*10*sn)*v:1} W.", "Motorleistung P = F·v = {=f-m*10*sn:1}·{v} = {=(f-m*10*sn)*v:1} W.")]),
+  };
   QB.add({
     id: "fiz11-enerji-yokus-guc-orta", subject: "fizik", topic: "enerji", grade: 11, level: 2,
     aile: "enerji-yokus-guc", outcome: "FİZ.10.2.2",
     answer: YV, unit: "m/s", decimals: 0,
     distractors: ["P / (m * 10 * sn)", "P / (m * 10 * sn - f)", "P / f", "P / (m * sn + f)"],
-    steps: X((w) => [
-      w("Hız sabit olduğundan net kuvvet sıfırdır: motorun çekme kuvveti F = m·g·sinα + f = {m}·10·{sn} + {f} = {=m*10*sn+f:1} N.", "The speed is constant, so the net force is zero: the driving force is F = m·g·sinα + f = {m}·10·{sn} + {f} = {=m*10*sn+f:1} N.", "Die Geschwindigkeit ist konstant, die Nettokraft also null: Die Antriebskraft ist F = m·g·sinα + f = {m}·10·{sn} + {f} = {=m*10*sn+f:1} N."),
-      w("Güç P = F·v olduğundan v = P / F = {P} / {=m*10*sn+f:1} = {=P/(m*10*sn+f):1} m/s.", "Since P = F·v, v = P / F = {P} / {=m*10*sn+f:1} = {=P/(m*10*sn+f):1} m/s.", "Wegen P = F·v ist v = P / F = {P} / {=m*10*sn+f:1} = {=P/(m*10*sn+f):1} m/s."),
-    ]),
+    steps: stYok.v,
     scenarios: [
-      yk({ simge: "bike", sk: 1, vars: { m: { values: [70, 80, 90] }, sn: { values: [0.05, 0.08, 0.1] }, f: { values: [10, 15, 20] }, v: { values: [3, 4, 5, 6, 7, 8] } },
+      yk({ simge: "bike", sk: 1, mod: "v", unit: "m/s", dec: 0, ans: YV, dis: ["P / (m * 10 * sn)", "P / (m * 10 * sn - f)", "P / f", "P / (m * sn + f)"], steps: stYok.v, where: [ex(YP, 0), ex("m * 10 * sn", 0)], vars: { m: { values: [70, 80, 90] }, sn: { values: [0.05, 0.08, 0.1] }, f: { values: [10, 15, 20] }, v: { values: [3, 4, 5, 6, 7, 8] }, P: YP },
         text: X((w) => w("Kütlesi (bisikletle birlikte) {m} kg olan bir bisikletli, yatayla yaptığı açının sinüsü {sn} olan bir yokuşu sabit hızla çıkıyor. Sürtünme ve hava direnci toplamı {f} N ve bisikletlinin harcadığı güç {P} W ise bisikletlinin hızı kaç m/s'dir? (g = 10 m/s²)",
           "A cyclist (with bicycle) of mass {m} kg climbs a hill at constant speed; the sine of the slope angle is {sn}. If friction and air resistance together amount to {f} N and the cyclist delivers {P} W, what is the speed in m/s? (g = 10 m/s²)",
           "Ein Radfahrer (samt Rad) der Masse {m} kg fährt mit konstanter Geschwindigkeit einen Hang hinauf; der Sinus des Steigungswinkels beträgt {sn}. Wenn Reibung und Luftwiderstand zusammen {f} N betragen und der Radfahrer {P} W leistet, wie groß ist die Geschwindigkeit in m/s? (g = 10 m/s²)")) }),
-      yk({ simge: "sled", sk: 0.9, vars: { m: { values: [350, 400, 450] }, sn: { values: [0.1, 0.15, 0.2] }, f: { values: [100, 150, 200] }, v: { values: [4, 5, 6, 7, 8, 10] } },
+      yk({ simge: "sled", sk: 0.9, mod: "v", unit: "m/s", dec: 0, ans: YV, dis: ["P / (m * 10 * sn)", "P / (m * 10 * sn - f)", "P / f", "P / (m * sn + f)"], steps: stYok.v, where: [ex(YP, 0), ex("m * 10 * sn", 0)], vars: { m: { values: [350, 400, 450] }, sn: { values: [0.1, 0.15, 0.2] }, f: { values: [100, 150, 200] }, v: { values: [4, 5, 6, 7, 8, 10] }, P: YP },
         text: X((w) => w("Kütlesi {m} kg olan motorlu bir kızak (kar motosikleti), yatayla yaptığı açının sinüsü {sn} olan karlı yamacı sabit hızla çıkıyor. Kızağa etkiyen sürtünme {f} N ve motorun yararlı gücü {P} W ise hızı kaç m/s'dir? (g = 10 m/s²)",
           "A motorised sled (snowmobile) of mass {m} kg climbs a snowy slope at constant speed; the sine of the slope angle is {sn}. If the friction on the sled is {f} N and the useful power of the engine is {P} W, what is its speed in m/s? (g = 10 m/s²)",
           "Ein Motorschlitten (Schneemobil) der Masse {m} kg fährt mit konstanter Geschwindigkeit einen verschneiten Hang hinauf; der Sinus des Steigungswinkels beträgt {sn}. Wenn die Reibung am Schlitten {f} N beträgt und die Nutzleistung des Motors {P} W, wie groß ist seine Geschwindigkeit in m/s? (g = 10 m/s²)")) }),
-      yk({ simge: "scooter", sk: 0.9, vars: { m: { values: [90, 100, 110] }, sn: { values: [0.05, 0.1] }, f: { values: [8, 10, 15] }, v: { values: [3, 4, 5, 6, 7, 8] } },
-        text: X((w) => w("Sürücüsüyle birlikte {m} kg olan elektrikli bir scooter, yatayla yaptığı açının sinüsü {sn} olan rampayı sabit hızla çıkıyor. Toplam direnç kuvveti {f} N ve motorun verdiği güç {P} W ise scooterın hızı kaç m/s'dir? (g = 10 m/s²)",
-          "An electric scooter with rider, {m} kg in total, climbs a ramp at constant speed; the sine of the ramp angle is {sn}. If the total resistive force is {f} N and the motor delivers {P} W, what is the speed of the scooter in m/s? (g = 10 m/s²)",
-          "Ein Elektroroller samt Fahrer mit insgesamt {m} kg fährt mit konstanter Geschwindigkeit eine Rampe hinauf; der Sinus des Rampenwinkels beträgt {sn}. Wenn die gesamte Widerstandskraft {f} N beträgt und der Motor {P} W liefert, wie groß ist die Geschwindigkeit des Rollers in m/s? (g = 10 m/s²)")) }),
-      yk({ simge: "train", sk: 0.8, vars: { m: { values: [15000, 20000, 25000] }, sn: { values: [0.03, 0.04, 0.05] }, f: { values: [3000, 4000, 5000] }, v: { values: [6, 8, 10] } },
-        text: X((w) => w("Kütlesi {m} kg olan bir tramvay, yatayla yaptığı açının sinüsü {sn} olan bir yokuşu sabit hızla çıkıyor. Raylardaki sürtünme ve hava direnci toplamı {f} N, motorların harcadığı güç {P} W ise tramvayın hızı kaç m/s'dir? (g = 10 m/s²)",
-          "A tram of mass {m} kg climbs a gradient at constant speed; the sine of the gradient angle is {sn}. If friction on the rails and air resistance together are {f} N and the motors deliver {P} W, what is the speed of the tram in m/s? (g = 10 m/s²)",
-          "Eine Straßenbahn der Masse {m} kg fährt mit konstanter Geschwindigkeit eine Steigung hinauf; der Sinus des Steigungswinkels beträgt {sn}. Wenn Schienenreibung und Luftwiderstand zusammen {f} N betragen und die Motoren {P} W leisten, wie groß ist die Geschwindigkeit der Bahn in m/s? (g = 10 m/s²)")) }),
-      yk({ simge: "car", sk: 0.9, vars: { m: { values: [1000, 1200, 1400] }, sn: { values: [0.05, 0.06, 0.08] }, f: { values: [300, 400, 500] }, v: { values: [10, 12, 15, 20] } },
-        text: X((w) => w("Kütlesi {m} kg olan bir otomobil, yatayla yaptığı açının sinüsü {sn} olan bir yokuşu sabit hızla çıkıyor. Sürtünme ve hava direnci toplamı {f} N, motorun tekerleklere ilettiği güç {P} W ise otomobilin hızı kaç m/s'dir? (g = 10 m/s²)",
-          "A car of mass {m} kg climbs a hill at constant speed; the sine of the slope angle is {sn}. If friction and air resistance together are {f} N and the engine delivers {P} W to the wheels, what is the speed of the car in m/s? (g = 10 m/s²)",
-          "Ein Auto der Masse {m} kg fährt mit konstanter Geschwindigkeit einen Hang hinauf; der Sinus des Steigungswinkels beträgt {sn}. Wenn Reibung und Luftwiderstand zusammen {f} N betragen und der Motor {P} W an die Räder abgibt, wie groß ist die Geschwindigkeit des Autos in m/s? (g = 10 m/s²)")) }),
+      yk({ simge: "scooter", sk: 0.9, mod: "P", unit: "W", dec: 0, ans: YP, dis: ["m * 10 * sn * v", "(m * 10 * sn - f) * v", "(m * 10 * sn + f) / v", "(m * sn + f) * v"], steps: stYok.P, where: [ex(YP, 0), ex("m * 10 * sn", 0)], vars: { m: { values: [90, 100, 110] }, sn: { values: [0.05, 0.1] }, f: { values: [8, 10, 15] }, v: { values: [3, 4, 5, 6, 7, 8] } },
+        text: X((w) => w("Sürücüsüyle birlikte {m} kg olan elektrikli bir scooter, yatayla yaptığı açının sinüsü {sn} olan rampayı {v} m/s sabit hızla çıkıyor. Toplam direnç kuvveti {f} N ise motorun verdiği güç kaç W'tır? (g = 10 m/s²)",
+          "An electric scooter with rider, {m} kg in total, climbs a ramp at a constant {v} m/s; the sine of the ramp angle is {sn}. If the total resistive force is {f} N, what power does the motor deliver, in W? (g = 10 m/s²)",
+          "Ein Elektroroller samt Fahrer mit insgesamt {m} kg fährt mit konstanten {v} m/s eine Rampe hinauf; der Sinus des Rampenwinkels beträgt {sn}. Wenn die gesamte Widerstandskraft {f} N beträgt, welche Leistung gibt der Motor ab, in W? (g = 10 m/s²)")) }),
+      yk({ simge: "train", sk: 0.8, mod: "sn", unit: "", dec: 2, ans: YS, dis: ["(P / v) / (m * 10)", "(P / v + f) / (m * 10)", "(P - f) / (m * 10 * v)", "(P / v - f) / m"], steps: stYok.sn, where: [ex(YP, 0)], vars: { m: { values: [15000, 20000, 25000] }, sn: { values: [0.03, 0.04, 0.05] }, f: { values: [3000, 4000, 5000] }, v: { values: [6, 8, 10] }, P: YP },
+        text: X((w) => w("Kütlesi {m} kg olan bir tramvay, {v} m/s sabit hızla bir yokuşu çıkıyor. Raylardaki sürtünme ve hava direnci toplamı {f} N, motorların harcadığı güç {P} W ise yokuşun yatayla yaptığı açının sinüsü kaçtır? (g = 10 m/s²)",
+          "A tram of mass {m} kg climbs a gradient at a constant {v} m/s. If friction on the rails and air resistance together are {f} N and the motors deliver {P} W, what is the sine of the angle the gradient makes with the horizontal? (g = 10 m/s²)",
+          "Eine Straßenbahn der Masse {m} kg fährt mit konstanten {v} m/s eine Steigung hinauf. Wenn Schienenreibung und Luftwiderstand zusammen {f} N betragen und die Motoren {P} W leisten, wie groß ist der Sinus des Winkels der Steigung zur Waagerechten? (g = 10 m/s²)")) }),
+      yk({ simge: "car", sk: 0.9, mod: "ini", unit: "W", dec: 0, ans: YI, dis: ["(f + m * 10 * sn) * v", "m * 10 * sn * v", "f * v", "(m * 10 * sn - f) * v"], steps: stYok.ini, where: [ex(YI, 0), "f > m * 10 * sn"], vars: { m: { values: [1000, 1200, 1400] }, sn: { values: [0.02, 0.03, 0.04] }, f: { values: [600, 700, 800] }, v: { values: [10, 15, 20] } },
+        text: X((w) => w("Kütlesi {m} kg olan bir otomobil, yatayla yaptığı açının sinüsü {sn} olan bir inişi {v} m/s sabit hızla iniyor. Sürtünme ve hava direnci toplamı {f} N olduğuna göre motor tekerleklere kaç W güç iletmelidir? (g = 10 m/s²)",
+          "A car of mass {m} kg descends a hill at a constant {v} m/s; the sine of the slope angle is {sn}. If friction and air resistance together are {f} N, what power must the engine deliver to the wheels, in W? (g = 10 m/s²)",
+          "Ein Auto der Masse {m} kg fährt mit konstanten {v} m/s einen Hang hinab; der Sinus des Steigungswinkels beträgt {sn}. Wenn Reibung und Luftwiderstand zusammen {f} N betragen, welche Leistung muss der Motor an die Räder abgeben, in W? (g = 10 m/s²)")) }),
     ],
   });
 

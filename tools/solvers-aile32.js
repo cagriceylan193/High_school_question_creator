@@ -50,12 +50,22 @@ S["fiz10-enerji-ziplayan-top-zor"] = (s) => {
   return E1 - E2;
 };
 
-// looping: tepe noktasında enerji (kinetik + 2R yükseklik) başlangıç yüksekliğine eşit; h ikiye bölmeyle (enerji dengesi) aranır.
-S["fiz11-enerji-looping-orta"] = (s) => kok((h) => g * h - (0.5 * s.v * s.v + g * 2 * s.R), 0, 1e4);
-// yokuş: sabit hızda net kuvvet 0 → çekme kuvveti = bileşen + sürtünme; P(v) = F·v, hedef P'ye eşitlenene dek v aranır.
+// looping: k1,k2 tepe hızı → h; k3 h → tepe hızı; k4 tepede yol kuvveti; k5 kopmama sınırı. Hepsi enerji dengesi + merkezcil kuvvet ile ayrı ayrı kurulur.
+S["fiz11-enerji-looping-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k <= 2) return kok((h) => g * h - (0.5 * s.v * s.v + g * 2 * s.R), 0, 1e4);
+  if (k === 3) return Math.sqrt(kok((v2) => g * s.h - (0.5 * v2 + g * 2 * s.R), 0, 1e6));
+  if (k === 4) { const v2 = kok((x) => g * s.h - (0.5 * x + g * 2 * s.R), 0, 1e6); return s.m * v2 / s.R - s.m * g; }
+  // k5: tepede N = 0 → v² = gR; yükseklik enerji dengesinden
+  return kok((h) => g * h - (0.5 * g * s.R + g * 2 * s.R), 0, 1e4);
+};
+// yokuş: sabit hızda net kuvvet 0. k1,k2 hız; k3 güç; k4 sinα; k5 iniş gücü.
 S["fiz11-enerji-yokus-guc-orta"] = (s) => {
-  const F = s.m * g * s.sn + s.f; // sinα dik üçgenle: karşı/hipotenüs → bileşen m·g·sinα
-  return kok((v) => F * v - s.P, 0, 1e6);
+  const k = s.kurgu;
+  if (k <= 2) { const F = s.m * g * s.sn + s.f; return kok((v) => F * v - s.P, 0, 1e6); }
+  if (k === 3) { const F = s.m * g * s.sn + s.f; return F * s.v; }
+  if (k === 4) return kok((sn) => s.m * g * sn + s.f - s.P / s.v, 0, 1);
+  return (s.f - s.m * g * s.sn) * s.v;
 };
 // türbin: 0,5·ρ·A·v³·η = P; v ikiye bölmeyle aranır (v³ monoton).
 S["fiz11-enerji-akiskan-turbin-orta"] = (s) => kok((v) => 0.5 * s.rho * s.A * v * v * v * s.eta - s.P, 0, 1e4);
