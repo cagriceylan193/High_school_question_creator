@@ -1212,6 +1212,19 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- aile44 ---
+  "yazili-kaldirma-ipli-batik-gerilme": 9,  // FİZ.9.3.5 kaldırma kuvveti, ipli batık cisim
+  "yazili-kaldirma-yuzme-batik-hacim-orani": 9,  // FİZ.9.3.5 yüzen cismin batık hacmi
+  "yazili-kaldirma-bagli-cisimler-batik-hacim": 9,  // FİZ.9.3.5 iki cisimli yüzme (sınıf alanı 10)
+  "yazili-kaldirma-iki-sivi-arayuzde-yuzen": 9,  // FİZ.9.3.5 iki sıvı arasında yüzen cisim (sınıf alanı 10)
+  "yazili-bilim-tekrarli-olcum-hata": 9,  // FİZ.9.1.4 ölçme, ölçümde hata (ortalama, mutlak/bağıl hata)
+  "yazili-bilim-dogrusal-grafik-egim-okuma": 9,  // FİZ.9.1.4 grafik okuma, eğim (doğru orantı)
+  "yazili-basinc-kap-taban-kuvvet-agirlik": 9,  // FİZ.9.3.2 durgun sıvılarda basınç, taban kuvveti
+  "yazili-basinc-acik-manometre-gaz-basinci": 9,  // FİZ.9.3.4 açık uçlu manometre, gaz basıncı
+  "yazili-elektrostatik-ozdes-kureler-dokunma-yuk": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-elektrostatik-farkli-yaricap-kure-yuk-paylasimi": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-elektrik-ampul-devre-akim-guc-parlaklik": 10,  // FİZ.10.3.4 dirençlerin bağlanması, eşdeğer direnç, güç
+  "yazili-elektrik-pil-grubu-ampul-yanma-suresi": 10,  // FİZ.10.3.5 üreteçlerin bağlanması (seri, paralel, ters)
   // --- aile43 ---
   "fiz10-manyetizma-halka-merkez-kolay": 11,  // FİZ.11.2.6 akım makarasının merkez alanı (halka)
   "fiz10-manyetizma-bobin-tel-boyu-kolay": 11,  // FİZ.11.2.6 akım makarasının alanı (telden bobin)
