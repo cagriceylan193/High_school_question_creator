@@ -1212,4 +1212,6 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- questions/fizik-atis-aile50.js (iskelet) ---
+  "fiz11-atis-anlik-yukseklik-kolay": 11,  // FİZ.11.1.3 iki boyutta sabit ivmeli hareket (atış, t anındaki konum)
 });
