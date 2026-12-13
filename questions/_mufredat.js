@@ -1053,6 +1053,10 @@ QB.curriculum({
   "fiz10-enerji-mekanik-toplam-kolay": 10,  // FİZ.10.2.4 Mekanik enerji
   "fiz10-enerji-guc-sure-kolay": 10,  // FİZ.10.2.2 İş, enerji ve güç
   "fiz10-enerji-kinetik-oran-kolay": 10,  // FİZ.10.2.4 Mekanik enerji
+  // --- questions/fizik-dalga-aile37.js (iskelet) ---
+  "yazili-dalga-iki-dalga-varis-farki": 10,  // FİZ.10.4.4 dalgaların yayılma sürati, λ = v/f (varış farkından uzaklık)
+  // --- questions/fizik-atis-aile37.js (iskelet) ---
+  "yazili-atis-egik-yukseklik-farki": 11,  // FİZ.11.1.3 eğik atış (farklı seviyeye iniş)
   // --- questions/fizik-basinc-aile37.js (iskelet) ---
   "fiz9-basinc-yaz-taban-kuvvet-masa": 9,  // FİZ.9.3.2 Durgun sıvılarda basınç (açık uçlu)
 });

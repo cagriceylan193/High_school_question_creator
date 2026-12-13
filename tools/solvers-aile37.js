@@ -77,6 +77,27 @@ S["fiz10-enerji-kinetik-oran-kolay"] = (s) => {
   const m = 70, E = ek(m, s.v1) * s.n; return Math.sqrt(2 * E / m);    // kütle keyfi: sonuç ona bağlı değil
 };
 
+
+S["yazili-atis-egik-yukseklik-farki"] = {
+  parts: {
+    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
+    1: (s) => NaN, // TODO: 2. madde
+  },
+};
+
+S["fiz9-basinc-yaz-taban-kuvvet-masa"] = (() => {
+  // SI birimleriyle: her kurgu için [taban basıncı Pa, taban kuvveti N, masaya/yere basınç Pa]
+  const hesap = (s) => {
+    const k = s.kurgu, cm = 0.01, cm2 = 1e-4;
+    if (k === 1) { const p = 1000 * g * s.h * cm, Ab = s.A * cm2, G = (1000 * Ab * s.h * cm + s.mk / 1000) * g; return [p, p * Ab, G / Ab]; }
+    if (k === 2) { const p = 900 * g * (s.h1 + s.h2) * cm, Ab = s.A1 * cm2, V = Ab * s.h1 * cm + s.A2 * cm2 * s.h2 * cm, G = (900 * V + s.mk / 1000) * g; return [p, p * Ab, G / Ab]; }
+    if (k === 3) { const p = 1000 * g * s.h * cm, Ab = s.A * cm2; return [p, p * Ab, (s.ms + s.mk) * g / Ab]; }
+    if (k === 4) { const p = 1000 * g * s.hs * cm + 800 * g * s.hy * cm, Ab = s.A * cm2, G = (1000 * Ab * s.hs * cm + 800 * Ab * s.hy * cm + s.mk / 1000) * g; return [p, p * Ab, G / Ab]; }
+    const Ab = s.L * cm * s.W * cm, p = 1000 * g * s.h * cm, G = (1000 * Ab * s.h * cm + s.ma) * g; return [p, p * Ab, G / (4 * s.a * cm2)];
+  };
+  return { parts: { 0: (s) => hesap(s)[0] / 1000, 1: (s) => hesap(s)[1], 2: (s) => hesap(s)[2] / 1000 } };
+})();
+
 // ===== YAZAR B BAŞLANGIÇ =====
 // Yazar B — vektör (zor), dalga, atış. Bağımsız yol: vektörleri uç uca ekleyen bir "yürüyüş" (çokgen kapanışı) ile bitiş noktasının
 // başlangıca uzaklığı; doğrultular 3-4-5 üçgeninden (37°/53°) birim vektör olarak kurulur, şablonun bileşen formülleri kullanılmaz.
@@ -110,33 +131,17 @@ S["fiz11-vektor-iki-hareketli-uzaklik-zor"] = (s) => {
   for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (ara(B_iz(s.t, [s.vR, 0], [0, 0]), B_iz(s.t, [0, m], [0, 0])) > s.D) hi = m; else lo = m; }
   return (lo + hi) / 2;
 };
-// ===== YAZAR B BİTİŞ =====
 
+// ---- dalga: iki dalganın varış farkı. Varış anları ayrı ayrı yazılır; uzaklık, fark = Δt olacak şekilde ikiye bölmeyle bulunur.
+const B_kok = (fn, a, b) => { let fa = fn(a); for (let i = 0; i < 300; i++) { const c = (a + b) / 2, fc = fn(c); if ((fc > 0) === (fa > 0)) { a = c; fa = fc; } else b = c; } return (a + b) / 2; };
+const B_varisD = (s) => B_kok((d) => d / s.v2 - d / s.v1 - s.dt, 0, 1e7);
 S["yazili-dalga-iki-dalga-varis-farki"] = {
   parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
+    0: (s) => B_varisD(s),
+    1: (s) => B_varisD(s) / s.v2,
+    2: (s) => s.v2 / s.f,
   },
 };
-
-S["yazili-atis-egik-yukseklik-farki"] = {
-  parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
-  },
-};
-
-S["fiz9-basinc-yaz-taban-kuvvet-masa"] = (() => {
-  // SI birimleriyle: her kurgu için [taban basıncı Pa, taban kuvveti N, masaya/yere basınç Pa]
-  const hesap = (s) => {
-    const k = s.kurgu, cm = 0.01, cm2 = 1e-4;
-    if (k === 1) { const p = 1000 * g * s.h * cm, Ab = s.A * cm2, G = (1000 * Ab * s.h * cm + s.mk / 1000) * g; return [p, p * Ab, G / Ab]; }
-    if (k === 2) { const p = 900 * g * (s.h1 + s.h2) * cm, Ab = s.A1 * cm2, V = Ab * s.h1 * cm + s.A2 * cm2 * s.h2 * cm, G = (900 * V + s.mk / 1000) * g; return [p, p * Ab, G / Ab]; }
-    if (k === 3) { const p = 1000 * g * s.h * cm, Ab = s.A * cm2; return [p, p * Ab, (s.ms + s.mk) * g / Ab]; }
-    if (k === 4) { const p = 1000 * g * s.hs * cm + 800 * g * s.hy * cm, Ab = s.A * cm2, G = (1000 * Ab * s.hs * cm + 800 * Ab * s.hy * cm + s.mk / 1000) * g; return [p, p * Ab, G / Ab]; }
-    const Ab = s.L * cm * s.W * cm, p = 1000 * g * s.h * cm, G = (1000 * Ab * s.h * cm + s.ma) * g; return [p, p * Ab, G / (4 * s.a * cm2)];
-  };
-  return { parts: { 0: (s) => hesap(s)[0] / 1000, 1: (s) => hesap(s)[1], 2: (s) => hesap(s)[2] / 1000 } };
-})();
+// ===== YAZAR B BİTİŞ =====
 
 module.exports = S;
