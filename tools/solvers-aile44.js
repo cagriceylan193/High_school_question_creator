@@ -113,4 +113,19 @@ S["yazili-elektrostatik-farkli-yaricap-kure-yuk-paylasimi"] = { parts: {
   2: (s) => { const a = kureler(s), sg = (k) => k.q / (4 * Math.PI * k.r * k.r); return sg(a[0]) / sg(a[1]); },
 } };
 
+// ---- 10 elektrik: ampul devreleri; düğüm/kol akımları doğrudan hesaplanır (iletkenlik toplamı) ----
+function devreCoz(s) {
+  const k = s.kurgu, V = s.V, par = (a, b) => 1 / (1 / a + 1 / b);
+  if (k === 1) { const I = V / (s.Rk + s.Rl); return { Re: V / I, I, Pk: I * I * s.Rk }; }
+  if (k === 2) { const Ik = V / s.Rk, Il = V / s.Rl; return { Re: V / (Ik + Il), I: Ik + Il, Pk: V * Ik }; }
+  if (k === 3) { const Rp = par(s.Rk, s.Rl), I = V / (s.Rm + Rp), Vp = V - I * s.Rm; return { Re: V / I, I, Pk: Vp * Vp / s.Rk }; }
+  if (k === 4) { const I = V / (s.Rk + s.Rr); return { Re: V / I, I, Pk: V * I - I * I * s.Rr }; }
+  const I1 = V / (s.Rk + s.Rl), I2 = V / (s.Rm + s.Rn); return { Re: V / (I1 + I2), I: I1 + I2, Pk: I1 * I1 * s.Rk };
+}
+S["yazili-elektrik-ampul-devre-akim-guc-parlaklik"] = { parts: {
+  0: (s) => devreCoz(s).Re,
+  1: (s) => devreCoz(s).I,
+  2: (s) => devreCoz(s).Pk,
+} };
+
 module.exports = S;

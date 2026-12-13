@@ -1184,4 +1184,5 @@ QB.curriculum({
   "yazili-basinc-acik-manometre-gaz-basinci": 9,  // FİZ.9.3.4 açık uçlu manometre, gaz basıncı
   "yazili-elektrostatik-ozdes-kureler-dokunma-yuk": 0,  // elektriklenme Maarif programında yok (TYT)
   "yazili-elektrostatik-farkli-yaricap-kure-yuk-paylasimi": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-elektrik-ampul-devre-akim-guc-parlaklik": 10,  // FİZ.10.3.4 dirençlerin bağlanması, eşdeğer direnç, güç
 });
