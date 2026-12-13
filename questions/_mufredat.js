@@ -1054,6 +1054,19 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  // --- aile38-12 (#66) ---
+  "fiz12-dalga-young-sacak-acik": 12,  // FİZ.12.3.3 ışıkta girişim (Young deneyi, saçak aralığı)
+  "fiz12-dalga-su-girisim-acik": 12,  // FİZ.12.3.2 dairesel su dalgalarında girişim
+  "fiz12-dalga-tek-yarik-genislik-acik": 12,  // FİZ.12.3.4 ışıkta kırınım (tek yarık)
+  "fiz12-dalga-em-anten-orta": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (anten, c = λ·f)
+  "fiz12-dalga-radar-yanki-orta": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (radar yankısı)
+  "fiz12-dalga-mikrodalga-dugum-orta": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (mikrodalga fırın, duran dalga)
+  "fiz12-kutlecekim-yorunge-degistirme-zor": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-yukseklik-periyot-zor": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-gezegen-sarkac-zor": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-momentum-duvar-sekme-orta": 12,  // FİZ.12.1.3 itme ve momentum değişimi (duvardan sekme)
+  "fiz12-momentum-ft-grafik-orta": 12,  // FİZ.12.1.3 itme: F–t grafiğinin alanı
+  "fiz12-momentum-dik-yapisma-orta": 12,  // FİZ.12.1.4 momentumun korunumu (iki boyutta yapışma)
   // --- aile37-12 (#62) ---
   "fiz12-atom-bozunma-zinciri-acik": 0,  // radyoaktif bozunma Maarif 12. sınıfta yok (AYT)
   "fiz12-atom-uyarilma-carpisma-acik": 12,  // FİZ.12.4.7 Modern atom teorisi (enerji düzeyleri, uyarılma)
