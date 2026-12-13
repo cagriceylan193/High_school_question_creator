@@ -31,33 +31,7 @@ S["fiz11-elektrostatik-kuvvet-olcum-orta"] = (s) => {
 };
 // fiz11-elektrostatik-kuvvet-olcum-orta]]
 
-// [[fiz11-hareket-karsilikli-yaklasma-orta
-// karşılıklı yaklaşma: iki cismin konumlarını ayrı ayrı yazar, aradaki uzaklığın sıfırlandığı anı ikiye bölmeyle bulur
-S["fiz11-hareket-karsilikli-yaklasma-orta"] = (s) => {
-  const k = s.kurgu;
-  if (k === 1) return kok49((t) => s.d - s.a1 * t * t / 2 - s.a2 * t * t / 2, 0, 1e3);
-  if (k === 2) { const t = kok49((t) => s.d - s.v * t - s.a * t * t / 2, 0, 1e3); return s.a * t * t / 2; }
-  if (k === 3) { const yK = (t) => s.h - s.a * t * t / 2, yA = (t) => s.a * t * t / 2; return kok49((t) => yK(t) - yA(t), 0, 1e3); }
-  if (k === 4) { // her araç ayrı ayrı durana kadar yürütülür (küçük adımlarla)
-    const dur = (v, a) => { let x = 0, u = v; const dt = 1e-5; while (u > 0) { x += u * dt - a * dt * dt / 2; u -= a * dt; } return x; };
-    return dur(s.v1, 5) + dur(s.v2, 4);
-  }
-  const xA = (t) => s.vA * t, xB = (t) => (t > s.T0 ? s.a * (t - s.T0) * (t - s.T0) / 2 : 0);
-  return kok49((t) => s.d - xA(t) - xB(t), 0, 1e3);
-};
-// fiz11-hareket-karsilikli-yaklasma-orta]]
 
-// [[fiz11-hareket-oran-olcekleme-orta
-// oran-ölçekleme: önce ivmeyi verilen ilk durumdan sayısal olarak bulur, sonra istenen durumu doğrudan kinematikle hesaplar
-S["fiz11-hareket-oran-olcekleme-orta"] = (s) => {
-  const k = s.kurgu;
-  if (k === 1) { const a = 2 * s.d1 / (s.t1 * s.t1); return Math.sqrt(2 * s.D / a); }
-  if (k === 2) { const a = (s.v1 * s.v1) / (2 * s.d1); return (s.v2 * s.v2) / (2 * a); }
-  if (k === 3) { const a = (s.v1 * s.v1) / (2 * s.L1); return Math.sqrt(2 * a * s.L); }
-  if (k === 4) { const a = kok49((a) => a / 2 - s.x1, 0, 100); return a * s.T; }
-  const v0 = 7, v1 = v0 / s.n, a = (v0 * v0 - v1 * v1) / (2 * s.d); return (v1 * v1) / (2 * a);
-};
-// fiz11-hareket-oran-olcekleme-orta]]
 
 // [[fiz11-kuvvet-ust-uste-blok-orta
 // üst üste bloklar: her cisim için ayrı Newton denklemi; kaymama sınırı üstteki cismin en büyük sürtünme kuvvetinden
@@ -111,22 +85,6 @@ S["fiz11-momentum-kutle-degisimi-orta"] = (s) => {
 };
 // fiz11-momentum-kutle-degisimi-orta]]
 
-// [[fiz11-enerji-atis-surat-orta
-// atışta enerji: hareketi adım adım (yatay + düşey bileşenler, 45° varsayımıyla) benzetir; açıdan bağımsızlık sayısal olarak sınanır
-const atis49 = (v0, dh, aci = 45) => { // fırlatma noktasından dh yükseklik farkına (yukarı +) inişte ulaşınca sürat
-  const r = aci * Math.PI / 180; let vx = v0 * Math.cos(r), vy = v0 * Math.sin(r), y = 0; const dt = 1e-5;
-  for (let i = 0; i < 2e7; i++) { const yn = y + vy * dt - 5 * dt * dt; const vyn = vy - 10 * dt; if ((dh >= 0 && vyn < 0 && yn <= dh && y >= dh) || (dh < 0 && yn <= dh)) return Math.hypot(vx, vyn); y = yn; vy = vyn; }
-  return NaN;
-};
-S["fiz11-enerji-atis-surat-orta"] = (s) => {
-  const k = s.kurgu;
-  if (k === 1) return atis49(s.v0, s.H - s.h0, 75);
-  if (k === 2) return atis49(s.v0, -s.h, 30);
-  if (k === 3) return kok49((v0) => 0.5 * v0 * v0 - 0.5 * s.v * s.v - 10 * s.H, 0, 200);
-  if (k === 4) { const v = atis49(s.v0, s.h, 60); return 0.5 * s.m * v * v; }
-  return kok49((h) => 0.5 * s.v0 * s.v0 - 0.5 * s.vt * s.vt - 10 * h, 0, 100);
-};
-// fiz11-enerji-atis-surat-orta]]
 
 // [[fiz11-tork-asili-mobil-orta
 // asılı mobil: her çubuk için ip noktasına göre tork dengesi; bilinmeyen kök bulma ile çözülür, alttan üste toplam kütle taşınır
@@ -142,30 +100,6 @@ S["fiz11-tork-asili-mobil-orta"] = (s) => {
 };
 // fiz11-tork-asili-mobil-orta]]
 
-// [[fiz11-hareket-dusus-frenleme-zor
-// düşüş + frenleme: iki evre küçük zaman adımlarıyla ayrı ayrı benzetilir (1. evre g ile hızlanma, 2. evre a ile yavaşlama)
-const evre49 = (v0, ivme, dur) => { let v = v0, x = 0, t = 0; const dt = 1e-5; while (!dur(v, x, t)) { x += v * dt + ivme * dt * dt / 2; v += ivme * dt; t += dt; } return { v, x, t }; };
-S["fiz11-hareket-dusus-frenleme-zor"] = (s) => {
-  const k = s.kurgu, g = 10;
-  if (k === 1) { const vb = Math.sqrt(2 * g * s.h1); const e2 = evre49(vb, -s.a, (v) => v <= s.vf); return s.h1 + e2.x ; }
-  if (k === 2) { const v = Math.sqrt(2 * g * s.h); return kok49((a) => v * v / (2 * a) - s.d, 0.01, 1000); }
-  if (k === 3) { const v = Math.sqrt(2 * g * s.h), a = kok49((a) => v * v / (2 * a) - s.d / 100, 0.01, 1e5); return (v / a) * 1000; }
-  if (k === 4) { const v1 = s.v0 + g * s.t1; const e2 = evre49(v1, -s.a, (v) => v <= 0); return s.v0 * s.t1 + 5 * s.t1 * s.t1 + e2.x ; }
-  const t1 = Math.sqrt(2 * s.L / g), v = g * t1, a = v * v / (2 * (s.D - s.L)); return t1 + v / a;
-};
-// fiz11-hareket-dusus-frenleme-zor]]
 
-// [[fiz11-hareket-geri-donus-yol-zor
-// geri dönüş: hız v(t) = v₀ − a·t sayısal olarak taranır; yol = ∫|v|dt, konum = ∫v dt (kapalı formül kullanılmaz)
-const tara49 = (v0, a, dur) => { let v = v0, yol = 0, x = 0, t = 0; const dt = 1e-5; while (!dur(yol, t)) { const vy = v - a * dt; yol += (Math.abs(v) + Math.abs(vy)) * dt / 2; x += (v + vy) * dt / 2; v = vy; t += dt; } return { yol, x, t }; };
-S["fiz11-hareket-geri-donus-yol-zor"] = (s) => {
-  const k = s.kurgu;
-  if (k === 1) return tara49(s.v0, s.a, (y, t) => t >= s.T - 5e-6).yol;
-  if (k === 2) return tara49(s.v0, s.a, (y, t) => t >= s.T - 5e-6).yol / s.T;
-  if (k === 3) return tara49(s.v0, s.a, (y) => y >= s.S).t;
-  if (k === 4) return -tara49(s.v0, s.a, (y, t) => t >= s.T - 5e-6).x;
-  return tara49(s.v0, 10, (y, t) => t >= s.T - 5e-6).yol;
-};
-// fiz11-hareket-geri-donus-yol-zor]]
 
 module.exports = S;

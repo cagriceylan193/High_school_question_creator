@@ -1215,19 +1215,12 @@ QB.curriculum({
   // --- questions/fizik-elektrostatik-aile49.js (iskelet) ---
   "fiz11-elektrostatik-dokunma-kuvvet-orta": 11,  // FİZ.11.2.1 Coulomb kuvveti (dokunma/telle yük paylaşımı, Faraday kafesi FİZ.11.2.3)
   "fiz11-elektrostatik-kuvvet-olcum-orta": 11,  // FİZ.11.2.1 Coulomb kuvveti (ölçüm düzeneklerinden ters soru)
-  // --- questions/fizik-hareket-aile49.js (iskelet) ---
-  "fiz11-hareket-karsilikli-yaklasma-orta": 11,  // FİZ.11.1.3 Sabit ivmeli hareket (karşılıklı yaklaşma, yolların toplamı)
-  "fiz11-hareket-oran-olcekleme-orta": 11,  // FİZ.11.1.3 Sabit ivmeli hareket (x ∝ t², x ∝ v² oranları)
   // --- questions/fizik-kuvvet-aile49.js (iskelet) ---
   "fiz11-kuvvet-ust-uste-blok-orta": 11,  // FİZ.11.1.5 Newton'un hareket yasaları (üst üste cisimler, statik sürtünme sınırı)
   "fiz11-kuvvet-dusey-ip-zinciri-orta": 11,  // FİZ.11.1.5 Newton'un hareket yasaları (seri ipler, düşey ivmeli sistem)
   // --- questions/fizik-momentum-aile49.js (iskelet) ---
   "fiz11-momentum-kutle-merkezi-yurume-orta": 12,  // FİZ.12.1.4 Momentumun korunumu (kütle merkezinin korunması, iç hareketle yer değiştirme)
   "fiz11-momentum-kutle-degisimi-orta": 12,  // FİZ.12.1.4 Momentumun korunumu (kütlesi değişen sistemler, yatay momentum)
-  // --- questions/fizik-enerji-aile49.js (iskelet) ---
-  "fiz11-enerji-atis-surat-orta": 10,  // FİZ.10.2.4 Mekanik enerjinin korunumu (atış hareketinde sürat, açıdan bağımsız)
   // --- questions/fizik-tork-aile49.js (iskelet) ---
   "fiz11-tork-asili-mobil-orta": 12,  // FİZ.12.1.2 Denge (asılı mobil, iç içe çubuklarda tork dengesi)
-  "fiz11-hareket-dusus-frenleme-zor": 11,  // FİZ.11.1.3 Sabit ivmeli hareket (serbest düşme ve frenleme, iki evre)
-  "fiz11-hareket-geri-donus-yol-zor": 11,  // FİZ.11.1.3 Sabit ivmeli hareket (yön değiştirme, toplam yol)
 });

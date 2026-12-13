@@ -212,10 +212,8 @@
     "fizik-kutlecekim-aile33.js",
     "fizik-bhh-aile33.js",
     "fizik-elektrostatik-aile49.js",
-    "fizik-hareket-aile49.js",
     "fizik-kuvvet-aile49.js",
     "fizik-momentum-aile49.js",
-    "fizik-enerji-aile49.js",
     "fizik-tork-aile49.js",
   ];
   g.QB_LISTE = LISTE;
