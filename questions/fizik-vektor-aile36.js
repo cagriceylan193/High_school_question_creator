@@ -103,76 +103,96 @@
     ],
   });
 
-  // ---------- 2) fiz11-vektor-bilesen-pisagor-kolay: büyüklük + bir bileşen → öbür bileşen ----------
-  // (a, b, c): a² + b² = c²
+  // ---------- 2) fiz11-vektor-bilesen-pisagor-kolay: bileşen/büyüklük ilişkisi (Pisagor ya da sin37/53) ----------
+  // k1,k5: büyüklük + bir bileşen → öbür bileşen; k2,k4: büyüklük + açı → bileşen; k3: iki dik bileşen → bileşke
   const TRI = [[3, 4, 5], [5, 12, 13], [8, 6, 10], [12, 5, 13]];
   const bilesenFig = (f, o) => {
     const s = f.svg(330, 190), ox = 66, oy = 150, k = 118 / o.c, X1 = ox + o.a * k, Y1 = oy - o.b * k, et = (q, bir) => f.n(q) + " " + bir;
-    const eksik = o.eksik; // "y": düşey bileşen bilinmiyor, "x": yatay bileşen bilinmiyor
     const ec = (q, bilinen) => (bilinen ? et(q, o.bir) : "?");
+    const eA = o.etA !== undefined ? o.etA : ec(o.a, o.eksik !== "x"), eB = o.etB !== undefined ? o.etB : ec(o.b, o.eksik !== "y"), eC = o.etC !== undefined ? o.etC : et(o.c, o.bir);
     if (o.dekor === "top") s.add(f.ground(20, 320, oy + 7), f.top(ox, oy, 7));
     else if (o.dekor === "sandik") s.add(f.ground(20, 320, oy + 7), f.rect(ox - 44, oy - 22, 44, 29, "obj", 2));
     else if (o.dekor === "harita") s.add(f.arrow(ox - 40, oy, ox + o.a * k + 60, oy, "ln", 7), f.arrow(ox, oy + 12, ox, 14, "ln", 7), f.text(ox + o.a * k + 56, oy + 12, FC(f, "D", "E", "O"), { cls: "mut" }), f.text(ox + 12, 12, FC(f, "K", "N", "N"), { cls: "mut" }), f.dot(ox, oy, 3.5));
-    else if (o.dekor === "ruzgar") s.add(f.bulut(250, 40), f.dot(ox, oy, 3.5));
+    else if (o.dekor === "ruzgar") s.add(f.bulut(225, 40), f.dot(ox, oy, 3.5));
     else if (o.dekor === "nehir") s.add(f.line(20, oy + 8, 320, oy + 8, "ln thick"), f.line(20, 14, 320, 14, "ln thick"), f.su(190, 310, 44), f.tekne(ox, oy, "", 34));
     s.add(f.arrow(ox, oy, X1, Y1, "acc"), f.dashed(X1, oy, X1, Y1), f.dashed(ox, oy, X1, oy));
+    if (o.aci) { // açı yayı (yatayla)
+      const th = Math.atan2(o.b, o.a), r = 34, pts = [];
+      for (let i = 0; i <= 10; i++) { const t = th * i / 10; pts.push((ox + r * Math.cos(t)).toFixed(1) + " " + (oy - r * Math.sin(t)).toFixed(1)); }
+      s.add(f.path("M " + pts.join(" L "), "thin"), f.text(ox + r + 14, oy - 8, o.aci + "°", { cls: "mut", halo: true }));
+    }
     const lx = (ox + X1) / 2, ly = (oy + Y1) / 2;
-    if (o.dekor === "harita") s.add(f.text(X1 + 10, Y1 - 12, (o.ad || "v") + " = " + et(o.c, o.bir), { a: "start", cls: "b", halo: true }));
-    else s.add(f.text(X1 - 8, Y1 - 9, (o.ad || "v") + " = " + et(o.c, o.bir), { a: "end", cls: "b", halo: true }));
-    s.add(f.text(lx, oy + (o.dekor === "nehir" ? 26 : o.dekor === "top" || o.dekor === "sandik" ? 25 : 17), (eksik === "x" ? ec(o.a, false) : ec(o.a, true)), { cls: eksik === "x" ? "b" : "", halo: true }),
-      f.text(X1 + 8, (oy + Y1) / 2, (eksik === "y" ? ec(o.b, false) : ec(o.b, true)), { a: "start", cls: eksik === "y" ? "b" : "", halo: true }));
+    if (o.dekor === "harita") s.add(f.text(X1 + 10, Y1 - 12, (o.ad || "v") + " = " + eC, { a: "start", cls: "b", halo: true }));
+    else s.add(f.text(X1 - 8, Y1 - 9, (o.ad || "v") + " = " + eC, { a: "end", cls: "b", halo: true }));
+    s.add(f.text(lx, oy + (o.dekor === "nehir" ? 26 : o.dekor === "top" || o.dekor === "sandik" ? 25 : 17), eA, { cls: eA === "?" ? "b" : "", halo: true }),
+      f.text(X1 + 8, (oy + Y1) / 2, eB, { a: "start", cls: eB === "?" ? "b" : "", halo: true }));
     return s;
   };
+  const trig = (i) => ({ i: { values: [1, 2] }, cs: "pick(i, 0.8, 0.6)", sn: "pick(i, 0.6, 0.8)", th: "pick(i, 37, 53)" });
+  const bilAd = (a, b, c) => X((w) => [
+      w("Bir vektörün büyüklüğü ve iki dik bileşeni arasında c² = a² + b² bağıntısı vardır (Pisagor); açı verilmişse bileşenler c·cosθ ve c·sinθ'dır (sin37° = cos53° = 0,6; cos37° = sin53° = 0,8).",
+        "The magnitude of a vector and its two perpendicular components are related by c² = a² + b² (Pythagoras); with an angle given, the components are c·cosθ and c·sinθ (sin37° = cos53° = 0.6; cos37° = sin53° = 0.8).",
+        "Betrag und die beiden senkrechten Komponenten eines Vektors hängen über c² = a² + b² zusammen (Pythagoras); ist ein Winkel gegeben, sind die Komponenten c·cosθ und c·sinθ (sin37° = cos53° = 0,6; cos37° = sin53° = 0,8)."),
+    w(a, b, c),
+  ]);
   QB.add({
     id: "fiz11-vektor-bilesen-pisagor-kolay", subject: "fizik", topic: "vektor", grade: 11, level: 1,
     aile: "aile36-vektor-bilesen", outcome: "FİZ.9.2.4", beceri: ["FBAB10"], unit: "m/s",
     decimals: 0,
-    vars: { q: { min: 1, max: 4 }, u: { values: [1, 2, 3, 4] }, a: "u * pick(q, 3, 5, 8, 12)", b: "u * pick(q, 4, 12, 6, 5)", c: "u * pick(q, 5, 13, 10, 13)" },
+    vars: { q: { min: 1, max: 2 }, u: { values: [1, 2] }, a: "u * pick(q, 3, 5)", b: "u * pick(q, 4, 12)", c: "u * pick(q, 5, 13)" },
     answer: "b", distractors: ["c - a", "c + a", "a", "c ^ 2 - a ^ 2"],
     where: ["c - a != b", "c + a != b", "a != b", "c ^ 2 - a ^ 2 != c + a", "c ^ 2 - a ^ 2 != b"],
-    steps: X((w) => [
-      w("Bir vektörün büyüklüğü ve iki dik bileşeni arasında c² = a² + b² bağıntısı vardır (Pisagor). Bilinmeyen bileşen b = √(c² − a²).",
-        "The magnitude of a vector and its two perpendicular components are related by c² = a² + b² (Pythagoras). The unknown component is b = √(c² − a²).",
-        "Betrag und die beiden senkrechten Komponenten eines Vektors hängen über c² = a² + b² zusammen (Pythagoras). Die gesuchte Komponente ist b = √(c² − a²)."),
-      w("b = √({c}² − {a}²) = √({=c^2-a^2}) = {b}. (Büyüklükler doğrudan çıkarılamaz: {c} − {a} = {=c-a} yanlıştır.)",
-        "b = √({c}² − {a}²) = √({=c^2-a^2}) = {b}. (Magnitudes cannot simply be subtracted: {c} − {a} = {=c-a} is wrong.)",
-        "b = √({c}² − {a}²) = √({=c^2-a^2}) = {b}. (Beträge lassen sich nicht einfach subtrahieren: {c} − {a} = {=c-a} ist falsch.)"),
-    ]),
+    steps: bilAd("b = √({c}² − {a}²) = {b}", "b = √({c}² − {a}²) = {b}", "b = √({c}² − {a}²) = {b}"),
     scenarios: [
-      { // k1 eğik atılan top, vy aranıyor
-        where: ["c <= 25", "c - a != b", "c + a != b", "a != b", "c ^ 2 - a ^ 2 != c + a", "c ^ 2 - a ^ 2 != b"], unit: "m/s",
+      { // k1 eğik atılan top, vy aranıyor (büyüklük + yatay → düşey)
+        vars: { q: { min: 1, max: 2 }, u: { values: [1, 2] }, a: "u * pick(q, 3, 5)", b: "u * pick(q, 4, 12)", c: "u * pick(q, 5, 13)" },
+        answer: "b", distractors: ["c - a", "c + a", "a", "c ^ 2 - a ^ 2"], unit: "m/s",
+        where: ["c <= 25", "c - a != b", "c + a != b", "a != b", "c ^ 2 - a ^ 2 != c + a", "c ^ 2 - a ^ 2 != b"],
+        steps: bilAd("b = √({c}² − {a}²) = √({=c^2-a^2}) = {b} m/s.","b = √({c}² − {a}²) = √({=c^2-a^2}) = {b} m/s.","b = √({c}² − {a}²) = √({=c^2-a^2}) = {b} m/s."),
         figure: (v, f) => bilesenFig(f, { a: v.a, b: v.b, c: v.c, bir: "m/s", eksik: "y", dekor: "top", ad: "v" }),
         text: X((w) => w("Yerden eğik atılan bir topun ilk hızının büyüklüğü {c} m/s ve hızın yatay bileşeni {a} m/s'dir (şekil). İlk hızın düşey bileşeni kaç m/s'dir?",
           "A ball thrown obliquely from the ground has an initial speed of {c} m/s and the horizontal component of its velocity is {a} m/s (figure). What is the vertical component of the initial velocity, in m/s?",
           "Ein vom Boden schräg geworfener Ball hat einen Anfangsbetrag der Geschwindigkeit von {c} m/s; die waagerechte Komponente beträgt {a} m/s (Abbildung). Wie groß ist die senkrechte Komponente der Anfangsgeschwindigkeit, in m/s?")),
       },
-      { // k2 halatla çekilen sandık, düşey bileşen
-        where: ["c <= 130", "c - a != b", "c + a != b", "a != b", "c ^ 2 - a ^ 2 != c + a", "c ^ 2 - a ^ 2 != b"], unit: "N",
-        figure: (v, f) => bilesenFig(f, { a: v.a, b: v.b, c: v.c, bir: "N", eksik: "y", dekor: "sandik", ad: "F" }),
-        text: X((w) => w("Yatay zeminde bir sandık, yatayla bir açı yapan halatla {c} N büyüklüğünde bir kuvvetle çekiliyor; kuvvetin yatay bileşeni {a} N'dur (şekil). Kuvvetin düşey bileşeni kaç N'dur?",
-          "A crate on a horizontal floor is pulled by a rope at an angle to the horizontal with a force of {c} N; the horizontal component of the force is {a} N (figure). What is the vertical component of the force, in N?",
-          "Eine Kiste auf waagerechtem Boden wird mit einem schräg zur Waagerechten gespannten Seil mit einer Kraft von {c} N gezogen; die waagerechte Komponente der Kraft beträgt {a} N (Abbildung). Wie groß ist die senkrechte Komponente der Kraft, in N?")),
+      { // k2 halatla çekilen sandık: büyüklük + açı → yatay bileşen
+        vars: Object.assign(trig(), { c: { values: [50, 100, 150, 200, 250] }, a: "c * cs", b: "c * sn" }),
+        answer: "c * cs", distractors: ["c * sn", "c", "c * (cs + sn)", "c - c * sn"], unit: "N",
+        where: ["c * cs != c * sn", "c * (cs + sn) != c"],
+        steps: bilAd("Fₓ = F·cos{th}° = {c} · {cs} = {=c*cs} N.","Fₓ = F·cos{th}° = {c} · {cs} = {=c*cs} N.","Fₓ = F·cos{th}° = {c} · {cs} = {=c*cs} N."),
+        figure: (v, f) => bilesenFig(f, { a: v.a, b: v.b, c: v.c, bir: "N", etA: "?", etB: "", dekor: "sandik", ad: "F", aci: v.th }),
+        text: X((w) => w("Yatay zeminde bir sandık, yatayla {th}° açı yapan halatla {c} N büyüklüğünde bir kuvvetle çekiliyor (şekil; sin37° = 0,6, cos37° = 0,8). Kuvvetin yatay bileşeni kaç N'dur?",
+          "A crate on a horizontal floor is pulled with a force of {c} N by a rope that makes {th}° with the horizontal (figure; sin37° = 0.6, cos37° = 0.8). What is the horizontal component of the force, in N?",
+          "Eine Kiste auf waagerechtem Boden wird mit einer Kraft von {c} N an einem Seil gezogen, das {th}° mit der Waagerechten bildet (Abbildung; sin37° = 0,6, cos37° = 0,8). Wie groß ist die waagerechte Komponente der Kraft, in N?")),
       },
-      { // k3 harita: kuş/uçak yer değiştirmesi, kuzey bileşeni
-        where: ["c <= 130", "c - a != b", "c + a != b", "a != b", "c ^ 2 - a ^ 2 != c + a", "c ^ 2 - a ^ 2 != b"], unit: "km",
-        figure: (v, f) => bilesenFig(f, { a: v.a, b: v.b, c: v.c, bir: "km", eksik: "y", dekor: "harita", ad: "d" }),
-        text: X((w) => w("Kalkış noktasından ayrılan bir hava balonunun yer değiştirmesinin büyüklüğü {c} km, doğu yönündeki bileşeni {a} km'dir (şekil). Yer değiştirmenin kuzey yönündeki bileşeni kaç km'dir?",
-          "A hot-air balloon leaving its launch site has a displacement of magnitude {c} km, and its eastward component is {a} km (figure). What is the northward component of the displacement, in km?",
-          "Ein Heißluftballon, der seinen Startplatz verlässt, hat eine Verschiebung vom Betrag {c} km; ihre Komponente nach Osten beträgt {a} km (Abbildung). Wie groß ist die Komponente der Verschiebung nach Norden, in km?")),
+      { // k3 harita: iki dik bileşen → yer değiştirmenin büyüklüğü
+        vars: { q: { min: 1, max: 4 }, u: { values: [2, 4, 6] }, a: "u * pick(q, 3, 5, 8, 12)", b: "u * pick(q, 4, 12, 6, 5)", c: "u * pick(q, 5, 13, 10, 13)" },
+        answer: "c", distractors: ["a + b", "abs(a - b)", "a", "b"], unit: "km",
+        where: ["a + b != c", "abs(a - b) != c", "a != b"],
+        steps: bilAd("d = √({a}² + {b}²) = √({=a^2+b^2}) = {c} km.","d = √({a}² + {b}²) = √({=a^2+b^2}) = {c} km.","d = √({a}² + {b}²) = √({=a^2+b^2}) = {c} km."),
+        figure: (v, f) => bilesenFig(f, { a: v.a, b: v.b, c: v.c, bir: "km", etC: "?", dekor: "harita", ad: "d" }),
+        text: X((w) => w("Kalkış noktasından ayrılan bir hava balonunun yer değiştirmesinin doğu yönündeki bileşeni {a} km, kuzey yönündeki bileşeni {b} km'dir (şekil). Yer değiştirmenin büyüklüğü kaç km'dir?",
+          "A hot-air balloon leaving its launch site has a displacement with an eastward component of {a} km and a northward component of {b} km (figure). What is the magnitude of the displacement, in km?",
+          "Ein Heißluftballon, der seinen Startplatz verlässt, hat eine Verschiebung mit einer Komponente von {a} km nach Osten und {b} km nach Norden (Abbildung). Wie groß ist der Betrag der Verschiebung, in km?")),
       },
-      { // k4 rüzgâr, yatay bileşen aranıyor
-        where: ["c <= 25", "c - a != b", "c + a != b", "a != b", "c ^ 2 - a ^ 2 != c + a", "c ^ 2 - a ^ 2 != b"], unit: "m/s",
-        figure: (v, f) => bilesenFig(f, { a: v.b, b: v.a, c: v.c, bir: "m/s", eksik: "x", dekor: "ruzgar", ad: "v" }),
-        text: X((w) => w("Bir rüzgâr ölçerde rüzgârın hızının büyüklüğü {c} m/s ölçülüyor; hızın düşey bileşeni {a} m/s'dir (şekil). Rüzgâr hızının yatay bileşeni kaç m/s'dir?",
-          "An anemometer measures a wind speed of {c} m/s; the vertical component of the wind velocity is {a} m/s (figure). What is the horizontal component of the wind velocity, in m/s?",
-          "Ein Anemometer misst eine Windgeschwindigkeit vom Betrag {c} m/s; die senkrechte Komponente der Windgeschwindigkeit beträgt {a} m/s (Abbildung). Wie groß ist die waagerechte Komponente der Windgeschwindigkeit, in m/s?")),
+      { // k4 rüzgâr: büyüklük + açı → düşey bileşen
+        vars: Object.assign(trig(), { c: { values: [10, 20, 25, 30, 40] }, a: "c * cs", b: "c * sn" }),
+        answer: "c * sn", distractors: ["c * cs", "c", "c * (cs + sn)", "c - c * cs"], unit: "m/s",
+        where: ["c * cs != c * sn", "c * (cs + sn) != c", "round(c * sn) == c * sn"],
+        steps: bilAd("vᵧ = v·sin{th}° = {c} · {sn} = {=c*sn} m/s.","vᵧ = v·sin{th}° = {c} · {sn} = {=c*sn} m/s.","vᵧ = v·sin{th}° = {c} · {sn} = {=c*sn} m/s."),
+        figure: (v, f) => bilesenFig(f, { a: v.a, b: v.b, c: v.c, bir: "m/s", etA: "", etB: "?", dekor: "ruzgar", ad: "v", aci: v.th }),
+        text: X((w) => w("Bir rüzgâr ölçer, rüzgârın hızını {c} m/s büyüklüğünde ve yatayla {th}° açıyla yükselen yönde ölçüyor (şekil; sin37° = 0,6, cos37° = 0,8). Rüzgâr hızının düşey bileşeni kaç m/s'dir?",
+          "An anemometer measures a wind speed of {c} m/s directed upwards at {th}° to the horizontal (figure; sin37° = 0.6, cos37° = 0.8). What is the vertical component of the wind velocity, in m/s?",
+          "Ein Anemometer misst eine Windgeschwindigkeit von {c} m/s, die unter {th}° zur Waagerechten nach oben gerichtet ist (Abbildung; sin37° = 0,6, cos37° = 0,8). Wie groß ist die senkrechte Komponente der Windgeschwindigkeit, in m/s?")),
       },
-      { // k5 nehirde çapraz giden tekne, kıyıya dik bileşen aranıyor
-        where: ["c <= 25", "c - a != b", "c + a != b", "a != b", "c ^ 2 - a ^ 2 != c + a", "c ^ 2 - a ^ 2 != b"], unit: "m/s",
-        figure: (v, f) => bilesenFig(f, { a: v.a, b: v.b, c: v.c, bir: "m/s", eksik: "y", dekor: "nehir", ad: "v" }),
-        text: X((w) => w("Bir nehirde kıyıya göre çapraz giden motorlu teknenin yere göre hızı {c} m/s olup bu hızın kıyıya paralel bileşeni {a} m/s'dir (şekil). Hızın kıyıya dik bileşeni kaç m/s'dir?",
-          "A motorboat moving diagonally across a river has a velocity of {c} m/s relative to the ground, and the component of this velocity parallel to the bank is {a} m/s (figure). What is the component perpendicular to the bank, in m/s?",
-          "Ein Motorboot fährt schräg über einen Fluss mit einer Geschwindigkeit von {c} m/s relativ zum Ufer; die Komponente parallel zum Ufer beträgt {a} m/s (Abbildung). Wie groß ist die Komponente senkrecht zum Ufer, in m/s?")),
+      { // k5 nehir: büyüklük + dik bileşen → kıyıya paralel bileşen
+        vars: { q: { min: 3, max: 4 }, u: { values: [1, 2] }, a: "u * pick(q - 2, 8, 12)", b: "u * pick(q - 2, 6, 5)", c: "u * pick(q - 2, 10, 13)" },
+        answer: "a", distractors: ["c - b", "c + b", "b", "c ^ 2 - b ^ 2"], unit: "m/s",
+        where: ["c <= 25", "c - b != a", "c + b != a", "a != b", "c ^ 2 - b ^ 2 != a"],
+        steps: bilAd("a = √({c}² − {b}²) = √({=c^2-b^2}) = {a} m/s.","a = √({c}² − {b}²) = √({=c^2-b^2}) = {a} m/s.","a = √({c}² − {b}²) = √({=c^2-b^2}) = {a} m/s."),
+        figure: (v, f) => bilesenFig(f, { a: v.a, b: v.b, c: v.c, bir: "m/s", eksik: "x", dekor: "nehir", ad: "v" }),
+        text: X((w) => w("Bir nehirde kıyıya göre çapraz giden motorlu teknenin yere göre hızı {c} m/s olup bu hızın kıyıya dik bileşeni {b} m/s'dir (şekil). Hızın kıyıya paralel bileşeni kaç m/s'dir?",
+          "A motorboat moving diagonally across a river has a velocity of {c} m/s relative to the ground, and the component of this velocity perpendicular to the bank is {b} m/s (figure). What is the component parallel to the bank, in m/s?",
+          "Ein Motorboot fährt schräg über einen Fluss mit einer Geschwindigkeit von {c} m/s relativ zum Ufer; die Komponente senkrecht zum Ufer beträgt {b} m/s (Abbildung). Wie groß ist die Komponente parallel zum Ufer, in m/s?")),
       },
     ],
   });

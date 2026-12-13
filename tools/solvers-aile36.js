@@ -17,6 +17,12 @@ S["fiz11-vektor-cikarma-izgara-kolay"] = (s) => {
 
 // büyüklük + bir bileşen → öbür bileşen: açıyı bulup (acos) sinüsle hesaplar
 S["fiz11-vektor-bilesen-pisagor-kolay"] = (s) => {
+  const R = (t) => Math.asin(t === 37 ? 0.6 : 0.8); // ders kitabı açıları: 37° → sin 0,6; 53° → sin 0,8
+  const k = s.kurgu;
+  if (k === 2) return s.c * Math.cos(R(s.th));
+  if (k === 4) return s.c * Math.sin(R(s.th));
+  if (k === 3) return Math.hypot(s.a, s.b);
+  if (k === 5) { const th = Math.asin(s.b / s.c); return s.c * Math.cos(th); }
   const th = Math.acos(s.a / s.c);
   return s.c * Math.sin(th);
 };
@@ -43,19 +49,39 @@ function uc(vx, vy0, y0) {
   }
   return { T: NaN };
 }
-// tamamlayıcı açı: T₁ ve θ₁ verilir → v₀ bulunur (ikili arama) → 90°−θ₁ ile benzetim
+// v₀'ı verilen T₁ (θ₁ açısında) ya da H₁'den ikili aramayla bulur
+const vBul = (th, hedef, tur) => {
+  let lo = 0.1, hi = 300;
+  for (let i = 0; i < 45; i++) { const m = (lo + hi) / 2; const r = uc(m * Math.cos(RAD(th)), m * Math.sin(RAD(th)), 0); if ((tur === "T" ? r.T : r.ymax) < hedef) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+};
 S["fiz11-atis-tamamlayici-aci-kolay"] = (s) => {
-  let lo = 1, hi = 200;
-  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; const T = uc(m * Math.cos(RAD(s.th1)), m * Math.sin(RAD(s.th1)), 0).T; if (T < s.T1) lo = m; else hi = m; }
-  const v0 = (lo + hi) / 2, th2 = RAD(90 - s.th1);
+  const k = s.kurgu;
+  if (k === 2 || k === 4) { // H₁ → v₀ → H₂
+    const v0 = vBul(s.th1, s.H1, "H"), t2 = RAD(90 - s.th1);
+    return uc(v0 * Math.cos(t2), v0 * Math.sin(t2), 0).ymax;
+  }
+  if (k === 3) return vBul(37, s.T1, "T"); // açı 37° (T₁ < T₂); v₀ aranan
+  if (k === 5) { // v₀ verilir: iki atışın süre farkı
+    const a = uc(s.v * Math.cos(RAD(37)), s.v * Math.sin(RAD(37)), 0).T, b = uc(s.v * Math.cos(RAD(53)), s.v * Math.sin(RAD(53)), 0).T;
+    return b - a;
+  }
+  const v0 = vBul(s.th1, s.T1, "T"), th2 = RAD(90 - s.th1);
   return uc(v0 * Math.cos(th2), v0 * Math.sin(th2), 0).T;
 };
 // tepe yüksekliği H → ilk düşey hız (ikili arama) → toplam süre
 S["fiz11-atis-tepe-yuksekligi-ucus-suresi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 2) { // süre T → yükselme (T/2'de tepe): düşey v₀ = g·T/2 benzetimle yükseklik
+    return uc(0, G * s.T / 2, 0).ymax;
+  }
+  if (k === 4) { const a = RAD(s.th); return uc(s.v0 * Math.cos(a), s.v0 * Math.sin(a), 0).T; }
   let lo = 0.1, hi = 300;
   for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; const r = uc(7, m, 0); if (r.ymax < s.H) lo = m; else hi = m; }
   const vy0 = (lo + hi) / 2;
-  return uc(7, vy0, 0).T;
+  if (k === 3) return vy0;
+  const T = uc(7, vy0, 0).T;
+  return k === 5 ? s.vx * T : T;
 };
 // tepe noktasında kinetik enerji: tepe anındaki hız bileşenlerinden
 S["fiz11-atis-tepe-kinetik-enerji-kolay"] = (s) => {
