@@ -185,6 +185,7 @@
         const s = f.svg(340, 200), cx = 100, cy = 100, R = 72;
         s.add(f.circle(cx, cy, R, "obj"), f.circle(cx, cy, 30, "ghost"), f.dot(cx, cy, 2.5), f.line(cx, cy, cx + R, cy, "thin"),
           f.text(cx + R + 6, cy + 4, "R = " + f.n(v.R) + " km", { a: "start", halo: true, size: 12 }), f.line(cx, cy, cx - 21, cy + 21, "thin"), f.text(cx - 40, cy + 40, "R_s = ?", { halo: true, size: 12 }),
+          f.arrow(cx - 51, cy - 51, cx - 70, cy - 70, "acc", 7), f.text(36, 20, "v_k = ?", { a: "start", halo: true, size: 12 }),
           f.text(200, 36, FC(f, "nötron yıldızı", "neutron star", "Neutronenstern"), { a: "start", cls: "mut", size: 12 }),
           f.text(200, 58, "M = " + f.n(v.n) + " " + FC(f, "M_{Güneş}", "M_{Sun}", "M_{Sonne}"), { a: "start", halo: true, size: 12 }), f.text(200, 176, OLCEKSIZ(f), { a: "start", cls: "mut", size: 11 }));
         return s;
@@ -194,15 +195,18 @@
         for (let i = 0; i <= 48; i++) { const t = (i / 48) * 2 * Math.PI; el.push([cx + 62 * Math.cos(t), cy + 12 * Math.sin(t)]); }
         const yr = (a, b, rot) => { const p = []; for (let i = 0; i <= 48; i++) { const t = (i / 48) * 2 * Math.PI, x = a * Math.cos(t) + a * 0.7, y = b * Math.sin(t), c = Math.cos(rot), sn = Math.sin(rot); p.push([cx + x * c - y * sn, cy + x * sn + y * c]); } return f.polyline(p, "dash"); };
         s.add(yr(70, 36, 0.5), yr(56, 24, -0.9), f.polyline(el, "thin"), kd(f, cx, cy, 14), f.dot(cx + 116, cy + 60, 3), f.dot(cx + 8, cy - 58, 3),
-          f.line(cx + 10, cy - 10, 250, 40, "thin"), f.text(256, 40, "R_s = ?", { a: "start", halo: true, size: 12 }),
-          f.text(20, 176, "Sgr A*:  M = " + f.n(v.Mx) + "·10³⁶ kg", { a: "start", halo: true, size: 12 }), f.text(256, 176, OLCEKSIZ(f), { a: "start", cls: "mut", size: 11 }));
+          f.line(cx + 10, cy - 10, 250, 40, "thin"), f.text(330, 30, "R_s = " + f.n(v.Rs10) + "·10¹⁰ m", { a: "end", halo: true, size: 12 }),
+          f.text(20, 176, "Sgr A*:  M = ?", { a: "start", halo: true, size: 12 }), f.text(256, 176, OLCEKSIZ(f), { a: "start", cls: "mut", size: 11 }));
         return s;
       },
-      5: (v, f) => { // insan ve büyütülmüş R_s küresi (büyütme kutusu)
-        const s = f.svg(340, 210);
-        s.add(f.kisi(70, 190, 130, 1), f.text(70, 204, "m = " + f.n(v.m) + " kg", { halo: true, size: 12 }), f.dot(70, 120, 2.5),
-          f.line(72, 118, 194, 62, "thin"), f.line(72, 122, 194, 160, "thin"), f.circle(250, 110, 56, "ghost"), kd(f, 250, 110, 4),
-          f.text(250, 92, "R_s = ?", { halo: true, size: 12 }), f.text(250, 186, FC(f, "çok büyütülmüş, ölçeksiz", "hugely magnified, not to scale", "stark vergrößert, nicht maßstäblich"), { cls: "mut", size: 11, halo: true }));
+      5: (v, f) => { // iki kara deliğin birleşmesi: sarmal yörünge → tek kara delik, kütle-çekim dalgaları
+        const s = f.svg(340, 200), cx = 130, cy = 96, el = [];
+        for (let i = 0; i <= 48; i++) { const t = (i / 48) * 2 * Math.PI; el.push([cx + 40 * Math.cos(t), cy + 14 * Math.sin(t)]); }
+        s.add(f.polyline(el, "dash"), kd(f, cx - 40, cy, 11), kd(f, cx + 40, cy, 9),
+          f.text(cx - 40, cy - 26, "m_1 = " + f.n(v.m1) + " M_⊙", { halo: true, size: 12 }), f.text(cx + 40, cy + 30, "m_2 = " + f.n(v.m2) + " M_⊙", { halo: true, size: 12 }),
+          f.arrow(196, cy, 236, cy, "ln", 8), kd(f, 276, cy, 15), f.text(276, cy - 30, "R_s = ?", { halo: true, size: 12 }),
+          f.path(`M 300 ${cy - 22} Q 312 ${cy} 300 ${cy + 22}`, "thin"), f.path(`M 310 ${cy - 30} Q 326 ${cy} 310 ${cy + 30}`, "thin"),
+          f.text(170, 176, "Δm = " + f.n(v.dm) + " M_⊙ → " + FC(f, "kütle-çekim dalgası", "gravitational waves", "Gravitationswellen"), { halo: true, size: 11, cls: "mut" }));
         return s;
       },
     };
@@ -239,47 +243,52 @@
                 "R<sub>s</sub> is proportional to the mass: R<sub>s</sub>' = {n}·{Rmm:2} mm ≈ {=R2*1000:2} mm. V = (4/3)·π·R<sub>s</sub>'³ = (4/3)·3.14·({R2:4} m)³ ≈ {=V*pow(10,6):1}·10⁻⁶ m³; ρ = {n}·5.97·10²⁴ / ({=V*pow(10,6):1}·10⁻⁶) ≈ {rho:2}·10²⁷ kg/m³. (As the mass grows, R<sub>s</sub>³ grows faster, so the density falls as 1/M².)",
                 "R<sub>s</sub> ist proportional zur Masse: R<sub>s</sub>' = {n}·{Rmm:2} mm ≈ {=R2*1000:2} mm. V = (4/3)·π·R<sub>s</sub>'³ = (4/3)·3,14·({R2:4} m)³ ≈ {=V*pow(10,6):1}·10⁻⁶ m³; ρ = {n}·5,97·10²⁴ / ({=V*pow(10,6):1}·10⁻⁶) ≈ {rho:2}·10²⁷ kg/m³. (Mit wachsender Masse wächst R<sub>s</sub>³ schneller, daher nimmt die Dichte mit 1/M² ab.)"])],
         },
-        { // k3: nötron yıldızı — R_s (km); yıldız yarıçapı R_s'nin kaç katı (sıkılık oranı)
-          vars: { n: { values: [1.4, 1.6, 1.8, 2] }, R: { values: [10, 11, 12, 13] }, Rk: "n * 2 * 6.67 * 1.99 * pow(10, 19) / (9 * pow(10, 16)) / 1000", q: "R / Rk" },
+        { // k3: nötron yıldızı — yüzeydeki kaçış hızı (·10⁸ m/s); kaçış hızı c olsun diye yarıçap kaç km'ye inmeli (v ∝ 1/√R ile oran)
+          vars: { n: { values: [1.4, 1.6, 1.8, 2] }, R: { values: [10, 11, 12, 13] }, v8: "sqrt(2 * 6.67 * n * 1.99 * pow(10, 19) / (R * 1000)) / pow(10, 8)", Rk: "R * pow(v8 / 3, 2)" },
           figure: figs[3],
           text: X((w) => w(TANIM[0] + "Bir süpernova patlamasından geriye kalan bir nötron yıldızının kütlesi Güneş kütlesinin {n} katı (Güneş'in kütlesi 1,99·10³⁰ kg), yarıçapı ise R = {R} km'dir. " + GC[0] + " " + SON[0],
             TANIM[1] + "A neutron star left over from a supernova explosion has {n} times the mass of the Sun (the Sun's mass is 1.99·10³⁰ kg) and a radius of R = {R} km. " + GC[1] + " " + SON[1],
             TANIM[2] + "Ein Neutronenstern, der nach einer Supernova-Explosion übrig geblieben ist, hat die {n}-fache Sonnenmasse (Sonnenmasse 1,99·10³⁰ kg) und den Radius R = {R} km. " + GC[2] + " " + SON[2])),
           parts: [
-            P("km", "Rk", 2, ["Aynı kütleli bir kara deliğin R<sub>s</sub> yarıçapı kaç km'dir?", "What is the radius R<sub>s</sub> of a black hole with the same mass, in km?", "Wie groß ist der Radius R<sub>s</sub> eines Schwarzen Lochs gleicher Masse in km?"],
-              RS(["({n}·1,99·10³⁰)", "({n}·1.99·10³⁰)", "({n}·1,99·10³⁰)"], ["≈ {=Rk*1000:0} m ≈ {Rk:2} km.", "≈ {=Rk*1000:0} m ≈ {Rk:2} km.", "≈ {=Rk*1000:0} m ≈ {Rk:2} km."])),
-            P("", "q", 2, ["Nötron yıldızının yarıçapı R, bu R<sub>s</sub> yarıçapının kaç katıdır?", "How many times R<sub>s</sub> is the neutron star's radius R?", "Das Wievielfache von R<sub>s</sub> ist der Radius R des Neutronensterns?"],
-              ["R / R<sub>s</sub> = {R} / {Rk:2} ≈ {q:2}. Yarıçap R<sub>s</sub>'nin birkaç katı kadar olduğundan nötron yıldızı kara delik olmaya çok yakın, son derece yoğun bir cisimdir.",
-                "R / R<sub>s</sub> = {R} / {Rk:2} ≈ {q:2}. Its radius is only a few times R<sub>s</sub>, so a neutron star is an extremely dense object, very close to being a black hole.",
-                "R / R<sub>s</sub> = {R} / {Rk:2} ≈ {q:2}. Der Radius ist nur wenige Male so groß wie R<sub>s</sub>; ein Neutronenstern ist also extrem dicht und einem Schwarzen Loch sehr nahe."])],
+            P("× 10⁸ m/s", "v8", 2, ["Nötron yıldızının yüzeyindeki kaçış hızı v<sub>k</sub> kaç ·10⁸ m/s'dir?", "What is the escape speed v<sub>k</sub> at the surface of the neutron star, in units of 10⁸ m/s?", "Wie groß ist die Fluchtgeschwindigkeit v<sub>k</sub> an der Oberfläche des Neutronensterns in Einheiten von 10⁸ m/s?"],
+              ["v<sub>k</sub> = √(2·G·M/R) = √(2·6,67·10⁻¹¹·{n}·1,99·10³⁰ / ({R}·10³)) ≈ {v8:2}·10⁸ m/s; bu hız, ışık hızının yaklaşık yüzde {=v8/3*100:0} kadarıdır.",
+                "v<sub>k</sub> = √(2·G·M/R) = √(2·6.67·10⁻¹¹·{n}·1.99·10³⁰ / ({R}·10³)) ≈ {v8:2}·10⁸ m/s; that is about {=v8/3*100:0}% of the speed of light.",
+                "v<sub>k</sub> = √(2·G·M/R) = √(2·6,67·10⁻¹¹·{n}·1,99·10³⁰ / ({R}·10³)) ≈ {v8:2}·10⁸ m/s; das sind etwa {=v8/3*100:0} % der Lichtgeschwindigkeit."]),
+            P("km", "Rk", 2, ["Kütlesi değişmeden yarıçapı kaç km'ye inerse yüzeydeki kaçış hızı ışık hızına eşit olur (yıldız kara deliğe dönüşür)?", "To what radius, in km, would the star have to shrink without losing mass for the escape speed at its surface to equal the speed of light (so that it becomes a black hole)?", "Auf welchen Radius in km müsste der Stern ohne Massenverlust schrumpfen, damit die Fluchtgeschwindigkeit an seiner Oberfläche gleich der Lichtgeschwindigkeit wird (er also zu einem Schwarzen Loch wird)?"],
+              ["Kütle sabitken v<sub>k</sub>² ∝ 1/R olduğundan R<sub>s</sub> / R = (v<sub>k</sub> / c)²: R<sub>s</sub> = {R}·({v8:2} / 3)² ≈ {Rk:2} km.",
+                "With the mass fixed, v<sub>k</sub>² ∝ 1/R, so R<sub>s</sub> / R = (v<sub>k</sub> / c)²: R<sub>s</sub> = {R}·({v8:2} / 3)² ≈ {Rk:2} km.",
+                "Bei fester Masse gilt v<sub>k</sub>² ∝ 1/R, also R<sub>s</sub> / R = (v<sub>k</sub> / c)²: R<sub>s</sub> = {R}·({v8:2} / 3)² ≈ {Rk:2} km."])],
         },
-        { // k4: Samanyolu merkezindeki Sgr A* — R_s (milyon km); ortalama yoğunluk (dev kara delik seyrek)
-          vars: { Mx: { values: [8, 8.2, 8.4, 8.6] }, Rs10: "2 * 6.67 * Mx * pow(10, 25) / (9 * pow(10, 16)) / pow(10, 10)", Rk: "10 * Rs10", V: "4 / 3 * 3.14 * pow(Rs10, 3)", rho: "Mx * 10 / V" },
+        { // k4: Sgr A* — gözlenen R_s'den kütle (·10³⁶ kg) ve Güneş kütlesi cinsinden (milyon)
+          vars: { Rs10: { values: [1.18, 1.2, 1.22, 1.25] }, Mx: "Rs10 * pow(10, 10) * 9 * pow(10, 16) / (2 * 6.67 * pow(10, -11)) / pow(10, 36)", Mg: "Mx * pow(10, 36) / (1.99 * pow(10, 30)) / pow(10, 6)" },
           figure: figs[4],
-          text: X((w) => w(TANIM[0] + "Samanyolu'nun merkezindeki süper kütleli kara delik Sagittarius A*'nın kütlesi, çevresinde dolanan yıldızların yörüngelerinden M = {Mx}·10³⁶ kg olarak hesaplanmıştır. " + GC[0] + " " + SON[0],
-            TANIM[1] + "From the orbits of the stars moving around it, the mass of Sagittarius A*, the supermassive black hole at the centre of the Milky Way, has been calculated as M = {Mx}·10³⁶ kg. " + GC[1] + " " + SON[1],
-            TANIM[2] + "Aus den Bahnen der Sterne, die es umkreisen, wurde die Masse von Sagittarius A*, dem supermassereichen Schwarzen Loch im Zentrum der Milchstraße, zu M = {Mx}·10³⁶ kg berechnet. " + GC[2] + " " + SON[2])),
+          text: X((w) => w(TANIM[0] + "Samanyolu'nun merkezindeki süper kütleli kara delik Sagittarius A*'nın çevresinde, Olay Ufku Teleskobu gözlemlerinden Schwarzschild yarıçapı R<sub>s</sub> = {Rs10}·10¹⁰ m olarak bulunmuştur. " + GC[0] + " " + SON[0],
+            TANIM[1] + "From Event Horizon Telescope observations, the Schwarzschild radius of Sagittarius A*, the supermassive black hole at the centre of the Milky Way, has been found to be R<sub>s</sub> = {Rs10}·10¹⁰ m. " + GC[1] + " " + SON[1],
+            TANIM[2] + "Aus Beobachtungen des Event Horizon Telescope wurde der Schwarzschild-Radius von Sagittarius A*, dem supermassereichen Schwarzen Loch im Zentrum der Milchstraße, zu R<sub>s</sub> = {Rs10}·10¹⁰ m bestimmt. " + GC[2] + " " + SON[2])),
           parts: [
-            P(L3("milyon km", "million km", "Millionen km"), "Rk", 1, ["Sagittarius A*'nın R<sub>s</sub> yarıçapı kaç milyon km'dir?", "What is the radius R<sub>s</sub> of Sagittarius A*, in million km?", "Wie groß ist der Radius R<sub>s</sub> von Sagittarius A* in Millionen km?"],
-              RS(["{Mx}·10³⁶", "{Mx}·10³⁶", "{Mx}·10³⁶"], ["≈ {Rs10:3}·10¹⁰ m ≈ {Rk:1} milyon km (Merkür'ün Güneş'e uzaklığının yaklaşık beşte biri).", "≈ {Rs10:3}·10¹⁰ m ≈ {Rk:1} million km (about one fifth of Mercury's distance from the Sun).", "≈ {Rs10:3}·10¹⁰ m ≈ {Rk:1} Millionen km (etwa ein Fünftel des Abstands Merkur–Sonne)."])),
-            P("× 10⁵ kg/m³", "rho", 1, ["Kütlenin R<sub>s</sub> yarıçaplı kürede düzgün dağıldığı kabul edilirse ortalama yoğunluk kaç ·10⁵ kg/m³ olur? (π = 3,14)", "If the mass is taken to be spread evenly through the sphere of radius R<sub>s</sub>, what is the average density, in units of 10⁵ kg/m³? (π = 3.14)", "Nimmt man an, dass die Masse gleichmäßig in der Kugel mit dem Radius R<sub>s</sub> verteilt ist, wie groß ist die mittlere Dichte in Einheiten von 10⁵ kg/m³? (π = 3,14)"],
-              ["V = (4/3)·π·R<sub>s</sub>³ = (4/3)·3,14·({Rs10:3}·10¹⁰)³ ≈ {V:2}·10³⁰ m³; ρ = M / V = {Mx}·10³⁶ / ({V:2}·10³⁰) ≈ {rho:1}·10⁵ kg/m³. Bu, suyun yoğunluğunun yalnızca {=rho*100:0} katı kadardır; R<sub>s</sub> kütleyle, hacim kütlenin küpüyle büyüdüğü için dev kara deliklerin ortalama yoğunluğu küçüktür.",
-                "V = (4/3)·π·R<sub>s</sub>³ = (4/3)·3.14·({Rs10:3}·10¹⁰)³ ≈ {V:2}·10³⁰ m³; ρ = M / V = {Mx}·10³⁶ / ({V:2}·10³⁰) ≈ {rho:1}·10⁵ kg/m³. That is only about {=rho*100:0} times the density of water; since R<sub>s</sub> grows with the mass and the volume with its cube, giant black holes have a low average density.",
-                "V = (4/3)·π·R<sub>s</sub>³ = (4/3)·3,14·({Rs10:3}·10¹⁰)³ ≈ {V:2}·10³⁰ m³; ρ = M / V = {Mx}·10³⁶ / ({V:2}·10³⁰) ≈ {rho:1}·10⁵ kg/m³. Das ist nur etwa das {=rho*100:0}-Fache der Dichte von Wasser; da R<sub>s</sub> mit der Masse, das Volumen aber mit deren Kubus wächst, haben riesige Schwarze Löcher eine kleine mittlere Dichte."])],
+            P("× 10³⁶ kg", "Mx", 2, ["Sagittarius A*'nın kütlesi kaç ·10³⁶ kg'dır?", "What is the mass of Sagittarius A*, in units of 10³⁶ kg?", "Wie groß ist die Masse von Sagittarius A* in Einheiten von 10³⁶ kg?"],
+              ["R<sub>s</sub> = 2·G·M/c² ⇒ M = R<sub>s</sub>·c² / (2·G) = {Rs10}·10¹⁰·(3·10⁸)² / (2·6,67·10⁻¹¹) ≈ {Mx:2}·10³⁶ kg.",
+                "R<sub>s</sub> = 2·G·M/c² ⇒ M = R<sub>s</sub>·c² / (2·G) = {Rs10}·10¹⁰·(3·10⁸)² / (2·6.67·10⁻¹¹) ≈ {Mx:2}·10³⁶ kg.",
+                "R<sub>s</sub> = 2·G·M/c² ⇒ M = R<sub>s</sub>·c² / (2·G) = {Rs10}·10¹⁰·(3·10⁸)² / (2·6,67·10⁻¹¹) ≈ {Mx:2}·10³⁶ kg."]),
+            P(L3("milyon", "million", "Millionen"), "Mg", 2, ["Bu kütle Güneş kütlesinin (1,99·10³⁰ kg) kaç milyon katıdır?", "How many million times the Sun's mass (1.99·10³⁰ kg) is this mass?", "Das Wievielmillionenfache der Sonnenmasse (1,99·10³⁰ kg) ist diese Masse?"],
+              ["M / M<sub>Güneş</sub> = {Mx:2}·10³⁶ / (1,99·10³⁰) ≈ {Mg:2}·10⁶, yani yaklaşık {Mg:2} milyon Güneş kütlesi.",
+                "M / M<sub>Sun</sub> = {Mx:2}·10³⁶ / (1.99·10³⁰) ≈ {Mg:2}·10⁶, i.e. about {Mg:2} million solar masses.",
+                "M / M<sub>Sonne</sub> = {Mx:2}·10³⁶ / (1,99·10³⁰) ≈ {Mg:2}·10⁶, also etwa {Mg:2} Millionen Sonnenmassen."])],
         },
-        { // k5: insan — R_s (·10⁻²⁵ m); proton yarıçapıyla karşılaştırma (oran)
-          vars: { m: { values: [50, 55, 60, 65, 70, 75, 80, 90] }, R25: "2 * 6.67 * m / 9 / pow(10, 27) * pow(10, 25)", q9: "0.84 * pow(10, -15) / (R25 * pow(10, -25)) / pow(10, 9)" },
+        { // k5: iki kara deliğin birleşmesi — son R_s / büyük olanın R_s'si (oran); kütle-çekim dalgasıyla yayılan enerji (E = Δm·c²)
+          vars: { m1: { values: [30, 32, 36, 39] }, m2: { values: [22, 25, 28, 29] }, dm: { values: [2, 2.5, 3, 3.5] }, q: "(m1 + m2 - dm) / m1", E47: "dm * 1.99 * 9 / 10" },
+          where: ["m2 < m1"],
           figure: figs[5],
-          text: X((w) => w(TANIM[0] + "Kütlesi {m} kg olan bir insanın, kütlesi değişmeden bir kara delik olacak kadar sıkıştırıldığını hayal edelim. " + GC[0] + " " + SON[0],
-            TANIM[1] + "Imagine a person of mass {m} kg being squeezed, without any change in mass, until they become a black hole. " + GC[1] + " " + SON[1],
-            TANIM[2] + "Stell dir vor, ein Mensch der Masse {m} kg würde ohne Massenänderung so stark zusammengedrückt, dass er zu einem Schwarzen Loch wird. " + GC[2] + " " + SON[2])),
+          text: X((w) => w(TANIM[0] + "Birbirinin çevresinde sarmal çizerek yaklaşan, kütleleri m<sub>1</sub> = {m1} M<sub>⊙</sub> ve m<sub>2</sub> = {m2} M<sub>⊙</sub> olan iki kara delik birleşip tek bir kara delik oluşturuyor. Birleşme sırasında Δm = {dm} M<sub>⊙</sub> kadar kütle, kütle-çekim dalgası olarak enerjiye dönüşüp uzaya yayılıyor. (M<sub>⊙</sub>: Güneş kütlesi, 1,99·10³⁰ kg) " + GC[0] + " " + SON[0],
+            TANIM[1] + "Two black holes of masses m<sub>1</sub> = {m1} M<sub>⊙</sub> and m<sub>2</sub> = {m2} M<sub>⊙</sub> spiral in towards each other and merge into a single black hole. During the merger a mass of Δm = {dm} M<sub>⊙</sub> is turned into energy and radiated into space as gravitational waves. (M<sub>⊙</sub>: solar mass, 1.99·10³⁰ kg) " + GC[1] + " " + SON[1],
+            TANIM[2] + "Zwei Schwarze Löcher mit den Massen m<sub>1</sub> = {m1} M<sub>⊙</sub> und m<sub>2</sub> = {m2} M<sub>⊙</sub> nähern sich spiralförmig und verschmelzen zu einem einzigen Schwarzen Loch. Dabei wird die Masse Δm = {dm} M<sub>⊙</sub> in Energie umgewandelt und als Gravitationswellen abgestrahlt. (M<sub>⊙</sub>: Sonnenmasse, 1,99·10³⁰ kg) " + GC[2] + " " + SON[2])),
           parts: [
-            P("× 10⁻²⁵ m", "R25", 2, ["Bu insan için R<sub>s</sub> kaç ·10⁻²⁵ m'dir?", "What is R<sub>s</sub> for this person, in units of 10⁻²⁵ m?", "Wie groß ist R<sub>s</sub> für diesen Menschen in Einheiten von 10⁻²⁵ m?"],
-              RS(["{m}", "{m}", "{m}"], ["≈ {R25:2}·10⁻²⁵ m.", "≈ {R25:2}·10⁻²⁵ m.", "≈ {R25:2}·10⁻²⁵ m."])),
-            P("× 10⁹", "q9", 2, ["Bir protonun yarıçapı yaklaşık 0,84·10⁻¹⁵ m'dir. Proton yarıçapı bu R<sub>s</sub> yarıçapının kaç katıdır? (Cevabı 10⁹ biriminde yazınız.)", "The radius of a proton is about 0.84·10⁻¹⁵ m. How many times this R<sub>s</sub> is the proton radius? (Give the answer in units of 10⁹.)", "Der Radius eines Protons beträgt etwa 0,84·10⁻¹⁵ m. Das Wievielfache dieses R<sub>s</sub> ist der Protonenradius? (Gib die Antwort in Einheiten von 10⁹ an.)"],
-              ["r<sub>p</sub> / R<sub>s</sub> = 0,84·10⁻¹⁵ / ({R25:2}·10⁻²⁵) ≈ {q9:2}·10⁹. Bir insanın kara delik olması için bir protondan milyarlarca kez küçük bir küreye sıkışması gerekir.",
-                "r<sub>p</sub> / R<sub>s</sub> = 0.84·10⁻¹⁵ / ({R25:2}·10⁻²⁵) ≈ {q9:2}·10⁹. To become a black hole a person would have to be squeezed into a sphere billions of times smaller than a proton.",
-                "r<sub>p</sub> / R<sub>s</sub> = 0,84·10⁻¹⁵ / ({R25:2}·10⁻²⁵) ≈ {q9:2}·10⁹. Um ein Schwarzes Loch zu werden, müsste ein Mensch in eine Kugel gepresst werden, die milliardenfach kleiner ist als ein Proton."])],
+            P("", "q", 2, ["Birleşmeden sonra oluşan kara deliğin R<sub>s</sub> yarıçapı, birleşmeden önceki büyük kara deliğin R<sub>s</sub> yarıçapının kaç katıdır?", "How many times the radius R<sub>s</sub> of the larger black hole before the merger is the radius R<sub>s</sub> of the final black hole?", "Das Wievielfache des Radius R<sub>s</sub> des größeren Schwarzen Lochs vor der Verschmelzung ist der Radius R<sub>s</sub> des entstandenen Schwarzen Lochs?"],
+              ["Son kütle M = {m1} + {m2} − {dm} = {=m1+m2-dm:1} M<sub>⊙</sub>. R<sub>s</sub> = 2·G·M/c² kütleyle doğru orantılı olduğundan R<sub>s,son</sub> / R<sub>s,1</sub> = M / m<sub>1</sub> = {=m1+m2-dm:1} / {m1} ≈ {q:2}.",
+                "Final mass M = {m1} + {m2} − {dm} = {=m1+m2-dm:1} M<sub>⊙</sub>. Since R<sub>s</sub> = 2·G·M/c² is proportional to the mass, R<sub>s,final</sub> / R<sub>s,1</sub> = M / m<sub>1</sub> = {=m1+m2-dm:1} / {m1} ≈ {q:2}.",
+                "Endmasse M = {m1} + {m2} − {dm} = {=m1+m2-dm:1} M<sub>⊙</sub>. Da R<sub>s</sub> = 2·G·M/c² proportional zur Masse ist, gilt R<sub>s,End</sub> / R<sub>s,1</sub> = M / m<sub>1</sub> = {=m1+m2-dm:1} / {m1} ≈ {q:2}."]),
+            P("× 10⁴⁷ J", "E47", 2, ["Kütle-çekim dalgası olarak yayılan enerji kaç ·10⁴⁷ J'dür?", "How much energy is radiated as gravitational waves, in units of 10⁴⁷ J?", "Wie viel Energie wird als Gravitationswellen abgestrahlt, in Einheiten von 10⁴⁷ J?"],
+              ["E = Δm·c² = {dm}·1,99·10³⁰·(3·10⁸)² ≈ {E47:2}·10⁴⁷ J.", "E = Δm·c² = {dm}·1.99·10³⁰·(3·10⁸)² ≈ {E47:2}·10⁴⁷ J.", "E = Δm·c² = {dm}·1,99·10³⁰·(3·10⁸)² ≈ {E47:2}·10⁴⁷ J."])],
         },
       ],
     });

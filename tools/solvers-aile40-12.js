@@ -193,9 +193,13 @@ function k40Kara(s, madde) {
   const k = s.kurgu;
   if (k === 1) { const r = K40_rs(K40_MG); return madde === 0 ? r / 1000 : K40_rs(s.n * K40_MG) / 1000; }
   if (k === 2) { const M = 5.97e24, r = K40_rs(M); if (madde === 0) return r * 1000; const M2 = s.n * M; return M2 / K40_hacim(K40_rs(M2)) / 1e27; }
-  if (k === 3) { const r = K40_rs(s.n * K40_MG); return madde === 0 ? r / 1000 : (s.R * 1000) / r; }
-  if (k === 4) { const M = s.Mx * 1e36, r = K40_rs(M); return madde === 0 ? r / 1e9 : M / K40_hacim(r) / 1e5; }
-  const r = K40_rs(s.m); return madde === 0 ? r / 1e-25 : 0.84e-15 / r / 1e9;
+  if (k === 3) { // yüzeyde kaçış: ½v² = GM/R; kara delik yarıçapı: kaçış hızı c olan yarıçap
+    const M = s.n * K40_MG; return madde === 0 ? Math.sqrt((2 * K40_GN * M) / (s.R * 1000)) / 1e8 : K40_rs(M) / 1000; }
+  if (k === 4) { // R_s verili: kaçış hızı c olan yarıçabı R_s yapan kütle (log uzayında ikiye bölme)
+    const Rs = s.Rs10 * 1e10, M = Math.exp(K40_kok((L) => K40_rs(Math.exp(L)) - Rs, Math.log(1e30), Math.log(1e40)));
+    return madde === 0 ? M / 1e36 : M / K40_MG / 1e6; }
+  // k5: birleşme; R_s oranı iki yarıçapın sayısal oranı, enerji Δm·c²
+  const Mf = (s.m1 + s.m2 - s.dm) * K40_MG; return madde === 0 ? K40_rs(Mf) / K40_rs(s.m1 * K40_MG) : (s.dm * K40_MG * K40_C * K40_C) / 1e47;
 }
 S["fiz12-kutlecekim-kara-delik-acik"] = { parts: { 0: (s) => k40Kara(s, 0), 1: (s) => k40Kara(s, 1) } };
 

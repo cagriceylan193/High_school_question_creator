@@ -223,7 +223,7 @@
         s.add(f.rect(x0 - 8, o.zy - 12, 16, 12, "obj", 2), f.line(x0, o.zy - 12, x0 + 14 * v.cs, o.zy - 12 - 14 * v.sn, "ln thick"),
           f.circle(o.bx - 14, o.by, 5, "obj"), ok(f, o.bx - 20, o.by, -1, 0), et(f, o.bx - 10, o.by - 24, "m_1 = " + f.n(v.m1) + " g", "end"),
           f.circle(o.bx + 14, o.by, 6, "obj"), ok(f, o.bx + 20, o.by, 1, 0), et(f, o.bx + 10, o.by - 40, "m_2 = " + f.n(v.m2) + " g", "start"), et(f, o.bx + 10, o.by - 22, "v_2 = ?", "start"),
-          et(f, 16, 16, "v_0 = " + f.n(v.v0) + " m/s ,  θ = " + f.n(v.ang) + "°", "start"), f.text(336, 16, FC(f, "(ölçeksiz)", "(not to scale)", "(nicht maßstäblich)"), { a: "end", cls: "mut", size: 11 }),
+          et(f, 16, 16, "v_0 = " + f.n(v.v0) + " m/s ,  θ = " + f.n(v.ang) + "°", "start"), f.text(336, 221, FC(f, "(ölçeksiz)", "(not to scale)", "(nicht maßstäblich)"), { a: "end", cls: "mut", size: 10 }),
           f.dimH(x0, o.Xp(v.vx * t + v.v2 * t), o.zy + 22, "d = ?", true));
         return s;
       },
