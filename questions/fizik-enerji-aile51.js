@@ -258,7 +258,7 @@
         figure: (v, f) => {
           const yz = 160, x = 170, fig = f.svg(340, 184), hx = x - 0.8 * 90, hy = yz - 22 - 0.6 * 90;
           fig.add(f.zemin("cimen", 20, 320, yz), f.rect(x, yz - 30, 80, 22, "obj", 6), f.circle(x + 12, yz - 8, 8), f.circle(x + 68, yz - 8, 8),
-            f.line(x + 4, yz - 26, hx, hy, "ln thick"), f.line(hx - 6, hy - 8, hx + 6, hy + 8, "ln thick"), acOk(f, v, hx + 0.8 * 18 + 16, hy + 0.6 * 18 - 22, 56));
+            f.line(x + 4, yz - 26, hx, hy, "ln thick"), f.line(hx - 6, hy - 8, hx + 6, hy + 8, "ln thick"), acOk(f, v, hx - 0.8 * 6, hy - 0.6 * 6, 56));
           return fig;
         },
         text: X((w) => w("Kütlesi {m} kg olan bir çim biçme makinesi, durgun hâlden başlayarak sapından yatayla {th}° açı yapan {F} N'luk sabit bir kuvvetle aşağı doğru eğik itiliyor ve çim üzerinde {d} m ilerliyor. Makineye etki eden yuvarlanma ve sürtünme dirençleri, kinetik sürtünme katsayısı μ = {mu} olan bir sürtünme gibi davranıyor. sin {th}° = {sn}, cos {th}° = {c} ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.",
