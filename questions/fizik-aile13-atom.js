@@ -396,21 +396,29 @@
           text: X((w) => w("Bir bodrumdan alınan hava, kapalı bir cam şişede saklanıyor. İçindeki radon-222'nin (yarı ömrü yaklaşık T = {T} gün) aktivitesi ilk ölçümde {N0} Bq'dir; şişeye dışarıdan radon girmiyor. {t} gün sonra şişedeki aktivite kaç Bq'dir?",
             "Air taken from a basement is kept in a sealed glass bottle. The activity of the radon-222 in it (half-life about T = {T} days) is {N0} Bq at the first measurement; no radon enters the bottle from outside. What is the activity in the bottle after {t} days, in Bq?",
             "Luft aus einem Keller wird in einer geschlossenen Glasflasche aufbewahrt. Die Aktivität des darin enthaltenen Radon-222 (Halbwertszeit etwa T = {T} Tage) beträgt bei der ersten Messung {N0} Bq; von außen gelangt kein Radon in die Flasche. Wie groß ist die Aktivität in der Flasche nach {t} Tagen, in Bq?")) },
-        { // k2: Co-60 ışınlama tesisi (TBq)
-          vars: mk([960, 1440, 1920, 2400], 5), where: [ex("rem", 2), ex("a1", 2)], unit: "TBq", figure: figs[2], steps: adim("TBq"),
-          text: X((w) => w("Bir gıda ışınlama tesisinde kurşun zırhlı kapta duran kobalt-60 kaynağının (yarı ömrü yaklaşık T = {T} yıl) aktivitesi kuruluşta {N0} TBq'dir. Kaynak hiç değiştirilmezse {t} yıl sonra aktivitesi kaç TBq olur?",
-            "The cobalt-60 source (half-life about T = {T} years) kept in a lead-shielded container at a food-irradiation plant has an activity of {N0} TBq when installed. If the source is never replaced, what is its activity after {t} years, in TBq?",
-            "Die Kobalt-60-Quelle (Halbwertszeit etwa T = {T} Jahre) in einem bleiabgeschirmten Behälter einer Lebensmittelbestrahlungsanlage hat bei der Inbetriebnahme eine Aktivität von {N0} TBq. Wird die Quelle nie ersetzt, wie groß ist ihre Aktivität nach {t} Jahren, in TBq?")) },
+        { // k2: Co-60 ışınlama tesisi (TBq); DURUM: kalan aktivite verilir, geçen süre sorulur
+          vars: mk([960, 1440, 1920, 2400], 5), where: [ex("rem", 2), ex("a1", 2)], unit: "yıl", answer: "t", decimals: 0, distractors: ["pow(2, nn) * T", "(nn - 1) * T", "(nn + 1) * T", "T / nn"], figure: figs[2],
+          steps: X((w) => [
+            w("Aktivite {N0} TBq'den {=rem:2} TBq'e indi: N₀ / N = {N0} / {=rem:2} = {=pow(2,nn):0} = 2ⁿ ⇒ n = {nn} yarı ömür geçmiştir.", "The activity fell from {N0} TBq to {=rem:2} TBq: N₀ / N = {N0} / {=rem:2} = {=pow(2,nn):0} = 2ⁿ ⇒ n = {nn} half-lives have passed.", "Die Aktivität sank von {N0} TBq auf {=rem:2} TBq: N₀ / N = {N0} / {=rem:2} = {=pow(2,nn):0} = 2ⁿ ⇒ es sind n = {nn} Halbwertszeiten vergangen."),
+            w("Geçen süre: t = n·T = {nn}·{T} = {t} yıl.", "Elapsed time: t = n·T = {nn}·{T} = {t} years.", "Vergangene Zeit: t = n·T = {nn}·{T} = {t} Jahre."),
+          ]),
+          text: X((w) => w("Bir gıda ışınlama tesisinde kurşun zırhlı kapta duran kobalt-60 kaynağının (yarı ömrü yaklaşık T = {T} yıl) aktivitesi kuruluşta {N0} TBq'dir. Kaynak hiç değiştirilmeden aktivitesi {=rem:2} TBq'e düştüğünde kaynak kaç yıldır kullanılmaktadır?",
+            "The cobalt-60 source (half-life about T = {T} years) kept in a lead-shielded container at a food-irradiation plant has an activity of {N0} TBq when installed. The source is never replaced; after how many years has its activity dropped to {=rem:2} TBq?",
+            "Die Kobalt-60-Quelle (Halbwertszeit etwa T = {T} Jahre) in einem bleiabgeschirmten Behälter einer Lebensmittelbestrahlungsanlage hat bei der Inbetriebnahme eine Aktivität von {N0} TBq. Die Quelle wird nie ersetzt; nach wie vielen Jahren ist ihre Aktivität auf {=rem:2} TBq gesunken?")) },
         { // k3: fosfor-32 izleyici, bitki (kBq)
           vars: mk([480, 960, 1440, 1920], 14), where: [ex("rem", 2), ex("a1", 2)], unit: "kBq", figure: figs[3], steps: adim("kBq"),
           text: X((w) => w("Bir bitkinin kök bölgesine, fosfor-32 (yarı ömrü yaklaşık T = {T} gün) içeren bir izleyici veriliyor; bitkideki toplam aktivite başlangıçta {N0} kBq'dir. Bitki bu fosforu atmıyor. {t} gün sonra bitkideki fosfor-32 aktivitesi kaç kBq'dir?",
             "A tracer containing phosphorus-32 (half-life about T = {T} days) is given to the root zone of a plant; the total activity in the plant is {N0} kBq at the start. The plant does not lose this phosphorus. What is the phosphorus-32 activity in the plant after {t} days, in kBq?",
             "Dem Wurzelbereich einer Pflanze wird ein Tracer mit Phosphor-32 (Halbwertszeit etwa T = {T} Tage) zugeführt; die Gesamtaktivität in der Pflanze beträgt anfangs {N0} kBq. Die Pflanze gibt diesen Phosphor nicht ab. Wie groß ist die Phosphor-32-Aktivität in der Pflanze nach {t} Tagen, in kBq?")) },
-        { // k4: stronsiyum-90 atık varili (g)
-          vars: mk([960, 1920, 2880], 30), where: [ex("rem", 2), ex("a1", 2)], unit: "g", figure: figs[4], steps: adim("g"),
-          text: X((w) => w("Bir atık varilinde {N0} g stronsiyum-90 vardır (yarı ömrü yaklaşık T = {T} yıl). Varilden hiçbir şey çıkmıyor. {t} yıl sonra varilde bozunmamış kalan stronsiyum-90 kütlesi kaç g olur?",
-            "A waste drum contains {N0} g of strontium-90 (half-life about T = {T} years). Nothing leaves the drum. After {t} years, what mass of strontium-90 remains undecayed in the drum, in g?",
-            "Ein Abfallfass enthält {N0} g Strontium-90 (Halbwertszeit etwa T = {T} Jahre). Aus dem Fass geht nichts verloren. Welche Masse an Strontium-90 ist nach {t} Jahren im Fass noch unzerfallen, in g?")) },
+        { // k4: stronsiyum-90 atık varili (g); DURUM: bozunan (dönüşen) miktar sorulur
+          vars: mk([960, 1920, 2880], 30), where: [ex("rem", 2), ex("a1", 2)], unit: "g", answer: "dec", decimals: 2, distractors: ["rem", "a1", "N0 - a2", "N0 - a3"], figure: figs[4],
+          steps: X((w) => [
+            w("Geçen yarı ömür sayısı: n = t / T = {t} / {T} = {nn}. Bozunmamış kalan: N = N₀ / 2ⁿ = {N0} / {=pow(2,nn):0} = {=N0/pow(2,nn):2} g.", "Number of half-lives: n = t / T = {t} / {T} = {nn}. Undecayed remainder: N = N₀ / 2ⁿ = {N0} / {=pow(2,nn):0} = {=N0/pow(2,nn):2} g.", "Anzahl der Halbwertszeiten: n = t / T = {t} / {T} = {nn}. Unzerfallener Rest: N = N₀ / 2ⁿ = {N0} / {=pow(2,nn):0} = {=N0/pow(2,nn):2} g."),
+            w("Bozunan miktar: N₀ − N = {N0} − {=N0/pow(2,nn):2} = {=N0-N0/pow(2,nn):2} g.", "Decayed amount: N₀ − N = {N0} − {=N0/pow(2,nn):2} = {=N0-N0/pow(2,nn):2} g.", "Zerfallene Menge: N₀ − N = {N0} − {=N0/pow(2,nn):2} = {=N0-N0/pow(2,nn):2} g."),
+          ]),
+          text: X((w) => w("Bir atık varilinde {N0} g stronsiyum-90 vardır (yarı ömrü yaklaşık T = {T} yıl). Varilden hiçbir şey çıkmıyor. {t} yıl içinde kaç g stronsiyum-90 bozunarak başka bir çekirdeğe dönüşür?",
+            "A waste drum contains {N0} g of strontium-90 (half-life about T = {T} years). Nothing leaves the drum. How many grams of strontium-90 decay into another nucleus within {t} years?",
+            "Ein Abfallfass enthält {N0} g Strontium-90 (Halbwertszeit etwa T = {T} Jahre). Aus dem Fass geht nichts verloren. Wie viele Gramm Strontium-90 zerfallen innerhalb von {t} Jahren zu einem anderen Kern?")) },
         { // k5: sodyum-24, şırınga (MBq)
           vars: mk([480, 960, 1440, 1920], 15), where: [ex("rem", 2), ex("a1", 2)], unit: "MBq", figure: figs[5], steps: adim("MBq"),
           text: X((w) => w("Kan dolaşımını incelemek için hazırlanan şırıngadaki sodyum-24 çözeltisinin (yarı ömrü yaklaşık T = {T} saat) aktivitesi hazırlandığında {N0} MBq'dir. Şırınga bekletilirse {t} saat sonra aktivitesi kaç MBq olur?",

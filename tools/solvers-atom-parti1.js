@@ -4,10 +4,15 @@
 const S = {};
 
 S["fiz12-atom-yari-omur-kolay"] = (s) => {
-  // her yarı ömürde miktar yarıya bölünerek adım adım ilerletilir
-  let N = s.N0;
-  for (let i = 0; i < Math.round(s.t / s.T); i++) N /= 2;
-  return N;
+  // her yarı ömürde miktar yarıya bölünerek adım ilerletilir
+  const yari = (N, n) => { for (let i = 0; i < n; i++) N /= 2; return N; };
+  if (s.kurgu === 2) { // kalan aktivite verilir: hedefe inene dek yarılanır, geçen süre = sayaç·T
+    let N = s.N0, g = 0;
+    while (N > s.rem + 1e-9) { N /= 2; g++; }
+    return g * s.T;
+  }
+  const kalan = yari(s.N0, Math.round(s.t / s.T));
+  return s.kurgu === 4 ? s.N0 - kalan : kalan;           // k4: bozunan miktar
 };
 
 S["fiz12-atom-yari-omur-zor"] = (s) => {
