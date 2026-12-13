@@ -1041,6 +1041,19 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  // --- aile35 ---
+  "fiz11-hareket-dusey-gecis-orta": 11,  // FİZ.11.1.1 serbest düşme / düşey atış (aynı seviyeden iki geçiş)
+  "fiz11-hareket-ardisik-aralik-orta": 10,  // FİZ.10.1.3 sabit ivmeli hareket (art arda eşit sürelerde yol)
+  "fiz11-hareket-dusey-karsilasma-orta": 11,  // FİZ.11.1.1 serbest düşme / düşey atış (iki cismin karşılaşması)
+  "fiz10-kaldirma-iki-sivi-arayuz-orta": 9,  // FİZ.9.3.5 kaldırma kuvveti (iki sıvının ara yüzeyinde denge)
+  "fiz10-kaldirma-iki-sivida-dinamometre-orta": 9,  // FİZ.9.3.5 kaldırma kuvveti (dinamometre okumaları)
+  "fiz10-kaldirma-balon-yuk-orta": 9,  // FİZ.9.3.5 kaldırma kuvveti (gaz balonu)
+  "fiz9-vektor-nehir-bilesik-hiz-orta": 9,  // FİZ.9.2.3 / 9.2.4 vektörlerin toplanması (bileşke hız)
+  "fiz9-vektor-ortalama-surat-hiz-rota-orta": 9,  // FİZ.9.2.6 yol, yer değiştirme, sürat ve hız
+  "fiz9-vektor-skaler-kat-izgara-orta": 9,  // FİZ.9.2.4 vektörlerin toplanması ve farkı (kareli zemin)
+  "fiz10-dalga-yanki-iki-yamac-zor": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (yankı)
+  "fiz10-dalga-ses-iki-ortam-gecikme-zor": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (ortam)
+  "fiz10-dalga-atma-yansima-karsilasma-zor": 10,  // FİZ.10.4.4 ipte atma, yansıma ve üst üste binme
   // --- aile33 (#21) ---
   "fiz12-dalga-kirinim-agi-kolay": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
   "fiz12-dalga-kirinim-agi-orta": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
