@@ -125,9 +125,14 @@ S["fiz9-basinc-tipa-kuvvet-orta"] = (s) => {
   const rho = s.F1 / ((s.A1 * 1e-4) * (s.h1 / 100) * g); return kuvvet(rho, (s.h1 - s.u) / 100, s.A2);
 };
 
+// basınç grafikleri: grafikteki noktalardan SI'de kuvvet/alan/özkütle; ileri modelin taranmasıyla aranan nicelik
 S["fiz9-basinc-alan-grafik-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, g = 10;
+  if (k === 1) { const G = s.P0 * 1000 * (s.L * s.W * 1e-4); return G / (s.W * s.H * 1e-4) / 1000; } // aynı ağırlık, en küçük yüzey
+  if (k === 2) { for (let a = 1; a <= 5000; a++) if (Math.abs(s.G0 / (2 * a * 1e-4) / 1000 - s.P0) < 1e-6) return a; return NaN; } // bir ayakkabı a cm²
+  if (k === 3) { for (let r = 100; r <= 20000; r += 100) if (Math.abs((r * g * s.h0 / 100) / 1000 - s.P0) < 1e-6) return r / 1000; return NaN; }
+  if (k === 4) { const Am = s.A * 1e-4, kum = ((s.P1 - s.P0) * Am) / g; return (kum * 1000) / s.t1; }
+  const aK = s.FK / (s.PK * 1000), aL = s.FL / (s.PL * 1000); return aL / aK;
 };
 
 module.exports = S;

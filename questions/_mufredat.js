@@ -1226,7 +1226,7 @@ QB.curriculum({
   "fiz9-bilim-olcu-aleti-okuma-orta": 9,  // FİZ.9.2.1 ölçü aletleri ve okuma (aile-45)
   "fiz9-bilim-dolayli-olcum-yigin-orta": 9,  // FİZ.9.2.1 dolaylı ölçme, birim dönüşümü (aile-45)
   // --- questions/fizik-basinc-aile45.js (iskelet) ---
-  "fiz9-basinc-ek-kuvvet-taban-orta": 9,  // FİZ.9.3.1 katı basıncı (aile-45)
-  "fiz9-basinc-tipa-kuvvet-orta": 9,  // FİZ.9.3.2 durgun sıvılarda basınç kuvveti (aile-45)
-  "fiz9-basinc-alan-grafik-orta": 9,  // FİZ.9.3.1 katı basıncı grafikleri (aile-45)
+  "fiz9-basinc-ek-kuvvet-taban-orta": 9,  // FİZ.9.3.1 katı basıncı: tabandaki basınç değişiminden ek kuvvet/yük (aile-45)
+  "fiz9-basinc-tipa-kuvvet-orta": 9,  // FİZ.9.3.2 durgun sıvı basıncı: tıpa/vana kuvvetinden derinlik, özkütle, alan (aile-45)
+  "fiz9-basinc-alan-grafik-orta": 9,  // FİZ.9.3.1 katı basıncı grafikleri: P–A, P–G, P–h, P–t, P–F (aile-45)
 });

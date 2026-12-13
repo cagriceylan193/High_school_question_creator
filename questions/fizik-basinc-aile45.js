@@ -282,67 +282,119 @@
     });
   }
 
-  // ---------- ISKELET fiz9-basinc-alan-grafik-orta (tools/iskelet.js, 2026-12-13): TODO'ları doldur; TODO kaldıkça check.js hata verir ----------
-  { // blok kapsamı: ortak yardımcılar (questions/_ortak.js) bu bloğa özel adlarla alınır
-    const { X } = QB.ORTAK;
+  // ======================================================================================================
+  // 3) fiz9-basinc-alan-grafik-orta — katı basıncı grafiklerinden okuma ve ters hesap
+  //    tuğla P–A eğrisi (dışarı uzatma), kar ayakkabısı P–G doğrusu (alan), aynı maddeden silindirler P–h (özkütle),
+  //    dolan kum kutusu P–t (kesişim + eğim → akış hızı), iki ayakkabı tabanı P–F (iki doğru → alan oranı)
+  // ======================================================================================================
+  { // blok kapsamı
+    const { X, FC } = QB.ORTAK;
+    const G = (f, o) => f.cokluGrafik(Object.assign({ x: 62, y: 30, w: 200, h: 130, fx: f.n, fy: f.n }, o));
     QB.add({
       id: "fiz9-basinc-alan-grafik-orta", subject: "fizik", topic: "basinc", grade: 9, level: 2,
       aile: "aile45-basinc-grafik",
-      unit: "TODO", // TODO: birim ("" birimsiz); gerekirse decimals: N
+      celdiriciIsaret: true,
+      unit: "kPa",
       scenarios: [
-        { // k1 TODO: durum/düzenek 1 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 1 sorusu (tr)", "TODO scenario 1 question (en)", "TODO Szenario 1 Frage (de)")),
+        { // k1 tuğla: iki yüzeyi için P–A eğrisi verilmiş; en küçük yüzeyine (grafikte yok) konunca basınç
+          vars: {
+            m: { values: [2, 2.4, 3, 3.6] }, L: { values: [20, 24] }, W: { values: [10, 12] }, H: { values: [5, 6] },
+            A0: "L * W", A1: "L * H", A2: "W * H", P0: "100 * m / (L * W)", P1: "100 * m / (L * H)", P2: "100 * m / (W * H)",
+          },
+          where: ["W > H", IKI("P0"), IKI("P1"), IKI("P2"), ...FARK("P2", "P0 * A2 / A0", "P0", "P0 * (A0 / A2) * (A0 / A2)", "P0 * (A0 / A2 - 1)", "P1")],
+          answer: "P2", unit: "kPa", decimals: 1,
+          distractors: ["P0 * A2 / A0", "P0", "P0 * (A0 / A2) * (A0 / A2)", "P0 * (A0 / A2 - 1)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 196), xmax = 1.15 * v.A0, ymax = 1.35 * v.P1, pts = [];
+            for (let a = v.A1; a <= v.A0 + 1e-9; a += (v.A0 - v.A1) / 24) pts.push([a, (100 * v.m) / a]);
+            s.add(G(f, { xmax, ymax, xticks: [v.A1, v.A0], yticks: [v.P0, v.P1], pts, noktalar: [[v.A1, v.P1], [v.A0, v.P0]], xLabel: "A (cm²)", yLabel: "P (kPa)" }));
+            return s;
+          },
+          text: X((w) => w("Boyutları {L} cm × {W} cm × {H} cm olan türdeş bir tuğla, yatay zemine önce {L} cm × {W} cm'lik, sonra {L} cm × {H} cm'lik yüzeyi üzerine konuyor ve zemine uyguladığı basınç ölçülüyor. Şekildeki grafik, basıncın tuğlanın zemine değen yüzey alanına bağlı değişimini bu iki yüzey arasında göstermektedir. Tuğla {W} cm × {H} cm'lik yüzeyi üzerine dik konursa zemine kaç kPa basınç uygular?",
+            "A uniform brick measuring {L} cm × {W} cm × {H} cm is placed on level ground, first on its {L} cm × {W} cm face, then on its {L} cm × {H} cm face, and the pressure on the ground is measured. The graph shows how the pressure varies with the contact area between these two faces. If the brick is stood on its {W} cm × {H} cm face, what pressure, in kPa, does it exert on the ground?",
+            "Ein homogener Ziegel mit den Maßen {L} cm × {W} cm × {H} cm wird auf ebenen Boden gelegt, zuerst auf seine {L} cm × {W} cm große Fläche, dann auf seine {L} cm × {H} cm große Fläche, und der Druck auf den Boden wird gemessen. Das Diagramm zeigt die Abhängigkeit des Drucks von der Auflagefläche zwischen diesen beiden Flächen. Welchen Druck in kPa übt der Ziegel aus, wenn er auf seine {W} cm × {H} cm große Fläche gestellt wird?")),
           steps: X((w) => [
-            w("TODO kurgu 1 adım 1 (tr)", "TODO scenario 1 step 1 (en)", "TODO Szenario 1 Schritt 1 (de)"),
-            w("TODO kurgu 1 adım 2 (tr)", "TODO scenario 1 step 2 (en)", "TODO Szenario 1 Schritt 2 (de)"),
+            w("Grafikteki her nokta aynı ağırlığı verir: G = P · A = {P0} kPa · {A0} cm² = {=1000*P0} Pa · {=A0/10000:4} m² = {=10*m} N (P ile A ters orantılı).", "Every point on the graph gives the same weight: G = P · A = {P0} kPa · {A0} cm² = {=1000*P0} Pa · {=A0/10000:4} m² = {=10*m} N (P and A are inversely proportional).", "Jeder Punkt des Diagramms liefert dasselbe Gewicht: G = P · A = {P0} kPa · {A0} cm² = {=1000*P0} Pa · {=A0/10000:4} m² = {=10*m} N (P und A sind umgekehrt proportional)."),
+            w("En küçük yüzey A = {W} · {H} = {A2} cm²: P = {=10*m} / {=A2/10000:4} = {=1000*P2} Pa = {P2} kPa.", "Smallest face A = {W} · {H} = {A2} cm²: P = {=10*m} / {=A2/10000:4} = {=1000*P2} Pa = {P2} kPa.", "Kleinste Fläche A = {W} · {H} = {A2} cm²: P = {=10*m} / {=A2/10000:4} = {=1000*P2} Pa = {P2} kPa."),
           ]),
         },
-        { // k2 TODO: durum/düzenek 2 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 2 sorusu (tr)", "TODO scenario 2 question (en)", "TODO Szenario 2 Frage (de)")),
+        { // k2 kar ayakkabılı kişi yük taşıdıkça P–G doğrusu → bir kar ayakkabısının kara değen alanı (cm²)
+          vars: { A: { values: [1200, 1500, 2000, 2400] }, G0: { values: [600, 750, 900] }, P0: "10 * G0 / A", Ae: "A / 2" },
+          where: [IKI("P0"), "P0 >= 2.5", ...FARK("Ae", "A", "A / 10", "A / 20", "2 * A")],
+          answer: "Ae", unit: "cm²",
+          distractors: ["10 * G0 / P0", "G0 / P0", "G0 / (2 * P0)", "20 * G0 / P0"],
+          figure: (v, f) => {
+            const s = f.svg(340, 196), xmax = 1.25 * v.G0, ymax = 1.3 * v.P0;
+            s.add(G(f, { xmax, ymax, xticks: [v.G0], yticks: [v.P0], pts: [[0, 0], [xmax, (v.P0 * xmax) / v.G0]], noktalar: [[v.G0, v.P0]], xLabel: "G (N)", yLabel: "P (kPa)" }));
+            return s;
+          },
+          text: X((w) => w("Ayağına iki kar ayakkabısı takmış bir dağcı, sırt çantasına farklı yükler koyarak karla kaplı yatay zeminde duruyor. Dağcının yüküyle birlikte toplam ağırlığına (G) karşı kara uyguladığı basıncın (P) grafiği şekildeki gibidir. Ağırlık iki ayakkabıya eşit dağıldığına göre, bir kar ayakkabısının kara değen yüzey alanı kaç cm²'dir?",
+            "A climber wearing two snowshoes stands on level snow-covered ground with different loads in a backpack. The graph shows the pressure (P) on the snow against the climber's total weight with the load (G). If the weight is shared equally by the two snowshoes, what is the contact area of one snowshoe with the snow, in cm²?",
+            "Ein Bergsteiger mit zwei Schneeschuhen steht mit unterschiedlich beladenem Rucksack auf ebenem, verschneitem Boden. Das Diagramm zeigt den Druck (P) auf den Schnee in Abhängigkeit vom Gesamtgewicht samt Last (G). Wie groß ist die Auflagefläche eines Schneeschuhs in cm², wenn sich das Gewicht gleichmäßig auf beide Schuhe verteilt?")),
           steps: X((w) => [
-            w("TODO kurgu 2 adım 1 (tr)", "TODO scenario 2 step 1 (en)", "TODO Szenario 2 Schritt 1 (de)"),
-            w("TODO kurgu 2 adım 2 (tr)", "TODO scenario 2 step 2 (en)", "TODO Szenario 2 Schritt 2 (de)"),
+            w("Doğrunun her noktasında P / G aynıdır; okunan noktadan toplam alan A = G / P = {G0} / {=1000*P0} = {=A/10000:2} m² = {A} cm².", "P / G is the same at every point of the line; from the marked point the total area is A = G / P = {G0} / {=1000*P0} = {=A/10000:2} m² = {A} cm².", "P / G ist an jedem Punkt der Geraden gleich; aus dem markierten Punkt folgt die Gesamtfläche A = G / P = {G0} / {=1000*P0} = {=A/10000:2} m² = {A} cm²."),
+            w("Bu alan iki ayakkabının toplamıdır: bir ayakkabı {A} / 2 = {Ae} cm².", "This is the area of both snowshoes: one snowshoe {A} / 2 = {Ae} cm².", "Das ist die Fläche beider Schneeschuhe: ein Schuh {A} / 2 = {Ae} cm²."),
           ]),
         },
-        { // k3 TODO: durum/düzenek 3 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 3 sorusu (tr)", "TODO scenario 3 question (en)", "TODO Szenario 3 Frage (de)")),
+        { // k3 aynı maddeden farklı yükseklikte dik silindirler: P–h doğrusu → maddenin özkütlesi (g/cm³)
+          vars: { d: { values: [2.4, 2.7, 7.8, 8.9] }, h0: { values: [10, 20, 30, 40] }, P0: "d * h0 / 10" },
+          where: [IKI("P0")],
+          answer: "d", unit: "g/cm³", decimals: 1,
+          distractors: ["10 * d", "d / 10", "100 * d", "d / 2"],
+          figure: (v, f) => {
+            const s = f.svg(340, 196), xmax = 1.25 * v.h0, ymax = 1.3 * v.P0;
+            s.add(G(f, { xmax, ymax, xticks: [v.h0], yticks: [v.P0], pts: [[0, 0], [xmax, (v.P0 * xmax) / v.h0]], noktalar: [[v.h0, v.P0]], xLabel: "h (cm)", yLabel: "P (kPa)" }));
+            return s;
+          },
+          text: X((w) => w("Aynı türdeş maddeden yapılmış, yükseklikleri farklı dik silindirler yatay zemine tabanları üzerinde konuyor. Silindirlerin zemine uyguladığı basıncın (P) silindir yüksekliğine (h) bağlı grafiği şekildeki gibidir. Silindirlerin yapıldığı maddenin özkütlesi kaç g/cm³'tür? (g = 10 N/kg)",
+            "Upright cylinders of different heights, all made of the same uniform material, stand on their bases on level ground. The graph shows the pressure (P) they exert on the ground against their height (h). What is the density of the material, in g/cm³? (g = 10 N/kg)",
+            "Senkrechte Zylinder unterschiedlicher Höhe aus demselben homogenen Stoff stehen mit ihrer Grundfläche auf ebenem Boden. Das Diagramm zeigt den Druck (P) auf den Boden in Abhängigkeit von der Zylinderhöhe (h). Wie groß ist die Dichte des Stoffes in g/cm³? (g = 10 N/kg)")),
           steps: X((w) => [
-            w("TODO kurgu 3 adım 1 (tr)", "TODO scenario 3 step 1 (en)", "TODO Szenario 3 Schritt 1 (de)"),
-            w("TODO kurgu 3 adım 2 (tr)", "TODO scenario 3 step 2 (en)", "TODO Szenario 3 Schritt 2 (de)"),
+            w("Dik silindirde G = ρ · A · h · g olduğundan P = G / A = ρ · g · h: taban alanı sadeleşir, P yüksekliğe doğru orantılıdır.", "For an upright cylinder G = ρ · A · h · g, so P = G / A = ρ · g · h: the base area cancels and P is proportional to the height.", "Für einen senkrechten Zylinder gilt G = ρ · A · h · g, also P = G / A = ρ · g · h: die Grundfläche kürzt sich, P ist proportional zur Höhe."),
+            w("ρ = P / (g · h) = {=1000*P0} / (10 · {=h0/100:2}) = {=1000*d} kg/m³ = {d} g/cm³.", "ρ = P / (g · h) = {=1000*P0} / (10 · {=h0/100:2}) = {=1000*d} kg/m³ = {d} g/cm³.", "ρ = P / (g · h) = {=1000*P0} / (10 · {=h0/100:2}) = {=1000*d} kg/m³ = {d} g/cm³."),
           ]),
         },
-        { // k4 TODO: durum/düzenek 4 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 4 sorusu (tr)", "TODO scenario 4 question (en)", "TODO Szenario 4 Frage (de)")),
+        { // k4 zemindeki kutuya sabit hızla kum dolar: P–t doğrusu (başlangıç değeri = boş kutu) → saniyede dolan kum (g/s)
+          vars: {
+            A: { values: [400, 500, 800] }, q: { values: [50, 100, 200] }, t1: { values: [20, 30, 40] }, m0: { values: [1, 2] },
+            P0: "100000 * m0 / A", P1: "100000 * m0 / A + 100 * q * t1 / A",
+          },
+          where: [TAM("P0"), TAM("P1"), ...FARK("q", "q + 1000 * m0 / t1", "10 * q", "q / 10", "q * t1")],
+          answer: "q", unit: "g/s",
+          distractors: ["P1 * A / (100 * t1)", "(P1 - P0) * A / (10 * t1)", "(P1 - P0) * A / (1000 * t1)", "(P1 - P0) * A / 100"],
+          figure: (v, f) => {
+            const s = f.svg(340, 196), xmax = 1.2 * v.t1, ymax = 1.25 * v.P1;
+            s.add(G(f, { xmax, ymax, xticks: [v.t1], yticks: [v.P0, v.P1], pts: [[0, v.P0], [v.t1, v.P1]], noktalar: [[0, v.P0], [v.t1, v.P1]], xLabel: "t (s)", yLabel: "P (Pa)" }));
+            return s;
+          },
+          text: X((w) => w("Yatay zemindeki boş bir kutunun içine, üstündeki bir huniden sabit hızla kum akmaktadır. Kutunun zemine değen yüzeyinin alanı {A} cm²'dir. Kutunun zemine uyguladığı basıncın (P) zamana (t) bağlı grafiği şekildeki gibi olduğuna göre, kutuya her saniye kaç g kum dolmaktadır? (g = 10 N/kg)",
+            "Sand flows at a constant rate from a funnel into an empty box standing on level ground. The box touches the ground over an area of {A} cm². Given the graph of the pressure (P) the box exerts on the ground against time (t), how many grams of sand enter the box each second? (g = 10 N/kg)",
+            "Aus einem Trichter rieselt Sand mit konstanter Rate in eine leere Kiste, die auf ebenem Boden steht. Die Auflagefläche der Kiste beträgt {A} cm². Das Diagramm zeigt den Druck (P) der Kiste auf den Boden in Abhängigkeit von der Zeit (t). Wie viele Gramm Sand gelangen pro Sekunde in die Kiste? (g = 10 N/kg)")),
           steps: X((w) => [
-            w("TODO kurgu 4 adım 1 (tr)", "TODO scenario 4 step 1 (en)", "TODO Szenario 4 Schritt 1 (de)"),
-            w("TODO kurgu 4 adım 2 (tr)", "TODO scenario 4 step 2 (en)", "TODO Szenario 4 Schritt 2 (de)"),
+            w("t = 0'daki {P0} Pa boş kutudan gelir; {t1} s'de kumun eklediği basınç {P1} − {P0} = {=P1-P0} Pa, kumun ağırlığı ΔP · A = {=P1-P0} · {=A/10000:2} = {=q*t1/100} N.", "The {P0} Pa at t = 0 comes from the empty box; in {t1} s the sand adds {P1} − {P0} = {=P1-P0} Pa, so the sand's weight is ΔP · A = {=P1-P0} · {=A/10000:2} = {=q*t1/100} N.", "Die {P0} Pa bei t = 0 stammen von der leeren Kiste; in {t1} s erhöht der Sand den Druck um {P1} − {P0} = {=P1-P0} Pa, sein Gewicht ist ΔP · A = {=P1-P0} · {=A/10000:2} = {=q*t1/100} N."),
+            w("Kum kütlesi {=q*t1/100} / 10 = {=q*t1/1000:2} kg = {=q*t1} g; her saniye {=q*t1} / {t1} = {q} g.", "Mass of sand {=q*t1/100} / 10 = {=q*t1/1000:2} kg = {=q*t1} g; per second {=q*t1} / {t1} = {q} g.", "Masse des Sandes {=q*t1/100} / 10 = {=q*t1/1000:2} kg = {=q*t1} g; pro Sekunde {=q*t1} / {t1} = {q} g."),
           ]),
         },
-        { // k5 TODO: durum/düzenek 5 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 5 sorusu (tr)", "TODO scenario 5 question (en)", "TODO Szenario 5 Frage (de)")),
+        { // k5 topuklu ayakkabı (K) ve spor ayakkabı (L) tabanı: iki P–F doğrusu → A_L / A_K
+          vars: {
+            AK: { values: [10, 20, 25] }, AL: { values: [100, 150, 200] }, FK: { values: [100, 200, 300] }, FL: { values: [400, 500, 600] },
+            PK: "10 * FK / AK", PL: "10 * FL / AL", R: "AL / AK",
+          },
+          where: [TAM("PK"), TAM("PL"), TAM("R"), ...FARK("R", "PK / PL", "AK / AL", "PK * FK / (PL * FL)", "FL / FK")],
+          answer: "R", unit: "", decimals: 1,
+          distractors: ["PK / PL", "AK / AL", "PK * FK / (PL * FL)", "FL / FK"],
+          figure: (v, f) => {
+            const s = f.svg(340, 196), xmax = 1.15 * v.FL, ymax = 1.2 * v.PK, xK = Math.min(xmax, (ymax * 0.95 * v.FK) / v.PK);
+            s.add(G(f, { xmax, ymax, xticks: [v.FK, v.FL], yticks: [v.PL, v.PK], pts: [[0, 0], [xK, (v.PK * xK) / v.FK]], seriler: [{ pts: [[0, 0], [xmax, (v.PL * xmax) / v.FL]] }],
+              noktalar: [[v.FK, v.PK], [v.FL, v.PL]], etler: [{ et: "K", x: xK, y: (v.PK * xK) / v.FK, dx: 8 }, { et: "L", x: xmax, y: (v.PL * xmax) / v.FL, dx: 4, dy: -12 }], xLabel: "F (N)", yLabel: "P (kPa)" }));
+            return s;
+          },
+          text: X((w) => w("Bir topuklu ayakkabının (K) ve bir spor ayakkabının (L) tabanları, bir basınç ölçüm aletinin yüzeyine düşey kuvvetlerle bastırılıyor. Şekildeki grafik, her ayakkabı için tabanın yüzeye uyguladığı basıncın (P) bastırma kuvvetine (F) bağlı değişimini göstermektedir. L ayakkabısının yüzeye değen alanı, K ayakkabısınınkinin kaç katıdır?",
+            "The soles of a high-heeled shoe (K) and a trainer (L) are pressed with vertical forces onto the surface of a pressure-measuring device. The graph shows, for each shoe, how the pressure (P) on the surface varies with the pressing force (F). How many times the contact area of shoe K is the contact area of shoe L?",
+            "Die Sohlen eines Stöckelschuhs (K) und eines Sportschuhs (L) werden mit senkrechten Kräften auf die Fläche eines Druckmessgeräts gedrückt. Das Diagramm zeigt für jeden Schuh den Druck (P) auf die Fläche in Abhängigkeit von der Andruckkraft (F). Das Wievielfache der Auflagefläche von K ist die Auflagefläche von L?")),
           steps: X((w) => [
-            w("TODO kurgu 5 adım 1 (tr)", "TODO scenario 5 step 1 (en)", "TODO Szenario 5 Schritt 1 (de)"),
-            w("TODO kurgu 5 adım 2 (tr)", "TODO scenario 5 step 2 (en)", "TODO Szenario 5 Schritt 2 (de)"),
+            w("Her doğruda A = F / P sabittir: A<sub>K</sub> = {FK} / {=1000*PK} m² = {AK} cm², A<sub>L</sub> = {FL} / {=1000*PL} m² = {AL} cm².", "On each line A = F / P is constant: A<sub>K</sub> = {FK} / {=1000*PK} m² = {AK} cm², A<sub>L</sub> = {FL} / {=1000*PL} m² = {AL} cm².", "Auf jeder Geraden ist A = F / P konstant: A<sub>K</sub> = {FK} / {=1000*PK} m² = {AK} cm², A<sub>L</sub> = {FL} / {=1000*PL} m² = {AL} cm²."),
+            w("A<sub>L</sub> / A<sub>K</sub> = {AL} / {AK} = {R}; eğimi küçük olan (L) daha geniş tabanlıdır.", "A<sub>L</sub> / A<sub>K</sub> = {AL} / {AK} = {R}; the line with the smaller slope (L) belongs to the larger sole.", "A<sub>L</sub> / A<sub>K</sub> = {AL} / {AK} = {R}; die Gerade mit der kleineren Steigung (L) gehört zur größeren Sohle."),
           ]),
         },
       ],
