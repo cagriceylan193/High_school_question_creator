@@ -80,4 +80,37 @@ S["yazili-basinc-acik-manometre-gaz-basinci"] = { parts: {
   1: (s) => 100 + MAND[s.kurgu][1] * (MAND[s.kurgu][0] * g * (s.dh / 100)) / 1000,
 } };
 
+// ---- 10 elektrostatik: özdeş kürelerde dokunma (adım adım benzetim; μC) ----
+const E_C = 1.6e-19;
+function dokunSim(s) {
+  const k = s.kurgu;
+  // küre yükleri K, L, M; her dokunma, dokunan kürelerin yükünü eşitler (toplam korunur); topraklama yükü sıfırlar
+  let y = { K: 0, L: 0, M: 0 }, sor = "K";
+  const esitle = (...ad) => { const t = ad.reduce((a, n) => a + y[n], 0); for (const n of ad) y[n] = t / ad.length; };
+  if (k === 1) { y.K = s.q1; y.L = s.q2; esitle("K", "L"); }
+  else if (k === 2) { y.K = s.q1; esitle("K", "L"); esitle("L", "M"); sor = "M"; }
+  else if (k === 3) { y.K = -s.q1; const ilk = y.K; y.K = 0; return { ilk, son: 0 }; }
+  else if (k === 4) { y.K = s.q1; y.N = 0; esitle("K", "L"); esitle("K", "M"); esitle("K", "N"); }
+  else { y.K = s.q1; y.L = -s.q2; esitle("K", "L", "M"); }
+  const ilk = { 1: s.q1, 2: 0, 4: s.q1, 5: s.q1 }[k];
+  return { ilk, son: y[sor] };
+}
+S["yazili-elektrostatik-ozdes-kureler-dokunma-yuk"] = { parts: {
+  0: (s) => dokunSim(s).son,
+  1: (s) => { const d = dokunSim(s); return Math.abs(d.son - d.ilk) * 1e-6 / E_C / 1e12; },
+} };
+
+// ---- 10 elektrostatik: farklı yarıçaplı küreler; eşit potansiyel (V = kQ/ΣR), q_i = V R_i / k, σ = q / (4πR²) ----
+const KC = 8.99e9;
+function kureler(s) {
+  const R = [s.Ra, s.Rb, s.Rc].filter((r) => r > 0).map((r) => r / 100), Q = [s.qa, s.qb, s.qc].reduce((a, b) => a + b, 0) * 1e-6;
+  const V = KC * Q / R.reduce((a, b) => a + b, 0);
+  return R.map((r) => ({ r, q: V * r / KC }));
+}
+S["yazili-elektrostatik-farkli-yaricap-kure-yuk-paylasimi"] = { parts: {
+  0: (s) => kureler(s)[0].q * 1e6,
+  1: (s) => kureler(s)[1].q * 1e6,
+  2: (s) => { const a = kureler(s), sg = (k) => k.q / (4 * Math.PI * k.r * k.r); return sg(a[0]) / sg(a[1]); },
+} };
+
 module.exports = S;
