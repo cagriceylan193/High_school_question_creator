@@ -38,6 +38,21 @@ S["fiz11-kuvvet-itisme-ayrilma-zor"] = (s) => {
   const t = A_kok((t) => 0.5 * ((s.T - s.f1) / s.m1 + (s.T - s.f2) / s.m2) * t * t - s.L, 0, 100);
   return 0.5 * ((s.T - s.f1) / s.m1) * t * t;
 };
+// atış: sabit g altında adım adım (her adım kesin kinematik) uçuş benzetimi; y0'dan başlayıp y ≤ ySon olunca durur
+const A_ucus = (vx, vy, y0 = 0, ySon = 0) => { let x = 0, y = y0, w = vy, t = 0, ym = y0, ttepe = 0; const h = 1e-4;
+  for (let i = 0; i < 2e6; i++) { const yy = y + w * h - 0.5 * A_g * h * h, ww = w - A_g * h;
+    if (w > 0 && ww <= 0) { ttepe = t + w / A_g; ym = y + w * w / (2 * A_g); }
+    if (t > 0 && yy <= ySon && ww < 0) { const a = -0.5 * A_g, b = w, c = y - ySon, d = (-b - Math.sqrt(b * b - 4 * a * c)) / (2 * a); return { x: x + vx * d, t: t + d, ym, ttepe, vy: w - A_g * d }; }
+    x += vx * h; y = yy; w = ww; t += h; }
+  return { x, t, ym, ttepe, vy: w }; };
+S["fiz11-atis-tepe-menzil-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const vy = A_kok((q) => A_ucus(0, q).ym - s.H, 0, 200), T = A_ucus(0, vy).t; return Math.hypot(s.R / T, vy); }
+  if (k === 2) { const vy = A_kok((q) => { const u = A_ucus(1, q); return u.ym / u.x - s.H / s.R; }, 0.01, 50); return vy; } // vx = 1
+  if (k === 3) { const vy = A_kok((q) => A_ucus(0, q).ym - s.dh, 0, 100); return s.d / A_ucus(0, vy).ttepe; }
+  if (k === 4) { const tq = s.s === 1 ? 0.75 : 1, u = A_ucus(1, tq); return s.R * u.ym / u.x; }
+  const vy = A_kok((q) => A_ucus(0, q).ttepe - s.t, 0, 200); return Math.hypot(s.vt, vy);
+};
 // ===== YAZAR A SON =====
 
 // ===== YAZAR B ===== (questions/fizik-kuvvet9-aile42.js, questions/fizik-enerji-aile42.js): şablon formüllerini kullanmaz;
@@ -100,6 +115,16 @@ S["fiz10-enerji-mekanik-toplam-orta"] = (s) => {
   if (k === 3) return kok((m) => m * g * s.h + ke(m, s.v) - s.E, 0, 1e4);
   if (k === 4) { const EA = s.m * g * s.hA + ke(s.m, s.vA); return kok((v) => s.m * g * s.hB + ke(s.m, v) - EA, 0, 1000); }
   return s.h1 + benzet(-g, s.v1, (x, v) => v <= 0).x; // yukarı hareketi durana dek benzet
+};
+
+S["fiz11-atis-yatay-ters-orta"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz11-atis-hareketli-hedef-orta"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
 };
 
 module.exports = S;

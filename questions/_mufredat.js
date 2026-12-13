@@ -1053,4 +1053,8 @@ QB.curriculum({
   "fiz10-enerji-mekanik-toplam-orta": 10,  // FİZ.10.2.4 mekanik enerji
   "fiz11-kuvvet-ivmeli-arac-zor": 11,  // FİZ.11.1.5–6 Newton yasaları, ivmeli araçta cisim (statik sürtünme sınırı)
   "fiz11-kuvvet-itisme-ayrilma-zor": 11,  // FİZ.11.1.4 Newton yasaları, etki-tepki (itişme/çekişme) + hareket denklemleri
+  // --- questions/fizik-atis-aile42.js (iskelet) ---
+  "fiz11-atis-tepe-menzil-orta": 11,  // FİZ.11.1.3 atışlar (eğik atış, sonuçtan başlangıca ters soru)
+  "fiz11-atis-yatay-ters-orta": 11,  // FİZ.11.1.3 atışlar (yatay atış, ters soru)
+  "fiz11-atis-hareketli-hedef-orta": 11,  // FİZ.11.1.3 atışlar (hareketli araç / hareketli hedef, yere göre hız)
 });
