@@ -1049,4 +1049,8 @@ QB.curriculum({
   "fiz11-momentum-yay-sikisma-zor": 12,  // FİZ.12.1.4 momentumun korunumu + yay enerjisi (aile41)
   "fiz10-basinc-ince-sutun-kuvvet-zor": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve yüzeye kuvvet; FİZ.9.3.3 (sınıf alanı 10)
   "fiz10-basinc-gaz-basinc-iletimi-zor": 9,  // FİZ.9.3.4 açık hava basıncı, kapalı gazın basıncı ve yüzeye kuvvet (sınıf alanı 10)
+  // --- questions/fizik-optik-aile41.js (iskelet) ---
+  "fiz10-optik-kirilma-yatay-kayma-zor": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-optik-gorunur-derinlik-iki-adim-zor": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-optik-iki-mercek-sistemi-zor": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });

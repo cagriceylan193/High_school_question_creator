@@ -69,9 +69,28 @@ S["fiz10-basinc-ince-sutun-kuvvet-zor"] = (s) => {
   if (k === 4) return B_sutun([[800, s.h1], [1000, s.h2]]) * s.a * 1e-4;
   const yuzey = s.H + s.d; return B_sutun([[1000, yuzey - s.y]]) * s.a * 1e-4;
 };
+// gazda basınç iletimi: her yüzey için kuvvet dengesi SI biriminde yazılır, bilinmeyen ikiye bölmeyle bulunur.
+S["fiz10-basinc-gaz-basinc-iletimi-zor"] = (s) => {
+  const k = s.kurgu, P0 = 1e5;
+  if (k === 1) { const Pic = B_kok((P) => (P - P0) * s.a * 1e-6 - (s.m / 1000) * B_g, P0, 10 * P0); return (Pic - P0) * s.A * 1e-4; }
+  if (k === 2) return B_kok((P) => P * s.a * 1e-4 - P0 * s.a * 1e-4 - s.Fy, P0, 100 * P0) / 1000;
+  if (k === 3) { const P = P0 + s.Pb * 1e5; return ((P - P0) * s.A) / B_g / 1000; }
+  if (k === 4) { const Pgaz = P0 - B_sutun([[13600, s.h / 100]]); return B_kok((M) => P0 * s.A * 1e-4 - Pgaz * s.A * 1e-4 - M * B_g, 0, 1000); }
+  return (s.P * 1000) * s.a * 1e-4 - P0 * s.a * 1e-4;
+};
 // ===== YAZAR B SON =====
 
-S["fiz10-basinc-gaz-basinc-iletimi-zor"] = (s) => {
+S["fiz10-optik-kirilma-yatay-kayma-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz10-optik-gorunur-derinlik-iki-adim-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz10-optik-iki-mercek-sistemi-zor"] = (s) => {
   const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
   return NaN;
 };

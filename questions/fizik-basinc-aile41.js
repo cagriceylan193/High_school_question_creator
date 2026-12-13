@@ -295,4 +295,150 @@
       ],
     });
   }
+
+  // ---------- fiz10-basinc-gaz-basinc-iletimi-zor ----------
+  { // önce kapalı gazın basıncı (supap, yay, gösterge, manometre), sonra bu basıncın bir yüzeye uyguladığı (net) kuvvet ya da taşıdığı yük
+    const { X, FC } = QB.ORTAK;
+    const P0Y = (f, s, sag) => s.add(sag ? f.text(sag, 14, "P₀ = 100 kPa", { a: "end", size: 11, cls: "mut", halo: true }) : f.text(8, 14, "P₀ = 100 kPa", { a: "start", size: 11, cls: "mut", halo: true }));
+    QB.add({
+      id: "fiz10-basinc-gaz-basinc-iletimi-zor", subject: "fizik", topic: "basinc", grade: 10, level: 3,
+      aile: "piston-gaz",
+      celdiriciIsaret: true,
+      unit: "N",
+      scenarios: [
+        { // k1 düdüklü tencere: supap ağırlığı → iç basıncın fazlası ΔP = mg/a → kapağa net kuvvet ΔP·A
+          vars: {
+            m: { values: [60, 70, 80, 100] }, a: { values: [7, 8, 10] }, A: { values: [300, 400, 500] },
+            dP: "10000 * m / a", F: "m * A / a",
+            d1: "(100000 + dP) * A / 10000", d2: "m * A / a / 100", d3: "10 * A", d4: "m * A / a / 10",
+          },
+          where: ["dP >= 60000", "dP <= 130000", TAM("F"), ...FARK("F", "d1", "d2", "d3", "d4")],
+          answer: "F", decimals: 0,
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(340, 230);
+            s.add(f.polyline([[70, 108], [70, 200], [270, 200], [270, 108]]), f.rect(64, 100, 212, 8, "obj"), f.rect(40, 120, 30, 8, "obj", 3), f.rect(270, 120, 30, 8, "obj", 3),
+              f.rect(166, 80, 8, 20, "obj"), f.rect(156, 60, 28, 20, "obj", 3), f.ground(40, 300, 214),
+              f.text(192, 66, FC(f, "supap: m = ", "valve weight: m = ", "Ventilgewicht: m = ") + f.n(v.m) + " g", { a: "start", size: 11, halo: true }),
+              f.text(192, 90, FC(f, "delik: a = ", "vent: a = ", "Öffnung: a = ") + f.n(v.a) + " mm²", { a: "start", size: 11, halo: true }),
+              f.text(170, 138, FC(f, "kapak: A = ", "lid: A = ", "Deckel: A = ") + f.n(v.A) + " cm²", { size: 11, halo: true }),
+              f.text(170, 172, FC(f, "su buharı", "steam", "Wasserdampf"), { size: 11, cls: "mut", halo: true }));
+            return P0Y(f, s);
+          },
+          text: X((w) => w("Bir düdüklü tencerenin kapağındaki buhar çıkış deliğinin kesit alanı a = {a} mm²'dir ve deliği kütlesi m = {m} g olan bir supap kapatır. Supap kalkmak üzereyken tencerenin alanı A = {A} cm² olan kapağına iç ve dış basınçların uyguladığı net kuvvet kaç N'dur? (Açık hava basıncı 100 kPa, g = 10 m/s²)",
+            "The steam vent in the lid of a pressure cooker has cross-section a = {a} mm² and is closed by a valve weight of mass m = {m} g. When the valve is just about to lift, what is the net force, in N, that the inside and outside pressures exert on the cooker's lid of area A = {A} cm²? (Atmospheric pressure 100 kPa, g = 10 m/s²)",
+            "Die Dampföffnung im Deckel eines Schnellkochtopfs hat den Querschnitt a = {a} mm² und wird von einem Ventilgewicht der Masse m = {m} g verschlossen. Welche Nettokraft in N üben Innen- und Außendruck auf den Deckel (Fläche A = {A} cm²) aus, wenn sich das Ventil gerade anhebt? (Luftdruck 100 kPa, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Supap kalkmak üzereyken iç basıncın dış basınçtan fazlası supabın ağırlığını taşır: ΔP = m·g / a = {=m/100:2} N / {=a/1000000:6} m² = {dP} Pa.", "When the valve is about to lift, the excess of inside over outside pressure carries its weight: ΔP = m·g / a = {=m/100:2} N / {=a/1000000:6} m² = {dP} Pa.", "Wenn sich das Ventil gerade hebt, trägt der Überdruck sein Gewicht: ΔP = m·g / a = {=m/100:2} N / {=a/1000000:6} m² = {dP} Pa."),
+            w("Kapağın iki yüzüne de açık hava basıncı etki ettiğinden net kuvveti yalnız fark oluşturur: F = ΔP·A = {dP}·{=A/10000:2} = {F} N.", "Atmospheric pressure acts on both faces of the lid, so only the excess gives a net force: F = ΔP·A = {dP}·{=A/10000:2} = {F} N.", "Der Luftdruck wirkt auf beide Deckelseiten, daher erzeugt nur der Überdruck eine Nettokraft: F = ΔP·A = {dP}·{=A/10000:2} = {F} N."),
+          ]),
+        },
+        { // k2 kompresör tankı emniyet valfi: yay kuvveti → gösterge basıncı F/a → en büyük mutlak basınç P₀ + F/a (ters yön: kuvvetten basınca)
+          vars: {
+            Fy: { values: [60, 80, 100, 120] }, a: { values: [1, 1.5, 2] },
+            P: "100 + 10 * Fy / a",
+            d1: "10 * Fy / a", d2: "10 * Fy / a - 100", d3: "100 + 0.1 * Fy / a", d4: "100 + 10 * Fy * a",
+          },
+          where: [TAM("P"), "d2 >= 100", "P <= 1300", ...FARK("P", "d1", "d2", "d3", "d4")],
+          answer: "P", decimals: 0, unit: "kPa",
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(340, 230);
+            s.add(f.rect(50, 100, 220, 84, "obj", 36), f.circle(90, 196, 10), f.circle(230, 196, 10), f.ground(40, 300, 206),
+              f.rect(196, 84, 8, 16, "obj"), f.rect(188, 78, 24, 6, "obj"), f.yayCiz(200, 78, 200, 40, 7, 6), f.polyline([[184, 84], [184, 34], [216, 34], [216, 84]]),
+              f.text(226, 52, "F = " + f.n(v.Fy) + " N", { a: "start", size: 11, halo: true }),
+              f.text(226, 76, FC(f, "valf: a = ", "valve: a = ", "Ventil: a = ") + f.n(v.a) + " cm²", { a: "start", size: 11, halo: true }),
+              f.text(160, 132, FC(f, "basınçlı hava", "compressed air", "Druckluft"), { size: 11, halo: true }), f.text(160, 156, "P = ?", { size: 11, cls: "b", halo: true }));
+            return P0Y(f, s);
+          },
+          text: X((w) => w("Bir hava kompresörünün tankındaki emniyet valfinin alanı a = {a} cm²'dir; valfi, onu F = {Fy} N'luk kuvvetle bastıran bir yay kapalı tutar. Valf açılmadan tanktaki havanın basıncı en çok kaç kPa (mutlak basınç) olabilir? (Açık hava basıncı 100 kPa; valfin ağırlığı önemsiz.)",
+            "The safety valve on the tank of an air compressor has area a = {a} cm²; a spring pressing on it with a force F = {Fy} N keeps it closed. What is the highest (absolute) pressure of the air in the tank, in kPa, before the valve opens? (Atmospheric pressure 100 kPa; the valve's weight is negligible.)",
+            "Das Sicherheitsventil am Tank eines Luftkompressors hat die Fläche a = {a} cm²; eine Feder, die mit F = {Fy} N darauf drückt, hält es geschlossen. Wie groß kann der (absolute) Luftdruck im Tank höchstens werden, bevor das Ventil öffnet, in kPa? (Luftdruck 100 kPa; Gewicht des Ventils vernachlässigbar.)")),
+          steps: X((w) => [
+            w("Valfin dengesi: içerideki hava valfi P·a ile iter; dışarıdan P₀·a ve yay kuvveti F bastırır. Valf açılmak üzereyken (P − P₀)·a = F → P − P₀ = {Fy} / {=a/10000:5} = {=100000*Fy/a/10} Pa = {=10*Fy/a} kPa.", "Valve equilibrium: the air inside pushes with P·a; outside, P₀·a and the spring force F press on it. When it is about to open, (P − P₀)·a = F → P − P₀ = {Fy} / {=a/10000:5} = {=100000*Fy/a/10} Pa = {=10*Fy/a} kPa.", "Gleichgewicht des Ventils: Die Luft innen drückt mit P·a; außen drücken P₀·a und die Federkraft F. Kurz vor dem Öffnen gilt (P − P₀)·a = F → P − P₀ = {Fy} / {=a/10000:5} = {=100000*Fy/a/10} Pa = {=10*Fy/a} kPa."),
+            w("Mutlak basınç, gösterge (fark) basıncına açık hava basıncı eklenerek bulunur: P = 100 + {=10*Fy/a} = {P} kPa.", "The absolute pressure is the gauge (excess) pressure plus atmospheric pressure: P = 100 + {=10*Fy/a} = {P} kPa.", "Den Absolutdruck erhält man aus dem Überdruck plus Luftdruck: P = 100 + {=10*Fy/a} = {P} kPa."),
+          ]),
+        },
+        { // k3 kurtarma hava yastığı: gösterge (bar) → Pa, kuvvet P·A, kaldırılabilen kütle (ton)
+          vars: {
+            Pb: { values: [4, 5, 6, 8] }, A: { values: [0.16, 0.2, 0.25, 0.3, 0.4] },
+            M: "Pb * A * 10",
+            d1: "(Pb + 1) * A * 10", d2: "Pb * A * 100", d3: "Pb * A", d4: "Pb * A * 5",
+          },
+          where: [`abs(10 * (M) - round(10 * (M))) < 0.000001`, "d3 >= 0.6", ...FARK("10 * M", "10 * d1", "10 * d2", "10 * d3", "10 * d4")],
+          answer: "M", decimals: 1, unit: "ton",
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(340, 240);
+            s.add(f.ground(30, 320, 200), f.rect(80, 176, 170, 24, "obj", 10), f.rect(70, 96, 190, 80, "obj", 4), f.text(165, 136, FC(f, "yük: M = ?", "load: M = ?", "Last: M = ?"), { cls: "b", halo: true }),
+              f.polyline([[250, 188], [296, 188], [296, 154]]), f.circle(296, 130, 24), f.text(296, 130, f.n(v.Pb) + " bar", { size: 11, halo: true }),
+              f.text(296, 96, FC(f, "gösterge", "gauge", "Manometer"), { size: 11, cls: "mut", halo: true }),
+              f.text(165, 228, FC(f, "temas alanı: A = ", "contact area: A = ", "Kontaktfläche: A = ") + f.n(v.A) + " m²", { size: 11, halo: true }));
+            return s;
+          },
+          text: X((w) => w("Bir kurtarma ekibi, yükün altına yerleştirdiği hava yastığını şişiriyor. Yastığın yüke değen yüzeyinin alanı A = {A} m² iken göstergesi, içteki havanın basıncının açık hava basıncından {Pb} bar fazla olduğunu gösteriyor. Bu durumda yastık en çok kaç tonluk bir yükü kaldırabilir? (1 bar = 100 kPa, g = 10 m/s²; yastığın ağırlığı önemsiz.)",
+            "A rescue team inflates an air bag placed under a load. With a contact area of A = {A} m² against the load, the gauge shows that the air inside is {Pb} bar above atmospheric pressure. What is the largest load, in tonnes, the bag can then lift? (1 bar = 100 kPa, g = 10 m/s²; the bag's weight is negligible.)",
+            "Ein Rettungsteam bläst ein unter eine Last geschobenes Hebekissen auf. Bei einer Kontaktfläche A = {A} m² zeigt das Manometer, dass der Innendruck {Pb} bar über dem Luftdruck liegt. Welche Last in Tonnen kann das Kissen dann höchstens heben? (1 bar = 100 kPa, g = 10 m/s²; Gewicht des Kissens vernachlässigbar.)")),
+          steps: X((w) => [
+            w("Gösterge farkı Pascal'a çevrilir: ΔP = {Pb} bar = {Pb}·100000 = {=Pb*100000} Pa. (Açık hava basıncı yükün üst yüzüne de etki ettiğinden yalnız fark kaldırır.)", "Convert the gauge reading to pascals: ΔP = {Pb} bar = {Pb}·100000 = {=Pb*100000} Pa. (Atmospheric pressure also acts on the top of the load, so only the excess lifts.)", "Den Überdruck in Pascal umrechnen: ΔP = {Pb} bar = {Pb}·100000 = {=Pb*100000} Pa. (Der Luftdruck wirkt auch auf die Oberseite der Last, daher hebt nur der Überdruck.)"),
+            w("Kaldırma kuvveti F = ΔP·A = {=Pb*100000}·{A} = {=Pb*A*100000} N; M = F / g = {=Pb*A*10000} kg = {M} ton.", "Lifting force F = ΔP·A = {=Pb*100000}·{A} = {=Pb*A*100000} N; M = F / g = {=Pb*A*10000} kg = {M} t.", "Hubkraft F = ΔP·A = {=Pb*100000}·{A} = {=Pb*A*100000} N; M = F / g = {=Pb*A*10000} kg = {M} t."),
+          ]),
+        },
+        { // k4 ağzı aşağı silindir + açık uçlu cıvalı manometre: gaz basıncı P₀ − ρgh, pistona asılı yükün kütlesi
+          vars: {
+            h: { values: [5, 10, 15, 20] }, A: { values: [50, 80, 100, 150] },
+            M: "0.0136 * h * A",
+            d1: "(100000 - 1360 * h) * A / 100000", d2: "0.001 * h * A", d3: "A", d4: "0.136 * h * A",
+          },
+          where: [`abs(10 * (M) - round(10 * (M))) < 0.000001`, "d2 >= 0.4", ...FARK("10 * M", "10 * d1", "10 * d2", "10 * d3", "10 * d4")],
+          answer: "M", decimals: 1, unit: "kg",
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(380, 236), yR = 160, yL = yR - 2.4 * v.h;
+            s.add(f.tavan(80, 200, 20), f.line(100, 20, 100, 176), f.line(180, 20, 180, 176), f.rect(98, 126, 84, 8, "obj"), f.line(140, 134, 140, 160),
+              f.rect(118, 160, 44, 26, "obj", 3), f.text(140, 173, "M = ?", { size: 11, cls: "b", halo: true }), f.text(140, 80, FC(f, "gaz", "gas", "Gas"), { size: 11, cls: "mut", halo: true }),
+              f.text(92, 130, "A = " + f.n(v.A) + " cm²", { a: "end", size: 11, halo: true }),
+              f.rect(236, yL, 12, 204 - yL, "liq3"), f.rect(280, yR, 12, 204 - yR, "liq3"), f.rect(236, 204, 56, 10, "liq3"),
+              f.polyline([[180, 36], [248, 36], [248, 204], [280, 204], [280, 64]]), f.polyline([[180, 44], [236, 44], [236, 214], [292, 214], [292, 64]]),
+              f.text(286, 54, FC(f, "açık", "open", "offen"), { size: 11, cls: "mut", halo: true }),
+              f.dashed(250, yL, 312, yL), f.dashed(294, yR, 312, yR), f.dimV(308, yL, yR, "h = " + f.n(v.h) + " cm", false, true),
+              f.text(264, 228, FC(f, "cıva (13,6 g/cm³)", "mercury (13.6 g/cm³)", "Quecksilber (13,6 g/cm³)"), { size: 11, halo: true }));
+            return P0Y(f, s, 372);
+          },
+          text: X((w) => w("Ağzı aşağıya bakan, tavana sabitlenmiş düşey bir silindirdeki gazı, kesit alanı A = {A} cm² olan hafif ve sürtünmesiz bir piston alttan kapatıyor; pistona bir yük asılıdır. Gaza bağlı açık uçlu cıvalı manometrede, gaz tarafındaki cıva seviyesi açık koldakinden h = {h} cm yukarıdadır. Asılı yükün kütlesi kaç kg'dır? (Açık hava basıncı 100 kPa, cıvanın özkütlesi 13,6 g/cm³, g = 10 m/s²)",
+            "A vertical cylinder fixed to the ceiling opens downward; the gas in it is closed from below by a light, frictionless piston of cross-section A = {A} cm², from which a load hangs. In an open-ended mercury manometer connected to the gas, the mercury on the gas side stands h = {h} cm higher than in the open arm. What is the mass of the hanging load, in kg? (Atmospheric pressure 100 kPa, density of mercury 13.6 g/cm³, g = 10 m/s²)",
+            "Ein an der Decke befestigter senkrechter Zylinder ist nach unten offen; das Gas darin wird von unten durch einen leichten, reibungsfreien Kolben mit dem Querschnitt A = {A} cm² abgeschlossen, an dem eine Last hängt. In einem offenen Quecksilbermanometer am Gas steht das Quecksilber auf der Gasseite h = {h} cm höher als im offenen Schenkel. Welche Masse hat die Last in kg? (Luftdruck 100 kPa, Dichte von Quecksilber 13,6 g/cm³, g = 10 m/s²)")),
+          steps: X((w) => [
+            w("Cıva gaz tarafında yükseldiğine göre gazın basıncı açık hava basıncından küçüktür: P = P₀ − ρ·g·h = 100000 − 13600·10·{=h/100:2} = {=100000-1360*h} Pa.", "Mercury rises on the gas side, so the gas pressure is below atmospheric: P = P₀ − ρ·g·h = 100000 − 13600·10·{=h/100:2} = {=100000-1360*h} Pa.", "Das Quecksilber steigt auf der Gasseite, also ist der Gasdruck kleiner als der Luftdruck: P = P₀ − ρ·g·h = 100000 − 13600·10·{=h/100:2} = {=100000-1360*h} Pa."),
+            w("Pistonun dengesi: dış hava yukarı P₀·A, gaz aşağı P·A iter, yük M·g çeker: M·g = (P₀ − P)·A = {=1360*h}·{=A/10000:3} = {=0.136*h*A} N → M = {M} kg.", "Piston equilibrium: outside air pushes up with P₀·A, the gas down with P·A, and the load pulls with M·g: M·g = (P₀ − P)·A = {=1360*h}·{=A/10000:3} = {=0.136*h*A} N → M = {M} kg.", "Gleichgewicht des Kolbens: die Außenluft drückt mit P₀·A nach oben, das Gas mit P·A nach unten, die Last zieht mit M·g: M·g = (P₀ − P)·A = {=1360*h}·{=A/10000:3} = {=0.136*h*A} N → M = {M} kg."),
+          ]),
+        },
+        { // k5 köpüklü içecek şişesi: mutlak basınç → fark basınç → mantara net kuvvet
+          vars: {
+            P: { values: [400, 500, 600, 700] }, a: { values: [2, 2.5, 3] },
+            F: "(P - 100) * a / 10",
+            d1: "P * a / 10", d2: "(P + 100) * a / 10", d3: "(P - 100) * a", d4: "(P - 100) * a / 100",
+          },
+          where: [TAM("F"), ...FARK("F", "d1", "d2", "d3", "d4")],
+          answer: "F", decimals: 0,
+          distractors: ["d1", "d2", "d3", "d4"],
+          figure: (v, f) => {
+            const s = f.svg(340, 236), B = [[160, 52], [160, 88], [116, 110], [116, 214], [224, 214], [224, 110], [180, 88], [180, 52]];
+            s.add(f.poly(B, "ghost"), f.polyline([[160, 40], ...B, [180, 40]]), f.rect(157, 30, 26, 22, "obj", 3),
+              f.text(150, 40, FC(f, "mantar: a = ", "cork: a = ", "Korken: a = ") + f.n(v.a) + " cm²", { a: "end", size: 11, halo: true }),
+              f.text(192, 30, "F = ?", { a: "start", size: 11, cls: "b", halo: true }),
+              f.text(170, 150, "P = " + f.n(v.P) + " kPa", { size: 11, halo: true }), f.text(170, 168, FC(f, "(mutlak)", "(absolute)", "(absolut)"), { size: 11, cls: "mut", halo: true }));
+            return P0Y(f, s);
+          },
+          text: X((w) => w("Kapalı bir köpüklü içecek şişesinin içindeki gazın mutlak basıncı P = {P} kPa'dır. Şişenin ağzını kapatan mantarın kesit alanı a = {a} cm²'dir. İç ve dış hava basınçlarının mantara uyguladığı net kuvvet kaç N'dur? (Açık hava basıncı 100 kPa)",
+            "The absolute pressure of the gas inside a closed bottle of sparkling drink is P = {P} kPa. The cork closing the bottle has cross-section a = {a} cm². What net force, in N, do the inside and outside air pressures exert on the cork? (Atmospheric pressure 100 kPa)",
+            "Der absolute Gasdruck in einer geschlossenen Flasche mit Schaumgetränk beträgt P = {P} kPa. Der Korken, der die Flasche verschließt, hat den Querschnitt a = {a} cm². Welche Nettokraft in N üben Innen- und Außendruck auf den Korken aus? (Luftdruck 100 kPa)")),
+          steps: X((w) => [
+            w("Mantarın dışına açık hava basıncı etki eder; net etkiyi basınç farkı verir: ΔP = P − P₀ = {P} − 100 = {=P-100} kPa = {=1000*(P-100)} Pa.", "Atmospheric pressure acts on the outside of the cork; the net effect comes from the difference: ΔP = P − P₀ = {P} − 100 = {=P-100} kPa = {=1000*(P-100)} Pa.", "Außen wirkt der Luftdruck auf den Korken; netto zählt die Differenz: ΔP = P − P₀ = {P} − 100 = {=P-100} kPa = {=1000*(P-100)} Pa."),
+            w("F = ΔP·a = {=1000*(P-100)}·{=a/10000:5} = {F} N.", "F = ΔP·a = {=1000*(P-100)}·{=a/10000:5} = {F} N.", "F = ΔP·a = {=1000*(P-100)}·{=a/10000:5} = {F} N."),
+          ]),
+        },
+      ],
+    });
+  }
 })();
