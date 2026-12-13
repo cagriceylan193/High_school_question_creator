@@ -1214,4 +1214,5 @@ QB.curriculum({
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
   // --- questions/fizik-hareket-aile48.js (iskelet) ---
   "yazili-hareket-hedef-ortalama-surat-bilinmeyen-bolum": 9,  // FİZ.9.2.6 ortalama sürat (ters soru)
+  "yazili-hareket-yol-yer-degistirme-cok-yonlu": 9,  // FİZ.9.2.6 yol, yer değiştirme, ortalama sürat ve hız
 });

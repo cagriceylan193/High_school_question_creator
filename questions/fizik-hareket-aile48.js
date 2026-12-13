@@ -123,4 +123,119 @@
       ],
     });
   }
+
+  // ---------- Aile "hareket-a48" (9 | hareket, açık uçlu, zor): yol ve süre (1. adım), yer değiştirme (2. adım) → ortalama sürat ve ortalama hız ----------
+  {
+    const { X, FC, L3 } = QB.ORTAK;
+    const pk = (...a) => `pick(p, ${a.join(", ")})`;
+    const ort = { vs: "Y / T", vh: "D / T" };
+    // kuzey oku (üstten görünüş)
+    const kuzey = (f, x, y) => f.arrow(x, y + 26, x, y, "ln") + f.text(x + 10, y + 4, FC(f, "K", "N", "N"), { cls: "b", a: "start" });
+    QB.add({
+      id: "yazili-hareket-yol-yer-degistirme-cok-yonlu", subject: "fizik", topic: "hareket", grade: 9, level: 3,
+      aile: "hareket-a48",
+      type: "yazili", celdiriciIsaret: true,
+      parts: [
+        { kind: "number", points: 2, unit: "s", answer: "T", decimals: 0,
+          text: L3("Hareketin tamamı kaç saniye sürer?", "How many seconds does the whole motion last?", "Wie viele Sekunden dauert die gesamte Bewegung?"),
+          solution: L3("1. adım (her bölümün süresi = uzunluk / sürat): {if:kurgu == 1|{a} / {v1} + {b} / {v2} = {t1} + {t2}|{if:kurgu == 2|{L} / {v1} + {d} / {v2} = {t1} + {t2}|{if:kurgu == 3|({a1} + {b} + {a2}) / {v} = {Y} / {v}|{if:kurgu == 4|πr / v = 3 · {r} / {v} = {Y} / {v}|{h} / {v1} + {d} / {v2} + {h} / {v3} = {t1} + {t2} + {t3}}}}} = {T} s.",
+            "Step 1 (time of each section = length / speed): {if:kurgu == 1|{a} / {v1} + {b} / {v2} = {t1} + {t2}|{if:kurgu == 2|{L} / {v1} + {d} / {v2} = {t1} + {t2}|{if:kurgu == 3|({a1} + {b} + {a2}) / {v} = {Y} / {v}|{if:kurgu == 4|πr / v = 3 · {r} / {v} = {Y} / {v}|{h} / {v1} + {d} / {v2} + {h} / {v3} = {t1} + {t2} + {t3}}}}} = {T} s.",
+            "1. Schritt (Zeit jedes Abschnitts = Länge / Geschwindigkeit): {if:kurgu == 1|{a} / {v1} + {b} / {v2} = {t1} + {t2}|{if:kurgu == 2|{L} / {v1} + {d} / {v2} = {t1} + {t2}|{if:kurgu == 3|({a1} + {b} + {a2}) / {v} = {Y} / {v}|{if:kurgu == 4|πr / v = 3 · {r} / {v} = {Y} / {v}|{h} / {v1} + {d} / {v2} + {h} / {v3} = {t1} + {t2} + {t3}}}}} = {T} s.") },
+        { kind: "number", points: 2, unit: "m/s", answer: "vs", decimals: 2,
+          text: L3("Bütün hareket boyunca ortalama sürat kaç m/s'dir?", "What is the average speed over the whole motion, in m/s?", "Wie groß ist die mittlere Bahngeschwindigkeit über die gesamte Bewegung in m/s?"),
+          solution: L3("Alınan toplam yol {Y} m'dir: ortalama sürat = yol / süre = {Y} / {T} = {vs} m/s.", "The total distance travelled is {Y} m: average speed = distance / time = {Y} / {T} = {vs} m/s.", "Der gesamte zurückgelegte Weg beträgt {Y} m: mittlere Bahngeschwindigkeit = Weg / Zeit = {Y} / {T} = {vs} m/s.") },
+        { kind: "number", points: 3, unit: "m", answer: "D", decimals: 1,
+          text: L3("Hareketlinin yer değiştirmesinin büyüklüğü kaç m'dir?", "What is the magnitude of the displacement, in m?", "Wie groß ist der Betrag der Verschiebung in m?"),
+          partial: [{ points: 1, text: L3("Yer değiştirmeyi başlangıçtan bitişe çizilen vektör olarak alır (yol ile karıştırmaz).", "Takes the displacement as the vector from start to finish (does not confuse it with distance).", "Nimmt die Verschiebung als Vektor vom Start zum Ziel (verwechselt sie nicht mit dem Weg).") }],
+          solution: L3("2. adım (başlangıçtan bitişe vektör): {if:kurgu == 1|doğuya {a} m ve kuzeye {b} m birbirine dik: √({a}² + {b}²) = {D} m.|{if:kurgu == 2|aynı doğrultuda zıt yönlü iki bölüm: {L} − {d} = {D} m.|{if:kurgu == 3|doğu yönünde toplam {a1} + {a2} = {A} m, kuzeye {b} m: √({A}² + {b}²) = {D} m.|{if:kurgu == 4|yarım turda başlangıç ve bitiş noktaları çapın iki ucudur: 2r = 2 · {r} = {D} m.|dron yine yerde biter; yukarı ve aşağı yer değiştirmeler birbirini götürür, geriye yatay {D} m kalır.}}}}",
+            "Step 2 (vector from start to finish): {if:kurgu == 1|{a} m east and {b} m north are perpendicular: √({a}² + {b}²) = {D} m.|{if:kurgu == 2|two sections on the same line in opposite directions: {L} − {d} = {D} m.|{if:kurgu == 3|in total {a1} + {a2} = {A} m east and {b} m north: √({A}² + {b}²) = {D} m.|{if:kurgu == 4|after half a lap the start and end points are the two ends of a diameter: 2r = 2 · {r} = {D} m.|the drone ends on the ground again; the up and down displacements cancel, leaving {D} m horizontally.}}}}",
+            "2. Schritt (Vektor vom Start zum Ziel): {if:kurgu == 1|{a} m nach Osten und {b} m nach Norden stehen senkrecht: √({a}² + {b}²) = {D} m.|{if:kurgu == 2|zwei Abschnitte auf derselben Linie in entgegengesetzter Richtung: {L} − {d} = {D} m.|{if:kurgu == 3|insgesamt {a1} + {a2} = {A} m nach Osten und {b} m nach Norden: √({A}² + {b}²) = {D} m.|{if:kurgu == 4|nach einer halben Runde sind Start und Ziel die Enden eines Durchmessers: 2r = 2 · {r} = {D} m.|die Drohne landet wieder am Boden; Auf- und Abwärtsverschiebung heben sich auf, übrig bleiben {D} m waagerecht.}}}}") },
+        { kind: "number", points: 3, unit: "m/s", answer: "vh", decimals: 2,
+          text: L3("Ortalama hızın büyüklüğü kaç m/s'dir? (Ortalama hız = yer değiştirme / süre)", "What is the magnitude of the average velocity, in m/s? (average velocity = displacement / time)", "Wie groß ist der Betrag der mittleren Geschwindigkeit in m/s? (mittlere Geschwindigkeit = Verschiebung / Zeit)"),
+          solution: L3("Ortalama hız = {D} / {T} = {vh} m/s. Yer değiştirme yoldan küçük olduğu için ortalama hız ortalama süratten küçüktür.", "Average velocity = {D} / {T} = {vh} m/s. Because the displacement is smaller than the distance, the average velocity is smaller than the average speed.", "Mittlere Geschwindigkeit = {D} / {T} = {vh} m/s. Da die Verschiebung kleiner als der Weg ist, ist sie kleiner als die mittlere Bahngeschwindigkeit.") },
+      ],
+      scenarios: [
+        { // k1 yaya: doğuya sonra kuzeye (dik iki bölüm, farklı süratler)
+          vars: { p: { values: [1, 2, 3, 4, 5, 6] }, a: pk(240, 300, 200, 480, 720, 400), b: pk(320, 400, 480, 360, 300, 300), v1: pk(1.5, 1, 1.25, 1.5, 2, 2), v2: pk(2, 2, 2, 2, 1.25, 1),
+            t1: "a / v1", t2: "b / v2", t3: 0, T: "t1 + t2", Y: "a + b", D: "sqrt(a * a + b * b)", ...ort },
+          figure: (v, f) => {
+            const s = f.svg(340, 220), k = Math.min(230 / v.a, 150 / v.b), x0 = 60, y0 = 186, x1 = x0 + v.a * k, y1 = y0 - v.b * k;
+            s.add(kuzey(f, 22, 14), f.dot(x0, y0), f.text(x0 - 10, y0 + 2, "A", { cls: "b", a: "end" }), f.dot(x1, y1), f.text(x1 + 8, y1, "B", { cls: "b", a: "start" }));
+            s.add(f.arrow(x0, y0, x1 - 2, y0, "ln"), f.arrow(x1, y0, x1, y1 + 2, "ln"));
+            s.add(f.text((x0 + x1) / 2, y0 + 14, f.$("a") + " m, v_1 = " + f.$("v1") + " m/s", { cls: "mut", halo: true }));
+            s.add(f.text(x1 - 8, (y0 + y1) / 2 - 8, f.$("b") + " m", { cls: "mut", halo: true, a: "end" }), f.text(x1 - 8, (y0 + y1) / 2 + 8, "v_2 = " + f.$("v2") + " m/s", { cls: "mut", halo: true, a: "end" }));
+            return s;
+          },
+          text: X((w) => w("Bir yaya, A noktasından başlayarak düz bir caddede {a} m doğuya {v1} m/s sabit süratle, sonra köşeden dönüp dik bir sokakta {b} m kuzeye {v2} m/s sabit süratle yürüyerek B noktasına varıyor (köşede dönme süresi ihmal). Aşağıdaki soruları cevaplayınız.",
+            "Starting at point A, a pedestrian walks {a} m east along a straight avenue at a constant {v1} m/s, then turns at the corner and walks {b} m north along a perpendicular street at a constant {v2} m/s, reaching point B (turning time neglected). Answer the questions.",
+            "Eine Fußgängerin geht von Punkt A aus {a} m auf einer geraden Allee nach Osten mit konstanten {v1} m/s, biegt an der Ecke ab und geht {b} m auf einer senkrechten Straße nach Norden mit konstanten {v2} m/s bis zum Punkt B (Abbiegezeit vernachlässigt). Beantworte die Fragen.")),
+        },
+        { // k2 yüzücü: havuz boyunca gidiş, dönüşte yolun bir kısmı (aynı doğrultu, zıt yön)
+          vars: { p: { values: [1, 2, 3, 4, 5] }, L: pk(50, 50, 50, 50, 25), d: pk(10, 15, 20, 25, 10), v1: pk(1.25, 1.25, 1.25, 2, 1.25), v2: pk(1, 1.5, 2, 1, 2),
+            t1: "L / v1", t2: "d / v2", t3: 0, T: "t1 + t2", Y: "L + d", D: "L - d", ...ort },
+          figure: (v, f) => {
+            const s = f.svg(340, 160), x0 = 30, W = 280, k = W / v.L, xd = x0 + W - v.d * k;
+            s.add(f.rect(x0, 44, W, 72, "liq"), f.rect(x0, 44, W, 72, "ln"));
+            s.add(f.text(x0 + 6, 58, "A", { cls: "b", a: "start" }), f.dot(x0 + 2, 70), f.dot(xd, 92), f.text(xd, 106, "B", { cls: "b" }));
+            s.add(f.arrow(x0 + 4, 70, x0 + W - 4, 70, "ln"), f.text(x0 + W / 2, 60, "v_1 = " + f.$("v1") + " m/s", { cls: "mut", halo: true }));
+            s.add(f.arrow(x0 + W - 4, 92, xd + 2, 92, "ln"), f.text(xd - 6, 92, "v_2 = " + f.$("v2") + " m/s", { cls: "mut", halo: true, a: "end" }));
+            s.add(f.dimH(x0, x0 + W, 28, "L = " + f.$("L") + " m", false, true), f.dimH(xd, x0 + W, 132, f.$("d") + " m", true, true));
+            return s;
+          },
+          text: X((w) => w("Bir yüzücü, {L} m uzunluğundaki bir havuzun A ucundan başlayarak karşı duvara kadar {v1} m/s sabit süratle yüzüyor; duvarda dönüp aynı kulvarda {d} m geri {v2} m/s sabit süratle yüzerek B noktasında duruyor (dönüş süresi ihmal). Aşağıdaki soruları cevaplayınız.",
+            "Starting at end A of a {L} m pool, a swimmer swims to the opposite wall at a constant {v1} m/s, turns and swims {d} m back along the same lane at a constant {v2} m/s, stopping at point B (turning time neglected). Answer the questions.",
+            "Ein Schwimmer startet am Ende A eines {L} m langen Beckens, schwimmt mit konstanten {v1} m/s bis zur gegenüberliegenden Wand, wendet und schwimmt auf derselben Bahn {d} m mit konstanten {v2} m/s zurück bis zum Punkt B (Wendezeit vernachlässigt). Beantworte die Fragen.")),
+        },
+        { // k3 robot süpürge: doğu–kuzey–doğu (üç bölüm, merdiven biçimli yol, sabit sürat)
+          vars: { p: { values: [1, 2, 3, 4, 5] }, a1: pk(1.5, 1.2, 2, 1, 0.8), a2: pk(2.5, 2, 2.8, 2, 1.6), b: pk(3, 2.4, 3.6, 4, 3.2), v: pk(0.35, 0.28, 0.42, 0.35, 0.28),
+            A: "a1 + a2", Y: "a1 + b + a2", T: "Y / v", t1: 0, t2: 0, t3: 0, D: "sqrt(A * A + b * b)", ...ort },
+          figure: (v, f) => {
+            const s = f.svg(340, 220), k = Math.min(220 / (v.a1 + v.a2), 140 / v.b), x0 = 70, y0 = 180;
+            const xa = x0 + v.a1 * k, yb = y0 - v.b * k, xc = xa + v.a2 * k;
+            s.add(f.rect(48, 18, 282, 190, "ln"), kuzey(f, 20, 20));
+            s.add(f.simgeBuyuk("robot", x0 - 4, y0 + 2, 0.7), f.text(x0 - 24, y0, "A", { cls: "b", a: "end" }), f.dot(xc, yb), f.text(xc, yb - 12, "B", { cls: "b" }));
+            s.add(f.arrow(x0 + 10, y0, xa - 2, y0, "ln"), f.arrow(xa, y0, xa, yb + 2, "ln"), f.arrow(xa, yb, xc - 2, yb, "ln"));
+            s.add(f.text((x0 + xa) / 2 + 6, y0 + 14, f.$("a1") + " m", { cls: "mut", halo: true }), f.text(xa + 8, (y0 + yb) / 2, f.$("b") + " m", { cls: "mut", halo: true, a: "start" }), f.text((xa + xc) / 2, yb + 14, f.$("a2") + " m", { cls: "mut", halo: true }));
+            s.add(f.text(320, 194, "v = " + f.$("v") + " m/s", { cls: "mut", halo: true, a: "end" }));
+            return s;
+          },
+          text: X((w) => w("Bir robot süpürge, odanın A köşesine yakın bir noktadan başlayarak {v} m/s sabit süratle önce {a1} m doğuya, sonra {b} m kuzeye, en son {a2} m doğuya giderek B noktasında duruyor (dönüş süreleri ihmal). Aşağıdaki soruları cevaplayınız.",
+            "Starting at point A near a corner of a room, a robot vacuum moves at a constant {v} m/s first {a1} m east, then {b} m north and finally {a2} m east, stopping at point B (turning times neglected). Answer the questions.",
+            "Ein Saugroboter startet am Punkt A nahe einer Zimmerecke und fährt mit konstanten {v} m/s zuerst {a1} m nach Osten, dann {b} m nach Norden und zuletzt {a2} m nach Osten bis zum Punkt B (Drehzeiten vernachlässigt). Beantworte die Fragen.")),
+        },
+        { // k4 koşucu: dairesel pistte yarım tur (eğri yol, çap kadar yer değiştirme)
+          vars: { p: { values: [1, 2, 3, 4, 5, 6] }, r: pk(20, 30, 50, 40, 60, 25), v: pk(6, 7.5, 6, 7.5, 6, 7.5),
+            Y: "3 * r", T: "Y / v", t1: 0, t2: 0, t3: 0, D: "2 * r", ...ort },
+          figure: (v, f) => {
+            const s = f.svg(340, 220), cx = 170, cy = 120, R = 90;
+            s.add(f.path(`M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`, "ln thick"), f.path(`M ${cx - R} ${cy} A ${R} ${R} 0 0 0 ${cx + R} ${cy}`, "dash"));
+            s.add(f.arrow(cx + R * Math.cos(0.5), cy - R * Math.sin(0.5), cx + R * Math.cos(0.32), cy - R * Math.sin(0.32), "ln"));
+            s.add(f.dot(cx - R, cy), f.text(cx - R - 8, cy, "A", { cls: "b", a: "end" }), f.dot(cx + R, cy), f.text(cx + R + 8, cy, "B", { cls: "b", a: "start" }));
+            s.add(f.dot(cx, cy, 2), f.text(cx, cy + 12, "O", { cls: "mut" }), f.line(cx, cy, cx - R * Math.cos(1.0), cy - R * Math.sin(1.0), "thin"), f.text(cx - 54, cy - 46, "r = " + f.$("r") + " m", { cls: "mut", halo: true, a: "end" }));
+            s.add(f.text(cx, 14, "v = " + f.$("v") + " m/s", { cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Yarıçapı {r} m olan dairesel bir koşu pistinde bir koşucu, A noktasından B noktasına pistin yarısını (yarım tur) {v} m/s sabit süratle koşuyor. (π = 3 alınız.) Aşağıdaki soruları cevaplayınız.",
+            "On a circular running track of radius {r} m a runner runs half of the track (half a lap) from point A to point B at a constant {v} m/s. (Take π = 3.) Answer the questions.",
+            "Auf einer kreisförmigen Laufbahn mit dem Radius {r} m läuft ein Läufer eine halbe Runde von Punkt A nach Punkt B mit konstanten {v} m/s. (Nimm π = 3.) Beantworte die Fragen.")),
+        },
+        { // k5 dron: yukarı – yatay – aşağı (U biçimli yol; düşey yer değiştirmeler birbirini götürür)
+          vars: { p: { values: [1, 2, 3, 4, 5, 6] }, h: pk(20, 40, 50, 60, 40, 60), d: pk(100, 120, 150, 240, 200, 150), v1: pk(2, 2, 5, 4, 4, 2), v2: pk(10, 12, 10, 8, 10, 10), v3: pk(4, 4, 2, 2, 2, 4),
+            t1: "h / v1", t2: "d / v2", t3: "h / v3", T: "t1 + t2 + t3", Y: "2 * h + d", D: "d", ...ort },
+          figure: (v, f) => {
+            const s = f.svg(340, 180), k = Math.min(230 / v.d, 110 / v.h), x0 = 60, yz = 160, yt = yz - v.h * k, x1 = x0 + v.d * k;
+            s.add(f.ground(20, 330, yz), f.dron(x0 - 26, yz - 4), f.dot(x0, yz), f.text(x0, yz + 16, "A", { cls: "b", halo: true }), f.text(x1, yz + 16, "B", { cls: "b", halo: true }));
+            s.add(f.arrow(x0, yz, x0, yt + 2, "ln"), f.arrow(x0, yt, x1 - 2, yt, "ln"), f.arrow(x1, yt, x1, yz - 2, "ln"));
+            s.add(f.text(x0 + 8, (yz + yt) / 2 - 8, "h = " + f.$("h") + " m", { cls: "mut", halo: true, a: "start" }), f.text(x0 + 8, (yz + yt) / 2 + 8, "v_1 = " + f.$("v1") + " m/s", { cls: "mut", halo: true, a: "start" }));
+            s.add(f.text((x0 + x1) / 2, yt - 22, f.$("d") + " m", { cls: "mut", halo: true }), f.text((x0 + x1) / 2, yt - 8, "v_2 = " + f.$("v2") + " m/s", { cls: "mut", halo: true }));
+            s.add(f.text(x1 - 8, (yz + yt) / 2, "v_3 = " + f.$("v3") + " m/s", { cls: "mut", halo: true, a: "end" }));
+            return s;
+          },
+          text: X((w) => w("Bir kargo dronu, yerdeki A noktasından düşey olarak {h} m yukarı {v1} m/s sabit süratle yükseliyor, aynı yükseklikte {d} m yatay olarak {v2} m/s sabit süratle uçuyor, sonra düşey olarak {v3} m/s sabit süratle inip yerdeki B noktasına konuyor (yön değiştirme süreleri ihmal). Aşağıdaki soruları cevaplayınız.",
+            "A cargo drone rises vertically {h} m from point A on the ground at a constant {v1} m/s, flies {d} m horizontally at the same height at a constant {v2} m/s, then descends vertically at a constant {v3} m/s and lands at point B on the ground (times for changing direction neglected). Answer the questions.",
+            "Eine Lieferdrohne steigt vom Punkt A am Boden senkrecht {h} m mit konstanten {v1} m/s auf, fliegt in derselben Höhe {d} m waagerecht mit konstanten {v2} m/s und sinkt dann senkrecht mit konstanten {v3} m/s bis zum Punkt B am Boden (Zeiten für Richtungswechsel vernachlässigt). Beantworte die Fragen.")),
+        },
+      ],
+    });
+  }
 })();
