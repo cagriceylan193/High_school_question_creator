@@ -42,4 +42,27 @@ S["yazili-elektrostatik-asili-kure"] = { parts: {
   },
 } };
 
+// ---- hareket: zaman adımlarıyla (dt = 1e-5 s) ----
+function dusus(h, vd, g) {   // aşağı yönlü: yol h olana dek ilerle; {T, v}
+  const dt = 1e-5; let y = 0, v = vd, t = 0;
+  while (y < h) { const yn = y + v * dt + 0.5 * g * dt * dt; if (yn >= h) { const k = (h - y) / (yn - y); t += dt * k; v += g * dt * k; return { T: t, v }; } y = yn; v += g * dt; t += dt; }
+  return { T: t, v };
+}
+S["yazili-hareket-dusey-ortalama-surat"] = { parts: {
+  0: (s) => dusus(s.h, s.vd, s.g).v,
+  1: (s) => dusus(s.h, s.vd, s.g).T,
+  2: (s) => { const r = dusus(s.h, s.vd, s.g); return s.h / r.T; },
+} };
+function fren(s) {   // tepki + fren: {x1, x2}
+  const v0 = s.vk / 3.6, ae = s.a - 10 * s.sl, dt = 1e-5; let v = v0, x = 0;
+  const x1 = v0 * s.tr;
+  while (v > 0) { x += v * dt - 0.5 * ae * dt * dt; v -= ae * dt; }
+  return { x1, x2: x };
+}
+S["yazili-hareket-durma-mesafesi"] = { parts: {
+  0: (s) => fren(s).x1,
+  1: (s) => fren(s).x2,
+  2: (s) => { const r = fren(s); return r.x1 + r.x2; },
+} };
+
 module.exports = S;

@@ -1216,5 +1216,7 @@ QB.curriculum({
   "yazili-atis-baslangic-durumu": 11,  // FİZ.11.1.3 atışlar (yatay, eğik, aşağı atış; yere çarpma)
   "yazili-atis-hareketli-platform": 11,  // FİZ.11.1.3 atışlar (hareketli araçtan atış, yere göre gözlem)
   "yazili-elektrostatik-dogrusal-uc-yuk": 11,  // FİZ.11.2.1 elektriksel kuvvet (Coulomb, doğrusal üç yük)
+  "yazili-hareket-dusey-ortalama-surat": 11,  // FİZ.11.1.1 serbest düşme / düşey atış (ortalama sürat)
+  "yazili-hareket-durma-mesafesi": 10,  // FİZ.10.1.3 sabit ivmeli hareket (tepki ve fren mesafesi)
   "yazili-elektrostatik-asili-kure": 11,  // FİZ.11.2.1 elektriksel kuvvet / FİZ.11.2.2 elektrik alan (asılı yüklü küre)
 });
