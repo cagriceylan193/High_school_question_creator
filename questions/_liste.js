@@ -144,6 +144,9 @@
     "fizik-elektrostatik-aile27.js",
     "fizik-p31.js",
     "fizik-p32.js",
+    "fizik-dalga-aile33.js",
+    "fizik-kutlecekim-aile33.js",
+    "fizik-bhh-aile33.js",
     "fizik-momentum-aile34.js",
     "fizik-cembersel-aile34.js",
   ];
