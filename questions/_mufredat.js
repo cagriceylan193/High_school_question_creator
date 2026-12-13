@@ -1222,4 +1222,6 @@ QB.curriculum({
   "yazili-elektrostatik-damla-denge": 11,  // FİZ.11.2.2 düzgün elektrik alan (askıda yüklü parçacık, yükün kuantumlanması)
   "yazili-elektrostatik-levha-sapma": 11,  // FİZ.11.2.2 düzgün elektrik alanda yüklü parçacığın hareketi (levhalar arasında sapma)
   "yazili-elektrostatik-dusey-alan-ivme": 11,  // FİZ.11.2.2 düzgün elektrik alan / FİZ.11.1.1 düzgün hızlanan hareket (ağırlık ve elektriksel kuvvet birlikte)
+  // --- questions/fizik-enerji-aile51.js (iskelet) ---
+  "yazili-enerji-mekanik-kayip-yuzde": 10,  // FİZ.10.2.4 mekanik enerji (korunmayan mekanik enerji, kayıp yüzdesi)
 });

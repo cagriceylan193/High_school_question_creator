@@ -148,4 +148,16 @@ S["yazili-elektrostatik-dusey-alan-ivme"] = { parts: {
   2: (s) => duseyAlan(s).v,
 } };
 
+// mekanik enerji kaybı: iki konumda Ek ve Ep ayrı ayrı (SI), kayıp oranı
+function kayip(s) {
+  const Ek = (v) => s.m * v * v / 2, Ep = (h) => s.m * s.g * h;
+  const A = Ek(s.v1) + Ep(s.h1), B = Ek(s.v2) + Ep(s.h2);
+  return { A, B, p: (A - B) / A * 100 };
+}
+S["yazili-enerji-mekanik-kayip-yuzde"] = { parts: {
+  0: (s) => kayip(s).A,
+  1: (s) => kayip(s).B,
+  2: (s) => kayip(s).p,
+} };
+
 module.exports = S;
