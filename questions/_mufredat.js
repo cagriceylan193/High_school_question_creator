@@ -1043,6 +1043,10 @@ QB.curriculum({
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   // --- questions/fizik-kaldirma-aile37.js (iskelet) ---
   "fiz9-kaldirma-tasiyici-hacim-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti
+  // --- questions/fizik-vektor-aile37.js (iskelet) ---
+  "fiz11-vektor-egik-bilesen-bileske-zor": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-vektor-eksik-vektor-zor": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-vektor-iki-hareketli-uzaklik-zor": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz9-kaldirma-batik-derinlik-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti
   "fiz9-kaldirma-ek-yuk-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti
 });
