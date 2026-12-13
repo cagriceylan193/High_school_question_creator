@@ -89,8 +89,13 @@ S["fiz9-kuvvet-dusey-net-kuvvet-orta"] = (s) => {
 };
 
 S["fiz9-kuvvet-kutle-agirlik-gezegen-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // kütleyi ağırlığın ölçüldüğü yerin g'sinden bul; yatay hareket yalnız kütleye bağlı
+  const k = s.kurgu, kutle = (G, g) => G / g;
+  if (k === 1) return s.F / kutle(s.G, 10);
+  if (k === 2) return kutle(s.G, 3.7) * s.a;
+  if (k === 3) return (s.F / s.a) * 10;
+  if (k === 4) return s.F / kutle(s.G, 1.6);
+  const m = 1, F = m * s.a1; return F / m;      // aynı F, aynı m → aynı ivme
 };
 
 module.exports = S;

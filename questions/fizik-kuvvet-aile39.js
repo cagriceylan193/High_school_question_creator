@@ -115,5 +115,104 @@
     });
   }
 
+
+  // ---------- 2) fiz9-kuvvet-kutle-agirlik-gezegen-orta: kütle her yerde aynı, ağırlık g ile değişir; ΣF = m·a ----------
+  {
+    const { X, FC } = QB.ORTAK;
+    // yatay itme sahnesi: zemin türü z, nesne türü tur, kuvvet etiketi fEt, üstte bilgi satırları et
+    const itme = (f, o) => {
+      const s = f.svg(360, 170), yz = 120, x = 130, w = o.w || 60, h = o.h || 40;
+      s.add(f.zemin(o.z || "plain", 20, 340, yz), f.nesne(o.tur, x, yz - h, w, h, ""),
+        f.arrow(x + w + 4, yz - h / 2, x + w + 74, yz - h / 2, "acc", 9), f.text(x + w + 40, yz - h / 2 - 14, o.fEt, { halo: true }));
+      (o.et || []).forEach((t, i) => s.add(f.text(24, 22 + i * 22, t, { a: "start", halo: true })));
+      if (o.aEt) s.add(f.text(x + w / 2, yz + 32, o.aEt, { halo: true }));
+      return s;
+    };
+    QB.add({
+      id: "fiz9-kuvvet-kutle-agirlik-gezegen-orta", subject: "fizik", topic: "kuvvet", grade: 9, level: 2,
+      aile: "kuvvet-kutle-agirlik", outcome: "FİZ.11.1.4", beceri: ["FBAB10"], celdiriciIsaret: true,
+      unit: "m/s²", decimals: 2,
+      scenarios: [
+        { // k1 Ay'da keşif robotu: Dünya'daki ağırlığı verili, Ay'da ivme
+          vars: { G: { values: [300, 400, 500, 600] }, F: { values: [30, 40, 60, 80] } },
+          where: [isI("10 * F / G", 2)],
+          answer: "10 * F / G", distractors: ["F / G", "1.6 * F / G", "62.5 * F / G"],
+          figure: (v, f) => itme(f, { tur: "robot", w: 60, h: 44, fEt: "F = " + f.n(v.F) + " N",
+            et: [FC(f, "Ay yüzeyi (g = 1,6 N/kg)", "Moon surface (g = 1.6 N/kg)", "Mondoberfläche (g = 1,6 N/kg)"), FC(f, "Dünya'daki ağırlığı: ", "weight on Earth: ", "Gewicht auf der Erde: ") + f.n(v.G) + " N"] }),
+          text: X((w) => w("Dünya'da ağırlığı {G} N olan bir keşif robotu Ay'a götürülüyor. Ay yüzeyinde sürtünmesi önemsiz yatay bir düzlemde duran robot, {F} N'luk yatay bir kuvvetle çekiliyor. Robotun ivmesi kaç m/s²'dir? (Dünya'da g = 10 N/kg, Ay'da g = 1,6 N/kg)",
+            "An exploration robot that weighs {G} N on Earth is taken to the Moon. Resting on a horizontal frictionless surface there, it is pulled by a horizontal force of {F} N. What is the robot's acceleration, in m/s²? (g = 10 N/kg on Earth, 1.6 N/kg on the Moon)",
+            "Ein Erkundungsroboter mit {G} N Gewichtskraft auf der Erde wird zum Mond gebracht. Auf einer waagerechten reibungsfreien Fläche wird er dort mit einer waagerechten Kraft von {F} N gezogen. Wie groß ist seine Beschleunigung in m/s²? (Erde: g = 10 N/kg, Mond: g = 1,6 N/kg)")),
+          steps: X((w) => [
+            w("Kütle yere göre değişmez: m = G<sub>Dünya</sub> / g<sub>Dünya</sub> = {G} / 10 = {=G/10} kg. Ay'daki küçük g, yatay hareketteki ivmeyi etkilemez.", "Mass does not depend on location: m = G<sub>Earth</sub> / g<sub>Earth</sub> = {G} / 10 = {=G/10} kg. The Moon's smaller g does not affect horizontal acceleration.", "Die Masse hängt nicht vom Ort ab: m = G<sub>Erde</sub> / g<sub>Erde</sub> = {G} / 10 = {=G/10} kg. Das kleinere g des Mondes beeinflusst die waagerechte Beschleunigung nicht."),
+            w("a = F / m = {F} / {=G/10} = {=10*F/G:2} m/s² (F / G = {=F/G:2} ağırlığı kütle sanmaktır).", "a = F / m = {F} / {=G/10} = {=10*F/G:2} m/s² (F / G = {=F/G:2} mistakes weight for mass).", "a = F / m = {F} / {=G/10} = {=10*F/G:2} m/s² (F / G = {=F/G:2} verwechselt Gewicht mit Masse).")]),
+        },
+        { // k2 Mars'ta yerinde tartılmış kutu: istenen ivme için gereken KUVVET
+          unit: "N", decimals: 1,
+          vars: { G: { values: [74, 111, 148, 185] }, a: { values: [0.5, 1, 2, 3] } },
+          answer: "G * a / 3.7", distractors: ["G * a / 10", "G * a", "G * a / 3.7 + G"],
+          figure: (v, f) => itme(f, { tur: "crate", w: 50, h: 46, z: "buz", fEt: "F = ?", aEt: "a = " + f.n(v.a) + " m/s²",
+            et: [FC(f, "Mars (g = 3,7 N/kg)", "Mars (g = 3.7 N/kg)", "Mars (g = 3,7 N/kg)"), FC(f, "Mars'taki ağırlığı: ", "weight on Mars: ", "Gewicht auf dem Mars: ") + f.n(v.G) + " N"] }),
+          text: X((w) => w("Mars'taki bir araştırma üssünde bir alet kutusunun ağırlığı, Mars'ta yapılan tartımda {G} N ölçülüyor. Kutu, sürtünmesi önemsiz yatay bir buz yüzeyinde {a} m/s² ivmeyle hızlandırılmak isteniyor. Kutuya uygulanması gereken yatay kuvvet kaç N'dur? (Mars'ta g = 3,7 N/kg)",
+            "At a research base on Mars, a tool box is weighed there and its weight is {G} N. It is to be accelerated at {a} m/s² on a horizontal frictionless ice surface. What horizontal force must be applied to it, in N? (g = 3.7 N/kg on Mars)",
+            "In einer Forschungsstation auf dem Mars wird eine Werkzeugkiste dort gewogen; ihre Gewichtskraft beträgt {G} N. Sie soll auf einer waagerechten reibungsfreien Eisfläche mit {a} m/s² beschleunigt werden. Welche waagerechte Kraft ist nötig, in N? (Mars: g = 3,7 N/kg)")),
+          steps: X((w) => [
+            w("Ağırlık Mars'ta ölçüldüğü için Mars'ın g'si kullanılır: m = {G} / 3,7 = {=G/3.7:0} kg.", "The weight was measured on Mars, so Mars's g is used: m = {G} / 3.7 = {=G/3.7:0} kg.", "Das Gewicht wurde auf dem Mars gemessen, also gilt das g des Mars: m = {G} / 3,7 = {=G/3.7:0} kg."),
+            w("F = m·a = {=G/3.7:0} · {a} = {=G*a/3.7:1} N (yatay harekette ağırlık eklenmez).", "F = m·a = {=G/3.7:0} · {a} = {=G*a/3.7:1} N (the weight is not added for horizontal motion).", "F = m·a = {=G/3.7:0} · {a} = {=G*a/3.7:1} N (bei waagerechter Bewegung wird die Gewichtskraft nicht addiert).")]),
+        },
+        { // k3 uzay istasyonunda kütle ölçer (ağırlıksız ortam): yay kuvveti + ivme → Dünya'daki AĞIRLIK
+          unit: "N", decimals: 0,
+          vars: { F: { values: [120, 150, 200, 240] }, a: { values: [2, 2.5, 3, 4] } },
+          where: ["F / a >= 40", "F / a <= 100", isI("10 * F / a")],
+          answer: "10 * F / a", distractors: ["F / a", "F", "F * a"],
+          figure: (v, f) => {
+            const s = f.svg(360, 170);
+            s.add(f.yatayYay({ xW: 30, yZ: 120, xc: 220, bw: 56, bh: 34, tur: "cart", ad: "", zemin: "ray", xEnd: 330 }),
+              f.simge("person", 220, 72), f.text(24, 22, FC(f, "uzay istasyonu (ağırlıksız ortam)", "space station (weightless)", "Raumstation (schwerelos)"), { a: "start", halo: true }),
+              f.text(120, 150, FC(f, "yay kuvveti ", "spring force ", "Federkraft ") + f.n(v.F) + " N", { halo: true }), f.text(300, 60, "a = " + f.n(v.a) + " m/s²", { halo: true }));
+            return s;
+          },
+          text: X((w) => w("Uluslararası Uzay İstasyonunda astronotların kütlesi, bir yayın astronota uyguladığı kuvvet ve astronotun kazandığı ivme ölçülerek bulunur. Bir ölçümde yay astronota {F} N'luk net kuvvet uygularken astronotun ivmesi {a} m/s² ölçülüyor. Bu astronotun Dünya'daki ağırlığı kaç N'dur? (Dünya'da g = 10 N/kg)",
+            "On the International Space Station, an astronaut's mass is found by measuring the force a spring exerts on the astronaut and the acceleration produced. In one measurement the spring exerts a net force of {F} N and the acceleration is {a} m/s². What is this astronaut's weight on Earth, in N? (g = 10 N/kg on Earth)",
+            "Auf der Internationalen Raumstation bestimmt man die Masse von Astronauten, indem man die Kraft einer Feder und die entstehende Beschleunigung misst. Bei einer Messung übt die Feder eine Nettokraft von {F} N aus, die Beschleunigung beträgt {a} m/s². Wie groß ist die Gewichtskraft dieses Astronauten auf der Erde in N? (Erde: g = 10 N/kg)")),
+          steps: X((w) => [
+            w("Ağırlıksız ortamda da eylemsizlik (kütle) vardır: m = F / a = {F} / {a} = {=F/a} kg.", "Inertia (mass) exists even when weightless: m = F / a = {F} / {a} = {=F/a} kg.", "Auch in Schwerelosigkeit gibt es Trägheit (Masse): m = F / a = {F} / {a} = {=F/a} kg."),
+            w("Dünya'daki ağırlık G = m·g = {=F/a} · 10 = {=10*F/a} N.", "Weight on Earth G = m·g = {=F/a} · 10 = {=10*F/a} N.", "Gewichtskraft auf der Erde G = m·g = {=F/a} · 10 = {=10*F/a} N.")]),
+        },
+        { // k4 Ay'da tartılmış kızak Dünya'ya getiriliyor: Dünya'da buz üzerinde ivme
+          vars: { G: { values: [32, 48, 64, 80] }, F: { values: [20, 30, 40, 50] } },
+          where: [isI("1.6 * F / G", 2)],
+          answer: "1.6 * F / G", distractors: ["10 * F / G", "F / G", "16 * F / G"],
+          figure: (v, f) => itme(f, { tur: "sled", w: 64, h: 32, z: "buz", fEt: "F = " + f.n(v.F) + " N",
+            et: [FC(f, "Dünya'da, sürtünmesiz buz", "on Earth, frictionless ice", "auf der Erde, reibungsfreies Eis"), FC(f, "Ay'daki ağırlığı: ", "weight on the Moon: ", "Gewicht auf dem Mond: ") + f.n(v.G) + " N"] }),
+          text: X((w) => w("Ay'daki bir görevde tartıldığında ağırlığı {G} N olan bir yük kızağı Dünya'ya getiriliyor. Kızak, sürtünmesi önemsiz yatay bir buz pistinde {F} N'luk yatay kuvvetle çekiliyor. Kızağın ivmesi kaç m/s²'dir? (Ay'da g = 1,6 N/kg, Dünya'da g = 10 N/kg)",
+            "A cargo sled that weighed {G} N when weighed on a Moon mission is brought to Earth. It is pulled across a horizontal frictionless ice rink by a horizontal force of {F} N. What is the sled's acceleration, in m/s²? (g = 1.6 N/kg on the Moon, 10 N/kg on Earth)",
+            "Ein Lastschlitten, dessen Gewichtskraft bei einer Mondmission {G} N betrug, wird zur Erde gebracht. Auf einer waagerechten reibungsfreien Eisbahn wird er mit einer waagerechten Kraft von {F} N gezogen. Wie groß ist seine Beschleunigung in m/s²? (Mond: g = 1,6 N/kg, Erde: g = 10 N/kg)")),
+          steps: X((w) => [
+            w("Kütle Ay'daki ölçümden bulunur ve Dünya'da da aynıdır: m = {G} / 1,6 = {=G/1.6} kg.", "The mass follows from the Moon measurement and is the same on Earth: m = {G} / 1.6 = {=G/1.6} kg.", "Die Masse folgt aus der Mondmessung und ist auf der Erde gleich: m = {G} / 1,6 = {=G/1.6} kg."),
+            w("a = F / m = {F} / {=G/1.6} = {=1.6*F/G:2} m/s² (Dünya'nın g'siyle m = {=G/10} kg almak yanlıştır).", "a = F / m = {F} / {=G/1.6} = {=1.6*F/G:2} m/s² (using Earth's g to get m = {=G/10} kg is wrong).", "a = F / m = {F} / {=G/1.6} = {=1.6*F/G:2} m/s² (mit dem g der Erde m = {=G/10} kg zu rechnen ist falsch).")]),
+        },
+        { // k5 aynı cisim, aynı kuvvet: Dünya'dan Jüpiter'e — yatay ivme DEĞİŞMEZ
+          decimals: 1,
+          vars: { a1: { values: [2, 3, 4, 5, 6] } },
+          answer: "a1", distractors: ["a1 * 2.5", "a1 / 2.5", "a1 * 25"],
+          figure: (v, f) => {
+            const s = f.svg(360, 170), yz = 110;
+            [[20, FC(f, "Dünya (g = 10 N/kg)", "Earth (g = 10 N/kg)", "Erde (g = 10 N/kg)"), "a₁ = " + f.n(v.a1) + " m/s²"], [190, FC(f, "Jüpiter (g = 25 N/kg)", "Jupiter (g = 25 N/kg)", "Jupiter (g = 25 N/kg)"), "a = ?"]].forEach(([x, ad, aEt]) => {
+              s.add(f.zemin("buz", x, x + 150, yz), f.nesne("block", x + 30, yz - 34, 40, 34, "m"), f.arrow(x + 72, yz - 17, x + 122, yz - 17, "acc", 9), f.text(x + 97, yz - 30, "F", { halo: true }),
+                f.text(x + 75, 22, ad, { halo: true }), f.text(x + 75, yz + 34, aEt, { halo: true }));
+            });
+            return s;
+          },
+          text: X((w) => w("Dünya'da sürtünmesiz yatay bir düzlemde duran bir cisme F büyüklüğünde yatay bir kuvvet uygulandığında cisim {a1} m/s² ivme kazanıyor. Aynı cisim, Jüpiter'deki (g = 25 N/kg) sürtünmesiz yatay bir düzleme konup aynı F yatay kuvvetiyle çekilseydi ivmesi kaç m/s² olurdu? (Dünya'da g = 10 N/kg)",
+            "On Earth, a horizontal force F applied to a body on a frictionless horizontal surface gives it an acceleration of {a1} m/s². If the same body were placed on a frictionless horizontal surface on Jupiter (g = 25 N/kg) and pulled by the same horizontal force F, what would its acceleration be, in m/s²? (g = 10 N/kg on Earth)",
+            "Auf der Erde erhält ein Körper auf einer reibungsfreien waagerechten Fläche durch eine waagerechte Kraft F die Beschleunigung {a1} m/s². Welche Beschleunigung hätte derselbe Körper auf einer reibungsfreien waagerechten Fläche auf dem Jupiter (g = 25 N/kg) mit derselben waagerechten Kraft F, in m/s²? (Erde: g = 10 N/kg)")),
+          steps: X((w) => [
+            w("Jüpiter'de cismin ağırlığı 2,5 katına çıkar ama kütlesi değişmez. Yatay doğrultuda ağırlık ve zeminin tepkisi birbirini dengeler; yatay net kuvvet yine F'dir.", "On Jupiter the body's weight is 2.5 times larger, but its mass is unchanged. Weight and the normal force balance vertically; the horizontal net force is still F.", "Auf dem Jupiter ist die Gewichtskraft 2,5-mal so groß, die Masse bleibt gleich. Gewichtskraft und Normalkraft heben sich senkrecht auf; die waagerechte Nettokraft ist weiterhin F."),
+            w("a = F / m aynı kalır: a = {a1} m/s².", "a = F / m stays the same: a = {a1} m/s².", "a = F / m bleibt gleich: a = {a1} m/s².")]),
+        },
+      ],
+    });
+  }
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

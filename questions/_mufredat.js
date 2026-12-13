@@ -1055,5 +1055,5 @@ QB.curriculum({
   "fiz10-dalga-yarim-dalgaboyu-surat-kolay": 10,  // FİZ.10.4.2 dalganın temel kavramları (dalga boyu, tepe–çukur, sıkışma–genleşme)
   // --- questions/fizik-kuvvet-aile39.js (iskelet) ---
   "fiz9-kuvvet-dusey-net-kuvvet-orta": 11,  // FİZ.11.1.5 Newton yasaları, serbest cisim diyagramı (sınıf alanı 9 = TYT bankası)
-  "fiz9-kuvvet-kutle-agirlik-gezegen-orta": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz9-kuvvet-kutle-agirlik-gezegen-orta": 11,  // FİZ.11.1.4 Newton yasaları, kütle–ağırlık (sınıf alanı 9 = TYT bankası)
 });
