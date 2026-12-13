@@ -104,34 +104,101 @@ S["fiz12-momentum-carpisma-suresi-acik"] = (() => {
   return { parts: { 0: (s) => durum(s)[0], 1: (s) => durum(s)[1], 2: (s) => durum(s)[2] } };
 })();
 
+// --- tork (aile-35) ortak: düzlemde r × F (z bileşeni, saat yönünün tersi +); bilinmeyen tek nicelik doğrusal → iki deneme ile çözülür
+const TRK = { 37: [0.6, 0.8], 53: [0.8, 0.6], 30: [0.5, 0.87] }; // [sin, cos], soruda verilen değerler
+const capraz = (p, F) => p[0] * F[1] - p[1] * F[0];
+const netTork = (liste) => liste.reduce((t, [p, F]) => t + capraz(p, F), 0);
+const dogrusalKok = (fn) => { const a = fn(0), b = fn(1); return -a / (b - a); }; // fn(u) = 0, fn doğrusal
+
+// tahterevalli/kaldıraç dengesi: konumlar destekten (sağ +), ağırlıklar aşağı; bilinmeyen u için net tork = 0
 S["fiz12-tork-tahterevalli-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, g = 9.8, W = (m) => [0, -m * g];
+  if (k === 1) return dogrusalKok((u) => netTork([[[-s.d1, 0], W(s.m1)], [[-s.d2, 0], W(s.m2)], [[u, 0], W(s.m3)]]));
+  if (k === 2) return dogrusalKok((u) => netTork([[[-s.a, 0], W(u)], [[s.x, 0], W(s.mp)]]));
+  if (k === 3) return dogrusalKok((u) => netTork([[[-s.d1, 0], W(s.m1)], [[s.L - s.d1, 0], W(u)]]));
+  if (k === 4) return dogrusalKok((u) => netTork([[[-u, 0], W(s.m)], [[s.L / 2 - s.a, 0], W(s.M)]]));
+  return dogrusalKok((u) => netTork([[[s.d1, 0], W(s.my)], [[-s.d2, 0], W(u)]]));
 };
 
+// kaldıraçlar: dönme noktası orijinde; her kuvvet konumu ve yönüyle; bilinmeyen kuvvet/kütle doğrusal kökten
 S["fiz12-tork-levye-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, g = 10;
+  if (k === 1) return dogrusalKok((u) => netTork([[[-s.a, 0], [0, -s.W]], [[s.L - s.a, 0], [0, -u]]]));
+  if (k === 2) return dogrusalKok((u) => netTork([[[s.d1, 0], [0, -s.R]], [[s.L, 0], [0, u]]]));
+  if (k === 3) return dogrusalKok((u) => netTork([[[s.db, 0], [0, u]], [[s.dk, 0], [0, -s.Wk]], [[s.dh, 0], [0, -s.m * g]]]));
+  if (k === 4) return dogrusalKok((u) => netTork([[[-s.d1, 0], [0, -s.Fk]], [[s.d2, 0], [0, -u]]]));
+  return dogrusalKok((u) => netTork([[[s.L / 2, 0], [0, -s.M * g]], [[s.d, 0], [0, u]]]));
 };
 
+// net tork: kuvvet vektörleri ve uygulama noktaları kurulur, r × F toplamının büyüklüğü
 S["fiz12-tork-net-tork-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return Math.abs(netTork([[[0, s.r / 100], [s.T, 0]], [[0, s.R / 100], [-s.f, 0]]]));
+  if (k === 2) { const [sn, cs] = TRK[s.th]; return Math.abs(netTork([[[s.d1, 0], [0, s.F1]], [[s.d2, 0], [s.F2 * cs, -s.F2 * sn]]])); }
+  if (k === 3) return Math.abs(netTork([[[0, s.R], [-s.F1, 0]], [[s.r, 0], [0, -s.F2]], [[-s.R, 0], [-s.F3, 0]]]));
+  if (k === 4) return Math.abs(netTork([[[s.L / 2, 0], [0, -s.Wk]], [[s.L, 0], [0, -s.Wl]], [[-s.c, 0], [0, -s.G]]]));
+  const [sn, cs] = TRK[s.th], L = s.L / 100;
+  return Math.abs(netTork([[[L * cs, -L * sn], [0, -s.F1]], [[-L * cs, L * sn], [0, -s.F2]]]));
 };
 
+// doğrusal denklem takımı (Gauss eleme): A·x = b
+const coz = (A, b) => {
+  const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let i = 0; i < n; i++) {
+    let p = i; for (let j = i + 1; j < n; j++) if (Math.abs(M[j][i]) > Math.abs(M[p][i])) p = j;
+    [M[i], M[p]] = [M[p], M[i]];
+    for (let j = i + 1; j < n; j++) { const c = M[j][i] / M[i][i]; for (let q = i; q <= n; q++) M[j][q] -= c * M[i][q]; }
+  }
+  const x = Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) { let t = M[i][n]; for (let q = i + 1; q < n; q++) t -= M[i][q] * x[q]; x[i] = t / M[i][i]; }
+  return x;
+};
+
+// kütleli makara: her cisim için Newton + makara için τ = I·α denklem takımı; ikinci adım enerji ya da kinematik
 S["fiz12-tork-kutleli-makara-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, g = 10;
+  if (k === 1) { // bilinmeyenler [α, a]: F·R = ½MR²·α ; a − α·R = 0
+    const [, a] = coz([[0.5 * s.M * s.R * s.R, 0], [-s.R, 1]], [s.F * s.R, 0]);
+    return 0.5 * a * s.t * s.t;
+  }
+  if (k === 2) { // [a, T]: m·a + T = m·g ; ½M·R·a − T·R = −τ
+    const [a] = coz([[s.m, 1], [0.5 * s.Mp * s.R, -s.R]], [s.m * g, -s.tau]);
+    return Math.sqrt((2 * s.h) / a);
+  }
+  if (k === 3) { // [α, T1, T2]: K aşağı, L yukarı
+    const [, , T2] = coz([[s.m1 * s.r1, 1, 0], [s.m2 * s.r2, 0, -1], [s.I, -s.r1, s.r2]], [s.m1 * g, -s.m2 * g, 0]);
+    return T2;
+  }
+  if (k === 4) { // enerji: (m_d − m_k)·g·h = ½(m_d + m_k)·v² + ½·I·(v/R)²
+    const E = (s.md - s.mk) * g * s.h, kat = 0.5 * (s.md + s.mk) + (0.5 * s.I) / (s.R * s.R);
+    return Math.sqrt(E / kat);
+  }
+  const r = s.r / 100, a = (2 * s.h) / (s.t * s.t), T = s.m * (g - a), al = a / r; // k5: I = T·r / α
+  return (T * r) / al;
 };
 
+// kaymadan yuvarlanma: I = c·m·r² → eğim boyunca ivme g·sinθ/(1 + c); enerji paylaşımı 1 : c
 S["fiz12-tork-yuvarlanma-egik-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, g = 10, SN = { 30: 0.5, 37: 0.6 };
+  const v2 = (h, c) => (2 * g * h) / (1 + c); // m·g·h = ½·m·v²·(1 + c)
+  if (k === 1) { const v = Math.sqrt(v2(s.h1, 0.5)); return (v * v) / (2 * g); } // buzda dönme enerjisi kalır
+  if (k === 2) { const a = (g * SN[s.th]) / (1 + 2 / 3); return Math.sqrt((2 * s.L) / a); }
+  if (k === 3) return Math.sqrt(v2(s.h, 1)) / (s.r / 100);
+  if (k === 4) { const v = Math.sqrt(v2(s.h, 0.4)), tf = Math.sqrt((2 * s.H) / g); return v * tf; }
+  const a = (g * SN[s.th]) / (1 + 0.5); return (s.v0 * s.v0) / (2 * a); // k5: yukarı yavaşlama
 };
 
+// frenleme: açısal itme (τ·t = I·Δω) ya da iş–enerji (τ·θ = ΔE_dönme); π = 3
 S["fiz12-tork-fren-disk-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, PI = 3, w = (n) => (2 * PI * n) / 60;
+  if (k === 1) { const I = 0.5 * s.M * s.R * s.R, tau = s.mu * s.N * s.R; return (I * w(s.n)) / tau; }
+  if (k === 2) { const E = 0.5 * s.I * w(s.n) ** 2, th = E / (s.F * s.r); return th / (2 * PI); }
+  if (k === 3) return (s.I * w(s.n)) / s.t / s.R; // F·R·t = I·ω0
+  if (k === 4) { // E = E0 − τ·θ, θ = ω0·t − ½·(τ/I)·t²
+    const th = s.w0 * s.t - 0.5 * (s.tau / s.I) * s.t * s.t;
+    return (0.5 * s.I * s.w0 * s.w0 - s.tau * th) / 1000;
+  }
+  return (0.5 * s.M * s.v * s.v) / (2 * s.mu * s.N); // k5: iki pabucun sürtünme işi = ½·(M·R²)·ω² = ½·M·v²
 };
 
 module.exports = S;
