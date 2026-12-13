@@ -1224,4 +1224,6 @@ QB.curriculum({
   // --- questions/fizik-momentum-aile49.js (iskelet) ---
   "fiz11-momentum-kutle-merkezi-yurume-orta": 12,  // FİZ.12.1.4 Momentumun korunumu (kütle merkezinin korunması, iç hareketle yer değiştirme)
   "fiz11-momentum-kutle-degisimi-orta": 12,  // FİZ.12.1.4 Momentumun korunumu (kütlesi değişen sistemler, yatay momentum)
+  // --- questions/fizik-enerji-aile49.js (iskelet) ---
+  "fiz11-enerji-atis-surat-orta": 10,  // FİZ.10.2.4 Mekanik enerjinin korunumu (atış hareketinde sürat, açıdan bağımsız)
 });

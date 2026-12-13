@@ -111,4 +111,21 @@ S["fiz11-momentum-kutle-degisimi-orta"] = (s) => {
 };
 // fiz11-momentum-kutle-degisimi-orta]]
 
+// [[fiz11-enerji-atis-surat-orta
+// atışta enerji: hareketi adım adım (yatay + düşey bileşenler, 45° varsayımıyla) benzetir; açıdan bağımsızlık sayısal olarak sınanır
+const atis49 = (v0, dh, aci = 45) => { // fırlatma noktasından dh yükseklik farkına (yukarı +) inişte ulaşınca sürat
+  const r = aci * Math.PI / 180; let vx = v0 * Math.cos(r), vy = v0 * Math.sin(r), y = 0; const dt = 1e-5;
+  for (let i = 0; i < 2e7; i++) { const yn = y + vy * dt - 5 * dt * dt; const vyn = vy - 10 * dt; if ((dh >= 0 && vyn < 0 && yn <= dh && y >= dh) || (dh < 0 && yn <= dh)) return Math.hypot(vx, vyn); y = yn; vy = vyn; }
+  return NaN;
+};
+S["fiz11-enerji-atis-surat-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return atis49(s.v0, s.H - s.h0, 75);
+  if (k === 2) return atis49(s.v0, -s.h, 30);
+  if (k === 3) return kok49((v0) => 0.5 * v0 * v0 - 0.5 * s.v * s.v - 10 * s.H, 0, 200);
+  if (k === 4) { const v = atis49(s.v0, s.h, 60); return 0.5 * s.m * v * v; }
+  return kok49((h) => 0.5 * s.v0 * s.v0 - 0.5 * s.vt * s.vt - 10 * h, 0, 100);
+};
+// fiz11-enerji-atis-surat-orta]]
+
 module.exports = S;
