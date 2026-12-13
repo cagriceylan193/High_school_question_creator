@@ -189,7 +189,7 @@
       { // 2: ters — ölçülen karışım hacminden yüzde azalma
         vars: {
           ma: { values: [40, 60, 80, 100, 120, 160, 200, 240] }, Vs: { values: [50, 60, 80, 100, 120, 150, 200, 250] },
-          c: { values: [2, 2.5, 3, 3.5, 4] },
+          c: { values: [2, 2.5, 3, 3.5] },
           Va: "ma / 0.8", V0: "Va + Vs", Vk: "V0 * (1 - c / 100)",
           e1: "100 * (V0 - Vk) / Vk", e2: "V0 - Vk", e3: "100 * (V0 - Vk) / Vs", e4: "100 * Vk / V0",
         },
@@ -208,7 +208,7 @@
       },
       { // 3: dezenfektan — hacimler ve ölçülen son hacimden özkütle
         vars: {
-          Va: { values: [100, 150, 200, 250, 300, 400] }, Vw: { values: [100, 150, 200, 250, 300] }, c: { values: [2, 2.5, 3, 3.5, 4] },
+          Va: { values: [100, 150, 200, 250, 300, 400] }, Vw: { values: [100, 150, 200, 250, 300] }, c: { values: [2, 2.5, 3, 3.5] },
           V0: "Va + Vw", Vk: "V0 * (1 - c / 100)", M: "0.8 * Va + Vw", dk: "M / Vk",
           e1: "M / V0", e2: "(0.8 + 1) / 2", e3: "(Va + Vw) / Vk", e4: "(Va + 0.8 * Vw) / Vk",
         },
@@ -227,7 +227,7 @@
       },
       { // 4: areometre ile ölçülen özkütleden hacim kaybı
         vars: {
-          ma: { values: [40, 80, 120, 160, 200, 240] }, Vs: { values: [50, 100, 150, 200, 250] }, c: { values: [2, 2.5, 3, 3.5, 4] },
+          ma: { values: [40, 80, 120, 160, 200, 240] }, Vs: { values: [50, 100, 150, 200, 250] }, c: { values: [2, 2.5, 3, 3.5] },
           // gerçekçi büzülme %2–4: areometre okuması 3 basamak (ölçülen özkütle büzülme oranından türer)
           V0: "ma / 0.8 + Vs", M: "ma + Vs", dk: "round(1000 * M / (V0 * (1 - c / 100))) / 1000", Vk: "M / dk", dV: "V0 - Vk",
           e1: "V0 - M", e2: "Vk - ma / 0.8", e3: "V0 - ma / dk", e4: "Vk - V0 + 2 * dV + 1",
@@ -247,7 +247,7 @@
       },
       { // 5: silecek suyu — katılması gereken su hacmi
         vars: {
-          Va: { values: [100, 150, 200, 250, 300] }, Vs: { values: [50, 100, 150, 200, 250, 300] }, c: { values: [2, 2.5, 4, 5] },
+          Va: { values: [100, 150, 200, 250, 300] }, Vs: { values: [50, 100, 150, 200, 250, 300] }, c: { values: [2, 2.5, 3, 3.5] },
           V0: "Va + Vs", Vk: "V0 * (1 - c / 100)", e1: "Vk - Va", e2: "V0 / (1 - c / 100) - Va", e3: "Vk", e4: "Vs * (1 - c / 100)",
         },
         where: [isInt("Vk * 10"), "Va != Vs", "Vk > Va", ...distinct(["Vs", "e1", "e2", "e3", "e4"], 1)],
