@@ -146,6 +146,7 @@
     "fizik-p32.js",
     "fizik-hareket-aile30.js",
     "fizik-kuvvet-aile30.js",
+    "fizik-vektor-aile30.js",
   ];
   g.QB_LISTE = LISTE;
   // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve

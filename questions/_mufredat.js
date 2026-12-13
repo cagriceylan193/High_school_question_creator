@@ -981,4 +981,6 @@ QB.curriculum({
   "yazili-hareket-karsilasma-yetisme-iki-hareketli": 10, // FİZ.10.1.1 (sınıf alanı 9)
   "yazili-kuvvet-yay-sabiti-uzama": 0,                   // yay kuvveti (Hooke) Maarif programında yok
   "yazili-kuvvet-agirlik-gok-cismi-kaldirma": 0,         // gök cisimlerinde ağırlık: Maarif programında yok
+  "yazili-vektor-dik-hizlar-bileske-gecis": 9,           // FİZ.9.2.4 vektörlerin toplanması (dik bileşke)
+  "yazili-vektor-egik-kuvvet-bilesen-tepki": 9,          // FİZ.9.2.4 bileşenlerine ayırma
 });

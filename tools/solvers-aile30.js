@@ -53,4 +53,26 @@ S["yazili-kuvvet-agirlik-gok-cismi-kaldirma"] = { parts: (() => {
   };
 })() };
 
+// ---- yazili-vektor-dik-hizlar-bileske-gecis: konum küçük adımlarla ilerletilir; yüzeye göre bileşke hız vektör toplamıyla ----
+S["yazili-vektor-dik-hizlar-bileske-gecis"] = { parts: (() => {
+  const gez = (s) => { const dt = 0.001; let n = 0; while (n * s.v * dt < s.w - 1e-9) n++; const t = n * dt; return { t: Math.round(t * 1000) / 1000, x: s.u * t }; };
+  return { 0: (s) => Math.hypot(s.v, s.u), 1: (s) => gez(s).t, 2: (s) => gez(s).x };
+})() };
+
+// ---- yazili-vektor-egik-kuvvet-bilesen-tepki: kuvvet (F, 0) vektörü α açısı kadar döndürülür, denge bileşen denklemiyle ----
+S["yazili-vektor-egik-kuvvet-bilesen-tepki"] = { parts: (() => {
+  const ang = (s) => Math.atan2(s.al === 37 ? 3 : 4, s.al === 37 ? 4 : 3); // 3-4-5 üçgeni
+  const bes = (s) => { const a = ang(s); return [s.F * Math.cos(a), s.F * Math.sin(a)]; };
+  const W = (s) => s.m * 10;
+  return {
+    0: (s) => bes(s)[0],
+    1: (s) => bes(s)[1],
+    2: (s) => { const [fx, fy] = bes(s), k = s.kurgu;
+      if (k === 1) return W(s) - fy;           // N + Fy − W = 0
+      if (k === 2 || k === 3) return W(s) + fy; // N − Fy − W = 0 (uçurtma: hava kuvveti = W + Fy)
+      if (k === 4) return W(s) * Math.cos(ang(s)) + fy; // N − W cosα − Fy = 0
+      return fy - W(s); },
+  };
+})() };
+
 module.exports = S;
