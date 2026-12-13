@@ -71,4 +71,17 @@ S["fiz11-kuvvet-ust-uste-blok-orta"] = (s) => {
 };
 // fiz11-kuvvet-ust-uste-blok-orta]]
 
+// [[fiz11-kuvvet-dusey-ip-zinciri-orta
+// düşey ip zinciri: her cisim için ayrı serbest cisim diyagramı (yukarı +), ipler alttan üste doğru çözülür
+S["fiz11-kuvvet-dusey-ip-zinciri-orta"] = (s) => {
+  const k = s.kurgu, g = 10;
+  const zin = (m1, m2, ay) => { const T2 = m2 * (g + ay), T1 = T2 + m1 * (g + ay); return [T1, T2]; }; // ay: yukarı yönlü ivme (işaretli)
+  if (k === 1) return zin(s.m1, s.m2, s.a)[0];
+  if (k === 2) return zin(s.m1, s.m2, -s.a)[1];
+  if (k === 3) { const ay = s.T2 / s.m2 - g; return zin(s.m1, s.m2, ay)[0]; }
+  if (k === 4) return kok49((ay) => zin(s.m1, s.m2, ay)[0] - s.Tm, 0, 100);
+  const [T1, T2] = zin(s.m1, s.m2, s.a); return T1 - T2;
+};
+// fiz11-kuvvet-dusey-ip-zinciri-orta]]
+
 module.exports = S;
