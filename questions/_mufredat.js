@@ -1229,4 +1229,5 @@ QB.curriculum({
   // --- questions/fizik-tork-aile49.js (iskelet) ---
   "fiz11-tork-asili-mobil-orta": 12,  // FİZ.12.1.2 Denge (asılı mobil, iç içe çubuklarda tork dengesi)
   "fiz11-hareket-dusus-frenleme-zor": 11,  // FİZ.11.1.3 Sabit ivmeli hareket (serbest düşme ve frenleme, iki evre)
+  "fiz11-hareket-geri-donus-yol-zor": 11,  // FİZ.11.1.3 Sabit ivmeli hareket (yön değiştirme, toplam yol)
 });

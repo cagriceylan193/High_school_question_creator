@@ -345,4 +345,118 @@
       ],
     });
   }
+
+  // ---------- Aile "geri-donus-yol" (11 | hareket | zor): hıza zıt sabit ivmeyle durup geri dönen cisimlerde yol, konum ve ortalama sürat ----------
+  // Ortak model: 1. evre durana kadar (t₁ = v₀/a, d₁ = v₀²/(2a)), 2. evre durgun hâlden geri hızlanma (d₂ = a·t₂²/2); yol = d₁ + d₂, yer değiştirme = d₁ − d₂.
+  {
+    const { X, FC } = QB.ORTAK;
+    const Ed = (e, d) => `abs(${Math.pow(10, d)} * (${e}) - round(${Math.pow(10, d)} * (${e}))) < 0.000001`;
+    const et = (f, x, y, s, a = "middle") => f.text(x, y, s, { a, halo: true });
+    const YOL = (v0, a, T) => `(${v0} * ${v0} / (2 * ${a}) + ${a} * (${T} - ${v0} / ${a}) * (${T} - ${v0} / ${a}) / 2)`;
+    // eğik yüzey sahnesi: o = {simge, rot (derece), v0 yazısı, a yazısı, ad (yüzey adı)}
+    const egik = (f, o) => {
+      const s = f.svg(340, 190), x0 = 30, y0 = 175, x1 = 310, y1 = 65, ang = Math.atan2(y0 - y1, x1 - x0), c = Math.cos(ang), sn = Math.sin(ang);
+      const P = (u, w) => [x0 + u * c + w * sn, y0 - u * sn + w * c];
+      const [bx, by] = P(60, -14), [ax1, ay1] = P(40, -45), [ax2, ay2] = P(100, -45), [cx1, cy1] = P(240, -45), [cx2, cy2] = P(180, -45);
+      s.add(f.line(x0, y0, x1, y1, "ln thick"), f.line(x0, y0, x1, y0), f.line(x1, y0, x1, y1, "thin"), o.cisim(bx, by, -ang * 180 / Math.PI),
+        f.arrow(ax1, ay1, ax2, ay2), et(f, (ax1 + ax2) / 2, Math.min(ay1, ay2) - 8, o.v0), f.arrow(cx1, cy1, cx2, cy2), et(f, (cx1 + cx2) / 2, Math.min(cy1, cy2) - 8, o.a), et(f, 220, y0 - 10, o.ad));
+      return s;
+    };
+    QB.add({
+      id: "fiz11-hareket-geri-donus-yol-zor", subject: "fizik", topic: "hareket", grade: 11, level: 3,
+      aile: "geri-donus-yol", celdiriciIsaret: true,
+      unit: "m",
+      scenarios: [
+        { // k1 mini golf: rampaya çıkıp geri dönen top → T sürede alınan toplam yol
+          vars: { v0: { values: [2, 3, 4] }, a: { values: [1.5, 2, 2.5] }, T: { values: [2, 2.5, 3, 4] } },
+          where: ["T > v0 / a + 0.2", "T < 2 * v0 / a", Ed(YOL("v0", "a", "T"), 2)],
+          answer: YOL("v0", "a", "T"), decimals: 2, unit: "m",
+          distractors: ["abs(v0 * T - a * T * T / 2)", "v0 * v0 / (2 * a)", "v0 * T", "v0 * v0 / a"],
+          figure: (v, f) => egik(f, { cisim: (x, y) => f.circle(x, y + 4, 7, "obj"), v0: "v₀ = " + f.n(v.v0) + " m/s", a: "a = " + f.n(v.a) + " m/s²", ad: FC(f, "rampa", "ramp", "Rampe") }),
+          text: X((w) => w("Bir mini golf parkurunda vurulan top, rampanın dibinden rampa boyunca yukarı doğru {v0} m/s süratle çıkmaya başlıyor. Top rampa üzerinde, rampa boyunca aşağı yönlü {a} m/s² büyüklüğünde sabit ivmeyle hareket ediyor; bir süre çıktıktan sonra durup geri dönüyor. Rampa yeterince uzun olduğuna göre top, rampaya girdiği andan {T} s sonrasına kadar kaç m yol alır?",
+            "On a mini-golf course a ball that has been hit starts up a ramp from its foot at {v0} m/s. On the ramp the ball moves with a constant acceleration of {a} m/s² directed down the ramp; after climbing for a while it stops and comes back. The ramp is long enough. What distance, in m, does the ball cover from the moment it enters the ramp until {T} s later?",
+            "Auf einer Minigolfbahn rollt ein geschlagener Ball vom Fuß einer Rampe mit {v0} m/s die Rampe hinauf. Auf der Rampe bewegt er sich mit einer konstanten, rampenabwärts gerichteten Beschleunigung von {a} m/s²; nach einer Weile hält er an und rollt zurück. Die Rampe ist lang genug. Welchen Weg, in m, legt der Ball vom Erreichen der Rampe bis {T} s später zurück?")),
+          steps: X((w) => [
+            w("1. evre (çıkış): durma anı t₁ = {v0}/{a} = {=v0/a:2} s, çıkılan yol d₁ = {=v0*v0}/(2·{a}) = {=v0*v0/(2*a):2} m.", "Phase 1 (up): it stops at t₁ = {v0}/{a} = {=v0/a:2} s after climbing d₁ = {=v0*v0}/(2·{a}) = {=v0*v0/(2*a):2} m.", "Phase 1 (hinauf): Halt bei t₁ = {v0}/{a} = {=v0/a:2} s nach d₁ = {=v0*v0}/(2·{a}) = {=v0*v0/(2*a):2} m."),
+            w("2. evre (dönüş): kalan {=T-v0/a:2} s'de durgun hâlden d₂ = {a}·{=T-v0/a:2}²/2 = {=a*(T-v0/a)*(T-v0/a)/2:2} m.", "Phase 2 (back): in the remaining {=T-v0/a:2} s, from rest, d₂ = {a}·{=T-v0/a:2}²/2 = {=a*(T-v0/a)*(T-v0/a)/2:2} m.", "Phase 2 (zurück): in den restlichen {=T-v0/a:2} s aus der Ruhe d₂ = {a}·{=T-v0/a:2}²/2 = {=a*(T-v0/a)*(T-v0/a)/2:2} m."),
+            w("Yol = d₁ + d₂ = {=" + YOL("v0", "a", "T") + ":2} m (yer değiştirme değil, toplam yol).", "Distance = d₁ + d₂ = {=" + YOL("v0", "a", "T") + ":2} m (total path, not displacement).", "Weg = d₁ + d₂ = {=" + YOL("v0", "a", "T") + ":2} m (Gesamtweg, nicht Verschiebung).")]),
+        },
+        { // k2 uzay sondası: hıza zıt itici ile → T süredeki ortalama sürat
+          vars: { v0: { values: [20, 30, 40] }, a: { values: [2, 4, 5] }, T: { values: [15, 20, 25, 30] } },
+          where: ["T > v0 / a + 1", Ed(YOL("v0", "a", "T") + " / T", 2)],
+          answer: YOL("v0", "a", "T") + " / T", decimals: 2, unit: "m/s",
+          distractors: ["abs(v0 - a * T / 2)", "v0 / 2", "(v0 + abs(v0 - a * T)) / 2", "v0 * v0 / (2 * a * T)"],
+          figure: (v, f) => {
+            const s = f.svg(340, 140), y = 70, x = 150;
+            s.add(f.rect(x - 34, y - 16, 56, 32, "obj", 6), f.rect(x + 22, y - 4, 10, 8, "obj", 1), f.path(`M${x + 32},${y - 4} L${x + 46},${y - 8} L${x + 46},${y + 8} L${x + 32},${y + 4}`, "thin"),
+              f.arrow(x - 40, y - 34, x + 10, y - 34), et(f, x - 15, y - 44, "v₀ = " + f.n(v.v0) + " m/s"), f.arrow(x - 40, y + 34, x - 90, y + 34), et(f, x - 65, y + 52, "a = " + f.n(v.a) + " m/s²"),
+              et(f, x + 40, y + 24, FC(f, "itici", "thruster", "Triebwerk"), "start"));
+            return s;
+          },
+          text: X((w) => w("Uzayda {v0} m/s süratle doğrusal giden bir sondanın ön tarafındaki itici çalıştırılıyor ve sondaya hızına zıt yönde {a} m/s² büyüklüğünde sabit ivme kazandırıyor. Sonda önce yavaşlayıp duruyor, sonra ters yönde hızlanıyor. İtici çalışmaya başladıktan sonraki {T} s içinde sondanın ortalama sürati kaç m/s'dir?",
+            "In space a probe moves in a straight line at {v0} m/s. A thruster on its front is fired and gives the probe a constant acceleration of magnitude {a} m/s² opposite to its velocity. The probe first slows down and stops, then speeds up in the opposite direction. What is the probe's average speed, in m/s, during the {T} s after the thruster is switched on?",
+            "Eine Raumsonde fliegt im All geradlinig mit {v0} m/s. Ein Triebwerk an ihrer Vorderseite wird gezündet und erteilt ihr eine konstante Beschleunigung vom Betrag {a} m/s² entgegen ihrer Geschwindigkeit. Die Sonde wird erst langsamer und hält an, dann beschleunigt sie in Gegenrichtung. Wie groß ist ihre mittlere Bahngeschwindigkeit (Durchschnittstempo) in den {T} s nach dem Zünden, in m/s?")),
+          steps: X((w) => [
+            w("1. evre: t₁ = {v0}/{a} = {=v0/a:2} s'de durur, d₁ = {=v0*v0}/{=2*a} = {=v0*v0/(2*a):2} m.", "Phase 1: it stops at t₁ = {v0}/{a} = {=v0/a:2} s, d₁ = {=v0*v0}/{=2*a} = {=v0*v0/(2*a):2} m.", "Phase 1: Halt nach t₁ = {v0}/{a} = {=v0/a:2} s, d₁ = {=v0*v0}/{=2*a} = {=v0*v0/(2*a):2} m."),
+            w("2. evre: kalan {=T-v0/a:2} s'de ters yönde d₂ = {a}·{=T-v0/a:2}²/2 = {=a*(T-v0/a)*(T-v0/a)/2:2} m.", "Phase 2: in the remaining {=T-v0/a:2} s, backwards d₂ = {a}·{=T-v0/a:2}²/2 = {=a*(T-v0/a)*(T-v0/a)/2:2} m.", "Phase 2: in den restlichen {=T-v0/a:2} s rückwärts d₂ = {a}·{=T-v0/a:2}²/2 = {=a*(T-v0/a)*(T-v0/a)/2:2} m."),
+            w("Ortalama sürat = toplam yol/süre = {=" + YOL("v0", "a", "T") + ":2}/{T} = {=" + YOL("v0", "a", "T") + "/T:2} m/s.", "Average speed = total path/time = {=" + YOL("v0", "a", "T") + ":2}/{T} = {=" + YOL("v0", "a", "T") + "/T:2} m/s.", "Durchschnittstempo = Gesamtweg/Zeit = {=" + YOL("v0", "a", "T") + ":2}/{T} = {=" + YOL("v0", "a", "T") + "/T:2} m/s.")]),
+        },
+        { // k3 vitesi boşta otomobil yokuş yukarı çıkıp geri kayıyor → toplam yol S olduğunda geçen süre
+          vars: { v0: { values: [10, 12, 15] }, a: { values: [2, 2.5, 3] }, t2: { values: [2, 4, 6] }, S: "v0 * v0 / (2 * a) + a * t2 * t2 / 2" },
+          where: [Ed("S", 2), Ed("v0 / a + t2", 2)],
+          answer: "v0 / a + t2", decimals: 2, unit: "s",
+          distractors: ["v0 / a", "2 * v0 / a", "sqrt(2 * S / a)", "v0 / a + sqrt(S / a)"],
+          figure: (v, f) => egik(f, { cisim: (x, y, r) => f.simgeBuyuk("car", x, y - 4, 1.2, r), v0: "v₀ = " + f.n(v.v0) + " m/s", a: "a = " + f.n(v.a) + " m/s²", ad: FC(f, "yokuş", "slope", "Steigung") }),
+          text: X((w) => w("Vitesi boşta, motoru kapalı bir otomobil yokuşun dibinden {v0} m/s süratle yokuş yukarı çıkmaya başlıyor. Otomobil yokuş boyunca aşağı yönlü {a} m/s² büyüklüğünde sabit ivmeyle hareket ediyor; durduktan sonra geri kayıyor. Otomobilin yokuşa girdiği andan itibaren aldığı toplam yol {S} m olduğunda kaç saniye geçmiştir?",
+            "A car with the engine off and in neutral starts up a slope from its foot at {v0} m/s. Along the slope the car has a constant acceleration of magnitude {a} m/s² pointing down the slope; after stopping it rolls back. How many seconds after entering the slope has the car covered a total path of {S} m?",
+            "Ein Auto mit abgestelltem Motor im Leerlauf rollt vom Fuß einer Steigung mit {v0} m/s hinauf. Entlang der Steigung hat es eine konstante, hangabwärts gerichtete Beschleunigung vom Betrag {a} m/s²; nach dem Anhalten rollt es zurück. Wie viele Sekunden nach dem Erreichen der Steigung hat das Auto insgesamt einen Weg von {S} m zurückgelegt?")),
+          steps: X((w) => [
+            w("1. evre: otomobil t₁ = {v0}/{a} = {=v0/a:2} s'de durur ve d₁ = {=v0*v0}/{=2*a} = {=v0*v0/(2*a):2} m çıkar. {S} m bu yoldan büyük olduğundan geri dönüşteyiz.", "Phase 1: the car stops at t₁ = {v0}/{a} = {=v0/a:2} s after climbing d₁ = {=v0*v0}/{=2*a} = {=v0*v0/(2*a):2} m. {S} m is larger, so the car is already rolling back.", "Phase 1: Das Auto hält nach t₁ = {v0}/{a} = {=v0/a:2} s nach d₁ = {=v0*v0}/{=2*a} = {=v0*v0/(2*a):2} m. {S} m ist größer, das Auto rollt also schon zurück."),
+            w("2. evre: geri kayma yolu {S} − {=v0*v0/(2*a):2} = {=a*t2*t2/2:2} m = {a}·t₂²/2 → t₂ = {t2} s.", "Phase 2: rolling back {S} − {=v0*v0/(2*a):2} = {=a*t2*t2/2:2} m = {a}·t₂²/2 → t₂ = {t2} s.", "Phase 2: Rückrollweg {S} − {=v0*v0/(2*a):2} = {=a*t2*t2/2:2} m = {a}·t₂²/2 → t₂ = {t2} s."),
+            w("Toplam süre {=v0/a:2} + {t2} = {=v0/a+t2:2} s.", "Total time {=v0/a:2} + {t2} = {=v0/a+t2:2} s.", "Gesamtzeit {=v0/a:2} + {t2} = {=v0/a+t2:2} s.")]),
+        },
+        { // k4 rüzgâra karşı giden buz yatı: rüzgâr geri iter → T anında başlangıç noktasının ne kadar gerisinde
+          vars: { v0: { values: [8, 10, 12] }, a: { values: [1, 2] }, t2: { values: [12, 15, 16, 20] }, T: "v0 / a + t2" },
+          where: ["t2 > v0 / a + 1", Ed("a * t2 * t2 / 2 - v0 * v0 / (2 * a)", 1)],
+          answer: "a * t2 * t2 / 2 - v0 * v0 / (2 * a)", decimals: 1, unit: "m",
+          distractors: ["a * t2 * t2 / 2", "v0 * v0 / (2 * a)", "a * t2 * t2 / 2 + v0 * v0 / (2 * a)", "a * T * T / 2"],
+          figure: (v, f) => {
+            const s = f.svg(340, 150), yg = 108, x = 170;
+            s.add(f.line(14, yg, 326, yg, "ln thick"), f.line(x - 30, yg - 4, x + 26, yg - 4), f.line(x - 30, yg - 4, x - 36, yg - 10), f.poly([[x - 6, yg - 8], [x - 6, yg - 66], [x + 24, yg - 12]], "obj"), f.line(x - 6, yg - 8, x - 6, yg - 4),
+              f.arrow(x + 40, yg - 26, x + 90, yg - 26), et(f, x + 65, yg - 36, "v₀ = " + f.n(v.v0) + " m/s"), f.arrow(x - 40, yg + 20, x - 90, yg + 20), et(f, x - 96, yg + 24, "a = " + f.n(v.a) + " m/s²", "end"));
+            for (const yy of [30, 46, 62]) s.add(f.arrow(320, yy, 270, yy));
+            s.add(et(f, 296, 20, FC(f, "rüzgâr", "wind", "Wind")), f.line(x - 30, yg - 2, x - 30, yg + 8, "thin"), et(f, x - 30, yg + 40, FC(f, "başlangıç", "start", "Start")));
+            return s;
+          },
+          text: X((w) => w("Donmuş bir gölde bir buz yatı, rüzgâra karşı {v0} m/s süratle ilerlerken yelkeni rüzgâra dik gelecek biçimde ayarlanıyor; bu andan itibaren rüzgâr yata hareket yönüne zıt yönde {a} m/s² büyüklüğünde sabit ivme kazandırıyor. Yat önce yavaşlayıp duruyor, sonra rüzgârla geri doğru hızlanıyor. Bu andan {T} s sonra yat, ayarın yapıldığı noktanın kaç m gerisindedir?",
+            "On a frozen lake an ice yacht sailing into the wind at {v0} m/s has its sail set across the wind; from then on the wind gives the yacht a constant acceleration of magnitude {a} m/s² opposite to its motion. The yacht first slows down and stops, then speeds up backwards with the wind. {T} s after that moment, how many metres behind the point where the sail was set is the yacht?",
+            "Auf einem zugefrorenen See segelt eine Eisjacht mit {v0} m/s gegen den Wind; dann wird ihr Segel quer zum Wind gestellt, und von da an erteilt der Wind ihr eine konstante Beschleunigung vom Betrag {a} m/s² entgegen der Bewegung. Die Jacht wird erst langsamer und hält an, dann beschleunigt sie mit dem Wind rückwärts. Wie viele Meter hinter dem Punkt, an dem das Segel gestellt wurde, befindet sich die Jacht {T} s danach?")),
+          steps: X((w) => [
+            w("1. evre: yat t₁ = {v0}/{a} = {=v0/a:1} s'de durur; ileri gittiği yol d₁ = {=v0*v0}/{=2*a} = {=v0*v0/(2*a):1} m.", "Phase 1: the yacht stops at t₁ = {v0}/{a} = {=v0/a:1} s after moving forward d₁ = {=v0*v0}/{=2*a} = {=v0*v0/(2*a):1} m.", "Phase 1: Die Jacht hält nach t₁ = {v0}/{a} = {=v0/a:1} s, vorwärts d₁ = {=v0*v0}/{=2*a} = {=v0*v0/(2*a):1} m."),
+            w("2. evre: kalan {t2} s'de durgun hâlden geri d₂ = {a}·{=t2*t2}/2 = {=a*t2*t2/2:1} m gider.", "Phase 2: in the remaining {t2} s it moves back from rest d₂ = {a}·{=t2*t2}/2 = {=a*t2*t2/2:1} m.", "Phase 2: in den restlichen {t2} s fährt sie aus der Ruhe d₂ = {a}·{=t2*t2}/2 = {=a*t2*t2/2:1} m zurück."),
+            w("Başlangıç noktasının gerisinde d₂ − d₁ = {=a*t2*t2/2:1} − {=v0*v0/(2*a):1} = {=a*t2*t2/2-v0*v0/(2*a):1} m.", "Behind the starting point by d₂ − d₁ = {=a*t2*t2/2:1} − {=v0*v0/(2*a):1} = {=a*t2*t2/2-v0*v0/(2*a):1} m.", "Hinter dem Startpunkt um d₂ − d₁ = {=a*t2*t2/2:1} − {=v0*v0/(2*a):1} = {=a*t2*t2/2-v0*v0/(2*a):1} m.")]),
+        },
+        { // k5 trambolinden düşey fırlayan akrobat → T süredeki toplam yol (henüz trambolin üstünde)
+          vars: { v0: { values: [8, 10, 12] }, T: { values: [1.2, 1.5, 1.6, 1.8] } },
+          where: ["T > v0 / 10 + 0.1", "T < 2 * v0 / 10", Ed(YOL("v0", "10", "T"), 2)],
+          answer: YOL("v0", "10", "T"), decimals: 2, unit: "m",
+          distractors: ["abs(v0 * T - 5 * T * T)", "v0 * v0 / 20", "v0 * v0 / 10", "v0 * T"],
+          figure: (v, f) => {
+            const s = f.svg(340, 190), yt = 160, x = 170;
+            s.add(f.line(14, 184, 326, 184), f.line(100, yt, 240, yt, "ln thick"), f.line(110, yt, 104, 184), f.line(230, yt, 236, 184), f.simgeBuyuk("person", x, yt - 40, 1.6),
+              f.arrow(x + 36, yt - 30, x + 36, yt - 90), et(f, x + 44, yt - 60, "v₀ = " + f.n(v.v0) + " m/s", "start"), f.line(x, yt - 64, x, 20, "dash"), et(f, x - 10, 40, FC(f, "tepe", "top", "Scheitel"), "end"),
+              et(f, 60, yt - 6, FC(f, "trambolin", "trampoline", "Trampolin"), "middle"));
+            return s;
+          },
+          text: X((w) => w("Bir sirk akrobatı trambolinden ayrıldığı anda düşey yukarı yönde {v0} m/s sürate sahiptir. Hava direnci önemsiz olduğuna göre akrobat trambolinden ayrıldıktan sonraki {T} s içinde (henüz tramboline dönmeden) kaç m yol alır? (g = 10 m/s²)",
+            "A circus acrobat has a vertical upward speed of {v0} m/s at the moment of leaving the trampoline. With air resistance negligible, what distance, in m, does the acrobat cover during the {T} s after leaving the trampoline (before landing on it again)? (g = 10 m/s²)",
+            "Ein Zirkusakrobat hat beim Verlassen des Trampolins eine senkrecht nach oben gerichtete Geschwindigkeit von {v0} m/s. Welchen Weg, in m, legt er in den {T} s nach dem Absprung zurück (bevor er wieder auf dem Trampolin landet), wenn der Luftwiderstand vernachlässigbar ist? (g = 10 m/s²)")),
+          steps: X((w) => [
+            w("1. evre (yükseliş): tepeye t₁ = {v0}/10 = {=v0/10:1} s'de ulaşır, h = {=v0*v0}/20 = {=v0*v0/20:2} m.", "Phase 1 (rising): it reaches the top at t₁ = {v0}/10 = {=v0/10:1} s, h = {=v0*v0}/20 = {=v0*v0/20:2} m.", "Phase 1 (Steigen): Scheitel nach t₁ = {v0}/10 = {=v0/10:1} s, h = {=v0*v0}/20 = {=v0*v0/20:2} m."),
+            w("2. evre (iniş): kalan {=T-v0/10:2} s'de serbest düşme 5·{=T-v0/10:2}² = {=5*(T-v0/10)*(T-v0/10):2} m.", "Phase 2 (falling): in the remaining {=T-v0/10:2} s free fall gives 5·{=T-v0/10:2}² = {=5*(T-v0/10)*(T-v0/10):2} m.", "Phase 2 (Fallen): in den restlichen {=T-v0/10:2} s freier Fall 5·{=T-v0/10:2}² = {=5*(T-v0/10)*(T-v0/10):2} m."),
+            w("Toplam yol {=v0*v0/20:2} + {=5*(T-v0/10)*(T-v0/10):2} = {=" + YOL("v0", "10", "T") + ":2} m.", "Total path {=v0*v0/20:2} + {=5*(T-v0/10)*(T-v0/10):2} = {=" + YOL("v0", "10", "T") + ":2} m.", "Gesamtweg {=v0*v0/20:2} + {=5*(T-v0/10)*(T-v0/10):2} = {=" + YOL("v0", "10", "T") + ":2} m.")]),
+        },
+      ],
+    });
+  }
 })();

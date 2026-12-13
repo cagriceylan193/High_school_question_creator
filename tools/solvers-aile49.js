@@ -155,4 +155,17 @@ S["fiz11-hareket-dusus-frenleme-zor"] = (s) => {
 };
 // fiz11-hareket-dusus-frenleme-zor]]
 
+// [[fiz11-hareket-geri-donus-yol-zor
+// geri dönüş: hız v(t) = v₀ − a·t sayısal olarak taranır; yol = ∫|v|dt, konum = ∫v dt (kapalı formül kullanılmaz)
+const tara49 = (v0, a, dur) => { let v = v0, yol = 0, x = 0, t = 0; const dt = 1e-5; while (!dur(yol, t)) { const vy = v - a * dt; yol += (Math.abs(v) + Math.abs(vy)) * dt / 2; x += (v + vy) * dt / 2; v = vy; t += dt; } return { yol, x, t }; };
+S["fiz11-hareket-geri-donus-yol-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return tara49(s.v0, s.a, (y, t) => t >= s.T - 5e-6).yol;
+  if (k === 2) return tara49(s.v0, s.a, (y, t) => t >= s.T - 5e-6).yol / s.T;
+  if (k === 3) return tara49(s.v0, s.a, (y) => y >= s.S).t;
+  if (k === 4) return -tara49(s.v0, s.a, (y, t) => t >= s.T - 5e-6).x;
+  return tara49(s.v0, 10, (y, t) => t >= s.T - 5e-6).yol;
+};
+// fiz11-hareket-geri-donus-yol-zor]]
+
 module.exports = S;
