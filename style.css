@@ -1337,6 +1337,11 @@ button, a.button, label.button.file { min-height: 44px; }
   .seg button, button.ghost, .tabs button { min-height: 44px; }
   .qpad-grip { width: 44px; height: 44px; min-height: 44px; }
   .ep-q, .ep-toggle { min-width: 44px; min-height: 44px; }
+  /* #11: kalan küçük hedefler (onay kutulu etiketler, açılır başlıklar, geri bildirim düğmesi) */
+  .check-inline { min-height: 44px; }
+  .solution > summary, .local-panel summary { min-height: 44px; }
+  .fb-open { min-height: 44px; }
+  button.linklike { display: inline-flex; align-items: center; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
