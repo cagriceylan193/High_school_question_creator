@@ -1041,6 +1041,22 @@ QB.curriculum({
   "fiz9-bilim-olcum-ortalama-ozkutle-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-birim-zinciri-hiz-sure-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
   "fiz9-bilim-olcek-buyutme-zor": 9,  // FİZ.9.2.1 Ölçme ve birimler
+  // --- questions/fizik-kuvvet-aile42.js (iskelet) ---
+  "fiz11-kuvvet-ayrilma-sonrasi-zor": 11,  // FİZ.11.1.5 Newton'un hareket yasaları, bağlı cisimlerin ayrılma sonrası hareketi
+  // --- questions/fizik-kuvvet9-aile42.js (iskelet) ---
+  "fiz9-kuvvet-dusey-net-kuvvet-zor": 11,  // FİZ.11.1.5 Newton yasaları, serbest cisim diyagramı (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-kutle-agirlik-zor": 11,  // FİZ.11.1.4 Newton yasaları, kütle ve ağırlık (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-kayarak-durma-zor": 11,  // FİZ.11.1.6 kinetik sürtünme (sınıf alanı 9 = TYT bankası)
+  // --- questions/fizik-enerji-aile42.js (iskelet) ---
+  "fiz10-enerji-guc-sure-orta": 10,  // FİZ.10.2.2 iş, enerji ve güç
+  "fiz10-enerji-kinetik-oran-orta": 10,  // FİZ.10.2.4 mekanik enerji (kinetik enerji)
+  "fiz10-enerji-mekanik-toplam-orta": 10,  // FİZ.10.2.4 mekanik enerji
+  "fiz11-kuvvet-ivmeli-arac-zor": 11,  // FİZ.11.1.5–6 Newton yasaları, ivmeli araçta cisim (statik sürtünme sınırı)
+  "fiz11-kuvvet-itisme-ayrilma-zor": 11,  // FİZ.11.1.4 Newton yasaları, etki-tepki (itişme/çekişme) + hareket denklemleri
+  // --- questions/fizik-atis-aile42.js (iskelet) ---
+  "fiz11-atis-tepe-menzil-orta": 11,  // FİZ.11.1.3 atışlar (eğik atış, sonuçtan başlangıca ters soru)
+  "fiz11-atis-yatay-ters-orta": 11,  // FİZ.11.1.3 atışlar (yatay atış, ters soru)
+  "fiz11-atis-hareketli-hedef-orta": 11,  // FİZ.11.1.3 atışlar (hareketli araç / hareketli hedef, yere göre hız)
   // --- questions/fizik-basinc-aile41.js (iskelet) ---
   "fiz10-basinc-hidrolik-seviye-farki-zor": 9,  // FİZ.9.3.3 Pascal ilkesi, hidrolik sistemler (sınıf alanı 10)
   // --- questions/fizik-momentum-aile41.js (iskelet) ---
