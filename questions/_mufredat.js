@@ -976,4 +976,17 @@ QB.curriculum({
   "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  // --- aile33 (#21) ---
+  "fiz12-dalga-kirinim-agi-kolay": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
+  "fiz12-dalga-kirinim-agi-orta": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
+  "fiz12-dalga-cift-kaynak-cizgi-kolay": 12,  // FİZ.12.3.2 dairesel su dalgalarında girişim
+  "fiz12-dalga-cift-kaynak-cizgi-orta": 12,  // FİZ.12.3.2 dairesel su dalgalarında girişim
+  "fiz12-dalga-tek-yarik-aci-kolay": 12,  // FİZ.12.3.4 ışıkta kırınım / FİZ.12.3.1 su dalgalarında kırınım
+  "fiz12-dalga-tek-yarik-aci-orta": 12,  // FİZ.12.3.4 ışıkta kırınım / FİZ.12.3.1 su dalgalarında kırınım
+  "fiz12-kc-kacis-hizi-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kc-yorunge-hizi-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kc-potansiyel-enerji-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
 });
