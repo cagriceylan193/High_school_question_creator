@@ -979,4 +979,8 @@ QB.curriculum({
   // --- aile32 ---
   "fiz11-tork-tasma-tahta-orta": 12,  // FİZ.12.1.2 denge, kütle merkezi
   "fiz11-tork-tasma-tahta-zor": 12,  // FİZ.12.1.2 denge, kütle merkezi
+  "fiz11-tork-kaldirac-turu-orta": 12,  // FİZ.12.1.2 denge, kaldıraç
+  "fiz11-tork-kaldirac-zinciri-zor": 12,  // FİZ.12.1.2 denge, kaldıraç
+  "fiz11-tork-cikrik-orta": 12,  // FİZ.12.1.1 torkun modeli
+  "fiz11-tork-cikrik-zor": 12,  // FİZ.12.1.1 torkun modeli
 });

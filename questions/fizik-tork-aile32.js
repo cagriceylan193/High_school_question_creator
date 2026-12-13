@@ -101,5 +101,193 @@
     ],
   });
 
+
+  // ================= 2) tork-kaldirac-turu =================
+  // Orta (tek kaldıraç, yük bulunur): tip 1 dayanak ortada (a = yük kolu, ℓ − a = kuvvet kolu); tip 2 dayanak uçta, yük aradan, kuvvet uçta; tip 3 dayanak uçta, kuvvet aradan, yük uçta.
+  const ARM = { 1: ["(l - a)", "a"], 2: ["l", "a"], 3: ["a", "l"] }; // [kuvvet kolu, yük kolu]
+  const kalFig = (tip, yuk, u) => (v, f) => {
+    const s = f.svg(340, 206), ks = 200 / v.l, x0 = 44, y = 78;
+    const sol = tip === 1 ? v.a * ks : 0, sag = tip === 1 ? (v.l - v.a) * ks : v.l * ks, cx = x0 + sol;
+    const yz = y + 4 + 34, yy = yz + 36 + 20;
+    const yukA = tip === 1 ? -sol : tip === 2 ? v.a * ks : sag, okA = tip === 3 ? v.a * ks : sag;
+    s.add(f.kaldirac({ cx, y, sol, sag, ad: "O", yukler: [{ a: yukA, tur: yuk, et: "R = ?" }], oklar: [{ a: okA, yon: 1, boy: 38, et: "F = " + f.n(v.F) + " N" }], kol: [{ a: tip === 3 ? v.a * ks : tip === 2 ? v.a * ks : -sol, et: "a = " + f.n(v.a) + " " + u }] }));
+    s.add(f.dimH(cx - sol, cx + sag, yy, "ℓ = " + f.n(v.l) + " " + u, false, true));
+    return s;
+  };
+  const kOrta = (o) => {
+    const [dF, dR] = ARM[o.tip], A = `F * ${dF} / ${dR}`;
+    return { vars: o.vars, where: [ex(A, o.dec), "a < l", "a > 0", A + " >= " + o.mn, A + " <= " + o.mx], unit: "N", decimals: o.dec, answer: A, distractors: o.dis, figure: kalFig(o.tip, o.yuk, o.u), text: o.text,
+      steps: X((w) => [
+        w("Kaldıraç dengede: dayanak O'ya göre torklar eşittir, F·d<sub>F</sub> = R·d<sub>R</sub>. Kuvvet kolu d<sub>F</sub> = " + o.kolTR[0] + " = {=" + dF + ":3} " + o.u + ", yük kolu d<sub>R</sub> = " + o.kolTR[1] + " = {=" + dR + ":3} " + o.u + ".", "The lever is balanced: torques about the pivot O are equal, F·d<sub>F</sub> = R·d<sub>R</sub>. Effort arm d<sub>F</sub> = " + o.kolEN[0] + " = {=" + dF + ":3} " + o.u + ", load arm d<sub>R</sub> = " + o.kolEN[1] + " = {=" + dR + ":3} " + o.u + ".", "Der Hebel ist im Gleichgewicht: Die Drehmomente um den Drehpunkt O sind gleich, F·d<sub>F</sub> = R·d<sub>R</sub>. Kraftarm d<sub>F</sub> = " + o.kolDE[0] + " = {=" + dF + ":3} " + o.u + ", Lastarm d<sub>R</sub> = " + o.kolDE[1] + " = {=" + dR + ":3} " + o.u + "."),
+        w("R = F·d<sub>F</sub> / d<sub>R</sub> = {F}·{=" + dF + ":3} / {=" + dR + ":3} = {=" + A + ":2} N.", "R = F·d<sub>F</sub> / d<sub>R</sub> = {F}·{=" + dF + ":3} / {=" + dR + ":3} = {=" + A + ":2} N.", "R = F·d<sub>F</sub> / d<sub>R</sub> = {F}·{=" + dF + ":3} / {=" + dR + ":3} = {=" + A + ":2} N."),
+      ]) };
+  };
+  const D1 = ["F * l / a", "F * a / (l - a)", "F * (l + a) / a", "F * (l - a) / l"];
+  const D2 = ["F * a / l", "F * (l - a) / a", "F * l / (l - a)", "F * (l + a) / a"];
+  const D3 = ["F * l / a", "F * (l - a) / a", "F * a / (l - a)", "F * (l + a) / l"];
+  QB.add({
+    id: "fiz11-tork-kaldirac-turu-orta", subject: "fizik", topic: "tork", grade: 11, level: 2,
+    aile: "tork-kaldirac-turu", outcome: "FİZ.12.1.2",
+    answer: "F * (l - a) / a", unit: "N", decimals: 0, distractors: D1,
+    scenarios: [
+      kOrta({ tip: 1, yuk: "kutu", u: "m", dec: 0, mn: 300, mx: 4000, dis: D1, kolTR: ["ℓ − a", "a"], kolEN: ["ℓ − a", "a"], kolDE: ["ℓ − a", "a"],
+        vars: { l: { values: [1.5, 1.8, 2, 2.4] }, a: { values: [0.2, 0.3, 0.4, 0.5] }, F: { values: [200, 250, 300, 400] } },
+        text: X((w) => w("{l} m uzunluğundaki bir levye, bir ucuna {a} m kala altına konan taşla dayanak yapılarak büyük bir kayanın altına sokulmuş; levyenin diğer ucuna {F} N'luk kuvvet aşağı doğru uygulanınca kaya tam kalkmak üzere. Kayanın levyeye uyguladığı yük (ağırlık) kaç N'dur?",
+          "A lever {l} m long is pushed under a large rock and pivots on a stone placed {a} m from the rock end; a downward force of {F} N at the other end is just enough to lift the rock. What load (weight) does the rock exert on the lever, in N?",
+          "Ein {l} m langer Hebel ist unter einen großen Felsen geschoben und liegt auf einem Stein, der {a} m vom Felsende entfernt ist; eine Kraft von {F} N nach unten am anderen Ende reicht gerade, um den Felsen anzuheben. Welche Last (Gewichtskraft) übt der Fels auf den Hebel aus, in N?")) }),
+      kOrta({ tip: 2, yuk: "top", u: "cm", dec: 0, mn: 60, mx: 600, dis: D2, kolTR: ["ℓ", "a"], kolEN: ["ℓ", "a"], kolDE: ["ℓ", "a"],
+        vars: { l: { values: [12, 15, 16, 18, 20] }, a: { values: [3, 4, 5] }, F: { values: [20, 30, 40, 50] } },
+        text: X((w) => w("Bir ceviz kıracağının iki kolu bir uçtaki menteşede birleşir. Kolun {l} cm uzunluğundaki ucuna {F} N'luk kuvvet uygulanınca menteşeden {a} cm uzaktaki ceviz tam kırılmak üzeredir. Cevizin kırılma direnci kaç N'dur?",
+          "The two arms of a nutcracker are joined at a hinge at one end. A force of {F} N at the free end of the arm, {l} cm from the hinge, is just enough to crack the nut placed {a} cm from the hinge. What is the breaking resistance of the nut, in N?",
+          "Die beiden Arme eines Nussknackers sind an einem Ende durch ein Scharnier verbunden. Eine Kraft von {F} N am freien Ende des Arms, {l} cm vom Scharnier entfernt, reicht gerade, um die {a} cm vom Scharnier entfernte Nuss zu knacken. Wie groß ist der Bruchwiderstand der Nuss, in N?")) }),
+      kOrta({ tip: 3, yuk: "kutu", u: "mm", dec: 1, mn: 2, mx: 30, dis: D3, kolTR: ["a", "ℓ"], kolEN: ["a", "ℓ"], kolDE: ["a", "ℓ"],
+        vars: { l: { values: [80, 100, 120, 150] }, a: { values: [20, 30, 40, 50] }, F: { values: [6, 8, 10, 12, 15] } },
+        text: X((w) => w("Bir cımbızın kolları bir uçta birleşiktir. Parmaklar bu uçtan {a} mm uzağa {F} N'luk kuvvetle bastırırken cımbızın {l} mm'lik ucu küçük bir boncuğu tutuyor. Boncuğa cımbızın uyguladığı kuvvet kaç N'dur?",
+          "The arms of a pair of tweezers are joined at one end. The fingers press with {F} N at {a} mm from that end while the tip, {l} mm from the joint, grips a small bead. What force do the tweezers exert on the bead, in N?",
+          "Die Arme einer Pinzette sind an einem Ende verbunden. Die Finger drücken mit {F} N in {a} mm Abstand von diesem Ende, während die Spitze, {l} mm vom Gelenk entfernt, eine kleine Perle hält. Welche Kraft übt die Pinzette auf die Perle aus, in N?")) }),
+      kOrta({ tip: 1, yuk: "kutu", u: "cm", dec: 0, mn: 150, mx: 900, dis: D1, kolTR: ["ℓ − a", "a"], kolEN: ["ℓ − a", "a"], kolDE: ["ℓ − a", "a"],
+        vars: { l: { values: [16, 18, 20, 22] }, a: { values: [2, 3, 4] }, F: { values: [50, 60, 80, 100] } },
+        text: X((w) => w("Bir kerpetenin kolu, çenenin ucundan başlayarak {l} cm uzunluğundadır ve dönme noktası çene ucundan {a} cm uzaktadır. Kolun ucuna {F} N'luk kuvvet uygulanınca tel tam kesilmek üzere ise telin kesilme direnci kaç N'dur?",
+          "A pair of pliers measures {l} cm from the jaw tip to the end of the handle, and its pivot is {a} cm from the jaw tip. A force of {F} N at the end of the handle is just enough to cut a wire. What is the cutting resistance of the wire, in N?",
+          "Eine Kneifzange misst {l} cm von der Backenspitze bis zum Griffende, ihr Drehpunkt liegt {a} cm von der Backenspitze entfernt. Eine Kraft von {F} N am Griffende reicht gerade, um einen Draht zu durchtrennen. Wie groß ist der Schneidwiderstand des Drahtes, in N?")) }),
+      kOrta({ tip: 3, yuk: "top", u: "m", dec: 0, mn: 10, mx: 80, dis: D3, kolTR: ["a", "ℓ"], kolEN: ["a", "ℓ"], kolDE: ["a", "ℓ"],
+        vars: { l: { values: [2, 2.4, 3, 3.6] }, a: { values: [0.4, 0.6, 0.8, 1] }, F: { values: [60, 80, 100, 120] } },
+        text: X((w) => w("Bir balıkçı, alt ucundaki sabit elinden {a} m yukarıdan {F} N'luk kuvvetle tutarak {l} m uzunluğundaki oltayı yatay dengede tutuyor; olta ucundaki balık oltayı çekiyor. Balığın oltaya uyguladığı kuvvet kaç N'dur?",
+          "An angler holds a {l} m fishing rod horizontal, with the lower hand fixed at the butt and the upper hand pushing with {F} N at {a} m from the butt, while a fish at the tip pulls on the rod. What force does the fish exert on the rod, in N?",
+          "Ein Angler hält eine {l} m lange Angelrute waagerecht; die untere Hand sitzt fest am Griffende, die obere drückt mit {F} N in {a} m Abstand vom Griffende, während ein Fisch an der Spitze an der Rute zieht. Welche Kraft übt der Fisch auf die Rute aus, in N?")) }),
+    ],
+  });
+
+  // Zor: iki kaldıraç arka arkaya. 1. kaldıracın F kolu d1, P kolu e1; P kuvveti 2. kaldıracın d2 koluna basar, yük kolu e2.
+  const ZR = "F * d1 * d2 / (e1 * e2)";
+  const zFig = (yuk, u) => (v, f) => {
+    const s = f.svg(340, 250), x0 = 44, xr = 270, span = v.e2 + v.d2 + v.e1 + v.d1, ks = (xr - x0) / span;
+    const x2l = x0, cx2 = x0 + v.e2 * ks, x1l = cx2 + v.d2 * ks, cx1 = x1l + v.e1 * ks, y1 = 58, y2 = 142, th = 8;
+    s.add(f.kaldirac({ cx: cx1, y: y1, sol: v.e1 * ks, sag: v.d1 * ks, zemin: false, ad: "", oklar: [{ a: v.d1 * ks, yon: 1, boy: 36, et: "F = " + f.n(v.F) + " N" }] }));
+    s.add(f.kaldirac({ cx: cx2, y: y2, sol: v.e2 * ks, sag: v.d2 * ks, ad: "", yukler: [{ a: -v.e2 * ks, tur: yuk, et: "R = ?" }] }));
+    s.add(f.line(x1l, y1 + th / 2, x1l, y2 - th / 2, "ln thick"), f.dot(x1l, y1 + th / 2, 2.5), f.dot(x1l, y2 - th / 2, 2.5), f.text(x1l - 7, (y1 + y2) / 2, "P", { a: "end", cls: "b", halo: true }));
+    const lab = (x, y, t) => f.text(x, y, t, { cls: "mut", halo: true });
+    s.add(lab(cx1 + v.d1 * ks / 2, y1 + 13, "d₁"), lab(cx1 - v.e1 * ks / 2, y1 + 13, "e₁"), lab(cx2 + v.d2 * ks / 2, y2 + 13, "d₂"), lab(cx2 - v.e2 * ks / 2, y2 + 13, "e₂"));
+    s.add(f.text(8, 228, "d₁ = " + f.n(v.d1) + ", e₁ = " + f.n(v.e1) + " " + u + "  ·  d₂ = " + f.n(v.d2) + ", e₂ = " + f.n(v.e2) + " " + u, { a: "start", halo: true }));
+    return s;
+  };
+  // ortak metin: cihaz adı, yük noktası, sorulan kuvvet (tr/en/de)
+  const zt = (u, d, y, q, alt) => X((w) => alt ? w(
+    d[0] + ": kuvvet önce O₁ dayanaklı kaldıraca, oradan O₂ dayanaklı kaldıraca aktarılır. F = {F} N'luk kuvvet O₁'e {d1} " + u + " uzaklıktadır; O₁'in öbür yanında, {e1} " + u + " uzaklıkta etkiyen P kuvveti ikinci kaldıracı O₂'den {d2} " + u + " uzakta iter. " + y[0].charAt(0).toUpperCase() + y[0].slice(1) + " O₂'in öbür yanında {e2} " + u + " uzaklıktadır. " + q[0] + " (R) kaç N'dur?",
+    d[1] + ": the force passes first through the lever pivoted at O₁ and then through the lever pivoted at O₂. F = {F} N acts {d1} " + u + " from O₁; on the other side of O₁, at {e1} " + u + ", the force P pushes the second lever {d2} " + u + " from O₂. " + y[1].charAt(0).toUpperCase() + y[1].slice(1) + " lies on the other side of O₂, {e2} " + u + " away. What is " + q[1] + " (R), in N?",
+    d[2] + ": Die Kraft läuft zuerst über den Hebel mit Drehpunkt O₁ und dann über den Hebel mit Drehpunkt O₂. F = {F} N wirkt {d1} " + u + " von O₁ entfernt; auf der anderen Seite von O₁, in {e1} " + u + " Abstand, drückt die Kraft P den zweiten Hebel {d2} " + u + " von O₂ entfernt. " + y[2].charAt(0).toUpperCase() + y[2].slice(1) + " liegt auf der anderen Seite von O₂, {e2} " + u + " entfernt. Wie groß ist " + q[2] + " (R), in N?") : w(
+    d[0] + " iki kaldıraçla çalışır. Birinci kaldıracın dayanağı O₁'dir: F = {F} N'luk kuvvet O₁'e {d1} " + u + ", ikinci kaldıraca ilettiği P kuvveti ise O₁'e {e1} " + u + " uzaklıkta etki eder. İkinci kaldıracın dayanağı O₂'dir: P kuvveti O₂'ye {d2} " + u + ", " + y[0] + " ise O₂'ye {e2} " + u + " uzaklıktadır. " + q[0] + " (R) kaç N'dur?",
+    d[1] + " works with two levers. The pivot of the first lever is O₁: the force F = {F} N acts {d1} " + u + " from O₁, and the force P it passes on to the second lever acts {e1} " + u + " from O₁. The pivot of the second lever is O₂: P acts {d2} " + u + " from O₂, while " + y[1] + " is {e2} " + u + " from O₂. What is " + q[1] + " (R), in N?",
+    d[2] + " arbeitet mit zwei Hebeln. Der Drehpunkt des ersten Hebels ist O₁: Die Kraft F = {F} N wirkt {d1} " + u + " von O₁ entfernt, die an den zweiten Hebel weitergegebene Kraft P wirkt {e1} " + u + " von O₁ entfernt. Der Drehpunkt des zweiten Hebels ist O₂: P wirkt {d2} " + u + " von O₂ entfernt, " + y[2] + " liegt {e2} " + u + " von O₂ entfernt. Wie groß ist " + q[2] + " (R), in N?"));
+  const zc = (o) => ({ vars: o.vars, where: [ex(ZR, 0), "d1 > e1", "d2 > e2", "e1 * 11 >= (e1 + e2 + d1 + d2) * 0.9", "e2 * 11 >= (e1 + e2 + d1 + d2) * 0.9", ZR + " >= 100", ZR + " <= 2500"], unit: "N", decimals: 0, figure: zFig(o.yuk, o.u), text: o.text });
+  QB.add({
+    id: "fiz11-tork-kaldirac-zinciri-zor", subject: "fizik", topic: "tork", grade: 11, level: 3,
+    aile: "tork-kaldirac-turu", outcome: "FİZ.12.1.2",
+    answer: ZR, unit: "N", decimals: 0,
+    distractors: ["F * d1 / e1", "F * d2 / e2", "F * (d1 + d2) / (e1 + e2)", "F * d1 * e2 / (e1 * d2)"],
+    steps: X((w) => [
+      w("1. adım (birinci kaldıraç): O₁'e göre F·d₁ = P·e₁ → P = F·d₁/e₁ = {F}·{d1} / {e1} = {=F*d1/e1:2} N. Bu P kuvveti ikinci kaldıracın d₂ koluna aktarılır.", "Step 1 (first lever): about O₁, F·d₁ = P·e₁ → P = F·d₁/e₁ = {F}·{d1} / {e1} = {=F*d1/e1:2} N. This force P is passed on to arm d₂ of the second lever.", "Schritt 1 (erster Hebel): Um O₁ gilt F·d₁ = P·e₁ → P = F·d₁/e₁ = {F}·{d1} / {e1} = {=F*d1/e1:2} N. Diese Kraft P wird auf den Arm d₂ des zweiten Hebels übertragen."),
+      w("2. adım (ikinci kaldıraç): O₂'ye göre P·d₂ = R·e₂ → R = P·d₂/e₂ = {=F*d1/e1:2}·{d2} / {e2} = {=F*d1*d2/(e1*e2):2} N.", "Step 2 (second lever): about O₂, P·d₂ = R·e₂ → R = P·d₂/e₂ = {=F*d1/e1:2}·{d2} / {e2} = {=F*d1*d2/(e1*e2):2} N.", "Schritt 2 (zweiter Hebel): Um O₂ gilt P·d₂ = R·e₂ → R = P·d₂/e₂ = {=F*d1/e1:2}·{d2} / {e2} = {=F*d1*d2/(e1*e2):2} N."),
+    ]),
+    scenarios: [
+      zc({ yuk: "kutu", u: "mm", vars: { F: { values: [20, 25, 30, 40] }, d1: { values: [40, 48, 60] }, e1: { values: [8, 10, 12] }, d2: { values: [24, 30, 32] }, e2: { values: [6, 8, 10] } },
+        text: zt("mm", ["Bir tırnak makası", "A nail clipper", "Ein Nagelknipser"], ["tırnağın kesildiği nokta", "the point where the nail is cut", "die Schneidstelle am Nagel"], ["Tırnağa uygulanan kesme kuvveti", "the cutting force on the nail", "die Schneidkraft auf den Nagel"]) }),
+      zc({ yuk: "top", u: "cm", vars: { F: { values: [20, 25, 30, 40, 50] }, d1: { values: [30, 36, 40] }, e1: { values: [6, 8, 10] }, d2: { values: [10, 12, 15] }, e2: { values: [2.5, 3, 4, 5] } },
+        text: zt("cm", ["Bileşik kollu bir kilit kesme makası", "A bolt cutter with compound levers", "Ein Bolzenschneider mit Verbundhebeln"], ["çenelerin zincire değdiği nokta", "the point where the jaws meet the chain", "die Berührungsstelle der Backen an der Kette"], ["Çenelerin zincire uyguladığı kuvvet", "the force the jaws exert on the chain", "die Kraft der Backen auf die Kette"], true) }),
+      zc({ yuk: "kutu", u: "cm", vars: { F: { values: [10, 15, 20, 30] }, d1: { values: [12, 15, 18] }, e1: { values: [3, 4, 5] }, d2: { values: [8, 10, 12] }, e2: { values: [2, 2.5, 3] } },
+        text: zt("cm", ["Bir zımba", "A stapler", "Ein Tacker"], ["telin geçtiği nokta", "the point where the staple wire passes", "die Stelle, an der der Klammerdraht durchgeht"], ["Tele uygulanan kuvvet", "the force on the staple wire", "die Kraft auf den Klammerdraht"]) }),
+      zc({ yuk: "top", u: "mm", vars: { F: { values: [15, 20, 25, 40] }, d1: { values: [200, 240, 280] }, e1: { values: [40, 50, 60] }, d2: { values: [120, 140, 160] }, e2: { values: [30, 40, 50] } },
+        text: zt("mm", ["Bir kâğıt delgeci", "A paper punch", "Ein Locher"], ["delicinin kâğıda değdiği nokta", "the point where the punch meets the paper", "die Stelle, an der der Stanzdorn das Papier berührt"], ["Delicinin kâğıda uyguladığı kuvvet", "the force the punch exerts on the paper", "die Kraft des Stanzdorns auf das Papier"], true) }),
+      zc({ yuk: "kutu", u: "m", vars: { F: { values: [40, 50, 60, 80] }, d1: { values: [0.4, 0.48, 0.6] }, e1: { values: [0.08, 0.1, 0.12] }, d2: { values: [0.2, 0.24, 0.3] }, e2: { values: [0.05, 0.06, 0.08] } },
+        text: zt("m", ["Çiftçinin yük kaldırmak için kurduğu iki levyeli düzenek", "A farmer's two-lever rig for lifting loads", "Die Zwei-Hebel-Vorrichtung eines Landwirts zum Anheben von Lasten"], ["yükün bulunduğu nokta", "the point where the load sits", "die Stelle der Last"], ["Düzeneğin yüke uyguladığı kuvvet", "the force the rig exerts on the load", "die Kraft der Vorrichtung auf die Last"]) }),
+    ],
+  });
+
+
+  // ================= 3) tork-cikrik =================
+  // Tambur (yarıçap r) ve kol (R) aynı eksende; ip tamburdan sarkar, kolun ucuna F dik uygulanır. Ölçek: kol 100 px.
+  const cikFig = (mod, kind, w0, h0, u) => (v, f) => {
+    const s = f.svg(340, 196), ax = 172, ay = 56, kk = 100 / v.R, Rp = 100, rp = v.r * kk, xl = ax - rp, yl = 118, xe = ax + Rp;
+    s.add(f.ground(40, 310, 178), f.line(ax, ay, ax, 178), f.line(ax - 22, 178, ax + 22, 178));
+    s.add(f.makara(ax, ay, rp), f.line(ax, ay, xe, ay, "ln"), f.circle(xe, ay, 3.5));
+    s.add(f.arrow(xe, ay + 5, xe, ay + 44, "acc"), f.text(xe + 12, ay + 26, mod === "zor" ? "F = ?" : "F = " + f.n(v.F) + " N", { a: "start", cls: "b", halo: true }));
+    s.add(f.line(xl, ay, xl, yl), f.nesne(kind, xl - w0 / 2, yl, w0, h0, ""));
+    s.add(f.text(xl - w0 / 2 - 6, yl + h0 / 2, mod === "zor" ? "m = " + f.n(v.m) + " kg" : "m = ?", { a: "end", halo: true }));
+    s.add(f.line(ax, ay, ax - rp * 0.7, ay + rp * 0.7, "thin"), f.text(ax + 6, ay + rp + 14, "r = " + f.n(v.r) + " m", { a: "start", cls: "mut", halo: true }));
+    s.add(f.text(ax + (rp + Rp) / 2, ay - 12, "R = " + f.n(v.R) + " m", { cls: "mut", halo: true }));
+    if (mod === "zor") s.add(f.dimV(xl - 8, ay + 4, yl - 2, "ℓ = " + f.n(v.ell) + " m", true, true), f.text(xl - 14, yl - 16, f.n(v.lam) + " kg/m", { a: "end", cls: "mut", halo: true }));
+    return s;
+  };
+  const CO = "F * R / (10 * r)";
+  const cOrta = (o) => ({ vars: o.vars, where: [ex(CO, o.dec), CO + " >= " + o.mn, CO + " <= " + o.mx], unit: "kg", decimals: o.dec, figure: cikFig("orta", o.nes, o.w, o.h), text: o.text });
+  QB.add({
+    id: "fiz11-tork-cikrik-orta", subject: "fizik", topic: "tork", grade: 11, level: 2,
+    aile: "tork-cikrik", outcome: "FİZ.12.1.1",
+    answer: CO, unit: "kg", decimals: 0,
+    distractors: ["F * r / (10 * R)", "F * R / r", "F * R * r / 10", "F / 10"],
+    steps: X((w) => [
+      w("Çıkrık dengede: eksene göre kolun ucundaki kuvvetin torku, ipteki gerilmenin (= yükün ağırlığı) torkuna eşittir: F·R = m·g·r.", "The windlass is balanced: about the axis, the torque of the force at the end of the crank equals the torque of the rope tension (= weight of the load): F·R = m·g·r.", "Die Seilwinde ist im Gleichgewicht: Um die Achse ist das Drehmoment der Kraft am Kurbelende gleich dem der Seilkraft (= Gewichtskraft der Last): F·R = m·g·r."),
+      w("m = F·R / (g·r) = {F}·{R} / (10·{r}) = {=F*R/(10*r):2} kg.", "m = F·R / (g·r) = {F}·{R} / (10·{r}) = {=F*R/(10*r):2} kg.", "m = F·R / (g·r) = {F}·{R} / (10·{r}) = {=F*R/(10*r):2} kg."),
+    ]),
+    scenarios: [
+      cOrta({ dec: 0, mn: 8, mx: 40, nes: "bucket", w: 36, h: 30, vars: { R: { values: [0.3, 0.4, 0.5] }, r: { values: [0.1, 0.12, 0.15] }, F: { values: [20, 25, 30, 40, 45, 50, 60] } },
+        text: X((w) => w("Bir kuyu çıkrığının kolu {R} m, ipin sarıldığı tamburun yarıçapı {r} m'dir. Kolun ucuna dik olarak {F} N'luk kuvvet uygulanınca, ipin ucundaki su dolu kova sabit hızla yükseliyor. Kova ile suyun toplam kütlesi kaç kg'dır? (g = 10 m/s²; sürtünme ve ip kütlesi önemsizdir)",
+          "The crank of a well windlass is {R} m long and the drum on which the rope winds has a radius of {r} m. A force of {F} N applied perpendicular to the end of the crank raises the full bucket at the end of the rope at constant speed. What is the total mass of bucket and water, in kg? (g = 10 m/s²; friction and rope mass are negligible)",
+          "Die Kurbel einer Brunnenwinde ist {R} m lang, die Trommel, auf die sich das Seil wickelt, hat den Radius {r} m. Eine senkrecht am Kurbelende angreifende Kraft von {F} N hebt den vollen Eimer am Seilende mit konstanter Geschwindigkeit. Welche Gesamtmasse haben Eimer und Wasser, in kg? (g = 10 m/s²; Reibung und Seilmasse sind vernachlässigbar)")) }),
+      cOrta({ dec: 0, mn: 60, mx: 320, nes: "weight", w: 40, h: 36, vars: { R: { values: [0.8, 1, 1.2] }, r: { values: [0.2, 0.25, 0.3] }, F: { values: [150, 200, 250, 300, 400, 500] } },
+        text: X((w) => w("Bir teknenin demir çıkrığında kol {R} m, zincirin sarıldığı tamburun yarıçapı {r} m'dir. Kolun ucuna dik olarak {F} N'luk kuvvet uygulanınca demir ve sarkan zincir sabit hızla yükseliyor. Çıkrığın taşıdığı toplam kütle kaç kg'dır? (g = 10 m/s²; sürtünme önemsizdir)",
+          "On a boat's anchor windlass the crank is {R} m long and the drum on which the chain winds has a radius of {r} m. A force of {F} N applied perpendicular to the end of the crank raises the anchor and the hanging chain at constant speed. What total mass does the windlass carry, in kg? (g = 10 m/s²; friction is negligible)",
+          "Bei der Ankerwinde eines Bootes ist die Kurbel {R} m lang, die Trommel, auf die sich die Kette wickelt, hat den Radius {r} m. Eine senkrecht am Kurbelende angreifende Kraft von {F} N hebt Anker und hängende Kette mit konstanter Geschwindigkeit. Welche Gesamtmasse trägt die Winde, in kg? (g = 10 m/s²; Reibung ist vernachlässigbar)")) }),
+      cOrta({ dec: 0, mn: 20, mx: 80, nes: "basket", w: 36, h: 28, vars: { R: { values: [0.4, 0.5, 0.6] }, r: { values: [0.1, 0.12, 0.15] }, F: { values: [50, 60, 80, 100, 120, 150] } },
+        text: X((w) => w("Bir inşaatta harç taşıyan çıkrığın kolu {R} m, tambur yarıçapı {r} m'dir. İşçi kolun ucuna dik olarak {F} N'luk kuvvet uygulayınca harç dolu sepet sabit hızla yükseliyor. Sepet ve harcın toplam kütlesi kaç kg'dır? (g = 10 m/s²; sürtünme önemsizdir)",
+          "On a building site, the crank of a mortar hoist is {R} m long and its drum has a radius of {r} m. When the worker applies {F} N perpendicular to the end of the crank, the basket full of mortar rises at constant speed. What is the total mass of basket and mortar, in kg? (g = 10 m/s²; friction is negligible)",
+          "Auf einer Baustelle hat die Kurbel einer Mörtelwinde eine Länge von {R} m, ihre Trommel einen Radius von {r} m. Wirkt der Arbeiter mit {F} N senkrecht am Kurbelende, steigt der mit Mörtel gefüllte Korb mit konstanter Geschwindigkeit. Welche Gesamtmasse haben Korb und Mörtel, in kg? (g = 10 m/s²; Reibung ist vernachlässigbar)")) }),
+      cOrta({ dec: 0, mn: 40, mx: 160, nes: "bag", w: 40, h: 34, vars: { R: { values: [0.5, 0.6, 0.8] }, r: { values: [0.12, 0.15, 0.2] }, F: { values: [80, 100, 120, 150, 200, 250] } },
+        text: X((w) => w("Bir balıkçı teknesinin ağ çıkrığında kol {R} m, tambur yarıçapı {r} m'dir. Kolun ucuna dik olarak {F} N'luk kuvvet uygulanınca balık dolu ağ sabit hızla yükseliyor. Ağın ve balıkların toplam kütlesi kaç kg'dır? (g = 10 m/s²; sürtünme önemsizdir)",
+          "On a fishing boat's net winch the crank is {R} m long and the drum has a radius of {r} m. A force of {F} N applied perpendicular to the end of the crank raises the net full of fish at constant speed. What is the total mass of net and fish, in kg? (g = 10 m/s²; friction is negligible)",
+          "Bei der Netzwinde eines Fischerboots ist die Kurbel {R} m lang, die Trommel hat einen Radius von {r} m. Eine senkrecht am Kurbelende angreifende Kraft von {F} N hebt das mit Fisch gefüllte Netz mit konstanter Geschwindigkeit. Welche Gesamtmasse haben Netz und Fische, in kg? (g = 10 m/s²; Reibung ist vernachlässigbar)")) }),
+      cOrta({ dec: 0, mn: 30, mx: 120, nes: "crate", w: 36, h: 30, vars: { R: { values: [0.5, 0.6, 0.75] }, r: { values: [0.1, 0.12, 0.15] }, F: { values: [40, 50, 60, 80, 100, 120] } },
+        text: X((w) => w("Bir taş ocağında çıkrığın kolu {R} m, tambur yarıçapı {r} m'dir. Kolun ucuna dik olarak {F} N'luk kuvvet uygulanınca taş dolu kasa sabit hızla yükseliyor. Kasa ve taşların toplam kütlesi kaç kg'dır? (g = 10 m/s²; sürtünme önemsizdir)",
+          "In a quarry, the crank of a windlass is {R} m long and its drum has a radius of {r} m. A force of {F} N applied perpendicular to the end of the crank raises the crate full of stones at constant speed. What is the total mass of crate and stones, in kg? (g = 10 m/s²; friction is negligible)",
+          "In einem Steinbruch ist die Kurbel einer Winde {R} m lang, ihre Trommel hat einen Radius von {r} m. Eine senkrecht am Kurbelende angreifende Kraft von {F} N hebt die mit Steinen gefüllte Kiste mit konstanter Geschwindigkeit. Welche Gesamtmasse haben Kiste und Steine, in kg? (g = 10 m/s²; Reibung ist vernachlässigbar)")) }),
+    ],
+  });
+
+  // Zor: ağırlık = (yük + sarkan ip/zincir) · g, sonra tork dengesi
+  const CZ = "(m + lam * ell) * 10 * r / R";
+  const cZor = (o) => ({ vars: o.vars, where: [ex(CZ, o.dec), CZ + " >= " + o.mn, CZ + " <= " + o.mx], unit: "N", decimals: o.dec, figure: cikFig("zor", o.nes, o.w, o.h), text: o.text });
+  QB.add({
+    id: "fiz11-tork-cikrik-zor", subject: "fizik", topic: "tork", grade: 11, level: 3,
+    aile: "tork-cikrik", outcome: "FİZ.12.1.1",
+    answer: CZ, unit: "N", decimals: 0,
+    distractors: ["m * 10 * r / R", "(m + lam * ell) * 10 * R / r", "(m + lam * ell) * 10 / R", "(m + lam) * 10 * r / R"],
+    steps: X((w) => [
+      w("1. adım (asılı toplam ağırlık): sarkan ipin kütlesi λ·ℓ = {lam}·{ell} = {=lam*ell:2} kg olduğundan ipin ucundaki toplam kütle {=m+lam*ell:2} kg, ağırlığı W = {=(m+lam*ell)*10:1} N olur.", "Step 1 (total hanging weight): the hanging rope has a mass of λ·ℓ = {lam}·{ell} = {=lam*ell:2} kg, so the total mass hanging is {=m+lam*ell:2} kg and its weight is W = {=(m+lam*ell)*10:1} N.", "Schritt 1 (gesamte hängende Gewichtskraft): Das hängende Seil hat die Masse λ·ℓ = {lam}·{ell} = {=lam*ell:2} kg, die gesamte hängende Masse beträgt also {=m+lam*ell:2} kg, ihre Gewichtskraft W = {=(m+lam*ell)*10:1} N."),
+      w("2. adım (tork dengesi): F·R = W·r → F = W·r / R = {=(m+lam*ell)*10:1}·{r} / {R} = {=(m+lam*ell)*10*r/R:2} N.", "Step 2 (torque balance): F·R = W·r → F = W·r / R = {=(m+lam*ell)*10:1}·{r} / {R} = {=(m+lam*ell)*10*r/R:2} N.", "Schritt 2 (Drehmomentgleichgewicht): F·R = W·r → F = W·r / R = {=(m+lam*ell)*10:1}·{r} / {R} = {=(m+lam*ell)*10*r/R:2} N."),
+    ]),
+    scenarios: [
+      cZor({ dec: 1, mn: 20, mx: 120, nes: "bucket", w: 36, h: 30, vars: { m: { values: [12, 15, 18, 20] }, lam: { values: [0.2, 0.3, 0.4] }, ell: { values: [10, 12, 15, 20] }, R: { values: [0.4, 0.5] }, r: { values: [0.1, 0.125, 0.15] } },
+        text: X((w) => w("Derin bir kuyunun çıkrığında kol {R} m, tambur yarıçapı {r} m'dir. Su dolu kovanın (kova + su) kütlesi {m} kg olup {ell} m'lik ipin tamamı kuyuya sarkmaktadır; ipin kütlesi {lam} kg/m'dir. Kolun ucuna dik uygulanan ve kovayı sabit hızla yükselten kuvvet F kaç N'dur? (g = 10 m/s²; sürtünme önemsizdir)",
+          "The windlass of a deep well has a crank {R} m long and a drum of radius {r} m. The full bucket (bucket + water) has a mass of {m} kg and the whole {ell} m of rope hangs into the well; the rope has a mass of {lam} kg/m. What force F, applied perpendicular to the end of the crank, raises the bucket at constant speed? (g = 10 m/s²; friction is negligible)",
+          "Die Winde eines tiefen Brunnens hat eine {R} m lange Kurbel und eine Trommel mit dem Radius {r} m. Der volle Eimer (Eimer + Wasser) hat eine Masse von {m} kg, und die gesamten {ell} m Seil hängen in den Brunnen; das Seil hat eine Masse von {lam} kg/m. Welche senkrecht am Kurbelende angreifende Kraft F hebt den Eimer mit konstanter Geschwindigkeit? (g = 10 m/s²; Reibung ist vernachlässigbar)")) }),
+      cZor({ dec: 0, mn: 400, mx: 4000, nes: "weight", w: 40, h: 36, vars: { m: { values: [200, 300, 400] }, lam: { values: [10, 15, 20] }, ell: { values: [8, 10, 12, 15] }, R: { values: [0.8, 1, 1.2] }, r: { values: [0.2, 0.25, 0.3] } },
+        text: X((w) => w("Bir teknenin demir çıkrığında kol {R} m, zincir tamburunun yarıçapı {r} m'dir. {m} kg kütleli demir yerinden kalkarken denize {ell} m'lik zincir sarkmaktadır; zincirin kütlesi {lam} kg/m'dir. Kolun ucuna dik uygulanan ve demiri sabit hızla çeken kuvvet F kaç N'dur? (g = 10 m/s²; sürtünme ve suyun kaldırma kuvveti önemsizdir)",
+          "On a boat's anchor windlass the crank is {R} m long and the chain drum has a radius of {r} m. As the {m} kg anchor leaves the bottom, {ell} m of chain hangs into the sea; the chain has a mass of {lam} kg/m. What force F, applied perpendicular to the end of the crank, pulls the anchor up at constant speed? (g = 10 m/s²; friction and buoyancy are negligible)",
+          "Bei der Ankerwinde eines Bootes ist die Kurbel {R} m lang, die Kettentrommel hat den Radius {r} m. Wenn der {m} kg schwere Anker vom Grund abhebt, hängen {ell} m Kette ins Meer; die Kette hat eine Masse von {lam} kg/m. Welche senkrecht am Kurbelende angreifende Kraft F zieht den Anker mit konstanter Geschwindigkeit hoch? (g = 10 m/s²; Reibung und Auftrieb sind vernachlässigbar)")) }),
+      cZor({ dec: 1, mn: 30, mx: 250, nes: "basket", w: 36, h: 28, vars: { m: { values: [25, 30, 40, 50] }, lam: { values: [0.2, 0.3, 0.5] }, ell: { values: [6, 8, 10] }, R: { values: [0.4, 0.5, 0.6] }, r: { values: [0.1, 0.12, 0.15] } },
+        text: X((w) => w("Bir inşaatta harç çıkrığının kolu {R} m, tambur yarıçapı {r} m'dir. Harç dolu sepetin (sepet + harç) kütlesi {m} kg olup {ell} m'lik halatın tamamı sarkmaktadır; halatın kütlesi {lam} kg/m'dir. Sepeti sabit hızla yükselten ve kolun ucuna dik uygulanan kuvvet F kaç N'dur? (g = 10 m/s²; sürtünme önemsizdir)",
+          "The crank of a mortar hoist on a building site is {R} m long and its drum has a radius of {r} m. The basket full of mortar (basket + mortar) has a mass of {m} kg and the whole {ell} m of rope hangs down; the rope has a mass of {lam} kg/m. What force F, applied perpendicular to the end of the crank, raises the basket at constant speed? (g = 10 m/s²; friction is negligible)",
+          "Die Kurbel einer Mörtelwinde auf einer Baustelle ist {R} m lang, ihre Trommel hat den Radius {r} m. Der mit Mörtel gefüllte Korb (Korb + Mörtel) hat eine Masse von {m} kg, und das gesamte {ell} m lange Seil hängt herab; das Seil hat eine Masse von {lam} kg/m. Welche senkrecht am Kurbelende angreifende Kraft F hebt den Korb mit konstanter Geschwindigkeit? (g = 10 m/s²; Reibung ist vernachlässigbar)")) }),
+      cZor({ dec: 0, mn: 100, mx: 1200, nes: "bag", w: 40, h: 34, vars: { m: { values: [60, 80, 100, 120] }, lam: { values: [0.4, 0.5, 0.6] }, ell: { values: [10, 15, 20, 25] }, R: { values: [0.5, 0.6, 0.8] }, r: { values: [0.12, 0.15, 0.2] } },
+        text: X((w) => w("Bir balıkçı teknesinin ağ çıkrığında kol {R} m, tambur yarıçapı {r} m'dir. Balık dolu ağın kütlesi {m} kg olup {ell} m'lik halat sarkmaktadır; halatın kütlesi {lam} kg/m'dir. Ağı sabit hızla çeken ve kolun ucuna dik uygulanan kuvvet F kaç N'dur? (g = 10 m/s²; sürtünme ve suyun kaldırma kuvveti önemsizdir)",
+          "On a fishing boat's net winch the crank is {R} m long and the drum has a radius of {r} m. The net full of fish has a mass of {m} kg and {ell} m of rope hangs down; the rope has a mass of {lam} kg/m. What force F, applied perpendicular to the end of the crank, hauls the net at constant speed? (g = 10 m/s²; friction and buoyancy are negligible)",
+          "Bei der Netzwinde eines Fischerboots ist die Kurbel {R} m lang, die Trommel hat den Radius {r} m. Das mit Fisch gefüllte Netz hat eine Masse von {m} kg, und {ell} m Seil hängen herab; das Seil hat eine Masse von {lam} kg/m. Welche senkrecht am Kurbelende angreifende Kraft F holt das Netz mit konstanter Geschwindigkeit ein? (g = 10 m/s²; Reibung und Auftrieb sind vernachlässigbar)")) }),
+      cZor({ dec: 1, mn: 60, mx: 600, nes: "crate", w: 36, h: 30, vars: { m: { values: [50, 60, 80, 100] }, lam: { values: [0.4, 0.5, 0.8] }, ell: { values: [5, 6, 8, 10] }, R: { values: [0.5, 0.6, 0.75] }, r: { values: [0.1, 0.12, 0.15] } },
+        text: X((w) => w("Bir taş ocağında çıkrığın kolu {R} m, tambur yarıçapı {r} m'dir. Taş dolu kasanın (kasa + taş) kütlesi {m} kg olup {ell} m'lik halat sarkmaktadır; halatın kütlesi {lam} kg/m'dir. Kasayı sabit hızla yükselten ve kolun ucuna dik uygulanan kuvvet F kaç N'dur? (g = 10 m/s²; sürtünme önemsizdir)",
+          "In a quarry, the crank of a windlass is {R} m long and its drum has a radius of {r} m. The crate full of stones (crate + stones) has a mass of {m} kg and {ell} m of rope hangs down; the rope has a mass of {lam} kg/m. What force F, applied perpendicular to the end of the crank, raises the crate at constant speed? (g = 10 m/s²; friction is negligible)",
+          "In einem Steinbruch ist die Kurbel einer Winde {R} m lang, ihre Trommel hat den Radius {r} m. Die mit Steinen gefüllte Kiste (Kiste + Steine) hat eine Masse von {m} kg, und {ell} m Seil hängen herab; das Seil hat eine Masse von {lam} kg/m. Welche senkrecht am Kurbelende angreifende Kraft F hebt die Kiste mit konstanter Geschwindigkeit? (g = 10 m/s²; Reibung ist vernachlässigbar)")) }),
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

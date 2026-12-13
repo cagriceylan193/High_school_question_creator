@@ -16,4 +16,25 @@ S["fiz11-tork-tasma-tahta-zor"] = (s) => {
   return kok((y) => s.m1 * g * (0 - s.a) + s.M * g * (s.L / 2 - s.a) + s.m2 * g * y, 0, s.L) ;
 };
 
+// Kaldıraç: dayanak x = 0; her kurguda kuvvetlerin konumu dayanaktan işaretli verilir (+ saat yönü etkisi), net tork = 0 kökü R'dir.
+const KTIP = [1, 2, 3, 1, 3];
+S["fiz11-tork-kaldirac-turu-orta"] = (s) => {
+  const tip = KTIP[s.kurgu - 1];
+  // [F'nin dayanaktan uzaklığı, R'nin dayanaktan uzaklığı]; F bir yanı döndürür, R ters yanı (ceviz/boncuk/balık direnci)
+  const xF = tip === 1 ? s.l - s.a : tip === 2 ? s.l : s.a;
+  const xR = tip === 1 ? s.a : tip === 2 ? s.a : s.l;
+  return kok((R) => s.F * xF - R * xR, 0, 1e6);
+};
+// iki kaldıraç: önce P, sonra R aranır
+S["fiz11-tork-kaldirac-zinciri-zor"] = (s) => {
+  const P = kok((p) => s.F * s.d1 - p * s.e1, 0, 1e7);
+  return kok((R) => P * s.d2 - R * s.e2, 0, 1e8);
+};
+// çıkrık: tambur yarıçapı r, kol R; F·R = W·r
+S["fiz11-tork-cikrik-orta"] = (s) => kok((m) => s.F * s.R - m * g * s.r, 0, 1e6);
+S["fiz11-tork-cikrik-zor"] = (s) => {
+  const W = (s.m + s.lam * s.ell) * g; // kova + sarkan ip
+  return kok((F) => F * s.R - W * s.r, 0, 1e7);
+};
+
 module.exports = S;
