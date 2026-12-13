@@ -90,5 +90,34 @@ S["fiz10-optik-mercek-guc-diyoptri-kolay"] = (s) => {
   if (k === 4) return 1 / (s.f1 / 100) + 1 / (s.f2 / 100);  // D
   return (1 / s.P) * 100;                                   // cm (büyüklük)
 };
+// ---- bilim ----
+const ort = (...a) => a.reduce((t, x) => t + x, 0) / a.length;
+
+S["fiz9-bilim-olcum-ortalama-ozkutle-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const m = ort(s.m1, s.m2, s.m3), V = Math.pow(s.a, 3); return m / V; }                       // g/cm³
+  if (k === 2) { const M = ort(s.M1, s.M2, s.M3); return (M - s.mk) / s.V; }                                 // g/cm³
+  if (k === 3) return 100 / ort(s.t1, s.t2, s.t3);                                                           // m/s
+  if (k === 4) return ort(s.t1, s.t2, s.t3) / 20;                                                            // s
+  const r = ort(s.d1, s.d2, s.d3) / 2 / 10; return 3 * r * r * s.h;                                          // cm³ (mm → cm)
+};
+
+S["fiz9-bilim-birim-zinciri-hiz-sure-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const ms = (s.v * 1000) / 3600; return s.x / ms; }                         // s
+  if (k === 2) { const m3h = ((s.Q / 1000) * 60); return s.V / m3h; }                        // saat
+  if (k === 3) { const kgm3 = s.d * 1000; return (kgm3 * s.V) / 1000; }                      // ton
+  if (k === 4) return (s.P / 1000) * (s.t / 60);                                             // kWh
+  return ((s.n * s.s) / 1000) * 60;                                                          // L/saat
+};
+
+S["fiz9-bilim-olcek-buyutme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const km = (s.d * s.N) / 100000; return (km / s.v) * 60; }                  // dk
+  if (k === 2) { const gercekMm = s.L / s.M; return 1 / gercekMm; }                          // hücre
+  if (k === 3) { const bir = s.t / 200; return 1000 / bir; }                                 // yaprak
+  if (k === 4) { const a = (s.a * s.K) / 100, b = (s.b * s.K) / 100; return a * b; }         // m²
+  const olcek = s.D / (12800 * 1e5), modelCm = 150e6 * 1e5 * olcek; return modelCm / 100;    // m
+};
 
 module.exports = S;
