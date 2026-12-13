@@ -186,7 +186,7 @@
         s.add(f.rect(xO - 8, 98, xL - xO + 14, 92, "obj"), f.rect(xO - 10, 86, xL - xO + 18, 12, "obj", 2),
           f.rect(xO - 4, yb - 4, xr - xO + 8, 8, "obj", 3), f.polyline([[xL, yb + 4], [xL + 6, 100], [xL - 2, 101]], "ln thick"), f.dot(xO, yb + 5, 2.5), O_ET(f, xO - 12, yb - 8, "end"),
           f.arrow(xL + 14, 100, xL + 14, 136, "acc", 8), f.text(xL + 20, 130, "R = " + f.n(v.R) + " N", { a: "start", cls: "b", halo: true }),
-          f.arrow(xr, yb - 6, xr, yb - 42, "acc", 8), f.text(xr - 8, yb - 32, "F = ?", { a: "end", cls: "b", halo: true }),
+          f.arrow(xr, yb - 6, xr, yb - 42, "acc", 8), f.text(xr - 8, yb - 16, "F = ?", { a: "end", cls: "b", halo: true }),
           f.dashed(xO, yb - 6, xO, 20), f.dashed(xL, yb - 6, xL, 46),
           f.dimH(xO, xL, 46, ""), f.text(xL + 8, 46, "d_1 = " + f.n(v.d1) + " cm", { a: "start", cls: "mut", halo: true }), f.dimH(xO, xr, 20, "L = " + f.n(v.L) + " cm", false, true));
         return s;
@@ -356,7 +356,7 @@
         const s = f.svg(340, 250), k = 50, cx = 195, cy = 128, Rk = v.R * k, rk = v.r * k, c = 0.71;
         s.add(f.circle(cx, cy, Rk), f.circle(cx, cy, rk, "thin"), f.dot(cx, cy, 3), O_ET(f, cx + 10, cy + 12, "start"),
           f.line(cx, cy, cx - Rk * c, cy + Rk * c, "thin"), f.text(cx - Rk * c - 6, cy + Rk * c + 8, "R = " + f.n(v.R) + " m", { a: "end", halo: true }),
-          f.line(cx, cy, cx - rk * c, cy - rk * c, "thin"), f.text(cx - rk * c - 6, cy - rk * c - 6, "r = " + f.n(v.r) + " m", { a: "end", halo: true }),
+          f.line(cx, cy, cx - rk * c, cy - rk * c, "thin"), f.text(cx - rk * c - 10, cy - rk * c - 12, "r = " + f.n(v.r) + " m", { a: "end", halo: true }),
           f.arrow(cx, cy - Rk, cx - 60, cy - Rk, "acc", 8), f.text(cx - 30, cy - Rk - 14, "F_1 = " + f.n(v.F1) + " N", { cls: "b", halo: true }),
           f.arrow(cx + rk, cy, cx + rk, cy + 52, "acc", 8), f.text(cx + rk + 7, cy + 44, "F_2 = " + f.n(v.F2) + " N", { a: "start", cls: "b", halo: true }),
           f.arrow(cx - Rk, cy, cx - Rk - 42, cy, "acc", 8), f.text(cx - Rk - 6, cy + 16, "F_3 = " + f.n(v.F3) + " N", { a: "end", cls: "b", halo: true }),
