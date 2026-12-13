@@ -12,12 +12,13 @@
   // vekFig: fiziksel koordinatlarda (x doğu/sağ, y kuzey/yukarı) verilen vektörleri ölçekli çizer; çizim çerçeveye sığdırılır.
   //   o: {vek: [{x0, y0, dx, dy, et, yan (±1: etiket okun ortasında, hangi yanında), ustte (etiket ucun üstünde), cls (ok sınıfı; "ln": istenen vektör, ince); ikisi de yoksa etiket ucun ötesinde}], ref: [[x0, y0, x1, y1]] (kesikli doğrultu),
   //       yay: [{x, y, a0, a1, et}] (açı yayı; derece, saat yönünün tersi), nokta: [{x, y, et, a}] (adlı nokta),
-  //       pusula (true: sol üstte kuzey oku), ust (sağ üstte not), zeminY (fiziksel y: altta kıyı/zemin çizgisi), W, H}
+  //       kesik: [{x0, y0, x1, y1, et, yan}] (adlı kesikli parça), olcu: [{x0, x1, y, et}] (yatay ölçü), pusula (true: sol üstte kuzey oku), ust (sağ üstte not), zeminY (fiziksel y: altta kıyı/zemin çizgisi), W, H}
   function vekFig(f, o) {
     const W = o.W || 340, H = o.H || 210, padX = 70, padY = 26, top = o.pusula || o.ust ? 30 : 0;
     const P = [];
     o.vek.forEach((q) => P.push([q.x0, q.y0], [q.x0 + q.dx, q.y0 + q.dy]));
     (o.ref || []).forEach((q) => P.push([q[0], q[1]], [q[2], q[3]]));
+    (o.kesik || []).forEach((q) => P.push([q.x0, q.y0], [q.x1, q.y1]));
     if (o.zeminY !== undefined) P.push([P[0][0], o.zeminY]);
     const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -27,6 +28,11 @@
     const s = f.svg(W, H);
     if (o.zeminY !== undefined) s.add(f.ground(16, W - 16, Yp(o.zeminY)));
     (o.ref || []).forEach((q) => s.add(f.dashed(Xp(q[0]), Yp(q[1]), Xp(q[2]), Yp(q[3]))));
+    (o.kesik || []).forEach((q) => { // adlı kesikli doğru parçası (ör. iki cisim arası uzaklık); etiket ortada, yan tarafta
+      const sx = Xp(q.x0), sy = Yp(q.y0), ex = Xp(q.x1), ey = Yp(q.y1), L = Math.hypot(ex - sx, ey - sy) || 1, nx = ((ey - sy) / L) * (q.yan || 1), ny = (-(ex - sx) / L) * (q.yan || 1);
+      s.add(f.dashed(sx, sy, ex, ey), f.text((sx + ex) / 2 + nx * 12, (sy + ey) / 2 + ny * 12, q.et, { a: nx > 0.35 ? "start" : nx < -0.35 ? "end" : "middle", halo: true }));
+    });
+    (o.olcu || []).forEach((q) => s.add(f.dimH(Xp(q.x0), Xp(q.x1), Yp(q.y) + 18, q.et, true, true))); // yatay ölçü (altında)
     (o.yay || []).forEach((y) => {
       const cx = Xp(y.x), cy = Yp(y.y), p = [];
       const kisa = Math.min(...o.vek.filter((q) => q.x0 === y.x && q.y0 === y.y).map((q) => Math.hypot(q.dx, q.dy) * k), 999), r = Math.max(12, Math.min(y.r || 26, 0.7 * kisa));
@@ -275,72 +281,116 @@
     ],
   });
 
-  // ---------- ISKELET fiz11-vektor-iki-hareketli-uzaklik-zor (tools/iskelet.js, 2026-12-13): TODO'ları doldur; TODO kaldıkça check.js hata verir ----------
-  { // blok kapsamı: ortak yardımcılar (questions/_ortak.js) bu bloğa özel adlarla alınır
-    const { X } = QB.ORTAK;
-    QB.add({
-      id: "fiz11-vektor-iki-hareketli-uzaklik-zor", subject: "fizik", topic: "vektor", grade: 11, level: 3,
-      aile: "vektor-iki-hareketli-uzaklik",
-      unit: "TODO", // TODO: birim ("" birimsiz); gerekirse decimals: N
-      scenarios: [
-        { // k1 TODO: durum/düzenek 1 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 1 sorusu (tr)", "TODO scenario 1 question (en)", "TODO Szenario 1 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 1 adım 1 (tr)", "TODO scenario 1 step 1 (en)", "TODO Szenario 1 Schritt 1 (de)"),
-            w("TODO kurgu 1 adım 2 (tr)", "TODO scenario 1 step 2 (en)", "TODO Szenario 1 Schritt 2 (de)"),
-          ]),
+  // ================= 3) vektor-iki-hareketli-uzaklik (11 zor): iki hareketlinin yer değiştirmeleri (1. adım) → aralarındaki uzaklık = fark vektörünün büyüklüğü (2. adım) =================
+  const uzSteps = (tr1, en1, de1, tr2, en2, de2) => X((w) => [w("1. adım (yer değiştirmeler): " + tr1, "Step 1 (displacements): " + en1, "Schritt 1 (Verschiebungen): " + de1), w("2. adım (uzaklık): " + tr2, "Step 2 (distance): " + en2, "Schritt 2 (Abstand): " + de2)]);
+  QB.add({
+    id: "fiz11-vektor-iki-hareketli-uzaklik-zor", subject: "fizik", topic: "vektor", grade: 11, level: 3,
+    aile: "vektor-iki-hareketli-uzaklik", outcome: "FİZ.9.2.4",
+    unit: "km", decimals: 0,
+    scenarios: [
+      { // k1 aynı limandan aynı anda: biri doğuya, biri kuzeye
+        vars: { i: { values: [0, 1, 2, 3, 4, 5, 6] }, vA: "pick(i + 1, 24, 32, 36, 20, 12, 40, 30)", vB: "pick(i + 1, 18, 24, 15, 21, 16, 9, 16)", t: { values: [1.5, 2, 3] } },
+        answer: "t * sqrt(vA ^ 2 + vB ^ 2)", unit: "km", decimals: 0,
+        distractors: ["t * (vA + vB)", "t * abs(vA - vB)", "sqrt(vA ^ 2 + vB ^ 2)", "t * max(vA, vB)"],
+        figure: (v, f) => vekFig(f, {
+          vek: [{ x0: 0, y0: 0, dx: v.vA, dy: 0, et: "A: " + f.n(v.vA) + " km/h", yan: -1 }, { x0: 0, y0: 0, dx: 0, dy: v.vB, et: "B: " + f.n(v.vB) + " km/h" }],
+          nokta: [{ x: 0, y: 0, et: FC(f, "liman", "harbour", "Hafen"), dx: -8, dy: 0, a: "end" }], pusula: true, ust: KUS(f),
+        }),
+        text: X((w) => w("A ve B gemileri aynı anda aynı limandan ayrılıyor. A gemisi doğuya doğru {vA} km/h, B gemisi kuzeye doğru {vB} km/h sabit hızla gidiyor. Limandan ayrıldıktan {t} saat sonra iki gemi arasındaki uzaklık kaç km olur?",
+          "Ships A and B leave the same harbour at the same time. Ship A sails east at a constant {vA} km/h, ship B sails north at a constant {vB} km/h. How far apart are the two ships {t} hours after leaving the harbour, in km?",
+          "Die Schiffe A und B verlassen gleichzeitig denselben Hafen. Schiff A fährt mit konstant {vA} km/h nach Osten, Schiff B mit konstant {vB} km/h nach Norden. Wie weit sind die beiden Schiffe {t} Stunden nach dem Auslaufen voneinander entfernt, in km?")),
+        steps: uzSteps("A doğuya {vA}·{t} = {=vA*t:1} km, B kuzeye {vB}·{t} = {=vB*t:1} km yer değiştirir. Gemiler arasındaki konum vektörü d = d<sub>B</sub> − d<sub>A</sub>; iki yer değiştirme birbirine diktir.",
+          "A is displaced {vA}·{t} = {=vA*t:1} km east, B {vB}·{t} = {=vB*t:1} km north. The vector from A to B is d = d<sub>B</sub> − d<sub>A</sub>; the two displacements are perpendicular.",
+          "A wird um {vA}·{t} = {=vA*t:1} km nach Osten, B um {vB}·{t} = {=vB*t:1} km nach Norden verschoben. Der Vektor von A nach B ist d = d<sub>B</sub> − d<sub>A</sub>; die beiden Verschiebungen stehen senkrecht aufeinander.",
+          "|d| = √({=vA*t:1}² + {=vB*t:1}²) = {=t*sqrt(vA^2+vB^2):1} km. Uzaklık, sürat farkı ya da toplamıyla değil, fark vektörünün büyüklüğüyle bulunur.",
+          "|d| = √({=vA*t:1}² + {=vB*t:1}²) = {=t*sqrt(vA^2+vB^2):1} km. The distance is found from the magnitude of the difference vector, not from the difference or the sum of the speeds.",
+          "|d| = √({=vA*t:1}² + {=vB*t:1}²) = {=t*sqrt(vA^2+vB^2):1} km. Der Abstand ergibt sich aus dem Betrag des Differenzvektors, nicht aus Differenz oder Summe der Geschwindigkeiten."),
+      },
+      { // k2 kavşak: A batıdan kavşağa yaklaşıyor (başlangıçta d0 uzakta), B kavşaktan kuzeye çıkıyor
+        vars: { i: { values: [0, 1, 2, 3, 4, 5, 6, 7] }, d0: "pick(i + 1, 100, 100, 80, 100, 100, 80, 60, 100)", vA: "pick(i + 1, 20, 16, 16, 15, 20, 25, 20, 12)", vB: "pick(i + 1, 12, 12, 8, 12, 10, 12, 15, 16)", t: "pick(i + 1, 4, 4, 8, 5, 3, 5, 5, 3)" },
+        answer: "sqrt((d0 - vA * t) ^ 2 + (vB * t) ^ 2)", unit: "m", decimals: 0,
+        distractors: ["t * sqrt(vA ^ 2 + vB ^ 2)", "sqrt(d0 ^ 2 + (vB * t) ^ 2)", "abs(d0 - vA * t) + vB * t", "sqrt((d0 + vA * t) ^ 2 + (vB * t) ^ 2)"],
+        figure: (v, f) => {
+          const L = (0.45 * v.d0) / Math.max(v.vA, v.vB);
+          return vekFig(f, {
+            vek: [{ x0: -v.d0, y0: 0, dx: v.vA * L, dy: 0, et: f.n(v.vA) + " m/s", ustte: true }, { x0: 0, y0: 0, dx: 0, dy: v.vB * L, et: f.n(v.vB) + " m/s", yan: -1 }],
+            ref: [[-1.15 * v.d0, 0, 0.3 * v.d0, 0], [0, -0.3 * v.d0, 0, 0.6 * v.d0]], olcu: [{ x0: -v.d0, x1: 0, y: 0, et: f.n(v.d0) + " m" }],
+            nokta: [{ x: -v.d0, y: 0, et: "A", dx: 0, dy: -12 }, { x: 0, y: 0, et: "B", dx: 10, dy: -10, a: "start" }], pusula: true, ust: KUS(f),
+          });
         },
-        { // k2 TODO: durum/düzenek 2 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 2 sorusu (tr)", "TODO scenario 2 question (en)", "TODO Szenario 2 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 2 adım 1 (tr)", "TODO scenario 2 step 1 (en)", "TODO Szenario 2 Schritt 1 (de)"),
-            w("TODO kurgu 2 adım 2 (tr)", "TODO scenario 2 step 2 (en)", "TODO Szenario 2 Schritt 2 (de)"),
-          ]),
+        text: X((w) => w("Batıdan doğuya giden A otomobili, bir kavşağa {d0} m uzaklıkta iken B otomobili kavşaktan kuzeye doğru hareket etmeye başlıyor. A, {vA} m/s; B, {vB} m/s sabit süratle düz yollarda gidiyor. Bu andan {t} s sonra iki otomobil arasındaki uzaklık kaç m olur? (Otomobiller nokta cisim kabul edilir.)",
+          "Car A, travelling from west to east, is {d0} m from a junction when car B starts moving north from the junction. A moves at a constant {vA} m/s and B at a constant {vB} m/s on straight roads. How far apart are the two cars {t} s later, in m? (Treat the cars as point objects.)",
+          "Das Auto A, das von Westen nach Osten fährt, ist {d0} m von einer Kreuzung entfernt, als Auto B an der Kreuzung losfährt, nach Norden. A fährt mit konstant {vA} m/s, B mit konstant {vB} m/s auf geraden Straßen. Wie weit sind die beiden Autos {t} s später voneinander entfernt, in m? (Die Autos gelten als Punktkörper.)")),
+        steps: uzSteps("Kavşak başlangıç noktası olsun (doğu ve kuzey +). A'nın konumu: −{d0} + {vA}·{t} = {=vA*t-d0:1} m (doğu ekseninde); B'nin konumu: {vB}·{t} = {=vB*t:1} m (kuzey ekseninde).",
+          "Take the junction as the origin (east and north positive). Position of A: −{d0} + {vA}·{t} = {=vA*t-d0:1} m (on the east axis); position of B: {vB}·{t} = {=vB*t:1} m (on the north axis).",
+          "Die Kreuzung sei der Ursprung (Osten und Norden positiv). Ort von A: −{d0} + {vA}·{t} = {=vA*t-d0:1} m (auf der Ostachse); Ort von B: {vB}·{t} = {=vB*t:1} m (auf der Nordachse).",
+          "A'dan B'ye vektörün bileşenleri {=d0-vA*t:1} m ve {=vB*t:1} m: d = √({=d0-vA*t:1}² + {=vB*t:1}²) = {=sqrt((d0-vA*t)^2+(vB*t)^2):1} m. A'nın başlangıç uzaklığı hesaba katılmalıdır.",
+          "The vector from A to B has components {=d0-vA*t:1} m and {=vB*t:1} m: d = √({=d0-vA*t:1}² + {=vB*t:1}²) = {=sqrt((d0-vA*t)^2+(vB*t)^2):1} m. A's initial distance must be taken into account.",
+          "Der Vektor von A nach B hat die Komponenten {=d0-vA*t:1} m und {=vB*t:1} m: d = √({=d0-vA*t:1}² + {=vB*t:1}²) = {=sqrt((d0-vA*t)^2+(vB*t)^2):1} m. Der Anfangsabstand von A muss berücksichtigt werden."),
+      },
+      { // k3 iki uçak aynı havalimanından, B gecikmeli kalkıyor: A doğuya, B güneye
+        vars: { i: { values: [0, 1, 2, 3, 4, 5, 6, 7] }, vA: "pick(i + 1, 600, 400, 500, 800, 750, 600, 750, 400)", vB: "pick(i + 1, 500, 450, 750, 500, 600, 900, 800, 600)", T: "pick(i + 1, 2, 3, 2, 1.5, 1.5, 1, 1, 2)", dt: "pick(i + 1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 1)" },
+        answer: "sqrt((vA * T) ^ 2 + (vB * (T - dt)) ^ 2)", unit: "km", decimals: 0,
+        distractors: ["T * sqrt(vA ^ 2 + vB ^ 2)", "vA * T + vB * (T - dt)", "sqrt((vA * (T - dt)) ^ 2 + (vB * T) ^ 2)", "(T - dt) * sqrt(vA ^ 2 + vB ^ 2)"],
+        figure: (v, f) => vekFig(f, {
+          vek: [{ x0: 0, y0: 0, dx: v.vA, dy: 0, et: "A: " + f.n(v.vA) + " km/h", yan: 1 }, { x0: 0, y0: 0, dx: 0, dy: -v.vB, et: "B: " + f.n(v.vB) + " km/h" }],
+          nokta: [{ x: 0, y: 0, et: FC(f, "havalimanı", "airport", "Flughafen"), dx: -8, dy: 0, a: "end" }], pusula: true, ust: KUS(f),
+        }),
+        text: X((w) => w("A uçağı bir havalimanından kalkıp doğuya doğru {vA} km/h sabit hızla uçuyor. B uçağı aynı havalimanından A'dan {dt} saat sonra kalkıp güneye doğru {vB} km/h sabit hızla uçuyor. A'nın kalkışından {T} saat sonra iki uçak arasındaki yatay uzaklık kaç km olur? (Kalkış ve tırmanma süreleri önemsizdir.)",
+          "Plane A takes off from an airport and flies east at a constant {vA} km/h. Plane B takes off from the same airport {dt} hours after A and flies south at a constant {vB} km/h. What is the horizontal distance between the two planes {T} hours after A took off, in km? (Take-off and climb times are negligible.)",
+          "Flugzeug A startet von einem Flughafen und fliegt mit konstant {vA} km/h nach Osten. Flugzeug B startet {dt} Stunden nach A vom selben Flughafen und fliegt mit konstant {vB} km/h nach Süden. Wie groß ist der waagerechte Abstand der beiden Flugzeuge {T} Stunden nach dem Start von A, in km? (Start- und Steigzeiten sind vernachlässigbar.)")),
+        steps: uzSteps("A {T} saat uçar: doğuya {vA}·{T} = {=vA*T:1} km. B yalnız {T} − {dt} = {=T-dt:1} saat uçar: güneye {vB}·{=T-dt:1} = {=vB*(T-dt):1} km.",
+          "A flies for {T} h: {vA}·{T} = {=vA*T:1} km east. B flies for only {T} − {dt} = {=T-dt:1} h: {vB}·{=T-dt:1} = {=vB*(T-dt):1} km south.",
+          "A fliegt {T} h: {vA}·{T} = {=vA*T:1} km nach Osten. B fliegt nur {T} − {dt} = {=T-dt:1} h: {vB}·{=T-dt:1} = {=vB*(T-dt):1} km nach Süden.",
+          "Yer değiştirmeler dik olduğundan d = √({=vA*T:1}² + {=vB*(T-dt):1}²) = {=sqrt((vA*T)^2+(vB*(T-dt))^2):1} km.",
+          "The displacements are perpendicular, so d = √({=vA*T:1}² + {=vB*(T-dt):1}²) = {=sqrt((vA*T)^2+(vB*(T-dt))^2):1} km.",
+          "Die Verschiebungen stehen senkrecht aufeinander, also d = √({=vA*T:1}² + {=vB*(T-dt):1}²) = {=sqrt((vA*T)^2+(vB*(T-dt))^2):1} km."),
+      },
+      { // k4 iki bisikletli aynı noktadan, yolları arasında 120°
+        vars: { i: { values: [0, 1, 2, 3, 4] }, a: "pick(i + 1, 15, 14, 10, 21, 25)", b: "pick(i + 1, 25, 16, 6, 24, 15)", t: { values: [0.5, 1, 1.5, 2] } },
+        where: ["t * a <= 40", "t * b <= 40"],
+        answer: "t * sqrt(a ^ 2 + b ^ 2 + a * b)", unit: "km", decimals: 0,
+        distractors: ["t * (a + b)", "t * sqrt(a ^ 2 + b ^ 2)", "t * sqrt(a ^ 2 + b ^ 2 - a * b)", "t * abs(a - b)"],
+        figure: (v, f) => vekFig(f, {
+          vek: [{ x0: 0, y0: 0, dx: v.a, dy: 0, et: "A: " + f.n(v.a) + " km/h", yan: -1 }, { x0: 0, y0: 0, dx: -0.5 * v.b, dy: (Math.sqrt(3) / 2) * v.b, et: "B: " + f.n(v.b) + " km/h" }],
+          yay: [{ x: 0, y: 0, a0: 0, a1: 120, et: "120°", r: 24 }],
+          nokta: [{ x: 0, y: 0, et: FC(f, "çıkış", "start", "Start"), dy: 14 }], ust: KUS(f),
+        }),
+        text: X((w) => w("İki bisikletli, düz bir arazide aynı noktadan aynı anda ayrılıp aralarında 120° açı bulunan iki düz yol boyunca gidiyor. A bisikletlisinin sabit sürati {a} km/h, B'ninki {b} km/h'tir. {t} saat sonra iki bisikletli arasındaki uzaklık kaç km olur? (cos 120° = −{=0.5})",
+          "Two cyclists leave the same point at the same time on flat land and ride along two straight roads with an angle of 120° between them. Cyclist A rides at a constant {a} km/h, cyclist B at {b} km/h. How far apart are the two cyclists after {t} hours, in km? (cos 120° = −{=0.5})",
+          "Zwei Radfahrer starten gleichzeitig am selben Punkt in ebenem Gelände und fahren auf zwei geraden Wegen, die einen Winkel von 120° einschließen. A fährt mit konstant {a} km/h, B mit {b} km/h. Wie weit sind die beiden nach {t} Stunden voneinander entfernt, in km? (cos 120° = −{=0.5})")),
+        steps: uzSteps("A {a}·{t} = {=a*t:1} km, B {b}·{t} = {=b*t:1} km yol alır; iki yer değiştirme vektörü arasındaki açı 120°'dir.",
+          "A covers {a}·{t} = {=a*t:1} km and B {b}·{t} = {=b*t:1} km; the angle between the two displacement vectors is 120°.",
+          "A legt {a}·{t} = {=a*t:1} km und B {b}·{t} = {=b*t:1} km zurück; die beiden Verschiebungsvektoren schließen 120° ein.",
+          "Fark vektörü için kosinüs teoremi: d² = {=a*t:1}² + {=b*t:1}² − 2·{=a*t:1}·{=b*t:1}·cos 120° = {=(a*t)^2+(b*t)^2+a*b*t*t:1} → d = {=t*sqrt(a^2+b^2+a*b):1} km.",
+          "Law of cosines for the difference vector: d² = {=a*t:1}² + {=b*t:1}² − 2·{=a*t:1}·{=b*t:1}·cos 120° = {=(a*t)^2+(b*t)^2+a*b*t*t:1} → d = {=t*sqrt(a^2+b^2+a*b):1} km.",
+          "Kosinussatz für den Differenzvektor: d² = {=a*t:1}² + {=b*t:1}² − 2·{=a*t:1}·{=b*t:1}·cos 120° = {=(a*t)^2+(b*t)^2+a*b*t*t:1} → d = {=t*sqrt(a^2+b^2+a*b):1} km."),
+      },
+      { // k5 ters soru (yandan görünüş): robot yerde yatay, dron düşey yükseliyor; uzaklık biliniyor → dronun sürati
+        vars: { i: { values: [0, 1, 2, 3, 4, 5] }, vR: "pick(i + 1, 3, 4, 6, 4, 3, 1.5)", t: "pick(i + 1, 10, 5, 5, 10, 8, 10)", D: "pick(i + 1, 50, 25, 50, 50, 40, 25)" },
+        answer: "sqrt(D ^ 2 - (vR * t) ^ 2) / t", unit: "m/s", decimals: 1,
+        distractors: ["D / t", "D / t - vR", "sqrt(D ^ 2 + (vR * t) ^ 2) / t", "(D - vR * t) / t"],
+        figure: (v, f) => {
+          const h = Math.sqrt(v.D * v.D - Math.pow(v.vR * v.t, 2));
+          return vekFig(f, {
+            vek: [{ x0: 0, y0: 0, dx: v.vR * v.t, dy: 0, et: f.n(v.vR) + " m/s", yan: 1 }, { x0: 0, y0: 0, dx: 0, dy: h, et: "v = ?", yan: 1 }],
+            kesik: [{ x0: v.vR * v.t, y0: 0, x1: 0, y1: h, et: "D = " + f.n(v.D) + " m", yan: -1 }], zeminY: -0.08 * v.D,
+            nokta: [{ x: v.vR * v.t, y: 0, et: FC(f, "robot", "robot", "Roboter"), dx: 8, dy: -10, a: "start" }, { x: 0, y: h, et: FC(f, "dron", "drone", "Drohne"), dx: 10, dy: -6, a: "start" }],
+            ust: "t = " + f.n(v.t) + " s",
+          });
         },
-        { // k3 TODO: durum/düzenek 3 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 3 sorusu (tr)", "TODO scenario 3 question (en)", "TODO Szenario 3 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 3 adım 1 (tr)", "TODO scenario 3 step 1 (en)", "TODO Szenario 3 Schritt 1 (de)"),
-            w("TODO kurgu 3 adım 2 (tr)", "TODO scenario 3 step 2 (en)", "TODO Szenario 3 Schritt 2 (de)"),
-          ]),
-        },
-        { // k4 TODO: durum/düzenek 4 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 4 sorusu (tr)", "TODO scenario 4 question (en)", "TODO Szenario 4 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 4 adım 1 (tr)", "TODO scenario 4 step 1 (en)", "TODO Szenario 4 Schritt 1 (de)"),
-            w("TODO kurgu 4 adım 2 (tr)", "TODO scenario 4 step 2 (en)", "TODO Szenario 4 Schritt 2 (de)"),
-          ]),
-        },
-        { // k5 TODO: durum/düzenek 5 (yalnız ad/etiket değil; DURUM ve DÜZENEK değişsin, kurguya özel şekil)
-          vars: { a: { values: [2, 3, 4, 5] }, b: { values: [7, 8, 9] } }, // TODO
-          answer: "a * b + 1", // TODO
-          distractors: ["a * b", "a + b", "a * b + 2", "a * b - 1"], // TODO: yanılgıya dayalı 4 çeldirici
-          figure: (v, f) => { const s = f.svg(300, 150); /* TODO: sahne parçalarıyla kurguya özel şekil (ofis/sahne-katalogu.md) */ return s; },
-          text: X((w) => w("TODO kurgu 5 sorusu (tr)", "TODO scenario 5 question (en)", "TODO Szenario 5 Frage (de)")),
-          steps: X((w) => [
-            w("TODO kurgu 5 adım 1 (tr)", "TODO scenario 5 step 1 (en)", "TODO Szenario 5 Schritt 1 (de)"),
-            w("TODO kurgu 5 adım 2 (tr)", "TODO scenario 5 step 2 (en)", "TODO Szenario 5 Schritt 2 (de)"),
-          ]),
-        },
-      ],
-    });
-  }
+        text: X((w) => w("Düz bir sahada aynı noktadan aynı anda harekete geçen bir dron düşey yukarı doğru sabit süratle yükselirken, yerdeki bir robot yatay doğrultuda {vR} m/s sabit süratle ilerliyor. {t} s sonra dron ile robot arasındaki uzaklık D = {D} m ölçülüyor. Dronun yükselme sürati kaç m/s'dir?",
+          "On a flat field a drone and a robot start moving from the same point at the same time: the drone rises vertically at constant speed while the robot moves horizontally along the ground at a constant {vR} m/s. After {t} s the distance between the drone and the robot is measured as D = {D} m. What is the drone's rising speed, in m/s?",
+          "Auf einem ebenen Platz starten eine Drohne und ein Roboter gleichzeitig am selben Punkt: Die Drohne steigt mit konstanter Geschwindigkeit senkrecht auf, der Roboter fährt mit konstant {vR} m/s waagerecht über den Boden. Nach {t} s wird der Abstand zwischen Drohne und Roboter zu D = {D} m gemessen. Wie groß ist die Steiggeschwindigkeit der Drohne, in m/s?")),
+        steps: uzSteps("Robotun yer değiştirmesi {vR}·{t} = {=vR*t:1} m (yatay), dronunki h (düşey); ikisi diktir ve aralarındaki uzaklık bu dik üçgenin hipotenüsüdür: D² = {=vR*t:1}² + h².",
+          "The robot's displacement is {vR}·{t} = {=vR*t:1} m (horizontal), the drone's is h (vertical); they are perpendicular, and the distance between them is the hypotenuse: D² = {=vR*t:1}² + h².",
+          "Die Verschiebung des Roboters beträgt {vR}·{t} = {=vR*t:1} m (waagerecht), die der Drohne h (senkrecht); sie stehen senkrecht aufeinander, ihr Abstand ist die Hypotenuse: D² = {=vR*t:1}² + h².",
+          "h = √({D}² − {=vR*t:1}²) = {=sqrt(D^2-(vR*t)^2):1} m → v = h / t = {=sqrt(D^2-(vR*t)^2):1} / {t} = {=sqrt(D^2-(vR*t)^2)/t:2} m/s.",
+          "h = √({D}² − {=vR*t:1}²) = {=sqrt(D^2-(vR*t)^2):1} m → v = h / t = {=sqrt(D^2-(vR*t)^2):1} / {t} = {=sqrt(D^2-(vR*t)^2)/t:2} m/s.",
+          "h = √({D}² − {=vR*t:1}²) = {=sqrt(D^2-(vR*t)^2):1} m → v = h / t = {=sqrt(D^2-(vR*t)^2):1} / {t} = {=sqrt(D^2-(vR*t)^2)/t:2} m/s."),
+      },
+    ],
+  });
 
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

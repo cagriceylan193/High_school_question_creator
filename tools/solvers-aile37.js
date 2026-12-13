@@ -21,12 +21,6 @@ S["fiz9-kaldirma-tasiyici-hacim-ters-orta"] = (s) => {
   return kok(net, 0, 1) * 1e6;                                        // cm³
 };
 
-// YAZAR A NOTU: bu taslak, dosyayı yanlışlıkla yeniden yazdığım için iskelet biçiminde geri eklendi; yazdıysan çözümünü yeniden koy.
-S["fiz11-vektor-iki-hareketli-uzaklik-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
-};
-
 S["fiz9-kaldirma-batik-derinlik-ters-orta"] = (s) => {
   const k = s.kurgu, cm = 0.01;
   // batma derinliği h (m) için yukarı net kuvvet; kök = denge
@@ -60,6 +54,29 @@ S["fiz10-enerji-mekanik-toplam-kolay"] = (s) => {
   return toplam(s.m, s.h, s.v) / 1000;                                 // kJ
 };
 
+
+S["fiz10-enerji-guc-sure-kolay"] = (s) => {
+  const k = s.kurgu;
+  // her saniye P joule: saniye saniye topla, sonra istenen birime çevir
+  const joule = (Pw, saniye) => { let E = 0; for (let i = 0; i < saniye; i++) E += Pw; return E; };
+  if (k === 1 || k === 5) return joule(s.P, s.t * 60) / 1000;           // kJ
+  if (k === 2) return joule(s.P, s.t * 3600) / 3600;                    // Wh
+  if (k === 3) return joule(s.P * 1000, s.t * 3600) / 3.6e6;            // kWh
+  return joule(s.P, s.t * 3600) / 3.6e6;                                // kWh
+};
+
+
+S["fiz10-enerji-kinetik-oran-kolay"] = (s) => {
+  const k = s.kurgu;
+  // önce verilen enerjiden kütleyi bul (m = 2E/v²), sonra yeni durumun enerjisini mutlak olarak hesapla
+  const ek = (m, v) => 0.5 * m * v * v;
+  if (k === 1) { const kmh = (x) => x / 3.6, m = 2 * s.E1 * 1000 / kmh(s.v1) ** 2; return ek(m, kmh(s.v2)) / 1000; }
+  if (k === 2) { const v = Math.sqrt(2 * s.E1 * 1000 / s.m1); return ek(s.M, v) / 1000; }
+  if (k === 3) { const m = 2 * s.E1 / (s.v1 * s.v1); return ek(m, s.v2); }
+  if (k === 4) return ek(s.m2, s.v2);
+  const m = 70, E = ek(m, s.v1) * s.n; return Math.sqrt(2 * E / m);    // kütle keyfi: sonuç ona bağlı değil
+};
+
 // ===== YAZAR B BAŞLANGIÇ =====
 // Yazar B — vektör (zor), dalga, atış. Bağımsız yol: vektörleri uç uca ekleyen bir "yürüyüş" (çokgen kapanışı) ile bitiş noktasının
 // başlangıca uzaklığı; doğrultular 3-4-5 üçgeninden (37°/53°) birim vektör olarak kurulur, şablonun bileşen formülleri kullanılmaz.
@@ -81,16 +98,18 @@ S["fiz11-vektor-eksik-vektor-zor"] = (s) => {
   if (k === 4) return ara(B_yuru([[s.R, 3, 4]]), B_yuru([[s.A, 1, 0]]));
   return ara(B_yuru([[s.R, 1, 0]]), B_yuru([[s.A, 4, -3]]));
 };
-// ===== YAZAR B BİTİŞ =====
-
-S["fiz10-enerji-guc-sure-kolay"] = (s) => {
-  const k = s.kurgu;
-  // her saniye P joule: saniye saniye topla, sonra istenen birime çevir
-  const joule = (Pw, saniye) => { let E = 0; for (let i = 0; i < saniye; i++) E += Pw; return E; };
-  if (k === 1 || k === 5) return joule(s.P, s.t * 60) / 1000;           // kJ
-  if (k === 2) return joule(s.P, s.t * 3600) / 3600;                    // Wh
-  if (k === 3) return joule(s.P * 1000, s.t * 3600) / 3.6e6;            // kWh
-  return joule(s.P, s.t * 3600) / 3.6e6;                                // kWh
+// iki hareketli: konumlar küçük zaman adımlarıyla ilerletilir (dt = süre/6000; gecikme adım sınırına düşer), sonra iki konum arası uzaklık; k5 ters: ikiye bölme
+const B_iz = (T, hiz, bas, gec) => { const n = 6000, dt = T / n; let x = bas[0], y = bas[1]; for (let i = 0; i < n; i++) { const tt = i * dt; if (tt >= (gec || 0) - 1e-9) { x += hiz[0] * dt; y += hiz[1] * dt; } } return { x, y }; };
+S["fiz11-vektor-iki-hareketli-uzaklik-zor"] = (s) => {
+  const k = s.kurgu, ara = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  if (k === 1) return ara(B_iz(s.t, [s.vA, 0], [0, 0]), B_iz(s.t, [0, s.vB], [0, 0]));
+  if (k === 2) return ara(B_iz(s.t, [s.vA, 0], [-s.d0, 0]), B_iz(s.t, [0, s.vB], [0, 0]));
+  if (k === 3) return ara(B_iz(s.T, [s.vA, 0], [0, 0]), B_iz(s.T, [0, -s.vB], [0, 0], s.dt));
+  if (k === 4) { const c = Math.cos((120 * Math.PI) / 180), sn = Math.sin((120 * Math.PI) / 180); return ara(B_iz(s.t, [s.a, 0], [0, 0]), B_iz(s.t, [s.b * c, s.b * sn], [0, 0])); }
+  let lo = 0, hi = 100; // dron sürati
+  for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (ara(B_iz(s.t, [s.vR, 0], [0, 0]), B_iz(s.t, [0, m], [0, 0])) > s.D) hi = m; else lo = m; }
+  return (lo + hi) / 2;
 };
+// ===== YAZAR B BİTİŞ =====
 
 module.exports = S;
