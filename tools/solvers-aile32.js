@@ -52,6 +52,8 @@ S["fiz10-enerji-kazik-cakma-zor"] = (s) => {
 S["fiz10-enerji-su-pompasi-zor"] = (s) => s.kurgu === 4 ? kok((P) => s.eta * P * s.t - s.V * g * s.h, 0, 1e9) : s.kurgu === 5 ? kok((e) => e * s.P * s.t - s.V * g * s.h, 0, 1e6) * 100 : kok((t) => s.eta * s.P * t - s.V * g * s.h, 0, 1e7);
 // zıplayan top: her çarpışma sonrası enerji oranı sabit; E₀ = m·g·h₀, E₁ = m·g·h₁, E₂ = E₁·(E₁/E₀); ΔE₂ = E₁ − E₂
 S["fiz10-enerji-ziplayan-top-zor"] = (s) => {
+  if (s.kurgu === 4) { const E0 = g * s.h0, E1 = g * s.h1; return E1 * (E1 / E0) / g; } // m = 1: 2. sıçrama yüksekliği
+  if (s.kurgu === 5) return kok((h1) => { const E0 = g * s.h0, E1 = g * h1; return E1 * (E1 / E0) - g * s.h2; }, 0, s.h0); // E2 = E1²/E0 verilmiş
   const E0 = s.m * g * s.h0, E1 = s.m * g * s.h1, E2 = E1 * (E1 / E0);
   return E1 - E2;
 };

@@ -142,17 +142,27 @@
 
   // ================= 3) enerji-ziplayan-top (9 zor) =================
   // Her çarpışmada enerjinin aynı oranı kalır: E ∝ h → h₂ = h₁²/h₀; 2. çarpışmada ısıya/sese dönüşen enerji = m·g·(h₁ − h₂).
-  const topFig = (kind, zem) => (v, f) => {
+  const topFig = (kind, zem, ask) => (v, f) => {
     const s = f.svg(340, 196), yg = 166, k = 120 / v.h0, p0 = v.h0 * k, p1 = v.h1 * k;
     s.add(f.zemin(zem, 14, 326, yg));
     const top = (cx, yb, r, g) => (g ? f.circle(cx, yb - r, r, "thin") : f.circle(cx, yb - r, r, "obj")) + (kind === "voleybol" || kind === "tenis" ? f.path(`M ${cx - r} ${yb - r} Q ${cx} ${yb - r - r * 0.7} ${cx + r} ${yb - r}`, "thin") : kind === "celik" ? f.circle(cx, yb - r, r - 3, "thin") : "");
     const r = { basket: 11, tenis: 6, futbol: 10, celik: 5, voleybol: 10, pinpon: 4 }[kind] || 8;
     s.add(top(104, yg - p0, r, false), f.dimV(78, yg - p0, yg, "h₀ = " + f.n(v.h0) + " m", true, true));
-    s.add(top(222, yg - p1, r, true), f.dimV(198, yg - p1, yg, "h₁ = " + f.n(v.h1) + " m", true, true));
-    s.add(top(300, yg, r, true), f.text(300, yg - 2 * r - 12, "h₂ = ?", { cls: "b", halo: true }), f.text(8, 10, "m = " + f.n(v.m) + " kg", { a: "start", halo: true }));
+    s.add(top(222, yg - p1, r, true), f.dimV(198, yg - p1, yg, ask === "h1" ? "h₁ = ?" : "h₁ = " + f.n(v.h1) + " m", true, true));
+    s.add(top(300, yg, r, true), f.text(300, yg - 2 * r - 12, ask === "h1" ? "h₂ = " + f.n(v.h2) + " m" : "h₂ = ?", { cls: "b", halo: true }));
+    if (v.m != null) s.add(f.text(8, 10, "m = " + f.n(v.m) + " kg", { a: "start", halo: true }));
     return s;
   };
   const ZE = "m * 10 * (h1 - h1 * h1 / h0)";
+  const H2 = "h1 * h1 / h0", H1 = "sqrt(h0 * h2)";
+  const zH2 = (o) => ({ vars: o.vars, where: [ex(H2, 2), "h1 < h0", H2 + " >= 0.05"], unit: "m", decimals: 2, answer: H2, distractors: ["h1 - (h0 - h1)", "h1 / h0", "h1 * h1", "h0 * h0 / h1"], figure: topFig(o.kind, o.zem), text: o.text,
+    steps: X((w) => [
+      w("1. adım (enerji oranı): Enerji yüksekliğle orantılıdır (E = m·g·h); 1. çarpışmada enerji h₀'dan h₁'e düştüğünden her çarpışmada enerjinin h₁/h₀ = {=h1/h0:3} katı kalır.", "Step 1 (energy fraction): energy is proportional to height (E = m·g·h); since it drops from h₀ to h₁ in the 1st impact, a fraction h₁/h₀ = {=h1/h0:3} of the energy remains after each impact.", "Schritt 1 (Energieanteil): Die Energie ist proportional zur Höhe (E = m·g·h); da sie beim 1. Aufprall von h₀ auf h₁ sinkt, bleibt nach jedem Aufprall der Bruchteil h₁/h₀ = {=h1/h0:3} der Energie."),
+      w("2. adım (2. sıçrama): h₂ = h₁·(h₁/h₀) = {h1}·{=h1/h0:3} = {=h1*h1/h0:3} m.", "Step 2 (2nd bounce): h₂ = h₁·(h₁/h₀) = {h1}·{=h1/h0:3} = {=h1*h1/h0:3} m.", "Schritt 2 (2. Sprung): h₂ = h₁·(h₁/h₀) = {h1}·{=h1/h0:3} = {=h1*h1/h0:3} m.")]) });
+  const zH1 = (o) => ({ vars: Object.assign({}, o.vars, { h2: H2 }), where: [ex(H2, 2), "h1 < h0", H2 + " >= 0.05"], unit: "m", decimals: 2, answer: H1, distractors: ["(h0 + h2) / 2", "h0 - h2", "h2 / h0", "sqrt(h2)"], figure: topFig(o.kind, o.zem, "h1"), text: o.text,
+    steps: X((w) => [
+      w("1. adım (enerji oranı): Her çarpışmada enerjinin aynı q kesri kalır; yükseklik enerjiyle orantılı olduğundan h₁ = q·h₀ ve h₂ = q·h₁ = q²·h₀. Buradan q² = h₂/h₀ = {h2}/{h0} = {=h2/h0:4}.", "Step 1 (energy fraction): the same fraction q of the energy remains after each impact; since height is proportional to energy, h₁ = q·h₀ and h₂ = q·h₁ = q²·h₀. Hence q² = h₂/h₀ = {h2}/{h0} = {=h2/h0:4}.", "Schritt 1 (Energieanteil): Nach jedem Aufprall bleibt derselbe Bruchteil q der Energie; da die Höhe proportional zur Energie ist, gilt h₁ = q·h₀ und h₂ = q·h₁ = q²·h₀. Daraus folgt q² = h₂/h₀ = {h2}/{h0} = {=h2/h0:4}."),
+      w("2. adım (1. sıçrama yüksekliği): q = √({=h2/h0:4}) = {=sqrt(h2/h0):3} → h₁ = q·h₀ = {=sqrt(h2/h0):3}·{h0} = {=sqrt(h0*h2):2} m.", "Step 2 (height of the 1st bounce): q = √({=h2/h0:4}) = {=sqrt(h2/h0):3} → h₁ = q·h₀ = {=sqrt(h2/h0):3}·{h0} = {=sqrt(h0*h2):2} m.", "Schritt 2 (Höhe des 1. Sprungs): q = √({=h2/h0:4}) = {=sqrt(h2/h0):3} → h₁ = q·h₀ = {=sqrt(h2/h0):3}·{h0} = {=sqrt(h0*h2):2} m.")]) });
   const zt3 = (o) => ({ vars: o.vars, where: [ex(ZE, 2), ex("h1 * h1 / h0", 2), "h1 < h0", ZE + " >= 0.01"], unit: "J", decimals: 2, figure: topFig(o.kind, o.zem), text: o.text });
   QB.add({
     id: "fiz10-enerji-ziplayan-top-zor", subject: "fizik", topic: "enerji", grade: 9, level: 3,
@@ -177,14 +187,14 @@
         text: X((w) => w("Beton zemine {h0} m yükseklikten bırakılan {m} kg kütleli çelik bir bilye ilk çarpışmadan sonra {h1} m yüksekliğe sıçrıyor. Her çarpışmada bilyenin mekanik enerjisinin aynı oranı kalıyor. İkinci çarpışmada ısıya ve sese dönüşen enerji kaç J'dur? (g = 10 m/s²; hava direnci önemsizdir)",
           "A steel ball of mass {m} kg dropped from {h0} m onto a concrete floor bounces to {h1} m after the first impact. The same fraction of its mechanical energy remains after every impact. How much energy is turned into heat and sound in the second impact, in J? (g = 10 m/s²; air resistance is negligible)",
           "Eine Stahlkugel der Masse {m} kg, die aus {h0} m Höhe auf einen Betonboden fällt, springt nach dem ersten Aufprall bis {h1} m hoch. Nach jedem Aufprall bleibt derselbe Bruchteil ihrer mechanischen Energie erhalten. Wie viel Energie wird beim zweiten Aufprall in Wärme und Schall umgewandelt, in J? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
-      zt3({ kind: "futbol", zem: "cimen", vars: { m: { values: [0.4, 0.43, 0.45] }, h0: { values: [2, 2.5, 3, 4] }, h1: { values: [1.2, 1.5, 1.6, 2, 2.4] } },
-        text: X((w) => w("Kütlesi {m} kg olan bir futbol topu, çim sahada {h0} m yükseklikten düşüyor ve ilk sekmede {h1} m yüksekliğe ulaşıyor. Her yere çarpışta enerjinin aynı yüzdesi kaybolduğuna göre topun ikinci kez yere çarptığında açığa çıkan ısı ve ses enerjisi kaç J'dur? (g = 10 m/s²; hava direnci yoktur)",
-          "A football of mass {m} kg falls {h0} m onto a grass pitch and reaches {h1} m on its first bounce. If the same percentage of energy is lost at every impact, how much heat and sound energy is released when the ball hits the ground for the second time, in J? (g = 10 m/s²; no air resistance)",
-          "Ein Fußball der Masse {m} kg fällt aus {h0} m Höhe auf einen Rasenplatz und erreicht beim ersten Sprung {h1} m. Wenn bei jedem Aufprall derselbe Prozentsatz der Energie verloren geht: Wie viel Wärme- und Schallenergie wird frei, wenn der Ball zum zweiten Mal auf den Boden trifft, in J? (g = 10 m/s²; kein Luftwiderstand)")) }),
-      zt3({ kind: "voleybol", zem: "hali", vars: { m: { values: [0.26, 0.27, 0.28] }, h0: { values: [2, 2.5, 3.2, 4] }, h1: { values: [1.6, 2, 2.4, 2.5] } },
-        text: X((w) => w("Bir voleybol topu ({m} kg) halı kaplı bir zemine {h0} m'den bırakılıyor. İlk sekmede en çok {h1} m'ye çıkıyor. Her çarpmada mekanik enerjinin aynı kesri kaybolduğuna göre topun halıya ikinci çarpışında kaybettiği mekanik enerji kaç J'dur? (g = 10 m/s²; hava direnci önemsizdir)",
-          "A volleyball ({m} kg) is dropped from {h0} m onto a carpeted floor. On its first bounce it rises to {h1} m at most. If the same fraction of mechanical energy is lost at every hit, how much mechanical energy does the ball lose at its second hit on the carpet, in J? (g = 10 m/s²; air resistance is negligible)",
-          "Ein Volleyball ({m} kg) wird aus {h0} m Höhe auf einen Teppichboden fallen gelassen. Beim ersten Sprung steigt er höchstens auf {h1} m. Wenn bei jedem Aufprall derselbe Bruchteil der mechanischen Energie verloren geht: Wie viel mechanische Energie verliert der Ball beim zweiten Aufprall auf dem Teppich, in J? (g = 10 m/s²; Luftwiderstand ist vernachlässigbar)")) }),
+      zH2({ kind: "pinpon", zem: "parke", vars: { h0: { values: [0.3, 0.4, 0.5, 0.6] }, h1: { values: [0.2, 0.25, 0.3, 0.4, 0.5] } },
+        text: X((w) => w("Bir masa tenisi topu ahşap zemine {h0} m yükseklikten bırakılıyor ve ilk sekmede {h1} m yüksekliğe çıkıyor. Her çarpışmada mekanik enerjinin aynı oranı kaldığına göre top ikinci sekmede kaç m yüksekliğe çıkar? (hava direnci önemsizdir)",
+          "A table-tennis ball is dropped from {h0} m onto a wooden floor and rises to {h1} m on its first bounce. The same fraction of its mechanical energy remains after each impact. To what height does it rise on its second bounce, in m? (air resistance is negligible)",
+          "Ein Tischtennisball wird aus {h0} m Höhe auf einen Holzboden fallen gelassen und springt beim ersten Aufprall bis {h1} m hoch. Nach jedem Aufprall bleibt derselbe Bruchteil der mechanischen Energie erhalten. Wie hoch springt er beim zweiten Mal, in m? (Luftwiderstand ist vernachlässigbar)")) }),
+      zH1({ kind: "voleybol", zem: "hali", vars: { h0: { values: [2, 2.5, 3.2, 4] }, h1: { values: [1.6, 2, 2.4, 2.5] } },
+        text: X((w) => w("Bir voleybol topu halı kaplı bir zemine {h0} m yükseklikten bırakılıyor. Her çarpışmada mekanik enerjinin aynı kesri kaldığına göre ve top ikinci sekmede {h2} m yüksekliğe çıktığına göre birinci sekmede kaç m yüksekliğe çıkmıştır? (hava direnci önemsizdir)",
+          "A volleyball is dropped from {h0} m onto a carpeted floor. The same fraction of its mechanical energy remains after each impact, and the ball rises to {h2} m on its second bounce. To what height did it rise on its first bounce, in m? (air resistance is negligible)",
+          "Ein Volleyball wird aus {h0} m Höhe auf einen Teppichboden fallen gelassen. Nach jedem Aufprall bleibt derselbe Bruchteil der mechanischen Energie erhalten, und beim zweiten Sprung erreicht der Ball {h2} m. Wie hoch sprang er beim ersten Mal, in m? (Luftwiderstand ist vernachlässigbar)")) }),
     ],
   });
 
