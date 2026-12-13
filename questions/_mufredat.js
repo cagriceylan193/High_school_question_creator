@@ -1175,4 +1175,7 @@ QB.curriculum({
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
   // --- aile44 ---
   "yazili-kaldirma-ipli-batik-gerilme": 9,  // FİZ.9.3.5 kaldırma kuvveti, ipli batık cisim
+  "yazili-kaldirma-yuzme-batik-hacim-orani": 9,  // FİZ.9.3.5 yüzen cismin batık hacmi
+  "yazili-kaldirma-bagli-cisimler-batik-hacim": 9,  // FİZ.9.3.5 iki cisimli yüzme (sınıf alanı 10)
+  "yazili-kaldirma-iki-sivi-arayuzde-yuzen": 9,  // FİZ.9.3.5 iki sıvı arasında yüzen cisim (sınıf alanı 10)
 });

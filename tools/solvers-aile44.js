@@ -11,4 +11,36 @@ S["yazili-kaldirma-ipli-batik-gerilme"] = { parts: {
   1: (s) => { const { Fk, G } = kuvvetler(s); return Math.abs(Fk - G); },
 } };
 
+// ---- 9 kaldırma: yüzen cismin batık hacmi (SI; sıvı özkütlesi kurguya göre tablodan) ----
+const RS = { 1: 1000, 2: 1000, 3: 1200, 4: 800, 5: 1000 };
+const batik = (s) => { const kg = s.m / 1000, ro = RS[s.kurgu]; return { kg, ro, Vb: kg / ro * 1e6, Vt: s.V }; };
+S["yazili-kaldirma-yuzme-batik-hacim-orani"] = { parts: {
+  0: (s) => (s.m / 1000) / (s.V * 1e-6) / 1000,
+  1: (s) => batik(s).Vb,
+  2: (s) => { const b = batik(s); return (1 - b.Vb / b.Vt) * 100; },
+} };
+
+// ---- 10 kaldırma: bağlı cisimler (SI: kg, m³; kuvvet dengesi N cinsinden) ----
+const RSB = { 1: 1000, 2: 1200, 3: 1000, 4: 1000, 5: 1000 };
+const bagli = (s) => {
+  const ro = RSB[s.kurgu], asili = s.kurgu <= 3, GA = s.mA / 1000 * g, GB = s.mB / 1000 * g;
+  const VB = asili ? s.VB * 1e-6 : 0;           // yalnız asılı (batık) B kaldırma alır
+  const toplamKaldirma = GA + GB;                // denge: ro·g·(Vs + VB) = GA + GB
+  return { Vs: toplamKaldirma / (ro * g) - VB, ro };
+};
+S["yazili-kaldirma-bagli-cisimler-batik-hacim"] = { parts: {
+  0: (s) => bagli(s).Vs * 1e6,
+  1: (s) => { const b = bagli(s); return b.ro * g * b.Vs; },
+  2: (s) => bagli(s).Vs * 1e6 / s.VA * 100,
+} };
+
+// ---- 10 kaldırma: iki sıvı ara yüzeyinde yüzen cisim (SI) ----
+const IKI = { 1: [1000, 800], 2: [13600, 1000], 3: [1200, 800], 4: [1250, 1000], 5: [1000, 700] };
+S["yazili-kaldirma-iki-sivi-arayuzde-yuzen"] = { parts: {
+  0: (s) => { const [d1, d2] = IKI[s.kurgu], Am = s.A * 1e-4, h1 = s.h1 / 100, h2 = (s.H - s.h1) / 100;
+    const F = (d1 * Am * h1 + d2 * Am * h2) * g, V = Am * s.H / 100; return F / (g * V) / 1000; },
+  1: (s) => IKI[s.kurgu][0] * (s.A * 1e-4 * s.h1 / 100) * g,
+  2: (s) => { const [d1, d2] = IKI[s.kurgu], Am = s.A * 1e-4; const kutle = d1 * Am * s.h1 / 100 + d2 * Am * (s.H - s.h1) / 100; return kutle * 1000; },
+} };
+
 module.exports = S;
