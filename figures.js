@@ -1745,3 +1745,169 @@
   }
   Object.assign(root.QB_FIG, { kaldirac, elArabasi, cubukIp, arabaDizisi, onceSonra, ipAtmasi, suDalgaLegeni, girisimKaynak, profilY, kaykayYolu, yayAtici, atisYorungesi, bagil, kapSekilleri });
 })(typeof globalThis !== "undefined" ? globalThis : this);
+
+// --- Dalga: kırınım ve iki kaynaklı girişim sahneleri (12. sınıf, aile33) ---
+(function (root) {
+  "use strict";
+  const F0 = () => root.QB_FIG;
+  const kendi = (self) => (self && self.svg ? self : F0());
+  const r1 = (x) => Math.round(x * 10) / 10;
+  // kaynak simgesi (üstten görünüş, sağa yayın): tur "lazer" | "lamba" | "hoparlor" | "verici" | "uretec" (su dalgası üreteci çubuğu, boy h2)
+  function kaynakSimge(F, tur, x, y, h2) {
+    switch (tur) {
+      case "lazer": return F.rect(x - 30, y - 9, 34, 18, "obj", 3) + F.rect(x + 4, y - 4, 5, 8, "obj", 1);
+      case "lamba": return F.ampul(x - 18, y, 11) + F.rect(x - 2, y - 10, 10, 20, "obj", 2) + F.line(x + 8, y - 3, x + 8, y + 3, "ln thick");
+      case "hoparlor": return F.rect(x - 22, y - 9, 10, 18, "obj", 2) + F.poly([[x - 12, y - 6], [x + 2, y - 15], [x + 2, y + 15], [x - 12, y + 6]], "obj");
+      case "verici": return F.rect(x - 26, y - 7, 14, 14, "obj", 2) + F.poly([[x - 12, y - 5], [x + 4, y - 15], [x + 4, y + 15], [x - 12, y + 5]], "obj");
+      case "uretec": return F.line(x, y - h2, x, y + h2, "ln thick") + F.rect(x - 10, y - h2 - 14, 20, 10, "obj", 2) + F.line(x, y - h2 - 4, x, y - h2);
+      default: return "";
+    }
+  }
+  // kirinimDuzenek(o): kırınım düzeneği üstten görünüş — solda kaynak, gelen düzlem dalga cepheleri, engel (tek yarık / kapı aralığı / kırınım ağı / çubuk dizisi),
+  //   engelden çıkan kırınım doğrultuları (merkez doğrusuna göre ±açı), açı yayı, isteğe bağlı perde.
+  //   o: {x1, x2 (sahne yatay sınırları), ytop (ışın kırpma üst sınırı), yc (merkez doğrusu), xk (kaynak ağzı), kaynak (kaynakSimge türü), kaynakEt (kaynağın altına),
+  //       lamPx (gelen cephe aralığı px; 0 → cephe yok, yalnız ışın), xb (engel), engel: "yarik" | "kapi" | "ag" | "cubuk", ny (engelin yarı boyu), aPx (açıklık, yarik/kapi), dPx (aralık, ag/cubuk),
+  //       engelEt (engelin üstüne ad; engelEtAlt: true → altına), aEt (açıklık ölçüsü etiketi, solda), isinlar: [{aci (°), et (uçta etiket), cift (true: alt simetriği de)}], aciEt (ilk ışının açı yayı etiketi),
+  //       merkez (true: kesikli merkez doğrusu), perde (perde x'i), perdeEt, kirinimArk (engelden sonra çizilecek dairesel cephe sayısı; lamPx aralıkla), arkYari (true: cepheler yalnız merkez doğrusunun altında)}
+  function kirinimDuzenek(o) {
+    const F = kendi(this), yc = o.yc, xb = o.xb, ny = o.ny || 70, x2 = o.perde || o.x2;
+    let g = kaynakSimge(F, o.kaynak, o.xk, yc, ny * 0.8);
+    if (o.kaynakEt) g += F.text(o.xk - 12, yc + (o.kaynak === "uretec" ? ny * 0.8 + 14 : o.lamPx && o.kaynak !== "lazer" ? ny * 0.55 + 12 : 26), o.kaynakEt, { cls: "mut", halo: true, size: 11 });
+    // gelen dalga
+    const xs0 = o.xk + 14;
+    if (o.lamPx) {
+      const hh = o.kaynak === "lazer" ? 12 : o.kaynak === "uretec" ? ny * 0.8 : ny * 0.55;
+      for (let x = xs0; x < xb - 3; x += o.lamPx) g += F.line(x, yc - hh, x, yc + hh, "thin");
+    }
+    if (o.kaynak === "lazer" || o.kaynak === "lamba") g += F.line(o.xk + 10, yc, xb, yc, "acc");
+    // engel
+    const ust = yc - ny, alt = yc + ny;
+    if (o.engel === "yarik" || o.engel === "kapi") {
+      const a2 = (o.aPx || 8) / 2;
+      if (o.engel === "kapi") g += F.rect(xb - 4, ust, 8, ny - a2, "obj") + F.rect(xb - 4, yc + a2, 8, ny - a2, "obj");
+      else g += F.line(xb, ust, xb, yc - a2, "ln thick") + F.line(xb, yc + a2, xb, alt, "ln thick");
+      if (o.aEt) g += F.dimV(xb - 12, yc - a2, yc + a2, o.aEt, true, true);
+    } else if (o.engel === "ag") {
+      const d = Math.max(3, o.dPx || 6);
+      for (let y = yc - Math.floor(ny / d) * d; y <= alt - d * 0.4; y += d) g += F.line(xb, y + d * 0.3, xb, y + d, "ln thick");
+    } else if (o.engel === "cubuk") {
+      const d = Math.max(6, o.dPx || 12);
+      for (let k = -Math.floor(ny / d); k * d <= ny; k++) g += F.circle(xb, yc + k * d, 2.6, "dot");
+    }
+    if (o.engelEt) g += F.text(xb, o.engelEtAlt ? alt + 12 : ust - 10, o.engelEt, { cls: "mut", halo: true, size: 11 });
+    // engelden sonraki dairesel cepheler
+    if (o.kirinimArk && o.lamPx) for (let k = 1; k <= o.kirinimArk; k++) {
+      const R = k * o.lamPx, A = Math.min(80, 30 + 6 * k) * Math.PI / 180, y0 = o.arkYari ? yc : yc - R * Math.sin(A), x0 = o.arkYari ? xb + R : xb + R * Math.cos(A);
+      g += F.path(`M ${r1(x0)} ${r1(y0)} A ${r1(R)} ${r1(R)} 0 0 1 ${r1(xb + R * Math.cos(A))} ${r1(yc + R * Math.sin(A))}`, "thin");
+    }
+    if (o.merkez) g += F.dashed(xb, yc, x2, yc);
+    if (o.perde) g += F.line(o.perde, ust, o.perde, alt, "screen") + (o.perdeEt ? F.text(o.perde, alt + 12, o.perdeEt, { cls: "mut", halo: true, size: 11 }) : "");
+    // kırınım doğrultuları
+    const ytop = o.ytop ?? ust - 6;
+    (o.isinlar || []).forEach((is, i) => {
+      const a = (is.aci * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+      const R = Math.min((x2 - xb) / c, s > 1e-6 ? (yc - ytop) / s : 1e9);
+      for (const sg of is.cift ? [-1, 1] : [-1]) g += F.arrow(xb, yc, xb + R * c, yc + sg * R * s, "acc", 7);
+      if (is.et) { // sağ kenara varan ışın: etiket ucun sol üstüne; üst sınıra varan: ucun üstüne
+        const ex = xb + R * c, ey = yc - R * s, sagda = ex > x2 - 2;
+        g += F.text(sagda ? ex - 6 : ex, ey - 10, is.et, { a: sagda ? "end" : "middle", halo: true, size: 11 });
+      }
+      if (i === 0 && o.aciEt) {
+        const rA = o.aciR || 34;
+        g += F.path(`M ${r1(xb + rA)} ${r1(yc)} A ${rA} ${rA} 0 0 0 ${r1(xb + rA * c)} ${r1(yc - rA * s)}`, "thin");
+        if (is.aci < 20) g += F.text(xb + rA + 8, yc - (rA + 8) * Math.tan(a) - 11, o.aciEt, { a: "start", halo: true, size: 12 }); // dar açı: ışının üstüne
+        else { // kama içinde başka ışın varsa etiket ikisinin arasına
+          const ic = Math.max(0, ...(o.isinlar || []).filter((j) => j.aci < is.aci).map((j) => (j.aci * Math.PI) / 180)), ae = (a + ic) / 2;
+          g += F.text(xb + (rA + 11) * Math.cos(ae), yc - (rA + 11) * Math.sin(ae), o.aciEt, { halo: true, size: 12 });
+        }
+      }
+    });
+    return g;
+  }
+  // yansimaAgi(o): yansıtıcı kırınım ağı (CD/DVD yüzeyi) yandan görünüş — üstte lazer dik iner, yüzeydeki izler (ölçekli aralık) ağ gibi davranır, yansıyan mertebe ışınları normalle ±açı yapar.
+  //   o: {x1, x2, y0 (yüzey), xc (gelme noktası), ytop, dPx (iz aralığı px), yuzeyEt (yüzeyin altına), lazerEt, isinlar: [{aci, et, cift}], aciEt, dEt (iz aralığı etiketi)}
+  function yansimaAgi(o) {
+    const F = kendi(this), y0 = o.y0, xc = o.xc, d = Math.max(4, o.dPx || 8), ytop = o.ytop ?? 20;
+    let g = F.rect(o.x1, y0, o.x2 - o.x1, 12, "obj");
+    for (let x = o.x1 + d / 2; x < o.x2 - 2; x += d) g += F.line(x, y0 + 1, x, y0 + 7, "thin");
+    if (o.yuzeyEt) g += F.text((o.x1 + o.x2) / 2, y0 + 24, o.yuzeyEt, { cls: "mut", halo: true, size: 11 });
+    if (o.dEt) g += F.text(o.x2 - 4, y0 - 10, o.dEt, { a: "end", cls: "mut", halo: true, size: 11 });
+    g += F.rect(xc - 9, ytop, 18, 30, "obj", 3) + F.arrow(xc, ytop + 30, xc, y0, "acc", 7);
+    if (o.lazerEt) g += F.text(xc - 14, ytop + 15, o.lazerEt, { a: "end", cls: "mut", halo: true, size: 11 });
+    (o.isinlar || []).forEach((is, i) => {
+      const a = (is.aci * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+      const R = Math.min((y0 - ytop) / c, s > 1e-6 ? (Math.min(xc - o.x1, o.x2 - xc) - 4) / s : 1e9);
+      for (const sg of is.cift ? [-1, 1] : [1]) g += F.arrow(xc, y0, xc + sg * R * s, y0 - R * c, "acc", 7);
+      if (is.et) { const ex = xc + R * s, ey = y0 - R * c, sagda = ex > o.x2 - 40; g += F.text(sagda ? ex - 6 : ex + 6, sagda ? ey - 10 : ey + 4, is.et, { a: sagda ? "end" : "start", halo: true, size: 11 }); }
+      if (i === 0 && o.aciEt) {
+        const rA = o.aciR || 40;
+        g += F.dashed(xc, y0, xc, y0 - rA - 8);
+        g += F.path(`M ${r1(xc)} ${r1(y0 - rA)} A ${rA} ${rA} 0 0 1 ${r1(xc + rA * s)} ${r1(y0 - rA * c)}`, "thin");
+        g += F.text(xc + (rA + 11) * Math.sin(a / 2), y0 - (rA + 11) * Math.cos(a / 2), o.aciEt, { halo: true, size: 12 });
+      }
+    });
+    return g;
+  }
+  // ciftKaynakSahne(o): iki noktasal kaynak üstten görünüş — yatay S₁S₂ (y = ys), isteğe bağlı ölçekli dairesel cepheler, kaynak türü simgesi, d ölçüsü, P noktası ve uzaklık etiketleri,
+  //   P'den geçen girişim çizgisi (hiperbol kolu) ve kesikli orta dikme.
+  //   o: {x, y, w, h (alan), xm (orta), ys (kaynak y'si), dPx (kaynak arası px), lamPx (cephe aralığı; 0 → cephe yok), n (halka sayısı), tur: "su" | "uc" | "hoparlor" | "anten",
+  //       ad1, ad2 (kaynakların dış yanında), dEt (d ölçüsü etiketi, kaynakların altına), altEt (alt yazı), uzak: {r1, r2, d} (P için gerçek uzaklıklar; d verilmezse çizim için seçilir), P (ad), et1, et2 (PS₁, PS₂ etiketleri),
+  //       cizgi (true: P'den geçen girişim çizgisi), orta (true: orta dikme), yuru (true: orta dikmeden P'ye yürüme oku), su (true: su zemini), fazEt: [et1, et2] (kaynakların yanına faz işareti)}
+  function ciftKaynakSahne(o) {
+    const F = kendi(this), xm = o.xm ?? o.x + o.w / 2, ys = o.ys;
+    let dPx = o.dPx || 160, P = null;
+    if (o.uzak) {
+      const { r1: a, r2: b } = o.uzak, D = Math.abs(b - a);
+      const d = o.uzak.d || Math.min(0.92 * (a + b), Math.max(1.5 * D, 0.5 * (a + b)));
+      const k = Math.min((ys - o.y - 18) / Math.max(a, b), (o.w - 30) / d);
+      dPx = d * k;
+      const xp = (a * a - b * b + d * d) / (2 * d), yp = Math.sqrt(Math.max(0, a * a - xp * xp));
+      P = [xm - dPx / 2 + xp * k, ys - yp * k];
+    }
+    const s1 = [xm - dPx / 2, ys], s2 = [xm + dPx / 2, ys];
+    let g = o.su || o.tur === "su" ? F.rect(o.x, o.y, o.w, o.h, "liq") : "";
+    if (o.lamPx) g += F.girisimKaynak({ x: o.x, y: o.y, w: o.w, h: ys - o.y, s1, s2, lam: o.lamPx, n: o.n || 6, cizgi: false }) + F.rect(o.x, o.y, o.w, o.h, "ghost"); // cepheler kaynakların önünde (üst yarı)
+    else g += F.rect(o.x, o.y, o.w, o.h, "ghost") + F.circle(s1[0], ys, 4, "obj") + F.circle(s2[0], ys, 4, "obj");
+    for (const [sx] of [s1, s2]) {
+      if (o.tur === "hoparlor") g += F.rect(sx - 8, ys + 5, 16, 9, "obj", 2) + F.poly([[sx - 5, ys + 5], [sx - 9, ys - 3], [sx + 9, ys - 3], [sx + 5, ys + 5]], "obj");
+      else if (o.tur === "anten") g += F.line(sx, ys, sx, ys + 16) + F.line(sx - 6, ys + 16, sx + 6, ys + 16, "ln thick") + F.line(sx - 5, ys - 4, sx + 5, ys - 4, "thin");
+      else if (o.tur === "uc") g += F.line(sx, ys, sx, ys + 14, "ln thick");
+    }
+    if (o.ad1) g += F.text(s1[0] - 12, ys + 10, o.ad1, { a: "end", cls: "b", halo: true });
+    if (o.ad2) g += F.text(s2[0] + 12, ys + 10, o.ad2, { a: "start", cls: "b", halo: true });
+    if (o.fazEt) { g += F.text(s1[0] + 10, ys + 10, o.fazEt[0], { a: "start", cls: "b", halo: true, size: 12 }); g += F.text(s2[0] - 10, ys + 10, o.fazEt[1], { a: "end", cls: "b", halo: true, size: 12 }); }
+    if (o.dEt) g += F.dimH(s1[0], s2[0], ys + 26, o.dEt, true, true);
+    if (o.orta) g += F.dashed(xm, ys, xm, o.y + 4);
+    const engel = []; // P etiketinin kaçınacağı doğru parçaları
+    if (P) engel.push([s1, P], [s2, P]);
+    if (P && o.orta) engel.push([[xm, ys], [xm, o.y + 4]]);
+    if (P && o.yuru) engel.push([[xm, P[1]], P]);
+    if (P && o.cizgi) {
+      const Dp = Math.hypot(P[0] - s2[0], P[1] - ys) - Math.hypot(P[0] - s1[0], P[1] - ys); // P'den geçen çizginin piksel yol farkı
+      const ah = Dp / 2, bh = Math.sqrt(Math.max(0, dPx * dPx / 4 - ah * ah)), pts = [];
+      for (let u = 0; u <= 4; u += 0.04) { const X = xm - ah * Math.cosh(u), Y = ys - bh * Math.sinh(u); if (Y < o.y || X < o.x || X > o.x + o.w) break; pts.push([X, Y]); }
+      if (pts.length > 1) { g += F.polyline(pts, "acc"); for (let i = 1; i < pts.length; i++) engel.push([pts[i - 1], pts[i]]); }
+    }
+    if (P) {
+      g += F.dashed(s1[0], ys, P[0], P[1]) + F.dashed(s2[0], ys, P[0], P[1]) + F.dot(P[0], P[1], 3.5) + F.text(...etiketYeri(P, engel), o.P || "P", { cls: "b", halo: true });
+      const m1 = [(s1[0] + P[0]) / 2, (ys + P[1]) / 2], m2 = [(s2[0] + P[0]) / 2, (ys + P[1]) / 2];
+      if (o.et1) g += F.text(m1[0] - 8, m1[1], o.et1, { a: "end", halo: true, size: 11 });
+      if (o.et2) g += F.text(m2[0] + 8, m2[1], o.et2, { a: "start", halo: true, size: 11 });
+    }
+    if (P && o.yuru) g += F.arrow(xm, P[1], P[0] + (P[0] < xm ? 8 : -8), P[1], "ln", 7);
+    if (o.altEt) g += F.text(o.x + o.w / 2, o.y + o.h + 13, o.altEt, { cls: "mut", halo: true, size: 11 });
+    return g;
+  }
+  // P etiketi için 8 aday yerden doğru parçalarına en uzak olanı (kutu ≈ 10×14 px)
+  function etiketYeri(P, engel) {
+    const uzak = (q, [A, B]) => { const dx = B[0] - A[0], dy = B[1] - A[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((q[0] - A[0]) * dx + (q[1] - A[1]) * dy) / L)); return Math.hypot(q[0] - A[0] - t * dx, q[1] - A[1] - t * dy); };
+    let en = null;
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4 - Math.PI / 2, q = [P[0] + 13 * Math.cos(a), P[1] + 12 * Math.sin(a)];
+      const m = Math.min(...[[-5, -7], [5, -7], [-5, 7], [5, 7], [0, 0]].map(([u, v]) => Math.min(...engel.map((e) => uzak([q[0] + u, q[1] + v], e)))));
+      if (!en || m > en[0] + 0.5) en = [m, q];
+    }
+    return en[1];
+  }
+  Object.assign(root.QB_FIG, { kirinimDuzenek, yansimaAgi, ciftKaynakSahne });
+})(typeof globalThis !== "undefined" ? globalThis : this);
