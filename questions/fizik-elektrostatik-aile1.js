@@ -103,6 +103,7 @@
   // ---------- 2) ORTA: ters soru (son durumdan ilk yük) ----------
   add({
     id: "fiz10-kure-dokunma-ters-baslangic-yuk", aile: AILE1, level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     unit: "μC",
     scenarios: [
       { // k1

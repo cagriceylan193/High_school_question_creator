@@ -31,6 +31,7 @@
   // ---------- 1) Çatıdan toplanan yağmur suyu (çok adımlı birim dönüşümü, FİZ.9.2.1) ----------
   add({
     id: "fiz9-bilim-yagmur-cati-litre", level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     vars: {
       a: { values: [6, 8, 10, 12, 15] },
       b: { values: [5, 6, 8, 10] },

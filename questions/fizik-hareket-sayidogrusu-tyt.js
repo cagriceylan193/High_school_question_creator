@@ -23,6 +23,7 @@
   const Q1 = (a, b, c) => T(a, b, c);
   add({
     id: "fiz9-hareket-sayi-dogrusu-yol-yer-degistirme", level: 1,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     outcome: "FİZ.9.2.6", beceri: ["FBAB10"],
     vars: {
       sg: { values: [1, -1] }, d1: { min: 6, max: 24 }, d2: { min: 6, max: 24 }, x0: { min: -10, max: 10 }, q: { values: [1, 2] },
@@ -64,6 +65,7 @@
   // ---------- 2) Üç etap: ortalama sürat ve ortalama hız ----------
   add({
     id: "fiz9-hareket-sayi-dogrusu-ortalama-surat-hiz", level: 2,
+    celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
     outcome: "FİZ.9.2.6", beceri: ["FBAB10"],
     vars: {
       sg: { values: [1, -1] }, d1: { min: 6, max: 20 }, d2: { min: 6, max: 22 }, d3: { min: 4, max: 20 }, x0: { min: -8, max: 8 },

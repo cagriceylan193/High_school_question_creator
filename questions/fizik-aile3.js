@@ -18,6 +18,7 @@
     };
     QB.add({
       id: "fiz11-hareket-ivmeli-hiz", subject: "fizik", topic: "hareket", grade: 11, level: 1,
+      celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
       aile: "hareket-ivmeli-arac",
       unit: "m/s",
       scenarios: [
@@ -112,6 +113,7 @@
     };
     QB.add({
       id: "fiz11-hareket-ivmeli-ters", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+      celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
       aile: "hareket-ivmeli-arac",
       unit: "m/s²",
       scenarios: [
@@ -366,6 +368,7 @@
     const { X, FC } = QB.ORTAK;
     QB.add({
       id: "fiz11-hareket-yukari-atis-ters", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+      celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
       aile: "hareket-yukari-atis",
       unit: "m/s",
       scenarios: [
@@ -629,6 +632,7 @@
     };
     QB.add({
       id: "fiz11-elektrostatik-coulomb-temel", subject: "fizik", topic: "elektrostatik", grade: 11, level: 1,
+      celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
       aile: "elektrostatik-coulomb",
       unit: "N",
       scenarios: [
@@ -821,6 +825,7 @@
     };
     QB.add({
       id: "fiz11-kuvvet-newton-temel", subject: "fizik", topic: "kuvvet", grade: 11, level: 1,
+      celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
       aile: "kuvvet-newton-temel",
       unit: "m/s²",
       scenarios: [
@@ -1014,6 +1019,7 @@
     const taban = (f) => f.text(160, 146, "B₀: I akımlı telin d uzaklıktaki alanı", { cls: "mut", halo: true });
     QB.add({
       id: "fiz10-manyetizma-iki-tel-oran", subject: "fizik", topic: "manyetizma", grade: 10, level: 3,
+      celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
       aile: "manyetizma-iki-tel",
       unit: "B₀",
       scenarios: [
