@@ -75,4 +75,34 @@ S["fiz10-manyetizma-yuk-akim-alan-ters-orta"] = (s) => {
   return s.Q / I / 60;
 };
 
+// ===== dalga =====
+// gidiş–dönüş süresi: ses d kadar gider, d kadar döner
+const gidisDonus = (d, v) => (d + d) / v;
+// kaynaktan d uzaklığa varış zamanı
+const varis = (d, v) => d / v;
+S["fiz10-dalga-ortam-gecisi-lambda-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const f = s.v1 / (s.l1 / 100); return (s.v2 / f) * 100; }   // cm
+  if (k === 2) { const f = s.v1 / s.l1; return f * s.l2; }                    // cm/s
+  if (k === 3) { const f = 340 / s.la; return f * s.ls; }                     // m/s
+  if (k === 4) { const f = s.vs / s.ls; return f * s.ld; }                    // cm/s
+  const f = s.v1 / (s.l1 / 100); return (s.v3 / f) * 100;                     // cm
+};
+S["fiz10-dalga-yanki-sonar-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kok((d) => gidisDonus(d, 1500), s.t, 0, 1e5);            // m
+  if (k === 2) return gidisDonus(s.d, 340);                                    // s
+  if (k === 3) return kok((v) => gidisDonus(s.d, v), s.t, 1, 1e5);             // m/s (süre v ile azalır)
+  if (k === 4) { const d1 = kok((d) => gidisDonus(d, 340), s.t1, 0, 1e5), d2 = kok((d) => gidisDonus(d, 340), s.t2, 0, 1e5); return d1 - d2; }
+  const dB = kok((d) => gidisDonus(d, 1500), s.tb, 0, 1e5), dT = kok((d) => gidisDonus(d, 1500), s.tt, 0, 1e5); return dT - dB;
+};
+S["fiz10-dalga-iki-alici-zaman-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kok((v) => varis(s.dB, v) - varis(s.dA, v), s.dt, 0.1, 100);
+  if (k === 2) return kok((b) => varis(b, 340) - varis(s.a, 340), s.dt, 0, 1e5);
+  if (k === 3) return kok((d) => varis(d, 340), s.t1, 0, 1e5) + kok((d) => varis(d, 340), s.t2, 0, 1e5);
+  if (k === 4) return kok((dt) => dt * 60 * s.vt, (s.dB - s.dA) * 1000, 0, 1e5); // dk: yol = v·t
+  return kok((d) => varis(d, s.vs), s.dt, 0, 1e5);
+};
+
 module.exports = S;
