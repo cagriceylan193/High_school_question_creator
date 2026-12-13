@@ -278,7 +278,7 @@
           distractors: ["d1", "d2", "d3", "d4"],
           figure: (v, f) => {
             const L1 = Lf(v.a1, 120), L2 = Lf(v.a2, 120), yb = Math.max(L1 * Math.tan(v.a1 * RAD), L2 * Math.tan(v.a2 * RAD)) + 26, s = f.svg(340, yb + 40);
-            eg(f, s, 20, yb, v.a1, FC(f, "önce", "before", "vorher"), "m = " + f.n(v.m) + " kg", { L: L1 });
+            eg(f, s, 32, yb, v.a1, FC(f, "önce", "before", "vorher"), "m = " + f.n(v.m) + " kg", { L: L1 });
             eg(f, s, 190, yb, v.a2, FC(f, "sonra", "after", "nachher"), "m = " + f.n(v.m) + " kg", { L: L2 });
             return s;
           },
@@ -303,7 +303,7 @@
           distractors: ["d1", "d2", "d3", "d4"],
           figure: (v, f) => {
             const L1 = Lf(v.t1, 120), L2 = Lf(v.t2, 120), yb = Math.max(L1 * Math.tan(v.t1 * RAD), L2 * Math.tan(v.t2 * RAD)) + 26, s = f.svg(340, yb + 40);
-            eg(f, s, 14, yb, v.t1, "K", "m_1 = " + f.n(v.m1) + " kg", { L: L1 });
+            eg(f, s, 30, yb, v.t1, "K", "m_1 = " + f.n(v.m1) + " kg", { L: L1 });
             eg(f, s, 190, yb, v.t2, "L", "m_2 = ?", { yon: -1, L: L2 });
             return s;
           },
