@@ -1223,4 +1223,6 @@ QB.curriculum({
   "yazili-tork-kaldirac-uc-yuk": 12,  // FİZ.12.1.2 denge (kaldıraç, tork dengesi)
   "yazili-tork-iki-kuvvet-aci": 12,  // FİZ.12.1.1 tork (τ = F·d·sinθ)
   "yazili-elektrostatik-asili-kure": 11,  // FİZ.11.2.1 elektriksel kuvvet / FİZ.11.2.2 elektrik alan (asılı yüklü küre)
+  // --- questions/fizik-enerji-aile46.js (iskelet) ---
+  "yazili-enerji-mekanik-korunum-pist": 10,  // FİZ.10.2.4 mekanik enerjiyi çözümleme (korunum: A → B, en büyük yükseklik)
 });

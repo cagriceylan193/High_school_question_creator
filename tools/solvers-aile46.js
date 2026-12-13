@@ -113,4 +113,26 @@ S["yazili-tork-iki-kuvvet-aci"] = { parts: {
   2: (s) => Math.abs(tz(s.F1, s.d1, s.th1, 1) + tz(s.F2, s.d2, s.th2, -1)),
 } };
 
+// ---- enerji (korunum): enerji formülü kullanılmaz; hareket zaman adımlarıyla (dt = 1e-5 s) benzetilir ----
+// E_A: cismi h = 0'dan hA'ya sabit hızla kaldırmak için gereken iş + durgun cismi sabit 1 N/kg kuvvetle vA'ya hızlandırmak için gereken iş
+function enerjiA(m, vA, hA) {
+  let W = 0; const n = 20000; for (let i = 0; i < n; i++) W += m * 10 * (hA / n);
+  const dt = 1e-5; let v = 0; const F = m * 1;
+  while (v < vA) { const dv = Math.min(F / m * dt, vA - v); W += F * (v + dv / 2) * (dv / (F / m)); v += dv; }
+  return W;
+}
+// sürtünmesiz 30° eğik doğru boyunca hA → hB: hız (yönden bağımsız; yükseklik farkına göre ivmelenir/yavaşlar)
+function egikB(vA, hA, hB) {
+  const dt = 1e-5, a = 10 * Math.sin(Math.PI / 6), sg = hB < hA ? 1 : -1, d = Math.abs(hA - hB) / Math.sin(Math.PI / 6);
+  let v = vA, x = 0;
+  while (x < d) { const xn = x + v * dt + 0.5 * sg * a * dt * dt; if (xn >= d) { const k = (d - x) / (xn - x); v += sg * a * dt * k; break; } x = xn; v += sg * a * dt; if (v <= 0) return NaN; }
+  return v;
+}
+function enYuksek(vA, hA) { const dt = 1e-5; let y = hA, v = vA; while (v > 0) { y += v * dt - 5 * dt * dt; v -= 10 * dt; } return y; }
+S["yazili-enerji-mekanik-korunum-pist"] = { parts: {
+  0: (s) => enerjiA(s.m, s.vA, s.hA),
+  1: (s) => egikB(s.vA, s.hA, s.hB),
+  2: (s) => enYuksek(s.vA, s.hA),
+} };
+
 module.exports = S;
