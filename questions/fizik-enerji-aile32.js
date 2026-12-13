@@ -324,7 +324,7 @@
 
   // ================= 6) enerji-akiskan-turbin (11 orta) =================
   // Akışkanın kinetik enerjisi: dm = ρ·A·v·dt, P = ½·ρ·A·v³·η. Güç ve özellikler verilmiş, akış hızı bulunur.
-  const turbFig = (kind) => (v, f) => {
+  const turbFig = (kind, ask) => (v, f) => {
     const s = f.svg(340, 190), hx = 200, hy = 86, hh = 40;
     if (kind === "ruzgar") s.add(f.ground(30, 320, 176), f.line(hx, hy, hx, 176));
     else if (kind === "nehir") s.add(f.rect(14, 40, 312, 130, "liq"), f.line(14, 40, 326, 40, "liq-edge"), f.ground(14, 326, 170));
@@ -332,11 +332,21 @@
     else if (kind === "deniz") s.add(f.rect(14, 36, 312, 134, "liq"), f.line(14, 36, 326, 36, "liq-edge"), f.ground(14, 326, 170), f.rect(hx - 4, hy, 8, 84, "obj"));
     else s.add(f.rect(14, 120, 312, 56, "liq"), f.line(14, 120, 326, 120, "liq-edge"), f.simgeBuyuk("boat", hx, 128, 1.5), f.line(hx, 118, hx, hy));
     for (const dy of [-28, 0, 28]) s.add(f.arrow(40, hy + dy, 150, hy + dy, "acc"));
-    s.add(f.rect(hx - 4, hy - hh, 8, 2 * hh, "obj", 2), f.circle(hx, hy, 4, "obj"), f.text(94, hy + 48, "v = ?", { cls: "b", halo: true }));
-    s.add(f.text(8, 10, "A = " + f.n(v.A) + " m²  ·  ρ = " + f.n(v.rho) + " kg/m³  ·  η = " + f.n(v.eta), { a: "start", halo: true }));
+    s.add(f.rect(hx - 4, hy - hh, 8, 2 * hh, "obj", 2), f.circle(hx, hy, 4, "obj"), f.text(94, hy + 48, ask ? "v = " + f.n(v.v) + " m/s" : "v = ?", { cls: "b", halo: true }));
+    if (!ask) s.add(f.text(8, 10, "A = " + f.n(v.A) + " m²  ·  ρ = " + f.n(v.rho) + " kg/m³  ·  η = " + f.n(v.eta), { a: "start", halo: true }));
+    else s.add(f.text(8, 10, (ask === "A" ? "A = ?  ·  η = " + f.n(v.eta) : "A = " + f.n(v.A) + " m²  ·  η = ?") + "  ·  ρ = " + f.n(v.rho) + " kg/m³", { a: "start", halo: true }), f.text(8, 28, "P = " + f.n(v.P / 1000) + " kW", { a: "start", halo: true }));
     return s;
   };
   const TV = "pow(2 * P / (rho * A * eta), 1 / 3)", TP = "0.5 * rho * A * eta * v * v * v";
+  const TA = "2 * P / (rho * eta * v * v * v)", TE = "200 * P / (rho * A * v * v * v)";
+  const tA = (o) => ({ vars: Object.assign({}, o.vars, { P: TP }), where: [ex(TP, 0), ex("P / 1000", 2)], unit: "m²", decimals: 0, answer: TA, distractors: ["2 * P / (rho * eta * v * v)", "P / (rho * eta * v * v * v)", "2 * P / (rho * v * v * v)", "2 * P * eta / (rho * v * v * v)"], figure: turbFig(o.kind, "A"), text: o.text,
+    steps: X((w) => [
+      w("1. adım (akışkanın gücü): Türbine giren güç, elektrik gücünden büyüktür: P<sub>giren</sub> = P / η = {=P:0} / {eta} = {=P/eta:1} W. Bu güç ½·ρ·A·v³'e eşittir.", "Step 1 (power of the flow): the power entering the turbine is larger than the electrical power: P<sub>in</sub> = P / η = {=P:0} / {eta} = {=P/eta:1} W. This equals ½·ρ·A·v³.", "Schritt 1 (Leistung der Strömung): Die in die Turbine eintretende Leistung ist größer als die elektrische: P<sub>ein</sub> = P / η = {=P:0} / {eta} = {=P/eta:1} W. Sie ist gleich ½·ρ·A·v³."),
+      w("2. adım (alan): A = 2·P<sub>giren</sub> / (ρ·v³) = 2·{=P/eta:1} / ({rho}·{=v*v*v:0}) = {=2*P/(rho*eta*v*v*v):2} m².", "Step 2 (area): A = 2·P<sub>in</sub> / (ρ·v³) = 2·{=P/eta:1} / ({rho}·{=v*v*v:0}) = {=2*P/(rho*eta*v*v*v):2} m².", "Schritt 2 (Fläche): A = 2·P<sub>ein</sub> / (ρ·v³) = 2·{=P/eta:1} / ({rho}·{=v*v*v:0}) = {=2*P/(rho*eta*v*v*v):2} m².")]) });
+  const tE = (o) => ({ vars: Object.assign({}, o.vars, { P: TP }), where: [ex(TP, 0), ex("P / 1000", 2)], unit: "%", decimals: 0, answer: TE, distractors: ["200 * P / (rho * A * v * v)", "100 * P / (rho * A * v * v * v)", "2 * P / (rho * A * v * v * v)", "400 * P / (rho * A * v * v * v)"], figure: turbFig(o.kind, "eta"), text: o.text,
+    steps: X((w) => [
+      w("1. adım (akışkanın gücü): Türbinden geçen akışkanın kinetik enerji akışı P<sub>giren</sub> = ½·ρ·A·v³ = 0,5·{rho}·{A}·{=v*v*v:0} = {=0.5*rho*A*v*v*v:1} W.", "Step 1 (power of the flow): the kinetic-energy flow of the fluid through the turbine is P<sub>in</sub> = ½·ρ·A·v³ = 0.5·{rho}·{A}·{=v*v*v:0} = {=0.5*rho*A*v*v*v:1} W.", "Schritt 1 (Leistung der Strömung): Der Strom kinetischer Energie des durch die Turbine fließenden Mediums ist P<sub>ein</sub> = ½·ρ·A·v³ = 0,5·{rho}·{A}·{=v*v*v:0} = {=0.5*rho*A*v*v*v:1} W."),
+      w("2. adım (verim): η = P / P<sub>giren</sub> = {=P:0} / {=0.5*rho*A*v*v*v:1} = {=2*P/(rho*A*v*v*v):3}, yani yüzde {=200*P/(rho*A*v*v*v):1}.", "Step 2 (efficiency): η = P / P<sub>in</sub> = {=P:0} / {=0.5*rho*A*v*v*v:1} = {=2*P/(rho*A*v*v*v):3}, i.e. {=200*P/(rho*A*v*v*v):1} per cent.", "Schritt 2 (Wirkungsgrad): η = P / P<sub>ein</sub> = {=P:0} / {=0.5*rho*A*v*v*v:1} = {=2*P/(rho*A*v*v*v):3}, also {=200*P/(rho*A*v*v*v):1} Prozent.")]) });
   const tb = (o) => ({ vars: Object.assign({}, o.vars, { P: TP }), where: [ex(TP, 0), ex("P / 1000", 2)], unit: "m/s", decimals: 0, figure: turbFig(o.kind), text: o.text });
   QB.add({
     id: "fiz11-enerji-akiskan-turbin-orta", subject: "fizik", topic: "enerji", grade: 11, level: 2,
@@ -360,14 +370,14 @@
         text: X((w) => w("Bir evin çatısındaki küçük rüzgâr gülünün pervane alanı {A} m²'dir ve rüzgârın kinetik enerjisinin {eta} oranını elektriğe çeviriyor. Havanın yoğunluğu {rho} kg/m³ ve elde edilen elektrik gücü {P} W olduğuna göre rüzgârın hızı kaç m/s'dir?",
           "The rotor of a small wind turbine on a house roof has an area of {A} m² and converts a fraction {eta} of the wind's kinetic energy into electricity. The air density is {rho} kg/m³ and the electrical power obtained is {P} W. What is the wind speed in m/s?",
           "Der Rotor einer kleinen Windkraftanlage auf einem Hausdach hat eine Fläche von {A} m² und wandelt den Anteil {eta} der kinetischen Energie des Windes in Strom um. Die Luftdichte beträgt {rho} kg/m³, die gewonnene elektrische Leistung {P} W. Wie groß ist die Windgeschwindigkeit in m/s?")) }),
-      tb({ kind: "deniz", vars: { rho: { values: [1000] }, A: { values: [10, 20, 30, 40] }, eta: { values: [0.3, 0.4, 0.5] }, v: { values: [1, 2, 3, 4] } },
-        text: X((w) => w("Deniz tabanına sabitlenmiş bir gel-git türbininin pervane alanı {A} m²'dir ve akıntının kinetik enerjisinin {eta} oranını elektriğe çeviriyor. Deniz suyunun yoğunluğu {rho} kg/m³ ve elektrik gücü {=P/1000:2} kW olduğuna göre akıntının hızı kaç m/s'dir?",
-          "A tidal turbine fixed to the seabed has a rotor area of {A} m² and converts a fraction {eta} of the current's kinetic energy into electricity. The density of the water is {rho} kg/m³ and the electrical power is {=P/1000:2} kW. What is the speed of the current in m/s?",
-          "Eine am Meeresboden verankerte Gezeitenturbine hat eine Rotorfläche von {A} m² und wandelt den Anteil {eta} der kinetischen Energie der Strömung in Strom um. Die Wasserdichte beträgt {rho} kg/m³, die elektrische Leistung {=P/1000:2} kW. Wie groß ist die Strömungsgeschwindigkeit in m/s?")) }),
-      tb({ kind: "tekne", vars: { rho: { values: [1.2] }, A: { values: [0.5, 1, 1.5, 2] }, eta: { values: [0.3, 0.4, 0.5] }, v: { values: [5, 6, 7, 8, 9, 10, 12] } },
-        text: X((w) => w("Bir yelkenli teknenin direğindeki rüzgâr jeneratörünün pervane alanı {A} m²'dir ve rüzgârın kinetik enerjisinin {eta} oranını elektriğe çeviriyor. Havanın yoğunluğu {rho} kg/m³ ve jeneratörün verdiği güç {P} W olduğuna göre rüzgârın hızı kaç m/s'dir?",
-          "The wind generator on the mast of a sailing boat has a rotor area of {A} m² and converts a fraction {eta} of the wind's kinetic energy into electricity. The air density is {rho} kg/m³ and the generator delivers {P} W. What is the wind speed in m/s?",
-          "Der Windgenerator am Mast eines Segelboots hat eine Rotorfläche von {A} m² und wandelt den Anteil {eta} der kinetischen Energie des Windes in Strom um. Die Luftdichte beträgt {rho} kg/m³, der Generator liefert {P} W. Wie groß ist die Windgeschwindigkeit in m/s?")) }),
+      tA({ kind: "deniz", vars: { rho: { values: [1000] }, A: { values: [10, 20, 30, 40] }, eta: { values: [0.3, 0.4, 0.5] }, v: { values: [1, 2, 3, 4] } },
+        text: X((w) => w("Deniz tabanına sabitlenmiş bir gel-git türbini, {rho} kg/m³ yoğunluklu suyun {v} m/s hızlı akıntısının kinetik enerjisinin {eta} oranını elektriğe çeviriyor ve {=P/1000:2} kW elektrik gücü veriyor. Türbinin pervane alanı kaç m²'dir?",
+          "A tidal turbine fixed to the seabed converts a fraction {eta} of the kinetic energy of a {v} m/s current of water (density {rho} kg/m³) into electricity and delivers {=P/1000:2} kW. What is the rotor area of the turbine, in m²?",
+          "Eine am Meeresboden verankerte Gezeitenturbine wandelt den Anteil {eta} der kinetischen Energie einer Strömung von {v} m/s (Wasserdichte {rho} kg/m³) in Strom um und liefert {=P/1000:2} kW. Wie groß ist die Rotorfläche der Turbine, in m²?")) }),
+      tE({ kind: "tekne", vars: { rho: { values: [1.2] }, A: { values: [0.5, 1, 1.5, 2] }, eta: { values: [0.3, 0.4, 0.5] }, v: { values: [5, 6, 7, 8, 9, 10, 12] } },
+        text: X((w) => w("Bir yelkenli teknenin direğindeki rüzgâr jeneratörünün pervane alanı {A} m²'dir. {v} m/s hızlı rüzgârda (havanın yoğunluğu {rho} kg/m³) jeneratör {P} W elektrik gücü veriyor. Jeneratör, rüzgârın kinetik enerjisinin yüzde kaçını elektriğe çevirmektedir?",
+          "The wind generator on the mast of a sailing boat has a rotor area of {A} m². In a {v} m/s wind (air density {rho} kg/m³) it delivers {P} W of electrical power. What percentage of the wind's kinetic energy does the generator convert into electricity?",
+          "Der Windgenerator am Mast eines Segelboots hat eine Rotorfläche von {A} m². Bei {v} m/s Wind (Luftdichte {rho} kg/m³) liefert er {P} W elektrische Leistung. Wie viel Prozent der kinetischen Energie des Windes wandelt der Generator in Strom um?")) }),
     ],
   });
 

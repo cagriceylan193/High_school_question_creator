@@ -76,6 +76,6 @@ S["fiz11-enerji-yokus-guc-orta"] = (s) => {
   return (s.f - s.m * g * s.sn) * s.v;
 };
 // türbin: 0,5·ρ·A·v³·η = P; v ikiye bölmeyle aranır (v³ monoton).
-S["fiz11-enerji-akiskan-turbin-orta"] = (s) => kok((v) => 0.5 * s.rho * s.A * v * v * v * s.eta - s.P, 0, 1e4);
+S["fiz11-enerji-akiskan-turbin-orta"] = (s) => s.kurgu === 4 ? kok((A) => 0.5 * s.rho * A * s.v * s.v * s.v * s.eta - s.P, 0, 1e6) : s.kurgu === 5 ? 100 * kok((e) => 0.5 * s.rho * s.A * s.v * s.v * s.v * e - s.P, 0, 10) : kok((v) => 0.5 * s.rho * s.A * v * v * v * s.eta - s.P, 0, 1e4);
 
 module.exports = S;
