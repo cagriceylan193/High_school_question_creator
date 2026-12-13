@@ -215,6 +215,7 @@
     "fizik-manyetizma-aile50.js",
     "fizik-vektor-aile50.js",
     "fizik-enerji-aile50.js",
+    "fizik-tork-aile50.js",
   ];
   g.QB_LISTE = LISTE;
   // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve

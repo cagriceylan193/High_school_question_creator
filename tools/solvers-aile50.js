@@ -65,4 +65,15 @@ S["fiz11-manyetizma-devre-akim-kuvvet-zor"] = (s) => {
   return kuvvetTop(s.B, s.e / Rt, s.L / 100);
 };
 
+// tork + ikinci ilişki: her kolda O'ya göre net tork sıfır yapan kuvvet kök bulma ile; türdeş çubuğun torku parça parça toplanır.
+const torkCubuk = (M, L) => { const n = 2000; let t = 0; for (let i = 0; i < n; i++) t += (M / n) * G * ((i + 0.5) * L / n); return t; };
+S["fiz11-tork-kol-aktarim-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const N = kok((n) => s.F * s.a - n * s.b, 0, 1e5); return s.mu * N; }
+  if (k === 2) { const x = kok((xm) => s.k * xm * s.d - torkCubuk(s.M, s.L), 0, 10); return x * 100; }
+  if (k === 3) { const T = s.m * G - 1000 * (s.V / 1000) * G; return kok((F) => F * s.b - T * s.a, 0, 1e5); }
+  if (k === 4) { const Fc = kok((x) => x * (s.b / 100) - s.F * (s.a / 100), 0, 1e6); return Fc / (s.A * 1e-4) / 1000; }
+  const T = kok((t) => t * s.r1 / 100 - s.F * s.a / 100, 0, 1e6); return kok((f) => f * s.R / 100 - T * s.r2 / 100, 0, 1e6);
+};
+
 module.exports = S;

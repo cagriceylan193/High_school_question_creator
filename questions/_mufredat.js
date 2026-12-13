@@ -1221,4 +1221,6 @@ QB.curriculum({
   // --- questions/fizik-enerji-aile50.js (iskelet) ---
   "fiz11-enerji-isi-sicaklik-artisi-zor": 12,  // FİZ.12.2.5 enerjinin dönüşümü ve korunumu (mekanik enerji → iç enerji, sıcaklık artışı)
   "fiz11-manyetizma-devre-akim-kuvvet-zor": 11,  // FİZ.11.2.8 manyetik alanda akım taşıyan tele etkiyen kuvvet (devre akımı + F = B·I·L)
+  // --- questions/fizik-tork-aile50.js (iskelet) ---
+  "fiz11-tork-kol-aktarim-zor": 12,  // FİZ.12.1.2 dengedeki cisimde tork dengesi (+ FİZ.12.1.1 tork; ikinci adım sürtünme/Hooke/kaldırma/basınç)
 });
