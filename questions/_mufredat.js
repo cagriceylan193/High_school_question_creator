@@ -1044,15 +1044,16 @@ QB.curriculum({
   // --- questions/fizik-dalga-aile39.js (iskelet) ---
   "fiz10-dalga-frekans-dalgaboyu-kolay": 10,  // FİZ.10.4.4 yayılma sürati ortama bağlı, v = λ·f
   // --- questions/fizik-tork-aile39.js (iskelet) ---
-  "fiz11-tork-kendi-agirlik-kolay": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-tork-gereken-kuvvet-kolay": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-tork-vucut-kaldirac-kolay": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-tork-kendi-agirlik-kolay": 12,  // FİZ.12.1.1 torkun modeli
+  "fiz11-tork-gereken-kuvvet-kolay": 12,  // FİZ.12.1.1 torkun modeli
+  "fiz11-tork-vucut-kaldirac-kolay": 12,  // FİZ.12.1.2 denge (vücutta kaldıraçlar)
   // --- questions/fizik-enerji-aile39.js (iskelet) ---
-  "fiz11-enerji-hiz-degisimi-kolay": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-enerji-potansiyel-fark-kolay": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-enerji-isi-kaybi-kolay": 12,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz11-enerji-hiz-degisimi-kolay": 10,  // FİZ.10.2.2 iş, enerji (iş–kinetik enerji)
+  "fiz11-enerji-potansiyel-fark-kolay": 10,  // FİZ.10.2.4 mekanik enerji (potansiyel enerji)
+  "fiz11-enerji-isi-kaybi-kolay": 12,  // FİZ.12.2.4 sürtünmenin yaptığı iş
   "fiz10-dalga-nokta-yol-genlik-kolay": 10,  // FİZ.10.4.2 dalganın temel kavramları (genlik, periyot; ortam noktasının hareketi)
   "fiz10-dalga-yarim-dalgaboyu-surat-kolay": 10,  // FİZ.10.4.2 dalganın temel kavramları (dalga boyu, tepe–çukur, sıkışma–genleşme)
   // --- questions/fizik-kuvvet-aile39.js (iskelet) ---
   "fiz9-kuvvet-dusey-net-kuvvet-orta": 11,  // FİZ.11.1.5 Newton yasaları, serbest cisim diyagramı (sınıf alanı 9 = TYT bankası)
+  "fiz9-kuvvet-kutle-agirlik-gezegen-orta": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
