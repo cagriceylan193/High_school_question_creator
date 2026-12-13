@@ -976,4 +976,14 @@ QB.curriculum({
   "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  // --- aile34 (#50) ---
+  "fiz12-momentum-itme-kolay": 12,  // FİZ.12.1.3 itme ve momentum değişimi
+  "fiz12-momentum-eylemsizlik-momenti-kolay": 12,  // FİZ.12.1.5 eylemsizlik momenti
+  "fiz12-momentum-acisal-korunum-kolay": 12,  // FİZ.12.1.6 açısal momentumun korunumu
+  "fiz12-cembersel-kasnak-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri
+  "fiz12-cembersel-dusey-tepe-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
+  "fiz12-cembersel-platform-kayma-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
+  "fiz12-cembersel-kasnak-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri
+  "fiz12-cembersel-dusey-tepe-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
+  "fiz12-cembersel-platform-kayma-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
 });
