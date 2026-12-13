@@ -94,4 +94,23 @@ S["yazili-momentum-itme-grafik"] = { parts: {
   2: (s) => { const r = itme(s); return r.J / r.T; },
 } };
 
+// ---- tork ----
+// kaldıraç: tork z-bileşeni r×F (r: konum, F: düşey ağırlık); dayanak O orijinde; x aralığında ikili aramayla denge noktası
+function kalTork(s, x) {
+  const yuk = [[-s.d1 / 100, s.m1], [-s.d2 / 100, s.m2], [x / 100, s.m3]];
+  return yuk.reduce((t, [r, m]) => t + r * (-m * 10), 0);      // z = x·Fy (Fx = 0)
+}
+S["yazili-tork-kaldirac-uc-yuk"] = { parts: {
+  0: (s) => Math.abs(kalTork({ ...s, m3: 0 }, 0)),
+  1: (s) => { let lo = 0, hi = 5000; for (let i = 0; i < 100; i++) { const mid = (lo + hi) / 2; if (kalTork(s, mid) > 0) lo = mid; else hi = mid; } return (lo + hi) / 2; },
+  2: (s) => { const x = (() => { let lo = 0, hi = 5000; for (let i = 0; i < 100; i++) { const mid = (lo + hi) / 2; if (kalTork(s, mid) > 0) lo = mid; else hi = mid; } return (lo + hi) / 2; })(); void x; return (s.m1 + s.m2 + s.m3) * 10; },
+} };
+// iki kuvvet: r × F (z) vektör çarpımıyla; açı derece
+function tz(F, d, th, sgn) { const r = [d / 100, 0], a = sgn * th * Math.PI / 180, f = [F * Math.cos(a), F * Math.sin(a)]; return r[0] * f[1] - r[1] * f[0]; }
+S["yazili-tork-iki-kuvvet-aci"] = { parts: {
+  0: (s) => Math.abs(tz(s.F1, s.d1, s.th1, 1)),
+  1: (s) => Math.abs(tz(s.F2, s.d2, s.th2, -1)),
+  2: (s) => Math.abs(tz(s.F1, s.d1, s.th1, 1) + tz(s.F2, s.d2, s.th2, -1)),
+} };
+
 module.exports = S;

@@ -1220,5 +1220,7 @@ QB.curriculum({
   "yazili-hareket-durma-mesafesi": 10,  // FİZ.10.1.3 sabit ivmeli hareket (tepki ve fren mesafesi)
   "yazili-momentum-ayrilma": 12,  // FİZ.12.1.4 momentumun korunumu (ayrılma, patlama/itişme)
   "yazili-momentum-itme-grafik": 12,  // FİZ.12.1.3 itme ve momentum (F–t grafiği)
+  "yazili-tork-kaldirac-uc-yuk": 12,  // FİZ.12.1.2 denge (kaldıraç, tork dengesi)
+  "yazili-tork-iki-kuvvet-aci": 12,  // FİZ.12.1.1 tork (τ = F·d·sinθ)
   "yazili-elektrostatik-asili-kure": 11,  // FİZ.11.2.1 elektriksel kuvvet / FİZ.11.2.2 elektrik alan (asılı yüklü küre)
 });
