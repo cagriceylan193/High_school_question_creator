@@ -986,4 +986,7 @@ QB.curriculum({
   "fiz11-manyetizma-trafo-gerilim-kolay": 11,  // FİZ.11.2.13 Transformatör
   "fiz11-manyetizma-jenerator-emk-kolay": 11,  // FİZ.11.2.12 Alternatif akım (dönen çerçeve)
   "fiz11-manyetizma-motor-cerceve-tork-kolay": 11,  // FİZ.11.2.9 Elektrik motoru
+  "fiz10-manyetizma-capraz-tel-alan-zor": 11,  // FİZ.11.2.5 Düz telin manyetik alanı
+  "fiz10-manyetizma-cubuk-ivme-zor": 11,  // FİZ.11.2.8 Akım taşıyan tele etkiyen kuvvet
+  "fiz10-manyetizma-tel-cerceve-net-kuvvet-zor": 11,  // FİZ.11.2.8
 });

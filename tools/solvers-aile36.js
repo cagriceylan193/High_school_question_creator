@@ -95,4 +95,76 @@ S["fiz11-manyetizma-motor-cerceve-tork-kolay"] = (s) => {
   return Math.abs(tork) * 1000; // mN·m
 };
 
+// ---- manyetizma (zor, 10. sınıf programı) ----
+const MU = 4e-7 * Math.PI; // μ0
+// Biot–Savart: sonsuz uzun düz tel (birim yön u, tel üstünde bir nokta a, akım I) ve P noktasında alan vektörü [Bx, By, Bz]; 3 boyutlu çapraz çarpımla
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+function telAlan(u, a, I, P) {
+  const r = [P[0] - a[0], P[1] - a[1], P[2] - a[2]], dot = r[0] * u[0] + r[1] * u[1] + r[2] * u[2];
+  const rho = [r[0] - dot * u[0], r[1] - dot * u[1], r[2] - dot * u[2]], d2 = rho[0] ** 2 + rho[1] ** 2 + rho[2] ** 2;
+  const c = cross(u, rho);
+  return [MU * I / (2 * Math.PI) * c[0] / d2, MU * I / (2 * Math.PI) * c[1] / d2, MU * I / (2 * Math.PI) * c[2] / d2];
+}
+// çapraz iki tel: P = (qx·d₂, qy·d₁) cm; tel 1 x ekseni (akım s1·x̂), tel 2 y ekseni (akım s2·ŷ); büyüklük μT
+const KRS = { 1: [1, 1, -1, 1], 2: [1, 1, 1, 1], 3: [-1, 1, -1, -1], 4: [1, -1, -1, 1], 5: [1, -1, 1, 1] }; // [s1, s2, qx, qy]
+function caprazB(k, I1, I2, d1, d2) {
+  const [s1, s2, qx, qy] = KRS[k], P = [qx * d2 / 100, qy * d1 / 100, 0];
+  const B1 = telAlan([s1, 0, 0], [0, 0, 0], I1, P), B2 = telAlan([0, s2, 0], [0, 0, 0], I2, P);
+  return (B1[2] + B2[2]) * 1e6; // işaretli z bileşeni, μT
+}
+S["fiz10-manyetizma-capraz-tel-alan-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 4) { // P'de bileşke sıfır: I₂ için ikili arama (işaret değişimi)
+    let lo = 0, hi = 500;
+    const f = (I2) => caprazB(4, s.I1, I2, s.d1, s.d2);
+    const flo = f(lo);
+    for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if ((f(m) > 0) === (flo > 0)) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  if (k === 5) { // bileşke büyüklüğü verilmiş: I₂ ara
+    let lo = 0, hi = 500;
+    for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (Math.abs(caprazB(5, s.I1, m, s.d1, s.d2)) < s.Bn) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  return Math.abs(caprazB(k, s.I1, s.I2, s.d1, s.d2));
+};
+// raylı çubuk: zaman adımlı benzetim (dt = 1e-4 s), kuvvetler her adımda vektörel toplanır
+S["fiz10-manyetizma-cubuk-ivme-zor"] = (s) => {
+  const k = s.kurgu, m = s.m / 1000, g = 10, F = s.B * s.I * s.L, dt = 1e-4;
+  const eg = 37 * Math.PI / 180, ses = { sin: 0.6, cos: 0.8 };
+  const net = (v) => { // ray doğrultusunda net kuvvet (v: hız; sürtünme harekete ters)
+    if (k === 1) return F - (v > 0 ? 1 : 0) * s.mu * m * g;
+    if (k === 2) return F * ses.cos - m * g * ses.sin;
+    if (k === 3) return F - m * g;
+    if (k === 4) return F;
+    return F - m * g * ses.sin;
+  };
+  let v = 0, x = 0, t = 0;
+  if (k === 4) { const a = net(v) / m; while (x + v * dt + 0.5 * a * dt * dt < s.dd) { x += v * dt + 0.5 * a * dt * dt; v += a * dt; } return Math.sqrt(v * v + 2 * a * (s.dd - x)); }
+  if (k === 5) { while (t < s.t - 1e-12) { const a = net(v) / m; x += v * dt + 0.5 * a * dt * dt; v += a * dt; t += dt; } return x; }
+  // k1: ilk adımda sürtünme ters yönde işlemeye başlasın diye küçük başlangıç hızı; ivme 1 s'lik hız değişiminden
+  v = 1e-9; for (let i = 0; i < 10000; i++) { v += (net(v) / m) * dt; } return (v - 1e-9) / 1;
+};
+// çerçeve + tel: tüm kenarlar boyunca F = I₂ ∫ dl × B (B: sonsuz telin Biot–Savart alanı), çerçeve düzlemi z = 0; N sarım çarpanı
+S["fiz10-manyetizma-tel-cerceve-net-kuvvet-zor"] = (s) => {
+  const k = s.kurgu, N = s.N || 1, cm = 0.01;
+  let u, a, kose; // tel yönü, tel üzerinde nokta, çerçeve köşeleri (akım sırası), metre
+  const L = s.L, d = (s.d || 0) * cm, w = (s.w || 0) * cm;
+  if (k === 1) { u = [0, 1, 0]; a = [0, 0, 0]; kose = [[d, 0], [d, L], [d + w, L], [d + w, 0]]; }              // yakın kenar +y (tel akımıyla paralel), çevrim: yukarı, sağa, aşağı, sola
+  else if (k === 2) { u = [0, 1, 0]; a = [0, 0, 0]; kose = [[-d, L], [-d, 0], [-d - w, 0], [-d - w, L]]; }     // yakın kenar −y (zıt)
+  else if (k === 3) { u = [0, 1, 0]; a = [0, 0, 0]; const e = s.e * cm; kose = [[-d, 0], [-d, L], [e, L], [e, 0]]; } // saat yönü: sol yukarı, üst sağa, sağ aşağı
+  else if (k === 4) { u = [1, 0, 0]; a = [0, 0, 0]; kose = [[0, -d], [L, -d], [L, -d - w], [0, -d - w]]; }      // üst kenar +x (paralel); çerçeve tel altında
+  else { u = [0, 1, 0]; a = [0, 0, 0]; kose = [[d, L], [d, 0], [d + w, 0], [d + w, L]]; }                       // yakın kenar −y (zıt)
+  let F = [0, 0, 0];
+  for (let i = 0; i < 4; i++) {
+    const p = kose[i], q = kose[(i + 1) % 4], n = 4000;
+    for (let j = 0; j < n; j++) {
+      const mx = p[0] + (q[0] - p[0]) * (j + 0.5) / n, my = p[1] + (q[1] - p[1]) * (j + 0.5) / n, dl = [(q[0] - p[0]) / n, (q[1] - p[1]) / n, 0];
+      const B = telAlan(u, a, s.I1, [mx, my, 0]), dF = cross(dl, B);
+      F = [F[0] + N * s.I2 * dF[0], F[1] + N * s.I2 * dF[1], F[2] + N * s.I2 * dF[2]];
+    }
+  }
+  return Math.hypot(F[0], F[1], F[2]) * 1000; // mN
+};
+
 module.exports = S;
