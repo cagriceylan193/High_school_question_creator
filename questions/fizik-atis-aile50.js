@@ -63,14 +63,29 @@
         anNokta(f, s, x0 + k * vx * v.t, ys + k * (v.vy * v.t + 5 * v.t * v.t), yb, "t = " + f.$("t") + " s", true, false);
         return s;
       }
-      // kaykay: yerden h₀ yükseklikteki rampa ucundan 37° ile sıçrama
-      const T = (v.vy + Math.sqrt(v.vy * v.vy + 20 * v.h0)) / 10, D = v.v0 * 0.8 * T, Hm = v.h0 + v.vy * v.vy / 20, k = Math.min(110 / Hm, 150 / D), x0 = 172, yb = 30 + k * Hm, ys = yb - k * v.h0, s = f.svg(340, yb + 28);
-      const rw = k * v.h0 / 0.75;
+      // kaykay: yerden h₀ yükseklikteki rampa ucundan 37° ile sıçrama (ölçek: rampa + menzil 222 px'e sığar)
+      const vx = v.v0 * 0.8, T = (v.vy + Math.sqrt(v.vy * v.vy + 20 * v.h0)) / 10, D = vx * T, Hm = v.h0 + v.vy * v.vy / 20;
+      const k = Math.min(110 / Hm, 222 / (D + v.h0 / 0.75)), rw = k * v.h0 / 0.75, x0 = 100 + rw, yb = 30 + k * Hm, ys = yb - k * v.h0, s = f.svg(340, yb + 28);
       s.add(f.zemin("plain", 14, 330, yb), f.poly([[x0 - rw, yb], [x0, ys], [x0, yb]], "obj"), f.dashed(x0 - rw - 18, ys, x0 - 4, ys), f.dimV(x0 - rw - 12, ys, yb, "h₀ = " + f.$("h0") + " m", true, true));
-      s.add(yol(f, x0, ys, v.v0 * 0.8, v.vy, 0, T, k), f.dot(x0, ys, 3), f.arrow(x0, ys, x0 - 40 * 0.8 * -1, ys - 40 * 0.6, "acc", 8));
-      s.add(lg(f, x0 - 8, ys - 30, "v₀ = " + f.$("v0") + " m/s", "end", "b"), f.dashed(x0, ys, x0 + 50, ys), aciYay(f, x0, ys, 28, 0, 37), lg(f, x0 + 36, ys - 9, "37°"));
-      const ini = v.t > v.vy / 10;
-      anNokta(f, s, x0 + k * v.v0 * 0.8 * v.t, ys - k * (v.vy * v.t - 5 * v.t * v.t), yb, "t = " + f.$("t") + " s", ini, !ini);
+      s.add(yol(f, x0, ys, vx, v.vy, 0, T, k), f.dot(x0, ys, 3), f.arrow(x0, ys, x0 + 30 * 0.8, ys - 30 * 0.6, "acc", 8));
+      // 37° etiketi: atış yönü ile yatay arasındaki dilimde, tepeye en yakın ve ≥26 px yüksekliğindeki yerde (kesikli düşey çizgiden uzak);
+      // dilim bu kadar açılmıyorsa rampanın tepesindeki ters açıya (rampa yüzeyi ile yatay arası) yazılır.
+      const xp = k * vx * v.t, kv = k * vx * vx, dilim = (X) => 0.75 * X - 5 * X * X / kv, disk = 0.5625 - 520 / kv;
+      let Xa = null;
+      if (disk >= 0) {
+        Xa = Math.max(40, (0.75 - Math.sqrt(disk)) * kv / 10);
+        if (Xa !== null && dilim(Xa) < 25.5) Xa = null;
+        if (Xa !== null && Math.abs(Xa - xp) < 14) Xa = xp - 13 >= 38 && dilim(xp - 13) >= 25.5 ? xp - 13 : (dilim(xp + 14) >= 25.5 ? xp + 14 : null);
+      }
+      s.add(lg(f, x0 - 12, ys - 16, "v₀ = " + f.$("v0") + " m/s", "end", "b"));
+      const L = Xa === null ? 0 : Math.min(Math.max(34, Xa - 12), xp - 3); // sağdaki kesikli yatay referans: yayı geçer, etiketten ve kesikli düşeyden önce biter
+      if (Xa !== null) s.add(f.dashed(x0, ys, x0 + L, ys), aciYay(f, x0, ys, 22, 0, 37), f.text(x0 + Xa, ys - dilim(Xa) / 2, "37°", { a: "middle", cls: "mut", halo: true, size: 11 }));
+      else s.add(aciYay(f, x0, ys, 18, 180, 217), f.text(x0 - 34, ys + 11, "37°", { a: "middle", cls: "mut", halo: true, size: 11 }));
+      const ini = v.t > v.vy / 10, yp = ys - k * (v.vy * v.t - 5 * v.t * v.t);
+      s.add(f.dot(x0 + xp, yp, 4), f.dashed(x0 + xp, yp + 5, x0 + xp, yb), lg(f, x0 + xp + (ini ? 9 : -9), yp - 11, "t = " + f.$("t") + " s", ini ? "start" : "end", "b"));
+      // "h = ?": rampa üstü ile yer arasındaki boş alanda, kesikli düşeyin yanında; kesikli yataya ve eğriye değmeyecek taraf/yükseklik
+      const sol = xp - 48 > L + 3, sagBos = 0.15 * kv - xp - 50 > 0, hy = sol || xp + 6 > L + 3 ? (ys + yb) / 2 : Math.max((ys + yb) / 2, yb - 9);
+      s.add(f.text(x0 + xp + (sol || !sagBos ? -7 : 7), hy, "h = ?", { a: sol || !sagBos ? "end" : "start", cls: "b", halo: true }));
       return s;
     };
     QB.add({

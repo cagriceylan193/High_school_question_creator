@@ -194,12 +194,14 @@
         s.add(lg(f, 14, 16, FC(f, "toplam süre: ", "total time: ", "Gesamtdauer: ") + f.$("t") + " h"));
         return s;
       }
-      // çim biçme makinesi (yandan): sapı yatayla 37°, itme kuvveti sap boyunca aşağı; ağırlık düşey
+      // çim biçme makinesi (yandan): sapı yatayla 37°, itme kuvveti sap boyunca aşağı; ağırlık düşey.
+      // Oklar aynı ölçekte: G gövdenin içinden başlar, zeminin hemen üstünde biter (52 px); F = 52·F/G px (en az 24 px).
       const s = f.svg(340, 196), yg = 160, xm = 210, ym = yg - 30, [xs, ys] = yon(xm - 30, ym - 8, 130, 143);
-      s.add(f.zemin("plain", 14, 326, yg), f.rect(xm - 40, ym - 14, 80, 30, "obj", 5), f.circle(xm - 26, yg - 8, 8, "obj"), f.circle(xm + 26, yg - 8, 8, "obj"));
-      s.add(f.line(xm - 30, ym - 8, xs, ys, "ln thick"), f.arrow(...yon(xm - 30 + 7.2, ym - 8 - 9.6, 108, 143), ...yon(xm - 30 + 7.2, ym - 8 - 9.6, 40, 143), "acc", 8), f.dashed(xm - 30, ym - 8, xm - 120, ym - 8));
-      s.add(aci(f, xm - 30, ym - 8, 46, 180, 143), lg(f, xm - 84, ym - 20, "37°", "end"), lg(f, xs + 30, ys - 4, "F = " + f.$("F") + " N", "start", "b"));
-      s.add(f.arrow(xm + 10, ym, xm + 10, ym + 52, "acc", 8), lg(f, xm + 18, yg + 22, "G = " + f.$("W") + " N", "start", "b"), lg(f, 326, 18, FC(f, "bileşke = ?", "resultant = ?", "Resultierende = ?"), "end", "b"));
+      const Lg = 52, Lf = Math.max(24, Lg * v.F / v.W), xG = xm + 30, b0 = [xm - 30 + 7.2, ym - 8 - 9.6], kuy = yon(...b0, 40 + Lf, 143);
+      s.add(f.zemin("plain", 14, 326, yg), f.rect(xm - 40, yg - 60, 80, 46, "obj", 5), f.circle(xm - 26, yg - 8, 8, "obj"), f.circle(xm + 10, yg - 8, 8, "obj"));
+      s.add(f.line(xm - 30, ym - 8, xs, ys, "ln thick"), f.arrow(...kuy, ...yon(...b0, 40, 143), "acc", 8), f.dashed(xm - 30, ym - 8, xm - 120, ym - 8));
+      s.add(aci(f, xm - 30, ym - 8, 46, 180, 143), lg(f, xm - 84, ym - 20, "37°", "end"), lg(f, kuy[0] + 10, kuy[1] - 10, "F = " + f.$("F") + " N", "start", "b"));
+      s.add(f.arrow(xG, yg - 4 - Lg, xG, yg - 4, "acc", 8), lg(f, xG + 16, yg - 10, "G = " + f.$("W") + " N", "start", "b"), lg(f, 326, 18, FC(f, "bileşke = ?", "resultant = ?", "Resultierende = ?"), "end", "b"));
       return s;
     };
     QB.add({

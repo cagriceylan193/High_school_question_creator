@@ -20,11 +20,12 @@
     };
     const fig = (kind) => (v, f) => {
       if (kind === "fren") { // pabuçlu fren levyesi: O menteşe, pabuç b'de tambura bastırır, F a'da
-        const s = f.svg(340, 178), y = 64, xr = 300, xb = 40 + 260 * v.b / v.a, R = 32;
+        const s = f.svg(340, 192), y = 64, xr = 300, xb = 40 + 260 * v.b / v.a, R = 32;
         s.add(f.rect(40, y - 4, 260, 8, "obj"), mentese(f, 40, y + 4), lg(f, 26, y - 12, "O", "middle", "b"));
         s.add(f.rect(xb - 14, y + 4, 28, 10, "obj", 2), yayParca(f, xb, y + 14 + R, R, 0, 180), f.line(xb - R, y + 14 + R, xb + R, y + 14 + R, "dash"), f.dot(xb, y + 14 + R, 2.5));
         s.add(lg(f, xb + R + 8, y + 34, FC(f, "tambur", "drum", "Trommel")), f.arrow(xr, y - 50, xr, y - 6, "acc", 8), lg(f, xr - 10, y - 38, "F = " + f.$("F") + " N", "end", "b"));
-        s.add(f.dimH(40, xb, 124, "b = " + f.$("b") + " cm", true, true), f.dimH(40, xr, 152, "a = " + f.$("a") + " cm", true, true));
+        // b ölçüsü kısa olabilir: etiketi ölçü çizgisinin altına boşlukla yazılır (uç çizgilerine binmesin)
+        s.add(f.dimH(40, xb, 124, "", true, true), lg(f, (40 + xb) / 2, 144, "b = " + f.$("b") + " cm", "middle"), f.dimH(40, xr, 166, "a = " + f.$("a") + " cm", true, true));
         return s;
       }
       if (kind === "yay") { // duvara menteşeli türdeş çubuk, tavana bağlı düşey yayla yatay tutuluyor

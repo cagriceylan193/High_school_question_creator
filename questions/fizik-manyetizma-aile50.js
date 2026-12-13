@@ -192,7 +192,9 @@
         s.add(f.rect(146, 18, 48, 22, "obj", 3), lg(f, 202, 29, "F = " + f.$("F") + " N", "start", "b"), f.line(170, 40, 170, yr));
         s.add(f.polyline([[xa, yr], [40, yr], [40, yb], [80, yb]]), f.battery(80, yb, 120, yb, ""), lg(f, 100, yb + 28, "ε = " + f.$("e") + " V", "middle"));
         s.add(f.polyline([[120, yb], [220, yb]]), f.resistor(220, yb, 290, yb, "R = ?"), f.polyline([[290, yb], [300, yb], [300, yr], [xb, yr]]));
-        s.add(f.line(xa, yr, xb, yr, "ln thick"), alan(f, xa, xb, [70, 114], 58, 124), f.dimH(xa, xb, 136, "L = " + f.$("L") + " cm", true, true), bEt(f, 326, yb + 28, "end"));
+        s.add(f.line(xa, yr, xb, yr, "ln thick"), alan(f, xa, xb, [70, 108], 58, 116), bEt(f, 326, yb + 28, "end"));
+        // L ölçüsü alanın altında; etiket ölçü çizgisinin altına boşlukla (dar alanda kesikli sınırlara ve uç çizgilerine değmesin)
+        s.add(f.dimH(xa, xb, 126, "", true, true), lg(f, 170, 145, "L = " + f.$("L") + " cm", "middle"));
         return s;
       }
       // köpük kesme makinesi: nikrom telin tamamı devrede, L kadarı alanda
