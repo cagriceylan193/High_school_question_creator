@@ -102,4 +102,39 @@ S["fiz9-vektor-skaler-kat-izgara-orta"] = (s) => {
   return s.s * m(R[0], R[1]);
 };
 
+// ---- dalga ----
+S["fiz10-dalga-yanki-iki-yamac-zor"] = (s) => {
+  const k = s.kurgu, v = 340;
+  if (k === 1) return v * s.t1 / 2 + v * s.t2 / 2;
+  if (k === 2) { const yakin = v * s.t1 / 2, uzak = s.L - yakin; return 2 * uzak / v; }
+  if (k === 3) { const vs = 1500; return (vs * s.t2 / 2) - (vs * s.t1 / 2); }
+  if (k === 4) { let b = s.a; while (2 * (b - s.a) / v < s.dt - 1e-12) b += 0.25; return s.a + b; }
+  return 2 * (s.b - s.a) / s.dt;
+};
+
+S["fiz10-dalga-ses-iki-ortam-gecikme-zor"] = (s) => {
+  const k = s.kurgu, va = 340;
+  const fark = (d, v2) => d / va - d / v2;
+  const bul = (dt, v2) => { let lo = 0, hi = 1e6; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; (fark(m, v2) < dt ? lo = m : hi = m); } return (lo + hi) / 2; };
+  if (k === 1) return bul(s.dt, 5100);
+  if (k === 2) { const ta = 2040 / va; return 2040 / (ta - s.dt); }
+  if (k === 3) return fark(s.d, 1500);
+  if (k === 4) return bul(s.dt, 3400) / va;
+  return bul(s.dt, 1020) / 1020;
+};
+
+S["fiz10-dalga-atma-yansima-karsilasma-zor"] = (s) => {
+  const k = s.kurgu;
+  const karsila = (v) => {                                    // adım adım benzetim: A duvardan yansır, B arkadan gelir
+    const dt = 1e-4; let t = 0, xa = s.xa, xb = s.xb, da = 1;
+    while (t < 200) { xa += da * v * dt; xb += v * dt; t += dt; if (xa >= s.L) { xa = 2 * s.L - xa; da = -1; } if (da === -1 && xa <= xb) return { t, x: xb }; }
+    return { t: NaN, x: NaN };
+  };
+  if (k === 1) return karsila(s.v).t;
+  if (k === 2) return karsila(s.v).x;
+  if (k === 3) { const tt = (s.xm - s.xb) / s.v; let lo = 0.1, hi = 50; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; (karsila(m).t > tt ? lo = m : hi = m); } return (lo + hi) / 2; }
+  if (k === 4) return Math.abs(s.b + (-s.a));                                             // sabit uç: A ters döner
+  return s.b + s.a;                                                                      // serbest uç: ters dönmez
+};
+
 module.exports = S;

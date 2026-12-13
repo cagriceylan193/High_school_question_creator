@@ -976,20 +976,17 @@ QB.curriculum({
   "fiz12-momentum-yapisma-hareketli-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-momentum-esnek-bilye-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
-  // --- questions/fizik-hareket-aile35.js (iskelet) ---
-  "fiz11-hareket-dusey-gecis-orta": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-hareket-ardisik-aralik-orta": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz11-hareket-dusey-karsilasma-orta": 11,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  // --- questions/fizik-kaldirma-aile35.js (iskelet) ---
-  "fiz10-kaldirma-iki-sivi-arayuz-orta": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz10-kaldirma-iki-sivida-dinamometre-orta": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz10-kaldirma-balon-yuk-orta": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  // --- questions/fizik-vektor-aile35.js (iskelet) ---
-  "fiz9-vektor-nehir-bilesik-hiz-orta": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz9-vektor-ortalama-surat-hiz-rota-orta": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz9-vektor-skaler-kat-izgara-orta": 9,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  // --- questions/fizik-dalga-aile35.js (iskelet) ---
-  "fiz10-dalga-yanki-iki-yamac-zor": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz10-dalga-ses-iki-ortam-gecikme-zor": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
-  "fiz10-dalga-atma-yansima-karsilasma-zor": 10,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- aile35 ---
+  "fiz11-hareket-dusey-gecis-orta": 11,  // FİZ.11.1.1 serbest düşme / düşey atış (aynı seviyeden iki geçiş)
+  "fiz11-hareket-ardisik-aralik-orta": 10,  // FİZ.10.1.3 sabit ivmeli hareket (art arda eşit sürelerde yol)
+  "fiz11-hareket-dusey-karsilasma-orta": 11,  // FİZ.11.1.1 serbest düşme / düşey atış (iki cismin karşılaşması)
+  "fiz10-kaldirma-iki-sivi-arayuz-orta": 9,  // FİZ.9.3.5 kaldırma kuvveti (iki sıvının ara yüzeyinde denge)
+  "fiz10-kaldirma-iki-sivida-dinamometre-orta": 9,  // FİZ.9.3.5 kaldırma kuvveti (dinamometre okumaları)
+  "fiz10-kaldirma-balon-yuk-orta": 9,  // FİZ.9.3.5 kaldırma kuvveti (gaz balonu)
+  "fiz9-vektor-nehir-bilesik-hiz-orta": 9,  // FİZ.9.2.3 / 9.2.4 vektörlerin toplanması (bileşke hız)
+  "fiz9-vektor-ortalama-surat-hiz-rota-orta": 9,  // FİZ.9.2.6 yol, yer değiştirme, sürat ve hız
+  "fiz9-vektor-skaler-kat-izgara-orta": 9,  // FİZ.9.2.4 vektörlerin toplanması ve farkı (kareli zemin)
+  "fiz10-dalga-yanki-iki-yamac-zor": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (yankı)
+  "fiz10-dalga-ses-iki-ortam-gecikme-zor": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (ortam)
+  "fiz10-dalga-atma-yansima-karsilasma-zor": 10,  // FİZ.10.4.4 ipte atma, yansıma ve üst üste binme
 });
