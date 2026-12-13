@@ -104,9 +104,14 @@ S["fiz9-bilim-dolayli-olcum-yigin-orta"] = (s) => {
   let c = 0; while ((c + 1) * s.dc <= s.L * 1000 + 1e-9) c++; return c;
 };
 
+// basınç ek kuvvet: tabandaki toplam kuvvet = P·A (SI'ye çevirip); denge ile ek kuvvet/yük (artımlı arama, şablon formülü kullanılmaz)
 S["fiz9-basinc-ek-kuvvet-taban-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu, g = 10, ara = (f, hedef, adim, ust) => { for (let x = adim; x <= ust; x += adim) if (Math.abs(f(x) - hedef) < 1e-6) return Math.round(x / adim) * adim; return NaN; };
+  if (k === 1) { const Am = s.A * 1e-4, G = s.P1 * Am; return ara((F) => (G + F) / Am, s.P2, 1, 2000); }
+  if (k === 2) { const G = s.m * 1000 * g, N = s.P * 1000 * s.A; return (G - N) / 1000; } // T + N = G
+  if (k === 3) { const Am = s.A * 1e-4, M1 = (s.P1 * Am) / g; return ara((dm) => ((M1 + dm) * g) / Am, s.P2, 1, 200); }
+  if (k === 4) { const a = s.a * 1e-4, ayak1 = s.P1 * 1000 * a, ayak2 = s.P2 * 1000 * a; return [ayak1, ayak1, ayak1].reduce((t, x, i) => t + (ayak2 - x), 0); }
+  const G = s.P0 * s.A * 1e-4; return ara((F) => (G + F) / G, s.n, 1, 500);
 };
 
 S["fiz9-basinc-tipa-kuvvet-orta"] = (s) => {

@@ -1911,3 +1911,80 @@
   }
   Object.assign(root.QB_FIG, { kirinimDuzenek, yansimaAgi, ciftKaynakSahne });
 })(typeof globalThis !== "undefined" ? globalThis : this);
+
+// --- Basınç sahneleri (aile45, #91): üç ayaklı sehpa, kaşe, tıpalı kap / tekne / su kulesi, çok serili grafik ---
+(function (root) {
+  "use strict";
+  const F0 = () => root.QB_FIG;
+  const kendi = (self) => (self && self.svg ? self : F0());
+
+  // ucAyak(cx, yb, o): yandan üç ayaklı sehpa (tripod); ayak uçları yb'de (sol, orta, sağ), tepe tablası (cx, yb − H).
+  //   o: {H = 90, yayil = 40 (dış ayak ucunun cx'e uzaklığı px), kamera (true: tablada fotoğraf makinesi)}. Ayak uçlarında 8 px pabuç (temas yüzeyi).
+  function ucAyak(cx, yb, o = {}) {
+    const F = kendi(this), H = o.H || 90, a = o.yayil || 40, yt = yb - H;
+    let g = F.line(cx - 4, yt + 7, cx - a, yb - 3, "ln thick") + F.line(cx + 4, yt + 7, cx + a, yb - 3, "ln thick") + F.line(cx, yt + 7, cx + a * 0.3, yb - 3, "ln thick");
+    for (const x of [cx - a, cx + a * 0.3, cx + a]) g += F.rect(x - 4, yb - 3, 8, 3, "obj", 1);
+    g += F.rect(cx - 10, yt, 20, 7, "obj", 2);
+    if (o.kamera) g += F.rect(cx - 21, yt - 24, 42, 24, "obj", 3) + F.rect(cx - 15, yt - 30, 12, 6, "obj", 1) + F.circle(cx + 3, yt - 12, 8, "obj") + F.circle(cx + 3, yt - 12, 4, "obj");
+    return g;
+  }
+
+  // kase(cx, yb, o): masadaki kâğıda dayanan kaşe (mühür): kauçuk yüz (genişlik w, kâğıda değen yüzey) + gövde + sap + topuz; kâğıt üst yüzü yb.
+  //   o: {w = 50, kagit = true (altta kâğıt şeridi)}
+  function kase(cx, yb, o = {}) {
+    const F = kendi(this), w = o.w || 50;
+    let g = o.kagit !== false ? F.rect(cx - w / 2 - 28, yb, w + 56, 3, "thin") : "";
+    return g + F.rect(cx - w / 2, yb - 5, w, 5, "liq3") + F.rect(cx - w / 2 - 3, yb - 18, w + 6, 13, "obj", 2) + F.rect(cx - 5, yb - 46, 10, 28, "obj", 2) + F.circle(cx, yb - 55, 10, "obj");
+  }
+
+  // tipaSahne(o): sıvının tıpaya/vanaya uyguladığı kuvvet sahneleri (etiketler çağıranda). o.tur:
+  //   "kap"  : üstü açık kap, sol üst (x, y), w × h, sıvı yüksekliği lh px (cls = "liq"); o.kuvet: köşeleri yuvarlak küvet + iki ayak.
+  //   "tekne": su yüzeyi y, su bölgesi x..x+w, derinliği h; ortası cx'te gövde kesiti (genişlik gw = 120), gövde altı su yüzeyinin dalma px altında, güverte 22 px üstünde.
+  //   "kule" : su deposu (sol üst x, y; w × h; sıvı lh) iki ayak üstünde; tabandan inen boru zeminde (yb) sağa döner, xv'de vana (çember + kol).
+  //   o.tipalar (kap, tekne): [{yer: "taban" | "sag", u (taban: kabın solundan px; sag: tabandan yukarı px), b = 12 (tıpa boyu px)}]: duvara oturan takoz.
+  function tipaSahne(o) {
+    const F = kendi(this), cls = o.cls || "liq";
+    const tipa = (yer, px, py, b) => yer === "sag"
+      ? F.poly([[px - 3, py - b / 2], [px - 3, py + b / 2], [px + 7, py + b / 2 - 2], [px + 7, py - b / 2 + 2]], "obj")
+      : F.poly([[px - b / 2, py - 3], [px + b / 2, py - 3], [px + b / 2 - 2, py + 7], [px - b / 2 + 2, py + 7]], "obj");
+    let g = "";
+    if (o.tur === "tekne") {
+      const cx = o.cx, gw = o.gw || 120, yb = o.y + o.dalma;
+      g += F.rect(o.x, o.y, o.w, o.h, cls) + F.line(o.x, o.y, o.x + o.w, o.y, "liq-edge");
+      g += F.poly([[cx - gw / 2 - 14, o.y - 22], [cx + gw / 2 + 14, o.y - 22], [cx + gw / 2, yb], [cx - gw / 2, yb]], "obj");
+      g += F.line(cx - gw / 2 - 6, o.y - 14, cx + gw / 2 + 6, o.y - 14, "thin");
+      for (const t of o.tipalar || []) g += tipa("taban", cx - gw / 2 + t.u, yb, t.b || 12);
+      return g;
+    }
+    if (o.tur === "kule") {
+      const xb = o.x + o.w / 2, yt = o.y + o.h;
+      g += F.rect(o.x, yt - o.lh, o.w, o.lh, cls) + F.line(o.x, yt - o.lh, o.x + o.w, yt - o.lh, "liq-edge") + F.rect(o.x, o.y, o.w, o.h, "ln thick");
+      g += F.line(o.x + 8, yt, o.x + 2, o.yb, "ln thick") + F.line(o.x + o.w - 8, yt, o.x + o.w - 2, o.yb, "ln thick");
+      g += F.polyline([[xb, yt], [xb, o.yb - 9], [o.xv - 7, o.yb - 9]], "ln thick") + F.circle(o.xv, o.yb - 9, 7, "obj") + F.line(o.xv, o.yb - 16, o.xv, o.yb - 26, "ln thick") + F.line(o.xv - 7, o.yb - 26, o.xv + 7, o.yb - 26, "ln thick");
+      g += F.line(o.xv + 7, o.yb - 9, o.xv + 16, o.yb - 9, "ln thick");
+      return g + F.ground(o.x - 14, o.xv + 30, o.yb);
+    }
+    const yb = o.y + o.h, R = o.kuvet ? 14 : 0;
+    g += o.kuvet ? F.path(`M${o.x},${yb - o.lh} L${o.x},${yb - R} Q${o.x},${yb} ${o.x + R},${yb} L${o.x + o.w - R},${yb} Q${o.x + o.w},${yb} ${o.x + o.w},${yb - R} L${o.x + o.w},${yb - o.lh} Z`, cls)
+      : F.rect(o.x, yb - o.lh, o.w, o.lh, cls);
+    g += F.line(o.x, yb - o.lh, o.x + o.w, yb - o.lh, "liq-edge");
+    g += o.kuvet ? F.path(`M${o.x - 6},${o.y} L${o.x},${o.y} L${o.x},${yb - R} Q${o.x},${yb} ${o.x + R},${yb} L${o.x + o.w - R},${yb} Q${o.x + o.w},${yb} ${o.x + o.w},${yb - R} L${o.x + o.w},${o.y} L${o.x + o.w + 6},${o.y}`, "ln thick") +
+      F.rect(o.x + 14, yb + 1, 10, 8, "obj", 2) + F.rect(o.x + o.w - 24, yb + 1, 10, 8, "obj", 2)
+      : F.polyline([[o.x, o.y], [o.x, yb], [o.x + o.w, yb], [o.x + o.w, o.y]], "ln thick");
+    for (const t of o.tipalar || []) g += t.yer === "sag" ? tipa("sag", o.x + o.w, yb - t.u, t.b || 12) : tipa("taban", o.x + t.u, yb, t.b || 12);
+    return g;
+  }
+
+  // cokluGrafik(o): graph(o) ile aynı eksenler + ek seriler. o.seriler: [{pts}] (veri koordinatında);
+  //   etiketler: o.etler: [{et, x, y (veri koordinatı), dx = 6, dy = 0, a = "start"}]; o.noktalar: [[x, y]] veri noktası işaretleri.
+  function cokluGrafik(o) {
+    const F = kendi(this), ymin = o.ymin ?? 0, X = (t) => o.x + (t / o.xmax) * o.w, Y = (v) => o.y + o.h - ((v - ymin) / (o.ymax - ymin)) * o.h;
+    let g = F.graph(o);
+    for (const s of o.seriler || []) g += F.polyline(s.pts.map(([t, v]) => [X(t), Y(v)]), "plot");
+    for (const p of o.noktalar || []) g += F.dot(X(p[0]), Y(p[1]), 3);
+    for (const e of o.etler || []) g += F.text(X(e.x) + (e.dx ?? 6), Y(e.y) + (e.dy || 0), e.et, { a: e.a || "start", halo: true, size: 12 });
+    return g;
+  }
+
+  Object.assign(root.QB_FIG, { ucAyak, kase, tipaSahne, cokluGrafik });
+})(typeof globalThis !== "undefined" ? globalThis : this);
