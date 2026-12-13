@@ -15,15 +15,15 @@
   // ---------- şekil: iki sıvı katmanı + ara yüzeyde cisim ----------
   // o: {kind, bot, top (sıvı sınıfları), adB, adT (sıvı adları), dB, dT (özkütle), x (alt sıvıdaki hacim oranı; null: bilinmiyor → 0,5 çizilir), obj: {kind, w, h, et}, W, not: [[yazı, x, y]], olcekli}
   function ikiFig(f, o) {
-    const s = f.svg(340, 190), X0 = 30, W = o.W || 110, BY = 14, BH = 140, YB = BY + BH, lhB = 62, lhT = 52, yI = YB - lhB;
+    const din = o.din !== undefined, s = f.svg(340, din ? 214 : 190), X0 = 30, W = o.W || 110, BY = din ? 58 : 14, BH = 140, YB = BY + BH, lhB = 62, lhT = 52, yI = YB - lhB;
     s.add(f.kapSivi(X0, BY, W, BH, lhB, { kind: o.kind || "beher", cls: o.bot, cls2: o.top, lh2: lhT }));
     const ob = o.obj, fr = o.x == null ? 0.5 : o.x, cx = X0 + W / 2, cy = yI + (fr - 0.5) * ob.h;
+    if (din) s.add(f.dinamometre(cx, 4, o.din, { uz: cy - ob.h / 2 - 64 }));
     s.add(f.cisimSekli(cx, cy, ob.w, ob.h, ob.kind, { et: ob.et }));
     const xr = X0 + W + 12;
     s.add(f.text(xr, yI - lhT / 2 - 4, o.adT, { a: "start", halo: true }), f.text(xr, yI - lhT / 2 + 12, "d = " + f.n(o.dT) + " g/cm³", { a: "start", halo: true, cls: "mut" }));
     s.add(f.text(xr, yI + lhB / 2 - 4, o.adB, { a: "start", halo: true }), f.text(xr, yI + lhB / 2 + 12, o.dB == null ? "d = ?" : "d = " + f.n(o.dB) + " g/cm³", { a: "start", halo: true, cls: "mut" }));
     (o.not || []).forEach(([t, x, y]) => s.add(f.text(x, y, t, { a: "start", halo: true })));
-    if (o.x == null && !o.olcekli) s.add(f.text(336, 182, OLCEKSIZ(f), { cls: "mut", size: 11, a: "end" }));
     return s;
   }
 
@@ -63,7 +63,7 @@
         { // k2 ters: zeytinyağı + su, cisim özkütlesi verilmiş, sudaki hacim yüzdesi isteniyor
           vars: { dc: { values: [0.92, 0.95, 0.97] } }, unit: U("%"), decimals: 0, answer: "(dc - 0.9) / 0.1 * 100",
           distractors: ["(dc - 0.9) * 100", "dc * 100", "(1 - dc) / 0.1 * 100", "(dc - 0.9) / 1.9 * 100", "(1.0 - dc) * 100"],
-          figure: (v, f) => ikiFig(f, { kind: "akvaryum", bot: "liq", top: "liq2", adB: FC(f, "su", "water", "Wasser"), adT: FC(f, "zeytinyağı", "olive oil", "Olivenöl"), dB: 1, dT: 0.9, x: null, obj: { kind: "blok", w: 44, h: 44, et: f.n(v.dc) } }),
+          figure: (v, f) => ikiFig(f, { kind: "akvaryum", bot: "liq", top: "liq2", adB: FC(f, "su", "water", "Wasser"), adT: FC(f, "zeytinyağı", "olive oil", "Olivenöl"), dB: 1, dT: 0.9, x: (v.dc - 0.9) / 0.1, obj: { kind: "blok", w: 44, h: 44, et: f.n(v.dc) } }),
           text: X((w) => w("Bir akvaryumda üstte zeytinyağı (0,90 g/cm³), altta su (1,00 g/cm³) bulunuyor; sıvılar karışmıyor. Özkütlesi {dc} g/cm³ olan düzgün bir küp, ara yüzeyde dengede kalıyor. Küpün hacminin yüzde kaçı suyun içindedir?",
             "An aquarium holds olive oil (0.90 g/cm³) above water (1.00 g/cm³); the liquids do not mix. A uniform cube of density {dc} g/cm³ stays in equilibrium at the interface. What percentage of the cube's volume is in the water?",
             "In einem Aquarium schwimmt Olivenöl (0,90 g/cm³) auf Wasser (1,00 g/cm³); die Flüssigkeiten mischen sich nicht. Ein gleichmäßiger Würfel der Dichte {dc} g/cm³ bleibt an der Grenzfläche im Gleichgewicht. Wie viel Prozent seines Volumens liegen im Wasser?")),
@@ -84,18 +84,17 @@
             w("d = 1,0 · {=1-x:2} + 13,6 · {x} = {=1+12.6*x:2} g/cm³.", "d = 1.0 · {=1-x:2} + 13.6 · {x} = {=1+12.6*x:2} g/cm³.", "d = 1,0 · {=1-x:2} + 13,6 · {x} = {=1+12.6*x:2} g/cm³."),
           ]),
         },
-        { // k4 kütle + hacim → alttaki sıvıdaki hacim
-          vars: { V: { values: [100, 200, 400] }, q: { values: [1, 2, 3] }, Vw: "q * V / 4", m: "0.8 * V + 0.2 * Vw" },
-          unit: U("cm³"), decimals: 0, answer: "Vw",
-          distractors: ["m - 0.8 * V", "(m - 0.8 * V) / 0.8", "(m - 0.8 * V) / 1.8", "V - Vw / 2", "m / 1.0 - V"],
-          figure: (v, f) => ikiFig(f, { kind: "beher", bot: "liq", top: "liq2", adB: FC(f, "su", "water", "Wasser"), adT: FC(f, "yağ", "oil", "Öl"), dB: 1, dT: 0.8, x: null, obj: { kind: "blok", w: 44, h: 40, et: "" }, not: [["m = " + f.n(r2(v.m)) + " g", 214, 24], ["V = " + f.n(v.V) + " cm³", 214, 42]] }),
-          text: X((w) => w("Bir beherde üstte yağ (0,8 g/cm³), altta su (1,0 g/cm³) bulunuyor; sıvılar karışmıyor. Kütlesi {=m:0} g, hacmi {V} cm³ olan düzgün bir blok ara yüzeyde dengede duruyor. Bloğun suyun içinde kalan hacmi kaç cm³'tür?",
-            "A beaker holds oil (0.8 g/cm³) above water (1.0 g/cm³); the liquids do not mix. A uniform block of mass {=m:0} g and volume {V} cm³ rests in equilibrium at the interface. What is the volume of the block that lies in the water, in cm³?",
-            "In einem Becherglas schwimmt Öl (0,8 g/cm³) auf Wasser (1,0 g/cm³); die Flüssigkeiten mischen sich nicht. Ein gleichmäßiger Block der Masse {=m:0} g und des Volumens {V} cm³ ruht an der Grenzfläche im Gleichgewicht. Wie groß ist das im Wasser liegende Volumen des Blocks, in cm³?")),
+        { // k4 dinamometreye asılı cisim iki sıvı katmanında: okuma
+          vars: { V: { values: [200, 400] }, dc: { values: [2, 3] }, q: { values: [1, 2, 3] }, x: "q / 4", G: "dc * V / 100", F: "G - (0.8 * (1 - x) + x) * V / 100" },
+          unit: U("N"), decimals: 1, answer: "F",
+          distractors: ["G - V / 100", "G - 0.8 * V / 100", "G - (0.8 + x) * V / 100", "G", "G - 0.8 * (1 - x) * V / 100"],
+          figure: (v, f) => ikiFig(f, { kind: "beher", bot: "liq", top: "liq2", adB: FC(f, "su", "water", "Wasser"), adT: FC(f, "yağ", "oil", "Öl"), dB: 1, dT: 0.8, x: v.x, din: "?", obj: { kind: "blok", w: 44, h: 40, et: "" }, not: [["G = " + f.n(r2(v.G)) + " N", 214, 76], ["V = " + f.n(v.V) + " cm³", 214, 96]] }),
+          text: X((w) => w("Ağırlığı {=G:0} N, hacmi {V} cm³ olan bir cisim bir dinamometreye asılıyor ve üstte yağ (0,8 g/cm³), altta su (1,0 g/cm³) bulunan bir kaba, hacminin {q}/4 'ü suyun içinde kalacak biçimde, kalan kısmı yağın içinde olacak şekilde batırılıyor (cisim kaba değmiyor). Dinamometre kaç N gösterir? (g = 10 m/s²)",
+            "A body of weight {=G:0} N and volume {V} cm³ hangs from a spring scale and is lowered into a vessel with oil (0.8 g/cm³) on top and water (1.0 g/cm³) below, so that {q}/4 of its volume is in the water and the rest in the oil (the body does not touch the vessel). What does the scale read, in N? (g = 10 m/s²)",
+            "Ein Körper vom Gewicht {=G:0} N und Volumen {V} cm³ hängt an einem Kraftmesser und wird in ein Gefäß mit Öl (0,8 g/cm³) oben und Wasser (1,0 g/cm³) unten getaucht, sodass {q}/4 seines Volumens im Wasser und der Rest im Öl liegen (er berührt das Gefäß nicht). Was zeigt der Kraftmesser an, in N? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("Denge: m = d_yağ · (V − V_s) + d_su · V_s = 0,8 V + 0,2 V_s.", "Equilibrium: m = d_oil · (V − V_w) + d_water · V_w = 0.8 V + 0.2 V_w.", "Gleichgewicht: m = d_Öl · (V − V_W) + d_Wasser · V_W = 0,8 V + 0,2 V_W."),
-            w("V_s = (m − 0,8 V) / 0,2 = ({=m:0} − {=0.8*V:0}) / 0,2 = {=Vw:0} cm³.", "V_w = (m − 0.8 V) / 0.2 = ({=m:0} − {=0.8*V:0}) / 0.2 = {=Vw:0} cm³.", "V_W = (m − 0,8 V) / 0,2 = ({=m:0} − {=0.8*V:0}) / 0,2 = {=Vw:0} cm³."),
-          ]),
+            w("Kaldırma kuvveti iki sıvıdan gelir: yağdaki hacim {=V*(1-x):0} cm³ → {=0.8*(1-x)*V/100:2} N, sudaki hacim {=V*x:0} cm³ → {=x*V/100:2} N; toplam {=(0.8*(1-x)+x)*V/100:2} N.", "The buoyant force comes from both liquids: oil volume {=V*(1-x):0} cm³ → {=0.8*(1-x)*V/100:2} N, water volume {=V*x:0} cm³ → {=x*V/100:2} N; total {=(0.8*(1-x)+x)*V/100:2} N.", "Der Auftrieb stammt aus beiden Flüssigkeiten: Ölvolumen {=V*(1-x):0} cm³ → {=0.8*(1-x)*V/100:2} N, Wasservolumen {=V*x:0} cm³ → {=x*V/100:2} N; insgesamt {=(0.8*(1-x)+x)*V/100:2} N."),
+            w("Okuma = ağırlık − kaldırma = {=G:0} − {=(0.8*(1-x)+x)*V/100:2} = {=F:1} N.", "Reading = weight − buoyancy = {=G:0} − {=(0.8*(1-x)+x)*V/100:2} = {=F:1} N.", "Anzeige = Gewicht − Auftrieb = {=G:0} − {=(0.8*(1-x)+x)*V/100:2} = {=F:1} N.")]),
         },
         { // k5 ters: alttaki sıvının özkütlesi
           vars: { d2: { values: [1.0, 1.2, 1.4] }, q: { values: [1, 2] }, x: "q / 4", dc: "0.8 + x * (d2 - 0.8)" },

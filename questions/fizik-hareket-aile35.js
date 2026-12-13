@@ -71,11 +71,12 @@
   function karsiFig(f, o) {
     const s = f.svg(300, 200), yG = 170, sc = 1.55, yA = yG - o.d * sc, x = 160;
     s.add(f.ground(14, 286, yG));
-    s.add(f.line(100, yA + 6, 100, yG, "ln thick"), f.line(100, yA + 6, 168, yA + 6, "ln thick"), f.duvar(100, yA + 6, yG, -1));
+    if (o.lift) s.add(f.rect(x - 22, yA - 16, 44, 32, "ghost"), f.line(x, yA - 16, x, yA - 34, "ln thick"), f.vektorOk(x + 34, yA + 10, x + 34, yA - 20, "", { nokta: 0 }), f.text(x + 44, yA - 4, o.uEt, { a: "start", halo: true }));
+    else s.add(f.line(100, yA + 6, 100, yG, "ln thick"), f.line(100, yA + 6, 168, yA + 6, "ln thick"), f.duvar(100, yA + 6, yG, -1));
     s.add(f.top(x, yA, 6), f.top(x, yG - 7, 6));
     if (o.aOk) s.add(f.vektorOk(x, yA + 10, x, yA + 40, "", { nokta: 0 }));
     s.add(f.vektorOk(x, yG - 16, x, yG - 50, "", { nokta: 0 }));
-    s.add(f.text(x, yA - 14, o.aEt, { halo: true }), f.text(x, yG + 18, o.bEt, { halo: true }));
+    s.add(f.text(x, yA - (o.lift ? 42 : 14), o.aEt, { halo: true }), f.text(x, yG + 18, o.bEt, { halo: true }));
     s.add(f.dimV(60, yA, yG, o.dEt, true, true), f.dashed(60, yA, x - 8, yA));
     if (o.tEt) s.add(f.text(x + 12, (yA + yG) / 2, o.tEt, { a: "start", halo: true, cls: "mut" }));
     if (o.mEt) s.add(f.text(x + 12, (yA + yG) / 2, o.mEt, { a: "start", halo: true, cls: "mut" }));
@@ -277,17 +278,16 @@
             w("t = d / v₀ = {d} / {v0} = {=d/v0:1} s.", "t = d / v₀ = {d} / {v0} = {=d/v0:1} s.", "t = d / v₀ = {d} / {v0} = {=d/v0:1} s."),
           ]),
         },
-        { // k2 buluşma yüksekliği
-          vars: KV, where: W1, unit: U("m"), answer: "d - 5 * (d / v0)^2", decimals: 1,
-          distractors: ["d - 5 * d / v0", "d / 2", "d - (d / v0)^2", "v0 * d / 10", "d - 10 * (d / v0)^2"],
-          figure: (v, f) => karsiFig(f, { d: v.d, aEt: "v = 0", bEt: "v₀ = " + f.$("v0") + " m/s", dEt: "d = " + f.$("d") + " m", mEt: FC(f, "buluşma: h = ?", "meeting: h = ?", "Treffpunkt: h = ?") }),
-          text: X((w) => w("Bir vincin ucundan, yerden {d} m yükseklikte, bir cisim serbest bırakılıyor; aynı anda doğrudan altındaki yerden başka bir cisim düşey yukarı {v0} m/s hızla fırlatılıyor. Hava direnci önemsizdir (g = 10 m/s²). Cisimler yan yana geldiğinde yerden kaç m yüksekliktedir?",
-            "A body is released from rest from the end of a crane jib {d} m above the ground; at the same moment another body is launched vertically upward at {v0} m/s from the ground directly below. Neglect air resistance (g = 10 m/s²). At what height above the ground are the bodies side by side, in m?",
-            "Von der Spitze eines Kranauslegers in {d} m Höhe wird ein Körper aus der Ruhe losgelassen; im selben Moment wird direkt darunter vom Boden ein zweiter Körper mit {v0} m/s senkrecht nach oben geschossen. Luftwiderstand ist vernachlässigbar (g = 10 m/s²). In welcher Höhe über dem Boden befinden sich die Körper auf gleicher Höhe, in m?")),
+        { // k2 B, A bırakıldıktan T0 s sonra atılıyor: B'nin uçuş süresi
+          vars: { T0: { values: [1, 2] }, v0: { values: [20, 30] }, tau: { values: [1, 2] }, d: "tau * (v0 + 10 * T0) + 5 * T0^2" }, where: "d <= 90", unit: U("s"), decimals: 0, answer: "tau",
+          distractors: ["d / v0", "d / (v0 + 10 * T0)", "d / v0 - T0", "(d - 5 * T0^2) / v0", "tau + T0"],
+          figure: (v, f) => karsiFig(f, { d: v.d, aEt: FC(f, "t = 0'da bırakılıyor", "released at t = 0", "bei t = 0 losgelassen"), bEt: "v₀ = " + f.n(v.v0) + " m/s", dEt: "d = " + f.n(v.d) + " m", mEt: FC(f, "B, ", "B, ", "B, ") + "T₀ = " + f.n(v.T0) + FC(f, " s sonra atılıyor", " s later", " s später") }),
+          text: X((w) => w("Yerden {d} m yükseklikteki bir çatıdan A cismi serbest bırakılıyor. A'nın bırakılmasından {T0} s sonra, doğrudan altındaki yerden B cismi düşey yukarı {v0} m/s hızla fırlatılıyor. Hava direnci önemsizdir (g = 10 m/s²). Cisimler, B fırlatıldıktan kaç saniye sonra yan yana gelir?",
+            "Body A is released from rest from a roof {d} m above the ground. {T0} s after A is released, body B is launched vertically upward at {v0} m/s from the ground directly below. Neglect air resistance (g = 10 m/s²). How many seconds after B is launched are the bodies side by side?",
+            "Von einem Dach in {d} m Höhe wird Körper A aus der Ruhe losgelassen. {T0} s nach dem Loslassen von A wird direkt darunter vom Boden Körper B mit {v0} m/s senkrecht nach oben geschossen. Luftwiderstand ist vernachlässigbar (g = 10 m/s²). Wie viele Sekunden nach dem Abschuss von B befinden sich die Körper auf gleicher Höhe?")),
           steps: X((w) => [
-            w("Buluşma süresi (bağıl hız v₀ sabit): t = d / v₀ = {=d/v0:1} s.", "Time of meeting (relative speed v₀ is constant): t = d / v₀ = {=d/v0:1} s.", "Zeit bis zum Treffen (die Relativgeschwindigkeit v₀ ist konstant): t = d / v₀ = {=d/v0:1} s."),
-            w("Yüksekliği: h = d − ½ g t² = {d} − 5 · {=(d/v0)^2:2} = {=d-5*(d/v0)^2:1} m.", "Height: h = d − ½ g t² = {d} − 5 · {=(d/v0)^2:2} = {=d-5*(d/v0)^2:1} m.", "Höhe: h = d − ½ g t² = {d} − 5 · {=(d/v0)^2:2} = {=d-5*(d/v0)^2:1} m."),
-          ]),
+            w("B fırlatıldığında A, {=5*T0^2:0} m düşmüş ve {=10*T0:0} m/s hıza ulaşmıştır; kalan açıklık {=d-5*T0^2:0} m'dir. Bundan sonra ikisi de g ile hızlandığından yaklaşma hızı sabittir: {=v0:0} + {=10*T0:0} = {=v0+10*T0:0} m/s.", "When B is launched A has fallen {=5*T0^2:0} m and has a speed of {=10*T0:0} m/s; the remaining gap is {=d-5*T0^2:0} m. After that both accelerate with g, so the closing speed is constant: {=v0:0} + {=10*T0:0} = {=v0+10*T0:0} m/s.", "Beim Abschuss von B ist A {=5*T0^2:0} m gefallen und hat {=10*T0:0} m/s; der Rest-Abstand beträgt {=d-5*T0^2:0} m. Danach beschleunigen beide mit g, die Annäherungsgeschwindigkeit ist also konstant: {=v0:0} + {=10*T0:0} = {=v0+10*T0:0} m/s."),
+            w("τ = {=d-5*T0^2:0} / {=v0+10*T0:0} = {tau} s.", "τ = {=d-5*T0^2:0} / {=v0+10*T0:0} = {tau} s.", "τ = {=d-5*T0^2:0} / {=v0+10*T0:0} = {tau} s.")]),
         },
         { // k3 iki cisim birbirine doğru atılıyor
           vars: KV2, where: W2, answer: "d / (vA + vB)", decimals: 1,
@@ -315,17 +315,16 @@
             w("v_B = {=d/t:0} − {vA} = {vB} m/s.", "v_B = {=d/t:0} − {vA} = {vB} m/s.", "v_B = {=d/t:0} − {vA} = {vB} m/s."),
           ]),
         },
-        { // k5 buluşmada düşen cismin hızı
-          vars: KV, where: W1, unit: U("m/s"), answer: "10 * d / v0",
-          distractors: ["d / v0", "5 * d / v0", "v0 - 10 * d / v0", "v0 + 10 * d / v0", "10 * d / (2 * v0)"],
-          figure: (v, f) => karsiFig(f, { d: v.d, aEt: "v = 0", bEt: "v₀ = " + f.$("v0") + " m/s", dEt: "d = " + f.$("d") + " m", mEt: FC(f, "buluşma: v_A = ?", "meeting: v_A = ?", "Treffen: v_A = ?") }),
-          text: X((w) => w("Bir kuyu başındaki kirişten, yerden {d} m yükseklikte bir kova serbest bırakılıyor; aynı anda doğrudan altındaki yerden bir top düşey yukarı {v0} m/s hızla fırlatılıyor. Hava direnci önemsizdir (g = 10 m/s²). Kova ile top yan yana geldiği anda kovanın hızının büyüklüğü kaç m/s'dir?",
-            "A bucket is released from rest from a beam {d} m above the ground; at the same moment a ball is launched vertically upward at {v0} m/s from the ground directly below. Neglect air resistance (g = 10 m/s²). What is the speed of the bucket at the instant it is side by side with the ball, in m/s?",
-            "Ein Eimer wird aus {d} m Höhe von einem Balken aus der Ruhe losgelassen; im selben Moment wird direkt darunter vom Boden ein Ball mit {v0} m/s senkrecht nach oben geschossen. Luftwiderstand ist vernachlässigbar (g = 10 m/s²). Wie groß ist die Geschwindigkeit des Eimers in dem Moment, in dem er mit dem Ball auf gleicher Höhe ist, in m/s?")),
+        { // k5 yükselen asansörden bırakılan cisim: buluşma yüksekliği
+          vars: { u: { values: [2, 4, 5] }, v0: { values: [20, 25, 30] }, t: { values: [1, 2, 3] }, d: "(v0 - u) * t" }, where: "d <= 80", unit: U("m"), decimals: 0, answer: "v0 * t - 5 * t^2",
+          distractors: ["v0 * t", "d - 5 * t^2", "d / 2", "v0 * t - 5 * t", "d + u * t - 10 * t^2"],
+          figure: (v, f) => karsiFig(f, { d: v.d, lift: true, aEt: FC(f, "asansör", "lift", "Aufzug"), uEt: "u = " + f.n(v.u) + " m/s", bEt: "v₀ = " + f.n(v.v0) + " m/s", dEt: "d = " + f.n(v.d) + " m", mEt: FC(f, "buluşma: h = ?", "meeting: h = ?", "Treffpunkt: h = ?") }),
+          text: X((w) => w("Yerden {d} m yükseklikte, {u} m/s sabit hızla yukarı çıkan bir asansörün içinde duran bir kişi elindeki bir bilyeyi bırakıyor. Aynı anda doğrudan altındaki yerden bir top düşey yukarı {v0} m/s hızla fırlatılıyor. Hava direnci önemsizdir (g = 10 m/s²). Bilye ile top yan yana geldiğinde yerden kaç m yüksekliktedir?",
+            "A person standing in a lift that rises at a constant {u} m/s lets go of a marble when the lift is {d} m above the ground. At the same moment a ball is launched vertically upward at {v0} m/s from the ground directly below. Neglect air resistance (g = 10 m/s²). At what height above the ground are the marble and the ball side by side, in m?",
+            "Eine Person in einem mit konstant {u} m/s aufwärts fahrenden Aufzug lässt in {d} m Höhe über dem Boden eine Murmel los. Im selben Moment wird direkt darunter vom Boden ein Ball mit {v0} m/s senkrecht nach oben geschossen. Luftwiderstand ist vernachlässigbar (g = 10 m/s²). In welcher Höhe über dem Boden befinden sich Murmel und Ball auf gleicher Höhe, in m?")),
           steps: X((w) => [
-            w("Buluşma süresi: t = d / v₀ = {d} / {v0} = {=d/v0:1} s.", "Time of meeting: t = d / v₀ = {d} / {v0} = {=d/v0:1} s.", "Zeit bis zum Treffen: t = d / v₀ = {d} / {v0} = {=d/v0:1} s."),
-            w("Serbest bırakılan kovanın hızı: v = g t = 10 · {=d/v0:1} = {=10*d/v0:0} m/s.", "Speed of the released bucket: v = g t = 10 · {=d/v0:1} = {=10*d/v0:0} m/s.", "Geschwindigkeit des losgelassenen Eimers: v = g t = 10 · {=d/v0:1} = {=10*d/v0:0} m/s."),
-          ]),
+            w("Bırakılan bilye, asansörün {u} m/s'lik yukarı hızıyla başlar. İkisi de g ile hızlandığından bağıl hız sabittir: {=v0:0} − {u} = {=v0-u:0} m/s ve buluşma süresi t = {d} / {=v0-u:0} = {t} s.", "The released marble starts with the lift's upward speed of {u} m/s. Both accelerate with g, so the relative speed is constant: {=v0:0} − {u} = {=v0-u:0} m/s and the meeting time is t = {d} / {=v0-u:0} = {t} s.", "Die losgelassene Murmel startet mit der Aufwärtsgeschwindigkeit {u} m/s des Aufzugs. Beide beschleunigen mit g, die Relativgeschwindigkeit ist konstant: {=v0:0} − {u} = {=v0-u:0} m/s, die Zeit bis zum Treffen t = {d} / {=v0-u:0} = {t} s."),
+            w("Topun yüksekliği: h = v₀ t − ½ g t² = {=v0*t:0} − {=5*t^2:0} = {=v0*t-5*t^2:0} m.", "Height of the ball: h = v₀ t − ½ g t² = {=v0*t:0} − {=5*t^2:0} = {=v0*t-5*t^2:0} m.", "Höhe des Balls: h = v₀ t − ½ g t² = {=v0*t:0} − {=5*t^2:0} = {=v0*t-5*t^2:0} m.")]),
         },
       ],
     });

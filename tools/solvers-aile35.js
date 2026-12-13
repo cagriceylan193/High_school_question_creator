@@ -31,13 +31,13 @@ S["fiz11-hareket-ardisik-aralik-orta"] = (s) => {
 
 S["fiz11-hareket-dusey-karsilasma-orta"] = (s) => {
   const k = s.kurgu, dt = 1e-4;
-  // sayısal benzetim: A yukarıdan, B yerden
-  const sim = (yA0, vA, vB) => { let t = 0, yA = yA0, yB = 0, va = -vA, vb = vB; while (yA > yB && t < 100) { yA += va * dt; yB += vb * dt; va -= g * dt; vb -= g * dt; t += dt; } return { t, y: yB, va }; };
+  // sayısal benzetim: A yukarıdan (başlangıç hızı uA yukarı, gecikme yok), B yerden (T0 gecikmeli)
+  const sim = (yA0, uA, vB, T0 = 0) => { let t = 0, yA = yA0, yB = 0, va = uA, vb = vB; while (t < 100) { yA += va * dt; va -= g * dt; if (t >= T0) { yB += vb * dt; vb -= g * dt; } t += dt; if (t >= T0 && yA <= yB) return { t, y: yB, tau: t - T0, va }; } return { t: NaN, y: NaN, tau: NaN, va: NaN }; };
   if (k === 1) return sim(s.d, 0, s.v0).t;
-  if (k === 2) return sim(s.d, 0, s.v0).y;
-  if (k === 3) return sim(s.d, s.vA, s.vB).t;
-  if (k === 4) { let lo = 1, hi = 100; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; (sim(s.d, s.vA, m).t > s.t ? lo = m : hi = m); } return (lo + hi) / 2; }
-  return -sim(s.d, 0, s.v0).va;
+  if (k === 2) return sim(s.d, 0, s.v0, s.T0).tau;
+  if (k === 3) return sim(s.d, -s.vA, s.vB).t;
+  if (k === 4) { let lo = 1, hi = 100; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; (sim(s.d, -s.vA, m).t > s.t ? lo = m : hi = m); } return (lo + hi) / 2; }
+  return sim(s.d, s.u, s.v0).y;
 };
 
 // ---- kaldırma ----
@@ -47,7 +47,7 @@ S["fiz10-kaldirma-iki-sivi-arayuz-orta"] = (s) => {
   if (k === 1) { const alt = s.q / 4; return (1 - alt) * 0.8 + alt * 1.0; }
   if (k === 2) { let lo = 0, hi = 1; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; ((1 - m) * 0.9 + m * 1.0 < s.dc ? lo = m : hi = m); } return 100 * (lo + hi) / 2; }
   if (k === 3) { const alt = s.q / 4; return (1 - alt) * 1.0 + alt * 13.6; }
-  if (k === 4) { let lo = 0, hi = s.V; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; ((s.V - m) * 0.8 + m * 1.0 < s.m ? lo = m : hi = m); } return (lo + hi) / 2; }
+  if (k === 4) { const Vo = s.V * (1 - s.q / 4), Vw = s.V * s.q / 4; return s.dc * s.V * 10 / 1000 - (800 * Vo + 1000 * Vw) * 1e-6 * 10; }
   { const alt = s.q / 4; const dc = s.dc; let lo = 0.8, hi = 3; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; ((1 - alt) * 0.8 + alt * m < dc ? lo = m : hi = m); } return (lo + hi) / 2; }
 };
 
@@ -119,7 +119,7 @@ S["fiz10-dalga-ses-iki-ortam-gecikme-zor"] = (s) => {
   if (k === 1) return bul(s.dt, 5100);
   if (k === 2) { const ta = 2040 / va; return 2040 / (ta - s.dt); }
   if (k === 3) return fark(s.d, 1500);
-  if (k === 4) return bul(s.dt, 3400) / va;
+  if (k === 4) { let lo = 0, hi = 1e6; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; (m / 1500 - m / 5100 < s.dt ? lo = m : hi = m); } return (lo + hi) / 2; }
   return bul(s.dt, 1020) / 1020;
 };
 

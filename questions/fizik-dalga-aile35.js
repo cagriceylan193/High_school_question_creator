@@ -118,9 +118,10 @@
       s.add(f.su(14, 326, 84), f.poly([[40, 70], [100, 70], [92, 84], [48, 84]], "obj"), f.line(70, 70, 70, 50), f.rect(270, 76, 50, 6, "obj"), f.line(278, 82, 278, 98), f.line(312, 82, 312, 98), f.kisi(296, 76, 44, -1));
       s.add(f.circle(296, 112, 6), f.line(296, 82, 296, 106), f.dimH(70, 296, 136, o.dEt, true, true), f.ground(14, 326, 160));
       s.add(f.text(262, 118, FC(f, "hidrofon", "hydrophone", "Hydrophon"), { a: "end", cls: "mut", halo: true }), f.text(40, 44, FC(f, "patlama", "blast", "Explosion"), { a: "start", halo: true }));
-    } else if (o.tur === "granit") {
-      s.add(f.poly([[24, 110], [60, 50], [260, 50], [316, 110]], "obj"), f.ground(14, 326, 110), f.kisi(60, 50, 40, 1), f.kisi(260, 50, 40, -1));
-      s.add(f.text(170, 82, FC(f, "granit", "granite", "Granit"), { halo: true }), f.dimH(60, 260, 134, o.dEt, true, true));
+    } else if (o.tur === "kablo") {
+      s.add(f.su(14, 326, 40), f.ground(14, 326, 150), f.line(36, 138, 300, 138, "ln thick"), f.rect(20, 118, 20, 20, "obj", 2), f.circle(304, 128, 7));
+      s.add(f.text(30, 100, FC(f, "çekiç darbesi", "hammer blow", "Hammerschlag"), { a: "start", halo: true }), f.text(296, 100, FC(f, "dalgıç", "diver", "Taucher"), { a: "end", halo: true }));
+      s.add(f.text(168, 118, FC(f, "çelik kablo", "steel cable", "Stahlkabel"), { cls: "mut", halo: true }), f.dimH(30, 304, 166, o.dEt, true, true));
     } else {
       s.add(f.rect(24, 54, 280, 14, "obj", 7), f.rect(24, 100, 280, 14, "obj", 7), f.rect(12, 46, 12, 76, "obj", 2), f.circle(316, 61, 6), f.circle(316, 107, 6));
       s.add(f.text(164, 40, FC(f, "hava dolu boru", "air-filled pipe", "luftgefülltes Rohr"), { cls: "mut", halo: true }), f.text(164, 134, FC(f, "helyum dolu boru", "helium-filled pipe", "heliumgefülltes Rohr"), { cls: "mut", halo: true }));
@@ -170,24 +171,24 @@
             w("Havada: t_h = {d} / 340 = {=d/340:2} s. Suda: t_s = {d} / 1500 = {=d/1500:2} s.", "Through air: t_a = {d} / 340 = {=d/340:2} s. Through water: t_w = {d} / 1500 = {=d/1500:2} s.", "Durch die Luft: t_L = {d} / 340 = {=d/340:2} s. Durch das Wasser: t_W = {d} / 1500 = {=d/1500:2} s."),
             w("Fark: Δt = {=d/340:2} − {=d/1500:2} = {=d/340-d/1500:2} s.", "Difference: Δt = {=d/340:2} − {=d/1500:2} = {=d/340-d/1500:2} s.", "Unterschied: Δt = {=d/340:2} − {=d/1500:2} = {=d/340-d/1500:2} s.")]),
         },
-        { // k4 granit: havadaki süre isteniyor
-          vars: { n: { values: [1, 2, 3, 4] }, dt: "0.9 * n" }, unit: U("s"), decimals: 0, answer: "10 * dt / 9",
-          distractors: ["dt", "10 * dt", "dt / 9", "9 * dt / 10", "dt * 340 / 3400"],
-          figure: (v, f) => ortamFig(f, { tur: "granit", dEt: "d", dtEt: "Δt = " + f.n(Math.round(v.dt * 10) / 10) + " s" }),
-          text: X((w) => w("Bir taş ocağında, büyük bir granit kütlenin bir ucuna vurulan çekicin sesi karşı uçtaki bir işçiye hem granit içinden hem de havadan ulaşıyor; granitten gelen ses havadan gelenden {=dt:1} s önce duyuluyor. Ses granit içinde 3400 m/s, havada ise 340 m/s hızla yayıldığına göre havadan gelen ses kaç saniyede ulaşır?",
-            "In a quarry the sound of a hammer blow at one end of a large granite mass reaches a worker at the other end both through the granite and through the air; the sound through the granite is heard {=dt:1} s before the one through the air. The speed of sound is 340 m/s in air and 3400 m/s in granite. How many seconds does the sound through the air take to arrive?",
-            "In einem Steinbruch erreicht der Schall eines Hammerschlags am einen Ende eines großen Granitblocks einen Arbeiter am anderen Ende sowohl durch den Granit als auch durch die Luft; der Schall durch den Granit wird {=dt:1} s vor dem durch die Luft gehört. Die Schallgeschwindigkeit beträgt in Luft 340 m/s und in Granit 3400 m/s. Nach wie vielen Sekunden kommt der Schall durch die Luft an?")),
+        { // k4 deniz tabanındaki çelik kablo ve su: uzaklık
+          vars: { dt: { values: [1, 2, 3] }, d: "2125 * dt" }, answer: "d",
+          distractors: ["1500 * dt", "5100 * dt", "3600 * dt", "1500 * dt * 5100 / (5100 + 1500)", "dt * 2125 / 2"],
+          figure: (v, f) => ortamFig(f, { tur: "kablo", dEt: "d = ?", dtEt: "Δt = " + f.n(v.dt) + " s" }),
+          text: X((w) => w("Deniz tabanına serilmiş uzun bir çelik kablonun bir ucuna çekiçle vuruluyor. Diğer uçtaki bir dalgıç sesi önce kablodan, sonra sudan duyuyor; iki ses arasında {dt} s var. Ses çelikte 5100 m/s, suda ise 1500 m/s hızla yayıldığına göre çekiç darbesi dalgıçtan kaç m uzaktadır?",
+            "A hammer strikes one end of a long steel cable laid on the sea floor. A diver at the other end hears the sound first through the cable and then through the water; the two sounds are {dt} s apart. The speed of sound is 5100 m/s in steel and 1500 m/s in water. How far from the diver is the hammer blow, in m?",
+            "Auf ein Ende eines langen, auf dem Meeresboden verlegten Stahlkabels wird mit einem Hammer geschlagen. Ein Taucher am anderen Ende hört den Schall zuerst durch das Kabel, dann durch das Wasser; zwischen beiden Geräuschen liegen {dt} s. Die Schallgeschwindigkeit beträgt in Stahl 5100 m/s und in Wasser 1500 m/s. Wie weit ist der Hammerschlag vom Taucher entfernt, in m?")),
           steps: X((w) => [
-            w("Aynı d yolu için d = 340 t_h = 3400 t_g ve t_h − t_g = Δt ⇒ t_g = t_h / 10.", "For the same path d = 340 t_a = 3400 t_g and t_a − t_g = Δt ⇒ t_g = t_a / 10.", "Für denselben Weg d gilt d = 340 t_L = 3400 t_G und t_L − t_G = Δt ⇒ t_G = t_L / 10."),
-            w("t_h − t_h/10 = {=dt:1} ⇒ 0,9 t_h = {=dt:1} ⇒ t_h = {=10*dt/9:0} s.", "t_a − t_a/10 = {=dt:1} ⇒ 0.9 t_a = {=dt:1} ⇒ t_a = {=10*dt/9:0} s.", "t_L − t_L/10 = {=dt:1} ⇒ 0,9 t_L = {=dt:1} ⇒ t_L = {=10*dt/9:0} s.")]),
+            w("Suda t_s = d/1500, kabloda t_k = d/5100; fark Δt = d (1/1500 − 1/5100) = d · 3600 / 7 650 000 = d / 2125.", "In water t_w = d/1500, in the cable t_c = d/5100; difference Δt = d (1/1500 − 1/5100) = d · 3600 / 7 650 000 = d / 2125.", "Im Wasser t_W = d/1500, im Kabel t_K = d/5100; Unterschied Δt = d (1/1500 − 1/5100) = d · 3600 / 7 650 000 = d / 2125."),
+            w("d = 2125 · {dt} = {d} m.", "d = 2125 · {dt} = {d} m.", "d = 2125 · {dt} = {d} m.")]),
         },
         { // k5 hava ve helyum dolu iki boru: helyumdaki süre
           vars: { d: { values: [1020, 2040, 3060, 4080] }, dt: "d / 340 - d / 1020" }, unit: U("s"), decimals: 0, answer: "d / 1020",
           distractors: ["dt", "d / 340", "2 * dt", "dt / 3", "dt * 3"],
           figure: (v, f) => ortamFig(f, { tur: "helyum", dEt: "d", dtEt: "Δt = " + f.n(Math.round(v.dt)) + " s" }),
-          text: X((w) => w("Bir fizik şovunda, biri havayla, diğeri helyumla dolu aynı uzunlukta iki boru bulunuyor. Her ikisinin bir ucundan aynı anda ses verilince diğer uçtaki alıcılardan helyum borusundaki sesi {=dt:0} s önce algılıyor. Ses helyum içinde 1020 m/s, havada ise 340 m/s hızla yayıldığına göre sesin helyum borusunu geçmesi kaç saniye sürmüştür?",
-            "In a physics show there are two pipes of the same length, one filled with air and one with helium. A sound is made at the same instant at one end of both; the receivers at the other ends detect the sound in the helium pipe {=dt:0} s earlier. The speed of sound is 340 m/s in air and 1020 m/s in helium. How many seconds did the sound take to travel along the helium pipe?",
-            "In einer Physikshow gibt es zwei gleich lange Rohre, eines mit Luft, eines mit Helium gefüllt. Ein Ton wird gleichzeitig an einem Ende beider Rohre erzeugt; die Empfänger am anderen Ende registrieren den Schall im Heliumrohr {=dt:0} s früher. Die Schallgeschwindigkeit beträgt in Luft 340 m/s und in Helium 1020 m/s. Wie viele Sekunden brauchte der Schall durch das Heliumrohr?")),
+          text: X((w) => w("Bir fizik şovunda, biri havayla, diğeri helyumla dolu aynı uzunlukta iki boru bulunuyor. Her ikisinin bir ucundan aynı anda ses verilince diğer uçtaki alıcılardan helyum borusundaki sesi {=dt:0} s önce algılıyor. Ses helyum içinde yaklaşık 1020 m/s, havada ise 340 m/s hızla yayıldığına göre sesin helyum borusunu geçmesi kaç saniye sürmüştür?",
+            "In a physics show there are two pipes of the same length, one filled with air and one with helium. A sound is made at the same instant at one end of both; the receivers at the other ends detect the sound in the helium pipe {=dt:0} s earlier. The speed of sound is 340 m/s in air and about 1020 m/s in helium. How many seconds did the sound take to travel along the helium pipe?",
+            "In einer Physikshow gibt es zwei gleich lange Rohre, eines mit Luft, eines mit Helium gefüllt. Ein Ton wird gleichzeitig an einem Ende beider Rohre erzeugt; die Empfänger am anderen Ende registrieren den Schall im Heliumrohr {=dt:0} s früher. Die Schallgeschwindigkeit beträgt in Luft 340 m/s und in Helium etwa 1020 m/s. Wie viele Sekunden brauchte der Schall durch das Heliumrohr?")),
           steps: X((w) => [
             w("Aynı uzunluk için 340 t_h = 1020 t_he ⇒ t_h = 3 t_he; fark t_h − t_he = 2 t_he = {=dt:0} s.", "For the same length 340 t_a = 1020 t_he ⇒ t_a = 3 t_he; the difference t_a − t_he = 2 t_he = {=dt:0} s.", "Bei gleicher Länge gilt 340 t_L = 1020 t_He ⇒ t_L = 3 t_He; der Unterschied t_L − t_He = 2 t_He = {=dt:0} s."),
             w("t_he = {=dt:0} / 2 = {=d/1020:0} s.", "t_he = {=dt:0} / 2 = {=d/1020:0} s.", "t_He = {=dt:0} / 2 = {=d/1020:0} s.")]),
