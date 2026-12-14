@@ -228,8 +228,8 @@
           figure: (v, f) => {
             const s = f.svg(340, 180), yt = 92, xb = 200, xq = xb - 20 * v.r, xp = 272;
             s.add(f.ground(20, xp - 6, yt), f.rect(xb - 16, yt - 26, 32, 26, "obj", 2), f.text(xb, yt - 13, "+", { size: 12 }),
-              et(f, xb, yt - 38, "+" + f.n(v.q) + " nC"),
-              f.yuk(xq, yt - 15, "−", { r: 10, size: 11 }), f.line(xq, yt - 5, xq, yt, "ln thick"), et(f, xq, yt - 34, "−" + f.n(v.Q) + " nC"),
+              et(f, xb - 16, yt - 38, "+" + f.n(v.q) + " nC", "start"),
+              f.yuk(xq, yt - 15, "−", { r: 10, size: 11 }), f.line(xq, yt - 5, xq, yt, "ln thick"), et(f, xq + 10, yt - 34, "−" + f.n(v.Q) + " nC", "end"),
               f.line(xb + 16, yt - 13, xp, yt - 13), f.makara(xp, yt - 3, 10), f.line(xp + 10, yt - 3, xp + 10, 136),
               f.rect(xp - 4, 136, 28, 26, "obj", 2), et(f, xp + 10, 174, "m = ?"),
               f.dimH(xq, xb, yt + 18, f.n(v.r) + " cm", true));
