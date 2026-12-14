@@ -112,4 +112,20 @@ S["yazili-isi-hal-degisimi-isi-zaman-grafigi-erime"] = { parts: {
   2: (s) => { const h = hal(s); return h.P * h.t[2] / (h.m * h.dT3) / 1000; },
 } };
 
+// ---- 9 ısı: sıcak su + eksi sıcaklıkta buz, kalan buz (SI: J, kg) ----
+const BK = {
+  1: { ms: [200, 250, 300, 350, 400], Ts: [30, 25, 35, 30, 40], mb: [150, 150, 200, 250, 250], Tb: [10, 12, 15, 10, 20] },
+  2: { ms: [300, 250, 400, 350, 500], Ts: [60, 70, 50, 65, 45], mb: [300, 300, 400, 500, 400], Tb: [15, 10, 20, 12, 18] },
+  3: { ms: [200, 150, 250, 300, 400], Ts: [40, 50, 30, 45, 35], mb: [150, 120, 200, 250, 300], Tb: [20, 15, 10, 12, 16] },
+  4: { ms: [1000, 1500, 2000, 1200, 1800], Ts: [24, 28, 26, 30, 22], mb: [500, 600, 900, 800, 800], Tb: [10, 15, 12, 18, 20] },
+  5: { ms: [800, 1000, 1200, 1500, 2000], Ts: [20, 25, 30, 22, 28], mb: [500, 600, 800, 700, 1000], Tb: [15, 20, 10, 12, 18] },
+};
+const bk = (s) => { const d = BK[s.kurgu], i = s.p - 1; const ms = d.ms[i] / 1000, mb = d.mb[i] / 1000;
+  const Qs = ms * 4200 * d.Ts[i], Qb = mb * 2100 * d.Tb[i]; return { Qs, Qb, kal: mb - (Qs - Qb) / 336000 }; };
+S["yazili-isi-buz-su-karisim-kalan-buz"] = { parts: {
+  0: (s) => bk(s).Qs / 1000,
+  1: (s) => bk(s).Qb / 1000,
+  2: (s) => bk(s).kal * 1000,
+} };
+
 module.exports = S;

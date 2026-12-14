@@ -2,6 +2,7 @@
 // cevaplar kodla hesaplanır, tools/dogruluk.js bağımsız çözümlerle (tools/solvers-ht2.js) yeniden hesaplar.
 //   ht2-genlesme: iki parçanın boyca uzaması ΔL = α·L<sub>0</sub>·ΔT; aralarındaki derzde (boşlukta) kalan boşluk (5 farklı düzenek)
 //   ht2-hal-grafik: sabit güçle ısıtılan katının sıcaklık-zaman grafiğinden öz ısılar ve erime ısısı (5 farklı madde)
+//   ht2-buz-karisim: sıcak suya atılan eksi sıcaklıktaki buzun ısıl dengede yalnız bir kısmının erimesi; kalan buz kütlesi (5 farklı kap)
 // Genleşme Maarif programında yoktur (müfredat 0); eski program 9. sınıf ısı konusudur.
 (function () {
   "use strict";
@@ -166,6 +167,79 @@
         text: X((w) => w("Bir döküm atölyesinde {m} g kütleli katı çinko, bir kapta {P} W'lık sabit güçle ısıtılıyor. Isı kaybı yoktur. Çinkonun sıcaklık-zaman grafiği şekilde verilmiştir. Aşağıdaki soruları cevaplayınız.",
           "In a foundry {m} g of solid zinc in a vessel is heated with a constant power of {P} W. There is no heat loss. The temperature-time graph of the zinc is shown. Answer the questions.",
           "In einer Gießerei werden {m} g festes Zink in einem Gefäß mit einer konstanten Leistung von {P} W erwärmt. Es gibt keinen Wärmeverlust. Das Temperatur-Zeit-Diagramm des Zinks ist abgebildet. Beantworte die Fragen.")),
+      },
+    ],
+  });
+
+  // ======================= buz-karisim =======================
+  // su (m<sub>s</sub>, T<sub>s</sub>) + buz (m<sub>b</sub>, −T<sub>b</sub>); c<sub>su</sub> = 4,2, c<sub>buz</sub> = 2,1 J/g·°C, L = 336 J/g. Denge 0 °C'de, buzun bir kısmı erir.
+  function buzFig(f, v, o) {
+    const s = f.svg(340, 170);
+    s.add(f.isiKap(24, 40, 112, 96, o.kap, { sivi: 0.6, cls: "liq", buz: 4, kapak: !!o.kapak, termo: !!o.termo }));
+    s.add(f.text(80, 156, FC(f, o.ad[0], o.ad[1], o.ad[2]), { cls: "mut", size: 11 }));
+    s.add(f.rect(176, 52, 14, 14, "liq", 2), f.text(198, 59, FC(f, "su: ", "water: ", "Wasser: ") + f.$("ms") + " g, " + f.$("Ts") + " °C", { a: "start", size: 12 }));
+    s.add(f.buzKup(176, 86, 14), f.text(198, 93, FC(f, "buz: ", "ice: ", "Eis: ") + f.$("mb") + " g, −" + f.$("Tb") + " °C", { a: "start", size: 12 }));
+    return s;
+  }
+  const bv = (ms, Ts, mb, Tb) => ({ p: P5, ms: pk(...ms), Ts: pk(...Ts), mb: pk(...mb), Tb: pk(...Tb),
+    Qs: "ms * 4.2 * Ts / 1000", Qb: "mb * 2.1 * Tb / 1000", mel: "(Qs - Qb) * 1000 / 336", kal: "mb - mel" });
+  QB.add({
+    id: "yazili-isi-buz-su-karisim-kalan-buz", subject: "fizik", topic: "isi", grade: 9, level: 3,
+    aile: "ht2-buz-karisim", type: "yazili", outcome: "FİZ.9.4.4",
+    parts: [
+      { kind: "number", points: 1, unit: "kJ", answer: "Qs", decimals: 2,
+        text: L3("Su, 0 °C'ye kadar soğurken çevreye en fazla kaç kJ ısı verebilir? (c<sub>su</sub> = 4,2 J/g·°C)", "How much heat, in kJ, can the water give off at most while cooling down to 0 °C? (c<sub>water</sub> = 4.2 J/g·°C)", "Wie viel Wärme in kJ kann das Wasser höchstens abgeben, während es auf 0 °C abkühlt? (c<sub>Wasser</sub> = 4,2 J/g·°C)"),
+        solution: L3("Q = m · c · ΔT = {ms} · 4,2 · {Ts} = {=ms*4.2*Ts:0} J = {Qs} kJ.", "Q = m · c · ΔT = {ms} · 4.2 · {Ts} = {=ms*4.2*Ts:0} J = {Qs} kJ.", "Q = m · c · ΔT = {ms} · 4,2 · {Ts} = {=ms*4.2*Ts:0} J = {Qs} kJ.") },
+      { kind: "number", points: 1, unit: "kJ", answer: "Qb", decimals: 2,
+        text: L3("Buzu erimeye başlayacağı 0 °C'ye getirmek için kaç kJ ısı gerekir? (c<sub>buz</sub> = 2,1 J/g·°C)", "How much heat, in kJ, is needed to warm the ice to 0 °C, where it starts to melt? (c<sub>ice</sub> = 2.1 J/g·°C)", "Wie viel Wärme in kJ wird benötigt, um das Eis auf 0 °C zu erwärmen, wo es zu schmelzen beginnt? (c<sub>Eis</sub> = 2,1 J/g·°C)"),
+        solution: L3("Q = {mb} · 2,1 · {Tb} = {=mb*2.1*Tb:0} J = {Qb} kJ.", "Q = {mb} · 2.1 · {Tb} = {=mb*2.1*Tb:0} J = {Qb} kJ.", "Q = {mb} · 2,1 · {Tb} = {=mb*2.1*Tb:0} J = {Qb} kJ.") },
+      { kind: "number", points: 2, unit: "g", answer: "kal", decimals: 1,
+        partial: [{ points: 1, text: L3("Eritmeye ayrılan ısıyı (Q<sub>su</sub> − Q<sub>buz</sub>) bulur ve L ile böler.", "Finds the heat left for melting (Q<sub>water</sub> − Q<sub>ice</sub>) and divides by L.", "Bestimmt die zum Schmelzen übrige Wärme (Q<sub>Wasser</sub> − Q<sub>Eis</sub>) und teilt durch L.") }],
+        text: L3("Isıl denge kurulduğunda kaç g buz erimeden kalır? (Buzun erime ısısı 336 J/g'dır; ısı kaybı yoktur.)", "When thermal equilibrium is reached, how many g of ice remain unmelted? (Latent heat of fusion of ice is 336 J/g; no heat loss.)", "Wie viel g Eis bleiben ungeschmolzen, wenn das thermische Gleichgewicht erreicht ist? (Schmelzwärme von Eis 336 J/g; kein Wärmeverlust.)"),
+        solution: L3("Eritmeye kalan ısı = {Qs} − {Qb} = {=Qs-Qb:2} kJ. Eriyen buz = {=(Qs-Qb)*1000:0} / 336 = {mel} g. Kalan buz = {mb} − {mel} = {kal} g.", "Heat left for melting = {Qs} − {Qb} = {=Qs-Qb:2} kJ. Melted ice = {=(Qs-Qb)*1000:0} / 336 = {mel} g. Remaining ice = {mb} − {mel} = {kal} g.", "Zum Schmelzen übrige Wärme = {Qs} − {Qb} = {=Qs-Qb:2} kJ. Geschmolzenes Eis = {=(Qs-Qb)*1000:0} / 336 = {mel} g. Restliches Eis = {mb} − {mel} = {kal} g.") },
+      { kind: "text", points: 2,
+        text: L3("Denge sıcaklığı kaç °C'dir? Bunu, kapta hâlâ buz olması ile ilişkilendirerek açıklayınız.", "What is the equilibrium temperature in °C? Explain it using the fact that there is still ice in the container.", "Wie groß ist die Gleichgewichtstemperatur in °C? Erkläre sie damit, dass noch Eis im Gefäß ist."),
+        model: L3("Denge sıcaklığı 0 °C'dir. Kapta buz ile su birlikte durduğu sürece sıcaklık erime sıcaklığı olan 0 °C'de kalır; su daha fazla ısı verseydi tüm buz erir, sonra sıcaklık 0 °C'nin üstüne çıkardı. Burada suyun verebileceği ısı buzun tamamını eritmeye yetmediği için buz kalır.", "The equilibrium temperature is 0 °C. As long as ice and water are together in the container the temperature stays at the melting point, 0 °C; only if the water could give off more heat would all the ice melt and the temperature rise above 0 °C. Here the heat the water can give is not enough to melt all the ice, so some ice remains.", "Die Gleichgewichtstemperatur beträgt 0 °C. Solange Eis und Wasser zusammen im Gefäß sind, bleibt die Temperatur beim Schmelzpunkt 0 °C; nur wenn das Wasser mehr Wärme abgeben könnte, würde alles Eis schmelzen und die Temperatur über 0 °C steigen. Hier reicht die vom Wasser abgegebene Wärme nicht, um das gesamte Eis zu schmelzen, daher bleibt Eis übrig."),
+        rubric: [
+          { points: 1, text: L3("Denge sıcaklığının 0 °C olduğunu yazar.", "Writes that the equilibrium temperature is 0 °C.", "Schreibt, dass die Gleichgewichtstemperatur 0 °C beträgt.") },
+          { points: 1, text: L3("Buz ve su birlikteyken sıcaklığın 0 °C'de kaldığını, suyun verdiği ısının buzun tamamını eritmeye yetmediğini belirtir.", "States that with ice and water together the temperature stays at 0 °C and the heat from the water is not enough to melt all the ice.", "Nennt, dass die Temperatur bei Eis und Wasser zusammen bei 0 °C bleibt und die Wärme des Wassers nicht zum Schmelzen allen Eises reicht.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 limonata + buz
+        vars: bv([200, 250, 300, 350, 400], [30, 25, 35, 30, 40], [150, 150, 200, 250, 250], [10, 12, 15, 10, 20]),
+        figure: (v, f) => buzFig(f, v, { kap: "beher", ad: ["limonata bardağı", "lemonade jug", "Limonadenkrug"] }),
+        text: X((w) => w("Bir kafede {ms} g kütleli {Ts} °C'lik limonataya, derin dondurucudan çıkarılmış {mb} g kütleli −{Tb} °C'lik buz küpleri atılıyor. Kap ısıca yalıtılmış kabul edilsin. Aşağıdaki soruları cevaplayınız.",
+          "In a café, ice cubes of mass {mb} g at −{Tb} °C, taken from a deep freezer, are dropped into {ms} g of lemonade at {Ts} °C. Treat the container as thermally insulated. Answer the questions.",
+          "In einem Café werden aus dem Tiefkühlfach genommene Eiswürfel der Masse {mb} g mit −{Tb} °C in {ms} g Limonade mit {Ts} °C gegeben. Das Gefäß gilt als wärmeisoliert. Beantworte die Fragen.")),
+      },
+      { // k2 termos: sıcak su + buz
+        vars: bv([300, 250, 400, 350, 500], [60, 70, 50, 65, 45], [300, 300, 400, 500, 400], [15, 10, 20, 12, 18]),
+        figure: (v, f) => buzFig(f, v, { kap: "kalorimetre", kapak: true, ad: ["termos", "thermos flask", "Thermoskanne"] }),
+        text: X((w) => w("Bir termosta {ms} g kütleli {Ts} °C'lik sıcak su vardır. İçine −{Tb} °C'de {mb} g buz bırakılıp kapak kapatılıyor; dış ortamla ısı alışverişi yoktur. Aşağıdaki soruları cevaplayınız.",
+          "A thermos flask contains {ms} g of hot water at {Ts} °C. {mb} g of ice at −{Tb} °C is added and the lid is closed; there is no heat exchange with the surroundings. Answer the questions.",
+          "In einer Thermoskanne sind {ms} g heißes Wasser mit {Ts} °C. Es werden {mb} g Eis mit −{Tb} °C hinzugegeben und der Deckel geschlossen; es gibt keinen Wärmeaustausch mit der Umgebung. Beantworte die Fragen.")),
+      },
+      { // k3 laboratuvar kalorimetre
+        vars: bv([200, 150, 250, 300, 400], [40, 50, 30, 45, 35], [150, 120, 200, 250, 300], [20, 15, 10, 12, 16]),
+        figure: (v, f) => buzFig(f, v, { kap: "kalorimetre", termo: true, ad: ["kalorimetre kabı", "calorimeter", "Kalorimeter"] }),
+        text: X((w) => w("Bir deneyde yalıtılmış kalorimetre kabındaki {ms} g su {Ts} °C'dedir. Kaba −{Tb} °C sıcaklıktaki {mb} g buz bırakılıyor ve ısıl denge bekleniyor. Kabın ısı sığası ihmal ediliyor. Aşağıdaki soruları cevaplayınız.",
+          "In an experiment the {ms} g of water in an insulated calorimeter is at {Ts} °C. {mb} g of ice at −{Tb} °C is put in and the system is left to reach thermal equilibrium. The heat capacity of the container is neglected. Answer the questions.",
+          "In einem Versuch sind {ms} g Wasser in einem isolierten Kalorimeter bei {Ts} °C. Es werden {mb} g Eis mit −{Tb} °C hineingegeben und das thermische Gleichgewicht abgewartet. Die Wärmekapazität des Gefäßes wird vernachlässigt. Beantworte die Fragen.")),
+      },
+      { // k4 balık taşıma kovası
+        vars: bv([1000, 1500, 2000, 1200, 1800], [24, 28, 26, 30, 22], [500, 600, 900, 800, 800], [10, 15, 12, 18, 20]),
+        figure: (v, f) => buzFig(f, v, { kap: "tencere", ad: ["balık kovası", "fish bucket", "Fischeimer"] }),
+        text: X((w) => w("Bir balıkçı, yazın {ms} g kütleli {Ts} °C'lik deniz suyuyla dolu yalıtımlı kovasını soğutmak için içine −{Tb} °C'de {mb} g buz koyuyor. Isı kaybı yoktur ve suyun özellikleri tatlı su gibi alınır. Aşağıdaki soruları cevaplayınız.",
+          "In summer a fisherman puts {mb} g of ice at −{Tb} °C into his insulated bucket holding {ms} g of sea water at {Ts} °C to cool it. There is no heat loss and the water is treated like fresh water. Answer the questions.",
+          "Im Sommer gibt ein Fischer {mb} g Eis mit −{Tb} °C in seinen isolierten Eimer mit {ms} g Meerwasser von {Ts} °C, um es zu kühlen. Es gibt keinen Wärmeverlust, das Wasser wird wie Süßwasser behandelt. Beantworte die Fragen.")),
+      },
+      { // k5 içecek soğutma kabı
+        vars: bv([800, 1000, 1200, 1500, 2000], [20, 25, 30, 22, 28], [500, 600, 800, 700, 1000], [15, 20, 10, 12, 18]),
+        figure: (v, f) => buzFig(f, v, { kap: "fincan", ad: ["soğutma kabı", "cooling tub", "Kühlwanne"] }),
+        text: X((w) => w("Bir piknikte {ms} g kütleli {Ts} °C'lik suyla dolu yalıtımlı bir soğutma kabına, dondurucudan çıkan −{Tb} °C'de {mb} g buz boşaltılıyor. Isı kaybı yoktur. Aşağıdaki soruları cevaplayınız.",
+          "At a picnic {mb} g of ice at −{Tb} °C from the freezer is poured into an insulated cooling tub holding {ms} g of water at {Ts} °C. There is no heat loss. Answer the questions.",
+          "Bei einem Picknick werden {mb} g Eis mit −{Tb} °C aus dem Gefrierfach in eine isolierte Kühlwanne mit {ms} g Wasser von {Ts} °C geschüttet. Es gibt keinen Wärmeverlust. Beantworte die Fragen.")),
       },
     ],
   });
