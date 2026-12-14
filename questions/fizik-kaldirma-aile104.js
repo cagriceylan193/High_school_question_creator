@@ -230,4 +230,117 @@
       },
     ],
   });
+
+  // ---- şekil: sıvıya giren / sıvıdan çıkan cisim (düşey kesit, ölçekli) ----
+  // o: {kap, cls, Ys (yüzey y), YB (taban y), kind, r (cisim yarı boyu px), cy (cisim merkezi y), iskele, hayalet (y), dims: [[y1, y2, yazı]], not}
+  function dalmaFig(f, o) {
+    const s = f.svg(400, 210), X0 = o.kx ?? 14, BW = o.kw ?? 200, cx = 104, top = o.ktop ?? Math.min(o.Ys - 24, 14), dx = o.dimX ?? cx + o.r + 16;
+    s.add(f.kapSivi(X0, top, BW, o.YB - top, o.YB - o.Ys, { kind: o.kap, cls: o.cls || "liq" }));
+    if (o.iskele) s.add(f.rect(X0 + 2, o.cy + o.r, cx - o.r - X0 - 2, 8, "obj"));
+    if (o.hayalet) s.add(f.cisimSekli(cx, o.hayalet, 2 * o.r, 2 * o.r, o.kind, { cls: "ghost" }));
+    s.add(f.cisimSekli(cx, o.cy, 2 * o.r, 2 * o.r, o.kind));
+    o.dims.forEach(([y1, y2, t, x, sol]) => s.add(f.dimV(x ?? dx, y1, y2, t, sol)));
+    o.not.forEach((n, i) => s.add(f.text(232, 40 + 20 * i, n, { a: "start", halo: true, size: 12 })));
+    return s;
+  }
+
+  // ======================================================================================
+  // ZOR · yazili-kaldirma-dalma-yukselme: sıvıya giren/sıvıda bırakılan cismin hareketi (sürtünme yok).
+  //   Adım 1: sıvı içindeki ivme (F_net = |F_k − G|, a = F_net / m); adım 2: sabit ivmeli hareket (v² = 2·a·x, x = v·t/2).
+  // ======================================================================================
+  QB.add({
+    id: "yazili-kaldirma-dalma-yukselme", subject: "fizik", topic: "kaldirma", grade: 10, level: 3,
+    aile: "kaldirma-sivida-ivmeli-hareket", type: "yazili", outcome: "FİZ.9.3.5",
+    parts: [
+      { kind: "number", points: 2, unit: U("m/s"), answer: "v", decimals: 2,
+        text: L3("{if:kurgu == 2|Topun su yüzeyine ulaştığı andaki|{if:kurgu == 5|Taşın göl tabanına çarptığı andaki|Cismin sıvıya girdiği andaki}} sürati kaç m/s'dir?",
+          "What is the speed of {if:kurgu == 2|the ball when it reaches the water surface|{if:kurgu == 5|the stone when it hits the lake bed|the body when it enters the liquid}}, in m/s?",
+          "Wie groß ist die Geschwindigkeit {if:kurgu == 2|des Balls beim Erreichen der Wasseroberfläche|{if:kurgu == 5|des Steins beim Aufprall auf den Seegrund|des Körpers beim Eintauchen in die Flüssigkeit}}, in m/s?"),
+        solution: K5(
+          ["Havada serbest düşme: v² = 2 · g · h = 2 · 10 · {h} ⇒ v = {=v:2} m/s.",
+            "Önce ivme (2. madde): a = {=a:2} m/s² yukarı. Sabit ivmeyle {D} m yol: v² = 2 · a · D = 2 · {=a:2} · {D} ⇒ v = {=v:2} m/s.",
+            "Havada serbest düşme: v² = 2 · g · h = 2 · 10 · {h} ⇒ v = {=v:2} m/s.",
+            "Havada serbest düşme: v² = 2 · g · h = 2 · 10 · {h} ⇒ v = {=v:2} m/s.",
+            "Önce ivme (2. madde): a = {=a:2} m/s² aşağı. Durgun başlayıp {D} m yol: v² = 2 · a · D = 2 · {=a:2} · {D} ⇒ v = {=v:2} m/s."],
+          ["Free fall in air: v² = 2 · g · h = 2 · 10 · {h} ⇒ v = {=v:2} m/s.",
+            "First the acceleration (part 2): a = {=a:2} m/s² upward. Over {D} m with constant acceleration: v² = 2 · a · D = 2 · {=a:2} · {D} ⇒ v = {=v:2} m/s.",
+            "Free fall in air: v² = 2 · g · h = 2 · 10 · {h} ⇒ v = {=v:2} m/s.",
+            "Free fall in air: v² = 2 · g · h = 2 · 10 · {h} ⇒ v = {=v:2} m/s.",
+            "First the acceleration (part 2): a = {=a:2} m/s² downward. Starting from rest over {D} m: v² = 2 · a · D = 2 · {=a:2} · {D} ⇒ v = {=v:2} m/s."],
+          ["Freier Fall in Luft: v² = 2 · g · h = 2 · 10 · {h} ⇒ v = {=v:2} m/s.",
+            "Zuerst die Beschleunigung (Teil 2): a = {=a:2} m/s² nach oben. Über {D} m mit konstanter Beschleunigung: v² = 2 · a · D = 2 · {=a:2} · {D} ⇒ v = {=v:2} m/s.",
+            "Freier Fall in Luft: v² = 2 · g · h = 2 · 10 · {h} ⇒ v = {=v:2} m/s.",
+            "Freier Fall in Luft: v² = 2 · g · h = 2 · 10 · {h} ⇒ v = {=v:2} m/s.",
+            "Zuerst die Beschleunigung (Teil 2): a = {=a:2} m/s² nach unten. Aus der Ruhe über {D} m: v² = 2 · a · D = 2 · {=a:2} · {D} ⇒ v = {=v:2} m/s."]) },
+      { kind: "number", points: 3, unit: U("m/s²"), answer: "a", decimals: 2,
+        partial: [{ points: 1, text: L3("Sıvı içinde cisme etkiyen net kuvveti F_k ile G'nin farkı olarak yazar.", "Writes the net force in the liquid as the difference of F_b and G.", "Schreibt die Gesamtkraft in der Flüssigkeit als Differenz von F_A und G.") }],
+        text: L3("Cismin sıvının içindeki ivmesinin büyüklüğü kaç m/s²'dir?", "What is the magnitude of the body's acceleration inside the liquid, in m/s²?", "Wie groß ist der Betrag der Beschleunigung des Körpers in der Flüssigkeit, in m/s²?"),
+        solution: L3("{if:kurgu == 4|Dalış sırasında cisim sabit ivmeyle yavaşlayıp durur: v² = 2 · a · d ⇒ a = {=v:2}² / (2 · {d}) = {=a:2} m/s².|Cismin hacmi V ise F_k = d_sıvı · V · g ve G = d_cisim · V · g. Net kuvvet, büyük olandan küçük olan çıkarılarak F_net = (d_büyük − d_küçük) · V · g; m = d_cisim · V ile a = (d_büyük − d_küçük) / d_cisim · g = ({=max(ds,dc)} − {=min(ds,dc)}) / {dc} · 10 = {=a:2} m/s² ({if:kurgu == 5|aşağı|yukarı}).}",
+          "{if:kurgu == 4|During the dive the body slows down with constant deceleration and stops: v² = 2 · a · d ⇒ a = {=v:2}² / (2 · {d}) = {=a:2} m/s².|If the body's volume is V, F_b = d_liquid · V · g and G = d_body · V · g. Net force, larger minus smaller: F_net = (d_larger − d_smaller) · V · g; with m = d_body · V, a = (d_larger − d_smaller) / d_body · g = ({=max(ds,dc)} − {=min(ds,dc)}) / {dc} · 10 = {=a:2} m/s² ({if:kurgu == 5|downward|upward}).}",
+          "{if:kurgu == 4|Beim Eintauchen bremst der Körper gleichmäßig ab bis zum Stillstand: v² = 2 · a · d ⇒ a = {=v:2}² / (2 · {d}) = {=a:2} m/s².|Hat der Körper das Volumen V, gilt F_A = d_Fl · V · g und G = d_K · V · g. Gesamtkraft, größere minus kleinere: F_ges = (d_größer − d_kleiner) · V · g; mit m = d_K · V folgt a = (d_größer − d_kleiner) / d_K · g = ({=max(ds,dc)} − {=min(ds,dc)}) / {dc} · 10 = {=a:2} m/s² ({if:kurgu == 5|nach unten|nach oben}).}") },
+      { kind: "number", points: 3, unit: U("m"), answer: "x", decimals: 2,
+        text: L3("Cisim sıvıda en fazla kaç m derine iner?", "What is the greatest depth, in m, that the body reaches in the liquid?", "Wie tief, in m, taucht der Körper höchstens in die Flüssigkeit ein?"),
+        solution: L3("Cisim yüzeye v ile girer, yukarı yönlü a ivmesiyle yavaşlar: x = v² / (2 · a) = {=v:2}² / (2 · {=a:2}) = {=x:2} m.", "The body enters with v and slows with the upward acceleration a: x = v² / (2 · a) = {=v:2}² / (2 · {=a:2}) = {=x:2} m.", "Der Körper taucht mit v ein und wird mit der nach oben gerichteten Beschleunigung a gebremst: x = v² / (2 · a) = {=v:2}² / (2 · {=a:2}) = {=x:2} m.") },
+      { kind: "text", points: 2,
+        text: L3("Bu hesapta sıvının harekete karşı direnci (sürtünme etkisi) ihmal edildi. Gerçek bir deneyde 3. maddede bulduğunuz değer nasıl çıkar? Gerekçenizi yazınız.", "This calculation neglected the liquid's resistance to motion (drag). In a real experiment, how would the value of part 3 come out? Give your reason.", "Bei dieser Rechnung wurde der Widerstand der Flüssigkeit gegen die Bewegung vernachlässigt. Wie fiele der Wert aus Teil 3 in einem echten Versuch aus? Begründen Sie."),
+        model: L3("{if:kurgu == 5|Süre daha uzun çıkar.|{if:kurgu == 4|Ölçülen derinlik direnç yüzünden kısalır; bu ölçümle hesaplanan özkütle gerçek değerden küçük çıkar.|Değer hesaplanandan küçük çıkar.}} Sıvının direnci her zaman harekete zıt yöndedir; {if:kurgu == 5|aşağı yönlü net kuvveti ve ivmeyi azaltır.|cismin hızını kaldırma ve ağırlığın yanında ayrıca azaltır.}",
+          "{if:kurgu == 5|The time comes out longer.|{if:kurgu == 4|Drag shortens the measured depth; the density calculated from it comes out smaller than the true value.|The value comes out smaller than calculated.}} The liquid's resistance always opposes the motion; {if:kurgu == 5|it reduces the downward net force and the acceleration.|it reduces the body's speed in addition to buoyancy and weight.}",
+          "{if:kurgu == 5|Die Zeit fällt länger aus.|{if:kurgu == 4|Der Widerstand verkürzt die gemessene Tiefe; die daraus berechnete Dichte fällt kleiner aus als der wahre Wert.|Der Wert fällt kleiner aus als berechnet.}} Der Widerstand der Flüssigkeit wirkt immer der Bewegung entgegen; {if:kurgu == 5|er verringert die nach unten gerichtete Gesamtkraft und die Beschleunigung.|er verringert die Geschwindigkeit zusätzlich zu Auftrieb und Gewicht.}"),
+        rubric: [
+          { points: 1, text: L3("Sonucun yönünü (küçük/büyük, kısa/uzun) doğru belirtir.", "States the direction of the change (smaller/larger, shorter/longer) correctly.", "Gibt die Richtung der Änderung (kleiner/größer, kürzer/länger) richtig an.") },
+          { points: 1, text: L3("Direncin harekete zıt yönde olduğunu gerekçe olarak yazar.", "Gives as reason that drag opposes the motion.", "Begründet, dass der Widerstand der Bewegung entgegenwirkt.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 tahta top iskeleden göle düşer: dalma derinliği
+        vars: { h: { values: [0.8, 1.25, 1.8] }, dc: 0.6, ds: 1, v: "sqrt(20 * h)", a: "(ds - dc) / dc * 10", x: "v * v / (2 * a)" },
+        figure: (v, f) => { const Ys = 84, r = 9; return dalmaFig(f, { kap: "dere", Ys, YB: 200, kind: "top", r, cy: Ys - 30 * v.h - r, iskele: true, dims: [[Ys - 30 * v.h, Ys, "h = " + f.$("h") + " m"]],
+          not: [FC(f, "tahta top", "wooden ball", "Holzkugel"), "d_{top} = " + f.n(0.6) + " g/cm³", "d_{su} = " + f.n(1) + " g/cm³", "g = 10 m/s²"] }); },
+        text: X((w) => w("Özkütlesi 0,6 g/cm³ olan tahta bir top, bir göl iskelesinin kenarından, alt ucu su yüzeyinin {h} m üstündeyken serbest bırakılıyor ve göle düşüyor. Suyun özkütlesi 1 g/cm³'tür. Hava direncini ve suyun sürtünme etkisini ihmal ediniz; top suya girince tamamen batmış kabul edilecek. (g = 10 m/s²)",
+          "A wooden ball of density 0.6 g/cm³ is released from the edge of a lake pier with its lower end {h} m above the water surface and falls into the lake. The density of water is 1 g/cm³. Neglect air resistance and the water's drag; once in the water the ball is taken as fully submerged. (g = 10 m/s²)",
+          "Eine Holzkugel der Dichte 0,6 g/cm³ wird vom Rand eines Seestegs losgelassen, während ihr unteres Ende {h} m über der Wasseroberfläche ist, und fällt in den See. Die Dichte von Wasser beträgt 1 g/cm³. Luftwiderstand und Wasserreibung werden vernachlässigt; im Wasser gilt die Kugel als ganz eingetaucht. (g = 10 m/s²)")),
+      },
+      { // k2 havuz dibinden bırakılan top yükselir, sudan fırlar: çıkış yüksekliği
+        vars: { D: { values: [0.6, 0.9, 1.2] }, dc: 0.4, ds: 1, a: "(ds - dc) / dc * 10", v: "sqrt(2 * a * D)", x: "v * v / 20" },
+        parts: [{}, {}, { text: L3("Top sudan çıktıktan sonra su yüzeyinden en fazla kaç m yükseğe çıkar?", "After leaving the water, how high above the surface, in m, does the ball rise at most?", "Wie hoch, in m, steigt der Ball nach dem Verlassen des Wassers höchstens über die Oberfläche?"),
+          solution: L3("Sudan çıktıktan sonra yalnız ağırlık etkir (ivme g, aşağı): x = v² / (2 · g) = {=v:2}² / 20 = {=x:2} m.", "Out of the water only the weight acts (acceleration g, downward): x = v² / (2 · g) = {=v:2}² / 20 = {=x:2} m.", "Außerhalb des Wassers wirkt nur das Gewicht (Beschleunigung g, nach unten): x = v² / (2 · g) = {=v:2}² / 20 = {=x:2} m.") }, {}],
+        figure: (v, f) => { const Ys = 96, r = 8, yb = Ys + 80 * v.D; return dalmaFig(f, { kap: "havuz", Ys, YB: yb, kind: "top", r, cy: yb - r, dims: [[Ys, yb, "D = " + f.$("D") + " m"]],
+          not: [FC(f, "plastik top", "plastic ball", "Plastikball"), "d_{top} = " + f.n(0.4) + " g/cm³", "d_{su} = " + f.n(1) + " g/cm³", "g = 10 m/s²"] }); },
+        text: X((w) => w("Ortalama özkütlesi 0,4 g/cm³ olan plastik bir top, bir yüzme havuzunda su yüzeyinin {D} m altında, havuz tabanında tutuluyor ve durgun hâlden serbest bırakılıyor. Top yükselip sudan fırlıyor. Suyun özkütlesi 1 g/cm³'tür; suyun ve havanın sürtünme etkisini ihmal ediniz, topun boyutunu da önemsiz sayınız. (g = 10 m/s²)",
+          "A plastic ball of average density 0.4 g/cm³ is held on the floor of a swimming pool {D} m below the water surface and released from rest. The ball rises and shoots out of the water. The density of water is 1 g/cm³; neglect drag in water and air and the size of the ball. (g = 10 m/s²)",
+          "Ein Plastikball mit der mittleren Dichte 0,4 g/cm³ wird am Boden eines Schwimmbeckens {D} m unter der Wasseroberfläche festgehalten und aus der Ruhe losgelassen. Er steigt auf und schießt aus dem Wasser. Die Dichte von Wasser beträgt 1 g/cm³; Reibung in Wasser und Luft sowie die Größe des Balls werden vernachlässigt. (g = 10 m/s²)")),
+      },
+      { // k3 mantar tıpa kovadaki suya düşer: dalma derinliği cm
+        vars: { h: { values: [0.2, 0.45, 0.8] }, dc: 0.25, ds: 1, v: "sqrt(20 * h)", a: "(ds - dc) / dc * 10", x: "100 * v * v / (2 * a)" },
+        parts: [{}, {}, { unit: U("cm"), text: L3("Tıpa suda en fazla kaç cm derine iner?", "What is the greatest depth, in cm, that the cork reaches in the water?", "Wie tief, in cm, taucht der Korken höchstens ins Wasser ein?"),
+          solution: L3("Tıpa yüzeye v ile girer, yukarı yönlü a ivmesiyle yavaşlar: x = v² / (2 · a) = {=v:2}² / (2 · {=a:2}) = {=x/100:4} m = {=x:2} cm.", "The cork enters with v and slows with the upward acceleration a: x = v² / (2 · a) = {=v:2}² / (2 · {=a:2}) = {=x/100:4} m = {=x:2} cm.", "Der Korken taucht mit v ein und wird mit der nach oben gerichteten Beschleunigung a gebremst: x = v² / (2 · a) = {=v:2}² / (2 · {=a:2}) = {=x/100:4} m = {=x:2} cm.") }, {}],
+        figure: (v, f) => { const Ys = 124, r = 6; return dalmaFig(f, { kap: "varil", kx: 68, kw: 72, ktop: 88, dimX: 156, Ys, YB: 196, kind: "mantar", r, cy: Ys - 120 * v.h - r, dims: [[Ys - 120 * v.h, Ys, "h = " + f.$("h") + " m"], [Ys, 196, "60 cm"], [88, 196, "90 cm", 56, true]],
+          not: [FC(f, "mantar tıpa", "cork stopper", "Korken"), "d_{mantar} = " + f.n(0.25) + " g/cm³", "d_{su} = " + f.n(1) + " g/cm³", "g = 10 m/s²"] }); },
+        text: X((w) => w("Bahçede, 90 cm yüksekliğindeki bir varilde 60 cm derinliğinde su vardır. Varilin tam üstünden mantar bir tıpa (özkütlesi 0,25 g/cm³) düşürülüyor. Tıpa, alt yüzü su yüzeyinin {h} m üstündeyken durgun hâlden düşmeye başlıyor. Suyun özkütlesi 1 g/cm³'tür; hava ve su direncini ihmal ediniz, tıpa suya girince tamamen batmış kabul edilecek. (g = 10 m/s²)",
+          "In a garden, a barrel 90 cm high holds water 60 cm deep. A cork stopper (density 0.25 g/cm³) is dropped right above the barrel. The cork starts from rest with its lower face {h} m above the water surface. The density of water is 1 g/cm³; neglect air and water resistance, and take the cork as fully submerged once in the water. (g = 10 m/s²)",
+          "In einem Garten steht eine 90 cm hohe Tonne mit 60 cm tiefem Wasser. Genau über der Tonne fällt ein Korken (Dichte 0,25 g/cm³). Er startet aus der Ruhe, während seine Unterseite {h} m über der Wasseroberfläche ist. Die Dichte von Wasser beträgt 1 g/cm³; Luft- und Wasserwiderstand werden vernachlässigt, im Wasser gilt der Korken als ganz eingetaucht. (g = 10 m/s²)")),
+      },
+      { // k4 ters: tuzlu suya düşen takozun ölçülen dalma derinliğinden özkütle
+        vars: { h: { values: [0.45, 0.8, 1.25] }, dc0: { values: [0.75, 0.8, 0.9] }, dc: "dc0", ds: 1.2, d: "h * dc0 / (ds - dc0)", v: "sqrt(20 * h)", a: "v * v / (2 * d)", x: "ds * 10 / (a + 10)" },
+        where: ["abs(d * 100 - round(d * 100)) < 0.000001"],
+        parts: [{}, {}, { unit: U("g/cm³"), text: L3("Takozun özkütlesi kaç g/cm³'tür?", "What is the density of the block, in g/cm³?", "Wie groß ist die Dichte des Klotzes, in g/cm³?"),
+          solution: L3("Su içinde net kuvvet yukarı: F_k − G = m · a ⇒ d_sıvı · V · g − d · V · g = d · V · a ⇒ d = d_sıvı · g / (g + a) = {ds} · 10 / (10 + {=a:2}) = {=x:2} g/cm³.", "In the liquid the net force is upward: F_b − G = m · a ⇒ d_liquid · V · g − d · V · g = d · V · a ⇒ d = d_liquid · g / (g + a) = {ds} · 10 / (10 + {=a:2}) = {=x:2} g/cm³.", "In der Flüssigkeit zeigt die Gesamtkraft nach oben: F_A − G = m · a ⇒ d_Fl · V · g − d · V · g = d · V · a ⇒ d = d_Fl · g / (g + a) = {ds} · 10 / (10 + {=a:2}) = {=x:2} g/cm³.") }, {}],
+        figure: (v, f) => { const Ys = 52, r = 7, k = 32; return dalmaFig(f, { kap: "havuz", Ys, YB: 200, kind: "tahta", r, cy: Ys - k * v.h - r, hayalet: Ys + k * v.d - r, dims: [[Ys - k * v.h, Ys, "h = " + f.$("h") + " m"], [Ys, Ys + k * v.d, "d = " + f.$("d") + " m"]],
+          not: [FC(f, "tahta takoz", "wooden block", "Holzklotz"), "d_{sıvı} = " + f.n(1.2) + " g/cm³", "g = 10 m/s²"] }); },
+        text: X((w) => w("Bir deney havuzu özkütlesi 1,2 g/cm³ olan tuzlu suyla doludur. Özkütlesi bilinmeyen küçük bir tahta takoz, alt yüzü su yüzeyinin {h} m üstündeyken serbest bırakılıyor. Su altı kamerasıyla takozun en fazla d = {d} m derine indiği ölçülüyor. Hava ve su direncini ihmal ediniz; takoz suya girince tamamen batmış kabul edilecek. (g = 10 m/s²)",
+          "A test pool is filled with salt water of density 1.2 g/cm³. A small wooden block of unknown density is released with its lower face {h} m above the surface. An underwater camera shows that the block goes down to a greatest depth of d = {d} m. Neglect air and water resistance; once in the water the block is taken as fully submerged. (g = 10 m/s²)",
+          "Ein Versuchsbecken ist mit Salzwasser der Dichte 1,2 g/cm³ gefüllt. Ein kleiner Holzklotz unbekannter Dichte wird losgelassen, während seine Unterseite {h} m über der Oberfläche ist. Eine Unterwasserkamera zeigt, dass er höchstens d = {d} m tief taucht. Luft- und Wasserwiderstand werden vernachlässigt; im Wasser gilt der Klotz als ganz eingetaucht. (g = 10 m/s²)")),
+      },
+      { // k5 yüzeyden bırakılan taş göl tabanına iner: çarpma sürati ve süre
+        vars: { D: { values: [3, 4.8, 12] }, dc: 2.5, ds: 1, a: "(dc - ds) / dc * 10", v: "sqrt(2 * a * D)", x: "v / a" },
+        parts: [{}, {}, { unit: U("s"), text: L3("Taş yüzeyden tabana kaç saniyede ulaşır?", "How many seconds does the stone take to reach the bed from the surface?", "Wie viele Sekunden braucht der Stein von der Oberfläche bis zum Grund?"),
+          solution: L3("Durgun başlayan sabit ivmeli harekette v = a · t ⇒ t = v / a = {=v:2} / {=a:2} = {=x:2} s.", "For uniformly accelerated motion from rest, v = a · t ⇒ t = v / a = {=v:2} / {=a:2} = {=x:2} s.", "Bei gleichmäßig beschleunigter Bewegung aus der Ruhe gilt v = a · t ⇒ t = v / a = {=v:2} / {=a:2} = {=x:2} s.") }, {}],
+        figure: (v, f) => { const Ys = 40, r = 7, yb = Ys + 12.5 * v.D; return dalmaFig(f, { kap: "dere", Ys, YB: yb, kind: "tas", r, cy: Ys + r, dims: [[Ys, yb, "D = " + f.$("D") + " m"]],
+          not: [FC(f, "taş", "stone", "Stein"), "d_{taş} = " + f.n(2.5) + " g/cm³", "d_{su} = " + f.n(1) + " g/cm³", "g = 10 m/s²"] }); },
+        text: X((w) => w("Bir dalgıç, derinliği {D} m olan sakin bir gölde, özkütlesi 2,5 g/cm³ olan küçük bir taşı su yüzeyinin hemen altında tutup durgun hâlden bırakıyor. Taş göl tabanına iniyor. Suyun özkütlesi 1 g/cm³'tür; suyun direncini ihmal ediniz. (g = 10 m/s²)",
+          "In a calm lake {D} m deep, a diver holds a small stone of density 2.5 g/cm³ just below the water surface and releases it from rest. The stone sinks to the lake bed. The density of water is 1 g/cm³; neglect the water's resistance. (g = 10 m/s²)",
+          "In einem ruhigen, {D} m tiefen See hält eine Taucherin einen kleinen Stein der Dichte 2,5 g/cm³ knapp unter der Wasseroberfläche und lässt ihn aus der Ruhe los. Der Stein sinkt zum Seegrund. Die Dichte von Wasser beträgt 1 g/cm³; der Wasserwiderstand wird vernachlässigt. (g = 10 m/s²)")),
+      },
+    ],
+  });
 })();

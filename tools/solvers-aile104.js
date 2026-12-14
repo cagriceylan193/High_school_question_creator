@@ -102,11 +102,37 @@ S["yazili-elektrik-anahtar-iki-durum-olcer"] = { parts: {
   2: (s) => anahtar(s).V2,
 } };
 
-S["yazili-kaldirma-dalma-yukselme"] = {
-  parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
-  },
+// ---- 10 kaldırma: sıvıda ivmeli hareket (SI; enerji ile giriş hızı, Newton 2 ile ivme, kinematik) ----
+const DAL = { 1: [600, 1000], 2: [400, 1000], 3: [250, 1000], 5: [2500, 1000] }; // [cisim, sıvı] kg/m³
+const dalma = (s) => {
+  const k = s.kurgu;
+  if (k === 4) {                                         // ters: ölçülen derinlikten özkütle (iş-enerji: m g (h + d) = F_k d)
+    const v = Math.sqrt(2 * g104 * s.h), dKg = 1200 * s.d / (s.h + s.d);
+    return { v, a: (1200 / dKg - 1) * g104, x: dKg / 1000 };
+  }
+  const [dc, ds] = DAL[k], V = 1e-3, m = dc * V, Fnet = Math.abs(ds - dc) * V * g104, a = Fnet / m;
+  if (k === 2) { const v = Math.sqrt(2 * a * s.D); return { v, a, x: (m * v * v / 2) / (m * g104) }; }
+  if (k === 5) { const t = Math.sqrt(2 * s.D / a); return { v: a * t, a, x: t }; }
+  const Ek = m * g104 * s.h, v = Math.sqrt(2 * Ek / m), derin = Ek / Fnet;   // iş-enerji: F_net · x = ½ m v²
+  return { v, a, x: k === 3 ? derin * 100 : derin };
 };
+S["yazili-kaldirma-dalma-yukselme"] = { parts: {
+  0: (s) => dalma(s).v,
+  1: (s) => dalma(s).a,
+  2: (s) => dalma(s).x,
+} };
+
+// ---- 10 elektrostatik: elektroskop dokunması (C cinsinden yük korunumu; elektron sayısı e ile) ----
+const ESK = (s) => {
+  const nc = 1e-9, e = 1.6e-19;
+  const ilkE = { 1: s.a, 2: s.a, 3: 0, 4: 0, 5: -s.a }[s.kurgu] * nc;          // ölçülen cismin (elektroskop; k4: Y) ilk yükü
+  const ilkD = { 1: s.b, 2: -s.b, 3: -s.b, 4: s.a, 5: s.b }[s.kurgu] * nc;      // diğer cismin (K; k4: X) ilk yükü
+  const sonE = s.c * nc, sonD = ilkE + ilkD - sonE;
+  return { qD: sonD / nc, n: Math.abs(sonE - ilkE) / e / 1e9 };
+};
+S["yazili-elektrostatik-elektroskop-dokunma-yuk-korunumu"] = { parts: {
+  0: (s) => ESK(s).qD,
+  1: (s) => ESK(s).n,
+} };
 
 module.exports = S;

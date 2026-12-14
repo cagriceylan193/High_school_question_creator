@@ -1246,5 +1246,7 @@ QB.curriculum({
   "yazili-elektrik-etiketli-ampul-gercek-guc": 10,  // FİZ.10.3.4 dirençlerin bağlanması (etiketten direnç, gerçek güç)
   "yazili-kaldirma-dipte-surukleme": 9,  // FİZ.9.3.5 kaldırma kuvveti: sıvı dibindeki cisimde tepki ve sürtünme (sınıf alanı 10)
   "yazili-elektrik-anahtar-iki-durum-olcer": 10,  // FİZ.10.3.4 dirençlerin bağlanması (anahtar açık/kapalı eşdeğer direnç)
-  "yazili-kaldirma-dalma-yukselme": 9,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "yazili-kaldirma-dalma-yukselme": 9,  // FİZ.9.3.5 kaldırma kuvveti + FİZ.10.1.2 sabit ivmeli hareket: sıvıya giren/sıvıda bırakılan cisim (sınıf alanı 10)
+  // --- questions/fizik-elektrostatik-aile104.js (iskelet) ---
+  "yazili-elektrostatik-elektroskop-dokunma-yuk-korunumu": 0,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
