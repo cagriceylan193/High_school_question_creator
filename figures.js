@@ -1270,7 +1270,39 @@
       default: return "";
     }
   }
-  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi, esitKolluTerazi, asiliNesne, ustGorunus });
+  // yapi(x, yb, kind, o): yükseklik sahneleri; yb zemin çizgisi y.
+  //   "bina": sol alt köşe x, o.w genişlik, o.h yükseklik, pencere ızgarası (o.kat kat sayısı = 8).
+  //   "kuyu": maden kuyusu, ağız ortası x, o.w = 40 genişlik, o.h derinlik (zeminin altına), o.kabin: kabin derinliği (px, ağızdan).
+  //   "teleferik": alt istasyon x, üst istasyon (o.x2, o.y2); halat + o.t (0–1) konumunda kabin.
+  function yapi(x, yb, kind, o = {}) {
+    const F = root.QB_FIG;
+    if (kind === "bina") {
+      const w = o.w || 60, h = o.h || 140, n = o.kat || 8, kh = (h - 10) / n;
+      let g = F.rect(x, yb - h, w, h, "obj", 1);
+      for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) g += F.rect(x + 8 + j * ((w - 16) / 3), yb - h + 6 + i * kh, (w - 16) / 3 - 4, kh - 5, "ghost", 0);
+      return g;
+    }
+    if (kind === "kuyu") {
+      const w = o.w || 40, h = o.h || 120, ky = yb + (o.kabin != null ? o.kabin : h - 24);
+      return F.line(x - w / 2, yb, x - w / 2, yb + h, "ln thick") + F.line(x + w / 2, yb, x + w / 2, yb + h, "ln thick") + F.line(x - w / 2, yb + h, x + w / 2, yb + h, "ln thick") +
+        F.line(x, yb - 20, x, ky) + F.line(x - w / 2 - 6, yb - 20, x + w / 2 + 6, yb - 20, "ln thick") + F.rect(x - w / 2 + 6, ky, w - 12, 22, "obj", 2);
+    }
+    if (kind === "teleferik") {
+      const x2 = o.x2, y2 = o.y2, t = o.t != null ? o.t : 0.5, cx = x + (x2 - x) * t, cy = yb - 30 + (y2 - (yb - 30)) * t;
+      return F.rect(x - 14, yb - 30, 28, 30, "obj", 1) + F.rect(x2 - 14, y2, 28, 30, "obj", 1) + F.line(x, yb - 30, x2, y2) +
+        F.line(cx, cy, cx, cy + 10) + F.rect(cx - 12, cy + 10, 24, 18, "obj", 3);
+    }
+    return "";
+  }
+  // barometre(x, yb, hpx, o): cıvalı barometre; x tüp ekseni, yb kap tabanı, hpx kap yüzeyinden cıva sütunu (px).
+  //   o.L tüp boyu (px, = hpx + 30), o.et sütun yanına ölçü yazısı (dimV), o.cls sıvı sınıfı ("liq3").
+  function barometre(x, yb, hpx, o = {}) {
+    const F = root.QB_FIG, L = o.L || hpx + 30, ys = yb - 10, cls = o.cls || "liq3";
+    let g = F.rect(x - 28, yb - 16, 56, 16, "obj", 2) + F.rect(x - 26, ys, 52, 9, cls, 0) + F.rect(x - 6, ys - hpx, 12, hpx + 6, cls, 0);
+    g += F.line(x - 6, ys + 6, x - 6, ys - L) + F.line(x + 6, ys + 6, x + 6, ys - L) + F.line(x - 6, ys - L, x + 6, ys - L);
+    return g + (o.et ? F.dimV(x + 18, ys, ys - hpx, o.et) : "");
+  }
+  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi, esitKolluTerazi, asiliNesne, ustGorunus, yapi, barometre });
 
   // --- Basınç sahneleri (K14 parti 13): vantuz, kapaklı kap, pistonlu silindir ---
   // vantuz(x, y, w, o): düşey yüzeye (x'te; taramalı duvar solda) yapışmış vantuz — yarım küre kap (yükseklik w), sağda sap ve halka.

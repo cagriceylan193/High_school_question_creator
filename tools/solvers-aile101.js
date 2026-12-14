@@ -98,4 +98,11 @@ S["fiz9-vektor-iki-ip-denge-zor"] = (s) => {
   return (10 * s.m) / (2 * cs(37));
 };
 
+S["fiz9-basinc-yukseklik-acik-hava-kolay"] = (s) => {
+  const k = s.kurgu, rho = [1.2, 1.1, 1.25, 1.2, 1.2][k - 1], dP = rho * g * s.h; // Pa
+  if (k === 4) return (dP / (13600 * g)) * 1000;  // mm cıva
+  if (k === 5) return dP;                           // Pa
+  return dP / 1000;                                 // kPa
+};
+
 module.exports = S;
