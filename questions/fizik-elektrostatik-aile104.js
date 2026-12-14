@@ -116,4 +116,118 @@
       ],
     });
   }
+
+  // ======================= yuzey-yuk-yogunlugu =======================
+  // σ = q / (4πr²); birim çevirisi kurguya göre: μC & cm → ·10⁴, pC & mm → ·1, fC & μm → ·10³ (sonuç μC/m²).
+  {
+    // kapalı içi boş küre: kalın kabuk (dış ve iç çember, arası dolu), işaretler dış yüzeyin hemen dışında
+    const kabuk = (f, cx, cy, R, ri, sg) => {
+      const d = `M${cx - R},${cy} a${R},${R} 0 1,0 ${2 * R},0 a${R},${R} 0 1,0 ${-2 * R},0 Z M${cx - ri},${cy} a${ri},${ri} 0 1,1 ${2 * ri},0 a${ri},${ri} 0 1,1 ${-2 * ri},0 Z`;
+      let g = f.path(d, "obj");
+      for (let i = 0; i < 8; i++) { const a = (2 * Math.PI * (i + 0.5)) / 8; g += f.text(cx + (R + 9) * Math.cos(a), cy - (R + 9) * Math.sin(a), sg, { size: 11 }); }
+      return g;
+    };
+    const ayak = (f, x, yb, h) => f.line(x, yb, x, yb + h, "ln thick") + f.line(x - 14, yb + h, x + 14, yb + h);
+    function sigFig(f, v, k) {
+      const s = f.svg(340, 210), Yb = 160; // ayakların tabanı / etiket satırları Yb + 20, Yb + 38
+      const etiket = (x, q, r) => f.text(x, Yb + 22, q, { halo: true }) + f.text(x, Yb + 40, r, { cls: "mut", halo: true });
+      if (k === 1) { // iki ayrı dolu küre
+        const sc = 2.2, RK = sc * v.rK, RL = sc * v.rL, yK = Yb - 18 - RK, yL = Yb - 18 - RL;
+        s.add(f.yukluKure(95, yK, RK, "+", { n: 6 }), ayak(f, 95, yK + RK, 18), f.text(95, yK - RK - 12, "K", { cls: "b" }),
+          f.yukluKure(240, yL, RL, "+", { n: 8 }), ayak(f, 240, yL + RL, 18), f.text(240, yL - RL - 12, "L", { cls: "b" }),
+          etiket(95, "+" + f.$("qK") + " μC", "r = " + f.$("rK") + " cm"), etiket(240, "+" + f.$("qL") + " μC", "r = " + f.$("rL") + " cm"));
+      } else if (k === 3) { // aynı balon: şişirilmeden önce (K) ve sonra (L); düğüm + masaya bağlı yalıtkan ip
+        const sc = 2.6, RK = sc * v.rK, RL = sc * v.rL, yK = Yb - 30 - RK, yL = Yb - 30 - RL;
+        const balon = (x, y, R, n) => f.yukluKure(x, y, R, "+", { n }) + f.path(`M${x},${y + R} l-5,8 h10 Z`, "obj") + f.line(x, y + R + 8, x, Yb, "thin") + f.line(x - 16, Yb, x + 16, Yb);
+        s.add(balon(95, yK, RK, 4), f.text(95, yK - RK - 12, "K", { cls: "b" }), balon(240, yL, RL, 8), f.text(240, yL - RL - 12, "L", { cls: "b" }),
+          etiket(95, "+" + f.$("qK") + " μC", "r = " + f.$("rK") + " cm"), etiket(240, "+" + f.$("qL") + " μC", "r = " + f.$("rL") + " cm"));
+      } else if (k === 2) { // içi boş kapalı K, dolu L (aynı dış yarıçap)
+        const sc = 4.5, R = sc * v.rK, ri = sc * v.ri, y = Yb - 18 - R;
+        s.add(kabuk(f, 95, y, R, ri, "+"), ayak(f, 95, y + R, 18), f.text(95, y - R - 20, "K", { cls: "b" }),
+          f.yukluKure(240, y, R, "+", { n: 8 }), ayak(f, 240, y + R, 18), f.text(240, y - R - 20, "L", { cls: "b" }),
+          etiket(95, "+" + f.$("qK") + " μC", "R = " + f.$("rK") + " cm, r = " + f.$("ri") + " cm"), etiket(240, "+" + f.$("qL") + " μC", "R = " + f.$("rL") + " cm"));
+      } else if (k === 4) { // küçük damla ve 8 damlanın birleşmesiyle oluşan büyük damla
+        const sc = 14, RK = sc * v.rK, RL = sc * v.rL, y = 92;
+        s.add(f.yukluKure(95, y, RK, "+", { n: 4 }), f.text(95, y - RK - 12, "K", { cls: "b" }),
+          f.yukluKure(240, y, RL, "+", { n: 8 }), f.text(240, y - RL - 12, "L", { cls: "b" }),
+          etiket(95, "+" + f.$("qK") + " pC", "r = " + f.$("rK") + " mm"), etiket(240, "+" + f.$("qL") + " pC", "r = " + f.$("rL") + " mm"));
+      } else { // boya damlası ve toner tanesi (ölçekli: 1 μm = 0,8 px)
+        const RK = 0.8 * v.rK, RL = 0.8 * v.rL, y = 92;
+        s.add(f.yukluKure(95, y, RK, "−", { n: 6 }), f.text(95, y - RK - 12, "K", { cls: "b" }),
+          f.circle(240, y, RL), f.text(240, y - RL - 14, "L", { cls: "b" }), f.text(240 + RL + 8, y, "−", { a: "start", size: 11 }),
+          etiket(95, "−" + f.$("qK") + " fC", "r = " + f.$("rK") + " μm"), etiket(240, "−" + f.$("qL") + " fC", "r = " + f.$("rL") + " μm"));
+      }
+      return s;
+    }
+    const KAR = [L3("σ<sub>K</sub> > σ<sub>L</sub>", "σ<sub>K</sub> > σ<sub>L</sub>", "σ<sub>K</sub> > σ<sub>L</sub>"), L3("σ<sub>K</sub> < σ<sub>L</sub>", "σ<sub>K</sub> < σ<sub>L</sub>", "σ<sub>K</sub> < σ<sub>L</sub>"), L3("σ<sub>K</sub> = σ<sub>L</sub>", "σ<sub>K</sub> = σ<sub>L</sub>", "σ<sub>K</sub> = σ<sub>L</sub>")];
+    const sig = (q, r) => `${q} * u / (4 * pi * ${r} * ${r})`;
+    const ortak = { sK: sig("qK", "rK"), sL: sig("qL", "rL"), kr: `if(abs(${sig("qK", "rK")} - ${sig("qL", "rL")}) < 0.001, 3, if(${sig("qK", "rK")} > ${sig("qL", "rL")}, 1, 2))` };
+    const [cevT, cevE, cevD] = [["q = {qK}·10⁻⁶ C, r = {rK}·10⁻² m", "yük dış yüzeyde: q = {qK}·10⁻⁶ C, R = {rK}·10⁻² m (iç yarıçap kullanılmaz)", "q = {qK}·10⁻⁶ C, r = {rK}·10⁻² m", "q = {qK}·10⁻¹² C, r = {rK}·10⁻³ m", "q = −{qK}·10⁻¹⁵ C (büyüklüğü alınır), r = {rK}·10⁻⁶ m"],
+      ["q = {qK}·10⁻⁶ C, r = {rK}·10⁻² m", "the charge is on the outer surface: q = {qK}·10⁻⁶ C, R = {rK}·10⁻² m (the inner radius is not used)", "q = {qK}·10⁻⁶ C, r = {rK}·10⁻² m", "q = {qK}·10⁻¹² C, r = {rK}·10⁻³ m", "q = −{qK}·10⁻¹⁵ C (magnitude is used), r = {rK}·10⁻⁶ m"],
+      ["q = {qK}·10⁻⁶ C, r = {rK}·10⁻² m", "die Ladung sitzt auf der Außenfläche: q = {qK}·10⁻⁶ C, R = {rK}·10⁻² m (der Innenradius wird nicht verwendet)", "q = {qK}·10⁻⁶ C, r = {rK}·10⁻² m", "q = {qK}·10⁻¹² C, r = {rK}·10⁻³ m", "q = −{qK}·10⁻¹⁵ C (Betrag wird verwendet), r = {rK}·10⁻⁶ m"]];
+    const [cevLT, cevLE, cevLD] = [["q = {qL}·10⁻⁶ C, r = {rL}·10⁻² m", "q = {qL}·10⁻⁶ C, R = {rL}·10⁻² m", "aynı yük q = {qL}·10⁻⁶ C, yeni yarıçap r = {rL}·10⁻² m", "8 damlanın toplam yükü q = {qL}·10⁻¹² C; hacim 8 katı, yarıçap 2 katı: r = {rL}·10⁻³ m", "q = −{qL}·10⁻¹⁵ C (büyüklüğü alınır), r = {rL}·10⁻⁶ m"],
+      ["q = {qL}·10⁻⁶ C, r = {rL}·10⁻² m", "q = {qL}·10⁻⁶ C, R = {rL}·10⁻² m", "same charge q = {qL}·10⁻⁶ C, new radius r = {rL}·10⁻² m", "total charge of the 8 drops q = {qL}·10⁻¹² C; 8 times the volume, twice the radius: r = {rL}·10⁻³ m", "q = −{qL}·10⁻¹⁵ C (magnitude is used), r = {rL}·10⁻⁶ m"],
+      ["q = {qL}·10⁻⁶ C, r = {rL}·10⁻² m", "q = {qL}·10⁻⁶ C, R = {rL}·10⁻² m", "gleiche Ladung q = {qL}·10⁻⁶ C, neuer Radius r = {rL}·10⁻² m", "Gesamtladung der 8 Tropfen q = {qL}·10⁻¹² C; 8-faches Volumen, doppelter Radius: r = {rL}·10⁻³ m", "q = −{qL}·10⁻¹⁵ C (Betrag wird verwendet), r = {rL}·10⁻⁶ m"]];
+    QB.add({
+      id: "yazili-elektrostatik-yuzey-yuk-yogunlugu-karsilastirma", subject: "fizik", topic: "elektrostatik", grade: 10, level: 2,
+      aile: "elektrostatik-yuzey-yuk-yogunlugu", type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: U("μC/m²"), answer: "sK", decimals: 2,
+          partial: [{ points: 1, text: L3("Yüzey yük yoğunluğunu σ = q / (4πr²) olarak yazar ve birimleri SI'ya çevirir.", "Writes σ = q / (4πr²) and converts the units to SI.", "Schreibt σ = q / (4πr²) und rechnet die Einheiten in SI um.") }],
+          text: L3("K'nin dış yüzeyindeki yüzey yük yoğunluğunun büyüklüğü kaç μC/m²'dir? (π = 3,14 alınabilir.)", "What is the magnitude of the surface charge density on the outer surface of K, in μC/m²? (π = 3.14 may be used.)", "Wie groß ist der Betrag der Flächenladungsdichte auf der Außenfläche von K, in μC/m²? (π = 3,14 darf verwendet werden.)"),
+          solution: K5(cevT.map((c) => "σ<sub>K</sub> = q / (4πr²); " + c + " ⇒ σ<sub>K</sub> = {=sK:2}·10⁻⁶ C/m² = {=sK:2} μC/m²."), cevE.map((c) => "σ<sub>K</sub> = q / (4πr²); " + c + " ⇒ σ<sub>K</sub> = {=sK:2}·10⁻⁶ C/m² = {=sK:2} μC/m²."), cevD.map((c) => "σ<sub>K</sub> = q / (4πr²); " + c + " ⇒ σ<sub>K</sub> = {=sK:2}·10⁻⁶ C/m² = {=sK:2} μC/m².")) },
+        { kind: "number", points: 2, unit: U("μC/m²"), answer: "sL", decimals: 2,
+          text: L3("L'nin yüzey yük yoğunluğunun büyüklüğü kaç μC/m²'dir?", "What is the magnitude of the surface charge density of L, in μC/m²?", "Wie groß ist der Betrag der Flächenladungsdichte von L, in μC/m²?"),
+          solution: K5(cevLT.map((c) => c + " ⇒ σ<sub>L</sub> = q / (4πr²) = {=sL:2} μC/m²."), cevLE.map((c) => c + " ⇒ σ<sub>L</sub> = q / (4πr²) = {=sL:2} μC/m²."), cevLD.map((c) => c + " ⇒ σ<sub>L</sub> = q / (4πr²) = {=sL:2} μC/m².")) },
+        { kind: "select", points: 1,
+          text: L3("K ve L'nin yüzey yük yoğunluklarının büyüklükleri arasındaki ilişki hangisidir?", "Which relation holds between the magnitudes of the surface charge densities of K and L?", "Welche Beziehung gilt zwischen den Beträgen der Flächenladungsdichten von K und L?"),
+          options: KAR, answer: "kr",
+          solution: L3("σ<sub>K</sub> = {=sK:2} μC/m², σ<sub>L</sub> = {=sL:2} μC/m² ⇒ {if:kr == 3|eşittir.|{if:kr == 1|σ<sub>K</sub> büyüktür.|σ<sub>L</sub> büyüktür.}}", "σ<sub>K</sub> = {=sK:2} μC/m², σ<sub>L</sub> = {=sL:2} μC/m² ⇒ {if:kr == 3|they are equal.|{if:kr == 1|σ<sub>K</sub> is larger.|σ<sub>L</sub> is larger.}}", "σ<sub>K</sub> = {=sK:2} μC/m², σ<sub>L</sub> = {=sL:2} μC/m² ⇒ {if:kr == 3|sie sind gleich.|{if:kr == 1|σ<sub>K</sub> ist größer.|σ<sub>L</sub> ist größer.}}") },
+        { kind: "text", points: 2,
+          text: L3("Yalıtılmış iletken bir cisme verilen yükün neden cismin dış yüzeyinde toplandığını açıklayınız.", "Explain why the charge given to an isolated conductor collects on its outer surface.", "Erklären Sie, warum sich die einem isolierten Leiter zugeführte Ladung auf seiner Außenfläche sammelt."),
+          model: L3("İletkendeki yükler serbestçe hareket edebilir. Aynı işaretli fazla yükler birbirini iter ve birbirinden olabildiğince uzaklaşır; bu yüzden iletkenin dış yüzeyine yayılırlar. Denge kurulduğunda iletkenin içinde net yük kalmaz; içi boş bir iletkende de yük iç yüzeyde değil dış yüzeyde bulunur.", "Charges in a conductor can move freely. Excess charges of the same sign repel each other and move as far apart as possible, so they spread over the outer surface. In equilibrium no net charge remains inside the conductor; in a hollow conductor the charge is also on the outer, not the inner, surface.", "Ladungen in einem Leiter sind frei beweglich. Gleichnamige Überschussladungen stoßen sich ab und entfernen sich so weit wie möglich voneinander; daher verteilen sie sich auf der Außenfläche. Im Gleichgewicht bleibt im Inneren keine Nettoladung; auch bei einem Hohlleiter sitzt die Ladung außen, nicht innen."),
+          rubric: [
+            { points: 1, text: L3("Aynı işaretli yüklerin birbirini itip en uzak konumlara gittiğini yazar.", "States that like charges repel and move as far apart as possible.", "Gibt an, dass gleichnamige Ladungen sich abstoßen und sich möglichst weit voneinander entfernen.") },
+            { points: 1, text: L3("Dengede iletkenin içinde (içi boş iletkende iç yüzeyde) net yük kalmadığını belirtir.", "States that in equilibrium no net charge remains inside the conductor (or on the inner surface of a hollow one).", "Gibt an, dass im Gleichgewicht keine Nettoladung im Inneren (bzw. auf der Innenfläche eines Hohlleiters) bleibt.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 iki ayrı dolu metal küre
+          vars: { u: 10000, qK: { values: [2, 3, 4] }, rK: { values: [10, 15] }, qL: { values: [4, 6, 8] }, rL: 20, ri: 0, ...ortak },
+          figure: (v, f) => sigFig(f, v, 1),
+          text: X((w) => w("Yalıtkan ayaklar üzerindeki iki ayrı metal küreden K'nin yarıçapı {rK} cm, yükü +{qK} μC; L'nin yarıçapı {rL} cm, yükü +{qL} μC'dir. Küreler birbirinden çok uzaktadır.",
+            "Of two separate metal spheres on insulating stands, K has radius {rK} cm and charge +{qK} μC; L has radius {rL} cm and charge +{qL} μC. The spheres are far apart.",
+            "Von zwei getrennten Metallkugeln auf isolierenden Ständern hat K den Radius {rK} cm und die Ladung +{qK} μC, L den Radius {rL} cm und die Ladung +{qL} μC. Die Kugeln sind weit voneinander entfernt.")),
+        },
+        { // k2 içi boş kapalı küre ile aynı dış yarıçaplı dolu küre
+          vars: { u: 10000, rK: { values: [10, 12] }, ri: { values: [6, 8] }, qK: { values: [3, 5] }, m: { values: [1, 2] }, rL: "rK", qL: "qK * m", ...ortak },
+          figure: (v, f) => sigFig(f, v, 2),
+          text: X((w) => w("K, iç yarıçapı {ri} cm, dış yarıçapı {rK} cm olan kapalı, içi boş bir metal küredir ve +{qK} μC yüklüdür. L ise yarıçapı {rL} cm olan dolu bir metal küredir ve +{qL} μC yüklüdür. İkisi de yalıtkan ayaklıdır.",
+            "K is a closed hollow metal sphere with inner radius {ri} cm and outer radius {rK} cm, carrying +{qK} μC. L is a solid metal sphere of radius {rL} cm carrying +{qL} μC. Both stand on insulating stands.",
+            "K ist eine geschlossene, hohle Metallkugel mit Innenradius {ri} cm und Außenradius {rK} cm und trägt +{qK} μC. L ist eine massive Metallkugel mit Radius {rL} cm und trägt +{qL} μC. Beide stehen auf isolierenden Ständern.")),
+        },
+        { // k3 metal kaplı balon: şişirilmeden önce (K) ve sonra (L), yük aynı
+          vars: { u: 10000, rK: { values: [5, 6] }, rL: { values: [10, 12, 15] }, qK: { values: [0.5, 1, 1.5] }, qL: "qK", ri: 0, ...ortak },
+          figure: (v, f) => sigFig(f, v, 3),
+          text: X((w) => w("Yüzeyi ince metal boyayla kaplanmış küresel bir balon, yalıtkan bir iple masaya bağlıdır ve +{qK} μC yüklüdür. Balonun yarıçapı önce {rK} cm'dir (K durumu); balon yükü değişmeden şişirilince yarıçapı {rL} cm olur (L durumu).",
+            "A spherical balloon coated with thin metallic paint is tied to the table with an insulating thread and carries +{qK} μC. Its radius is first {rK} cm (state K); when it is inflated without changing its charge, the radius becomes {rL} cm (state L).",
+            "Ein kugelförmiger Ballon mit dünner Metallfarbbeschichtung ist mit einem isolierenden Faden am Tisch befestigt und trägt +{qK} μC. Sein Radius ist zuerst {rK} cm (Zustand K); beim Aufblasen ohne Ladungsänderung wird er {rL} cm (Zustand L).")),
+        },
+        { // k4 8 özdeş yüklü su damlası birleşir
+          vars: { u: 1, rK: { values: [1, 1.5] }, qK: { values: [10, 15, 20] }, rL: "2 * rK", qL: "8 * qK", ri: 0, ...ortak },
+          figure: (v, f) => sigFig(f, v, 4),
+          text: X((w) => w("Bir bulut odası deneyinde her biri +{qK} pC yüklü, yarıçapı {rK} mm olan 8 özdeş küresel su damlası (K) birleşerek tek bir küresel damla (L) oluşturuyor. Yük ve toplam hacim korunuyor.",
+            "In a cloud experiment, 8 identical spherical water drops (K), each of radius {rK} mm carrying +{qK} pC, merge into a single spherical drop (L). Charge and total volume are conserved.",
+            "In einem Wolkenexperiment verschmelzen 8 identische kugelförmige Wassertropfen (K) mit je {rK} mm Radius und +{qK} pC zu einem einzigen kugelförmigen Tropfen (L). Ladung und Gesamtvolumen bleiben erhalten.")),
+        },
+        { // k5 elektrostatik boya damlası ve lazer yazıcı toner tanesi
+          vars: { u: 1000, rK: { values: [40, 50] }, qK: { values: [300, 400, 500] }, rL: { values: [4, 5] }, qL: { values: [8, 10, 12] }, ri: 0, ...ortak },
+          figure: (v, f) => sigFig(f, v, 5),
+          text: X((w) => w("Elektrostatik boya tabancasından çıkan küresel bir boya damlası (K) yarıçapı {rK} μm, yükü −{qK} fC; lazer yazıcıdaki küresel bir toner tanesi (L) ise yarıçapı {rL} μm, yükü −{qL} fC olarak ölçülüyor.",
+            "A spherical paint drop leaving an electrostatic spray gun (K) has radius {rK} μm and charge −{qK} fC; a spherical toner particle in a laser printer (L) has radius {rL} μm and charge −{qL} fC.",
+            "Ein kugelförmiger Farbtropfen aus einer elektrostatischen Lackierpistole (K) hat den Radius {rK} μm und die Ladung −{qK} fC; ein kugelförmiges Tonerteilchen im Laserdrucker (L) hat den Radius {rL} μm und die Ladung −{qL} fC.")),
+        },
+      ],
+    });
+  }
 })();
