@@ -1,7 +1,8 @@
 // FİZİK · hareket (10. sınıf, Maarif 10) — aile103 (#158): açık uçlu kalıplar.
 //   1) iki ışık kapısıyla sürat ve ivme ölçümü, kapılar arası uzaklık,
 //   2) basamaklı ivme–zaman grafiğinden hız, en büyük sürat ve toplam yer değiştirme,
-//   3) t = 0'dan sonra başlayan konum tablosundan sabit hızlı hareketin modeli (x = x₀ + v · t).
+//   3) t = 0'dan sonra başlayan konum tablosundan sabit hızlı hareketin modeli (x = x₀ + v · t),
+//   4) sabit ivmeyle hedef sürate ulaşmak için yolun yeterliliği ve gereken en küçük ivme.
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır (MEB/ÖSYM/yayınevi sorularından alınmamıştır).
 // Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız çözümle (tools/solvers-aile103.js) yeniden hesaplar.
 (function () {
@@ -293,6 +294,109 @@
           text: X((w) => w("Düz bir sahil yolunda yolun başındaki çeşme konum ekseninin 0 noktası seçilmiştir. Çeşmeye doğru sabit hızla dönen bir bisikletlinin konumları, kronometre çalıştırıldıktan (t = 0) bir süre sonra ölçülmüş ve tabloya yazılmıştır. Yol üzerindeki köprü {xL} m konumundadır (şekil). Aşağıdaki soruları cevaplayınız.",
             "On a straight seaside road the fountain at the start of the road is chosen as point 0 of the position axis. A cyclist riding back towards the fountain at constant velocity had their positions measured from some time after the stopwatch was started (t = 0); the values are in the table. The bridge on the road is at {xL} m (figure). Answer the questions.",
             "Auf einer geraden Uferstraße ist der Brunnen am Anfang der Straße der Punkt 0 der Ortsachse. Die Orte einer Person, die mit konstanter Geschwindigkeit zum Brunnen zurückradelt, wurden einige Zeit nach dem Start der Stoppuhr (t = 0) gemessen und in die Tabelle geschrieben. Die Brücke an der Straße liegt bei {xL} m (Abbildung). Beantworte die Fragen.")),
+        },
+      ],
+    });
+  }
+  // ---------- 4) Hızlanma yolunun yeterliliği (FİZ.10.1.2) ----------
+  {
+    // Yol şeridi: başlangıçta cisim (v₀ oku), şeridin sonuna kadar L ölçüsü (240 px), sonda bitiş çizgisi.
+    // o: {zemin: (s, f, x1, x2, y), ciz: (s, f, x, y) cisim, son: [tr, en, de] bitiş noktasının adı}
+    const serit = (o) => (v, f) => {
+      const s = f.svg(340, 130), x1 = 52, x2 = 292, y = 66;
+      o.zemin(s, f, x1, x2, y);
+      s.add(f.line(x2, y + (o.ust || -38), x2, y + 12, "ln thick"), f.text(x2, y - 48, FC(f, o.son[0], o.son[1], o.son[2]), { cls: "b", halo: true }));
+      o.ciz(s, f, x1, y);
+      if (v.v0k > 0) s.add(f.arrow(x1 + 24, y - 46, x1 + 60, y - 46, "thin", 6), f.text(x1 + 64, y - 46, "v₀ = " + f.$("v0k") + " km/h", { cls: "mut", a: "start", halo: true }));
+      else s.add(f.text(x1 + 26, y - 46, FC(f, "durgun", "at rest", "in Ruhe"), { cls: "mut", a: "start", halo: true }));
+      s.add(f.line(x1, y + 14, x1, y + 40, "dash"), f.line(x2, y + 14, x2, y + 40, "dash"), f.dimH(x1, x2, y + 36, "L = " + f.$("Lp") + " m", true, true));
+      return s;
+    };
+    const HV = { v0: "v0k / 3.6", v: "vk / 3.6", t: "(vk - v0k) / 3.6 / a", Lr: "((vk / 3.6) * (vk / 3.6) - (v0k / 3.6) * (v0k / 3.6)) / (2 * a)", am: "((vk / 3.6) * (vk / 3.6) - (v0k / 3.6) * (v0k / 3.6)) / (2 * Lp)", em: "1 + floor(Lr / Lp)" };
+    const hk = [isInt("10 * v"), isInt("10 * t"), isInt("10 * Lr"), isInt("100 * am"), "abs(Lr - Lp) > 0.001", "Lr < 2 * Lp"];
+
+    QB.add({
+      id: "yazili-hareket-hizlanma-yolu-yeterlilik", subject: "fizik", topic: "hareket", grade: 10, level: 2,
+      aile: "aile103", outcome: "FİZ.10.1.2",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 1, unit: "m/s", answer: "v", decimals: 1,
+          text: L3("Ulaşılması gereken {vk} km/h sürat kaç m/s'dir?", "What is the required speed of {vk} km/h in m/s?", "Wie viel m/s sind die geforderten {vk} km/h?"),
+          solution: L3("1 m/s = 3,6 km/h olduğundan v = {vk} / 3,6 = {v} m/s{if:v0k > 0| (benzer biçimde v₀ = {v0k} / 3,6 = {v0} m/s)|}.", "Since 1 m/s = 3.6 km/h, v = {vk} / 3.6 = {v} m/s{if:v0k > 0| (likewise v₀ = {v0k} / 3.6 = {v0} m/s)|}.", "Da 1 m/s = 3,6 km/h, ist v = {vk} / 3,6 = {v} m/s{if:v0k > 0| (ebenso v₀ = {v0k} / 3,6 = {v0} m/s)|}.") },
+        { kind: "number", points: 2, unit: "s", answer: "t", decimals: 1,
+          text: L3("Bu sürate kaç saniyede ulaşılır?", "How many seconds does it take to reach this speed?", "Nach wie vielen Sekunden wird dieses Tempo erreicht?"),
+          solution: L3("a = Δv / Δt → t = (v − v₀) / a = ({v} − {v0}) / {a} = {t} s.", "a = Δv / Δt → t = (v − v₀) / a = ({v} − {v0}) / {a} = {t} s.", "a = Δv / Δt → t = (v − v₀) / a = ({v} − {v0}) / {a} = {t} s.") },
+        { kind: "number", points: 2, unit: "m", answer: "Lr", decimals: 1,
+          text: L3("Bu sürede alınan yol kaç m'dir?", "What distance is covered in this time, in m?", "Welche Strecke wird in dieser Zeit zurückgelegt, in m?"),
+          partial: [{ points: 1, text: L3("Ortalama hız (v₀ + v) / 2 ya da v² = v₀² + 2 · a · Δx bağıntısını kullanır.", "Uses the average velocity (v₀ + v) / 2 or v² = v₀² + 2 · a · Δx.", "Verwendet die mittlere Geschwindigkeit (v₀ + v) / 2 oder v² = v₀² + 2 · a · Δx.") }],
+          solution: L3("Δx = (v₀ + v) / 2 · t = ({v0} + {v}) / 2 · {t} = {Lr} m.", "Δx = (v₀ + v) / 2 · t = ({v0} + {v}) / 2 · {t} = {Lr} m.", "Δx = (v₀ + v) / 2 · t = ({v0} + {v}) / 2 · {t} = {Lr} m.") },
+        { kind: "select", points: 1,
+          text: L3("{Lp} m uzunluğundaki yol, bu ivmeyle hedef sürate ulaşmak için yeterli midir?", "Is the {Lp} m long stretch enough to reach the target speed with this acceleration?", "Reicht die {Lp} m lange Strecke, um mit dieser Beschleunigung das Zieltempo zu erreichen?"),
+          options: [L3("Yeterlidir", "Yes, it is enough", "Ja, sie reicht"), L3("Yeterli değildir", "No, it is not enough", "Nein, sie reicht nicht")], answer: "em",
+          solution: L3("Gereken yol {Lr} m, var olan yol {Lp} m: {if:em == 1|{Lr} < {Lp} olduğundan yol yeterlidir ({=Lp-Lr:1} m pay kalır).|{Lr} > {Lp} olduğundan yol yetmez ({=Lr-Lp:1} m eksik).}", "Required distance {Lr} m, available {Lp} m: {if:em == 1|since {Lr} < {Lp}, it is enough ({=Lp-Lr:1} m to spare).|since {Lr} > {Lp}, it is not enough ({=Lr-Lp:1} m short).}", "Benötigt {Lr} m, vorhanden {Lp} m: {if:em == 1|da {Lr} < {Lp}, reicht sie ({=Lp-Lr:1} m Reserve).|da {Lr} > {Lp}, reicht sie nicht (es fehlen {=Lr-Lp:1} m).}") },
+        { kind: "number", points: 2, unit: "m/s²", answer: "am", decimals: 2,
+          text: L3("Hedef sürate tam yolun sonunda ulaşılabilmesi için ivme en az kaç m/s² olmalıdır?", "What is the smallest acceleration, in m/s², that reaches the target speed exactly at the end of the stretch?", "Welche Beschleunigung in m/s² ist mindestens nötig, damit das Zieltempo genau am Ende der Strecke erreicht wird?"),
+          solution: L3("v² = v₀² + 2 · a · L → a = (v² − v₀²) / (2 · L) = ({v}² − {v0}²) / (2 · {Lp}) = {am} m/s².", "v² = v₀² + 2 · a · L → a = (v² − v₀²) / (2 · L) = ({v}² − {v0}²) / (2 · {Lp}) = {am} m/s².", "v² = v₀² + 2 · a · L → a = (v² − v₀²) / (2 · L) = ({v}² − {v0}²) / (2 · {Lp}) = {am} m/s².") },
+        { kind: "text", points: 2,
+          text: L3("Aynı ivmeyle hedef sürat iki katına çıkarılsaydı gereken yol nasıl değişirdi? {if:v0k > 0|Başlangıç süratinin büyük olmasının gereken yola etkisini de açıklayınız.|Hareketli bir başlangıcın (v₀ > 0) gereken yola etkisini de açıklayınız.}", "How would the required distance change if the target speed were doubled with the same acceleration? {if:v0k > 0|Also explain how a larger starting speed affects the required distance.|Also explain how a moving start (v₀ > 0) would affect the required distance.}", "Wie würde sich die nötige Strecke ändern, wenn das Zieltempo bei gleicher Beschleunigung verdoppelt würde? {if:v0k > 0|Erkläre auch, wie ein größeres Anfangstempo die nötige Strecke beeinflusst.|Erkläre auch, wie ein fliegender Start (v₀ > 0) die nötige Strecke beeinflussen würde.}"),
+          model: L3("Gereken yol (v² − v₀²) / (2 · a) ile bulunur; yol süratle doğru orantılı değil, süratin karesiyle artar. {if:v0k > 0|v₀ sabit kalırsa v'nin iki katına çıkması yolu dört katından biraz daha fazla artırır (v₀ = 0 olsaydı tam 4 kat olurdu).|Durgun başlangıçta v iki katına çıkarsa yol 4 katına çıkar.} Başlangıç sürati büyüdükçe v² − v₀² küçülür; aynı ivmeyle daha kısa yol yeter.",
+            "The required distance is (v² − v₀²) / (2 · a); it is not proportional to the speed but grows with its square. {if:v0k > 0|With v₀ unchanged, doubling v makes the distance a little more than four times as long (with v₀ = 0 it would be exactly 4 times).|From rest, doubling v makes the distance 4 times as long.} The larger the starting speed, the smaller v² − v₀², so a shorter stretch is enough with the same acceleration.",
+            "Die nötige Strecke ist (v² − v₀²) / (2 · a); sie wächst nicht proportional zum Tempo, sondern mit seinem Quadrat. {if:v0k > 0|Bei gleichem v₀ wird die Strecke bei doppeltem v etwas mehr als viermal so lang (mit v₀ = 0 genau viermal).|Aus dem Stand wird die Strecke bei doppeltem v viermal so lang.} Je größer das Anfangstempo, desto kleiner v² − v₀²; bei gleicher Beschleunigung reicht eine kürzere Strecke."),
+          rubric: [
+            { points: 1, text: L3("Yolun süratin karesiyle arttığını (yaklaşık 4 kat) söyler.", "States that the distance grows with the square of the speed (about 4 times).", "Sagt, dass die Strecke mit dem Quadrat des Tempos wächst (etwa viermal).") },
+            { points: 1, text: L3("Büyük başlangıç süratinin gereken yolu kısalttığını açıklar.", "Explains that a larger starting speed shortens the required distance.", "Erklärt, dass ein größeres Anfangstempo die nötige Strecke verkürzt.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 otoyola bağlantı yolundan katılma
+          vars: { v0k: { values: [36, 54] }, vk: { values: [90, 108] }, a: { values: [1.5, 2, 2.5] }, Lp: { values: [100, 120, 150, 200] }, ...HV },
+          where: hk,
+          figure: serit({ son: ["şerit sonu", "end of lane", "Spurende"], ust: -14,
+            zemin: (s, f, x1, x2, y) => s.add(f.line(10, y - 36, 330, y - 36), f.line(10, y + 12, x2, y + 12), f.line(x2, y + 12, x2 + 30, y - 14), f.line(10, y - 14, 330, y - 14, "dash")),
+            ciz: (s, f, x, y) => s.add(f.simge("car", x, y + 2)) }),
+          text: X((w) => w("Bir otomobil, otoyola bağlanan yolun hızlanma şeridine {v0k} km/h süratle giriyor. Sürücü, otoyoldaki trafiğe güvenle katılabilmek için şeridin sonuna gelmeden {vk} km/h sürate ulaşmak istiyor. Otomobil, düz ve yatay şeritte {a} m/s² sabit ivmeyle hızlanıyor; hızlanma şeridinin uzunluğu {Lp} m'dir (şekil). Aşağıdaki soruları cevaplayınız.",
+            "A car enters the acceleration lane of a motorway slip road at {v0k} km/h. To merge safely with the motorway traffic, the driver wants to reach {vk} km/h before the end of the lane. The car speeds up with a constant acceleration of {a} m/s² on the straight, level lane; the acceleration lane is {Lp} m long (figure). Answer the questions.",
+            "Ein Auto fährt mit {v0k} km/h auf den Beschleunigungsstreifen einer Autobahnauffahrt. Um sich sicher in den Verkehr einzufädeln, will die Fahrerin vor dem Ende des Streifens {vk} km/h erreichen. Das Auto beschleunigt auf dem geraden, ebenen Streifen konstant mit {a} m/s²; der Beschleunigungsstreifen ist {Lp} m lang (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k2 elektrikli scooter, kavşağa kadar
+          vars: { v0k: { values: [0] }, vk: { values: [18, 21.6, 25.2] }, a: { values: [0.5, 0.8, 1] }, Lp: { values: [20, 25, 30, 40] }, ...HV },
+          where: hk,
+          figure: serit({ son: ["yaya geçidi", "crossing", "Überweg"],
+            zemin: (s, f, x1, x2, y) => { s.add(f.ground(10, 330, y + 12)); for (let xx = x2 + 6; xx < 330; xx += 10) s.add(f.rect(xx, y + 8, 5, 4, "obj")); },
+            ciz: (s, f, x, y) => s.add(f.line(x - 14, y + 4, x + 12, y + 4, "ln thick"), f.line(x + 10, y + 4, x + 14, y - 22, "ln"), f.line(x + 8, y - 22, x + 20, y - 22), f.circle(x - 12, y + 8, 4, "obj"), f.circle(x + 12, y + 8, 4, "obj")) }),
+          text: X((w) => w("Bisiklet yolunda duran bir elektrikli scooter, yeşil ışık yanınca durgun hâlden {a} m/s² sabit ivmeyle hızlanmaya başlıyor. Sürücü, bir sonraki yaya geçidine gelmeden {vk} km/h sürate ulaşmayı planlıyor; yaya geçidine kadarki düz ve yatay yolun uzunluğu {Lp} m'dir (şekil). Aşağıdaki soruları cevaplayınız.",
+            "An electric scooter standing on a bike lane starts from rest when the light turns green and speeds up with a constant acceleration of {a} m/s². The rider plans to reach {vk} km/h before the next pedestrian crossing; the straight, level path up to the crossing is {Lp} m long (figure). Answer the questions.",
+            "Ein E-Scooter steht auf einem Radweg und fährt bei Grün aus dem Stand mit der konstanten Beschleunigung {a} m/s² an. Der Fahrer will vor dem nächsten Fußgängerüberweg {vk} km/h erreichen; der gerade, ebene Weg bis zum Überweg ist {Lp} m lang (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k3 velodromda bisikletli (atak)
+          vars: { v0k: { values: [18, 36] }, vk: { values: [54, 64.8] }, a: { values: [0.5, 0.8, 1] }, Lp: { values: [100, 120, 150, 200] }, ...HV },
+          where: hk,
+          figure: serit({ son: ["sprint çizgisi", "sprint line", "Sprintlinie"],
+            zemin: (s, f, x1, x2, y) => s.add(f.line(10, y + 12, 330, y + 12, "ln thick"), f.line(10, y + 18, 330, y + 18, "thin")),
+            ciz: (s, f, x, y) => s.add(f.simge("bike", x, y), f.circle(x - 2, y - 24, 4.5, "obj"), f.line(x - 2, y - 20, x - 2, y - 7)) }),
+          text: X((w) => w("Velodromdaki bir yarışta bisikletli, pistin düz bölümüne {v0k} km/h süratle giriyor ve sprint çizgisine kadar {a} m/s² sabit ivmeyle hızlanarak {vk} km/h sürate ulaşmak istiyor. Düz bölümün sprint çizgisine kadarki uzunluğu {Lp} m'dir (şekil; pistin bu bölümünü düz ve yatay kabul ediniz). Aşağıdaki soruları cevaplayınız.",
+            "In a velodrome race a cyclist enters the straight at {v0k} km/h and wants to reach {vk} km/h by the sprint line, speeding up with a constant acceleration of {a} m/s². The straight is {Lp} m long up to the sprint line (figure; treat this part of the track as straight and level). Answer the questions.",
+            "Bei einem Bahnradrennen fährt eine Fahrerin mit {v0k} km/h auf die Gerade und will bis zur Sprintlinie mit der konstanten Beschleunigung {a} m/s² auf {vk} km/h kommen. Die Gerade ist bis zur Sprintlinie {Lp} m lang (Abbildung; diesen Teil der Bahn als gerade und eben betrachten). Beantworte die Fragen.")),
+        },
+        { // k4 yük treni ana hatta katılma
+          vars: { v0k: { values: [18, 36] }, vk: { values: [72, 90] }, a: { values: [0.2, 0.25] }, Lp: { values: [1000, 1200, 1500] }, ...HV },
+          where: hk,
+          figure: serit({ son: ["makas", "switch", "Weiche"],
+            zemin: (s, f, x1, x2, y) => { s.add(f.line(10, y + 12, 330, y + 12, "ln thick")); for (let xx = 14; xx < 330; xx += 12) s.add(f.rect(xx, y + 13, 7, 3, "obj")); },
+            ciz: (s, f, x, y) => s.add(f.rect(x - 34, y - 12, 26, 18, "obj", 1), f.rect(x - 4, y - 16, 28, 22, "obj", 2), f.circle(x - 28, y + 8, 3.5, "obj"), f.circle(x - 14, y + 8, 3.5, "obj"), f.circle(x + 2, y + 8, 3.5, "obj"), f.circle(x + 18, y + 8, 3.5, "obj")) }),
+          text: X((w) => w("Bir yük treni, istasyondaki yan hattan {v0k} km/h süratle çıkıyor. Ana hatta güvenle katılabilmesi için makasa gelmeden {vk} km/h sürate ulaşması gerekiyor. Tren, düz ve yatay hatta {a} m/s² sabit ivmeyle hızlanıyor; makasa kadarki hat {Lp} m uzunluğundadır (şekil). Aşağıdaki soruları cevaplayınız.",
+            "A freight train leaves the siding of a station at {v0k} km/h. To join the main line safely it must reach {vk} km/h before the switch. The train speeds up with a constant acceleration of {a} m/s² on the straight, level track; the track up to the switch is {Lp} m long (figure). Answer the questions.",
+            "Ein Güterzug verlässt das Nebengleis eines Bahnhofs mit {v0k} km/h. Um sicher auf die Hauptstrecke zu wechseln, muss er vor der Weiche {vk} km/h erreichen. Der Zug beschleunigt auf dem geraden, ebenen Gleis konstant mit {a} m/s²; bis zur Weiche sind es {Lp} m (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k5 hızlı yolcu feribotu limandan çıkış
+          vars: { v0k: { values: [0] }, vk: { values: [36, 54] }, a: { values: [0.4, 0.5] }, Lp: { values: [100, 120, 150, 200, 250] }, ...HV },
+          where: hk,
+          figure: serit({ son: ["liman ağzı", "harbour mouth", "Hafeneinfahrt"],
+            zemin: (s, f, x1, x2, y) => s.add(f.rect(0, y + 4, 340, 12, "liq"), f.rect(0, y - 10, 14, 26, "obj"), f.rect(x2 + 6, y - 4, 40, 20, "obj")),
+            ciz: (s, f, x, y) => s.add(f.poly([[x - 28, y - 6], [x + 26, y - 6], [x + 18, y + 8], [x - 22, y + 8]], "obj"), f.rect(x - 14, y - 16, 22, 10, "obj", 2)) }),
+          text: X((w) => w("Hızlı bir yolcu feribotu, iskeleden ayrıldıktan sonra limanın içindeki düz rotada durgun hâlden {a} m/s² sabit ivmeyle hızlanıyor. Kaptan, liman ağzından çıkmadan servis sürati olan {vk} km/h'e ulaşmak istiyor; başlangıç noktasından liman ağzına kadarki uzaklık {Lp} m'dir (şekil). Aşağıdaki soruları cevaplayınız.",
+            "After leaving the pier, a fast passenger ferry starts from rest on a straight course inside the harbour and speeds up with a constant acceleration of {a} m/s². The captain wants to reach the service speed of {vk} km/h before passing the harbour mouth; the distance from the starting point to the harbour mouth is {Lp} m (figure). Answer the questions.",
+            "Eine schnelle Passagierfähre legt ab und beschleunigt im Hafen auf geradem Kurs aus der Ruhe konstant mit {a} m/s². Der Kapitän will vor der Hafeneinfahrt die Reisegeschwindigkeit von {vk} km/h erreichen; vom Startpunkt bis zur Hafeneinfahrt sind es {Lp} m (Abbildung). Beantworte die Fragen.")),
         },
       ],
     });

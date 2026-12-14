@@ -79,4 +79,12 @@ S["yazili-hareket-konum-tablosu-model"] = { parts: (() => {
   return { 0: (s) => fit(s).m, 1: (s) => fit(s).c, 2: (s) => { const { m, c } = fit(s); return c + m * s.tL; }, 3: (s) => { const { m, c } = fit(s); return (s.xL - c) / m; } };
 })() };
 
+// Hızlanma yolu: 1 ms adımlı benzetim (sürate ulaşma anı ve yolu); en küçük ivme ikiye bölme ile.
+S["yazili-hareket-hizlanma-yolu-yeterlilik"] = { parts: (() => {
+  const run = (v0, v, a) => { let u = v0, x = 0, t = 0; while (u < v - 1e-9) { const du = Math.min(a * 0.001, v - u), dt = du / a; x += (u + du / 2) * dt; u += du; t += dt; } return { t, x }; };
+  const vv = (s) => [s.v0k / 3.6, s.vk / 3.6];
+  return { 0: (s) => s.vk / 3.6, 1: (s) => run(...vv(s), s.a).t, 2: (s) => run(...vv(s), s.a).x,
+    4: (s) => { let lo = 0.001, hi = 20; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (run(...vv(s), m).x > s.Lp) lo = m; else hi = m; } return (lo + hi) / 2; } };
+})() };
+
 module.exports = S;
