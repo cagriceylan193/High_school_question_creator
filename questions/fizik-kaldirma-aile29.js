@@ -67,9 +67,9 @@
         answer: "m / (9 * A)",
         distractors: ["m / (10 * A)", "m / A", "m * 0.9 / A", "0"],
         figure: (v, f) => buzFig(f, { bagli: true, sivi: SU(f), A: "A = " + f.n(v.A) + " cm²", not: [FC(f, "buz: ", "ice: ", "Eis: ") + f.n(v.m) + " g", "d = " + f.n(0.9) + " g/cm³"] }),
-        text: X((w) => w("Taban alanı {A} cm² olan silindir biçimli kapta, {m} g kütleli bir buz kalıbı ince bir iple kabın tabanına bağlanmış ve suyun içinde tamamen batmış durumda. Buz tamamen eridiğinde su seviyesi kaç cm düşer? (d_buz = 0,9 g/cm³)",
-          "In a cylindrical container of base area {A} cm², an ice block of mass {m} g is tied to the bottom with a thin string and is completely under water. By how many cm does the water level fall when the ice has completely melted? (d_ice = 0.9 g/cm³)",
-          "In einem zylindrischen Gefäß mit der Grundfläche {A} cm² ist ein Eisblock der Masse {m} g mit einem dünnen Faden am Boden befestigt und vollständig untergetaucht. Um wie viele cm sinkt der Wasserspiegel, wenn das Eis vollständig geschmolzen ist? (d_Eis = 0,9 g/cm³)")),
+        text: X((w) => w("Taban alanı {A} cm² olan silindir biçimli kapta, {m} g kütleli bir buz kalıbı ince bir iple kabın tabanına bağlanmış ve suyun içinde tamamen batmış durumda. Buz tamamen eridiğinde su seviyesi kaç cm düşer? (d<sub>buz</sub> = 0,9 g/cm³)",
+          "In a cylindrical container of base area {A} cm², an ice block of mass {m} g is tied to the bottom with a thin string and is completely under water. By how many cm does the water level fall when the ice has completely melted? (d<sub>ice</sub> = 0.9 g/cm³)",
+          "In einem zylindrischen Gefäß mit der Grundfläche {A} cm² ist ein Eisblock der Masse {m} g mit einem dünnen Faden am Boden befestigt und vollständig untergetaucht. Um wie viele cm sinkt der Wasserspiegel, wenn das Eis vollständig geschmolzen ist? (d<sub>Eis</sub> = 0,9 g/cm³)")),
         steps: X((w) => [
           w("Batmış buzun hacmi {m}/0,9 = {=m/0.9:1} cm³; eriyince {m} g su {m} cm³ yer kaplar.", "The submerged ice has volume {m}/0.9 = {=m/0.9:1} cm³; melted, {m} g of water occupies {m} cm³.", "Das untergetauchte Eis hat das Volumen {m}/0,9 = {=m/0.9:1} cm³; geschmolzen nehmen {m} g Wasser {m} cm³ ein."),
           w("ΔV = {=m/0.9:1} − {m} = {=m/9:1} cm³ → Δh = {=m/9:1}/{A} = {=m/(9*A):2} cm düşer.", "ΔV = {=m/0.9:1} − {m} = {=m/9:1} cm³ → Δh = {=m/9:1}/{A} = {=m/(9*A):2} cm fall.", "ΔV = {=m/0.9:1} − {m} = {=m/9:1} cm³ → Δh = {=m/9:1}/{A} = {=m/(9*A):2} cm Absinken.")]),
@@ -161,7 +161,7 @@
           "Ein Reagenzglas mit Schrotkugeln schwimmt aufrecht im Wasser; {h1} cm davon sind eingetaucht. Wirft man {n} weitere Kugeln zu je {m0} g hinein, sinkt es, weiterhin schwimmend, {dh} cm tiefer. Welche Masse hatte das Glas (samt Inhalt) vorher in g? (Der eingetauchte Teil gilt als gleichmäßiger Zylinder.)")),
         steps: X((w) => [
           w("Eklenen {=n*m0} g, {=n*m0} cm³ fazladan su yer değiştirmesi demektir: S = {=n*m0}/{dh} = {=n*m0/dh} cm².", "The added {=n*m0} g means {=n*m0} cm³ of extra displaced water: S = {=n*m0}/{dh} = {=n*m0/dh} cm².", "Die zusätzlichen {=n*m0} g bedeuten {=n*m0} cm³ mehr verdrängtes Wasser: S = {=n*m0}/{dh} = {=n*m0/dh} cm²."),
-          w("İlk durumda m = S·h₁·d_su = {=n*m0/dh}·{h1}·1 = {=n*m0*h1/dh} g.", "Initially m = S·h₁·d_water = {=n*m0/dh}·{h1}·1 = {=n*m0*h1/dh} g.", "Anfangs m = S·h₁·d_Wasser = {=n*m0/dh}·{h1}·1 = {=n*m0*h1/dh} g.")]),
+          w("İlk durumda m = S·h₁·d<sub>su</sub> = {=n*m0/dh}·{h1}·1 = {=n*m0*h1/dh} g.", "Initially m = S·h₁·d<sub>water</sub> = {=n*m0/dh}·{h1}·1 = {=n*m0*h1/dh} g.", "Anfangs m = S·h₁·d<sub>Wasser</sub> = {=n*m0/dh}·{h1}·1 = {=n*m0*h1/dh} g.")]),
       },
       { // k2 gemi nehirden denize geçer: yükselme
         vars: { M: { values: [4100, 6150, 8200] }, A: { values: [500, 800, 1000] } },
@@ -185,7 +185,7 @@
           "A wooden cube of side {a} cm floats in water with {=x:0} cm of it above the water. Oil of density 0.6 g/cm³ that does not mix with water is poured in until it completely covers the top face of the cube. How many cm of the cube's height are then in the water?",
           "Ein Holzwürfel mit der Kantenlänge {a} cm schwimmt im Wasser; {=x:0} cm ragen heraus. Man gießt Öl der Dichte 0,6 g/cm³, das sich nicht mit Wasser mischt, hinzu, bis es die Oberseite des Würfels ganz bedeckt. Wie viele cm der Würfelhöhe befinden sich dann im Wasser?")),
         steps: X((w) => [
-          w("İlk durumda batan kısım {=a-x:0} cm: d_küp = {=a-x:0}/{a} = {dc} g/cm³.", "Initially {=a-x:0} cm is submerged: d_cube = {=a-x:0}/{a} = {dc} g/cm³.", "Anfangs sind {=a-x:0} cm eingetaucht: d_Würfel = {=a-x:0}/{a} = {dc} g/cm³."),
+          w("İlk durumda batan kısım {=a-x:0} cm: d<sub>küp</sub> = {=a-x:0}/{a} = {dc} g/cm³.", "Initially {=a-x:0} cm is submerged: d<sub>cube</sub> = {=a-x:0}/{a} = {dc} g/cm³.", "Anfangs sind {=a-x:0} cm eingetaucht: d<sub>Würfel</sub> = {=a-x:0}/{a} = {dc} g/cm³."),
           w("Yağ eklenince: {dc}·{a} = 1·y + 0,6·({a} − y) → 0,4·y = {=(dc-0.6)*a:1} → y = {=(dc-0.6)*a/0.4:1} cm.", "With oil: {dc}·{a} = 1·y + 0.6·({a} − y) → 0.4·y = {=(dc-0.6)*a:1} → y = {=(dc-0.6)*a/0.4:1} cm.", "Mit Öl: {dc}·{a} = 1·y + 0,6·({a} − y) → 0,4·y = {=(dc-0.6)*a:1} → y = {=(dc-0.6)*a/0.4:1} cm.")]),
       },
       { // k4 hidrometre: su ve A sıvısındaki okumalardan karışımdaki batma derinliği
@@ -198,7 +198,7 @@
           "A hydrometer with a uniform cylindrical stem sinks {h1} cm when floating in water and {=h2:1} cm when floating in liquid A. If equal volumes of water and liquid A are mixed, how many cm does the hydrometer sink in the mixture? (Volumes add; treat the submerged part as a uniform cylinder.)",
           "Ein Aräometer mit gleichmäßig zylindrischem Körper taucht in Wasser {h1} cm und in Flüssigkeit A {=h2:1} cm ein. Wie tief (in cm) taucht es in eine Mischung aus gleichen Volumina Wasser und A ein? (Volumina addieren sich; der eingetauchte Teil gilt als gleichmäßiger Zylinder.)")),
         steps: X((w) => [
-          w("Kütle aynı: S·{h1}·1 = S·{=h2:1}·d_A → d_A = {h1}/{=h2:1} = {dA} g/cm³. Eşit hacim karışımı: d = (1 + {dA})/2 = {=(1+dA)/2:3} g/cm³.", "Same mass: S·{h1}·1 = S·{=h2:1}·d_A → d_A = {h1}/{=h2:1} = {dA} g/cm³. Equal-volume mixture: d = (1 + {dA})/2 = {=(1+dA)/2:3} g/cm³.", "Gleiche Masse: S·{h1}·1 = S·{=h2:1}·d_A → d_A = {h1}/{=h2:1} = {dA} g/cm³. Mischung gleicher Volumina: d = (1 + {dA})/2 = {=(1+dA)/2:3} g/cm³."),
+          w("Kütle aynı: S·{h1}·1 = S·{=h2:1}·d<sub>A</sub> → d<sub>A</sub> = {h1}/{=h2:1} = {dA} g/cm³. Eşit hacim karışımı: d = (1 + {dA})/2 = {=(1+dA)/2:3} g/cm³.", "Same mass: S·{h1}·1 = S·{=h2:1}·d<sub>A</sub> → d<sub>A</sub> = {h1}/{=h2:1} = {dA} g/cm³. Equal-volume mixture: d = (1 + {dA})/2 = {=(1+dA)/2:3} g/cm³.", "Gleiche Masse: S·{h1}·1 = S·{=h2:1}·d<sub>A</sub> → d<sub>A</sub> = {h1}/{=h2:1} = {dA} g/cm³. Mischung gleicher Volumina: d = (1 + {dA})/2 = {=(1+dA)/2:3} g/cm³."),
           w("h = {h1}·1/{=(1+dA)/2:3} = {=2*h1/(1+dA):1} cm.", "h = {h1}·1/{=(1+dA)/2:3} = {=2*h1/(1+dA):1} cm.", "h = {h1}·1/{=(1+dA)/2:3} = {=2*h1/(1+dA):1} cm.")]),
       },
       { // k5 yüzen bardağa su ekleme: batmaya kadar eklenebilecek su
@@ -267,7 +267,7 @@
           "Bodies K and L, each of mass {m} g, hang from the arms of an equal-arm balance, which is in equilibrium in air. Their densities are {dK} g/cm³ and {dL} g/cm³. The bodies are completely immersed in water in beakers on the table (without touching them). What mass, in g, must be hung on K's arm to restore equilibrium?",
           "An den Armen einer gleicharmigen Waage hängen die Körper K und L mit je {m} g; in Luft ist die Waage im Gleichgewicht. Ihre Dichten sind {dK} g/cm³ und {dL} g/cm³. Die Körper werden vollständig in Wasser in Bechergläsern auf dem Tisch getaucht (ohne sie zu berühren). Welche Masse in g muss man an K's Arm hängen, um das Gleichgewicht wiederherzustellen?")),
         steps: X((w) => [
-          w("Hacimler: V_K = {m}/{dK} = {=m/dK:1} cm³, V_L = {m}/{dL} = {=m/dL:1} cm³. Kaldırma kuvvetleri suyun bu hacimlerdeki kütlesine karşılık gelir: {=m/dK:1} g ve {=m/dL:1} g.", "Volumes: V_K = {m}/{dK} = {=m/dK:1} cm³, V_L = {m}/{dL} = {=m/dL:1} cm³. The buoyant forces correspond to the mass of water in these volumes: {=m/dK:1} g and {=m/dL:1} g.", "Volumina: V_K = {m}/{dK} = {=m/dK:1} cm³, V_L = {m}/{dL} = {=m/dL:1} cm³. Die Auftriebskräfte entsprechen der Wassermasse dieser Volumina: {=m/dK:1} g und {=m/dL:1} g."),
+          w("Hacimler: V<sub>K</sub> = {m}/{dK} = {=m/dK:1} cm³, V<sub>L</sub> = {m}/{dL} = {=m/dL:1} cm³. Kaldırma kuvvetleri suyun bu hacimlerdeki kütlesine karşılık gelir: {=m/dK:1} g ve {=m/dL:1} g.", "Volumes: V<sub>K</sub> = {m}/{dK} = {=m/dK:1} cm³, V<sub>L</sub> = {m}/{dL} = {=m/dL:1} cm³. The buoyant forces correspond to the mass of water in these volumes: {=m/dK:1} g and {=m/dL:1} g.", "Volumina: V<sub>K</sub> = {m}/{dK} = {=m/dK:1} cm³, V<sub>L</sub> = {m}/{dL} = {=m/dL:1} cm³. Die Auftriebskräfte entsprechen der Wassermasse dieser Volumina: {=m/dK:1} g und {=m/dL:1} g."),
           w("K tarafı fark kadar hafifler: {=m/dK:1} − {=m/dL:1} = {=m*(1/dK-1/dL)} g eklenmeli.", "K's side becomes lighter by the difference: {=m/dK:1} − {=m/dL:1} = {=m*(1/dK-1/dL)} g must be added.", "K's Seite wird um die Differenz leichter: {=m/dK:1} − {=m/dL:1} = {=m*(1/dK-1/dL)} g müssen ergänzt werden.")]),
       },
       { // k2 K suya, L yağa daldırılır
@@ -306,14 +306,14 @@
           "Bodies K and L, each of mass {m} g, hang from the arms of an equal-arm balance, which is in equilibrium in air. L's density is {dL} g/cm³. When both are completely immersed in water in beakers on the table, {x} g must be hung on K's arm to restore equilibrium. What is K's density, in g/cm³?",
           "An den Armen einer gleicharmigen Waage hängen K und L mit je {m} g; in Luft herrscht Gleichgewicht. L hat die Dichte {dL} g/cm³. Werden beide vollständig in Wasser in Bechergläsern auf dem Tisch getaucht, muss man {x} g an K's Arm hängen, um das Gleichgewicht wiederherzustellen. Welche Dichte hat K in g/cm³?")),
         steps: X((w) => [
-          w("L'ye etkiyen kaldırma {m}/{dL} = {=m/dL} g karşılığı; K'ninki bundan {x} g fazla: {=x+m/dL} g → V_K = {=x+m/dL} cm³.", "The buoyancy on L corresponds to {m}/{dL} = {=m/dL} g; K's is {x} g more: {=x+m/dL} g → V_K = {=x+m/dL} cm³.", "Der Auftrieb auf L entspricht {m}/{dL} = {=m/dL} g; der auf K ist {x} g größer: {=x+m/dL} g → V_K = {=x+m/dL} cm³."),
-          w("d_K = {m}/{=x+m/dL} = {=dK:1} g/cm³.", "d_K = {m}/{=x+m/dL} = {=dK:1} g/cm³.", "d_K = {m}/{=x+m/dL} = {=dK:1} g/cm³.")]),
+          w("L'ye etkiyen kaldırma {m}/{dL} = {=m/dL} g karşılığı; K'ninki bundan {x} g fazla: {=x+m/dL} g → V<sub>K</sub> = {=x+m/dL} cm³.", "The buoyancy on L corresponds to {m}/{dL} = {=m/dL} g; K's is {x} g more: {=x+m/dL} g → V<sub>K</sub> = {=x+m/dL} cm³.", "Der Auftrieb auf L entspricht {m}/{dL} = {=m/dL} g; der auf K ist {x} g größer: {=x+m/dL} g → V<sub>K</sub> = {=x+m/dL} cm³."),
+          w("d<sub>K</sub> = {m}/{=x+m/dL} = {=dK:1} g/cm³.", "d<sub>K</sub> = {m}/{=x+m/dL} = {=dK:1} g/cm³.", "d<sub>K</sub> = {m}/{=x+m/dL} = {=dK:1} g/cm³.")]),
       },
       { // k5 kefedeki taşırma kabına cisim bırakılır, taşan su kefeden dışarı akar
-        vars: { m: { values: [100, 150, 200, 300] }, d: { values: [2, 2.5, 4, 5] } },
+        vars: { m: { values: [100, 150, 200, 300] }, d: { values: [2.5, 4, 5, 8] } },
         where: [tam("m * (1 - 1 / d)")],
         answer: "m * (1 - 1 / d)",
-        distractors: ["m", "m / d", "m * (1 + 1 / d)", "0"],
+        distractors: ["m", "m / d", "m * (1 + 1 / d)", "m * (1 - 2 / d)"],
         figure: (v, f) => teraziFig(f, { mod: "kefe", tasan: true, sol: { kap: "tasma", cisim: true }, sag: { agirlik: 3, ust: "+ ? g" }, not: [FC(f, "cisim: ", "body: ", "Körper: ") + f.n(v.m) + " g", "d = " + f.n(v.d) + " g/cm³"] }),
         text: X((w) => w("Eşit kollu bir terazinin sol kefesinde ağzına kadar suyla dolu bir taşırma kabı, sağ kefesinde ağırlıklar vardır ve terazi dengededir. Kütlesi {m} g, yoğunluğu {d} g/cm³ olan bir cisim kaba bırakılıyor ve dibe çöküyor; taşan su oluktan kefenin dışındaki bir kaba akıyor. Dengeyi yeniden kurmak için sağ kefeye kaç g eklenmelidir?",
           "On the left pan of an equal-arm balance there is an overflow can filled with water up to the spout, on the right pan weights, and the balance is in equilibrium. A body of mass {m} g and density {d} g/cm³ is dropped into the can and sinks to the bottom; the overflowing water runs through the spout into a vessel off the pan. How many g must be added to the right pan to restore equilibrium?",
