@@ -10,10 +10,13 @@
   const isaret = (q) => (q > 0 ? "+" : q < 0 ? "−" : "");
   const muC = (f, q) => (q === 0 ? FC(f, "nötr", "neutral", "neutral") : (q > 0 ? "+" : "−") + f.n(Math.abs(q)) + " μC");
 
+  // küçük küre: kenara binmesin diye tek, ortada işaret
+  const kucukKure = (f, x, y, R, sg) => f.circle(x, y, R) + (sg ? f.text(x, y, sg, { size: 11 }) : "");
+
   // ---------- Küre sahnesi ----------
   // items: [{x, R, q (sayı: işaret ve etiket; null: işaretsiz), et, lab, bos (içi boş, ağzı açık), toprak, icinde (küçük küre)}]
   const kureSahne = (f, items, o = {}) => {
-    const nn = (o.not || []).length, Rm = Math.max(...items.map((k) => k.R)), cy = o.cy || 34 + Rm + (items.some((k) => k.icinde) ? 12 : 0) + (nn > 1 ? 18 * (nn - 1) : 0);
+    const nn = (o.not || []).length, Rm = Math.max(...items.map((k) => k.R)), cy = o.cy || 34 + Rm + (items.some((k) => k.icinde) ? 12 : 0) + 18 * nn;
     const H = o.H || cy + Rm + (items.some((k) => k.r) ? 82 : 64), s = f.svg(360, H);
     items.forEach((k) => {
       const yb = cy + k.R;
@@ -27,10 +30,11 @@
         if (sg) for (let i = 0; i < 10; i++) { const a = (2 * Math.PI * (i + 0.5)) / 10; if (Math.abs(Math.sin(a)) > 0.9) continue; s.add(f.text(k.x + (k.R + 9) * Math.cos(a), cy - (k.R + 9) * Math.sin(a), sg, { size: 11 })); }
         if (k.et) s.add(f.text(k.x - k.R - 6, cy - k.R + 8, k.et, { a: "end", cls: "b" }));
       } else {
-        s.add(f.yukluKure(k.x, cy, k.R, typeof k.q === "number" ? isaret(k.q) : (k.q || ""), { n: k.R < 18 ? 4 : 8 }));
+        const sg = typeof k.q === "number" ? isaret(k.q) : (k.q || "");
+        s.add(k.R < 24 ? kucukKure(f, k.x, cy, k.R, sg) : f.yukluKure(k.x, cy, k.R, sg, { n: 8 }));
         if (k.et) s.add(f.text(k.x, cy - k.R - 12, k.et, { cls: "b" }));
       }
-      if (k.icinde) s.add(f.line(k.x, cy + 4 - k.icinde.R, k.x, 6, "thin"), f.yukluKure(k.x, cy + 4, k.icinde.R, k.icinde.q, { n: 4 }), f.text(k.x + 8, 14, k.icinde.et, { a: "start", cls: "b" }));
+      if (k.icinde) s.add(f.line(k.x, cy + 4 - k.icinde.R, k.x, 6, "thin"), kucukKure(f, k.x, cy + 4, k.icinde.R, k.icinde.q), f.text(k.x + 8, 14, k.icinde.et, { a: "start", cls: "b" }));
       if (k.lab) s.add(f.text(k.x, yb + 40, k.lab, { halo: true }));
       if (k.r) s.add(f.text(k.x, yb + 58, k.r, { cls: "mut", halo: true }));
     });
@@ -48,7 +52,7 @@
         vars: { a: { values: [6, 12, 18] }, b: { values: [6, 12, 18, 24] }, n: { values: [2, 3, 5] } },
         where: [tam("(a + b) / (n + 1)")],
         answer: "(a + b) / (n + 1)",
-        distractors: ["(a + b) / 2", "a / (n + 1)", "(a + b) * n / (n + 1)", "0"],
+        distractors: ["(a + b) / 2", "a / (n + 1)", "(a + b) * n / (n + 1)", "a + b"],
         figure: (v, f) => kureSahne(f, [{ x: 90, R: 18, q: v.a, et: "K", lab: muC(f, v.a), r: "r_{K} = r" }, { x: 240, R: 54, q: v.b, et: "L", bos: true, lab: muC(f, v.b) }], { not: ["r_L = " + f.n(v.n) + "r"] }),
         text: X((w) => w("Yarıçapı r olan iletken K küresinin yükü +{a} μC, yarıçapı {n}r olan ağzı açık içi boş iletken L küresinin yükü +{b} μC'tur. K küresi önce L'nin ağzından içeri sokulup L'nin iç yüzeyine dokundurulup çıkarılıyor. Sonra K, L'ye dışarıdan dokundurulup ayrılıyor. K'nin son yükü kaç μC'tur?",
           "Conducting sphere K of radius r carries +{a} μC, and the hollow conducting sphere L of radius {n}r with an opening carries +{b} μC. K is first put through the opening, touched to the inner surface of L and taken out. Then K is touched to L from the outside and separated. What is the final charge of K, in μC?",
@@ -94,13 +98,13 @@
           "Die leitende Kugel K mit dem Radius r wird in die hohle leitende Kugel L mit Öffnung (Radius {n}r, Ladung +{b} μC) eingeführt, an die Innenfläche gehalten und herausgenommen. Dann berührt K die Kugel L von außen und wird getrennt; danach trägt K +{s} μC. Wie groß war die Anfangsladung von K in μC?")),
         steps: X((w) => [
           w("Dıştan dokunmada K, toplamın r/(r + {n}r) = 1/{=n+1} kesrini alır: toplam = {s}·{=n+1} = {=s*(n+1)} μC.", "On outside contact K takes the fraction r/(r + {n}r) = 1/{=n+1} of the total: total = {s}·{=n+1} = {=s*(n+1)} μC.", "Bei äußerer Berührung erhält K den Anteil r/(r + {n}r) = 1/{=n+1}: Gesamt = {s}·{=n+1} = {=s*(n+1)} μC."),
-          w("Bu toplam, iç dokunuştan sonra L'de toplanan yüktür: q_K + {b} = {=s*(n+1)} → q_K = {=s*(n+1)-b} μC.", "This total is what gathered on L after the inner touch: q_K + {b} = {=s*(n+1)} → q_K = {=s*(n+1)-b} μC.", "Diese Summe sammelte sich nach der inneren Berührung auf L: q_K + {b} = {=s*(n+1)} → q_K = {=s*(n+1)-b} μC.")]),
+          w("Bu toplam, iç dokunuştan sonra L'de toplanan yüktür: q<sub>K</sub> + {b} = {=s*(n+1)} → q<sub>K</sub> = {=s*(n+1)-b} μC.", "This total is what gathered on L after the inner touch: q<sub>K</sub> + {b} = {=s*(n+1)} → q<sub>K</sub> = {=s*(n+1)-b} μC.", "Diese Summe sammelte sich nach der inneren Berührung auf L: q<sub>K</sub> + {b} = {=s*(n+1)} → q<sub>K</sub> = {=s*(n+1)-b} μC.")]),
       },
       { // k5 dokunmadan içe sokma, topraklama; sonra L ile M paylaşımı
-        vars: { q: { values: [6, 12, 18, 24] }, m: { values: [1, 2, 3] } },
+        vars: { q: { values: [6, 12, 18, 24] }, m: { values: [2, 3] } },
         where: [tam("q * m / (1 + m)")],
         answer: "-q * m / (1 + m)",
-        distractors: ["q * m / (1 + m)", "-q / (1 + m)", "-q / 2", "0"],
+        distractors: ["-q * m * m / (1 + m * m)", "-q / (1 + m)", "-q / 2", "-q"],
         figure: (v, f) => kureSahne(f, [{ x: 110, R: 50, q: null, et: "L", bos: true, lab: FC(f, "nötr", "neutral", "neutral"), icinde: { R: 10, q: "+", et: "K: +" + f.n(v.q) + " μC" } }, { x: 280, R: 50, q: 0, et: "M", lab: FC(f, "nötr", "neutral", "neutral") }], { not: ["r_M = " + f.n(v.m) + "·r_L"] }),
         text: X((w) => w("Yükü +{q} μC olan küçük K küresi, yalıtkan bir iple, nötr ve ağzı açık içi boş iletken L küresinin içine hiçbir yere değmeden indiriliyor. K içerideyken L kısa süre topraklanıp toprak bağlantısı kesiliyor; sonra K yine değmeden dışarı çıkarılıyor. Ardından L, yarıçapı L'ninkinin {m} katı olan nötr iletken M küresine dokundurulup ayrılıyor. M'nin son yükü kaç μC'tur?",
           "Small sphere K carrying +{q} μC is lowered on an insulating thread into the neutral hollow conducting sphere L with an opening, without touching it. While K is inside, L is earthed briefly and the earth connection is removed; then K is taken out, again without touching. Next, L is touched to the neutral conducting sphere M whose radius is {m} times that of L, and separated. What is the final charge of M, in μC?",
@@ -128,7 +132,7 @@
           "Conducting sphere K with +{q} μC is touched to the neutral conducting sphere L and separated, after which K carries +{q1} μC. Then K is touched to another neutral sphere L′ identical to L and separated. What is the final charge of K, in μC?",
           "Die leitende Kugel K mit +{q} μC berührt die neutrale leitende Kugel L und wird getrennt; danach trägt K +{q1} μC. Dann berührt K eine weitere neutrale Kugel L′, die gleich L ist, und wird getrennt. Wie groß ist die Endladung von K in μC?")),
         steps: X((w) => [
-          w("İlk dokunuşta K, toplamın r_K/(r_K + r_L) kesrini tutar: {q1}/{q} = {=1/(1+n):3}.", "In the first touch K keeps the fraction r_K/(r_K + r_L) of the total: {q1}/{q} = {=1/(1+n):3}.", "Bei der ersten Berührung behält K den Anteil r_K/(r_K + r_L): {q1}/{q} = {=1/(1+n):3}."),
+          w("İlk dokunuşta K, toplamın r<sub>K</sub>/(r<sub>K</sub> + r<sub>L</sub>) kesrini tutar: {q1}/{q} = {=1/(1+n):3}.", "In the first touch K keeps the fraction r<sub>K</sub>/(r<sub>K</sub> + r<sub>L</sub>) of the total: {q1}/{q} = {=1/(1+n):3}.", "Bei der ersten Berührung behält K den Anteil r<sub>K</sub>/(r<sub>K</sub> + r<sub>L</sub>): {q1}/{q} = {=1/(1+n):3}."),
           w("L′ aynı yarıçaplı olduğundan K yine aynı kesri tutar: K = {q1}·{=1/(1+n):3} = {=q1*q1/q:1} μC.", "L′ has the same radius, so K again keeps the same fraction: K = {q1}·{=1/(1+n):3} = {=q1*q1/q:1} μC.", "L′ hat denselben Radius, K behält also wieder denselben Anteil: K = {q1}·{=1/(1+n):3} = {=q1*q1/q:1} μC.")]),
       },
       { // k2 yüklü iki kürenin dokunmasından L'nin yarıçapı
@@ -141,8 +145,8 @@
           "Conducting sphere K of radius {rK} cm carries +{a} μC and conducting sphere L carries +{b} μC. When the spheres are touched together and separated, K carries +{s} μC. What is the radius of sphere L, in cm?",
           "Die leitende Kugel K mit dem Radius {rK} cm trägt +{a} μC, die leitende Kugel L trägt +{b} μC. Nach Berührung und Trennung trägt K +{s} μC. Wie groß ist der Radius der Kugel L in cm?")),
         steps: X((w) => [
-          w("Toplam yük {=a+b} μC korunur; K'nin payı {s}/{=a+b} = r_K/(r_K + r_L).", "The total {=a+b} μC is conserved; K's share {s}/{=a+b} = r_K/(r_K + r_L).", "Die Gesamtladung {=a+b} μC bleibt erhalten; Anteil von K {s}/{=a+b} = r_K/(r_K + r_L)."),
-          w("r_K + r_L = {rK}·{=a+b}/{s} = {=rK*(a+b)/s} cm → r_L = {=rK*(a+b)/s} − {rK} = {=rL} cm.", "r_K + r_L = {rK}·{=a+b}/{s} = {=rK*(a+b)/s} cm → r_L = {=rK*(a+b)/s} − {rK} = {=rL} cm.", "r_K + r_L = {rK}·{=a+b}/{s} = {=rK*(a+b)/s} cm → r_L = {=rK*(a+b)/s} − {rK} = {=rL} cm.")]),
+          w("Toplam yük {=a+b} μC korunur; K'nin payı {s}/{=a+b} = r<sub>K</sub>/(r<sub>K</sub> + r<sub>L</sub>).", "The total {=a+b} μC is conserved; K's share {s}/{=a+b} = r<sub>K</sub>/(r<sub>K</sub> + r<sub>L</sub>).", "Die Gesamtladung {=a+b} μC bleibt erhalten; Anteil von K {s}/{=a+b} = r<sub>K</sub>/(r<sub>K</sub> + r<sub>L</sub>)."),
+          w("r<sub>K</sub> + r<sub>L</sub> = {rK}·{=a+b}/{s} = {=rK*(a+b)/s} cm → r<sub>L</sub> = {=rK*(a+b)/s} − {rK} = {=rL} cm.", "r<sub>K</sub> + r<sub>L</sub> = {rK}·{=a+b}/{s} = {=rK*(a+b)/s} cm → r<sub>L</sub> = {=rK*(a+b)/s} − {rK} = {=rL} cm.", "r<sub>K</sub> + r<sub>L</sub> = {rK}·{=a+b}/{s} = {=rK*(a+b)/s} cm → r<sub>L</sub> = {=rK*(a+b)/s} − {rK} = {=rL} cm.")]),
       },
       { // k3 oranı çıkar, sonra K, L ve M aynı anda birbirine dokundurulur
         vars: { q: { values: [24, 36, 48] }, n: { values: [1, 2, 3] }, c: { values: [6, 12] }, q1: "q / (1 + n)" },
@@ -154,7 +158,7 @@
           "Conducting sphere K with +{q} μC is touched to the neutral conducting sphere L and separated, after which K carries +{q1} μC. Then K, L and the conducting sphere M, whose radius equals that of L and which carries +{c} μC, are touched together at the same time and separated. What is the final charge of M, in μC?",
           "Die leitende Kugel K mit +{q} μC berührt die neutrale leitende Kugel L und wird getrennt; danach trägt K +{q1} μC. Dann werden K, L und die leitende Kugel M (Radius wie L, Ladung +{c} μC) gleichzeitig in Kontakt gebracht und getrennt. Wie groß ist die Endladung von M in μC?")),
         steps: X((w) => [
-          w("İlk dokunuştan: r_K/(r_K + r_L) = {q1}/{q} → r_L = {=n}·r_K; r_M = {=n}·r_K.", "From the first touch: r_K/(r_K + r_L) = {q1}/{q} → r_L = {=n}·r_K; r_M = {=n}·r_K.", "Aus der ersten Berührung: r_K/(r_K + r_L) = {q1}/{q} → r_L = {=n}·r_K; r_M = {=n}·r_K."),
+          w("İlk dokunuştan: r<sub>K</sub>/(r<sub>K</sub> + r<sub>L</sub>) = {q1}/{q} → r<sub>L</sub> = {=n}·r<sub>K</sub>; r<sub>M</sub> = {=n}·r<sub>K</sub>.", "From the first touch: r<sub>K</sub>/(r<sub>K</sub> + r<sub>L</sub>) = {q1}/{q} → r<sub>L</sub> = {=n}·r<sub>K</sub>; r<sub>M</sub> = {=n}·r<sub>K</sub>.", "Aus der ersten Berührung: r<sub>K</sub>/(r<sub>K</sub> + r<sub>L</sub>) = {q1}/{q} → r<sub>L</sub> = {=n}·r<sub>K</sub>; r<sub>M</sub> = {=n}·r<sub>K</sub>."),
           w("Toplam {q} + {c} = {=q+c} μC, oran 1 : {n} : {n} ile paylaşılır: M = {=q+c}·{n}/{=1+2*n} = {=(q+c)*n/(1+2*n):1} μC.", "The total {q} + {c} = {=q+c} μC is shared in the ratio 1 : {n} : {n}: M = {=q+c}·{n}/{=1+2*n} = {=(q+c)*n/(1+2*n):1} μC.", "Die Summe {q} + {c} = {=q+c} μC wird im Verhältnis 1 : {n} : {n} geteilt: M = {=q+c}·{n}/{=1+2*n} = {=(q+c)*n/(1+2*n):1} μC.")]),
       },
       { // k4 oranı çıkar, K topraklanır, sonra K yine L'ye dokunur
@@ -171,8 +175,8 @@
           w("İkinci dokunuşta K yine 1/{=1+n} kesrini alır: K = {=q-q1}/{=1+n} = {=(q-q1)/(1+n):1} μC.", "In the second touch K again takes 1/{=1+n}: K = {=q-q1}/{=1+n} = {=(q-q1)/(1+n):1} μC.", "Bei der zweiten Berührung erhält K wieder 1/{=1+n}: K = {=q-q1}/{=1+n} = {=(q-q1)/(1+n):1} μC.")]),
       },
       { // k5 yüzde kayıp, sonra L ile özdeş negatif yüklü N küresi
-        vars: { q: { values: [20, 40, 60] }, p: { values: [50, 75, 80] }, c: { values: [4, 8, 12] }, k1: "q * (100 - p) / 100" },
-        where: [tieYok("(k1 - c) * (100 - p) / 100", 10)],
+        vars: { q: { values: [20, 40, 60] }, p: { values: [60, 75, 80] }, c: { values: [4, 8, 12] }, k1: "q * (100 - p) / 100" },
+        where: ["k1 - c > 0", tieYok("(k1 - c) * (100 - p) / 100", 10)],
         answer: "(k1 - c) * (100 - p) / 100",
         distractors: ["(k1 - c) / 2", "(k1 + c) * (100 - p) / 100", "(k1 - c) * p / 100", "k1 - c"],
         figure: (v, f) => kureSahne(f, [{ x: 70, R: 18, q: v.q, et: "K", lab: muC(f, v.q) }, { x: 180, R: 40, q: 0, et: "L", lab: FC(f, "nötr", "neutral", "neutral") }, { x: 295, R: 40, q: -v.c, et: "N", lab: muC(f, -v.c) }], { not: ["r_N = r_L"] }),
@@ -180,7 +184,7 @@
           "Conducting sphere K with +{q} μC is touched to the neutral conducting sphere L and separated, giving {p}% of its charge to L. Then K is touched to the conducting sphere N, whose radius equals that of L and which carries −{c} μC, and separated. What is the final charge of K, in μC?",
           "Die leitende Kugel K mit +{q} μC berührt die neutrale leitende Kugel L und wird getrennt; dabei gibt K {p} % ihrer Ladung an L ab. Dann berührt K die leitende Kugel N (Radius wie L, Ladung −{c} μC) und wird getrennt. Wie groß ist die Endladung von K in μC?")),
         steps: X((w) => [
-          w("K'de yüzde {=100-p} kalır: {=k1:1} μC; bu oran r_K/(r_K + r_L) = {=(100-p)/100:2} demektir.", "K keeps {=100-p}%: {=k1:1} μC; this means r_K/(r_K + r_L) = {=(100-p)/100:2}.", "K behält {=100-p} %: {=k1:1} μC; also r_K/(r_K + r_L) = {=(100-p)/100:2}."),
+          w("K'de yüzde {=100-p} kalır: {=k1:1} μC; bu oran r<sub>K</sub>/(r<sub>K</sub> + r<sub>L</sub>) = {=(100-p)/100:2} demektir.", "K keeps {=100-p}%: {=k1:1} μC; this means r<sub>K</sub>/(r<sub>K</sub> + r<sub>L</sub>) = {=(100-p)/100:2}.", "K behält {=100-p} %: {=k1:1} μC; also r<sub>K</sub>/(r<sub>K</sub> + r<sub>L</sub>) = {=(100-p)/100:2}."),
           w("K–N: toplam {=k1:1} − {c} = {=k1-c:1} μC; K aynı kesri alır: {=k1-c:1}·{=(100-p)/100:2} = {=(k1-c)*(100-p)/100:1} μC.", "K–N: total {=k1:1} − {c} = {=k1-c:1} μC; K takes the same fraction: {=k1-c:1}·{=(100-p)/100:2} = {=(k1-c)*(100-p)/100:1} μC.", "K–N: Summe {=k1:1} − {c} = {=k1-c:1} μC; K erhält denselben Anteil: {=k1-c:1}·{=(100-p)/100:2} = {=(k1-c)*(100-p)/100:1} μC.")]),
       },
     ],
@@ -198,12 +202,12 @@
         answer: "rL / rK",
         distractors: ["rK / rL", "(rL / rK) * (rL / rK)", "1", "(rK / rL) * (rK / rL)"],
         figure: (v, f) => kureSahne(f, [{ x: 90, R: 18, q: v.a, et: "K", lab: muC(f, v.a), r: "r_{K} = " + f.n(v.rK) + " cm" }, { x: 240, R: 46, q: v.b, et: "L", lab: muC(f, v.b), r: "r_{L} = " + f.n(v.rL) + " cm" }], { not: ["σ_K / σ_L = ?"] }),
-        text: X((w) => w("Yarıçapları {rK} cm ve {rL} cm olan iletken K ve L kürelerinin yükleri sırasıyla +{a} μC ve +{b} μC'tur. Küreler birbirine dokundurulup birbirinden uzaklaştırılıyor. Bu durumda K'nin yüzey yük yoğunluğunun L'ninkine oranı σ_K/σ_L kaçtır?",
-          "Conducting spheres K and L of radii {rK} cm and {rL} cm carry +{a} μC and +{b} μC. The spheres are touched together and moved apart. What is then the ratio σ_K/σ_L of the surface charge density of K to that of L?",
-          "Die leitenden Kugeln K und L mit den Radien {rK} cm und {rL} cm tragen +{a} μC und +{b} μC. Sie werden in Kontakt gebracht und voneinander entfernt. Wie groß ist dann das Verhältnis σ_K/σ_L der Flächenladungsdichten?")),
+        text: X((w) => w("Yarıçapları {rK} cm ve {rL} cm olan iletken K ve L kürelerinin yükleri sırasıyla +{a} μC ve +{b} μC'tur. Küreler birbirine dokundurulup birbirinden uzaklaştırılıyor. Bu durumda K'nin yüzey yük yoğunluğunun L'ninkine oranı σ<sub>K</sub>/σ<sub>L</sub> kaçtır?",
+          "Conducting spheres K and L of radii {rK} cm and {rL} cm carry +{a} μC and +{b} μC. The spheres are touched together and moved apart. What is then the ratio σ<sub>K</sub>/σ<sub>L</sub> of the surface charge density of K to that of L?",
+          "Die leitenden Kugeln K und L mit den Radien {rK} cm und {rL} cm tragen +{a} μC und +{b} μC. Sie werden in Kontakt gebracht und voneinander entfernt. Wie groß ist dann das Verhältnis σ<sub>K</sub>/σ<sub>L</sub> der Flächenladungsdichten?")),
         steps: X((w) => [
-          w("Dokunmadan sonra yükler yarıçaplarla orantılı: q_K/q_L = {rK}/{rL}; toplam {=a+b} μC → q_K = {=(a+b)*rK/(rK+rL):2} μC, q_L = {=(a+b)*rL/(rK+rL):2} μC.", "After contact the charges are proportional to the radii: q_K/q_L = {rK}/{rL}; total {=a+b} μC → q_K = {=(a+b)*rK/(rK+rL):2} μC, q_L = {=(a+b)*rL/(rK+rL):2} μC.", "Nach dem Kontakt sind die Ladungen proportional zu den Radien: q_K/q_L = {rK}/{rL}; Summe {=a+b} μC → q_K = {=(a+b)*rK/(rK+rL):2} μC, q_L = {=(a+b)*rL/(rK+rL):2} μC."),
-          w("σ = q/(4πr²): σ_K/σ_L = (q_K/q_L)·({rL}/{rK})² = ({rK}/{rL})·({rL}/{rK})² = {=rL/rK:2}.", "σ = q/(4πr²): σ_K/σ_L = (q_K/q_L)·({rL}/{rK})² = ({rK}/{rL})·({rL}/{rK})² = {=rL/rK:2}.", "σ = q/(4πr²): σ_K/σ_L = (q_K/q_L)·({rL}/{rK})² = ({rK}/{rL})·({rL}/{rK})² = {=rL/rK:2}.")]),
+          w("Dokunmadan sonra yükler yarıçaplarla orantılı: q<sub>K</sub>/q<sub>L</sub> = {rK}/{rL}; toplam {=a+b} μC → q<sub>K</sub> = {=(a+b)*rK/(rK+rL):2} μC, q<sub>L</sub> = {=(a+b)*rL/(rK+rL):2} μC.", "After contact the charges are proportional to the radii: q<sub>K</sub>/q<sub>L</sub> = {rK}/{rL}; total {=a+b} μC → q<sub>K</sub> = {=(a+b)*rK/(rK+rL):2} μC, q<sub>L</sub> = {=(a+b)*rL/(rK+rL):2} μC.", "Nach dem Kontakt sind die Ladungen proportional zu den Radien: q<sub>K</sub>/q<sub>L</sub> = {rK}/{rL}; Summe {=a+b} μC → q<sub>K</sub> = {=(a+b)*rK/(rK+rL):2} μC, q<sub>L</sub> = {=(a+b)*rL/(rK+rL):2} μC."),
+          w("σ = q/(4πr²): σ<sub>K</sub>/σ<sub>L</sub> = (q<sub>K</sub>/q<sub>L</sub>)·({rL}/{rK})² = ({rK}/{rL})·({rL}/{rK})² = {=rL/rK:2}.", "σ = q/(4πr²): σ<sub>K</sub>/σ<sub>L</sub> = (q<sub>K</sub>/q<sub>L</sub>)·({rL}/{rK})² = ({rK}/{rL})·({rL}/{rK})² = {=rL/rK:2}.", "σ = q/(4πr²): σ<sub>K</sub>/σ<sub>L</sub> = (q<sub>K</sub>/q<sub>L</sub>)·({rL}/{rK})² = ({rK}/{rL})·({rL}/{rK})² = {=rL/rK:2}.")]),
       },
       { // k2 dokunmadan sonra K'nin yoğunluğu (sayısal)
         vars: { rK: { values: [10, 20] }, rL: { values: [20, 30, 40] }, a: { values: [20, 30] }, b: { values: [10, 40] } },
@@ -215,8 +219,8 @@
           "Conducting spheres K and L of radii {rK} cm and {rL} cm carry +{a} μC and +{b} μC. After they are touched together and moved apart, what is the surface charge density of sphere K, in μC/m²? (π = 3; surface area of a sphere 4πr²)",
           "Die leitenden Kugeln K und L mit den Radien {rK} cm und {rL} cm tragen +{a} μC und +{b} μC. Wie groß ist nach Berührung und Trennung die Flächenladungsdichte der Kugel K in μC/m²? (π = 3; Kugeloberfläche 4πr²)")),
         steps: X((w) => [
-          w("Yükler yarıçaplarla orantılı paylaşılır: q_K = {=a+b}·{rK}/{=rK+rL} = {=(a+b)*rK/(rK+rL):2} μC.", "The charges are shared in proportion to the radii: q_K = {=a+b}·{rK}/{=rK+rL} = {=(a+b)*rK/(rK+rL):2} μC.", "Die Ladungen werden im Verhältnis der Radien geteilt: q_K = {=a+b}·{rK}/{=rK+rL} = {=(a+b)*rK/(rK+rL):2} μC."),
-          w("A_K = 4·3·({=rK/100:2} m)² = {=12*rK*rK/10000:3} m² → σ_K = {=(a+b)*rK/(rK+rL):2}/{=12*rK*rK/10000:3} ≈ {=(a+b)*rK/(rK+rL)/(12*rK*rK/10000):0} μC/m².", "A_K = 4·3·({=rK/100:2} m)² = {=12*rK*rK/10000:3} m² → σ_K = {=(a+b)*rK/(rK+rL):2}/{=12*rK*rK/10000:3} ≈ {=(a+b)*rK/(rK+rL)/(12*rK*rK/10000):0} μC/m².", "A_K = 4·3·({=rK/100:2} m)² = {=12*rK*rK/10000:3} m² → σ_K = {=(a+b)*rK/(rK+rL):2}/{=12*rK*rK/10000:3} ≈ {=(a+b)*rK/(rK+rL)/(12*rK*rK/10000):0} μC/m².")]),
+          w("Yükler yarıçaplarla orantılı paylaşılır: q<sub>K</sub> = {=a+b}·{rK}/{=rK+rL} = {=(a+b)*rK/(rK+rL):2} μC.", "The charges are shared in proportion to the radii: q<sub>K</sub> = {=a+b}·{rK}/{=rK+rL} = {=(a+b)*rK/(rK+rL):2} μC.", "Die Ladungen werden im Verhältnis der Radien geteilt: q<sub>K</sub> = {=a+b}·{rK}/{=rK+rL} = {=(a+b)*rK/(rK+rL):2} μC."),
+          w("A<sub>K</sub> = 4·3·({=rK/100:2} m)² = {=12*rK*rK/10000:3} m² → σ<sub>K</sub> = {=(a+b)*rK/(rK+rL):2}/{=12*rK*rK/10000:3} ≈ {=(a+b)*rK/(rK+rL)/(12*rK*rK/10000):0} μC/m².", "A<sub>K</sub> = 4·3·({=rK/100:2} m)² = {=12*rK*rK/10000:3} m² → σ<sub>K</sub> = {=(a+b)*rK/(rK+rL):2}/{=12*rK*rK/10000:3} ≈ {=(a+b)*rK/(rK+rL)/(12*rK*rK/10000):0} μC/m².", "A<sub>K</sub> = 4·3·({=rK/100:2} m)² = {=12*rK*rK/10000:3} m² → σ<sub>K</sub> = {=(a+b)*rK/(rK+rL):2}/{=12*rK*rK/10000:3} ≈ {=(a+b)*rK/(rK+rL)/(12*rK*rK/10000):0} μC/m².")]),
       },
       { // k3 ters: yoğunluk oranından L'nin son yükü
         vars: { a: { values: [10, 20, 30] }, b: { values: [5, 10, 25] }, m: { values: [2, 3, 4] } },
@@ -228,8 +232,8 @@
           "Conducting spheres K and L carrying +{a} μC and +{b} μC are touched together and moved apart. Afterwards the surface charge density of K is measured to be {m} times that of L. What is the final charge of L, in μC?",
           "Die leitenden Kugeln K und L mit +{a} μC und +{b} μC werden in Kontakt gebracht und voneinander entfernt. Danach ist die Flächenladungsdichte von K das {m}-fache derjenigen von L. Wie groß ist die Endladung von L in μC?")),
         steps: X((w) => [
-          w("Dokunmadan sonra q ∝ r, dolayısıyla σ = q/(4πr²) ∝ 1/r: σ_K/σ_L = r_L/r_K = {m}.", "After contact q ∝ r, so σ = q/(4πr²) ∝ 1/r: σ_K/σ_L = r_L/r_K = {m}.", "Nach dem Kontakt gilt q ∝ r, also σ = q/(4πr²) ∝ 1/r: σ_K/σ_L = r_L/r_K = {m}."),
-          w("Toplam {=a+b} μC, 1 : {m} oranında paylaşılır: q_L = {=a+b}·{m}/{=1+m} = {=(a+b)*m/(1+m):1} μC.", "The total {=a+b} μC is shared 1 : {m}: q_L = {=a+b}·{m}/{=1+m} = {=(a+b)*m/(1+m):1} μC.", "Die Summe {=a+b} μC wird 1 : {m} geteilt: q_L = {=a+b}·{m}/{=1+m} = {=(a+b)*m/(1+m):1} μC.")]),
+          w("Dokunmadan sonra q ∝ r, dolayısıyla σ = q/(4πr²) ∝ 1/r: σ<sub>K</sub>/σ<sub>L</sub> = r<sub>L</sub>/r<sub>K</sub> = {m}.", "After contact q ∝ r, so σ = q/(4πr²) ∝ 1/r: σ<sub>K</sub>/σ<sub>L</sub> = r<sub>L</sub>/r<sub>K</sub> = {m}.", "Nach dem Kontakt gilt q ∝ r, also σ = q/(4πr²) ∝ 1/r: σ<sub>K</sub>/σ<sub>L</sub> = r<sub>L</sub>/r<sub>K</sub> = {m}."),
+          w("Toplam {=a+b} μC, 1 : {m} oranında paylaşılır: q<sub>L</sub> = {=a+b}·{m}/{=1+m} = {=(a+b)*m/(1+m):1} μC.", "The total {=a+b} μC is shared 1 : {m}: q<sub>L</sub> = {=a+b}·{m}/{=1+m} = {=(a+b)*m/(1+m):1} μC.", "Die Summe {=a+b} μC wird 1 : {m} geteilt: q<sub>L</sub> = {=a+b}·{m}/{=1+m} = {=(a+b)*m/(1+m):1} μC.")]),
       },
       { // k4 K'nin yoğunluğunun dokunmadan sonraki/önceki oranı
         vars: { q: { values: [12, 18, 24] }, c: { values: [-6, 6, 12] }, m: { values: [2, 3, 4] } },
@@ -262,7 +266,7 @@
           "{n} gleiche kleine kugelförmige leitende Wassertropfen mit je +{q} nC vereinigen sich zu einem kugelförmigen Tropfen. Wie groß ist das Verhältnis der Flächenladungsdichte des großen Tropfens zu der eines kleinen? (Gesamtvolumen und Ladung bleiben erhalten.)")),
         steps: X((w) => [
           w("Hacim korunur: R³ = {n}·r³ → R = {=round(pow(n,1/3))}r. Yük {n}·{q} = {=n*q} nC olur.", "Volume is conserved: R³ = {n}·r³ → R = {=round(pow(n,1/3))}r. The charge becomes {n}·{q} = {=n*q} nC.", "Das Volumen bleibt erhalten: R³ = {n}·r³ → R = {=round(pow(n,1/3))}r. Die Ladung wird {n}·{q} = {=n*q} nC."),
-          w("σ_büyük/σ_küçük = ({n}·q/R²)/(q/r²) = {n}/{=round(pow(n,1/3))*round(pow(n,1/3))} = {=round(pow(n,1/3))}.", "σ_big/σ_small = ({n}·q/R²)/(q/r²) = {n}/{=round(pow(n,1/3))*round(pow(n,1/3))} = {=round(pow(n,1/3))}.", "σ_groß/σ_klein = ({n}·q/R²)/(q/r²) = {n}/{=round(pow(n,1/3))*round(pow(n,1/3))} = {=round(pow(n,1/3))}.")]),
+          w("σ<sub>büyük</sub>/σ<sub>küçük</sub> = ({n}·q/R²)/(q/r²) = {n}/{=round(pow(n,1/3))*round(pow(n,1/3))} = {=round(pow(n,1/3))}.", "σ<sub>big</sub>/σ<sub>small</sub> = ({n}·q/R²)/(q/r²) = {n}/{=round(pow(n,1/3))*round(pow(n,1/3))} = {=round(pow(n,1/3))}.", "σ<sub>groß</sub>/σ<sub>klein</sub> = ({n}·q/R²)/(q/r²) = {n}/{=round(pow(n,1/3))*round(pow(n,1/3))} = {=round(pow(n,1/3))}.")]),
       },
     ],
   });
