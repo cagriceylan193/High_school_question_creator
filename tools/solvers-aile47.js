@@ -299,4 +299,27 @@ const KC = (s) => {
 };
 S["yazili-manyetizma-kayan-cubuk"] = { parts: { 0: (s) => KC(s)[0], 1: (s) => KC(s)[1], 2: (s) => KC(s)[2] } };
 // << yazili-manyetizma-kayan-cubuk
+
+// >> yazili-vektor-hiz-degisimi-ivme
+// ---- vektör: hız değişimi ve ortalama ivme. Hızlar bileşenleriyle kurulur (açılar sorudaki sin/cos değerlerinden), Δv⃗ = v⃗₂ − v⃗₁.
+const HD_v = (b, aci) => [b * Math.cos(aci), b * Math.sin(aci)];          // x doğu, y kuzey; açı x ekseninden
+const HD_fark = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+const HD = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const d = HD_fark(HD_v(s.v1, 0), HD_v(s.v2, Math.PI / 2)); return [d, d / s.dt]; }
+  if (k === 2) {   // duvar x = 0 düzleminde, normal −x; gelen hız normal ile θ yapar
+    const th = Math.atan2(s.T === 1 ? 0.6 : 0.8, s.T === 1 ? 0.8 : 0.6), v1 = [s.v * Math.cos(th), -s.v * Math.sin(th)], v2 = [-v1[0], v1[1]];
+    const d = HD_fark(v1, v2); return [d, d / s.dt];
+  }
+  if (k === 3) {   // çember üzerinde konum açısı φ; hız teğet
+    const v = (2 * 3 * s.r) / s.P, w = (2 * Math.PI) / s.P, hiz = (t) => HD_v(v, -Math.PI / 2 + w * t + Math.PI / 2);
+    const d = HD_fark(hiz(0), hiz(s.P / 2)); return [d, d / (s.P / 2)];
+  }
+  if (k === 4) { const a37 = Math.atan2(0.6, 0.8), d = HD_fark(HD_v(s.v1, Math.PI / 2), HD_v(s.v2, Math.PI / 2 - a37)); return [d, d / s.dt]; }
+  const dv = (s.d / s.dt) * s.dt; let lo = 0, hi = 100;           // v₂ ikiye bölmeyle: |v⃗₂ − v⃗₁| = dv
+  for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (HD_fark(HD_v(s.v1, 0), HD_v(m, Math.PI / 2)) > dv) hi = m; else lo = m; }
+  return [dv, (lo + hi) / 2];
+};
+S["yazili-vektor-hiz-degisimi-ivme"] = { parts: { 0: (s) => HD(s)[0], 1: (s) => HD(s)[1] } };
+// << yazili-vektor-hiz-degisimi-ivme
 module.exports = S;
