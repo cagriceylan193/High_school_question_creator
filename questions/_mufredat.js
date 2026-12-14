@@ -1472,4 +1472,17 @@ QB.curriculum({
   "fiz11-elektrikalan-isin-saptirma-ekran-acik": 0,  // levhalar arasında saptırma Maarif 11'de yok (fiz11-ealan-levha-proton-sapma gibi)
   "fiz11-manyetizma-kutle-spektrometresi-acik": 11,  // FİZ.11.2.8 manyetik alanda yüklü parçacığa etkiyen kuvvet
   "fiz11-manyetizma-makara-aki-acik": 11,  // FİZ.11.2.6 akım makarasının alanı, FİZ.11.2.10 manyetik akı
+  // ht2 (#165)
+  "yazili-bilim-duyarlik-okuma-bagil-hata": 9,  // FİZ.9.1.4 ölçme, alet duyarlığı ve bağıl hata
+  "yazili-hareket-konum-zaman-grafik-yer-degistirme": 9,  // FİZ.9.2.6 hareketin temel kavramları (konum-zaman grafiği)
+  "yazili-hareket-hareketli-ortam-yere-gore-hiz": 9,  // FİZ.9.2.6 hareketin temel kavramları (yere göre hız)
+  "yazili-hareket-iki-arac-konum-tablosu-hiz-uzaklik": 9,  // FİZ.9.2.7 düzgün doğrusal hareket
+  "yazili-hareket-cember-yayi-yol-yer-degistirme-tur": 9,  // FİZ.9.2.6 yol, yer değiştirme, ortalama hız
+  "yazili-isi-boyca-genlesme-derz-kalan-bosluk": 0,  // genleşme Maarif programında yok (eski program 9. sınıf ısı); FİZ.9.4.2 ısı-sıcaklık ilişkisine yakın
+  "yazili-isi-hal-degisimi-isi-zaman-grafigi-erime": 9,  // FİZ.9.4.3 hâl değişimi ısısı
+  "yazili-isi-buz-su-karisim-kalan-buz": 9,  // FİZ.9.4.4 ısıl denge
+  "yazili-isi-yalitim-isitma-suresi-verim": 9,  // FİZ.9.4.5 ısı aktarım yolları ve yalıtım
+  "yazili-kaldirma-dinamometre-ozkutle-baska-sivi": 9,  // FİZ.9.3.5 kaldırma kuvveti, dinamometre ve özkütle
+  "yazili-kaldirma-areometre-batma-derinligi-ozkutle": 9,  // FİZ.9.3.5 yüzme koşulu, areometre
+  "yazili-kaldirma-sal-en-fazla-yuk-kisi": 9,  // FİZ.9.3.6 yüzme koşulu, en fazla yük
 });

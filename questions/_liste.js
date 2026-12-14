@@ -292,6 +292,10 @@
     "fizik-basinc-aile101.js",
     "fizik-manyetizma-aile101.js",
     "fizik-elektrik-aile101.js",
+    "fizik-bilim-ht2.js",
+    "fizik-hareket-ht2.js",
+    "fizik-isi-ht2.js",
+    "fizik-kaldirma-ht2.js",
   ];
   g.QB_LISTE = LISTE;
   // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve
