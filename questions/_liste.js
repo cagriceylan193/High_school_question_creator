@@ -196,6 +196,7 @@
     "fizik-kuvvet-aile39.js",
     "fizik-momentum-aile38.js",
     "fizik-enerji-aile103.js",
+    "fizik-hareket-aile103.js",
     "fizik-hareket-aile38.js",
     "fizik-elektrostatik-aile38.js",
     "fizik-basinc-aile38.js",

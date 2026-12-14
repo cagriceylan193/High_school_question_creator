@@ -56,4 +56,11 @@ S["yazili-enerji-is-kinetik-teorem-yatay"] = {
   },
 };
 
+// Işık kapısı: kapılardaki süratler b/Δt; ivme ve uzaklık, sabit ivmeli hareketin T süre boyunca 1 ms adımlarla benzetiminden.
+S["yazili-hareket-isik-kapisi-ivme"] = { parts: (() => {
+  const vv = (s) => [(s.b / 100) / (s.t1 / 1000), (s.b / 100) / (s.t2 / 1000)];
+  const yol = (s) => { const [u1, u2] = vv(s), a = (u2 - u1) / s.T; let x = 0, u = u1; const n = Math.round(s.T * 1000); for (let i = 0; i < n; i++) { x += (u + a * 0.0005) * 0.001; u += a * 0.001; } return x; };
+  return { 0: (s) => vv(s)[0], 1: (s) => vv(s)[1], 2: (s) => (vv(s)[1] - vv(s)[0]) / s.T, 3: yol };
+})() };
+
 module.exports = S;
