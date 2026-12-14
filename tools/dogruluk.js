@@ -203,14 +203,14 @@ const SOLVERS = {
   "fiz11-dusey-atis": (s) => {
     const k = s.kurgu || 1;
     if (k === 2) return PROJ(0, s.v0, 0, true).ymax;
-    if (k === 3) return PROJ(0, s.v0, s.h).t;
+    if (k === 3) { const y = s.v0 * s.t - 0.5 * G * s.t * s.t; return PROJ(0, s.v0, s.H).t > s.t ? -y : NaN; }
     if (k === 4) return Math.abs(s.v0 - G * s.t);
     if (k === 5) { let lo = 0, hi = 100; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (PROJ(0, m, 0, true).ymax < s.h) lo = m; else hi = m; } return (lo + hi) / 2; }
     return PROJ(0, s.v0, 0).t;
   },
   "fiz11-egik-atis-hmax": (s) => {
     const k = s.kurgu || 1;
-    if (k === 2) return s.v0 * COS[s.ang];
+    if (k === 2) { let lo = 0, hi = 200; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (PROJ(m * COS[s.ang], m * SIN[s.ang], 0, true).xtop < s.d) lo = m; else hi = m; } return PROJ(0, ((lo + hi) / 2) * SIN[s.ang], 0, true).ymax; }
     if (k === 3) return PROJ(s.v0 * COS[s.ang], s.v0 * SIN[s.ang], 0, true).ttop;
     if (k === 4) { let lo = 0, hi = 200; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (PROJ(0, m * SIN[s.ang], 0, true).ymax < s.h) lo = m; else hi = m; } return (lo + hi) / 2; }
     if (k === 5) return PROJ(0, s.v0 * SIN[53], 0, true).ymax - PROJ(0, s.v0 * SIN[37], 0, true).ymax;
