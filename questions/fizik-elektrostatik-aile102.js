@@ -122,5 +122,115 @@
     ],
   });
 
+  // ---------- Van de Graaff üreteci: kubbe + yalıtkan sütun + kayış ----------
+  const vdg = (f, s, x, R, et) => {
+    const yc = 30 + R, yb = 150, w = 26;
+    s.add(f.rect(x - w / 2, yc + R - 6, w, yb - (yc + R - 6), "ghost"), f.rect(x - 30, yb, 60, 12, "obj", 2));
+    s.add(f.line(x - 6, yc + R - 2, x - 6, yb - 6, "thin"), f.line(x + 6, yc + R - 2, x + 6, yb - 6, "thin"), f.circle(x, yb - 6, 6), f.circle(x, yc + R - 2, 6));
+    s.add(f.yukluKure(x, yc, R, "+", { et }));
+    return { x, yc, R };
+  };
+  const kucukKure = (f, s, k) => { s.add(f.yukluKure(k.x, kmerk(k), k.r, k.q, { et: k.et, ayak: AYAK, n: 6 })); if (k.lab) s.add(f.text(k.x, TABAN + 18, k.lab, { size: 12 })); };
+
+  // ---------- fiz10-elektrostatik-yuk-biriktirme-zor (10 | elektrostatik | zor) ----------
+  // Sabit akımla taşınan yük q = I·t (1 μA·s = 1 μC, 1 nA·s = 1 nC); iletkenler birleşince yükler yarıçapla orantılı paylaşılır.
+  QB.add({
+    id: "fiz10-elektrostatik-yuk-biriktirme-zor", subject: "fizik", topic: "elektrostatik", grade: 10, level: 3,
+    aile: "aile102",
+    unit: "μC", decimals: 1,
+    scenarios: [
+      { // k1 kubbe I·t ile yüklenir, sonra küçük küreye telle bağlanır → küçük kürenin yükü
+        vars: { I: { values: [2, 4, 5] }, t: { values: [10, 20, 30] }, R1: { values: [20, 30] }, R2: { values: [5, 10] } },
+        answer: "I * t * R2 / (R1 + R2)",
+        distractors: ["I * t / 2", "I * t * R1 / (R1 + R2)", "I * t * R2 / R1", "I * t"],
+        figure: (v, f) => {
+          const s = f.svg(340, 170), d = vdg(f, s, 70, 1.3 * v.R1, "K"), L = { x: 210, r: Math.max(10, 1.3 * v.R2), q: "", et: "L", lab: "0" };
+          kucukKure(f, s, L);
+          s.add(f.polyline([[d.x + d.R, d.yc], [160, d.yc], [160, kmerk(L)], [L.x - L.r, kmerk(L)]], "dash"));
+          notlar(f, s, ["I = " + f.n(v.I) + " μA", "t = " + f.n(v.t) + " s", "R_K = " + f.n(v.R1) + " cm", "r_L = " + f.n(v.R2) + " cm"]);
+          return s;
+        },
+        text: X((w) => w("Başlangıçta yüksüz olan bir Van de Graaff üretecinin kayışı, yarıçapı {R1} cm olan kubbesine (K) {I} μA'lik sabit bir akımla yük taşıyor. {t} s sonra kayış durduruluyor ve kubbe, uzaktaki yarıçapı {R2} cm olan yalıtkan ayaklı yüksüz iletken L küresine uzun ince bir telle bağlanıyor (şekilde kesikli çizgi). Denge kurulduğunda L küresinin yükü kaç μC olur? (Havaya yük kaçağı yoktur.)",
+          "The belt of an initially uncharged Van de Graaff generator carries charge to its dome (K), of radius {R1} cm, at a constant current of {I} μA. After {t} s the belt is stopped and the dome is connected by a long thin wire (dashed in the figure) to a distant uncharged conducting sphere L of radius {R2} cm on an insulating stand. What is the charge on L at equilibrium, in μC? (No charge leaks into the air.)",
+          "Das Band eines anfangs ungeladenen Van-de-Graaff-Generators transportiert mit der konstanten Stromstärke {I} μA Ladung auf seine Kuppel (K) mit dem Radius {R1} cm. Nach {t} s wird das Band gestoppt, und die Kuppel wird mit einem langen dünnen Draht (gestrichelt) mit der weit entfernten ungeladenen leitenden Kugel L (Radius {R2} cm, isolierender Fuß) verbunden. Welche Ladung trägt L im Gleichgewicht, in μC? (Keine Ladung entweicht in die Luft.)")),
+        steps: X((w) => [
+          w("Kubbede biriken yük Q = I·t = {I} μA · {t} s = {=I*t} μC.", "Charge collected on the dome Q = I·t = {I} μA · {t} s = {=I*t} μC.", "Auf der Kuppel gesammelte Ladung Q = I·t = {I} μA · {t} s = {=I*t} μC."),
+          w("Telle bağlanınca yükler yarıçaplarla orantılı paylaşılır: q_L = {=I*t}·{R2}/({R1} + {R2}) = {=I*t*R2/(R1+R2):1} μC.", "When connected, the charges are shared in proportion to the radii: q_L = {=I*t}·{R2}/({R1} + {R2}) = {=I*t*R2/(R1+R2):1} μC.", "Nach dem Verbinden verteilt sich die Ladung proportional zu den Radien: q_L = {=I*t}·{R2}/({R1} + {R2}) = {=I*t*R2/(R1+R2):1} μC.")]),
+      },
+      { // k2 elektron demeti pozitif hedefi önce nötrler, sonra negatif yükler; özdeş küreyle paylaşım
+        vars: { q0: { values: [10, 20] }, I: { values: [2, 3, 4] }, t: { values: [20, 30] } },
+        answer: "(I * t - q0) / 2", unit: "nC", decimals: 0,
+        distractors: ["(I * t + q0) / 2", "I * t / 2", "(I * t - q0) / 4", "2 * (I * t - q0)"],
+        figure: (v, f) => {
+          const s = f.svg(340, 170), K = { x: 150, r: 26, q: "+", et: "K", lab: nC(f, v.q0) }, L = { x: 240, r: 26, q: "", et: "L", lab: "0" };
+          kucukKure(f, s, K); kucukKure(f, s, L);
+          const y = kmerk(K);
+          s.add(f.rect(10, y - 12, 54, 24, "obj", 3), f.text(37, y + 4, "e⁻", { size: 12 }), f.arrow(66, y, K.x - K.r - 6, y, "dash"));
+          notlar(f, s, ["I = " + f.n(v.I) + " nA", "t = " + f.n(v.t) + " s"]);
+          return s;
+        },
+        text: X((w) => w("Yalıtkan ayaklı iletken K küresinin yükü +{q0} nC'tur. Bir elektron tabancası, K küresine {I} nA'lik sabit akım oluşturan bir elektron demeti {t} s boyunca gönderiyor; elektronların hepsi kürede kalıyor. Demet kesildikten sonra K, kendisiyle özdeş, yalıtkan ayaklı yüksüz iletken L küresine dokundurulup ayrılıyor. L küresi negatif yüklenir; L'nin yükünün büyüklüğü kaç nC'tur?",
+          "Conducting sphere K on an insulating stand carries +{q0} nC. An electron gun sends a beam of electrons forming a constant current of {I} nA onto K for {t} s; all the electrons stay on the sphere. After the beam is switched off, K is touched to an identical uncharged conducting sphere L on an insulating stand and separated. L becomes negatively charged; what is the magnitude of L's charge, in nC?",
+          "Die leitende Kugel K auf einem isolierenden Fuß trägt +{q0} nC. Eine Elektronenkanone schickt {t} s lang einen Elektronenstrahl mit der konstanten Stromstärke {I} nA auf K; alle Elektronen bleiben auf der Kugel. Danach wird K mit der gleichen ungeladenen leitenden Kugel L (isolierender Fuß) in Berührung gebracht und getrennt. L wird negativ geladen; wie groß ist der Betrag der Ladung von L, in nC?")),
+        steps: X((w) => [
+          w("Demetle gelen negatif yük: I·t = {I} nA · {t} s = {=I*t} nC → K'nin yükü +{q0} − {=I*t} = −{=I*t-q0} nC.", "Negative charge brought by the beam: I·t = {I} nA · {t} s = {=I*t} nC → K's charge +{q0} − {=I*t} = −{=I*t-q0} nC.", "Vom Strahl gebrachte negative Ladung: I·t = {I} nA · {t} s = {=I*t} nC → Ladung von K: +{q0} − {=I*t} = −{=I*t-q0} nC."),
+          w("Özdeş kürelerle eşit paylaşım: L'nin yükü −{=I*t-q0}/2 = −{=(I*t-q0)/2} nC; büyüklüğü {=(I*t-q0)/2} nC.", "Equal sharing between identical spheres: L's charge −{=I*t-q0}/2 = −{=(I*t-q0)/2} nC; magnitude {=(I*t-q0)/2} nC.", "Gleiche Aufteilung zwischen gleichen Kugeln: Ladung von L −{=I*t-q0}/2 = −{=(I*t-q0)/2} nC; Betrag {=(I*t-q0)/2} nC.")]),
+      },
+      { // k3 ters: kubbe küçük küreye bağlıyken yükleniyor → küçük kürenin yükü q2 olana kadar geçen süre
+        vars: { I: { values: [1, 2, 5] }, R1: { values: [20, 30] }, R2: { values: [5, 10] }, q2: { values: [5, 10, 15] } },
+        answer: "q2 * (R1 + R2) / (R2 * I)", unit: "s",
+        distractors: ["q2 / I", "q2 * R1 / (R2 * I)", "2 * q2 / I", "q2 * (R1 + R2) / (R1 * I)"],
+        figure: (v, f) => {
+          const s = f.svg(340, 170), d = vdg(f, s, 70, 1.3 * v.R1, "K"), L = { x: 210, r: Math.max(10, 1.3 * v.R2), q: v.R2 < 10 ? "" : "+", et: "L", lab: "q_L = " + f.n(v.q2) + " μC" };
+          kucukKure(f, s, L);
+          s.add(f.polyline([[d.x + d.R, d.yc], [160, d.yc], [160, kmerk(L)], [L.x - L.r, kmerk(L)]], "ln"));
+          notlar(f, s, ["I = " + f.n(v.I) + " μA", "R_K = " + f.n(v.R1) + " cm", "r_L = " + f.n(v.R2) + " cm"]);
+          return s;
+        },
+        text: X((w) => w("Başlangıçta yüksüz olan bir Van de Graaff üretecinin yarıçapı {R1} cm olan kubbesi (K), uzaktaki yarıçapı {R2} cm olan yüksüz iletken L küresine uzun ince bir telle sürekli bağlıdır. Kayış kubbeye {I} μA'lik sabit akımla yük taşıyor ve yük, iki küre arasında her an dengede paylaşılıyor. L küresinin yükü kaç saniyede {q2} μC olur? (Havaya yük kaçağı yoktur.)",
+          "The dome (K), of radius {R1} cm, of an initially uncharged Van de Graaff generator is permanently connected by a long thin wire to a distant uncharged conducting sphere L of radius {R2} cm. The belt carries charge to the dome at a constant current of {I} μA, and the charge is shared between the two spheres in equilibrium at every moment. After how many seconds does L carry {q2} μC? (No charge leaks into the air.)",
+          "Die Kuppel (K, Radius {R1} cm) eines anfangs ungeladenen Van-de-Graaff-Generators ist ständig über einen langen dünnen Draht mit der weit entfernten ungeladenen leitenden Kugel L (Radius {R2} cm) verbunden. Das Band transportiert mit der konstanten Stromstärke {I} μA Ladung auf die Kuppel, und die Ladung verteilt sich jederzeit im Gleichgewicht auf beide Kugeln. Nach wie vielen Sekunden trägt L {q2} μC? (Keine Ladung entweicht in die Luft.)")),
+        steps: X((w) => [
+          w("L, toplam yükün {R2}/({R1} + {R2}) kesrini taşır: toplam yük Q = {q2}·({R1} + {R2})/{R2} = {=q2*(R1+R2)/R2:1} μC.", "L carries the fraction {R2}/({R1} + {R2}) of the total: total charge Q = {q2}·({R1} + {R2})/{R2} = {=q2*(R1+R2)/R2:1} μC.", "L trägt den Anteil {R2}/({R1} + {R2}) der Gesamtladung: Q = {q2}·({R1} + {R2})/{R2} = {=q2*(R1+R2)/R2:1} μC."),
+          w("Bu yükü kayış Q = I·t ile taşır: t = {=q2*(R1+R2)/R2:1}/{I} = {=q2*(R1+R2)/(R2*I):1} s.", "The belt delivers it as Q = I·t: t = {=q2*(R1+R2)/R2:1}/{I} = {=q2*(R1+R2)/(R2*I):1} s.", "Das Band liefert sie als Q = I·t: t = {=q2*(R1+R2)/R2:1}/{I} = {=q2*(R1+R2)/(R2*I):1} s.")]),
+      },
+      { // k4 yükleme akımı + havaya sızıntı akımı; sonra özdeş küreyle paylaşım
+        vars: { I: { values: [8, 10, 12] }, i: { values: [1, 2] }, t: { values: [5, 10] } },
+        answer: "(I - i) * t / 2",
+        distractors: ["I * t / 2", "(I + i) * t / 2", "(I - i) * t", "(I - i) * t / 4"],
+        figure: (v, f) => {
+          const s = f.svg(340, 170), d = vdg(f, s, 80, 34, "K"), L = { x: 196, r: 34, q: "", et: "L", lab: "0" };
+          kucukKure(f, s, L);
+          s.add(f.arrow(d.x - d.R - 2, d.yc - 10, d.x - d.R - 26, d.yc - 24, "dash"), f.arrow(d.x + d.R + 2, d.yc - 10, d.x + d.R + 26, d.yc - 24, "dash"));
+          notlar(f, s, [FC(f, "kayış: ", "belt: ", "Band: ") + f.n(v.I) + " μA", FC(f, "sızıntı: ", "leak: ", "Verlust: ") + f.n(v.i) + " μA", "t = " + f.n(v.t) + " s"]);
+          return s;
+        },
+        text: X((w) => w("Başlangıçta yüksüz olan bir Van de Graaff üretecinin kayışı, kubbeye (K) {I} μA'lik sabit akımla yük taşıyor. Nemli havada kubbeden havaya ortalama {i} μA'lik akımla yük kaçıyor. {t} s sonra kayış durduruluyor ve kubbe, kendisiyle özdeş (aynı yarıçaplı), yalıtkan ayaklı yüksüz iletken L küresine dokundurulup ayrılıyor. L küresinin yükü kaç μC olur? (Dokunma anındaki kaçak ihmal edilecek.)",
+          "The belt of an initially uncharged Van de Graaff generator carries charge to its dome (K) at a constant current of {I} μA. In humid air, charge leaks from the dome into the air at an average current of {i} μA. After {t} s the belt is stopped and the dome is touched to an identical (same radius) uncharged conducting sphere L on an insulating stand and separated. What is the charge on L, in μC? (Neglect leakage during the contact.)",
+          "Das Band eines anfangs ungeladenen Van-de-Graaff-Generators transportiert mit der konstanten Stromstärke {I} μA Ladung auf die Kuppel (K). In feuchter Luft entweicht Ladung von der Kuppel mit einer mittleren Stromstärke von {i} μA. Nach {t} s wird das Band gestoppt, und die Kuppel berührt die gleiche (gleicher Radius) ungeladene leitende Kugel L auf einem isolierenden Fuß und wird getrennt. Welche Ladung trägt L, in μC? (Verlust während der Berührung vernachlässigen.)")),
+        steps: X((w) => [
+          w("Kubbedeki net akım {I} − {i} = {=I-i} μA → {t} s'de biriken yük Q = {=I-i}·{t} = {=(I-i)*t} μC.", "Net current into the dome {I} − {i} = {=I-i} μA → charge collected in {t} s: Q = {=I-i}·{t} = {=(I-i)*t} μC.", "Netto-Stromstärke zur Kuppel {I} − {i} = {=I-i} μA → in {t} s gesammelt: Q = {=I-i}·{t} = {=(I-i)*t} μC."),
+          w("Özdeş kürelerde eşit paylaşım: q_L = {=(I-i)*t}/2 = {=(I-i)*t/2:1} μC.", "Equal sharing between identical spheres: q_L = {=(I-i)*t}/2 = {=(I-i)*t/2:1} μC.", "Gleiche Aufteilung zwischen gleichen Kugeln: q_L = {=(I-i)*t}/2 = {=(I-i)*t/2:1} μC.")]),
+      },
+      { // k5 yükle–paylaş–yeniden yükle: kubbenin son yükü
+        vars: { I: { values: [2, 3] }, t1: { values: [10, 20] }, t2: { values: [5, 10, 15] } },
+        answer: "I * t1 / 2 + I * t2", decimals: 0,
+        distractors: ["I * (t1 + t2) / 2", "I * (t1 + t2)", "I * t1 / 2", "I * (t1 / 2 + t2) / 2"],
+        figure: (v, f) => {
+          const s = f.svg(340, 170), d = vdg(f, s, 80, 34, "K"), L = { x: 196, r: 34, q: "", et: "L", lab: "0" };
+          kucukKure(f, s, L);
+          notlar(f, s, ["I = " + f.n(v.I) + " μA", "t₁ = " + f.n(v.t1) + " s, t₂ = " + f.n(v.t2) + " s"]);
+          return s;
+        },
+        text: X((w) => w("Başlangıçta yüksüz olan bir Van de Graaff üretecinin kayışı, kubbeye (K) {I} μA'lik sabit akımla {t1} s boyunca yük taşıyor. Sonra kayış durduruluyor; kubbe, kendisiyle özdeş, yalıtkan ayaklı yüksüz iletken L küresine dokundurulup ayrılıyor. Ardından kayış yeniden çalıştırılıp aynı akımla {t2} s daha yük taşıyor. Kubbenin son yükü kaç μC olur? (Havaya yük kaçağı yoktur.)",
+          "The belt of an initially uncharged Van de Graaff generator carries charge to its dome (K) at a constant current of {I} μA for {t1} s. Then the belt is stopped; the dome is touched to an identical uncharged conducting sphere L on an insulating stand and separated. The belt is then restarted and carries charge at the same current for another {t2} s. What is the final charge on the dome, in μC? (No charge leaks into the air.)",
+          "Das Band eines anfangs ungeladenen Van-de-Graaff-Generators transportiert {t1} s lang mit der konstanten Stromstärke {I} μA Ladung auf die Kuppel (K). Dann wird das Band gestoppt; die Kuppel berührt die gleiche ungeladene leitende Kugel L auf einem isolierenden Fuß und wird getrennt. Danach läuft das Band wieder und transportiert weitere {t2} s mit derselben Stromstärke. Welche Endladung trägt die Kuppel, in μC? (Keine Ladung entweicht in die Luft.)")),
+        steps: X((w) => [
+          w("İlk yükleme: {I}·{t1} = {=I*t1} μC; özdeş L ile paylaşınca kubbede {=I*t1/2} μC kalır.", "First charging: {I}·{t1} = {=I*t1} μC; after sharing with the identical L, {=I*t1/2} μC remain on the dome.", "Erstes Laden: {I}·{t1} = {=I*t1} μC; nach dem Teilen mit der gleichen L bleiben {=I*t1/2} μC auf der Kuppel."),
+          w("İkinci yükleme {I}·{t2} = {=I*t2} μC ekler: son yük {=I*t1/2} + {=I*t2} = {=I*t1/2+I*t2} μC.", "The second charging adds {I}·{t2} = {=I*t2} μC: final charge {=I*t1/2} + {=I*t2} = {=I*t1/2+I*t2} μC.", "Das zweite Laden fügt {I}·{t2} = {=I*t2} μC hinzu: Endladung {=I*t1/2} + {=I*t2} = {=I*t1/2+I*t2} μC.")]),
+      },
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

@@ -1221,4 +1221,5 @@ QB.curriculum({
   "fiz10-basinc-seviye-gostergesi-orta": 9,  // FİZ.9.3.2 durgun sıvı basıncı (basınçtan seviye/derinlik)
   // --- questions/fizik-elektrostatik-aile102.js (iskelet) ---
   "fiz10-elektrostatik-akim-dokunma-zor": 10,  // FİZ.10.3.2 elektrik akımı (yük paylaşımında teldeki ortalama akım)
+  "fiz10-elektrostatik-yuk-biriktirme-zor": 10,  // FİZ.10.3.2 elektrik akımı (sabit akımla yük biriktirme, q = I·t)
 });

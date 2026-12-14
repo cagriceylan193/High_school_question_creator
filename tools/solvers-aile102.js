@@ -89,4 +89,17 @@ S["fiz10-elektrostatik-akim-dokunma-zor"] = (s) => {
   const p1 = paylas(s.Q, 0, 1, 1), p2 = paylas(p1.a, 0, 1, 1); return Math.abs(p2.b) / s.t2;
 };
 
+// ---- 10 elektrostatik zor: yükü küçük zaman adımlarıyla biriktir (dq = I·dt), sonra potansiyel eşitliğiyle paylaştır.
+const biriktir = (I, t) => { const N = 1000; let q = 0; for (let i = 0; i < N; i++) q += I * (t / N); return q; };
+S["fiz10-elektrostatik-yuk-biriktirme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return paylas(biriktir(s.I, s.t), 0, s.R1, s.R2).b;
+  if (k === 2) { const qK = s.q0 - biriktir(s.I, s.t); return Math.abs(paylas(qK, 0, 1, 1).b); }
+  if (k === 3) { // L'nin yükü zamanla artar; kökle süreyi bul
+    return kok((t) => paylas(s.I * t, 0, s.R1, s.R2).b - s.q2, 0, 1e4);
+  }
+  if (k === 4) return paylas(biriktir(s.I - s.i, s.t), 0, 1, 1).b;
+  const q1 = paylas(biriktir(s.I, s.t1), 0, 1, 1).a; return q1 + biriktir(s.I, s.t2);
+};
+
 module.exports = S;
