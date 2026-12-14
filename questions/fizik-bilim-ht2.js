@@ -9,20 +9,21 @@
   const K5 = (tr, en, de) => L3(chain(tr), chain(en), chain(de));
   const BIRIM = chain(["cm", "cm³", "°C", "g", "s"]);
 
-  // ---- şekil: soldaki nesne (o.ikon) + iki ölçek şeridi (A: kaba, B: ince bölmeli) ----
+  // ---- şekil: soldaki nesne (o.ikon) + iki ölçek şeridi; her şerit 10 bölmelik pencere (bölme = 22 px), ▽ okuma değerinin gerçek konumunda ----
   // o: {ikon: (s) => void, adA, adB: [tr, en, de], bir: birim yazısı}
   function ikiAletFig(f, v, o) {
-    const s = f.svg(340, 176);
+    const s = f.svg(340, 190);
     o.ikon(s);
-    const bol = Math.min(Math.round(v.dA / v.dB), 5);
-    [[0, "dA", "xA", o.adA, 22], [1, "dB", "xB", o.adB, 108]].forEach(([i, dk, xk, ad, y0]) => {
-      const adim = i === 0 ? 22 : 22 / bol, px = 100 + (i === 0 ? 0.64 : 0.36) * 220;
+    [[0, "dA", "xA", o.adA, 22], [1, "dB", "xB", o.adB, 112]].forEach(([i, dk, xk, ad, y0]) => {
+      const d = v[dk], x = v[xk], pen = 10 * d, bas = Math.floor(x / pen + 1e-9) * pen, dec = d < 1 ? 1 : 0;
+      const px = 100 + ((x - bas) / pen) * 220;
       s.add(f.text(100, y0 - 8, FC(f, ad[0], ad[1], ad[2]), { cls: "b", a: "start" }));
       s.add(f.poly([[px - 5, y0 + 2], [px + 5, y0 + 2], [px, y0 + 12]], "obj"));
       s.add(f.rect(100, y0 + 14, 220, 16, "ghost", 2));
-      for (let k = 0, x = 100; x <= 320.01; k++, x = 100 + k * adim) s.add(f.line(x, y0 + 30, x, y0 + 30 - (k % 5 === 0 ? 11 : 6), "thin"));
-      s.add(f.text(100, y0 + 44, FC(f, "en küçük bölme: ", "smallest division: ", "kleinste Teilung: ") + f.$(dk) + " " + o.bir, { cls: "mut", a: "start", size: 11 }));
-      s.add(f.text(100, y0 + 57, FC(f, "okuma: ", "reading: ", "Ablesung: ") + f.$(xk) + " " + o.bir, { cls: "mut", a: "start", size: 11 }));
+      for (let k = 0; k <= 10; k++) s.add(f.line(100 + k * 22, y0 + 30, 100 + k * 22, y0 + 30 - (k % 5 === 0 ? 11 : 6), "thin"));
+      s.add(f.text(100, y0 + 41, f.n(bas, dec), { cls: "mut", a: "middle", size: 9 }), f.text(320, y0 + 41, f.n(bas + pen, dec), { cls: "mut", a: "middle", size: 9 }));
+      s.add(f.text(100, y0 + 54, FC(f, "en küçük bölme: ", "smallest division: ", "kleinste Teilung: ") + f.$(dk) + " " + o.bir, { cls: "mut", a: "start", size: 11 }));
+      s.add(f.text(100, y0 + 67, FC(f, "okuma: ", "reading: ", "Ablesung: ") + f.$(xk) + " " + o.bir, { cls: "mut", a: "start", size: 11 }));
     });
     return s;
   }

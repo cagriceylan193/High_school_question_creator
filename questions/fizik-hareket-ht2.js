@@ -19,7 +19,7 @@
     const t3 = v.t1 + v.tw + v.t3d, ymx = Math.max(v.x0, v.x1, v.x3) * 1.1;
     const yt = [...new Set([v.x0, v.x1, v.x3])];
     s.add(f.graph({ x: 56, y: 26, w: 200, h: 130, xmax: t3, ymax: ymx, xticks: [v.t1, v.t1 + v.tw, t3], yticks: yt, fx: f.n, fy: f.n,
-      xLabel: FC(f, o.t[0], o.t[1], o.t[2]), yLabel: FC(f, o.x[0], o.x[1], o.x[2]), xLabelDx: 14,
+      xLabel: FC(f, o.t[0], o.t[1], o.t[2]), yLabel: FC(f, o.x[0], o.x[1], o.x[2]), xLabelDx: 26,
       pts: [[0, v.x0], [v.t1, v.x1], [v.t1 + v.tw, v.x1], [t3, v.x3]] }));
     s.add(f.text(170, 182, FC(f, o.ad[0], o.ad[1], o.ad[2]), { cls: "mut" }));
     return s;
@@ -282,7 +282,7 @@
     const [q1x, q1y] = P(Math.PI * 1.25), [q2x, q2y] = P(Math.PI * 1.4);
     s.add(f.arrow(q1x, q1y, q2x, q2y, "ln"));
     const [rx, ry] = P(0.5);
-    s.add(f.line(cx, cy, rx, ry, "thin"), f.text(cx - 12, cy - 20, "r = " + f.$("r") + " " + o.b, { cls: "mut", halo: true, a: "end", size: 11 }));
+    s.add(f.line(cx, cy, rx, ry, "thin"), f.text(...P(0.5, R + 24), "r = " + f.$("r") + " " + o.b, { cls: "mut", halo: true, a: "start", size: 11 }));
     s.add(f.text(cx, 10, FC(f, "sabit sürat: v = ", "constant speed: v = ", "konstante Geschwindigkeit: v = ") + f.$("v") + " " + o.b + "/s", { cls: "mut", halo: true }));
     return s;
   }
