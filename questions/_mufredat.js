@@ -1250,4 +1250,5 @@ QB.curriculum({
   "yazili-basinc-ht1-bilesik-kap-seviye": 9,  // FİZ.9.3.2 durgun sıvılarda basınç (bileşik kaplar)
   "yazili-basinc-ht1-kesit-aktarma-basinc-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve taban kuvveti
   "yazili-basinc-ht1-kati-ust-uste-kesme-oran": 9,  // FİZ.9.3.1 katılarda basınç (kesme, üst üste koyma)
+  "yazili-bilim-ht1-deney-degiskenler-sonuc": 9,  // FİZ.9.1.1 bilimsel yöntem: değişkenler, veriden sonuç
 });

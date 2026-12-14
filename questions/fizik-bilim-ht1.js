@@ -264,4 +264,151 @@
       },
     ],
   });
+
+  // ---------- yazili-bilim-ht1-deney-degiskenler-sonuc (9 | bilim | orta): hipotez, değişkenler, veriden sonuç ----------
+  const U2 = (b) => L3(b, b, b);
+  const BOS = L3("(sahneye özel)", "(scenario specific)", "(szenarienspezifisch)");
+  {
+    QB.add({
+      id: "yazili-bilim-ht1-deney-degiskenler-sonuc", subject: "fizik", topic: "bilim", grade: 9, level: 2,
+      aile: "ht1-bilim-deney", type: "yazili", outcome: "FİZ.9.1.1", skills: ["hesap", "gerekce"],
+      parts: [
+        { kind: "text", points: 3, text: L3("Bu deneyde bağımsız değişkeni, bağımlı değişkeni ve kontrol edilen (sabit tutulan) en az iki değişkeni yazınız.", "In this experiment, write the independent variable, the dependent variable and at least two controlled (kept constant) variables.", "Nenne in diesem Versuch die unabhängige Variable, die abhängige Variable und mindestens zwei kontrollierte (konstant gehaltene) Variablen."),
+          model: BOS,
+          rubric: [
+            { points: 1, text: L3("Bağımsız değişkeni (deneycinin bilerek değiştirdiği nicelik) doğru yazar.", "Writes the independent variable (the quantity the experimenter changes on purpose) correctly.", "Nennt die unabhängige Variable (die vom Experimentator gezielt veränderte Größe) richtig.") },
+            { points: 1, text: L3("Bağımlı değişkeni (ölçülen nicelik) doğru yazar.", "Writes the dependent variable (the measured quantity) correctly.", "Nennt die abhängige Variable (die gemessene Größe) richtig.") },
+            { points: 1, text: L3("Sabit tutulması gereken en az iki değişkeni yazar.", "Writes at least two variables that must be kept constant.", "Nennt mindestens zwei Variablen, die konstant gehalten werden müssen.") }] },
+        { kind: "number", points: 2, unit: "", answer: "a1", decimals: 2, text: BOS,
+          partial: [{ points: 1, text: L3("Doğru veriyi seçer ve işlemi kurar.", "Picks the right data and sets up the operation.", "Wählt die richtigen Daten und stellt die Rechnung auf.") }],
+          solution: BOS },
+        { kind: "number", points: 2, unit: "", answer: "a2", decimals: 2, text: BOS,
+          partial: [{ points: 1, text: L3("İşlemi doğru kurar (fark ya da oran).", "Sets up the operation correctly (difference or ratio).", "Stellt die Rechnung richtig auf (Differenz oder Verhältnis).") }],
+          solution: BOS },
+        { kind: "text", points: 3, text: L3("Verilen hipotez bu verilerle desteklendi mi? Veriden bir karşılaştırma vererek gerekçelendiriniz ve sonucu güçlendirmek için deneyde ne yapılabileceğini yazınız.", "Is the given hypothesis supported by these data? Justify with a comparison taken from the data and write what could be done in the experiment to make the result more reliable.", "Wird die gegebene Hypothese durch diese Daten gestützt? Begründe mit einem Vergleich aus den Daten und schreibe, was im Versuch getan werden könnte, um das Ergebnis verlässlicher zu machen."),
+          model: BOS,
+          rubric: [
+            { points: 1, text: L3("Hipotezin desteklendiğini/desteklenmediğini açıkça söyler.", "States clearly whether the hypothesis is supported or not.", "Sagt klar, ob die Hypothese gestützt wird oder nicht.") },
+            { points: 1, text: L3("Veriden sayısal bir karşılaştırma ile gerekçelendirir.", "Justifies with a numerical comparison from the data.", "Begründet mit einem zahlenmäßigen Vergleich aus den Daten.") },
+            { points: 1, text: L3("Deneyin tekrarı, daha fazla örnek ya da ölçüm gibi güvenilirliği artıran bir öneri yazar.", "Writes a suggestion such as repeating the experiment or using more samples or measurements to improve reliability.", "Schreibt einen Vorschlag wie Wiederholung des Versuchs oder mehr Proben bzw. Messungen zur Erhöhung der Verlässlichkeit.") }] },
+      ],
+      scenarios: [
+        { // k1 bitki: ışık süresi → boy
+          vars: { s0: { values: [3, 4, 5] }, h4: { values: [8, 9, 10] }, d: { values: [3, 4, 5] }, h8: "h4 + d", h12: "h4 + 2 * d", a1: "(h12 - s0) / 10", a2: "h12 - h4" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), sc = 7, yb = 168;
+            [[4, v.h4], [8, v.h8], [12, v.h12]].forEach(([k, h], i) => {
+              const x = 70 + i * 100;
+              s.add(f.rect(x, yb - h * sc, 56, h * sc, "liq"), f.text(x + 28, yb - h * sc - 10, f.n(h) + " cm", { size: 12 }), f.text(x + 28, yb + 14, k + " " + FC(f, "saat/gün", "h/day", "Std./Tag"), { cls: "mut", size: 11 }));
+            });
+            s.add(f.line(56, yb, 380, yb), f.line(56, 20, 56, yb), f.text(40, 12, FC(f, "boy", "height", "Höhe"), { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Bir öğrenci, aynı türden, başlangıç boyu {s0} cm olan fasulye fidelerini aynı saksı toprağında, aynı miktarda su vererek ve aynı sıcaklıkta tutarak yetiştiriyor. Üç gruba günde sırasıyla 4, 8 ve 12 saat ışık veriyor ve 10 gün sonra boyları ölçüyor (şekil). Öğrencinin hipotezi: \"Bitkiler günde ne kadar uzun süre ışık alırsa o kadar çok uzar.\"",
+            "A student grows bean seedlings of the same type with an initial height of {s0} cm in the same potting soil, giving the same amount of water and keeping them at the same temperature. The three groups get 4, 8 and 12 hours of light per day, and the heights are measured after 10 days (figure). The student's hypothesis: \"The longer plants receive light per day, the more they grow.\"",
+            "Ein Schüler zieht Bohnenkeimlinge derselben Art mit einer Anfangshöhe von {s0} cm in gleicher Blumenerde, gibt gleich viel Wasser und hält sie bei gleicher Temperatur. Die drei Gruppen erhalten täglich 4, 8 bzw. 12 Stunden Licht, nach 10 Tagen werden die Höhen gemessen (Abbildung). Hypothese des Schülers: \"Je länger Pflanzen pro Tag Licht bekommen, desto stärker wachsen sie.\"")),
+          parts: [
+            { model: L3("Bağımsız değişken: günlük ışık süresi. Bağımlı değişken: 10 gün sonraki bitki boyu. Kontrol değişkenleri: bitki türü ve başlangıç boyu, toprak, verilen su miktarı, ortam sıcaklığı, deney süresi (10 gün).", "Independent variable: hours of light per day. Dependent variable: plant height after 10 days. Controlled variables: plant species and initial height, soil, amount of water, ambient temperature, duration (10 days).", "Unabhängige Variable: Lichtstunden pro Tag. Abhängige Variable: Pflanzenhöhe nach 10 Tagen. Kontrollierte Variablen: Pflanzenart und Anfangshöhe, Erde, Wassermenge, Umgebungstemperatur, Versuchsdauer (10 Tage).") },
+            { unit: U2("cm/gün"), text: L3("12 saat ışık alan grubun ortalama büyüme hızı kaç cm/gün'dür?", "What is the average growth rate of the group receiving 12 hours of light, in cm/day?", "Wie groß ist die mittlere Wachstumsrate der Gruppe mit 12 Stunden Licht in cm/Tag?"),
+              solution: L3("Büyüme = {h12} − {s0} = {=h12-s0} cm; hız = {=h12-s0} / 10 gün = {a1} cm/gün.", "Growth = {h12} − {s0} = {=h12-s0} cm; rate = {=h12-s0} / 10 days = {a1} cm/day.", "Wachstum = {h12} − {s0} = {=h12-s0} cm; Rate = {=h12-s0} / 10 Tage = {a1} cm/Tag.") },
+            { unit: "cm", text: L3("12 saat ışık alan grup, 4 saat ışık alan gruptan 10 günde kaç cm daha fazla uzamıştır?", "By how many cm more did the group with 12 hours of light grow in 10 days than the group with 4 hours?", "Um wie viele cm ist die Gruppe mit 12 Stunden Licht in 10 Tagen stärker gewachsen als die mit 4 Stunden?"),
+              solution: L3("Boy farkı = {h12} − {h4} = {a2} cm.", "Height difference = {h12} − {h4} = {a2} cm.", "Höhenunterschied = {h12} − {h4} = {a2} cm.") },
+            { model: L3("Evet, hipotez desteklenmiştir: ışık süresi 4 saatten 12 saate çıkınca boy {h4} cm'den {h12} cm'ye yükselmiştir ({a2} cm fark). Sonucu güçlendirmek için her gruba birden fazla fide konup ortalama alınmalı ve deney tekrarlanmalıdır.", "Yes, the hypothesis is supported: when the light time increases from 4 to 12 hours the height rises from {h4} cm to {h12} cm ({a2} cm difference). To strengthen the result, each group should contain several seedlings with the mean taken and the experiment should be repeated.", "Ja, die Hypothese wird gestützt: Steigt die Lichtdauer von 4 auf 12 Stunden, wächst die Höhe von {h4} cm auf {h12} cm ({a2} cm Unterschied). Zur Absicherung sollte jede Gruppe mehrere Keimlinge enthalten (Mittelwert) und der Versuch wiederholt werden.") },
+          ],
+        },
+        { // k2 şeker: sıcaklık → çözünme süresi
+          vars: { t60: { values: [20, 40] }, f2: { values: [3, 4, 5] }, t20: "t60 * f2", t40: "t60 * (1 + f2) / 2", a1: "10 / t60", a2: "t20 / t60" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), yb = 150;
+            [[20, v.t20], [40, v.t40], [60, v.t60]].forEach(([T, t], i) => {
+              const x = 50 + i * 110;
+              s.add(f.rect(x, yb - 70, 60, 70, "liq"), f.polyline([[x, yb - 82], [x, yb], [x + 60, yb], [x + 60, yb - 82]]), f.text(x + 30, yb - 98, T + " °C", { size: 13 }), f.text(x + 30, yb + 16, "t = " + f.n(t) + " s", { cls: "mut", size: 12 }));
+            });
+            s.add(f.text(196, 188, FC(f, "her kapta 10 g şeker, 200 mL su", "10 g sugar and 200 mL water in each beaker", "in jedem Becher 10 g Zucker, 200 mL Wasser"), { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Bir öğrenci, aynı cins 10 g kesme şekeri eşit boyutlu parçalara ayırıp 200 mL suyun içine atıyor ve aynı hızda karıştırıyor. Suların sıcaklıkları 20 °C, 40 °C ve 60 °C'tir; şekerin tamamen çözünme süreleri şekilde verilmiştir. Hipotez: \"Su ne kadar sıcaksa şeker o kadar çabuk çözünür.\"",
+            "A student breaks 10 g of the same kind of sugar into equal pieces, drops it into 200 mL of water and stirs at the same rate. The water temperatures are 20 °C, 40 °C and 60 °C; the times for the sugar to dissolve completely are given in the figure. Hypothesis: \"The warmer the water, the faster the sugar dissolves.\"",
+            "Ein Schüler zerteilt 10 g desselben Zuckers in gleich große Stücke, gibt sie in 200 mL Wasser und rührt gleich schnell. Die Wassertemperaturen betragen 20 °C, 40 °C und 60 °C; die Zeiten bis zur vollständigen Auflösung stehen in der Abbildung. Hypothese: \"Je wärmer das Wasser, desto schneller löst sich der Zucker.\"")),
+          parts: [
+            { model: L3("Bağımsız değişken: suyun sıcaklığı. Bağımlı değişken: şekerin tamamen çözünme süresi. Kontrol değişkenleri: şeker miktarı ve cinsi, parça boyutu, su miktarı, karıştırma hızı.", "Independent variable: temperature of the water. Dependent variable: time to dissolve completely. Controlled variables: amount and type of sugar, piece size, amount of water, stirring rate.", "Unabhängige Variable: Wassertemperatur. Abhängige Variable: Zeit bis zur vollständigen Auflösung. Kontrollierte Variablen: Menge und Art des Zuckers, Stückgröße, Wassermenge, Rührgeschwindigkeit.") },
+            { unit: U2("g/s"), text: L3("60 °C'taki suda şekerin ortalama çözünme hızı kaç g/s'dir? (hız = çözünen kütle / süre)", "What is the average dissolving rate of the sugar in the 60 °C water, in g/s? (rate = dissolved mass / time)", "Wie groß ist die mittlere Lösegeschwindigkeit des Zuckers im 60-°C-Wasser in g/s? (Rate = gelöste Masse / Zeit)"),
+              solution: L3("Hız = 10 g / {t60} s = {a1} g/s.", "Rate = 10 g / {t60} s = {a1} g/s.", "Rate = 10 g / {t60} s = {a1} g/s.") },
+            { unit: U2("kat"), text: L3("20 °C'taki çözünme süresi, 60 °C'tekinin kaç katıdır?", "How many times longer is the dissolving time at 20 °C than at 60 °C?", "Wievielmal länger ist die Lösezeit bei 20 °C als bei 60 °C?"),
+              solution: L3("Oran = {t20} s / {t60} s = {a2}.", "Ratio = {t20} s / {t60} s = {a2}.", "Verhältnis = {t20} s / {t60} s = {a2}.") },
+            { model: L3("Evet, hipotez desteklenmiştir: sıcaklık 20 °C'tan 60 °C'a çıkınca çözünme süresi {t20} s'den {t60} s'ye düşmüştür ({a2} kat kısalma). Sonucu güçlendirmek için her sıcaklıkta deney birkaç kez tekrarlanıp süreler ortalaması alınmalıdır.", "Yes, the hypothesis is supported: when the temperature rises from 20 °C to 60 °C the dissolving time falls from {t20} s to {t60} s (shorter by a factor of {a2}). To strengthen the result, the experiment should be repeated several times at each temperature and the times averaged.", "Ja, die Hypothese wird gestützt: Steigt die Temperatur von 20 °C auf 60 °C, sinkt die Lösezeit von {t20} s auf {t60} s (um den Faktor {a2} kürzer). Zur Absicherung sollte der Versuch bei jeder Temperatur mehrfach wiederholt und der Mittelwert der Zeiten gebildet werden.") },
+          ],
+        },
+        { // k3 buz: tuz kütlesi → erime süresi
+          vars: { t0: { values: [40, 80] }, k1: { values: [2, 4] }, mb: { values: [100, 200] }, t10: "t0 / k1", t5: "(t0 + t10) / 2", a1: "mb / t10", a2: "(t0 - t10) / t0 * 100" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), x0 = 70, yb = 160, sc = 1.6;
+            const pts = [[0, v.t0], [5, v.t5], [10, v.t10]].map(([g, t]) => [x0 + g * 24, yb - t * sc]);
+            s.add(f.line(x0 - 10, yb, x0 + 270, yb), f.line(x0 - 10, 20, x0 - 10, yb), f.polyline(pts, "ln thick"));
+            [[0, v.t0], [5, v.t5], [10, v.t10]].forEach(([g, t], i) => s.add(f.dot(pts[i][0], pts[i][1], 4), f.text(pts[i][0] + 12, pts[i][1] - 12, f.n(t) + " " + FC(f, "dk", "min", "Min."), { size: 11, halo: true }), f.text(pts[i][0], yb + 14, g + " g", { cls: "mut", size: 11 })));
+            s.add(f.text(x0 - 4, 8, FC(f, "erime süresi", "melting time", "Schmelzzeit"), { a: "start", cls: "mut", size: 11 }), f.text(x0 + 130, 188, FC(f, "tuz miktarı", "amount of salt", "Salzmenge"), { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Bir öğrenci, aynı kalıptan çıkmış, her biri {mb} g olan üç buz küpünü aynı boyutlu üç tabağa koyuyor. Tabaklar aynı odada, aynı sıcaklıkta duruyor. Küplerin üzerine sırasıyla 0 g, 5 g ve 10 g sofra tuzu serpiyor ve buzların tamamen erime sürelerini ölçüyor (şekil). Hipotez: \"Buzun üzerindeki tuz miktarı arttıkça buz daha çabuk erir.\"",
+            "A student puts three ice cubes of {mb} g each, made in the same mould, on three plates of the same size. The plates stand in the same room at the same temperature. The student sprinkles 0 g, 5 g and 10 g of table salt on the cubes and measures the times for the ice to melt completely (figure). Hypothesis: \"The more salt on the ice, the faster the ice melts.\"",
+            "Ein Schüler legt drei Eiswürfel aus derselben Form zu je {mb} g auf drei gleich große Teller. Die Teller stehen im selben Raum bei gleicher Temperatur. Auf die Würfel streut er 0 g, 5 g bzw. 10 g Speisesalz und misst die Zeiten bis zum vollständigen Schmelzen (Abbildung). Hypothese: \"Je mehr Salz auf dem Eis liegt, desto schneller schmilzt es.\"")),
+          parts: [
+            { model: L3("Bağımsız değişken: buza serpilen tuz miktarı. Bağımlı değişken: buzun tamamen erime süresi. Kontrol değişkenleri: buz kütlesi ve biçimi, tabak, oda sıcaklığı.", "Independent variable: amount of salt sprinkled on the ice. Dependent variable: time for the ice to melt completely. Controlled variables: mass and shape of the ice, plate, room temperature.", "Unabhängige Variable: auf das Eis gestreute Salzmenge. Abhängige Variable: Zeit bis zum vollständigen Schmelzen. Kontrollierte Variablen: Masse und Form des Eises, Teller, Raumtemperatur.") },
+            { unit: U2("g/dk"), text: L3("10 g tuz serpilen buzun ortalama erime hızı kaç g/dk'dır? (hız = buz kütlesi / süre)", "What is the average melting rate of the ice with 10 g of salt, in g/min? (rate = mass of ice / time)", "Wie groß ist die mittlere Schmelzrate des Eises mit 10 g Salz in g/Min.? (Rate = Eismasse / Zeit)"),
+              solution: L3("Hız = {mb} g / {t10} dk = {a1} g/dk.", "Rate = {mb} g / {t10} min = {a1} g/min.", "Rate = {mb} g / {t10} Min. = {a1} g/Min.") },
+            { unit: U2("%"), decimals: 0, text: L3("10 g tuzla erime süresi, tuzsuz erime süresine göre yüzde kaç kısalmıştır?", "By what percentage is the melting time with 10 g of salt shorter than without salt?", "Um wie viel Prozent ist die Schmelzzeit mit 10 g Salz kürzer als ohne Salz?"),
+              solution: L3("Kısalma = ({t0} − {t10}) / {t0} · 100 = {a2} %.", "Reduction = ({t0} − {t10}) / {t0} · 100 = {a2} %.", "Verkürzung = ({t0} − {t10}) / {t0} · 100 = {a2} %.") },
+            { model: L3("Evet, hipotez desteklenmiştir: tuz miktarı 0 g'dan 10 g'a çıkınca erime süresi {t0} dk'dan {t10} dk'ya düşmüştür (%{a2} kısalma) ve 5 g'da ({t5} dk) ara değer alınmıştır. Güvenilirlik için her tuz miktarında deney tekrarlanmalı, daha fazla tuz miktarı da denenmelidir.", "Yes, the hypothesis is supported: when the salt increases from 0 g to 10 g the melting time falls from {t0} min to {t10} min ({a2} % shorter) and the 5 g value ({t5} min) lies in between. For reliability the experiment should be repeated for each amount of salt and more amounts should be tried.", "Ja, die Hypothese wird gestützt: Steigt die Salzmenge von 0 g auf 10 g, sinkt die Schmelzzeit von {t0} Min. auf {t10} Min. ({a2} % kürzer), und der Wert bei 5 g ({t5} Min.) liegt dazwischen. Zur Verlässlichkeit sollte der Versuch für jede Salzmenge wiederholt und weitere Salzmengen getestet werden.") },
+          ],
+        },
+        { // k4 rampa yüksekliği → süre
+          vars: { t15: { values: [0.8, 1, 1.2] }, t10: "t15 * 1.5", t5: "t15 * 2", a1: "1.2 / t15", a2: "1.2 / t15 - 1.2 / t5" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), yb = 150;
+            [[5, v.t5], [10, v.t10], [15, v.t15]].forEach(([h, t], i) => {
+              const x = 52 + i * 112, hp = h * 5;
+              s.add(f.poly([[x, yb], [x + 100, yb], [x, yb - hp]], "obj"), f.rect(x + 2, yb - hp - 12, 14, 8, "liq3"), f.circle(x + 5, yb - hp - 3, 3), f.circle(x + 13, yb - hp - 3, 3),
+                f.dimV(x - 6, yb - hp, yb, h + " cm", true, true), f.text(x + 62, yb + 16, "t = " + f.n(t) + " s", { cls: "mut", size: 12 }));
+            });
+            s.add(f.text(196, 188, FC(f, "her rampada yol: 1,2 m", "distance on each ramp: 1.2 m", "Strecke auf jeder Rampe: 1,2 m"), { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Bir öğrenci, aynı oyuncak arabayı, aynı malzemeden yapılmış ve boyu hep 1,2 m olan üç rampadan bırakıyor. Rampaların yükseklikleri 5 cm, 10 cm ve 15 cm'dir; araba her seferinde aynı yerden, hızsız bırakılıyor ve rampayı kat etme süresi ölçülüyor (şekil). Hipotez: \"Rampa ne kadar dikse araba o kadar çabuk iner.\"",
+            "A student releases the same toy car from three ramps made of the same material, each 1.2 m long. The ramps are 5 cm, 10 cm and 15 cm high; each time the car is released from the same place without a push and the time to cover the ramp is measured (figure). Hypothesis: \"The steeper the ramp, the faster the car comes down.\"",
+            "Ein Schüler lässt dasselbe Spielzeugauto von drei Rampen aus demselben Material, jeweils 1,2 m lang, losrollen. Die Rampen sind 5 cm, 10 cm und 15 cm hoch; das Auto wird jedes Mal an derselben Stelle ohne Anstoß losgelassen, und die Zeit für die Rampenstrecke wird gemessen (Abbildung). Hypothese: \"Je steiler die Rampe, desto schneller rollt das Auto hinunter.\"")),
+          parts: [
+            { model: L3("Bağımsız değişken: rampanın yüksekliği (eğimi). Bağımlı değişken: arabanın rampayı inme süresi. Kontrol değişkenleri: araba, rampa malzemesi ve boyu, bırakma yeri ve biçimi.", "Independent variable: height (slope) of the ramp. Dependent variable: time for the car to come down. Controlled variables: car, ramp material and length, release point and way of release.", "Unabhängige Variable: Höhe (Neigung) der Rampe. Abhängige Variable: Zeit, die das Auto hinunter braucht. Kontrollierte Variablen: Auto, Rampenmaterial und -länge, Startpunkt und Art des Loslassens.") },
+            { unit: U2("m/s"), text: L3("15 cm'lik rampadaki ortalama sürat kaç m/s'dir?", "What is the average speed on the 15 cm ramp, in m/s?", "Wie groß ist die mittlere Geschwindigkeit auf der 15-cm-Rampe in m/s?"),
+              solution: L3("Ortalama sürat = yol / süre = 1,2 m / {t15} s = {a1} m/s.", "Average speed = distance / time = 1.2 m / {t15} s = {a1} m/s.", "Mittlere Geschwindigkeit = Strecke / Zeit = 1,2 m / {t15} s = {a1} m/s.") },
+            { unit: U2("m/s"), text: L3("15 cm'lik rampadaki ortalama sürat, 5 cm'lik rampadakinden kaç m/s fazladır?", "By how many m/s is the average speed on the 15 cm ramp higher than on the 5 cm ramp?", "Um wie viele m/s ist die mittlere Geschwindigkeit auf der 15-cm-Rampe höher als auf der 5-cm-Rampe?"),
+              solution: L3("5 cm'de: 1,2 / {t5} = {=1.2/t5:2} m/s; fark = {a1} − {=1.2/t5:2} = {a2} m/s.", "At 5 cm: 1.2 / {t5} = {=1.2/t5:2} m/s; difference = {a1} − {=1.2/t5:2} = {a2} m/s.", "Bei 5 cm: 1,2 / {t5} = {=1.2/t5:2} m/s; Differenz = {a1} − {=1.2/t5:2} = {a2} m/s.") },
+            { model: L3("Evet, hipotez desteklenmiştir: yükseklik 5 cm'den 15 cm'e çıkınca iniş süresi {t5} s'den {t15} s'ye düşmüş, ortalama sürat {a2} m/s artmıştır. Güvenilirlik için her rampada araba birkaç kez bırakılıp süreler ortalaması alınmalıdır.", "Yes, the hypothesis is supported: when the height rises from 5 cm to 15 cm the descent time falls from {t5} s to {t15} s and the average speed increases by {a2} m/s. For reliability the car should be released several times on each ramp and the times averaged.", "Ja, die Hypothese wird gestützt: Steigt die Höhe von 5 cm auf 15 cm, sinkt die Fahrzeit von {t5} s auf {t15} s, und die mittlere Geschwindigkeit nimmt um {a2} m/s zu. Zur Verlässlichkeit sollte das Auto auf jeder Rampe mehrfach losgelassen und der Mittelwert der Zeiten gebildet werden.") },
+          ],
+        },
+        { // k5 kap rengi → soğuma
+          vars: { T0: { values: [80, 90] }, dB: { values: [12, 15] }, dS: { values: [6, 9] }, Tb: "T0 - dB - 8", Tw: "T0 - dB + 2", Ts: "T0 - dB + 2 + dS", a1: "(T0 - Tb) / 10", a2: "Ts - Tb" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), yb = 140;
+            [[FC(f, "siyah kap", "black cup", "schwarzer Becher"), v.Tb, "none"], [FC(f, "beyaz kap", "white cup", "weißer Becher"), v.Tw, "obj"], [FC(f, "parlak kap", "shiny cup", "glänzender Becher"), v.Ts, "liq3"]].forEach(([ad, T, cl], i) => {
+              const x = 40 + i * 115;
+              s.add(f.rect(x, yb - 60, 56, 60, cl, 4), f.polyline([[x, yb - 66], [x, yb], [x + 56, yb], [x + 56, yb - 66]]), f.text(x + 28, yb - 80, "T = " + f.n(T) + " °C", { size: 12 }), f.text(x + 28, yb + 16, ad, { cls: "mut", size: 11 }));
+            });
+            s.add(f.text(196, 186, FC(f, "başlangıçta 200 mL su, " + v.T0 + " °C; 10 dk sonra ölçüm", "200 mL of water at " + v.T0 + " °C at the start; measured after 10 min", "200 mL Wasser mit " + v.T0 + " °C am Anfang; Messung nach 10 Min."), { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Bir öğrenci, aynı şekil ve boyutta ama dış yüzeyi siyah, beyaz ve parlak (gümüş) renkli üç kaba {T0} °C sıcaklığında 200 mL su dolduruyor. Kaplar aynı odada, aynı yerde bekletiliyor ve 10 dakika sonra suların sıcaklıkları ölçülüyor (şekil). Hipotez: \"Kabın rengi, içindeki suyun soğuma miktarını etkiler.\"",
+            "A student fills three cups of the same shape and size, with a black, a white and a shiny (silver) outer surface, with 200 mL of water at {T0} °C. The cups stand in the same room at the same place and after 10 minutes the water temperatures are measured (figure). Hypothesis: \"The colour of the cup affects how much the water inside cools.\"",
+            "Ein Schüler füllt drei Becher gleicher Form und Größe mit schwarzer, weißer bzw. glänzender (silberner) Außenfläche mit je 200 mL Wasser von {T0} °C. Die Becher stehen im selben Raum am selben Ort, nach 10 Minuten werden die Wassertemperaturen gemessen (Abbildung). Hypothese: \"Die Farbe des Bechers beeinflusst, wie stark das Wasser darin abkühlt.\"")),
+          parts: [
+            { model: L3("Bağımsız değişken: kabın dış yüzey rengi. Bağımlı değişken: 10 dk sonraki su sıcaklığı (soğuma miktarı). Kontrol değişkenleri: kabın şekli ve boyutu, su miktarı, suyun başlangıç sıcaklığı, ortam ve bekleme süresi.", "Independent variable: colour of the outer surface of the cup. Dependent variable: water temperature after 10 min (amount of cooling). Controlled variables: shape and size of the cup, amount of water, initial water temperature, surroundings and waiting time.", "Unabhängige Variable: Farbe der Becheraußenfläche. Abhängige Variable: Wassertemperatur nach 10 Min. (Abkühlung). Kontrollierte Variablen: Form und Größe des Bechers, Wassermenge, Anfangstemperatur, Umgebung und Wartezeit.") },
+            { unit: U2("°C/dk"), text: L3("Siyah kaptaki suyun ortalama soğuma hızı kaç °C/dk'dır?", "What is the average cooling rate of the water in the black cup, in °C/min?", "Wie groß ist die mittlere Abkühlrate des Wassers im schwarzen Becher in °C/Min.?"),
+              solution: L3("Soğuma = {T0} − {Tb} = {=T0-Tb} °C; hız = {=T0-Tb} / 10 dk = {a1} °C/dk.", "Cooling = {T0} − {Tb} = {=T0-Tb} °C; rate = {=T0-Tb} / 10 min = {a1} °C/min.", "Abkühlung = {T0} − {Tb} = {=T0-Tb} °C; Rate = {=T0-Tb} / 10 Min. = {a1} °C/Min.") },
+            { unit: "°C", text: L3("10 dk sonra parlak kaptaki su, siyah kaptaki sudan kaç °C daha sıcaktır?", "After 10 min, by how many °C is the water in the shiny cup warmer than in the black cup?", "Um wie viele °C ist das Wasser im glänzenden Becher nach 10 Min. wärmer als im schwarzen?"),
+              solution: L3("Fark = {Ts} − {Tb} = {a2} °C.", "Difference = {Ts} − {Tb} = {a2} °C.", "Differenz = {Ts} − {Tb} = {a2} °C.") },
+            { model: L3("Evet, hipotez desteklenmiştir: aynı sürede siyah kaptaki su {Tb} °C'a, parlak kaptaki su {Ts} °C'a inmiştir ({a2} °C fark); renk soğumayı etkilemiştir. Güvenilirlik için ölçüm her kapla birkaç kez tekrarlanmalı ve termometre okuma hatası göz önüne alınmalıdır.", "Yes, the hypothesis is supported: in the same time the water in the black cup fell to {Tb} °C and that in the shiny cup to {Ts} °C ({a2} °C difference); colour affected the cooling. For reliability the measurement should be repeated several times with each cup and the reading error of the thermometer should be taken into account.", "Ja, die Hypothese wird gestützt: In derselben Zeit sank das Wasser im schwarzen Becher auf {Tb} °C und im glänzenden auf {Ts} °C ({a2} °C Unterschied); die Farbe beeinflusste die Abkühlung. Zur Verlässlichkeit sollte die Messung mit jedem Becher mehrfach wiederholt und der Ablesefehler des Thermometers berücksichtigt werden.") },
+          ],
+        },
+      ],
+    });
+  }
 })();

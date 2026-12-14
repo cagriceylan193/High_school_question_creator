@@ -183,3 +183,24 @@ S["yazili-basinc-ht1-kati-ust-uste-kesme-oran"] = {
     },
   },
 };
+
+S["yazili-bilim-ht1-deney-degiskenler-sonuc"] = {
+  parts: {
+    1: (s) => {
+      const k = s.kurgu;
+      if (k === 1) return (s.h4 + 2 * s.d - s.s0) / 10;
+      if (k === 2) return 10 / s.t60;
+      if (k === 3) return s.mb / (s.t0 / s.k1);
+      if (k === 4) return 1.2 / s.t15;
+      return (s.T0 - (s.T0 - s.dB - 8)) / 10;
+    },
+    2: (s) => {
+      const k = s.kurgu;
+      if (k === 1) return (s.h4 + 2 * s.d) - s.h4;
+      if (k === 2) return (s.t60 * s.f2) / s.t60;
+      if (k === 3) return (s.t0 - s.t0 / s.k1) / s.t0 * 100;
+      if (k === 4) return 1.2 / s.t15 - 1.2 / (2 * s.t15);
+      return (s.T0 - s.dB + 2 + s.dS) - (s.T0 - s.dB - 8);
+    },
+  },
+};
