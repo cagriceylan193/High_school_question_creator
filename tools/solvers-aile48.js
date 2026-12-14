@@ -195,4 +195,22 @@ S["yazili-basinc-olculen-basinctan-derinlik-kuvvet"] = { parts: (() => {
   return { 0: (s) => coz(s).h, 1: (s) => coz(s).F, 2: (s) => coz(s).PK };
 })() };
 
+// ---- yazili-basinc-katmanli-iki-nokta-basinc-kuvvet: yüzeydeki basınç + yukarıdan aşağı katman listesi [özkütle, kalınlık (m)]; bir derinlikteki basınç katmanlar tek tek toplanarak bulunur ----
+S["yazili-basinc-katmanli-iki-nokta-basinc-kuvvet"] = { parts: (() => {
+  const basinc = (p0, katman, z) => { let P = p0, kalan = z; for (const [d, t] of katman) { const dz = Math.min(t, kalan); P += d * 10 * dz; kalan -= dz; if (kalan <= 0) break; } return P; };
+  const coz = (s) => {
+    let p0 = 0, katman, zK, zL, A;
+    switch (s.kurgu) {
+      case 1: katman = [[s.d1, s.h1 / 100], [s.d2, s.h2 / 100]]; zK = s.h1 / 100; zL = (s.h1 + s.h2) / 100; A = s.A * 1e-4; break;
+      case 2: p0 = s.G / s.Ap; katman = [[1000, s.h]]; zK = 0; zL = s.h; A = s.a * 1e-4; break;
+      case 3: p0 = s.P0 * 1000; katman = [[1000, s.H]]; zK = s.h1; zL = s.H; A = s.a * 1e-4; break;
+      case 4: katman = [[800, s.h1 / 100], [1000, s.h2 / 100], [13600, s.h3 / 100]]; zK = (s.h1 + s.h2) / 100; zL = (s.h1 + s.h2 + s.h3) / 100; A = s.A * 1e-4; break;
+      default: katman = [[1000, s.h1], [1030, 1e6]]; zK = s.D; zL = s.D + s.H; A = s.a;
+    }
+    const PK = basinc(p0, katman, zK), PL = basinc(p0, katman, zL);
+    return { PK: PK / 1000, PL: PL / 1000, F: PL * A };
+  };
+  return { 0: (s) => coz(s).PK, 1: (s) => coz(s).PL, 2: (s) => coz(s).F };
+})() };
+
 module.exports = S;

@@ -1255,4 +1255,5 @@ QB.curriculum({
   "yazili-vektor-hiz-degisimi-bilesen-ortalama-ivme": 9,  // FİZ.9.2.4 vektörlerin bileşenleri: hız değişimi vektörü bileşenlerle + ortalama ivme (açık uçlu)
   // --- questions/fizik-basinc-aile48.js (iskelet) ---
   "yazili-basinc-olculen-basinctan-derinlik-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve basınç kuvveti: ölçülen basınçtan derinlik, yatay yüzeye kuvvet (açık uçlu)
+  "yazili-basinc-katmanli-iki-nokta-basinc-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç: üst üste sıvı/gaz/piston katmanlarıyla iki noktada basınç ve basınç kuvveti (açık uçlu)
 });
