@@ -154,7 +154,7 @@
             ax: "3 * am", ay: "4 * am", bx: "if(bv == 0, 5, 8)", by: "if(bv == 0, 12, 15)",
             A: "5 * am", B: "if(bv == 0, 13, 17)",
             R: "2 * min(A, B) + 1",
-            d1: "2 * min(A, B)", d2: "A + B + 1", d3: "A + B - abs(A - B) + 3", d4: "abs(A - B) + 1",
+            d1: "2 * min(A, B)", d2: "A + B + 1", d3: "A + B", d4: "abs(A - B) + 1",
           },
           where: [...FARK("R", "d1", "d2", "d3", "d4")],
           answer: "R", decimals: 0, unit: "",

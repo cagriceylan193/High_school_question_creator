@@ -373,7 +373,7 @@
         },
         { // k4 iç içe iki makara, zıt yönlü akım: B₁ = B₂ → I₂ = I₁·N₁ / N₂ (aynı uzunluk)
           vars: {
-            N1: { values: [600, 800, 1000] }, N2: { values: [200, 400, 500] }, I1: { values: [1, 2, 3] },
+            N1: { values: [600, 800, 1000, 1200] }, N2: { values: [150, 200, 300, 400] }, I1: { values: [2, 3, 4] },
             R: "I1 * N1 / N2",
             d1: "I1 * N2 / N1", d2: "I1", d3: "I1 * (N1 - N2) / N2", d4: "I1 * N1 / (N1 + N2)",
           },
