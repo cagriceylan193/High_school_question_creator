@@ -110,4 +110,43 @@ S["yazili-manyetizma-devre-akim-alan"] = {
   },
 };
 // << yazili-manyetizma-devre-akim-alan
+
+// >> yazili-optik-mercek-goruntu-konum-boy
+// ---- optik: ince mercek. İki ışın (eksene paralel ve merkezden geçen) kırılma matrisiyle (θ' = θ − y/f) izlenir;
+// mercekten sonra iki ışının kesiştiği yer (gerçek) ya da geri uzantılarının kesiştiği yer (sanal) görüntüdür.
+const MG_iz = (F, u, h) => {
+  // ışın 1: cismin ucundan eksene paralel; ışın 2: cismin ucundan merceğin merkezine
+  const y1 = h, t1 = 0 - h / F, y2 = 0, t2 = -h / u;                 // mercekten çıkışta yükseklik ve eğim
+  const x = (y2 - y1) / (t1 - t2);                                    // y1 + t1·x = y2 + t2·x
+  return { v: x, hi: y1 + t1 * x };                                   // x < 0: sanal (merceğin önünde)
+};
+S["yazili-optik-mercek-goruntu-konum-boy"] = {
+  parts: {
+    0: (s) => {
+      if (s.kurgu === 5) { let a = 1e-3, b = s.u1 * 0.9999; for (let i = 0; i < 90; i++) { const m = (a + b) / 2; if (MG_iz(m, s.u1, 1).v > s.D - s.u1) b = m; else a = m; } return (a + b) / 2; }
+      const F = s.kurgu === 4 ? -s.F : s.f; return Math.abs(MG_iz(F, s.u, s.h).v);
+    },
+    1: (s) => {
+      if (s.kurgu === 5) { const F = s.u1 * (s.D - s.u1) / s.D; return Math.abs(MG_iz(F, s.u1, s.h).hi); }
+      const F = s.kurgu === 4 ? -s.F : s.f; return Math.abs(MG_iz(F, s.u, s.h).hi);
+    },
+    2: (s) => {
+      const k = s.kurgu;
+      if (k === 1) {                     // boy iki katı: cismi kaydır (taranır), perdenin yeni yeri
+        const hedef = 2 * Math.abs(MG_iz(s.f, s.u, s.h).hi); let a = s.f * 1.0001, b = s.u;
+        for (let i = 0; i < 90; i++) { const m = (a + b) / 2; if (Math.abs(MG_iz(s.f, m, s.h).hi) > hedef) a = m; else b = m; }
+        return MG_iz(s.f, (a + b) / 2, s.h).v;
+      }
+      if (k === 2) { let a = 0.01, b = s.f * 0.9999; for (let i = 0; i < 90; i++) { const m = (a + b) / 2; if (-MG_iz(s.f, m, 1).v < 25) a = m; else b = m; } return (a + b) / 2; }
+      if (k === 3) return MG_iz(s.f, s.u, 1).v - MG_iz(s.f, 2 * s.u, 1).v;
+      if (k === 4) return s.u - Math.abs(MG_iz(-s.F, s.u, 1).v);
+      // k5: cisim–perde sabit; ikinci net konum taranarak bulunur
+      const F = s.u1 * (s.D - s.u1) / s.D; let a = s.u1 + 1e-6, b = s.D - F * 1.0001;
+      const g = (x) => MG_iz(F, x, 1).v - (s.D - x);
+      for (let i = 0; i < 90; i++) { const m = (a + b) / 2; if (g(a) * g(m) <= 0) b = m; else a = m; }
+      return (a + b) / 2 - s.u1;
+    },
+  },
+};
+// << yazili-optik-mercek-goruntu-konum-boy
 module.exports = S;

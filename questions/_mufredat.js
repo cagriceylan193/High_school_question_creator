@@ -1244,4 +1244,6 @@ QB.curriculum({
   "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "yazili-manyetizma-devre-akim-alan": 11,  // FİZ.11.2.5–11.2.8 devreden akım (Ohm), akımın manyetik alanı / kuvveti (sınıf alanı 10)
+  // --- questions/fizik-optik-aile47.js (iskelet) ---
+  "yazili-optik-mercek-goruntu-konum-boy": 11,  // FİZ.11.3.10 merceklerde görüntünün yeri ve boyu (sınıf alanı 10)
 });
