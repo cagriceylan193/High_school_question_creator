@@ -63,4 +63,12 @@ S["yazili-hareket-isik-kapisi-ivme"] = { parts: (() => {
   return { 0: (s) => vv(s)[0], 1: (s) => vv(s)[1], 2: (s) => (vv(s)[1] - vv(s)[0]) / s.T, 3: yol };
 })() };
 
+// a–t grafiği: 1 ms adımlarla sayısal tümlev (hız ve konum), en büyük sürat taranarak.
+S["yazili-hareket-ivme-zaman-grafigi-hiz"] = { parts: (() => {
+  const sim = (s) => { const T = [s.d1, s.d1 + s.d2, s.d1 + s.d2 + s.d3], A = [s.a1, s.a2, s.a3]; let v = s.v0, x = 0, vmax = v, vt1 = 0; const n = Math.round(T[2] * 1000);
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / 1000, a = t < T[0] ? A[0] : t < T[1] ? A[1] : A[2]; x += (v + a * 0.0005) * 0.001; v += a * 0.001; if (v > vmax) vmax = v; if (i + 1 === Math.round(T[0] * 1000)) vt1 = v; }
+    return { v, x, vmax, vt1 }; };
+  return { 0: (s) => sim(s).vt1, 1: (s) => sim(s).vmax, 2: (s) => sim(s).v, 3: (s) => sim(s).x };
+})() };
+
 module.exports = S;

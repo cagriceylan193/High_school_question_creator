@@ -1,5 +1,6 @@
 // FİZİK · hareket (10. sınıf, Maarif 10) — aile103 (#158): açık uçlu kalıplar.
-//   1) iki ışık kapısıyla sürat ve ivme ölçümü, kapılar arası uzaklık.
+//   1) iki ışık kapısıyla sürat ve ivme ölçümü, kapılar arası uzaklık,
+//   2) basamaklı ivme–zaman grafiğinden hız, en büyük sürat ve toplam yer değiştirme.
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır (MEB/ÖSYM/yayınevi sorularından alınmamıştır).
 // Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız çözümle (tools/solvers-aile103.js) yeniden hesaplar.
 (function () {
@@ -103,6 +104,101 @@
           text: X((w) => w("Bir kargo deposunda duran yatay taşıma bandı çalıştırılıyor; bandın üstündeki koli bantla birlikte düzgün olarak hızlanıyor. Bandın yanına iki ışık kapısı konmuştur. Kolinin hareket yönündeki boyu b = {b} cm'dir ve koli her kapının ışınını, önünden geçtiği Δt süresince kesiyor. Ölçülen süreler tabloda verilmiştir; koli 1. kapıdan 2. kapıya {T} s'de varıyor (şekil). Aşağıdaki soruları cevaplayınız.",
             "In a parcel depot a stationary horizontal conveyor belt is switched on; the parcel on it speeds up steadily together with the belt. Two light gates stand beside the belt. The parcel is b = {b} cm long in the direction of motion and blocks the beam of each gate for the time Δt it takes to pass. The measured times are in the table; the parcel gets from gate 1 to gate 2 in {T} s (figure). Answer the questions.",
             "In einem Paketlager wird ein stehendes waagerechtes Förderband eingeschaltet; das Paket darauf wird mit dem Band gleichmäßig schneller. Neben dem Band stehen zwei Lichtschranken. Das Paket ist in Bewegungsrichtung b = {b} cm lang und unterbricht den Strahl jeder Schranke während der Vorbeifahrzeit Δt. Die gemessenen Zeiten stehen in der Tabelle; das Paket braucht von Schranke 1 bis Schranke 2 {T} s (Abbildung). Beantworte die Fragen.")),
+        },
+      ],
+    });
+  }
+  // ---------- 2) İvme–zaman grafiğinden hız ve yer değiştirme (FİZ.10.1.3) ----------
+  {
+    // Ölçekli a–t grafiği: üç sabit ivmeli aralık (basamak), eksen işaretleri t₁, t₂, t₃ ve a değerleri.
+    const atg = (ikon) => (v, f) => {
+      const s = f.svg(340, 200), t3 = v.t3, lo = Math.min(v.a3, v.a2, 0), hi = Math.max(v.a1, v.a2);
+      const yt = [v.a1, v.a3], ymin = lo * 1.3, ymax = hi * 1.3, Yp = (a) => 28 + 140 - ((a - ymin) / (ymax - ymin)) * 140, Xp = (t) => 62 + (t / (t3 * 1.08)) * 220;
+      s.add(f.graph({ x: 62, y: 28, w: 220, h: 140, xmax: t3 * 1.08, ymin, ymax, xticks: [v.t1, v.t2, v.t3], yticks: yt,
+        fx: (t) => f.n(t), fy: (a) => f.n(a), xLabel: "t (s)", yLabel: "a (m/s²)",
+        pts: [[0, v.a1], [v.t1, v.a1], [v.t1, v.a2], [v.t2, v.a2], [v.t2, v.a3], [v.t3, v.a3]] }));
+      if (v.a2 !== 0) s.add(f.text(Xp((v.t1 + v.t2) / 2), Yp(v.a2) + (v.a2 > 0 ? -10 : 17), "a = " + f.n(v.a2) + " m/s²", { cls: "mut", halo: true }));
+      ikon(s, f, 292, 22);
+      s.add(f.arrow(270, 36, 314, 36, "thin", 5), f.text(320, 36, "+", { cls: "mut" }));
+      return s;
+    };
+    const AV = { t1: "d1", t2: "d1 + d2", t3: "d1 + d2 + d3", v1: "v0 + a1 * d1", v2: "v0 + a1 * d1 + a2 * d2", v3: "v0 + a1 * d1 + a2 * d2 + a3 * d3", vm: "max(v0 + a1 * d1, v0 + a1 * d1 + a2 * d2)",
+      X: "v0 * d1 + a1 * d1 * d1 / 2 + (v0 + a1 * d1) * d2 + a2 * d2 * d2 / 2 + (v0 + a1 * d1 + a2 * d2) * d3 + a3 * d3 * d3 / 2" };
+    const ak = (vmax) => [isInt("10 * v1"), isInt("10 * v2"), isInt("10 * v3"), isInt("10 * X"), "v3 > 0", `v2 <= ${vmax}`, "v2 + a3 * d3 > 0"];
+
+    QB.add({
+      id: "yazili-hareket-ivme-zaman-grafigi-hiz", subject: "fizik", topic: "hareket", grade: 10, level: 3,
+      aile: "aile103", outcome: "FİZ.10.1.3",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 1, unit: "m/s", answer: "v1", decimals: 1,
+          text: L3("t = {t1} s anında sürat kaç m/s'dir?", "What is the speed at t = {t1} s, in m/s?", "Wie groß ist das Tempo zur Zeit t = {t1} s in m/s?"),
+          solution: L3("a–t grafiğinin altındaki alan hız değişimini verir: v₁ = v₀ + a₁ · t₁ = {v0} + {a1} · {t1} = {v1} m/s.", "The area under the a–t graph gives the change of velocity: v₁ = v₀ + a₁ · t₁ = {v0} + {a1} · {t1} = {v1} m/s.", "Die Fläche unter dem a-t-Graphen ist die Geschwindigkeitsänderung: v₁ = v₀ + a₁ · t₁ = {v0} + {a1} · {t1} = {v1} m/s.") },
+        { kind: "number", points: 1, unit: "m/s", answer: "vm", decimals: 1,
+          text: L3("Hareket boyunca ulaşılan en büyük sürat kaç m/s'dir?", "What is the greatest speed reached during the motion, in m/s?", "Welches größte Tempo wird während der Bewegung erreicht, in m/s?"),
+          solution: L3("{if:a2 < 0|İvme yalnız ilk aralıkta pozitiftir; ikinci aralıkta negatif olduğundan en büyük sürat t = {t1} s anındadır: {v1} m/s.|İvme t = {t2} s'ye kadar negatif değildir, sonra negatif olur; en büyük sürat t = {t2} s anındadır: v₂ = v₁ + a₂ · (t₂ − t₁) = {v1} + {a2} · {d2} = {v2} m/s.}",
+            "{if:a2 < 0|The acceleration is positive only in the first interval; it is negative in the second, so the greatest speed is at t = {t1} s: {v1} m/s.|Up to t = {t2} s the acceleration is not negative, then it becomes negative; the greatest speed is at t = {t2} s: v₂ = v₁ + a₂ · (t₂ − t₁) = {v1} + {a2} · {d2} = {v2} m/s.}",
+            "{if:a2 < 0|Die Beschleunigung ist nur im ersten Intervall positiv; im zweiten ist sie negativ, also liegt das größte Tempo bei t = {t1} s: {v1} m/s.|Bis t = {t2} s ist die Beschleunigung nicht negativ, danach wird sie negativ; das größte Tempo liegt bei t = {t2} s: v₂ = v₁ + a₂ · (t₂ − t₁) = {v1} + {a2} · {d2} = {v2} m/s.}") },
+        { kind: "number", points: 2, unit: "m/s", answer: "v3", decimals: 1,
+          text: L3("t = {t3} s anında sürat kaç m/s'dir?", "What is the speed at t = {t3} s, in m/s?", "Wie groß ist das Tempo zur Zeit t = {t3} s in m/s?"),
+          solution: L3("v₂ = {v2} m/s; son aralıkta a₃ = {a3} m/s²: v₃ = v₂ + a₃ · (t₃ − t₂) = {v2} + ({a3}) · {d3} = {v3} m/s.", "v₂ = {v2} m/s; in the last interval a₃ = {a3} m/s²: v₃ = v₂ + a₃ · (t₃ − t₂) = {v2} + ({a3}) · {d3} = {v3} m/s.", "v₂ = {v2} m/s; im letzten Intervall a₃ = {a3} m/s²: v₃ = v₂ + a₃ · (t₃ − t₂) = {v2} + ({a3}) · {d3} = {v3} m/s.") },
+        { kind: "number", points: 3, unit: "m", answer: "X", decimals: 1,
+          text: L3("0 – {t3} s aralığında toplam yer değiştirme kaç m'dir?", "What is the total displacement between 0 and {t3} s, in m?", "Wie groß ist die gesamte Verschiebung zwischen 0 und {t3} s in m?"),
+          partial: [{ points: 1, text: L3("Her aralık için Δx = v<sub>baş</sub> · Δt + ½ · a · Δt² (ya da v–t alanı) kullanır.", "Uses Δx = v<sub>start</sub> · Δt + ½ · a · Δt² (or the v–t area) for each interval.", "Verwendet für jedes Intervall Δx = v<sub>Anfang</sub> · Δt + ½ · a · Δt² (oder die v-t-Fläche).") },
+            { points: 1, text: L3("Üç aralığın yer değiştirmesini doğru bulur.", "Finds the displacement of the three intervals correctly.", "Bestimmt die Verschiebungen der drei Intervalle richtig.") }],
+          solution: L3("Her aralıkta ortalama hız × süre: Δx₁ = ({v0} + {v1}) / 2 · {d1} = {=(v0+v1)/2*d1:2} m; Δx₂ = ({v1} + {v2}) / 2 · {d2} = {=(v1+v2)/2*d2:2} m; Δx₃ = ({v2} + {v3}) / 2 · {d3} = {=(v2+v3)/2*d3:2} m. Toplam: {X} m (sürat hiç sıfırlanmadığı için hareket hep aynı yöndedir).",
+            "In each interval average velocity × time: Δx₁ = ({v0} + {v1}) / 2 · {d1} = {=(v0+v1)/2*d1:2} m; Δx₂ = ({v1} + {v2}) / 2 · {d2} = {=(v1+v2)/2*d2:2} m; Δx₃ = ({v2} + {v3}) / 2 · {d3} = {=(v2+v3)/2*d3:2} m. Total: {X} m (the speed never drops to zero, so the motion is always in the same direction).",
+            "In jedem Intervall mittlere Geschwindigkeit × Zeit: Δx₁ = ({v0} + {v1}) / 2 · {d1} = {=(v0+v1)/2*d1:2} m; Δx₂ = ({v1} + {v2}) / 2 · {d2} = {=(v1+v2)/2*d2:2} m; Δx₃ = ({v2} + {v3}) / 2 · {d3} = {=(v2+v3)/2*d3:2} m. Gesamt: {X} m (das Tempo wird nie null, die Bewegung bleibt in derselben Richtung).") },
+        { kind: "text", points: 2,
+          text: L3("a–t grafiği ile zaman ekseni arasındaki alan neyi verir? Hareketin v–t grafiğinin her aralıktaki biçimini betimleyiniz.", "What does the area between the a–t graph and the time axis give? Describe the shape of the v–t graph of the motion in each interval.", "Was gibt die Fläche zwischen dem a-t-Graphen und der Zeitachse an? Beschreibe die Form des v-t-Graphen in jedem Intervall."),
+          model: L3("Alan, o aralıktaki hız değişimini (Δv = a · Δt) verir. v–t grafiği: 0 – {t1} s'de {v0} m/s'den {v1} m/s'ye eğimi {a1} olan artan bir doğru; {t1} – {t2} s'de {if:a2 == 0|yatay bir doğru (sabit hız)|{if:a2 > 0|eğimi {a2} olan, daha yavaş artan bir doğru|eğimi {a2} olan, hafifçe azalan bir doğru}}; {t2} – {t3} s'de eğimi {a3} olan, {v3} m/s'ye inen azalan bir doğru. Grafik her aralıkta doğrudur, çünkü ivme sabittir; eğim ivmeye eşittir.",
+            "The area gives the change of velocity in that interval (Δv = a · Δt). v–t graph: from 0 to {t1} s a rising straight line of slope {a1} from {v0} m/s to {v1} m/s; from {t1} to {t2} s {if:a2 == 0|a horizontal line (constant velocity)|{if:a2 > 0|a line of slope {a2}, rising more slowly|a line of slope {a2}, falling slightly}}; from {t2} to {t3} s a falling line of slope {a3} down to {v3} m/s. Each piece is a straight line because the acceleration is constant; the slope equals the acceleration.",
+            "Die Fläche ist die Geschwindigkeitsänderung in diesem Intervall (Δv = a · Δt). v-t-Graph: von 0 bis {t1} s eine steigende Gerade der Steigung {a1} von {v0} m/s auf {v1} m/s; von {t1} bis {t2} s {if:a2 == 0|eine waagerechte Gerade (konstante Geschwindigkeit)|{if:a2 > 0|eine langsamer steigende Gerade der Steigung {a2}|eine leicht fallende Gerade der Steigung {a2}}}; von {t2} bis {t3} s eine fallende Gerade der Steigung {a3} bis {v3} m/s. Jedes Stück ist eine Gerade, weil die Beschleunigung konstant ist; die Steigung ist die Beschleunigung."),
+          rubric: [
+            { points: 1, text: L3("Alanın hız değişimi olduğunu söyler.", "States that the area is the change of velocity.", "Sagt, dass die Fläche die Geschwindigkeitsänderung ist.") },
+            { points: 1, text: L3("Üç aralığın v–t biçimini (artan / sabit ya da yavaş değişen / azalan doğru) doğru betimler.", "Describes the v–t shape of the three intervals correctly (rising / constant or slowly changing / falling line).", "Beschreibt die v-t-Form der drei Intervalle richtig (steigend / konstant bzw. langsam ändernd / fallend).") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 metro treni istasyonlar arası
+          vars: { v0: { values: [0] }, a1: { values: [1, 1.2, 1.25] }, d1: { values: [10, 12, 16] }, a2: { values: [0] }, d2: { values: [20, 30, 40] }, a3: { values: [-1, -1.25, -1.5] }, d3: { values: [6, 8, 10] }, ...AV },
+          where: ak(20),
+          figure: atg((s, f, x, y) => s.add(f.rect(x - 20, y - 10, 40, 16, "obj", 3), f.line(x - 20, y - 2, x + 20, y - 2, "thin"), f.circle(x - 12, y + 8, 2.5), f.circle(x + 12, y + 8, 2.5))),
+          text: X((w) => w("Bir metro treni istasyondan durgun hâlden kalkıyor ve düz, yatay bir hat üzerinde bir sonraki istasyona doğru gidiyor. Trenin ivmesinin zamana göre değişimi grafikte verilmiştir (hareket yönü pozitif). Aşağıdaki soruları cevaplayınız.",
+            "A metro train starts from rest at a station and travels along a straight, level line towards the next station. The graph shows its acceleration against time (direction of motion positive). Answer the questions.",
+            "Eine U-Bahn fährt aus dem Stand an einer Station an und fährt auf einer geraden, ebenen Strecke zur nächsten Station. Der Graph zeigt ihre Beschleunigung in Abhängigkeit von der Zeit (Bewegungsrichtung positiv). Beantworte die Fragen.")),
+        },
+        { // k2 sprint koşucusu
+          vars: { v0: { values: [0] }, a1: { values: [2.5, 3, 4] }, d1: { values: [2, 3] }, a2: { values: [0.2, 0.25, 0.5] }, d2: { values: [4, 5, 6] }, a3: { values: [-0.5, -1] }, d3: { values: [2, 3, 4] }, ...AV },
+          where: ak(12),
+          figure: atg((s, f, x, y) => s.add(f.circle(x + 2, y - 10, 3.5, "obj"), f.line(x + 1, y - 6, x - 3, y + 3), f.line(x - 3, y + 3, x + 4, y + 10), f.line(x - 3, y + 3, x - 10, y + 9), f.line(x, y - 3, x + 8, y - 6), f.line(x, y - 3, x - 8, y))),
+          text: X((w) => w("Bir atlet 100 m koşusunda çıkış bloklarından durgun hâlden fırlıyor; antrenörünün sensörlü yeleği atletin düz pistteki ivmesini kaydediyor. Kaydedilen ivme–zaman grafiği verilmiştir (koşu yönü pozitif; ivme her aralıkta sabit kabul edilmiştir). Aşağıdaki soruları cevaplayınız.",
+            "In a 100 m race an athlete bursts from the starting blocks from rest; a sensor vest records the athlete's acceleration on the straight track. The recorded acceleration–time graph is shown (running direction positive; the acceleration is taken as constant in each interval). Answer the questions.",
+            "Bei einem 100-m-Lauf startet ein Sprinter aus dem Stand aus den Startblöcken; eine Sensorweste zeichnet seine Beschleunigung auf der geraden Bahn auf. Der aufgezeichnete Beschleunigungs-Zeit-Graph ist gegeben (Laufrichtung positiv; in jedem Intervall konstante Beschleunigung). Beantworte die Fragen.")),
+        },
+        { // k3 pervaneli dinamik arabası (hava rayı)
+          vars: { v0: { values: [0.2, 0.4] }, a1: { values: [0.2, 0.3, 0.4] }, d1: { values: [2, 3] }, a2: { values: [0] }, d2: { values: [1, 2] }, a3: { values: [-0.2, -0.3] }, d3: { values: [1, 2, 3] }, ...AV },
+          where: ak(2),
+          figure: atg((s, f, x, y) => s.add(f.rect(x - 16, y - 4, 32, 9, "obj", 2), f.circle(x - 9, y + 8, 2.5), f.circle(x + 9, y + 8, 2.5), f.line(x - 2, y - 4, x - 2, y - 10), f.line(x - 2, y - 10, x - 7, y - 16), f.line(x - 2, y - 10, x + 3, y - 4))),
+          text: X((w) => w("Laboratuvarda yatay bir rayda {v0} m/s süratle giden, üstünde küçük bir pervane bulunan dinamik arabasının pervanesi önce ileri, sonra kapalı, en son geri yönde itecek biçimde çalıştırılıyor. Arabadaki ivme sensörünün kaydettiği ivme–zaman grafiği verilmiştir (ilk hareket yönü pozitif; sürtünme önemsizdir). Aşağıdaki soruları cevaplayınız.",
+            "In the laboratory a dynamics cart with a small propeller moves along a horizontal track at {v0} m/s. The propeller is set to push forwards first, then switched off, and finally to push backwards. The acceleration–time graph recorded by the cart's sensor is shown (initial direction of motion positive; friction is negligible). Answer the questions.",
+            "Im Labor fährt ein Fahrbahnwagen mit kleinem Propeller mit {v0} m/s auf einer waagerechten Schiene. Der Propeller schiebt zuerst vorwärts, ist dann aus und schiebt zuletzt rückwärts. Der vom Sensor des Wagens aufgezeichnete Beschleunigungs-Zeit-Graph ist gegeben (anfängliche Bewegungsrichtung positiv; Reibung vernachlässigbar). Beantworte die Fragen.")),
+        },
+        { // k4 depoda otonom taşıma robotu
+          vars: { v0: { values: [0.5, 1] }, a1: { values: [0.25, 0.5] }, d1: { values: [2, 4] }, a2: { values: [0] }, d2: { values: [6, 8, 10] }, a3: { values: [-0.5, -0.75, -1] }, d3: { values: [1, 2, 3] }, ...AV },
+          where: ak(3),
+          figure: atg((s, f, x, y) => s.add(f.rect(x - 14, y - 6, 28, 12, "obj", 4), f.circle(x + 8, y - 1, 2), f.line(x - 6, y - 6, x - 6, y - 12), f.circle(x - 6, y - 13, 2), f.circle(x - 8, y + 8, 2.5), f.circle(x + 8, y + 8, 2.5))),
+          text: X((w) => w("Bir depoda raflar arasındaki düz koridorda {v0} m/s süratle ilerleyen otonom taşıma robotu, yazılımına göre önce hızlanıyor, sonra sabit hızla gidiyor, en son yük alma noktasına yaklaşırken frenliyor. Robotun ivme–zaman grafiği verilmiştir (hareket yönü pozitif). Aşağıdaki soruları cevaplayınız.",
+            "In a warehouse an autonomous transport robot moves along a straight aisle between the shelves at {v0} m/s. Following its software it first speeds up, then travels at constant velocity, and finally brakes as it approaches the pick-up point. The robot's acceleration–time graph is shown (direction of motion positive). Answer the questions.",
+            "In einem Lager fährt ein autonomer Transportroboter mit {v0} m/s durch einen geraden Gang zwischen den Regalen. Nach seiner Software beschleunigt er zuerst, fährt dann mit konstanter Geschwindigkeit und bremst zuletzt vor der Ladestelle. Der Beschleunigungs-Zeit-Graph des Roboters ist gegeben (Bewegungsrichtung positiv). Beantworte die Fragen.")),
+        },
+        { // k5 tramvay: hızlanma, serbest ilerleme, frenleme
+          vars: { v0: { values: [4, 5, 6] }, a1: { values: [0.5, 0.8, 1] }, d1: { values: [5, 8, 10] }, a2: { values: [-0.1, -0.2] }, d2: { values: [10, 20] }, a3: { values: [-1, -1.2, -1.5] }, d3: { values: [4, 5, 6] }, ...AV },
+          where: [...ak(18), "v1 <= 18"],
+          figure: atg((s, f, x, y) => s.add(f.rect(x - 22, y - 6, 44, 12, "obj", 4), f.polyline([[x - 6, y - 6], [x, y - 14], [x + 6, y - 6]], "thin"), f.line(x - 8, y - 14, x + 8, y - 14), f.circle(x - 12, y + 8, 2.5), f.circle(x + 12, y + 8, 2.5))),
+          text: X((w) => w("Düz ve yatay bir caddede {v0} m/s süratle giden bir tramvay önce hızlanıyor, ardından motoru kesilip yalnız sürtünmeyle hafifçe yavaşlayarak ilerliyor, en son durağa yaklaşırken frenliyor. Tramvayın ivme–zaman grafiği verilmiştir (hareket yönü pozitif). Aşağıdaki soruları cevaplayınız.",
+            "A tram moving at {v0} m/s along a straight, level street first speeds up, then coasts with the motor off, slowing slightly because of friction, and finally brakes as it approaches the stop. The tram's acceleration–time graph is shown (direction of motion positive). Answer the questions.",
+            "Eine Straßenbahn fährt mit {v0} m/s auf einer geraden, ebenen Straße. Sie beschleunigt zuerst, rollt dann mit abgeschaltetem Motor und wird durch Reibung etwas langsamer und bremst zuletzt vor der Haltestelle. Der Beschleunigungs-Zeit-Graph der Straßenbahn ist gegeben (Bewegungsrichtung positiv). Beantworte die Fragen.")),
         },
       ],
     });
