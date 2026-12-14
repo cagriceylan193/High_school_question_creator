@@ -1249,7 +1249,6 @@ QB.curriculum({
   "yazili-basinc-ht1-barometre-cmhg": 9,  // FİZ.9.3.4 açık hava basıncı (cıva barometresi)
   "yazili-basinc-ht1-bilesik-kap-seviye": 9,  // FİZ.9.3.2 durgun sıvılarda basınç (bileşik kaplar)
   "yazili-basinc-ht1-kesit-aktarma-basinc-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve taban kuvveti
-  "yazili-basinc-ht1-kati-ust-uste-kesme-oran": 9,  // FİZ.9.3.1 katılarda basınç (kesme, üst üste koyma)
   "yazili-bilim-ht1-deney-degiskenler-sonuc": 9,  // FİZ.9.1.1 bilimsel yöntem: değişkenler, veriden sonuç
   "yazili-bilim-ht1-turetilmis-nicelik-skaler-vektor": 9,  // FİZ.9.2.1 ve FİZ.9.2.2 temel/türetilmiş nicelikler, skaler/vektörel
 });
