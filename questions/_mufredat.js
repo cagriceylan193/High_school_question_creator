@@ -928,6 +928,11 @@ QB.curriculum({
   "fiz10-elektrik-tel-kesme-demet-zor": 10,          // FİZ.10.3.x direnç ve direnç bağlama
   "fiz10-enerji-baraj-santral-guc-zor": 10,          // FİZ.10.2.x enerji dönüşümleri, güç ve verim
   "fiz10-enerji-verim-zinciri-zor": 10,              // FİZ.10.2.x verim
+  // --- aile105 (#175) ---
+  "yazili-optik-acili-aynalar-goruntu-sayisi": 11,   // FİZ.11.3.2 düzlem aynalar, açılı aynalarda görüntü (sınıf alanı 10)
+  "yazili-optik-tam-golge-yari-golge": 0,            // tam gölge / yarı gölge Maarif programında yok (TYT)
+  "yazili-optik-tumsek-ayna-genis-gorus": 11,        // FİZ.11.3.4 küresel aynalarda görüntü (sınıf alanı 10)
+  "yazili-optik-kirilma-indisi-isik-hizi": 11,       // FİZ.11.3.5 ışığın kırılması, kırılma indisi (sınıf alanı 10)
   // --- questions/fizik-elektrostatik-aile27.js (iskelet) ---
   "fiz11-elektrostatik-levha-hiz-orta": 0,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz11-elektrostatik-levha-iki-bolge-zor": 0,
