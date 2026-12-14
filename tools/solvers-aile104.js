@@ -135,4 +135,48 @@ S["yazili-elektrostatik-elektroskop-dokunma-yuk-korunumu"] = { parts: {
   1: (s) => ESK(s).n,
 } };
 
+// ---- 10 kaldırma (zor): şamandıralı tıpa/vana; SI birimleriyle bağımsız hesap ----
+function tipa(s) {
+  const k = s.kurgu, cm = 0.01, cm2 = 1e-4;
+  const rho = (k === 5 ? 800 : 1000), g = g104;
+  if (k === 3) {
+    const Fp = 1000 * g * s.hd * s.Av * cm2, Fk = (s.m / 1000) * g + Fp;
+    const H = s.L * cm + Fk / (rho * g * s.Af * cm2);
+    return { x: H / cm, Fp, Fk };
+  }
+  let H, Af = s.Af * cm2, Ap = s.Ap * cm2, L = s.L * cm, m, x;
+  if (k === 1) { m = s.m / 1000; H = (m / rho + Af * L) / (Af - Ap); x = H / cm; }
+  else if (k === 2) { m = s.m / 1000; H = s.H * cm; Af = (m / rho + H * Ap) / (H - L); x = Af / cm2; }
+  else if (k === 4) {
+    const H1 = s.H1 * cm; H = (s.H1 + s.dH) * cm;
+    const m1 = rho * (Af * (H1 - L) - H1 * Ap); m = rho * (Af * (H - L) - H * Ap); x = (m - m1) * 1000;
+  } else { H = s.H * cm; m = rho * (Af * (H - L) - H * Ap); x = m * 1000; }
+  const Fp = rho * g * H * Ap, Fk = rho * g * Af * (H - L);
+  return { x, Fp, Fk };
+}
+S["yazili-kaldirma-samandirali-tipa"] = { parts: {
+  0: (s) => tipa(s).x,
+  1: (s) => tipa(s).Fp,
+  2: (s) => tipa(s).Fk,
+} };
+
+// σ = q / (4πr²) SI'da; sonuç μC/m². Birimler: k1–k3 μC & cm, k4 pC & mm, k5 fC & μm.
+const SIG = (s) => {
+  const [qb, rb] = [[1e-6, 1e-2], [1e-6, 1e-2], [1e-6, 1e-2], [1e-12, 1e-3], [1e-15, 1e-6]][s.kurgu - 1];
+  const qK = s.qK * qb, rK = s.rK * rb;
+  let qL, rL;
+  if (s.kurgu === 2) { qL = s.qK * s.m * qb; rL = rK; } // aynı dış yarıçap
+  else if (s.kurgu === 3) { qL = qK; rL = s.rL * rb; } // aynı balon, şişirilmiş
+  else if (s.kurgu === 4) { qL = 8 * qK; rL = Math.cbrt(8 * rK ** 3); } // hacim korunur
+  else { qL = s.qL * qb; rL = s.rL * rb; }
+  const sg = (q, r) => (q / (4 * Math.PI * r * r)) * 1e6;
+  return { K: sg(qK, rK), L: sg(qL, rL) };
+};
+S["yazili-elektrostatik-yuzey-yuk-yogunlugu-karsilastirma"] = {
+  parts: {
+    0: (s) => SIG(s).K,
+    1: (s) => SIG(s).L,
+  },
+};
+
 module.exports = S;

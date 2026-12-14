@@ -1249,4 +1249,6 @@ QB.curriculum({
   "yazili-kaldirma-dalma-yukselme": 9,  // FİZ.9.3.5 kaldırma kuvveti + FİZ.10.1.2 sabit ivmeli hareket: sıvıya giren/sıvıda bırakılan cisim (sınıf alanı 10)
   // --- questions/fizik-elektrostatik-aile104.js (iskelet) ---
   "yazili-elektrostatik-elektroskop-dokunma-yuk-korunumu": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-kaldirma-samandirali-tipa": 9,  // FİZ.9.3.6 basınç kuvveti + FİZ.9.3.5 kaldırma kuvveti (sınıf alanı 10)
+  "yazili-elektrostatik-yuzey-yuk-yogunlugu-karsilastirma": 0,  // elektriklenme Maarif programında yok (TYT)
 });
