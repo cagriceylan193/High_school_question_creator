@@ -928,6 +928,11 @@ QB.curriculum({
   "fiz10-elektrik-tel-kesme-demet-zor": 10,          // FİZ.10.3.x direnç ve direnç bağlama
   "fiz10-enerji-baraj-santral-guc-zor": 10,          // FİZ.10.2.x enerji dönüşümleri, güç ve verim
   "fiz10-enerji-verim-zinciri-zor": 10,              // FİZ.10.2.x verim
+  // --- aile105 (#175) ---
+  "yazili-optik-acili-aynalar-goruntu-sayisi": 11,   // FİZ.11.3.2 düzlem aynalar, açılı aynalarda görüntü (sınıf alanı 10)
+  "yazili-optik-tam-golge-yari-golge": 0,            // tam gölge / yarı gölge Maarif programında yok (TYT)
+  "yazili-optik-tumsek-ayna-genis-gorus": 11,        // FİZ.11.3.4 küresel aynalarda görüntü (sınıf alanı 10)
+  "yazili-optik-kirilma-indisi-isik-hizi": 11,       // FİZ.11.3.5 ışığın kırılması, kırılma indisi (sınıf alanı 10)
   // --- questions/fizik-elektrostatik-aile27.js (iskelet) ---
   "fiz11-elektrostatik-levha-hiz-orta": 0,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz11-elektrostatik-levha-iki-bolge-zor": 0,
@@ -1257,6 +1262,16 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- questions/fizik-dalga-aile47.js (iskelet) ---
+  "yazili-dalga-derin-sig-gecis": 10,  // FİZ.10.4.5 su dalgalarında kırılma (derin/sığ), frekans korunur
+  "yazili-dalga-atma-yansima-iletim": 10,  // FİZ.10.4.4 atmanın sürati ortama bağlı; yansıma ve iletim
+  // --- questions/fizik-manyetizma-aile47.js (iskelet) ---
+  "yazili-manyetizma-pusula-sapma": 11,  // FİZ.11.2.5 akımın manyetik alanı, pusula sapması (sınıf alanı 10)
+  // --- questions/fizik-hareket-aile48.js (iskelet) ---
+  "yazili-hareket-hedef-ortalama-surat-bilinmeyen-bolum": 9,  // FİZ.9.2.6 ortalama sürat (ters soru)
+  "yazili-hareket-yol-yer-degistirme-cok-yonlu": 9,  // FİZ.9.2.6 yol, yer değiştirme, ortalama sürat ve hız
+  // --- questions/fizik-isi-aile48.js (iskelet) ---
+  "yazili-isi-hedef-denge-sicakligi-bilinmeyen-kutle": 9,  // FİZ.9.4.4 ısıl denge (ters soru: bilinmeyen kütle)
   // --- questions/fizik-kaldirma-aile102.js (iskelet) ---
   "fiz10-kaldirma-kesilen-blok-orta": 9,  // FİZ.9.3.6 yüzen cisimde batan oran
   "fiz10-kaldirma-havada-tartim-zor": 9,  // FİZ.9.3.5 kaldırma kuvveti (havada tartım)
@@ -1296,6 +1311,58 @@ QB.curriculum({
   "fiz10-hareket-kmh-ivmeli-yol-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  // --- questions/fizik-elektrik-aile104.js (iskelet) ---
+  "yazili-elektrik-olcer-okumasi-bilinmeyen-direnc": 10,  // FİZ.10.3.3 Ohm yasası (ölçer okumasından bilinmeyen direnç)
+  // --- questions/fizik-kaldirma-aile104.js (iskelet) ---
+  "yazili-kaldirma-sac-tekne": 9,  // FİZ.9.3.5 kaldırma kuvveti: sıvıdan yoğun malzemeden kap yüzer, topak batar (sınıf alanı 10)
+  "yazili-elektrik-etiketli-lamba-on-direnc": 10,  // FİZ.10.3.4 dirençlerin bağlanması (etiketli lambaya seri/paralel direnç)
+  "yazili-elektrik-etiketli-ampul-gercek-guc": 10,  // FİZ.10.3.4 dirençlerin bağlanması (etiketten direnç, gerçek güç)
+  "yazili-kaldirma-dipte-surukleme": 9,  // FİZ.9.3.5 kaldırma kuvveti: sıvı dibindeki cisimde tepki ve sürtünme (sınıf alanı 10)
+  "yazili-elektrik-anahtar-iki-durum-olcer": 10,  // FİZ.10.3.4 dirençlerin bağlanması (anahtar açık/kapalı eşdeğer direnç)
+  "yazili-kaldirma-dalma-yukselme": 9,  // FİZ.9.3.5 kaldırma kuvveti + FİZ.10.1.2 sabit ivmeli hareket: sıvıya giren/sıvıda bırakılan cisim (sınıf alanı 10)
+  // --- questions/fizik-elektrostatik-aile104.js (iskelet) ---
+  "yazili-elektrostatik-elektroskop-dokunma-yuk-korunumu": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-kaldirma-samandirali-tipa": 9,  // FİZ.9.3.6 basınç kuvveti + FİZ.9.3.5 kaldırma kuvveti (sınıf alanı 10)
+  "yazili-elektrostatik-yuzey-yuk-yogunlugu-karsilastirma": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-elektrostatik-ici-bos-kure-iki-islem": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-elektrostatik-anahtarli-ardisik-paylasim": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-manyetizma-devre-akim-alan": 11,  // FİZ.11.2.5–11.2.8 devreden akım (Ohm), akımın manyetik alanı / kuvveti (sınıf alanı 10)
+  // --- questions/fizik-optik-aile47.js (iskelet) ---
+  "yazili-optik-mercek-goruntu-konum-boy": 11,  // FİZ.11.3.10 merceklerde görüntünün yeri ve boyu (sınıf alanı 10)
+  "yazili-optik-aydinlanma-isik-siddeti": 11,  // FİZ.11.3.1 ışık şiddeti, ışık akısı, aydınlanma (sınıf alanı 10)
+  // --- questions/fizik-elektrikalan-aile47.js (iskelet) ---
+  "yazili-elektrikalan-sifir-alan-noktasi": 11,  // FİZ.11.2.2 elektrik alanın matematiksel modeli, bileşke alanın sıfır olduğu nokta
+  "yazili-elektrikalan-levha-yuklu-cisim-denge": 11,  // FİZ.11.2.2
+  "yazili-manyetizma-indukleme-aki": 11,  // FİZ.11.2.11
+  "yazili-manyetizma-kayan-cubuk": 11,  // FİZ.11.2.11
+  // --- questions/fizik-vektor-aile47.js (iskelet) ---
+  "yazili-vektor-hiz-degisimi-ivme": 9,  // FİZ.9.2.4 vektörlerin toplanması (hız farkı)
+  "yazili-vektor-cok-adimli-yer-degistirme": 9,  // FİZ.9.2.4 vektörlerin toplanması (yer değiştirme)
+  "yazili-isi-hal-degisimi-denge-iki-adim": 9,  // FİZ.9.4.3 hâl değişimi + FİZ.9.4.4 ısıl denge
+  // --- questions/fizik-kuvvet-aile48.js (iskelet) ---
+  "yazili-kuvvet-iki-deneme-kutle-karsi-kuvvet": 11,  // FİZ.11.1.4 Newton yasaları: iki denemeden kütle ve sabit karşı kuvvet (açık uçlu)
+  "yazili-kuvvet-hiz-degisimi-ivme-gereken-kuvvet": 11,  // FİZ.11.1.4–5 Newton yasaları: hız değişiminden ivme, serbest cisim diyagramından kuvvet (açık uçlu)
+  // --- questions/fizik-madde-aile48.js (iskelet) ---
+  "yazili-madde-sabit-kutle-hacim-degisimi-ozkutle": 0,  // kütle sabitken hacim değişimi ve özkütle (açık uçlu): Maarif fizik programında yok (TYT)
+  "yazili-madde-karisim-bilesen-kutlesi-iki-adim": 0,  // hacim ölçümü + iki bileşenli karışımda bileşen kütlesi (açık uçlu): Maarif fizik programında yok (TYT)
+  // --- questions/fizik-vektor-aile48.js (iskelet) ---
+  "yazili-vektor-ayni-dogrultu-gidis-donus-hizlar": 9,  // FİZ.9.2.3 aynı doğrultudaki vektörler: gidiş–dönüş sürelerinden cismin ve ortamın hızı (açık uçlu)
+  "yazili-vektor-hiz-degisimi-bilesen-ortalama-ivme": 9,  // FİZ.9.2.4 vektörlerin bileşenleri: hız değişimi vektörü bileşenlerle + ortalama ivme (açık uçlu)
+  // --- questions/fizik-basinc-aile48.js (iskelet) ---
+  "yazili-basinc-olculen-basinctan-derinlik-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve basınç kuvveti: ölçülen basınçtan derinlik, yatay yüzeye kuvvet (açık uçlu)
+  "yazili-basinc-katmanli-iki-nokta-basinc-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç: üst üste sıvı/gaz/piston katmanlarıyla iki noktada basınç ve basınç kuvveti (açık uçlu)
+  // --- questions/fizik-elektrostatik-aile100.js (iskelet) ---
+  "fiz10-elektrostatik-farkli-yaricap-kolay": 0,  // elektriklenme Maarif programında yok (TYT); FİZ.11.2.1 öncesi
+  // --- questions/fizik-vektor-aile100.js (iskelet) ---
+  "fiz9-vektor-dik-denge-kolay": 9,  // FİZ.9.2.4 uç uca ekleme / bileşke; denge: bileşke sıfır
+  // --- questions/fizik-enerji-aile100.js (iskelet) ---
+  "fiz9-enerji-donusum-yukseklik-kolay": 10,  // FİZ.10.2.3 enerji biçimleri ve dönüşümü (E = m·g·h)
+  // --- questions/fizik-dalga-aile100.js (iskelet) ---
+  "fiz10-dalga-frekans-degisimi-zor": 10,  // FİZ.10.4.2 dalga kavramları (v = λ·f), FİZ.10.4.4 sürat ortama bağlı
+  // --- questions/fizik-isi-aile100.js (iskelet) ---
+  "fiz9-isi-ardisik-denge-zor": 9,  // FİZ.9.4.2 ısı sığası, öz ısı; FİZ.9.4.4 ısıl denge (art arda iki denge)
+  // --- questions/fizik-bilim-aile100.js (iskelet) ---
+  "fiz9-bilim-dolayli-olcum-zor": 9,  // FİZ.9.2.1 ölçme, birimler ve dönüşümleri (çoklu ölçümle küçük nicelik)
   // --- aile45 ---
   // --- questions/fizik-vektor-aile45.js ---
   "fiz11-vektor-bileske-aralik-orta": 9,  // FİZ.9.2.4 bileşke vektörün alabileceği değerler (aile-45)
@@ -1398,4 +1465,139 @@ QB.curriculum({
   "fiz10-manyetizma-yayli-cubuk-zor": 11,  // FİZ.11.2.8 akımlı tele etkiyen kuvvet, yay dengesi (sınıf alanı 10 = TYT bankası)
   // --- questions/fizik-elektrik-aile101.js (iskelet) ---
   "fiz10-elektrik-sigorta-cihaz-sayisi-orta": 10,  // FİZ.10.3.6 sigorta ile hattı koruma / FİZ.10.3.3–10.3.4 Ohm yasası, paralel kollar
+  // --- k11p2 (#174) ---
+  "fiz11-elektrikalan-iletken-kure-acik": 11,  // FİZ.11.2.2 elektrik alan (yüklü iletken kürenin alanı)
+  "fiz11-elektrikalan-yuklu-top-atis-acik": 11,  // FİZ.11.2.2 elektrik alan (düzgün alanda yüklü cismin hareketi)
+  "fiz11-elektrikalan-sigac-durum-acik": 0,  // sığaç Maarif 11'de yok (fiz11-sigac-enerji gibi)
+  "fiz11-elektrikalan-isin-saptirma-ekran-acik": 0,  // levhalar arasında saptırma Maarif 11'de yok (fiz11-ealan-levha-proton-sapma gibi)
+  "fiz11-manyetizma-kutle-spektrometresi-acik": 11,  // FİZ.11.2.8 manyetik alanda yüklü parçacığa etkiyen kuvvet
+  "fiz11-manyetizma-makara-aki-acik": 11,  // FİZ.11.2.6 akım makarasının alanı, FİZ.11.2.10 manyetik akı
+  // ht2 (#165)
+  "yazili-bilim-duyarlik-okuma-bagil-hata": 9,  // FİZ.9.1.4 ölçme, alet duyarlığı ve bağıl hata
+  "yazili-hareket-konum-zaman-grafik-yer-degistirme": 9,  // FİZ.9.2.6 hareketin temel kavramları (konum-zaman grafiği)
+  "yazili-hareket-hareketli-ortam-yere-gore-hiz": 9,  // FİZ.9.2.6 hareketin temel kavramları (yere göre hız)
+  "yazili-hareket-iki-arac-konum-tablosu-hiz-uzaklik": 9,  // FİZ.9.2.7 düzgün doğrusal hareket
+  "yazili-hareket-cember-yayi-yol-yer-degistirme-tur": 9,  // FİZ.9.2.6 yol, yer değiştirme, ortalama hız
+  "yazili-isi-boyca-genlesme-derz-kalan-bosluk": 0,  // genleşme Maarif programında yok (eski program 9. sınıf ısı); FİZ.9.4.2 ısı-sıcaklık ilişkisine yakın
+  "yazili-isi-hal-degisimi-isi-zaman-grafigi-erime": 9,  // FİZ.9.4.3 hâl değişimi ısısı
+  "yazili-isi-buz-su-karisim-kalan-buz": 9,  // FİZ.9.4.4 ısıl denge
+  "yazili-isi-yalitim-isitma-suresi-verim": 9,  // FİZ.9.4.5 ısı aktarım yolları ve yalıtım
+  "yazili-kaldirma-dinamometre-ozkutle-baska-sivi": 9,  // FİZ.9.3.5 kaldırma kuvveti, dinamometre ve özkütle
+  "yazili-kaldirma-areometre-batma-derinligi-ozkutle": 9,  // FİZ.9.3.5 yüzme koşulu, areometre
+  "yazili-kaldirma-sal-en-fazla-yuk-kisi": 9,  // FİZ.9.3.6 yüzme koşulu, en fazla yük
+  // --- aile46-12 (#154) ---
+  "fiz12-atom-rutherford-yaklasma-acik": 0,  // Rutherford saçılması Maarif'te yok (AYT)
+  "fiz12-bhh-u-tup-sivi-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-cembersel-santrifuj-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-dalga-young-sivi-icinde-acik": 12,  // FİZ.12.3.3
+  "fiz12-kutlecekim-gun-uzunlugu-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-momentum-top-yer-sekme-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi
+  "fiz12-modern-fotoelektron-hiz-acik": 12,  // FİZ.12.4.2
+  "fiz12-modern-fotoelektrik-sensor-acik": 12,  // FİZ.12.4.3 fotoelektrik etkinin uygulamaları
+  "fiz12-tork-el-arabasi-acik": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
+  "fiz12-tork-donme-kinetik-acik": 12,  // FİZ.12.1.5 eylemsizlik momenti
+  // --- aile45-12 (#144) ---
+  "fiz12-bhh-iki-yay-periyot-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-modern-esik-frekans-grafik-kolay": 12,  // FİZ.12.4.2
+  "fiz12-modern-fotoelektron-elektrik-alan-zor": 12,  // FİZ.12.4.2
+  "fiz12-tork-asili-tabela-orta": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
+  "fiz12-cembersel-donme-dolap-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-donen-platform-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-kutlecekim-uydu-enerji-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-denge-noktasi-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-momentum-iki-boyut-carpisma-acik": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-kum-arabasi-acik": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-atom-iyonlasma-enerji-acik": 12,  // FİZ.12.4.7 Bohr atom modeli
+  "fiz12-bhh-sarkac-gezegen-acik": 0,  // BHH Maarif'te yok (AYT)
+  // --- aile44-12 (#111) ---
+  "fiz12-atom-spektral-cizgi-sayisi-kolay": 12,  // FİZ.12.4.7 Bohr atom modeli (enerji düzeyleri, yayınma)
+  "fiz12-atom-alfa-bozunma-enerji-orta": 12,  // FİZ.12.4.8 Nükleer enerji / tepkimeler (+ FİZ.12.1.4 momentum korunumu)
+  "fiz12-atom-foton-geri-tepme-zor": 12,  // FİZ.12.4.7 Bohr atom modeli (+ FİZ.12.1.4 momentum korunumu)
+  "fiz12-dalga-young-sacak-arasi-kolay": 12,  // FİZ.12.3.3
+  "fiz12-dalga-iki-anten-girisim-orta": 12,  // FİZ.12.3.7 elektromanyetik dalgalar (+ FİZ.12.3.2 girişim)
+  "fiz12-dalga-young-eksik-sacak-zor": 12,  // FİZ.12.3.3 (+ FİZ.12.3.4 ışıkta kırınım)
+  "fiz12-momentum-ortalama-kuvvet-kolay": 12,  // FİZ.12.1.3
+  "fiz12-momentum-kinetik-kayip-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-hareketli-rampa-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-kutlecekim-kuvvet-oran-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-kepler-periyot-orta": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-bhh-sarkac-uzunluk-olcum-kolay": 0,  // BHH Maarif'te yok (AYT)
+  // --- aile43-12 (#95) ---
+  "fiz12-cembersel-yatay-ip-gerilme-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-duz-viraj-surtunme-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-rotor-duvar-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-delikten-asili-kutle-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-enerji-dusey-cember-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-ip-kopma-atis-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-tork-kapi-kolu-kolay": 12,  // FİZ.12.1.1 tork
+  "fiz12-tork-tahterevalli-denge-kolay": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
+  "fiz12-tork-yuvarlanan-cisim-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ enerji korunumu)
+  "fiz12-tork-agir-makara-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  "fiz12-kutlecekim-ikili-yildiz-zor": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-uydu-gezegen-yogunluk-zor": 0,  // kütle çekim Maarif programında yok (AYT)
+  // --- aile42-12 (#90) ---
+  "fiz12-bhh-salinim-sayma-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-genlik-yol-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-dalga-renk-filtre-kolay": 12,  // FİZ.12.3.6 ışık ve renk (renk filtresi, renkli ışıkta cisim rengi)
+  "fiz12-dalga-kirinim-belirginlik-kolay": 12,  // FİZ.12.3.1 su dalgalarında kırınım (yarık genişliği ile dalga boyu)
+  "fiz12-dalga-young-ortam-zor": 12,  // FİZ.12.3.3 ışıkta girişim (Young deneyi, düzenek suya alınınca)
+  "fiz12-dalga-ses-girisim-hoparlor-zor": 12,  // FİZ.12.3.2 dalgalarda girişim (iki hoparlör, yol farkı)
+  "fiz12-dalga-cd-kirinim-acik": 12,  // FİZ.12.3.4 ışıkta kırınım (CD/DVD kırınım ağı gibi)
+  "fiz12-dalga-gps-sinyal-acik": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (GPS sinyali, c·Δt)
+  "fiz12-modern-esik-dalgaboyu-kolay": 12,  // FİZ.12.4.2 fotoelektrik olay (eşik dalga boyu)
+  "fiz12-modern-foton-enerji-renk-kolay": 12,  // FİZ.12.4.2 foton enerjisi (E = hc/λ, renkler)
+  "fiz12-momentum-toplam-vektor-kolay": 12,  // FİZ.12.1.3 momentum vektörel büyüklük (toplam momentum)
+  "fiz12-momentum-yuk-dusme-vagon-kolay": 12,  // FİZ.12.1.4 momentumun korunumu (yük düşen araba)
+  // --- aile41-12 (#83) ---
+  "fiz12-atom-spektrum-seri-acik": 12,  // FİZ.12.4.7 modern atom teorisi (spektrum serileri, çizgi sayısı)
+  "fiz12-atom-gunes-kutle-kaybi-acik": 12,  // FİZ.12.4.8 nükleer enerji (E = mc², Güneş'in kütle kaybı)
+  "fiz12-bhh-tunel-dunya-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-kutle-olcer-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-modern-gunes-yelkeni-acik": 0,  // foton momentumu Maarif'te yok (AYT)
+  "fiz12-modern-gece-gorus-acik": 12,  // FİZ.12.4.3 fotoelektrik etkinin uygulamaları (foto-çoğaltıcı)
+  "fiz12-tork-cubuk-destek-orta": 12,  // FİZ.12.1.2 denge (iki destekli kiriş)
+  "fiz12-tork-anahtar-uzatma-orta": 12,  // FİZ.12.1.1 tork (anahtar ve uzatma borusu)
+  "fiz12-momentum-mermi-blok-yay-zor": 12,  // FİZ.12.1.4 momentumun korunumu (+ yay enerjisi)
+  "fiz12-momentum-bilardo-dik-zor": 12,  // FİZ.12.1.4 momentumun korunumu (iki boyutta esnek çarpışma)
+  "fiz12-tork-merdiven-duvar-acik": 12,  // FİZ.12.1.2 denge (duvara dayalı merdiven)
+  "fiz12-tork-vinc-kol-acik": 12,  // FİZ.12.1.2 denge (vinç kolu ve karşı ağırlık)
+  // --- aile40-12 (#79) ---
+  "fiz12-atom-spektrum-absorpsiyon-orta": 12,  // FİZ.12.4.7 modern atom teorisi (soğurma, enerji düzeyleri)
+  "fiz12-atom-kaskad-foton-orta": 12,  // FİZ.12.4.7 modern atom teorisi (basamaklı geçiş, foton enerjileri)
+  "fiz12-atom-baglanma-enerjisi-orta": 12,  // FİZ.12.4.8 nükleer enerji (bağlanma enerjisi)
+  "fiz12-bhh-yay-enerji-hiz-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-yuzen-blok-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-temas-kaybi-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-cembersel-konik-sarkac-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvet)
+  "fiz12-cembersel-viraj-egim-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (eğimli viraj)
+  "fiz12-kutlecekim-kacis-enerji-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-kara-delik-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-momentum-roket-itki-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi (roket itkisi)
+  "fiz12-momentum-patlama-atis-acik": 12,  // FİZ.12.1.4 momentumun korunumu (havada parçalanma)
+  // --- aile34 (#50) ---
+  "fiz12-momentum-itme-kolay": 12,  // FİZ.12.1.3 itme ve momentum değişimi
+  "fiz12-momentum-eylemsizlik-momenti-kolay": 12,  // FİZ.12.1.5 eylemsizlik momenti
+  "fiz12-momentum-acisal-korunum-kolay": 12,  // FİZ.12.1.6 açısal momentumun korunumu
+  "fiz12-cembersel-kasnak-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri
+  "fiz12-cembersel-dusey-tepe-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
+  "fiz12-cembersel-platform-kayma-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
+  "fiz12-cembersel-kasnak-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri
+  "fiz12-cembersel-dusey-tepe-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
+  "fiz12-cembersel-platform-kayma-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
+  "fiz12-dalga-kirinim-agi-zor": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
+  "fiz12-dalga-cift-kaynak-cizgi-zor": 12,  // FİZ.12.3.2 dairesel su dalgalarında girişim
+  "fiz12-dalga-tek-yarik-aci-zor": 12,  // FİZ.12.3.4 ışıkta kırınım (tek yarık)
+  // --- aile35 (#51) ---
+  "fiz12-cembersel-ucak-donus-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvet)
+  "fiz12-cembersel-bisiklet-tekerlek-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri
+  "fiz12-kc-ikili-yildiz-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kc-uydu-gezegen-kutle-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-momentum-balistik-sarkac-acik": 12,  // FİZ.12.1.4 momentumun korunumu
+  "fiz12-momentum-carpisma-suresi-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi
+  "fiz12-tork-tahterevalli-kolay": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
+  "fiz12-tork-levye-kolay": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
+  "fiz12-tork-net-tork-kolay": 12,  // FİZ.12.1.1 tork
+  "fiz12-tork-kutleli-makara-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  "fiz12-tork-yuvarlanma-egik-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti
+  "fiz12-tork-fren-disk-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
 });

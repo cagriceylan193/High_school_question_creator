@@ -401,6 +401,7 @@
 
 
   // İnce mercek şekli: o = {f (işaretli), u, ho, nesne, goruntu, perde, dim: {u,v}, u2 (ikinci konum, yalnız cisim+görüntü), unit}
+  //   o.bos: yalnız cisim + mercek (+ odaklar); o.fYok (bos ile): odak noktaları çizilmez (odak uzaklığı sorulan kurgu)
   function mercekSekli(o) {
     const f = this;
     const s = f.svg(340, 250), Ay = 118, F = o.f, u = o.u, v = 1 / (1 / F - 1 / u), real = v > 0, conv = F > 0;
@@ -416,7 +417,7 @@
     s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(Math.min(Math.max(xo, 56), 290), Ay + 30, o.nesne, { size: 11, cls: "mut", halo: true }));
     if (o.bos) {
       if (o.fEt) s.add(f.text(12, 16, o.fEt, { a: "start", cls: "mut" }));
-      for (const sx of [-1, 1]) s.add(f.circle(Vx + sx * Math.abs(F) * k, Ay, 2.5, "dot"), f.text(Vx + sx * Math.abs(F) * k, Ay + 14, sx < 0 ? "F" : "F′", { cls: "b", halo: true }));
+      if (!o.fYok) for (const sx of [-1, 1]) s.add(f.circle(Vx + sx * Math.abs(F) * k, Ay, 2.5, "dot"), f.text(Vx + sx * Math.abs(F) * k, Ay + 14, sx < 0 ? "F" : "F′", { cls: "b", halo: true }));
       s.add(f.dimH(xo, Vx, 186, o.du || ("d₀ = " + u + " cm"), true));
       return s;
     }
@@ -954,6 +955,21 @@
     }
     return g + (o.et ? text(x, y - 20, o.et, { cls: "b" }) : "");
   }
+  // iciBosKure(cx, cy, R, işaret, o): ağzı üstte açık, içi boş iletken küre (kesit; iki yay = duvar); yük yalnız dış yüzeyde.
+  //   işaret: "+", "−", sayı ya da "" (nötr). o: {agiz = 28 (açıklığın yarı açısı °), duvar = 5 (px), n = 8 (işaret sayısı), et (sağ üstte ad), ayak (yalıtkan ayak boyu px)}
+  function iciBosKure(cx, cy, R, q, o = {}) {
+    const ag = ((o.agiz || 28) * Math.PI) / 180, dw = o.duvar || 5, Ri = R - dw;
+    const P = (rad, t) => `${r(cx + rad * Math.cos(t))},${r(cy - rad * Math.sin(t))}`;
+    const t1 = Math.PI / 2 + ag, t2 = Math.PI / 2 - ag;
+    let g = o.ayak ? line(cx, cy + R, cx, cy + R + o.ayak, "ln thick") + line(cx - 14, cy + R + o.ayak, cx + 14, cy + R + o.ayak) : "";
+    g += path(`M${P(R, t1)} A${R},${R} 0 1 0 ${P(R, t2)} L${P(Ri, t2)} A${Ri},${Ri} 0 1 1 ${P(Ri, t1)} Z`, "obj");
+    const n = o.n || 8, s = isr(q), sz = 11;
+    if (s) for (let i = 0; i < n; i++) {
+      const t = t1 + ((2 * Math.PI - 2 * ag) * (i + 0.5)) / n;
+      g += text(cx + (R + 8) * Math.cos(t), cy - (R + 8) * Math.sin(t), s, { size: sz });
+    }
+    return g + (o.et ? text(cx + R * 0.8, cy - R * 0.8 - 6, o.et, { cls: "b", a: "start" }) : "");
+  }
 
   // --- Elektrik devresi (ek) -------------------------------------------------
   // Var olanlar: pil = battery, direnç = resistor, anahtar = switchOpen/switchClosed, ampul, ampermetre, voltmetre, kondansator.
@@ -1181,7 +1197,7 @@
     olcekIzgara, askiIpi, makara, yayCiz, duvar, tavan, yatayYay, duseyYay, sarkac, salincak, salinimGrafik,
     gezegen, uydu, yorunge, yorungeOdak, uzaklik, yuzeyYukseklik, kuvvetCifti,
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
-    yuk, yukluKure, yukluCubuk, elektroskop, diyot, reosta, devreTel, miknatis, dikTel, akimTeli, bobin, pusula, alanDik,
+    yuk, yukluKure, yukluCubuk, elektroskop, iciBosKure, diyot, reosta, devreTel, miknatis, dikTel, akimTeli, bobin, pusula, alanDik,
     vektorOk, vektorIzgara, egikDuzlem, egikNokta, enerjiDuzeyleri, fotoelektrik, atomModeli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
     simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, ampul, kondansator, olcuAleti, ampermetre, voltmetre, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, balik, yumurta, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
