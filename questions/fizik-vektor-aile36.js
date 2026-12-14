@@ -204,7 +204,7 @@
     s.add(f.circle(cx, cy, R, "ghost"));
     if (o.dekor === "saat") for (let i = 0; i < 12; i++) { const a = i * 30 * D2R; s.add(f.line(cx + (R - 6) * Math.cos(a), cy - (R - 6) * Math.sin(a), cx + R * Math.cos(a), cy - R * Math.sin(a), "thin")); }
     if (o.dekor === "pist") s.add(f.rect(cx - R - 14, cy - R - 14, 2 * R + 28, 2 * R + 28, "thin", 40));
-    if (o.dekor === "dolap") s.add(f.line(cx, cy, cx - 24, cy + R + 28, "thin"), f.line(cx, cy, cx + 24, cy + R + 28, "thin"), f.ground(cx - 50, cx + 50, cy + R + 28));
+    if (o.dekor === "dolap") s.add(f.line(cx, cy, cx - 24, cy + R + 22, "thin"), f.line(cx, cy, cx + 24, cy + R + 22, "thin"), f.ground(cx - 50, cx + 50, cy + R + 22));
     if (o.dekor === "pervane") for (const a of [0, 120, 240]) s.add(f.line(cx, cy, cx + 14 * Math.cos(a * D2R), cy - 14 * Math.sin(a * D2R), "ln thick"));
     // yay (yalnız yürünen kısım): büyük yay bayrağı ph > 180 için
     const n = Math.max(2, Math.round(ph / (6 * D2R))), pts = [];
