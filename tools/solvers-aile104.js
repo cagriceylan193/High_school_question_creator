@@ -56,7 +56,22 @@ S["yazili-elektrik-etiketli-lamba-on-direnc"] = { parts: {
   2: (s) => lamba(s).PR,
 } };
 
-S["yazili-elektrik-etiketli-ampul-gercek-guc"] = {
+// ---- 10 elektrik: etiketli ampullerin gerçek gücü (direnç → akım/gerilim → güç) ----
+const gercek = (s) => {
+  const RK = s.V0 ** 2 / s.PK, RL = s.VL ** 2 / s.PL;
+  let VK;
+  if (s.kurgu === 2) VK = s.E;
+  else if (s.kurgu === 4) { const G = 1 / RK + 1 / RL; VK = s.E / (1 + s.R0 * G); }
+  else if (s.kurgu === 5) VK = s.E * RK / (RK + RL / 2);
+  else VK = s.E * RK / (RK + RL);
+  return { RK, PK: VK * VK / RK };
+};
+S["yazili-elektrik-etiketli-ampul-gercek-guc"] = { parts: {
+  0: (s) => gercek(s).RK,
+  1: (s) => gercek(s).PK,
+} };
+
+S["yazili-kaldirma-dipte-surukleme"] = {
   parts: {
     0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
     1: (s) => NaN, // TODO: 2. madde

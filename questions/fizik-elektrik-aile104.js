@@ -4,6 +4,7 @@
 // çözümlerle (tools/solvers-aile104.js) yeniden hesaplar.
 //   olcer-bilinmeyen-direnc : ölçü aleti okumalarından bilinmeyen direnç, eşdeğer direnç ve güç (ters soru, orta)
 //   etiketli-lamba-on-direnc: etiket değerlerinden normal yanma akımı, gereken seri/paralel R ve R’nin gücü (orta)
+//   etiketli-ampul-gercek-guc: etiketten direnç, etiket dışı devrede gerçek güç ve parlaklık karşılaştırması (zor)
 (function () {
   "use strict";
   const { X, FC, L3 } = QB.ORTAK;
@@ -244,6 +245,126 @@
           text: X((w) => w("Bir sahne dekorunda etiketi \"6 V, {P1} W\" olan K lambası, etiketleri \"6 V, {P2} W\" olan ve birbirine paralel bağlı özdeş L ve M lambalarıyla seri bağlanmıştır. Bu düzenek, bir R direnciyle seri olarak iç direnci önemsenmeyen ε = {E} V'luk bir üretece bağlanıyor.",
             "In a stage set, lamp K labelled \"6 V, {P1} W\" is connected in series with identical lamps L and M labelled \"6 V, {P2} W\", which are connected in parallel with each other. This arrangement is connected in series with a resistor R to a source of emf ε = {E} V with negligible internal resistance.",
             "In einer Bühnendekoration ist Lampe K mit dem Etikett \"6 V, {P1} W\" in Reihe mit den untereinander parallel geschalteten identischen Lampen L und M mit dem Etikett \"6 V, {P2} W\" geschaltet. Diese Anordnung wird zusammen mit einem Widerstand R in Reihe an eine Quelle mit ε = {E} V (Innenwiderstand vernachlässigbar) angeschlossen.")),
+        },
+      ],
+    });
+  }
+
+  // ======================= etiketli-ampul-gercek-guc =======================
+  // İki adım: (1) etiketten ampul direnci R = V² / P; (2) etiket değerinde çalışmayan devrede gerçek güç ve parlaklık karşılaştırması.
+  {
+    const et = (f, ad, V, P) => (ad ? ad + ": " : "") + f.$(V) + " V, " + f.$(P) + " W";
+    const kaynak = (f, x, y, V, ac) => ac ? f.olcuAleti(x, y, "~", { r: 13 }) + f.text(x, y + 26, f.$(V) + " V") : f.battery(x - 30, y, x + 30, y, "ε = " + f.$(V) + " V");
+    function gucFig(f, v, k) {
+      const s = f.svg(340, 206), T = 74, B = 174;
+      if (k === 1 || k === 3) { // K ve L seri
+        const ac = k === 1;
+        s.add(f.devreTel([[ac ? 157 : 140, B], [40, B], [40, T], [97, T]]), f.line(123, T, 217, T), f.devreTel([[243, T], [300, T], [300, B], [ac ? 183 : 200, B]]), kaynak(f, 170, B, "E", ac),
+          f.ampul(110, T, 13), f.ampul(230, T, 13), f.text(110, T - 28, "K", { halo: true }), f.text(230, T - 28, "L", { halo: true }),
+          f.text(110, T + 28, et(f, "", "V0", "PK"), { halo: true }), f.text(230, T + 28, et(f, "", "VL", "PL"), { halo: true }));
+      } else if (k === 2) { // K ∥ L, 110 V
+        s.add(f.devreTel([[77, B], [40, B], [40, T], [290, T], [290, B], [103, B]]), kaynak(f, 90, B, "E", true), f.dot(190, T), f.dot(190, B),
+          f.line(190, T, 190, 111), f.line(190, 137, 190, B), f.ampul(190, 124, 13), f.line(290, 111, 290, 137), f.ampul(290, 124, 13),
+          f.text(174, 124, "K", { a: "end", halo: true }), f.text(274, 124, "L", { a: "end", halo: true }),
+          f.text(140, T - 24, et(f, "K", "V0", "PK"), { halo: true }), f.text(262, T - 24, et(f, "L", "VL", "PL"), { halo: true }));
+      } else if (k === 4) { // R0 seri + (K ∥ L)
+        s.add(f.devreTel([[80, B], [40, B], [40, T], [300, T], [300, B], [140, B]]), kaynak(f, 110, B, "E", false), f.dot(200, T), f.dot(200, B),
+          f.resistor(65, T, 145, T), f.text(105, T - 22, "R_0 = " + f.$("R0") + " Ω", { halo: true }),
+          f.line(200, T, 200, 111), f.line(200, 137, 200, B), f.ampul(200, 124, 13), f.line(300, 111, 300, 137), f.ampul(300, 124, 13),
+          f.text(180, 112, "K", { a: "end", halo: true }), f.text(180, 136, et(f, "", "V0", "PK"), { a: "end", halo: true }),
+          f.text(280, 112, "L", { a: "end", halo: true }), f.text(280, 136, et(f, "", "VL", "PL"), { a: "end", halo: true }));
+      } else { // K seri + (L ∥ M) özdeş, 220 V
+        s.add(f.devreTel([[157, B], [40, B], [40, T], [97, T]]), f.devreTel([[123, T], [300, T], [300, B], [183, B]]), kaynak(f, 170, B, "E", true), f.dot(220, T), f.dot(220, B),
+          f.ampul(110, T, 13), f.text(110, T - 28, "K", { halo: true }), f.text(110, T + 28, et(f, "", "V0", "PK"), { halo: true }),
+          f.line(220, T, 220, 111), f.line(220, 137, 220, B), f.ampul(220, 124, 13), f.line(300, 111, 300, 137), f.ampul(300, 124, 13),
+          f.text(204, 124, "L", { a: "end", halo: true }), f.text(284, 124, "M", { a: "end", halo: true }),
+          f.text(250, T - 24, FC(f, "L ve M: ", "L and M: ", "L und M: ") + et(f, "", "VL", "PL"), { halo: true }));
+      }
+      return s;
+    }
+    const PAR = [L3("K daha parlak yanar.", "K glows more brightly.", "K leuchtet heller."), L3("L daha parlak yanar.", "L glows more brightly.", "L leuchtet heller."), L3("K ve L eşit parlaklıkta yanar.", "K and L glow equally brightly.", "K und L leuchten gleich hell.")];
+    const parIf = "if(abs(PKa - PLa) < 0.001, 3, if(PKa > PLa, 1, 2))";
+    QB.add({
+      id: "yazili-elektrik-etiketli-ampul-gercek-guc", subject: "fizik", topic: "elektrik", grade: 10, level: 3,
+      aile: "elektrik-etiketli-ampul-gercek-guc", type: "yazili", outcome: "FİZ.10.3.4",
+      parts: [
+        { kind: "number", points: 2, unit: U("Ω"), answer: "RK", decimals: 2,
+          partial: [{ points: 1, text: L3("Etiketteki gerilim ve güçten P = V² / R bağıntısını yazar.", "Writes P = V² / R from the voltage and power on the label.", "Schreibt P = U² / R aus Spannung und Leistung auf dem Etikett.") }],
+          text: L3("1. adım: K ampulünün direnci kaç Ω'dur? (Ampullerin dirençleri sıcaklıkla değişmez kabul edilir.)", "Step 1: What is the resistance of lamp K, in Ω? (The lamp resistances are taken as constant.)", "Schritt 1: Wie groß ist der Widerstand der Lampe K, in Ω? (Die Lampenwiderstände gelten als konstant.)"),
+          solution: L3("Etiket değerlerinden R<sub>K</sub> = V² / P = {V0}² / {PK} = {=RK:2} Ω.", "From the label values R<sub>K</sub> = V² / P = {V0}² / {PK} = {=RK:2} Ω.", "Aus den Etikettwerten R<sub>K</sub> = U² / P = {V0}² / {PK} = {=RK:2} Ω.") },
+        { kind: "number", points: 3, unit: U("W"), answer: "PKa", decimals: 2,
+          partial: [{ points: 1, text: L3("L'nin direncini bulup devrenin akımını ya da K'nin gerilimini hesaplar.", "Finds the resistance of L and calculates the circuit current or the voltage across K.", "Bestimmt den Widerstand von L und berechnet den Strom oder die Spannung an K.") }, { points: 1, text: L3("K'nin gerçek gücünü P = I² · R ya da P = V² / R ile hesaplar.", "Calculates the actual power of K with P = I² · R or P = V² / R.", "Berechnet die tatsächliche Leistung von K mit P = I² · R oder P = U² / R.") }],
+          text: L3("2. adım: K ampulünün bu devrede harcadığı gerçek güç kaç W'tır?", "Step 2: What is the actual power of lamp K in this circuit, in W?", "Schritt 2: Wie groß ist die tatsächliche Leistung der Lampe K in dieser Schaltung, in W?"),
+          solution: K5(["R<sub>L</sub> = {VL}² / {PL} = {=RL:2} Ω. Seri: I = {E} / ({=RK:2} + {=RL:2}) = {=E/(RK+RL):4} A. P<sub>K</sub> = I² · R<sub>K</sub> = {=PKa:2} W.",
+            "Paralel kollar {E} V alır: P<sub>K</sub> = V² / R<sub>K</sub> = {E}² / {=RK:2} = {=PKa:2} W (etiket gücünün dörtte biri).",
+            "R<sub>L</sub> = {VL}² / {PL} = {=RL:2} Ω. Seri: I = {E} / ({=RK:2} + {=RL:2}) = {=E/(RK+RL):4} A. P<sub>K</sub> = I² · R<sub>K</sub> = {=PKa:2} W.",
+            "R<sub>L</sub> = {VL}² / {PL} = {=RL:2} Ω; K ∥ L: R<sub>p</sub> = {=RK*RL/(RK+RL):3} Ω. I = {E} / ({R0} + {=RK*RL/(RK+RL):3}) = {=E/(R0+RK*RL/(RK+RL)):4} A; V<sub>p</sub> = I · R<sub>p</sub> = {=Vp:3} V. P<sub>K</sub> = V<sub>p</sub>² / R<sub>K</sub> = {=PKa:2} W.",
+            "R<sub>L</sub> = R<sub>M</sub> = {VL}² / {PL} = {=RL:2} Ω; L ∥ M: {=RL/2:2} Ω. I = {E} / ({=RK:2} + {=RL/2:2}) = {=E/(RK+RL/2):4} A. K ana koldadır: P<sub>K</sub> = I² · R<sub>K</sub> = {=PKa:2} W."],
+          ["R<sub>L</sub> = {VL}² / {PL} = {=RL:2} Ω. Series: I = {E} / ({=RK:2} + {=RL:2}) = {=E/(RK+RL):4} A. P<sub>K</sub> = I² · R<sub>K</sub> = {=PKa:2} W.",
+            "The parallel branches get {E} V: P<sub>K</sub> = V² / R<sub>K</sub> = {E}² / {=RK:2} = {=PKa:2} W (a quarter of the label power).",
+            "R<sub>L</sub> = {VL}² / {PL} = {=RL:2} Ω. Series: I = {E} / ({=RK:2} + {=RL:2}) = {=E/(RK+RL):4} A. P<sub>K</sub> = I² · R<sub>K</sub> = {=PKa:2} W.",
+            "R<sub>L</sub> = {VL}² / {PL} = {=RL:2} Ω; K ∥ L: R<sub>p</sub> = {=RK*RL/(RK+RL):3} Ω. I = {E} / ({R0} + {=RK*RL/(RK+RL):3}) = {=E/(R0+RK*RL/(RK+RL)):4} A; V<sub>p</sub> = I · R<sub>p</sub> = {=Vp:3} V. P<sub>K</sub> = V<sub>p</sub>² / R<sub>K</sub> = {=PKa:2} W.",
+            "R<sub>L</sub> = R<sub>M</sub> = {VL}² / {PL} = {=RL:2} Ω; L ∥ M: {=RL/2:2} Ω. I = {E} / ({=RK:2} + {=RL/2:2}) = {=E/(RK+RL/2):4} A. K is in the main line: P<sub>K</sub> = I² · R<sub>K</sub> = {=PKa:2} W."],
+          ["R<sub>L</sub> = {VL}² / {PL} = {=RL:2} Ω. Reihe: I = {E} / ({=RK:2} + {=RL:2}) = {=E/(RK+RL):4} A. P<sub>K</sub> = I² · R<sub>K</sub> = {=PKa:2} W.",
+            "Die Parallelzweige erhalten {E} V: P<sub>K</sub> = U² / R<sub>K</sub> = {E}² / {=RK:2} = {=PKa:2} W (ein Viertel der Etikettleistung).",
+            "R<sub>L</sub> = {VL}² / {PL} = {=RL:2} Ω. Reihe: I = {E} / ({=RK:2} + {=RL:2}) = {=E/(RK+RL):4} A. P<sub>K</sub> = I² · R<sub>K</sub> = {=PKa:2} W.",
+            "R<sub>L</sub> = {VL}² / {PL} = {=RL:2} Ω; K ∥ L: R<sub>p</sub> = {=RK*RL/(RK+RL):3} Ω. I = {E} / ({R0} + {=RK*RL/(RK+RL):3}) = {=E/(R0+RK*RL/(RK+RL)):4} A; U<sub>p</sub> = I · R<sub>p</sub> = {=Vp:3} V. P<sub>K</sub> = U<sub>p</sub>² / R<sub>K</sub> = {=PKa:2} W.",
+            "R<sub>L</sub> = R<sub>M</sub> = {VL}² / {PL} = {=RL:2} Ω; L ∥ M: {=RL/2:2} Ω. I = {E} / ({=RK:2} + {=RL/2:2}) = {=E/(RK+RL/2):4} A. K liegt in der Hauptleitung: P<sub>K</sub> = I² · R<sub>K</sub> = {=PKa:2} W."]) },
+        { kind: "select", points: 1,
+          text: L3("Bu devrede K ve L ampullerinden hangisi daha parlak yanar?", "In this circuit, which of lamps K and L glows more brightly?", "Welche der Lampen K und L leuchtet in dieser Schaltung heller?"),
+          options: PAR, answer: "par",
+          solution: L3("Parlaklığı devrede harcanan güç belirler: P<sub>K</sub> = {=PKa:2} W, P<sub>L</sub> = {=PLa:2} W. {if:par == 3|Güçler eşittir.|{if:par == 1|K'nin gücü büyüktür.|L'nin gücü büyüktür.}}", "Brightness is set by the power dissipated in the circuit: P<sub>K</sub> = {=PKa:2} W, P<sub>L</sub> = {=PLa:2} W. {if:par == 3|The powers are equal.|{if:par == 1|K's power is greater.|L's power is greater.}}", "Die Helligkeit hängt von der umgesetzten Leistung ab: P<sub>K</sub> = {=PKa:2} W, P<sub>L</sub> = {=PLa:2} W. {if:par == 3|Die Leistungen sind gleich.|{if:par == 1|K's Leistung ist größer.|L's Leistung ist größer.}}") },
+        { kind: "text", points: 2,
+          text: L3("Bir ampulün parlaklığını etiketindeki güç mü, yoksa devrede harcadığı güç mü belirler? Bu devrede ampullerin etiket güçleriyle yanmamasının nedenini açıklayınız.", "Is a lamp's brightness determined by the power on its label or by the power it dissipates in the circuit? Explain why the lamps in this circuit do not glow at their label powers.", "Bestimmt die Leistung auf dem Etikett oder die in der Schaltung umgesetzte Leistung die Helligkeit einer Lampe? Erklären Sie, warum die Lampen hier nicht mit ihrer Etikettleistung leuchten."),
+          model: L3("Parlaklığı, ampulün devrede gerçekten harcadığı güç belirler. Etiket gücü yalnız etiket gerilimi uygulandığında harcanır. Bu devrede ampullerin uçlarındaki gerilim etiket geriliminden farklı olduğu (seri bağlamada gerilim paylaşılır, düşük şebeke geriliminde ya da seri direnç varken gerilim azalır) için akım ve güç etiket değerinden farklıdır; dirençler sabit kaldığından P = V² / R = I² · R ile hesaplanan güç belirleyicidir.", "Brightness is determined by the power the lamp actually dissipates in the circuit. The label power is only reached at the label voltage. Here the voltage across each lamp differs from its label voltage (in series the voltage is shared; with a lower supply voltage or a series resistor it is reduced), so current and power differ from the label; with constant resistances the power P = V² / R = I² · R decides.", "Die Helligkeit hängt von der tatsächlich umgesetzten Leistung ab. Die Etikettleistung gilt nur bei der Etikettspannung. Hier weicht die Spannung an den Lampen von der Etikettspannung ab (in Reihe teilt sich die Spannung, bei kleinerer Netzspannung oder mit Vorwiderstand sinkt sie), daher weichen Strom und Leistung vom Etikett ab; bei konstantem Widerstand entscheidet P = U² / R = I² · R."),
+          rubric: [
+            { points: 1, text: L3("Parlaklığın devrede harcanan güce bağlı olduğunu yazar.", "States that brightness depends on the power dissipated in the circuit.", "Gibt an, dass die Helligkeit von der umgesetzten Leistung abhängt.") },
+            { points: 1, text: L3("Ampul geriliminin etiket geriliminden farklı olduğunu, bu yüzden gücün de farklı olduğunu açıklar.", "Explains that the lamp voltage differs from the label voltage, so the power differs too.", "Erklärt, dass die Lampenspannung von der Etikettspannung abweicht und daher auch die Leistung.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 iki ev ampulü seri, 220 V şebeke
+          vars: { V0: 220, VL: 220, E: 220, R0: 0, PK: { values: [40, 60, 100] }, PL: { values: [25, 40, 60, 100] }, RK: "V0 * V0 / PK", RL: "VL * VL / PL", Vp: 0,
+            PKa: "E * E * RK / ((RK + RL) * (RK + RL))", PLa: "E * E * RL / ((RK + RL) * (RK + RL))", par: parIf },
+          where: ["PK != PL"],
+          figure: (v, f) => gucFig(f, v, 1),
+          text: X((w) => w("Bir öğrenci, etiketi \"220 V, {PK} W\" olan K ampulü ile etiketi \"220 V, {PL} W\" olan L ampulünü art arda (seri) bağlayıp düzeneği 220 V'luk şebeke prizine takıyor.",
+            "A student connects lamp K, labelled \"220 V, {PK} W\", and lamp L, labelled \"220 V, {PL} W\", one after the other (in series) and plugs the arrangement into a 220 V mains socket.",
+            "Eine Schülerin schaltet die Lampe K mit dem Etikett \"220 V, {PK} W\" und die Lampe L mit dem Etikett \"220 V, {PL} W\" hintereinander (in Reihe) und steckt die Anordnung in eine 220-V-Netzsteckdose.")),
+        },
+        { // k2 iki 220 V ampul paralel, 110 V şebekede
+          vars: { V0: 220, VL: 220, E: 110, R0: 0, PK: { values: [40, 60, 75, 100] }, PL: { values: [25, 40, 60, 100] }, RK: "V0 * V0 / PK", RL: "VL * VL / PL", Vp: 0,
+            PKa: "E * E / RK", PLa: "E * E / RL", par: parIf },
+          where: ["PK != PL"],
+          figure: (v, f) => gucFig(f, v, 2),
+          text: X((w) => w("Şebeke geriliminin 110 V olduğu bir ülkeye taşınan bir aile, Türkiye'den getirdiği \"220 V, {PK} W\" etiketli K ve \"220 V, {PL} W\" etiketli L abajur ampullerini oradaki prizlere ayrı ayrı (paralel) bağlıyor.",
+            "A family moving to a country with 110 V mains connects their lamp K labelled \"220 V, {PK} W\" and lamp L labelled \"220 V, {PL} W\", brought from Türkiye, separately (in parallel) to the sockets there.",
+            "Eine Familie zieht in ein Land mit 110 V Netzspannung und schließt ihre mitgebrachten Lampen K (\"220 V, {PK} W\") und L (\"220 V, {PL} W\") dort getrennt (parallel) an die Steckdosen an.")),
+        },
+        { // k3 12 V ve 6 V farklı gerilimli ampuller seri, 18 V
+          vars: { V0: 12, VL: 6, E: 18, R0: 0, PK: { values: [12, 24, 36] }, PL: { values: [3, 6, 9] }, RK: "V0 * V0 / PK", RL: "VL * VL / PL", Vp: 0,
+            PKa: "E * E * RK / ((RK + RL) * (RK + RL))", PLa: "E * E * RL / ((RK + RL) * (RK + RL))", par: parIf },
+          figure: (v, f) => gucFig(f, v, 3),
+          text: X((w) => w("Bir öğrenci, etiket gerilimleri toplamının 18 V ettiğini görünce etiketi \"12 V, {PK} W\" olan K ampulü ile etiketi \"6 V, {PL} W\" olan L ampulünü seri bağlayıp iç direnci önemsenmeyen ε = 18 V'luk bir üretece bağlıyor.",
+            "Noticing that the label voltages add up to 18 V, a student connects lamp K labelled \"12 V, {PK} W\" and lamp L labelled \"6 V, {PL} W\" in series to a source of emf ε = 18 V with negligible internal resistance.",
+            "Weil die Etikettspannungen zusammen 18 V ergeben, schaltet ein Schüler die Lampe K (\"12 V, {PK} W\") und die Lampe L (\"6 V, {PL} W\") in Reihe an eine Quelle mit ε = 18 V (Innenwiderstand vernachlässigbar).")),
+        },
+        { // k4 6 V ampuller paralel, seri R0 ile 9–12 V aküde
+          vars: { V0: 6, VL: 6, E: { values: [9, 12] }, R0: { values: [1, 2, 3] }, PK: { values: [6, 12] }, PL: { values: [3, 6, 9] }, RK: "V0 * V0 / PK", RL: "VL * VL / PL",
+            Vp: "E * (RK * RL / (RK + RL)) / (R0 + RK * RL / (RK + RL))", PKa: "Vp * Vp / RK", PLa: "Vp * Vp / RL", par: parIf },
+          where: ["PK != PL"],
+          figure: (v, f) => gucFig(f, v, 4),
+          text: X((w) => w("Bir kamp çadırının aydınlatmasında etiketi \"6 V, {PK} W\" olan K ve \"6 V, {PL} W\" olan L ampulleri birbirine paralel bağlanmış; bu ikili, R<sub>0</sub> = {R0} Ω'luk bir dirençle seri olarak iç direnci önemsenmeyen ε = {E} V'luk bir aküye bağlanmıştır.",
+            "In the lighting of a camping tent, lamp K labelled \"6 V, {PK} W\" and lamp L labelled \"6 V, {PL} W\" are connected in parallel; this pair is connected in series with an R<sub>0</sub> = {R0} Ω resistor to a battery of emf ε = {E} V with negligible internal resistance.",
+            "In der Beleuchtung eines Campingzelts sind die Lampen K (\"6 V, {PK} W\") und L (\"6 V, {PL} W\") parallel geschaltet; dieses Paar liegt in Reihe mit einem Widerstand R<sub>0</sub> = {R0} Ω an einer Batterie mit ε = {E} V (Innenwiderstand vernachlässigbar).")),
+        },
+        { // k5 K seri + özdeş (L ∥ M), 220 V
+          vars: { V0: 220, VL: 220, E: 220, R0: 0, PK: { values: [40, 60, 100] }, PL: { values: [25, 40, 60, 100] }, RK: "V0 * V0 / PK", RL: "VL * VL / PL", Vp: 0,
+            PKa: "(E / (RK + RL / 2)) * (E / (RK + RL / 2)) * RK", PLa: "(E / (RK + RL / 2)) * (E / (RK + RL / 2)) * RL / 4", par: parIf },
+          figure: (v, f) => gucFig(f, v, 5),
+          text: X((w) => w("Bir koridor aydınlatmasında etiketi \"220 V, {PK} W\" olan K ampulü, etiketleri \"220 V, {PL} W\" olan ve birbirine paralel bağlı özdeş L ve M ampulleriyle seri bağlanmış; düzenek 220 V'luk şebekeye takılmıştır.",
+            "In a corridor light, lamp K labelled \"220 V, {PK} W\" is connected in series with identical lamps L and M labelled \"220 V, {PL} W\", which are in parallel with each other; the arrangement is plugged into the 220 V mains.",
+            "In einer Flurbeleuchtung ist die Lampe K (\"220 V, {PK} W\") in Reihe mit den untereinander parallel geschalteten identischen Lampen L und M (\"220 V, {PL} W\") geschaltet; die Anordnung hängt am 220-V-Netz.")),
         },
       ],
     });
