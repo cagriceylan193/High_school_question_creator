@@ -144,4 +144,22 @@ S["yazili-isi-yalitim-isitma-suresi-verim"] = { parts: {
   2: (s) => yal(s).eB,
 } };
 
+// ---- 9 kaldırma: dinamometreyle havada ve suda tartım; başka sıvıdaki okuma (SI: kg/m³, m³, N; g = 10) ----
+const DN = {
+  1: { rho: 2700, rx: 900, V: [50, 60, 80, 100, 120] },
+  2: { rho: 7800, rx: 1200, V: [30, 40, 50, 60, 80] },
+  3: { rho: 19300, rx: 1250, V: [20, 40, 60, 80, 100] },
+  4: { rho: 2500, rx: 800, V: [40, 50, 60, 80, 100] },
+  5: { rho: 8900, rx: 750, V: [20, 40, 60, 80, 100] },
+};
+// okunan iki ağırlıktan (havada, suda) geri kurar
+const din = (s) => { const d = DN[s.kurgu], V = d.V[s.p - 1] * 1e-6; const Ga = d.rho * V * 10, Gs = Ga - 1000 * V * 10;
+  const Fk = Ga - Gs, Vh = Fk / (1000 * 10), m = Ga / 10; return { Fk, Vh, dc: m / Vh, Fx: Ga - d.rx * Vh * 10 }; };
+S["yazili-kaldirma-dinamometre-ozkutle-baska-sivi"] = { parts: {
+  0: (s) => din(s).Fk,
+  1: (s) => din(s).Vh * 1e6,
+  2: (s) => din(s).dc / 1000,
+  3: (s) => din(s).Fx,
+} };
+
 module.exports = S;
