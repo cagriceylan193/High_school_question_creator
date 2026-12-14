@@ -1238,4 +1238,8 @@ QB.curriculum({
   "fiz10-hareket-kmh-ivmeli-yol-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  // --- questions/fizik-elektrik-aile104.js (iskelet) ---
+  "yazili-elektrik-olcer-okumasi-bilinmeyen-direnc": 10,  // FİZ.10.3.3 Ohm yasası (ölçer okumasından bilinmeyen direnç)
+  // --- questions/fizik-kaldirma-aile104.js (iskelet) ---
+  "yazili-kaldirma-sac-tekne": 9,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
