@@ -89,7 +89,7 @@
       for (let x = 50; x < 310; x += 26) { damla(x, 14); damla(x + 12, 40); if (x > cx + 50 || x + 4 < cx - 38) damla(x + 4, 66); }
     }
     s.add(f.simgeBuyuk(ar, cx, cy - 19, 1.3, th), f.arrow(cx - 36, cy - 62, cx + 6, cy - 62, "acc", 8), f.text(cx + 12, cy - 62, "v = " + nf(f, v.vk) + " km/h", { a: "start", cls: "b", halo: true }));
-    if (v.sl !== 0) s.add(f.text(x0, 138, f.t({ tr: "eğim %" + f.n(Math.abs(v.sl) * 100, 0) + (v.sl > 0 ? " (iniş)" : " (çıkış)"), en: "slope " + f.n(Math.abs(v.sl) * 100, 0) + " %" + (v.sl > 0 ? " (down)" : " (up)"), de: "Gefälle " + f.n(Math.abs(v.sl) * 100, 0) + " %" + (v.sl > 0 ? " (abwärts)" : " (aufwärts)") }), { a: "start", cls: "mut", halo: true }));
+    if (v.sl !== 0) s.add(f.text(x0, 138, f.t({ tr: "eğim %" + f.n(Math.abs(v.sl) * 100, 0) + (v.sl > 0 ? " (iniş)" : " (çıkış)"), en: "slope " + f.n(Math.abs(v.sl) * 100, 0) + " %" + (v.sl > 0 ? " (down)" : " (up)"), de: (v.sl > 0 ? "Gefälle " : "Steigung ") + f.n(Math.abs(v.sl) * 100, 0) + " %" + (v.sl > 0 ? " (abwärts)" : " (aufwärts)") }), { a: "start", cls: "mut", halo: true }));
     s.add(f.text(x1 - 4, 138, tur === "tren" ? "" : f.t({ tr: "tepki süresi t_r = " + f.n(v.tr, 1) + " s", en: "reaction time t_r = " + f.n(v.tr, 1) + " s", de: "Reaktionszeit t_r = " + f.n(v.tr, 1) + " s" }), { a: "end", cls: "mut", halo: true }));
     return s;
   }
