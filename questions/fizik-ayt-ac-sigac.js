@@ -80,7 +80,7 @@
           return s;
         },
         steps: {
-          tr: ["Grafikten akımın tepe değeri I<sub>m</sub> = {Im} A'dir; etkin değer I<sub>e</sub>² = I<sub>m</sub>² / 2 = {=Im*Im/2} A².", "Ortalama güç P = I<sub>e</sub>² · R olduğundan R = P / I<sub>e</sub>² = {P} / {=Im*Im/2}.", "R = {R} Ω. (Sık hata: etkin değer yerine tepe değeriyle bölmek; bu R'yi iki katı gösterir: {=2*R} Ω.)"],
+          tr: ["Grafikten akımın tepe değeri I<sub>m</sub> = {Im} A'dir; etkin değer I<sub>e</sub>² = I<sub>m</sub>² / 2 = {=Im*Im/2} A².", "Ortalama güç P = I<sub>e</sub>² · R olduğundan R = P / I<sub>e</sub>² = {P} / {=Im*Im/2}.", "R = {R} Ω. (Sık hata: etkin değer yerine tepe değeriyle bölmek; bu R'nin yarısını verir: {=R/2} Ω.)"],
           en: ["From the graph the peak current is I<sub>m</sub> = {Im} A; so I<sub>e</sub>² = I<sub>m</sub>² / 2 = {=Im*Im/2} A².", "Average power P = I<sub>e</sub>² · R, so R = P / I<sub>e</sub>² = {P} / {=Im*Im/2}.", "R = {R} Ω. (Common mistake: dividing by the peak value squared instead; that gives half of R: {=R/2} Ω.)"],
           de: ["Aus dem Diagramm: Scheitelwert I<sub>m</sub> = {Im} A; also I<sub>e</sub>² = I<sub>m</sub>² / 2 = {=Im*Im/2} A².", "Mittlere Leistung P = I<sub>e</sub>² · R, also R = P / I<sub>e</sub>² = {P} / {=Im*Im/2}.", "R = {R} Ω. (Häufiger Fehler: durch den quadrierten Scheitelwert teilen; das ergibt die Hälfte von R: {=R/2} Ω.)"],
         },
