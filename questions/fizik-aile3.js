@@ -194,7 +194,7 @@
 
     // ---------- Aile "hareket-ivmeli-arac" (11 | hareket, zor): iki/üç evreli hareket, toplam yol ----------
   { // blok kapsamı
-    const { X } = QB.ORTAK;
+    const { X, FC } = QB.ORTAK;
     const yol = (f, o) => {
       const s = f.svg(320, 130), yz = 100;
       s.add(f.zemin(o.zemin || "plain", 20, 300, yz), o.nes(f, yz));
@@ -211,7 +211,7 @@
           where: "abs(a * t1 * t1 / 2 - round(a * t1 * t1 / 2)) < 0.000001",
           answer: "a * t1 * t1 / 2 + a * t1 * t2", decimals: 0, unit: "m",
           distractors: ["a * (t1 + t2) * (t1 + t2) / 2", "a * t1 * t1 + a * t1 * t2", "a * t1 * t1 / 2 + a * t2", "a * t1 * t2"],
-          figure: (v, f) => yol(f, { nes: (f, yz) => f.car(130, yz - 24, 70, "m"), et: ["v₀ = 0", "a = " + f.$("a") + " m/s², " + f.$("t1") + " s", "sonra sabit hız: " + f.$("t2") + " s"], xe: [30, 90, 90] }),
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.car(215, yz - 24, 70, "m"), et: ["v₀ = 0", "a = " + f.$("a") + " m/s², " + f.$("t1") + " s", FC(f, "sonra sabit hız: ", "then constant speed: ", "danach konstant: ") + f.$("t2") + " s"], xe: [30, 90, 90] }),
           text: X((w) => w("Durgun hâlden harekete geçen bir araç önce {t1} s boyunca sabit {a} m/s² ivmeyle hızlanıyor, ardından ulaştığı hızla {t2} s daha sabit hızla gidiyor. Araç toplam kaç m yol almıştır?",
             "A car starts from rest, accelerates at a constant {a} m/s² for {t1} s, then keeps going at the speed it has reached for another {t2} s. What is the total distance covered, in m?",
             "Ein Auto startet aus der Ruhe, beschleunigt {t1} s lang mit konstanten {a} m/s² und fährt dann weitere {t2} s mit der erreichten Geschwindigkeit. Welche Gesamtstrecke legt es zurück, in m?")),
@@ -226,7 +226,7 @@
           where: "abs(a1 * a1 * t1 * t1 / (2 * a1) + a1 * a1 * t1 * t1 / (2 * a2) - round(a1 * a1 * t1 * t1 / (2 * a1) + a1 * a1 * t1 * t1 / (2 * a2))) < 0.000001",
           answer: "a1 * t1 * t1 / 2 + a1 * a1 * t1 * t1 / (2 * a2)", decimals: 0, unit: "m",
           distractors: ["a1 * t1 * t1 / 2", "a1 * a1 * t1 * t1 / (2 * a2)", "a1 * t1 * t1 / 2 + a2 * t1 * t1 / 2", "a1 * t1 * t1 / 2 + a1 * t1 * t1 / (2 * a2)"],
-          figure: (v, f) => yol(f, { nes: (f, yz) => f.simgeBuyuk("train", 100, yz - 20, 1.6), et: ["v₀ = 0", "hızlanma: a₁ = " + f.$("a1") + " m/s², " + f.$("t1") + " s", "fren: a₂ = " + f.$("a2") + " m/s² (durana dek)"], xe: [30, 40, 40] }),
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.simgeBuyuk("train", 100, yz - 20, 1.6), et: ["v₀ = 0", FC(f, "hızlanma: ", "speeding up: ", "Anfahren: ") + "a₁ = " + f.$("a1") + " m/s², " + f.$("t1") + " s", FC(f, "fren: ", "braking: ", "Bremsen: ") + "a₂ = " + f.$("a2") + " m/s²" + FC(f, " (durana dek)", " (to rest)", " (bis zum Halt)")], xe: [30, 40, 40] }),
           text: X((w) => w("Bir metro treni, istasyonda durgun hâlden kalkıp {t1} s boyunca {a1} m/s² ivmeyle hızlanıyor; sonra frene basılıyor ve tren hareket yönüne zıt, sabit {a2} m/s² ivmeyle yavaşlayarak bir sonraki istasyonda duruyor. İki istasyon arasındaki uzaklık kaç m'dir?",
             "A metro train leaves a station from rest and accelerates at {a1} m/s² for {t1} s; then the brakes are applied and it slows down at a constant {a2} m/s² opposite to its motion until it stops at the next station. What is the distance between the stations, in m?",
             "Eine U-Bahn fährt aus der Ruhe ab und beschleunigt {t1} s lang mit {a1} m/s²; dann wird gebremst und sie verzögert mit konstanten {a2} m/s² entgegen der Bewegung, bis sie am nächsten Bahnhof hält. Wie groß ist der Abstand der Bahnhöfe in m?")),
@@ -260,7 +260,7 @@
           where: "v0 + a1 * t1 - a2 * t2 > 0 and abs(a2 * t2 * t2 / 2 - round(a2 * t2 * t2 / 2)) < 0.000001",
           answer: "v0 * t1 + a1 * t1 * t1 / 2 + (v0 + a1 * t1) * t2 - a2 * t2 * t2 / 2", decimals: 0, unit: "m",
           distractors: ["v0 * t1 + a1 * t1 * t1 / 2 + (v0 + a1 * t1) * t2 + a2 * t2 * t2 / 2", "(v0 + a1 * t1 - a2 * t2) * (t1 + t2)", "v0 * (t1 + t2) + (a1 * t1 * t1 - a2 * t2 * t2) / 2", "v0 * t1 + a1 * t1 * t1 / 2 + (v0 + a1 * t1) * t2"],
-          figure: (v, f) => yol(f, { nes: (f, yz) => f.car(215, yz - 24, 70, "m"), et: ["v₀ = " + f.$("v0") + " m/s", "1. evre: a₁ = " + f.$("a1") + " m/s², " + f.$("t1") + " s", "2. evre: a₂ = −" + f.$("a2") + " m/s², " + f.$("t2") + " s"], xe: [30, 90, 90] }),
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.car(215, yz - 24, 70, "m"), et: ["v₀ = " + f.$("v0") + " m/s", FC(f, "1. evre: ", "phase 1: ", "Phase 1: ") + "a₁ = " + f.$("a1") + " m/s², " + f.$("t1") + " s", FC(f, "2. evre: ", "phase 2: ", "Phase 2: ") + "a₂ = −" + f.$("a2") + " m/s², " + f.$("t2") + " s"], xe: [30, 90, 90] }),
           text: X((w) => w("Düz yolda {v0} m/s hızla giden bir araç önce {t1} s boyunca {a1} m/s² ivmeyle hızlanıyor, ardından {t2} s boyunca hareket yönüne zıt {a2} m/s² ivmeyle yavaşlıyor (araç bu sürede durmuyor). Araç bu iki evrede toplam kaç m yol alır?",
             "A car travelling at {v0} m/s on a straight road first accelerates at {a1} m/s² for {t1} s, then slows down at {a2} m/s² opposite to its motion for {t2} s (it does not stop in this time). What total distance does it cover in these two phases, in m?",
             "Ein Auto fährt mit {v0} m/s auf gerader Strecke, beschleunigt zuerst {t1} s lang mit {a1} m/s² und verzögert dann {t2} s lang mit {a2} m/s² entgegen der Bewegung (es hält in dieser Zeit nicht an). Welche Gesamtstrecke legt es in diesen beiden Phasen zurück, in m?")),
@@ -275,7 +275,7 @@
           where: "abs(a * t1 * t1 / 2 - round(a * t1 * t1 / 2)) < 0.000001",
           answer: "t2", decimals: 0, unit: "s",
           distractors: ["(a * t1 * t1 / 2 + a * t1 * t2) / (a * t1)", "(a * t1 * t1 / 2 + a * t1 * t2) / (a * t1) + t1", "(a * t1 * t1 + a * t1 * t2) / (a * t1) - t1", "t2 + t1"],
-          figure: (v, f) => yol(f, { nes: (f, yz) => f.simgeBuyuk("crate", 100, yz - 20, 1.4), et: ["v₀ = 0", "a = " + f.$("a") + " m/s², " + f.$("t1") + " s", "toplam yol: " + (v.a * v.t1 * v.t1 / 2 + v.a * v.t1 * v.t2) + " m"], xe: [30, 90, 90] }),
+          figure: (v, f) => yol(f, { nes: (f, yz) => f.simgeBuyuk("crate", 100, yz - 20, 1.4), et: ["v₀ = 0", "a = " + f.$("a") + " m/s², " + f.$("t1") + " s", FC(f, "toplam yol: ", "total distance: ", "Gesamtweg: ") + (v.a * v.t1 * v.t1 / 2 + v.a * v.t1 * v.t2) + " m"], xe: [30, 90, 90] }),
           text: X((w) => w("Durgun hâlden kalkan bir yük arabası önce {t1} s boyunca sabit {a} m/s² ivmeyle hızlanıyor, sonra ulaştığı hızla sabit hızlı gidiyor. Toplam {=a*t1*t1/2+a*t1*t2:0} m yol aldığına göre sabit hızlı hareketi kaç s sürmüştür?",
             "A cart starts from rest, accelerates at a constant {a} m/s² for {t1} s, then continues at the speed it has reached. Given that it covers a total of {=a*t1*t1/2+a*t1*t2:0} m, how many seconds did the constant-speed part last?",
             "Ein Wagen startet aus der Ruhe, beschleunigt {t1} s lang mit konstanten {a} m/s² und fährt dann mit der erreichten Geschwindigkeit weiter. Er legt insgesamt {=a*t1*t1/2+a*t1*t2:0} m zurück. Wie lange dauerte der Teil mit konstanter Geschwindigkeit in s?")),
