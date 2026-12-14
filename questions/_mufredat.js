@@ -1242,4 +1242,5 @@ QB.curriculum({
   "yazili-elektrik-olcer-okumasi-bilinmeyen-direnc": 10,  // FİZ.10.3.3 Ohm yasası (ölçer okumasından bilinmeyen direnç)
   // --- questions/fizik-kaldirma-aile104.js (iskelet) ---
   "yazili-kaldirma-sac-tekne": 9,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "yazili-elektrik-etiketli-lamba-on-direnc": 10,  // FİZ.10.3.4 dirençlerin bağlanması (etiketli lambaya seri/paralel direnç)
 });

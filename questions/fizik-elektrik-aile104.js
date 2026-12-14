@@ -3,6 +3,7 @@
 // dirençler (ve etiketli lambalar) sabit dirençlidir. Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız
 // çözümlerle (tools/solvers-aile104.js) yeniden hesaplar.
 //   olcer-bilinmeyen-direnc : ölçü aleti okumalarından bilinmeyen direnç, eşdeğer direnç ve güç (ters soru, orta)
+//   etiketli-lamba-on-direnc: etiket değerlerinden normal yanma akımı, gereken seri/paralel R ve R’nin gücü (orta)
 (function () {
   "use strict";
   const { X, FC, L3 } = QB.ORTAK;
@@ -134,6 +135,115 @@
           text: X((w) => w("Renk halkaları silinmiş bir direncin değeri (R<sub>x</sub>) bulunmak isteniyor. R<sub>x</sub>, R<sub>2</sub> = {R2} Ω'luk dirençle paralel, bu ikili de R<sub>1</sub> = {R1} Ω'luk dirençle seri bağlanarak emk'sı ε = {E} V olan bir aküye bağlanıyor; ana koldaki ideal ampermetre {I} A gösteriyor.",
             "The value (R<sub>x</sub>) of a resistor whose colour bands have worn off is to be found. R<sub>x</sub> is connected in parallel with an R<sub>2</sub> = {R2} Ω resistor, and this pair in series with an R<sub>1</sub> = {R1} Ω resistor, across a battery of emf ε = {E} V; the ideal ammeter in the main line reads {I} A.",
             "Der Wert (R<sub>x</sub>) eines Widerstands mit abgenutzten Farbringen soll bestimmt werden. R<sub>x</sub> wird parallel zu einem Widerstand R<sub>2</sub> = {R2} Ω und dieses Paar in Reihe mit einem Widerstand R<sub>1</sub> = {R1} Ω an einen Akku mit der EMK ε = {E} V geschaltet; das ideale Amperemeter in der Hauptleitung zeigt {I} A.")),
+        },
+      ],
+    });
+  }
+
+  // ======================= etiketli-lamba-on-direnc =======================
+  // Etiket (V, P) lambanın normal çalışma değerleridir; R, lambaların normal parlaklıkta yanması için gereken direnç.
+  {
+    const et = (f, V, P) => f.$(V) + " V, " + f.$(P) + " W";
+    function lambaFig(f, v, k) {
+      const s = f.svg(340, 206), T = 74, B = 174, E = "ε = " + f.$("E") + " V";
+      s.add(f.battery(140, B, 200, B, E));
+      if (k === 1) { // tek lamba + seri R
+        s.add(f.devreTel([[140, B], [40, B], [40, T], [97, T]]), f.devreTel([[123, T], [300, T], [300, B], [200, B]]),
+          f.ampul(110, T, 13), f.text(110, T - 28, "K", { halo: true }), f.text(110, T + 28, et(f, "V0", "P0"), { halo: true }),
+          f.resistor(190, T, 270, T), f.text(230, T - 22, "R", { halo: true }));
+      } else if (k === 2) { // iki özdeş lamba seri + R
+        s.add(f.devreTel([[140, B], [40, B], [40, T], [77, T]]), f.line(103, T, 147, T), f.devreTel([[173, T], [300, T], [300, B], [200, B]]),
+          f.ampul(90, T, 13), f.ampul(160, T, 13), f.text(90, T - 28, "K", { halo: true }), f.text(160, T - 28, "L", { halo: true }),
+          f.text(125, T + 30, FC(f, "K ve L: ", "K and L: ", "K und L: ") + et(f, "V0", "P0"), { halo: true }),
+          f.resistor(210, T, 280, T), f.text(245, T - 22, "R", { halo: true }));
+      } else if (k === 3) { // iki özdeş lamba paralel + seri R
+        s.add(f.devreTel([[140, B], [40, B], [40, T], [290, T], [290, B], [200, B]]), f.dot(210, T), f.dot(210, B),
+          f.resistor(65, T, 145, T), f.text(105, T - 22, "R", { halo: true }),
+          f.line(210, T, 210, 111), f.line(210, 137, 210, B), f.ampul(210, 124, 13), f.line(290, T, 290, 111), f.line(290, 137, 290, B), f.ampul(290, 124, 13),
+          f.text(194, 124, "K", { a: "end", halo: true }), f.text(274, 124, "L", { a: "end", halo: true }),
+          f.text(250, T - 24, FC(f, "K ve L: ", "K and L: ", "K und L: ") + et(f, "V0", "P0"), { halo: true }));
+      } else if (k === 4) { // K ve L seri; L'ye paralel R (şönt)
+        s.add(f.devreTel([[140, B], [40, B], [40, T], [87, T]]), f.line(113, T, 207, T), f.devreTel([[233, T], [300, T], [300, B], [200, B]]),
+          f.ampul(100, T, 13), f.ampul(220, T, 13), f.text(100, T - 28, "K", { halo: true }), f.text(220, T - 26, "L", { halo: true }),
+          f.text(100, T + 28, et(f, "V0", "PK"), { halo: true }), f.text(220, T + 28, et(f, "V0", "PL"), { halo: true }),
+          f.dot(175, T), f.dot(265, T), f.devreTel([[175, T], [175, 30], [190, 30]]), f.resistor(190, 30, 250, 30), f.devreTel([[250, 30], [265, 30], [265, T]]),
+          f.text(220, 12, "R", { halo: true }));
+      } else { // K seri, (L ∥ M) özdeş, seri R
+        s.add(f.devreTel([[140, B], [40, B], [40, T], [62, T]]), f.devreTel([[88, T], [300, T], [300, B], [200, B]]), f.dot(220, T), f.dot(220, B),
+          f.ampul(75, T, 13), f.text(75, T - 28, "K", { halo: true }), f.text(75, T + 28, et(f, "V0", "P1"), { halo: true }),
+          f.resistor(115, T, 185, T), f.text(150, T - 22, "R", { halo: true }),
+          f.line(220, T, 220, 111), f.line(220, 137, 220, B), f.ampul(220, 124, 13), f.line(300, 111, 300, 137), f.ampul(300, 124, 13),
+          f.text(204, 124, "L", { a: "end", halo: true }), f.text(284, 124, "M", { a: "end", halo: true }),
+          f.text(260, T - 24, FC(f, "L ve M: ", "L and M: ", "L und M: ") + et(f, "V0", "P2"), { halo: true }));
+      }
+      return s;
+    }
+    QB.add({
+      id: "yazili-elektrik-etiketli-lamba-on-direnc", subject: "fizik", topic: "elektrik", grade: 10, level: 2,
+      aile: "elektrik-etiketli-lamba-on-direnc", type: "yazili", outcome: "FİZ.10.3.4",
+      parts: [
+        { kind: "number", points: 2, unit: U("A"), answer: "I", decimals: 2,
+          partial: [{ points: 1, text: L3("Normal çalışan lambanın akımını etiketten I = P / V ile bulur.", "Finds the current of a normally working lamp from its label as I = P / V.", "Bestimmt den Strom einer normal leuchtenden Lampe aus dem Etikett als I = P / U.") }],
+          text: L3("Lambalar normal parlaklıkta yanarken üretecin devreye verdiği akım kaç A'dır?", "While the lamps work at normal brightness, what current does the source deliver, in A?", "Welchen Strom liefert die Quelle, während die Lampen normal hell leuchten, in A?"),
+          solution: K5(["K normal yanıyor: I = P / V = {P0} / {V0} = {=I:2} A; seri devrede üreteç de bu akımı verir.", "K ve L seri ve normal yanıyor: I = P / V = {P0} / {V0} = {=I:2} A.", "Her lambadan I<sub>1</sub> = {P0} / {V0} = {=P0/V0:2} A geçer; paralel kolların akımları toplanır: I = 2 · {=P0/V0:2} = {=I:2} A.", "K ana koldadır ve normal yanar: I = P<sub>K</sub> / V = {PK} / {V0} = {=I:2} A.", "K ana koldadır: I = {P1} / {V0} = {=I:2} A (L ve M'nin her birinden {=P2/V0:2} A geçer, toplam yine {=I:2} A)."],
+            ["K works normally: I = P / V = {P0} / {V0} = {=I:2} A; in the series circuit the source delivers this current.", "K and L are in series and work normally: I = P / V = {P0} / {V0} = {=I:2} A.", "Each lamp carries I<sub>1</sub> = {P0} / {V0} = {=P0/V0:2} A; parallel branch currents add: I = 2 · {=P0/V0:2} = {=I:2} A.", "K is in the main line and works normally: I = P<sub>K</sub> / V = {PK} / {V0} = {=I:2} A.", "K is in the main line: I = {P1} / {V0} = {=I:2} A (L and M each carry {=P2/V0:2} A, again {=I:2} A in total)."],
+            ["K leuchtet normal: I = P / U = {P0} / {V0} = {=I:2} A; im Reihenkreis liefert die Quelle diesen Strom.", "K und L liegen in Reihe und leuchten normal: I = P / U = {P0} / {V0} = {=I:2} A.", "Jede Lampe führt I<sub>1</sub> = {P0} / {V0} = {=P0/V0:2} A; die Zweigströme addieren sich: I = 2 · {=P0/V0:2} = {=I:2} A.", "K liegt in der Hauptleitung und leuchtet normal: I = P<sub>K</sub> / U = {PK} / {V0} = {=I:2} A.", "K liegt in der Hauptleitung: I = {P1} / {V0} = {=I:2} A (L und M führen je {=P2/V0:2} A, zusammen wieder {=I:2} A)."]) },
+        { kind: "number", points: 3, unit: U("Ω"), answer: "R", decimals: 2,
+          partial: [{ points: 1, text: L3("R'nin uçları arasındaki gerilimi (ve içinden geçen akımı) bulur.", "Finds the voltage across R (and the current through it).", "Bestimmt die Spannung an R (und den Strom durch R).") }, { points: 1, text: L3("R = V<sub>R</sub> / I<sub>R</sub> ile direnci hesaplar.", "Calculates the resistance with R = V<sub>R</sub> / I<sub>R</sub>.", "Berechnet den Widerstand mit R = U<sub>R</sub> / I<sub>R</sub>.") }],
+          text: L3("Lambaların normal parlaklıkta yanması için R direnci kaç Ω olmalıdır?", "What must the resistance R be for the lamps to work at normal brightness, in Ω?", "Wie groß muss der Widerstand R sein, damit die Lampen normal hell leuchten, in Ω?"),
+          solution: K5(["R'ye kalan gerilim V<sub>R</sub> = {E} − {V0} = {=E-V0:1} V; R = V<sub>R</sub> / I = {=E-V0:1} / {=I:2} = {=R:2} Ω.", "İki lamba {=2*V0:1} V alır; V<sub>R</sub> = {E} − {=2*V0:1} = {=E-2*V0:1} V; R = {=E-2*V0:1} / {=I:2} = {=R:2} Ω.", "Paralel lambaların gerilimi {V0} V; V<sub>R</sub> = {E} − {V0} = {=E-V0:1} V; R = {=E-V0:1} / {=I:2} = {=R:2} Ω.", "R, L ile paraleldir: V<sub>R</sub> = {V0} V. L {=PL/V0:2} A çeker; R'den I<sub>R</sub> = {=I:2} − {=PL/V0:2} = {=I-PL/V0:2} A geçmeli. R = {V0} / {=I-PL/V0:2} = {=R:2} Ω.", "K ve paralel L–M ikilisi {=2*V0:1} V alır; V<sub>R</sub> = {E} − {=2*V0:1} = {=E-2*V0:1} V; R = {=E-2*V0:1} / {=I:2} = {=R:2} Ω."],
+            ["Voltage left for R: V<sub>R</sub> = {E} − {V0} = {=E-V0:1} V; R = V<sub>R</sub> / I = {=E-V0:1} / {=I:2} = {=R:2} Ω.", "The two lamps take {=2*V0:1} V; V<sub>R</sub> = {E} − {=2*V0:1} = {=E-2*V0:1} V; R = {=E-2*V0:1} / {=I:2} = {=R:2} Ω.", "The parallel lamps take {V0} V; V<sub>R</sub> = {E} − {V0} = {=E-V0:1} V; R = {=E-V0:1} / {=I:2} = {=R:2} Ω.", "R is in parallel with L: V<sub>R</sub> = {V0} V. L draws {=PL/V0:2} A, so R must carry I<sub>R</sub> = {=I:2} − {=PL/V0:2} = {=I-PL/V0:2} A. R = {V0} / {=I-PL/V0:2} = {=R:2} Ω.", "K and the parallel pair L–M take {=2*V0:1} V; V<sub>R</sub> = {E} − {=2*V0:1} = {=E-2*V0:1} V; R = {=E-2*V0:1} / {=I:2} = {=R:2} Ω."],
+            ["Für R bleibt U<sub>R</sub> = {E} − {V0} = {=E-V0:1} V; R = U<sub>R</sub> / I = {=E-V0:1} / {=I:2} = {=R:2} Ω.", "Die zwei Lampen erhalten {=2*V0:1} V; U<sub>R</sub> = {E} − {=2*V0:1} = {=E-2*V0:1} V; R = {=E-2*V0:1} / {=I:2} = {=R:2} Ω.", "Die parallelen Lampen erhalten {V0} V; U<sub>R</sub> = {E} − {V0} = {=E-V0:1} V; R = {=E-V0:1} / {=I:2} = {=R:2} Ω.", "R liegt parallel zu L: U<sub>R</sub> = {V0} V. L zieht {=PL/V0:2} A, durch R müssen I<sub>R</sub> = {=I:2} − {=PL/V0:2} = {=I-PL/V0:2} A fließen. R = {V0} / {=I-PL/V0:2} = {=R:2} Ω.", "K und das Parallelpaar L–M erhalten {=2*V0:1} V; U<sub>R</sub> = {E} − {=2*V0:1} = {=E-2*V0:1} V; R = {=E-2*V0:1} / {=I:2} = {=R:2} Ω."]) },
+        { kind: "number", points: 2, unit: U("W"), answer: "PR", decimals: 2,
+          partial: [{ points: 1, text: L3("Gücü P = V<sub>R</sub> · I<sub>R</sub> ya da P = I<sub>R</sub>² · R ile yazar.", "Writes the power as P = V<sub>R</sub> · I<sub>R</sub> or P = I<sub>R</sub>² · R.", "Schreibt die Leistung als P = U<sub>R</sub> · I<sub>R</sub> oder P = I<sub>R</sub>² · R.") }],
+          text: L3("Bu durumda R direncinin harcadığı güç kaç W'tır?", "What power does the resistor R dissipate in this case, in W?", "Welche Leistung setzt der Widerstand R dabei um, in W?"),
+          solution: K5(["P<sub>R</sub> = V<sub>R</sub> · I = {=E-V0:1} · {=I:2} = {=PR:2} W.", "P<sub>R</sub> = V<sub>R</sub> · I = {=E-2*V0:1} · {=I:2} = {=PR:2} W.", "P<sub>R</sub> = V<sub>R</sub> · I = {=E-V0:1} · {=I:2} = {=PR:2} W.", "P<sub>R</sub> = V<sub>R</sub> · I<sub>R</sub> = {V0} · {=I-PL/V0:2} = {=PR:2} W.", "P<sub>R</sub> = V<sub>R</sub> · I = {=E-2*V0:1} · {=I:2} = {=PR:2} W."],
+            ["P<sub>R</sub> = V<sub>R</sub> · I = {=E-V0:1} · {=I:2} = {=PR:2} W.", "P<sub>R</sub> = V<sub>R</sub> · I = {=E-2*V0:1} · {=I:2} = {=PR:2} W.", "P<sub>R</sub> = V<sub>R</sub> · I = {=E-V0:1} · {=I:2} = {=PR:2} W.", "P<sub>R</sub> = V<sub>R</sub> · I<sub>R</sub> = {V0} · {=I-PL/V0:2} = {=PR:2} W.", "P<sub>R</sub> = V<sub>R</sub> · I = {=E-2*V0:1} · {=I:2} = {=PR:2} W."],
+            ["P<sub>R</sub> = U<sub>R</sub> · I = {=E-V0:1} · {=I:2} = {=PR:2} W.", "P<sub>R</sub> = U<sub>R</sub> · I = {=E-2*V0:1} · {=I:2} = {=PR:2} W.", "P<sub>R</sub> = U<sub>R</sub> · I = {=E-V0:1} · {=I:2} = {=PR:2} W.", "P<sub>R</sub> = U<sub>R</sub> · I<sub>R</sub> = {V0} · {=I-PL/V0:2} = {=PR:2} W.", "P<sub>R</sub> = U<sub>R</sub> · I = {=E-2*V0:1} · {=I:2} = {=PR:2} W."]) },
+        { kind: "text", points: 2,
+          text: L3("R direnci devrede olmasaydı (yalnız lambalar üretece bağlansaydı) lambalardan en az biri için ne olurdu? Etiket değerlerini kullanarak açıklayınız.", "What would happen to at least one of the lamps if R were not in the circuit (only the lamps connected to the source)? Explain using the label values.", "Was würde mit mindestens einer der Lampen geschehen, wenn R fehlte (nur die Lampen an der Quelle)? Erklären Sie mit den Etikettwerten."),
+          model: L3("R olmadan, lambalardan en az birinin uçlarına etiketinde yazan gerilimden büyük bir gerilim düşer; içinden etiket akımından büyük akım geçer ve harcadığı güç etiket gücünü aşar. Lamba normalden parlak yanar, filaman aşırı ısınıp kopabilir (lamba yanar). R, fazla gerilimi (ya da fazla akımı) üzerine alarak lambaların etiket değerlerinde çalışmasını sağlar.", "Without R, at least one lamp gets a voltage larger than the one on its label; the current through it exceeds the label current and its power exceeds the label power. The lamp glows brighter than normal and the filament may overheat and break (the lamp burns out). R takes up the extra voltage (or the extra current) so that the lamps work at their label values.", "Ohne R liegt an mindestens einer Lampe eine größere Spannung als auf ihrem Etikett; der Strom und die Leistung übersteigen die Etikettwerte. Die Lampe leuchtet heller als normal, der Glühfaden kann überhitzen und durchbrennen. R übernimmt die überschüssige Spannung (bzw. den überschüssigen Strom), sodass die Lampen bei ihren Etikettwerten arbeiten."),
+          rubric: [
+            { points: 1, text: L3("Lambaya etiket geriliminden büyük gerilim düşeceğini (ya da etiket akımını aşan akım geçeceğini) belirtir.", "States that a lamp would get more than its label voltage (or more than its label current).", "Gibt an, dass an einer Lampe mehr als die Etikettspannung (bzw. mehr als der Etikettstrom) läge.") },
+            { points: 1, text: L3("Gücün etiket değerini aşacağını, lambanın aşırı parlak yanıp bozulabileceğini sonuca bağlar.", "Concludes that the power would exceed the label value and the lamp would glow too brightly and could burn out.", "Folgert, dass die Leistung den Etikettwert überschritte und die Lampe zu hell leuchten und durchbrennen könnte.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 tek araç lambası, 24 V kamyon aküsü, seri R
+          vars: { V0: 12, P0: { values: [18, 24, 36] }, E: { values: [18, 24] }, PK: 0, PL: 0, P1: 0, P2: 0, I: "P0 / V0", R: "(E - V0) * V0 / P0", PR: "(E - V0) * P0 / V0" },
+          figure: (v, f) => lambaFig(f, v, 1),
+          text: X((w) => w("Bir kamyoncu, etiketi \"12 V, {P0} W\" olan K araç lambasını iç direnci önemsenmeyen ε = {E} V'luk bir aküye bağlamak istiyor. Lambanın yanmaması (normal parlaklıkta çalışması) için şekildeki gibi lambaya seri bir R direnci bağlanıyor.",
+            "A truck driver wants to connect car lamp K, labelled \"12 V, {P0} W\", to a battery of emf ε = {E} V with negligible internal resistance. So that the lamp works at normal brightness without burning out, a resistor R is connected in series with it as shown.",
+            "Ein Lkw-Fahrer möchte die Autolampe K mit dem Etikett \"12 V, {P0} W\" an eine Batterie mit ε = {E} V (Innenwiderstand vernachlässigbar) anschließen. Damit die Lampe normal hell leuchtet und nicht durchbrennt, wird wie gezeigt ein Widerstand R in Reihe geschaltet.")),
+        },
+        { // k2 iki özdeş oyuncak lambası seri + R
+          vars: { V0: 6, P0: { values: [1.5, 3, 4.5] }, E: { values: [15, 18] }, PK: 0, PL: 0, P1: 0, P2: 0, I: "P0 / V0", R: "(E - 2 * V0) * V0 / P0", PR: "(E - 2 * V0) * P0 / V0" },
+          figure: (v, f) => lambaFig(f, v, 2),
+          text: X((w) => w("Bir maket tren istasyonunun aydınlatmasında etiketleri \"6 V, {P0} W\" olan özdeş K ve L lambaları birbirine seri bağlanmıştır. Bu ikili, bir R direnciyle seri olarak iç direnci önemsenmeyen ε = {E} V'luk bir güç kaynağına bağlanıyor.",
+            "In the lighting of a model railway station, identical lamps K and L labelled \"6 V, {P0} W\" are connected in series. This pair is connected in series with a resistor R to a power supply of emf ε = {E} V with negligible internal resistance.",
+            "In der Beleuchtung eines Modellbahnhofs sind die identischen Lampen K und L mit dem Etikett \"6 V, {P0} W\" in Reihe geschaltet. Dieses Paar wird zusammen mit einem Widerstand R in Reihe an ein Netzgerät mit ε = {E} V (Innenwiderstand vernachlässigbar) angeschlossen.")),
+        },
+        { // k3 iki özdeş lamba paralel + seri R (maket ev)
+          vars: { V0: 6, P0: { values: [1.2, 1.8, 3] }, E: { values: [9, 12] }, PK: 0, PL: 0, P1: 0, P2: 0, I: "2 * P0 / V0", R: "(E - V0) * V0 / (2 * P0)", PR: "(E - V0) * 2 * P0 / V0" },
+          figure: (v, f) => lambaFig(f, v, 3),
+          text: X((w) => w("Bir maket evin iki odasını aydınlatan, etiketleri \"6 V, {P0} W\" olan özdeş K ve L lambaları birbirine paralel bağlanmıştır. Paralel ikili, bir R direnciyle seri olarak iç direnci önemsenmeyen ε = {E} V'luk bir pil grubuna bağlanıyor.",
+            "Identical lamps K and L labelled \"6 V, {P0} W\", lighting two rooms of a model house, are connected in parallel. The parallel pair is connected in series with a resistor R to a battery pack of emf ε = {E} V with negligible internal resistance.",
+            "Die identischen Lampen K und L mit dem Etikett \"6 V, {P0} W\", die zwei Zimmer eines Modellhauses beleuchten, sind parallel geschaltet. Das Parallelpaar wird zusammen mit einem Widerstand R in Reihe an einen Batteriesatz mit ε = {E} V (Innenwiderstand vernachlässigbar) angeschlossen.")),
+        },
+        { // k4 farklı güçlü K ve L seri, L'ye paralel R (şönt)
+          vars: { V0: { values: [6, 12] }, PK: { values: [6, 9, 12, 15] }, PL: { values: [3, 4] }, E: "2 * V0", P0: 0, P1: 0, P2: 0, I: "PK / V0", R: "V0 * V0 / (PK - PL)", PR: "PK - PL" },
+          where: [isInt("100 * V0 * V0 / (PK - PL)"), "PK - PL >= 3"],
+          figure: (v, f) => lambaFig(f, v, 4),
+          text: X((w) => w("Etiketi \"{V0} V, {PK} W\" olan K lambası ile etiketi \"{V0} V, {PL} W\" olan L lambası seri bağlanıp iç direnci önemsenmeyen ε = {E} V'luk bir üretece bağlanacaktır. İki lambanın da normal parlaklıkta yanması için L lambasına şekildeki gibi paralel bir R direnci bağlanıyor.",
+            "Lamp K labelled \"{V0} V, {PK} W\" and lamp L labelled \"{V0} V, {PL} W\" are to be connected in series to a source of emf ε = {E} V with negligible internal resistance. So that both work at normal brightness, a resistor R is connected in parallel with lamp L as shown.",
+            "Lampe K mit dem Etikett \"{V0} V, {PK} W\" und Lampe L mit dem Etikett \"{V0} V, {PL} W\" sollen in Reihe an eine Quelle mit ε = {E} V (Innenwiderstand vernachlässigbar) geschaltet werden. Damit beide normal hell leuchten, wird wie gezeigt ein Widerstand R parallel zu Lampe L geschaltet.")),
+        },
+        { // k5 K seri + (L ∥ M) özdeş, seri R
+          vars: { V0: 6, P1: { values: [6, 12] }, E: { values: [15, 18, 24] }, P0: 0, PK: 0, PL: 0, P2: "P1 / 2", I: "P1 / V0", R: "(E - 2 * V0) * V0 / P1", PR: "(E - 2 * V0) * P1 / V0" },
+          figure: (v, f) => lambaFig(f, v, 5),
+          text: X((w) => w("Bir sahne dekorunda etiketi \"6 V, {P1} W\" olan K lambası, etiketleri \"6 V, {P2} W\" olan ve birbirine paralel bağlı özdeş L ve M lambalarıyla seri bağlanmıştır. Bu düzenek, bir R direnciyle seri olarak iç direnci önemsenmeyen ε = {E} V'luk bir üretece bağlanıyor.",
+            "In a stage set, lamp K labelled \"6 V, {P1} W\" is connected in series with identical lamps L and M labelled \"6 V, {P2} W\", which are connected in parallel with each other. This arrangement is connected in series with a resistor R to a source of emf ε = {E} V with negligible internal resistance.",
+            "In einer Bühnendekoration ist Lampe K mit dem Etikett \"6 V, {P1} W\" in Reihe mit den untereinander parallel geschalteten identischen Lampen L und M mit dem Etikett \"6 V, {P2} W\" geschaltet. Diese Anordnung wird zusammen mit einem Widerstand R in Reihe an eine Quelle mit ε = {E} V (Innenwiderstand vernachlässigbar) angeschlossen.")),
         },
       ],
     });

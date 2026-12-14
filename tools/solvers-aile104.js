@@ -26,4 +26,22 @@ S["yazili-kaldirma-sac-tekne"] = {
   },
 };
 
+// ---- 10 elektrik: etiketli lambalar normal yansın diye gereken direnç (lamba direnci R = V²/P'den devre çözümü) ----
+const lamba = (s) => {
+  const Rl = (V, P) => V * V / P, In = (V, P) => Math.sqrt(P / Rl(V, P));
+  let I, Rn, PR;
+  if (s.kurgu === 1) { I = In(s.V0, s.P0); Rn = s.E / I - Rl(s.V0, s.P0); }
+  else if (s.kurgu === 2) { I = In(s.V0, s.P0); Rn = s.E / I - 2 * Rl(s.V0, s.P0); }
+  else if (s.kurgu === 3) { const i1 = In(s.V0, s.P0); I = 2 * i1; Rn = s.E / I - Rl(s.V0, s.P0) / 2; }
+  else if (s.kurgu === 4) { I = In(s.V0, s.PK); const VL = s.E - I * Rl(s.V0, s.PK), IR = I - VL / Rl(s.V0, s.PL); Rn = VL / IR; PR = VL * IR; }
+  else { I = In(s.V0, s.P1); const Rp = Rl(s.V0, s.P2) / 2; Rn = s.E / I - Rl(s.V0, s.P1) - Rp; }
+  if (PR === undefined) PR = I * I * Rn;
+  return { I, Rn, PR };
+};
+S["yazili-elektrik-etiketli-lamba-on-direnc"] = { parts: {
+  0: (s) => lamba(s).I,
+  1: (s) => lamba(s).Rn,
+  2: (s) => lamba(s).PR,
+} };
+
 module.exports = S;
