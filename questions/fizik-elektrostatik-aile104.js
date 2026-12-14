@@ -2,6 +2,9 @@
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır; e = 1,6·10⁻¹⁹ C (1 nC ↔ 6,25·10⁹ elektron).
 // Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız çözümlerle (tools/solvers-aile104.js) yeniden hesaplar.
 //   elektroskop-dokunma : yüklü elektroskop–küre (ya da iki elektroskop) dokunmasında yük korunumu, aktarılan elektron, yaprak hareketi (orta)
+//   yuzey-yuk-yogunlugu : σ = q / (4πr²); iki küre / içi boş küre / balon / birleşen damlalar / boya–toner karşılaştırması (orta)
+//   ici-bos-kure-iki-islem : içten dokunmada yükün tamamı, dıştan dokunma ve telle bağlamada yarıçapla paylaşım; iki ardışık işlem (zor)
+//   anahtarli-ardisik-paylasim : anahtar + telle bağlı uzak kürelerde ardışık paylaşım, anahtardan geçen elektron sayısı (zor)
 (function () {
   "use strict";
   const { X, FC, L3 } = QB.ORTAK;
@@ -55,7 +58,7 @@
             "Die Gesamtladung Q = 0 + (−{b}) = {=-b:1} nC bleibt erhalten. q<sub>K</sub> = Q − q<sub>Elektroskop</sub> = {=-b:1} − ({=c:1}) = {=qK:1} nC.",
             "Die Gesamtladung Q = (+{a}) + 0 = {a} nC bleibt erhalten. q<sub>X</sub> = Q − q<sub>Y</sub> = {a} − ({=c:1}) = {=qK:1} nC.",
             "Die Gesamtladung Q = (−{a}) + (+{b}) = {=b-a:1} nC bleibt erhalten. q<sub>K</sub> = Q − q<sub>Elektroskop</sub> = {=b-a:1} − ({=c:1}) = {=qK:1} nC."]) },
-        { kind: "number", points: 2, unit: U("×10⁹ adet"), answer: "Ne", decimals: 2,
+        { kind: "number", points: 2, unit: L3("×10⁹ adet", "×10⁹", "×10⁹"), answer: "Ne", decimals: 2,
           partial: [{ points: 1, text: L3("Elektroskobun yük değişimini (Δq) bulur.", "Finds the change of the electroscope's charge (Δq).", "Bestimmt die Ladungsänderung des Elektroskops (Δq).") }],
           text: L3(...ad("Dokunma sırasında elektroskop ile K küresi arasında kaç elektron (×10⁹ adet) geçmiştir? (e = 1,6·10⁻¹⁹ C)", "How many electrons (in units of 10⁹) passed between the electroscope and sphere K during contact? (e = 1.6·10⁻¹⁹ C)", "Wie viele Elektronen (in Einheiten von 10⁹) sind bei der Berührung zwischen Elektroskop und Kugel K übergegangen? (e = 1,6·10⁻¹⁹ C)",
             "Tel üzerinden kaç elektron (×10⁹ adet) geçmiştir? (e = 1,6·10⁻¹⁹ C)", "How many electrons (in units of 10⁹) passed through the wire? (e = 1.6·10⁻¹⁹ C)", "Wie viele Elektronen (in Einheiten von 10⁹) sind durch den Draht geflossen? (e = 1,6·10⁻¹⁹ C)")),
@@ -352,6 +355,109 @@
           text: X((w) => w("Nötr, üstü açık içi boş K küresi (yarıçap {RK} cm) uzun bir iletken telle uzaktaki nötr M küresine (yarıçap {RM} cm) bağlıdır; M ile özdeş nötr N küresi de yakındadır. Hepsi yalıtkan ayaklıdır. 1. işlem: +{qL} nC yüklü L bilyesi K'nin iç yüzeyine dokundurulup çıkarılıyor. 2. işlem: Tel kesiliyor, sonra M ile N birbirine dokundurulup ayrılıyor.",
             "The neutral hollow sphere K with an opening at the top (radius {RK} cm) is joined by a long conducting wire to the distant neutral sphere M (radius {RM} cm); a neutral sphere N identical to M is nearby. All stand on insulating stands. Operation 1: the ball L carrying +{qL} nC is touched to the inner surface of K and taken out. Operation 2: the wire is cut, then M and N are touched together and separated.",
             "Die neutrale, oben offene Hohlkugel K (Radius {RK} cm) ist über einen langen leitenden Draht mit der entfernten neutralen Kugel M (Radius {RM} cm) verbunden; eine zu M identische neutrale Kugel N steht in der Nähe. Alle stehen auf isolierenden Ständern. Vorgang 1: Die Kugel L mit +{qL} nC berührt die Innenfläche von K und wird herausgenommen. Vorgang 2: Der Draht wird durchtrennt, dann berühren sich M und N und werden getrennt.")),
+        },
+      ],
+    });
+  }
+
+  // ======================= anahtarli-ardisik-paylasim =======================
+  // Birbirinden uzak küreler iletken tel + anahtarla bağlanır; bağlı küreler aynı potansiyele gelir: q ∝ r.
+  {
+    const Y = 176; // ayak tabanı
+    const kure = (f, v, x, k, ad, sc) => {
+      const R = sc * v["r" + ad], cy = Y - 14 - R, q = v["q" + ad] || 0, sg = q > 0 ? "+" : q < 0 ? "−" : "";
+      const top = R < 14 ? f.circle(x, cy, R) + (sg ? f.text(x, cy, sg, { size: 11 }) : "") : f.yukluKure(x, cy, R, sg, { n: R < 24 ? 4 : 8 });
+      return { g: top + f.line(x, cy + R, x, Y, "ln thick") + f.line(x - 14, Y, x + 14, Y) + f.line(x, cy - R, x, 34) +
+        f.text(x - R * 0.72 - 10, cy - R * 0.72 - 8, ad, { cls: "b" }) +
+        f.text(x, Y + 20, q ? (q > 0 ? "+" : "") + f.$("q" + ad) + " nC" : FC(f, "nötr", "neutral", "neutral"), { halo: true }) + f.text(x, Y + 38, "r = " + f.$("r" + ad) + " cm", { cls: "mut", halo: true }) };
+    };
+    const bag = (f, x1, x2, ad) => { const m = (x1 + x2) / 2; return f.line(x1, 34, m - 20, 34) + f.switchOpen(m - 20, 34, m + 20, ad) + f.line(m + 20, 34, x2, 34); };
+    function apFig(f, v, k) {
+      const s = f.svg(340, 220);
+      const ads = k === 3 ? ["N", "K", "L", "M"] : k === 2 ? ["L", "K", "M"] : k === 4 ? ["M", "L", "K"] : ["K", "L", "M"];
+      const xs = ads.length === 4 ? [42, 128, 214, 300] : [60, 170, 280];
+      const sc = (ads.length === 4 ? 26 : 32) / Math.max(...ads.map((a) => v["r" + a]));
+      ads.forEach((a, i) => s.add(kure(f, v, xs[i], k, a, sc).g));
+      const sw = k === 3 ? ["S₃", "S₁", "S₂"] : k === 2 || k === 4 ? ["S₁", "S₂"] : ["S₁", "S₂"];
+      for (let i = 0; i < xs.length - 1; i++) s.add(bag(f, xs[i], xs[i + 1], sw[i]));
+      return s;
+    }
+    const e9 = (d) => `abs(${d}) * 6.25`; // 1 nC = 6,25·10⁹ elektron
+    const A1 = ["L'nin", "K'nin", "M'nin", "L'nin", "L'nin"], A1e = ["L", "K", "M", "L", "L"];
+    const A2 = ["M'nin", "K'nin", "K'nin", "L'nin", "M'nin"], A2e = ["M", "K", "K", "L", "M"];
+    const SW = ["S₂", "S₂", "S₃", "S₂", "S₂"];
+    QB.add({
+      id: "yazili-elektrostatik-anahtarli-ardisik-paylasim", subject: "fizik", topic: "elektrostatik", grade: 10, level: 3,
+      aile: "elektrostatik-anahtarli-ardisik-paylasim", type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: U("nC"), answer: "p1", decimals: 1,
+          partial: [{ points: 1, text: L3("1. işlemde bağlı kürelerin toplam yükünü ve paylaşımın yarıçapla orantılı olduğunu yazar.", "Writes the total charge of the connected spheres in step 1 and that it is shared in proportion to radius.", "Schreibt die Gesamtladung der verbundenen Kugeln in Schritt 1 und dass sie proportional zum Radius geteilt wird.") }],
+          text: K5(A1.map((x) => `1. adım: 1. işlem bittiğinde ${x} yükü kaç nC'dir? (İşaretini de yazınız.)`), A1e.map((x) => `Step 1: when the first operation is over, what is the charge of ${x}, in nC? (Include the sign.)`), A1e.map((x) => `1. Schritt: Wie groß ist die Ladung von ${x} nach dem ersten Vorgang, in nC? (Vorzeichen angeben.)`)),
+          solution: K5(["q<sub>L</sub> = q<sub>K</sub>·r<sub>L</sub> / (r<sub>K</sub> + r<sub>L</sub>) = {qK}·{rL} / ({rK} + {rL}) = {=p1:1} nC.", "Toplam: ({qK}) + ({qL}) = {=qK + qL:1} nC; q<sub>K</sub> = {=qK + qL:1}·{rK} / ({rK} + {rL}) = {=p1:1} nC.", "Üç küre birlikte bağlı: q<sub>M</sub> = {qK}·{rM} / ({rK} + {rL} + {rM}) = {=p1:1} nC.", "Toplam: ({qK}) + ({qL}) = {=qK + qL:1} nC; q<sub>L</sub> = {=qK + qL:1}·{rL} / ({rK} + {rL}) = {=p1:1} nC.", "q<sub>L</sub> = q<sub>K</sub>·r<sub>L</sub> / (r<sub>K</sub> + r<sub>L</sub>) = {qK}·{rL} / ({rK} + {rL}) = {=p1:1} nC."],
+            ["q<sub>L</sub> = q<sub>K</sub>·r<sub>L</sub> / (r<sub>K</sub> + r<sub>L</sub>) = {qK}·{rL} / ({rK} + {rL}) = {=p1:1} nC.", "Total: ({qK}) + ({qL}) = {=qK + qL:1} nC; q<sub>K</sub> = {=qK + qL:1}·{rK} / ({rK} + {rL}) = {=p1:1} nC.", "All three spheres are connected: q<sub>M</sub> = {qK}·{rM} / ({rK} + {rL} + {rM}) = {=p1:1} nC.", "Total: ({qK}) + ({qL}) = {=qK + qL:1} nC; q<sub>L</sub> = {=qK + qL:1}·{rL} / ({rK} + {rL}) = {=p1:1} nC.", "q<sub>L</sub> = q<sub>K</sub>·r<sub>L</sub> / (r<sub>K</sub> + r<sub>L</sub>) = {qK}·{rL} / ({rK} + {rL}) = {=p1:1} nC."],
+            ["q<sub>L</sub> = q<sub>K</sub>·r<sub>L</sub> / (r<sub>K</sub> + r<sub>L</sub>) = {qK}·{rL} / ({rK} + {rL}) = {=p1:1} nC.", "Gesamt: ({qK}) + ({qL}) = {=qK + qL:1} nC; q<sub>K</sub> = {=qK + qL:1}·{rK} / ({rK} + {rL}) = {=p1:1} nC.", "Alle drei Kugeln sind verbunden: q<sub>M</sub> = {qK}·{rM} / ({rK} + {rL} + {rM}) = {=p1:1} nC.", "Gesamt: ({qK}) + ({qL}) = {=qK + qL:1} nC; q<sub>L</sub> = {=qK + qL:1}·{rL} / ({rK} + {rL}) = {=p1:1} nC.", "q<sub>L</sub> = q<sub>K</sub>·r<sub>L</sub> / (r<sub>K</sub> + r<sub>L</sub>) = {qK}·{rL} / ({rK} + {rL}) = {=p1:1} nC."]) },
+        { kind: "number", points: 2, unit: U("nC"), answer: "p2", decimals: 1,
+          partial: [{ points: 1, text: L3("2. işlemde bağlanan kürelerin o andaki toplam yükünü doğru alır.", "Uses the correct total charge of the spheres connected in step 2.", "Verwendet die richtige Gesamtladung der in Schritt 2 verbundenen Kugeln.") }],
+          text: K5(A2.map((x) => `2. adım: 2. işlem bittiğinde ${x} yükü kaç nC'dir? (İşaretini de yazınız.)`), A2e.map((x) => `Step 2: when the second operation is over, what is the charge of ${x}, in nC? (Include the sign.)`), A2e.map((x) => `2. Schritt: Wie groß ist die Ladung von ${x} nach dem zweiten Vorgang, in nC? (Vorzeichen angeben.)`)),
+          solution: K5(["L ile M: q<sub>M</sub> = {=p1:1}·{rM} / ({rL} + {rM}) = {=p2:1} nC.", "K'de {=p1:1} nC kalır; K ile M: q<sub>K</sub> = {=p1:1}·{rK} / ({rK} + {rM}) = {=p2:1} nC.", "K'de {=k1:1} nC kalır; K ile N: q<sub>K</sub> = {=k1:1}·{rK} / ({rK} + {rN}) = {=p2:1} nC.", "L ile M: toplam ({=p1:1}) + ({qM}) = {=p1 + qM:1} nC; q<sub>L</sub> = {=p1 + qM:1}·{rL} / ({rL} + {rM}) = {=p2:1} nC.", "S₁ kapalı kaldığından {qK} nC üç küreye paylaşılır: q<sub>M</sub> = {qK}·{rM} / ({rK} + {rL} + {rM}) = {=p2:1} nC."],
+            ["L and M: q<sub>M</sub> = {=p1:1}·{rM} / ({rL} + {rM}) = {=p2:1} nC.", "K keeps {=p1:1} nC; K and M: q<sub>K</sub> = {=p1:1}·{rK} / ({rK} + {rM}) = {=p2:1} nC.", "K keeps {=k1:1} nC; K and N: q<sub>K</sub> = {=k1:1}·{rK} / ({rK} + {rN}) = {=p2:1} nC.", "L and M: total ({=p1:1}) + ({qM}) = {=p1 + qM:1} nC; q<sub>L</sub> = {=p1 + qM:1}·{rL} / ({rL} + {rM}) = {=p2:1} nC.", "Since S₁ stays closed, {qK} nC is shared by three spheres: q<sub>M</sub> = {qK}·{rM} / ({rK} + {rL} + {rM}) = {=p2:1} nC."],
+            ["L und M: q<sub>M</sub> = {=p1:1}·{rM} / ({rL} + {rM}) = {=p2:1} nC.", "K behält {=p1:1} nC; K und M: q<sub>K</sub> = {=p1:1}·{rK} / ({rK} + {rM}) = {=p2:1} nC.", "K behält {=k1:1} nC; K und N: q<sub>K</sub> = {=k1:1}·{rK} / ({rK} + {rN}) = {=p2:1} nC.", "L und M: gesamt ({=p1:1}) + ({qM}) = {=p1 + qM:1} nC; q<sub>L</sub> = {=p1 + qM:1}·{rL} / ({rL} + {rM}) = {=p2:1} nC.", "Da S₁ geschlossen bleibt, verteilt sich {qK} nC auf drei Kugeln: q<sub>M</sub> = {qK}·{rM} / ({rK} + {rL} + {rM}) = {=p2:1} nC."]) },
+        { kind: "number", points: 1, unit: L3("×10⁹ adet", "×10⁹", "×10⁹"), answer: "ne", decimals: 2,
+          text: K5(SW.map((s) => `2. işlem sırasında ${s} anahtarından kaç elektron (×10⁹ adet) geçer? (e = 1,6·10⁻¹⁹ C)`), SW.map((s) => `How many electrons (in units of 10⁹) pass through switch ${s} during the second operation? (e = 1.6·10⁻¹⁹ C)`), SW.map((s) => `Wie viele Elektronen (in Einheiten von 10⁹) fließen beim zweiten Vorgang durch den Schalter ${s}? (e = 1,6·10⁻¹⁹ C)`)),
+          solution: L3("Anahtardan geçen yük |Δq| = {=dq:1} nC; n = {=dq:1}·10⁻⁹ / 1,6·10⁻¹⁹ = {=ne:2}·10⁹.", "Charge through the switch |Δq| = {=dq:1} nC; n = {=dq:1}·10⁻⁹ / 1.6·10⁻¹⁹ = {=ne:2}·10⁹.", "Ladung durch den Schalter |Δq| = {=dq:1} nC; n = {=dq:1}·10⁻⁹ / 1,6·10⁻¹⁹ = {=ne:2}·10⁹.") },
+        { kind: "text", points: 2,
+          text: L3("İletken telle bağlanan uzak iki kürede yük akışının ne zaman durduğunu ve yükün neden yarıçaplarla orantılı paylaşıldığını açıklayınız.", "Explain when the flow of charge between two distant spheres joined by a wire stops, and why the charge is shared in proportion to the radii.", "Erklären Sie, wann der Ladungsfluss zwischen zwei entfernten, durch einen Draht verbundenen Kugeln aufhört und warum die Ladung proportional zu den Radien geteilt wird."),
+          model: L3("Tel bağlanınca elektronlar, küreler aynı elektriksel potansiyele gelene kadar akar; potansiyeller eşitlenince akış durur. Bir kürenin potansiyeli V = kq / r olduğundan kq₁ / r₁ = kq₂ / r₂ olur, yani q₁ / q₂ = r₁ / r₂: büyük küre daha çok yük alır. Toplam yük korunur.", "When the wire is connected, electrons flow until the spheres reach the same electric potential; then the flow stops. The potential of a sphere is V = kq / r, so kq₁ / r₁ = kq₂ / r₂, i.e. q₁ / q₂ = r₁ / r₂: the larger sphere gets more charge. The total charge is conserved.", "Nach dem Verbinden fließen Elektronen, bis beide Kugeln dasselbe elektrische Potential haben; dann hört der Fluss auf. Das Potential einer Kugel ist V = kq / r, also kq₁ / r₁ = kq₂ / r₂, d. h. q₁ / q₂ = r₁ / r₂: Die größere Kugel erhält mehr Ladung. Die Gesamtladung bleibt erhalten."),
+          rubric: [
+            { points: 1, text: L3("Akışın potansiyeller eşitlenince durduğunu yazar.", "States that the flow stops when the potentials are equal.", "Gibt an, dass der Fluss bei gleichem Potential aufhört.") },
+            { points: 1, text: L3("V = kq / r'den q'nun r ile orantılı olduğunu çıkarır (ya da büyük kürenin çok yük aldığını gerekçelendirir).", "Uses V = kq / r to show that q is proportional to r (or justifies that the larger sphere takes more charge).", "Folgert aus V = kq / r, dass q proportional zu r ist (oder begründet, dass die größere Kugel mehr Ladung erhält).") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 zincir: K–L, sonra L–M
+          vars: { qK: { values: [24, 30, 36, 40, 48] }, rK: { values: [5, 10, 15] }, rL: { values: [10, 15, 20] }, rM: { values: [5, 10, 15, 20] },
+            p1: "qK * rL / (rK + rL)", p2: "qK * rL / (rK + rL) * rM / (rL + rM)", dq: "abs(p2)", ne: e9("p2"), k1: 0 },
+          where: [isInt("10 * qK * rL / (rK + rL)"), isInt("10 * p2"), isInt("625 * p2")],
+          figure: (v, f) => apFig(f, v, 1),
+          text: X((w) => w("Yalıtkan ayaklı, birbirinden uzak K, L, M metal kürelerinin yarıçapları sırasıyla {rK} cm, {rL} cm ve {rM} cm'dir. K'nin yükü +{qK} nC'dir; L ve M nötrdür. Küreler arasındaki ince tellerde S₁ (K–L) ve S₂ (L–M) anahtarları açıktır. 1. işlem: S₁ kapatılıp açılıyor. 2. işlem: S₂ kapatılıp açılıyor.",
+            "The distant metal spheres K, L, M on insulating stands have radii {rK} cm, {rL} cm and {rM} cm. K carries +{qK} nC; L and M are neutral. The switches S₁ (K–L) and S₂ (L–M) in the thin wires between them are open. Operation 1: S₁ is closed and opened again. Operation 2: S₂ is closed and opened again.",
+            "Die weit entfernten Metallkugeln K, L, M auf isolierenden Ständern haben die Radien {rK} cm, {rL} cm und {rM} cm. K trägt +{qK} nC; L und M sind neutral. Die Schalter S₁ (K–L) und S₂ (L–M) in den dünnen Drähten sind offen. Vorgang 1: S₁ wird geschlossen und wieder geöffnet. Vorgang 2: S₂ wird geschlossen und wieder geöffnet.")),
+        },
+        { // k2 zıt yüklü K ve L; sonra K–M
+          vars: { qK: { values: [30, 40, 50] }, qL: { values: [-10, -12, -20] }, rK: { values: [10, 15, 20] }, rL: { values: [5, 10, 30] }, rM: { values: [5, 10, 20] },
+            p1: "(qK + qL) * rK / (rK + rL)", p2: "(qK + qL) * rK / (rK + rL) * rK / (rK + rM)", dq: "abs(p1 - p2)", ne: e9("p1 - p2"), k1: 0 },
+          where: [isInt("10 * p1"), isInt("10 * p2"), isInt("625 * (p1 - p2)")],
+          figure: (v, f) => apFig(f, v, 2),
+          text: X((w) => w("Bir gösteri düzeneğinde yalıtkan ayaklı uzak kürelerden K'nin yarıçapı {rK} cm, yükü +{qK} nC; L'nin yarıçapı {rL} cm, yükü {qL} nC; M'nin yarıçapı {rM} cm'dir ve nötrdür. K, S₁ ile L'ye, S₂ ile M'ye bağlanabiliyor. 1. işlem: S₁ kapatılıp açılıyor. 2. işlem: S₂ kapatılıp açılıyor.",
+            "In a demonstration set-up, among the distant spheres on insulating stands K has radius {rK} cm and charge +{qK} nC, L has radius {rL} cm and charge {qL} nC, and M has radius {rM} cm and is neutral. K can be connected to L through S₁ and to M through S₂. Operation 1: S₁ is closed and opened. Operation 2: S₂ is closed and opened.",
+            "In einem Demonstrationsaufbau hat von den entfernten Kugeln auf isolierenden Ständern K den Radius {rK} cm und die Ladung +{qK} nC, L den Radius {rL} cm und die Ladung {qL} nC, M den Radius {rM} cm und ist neutral. K kann über S₁ mit L und über S₂ mit M verbunden werden. Vorgang 1: S₁ wird geschlossen und geöffnet. Vorgang 2: S₂ wird geschlossen und geöffnet.")),
+        },
+        { // k3 üç küre birlikte, sonra K–N
+          vars: { qK: { values: [30, 40, 60, 90] }, rK: { values: [5, 10, 15] }, rL: { values: [5, 10, 20] }, rM: { values: [10, 15, 30] }, rN: { values: [5, 10, 20] },
+            k1: "qK * rK / (rK + rL + rM)", p1: "qK * rM / (rK + rL + rM)", p2: "qK * rK / (rK + rL + rM) * rK / (rK + rN)", dq: "abs(k1 - p2)", ne: e9("k1 - p2") },
+          where: ["rL != rM", isInt("10 * k1"), isInt("10 * p1"), isInt("10 * p2"), isInt("625 * (k1 - p2)")],
+          figure: (v, f) => apFig(f, v, 3),
+          text: X((w) => w("Yalıtkan ayaklı uzak dört metal küreden K +{qK} nC yüklü, L, M ve N nötrdür; yarıçaplar r<sub>K</sub> = {rK} cm, r<sub>L</sub> = {rL} cm, r<sub>M</sub> = {rM} cm, r<sub>N</sub> = {rN} cm'dir. S₁ K ile L'yi, S₂ L ile M'yi, S₃ K ile N'yi bağlar. 1. işlem: S₁ ve S₂ birlikte kapatılıp ikisi birlikte açılıyor. 2. işlem: S₃ kapatılıp açılıyor.",
+            "Of four distant metal spheres on insulating stands, K carries +{qK} nC and L, M, N are neutral; the radii are r<sub>K</sub> = {rK} cm, r<sub>L</sub> = {rL} cm, r<sub>M</sub> = {rM} cm, r<sub>N</sub> = {rN} cm. S₁ connects K and L, S₂ connects L and M, S₃ connects K and N. Operation 1: S₁ and S₂ are closed together and opened together. Operation 2: S₃ is closed and opened.",
+            "Von vier entfernten Metallkugeln auf isolierenden Ständern trägt K +{qK} nC, L, M und N sind neutral; die Radien sind r<sub>K</sub> = {rK} cm, r<sub>L</sub> = {rL} cm, r<sub>M</sub> = {rM} cm, r<sub>N</sub> = {rN} cm. S₁ verbindet K und L, S₂ verbindet L und M, S₃ verbindet K und N. Vorgang 1: S₁ und S₂ werden zusammen geschlossen und zusammen geöffnet. Vorgang 2: S₃ wird geschlossen und geöffnet.")),
+        },
+        { // k4 K(−) ile L(+), sonra L ile yüklü M
+          vars: { qK: { values: [-10, -20, -30] }, qL: { values: [40, 50, 60] }, qM: { values: [-12, -8, 6] }, rK: { values: [5, 10, 15] }, rL: { values: [10, 15, 20] }, rM: { values: [5, 10, 30] },
+            p1: "(qK + qL) * rL / (rK + rL)", p2: "((qK + qL) * rL / (rK + rL) + qM) * rL / (rL + rM)", dq: "abs(p1 - p2)", ne: e9("p1 - p2"), k1: 0 },
+          where: [isInt("10 * p1"), isInt("10 * p2"), isInt("625 * (p1 - p2)"), "abs(p2) > 0.05"],
+          figure: (v, f) => apFig(f, v, 4),
+          text: X((w) => w("Laboratuvarda yalıtkan ayaklı uzak üç küreden K'nin yarıçapı {rK} cm, yükü {qK} nC; L'nin yarıçapı {rL} cm, yükü +{qL} nC; M'nin yarıçapı {rM} cm, yükü {if:qM > 0|+|}{qM} nC'dir. S₁ L ile K'yi, S₂ L ile M'yi bağlar. 1. işlem: S₁ kapatılıp açılıyor. 2. işlem: S₂ kapatılıp açılıyor.",
+            "In a laboratory, of three distant spheres on insulating stands K has radius {rK} cm and charge {qK} nC, L has radius {rL} cm and charge +{qL} nC, M has radius {rM} cm and charge {if:qM > 0|+|}{qM} nC. S₁ connects L and K, S₂ connects L and M. Operation 1: S₁ is closed and opened. Operation 2: S₂ is closed and opened.",
+            "Im Labor hat von drei entfernten Kugeln auf isolierenden Ständern K den Radius {rK} cm und die Ladung {qK} nC, L den Radius {rL} cm und die Ladung +{qL} nC, M den Radius {rM} cm und die Ladung {if:qM > 0|+|}{qM} nC. S₁ verbindet L und K, S₂ verbindet L und M. Vorgang 1: S₁ wird geschlossen und geöffnet. Vorgang 2: S₂ wird geschlossen und geöffnet.")),
+        },
+        { // k5 S₁ kapalı kalırken S₂ de kapatılır
+          vars: { qK: { values: [24, 30, 36, 40, 48, 60] }, rK: { values: [10, 15, 20] }, rL: { values: [5, 10] }, rM: { values: [15, 20, 30] },
+            p1: "qK * rL / (rK + rL)", p2: "qK * rM / (rK + rL + rM)", dq: "abs(p2)", ne: e9("p2"), k1: 0 },
+          where: [isInt("10 * p1"), isInt("10 * p2"), isInt("625 * p2")],
+          figure: (v, f) => apFig(f, v, 5),
+          text: X((w) => w("Yalıtkan ayaklı uzak K, L, M kürelerinin yarıçapları {rK} cm, {rL} cm ve {rM} cm; K'nin yükü +{qK} nC, L ve M nötrdür. S₁ K ile L'yi, S₂ L ile M'yi bağlar. 1. işlem: S₁ kapatılıyor ve denge kuruluyor. 2. işlem: S₁ kapalı tutulurken S₂ de kapatılıyor; denge kurulunca iki anahtar birlikte açılıyor.",
+            "The distant spheres K, L, M on insulating stands have radii {rK} cm, {rL} cm and {rM} cm; K carries +{qK} nC, L and M are neutral. S₁ connects K and L, S₂ connects L and M. Operation 1: S₁ is closed and equilibrium is reached. Operation 2: with S₁ kept closed, S₂ is also closed; after equilibrium both switches are opened together.",
+            "Die entfernten Kugeln K, L, M auf isolierenden Ständern haben die Radien {rK} cm, {rL} cm und {rM} cm; K trägt +{qK} nC, L und M sind neutral. S₁ verbindet K und L, S₂ verbindet L und M. Vorgang 1: S₁ wird geschlossen, und das Gleichgewicht stellt sich ein. Vorgang 2: Bei geschlossenem S₁ wird auch S₂ geschlossen; nach dem Gleichgewicht werden beide Schalter zusammen geöffnet.")),
         },
       ],
     });

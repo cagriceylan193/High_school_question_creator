@@ -197,4 +197,25 @@ S["yazili-elektrostatik-ici-bos-kure-iki-islem"] = {
   },
 };
 
+// Telle bağlı uzak küreler eşit potansiyelde: kq₁/r₁ = kq₂/r₂ ⇒ her küre Q·r/Σr alır. Elektron: |Δq| / e.
+const AP = (s) => {
+  const pay = (Q, rs) => rs.map((r) => (Q * r) / rs.reduce((a, b) => a + b, 0));
+  let a, b, d;
+  switch (s.kurgu) {
+    case 1: { const [, L] = pay(s.qK, [s.rK, s.rL]); const [, M] = pay(L, [s.rL, s.rM]); a = L; b = M; d = M; break; }
+    case 2: { const [K] = pay(s.qK + s.qL, [s.rK, s.rL]); const [K2] = pay(K, [s.rK, s.rM]); a = K; b = K2; d = K - K2; break; }
+    case 3: { const [K, , M] = pay(s.qK, [s.rK, s.rL, s.rM]); const [K2, N] = pay(K, [s.rK, s.rN]); a = M; b = K2; d = N; break; }
+    case 4: { const [, L] = pay(s.qK + s.qL, [s.rK, s.rL]); const [L2, M2] = pay(L + s.qM, [s.rL, s.rM]); a = L; b = L2; d = M2 - s.qM; break; }
+    default: { const [, L] = pay(s.qK, [s.rK, s.rL]); const [, , M] = pay(s.qK, [s.rK, s.rL, s.rM]); a = L; b = M; d = M; }
+  }
+  return [a, b, Math.abs(d * 1e-9) / 1.6e-19 / 1e9];
+};
+S["yazili-elektrostatik-anahtarli-ardisik-paylasim"] = {
+  parts: {
+    0: (s) => AP(s)[0],
+    1: (s) => AP(s)[1],
+    2: (s) => AP(s)[2],
+  },
+};
+
 module.exports = S;
