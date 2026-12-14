@@ -81,4 +81,20 @@ S["yazili-hareket-cember-yayi-yol-yer-degistirme-tur"] = { parts: {
   3: (s) => { const c = cem(s); return 2 * c.r / c.t; },
 } };
 
+// ---- 9 ısı: boyca genleşme (SI: m); iki parça derze doğru uzar ----
+const GN = {
+  1: { aA: 12, aB: 12, LA: [10, 12, 15, 12, 10], LB: [10, 12, 15, 10, 12], dT: [40, 50, 40, 35, 60], g: [12, 18, 18, 12, 20] },
+  2: { aA: 17, aB: 12, LA: [5, 6, 4, 5, 8], LB: [4, 5, 6, 5, 6], dT: [60, 70, 50, 80, 60], g: [10, 15, 10, 15, 16] },
+  3: { aA: 24, aB: 17, LA: [0.5, 0.4, 0.5, 0.6, 0.5], LB: [0.5, 0.5, 0.4, 0.6, 0.5], dT: [80, 60, 70, 50, 90], g: [2, 1.5, 2, 1.6, 2.5] },
+  4: { aA: 24, aB: 12, LA: [15, 20, 12, 18, 10], LB: [20, 25, 16, 20, 12.5], dT: [50, 40, 60, 45, 70], g: [40, 40, 40, 40, 35] },
+  5: { aA: 9, aB: 9, LA: [2, 1.5, 2.5, 2, 3], LB: [1.5, 2, 2, 2.5, 2], dT: [50, 60, 40, 70, 45], g: [3, 3, 3, 4, 3] },
+};
+const gen = (s) => { const d = GN[s.kurgu], i = s.p - 1;
+  const dA = d.aA * 1e-6 * d.LA[i] * d.dT[i], dB = d.aB * 1e-6 * d.LB[i] * d.dT[i]; return { dA, dB, kal: d.g[i] * 1e-3 - dA - dB }; };
+S["yazili-isi-boyca-genlesme-derz-kalan-bosluk"] = { parts: {
+  0: (s) => gen(s).dA * 1000,
+  1: (s) => gen(s).dB * 1000,
+  2: (s) => gen(s).kal * 1000,
+} };
+
 module.exports = S;

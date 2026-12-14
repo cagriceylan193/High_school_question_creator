@@ -1244,4 +1244,5 @@ QB.curriculum({
   "yazili-hareket-hareketli-ortam-yere-gore-hiz": 9,  // FİZ.9.2.6 hareketin temel kavramları (yere göre hız)
   "yazili-hareket-iki-arac-konum-tablosu-hiz-uzaklik": 9,  // FİZ.9.2.7 düzgün doğrusal hareket
   "yazili-hareket-cember-yayi-yol-yer-degistirme-tur": 9,  // FİZ.9.2.6 yol, yer değiştirme, ortalama hız
+  "yazili-isi-boyca-genlesme-derz-kalan-bosluk": 0,  // genleşme Maarif programında yok (eski program 9. sınıf ısı); FİZ.9.4.2 ısı-sıcaklık ilişkisine yakın
 });
