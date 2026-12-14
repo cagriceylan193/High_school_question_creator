@@ -1225,6 +1225,13 @@ QB.curriculum({
   "yazili-elektrostatik-farkli-yaricap-kure-yuk-paylasimi": 0,  // elektriklenme Maarif programında yok (TYT)
   "yazili-elektrik-ampul-devre-akim-guc-parlaklik": 10,  // FİZ.10.3.4 dirençlerin bağlanması, eşdeğer direnç, güç
   "yazili-elektrik-pil-grubu-ampul-yanma-suresi": 10,  // FİZ.10.3.5 üreteçlerin bağlanması (seri, paralel, ters)
+  // --- k11p3 (#174) ---
+  "fiz11-vektor-nehir-gecis-acik": 0,                  // bağıl hareket (akıntıda karşıya geçiş), Maarif 11'de yok
+  "fiz11-vektor-rampa-ip-bilesen-acik": 11,            // FİZ.11.1.5 serbest cisim diyagramı (eğik düzlem, açılı ip, sürtünme)
+  "fiz11-vektor-kavsak-en-yakin-uzaklik-acik": 0,      // bağıl hız (dik yollarda iki araç)
+  "fiz11-vektor-uc-boyut-yer-degistirme-acik": 9,      // FİZ.9.2.4 vektörlerle toplama (üç boyut)
+  "fiz11-manyetizma-iki-paralel-tel-acik": 11,         // FİZ.11.2.5 düz telin manyetik alanı, iki tel arası kuvvet
+  "fiz11-manyetizma-jenerator-etkin-guc-acik": 11,     // FİZ.11.2.12 alternatif akım (etkin değer, güç)
   // --- aile43 ---
   "fiz10-manyetizma-halka-merkez-kolay": 11,  // FİZ.11.2.6 akım makarasının merkez alanı (halka)
   "fiz10-manyetizma-bobin-tel-boyu-kolay": 11,  // FİZ.11.2.6 akım makarasının alanı (telden bobin)

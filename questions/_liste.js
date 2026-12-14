@@ -159,6 +159,8 @@
     "fizik-hareket-aile30.js",
     "fizik-kuvvet-aile30.js",
     "fizik-vektor-aile30.js",
+    "fizik-vektor-k11p3.js",
+    "fizik-manyetizma-k11p3.js",
     "fizik-manyetizma-aile30.js",
     "fizik-optik-aile30.js",
     "fizik-elektrikalan-aile30.js",
