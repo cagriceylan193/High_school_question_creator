@@ -1159,4 +1159,5 @@ QB.curriculum({
   "fiz9-kaldirma-hava-kuvvet-kolay": 9,  // FİZ.9.3.6 Kaldırma kuvveti (gazlarda)
   "fiz9-kaldirma-askida-kosul-kolay": 9,  // FİZ.9.3.6 Kaldırma kuvveti (askıda kalma)
   "fiz9-kaldirma-hava-hacim-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti (gazlarda, ters)
+  "fiz9-kaldirma-hava-terazi-zor": 9,  // FİZ.9.3.6 Kaldırma kuvveti (gazlarda, hassas tartım)
 });

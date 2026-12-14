@@ -281,5 +281,104 @@
     ],
   });
 
+  // ---------- 4) fiz9-kaldirma-hava-terazi-zor: havanın kaldırma kuvveti ve hassas tartım (iki adımlı) ----------
+  const okuma = (s, f, cx, yb, w, et, alt) => s.add(f.terazi(cx - w / 2, yb, w, et), f.text(cx, yb + 50, alt, { cls: "mut", halo: true }));
+  QB.add({
+    id: "fiz9-kaldirma-hava-terazi-zor", subject: "fizik", topic: "kaldirma", grade: 9, level: 3,
+    aile: "a101-kaldirma-hava", outcome: "FİZ.9.3.6", beceri: ["KB2.10", "KB2.14"], decimals: 2, unit: "g",
+    scenarios: [
+      { // k1 eşit kollu terazi: köpük blok – pirinç ağırlık, vakuma alınınca
+        vars: { V: { values: [10, 14, 20, 25] } },
+        answer: "1.2 * V - 0.06", distractors: ["1.2 * V", "1.2 * V + 0.06", "0.12 * V", "2.4 * V - 0.06"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), a = 44 + v.V;
+          s.add(f.esitKolluTerazi(200, 104, 220), f.rect(90 - a / 2, 90 - a, a, a, "obj", 2), f.rect(296, 74, 28, 16, "obj", 1));
+          s.add(f.text(90, 90 - a - 8, "V = " + f.n(v.V) + " L", { halo: true }), f.text(310, 64, FC(f, "pirinç 420 g", "brass 420 g", "Messing 420 g"), { halo: true }));
+          s.add(f.text(200, 194, FC(f, "havada dengede (hava 1,2 kg/m³)", "balanced in air (air 1.2 kg/m³)", "im Gleichgewicht in Luft (Luft 1,2 kg/m³)"), { cls: "mut", halo: true }));
+          return s;
+        },
+        text: X((w) => w("Eşit kollu bir terazinin sol kefesinde hacmi {V} L olan köpük bir blok, sağ kefesinde toplam kütlesi 420 g olan pirinç ağırlıklar (özkütle 8,4 g/cm³) vardır. Terazi, havanın özkütlesinin 1,2 kg/m³ olduğu ortamda dengededir. Terazi vakuma alınırsa dengeyi yeniden kurmak için sağ kefeye kaç g kütle eklenmelidir?",
+          "An equal-arm balance has a foam block of volume {V} L on its left pan and brass weights with a total mass of 420 g (density 8.4 g/cm³) on its right pan. The balance is in equilibrium in air of density 1.2 kg/m³. If the balance is placed in a vacuum, what mass, in g, must be added to the right pan to restore equilibrium?",
+          "Auf der linken Schale einer gleicharmigen Balkenwaage liegt ein Schaumstoffblock mit dem Volumen {V} L, auf der rechten Schale liegen Messinggewichte mit einer Gesamtmasse von 420 g (Dichte 8,4 g/cm³). Die Waage ist in Luft der Dichte 1,2 kg/m³ im Gleichgewicht. Wie viel g Masse muss man auf die rechte Schale legen, um das Gleichgewicht wiederherzustellen, wenn die Waage ins Vakuum gebracht wird?")),
+        steps: X((w) => [
+          w("Havada her cisim, yerinden ettiği havanın ağırlığı kadar hafif görünür. Köpük: {V} L · 1,2 g/L = {=1.2*V:1} g; pirinç: V = 420/8,4 = 50 cm³ = 0,05 L → 0,05 · 1,2 = 0,06 g.", "In air each object appears lighter by the weight of the air it displaces. Foam: {V} L · 1.2 g/L = {=1.2*V:1} g; brass: V = 420/8.4 = 50 cm³ = 0.05 L → 0.05 · 1.2 = 0.06 g.", "In Luft erscheint jeder Körper um das Gewicht der verdrängten Luft leichter. Schaumstoff: {V} L · 1,2 g/L = {=1.2*V:1} g; Messing: V = 420/8,4 = 50 cm³ = 0,05 L → 0,05 · 1,2 = 0,06 g."),
+          w("Vakumda bu kayıplar ortadan kalkar; köpük tarafı {=1.2*V:1} − 0,06 = {=1.2*V-0.06:2} g ağır basar. Sağ kefeye {=1.2*V-0.06:2} g eklenmelidir.", "In a vacuum these losses disappear; the foam side is heavier by {=1.2*V:1} − 0.06 = {=1.2*V-0.06:2} g. So {=1.2*V-0.06:2} g must be added to the right pan.", "Im Vakuum fallen diese Verluste weg; die Schaumstoffseite ist um {=1.2*V:1} − 0,06 = {=1.2*V-0.06:2} g schwerer. Auf die rechte Schale müssen {=1.2*V-0.06:2} g gelegt werden.")]),
+      },
+      { // k2 deniz seviyesi → dağ evi: dijital terazinin yeni okuması
+        decimals: 0,
+        vars: { V: { values: [20, 30, 40, 50] }, M: { values: [600, 800, 1000] } },
+        answer: "M + 0.2 * V", distractors: ["M - 0.2 * V", "M + 1.2 * V", "M + 2 * V", "M - 1.2 * V"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), a = 40 + v.V * 0.6;
+          [[100, f.n(v.M) + " g", FC(f, "deniz seviyesi: 1,2 kg/m³", "sea level: 1.2 kg/m³", "Meereshöhe: 1,2 kg/m³")], [300, "? g", FC(f, "dağ evi: 1,0 kg/m³", "mountain hut: 1.0 kg/m³", "Berghütte: 1,0 kg/m³")]].forEach(([cx, et, alt]) => {
+            s.add(f.rect(cx - a / 2, 136 - a, a, a, "obj", 2), f.text(cx, 136 - a / 2, "V = " + f.n(v.V) + " L", { size: 12, halo: true }));
+            okuma(s, f, cx, 136, 70, et, alt);
+          });
+          return s;
+        },
+        text: X((w) => w("Deniz seviyesinde (hava 1,2 kg/m³) doğru ayarlı bir dijital terazi, dış hacmi {V} L olan kapalı bir karton kutu için {M} g gösteriyor. Terazi ve kutu, havanın özkütlesinin 1,0 kg/m³ olduğu bir dağ evine götürülüyor. Terazi burada kaç g gösterir? (g her iki yerde aynı alınacak.)",
+          "At sea level (air 1.2 kg/m³), a correctly calibrated digital scale shows {M} g for a closed cardboard box with an outer volume of {V} L. The scale and the box are taken to a mountain hut where the density of air is 1.0 kg/m³. What does the scale show there, in g? (Take g to be the same at both places.)",
+          "Auf Meereshöhe (Luft 1,2 kg/m³) zeigt eine richtig kalibrierte Digitalwaage für einen geschlossenen Karton mit dem Außenvolumen {V} L {M} g an. Waage und Karton werden in eine Berghütte gebracht, in der die Dichte der Luft 1,0 kg/m³ beträgt. Was zeigt die Waage dort in g an? (g ist an beiden Orten gleich.)")),
+        steps: X((w) => [
+          w("Terazi, gerçek kütleden yerinden edilen havanın kütlesini eksik gösterir. Gerçek kütle = {M} + {V} · 1,2 = {=M+1.2*V:0} g.", "The scale shows the true mass minus the mass of the displaced air. True mass = {M} + {V} · 1.2 = {=M+1.2*V:0} g.", "Die Waage zeigt die wahre Masse abzüglich der Masse der verdrängten Luft. Wahre Masse = {M} + {V} · 1,2 = {=M+1.2*V:0} g."),
+          w("Dağ evinde okuma = {=M+1.2*V:0} − {V} · 1,0 = {=M+0.2*V:0} g (hava seyreldiği için okuma artar).", "Reading at the hut = {=M+1.2*V:0} − {V} · 1.0 = {=M+0.2*V:0} g (the reading increases because the air is thinner).", "Anzeige in der Hütte = {=M+1.2*V:0} − {V} · 1,0 = {=M+0.2*V:0} g (die Anzeige steigt, weil die Luft dünner ist).")]),
+      },
+      { // k3 helyum balonu bir ağırlığa bağlı, ağırlık terazide
+        decimals: 1,
+        vars: { V: { values: [10, 15, 20, 25] }, M: { values: [50, 100] } },
+        answer: "M + 5 - 1.02 * V", distractors: ["M + 5 - 1.2 * V", "M + 5", "M + 5 - 0.18 * V", "M + 5 + 0.18 * V"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), R = 18 + v.V, cy = 14 + R, yb = 140;
+          s.add(f.balonSekli(160, cy, R, R * 1.08, { et: "He" }), f.line(160, cy + R * 1.08 + 6, 160, yb - 20));
+          s.add(f.rect(146, yb - 20, 28, 20, "obj", 2), f.terazi(125, yb, 70, "? g"));
+          etiketler(s, f, 250, 40, ["V = " + f.n(v.V) + " L", FC(f, "zar: 5 g", "skin: 5 g", "Hülle: 5 g"), FC(f, "ağırlık: ", "weight: ", "Gewicht: ") + f.n(v.M) + " g", FC(f, "He: 0,18 kg/m³", "He: 0.18 kg/m³", "He: 0,18 kg/m³"), FC(f, "hava: 1,2 kg/m³", "air: 1.2 kg/m³", "Luft: 1,2 kg/m³")]);
+          return s;
+        },
+        text: X((w) => w("Zarının kütlesi 5 g olan bir balon {V} L helyumla (0,18 kg/m³) doldurulup ipiyle {M} g'lık bir ağırlığa bağlanıyor. Ağırlık dijital bir terazinin üzerinde duruyor ve ip gergindir. Havanın özkütlesi 1,2 kg/m³ olduğuna göre terazi kaç g gösterir? (İpin kütlesi ve ağırlığın hacmi ihmal edilecek.)",
+          "A balloon whose skin has a mass of 5 g is filled with {V} L of helium (0.18 kg/m³) and tied by its string to a {M} g weight. The weight rests on a digital scale and the string is taut. The density of air is 1.2 kg/m³. What does the scale show, in g? (Neglect the mass of the string and the volume of the weight.)",
+          "Ein Ballon, dessen Hülle 5 g wiegt, wird mit {V} L Helium (0,18 kg/m³) gefüllt und mit seiner Schnur an ein {M}-g-Gewicht gebunden. Das Gewicht steht auf einer Digitalwaage, die Schnur ist gespannt. Die Dichte der Luft beträgt 1,2 kg/m³. Was zeigt die Waage in g an? (Masse der Schnur und Volumen des Gewichts vernachlässigen.)")),
+        steps: X((w) => [
+          w("Balonun toplam kütlesi: 5 + {V} · 0,18 = {=5+0.18*V:1} g; yerinden ettiği hava: {V} · 1,2 = {=1.2*V:0} g. Balon ipi {=1.2*V:0} − {=5+0.18*V:1} = {=1.02*V-5:1} g'lık bir ağırlığa eşit kuvvetle yukarı çeker.", "Total mass of the balloon: 5 + {V} · 0.18 = {=5+0.18*V:1} g; displaced air: {V} · 1.2 = {=1.2*V:0} g. The balloon pulls the string up with a force equal to the weight of {=1.2*V:0} − {=5+0.18*V:1} = {=1.02*V-5:1} g.", "Gesamtmasse des Ballons: 5 + {V} · 0,18 = {=5+0.18*V:1} g; verdrängte Luft: {V} · 1,2 = {=1.2*V:0} g. Der Ballon zieht die Schnur mit einer Kraft nach oben, die dem Gewicht von {=1.2*V:0} − {=5+0.18*V:1} = {=1.02*V-5:1} g entspricht."),
+          w("Terazi okuması = {M} − {=1.02*V-5:1} = {=M+5-1.02*V:1} g.", "Scale reading = {M} − {=1.02*V-5:1} = {=M+5-1.02*V:1} g.", "Anzeige der Waage = {M} − {=1.02*V-5:1} = {=M+5-1.02*V:1} g.")]),
+      },
+      { // k4 eşit kollu terazi basınçlı odaya alınıyor
+        decimals: 1,
+        vars: { V: { values: [2, 3, 4, 5] } },
+        answer: "1.2 * V", distractors: ["2.4 * V", "3.6 * V", "0.6 * V", "1.8 * V"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), a = 30 + v.V * 6;
+          s.add(f.rect(40, 26, 320, 168, "ghost", 10), f.esitKolluTerazi(200, 116, 200));
+          s.add(f.rect(100 - a / 2, 102 - a, a, a, "obj", 1), f.rect(286, 90, 28, 12, "obj", 1));
+          s.add(f.text(100, 102 - a - 8, FC(f, "tahta: ", "wood: ", "Holz: ") + f.n(v.V) + " L", { halo: true }), f.text(300, 82, FC(f, "çelik", "steel", "Stahl"), { halo: true }));
+          s.add(f.text(200, 18, FC(f, "basınçlı oda: hava 2,4 kg/m³", "pressure chamber: air 2.4 kg/m³", "Druckkammer: Luft 2,4 kg/m³"), { halo: true }));
+          return s;
+        },
+        text: X((w) => w("Eşit kollu bir terazinin sol kefesinde hacmi {V} L olan tahta bir blok, sağ kefesinde çelik ağırlıklar vardır ve terazi normal havada (1,2 kg/m³) dengededir. Terazi, havasının özkütlesi 2,4 kg/m³ olan basınçlı bir odaya konuyor. Dengeyi yeniden kurmak için tahta bloğun bulunduğu kefeye kaç g kütle eklenmelidir? (Çelik ağırlıkların hacmi ihmal edilecek.)",
+          "An equal-arm balance has a wooden block of volume {V} L on its left pan and steel weights on its right pan, and it is in equilibrium in normal air (1.2 kg/m³). The balance is placed in a pressure chamber where the density of the air is 2.4 kg/m³. What mass, in g, must be added to the pan with the wooden block to restore equilibrium? (Neglect the volume of the steel weights.)",
+          "Auf der linken Schale einer gleicharmigen Balkenwaage liegt ein Holzblock mit dem Volumen {V} L, auf der rechten Schale liegen Stahlgewichte; in normaler Luft (1,2 kg/m³) ist die Waage im Gleichgewicht. Die Waage wird in eine Druckkammer gebracht, in der die Luft die Dichte 2,4 kg/m³ hat. Wie viel g Masse muss man auf die Schale mit dem Holzblock legen, um das Gleichgewicht wiederherzustellen? (Volumen der Stahlgewichte vernachlässigen.)")),
+        steps: X((w) => [
+          w("Normal havada bloğa etkiyen kaldırma kuvveti {V} · 1,2 = {=1.2*V:1} g'lık, basınçlı odada {V} · 2,4 = {=2.4*V:1} g'lık bir ağırlığa eşittir.", "In normal air the buoyant force on the block equals the weight of {V} · 1.2 = {=1.2*V:1} g, in the chamber the weight of {V} · 2.4 = {=2.4*V:1} g.", "In normaler Luft entspricht der Auftrieb auf den Block dem Gewicht von {V} · 1,2 = {=1.2*V:1} g, in der Druckkammer dem Gewicht von {V} · 2,4 = {=2.4*V:1} g."),
+          w("Tahta taraf {=2.4*V:1} − {=1.2*V:1} = {=1.2*V:1} g hafifler; bu kadar kütle tahtanın kefesine eklenmelidir.", "The wooden side becomes lighter by {=2.4*V:1} − {=1.2*V:1} = {=1.2*V:1} g; this mass must be added to the wooden block's pan.", "Die Holzseite wird um {=2.4*V:1} − {=1.2*V:1} = {=1.2*V:1} g leichter; diese Masse muss auf die Schale des Holzblocks gelegt werden.")]),
+      },
+      { // k5 baskülde tartılan kişinin gerçek kütlesi
+        decimals: 0,
+        vars: { R: { values: [50, 60, 70, 80] } },
+        answer: "R * 1200 / 998.8", distractors: ["0.6 * R", "2.4 * R", "0.12 * R", "12 * R"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200);
+          s.add(f.ground(30, 370, 190), f.rect(80, 172, 80, 18, "obj", 3), f.kisi(120, 172, 120, 1), f.text(120, 185, f.n(v.R) + ",0 kg", { size: 11 }));
+          etiketler(s, f, 220, 60, [FC(f, "hava: 1,2 kg/m³", "air: 1.2 kg/m³", "Luft: 1,2 kg/m³"), FC(f, "vücut: 1,0 g/cm³", "body: 1.0 g/cm³", "Körper: 1,0 g/cm³"), FC(f, "Δm = ? g", "Δm = ? g", "Δm = ? g")]);
+          return s;
+        },
+        text: X((w) => w("Bir kişi, deniz seviyesinde (hava 1,2 kg/m³) doğru ayarlı bir baskülde tartılıyor ve baskül {R},0 kg gösteriyor. Vücudun ortalama özkütlesi 1,0 g/cm³ olduğuna göre kişinin gerçek kütlesi, baskülün gösterdiğinden yaklaşık kaç g fazladır?",
+          "A person is weighed at sea level (air 1.2 kg/m³) on a correctly calibrated bathroom scale, which shows {R}.0 kg. The average density of the body is 1.0 g/cm³. By about how many grams is the person's true mass greater than the value shown on the scale?",
+          "Eine Person wird auf Meereshöhe (Luft 1,2 kg/m³) auf einer richtig kalibrierten Personenwaage gewogen; die Waage zeigt {R},0 kg an. Die mittlere Dichte des Körpers beträgt 1,0 g/cm³. Um etwa wie viel Gramm ist die wahre Masse der Person größer als der angezeigte Wert?")),
+        steps: X((w) => [
+          w("Vücut hacmi V ≈ {R} kg ÷ 1,0 kg/L ≈ {R} L.", "Body volume V ≈ {R} kg ÷ 1.0 kg/L ≈ {R} L.", "Körpervolumen V ≈ {R} kg ÷ 1,0 kg/L ≈ {R} L."),
+          w("Baskül, yerinden edilen havanın kütlesi kadar eksik gösterir: Δm ≈ {R} L · 1,2 g/L ≈ {=R*1200/998.8:0} g.", "The scale shows less by the mass of the displaced air: Δm ≈ {R} L · 1.2 g/L ≈ {=R*1200/998.8:0} g.", "Die Waage zeigt um die Masse der verdrängten Luft weniger an: Δm ≈ {R} L · 1,2 g/L ≈ {=R*1200/998.8:0} g.")]),
+      },
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

@@ -150,6 +150,7 @@ const ORNEK = [
   ["prizma", "Madde", 200, 110, `f.prizma(20, 90, 50, 50, { et: "K" }) + f.prizma(100, 90, 60, 30, { et: "L", bos: 14, dz: 14 })`],
   ["olcuSilindiri", "Madde", 220, 230, `f.olcuSilindiri(60, 200, 56, 170, { max: 100, kat: [{ v: 40, cls: "liq", et: "su" }, { v: 30, cls: "liq2", et: "yağ" }], cisim: { v: 10, kind: "kure" }, okuma: [{ v: 80, et: "80" }] })`],
   ["terazi", "Madde", 220, 90, `f.vessel(60, 10, 70, 40, 25) + f.terazi(60, 50, 70, "250 g")`],
+  ["esitKolluTerazi", "Kaldırma", 300, 170, `f.esitKolluTerazi(150, 80, 200, { egim: 8 }) + f.rect(25, 24, 50, 50, "obj", 2) + f.rect(240, 44, 20, 14, "obj", 1)`],
   ["kapSivi", "Kaldırma", 340, 150, `f.kapSivi(10, 20, 100, 120, 80, { kind: "beher" }) + f.kapSivi(120, 20, 100, 120, 60, { kind: "akvaryum", cls: "liq2", cls2: "liq", lh2: 30 }) + f.kapSivi(230, 20, 100, 120, 90, { kind: "kova" })`],
   ["cisimSekli", "Kaldırma", 340, 60, `["blok", "kure", "tahta", "buz", "tas", "silindir", "mantar"].map((k, i) => f.cisimSekli(25 + i * 48, 30, 36, 36, k)).join("")`],
   ["dinamometre", "Kaldırma", 100, 110, `f.dinamometre(50, 10, "12 N")`],

@@ -35,4 +35,14 @@ S["fiz9-kaldirma-hava-hacim-ters-orta"] = (s) => {
   return s.F / (0.75 * g);                                   // m³
 };
 
+S["fiz9-kaldirma-hava-terazi-zor"] = (s) => {
+  const k = s.kurgu, gL = (rho, VL) => rho * VL;     // kg/m³ · L = g
+  if (k === 1) return gL(1.2, s.V) - gL(1.2, 420 / 8.4 / 1000);
+  if (k === 2) { const m = s.M + gL(1.2, s.V); return m - gL(1.0, s.V); }
+  if (k === 3) { const kaldirma = gL(1.2, s.V) - (5 + gL(0.18, s.V)); return s.M - kaldirma; }
+  if (k === 4) return gL(2.4, s.V) - gL(1.2, s.V);
+  const m = (s.R * 1000) / (1 - 1.2 / 1000);          // m − 1,2·(m/1000) = R (g)
+  return m - s.R * 1000;
+};
+
 module.exports = S;

@@ -1232,7 +1232,19 @@
     const F = root.QB_FIG;
     return F.rect(x - 28, yTaban, w + 56, 10, "obj", 2) + F.rect(x - 18, yTaban + 10, w + 36, 22, "obj", 3) + F.text(x + w / 2, yTaban + 21, et, { size: 12 });
   }
-  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi });
+  // esitKolluTerazi(cx, y, w, o): eşit kollu terazi, kefeler kirişin uçlarında üstte; y kiriş (dayanak) yüksekliği, w kiriş uzunluğu.
+  // Kefe üst yüzleri y − 14 (o.egim px: sol kefe aşağı, sağ yukarı); kefe genişliği o.kw = 80; ayak tabanı y + 70. Cisimler kefe yüzüne çağıranda konur.
+  function esitKolluTerazi(cx, y, w, o = {}) {
+    const F = root.QB_FIG, e = o.egim || 0, kw = o.kw || 80, h = w / 2;
+    let g = F.poly([[cx, y], [cx - 12, y + 70], [cx + 12, y + 70]], "obj") + F.line(cx - 40, y + 70, cx + 40, y + 70, "ln thick");
+    g += F.line(cx - h, y + e, cx + h, y - e, "ln thick") + F.dot(cx, y, 3);
+    for (const [sx, ey] of [[-1, e], [1, -e]]) {
+      const x = cx + sx * h, yk = y - 14 + ey;
+      g += F.line(x, y + ey, x, yk + 4) + F.poly([[x - 10, yk + 4], [x + 10, yk + 4], [x + kw / 2, yk], [x - kw / 2, yk]], "obj");
+    }
+    return g;
+  }
+  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi, esitKolluTerazi });
 
   // --- Basınç sahneleri (K14 parti 13): vantuz, kapaklı kap, pistonlu silindir ---
   // vantuz(x, y, w, o): düşey yüzeye (x'te; taramalı duvar solda) yapışmış vantuz — yarım küre kap (yükseklik w), sağda sap ve halka.
