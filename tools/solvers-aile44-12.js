@@ -134,33 +134,176 @@ S["fiz12-dalga-young-eksik-sacak-zor"] = (s) => {
   const d = (s.L * 650e-9) / (s.dx * 1e-3); return (d / s.m) * 1e6; // m. saçak ilk kayıp ⇒ d/a = m
 };
 
+// ---- fiz12-momentum-ortalama-kuvvet-kolay ----
+// Formül yerine itme adım adım uygulanır: sabit bir F kuvveti Δt boyunca küçük adımlarla hızı değiştirir (Euler, sabit kuvvette tam);
+// istenen son hızı veren F (ya da Δt, ya da son hız) ikiye bölme ile bulunur. SI birimleri.
+const Mo44_itme = (m, v0, F, dt, n = 400) => { let v = v0; const h = dt / n; for (let i = 0; i < n; i++) v += (F / m) * h; return v; };
+const Mo44_ara = (f, hedef, lo, hi) => { // f artan: f(x) = hedef
+  for (let i = 0; i < 200; i++) { const x = (lo + hi) / 2; if (f(x) > hedef) hi = x; else lo = x; }
+  return (lo + hi) / 2;
+};
 S["fiz12-momentum-ortalama-kuvvet-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) { // +x yönünde gelen top durur: gereken kuvvet −F; |F| ara
+    const m = s.m / 1000, dt = s.dt / 1000;
+    return Mo44_ara((F) => -Mo44_itme(m, s.v, -F, dt), 0, 0, 1e6);
+  }
+  if (k === 2) { const m = 0.145, dt = s.dt / 1000; return Mo44_ara((F) => -Mo44_itme(m, s.v1, -F, dt), s.v2, 0, 1e7) / 1000; }
+  if (k === 3) { // aşağı yönde v ile gelen yumurta: net ivme (F − mg)/m yukarı; hız sıfıra inene dek süre say (1 µs adım, son adım kesirli)
+    const m = s.m / 1000, a = (s.F - m * 10) / m; let v = s.v, t = 0; const h = 1e-6;
+    while (v - a * h > 0) { v -= a * h; t += h; }
+    return (t + v / a) * 1000;
+  }
+  if (k === 4) { // iki cisim arasında sabit etkileşme kuvveti: bağıl hız sıfırlanana dek geçen süre Δt olmalı
+    const tYapis = (F) => { const aK = F / s.m, aA = F / s.M; return s.v / (aK + aA); }; // F büyüdükçe süre kısalır
+    return Mo44_ara((F) => -tYapis(F), -s.dt, 1e-6, 1e6);
+  }
+  // k5: ters yönde F kuvveti Δt boyunca; son hızın büyüklüğü
+  return Math.abs(Mo44_itme(s.m / 1000, s.v1, -s.F, s.dt / 1000));
 };
 
+// ---- fiz12-momentum-kinetik-kayip-orta ----
+// Her cismin momentum ve enerjisi ayrı ayrı yazılır; çarpışma sonrası hız momentum tablosundan, kayıp ise enerji tablosu farkından çıkar.
+const Mo44_K = (m, v) => 0.5 * m * v * v;
+const Mo44_yapis = (cisimler) => { const P = cisimler.reduce((a, [m, v]) => a + m * v, 0), Mt = cisimler.reduce((a, [m]) => a + m, 0); return P / Mt; };
+const Mo44_kayip = (cisimler) => { const u = Mo44_yapis(cisimler), Mt = cisimler.reduce((a, [m]) => a + m, 0); return cisimler.reduce((a, [m, v]) => a + Mo44_K(m, v), 0) - Mo44_K(Mt, u); };
 S["fiz12-momentum-kinetik-kayip-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) return Mo44_kayip([[s.m, s.v], [s.M, 0]]);
+  if (k === 2) { // kaybı ΔK yapan ilk hızı ara (ton → kg, kJ → J)
+    const m1 = s.m1 * 1000, m2 = s.m2 * 1000;
+    return Mo44_ara((v) => Mo44_kayip([[m1, v], [m2, 0]]), s.dK * 1000, 0, 100);
+  }
+  if (k === 3) { const m = s.m * 1000, M = s.M * 1000; return (100 * Mo44_kayip([[m, s.v], [M, 0]])) / Mo44_K(m, s.v); }
+  if (k === 4) return Mo44_kayip([[s.m1, s.v1], [s.m2, s.v2]]) / 1000;
+  // k5: B'nin hızı toplam momentumdan; kayıp enerji farkından
+  const P = 20 * s.v1, vB = (P - 20 * s.a) / 20;
+  return Mo44_K(20, s.v1) - Mo44_K(20, s.a) - Mo44_K(20, vB);
 };
 
+// ---- fiz12-momentum-hareketli-rampa-zor ----
+// Formül yerine hareket denklemleri sayısal olarak çözülür: serbest gövde (kütle M, x konumu X) üzerindeki y = A·u² parabol pistinde
+// (u: gövdeye göre yatay konum) kayan m kütlesi. Lagrange denklemleri: (M+m)·Ẍ + m·ü = 0 ve
+// ü·(1 + y'² − m/(M+m)) = −y'·y''·u̇² − g·y'. RK4 ile adım adım; sonuç pist biçiminden bağımsızdır.
+const Mo44_G = 10, Mo44_A = 2;
+const Mo44_pist = (m, M, u0, ud0, dur) => { // dur(st, önceki) true olunca durur; st = {u, ud, Xd}
+  const ivme = (u, ud) => { const yp = 2 * Mo44_A * u, ypp = 2 * Mo44_A; const uu = (-yp * ypp * ud * ud - Mo44_G * yp) / (1 + yp * yp - m / (M + m)); return uu; };
+  let u = u0, ud = ud0, Xd = 0; const h = 2e-4;
+  const Xd0 = 0, P = (M + m) * Xd0 + m * ud0; // toplam yatay momentum (gövde başta durgun)
+  for (let i = 0; i < 2e6; i++) {
+    const k1u = ud, k1v = ivme(u, ud);
+    const k2u = ud + 0.5 * h * k1v, k2v = ivme(u + 0.5 * h * k1u, ud + 0.5 * h * k1v);
+    const k3u = ud + 0.5 * h * k2v, k3v = ivme(u + 0.5 * h * k2u, ud + 0.5 * h * k2v);
+    const k4u = ud + h * k3v, k4v = ivme(u + h * k3u, ud + h * k3v);
+    const yeni = { u: u + (h / 6) * (k1u + 2 * k2u + 2 * k3u + k4u), ud: ud + (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v) };
+    yeni.Xd = (P - m * yeni.ud) / (M + m);
+    const st = { u, ud, Xd };
+    if (dur(yeni, st)) { // son adımı doğrusal ara değerle böl
+      return { onceki: st, sonra: yeni };
+    }
+    u = yeni.u; ud = yeni.ud; Xd = yeni.Xd;
+  }
+  return null;
+};
+const Mo44_lerp = (a, b, t) => a + (b - a) * t;
 S["fiz12-momentum-hareketli-rampa-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1 || k === 5) { // h yükseklikten durgun bırak; u = 0 (dip) geçilince gövde ve cisim hızları
+    const h = k === 1 ? s.h : s.R, r = Mo44_pist(s.m, s.M, Math.sqrt(h / Mo44_A), 0, (y) => y.u <= 0);
+    const t = r.onceki.u / (r.onceki.u - r.sonra.u), Xd = Mo44_lerp(r.onceki.Xd, r.sonra.Xd, t), ud = Mo44_lerp(r.onceki.ud, r.sonra.ud, t);
+    return k === 1 ? Math.abs(Xd) : Math.abs(Xd + ud);
+  }
+  const tepe = (m, M, v0) => { // dipten v0 ile gir; bağıl hız sıfırlanınca yükseklik
+    const r = Mo44_pist(m, M, 0, v0, (y) => y.ud <= 0), t = r.onceki.ud / (r.onceki.ud - r.sonra.ud), u = Mo44_lerp(r.onceki.u, r.sonra.u, t);
+    return Mo44_A * u * u;
+  };
+  if (k === 2) return tepe(s.m, s.M, s.v0) * 100;
+  if (k === 3) return Mo44_ara((v0) => tepe(s.m, s.M, v0), s.h, 0.1, 20);
+  // k4: dipten gir, çıkıp geri dön; u yeniden 0'a inince gövdenin hızı
+  const r = Mo44_pist(s.m, s.M, 1e-9, s.v0, (y, o) => o.ud < 0 && y.u <= 0);
+  const t = r.onceki.u / (r.onceki.u - r.sonra.u);
+  return Math.abs(Mo44_lerp(r.onceki.Xd, r.sonra.Xd, t));
 };
 
+// ---- fiz12-kutlecekim-kuvvet-oran-kolay ----
+// Kuvvetler gerçek SI değerleriyle (G = 6,67·10⁻¹¹, kütleler kg, uzaklıklar m) ayrı ayrı hesaplanıp bölünür;
+// sıfır kuvvet noktası ve yükseklik ikiye bölme ile aranır.
+const K44_G = 6.674e-11, K44_MS = 1.989e30, K44_MD = 5.972e24, K44_AB = 1.496e11;
+const K44_F = (m1, m2, r) => (K44_G * m1 * m2) / (r * r);
+const K44_ara = (f, hedef, lo, hi) => { // f artan
+  for (let i = 0; i < 200; i++) { const x = (lo + hi) / 2; if (f(x) > hedef) hi = x; else lo = x; }
+  return (lo + hi) / 2;
+};
 S["fiz12-kutlecekim-kuvvet-oran-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) { const m = 0.73; return K44_F(s.M2, m, s.r2 / 100) / K44_F(s.M1, m, s.r1 / 100); }
+  if (k === 2) { const d = 3e10; return K44_F((s.M1 - s.dm) * K44_MS, (s.M2 + s.dm) * K44_MS, d) / K44_F(s.M1 * K44_MS, s.M2 * K44_MS, d); }
+  if (k === 3) return K44_F(K44_MS, s.mK * K44_MD, s.rK * K44_AB) / K44_F(K44_MS, s.mL * K44_MD, s.rL * K44_AB);
+  if (k === 4) { // gezegenden x uzaklıkta net kuvvet (uyduya doğru +): x arttıkça artar
+    const m = 7.3e22, M = s.n2 * m, d = s.d * 1000, net = (x) => K44_F(m, 1000, d - x) - K44_F(M, 1000, x);
+    return K44_ara(net, 0, 1, d - 1) / 1000;
+  }
+  // k5: yükseklik h'de çekim kuvveti W olmalı (h arttıkça kuvvet azalır)
+  const R = 6.4e6, gM = 10 * R * R, W = (h) => (s.m * gM) / ((R + h) * (R + h));
+  return K44_ara((h) => -W(h), -s.W, 0, 1e9) / 1000;
 };
 
+// ---- fiz12-kutlecekim-kepler-periyot-orta ----
+// Periyot dairesel yörüngede merkezcil kuvvet = çekim kuvvetinden adım adım: v = √(GM/r), T = 2πr/v (gerçek SI birimleri);
+// sonuç yıl/gün/km'ye çevrilir; ters sorularda r ikiye bölme ile aranır.
+const K44_T = (GM, r) => (2 * Math.PI * r) / Math.sqrt(GM / r);
+const K44_YIL = K44_T(K44_G * K44_MS, K44_AB); // Dünya'nın yörünge periyodu (s), 1 yıl tanımı
 S["fiz12-kutlecekim-kepler-periyot-orta"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  const k = s.kurgu;
+  if (k === 1) { // yıldız kütlesini K'nin verisinden bul, sonra L'nin periyodu
+    const rK = s.rK * K44_AB, TK = s.TK * K44_YIL, GM = (4 * Math.PI * Math.PI * rK ** 3) / (TK * TK);
+    return K44_T(GM, s.rL * K44_AB) / K44_YIL;
+  }
+  if (k === 2) {
+    const gun = 86400, rA = s.rA * 1000, GM = (4 * Math.PI * Math.PI * rA ** 3) / (s.TA * gun) ** 2;
+    return K44_ara((r) => K44_T(GM, r), s.TB * gun, 1, 1e13) / 1000;
+  }
+  if (k === 3) {
+    const sa = 3600, rG = 42000e3, GM = (4 * Math.PI * Math.PI * rG ** 3) / (24 * sa) ** 2;
+    return (K44_ara((r) => K44_T(GM, r), s.T * sa, 1, 1e10) - 6400e3) / 1000;
+  }
+  if (k === 4) { const a = ((s.rp + s.ra) / 2) * K44_AB; return K44_T(K44_G * K44_MS, a) / K44_YIL; }
+  return K44_T(K44_G * K44_MS * s.n, s.r * K44_AB) / K44_YIL;
 };
 
+// Basit sarkaç: küçük açılı hareket denklemi θ'' = −(g/L)·θ RK4 ile sayısal çözülür; periyot, θ'nın
+// art arda iki aynı yönlü sıfır geçişi arasındaki süredir. Soru π² ≈ 10 kabul ettiği için gerçek g yerine
+// eşdeğer g_e = g·π²/10 ile benzetilir (T² = 40L/g ⇔ T² = 4π²L/g_e). L ile T² arasındaki oran 1 m'lik
+// sarkacın benzetiminden bulunur; diğer büyüklükler bu ölçekten çıkarılır.
+const B44_periyot = (L, g) => {
+  const w2 = g / L, h = 1e-4;
+  let th = 0.01, om = 0, t = 0, onceki = null, gecis = [];
+  const f = (a, b) => [b, -w2 * a];
+  while (gecis.length < 3 && t < 200) {
+    const k1 = f(th, om), k2 = f(th + h / 2 * k1[0], om + h / 2 * k1[1]), k3 = f(th + h / 2 * k2[0], om + h / 2 * k2[1]), k4 = f(th + h * k3[0], om + h * k3[1]);
+    const yth = th + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), yom = om + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    if (th > 0 && yth <= 0) gecis.push(t + h * th / (th - yth)); // aşağı yönlü sıfır geçişi (doğrusal ara değer)
+    th = yth; om = yom; t += h;
+  }
+  return gecis[2] - gecis[1];
+};
+const B44_ge = (g) => g * Math.PI * Math.PI / 10;
+let B44_T1m = null; // g = 10 için (π² ≈ 10 kabulüyle) 1 m'lik sarkacın periyodu
+const B44_T1 = () => (B44_T1m === null ? (B44_T1m = B44_periyot(1, B44_ge(10))) : B44_T1m);
+const B44_boy = (T) => { const T1 = B44_T1(); return (T / T1) * (T / T1); }; // m, g = 10
 S["fiz12-bhh-sarkac-uzunluk-olcum-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  const k = s.kurgu;
+  if (k === 1) return 100 * B44_boy(s.t / s.N); // cm
+  if (k === 2) { // ölçülen T'ye göre g: aynı L'li sarkacın g = 10'daki periyodundan ölçekle (T ∝ 1/√g)
+    const T10 = B44_T1() * Math.sqrt(s.L);
+    return 10 * (T10 / s.T) * (T10 / s.T);
+  }
+  if (k === 3) return 100 * Math.abs(B44_boy(2) - B44_boy(s.T1)); // cm
+  if (k === 4) return B44_boy(s.T) + s.hb; // askı noktası, ağırlığın merkezinin L üstünde
+  if (k === 5) { // eğim = T²/L (L = 1 m'de T² = k); g = 10 için eğim T1², g ∝ 1/eğim
+    const T1 = B44_T1();
+    return 10 * T1 * T1 / s.k;
+  }
   return NaN;
 };
 
