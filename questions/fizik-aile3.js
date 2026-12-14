@@ -1016,7 +1016,7 @@
       if (o.dik) s.add(f.dashed(o.tel[0][0], o.tel[0][1], o.P[0], o.P[1]), f.dashed(o.tel[1][0], o.tel[1][1], o.P[0], o.P[1]));
       return s;
     };
-    const taban = (f) => f.text(160, 146, "B₀: I akımlı telin d uzaklıktaki alanı", { cls: "mut", halo: true });
+    const taban = (f) => f.text(160, 146, f.t({ tr: "B₀: I akımlı telin d uzaklıktaki alanı", en: "B₀: field of current I at distance d", de: "B₀: Feld des Stroms I im Abstand d" }), { cls: "mut", halo: true });
     QB.add({
       id: "fiz10-manyetizma-iki-tel-oran", subject: "fizik", topic: "manyetizma", grade: 10, level: 3,
       celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
