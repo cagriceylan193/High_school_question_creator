@@ -45,4 +45,16 @@ S["fiz9-kaldirma-hava-terazi-zor"] = (s) => {
   return m - s.R * 1000;
 };
 
+S["fiz9-kaldirma-askida-karisim-zor"] = (s) => {
+  const k = s.kurgu;
+  // karışım özkütlesi = toplam kütle / toplam hacim; askıda → cismin özkütlesine eşit. x'i ikiye bölme ile bul.
+  const kok = (fn, a, b) => { for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (fn(a) * fn(m) <= 0) b = m; else a = m; } return (a + b) / 2; };
+  const rho = (pairs) => pairs.reduce((t, [r, v]) => t + r * v, 0) / pairs.reduce((t, [, v]) => t + v, 0);
+  if (k === 1) return kok((x) => rho([[1, s.V], [1.2, x]]) - s.d, 0, 1e5);
+  if (k === 2) return kok((x) => rho([[0.8, s.V], [1, x]]) - s.d, 0, 1e5);
+  if (k === 3) return rho([[1, s.V1], [2.8, s.V2]]);
+  if (k === 4) return kok((x) => rho([[0.8, x], [1, s.T - x]]) - 0.92, 0, s.T);
+  return kok((r) => rho([[1, s.Vw], [r, 100]]) - s.d, 1, 5);
+};
+
 module.exports = S;

@@ -380,5 +380,71 @@
     ],
   });
 
+  // ---------- 5) fiz9-kaldirma-askida-karisim-zor: karışımda askıda kalma (ρ_karışım = ρ_cisim, hacimler toplanır) ----------
+  const karisimNot = (w) => w(" (Karışımda hacimlerin toplandığı varsayılacak.)", " (Assume that the volumes add up when the liquids are mixed.)", " (Es wird angenommen, dass sich die Volumina beim Mischen addieren.)");
+  QB.add({
+    id: "fiz9-kaldirma-askida-karisim-zor", subject: "fizik", topic: "kaldirma", grade: 9, level: 3,
+    aile: "a101-kaldirma-askida", outcome: "FİZ.9.3.6", beceri: ["KB2.10", "KB2.14"], decimals: 0, unit: "mL",
+    scenarios: [
+      { // k1 suda batan yumurta: tuzlu su ekleyerek askıda tutma
+        vars: { d: { values: [1.04, 1.05, 1.08] }, V: { values: [300, 600, 900] } },
+        answer: "V * (d - 1) / (1.2 - d)", distractors: ["V * (d - 1) / 0.2", "V * (1.2 - d) / (d - 1)", "2 * V * (d - 1) / (1.2 - d)", "V * (d - 1) / (1.2 - d) / 2"],
+        figure: (v, f) => askidaFig(f, { kind: "beher", ciz: (s, cx, cy) => s.add(f.yumurta(cx, cy, 32)), et: [FC(f, "su: ", "water: ", "Wasser: ") + f.n(v.V) + " mL", FC(f, "yumurta: ", "egg: ", "Ei: ") + f.n(v.d) + " g/cm³", FC(f, "tuzlu su: 1,2 g/cm³", "brine: 1.2 g/cm³", "Salzlake: 1,2 g/cm³"), FC(f, "eklenen: ? mL", "added: ? mL", "zugegeben: ? mL")] }),
+        text: X((w) => w("Özkütlesi {d} g/cm³ olan bir yumurta, {V} mL saf su (1,0 g/cm³) bulunan bir kabın dibine batıyor. Kaba özkütlesi 1,2 g/cm³ olan tuzlu su yavaş yavaş ekleniyor ve karıştırılıyor. Yumurtanın askıda kalması için kaç mL tuzlu su eklenmelidir?" + karisimNot(w),
+          "An egg of density {d} g/cm³ sinks to the bottom of a container holding {V} mL of pure water (1.0 g/cm³). Brine of density 1.2 g/cm³ is slowly added to the container and stirred. How many mL of brine must be added for the egg to stay suspended?" + karisimNot(w),
+          "Ein Ei der Dichte {d} g/cm³ sinkt in einem Gefäß mit {V} mL reinem Wasser (1,0 g/cm³) auf den Boden. Langsam wird Salzlake der Dichte 1,2 g/cm³ zugegeben und umgerührt. Wie viele mL Salzlake muss man zugeben, damit das Ei schwebt?" + karisimNot(w))),
+        steps: X((w) => [
+          w("Askıda kalma koşulu: karışımın özkütlesi yumurtanınkine eşit olmalı, ρ<sub>karışım</sub> = {d} g/cm³.", "Condition for suspension: the density of the mixture must equal that of the egg, ρ<sub>mix</sub> = {d} g/cm³.", "Schwebebedingung: Die Dichte der Mischung muss gleich der des Eis sein, ρ<sub>Mischung</sub> = {d} g/cm³."),
+          w("Eklenen hacim x olsun: (1,0 · {V} + 1,2 · x)/({V} + x) = {d} → x = {V} · ({d} − 1)/(1,2 − {d}) = {=V*(d-1)/(1.2-d):0} mL.", "Let the added volume be x: (1.0 · {V} + 1.2 · x)/({V} + x) = {d} → x = {V} · ({d} − 1)/(1.2 − {d}) = {=V*(d-1)/(1.2-d):0} mL.", "Sei x das zugegebene Volumen: (1,0 · {V} + 1,2 · x)/({V} + x) = {d} → x = {V} · ({d} − 1)/(1,2 − {d}) = {=V*(d-1)/(1.2-d):0} mL.")]),
+      },
+      { // k2 Plateau deneyi: alkolde batan yağ damlası, su ekleyerek askıda
+        vars: { d: { values: [0.88, 0.92] }, V: { values: [150, 300, 450] } },
+        answer: "V * (d - 0.8) / (1 - d)", distractors: ["V * (d - 0.8) / 0.2", "V * (d - 0.8) / (1 - d) + V", "2 * V * (d - 0.8) / (1 - d)", "V * (1 - d) / (d - 0.8)"],
+        figure: (v, f) => askidaFig(f, { kind: "beher", cls: "liq2", ciz: (s, cx, cy) => s.add(f.cisimSekli(cx, cy, 30, 30, "kure")), et: [FC(f, "alkol: ", "alcohol: ", "Alkohol: ") + f.n(v.V) + " mL", "0,8 g/cm³", FC(f, "yağ: ", "oil: ", "Öl: ") + f.n(v.d) + " g/cm³", FC(f, "su: ? mL", "water: ? mL", "Wasser: ? mL")] }),
+        text: X((w) => w("Plateau deneyinde, özkütlesi {d} g/cm³ olan bir zeytinyağı damlası, {V} mL alkol (0,8 g/cm³) bulunan bir beherin dibine batıyor. Behere azar azar su (1,0 g/cm³) ekleniyor. Yağ damlasının karışımın içinde küre biçiminde askıda kalması için kaç mL su eklenmelidir?" + karisimNot(w),
+          "In Plateau's experiment, a drop of olive oil of density {d} g/cm³ sinks to the bottom of a beaker containing {V} mL of alcohol (0.8 g/cm³). Water (1.0 g/cm³) is added little by little. How many mL of water must be added for the oil drop to stay suspended as a sphere inside the mixture?" + karisimNot(w),
+          "Beim Plateau-Versuch sinkt ein Olivenöltropfen der Dichte {d} g/cm³ in einem Becherglas mit {V} mL Alkohol (0,8 g/cm³) auf den Boden. Nach und nach wird Wasser (1,0 g/cm³) zugegeben. Wie viele mL Wasser muss man zugeben, damit der Öltropfen als Kugel in der Mischung schwebt?" + karisimNot(w))),
+        steps: X((w) => [
+          w("Askıda kalma koşulu: ρ<sub>karışım</sub> = ρ<sub>yağ</sub> = {d} g/cm³.", "Condition for suspension: ρ<sub>mix</sub> = ρ<sub>oil</sub> = {d} g/cm³.", "Schwebebedingung: ρ<sub>Mischung</sub> = ρ<sub>Öl</sub> = {d} g/cm³."),
+          w("(0,8 · {V} + 1,0 · x)/({V} + x) = {d} → x = {V} · ({d} − 0,8)/(1 − {d}) = {=V*(d-0.8)/(1-d):0} mL.", "(0.8 · {V} + 1.0 · x)/({V} + x) = {d} → x = {V} · ({d} − 0.8)/(1 − {d}) = {=V*(d-0.8)/(1-d):0} mL.", "(0,8 · {V} + 1,0 · x)/({V} + x) = {d} → x = {V} · ({d} − 0,8)/(1 − {d}) = {=V*(d-0.8)/(1-d):0} mL.")]),
+      },
+      { // k3 geri dönüşüm laboratuvarı: askıda kalan plastik parçanın özkütlesi
+        unit: "g/cm³", decimals: 2,
+        vars: { V2: { values: [10, 20, 30, 40] }, V1: "100 - V2" },
+        answer: "(V1 + 2.8 * V2) / 100", distractors: ["(2.8 * V1 + V2) / 100", "1.9", "1 + 0.028 * V2 + 0.1", "0.028 * V2 + 0.5"],
+        figure: (v, f) => askidaFig(f, { kind: "beher", cls: "liq3", ciz: (s, cx, cy) => s.add(f.cisimSekli(cx, cy, 34, 10, "tahta", { et: "" })), et: [FC(f, "su: ", "water: ", "Wasser: ") + f.n(v.V1) + " mL", FC(f, "ağır çözelti: ", "heavy solution: ", "Schwerlösung: ") + f.n(v.V2) + " mL", "(2,8 g/cm³)", FC(f, "plastik: ρ = ?", "plastic: ρ = ?", "Kunststoff: ρ = ?")] }),
+        text: X((w) => w("Bir geri dönüşüm laboratuvarında plastik türlerini ayırmak için {V1} mL su (1,0 g/cm³) ile özkütlesi 2,8 g/cm³ olan {V2} mL ağır bir tuz çözeltisi karıştırılıyor. Karışıma atılan küçük bir plastik parçası ne yüzüyor ne batıyor; tamamen batık hâlde askıda kalıyor. Plastiğin özkütlesi kaç g/cm³'tür?" + karisimNot(w),
+          "In a recycling laboratory, {V1} mL of water (1.0 g/cm³) is mixed with {V2} mL of a heavy salt solution of density 2.8 g/cm³ to sort types of plastic. A small piece of plastic dropped into the mixture neither floats nor sinks; it stays suspended, fully submerged. What is the density of the plastic, in g/cm³?" + karisimNot(w),
+          "In einem Recyclinglabor werden zum Trennen von Kunststoffsorten {V1} mL Wasser (1,0 g/cm³) und {V2} mL einer schweren Salzlösung der Dichte 2,8 g/cm³ gemischt. Ein kleines Kunststoffstück, das in die Mischung gegeben wird, schwimmt nicht und sinkt nicht; es schwebt vollständig eingetaucht. Wie groß ist die Dichte des Kunststoffs in g/cm³?" + karisimNot(w))),
+        steps: X((w) => [
+          w("Karışımın kütlesi: 1,0 · {V1} + 2,8 · {V2} = {=V1+2.8*V2:0} g; hacmi: {V1} + {V2} = 100 mL → ρ<sub>karışım</sub> = {=(V1+2.8*V2)/100:2} g/cm³.", "Mass of the mixture: 1.0 · {V1} + 2.8 · {V2} = {=V1+2.8*V2:0} g; volume: {V1} + {V2} = 100 mL → ρ<sub>mix</sub> = {=(V1+2.8*V2)/100:2} g/cm³.", "Masse der Mischung: 1,0 · {V1} + 2,8 · {V2} = {=V1+2.8*V2:0} g; Volumen: {V1} + {V2} = 100 mL → ρ<sub>Mischung</sub> = {=(V1+2.8*V2)/100:2} g/cm³."),
+          w("Parça askıda olduğundan ρ<sub>plastik</sub> = ρ<sub>karışım</sub> = {=(V1+2.8*V2)/100:2} g/cm³.", "Since the piece is suspended, ρ<sub>plastic</sub> = ρ<sub>mix</sub> = {=(V1+2.8*V2)/100:2} g/cm³.", "Da das Stück schwebt, gilt ρ<sub>Kunststoff</sub> = ρ<sub>Mischung</sub> = {=(V1+2.8*V2)/100:2} g/cm³.")]),
+      },
+      { // k4 buz küpü su–alkol karışımında askıda: toplam hacim sabit
+        vars: { T: { values: [250, 500, 750, 1000] } },
+        answer: "0.4 * T", distractors: ["0.6 * T", "0.5 * T", "0.25 * T", "0.8 * T"],
+        figure: (v, f) => askidaFig(f, { kind: "beher", cls: "liq2", ciz: (s, cx, cy) => s.add(f.cisimSekli(cx, cy, 34, 34, "buz")), et: [FC(f, "toplam: ", "total: ", "gesamt: ") + f.n(v.T) + " mL", FC(f, "su: 1,0 g/cm³", "water: 1.0 g/cm³", "Wasser: 1,0 g/cm³"), FC(f, "alkol: 0,8 g/cm³", "alcohol: 0.8 g/cm³", "Alkohol: 0,8 g/cm³"), FC(f, "buz: 0,92 g/cm³", "ice: 0.92 g/cm³", "Eis: 0,92 g/cm³")] }),
+        text: X((w) => w("Su (1,0 g/cm³) ile alkol (0,8 g/cm³) karıştırılarak toplam {T} mL'lik bir karışım hazırlanacak. Bu karışıma atılan bir buz küpünün (0,92 g/cm³) erimeden önce askıda kalması isteniyor. Karışıma kaç mL alkol konmalıdır?" + karisimNot(w),
+          "A mixture with a total volume of {T} mL is to be prepared from water (1.0 g/cm³) and alcohol (0.8 g/cm³). An ice cube (0.92 g/cm³) put into this mixture should stay suspended before it melts. How many mL of alcohol must be used?" + karisimNot(w),
+          "Aus Wasser (1,0 g/cm³) und Alkohol (0,8 g/cm³) soll eine Mischung mit einem Gesamtvolumen von {T} mL hergestellt werden. Ein Eiswürfel (0,92 g/cm³) soll darin schweben, bevor er schmilzt. Wie viele mL Alkohol muss man verwenden?" + karisimNot(w))),
+        steps: X((w) => [
+          w("Askıda kalma koşulu: ρ<sub>karışım</sub> = 0,92 g/cm³, yani karışımın kütlesi 0,92 · {T} = {=0.92*T:0} g olmalı.", "Condition for suspension: ρ<sub>mix</sub> = 0.92 g/cm³, so the mixture must have a mass of 0.92 · {T} = {=0.92*T:0} g.", "Schwebebedingung: ρ<sub>Mischung</sub> = 0,92 g/cm³, die Mischung muss also 0,92 · {T} = {=0.92*T:0} g Masse haben."),
+          w("Alkol x mL ise: 0,8 · x + 1,0 · ({T} − x) = {=0.92*T:0} → 0,2 · x = {=0.08*T:0} → x = {=0.4*T:0} mL.", "If the alcohol is x mL: 0.8 · x + 1.0 · ({T} − x) = {=0.92*T:0} → 0.2 · x = {=0.08*T:0} → x = {=0.4*T:0} mL.", "Bei x mL Alkohol: 0,8 · x + 1,0 · ({T} − x) = {=0.92*T:0} → 0,2 · x = {=0.08*T:0} → x = {=0.4*T:0} mL.")]),
+      },
+      { // k5 su + şeker şurubu: şurubun özkütlesi
+        unit: "g/cm³", decimals: 2,
+        vars: { d: { values: [1.05, 1.1] }, Vw: { values: [200, 300, 400] } },
+        answer: "(d * (Vw + 100) - Vw) / 100", distractors: ["2 * d - 1", "1 + 2 * (d - 1) * Vw / 100", "d * (Vw + 100) / Vw", "d + 0.5 * (d * (Vw + 100) - Vw) / 100 - 0.5"],
+        figure: (v, f) => askidaFig(f, { kind: "beher", cls: "liq3", ciz: (s, cx, cy) => s.add(f.cisimSekli(cx, cy, 26, 26, "top")), et: [FC(f, "su: ", "water: ", "Wasser: ") + f.n(v.Vw) + " mL", FC(f, "şurup: 100 mL", "syrup: 100 mL", "Sirup: 100 mL"), FC(f, "boncuk: ", "bead: ", "Perle: ") + f.n(v.d) + " g/cm³", FC(f, "şurup: ρ = ?", "syrup: ρ = ?", "Sirup: ρ = ?")] }),
+        text: X((w) => w("{Vw} mL su (1,0 g/cm³) ile 100 mL şeker şurubu karıştırılıyor. Özkütlesi {d} g/cm³ olan bir boncuk bu karışımın içinde askıda kalıyor. Şeker şurubunun özkütlesi kaç g/cm³'tür?" + karisimNot(w),
+          "{Vw} mL of water (1.0 g/cm³) is mixed with 100 mL of sugar syrup. A bead of density {d} g/cm³ stays suspended in this mixture. What is the density of the sugar syrup, in g/cm³?" + karisimNot(w),
+          "{Vw} mL Wasser (1,0 g/cm³) werden mit 100 mL Zuckersirup gemischt. Eine Perle der Dichte {d} g/cm³ schwebt in dieser Mischung. Wie groß ist die Dichte des Zuckersirups in g/cm³?" + karisimNot(w))),
+        steps: X((w) => [
+          w("Boncuk askıda: ρ<sub>karışım</sub> = {d} g/cm³; karışımın kütlesi {d} · ({Vw} + 100) = {=d*(Vw+100):0} g.", "The bead is suspended: ρ<sub>mix</sub> = {d} g/cm³; mass of the mixture {d} · ({Vw} + 100) = {=d*(Vw+100):0} g.", "Die Perle schwebt: ρ<sub>Mischung</sub> = {d} g/cm³; Masse der Mischung {d} · ({Vw} + 100) = {=d*(Vw+100):0} g."),
+          w("Şurubun kütlesi = {=d*(Vw+100):0} − {Vw} = {=d*(Vw+100)-Vw:0} g → ρ<sub>şurup</sub> = {=d*(Vw+100)-Vw:0}/100 = {=(d*(Vw+100)-Vw)/100:2} g/cm³.", "Mass of the syrup = {=d*(Vw+100):0} − {Vw} = {=d*(Vw+100)-Vw:0} g → ρ<sub>syrup</sub> = {=d*(Vw+100)-Vw:0}/100 = {=(d*(Vw+100)-Vw)/100:2} g/cm³.", "Masse des Sirups = {=d*(Vw+100):0} − {Vw} = {=d*(Vw+100)-Vw:0} g → ρ<sub>Sirup</sub> = {=d*(Vw+100)-Vw:0}/100 = {=(d*(Vw+100)-Vw)/100:2} g/cm³.")]),
+      },
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
