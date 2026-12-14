@@ -5,6 +5,7 @@
 //   olcer-bilinmeyen-direnc : ölçü aleti okumalarından bilinmeyen direnç, eşdeğer direnç ve güç (ters soru, orta)
 //   etiketli-lamba-on-direnc: etiket değerlerinden normal yanma akımı, gereken seri/paralel R ve R’nin gücü (orta)
 //   etiketli-ampul-gercek-guc: etiketten direnç, etiket dışı devrede gerçek güç ve parlaklık karşılaştırması (zor)
+//   anahtar-iki-durum-olcer : anahtar açıkken ve kapalıyken ampermetre, kapalıyken voltmetre (beş farklı devre, zor)
 (function () {
   "use strict";
   const { X, FC, L3 } = QB.ORTAK;
@@ -365,6 +366,164 @@
           text: X((w) => w("Bir koridor aydınlatmasında etiketi \"220 V, {PK} W\" olan K ampulü, etiketleri \"220 V, {PL} W\" olan ve birbirine paralel bağlı özdeş L ve M ampulleriyle seri bağlanmış; düzenek 220 V'luk şebekeye takılmıştır.",
             "In a corridor light, lamp K labelled \"220 V, {PK} W\" is connected in series with identical lamps L and M labelled \"220 V, {PL} W\", which are in parallel with each other; the arrangement is plugged into the 220 V mains.",
             "In einer Flurbeleuchtung ist die Lampe K (\"220 V, {PK} W\") in Reihe mit den untereinander parallel geschalteten identischen Lampen L und M (\"220 V, {PL} W\") geschaltet; die Anordnung hängt am 220-V-Netz.")),
+        },
+      ],
+    });
+  }
+
+  // ======================= anahtar-iki-durum-olcer =======================
+  // İki adım: (1) anahtar açıkken devre ve ampermetre; (2) anahtar kapanınca yeni eşdeğer direnç, ampermetre ve voltmetre.
+  {
+    const dikR = (f, x, y1, y2, ad, deger, sol) => f.resistor(x, y1, x, y2) +
+      f.text(sol ? x - 14 : x + 14, (y1 + y2) / 2 - 9, ad, { a: sol ? "end" : "start", halo: true }) +
+      f.text(sol ? x - 14 : x + 14, (y1 + y2) / 2 + 9, deger, { a: sol ? "end" : "start", halo: true });
+    const om = (f, k) => f.$(k) + " Ω";
+    const vKopru = (f, x1, x2, y, yv) => {
+      const m = (x1 + x2) / 2;
+      return f.dot(x1, y) + f.dot(x2, y) + f.devreTel([[x1, y], [x1, yv], [m - 12, yv]]) + f.devreTel([[m + 12, yv], [x2, yv], [x2, y]]) + f.voltmetre(m, yv);
+    };
+    function anFig(f, v, k) {
+      const s = f.svg(340, 206), T = 74, B = 174, M = 124, E = "ε = " + f.$("E") + " V";
+      const amp = f.line(40, T, 40, 112) + f.ampermetre(40, M) + f.line(40, 136, 40, B);
+      if (k === 1) { // R1 seri, R2 dikey, S ile R3 dikey kolu eklenir; V R2'de
+        s.add(f.devreTel([[60, B], [40, B]]), amp, f.devreTel([[40, T], [195, T]]), f.devreTel([[120, B], [300, B], [300, T], [275, T]]), f.battery(60, B, 120, B, E),
+          f.resistor(65, T, 135, T), f.text(100, T - 22, "R_1 = " + om(f, "R1"), { halo: true }), f.switchOpen(215, T, 275, "S"), f.line(195, T, 215, T),
+          f.dot(195, T), f.dot(195, B), dikR(f, 195, T, B, "R_2", om(f, "R2"), false), dikR(f, 300, T, B, "R_3", om(f, "R3"), true),
+          f.dot(150, T), f.dot(150, B), f.line(150, T, 150, 112), f.voltmetre(150, M), f.line(150, 136, 150, B));
+      } else if (k === 2) { // R1, R2, R3 seri; S, R2'yi kısa devre eder; V R3'te
+        s.add(f.devreTel([[140, B], [40, B]]), amp, f.devreTel([[200, B], [300, B], [300, T], [40, T]]), f.battery(140, B, 200, B, E),
+          f.resistor(55, T, 115, T), f.text(85, T + 24, "R_1 = " + om(f, "R1"), { halo: true }),
+          f.resistor(135, T, 195, T), f.text(165, T + 24, "R_2 = " + om(f, "R2"), { halo: true }),
+          f.dot(125, T), f.dot(205, T), f.devreTel([[125, T], [125, 34], [135, 34]]), f.switchOpen(135, 34, 195, ""), f.devreTel([[195, 34], [205, 34], [205, T]]), f.text(165, 16, "S", { halo: true }),
+          f.resistor(225, T, 285, T), f.text(255, T + 24, "R_3 = " + om(f, "R3"), { halo: true }), vKopru(f, 218, 292, T, 34));
+      } else if (k === 3) { // S ile R3 doğrudan üretece paralel; R1, R2 seri; V R2'de
+        s.add(f.devreTel([[60, B], [40, B]]), amp, f.devreTel([[40, T], [300, T], [300, B], [120, B]]), f.battery(60, B, 120, B, E),
+          f.dot(125, T), f.dot(185, B), dikR(f, 125, T, M, "R_3", om(f, "R3"), true), f.switchOpen(125, M, 185, "S"), f.line(185, M, 185, B),
+          f.resistor(150, T, 210, T), f.text(180, T - 22, "R_1 = " + om(f, "R1"), { halo: true }),
+          f.resistor(228, T, 288, T), f.text(258, T + 24, "R_2 = " + om(f, "R2"), { halo: true }), vKopru(f, 220, 296, T, 34));
+      } else if (k === 4) { // köprü: (R1–R2) ve (R3–R4) kolları, S orta noktaları bağlar; V R2'de
+        s.add(f.devreTel([[50, B], [40, B]]), amp, f.devreTel([[40, T], [260, T], [260, B], [100, B]]), f.battery(50, B, 100, B, E),
+          f.dot(150, T), f.dot(150, B), dikR(f, 150, T, M, "R_1", om(f, "R1"), false), dikR(f, 150, M, B, "R_2", om(f, "R2"), false),
+          dikR(f, 260, T, M, "R_3", om(f, "R3"), false), dikR(f, 260, M, B, "R_4", om(f, "R4"), false),
+          f.dot(150, M), f.dot(260, M), f.line(150, M, 185, M), f.switchOpen(185, M, 235, ""), f.line(235, M, 260, M), f.text(212, 98, "S", { halo: true }),
+          f.dot(125, B), f.devreTel([[150, M], [125, M], [125, 137]]), f.voltmetre(125, 149), f.line(125, 161, 125, B));
+      } else { // merdiven: R1 seri, R2 basamak, R3 + S + R4 basamak; V R4'te
+        s.add(f.devreTel([[60, B], [40, B]]), amp, f.devreTel([[40, T], [150, T]]), f.devreTel([[120, B], [290, B]]), f.battery(60, B, 120, B, E),
+          f.resistor(60, T, 130, T), f.text(95, T - 22, "R_1 = " + om(f, "R1"), { halo: true }), f.line(130, T, 150, T),
+          f.dot(150, T), f.dot(150, B), dikR(f, 150, T, B, "R_2", om(f, "R2"), false),
+          f.resistor(160, T, 220, T), f.text(190, T - 22, "R_3 = " + om(f, "R3"), { halo: true }), f.switchOpen(220, T, 270, "S"), f.line(270, T, 290, T),
+          dikR(f, 290, T, B, "R_4", om(f, "R4"), true), f.dot(290, T), f.dot(290, B), f.devreTel([[290, T], [320, T], [320, 112]]), f.voltmetre(320, M), f.devreTel([[320, 136], [320, B], [290, B]]));
+      }
+      return s;
+    }
+    QB.add({
+      id: "yazili-elektrik-anahtar-iki-durum-olcer", subject: "fizik", topic: "elektrik", grade: 10, level: 3,
+      aile: "elektrik-anahtar-iki-durum-olcer", type: "yazili", outcome: "FİZ.10.3.4",
+      parts: [
+        { kind: "number", points: 2, unit: U("A"), answer: "I1", decimals: 2,
+          partial: [{ points: 1, text: L3("Anahtar açıkken akım geçen elemanları belirleyip eşdeğer direnci bulur.", "Identifies the elements that carry current with the switch open and finds the equivalent resistance.", "Bestimmt bei offenem Schalter die stromführenden Bauteile und den Ersatzwiderstand.") }],
+          text: L3("1. adım: S anahtarı açıkken ampermetre kaç A gösterir?", "Step 1: What does the ammeter read with switch S open, in A?", "Schritt 1: Was zeigt das Amperemeter bei offenem Schalter S an, in A?"),
+          solution: K5(["S açıkken R<sub>3</sub>'ten akım geçmez: R<sub>eş</sub> = {R1} + {R2} = {=R1+R2:1} Ω, I = {E} / {=R1+R2:1} = {=I1:2} A.",
+            "S açıkken üç direnç seridir: R<sub>eş</sub> = {R1} + {R2} + {R3} = {=R1+R2+R3:1} Ω, I = {E} / {=R1+R2+R3:1} = {=I1:2} A.",
+            "S açıkken R<sub>3</sub> kolu kopuktur: R<sub>eş</sub> = {R1} + {R2} = {=R1+R2:1} Ω, I = {E} / {=R1+R2:1} = {=I1:2} A.",
+            "S açıkken iki kol paraleldir: I = {E} / {=R1+R2:1} + {E} / {=R3+R4:1} = {=E/(R1+R2):3} + {=E/(R3+R4):3} = {=I1:2} A.",
+            "S açıkken R<sub>3</sub> ve R<sub>4</sub>'ten akım geçmez: I = {E} / ({R1} + {R2}) = {=I1:2} A."],
+          ["With S open no current flows through R<sub>3</sub>: R<sub>eq</sub> = {R1} + {R2} = {=R1+R2:1} Ω, I = {E} / {=R1+R2:1} = {=I1:2} A.",
+            "With S open the three resistors are in series: R<sub>eq</sub> = {R1} + {R2} + {R3} = {=R1+R2+R3:1} Ω, I = {E} / {=R1+R2+R3:1} = {=I1:2} A.",
+            "With S open the R<sub>3</sub> branch is broken: R<sub>eq</sub> = {R1} + {R2} = {=R1+R2:1} Ω, I = {E} / {=R1+R2:1} = {=I1:2} A.",
+            "With S open the two branches are in parallel: I = {E} / {=R1+R2:1} + {E} / {=R3+R4:1} = {=E/(R1+R2):3} + {=E/(R3+R4):3} = {=I1:2} A.",
+            "With S open no current flows through R<sub>3</sub> and R<sub>4</sub>: I = {E} / ({R1} + {R2}) = {=I1:2} A."],
+          ["Bei offenem S fließt kein Strom durch R<sub>3</sub>: R<sub>ers</sub> = {R1} + {R2} = {=R1+R2:1} Ω, I = {E} / {=R1+R2:1} = {=I1:2} A.",
+            "Bei offenem S liegen die drei Widerstände in Reihe: R<sub>ers</sub> = {R1} + {R2} + {R3} = {=R1+R2+R3:1} Ω, I = {E} / {=R1+R2+R3:1} = {=I1:2} A.",
+            "Bei offenem S ist der Zweig von R<sub>3</sub> unterbrochen: R<sub>ers</sub> = {R1} + {R2} = {=R1+R2:1} Ω, I = {E} / {=R1+R2:1} = {=I1:2} A.",
+            "Bei offenem S liegen die zwei Zweige parallel: I = {E} / {=R1+R2:1} + {E} / {=R3+R4:1} = {=E/(R1+R2):3} + {=E/(R3+R4):3} = {=I1:2} A.",
+            "Bei offenem S fließt kein Strom durch R<sub>3</sub> und R<sub>4</sub>: I = {E} / ({R1} + {R2}) = {=I1:2} A."]) },
+        { kind: "number", points: 3, unit: U("A"), answer: "I2", decimals: 2,
+          partial: [{ points: 1, text: L3("Anahtar kapanınca devrenin yeni bağlanma biçimini (paralel/kısa devre) doğru belirler.", "Correctly identifies the new connection after the switch is closed (parallel / short circuit).", "Erkennt nach dem Schließen des Schalters die neue Schaltungsart (parallel / Kurzschluss) richtig.") }, { points: 1, text: L3("Yeni eşdeğer dirençle ana kol akımını hesaplar.", "Calculates the main current with the new equivalent resistance.", "Berechnet den Hauptstrom mit dem neuen Ersatzwiderstand.") }],
+          text: L3("2. adım: S anahtarı kapatıldığında ampermetre kaç A gösterir?", "Step 2: What does the ammeter read after switch S is closed, in A?", "Schritt 2: Was zeigt das Amperemeter nach dem Schließen von S an, in A?"),
+          solution: K5(["S kapanınca R<sub>3</sub>, R<sub>2</sub>'ye paralel olur: R<sub>p</sub> = {=R2*R3/(R2+R3):2} Ω; R<sub>eş</sub> = {R1} + {=R2*R3/(R2+R3):2} = {=R1+R2*R3/(R2+R3):2} Ω; I = {E} / {=R1+R2*R3/(R2+R3):2} = {=I2:2} A.",
+            "S kapanınca R<sub>2</sub> kısa devre olur (akım anahtardan geçer): R<sub>eş</sub> = {R1} + {R3} = {=R1+R3:1} Ω; I = {E} / {=R1+R3:1} = {=I2:2} A.",
+            "S kapanınca R<sub>3</sub> doğrudan üretecin uçlarına bağlanır ve {E} / {R3} = {=E/R3:2} A çeker; R<sub>1</sub>–R<sub>2</sub> kolunun akımı değişmez. I = {=I1:2} + {=E/R3:2} = {=I2:2} A.",
+            "S kapanınca orta noktalar birleşir: üstte R<sub>1</sub> ∥ R<sub>3</sub> = {=R1*R3/(R1+R3):2} Ω, altta R<sub>2</sub> ∥ R<sub>4</sub> = {=R2*R4/(R2+R4):2} Ω, seri: R<sub>eş</sub> = {=R1*R3/(R1+R3)+R2*R4/(R2+R4):2} Ω; I = {=I2:2} A.",
+            "S kapanınca R<sub>3</sub> + R<sub>4</sub> = {=R3+R4:1} Ω kolu R<sub>2</sub>'ye paralel olur: R<sub>p</sub> = {=Rp:2} Ω; R<sub>eş</sub> = {R1} + {=Rp:2} = {=R1+Rp:2} Ω; I = {E} / {=R1+Rp:2} = {=I2:2} A."],
+          ["After closing S, R<sub>3</sub> is in parallel with R<sub>2</sub>: R<sub>p</sub> = {=R2*R3/(R2+R3):2} Ω; R<sub>eq</sub> = {R1} + {=R2*R3/(R2+R3):2} = {=R1+R2*R3/(R2+R3):2} Ω; I = {E} / {=R1+R2*R3/(R2+R3):2} = {=I2:2} A.",
+            "After closing S, R<sub>2</sub> is short-circuited (the current goes through the switch): R<sub>eq</sub> = {R1} + {R3} = {=R1+R3:1} Ω; I = {E} / {=R1+R3:1} = {=I2:2} A.",
+            "After closing S, R<sub>3</sub> is connected straight across the source and draws {E} / {R3} = {=E/R3:2} A; the current in the R<sub>1</sub>–R<sub>2</sub> branch does not change. I = {=I1:2} + {=E/R3:2} = {=I2:2} A.",
+            "After closing S the midpoints are joined: top R<sub>1</sub> ∥ R<sub>3</sub> = {=R1*R3/(R1+R3):2} Ω, bottom R<sub>2</sub> ∥ R<sub>4</sub> = {=R2*R4/(R2+R4):2} Ω, in series: R<sub>eq</sub> = {=R1*R3/(R1+R3)+R2*R4/(R2+R4):2} Ω; I = {=I2:2} A.",
+            "After closing S the branch R<sub>3</sub> + R<sub>4</sub> = {=R3+R4:1} Ω is in parallel with R<sub>2</sub>: R<sub>p</sub> = {=Rp:2} Ω; R<sub>eq</sub> = {R1} + {=Rp:2} = {=R1+Rp:2} Ω; I = {E} / {=R1+Rp:2} = {=I2:2} A."],
+          ["Nach dem Schließen von S liegt R<sub>3</sub> parallel zu R<sub>2</sub>: R<sub>p</sub> = {=R2*R3/(R2+R3):2} Ω; R<sub>ers</sub> = {R1} + {=R2*R3/(R2+R3):2} = {=R1+R2*R3/(R2+R3):2} Ω; I = {E} / {=R1+R2*R3/(R2+R3):2} = {=I2:2} A.",
+            "Nach dem Schließen von S ist R<sub>2</sub> kurzgeschlossen (der Strom fließt über den Schalter): R<sub>ers</sub> = {R1} + {R3} = {=R1+R3:1} Ω; I = {E} / {=R1+R3:1} = {=I2:2} A.",
+            "Nach dem Schließen von S liegt R<sub>3</sub> direkt an der Quelle und zieht {E} / {R3} = {=E/R3:2} A; der Strom im Zweig R<sub>1</sub>–R<sub>2</sub> ändert sich nicht. I = {=I1:2} + {=E/R3:2} = {=I2:2} A.",
+            "Nach dem Schließen von S sind die Mittelpunkte verbunden: oben R<sub>1</sub> ∥ R<sub>3</sub> = {=R1*R3/(R1+R3):2} Ω, unten R<sub>2</sub> ∥ R<sub>4</sub> = {=R2*R4/(R2+R4):2} Ω, in Reihe: R<sub>ers</sub> = {=R1*R3/(R1+R3)+R2*R4/(R2+R4):2} Ω; I = {=I2:2} A.",
+            "Nach dem Schließen von S liegt der Zweig R<sub>3</sub> + R<sub>4</sub> = {=R3+R4:1} Ω parallel zu R<sub>2</sub>: R<sub>p</sub> = {=Rp:2} Ω; R<sub>ers</sub> = {R1} + {=Rp:2} = {=R1+Rp:2} Ω; I = {E} / {=R1+Rp:2} = {=I2:2} A."]) },
+        { kind: "number", points: 2, unit: U("V"), answer: "V2", decimals: 2,
+          partial: [{ points: 1, text: L3("Voltmetrenin bağlı olduğu elemanın akımını ya da kolun gerilimini kullanır (V = I · R).", "Uses the current of the element across which the voltmeter is connected, or the branch voltage (V = I · R).", "Nutzt den Strom des Bauteils, an dem das Voltmeter liegt, oder die Zweigspannung (U = I · R).") }],
+          text: L3("S anahtarı kapalıyken voltmetre kaç V gösterir?", "What does the voltmeter read with switch S closed, in V?", "Was zeigt das Voltmeter bei geschlossenem Schalter S an, in V?"),
+          solution: K5(["Voltmetre paralel kısmın gerilimini gösterir: V = I · R<sub>p</sub> = {=I2:2} · {=R2*R3/(R2+R3):2} = {=V2:2} V.",
+            "V = I · R<sub>3</sub> = {=I2:2} · {R3} = {=V2:2} V.",
+            "R<sub>1</sub>–R<sub>2</sub> kolu yine {E} V alır: V = {E} · {R2} / ({R1} + {R2}) = {=V2:2} V (anahtar kapanınca değişmez).",
+            "Voltmetre alt paralel kısmın gerilimini gösterir: V = I · (R<sub>2</sub> ∥ R<sub>4</sub>) = {=I2:2} · {=R2*R4/(R2+R4):2} = {=V2:2} V.",
+            "Paralel kısmın gerilimi V<sub>p</sub> = {=I2:2} · {=Rp:2} = {=I2*Rp:2} V; R<sub>3</sub>–R<sub>4</sub> kolunun akımı {=I2*Rp/(R3+R4):3} A; V = {=I2*Rp/(R3+R4):3} · {R4} = {=V2:2} V."],
+          ["The voltmeter shows the voltage of the parallel part: V = I · R<sub>p</sub> = {=I2:2} · {=R2*R3/(R2+R3):2} = {=V2:2} V.",
+            "V = I · R<sub>3</sub> = {=I2:2} · {R3} = {=V2:2} V.",
+            "The R<sub>1</sub>–R<sub>2</sub> branch still gets {E} V: V = {E} · {R2} / ({R1} + {R2}) = {=V2:2} V (unchanged by closing the switch).",
+            "The voltmeter shows the voltage of the lower parallel part: V = I · (R<sub>2</sub> ∥ R<sub>4</sub>) = {=I2:2} · {=R2*R4/(R2+R4):2} = {=V2:2} V.",
+            "Voltage of the parallel part V<sub>p</sub> = {=I2:2} · {=Rp:2} = {=I2*Rp:2} V; current in the R<sub>3</sub>–R<sub>4</sub> branch {=I2*Rp/(R3+R4):3} A; V = {=I2*Rp/(R3+R4):3} · {R4} = {=V2:2} V."],
+          ["Das Voltmeter zeigt die Spannung am Parallelteil: U = I · R<sub>p</sub> = {=I2:2} · {=R2*R3/(R2+R3):2} = {=V2:2} V.",
+            "U = I · R<sub>3</sub> = {=I2:2} · {R3} = {=V2:2} V.",
+            "Der Zweig R<sub>1</sub>–R<sub>2</sub> erhält weiterhin {E} V: U = {E} · {R2} / ({R1} + {R2}) = {=V2:2} V (ändert sich beim Schließen nicht).",
+            "Das Voltmeter zeigt die Spannung am unteren Parallelteil: U = I · (R<sub>2</sub> ∥ R<sub>4</sub>) = {=I2:2} · {=R2*R4/(R2+R4):2} = {=V2:2} V.",
+            "Spannung am Parallelteil U<sub>p</sub> = {=I2:2} · {=Rp:2} = {=I2*Rp:2} V; Strom im Zweig R<sub>3</sub>–R<sub>4</sub> {=I2*Rp/(R3+R4):3} A; U = {=I2*Rp/(R3+R4):3} · {R4} = {=V2:2} V."]) },
+        { kind: "text", points: 2,
+          text: L3("Anahtar kapatılınca ampermetrenin gösterdiği değerin neden değiştiğini eşdeğer direnç kavramıyla açıklayınız.", "Using the idea of equivalent resistance, explain why the ammeter reading changes when the switch is closed.", "Erklären Sie mit dem Begriff des Ersatzwiderstands, warum sich die Anzeige des Amperemeters beim Schließen des Schalters ändert."),
+          model: L3("Anahtar kapanınca ya devreye yeni bir paralel kol eklenir ya da bir direnç kısa devre olur; her iki durumda üretecin uçları arasındaki eşdeğer direnç azalır. Üretecin gerilimi aynı kaldığından I = ε / R<sub>eş</sub> bağıntısına göre ana kol akımı artar, ampermetre daha büyük değer gösterir.", "Closing the switch either adds a new parallel branch or short-circuits a resistor; in both cases the equivalent resistance across the source decreases. Since the source voltage stays the same, by I = ε / R<sub>eq</sub> the main current increases and the ammeter reads more.", "Das Schließen des Schalters fügt entweder einen neuen Parallelzweig hinzu oder schließt einen Widerstand kurz; in beiden Fällen sinkt der Ersatzwiderstand an der Quelle. Da die Quellenspannung gleich bleibt, steigt nach I = ε / R<sub>ers</sub> der Hauptstrom, und das Amperemeter zeigt mehr an."),
+          rubric: [
+            { points: 1, text: L3("Anahtar kapanınca eşdeğer direncin azaldığını (paralel kol / kısa devre) belirtir.", "States that the equivalent resistance decreases when the switch is closed (parallel branch / short circuit).", "Gibt an, dass der Ersatzwiderstand beim Schließen sinkt (Parallelzweig / Kurzschluss).") },
+            { points: 1, text: L3("Sabit gerilimde I = ε / R<sub>eş</sub> ile akımın arttığı sonucuna varır.", "Concludes with I = ε / R<sub>eq</sub> at constant voltage that the current increases.", "Folgert mit I = ε / R<sub>ers</sub> bei konstanter Spannung, dass der Strom steigt.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 S, R2'ye paralel R3 kolunu ekler (ısıtıcı kademe anahtarı)
+          vars: { E: { values: [12, 24] }, R1: { values: [2, 4, 6] }, R2: { values: [6, 12] }, R3: { values: [3, 6, 12] }, R4: 0, Rp: 0,
+            I1: "E / (R1 + R2)", I2: "E / (R1 + R2 * R3 / (R2 + R3))", V2: "E / (R1 + R2 * R3 / (R2 + R3)) * R2 * R3 / (R2 + R3)" },
+          figure: (v, f) => anFig(f, v, 1),
+          text: X((w) => w("Bir oto koltuk ısıtıcısının modelinde R<sub>2</sub> ısıtıcı teli, R<sub>1</sub> ile seri bağlıdır; ikinci kademe için S anahtarı kapatılınca R<sub>3</sub> teli R<sub>2</sub>'ye paralel bağlanır. Üretecin emk'sı ε = {E} V, iç direnci önemsizdir; R<sub>1</sub> = {R1} Ω, R<sub>2</sub> = {R2} Ω, R<sub>3</sub> = {R3} Ω. Ampermetre ana kolda, voltmetre R<sub>2</sub>'nin uçlarındadır.",
+            "In a model of a car seat heater, heating wire R<sub>2</sub> is in series with R<sub>1</sub>; for the second level, closing switch S connects wire R<sub>3</sub> in parallel with R<sub>2</sub>. The source has emf ε = {E} V and negligible internal resistance; R<sub>1</sub> = {R1} Ω, R<sub>2</sub> = {R2} Ω, R<sub>3</sub> = {R3} Ω. The ammeter is in the main line and the voltmeter across R<sub>2</sub>.",
+            "In einem Modell einer Autositzheizung liegt der Heizdraht R<sub>2</sub> in Reihe mit R<sub>1</sub>; für die zweite Stufe schaltet der Schalter S den Draht R<sub>3</sub> parallel zu R<sub>2</sub>. Die Quelle hat ε = {E} V, ihr Innenwiderstand ist vernachlässigbar; R<sub>1</sub> = {R1} Ω, R<sub>2</sub> = {R2} Ω, R<sub>3</sub> = {R3} Ω. Das Amperemeter liegt in der Hauptleitung, das Voltmeter an R<sub>2</sub>.")),
+        },
+        { // k2 S, R2'yi kısa devre eder (saç kurutma makinesi hız kademesi)
+          vars: { E: { values: [12, 18, 24] }, R1: { values: [2, 3] }, R2: { values: [3, 6] }, R3: { values: [1, 3] }, R4: 0, Rp: 0,
+            I1: "E / (R1 + R2 + R3)", I2: "E / (R1 + R3)", V2: "E * R3 / (R1 + R3)" },
+          figure: (v, f) => anFig(f, v, 2),
+          text: X((w) => w("Bir saç kurutma makinesinin modelinde R<sub>1</sub> = {R1} Ω, R<sub>2</sub> = {R2} Ω ve R<sub>3</sub> = {R3} Ω'luk dirençler seri bağlıdır; S anahtarı R<sub>2</sub>'nin uçlarına bağlıdır. Üretecin emk'sı ε = {E} V, iç direnci önemsizdir. Ampermetre ana kolda, voltmetre R<sub>3</sub>'ün uçlarındadır.",
+            "In a model of a hair dryer, resistors R<sub>1</sub> = {R1} Ω, R<sub>2</sub> = {R2} Ω and R<sub>3</sub> = {R3} Ω are in series; switch S is connected across the ends of R<sub>2</sub>. The source has emf ε = {E} V and negligible internal resistance. The ammeter is in the main line and the voltmeter across R<sub>3</sub>.",
+            "In einem Modell eines Haartrockners liegen die Widerstände R<sub>1</sub> = {R1} Ω, R<sub>2</sub> = {R2} Ω und R<sub>3</sub> = {R3} Ω in Reihe; der Schalter S ist an die Enden von R<sub>2</sub> angeschlossen. Die Quelle hat ε = {E} V, ihr Innenwiderstand ist vernachlässigbar. Das Amperemeter liegt in der Hauptleitung, das Voltmeter an R<sub>3</sub>.")),
+        },
+        { // k3 S, R3'ü doğrudan üretecin uçlarına bağlar (ikinci cihaz prizi)
+          vars: { E: { values: [6, 12] }, R1: { values: [1, 2, 4] }, R2: { values: [2, 4, 8] }, R3: { values: [3, 4, 6] }, R4: 0, Rp: 0,
+            I1: "E / (R1 + R2)", I2: "E / (R1 + R2) + E / R3", V2: "E * R2 / (R1 + R2)" },
+          where: ["R1 != R2"],
+          figure: (v, f) => anFig(f, v, 3),
+          text: X((w) => w("Bir akünün (ε = {E} V, iç direnci önemsiz) uçlarına seri bağlı R<sub>1</sub> = {R1} Ω ve R<sub>2</sub> = {R2} Ω'luk dirençlerden oluşan bir lamba devresi bağlıdır. S anahtarı kapatılınca R<sub>3</sub> = {R3} Ω'luk bir ısıtıcı da doğrudan akünün uçlarına bağlanır. Ampermetre ana kolda, voltmetre R<sub>2</sub>'nin uçlarındadır.",
+            "A lamp circuit made of resistors R<sub>1</sub> = {R1} Ω and R<sub>2</sub> = {R2} Ω in series is connected across a battery (ε = {E} V, negligible internal resistance). When switch S is closed, an R<sub>3</sub> = {R3} Ω heater is also connected directly across the battery. The ammeter is in the main line and the voltmeter across R<sub>2</sub>.",
+            "An einer Batterie (ε = {E} V, Innenwiderstand vernachlässigbar) liegt ein Lampenkreis aus den Reihenwiderständen R<sub>1</sub> = {R1} Ω und R<sub>2</sub> = {R2} Ω. Beim Schließen des Schalters S wird zusätzlich eine Heizung R<sub>3</sub> = {R3} Ω direkt an die Batterie angeschlossen. Das Amperemeter liegt in der Hauptleitung, das Voltmeter an R<sub>2</sub>.")),
+        },
+        { // k4 köprü devresi: S iki kolun orta noktalarını birleştirir
+          vars: { E: { values: [12, 24] }, R1: { values: [2, 6] }, R2: { values: [4, 6] }, R3: { values: [3, 6] }, R4: { values: [3, 12] }, Rp: 0,
+            I1: "E / (R1 + R2) + E / (R3 + R4)", I2: "E / (R1 * R3 / (R1 + R3) + R2 * R4 / (R2 + R4))", V2: "E * (R2 * R4 / (R2 + R4)) / (R1 * R3 / (R1 + R3) + R2 * R4 / (R2 + R4))" },
+          where: ["abs(R1 * R4 - R2 * R3) > 0.5"],
+          figure: (v, f) => anFig(f, v, 4),
+          text: X((w) => w("Şekildeki köprü devresinde R<sub>1</sub> = {R1} Ω ile R<sub>2</sub> = {R2} Ω'luk dirençler bir kolda, R<sub>3</sub> = {R3} Ω ile R<sub>4</sub> = {R4} Ω'luk dirençler diğer kolda seridir; iki kol iç direnci önemsiz ε = {E} V'luk üretece paralel bağlıdır. S anahtarı iki kolun orta noktalarını birleştirir. Ampermetre ana kolda, voltmetre R<sub>2</sub>'nin uçlarındadır.",
+            "In the bridge circuit shown, R<sub>1</sub> = {R1} Ω and R<sub>2</sub> = {R2} Ω are in series in one branch, R<sub>3</sub> = {R3} Ω and R<sub>4</sub> = {R4} Ω in the other; both branches are in parallel across a source of emf ε = {E} V with negligible internal resistance. Switch S joins the midpoints of the two branches. The ammeter is in the main line and the voltmeter across R<sub>2</sub>.",
+            "In der gezeigten Brückenschaltung liegen R<sub>1</sub> = {R1} Ω und R<sub>2</sub> = {R2} Ω in einem Zweig, R<sub>3</sub> = {R3} Ω und R<sub>4</sub> = {R4} Ω im anderen in Reihe; beide Zweige liegen parallel an einer Quelle mit ε = {E} V (Innenwiderstand vernachlässigbar). Der Schalter S verbindet die Mittelpunkte der beiden Zweige. Das Amperemeter liegt in der Hauptleitung, das Voltmeter an R<sub>2</sub>.")),
+        },
+        { // k5 merdiven devresi: S ikinci basamağı (R3 + R4) devreye katar
+          vars: { E: { values: [12, 24] }, R1: { values: [2, 4] }, R2: { values: [6, 12] }, R3: { values: [2, 4] }, R4: { values: [4, 8] }, Rp: "R2 * (R3 + R4) / (R2 + R3 + R4)",
+            I1: "E / (R1 + R2)", I2: "E / (R1 + R2 * (R3 + R4) / (R2 + R3 + R4))", V2: "E / (R1 + R2 * (R3 + R4) / (R2 + R3 + R4)) * (R2 * (R3 + R4) / (R2 + R3 + R4)) / (R3 + R4) * R4" },
+          figure: (v, f) => anFig(f, v, 5),
+          text: X((w) => w("Bir sahne ışığı modelinde merdiven biçimli devre kurulmuştur: R<sub>1</sub> = {R1} Ω ana kolda, R<sub>2</sub> = {R2} Ω birinci basamakta; R<sub>3</sub> = {R3} Ω ve R<sub>4</sub> = {R4} Ω'luk dirençler, S anahtarı kapanınca ikinci basamak olarak R<sub>2</sub>'ye paralel hâle gelir. Üretecin emk'sı ε = {E} V, iç direnci önemsizdir. Ampermetre ana kolda, voltmetre R<sub>4</sub>'ün uçlarındadır.",
+            "A ladder-shaped circuit is built in a model of stage lighting: R<sub>1</sub> = {R1} Ω is in the main line and R<sub>2</sub> = {R2} Ω forms the first rung; resistors R<sub>3</sub> = {R3} Ω and R<sub>4</sub> = {R4} Ω become a second rung in parallel with R<sub>2</sub> when switch S is closed. The source has emf ε = {E} V and negligible internal resistance. The ammeter is in the main line and the voltmeter across R<sub>4</sub>.",
+            "In einem Modell einer Bühnenbeleuchtung ist eine leiterförmige Schaltung aufgebaut: R<sub>1</sub> = {R1} Ω liegt in der Hauptleitung, R<sub>2</sub> = {R2} Ω bildet die erste Sprosse; die Widerstände R<sub>3</sub> = {R3} Ω und R<sub>4</sub> = {R4} Ω werden beim Schließen von S als zweite Sprosse parallel zu R<sub>2</sub>. Die Quelle hat ε = {E} V, ihr Innenwiderstand ist vernachlässigbar. Das Amperemeter liegt in der Hauptleitung, das Voltmeter an R<sub>4</sub>.")),
         },
       ],
     });

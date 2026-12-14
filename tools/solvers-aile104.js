@@ -86,7 +86,23 @@ S["yazili-kaldirma-dipte-surukleme"] = { parts: {
   2: (s) => (s.kurgu === 2 ? s.Fo / dipte(s).N : (s.kurgu === 5 ? 0.3 : s.k) * dipte(s).N),
 } };
 
-S["yazili-elektrik-anahtar-iki-durum-olcer"] = {
+// ---- 10 elektrik: anahtar açık/kapalı (düğüm gerilimi yöntemiyle; şablonun eşdeğer direnç formüllerini kullanmaz) ----
+const anahtar = (s) => {
+  const { E, R1, R2, R3, R4 } = s; let I1, I2, V2;
+  if (s.kurgu === 1) { I1 = E / (R1 + R2); const Vn = (E / R1) / (1 / R1 + 1 / R2 + 1 / R3); I2 = (E - Vn) / R1; V2 = Vn; }
+  else if (s.kurgu === 2) { I1 = E / (R1 + R2 + R3); I2 = E / (R1 + R3); V2 = I2 * R3; }
+  else if (s.kurgu === 3) { const ia = E / (R1 + R2); I1 = ia; I2 = ia + E / R3; V2 = ia * R2; }
+  else if (s.kurgu === 4) { I1 = E / (R1 + R2) + E / (R3 + R4); const Vm = (E / R1 + E / R3) / (1 / R1 + 1 / R2 + 1 / R3 + 1 / R4); I2 = Vm / R2 + Vm / R4; V2 = Vm; }
+  else { I1 = E / (R1 + R2); const Vn = (E / R1) / (1 / R1 + 1 / R2 + 1 / (R3 + R4)); I2 = (E - Vn) / R1; V2 = Vn * R4 / (R3 + R4); }
+  return { I1, I2, V2 };
+};
+S["yazili-elektrik-anahtar-iki-durum-olcer"] = { parts: {
+  0: (s) => anahtar(s).I1,
+  1: (s) => anahtar(s).I2,
+  2: (s) => anahtar(s).V2,
+} };
+
+S["yazili-kaldirma-dalma-yukselme"] = {
   parts: {
     0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
     1: (s) => NaN, // TODO: 2. madde

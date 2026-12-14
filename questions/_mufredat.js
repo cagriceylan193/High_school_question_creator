@@ -1245,5 +1245,6 @@ QB.curriculum({
   "yazili-elektrik-etiketli-lamba-on-direnc": 10,  // FİZ.10.3.4 dirençlerin bağlanması (etiketli lambaya seri/paralel direnç)
   "yazili-elektrik-etiketli-ampul-gercek-guc": 10,  // FİZ.10.3.4 dirençlerin bağlanması (etiketten direnç, gerçek güç)
   "yazili-kaldirma-dipte-surukleme": 9,  // FİZ.9.3.5 kaldırma kuvveti: sıvı dibindeki cisimde tepki ve sürtünme (sınıf alanı 10)
-  "yazili-elektrik-anahtar-iki-durum-olcer": 10,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "yazili-elektrik-anahtar-iki-durum-olcer": 10,  // FİZ.10.3.4 dirençlerin bağlanması (anahtar açık/kapalı eşdeğer direnç)
+  "yazili-kaldirma-dalma-yukselme": 9,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
