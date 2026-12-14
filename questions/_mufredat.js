@@ -1212,4 +1212,6 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- aile101 (#156) ---
+  "fiz9-kaldirma-hava-kuvvet-kolay": 9,  // FİZ.9.3.6 Kaldırma kuvveti (gazlarda)
 });
