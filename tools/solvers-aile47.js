@@ -322,4 +322,21 @@ const HD = (s) => {
 };
 S["yazili-vektor-hiz-degisimi-ivme"] = { parts: { 0: (s) => HD(s)[0], 1: (s) => HD(s)[1] } };
 // << yazili-vektor-hiz-degisimi-ivme
+
+// >> yazili-vektor-cok-adimli-yer-degistirme
+// ---- vektör: çok adımlı yer değiştirme. Her adım bir vektör (açılar sorudaki sin/cos değerlerinden); yol adım boylarının toplamı,
+// yer değiştirme vektör toplamının büyüklüğü. Pist kurgusunda bitiş noktası çember üzerinde açıyla bulunur (yol sorudaki π = 3 ile).
+const CY_top = (adimlar) => { let x = 0, y = 0, yol = 0; for (const [b, aci] of adimlar) { x += b * Math.cos(aci); y += b * Math.sin(aci); yol += b; } return { yer: Math.hypot(x, y), yol }; };
+const CY = (s) => {
+  const k = s.kurgu, D = Math.PI / 2;
+  let r, t;
+  if (k === 1) { r = CY_top([[s.d1, 0], [s.d2, Math.atan2(0.8, 0.6)]]); t = s.t1 + s.t2; }
+  else if (k === 2) { r = CY_top([[s.a, 0], [s.b, D], [s.c, Math.PI]]); return [r.yer, (100 * r.yol) / s.T, (100 * r.yer) / s.T]; }   // cm/s
+  else if (k === 3) { const b = [0, -s.r], son = [s.r * Math.cos(-D + 1.5 * Math.PI), s.r * Math.sin(-D + 1.5 * Math.PI)]; r = { yer: Math.hypot(son[0] - b[0], son[1] - b[1]), yol: 0.75 * 2 * 3 * s.r }; t = s.t; }
+  else if (k === 4) { r = CY_top([[s.h1, D], [s.d, 0], [s.h2, -D]]); t = s.T; }
+  else { let lo = 0, hi = 100; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (CY_top([[s.d1, D], [m, 0]]).yer > s.D) hi = m; else lo = m; } const x = (lo + hi) / 2; r = CY_top([[s.d1, D], [x, 0]]); return [x, r.yol / s.T, r.yer / s.T]; }
+  return [r.yer, r.yol / t, r.yer / t];
+};
+S["yazili-vektor-cok-adimli-yer-degistirme"] = { parts: { 0: (s) => CY(s)[0], 1: (s) => CY(s)[1], 2: (s) => CY(s)[2] } };
+// << yazili-vektor-cok-adimli-yer-degistirme
 module.exports = S;

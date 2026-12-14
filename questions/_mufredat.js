@@ -1254,4 +1254,5 @@ QB.curriculum({
   "yazili-manyetizma-kayan-cubuk": 11,  // FİZ.11.2.11
   // --- questions/fizik-vektor-aile47.js (iskelet) ---
   "yazili-vektor-hiz-degisimi-ivme": 9,  // FİZ.9.2.4 vektörlerin toplanması (hız farkı)
+  "yazili-vektor-cok-adimli-yer-degistirme": 9,  // FİZ.9.2.4 vektörlerin toplanması (yer değiştirme)
 });
