@@ -77,8 +77,8 @@
           answer: "sqrt(10 * L)", decimals: 0, unit: "m/s",
           distractors: ["sqrt(20 * L)", "sqrt(5 * L)", "5 * L", "sqrt(10 * L) * 2"],
           figure: (v, f) => {
-            const s = f.svg(340, 170);
-            s.add(f.sarkac({ px: 120, py: 12, L: 116, aci: 60, r: 10, ad: "m", adL: "L = " + f.$("L") + " m", adAci: "60°" }), f.circle(120, 128, 10, "ghost"), f.text(120, 154, "v = ?", { cls: "b", halo: true }));
+            const s = f.svg(340, 182);
+            s.add(f.sarkac({ px: 120, py: 24, L: 116, aci: 60, r: 10, ad: "m", adL: "L = " + f.$("L") + " m", adAci: "60°" }), f.circle(120, 140, 10, "ghost"), f.text(120, 166, "v = ?", { cls: "b", halo: true }));
             return s;
           },
           text: X((w) => w("Zinciri {L} m uzunluğunda olan bir salıncakta oturan çocuk, zincirler düşeyle 60° açı yapacak biçimde çekilip durgun hâlde bırakılıyor. Sürtünmeyi ve hava direncini önemsemeyin. Çocuk en alt noktadan geçerken sürati kaç m/s olur? (g = 10 m/s², cos 60° = 0,5)",
