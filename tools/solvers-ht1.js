@@ -204,3 +204,22 @@ S["yazili-bilim-ht1-deney-degiskenler-sonuc"] = {
     },
   },
 };
+
+// birim üssü: tanım bağıntılarından bağımsız türetme (boyut analizi): [kg, m, s] üs vektörleri
+const dim = { kg: [1, 0, 0], m: [0, 1, 0], s: [0, 0, 1] };
+const dmul = (a, b) => a.map((x, i) => x + b[i]), ddiv = (a, b) => a.map((x, i) => x - b[i]), dpow = (a, n) => a.map((x) => x * n);
+const hiz = ddiv(dim.m, dim.s), ivme = ddiv(hiz, dim.s), kuvvet = dmul(dim.kg, ivme), basinc = ddiv(kuvvet, dpow(dim.m, 2));
+const enerji = dmul(dim.kg, dpow(hiz, 2)), guc = ddiv(enerji, dim.s), ozkutle = ddiv(dim.kg, dpow(dim.m, 3));
+S["yazili-bilim-ht1-turetilmis-nicelik-skaler-vektor"] = {
+  parts: {
+    0: (s) => ({ 1: basinc[2], 2: enerji[1], 3: guc[2], 4: ozkutle[1], 5: ivme[2] })[s.kurgu],
+    1: (s) => {
+      const k = s.kurgu;
+      if (k === 1) return (s.F / (s.A * 1e-4)) / 1000;
+      if (k === 2) return 0.5 * s.m * Math.pow(s.vk / 3.6, 2) / 1000;
+      if (k === 3) return (s.W * 1000) / (s.t * 60);
+      if (k === 4) return (s.dd * s.V / 1000) / (s.V * 1e-6);
+      return (s.vk / 3.6 - 0) / s.t;
+    },
+  },
+};

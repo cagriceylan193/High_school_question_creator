@@ -411,4 +411,128 @@
       ],
     });
   }
+
+  // ---------- yazili-bilim-ht1-turetilmis-nicelik-skaler-vektor (9 | bilim | orta): temel/türetilmiş, birim üssü, skaler/vektörel ----------
+  const nots = (s, f, x, y0, arr) => arr.forEach((t, i) => s.add(f.text(x, y0 + 18 * i, t, { a: "start", halo: true, size: 12 })));
+  const arac = (f, x, y, ad) => f.rect(x, y - 18, 56, 14, "obj", 3) + f.rect(x + 12, y - 30, 30, 12, "obj", 3) + f.circle(x + 12, y - 2, 6) + f.circle(x + 44, y - 2, 6) + (ad ? f.text(x + 28, y + 16, ad, { cls: "mut", size: 11 }) : "");
+  {
+    QB.add({
+      id: "yazili-bilim-ht1-turetilmis-nicelik-skaler-vektor", subject: "fizik", topic: "bilim", grade: 9, level: 2,
+      aile: "ht1-bilim-nicelik", type: "yazili", outcome: "FİZ.9.2.1", skills: ["hesap", "gerekce"],
+      parts: [
+        { kind: "number", points: 2, unit: "", answer: "a1", decimals: 0, text: BOS,
+          partial: [{ points: 1, text: L3("Niceliğin tanım bağıntısından birimini türetir.", "Derives the unit from the defining relation of the quantity.", "Leitet die Einheit aus der Definitionsgleichung der Größe her.") }],
+          solution: BOS },
+        { kind: "number", points: 3, unit: "", answer: "a2", decimals: 2, text: BOS,
+          partial: [{ points: 1, text: L3("Verileri SI birimlerine çevirir.", "Converts the data to SI units.", "Rechnet die Daten in SI-Einheiten um.") }, { points: 1, text: L3("Bağıntıyı doğru kurar.", "Sets up the relation correctly.", "Stellt die Beziehung richtig auf.") }],
+          solution: BOS },
+        { kind: "text", points: 3, text: BOS, model: BOS,
+          rubric: [
+            { points: 1, text: L3("Skaler nicelikleri doğru sıralar.", "Lists the scalar quantities correctly.", "Nennt die skalaren Größen richtig.") },
+            { points: 1, text: L3("Vektörel nicelikleri doğru sıralar ve yön gerektirdiğini belirtir.", "Lists the vector quantities correctly and says they need a direction.", "Nennt die vektoriellen Größen richtig und sagt, dass sie eine Richtung brauchen.") },
+            { points: 1, text: L3("Temel ve türetilmiş nicelikleri doğru ayırır.", "Separates base and derived quantities correctly.", "Trennt Basis- und abgeleitete Größen richtig.") }] },
+      ],
+      scenarios: [
+        { // k1 basınç
+          vars: { F: { values: [200, 300, 600] }, A: { values: [50, 100, 200] }, a1: -2, a2: "F / (A / 10)" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200);
+            s.add(f.rect(100, 96, 110, 54, "obj"), f.ground(60, 250, 150), f.arrow(155, 36, 155, 94, "acc", 9), f.text(155, 24, "F = " + f.n(v.F) + " N", { size: 13 }), f.dimH(100, 210, 184, "A = " + f.n(v.A) + " cm²", false, true));
+            return s;
+          },
+          text: X((w) => w("Bir öğrenci, yatay masada duran bir kutuya dik doğrultuda F = {F} N'luk bir kuvvet uyguluyor; kuvvetin etki ettiği yüzeyin alanı A = {A} cm²'dir (şekil). Basınç, P = F / A bağıntısıyla tanımlanır.",
+            "A student applies a force of F = {F} N perpendicular to a box standing on a horizontal table; the area of the surface on which the force acts is A = {A} cm² (figure). Pressure is defined by P = F / A.",
+            "Ein Schüler übt auf eine auf einem waagerechten Tisch stehende Kiste senkrecht eine Kraft von F = {F} N aus; die Fläche, auf die die Kraft wirkt, beträgt A = {A} cm² (Abbildung). Der Druck ist durch P = F / A definiert.")),
+          parts: [
+            { text: L3("Basıncın SI birimi pascal (Pa)'dır. Pa'yı kg, m ve s temel birimleriyle yazdığınızda s'nin üssü kaçtır? (F = m · a bağıntısını kullanın)", "The SI unit of pressure is the pascal (Pa). When you write the Pa in the base units kg, m and s, what is the exponent of s? (use F = m · a)", "Die SI-Einheit des Drucks ist das Pascal (Pa). Wie groß ist der Exponent von s, wenn du Pa in den Basiseinheiten kg, m und s schreibst? (benutze F = m · a)"),
+              solution: L3("N = kg · m · s⁻², Pa = N / m² = kg · m⁻¹ · s⁻². Üs: {a1}.", "N = kg · m · s⁻², Pa = N / m² = kg · m⁻¹ · s⁻². The exponent of s is {a1}.", "N = kg · m · s⁻², Pa = N / m² = kg · m⁻¹ · s⁻². Der Exponent von s ist {a1}.") },
+            { unit: U2("kPa"), decimals: 1, text: L3("Uygulanan basıncı kPa cinsinden hesaplayınız.", "Calculate the applied pressure in kPa.", "Berechne den ausgeübten Druck in kPa."),
+              solution: L3("A = {A} cm² = {=A/10000:4} m²; P = F / A = {F} / {=A/10000:4} = {=a2*1000:0} Pa = {a2} kPa.", "A = {A} cm² = {=A/10000:4} m²; P = F / A = {F} / {=A/10000:4} = {=a2*1000:0} Pa = {a2} kPa.", "A = {A} cm² = {=A/10000:4} m²; P = F / A = {F} / {=A/10000:4} = {=a2*1000:0} Pa = {a2} kPa.") },
+            { text: L3("Basınç, kuvvet, kütle ve sıcaklık niceliklerini skaler ve vektörel olarak ayırınız; hangilerinin temel, hangilerinin türetilmiş nicelik olduğunu da yazınız.", "Sort pressure, force, mass and temperature into scalar and vector quantities, and also state which are base and which are derived quantities.", "Ordne Druck, Kraft, Masse und Temperatur in skalare und vektorielle Größen und gib an, welche Basisgrößen und welche abgeleitete Größen sind."),
+              model: L3("Skaler: basınç, kütle, sıcaklık (yalnız büyüklük). Vektörel: kuvvet (büyüklük ve yön gerekir). Temel nicelikler: kütle, sıcaklık. Türetilmiş nicelikler: basınç (kuvvet/alan) ve kuvvet (kütle · ivme).", "Scalar: pressure, mass, temperature (magnitude only). Vector: force (magnitude and direction needed). Base quantities: mass, temperature. Derived quantities: pressure (force/area) and force (mass · acceleration).", "Skalar: Druck, Masse, Temperatur (nur Betrag). Vektor: Kraft (Betrag und Richtung nötig). Basisgrößen: Masse, Temperatur. Abgeleitete Größen: Druck (Kraft/Fläche) und Kraft (Masse · Beschleunigung).") },
+          ],
+        },
+        { // k2 kinetik enerji
+          vars: { m: { values: [800, 1000, 1200] }, vk: { values: [36, 54, 72] }, a1: 2, a2: "0.5 * m * (vk / 3.6) * (vk / 3.6) / 1000" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200);
+            s.add(f.ground(30, 330, 130), arac(f, 130, 130, ""), f.arrow(196, 106, 270, 106, "acc", 9), f.text(232, 92, "v = " + f.n(v.vk) + " km/h", { size: 13 }), f.text(158, 80, "m = " + f.n(v.m) + " kg", { size: 13 }));
+            return s;
+          },
+          text: X((w) => w("Kütlesi m = {m} kg olan bir otomobil düz bir yolda v = {vk} km/h sabit süratle gidiyor (şekil). Hareket enerjisi E = ½ · m · v² bağıntısıyla bulunur.",
+            "A car of mass m = {m} kg moves along a straight road at a constant speed of v = {vk} km/h (figure). Kinetic energy is given by E = ½ · m · v².",
+            "Ein Auto der Masse m = {m} kg fährt mit konstanter Geschwindigkeit v = {vk} km/h auf einer geraden Straße (Abbildung). Die kinetische Energie ist E = ½ · m · v².")),
+          parts: [
+            { text: L3("Enerjinin SI birimi joule (J)'dür. J'u kg, m ve s temel birimleriyle yazdığınızda m'nin üssü kaçtır? (E = ½ · m · v² bağıntısını kullanın)", "The SI unit of energy is the joule (J). When you write the J in the base units kg, m and s, what is the exponent of m? (use E = ½ · m · v²)", "Die SI-Einheit der Energie ist das Joule (J). Wie groß ist der Exponent von m, wenn du J in den Basiseinheiten kg, m und s schreibst? (benutze E = ½ · m · v²)"),
+              solution: L3("J = kg · (m/s)² = kg · m² · s⁻². Üs: {a1}.", "J = kg · (m/s)² = kg · m² · s⁻². The exponent of m is {a1}.", "J = kg · (m/s)² = kg · m² · s⁻². Der Exponent von m ist {a1}.") },
+            { unit: U2("kJ"), decimals: 1, text: L3("Otomobilin hareket enerjisini kJ cinsinden hesaplayınız.", "Calculate the kinetic energy of the car in kJ.", "Berechne die kinetische Energie des Autos in kJ."),
+              solution: L3("v = {vk} km/h = {=vk/3.6:1} m/s; E = ½ · {m} · {=vk/3.6:1}² = {=a2*1000:0} J = {a2} kJ.", "v = {vk} km/h = {=vk/3.6:1} m/s; E = ½ · {m} · {=vk/3.6:1}² = {=a2*1000:0} J = {a2} kJ.", "v = {vk} km/h = {=vk/3.6:1} m/s; E = ½ · {m} · {=vk/3.6:1}² = {=a2*1000:0} J = {a2} kJ.") },
+            { text: L3("Enerji, hız, uzunluk ve zaman niceliklerini skaler ve vektörel olarak ayırınız; hangilerinin temel, hangilerinin türetilmiş nicelik olduğunu da yazınız.", "Sort energy, velocity, length and time into scalar and vector quantities, and also state which are base and which are derived quantities.", "Ordne Energie, Geschwindigkeit, Länge und Zeit in skalare und vektorielle Größen und gib an, welche Basisgrößen und welche abgeleitete Größen sind."),
+              model: L3("Skaler: enerji, uzunluk, zaman. Vektörel: hız (büyüklük ve yön gerekir). Temel nicelikler: uzunluk, zaman. Türetilmiş nicelikler: enerji (kg · m² · s⁻²) ve hız (uzunluk/zaman).", "Scalar: energy, length, time. Vector: velocity (magnitude and direction needed). Base quantities: length, time. Derived quantities: energy (kg · m² · s⁻²) and velocity (length/time).", "Skalar: Energie, Länge, Zeit. Vektor: Geschwindigkeit (Betrag und Richtung nötig). Basisgrößen: Länge, Zeit. Abgeleitete Größen: Energie (kg · m² · s⁻²) und Geschwindigkeit (Länge/Zeit).") },
+          ],
+        },
+        { // k3 güç
+          vars: { W: { values: [12, 18, 24, 36] }, t: { values: [2, 3, 4, 5] }, a1: -3, a2: "W * 1000 / (60 * t)" },
+          where: ["W * 1000 / (60 * t) >= 50", "W * 1000 / (60 * t) <= 200"],
+          figure: (v, f) => {
+            const s = f.svg(392, 200);
+            s.add(f.rect(70, 14, 70, 30, "obj", 3), f.text(105, 29, FC(f, "motor", "motor", "Motor"), { size: 12 }), f.line(105, 44, 105, 120), f.rect(85, 120, 40, 36, "liq3"), f.text(105, 138, FC(f, "yük", "load", "Last"), { size: 12 }),
+              f.arrow(160, 120, 160, 60, "acc", 9), f.ground(40, 200, 160));
+            nots(s, f, 230, 70, ["W = " + f.n(v.W) + " kJ", "t = " + f.n(v.t) + " " + FC(f, "dk", "min", "Min.")]);
+            return s;
+          },
+          text: X((w) => w("Bir vinç motoru, bir yükü kaldırırken {t} dakika boyunca çalışıyor ve bu sürede yük üzerinde toplam W = {W} kJ iş yapıyor (şekil). Güç, P = W / t bağıntısıyla tanımlanır.",
+            "A crane motor runs for {t} minutes while lifting a load and does a total work of W = {W} kJ on the load in this time (figure). Power is defined by P = W / t.",
+            "Ein Kranmotor läuft beim Heben einer Last {t} Minuten und verrichtet in dieser Zeit insgesamt die Arbeit W = {W} kJ an der Last (Abbildung). Die Leistung ist durch P = W / t definiert.")),
+          parts: [
+            { text: L3("Gücün SI birimi watt (W)'tır. W'ı kg, m ve s temel birimleriyle yazdığınızda s'nin üssü kaçtır? (W = J / s ve J = kg · m² · s⁻²)", "The SI unit of power is the watt (W). When you write the W in the base units kg, m and s, what is the exponent of s? (W = J / s and J = kg · m² · s⁻²)", "Die SI-Einheit der Leistung ist das Watt (W). Wie groß ist der Exponent von s, wenn du W in den Basiseinheiten kg, m und s schreibst? (W = J / s und J = kg · m² · s⁻²)"),
+              solution: L3("W = J / s = kg · m² · s⁻³. Üs: {a1}.", "W = J / s = kg · m² · s⁻³. The exponent of s is {a1}.", "W = J / s = kg · m² · s⁻³. Der Exponent von s ist {a1}.") },
+            { unit: U2("W"), decimals: 1, text: L3("Motorun ortalama gücünü watt cinsinden hesaplayınız.", "Calculate the average power of the motor in watts.", "Berechne die mittlere Leistung des Motors in Watt."),
+              solution: L3("W = {W} kJ = {=W*1000:0} J; t = {t} dk = {=t*60:0} s; P = {=W*1000:0} / {=t*60:0} = {a2} W.", "W = {W} kJ = {=W*1000:0} J; t = {t} min = {=t*60:0} s; P = {=W*1000:0} / {=t*60:0} = {a2} W.", "W = {W} kJ = {=W*1000:0} J; t = {t} Min. = {=t*60:0} s; P = {=W*1000:0} / {=t*60:0} = {a2} W.") },
+            { text: L3("Güç, ivme, kütle ve elektrik akımı şiddeti niceliklerini skaler ve vektörel olarak ayırınız; hangilerinin temel, hangilerinin türetilmiş nicelik olduğunu da yazınız.", "Sort power, acceleration, mass and electric current into scalar and vector quantities, and also state which are base and which are derived quantities.", "Ordne Leistung, Beschleunigung, Masse und elektrische Stromstärke in skalare und vektorielle Größen und gib an, welche Basisgrößen und welche abgeleitete Größen sind."),
+              model: L3("Skaler: güç, kütle, elektrik akımı şiddeti. Vektörel: ivme (büyüklük ve yön gerekir). Temel nicelikler: kütle, elektrik akımı şiddeti. Türetilmiş nicelikler: güç (iş/zaman) ve ivme (hız değişimi/zaman).", "Scalar: power, mass, electric current. Vector: acceleration (magnitude and direction needed). Base quantities: mass, electric current. Derived quantities: power (work/time) and acceleration (change of velocity/time).", "Skalar: Leistung, Masse, elektrische Stromstärke. Vektor: Beschleunigung (Betrag und Richtung nötig). Basisgrößen: Masse, elektrische Stromstärke. Abgeleitete Größen: Leistung (Arbeit/Zeit) und Beschleunigung (Geschwindigkeitsänderung/Zeit).") },
+          ],
+        },
+        { // k4 özkütle
+          vars: { dd: { values: [2.7, 7.8, 8.9] }, V: { values: [10, 20, 30] }, m: "dd * V", a1: -3, a2: "dd * 1000" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200);
+            s.add(f.rect(70, 100, 56, 70, "liq"), f.polyline([[70, 30], [70, 170], [126, 170], [126, 30]]), f.line(70, 100, 126, 100, "thin"), f.circle(98, 156, 12, "obj"), f.arrow(98, 60, 98, 94, "ln", 7), f.text(98, 20, FC(f, "cisim batırılıyor", "object is immersed", "Körper wird eingetaucht"), { cls: "mut", size: 11 }));
+            nots(s, f, 170, 70, ["m = " + f.n(v.m) + " g", FC(f, "su seviyesi " + v.V + " cm³ yükseldi", "water level rose by " + v.V + " cm³", "Wasserstand stieg um " + v.V + " cm³")]);
+            return s;
+          },
+          text: X((w) => w("Bir öğrenci, kütlesi m = {m} g olan katı bir cismi su dolu dereceli bir silindire tamamen batırıyor; su seviyesi {V} cm³ yükseliyor (şekil). Özkütle, d = m / V bağıntısıyla tanımlanır.",
+            "A student fully immerses a solid object of mass m = {m} g in a graduated cylinder containing water; the water level rises by {V} cm³ (figure). Density is defined by d = m / V.",
+            "Ein Schüler taucht einen festen Körper der Masse m = {m} g vollständig in einen mit Wasser gefüllten Messzylinder; der Wasserstand steigt um {V} cm³ (Abbildung). Die Dichte ist durch d = m / V definiert.")),
+          parts: [
+            { text: L3("Özkütlenin SI birimi kg/m³'tür. Bu birimi kg ve m temel birimleriyle yazdığınızda m'nin üssü kaçtır?", "The SI unit of density is kg/m³. When you write this unit in the base units kg and m, what is the exponent of m?", "Die SI-Einheit der Dichte ist kg/m³. Wie groß ist der Exponent von m, wenn du diese Einheit in den Basiseinheiten kg und m schreibst?"),
+              solution: L3("kg/m³ = kg · m⁻³. Üs: {a1}.", "kg/m³ = kg · m⁻³. The exponent of m is {a1}.", "kg/m³ = kg · m⁻³. Der Exponent von m ist {a1}.") },
+            { unit: U2("kg/m³"), decimals: 0, text: L3("Cismin özkütlesini SI biriminde hesaplayınız.", "Calculate the density of the object in SI units.", "Berechne die Dichte des Körpers in SI-Einheiten."),
+              solution: L3("m = {m} g = {=m/1000:4} kg; V = {V} cm³ = {=V/1000000:6} m³; d = {=m/1000:4} / {=V/1000000:6} = {a2} kg/m³.", "m = {m} g = {=m/1000:4} kg; V = {V} cm³ = {=V/1000000:6} m³; d = {=m/1000:4} / {=V/1000000:6} = {a2} kg/m³.", "m = {m} g = {=m/1000:4} kg; V = {V} cm³ = {=V/1000000:6} m³; d = {=m/1000:4} / {=V/1000000:6} = {a2} kg/m³.") },
+            { text: L3("Özkütle, ağırlık, hacim ve zaman niceliklerini skaler ve vektörel olarak ayırınız; hangilerinin temel, hangilerinin türetilmiş nicelik olduğunu da yazınız.", "Sort density, weight, volume and time into scalar and vector quantities, and also state which are base and which are derived quantities.", "Ordne Dichte, Gewichtskraft, Volumen und Zeit in skalare und vektorielle Größen und gib an, welche Basisgrößen und welche abgeleitete Größen sind."),
+              model: L3("Skaler: özkütle, hacim, zaman. Vektörel: ağırlık (kuvvettir; büyüklük ve yön gerekir). Temel nicelik: zaman. Türetilmiş nicelikler: özkütle (kütle/hacim), hacim (uzunluk³) ve ağırlık (kütle · yerçekimi ivmesi).", "Scalar: density, volume, time. Vector: weight (a force; magnitude and direction needed). Base quantity: time. Derived quantities: density (mass/volume), volume (length³) and weight (mass · gravitational acceleration).", "Skalar: Dichte, Volumen, Zeit. Vektor: Gewichtskraft (eine Kraft; Betrag und Richtung nötig). Basisgröße: Zeit. Abgeleitete Größen: Dichte (Masse/Volumen), Volumen (Länge³) und Gewichtskraft (Masse · Fallbeschleunigung).") },
+          ],
+        },
+        { // k5 ivme
+          vars: { vk: { values: [36, 54, 72, 108] }, t: { values: [5, 6, 10] }, a1: -2, a2: "vk / 3.6 / t" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200);
+            s.add(f.ground(20, 372, 130), arac(f, 30, 130, "v = 0"), arac(f, 270, 130, "v = " + f.n(v.vk) + " km/h"), f.dimH(86, 270, 80, "Δt = " + f.n(v.t) + " s", false, true), f.arrow(92, 108, 150, 108, "acc", 8), f.text(122, 96, FC(f, "hızlanıyor", "speeding up", "beschleunigt"), { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Duran bir otomobil, düz bir yolda sabit ivmeyle hızlanıp {t} s sonra v = {vk} km/h hıza ulaşıyor (şekil). İvme, a = Δv / Δt bağıntısıyla tanımlanır.",
+            "A car at rest speeds up with constant acceleration along a straight road and reaches a velocity of v = {vk} km/h after {t} s (figure). Acceleration is defined by a = Δv / Δt.",
+            "Ein ruhendes Auto beschleunigt auf einer geraden Straße mit konstanter Beschleunigung und erreicht nach {t} s die Geschwindigkeit v = {vk} km/h (Abbildung). Die Beschleunigung ist durch a = Δv / Δt definiert.")),
+          parts: [
+            { text: L3("İvmenin SI birimi m/s²'dir. Bu birimi m ve s temel birimleriyle yazdığınızda s'nin üssü kaçtır?", "The SI unit of acceleration is m/s². When you write this unit in the base units m and s, what is the exponent of s?", "Die SI-Einheit der Beschleunigung ist m/s². Wie groß ist der Exponent von s, wenn du diese Einheit in den Basiseinheiten m und s schreibst?"),
+              solution: L3("(m/s) / s = m · s⁻². Üs: {a1}.", "(m/s) / s = m · s⁻². The exponent of s is {a1}.", "(m/s) / s = m · s⁻². Der Exponent von s ist {a1}.") },
+            { unit: U2("m/s²"), decimals: 2, text: L3("Otomobilin ivmesinin büyüklüğünü m/s² cinsinden hesaplayınız.", "Calculate the magnitude of the car's acceleration in m/s².", "Berechne den Betrag der Beschleunigung des Autos in m/s²."),
+              solution: L3("v = {vk} km/h = {=vk/3.6:1} m/s; a = Δv / Δt = {=vk/3.6:1} / {t} = {a2} m/s².", "v = {vk} km/h = {=vk/3.6:1} m/s; a = Δv / Δt = {=vk/3.6:1} / {t} = {a2} m/s².", "v = {vk} km/h = {=vk/3.6:1} m/s; a = Δv / Δt = {=vk/3.6:1} / {t} = {a2} m/s².") },
+            { text: L3("İvme, sürat, momentum ve sıcaklık niceliklerini skaler ve vektörel olarak ayırınız; hangilerinin temel, hangilerinin türetilmiş nicelik olduğunu da yazınız.", "Sort acceleration, speed, momentum and temperature into scalar and vector quantities, and also state which are base and which are derived quantities.", "Ordne Beschleunigung, Geschwindigkeitsbetrag, Impuls und Temperatur in skalare und vektorielle Größen und gib an, welche Basisgrößen und welche abgeleitete Größen sind."),
+              model: L3("Skaler: sürat, sıcaklık. Vektörel: ivme ve momentum (büyüklük ve yön gerekir). Temel nicelik: sıcaklık. Türetilmiş nicelikler: ivme, sürat ve momentum.", "Scalar: speed, temperature. Vector: acceleration and momentum (magnitude and direction needed). Base quantity: temperature. Derived quantities: acceleration, speed and momentum.", "Skalar: Geschwindigkeitsbetrag, Temperatur. Vektor: Beschleunigung und Impuls (Betrag und Richtung nötig). Basisgröße: Temperatur. Abgeleitete Größen: Beschleunigung, Geschwindigkeitsbetrag und Impuls.") },
+          ],
+        },
+      ],
+    });
+  }
 })();
