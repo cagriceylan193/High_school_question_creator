@@ -41,4 +41,20 @@ S["yazili-kuvvet-iki-cisim-dusey-ip-gerilme"] = { parts: {
   1: (s) => { const a = IV[s.kurgu], T2 = s.m2 * a + s.m2 * g; return s.m1 * a + s.m1 * g + T2; },
 } };
 
+// ---- kaldırma: aynı cisim iki sıvıda yüzer (SI: kg/m³, m³; sıvı özkütleleri kurguya göre) ----
+const IS = { 1: [1000, 800], 2: [1000, 1250], 3: [800, 1000], 4: [1250, 1000], 5: [800, 1250] };
+S["yazili-kaldirma-iki-sivi-yuzen-cisim-batik-oran"] = { parts: {
+  0: (s) => { const [r1] = IS[s.kurgu]; return r1 * (s.p1 / 100) / 1000; },
+  1: (s) => { const [r1, r2] = IS[s.kurgu]; return (r1 * s.p1 / 100) / r2 * 100; },
+  2: (s) => { const [r1] = IS[s.kurgu]; return r1 * (s.p1 / 100) * (s.V * 1e-6) * g; },   // F_k = G = ρ_cisim · V · g
+} };
+
+// ---- kaldırma: taşırma kabı (batan: taşan hacim = cismin hacmi; yüzen: taşan kütle = cismin kütlesi) ----
+const TS = { 1: 1000, 2: 900, 3: 1200, 4: 800, 5: 1250 };
+S["yazili-kaldirma-tasma-kabi-tasan-sivi"] = { parts: {
+  0: (s) => TS[s.kurgu] * (s.V1 * 1e-6) * 1000,            // taşan sıvının kütlesi (g)
+  1: (s) => TS[s.kurgu] * (s.V1 * 1e-6) * g,                // F_k = taşan sıvının ağırlığı (N)
+  2: (s) => (s.m2 * 1e-3) / TS[s.kurgu] * 1e6,              // taşan hacim (cm³)
+} };
+
 module.exports = S;

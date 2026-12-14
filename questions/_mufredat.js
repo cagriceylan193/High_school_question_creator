@@ -1243,4 +1243,6 @@ QB.curriculum({
   "yazili-kuvvet-dusey-yatay-net-ivme": 11,  // FİZ.11.1.4 Newton yasaları (normal kuvvet + yatay hareket)
   "yazili-kuvvet-etki-tepki-dengelenmis-hesap": 11,  // FİZ.11.1.4 etki–tepki ve dengelenmiş kuvvetler
   "yazili-kuvvet-iki-cisim-dusey-ip-gerilme": 11,  // FİZ.11.1.4 ip gerilmesi, ardışık iki cisim
+  "yazili-kaldirma-iki-sivi-yuzen-cisim-batik-oran": 9,  // FİZ.9.3.5 kaldırma kuvvetini etkileyen değişkenler (iki sıvı)
+  "yazili-kaldirma-tasma-kabi-tasan-sivi": 9,  // FİZ.9.3.5 kaldırma kuvveti ve taşan sıvının ağırlığı
 });
