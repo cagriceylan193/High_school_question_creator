@@ -1509,4 +1509,17 @@ QB.curriculum({
   "fiz12-momentum-kum-arabasi-acik": 12,  // FİZ.12.1.4 Momentumun korunumu
   "fiz12-atom-iyonlasma-enerji-acik": 12,  // FİZ.12.4.7 Bohr atom modeli
   "fiz12-bhh-sarkac-gezegen-acik": 0,  // BHH Maarif'te yok (AYT)
+  // --- aile44-12 (#111) ---
+  "fiz12-atom-spektral-cizgi-sayisi-kolay": 12,  // FİZ.12.4.7 Bohr atom modeli (enerji düzeyleri, yayınma)
+  "fiz12-atom-alfa-bozunma-enerji-orta": 12,  // FİZ.12.4.8 Nükleer enerji / tepkimeler (+ FİZ.12.1.4 momentum korunumu)
+  "fiz12-atom-foton-geri-tepme-zor": 12,  // FİZ.12.4.7 Bohr atom modeli (+ FİZ.12.1.4 momentum korunumu)
+  "fiz12-dalga-young-sacak-arasi-kolay": 12,  // FİZ.12.3.3
+  "fiz12-dalga-iki-anten-girisim-orta": 12,  // FİZ.12.3.7 elektromanyetik dalgalar (+ FİZ.12.3.2 girişim)
+  "fiz12-dalga-young-eksik-sacak-zor": 12,  // FİZ.12.3.3 (+ FİZ.12.3.4 ışıkta kırınım)
+  "fiz12-momentum-ortalama-kuvvet-kolay": 12,  // FİZ.12.1.3
+  "fiz12-momentum-kinetik-kayip-orta": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-hareketli-rampa-zor": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-kutlecekim-kuvvet-oran-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-kepler-periyot-orta": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-bhh-sarkac-uzunluk-olcum-kolay": 0,  // BHH Maarif'te yok (AYT)
 });
