@@ -144,38 +144,139 @@ S["fiz12-kutlecekim-gun-uzunlugu-acik"] = {
   },
 };
 
+// ---- fiz12-momentum-top-yer-sekme-acik ----
+// Sürat enerjiden değil kinematikten: düşüş süresi t = √(2h/g), v = g·t; sekme yüksekliği yukarı atışın tepe noktasından (t = v/g, y = v·t − ½·g·t²).
+// Momentum değişimi işaretli hızlarla (yukarı +) p_son − p_ilk olarak alınır; kuvvetler itme = F·Δt'den. Ters soruda (k4) sekme sürati
+// itme denklemi kurulmadan ikiye bölmeyle aranır; k5'te korunan kesir ilk çarpmadan ölçülüp ikinci çarpmaya uygulanır.
+const Mo46_g = 10;
+const Mo46_v = (h) => Mo46_g * Math.sqrt(2 * h / Mo46_g);                 // h yüksekliğinden düşen cismin çarpma sürati
+const Mo46_h = (v) => { const t = v / Mo46_g; return v * t - 0.5 * Mo46_g * t * t; }; // v süratiyle yukarı çıkan cismin tepe yüksekliği
+const Mo46_dp = (m, vIlk, vSon) => m * vSon - m * vIlk;                     // işaretli hızlar (yukarı +)
+const Mo46_coz = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const dp = Mo46_dp(s.m, -Mo46_v(s.h1), Mo46_v(s.h2)); return [dp, dp / s.dt]; }
+  if (k === 2) { const dp = Mo46_dp(s.m, -Mo46_v(s.h1), 0); return [dp, dp / s.dt + s.m * Mo46_g]; }
+  if (k === 3) { const m = s.mg / 1000, dp = Mo46_dp(m, -Mo46_v(s.h1), Mo46_v(s.h2)); return [dp, dp / s.F * 1000]; }
+  if (k === 4) {
+    const v1 = Mo46_v(s.h1); let lo = 0, hi = 100;
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (Mo46_dp(s.m, -v1, m) / s.dt < s.F) lo = m; else hi = m; }
+    const v2 = (lo + hi) / 2; return [v2, Mo46_h(v2)];
+  }
+  const h1 = [5, 3.2, 1.8][s.q - 1], h2 = [3.2, 1.8, 1.25][s.q - 1], a = Mo46_v(h1), b = Mo46_v(h2), oran = b / a;
+  return [Mo46_dp(s.m, -a, b), Mo46_dp(s.m, -b, b * oran)];
+};
 S["fiz12-momentum-top-yer-sekme-acik"] = {
   parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
+    0: (s) => Mo46_coz(s)[0],
+    1: (s) => Mo46_coz(s)[1],
   },
 };
 
+// ---- fiz12-modern-fotoelektron-hiz-acik ----
+// Her şey SI birimlerinde (joule) yürütülür: foton enerjisi E = (hc)·(1,6·10⁻¹⁹ J/eV) / λ, bağlanma enerjisi J'e çevrilir, artan enerji
+// elektronun kinetik enerjisidir. Sürat formülden değil, ½·m·v² = K denkleminin ikiye bölmeyle çözümünden (km/s). Ters sorularda (k2)
+// λ, foton enerjisini W + K yapan değer ikiye bölmeyle aranır; K metindeki gibi iki ondalığa yuvarlanır. k4'te levha potansiyeli e·V'yi alır.
+const M46_eV = 1.6e-19, M46_me = 9.1e-31, M46_hc = 1240;
+const M46_fotonJ = (lam) => M46_hc * M46_eV / lam;
+const M46_surat = (KJ) => { let lo = 0, hi = 3e8; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (0.5 * M46_me * m * m < KJ) lo = m; else hi = m; } return (lo + hi) / 2 / 1000; };
+const M46_Kev2 = (vkm) => Math.round(0.5 * M46_me * Math.pow(vkm * 1000, 2) / M46_eV * 100) / 100;
+const M46_coz = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const KJ = M46_fotonJ(s.lam) - 2.3 * M46_eV; return [KJ / M46_eV, M46_surat(KJ)]; }
+  if (k === 2) {
+    const K = M46_Kev2(s.v); let lo = 50, hi = 2000;
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (M46_fotonJ(m) / M46_eV - 2.9 > K) lo = m; else hi = m; }
+    return [K, (lo + hi) / 2];
+  }
+  if (k === 3) { const K = M46_Kev2(s.v); return [K, M46_fotonJ(s.lam) / M46_eV - K]; }
+  if (k === 4) { const KJ = M46_fotonJ(s.lam) - 4.3 * M46_eV; return [KJ / M46_eV, M46_surat(KJ - s.V1 * M46_eV)]; }
+  return [M46_surat(M46_fotonJ(s.lam) - 2.1 * M46_eV), M46_surat(M46_fotonJ(s.lam / 2) - 2.1 * M46_eV)];
+};
 S["fiz12-modern-fotoelektron-hiz-acik"] = {
   parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
+    0: (s) => M46_coz(s)[0],
+    1: (s) => M46_coz(s)[1],
   },
 };
 
+// ---- fiz12-modern-fotoelektrik-sensor-acik ----
+// Sayma yoluyla: 1 s'de gelen enerji (J) tek bir fotonun enerjisine bölünerek foton sayısı, η ile çarpılarak sökülen elektron sayısı,
+// e ile çarpılarak akım bulunur. Eşik dalga boyu, foton enerjisini W'ye eşitleyen λ'nın ikiye bölmeyle aranmasıyla; ters sorularda
+// (k2, k4) gereken güç/oran ikiye bölmeyle (akım fonksiyonu tersine çevrilerek) bulunur.
+const S46_e = 1.6e-19;
+const S46_foton = (lam) => 1240 * S46_e / lam;                                       // J
+const S46_akim = (PW, lam, eta) => (PW / S46_foton(lam)) * (eta / 100) * S46_e; // A
+const S46_esik = (W) => { let lo = 10, hi = 5000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (S46_foton(m) > W * S46_e) lo = m; else hi = m; } return (lo + hi) / 2; };
+const S46_tersGuc = (IA, lam, eta) => { let lo = 0, hi = 1; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (S46_akim(m, lam, eta) < IA) lo = m; else hi = m; } return (lo + hi) / 2; };
+const S46_coz = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return [S46_esik(s.W), S46_akim(s.P * 1e-3, 620, s.eta) * 1e6];
+  if (k === 2) return [S46_akim(s.Pd * 1e-6, 496, s.eta) * 1e6, S46_tersGuc(s.Is * 1e-6, 496, s.eta) * 1e6];
+  if (k === 3) { const elektron = s.Ia * 1e-9 / S46_e; return [S46_esik(s.W), elektron / (s.eta / 100) / 1e10]; }
+  if (k === 4) return [S46_akim(s.PL * 1e-3 * s.x / 100, 775, s.eta) * 1e6, S46_tersGuc(s.Ia * 1e-6, 775, s.eta) / (s.PL * 1e-3) * 100];
+  const foton = s.Pn * 1e-9 / S46_foton(400), fe = foton * s.eta / 100; let anot = fe; for (let i = 0; i < s.gE; i++) anot *= 10;
+  return [fe / 1e8, anot * S46_e * 1e6];
+};
 S["fiz12-modern-fotoelektrik-sensor-acik"] = {
   parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
+    0: (s) => S46_coz(s)[0],
+    1: (s) => S46_coz(s)[1],
   },
 };
 
+// ---- fiz12-tork-el-arabasi-acik ----
+// Denge iki adımda kurulmaz: dayanak çevresindeki net tork (saat yönü işaretli, kuvvet × yatay kol toplamı) F'ye göre ikiye bölmeyle sıfırlanır;
+// dayanağa binen yük düşey kuvvetlerin toplamının sıfırlanmasından. k3'te kaya kendi yerdeki kenarı çevresinde ayrı bir cisim olarak dengelenir
+// (uç kuvveti ikiye bölmeyle), k4'te yükün yeni konumu ikiye bölmeyle, k5'te noktalar arka yüz boyunca döndürülerek (cos 37° = 0,8, sin 37° = 0,6) bulunur.
+const T46_gg = 10;
+const T46_sifir = (tork, lo = 0, hi = 1e5) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (tork(m) > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+const T46_coz = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { // yükler tekerleğin solunda (−x), kuvvet de solda yukarı: net tork = Σ ağırlık·x − F·x_el
+    const F = T46_sifir((F) => s.m * T46_gg * s.d1 + s.M * T46_gg * s.d3 - F * s.d2);
+    return [F, (s.m + s.M) * T46_gg - F];
+  }
+  if (k === 2) { const F1 = T46_sifir((F) => s.m * T46_gg * s.b - F * s.a); return [F1, F1 + s.m * T46_gg]; }
+  if (k === 3) {
+    const gen = 1, Fu = T46_sifir((F) => s.M * T46_gg * gen / 2 - F * gen); // kaya: yerdeki kenar çevresinde
+    return [Fu, T46_sifir((F) => Fu * s.a - F * s.b)];
+  }
+  if (k === 4) {
+    const F = T46_sifir((F) => s.m * T46_gg * s.d1 - F * s.d2);
+    let lo = 0, hi = s.d1; for (let i = 0; i < 200; i++) { const d = (lo + hi) / 2; if (s.m * T46_gg * d / s.d2 > s.Fm) hi = d; else lo = d; }
+    return [F, (s.d1 - (lo + hi) / 2) * 100];
+  }
+  const co = 0.8, si = 0.6, xG = s.c * co + s.e * (-si), xH = s.L * co; // arka yüz yönü (co, si), içeri normal (−si, co)
+  const F = T46_sifir((F) => s.m * T46_gg * xG - F * xH);
+  return [F, s.m * T46_gg - F];
+};
 S["fiz12-tork-el-arabasi-acik"] = {
   parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
+    0: (s) => T46_coz(s)[0],
+    1: (s) => T46_coz(s)[1],
   },
 };
 
+// ---- fiz12-tork-donme-kinetik-acik ----
+// Eylemsizlik momenti formülü kullanılmaz: cisim küçük kütle parçalarına bölünüp her parçanın ½·Δm·v² enerjisi (v = ω·r) toplanır
+// (disk: halkalar, Δm ∝ r·dr; halka: tüm kütle R'de; kenarından/ucundan dönen levha-çubuk: eşit şeritler). ω = 2π·n/60, π = 3 (metindeki gibi).
+// Ters soruda ω, enerji fonksiyonu ikiye bölmeyle çözülerek; k4'teki iş iki durumun enerji farkından bulunur.
+const T46_P = 3, T46_N = 4000;
+const T46_wn = (n) => 2 * T46_P * n / 60;
+const T46_Edisk = (M, R, w) => { let E = 0; const dr = R / T46_N; for (let i = 0; i < T46_N; i++) { const r = (i + 0.5) * dr, dm = M * 2 * r * dr / (R * R); E += 0.5 * dm * Math.pow(w * r, 2); } return E; };
+const T46_Ecubuk = (m, L, w) => { let E = 0; const dx = L / T46_N; for (let i = 0; i < T46_N; i++) { const r = (i + 0.5) * dx; E += 0.5 * (m / T46_N) * Math.pow(w * r, 2); } return E; };
+const T46_ycoz = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const E1 = T46_Edisk(s.M, s.R, T46_wn(s.n1)), E2 = T46_Edisk(s.M, s.R, T46_wn(s.n2)); return [E1 / 1e6, (E1 - E2) / 1e6]; }
+  if (k === 2) { const E = 0.5 * s.M * Math.pow(T46_wn(s.n) * s.R, 2); return [E, E / s.t]; }
+  if (k === 3) { let lo = 0, hi = 1000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (T46_Edisk(s.M, s.R, m) < s.W) lo = m; else hi = m; } const w = (lo + hi) / 2; return [w, w * 60 / (2 * T46_P)]; }
+  if (k === 4) { const w = 2 * T46_P / s.T, E = 4 * T46_Ecubuk(s.m, s.L, w); return [E, 4 * T46_Ecubuk(s.m, s.L, 2 * w) - E]; }
+  const E = s.Nb * T46_Ecubuk(s.mb, s.L, T46_wn(s.n)); return [E / 1000, E / (s.Mh * 10)];
+};
 S["fiz12-tork-donme-kinetik-acik"] = {
   parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
+    0: (s) => T46_ycoz(s)[0],
+    1: (s) => T46_ycoz(s)[1],
   },
 };
 
