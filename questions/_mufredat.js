@@ -1246,4 +1246,5 @@ QB.curriculum({
   "yazili-isi-hal-degisimi-denge-iki-adim": 9,  // FİZ.9.4.3 hâl değişimi + FİZ.9.4.4 ısıl denge
   // --- questions/fizik-kuvvet-aile48.js (iskelet) ---
   "yazili-kuvvet-iki-deneme-kutle-karsi-kuvvet": 11,  // FİZ.11.1.4 Newton yasaları: iki denemeden kütle ve sabit karşı kuvvet (açık uçlu)
+  "yazili-kuvvet-hiz-degisimi-ivme-gereken-kuvvet": 11,  // FİZ.11.1.4–5 Newton yasaları: hız değişiminden ivme, serbest cisim diyagramından kuvvet (açık uçlu)
 });

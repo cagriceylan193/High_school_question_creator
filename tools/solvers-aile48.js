@@ -112,4 +112,19 @@ S["yazili-kuvvet-iki-deneme-kutle-karsi-kuvvet"] = { parts: (() => {
   return { 0: (s) => coz(s).m, 1: (s) => coz(s).R, 2: (s) => coz(s).a3 };
 })() };
 
+// ---- yazili-kuvvet-hiz-degisimi-ivme-gereken-kuvvet: yukarı (+) ve hareket yönü işaretli hızlarla ivme bulunur; F, işaretli kuvvet toplamı = m·a eşitliğinden çekilir ----
+S["yazili-kuvvet-hiz-degisimi-ivme-gereken-kuvvet"] = { parts: (() => {
+  const coz = (s) => {
+    const k = s.kurgu;
+    // işaretli hızlar: k1, k2 yukarı (+); k4, k5 aşağı (−); k3 yatay, hareket yönü (+)
+    const yon = k === 4 || k === 5 ? -1 : 1;
+    const u1 = yon * s.v1, u2 = yon * s.v2, ai = (u2 - u1) / s.t; // işaretli ivme
+    let F;
+    if (k === 3) F = s.m * ai + s.f;           // F − f = m·a (yatay)
+    else F = s.m * ai + s.m * 10;              // F (yukarı) − m·g = m·a (düşey, yukarı +)
+    return { a: Math.abs(ai), Fn: Math.abs(s.m * ai), F };
+  };
+  return { 0: (s) => coz(s).a, 1: (s) => coz(s).Fn, 2: (s) => coz(s).F };
+})() };
+
 module.exports = S;

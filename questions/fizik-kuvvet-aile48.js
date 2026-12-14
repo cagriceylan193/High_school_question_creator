@@ -83,4 +83,77 @@
       ],
     });
   }
+
+  // ---------- Aile "kuvvet-a48" (9 | kuvvet, açık uçlu, zor): 1. adım hız değişiminden ivme, 2. adım serbest cisim diyagramından gereken kuvvet ----------
+  {
+    const { X, FC, L3 } = QB.ORTAK;
+    const pk = (...a) => `pick(p, ${a.join(", ")})`;
+    // solda düzenek, sağda kısa veri listesi (sembol + değer)
+    const vFig = (ciz, ek) => (v, f) => {
+      const s = f.svg(320, 180);
+      s.add(ciz(f));
+      const sat = ["m = " + f.$("m") + " kg", "v_1 = " + f.$("v1") + " m/s", "v_2 = " + f.$("v2") + " m/s", "Δt = " + f.$("t") + " s", ...(ek ? ek(f) : [])];
+      sat.forEach((t, i) => s.add(f.text(214, 36 + 22 * i, t, { a: "start", halo: true })));
+      return s;
+    };
+    const buyut = (x, y, k, g) => `<g transform="translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})">${g}</g>`;
+    QB.add({
+      id: "yazili-kuvvet-hiz-degisimi-ivme-gereken-kuvvet", subject: "fizik", topic: "kuvvet", grade: 9, level: 3,
+      aile: "kuvvet-a48",
+      type: "yazili", celdiriciIsaret: true,
+      parts: [
+        { kind: "number", points: 2, unit: "m/s²", answer: "a", decimals: 2,
+          text: L3("Cismin ivmesinin büyüklüğü kaç m/s²'dir?", "What is the magnitude of the body's acceleration, in m/s²?", "Wie groß ist der Betrag der Beschleunigung des Körpers in m/s²?"),
+          solution: L3("1. adım (hareket): a = |v₂ − v₁| / Δt = |{v2} − {v1}| / {t} = {a} m/s². {if:dir > 0|İvme yukarı yönlüdür.|}{if:dir < 0|İvme aşağı yönlüdür.|}{if:dir == 0|İvme hareket yönündedir.|}",
+            "Step 1 (motion): a = |v₂ − v₁| / Δt = |{v2} − {v1}| / {t} = {a} m/s². {if:dir > 0|The acceleration points upward.|}{if:dir < 0|The acceleration points downward.|}{if:dir == 0|The acceleration points in the direction of motion.|}",
+            "1. Schritt (Bewegung): a = |v₂ − v₁| / Δt = |{v2} − {v1}| / {t} = {a} m/s². {if:dir > 0|Die Beschleunigung zeigt nach oben.|}{if:dir < 0|Die Beschleunigung zeigt nach unten.|}{if:dir == 0|Die Beschleunigung zeigt in Bewegungsrichtung.|}") },
+        { kind: "number", points: 2, unit: "N", answer: "Fn", decimals: 1,
+          text: L3("Cisme etki eden net kuvvetin büyüklüğü kaç N'dur?", "What is the magnitude of the net force on the body, in N?", "Wie groß ist der Betrag der resultierenden Kraft auf den Körper in N?"),
+          solution: L3("F<sub>net</sub> = m · a = {m} · {a} = {Fn} N.", "F<sub>net</sub> = m · a = {m} · {a} = {Fn} N.", "F<sub>res</sub> = m · a = {m} · {a} = {Fn} N.") },
+        { kind: "number", points: 4, unit: "N", answer: "F", decimals: 1,
+          text: L3("Metinde F ile gösterilen kuvvetin büyüklüğü kaç N'dur?", "What is the magnitude of the force denoted F in the text, in N?", "Wie groß ist der Betrag der im Text mit F bezeichneten Kraft in N?"),
+          partial: [{ points: 2, text: L3("Cisme etki eden kuvvetleri (serbest cisim diyagramı) doğru yönleriyle gösterir.", "Shows the forces on the body (free-body diagram) with correct directions.", "Zeichnet die Kräfte auf den Körper (Freikörperbild) mit richtigen Richtungen.") }],
+          solution: L3("2. adım (kuvvetler): {if:kurgu == 1|Yukarı ivme: F − m · g = m · a ⇒ F = m · (g + a) = {m} · (10 + {a}) = {F} N.|}{if:kurgu == 2|Blok yukarı giderken yavaşlıyor, ivme aşağı: m · g − F = m · a ⇒ F = m · (g − a) = {m} · (10 − {a}) = {F} N.|}{if:kurgu == 3|Yatayda F − f = m · a ⇒ F = {Fn} + {f} = {F} N.|}{if:kurgu == 4|Kova aşağı giderken yavaşlıyor, ivme yukarı: F − m · g = m · a ⇒ F = m · (g + a) = {m} · (10 + {a}) = {F} N.|}{if:kurgu == 5|Dron aşağı doğru hızlanıyor, ivme aşağı: m · g − F = m · a ⇒ F = m · (g − a) = {m} · (10 − {a}) = {F} N.|}",
+            "Step 2 (forces): {if:kurgu == 1|Upward acceleration: F − m · g = m · a ⇒ F = m · (g + a) = {m} · (10 + {a}) = {F} N.|}{if:kurgu == 2|The block slows down while moving up, so the acceleration points down: m · g − F = m · a ⇒ F = m · (g − a) = {m} · (10 − {a}) = {F} N.|}{if:kurgu == 3|Horizontally F − f = m · a ⇒ F = {Fn} + {f} = {F} N.|}{if:kurgu == 4|The bucket slows down while moving down, so the acceleration points up: F − m · g = m · a ⇒ F = m · (g + a) = {m} · (10 + {a}) = {F} N.|}{if:kurgu == 5|The drone speeds up downward, so the acceleration points down: m · g − F = m · a ⇒ F = m · (g − a) = {m} · (10 − {a}) = {F} N.|}",
+            "2. Schritt (Kräfte): {if:kurgu == 1|Beschleunigung nach oben: F − m · g = m · a ⇒ F = m · (g + a) = {m} · (10 + {a}) = {F} N.|}{if:kurgu == 2|Der Block wird beim Aufwärtsfahren langsamer, die Beschleunigung zeigt nach unten: m · g − F = m · a ⇒ F = m · (g − a) = {m} · (10 − {a}) = {F} N.|}{if:kurgu == 3|Waagerecht gilt F − f = m · a ⇒ F = {Fn} + {f} = {F} N.|}{if:kurgu == 4|Der Eimer wird beim Abwärtsfahren langsamer, die Beschleunigung zeigt nach oben: F − m · g = m · a ⇒ F = m · (g + a) = {m} · (10 + {a}) = {F} N.|}{if:kurgu == 5|Die Drohne wird nach unten schneller, die Beschleunigung zeigt nach unten: m · g − F = m · a ⇒ F = m · (g − a) = {m} · (10 − {a}) = {F} N.|}") },
+      ],
+      scenarios: [
+        { // k1 yukarı hızlanan asansörde baskül üstündeki öğrenci (F = baskülün gösterdiği tepki)
+          vars: { p: { values: [1, 2, 3, 4] }, dir: 1, m: pk(50, 60, 45, 55), v1: 0, v2: pk(2, 3, 2.4, 1.8), t: pk(2, 2.5, 1.5, 1.2), a: "abs(v2 - v1) / t", Fn: "m * a", F: "m * (10 + a)" },
+          figure: vFig((F) => F.rect(40, 14, 120, 136, "ln") + F.rect(76, 136, 48, 10, "obj", 2) + F.insan(100, 136, "") + F.arrow(178, 110, 178, 60, "ln") + F.text(186, 85, "a", { cls: "mut", halo: true, a: "start" })),
+          text: X((w) => w("Bir asansörün tabanındaki baskülün üzerinde {m} kg kütleli bir öğrenci duruyor. Durmakta olan asansör yukarı doğru harekete geçiyor ve {t} s içinde hızı düzgün olarak artıyor (v₁ = {v1}, v₂ = {v2} m/s). Bu sürede baskülün gösterdiği değer (öğrenciye uyguladığı tepki kuvveti) F'dir (g = 10 m/s²). Aşağıdaki soruları cevaplayınız.",
+            "A student of mass {m} kg stands on a bathroom scale on the floor of a lift. The lift starts from rest and moves upward; within {t} s its speed rises uniformly (v₁ = {v1}, v₂ = {v2} m/s). During this time the scale reading (the normal force on the student) is F (g = 10 m/s²). Answer the questions.",
+            "Ein Schüler der Masse {m} kg steht auf einer Waage am Boden eines Aufzugs. Der ruhende Aufzug fährt nach oben an; in {t} s steigt seine Geschwindigkeit gleichmäßig an (v₁ = {v1}, v₂ = {v2} m/s). In dieser Zeit zeigt die Waage den Wert F an (Normalkraft auf den Schüler) (g = 10 m/s²). Beantworte die Fragen.")),
+        },
+        { // k2 vinçle yukarı çıkan beton blok yavaşlayarak duruyor (F = ip gerilmesi, ivme aşağı)
+          vars: { p: { values: [1, 2, 3, 4] }, dir: -1, m: pk(400, 500, 600, 800), v1: pk(1.5, 1.5, 1.8, 1), v2: 0, t: pk(3, 2, 3, 2.5), a: "abs(v2 - v1) / t", Fn: "m * a", F: "m * (10 - a)" },
+          figure: vFig((F) => F.tavan(50, 170, 14) + F.line(110, 14, 110, 80) + F.nesne("block", 80, 80, 60, 40, "") + F.arrow(160, 120, 160, 70, "ln") + F.text(168, 95, "v", { cls: "mut", halo: true, a: "start" }) + F.text(118, 46, "F", { cls: "b", halo: true, a: "start" })),
+          text: X((w) => w("Bir inşaat vinci, {m} kg kütleli bir beton bloğu ipiyle düşey olarak yukarı taşıyor. Blok v₁ = {v1} m/s hızla yukarı çıkarken vinç yavaşlatılıyor ve blok {t} s içinde düzgün yavaşlayarak duruyor (v₂ = {v2}). Bu sürede ipteki gerilme kuvveti F'dir; hava direnci ihmal edilmektedir (g = 10 m/s²). Aşağıdaki soruları cevaplayınız.",
+            "A construction crane carries a {m} kg concrete block vertically upward on its cable. While the block rises at v₁ = {v1} m/s the crane is slowed down, and the block decelerates uniformly to rest within {t} s (v₂ = {v2}). During this time the cable tension is F; air resistance is neglected (g = 10 m/s²). Answer the questions.",
+            "Ein Baukran hebt einen Betonblock der Masse {m} kg an seinem Seil senkrecht nach oben. Während der Block mit v₁ = {v1} m/s steigt, wird der Kran abgebremst, und der Block kommt in {t} s gleichmäßig zum Stillstand (v₂ = {v2}). In dieser Zeit beträgt die Seilkraft F; der Luftwiderstand wird vernachlässigt (g = 10 m/s²). Beantworte die Fragen.")),
+        },
+        { // k3 karda iple çekilen kızak hızlanıyor; sürtünme kuvveti verilmiş (F = çekme kuvveti, yatay)
+          vars: { p: { values: [1, 2, 3, 4] }, dir: 0, m: pk(30, 40, 25, 35), f: pk(30, 48, 20, 42), v1: pk(1, 2, 0.5, 1.5), v2: pk(2.5, 4.8, 3.2, 2.3), t: pk(5, 4, 3, 4), a: "abs(v2 - v1) / t", Fn: "m * a", F: "Fn + f" },
+          figure: vFig((F) => F.zemin("kar", 14, 200, 120) + F.nesne("sled", 66, 90, 76, 30, "") + F.arrow(144, 102, 196, 102, "ln") + F.text(170, 90, "F", { cls: "b", halo: true }) + F.arrow(64, 116, 26, 116, "ln") + F.text(45, 104, "f", { cls: "b", halo: true }), (f) => ["f = " + f.$("f") + " N"]),
+          text: X((w) => w("Karla kaplı yatay bir yolda bir kızak, yatay bir iple F kuvvetiyle çekiliyor. Kızağın kütlesi {m} kg, kızağa etki eden sürtünme kuvveti f = {f} N'dur. Kızağın hızı {t} s içinde düzgün olarak v₁ = {v1} m/s'den v₂ = {v2} m/s'ye çıkıyor. Aşağıdaki soruları cevaplayınız.",
+            "On a horizontal snowy track a sled is pulled by a horizontal rope with a force F. The sled's mass is {m} kg and the friction force on it is f = {f} N. Within {t} s its speed rises uniformly from v₁ = {v1} m/s to v₂ = {v2} m/s. Answer the questions.",
+            "Auf einem waagerechten, verschneiten Weg wird ein Schlitten an einem waagerechten Seil mit der Kraft F gezogen. Der Schlitten hat die Masse {m} kg, die Reibungskraft auf ihn beträgt f = {f} N. In {t} s steigt seine Geschwindigkeit gleichmäßig von v₁ = {v1} m/s auf v₂ = {v2} m/s. Beantworte die Fragen.")),
+        },
+        { // k4 kuyuya makarayla indirilen dolu kova aşağı giderken yavaşlatılıyor (F = ip gerilmesi, ivme yukarı)
+          vars: { p: { values: [1, 2, 3, 4] }, dir: 1, m: pk(12, 15, 20, 10), v1: pk(3, 4, 5, 3), v2: 0, t: pk(4, 2, 4, 5), a: "abs(v2 - v1) / t", Fn: "m * a", F: "m * (10 + a)" },
+          figure: vFig((F) => F.line(60, 26, 160, 26, "ln thick") + F.makara(110, 40, 12) + F.line(122, 40, 122, 92) + F.line(98, 40, 70, 40) + F.nesne("bucket", 106, 92, 32, 34, "") + F.arrow(166, 74, 166, 124, "ln") + F.text(174, 99, "v", { cls: "mut", halo: true, a: "start" }) + F.text(130, 66, "F", { cls: "b", halo: true, a: "start" })),
+          text: X((w) => w("Bir bahçe kuyusunda {m} kg kütleli, su dolu bir kova makaradan geçen bir iple aşağı indiriliyor. Kova v₁ = {v1} m/s hızla aşağı inerken ip tutularak yavaşlatılıyor ve kova {t} s içinde düzgün yavaşlayarak duruyor (v₂ = {v2}). Bu sürede ipteki gerilme kuvveti F'dir; hava direnci ihmal edilmektedir (g = 10 m/s²). Aşağıdaki soruları cevaplayınız.",
+            "At a garden well a water-filled bucket of mass {m} kg is lowered on a rope running over a pulley. While the bucket moves down at v₁ = {v1} m/s, the rope is held back and the bucket decelerates uniformly to rest within {t} s (v₂ = {v2}). During this time the rope tension is F; air resistance is neglected (g = 10 m/s²). Answer the questions.",
+            "An einem Gartenbrunnen wird ein mit Wasser gefüllter Eimer der Masse {m} kg an einem Seil über eine Rolle hinabgelassen. Während der Eimer mit v₁ = {v1} m/s nach unten fährt, wird das Seil gebremst, und der Eimer kommt in {t} s gleichmäßig zum Stillstand (v₂ = {v2}). In dieser Zeit beträgt die Seilkraft F; der Luftwiderstand wird vernachlässigt (g = 10 m/s²). Beantworte die Fragen.")),
+        },
+        { // k5 kargo dronu aşağı doğru hızlanarak alçalıyor (F = pervanelerin toplam itme kuvveti, ivme aşağı)
+          vars: { p: { values: [1, 2, 3, 4] }, dir: -1, m: pk(2, 2.5, 3, 4), v1: pk(0, 1, 0, 0), v2: pk(3.6, 4.6, 4.2, 4.8), t: pk(2, 1.5, 3, 1.5), a: "abs(v2 - v1) / t", Fn: "m * a", F: "m * (10 - a)" },
+          figure: vFig((F) => buyut(100, 50, 1.8, F.dron(100, 50, "")) + F.rect(90, 60, 20, 16, "obj", 2) + F.arrow(160, 70, 160, 124, "ln") + F.text(168, 97, "v", { cls: "mut", halo: true, a: "start" }) + F.zemin("plain", 30, 190, 150)),
+          text: X((w) => w("Paketiyle birlikte kütlesi {m} kg olan bir kargo dronu teslimat için düşey olarak alçalıyor. Dronun aşağı yönlü hızı {t} s içinde düzgün olarak v₁ = {v1} m/s'den v₂ = {v2} m/s'ye çıkıyor. Bu sürede pervanelerin toplam (yukarı yönlü) itme kuvveti F'dir; hava direnci ihmal edilmektedir (g = 10 m/s²). Aşağıdaki soruları cevaplayınız.",
+            "A cargo drone with its parcel, of total mass {m} kg, descends vertically for a delivery. Within {t} s its downward speed rises uniformly from v₁ = {v1} m/s to v₂ = {v2} m/s. During this time the total (upward) thrust of the propellers is F; air resistance is neglected (g = 10 m/s²). Answer the questions.",
+            "Eine Lieferdrohne mit Paket (Gesamtmasse {m} kg) sinkt für eine Zustellung senkrecht ab. In {t} s steigt ihre Geschwindigkeit nach unten gleichmäßig von v₁ = {v1} m/s auf v₂ = {v2} m/s. In dieser Zeit beträgt die gesamte (nach oben gerichtete) Schubkraft der Propeller F; der Luftwiderstand wird vernachlässigt (g = 10 m/s²). Beantworte die Fragen.")),
+        },
+      ],
+    });
+  }
 })();
