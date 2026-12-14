@@ -1315,4 +1315,19 @@ QB.curriculum({
   "fiz11-momentum-kutle-degisimi-orta": 12,  // FİZ.12.1.4 Momentumun korunumu (kütlesi değişen sistemler, yatay momentum)
   // --- questions/fizik-tork-aile49.js (iskelet) ---
   "fiz11-tork-asili-mobil-orta": 12,  // FİZ.12.1.2 Denge (asılı mobil, iç içe çubuklarda tork dengesi)
+  // --- questions/fizik-atis-aile50.js (iskelet) ---
+  "fiz11-atis-anlik-yukseklik-kolay": 11,  // FİZ.11.1.3 iki boyutta sabit ivmeli hareket (atış, t anındaki konum)
+  // --- questions/fizik-manyetizma-aile50.js (iskelet) ---
+  "fiz11-manyetizma-duz-tel-alan-kolay": 11,  // FİZ.11.2.5 akım geçen düz telin manyetik alanı
+  // --- questions/fizik-vektor-aile50.js (iskelet) ---
+  "fiz11-vektor-olcekli-cizim-kolay": 9,  // FİZ.9.2.4 vektörlerin toplanması (ölçekli çizim)
+  "fiz11-manyetizma-devre-akim-kuvvet-zor": 11,  // FİZ.11.2.8 manyetik alanda akım taşıyan tele etkiyen kuvvet (devre akımı + F = B·I·L)
+  // --- questions/fizik-tork-aile50.js (iskelet) ---
+  "fiz11-tork-kol-aktarim-zor": 12,  // FİZ.12.1.2 dengedeki cisimde tork dengesi (+ FİZ.12.1.1 tork; ikinci adım sürtünme/Hooke/kaldırma/basınç)
+  "fiz11-vektor-yonlu-bileske-zor": 9,  // FİZ.9.2.4 bileşenlerine ayırma ve toplama (bileşke doğrultusu verili)
+  // --- questions/fizik-kuvvet-aile50.js (iskelet) ---
+  "yazili-kuvvet-temas-itme": 11,  // FİZ.11.1.5 Newton yasaları ve serbest cisim diyagramı (temas kuvveti)
+  "yazili-kuvvet-rampa-yukari-kayma": 11,  // FİZ.11.1.7 sürtünme kuvvetinin matematiksel modeli (+ FİZ.11.1.6 statik/kinetik)
+  "yazili-kuvvet-statik-kinetik-esik": 11,  // FİZ.11.1.6 statik ve kinetik sürtünme kuvvetlerinin karşılaştırılması
+  "yazili-kuvvet-acili-cekme-sabit-hiz": 11,  // FİZ.11.1.7 sürtünme kuvvetinin matematiksel modeli (eğik kuvvet, sabit hız)
 });
