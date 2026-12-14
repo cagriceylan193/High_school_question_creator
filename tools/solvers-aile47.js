@@ -149,4 +149,35 @@ S["yazili-optik-mercek-goruntu-konum-boy"] = {
   },
 };
 // << yazili-optik-mercek-goruntu-konum-boy
+
+// >> yazili-optik-aydinlanma-isik-siddeti
+// ---- optik: aydınlanma. Kaynak ve yüzey noktası koordinatlarla yerleştirilir; E = I·(n̂·û)/r² vektörle hesaplanır
+// (û: yüzeyden kaynağa birim vektör, n̂: yüzeyin birim normali). I = Φ / (4π), metindeki gibi π = 3.
+const AY_E = (I, kaynak, nokta, normal) => {
+  const r = [kaynak[0] - nokta[0], kaynak[1] - nokta[1]], L = Math.hypot(r[0], r[1]);
+  const cos = (r[0] * normal[0] + r[1] * normal[1]) / L; return I * Math.max(0, cos) / (L * L);
+};
+const AY_I = (Phi) => Phi / (4 * 3);
+S["yazili-optik-aydinlanma-isik-siddeti"] = {
+  parts: {
+    0: (s) => (s.kurgu === 2 ? AY_E(s.I1, [-s.d1, 0], [0, 0], [-1, 0]) : AY_I(s.kurgu === 5 ? s.PhiA : s.Phi)),
+    1: (s) => {
+      const k = s.kurgu, yer = [0, 1];
+      if (k === 1) return AY_E(AY_I(s.Phi), [0, s.h], [s.x, 0], yer);
+      if (k === 2) { const E1 = AY_E(s.I1, [-s.d1, 0], [0, 0], [-1, 0]); let a = 0, b = 1e4; for (let i = 0; i < 100; i++) { const m = (a + b) / 2; if (AY_E(m, [s.d2, 0], [0, 0], [1, 0]) < E1) a = m; else b = m; } return (a + b) / 2; }
+      if (k === 3) return AY_E(AY_I(s.Phi), [-s.a, s.b], [0, 0], [-1, 0]);          // duvar x = 0, normal odaya doğru
+      if (k === 4) { let a = 0.01, b = 10; for (let i = 0; i < 100; i++) { const m = (a + b) / 2; if (AY_E(AY_I(s.Phi), [0, m], [0, 0], yer) > s.E) a = m; else b = m; } return (a + b) / 2; }
+      return AY_E(AY_I(s.PhiA), [0, s.hA], [s.xA, 0], yer) + AY_E(AY_I(s.PhiB), [s.xA + s.xB, s.hB], [s.xA, 0], yer);
+    },
+    2: (s) => {
+      const k = s.kurgu, yer = [0, 1];
+      if (k === 1) return AY_E(AY_I(s.Phi), [0, s.h], [0, 0], yer);
+      if (k === 2) { const p1 = S["yazili-optik-aydinlanma-isik-siddeti"].parts[1](s); return 4 * 3 * p1; }
+      if (k === 3) return AY_E(AY_I(s.Phi), [-s.a, 0], [0, 0], [-1, 0]);
+      if (k === 4) { const h = S["yazili-optik-aydinlanma-isik-siddeti"].parts[1](s); return AY_E(AY_I(s.Phi), [0, h], [s.x, 0], yer); }
+      return AY_E(AY_I(s.PhiB), [s.xA + s.xB, s.hB], [s.xA, 0], yer);
+    },
+  },
+};
+// << yazili-optik-aydinlanma-isik-siddeti
 module.exports = S;

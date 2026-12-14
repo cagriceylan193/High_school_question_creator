@@ -145,4 +145,174 @@
     });
   }
   // << yazili-optik-mercek-goruntu-konum-boy
+
+  // >> yazili-optik-aydinlanma-isik-siddeti
+  // ---------- yazili-optik-aydinlanma-isik-siddeti (10, zor) ----------
+  // İki adım: (1) ışık akısından ışık şiddeti I = Φ / 4π (ya da bilinen kaynaktan aydınlanma), (2) E = I·cos θ / d² ile eğik ve uzak yüzeyin aydınlanması.
+  {
+    const { FC, L3 } = QB.ORTAK;
+    const et = (f, x, y, s, o = {}) => f.text(x, y, s, Object.assign({ halo: true, size: 11 }, o));
+    const m = (f, x) => f.n(x) + " m";
+    const direk = (f, x, yb, hp) => f.rect(x - 3, yb - hp, 6, hp, "obj") + f.line(x, yb - hp, x + 14, yb - hp) + f.ampul(x + 14, yb - hp + 9, 8);
+    // k1 sokak lambası ve yoldaki P noktası
+    function sokakFig(f, v) {
+      const W = 340, sc = v.T > 2 ? 16 : 30, yb = 176, x0 = 70, hp = v.h * sc, xp = x0 + 14 + v.x * sc;
+      const s = f.svg(W, 214);
+      s.add(f.ground(20, 320, yb), direk(f, x0, yb, hp), f.line(x0 + 14, yb - hp + 17, xp, yb, "dash"), f.dot(xp, yb, 3), et(f, xp, yb - 12, "P", { cls: "b" }));
+      s.add(f.dimV(x0 - 16, yb - hp + 9, yb, "h = " + m(f, v.h), true, true), f.dimH(x0 + 14, xp, yb + 18, "x = " + m(f, v.x), true, true));
+      s.add(et(f, x0 + 30, yb - hp + 2, "Φ = " + f.n(v.Phi) + " lm", { a: "start" }));
+      return s;
+    }
+    // k2 fotometre sırası: iki lamba ve aralarındaki fotometre
+    function fotometreFig(f, v) {
+      const W = 340, sc = 100, yb = 120, x1 = 24, xf = x1 + v.d1 * sc, x2 = xf + v.d2 * sc;
+      const s = f.svg(W, 200);
+      s.add(f.rect(10, yb + 14, 320, 8, "obj"), f.ampul(x1, yb - 12, 9), f.line(x1, yb - 3, x1, yb + 14), f.ampul(x2, yb - 12, 9), f.line(x2, yb - 3, x2, yb + 14));
+      s.add(f.line(xf, yb - 40, xf, yb + 14, "ln thick"), et(f, xf, yb - 52, FC(f, "fotometre", "photometer", "Fotometer"), { cls: "mut" }));
+      s.add(et(f, x1, yb - 34, "L_1: " + f.n(v.I1) + " cd"), et(f, x2, yb - 34, "L_2"));
+      s.add(f.dimH(x1, xf, yb + 40, "d_1 = " + m(f, v.d1), true, true), f.dimH(xf, x2, yb + 40, "d_2 = " + m(f, v.d2), true, true));
+      return s;
+    }
+    // k3 duvardaki tablo, tavandan sarkan lamba (yandan görünüş)
+    function tabloFig(f, v) {
+      const W = 340, sc = v.T > 2 ? 110 : 60, xw = 290, yc = 150, xl = xw - v.a * sc, yl = yc - v.b * sc;
+      const s = f.svg(W, 214);
+      s.add(f.rect(xw, 14, 14, 190, "thead"), f.rect(xw - 8, yc - 26, 8, 52, "obj"), f.line(20, 14, xw, 14), f.line(xl, 14, xl, yl - 8), f.ampul(xl, yl, 8));
+      s.add(f.line(xl, yl, xw - 8, yc, "dash"), f.dot(xw - 8, yc, 3), et(f, xw - 18, yc + 34, FC(f, "tablonun ortası", "centre of the painting", "Bildmitte"), { cls: "mut", a: "end" }));
+      s.add(f.dimH(xl, xw - 8, yl - 22, "a = " + m(f, v.a), false, true), f.dimV(xl - 16, yl, yc, "b = " + m(f, v.b), true, true));
+      s.add(et(f, xl - 12, yl - 24, "Φ = " + f.n(v.Phi) + " lm", { a: "end" }));
+      return s;
+    }
+    // k4 çalışma masası: lamba tam kitabın üstünde, yüksekliği bilinmiyor
+    function masaFig(f, v) {
+      const W = 340, yb = 160, xl = 130, sc = 160, xk = xl + v.x * sc;
+      const s = f.svg(W, 210);
+      s.add(f.rect(40, yb, 270, 8, "obj"), f.rect(56, yb + 8, 8, 40, "obj"), f.rect(286, yb + 8, 8, 40, "obj"));
+      s.add(f.line(xl, 10, xl, 42), f.ampul(xl, 52, 10), f.rect(xl - 22, yb - 6, 44, 6, "obj"), et(f, xl, yb - 18, FC(f, "kitap", "book", "Buch"), { cls: "mut" }));
+      s.add(f.dimV(xl - 34, 52, yb, "h", true, true), f.dot(xk, yb, 3), et(f, xk, yb - 12, "K", { cls: "b" }), f.dimH(xl, xk, yb + 22, "x = " + m(f, v.x), true, true));
+      s.add(et(f, xl + 18, 46, "Φ = " + f.n(v.Phi) + " lm", { a: "start" }));
+      return s;
+    }
+    // k5 iki direk lambası ve aralarındaki P noktası
+    function ikiDirekFig(f, v) {
+      const W = 340, sc = v.T > 2 ? 12 : 22, yb = 170, xa = 40, xp = xa + 14 + v.xA * sc, xb = xp + v.xB * sc + 14;
+      const s = f.svg(W, 214);
+      s.add(f.ground(16, 324, yb), direk(f, xa, yb, v.hA * sc), f.rect(xb - 3, yb - v.hB * sc, 6, v.hB * sc, "obj"), f.line(xb, yb - v.hB * sc, xb - 14, yb - v.hB * sc), f.ampul(xb - 14, yb - v.hB * sc + 9, 8));
+      s.add(f.line(xa + 14, yb - v.hA * sc + 17, xp, yb, "dash"), f.line(xb - 14, yb - v.hB * sc + 17, xp, yb, "dash"), f.dot(xp, yb, 3), et(f, xp, yb - 12, "P", { cls: "b" }));
+      s.add(f.dimH(xa + 14, xp, yb + 18, m(f, v.xA), true, true), f.dimH(xp, xb - 14, yb + 18, m(f, v.xB), true, true));
+      s.add(f.dimV(xa - 14, yb - v.hA * sc + 9, yb, m(f, v.hA), true, true), f.dimV(xb + 14, yb - v.hB * sc + 9, yb, m(f, v.hB), false, true));
+      s.add(et(f, xa + 2, 14, "A: " + f.n(v.PhiA) + " lm", { a: "start" }), et(f, 330, 14, "B: " + f.n(v.PhiB) + " lm", { a: "end" }));
+      return s;
+    }
+
+    QB.add({
+      id: "yazili-optik-aydinlanma-isik-siddeti", subject: "fizik", topic: "optik", grade: 10, level: 3,
+      aile: "optik-aydinlanma-isik-siddeti", type: "yazili", skills: ["hesap", "gerekce"], outcome: "FİZ.11.3.1",
+      parts: [
+        { kind: "number", points: 2, unit: "cd", answer: "A1", decimals: 0,
+          text: L3("Lambanın ışık şiddeti kaç cd'dir?", "What is the luminous intensity of the lamp, in cd?", "Wie groß ist die Lichtstärke der Lampe, in cd?"),
+          partial: [{ points: 1, text: L3("Işık akısının küre yüzeyine eşit dağıldığını (Φ = 4π·I) yazar.", "Writes that the flux spreads evenly over a sphere (Φ = 4π·I).", "Schreibt, dass sich der Lichtstrom gleichmäßig auf eine Kugel verteilt (Φ = 4π·I).") }],
+          solution: L3("1. adım: noktasal kaynak ışığını her yöne eşit yayar, Φ = 4π·I → I = {Phi} / 12 = {A1:0} cd", "Step 1: a point source radiates equally in all directions, Φ = 4π·I → I = {Phi} / 12 = {A1:0} cd", "1. Schritt: eine punktförmige Quelle strahlt gleichmäßig in alle Richtungen, Φ = 4π·I → I = {Phi} / 12 = {A1:0} cd") },
+        { kind: "number", points: 2, unit: "lx", answer: "A2", decimals: 2,
+          text: L3("Yoldaki P noktasının aydınlanması kaç lx'tir?", "What is the illuminance at point P on the road, in lx?", "Wie groß ist die Beleuchtungsstärke im Punkt P auf der Straße, in lx?"),
+          partial: [{ points: 1, text: L3("Uzaklığı d = {d} m ve cos θ = h / d olarak bulur.", "Finds the distance d = {d} m and cos θ = h / d.", "Bestimmt den Abstand d = {d} m und cos θ = h / d.") }],
+          solution: L3("2. adım: d = √({h}² + {x}²) = {d} m; ışık yere eğik düşer, cos θ = h / d = {=h/d:2}. E = I·cos θ / d² = {A1:0}·{=h/d:2} / {=d*d} = {A2:2} lx", "Step 2: d = √({h}² + {x}²) = {d} m; the light reaches the ground obliquely, cos θ = h / d = {=h/d:2}. E = I·cos θ / d² = {A1:0}·{=h/d:2} / {=d*d} = {A2:2} lx", "2. Schritt: d = √({h}² + {x}²) = {d} m; das Licht trifft schräg auf, cos θ = h / d = {=h/d:2}. E = I·cos θ / d² = {A1:0}·{=h/d:2} / {=d*d} = {A2:2} lx") },
+        { kind: "number", points: 2, unit: "lx", answer: "A3", decimals: 1,
+          text: L3("Lambanın tam altındaki noktanın aydınlanması kaç lx'tir?", "What is the illuminance at the point directly below the lamp, in lx?", "Wie groß ist die Beleuchtungsstärke im Punkt direkt unter der Lampe, in lx?"),
+          solution: L3("Işık dik düşer (cos 0° = 1), uzaklık h: E = I / h² = {A1:0} / {=h*h} = {A3:1} lx", "The light falls perpendicularly (cos 0° = 1), distance h: E = I / h² = {A1:0} / {=h*h} = {A3:1} lx", "Das Licht fällt senkrecht (cos 0° = 1), Abstand h: E = I / h² = {A1:0} / {=h*h} = {A3:1} lx") },
+        { kind: "text", points: 4,
+          text: L3("Bir arkadaşınız “Kaynak ile yüzey arasındaki uzaklığı iki katına çıkarırsak yüzeyin aydınlanması yarıya iner.” diyor. Bu görüşü, ışık akısının yayıldığı alanı düşünerek ve bu sorudaki sonuçlarınızı kullanarak değerlendiriniz.",
+            "A classmate says: “If we double the distance between the source and the surface, the illuminance of the surface halves.” Evaluate this view by thinking about the area over which the luminous flux spreads and using your results in this question.",
+            "Ein Mitschüler sagt: „Verdoppeln wir den Abstand zwischen Quelle und Fläche, halbiert sich die Beleuchtungsstärke.“ Beurteile diese Aussage, indem du an die Fläche denkst, über die sich der Lichtstrom verteilt, und verwende deine Ergebnisse dieser Aufgabe."),
+          model: L3("Katılmam. Kaynağın ışık şiddeti uzaklıkla değişmez; ışık akısı yarıçapı d olan bir küre yüzeyine (4πd²) yayılır. Uzaklık iki katına çıkınca bu alan dört katına çıkar, birim alana düşen akı yani aydınlanma dörtte birine iner (E = I·cos θ / d²). Bu soruda bulduğum aydınlanma değeri de, ışığın geliş açısı aynı kalırsa uzaklık iki katına çıkınca dörde bölünür, ikiye değil. Ayrıca ışık yüzeye eğik düşüyorsa aydınlanma cos θ kadar daha da küçülür; yalnız uzaklığa bakmak yetmez.",
+            "I disagree. The luminous intensity of the source does not depend on distance; the flux spreads over a sphere of radius d (area 4πd²). Doubling the distance makes this area four times larger, so the flux per unit area, the illuminance, drops to a quarter (E = I·cos θ / d²). The illuminance I found in this question would also be divided by four, not two, if the distance doubled at the same angle of incidence. Moreover, if the light falls obliquely, the illuminance is smaller by the factor cos θ; looking only at the distance is not enough.",
+            "Ich stimme nicht zu. Die Lichtstärke der Quelle hängt nicht vom Abstand ab; der Lichtstrom verteilt sich auf eine Kugelfläche mit dem Radius d (Fläche 4πd²). Bei doppeltem Abstand wird diese Fläche viermal so groß, der Lichtstrom pro Fläche, also die Beleuchtungsstärke, sinkt auf ein Viertel (E = I·cos θ / d²). Auch die in dieser Aufgabe berechnete Beleuchtungsstärke würde bei doppeltem Abstand und gleichem Einfallswinkel durch vier geteilt, nicht durch zwei. Fällt das Licht schräg ein, ist die Beleuchtungsstärke zusätzlich um den Faktor cos θ kleiner; der Abstand allein reicht nicht."),
+          rubric: [
+            { points: 1, text: L3("Işık şiddetinin uzaklıkla değişmediğini, akının küre yüzeyine yayıldığını söyler.", "States that the intensity does not change with distance and the flux spreads over a sphere.", "Sagt, dass die Lichtstärke nicht vom Abstand abhängt und sich der Lichtstrom auf eine Kugel verteilt.") },
+            { points: 2, text: L3("Aydınlanmanın d² ile ters orantılı olduğunu (dörtte bir) kendi sonucuyla gösterir.", "Shows with the result obtained that the illuminance is inversely proportional to d² (a quarter).", "Zeigt mit dem eigenen Ergebnis, dass die Beleuchtungsstärke umgekehrt proportional zu d² ist (ein Viertel).") },
+            { points: 1, text: L3("Eğik gelişte cos θ etkisini belirtir.", "Mentions the effect of cos θ for oblique incidence.", "Nennt den Einfluss von cos θ bei schrägem Einfall.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 sokak lambası: akıdan şiddet, yoldaki eğik aydınlanma
+          vars: { T: { values: [1, 2, 3, 4] }, Phi: { values: [1200, 2400, 3600, 6000] },
+            h: "pick(T, 3, 4, 6, 8)", x: "pick(T, 4, 3, 8, 6)", d: "pick(T, 5, 5, 10, 10)",
+            A1: "Phi / 12", A2: "Phi / 12 * h / d^3", A3: "Phi / 12 / h^2" },
+          figure: (v, f) => sokakFig(f, v),
+          text: L3("Yerden h = {h} m yükseklikteki bir sokak lambası, ışık akısı Φ = {Phi} lm olan ve ışığını her yöne eşit yayan noktasal bir kaynak gibi düşünülebilir. P noktası yatay yol üzerinde, direğin dibinden x = {x} m uzaktadır. Buna göre aşağıdaki soruları cevaplayınız (π = 3 alınız).",
+            "A street lamp h = {h} m above the ground can be treated as a point source of luminous flux Φ = {Phi} lm that radiates equally in all directions. Point P is on the horizontal road, x = {x} m from the foot of the pole. Answer the following questions (take π = 3).",
+            "Eine Straßenlaterne in h = {h} m Höhe kann als punktförmige Quelle mit dem Lichtstrom Φ = {Phi} lm betrachtet werden, die gleichmäßig in alle Richtungen strahlt. Punkt P liegt auf der waagerechten Straße x = {x} m vom Fuß des Mastes entfernt. Beantworte die folgenden Fragen (nimm π = 3)."),
+        },
+        { // k2 fotometre: bilinen lambadan aydınlanma, sonra bilinmeyen lambanın şiddeti ve akısı
+          vars: { I1: { values: [20, 40, 60] }, d1: { values: [0.5, 0.8, 1] }, d2: { values: [1, 1.2, 1.5] },
+            A1: "I1 / d1^2", A2: "I1 * d2^2 / d1^2", A3: "12 * I1 * d2^2 / d1^2" },
+          figure: (v, f) => fotometreFig(f, v),
+          text: L3("Bir fotometre sırasında, ışık şiddeti {I1} cd olan L<sub>1</sub> lambası fotometreye d<sub>1</sub> = {d1} m, şiddeti bilinmeyen L<sub>2</sub> lambası da öbür yandan d<sub>2</sub> = {d2} m uzaklıktadır. Bu konumda fotometrenin iki yüzü eşit aydınlanmaktadır; ışık iki yüze de dik düşer. Buna göre aşağıdaki soruları cevaplayınız (π = 3 alınız).",
+            "On a photometer bench, lamp L<sub>1</sub> of intensity {I1} cd is d<sub>1</sub> = {d1} m from the photometer, and lamp L<sub>2</sub> of unknown intensity is d<sub>2</sub> = {d2} m from it on the other side. In this position both faces of the photometer are equally illuminated; the light falls perpendicularly on both faces. Answer the following questions (take π = 3).",
+            "Auf einer Fotometerbank steht die Lampe L<sub>1</sub> mit der Lichtstärke {I1} cd im Abstand d<sub>1</sub> = {d1} m vom Fotometer, auf der anderen Seite die Lampe L<sub>2</sub> unbekannter Lichtstärke im Abstand d<sub>2</sub> = {d2} m. In dieser Stellung sind beide Seiten des Fotometers gleich hell; das Licht fällt auf beide Seiten senkrecht. Beantworte die folgenden Fragen (nimm π = 3)."),
+          parts: [
+            { unit: "lx", decimals: 1, text: L3("Fotometrenin L<sub>1</sub>'e bakan yüzünün aydınlanması kaç lx'tir?", "What is the illuminance of the face of the photometer towards L<sub>1</sub>, in lx?", "Wie groß ist die Beleuchtungsstärke der L<sub>1</sub> zugewandten Seite, in lx?"),
+              partial: [{ points: 1, text: L3("E = I / d² bağıntısını yazar.", "Writes E = I / d².", "Schreibt E = I / d².") }],
+              solution: L3("1. adım: ışık dik düşer, E<sub>1</sub> = I<sub>1</sub> / d<sub>1</sub>² = {I1} / {=d1*d1:2} = {A1:1} lx", "Step 1: the light falls perpendicularly, E<sub>1</sub> = I<sub>1</sub> / d<sub>1</sub>² = {I1} / {=d1*d1:2} = {A1:1} lx", "1. Schritt: das Licht fällt senkrecht, E<sub>1</sub> = I<sub>1</sub> / d<sub>1</sub>² = {I1} / {=d1*d1:2} = {A1:1} lx") },
+            { unit: "cd", decimals: 1, text: L3("L<sub>2</sub> lambasının ışık şiddeti kaç cd'dir?", "What is the luminous intensity of lamp L<sub>2</sub>, in cd?", "Wie groß ist die Lichtstärke der Lampe L<sub>2</sub>, in cd?"),
+              partial: [{ points: 1, text: L3("İki yüzün aydınlanmalarını eşitler.", "Sets the two illuminances equal.", "Setzt die beiden Beleuchtungsstärken gleich.") }],
+              solution: L3("2. adım: E<sub>2</sub> = E<sub>1</sub> → I<sub>2</sub> / d<sub>2</sub>² = {A1:1} → I<sub>2</sub> = {A1:1}·{=d2*d2:2} = {A2:1} cd", "Step 2: E<sub>2</sub> = E<sub>1</sub> → I<sub>2</sub> / d<sub>2</sub>² = {A1:1} → I<sub>2</sub> = {A1:1}·{=d2*d2:2} = {A2:1} cd", "2. Schritt: E<sub>2</sub> = E<sub>1</sub> → I<sub>2</sub> / d<sub>2</sub>² = {A1:1} → I<sub>2</sub> = {A1:1}·{=d2*d2:2} = {A2:1} cd") },
+            { unit: "lm", decimals: 0, text: L3("L<sub>2</sub> her yöne eşit ışık yayıyorsa toplam ışık akısı kaç lm'dir?", "If L<sub>2</sub> radiates equally in all directions, what is its total luminous flux, in lm?", "Wenn L<sub>2</sub> gleichmäßig in alle Richtungen strahlt, wie groß ist sein gesamter Lichtstrom, in lm?"),
+              solution: L3("Φ = 4π·I<sub>2</sub> = 12·{A2:1} = {A3:0} lm", "Φ = 4π·I<sub>2</sub> = 12·{A2:1} = {A3:0} lm", "Φ = 4π·I<sub>2</sub> = 12·{A2:1} = {A3:0} lm") },
+            {}],
+        },
+        { // k3 duvardaki tablo (düşey yüzey): eğik gelişte cos θ = a / d
+          vars: { T: { values: [1, 2, 3, 4] }, Phi: { values: [600, 1200, 1800] },
+            a: "pick(T, 1.2, 1.6, 0.6, 0.8)", b: "pick(T, 1.6, 1.2, 0.8, 0.6)", d: "pick(T, 2, 2, 1, 1)",
+            A1: "Phi / 12", A2: "Phi / 12 * a / d^3", A3: "Phi / 12 / a^2" },
+          figure: (v, f) => tabloFig(f, v),
+          text: L3("Bir müzede tavandan sarkan, ışık akısı Φ = {Phi} lm olan küçük bir lamba, düşey duvardaki bir tablonun ortasını aydınlatıyor. Lamba duvardan a = {a} m uzakta ve tablonun ortasından b = {b} m yukarıdadır; lamba her yöne eşit ışık yayan noktasal kaynak sayılabilir. Buna göre aşağıdaki soruları cevaplayınız (π = 3 alınız).",
+            "In a museum a small lamp of luminous flux Φ = {Phi} lm hanging from the ceiling lights the centre of a painting on a vertical wall. The lamp is a = {a} m from the wall and b = {b} m above the centre of the painting; it can be treated as a point source radiating equally in all directions. Answer the following questions (take π = 3).",
+            "In einem Museum beleuchtet eine von der Decke hängende kleine Lampe mit dem Lichtstrom Φ = {Phi} lm die Mitte eines Bildes an einer senkrechten Wand. Die Lampe ist a = {a} m von der Wand entfernt und hängt b = {b} m über der Bildmitte; sie kann als punktförmige, gleichmäßig strahlende Quelle gelten. Beantworte die folgenden Fragen (nimm π = 3)."),
+          parts: [{},
+            { decimals: 1, text: L3("Tablonun ortasının aydınlanması kaç lx'tir?", "What is the illuminance at the centre of the painting, in lx?", "Wie groß ist die Beleuchtungsstärke in der Bildmitte, in lx?"),
+              partial: [{ points: 1, text: L3("Duvar düşey olduğundan cos θ = a / d alır.", "Since the wall is vertical, takes cos θ = a / d.", "Nimmt cos θ = a / d, da die Wand senkrecht ist.") }],
+              solution: L3("2. adım: d = √({a}² + {b}²) = {d} m. Duvarın normali yataydır, cos θ = a / d = {=a/d:2}. E = I·cos θ / d² = {A1:0}·{=a/d:2} / {=d*d} = {A2:1} lx", "Step 2: d = √({a}² + {b}²) = {d} m. The normal of the wall is horizontal, cos θ = a / d = {=a/d:2}. E = I·cos θ / d² = {A1:0}·{=a/d:2} / {=d*d} = {A2:1} lx", "2. Schritt: d = √({a}² + {b}²) = {d} m. Die Wandnormale ist waagerecht, cos θ = a / d = {=a/d:2}. E = I·cos θ / d² = {A1:0}·{=a/d:2} / {=d*d} = {A2:1} lx") },
+            { text: L3("Lamba, duvara uzaklığı değişmeden tablonun ortası hizasına indirilirse tablonun ortasının aydınlanması kaç lx olur?", "If the lamp is lowered to the height of the centre of the painting without changing its distance from the wall, what is the illuminance at the centre of the painting, in lx?", "Wird die Lampe bei gleichem Wandabstand auf die Höhe der Bildmitte abgesenkt, wie groß ist dann die Beleuchtungsstärke in der Bildmitte, in lx?"),
+              solution: L3("Işık artık dik düşer ve uzaklık a olur: E' = I / a² = {A1:0} / {=a*a:2} = {A3:1} lx", "The light now falls perpendicularly and the distance is a: E' = I / a² = {A1:0} / {=a*a:2} = {A3:1} lx", "Das Licht fällt jetzt senkrecht ein, der Abstand ist a: E' = I / a² = {A1:0} / {=a*a:2} = {A3:1} lx") },
+            {}],
+        },
+        { // k4 ters: okuma için gereken aydınlanmadan lambanın yüksekliği, sonra masanın başka noktası
+          vars: { Phi: { values: [600, 900, 1200] }, E: { values: [200, 300, 500] }, x: { values: [0.3, 0.4] },
+            A1: "Phi / 12", A2: "sqrt(Phi / 12 / E)", A3: "Phi / 12 * sqrt(Phi / 12 / E) / (Phi / 12 / E + x^2)^1.5" },
+          figure: (v, f) => masaFig(f, v),
+          text: L3("Bir çalışma masasında, ışık akısı Φ = {Phi} lm olan ve her yöne eşit ışık yayan bir lamba, masadaki kitabın tam üstüne asılacaktır. Kitabın aydınlanmasının E = {E} lx olması isteniyor. K noktası masada, kitabın tam altında kaldığı noktadan x = {x} m uzaktadır. Buna göre aşağıdaki soruları cevaplayınız (π = 3 alınız).",
+            "A lamp of luminous flux Φ = {Phi} lm, radiating equally in all directions, is to be hung directly above a book on a desk. The illuminance on the book is to be E = {E} lx. Point K is on the desk, x = {x} m from the point directly below the lamp. Answer the following questions (take π = 3).",
+            "Über einem Buch auf einem Schreibtisch soll eine gleichmäßig in alle Richtungen strahlende Lampe mit dem Lichtstrom Φ = {Phi} lm aufgehängt werden. Die Beleuchtungsstärke auf dem Buch soll E = {E} lx betragen. Punkt K liegt auf dem Tisch x = {x} m von dem Punkt direkt unter der Lampe entfernt. Beantworte die folgenden Fragen (nimm π = 3)."),
+          parts: [{},
+            { unit: "m", decimals: 2, text: L3("Lamba kitaptan kaç m yükseğe asılmalıdır?", "How high above the book, in m, must the lamp be hung?", "In welcher Höhe über dem Buch, in m, muss die Lampe hängen?"),
+              partial: [{ points: 1, text: L3("Kitapta ışığın dik düştüğünü görüp E = I / h² yazar.", "Notes that the light falls perpendicularly on the book and writes E = I / h².", "Erkennt, dass das Licht senkrecht auf das Buch fällt, und schreibt E = I / h².") }],
+              solution: L3("2. adım: ışık kitaba dik düşer, E = I / h² → h = √(I / E) = √({A1:0} / {E}) = {A2:2} m", "Step 2: the light falls perpendicularly on the book, E = I / h² → h = √(I / E) = √({A1:0} / {E}) = {A2:2} m", "2. Schritt: das Licht fällt senkrecht auf das Buch, E = I / h² → h = √(I / E) = √({A1:0} / {E}) = {A2:2} m") },
+            { decimals: 0, text: L3("Bu yükseklikte K noktasının aydınlanması kaç lx olur?", "At this height, what is the illuminance at point K, in lx?", "Wie groß ist bei dieser Höhe die Beleuchtungsstärke im Punkt K, in lx?"),
+              partial: [{ points: 1, text: L3("K için uzaklığı ve cos θ = h / d'yi bulur.", "Finds the distance and cos θ = h / d for K.", "Bestimmt für K den Abstand und cos θ = h / d.") }],
+              solution: L3("d = √(h² + x²) = {=sqrt(A2*A2+x*x):2} m, cos θ = h / d. E<sub>K</sub> = I·h / d³ = {A3:0} lx (kitaptakinden az)", "d = √(h² + x²) = {=sqrt(A2*A2+x*x):2} m, cos θ = h / d. E<sub>K</sub> = I·h / d³ = {A3:0} lx (less than on the book)", "d = √(h² + x²) = {=sqrt(A2*A2+x*x):2} m, cos θ = h / d. E<sub>K</sub> = I·h / d³ = {A3:0} lx (weniger als auf dem Buch)") },
+            {}],
+        },
+        { // k5 iki lamba birlikte: aydınlanmalar toplanır
+          vars: { T: { values: [1, 2, 3] }, PhiA: { values: [1200, 2400] }, PhiB: { values: [3600, 6000] },
+            hA: "pick(T, 3, 4, 6)", xA: "pick(T, 4, 3, 8)", hB: "pick(T, 4, 3, 8)", xB: "pick(T, 3, 4, 6)", d: "pick(T, 5, 5, 10)",
+            A1: "PhiA / 12", A2: "(PhiA * hA + PhiB * hB) / 12 / d^3", A3: "PhiB * hB / 12 / d^3" },
+          figure: (v, f) => ikiDirekFig(f, v),
+          text: L3("Bir otoparkta A ve B lambaları yerden {hA} m ve {hB} m yüksekliktedir; ışık akıları sırasıyla {PhiA} lm ve {PhiB} lm'dir ve ikisi de ışığını her yöne eşit yayar. Yerdeki P noktası A direğinden {xA} m, B direğinden {xB} m uzakta, iki direğin arasındadır. Buna göre aşağıdaki soruları cevaplayınız (π = 3 alınız).",
+            "In a car park, lamps A and B are {hA} m and {hB} m above the ground; their luminous fluxes are {PhiA} lm and {PhiB} lm, and both radiate equally in all directions. Point P on the ground lies between the two poles, {xA} m from pole A and {xB} m from pole B. Answer the following questions (take π = 3).",
+            "Auf einem Parkplatz hängen die Lampen A und B in {hA} m und {hB} m Höhe; ihre Lichtströme betragen {PhiA} lm und {PhiB} lm, und beide strahlen gleichmäßig in alle Richtungen. Punkt P auf dem Boden liegt zwischen den Masten, {xA} m von Mast A und {xB} m von Mast B entfernt. Beantworte die folgenden Fragen (nimm π = 3)."),
+          parts: [
+            { text: L3("A lambasının ışık şiddeti kaç cd'dir?", "What is the luminous intensity of lamp A, in cd?", "Wie groß ist die Lichtstärke der Lampe A, in cd?"),
+              solution: L3("1. adım: I<sub>A</sub> = Φ<sub>A</sub> / 4π = {PhiA} / 12 = {A1:0} cd (benzer biçimde I<sub>B</sub> = {=PhiB/12} cd)", "Step 1: I<sub>A</sub> = Φ<sub>A</sub> / 4π = {PhiA} / 12 = {A1:0} cd (likewise I<sub>B</sub> = {=PhiB/12} cd)", "1. Schritt: I<sub>A</sub> = Φ<sub>A</sub> / 4π = {PhiA} / 12 = {A1:0} cd (ebenso I<sub>B</sub> = {=PhiB/12} cd)") },
+            { text: L3("P noktasının toplam aydınlanması kaç lx'tir?", "What is the total illuminance at point P, in lx?", "Wie groß ist die gesamte Beleuchtungsstärke im Punkt P, in lx?"),
+              partial: [{ points: 1, text: L3("İki lambanın aydınlanmalarının toplandığını söyler.", "States that the illuminances of the two lamps add.", "Gibt an, dass sich die Beleuchtungsstärken der beiden Lampen addieren.") }],
+              solution: L3("2. adım: iki lambanın da P'ye uzaklığı {d} m. E<sub>A</sub> = I<sub>A</sub>·({hA}/{d}) / {=d*d} = {=PhiA*hA/12/d^3:2} lx, E<sub>B</sub> = I<sub>B</sub>·({hB}/{d}) / {=d*d} = {=PhiB*hB/12/d^3:2} lx; E = {A2:2} lx", "Step 2: both lamps are {d} m from P. E<sub>A</sub> = I<sub>A</sub>·({hA}/{d}) / {=d*d} = {=PhiA*hA/12/d^3:2} lx, E<sub>B</sub> = I<sub>B</sub>·({hB}/{d}) / {=d*d} = {=PhiB*hB/12/d^3:2} lx; E = {A2:2} lx", "2. Schritt: beide Lampen sind {d} m von P entfernt. E<sub>A</sub> = I<sub>A</sub>·({hA}/{d}) / {=d*d} = {=PhiA*hA/12/d^3:2} lx, E<sub>B</sub> = I<sub>B</sub>·({hB}/{d}) / {=d*d} = {=PhiB*hB/12/d^3:2} lx; E = {A2:2} lx") },
+            { decimals: 2, text: L3("B lambası yanarken A söndürülürse P'nin aydınlanması kaç lx olur?", "If lamp A is switched off while B stays on, what is the illuminance at P, in lx?", "Wird Lampe A ausgeschaltet und B bleibt an, wie groß ist dann die Beleuchtungsstärke in P, in lx?"),
+              solution: L3("Yalnız B'nin katkısı kalır: E<sub>B</sub> = {A3:2} lx", "Only B's contribution remains: E<sub>B</sub> = {A3:2} lx", "Nur der Beitrag von B bleibt: E<sub>B</sub> = {A3:2} lx") },
+            {}],
+        },
+      ],
+    });
+  }
+  // << yazili-optik-aydinlanma-isik-siddeti
 })();
