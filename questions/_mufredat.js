@@ -1250,4 +1250,6 @@ QB.curriculum({
   // --- questions/fizik-madde-aile48.js (iskelet) ---
   "yazili-madde-sabit-kutle-hacim-degisimi-ozkutle": 0,  // kütle sabitken hacim değişimi ve özkütle (açık uçlu): Maarif fizik programında yok (TYT)
   "yazili-madde-karisim-bilesen-kutlesi-iki-adim": 0,  // hacim ölçümü + iki bileşenli karışımda bileşen kütlesi (açık uçlu): Maarif fizik programında yok (TYT)
+  // --- questions/fizik-vektor-aile48.js (iskelet) ---
+  "yazili-vektor-ayni-dogrultu-gidis-donus-hizlar": 9,  // FİZ.9.2.3 aynı doğrultudaki vektörler: gidiş–dönüş sürelerinden cismin ve ortamın hızı (açık uçlu)
 });

@@ -154,4 +154,18 @@ S["yazili-madde-karisim-bilesen-kutlesi-iki-adim"] = { parts: (() => {
   return { 0: (s) => coz(s).V, 1: (s) => coz(s).mA, 2: (s) => coz(s).VB };
 })() };
 
+// ---- yazili-vektor-ayni-dogrultu-gidis-donus-hizlar: ortam ve cisim hızı (v, u) çiftleri ızgarada taranır; iki sürenin ikisini de veren çift aranır (ince ızgara + ikiye bölme) ----
+S["yazili-vektor-ayni-dogrultu-gidis-donus-hizlar"] = { parts: (() => {
+  const coz = (s) => {
+    const { d, t1, t2 } = s;
+    // u'yu sabit tutup gidiş süresinden v'yi bul; dönüş süresi tutana dek u'yu ikiye bölmeyle ara
+    const vIcin = (u) => d / t1 - u;
+    let lo = 0, hi = d / t1;
+    for (let i = 0; i < 200; i++) { const u = (lo + hi) / 2, tDon = d / (vIcin(u) - u); if (tDon < t2) lo = u; else hi = u; }
+    const u = (lo + hi) / 2;
+    return { vg: d / t1, v: vIcin(u), u };
+  };
+  return { 0: (s) => coz(s).vg, 1: (s) => coz(s).v, 2: (s) => coz(s).u };
+})() };
+
 module.exports = S;
