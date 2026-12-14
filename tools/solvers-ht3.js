@@ -66,4 +66,12 @@ S["yazili-madde-karisim-iki-sivi-ozkutle"] = { parts: {
   2: (s) => { const k = kar(s); return k.M2 / k.M * 100; },
 } };
 
+// ---- madde: kütle–hacim grafiği (K ve L özkütleleri kg/m³, kurguya göre; okunan nokta: m = ρ·V) ----
+const GR = { 1: [2700, 7800], 2: [800, 1250], 3: [600, 900], 4: [8900, 11300], 5: [1400, 950] };
+S["yazili-madde-kutle-hacim-grafigi-iki-madde"] = { parts: {
+  0: (s) => { const [rK] = GR[s.kurgu]; const m = rK * s.VK * 1e-6; return m / (s.VK * 1e-6) / 1000; },
+  1: (s) => { const [, rL] = GR[s.kurgu]; const m = rL * s.VL * 1e-6; return m / (s.VL * 1e-6) / 1000; },
+  2: (s) => { const [, rL] = GR[s.kurgu]; return rL * s.V0 * 1e-6 * 1000; },
+} };
+
 module.exports = S;

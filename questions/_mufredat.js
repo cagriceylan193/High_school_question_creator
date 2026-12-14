@@ -1246,4 +1246,5 @@ QB.curriculum({
   "yazili-kaldirma-iki-sivi-yuzen-cisim-batik-oran": 9,  // FİZ.9.3.5 kaldırma kuvvetini etkileyen değişkenler (iki sıvı)
   "yazili-kaldirma-tasma-kabi-tasan-sivi": 9,  // FİZ.9.3.5 kaldırma kuvveti ve taşan sıvının ağırlığı
   "yazili-madde-karisim-iki-sivi-ozkutle": 0,  // Karışımın özkütlesi (açık uçlu): Maarif fizik programında yok (TYT)
+  "yazili-madde-kutle-hacim-grafigi-iki-madde": 0,  // Kütle–hacim grafiği (açık uçlu): Maarif fizik programında yok (TYT)
 });
