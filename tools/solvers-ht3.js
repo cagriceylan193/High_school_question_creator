@@ -57,4 +57,13 @@ S["yazili-kaldirma-tasma-kabi-tasan-sivi"] = { parts: {
   2: (s) => (s.m2 * 1e-3) / TS[s.kurgu] * 1e6,              // taşan hacim (cm³)
 } };
 
+// ---- madde: iki sıvının hacimce karışımı (kg/m³ ve m³; özkütleler kurguya göre) ----
+const KR = { 1: [800, 1000], 2: [1000, 1200], 3: [1250, 1000], 4: [1050, 1000], 5: [800, 1250] };
+const kar = (s) => { const [r1, r2] = KR[s.kurgu], M1 = r1 * s.V1 * 1e-6, M2 = r2 * s.V2 * 1e-6; return { M1, M2, M: M1 + M2, V: (s.V1 + s.V2) * 1e-6 }; };
+S["yazili-madde-karisim-iki-sivi-ozkutle"] = { parts: {
+  0: (s) => kar(s).M * 1000,
+  1: (s) => { const k = kar(s); return k.M / k.V / 1000; },
+  2: (s) => { const k = kar(s); return k.M2 / k.M * 100; },
+} };
+
 module.exports = S;
