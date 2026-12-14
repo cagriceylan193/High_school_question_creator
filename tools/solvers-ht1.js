@@ -34,10 +34,9 @@ S["yazili-bilim-ht1-bilimsel-gosterim-zincir"] = {
 };
 
 S["fiz9-vektor-ht1-fark-kareli-kolay"] = (s) => {
-  // bileşenleri tek tek kuvvet/hız toplamıyla: sonuç = Σ (katsayı · vektör), sonra normu al
-  const kat = { 1: 1, 2: 1, 3: 2, 4: 1, 5: 3 }[s.kurgu];
-  const K = [s.kx, s.ky], L = [s.kx * kat - s.dx, s.ky * kat - s.dy];
-  const R = [kat * K[0] + (-1) * L[0], kat * K[1] + (-1) * L[1]];
+  // her kurguda bileşkeyi bileşen bileşen topla: R = a·K + b·L (K ve L şekilde çizilen vektörler)
+  const [a, b] = { 1: [1, 1], 2: [1, -1], 3: [2, -1], 4: [-1, 1], 5: [3, -1] }[s.kurgu];
+  const R = [a * s.kx + b * s.lx, a * s.ky + b * s.ly];
   return Math.hypot(R[0], R[1]) * s.p;
 };
 
