@@ -108,7 +108,7 @@
             const s = f.svg(340, 160), yt = 96;
             s.add(f.rect(30, yt, 280, 8, "obj"), f.line(50, yt + 8, 50, 150), f.line(290, yt + 8, 290, 150), f.rect(120, yt - 36, 70, 36, "obj", 2), f.rect(190, yt - 30, 60, 30, "obj", 2), f.line(191, yt - 2, 249, yt - 2, "ln thick"));
             s.add(f.arrow(66, yt - 18, 116, yt - 18, "acc", 8), lg(f, 90, yt - 34, "F = " + f.$("F") + " N", "middle", "b"));
-            s.add(lg(f, 155, yt - 52, FC(f, "tahta ", "wood ", "Holz ") + f.$("m1") + " kg", "middle"), lg(f, 222, yt - 46, FC(f, "kauçuk ", "rubber ", "Gummi ") + f.$("m2") + " kg", "middle"));
+            s.add(lg(f, 186, yt - 46, FC(f, "tahta ", "wood ", "Holz ") + f.$("m1") + " kg", "end"), lg(f, 194, yt - 40, FC(f, "kauçuk ", "rubber ", "Gummi ") + f.$("m2") + " kg", "start"));
             s.add(lg(f, 155, yt + 22, "μ₁ = " + f.$("mu1"), "middle"), lg(f, 222, yt + 22, "μ₂ = " + f.$("mu2"), "middle"));
             return s;
           },
