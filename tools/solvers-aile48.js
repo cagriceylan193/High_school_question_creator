@@ -182,4 +182,17 @@ S["yazili-vektor-hiz-degisimi-bilesen-ortalama-ivme"] = { parts: (() => {
   return { 0: (s) => coz(s).dx, 1: (s) => coz(s).dv, 2: (s) => coz(s).a };
 })() };
 
+// ---- yazili-basinc-olculen-basinctan-derinlik-kuvvet: derinlik, basınç–derinlik ilişkisi ikiye bölmeyle ters çevrilerek bulunur; K'nin yönü kurgudan ----
+S["yazili-basinc-olculen-basinctan-derinlik-kuvvet"] = { parts: (() => {
+  const K_DERIN = { 1: false, 2: true, 3: false, 4: false, 5: true }; // K, S'den daha derinde mi?
+  const coz = (s) => {
+    const p = (z) => s.d * 10 * z; // Pa
+    let lo = 0, hi = 1000;
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (p(m) < s.P * 1000) lo = m; else hi = m; }
+    const h = (lo + hi) / 2, zK = K_DERIN[s.kurgu] ? h + s.Dh : h - s.Dh;
+    return { h, F: s.P * 1000 * s.A / 1000, PK: p(zK) / 1000 };
+  };
+  return { 0: (s) => coz(s).h, 1: (s) => coz(s).F, 2: (s) => coz(s).PK };
+})() };
+
 module.exports = S;
