@@ -176,7 +176,7 @@
           w("Sürtünme hem çıkışta hem inişte d yolu boyunca iş yapar: Q = 2·{=8*mu*m:1}·d ≈ {=0.8*mu*m*v0*v0/(0.6+0.8*mu):0} J.", "Friction acts over d both up and down: Q = 2·{=8*mu*m:1}·d ≈ {=0.8*mu*m*v0*v0/(0.6+0.8*mu):0} J.", "Reibung wirkt auf d hin und zurück: Q = 2·{=8*mu*m:1}·d ≈ {=0.8*mu*m*v0*v0/(0.6+0.8*mu):0} J.")]),
       },
       { // k4 ölçülen yoldan sürtünme katsayısı
-        vars: { mu: { values: [0.25, 0.5] }, v0: { values: [4, 6, 8, 10] }, d: "v0 * v0 / (20 * (0.6 + 0.8 * mu))" },
+        vars: { mu: { values: [0.15, 0.25, 0.45, 0.5] }, v0: { values: [4, 6, 8, 10, 12] }, d: "v0 * v0 / (20 * (0.6 + 0.8 * mu))" }, where: "abs(100 * d - round(100 * d)) < 0.000001",
         answer: "mu", unit: "", decimals: 2,
         distractors: ["v0 * v0 / (20 * d) - 0.6", "(v0 * v0 / (20 * d) - 0.6) / 0.6", "0.75", "v0 * v0 / (20 * d)"],
         figure: (v, f) => egik(f, v, { d: "d = " + f.n(v.d) + " m", mu: "μ = ?" }),

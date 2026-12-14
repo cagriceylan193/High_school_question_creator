@@ -902,7 +902,7 @@
     scenarios: [
       {}, // 1: elektromıknatıs + ışık kapısı, h–t tablosu (ana şablon)
       { // 2: stroboskop fotoğrafı; ardışık aralık farkları sabit
-        vars: { dt: { values: [0.05, 0.1] }, x1: "500 * dt * dt", x2: "2000 * dt * dt", x3: "4500 * dt * dt", x4: "8000 * dt * dt" },
+        vars: { dt: { values: [0.05, 0.08, 0.1] }, x1: "500 * dt * dt", x2: "2000 * dt * dt", x3: "4500 * dt * dt", x4: "8000 * dt * dt" },
         text: T(
           "Karanlık bir odada serbest bırakılan bir bilye, her {dt} s'de bir çakan stroboskop ışığıyla tek bir fotoğrafa kaydediliyor. Fotoğraftaki cetvelden okunan konumlar (bırakma noktasından aşağı doğru) şekilde verilmiştir; ilk görüntü bırakma anına aittir (hava direnci önemsizdir). Buna göre aşağıdaki soruları cevaplayınız.",
           "In a dark room a released ball is recorded on a single photo by a strobe light flashing every {dt} s. The positions read from the ruler in the photo (measured downwards from the release point) are shown; the first image belongs to the moment of release (air resistance is negligible). Answer the following questions.",
