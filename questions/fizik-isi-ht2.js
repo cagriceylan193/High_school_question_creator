@@ -1,6 +1,7 @@
 // FİZİK · ısı (9) — ht2 açık uçlu kalıbı (#165). Soru, metin ve şekiller bu proje için özgündür;
 // cevaplar kodla hesaplanır, tools/dogruluk.js bağımsız çözümlerle (tools/solvers-ht2.js) yeniden hesaplar.
 //   ht2-genlesme: iki parçanın boyca uzaması ΔL = α·L<sub>0</sub>·ΔT; aralarındaki derzde (boşlukta) kalan boşluk (5 farklı düzenek)
+//   ht2-hal-grafik: sabit güçle ısıtılan katının sıcaklık-zaman grafiğinden öz ısılar ve erime ısısı (5 farklı madde)
 // Genleşme Maarif programında yoktur (müfredat 0); eski program 9. sınıf ısı konusudur.
 (function () {
   "use strict";
@@ -89,6 +90,82 @@
         text: X((w) => w("Bir binanın cam cephesinde iki cam levha (A ve B), kenarlarındaki sabit çerçevelere uzak uçlarından oturtulmuştur; aralarında şekildeki gibi bir boşluk vardır. Güneş altında camların sıcaklığı ΔT = {dT} °C artıyor. Aşağıdaki soruları cevaplayınız.",
           "On the glass facade of a building two glass panes (A and B) are seated with their far ends in fixed frames; there is a gap between them as shown. In the sun the temperature of the panes rises by ΔT = {dT} °C. Answer the questions.",
           "An der Glasfassade eines Gebäudes sitzen zwei Glasscheiben (A und B) mit ihren äußeren Enden in festen Rahmen; dazwischen ist wie abgebildet eine Lücke. In der Sonne steigt die Temperatur der Scheiben um ΔT = {dT} °C. Beantworte die Fragen.")),
+      },
+    ],
+  });
+
+  // ======================= hal-grafik =======================
+  // Katı (T0 → Te), erime (Te sabit), sıvı (Te → T2); sabit güç P, kütle m; ısı kaybı yok.
+  const KAP = [["tup", "plaka"], ["fincan", "plaka"], ["tencere", "ocak"], ["beher", "plaka"], ["tencere", "plaka"]];
+  function halFig(f, v, o) {
+    const s = f.svg(340, 200), t3 = v.t1 + v.t2 + v.t3;
+    s.add(f.isiKap(14, 58, 74, 62, o.kap, { sivi: 0.55, cls: "obj", etiket: FC(f, o.ad[0], o.ad[1], o.ad[2]) }));
+    s.add(f.isitici(10, 128, 82, o.kaynak, ""));
+    s.add(f.text(52, 188, "P = " + f.$("P") + " W, m = " + f.$("m") + " g", { cls: "mut", size: 11 }));
+    s.add(f.graph({ x: 126, y: 30, w: 150, h: 120, xmax: t3, ymax: v.T2 * 1.08, ymin: 0, xticks: [v.t1, v.t1 + v.t2, t3], yticks: [v.T0, v.Te, v.T2], fx: f.n, fy: f.n,
+      xLabel: FC(f, "t (s)", "t (s)", "t (s)"), yLabel: FC(f, "T (°C)", "T (°C)", "T (°C)"), xLabelDx: 26, pts: [[0, v.T0], [v.t1, v.Te], [v.t1 + v.t2, v.Te], [t3, v.T2]] }));
+    return s;
+  }
+  const hv = (m, P, T0, Te, T2, t) => ({ p: P5, m: pk(...m), P: pk(...P), T0: pk(...T0), Te, T2: pk(...T2), t1: pk(...t.map((a) => a[0])), t2: pk(...t.map((a) => a[1])), t3: pk(...t.map((a) => a[2])),
+    cs: "P * t1 / (m * (Te - T0))", L: "P * t2 / m", cl: "P * t3 / (m * (T2 - Te))" });
+  QB.add({
+    id: "yazili-isi-hal-degisimi-isi-zaman-grafigi-erime", subject: "fizik", topic: "isi", grade: 9, level: 3,
+    aile: "ht2-hal-grafik", type: "yazili", outcome: "FİZ.9.4.3",
+    parts: [
+      { kind: "number", points: 2, unit: "J/g·°C", answer: "cs", decimals: 3,
+        partial: [{ points: 1, text: L3("Katının aldığı ısıyı Q = P · t olarak hesaplar.", "Calculates the heat absorbed by the solid as Q = P · t.", "Berechnet die vom Feststoff aufgenommene Wärme als Q = P · t.") }],
+        text: L3("Maddenin katı hâldeki öz ısısı kaç J/g·°C'tur?", "What is the specific heat of the substance in the solid state, in J/g·°C?", "Wie groß ist die spezifische Wärmekapazität des Stoffs im festen Zustand, in J/g·°C?"),
+        solution: L3("Katı hâlde Q = P · t = {P} · {t1} = {=P*t1} J. c = Q / (m · ΔT) = {=P*t1} / ({m} · {=Te-T0}) = {cs} J/g·°C.", "In the solid state Q = P · t = {P} · {t1} = {=P*t1} J. c = Q / (m · ΔT) = {=P*t1} / ({m} · {=Te-T0}) = {cs} J/g·°C.", "Im festen Zustand Q = P · t = {P} · {t1} = {=P*t1} J. c = Q / (m · ΔT) = {=P*t1} / ({m} · {=Te-T0}) = {cs} J/g·°C.") },
+      { kind: "number", points: 2, unit: "J/g", answer: "L", decimals: 1,
+        partial: [{ points: 1, text: L3("Erime süresince verilen ısıyı P · t olarak yazar (sıcaklık değişmez).", "Writes the heat supplied during melting as P · t (temperature stays constant).", "Schreibt die beim Schmelzen zugeführte Wärme als P · t (Temperatur bleibt konstant).") }],
+        text: L3("Maddenin erime ısısı kaç J/g'dır?", "What is the latent heat of fusion of the substance, in J/g?", "Wie groß ist die Schmelzwärme des Stoffs, in J/g?"),
+        solution: L3("Erime süresi = {=t1+t2} − {t1} = {t2} s; Q = P · t = {P} · {t2} = {=P*t2} J. L = Q / m = {=P*t2} / {m} = {L} J/g.", "Melting time = {=t1+t2} − {t1} = {t2} s; Q = P · t = {P} · {t2} = {=P*t2} J. L = Q / m = {=P*t2} / {m} = {L} J/g.", "Schmelzdauer = {=t1+t2} − {t1} = {t2} s; Q = P · t = {P} · {t2} = {=P*t2} J. L = Q / m = {=P*t2} / {m} = {L} J/g.") },
+      { kind: "number", points: 2, unit: "J/g·°C", answer: "cl", decimals: 3,
+        text: L3("Maddenin sıvı hâldeki öz ısısı kaç J/g·°C'tur?", "What is the specific heat of the substance in the liquid state, in J/g·°C?", "Wie groß ist die spezifische Wärmekapazität des Stoffs im flüssigen Zustand, in J/g·°C?"),
+        solution: L3("Sıvı hâl süresi = {=t1+t2+t3} − {=t1+t2} = {t3} s; Q = {P} · {t3} = {=P*t3} J. c = {=P*t3} / ({m} · {=T2-Te}) = {cl} J/g·°C.", "Liquid-state time = {=t1+t2+t3} − {=t1+t2} = {t3} s; Q = {P} · {t3} = {=P*t3} J. c = {=P*t3} / ({m} · {=T2-Te}) = {cl} J/g·°C.", "Dauer im flüssigen Zustand = {=t1+t2+t3} − {=t1+t2} = {t3} s; Q = {P} · {t3} = {=P*t3} J. c = {=P*t3} / ({m} · {=T2-Te}) = {cl} J/g·°C.") },
+      { kind: "text", points: 2,
+        text: L3("Grafikte erime sırasında sıcaklık neden sabit kalmıştır? Isıtıcı çalışmaya devam ederken bu ısı nereye harcanır?", "Why does the temperature stay constant during melting in the graph? Where does the heat go while the heater keeps running?", "Warum bleibt die Temperatur beim Schmelzen im Diagramm konstant? Wohin geht die Wärme, während die Heizung weiterläuft?"),
+        model: L3("Erime sırasında verilen ısı, sıcaklığı artırmak yerine katı hâlin taneciklerini birbirinden ayırmak (bağları gevşetmek, hâl değiştirmek) için harcanır. Bu yüzden madde tamamen erinceye kadar sıcaklık sabit kalır; erime bitince ısı yine sıcaklığı artırır.", "During melting the supplied heat is used to separate the particles of the solid (loosen the bonds, change the state) instead of raising the temperature. So the temperature stays constant until all of the substance has melted; afterwards the heat raises the temperature again.", "Beim Schmelzen wird die zugeführte Wärme verwendet, um die Teilchen des Feststoffs voneinander zu trennen (Bindungen lösen, Zustand ändern), statt die Temperatur zu erhöhen. Darum bleibt die Temperatur konstant, bis alles geschmolzen ist; danach erhöht die Wärme die Temperatur wieder."),
+        rubric: [
+          { points: 1, text: L3("Erime boyunca sıcaklığın sabit kaldığını belirtir.", "States that the temperature stays constant throughout melting.", "Nennt, dass die Temperatur während des gesamten Schmelzens konstant bleibt.") },
+          { points: 1, text: L3("Isının hâl değiştirmeye (tanecikleri ayırmaya) harcandığını, sıcaklık artışına gitmediğini yazar.", "Writes that the heat goes into the change of state (separating particles) rather than a temperature rise.", "Schreibt, dass die Wärme in die Zustandsänderung (Trennen der Teilchen) statt in einen Temperaturanstieg fließt.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 naftalin, test tüpü
+        vars: hv([100, 150, 200, 120, 250], [200, 250, 300, 200, 400], [20, 25, 20, 30, 25], 80, [125, 125, 125, 120, 125], [[39, 74, 38], [43, 89, 46], [52, 99, 51], [39, 89, 41], [45, 93, 48]]),
+        figure: (v, f) => halFig(f, v, { kap: "tup", kaynak: "plaka", ad: ["naftalin", "naphthalene", "Naphthalin"] }),
+        text: X((w) => w("Bir kimya laboratuvarında {m} g kütleli katı naftalin, test tüpünde {P} W'lık sabit güçlü bir ısıtıcıyla ısıtılıyor. Isı kaybı yoktur. Naftalinin sıcaklık-zaman grafiği şekilde verilmiştir. Aşağıdaki soruları cevaplayınız.",
+          "In a chemistry laboratory {m} g of solid naphthalene in a test tube is heated by a heater of constant power {P} W. There is no heat loss. The temperature-time graph of the naphthalene is shown. Answer the questions.",
+          "In einem Chemielabor werden {m} g festes Naphthalin in einem Reagenzglas mit einer Heizung konstanter Leistung {P} W erwärmt. Es gibt keinen Wärmeverlust. Das Temperatur-Zeit-Diagramm des Naphthalins ist abgebildet. Beantworte die Fragen.")),
+      },
+      { // k2 parafin mum
+        vars: hv([100, 150, 200, 250, 120], [150, 200, 250, 300, 200], [20, 25, 15, 20, 25], 55, [95, 95, 100, 95, 95], [[49, 133, 59], [47, 150, 66], [67, 160, 79], [61, 167, 73], [38, 120, 53]]),
+        figure: (v, f) => halFig(f, v, { kap: "fincan", kaynak: "plaka", ad: ["parafin", "paraffin wax", "Paraffin"] }),
+        text: X((w) => w("Bir mum atölyesinde {m} g kütleli katı parafin, bir kapta {P} W'lık elektrikli bir plakayla ısıtılıyor. Isı kaybı yoktur. Parafinin sıcaklık-zaman grafiği şekilde verilmiştir. Aşağıdaki soruları cevaplayınız.",
+          "In a candle workshop {m} g of solid paraffin in a pot is heated by an electric plate of {P} W. There is no heat loss. The temperature-time graph of the paraffin is shown. Answer the questions.",
+          "In einer Kerzenwerkstatt werden {m} g festes Paraffin in einem Gefäß von einer elektrischen Platte mit {P} W erwärmt. Es gibt keinen Wärmeverlust. Das Temperatur-Zeit-Diagramm des Paraffins ist abgebildet. Beantworte die Fragen.")),
+      },
+      { // k3 kurşun
+        vars: hv([500, 800, 1000, 600, 1200], [100, 150, 200, 120, 250], [27, 25, 20, 30, 25], 327, [475, 475, 475, 475, 475], [[195, 115, 104], [209, 123, 111], [200, 115, 104], [193, 115, 104], [188, 110, 99]]),
+        figure: (v, f) => halFig(f, v, { kap: "tencere", kaynak: "ocak", ad: ["kurşun", "lead", "Blei"] }),
+        text: X((w) => w("Bir balıkçı, ağ kurşunu dökmek için {m} g kütleli katı kurşunu bir pota içinde, {P} W'lık düzgün güçle ısıtıyor. Isı kaybı yoktur. Kurşunun sıcaklık-zaman grafiği şekilde verilmiştir. Aşağıdaki soruları cevaplayınız.",
+          "To cast net sinkers a fisher heats {m} g of solid lead in a crucible with a steady power of {P} W. There is no heat loss. The temperature-time graph of the lead is shown. Answer the questions.",
+          "Um Netzsenker zu gießen, erwärmt ein Fischer {m} g festes Blei in einem Tiegel mit einer gleichmäßigen Leistung von {P} W. Es gibt keinen Wärmeverlust. Das Temperatur-Zeit-Diagramm des Bleis ist abgebildet. Beantworte die Fragen.")),
+      },
+      { // k4 kalay lehim
+        vars: hv([400, 600, 500, 800, 1000], [100, 150, 120, 200, 250], [22, 25, 20, 27, 30], 232, [375, 375, 375, 375, 375], [[193, 240, 143], [190, 240, 143], [203, 250, 149], [189, 240, 143], [186, 240, 143]]),
+        figure: (v, f) => halFig(f, v, { kap: "beher", kaynak: "plaka", ad: ["kalay", "tin", "Zinn"] }),
+        text: X((w) => w("Bir elektronik atölyesinde {m} g kütleli katı kalay, bir pota içinde {P} W'lık ısıtıcı plakayla ısıtılıyor. Isı kaybı yoktur. Kalayın sıcaklık-zaman grafiği şekilde verilmiştir. Aşağıdaki soruları cevaplayınız.",
+          "In an electronics workshop {m} g of solid tin in a crucible is heated by a hot plate of {P} W. There is no heat loss. The temperature-time graph of the tin is shown. Answer the questions.",
+          "In einer Elektronikwerkstatt werden {m} g festes Zinn in einem Tiegel mit einer Heizplatte von {P} W erwärmt. Es gibt keinen Wärmeverlust. Das Temperatur-Zeit-Diagramm des Zinns ist abgebildet. Beantworte die Fragen.")),
+      },
+      { // k5 çinko
+        vars: hv([400, 500, 300, 600, 800], [200, 250, 200, 300, 400], [20, 25, 30, 20, 25], 420, [605, 605, 605, 605, 605], [[312, 224, 178], [308, 224, 178], [228, 168, 133], [312, 224, 178], [308, 224, 178]]),
+        figure: (v, f) => halFig(f, v, { kap: "tencere", kaynak: "plaka", ad: ["çinko", "zinc", "Zink"] }),
+        text: X((w) => w("Bir döküm atölyesinde {m} g kütleli katı çinko, bir kapta {P} W'lık sabit güçle ısıtılıyor. Isı kaybı yoktur. Çinkonun sıcaklık-zaman grafiği şekilde verilmiştir. Aşağıdaki soruları cevaplayınız.",
+          "In a foundry {m} g of solid zinc in a vessel is heated with a constant power of {P} W. There is no heat loss. The temperature-time graph of the zinc is shown. Answer the questions.",
+          "In einer Gießerei werden {m} g festes Zink in einem Gefäß mit einer konstanten Leistung von {P} W erwärmt. Es gibt keinen Wärmeverlust. Das Temperatur-Zeit-Diagramm des Zinks ist abgebildet. Beantworte die Fragen.")),
       },
     ],
   });
