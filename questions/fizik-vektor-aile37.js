@@ -206,7 +206,7 @@
           de1: "Gesamtverschiebung d = d<sub>1</sub> + d<sub>2</sub> → d<sub>2</sub> = d − d<sub>1</sub>. Komponenten von d: Osten {R}·cos 37° = {=0.8*R:1} m, Norden {R}·sin 37° = {=0.6*R:1} m. d<sub>1</sub> sind {A} m genau nach Osten. d<sub>2</sub>: Osten {=0.8*R:1} − {A} = {=0.8*R-A:1} m, Norden {=0.6*R:1} m." }),
       },
       { // k2 taşıma bandı üzerinde robot: yere göre hız ve bant hızı bilinir; robotun banda göre hızı
-        vars: { i: { values: [0, 1] }, al: "pick(i + 1, 37, 53)", R: "pick(i + 1, 2, 1.5)", A: "pick(i + 1, 0.7, 0.4)", c: "if(al == 37, 0.8, 0.6)", sn: "if(al == 37, 0.6, 0.8)" },
+        vars: { i: { values: [0, 1, 2, 3] }, al: "pick(i + 1, 37, 53, 37, 53)", R: "pick(i + 1, 2, 1.5, 2.5, 3)", A: "pick(i + 1, 0.7, 0.4, 1.2, 1.1)", c: "if(al == 37, 0.8, 0.6)", sn: "if(al == 37, 0.6, 0.8)" },
         answer: "sqrt((c * R - A) ^ 2 + (sn * R) ^ 2)", unit: "m/s", decimals: 1,
         distractors: ["abs(R - A)", "R + A", "sqrt(R ^ 2 + A ^ 2)", "sqrt((sn * R - A) ^ 2 + (c * R) ^ 2)"],
         figure: (v, f) => vekFig(f, {

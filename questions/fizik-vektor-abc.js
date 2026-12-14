@@ -880,7 +880,7 @@
           steps: ad(["L'nin K'ye göre", "the velocity of L relative to K", "von L relativ zu K"], "m/s"),
         },
         { // k2 açık denizde iki gemi
-          vars: { p: { values: [1, 2] }, s: { values: [3, 5] }, a: "s * " + P4(0), b: "s * " + P4(1), R: "s * " + P4(2) },
+          vars: { p: { values: [1, 2, 3, 4] }, s: { values: [2, 3, 4, 5] }, a: "s * " + P4(0), b: "s * " + P4(1), R: "s * " + P4(2) },
           unit: "km/h", answer: "R", distractors: dis, figure: (v, f) => gemiFig(f, v.a, v.b, "km/h"),
           text: X((w) => w("Açık denizde K gemisi batıya doğru {a} km/h, L gemisi kuzeye doğru {b} km/h sabit süratle ilerliyor (şekil). K gemisinin kaptanına göre L gemisinin sürati kaç km/h'dir?",
             "At sea, ship K sails west at a constant {a} km/h and ship L sails north at a constant {b} km/h (figure). What is the speed of ship L relative to the captain of ship K, in km/h?",
@@ -888,7 +888,7 @@
           steps: ad(["L'nin K'ye göre", "the speed of L relative to K", "von L relativ zu K"], "km/h"),
         },
         { // k3 yürüyen bant
-          vars: { p: { values: [1, 2, 3, 4] }, a: "pick(p, 0.9, 1.2, 0.5, 1.2)", b: "pick(p, 1.2, 0.9, 1.2, 0.5)", R: "pick(p, 1.5, 1.5, 1.3, 1.3)" },
+          vars: { p: { values: [1, 2, 3, 4, 5, 6] }, a: "pick(p, 0.9, 1.2, 0.5, 1.2, 0.6, 0.8)", b: "pick(p, 1.2, 0.9, 1.2, 0.5, 0.8, 0.6)", R: "pick(p, 1.5, 1.5, 1.3, 1.3, 1, 1)" },
           unit: "m/s", decimals: 1, answer: "R", distractors: dis, figure: (v, f) => bantFig(f, v.a, v.b, "m/s"),
           text: X((w) => w("Bir havalimanında yürüyen bant yere göre {a} m/s sürati ile ilerliyor; bandın üzerindeki bir yolcu bant boyuna dik doğrultuda, banda göre {b} m/s sürati ile yürüyor (şekil). Yolcunun yere göre sürati kaç m/s'dir?",
             "At an airport a moving walkway moves at {a} m/s relative to the ground; a passenger on it walks perpendicular to its length at {b} m/s relative to the walkway (figure). What is the passenger's speed relative to the ground, in m/s?",

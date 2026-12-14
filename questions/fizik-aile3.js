@@ -397,7 +397,7 @@
             w("v₀ = g·T/2 = 10 · {T} / 2 = {=5*T:0} m/s.", "v₀ = g·T/2 = 10 · {T} / 2 = {=5*T:0} m/s.", "v₀ = g·T/2 = 10 · {T} / 2 = {=5*T:0} m/s.")]),
         },
         { // k3 belirli yükseklikteki hız → ilk hız
-          vars: { u: { values: [10, 20, 30] }, y: { values: [15, 25, 35, 40, 60, 80] } },
+          vars: { u: { values: [5, 10, 20, 30] }, y: { values: [10, 15, 25, 30, 35, 40, 60, 80] } },
           where: "u * u + 20 * y <= 1225 and abs(sqrt(u * u + 20 * y) - round(sqrt(u * u + 20 * y))) < 0.000001",
           answer: "sqrt(u * u + 20 * y)", decimals: 0, unit: "m/s",
           distractors: ["u + sqrt(20 * y)", "sqrt(u * u + 10 * y)", "u + 2 * y", "sqrt(u * u + 40 * y)"],

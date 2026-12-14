@@ -185,7 +185,7 @@
       aile: "aile35-ardisik-aralik", unit: U("m/s²"),
       scenarios: [
         { // k1 otomobil hızlanıyor, a isteniyor
-          vars: { v0: { values: [4, 6, 8, 10] }, a: { values: [2, 4] }, t: { values: [2, 3, 4] }, x1: "v0 * t + a * t^2 / 2", x2: "v0 * t + 1.5 * a * t^2" },
+          vars: { v0: { values: [4, 6, 8, 10] }, a: { values: [1, 2, 3, 4] }, t: { values: [2, 3, 4] }, x1: "v0 * t + a * t^2 / 2", x2: "v0 * t + 1.5 * a * t^2" }, where: "x1 == round(x1)",
           answer: "a", distractors: ["(x2 - x1) / t", "x1 / t^2", "(x2 - x1) / (2 * t^2)", "2 * (x2 - x1) / t^2", "(x2 + x1) / (2 * t)"],
           figure: fig("car", (f) => FC(f, "otomobil", "car", "Auto")),
           text: X((w) => w("Düz bir yolda ilerleyen otomobil sabit ivmeyle hızlanıyor. Ölçüm başladıktan sonra art arda gelen iki {t} s'lik aralığın ilkinde {x1} m, ikincisinde {x2} m yol alıyor. Otomobilin ivmesi kaç m/s²'dir?",

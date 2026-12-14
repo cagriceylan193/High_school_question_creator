@@ -150,7 +150,7 @@
           "In einem Laborgenerator wird ein rechteckiger Rahmen mit {N} Windungen und {A} cm² Fläche mit einer Handkurbel gleichmäßig mit ω = {w} rad/s in einem homogenen Magnetfeld von B = {B} T gedreht (Abbildung). Wie groß ist die größte im Rahmen induzierte EMK, in V?")),
       },
       { // k2 rüzgâr türbini: ω aranıyor (ters soru)
-        unit: "rad/s", vars: { N: { values: [200, 400] }, B: { values: [0.5, 1] }, A: { values: [500, 1000] }, w: { values: [20, 40] }, E: "N * B * A / 10000 * w" },
+        unit: "rad/s", vars: { N: { values: [200, 400] }, B: { values: [0.5, 1] }, A: { values: [500, 1000] }, w: { values: [10, 20, 30, 40, 50] }, E: "N * B * A / 10000 * w" },
         answer: "w", distractors: ["E / (N * B * A)", "E / (B * A / 10000)", "E * N * B * A / 10000", "E / (N * B * A / 10000) / 2"], decimals: 0,
         steps: jAd("ω = ε_max / (N·B·A) = {E} / ({N} · {B} · {=A/10000:4}) = {w} rad/s.", "ω = ε_max / (N·B·A) = {E} / ({N} · {B} · {=A/10000:4}) = {w} rad/s.", "ω = ε_max / (N·B·A) = {E} / ({N} · {B} · {=A/10000:4}) = {w} rad/s."),
         figure: (v, f) => jenFig(f, { N: v.N, Bet: f.n(v.B) + " T", Aet: f.n(v.A) + " cm²", wet: "?", eEt: "ε_{max} = " + f.n(v.E) + " V", dekor: "turbin" }),
@@ -240,7 +240,7 @@
           "Beim Bohrmotor hat der rechteckige Rahmen mit {N} Windungen die Seiten a = {a} cm und b = {b} cm (Abbildung). Liegt der Rahmen parallel zum homogenen Feld B = {B} T, fließt I = {I} A. Wie groß ist der Betrag des Drehmoments auf den Rahmen, in mN·m?")),
       },
       { // k2 vantilatör motoru: I aranıyor (ters soru)
-        unit: "A", vars: { N: { values: [150, 300] }, B: { values: [0.2, 0.4] }, I: { values: [1, 2] }, a: { values: [6, 10] }, b: { values: [4, 5] }, tau: "N * B * I * a * b / 10" },
+        unit: "A", vars: { N: { values: [150, 300] }, B: { values: [0.2, 0.4] }, I: { values: [0.5, 1, 1.5, 2, 2.5] }, a: { values: [6, 10] }, b: { values: [4, 5] }, tau: "N * B * I * a * b / 10" },
         answer: "I", distractors: ["tau / (N * B * a * b)", "tau * 10 / (N * B * a)", "tau / (N * B * a * b / 10) * 2", "tau * 10 / (B * a * b)"], decimals: 1,
         steps: mAd("τ = N·B·I·a·b → I = τ / (N·B·a·b) = {=tau/1000:3} / ({N} · {B} · {=a/100:3} · {=b/100:3}) = {I} A.", "τ = N·B·I·a·b → I = τ / (N·B·a·b) = {=tau/1000:3} / ({N} · {B} · {=a/100:3} · {=b/100:3}) = {I} A.", "τ = N·B·I·a·b → I = τ / (N·B·a·b) = {=tau/1000:3} / ({N} · {B} · {=a/100:3} · {=b/100:3}) = {I} A."),
         figure: (v, f) => motorFig(f, { N: v.N, a: v.a, b: v.b, Bet: f.n(v.B) + " T", Iet: "?", aet: f.n(v.a) + " cm", bet: f.n(v.b) + " cm", dekor: "pervane", ters: true, tEt: "τ = " + f.n(v.tau) + " mN·m" }),
@@ -249,7 +249,7 @@
           "Der Rahmen eines Ventilatormotors hat {N} Windungen und die Seiten a = {a} cm und b = {b} cm (Abbildung). Liegt der Rahmen parallel zum homogenen Feld B = {B} T, wirkt auf ihn ein Drehmoment von {tau} mN·m. Welcher Strom fließt im Rahmen, in A?")),
       },
       { // k3 vinç motoru: N aranıyor (τ N·m)
-        unit: "", vars: { B: { values: [0.5, 0.8] }, I: { values: [5, 10] }, a: { values: [15, 20] }, b: { values: [8, 10] }, N: { values: [200, 400] }, tau: "N * B * I * a * b / 10000" },
+        unit: "", vars: { B: { values: [0.5, 0.8] }, I: { values: [5, 10] }, a: { values: [15, 20] }, b: { values: [8, 10] }, N: { values: [100, 200, 300, 400, 500] }, tau: "N * B * I * a * b / 10000" },
         answer: "N", distractors: ["tau * 100 / (B * I * a * b)", "tau / (B * I * a * b)", "tau * 10000 / (B * I * a)", "N / 2"], decimals: 0,
         steps: mAd("τ = N·B·I·a·b → N = τ / (B·I·a·b) = {tau} / ({B} · {I} · {=a/100:3} · {=b/100:3}) = {N} sarım.", "τ = N·B·I·a·b → N = τ / (B·I·a·b) = {tau} / ({B} · {I} · {=a/100:3} · {=b/100:3}) = {N} turns.", "τ = N·B·I·a·b → N = τ / (B·I·a·b) = {tau} / ({B} · {I} · {=a/100:3} · {=b/100:3}) = {N} Windungen."),
         figure: (v, f) => motorFig(f, { N: v.N, Net: "?", a: v.a, b: v.b, Bet: f.n(v.B) + " T", Iet: f.n(v.I) + " A", aet: f.n(v.a) + " cm", bet: f.n(v.b) + " cm", dekor: "dis", tEt: "τ = " + f.n(v.tau) + " N·m" }),

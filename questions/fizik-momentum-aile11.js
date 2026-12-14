@@ -335,7 +335,7 @@
             w("m₂v₂ = {=(m1*v1+m2*v2)/(m1+m2):1}·{=m1+m2:0} − {m1}·{v1} = {=m2*v2:0} ⇒ v₂ = {=m2*v2:0} / {m2} = {v2} m/s.", "m₂v₂ = {=(m1*v1+m2*v2)/(m1+m2):1}·{=m1+m2:0} − {m1}·{v1} = {=m2*v2:0} ⇒ v₂ = {=m2*v2:0} / {m2} = {v2} m/s.", "m₂v₂ = {=(m1*v1+m2*v2)/(m1+m2):1}·{=m1+m2:0} − {m1}·{v1} = {=m2*v2:0} ⇒ v₂ = {=m2*v2:0} / {m2} = {v2} m/s.")]),
         },
         { // k3 dik yönlü patenciler: büyüklükten ikinci patencinin hızı
-          vars: { u: { values: [40, 80, 120] }, v1: { values: [2, 3, 4] }, v2: { values: [2, 4] }, m1: "3 * u / v1", m2: "4 * u / v2" },
+          vars: { u: { values: [40, 80, 120] }, v1: { values: [2, 3, 4] }, v2: { values: [2, 4, 5, 6] }, m1: "3 * u / v1", m2: "4 * u / v2" },
           where: "abs(m1 - round(m1)) < 0.000001 and abs(m2 - round(m2)) < 0.000001 and m1 >= 30 and m1 <= 120 and m2 >= 30 and m2 <= 120",
           answer: "v2", decimals: 0, unit: "m/s",
           distractors: ["(5 * u - 3 * u) / m2", "5 * u / m2", "(5 * u + 3 * u) / m2", "sqrt(m2)"],

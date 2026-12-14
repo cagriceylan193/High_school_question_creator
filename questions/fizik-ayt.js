@@ -84,6 +84,7 @@
       },
       { // 5: kızağı dik iplerle çeken iki köpek; bileşkenin açısının tanjantı
         answer: "b / a", unit: "", decimals: 2,
+        vars: { k: { min: 1, max: 4 }, s: { values: [1, 2, 3, 4] }, a: "k * pick(s, 3, 5, 4, 12)", b: "k * pick(s, 4, 12, 3, 5)", c: "k * pick(s, 5, 13, 5, 13)" },
         distractors: ["a / b", "a / c", "b / c", "c / a", "(a + b) / c"],
         text: T(
           "Karla kaplı yatay zeminde bir kızak, birbirine dik iki iple iki köpek tarafından çekiliyor. K köpeğinin ipteki kuvveti {a} N, L köpeğininki {b} N'dir. Bileşke kuvvetin K'nin ipiyle yaptığı α açısının tanjantı (tan α) kaçtır?",
