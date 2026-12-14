@@ -190,13 +190,13 @@
     }
     // k4 iki paralel uzun tel aynı üretece paralel bağlı; M aralarında ortada
     function ikiTelFig(f, v) {
-      const W = 340, H = 220, sc = 6, yk = 40, yl = yk + 2 * v.a * sc, yb = 186, xm = 220, ym = (yk + yl) / 2;
+      const W = 340, H = 220, sc = 6, yk = 40, yl = yk + 2 * v.a * sc, yb = 186, xm = 196, ym = (yk + yl) / 2;
       const s = f.svg(W, H);
       s.add(f.devreTel([[30, yk], [60, yk]], [[30, yk]]), f.resistor(60, yk, 110, yk), f.akimTeli(110, yk, 316, yk, { et: "K", off: -14 }));
       s.add(f.devreTel([[30, yl], [60, yl]], [[30, yl]]), f.resistor(60, yl, 110, yl), f.akimTeli(110, yl, 316, yl, { et: "L", off: 14 }));
       s.add(et(f, 85, yk - 18, "R_1 = " + f.n(v.R1) + " Ω"), et(f, 85, yl + 20, "R_2 = " + f.n(v.R2) + " Ω"));
       s.add(f.devreTel([[30, yk], [30, yb], [140, yb]]), f.battery(140, yb, 200, yb), et(f, 170, yb - 22, "V = " + f.n(v.V) + " V"), f.devreTel([[200, yb], [316, yb], [316, yk]], [[316, yl]]));
-      s.add(f.dot(xm, ym, 3), et(f, xm - 10, ym, "M", { cls: "b", a: "end" }), f.dimV(262, yk, yl, "d = " + f.n(2 * v.a) + " cm", false, true));
+      s.add(f.dot(xm, ym, 3), et(f, xm - 10, ym, "M", { cls: "b", a: "end" }), f.dimV(296, yk, yl, "d = " + f.n(2 * v.a) + " cm", true, true));
       return s;
     }
     // k5 tel salıncağı: iki iletken askı telinin ucundaki yatay çubuk, sayfaya dik düzgün alanda (önden)
@@ -361,7 +361,7 @@
       const s0 = 8 * v.a, cx = 120, cy = 125, xl = cx - s0 / 2, xr = cx + s0 / 2, yt = cy - s0 / 2, yb = cy + s0 / 2, g = 26, xR = 300;
       const s = f.svg(370, 250);
       const engel = (x, y) => yakin(x, y, xl - 4, yt - 4, xr + 4, yb + 4, 9) && !yakin(x, y, xl + 10, yt + 10, xr - 10, yb - 10, 0) ||
-        yakin(x, y, cx - 40, cy - 10, cx + 40, cy + 10, 4) || yakin(x, y, xl, yb + 10, xr, yb + 34, 4) || yakin(x, y, xr, cy - g, xR, cy + g, 8);
+        yakin(x, y, cx - 40, cy - 10, cx + 40, cy + 10, 4) || yakin(x, y, xl - 8, yb + 8, xr + 8, yb + 46, 6) || yakin(x, y, xr, cy - g, xR, cy + g, 8);
       s.add(carpilar(f, 24, 236, 24, 236, 26, engel));
       s.add(f.polyline([[xr, cy - g], [xr, yt], [xl, yt], [xl, yb], [xr, yb], [xr, cy + g]]), f.rect(xl + 4, yt + 4, s0 - 8, s0 - 8, "ghost"));
       s.add(f.polyline([[xr, cy - g], [xR, cy - g]]), f.polyline([[xr, cy + g], [xR, cy + g]]), f.resistor(xR, cy - g, xR, cy + g, ""), et(f, xR + 16, cy, "R = " + f.n(v.R) + " Ω", { a: "start" }));
