@@ -60,4 +60,21 @@ S["fiz10-dalga-frekans-degisimi-zor"] = (s) => {
   return NaN;
 };
 
+// ---- 9 ısı: art arda iki denge; her dengede alınan ısı = verilen ısı (J'ye çevirip hesapla, 1 cal = 4,18 J) ----
+const dengeT = (parcalar) => { // parcalar: [ısı sığası (J/°C), ilk sıcaklık]; Σ C·(T − Ti) = 0
+  let pay = 0, payda = 0; for (const [C, T] of parcalar) { pay += C * T; payda += C; } return pay / payda;
+};
+S["fiz9-isi-ardisik-denge-zor"] = (s) => {
+  const cal = 4.18, su = (g) => g * 1 * cal;
+  switch (s.kurgu) {
+    case 1: { const T1 = dengeT([[su(s.m1), s.Ta], [s.C * cal, s.Tr]]); return dengeT([[su(s.m1) + s.C * cal, T1], [su(s.m2), s.Tm]]); }
+    case 2: { const T1 = dengeT([[s.C * cal, s.T0], [s.my * 0.5 * cal, 20]]); return dengeT([[s.C * cal, T1], [su(s.mw), 20]]); }
+    case 3: { const T1 = dengeT([[su(1000 * s.V1), s.Th], [su(1000 * s.V2), s.Tc]]); const kalan = 1000 * (s.V1 + s.V2) / 2; return dengeT([[su(kalan), T1], [su(1000 * s.A), s.Tc]]); }
+    case 4: { // eklenecek kaynar su: ısı açığı / (100 − Tw)
+      const T1 = dengeT([[su(s.mb), s.Tm], [su(s.mw), s.Tw]]); const acik = su(s.mw) * (s.Tw - T1); return acik / (cal * (100 - s.Tw)); }
+    case 5: { const T1 = s.T0 + (s.Q * cal) / su(s.m); return dengeT([[su(s.m), T1], [su(s.m2), s.Tc]]); }
+  }
+  return NaN;
+};
+
 module.exports = S;
