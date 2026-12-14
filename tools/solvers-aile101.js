@@ -134,4 +134,15 @@ S["fiz10-manyetizma-yayli-cubuk-zor"] = (s) => {
   const F = s.ky * s.dx * cm; return F / (s.N * s.I * s.L * cm) * 1000;
 };
 
+S["fiz10-elektrik-sigorta-cihaz-sayisi-orta"] = (s) => {
+  const k = s.kurgu;
+  // Cihazları birer birer ekle; toplam akım sigorta değerini aşacaksa dur (sayma yoluyla, bölme/yuvarlama yok).
+  const say = (sinir, kol, baslangic = 0) => { let n = 0, I = baslangic; while (I + kol <= sinir + 1e-9) { I += kol; n++; } return n; };
+  if (k === 1) return say(s.Is, 220 / s.R);
+  if (k === 2) return say(s.Is, 12 / s.R);
+  if (k === 3) return say(10, 220 / s.R, s.I0);
+  if (k === 4) return say(s.Is, 220 / s.R1 + 220 / s.R2);
+  const kol = s.I0 / s.n0; return say(s.Is, kol, s.I0);  // k5: mevcut n0 lambanın üstüne eklenebilenler
+};
+
 module.exports = S;

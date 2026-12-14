@@ -1344,7 +1344,39 @@
     if (o.adK) g += text(xs[0] - 10, (o.yT + yUst) / 2, o.adK, { a: "end", halo: true });
     return g;
   }
-  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi, esitKolluTerazi, asiliNesne, ustGorunus, yapi, barometre, suYolu, yayliCubuk });
+  // sigortaliHat(o): sigortalı bir hatta paralel kollar (ev/araç tesisatı şeması). Solda kaynak uçları, üst hatta sigorta (ve istenirse ampermetre),
+  //   önce o.on cihazları, sonra o.adet özdeş kol ve o.devam ise "· · ·" (kol sayısı soruluyorsa cevabı göstermez).
+  //   o: {x sol uç, y1 üst hat, y2 alt hat, kaynak (sol etiket, ör. "220 V"), sigorta (sigortanın üst etiketi), ampermetre (ana hatta ölçer etiketi),
+  //       on [{et}] hatta zaten takılı cihaz kutuları (etiket alt hattın altında), tur "R" | "lamba" | "stant" (direnç ∥ lamba), et (ilk özdeş kolun etiketi),
+  //       adet = 3, devam = true, dx kol aralığı}
+  function sigortaliHat(o) {
+    const x = o.x, y1 = o.y1, y2 = o.y2, ym = (y1 + y2) / 2, tur = o.tur || "R", dx = o.dx || (tur === "stant" ? 70 : 52);
+    let g = dot(x, y1, 3) + dot(x, y2, 3) + rect(x + 24, y1 - 7, 36, 14, "obj", 3) + line(x, y1, x + 24, y1);
+    if (o.kaynak) g += text(x - 8, ym, o.kaynak, { a: "end", halo: true });
+    if (o.sigorta) g += text(x + 42, y1 - 18, o.sigorta, { halo: true });
+    let xc = x + 60;
+    if (o.ampermetre) { g += line(xc, y1, x + 78, y1) + olcuAleti(x + 90, y1, o.ampermetre); xc = x + 102; }
+    let xb = xc + 28;
+    const kollar = [];
+    for (const c of o.on || []) { kollar.push(xb); g += line(xb, y1, xb, ym - 14) + rect(xb - 16, ym - 14, 32, 28, "obj", 4) + line(xb, ym + 14, xb, y2) + (c.et ? text(xb, y2 + 16, c.et, { halo: true }) : ""); xb += dx; }
+    for (let i = 0; i < (o.adet || 3); i++) {
+      kollar.push(xb);
+      if (tur === "lamba") g += line(xb, y1, xb, ym - 12) + ampul(xb, ym, 12) + line(xb, ym + 12, xb, y2);
+      else if (tur === "stant") {
+        const a = xb - 12, b = xb + 12;
+        g += line(xb, y1, xb, y1 + 14) + line(a, y1 + 14, b, y1 + 14) + line(xb, y2, xb, y2 - 14) + line(a, y2 - 14, b, y2 - 14);
+        g += resistor(a, y1 + 14, a, y2 - 14) + line(b, y1 + 14, b, ym - 11) + ampul(b, ym, 11) + line(b, ym + 11, b, y2 - 14);
+        g += rect(xb - 24, y1 + 6, 48, y2 - y1 - 12, "ghost", 4);
+      } else g += resistor(xb, y1, xb, y2);
+      if (i === 0 && o.et) g += tur === "stant" ? text(xb, y2 + 16, o.et, { halo: true }) : text(xb + (tur === "lamba" ? 16 : 11), ym, o.et, { a: "start", halo: true });
+      xb += dx;
+    }
+    const xNokta = kollar[kollar.length - 1] + (tur === "R" ? 30 : tur === "lamba" ? 36 : 46), xEnd = o.devam === false ? kollar[kollar.length - 1] : xNokta + 22;
+    if (o.devam !== false) g += text(xNokta, ym, "· · ·", { cls: "b" });
+    g += line(xc, y1, xEnd, y1) + line(x, y2, xEnd, y2) + kollar.map((k) => dot(k, y1, 2.5) + dot(k, y2, 2.5)).join("");
+    return g;
+  }
+  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi, esitKolluTerazi, asiliNesne, ustGorunus, yapi, barometre, suYolu, yayliCubuk, sigortaliHat });
 
   // --- Basınç sahneleri (K14 parti 13): vantuz, kapaklı kap, pistonlu silindir ---
   // vantuz(x, y, w, o): düşey yüzeye (x'te; taramalı duvar solda) yapışmış vantuz — yarım küre kap (yükseklik w), sağda sap ve halka.

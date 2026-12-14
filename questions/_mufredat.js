@@ -1168,4 +1168,6 @@ QB.curriculum({
   "fiz9-basinc-su-yukselme-kolay": 9,  // FİZ.9.3.3 sıvı basıncı günlük hayatta (basınçtan yükselme yüksekliği)
   // --- questions/fizik-manyetizma-aile101.js (iskelet) ---
   "fiz10-manyetizma-yayli-cubuk-zor": 11,  // FİZ.11.2.8 akımlı tele etkiyen kuvvet, yay dengesi (sınıf alanı 10 = TYT bankası)
+  // --- questions/fizik-elektrik-aile101.js (iskelet) ---
+  "fiz10-elektrik-sigorta-cihaz-sayisi-orta": 10,  // FİZ.10.3.6 sigorta ile hattı koruma / FİZ.10.3.3–10.3.4 Ohm yasası, paralel kollar
 });

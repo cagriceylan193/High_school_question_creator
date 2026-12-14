@@ -157,6 +157,7 @@ const ORNEK = [
   ["barometre", "Basınç", 200, 170, `f.barometre(50, 160, 110, { et: "h₁" }) + f.barometre(140, 160, 96, { L: 140, et: "h₂" })`],
   ["suYolu", "Basınç", 380, 150, `f.suYolu(80, 120, "fiskiye", { h: 90 }) + f.suYolu(150, 120, "boru", { h: 70 }) + f.suYolu(260, 130, "baraj", { h: 90, w: 90 })`],
   ["yayliCubuk", "Manyetizma", 400, 190, `f.yayliCubuk({ cx: 110, yT: 20, yc: 110, w: 150, akim: 1, adI: "I", adB: "B", adL: "L", adK: "k" }) + f.yayliCubuk({ cx: 300, yT: 20, yc: 120, w: 90, tek: true, cerceve: 60, alan: [240, 360, 100, 160], akim: -1, adB: "B" })`],
+  ["sigortaliHat", "Elektrik", 420, 300, `f.sigortaliHat({ x: 60, y1: 30, y2: 120, kaynak: "220 V", sigorta: "16 A", et: "R" }) + f.sigortaliHat({ x: 60, y1: 170, y2: 270, kaynak: "12 V", sigorta: "10 A", ampermetre: "A", on: [{ et: "I₀" }], tur: "stant", et: "stant", adet: 2 })`],
   ["kapSivi", "Kaldırma", 340, 150, `f.kapSivi(10, 20, 100, 120, 80, { kind: "beher" }) + f.kapSivi(120, 20, 100, 120, 60, { kind: "akvaryum", cls: "liq2", cls2: "liq", lh2: 30 }) + f.kapSivi(230, 20, 100, 120, 90, { kind: "kova" })`],
   ["cisimSekli", "Kaldırma", 340, 60, `["blok", "kure", "tahta", "buz", "tas", "silindir", "mantar"].map((k, i) => f.cisimSekli(25 + i * 48, 30, 36, 36, k)).join("")`],
   ["dinamometre", "Kaldırma", 100, 110, `f.dinamometre(50, 10, "12 N")`],
