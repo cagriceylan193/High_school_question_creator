@@ -761,7 +761,7 @@
           vars: { m1: { values: [6000, 8000] }, m2: { values: [4000, 6000] }, m3: { values: [3000, 4000] }, f1: { values: [800, 1000, 1200] }, f2: { values: [400, 600, 800] }, f3: { values: [200, 400] }, F: { values: [4000, 5000, 6000, 7000, 8000] }, M: "m1 + m2 + m3", a: "(F - f1 - f2 - f3) / M", T: "(m2 + m3) * a + f2 + f3" },
           where: ["a >= 0.1", "abs(T - round(T)) < 0.000001"],
           unit: "N", decimals: 0, answer: "T", distractors: ["(m2 + m3) * a", "(m2 + m3) * F / M", "F - f1", "(m2 + m3) * a + f2"],
-          figure: (v, f) => tren(f, { tur: "cart", et: [f.t({ tr: "kamyon", en: "truck", de: "Lkw" }), f.t({ tr: "römork 1", en: "trailer 1", de: "Anhänger 1" }), f.t({ tr: "römork 2", en: "trailer 2", de: "Anhänger 2" })], F: "F = " + v.F + " N", soru: 1 }),
+          figure: (v, f) => tren(f, { tur: "cart", et: [f.t({ tr: "kamyon", en: "truck", de: "Lkw" }), f.t({ tr: "römork 1", en: "trailer 1", de: "Hänger 1" }), f.t({ tr: "römork 2", en: "trailer 2", de: "Hänger 2" })], F: "F = " + v.F + " N", soru: 1 }),
           steps: X((w) => [
             w("Net kuvvet: F − (f₁ + f₂ + f₃) = {F} − {=f1+f2+f3} = {=F-f1-f2-f3} N; a = {=F-f1-f2-f3} / {M} = {a:3} m/s².", "Net force: F − (f₁ + f₂ + f₃) = {F} − {=f1+f2+f3} = {=F-f1-f2-f3} N; a = {=F-f1-f2-f3} / {M} = {a:3} m/s².", "Nettokraft: F − (f₁ + f₂ + f₃) = {F} − {=f1+f2+f3} = {=F-f1-f2-f3} N; a = {=F-f1-f2-f3} / {M} = {a:3} m/s²."),
             w("İki römorka: T − (f₂ + f₃) = (m₂ + m₃)·a ⇒ T = ({m2} + {m3}) · {a:3} + {=f2+f3} = {T:0} N.", "For the two trailers: T − (f₂ + f₃) = (m₂ + m₃)·a ⇒ T = ({m2} + {m3}) · {a:3} + {=f2+f3} = {T:0} N.", "Für die beiden Anhänger: T − (f₂ + f₃) = (m₂ + m₃)·a ⇒ T = ({m2} + {m3}) · {a:3} + {=f2+f3} = {T:0} N."),
@@ -774,7 +774,7 @@
           vars: { m1: { values: [2000, 3000, 4000] }, m2: { values: [1000, 2000] }, m3: { values: [1000, 2000] }, Tm: { values: [1000, 1500, 2000, 3000] }, M: "m1 + m2 + m3", F: "Tm * M / (m2 + m3)", a: "Tm / (m2 + m3)" },
           where: ["abs(F - round(F)) < 0.000001", "a <= 3"],
           unit: "N", decimals: 0, answer: "F", distractors: ["Tm", "Tm * M / m3", "Tm * m1 / (m2 + m3)", "Tm * (m2 + m3) / M"],
-          figure: (v, f) => tren(f, { tur: "cart", et: [f.t({ tr: "traktör", en: "tractor", de: "Traktor" }), f.t({ tr: "römork 1", en: "trailer 1", de: "Anhänger 1" }), f.t({ tr: "römork 2", en: "trailer 2", de: "Anhänger 2" })], F: "F = ?", soru: 1 }),
+          figure: (v, f) => tren(f, { tur: "cart", et: [f.t({ tr: "traktör", en: "tractor", de: "Traktor" }), f.t({ tr: "römork 1", en: "trailer 1", de: "Hänger 1" }), f.t({ tr: "römork 2", en: "trailer 2", de: "Hänger 2" })], F: "F = ?", soru: 1 }),
           steps: X((w) => [
             w("Traktör ile 1. römork arasındaki halat arkadaki iki römorku çeker: T<sub>maks</sub> = (m₂ + m₃)·a ⇒ a = {Tm} / ({m2} + {m3}) = {a:2} m/s².", "The rope between the tractor and trailer 1 pulls the two trailers behind it: T<sub>max</sub> = (m₂ + m₃)·a ⇒ a = {Tm} / ({m2} + {m3}) = {a:2} m/s².", "Das Seil zwischen Traktor und Anhänger 1 zieht die zwei Anhänger dahinter: T<sub>max</sub> = (m₂ + m₃)·a ⇒ a = {Tm} / ({m2} + {m3}) = {a:2} m/s²."),
             w("Tüm takım için F = (m₁ + m₂ + m₃)·a = {M} · {a:2} = {F:0} N.", "For the whole train F = (m₁ + m₂ + m₃)·a = {M} · {a:2} = {F:0} N.", "Für den ganzen Zug gilt F = (m₁ + m₂ + m₃)·a = {M} · {a:2} = {F:0} N."),
@@ -867,7 +867,7 @@
         { // k4 otomobil + karavan + tekne römorku, kg / N (düz yol, sürtünme ihmal)
           vars: mk([1000, 1200, 1500], [800, 1000, 1200], [800, 1000], [1800, 2400, 3000, 3600, 4800]), where: wh,
           parts: [{}, { unit: "N" }, { unit: "N" }, {}, {}],
-          figure: (v, f) => zin(f, { draw: cisim("cart"), et: [f.t({ tr: "otomobil", en: "car", de: "Auto" }), f.t({ tr: "karavan", en: "caravan", de: "Wohnwagen" }), f.t({ tr: "tekne", en: "boat", de: "Boot" })], F: "F = " + v.F + " N", zemin: "plain" }),
+          figure: (v, f) => zin(f, { draw: cisim("cart"), et: [f.t({ tr: "otomobil", en: "car", de: "Auto" }), f.t({ tr: "karavan", en: "caravan", de: "Caravan" }), f.t({ tr: "tekne", en: "boat", de: "Boot" })], F: "F = " + v.F + " N", zemin: "plain" }),
           text: X((w) => w("Düz ve yatay bir yolda kütlesi m₁ = {m1} kg olan bir otomobil, arkasına çeki demiriyle bağlı kütlesi m₂ = {m2} kg olan bir karavanı ve onun arkasındaki m₃ = {m3} kg kütleli tekne römorkunu çekiyor (şekil). Otomobilin tekerleklerinin yola uyguladığı ileri doğru kuvvet F = {F} N'dur. Yol ve hava direnci toplam olarak ihmal edilecektir.",
             "On a straight level road a car of mass m₁ = {m1} kg tows a caravan of mass m₂ = {m2} kg through a tow bar, and behind it a boat trailer of mass m₃ = {m3} kg (figure). The forward force of the car's wheels on the road is F = {F} N. Road and air resistance are neglected altogether.",
             "Auf einer geraden ebenen Straße zieht ein Pkw der Masse m₁ = {m1} kg über eine Zugstange einen Wohnwagen der Masse m₂ = {m2} kg und dahinter einen Bootsanhänger der Masse m₃ = {m3} kg (Abbildung). Die Vortriebskraft der Pkw-Räder auf die Straße beträgt F = {F} N. Straßen- und Luftwiderstand werden insgesamt vernachlässigt.")),
