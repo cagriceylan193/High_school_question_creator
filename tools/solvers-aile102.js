@@ -56,4 +56,16 @@ S["fiz10-kaldirma-sivi-is-zor"] = (s) => {
   return kok((m) => isTopla(s.h, () => m * g - rs * (s.V / 1000) * g) - s.W, 0, 2000);
 };
 
+// ---- 10 basınç orta: taban sensörü. Sıvı yüksekliği basınçtan bulunur (P = ρ·g·h), kütle = ρ·A·h.
+S["fiz10-basinc-sensor-kutle-orta"] = (s) => {
+  const k = s.kurgu, g = 10;
+  if (k === 1) { const rho = 1030, h = s.P / (rho * g); return rho * s.a * s.b * h / 1000; }
+  if (k === 2) { const hs = s.ms / (1000 * s.A), Psu = 1000 * g * hs, hy = (s.P - Psu) / (800 * g); return 800 * s.A * hy; }
+  if (k === 3) { // yüzen tekne m kg suyun m/1000 m³'ünü yerinden eder; seviye artışı → basınç artışı
+    return kok((m) => 1000 * g * ((m / 1000) / s.A) - (s.P2 - s.P1), 0, 100);
+  }
+  if (k === 4) { const h = (s.m * 1000) / (1000 * s.A); return 1000 * g * h / 1000; }
+  const h = s.P / (750 * g); return s.A * h * 1000; // k5 litre
+};
+
 module.exports = S;
