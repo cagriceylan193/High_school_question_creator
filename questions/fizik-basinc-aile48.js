@@ -161,9 +161,9 @@
         },
         { // k5 haliçte denizaltı: üstte tatlı su tabakası, altta deniz suyu; K gövde üstünde, L alttaki kaçış kapağında
           vars: { p: { values: [1, 2, 3, 4] }, h1: pk(5, 4, 6, 3), D: pk(20, 25, 30, 15), H: pk(8, 10, 9, 7), a: pk(0.5, 0.6, 0.4, 0.8), PK: "1000 * 10 * h1 + 1030 * 10 * (D - h1)", PL: "PK + 1030 * 10 * H", Am: "a", ...ortak },
-          figure: kFig((f) => f.rect(20, 55, 195, 95, "liq") + f.rect(20, 30, 195, 25, "liq2") + f.line(52, 55, 215, 55, "dash") + f.su(20, 215, 30) + f.ground(20, 215, 150) +
+          figure: kFig((f) => f.rect(20, 55, 195, 95, "liq") + f.rect(20, 30, 195, 25, "liq2") + f.line(62, 55, 215, 55, "dash") + f.su(20, 215, 30) + f.ground(20, 215, 150) +
             f.rect(70, 90, 110, 30, "obj", 14) + f.rect(110, 78, 22, 12, "obj") + f.rect(112, 117, 26, 6, "obj") + nokta(f, 150, 90, "K", 150, 80) + nokta(f, 125, 120, "L", 148, 131) +
-            f.dimV(200, 30, 55, "h_1") + f.dimV(32, 30, 90, "D") + f.dimV(195, 90, 120, "H") + sivi(f, 100, 44, "tatlı su", "fresh water", "Süßwasser"),
+            f.dimV(200, 30, 55, "h_1", true) + f.dimV(32, 30, 90, "D") + f.dimV(195, 90, 120, "H") + sivi(f, 100, 44, "tatlı su", "fresh water", "Süßwasser"),
           (f) => ["h_1 = " + f.$("h1") + " m", "D = " + f.$("D") + " m", "H = " + f.$("H") + " m", "A = " + f.$("a") + " m²"]),
           text: X((w) => w("Bir haliçte deniz suyunun (1030 kg/m³) üstünde h₁ = {h1} m kalınlığında tatlı su (1000 kg/m³) tabakası vardır. Bir denizaltının üst yüzündeki K noktası su yüzeyinden D = {D} m derindedir; gövdenin yüksekliği H = {H} m'dir ve L noktası alt yüzdeki alanı A = {a} m² olan yatay kaçış kapağındadır. " + son.tr,
             "In an estuary a layer of fresh water (1000 kg/m³) h₁ = {h1} m thick lies on sea water (1030 kg/m³). Point K on the top of a submarine is D = {D} m below the water surface; the hull is H = {H} m high, and point L is on the horizontal escape hatch of area A = {a} m² on the underside. " + son.en,
