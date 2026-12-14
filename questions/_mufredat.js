@@ -1252,4 +1252,5 @@ QB.curriculum({
   "yazili-madde-karisim-bilesen-kutlesi-iki-adim": 0,  // hacim ölçümü + iki bileşenli karışımda bileşen kütlesi (açık uçlu): Maarif fizik programında yok (TYT)
   // --- questions/fizik-vektor-aile48.js (iskelet) ---
   "yazili-vektor-ayni-dogrultu-gidis-donus-hizlar": 9,  // FİZ.9.2.3 aynı doğrultudaki vektörler: gidiş–dönüş sürelerinden cismin ve ortamın hızı (açık uçlu)
+  "yazili-vektor-hiz-degisimi-bilesen-ortalama-ivme": 9,  // FİZ.9.2.4 vektörlerin bileşenleri: hız değişimi vektörü bileşenlerle + ortalama ivme (açık uçlu)
 });

@@ -154,7 +154,7 @@ S["yazili-madde-karisim-bilesen-kutlesi-iki-adim"] = { parts: (() => {
   return { 0: (s) => coz(s).V, 1: (s) => coz(s).mA, 2: (s) => coz(s).VB };
 })() };
 
-// ---- yazili-vektor-ayni-dogrultu-gidis-donus-hizlar: ortam ve cisim hızı (v, u) çiftleri ızgarada taranır; iki sürenin ikisini de veren çift aranır (ince ızgara + ikiye bölme) ----
+// ---- yazili-vektor-ayni-dogrultu-gidis-donus-hizlar: ortamın hızı u ikiye bölmeyle aranır; v gidiş süresinden, u dönüş süresini tutturacak biçimde ----
 S["yazili-vektor-ayni-dogrultu-gidis-donus-hizlar"] = { parts: (() => {
   const coz = (s) => {
     const { d, t1, t2 } = s;
@@ -166,6 +166,20 @@ S["yazili-vektor-ayni-dogrultu-gidis-donus-hizlar"] = { parts: (() => {
     return { vg: d / t1, v: vIcin(u), u };
   };
   return { 0: (s) => coz(s).vg, 1: (s) => coz(s).v, 2: (s) => coz(s).u };
+})() };
+
+// ---- yazili-vektor-hiz-degisimi-bilesen-ortalama-ivme: yönler açıyla (derece, +x'ten saat tersine; 37° = atan2(3,4)) tanımlanır, vektörler döndürülerek bileşenlere ayrılır ----
+S["yazili-vektor-hiz-degisimi-bilesen-ortalama-ivme"] = { parts: (() => {
+  const A37 = Math.atan2(3, 4) * 180 / Math.PI, A53 = 90 - A37;
+  // [v₁ yönü, v₂ yönü] derece
+  const YON = { 1: [0, A53], 2: [180, A37], 3: [A37, -A37], 4: [180 + A53, 180 - A37], 5: [270, 90 + A37] };
+  const coz = (s) => {
+    const [t1, t2] = YON[s.kurgu].map((d) => d * Math.PI / 180);
+    const dx = s.v2 * Math.cos(t2) - s.v1 * Math.cos(t1), dy = s.v2 * Math.sin(t2) - s.v1 * Math.sin(t1);
+    const dv = Math.hypot(dx, dy);
+    return { dx: Math.abs(dx), dv, a: dv / s.dt };
+  };
+  return { 0: (s) => coz(s).dx, 1: (s) => coz(s).dv, 2: (s) => coz(s).a };
 })() };
 
 module.exports = S;
