@@ -33,11 +33,10 @@
   };
   // Göl kesiti + teknedeki kablodan sarkıtılmış basınç sensörü (derinlik ölçer)
   const golSensor = (f, s, o) => {
-    const x1 = 10, x2 = 250, ys = o.ys || 70, yb = 186, cx = 120, yd = o.yd;
-    if (o.dag) s.add(f.path(`M${x1} ${ys} L60 18 L100 46 L150 8 L210 ${ys}`, "ghost"));
+    const x1 = 10, x2 = 186, ys = o.ys || 70, yb = 186, cx = 96, yd = o.yd;
     s.add(f.rect(x1, ys, x2 - x1, yb - ys, "liq"), f.line(x1, ys, x2, ys, "liq-edge"), f.ground(x1, x2, yb));
     s.add(f.tekne(cx, ys, "", 70), f.line(cx, ys - 6, cx, yd - 8), f.rect(cx - 5, yd - 8, 10, 16, "obj", 3));
-    s.add(f.polyline([[cx + 30, ys - 8], [260, ys - 8], [260, 130]], "thin"));
+    s.add(f.polyline([[cx + 36, ys - 8], [262, ys - 8], [262, 130]], "thin"));
     ekran(f, s, o.ekran, 196, 130);
   };
 
@@ -139,6 +138,101 @@
     ],
   });
 
+
+  // ---------- fiz10-basinc-seviye-gostergesi-orta (10 | basinc | orta) ----------
+  // Göstergeler basıncı ölçer, seviyeyi/derinliği suya (1000 kg/m³) göre hesaplar: h_g = P/(1000·g). g = 10 m/s².
+  QB.add({
+    id: "fiz10-basinc-seviye-gostergesi-orta", subject: "fizik", topic: "basinc", grade: 10, level: 2,
+    aile: "aile102",
+    unit: "m", decimals: 1,
+    scenarios: [
+      { // k1 tuzlu gölde suya ayarlı derinlik ölçer → gerçek derinlik
+        vars: { d: { values: [1.2, 1.25] }, hg: { values: [6, 12, 18] } },
+        answer: "hg / d",
+        distractors: ["hg * d", "hg", "hg / (d * d)", "hg * d * d"],
+        figure: (v, f) => {
+          const s = f.svg(340, 200);
+          golSensor(f, s, { yd: 70 + 6 * v.hg / v.d, ekran: [FC(f, "ölçer: ", "gauge: ", "Anzeige: ") + f.n(v.hg) + " m"] });
+          notlar(f, s, [FC(f, "tuzlu göl", "salt lake", "Salzsee"), "d = " + f.n(v.d) + " g/cm³"]);
+          return s;
+        },
+        text: X((w) => w("Bir derinlik ölçer, sensörüne etkiyen suyun basıncını (açık hava basıncını saymadan) ölçüyor ve derinliği tatlı su (1 g/cm³) için hesaplayarak gösteriyor. Ölçerin sensörü, özkütlesi {d} g/cm³ olan çok tuzlu bir gölde bir tekneden suya sarkıtılıyor ve ölçer {hg} m gösteriyor. Sensörün gerçek derinliği kaç m'dir? (g = 10 m/s²)",
+          "A depth gauge measures the water pressure on its sensor (not counting air pressure) and shows the depth calculated for fresh water (1 g/cm³). Its sensor is lowered from a boat into a very salty lake of density {d} g/cm³, and the gauge shows {hg} m. What is the true depth of the sensor, in m? (g = 10 m/s²)",
+          "Ein Tiefenmesser misst den Wasserdruck auf seinen Sensor (ohne Luftdruck) und zeigt die für Süßwasser (1 g/cm³) berechnete Tiefe an. Sein Sensor wird von einem Boot in einen sehr salzigen See der Dichte {d} g/cm³ hinabgelassen, und das Gerät zeigt {hg} m an. Wie tief ist der Sensor wirklich, in m? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Ölçülen basınç: P = 1000·10·{hg} = {=10000*hg} Pa (ölçer bu basıncı su için {hg} m'ye çevirmiş).", "Measured pressure: P = 1000·10·{hg} = {=10000*hg} Pa (the gauge converted it to {hg} m for water).", "Gemessener Druck: P = 1000·10·{hg} = {=10000*hg} Pa (das Gerät rechnete ihn für Wasser in {hg} m um)."),
+          w("Tuzlu suda h = P/(d·g) = {=10000*hg}/({=1000*d}·10) = {=hg/d:1} m.", "In the salt water h = P/(ρ·g) = {=10000*hg}/({=1000*d}·10) = {=hg/d:1} m.", "Im Salzwasser h = P/(ρ·g) = {=10000*hg}/({=1000*d}·10) = {=hg/d:1} m.")]),
+      },
+      { // k2 cetvel ile gerçek seviye bilinir → sıvının özkütlesi
+        vars: { H: { values: [80, 120, 150] }, d: { values: [0.7, 0.8, 0.9] }, hg: "d * H" },
+        answer: "hg / H", unit: "g/cm³", decimals: 2,
+        distractors: ["H / hg", "1 - hg / H", "hg * hg / (H * H)", "(H + hg) / (2 * H)"],
+        figure: (v, f) => {
+          const s = f.svg(340, 200), k = 0.9, o = depo(f, s, { w: 150, lh: k * v.H, cls: "liq2", ekran: [FC(f, "gösterge: ", "gauge: ", "Anzeige: ") + f.n(v.hg) + " cm"] });
+          s.add(f.dimV(o.x + o.w - 18, o.ys, o.yb, ""));
+          notlar(f, s, [FC(f, "cetvel: ", "dipstick: ", "Peilstab: ") + f.n(v.H) + " cm"]);
+          return s;
+        },
+        text: X((w) => w("Bir deponun seviye göstergesi, tabandaki sensörün ölçtüğü sıvı basıncını seviyeye çevirirken sıvıyı su (1 g/cm³) kabul ediyor. Depoya bilinmeyen bir sıvı dolduruluyor. Sıvının yüksekliği bir cetvelle {H} cm ölçülürken gösterge {hg} cm gösteriyor. Sıvının özkütlesi kaç g/cm³'tür?",
+          "The level gauge of a tank converts the liquid pressure measured by the bottom sensor into a level, assuming the liquid is water (1 g/cm³). The tank is filled with an unknown liquid. Its height is measured with a dipstick as {H} cm, while the gauge shows {hg} cm. What is the density of the liquid, in g/cm³?",
+          "Die Füllstandsanzeige eines Tanks rechnet den vom Bodensensor gemessenen Flüssigkeitsdruck in einen Füllstand um und nimmt dabei Wasser (1 g/cm³) an. Der Tank wird mit einer unbekannten Flüssigkeit gefüllt. Mit einem Peilstab misst man {H} cm Höhe, die Anzeige zeigt {hg} cm. Welche Dichte hat die Flüssigkeit, in g/cm³?")),
+        steps: X((w) => [
+          w("Sensörün ölçtüğü basınç, {hg} cm su sütununun basıncına eşittir: P = 1·g·{hg} (g/cm³ ve cm ile).", "The pressure the sensor measures equals that of a {hg} cm water column: P = 1·g·{hg} (in g/cm³ and cm).", "Der gemessene Druck ist der einer {hg} cm hohen Wassersäule: P = 1·g·{hg} (in g/cm³ und cm)."),
+          w("Aynı basıncı {H} cm sıvı oluşturur: d·g·{H} = 1·g·{hg} → d = {hg}/{H} = {=hg/H:2} g/cm³.", "The same pressure is made by {H} cm of the liquid: ρ·g·{H} = 1·g·{hg} → ρ = {hg}/{H} = {=hg/H:2} g/cm³.", "Denselben Druck erzeugen {H} cm der Flüssigkeit: ρ·g·{H} = 1·g·{hg} → ρ = {hg}/{H} = {=hg/H:2} g/cm³.")]),
+      },
+      { // k3 su + yağ katmanı: toplam yükseklik ve gösterge → yağ kalınlığı
+        vars: { H: { values: [100, 120] }, hy: { values: [20, 30, 40] }, hg: "H - 0.2 * hy" },
+        answer: "hy", unit: "cm", decimals: 0,
+        distractors: ["H - hg", "(H - hg) / 0.8", "10 * (H - hg)", "2 * (H - hg)"],
+        figure: (v, f) => {
+          const s = f.svg(340, 200), k = 1.1, o = depo(f, s, { w: 150, lh: k * (v.H - v.hy), lh2: k * v.hy, cls: "liq", cls2: "liq2", sivi: SU(f), sivi2: FC(f, "yağ", "oil", "Öl"), ekran: [FC(f, "gösterge: ", "gauge: ", "Anzeige: ") + f.n(v.hg) + " cm"] });
+          s.add(f.dimV(o.x + o.w - 18, o.ys, o.yb, ""));
+          notlar(f, s, [FC(f, "toplam: ", "total: ", "gesamt: ") + f.n(v.H) + " cm", FC(f, "yağ: 0,8 g/cm³", "oil: 0.8 g/cm³", "Öl: 0,8 g/cm³")]);
+          return s;
+        },
+        text: X((w) => w("Bir depoda su ve suyun üstünde, suyla karışmayan, özkütlesi 0,8 g/cm³ olan yağ vardır. Sıvıların toplam yüksekliği {H} cm'dir. Deponun seviye göstergesi tabandaki basıncı ölçüp seviyeyi depoda yalnız su (1 g/cm³) varmış gibi hesaplıyor ve {hg} cm gösteriyor. Yağ katmanının kalınlığı kaç cm'dir?",
+          "A tank contains water with an oil of density 0.8 g/cm³ on top that does not mix with water. The total height of the liquids is {H} cm. The tank's level gauge measures the pressure at the bottom, calculates the level as if the tank held only water (1 g/cm³), and shows {hg} cm. How thick is the oil layer, in cm?",
+          "Ein Tank enthält Wasser und darüber ein mit Wasser nicht mischbares Öl der Dichte 0,8 g/cm³. Die Gesamthöhe der Flüssigkeiten beträgt {H} cm. Die Füllstandsanzeige misst den Druck am Boden, rechnet den Füllstand so, als wäre nur Wasser (1 g/cm³) im Tank, und zeigt {hg} cm. Wie dick ist die Ölschicht, in cm?")),
+        steps: X((w) => [
+          w("Yağ kalınlığı x olsun. Tabandaki basınç su sütunu cinsinden: 1·({H} − x) + 0,8·x = {hg}.", "Let the oil thickness be x. The bottom pressure in terms of a water column: 1·({H} − x) + 0.8·x = {hg}.", "Die Öldicke sei x. Bodendruck als Wassersäule: 1·({H} − x) + 0,8·x = {hg}."),
+          w("{H} − 0,2·x = {hg} → 0,2·x = {=H-hg:0} → x = {hy} cm.", "{H} − 0.2·x = {hg} → 0.2·x = {=H-hg:0} → x = {hy} cm.", "{H} − 0,2·x = {hg} → 0,2·x = {=H-hg:0} → x = {hy} cm.")]),
+      },
+      { // k4 deniz kıyısına göre ayarlı dalış bilgisayarı dağ gölünde → gerçek derinlik
+        vars: { P0: { values: [70, 80, 85] }, hg: { values: [6, 10, 14] } },
+        answer: "hg + (100 - P0) / 10",
+        distractors: ["hg - (100 - P0) / 10", "hg", "hg * 100 / P0", "hg + (100 - P0)"],
+        figure: (v, f) => {
+          const s = f.svg(340, 200);
+          golSensor(f, s, { yd: 70 + 6 * (v.hg + (100 - v.P0) / 10), ekran: [FC(f, "bilgisayar: ", "computer: ", "Computer: ") + f.n(v.hg) + " m"] });
+          notlar(f, s, [FC(f, "dağ gölü (tatlı su)", "mountain lake (fresh water)", "Bergsee (Süßwasser)"), "P₀ = " + f.n(v.P0) + " kPa"]);
+          return s;
+        },
+        text: X((w) => w("Bir dalış bilgisayarı, sensörüne etkiyen toplam (mutlak) basıncı ölçüyor; bundan deniz kıyısındaki açık hava basıncı olan 100 kPa'ı çıkarıp kalan basınçtan derinliği su (1000 kg/m³) için hesaplıyor. Bu bilgisayar, açık hava basıncının {P0} kPa olduğu yüksek bir dağ gölünde (tatlı su) kullanılıyor ve {hg} m gösteriyor. Dalgıcın gerçek derinliği kaç m'dir? (g = 10 m/s²)",
+          "A dive computer measures the total (absolute) pressure on its sensor; it subtracts 100 kPa, the air pressure at the seaside, and calculates the depth from the rest for water (1000 kg/m³). The computer is used in a high mountain lake (fresh water) where the air pressure is {P0} kPa, and it shows {hg} m. What is the diver's true depth, in m? (g = 10 m/s²)",
+          "Ein Tauchcomputer misst den gesamten (absoluten) Druck auf seinen Sensor; er zieht 100 kPa, den Luftdruck an der Küste, ab und berechnet aus dem Rest die Tiefe für Wasser (1000 kg/m³). Der Computer wird in einem hoch gelegenen Bergsee (Süßwasser) mit dem Luftdruck {P0} kPa benutzt und zeigt {hg} m. Wie tief ist der Taucher wirklich, in m? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Ölçülen toplam basınç: P = 100 + 1000·10·{hg}/1000 = {=100+10*hg} kPa.", "Measured total pressure: P = 100 + 1000·10·{hg}/1000 = {=100+10*hg} kPa.", "Gemessener Gesamtdruck: P = 100 + 1000·10·{hg}/1000 = {=100+10*hg} kPa."),
+          w("Gölde suyun oluşturduğu basınç {=100+10*hg} − {P0} = {=100+10*hg-P0} kPa → h = {=100+10*hg-P0}/10 = {=hg+(100-P0)/10:1} m.", "In the lake the water's pressure is {=100+10*hg} − {P0} = {=100+10*hg-P0} kPa → h = {=100+10*hg-P0}/10 = {=hg+(100-P0)/10:1} m.", "Im See ist der Wasserdruck {=100+10*hg} − {P0} = {=100+10*hg-P0} kPa → h = {=100+10*hg-P0}/10 = {=hg+(100-P0)/10:1} m.")]),
+      },
+      { // k5 zeytinyağı tankı: suya ayarlı gösterge okuması → yağın kütlesi
+        vars: { hg: { values: [0.8, 1.2, 1.6] }, A: { values: [2, 3] } },
+        answer: "1000 * hg * A", unit: "kg", decimals: 0,
+        distractors: ["900 * hg * A", "1000 * hg * A / 0.9", "810 * hg * A", "100 * hg * A"],
+        figure: (v, f) => {
+          const s = f.svg(340, 200);
+          depo(f, s, { w: 40 * v.A + 60, lh: 75 * v.hg / 0.9, kapak: true, cls: "liq2", sivi: FC(f, "zeytinyağı", "olive oil", "Olivenöl"), ekran: [FC(f, "gösterge: ", "gauge: ", "Anzeige: ") + f.n(v.hg) + " m"] });
+          notlar(f, s, ["A = " + f.n(v.A) + " m²", "d = 0,9 g/cm³"]);
+          return s;
+        },
+        text: X((w) => w("Bir zeytinyağı fabrikasındaki dik kenarlı tankın taban alanı {A} m²'dir. Tankın seviye göstergesi tabandaki basıncı ölçüp seviyeyi sıvı su (1000 kg/m³) imiş gibi hesaplıyor. Tank, özkütlesi 0,9 g/cm³ olan zeytinyağıyla doluyken gösterge {hg} m gösteriyor. Tanktaki zeytinyağının kütlesi kaç kg'dır? (g = 10 m/s²)",
+          "An upright-walled tank in an olive oil factory has a base area of {A} m². Its level gauge measures the pressure at the bottom and calculates the level as if the liquid were water (1000 kg/m³). When the tank holds olive oil of density 0.9 g/cm³, the gauge shows {hg} m. What is the mass of the olive oil in the tank, in kg? (g = 10 m/s²)",
+          "Ein Tank mit senkrechten Wänden in einer Olivenölfabrik hat die Grundfläche {A} m². Seine Füllstandsanzeige misst den Druck am Boden und rechnet den Füllstand so, als wäre die Flüssigkeit Wasser (1000 kg/m³). Mit Olivenöl der Dichte 0,9 g/cm³ zeigt sie {hg} m an. Welche Masse hat das Olivenöl im Tank, in kg? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Ölçülen basınç P = 1000·10·{hg} = {=10000*hg} Pa. Dik kenarlı tankta yağın ağırlığı G = P·A = {=10000*hg}·{A} = {=10000*hg*A} N.", "Measured pressure P = 1000·10·{hg} = {=10000*hg} Pa. In an upright-walled tank the oil's weight is G = P·A = {=10000*hg}·{A} = {=10000*hg*A} N.", "Gemessener Druck P = 1000·10·{hg} = {=10000*hg} Pa. Bei senkrechten Wänden ist das Gewicht des Öls G = P·A = {=10000*hg}·{A} = {=10000*hg*A} N."),
+          w("m = G/g = {=1000*hg*A} kg. (Yağın gerçek yüksekliği {hg}/0,9 = {=hg/0.9:2} m'dir ama kütle için gerekmez.)", "m = G/g = {=1000*hg*A} kg. (The true oil height is {hg}/0.9 = {=hg/0.9:2} m, but it is not needed for the mass.)", "m = G/g = {=1000*hg*A} kg. (Die wahre Ölhöhe ist {hg}/0,9 = {=hg/0.9:2} m, wird für die Masse aber nicht gebraucht.)")]),
+      },
+    ],
+  });
 
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

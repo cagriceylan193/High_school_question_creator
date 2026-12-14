@@ -1218,4 +1218,5 @@ QB.curriculum({
   "fiz10-kaldirma-sivi-is-zor": 10,  // FİZ.10.2.2 iş (sıvı içinde kaldırma kuvvetiyle taşıma)
   // --- questions/fizik-basinc-aile102.js (iskelet) ---
   "fiz10-basinc-sensor-kutle-orta": 9,  // FİZ.9.3.2 durgun sıvı basıncı (dik kapta taban kuvveti = sıvının ağırlığı)
+  "fiz10-basinc-seviye-gostergesi-orta": 9,  // FİZ.9.3.2 durgun sıvı basıncı (basınçtan seviye/derinlik)
 });

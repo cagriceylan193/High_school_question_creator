@@ -68,4 +68,14 @@ S["fiz10-basinc-sensor-kutle-orta"] = (s) => {
   const h = s.P / (750 * g); return s.A * h * 1000; // k5 litre
 };
 
+// ---- 10 basınç orta: suya ayarlı gösterge. Gösterge okumasından ölçülen basınç geri bulunur, gerçek durum bu basınçla çözülür.
+S["fiz10-basinc-seviye-gostergesi-orta"] = (s) => {
+  const k = s.kurgu, g = 10, rsu = 1000;
+  if (k === 1) { const P = rsu * g * s.hg; return P / (s.d * 1000 * g); }
+  if (k === 2) { const P = rsu * g * s.hg / 100; return P / (g * s.H / 100) / 1000; }
+  if (k === 3) { const P = rsu * g * s.hg / 100; return kok((x) => rsu * g * (s.H - x) / 100 + 800 * g * x / 100 - P, 0, s.H); }
+  if (k === 4) { const Pmutlak = 100000 + rsu * g * s.hg; return kok((h) => s.P0 * 1000 + rsu * g * h - Pmutlak, 0, 100); }
+  const P = rsu * g * s.hg; return P * s.A / g; // k5
+};
+
 module.exports = S;
