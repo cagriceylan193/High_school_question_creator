@@ -333,8 +333,8 @@
     else s.add(f.rect(14, 120, 312, 56, "liq"), f.line(14, 120, 326, 120, "liq-edge"), f.simgeBuyuk("boat", hx, 128, 1.5), f.line(hx, 118, hx, hy));
     for (const dy of [-28, 0, 28]) s.add(f.arrow(40, hy + dy, 150, hy + dy, "acc"));
     s.add(f.rect(hx - 4, hy - hh, 8, 2 * hh, "obj", 2), f.circle(hx, hy, 4, "obj"), f.text(94, hy + 48, ask ? "v = " + f.n(v.v) + " m/s" : "v = ?", { cls: "b", halo: true }));
-    if (!ask) s.add(f.text(8, 10, "A = " + f.n(v.A) + " m²  ·  ρ = " + f.n(v.rho) + " kg/m³  ·  η = " + f.n(v.eta), { a: "start", halo: true }));
-    else s.add(f.text(8, 10, (ask === "A" ? "A = ?  ·  η = " + f.n(v.eta) : "A = " + f.n(v.A) + " m²  ·  η = ?") + "  ·  ρ = " + f.n(v.rho) + " kg/m³", { a: "start", halo: true }), f.text(8, 28, "P = " + f.n(v.P / 1000) + " kW", { a: "start", halo: true }));
+    if (!ask) s.add(f.text(8, 14, "A = " + f.n(v.A) + " m²  ·  ρ = " + f.n(v.rho) + " kg/m³  ·  η = " + f.n(v.eta), { a: "start", halo: true }));
+    else s.add(f.text(8, 14, (ask === "A" ? "A = ?  ·  η = " + f.n(v.eta) : "A = " + f.n(v.A) + " m²  ·  η = ?") + "  ·  ρ = " + f.n(v.rho) + " kg/m³", { a: "start", halo: true }), f.text(8, 32, "P = " + f.n(v.P / 1000) + " kW", { a: "start", halo: true }));
     return s;
   };
   const TV = "pow(2 * P / (rho * A * eta), 1 / 3)", TP = "0.5 * rho * A * eta * v * v * v";
