@@ -223,6 +223,7 @@
     "fizik-vektor-ht1.js",
     "fizik-elektrostatik-ht1.js",
     "fizik-hareket-ht1.js",
+    "fizik-basinc-ht1.js",
   ];
   g.QB_LISTE = LISTE;
   // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve

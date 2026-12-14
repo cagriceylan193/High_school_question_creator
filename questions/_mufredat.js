@@ -1245,4 +1245,5 @@ QB.curriculum({
   "fiz10-elektrostatik-ht1-coulomb-oran-kolay": 0,  // elektrostatik/Coulomb Maarif programında yok (TYT)
   "fiz10-hareket-ht1-rampa-duz-yol-zor": 10,  // FİZ.10.1.2 sabit ivmeli hareket (iki evre)
   "fiz10-hareket-ht1-at-grafik-konum-zor": 10,  // FİZ.10.1.2 sabit ivmeli hareket (a–t grafiği, konum)
+  "yazili-basinc-ht1-u-borusu-iki-sivi": 9,  // FİZ.9.3.2 durgun sıvılarda basınç (karışmayan iki sıvı)
 });

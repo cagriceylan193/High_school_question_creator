@@ -79,3 +79,25 @@ S["fiz10-hareket-ht1-at-grafik-konum-zor"] = (s) => {
 };
 
 module.exports = S;
+
+// ---- basınç (fizik-basinc-ht1.js): Pa cinsinden ayrı ayrı; g = 10 ----
+S["yazili-basinc-ht1-u-borusu-iki-sivi"] = {
+  parts: {
+    0: (s) => {
+      const k = s.kurgu, g = 10;
+      if (k === 1) return 1000 * g * (s.r * s.hx / 100) / 1000;
+      if (k === 2) return 1000 * g * (s.r * s.dh / 100) / 1000;
+      if (k === 3) return 1000 * g * (13.6 * s.dh / 100) / 1000;
+      if (k === 4) return (s.V / s.A1);
+      return 800 * g * (s.hB / 100) / 1000;
+    },
+    1: (s) => {
+      const k = s.kurgu, g = 10;
+      if (k === 1) { const P = 1000 * g * (s.r * s.hx / 100); return P / (g * s.hx / 100) / 1000; }
+      if (k === 2) { const P = 1000 * g * (s.r * s.dh / 100); return P / (g * s.dh / 100) / 1000; }
+      if (k === 3) { const P = 1000 * g * (13.6 * s.dh / 100); return P / (13600 * g) * 100; }
+      if (k === 4) { const h = s.V / s.A1; return 800 * h / 1000; }
+      const P = 800 * g * (s.hB / 100); return P / (g * (s.hB * 8 / 7) / 100) / 1000;
+    },
+  },
+};
