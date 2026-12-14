@@ -128,7 +128,7 @@
     ]),
     scenarios: [
       { // k1 futbol topu, eğik atış
-        vars: { H: { values: [5, 11.25] } },
+        vars: { H: { values: [5, 7.2, 9.8, 11.25, 12.8] } },
         figure: (v, f) => tepeFig(f, { H: v.H, aci: 55, dekor: "kale" }),
         text: X((w) => w("Yerden eğik atılan bir futbol topu yörüngesinin en yüksek noktasında yerden {H} m yüksektedir (şekil) ve atıldığı seviyedeki yere düşüyor. Topun havada kalma süresi kaç s'dir? (g = 10 m/s², hava direnci önemsizdir.)",
           "A football kicked obliquely from the ground is {H} m above the ground at the highest point of its path (figure) and lands at the level it was kicked from. How long is the ball in the air, in s? (g = 10 m/s², ignore air resistance.)",
@@ -144,7 +144,7 @@
           "Ein von einem Kind senkrecht nach oben geworfener Ball kommt nach {T} s auf die Höhe der Hand zurück (Abbildung). Welche größte Höhe über dieser Höhe erreicht der Ball, in m? (g = 10 m/s², Luftwiderstand vernachlässigen.)")),
       },
       { // k3 fıskiye: H → ilk düşey hız
-        vars: { H: { values: [45, 80] }, vy: "sqrt(2 * 10 * H)" },
+        vars: { H: { values: [5, 11.25, 20, 31.25, 45] }, vy: "sqrt(2 * 10 * H)" },
         answer: "vy", distractors: ["sqrt(10 * H)", "2 * H", "sqrt(2 * 10 * H) / 2", "sqrt(4 * 10 * H)"], unit: "m/s", decimals: 0,
         steps: tepAd("Tepe noktasında düşey hız sıfırdır: v<sub>y</sub>² = 2·g·H → v<sub>y</sub> = √(2 · 10 · {H}) = {vy} m/s.", "At the top the vertical velocity is zero: v<sub>y</sub>² = 2·g·H → v<sub>y</sub> = √(2 · 10 · {H}) = {vy} m/s.", "Im höchsten Punkt ist die senkrechte Geschwindigkeit null: v<sub>y</sub>² = 2·g·H → v<sub>y</sub> = √(2 · 10 · {H}) = {vy} m/s."),
         figure: (v, f) => tepeFig(f, { H: v.H, aci: 60, dekor: "havuz", q2: "v₀ᵧ = ?" }),

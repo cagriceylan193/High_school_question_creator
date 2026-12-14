@@ -560,7 +560,7 @@
           ]),
         },
         { // k2 otoyol: hastane kapısındaki ambulans, kamyon önde; yakalama anındaki hız (süre, sonra v = a t)
-          vars: { a: { values: [2, 3, 4] }, v: { values: [15, 20, 25] }, t: { values: [10, 12, 15, 20] }, ...ortak }, where: ["d > 0", "d == round(d)", "d <= 300", "a * t <= 40"],
+          vars: { a: { values: [2, 3, 4] }, v: { values: [10, 12, 15, 20, 25] }, t: { values: [8, 10, 12, 15, 20] }, ...ortak }, where: ["d > 0", "d == round(d)", "d <= 300", "a * t <= 40", "d / t >= 3"],
           answer: "a * t", decimals: 0, unit: "m/s",
           distractors: ["v", "a * t / 2", "v + a * t", "d / t"],
           figure: fgr(["ambulans", "ambulance", "Krankenwagen"], ["kamyon", "lorry", "Lkw"], undefined, "bus"),

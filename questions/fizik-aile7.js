@@ -50,7 +50,7 @@
           ]),
         },
         { // k3 vadi: A noktasından B noktasına
-          vars: { hA: { values: [8, 10, 12, 15, 20] }, hB: { values: [2, 3, 5, 7] }, d: "hA - hB" },
+          vars: { hA: { values: [8, 10, 12, 12.2, 15, 16.25, 20, 22] }, hB: { values: [2, 3, 5, 7] }, d: "hA - hB" },
           where: ["hA > hB", "abs(sqrt(20 * (hA - hB)) - round(sqrt(20 * (hA - hB)))) < 0.000001"],
           answer: "sqrt(20 * d)", decimals: 0, unit: "m/s",
           distractors: ["sqrt(20 * hA)", "sqrt(10 * d)", "20 * d", "sqrt(20 * hB)"],
