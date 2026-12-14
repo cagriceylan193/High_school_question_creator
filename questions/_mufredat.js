@@ -1199,6 +1199,8 @@ QB.curriculum({
   "fiz10-dalga-yanki-iki-yamac-zor": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (yankı)
   "fiz10-dalga-ses-iki-ortam-gecikme-zor": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (ortam)
   "fiz10-dalga-atma-yansima-karsilasma-zor": 10,  // FİZ.10.4.4 ipte atma, yansıma ve üst üste binme
+  // --- aile103 (#158) ---
+  "yazili-enerji-referans-duzeyi-potansiyel": 10,  // FİZ.10.2.4 mekanik enerji (referans düzeyine göre potansiyel enerji, değişimi)
   // --- aile33 (#21) ---
   "fiz12-dalga-kirinim-agi-kolay": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
   "fiz12-dalga-kirinim-agi-orta": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
