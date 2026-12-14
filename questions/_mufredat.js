@@ -1296,6 +1296,21 @@ QB.curriculum({
   "fiz10-hareket-kmh-ivmeli-yol-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  // --- questions/fizik-elektrik-aile104.js (iskelet) ---
+  "yazili-elektrik-olcer-okumasi-bilinmeyen-direnc": 10,  // FİZ.10.3.3 Ohm yasası (ölçer okumasından bilinmeyen direnç)
+  // --- questions/fizik-kaldirma-aile104.js (iskelet) ---
+  "yazili-kaldirma-sac-tekne": 9,  // FİZ.9.3.5 kaldırma kuvveti: sıvıdan yoğun malzemeden kap yüzer, topak batar (sınıf alanı 10)
+  "yazili-elektrik-etiketli-lamba-on-direnc": 10,  // FİZ.10.3.4 dirençlerin bağlanması (etiketli lambaya seri/paralel direnç)
+  "yazili-elektrik-etiketli-ampul-gercek-guc": 10,  // FİZ.10.3.4 dirençlerin bağlanması (etiketten direnç, gerçek güç)
+  "yazili-kaldirma-dipte-surukleme": 9,  // FİZ.9.3.5 kaldırma kuvveti: sıvı dibindeki cisimde tepki ve sürtünme (sınıf alanı 10)
+  "yazili-elektrik-anahtar-iki-durum-olcer": 10,  // FİZ.10.3.4 dirençlerin bağlanması (anahtar açık/kapalı eşdeğer direnç)
+  "yazili-kaldirma-dalma-yukselme": 9,  // FİZ.9.3.5 kaldırma kuvveti + FİZ.10.1.2 sabit ivmeli hareket: sıvıya giren/sıvıda bırakılan cisim (sınıf alanı 10)
+  // --- questions/fizik-elektrostatik-aile104.js (iskelet) ---
+  "yazili-elektrostatik-elektroskop-dokunma-yuk-korunumu": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-kaldirma-samandirali-tipa": 9,  // FİZ.9.3.6 basınç kuvveti + FİZ.9.3.5 kaldırma kuvveti (sınıf alanı 10)
+  "yazili-elektrostatik-yuzey-yuk-yogunlugu-karsilastirma": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-elektrostatik-ici-bos-kure-iki-islem": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-elektrostatik-anahtarli-ardisik-paylasim": 0,  // elektriklenme Maarif programında yok (TYT)
   // --- aile45 ---
   // --- questions/fizik-vektor-aile45.js ---
   "fiz11-vektor-bileske-aralik-orta": 9,  // FİZ.9.2.4 bileşke vektörün alabileceği değerler (aile-45)
