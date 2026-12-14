@@ -4391,8 +4391,16 @@ const SOLVERS = {
     order: (s) => {
       // E = ∫ F dx (yamuk kuralı, F = k·x), x cm ve F N cinsinden
       const W = (k, x) => { let e = 0; const n = 400; for (let i = 0; i < n; i++) e += (k * (i * x / n) + k * ((i + 1) * x / n)) / 2 * (x / n); return e; };
+      const ku = s.kurgu || 1, out = {};
+      if (ku === 2) { for (const X of ["K", "L", "M"]) { const x = s["x" + X]; out[X] = W((s["m" + X] / 1000) * G / x, x); } return out; }   // dengede k = m·g / x
+      if (ku === 3) { for (const X of ["K", "L", "M"]) { const x = s["x" + X]; out[X] = W(s["F" + X] / x, x); } return out; }             // doğru: k = F / x
+      if (ku === 4) { for (const X of ["K", "L", "M"]) out[X] = W(s["k" + X] / 100, s["x" + X]); return out; }                          // N/m → N/cm
+      if (ku === 5) {
+        // her yayın uzaması: K tek yay G/k; L iki yay, her biri G taşır; M iki yay, her biri G/2 taşır — Σ ∫ k·x dx
+        const k = s.k, x = (F) => F / k;
+        return { K: W(k, x(s.GK)), L: 2 * W(k, x(s.GL)), M: 2 * W(k, x(s.GM / 2)) };
+      }
       const xOf = (k, X) => (s.sc === 1 ? s.xs : s.sc === 2 ? s.Fs / k : s["x" + X]);
-      const out = {};
       for (const X of ["K", "L", "M"]) out[X] = W(s["k" + X], xOf(s["k" + X], X));
       return out;
     },
