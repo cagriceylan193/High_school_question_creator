@@ -1248,4 +1248,5 @@ QB.curriculum({
   "yazili-madde-karisim-iki-sivi-ozkutle": 0,  // Karışımın özkütlesi (açık uçlu): Maarif fizik programında yok (TYT)
   "yazili-madde-kutle-hacim-grafigi-iki-madde": 0,  // Kütle–hacim grafiği (açık uçlu): Maarif fizik programında yok (TYT)
   "yazili-madde-kovuklu-cisim-bosluk-hacmi": 0,  // Özkütle, hacim ve kütle (açık uçlu, kovuklu cisim): Maarif fizik programında yok (TYT)
+  "yazili-madde-boyut-olcekleme-taban-basinci": 0,  // Dayanıklılık, ölçeklendirme (açık uçlu): Maarif fizik programında yok (TYT)
 });

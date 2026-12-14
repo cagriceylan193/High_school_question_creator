@@ -92,4 +92,11 @@ S["yazili-madde-kovuklu-cisim-bosluk-hacmi"] = { parts: {
   2: (s) => (s.m * 1e-3) / kovV(s) / 1000,
 } };
 
+// ---- madde: ölçeklendirme (boyut k katı: kütle k³, kesit k²; basınç = m·g/A, SI) ----
+S["yazili-madde-boyut-olcekleme-taban-basinci"] = { parts: {
+  0: (s) => s.m0 * Math.pow(s.k, 3),
+  1: (s) => s.A0 * Math.pow(s.k, 2),
+  2: (s) => (s.m0 * Math.pow(s.k, 3) * g) / (s.A0 * Math.pow(s.k, 2) * 1e-4) / 1000,
+} };
+
 module.exports = S;

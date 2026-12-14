@@ -291,4 +291,86 @@
       ],
     });
   }
+  // ======================= 9 · madde · olcek =======================
+  // aynı biçimli iki cisim: küçük (1×) ve büyük (k×); boyutlar her doğrultuda k katı ölçekli çizilir, ground üstünde.
+  const OLC_KIND = { kutuk: [3, 36], kiris: [3.5, 30], govde: [0.4, 90], kisi: [0, 90], kule: [0.5, 90] };
+  function olcFig(f, o) {
+    const s = f.svg(340, 150), yb = 118, [asp, HL] = OLC_KIND[o.sekil];
+    const ciz = (cx, h) => {
+      if (o.sekil === "kisi") return f.kisi(cx, yb, h, 1);
+      const w = asp * h;
+      return f.cisimSekli(cx, yb - h / 2, w, h, o.sekil === "kutuk" ? "kutuk" : o.sekil === "govde" ? "silindir" : "blok");
+    };
+    s.add(f.ground(10, 215, yb), ciz(46, HL / o.k), ciz(150, HL));
+    s.add(f.text(46, yb + 20, "1×", { halo: true }), f.text(150, yb + 20, o.k + "×", { halo: true }));
+    [FC(f, ...o.ad), "m = " + f.$("m0") + " kg", "A = " + f.$("A0") + " cm²"].forEach((t, i) => s.add(f.text(280, 40 + 24 * i, t, i === 0 ? { halo: true } : {})));
+    s.add(f.text(280, 112, FC(f, "(küçük cisim)", "(small body)", "(kleiner Körper)"), { cls: "mut" }));
+    return s;
+  }
+  const olcVars = (m0, A0, ks) => ({ m0: { values: m0 }, A0: { values: A0 }, k: { values: ks }, m1: "m0 * k^3", A1: "A0 * k^2", p0: "m0 * 100 / A0", p1: "p0 * k" });
+  {
+    QB.add({
+      id: "yazili-madde-boyut-olcekleme-taban-basinci", subject: "fizik", topic: "madde", grade: 9, level: 2,
+      aile: "ht3-olcek", type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: U("kg"), answer: "m1", decimals: 1,
+          partial: [{ points: 1, text: L3("Hacmin (dolayısıyla aynı maddede kütlenin) boyutun küpüyle arttığını yazar.", "States that volume (and so mass for the same material) grows with the cube of the size.", "Schreibt, dass das Volumen (und damit die Masse bei gleichem Stoff) mit der dritten Potenz der Größe wächst.") }],
+          text: L3("Büyük cismin kütlesi kaç kg'dır? (Aynı maddeden yapılmıştır, her boyutu {k} katıdır.)", "What is the mass of the large body, in kg? (Same material, every dimension {k} times as large.)", "Wie groß ist die Masse des großen Körpers, in kg? (Gleicher Stoff, jede Abmessung {k}-fach.)"),
+          solution: L3("Her boyut {k} katı olunca hacim {k}³ = {=k^3} katı, aynı maddede kütle de {=k^3} katıdır: m = {=k^3} · {m0} = {m1:1} kg.", "With every dimension {k} times as large the volume is {k}³ = {=k^3} times as large, and for the same material so is the mass: m = {=k^3} · {m0} = {m1:1} kg.", "Wird jede Abmessung {k}-fach, ist das Volumen {k}³ = {=k^3}-fach und bei gleichem Stoff auch die Masse: m = {=k^3} · {m0} = {m1:1} kg.") },
+        { kind: "number", points: 2, unit: U("cm²"), answer: "A1", decimals: 1,
+          partial: [{ points: 1, text: L3("Kesit alanının boyutun karesiyle arttığını yazar.", "States that cross-section area grows with the square of the size.", "Schreibt, dass die Querschnittsfläche mit dem Quadrat der Größe wächst.") }],
+          text: L3("Büyük cismin taşıyıcı kesit alanı kaç cm²'dir?", "What is the load-bearing cross-section area of the large body, in cm²?", "Wie groß ist die tragende Querschnittsfläche des großen Körpers, in cm²?"),
+          solution: L3("Alan iki boyutun çarpımı olduğundan {k}² = {=k^2} katıdır: A = {=k^2} · {A0} = {A1:1} cm².", "Area is a product of two lengths, so it is {k}² = {=k^2} times as large: A = {=k^2} · {A0} = {A1:1} cm².", "Eine Fläche ist ein Produkt zweier Längen, also {k}² = {=k^2}-fach: A = {=k^2} · {A0} = {A1:1} cm².") },
+        { kind: "number", points: 3, unit: U("kPa"), answer: "p1", decimals: 1,
+          partial: [{ points: 1, text: L3("Ağırlığı G = m · g ile bulur (g = 10 m/s²).", "Finds the weight from G = m · g (g = 10 m/s²).", "Bestimmt das Gewicht mit G = m · g (g = 10 m/s²).") }, { points: 1, text: L3("Basıncı P = G / A ile hesaplar ve cm²'yi m²'ye çevirir.", "Calculates pressure from P = G / A and converts cm² to m².", "Berechnet den Druck mit P = G / A und rechnet cm² in m² um.") }],
+          text: L3("Büyük cismin taşıyıcı kesitine düşen basınç (ağırlık / kesit alanı) kaç kPa'dır? (g = 10 m/s²)", "What is the pressure on the load-bearing cross-section of the large body (weight / area), in kPa? (g = 10 m/s²)", "Wie groß ist der Druck auf die tragende Querschnittsfläche des großen Körpers (Gewicht / Fläche), in kPa? (g = 10 m/s²)"),
+          solution: L3("G = {m1:1} · 10 = {=m1*10:1} N; A = {A1:1} cm² = {=A1/10000:5} m². P = G / A = {=m1*10:1} / {=A1/10000:5} = {=m1*10/(A1/10000):0} Pa = {p1:1} kPa. (Küçük cisimde {p0:1} kPa idi; basınç {k} katına çıktı.)", "G = {m1:1} · 10 = {=m1*10:1} N; A = {A1:1} cm² = {=A1/10000:5} m². P = G / A = {=m1*10:1} / {=A1/10000:5} = {=m1*10/(A1/10000):0} Pa = {p1:1} kPa. (It was {p0:1} kPa for the small body; the pressure rose {k}-fold.)", "G = {m1:1} · 10 = {=m1*10:1} N; A = {A1:1} cm² = {=A1/10000:5} m². P = G / A = {=m1*10:1} / {=A1/10000:5} = {=m1*10/(A1/10000):0} Pa = {p1:1} kPa. (Beim kleinen Körper waren es {p0:1} kPa; der Druck stieg auf das {k}-Fache.)") },
+        { kind: "text", points: 3,
+          text: L3("Bir cisim aynı biçimde büyütülürse kesitine düşen basıncın neden arttığını açıklayınız. Fil gibi büyük kara hayvanlarının bacaklarının, fare gibi küçük hayvanlara göre orantısız biçimde kalın olmasını bununla ilişkilendiriniz.", "Explain why the pressure on the cross-section increases when a body is enlarged without changing its shape. Relate this to why large land animals such as elephants have disproportionately thick legs compared with small ones such as mice.", "Erklären Sie, warum der Druck auf den Querschnitt steigt, wenn ein Körper formgleich vergrößert wird. Bringen Sie das damit in Zusammenhang, dass große Landtiere wie Elefanten im Vergleich zu kleinen wie Mäusen unverhältnismäßig dicke Beine haben."),
+          model: L3("Boyut k katına çıkınca ağırlık (hacim) k³ katına, taşıyıcı kesit alanı ise yalnız k² katına çıkar. Basınç ağırlık / alan olduğundan k³ / k² = k kat artar. Kemik ya da kolon maddesi belirli bir basınca kadar dayanabildiğinden, büyük hayvanlar aynı biçimle büyüyemez; bacak kesitini boyuta oranla daha çok artırmak, yani orantısız kalın bacaklara sahip olmak zorundadır.", "When the size grows by a factor k, the weight (volume) grows by k³ but the load-bearing cross-section only by k². Since pressure is weight / area, it grows by k³ / k² = k. As bone or column material can withstand only a certain pressure, large animals cannot simply scale up in the same shape; they must increase leg cross-section more than in proportion, i.e. have disproportionately thick legs.", "Wächst die Größe um den Faktor k, wächst das Gewicht (Volumen) um k³, die tragende Querschnittsfläche aber nur um k². Da Druck Gewicht / Fläche ist, steigt er um k³ / k² = k. Da Knochen oder Säulenmaterial nur einen bestimmten Druck aushält, können große Tiere nicht einfach formgleich wachsen; sie müssen den Beinquerschnitt überproportional vergrößern, also unverhältnismäßig dicke Beine haben."),
+          rubric: [
+            { points: 1, text: L3("Ağırlığın k³, kesit alanının k² ile arttığını belirtir.", "States that weight grows with k³ and area with k².", "Gibt an, dass das Gewicht mit k³ und die Fläche mit k² wächst.") },
+            { points: 1, text: L3("Basıncın P = G / A olduğundan k kat arttığı sonucuna varır.", "Concludes that pressure P = G / A grows k-fold.", "Schließt, dass der Druck P = G / A auf das k-Fache steigt.") },
+            { points: 1, text: L3("Malzemenin dayanabileceği basıncın sınırlı olduğunu, büyük hayvanların orantısız kalın bacaklara gereksinim duyduğunu yazar.", "Writes that the material can withstand only a limited pressure, so large animals need disproportionately thick legs.", "Schreibt, dass das Material nur begrenzten Druck aushält und große Tiere unverhältnismäßig dicke Beine brauchen.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 yavru köpek bacak kemiği
+          vars: olcVars([2, 3, 4, 5], [0.8, 1, 1.2, 1.5], [2, 3, 4]),
+          figure: (v, f) => olcFig(f, { sekil: "kutuk", k: v.k, ad: ["bacak kemiği", "leg bone", "Beinknochen"] }),
+          text: X((w) => w("Kütlesi {m0} kg olan bir yavru köpeğin dört bacağındaki kemiklerin toplam taşıyıcı kesit alanı {A0} cm²'dir. Aynı biçimli ve aynı dokudan oluşmuş, her boyutu {k} katı olan bir köpek canlandırılıyor.",
+            "The leg bones of a puppy of mass {m0} kg have a total load-bearing cross-section of {A0} cm². Imagine a dog of the same shape and tissue with every dimension {k} times as large.",
+            "Die Beinknochen eines Welpen von {m0} kg Masse haben zusammen eine tragende Querschnittsfläche von {A0} cm². Stellen Sie sich einen Hund gleicher Form und gleichen Gewebes vor, dessen Abmessungen alle {k}-fach sind.")),
+        },
+        { // k2 köprü kirişi maketi
+          vars: olcVars([1, 2, 3], [1, 2, 4], [2, 3, 4]),
+          figure: (v, f) => olcFig(f, { sekil: "kiris", k: v.k, ad: ["çelik kiriş", "steel beam", "Stahlträger"] }),
+          text: X((w) => w("Bir köprü maketinde kullanılan çelik kirişin kütlesi {m0} kg, ucundaki taşıyıcı kesit alanı {A0} cm²'dir. Gerçek köprüde aynı çelikten, aynı biçimli, her boyutu {k} katı bir kiriş kullanılacaktır.",
+            "A steel beam used in a bridge model has a mass of {m0} kg and a load-bearing cross-section of {A0} cm² at its end. The real bridge will use a beam of the same steel and shape with every dimension {k} times as large.",
+            "Ein Stahlträger in einem Brückenmodell hat eine Masse von {m0} kg und an seinem Ende eine tragende Querschnittsfläche von {A0} cm². Die echte Brücke erhält einen Träger aus demselben Stahl und gleicher Form, dessen Abmessungen alle {k}-fach sind.")),
+        },
+        { // k3 fidan gövdesi
+          vars: olcVars([5, 8, 10], [20, 25, 40], [2, 3, 4]),
+          figure: (v, f) => olcFig(f, { sekil: "govde", k: v.k, ad: ["ağaç gövdesi", "tree trunk", "Baumstamm"] }),
+          text: X((w) => w("Kütlesi {m0} kg olan bir fidanın gövdesinin yere yakın kesit alanı {A0} cm²'dir. Aynı türden, aynı biçimli, her boyutu {k} katına ulaşmış bir ağaç düşünülüyor.",
+            "A sapling of mass {m0} kg has a trunk cross-section of {A0} cm² near the ground. Consider a tree of the same species and shape with every dimension grown {k} times as large.",
+            "Ein Setzling von {m0} kg Masse hat nahe am Boden eine Stammquerschnittsfläche von {A0} cm². Betrachten Sie einen Baum gleicher Art und Form, dessen Abmessungen alle auf das {k}-Fache gewachsen sind.")),
+        },
+        { // k4 kil heykelcik → dev heykel
+          vars: olcVars([2, 3, 5], [10, 15, 20], [2, 3, 4]),
+          figure: (v, f) => olcFig(f, { sekil: "kisi", k: v.k, ad: ["heykel", "statue", "Statue"] }),
+          text: X((w) => w("Bir heykeltıraş kütlesi {m0} kg olan bir taş heykelciğin ayak bileği kesitlerinin toplamını {A0} cm² ölçüyor. Aynı taştan, aynı biçimli, her boyutu {k} katı bir anıt heykel yapılacak.",
+            "A sculptor measures the combined ankle cross-sections of a stone statuette of mass {m0} kg as {A0} cm². A monument statue of the same stone and shape with every dimension {k} times as large will be made.",
+            "Ein Bildhauer misst die Knöchelquerschnitte einer Steinstatuette von {m0} kg Masse zusammen mit {A0} cm². Eine Denkmalstatue aus demselben Stein und gleicher Form mit {k}-fachen Abmessungen soll entstehen.")),
+        },
+        { // k5 beton kule maketi
+          vars: olcVars([10, 20, 30], [50, 100, 200], [2, 3, 4]),
+          figure: (v, f) => olcFig(f, { sekil: "kule", k: v.k, ad: ["beton kule", "concrete tower", "Betonturm"] }),
+          text: X((w) => w("Bir mimarlık öğrencisinin beton kule maketinin kütlesi {m0} kg, taban kesit alanı {A0} cm²'dir. Aynı betondan, aynı biçimli, her boyutu {k} katı bir kule inşa edilecektir.",
+            "An architecture student's concrete tower model has a mass of {m0} kg and a base cross-section of {A0} cm². A tower of the same concrete and shape with every dimension {k} times as large will be built.",
+            "Das Betonturmmodell einer Architekturstudentin hat eine Masse von {m0} kg und eine Grundquerschnittsfläche von {A0} cm². Ein Turm aus demselben Beton und gleicher Form mit {k}-fachen Abmessungen soll gebaut werden.")),
+        },
+      ],
+    });
+  }
 })();
