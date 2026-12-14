@@ -209,5 +209,108 @@
     ],
   });
 
+  // ---------- 3) fiz9-vektor-iki-ip-denge-zor: asılı yükte ip gerilmeleri (bileşenlerle denge) ----------
+  // aciYay: (cx, cy) merkezli, matematik açısıyla a1 → a2 arası yay + yazı (y yukarı pozitif)
+  const aciYay = (s, f, cx, cy, r, a1, a2, et) => {
+    const u = (d, R) => [cx + R * Math.cos(d * RAD), cy - R * Math.sin(d * RAD)], p = u(Math.min(a1, a2), r), q = u(Math.max(a1, a2), r), m = u((a1 + a2) / 2, r + 14);
+    s.add(f.path(`M${p[0].toFixed(1)} ${p[1].toFixed(1)} A${r} ${r} 0 0 0 ${q[0].toFixed(1)} ${q[1].toFixed(1)}`, "ln"), f.text(m[0], m[1] + 4, et, { size: 12, halo: true }));
+  };
+  const SIN = "(sin 37° = cos 53° = 0,6; sin 53° = cos 37° = 0,8)", SINen = "(sin 37° = cos 53° = 0.6; sin 53° = cos 37° = 0.8)";
+  QB.add({
+    id: "fiz9-vektor-iki-ip-denge-zor", subject: "fizik", topic: "vektor", grade: 9, level: 3,
+    aile: "a101-vektor-ip-denge", outcome: "FİZ.9.2.4", beceri: ["FBAB10"], decimals: 0, unit: "N",
+    scenarios: [
+      { // k1 trafik lambası: yatayla 37° ve 53° yapan iki kablo
+        vars: { G: { values: [150, 200, 250, 300] } },
+        answer: "0.8 * G", distractors: ["0.6 * G", "G", "1.25 * G", "1.4 * G"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), P = [200, 120], A = [80, 30], B = [267.5, 30];
+          s.add(f.line(A[0], 20, A[0], 196, "ln thick"), f.line(B[0], 20, B[0], 196, "ln thick"), f.line(...A, ...P), f.line(...B, ...P), f.line(A[0], 30, A[0] + 60, 30, "dash"), f.line(B[0] - 60, 30, B[0], 30, "dash"));
+          s.add(f.line(200, 120, 200, 124), f.rect(188, 124, 24, 50, "obj", 3), f.circle(200, 136, 5, "obj"), f.circle(200, 149, 5, "obj"), f.circle(200, 162, 5, "obj"));
+          aciYay(s, f, ...A, 28, -37, 0, "37°"); aciYay(s, f, ...B, 28, 180, 233, "53°");
+          s.add(f.text(132, 66, "T₁", { cls: "b", halo: true }), f.text(222, 100, "T₂ = ?", { a: "start", cls: "b", halo: true, size: 12 }), f.text(200, 192, "G = " + f.n(v.G) + " N", { halo: true }));
+          return s;
+        },
+        text: X((w) => w("Ağırlığı G = {G} N olan bir trafik lambası, iki direk arasına gerilmiş iki kabloyla şekildeki gibi asılıdır. Sol kablo yatayla 37°, sağ kablo yatayla 53° açı yapar. Sağ kablodaki T₂ gerilme kuvveti kaç N'dur? " + SIN,
+          "A traffic light of weight G = {G} N hangs from two cables stretched between two poles as shown. The left cable makes an angle of 37° with the horizontal and the right cable 53°. What is the tension T₂ in the right cable, in N? " + SINen,
+          "Eine Ampel mit dem Gewicht G = {G} N hängt wie abgebildet an zwei zwischen zwei Masten gespannten Kabeln. Das linke Kabel bildet mit der Horizontalen 37°, das rechte 53°. Wie groß ist die Zugkraft T₂ im rechten Kabel in N? " + SIN)),
+        steps: X((w) => [
+          w("Yatay denge: T₁·cos 37° = T₂·cos 53° → 0,8·T₁ = 0,6·T₂ → T₁ = 0,75·T₂.", "Horizontal equilibrium: T₁·cos 37° = T₂·cos 53° → 0.8·T₁ = 0.6·T₂ → T₁ = 0.75·T₂.", "Horizontales Gleichgewicht: T₁·cos 37° = T₂·cos 53° → 0,8·T₁ = 0,6·T₂ → T₁ = 0,75·T₂."),
+          w("Düşey denge: T₁·sin 37° + T₂·sin 53° = G → 0,45·T₂ + 0,8·T₂ = 1,25·T₂ = {G} → T₂ = {=0.8*G:0} N.", "Vertical equilibrium: T₁·sin 37° + T₂·sin 53° = G → 0.45·T₂ + 0.8·T₂ = 1.25·T₂ = {G} → T₂ = {=0.8*G:0} N.", "Vertikales Gleichgewicht: T₁·sin 37° + T₂·sin 53° = G → 0,45·T₂ + 0,8·T₂ = 1,25·T₂ = {G} → T₂ = {=0.8*G:0} N.")]),
+      },
+      { // k2 fener: tavana eğik ip + duvara yatay ip
+        vars: { G: { values: [40, 80, 120, 160] } },
+        answer: "0.75 * G", distractors: ["0.6 * G", "0.8 * G", "1.25 * G", "G / 0.75"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), P = [170, 130], C = [87.5, 20];
+          s.add(f.line(40, 20, 260, 20, "ln thick"), f.line(330, 40, 330, 196, "ln thick"), f.line(...C, ...P), f.line(...P, 330, 130), f.line(170, 20, 170, 100, "dash"));
+          s.add(f.line(170, 130, 170, 140), f.rect(156, 140, 28, 40, "obj", 4), f.line(156, 150, 184, 150), f.line(156, 170, 184, 170));
+          aciYay(s, f, ...P, 30, 90, 127, "37°");
+          s.add(f.text(104, 84, "T₁", { a: "end", cls: "b", halo: true }), f.text(250, 122, "T₂ = ?", { cls: "b", halo: true }), f.text(196, 176, "G = " + f.n(v.G) + " N", { a: "start", halo: true }));
+          return s;
+        },
+        text: X((w) => w("Ağırlığı G = {G} N olan bir fener, tavana bağlı eğik bir iple ve duvara bağlı yatay bir iple şekildeki gibi dengededir. Eğik ip düşeyle 37° açı yapmaktadır. Yatay ipteki T₂ gerilme kuvveti kaç N'dur? " + SIN,
+          "A lantern of weight G = {G} N is held in equilibrium by an oblique rope tied to the ceiling and a horizontal rope tied to the wall, as shown. The oblique rope makes an angle of 37° with the vertical. What is the tension T₂ in the horizontal rope, in N? " + SINen,
+          "Eine Laterne mit dem Gewicht G = {G} N wird wie abgebildet von einem schrägen, an der Decke befestigten Seil und einem waagerechten, an der Wand befestigten Seil im Gleichgewicht gehalten. Das schräge Seil bildet mit der Vertikalen 37°. Wie groß ist die Zugkraft T₂ im waagerechten Seil in N? " + SIN)),
+        steps: X((w) => [
+          w("Düşey denge: T₁·cos 37° = G → T₁ = {G}/0,8 = {=G/0.8:0} N.", "Vertical equilibrium: T₁·cos 37° = G → T₁ = {G}/0.8 = {=G/0.8:0} N.", "Vertikales Gleichgewicht: T₁·cos 37° = G → T₁ = {G}/0,8 = {=G/0.8:0} N."),
+          w("Yatay denge: T₂ = T₁·sin 37° = {=G/0.8:0} · 0,6 = {=0.75*G:0} N.", "Horizontal equilibrium: T₂ = T₁·sin 37° = {=G/0.8:0} · 0.6 = {=0.75*G:0} N.", "Horizontales Gleichgewicht: T₂ = T₁·sin 37° = {=G/0.8:0} · 0,6 = {=0.75*G:0} N.")]),
+      },
+      { // k3 çamaşır ipi: ortada asılı ıslak gömlek, sehim geometriden
+        vars: { G: { values: [14, 28, 42, 56] } },
+        answer: "G / 0.56", distractors: ["G / 0.28", "G / 2", "G", "G / 0.7"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), y0 = 50, M = [200, 91];
+          s.add(f.line(60, y0 - 10, 60, 196, "ln thick"), f.line(340, y0 - 10, 340, 196, "ln thick"), f.line(60, y0, ...M), f.line(...M, 340, y0), f.line(60, y0, 340, y0, "dash"));
+          s.add(f.poly([[186, 91], [214, 91], [222, 100], [214, 104], [214, 130], [186, 130], [186, 104], [178, 100]], "obj"));
+          s.add(f.dimV(232, y0, M[1], "0,7 m"), f.dimH(60, 340, 172, "4,8 m"), f.text(200, 150, "G = " + f.n(v.G) + " N", { halo: true }), f.text(120, 38, "T = ?", { cls: "b", halo: true }));
+          return s;
+        },
+        text: X((w) => w("Aralarında 4,8 m bulunan iki direğe aynı yükseklikten bağlanan bir çamaşır ipinin tam ortasına ağırlığı G = {G} N olan ıslak bir gömlek asılıyor. İpin ortası 0,7 m sarkıyor. İpin ağırlığı ihmal edildiğine göre ipteki gerilme kuvveti T kaç N'dur?",
+          "A wet shirt of weight G = {G} N is hung at the exact middle of a clothesline tied at the same height to two poles 4.8 m apart. The middle of the line sags by 0.7 m. Neglecting the weight of the line, what is the tension T in the line, in N?",
+          "Genau in die Mitte einer Wäscheleine, die in gleicher Höhe an zwei 4,8 m voneinander entfernten Pfosten befestigt ist, wird ein nasses Hemd mit dem Gewicht G = {G} N gehängt. Die Mitte der Leine hängt 0,7 m durch. Wie groß ist die Zugkraft T in der Leine in N, wenn das Gewicht der Leine vernachlässigt wird?")),
+        steps: X((w) => [
+          w("Her yarım ip: yatay 2,4 m, düşey 0,7 m → uzunluk √(2,4² + 0,7²) = 2,5 m; ipin yatayla açısı için sin θ = 0,7/2,5 = 0,28.", "Each half of the line: horizontal 2.4 m, vertical 0.7 m → length √(2.4² + 0.7²) = 2.5 m; for its angle with the horizontal, sin θ = 0.7/2.5 = 0.28.", "Jede Leinenhälfte: horizontal 2,4 m, vertikal 0,7 m → Länge √(2,4² + 0,7²) = 2,5 m; für ihren Winkel zur Horizontalen gilt sin θ = 0,7/2,5 = 0,28."),
+          w("Düşey denge: 2·T·sin θ = G → T = {G}/(2 · 0,28) = {=G/0.56:0} N.", "Vertical equilibrium: 2·T·sin θ = G → T = {G}/(2 · 0.28) = {=G/0.56:0} N.", "Vertikales Gleichgewicht: 2·T·sin θ = G → T = {G}/(2 · 0,28) = {=G/0.56:0} N.")]),
+      },
+      { // k4 çiviye asılı tablo: telin dayanabileceği en büyük gerilme → en ağır tablo
+        vars: { T: { values: [25, 50, 75, 100] } },
+        answer: "1.6 * T", distractors: ["0.8 * T", "2 * T", "1.2 * T", "3.2 * T"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), N = [200, 40];
+          s.add(f.line(40, 30, 360, 30, "ln thick"), f.circle(...N, 3.5, "obj"), f.line(140, 120, ...N), f.line(...N, 260, 120));
+          s.add(f.rect(120, 116, 160, 74, "obj", 2), f.rect(132, 126, 136, 54, "ghost", 1));
+          aciYay(s, f, 140, 120, 26, 0, 53, "53°");
+          etiketler(s, f, 296, 70, [FC(f, "tel: T ≤ ", "wire: T ≤ ", "Draht: T ≤ ") + f.n(v.T) + " N", "Gₘₐₓ = ?"]);
+          return s;
+        },
+        text: X((w) => w("Bir tablo, iki ucu tablonun çerçevesine bağlanmış bir telle duvardaki çiviye şekildeki gibi simetrik asılacak. Telin iki kolu da yatayla 53° açı yapıyor. Tel en fazla {T} N'luk gerilme kuvvetine dayanabildiğine göre bu düzenekle asılabilecek tablonun ağırlığı en fazla kaç N'dur? " + SIN,
+          "A picture is to be hung symmetrically from a nail in the wall by a wire whose two ends are tied to the frame, as shown. Both parts of the wire make an angle of 53° with the horizontal. The wire can withstand a tension of at most {T} N. What is the maximum weight of a picture that can be hung this way, in N? " + SINen,
+          "Ein Bild soll wie abgebildet symmetrisch an einem Draht, dessen Enden am Rahmen befestigt sind, an einem Nagel in der Wand aufgehängt werden. Beide Drahtstücke bilden mit der Horizontalen 53°. Der Draht hält höchstens eine Zugkraft von {T} N aus. Wie groß darf das Gewicht des Bildes höchstens sein, in N? " + SIN)),
+        steps: X((w) => [
+          w("Simetrik asılmada iki koldaki gerilme eşittir; her birinin düşey bileşeni T·sin 53° = 0,8·T'dir.", "With symmetric hanging, the tension in both parts is equal; the vertical component of each is T·sin 53° = 0.8·T.", "Bei symmetrischer Aufhängung ist die Zugkraft in beiden Stücken gleich; die vertikale Komponente jeder ist T·sin 53° = 0,8·T."),
+          w("Düşey denge: G = 2 · 0,8 · T; T en fazla {T} N olduğundan G<sub>max</sub> = 1,6 · {T} = {=1.6*T:0} N.", "Vertical equilibrium: G = 2 · 0.8 · T; since T is at most {T} N, G<sub>max</sub> = 1.6 · {T} = {=1.6*T:0} N.", "Vertikales Gleichgewicht: G = 2 · 0,8 · T; da T höchstens {T} N ist, gilt G<sub>max</sub> = 1,6 · {T} = {=1.6*T:0} N.")]),
+      },
+      { // k5 salıncak yatay kuvvetle yana çekilip tutuluyor: bir zincirdeki gerilme
+        vars: { m: { values: [20, 24, 32, 40] } },
+        answer: "0.625 * 10 * m", distractors: ["1.25 * 10 * m", "0.5 * 10 * m", "0.4 * 10 * m", "0.375 * 10 * m"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), P = [150, 20], Q = [240, 140];
+          s.add(f.line(60, 20, 300, 20, "ln thick"), f.line(...P, ...Q), f.line(150, 20, 150, 170, "dash"));
+          s.add(f.rect(222, 140, 40, 8, "obj", 2), f.circle(242, 104, 9, "obj"), f.line(242, 113, 242, 140, "ln thick"), f.arrow(266, 144, 330, 144, "acc"), f.text(334, 140, "F", { a: "start", cls: "b" }));
+          aciYay(s, f, ...P, 34, 270, 307, "37°");
+          etiketler(s, f, 40, 70, ["m = " + f.n(v.m) + " kg", FC(f, "2 zincir", "2 chains", "2 Ketten"), FC(f, "T (bir zincir) = ?", "T (one chain) = ?", "T (eine Kette) = ?")]);
+          return s;
+        },
+        text: X((w) => w("Toplam kütlesi {m} kg olan bir çocuk ve salıncak oturağı, iki eşit zincirle asılıdır. Salıncak yatay bir F kuvvetiyle yana çekilerek zincirler düşeyle 37° açı yapacak biçimde durgun tutuluyor. Zincirlerden birindeki gerilme kuvveti kaç N'dur? (g = 10 N/kg) " + SIN,
+          "A child and the swing seat, with a total mass of {m} kg, hang from two identical chains. The swing is pulled aside by a horizontal force F and held at rest with the chains at 37° to the vertical. What is the tension in one of the chains, in N? (g = 10 N/kg) " + SINen,
+          "Ein Kind und der Schaukelsitz mit einer Gesamtmasse von {m} kg hängen an zwei gleichen Ketten. Die Schaukel wird mit einer waagerechten Kraft F zur Seite gezogen und so in Ruhe gehalten, dass die Ketten mit der Vertikalen 37° bilden. Wie groß ist die Zugkraft in einer der Ketten in N? (g = 10 N/kg) " + SIN)),
+        steps: X((w) => [
+          w("Ağırlık G = {m} · 10 = {=10*m:0} N. Yatay F yalnız yatay bileşeni dengeler; düşey denge: 2·T·cos 37° = G.", "Weight G = {m} · 10 = {=10*m:0} N. The horizontal F balances only the horizontal component; vertical equilibrium: 2·T·cos 37° = G.", "Gewicht G = {m} · 10 = {=10*m:0} N. Die waagerechte Kraft F gleicht nur die horizontale Komponente aus; vertikales Gleichgewicht: 2·T·cos 37° = G."),
+          w("T = {=10*m:0}/(2 · 0,8) = {=6.25*m:0} N.", "T = {=10*m:0}/(2 · 0.8) = {=6.25*m:0} N.", "T = {=10*m:0}/(2 · 0,8) = {=6.25*m:0} N.")]),
+      },
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

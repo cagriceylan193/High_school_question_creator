@@ -1163,4 +1163,5 @@ QB.curriculum({
   "fiz9-kaldirma-askida-karisim-zor": 9,  // FİZ.9.3.6 Kaldırma kuvveti (askıda kalma, karışım)
   "fiz9-vektor-iki-kuvvet-aci-ters-orta": 9,  // FİZ.9.2.4 iki vektör arasındaki açı (ters)
   "fiz9-vektor-toplam-fark-ayirma-zor": 9,  // FİZ.9.2.4 toplam ve fark vektörlerinden vektörleri bulma
+  "fiz9-vektor-iki-ip-denge-zor": 9,  // FİZ.9.2.4 bileşenlere ayırma, iki iple asılı yükte denge
 });

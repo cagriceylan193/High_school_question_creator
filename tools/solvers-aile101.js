@@ -87,4 +87,15 @@ S["fiz9-vektor-toplam-fark-ayirma-zor"] = (s) => {
   return h(s.S / 2, s.D / 2);
 };
 
+S["fiz9-vektor-iki-ip-denge-zor"] = (s) => {
+  const k = s.kurgu, d = Math.PI / 180, sn = (a) => Math.round(Math.sin(a * d) * 10) / 10, cs = (a) => Math.round(Math.cos(a * d) * 10) / 10; // 37/53 yuvarlaması (0,6/0,8)
+  // iki bilinmeyenli doğrusal sistem: a1·x + b1·y = c1, a2·x + b2·y = c2 (Cramer)
+  const coz = (a1, b1, c1, a2, b2, c2) => { const det = a1 * b2 - a2 * b1; return [(c1 * b2 - c2 * b1) / det, (a1 * c2 - a2 * c1) / det]; };
+  if (k === 1) return coz(cs(37), -cs(53), 0, sn(37), sn(53), s.G)[1];
+  if (k === 2) return coz(sn(37), -1, 0, cs(37), 0, s.G)[1];           // T1, T2: yatay T1 sin37 = T2; düşey T1 cos37 = G
+  if (k === 3) { const L = Math.hypot(2.4, 0.7); return s.G / (2 * (0.7 / L)); }
+  if (k === 4) return 2 * s.T * sn(53);
+  return (10 * s.m) / (2 * cs(37));
+};
+
 module.exports = S;
