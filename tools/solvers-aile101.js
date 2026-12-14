@@ -57,4 +57,14 @@ S["fiz9-kaldirma-askida-karisim-zor"] = (s) => {
   return kok((r) => rho([[1, s.Vw], [r, 100]]) - s.d, 1, 5);
 };
 
+S["fiz9-vektor-iki-kuvvet-aci-ters-orta"] = (s) => {
+  // bileşenlerle: A x ekseninde, B θ açısında; |A + B| = R olan θ'yı 0–180° arasında tara
+  let best = 0, err = Infinity;
+  for (let t = 0; t <= 180; t += 0.5) {
+    const r = Math.hypot(s.A + s.B * Math.cos((t * Math.PI) / 180), s.B * Math.sin((t * Math.PI) / 180));
+    if (Math.abs(r - s.R) < err) { err = Math.abs(r - s.R); best = t; }
+  }
+  return best;
+};
+
 module.exports = S;
