@@ -1302,7 +1302,30 @@
     g += F.line(x - 6, ys + 6, x - 6, ys - L) + F.line(x + 6, ys + 6, x + 6, ys - L) + F.line(x - 6, ys - L, x + 6, ys - L);
     return g + (o.et ? F.dimV(x + 18, ys, ys - hpx, o.et) : "");
   }
-  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi, esitKolluTerazi, asiliNesne, ustGorunus, yapi, barometre });
+  // suYolu(x, yb, kind, o): basınçlı sıvının yükselmesi sahneleri; yb zemin (ya da çıkış) çizgisi y, o.h düşey uzunluk (px).
+  //   "fiskiye": x ağız ekseni; ağız + yer altı borusu + o.h boyunda kesikli fışkırma (tepe noktasında küçük damlalar).
+  //   "boru": x boru ekseni; zemine dik açık boru (o.L = o.h + 30 boy) içinde o.h yüksekliğinde sıvı (o.cls = "liq").
+  //   "baraj": x baraj duvarının alt sol köşesi; sağında yüzeyi yb − o.h olan göl (o.w = 120), duvar dibinden sola türbine giden boru.
+  function suYolu(x, yb, kind, o = {}) {
+    const F = root.QB_FIG, h = o.h || 100, cls = o.cls || "liq";
+    if (kind === "fiskiye") {
+      let g = F.line(x - 60, yb + 10, x - 4, yb + 10, "ln thick") + F.line(x - 4, yb + 10, x - 4, yb - 4, "ln thick") + F.line(x + 4, yb + 10, x + 4, yb - 4, "ln thick");
+      g += F.rect(x - 6, yb - 10, 12, 8, "obj", 2) + F.line(x, yb - 12, x, yb - h, "dash");
+      for (const dx of [-8, 0, 8]) g += F.circle(x + dx, yb - h - (dx ? 0 : 6), 2.5, cls);
+      return g;
+    }
+    if (kind === "boru") {
+      const L = o.L || h + 30;
+      return F.rect(x - 7, yb - h, 14, h, cls, 0) + F.line(x - 7, yb + 6, x - 7, yb - L, "ln thick") + F.line(x + 7, yb + 6, x + 7, yb - L, "ln thick");
+    }
+    if (kind === "baraj") {
+      const w = o.w || 120, ys = yb - h;
+      return F.rect(x + 22, ys, w, h, cls, 0) + F.poly([[x, yb], [x + 22, yb], [x + 22, ys - 10], [x + 10, ys - 10]], "obj") + F.line(x + 22, ys, x + 22 + w, ys) +
+        F.line(x + 22 + w, ys, x + 22 + w, yb) + F.line(x + 22, yb, x + 22 + w, yb) + F.line(x + 22, yb - 6, x - 60, yb - 6, "ln thick") + F.circle(x - 70, yb - 6, 10, "obj");
+    }
+    return "";
+  }
+  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi, esitKolluTerazi, asiliNesne, ustGorunus, yapi, barometre, suYolu });
 
   // --- Basınç sahneleri (K14 parti 13): vantuz, kapaklı kap, pistonlu silindir ---
   // vantuz(x, y, w, o): düşey yüzeye (x'te; taramalı duvar solda) yapışmış vantuz — yarım küre kap (yükseklik w), sağda sap ve halka.

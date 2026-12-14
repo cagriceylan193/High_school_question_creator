@@ -105,4 +105,11 @@ S["fiz9-basinc-yukseklik-acik-hava-kolay"] = (s) => {
   return dP / 1000;                                 // kPa
 };
 
+S["fiz9-basinc-su-yukselme-kolay"] = (s) => {
+  const k = s.kurgu, rho = k === 4 ? 900 : 1000, Pa = k === 5 ? s.P * 1e6 : s.P * 1e3;
+  // h'yi artırarak sütun basıncı verilen basınca ulaşana dek ilerle (1 cm adım)
+  let h = 0; while (rho * g * (h + 0.01) <= Pa + 1e-6) h += 0.01;
+  return Math.round(h * 100) / 100;
+};
+
 module.exports = S;

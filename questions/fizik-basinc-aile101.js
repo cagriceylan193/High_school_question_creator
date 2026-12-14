@@ -104,5 +104,95 @@
     ],
   });
 
+  // ---------- 2) fiz9-basinc-su-yukselme-kolay: basınçtan sıvının yükselebileceği yükseklik, h = P/(ρ·g) ----------
+  const ACIK = (w) => w(" (Verilen basınç açık hava basıncının üstündeki kısımdır; sürtünme ve kayıplar önemsenmeyecek.)", " (The given pressure is the part above atmospheric pressure; friction and losses are neglected.)", " (Der angegebene Druck ist der Anteil über dem Luftdruck; Reibung und Verluste werden vernachlässigt.)");
+  QB.add({
+    id: "fiz9-basinc-su-yukselme-kolay", subject: "fizik", topic: "basinc", grade: 9, level: 1,
+    aile: "a101-basinc-su-yukselme", outcome: "FİZ.9.3.3", beceri: ["KB2.10"], decimals: 0, unit: "m",
+    scenarios: [
+      { // k1 şehir şebekesi: zemindeki basınçla suyun çıkabileceği en yüksek nokta
+        vars: { P: { values: [200, 250, 300, 350] } },
+        answer: "P / 10", distractors: ["P", "P / 100", "P / 9", "P / 5"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), H = 40 + v.P / 3;
+          s.add(f.ground(20, 380, 186), f.yapi(140, 186, "bina", { w: 70, h: H + 20, kat: 8 }), f.line(122, 186, 122, 186 - H, "ln thick"), f.dimV(110, 186, 186 - H, "h = ?", true, true));
+          s.add(f.ekran(250, 100, 130, 56, "P = " + f.n(v.P) + " kPa", FC(f, "zemindeki boru", "pipe at ground", "Rohr am Boden")));
+          return s;
+        },
+        text: X((w) => w("Bir binanın zemin katındaki ana su borusunda suyun basıncı {P} kPa ölçülüyor. Bu basınçla su, ana borudan en fazla kaç m yükseğe çıkabilir? (Suyun özkütlesi 1000 kg/m³, g = 10 N/kg)" + ACIK(w),
+          "The water pressure in the main water pipe on the ground floor of a building is measured as {P} kPa. With this pressure, to what maximum height above the main pipe can the water rise, in m? (Density of water 1000 kg/m³, g = 10 N/kg)" + ACIK(w),
+          "Im Hauptwasserrohr im Erdgeschoss eines Gebäudes wird ein Wasserdruck von {P} kPa gemessen. Bis zu welcher Höhe über dem Hauptrohr kann das Wasser mit diesem Druck höchstens steigen, in m? (Dichte von Wasser 1000 kg/m³, g = 10 N/kg)" + ACIK(w))),
+        steps: X((w) => [
+          w("Su, sütununun basıncı borudaki basınca eşit olana dek yükselir: P = ρ·g·h.", "The water rises until the pressure of its column equals the pressure in the pipe: P = ρ·g·h.", "Das Wasser steigt, bis der Druck seiner Säule gleich dem Druck im Rohr ist: P = ρ·g·h."),
+          w("h = P/(ρ·g) = {=P*1000:0}/(1000 · 10) = {=P/10:0} m.", "h = P/(ρ·g) = {=P*1000:0}/(1000 · 10) = {=P/10:0} m.", "h = P/(ρ·g) = {=P*1000:0}/(1000 · 10) = {=P/10:0} m.")]),
+      },
+      { // k2 bahçe fıskiyesi: ağızdaki basınçla düşey su hüzmesinin yüksekliği
+        vars: { P: { values: [50, 80, 120, 150] } },
+        answer: "P / 10", distractors: ["P", "P / 2", "P / 20", "P / 5"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), H = 30 + v.P * 0.8;
+          s.add(f.ground(20, 380, 180), f.suYolu(160, 180, "fiskiye", { h: H }), f.dimV(196, 168, 180 - H, "h = ?", false, true));
+          s.add(f.ekran(250, 120, 130, 56, "P = " + f.n(v.P) + " kPa", FC(f, "fıskiye ağzı", "nozzle", "Düse")));
+          return s;
+        },
+        text: X((w) => w("Bir parktaki fıskiyenin ağzına gelen suyun basıncı {P} kPa'dır. Fıskiyeden düşey yukarı fışkıran su, ağızdan en fazla kaç m yükseğe çıkabilir? (Suyun özkütlesi 1000 kg/m³, g = 10 N/kg)" + ACIK(w),
+          "The pressure of the water reaching the nozzle of a fountain in a park is {P} kPa. To what maximum height above the nozzle can the water shooting vertically upward rise, in m? (Density of water 1000 kg/m³, g = 10 N/kg)" + ACIK(w),
+          "Der Druck des Wassers an der Düse eines Springbrunnens in einem Park beträgt {P} kPa. Bis zu welcher Höhe über der Düse kann das senkrecht nach oben spritzende Wasser höchstens steigen, in m? (Dichte von Wasser 1000 kg/m³, g = 10 N/kg)" + ACIK(w))),
+        steps: X((w) => [
+          w("Ağızdaki basınç, suyu P = ρ·g·h bağıntısındaki h yüksekliğine kadar çıkarabilir.", "The pressure at the nozzle can lift the water up to the height h in P = ρ·g·h.", "Der Druck an der Düse kann das Wasser bis zur Höhe h in P = ρ·g·h heben."),
+          w("h = {=P*1000:0} Pa/(1000 · 10) = {=P/10:0} m.", "h = {=P*1000:0} Pa/(1000 · 10) = {=P/10:0} m.", "h = {=P*1000:0} Pa/(1000 · 10) = {=P/10:0} m.")]),
+      },
+      { // k3 artezyen kuyusu: yeraltı suyunun borudaki yükselmesi
+        vars: { P: { values: [30, 40, 60, 90] } },
+        answer: "P / 10", distractors: ["P", "P / 2", "10 * P", "P / 5"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), H = 20 + v.P * 1.4;
+          s.add(f.ground(20, 380, 170), f.rect(20, 180, 360, 18, "liq", 0), f.suYolu(160, 170, "boru", { h: H, L: H + 24 }), f.dimV(180, 170, 170 - H, "h = ?", false, true));
+          s.add(f.ekran(250, 60, 130, 56, "P = " + f.n(v.P) + " kPa", FC(f, "kuyu ağzında", "at the wellhead", "am Brunnenkopf")), f.text(30, 194, FC(f, "basınçlı yeraltı suyu", "confined groundwater", "gespanntes Grundwasser"), { a: "start", size: 11, halo: true }));
+          return s;
+        },
+        text: X((w) => w("Bir artezyen kuyusunda, kuyu ağzındaki suyun basıncı {P} kPa ölçülüyor. Kuyu ağzına dik olarak bağlanan uzun, üstü açık bir boruda su, kuyu ağzından kaç m yükseğe çıkar? (Suyun özkütlesi 1000 kg/m³, g = 10 N/kg)" + ACIK(w),
+          "In an artesian well, the water pressure at the wellhead is measured as {P} kPa. In a long vertical pipe, open at the top and connected to the wellhead, how high above the wellhead does the water rise, in m? (Density of water 1000 kg/m³, g = 10 N/kg)" + ACIK(w),
+          "In einem artesischen Brunnen wird am Brunnenkopf ein Wasserdruck von {P} kPa gemessen. Wie hoch über den Brunnenkopf steigt das Wasser in einem langen, oben offenen, senkrecht aufgesetzten Rohr, in m? (Dichte von Wasser 1000 kg/m³, g = 10 N/kg)" + ACIK(w))),
+        steps: X((w) => [
+          w("Borudaki su sütunu durduğunda dibindeki basıncı kuyu ağzındaki basınca eşittir: ρ·g·h = {P} kPa.", "When the water column in the pipe comes to rest, the pressure at its bottom equals the wellhead pressure: ρ·g·h = {P} kPa.", "Wenn die Wassersäule im Rohr zur Ruhe kommt, ist der Druck an ihrem Fuß gleich dem Druck am Brunnenkopf: ρ·g·h = {P} kPa."),
+          w("h = {=P*1000:0}/(1000 · 10) = {=P/10:0} m.", "h = {=P*1000:0}/(1000 · 10) = {=P/10:0} m.", "h = {=P*1000:0}/(1000 · 10) = {=P/10:0} m.")]),
+      },
+      { // k4 zeytinyağı fabrikası: pompa basıncıyla yağın çıkabileceği yükseklik
+        vars: { P: { values: [54, 72, 90, 108] } },
+        answer: "P / 9", distractors: ["P / 10", "P / 90", "P", "10 * P / 9"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), H = 20 + v.P * 1.2;
+          s.add(f.ground(20, 380, 180), f.rect(96, 160, 56, 20, "obj", 3), f.suYolu(160, 166, "boru", { h: H - 10, L: H + 14, cls: "liq2" }), f.dimV(180, 166, 176 - H, "h = ?", false, true));
+          s.add(f.ekran(250, 60, 130, 56, "P = " + f.n(v.P) + " kPa", FC(f, "pompa çıkışı", "pump outlet", "Pumpenausgang")), f.text(124, 174, FC(f, "pompa", "pump", "Pumpe"), { size: 10 }));
+          s.add(f.text(250, 150, FC(f, "yağ: 900 kg/m³", "oil: 900 kg/m³", "Öl: 900 kg/m³"), { a: "start", halo: true }));
+          return s;
+        },
+        text: X((w) => w("Bir zeytinyağı fabrikasında pompanın çıkışındaki yağ basıncı {P} kPa'dır. Pompa, yağı düşey bir borudan en fazla kaç m yükseğe basabilir? (Zeytinyağının özkütlesi 900 kg/m³, g = 10 N/kg)" + ACIK(w),
+          "In an olive-oil factory, the oil pressure at the pump outlet is {P} kPa. To what maximum height can the pump push the oil up a vertical pipe, in m? (Density of olive oil 900 kg/m³, g = 10 N/kg)" + ACIK(w),
+          "In einer Olivenölfabrik beträgt der Öldruck am Pumpenausgang {P} kPa. Bis zu welcher Höhe kann die Pumpe das Öl in einem senkrechten Rohr höchstens drücken, in m? (Dichte von Olivenöl 900 kg/m³, g = 10 N/kg)" + ACIK(w))),
+        steps: X((w) => [
+          w("Yağ sütununun basıncı pompa basıncına eşit olana dek yükselir: P = ρ<sub>yağ</sub>·g·h.", "The oil column rises until its pressure equals the pump pressure: P = ρ<sub>oil</sub>·g·h.", "Die Ölsäule steigt, bis ihr Druck gleich dem Pumpendruck ist: P = ρ<sub>Öl</sub>·g·h."),
+          w("h = {=P*1000:0}/(900 · 10) = {=P/9:0} m.", "h = {=P*1000:0}/(900 · 10) = {=P/9:0} m.", "h = {=P*1000:0}/(900 · 10) = {=P/9:0} m.")]),
+      },
+      { // k5 baraj cebri borusu: türbin girişindeki basınçtan göl yüzeyinin yüksekliği
+        vars: { P: { values: [0.8, 1.2, 1.5, 2] } },
+        answer: "100 * P", distractors: ["10 * P", "1000 * P", "120 * P", "50 * P"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), H = 60 + v.P * 50;
+          s.add(f.ground(20, 380, 190), f.suYolu(200, 190, "baraj", { h: H, w: 150 }), f.dimV(186, 190, 190 - H, "h = ?", true, true));
+          etiketler(s, f, 24, 40, [FC(f, "türbin girişinde:", "at the turbine inlet:", "am Turbineneinlass:"), "P = " + f.n(v.P) + " MPa"]); s.add(f.text(130, 166, FC(f, "türbin", "turbine", "Turbine"), { size: 11, cls: "mut" }));
+          return s;
+        },
+        text: X((w) => w("Bir hidroelektrik santralinde, barajın dibinden türbine inen borudaki suyun türbin girişindeki basıncı {P} MPa'dır. Su akmıyorken baraj gölünün yüzeyi türbin girişinden kaç m yukarıdadır? (Suyun özkütlesi 1000 kg/m³, g = 10 N/kg; açık hava basıncı hesaba katılmayacak.)",
+          "In a hydroelectric power plant, the pressure of the water at the turbine inlet, in the pipe running down from the base of the dam, is {P} MPa. When the water is not flowing, how many metres above the turbine inlet is the surface of the reservoir? (Density of water 1000 kg/m³, g = 10 N/kg; ignore atmospheric pressure.)",
+          "In einem Wasserkraftwerk beträgt der Wasserdruck am Turbineneinlass in der vom Fuß der Staumauer herabführenden Leitung {P} MPa. Wie viele Meter über dem Turbineneinlass liegt die Oberfläche des Stausees, wenn das Wasser nicht fließt? (Dichte von Wasser 1000 kg/m³, g = 10 N/kg; Luftdruck nicht berücksichtigen.)")),
+        steps: X((w) => [
+          w("Durgun suda türbin girişindeki basınç göl yüzeyinden olan derinliğe bağlıdır: P = ρ·g·h; {P} MPa = {=P*1000000:0} Pa.", "In still water the pressure at the turbine inlet depends on the depth below the lake surface: P = ρ·g·h; {P} MPa = {=P*1000000:0} Pa.", "In ruhendem Wasser hängt der Druck am Turbineneinlass von der Tiefe unter der Seeoberfläche ab: P = ρ·g·h; {P} MPa = {=P*1000000:0} Pa."),
+          w("h = {=P*1000000:0}/(1000 · 10) = {=100*P:0} m.", "h = {=P*1000000:0}/(1000 · 10) = {=100*P:0} m.", "h = {=P*1000000:0}/(1000 · 10) = {=100*P:0} m.")]),
+      },
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

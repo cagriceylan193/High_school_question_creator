@@ -155,6 +155,7 @@ const ORNEK = [
   ["ustGorunus", "Mekanik", 300, 60, `f.ustGorunus(90, 30, "gemi", { et: "gemi" }) + f.ustGorunus(190, 30, "kizak", { et: "kızak" }) + f.ustGorunus(250, 26, "dron", { et: "dron" })`],
   ["yapi", "Basınç", 380, 170, `f.ground(10, 370, 120) + f.yapi(20, 120, "bina", { w: 50, h: 100 }) + f.yapi(120, 120, "kuyu", { h: 44, kabin: 18 }) + f.yapi(200, 120, "teleferik", { x2: 350, y2: 20, t: 0.5 })`],
   ["barometre", "Basınç", 200, 170, `f.barometre(50, 160, 110, { et: "h₁" }) + f.barometre(140, 160, 96, { L: 140, et: "h₂" })`],
+  ["suYolu", "Basınç", 380, 150, `f.suYolu(80, 120, "fiskiye", { h: 90 }) + f.suYolu(150, 120, "boru", { h: 70 }) + f.suYolu(260, 130, "baraj", { h: 90, w: 90 })`],
   ["kapSivi", "Kaldırma", 340, 150, `f.kapSivi(10, 20, 100, 120, 80, { kind: "beher" }) + f.kapSivi(120, 20, 100, 120, 60, { kind: "akvaryum", cls: "liq2", cls2: "liq", lh2: 30 }) + f.kapSivi(230, 20, 100, 120, 90, { kind: "kova" })`],
   ["cisimSekli", "Kaldırma", 340, 60, `["blok", "kure", "tahta", "buz", "tas", "silindir", "mantar"].map((k, i) => f.cisimSekli(25 + i * 48, 30, 36, 36, k)).join("")`],
   ["dinamometre", "Kaldırma", 100, 110, `f.dinamometre(50, 10, "12 N")`],
