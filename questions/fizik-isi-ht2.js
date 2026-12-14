@@ -249,7 +249,7 @@
   // Aynı güçte (P) ısıtıcı, aynı su (m, T0 → T1); A kabı yalıtımsız (süre tA dk), B kabı yalıtımlı (süre tB dk). c = 4,2 kJ/kg·°C.
   function yalFig(f, v, o) {
     const s = f.svg(340, 196), kw = 92, kh = 74, ky = 52;
-    [[24, "A", "tA", false], [214, "B", "tB", true]].forEach(([x, ad, tk, yal]) => {
+    [[18, "A", "tA", false], [226, "B", "tB", true]].forEach(([x, ad, tk, yal]) => {
       if (yal && !o.kapakB) s.add(f.rect(x - 7, ky - 7, kw + 14, kh + 14, "ghost", 4));
       s.add(f.isiKap(x, ky, kw, kh, o.kap, { sivi: 0.6, cls: "liq", kapak: !!(o.kapakB && yal) }));
       if (o.kaynak === "daldirma") s.add(f.isitici(x + kw * 0.3, ky + 24, 20, "daldirma", ""));
@@ -257,7 +257,7 @@
       s.add(f.text(x + kw / 2, 30, ad + ": " + FC(f, yal ? o.yal[0] : o.yok[0], yal ? o.yal[1] : o.yok[1], yal ? o.yal[2] : o.yok[2]), { cls: "b", size: 12 }));
       s.add(f.text(x + kw / 2, 184, "t = " + f.$(tk) + " " + FC(f, "dk", "min", "min"), { cls: "mut", size: 12 }));
     });
-    s.add(f.text(170, 80, "P = " + f.$("P") + " W", { cls: "mut", size: 11 }), f.text(170, 100, f.$("m") + " kg", { cls: "mut", size: 11 }), f.text(170, 120, f.$("T0") + " → " + f.$("T1") + " °C", { cls: "mut", size: 11 }));
+    s.add(f.text(172, 80, "P = " + f.$("P") + " W", { cls: "mut", size: 10 }), f.text(172, 100, f.$("m") + " kg", { cls: "mut", size: 10 }), f.text(172, 120, f.$("T0") + " → " + f.$("T1") + " °C", { cls: "mut", size: 10 }));
     return s;
   }
   const yv = (m, T0, T1, P, tA, tB) => ({ p: P5, m: pk(...m), T0: pk(...T0), T1: pk(...T1), P: pk(...P), tA: pk(...tA), tB: pk(...tB),

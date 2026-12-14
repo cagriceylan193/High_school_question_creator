@@ -17,7 +17,7 @@
     const panel = (cx, oku, sivi) => {
       s.add(f.dinamometre(cx, 12, oku, { uz: 24 }));
       if (sivi) s.add(f.kapSivi(cx - 38, 84, 76, 80, 70, { kind: "beher", cls: sivi.cls }));
-      s.add(f.cisimSekli(cx, 98 + ch / 2, cw, ch, o.kind));
+      s.add(f.line(cx, 94, cx, 108, "ln"), f.cisimSekli(cx, 108 + ch / 2, cw, ch, o.kind));
     };
     panel(62, f.n(v.G, 2) + " N", null);
     panel(170, f.n(v.Gw, 2) + " N", { cls: "liq" });
