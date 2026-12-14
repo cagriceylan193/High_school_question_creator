@@ -222,6 +222,7 @@
     "fizik-kuvvet-ht3.js",
     "fizik-kaldirma-ht3.js",
     "fizik-madde-ht3.js",
+    "fizik-vektor-ht3.js",
   ];
   g.QB_LISTE = LISTE;
   // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve

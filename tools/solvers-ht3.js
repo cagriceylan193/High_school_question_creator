@@ -99,4 +99,12 @@ S["yazili-madde-boyut-olcekleme-taban-basinci"] = { parts: {
   2: (s) => (s.m0 * Math.pow(s.k, 3) * g) / (s.A0 * Math.pow(s.k, 2) * 1e-4) / 1000,
 } };
 
+// ---- vektör: rüzgâr/akıntı ve rota (rota yönü + ; açı kurguya göre, km/h) ----
+const RZ = { 1: [0.6, 0.8, 1], 2: [0.8, 0.6, -1], 3: [0.8, 0.6, 1], 4: [0.6, 0.8, -1], 5: [0.8, 0.6, -1] };
+S["yazili-vektor-ruzgar-yere-gore-hiz-rota"] = { parts: {
+  0: (s) => { const [c, , sa] = RZ[s.kurgu]; return sa * s.w * c; },
+  1: (s) => { const [c, n, sa] = RZ[s.kurgu]; return Math.hypot(s.v + sa * s.w * c, s.w * n); },
+  2: (s) => { const [c, n, sa] = RZ[s.kurgu]; return Math.sqrt(s.v * s.v - Math.pow(s.w * n, 2)) + sa * s.w * c; },
+} };
+
 module.exports = S;
