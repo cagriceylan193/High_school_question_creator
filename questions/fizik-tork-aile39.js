@@ -218,8 +218,8 @@
           const s = f.svg(340, 170), x0 = 36, y = 88, sc = 216, x1 = x0 + v.L1 * sc, x2 = x0 + v.L2 * sc;
           const hex = [0, 1, 2, 3, 4, 5].map((i) => [x0 + 14 * Math.cos(rad(60 * i + 30)), y + 14 * Math.sin(rad(60 * i + 30))]);
           s.add(f.rect(x0, y - 4, x1 - x0, 8, "obj"), f.rect(x0 + 0.55 * (x1 - x0), y - 7, x2 - x0 - 0.55 * (x1 - x0), 14, "obj", 3), f.poly(hex, "obj"), f.dot(x0, y, 2.5), f.text(x0, y - 26, "O", { cls: "b", halo: true }),
-            f.arrow(x1, y - 46, x1, y - 9, "acc", 8), f.text(x1 + 6, y - 42, "F₁", { cls: "b", halo: true, a: "start" }),
-            f.arrow(x2 - 4, y - 46, x2 - 4, y - 9, "acc", 8), f.text(x2 - 10, y - 42, "F₂", { cls: "b", halo: true, a: "end" }),
+            f.arrow(x1, y - 46, x1, y - 9, "acc", 8), f.text(x1 - 6, y - 42, "F₁", { cls: "b", halo: true, a: "end" }),
+            f.arrow(x2 - 4, y - 46, x2 - 4, y - 9, "acc", 8), f.text(x2 + 2, y - 42, "F₂", { cls: "b", halo: true, a: "start" }), // adlar okların dışında: kısa boruda bitişmez
             f.dimH(x0, x1, y + 28, "L₁ = " + f.n(v.L1) + " m", true, true), f.dimH(x0, x2, y + 56, "L₂ = " + f.n(v.L2) + " m", true, true));
           return s;
         },

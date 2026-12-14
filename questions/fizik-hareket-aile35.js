@@ -185,7 +185,7 @@
       aile: "aile35-ardisik-aralik", unit: U("m/s²"),
       scenarios: [
         { // k1 otomobil hızlanıyor, a isteniyor
-          vars: { v0: { values: [4, 6, 8, 10] }, a: { values: [2, 4] }, t: { values: [2, 3, 4] }, x1: "v0 * t + a * t^2 / 2", x2: "v0 * t + 1.5 * a * t^2" },
+          vars: { v0: { values: [4, 6, 8, 10] }, a: { values: [1, 2, 3, 4] }, t: { values: [2, 3, 4] }, x1: "v0 * t + a * t^2 / 2", x2: "v0 * t + 1.5 * a * t^2" }, where: "x1 == round(x1)",
           answer: "a", distractors: ["(x2 - x1) / t", "x1 / t^2", "(x2 - x1) / (2 * t^2)", "2 * (x2 - x1) / t^2", "(x2 + x1) / (2 * t)"],
           figure: fig("car", (f) => FC(f, "otomobil", "car", "Auto")),
           text: X((w) => w("Düz bir yolda ilerleyen otomobil sabit ivmeyle hızlanıyor. Ölçüm başladıktan sonra art arda gelen iki {t} s'lik aralığın ilkinde {x1} m, ikincisinde {x2} m yol alıyor. Otomobilin ivmesi kaç m/s²'dir?",
@@ -280,7 +280,7 @@
           ]),
         },
         { // k2 B, A bırakıldıktan T0 s sonra atılıyor: B'nin uçuş süresi
-          vars: { T0: { values: [1, 2] }, v0: { values: [20, 30] }, tau: { values: [1, 2] }, d: "tau * (v0 + 10 * T0) + 5 * T0^2" }, where: "d <= 90", unit: U("s"), decimals: 0, answer: "tau",
+          vars: { T0: { values: [1, 2] }, v0: { values: [20, 30] }, tau: { values: [0.5, 1, 1.5, 2] }, d: "tau * (v0 + 10 * T0) + 5 * T0^2" }, where: "d <= 90", unit: U("s"), decimals: 1, answer: "tau",
           distractors: ["d / v0", "d / (v0 + 10 * T0)", "d / v0 - T0", "(d - 5 * T0^2) / v0", "tau + T0"],
           figure: (v, f) => karsiFig(f, { d: v.d, aEt: FC(f, "t = 0'da bırakılıyor", "released at t = 0", "bei t = 0 losgelassen"), bEt: "v₀ = " + f.n(v.v0) + " m/s", dEt: "d = " + f.n(v.d) + " m", mEt: FC(f, "B, ", "B, ", "B, ") + "T₀ = " + f.n(v.T0) + FC(f, " s sonra atılıyor", " s later", " s später") }),
           text: X((w) => w("Yerden {d} m yükseklikteki bir çatıdan A cismi serbest bırakılıyor. A'nın bırakılmasından {T0} s sonra, doğrudan altındaki yerden B cismi düşey yukarı {v0} m/s hızla fırlatılıyor. Hava direnci önemsizdir (g = 10 m/s²). Cisimler, B fırlatıldıktan kaç saniye sonra yan yana gelir?",
@@ -298,10 +298,10 @@
             "From a roof terrace {d} m above the ground, body A is thrown vertically downward at {vA} m/s; at the same moment body B is launched vertically upward at {vB} m/s from the ground directly below. Neglect air resistance (g = 10 m/s²). How many seconds after the throw are the bodies side by side?",
             "Von einer Dachterrasse in {d} m Höhe wird Körper A mit {vA} m/s senkrecht nach unten geworfen; im selben Moment wird direkt darunter vom Boden Körper B mit {vB} m/s senkrecht nach oben geschossen. Luftwiderstand ist vernachlässigbar (g = 10 m/s²). Nach wie vielen Sekunden befinden sich die Körper auf gleicher Höhe?")),
           steps: X((w) => [
-            w("Her iki cisim de aynı g ivmesiyle hareket eder; aralarındaki bağıl ivme sıfırdır. Birbirine yaklaşma hızı sabit: v_A + v_B = {=vA+vB:0} m/s.",
-              "Both bodies have the same acceleration g, so their relative acceleration is zero. They approach each other at a constant speed: v_A + v_B = {=vA+vB:0} m/s.",
-              "Beide Körper haben dieselbe Beschleunigung g, die Relativbeschleunigung ist also null. Sie nähern sich mit konstanter Geschwindigkeit: v_A + v_B = {=vA+vB:0} m/s."),
-            w("t = d / (v_A + v_B) = {d} / {=vA+vB:0} = {=d/(vA+vB):1} s.", "t = d / (v_A + v_B) = {d} / {=vA+vB:0} = {=d/(vA+vB):1} s.", "t = d / (v_A + v_B) = {d} / {=vA+vB:0} = {=d/(vA+vB):1} s."),
+            w("Her iki cisim de aynı g ivmesiyle hareket eder; aralarındaki bağıl ivme sıfırdır. Birbirine yaklaşma hızı sabit: v<sub>A</sub> + v<sub>B</sub> = {=vA+vB:0} m/s.",
+              "Both bodies have the same acceleration g, so their relative acceleration is zero. They approach each other at a constant speed: v<sub>A</sub> + v<sub>B</sub> = {=vA+vB:0} m/s.",
+              "Beide Körper haben dieselbe Beschleunigung g, die Relativbeschleunigung ist also null. Sie nähern sich mit konstanter Geschwindigkeit: v<sub>A</sub> + v<sub>B</sub> = {=vA+vB:0} m/s."),
+            w("t = d / (v<sub>A</sub> + v<sub>B</sub>) = {d} / {=vA+vB:0} = {=d/(vA+vB):1} s.", "t = d / (v<sub>A</sub> + v<sub>B</sub>) = {d} / {=vA+vB:0} = {=d/(vA+vB):1} s.", "t = d / (v<sub>A</sub> + v<sub>B</sub>) = {d} / {=vA+vB:0} = {=d/(vA+vB):1} s."),
           ]),
         },
         { // k4 A yukarı atılıyor, B yerden daha hızlı yukarı atılıyor: v_B isteniyor
@@ -312,8 +312,8 @@
             "From a platform {d} m above the ground body A is thrown vertically upward at {vA} m/s; at the same moment body B is also thrown vertically upward from the ground directly below. B catches up with A and they are side by side after {t} s. Neglect air resistance (g = 10 m/s²). At what speed was B thrown, in m/s?",
             "Von einer Plattform in {d} m Höhe wird Körper A mit {vA} m/s senkrecht nach oben geworfen; im selben Moment wird direkt darunter vom Boden Körper B ebenfalls senkrecht nach oben geworfen. B holt A ein, nach {t} s sind sie auf gleicher Höhe. Luftwiderstand ist vernachlässigbar (g = 10 m/s²). Mit welcher Geschwindigkeit wurde B geworfen, in m/s?")),
           steps: X((w) => [
-            w("Her ikisi de g ile yavaşladığından aralarındaki fark sabit hızla kapanır: v_B − v_A = d / t = {d} / {t} = {=d/t:0} m/s.", "Both decelerate with g, so the gap closes at a constant rate: v_B − v_A = d / t = {d} / {t} = {=d/t:0} m/s.", "Beide werden mit g gebremst, der Abstand schließt sich also mit konstanter Rate: v_B − v_A = d / t = {d} / {t} = {=d/t:0} m/s."),
-            w("v_B = {=d/t:0} + {vA} = {vB} m/s.", "v_B = {=d/t:0} + {vA} = {vB} m/s.", "v_B = {=d/t:0} + {vA} = {vB} m/s.")]),
+            w("Her ikisi de g ile yavaşladığından aralarındaki fark sabit hızla kapanır: v<sub>B</sub> − v<sub>A</sub> = d / t = {d} / {t} = {=d/t:0} m/s.", "Both decelerate with g, so the gap closes at a constant rate: v<sub>B</sub> − v<sub>A</sub> = d / t = {d} / {t} = {=d/t:0} m/s.", "Beide werden mit g gebremst, der Abstand schließt sich also mit konstanter Rate: v<sub>B</sub> − v<sub>A</sub> = d / t = {d} / {t} = {=d/t:0} m/s."),
+            w("v<sub>B</sub> = {=d/t:0} + {vA} = {vB} m/s.", "v<sub>B</sub> = {=d/t:0} + {vA} = {vB} m/s.", "v<sub>B</sub> = {=d/t:0} + {vA} = {vB} m/s.")]),
         },
         { // k5 yükselen asansörden bırakılan cisim: buluşma yüksekliği
           vars: { u: { values: [2, 4, 5] }, v0: { values: [20, 25, 30] }, t: { values: [1, 2, 3] }, d: "(v0 - u) * t" }, where: "d <= 80", unit: U("m"), decimals: 0, answer: "v0 * t - 5 * t^2",

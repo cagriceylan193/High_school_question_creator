@@ -36,7 +36,7 @@
         solution: L3("F = B·I·L·sin θ = {=B*I*L:5} · {sn} = {=B*I*L*sn:5} N = {=c*B*I*L*sn:2} {if:c == 1|N|mN}.", "F = B·I·L·sin θ = {=B*I*L:5} · {sn} = {=B*I*L*sn:5} N = {=c*B*I*L*sn:2} {if:c == 1|N|mN}.", "F = B·I·L·sin θ = {=B*I*L:5} · {sn} = {=B*I*L*sn:5} N = {=c*B*I*L*sn:2} {if:c == 1|N|mN}.") },
       { kind: "number", points: 2, unit: "A", answer: "Fh / (c * B * L)", decimals: 1,
         text: L3("Tel yeniden alana dik konuma getiriliyor. Tele {Fh} {if:c == 1|N|mN} büyüklüğünde kuvvet etki etmesi için telden kaç A akım geçmelidir?", "The wire is set perpendicular to the field again. What current, in A, must flow for a force of {Fh} {if:c == 1|N|mN} to act on it?", "Der Draht wird wieder senkrecht zum Feld gestellt. Welcher Strom in A muss fließen, damit eine Kraft von {Fh} {if:c == 1|N|mN} auf ihn wirkt?"),
-        solution: L3("I = F / (B·L) = {=Fh/c:5} / ({B} · {L}) = {=Fh/(c*B*L):1} A.", "I = F / (B·L) = {=Fh/c:5} / ({B} · {L}) = {=Fh/(c*B*L):1} A.", "I = F / (B·L) = {=Fh/c:5} / ({B} · {L}) = {=Fh/(c*B*L):1} A.") },
+        solution: L3("I = F / (B·L) = {=Fh/c:5} / ({B} · {L}) = {=Fh/(c*B*L):2} A.", "I = F / (B·L) = {=Fh/c:5} / ({B} · {L}) = {=Fh/(c*B*L):2} A.", "I = F / (B·L) = {=Fh/c:5} / ({B} · {L}) = {=Fh/(c*B*L):2} A.") },
     ],
     scenarios: [
       { // k1 yaylarla asılı bakır çubuk, mıknatıs kutupları arasında (mN)
@@ -122,7 +122,7 @@
       { kind: "number", points: 3, unit: "A", answer: "q * P2 / (eta * V1)", decimals: 2,
         text: L3("Transformatörün verimi η = {eta} olduğuna göre birincil (primer) bobinden geçen akım nedir?", "Given that the transformer's efficiency is η = {eta}, what is the current in the primary coil?", "Der Wirkungsgrad des Transformators ist η = {eta}. Wie groß ist der Strom in der Primärspule?"),
         partial: [{ points: 1, text: L3("Birincil bobinin çektiği gücü P₁ = P₂ / η olarak bulur.", "Finds the power drawn by the primary coil as P₁ = P₂ / η.", "Bestimmt die von der Primärspule aufgenommene Leistung als P₁ = P₂ / η.") }],
-        solution: L3("P₁ = P₂ / η = {P2} / {eta} = {=P2/eta:3}; I₁ = P₁ / V₁ = {=q*P2/(eta*V1):2}.", "P₁ = P₂ / η = {P2} / {eta} = {=P2/eta:3}; I₁ = P₁ / V₁ = {=q*P2/(eta*V1):2}.", "P₁ = P₂ / η = {P2} / {eta} = {=P2/eta:3}; I₁ = P₁ / V₁ = {=q*P2/(eta*V1):2}.") },
+        solution: L3("P₁ = P₂ / η = {P2} / {eta} = {=P2/eta:3}; I₁ = P₁ / V₁ = {=q*P2/(eta*V1):4}.", "P₁ = P₂ / η = {P2} / {eta} = {=P2/eta:3}; I₁ = P₁ / V₁ = {=q*P2/(eta*V1):4}.", "P₁ = P₂ / η = {P2} / {eta} = {=P2/eta:3}; I₁ = P₁ / V₁ = {=q*P2/(eta*V1):4}.") },
       { kind: "select", points: 1, answer: "ans",
         options: ROT(L3("Gerilim düşürücüdür; ikincil akım birincil akımdan büyüktür", "It steps the voltage down; the secondary current is larger than the primary current", "Er setzt die Spannung herab; der Sekundärstrom ist größer als der Primärstrom"),
           L3("Gerilim yükselticidir; ikincil akım birincil akımdan küçüktür", "It steps the voltage up; the secondary current is smaller than the primary current", "Er setzt die Spannung herauf; der Sekundärstrom ist kleiner als der Primärstrom"),

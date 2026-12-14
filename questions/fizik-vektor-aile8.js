@@ -65,7 +65,7 @@
   const vecDusey = (f, o) => {
     const s = f.svg(340, 160), r = (o.ang * Math.PI) / 180, hx = 150, hy = 14, L = 118, bx = hx - L * Math.sin(r), by = hy + L * Math.cos(r), R = 34;
     const ex = bx + 84 * Math.sin(r), ey = by - 84 * Math.cos(r);
-    s.add(f.line(hx - 60, hy, hx + 60, hy, "ln thick"), f.line(bx, by, hx, hy, "thin"), f.dashed(bx, by, bx, by - 96),
+    s.add(f.line(hx - 60, hy, hx + 60, hy, "ln thick"), f.line(bx, by, hx, hy, "thin"), f.dashed(bx, by, bx, Math.max(by - 96, 4)),
       f.vektorOk(bx, by, ex, ey, "", {}), f.circle(bx, by, 9),
       f.text(ex + 10, ey + 6, o.et, { a: "start", cls: "b", halo: true }),
       f.path(`M ${bx} ${by - R} A ${R} ${R} 0 0 1 ${(bx + R * Math.sin(r)).toFixed(1)} ${(by - R * Math.cos(r)).toFixed(1)}`, "thin"),
@@ -172,7 +172,7 @@
   {
     const tr = (rows) => ({ p: { values: rows.map((_, i) => i + 1) } });
     const T60 = [[3, 5, 7], [5, 3, 7], [7, 8, 13], [8, 7, 13]];   // A, B, R (60° arası)
-    const T120 = [[3, 8, 7], [5, 8, 7], [7, 15, 13], [8, 15, 13]]; // A, B, R (120° arası)
+    const T120 = [[3, 8, 7], [5, 8, 7], [7, 15, 13], [8, 15, 13], [6, 16, 14], [10, 16, 14], [5, 21, 19], [16, 21, 19]]; // A, B, R (120° arası)
     const T90 = [[6, 8, 10], [5, 12, 13], [12, 16, 20], [9, 12, 15]];
     const T4 = [[3, 0, 3, 4], [0, 3, 4, 3], [4, 0, 3, 4], [0, 2, 3, 4]]; // k4: A (ax, ay), B (bx, by): R = A + B
     QB.add({
