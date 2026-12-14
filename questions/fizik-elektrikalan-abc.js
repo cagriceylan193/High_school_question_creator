@@ -155,6 +155,41 @@
     ],
   });
 
+  // Kurgular (v2) için: sıfır alan noktası yargısının ortak çözüm adımları. us: yük biriminin 10'luk üssü ("6": μC, "9": nC).
+  // on: düzeneğe özel ilk adım ({tr,en,de}; yoksa eklenmez). Alanlar kurgu değişkenlerinden: qK, qL (birimde), EK, EL, Emid (kN/C).
+  const SN_ADIM = (us, on) => {
+    const kE = (q) => "9·10<sup>9</sup> · {" + q + "}·10<sup>−" + us + "</sup> / {=d/200}²";
+    const tr = [
+      "I. Pozitif yükün alanı yükten dışarı, negatif yükünki yüke doğrudur. {if:same|Yükler aynı işaretli: K ile L arasında iki alan zıt yönlüdür ve büyüklükleri eşitlenebilir; sıfır noktası aradadır. Doğru.|Yükler zıt işaretli: K ile L arasında iki alan aynı yönlüdür, toplanır; sıfır noktası dışarıdadır. Yanlış.}",
+      "II. Sıfır noktasında k·|q<sub>K</sub>|/x<sub>K</sub>² = k·|q<sub>L</sub>|/x<sub>L</sub>² olmalıdır; nokta büyüklüğü küçük olan yüke ({if:m1 < m2|K|L}) daha yakındır. Yargı {if:t2|K|L} dediği için {if:t2 == (m1 < m2)|doğrudur|yanlıştır}.",
+      "III. Orta noktada her yüke uzaklık r = {=d/2} cm = {=d/200} m'dir: E<sub>K</sub> = " + kE("qK") + " = {EK}·10<sup>3</sup> N/C, E<sub>L</sub> = " + kE("qL") + " = {EL}·10<sup>3</sup> N/C. {if:same|Aynı işaretli yüklerde bu iki alan zıt yönlüdür: E = {=max(EK, EL)} − {=min(EK, EL)}|Zıt işaretli yüklerde bu iki alan aynı yönlüdür: E = {EK} + {EL}} = {Emid} kN/C. Yargıdaki değer {=if(t3, Emid, Ewr)} kN/C olduğundan {if:t3|doğrudur|yanlıştır}.",
+    ];
+    const en = [
+      "I. The field of a positive charge points away from it, that of a negative charge towards it. {if:same|The charges have the same sign: between K and L the two fields point in opposite directions and can be equal in size, so the zero point lies between them. True.|The charges have opposite signs: between K and L the two fields point the same way and add, so the zero point lies outside. False.}",
+      "II. At the zero point k·|q<sub>K</sub>|/x<sub>K</sub>² = k·|q<sub>L</sub>|/x<sub>L</sub>², so the point is closer to the charge of smaller magnitude ({if:m1 < m2|K|L}). The statement says {if:t2|K|L}, so it is {if:t2 == (m1 < m2)|true|false}.",
+      "III. At the midpoint each charge is r = {=d/2} cm = {=d/200} m away: E<sub>K</sub> = " + kE("qK") + " = {EK}·10<sup>3</sup> N/C, E<sub>L</sub> = " + kE("qL") + " = {EL}·10<sup>3</sup> N/C. {if:same|For like charges these two fields are opposite: E = {=max(EK, EL)} − {=min(EK, EL)}|For unlike charges these two fields point the same way: E = {EK} + {EL}} = {Emid} kN/C. The statement gives {=if(t3, Emid, Ewr)} kN/C, so it is {if:t3|true|false}.",
+    ];
+    const de = [
+      "I. Das Feld einer positiven Ladung zeigt von ihr weg, das einer negativen zu ihr hin. {if:same|Gleichnamige Ladungen: Zwischen K und L sind die beiden Felder entgegengesetzt gerichtet und können gleich groß sein; der Nullpunkt liegt dazwischen. Richtig.|Ungleichnamige Ladungen: Zwischen K und L zeigen beide Felder in dieselbe Richtung und addieren sich; der Nullpunkt liegt außerhalb. Falsch.}",
+      "II. Im Nullpunkt gilt k·|q<sub>K</sub>|/x<sub>K</sub>² = k·|q<sub>L</sub>|/x<sub>L</sub>²; der Punkt liegt also näher an der betragsmäßig kleineren Ladung ({if:m1 < m2|K|L}). Die Aussage nennt {if:t2|K|L} und ist daher {if:t2 == (m1 < m2)|richtig|falsch}.",
+      "III. Im Mittelpunkt ist jede Ladung r = {=d/2} cm = {=d/200} m entfernt: E<sub>K</sub> = " + kE("qK") + " = {EK}·10<sup>3</sup> N/C, E<sub>L</sub> = " + kE("qL") + " = {EL}·10<sup>3</sup> N/C. {if:same|Bei gleichnamigen Ladungen sind diese beiden Felder entgegengesetzt: E = {=max(EK, EL)} − {=min(EK, EL)}|Bei ungleichnamigen Ladungen zeigen diese beiden Felder in dieselbe Richtung: E = {EK} + {EL}} = {Emid} kN/C. Die Aussage nennt {=if(t3, Emid, Ewr)} kN/C und ist daher {if:t3|richtig|falsch}.",
+    ];
+    if (on) { tr.unshift(on.tr); en.unshift(on.en); de.unshift(on.de); }
+    return { tr, en, de };
+  };
+  // Kurgu değişkenleri: m1, m2 yük büyüklüğü (birimde), işaretler, d (cm), t2, t3. u: k·(birim)/(d/2)² = u/d² kN/C (μC: 360000, nC: 360).
+  const SN_VARS = (m, dd, u, q) => ({
+    m1: { values: m }, m2: { values: m },
+    s1: { values: [1, -1] }, s2: { values: [1, -1] },
+    d: { values: dd },
+    t2: { values: [0, 1] }, t3: { values: [0, 1] },
+    same: "if(s1 == s2, 1, 0)",
+    qK: q.replace(/m/g, "m1"), qL: q.replace(/m/g, "m2"),          // |q| yük biriminde
+    EK: u + " * (" + q.replace(/m/g, "m1") + ") / (d * d)", EL: u + " * (" + q.replace(/m/g, "m2") + ") / (d * d)",   // kN/C
+    Emid: "if(same, abs(EK - EL), EK + EL)",
+    Ewr: "if(same, EK + EL, abs(EK - EL))",
+  });
+  const SN_YUK = (f, sg, m, b) => (sg > 0 ? "+" : "−") + f.n(m) + " " + b;
   // ---------- 3) Yargı: iki noktasal yükün sıfır alan noktası ve orta noktadaki alan ----------
   add({
     id: "fiz11-ealan-sifir-nokta-yargi", level: 2,
@@ -206,6 +241,129 @@
         return s;
       },
     },
+    // Kurgular (yalnız v2): kurgu 1 = ana kalıp. Fizik aynı (iki noktasal yükün sıfır alan noktası + orta noktadaki alan);
+    // düzenek ve durum değişir: Van de Graaff küreleri, düşey asılı küre, elektron fazlası/eksiği verilen bilyeler, alan ölçerli ray.
+    scenarios: [
+      {},
+      { // k2: yalıtkan sütunlu iki büyük iletken küre (Van de Graaff kubbeleri); dışarıda merkezdeki noktasal yük gibi
+        vars: SN_VARS([1, 2, 3, 4], [60, 100, 120], "360000", "m"),
+        where: ["m1 != m2"],
+        text: T(
+          "Bir bilim merkezinde yalıtkan sütunlar üzerinde duran, yarıçapları 10 cm olan iki metal küre (K ve L) yüklenmiştir: q<sub>K</sub> = {if:s1 > 0|+|−}{m1} μC, q<sub>L</sub> = {if:s2 > 0|+|−}{m2} μC. Kürelerin merkezleri arasındaki uzaklık {d} cm'dir; küreler birbirinden yeterince uzak olduğundan yükleri yüzeylerine düzgün dağılmış sayılıyor. " + K_DATA + " Kürelerin merkezlerinden geçen doğru üzerinde,",
+          "In a science centre, two metal spheres K and L of radius 10 cm standing on insulating columns are charged: q<sub>K</sub> = {if:s1 > 0|+|−}{m1} μC, q<sub>L</sub> = {if:s2 > 0|+|−}{m2} μC. Their centres are {d} cm apart; the spheres are far enough apart for their charges to be taken as spread evenly over their surfaces. " + K_DATA + " On the line through the centres of the spheres:",
+          "In einem Science Center werden zwei auf isolierenden Säulen stehende Metallkugeln K und L mit dem Radius 10 cm geladen: q<sub>K</sub> = {if:s1 > 0|+|−}{m1} μC, q<sub>L</sub> = {if:s2 > 0|+|−}{m2} μC. Ihre Mittelpunkte sind {d} cm voneinander entfernt; die Kugeln sind so weit getrennt, dass ihre Ladungen als gleichmäßig auf der Oberfläche verteilt gelten. " + K_DATA + " Auf der Geraden durch die Kugelmittelpunkte gilt:"),
+        statements: [
+          { text: T("Bileşke elektrik alanın sıfır olduğu nokta iki kürenin arasındadır.", "The point where the resultant field is zero lies between the two spheres.", "Der Punkt, an dem das resultierende Feld null ist, liegt zwischen den beiden Kugeln.") },
+          { text: T("Bileşke elektrik alanın sıfır olduğu nokta {if:t2|K|L} küresinin merkezine daha yakındır.", "The zero-field point is closer to the centre of sphere {if:t2|K|L}.", "Der Nullpunkt des Feldes liegt näher am Mittelpunkt der Kugel {if:t2|K|L}.") },
+          { text: T("Merkezleri birleştiren doğru parçasının orta noktasında bileşke alanın büyüklüğü {=if(t3, Emid, Ewr)} kN/C'dir.", "At the midpoint of the segment joining the centres, the resultant field has a magnitude of {=if(t3, Emid, Ewr)} kN/C.", "Im Mittelpunkt der Verbindungsstrecke der Kugelmittelpunkte hat das resultierende Feld den Betrag {=if(t3, Emid, Ewr)} kN/C.") },
+        ],
+        steps: SN_ADIM("6", T(
+          "Kürelerin yükü yüzeylerine düzgün dağıldığından kürelerin dışındaki her noktada her küre, merkezine konmuş noktasal yük gibi alan oluşturur; uzaklıklar merkezlerden ölçülür. (Sıfır noktası ve orta nokta kürelerin dışında kalır.)",
+          "Since each sphere's charge is spread evenly over its surface, outside the spheres each one acts like a point charge at its centre; distances are measured from the centres. (The zero point and the midpoint lie outside the spheres.)",
+          "Da die Ladung jeder Kugel gleichmäßig auf ihrer Oberfläche sitzt, wirkt jede Kugel außerhalb wie eine Punktladung in ihrem Mittelpunkt; Abstände werden von den Mittelpunkten gemessen. (Nullpunkt und Mittelpunkt liegen außerhalb der Kugeln.)")),
+        figure: (v, f) => {
+          const s = f.svg(380, 192), kx = 95, lx = 285, cy = 72, yb = 158, Rp = (190 * 10) / v.d;
+          s.add(
+            // küçük çizimde (uzak küreler) yüzey işaretleri sığmaz: tek işaret merkezde
+            f.yukluKure(kx, cy, Rp, Rp < 22 ? "" : v.s1, { ayak: yb - cy - Rp, et: "K", n: 6 }),
+            f.yukluKure(lx, cy, Rp, Rp < 22 ? "" : v.s2, { ayak: yb - cy - Rp, et: "L", n: 6 }),
+            Rp < 22 && f.text(kx, cy, v.s1 > 0 ? "+" : "−", { cls: "b" }), Rp < 22 && f.text(lx, cy, v.s2 > 0 ? "+" : "−", { cls: "b" }),
+            f.text(kx - Rp - 6, cy, SN_YUK(f, v.s1, v.m1, "μC"), { a: "end" }),
+            f.text(lx + Rp + 6, cy, SN_YUK(f, v.s2, v.m2, "μC"), { a: "start" }),
+            f.dimH(kx, lx, 180, f.$("d") + " cm"),
+          );
+          return s;
+        },
+      },
+      { // k3: düşey düzen — tavana iple asılı küre K, altında yalıtkan ayaklı küre L (nC)
+        vars: SN_VARS([5, 10, 15, 20, 25], [10, 15, 30], "360", "m"),
+        where: ["m1 != m2"],
+        text: T(
+          "Tavana yalıtkan bir iple asılı küçük K küresinin {d} cm altında, yalıtkan bir ayağa sabitlenmiş küçük L küresi vardır; iki küre aynı düşey doğru üzerindedir ve ip K'yi yerinde tutmaktadır. Kürelerin yükleri q<sub>K</sub> = {if:s1 > 0|+|−}{m1} nC ve q<sub>L</sub> = {if:s2 > 0|+|−}{m2} nC'dir; küreler noktasal yük sayılır. " + K_DATA + " K ve L'den geçen düşey doğru üzerinde,",
+          "A small sphere K hangs from the ceiling on an insulating thread, and {d} cm below it a small sphere L is fixed on an insulating stand; both lie on the same vertical line and the thread holds K in place. The charges are q<sub>K</sub> = {if:s1 > 0|+|−}{m1} nC and q<sub>L</sub> = {if:s2 > 0|+|−}{m2} nC; the spheres can be treated as point charges. " + K_DATA + " On the vertical line through K and L:",
+          "Eine kleine Kugel K hängt an einem isolierenden Faden von der Decke, {d} cm darunter ist eine kleine Kugel L auf einem isolierenden Ständer befestigt; beide liegen auf derselben Senkrechten, der Faden hält K an ihrem Platz. Die Ladungen sind q<sub>K</sub> = {if:s1 > 0|+|−}{m1} nC und q<sub>L</sub> = {if:s2 > 0|+|−}{m2} nC; die Kugeln gelten als Punktladungen. " + K_DATA + " Auf der Senkrechten durch K und L gilt:"),
+        statements: [
+          { text: T("Bileşke alanın sıfır olduğu nokta iki kürenin arasında kalır.", "The point of zero resultant field lies between the two spheres.", "Der Punkt mit resultierendem Feld null liegt zwischen den beiden Kugeln.") },
+          { text: T("Bileşke alanın sıfır olduğu nokta {if:t2|üstteki K|alttaki L} küresine daha yakındır.", "The point of zero resultant field is closer to the {if:t2|upper sphere K|lower sphere L}.", "Der Punkt mit resultierendem Feld null liegt näher an der {if:t2|oberen Kugel K|unteren Kugel L}.") },
+          { text: T("K ile L'nin tam ortasındaki noktada bileşke elektrik alan {=if(t3, Emid, Ewr)} kN/C büyüklüğündedir.", "At the point exactly halfway between K and L the resultant electric field is {=if(t3, Emid, Ewr)} kN/C.", "Genau in der Mitte zwischen K und L ist das resultierende elektrische Feld {=if(t3, Emid, Ewr)} kN/C groß.") },
+        ],
+        steps: SN_ADIM("9", T(
+          "Alan, yüklerin yalnız konumlarına bağlıdır; doğrunun düşey olması ve ipin K'yi tutması sonucu değiştirmez (yer çekimi alanı elektrik alana karışmaz).",
+          "The field depends only on where the charges are; the line being vertical and the thread holding K do not change the result (gravity does not enter the electric field).",
+          "Das Feld hängt nur von der Lage der Ladungen ab; dass die Gerade senkrecht ist und der Faden K hält, ändert nichts (die Schwerkraft geht nicht in das elektrische Feld ein).")),
+        figure: (v, f) => {
+          const s = f.svg(320, 262), x = 120, yK = 70, yL = 210;
+          s.add(
+            f.tavan(70, 170, 16), f.line(x, 16, x, yK - 10),
+            f.yuk(x, yK, v.s1, { r: 10, yaziCls: "b" }), f.text(x - 22, yK, "K", { cls: "b", a: "end" }), f.text(x + 18, yK, SN_YUK(f, v.s1, v.m1, "nC"), { a: "start" }),
+            f.yuk(x, yL, v.s2, { r: 10, yaziCls: "b" }), f.text(x - 22, yL, "L", { cls: "b", a: "end" }), f.text(x + 18, yL, SN_YUK(f, v.s2, v.m2, "nC"), { a: "start" }),
+            f.line(x, yL + 10, x, 244, "ln thick"), f.ground(80, 160, 244),
+            f.dimV(240, yK, yL, f.$("d") + " cm"),
+          );
+          return s;
+        },
+      },
+      { // k4: cam çubuğun uçlarındaki bilyeler; yük, elektron fazlası/eksiği olarak verilir (q = n·e, 10¹¹ e = 16 nC)
+        vars: SN_VARS([1, 2, 3, 4], [8, 12, 24], "360", "16 * m"),
+        where: ["m1 != m2"],
+        text: T(
+          "Yalıtkan bir cam çubuğun iki ucuna, merkezleri arası {d} cm olacak biçimde küçük metal K ve L bilyeleri takılmıştır. K bilyesinde {m1}·10<sup>11</sup> {if:s1 < 0|fazla|eksik} elektron, L bilyesinde {m2}·10<sup>11</sup> {if:s2 < 0|fazla|eksik} elektron vardır. (e = 1,6·10<sup>−19</sup> C; k = 9·10<sup>9</sup> N·m²/C²) Bilyeler noktasal yük sayılırsa, çubuğun doğrultusunda,",
+          "Small metal beads K and L are fitted to the two ends of an insulating glass rod, their centres {d} cm apart. Bead K has {m1}·10<sup>11</sup> electrons {if:s1 < 0|too many|too few}, bead L has {m2}·10<sup>11</sup> electrons {if:s2 < 0|too many|too few}. (e = 1.6·10<sup>−19</sup> C; k = 9·10<sup>9</sup> N·m²/C²) Treating the beads as point charges, along the line of the rod:",
+          "An den beiden Enden eines isolierenden Glasstabs sitzen kleine Metallperlen K und L, deren Mittelpunkte {d} cm voneinander entfernt sind. Perle K hat {m1}·10<sup>11</sup> Elektronen {if:s1 < 0|zu viel|zu wenig}, Perle L {m2}·10<sup>11</sup> Elektronen {if:s2 < 0|zu viel|zu wenig}. (e = 1,6·10<sup>−19</sup> C; k = 9·10<sup>9</sup> N·m²/C²) Behandelt man die Perlen als Punktladungen, gilt längs des Stabs:"),
+        statements: [
+          { text: T("Bileşke elektrik alanın sıfır olduğu nokta çubuğun üzerinde, iki bilyenin arasındadır.", "The point where the resultant field is zero is on the rod, between the two beads.", "Der Punkt, an dem das resultierende Feld null ist, liegt auf dem Stab zwischen den beiden Perlen.") },
+          { text: T("Bu sıfır noktası {if:t2|K|L} bilyesine daha yakındır.", "This zero point is closer to bead {if:t2|K|L}.", "Dieser Nullpunkt liegt näher an der Perle {if:t2|K|L}.") },
+          { text: T("Çubuğun orta noktasında bileşke elektrik alanın büyüklüğü {=if(t3, Emid, Ewr)} kN/C'dir.", "At the midpoint of the rod the resultant electric field is {=if(t3, Emid, Ewr)} kN/C.", "Im Mittelpunkt des Stabs beträgt das resultierende elektrische Feld {=if(t3, Emid, Ewr)} kN/C.") },
+        ],
+        steps: SN_ADIM("9", T(
+          "Elektron fazlası olan bilye negatif, elektron eksiği olan pozitif yüklüdür. |q| = n·e: |q<sub>K</sub>| = {m1}·10<sup>11</sup> · 1,6·10<sup>−19</sup> C = {qK} nC ({if:s1 < 0|−|+}), |q<sub>L</sub>| = {qL} nC ({if:s2 < 0|−|+}).",
+          "A bead with too many electrons is negative, one with too few is positive. |q| = n·e: |q<sub>K</sub>| = {m1}·10<sup>11</sup> · 1.6·10<sup>−19</sup> C = {qK} nC ({if:s1 < 0|−|+}), |q<sub>L</sub>| = {qL} nC ({if:s2 < 0|−|+}).",
+          "Eine Perle mit Elektronenüberschuss ist negativ, eine mit Elektronenmangel positiv geladen. |q| = n·e: |q<sub>K</sub>| = {m1}·10<sup>11</sup> · 1,6·10<sup>−19</sup> C = {qK} nC ({if:s1 < 0|−|+}), |q<sub>L</sub>| = {qL} nC ({if:s2 < 0|−|+}).")),
+        figure: (v, f) => {
+          const s = f.svg(380, 156), kx = 95, lx = 285, y = 56;
+          const ek = (sg) => f.t(sg < 0 ? { tr: "fazla", en: "too many", de: "zu viel" } : { tr: "eksik", en: "too few", de: "zu wenig" });
+          s.add(
+            f.rect(kx + 13, y - 3, lx - kx - 26, 6, "obj", 3), f.circle(kx, y, 13), f.circle(lx, y, 13),
+            f.text(kx, y - 26, "K", { cls: "b" }), f.text(lx, y - 26, "L", { cls: "b" }),
+            f.text(kx, y + 30, f.n(v.m1) + "·10¹¹ e⁻"), f.text(kx, y + 47, ek(v.s1)),
+            f.text(lx, y + 30, f.n(v.m2) + "·10¹¹ e⁻"), f.text(lx, y + 47, ek(v.s2)),
+            f.dimH(kx, lx, 146, f.$("d") + " cm"),
+          );
+          return s;
+        },
+      },
+      { // k5: yalıtkan ray üzerindeki iki küre, ray boyunca kaydırılan elektrik alan ölçer (ölçüm durumu)
+        vars: SN_VARS([10, 20, 30, 40, 50], [20, 30, 60], "360", "m"),
+        where: ["m1 != m2"],
+        text: T(
+          "Bir öğrenci yalıtkan bir rayın üzerine, merkezleri arası {d} cm olacak biçimde yüklü iki küçük küre sabitliyor: q<sub>K</sub> = {if:s1 > 0|+|−}{m1} nC, q<sub>L</sub> = {if:s2 > 0|+|−}{m2} nC. Ardından bir elektrik alan ölçerin probunu kürelerin merkezlerinden geçen doğru boyunca, iki uzantısı da dahil, kaydırıp ölçüm yapıyor. Prob alanı bozmuyor ve küreler noktasal yük sayılır. " + K_DATA + " Buna göre,",
+          "A student fixes two small charged spheres on an insulating rail with their centres {d} cm apart: q<sub>K</sub> = {if:s1 > 0|+|−}{m1} nC, q<sub>L</sub> = {if:s2 > 0|+|−}{m2} nC. Then she slides the probe of an electric field meter along the line through the centres, including both extensions, and takes readings. The probe does not disturb the field and the spheres count as point charges. " + K_DATA,
+          "Eine Schülerin befestigt auf einer isolierenden Schiene zwei kleine geladene Kugeln, deren Mittelpunkte {d} cm voneinander entfernt sind: q<sub>K</sub> = {if:s1 > 0|+|−}{m1} nC, q<sub>L</sub> = {if:s2 > 0|+|−}{m2} nC. Dann schiebt sie die Sonde eines Feldstärkemessgeräts längs der Geraden durch die Mittelpunkte, auch über beide Kugeln hinaus, und liest ab. Die Sonde stört das Feld nicht, die Kugeln gelten als Punktladungen. " + K_DATA),
+        statements: [
+          { text: T("Ölçerin sıfır gösterdiği konum K ile L arasındadır.", "The position where the meter reads zero lies between K and L.", "Die Stelle, an der das Messgerät null anzeigt, liegt zwischen K und L.") },
+          { text: T("Ölçerin sıfır gösterdiği konum {if:t2|K|L} küresine daha yakındır.", "The position where the meter reads zero is closer to sphere {if:t2|K|L}.", "Die Stelle, an der das Messgerät null anzeigt, liegt näher an der Kugel {if:t2|K|L}.") },
+          { text: T("Prob şekildeki gibi K ile L'nin tam ortasındayken ölçer {=if(t3, Emid, Ewr)} kN/C gösterir.", "With the probe exactly halfway between K and L, as in the figure, the meter reads {=if(t3, Emid, Ewr)} kN/C.", "Steht die Sonde wie in der Abbildung genau in der Mitte zwischen K und L, zeigt das Messgerät {=if(t3, Emid, Ewr)} kN/C an.") },
+        ],
+        steps: SN_ADIM("9", T(
+          "Ölçer, probun bulunduğu noktadaki bileşke alanın büyüklüğünü gösterir; sıfır okunan konum bileşke alanın sıfır olduğu noktadır.",
+          "The meter shows the magnitude of the resultant field at the probe's position; the reading is zero where the resultant field is zero.",
+          "Das Messgerät zeigt den Betrag des resultierenden Feldes am Ort der Sonde; null wird dort angezeigt, wo das resultierende Feld null ist.")),
+        figure: (v, f) => {
+          const s = f.svg(380, 188), kx = 95, lx = 285, mx = 190, y = 44, yR = 68;
+          s.add(
+            f.rect(40, yR, 300, 8, "obj", 2),
+            f.line(kx, y + 12, kx, yR, "ln thick"), f.line(lx, y + 12, lx, yR, "ln thick"),
+            f.yuk(kx, y, v.s1, { r: 12, yaziCls: "b" }), f.yuk(lx, y, v.s2, { r: 12, yaziCls: "b" }),
+            f.text(kx - 22, y, "K", { cls: "b", a: "end" }), f.text(lx + 22, y, "L", { cls: "b", a: "start" }),
+            f.text(kx, 16, SN_YUK(f, v.s1, v.m1, "nC")), f.text(lx, 16, SN_YUK(f, v.s2, v.m2, "nC")),
+            f.line(mx, y, mx, 108), f.dot(mx, y, 3),
+            f.rect(mx - 50, 108, 100, 30, "obj", 4), f.text(mx, 123, f.t({ tr: "E-ölçer", en: "E-meter", de: "E-Messer" })),
+            f.dimH(kx, lx, 176, f.$("d") + " cm"),
+          );
+          return s;
+        },
+      },
+    ],
   });
 
   // ---------- 4) Sıralama: doğru üzerindeki K, L, M noktalarında bileşke alan ----------

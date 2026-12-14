@@ -2021,7 +2021,9 @@ const SOLVERS = {
   },
   "fiz11-ealan-sifir-nokta-yargi": {
     statements: (s) => {
-      const k = 9e9, D = s.d / 100, qK = s.s1 * s.m1 * 1e-6, qL = s.s2 * s.m2 * 1e-6;
+      // yük birimi kurguya göre: k1–k2 μC, k3 ve k5 nC, k4 bilye başına m·10¹¹ elektron (e = 1,6·10⁻¹⁹ C)
+      const ku = s.kurgu || 1, U = ku <= 2 ? 1e-6 : ku === 4 ? 1e11 * 1.6e-19 : 1e-9;
+      const k = 9e9, D = s.d / 100, qK = s.s1 * s.m1 * U, qL = s.s2 * s.m2 * U;
       const E = (x) => (k * qK * Math.sign(x)) / (x * x) + (k * qL * Math.sign(x - D)) / ((x - D) * (x - D));
       // sıfır noktasını tara: doğru üzerinde işaret değişimi (yük konumları hariç)
       let zero = null;
@@ -3134,9 +3136,13 @@ const SOLVERS = {
   },
   "fiz11-ealan-iletken-kabuk-faraday-yargi": {
     statements: (s) => {
-      const k = 9e9, Q = s.Q * 1e-9;
-      const E = (r) => (r < s.R ? 0 : (k * Q) / (r / 100) ** 2);    // Gauss yasası
-      return [s.s1 ? E(s.r1) === 0 : Math.abs(E(s.r1) - s.EK) < 1e-6, Math.abs((s.s2 ? s.EL : s.ELw) - E(s.r2)) < 1e-6, !!s.s3];
+      // birimler kurguya göre: k1, k4 nC–cm–N/C; k2 μC–cm–kN/C; k3 μC–m–N/C; k5 n·10¹⁰ elektron (e = 1,6·10⁻¹⁹ C)–cm–N/C
+      const ku = s.kurgu || 1;
+      const k = 9e9, Q = ku === 5 ? s.n * 1e10 * 1.6e-19 : ku === 2 || ku === 3 ? s.Q * 1e-6 : s.Q * 1e-9;
+      const m = ku === 3 ? 1 : 1 / 100, out = ku === 2 ? 1000 : 1;
+      const E = (r) => (r < s.R ? 0 : (k * Q) / (r * m) ** 2 / out);    // Gauss yasası
+      const yak = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
+      return [s.s1 ? E(s.r1) === 0 : yak(E(s.r1), s.EK), yak(s.s2 ? s.EL : s.ELw, E(s.r2)), !!s.s3];
     },
   },
   "fiz11-ealan-parcacik-surat-enerji-siralama": {
@@ -4756,6 +4762,24 @@ const SOLVERS = {
   },
   // --- 4. tur AYT (questions/fizik-mekanik-ayt.js) ---
   "fiz11-newton-uc-blok-temas-kuvveti": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 5) {
+      // karda kayan kızaklar, öndeki (3) F ile yavaşlatılıyor; yavaşlama a (geriye): 1: N12 + μm1g = m1a ; 2: N23 + μm2g − N12 = m2a ; 3: F + μm3g − N23 = m3a
+      const g = 10, res = (a) => { const N12 = s.m1 * a - s.mu * s.m1 * g, N23 = N12 + s.m2 * a - s.mu * s.m2 * g; return s.F + s.mu * s.m3 * g - N23 - s.m3 * a; };
+      let lo = -100, hi = 100;
+      for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (res(m) > 0) lo = m; else hi = m; }
+      const a = (lo + hi) / 2, N12 = s.m1 * a - s.mu * s.m1 * g, N23 = N12 + s.m2 * a - s.mu * s.m2 * g;
+      return s.j === 1 ? N12 : N23;
+    }
+    if (k > 1) {
+      // her bloğa kütle başına direnç r: k2 rampa g·sin37 + μ·g·cos37 ; k3 düşey g ; k4 sürtünmesiz 0. F 1. bloğa.
+      const r = k === 2 ? 10 * 0.6 + s.mu * 10 * 0.8 : k === 3 ? 10 : 0, ms = [s.m1, s.m2, s.m3];
+      const res = (a) => { const N23 = ms[2] * (a + r), N12 = N23 + ms[1] * (a + r); return s.F - N12 - ms[0] * r - ms[0] * a; };
+      let lo = -100, hi = 100;
+      for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (res(m) > 0) lo = m; else hi = m; }
+      const a = (lo + hi) / 2, N23 = ms[2] * (a + r), N12 = N23 + ms[1] * (a + r);
+      return s.j === 1 ? N12 : N23;
+    }
     // ayrı serbest cisim: 1: F − N12 − μm1g = m1a ; 2: N12 − N23 − μm2g = m2a ; 3: N23 − μm3g = m3a (doğrusal sistem, Cramer yok: geriye yerine koyma)
     const g = 10, ms = [s.m1, s.m2, s.m3];
     // a'yı ikiye bölme ile bul: N23(a) = m3(a + μg), N12 = N23 + m2(a + μg), F − N12 − μm1g − m1a = 0
@@ -4772,15 +4796,20 @@ const SOLVERS = {
         const N = m * g * cs, f = mu * N, a = (m * g * sn - f) / m;   // eğim boyunca Newton II
         return [a, f, N];
       };
-      const A = st(s.m, s.mu, 37, 10);
-      const B = s.sc === 1 ? st(2 * s.m, s.mu, 37, 10) : s.sc === 2 ? st(s.m, s.mu + 0.2, 37, 10) : s.sc === 3 ? st(s.m, s.mu, 53, 10) : s.sc === 4 ? st(s.m, s.mu, 37, 10 / 6) : st(s.m, s.mu - 0.1, 37, 10);
+      // kurgu: k1 blok/k2 kızak/k5 simit 37° (sc1 kütle ×2, sc2 μ+0,2, sc3 53°, sc4 Ay g/6, sc5 μ−0,1);
+      // k3 paket 53° (sc1 kütle /2, sc3 37°'ye iner); k4 kayakçı (sc1 kütle ×1,25, sc2 μ+0,1, sc5 μ−0,05)
+      const k = s.kurgu || 1, th0 = k === 3 ? 53 : 37, th1 = s.sc === 3 ? 90 - th0 : th0;
+      const km = s.sc !== 1 ? 1 : k === 3 ? 0.5 : k === 4 ? 1.25 : 2;
+      const dmu = s.sc === 2 ? (k === 4 ? 0.1 : 0.2) : s.sc === 5 ? (k === 4 ? -0.05 : -0.1) : 0;
+      const A = st(s.m, s.mu, th0, 10);
+      const B = st(s.m * km, s.mu + dmu, th1, s.sc === 4 ? 10 / 6 : 10);
       return [0, 1, 2].map((i) => [A[i], B[i]]);
     },
   },
   "fiz11-atis-egik-duvar-carpma-yuksekligi": (s) => {
     // adım adım (Verlet) benzetim; x = d anında y
     const sn = s.th === 37 ? 0.6 : 0.8, cs = s.th === 37 ? 0.8 : 0.6, dt = 1e-5;
-    let x = 0, y = 0, vx = s.v0 * cs, vy = s.v0 * sn;
+    let x = 0, y = s.y0 || 0, vx = s.v0 * cs, vy = s.v0 * sn;   // kurgu 3–5: atış yüksekliği y0
     while (x + vx * dt < s.d) { x += vx * dt; y += vy * dt - 5 * dt * dt; vy -= 10 * dt; }
     const r = (s.d - x) / vx; return y + vy * r - 5 * r * r;
   },

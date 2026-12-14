@@ -152,6 +152,71 @@
     ],
   });
 
+  // Kurgular (v2) için iletken küre şekli: merkez O, K içeride (sola), L dışarıda (sağa); altta ölçekli r(K), R, r(L) ölçüleri.
+  //   tur: "kabuk" | "kubbe" (yalıtkan sütunlu Van de Graaff kubbesi) | "kafes" (ayaklı tel kafes) | "delikli" (üstte delik + yalıtkan saplı bilye)
+  //        | "folyo" (iple asılı folyo kaplı top). u: uzunluk birimi ("cm" | "m").
+  const KB_FIG = (tur, u) => (v, f) => {
+    const S = Math.min(200 / v.r2, 62 / v.R), cx = 120, cy = 104, Rp = v.R * S, xK = cx - v.r1 * S, xL = cx + v.r2 * S;
+    const P = [], ol = (x1, x2, y) => f.line(x1, y, x2, y, "thin") + f.line(x1, y - 4, x1, y + 4, "thin") + f.line(x2, y - 4, x2, y + 4, "thin");
+    const yay = (a) => [cx + Rp * Math.cos((a * Math.PI) / 180), cy - Rp * Math.sin((a * Math.PI) / 180)];
+    let yb = cy + Rp;
+    if (tur === "kabuk") P.push(f.circle(cx, cy, Rp, "ln"), f.circle(cx, cy, Rp - 3, "thin"));
+    if (tur === "kubbe") { P.push(f.circle(cx, cy, Rp, "ln"), f.rect(cx - 7, cy + Rp, 14, 34, "obj"), f.rect(cx - 30, cy + Rp + 34, 60, 14, "obj", 2)); yb += 48; }
+    if (tur === "kafes") {
+      const rx = Rp * 0.45, ry = Rp * 0.35;
+      P.push(f.circle(cx, cy, Rp, "ln"),
+        f.path(`M ${cx} ${cy - Rp} A ${rx} ${Rp} 0 1 0 ${cx} ${cy + Rp} A ${rx} ${Rp} 0 1 0 ${cx} ${cy - Rp}`, "thin"),
+        f.path(`M ${cx - Rp} ${cy} A ${Rp} ${ry} 0 1 0 ${cx + Rp} ${cy} A ${Rp} ${ry} 0 1 0 ${cx - Rp} ${cy}`, "thin"));
+      const [a1, b1] = yay(240), [a2, b2] = yay(300);
+      P.push(f.line(a1, b1, a1 - 8, cy + Rp + 22), f.line(a2, b2, a2 + 8, cy + Rp + 22), f.ground(cx - Rp - 12, cx + Rp + 12, cy + Rp + 22));
+      yb += 30;
+    }
+    if (tur === "delikli") {
+      const [a1, b1] = yay(100), [a2, b2] = yay(80), yB = cy - Rp - 20;
+      P.push(f.path(`M ${a1} ${b1} A ${Rp} ${Rp} 0 1 0 ${a2} ${b2}`), f.circle(cx, yB, 7), f.line(cx, yB - 7, cx, 6, "ln thick"),
+        f.text(cx + 14, yB, f.t({ tr: "bilye", en: "bead", de: "Kugel" }), { a: "start", halo: true }));
+    }
+    if (tur === "folyo") P.push(f.tavan(cx - 30, cx + 30, 12), f.line(cx, 12, cx, cy - Rp), f.circle(cx, cy, Rp));
+    const y1 = yb + 18, y2 = y1 + 26, y3 = y2 + 26, s = f.svg(360, y3 + 24);
+    s.add(...P,
+      f.dot(cx, cy, 2.5), f.dot(xK, cy, 3.5), f.dot(xL, cy, 3.5),
+      f.line(xK, cy, cx - Rp - 9, cy - Rp * 0.7 - 6, "thin"), f.text(cx - Rp - 15, cy - Rp * 0.7 - 12, "K", { cls: "b", halo: true }),
+      f.text(xL, cy - 15, "L", { cls: "b", halo: true }),
+      f.line(xK, cy + 5, xK, y1 + 4, "dash"), f.line(cx, cy + 4, cx, y3 + 4, "dash"), f.line(cx + Rp, cy, cx + Rp, y2 + 4, "dash"), f.line(xL, cy + 5, xL, y3 + 4, "dash"),
+      ol(xK, cx, y1), f.text(xK - 7, y1, f.n(v.r1) + " " + u, { a: "end", cls: "mut" }),
+      ol(cx, cx + Rp, y2), f.text(cx - 7, y2, "R = " + f.n(v.R) + " " + u, { a: "end", cls: "mut" }),
+      ol(cx, xL, y3), f.text((cx + xL) / 2, y3 + 13, f.n(v.r2) + " " + u, { cls: "mut" }),
+    );
+    return s;
+  };
+  // Kurgular (v2) için çözüm adımları. o: { E: alan birimi, u: uzunluk birimi, kf: k·birimler katsayısı (HTML), on: ilk adım (T, isteğe bağlı), uc: III. adım (T) }
+  const KB_ADIM = (o) => {
+    const tr = [
+      "I. Yük iletkenin dış yüzeyine dağılır; iletkenin içinde elektrik alan sıfırdır (Faraday kafesi). K içeride ({r1} " + o.u + " < {R} " + o.u + ") → I {if:s1|doğru|yanlış} ({EK} " + o.E + ", yükü noktasal sanan öğrencinin değeridir).",
+      "II. Dışarıda iletken, merkezindeki noktasal yük gibi davranır; uzaklık merkezden ölçülür: E = " + o.kf + " · {Q} / {r2}² = {EL} " + o.E + " → II {if:s2|doğru|yanlış} ({ELw} " + o.E + ", uzaklığı yüzeyden ölçünce bulunur).",
+      o.uc.tr,
+    ];
+    const en = [
+      "I. The charge spreads over the outer surface; inside a conductor the electric field is zero (Faraday cage). K is inside ({r1} " + o.u + " < {R} " + o.u + ") → I is {if:s1|true|false} ({EK} " + o.E + " is what a student treating the charge as a point charge would get).",
+      "II. Outside, the conductor acts like a point charge at its centre; the distance is measured from the centre: E = " + o.kf + " · {Q} / {r2}² = {EL} " + o.E + " → II is {if:s2|true|false} ({ELw} " + o.E + " comes from measuring from the surface).",
+      o.uc.en,
+    ];
+    const de = [
+      "I. Die Ladung verteilt sich auf der Außenfläche; im Inneren eines Leiters ist das Feld null (Faradayscher Käfig). K liegt innen ({r1} " + o.u + " < {R} " + o.u + ") → I ist {if:s1|richtig|falsch} ({EK} " + o.E + " erhält, wer die Ladung als Punktladung behandelt).",
+      "II. Außen wirkt der Leiter wie eine Punktladung in seinem Mittelpunkt; der Abstand wird vom Mittelpunkt gemessen: E = " + o.kf + " · {Q} / {r2}² = {EL} " + o.E + " → II ist {if:s2|richtig|falsch} ({ELw} " + o.E + " ergibt sich, wenn man von der Oberfläche aus misst).",
+      o.uc.de,
+    ];
+    if (o.on) { tr.unshift(o.on.tr); en.unshift(o.on.en); de.unshift(o.on.de); }
+    return { tr, en, de };
+  };
+  // Kurgu değişkenleri: Q, R, r1, r2 değer listeleri; c: alan katsayısı (E = c·Q/r²); ek: ek koşullar.
+  const KB_VARS = (Q, R, r1, r2, c) => ({
+    Q, R: { values: R }, r1: { values: r1 }, r2: { values: r2 },
+    EK: c + " * Q / (r1 * r1)", EL: c + " * Q / (r2 * r2)", ELw: c + " * Q / ((r2 - R) * (r2 - R))",
+    s1: { values: [0, 1] }, s2: { values: [0, 1] }, s3: { values: [0, 1] }, w: { values: [0, 1, 2] },
+  });
+  const KB_WHERE = (ek) => ["s1 + s2 + s3 < 3 or w == 0", "not (s2 and s3 and not s1) or w < 2", "not (s1 and not s2 and not s3) or w > 0", "r1 < R", "r2 > R", exact("EK", 0), exact("EL", 0), exact("ELw", 0), ...ek];
+  const K9 = "(k = 9·10<sup>9</sup> N·m²/C²)";
   // ---------- 3) Yüklü iletken küresel kabuk: iç ve dış alan, Faraday kafesi (yanılgılı) ----------
   // İletkenin içinde E = 0 ; dışarıda E = kQ/r² (r merkezden) ; q nC, r cm: E = 9·10⁴·Q / r² N/C
   add({
@@ -188,6 +253,95 @@
       "A thin, hollow conducting spherical shell of radius {R} cm is given a charge of +{Q} nC. Point K is {r1} cm and point L is {r2} cm from the centre of the shell. Therefore, (k = 9·10<sup>9</sup> N·m²/C²)",
       "Eine dünne, hohle, leitende Kugelschale mit dem Radius {R} cm erhält die Ladung +{Q} nC. Der Punkt K ist {r1} cm, der Punkt L {r2} cm vom Mittelpunkt der Schale entfernt. Damit gilt: (k = 9·10<sup>9</sup> N·m²/C²)",
     ),
+    // Kurgular (yalnız v2): kurgu 1 = ana kalıp (yalnız şekil eklenir). Fizik aynı (iletkenin içinde E = 0, dışarıda
+    // merkezdeki noktasal yük gibi); düzenek ve durum değişir: Van de Graaff kubbesi, tel kafes, iç yüzeye değen bilye, elektronla yüklenen top.
+    scenarios: [
+      { figure: KB_FIG("kabuk", "cm") },
+      { // k2: durdurulmuş Van de Graaff üretecinin kubbesi (μC, kN/C)
+        vars: KB_VARS({ values: [1, 2, 3, 4] }, [15, 20, 25], [5, 8, 10, 12], [30, 40, 50, 60, 75], "90000"),
+        where: KB_WHERE(["EL >= 10"]),
+        text: T(
+          "Bir Van de Graaff üretecinin yalıtkan sütun üzerindeki içi boş metal kubbesi +{Q} μC yükle yüklenmiş ve üreteç durdurulmuştur. Kubbenin yarıçapı {R} cm'dir. Kubbenin içindeki K noktası kubbenin merkezinden {r1} cm, dışarıdaki L noktası ise {r2} cm uzaklıktadır. " + K9 + " Buna göre,",
+          "The hollow metal dome of a Van de Graaff generator, mounted on an insulating column, has been charged to +{Q} μC and the generator switched off. The dome's radius is {R} cm. Point K inside the dome is {r1} cm from its centre, point L outside is {r2} cm from it. " + K9,
+          "Die hohle Metallkuppel eines Van-de-Graaff-Generators auf einer isolierenden Säule wurde auf +{Q} μC aufgeladen, danach wurde der Generator abgeschaltet. Der Kuppelradius beträgt {R} cm. Der Punkt K in der Kuppel ist {r1} cm, der Punkt L außerhalb {r2} cm von ihrem Mittelpunkt entfernt. " + K9),
+        statements: [
+          { text: T("Kubbenin içindeki K noktasında elektrik alan {if:s1|sıfırdır|{EK} kN/C'dir}.", "Inside the dome, at point K, the electric field is {if:s1|zero|{EK} kN/C}.", "Im Punkt K in der Kuppel ist die elektrische Feldstärke {if:s1|null|{EK} kN/C}.") },
+          { text: T("Kubbenin dışındaki L noktasında elektrik alanın büyüklüğü {if:s2|{EL}|{ELw}} kN/C'dir.", "Outside the dome, at point L, the field has a magnitude of {if:s2|{EL}|{ELw}} kN/C.", "Außerhalb der Kuppel, im Punkt L, beträgt die Feldstärke {if:s2|{EL}|{ELw}} kN/C.") },
+          { text: T("Kubbenin tepesindeki açıklıktan yalıtkan bir çubukla içeri sarkıtılan, kubbeye değmeyen yüksüz bir elektroskobun yaprakları {if:s3|kapalı kalır|açılır}.", "An uncharged electroscope lowered on an insulating rod through the opening at the top of the dome, without touching it, {if:s3|keeps its leaves closed|has its leaves spread apart}.", "Ein ungeladenes Elektroskop, das an einem Isolierstab durch die Öffnung oben in die Kuppel hinabgelassen wird, ohne sie zu berühren, {if:s3|behält geschlossene Blättchen|spreizt seine Blättchen}.") },
+        ],
+        steps: KB_ADIM({ E: "kN/C", u: "cm", kf: "9·10<sup>4</sup>",
+          on: T("Kubbe içi boş bir iletkendir; üreteç durunca yük kubbenin dış yüzeyinde durgun kalır. Q μC ve r cm ile E = 9·10<sup>9</sup> · Q·10<sup>−6</sup> / (r·10<sup>−2</sup>)² N/C = 9·10<sup>4</sup> · Q / r² kN/C.",
+            "The dome is a hollow conductor; once the generator stops, the charge stays at rest on the outer surface of the dome. With Q in μC and r in cm, E = 9·10<sup>9</sup> · Q·10<sup>−6</sup> / (r·10<sup>−2</sup>)² N/C = 9·10<sup>4</sup> · Q / r² kN/C.",
+            "Die Kuppel ist ein hohler Leiter; steht der Generator still, ruht die Ladung auf ihrer Außenfläche. Mit Q in μC und r in cm gilt E = 9·10<sup>9</sup> · Q·10<sup>−6</sup> / (r·10<sup>−2</sup>)² N/C = 9·10<sup>4</sup> · Q / r² kN/C."),
+          uc: T("III. Kubbenin içinde alan olmadığı için elektroskop etkiyle yüklenmez, yaprakları kapalı kalır → III {if:s3|doğru|yanlış}.",
+            "III. There is no field inside the dome, so the electroscope is not charged by induction and its leaves stay closed → III is {if:s3|true|false}.",
+            "III. In der Kuppel gibt es kein Feld, das Elektroskop wird nicht durch Influenz geladen, die Blättchen bleiben geschlossen → III ist {if:s3|richtig|falsch}.") }),
+        figure: KB_FIG("kubbe", "cm"),
+      },
+      { // k3: içinde görevli bulunan, ayaklar üzerindeki küresel tel kafes (μC, m)
+        vars: KB_VARS({ values: [10, 20, 30, 40] }, [1, 1.5, 2], [0.5, 1], [3, 4, 5, 6], "9000"),
+        where: KB_WHERE([]),
+        text: T(
+          "Bir bilim merkezindeki gösteride, yarıçapı {R} m olan küresel bir tel kafes yalıtkan ayaklar üzerinde duruyor ve içinde bir görevli bulunuyor. Kafese +{Q} μC yük veriliyor; kafes ince, iletken bir küresel kabuk gibi davranıyor. Kafesin içindeki K noktası merkezden {r1} m, kafesin dışındaki L noktası ise {r2} m uzaklıktadır. " + K9 + " Buna göre,",
+          "In a science-centre show, a spherical wire cage of radius {R} m stands on insulating legs with a presenter inside. The cage is given a charge of +{Q} μC and behaves like a thin conducting spherical shell. Point K inside the cage is {r1} m from the centre, point L outside the cage is {r2} m away. " + K9,
+          "Bei einer Vorführung in einem Science Center steht ein kugelförmiger Drahtkäfig mit dem Radius {R} m auf isolierenden Beinen, in ihm befindet sich eine Vorführerin. Der Käfig erhält die Ladung +{Q} μC und verhält sich wie eine dünne leitende Kugelschale. Der Punkt K im Käfig ist {r1} m, der Punkt L außerhalb {r2} m vom Mittelpunkt entfernt. " + K9),
+        statements: [
+          { text: T("Görevlinin bulunduğu K noktasında kafesin yükünden kaynaklanan elektrik alan {if:s1|sıfırdır|{EK} N/C'dir}.", "At point K, where the presenter is, the electric field due to the cage's charge is {if:s1|zero|{EK} N/C}.", "Im Punkt K, wo sich die Vorführerin befindet, ist das von der Käfigladung erzeugte Feld {if:s1|null|{EK} N/C}.") },
+          { text: T("Kafesin dışındaki L noktasında alanın büyüklüğü {if:s2|{EL}|{ELw}} N/C'dir.", "At point L outside the cage the field strength is {if:s2|{EL}|{ELw}} N/C.", "Im Punkt L außerhalb des Käfigs beträgt die Feldstärke {if:s2|{EL}|{ELw}} N/C.") },
+          { text: T("Görevlinin elinde tuttuğu yüksüz elektroskobun yaprakları {if:s3|kapalı kalır|açılır}.", "The leaves of an uncharged electroscope held by the presenter {if:s3|stay closed|spread apart}.", "Die Blättchen eines ungeladenen Elektroskops in der Hand der Vorführerin {if:s3|bleiben geschlossen|spreizen sich}.") },
+        ],
+        steps: KB_ADIM({ E: "N/C", u: "m", kf: "9·10<sup>3</sup>",
+          on: T("Q μC ve r m ile E = 9·10<sup>9</sup> · Q·10<sup>−6</sup> / r² = 9·10<sup>3</sup> · Q / r² N/C. Tel kafes, içi boş iletken gibi yükü dış yüzeyinde taşır.",
+            "With Q in μC and r in m, E = 9·10<sup>9</sup> · Q·10<sup>−6</sup> / r² = 9·10<sup>3</sup> · Q / r² N/C. Like a hollow conductor, the wire cage carries its charge on the outside.",
+            "Mit Q in μC und r in m gilt E = 9·10<sup>9</sup> · Q·10<sup>−6</sup> / r² = 9·10<sup>3</sup> · Q / r² N/C. Wie ein hohler Leiter trägt der Drahtkäfig seine Ladung außen."),
+          uc: T("III. Kafesin içinde alan olmadığından görevlinin elindeki elektroskop etkiyle yüklenmez; yaprakları kapalı kalır → III {if:s3|doğru|yanlış}.",
+            "III. There is no field inside the cage, so the electroscope in the presenter's hand is not charged by induction; its leaves stay closed → III is {if:s3|true|false}.",
+            "III. Im Käfig gibt es kein Feld, das Elektroskop in der Hand der Vorführerin wird nicht durch Influenz geladen; die Blättchen bleiben geschlossen → III ist {if:s3|richtig|falsch}.") }),
+        figure: KB_FIG("kafes", "m"),
+      },
+      { // k4: başta yüksüz, delikli kabuk; yüklü bilye iç yüzeye değdirilip çıkarılıyor (durum değişimi)
+        vars: KB_VARS({ values: [2, 3, 4, 5, 6, 8] }, [8, 10, 12, 15], [2, 3, 4, 5, 6], [20, 25, 30, 40], "90000"),
+        where: KB_WHERE(["EL >= 50"]),
+        text: T(
+          "Başlangıçta yüksüz olan, yarıçapı {R} cm ve tepesinde küçük bir delik bulunan ince metal küresel kabuk vardır. +{Q} nC yüklü küçük bir metal bilye yalıtkan sapından tutularak delikten içeri sokuluyor, kabuğun iç yüzeyine değdiriliyor ve geri çıkarılıyor. Kabuğun merkezinden K noktası {r1} cm (içeride), L noktası {r2} cm (dışarıda) uzaklıktadır. " + K9 + " Bilye çıkarıldıktan sonra,",
+          "A thin metal spherical shell of radius {R} cm, initially uncharged, has a small hole at the top. A small metal bead carrying +{Q} nC is held by its insulating handle, put in through the hole, touched to the inner surface of the shell and taken out again. Point K is {r1} cm (inside) and point L {r2} cm (outside) from the centre of the shell. " + K9 + " After the bead has been removed:",
+          "Eine anfangs ungeladene dünne Metallkugelschale mit dem Radius {R} cm hat oben ein kleines Loch. Eine kleine Metallkugel mit +{Q} nC wird an ihrem isolierenden Griff durch das Loch eingeführt, an die Innenfläche der Schale gehalten und wieder herausgezogen. Der Punkt K ist {r1} cm (innen), der Punkt L {r2} cm (außen) vom Mittelpunkt der Schale entfernt. " + K9 + " Nachdem die Kugel herausgezogen wurde, gilt:"),
+        statements: [
+          { text: T("Kabuğun içindeki K noktasında bileşke elektrik alan {if:s1|sıfır olur|{EK} N/C olur}.", "At point K inside the shell the resultant field is {if:s1|zero|{EK} N/C}.", "Im Punkt K in der Schale ist das resultierende Feld {if:s1|null|{EK} N/C}.") },
+          { text: T("Kabuğun dışındaki L noktasında alanın büyüklüğü {if:s2|{EL}|{ELw}} N/C olur.", "At point L outside the shell the field has a magnitude of {if:s2|{EL}|{ELw}} N/C.", "Im Punkt L außerhalb der Schale hat das Feld den Betrag {if:s2|{EL}|{ELw}} N/C.") },
+          { text: T("Dışarı çıkarılan bilye {if:s3|yüksüzdür|yükünün yarısını korur}.", "The bead that was taken out {if:s3|is uncharged|keeps half of its charge}.", "Die herausgezogene Kugel {if:s3|ist ungeladen|behält die Hälfte ihrer Ladung}.") },
+        ],
+        steps: KB_ADIM({ E: "N/C", u: "cm", kf: "9·10<sup>4</sup>",
+          on: T("Bilye iç yüzeye değince bilye ile kabuk tek bir iletken olur; iletkenin yükü dış yüzeyde toplanır. Bilye bu iletkenin içinde kaldığı için bütün yükünü kabuğun dış yüzeyine verir: kabuk +{Q} nC olur.",
+            "When the bead touches the inner surface, bead and shell form a single conductor whose charge gathers on its outer surface. The bead is inside this conductor, so all its charge moves to the outer surface of the shell: the shell carries +{Q} nC.",
+            "Berührt die Kugel die Innenfläche, bilden Kugel und Schale einen einzigen Leiter, dessen Ladung sich auf der Außenfläche sammelt. Die Kugel liegt in diesem Leiter, also geht ihre gesamte Ladung auf die Außenfläche der Schale: die Schale trägt +{Q} nC."),
+          uc: T("III. Bilyenin yükünün tamamı kabuğa geçtiğinden çıkarılan bilye yüksüzdür → III {if:s3|doğru|yanlış}.",
+            "III. All of the bead's charge has gone to the shell, so the bead taken out is uncharged → III is {if:s3|true|false}.",
+            "III. Die gesamte Ladung der Kugel ist auf die Schale übergegangen, die herausgezogene Kugel ist ungeladen → III ist {if:s3|richtig|falsch}.") }),
+        figure: KB_FIG("delikli", "cm"),
+      },
+      { // k5: iple asılı, folyo kaplı top; yük fazla elektron sayısıyla verilir (negatif, |q| = n·e)
+        vars: Object.assign({ n: { values: [1, 2, 3, 4, 5] } }, KB_VARS("1.6 * n", [5, 6, 8, 10], [2, 3, 4], [12, 15, 20, 24, 30], "90000")),
+        where: KB_WHERE(["EL >= 50"]),
+        text: T(
+          "İçi boş, ince bir plastik top alüminyum folyoyla kaplanmış ve yalıtkan bir iple tavana asılmıştır; topun yarıçapı {R} cm'dir. Yünlü kumaşa sürtülmüş ebonit bir çubuk topa değdirilerek topa {n}·10<sup>10</sup> fazla elektron aktarılıyor. Topun merkezinden K noktası {r1} cm, L noktası {r2} cm uzaklıktadır. (e = 1,6·10<sup>−19</sup> C; k = 9·10<sup>9</sup> N·m²/C²) Buna göre,",
+          "A thin hollow plastic ball covered with aluminium foil hangs from the ceiling on an insulating thread; its radius is {R} cm. An ebonite rod rubbed with wool is touched to the ball, giving it {n}·10<sup>10</sup> extra electrons. Point K is {r1} cm and point L {r2} cm from the centre of the ball. (e = 1.6·10<sup>−19</sup> C; k = 9·10<sup>9</sup> N·m²/C²)",
+          "Ein dünner, hohler Kunststoffball ist mit Alufolie überzogen und hängt an einem isolierenden Faden von der Decke; sein Radius beträgt {R} cm. Ein mit Wolle geriebener Ebonitstab wird an den Ball gehalten und überträgt {n}·10<sup>10</sup> zusätzliche Elektronen. Der Punkt K ist {r1} cm, der Punkt L {r2} cm vom Mittelpunkt des Balls entfernt. (e = 1,6·10<sup>−19</sup> C; k = 9·10<sup>9</sup> N·m²/C²)"),
+        statements: [
+          { text: T("Topun içindeki K noktasında elektrik alan {if:s1|yoktur|{EK} N/C büyüklüğündedir}.", "At point K inside the ball there {if:s1|is no electric field|is an electric field of {EK} N/C}.", "Im Punkt K im Ball {if:s1|gibt es kein elektrisches Feld|herrscht ein Feld von {EK} N/C}.") },
+          { text: T("Topun dışındaki L noktasında elektrik alanın büyüklüğü {if:s2|{EL}|{ELw}} N/C'dir.", "The field strength at point L outside the ball is {if:s2|{EL}|{ELw}} N/C.", "Die Feldstärke im Punkt L außerhalb des Balls beträgt {if:s2|{EL}|{ELw}} N/C.") },
+          { text: T("Topun içine küçük bir delikten sokulan yüklü bir toz tanesine, topun yükünden dolayı {if:s3|elektriksel kuvvet etki etmez|elektriksel bir kuvvet etki eder}.", "A charged dust grain pushed into the ball through a small hole {if:s3|feels no electric force|feels an electric force} due to the ball's charge.", "Auf ein geladenes Staubkorn, das durch ein kleines Loch in den Ball gebracht wird, {if:s3|wirkt keine elektrische Kraft|wirkt eine elektrische Kraft} der Ballladung.") },
+        ],
+        steps: KB_ADIM({ E: "N/C", u: "cm", kf: "9·10<sup>4</sup>",
+          on: T("Topun yükü q = −n·e = −{n}·10<sup>10</sup> · 1,6·10<sup>−19</sup> C = −{Q} nC. Folyo iletken olduğundan yük dış yüzeye dağılır; alanın büyüklüğünde |q| = {Q} nC kullanılır.",
+            "The ball's charge is q = −n·e = −{n}·10<sup>10</sup> · 1.6·10<sup>−19</sup> C = −{Q} nC. The foil is a conductor, so the charge spreads over the outer surface; the field magnitude uses |q| = {Q} nC.",
+            "Die Ladung des Balls ist q = −n·e = −{n}·10<sup>10</sup> · 1,6·10<sup>−19</sup> C = −{Q} nC. Die Folie leitet, die Ladung verteilt sich auf der Außenfläche; für den Feldbetrag zählt |q| = {Q} nC."),
+          uc: T("III. Topun içinde alan olmadığından içerideki yüklü toz tanesi topun yükünden kuvvet görmez → III {if:s3|doğru|yanlış}.",
+            "III. There is no field inside the ball, so the charged grain inside feels no force from the ball's charge → III is {if:s3|true|false}.",
+            "III. Im Ball gibt es kein Feld, das geladene Korn innen erfährt keine Kraft von der Ballladung → III ist {if:s3|richtig|falsch}.") }),
+        figure: KB_FIG("folyo", "cm"),
+      },
+    ],
   });
 
   // ---------- 4) Aynı düzgün alanda serbest bırakılan parçacıklar: sürat ya da kinetik enerji sıralaması (zor) ----------
