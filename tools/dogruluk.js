@@ -4406,9 +4406,13 @@ const SOLVERS = {
     },
   },
   "yazili-enerji-vinc-verim": { parts: {
-    0: (s) => (s.m * G * s.h) / 1000,
-    1: (s) => s.P * s.t,
-    2: (s) => (s.m * G * s.h) / (s.P * 1000 * s.t) * 100,
+    // kurgu: k3 yolcu kütlesi M; k4 metabolik güç W cinsinden; k5 hidroelektrik (kütle = debi · süre, verim = elektrik / potansiyel)
+    0: (s) => ((s.kurgu === 3 ? s.M : s.kurgu === 5 ? s.q * s.t : s.m) * G * s.h) / 1000,
+    1: (s) => (s.kurgu === 4 ? (s.P * s.t) / 1000 : s.P * s.t),
+    2: (s) => {
+      const k = s.kurgu || 1, Wp = (k === 3 ? s.M : k === 5 ? s.q * s.t : s.m) * G * s.h, We = (k === 4 ? s.P : s.P * 1000) * s.t;   // J
+      return (k === 5 ? We / Wp : Wp / We) * 100;
+    },
   } },
   "fiz12-makine-cikrik-verim-kuvvet": (s) => {
     // bir turda: giren iş F·2πR, yüke aktarılan G·2πr ; η = çıkan / giren

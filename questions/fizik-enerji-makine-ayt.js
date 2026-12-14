@@ -587,6 +587,264 @@
         ],
       },
     ],
+    // Kurgular (yalnız v2): k1 = ana kalıp (vinç). Model aynı (yararlı enerji / harcanan enerji = verim; kayıp ısı ve sese gider);
+    // k2 apartman deposuna su basan pompa (seçmeli madde: daha yüksek depo); k3 AVM yürüyen merdiveni (seçmeli: daha çok yolcu);
+    // k4 merdiven çıkan öğrencinin kas verimi (seçmeli: koşarak çıkınca potansiyel enerji değişmez); k5 ters yön: hidroelektrik
+    // santralde suyun potansiyel enerjisinden elektrik (yararlı = elektrik, harcanan = suyun potansiyel enerjisi).
+    scenarios: [
+      {},
+      { // k2: su pompası
+        vars: {
+          m: { values: [500, 1000, 1500, 2000, 3000] },
+          h: { values: [10, 15, 20, 25, 30] },
+          t: { values: [60, 100, 120, 150, 200, 300] },
+          P: { values: [1, 1.5, 2, 2.5, 3, 4, 5] },
+          Ep: "m * 10 * h / 1000",
+          Ein: "P * t",
+          eta: "100 * Ep / Ein",
+        },
+        where: ["eta >= 40", "eta <= 85", exact("eta", 0)],
+        text: T(
+          "Bir apartmanın bodrumundaki elektrikli pompa, {m} kg suyu {h} m yükseklikteki çatı deposuna {t} s'de basıyor. Bu sürede pompanın şebekeden çektiği güç sabit ve {P} kW'tır; su depoya yavaşça doluyor, kinetik enerjisi önemsizdir. Buna göre aşağıdaki soruları cevaplayınız. (g = 10 m/s²)",
+          "An electric pump in the basement of a block of flats pumps {m} kg of water into the roof tank at a height of {h} m in {t} s. During this time the pump draws a constant power of {P} kW from the grid; the water fills the tank slowly, so its kinetic energy is negligible. Answer the following questions. (g = 10 m/s²)",
+          "Eine elektrische Pumpe im Keller eines Wohnhauses pumpt {m} kg Wasser in {t} s in den Dachtank in {h} m Höhe. Dabei nimmt die Pumpe eine konstante Leistung von {P} kW aus dem Netz auf; das Wasser fließt langsam in den Tank, seine kinetische Energie ist vernachlässigbar. Beantworte die folgenden Fragen. (g = 10 m/s²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 230), yg = 212, xB = 120, yR = 72;
+          s.add(f.ground(20, 310, yg), f.rect(xB, yR, 110, yg - yR, "thin"), f.vessel(xB + 30, yR - 34, 50, 34, 22), f.text(xB + 55, yR + 18, f.$("m") + " kg", { halo: true }));
+          s.add(f.box(40, yg - 26, 48, 26, f.$("P") + " kW"), f.line(88, yg - 14, xB + 16, yg - 14, "ln thick"), f.line(xB + 16, yg - 14, xB + 16, yR - 40, "ln thick"), f.line(xB + 16, yR - 40, xB + 40, yR - 40, "ln thick"), f.arrow(xB + 26, 150, xB + 26, 120, "acc", 7));
+          s.add(f.text(64, yg - 40, f.t({ tr: "pompa", en: "pump", de: "Pumpe" }), { cls: "mut", halo: true }), f.dimV(xB + 132, yR - 12, yg, "h = " + f.$("h") + " m", false, true), f.dashed(xB + 80, yR - 12, xB + 132, yR - 12));
+          return s;
+        },
+        parts: [
+          {
+            text: T("Depoya basılan suyun kazandığı yer çekimi potansiyel enerjisi kaç kJ'dir?", "How much gravitational potential energy does the pumped water gain, in kJ?", "Wie viel Lageenergie gewinnt das hochgepumpte Wasser in kJ?"),
+            solution: T("E<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h} J = {Ep} kJ", "E<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h} J = {Ep} kJ", "E<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h} J = {Ep} kJ"),
+          },
+          {
+            text: T("Pompanın bu sürede şebekeden çektiği enerji kaç kJ'dir?", "How much energy does the pump draw from the grid during this time, in kJ?", "Wie viel Energie nimmt die Pumpe in dieser Zeit aus dem Netz auf, in kJ?"),
+            solution: T("E = P·t = {P} kW · {t} s = {Ein} kJ", "E = P·t = {P} kW · {t} s = {Ein} kJ", "E = P·t = {P} kW · {t} s = {Ein} kJ"),
+          },
+          {
+            text: T("Pompanın verimi yüzde kaçtır?", "What is the efficiency of the pump, in percent?", "Wie groß ist der Wirkungsgrad der Pumpe in Prozent?"),
+            solution: T("Verim = E<sub>p</sub> / E = {Ep} / {Ein} = %{eta}", "Efficiency = E<sub>p</sub> / E = {Ep} / {Ein} = {eta}%", "Wirkungsgrad = E<sub>p</sub> / E = {Ep} / {Ein} = {eta} %"),
+          },
+          {
+            text: T(
+              "Aynı pompa aynı miktarda suyu, aynı verimle, iki kat yükseklikteki bir depoya basarsa şebekeden çektiği enerji nasıl değişir?",
+              "If the same pump, with the same efficiency, pumps the same amount of water into a tank twice as high, how does the energy drawn from the grid change?",
+              "Wie ändert sich die aus dem Netz aufgenommene Energie, wenn dieselbe Pumpe mit gleichem Wirkungsgrad dieselbe Wassermenge in einen doppelt so hohen Tank pumpt?",
+            ),
+            change: { before: "Ein", after: "2 * Ep / (eta / 100)" },
+            solution: T(
+              "Yararlı enerji m·g·h, yükseklikle iki katına çıkar. Verim aynı olduğundan harcanan enerji = yararlı enerji / verim de iki katına çıkar: artar.",
+              "The useful energy m·g·h doubles with the height. Since the efficiency is unchanged, energy used = useful energy / efficiency also doubles: it increases.",
+              "Die Nutzenergie m·g·h verdoppelt sich mit der Höhe. Da der Wirkungsgrad gleich bleibt, verdoppelt sich auch die aufgenommene Energie = Nutzenergie / Wirkungsgrad: sie nimmt zu.",
+            ),
+          },
+          {
+            text: T("Pompanın çektiği enerjinin suya potansiyel enerji olarak aktarılmayan {=Ein-Ep:1} kJ'lük kısmı nereye gider? Enerjinin korunumuyla açıklayınız.", "Where do the {=Ein-Ep:1} kJ of the energy drawn by the pump that are not stored in the water as potential energy go? Explain with conservation of energy.", "Wohin gehen die {=Ein-Ep:1} kJ der aufgenommenen Energie, die nicht als Lageenergie im Wasser gespeichert werden? Erkläre mit der Energieerhaltung."),
+            model: T(
+              "Enerji yok olmaz, başka biçimlere dönüşür. {=Ein-Ep:1} kJ; motor sargılarında elektrik direnci, pompa çarkında ve borularda suyun sürtünmesi yüzünden ısıya (motorun ve suyun iç enerjisine), bir kısmı da sese ve titreşime dönüşür. Toplam: {Ein} kJ = {Ep} kJ (potansiyel) + {=Ein-Ep:1} kJ (ısı, ses).",
+              "Energy is not destroyed but converted. The {=Ein-Ep:1} kJ are turned into heat (internal energy of the motor and of the water) by electrical resistance in the motor windings and by friction of the water in the impeller and the pipes, and partly into sound and vibration. In total: {Ein} kJ = {Ep} kJ (potential) + {=Ein-Ep:1} kJ (heat, sound).",
+              "Energie geht nicht verloren, sie wird umgewandelt. Die {=Ein-Ep:1} kJ werden durch den elektrischen Widerstand der Motorwicklungen und die Reibung des Wassers im Pumpenrad und in den Rohren in Wärme (innere Energie von Motor und Wasser) und zum Teil in Schall und Vibration umgewandelt. Insgesamt: {Ein} kJ = {Ep} kJ (Lageenergie) + {=Ein-Ep:1} kJ (Wärme, Schall).",
+            ),
+            rubric: [
+              { points: 1, text: T("Kaybın ısı (iç enerji) ve ses/titreşime dönüştüğünü belirtir.", "States that the loss becomes heat (internal energy) and sound or vibration.", "Gibt an, dass der Verlust zu Wärme (innerer Energie) und Schall oder Vibration wird.") },
+              { points: 1, text: T("Toplam enerjinin korunduğunu sayılarla gösterir.", "Shows with numbers that the total energy is conserved.", "Zeigt mit Zahlen, dass die Gesamtenergie erhalten bleibt.") },
+            ],
+          },
+        ],
+      },
+      { // k3: yürüyen merdiven
+        vars: {
+          M: { values: [600, 800, 1000, 1200, 1500] },
+          h: { values: [4, 5, 6, 8] },
+          t: { values: [10, 12, 15, 20, 25] },
+          P: { values: [4, 5, 6, 8, 10, 12] },
+          Ep: "M * 10 * h / 1000",
+          Ein: "P * t",
+          eta: "100 * Ep / Ein",
+        },
+        where: ["eta >= 30", "eta <= 80", exact("eta", 0)],
+        text: T(
+          "Bir alışveriş merkezindeki yürüyen merdiven, toplam kütlesi {M} kg olan yolcuları alt kattan {h} m yukarıdaki üst kata {t} s'de sabit süratle taşıyor. Bu sürede merdiveni çalıştıran motorun şebekeden çektiği güç sabit ve {P} kW'tır. Buna göre aşağıdaki soruları cevaplayınız. (g = 10 m/s²)",
+          "An escalator in a shopping centre carries passengers with a total mass of {M} kg at constant speed from the lower floor to the upper floor {h} m higher in {t} s. During this time the motor driving the escalator draws a constant power of {P} kW from the grid. Answer the following questions. (g = 10 m/s²)",
+          "Eine Rolltreppe in einem Einkaufszentrum befördert Fahrgäste mit einer Gesamtmasse von {M} kg in {t} s mit konstanter Geschwindigkeit vom unteren Stockwerk in das {h} m höhere obere Stockwerk. Dabei nimmt der Antriebsmotor eine konstante Leistung von {P} kW aus dem Netz auf. Beantworte die folgenden Fragen. (g = 10 m/s²)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 196), y0 = 170, x0 = 60, x1 = 250, hp = 14 * v.h, y1 = y0 - hp;
+          s.add(f.ground(20, x0, y0), f.line(x1, y1, 310, y1, "ln thick"), f.line(x1, y1, x1, y0, "thin"), f.ground(x1, 310, y0));
+          const n = 9, dx = (x1 - x0) / n, dy = hp / n, p = [[x0, y0]];
+          for (let i = 0; i < n; i++) p.push([x0 + i * dx, y0 - (i + 1) * dy], [x0 + (i + 1) * dx, y0 - (i + 1) * dy]);
+          s.add(f.polyline(p), f.line(x0, y0 - 30, x1, y1 - 30, "ln"), f.line(x0 + 4, y0 + 4, x1, y1 + 4, "thin"));
+          s.add(f.kisi(x0 + 3 * dx, y0 - 3 * dy, 38, 1), f.kisi(x0 + 6 * dx, y0 - 6 * dy, 34, 1), f.arrow(x0 + 10, y0 - 44 - (10 * hp) / (x1 - x0), x0 + 70, y0 - 44 - (70 * hp) / (x1 - x0), "acc", 7));
+          s.add(f.box(x1 + 8, y1 - 24, 44, 22, f.$("P") + " kW"), f.dimV(316, y1, y0, "h = " + f.$("h") + " m", true, true), f.text(80, 30, "M = " + f.$("M") + " kg", { a: "start", halo: true }));
+          return s;
+        },
+        parts: [
+          {
+            text: T("Yolcuların kazandığı yer çekimi potansiyel enerjisi kaç kJ'dir?", "How much gravitational potential energy do the passengers gain, in kJ?", "Wie viel Lageenergie gewinnen die Fahrgäste in kJ?"),
+            solution: T("E<sub>p</sub> = M·g·h = {M} · 10 · {h} = {=M*10*h} J = {Ep} kJ", "E<sub>p</sub> = M·g·h = {M} · 10 · {h} = {=M*10*h} J = {Ep} kJ", "E<sub>p</sub> = M·g·h = {M} · 10 · {h} = {=M*10*h} J = {Ep} kJ"),
+          },
+          {
+            text: T("Motorun bu sürede şebekeden çektiği enerji kaç kJ'dir?", "How much energy does the motor draw from the grid during this time, in kJ?", "Wie viel Energie nimmt der Motor in dieser Zeit aus dem Netz auf, in kJ?"),
+            solution: T("E = P·t = {P} kW · {t} s = {Ein} kJ", "E = P·t = {P} kW · {t} s = {Ein} kJ", "E = P·t = {P} kW · {t} s = {Ein} kJ"),
+          },
+          {
+            text: T("Yürüyen merdivenin verimi yüzde kaçtır?", "What is the efficiency of the escalator, in percent?", "Wie groß ist der Wirkungsgrad der Rolltreppe in Prozent?"),
+            solution: T("Verim = E<sub>p</sub> / E = {Ep} / {Ein} = %{eta}", "Efficiency = E<sub>p</sub> / E = {Ep} / {Ein} = {eta}%", "Wirkungsgrad = E<sub>p</sub> / E = {Ep} / {Ein} = {eta} %"),
+          },
+          {
+            text: T(
+              "Akşam saatinde merdivene daha çok yolcu biniyor ve taşınan toplam kütle artıyor. Merdiven yine {t} s'de üst kata çıkıyor ve verimi değişmiyorsa motorun şebekeden çektiği güç nasıl değişir?",
+              "In the evening more passengers get on and the total mass carried increases. If the escalator again reaches the upper floor in {t} s and its efficiency does not change, how does the power drawn by the motor change?",
+              "Am Abend steigen mehr Fahrgäste auf, und die beförderte Gesamtmasse nimmt zu. Wie ändert sich die aufgenommene Motorleistung, wenn die Rolltreppe wieder in {t} s oben ankommt und ihr Wirkungsgrad gleich bleibt?",
+            ),
+            change: { before: "P", after: "1.5 * Ep / t / (eta / 100)" },
+            solution: T(
+              "Yararlı güç M·g·h / t kütleyle artar. Verim aynı olduğundan P = yararlı güç / verim de artar.",
+              "The useful power M·g·h / t increases with the mass. Since the efficiency is unchanged, P = useful power / efficiency also increases.",
+              "Die Nutzleistung M·g·h / t nimmt mit der Masse zu. Da der Wirkungsgrad gleich bleibt, nimmt auch P = Nutzleistung / Wirkungsgrad zu.",
+            ),
+          },
+          {
+            text: T("Motorun çektiği enerjinin yolculara aktarılmayan {=Ein-Ep:1} kJ'lük kısmı nereye gider? Enerjinin korunumuyla açıklayınız.", "Where do the {=Ein-Ep:1} kJ of the energy drawn by the motor that do not reach the passengers go? Explain with conservation of energy.", "Wohin gehen die {=Ein-Ep:1} kJ der aufgenommenen Energie, die nicht bei den Fahrgästen ankommen? Erkläre mit der Energieerhaltung."),
+            model: T(
+              "Enerji yok olmaz, başka biçimlere dönüşür. {=Ein-Ep:1} kJ; motor sargılarında elektrik direnci, dişli kutusunda, basamak zincirinde ve korkuluk kayışında sürtünme yüzünden ısıya (iç enerjiye), bir kısmı da sese dönüşür. Toplam: {Ein} kJ = {Ep} kJ (potansiyel) + {=Ein-Ep:1} kJ (ısı, ses).",
+              "Energy is not destroyed but converted. The {=Ein-Ep:1} kJ are turned into heat (internal energy) by electrical resistance in the motor windings and by friction in the gearbox, the step chain and the handrail belt, and partly into sound. In total: {Ein} kJ = {Ep} kJ (potential) + {=Ein-Ep:1} kJ (heat, sound).",
+              "Energie geht nicht verloren, sie wird umgewandelt. Die {=Ein-Ep:1} kJ werden durch den elektrischen Widerstand der Motorwicklungen und durch Reibung im Getriebe, in der Stufenkette und im Handlaufband in Wärme (innere Energie) und zum Teil in Schall umgewandelt. Insgesamt: {Ein} kJ = {Ep} kJ (Lageenergie) + {=Ein-Ep:1} kJ (Wärme, Schall).",
+            ),
+          },
+        ],
+      },
+      { // k4: merdiven çıkan öğrenci; harcanan enerji = metabolik güç · süre
+        vars: {
+          m: { values: [50, 55, 60, 65, 70, 75] },
+          h: { values: [9, 12, 15, 18] },
+          t: { values: [40, 50, 60, 75, 80, 90, 100, 120] },
+          P: { values: [400, 500, 600, 750, 800, 900, 1000, 1200] },
+          Ep: "m * 10 * h / 1000",
+          Ein: "P * t / 1000",
+          eta: "100 * Ep / Ein",
+        },
+        where: ["eta >= 15", "eta <= 30", exact("eta", 0), exact("Ein", 1), exact("Ep", 1)],
+        text: T(
+          "Kütlesi {m} kg olan bir öğrenci, apartmanın zemin katından {h} m yukarıdaki kata merdivenle {t} s'de çıkıyor. Bu sürede öğrencinin vücudunun besinlerden harcadığı enerji, bir spor saatinin ölçümüne göre ortalama {P} W'lık güce karşılık geliyor. Buna göre aşağıdaki soruları cevaplayınız. (g = 10 m/s²; öğrencinin kinetik enerjisindeki değişim önemsizdir.)",
+          "A student of mass {m} kg climbs the stairs from the ground floor of a block of flats to a floor {h} m higher in {t} s. According to a sports watch, the energy the student's body uses from food during this time corresponds to an average power of {P} W. Answer the following questions. (g = 10 m/s²; the change in the student's kinetic energy is negligible.)",
+          "Ein Schüler der Masse {m} kg steigt in {t} s über die Treppe vom Erdgeschoss eines Wohnhauses in ein {h} m höheres Stockwerk. Laut einer Sportuhr entspricht die Energie, die sein Körper dabei aus der Nahrung umsetzt, einer mittleren Leistung von {P} W. Beantworte die folgenden Fragen. (g = 10 m/s²; die Änderung der kinetischen Energie ist vernachlässigbar.)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 200), y0 = 180, hp = 7 * v.h, n = 6, x0 = 84, dx = 30, dy = hp / n, p = [[20, y0], [x0, y0]];
+          for (let i = 0; i < n; i++) p.push([x0 + i * dx, y0 - (i + 1) * dy], [x0 + (i + 1) * dx, y0 - (i + 1) * dy]);
+          p.push([300, y0 - hp]);
+          s.add(f.polyline(p), f.ground(20, 310, y0), f.kisi(x0 + 4 * dx + 10, y0 - 4 * dy, 40, 1));
+          s.add(f.dimV(x0 - 10, y0 - hp, y0, "h = " + f.$("h") + " m", true, true), f.dashed(x0 - 14, y0 - hp, x0 + 5 * dx, y0 - hp));
+          s.add(f.text(x0 + 4 * dx + 30, y0 - 4 * dy - 30, f.$("m") + " kg", { a: "start", halo: true }), f.text(x0 + 4 * dx + 30, y0 - 4 * dy - 48, "P = " + f.$("P") + " W", { a: "start", cls: "mut", halo: true }));
+          return s;
+        },
+        parts: [
+          {
+            text: T("Öğrencinin kazandığı yer çekimi potansiyel enerjisi kaç kJ'dir?", "How much gravitational potential energy does the student gain, in kJ?", "Wie viel Lageenergie gewinnt der Schüler in kJ?"),
+            solution: T("E<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h} J = {Ep} kJ", "E<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h} J = {Ep} kJ", "E<sub>p</sub> = m·g·h = {m} · 10 · {h} = {=m*10*h} J = {Ep} kJ"),
+          },
+          {
+            text: T("Öğrencinin vücudunun bu sürede harcadığı enerji kaç kJ'dir?", "How much energy does the student's body use during this time, in kJ?", "Wie viel Energie setzt der Körper des Schülers in dieser Zeit um, in kJ?"),
+            solution: T("E = P·t = {P} W · {t} s = {=P*t} J = {Ein} kJ", "E = P·t = {P} W · {t} s = {=P*t} J = {Ein} kJ", "E = P·t = {P} W · {t} s = {=P*t} J = {Ein} kJ"),
+          },
+          {
+            text: T("Öğrencinin kaslarının bu iş için verimi yüzde kaçtır?", "What is the efficiency of the student's muscles for this task, in percent?", "Wie groß ist der Wirkungsgrad der Muskeln des Schülers bei dieser Aufgabe in Prozent?"),
+            solution: T("Verim = E<sub>p</sub> / E = {Ep} / {Ein} = %{eta}", "Efficiency = E<sub>p</sub> / E = {Ep} / {Ein} = {eta}%", "Wirkungsgrad = E<sub>p</sub> / E = {Ep} / {Ein} = {eta} %"),
+          },
+          {
+            text: T(
+              "Öğrenci aynı merdiveni ertesi gün koşarak, daha kısa sürede çıkıyor. Öğrencinin üst katta sahip olduğu yer çekimi potansiyel enerjisi, yürüyerek çıktığı güne göre nasıl değişir?",
+              "The next day the student runs up the same stairs in a shorter time. How does the gravitational potential energy the student has on the upper floor change compared with the day the student walked?",
+              "Am nächsten Tag läuft der Schüler dieselbe Treppe in kürzerer Zeit hinauf. Wie ändert sich die Lageenergie des Schülers im oberen Stockwerk im Vergleich zum Tag, an dem er gegangen ist?",
+            ),
+            change: { before: "Ep", after: "m * 10 * h / 1000" },
+            solution: T(
+              "Potansiyel enerji yalnız m, g ve h'ye bağlıdır; süreye bağlı değildir: değişmez. (Kısa sürede çıkınca değişen, harcanan güçtür.)",
+              "The potential energy depends only on m, g and h, not on the time: it does not change. (What changes when climbing faster is the power used.)",
+              "Die Lageenergie hängt nur von m, g und h ab, nicht von der Zeit: Sie ändert sich nicht. (Beim schnelleren Steigen ändert sich die umgesetzte Leistung.)",
+            ),
+          },
+          {
+            text: T("Öğrencinin harcadığı enerjinin potansiyel enerjiye dönüşmeyen {=Ein-Ep:1} kJ'lük kısmı nereye gider? Enerjinin korunumuyla açıklayınız.", "Where do the {=Ein-Ep:1} kJ of the energy used by the student that do not become potential energy go? Explain with conservation of energy.", "Wohin gehen die {=Ein-Ep:1} kJ der umgesetzten Energie, die nicht zu Lageenergie werden? Erkläre mit der Energieerhaltung."),
+            model: T(
+              "Enerji yok olmaz, başka biçimlere dönüşür. Kaslarda besinlerin kimyasal enerjisinin büyük bölümü ısıya dönüşür: {=Ein-Ep:1} kJ vücut sıcaklığını artırır, terleme ve solunumla çevreye ısı olarak verilir; bir kısmı da kalp atışı ve solunum gibi vücut işlerine harcanır. Toplam: {Ein} kJ = {Ep} kJ (potansiyel) + {=Ein-Ep:1} kJ (ısı).",
+              "Energy is not destroyed but converted. In the muscles most of the chemical energy of food becomes heat: the {=Ein-Ep:1} kJ raise the body temperature and are given off to the surroundings as heat through sweating and breathing; part of it is also used for body processes such as heartbeat and breathing. In total: {Ein} kJ = {Ep} kJ (potential) + {=Ein-Ep:1} kJ (heat).",
+              "Energie geht nicht verloren, sie wird umgewandelt. In den Muskeln wird der größte Teil der chemischen Energie der Nahrung zu Wärme: Die {=Ein-Ep:1} kJ erhöhen die Körpertemperatur und werden durch Schwitzen und Atmen als Wärme an die Umgebung abgegeben; ein Teil wird auch für Körpervorgänge wie Herzschlag und Atmung genutzt. Insgesamt: {Ein} kJ = {Ep} kJ (Lageenergie) + {=Ein-Ep:1} kJ (Wärme).",
+            ),
+            rubric: [
+              { points: 1, text: T("Kaybın büyük ölçüde ısıya (vücut sıcaklığı, terleme) dönüştüğünü belirtir.", "States that the loss mostly becomes heat (body temperature, sweating).", "Gibt an, dass der Verlust größtenteils zu Wärme (Körpertemperatur, Schwitzen) wird.") },
+              { points: 1, text: T("Toplam enerjinin korunduğunu sayılarla gösterir.", "Shows with numbers that the total energy is conserved.", "Zeigt mit Zahlen, dass die Gesamtenergie erhalten bleibt.") },
+            ],
+          },
+        ],
+      },
+      { // k5: hidroelektrik santral; yararlı = elektrik (Ein), harcanan = suyun potansiyel enerjisi (Ep); verim = Ein / Ep
+        vars: {
+          q: { values: [200, 400, 500, 800, 1000] },
+          h: { values: [20, 25, 40, 50, 80] },
+          t: { values: [10, 20, 30, 60] },
+          P: { values: [40, 50, 80, 100, 150, 200, 300, 400, 500, 600] },
+          Ep: "q * t * 10 * h / 1000",
+          Ein: "P * t",
+          eta: "100 * Ein / Ep",
+        },
+        where: ["eta >= 60", "eta <= 92", exact("eta", 0)],
+        text: T(
+          "Küçük bir hidroelektrik santralde baraj gölünden alınan su, cebri borudan {h} m aşağıdaki türbine akıyor. Türbinden her saniye {q} kg su geçiyor ve türbine bağlı jeneratör sabit {P} kW elektrik gücü üretiyor. {t} s'lik bir süre için aşağıdaki soruları cevaplayınız. (g = 10 m/s²; suyun göldeki ve türbinden çıkıştaki kinetik enerjisi önemsizdir.)",
+          "In a small hydroelectric plant, water taken from the reservoir flows through a penstock to the turbine {h} m below. Every second {q} kg of water passes through the turbine, and the generator connected to it produces a constant electrical power of {P} kW. Answer the following questions for a period of {t} s. (g = 10 m/s²; the kinetic energy of the water in the reservoir and at the turbine outlet is negligible.)",
+          "In einem kleinen Wasserkraftwerk fließt Wasser aus dem Stausee durch eine Druckleitung zur {h} m tiefer liegenden Turbine. Jede Sekunde strömen {q} kg Wasser durch die Turbine, und der angeschlossene Generator erzeugt eine konstante elektrische Leistung von {P} kW. Beantworte die folgenden Fragen für einen Zeitraum von {t} s. (g = 10 m/s²; die kinetische Energie des Wassers im See und am Turbinenausgang ist vernachlässigbar.)",
+        ),
+        figure: (v, f) => {
+          const s = f.svg(330, 200), yg = 180, ys = 40, xd = 110;
+          s.add(f.poly([[20, ys], [xd, ys], [xd, yg], [20, yg]], "liq"), f.poly([[xd, 26], [xd + 22, 26], [xd + 50, yg], [xd, yg]], "obj"), f.ground(10, 320, yg));
+          s.add(f.line(xd - 6, ys + 40, 210, yg - 18, "ln thick"), f.line(xd - 6, ys + 50, 206, yg - 8, "ln thick"));
+          s.add(f.circle(226, yg - 14, 14), f.text(226, yg - 14, "T", { cls: "b" }), f.box(252, yg - 30, 44, 30, "G"), f.text(274, yg - 44, f.$("P") + " kW", { cls: "mut", halo: true }));
+          s.add(f.dimV(306, ys, yg - 14, "h = " + f.$("h") + " m", true, true), f.dashed(xd + 24, ys, 306, ys), f.text(60, ys - 14, f.$("q") + " kg/s", { halo: true }));
+          return s;
+        },
+        parts: [
+          {
+            text: T("Bu sürede türbinden geçen suyun kaybettiği yer çekimi potansiyel enerjisi kaç kJ'dir?", "How much gravitational potential energy does the water passing through the turbine lose during this time, in kJ?", "Wie viel Lageenergie verliert das in dieser Zeit durch die Turbine strömende Wasser, in kJ?"),
+            solution: T("m = {q} · {t} = {=q*t} kg; E<sub>p</sub> = m·g·h = {=q*t} · 10 · {h} = {=q*t*10*h} J = {Ep} kJ", "m = {q} · {t} = {=q*t} kg; E<sub>p</sub> = m·g·h = {=q*t} · 10 · {h} = {=q*t*10*h} J = {Ep} kJ", "m = {q} · {t} = {=q*t} kg; E<sub>p</sub> = m·g·h = {=q*t} · 10 · {h} = {=q*t*10*h} J = {Ep} kJ"),
+          },
+          {
+            text: T("Jeneratörün bu sürede ürettiği elektrik enerjisi kaç kJ'dir?", "How much electrical energy does the generator produce during this time, in kJ?", "Wie viel elektrische Energie erzeugt der Generator in dieser Zeit, in kJ?"),
+            solution: T("E<sub>el</sub> = P·t = {P} kW · {t} s = {Ein} kJ", "E<sub>el</sub> = P·t = {P} kW · {t} s = {Ein} kJ", "E<sub>el</sub> = P·t = {P} kW · {t} s = {Ein} kJ"),
+          },
+          {
+            text: T("Santralin (türbin ve jeneratörün) verimi yüzde kaçtır?", "What is the efficiency of the plant (turbine and generator), in percent?", "Wie groß ist der Wirkungsgrad des Kraftwerks (Turbine und Generator) in Prozent?"),
+            partial: [{ points: 1, text: T("Bu kez yararlı enerjinin elektrik, harcanan enerjinin suyun potansiyel enerjisi olduğunu yazar.", "Writes that here the useful energy is the electrical energy and the energy used is the water's potential energy.", "Schreibt, dass hier die Nutzenergie die elektrische Energie und die aufgewandte Energie die Lageenergie des Wassers ist.") }],
+            solution: T("Verim = E<sub>el</sub> / E<sub>p</sub> = {Ein} / {Ep} = %{eta}", "Efficiency = E<sub>el</sub> / E<sub>p</sub> = {Ein} / {Ep} = {eta}%", "Wirkungsgrad = E<sub>el</sub> / E<sub>p</sub> = {Ein} / {Ep} = {eta} %"),
+          },
+          {
+            text: T(
+              "Yaz kuraklığında göl seviyesi düşüyor ve türbine düşüş yüksekliği azalıyor. Saniyede geçen su miktarı ve verim aynı kalırsa üretilen elektrik gücü nasıl değişir?",
+              "In a summer drought the reservoir level drops and the head (the height the water falls to the turbine) decreases. If the amount of water per second and the efficiency stay the same, how does the electrical power produced change?",
+              "Bei sommerlicher Trockenheit sinkt der Seespiegel, und die Fallhöhe bis zur Turbine nimmt ab. Wie ändert sich die erzeugte elektrische Leistung, wenn die Wassermenge pro Sekunde und der Wirkungsgrad gleich bleiben?",
+            ),
+            change: { before: "P", after: "(eta / 100) * q * 10 * (h - 5) / 1000" },
+            solution: T(
+              "Su her saniye m·g·h kadar potansiyel enerji verir; h azalınca bu azalır. Verim aynı olduğundan P = verim · q·g·h da azalır.",
+              "Every second the water gives up m·g·h of potential energy; this decreases when h decreases. Since the efficiency is unchanged, P = efficiency · q·g·h also decreases.",
+              "Jede Sekunde gibt das Wasser m·g·h an Lageenergie ab; mit kleinerem h nimmt dies ab. Da der Wirkungsgrad gleich bleibt, nimmt auch P = Wirkungsgrad · q·g·h ab.",
+            ),
+          },
+          {
+            text: T("Suyun kaybettiği potansiyel enerjinin elektriğe dönüşmeyen {=Ep-Ein:1} kJ'lük kısmı nereye gider? Enerjinin korunumuyla açıklayınız.", "Where do the {=Ep-Ein:1} kJ of the potential energy lost by the water that are not converted into electricity go? Explain with conservation of energy.", "Wohin gehen die {=Ep-Ein:1} kJ der verlorenen Lageenergie des Wassers, die nicht in elektrische Energie umgewandelt werden? Erkläre mit der Energieerhaltung."),
+            model: T(
+              "Enerji yok olmaz, başka biçimlere dönüşür. {=Ep-Ein:1} kJ; borudaki ve türbindeki su sürtünmesi, türbin yataklarındaki sürtünme ve jeneratör sargılarındaki elektrik direnci yüzünden ısıya (suyun ve makinelerin iç enerjisine), bir kısmı da sese dönüşür. Toplam: {Ep} kJ = {Ein} kJ (elektrik) + {=Ep-Ein:1} kJ (ısı, ses).",
+              "Energy is not destroyed but converted. The {=Ep-Ein:1} kJ are turned into heat (internal energy of the water and the machines) by friction of the water in the penstock and the turbine, friction in the turbine bearings and electrical resistance in the generator windings, and partly into sound. In total: {Ep} kJ = {Ein} kJ (electrical) + {=Ep-Ein:1} kJ (heat, sound).",
+              "Energie geht nicht verloren, sie wird umgewandelt. Die {=Ep-Ein:1} kJ werden durch die Reibung des Wassers in Druckleitung und Turbine, die Reibung in den Turbinenlagern und den elektrischen Widerstand der Generatorwicklungen in Wärme (innere Energie von Wasser und Maschinen) und zum Teil in Schall umgewandelt. Insgesamt: {Ep} kJ = {Ein} kJ (elektrisch) + {=Ep-Ein:1} kJ (Wärme, Schall).",
+            ),
+          },
+        ],
+      },
+    ],
   });
 
   // ---------- 4) Çıkrık: verimle gereken kuvvet (şekilli) ----------
