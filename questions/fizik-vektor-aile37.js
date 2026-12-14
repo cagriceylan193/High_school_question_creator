@@ -315,7 +315,7 @@
           return vekFig(f, {
             vek: [{ x0: -v.d0, y0: 0, dx: v.vA * L, dy: 0, et: f.n(v.vA) + " m/s", ustte: true }, { x0: 0, y0: 0, dx: 0, dy: v.vB * L, et: f.n(v.vB) + " m/s", yan: -1 }],
             ref: [[-1.15 * v.d0, 0, 0.3 * v.d0, 0], [0, -0.3 * v.d0, 0, 0.6 * v.d0]], olcu: [{ x0: -v.d0, x1: 0, y: 0, et: f.n(v.d0) + " m" }],
-            nokta: [{ x: -v.d0, y: 0, et: "A", dx: 0, dy: -12 }, { x: 0, y: 0, et: "B", dx: 10, dy: -10, a: "start" }], pusula: true, ust: KUS(f),
+            nokta: [{ x: -v.d0, y: 0, et: "A", dx: 0, dy: -12 }, { x: 0, y: 0, et: "B", dx: 10, dy: 12, a: "start" }], pusula: true, ust: KUS(f), // B sağ altta: hız etiketine binmez
           });
         },
         text: X((w) => w("Batıdan doğuya giden A otomobili, bir kavşağa {d0} m uzaklıkta iken B otomobili kavşaktan kuzeye doğru hareket etmeye başlıyor. A, {vA} m/s; B, {vB} m/s sabit süratle düz yollarda gidiyor. Bu andan {t} s sonra iki otomobil arasındaki uzaklık kaç m olur? (Otomobiller nokta cisim kabul edilir.)",
@@ -354,7 +354,7 @@
         figure: (v, f) => vekFig(f, {
           vek: [{ x0: 0, y0: 0, dx: v.a, dy: 0, et: "A: " + f.n(v.a) + " km/h", yan: -1 }, { x0: 0, y0: 0, dx: -0.5 * v.b, dy: (Math.sqrt(3) / 2) * v.b, et: "B: " + f.n(v.b) + " km/h" }],
           yay: [{ x: 0, y: 0, a0: 0, a1: 120, et: "120°", r: 24 }],
-          nokta: [{ x: 0, y: 0, et: FC(f, "çıkış", "start", "Start"), dy: 14 }], ust: KUS(f),
+          nokta: [{ x: 0, y: 0, et: FC(f, "çıkış", "start", "Start"), dx: -6, dy: 14, a: "end" }], ust: KUS(f), // sol altta: A etiketine binmez
         }),
         text: X((w) => w("İki bisikletli, düz bir arazide aynı noktadan aynı anda ayrılıp aralarında 120° açı bulunan iki düz yol boyunca gidiyor. A bisikletlisinin sabit sürati {a} km/h, B'ninki {b} km/h'tir. {t} saat sonra iki bisikletli arasındaki uzaklık kaç km olur? (cos 120° = −{=0.5})",
           "Two cyclists leave the same point at the same time on flat land and ride along two straight roads with an angle of 120° between them. Cyclist A rides at a constant {a} km/h, cyclist B at {b} km/h. How far apart are the two cyclists after {t} h, in km? (cos 120° = −{=0.5})",

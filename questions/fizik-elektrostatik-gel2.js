@@ -673,7 +673,7 @@
         figure: (v, f) => {
           const s = f.svg(380, 120), u = 40, x0 = 40, y = 54, xl = x0 + v.a * u, xm = xl + v.b * u, R = 12, tag = (q) => (q > 0 ? "+" : "−") + Math.abs(q) + "q";
           s.add(f.line(x0 + R, y, xl - R, y, "thin"), f.line(xl + R, y, xm - R, y, "thin"), f.yuk(x0, y, v.qa, { r: R, size: 13 }), f.yuk(xl, y, v.qb, { r: R, size: 13 }), f.yuk(xm, y, v.qc, { r: R, size: 13 }),
-            f.text(x0, y - 28, "K: " + tag(v.qa), { cls: "b" }), f.text(xl, y - 28, "L: " + tag(v.qb), { cls: "b" }), f.text(xm, y - 28, "M: " + tag(v.qc), { cls: "b" }),
+            f.text(x0, y - 28, "K: " + tag(v.qa), { cls: "b" }), f.text(xl, Math.min(v.a, v.b) === 1 ? y - 44 : y - 28, "L: " + tag(v.qb), { cls: "b" }), f.text(xm, y - 28, "M: " + tag(v.qc), { cls: "b" }),
             f.dimH(x0, xl, y + 32, v.a + "d", true), f.dimH(xl, xm, y + 32, v.b + "d", true));
           return s;
         },

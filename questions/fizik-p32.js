@@ -762,7 +762,7 @@
           distractors: ["abs(F1 * d1 - F2 * d2)", "(F1 + F2) * (d1 + d2)", "(F1 + F2) * d1", "F1 * d1"],
           figure: (v, f) => {
             const s = f.svg(340, 170), y = 90, x0 = 40, sc = 220, p1 = x0 + v.d1 * sc, p2 = x0 + v.d2 * sc;
-            s.add(f.line(x0, y, x0 + 1.1 * sc, y, "ln thick"), f.circle(x0, y, 5), f.text(x0, y + 18, "O", { cls: "b", halo: true }), f.arrow(p1, y - 52, p1, y - 4, "acc", 9), f.text(p1 + 8, y - 34, "F₁ = " + f.n(v.F1) + " N", { a: "start", halo: true, size: 12 }),
+            s.add(f.line(x0, y, x0 + 1.1 * sc, y, "ln thick"), f.circle(x0, y, 5), f.text(x0 - 10, y + 2, "O", { cls: "b", halo: true, a: "end" }), f.arrow(p1, y - 52, p1, y - 4, "acc", 9), f.text(p1 + 8, y - 34, "F₁ = " + f.n(v.F1) + " N", { a: "start", halo: true, size: 12 }),
               f.arrow(p2, y - 52, p2, y - 4, "acc", 9), f.text(p2 - 8, y - 34, "F₂ = " + f.n(v.F2) + " N", { a: "end", halo: true, size: 12 }), f.dimH(x0, p2, y + 30, "d₂ = " + f.n(v.d2) + " m", false, true), f.dimH(x0, p1, y + 54, "d₁ = " + f.n(v.d1) + " m", false, true));
             return s;
           },

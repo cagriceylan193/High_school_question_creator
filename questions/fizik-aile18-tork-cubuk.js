@@ -40,11 +40,18 @@
     }
     s.add(env, f.rect(X0, top, 270, th, "obj", 1), yukL, yukR);
     // ölçüler: sol ve sağ kol (dayanaktan), p (sol uçtan dayanağa)
-    s.add(f.dimH(xL, xP, 180, "a₁ = " + f.n(v.aL) + " " + uL, false, true), zor ? f.dimH(xP, xR, 180, "a₂ = " + f.n(v.aR) + " " + uL, false, true) : "", f.dimH(X0, xP, 205, "p = " + f.n(v.p) + " " + uL, false, true));
-    s.add(f.text(8, 10, "L = " + f.n(L) + " " + uL, { a: "start", halo: true }));
+    if (!zor) s.add(f.dimH(xL, xP, 180, "a₁ = " + f.n(v.aL) + " " + uL, false, true), f.dimH(X0, xP, 205, "p = " + f.n(v.p) + " " + uL, false, true));
+    else { // kısa kolda a₁ ve a₂ yazıları üst üste binmesin: gerekirse a₁ sola, a₂ sağa kaydırılır (en az 8 px ara)
+      const s1 = "a₁ = " + f.n(v.aL) + " " + uL, s2 = "a₂ = " + f.n(v.aR) + " " + uL, w1 = [...s1].length * 6.4, w2 = [...s2].length * 6.4;
+      let c1 = (xL + xP) / 2, c2 = (xP + xR) / 2;
+      if (c2 - w2 / 2 - (c1 + w1 / 2) < 8) { c1 = Math.max(4 + w1 / 2, xP - 4 - w1 / 2); c2 = Math.min(336 - w2 / 2, Math.max(c2, c1 + w1 / 2 + 8 + w2 / 2)); }
+      s.add(f.dimH(xL, xP, 180, "", false, true), f.dimH(xP, xR, 180, "", false, true), f.text(c1, 170, s1, { cls: "mut", halo: true }), f.text(c2, 170, s2, { cls: "mut", halo: true }),
+        f.dimH(X0, xP, 205, "p = " + f.n(v.p) + " " + uL, false, true));
+    }
+    s.add(f.text(8, 12, "L = " + f.n(L) + " " + uL, { a: "start", halo: true }));
     s.add(f.text(lbL[0], lbL[1], zor ? "m₁ = ?" : "m₁ = " + f.n(v.m1) + " " + uM, { a: lbL[2] || "middle", halo: true, cls: zor ? "b" : "" }));
-    if (zor) s.add(f.text(lbR[0], lbR[1], "m₂ = " + f.n(v.m2) + " " + uM, { a: lbR[2] || "middle", halo: true }), f.text(332, 10, "M = " + f.n(v.M) + " " + uM, { a: "end", halo: true }));
-    else s.add(f.text(332, 10, "M = ?", { a: "end", halo: true, cls: "b" }));
+    if (zor) s.add(f.text(lbR[0], lbR[1], "m₂ = " + f.n(v.m2) + " " + uM, { a: lbR[2] || "middle", halo: true }), f.text(332, 12, "M = " + f.n(v.M) + " " + uM, { a: "end", halo: true }));
+    else s.add(f.text(332, 12, "M = ?", { a: "end", halo: true, cls: "b" }));
     return s;
   };
 
