@@ -107,5 +107,81 @@
     ],
   });
 
+  // ---------- 2) fiz9-kaldirma-askida-kosul-kolay: askıda kalan cisim — ρ_cisim = ρ_sıvı, F_k = G ----------
+  // kap + sıvı; cisim ortada askıda (o.ciz(s, cx, cy) çizer); sağda yazılar
+  const askidaFig = (f, o) => {
+    const s = f.svg(400, 200), x = 30, y = 20, w = 200, h = 160, cx = x + w / 2, cy = y + h - 70;
+    s.add(f.kapSivi(x, y, w, h, o.kapak ? h - 2 : 136, { kind: o.kind || "akvaryum", cls: o.cls || "liq" }));
+    if (o.kapak) s.add(f.rect(x - 5, y - 8, w + 10, 10, "obj", 2));
+    o.ciz(s, cx, cy);
+    etiketler(s, f, x + w + 18, 56, o.et);
+    return s;
+  };
+  QB.add({
+    id: "fiz9-kaldirma-askida-kosul-kolay", subject: "fizik", topic: "kaldirma", grade: 9, level: 1,
+    aile: "a101-kaldirma-askida", outcome: "FİZ.9.3.6", beceri: ["KB2.10"], decimals: 2, unit: "g/cm³",
+    scenarios: [
+      { // k1 tuzlu suda askıda kalan yumurta → sıvının özkütlesi
+        vars: { V: { values: [50, 55, 60] }, d: { values: [1.04, 1.06, 1.08, 1.1] }, m: "d * V" },
+        answer: "m / V", distractors: ["V / m", "1", "(m / V + 1) / 2", "m / V + 0.1"],
+        figure: (v, f) => askidaFig(f, { ciz: (s, cx, cy) => s.add(f.yumurta(cx, cy, 20 + v.V / 5)), et: ["m = " + f.n(v.m) + " g", "V = " + f.n(v.V) + " cm³", FC(f, "tuzlu su: ?", "salt water: ?", "Salzwasser: ?")] }),
+        text: X((w) => w("Kütlesi {m} g ve hacmi {V} cm³ olan bir yumurta, bir kaptaki tuzlu suyun içinde ne yüzeye çıkıyor ne de dibe iniyor; tamamen batık hâlde askıda duruyor. Tuzlu suyun özkütlesi kaç g/cm³'tür?",
+          "An egg of mass {m} g and volume {V} cm³ neither rises to the surface nor sinks to the bottom of the salt water in a container; it stays suspended, fully submerged. What is the density of the salt water, in g/cm³?",
+          "Ein Ei der Masse {m} g und des Volumens {V} cm³ steigt im Salzwasser eines Gefäßes weder an die Oberfläche noch sinkt es auf den Boden; es schwebt vollständig eingetaucht. Wie groß ist die Dichte des Salzwassers in g/cm³?")),
+        steps: X((w) => [
+          w("Askıda kalan cisimde kaldırma kuvveti ağırlığa eşittir ve cisim tamamen batıktır; bu yüzden cismin özkütlesi sıvının özkütlesine eşittir.", "For a suspended body the buoyant force equals its weight and it is fully submerged, so its density equals the density of the liquid.", "Bei einem schwebenden Körper ist die Auftriebskraft gleich der Gewichtskraft und er ist ganz eingetaucht; daher ist seine Dichte gleich der Dichte der Flüssigkeit."),
+          w("ρ<sub>sıvı</sub> = ρ<sub>yumurta</sub> = m/V = {m}/{V} = {=m/V:2} g/cm³.", "ρ<sub>liquid</sub> = ρ<sub>egg</sub> = m/V = {m}/{V} = {=m/V:2} g/cm³.", "ρ<sub>Flüssigkeit</sub> = ρ<sub>Ei</sub> = m/V = {m}/{V} = {=m/V:2} g/cm³.")]),
+      },
+      { // k2 denizde askıda duran sualtı robotu → kütle (kg)
+        unit: "kg", decimals: 1,
+        vars: { V: { values: [40, 50, 80, 100] } },
+        answer: "1.03 * V", distractors: ["V", "V / 1.03", "10.3 * V", "1.3 * V"],
+        figure: (v, f) => askidaFig(f, { kind: "havuz", ciz: (s, cx, cy) => s.add(f.cisimSekli(cx, cy, 40 + v.V / 3, 24 + v.V / 8, "blok", { et: "ROV" })), et: ["V = " + f.n(v.V) + " L", FC(f, "deniz suyu:", "sea water:", "Meerwasser:"), "1,03 kg/L"] }),
+        text: X((w) => w("Bir sualtı robotu (ROV), balast tanklarını ayarlayarak deniz suyunun içinde tamamen batık hâlde askıda kalıyor. Robotun dış hacmi {V} L, deniz suyunun özkütlesi 1,03 kg/L olduğuna göre robotun (tanklarındaki su dâhil) toplam kütlesi kaç kg'dır?",
+          "An underwater robot (ROV) adjusts its ballast tanks and stays suspended, fully submerged, in sea water. The robot's outer volume is {V} L and the density of sea water is 1.03 kg/L. What is the robot's total mass (including the water in its tanks), in kg?",
+          "Ein Unterwasserroboter (ROV) stellt seine Ballasttanks so ein, dass er vollständig eingetaucht im Meerwasser schwebt. Sein Außenvolumen beträgt {V} L, die Dichte des Meerwassers 1,03 kg/L. Wie groß ist die Gesamtmasse des Roboters (einschließlich des Wassers in den Tanks) in kg?")),
+        steps: X((w) => [
+          w("Askıda: F<sub>k</sub> = G, yani robotun kütlesi, yerinden ettiği deniz suyunun kütlesine eşittir.", "Suspended: F<sub>b</sub> = G, so the robot's mass equals the mass of the sea water it displaces.", "Schwebend: F<sub>A</sub> = G, also ist die Masse des Roboters gleich der Masse des verdrängten Meerwassers."),
+          w("m = ρ·V = 1,03 · {V} = {=1.03*V:1} kg.", "m = ρ·V = 1.03 · {V} = {=1.03*V:1} kg.", "m = ρ·V = 1,03 · {V} = {=1.03*V:1} kg.")]),
+      },
+      { // k3 şişedeki Kartezyen dalgıç askıda → kaldırma kuvveti (N)
+        unit: "N",
+        vars: { m: { values: [4, 5, 6, 8] } },
+        answer: "m / 100", distractors: ["m / 10", "m / 1000", "m", "m / 50"],
+        figure: (v, f) => askidaFig(f, { kind: "beher", kapak: true, ciz: (s, cx, cy) => s.add(f.cisimSekli(cx, cy, 14 + v.m, 26 + 2 * v.m, "silindir")), et: ["m = " + f.n(v.m) + " g", FC(f, "su", "water", "Wasser"), FC(f, "kapalı şişe", "closed bottle", "geschlossene Flasche")] }),
+        text: X((w) => w("Su dolu kapalı bir plastik şişenin içindeki küçük bir cam damlalık (Kartezyen dalgıç), şişe hafifçe sıkılınca suyun ortasında askıda kalıyor. İçindeki hava ve su ile birlikte damlalığın kütlesi {m} g olduğuna göre bu anda damlalığa etki eden kaldırma kuvveti kaç N'dur? (g = 10 N/kg)",
+          "A small glass dropper (Cartesian diver) inside a closed plastic bottle full of water stays suspended in the middle of the water when the bottle is squeezed gently. Together with the air and water inside it, the dropper has a mass of {m} g. What is the buoyant force on the dropper at this moment, in N? (g = 10 N/kg)",
+          "Eine kleine Glaspipette (kartesischer Taucher) in einer geschlossenen, mit Wasser gefüllten Kunststoffflasche schwebt mitten im Wasser, wenn die Flasche leicht gedrückt wird. Mit der Luft und dem Wasser in ihr hat die Pipette eine Masse von {m} g. Wie groß ist in diesem Moment die Auftriebskraft auf die Pipette in N? (g = 10 N/kg)")),
+        steps: X((w) => [
+          w("Askıda kalan cisim dengededir: F<sub>k</sub> = G = m·g.", "A suspended body is in equilibrium: F<sub>b</sub> = G = m·g.", "Ein schwebender Körper ist im Gleichgewicht: F<sub>A</sub> = G = m·g."),
+          w("F<sub>k</sub> = {=m/1000:3} kg · 10 N/kg = {=m/100:2} N.", "F<sub>b</sub> = {=m/1000:3} kg · 10 N/kg = {=m/100:2} N.", "F<sub>A</sub> = {=m/1000:3} kg · 10 N/kg = {=m/100:2} N.")]),
+      },
+      { // k4 askıdaki denizaltı → dış hacim (m³)
+        unit: "m³", decimals: 0,
+        vars: { M: { values: [515, 1030, 1545, 2060] } },
+        answer: "M / 1.03", distractors: ["M", "1.03 * M", "M / 10.3", "M / 1.3"],
+        figure: (v, f) => askidaFig(f, { kind: "havuz", ciz: (s, cx, cy) => s.add(f.cisimSekli(cx, cy, 70 + v.M / 30, 26 + v.M / 200, "kutuk")), et: ["M = " + f.n(v.M) + " t", FC(f, "deniz suyu:", "sea water:", "Meerwasser:"), "1,03 t/m³"] }),
+        text: X((w) => w("Toplam kütlesi {M} ton olan bir denizaltı, özkütlesi 1,03 t/m³ olan deniz suyunda tamamen batık hâlde, ne yükselip ne alçalarak askıda duruyor. Denizaltının dış hacmi kaç m³'tür?",
+          "A submarine with a total mass of {M} tonnes stays suspended, fully submerged, in sea water of density 1.03 t/m³, neither rising nor sinking. What is the outer volume of the submarine, in m³?",
+          "Ein U-Boot mit einer Gesamtmasse von {M} Tonnen schwebt vollständig eingetaucht im Meerwasser der Dichte 1,03 t/m³, ohne zu steigen oder zu sinken. Wie groß ist das Außenvolumen des U-Boots in m³?")),
+        steps: X((w) => [
+          w("Askıda: ρ<sub>denizaltı</sub> = ρ<sub>deniz suyu</sub>, yani yerinden edilen suyun kütlesi {M} t'dur.", "Suspended: ρ<sub>submarine</sub> = ρ<sub>sea water</sub>, so the displaced water has a mass of {M} t.", "Schwebend: ρ<sub>U-Boot</sub> = ρ<sub>Meerwasser</sub>, also hat das verdrängte Wasser eine Masse von {M} t."),
+          w("V = M/ρ = {M}/1,03 = {=M/1.03:0} m³.", "V = M/ρ = {M}/1.03 = {=M/1.03:0} m³.", "V = M/ρ = {M}/1,03 = {=M/1.03:0} m³.")]),
+      },
+      { // k5 akvaryumda askıda duran balık → ağırlığı (N)
+        unit: "N",
+        vars: { V: { values: [20, 40, 50, 80] } },
+        answer: "V / 100", distractors: ["V / 10", "V / 1000", "V", "V / 50"],
+        figure: (v, f) => askidaFig(f, { ciz: (s, cx, cy) => s.add(f.balik(cx, cy, 40 + v.V / 2)), et: ["V = " + f.n(v.V) + " cm³", FC(f, "su: 1 g/cm³", "water: 1 g/cm³", "Wasser: 1 g/cm³")] }),
+        text: X((w) => w("Tatlı su dolu bir akvaryumda hacmi {V} cm³ olan bir balık, yüzgeçlerini oynatmadan suyun ortasında askıda duruyor. Suyun özkütlesi 1 g/cm³ olduğuna göre balığın ağırlığı kaç N'dur? (g = 10 N/kg)",
+          "In an aquarium filled with fresh water, a fish of volume {V} cm³ stays suspended in the middle of the water without moving its fins. The density of water is 1 g/cm³. What is the weight of the fish, in N? (g = 10 N/kg)",
+          "In einem mit Süßwasser gefüllten Aquarium schwebt ein Fisch mit dem Volumen {V} cm³ mitten im Wasser, ohne seine Flossen zu bewegen. Die Dichte des Wassers beträgt 1 g/cm³. Wie groß ist die Gewichtskraft des Fisches in N? (g = 10 N/kg)")),
+        steps: X((w) => [
+          w("Askıda kalan balıkta G = F<sub>k</sub> = ρ<sub>su</sub>·V·g; balık {V} cm³ su yerinden eder, bu suyun kütlesi {V} g'dır.", "For the suspended fish G = F<sub>b</sub> = ρ<sub>water</sub>·V·g; the fish displaces {V} cm³ of water, which has a mass of {V} g.", "Für den schwebenden Fisch gilt G = F<sub>A</sub> = ρ<sub>Wasser</sub>·V·g; er verdrängt {V} cm³ Wasser mit der Masse {V} g."),
+          w("G = {=V/1000:3} kg · 10 N/kg = {=V/100:2} N.", "G = {=V/1000:3} kg · 10 N/kg = {=V/100:2} N.", "G = {=V/1000:3} kg · 10 N/kg = {=V/100:2} N.")]),
+      },
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

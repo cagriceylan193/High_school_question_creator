@@ -157,6 +157,8 @@ const ORNEK = [
   ["tasmaKabi", "Kaldırma", 200, 150, `f.tasmaKabi(30, 40, 90, 90, { damla: true }) + f.kapSivi(140, 90, 40, 50, 10, { kind: "tup" })`],
   ["balonSekli", "Kaldırma", 120, 150, `f.balonSekli(60, 50, 32, 40, { ip: 40, sepet: true, et: "He" })`],
   ["gemiSekli", "Kaldırma", 200, 80, `f.gemiSekli(20, 30, 160, 30, { kabin: true, yuk: 3 }) + f.su(5, 195, 50)`],
+  ["balik", "Kaldırma", 200, 80, `f.balik(60, 35, 70) + f.balik(150, 40, 50, { yon: -1, et: "balık" })`],
+  ["yumurta", "Kaldırma", 120, 80, `f.yumurta(35, 40, 36) + f.yumurta(85, 40, 26)`],
   // Elektrostatik
   ["yuk", "Elektrostatik", 200, 70, `f.yuk(40, 30, 1, { yaziCls: "b", et: "+q" }) + f.yuk(110, 30, -1, { et: "−2q" }) + f.yuk(170, 30, "+", { r: 8, size: 11 })`],
   ["yukluKure", "Elektrostatik", 320, 130, `f.yukluKure(60, 60, 34, "+", { et: "K", ayak: 30 }) + f.yukluKure(160, 60, 34, "", { et: "L (nötr)", ayak: 30 }) + f.yukluKure(260, 60, 34, 0, { kutup: 1, et: "M (etki)", ayak: 30 })`],

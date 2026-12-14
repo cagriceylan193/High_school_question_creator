@@ -16,4 +16,14 @@ S["fiz9-kaldirma-hava-kuvvet-kolay"] = (s) => {
   return yerdegisen(1.0, s.V * L) * g;
 };
 
+S["fiz9-kaldirma-askida-kosul-kolay"] = (s) => {
+  // askıda: yerinden edilen sıvının kütlesi = cismin kütlesi
+  const k = s.kurgu;
+  if (k === 1) return (s.d * s.V) / s.V;                     // ρ_sıvı = m/V (g/cm³)
+  if (k === 2) { const rho = 1030; return rho * s.V * L; }   // kg
+  if (k === 3) return (s.m / 1000) * g;                      // F_k = G
+  if (k === 4) { const rho = 1030; return (s.M * 1000) / rho; } // m³
+  return 1000 * s.V * cm3 * g;                               // G = ρ V g
+};
+
 module.exports = S;

@@ -894,6 +894,19 @@
     return out;
   }
 
+  // balik(cx,cy,w,o): yandan balık (merkez cx,cy; gövde boyu w, yüksekliği w*0.45) + kuyruk + göz; o.yon = 1 baş sağda (−1 solda), o.et: altta yazı.
+  function balik(cx, cy, w, o = {}) {
+    const d = o.yon === -1 ? -1 : 1, hw = w / 2, hh = w * 0.225, tx = cx - d * hw;
+    let out = path(`M${r(cx + d * hw)} ${r(cy)} Q${r(cx)} ${r(cy - 2 * hh)} ${r(tx)} ${r(cy)} Q${r(cx)} ${r(cy + 2 * hh)} ${r(cx + d * hw)} ${r(cy)} Z`, o.cls || "obj");
+    out += poly([[tx + d * 2, cy], [tx - d * w * 0.28, cy - hh], [tx - d * w * 0.28, cy + hh]], o.cls || "obj") + circle(cx + d * hw * 0.55, cy - hh * 0.25, Math.max(1.5, w * 0.03), "head");
+    return out + (o.et ? text(cx, cy + hh + 14, o.et, { size: 11, halo: true }) : "");
+  }
+  // yumurta(cx,cy,w,o): dik duran yumurta (genişlik w, yükseklik 1,3w; alt yarı daha geniş). o.cls: dolgu sınıfı.
+  function yumurta(cx, cy, w, o = {}) {
+    const a = w / 2, h = w * 1.3;
+    return path(`M${r(cx)} ${r(cy + h / 2)} C${r(cx + a * 1.05)} ${r(cy + h / 2)} ${r(cx + a * 1.05)} ${r(cy - h * 0.35)} ${r(cx)} ${r(cy - h / 2)} C${r(cx - a * 1.05)} ${r(cy - h * 0.35)} ${r(cx - a * 1.05)} ${r(cy + h / 2)} ${r(cx)} ${r(cy + h / 2)} Z`, o.cls || "obj");
+  }
+
   // --- Elektrostatik (sahne kütüphanesi) ------------------------------------
   const isr = (q) => (typeof q === "number" ? (q > 0 ? "+" : "−") : q);
   // yuk(x, y, işaret, o): noktasal yük — daire + ortada işaret ("+"/"−"; sayı verilirse > 0 → "+", aksi "−").
@@ -1168,7 +1181,7 @@
     yuk, yukluKure, yukluCubuk, elektroskop, diyot, reosta, devreTel, miknatis, dikTel, akimTeli, bobin, pusula, alanDik,
     vektorOk, vektorIzgara, egikDuzlem, egikNokta, enerjiDuzeyleri, fotoelektrik, atomModeli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
-    simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, ampul, kondansator, olcuAleti, ampermetre, voltmetre, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
+    simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, ampul, kondansator, olcuAleti, ampermetre, voltmetre, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, balik, yumurta, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
   };
   // --- Madde sahneleri (özkütle, kılcallık) ---
   // prizma(x, yTaban, w, h, o): perspektifli dikdörtgen prizma; ön yüz sol-alt köşesi (x, yTaban), ön yüz w×h, derinlik o.dz (varsayılan 0,3·w).
