@@ -198,7 +198,7 @@
           f.path(`M ${xv - 62} ${yz - 40} L ${xv + 62} ${yz - 40}`, "liq-edge"), f.arrow(xv + 80, yz - 30, xv + 120, yz - 30, "acc", 8),
           f.text(xv + 100, yz - 44, "v_0 = " + f.n(v.v0) + " m/s", { size: 12, halo: true }),
           f.text(14, 118, "M = " + f.n(v.M) + " kg", { a: "start", size: 12, halo: true }),
-          f.text(326, 118, FC(f, f.n(v.t) + " dk: " + f.n(v.m) + " kg su", f.n(v.t) + " min: " + f.n(v.m) + " kg water", f.n(v.t) + " min: " + f.n(v.m) + " kg Wasser"), { a: "end", size: 12, halo: true }));
+          f.text(326, 190, FC(f, f.n(v.t) + " dk: " + f.n(v.m) + " kg su", f.n(v.t) + " min: " + f.n(v.m) + " kg water", f.n(v.t) + " min: " + f.n(v.m) + " kg Wasser"), { a: "end", size: 12, halo: true }));
         return s;
       },
       3: (v, f) => { // kum yüklü vagonun tabanındaki delikten kum akıyor

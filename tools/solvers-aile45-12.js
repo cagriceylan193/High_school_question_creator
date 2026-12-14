@@ -241,17 +241,50 @@ S["fiz12-kutlecekim-denge-noktasi-acik"] = {
   },
 };
 
+// ---- fiz12-momentum-iki-boyut-carpisma-acik ----
+// Momentum vektörleri [doğu, kuzey] dizileriyle toplanır; büyüklük ve açı atan2 ile (derece), şablonun ara değerleri kullanılmaz.
+const Mo45_top = (...vs) => vs.reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]);
+const Mo45_kat = (k, v) => [k * v[0], k * v[1]];
+const Mo45_boy = (v) => Math.hypot(v[0], v[1]);
+const Mo45_aci = (y, x) => (Math.atan2(y, x) * 180) / Math.PI;
+const Mo45_iki = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const P = Mo45_top(Mo45_kat(s.m1, [s.v1, 0]), Mo45_kat(s.m2, [0, s.v2])); const V = Mo45_kat(1 / (s.m1 + s.m2), P); return [Mo45_boy(V), Mo45_aci(V[1], V[0])]; }
+  if (k === 2) { const A = [s.vA * s.cs, s.vA * s.sn] /* metindeki sin/cos 37°–53° yaklaşık değerleri */, B = Mo45_top([s.v0, 0], Mo45_kat(-1, A)); return [Mo45_boy(B), Mo45_aci(-B[1], B[0])]; }
+  if (k === 3) { const P3 = Mo45_kat(-1, Mo45_top(Mo45_kat(s.m1, [s.v1, 0]), Mo45_kat(s.m2, [0, s.v2]))); const V3 = Mo45_kat(1 / s.m3, P3); return [Mo45_boy(V3), Mo45_aci(-V3[1], -V3[0])]; }
+  if (k === 4) { // B'nin kütlesi ikiye bölmeyle: ortak hız açısı θ olana dek
+    let lo = 0, hi = 1000; // metindeki tan değeri (tan 37° = 0,75 …) hedeflenir
+    for (let i = 0; i < 200; i++) { const mb = (lo + hi) / 2; if ((mb * s.v2) / (s.m1 * s.v1) < s.tn) lo = mb; else hi = mb; }
+    const mb = (lo + hi) / 2, V = Mo45_kat(1 / (s.m1 + mb), Mo45_top([s.m1 * s.v1, 0], [0, mb * s.v2]));
+    return [mb, Mo45_boy(V)];
+  }
+  const P0 = Mo45_kat(s.M + s.m, [s.v0, 0]), Pk = Mo45_kat(s.m, [s.v0, s.u]), Vk = Mo45_kat(1 / s.M, Mo45_top(P0, Mo45_kat(-1, Pk)));
+  return [Mo45_boy(Vk), Mo45_aci(-Vk[1], Vk[0])];
+};
 S["fiz12-momentum-iki-boyut-carpisma-acik"] = {
   parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
+    0: (s) => Mo45_iki(s)[0],
+    1: (s) => Mo45_iki(s)[1],
   },
 };
 
+// ---- fiz12-momentum-kum-arabasi-acik ----
+// Kütle küçük parçalar hâlinde eklenir/çıkarılır (her adımda yatay momentum korunur); itme ve kuvvet momentum farkından.
+const Mo45_ekle = (M, v0, m, n = 20000) => { let mm = M, v = v0; const dm = m / n; for (let i = 0; i < n; i++) { v = (mm * v) / (mm + dm); mm += dm; } return v; };
+const Mo45_kum = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const v = Mo45_ekle(s.M, s.v0, s.m); return [v, (0.5 * s.M * s.v0 ** 2 - 0.5 * (s.M + s.m) * v * v) / 1000]; }
+  if (k === 2) { const v = Mo45_ekle(s.M, s.v0, s.m); return [v, Math.abs(s.M * v - s.M * s.v0) / (s.t * 60)]; }
+  if (k === 3) { let mm = s.M, v = s.v0; const n = 1000, dm = s.m / n; for (let i = 0; i < n; i++) { const p = mm * v - dm * v; mm -= dm; v = p / mm; } return [v, mm * v]; }
+  if (k === 4) { const p = (s.M + s.m) * s.v0, v = (p - s.m * 0) / s.M; return [v, Math.abs(s.m * 0 - s.m * s.v0)]; }
+  // k5: kişinin kütlesi, salın son süratinden ikiye bölmeyle
+  let lo = 0, hi = 1000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (Mo45_ekle(s.M, s.v0, m, 2000) > s.v) lo = m; else hi = m; }
+  const m = (lo + hi) / 2; return [m, m * s.v];
+};
 S["fiz12-momentum-kum-arabasi-acik"] = {
   parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
+    0: (s) => Mo45_kum(s)[0],
+    1: (s) => Mo45_kum(s)[1],
   },
 };
 
