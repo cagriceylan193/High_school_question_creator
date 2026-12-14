@@ -85,7 +85,7 @@
         vars: { rot: "2", ans: "3", k: "1000", m: { values: [30000, 36000, 40000] }, v: { values: [10, 12, 15] }, Fk: { values: [60, 72, 90] }, x: { values: [5, 10] },
           F: "Fk * 1000", E: "0.5 * m * v * v" },
         where: "x < E / F",
-        figure: (v, f) => durFig(f, v, { zem: "ray", ppm: 7, okY: 48, bilgi: ["m = " + f.n(v.m / 1000) + " t", "F_{fren} = " + f.n(v.Fk) + " kN"],
+        figure: (v, f) => durFig(f, v, { zem: "ray", ppm: 7, okY: 48, bilgi: ["m = " + f.n(v.m / 1000) + " t", f.t({ tr: "F_{fren}", en: "F_{brake}", de: "F_{Brems}" }) + " = " + f.n(v.Fk) + " kN"],
           ciz: (s, x0, yz) => { s.add(f.nesne("wagon", x0, yz - 40, 96, 40), f.rect(x0 + 10, yz - 34, 16, 12, "thin"), f.rect(x0 + 40, yz - 34, 16, 12, "thin"), f.rect(x0 + 70, yz - 34, 16, 12, "thin")); return x0 + 96; } }),
         text: X((w) => w("{=m/1000:0} ton kütleli bir tramvay düz ve yatay rayda {v} m/s hızla giderken vatman fren yapıyor. Frenler tramvaya hareket yönüne zıt, büyüklüğü {Fk} kN olan sabit bir kuvvet uyguluyor; başka yatay kuvvetler önemsizdir. Aşağıdaki soruları cevaplayınız.",
           "A tram of mass {=m/1000:0} tonnes is moving at {v} m/s on a straight, level track when the driver applies the brakes. The brakes exert a constant force of {Fk} kN on the tram, opposite to its motion; other horizontal forces are negligible. Answer the questions below.",

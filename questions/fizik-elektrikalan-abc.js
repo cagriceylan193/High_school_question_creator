@@ -41,7 +41,7 @@
     const pr = o.sonda ? 8 : 0;   // sonda dairesinde çizgiler durur
     const ucu = (x1, y1) => { const d = Math.hypot(ox - x1, py - y1); return [ox - ((ox - x1) * pr) / d, py - ((py - y1) * pr) / d]; };
     const [pa, pb, pc] = [ucu(ax1, ay1), ucu(bx1, by1), ucu(ox, oy)];
-    if (o.kutu) s.add(f.rect(4, 4, 392, 217, "ghost", 8), f.text(392, 14, o.kutu, { cls: "mut", a: "end" }));
+    if (o.kutu) s.add(f.rect(4, 4, 392, 217, "ghost", 8), f.text(392, 14, f.t(o.kutu), { cls: "mut", a: "end" }));
     if (o.tavan) s.add(f.tavan(ax - 30, bx + 30, 10), f.line(ax, 10, ax, oy - 12), f.line(bx, 10, bx, oy - 12));
     if (o.ayak) for (const x of [ax, bx]) s.add(f.line(x, oy + 12, x, oy + 26, "ln thick"), f.line(x - 10, oy + 26, x + 10, oy + 26));
     const ch = (x, sg) => f.yuk(x, oy, sg, { yaziCls: "b", et: qs(sg), etDy: o.ayak ? 40 : 24 });
@@ -88,7 +88,7 @@
     // Kurgular: şekildeki yükler; yalıtkan ayaklı küreler (masa), deneme yüklü sonda, tavandan sarkan toplar, cam levha üstünde sonda
     scenarios: [
       { figure: DIK_FIG({}) },
-      { figure: DIK_FIG({ ayak: true, kutu: "masa" }), text: T(
+      { figure: DIK_FIG({ ayak: true, kutu: { tr: "masa", en: "table", de: "Tisch" } }), text: T(
         "Bir masanın üzerinde, yalıtkan ayaklar üzerindeki iki küçük küre A ve B noktalarına yerleştirilmiş ve q<sub>A</sub> = {if:sA > 0|+|−}{q} μC, q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC yükleriyle yüklenmiştir (şekil). " + "O noktası AB doğru parçasının orta noktasıdır; |AO| = |OB| = {a} cm, P noktası O'dan AB'ye dik doğrultuda |OP| = {h} cm uzaklıktadır. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dir? " + K_DATA,
         "On a table, two small spheres on insulating stands are placed at points A and B and carry charges q<sub>A</sub> = {if:sA > 0|+|−}{q} μC and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC (see figure). " + "O is the midpoint of AB; |AO| = |OB| = {a} cm, and point P lies |OP| = {h} cm from O, perpendicular to AB. What is the magnitude of the resultant electric field at P, in kN/C? " + K_DATA,
         "Auf einem Tisch stehen zwei kleine Kugeln auf Isolierfüßen in den Punkten A und B mit den Ladungen q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC (siehe Abbildung). " + "O ist der Mittelpunkt von AB; |AO| = |OB| = {a} cm, und der Punkt P liegt senkrecht zu AB im Abstand |OP| = {h} cm von O. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P, in kN/C? " + K_DATA) },
@@ -100,7 +100,7 @@
         "Tavana yalıtkan iplerle asılı iki küçük top, şekildeki A ve B noktalarında durmaktadır ve yükleri q<sub>A</sub> = {if:sA > 0|+|−}{q} μC, q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC'dir (ipler yalnızca topları tutar, alanı etkilemez). " + "O noktası AB doğru parçasının orta noktasıdır; |AO| = |OB| = {a} cm, P noktası O'dan AB'ye dik doğrultuda |OP| = {h} cm uzaklıktadır. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dir? " + K_DATA,
         "Two small balls hanging from the ceiling on insulating strings hang at points A and B as shown, with charges q<sub>A</sub> = {if:sA > 0|+|−}{q} μC and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC (the strings only hold the balls and do not affect the field). " + "O is the midpoint of AB; |AO| = |OB| = {a} cm, and point P lies |OP| = {h} cm from O, perpendicular to AB. What is the magnitude of the resultant electric field at P, in kN/C? " + K_DATA,
         "Zwei kleine Kugeln hängen an Isolierfäden von der Decke in den Punkten A und B wie abgebildet und tragen die Ladungen q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC (die Fäden halten die Kugeln nur und beeinflussen das Feld nicht). " + "O ist der Mittelpunkt von AB; |AO| = |OB| = {a} cm, und der Punkt P liegt senkrecht zu AB im Abstand |OP| = {h} cm von O. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P, in kN/C? " + K_DATA) },
-      { figure: DIK_FIG({ sonda: true, ayak: true, kutu: "cam levha" }), text: T(
+      { figure: DIK_FIG({ sonda: true, ayak: true, kutu: { tr: "cam levha", en: "glass plate", de: "Glasplatte" } }), text: T(
         "Bir cam levhanın üzerinde, yalıtkan ayaklarla tutulan iki küçük yük şekildeki A ve B noktalarındadır: q<sub>A</sub> = {if:sA > 0|+|−}{q} μC ve q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC. Levha üzerindeki P noktasına küçük bir deneme yükü (q<sub>0</sub>) konulacaktır. " + "O noktası AB doğru parçasının orta noktasıdır; |AO| = |OB| = {a} cm, P noktası O'dan AB'ye dik doğrultuda |OP| = {h} cm uzaklıktadır. P noktasındaki bileşke elektrik alanın büyüklüğü kaç kN/C'dir? " + K_DATA,
         "On a glass plate, two small charges held by insulating stands are at points A and B as shown: q<sub>A</sub> = {if:sA > 0|+|−}{q} μC and q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC. A small test charge (q<sub>0</sub>) will be placed at point P on the plate. " + "O is the midpoint of AB; |AO| = |OB| = {a} cm, and point P lies |OP| = {h} cm from O, perpendicular to AB. What is the magnitude of the resultant electric field at P, in kN/C? " + K_DATA,
         "Auf einer Glasplatte befinden sich zwei von Isolierfüßen gehaltene kleine Ladungen wie abgebildet in A und B: q<sub>A</sub> = {if:sA > 0|+|−}{q} μC und q<sub>B</sub> = {if:sA * sg > 0|+|−}{q} μC. Im Punkt P auf der Platte soll eine kleine Probeladung (q<sub>0</sub>) platziert werden. " + "O ist der Mittelpunkt von AB; |AO| = |OB| = {a} cm, und der Punkt P liegt senkrecht zu AB im Abstand |OP| = {h} cm von O. Wie groß ist der Betrag des resultierenden elektrischen Feldes in P, in kN/C? " + K_DATA) },
@@ -219,7 +219,7 @@
     const X = (x) => 30 + (x + 3) * 34, y = 58;
     const lab = (sg, m) => (sg > 0 ? "+" : "−") + (m === 1 ? "" : f.n(m)) + "q";
     const g = o.eski ? 0 : 12;
-    if (o.kutu) s.add(f.rect(4, 4, 392, (o.cetvel ? 150 : 130) - 8, "ghost", 8), f.text(392, 15, o.kutu, { cls: "mut", a: "end" }));
+    if (o.kutu) s.add(f.rect(4, 4, 392, (o.cetvel ? 150 : 130) - 8, "ghost", 8), f.text(392, 15, f.t(o.kutu), { cls: "mut", a: "end" }));
     if (o.ray) s.add(f.rect(14, y - 7, 372, 14, "ghost", 4));
     if (g) { let x0 = 14; for (const c of [X(0), X(4)]) { s.add(f.line(x0, y, c - g, y)); x0 = c + g; } s.add(f.line(x0, y, 386, y)); }
     else s.add(f.line(14, y, 386, y));
@@ -286,7 +286,7 @@
         "Aralıkları d olan bir doğru boyunca iki yük, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q ve q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q, sabitlenmiştir. Bir sensör sırasıyla K, L ve M kare işaretleriyle gösterilen noktalara götürülüp alan ölçecektir. K, L ve M noktalarındaki bileşke elektrik alanların büyüklükleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
         "Two charges, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q and q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q, are fixed along a line with intervals of length d. A sensor will be taken in turn to the points shown by the square markers K, L and M to measure the field. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field at points K, L and M related?",
         "Zwei Ladungen, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q und q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q, sind entlang einer Geraden mit Abschnitten der Länge d befestigt. Ein Sensor wird nacheinander zu den durch die quadratischen Marken K, L und M gezeigten Punkten gebracht, um das Feld zu messen. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes in den Punkten K, L und M?") },
-      { figure: DOGRU_FIG({ kutu: "cam levha", ray: true, ayak: true }), text: T(
+      { figure: DOGRU_FIG({ kutu: { tr: "cam levha", en: "glass plate", de: "Glasplatte" }, ray: true, ayak: true }), text: T(
         "Bir cam levhanın üzerine aralıkları d olan bir doğru çizilmiş ve doğru üzerine, yalıtkan ayaklı iki yük q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q ve q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q konulmuştur. K, L ve M noktalarındaki bileşke elektrik alanların büyüklükleri E<sub>K</sub>, E<sub>L</sub> ve E<sub>M</sub> arasındaki ilişki nedir?",
         "A line with intervals of length d is drawn on a glass plate, and two charges on insulating stands, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q and q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q, are placed on it. How are the magnitudes E<sub>K</sub>, E<sub>L</sub> and E<sub>M</sub> of the resultant electric field at points K, L and M related?",
         "Auf einer Glasplatte ist eine Gerade mit Abschnitten der Länge d gezeichnet, und darauf stehen zwei Ladungen auf Isolierfüßen, q<sub>1</sub> = {if:s1 > 0|+|−}{if:m1 == 1||{m1}}q und q<sub>2</sub> = {if:s2 > 0|+|−}{if:m2 == 1||{m2}}q. Wie verhalten sich die Beträge E<sub>K</sub>, E<sub>L</sub> und E<sub>M</sub> des resultierenden elektrischen Feldes in den Punkten K, L und M?") },

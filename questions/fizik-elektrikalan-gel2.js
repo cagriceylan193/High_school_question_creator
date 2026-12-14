@@ -77,7 +77,7 @@
     const lab = (q) => (q > 0 ? "+" : "−") + f.n(Math.abs(q)) + " nC";
     const P = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + w], [x0, y0 + w]], g = 11;
     const cx = x0 + w / 2, cy = y0 + w / 2;
-    if (o.kutu) s.add(f.rect(4, 6, o.dimV ? 364 : 312, 240, "ghost", 8), f.text(160, 18, o.kutu, { cls: "mut" }));
+    if (o.kutu) s.add(f.rect(4, 6, o.dimV ? 364 : 312, 240, "ghost", 8), f.text(160, 18, f.t(o.kutu), { cls: "mut" }));
     if (o.kure) {
       for (let i = 0; i < 4; i++) {
         const [ax, ay] = P[i], [bx, by] = P[(i + 1) % 4], d = Math.hypot(bx - ax, by - ay);
@@ -98,7 +98,7 @@
       f.text(x0 + w + 10 + (o.kure ? 6 : 0), y0 - 14 - (o.kure ? 6 : 0), "B: " + lab(v.qB), { a: "start", cls: "b" }),
       f.text(x0 + w + 10 + (o.kure ? 6 : 0), y0 + w + 14 + (o.kure ? 6 : 0), "C: " + lab(v.qC), { a: "start", cls: "b" }),
       f.text(x0 - 10 - (o.kure ? 6 : 0), y0 + w + 14 + (o.kure ? 6 : 0), "D: " + lab(v.qD), { a: "end", cls: "b" }),
-      o.sonda ? f.rect(cx - 5, cy - 5, 10, 10, "obj") + f.text(cx + 16, cy, "O (sonda)", { a: "start", halo: true }) : f.dot(cx, cy, 3) + f.text(cx + 14, cy, "O"),
+      o.sonda ? f.rect(cx - 5, cy - 5, 10, 10, "obj") + f.text(cx + 16, cy, f.t({ tr: "O (sonda)", en: "O (probe)", de: "O (Sonde)" }), { a: "start", halo: true }) : f.dot(cx, cy, 3) + f.text(cx + 14, cy, "O"),
       f.dimH(x0, x0 + w, y0 + w + 30, f.$("a") + " cm", true),
     );
     if (o.dimV) s.add(f.dimV(x0 + w + 70, y0, y0 + w, f.$("a") + " cm"));
@@ -133,7 +133,7 @@
     // Kurgular: karenin köşelerinde yükler; yalıtkan ayaklı küreler (masa), alan sondası, kare tahta, cam levha + ek ölçü
     scenarios: [
       { figure: KARE_FIG({}) },
-      { figure: KARE_FIG({ kure: true, kutu: "masa" }), text: T(
+      { figure: KARE_FIG({ kure: true, kutu: { tr: "masa", en: "table", de: "Tisch" } }), text: T(
         "Bir masanın üzerinde, kenarı {a} cm olan bir karenin A, B, C ve D köşelerine yalıtkan ayaklı küçük küreler yerleştirilmiş ve şekildeki yüklerle yüklenmiştir. Karenin köşegenlerinin kesiştiği O noktasındaki bileşke elektrik alanın büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
         "On a table, small spheres on insulating stands are placed at the corners A, B, C and D of a square of side {a} cm and carry the charges shown. What is the magnitude of the resultant electric field, in N/C, at the point O where the diagonals of the square intersect? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
         "Auf einem Tisch stehen an den Ecken A, B, C und D eines Quadrats mit der Seitenlänge {a} cm kleine Kugeln auf Isolierfüßen mit den gezeigten Ladungen. Wie groß ist die resultierende elektrische Feldstärke in N/C im Diagonalenschnittpunkt O des Quadrats? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)") },
@@ -141,11 +141,11 @@
         "Kenarı {a} cm olan bir karenin köşelerine şekildeki noktasal yükler sabitlenmiştir. Karenin merkezine, köşegenlerin kesiştiği O noktasına bir elektrik alan sondası yerleştirilecektir. Karenin köşegenlerinin kesiştiği O noktasındaki bileşke elektrik alanın büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
         "The point charges shown are fixed at the corners of a square of side {a} cm. An electric-field probe is to be placed at the centre of the square, the point O where the diagonals intersect. What is the magnitude of the resultant electric field, in N/C, at the point O where the diagonals of the square intersect? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
         "An den Ecken eines Quadrats mit der Seitenlänge {a} cm sind die gezeigten Punktladungen befestigt. Im Mittelpunkt O, dem Schnittpunkt der Diagonalen, soll eine Feldsonde platziert werden. Wie groß ist die resultierende elektrische Feldstärke in N/C im Diagonalenschnittpunkt O des Quadrats? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)") },
-      { figure: KARE_FIG({ kure: true, kutu: "kare tahta", dimV: true }), text: T(
+      { figure: KARE_FIG({ kure: true, kutu: { tr: "kare tahta", en: "square board", de: "quadratische Tafel" }, dimV: true }), text: T(
         "Kenarı {a} cm olan kare bir tahtanın köşelerine A, B, C ve D raptiyeleriyle yüklü küçük toplar tutturulmuştur; yükleri şekilde gösterilmiştir. Karenin köşegenlerinin kesiştiği O noktasındaki bileşke elektrik alanın büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
         "Charged small balls are attached with pins to the corners A, B, C and D of a square board of side {a} cm; their charges are shown in the figure. What is the magnitude of the resultant electric field, in N/C, at the point O where the diagonals of the square intersect? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
         "An den Ecken A, B, C und D eines quadratischen Brettes mit der Seitenlänge {a} cm sind geladene kleine Kugeln mit Nadeln befestigt; ihre Ladungen sind in der Abbildung angegeben. Wie groß ist die resultierende elektrische Feldstärke in N/C im Diagonalenschnittpunkt O des Quadrats? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)") },
-      { figure: KARE_FIG({ sonda: true, dimV: true, kutu: "cam levha" }), text: T(
+      { figure: KARE_FIG({ sonda: true, dimV: true, kutu: { tr: "cam levha", en: "glass plate", de: "Glasplatte" } }), text: T(
         "Kenarı {a} cm olan kare biçimli bir cam levhanın köşelerinde A, B, C ve D noktalarında yalıtkan tutucularla sabitlenmiş küçük yükler vardır (şekil). Levhanın tam ortasındaki O noktasına küçük bir sonda konulmuştur. Karenin köşegenlerinin kesiştiği O noktasındaki bileşke elektrik alanın büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
         "At the corners A, B, C and D of a square glass plate of side {a} cm there are small charges held by insulating clamps (figure). A small probe is placed at point O in the exact middle of the plate. What is the magnitude of the resultant electric field, in N/C, at the point O where the diagonals of the square intersect? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)",
         "An den Ecken A, B, C und D einer quadratischen Glasplatte mit der Seitenlänge {a} cm befinden sich kleine, mit Isolierklemmen gehaltene Ladungen (Abbildung). Im Mittelpunkt O der Platte liegt eine kleine Sonde. Wie groß ist die resultierende elektrische Feldstärke in N/C im Diagonalenschnittpunkt O des Quadrats? (k = 9·10<sup>9</sup> N·m²/C²; 1 nC = 10<sup>−9</sup> C)") },
