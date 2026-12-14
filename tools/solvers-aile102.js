@@ -78,4 +78,15 @@ S["fiz10-basinc-seviye-gostergesi-orta"] = (s) => {
   const P = rsu * g * s.hg; return P * s.A / g; // k5
 };
 
+// ---- 10 elektrostatik zor: dokunmada potansiyeller eşitlenir (q/r eşit); telden geçen yük / süre = ortalama akım.
+const paylas = (qa, qb, ra, rb) => { const top = qa + qb; const qbSon = kok((x) => (top - x) / ra - x / rb, -1e6, 1e6); return { a: top - qbSon, b: qbSon }; };
+S["fiz10-elektrostatik-akim-dokunma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const p = paylas(s.q1, -s.q2, 1, 1); return Math.abs(p.b - (-s.q2)) / s.t; }
+  if (k === 2) { const p = paylas(s.Q, 0, s.r1, s.r2); return Math.abs(p.b) / s.t; }
+  if (k === 3) { const p = paylas(-s.q1, s.q2, 1, 1); return Math.abs(p.b - 0) / s.t; } // L topraklanınca yükü sıfırlanır
+  if (k === 4) { return kok((Q) => paylas(Q, 0, 1, 1).b - s.I * s.t, 0, 1e4); }
+  const p1 = paylas(s.Q, 0, 1, 1), p2 = paylas(p1.a, 0, 1, 1); return Math.abs(p2.b) / s.t2;
+};
+
 module.exports = S;

@@ -1219,4 +1219,6 @@ QB.curriculum({
   // --- questions/fizik-basinc-aile102.js (iskelet) ---
   "fiz10-basinc-sensor-kutle-orta": 9,  // FİZ.9.3.2 durgun sıvı basıncı (dik kapta taban kuvveti = sıvının ağırlığı)
   "fiz10-basinc-seviye-gostergesi-orta": 9,  // FİZ.9.3.2 durgun sıvı basıncı (basınçtan seviye/derinlik)
+  // --- questions/fizik-elektrostatik-aile102.js (iskelet) ---
+  "fiz10-elektrostatik-akim-dokunma-zor": 10,  // FİZ.10.3.2 elektrik akımı (yük paylaşımında teldeki ortalama akım)
 });
