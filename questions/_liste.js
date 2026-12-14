@@ -154,6 +154,7 @@
     "fizik-elektrik-aile99.js",
     "fizik-enerji-aile99.js",
     "fizik-optik-aile105.js",
+    "fizik-manyetizma-aile106.js",
     "fizik-elektrostatik-aile27.js",
     "fizik-p31.js",
     "fizik-p32.js",
