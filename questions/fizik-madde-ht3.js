@@ -197,4 +197,98 @@
       ],
     });
   }
+  // ======================= 9 · madde · kovuk =======================
+  // kesit çizimi: dışı ölçekli, kovuk kesikli (boyutu sabit oranda: gerçek boşluk hacmi şekilde gösterilmez); sağda malzeme bilgisi
+  function kovFig(f, o) {
+    const s = f.svg(340, 150), yT = 112;
+    const bilgi = [FC(f, ...o.ad), "m = " + f.$("m") + " g", "d = " + f.n(o.d, 1) + " g/cm³"];
+    bilgi.forEach((t, i) => s.add(f.text(262, 44 + 22 * i, t, i === 0 ? { halo: true } : {})));
+    if (o.sekil === "kup" || o.sekil === "prizma") {
+      const w = o.sekil === "kup" ? 24 + 5 * o.a : 14 + 2.6 * o.a, h = o.sekil === "kup" ? w : 14 + 4.5 * o.c, x = 70;
+      s.add(f.prizma(x, yT, w, h, { bos: Math.min(w, h) * 0.5 }), f.dimH(x, x + w, yT + 12, "a = " + f.$("a") + " cm", true));
+      if (o.sekil === "prizma") s.add(f.dimV(x - 8, yT - h, yT, "", true), f.text(x - 14, yT - h / 2, "c = " + f.$("c") + " cm", { cls: "mut", a: "end" }), f.text(x + w * 1.15 + 4, yT - h - w * 0.3 - 8, "b = " + f.$("b") + " cm", { cls: "mut", a: "start" }));
+    } else if (o.sekil === "kure") {
+      const R = 12 + 6 * o.R, cx = 120, cy = 62;
+      s.add(f.cisimSekli(cx, cy, 2 * R, 2 * R, "kure"), f.circle(cx, cy, R * 0.5, "ghost"), f.line(cx, cy, cx + R, cy, "thin"), f.dot(cx, cy, 2), f.text(cx, cy + R + 12, "R = " + f.$("R") + " cm", { cls: "mut" }));
+    } else {
+      const w = 20 + 6 * o.D, h = 20 + 3 * o.h, x = 150 - w / 2;
+      s.add(f.cisimSekli(150, yT - h / 2, w, h, "silindir"), f.rect(x + w * 0.25, yT - h * 0.8, w * 0.5, h * 0.55, "ghost"), f.dimH(x, x + w, yT + 12, "D = " + f.$("D") + " cm", true), f.dimV(x - 8, yT - h, yT, "", true), f.text(x - 14, yT - h / 2, "h = " + f.$("h") + " cm", { cls: "mut", a: "end" }));
+    }
+    s.add(f.text(262, 112, FC(f, "içi boş (kesikli)", "hollow (dashed)", "hohl (gestrichelt)"), { cls: "mut" }));
+    return s;
+  }
+  const kovParts = [
+    { kind: "number", points: 2, unit: U("cm³"), answer: "Vd", decimals: 0,
+      partial: [{ points: 1, text: L3("Cismin biçimine uygun hacim formülünü yazar.", "Writes the volume formula for the shape of the body.", "Schreibt die Volumenformel für die Form des Körpers.") }],
+      text: L3("Cismin dış hacmi (boşluk dahil) kaç cm³'tür?", "What is the outer volume of the body (cavity included), in cm³?", "Wie groß ist das äußere Volumen des Körpers (Hohlraum eingeschlossen), in cm³?"),
+      solution: L3("V = {Vd} cm³.", "V = {Vd} cm³.", "V = {Vd} cm³.") },
+    { kind: "number", points: 3, unit: U("cm³"), answer: "vb", decimals: 0,
+      partial: [{ points: 1, text: L3("Malzemenin hacmini V = m / d ile bulur.", "Finds the volume of the material from V = m / d.", "Bestimmt das Materialvolumen mit V = m / d.") }, { points: 1, text: L3("Boşluk hacmini dış hacimden malzeme hacmini çıkararak bulur.", "Finds the cavity by subtracting the material volume from the outer volume.", "Bestimmt den Hohlraum als Differenz von Außen- und Materialvolumen.") }],
+      text: L3("Cismin içindeki boşluğun hacmi kaç cm³'tür?", "What is the volume of the cavity inside the body, in cm³?", "Wie groß ist das Volumen des Hohlraums im Körper, in cm³?"),
+      solution: L3("Malzemenin hacmi V<sub>m</sub> = m / d = {m:1} / {d:1} = {=m/d:0} cm³. Boşluk: V<sub>b</sub> = V<sub>dış</sub> − V<sub>m</sub> = {Vd} − {=m/d:0} = {vb} cm³.", "Material volume V<sub>m</sub> = m / d = {m:1} / {d:1} = {=m/d:0} cm³. Cavity: V<sub>c</sub> = V<sub>outer</sub> − V<sub>m</sub> = {Vd} − {=m/d:0} = {vb} cm³.", "Materialvolumen V<sub>M</sub> = m / d = {m:1} / {d:1} = {=m/d:0} cm³. Hohlraum: V<sub>H</sub> = V<sub>außen</sub> − V<sub>M</sub> = {Vd} − {=m/d:0} = {vb} cm³.") },
+    { kind: "number", points: 2, unit: U("g/cm³"), answer: "dort", decimals: 2,
+      partial: [{ points: 1, text: L3("Ortalama özkütleyi toplam kütle / dış hacim ile hesaplar.", "Calculates the mean density as total mass / outer volume.", "Berechnet die mittlere Dichte als Gesamtmasse / Außenvolumen.") }],
+      text: L3("Cismin ortalama özkütlesi (kütle / dış hacim) kaç g/cm³'tür?", "What is the mean density of the body (mass / outer volume), in g/cm³?", "Wie groß ist die mittlere Dichte des Körpers (Masse / Außenvolumen), in g/cm³?"),
+      solution: L3("d<sub>ort</sub> = m / V<sub>dış</sub> = {m:1} / {Vd} = {dort:2} g/cm³; bu, malzemenin özkütlesi {d:1} g/cm³'ten küçüktür.", "d<sub>mean</sub> = m / V<sub>outer</sub> = {m:1} / {Vd} = {dort:2} g/cm³; this is smaller than the material's density of {d:1} g/cm³.", "d<sub>mittel</sub> = m / V<sub>außen</sub> = {m:1} / {Vd} = {dort:2} g/cm³; das ist kleiner als die Materialdichte von {d:1} g/cm³.") },
+    { kind: "text", points: 3,
+      text: L3("Çelikten yapılmış gemiler çeliğin özkütlesi sudan çok büyük olduğu hâlde neden batmaz? Ortalama özkütle ve boşluk kavramlarıyla açıklayınız.", "Why do ships made of steel not sink although steel is much denser than water? Explain with the ideas of mean density and cavity.", "Warum gehen Schiffe aus Stahl nicht unter, obwohl Stahl viel dichter als Wasser ist? Erklären Sie mit den Begriffen mittlere Dichte und Hohlraum."),
+      model: L3("Geminin batıp batmayacağını malzemenin özkütlesi değil, tüm geminin (içindeki hava boşluklarıyla birlikte) ortalama özkütlesi belirler. Gövde içi boş yapıldığı için dış hacim, yani yer değiştiren su hacmi büyür; kütle aynı kalırken ortalama özkütle (m / V<sub>dış</sub>) suyunkinden küçük olur. Kaldırma kuvveti ağırlığa eşit olunca gemi yüzer. Çeliğin kendi özkütlesi değişmez.", "Whether a ship sinks depends not on the density of the material but on the mean density of the whole ship (including its air-filled cavities). Because the hull is hollow, the outer volume, and so the volume of displaced water, becomes large; with the same mass, the mean density (m / V<sub>outer</sub>) falls below that of water. The ship floats when the buoyant force equals its weight. The steel's own density does not change.", "Ob ein Schiff sinkt, hängt nicht von der Dichte des Materials ab, sondern von der mittleren Dichte des ganzen Schiffs (mit den luftgefüllten Hohlräumen). Da der Rumpf hohl ist, wird das Außenvolumen und damit das verdrängte Wasservolumen groß; bei gleicher Masse sinkt die mittlere Dichte (m / V<sub>außen</sub>) unter die des Wassers. Das Schiff schwimmt, wenn der Auftrieb gleich dem Gewicht ist. Die Dichte des Stahls selbst ändert sich nicht."),
+      rubric: [
+        { points: 1, text: L3("Batma/yüzmeyi ortalama özkütle (toplam kütle / dış hacim) ile ilişkilendirir.", "Links sinking/floating to the mean density (total mass / outer volume).", "Verknüpft Sinken/Schwimmen mit der mittleren Dichte (Gesamtmasse / Außenvolumen).") },
+        { points: 1, text: L3("İçi boş gövdenin dış hacmi ve yer değiştiren su hacmini artırdığını belirtir.", "States that the hollow hull increases the outer volume and the displaced water.", "Gibt an, dass der hohle Rumpf das Außenvolumen und das verdrängte Wasser vergrößert.") },
+        { points: 1, text: L3("Ortalama özkütle sudan küçükse (kaldırma = ağırlık) gemi yüzer sonucuna varır.", "Concludes that the ship floats if the mean density is below water's (buoyancy = weight).", "Schließt, dass das Schiff schwimmt, wenn die mittlere Dichte unter der des Wassers liegt (Auftrieb = Gewicht).") },
+      ] },
+  ];
+  // Vd ifadesi çözümde kurguya özel; parts kopyalanıp ilk maddenin çözümü yazılır
+  const kovP = (vd3) => kovParts.map((p, i) => i === 0 ? { ...p, solution: vd3 } : p);
+  const kovVars = (d, dims, Vd, pcs) => ({ ...dims, d, Vd, pc: { values: pcs }, vb: "Vd * pc / 100", m: "d * (Vd - vb)", dort: "m / Vd" });
+  {
+    QB.add({
+      id: "yazili-madde-kovuklu-cisim-bosluk-hacmi", subject: "fizik", topic: "madde", grade: 9, level: 3,
+      aile: "ht3-kovuk", type: "yazili",
+      parts: kovParts,
+      scenarios: [
+        { // k1 dökme demir küp
+          vars: kovVars(7.8, { a: { values: [4, 5, 6, 8, 10] } }, "a^3", [25, 40, 50, 60]), where: [isInt("vb")],
+          parts: kovP(L3("Küpün hacmi V = a³ = {a}³ = {Vd} cm³.", "The cube's volume is V = a³ = {a}³ = {Vd} cm³.", "Das Volumen des Würfels beträgt V = a³ = {a}³ = {Vd} cm³.")),
+          figure: (v, f) => kovFig(f, { sekil: "kup", a: v.a, d: 7.8, ad: ["dökme demir", "cast iron", "Gusseisen"] }),
+          text: X((w) => w("Bir dökümhanede, kenar uzunluğu {a} cm olan küp biçimli bir dökme demir ağırlık içi boş olarak dökülüyor. Ağırlığın kütlesi {m:1} g ölçülüyor; demirin özkütlesi şekilde verilmiştir.",
+            "In a foundry, a cube-shaped cast-iron weight with an edge of {a} cm is cast with a hollow inside. Its mass is measured as {m:1} g; the density of the iron is given in the figure.",
+            "In einer Gießerei wird ein würfelförmiges Gusseisengewicht mit {a} cm Kantenlänge hohl gegossen. Seine Masse beträgt {m:1} g; die Dichte des Eisens ist in der Abbildung angegeben.")),
+        },
+        { // k2 bakır küre
+          vars: kovVars(8.9, { R: { values: [3, 4, 5, 6] } }, "4 * R^3", [20, 25, 40, 50]), where: [isInt("vb")],
+          parts: kovP(L3("Kürenin hacmi V = 4πR³/3 = 4 · 3 · {R}³ / 3 = {Vd} cm³ (π = 3).", "The sphere's volume is V = 4πR³/3 = 4 · 3 · {R}³ / 3 = {Vd} cm³ (π = 3).", "Das Kugelvolumen beträgt V = 4πR³/3 = 4 · 3 · {R}³ / 3 = {Vd} cm³ (π = 3).")),
+          figure: (v, f) => kovFig(f, { sekil: "kure", R: v.R, d: 8.9, ad: ["bakır", "copper", "Kupfer"] }),
+          text: X((w) => w("Bir sanatçı, yarıçapı {R} cm olan küre biçimli içi boş bir bakır çan topu döküyor. Topun kütlesi {m:1} g ölçülüyor; bakırın özkütlesi şekilde verilmiştir. (π = 3)",
+            "An artist casts a hollow sphere-shaped copper bell ball of radius {R} cm. Its mass is measured as {m:1} g; the density of copper is given in the figure. (π = 3)",
+            "Ein Künstler gießt eine hohle kugelförmige Kupferglocke mit {R} cm Radius. Ihre Masse beträgt {m:1} g; die Dichte von Kupfer ist in der Abbildung angegeben. (π = 3)")),
+        },
+        { // k3 alüminyum silindir kutu
+          vars: kovVars(2.7, { D: { values: [6, 8, 10, 12] }, h: { values: [10, 15, 20] } }, "3 * (D / 2)^2 * h", [40, 50, 60, 75]), where: [isInt("vb")],
+          parts: kovP(L3("Silindirin hacmi V = πr²h = 3 · ({=D/2})² · {h} = {Vd} cm³ (r = D / 2 = {=D/2} cm, π = 3).", "The cylinder's volume is V = πr²h = 3 · ({=D/2})² · {h} = {Vd} cm³ (r = D / 2 = {=D/2} cm, π = 3).", "Das Zylindervolumen beträgt V = πr²h = 3 · ({=D/2})² · {h} = {Vd} cm³ (r = D / 2 = {=D/2} cm, π = 3).")),
+          figure: (v, f) => kovFig(f, { sekil: "silindir", D: v.D, h: v.h, d: 2.7, ad: ["alüminyum", "aluminium", "Aluminium"] }),
+          text: X((w) => w("Kapalı silindir biçimli içi boş bir alüminyum kutunun taban çapı {D} cm, yüksekliği {h} cm'dir. Kutunun kütlesi {m:1} g ölçülüyor; alüminyumun özkütlesi şekilde verilmiştir. (π = 3)",
+            "A closed, hollow, cylinder-shaped aluminium box has a base diameter of {D} cm and a height of {h} cm. Its mass is measured as {m:1} g; the density of aluminium is given in the figure. (π = 3)",
+            "Eine geschlossene, hohle, zylinderförmige Aluminiumdose hat einen Grunddurchmesser von {D} cm und eine Höhe von {h} cm. Ihre Masse beträgt {m:1} g; die Dichte von Aluminium ist in der Abbildung angegeben. (π = 3)")),
+        },
+        { // k4 delikli tuğla
+          vars: kovVars(1.8, { a: { values: [20, 24, 25] }, b: { values: [10, 12] }, c: { values: [6, 8] } }, "a * b * c", [20, 25, 30, 40]), where: [isInt("vb")],
+          parts: kovP(L3("Tuğlanın hacmi V = a · b · c = {a} · {b} · {c} = {Vd} cm³.", "The brick's volume is V = a · b · c = {a} · {b} · {c} = {Vd} cm³.", "Das Ziegelvolumen beträgt V = a · b · c = {a} · {b} · {c} = {Vd} cm³.")),
+          figure: (v, f) => kovFig(f, { sekil: "prizma", a: v.a, b: v.b, c: v.c, d: 1.8, ad: ["pişmiş kil", "fired clay", "gebrannter Ton"] }),
+          text: X((w) => w("Bir tuğla fabrikasında hafif yapı için içinde boşluklar bulunan dikdörtgen prizma biçimli bir tuğla üretiliyor; boyutları {a} cm × {b} cm × {c} cm'dir. Tuğlanın kütlesi {m:1} g ölçülüyor; pişmiş kilin özkütlesi şekilde verilmiştir.",
+            "A brick factory produces a rectangular-prism brick with voids inside for lightweight construction; its dimensions are {a} cm × {b} cm × {c} cm. Its mass is measured as {m:1} g; the density of fired clay is given in the figure.",
+            "Eine Ziegelei stellt für leichtes Bauen einen quaderförmigen Ziegel mit Hohlräumen her; seine Maße betragen {a} cm × {b} cm × {c} cm. Seine Masse beträgt {m:1} g; die Dichte des gebrannten Tons ist in der Abbildung angegeben.")),
+        },
+        { // k5 çelik şamandıra
+          vars: kovVars(7.8, { R: { values: [5, 6, 8] } }, "4 * R^3", [80, 85, 90]), where: [isInt("vb")],
+          parts: kovP(L3("Kürenin hacmi V = 4πR³/3 = 4 · 3 · {R}³ / 3 = {Vd} cm³ (π = 3).", "The sphere's volume is V = 4πR³/3 = 4 · 3 · {R}³ / 3 = {Vd} cm³ (π = 3).", "Das Kugelvolumen beträgt V = 4πR³/3 = 4 · 3 · {R}³ / 3 = {Vd} cm³ (π = 3).")),
+          figure: (v, f) => kovFig(f, { sekil: "kure", R: v.R, d: 7.8, ad: ["çelik", "steel", "Stahl"] }),
+          text: X((w) => w("Limanda kullanılan, yarıçapı {R} cm olan küre biçimli içi boş bir çelik şamandıranın kütlesi {m:1} g ölçülüyor; çeliğin özkütlesi şekilde verilmiştir. (π = 3)",
+            "A hollow sphere-shaped steel buoy of radius {R} cm used in a harbour has a measured mass of {m:1} g; the density of steel is given in the figure. (π = 3)",
+            "Eine hohle kugelförmige Stahlboje mit {R} cm Radius aus einem Hafen hat eine gemessene Masse von {m:1} g; die Dichte von Stahl ist in der Abbildung angegeben. (π = 3)")),
+        },
+      ],
+    });
+  }
 })();

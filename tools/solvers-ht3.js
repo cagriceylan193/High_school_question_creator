@@ -74,4 +74,22 @@ S["yazili-madde-kutle-hacim-grafigi-iki-madde"] = { parts: {
   2: (s) => { const [, rL] = GR[s.kurgu]; return rL * s.V0 * 1e-6 * 1000; },
 } };
 
+// ---- madde: kovuklu cisim (SI: kg/m³, m³; π = 3; dış hacim kurguya özel şekilden) ----
+const KV = { 1: 7800, 2: 8900, 3: 2700, 4: 1800, 5: 7800 };
+const kovV = (s) => {
+  const cm = 1e-2;
+  switch (s.kurgu) {
+    case 1: return Math.pow(s.a * cm, 3);
+    case 2: case 5: return 3 * (4 / 3) * Math.pow(s.R * cm, 3);
+    case 3: return 3 * Math.pow(s.D / 2 * cm, 2) * (s.h * cm);
+    default: return (s.a * cm) * (s.b * cm) * (s.c * cm);
+  }
+};
+const kovVb = (s) => kovV(s) - (s.m * 1e-3) / KV[s.kurgu];      // boşluk = dış hacim − m/ρ
+S["yazili-madde-kovuklu-cisim-bosluk-hacmi"] = { parts: {
+  0: (s) => kovV(s) * 1e6,
+  1: (s) => kovVb(s) * 1e6,
+  2: (s) => (s.m * 1e-3) / kovV(s) / 1000,
+} };
+
 module.exports = S;
