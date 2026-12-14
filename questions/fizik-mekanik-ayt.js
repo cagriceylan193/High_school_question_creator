@@ -278,12 +278,12 @@
   const egikSahne = (v, f, c) => {
     const s = f.svg(340, 200), A = (c.aci * Math.PI) / 180, L = Math.min(230, 150 / Math.tan(A)), yon = c.yon, kat = c.kat || 0;
     const o = { x: yon > 0 ? 40 : 300 - L, yb: 178, L, aci: c.aci, yon, aciEt: c.aci + "°", zemin: true };
-    if (c.obj === "blok") o.blok = { s: 0.55, w: 50, h: 28, et: f.n(v.m) + " kg" };
+    if (c.obj === "blok") o.blok = { s: 0.55, w: 50, h: 28, et: "" };
     s.add(f.egikDuzlem(o));
     const [px, py] = f.egikNokta(o, 0.55), ux = yon * Math.cos(A), uy = -Math.sin(A), nx = yon > 0 ? -Math.sin(A) : Math.sin(A), ny = -Math.cos(A);
     const P = (u, q) => [px + u * ux + q * nx, py + u * uy + q * ny], rot = -yon * c.aci;
     if (kat) { const a0 = f.egikNokta(o, 0.03), a1 = f.egikNokta(o, 0.97); s.add(f.poly([a0, a1, [a1[0] + kat * nx, a1[1] + kat * ny], [a0[0] + kat * nx, a0[1] + kat * ny]], "liq")); }
-    let et = null;
+    let et = c.obj === "blok" ? P(0, kat + 28 + 18) : null;
     if (c.obj === "kizak") {   // yandan kızak; ön ucu (kıvrık) aşağı yöne bakar
       const B = P(0, kat), w = 50, h = 30;
       s.add(`<g transform="rotate(${rot} ${B[0]} ${B[1]}) translate(${B[0]} 0) scale(${-yon} 1) translate(${-B[0]} 0)">` + f.nesne("sled", B[0] - w / 2, B[1] - h, w, h, "") + "</g>");
