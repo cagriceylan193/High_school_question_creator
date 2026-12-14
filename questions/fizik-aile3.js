@@ -590,8 +590,8 @@
             w("v² = 2·g·h olduğundan v = √(2·g·h).", "From v² = 2·g·h, v = √(2·g·h).", "Aus v² = 2·g·h folgt v = √(2·g·h)."),
             w("v = √(20 · {h}) = {=sqrt(20*h):0} m/s.", "v = √(20 · {h}) = {=sqrt(20*h):0} m/s.", "v = √(20 · {h}) = {=sqrt(20*h):0} m/s.")]),
         },
-        { // k4 Ay'da düşme hızı (g = 1,6)
-          vars: { t: { values: [2, 3, 4, 5, 6] } },
+        { // k4 Ay'da düşme hızı (g = 1,6); t, 1,6·t tam sayı çıkacak biçimde
+          vars: { t: { values: [2.5, 5, 7.5, 10] } },
           answer: "1.6 * t", decimals: 1, unit: "m/s",
           distractors: ["10 * t", "0.8 * t", "1.6 * t * t", "t / 1.6"],
           figure: (v, f) => dus(f, { obj: "ball", H: "t = " + f.$("t") + " s", q: "v = ?", g: "g = " + FC(f, "1,6", "1.6", "1,6") + " m/s²" }),
