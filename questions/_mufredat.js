@@ -1244,4 +1244,6 @@ QB.curriculum({
   "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "yazili-isi-hal-degisimi-denge-iki-adim": 9,  // FİZ.9.4.3 hâl değişimi + FİZ.9.4.4 ısıl denge
+  // --- questions/fizik-kuvvet-aile48.js (iskelet) ---
+  "yazili-kuvvet-iki-deneme-kutle-karsi-kuvvet": 11,  // FİZ.11.1.4 Newton yasaları: iki denemeden kütle ve sabit karşı kuvvet (açık uçlu)
 });

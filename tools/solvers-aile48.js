@@ -97,4 +97,19 @@ S["yazili-isi-hal-degisimi-denge-iki-adim"] = { parts: (() => {
   return { 0: (s) => coz(s).Qh, 1: (s) => coz(s).Td, 2: (s) => coz(s).Qa };
 })() };
 
+// ---- yazili-kuvvet-iki-deneme-kutle-karsi-kuvvet: iki ölçüm (a, F) noktasından geçen doğru Cramer kuralıyla çözülür (F = m·a + R); a₃ küçük zaman adımlarıyla hız artışından ölçülür ----
+S["yazili-kuvvet-iki-deneme-kutle-karsi-kuvvet"] = { parts: (() => {
+  const coz = (s) => {
+    // metindeki değerler: k2'de F₁ = Fk, F₂ = 2Fk; k5'te ilk denemede yavaşlama (ivme ters işaretli)
+    const F1 = s.kurgu === 2 ? s.Fk : s.F1, F2 = s.kurgu === 2 ? 2 * s.Fk : s.F2;
+    const A1 = s.kurgu === 5 ? -Math.abs(s.a1) : s.a1, A2 = s.a2;
+    // [A1 1; A2 1] [m; R] = [F1; F2]
+    const det = A1 * 1 - A2 * 1, m = (F1 * 1 - F2 * 1) / det, R = (A1 * F2 - A2 * F1) / det;
+    const F3 = s.kurgu === 2 ? 3 * s.Fk : s.F3;
+    let v = 0; const dt = 0.001; for (let i = 0; i < 1000; i++) v += ((F3 - R) / m) * dt; // 1 s sonraki hız = ivme
+    return { m, R, a3: v };
+  };
+  return { 0: (s) => coz(s).m, 1: (s) => coz(s).R, 2: (s) => coz(s).a3 };
+})() };
+
 module.exports = S;
