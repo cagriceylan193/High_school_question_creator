@@ -4809,7 +4809,7 @@ const SOLVERS = {
   "fiz11-atis-egik-duvar-carpma-yuksekligi": (s) => {
     // adım adım (Verlet) benzetim; x = d anında y
     const sn = s.th === 37 ? 0.6 : 0.8, cs = s.th === 37 ? 0.8 : 0.6, dt = 1e-5;
-    let x = 0, y = 0, vx = s.v0 * cs, vy = s.v0 * sn;
+    let x = 0, y = s.y0 || 0, vx = s.v0 * cs, vy = s.v0 * sn;   // kurgu 3–5: atış yüksekliği y0
     while (x + vx * dt < s.d) { x += vx * dt; y += vy * dt - 5 * dt * dt; vy -= 10 * dt; }
     const r = (s.d - x) / vx; return y + vy * r - 5 * r * r;
   },

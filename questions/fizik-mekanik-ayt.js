@@ -540,6 +540,35 @@
     ],
   });
 
+  // Kalıp 3 kurgu yardımcıları: y₀ (atış yüksekliği, yoksa 0) ile yörünge, tepe (duvara kadar en yüksek nokta), atış oku, ortak çözüm.
+  const atisYol = (v, x0, yg, k) => {
+    const y0 = v.y0 || 0, p = [];
+    for (let i = 0; i <= 60; i++) { const t = (v.t * i) / 60; p.push([x0 + v.v0 * v.cs * t * k, yg - (y0 + v.v0 * v.sn * t - 5 * t * t) * k]); }
+    return p;
+  };
+  const atisTepe = (v) => { const y0 = v.y0 || 0, tt = Math.min(v.t, (v.v0 * v.sn) / 10); return y0 + v.v0 * v.sn * tt - 5 * tt * tt; };
+  const atisOk = (f, s, X, Y, v) => {
+    s.add(f.arrow(X, Y, X + 40 * v.cs, Y - 40 * v.sn, "acc", 8), f.text(X + 30, Y - 9, v.th + "°", { cls: "mut", a: "start", halo: true }));
+    s.add(f.text(X + 40 * v.cs - 8, Y - 40 * v.sn - 6, f.n(v.v0) + " m/s", { cls: "mut", a: "end", halo: true }));   // okun sol üstü: yörünge okun altında kalır
+  };
+  const atisAdim = {
+    tr: [
+      "Yatay hız sabittir: υ<sub>x</sub> = {v0} · {cs} = {=v0*cs} m/s → duvara varış süresi t = {d} / {=v0*cs} = {t:3} s.",
+      "Düşey yer değiştirme: Δy = υ₀·sinθ·t − ½·g·t² = {=v0*sn} · {t:3} − 5 · {t:3}² = {=h-y0:2} m.",
+      "Atış yerden {y0} m yüksekte başladığı için h = {y0} + ({=h-y0:2}) = {h:2} m.",
+    ],
+    en: [
+      "The horizontal velocity is constant: υ<sub>x</sub> = {v0} · {cs} = {=v0*cs} m/s → time to reach the wall t = {d} / {=v0*cs} = {t:3} s.",
+      "Vertical displacement: Δy = υ₀·sinθ·t − ½·g·t² = {=v0*sn} · {t:3} − 5 · {t:3}² = {=h-y0:2} m.",
+      "The launch point is {y0} m above the ground, so h = {y0} + ({=h-y0:2}) = {h:2} m.",
+    ],
+    de: [
+      "Die waagerechte Geschwindigkeit ist konstant: υ<sub>x</sub> = {v0} · {cs} = {=v0*cs} m/s → Zeit bis zur Wand t = {d} / {=v0*cs} = {t:3} s.",
+      "Senkrechte Verschiebung: Δy = υ₀·sinθ·t − ½·g·t² = {=v0*sn} · {t:3} − 5 · {t:3}² = {=h-y0:2} m.",
+      "Der Abwurfpunkt liegt {y0} m über dem Boden, also h = {y0} + ({=h-y0:2}) = {h:2} m.",
+    ],
+  };
+
   // ---------- 3) Eğik atılan top duvara hangi yükseklikte çarpar? (şekilli) ----------
   // t = d / (υ₀·cosθ) ; h = υ₀·sinθ·t − ½·g·t²
   QB.add({
@@ -579,6 +608,151 @@
       s.add(f.dimH(x0, xw, yg + 12, f.n(v.d) + " m", true), f.text(xw + 8, yg - v.h * ky, "?", { cls: "b", a: "start" }));
       return s;
     },
+    // Kurgular (yalnız v2): k1 = ana kalıp; k2 ragbide kale vuruşu (top direk hizasından hangi yükseklikte geçer);
+    // k3 çatı terasından karşı binanın duvarına atılan top (y₀ = bina yüksekliği); k4 itfaiye hortumunun suyu (y₀ = 1 m);
+    // k5 basketbolda panyaya çarpan top (y₀ = 2 m). Model aynı: t = d/(υ₀·cosθ), h = y₀ + υ₀·sinθ·t − ½·g·t².
+    scenarios: [
+      {},
+      { // k2: ragbi kale vuruşu — top 3 m'lik yatay direğin üzerinden geçer
+        vars: {
+          v0: { values: [20, 25, 30] },
+          th: { values: [37, 53] },
+          sn: "if(th == 37, 0.6, 0.8)", cs: "if(th == 37, 0.8, 0.6)",
+          d: { values: [16, 18, 20, 24, 27, 30, 32, 36, 40] },
+          t: "d / (v0 * cs)",
+          h: "v0 * sn * t - 5 * t * t",
+          tf: "2 * v0 * sn / 10",
+          d1: "v0 * sn * t",                              // yer çekimi unutuldu
+          d2: "v0 * v0 * sn * sn / 20",                   // tepe yüksekliği
+          d3: "v0 * cs * (d / (v0 * sn)) - 5 * (d / (v0 * sn)) ^ 2", // sin–cos karıştırıldı
+          d4: "v0 * sn * (d / v0) - 5 * (d / v0) ^ 2",    // süre d/υ₀ ile bulundu
+        },
+        where: ["t < tf", "h >= 3.5", exact("h", 2), "d3 > 0", "d4 > 0", ...distinct(["h", "d1", "d2", "d3", "d4"], 2)],
+        text: T(
+          "Bir ragbi oyuncusu yerdeki topu, yatayla {th}° açı yapacak biçimde {v0} m/s süratle, {d} m uzaklıktaki kale direklerine doğru vuruyor. Top, iki dikey direğin arasından ve yerden 3 m yükseklikteki yatay direğin üzerinden geçerek sayı oluyor. Buna göre top, direklerin hizasından geçerken yerden kaç m yüksektedir? (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8; hava direnci önemsizdir.)",
+          "A rugby player kicks the ball from the ground at {v0} m/s at an angle of {th}° above the horizontal towards the goal posts {d} m away. The ball passes between the two uprights and over the crossbar, which is 3 m above the ground, and the kick scores. At what height above the ground is the ball when it passes the line of the posts, in m? (g = 10 m/s²; sin 37° = 0.6; cos 37° = 0.8; air resistance is negligible.)",
+          "Ein Rugbyspieler schießt den Ball vom Boden mit {v0} m/s unter {th}° zur Waagerechten auf die {d} m entfernten Torstangen. Der Ball fliegt zwischen den beiden senkrechten Stangen hindurch und über die 3 m hohe Querlatte; der Kick zählt. In welcher Höhe in m über dem Boden befindet sich der Ball, wenn er die Linie der Stangen passiert? (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8; Luftwiderstand vernachlässigbar.)",
+        ),
+        steps: {
+          tr: [
+            "Yatay hız sabittir: υ<sub>x</sub> = {v0} · {cs} = {=v0*cs} m/s → direklere varış süresi t = {d} / {=v0*cs} = {t:3} s.",
+            "Düşey: h = υ₀·sinθ·t − ½·g·t² = {=v0*sn} · {t:3} − 5 · {t:3}² .",
+            "h = {h:2} m (3 m'lik yatay direğin üzerinden geçer).",
+          ],
+          en: [
+            "The horizontal velocity is constant: υ<sub>x</sub> = {v0} · {cs} = {=v0*cs} m/s → time to reach the posts t = {d} / {=v0*cs} = {t:3} s.",
+            "Vertical: h = υ₀·sinθ·t − ½·g·t² = {=v0*sn} · {t:3} − 5 · {t:3}² .",
+            "h = {h:2} m (it passes over the 3 m crossbar).",
+          ],
+          de: [
+            "Die waagerechte Geschwindigkeit ist konstant: υ<sub>x</sub> = {v0} · {cs} = {=v0*cs} m/s → Zeit bis zu den Stangen t = {d} / {=v0*cs} = {t:3} s.",
+            "Senkrecht: h = υ₀·sinθ·t − ½·g·t² = {=v0*sn} · {t:3} − 5 · {t:3}² .",
+            "h = {h:2} m (der Ball fliegt über die 3 m hohe Querlatte).",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 206), yg = 172, x0 = 64, k = Math.min(230 / v.d, 130 / atisTepe(v)), xw = x0 + v.d * k;
+          s.add(f.ground(10, 330, yg), f.polyline(atisYol(v, x0, yg, k), "dash"), f.circle(x0, yg - 4, 4));
+          s.add(f.line(xw, yg, xw, yg - Math.max(v.h, 3) * k - 16, "ln thick"), f.line(xw - 7, yg - 3 * k, xw + 7, yg - 3 * k, "ln thick"));
+          s.add(f.dimV(xw - 14, yg, yg - 3 * k, "3 m", true));
+          atisOk(f, s, x0, yg, v);
+          s.add(f.dimH(x0, xw, yg + 12, f.n(v.d) + " m", true), f.text(xw + 8, yg - v.h * k, "?", { cls: "b", a: "start" }));
+          return s;
+        },
+      },
+      { // k3: çatı terasından karşı binanın duvarına atılan top
+        vars: {
+          y0: { values: [15, 20, 25, 30] },
+          v0: { values: [10, 15, 20] },
+          th: { values: [37, 53] },
+          sn: "if(th == 37, 0.6, 0.8)", cs: "if(th == 37, 0.8, 0.6)",
+          d: { values: [12, 15, 16, 20, 24, 30] },
+          t: "d / (v0 * cs)",
+          h: "y0 + v0 * sn * t - 5 * t * t",
+          d1: "y0 + v0 * sn * t",                         // yer çekimi unutuldu
+          d2: "y0 + v0 * v0 * sn * sn / 20",              // tepe yüksekliği
+          d3: "y0 + v0 * cs * (d / (v0 * sn)) - 5 * (d / (v0 * sn)) ^ 2", // sin–cos karıştırıldı
+          d4: "y0 + v0 * sn * (d / v0) - 5 * (d / v0) ^ 2", // süre d/υ₀ ile bulundu
+        },
+        where: ["h >= 1", exact("h", 2), "d3 > 0", "d4 > 0", ...distinct(["h", "d1", "d2", "d3", "d4"], 2)],
+        text: T(
+          "Bir çocuk, yüksekliği {y0} m olan bir binanın düz çatı terasının kenarından tenis topunu, yatayla yukarı doğru {th}° açı yapacak biçimde {v0} m/s süratle, {d} m ötedeki daha yüksek bir binanın düşey duvarına doğru atıyor. Buna göre top karşı binanın duvarına yerden kaç m yükseklikte çarpar? (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8; hava direnci önemsizdir.)",
+          "From the edge of the flat roof terrace of a building {y0} m high, a child throws a tennis ball at {v0} m/s at an angle of {th}° above the horizontal towards the vertical wall of a taller building {d} m away. At what height above the ground does the ball hit the wall of the opposite building, in m? (g = 10 m/s²; sin 37° = 0.6; cos 37° = 0.8; air resistance is negligible.)",
+          "Ein Kind wirft vom Rand der flachen Dachterrasse eines {y0} m hohen Gebäudes einen Tennisball mit {v0} m/s unter {th}° schräg nach oben auf die senkrechte Wand eines {d} m entfernten, höheren Gebäudes. In welcher Höhe in m über dem Boden trifft der Ball die Wand des gegenüberliegenden Gebäudes? (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8; Luftwiderstand vernachlässigbar.)",
+        ),
+        steps: atisAdim,
+        figure: (v, f) => {
+          const s = f.svg(340, 238), yg = 204, x0 = 64, k = Math.min(230 / v.d, 176 / atisTepe(v)), xw = x0 + v.d * k, yr = yg - v.y0 * k;
+          s.add(f.ground(10, 330, yg), f.rect(22, yr, x0 - 22, v.y0 * k), f.duvar(xw, yg - atisTepe(v) * k - 10, yg, 1));
+          s.add(f.polyline(atisYol(v, x0, yg, k), "dash"), f.dimV(x0 + 10, yg, yr, f.n(v.y0) + " m"));
+          atisOk(f, s, x0, yr, v);
+          s.add(f.dimH(x0, xw, yg + 12, f.n(v.d) + " m", true), f.text(xw + 16, yg - v.h * k, "?", { cls: "b", a: "start" }));
+          return s;
+        },
+      },
+      { // k4: itfaiye hortumundan duvara püskürtülen su (y₀ = 1 m)
+        vars: {
+          y0: 1,
+          v0: { values: [10, 15, 20] },
+          th: { values: [37, 53] },
+          sn: "if(th == 37, 0.6, 0.8)", cs: "if(th == 37, 0.8, 0.6)",
+          d: { values: [4, 6, 8, 9, 12, 16, 18] },
+          t: "d / (v0 * cs)",
+          h: "y0 + v0 * sn * t - 5 * t * t",
+          d1: "y0 + v0 * sn * t",                         // yer çekimi unutuldu
+          d2: "h - y0",                                   // çıkış yüksekliği unutuldu
+          d3: "y0 + v0 * cs * (d / (v0 * sn)) - 5 * (d / (v0 * sn)) ^ 2", // sin–cos karıştırıldı
+          d4: "y0 + v0 * sn * (d / v0) - 5 * (d / v0) ^ 2", // süre d/υ₀ ile bulundu
+        },
+        where: ["h >= 2", exact("h", 2), "d2 > 0", "d3 > 0", "d4 > 0", ...distinct(["h", "d1", "d2", "d3", "d4"], 2)],
+        text: T(
+          "Bir itfaiye eri, yangın hortumunun ucunu yerden 1 m yükseklikte tutarak suyu yatayla {th}° açı yapacak biçimde {v0} m/s süratle, {d} m ötedeki bir binanın düşey duvarına doğru püskürtüyor. Su damlacıklarının hareketini eğik atış kabul ederek suyun duvara yerden kaç m yükseklikte çarptığını bulunuz. (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8; hava direnci önemsizdir.)",
+          "A firefighter holds the nozzle of a fire hose 1 m above the ground and sprays water at {v0} m/s at an angle of {th}° above the horizontal towards the vertical wall of a building {d} m away. Treating the motion of the water drops as projectile motion, at what height above the ground does the water hit the wall, in m? (g = 10 m/s²; sin 37° = 0.6; cos 37° = 0.8; air resistance is negligible.)",
+          "Eine Feuerwehrfrau hält die Düse eines Löschschlauchs 1 m über dem Boden und spritzt Wasser mit {v0} m/s unter {th}° zur Waagerechten auf die senkrechte Wand eines {d} m entfernten Gebäudes. Die Bewegung der Wassertropfen wird als schiefer Wurf betrachtet. In welcher Höhe in m über dem Boden trifft das Wasser die Wand? (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8; Luftwiderstand vernachlässigbar.)",
+        ),
+        steps: atisAdim,
+        figure: (v, f) => {
+          const s = f.svg(340, 210), yg = 176, x0 = 90, k = Math.min(212 / v.d, 140 / atisTepe(v)), xw = x0 + v.d * k, hp = k / 0.68, cx = x0 - 0.35 * hp;
+          s.add(f.ground(10, 330, yg), f.kisi(cx, yg, hp, 1), f.duvar(xw, yg - atisTepe(v) * k - 12, yg, 1));
+          s.add(f.polyline(atisYol(v, x0, yg, k), "dash"), f.dimV(cx - 0.3 * hp - 8, yg, yg - k, "1 m", true));
+          atisOk(f, s, x0, yg - k, v);
+          s.add(f.dimH(x0, xw, yg + 12, f.n(v.d) + " m", true), f.text(xw + 16, yg - v.h * k, "?", { cls: "b", a: "start" }));
+          return s;
+        },
+      },
+      { // k5: basketbol, top 2 m yükseklikten atılıp panyaya çarpıyor
+        vars: {
+          y0: 2,
+          v0: { values: [7.5, 8, 9, 10] },
+          th: { values: [37, 53] },
+          sn: "if(th == 37, 0.6, 0.8)", cs: "if(th == 37, 0.8, 0.6)",
+          d: { values: [3, 3.2, 3.6, 4.5, 4.8, 6.4, 7.2] },
+          t: "d / (v0 * cs)",
+          h: "y0 + v0 * sn * t - 5 * t * t",
+          d1: "y0 + v0 * sn * t",                         // yer çekimi unutuldu
+          d2: "h - y0",                                   // atış yüksekliği unutuldu
+          d3: "y0 + v0 * cs * (d / (v0 * sn)) - 5 * (d / (v0 * sn)) ^ 2", // sin–cos karıştırıldı
+          d4: "y0 + v0 * sn * (d / v0) - 5 * (d / v0) ^ 2", // süre d/υ₀ ile bulundu
+        },
+        where: ["h >= 2.95", "h <= 3.6", exact("h", 2), "d2 > 0", "d3 > 0", "d4 > 0", ...distinct(["h", "d1", "d2", "d3", "d4"], 2)],
+        text: T(
+          "Bir basketbolcu topu yerden 2 m yükseklikten, yatayla {th}° açı yapacak biçimde {v0} m/s süratle atıyor. Top, atış noktasından yatayda {d} m uzaktaki düşey panyaya çarpıyor. Buna göre top panyaya yerden kaç m yükseklikte çarpar? (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8; hava direnci önemsizdir.)",
+          "A basketball player releases the ball 2 m above the floor at {v0} m/s at an angle of {th}° above the horizontal. The ball hits the vertical backboard, which is {d} m from the release point horizontally. At what height above the floor does the ball hit the backboard, in m? (g = 10 m/s²; sin 37° = 0.6; cos 37° = 0.8; air resistance is negligible.)",
+          "Eine Basketballspielerin wirft den Ball aus 2 m Höhe über dem Boden mit {v0} m/s unter {th}° zur Waagerechten. Der Ball trifft das senkrechte Spielbrett, das waagerecht {d} m vom Abwurfpunkt entfernt ist. In welcher Höhe in m über dem Boden trifft der Ball das Brett? (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8; Luftwiderstand vernachlässigbar.)",
+        ),
+        steps: atisAdim,
+        figure: (v, f) => {
+          const s = f.svg(340, 214), yg = 180, x0 = 72, k = Math.min(200 / v.d, 150 / Math.max(4.3, atisTepe(v))), xw = x0 + v.d * k, xp = xw + 34;
+          const Y = (m) => yg - m * k;
+          s.add(f.ground(10, 330, yg), f.polyline(atisYol(v, x0, yg, k), "dash"), f.circle(x0, Y(2), 4));
+          s.add(f.line(xw, Y(2.9), xw, Y(3.95), "ln thick"), f.line(xw - 0.45 * k, Y(3.05), xw, Y(3.05)), f.line(xp, yg, xp, Y(4.3)), f.line(xp, Y(4.3), xw, Y(3.95)));
+          s.add(f.dimV(x0 - 14, yg, Y(2), "2 m", true));
+          atisOk(f, s, x0, Y(2), v);
+          s.add(f.dimH(x0, xw, yg + 12, f.n(v.d) + " m", true), f.text(xw + 8, Y(v.h), "?", { cls: "b", a: "start" }));
+          return s;
+        },
+      },
+    ],
   });
 
   QB.solve({
