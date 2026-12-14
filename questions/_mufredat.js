@@ -1249,4 +1249,5 @@ QB.curriculum({
   "yazili-kuvvet-hiz-degisimi-ivme-gereken-kuvvet": 11,  // FİZ.11.1.4–5 Newton yasaları: hız değişiminden ivme, serbest cisim diyagramından kuvvet (açık uçlu)
   // --- questions/fizik-madde-aile48.js (iskelet) ---
   "yazili-madde-sabit-kutle-hacim-degisimi-ozkutle": 0,  // kütle sabitken hacim değişimi ve özkütle (açık uçlu): Maarif fizik programında yok (TYT)
+  "yazili-madde-karisim-bilesen-kutlesi-iki-adim": 0,  // hacim ölçümü + iki bileşenli karışımda bileşen kütlesi (açık uçlu): Maarif fizik programında yok (TYT)
 });

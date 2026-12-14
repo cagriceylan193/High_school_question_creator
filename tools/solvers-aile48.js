@@ -139,4 +139,19 @@ S["yazili-madde-sabit-kutle-hacim-degisimi-ozkutle"] = { parts: (() => {
   return { 0: (s) => coz(s).d1, 1: (s) => coz(s).V2, 2: (s) => coz(s).dV };
 })() };
 
+// ---- yazili-madde-karisim-bilesen-kutlesi-iki-adim: hacim, kurgunun ölçümünden; A'nın kütlesi, kütle sabitken A payı artırılarak hacim tutana dek ikiye bölmeyle bulunur ----
+S["yazili-madde-karisim-bilesen-kutlesi-iki-adim"] = { parts: (() => {
+  const D = { 1: [19.3, 10.5], 2: [8.9, 7.3], 3: [8.9, 2.7], 4: [1, 0.8], 5: [11.3, 7.3] };
+  const coz = (s) => {
+    const k = s.kurgu, [dA, dB] = D[k];
+    const V = k === 1 ? s.msu / 1 : k === 2 ? s.Vs - s.V0 : k === 3 ? s.a * s.b * s.c : k === 4 ? s.M / s.dk : s.S * s.L;
+    // A'nın kütlesi arttıkça toplam hacim azalır (dA > dB)
+    let lo = 0, hi = s.M;
+    for (let i = 0; i < 200; i++) { const mA = (lo + hi) / 2, Vt = mA / dA + (s.M - mA) / dB; if (Vt > V) lo = mA; else hi = mA; }
+    const mA = (lo + hi) / 2;
+    return { V, mA, VB: (s.M - mA) / dB };
+  };
+  return { 0: (s) => coz(s).V, 1: (s) => coz(s).mA, 2: (s) => coz(s).VB };
+})() };
+
 module.exports = S;

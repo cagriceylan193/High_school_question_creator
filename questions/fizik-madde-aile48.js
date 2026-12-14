@@ -80,4 +80,83 @@
       ],
     });
   }
+
+  // ---------- Aile "madde-a48" (9 | madde, açık uçlu, zor): 1. adım cismin (karışımın) hacmini ölç, 2. adım kütle ve hacim denklemlerinden bileşen kütlesi ve hacmi ----------
+  // A: özkütlesi büyük bileşen, B: küçük. VA, VB yalnız sayı üretmek için (metinde yok); metin M ve hacim ölçümünü verir.
+  {
+    const { X, FC, L3 } = QB.ORTAK;
+    const pk = (...a) => `pick(p, ${a.join(", ")})`;
+    const ortak = { M: "dA * VA + dB * VB", V: "VA + VB", mA: "dA * VA" };
+    // solda düzenek, sağda kısa veri listesi
+    const kFig = (ciz, liste) => (v, f) => {
+      const s = f.svg(320, 180);
+      s.add(ciz(f, v));
+      liste(f).forEach((t, i) => s.add(f.text(214, 34 + 22 * i, t, { a: "start", halo: true })));
+      return s;
+    };
+    const dl = (f) => ["d_A = " + f.$("dA") + " g/cm³", "d_B = " + f.$("dB") + " g/cm³"];
+    QB.add({
+      id: "yazili-madde-karisim-bilesen-kutlesi-iki-adim", subject: "fizik", topic: "madde", grade: 9, level: 3,
+      aile: "madde-a48",
+      type: "yazili", celdiriciIsaret: true,
+      parts: [
+        { kind: "number", points: 2, unit: "cm³", answer: "V", decimals: 1,
+          text: L3("Cismin (karışımın) toplam hacmi kaç cm³'tür?", "What is the total volume of the object (mixture), in cm³?", "Wie groß ist das Gesamtvolumen des Körpers (Gemisches) in cm³?"),
+          solution: L3("1. adım (hacim): {if:kurgu == 1|taşan suyun hacmi cismin hacmine eşittir: V = m<sub>su</sub> / d<sub>su</sub> = {msu} / 1 = {V} cm³.|}{if:kurgu == 2|V = V<sub>son</sub> − V<sub>ilk</sub> = {Vs} − {V0} = {V} cm³.|}{if:kurgu == 3|V = a · b · c = {a} · {b} · {c} = {V} cm³.|}{if:kurgu == 4|V = M / d<sub>k</sub> = {M} / {dk} = {V} cm³.|}{if:kurgu == 5|V = S · L = {S} · {L} = {V} cm³.|}",
+            "Step 1 (volume): {if:kurgu == 1|the volume of the overflowing water equals the volume of the object: V = m<sub>w</sub> / d<sub>w</sub> = {msu} / 1 = {V} cm³.|}{if:kurgu == 2|V = V<sub>final</sub> − V<sub>initial</sub> = {Vs} − {V0} = {V} cm³.|}{if:kurgu == 3|V = a · b · c = {a} · {b} · {c} = {V} cm³.|}{if:kurgu == 4|V = M / d<sub>m</sub> = {M} / {dk} = {V} cm³.|}{if:kurgu == 5|V = S · L = {S} · {L} = {V} cm³.|}",
+            "1. Schritt (Volumen): {if:kurgu == 1|das Volumen des übergelaufenen Wassers ist gleich dem Volumen des Körpers: V = m<sub>W</sub> / d<sub>W</sub> = {msu} / 1 = {V} cm³.|}{if:kurgu == 2|V = V<sub>end</sub> − V<sub>anf</sub> = {Vs} − {V0} = {V} cm³.|}{if:kurgu == 3|V = a · b · c = {a} · {b} · {c} = {V} cm³.|}{if:kurgu == 4|V = M / d<sub>G</sub> = {M} / {dk} = {V} cm³.|}{if:kurgu == 5|V = S · L = {S} · {L} = {V} cm³.|}") },
+        { kind: "number", points: 4, unit: "g", answer: "mA", decimals: 1,
+          text: L3("Cisimdeki A maddesinin kütlesi kaç g'dır?", "What is the mass of substance A in the object, in g?", "Wie groß ist die Masse des Stoffes A im Körper in g?"),
+          partial: [{ points: 2, text: L3("Kütleler toplamı ve hacimler toplamı için iki denklem kurar.", "Sets up two equations: sum of masses and sum of volumes.", "Stellt zwei Gleichungen auf: Summe der Massen und Summe der Volumina.") }],
+          solution: L3("2. adım: m<sub>A</sub> + m<sub>B</sub> = {M} ve m<sub>A</sub> / {dA} + m<sub>B</sub> / {dB} = {V}. İkinci denklemde m<sub>B</sub> = {M} − m<sub>A</sub> yazılırsa m<sub>A</sub> = {dA} · ({M} − {dB} · {V}) / ({dA} − {dB}) = {=mA:1} g.",
+            "Step 2: m<sub>A</sub> + m<sub>B</sub> = {M} and m<sub>A</sub> / {dA} + m<sub>B</sub> / {dB} = {V}. Substituting m<sub>B</sub> = {M} − m<sub>A</sub> gives m<sub>A</sub> = {dA} · ({M} − {dB} · {V}) / ({dA} − {dB}) = {=mA:1} g.",
+            "2. Schritt: m<sub>A</sub> + m<sub>B</sub> = {M} und m<sub>A</sub> / {dA} + m<sub>B</sub> / {dB} = {V}. Setzt man m<sub>B</sub> = {M} − m<sub>A</sub> ein, folgt m<sub>A</sub> = {dA} · ({M} − {dB} · {V}) / ({dA} − {dB}) = {=mA:1} g.") },
+        { kind: "number", points: 2, unit: "cm³", answer: "VB", decimals: 1,
+          text: L3("Cisimdeki B maddesinin hacmi kaç cm³'tür?", "What is the volume of substance B in the object, in cm³?", "Wie groß ist das Volumen des Stoffes B im Körper in cm³?"),
+          solution: L3("V<sub>A</sub> = m<sub>A</sub> / d<sub>A</sub> = {=mA:1} / {dA} = {=VA:1} cm³ ⇒ V<sub>B</sub> = {V} − {=VA:1} = {=VB:1} cm³.", "V<sub>A</sub> = m<sub>A</sub> / d<sub>A</sub> = {=mA:1} / {dA} = {=VA:1} cm³ ⇒ V<sub>B</sub> = {V} − {=VA:1} = {=VB:1} cm³.", "V<sub>A</sub> = m<sub>A</sub> / d<sub>A</sub> = {=mA:1} / {dA} = {=VA:1} cm³ ⇒ V<sub>B</sub> = {V} − {=VA:1} = {=VB:1} cm³.") },
+      ],
+      scenarios: [
+        { // k1 kuyumcu: altın–gümüş bilezik, hacim taşırma kabından taşan suyun kütlesiyle
+          vars: { p: { values: [1, 2, 3, 4] }, dA: 19.3, dB: 10.5, VA: pk(5, 8, 6, 10), VB: pk(10, 4, 6, 5), ...ortak, msu: "V" },
+          figure: kFig((f) => f.tasmaKabi(40, 30, 90, 100) + f.cisimSekli(85, 116, 34, 14, "kure", { cls: "obj" }) + f.kapSivi(140, 96, 44, 50, 14, { kind: "beher" }) + f.text(85, 160, FC(f, "bilezik", "bracelet", "Armreif"), { cls: "mut", halo: true }),
+            (f) => ["M = " + f.$("M") + " g", FC(f, "m_{su}", "m_{w}", "m_{W}") + " = " + f.$("msu") + " g", ...dl(f)]),
+          text: X((w) => w("Bir kuyumcu, altın (A) ve gümüşten (B) yapılmış {M} g kütleli bir bileziği ağzına kadar suyla dolu bir taşırma kabına bırakıyor; kaptan {msu} g su taşıyor (d<sub>su</sub> = 1 g/cm³, d<sub>altın</sub> = d<sub>A</sub> = 19,3 g/cm³, d<sub>gümüş</sub> = d<sub>B</sub> = 10,5 g/cm³). Bileziğin içinde boşluk yoktur ve hacmi iki metalin hacimleri toplamıdır. Aşağıdaki soruları cevaplayınız.",
+            "A jeweller drops a bracelet of mass {M} g, made of gold (A) and silver (B), into an overflow can filled to the brim with water; {msu} g of water overflows (d<sub>water</sub> = 1 g/cm³, d<sub>gold</sub> = d<sub>A</sub> = 19.3 g/cm³, d<sub>silver</sub> = d<sub>B</sub> = 10.5 g/cm³). The bracelet has no cavities and its volume is the sum of the volumes of the two metals. Answer the questions.",
+            "Ein Juwelier legt einen Armreif der Masse {M} g aus Gold (A) und Silber (B) in ein randvoll mit Wasser gefülltes Überlaufgefäß; dabei laufen {msu} g Wasser über (d<sub>Wasser</sub> = 1 g/cm³, d<sub>Gold</sub> = d<sub>A</sub> = 19,3 g/cm³, d<sub>Silber</sub> = d<sub>B</sub> = 10,5 g/cm³). Der Armreif hat keine Hohlräume, sein Volumen ist die Summe der Volumina der beiden Metalle. Beantworte die Fragen.")),
+        },
+        { // k2 bronz heykelcik (bakır + kalay), hacim dereceli silindirde su seviyesi farkıyla
+          vars: { p: { values: [1, 2, 3, 4] }, dA: 8.9, dB: 7.3, VA: pk(10, 19, 14, 21), VB: pk(4, 3, 4, 5), V0: pk(40, 50, 60, 45), ...ortak, Vs: "V0 + V" },
+          figure: kFig((f, v) => { const k = 1.3; return f.kapSivi(40, 30, 50, 120, v.V0 * k, { kind: "beher" }) + f.arrow(100, 90, 126, 90, "ln") + f.kapSivi(136, 30, 50, 120, v.Vs * k, { kind: "beher" }) + f.cisimSekli(161, 138, 22, 22, "kure", { cls: "obj" }) + f.text(65, 164, FC(f, "V_{ilk}", "V_{initial}", "V_{anf}"), { cls: "mut", halo: true }) + f.text(161, 164, FC(f, "V_{son}", "V_{final}", "V_{end}"), { cls: "mut", halo: true }); },
+            (f) => ["M = " + f.$("M") + " g", FC(f, "V_{ilk}", "V_{initial}", "V_{anf}") + " = " + f.$("V0") + " cm³", FC(f, "V_{son}", "V_{final}", "V_{end}") + " = " + f.$("Vs") + " cm³", ...dl(f)]),
+          text: X((w) => w("Bakır (A) ve kalaydan (B) dökülmüş {M} g kütleli küçük bir bronz heykelcik, içinde V<sub>ilk</sub> = {V0} cm³ su bulunan dereceli bir silindire bırakılıyor ve tamamen batıyor; su seviyesi V<sub>son</sub> = {Vs} cm³ çizgisine çıkıyor (d<sub>bakır</sub> = d<sub>A</sub> = 8,9 g/cm³, d<sub>kalay</sub> = d<sub>B</sub> = 7,3 g/cm³). Heykelcikte boşluk yoktur. Aşağıdaki soruları cevaplayınız.",
+            "A small bronze figurine of mass {M} g, cast from copper (A) and tin (B), is lowered into a measuring cylinder containing V<sub>initial</sub> = {V0} cm³ of water and sinks completely; the water level rises to the V<sub>final</sub> = {Vs} cm³ mark (d<sub>copper</sub> = d<sub>A</sub> = 8.9 g/cm³, d<sub>tin</sub> = d<sub>B</sub> = 7.3 g/cm³). The figurine has no cavities. Answer the questions.",
+            "Eine kleine Bronzefigur der Masse {M} g, gegossen aus Kupfer (A) und Zinn (B), wird in einen Messzylinder mit V<sub>anf</sub> = {V0} cm³ Wasser gelegt und taucht ganz ein; der Wasserstand steigt bis zur Marke V<sub>end</sub> = {Vs} cm³ (d<sub>Kupfer</sub> = d<sub>A</sub> = 8,9 g/cm³, d<sub>Zinn</sub> = d<sub>B</sub> = 7,3 g/cm³). Die Figur hat keine Hohlräume. Beantworte die Fragen.")),
+        },
+        { // k3 bakır ve alüminyum levhaların yapıştırılmasıyla dikdörtgen plaka, hacim boyutlardan
+          vars: { p: { values: [1, 2, 3, 4] }, dA: 8.9, dB: 2.7, a: pk(10, 10, 12, 8), b: pk(5, 4, 5, 5), c: pk(0.4, 0.5, 0.5, 0.5), VA: pk(8, 5, 11, 12), VB: "a * b * c - VA", M: "dA * VA + dB * VB", V: "a * b * c", mA: "dA * VA" },
+          figure: kFig((f, v) => { const k = 14, w = v.a * k, h = v.c * k * 3, x = 100 - w / 2, y = 70; return f.rect(x, y, w, h, "obj") + f.poly([[x, y], [x + 26, y - 22], [x + w + 26, y - 22], [x + w, y]], "obj") + f.poly([[x + w, y], [x + w + 26, y - 22], [x + w + 26, y - 22 + h], [x + w, y + h]], "obj") + f.dimH(x, x + w, y + h + 14, "a", true) + f.text(x + w + 22, y - 30, "b", { cls: "mut", halo: true }) + f.text(x - 10, y + h / 2, "c", { cls: "mut", halo: true }); },
+            (f) => ["M = " + f.$("M") + " g", "a = " + f.$("a") + " cm", "b = " + f.$("b") + " cm", "c = " + f.$("c") + " cm", ...dl(f)]),
+          text: X((w) => w("Bakır (A) ve alüminyum (B) levhaların üst üste yapıştırılmasıyla yapılmış dikdörtgen prizma biçimli bir plakanın boyutları a = {a} cm, b = {b} cm, c = {c} cm'dir ve kütlesi {M} g'dır; levhaların kalınlıkları bilinmiyor (d<sub>bakır</sub> = d<sub>A</sub> = 8,9 g/cm³, d<sub>alüminyum</sub> = d<sub>B</sub> = 2,7 g/cm³). Yapıştırıcının kütlesi ve hacmi ihmal edilmektedir. Aşağıdaki soruları cevaplayınız.",
+            "A plate in the shape of a rectangular prism, made by gluing a copper (A) sheet and an aluminium (B) sheet together, has dimensions a = {a} cm, b = {b} cm, c = {c} cm and a mass of {M} g; the thicknesses of the sheets are unknown (d<sub>copper</sub> = d<sub>A</sub> = 8.9 g/cm³, d<sub>aluminium</sub> = d<sub>B</sub> = 2.7 g/cm³). The mass and volume of the glue are neglected. Answer the questions.",
+            "Eine quaderförmige Platte aus einem aufeinandergeklebten Kupferblech (A) und Aluminiumblech (B) hat die Maße a = {a} cm, b = {b} cm, c = {c} cm und die Masse {M} g; die Dicken der Bleche sind unbekannt (d<sub>Kupfer</sub> = d<sub>A</sub> = 8,9 g/cm³, d<sub>Aluminium</sub> = d<sub>B</sub> = 2,7 g/cm³). Masse und Volumen des Klebers werden vernachlässigt. Beantworte die Fragen.")),
+        },
+        { // k4 su (A) + alkol (B) karışımı; hacim, karışımın ölçülen özkütlesinden
+          vars: { p: { values: [1, 2, 3, 4] }, dA: 1, dB: 0.8, VA: pk(300, 400, 50, 320), VB: pk(700, 600, 450, 480), ...ortak, dk: "M / V" },
+          figure: kFig((f) => f.kapSivi(60, 40, 80, 110, 80, { kind: "beher", cls: "liq" }) + f.text(100, 164, FC(f, "karışım", "mixture", "Gemisch"), { cls: "mut", halo: true }),
+            (f) => ["M = " + f.$("M") + " g", FC(f, "d_k", "d_m", "d_G") + " = " + f.$("dk") + " g/cm³", ...dl(f)]),
+          text: X((w) => w("Bir laboratuvarda su (A) ve alkolden (B) hazırlanan {M} g kütleli bir karışımın özkütlesi d<sub>k</sub> = {dk} g/cm³ olarak ölçülüyor (d<sub>su</sub> = d<sub>A</sub> = 1 g/cm³, d<sub>alkol</sub> = d<sub>B</sub> = 0,8 g/cm³). Karışımın hacminin, su ve alkolün hacimleri toplamına eşit olduğu varsayılmaktadır. Aşağıdaki soruları cevaplayınız.",
+            "In a laboratory, a mixture of water (A) and alcohol (B) with a mass of {M} g has a measured density of d<sub>m</sub> = {dk} g/cm³ (d<sub>water</sub> = d<sub>A</sub> = 1 g/cm³, d<sub>alcohol</sub> = d<sub>B</sub> = 0.8 g/cm³). The volume of the mixture is assumed to equal the sum of the volumes of water and alcohol. Answer the questions.",
+            "In einem Labor wird für ein Gemisch aus Wasser (A) und Alkohol (B) mit der Masse {M} g die Dichte d<sub>G</sub> = {dk} g/cm³ gemessen (d<sub>Wasser</sub> = d<sub>A</sub> = 1 g/cm³, d<sub>Alkohol</sub> = d<sub>B</sub> = 0,8 g/cm³). Es wird angenommen, dass das Volumen des Gemisches gleich der Summe der Volumina von Wasser und Alkohol ist. Beantworte die Fragen.")),
+        },
+        { // k5 kurşun (A) + kalay (B) lehim çubuğu; hacim kesit alanı ve boydan
+          vars: { p: { values: [1, 2, 3, 4] }, dA: 11.3, dB: 7.3, S: pk(1, 0.5, 0.5, 1), L: pk(24, 50, 34, 28), VA: pk(8, 14, 6, 10), VB: "S * L - VA", M: "dA * VA + dB * VB", V: "S * L", mA: "dA * VA" },
+          figure: kFig((f, v) => { const w = v.L * 4.4, x = 100 - w / 2, h = 10 + v.S * 8; return f.cisimSekli(100, 80, w, h, "silindir") + f.dimH(x, x + w, 80 + h / 2 + 16, "L", true) + f.text(100, 80 - h / 2 - 14, "S", { cls: "mut", halo: true }); },
+            (f) => ["M = " + f.$("M") + " g", "S = " + f.$("S") + " cm²", "L = " + f.$("L") + " cm", ...dl(f)]),
+          text: X((w) => w("Kurşun (A) ve kalaydan (B) yapılmış silindir biçimli bir lehim çubuğunun kesit alanı S = {S} cm², boyu L = {L} cm ve kütlesi {M} g'dır (d<sub>kurşun</sub> = d<sub>A</sub> = 11,3 g/cm³, d<sub>kalay</sub> = d<sub>B</sub> = 7,3 g/cm³). Çubukta boşluk yoktur ve hacmi iki metalin hacimleri toplamıdır. Aşağıdaki soruları cevaplayınız.",
+            "A cylindrical solder bar made of lead (A) and tin (B) has a cross-sectional area S = {S} cm², a length L = {L} cm and a mass of {M} g (d<sub>lead</sub> = d<sub>A</sub> = 11.3 g/cm³, d<sub>tin</sub> = d<sub>B</sub> = 7.3 g/cm³). The bar has no cavities and its volume is the sum of the volumes of the two metals. Answer the questions.",
+            "Ein zylindrischer Lötstab aus Blei (A) und Zinn (B) hat die Querschnittsfläche S = {S} cm², die Länge L = {L} cm und die Masse {M} g (d<sub>Blei</sub> = d<sub>A</sub> = 11,3 g/cm³, d<sub>Zinn</sub> = d<sub>B</sub> = 7,3 g/cm³). Der Stab hat keine Hohlräume, sein Volumen ist die Summe der Volumina der beiden Metalle. Beantworte die Fragen.")),
+        },
+      ],
+    });
+  }
 })();
