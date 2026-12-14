@@ -524,7 +524,7 @@
         where: [E2("V")],
         answer: "V", decimals: 2,
         distractors: ["m * u / (M + m)", "m * (u - w2) / M", "m * w2 / M", "m * u / M"],
-        figure: (v, f) => f.onceSonra({ etY: 14, ph: 108, yz: 90, zemin: "buz", etOnce: ONCE(f), etSonra: SONRA(f),
+        figure: (v, f) => f.onceSonra({ zemin: "buz", etOnce: ONCE(f), etSonra: SONRA(f),
           once: [{ x: 110, tur: "block", w: 30, h: 44, et: "", v: DUR(f), yon: 0 }, { x: 250, tur: "ball", r: 8, v: f.n(v.u) + " m/s", yon: -1 }],
           sonra: [{ x: 170, tur: "block", w: 30, h: 44, et: "", v: "V = ?", yon: -1 }, { x: 260, tur: "ball", r: 8, v: f.n(v.w2) + " m/s", yon: 1 }] }),
         text: X((w) => w("Buz pistinde durgun duran {M} kg kütleli bir patenci, kendisine doğru {u} m/s hızla gelen {m} kg kütleli bir topu yakalıyor. Ardından topu geldiği yöne doğru, yere göre {w2} m/s hızla geri fırlatıyor. Top elinden çıktıktan sonra patencinin süratı kaç m/s'dir? (Sürtünme ihmal edilir.)",
