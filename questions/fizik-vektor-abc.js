@@ -880,7 +880,7 @@
           steps: ad(["L'nin K'ye göre", "the velocity of L relative to K", "von L relativ zu K"], "m/s"),
         },
         { // k2 açık denizde iki gemi
-          vars: { p: { values: [1, 2] }, s: { values: [3, 5] }, a: "s * " + P4(0), b: "s * " + P4(1), R: "s * " + P4(2) },
+          vars: { p: { values: [1, 2, 3, 4] }, s: { values: [2, 3, 4, 5] }, a: "s * " + P4(0), b: "s * " + P4(1), R: "s * " + P4(2) },
           unit: "km/h", answer: "R", distractors: dis, figure: (v, f) => gemiFig(f, v.a, v.b, "km/h"),
           text: X((w) => w("Açık denizde K gemisi batıya doğru {a} km/h, L gemisi kuzeye doğru {b} km/h sabit süratle ilerliyor (şekil). K gemisinin kaptanına göre L gemisinin sürati kaç km/h'dir?",
             "At sea, ship K sails west at a constant {a} km/h and ship L sails north at a constant {b} km/h (figure). What is the speed of ship L relative to the captain of ship K, in km/h?",
@@ -888,7 +888,7 @@
           steps: ad(["L'nin K'ye göre", "the speed of L relative to K", "von L relativ zu K"], "km/h"),
         },
         { // k3 yürüyen bant
-          vars: { p: { values: [1, 2, 3, 4] }, a: "pick(p, 0.9, 1.2, 0.5, 1.2)", b: "pick(p, 1.2, 0.9, 1.2, 0.5)", R: "pick(p, 1.5, 1.5, 1.3, 1.3)" },
+          vars: { p: { values: [1, 2, 3, 4, 5, 6] }, a: "pick(p, 0.9, 1.2, 0.5, 1.2, 0.6, 0.8)", b: "pick(p, 1.2, 0.9, 1.2, 0.5, 0.8, 0.6)", R: "pick(p, 1.5, 1.5, 1.3, 1.3, 1, 1)" },
           unit: "m/s", decimals: 1, answer: "R", distractors: dis, figure: (v, f) => bantFig(f, v.a, v.b, "m/s"),
           text: X((w) => w("Bir havalimanında yürüyen bant yere göre {a} m/s sürati ile ilerliyor; bandın üzerindeki bir yolcu bant boyuna dik doğrultuda, banda göre {b} m/s sürati ile yürüyor (şekil). Yolcunun yere göre sürati kaç m/s'dir?",
             "At an airport a moving walkway moves at {a} m/s relative to the ground; a passenger on it walks perpendicular to its length at {b} m/s relative to the walkway (figure). What is the passenger's speed relative to the ground, in m/s?",
@@ -982,9 +982,9 @@
         { // k4 tekne: motor itkisi kuzeye, akıntı kuvveti doğuya
           vars: vv([20, 50, 100], [20, 40]), where: ["R % m == 0"], answer: "R / m", distractors: dis, unit: "m/s²",
           figure: (v, f) => kuvvetFig(f, { ikon: "boat", m: v.m, mu: "kg", F: [{ ac: 90, F: v.fa, ad: "F_m" }, { ac: 0, F: v.fb, ad: "F_a" }] }),
-          text: X((w) => w("Kütlesi {m} kg olan bir sandal, motorunun kuzeye doğru uyguladığı F_m = {fa} N itki ile akıntının doğuya doğru uyguladığı F_a = {fb} N kuvvetin etkisindedir; başka yatay kuvvet yoktur (üstten görünüş). Sandalın ivmesi kaç m/s²'dir?",
-            "A {m} kg dinghy is acted on by its motor's thrust F_m = {fa} N towards the north and by the current's force F_a = {fb} N towards the east; there is no other horizontal force (top view). What is the dinghy's acceleration, in m/s²?",
-            "Ein {m} kg schweres Schlauchboot erfährt den Schub seines Motors F_m = {fa} N nach Norden und die Kraft der Strömung F_a = {fb} N nach Osten; weitere waagerechte Kräfte gibt es nicht (Draufsicht). Wie groß ist die Beschleunigung des Bootes, in m/s²?")),
+          text: X((w) => w("Kütlesi {m} kg olan bir sandal, motorunun kuzeye doğru uyguladığı F<sub>m</sub> = {fa} N itki ile akıntının doğuya doğru uyguladığı F<sub>a</sub> = {fb} N kuvvetin etkisindedir; başka yatay kuvvet yoktur (üstten görünüş). Sandalın ivmesi kaç m/s²'dir?",
+            "A {m} kg dinghy is acted on by its motor's thrust F<sub>m</sub> = {fa} N towards the north and by the current's force F<sub>a</sub> = {fb} N towards the east; there is no other horizontal force (top view). What is the dinghy's acceleration, in m/s²?",
+            "Ein {m} kg schweres Schlauchboot erfährt den Schub seines Motors F<sub>m</sub> = {fa} N nach Norden und die Kraft der Strömung F<sub>a</sub> = {fb} N nach Osten; weitere waagerechte Kräfte gibt es nicht (Draufsicht). Wie groß ist die Beschleunigung des Bootes, in m/s²?")),
           steps: st(["bileşke kuvvet", "the resultant force", "die resultierende Kraft"]),
         },
         { // k5 hava hokeyi: iki oyuncu, 60° değil dik, eksenler eğik

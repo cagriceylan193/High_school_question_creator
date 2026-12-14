@@ -53,7 +53,7 @@
             s.add(f.yukluKure(x0, y, 14, "+", { n: 4, ayak: 50 }), f.yukluKure(xL, y, 14, "−", { n: 4, ayak: 50 }));
             s.add(f.text(x0, y - 44, "K", { cls: "b", halo: true }), f.text(x0, y - 28, "+" + f.$("q1") + " μC", { cls: "mut", halo: true }));
             s.add(f.text(xL, y - 44, "L", { cls: "b", halo: true }), f.text(xL, y - 28, "−" + f.$("q2") + " μC", { cls: "mut", halo: true }));
-            s.add(f.dimH(x0, xL, y + 22, "d = " + f.$("d") + " cm", false, true));
+            s.add(f.dimH(x0, xL, y + 22, "d = " + f.$("d") + " cm", true, true)); // yazı ölçü çizgisinin altında: yakın kürelerin kenarına binmez
             return s;
           },
           text: X((w) => w("Yalıtkan ayaklar üzerindeki iki küçük iletken küreden K'nin yükü +{q1} μC, L'nin yükü −{q2} μC'tur; kürelerin merkezleri arasındaki uzaklık {d} cm'dir (küreler noktasal yük gibi davranır). K ile L'yi birleştiren doğru üzerinde bileşke elektrik alanın sıfır olduğu nokta K'nin merkezinden kaç cm uzaktadır?",

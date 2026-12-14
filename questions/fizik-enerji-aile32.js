@@ -211,7 +211,7 @@
     s.add(f.line(cx, cy, cx + Rp * 0.7, cy - Rp * 0.7, "thin"), f.text(cx + Rp * 0.7 + 6, cy - Rp * 0.7 + 2, "R = " + f.n(v.R) + " m", { a: "start", cls: "mut", halo: true }));
     const et = mod === "h" ? "v = " + f.n(v.v) + " m/s" : mod === "v" ? "v = ?" : mod === "N" ? "N = ?" : "N = 0";
     s.add(f.arrow(cx + 22, cy - Rp - 8, cx - 22, cy - Rp - 8, "acc"), f.text(cx, cy - Rp - 22, et, { cls: "b", halo: true }));
-    if (mod === "N") s.add(f.text(8, 10, "m = " + f.n(v.m) + " kg", { a: "start", halo: true }));
+    if (mod === "N") s.add(f.text(8, 14, "m = " + f.n(v.m) + " kg", { a: "start", halo: true }));
     return s;
   };
   const LH = "2 * R + v * v / 20", LV = "sqrt(20 * (h - 2 * R))", LN = "m * 20 * (h - 2 * R) / R - m * 10", LM = "2.5 * R";
@@ -333,8 +333,8 @@
     else s.add(f.rect(14, 120, 312, 56, "liq"), f.line(14, 120, 326, 120, "liq-edge"), f.simgeBuyuk("boat", hx, 128, 1.5), f.line(hx, 118, hx, hy));
     for (const dy of [-28, 0, 28]) s.add(f.arrow(40, hy + dy, 150, hy + dy, "acc"));
     s.add(f.rect(hx - 4, hy - hh, 8, 2 * hh, "obj", 2), f.circle(hx, hy, 4, "obj"), f.text(94, hy + 48, ask ? "v = " + f.n(v.v) + " m/s" : "v = ?", { cls: "b", halo: true }));
-    if (!ask) s.add(f.text(8, 10, "A = " + f.n(v.A) + " m²  ·  ρ = " + f.n(v.rho) + " kg/m³  ·  η = " + f.n(v.eta), { a: "start", halo: true }));
-    else s.add(f.text(8, 10, (ask === "A" ? "A = ?  ·  η = " + f.n(v.eta) : "A = " + f.n(v.A) + " m²  ·  η = ?") + "  ·  ρ = " + f.n(v.rho) + " kg/m³", { a: "start", halo: true }), f.text(8, 28, "P = " + f.n(v.P / 1000) + " kW", { a: "start", halo: true }));
+    if (!ask) s.add(f.text(8, 14, "A = " + f.n(v.A) + " m²  ·  ρ = " + f.n(v.rho) + " kg/m³  ·  η = " + f.n(v.eta), { a: "start", halo: true }));
+    else s.add(f.text(8, 14, (ask === "A" ? "A = ?  ·  η = " + f.n(v.eta) : "A = " + f.n(v.A) + " m²  ·  η = ?") + "  ·  ρ = " + f.n(v.rho) + " kg/m³", { a: "start", halo: true }), f.text(8, 32, "P = " + f.n(v.P / 1000) + " kW", { a: "start", halo: true }));
     return s;
   };
   const TV = "pow(2 * P / (rho * A * eta), 1 / 3)", TP = "0.5 * rho * A * eta * v * v * v";
@@ -347,7 +347,7 @@
     steps: X((w) => [
       w("1. adım (akışkanın gücü): Türbinden geçen akışkanın kinetik enerji akışı P<sub>giren</sub> = ½·ρ·A·v³ = 0,5·{rho}·{A}·{=v*v*v:0} = {=0.5*rho*A*v*v*v:1} W.", "Step 1 (power of the flow): the kinetic-energy flow of the fluid through the turbine is P<sub>in</sub> = ½·ρ·A·v³ = 0.5·{rho}·{A}·{=v*v*v:0} = {=0.5*rho*A*v*v*v:1} W.", "Schritt 1 (Leistung der Strömung): Der Strom kinetischer Energie des durch die Turbine fließenden Mediums ist P<sub>ein</sub> = ½·ρ·A·v³ = 0,5·{rho}·{A}·{=v*v*v:0} = {=0.5*rho*A*v*v*v:1} W."),
       w("2. adım (verim): η = P / P<sub>giren</sub> = {=P:0} / {=0.5*rho*A*v*v*v:1} = {=2*P/(rho*A*v*v*v):3}, yani yüzde {=200*P/(rho*A*v*v*v):1}.", "Step 2 (efficiency): η = P / P<sub>in</sub> = {=P:0} / {=0.5*rho*A*v*v*v:1} = {=2*P/(rho*A*v*v*v):3}, i.e. {=200*P/(rho*A*v*v*v):1} per cent.", "Schritt 2 (Wirkungsgrad): η = P / P<sub>ein</sub> = {=P:0} / {=0.5*rho*A*v*v*v:1} = {=2*P/(rho*A*v*v*v):3}, also {=200*P/(rho*A*v*v*v):1} Prozent.")]) });
-  const tb = (o) => ({ vars: Object.assign({}, o.vars, { P: TP }), where: [ex(TP, 0), ex("P / 1000", 2)], unit: "m/s", decimals: 0, figure: turbFig(o.kind), text: o.text });
+  const tb = (o) => ({ ...(o.distractors ? { distractors: o.distractors } : {}), vars: Object.assign({}, o.vars, { P: TP }), where: [ex(TP, 0), ex("P / 1000", 2)], unit: "m/s", decimals: 0, figure: turbFig(o.kind), text: o.text });
   QB.add({
     id: "fiz11-enerji-akiskan-turbin-orta", subject: "fizik", topic: "enerji", grade: 11, level: 2,
     aile: "enerji-akiskan-turbin", outcome: "FİZ.10.2.2",
@@ -362,11 +362,11 @@
         text: X((w) => w("Süpürme alanı {A} m² olan bir rüzgâr türbini, rüzgârın kinetik enerjisinin {eta} oranını elektriğe çeviriyor. Havanın yoğunluğu {rho} kg/m³ ve türbinin elektrik gücü {=P/1000:2} kW olduğuna göre rüzgârın hızı kaç m/s'dir?",
           "A wind turbine with a swept area of {A} m² converts a fraction {eta} of the wind's kinetic energy into electricity. The air density is {rho} kg/m³ and the electrical power of the turbine is {=P/1000:2} kW. What is the wind speed in m/s?",
           "Eine Windturbine mit einer überstrichenen Fläche von {A} m² wandelt den Anteil {eta} der kinetischen Energie des Windes in Strom um. Die Luftdichte beträgt {rho} kg/m³, die elektrische Leistung der Turbine {=P/1000:2} kW. Wie groß ist die Windgeschwindigkeit in m/s?")) }),
-      tb({ kind: "nehir", vars: { rho: { values: [1000] }, A: { values: [0.5, 1, 2, 3] }, eta: { values: [0.3, 0.4, 0.5] }, v: { values: [1, 2, 3, 4] } },
+      tb({ kind: "nehir", distractors: ["2 * P / (rho * A * eta)", "sqrt(2 * P / (rho * A * eta))", "P / (rho * A * eta)", "2 * pow(2 * P / (rho * A * eta), 1 / 3)", "pow(2 * P / (rho * A), 1 / 3)"], vars: { rho: { values: [1000] }, A: { values: [0.5, 1, 2, 3] }, eta: { values: [0.3, 0.4, 0.5] }, v: { values: [2, 3, 4] } },
         text: X((w) => w("Bir nehrin akıntısına batırılmış türbinin kesit alanı {A} m²'dir ve türbin, akan suyun kinetik enerjisinin {eta} oranını elektriğe çeviriyor. Suyun yoğunluğu {rho} kg/m³ ve türbinin elektrik gücü {=P/1000:2} kW olduğuna göre akıntının hızı kaç m/s'dir?",
           "A turbine submerged in a river current has a cross-section of {A} m² and converts a fraction {eta} of the kinetic energy of the flowing water into electricity. The water density is {rho} kg/m³ and the turbine's electrical power is {=P/1000:2} kW. What is the speed of the current in m/s?",
           "Eine in die Strömung eines Flusses getauchte Turbine hat eine Querschnittsfläche von {A} m² und wandelt den Anteil {eta} der kinetischen Energie des fließenden Wassers in Strom um. Die Wasserdichte beträgt {rho} kg/m³, die elektrische Leistung der Turbine {=P/1000:2} kW. Wie groß ist die Strömungsgeschwindigkeit in m/s?")) }),
-      tb({ kind: "ev", vars: { rho: { values: [1.2] }, A: { values: [2, 3, 4, 5] }, eta: { values: [0.3, 0.4, 0.5] }, v: { values: [4, 5, 6, 7, 8, 9, 10, 12] } },
+      tb({ kind: "ev", vars: { rho: { values: [1.2] }, A: { values: [2, 3, 4, 5] }, eta: { values: [0.3, 0.4, 0.5] }, v: { values: [4, 5, 6, 7, 8, 9, 10, 12, 15] } },
         text: X((w) => w("Bir evin çatısındaki küçük rüzgâr gülünün pervane alanı {A} m²'dir ve rüzgârın kinetik enerjisinin {eta} oranını elektriğe çeviriyor. Havanın yoğunluğu {rho} kg/m³ ve elde edilen elektrik gücü {P} W olduğuna göre rüzgârın hızı kaç m/s'dir?",
           "The rotor of a small wind turbine on a house roof has an area of {A} m² and converts a fraction {eta} of the wind's kinetic energy into electricity. The air density is {rho} kg/m³ and the electrical power obtained is {P} W. What is the wind speed in m/s?",
           "Der Rotor einer kleinen Windkraftanlage auf einem Hausdach hat eine Fläche von {A} m² und wandelt den Anteil {eta} der kinetischen Energie des Windes in Strom um. Die Luftdichte beträgt {rho} kg/m³, die gewonnene elektrische Leistung {P} W. Wie groß ist die Windgeschwindigkeit in m/s?")) }),

@@ -1,0 +1,105 @@
+// questions/fizik-*-aile49.js için bağımsız çözümler (tools/iskelet.js, 2026-12-13): şablonun formüllerini kullanmaz; durumu benzetir.
+// dogruluk.js tools/solvers-*.js dosyalarını otomatik yükler.
+"use strict";
+const S = {};
+
+// [[fiz11-elektrostatik-dokunma-kuvvet-orta
+// -- elektrostatik (questions/fizik-elektrostatik-aile49.js): yükleri adım adım paylaştırıp SI'de Coulomb yasasıyla çözer --
+const C49 = { k: 9e9, F: (q1, q2, r) => 9e9 * Math.abs(q1 * q2) / (r * r) };
+const paylas = (qs, w) => { const T = qs.reduce((a, b) => a + b, 0), W = w.reduce((a, b) => a + b, 0); return w.map((x) => T * x / W); }; // ağırlıklı paylaşım
+S["fiz11-elektrostatik-dokunma-kuvvet-orta"] = (s) => {
+  const k = s.kurgu, uC = 1e-6;
+  if (k === 1) { const [p, q] = paylas([s.a * uC, -s.b * uC], [1, 1]); return C49.F(p, q, s.r / 100); }
+  if (k === 2) { let A = s.Q * uC, B = 0, C = 0; [A, B] = paylas([A, B], [1, 1]); [A, C] = paylas([A, C], [1, 1]); return C49.F(B, C, s.r / 100); }
+  if (k === 3) { const [p, q] = paylas([s.a * uC, 0], [s.R, 2 * s.R]); return C49.F(p, q, s.r / 100); }
+  if (k === 4) { const kure = s.q * uC; return C49.F(kure, s.Q * uC, s.d / 100); }                // tüm yük kabuğa geçer
+  const q = -s.n * 1e10 * 1.6e-19, [p, r] = paylas([q, 0], [1, 1]);
+  return C49.F(p, r, s.r / 100) * 1e6;                                                         // N → μN
+};
+// fiz11-elektrostatik-dokunma-kuvvet-orta]]
+
+// [[fiz11-elektrostatik-kuvvet-olcum-orta
+// ölçüm düzenekleri: okumadan SI'de kuvveti bulur, Coulomb yasasını sayısal olarak ters çevirir (ikiye bölme ile kök arama)
+const kok49 = (g, a, b) => { for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (g(a) * g(m) <= 0) b = m; else a = m; } return (a + b) / 2; };
+S["fiz11-elektrostatik-kuvvet-olcum-orta"] = (s) => {
+  const k = s.kurgu, nC = 1e-9, uC = 1e-6, g = 10;
+  if (k === 1) { const F = (s.D / 1000) * g; return kok49((Q) => C49.F(s.q * nC, Q * nC, s.r / 100) - F, 0, 1e4); }
+  if (k === 2) { const F = (s.D / 1000) * g; return kok49((r) => C49.F(s.q * nC, s.Q * nC, r) - F, 1e-4, 10) * 100; }
+  if (k === 3) return kok49((q) => C49.F(q * uC, s.Q * uC, s.r / 100) - s.F, 0, 1e3);
+  if (k === 4) { const Fmin = (s.m / 1000) * g / s.mu; return kok49((Q) => C49.F(s.q * nC, Q * nC, s.r / 100) - Fmin, 0, 1e5); }
+  return C49.F(s.q * nC, s.Q * nC, s.r / 100) / g * 1000;
+};
+// fiz11-elektrostatik-kuvvet-olcum-orta]]
+
+
+
+// [[fiz11-kuvvet-ust-uste-blok-orta
+// üst üste bloklar: her cisim için ayrı Newton denklemi; kaymama sınırı üstteki cismin en büyük sürtünme kuvvetinden
+S["fiz11-kuvvet-ust-uste-blok-orta"] = (s) => {
+  const k = s.kurgu, g = 10;
+  if (k === 1) { const aMax = (s.mu * s.m * g) / s.m; return (s.M + s.m) * aMax; }
+  if (k === 2) { const aMax = s.mu * g; return s.v / aMax; }
+  if (k === 3) { const fMax = s.mu * s.m * g, aMax = fMax / s.M; return s.m * aMax + fMax; } // üstteki: F − f = m·a
+  if (k === 4) { const aMax = s.mu * g; return (s.v * s.v) / (2 * aMax); }
+  const a = kok49((a) => s.F - s.mk * (s.M + s.m) * g - (s.M + s.m) * a, -100, 100); return s.m * a;
+};
+// fiz11-kuvvet-ust-uste-blok-orta]]
+
+// [[fiz11-kuvvet-dusey-ip-zinciri-orta
+// düşey ip zinciri: her cisim için ayrı serbest cisim diyagramı (yukarı +), ipler alttan üste doğru çözülür
+S["fiz11-kuvvet-dusey-ip-zinciri-orta"] = (s) => {
+  const k = s.kurgu, g = 10;
+  const zin = (m1, m2, ay) => { const T2 = m2 * (g + ay), T1 = T2 + m1 * (g + ay); return [T1, T2]; }; // ay: yukarı yönlü ivme (işaretli)
+  if (k === 1) return zin(s.m1, s.m2, s.a)[0];
+  if (k === 2) return zin(s.m1, s.m2, -s.a)[1];
+  if (k === 3) { const ay = s.T2 / s.m2 - g; return zin(s.m1, s.m2, ay)[0]; }
+  if (k === 4) return kok49((ay) => zin(s.m1, s.m2, ay)[0] - s.Tm, 0, 100);
+  const [T1, T2] = zin(s.m1, s.m2, s.a); return T1 - T2;
+};
+// fiz11-kuvvet-dusey-ip-zinciri-orta]]
+
+// [[fiz11-momentum-kutle-merkezi-yurume-orta
+// kütle merkezi: konumları yazıp toplam kütle merkezinin başlangıç ve son konumunu eşitleyen yer değiştirmeyi kökle bulur
+const km49 = (ms, xs) => ms.reduce((t, m, i) => t + m * xs[i], 0) / ms.reduce((t, m) => t + m, 0);
+S["fiz11-momentum-kutle-merkezi-yurume-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 4) { // küçük cisim büyüğe göre +L gider; büyük cisim X kadar kayar (işaretli)
+    const m = s.m, M = s.M, L = s.L, X = kok49((X) => km49([m, M], [L + X, X]) - km49([m, M], [0, 0]), -100, 100);
+    return k === 1 ? Math.abs(X) : Math.abs(X) * 100;
+  }
+  if (k === 2) { const Y = kok49((Y) => km49([s.m, s.M], [s.h + Y, Y]), -100, 100); return s.h + Y; }
+  if (k === 3) { const xA = kok49((xA) => km49([s.mA, s.mB], [xA, xA]) - km49([s.mA, s.mB], [0, s.L]), -100, 100); return xA; }
+  return kok49((m) => km49([m, s.M], [s.L - s.x, -s.x]), 0.001, 1e4); // köpek suya göre L − x, sal −x; kütle merkezi 0'da kalmalı
+};
+// fiz11-momentum-kutle-merkezi-yurume-orta]]
+
+// [[fiz11-momentum-kutle-degisimi-orta
+// kütle değişimi: parçaların önceki ve sonraki yatay momentumlarını ayrı ayrı yazıp bilinmeyen hızı kökle bulur
+S["fiz11-momentum-kutle-degisimi-orta"] = (s) => {
+  const k = s.kurgu, p = (ms, vs) => ms.reduce((t, m, i) => t + m * vs[i], 0);
+  if (k === 1) return kok49((x) => p([s.M + s.m], [x]) - p([s.M, s.m], [s.v, 0]), -100, 100);
+  if (k === 2) return kok49((x) => p([s.M, s.m], [x, 0]) - p([s.M + s.m], [s.v]), -100, 100);
+  if (k === 3) return kok49((x) => p([s.M - s.m, s.m], [x, s.v]) - p([s.M], [s.v]), -100, 100);
+  if (k === 4) return kok49((x) => p([s.M - s.m, s.m], [x, s.u]) - p([s.M], [s.v]), -100, 100);
+  return kok49((x) => p([s.M + s.m], [x]) - p([s.M, s.m], [s.v1, s.v2]), -100, 100);
+};
+// fiz11-momentum-kutle-degisimi-orta]]
+
+
+// [[fiz11-tork-asili-mobil-orta
+// asılı mobil: her çubuk için ip noktasına göre tork dengesi; bilinmeyen kök bulma ile çözülür, alttan üste toplam kütle taşınır
+const tork49 = (yukler, xp) => yukler.reduce((t, [m, x]) => t + m * (x - xp), 0); // [kütle, konum] listesi, ip noktasına göre net tork
+S["fiz11-tork-asili-mobil-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const alt = kok49((mt) => tork49([[s.mA, 0], [mt, s.a1 + s.b1]], s.a1), 0, 1e4); return alt - s.mB; } // alt düzeneğin toplamından alt sol kütle çıkar
+  if (k === 2) return kok49((x) => tork49([[s.m1, 0], [s.M, s.L / 2], [s.m2, s.L]], x), 0, s.L);
+  if (k === 3) return kok49((x) => tork49([[s.mA, 0], [s.mB + s.mC, s.L1]], x), 0, s.L1);
+  if (k === 4) { const x0 = kok49((x) => tork49([[s.m1, 0], [s.m2, s.L]], x), 0, s.L), x1 = kok49((x) => tork49([[s.m1, 0], [s.m2 + s.dm, s.L]], x), 0, s.L); return x1 - x0; }
+  const m3 = kok49((m) => tork49([[m, 0], [s.q, s.a3 + s.b3]], s.a3), 0, 1e4), m2 = kok49((m) => tork49([[m, 0], [m3 + s.q, s.a2 + s.b2]], s.a2), 0, 1e4);
+  const m1 = kok49((m) => tork49([[m, 0], [m2 + m3 + s.q, s.a1 + s.b1]], s.a1), 0, 1e4); return m1 + m2 + m3 + s.q;
+};
+// fiz11-tork-asili-mobil-orta]]
+
+
+
+module.exports = S;

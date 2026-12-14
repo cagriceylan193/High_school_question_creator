@@ -490,7 +490,7 @@
         { // k3 ambulans sabit hızlı kamyona nerede yetişir
           vars: { v: { values: [10, 12, 15, 20] }, a: { values: [2, 2.5, 4, 5] }, ...ortak }, where: wh,
           answer: "x", decimals: 0, unit: "m",
-          distractors: ["v * t / 2", "a * t * t", "v * v / a", "v * t * 2"],
+          distractors: ["v * t / 2", "a * t * t", "v * v / (2 * a)", "3 * v * t / 2", "v * t / 3"],
           figure: (v, f) => yetis(f, { e1: FC(f, "kamyon", "lorry", "Lkw"), e2: FC(f, "ambulans", "ambulance", "Krankenwagen"), v: "v = " + f.$("v") + " m/s", a: "a = " + f.$("a") + " m/s²", x: "x = ?" }),
           text: X((w) => w("Işık yeşile dönünce aynı çizgiden iki araç aynı anda harekete geçiyor: ambulans durgun halden {a} m/s² sabit ivmeyle kalkıyor, yanındaki kamyon ise hemen {v} m/s sabit hızla gidiyor. Ambulans kamyona çizgiden kaç m ilerde yetişir?",
             "When the light turns green two vehicles start from the same line at the same instant: an ambulance from rest with a constant acceleration of {a} m/s² and a lorry beside it that immediately moves at a constant {v} m/s. How far from the line does the ambulance catch the lorry, in m?",
@@ -560,7 +560,7 @@
           ]),
         },
         { // k2 otoyol: hastane kapısındaki ambulans, kamyon önde; yakalama anındaki hız (süre, sonra v = a t)
-          vars: { a: { values: [2, 3, 4] }, v: { values: [15, 20, 25] }, t: { values: [10, 12, 15, 20] }, ...ortak }, where: ["d > 0", "d == round(d)", "d <= 300", "a * t <= 40"],
+          vars: { a: { values: [2, 3, 4] }, v: { values: [10, 12, 15, 20, 25] }, t: { values: [8, 10, 12, 15, 20] }, ...ortak }, where: ["d > 0", "d == round(d)", "d <= 300", "a * t <= 40", "d / t >= 3"],
           answer: "a * t", decimals: 0, unit: "m/s",
           distractors: ["v", "a * t / 2", "v + a * t", "d / t"],
           figure: fgr(["ambulans", "ambulance", "Krankenwagen"], ["kamyon", "lorry", "Lkw"], undefined, "bus"),
