@@ -1257,6 +1257,11 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- questions/fizik-dalga-aile47.js (iskelet) ---
+  "yazili-dalga-derin-sig-gecis": 10,  // FİZ.10.4.5 su dalgalarında kırılma (derin/sığ), frekans korunur
+  "yazili-dalga-atma-yansima-iletim": 10,  // FİZ.10.4.4 atmanın sürati ortama bağlı; yansıma ve iletim
+  // --- questions/fizik-manyetizma-aile47.js (iskelet) ---
+  "yazili-manyetizma-pusula-sapma": 11,  // FİZ.11.2.5 akımın manyetik alanı, pusula sapması (sınıf alanı 10)
   // --- questions/fizik-kaldirma-aile102.js (iskelet) ---
   "fiz10-kaldirma-kesilen-blok-orta": 9,  // FİZ.9.3.6 yüzen cisimde batan oran
   "fiz10-kaldirma-havada-tartim-zor": 9,  // FİZ.9.3.5 kaldırma kuvveti (havada tartım)
@@ -1311,6 +1316,18 @@ QB.curriculum({
   "yazili-elektrostatik-yuzey-yuk-yogunlugu-karsilastirma": 0,  // elektriklenme Maarif programında yok (TYT)
   "yazili-elektrostatik-ici-bos-kure-iki-islem": 0,  // elektriklenme Maarif programında yok (TYT)
   "yazili-elektrostatik-anahtarli-ardisik-paylasim": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-manyetizma-devre-akim-alan": 11,  // FİZ.11.2.5–11.2.8 devreden akım (Ohm), akımın manyetik alanı / kuvveti (sınıf alanı 10)
+  // --- questions/fizik-optik-aile47.js (iskelet) ---
+  "yazili-optik-mercek-goruntu-konum-boy": 11,  // FİZ.11.3.10 merceklerde görüntünün yeri ve boyu (sınıf alanı 10)
+  "yazili-optik-aydinlanma-isik-siddeti": 11,  // FİZ.11.3.1 ışık şiddeti, ışık akısı, aydınlanma (sınıf alanı 10)
+  // --- questions/fizik-elektrikalan-aile47.js (iskelet) ---
+  "yazili-elektrikalan-sifir-alan-noktasi": 11,  // FİZ.11.2.2 elektrik alanın matematiksel modeli, bileşke alanın sıfır olduğu nokta
+  "yazili-elektrikalan-levha-yuklu-cisim-denge": 11,  // FİZ.11.2.2
+  "yazili-manyetizma-indukleme-aki": 11,  // FİZ.11.2.11
+  "yazili-manyetizma-kayan-cubuk": 11,  // FİZ.11.2.11
+  // --- questions/fizik-vektor-aile47.js (iskelet) ---
+  "yazili-vektor-hiz-degisimi-ivme": 9,  // FİZ.9.2.4 vektörlerin toplanması (hız farkı)
+  "yazili-vektor-cok-adimli-yer-degistirme": 9,  // FİZ.9.2.4 vektörlerin toplanması (yer değiştirme)
   // --- aile45 ---
   // --- questions/fizik-vektor-aile45.js ---
   "fiz11-vektor-bileske-aralik-orta": 9,  // FİZ.9.2.4 bileşke vektörün alabileceği değerler (aile-45)

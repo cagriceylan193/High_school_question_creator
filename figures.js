@@ -401,6 +401,7 @@
 
 
   // İnce mercek şekli: o = {f (işaretli), u, ho, nesne, goruntu, perde, dim: {u,v}, u2 (ikinci konum, yalnız cisim+görüntü), unit}
+  //   o.bos: yalnız cisim + mercek (+ odaklar); o.fYok (bos ile): odak noktaları çizilmez (odak uzaklığı sorulan kurgu)
   function mercekSekli(o) {
     const f = this;
     const s = f.svg(340, 250), Ay = 118, F = o.f, u = o.u, v = 1 / (1 / F - 1 / u), real = v > 0, conv = F > 0;
@@ -416,7 +417,7 @@
     s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(Math.min(Math.max(xo, 56), 290), Ay + 30, o.nesne, { size: 11, cls: "mut", halo: true }));
     if (o.bos) {
       if (o.fEt) s.add(f.text(12, 16, o.fEt, { a: "start", cls: "mut" }));
-      for (const sx of [-1, 1]) s.add(f.circle(Vx + sx * Math.abs(F) * k, Ay, 2.5, "dot"), f.text(Vx + sx * Math.abs(F) * k, Ay + 14, sx < 0 ? "F" : "F′", { cls: "b", halo: true }));
+      if (!o.fYok) for (const sx of [-1, 1]) s.add(f.circle(Vx + sx * Math.abs(F) * k, Ay, 2.5, "dot"), f.text(Vx + sx * Math.abs(F) * k, Ay + 14, sx < 0 ? "F" : "F′", { cls: "b", halo: true }));
       s.add(f.dimH(xo, Vx, 186, o.du || ("d₀ = " + u + " cm"), true));
       return s;
     }
