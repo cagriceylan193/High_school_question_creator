@@ -466,9 +466,9 @@
           "A stone thrown horizontally from the edge of a rock {h} m above the sea lands in the water {x} m from the foot of the rock. At what speed was it thrown, in m/s? (Air resistance negligible, g = 10 m/s²)",
           "Ein Stein wird vom Rand eines {h} m über dem Meer liegenden Felsens waagerecht geworfen und trifft {x} m vom Fuß des Felsens auf das Wasser. Mit welcher Geschwindigkeit in m/s wurde er geworfen? (Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
         figure: (v, f) => {
-          const s = f.svg(320, 150);
-          s.add(f.path("M 10 30 L 90 30 L 96 130", "ln"), f.su(96, 310, 130), f.insan(70, 30, ""), f.path("M 92 26 Q 190 30 250 128", "dash"));
-          s.add(f.dimV(110, 30, 130, f.$("h") + " m", false), f.dimH(96, 250, 144, f.$("x") + " m", false));
+          const s = f.svg(320, 176);
+          s.add(f.path("M 10 50 L 90 50 L 96 150", "ln"), f.su(96, 310, 150), f.insan(70, 50, ""), f.path("M 92 46 Q 190 50 250 148", "dash"));
+          s.add(f.dimV(110, 50, 150, f.$("h") + " m", false), f.dimH(96, 250, 158, f.$("x") + " m", true));
           return s;
         },
         steps: {
@@ -507,9 +507,9 @@
           "A diver leaves the end of a diving platform {h} m above the water horizontally at {v0} m/s. What is the magnitude of the diver's velocity on entering the water, in m/s? (Treat the diver as a point; air resistance negligible, g = 10 m/s²)",
           "Ein Turmspringer verlässt das Ende einer {h} m über dem Wasser liegenden Plattform waagerecht mit {v0} m/s. Wie groß ist der Betrag seiner Geschwindigkeit beim Eintauchen in m/s? (Als Massenpunkt betrachten; Luftwiderstand vernachlässigbar, g = 10 m/s²)"),
         figure: (v, f) => {
-          const s = f.svg(300, 160);
-          s.add(f.rect(10, 30, 30, 110, "thin"), f.line(40, 30, 100, 30, "ln thick"), f.kosucu(92, 28, ""), f.su(40, 290, 140));
-          s.add(f.path("M 100 24 Q 170 28 210 138", "dash"), f.arrow(104, 14, 134, 14, "acc"), f.text(150, 18, f.$("v0") + " m/s", { cls: "mut", size: 10, a: "start" }), f.dimV(250, 30, 140, f.$("h") + " m", false));
+          const s = f.svg(300, 176);
+          s.add(f.rect(10, 46, 30, 110, "thin"), f.line(40, 46, 100, 46, "ln thick"), f.kosucu(92, 44, ""), f.su(40, 290, 156));
+          s.add(f.path("M 100 40 Q 170 44 210 154", "dash"), f.arrow(104, 30, 134, 30, "acc"), f.text(150, 34, f.$("v0") + " m/s", { cls: "mut", size: 10, a: "start" }), f.dimV(250, 46, 156, f.$("h") + " m", false));
           return s;
         },
         steps: {

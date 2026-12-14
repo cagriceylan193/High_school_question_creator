@@ -31,8 +31,8 @@
   }
   // önce/sonra iki satır: o = {tur, r1, r2, d1, d2 (uzaklık etiketleri), a1, a2 ([etiket1, etiket2]), q: [işaret1, işaret2]}
   function onceSonra(f, o) {
-    const s = f.svg(340, 192), sc = 200 / Math.max(o.r1, o.r2);
-    [[64, o.r1, o.d1, o.a1, FC(f, "önce", "before", "vorher")], [150, o.r2, o.d2, o.a2, FC(f, "sonra", "after", "nachher")]].forEach(([y, r, d, a, ad]) => {
+    const s = f.svg(340, 202), sc = 200 / Math.max(o.r1, o.r2);
+    [[72, o.r1, o.d1, o.a1, FC(f, "önce", "before", "vorher")], [158, o.r2, o.d2, o.a2, FC(f, "sonra", "after", "nachher")]].forEach(([y, r, d, a, ad]) => {
       const px = r * sc;
       s.add(yukCift(f, o.tur, y, px, ...(y < 100 ? o.q : o.qs || o.q), a[0], a[1]), f.dimH(200 - px / 2, 200 + px / 2, y - 46, d, false, true), f.text(8, y, ad, { a: "start", cls: "mut" }), (y < 100 ? o.k1 : o.k2) ? f.text(332, y + (y < 100 ? 22 : 26), y < 100 ? o.k1 : o.k2, { a: "end", halo: true, size: 12 }) : "");
     });
@@ -1146,7 +1146,7 @@
           where: "q1 != q2 and " + tamD("F1 * q2 / q1", 1) + " and F1 * q2 / q1 <= 200",
           answer: "F1 * q2 / q1", decimals: 1, unit: "μN",
           distractors: ["F1 * q1 / q2", "F1 + q2 - q1", "F1 * q2", "F1 / (q1 * q2)"],
-          figure: (v, f) => { const s = f.svg(340, 190); s.add(f.graph({ x: 56, y: 22, w: 220, h: 130, xmax: v.q1 * 1.8, ymax: v.F1 * 1.8, xticks: [v.q1], yticks: [v.F1], pts: [[0, 0], [v.q1 * 1.6, v.F1 * 1.6]], fx: (t) => String(t).replace(".", ","), fy: (t) => String(t).replace(".", ","), xLabel: "q (nC)", yLabel: "F (μN)" })); return s; },
+          figure: (v, f) => { const s = f.svg(340, 190); s.add(f.graph({ x: 56, y: 32, w: 220, h: 120, xmax: v.q1 * 1.8, ymax: v.F1 * 1.8, xticks: [v.q1], yticks: [v.F1], pts: [[0, 0], [v.q1 * 1.6, v.F1 * 1.6]], fx: (t) => String(t).replace(".", ","), fy: (t) => String(t).replace(".", ","), xLabel: "q (nC)", yLabel: "F (μN)" })); return s; },
           text: X((w) => w("Bir elektrik alanın P noktasına konulan farklı pozitif deneme yüklerine etki eden kuvvet, yükle birlikte şekildeki grafikteki gibi değişiyor. Grafikten, {q1} nC'luk yüke {F1} μN'luk kuvvet etki ettiği okunmaktadır. Aynı noktaya {q2} nC'luk pozitif bir yük konulursa ona etki eden kuvvet kaç μN olur?",
             "The force on different positive test charges placed at a point P in an electric field varies with the charge as in the graph. The graph shows that a charge of {q1} nC experiences a force of {F1} μN. If a positive charge of {q2} nC is placed at the same point, what force acts on it, in μN?",
             "Die Kraft auf verschiedene in einen Punkt P eines elektrischen Feldes gebrachte positive Probeladungen ändert sich mit der Ladung wie im Diagramm. Aus dem Diagramm geht hervor, dass auf eine Ladung von {q1} nC eine Kraft von {F1} μN wirkt. Welche Kraft wirkt auf eine positive Ladung von {q2} nC am selben Punkt, in μN?")),

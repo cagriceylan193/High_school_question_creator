@@ -57,7 +57,7 @@
             const s = f.svg(340, 160), r = (v.th * Math.PI) / 180, cx = 170, cy = 86, len = 80;
             s.add(f.rect(24, 24, 292, 124, "ghost"));
             [44, 72, 100, 128].forEach((y) => s.add(f.arrow(40, y, 100, y, "ln")));
-            s.add(f.text(32, 8, "B = " + f.$("B") + " mT", { cls: "mut", halo: true, a: "start" }));
+            s.add(f.text(32, 14, "B = " + f.$("B") + " mT", { cls: "mut", halo: true, a: "start" }));
             s.add(f.akimTeli(cx - len * Math.cos(r), cy + len * Math.sin(r), cx + len * Math.cos(r), cy - len * Math.sin(r), { et: "" }), f.dashed(cx - 6, cy, cx + 110, cy));
             s.add(f.text(cx + 78, cy - 12, "θ = " + v.th + "°", { cls: "mut", halo: true, a: "start" }), f.text(240, 138, "I = " + f.$("I") + " A · L = " + f.$("L") + " cm", { cls: "mut", halo: true }));
             return s;

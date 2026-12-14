@@ -603,7 +603,7 @@
           distractors: ["sqrt(H / 5)", "2 * H / 10", "2 * sqrt(H / 10)", "H / 2"],
           figure: (v, f) => {
             const s = f.svg(340, 172);
-            s.add(f.atisYorungesi({ x0: 110, yb: 140, R: Math.min(220, pxR(4 * v.H)), aci: 45, olcuH: "H = " + f.$("H") + " m" }), f.rect(94, 134, 16, 6, "obj", 1), f.text(102, 152, FC(f, "fıskiye", "nozzle", "Düse"), { cls: "mut", halo: true }));
+            s.add(f.atisYorungesi({ x0: 110, yb: 140, R: Math.min(220, pxR(4 * v.H)), aci: 45, olcuH: "H = " + f.$("H") + " m" }), f.rect(94, 134, 16, 6, "obj", 1), f.text(102, 162, FC(f, "fıskiye", "nozzle", "Düse"), { cls: "mut", halo: true }));
             return s;
           },
           text: X((w) => w("Bir süs havuzundaki fıskiyeden eğik olarak fırlayan su tanecikleri, ağız seviyesinden en fazla {H} m yükseğe çıkıp ağız ile aynı seviyedeki havuz yüzeyine düşüyor. Bir su taneciği, ağızdan çıktıktan kaç saniye sonra havuza düşer? (Hava direnci önemsiz, g = 10 m/s²)",
@@ -662,7 +662,7 @@
       s.add(f.polyline(Array.from({ length: 41 }, (_, j) => [xi(N * j / 40), yi(N * j / 40)]), "dash"));
       if (o.ilk) s.add(f.text(rx + 10, (yi(0) + yi(1)) / 2, o.ilk, { a: "start", cls: "b", halo: true }));
       if (o.son) s.add(f.text(rx + 10, (yi(o.n - 1) + yi(o.n)) / 2, o.son, { a: "start", cls: "b", halo: true }));
-      if (o.dx) s.add(f.dimH(xi(0), xi(1), 8, "", false, true), f.text(xi(1) + 8, 8, o.dx, { a: "start", cls: "b", halo: true }));
+      if (o.dx) s.add(f.dimH(xi(0), xi(1), 14, "", false, true), f.text(xi(1) + 8, 14, o.dx, { a: "start", cls: "b", halo: true }));
       if (o.dron) s.add(...[0, 1, 2, 3, 4, 5].map((i) => f.dron(xi(i), y0 - 16, "")), ...[1, 2, 3, 4, 5].map((i) => f.dashed(xi(i), y0 - 12, xi(i), yi(i) - 5)));
       if (o.vurgu) s.add(f.line(xi(o.n - 1), yi(o.n - 1), xi(o.n), yi(o.n), "acc"), f.text((xi(o.n - 1) + xi(o.n)) / 2 - 8, (yi(o.n - 1) + yi(o.n)) / 2 + 14, "?", { cls: "b", halo: true }));
       return s;

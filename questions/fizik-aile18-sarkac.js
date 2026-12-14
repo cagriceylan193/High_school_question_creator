@@ -20,7 +20,7 @@
     const xd = rx - r - 16;
     s.add(f.dimV(xd, ry, by0, o.etH, true, true));
     s.add(f.dimV(o.px + Math.max(r, 10) + 4 + (o.gate ? 10 : 0), o.py, by0, o.etL, false, true));
-    if (o.etM) s.add(f.text(8, 10, o.etM, { a: "start", halo: true }));
+    if (o.etM) s.add(f.text(8, 14, o.etM, { a: "start", halo: true }));
     return s;
   };
   const gos = (hh, L) => Math.acos(Math.max(-1, Math.min(1, 1 - hh / L))) / R; // bırakma açısı (°)
