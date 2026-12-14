@@ -58,6 +58,219 @@
       s.add(f.text(306, yg + 26, "μ = " + f.n(v.mu), { cls: "mut", a: "end" }));
       return s;
     },
+    // Kurgular (yalnız v2): k1 = ana kalıp; k2 rampada yukarı itilen koliler (37°, sürtünmeli); k3 forkliftin düşey kaldırdığı
+    // üst üste sandıklar; k4 sürtünmesiz rayda dinamik arabaları; k5 karda kayarken önden yavaşlatılan kızaklar (N = F·m_arka/M).
+    scenarios: [
+      {},
+      { // k2: yükleme rampası, koliler yukarı itiliyor — a = F/M − g(sin37° + μ·cos37°), N = F·m_ön/M
+        vars: {
+          m1: { values: [2, 3, 4, 5, 6] }, m2: { values: [2, 3, 4, 5, 6] }, m3: { values: [2, 3, 4, 5, 6] },
+          mu: { values: [0.25, 0.5] },
+          F: { values: [120, 150, 180, 240] },
+          j: { values: [1, 2] },
+          M: "m1 + m2 + m3", mf: "if(j == 1, m2 + m3, m3)", mb: "M - mf",
+          a: "F / M - 6 - 8 * mu",
+          N: "F * mf / M",
+          d1: "F * mb / M",                    // alttaki kütleyle oran
+          d2: "mf * a",                        // ağırlık bileşeni ve sürtünme unutuldu
+          d3: "F / 3",                         // eşit paylaşım
+          d4: "mf * (a + 6)",                  // sürtünme unutuldu
+        },
+        where: ["a >= 1", "a <= 8", exact("N", 1), exact("a", 2), ...distinct(["N", "d1", "d2", "d3", "d4"], 1)],
+        text: T(
+          "Eğim açısı 37° olan bir yükleme rampasında kütleleri m<sub>1</sub> = {m1} kg, m<sub>2</sub> = {m2} kg ve m<sub>3</sub> = {m3} kg olan üç koli, rampa boyunca birbirine değecek biçimde art arda dizilmiştir. Bir işçi en alttaki 1. koliyi rampaya paralel {F} N'luk kuvvetle iterek kolileri birlikte yukarı doğru hızlandırıyor. Her koli ile rampa arasındaki kinetik sürtünme katsayısı {mu} olduğuna göre {if:j == 1|1. ve 2.|2. ve 3.} koliler arasındaki temas kuvveti kaç N'dur? (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8)",
+          "On a loading ramp inclined at 37°, three parcels with masses m<sub>1</sub> = {m1} kg, m<sub>2</sub> = {m2} kg and m<sub>3</sub> = {m3} kg are lined up along the ramp, touching each other. A worker pushes the lowest parcel 1 with a force of {F} N parallel to the ramp, so the parcels speed up together up the ramp. If the coefficient of kinetic friction between each parcel and the ramp is {mu}, what is the contact force between parcels {if:j == 1|1 and 2|2 and 3}, in N? (g = 10 m/s²; sin 37° = 0.6; cos 37° = 0.8)",
+          "Auf einer um 37° geneigten Laderampe liegen drei Pakete mit den Massen m<sub>1</sub> = {m1} kg, m<sub>2</sub> = {m2} kg und m<sub>3</sub> = {m3} kg hintereinander entlang der Rampe und berühren sich. Ein Arbeiter schiebt das unterste Paket 1 mit einer Kraft von {F} N parallel zur Rampe, sodass die Pakete gemeinsam rampenaufwärts beschleunigen. Die Gleitreibungszahl zwischen jedem Paket und der Rampe beträgt {mu}. Wie groß ist die Kontaktkraft zwischen den Paketen {if:j == 1|1 und 2|2 und 3} in N? (g = 10 m/s²; sin 37° = 0,6; cos 37° = 0,8)",
+        ),
+        steps: {
+          tr: [
+            "Tüm sistem (rampa boyunca): F − M·g·sin37° − μ·M·g·cos37° = M·a → a = {F} / {M} − 6 − {=8*mu} = {a} m/s².",
+            "Arayüzün üstündeki kütle {mf} kg; onu yalnız temas kuvveti iter: N − {mf} · 6 − {=8*mu} · {mf} = {mf} · a.",
+            "N = {mf} · ({a} + {=6+8*mu}) = {N:1} N (= F · {mf} / {M}; eğim ve sürtünme terimleri sadeleşir).",
+          ],
+          en: [
+            "Whole system (along the ramp): F − M·g·sin37° − μ·M·g·cos37° = M·a → a = {F} / {M} − 6 − {=8*mu} = {a} m/s².",
+            "The mass above the interface is {mf} kg; only the contact force pushes it: N − {mf} · 6 − {=8*mu} · {mf} = {mf} · a.",
+            "N = {mf} · ({a} + {=6+8*mu}) = {N:1} N (= F · {mf} / {M}; the slope and friction terms cancel).",
+          ],
+          de: [
+            "Gesamtsystem (entlang der Rampe): F − M·g·sin37° − μ·M·g·cos37° = M·a → a = {F} / {M} − 6 − {=8*mu} = {a} m/s².",
+            "Oberhalb der Kontaktfläche liegen {mf} kg; nur die Kontaktkraft schiebt sie: N − {mf} · 6 − {=8*mu} · {mf} = {mf} · a.",
+            "N = {mf} · ({a} + {=6+8*mu}) = {N:1} N (= F · {mf} / {M}; Hangabtrieb und Reibung kürzen sich).",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 196), o = { x: 64, yb: 172, L: 210, aci: 37, aciEt: "37°", zemin: true };
+          const A = (37 * Math.PI) / 180, ux = Math.cos(A), uy = -Math.sin(A), nx = -Math.sin(A), ny = -Math.cos(A);
+          s.add(f.egikDuzlem(o));
+          const w = (m) => 24 + 5 * m, h = (m) => 16 + 3 * m;
+          let d = 78;                                           // eğik yüzeyde dipten px
+          const P = (p, u, q) => [p[0] + u * ux + q * nx, p[1] + u * uy + q * ny];
+          const B = f.egikNokta(o, 0);
+          const a0 = P(B, 18, 12), a1 = P(B, d - 3, 12);
+          s.add(f.arrow(a0[0], a0[1], a1[0], a1[1], "acc", 8));
+          const t0 = P(B, 30, 32);
+          s.add(f.text(t0[0], t0[1], "F = " + f.n(v.F) + " N", { cls: "mut", halo: true, a: "end" }));
+          [["1", v.m1], ["2", v.m2], ["3", v.m3]].forEach(([n, m]) => {
+            const c = [P(B, d, 0), P(B, d + w(m), 0), P(B, d + w(m), h(m)), P(B, d, h(m))];
+            const mid = P(B, d + w(m) / 2, h(m) / 2), top = P(B, d + w(m) / 2, h(m) + 11);
+            s.add(f.poly(c), f.text(mid[0], mid[1], m + " kg"), f.text(top[0], top[1], n, { cls: "b" }));
+            d += w(m);
+          });
+          s.add(f.text(o.x + o.L - 8, o.yb - 12, "μ = " + f.n(v.mu), { cls: "mut", a: "end" }));
+          return s;
+        },
+      },
+      { // k3: forklift üst üste üç sandığı düşey kaldırıyor — a = F/M − g, N = F·m_üst/M
+        vars: {
+          m1: { values: [10, 15, 20, 25, 30] }, m2: { values: [10, 15, 20, 25, 30] }, m3: { values: [10, 15, 20, 25, 30] },
+          F: { values: [900, 1000, 1200, 1500, 1800] },
+          j: { values: [1, 2] },
+          M: "m1 + m2 + m3", mf: "if(j == 1, m2 + m3, m3)", mb: "M - mf",
+          a: "F / M - 10",
+          N: "F * mf / M",
+          d1: "F * mb / M",                    // alttaki kütleyle oran
+          d2: "mf * a",                        // ağırlık unutuldu
+          d3: "mf * 10",                       // yalnız üstteki ağırlık (ivme unutuldu)
+          d4: "F / 3",                         // eşit paylaşım
+        },
+        where: ["a >= 0.5", "a <= 5", exact("N", 1), exact("a", 2), ...distinct(["N", "d1", "d2", "d3", "d4"], 1)],
+        text: T(
+          "Bir forklift, üst üste konmuş üç sandığı çatalıyla en alttakinin altından tutarak kaldırıyor. Alttan üste doğru sandıkların kütleleri m<sub>1</sub> = {m1} kg, m<sub>2</sub> = {m2} kg ve m<sub>3</sub> = {m3} kg'dır. Çatal en alttaki 1. sandığa düşey yukarı {F} N'luk kuvvet uyguladığında sandıklar birlikte yukarı doğru hızlanıyor. Buna göre {if:j == 1|1. ve 2.|2. ve 3.} sandıklar arasındaki temas kuvveti kaç N'dur? (g = 10 m/s²)",
+          "A forklift lifts three crates stacked on top of each other, holding them with its fork under the lowest one. From bottom to top the masses of the crates are m<sub>1</sub> = {m1} kg, m<sub>2</sub> = {m2} kg and m<sub>3</sub> = {m3} kg. When the fork exerts a vertical upward force of {F} N on the lowest crate 1, the crates speed up upwards together. What is the contact force between crates {if:j == 1|1 and 2|2 and 3}, in N? (g = 10 m/s²)",
+          "Ein Gabelstapler hebt drei übereinander gestapelte Kisten an, indem er sie mit der Gabel unter der untersten hält. Von unten nach oben haben die Kisten die Massen m<sub>1</sub> = {m1} kg, m<sub>2</sub> = {m2} kg und m<sub>3</sub> = {m3} kg. Übt die Gabel auf die unterste Kiste 1 eine senkrecht nach oben gerichtete Kraft von {F} N aus, beschleunigen die Kisten gemeinsam nach oben. Wie groß ist die Kontaktkraft zwischen den Kisten {if:j == 1|1 und 2|2 und 3} in N? (g = 10 m/s²)",
+        ),
+        steps: {
+          tr: [
+            "Tüm sistem (düşey): F − M·g = M·a → a = {F} / {M} − 10 = {a} m/s².",
+            "Arayüzün üstündeki kütle {mf} kg; onu yalnız temas kuvveti taşır: N − {mf} · 10 = {mf} · a.",
+            "N = {mf} · ({a} + 10) = {N:1} N (= F · {mf} / {M}).",
+          ],
+          en: [
+            "Whole system (vertical): F − M·g = M·a → a = {F} / {M} − 10 = {a} m/s².",
+            "The mass above the interface is {mf} kg; only the contact force holds it up: N − {mf} · 10 = {mf} · a.",
+            "N = {mf} · ({a} + 10) = {N:1} N (= F · {mf} / {M}).",
+          ],
+          de: [
+            "Gesamtsystem (senkrecht): F − M·g = M·a → a = {F} / {M} − 10 = {a} m/s².",
+            "Oberhalb der Kontaktfläche liegen {mf} kg; nur die Kontaktkraft trägt sie: N − {mf} · 10 = {mf} · a.",
+            "N = {mf} · ({a} + 10) = {N:1} N (= F · {mf} / {M}).",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 230), yg = 214, yf = 176, xm = 96, cx = 168;
+          const w = (m) => 56 + 1.2 * m, h = (m) => 20 + 0.8 * m;
+          s.add(f.ground(10, 310, yg), f.line(xm, yg, xm, 24, "ln thick"), f.line(xm, yf, cx + 60, yf, "ln thick"));
+          s.add(f.arrow(cx, yg - 2, cx, yf + 3, "acc", 8), f.text(cx + 10, (yg + yf) / 2, "F = " + f.n(v.F) + " N", { cls: "mut", halo: true, a: "start" }));
+          let y = yf;
+          [["1", v.m1], ["2", v.m2], ["3", v.m3]].forEach(([n, m]) => {
+            y -= h(m);
+            s.add(f.box(cx - w(m) / 2, y, w(m), h(m), m + " kg"), f.text(cx + w(m) / 2 + 12, y + h(m) / 2, n, { cls: "b" }));
+          });
+          return s;
+        },
+      },
+      { // k4: sürtünmesiz rayda üç dinamik arabası — a = F/M, N = F·m_ön/M
+        vars: {
+          m1: { values: [0.5, 1, 1.5, 2] }, m2: { values: [0.5, 1, 1.5, 2] }, m3: { values: [0.5, 1, 1.5, 2] },
+          F: { values: [3, 4.5, 6, 9] },
+          j: { values: [1, 2] },
+          M: "m1 + m2 + m3", mf: "if(j == 1, m2 + m3, m3)", mb: "M - mf", mo: "if(j == 1, m3, m2 + m3)",
+          a: "F / M",
+          N: "F * mf / M",
+          d1: "F * mb / M",                    // arkadaki kütleyle oran
+          d2: "F",                             // kuvvetin tamamı iletilir sanıldı
+          d3: "F / 3",                         // eşit paylaşım
+          d4: "F * mo / M",                    // diğer arayüz
+        },
+        where: ["a >= 0.5", exact("N", 1), exact("a", 2), ...distinct(["N", "d1", "d2", "d3", "d4"], 1)],
+        text: T(
+          "Sürtünmesi önemsiz yatay bir rayda kütleleri m<sub>1</sub> = {m1} kg, m<sub>2</sub> = {m2} kg ve m<sub>3</sub> = {m3} kg olan üç dinamik arabası birbirine değecek biçimde durmaktadır. Bir öğrenci 1. arabayı yatay {F} N'luk kuvvetle iterek arabaları birlikte hızlandırıyor. Buna göre {if:j == 1|1. ve 2.|2. ve 3.} arabalar arasındaki temas kuvveti kaç N'dur?",
+          "Three dynamics carts with masses m<sub>1</sub> = {m1} kg, m<sub>2</sub> = {m2} kg and m<sub>3</sub> = {m3} kg stand touching each other on a horizontal track with negligible friction. A student pushes cart 1 with a horizontal force of {F} N, so the carts speed up together. What is the contact force between carts {if:j == 1|1 and 2|2 and 3}, in N?",
+          "Auf einer waagerechten Schiene mit vernachlässigbarer Reibung stehen drei Fahrbahnwagen mit den Massen m<sub>1</sub> = {m1} kg, m<sub>2</sub> = {m2} kg und m<sub>3</sub> = {m3} kg und berühren sich. Eine Schülerin schiebt Wagen 1 mit einer waagerechten Kraft von {F} N, sodass die Wagen gemeinsam beschleunigen. Wie groß ist die Kontaktkraft zwischen den Wagen {if:j == 1|1 und 2|2 und 3} in N?",
+        ),
+        steps: {
+          tr: [
+            "Sürtünme yok; tüm sistem: F = M·a → a = {F} / {M} = {a} m/s².",
+            "Arayüzün önündeki kütle {mf} kg; onu yalnız temas kuvveti iter: N = {mf} · a.",
+            "N = {mf} · {a} = {N:1} N (= F · {mf} / {M}).",
+          ],
+          en: [
+            "No friction; whole system: F = M·a → a = {F} / {M} = {a} m/s².",
+            "The mass in front of the interface is {mf} kg; only the contact force pushes it: N = {mf} · a.",
+            "N = {mf} · {a} = {N:1} N (= F · {mf} / {M}).",
+          ],
+          de: [
+            "Keine Reibung; Gesamtsystem: F = M·a → a = {F} / {M} = {a} m/s².",
+            "Vor der Kontaktfläche liegen {mf} kg; nur die Kontaktkraft schiebt sie: N = {mf} · a.",
+            "N = {mf} · {a} = {N:1} N (= F · {mf} / {M}).",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 128), yg = 100, hc = 38, w = (m) => 52 + 10 * m;
+          let x = 76;
+          s.add(f.line(10, yg, 330, yg, "ln thick"), f.arrow(20, yg - 23, x - 2, yg - 23, "acc", 8), f.text(20, yg - 42, "F = " + f.n(v.F) + " N", { cls: "mut", a: "start" }));
+          [["1", v.m1], ["2", v.m2], ["3", v.m3]].forEach(([n, m]) => {
+            s.add(f.nesne("cart", x, yg - hc, w(m), hc, f.n(m) + " kg"), f.text(x + w(m) / 2, yg - hc - 12, n, { cls: "b" }));
+            x += w(m);
+          });
+          return s;
+        },
+      },
+      { // k5: karda kayan üç kızak, öndeki önden yavaşlatılıyor — a = F/M + μg (yavaşlama), N = F·m_arka/M
+        vars: {
+          m1: { values: [4, 5, 6, 8, 10] }, m2: { values: [4, 5, 6, 8, 10] }, m3: { values: [4, 5, 6, 8, 10] },
+          mu: { values: [0.05, 0.1] },
+          F: { values: [24, 30, 36, 48, 60] },
+          j: { values: [1, 2] },
+          M: "m1 + m2 + m3", mb: "if(j == 1, m1, m1 + m2)", mf: "M - mb",
+          a: "F / M + mu * 10",
+          N: "F * mb / M",
+          d1: "F * mf / M",                    // itilen sistemdeki gibi öndeki kütleyle oran
+          d2: "mb * a",                        // arkadakilerin sürtünmesi unutuldu
+          d3: "F / 3",                         // eşit paylaşım
+          d4: "mb * (a + mu * 10)",            // sürtünme yanlış yönde
+        },
+        where: ["a <= 6", exact("N", 1), exact("a", 2), ...distinct(["N", "d1", "d2", "d3", "d4"], 1)],
+        text: T(
+          "Karla kaplı yatay bir zeminde, arkadan öne doğru 1, 2 ve 3 numaralı üç yük kızağı birbirine değerek sağa doğru birlikte kaymaktadır; kızakların kütleleri m<sub>1</sub> = {m1} kg, m<sub>2</sub> = {m2} kg ve m<sub>3</sub> = {m3} kg'dır. Öndeki 3. kızağa, karşısında duran bir kişi hareket yönüne zıt yatay {F} N'luk kuvvet uygulayarak kızakları birlikte yavaşlatıyor. Her kızak ile kar arasındaki kinetik sürtünme katsayısı {mu} olduğuna göre {if:j == 1|1. ve 2.|2. ve 3.} kızaklar arasındaki temas kuvveti kaç N'dur? (g = 10 m/s²)",
+          "On a horizontal snow-covered ground, three cargo sleds numbered 1, 2 and 3 from back to front slide together to the right, touching each other; their masses are m<sub>1</sub> = {m1} kg, m<sub>2</sub> = {m2} kg and m<sub>3</sub> = {m3} kg. A person standing in front exerts a horizontal force of {F} N opposite to the motion on the front sled 3, so the sleds slow down together. If the coefficient of kinetic friction between each sled and the snow is {mu}, what is the contact force between sleds {if:j == 1|1 and 2|2 and 3}, in N? (g = 10 m/s²)",
+          "Auf einem waagerechten, schneebedeckten Boden gleiten drei Lastschlitten, von hinten nach vorn mit 1, 2 und 3 nummeriert, einander berührend gemeinsam nach rechts; ihre Massen sind m<sub>1</sub> = {m1} kg, m<sub>2</sub> = {m2} kg und m<sub>3</sub> = {m3} kg. Eine vorn stehende Person übt auf den vorderen Schlitten 3 eine waagerechte Kraft von {F} N entgegen der Bewegung aus, sodass die Schlitten gemeinsam langsamer werden. Die Gleitreibungszahl zwischen jedem Schlitten und dem Schnee beträgt {mu}. Wie groß ist die Kontaktkraft zwischen den Schlitten {if:j == 1|1 und 2|2 und 3} in N? (g = 10 m/s²)",
+        ),
+        steps: {
+          tr: [
+            "Tüm sistem yavaşlıyor: F + μ·M·g = M·a → a = {F} / {M} + {=mu*10} = {a} m/s² (yavaşlama).",
+            "Arayüzün arkasındaki kütle {mb} kg; onu temas kuvveti (geriye) ve kendi sürtünmesi yavaşlatır: N + μ · {mb} · 10 = {mb} · a.",
+            "N = {mb} · ({a} − {=mu*10}) = {N:1} N (= F · {mb} / {M}; bu kez arkadaki kütleyle orantılı).",
+          ],
+          en: [
+            "The whole system slows down: F + μ·M·g = M·a → a = {F} / {M} + {=mu*10} = {a} m/s² (deceleration).",
+            "The mass behind the interface is {mb} kg; the contact force (backwards) and its own friction slow it down: N + μ · {mb} · 10 = {mb} · a.",
+            "N = {mb} · ({a} − {=mu*10}) = {N:1} N (= F · {mb} / {M}; this time proportional to the mass behind).",
+          ],
+          de: [
+            "Das Gesamtsystem wird langsamer: F + μ·M·g = M·a → a = {F} / {M} + {=mu*10} = {a} m/s² (Verzögerung).",
+            "Hinter der Kontaktfläche liegen {mb} kg; Kontaktkraft (nach hinten) und eigene Reibung bremsen sie: N + μ · {mb} · 10 = {mb} · a.",
+            "N = {mb} · ({a} − {=mu*10}) = {N:1} N (= F · {mb} / {M}; diesmal proportional zur hinteren Masse).",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 150), yg = 108, w = (m) => 36 + 3 * m, h = (m) => 30 + m;
+          let x = 34;
+          s.add(f.zemin("kar", 10, 330, yg));
+          const top = yg - h(Math.max(v.m1, v.m2, v.m3));
+          s.add(f.arrow(110, top - 30, 180, top - 30, "ln", 8), f.text(188, top - 30, "υ", { cls: "mut", a: "start" }));
+          [["1", v.m1], ["2", v.m2], ["3", v.m3]].forEach(([n, m]) => {
+            s.add(f.nesne("sled", x, yg - h(m), w(m), h(m), m + " kg"), f.text(x + w(m) / 2, yg - h(m) - 10, n, { cls: "b" }));
+            x += w(m);
+          });
+          const ym = yg - 10 - 12;
+          s.add(f.arrow(328, ym, x + 10, ym, "acc", 8), f.text(328, ym - 18, "F = " + f.n(v.F) + " N", { cls: "mut", a: "end" }));
+          s.add(f.text(330, yg + 30, "μ = " + f.n(v.mu), { cls: "mut", a: "end" }));
+          return s;
+        },
+      },
+    ],
   });
 
   // ---------- 2) Eğik düzlemde kayan blok: ivme, sürtünme, tepki kuvveti ----------

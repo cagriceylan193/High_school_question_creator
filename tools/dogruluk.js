@@ -4756,6 +4756,24 @@ const SOLVERS = {
   },
   // --- 4. tur AYT (questions/fizik-mekanik-ayt.js) ---
   "fiz11-newton-uc-blok-temas-kuvveti": (s) => {
+    const k = s.kurgu || 1;
+    if (k === 5) {
+      // karda kayan kızaklar, öndeki (3) F ile yavaşlatılıyor; yavaşlama a (geriye): 1: N12 + μm1g = m1a ; 2: N23 + μm2g − N12 = m2a ; 3: F + μm3g − N23 = m3a
+      const g = 10, res = (a) => { const N12 = s.m1 * a - s.mu * s.m1 * g, N23 = N12 + s.m2 * a - s.mu * s.m2 * g; return s.F + s.mu * s.m3 * g - N23 - s.m3 * a; };
+      let lo = -100, hi = 100;
+      for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (res(m) > 0) lo = m; else hi = m; }
+      const a = (lo + hi) / 2, N12 = s.m1 * a - s.mu * s.m1 * g, N23 = N12 + s.m2 * a - s.mu * s.m2 * g;
+      return s.j === 1 ? N12 : N23;
+    }
+    if (k > 1) {
+      // her bloğa kütle başına direnç r: k2 rampa g·sin37 + μ·g·cos37 ; k3 düşey g ; k4 sürtünmesiz 0. F 1. bloğa.
+      const r = k === 2 ? 10 * 0.6 + s.mu * 10 * 0.8 : k === 3 ? 10 : 0, ms = [s.m1, s.m2, s.m3];
+      const res = (a) => { const N23 = ms[2] * (a + r), N12 = N23 + ms[1] * (a + r); return s.F - N12 - ms[0] * r - ms[0] * a; };
+      let lo = -100, hi = 100;
+      for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (res(m) > 0) lo = m; else hi = m; }
+      const a = (lo + hi) / 2, N23 = ms[2] * (a + r), N12 = N23 + ms[1] * (a + r);
+      return s.j === 1 ? N12 : N23;
+    }
     // ayrı serbest cisim: 1: F − N12 − μm1g = m1a ; 2: N12 − N23 − μm2g = m2a ; 3: N23 − μm3g = m3a (doğrusal sistem, Cramer yok: geriye yerine koyma)
     const g = 10, ms = [s.m1, s.m2, s.m3];
     // a'yı ikiye bölme ile bul: N23(a) = m3(a + μg), N12 = N23 + m2(a + μg), F − N12 − μm1g − m1a = 0
