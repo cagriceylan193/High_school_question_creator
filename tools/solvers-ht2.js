@@ -12,4 +12,73 @@ S["yazili-bilim-duyarlik-okuma-bagil-hata"] = { parts: {
   2: (s) => (DAB[s.kurgu][1] / 2) / XB[s.kurgu][s.p - 1] * 100,
 } };
 
+// ---- 9 hareket: konum-zaman grafiği (hareket, bekleme, hareket) ----
+// kurgu → {x0, s1, s3, v1, t1, tw, v3, t3d} (p. değerler sırasıyla)
+const XT = {
+  1: { x0: [0, 0, 0, 0, 0], s1: 1, s3: 1, v1: [4, 5, 6, 5, 4], t1: [40, 60, 50, 80, 60], tw: [20, 30, 40, 20, 40], v3: [3, 2, 4, 3, 5], t3d: [40, 60, 40, 60, 40] },
+  2: { x0: [0, 0, 0, 0, 0], s1: 1, s3: -1, v1: [1.5, 2, 1.5, 2, 1.5], t1: [40, 50, 60, 40, 50], tw: [20, 30, 20, 30, 20], v3: [1, 1.5, 1, 1, 1.5], t3d: [20, 20, 30, 40, 30] },
+  3: { x0: [100, 120, 150, 120, 100], s1: -1, s3: -1, v1: [2, 2, 3, 2, 2], t1: [20, 30, 20, 20, 25], tw: [10, 20, 10, 20, 10], v3: [1, 2, 2, 1, 2], t3d: [20, 20, 30, 40, 20] },
+  4: { x0: [10, 20, 30, 10, 20], s1: 1, s3: 1, v1: [60, 40, 80, 40, 60], t1: [0.5, 1, 0.5, 1.5, 1], tw: [0.25, 0.5, 0.5, 0.5, 0.25], v3: [80, 60, 60, 80, 40], t3d: [0.5, 1, 0.5, 1, 1.5] },
+  5: { x0: [80, 100, 120, 90, 100], s1: -1, s3: 1, v1: [2, 2, 3, 2, 1.5], t1: [20, 30, 20, 25, 40], tw: [30, 30, 40, 20, 30], v3: [1.5, 2, 2, 2, 1.5], t3d: [20, 20, 20, 30, 20] },
+};
+// konum noktalarından (t, x) hız ve yolu yeniden kurar
+const xtNokta = (s) => { const d = XT[s.kurgu], i = s.p - 1;
+  const x1 = d.x0[i] + d.s1 * d.v1[i] * d.t1[i], x3 = x1 + d.s3 * d.v3[i] * d.t3d[i];
+  return { x0: d.x0[i], x1, x3, t1: d.t1[i], t2: d.t1[i] + d.tw[i], t3: d.t1[i] + d.tw[i] + d.t3d[i] }; };
+S["yazili-hareket-konum-zaman-grafik-yer-degistirme"] = { parts: {
+  0: (s) => { const n = xtNokta(s); return Math.abs(n.x1 - n.x0) / n.t1; },
+  1: (s) => { const n = xtNokta(s); return Math.abs(n.x3 - n.x1) / (n.t3 - n.t2); },
+  2: (s) => { const n = xtNokta(s); return Math.abs(n.x3 - n.x0); },
+  3: (s) => { const n = xtNokta(s); return (Math.abs(n.x1 - n.x0) + Math.abs(n.x3 - n.x1)) / n.t3; },
+} };
+
+// ---- 9 hareket: hareketli ortam (yürüyen yol, akıntı…) ----
+const BG = {
+  1: { u: [0.5, 0.6, 0.8, 0.5, 0.4], v: [1.5, 1.4, 1.6, 1.3, 1.2], L: [60, 80, 72, 72, 80] },
+  2: { u: [2, 1, 3, 2, 1.5], v: [6, 5, 8, 5, 6], L: [80, 120, 110, 84, 90] },
+  3: { u: [0.5, 0.5, 0.6, 0.4, 0.5], v: [1.0, 1.5, 1.4, 1.2, 0.9], L: [15, 20, 16, 16, 14] },
+  4: { u: [0.4, 0.3, 0.5, 0.5, 0.4], v: [1.0, 1.2, 1.5, 1.0, 1.2], L: [42, 45, 80, 60, 64] },
+  5: { u: [0.3, 0.4, 0.6, 0.4, 0.2], v: [0.8, 1.0, 1.2, 0.9, 0.7], L: [11, 21, 18, 13, 9] },
+};
+const bg = (s) => { const d = BG[s.kurgu], i = s.p - 1; return { u: d.u[i], v: d.v[i], L: d.L[i] }; };
+S["yazili-hareket-hareketli-ortam-yere-gore-hiz"] = { parts: {
+  0: (s) => { const b = bg(s); return b.v + b.u; },
+  1: (s) => { const b = bg(s); return b.v - b.u; },
+  2: (s) => { const b = bg(s); return b.L / (b.v + b.u); },
+  3: (s) => { const b = bg(s); return b.L / (b.v - b.u); },
+} };
+
+// ---- 9 hareket: iki aracın konum tablosu; hızlar tablodan (ardışık satırların farkı) ----
+const TB = {
+  1: { xA0: [0, 50, 0, 20, 30], xB0: [100, 0, 60, 0, 0], vA: [20, 15, 25, 18, 22], vB: [15, 20, 18, 25, 20], dt: 2, Tq: [10, 12, 15, 10, 20] },
+  2: { xA0: [10, 0, 20, 0, 30], xB0: [0, 20, 0, 40, 0], vA: [4, 5, 6, 4, 5], vB: [5, 3, 3, 6, 6], dt: 5, Tq: [30, 20, 40, 25, 20] },
+  3: { xA0: [0, 20, 10, 0, 40], xB0: [20, 0, 0, 50, 0], vA: [30, 25, 40, 35, 20], vB: [40, 30, 30, 25, 35], dt: 1, Tq: [6, 8, 5, 10, 6] },
+  4: { xA0: [0, 0, 20, 10, 0], xB0: [30, 40, 0, 0, 60], vA: [8, 10, 12, 6, 10], vB: [10, 6, 8, 9, 12], dt: 3, Tq: [15, 20, 12, 20, 15] },
+  5: { xA0: [0, 10, 0, 20, 0], xB0: [10, 0, 20, 0, 30], vA: [10, 12, 8, 15, 9], vB: [14, 9, 12, 10, 15], dt: 1, Tq: [5, 6, 5, 8, 4] },
+};
+const tablo = (s) => { const d = TB[s.kurgu], i = s.p - 1, satir = [1, 2, 3, 4].map((k) => ({ t: d.dt * k, a: d.xA0[i] + d.vA[i] * d.dt * k, b: d.xB0[i] + d.vB[i] * d.dt * k })); return { satir, Tq: d.Tq[i] }; };
+S["yazili-hareket-iki-arac-konum-tablosu-hiz-uzaklik"] = { parts: {
+  0: (s) => { const { satir } = tablo(s); return (satir[3].a - satir[0].a) / (satir[3].t - satir[0].t); },
+  1: (s) => { const { satir } = tablo(s); return (satir[3].b - satir[0].b) / (satir[3].t - satir[0].t); },
+  2: (s) => { const { satir, Tq } = tablo(s); const va = (satir[1].a - satir[0].a) / (satir[1].t - satir[0].t), vb = (satir[1].b - satir[0].b) / (satir[1].t - satir[0].t);
+    const a = satir[0].a + va * (Tq - satir[0].t), b = satir[0].b + vb * (Tq - satir[0].t); return Math.abs(a - b); },
+} };
+
+// ---- 9 hareket: çember üzerinde sabit sürat (π = 3); B çapın öbür ucu ----
+const CT = {
+  1: { r: [3, 4, 5, 2.5, 3], v: [1.5, 2, 2.5, 1.5, 1], n: [2.5, 1.5, 2.5, 1.5, 2.5] },
+  2: { r: [30, 40, 50, 25, 30], v: [6, 5, 7.5, 5, 6], n: [1.5, 2.5, 1.5, 0.5, 2.5] },
+  3: { r: [15, 20, 25, 12, 20], v: [0.5, 0.6, 0.5, 0.6, 0.6], n: [0.5, 0.5, 0.5, 2.5, 1.5] },
+  4: { r: [30, 40, 30, 40, 25], v: [9, 12, 10, 10, 7.5], n: [2.5, 1.5, 1.5, 2.5, 1.5] },
+  5: { r: [50, 60, 40, 50, 80], v: [10, 20, 10, 15, 20], n: [1.5, 2.5, 0.5, 0.5, 2.5] },
+};
+// süre, tur sayısından (yarım tur sayısı · π r / v) bağımsız yoldan kurulur: her yarım tur π r = 3 r
+const cem = (s) => { const d = CT[s.kurgu], i = s.p - 1, r = d.r[i], v = d.v[i], yarimTur = Math.round(d.n[i] * 2), yol = yarimTur * 3 * r; return { r, v, yol, t: yol / v, cevre: 6 * r }; };
+S["yazili-hareket-cember-yayi-yol-yer-degistirme-tur"] = { parts: {
+  0: (s) => cem(s).yol,
+  1: (s) => { const c = cem(s); return c.yol / c.cevre; },
+  2: (s) => 2 * cem(s).r,
+  3: (s) => { const c = cem(s); return 2 * c.r / c.t; },
+} };
+
 module.exports = S;

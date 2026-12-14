@@ -1240,4 +1240,8 @@ QB.curriculum({
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   // ht2 (#165)
   "yazili-bilim-duyarlik-okuma-bagil-hata": 9,  // FİZ.9.1.4 ölçme, alet duyarlığı ve bağıl hata
+  "yazili-hareket-konum-zaman-grafik-yer-degistirme": 9,  // FİZ.9.2.6 hareketin temel kavramları (konum-zaman grafiği)
+  "yazili-hareket-hareketli-ortam-yere-gore-hiz": 9,  // FİZ.9.2.6 hareketin temel kavramları (yere göre hız)
+  "yazili-hareket-iki-arac-konum-tablosu-hiz-uzaklik": 9,  // FİZ.9.2.7 düzgün doğrusal hareket
+  "yazili-hareket-cember-yayi-yol-yer-degistirme-tur": 9,  // FİZ.9.2.6 yol, yer değiştirme, ortalama hız
 });
