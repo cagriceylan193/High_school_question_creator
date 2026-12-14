@@ -127,4 +127,16 @@ S["yazili-kuvvet-hiz-degisimi-ivme-gereken-kuvvet"] = { parts: (() => {
   return { 0: (s) => coz(s).a, 1: (s) => coz(s).Fn, 2: (s) => coz(s).F };
 })() };
 
+// ---- yazili-madde-sabit-kutle-hacim-degisimi-ozkutle: madde 1 cm³'lük parçalara bölünmüş gibi sayılır; yeni hacim, d₂ özkütleli parçalarla kütle dolana dek ikiye bölmeyle aranır ----
+S["yazili-madde-sabit-kutle-hacim-degisimi-ozkutle"] = { parts: (() => {
+  const coz = (s) => {
+    const d1 = s.m / s.V1;
+    let lo = 0, hi = 1e6;
+    for (let i = 0; i < 200; i++) { const V = (lo + hi) / 2; if (V * s.d2 < s.m) lo = V; else hi = V; }
+    const V2 = (lo + hi) / 2;
+    return { d1, V2, dV: V2 > s.V1 ? V2 - s.V1 : s.V1 - V2 };
+  };
+  return { 0: (s) => coz(s).d1, 1: (s) => coz(s).V2, 2: (s) => coz(s).dV };
+})() };
+
 module.exports = S;

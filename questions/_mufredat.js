@@ -1247,4 +1247,6 @@ QB.curriculum({
   // --- questions/fizik-kuvvet-aile48.js (iskelet) ---
   "yazili-kuvvet-iki-deneme-kutle-karsi-kuvvet": 11,  // FİZ.11.1.4 Newton yasaları: iki denemeden kütle ve sabit karşı kuvvet (açık uçlu)
   "yazili-kuvvet-hiz-degisimi-ivme-gereken-kuvvet": 11,  // FİZ.11.1.4–5 Newton yasaları: hız değişiminden ivme, serbest cisim diyagramından kuvvet (açık uçlu)
+  // --- questions/fizik-madde-aile48.js (iskelet) ---
+  "yazili-madde-sabit-kutle-hacim-degisimi-ozkutle": 0,  // kütle sabitken hacim değişimi ve özkütle (açık uçlu): Maarif fizik programında yok (TYT)
 });
