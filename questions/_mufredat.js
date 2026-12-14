@@ -1548,4 +1548,17 @@ QB.curriculum({
   "fiz12-modern-foton-enerji-renk-kolay": 12,  // FİZ.12.4.2 foton enerjisi (E = hc/λ, renkler)
   "fiz12-momentum-toplam-vektor-kolay": 12,  // FİZ.12.1.3 momentum vektörel büyüklük (toplam momentum)
   "fiz12-momentum-yuk-dusme-vagon-kolay": 12,  // FİZ.12.1.4 momentumun korunumu (yük düşen araba)
+  // --- aile41-12 (#83) ---
+  "fiz12-atom-spektrum-seri-acik": 12,  // FİZ.12.4.7 modern atom teorisi (spektrum serileri, çizgi sayısı)
+  "fiz12-atom-gunes-kutle-kaybi-acik": 12,  // FİZ.12.4.8 nükleer enerji (E = mc², Güneş'in kütle kaybı)
+  "fiz12-bhh-tunel-dunya-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-kutle-olcer-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-modern-gunes-yelkeni-acik": 0,  // foton momentumu Maarif'te yok (AYT)
+  "fiz12-modern-gece-gorus-acik": 12,  // FİZ.12.4.3 fotoelektrik etkinin uygulamaları (foto-çoğaltıcı)
+  "fiz12-tork-cubuk-destek-orta": 12,  // FİZ.12.1.2 denge (iki destekli kiriş)
+  "fiz12-tork-anahtar-uzatma-orta": 12,  // FİZ.12.1.1 tork (anahtar ve uzatma borusu)
+  "fiz12-momentum-mermi-blok-yay-zor": 12,  // FİZ.12.1.4 momentumun korunumu (+ yay enerjisi)
+  "fiz12-momentum-bilardo-dik-zor": 12,  // FİZ.12.1.4 momentumun korunumu (iki boyutta esnek çarpışma)
+  "fiz12-tork-merdiven-duvar-acik": 12,  // FİZ.12.1.2 denge (duvara dayalı merdiven)
+  "fiz12-tork-vinc-kol-acik": 12,  // FİZ.12.1.2 denge (vinç kolu ve karşı ağırlık)
 });
