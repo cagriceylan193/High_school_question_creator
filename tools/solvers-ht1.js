@@ -34,8 +34,11 @@ S["yazili-bilim-ht1-bilimsel-gosterim-zincir"] = {
 };
 
 S["fiz9-vektor-ht1-fark-kareli-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // bileşenleri tek tek kuvvet/hız toplamıyla: sonuç = Σ (katsayı · vektör), sonra normu al
+  const kat = { 1: 1, 2: 1, 3: 2, 4: 1, 5: 3 }[s.kurgu];
+  const K = [s.kx, s.ky], L = [s.kx * kat - s.dx, s.ky * kat - s.dy];
+  const R = [kat * K[0] + (-1) * L[0], kat * K[1] + (-1) * L[1]];
+  return Math.hypot(R[0], R[1]) * s.p;
 };
 
 S["fiz10-elektrostatik-ht1-coulomb-oran-kolay"] = (s) => {
