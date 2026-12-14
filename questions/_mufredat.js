@@ -1330,4 +1330,19 @@ QB.curriculum({
   "yazili-kuvvet-rampa-yukari-kayma": 11,  // FİZ.11.1.7 sürtünme kuvvetinin matematiksel modeli (+ FİZ.11.1.6 statik/kinetik)
   "yazili-kuvvet-statik-kinetik-esik": 11,  // FİZ.11.1.6 statik ve kinetik sürtünme kuvvetlerinin karşılaştırılması
   "yazili-kuvvet-acili-cekme-sabit-hiz": 11,  // FİZ.11.1.7 sürtünme kuvvetinin matematiksel modeli (eğik kuvvet, sabit hız)
+  // --- questions/fizik-atis-aile51.js (iskelet) ---
+  "yazili-atis-yatay-hedef-hizi": 11,  // FİZ.11.1.3 iki boyutta hareket (yatay atış, ters soru: atış hızı)
+  "yazili-atis-egik-olcumden-hiz": 11,  // FİZ.11.1.3 iki boyutta hareket (eğik atış, ölçülen menzil/süre/yükseklikten ilk hız)
+  "yazili-atis-engel-ustunden": 11,  // FİZ.11.1.3 iki boyutta hareket (eğik/yatay atış, engelin üstünden geçme)
+  "yazili-atis-karsilasma-bagil": 11,  // FİZ.11.1.1 serbest düşme / FİZ.11.1.3 atışlar (iki cismin karşılaşması, bağıl hareket)
+  // --- questions/fizik-elektrostatik-aile51.js (iskelet) ---
+  "yazili-elektrostatik-deneme-yuku-alan": 11,  // FİZ.11.2.2 elektrik alan (deneme yükü, noktasal yükün alanı)
+  "yazili-elektrostatik-damla-denge": 11,  // FİZ.11.2.2 düzgün elektrik alan (askıda yüklü parçacık, yükün kuantumlanması)
+  "yazili-elektrostatik-levha-sapma": 11,  // FİZ.11.2.2 düzgün elektrik alanda yüklü parçacığın hareketi (levhalar arasında sapma)
+  "yazili-elektrostatik-dusey-alan-ivme": 11,  // FİZ.11.2.2 düzgün elektrik alan / FİZ.11.1.1 düzgün hızlanan hareket (ağırlık ve elektriksel kuvvet birlikte)
+  // --- questions/fizik-enerji-aile51.js (iskelet) ---
+  "yazili-enerji-mekanik-kayip-yuzde": 10,  // FİZ.10.2.4 mekanik enerji (korunmayan mekanik enerji, kayıp yüzdesi)
+  "yazili-enerji-yay-gerekli-sikisma": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.12.2.5 enerji dönüşümü
+  "yazili-enerji-acili-kuvvet-is": 12,  // FİZ.12.2.4 sürtünme kuvvetinin işi / FİZ.12.2.2 iş-kinetik enerji (açılı kuvvet)
+  "yazili-enerji-yaya-dusme-sikisma": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.12.2.5 enerji dönüşümü (yaya çarpma)
 });
