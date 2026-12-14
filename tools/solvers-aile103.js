@@ -71,4 +71,12 @@ S["yazili-hareket-ivme-zaman-grafigi-hiz"] = { parts: (() => {
   return { 0: (s) => sim(s).vt1, 1: (s) => sim(s).vmax, 2: (s) => sim(s).v, 3: (s) => sim(s).x };
 })() };
 
+// Konum tablosu: tablodaki dört noktaya en küçük kareler doğrusu (eğim = v, kesişim = x₀), sonra modelden tahmin.
+S["yazili-hareket-konum-tablosu-model"] = { parts: (() => {
+  const fit = (s) => { const T = [0, 1, 2, 3].map((k) => s.ts + k * s.dt), Xv = T.map((t) => s.x0 + s.v * t), n = 4;
+    const mt = T.reduce((a, b) => a + b) / n, mx = Xv.reduce((a, b) => a + b) / n; let sxy = 0, sxx = 0;
+    for (let i = 0; i < n; i++) { sxy += (T[i] - mt) * (Xv[i] - mx); sxx += (T[i] - mt) ** 2; } const m = sxy / sxx; return { m, c: mx - m * mt }; };
+  return { 0: (s) => fit(s).m, 1: (s) => fit(s).c, 2: (s) => { const { m, c } = fit(s); return c + m * s.tL; }, 3: (s) => { const { m, c } = fit(s); return (s.xL - c) / m; } };
+})() };
+
 module.exports = S;

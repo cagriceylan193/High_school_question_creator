@@ -1,6 +1,7 @@
 // FİZİK · hareket (10. sınıf, Maarif 10) — aile103 (#158): açık uçlu kalıplar.
 //   1) iki ışık kapısıyla sürat ve ivme ölçümü, kapılar arası uzaklık,
-//   2) basamaklı ivme–zaman grafiğinden hız, en büyük sürat ve toplam yer değiştirme.
+//   2) basamaklı ivme–zaman grafiğinden hız, en büyük sürat ve toplam yer değiştirme,
+//   3) t = 0'dan sonra başlayan konum tablosundan sabit hızlı hareketin modeli (x = x₀ + v · t).
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır (MEB/ÖSYM/yayınevi sorularından alınmamıştır).
 // Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız çözümle (tools/solvers-aile103.js) yeniden hesaplar.
 (function () {
@@ -199,6 +200,99 @@
           text: X((w) => w("Düz ve yatay bir caddede {v0} m/s süratle giden bir tramvay önce hızlanıyor, ardından motoru kesilip yalnız sürtünmeyle hafifçe yavaşlayarak ilerliyor, en son durağa yaklaşırken frenliyor. Tramvayın ivme–zaman grafiği verilmiştir (hareket yönü pozitif). Aşağıdaki soruları cevaplayınız.",
             "A tram moving at {v0} m/s along a straight, level street first speeds up, then coasts with the motor off, slowing slightly because of friction, and finally brakes as it approaches the stop. The tram's acceleration–time graph is shown (direction of motion positive). Answer the questions.",
             "Eine Straßenbahn fährt mit {v0} m/s auf einer geraden, ebenen Straße. Sie beschleunigt zuerst, rollt dann mit abgeschaltetem Motor und wird durch Reibung etwas langsamer und bremst zuletzt vor der Haltestelle. Der Beschleunigungs-Zeit-Graph der Straßenbahn ist gegeben (Bewegungsrichtung positiv). Beantworte die Fragen.")),
+        },
+      ],
+    });
+  }
+  // ---------- 3) Konum–zaman tablosundan sabit hızlı hareketin modeli (FİZ.10.1.1) ----------
+  {
+    // Üstte ölçekli konum ekseni (0 noktası, işaret noktası xL, cisim t = ts anındaki yerinde), altta ölçüm tablosu.
+    // o: {ciz: (s, f, x, y) cisim simgesi, ad: [tr, en, de] işaret noktası adı}
+    const ktab = (o) => (v, f) => {
+      const s = f.svg(340, 176), ts = [v.ts, v.ts + v.dt, v.ts + 2 * v.dt, v.ts + 3 * v.dt], xs = ts.map((t) => v.x0 + v.v * t);
+      const lo = Math.min(0, v.xL, ...xs), hi = Math.max(0, v.xL, ...xs), pad = (hi - lo) * 0.12, X = (x) => 30 + ((x - lo + pad) / (hi - lo + 2 * pad)) * 270, ya = 70;
+      s.add(f.arrow(18, ya, 322, ya), f.text(326, ya + 1, "x", { a: "start" }));
+      s.add(f.line(X(0), ya - 5, X(0), ya + 5), f.text(X(0), ya + 17, "0", { cls: "mut", halo: true }));
+      s.add(f.line(X(v.xL), ya - 7, X(v.xL), ya + 7, "ln thick"), f.text(X(v.xL), ya + 17, f.$("xL") + " m", { cls: "mut", halo: true }), f.text(X(v.xL), ya - 38, FC(f, o.ad[0], o.ad[1], o.ad[2]), { cls: "b", halo: true }), f.line(X(v.xL), ya - 30, X(v.xL), ya - 8, "dash"));
+      o.ciz(s, f, X(xs[0]), ya - 4);
+      s.add(f.arrow(X(xs[0]) - (v.v > 0 ? 8 : -8), ya - 36, X(xs[0]) + (v.v > 0 ? 18 : -18), ya - 36, "thin", 5));
+      s.add(f.table(15, 104, [70, 60, 60, 60, 60], 24, [["t (s)", ...ts.map((t) => f.n(t))], ["x (m)", ...xs.map((x) => f.n(x, 2))]]));
+      return s;
+    };
+    const TV = { tx: "(xL - x0) / v", xT: "x0 + v * tL", xa: "x0 + v * ts", xb: "x0 + v * (ts + 3 * dt)" };
+    const tk = [isInt("10 * tx"), "tx > ts + 3 * dt", isInt("100 * xT"), isInt("100 * xa"), "abs(xL - x0) > 0.001"];
+
+    QB.add({
+      id: "yazili-hareket-konum-tablosu-model", subject: "fizik", topic: "hareket", grade: 10, level: 2,
+      aile: "aile103", outcome: "FİZ.10.1.1",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "m/s", answer: "v", decimals: 2,
+          text: L3("Cismin hızı kaç m/s'dir? (+x yönünü pozitif alınız; işaretiyle yazınız.)", "What is the velocity of the body, in m/s? (Take +x as positive; give the sign.)", "Wie groß ist die Geschwindigkeit des Körpers in m/s? (+x positiv; mit Vorzeichen.)"),
+          solution: L3("Eşit sürelerde konum eşit miktarda değiştiği için hız sabittir: v = Δx / Δt = ({xb} − {xa}) / ({=ts+3*dt:1} − {ts}) = {v} m/s{if:v < 0| (eksi işaret: cisim −x yönünde gidiyor)|}.",
+            "The position changes by equal amounts in equal times, so the velocity is constant: v = Δx / Δt = ({xb} − {xa}) / ({=ts+3*dt:1} − {ts}) = {v} m/s{if:v < 0| (minus sign: the body moves in the −x direction)|}.",
+            "In gleichen Zeiten ändert sich der Ort um gleiche Beträge, die Geschwindigkeit ist also konstant: v = Δx / Δt = ({xb} − {xa}) / ({=ts+3*dt:1} − {ts}) = {v} m/s{if:v < 0| (Minuszeichen: der Körper bewegt sich in −x-Richtung)|}.") },
+        { kind: "number", points: 2, unit: "m", answer: "x0", decimals: 2,
+          text: L3("Cismin t = 0 anındaki konumu kaç m'dir?", "What was the position of the body at t = 0, in m?", "Wo befand sich der Körper zur Zeit t = 0, in m?"),
+          solution: L3("Tablonun ilk sütunundan geriye doğru: x₀ = x − v · t = {xa} − ({v}) · {ts} = {x0} m.", "Working back from the first column of the table: x₀ = x − v · t = {xa} − ({v}) · {ts} = {x0} m.", "Von der ersten Tabellenspalte zurückgerechnet: x₀ = x − v · t = {xa} − ({v}) · {ts} = {x0} m.") },
+        { kind: "number", points: 1, unit: "m", answer: "xT", decimals: 2,
+          text: L3("Cisim aynı hızla giderse t = {tL} s anında konumu kaç m olur?", "If the body keeps the same velocity, what is its position at t = {tL} s, in m?", "Wo ist der Körper zur Zeit t = {tL} s, wenn er die gleiche Geschwindigkeit beibehält, in m?"),
+          solution: L3("x = x₀ + v · t = {x0} + ({v}) · {tL} = {xT} m.", "x = x₀ + v · t = {x0} + ({v}) · {tL} = {xT} m.", "x = x₀ + v · t = {x0} + ({v}) · {tL} = {xT} m.") },
+        { kind: "number", points: 2, unit: "s", answer: "tx", decimals: 1,
+          text: L3("Cisim hangi anda (t kaç s iken) " + "{xL} m konumundaki işaret noktasına varır?", "At what time t, in s, does the body reach the marker at {xL} m?", "Zu welcher Zeit t in s erreicht der Körper die Markierung bei {xL} m?"),
+          partial: [{ points: 1, text: L3("x₀ + v · t = x<sub>L</sub> denklemini kurar.", "Sets up x₀ + v · t = x<sub>L</sub>.", "Stellt x₀ + v · t = x<sub>L</sub> auf.") }],
+          solution: L3("{x0} + ({v}) · t = {xL} → t = ({xL} − {x0}) / ({v}) = {tx} s.", "{x0} + ({v}) · t = {xL} → t = ({xL} − {x0}) / ({v}) = {tx} s.", "{x0} + ({v}) · t = {xL} → t = ({xL} − {x0}) / ({v}) = {tx} s.") },
+        { kind: "text", points: 3,
+          text: L3("Hareketin konum–zaman bağıntısını (matematiksel modelini) yazınız. x–t grafiğinin biçimini, eğiminin ve eksenleri kestiği noktanın anlamını açıklayınız.", "Write the position–time relation (mathematical model) of the motion. Describe the shape of the x–t graph and explain the meaning of its slope and of its intercept.", "Gib die Ort-Zeit-Beziehung (das mathematische Modell) der Bewegung an. Beschreibe die Form des x-t-Graphen und erkläre die Bedeutung seiner Steigung und seines Achsenabschnitts."),
+          model: L3("x = {x0} {if:v < 0|−|+} {=abs(v):2} · t (x metre, t saniye). x–t grafiği bir doğrudur; eğimi hızdır ({v} m/s, {if:v > 0|pozitif: cisim +x yönünde gidiyor|negatif: cisim −x yönünde gidiyor}). Doğrunun konum eksenini kestiği değer, t = 0 anındaki konumdur ({x0} m{if:x0 < 0|, yani cisim başlangıçta 0 noktasının −x tarafındaydı|}).",
+            "x = {x0} {if:v < 0|−|+} {=abs(v):2} · t (x in metres, t in seconds). The x–t graph is a straight line; its slope is the velocity ({v} m/s, {if:v > 0|positive: the body moves in the +x direction|negative: the body moves in the −x direction}). The value where the line crosses the position axis is the position at t = 0 ({x0} m{if:x0 < 0|, so at the start the body was on the −x side of point 0|}).",
+            "x = {x0} {if:v < 0|−|+} {=abs(v):2} · t (x in Metern, t in Sekunden). Der x-t-Graph ist eine Gerade; ihre Steigung ist die Geschwindigkeit ({v} m/s, {if:v > 0|positiv: der Körper bewegt sich in +x-Richtung|negativ: der Körper bewegt sich in −x-Richtung}). Der Schnittpunkt mit der Ortsachse ist der Ort zur Zeit t = 0 ({x0} m{if:x0 < 0|, der Körper war also anfangs auf der −x-Seite von Punkt 0|})."),
+          rubric: [
+            { points: 1, text: L3("x = x₀ + v · t modelini sayılarla doğru yazar.", "Writes the model x = x₀ + v · t correctly with numbers.", "Schreibt das Modell x = x₀ + v · t richtig mit Zahlen.") },
+            { points: 1, text: L3("Grafiğin doğru olduğunu ve eğimin hız olduğunu (işaretiyle) açıklar.", "Explains that the graph is a straight line whose slope is the velocity (with sign).", "Erklärt, dass der Graph eine Gerade ist, deren Steigung die Geschwindigkeit ist (mit Vorzeichen).") },
+            { points: 1, text: L3("Konum eksenini kestiği noktanın başlangıç konumu olduğunu söyler.", "States that the intercept on the position axis is the initial position.", "Sagt, dass der Achsenabschnitt der Anfangsort ist.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 robot süpürge koridorda
+          vars: { v: { values: [0.2, 0.25, 0.4] }, x0: { values: [1, 1.5, 2] }, ts: { values: [2, 4] }, dt: { values: [2, 4] }, tL: { values: [30, 40] }, xL: { values: [8, 10, 12] }, ...TV },
+          where: tk,
+          figure: ktab({ ad: ["kapı", "door", "Tür"], ciz: (s, f, x, y) => s.add(f.circle(x, y - 6, 9, "obj"), f.circle(x + 3, y - 9, 2)) }),
+          text: X((w) => w("Bir koridorun başına konum ekseninin 0 noktası işaretlenmiş, koridor boyunca +x yönü seçilmiştir. Koridorda düz bir çizgi üzerinde giden robot süpürgenin konumu bir kamerayla ölçülüyor ve tabloya yazılıyor; ölçüm, robot çalışmaya başladıktan bir süre sonra başlamıştır (t = 0, robotun çalışmaya başladığı andır). Koridorun sonundaki kapı {xL} m konumundadır (şekil). Aşağıdaki soruları cevaplayınız.",
+            "Point 0 of a position axis is marked at the beginning of a corridor, and +x is chosen along the corridor. The position of a robot vacuum moving in a straight line along the corridor is measured with a camera and written in the table; the measurement started some time after the robot was switched on (t = 0 is the moment it was switched on). The door at the end of the corridor is at {xL} m (figure). Answer the questions.",
+            "Am Anfang eines Flurs ist der Punkt 0 einer Ortsachse markiert, +x zeigt den Flur entlang. Der Ort eines Saugroboters, der geradlinig durch den Flur fährt, wird mit einer Kamera gemessen und in die Tabelle geschrieben; die Messung begann einige Zeit nach dem Einschalten (t = 0 ist der Einschaltmoment). Die Tür am Ende des Flurs liegt bei {xL} m (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k2 oyuncak tren istasyona dönüyor (v < 0)
+          vars: { v: { values: [-0.2, -0.25, -0.3] }, x0: { values: [3, 4, 4.5] }, ts: { values: [1, 2] }, dt: { values: [1, 2] }, tL: { values: [6, 8] }, xL: { values: [0.5, 1] }, ...TV },
+          where: [...tk, "xT > xL"],
+          figure: ktab({ ad: ["istasyon", "station", "Bahnhof"], ciz: (s, f, x, y) => s.add(f.rect(x - 14, y - 14, 28, 10, "obj", 2), f.circle(x - 8, y - 2, 2.5), f.circle(x + 8, y - 2, 2.5)) }),
+          text: X((w) => w("Düz bir oyuncak rayının bir ucu konum ekseninin 0 noktası seçilmiştir. Ray üzerinde sabit hızla giden oyuncak trenin konumları, kronometre çalıştırıldıktan (t = 0) bir süre sonra ölçülmeye başlanmış ve tabloya yazılmıştır. Oyuncak istasyon {xL} m konumundadır (şekil). Aşağıdaki soruları cevaplayınız.",
+            "One end of a straight toy track is chosen as point 0 of the position axis. The positions of a toy train moving at constant velocity along the track were measured from some time after the stopwatch was started (t = 0) and written in the table. The toy station is at {xL} m (figure). Answer the questions.",
+            "Ein Ende eines geraden Spielzeuggleises ist als Punkt 0 der Ortsachse gewählt. Die Orte eines Spielzeugzugs, der mit konstanter Geschwindigkeit fährt, wurden einige Zeit nach dem Start der Stoppuhr (t = 0) gemessen und in die Tabelle geschrieben. Der Spielzeugbahnhof liegt bei {xL} m (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k3 havalimanında yürüyen yol üzerinde duran yolcu
+          vars: { v: { values: [0.5, 0.6, 0.75] }, x0: { values: [2, 3] }, ts: { values: [4, 5] }, dt: { values: [4, 5] }, tL: { values: [30, 40] }, xL: { values: [45, 50, 60] }, ...TV },
+          where: [...tk, "xT < xL"],
+          figure: ktab({ ad: ["bant sonu", "end of walkway", "Bandende"], ciz: (s, f, x, y) => s.add(f.circle(x, y - 24, 3.5, "obj"), f.line(x, y - 20, x, y - 9), f.line(x, y - 9, x - 4, y), f.line(x, y - 9, x + 4, y), f.rect(x + 5, y - 10, 7, 10, "obj", 1)) }),
+          text: X((w) => w("Bir havalimanında yatay yürüyen yolun girişi konum ekseninin 0 noktası, bandın hareket yönü +x seçilmiştir. Valiziyle bandın üstünde hiç yürümeden duran bir yolcunun konumları, bir kronometre çalıştırıldıktan (t = 0) bir süre sonra kameradan okunarak tabloya yazılmıştır. Bandın sonu {xL} m konumundadır (şekil). Aşağıdaki soruları cevaplayınız.",
+            "At an airport the entrance of a horizontal moving walkway is chosen as point 0 and the direction of the belt as +x. A passenger stands still on the belt with a suitcase; the passenger's positions, read from a camera some time after a stopwatch was started (t = 0), are written in the table. The end of the walkway is at {xL} m (figure). Answer the questions.",
+            "Auf einem Flughafen ist der Anfang eines waagerechten Laufbands der Punkt 0, die Laufrichtung des Bands ist +x. Ein Fluggast steht mit Koffer still auf dem Band; seine Orte wurden einige Zeit nach dem Start einer Stoppuhr (t = 0) von einer Kamera abgelesen und in die Tabelle geschrieben. Das Bandende liegt bei {xL} m (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k4 golf arabası (x0 < 0)
+          vars: { v: { values: [3, 4, 5] }, x0: { values: [-20, -15, -10] }, ts: { values: [2, 3] }, dt: { values: [2] }, tL: { values: [12, 15] }, xL: { values: [60, 80, 100] }, ...TV },
+          where: [...tk, "xT < xL"],
+          figure: ktab({ ad: ["bayrak", "flag", "Fahne"], ciz: (s, f, x, y) => s.add(f.rect(x - 13, y - 14, 26, 9, "obj", 2), f.line(x - 9, y - 14, x - 9, y - 24), f.line(x - 11, y - 24, x + 9, y - 24), f.circle(x - 7, y - 3, 3), f.circle(x + 7, y - 3, 3)) }),
+          text: X((w) => w("Bir golf sahasında kulüp binasının önü konum ekseninin 0 noktası, sahaya doğru olan yön +x seçilmiştir. Düz bir yolda sabit hızla giden golf arabası, kronometre çalıştırıldığı anda (t = 0) kulüp binasının gerisindeki otoparktaydı. Arabanın sonraki konumları tabloda verilmiştir. Bayraklı delik {xL} m konumundadır (şekil). Aşağıdaki soruları cevaplayınız.",
+            "On a golf course the front of the clubhouse is point 0 of the position axis and the direction towards the course is +x. A golf cart moving at constant velocity on a straight path was in the car park behind the clubhouse when the stopwatch was started (t = 0). Its later positions are given in the table. The hole with the flag is at {xL} m (figure). Answer the questions.",
+            "Auf einem Golfplatz ist die Vorderseite des Clubhauses der Punkt 0 der Ortsachse, die Richtung zum Platz ist +x. Ein Golfwagen, der auf einem geraden Weg mit konstanter Geschwindigkeit fährt, stand beim Start der Stoppuhr (t = 0) auf dem Parkplatz hinter dem Clubhaus. Seine späteren Orte stehen in der Tabelle. Das Loch mit der Fahne liegt bei {xL} m (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k5 bisikletli başlangıca dönüyor (v < 0)
+          vars: { v: { values: [-4, -5, -6] }, x0: { values: [120, 150, 180] }, ts: { values: [3, 5] }, dt: { values: [2, 3] }, tL: { values: [10, 15] }, xL: { values: [20, 30] }, ...TV },
+          where: [...tk, "xT > xL"],
+          figure: ktab({ ad: ["köprü", "bridge", "Brücke"], ciz: (s, f, x, y) => s.add(f.simge("bike", x, y - 12)) }),
+          text: X((w) => w("Düz bir sahil yolunda yolun başındaki çeşme konum ekseninin 0 noktası seçilmiştir. Çeşmeye doğru sabit hızla dönen bir bisikletlinin konumları, kronometre çalıştırıldıktan (t = 0) bir süre sonra ölçülmüş ve tabloya yazılmıştır. Yol üzerindeki köprü {xL} m konumundadır (şekil). Aşağıdaki soruları cevaplayınız.",
+            "On a straight seaside road the fountain at the start of the road is chosen as point 0 of the position axis. A cyclist riding back towards the fountain at constant velocity had their positions measured from some time after the stopwatch was started (t = 0); the values are in the table. The bridge on the road is at {xL} m (figure). Answer the questions.",
+            "Auf einer geraden Uferstraße ist der Brunnen am Anfang der Straße der Punkt 0 der Ortsachse. Die Orte einer Person, die mit konstanter Geschwindigkeit zum Brunnen zurückradelt, wurden einige Zeit nach dem Start der Stoppuhr (t = 0) gemessen und in die Tabelle geschrieben. Die Brücke an der Straße liegt bei {xL} m (Abbildung). Beantworte die Fragen.")),
         },
       ],
     });
