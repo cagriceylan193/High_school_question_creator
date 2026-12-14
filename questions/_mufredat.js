@@ -1238,4 +1238,11 @@ QB.curriculum({
   "fiz10-hareket-kmh-ivmeli-yol-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  // --- k11p2 (#174) ---
+  "fiz11-elektrikalan-iletken-kure-acik": 11,  // FİZ.11.2.2 elektrik alan (yüklü iletken kürenin alanı)
+  "fiz11-elektrikalan-yuklu-top-atis-acik": 11,  // FİZ.11.2.2 elektrik alan (düzgün alanda yüklü cismin hareketi)
+  "fiz11-elektrikalan-sigac-durum-acik": 0,  // sığaç Maarif 11'de yok (fiz11-sigac-enerji gibi)
+  "fiz11-elektrikalan-isin-saptirma-ekran-acik": 0,  // levhalar arasında saptırma Maarif 11'de yok (fiz11-ealan-levha-proton-sapma gibi)
+  "fiz11-manyetizma-kutle-spektrometresi-acik": 11,  // FİZ.11.2.8 manyetik alanda yüklü parçacığa etkiyen kuvvet
+  "fiz11-manyetizma-makara-aki-acik": 11,  // FİZ.11.2.6 akım makarasının alanı, FİZ.11.2.10 manyetik akı
 });
