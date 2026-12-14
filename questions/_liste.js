@@ -304,6 +304,13 @@
     "fizik-momentum-aile46-12.js",
     "fizik-modern-aile46-12.js",
     "fizik-tork-aile46-12.js",
+    "fizik-bhh-aile45-12.js",
+    "fizik-modern-aile45-12.js",
+    "fizik-tork-aile45-12.js",
+    "fizik-cembersel-aile45-12.js",
+    "fizik-kutlecekim-aile45-12.js",
+    "fizik-momentum-aile45-12.js",
+    "fizik-atom-aile45-12.js",
   ];
   g.QB_LISTE = LISTE;
   // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve

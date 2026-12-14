@@ -1496,4 +1496,17 @@ QB.curriculum({
   "fiz12-modern-fotoelektrik-sensor-acik": 12,  // FİZ.12.4.3 fotoelektrik etkinin uygulamaları
   "fiz12-tork-el-arabasi-acik": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
   "fiz12-tork-donme-kinetik-acik": 12,  // FİZ.12.1.5 eylemsizlik momenti
+  // --- aile45-12 (#144) ---
+  "fiz12-bhh-iki-yay-periyot-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-modern-esik-frekans-grafik-kolay": 12,  // FİZ.12.4.2
+  "fiz12-modern-fotoelektron-elektrik-alan-zor": 12,  // FİZ.12.4.2
+  "fiz12-tork-asili-tabela-orta": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
+  "fiz12-cembersel-donme-dolap-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-cembersel-donen-platform-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-kutlecekim-uydu-enerji-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-denge-noktasi-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-momentum-iki-boyut-carpisma-acik": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-momentum-kum-arabasi-acik": 12,  // FİZ.12.1.4 Momentumun korunumu
+  "fiz12-atom-iyonlasma-enerji-acik": 12,  // FİZ.12.4.7 Bohr atom modeli
+  "fiz12-bhh-sarkac-gezegen-acik": 0,  // BHH Maarif'te yok (AYT)
 });
