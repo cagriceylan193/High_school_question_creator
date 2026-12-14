@@ -1247,6 +1247,19 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- questions/fizik-kaldirma-aile102.js (iskelet) ---
+  "fiz10-kaldirma-kesilen-blok-orta": 9,  // FİZ.9.3.6 yüzen cisimde batan oran
+  "fiz10-kaldirma-havada-tartim-zor": 9,  // FİZ.9.3.5 kaldırma kuvveti (havada tartım)
+  "fiz10-kaldirma-sivi-is-zor": 10,  // FİZ.10.2.2 iş (sıvı içinde kaldırma kuvvetiyle taşıma)
+  // --- questions/fizik-basinc-aile102.js (iskelet) ---
+  "fiz10-basinc-sensor-kutle-orta": 9,  // FİZ.9.3.2 durgun sıvı basıncı (dik kapta taban kuvveti = sıvının ağırlığı)
+  "fiz10-basinc-seviye-gostergesi-orta": 9,  // FİZ.9.3.2 durgun sıvı basıncı (basınçtan seviye/derinlik)
+  // --- questions/fizik-elektrostatik-aile102.js (iskelet) ---
+  "fiz10-elektrostatik-akim-dokunma-zor": 10,  // FİZ.10.3.2 elektrik akımı (yük paylaşımında teldeki ortalama akım)
+  "fiz10-elektrostatik-yuk-biriktirme-zor": 10,  // FİZ.10.3.2 elektrik akımı (sabit akımla yük biriktirme, q = I·t)
+  // --- questions/fizik-hareket-aile102.js (iskelet) ---
+  "fiz9-hareket-mekik-yol-zor": 10,  // FİZ.10.1.1 sabit hızlı hareket (gidip gelen hareketlinin yolu, yer değiştirmesi)
+  "fiz9-hareket-aralik-siklik-zor": 10,  // FİZ.10.1.1 sabit hızlı hareket (aralık × sıklık ile sürat)
   // --- aile44 ---
   "yazili-kaldirma-ipli-batik-gerilme": 9,  // FİZ.9.3.5 kaldırma kuvveti, ipli batık cisim
   "yazili-kaldirma-yuzme-batik-hacim-orani": 9,  // FİZ.9.3.5 yüzen cismin batık hacmi
