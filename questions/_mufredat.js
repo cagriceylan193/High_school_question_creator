@@ -1304,4 +1304,15 @@ QB.curriculum({
   // --- questions/fizik-enerji-aile46.js (iskelet) ---
   "yazili-enerji-mekanik-korunum-pist": 10,  // FİZ.10.2.4 mekanik enerjiyi çözümleme (korunum: A → B, en büyük yükseklik)
   "yazili-enerji-yay-surtunme-isi": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.12.2.4 sürtünme kuvvetinin işi / FİZ.12.2.5 enerjinin dönüşümü
+  // --- questions/fizik-elektrostatik-aile49.js (iskelet) ---
+  "fiz11-elektrostatik-dokunma-kuvvet-orta": 11,  // FİZ.11.2.1 Coulomb kuvveti (dokunma/telle yük paylaşımı, Faraday kafesi FİZ.11.2.3)
+  "fiz11-elektrostatik-kuvvet-olcum-orta": 11,  // FİZ.11.2.1 Coulomb kuvveti (ölçüm düzeneklerinden ters soru)
+  // --- questions/fizik-kuvvet-aile49.js (iskelet) ---
+  "fiz11-kuvvet-ust-uste-blok-orta": 11,  // FİZ.11.1.5 Newton'un hareket yasaları (üst üste cisimler, statik sürtünme sınırı)
+  "fiz11-kuvvet-dusey-ip-zinciri-orta": 11,  // FİZ.11.1.5 Newton'un hareket yasaları (seri ipler, düşey ivmeli sistem)
+  // --- questions/fizik-momentum-aile49.js (iskelet) ---
+  "fiz11-momentum-kutle-merkezi-yurume-orta": 12,  // FİZ.12.1.4 Momentumun korunumu (kütle merkezinin korunması, iç hareketle yer değiştirme)
+  "fiz11-momentum-kutle-degisimi-orta": 12,  // FİZ.12.1.4 Momentumun korunumu (kütlesi değişen sistemler, yatay momentum)
+  // --- questions/fizik-tork-aile49.js (iskelet) ---
+  "fiz11-tork-asili-mobil-orta": 12,  // FİZ.12.1.2 Denge (asılı mobil, iç içe çubuklarda tork dengesi)
 });
