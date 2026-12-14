@@ -523,7 +523,7 @@
         vars: { M: { values: [50, 60, 70, 80] }, m: { values: [0.5, 1, 2] }, u: { values: [8, 10, 12, 15] }, w2: { values: [10, 12, 15, 20] }, V: "m * (u + w2) / M" },
         where: [E2("V")],
         answer: "V", decimals: 2,
-        distractors: ["m * u / (M + m)", "m * (u - w2) / M", "m * w2 / M", "m * u / M"],
+        distractors: ["m * u / (M + m)", "m * w2 / M", "m * u / M", "(u + w2) / M", "2 * m * (u + w2) / M"],
         figure: (v, f) => f.onceSonra({ zemin: "buz", etOnce: ONCE(f), etSonra: SONRA(f),
           once: [{ x: 110, tur: "block", w: 30, h: 44, et: "", v: DUR(f), yon: 0 }, { x: 250, tur: "ball", r: 8, v: f.n(v.u) + " m/s", yon: -1 }],
           sonra: [{ x: 170, tur: "block", w: 30, h: 44, et: "", v: "V = ?", yon: -1 }, { x: 260, tur: "ball", r: 8, v: f.n(v.w2) + " m/s", yon: 1 }] }),

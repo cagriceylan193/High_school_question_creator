@@ -280,7 +280,7 @@
           ]),
         },
         { // k2 B, A bırakıldıktan T0 s sonra atılıyor: B'nin uçuş süresi
-          vars: { T0: { values: [1, 2] }, v0: { values: [20, 30] }, tau: { values: [1, 2] }, d: "tau * (v0 + 10 * T0) + 5 * T0^2" }, where: "d <= 90", unit: U("s"), decimals: 0, answer: "tau",
+          vars: { T0: { values: [1, 2] }, v0: { values: [20, 30] }, tau: { values: [0.5, 1, 1.5, 2] }, d: "tau * (v0 + 10 * T0) + 5 * T0^2" }, where: "d <= 90", unit: U("s"), decimals: 1, answer: "tau",
           distractors: ["d / v0", "d / (v0 + 10 * T0)", "d / v0 - T0", "(d - 5 * T0^2) / v0", "tau + T0"],
           figure: (v, f) => karsiFig(f, { d: v.d, aEt: FC(f, "t = 0'da bırakılıyor", "released at t = 0", "bei t = 0 losgelassen"), bEt: "v₀ = " + f.n(v.v0) + " m/s", dEt: "d = " + f.n(v.d) + " m", mEt: FC(f, "B, ", "B, ", "B, ") + "T₀ = " + f.n(v.T0) + FC(f, " s sonra atılıyor", " s later", " s später") }),
           text: X((w) => w("Yerden {d} m yükseklikteki bir çatıdan A cismi serbest bırakılıyor. A'nın bırakılmasından {T0} s sonra, doğrudan altındaki yerden B cismi düşey yukarı {v0} m/s hızla fırlatılıyor. Hava direnci önemsizdir (g = 10 m/s²). Cisimler, B fırlatıldıktan kaç saniye sonra yan yana gelir?",

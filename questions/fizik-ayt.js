@@ -876,7 +876,7 @@
       },
       { // 4: market tezgâhı — ilk hız bilinmiyor
         answer: "v0", decimals: 0, unit: "m/s",
-        distractors: ["x * k * 20", "x * k * 10", "(x * k * 20) / 2", "20 * k * x / v0"],
+        distractors: ["x * k * 20", "x * k * 10", "sqrt(10 * k * x)", "sqrt(40 * k * x)", "2 * k * x"],
         text: T(
           "Bir market tezgâhında kayan bir kutu, tezgâh ile arasındaki kinetik sürtünme katsayısı {k} iken {x:1} m yol alıp duruyor. Kutunun ilk sürati kaç m/s'ydi? (g = 10 m/s²)",
           "A box slides along a supermarket counter with a coefficient of kinetic friction {k} and stops after {x:1} m. What was its initial speed, in m/s? (g = 10 m/s²)",
@@ -1197,7 +1197,9 @@
     vars: { q: { values: [1, 2, 3, 4, 5, 6] }, r: { values: [1, 2, 3] }, E: "9000 * q / (r * r)" },
     where: "E == round(E)",
     answer: "E", unit: "N/C",
-    distractors: ["9000 * q / r", "9000 * q", "4500 * q / (r * r)", "9000 * q / (2 * r)"],
+    // #128: r = 1 iken ilk iki çeldirici cevaba eşitleniyordu; v1 eski listeyi korur
+    distractors: ["9000 * q / r", "4500 * q / (r * r)", "9000 * q / (2 * r)", "900 * q / (r * r)", "18000 * q / (r * r)", "9000 * q"],
+    v1: { distractors: ["9000 * q / r", "9000 * q", "4500 * q / (r * r)", "9000 * q / (2 * r)"] },
     text: T(
       "{q} μC'lük noktasal bir yükün kendisinden {r} m uzaktaki bir noktada oluşturduğu elektrik alanın büyüklüğü kaç N/C'dir? (k = 9·10<sup>9</sup> N·m²/C²)",
       "What is the magnitude of the electric field produced by a {q} μC point charge at a distance of {r} m, in N/C? (k = 9·10<sup>9</sup> N·m²/C²)",
@@ -1230,7 +1232,9 @@
     vars: { q: { values: [2, 3, 4, 5, 6] }, VA: { values: [10, 20, 30, 40, 50] }, VB: { values: [-10, 0, 5, 15, 60] }, W: "q * (VA - VB)" },
     where: "VA != VB",
     answer: "W", unit: "μJ",
-    distractors: ["q * (VB - VA)", "q * (VA + VB)", "q * VA", "q * VB"],
+    // #128: işaret süzgeci ters işaretli çeldiricileri attığı için çoğu seçenek rastgele dolguydu; v1 eski listeyi korur
+    distractors: ["q * (VA + VB)", "q * VA", "(VA - VB) / q", "q * VB", "q * (VA - VB) / 2", "2 * q * (VA - VB)"],
+    v1: { distractors: ["q * (VB - VA)", "q * (VA + VB)", "q * VA", "q * VB"] },
     text: T(
       "Bir elektrik alanda A noktasının potansiyeli {VA} V, B noktasının potansiyeli {VB} V'tur. +{q} μC'lük yük A'dan B'ye götürülürken elektriksel kuvvetin yaptığı iş kaç μJ'dür?",
       "In an electric field, point A is at {VA} V and point B at {VB} V. How much work in μJ does the electric force do when a +{q} μC charge moves from A to B?",
