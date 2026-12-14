@@ -242,8 +242,8 @@
           answer: "v * (t2 + (t1 + t3) / 2)", decimals: 0, unit: "m",
           distractors: ["v * (t1 + t2 + t3)", "v * t2", "v * (t2 + t1 + t3) / 2", "v * (t2 + t1)"],
           figure: (v, f) => {
-            const s = f.svg(320, 140);
-            s.add(f.graph({ x: 50, y: 20, w: 200, h: 96, xmax: v.t1 + v.t2 + v.t3, ymax: v.v * 1.2, xticks: [v.t1, v.t1 + v.t2, v.t1 + v.t2 + v.t3], yticks: [v.v], yLabel: "v (m/s)", xLabel: "t (s)",
+            const s = f.svg(320, 150);
+            s.add(f.graph({ x: 50, y: 30, w: 200, h: 96, xmax: v.t1 + v.t2 + v.t3, ymax: v.v * 1.2, xticks: [v.t1, v.t1 + v.t2, v.t1 + v.t2 + v.t3], yticks: [v.v], yLabel: "v (m/s)", xLabel: "t (s)",
               pts: [[0, 0], [v.t1, v.v], [v.t1 + v.t2, v.v], [v.t1 + v.t2 + v.t3, 0]] }));
             return s;
           },
@@ -453,11 +453,11 @@
     };
     // iki cisim sahnesi (yerdeki A yukarı, yukarıdaki B): o: {vA, vB (etiket), H, ek, bAsagi (B aşağı atılıyor)}
     const cift = (f, o) => {
-      const s = f.svg(320, 150), yz = 134;
-      s.add(f.zemin("plain", 20, 300, yz), f.top(130, yz - 10, 8, "A"), f.arrow(150, yz - 10, 150, 60, "acc", 9), f.text(160, 112, o.vA, { a: "start", halo: true }),
-        f.top(130, 26, 8, "B"), f.arrow(150, 28, 150, o.bAsagi ? 62 : 50, "acc", 8), f.text(160, 38, o.vB, { a: "start", halo: true }),
-        f.arrow(240, 80, 240, 30, "acc", 7), f.arrow(240, 80, 240, yz - 4, "acc", 7), f.text(248, 84, o.H, { a: "start", halo: true }), f.dashed(140, 26, 240, 26));
-      if (o.ek) s.add(f.text(300, 14, o.ek, { a: "end", cls: "mut", halo: true }));
+      const s = f.svg(320, 160), yz = 144;
+      s.add(f.zemin("plain", 20, 300, yz), f.top(130, yz - 10, 8, "A"), f.arrow(150, yz - 10, 150, o.bAsagi ? 82 : 70, "acc", 9), f.text(116, yz - 10, o.vA, { a: "end", halo: true }),
+        f.top(130, 36, 8, "B"), f.arrow(150, 38, 150, o.bAsagi ? 72 : 60, "acc", 8), f.text(116, 36, o.vB, { a: "end", halo: true }),
+        f.arrow(240, 90, 240, 40, "acc", 7), f.arrow(240, 90, 240, yz - 4, "acc", 7), f.text(248, 94, o.H, { a: "start", halo: true }), f.dashed(140, 36, 240, 36));
+      if (o.ek) s.add(f.text(300, 16, o.ek, { a: "end", cls: "mut", halo: true }));
       return s;
     };
     QB.add({

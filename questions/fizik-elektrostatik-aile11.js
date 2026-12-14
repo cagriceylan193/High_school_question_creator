@@ -10,7 +10,7 @@
   // iki noktasal yük + aralarındaki uzaklık; o: {x1, x2, r1, r2, s1, s2, e1, e2, d (uzaklık etiketi), F (soru etiketi), cek (çekim: oklar içe), ok}
   const cift = (f, o) => {
     const s = f.svg(340, 124), y = 62, g = 22;
-    s.add(f.yuk(o.x1, y, o.s1, { r: o.r1, et: o.e1, etDy: o.r1 + 14 }), f.yuk(o.x2, y, o.s2, { r: o.r2, et: o.e2, etDy: o.r2 + 14 }), f.dimH(o.x1, o.x2, 18, o.d, false, true));
+    s.add(f.yuk(o.x1, y, o.s1, { r: o.r1, et: o.e1, etDy: o.r1 + 14 }), f.yuk(o.x2, y, o.s2, { r: o.r2, et: o.e2, etDy: o.r2 + 14 }), f.dimH(o.x1, o.x2, 26, o.d, false, true));
     if (o.cek) s.add(f.arrow(o.x1 + o.r1 + 3, y, o.x1 + o.r1 + 3 + g, y, "acc", 7), f.arrow(o.x2 - o.r2 - 3, y, o.x2 - o.r2 - 3 - g, y, "acc", 7));
     else s.add(f.arrow(o.x1 - o.r1 - 3, y, o.x1 - o.r1 - 3 - g, y, "acc", 7), f.arrow(o.x2 + o.r2 + 3, y, o.x2 + o.r2 + 3 + g, y, "acc", 7));
     if (o.F) s.add(f.text((o.x1 + o.x2) / 2, y + 40, o.F, { halo: true }));
@@ -34,7 +34,7 @@
           figure: (v, f) => {
             const s = f.svg(340, 200), cx = 110, cy = 106, R = 46 + (30 * (v.r - 48)) / 112, rz = 9 + 2 * v.Z;
             s.add(f.path(`M ${cx + R * Math.cos(0.4)} ${cy - R * Math.sin(0.4)} A ${R} ${R} 0 1 0 ${cx + R * Math.cos(0.4)} ${cy + R * Math.sin(0.4)}`, "thin"), f.yuk(cx, cy, "+", { r: rz, et: "+" + f.n(v.Z) + "e", etDy: rz + 12 }), f.yuk(cx + R, cy, "−", { r: 9, size: 12 }), f.text(cx + R + 26, cy, "−e", { halo: true }),
-              f.dimH(cx, cx + R, 14, "r = " + f.n(v.r) + " pm", false, true), f.arrow(cx + R - 6, cy + 22, cx + R - 30, cy + 22, "acc", 7), f.text(cx + R + 34, cy + 24, "F = ?", { halo: true }));
+              f.dimH(cx, cx + R, 24, "r = " + f.n(v.r) + " pm", false, true), f.arrow(cx + R - 6, cy + 22, cx + R - 30, cy + 22, "acc", 7), f.text(cx + R + 34, cy + 24, "F = ?", { halo: true }));
             return s;
           },
           text: X((w) => w("Tek elektronlu bir iyonda çekirdeğin yükü +{Z}e, elektronun yükü −e'dir (e = 1,6·10⁻¹⁹ C). Elektron çekirdekten r = {r} pm uzaklıktaki bir noktada bulunduğuna göre çekirdek ile elektron arasındaki elektriksel çekim kuvvetinin büyüklüğü kaç nN'dur? (k = 9·10⁹ N·m²/C², 1 pm = 10⁻¹² m, 1 nN = 10⁻⁹ N)",
@@ -80,7 +80,7 @@
           distractors: ["230.4 * Zt / (r * r)", "460.8 * Zt / r", "460.8 * (Zt + 2) / (r * r)", "460.8 * Zt * Zt / (r * r)"],
           figure: (v, f) => {
             const s = f.svg(340, 124), y = 66, rt = 11 + v.Zt * 0.7, xa = 70, xt = 70 + 100 + (110 * (v.r - 24)) / 72;
-            s.add(f.yuk(xa, y, "+", { r: 12, et: "α", etDy: 24 }), f.yuk(xt, y, "+", { r: rt, et: FC(f, "hedef çekirdek", "target nucleus", "Zielkern"), etDy: rt + 14 }), f.dimH(xa, xt, 18, "r = " + f.n(v.r) + " fm", false, true),
+            s.add(f.yuk(xa, y, "+", { r: 12, et: "α", etDy: 24 }), f.yuk(xt, y, "+", { r: rt, et: FC(f, "hedef çekirdek", "target nucleus", "Zielkern"), etDy: rt + 14 }), f.dimH(xa, xt, 24, "r = " + f.n(v.r) + " fm", false, true),
               f.arrow(xa - 12, y, xa - 44, y, "acc", 7), f.arrow(xt + rt + 3, y, xt + rt + 25, y, "acc", 7), f.text((xa + xt) / 2, y - 22, "F = ?", { halo: true }));
             return s;
           },
@@ -130,7 +130,7 @@
           figure: (v, f) => {
             const s = f.svg(340, 200), cx = 110, cy = 106, R = 46 + (30 * (v.r - 48)) / 112;
             s.add(f.path(`M ${cx + R * Math.cos(0.4)} ${cy - R * Math.sin(0.4)} A ${R} ${R} 0 1 0 ${cx + R * Math.cos(0.4)} ${cy + R * Math.sin(0.4)}`, "thin"), f.yuk(cx, cy, "+", { r: 16, et: "+Ze", etDy: 28 }), f.yuk(cx + R, cy, "−", { r: 9, size: 12 }), f.text(cx + R + 26, cy, "−e", { halo: true }),
-              f.dimH(cx, cx + R, 14, "r = " + f.n(v.r) + " pm", false, true), f.arrow(cx + R - 6, cy + 22, cx + R - 30, cy + 22, "acc", 7), f.text(cx + R + 40, cy + 24, "F = " + f.n(230400 * v.Z / (v.r * v.r)) + " nN", { halo: true }));
+              f.dimH(cx, cx + R, 24, "r = " + f.n(v.r) + " pm", false, true), f.arrow(cx + R - 6, cy + 22, cx + R - 30, cy + 22, "acc", 7), f.text(cx + R + 40, cy + 24, "F = " + f.n(230400 * v.Z / (v.r * v.r)) + " nN", { halo: true }));
             return s;
           },
           text: X((w) => w("Tek elektronlu bir iyonda elektron, çekirdekten r = {r} pm uzaklıktadır ve çekirdek ile elektron arasındaki elektriksel çekim kuvvetinin büyüklüğü {=230400*Z/(r*r):0} nN'dur. Elektronun yükü −e olduğuna göre çekirdeğin yükü +Ze'dir; Z kaçtır? (e = 1,6·10⁻¹⁹ C, k = 9·10⁹ N·m²/C², 1 pm = 10⁻¹² m, 1 nN = 10⁻⁹ N)",
@@ -176,7 +176,7 @@
           distractors: ["2 * Zt", "Zt / 2", "Zt + 2", "Zt - 2"],
           figure: (v, f) => {
             const s = f.svg(340, 124), y = 66, rt = 11 + v.Zt * 0.7, xa = 70, xt = 70 + 100 + (110 * (v.r - 24)) / 72;
-            s.add(f.yuk(xa, y, "+", { r: 12, et: "α", etDy: 24 }), f.yuk(xt, y, "+", { r: rt, et: FC(f, "hedef çekirdek", "target nucleus", "Zielkern"), etDy: rt + 14 }), f.dimH(xa, xt, 18, "r = " + f.n(v.r) + " fm", false, true),
+            s.add(f.yuk(xa, y, "+", { r: 12, et: "α", etDy: 24 }), f.yuk(xt, y, "+", { r: rt, et: FC(f, "hedef çekirdek", "target nucleus", "Zielkern"), etDy: rt + 14 }), f.dimH(xa, xt, 24, "r = " + f.n(v.r) + " fm", false, true),
               f.arrow(xa - 12, y, xa - 44, y, "acc", 7), f.arrow(xt + rt + 3, y, xt + rt + 25, y, "acc", 7), f.text((xa + xt) / 2, y - 22, "F = " + f.n(460.8 * v.Zt / (v.r * v.r)) + " N", { halo: true }));
             return s;
           },

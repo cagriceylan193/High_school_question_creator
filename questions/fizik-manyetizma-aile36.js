@@ -111,9 +111,9 @@
     const s = f.svg(340, 196), cx = 170, cy = 80;
     s.add(f.miknatis(30, cy - 17, 70, 34, {}), f.miknatis(240, cy - 17, 70, 34, {}));
     s.add(f.arrow(104, cy - 36, 236, cy - 36, "ln", 7), f.text(100, cy - 36, "B = " + o.Bet, { a: "end", cls: "b", halo: true }));
-    s.add(f.rect(cx - 36, cy - 24, 72, 48, "obj", 2), f.line(cx, cy - 60, cx, cy + 62, "dash"));
+    s.add(f.rect(cx - 36, cy - 24, 72, 48, "obj", 2), f.line(cx, cy - 60, cx, cy - 24, "dash"), f.line(cx, cy + 24, cx, cy + 62, "dash"));
     s.add(f.text(cx, cy, "N = " + (o.Net || f.n(o.N)), { halo: true }), f.text(cx + 44, cy + 36, "A = " + o.Aet, { a: "start", cls: "mut", halo: true }));
-    s.add(f.path(`M ${cx + 24} ${cy - 62} A 28 12 0 1 1 ${cx - 24} ${cy - 62}`, "acc"), f.text(cx - 40, cy - 70, "ω = " + o.wet, { a: "end", cls: "b", halo: true }));
+    s.add(f.path(`M ${cx + 24} ${cy - 62} A 28 12 0 1 1 ${cx - 24} ${cy - 62}`, "acc"), f.text(cx - 40, cy - 66, "ω = " + o.wet, { a: "end", cls: "b", halo: true }));
     if (o.dekor === "krank") s.add(f.line(cx, cy + 62, cx, cy + 70, "ln thick"), f.line(cx, cy + 70, cx + 30, cy + 70, "ln thick"), f.circle(cx + 30, cy + 70, 4), f.text(cx + 40, cy + 70, FC(f, "el krankı", "hand crank", "Handkurbel"), { a: "start", cls: "mut", halo: true }));
     else if (o.dekor === "turbin") { s.add(f.line(cx, cy + 62, cx, cy + 84, "ln thick")); for (const a of [90, 210, 330]) s.add(f.line(cx, cy + 84, cx + 26 * Math.cos(a * D2R), cy + 84 - 26 * Math.sin(a * D2R), "ln thick")); s.add(f.text(cx + 40, cy + 92, FC(f, "rüzgâr türbini", "wind turbine", "Windturbine"), { a: "start", cls: "mut", halo: true })); }
     else if (o.dekor === "su") s.add(f.line(cx, cy + 62, cx, cy + 76, "ln thick"), f.circle(cx, cy + 90, 14), f.path(`M ${cx - 70} ${cy + 74} q 8 6 16 0 q 8 6 16 0`, "thin"), f.text(cx + 24, cy + 90, FC(f, "su çarkı", "water wheel", "Wasserrad"), { a: "start", cls: "mut", halo: true }));

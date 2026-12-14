@@ -211,7 +211,7 @@
     s.add(f.line(cx, cy, cx + Rp * 0.7, cy - Rp * 0.7, "thin"), f.text(cx + Rp * 0.7 + 6, cy - Rp * 0.7 + 2, "R = " + f.n(v.R) + " m", { a: "start", cls: "mut", halo: true }));
     const et = mod === "h" ? "v = " + f.n(v.v) + " m/s" : mod === "v" ? "v = ?" : mod === "N" ? "N = ?" : "N = 0";
     s.add(f.arrow(cx + 22, cy - Rp - 8, cx - 22, cy - Rp - 8, "acc"), f.text(cx, cy - Rp - 22, et, { cls: "b", halo: true }));
-    if (mod === "N") s.add(f.text(8, 10, "m = " + f.n(v.m) + " kg", { a: "start", halo: true }));
+    if (mod === "N") s.add(f.text(8, 14, "m = " + f.n(v.m) + " kg", { a: "start", halo: true }));
     return s;
   };
   const LH = "2 * R + v * v / 20", LV = "sqrt(20 * (h - 2 * R))", LN = "m * 20 * (h - 2 * R) / R - m * 10", LM = "2.5 * R";

@@ -296,7 +296,7 @@
       f.dashed(x0, y0, x0 + sg * 85, y0),
       f.path(`M ${x0 + sg * 30} ${y0} A 30 30 0 0 ${o.dir === "push" ? 1 : 0} ${x0 + sg * 30 * Math.cos(rad)} ${y0 - 30 * Math.sin(rad)}`, "thin"),
       f.text(x0 + sg * 46, y0 - 10, f.$("ang") + "°", { cls: "mut", halo: true }),
-      f.text(tx + (o.dir === "push" ? 0 : 6), ty - 12, "F = " + (o.unk ? "?" : f.$("F") + " N"), { halo: true, a: o.dir === "push" ? "middle" : "start" }),
+      f.text(tx + (o.dir === "push" ? 0 : 6), Math.max(ty - 12, 12), "F = " + (o.unk ? "?" : f.$("F") + " N"), { halo: true, a: o.dir === "push" ? "middle" : "start" }),
       f.text(10, y + 24, f.t(o.ad), { cls: "mut", a: "start" }), f.text(310, y + 24, "k = " + f.$("k"), { cls: "mut", a: "end" }));
     return s;
   };
@@ -1331,8 +1331,8 @@
           "Von einem {H} m über dem Meer liegenden Schiffsdeck wird eine leere Signalhülse mit {v0} m/s unter {ang}° schräg nach oben ins Meer geworfen. Nach wie vielen Sekunden trifft sie auf das Wasser? (Luftwiderstand vernachlässigbar)",
         )),
         figure: (v, f) => {
-          const s = f.svg(340, 170);
-          s.add(f.poly([[10, 40], [90, 40], [80, 150], [10, 150]], "thin"), f.su(80, 330, 150), f.insan(70, 40, ""), f.path("M 84 30 Q 170 -20 300 148", "dash"), f.dimV(100, 40, 150, f.$("H") + " m", false));
+          const s = f.svg(340, 180);
+          s.add(f.poly([[10, 50], [90, 50], [80, 160], [10, 160]], "thin"), f.su(80, 330, 160), f.insan(70, 50, ""), f.path("M 84 40 Q 170 -10 300 158", "dash"), f.dimV(100, 50, 160, f.$("H") + " m", false));
           return s;
         },
         steps: {
