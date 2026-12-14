@@ -1345,4 +1345,19 @@ QB.curriculum({
   "yazili-enerji-yay-gerekli-sikisma": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.12.2.5 enerji dönüşümü
   "yazili-enerji-acili-kuvvet-is": 12,  // FİZ.12.2.4 sürtünme kuvvetinin işi / FİZ.12.2.2 iş-kinetik enerji (açılı kuvvet)
   "yazili-enerji-yaya-dusme-sikisma": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.12.2.5 enerji dönüşümü (yaya çarpma)
+  // --- questions/fizik-hareket-aile52.js (iskelet) ---
+  "yazili-hareket-iki-isaret-arasi": 10,  // FİZ.10.1.3 yatay doğrultuda sabit ivmeli hareket
+  "yazili-hareket-tepe-yuksekligi": 11,  // FİZ.11.1.1 serbest düşme ivmesi; düşey yukarı atış
+  "yazili-hareket-duraktan-duraga": 10,  // FİZ.10.1.3 sabit ivmeli hareket evreleri (hızlanma, sabit hız, yavaşlama)
+  "yazili-hareket-itki-sonrasi-yukselme": 11,  // FİZ.11.1.1 serbest düşme ivmesi; itki sonrası düşey yukarı hareket
+  // --- questions/fizik-momentum-aile52.js (iskelet) ---
+  "yazili-momentum-kenetlenen-iki-cisim": 12,  // FİZ.12.1.4 momentumun korunumu
+  "yazili-momentum-ustten-yuk-binmesi": 12,  // FİZ.12.1.3 itme–momentum değişimi; FİZ.12.1.4 korunum
+  "yazili-momentum-ayrilan-parcalarin-kaymasi": 12,  // FİZ.12.1.4 momentumun korunumu (durgun sistemin ayrılması)
+  "yazili-momentum-dik-carpisma-kayma-izi": 12,  // FİZ.12.1.4 iki boyutta momentumun korunumu (esnek olmayan çarpışma)
+  // --- questions/fizik-tork-aile52.js (iskelet) ---
+  "yazili-tork-cikrik-kol-tamburu": 12,  // FİZ.12.1.1 tork; FİZ.12.1.2 denge (çıkrık)
+  "yazili-tork-surgulu-kantar": 12,  // FİZ.12.1.1 tork; FİZ.12.1.2 denge ve kütle merkezi (sürgülü kantar)
+  "yazili-tork-merdiven-kayma-siniri": 12,  // FİZ.12.1.1 tork; FİZ.12.1.2 denge (duvara dayalı merdiven)
+  "yazili-tork-kapi-mentese-kuvvetleri": 12,  // FİZ.12.1.1 tork; FİZ.12.1.2 denge (iki menteşeli kapı)
 });
