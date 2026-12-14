@@ -45,4 +45,15 @@ S["yazili-enerji-salinim-mekanik-kayip"] = {
 // Birim kütle başına, y1 yüksekliğinden y2 yüksekliğine inerken yer çekiminin yaptığı iş (1 mm adımlarla).
 function isGrav(y1, y2) { let W = 0; const n = Math.round(Math.abs(y1 - y2) * 1000); for (let i = 0; i < n; i++) W += G * 0.001; return W; }
 
+// Yatay yol: Newton'un 2. yasasıyla ivme, kinematikle son sürat (enerjiden bağımsız yol); işler tanımdan.
+S["yazili-enerji-is-kinetik-teorem-yatay"] = {
+  parts: {
+    0: (s) => s.sF * s.F * s.d,
+    1: (s) => -s.f * s.d,
+    2: (s) => { const a = (s.sF * s.F - s.f) / s.m, v2 = s.v0 * s.v0 + 2 * a * s.d; return 0.5 * s.m * v2 - 0.5 * s.m * s.v0 * s.v0; },
+    3: (s) => { const a = (s.sF * s.F - s.f) / s.m; return Math.sqrt(s.v0 * s.v0 + 2 * a * s.d); },
+    4: (s) => { const a = (s.sF * s.F - s.f) / s.m, v = Math.sqrt(s.v0 * s.v0 + 2 * a * s.d), b = s.f / s.m; return (v * v) / (2 * b); },
+  },
+};
+
 module.exports = S;

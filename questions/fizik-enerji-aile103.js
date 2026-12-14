@@ -2,6 +2,7 @@
 //   1) referans düzeyine göre potansiyel enerji, değişimi ve yer çekiminin işi,
 //   2) iki aşamalı enerji dönüşümünde verim zinciri ve yararlı enerjiyle kaldırma yüksekliği,
 //   3) salınan cisimde potansiyel ↔ kinetik dönüşüm ve sürtünmeyle mekanik enerji kaybı,
+//   4) yatay yolda iş–kinetik enerji teoremi (işaretli işler) ve kuvvet kalkınca duruş yolu.
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır (MEB/ÖSYM/yayınevi sorularından alınmamıştır).
 // Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız çözümle (tools/solvers-aile103.js) yeniden hesaplar.
 (function () {
@@ -392,6 +393,112 @@
           text: X((w) => w("Bir spor salonunda tavana asılı {m} kg kütleli bir kum torbasının asılma noktası ile kütle merkezi arasındaki uzaklık 1,5 m'dir. Antrenör torbayı, kütle merkezi en alt konumundan (O) {H} m yükselecek biçimde A konumuna çekip ilk hızsız bırakıyor (şekil). İlk inişte hava direnci ve zincirdeki sürtünme önemsenmeyecek kadar küçüktür; torbaya hiç vurulmazsa birkaç salınım sonra kütle merkezi en çok {H2} m yükseğe çıkabiliyor. (g = 10 m/s²; yükseklikleri kütle merkezine göre alınız.)",
             "In a gym a {m} kg punching bag hangs from the ceiling; its centre of mass is 1.5 m from the suspension point. The coach pulls the bag to position A, so that its centre of mass is {H} m above its lowest position (O), and releases it from rest (figure). On the first descent air resistance and friction in the chain are negligible; if nobody hits the bag, after several swings its centre of mass rises only to {H2} m. (g = 10 m/s²; take all heights at the centre of mass.)",
             "In einer Sporthalle hängt ein Boxsack ({m} kg) an der Decke; sein Schwerpunkt ist 1,5 m vom Aufhängepunkt entfernt. Der Trainer zieht den Sack in die Lage A, sodass der Schwerpunkt {H} m über seiner tiefsten Lage (O) liegt, und lässt ihn aus der Ruhe los (Abbildung). Beim ersten Herabschwingen sind Luftwiderstand und Reibung in der Kette vernachlässigbar; schlägt niemand auf den Sack, steigt sein Schwerpunkt nach einigen Schwingungen nur noch {H2} m hoch. (g = 10 m/s²; alle Höhen auf den Schwerpunkt beziehen.)")),
+        },
+      ],
+    });
+  }
+
+  // ---------- 4) Yatay yolda iş–kinetik enerji teoremi ve kuvvet kalkınca duruş yolu (FİZ.10.2.2) ----------
+  {
+    // Yatay sahne: 1. konumda cisim (v₀, F, f okları), d kadar ötede 2. konumda hayalet cisim (v = ?); d ölçüsü zeminin altında.
+    // o: {ciz: (s, f, x, yz, cls) cisim, zemin: (s, f, yz) yüzey, ip: true ise F oku cismin önündeki ipten çekilir}
+    const yol = (o) => (v, f) => {
+      const s = f.svg(340, 150), yz = 100, x1 = 130, x2 = 290, ileri = v.sF > 0, w = o.w || 24;
+      o.zemin(s, f, yz);
+      o.ciz(s, f, x2, yz, "ghost");
+      o.ciz(s, f, x1, yz, "obj");
+      s.add(f.arrow(x1 - 14, yz - 56, x1 + 30, yz - 56, "thin", 6), f.text(x1 + 8, yz - 66, "v₀ = " + f.$("v0") + " m/s", { cls: "mut", halo: true }));
+      s.add(f.arrow(x2 - 14, yz - 56, x2 + 20, yz - 56, "thin", 6), f.text(x2 + 3, yz - 66, "v = ?", { cls: "mut", halo: true }));
+      if (ileri) s.add(f.arrow(x1 + w, yz - 24, x1 + w + 50, yz - 24, "ln", 8), f.text(x1 + w + 32, yz - 33, "F = " + f.$("F") + " N", { cls: "b", halo: true }));
+      else s.add(f.arrow(x1 - w, yz - 30, x1 - w - 50, yz - 30, "ln", 8), f.text(x1 - w - 26, yz - 39, "F = " + f.$("F") + " N", { cls: "b", halo: true }));
+      s.add(f.arrow(x1 - w - 2, yz - 6, x1 - w - 56, yz - 6, "thin", 6), f.text(x1 - w - 30, yz - 13, "f = " + f.$("f") + " N", { cls: "mut", halo: true }));
+      s.add(f.line(x1, yz + 4, x1, yz + 32, "dash"), f.line(x2, yz + 4, x2, yz + 32, "dash"), f.dimH(x1, x2, yz + 28, "d = " + f.$("d") + " m", true, true));
+      return s;
+    };
+    const IV = { WF: "sF * F * d", Wf: "-f * d", Wn: "(sF * F - f) * d", v: "sqrt(v0 * v0 + 2 * (sF * F - f) * d / m)", s2: "m * (v0 * v0 + 2 * (sF * F - f) * d / m) / (2 * f)" };
+    const ik = (smax) => [isInt("10 * v"), isInt("10 * s2"), isInt("100 * WF"), isInt("100 * Wf"), "v > 0.4", "abs(Wn) > 0.001", `s2 <= ${smax}`];
+    QB.add({
+      id: "yazili-enerji-is-kinetik-teorem-yatay", subject: "fizik", topic: "enerji", grade: 9, level: 2,
+      aile: "aile103", outcome: "FİZ.10.2.2",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 1, unit: "J", answer: "WF", decimals: 2,
+          text: L3("d yolu boyunca F kuvvetinin yaptığı iş kaç J'dür? (İşaretiyle yazınız.)", "How much work, in J, does the force F do over the distance d? (Give the sign.)", "Wie viel Arbeit in J verrichtet die Kraft F längs der Strecke d? (Mit Vorzeichen.)"),
+          solution: L3("{if:sF > 0|F, hareket yönündedir: W<sub>F</sub> = F · d = {F} · {d} = {WF} J (pozitif).|F, hareket yönüne terstir: W<sub>F</sub> = −F · d = −{F} · {d} = {WF} J (negatif).}",
+            "{if:sF > 0|F points along the motion: W<sub>F</sub> = F · d = {F} · {d} = {WF} J (positive).|F points against the motion: W<sub>F</sub> = −F · d = −{F} · {d} = {WF} J (negative).}",
+            "{if:sF > 0|F zeigt in Bewegungsrichtung: W<sub>F</sub> = F · d = {F} · {d} = {WF} J (positiv).|F zeigt gegen die Bewegung: W<sub>F</sub> = −F · d = −{F} · {d} = {WF} J (negativ).}") },
+        { kind: "number", points: 1, unit: "J", answer: "Wf", decimals: 2,
+          text: L3("Aynı yolda sürtünme (direnç) kuvvetinin yaptığı iş kaç J'dür? (İşaretiyle yazınız.)", "How much work, in J, does the friction (resistive) force do over the same distance? (Give the sign.)", "Wie viel Arbeit in J verrichtet die Reibungs- (Widerstands-)kraft auf derselben Strecke? (Mit Vorzeichen.)"),
+          solution: L3("Sürtünme her zaman harekete terstir: W<sub>f</sub> = −f · d = −{f} · {d} = {Wf} J.", "Friction always opposes the motion: W<sub>f</sub> = −f · d = −{f} · {d} = {Wf} J.", "Reibung wirkt immer gegen die Bewegung: W<sub>f</sub> = −f · d = −{f} · {d} = {Wf} J.") },
+        { kind: "number", points: 2, unit: "J", answer: "Wn", decimals: 2,
+          text: L3("Cismin kinetik enerjisindeki değişim kaç J'dür?", "What is the change in the kinetic energy of the body, in J?", "Wie groß ist die Änderung der Bewegungsenergie des Körpers in J?"),
+          solution: L3("İş–kinetik enerji teoremi: ΔE<sub>k</sub> = W<sub>net</sub> = W<sub>F</sub> + W<sub>f</sub> = {WF} + ({Wf}) = {Wn} J{if:Wn < 0| (kinetik enerji azalır)|}. (Ağırlık ve yolun tepki kuvveti harekete dik olduğundan iş yapmaz.)",
+            "Work–energy theorem: ΔE<sub>k</sub> = W<sub>net</sub> = W<sub>F</sub> + W<sub>f</sub> = {WF} + ({Wf}) = {Wn} J{if:Wn < 0| (the kinetic energy decreases)|}. (Weight and normal force are perpendicular to the motion and do no work.)",
+            "Arbeitssatz: ΔE<sub>k</sub> = W<sub>netto</sub> = W<sub>F</sub> + W<sub>f</sub> = {WF} + ({Wf}) = {Wn} J{if:Wn < 0| (die Bewegungsenergie nimmt ab)|}. (Gewichts- und Normalkraft stehen senkrecht zur Bewegung und verrichten keine Arbeit.)") },
+        { kind: "number", points: 2, unit: "m/s", answer: "v", decimals: 1,
+          text: L3("d yolunun sonunda cismin sürati kaç m/s'dir?", "What is the speed of the body at the end of the distance d, in m/s?", "Wie groß ist das Tempo des Körpers am Ende der Strecke d in m/s?"),
+          partial: [{ points: 1, text: L3("½ · m · v² = ½ · m · v₀² + W<sub>net</sub> eşitliğini kurar.", "Sets up ½ · m · v² = ½ · m · v₀² + W<sub>net</sub>.", "Stellt ½ · m · v² = ½ · m · v₀² + W<sub>netto</sub> auf.") }],
+          solution: L3("Başta E<sub>k</sub> = ½ · {m} · {v0}² = {=m*v0*v0/2:3} J. Sonda E<sub>k</sub> = {=m*v0*v0/2:3} + ({Wn}) = {=m*v*v/2:3} J = ½ · {m} · v² → v = {v} m/s.",
+            "Initially E<sub>k</sub> = ½ · {m} · {v0}² = {=m*v0*v0/2:3} J. At the end E<sub>k</sub> = {=m*v0*v0/2:3} + ({Wn}) = {=m*v*v/2:3} J = ½ · {m} · v² → v = {v} m/s.",
+            "Anfangs E<sub>k</sub> = ½ · {m} · {v0}² = {=m*v0*v0/2:3} J. Am Ende E<sub>k</sub> = {=m*v0*v0/2:3} + ({Wn}) = {=m*v*v/2:3} J = ½ · {m} · v² → v = {v} m/s.") },
+        { kind: "number", points: 2, unit: "m", answer: "s2", decimals: 1,
+          text: L3("d yolunun sonunda F kuvveti ortadan kalkarsa cisim, aynı sürtünme kuvvetinin etkisiyle duruncaya kadar kaç m daha yol alır?", "If the force F stops acting at the end of d, how many more metres does the body travel before the same friction force stops it?", "Wenn die Kraft F am Ende von d wegfällt, wie viele Meter legt der Körper noch zurück, bis ihn dieselbe Reibungskraft anhält?"),
+          solution: L3("Kalan kinetik enerjinin tamamını sürtünme alır: f · s = ½ · m · v² → s = {=m*v*v/2:3} / {f} = {s2} m.", "Friction removes all the remaining kinetic energy: f · s = ½ · m · v² → s = {=m*v*v/2:3} / {f} = {s2} m.", "Die Reibung nimmt die gesamte restliche Bewegungsenergie auf: f · s = ½ · m · v² → s = {=m*v*v/2:3} / {f} = {s2} m.") },
+        { kind: "text", points: 2,
+          text: L3("1. ve 2. maddelerde bulduğunuz işlerin işaretleri ne anlama gelir? Sürtünmeye karşı harcanan enerji nereye gider?", "What do the signs of the works you found in items 1 and 2 mean? Where does the energy spent against friction go?", "Was bedeuten die Vorzeichen der Arbeiten aus den Punkten 1 und 2? Wohin geht die gegen die Reibung aufgewandte Energie?"),
+          model: L3("{if:sF > 0|F'nin işi pozitiftir: F cisme enerji aktarır.|F'nin işi negatiftir: F cisimden enerji alır, onu yavaşlatır.} Sürtünmenin işi negatiftir: sürtünme cismin kinetik enerjisini azaltır. Sürtünmeye karşı harcanan {=f*d:2} J yok olmaz; temas eden yüzeylerde{if:kurgu == 2| ve suda| ve havada} ısıya (bir kısmı sese) dönüşerek çevreye geçer.",
+            "{if:sF > 0|The work of F is positive: F transfers energy to the body.|The work of F is negative: F takes energy from the body and slows it down.} The work of friction is negative: friction reduces the kinetic energy of the body. The {=f*d:2} J spent against friction is not destroyed; it becomes heat (partly sound) at the surfaces in contact{if:kurgu == 2| and in the water| and in the air} and passes to the surroundings.",
+            "{if:sF > 0|Die Arbeit von F ist positiv: F überträgt Energie auf den Körper.|Die Arbeit von F ist negativ: F entzieht dem Körper Energie und bremst ihn.} Die Arbeit der Reibung ist negativ: Die Reibung verringert die Bewegungsenergie des Körpers. Die gegen die Reibung aufgewandten {=f*d:2} J verschwinden nicht; sie werden an den berührenden Flächen{if:kurgu == 2| und im Wasser| und in der Luft} zu Wärme (teils Schall) und gehen an die Umgebung."),
+          rubric: [
+            { points: 1, text: L3("Pozitif işin enerji aktardığını, negatif işin enerji aldığını açıklar.", "Explains that positive work transfers energy to the body and negative work takes it away.", "Erklärt, dass positive Arbeit Energie zuführt und negative Arbeit Energie entzieht.") },
+            { points: 1, text: L3("Sürtünmeye harcanan enerjinin ısıya dönüştüğünü belirtir.", "States that the energy spent against friction becomes heat.", "Gibt an, dass die gegen die Reibung aufgewandte Energie zu Wärme wird.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 market arabası
+          vars: { sF: { values: [1] }, m: { values: [20, 25, 30, 40] }, v0: { values: [0.5, 1, 1.5] }, F: { values: [30, 40, 50, 60] }, f: { values: [10, 15, 20] }, d: { values: [2, 3, 4, 5] }, ...IV },
+          where: ik(20),
+          figure: yol({ zemin: (s, f, yz) => s.add(f.ground(16, 330, yz)),
+            ciz: (s, f, x, yz, c) => s.add(f.poly([[x - 22, yz - 36], [x + 22, yz - 36], [x + 16, yz - 12], [x - 16, yz - 12]], c), f.line(x - 22, yz - 36, x - 30, yz - 42, "thin"), f.circle(x - 11, yz - 5, 4.5, c), f.circle(x + 11, yz - 5, 4.5, c)) }),
+          text: X((w) => w("Bir markette ürünlerle dolu bir market arabasının toplam kütlesi {m} kg'dır. Araba düz zeminde {v0} m/s süratle giderken müşteri onu yatay ve hareket yönünde {F} N'luk kuvvetle {d} m boyunca itiyor. Bu sırada tekerleklere etki eden toplam sürtünme kuvveti {f} N'dur (şekil; F ve f sabittir). Aşağıdaki soruları cevaplayınız.",
+            "In a supermarket a trolley full of goods has a total mass of {m} kg. While it moves on the level floor at {v0} m/s, a customer pushes it horizontally in the direction of motion with a force of {F} N over {d} m. Meanwhile the total friction force on the wheels is {f} N (figure; F and f are constant). Answer the questions.",
+            "In einem Supermarkt hat ein voll beladener Einkaufswagen die Gesamtmasse {m} kg. Während er auf dem ebenen Boden mit {v0} m/s rollt, schiebt ihn eine Kundin waagerecht in Bewegungsrichtung mit {F} N über {d} m. Dabei wirkt auf die Räder insgesamt eine Reibungskraft von {f} N (Abbildung; F und f sind konstant). Beantworte die Fragen.")),
+        },
+        { // k2 kano rıhtıma çekiliyor
+          vars: { sF: { values: [1] }, m: { values: [60, 75, 80, 90] }, v0: { values: [0.5, 1] }, F: { values: [40, 50, 60, 80] }, f: { values: [10, 20, 30] }, d: { values: [4, 5, 6, 8, 10] }, ...IV },
+          where: ik(30),
+          figure: yol({ w: 34, zemin: (s, f, yz) => s.add(f.rect(0, yz - 6, 318, 16, "liq"), f.rect(318, yz - 30, 22, 46, "obj")),
+            ciz: (s, f, x, yz, c) => s.add(f.poly([[x - 28, yz - 18], [x + 26, yz - 18], [x + 16, yz - 4], [x - 20, yz - 4]], c), f.rect(x - 10, yz - 26, 14, 8, c, 2)) }),
+          text: X((w) => w("İçinde malzeme bulunan bir kanonun toplam kütlesi {m} kg'dır. Kano durgun suda {v0} m/s süratle rıhtıma doğru ilerlerken rıhtımdaki görevli, kanonun burnuna bağlı ipi yatay doğrultuda {F} N'luk kuvvetle çekerek kanoyu {d} m boyunca çekiyor. Suyun kanoya uyguladığı direnç kuvveti {f} N'dur (şekil; F ve f sabittir). Aşağıdaki soruları cevaplayınız.",
+            "A canoe loaded with gear has a total mass of {m} kg. While it moves through still water towards the pier at {v0} m/s, a worker on the pier pulls the rope tied to its bow horizontally with a force of {F} N over {d} m. The resistive force of the water on the canoe is {f} N (figure; F and f are constant). Answer the questions.",
+            "Ein mit Ausrüstung beladenes Kanu hat die Gesamtmasse {m} kg. Während es im ruhigen Wasser mit {v0} m/s auf den Steg zufährt, zieht eine Helferin auf dem Steg das am Bug befestigte Seil waagerecht mit {F} N über {d} m. Die Widerstandskraft des Wassers auf das Kanu beträgt {f} N (Abbildung; F und f sind konstant). Beantworte die Fragen.")),
+        },
+        { // k3 hokey diski sopayla sürülüyor
+          vars: { sF: { values: [1] }, m: { values: [0.16] }, v0: { values: [0.5, 1, 1.5, 2] }, F: { values: [5, 6, 8, 10, 16, 20] }, f: { values: [0.2, 0.3, 0.4] }, d: { values: [0.2, 0.3, 0.4, 0.5, 0.6] }, ...IV },
+          where: ik(45),
+          figure: yol({ w: 16, zemin: (s, f, yz) => s.add(f.rect(0, yz, 340, 10, "liq"), f.line(0, yz, 340, yz)),
+            ciz: (s, f, x, yz, c) => s.add(f.rect(x - 13, yz - 8, 26, 8, c, 2)) }),
+          text: X((w) => w("Buz pistinde {v0} m/s süratle kaymakta olan {m} kg kütleli hokey diskine bir oyuncu, sopasıyla hareket yönünde yatay {F} N'luk kuvvet uygulayarak diski {d} m boyunca sürüyor. Buzun diske uyguladığı sürtünme kuvveti {f} N'dur (şekil; F ve f sabittir, hava direncini önemsemeyiniz). Aşağıdaki soruları cevaplayınız.",
+            "On an ice rink a {m} kg hockey puck slides at {v0} m/s. A player drives it with the stick, applying a horizontal force of {F} N in the direction of motion over {d} m. The friction force of the ice on the puck is {f} N (figure; F and f are constant, ignore air resistance). Answer the questions.",
+            "Auf einer Eisfläche gleitet ein Eishockey-Puck ({m} kg) mit {v0} m/s. Eine Spielerin führt ihn mit dem Schläger und übt dabei über {d} m eine waagerechte Kraft von {F} N in Bewegungsrichtung aus. Die Reibungskraft des Eises auf den Puck beträgt {f} N (Abbildung; F und f sind konstant, Luftwiderstand vernachlässigen). Beantworte die Fragen.")),
+        },
+        { // k4 köpek kızağı
+          vars: { sF: { values: [1] }, m: { values: [150, 200, 250] }, v0: { values: [2, 3, 4] }, F: { values: [200, 250, 300, 400] }, f: { values: [100, 150, 200] }, d: { values: [20, 25, 30, 40, 50] }, ...IV },
+          where: ik(60),
+          figure: yol({ w: 28, zemin: (s, f, yz) => s.add(f.line(0, yz, 340, yz), f.line(0, yz + 5, 340, yz + 5, "thin")),
+            ciz: (s, f, x, yz, c) => s.add(f.rect(x - 22, yz - 26, 40, 16, c, 2), f.polyline([[x - 26, yz - 3], [x + 20, yz - 3], [x + 27, yz - 10]], "ln"), f.line(x - 16, yz - 10, x - 16, yz - 3, "thin"), f.line(x + 12, yz - 10, x + 12, yz - 3, "thin")) }),
+          text: X((w) => w("Karla kaplı düz bir yolda yüklü bir kızağın toplam kütlesi {m} kg'dır. Kızak {v0} m/s süratle giderken önüne koşulmuş köpekler, kızağı yatay ve hareket yönünde toplam {F} N'luk kuvvetle {d} m boyunca çekiyor. Karın kızağa uyguladığı sürtünme kuvveti {f} N'dur (şekil; F ve f sabittir, hava direncini önemsemeyiniz). Aşağıdaki soruları cevaplayınız.",
+            "On a level snow-covered track a loaded sled has a total mass of {m} kg. While it moves at {v0} m/s, the dogs harnessed in front pull it horizontally in the direction of motion with a total force of {F} N over {d} m. The friction force of the snow on the sled is {f} N (figure; F and f are constant, ignore air resistance). Answer the questions.",
+            "Auf einer ebenen, verschneiten Strecke hat ein beladener Schlitten die Gesamtmasse {m} kg. Während er mit {v0} m/s fährt, ziehen ihn die vorgespannten Hunde waagerecht in Bewegungsrichtung mit insgesamt {F} N über {d} m. Die Reibungskraft des Schnees auf den Schlitten beträgt {f} N (Abbildung; F und f sind konstant, Luftwiderstand vernachlässigen). Beantworte die Fragen.")),
+        },
+        { // k5 depoda yavaşlatılan taşıma arabası (F harekete ters)
+          vars: { sF: { values: [-1] }, m: { values: [40, 50, 60, 80] }, v0: { values: [3, 4, 5] }, F: { values: [60, 80, 100, 120] }, f: { values: [20, 30, 40] }, d: { values: [1, 1.5, 2, 2.5] }, ...IV },
+          where: ik(20),
+          figure: yol({ w: 26, zemin: (s, f, yz) => s.add(f.ground(16, 330, yz)),
+            ciz: (s, f, x, yz, c) => s.add(f.rect(x - 22, yz - 30, 44, 20, c, 2), f.rect(x - 24, yz - 12, 48, 4, c), f.circle(x - 14, yz - 4, 4, c), f.circle(x + 14, yz - 4, 4, c)) }),
+          text: X((w) => w("Bir depoda {m} kg kütleli yüklü bir taşıma arabası düz zeminde {v0} m/s süratle ilerliyor. Arabayı yavaşlatmak isteyen bir işçi ona hareket yönüne ters, yatay {F} N'luk kuvvet uyguluyor; araba bu sırada {d} m yol alıyor. Tekerleklere etki eden toplam sürtünme kuvveti {f} N'dur (şekil; F ve f sabittir). Aşağıdaki soruları cevaplayınız.",
+            "In a warehouse a loaded hand cart of mass {m} kg rolls on the level floor at {v0} m/s. To slow it down, a worker applies a horizontal force of {F} N opposite to the direction of motion; meanwhile the cart travels {d} m. The total friction force on the wheels is {f} N (figure; F and f are constant). Answer the questions.",
+            "In einem Lager rollt ein beladener Transportwagen ({m} kg) auf ebenem Boden mit {v0} m/s. Um ihn abzubremsen, übt ein Arbeiter eine waagerechte Kraft von {F} N entgegen der Bewegungsrichtung aus; dabei legt der Wagen {d} m zurück. Die gesamte Reibungskraft an den Rädern beträgt {f} N (Abbildung; F und f sind konstant). Beantworte die Fragen.")),
         },
       ],
     });
