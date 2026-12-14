@@ -504,7 +504,7 @@
   // ---------- fiz11-enerji-yay-grafik-kolay: kuvvet–yer değiştirme grafiğinin altındaki alan = iş / yay enerjisi ----------
   {
     const O = { subject: "fizik", topic: "enerji", grade: 11, level: 1 };
-    const G0 = (o) => ({ x: 56, y: 22, w: 220, h: 130, fx: (t) => String(t).replace(".", ","), fy: (t) => String(t).replace(".", ","), ...o });
+    const G0 = (o) => ({ x: 56, y: 28, w: 220, h: 130, fx: (t) => String(t).replace(".", ","), fy: (t) => String(t).replace(".", ","), ...o });
     QB.add({
       id: "fiz11-enerji-yay-grafik-kolay", ...O, aile: "enerji-yay-grafik", unit: "J",
       scenarios: [
