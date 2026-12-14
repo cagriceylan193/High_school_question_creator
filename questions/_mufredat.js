@@ -1212,6 +1212,32 @@ QB.curriculum({
   "fiz12-bhh-dusey-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ivmeli-sarkac-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-carpisma-genlik-zor": 0,  // BHH Maarif'te yok (AYT)
+  // --- aile44 ---
+  "yazili-kaldirma-ipli-batik-gerilme": 9,  // FİZ.9.3.5 kaldırma kuvveti, ipli batık cisim
+  "yazili-kaldirma-yuzme-batik-hacim-orani": 9,  // FİZ.9.3.5 yüzen cismin batık hacmi
+  "yazili-kaldirma-bagli-cisimler-batik-hacim": 9,  // FİZ.9.3.5 iki cisimli yüzme (sınıf alanı 10)
+  "yazili-kaldirma-iki-sivi-arayuzde-yuzen": 9,  // FİZ.9.3.5 iki sıvı arasında yüzen cisim (sınıf alanı 10)
+  "yazili-bilim-tekrarli-olcum-hata": 9,  // FİZ.9.1.4 ölçme, ölçümde hata (ortalama, mutlak/bağıl hata)
+  "yazili-bilim-dogrusal-grafik-egim-okuma": 9,  // FİZ.9.1.4 grafik okuma, eğim (doğru orantı)
+  "yazili-basinc-kap-taban-kuvvet-agirlik": 9,  // FİZ.9.3.2 durgun sıvılarda basınç, taban kuvveti
+  "yazili-basinc-acik-manometre-gaz-basinci": 9,  // FİZ.9.3.4 açık uçlu manometre, gaz basıncı
+  "yazili-elektrostatik-ozdes-kureler-dokunma-yuk": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-elektrostatik-farkli-yaricap-kure-yuk-paylasimi": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-elektrik-ampul-devre-akim-guc-parlaklik": 10,  // FİZ.10.3.4 dirençlerin bağlanması, eşdeğer direnç, güç
+  "yazili-elektrik-pil-grubu-ampul-yanma-suresi": 10,  // FİZ.10.3.5 üreteçlerin bağlanması (seri, paralel, ters)
+  // --- aile43 ---
+  "fiz10-manyetizma-halka-merkez-kolay": 11,  // FİZ.11.2.6 akım makarasının merkez alanı (halka)
+  "fiz10-manyetizma-bobin-tel-boyu-kolay": 11,  // FİZ.11.2.6 akım makarasının alanı (telden bobin)
+  "fiz10-manyetizma-yuk-akim-alan-kolay": 11,  // FİZ.11.2.5 düz telin alanı (yük akışı → akım)
+  "fiz10-manyetizma-halka-merkez-ters-orta": 11,  // FİZ.11.2.6 akım makarasının merkez alanı (ters soru)
+  "fiz10-manyetizma-bobin-tel-boyu-ters-orta": 11,  // FİZ.11.2.6 akım makarasının alanı (ters soru, telden bobin)
+  "fiz10-manyetizma-yuk-akim-alan-ters-orta": 11,  // FİZ.11.2.5 düz telin alanı (ters soru)
+  "fiz10-dalga-ortam-gecisi-lambda-orta": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (ortam değişimi)
+  "fiz10-dalga-yanki-sonar-orta": 10,  // FİZ.10.4.4 ses dalgasının yayılma sürati (yankı)
+  "fiz10-dalga-iki-alici-zaman-orta": 10,  // FİZ.10.4.7 depremle ilgili model (iki istasyon)
+  "fiz10-hareket-kmh-ivmeli-yol-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   // --- aile42-12 (#90) ---
   "fiz12-bhh-salinim-sayma-kolay": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-genlik-yol-kolay": 0,  // BHH Maarif'te yok (AYT)
