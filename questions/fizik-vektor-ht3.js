@@ -98,4 +98,86 @@
       ],
     });
   }
+  // ======================= 9 · vektor · denge =======================
+  // kareli zeminde ortak başlangıç düğümünden iki kuvvet çizilir; üçüncü kuvvet (cevap) çizilmez
+  function dengeFig(f, o) {
+    const s = f.svg(340, 192), c = 20, i0 = o.i0, j0 = o.j0, nx = 30 + i0 * c, ny = 22 + j0 * c;
+    const sim = { kazik: () => f.poly([[nx - 7, ny + 9], [nx + 7, ny + 9], [nx, ny - 8]], "obj"), balon: () => f.circle(nx, ny, 9, "obj") + f.line(nx, ny + 9, nx, ny + 15, "thin"),
+      blok: () => f.rect(nx - 8, ny - 8, 16, 16, "obj"), samandira: () => f.circle(nx, ny, 9, "obj") + f.circle(nx, ny, 4, "ghost"), dugum: () => "" };
+    s.add(f.vektorIzgara({ x: 30, y: 22, cols: 14, rows: 8, c, eksen: true, olcek: FC(f, "1 kare = ", "1 square = ", "1 Kästchen = ") + o.u + " N",
+      vektorler: [["F₁", i0, j0, o.ax, o.ay], ["F₂", i0, j0, o.bx, o.by]] }));
+    s.add(f.text(30, 9, FC(f, ...o.ad) + " — " + FC(f, ...o.dn), { a: "start" }), sim[o.sim](), f.dot(nx, ny, 3.5));
+    return s;
+  }
+  const dgVars = (u) => ({
+    q: { min: 1, max: 8 }, sx: "pick(q, 3, 4, -3, -4, 3, 4, -3, -4)", sy: "pick(q, 4, 3, 4, 3, -4, -3, -4, -3)",
+    ax: { values: [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5] }, ay: { values: [-3, -2, -1, 1, 2, 3] }, u: { values: u },
+    bx: "sx - ax", by: "sy - ay", f3x: "-u * sx", f3y: "-u * sy", f3: "u * sqrt(sx^2 + sy^2)",
+  });
+  const dgWhere = ["abs(bx) <= 5", "abs(by) <= 3", "bx != 0", "by != 0", "ax != bx or ay != by"];
+  {
+    QB.add({
+      id: "yazili-vektor-uc-kuvvet-denge-eksik-kuvvet", subject: "fizik", topic: "vektor", grade: 9, level: 2,
+      aile: "ht3-denge", type: "yazili", outcome: "FİZ.9.2.4",
+      parts: [
+        { kind: "number", points: 2, unit: U("N"), answer: "f3x", decimals: 0,
+          partial: [{ points: 1, text: L3("F₁ ve F₂'nin x bileşenlerini kare sayısı olarak okur ve toplar.", "Reads the x components of F₁ and F₂ in squares and adds them.", "Liest die x-Komponenten von F₁ und F₂ in Kästchen ab und addiert sie.") }],
+          text: L3("Cisim dengede olduğuna göre F₃ kuvvetinin x bileşeni kaç N'dur? (Sağ yönü pozitif alınız.)", "Since the body is in equilibrium, what is the x component of the force F₃, in N? (Take rightwards as positive.)", "Da der Körper im Gleichgewicht ist, wie groß ist die x-Komponente der Kraft F₃ in N? (Rechts positiv.)"),
+          solution: L3("Dengede toplam kuvvetin x bileşeni sıfırdır. F₁ₓ + F₂ₓ = {ax} + ({bx}) = {=ax+bx} kare = {=u*(ax+bx)} N. Bu yüzden F₃ₓ = −({=u*(ax+bx)}) = {f3x} N.", "In equilibrium the x component of the total force is zero. F₁ₓ + F₂ₓ = {ax} + ({bx}) = {=ax+bx} squares = {=u*(ax+bx)} N. Hence F₃ₓ = −({=u*(ax+bx)}) = {f3x} N.", "Im Gleichgewicht ist die x-Komponente der Gesamtkraft null. F₁ₓ + F₂ₓ = {ax} + ({bx}) = {=ax+bx} Kästchen = {=u*(ax+bx)} N. Also F₃ₓ = −({=u*(ax+bx)}) = {f3x} N.") },
+        { kind: "number", points: 2, unit: U("N"), answer: "f3y", decimals: 0,
+          partial: [{ points: 1, text: L3("F₁ ve F₂'nin y bileşenlerini toplar.", "Adds the y components of F₁ and F₂.", "Addiert die y-Komponenten von F₁ und F₂.") }],
+          text: L3("F₃ kuvvetinin y bileşeni kaç N'dur? (Yukarı yönü pozitif alınız.)", "What is the y component of the force F₃, in N? (Take upwards as positive.)", "Wie groß ist die y-Komponente der Kraft F₃ in N? (Oben positiv.)"),
+          solution: L3("F₁ᵧ + F₂ᵧ = {ay} + ({by}) = {=ay+by} kare = {=u*(ay+by)} N; dengede F₃ᵧ = −({=u*(ay+by)}) = {f3y} N.", "F₁ᵧ + F₂ᵧ = {ay} + ({by}) = {=ay+by} squares = {=u*(ay+by)} N; in equilibrium F₃ᵧ = −({=u*(ay+by)}) = {f3y} N.", "F₁ᵧ + F₂ᵧ = {ay} + ({by}) = {=ay+by} Kästchen = {=u*(ay+by)} N; im Gleichgewicht F₃ᵧ = −({=u*(ay+by)}) = {f3y} N.") },
+        { kind: "number", points: 2, unit: U("N"), answer: "f3", decimals: 0,
+          partial: [{ points: 1, text: L3("Büyüklüğü bileşenlerden √(F₃ₓ² + F₃ᵧ²) ile hesaplar.", "Calculates the magnitude from the components as √(F₃ₓ² + F₃ᵧ²).", "Berechnet den Betrag aus den Komponenten als √(F₃ₓ² + F₃ᵧ²).") }],
+          text: L3("F₃ kuvvetinin büyüklüğü kaç N'dur?", "What is the magnitude of the force F₃, in N?", "Wie groß ist der Betrag der Kraft F₃ in N?"),
+          solution: L3("F₃ = √(({f3x})² + ({f3y})²) = {f3} N.", "F₃ = √(({f3x})² + ({f3y})²) = {f3} N.", "F₃ = √(({f3x})² + ({f3y})²) = {f3} N.") },
+        { kind: "text", points: 3,
+          text: L3("Dengedeki üç kuvvet uç uca eklenirse nasıl bir şekil elde edilir? F₃'ün, F₁ ile F₂'nin bileşkesine göre büyüklüğünü ve yönünü bu şekle dayanarak açıklayınız.", "What shape is obtained when three forces in equilibrium are added tip to tail? Using this shape, explain the magnitude and direction of F₃ relative to the resultant of F₁ and F₂.", "Welche Figur entsteht, wenn drei Kräfte im Gleichgewicht aneinandergehängt werden? Erklären Sie mit dieser Figur Betrag und Richtung von F₃ im Verhältnis zur Resultierenden von F₁ und F₂."),
+          model: L3("Dengedeki üç kuvvet uç uca eklenince kapalı bir üçgen oluşur; son kuvvetin ucu ilk kuvvetin başlangıcına döner, yani toplam kuvvet sıfırdır. Bu yüzden F₃, F₁ ile F₂'nin bileşkesine büyüklükçe eşit, yönce zıttır; bileşenleri bileşkenin bileşenlerinin işaretçe tersidir.", "Three forces in equilibrium added tip to tail form a closed triangle; the tip of the last force returns to the start of the first, so the total force is zero. Therefore F₃ has the same magnitude as the resultant of F₁ and F₂ but the opposite direction; its components are those of the resultant with reversed signs.", "Drei Kräfte im Gleichgewicht bilden aneinandergehängt ein geschlossenes Dreieck; die Spitze der letzten Kraft kehrt zum Anfang der ersten zurück, die Gesamtkraft ist also null. Daher hat F₃ denselben Betrag wie die Resultierende von F₁ und F₂, aber die entgegengesetzte Richtung; seine Komponenten sind die der Resultierenden mit umgekehrten Vorzeichen."),
+          rubric: [
+            { points: 1, text: L3("Kuvvet çokgeninin (üçgenin) kapandığını belirtir.", "States that the force polygon (triangle) closes.", "Gibt an, dass sich das Kräftepolygon (Dreieck) schließt.") },
+            { points: 1, text: L3("Toplam kuvvetin sıfır olduğunu söyler.", "Says the total force is zero.", "Sagt, dass die Gesamtkraft null ist.") },
+            { points: 1, text: L3("F₃'ün bileşkeye eşit büyüklükte ve zıt yönlü olduğunu yazar.", "Writes that F₃ has equal magnitude and opposite direction to the resultant.", "Schreibt, dass F₃ gleichen Betrag und entgegengesetzte Richtung zur Resultierenden hat.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 çadır kazığı (üstten)
+          vars: dgVars([5, 10]), where: dgWhere,
+          figure: (v, f) => dengeFig(f, { i0: 7, j0: 4, sim: "kazik", ax: v.ax, ay: v.ay, bx: v.bx, by: v.by, u: v.u, ad: ["çadır kazığı (üstten görünüş)", "tent peg (view from above)", "Zelthering (Draufsicht)"], dn: ["kazık", "peg", "Hering"] }),
+          text: X((w) => w("Bir çadır kazığına iki ip bağlanmıştır; kazığa uygulanan F₁ ve F₂ kuvvetleri kareli zeminde gösterilmiştir. Kazığı yerinde tutan üçüncü bir ip daha vardır ve kazık dengededir. Bileşenleri okurken sağ ve yukarı yönleri pozitif alınız.",
+            "Two ropes are tied to a tent peg; the forces F₁ and F₂ on the peg are drawn on the square grid. A third rope also holds the peg in place and the peg is in equilibrium. When reading components take right and up as positive.",
+            "An einem Zeltheringen sind zwei Seile befestigt; die Kräfte F₁ und F₂ am Hering sind im Karogitter gezeichnet. Ein drittes Seil hält den Hering zusätzlich, und er ist im Gleichgewicht. Beim Ablesen der Komponenten gelten rechts und oben als positiv.")),
+        },
+        { // k2 balon (yandan)
+          vars: dgVars([2, 5]), where: dgWhere,
+          figure: (v, f) => dengeFig(f, { i0: 6, j0: 4, sim: "balon", ax: v.ax, ay: v.ay, bx: v.bx, by: v.by, u: v.u, ad: ["sıcak hava balonu (yandan görünüş)", "hot-air balloon (side view)", "Heißluftballon (Seitenansicht)"], dn: ["balon", "balloon", "Ballon"] }),
+          text: X((w) => w("Yerde duran, hafif rüzgârda bekleyen bir sıcak hava balonunun gövdesine iki kuvvet uygulanıyor: F₁ ve F₂ (kareli zeminde yandan görünüş). Balon sabit kalmaktadır; geri kalan tek etki bir üçüncü kuvvet olan F₃'tür. Sağ ve yukarıyı pozitif alınız.",
+            "Two forces act on the envelope of a hot-air balloon waiting in a light breeze: F₁ and F₂ (side view on the square grid). The balloon stays still; the only remaining effect is a third force F₃. Take right and up as positive.",
+            "Auf die Hülle eines in leichtem Wind wartenden Heißluftballons wirken zwei Kräfte: F₁ und F₂ (Seitenansicht im Karogitter). Der Ballon bleibt in Ruhe; die einzige weitere Einwirkung ist eine dritte Kraft F₃. Rechts und oben gelten als positiv.")),
+        },
+        { // k3 buz üzerinde disk (üstten): iki oyuncu iter, kenar tutar
+          vars: dgVars([10, 20]), where: dgWhere,
+          figure: (v, f) => dengeFig(f, { i0: 8, j0: 3, sim: "blok", ax: v.ax, ay: v.ay, bx: v.bx, by: v.by, u: v.u, ad: ["buz pisti (üstten görünüş)", "ice rink (view from above)", "Eisbahn (Draufsicht)"], dn: ["blok", "block", "Block"] }),
+          text: X((w) => w("Bir buz pistinde kayarak durmakta olan ağır bir blok, kenara yaslanmış üçüncü bir oyuncunun itmesiyle tam olarak dengede tutuluyor. Diğer iki oyuncunun uyguladığı F₁ ve F₂ kuvvetleri kareli zeminde (üstten görünüş) gösterilmiştir. Sağ ve yukarıyı pozitif alınız.",
+            "A heavy block on an ice rink is held exactly in equilibrium by the push of a third player leaning on the boards. The forces F₁ and F₂ exerted by the other two players are drawn on the square grid (view from above). Take right and up as positive.",
+            "Ein schwerer Block auf einer Eisbahn wird durch das Schieben eines dritten, an die Bande gelehnten Spielers genau im Gleichgewicht gehalten. Die Kräfte F₁ und F₂ der beiden anderen Spieler sind im Karogitter (Draufsicht) gezeichnet. Rechts und oben gelten als positiv.")),
+        },
+        { // k4 şamandıra, üç halat
+          vars: dgVars([20, 50]), where: dgWhere,
+          figure: (v, f) => dengeFig(f, { i0: 7, j0: 5, sim: "samandira", ax: v.ax, ay: v.ay, bx: v.bx, by: v.by, u: v.u, ad: ["liman (üstten görünüş)", "harbour (view from above)", "Hafen (Draufsicht)"], dn: ["şamandıra", "buoy", "Boje"] }),
+          text: X((w) => w("Limanda bir şamandıra üç halatla sabit tutulmaktadır. Halatlardan ikisinin uyguladığı F₁ ve F₂ kuvvetleri kareli zeminde (üstten görünüş) gösterilmiştir; üçüncü halatın kuvveti F₃ bilinmemektedir. Şamandıra hareketsizdir. Sağ ve yukarıyı pozitif alınız.",
+            "A buoy in a harbour is held fixed by three ropes. The forces F₁ and F₂ exerted by two of the ropes are drawn on the square grid (view from above); the force F₃ of the third rope is unknown. The buoy is at rest. Take right and up as positive.",
+            "Eine Boje im Hafen wird von drei Tauen festgehalten. Die Kräfte F₁ und F₂ zweier Taue sind im Karogitter (Draufsicht) gezeichnet; die Kraft F₃ des dritten Taus ist unbekannt. Die Boje ruht. Rechts und oben gelten als positiv.")),
+        },
+        { // k5 yük düğümü (yandan)
+          vars: dgVars([50, 100]), where: dgWhere,
+          figure: (v, f) => dengeFig(f, { i0: 5, j0: 4, sim: "dugum", ax: v.ax, ay: v.ay, bx: v.bx, by: v.by, u: v.u, ad: ["inşaat vinci (yandan görünüş)", "construction crane (side view)", "Baukran (Seitenansicht)"], dn: ["düğüm", "knot", "Knoten"] }),
+          text: X((w) => w("Bir inşaat vincinde düğüm noktasına bağlanan iki halatın uyguladığı F₁ ve F₂ kuvvetleri kareli zeminde (yandan görünüş) çizilmiştir. Düğüm noktası hareketsiz kaldığına göre üçüncü halatın düğüme uyguladığı kuvvet F₃ olmalıdır. Sağ ve yukarıyı pozitif alınız.",
+            "On a construction crane, the forces F₁ and F₂ exerted by two cables tied to a knot are drawn on the square grid (side view). Since the knot stays at rest, the force the third cable exerts on it must be F₃. Take right and up as positive.",
+            "An einem Baukran sind die Kräfte F₁ und F₂ zweier an einem Knoten befestigter Seile im Karogitter (Seitenansicht) gezeichnet. Da der Knoten in Ruhe bleibt, muss die Kraft des dritten Seils auf ihn F₃ sein. Rechts und oben gelten als positiv.")),
+        },
+      ],
+    });
+  }
 })();

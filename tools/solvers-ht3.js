@@ -107,4 +107,12 @@ S["yazili-vektor-ruzgar-yere-gore-hiz-rota"] = { parts: {
   2: (s) => { const [c, n, sa] = RZ[s.kurgu]; return Math.sqrt(s.v * s.v - Math.pow(s.w * n, 2)) + sa * s.w * c; },
 } };
 
+// ---- vektör: üç kuvvet dengede, kareli zeminde F1, F2 verilir; F3 = −(F1 + F2) (kare birimi u N) ----
+const DG = (s) => { const q = s.q - 1, sx = [3, 4, -3, -4, 3, 4, -3, -4][q], sy = [4, 3, 4, 3, -4, -3, -4, -3][q]; return { Rx: s.u * (s.ax + (sx - s.ax)), Ry: s.u * (s.ay + (sy - s.ay)) }; };
+S["yazili-vektor-uc-kuvvet-denge-eksik-kuvvet"] = { parts: {
+  0: (s) => -DG(s).Rx,
+  1: (s) => -DG(s).Ry,
+  2: (s) => Math.hypot(DG(s).Rx, DG(s).Ry),
+} };
+
 module.exports = S;
