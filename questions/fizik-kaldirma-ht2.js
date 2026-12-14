@@ -86,4 +86,82 @@
       },
     ],
   });
+
+  // ======================= areometre =======================
+  // Areometre: kütle m (g), gövde kesiti A (cm²); suda batma derinliği h<sub>su</sub> = m / A, sıvıda h<sub>x</sub> (cm). Yüzer: m = d · A · h. Ölçek 4,5 px/cm, boy 20 cm.
+  function areoFig(f, v, o) {
+    const s = f.svg(340, 196), K = 4.5, surf = 74, L = 20, sw = 6 + 3 * Math.sqrt(v.A);
+    const panel = (cx, h, hEt, sivi) => {
+      s.add(f.kapSivi(cx - 70, 46, 140, 124, 96, { kind: o.kap, cls: sivi }));
+      const yb = surf + h * K, yt = yb - L * K;
+      s.add(f.cisimSekli(cx, (yt + yb - 24) / 2, sw, yb - 24 - yt, "silindir"), f.cisimSekli(cx, yb - 12, sw + 10, 24, "silindir", { cls: "obj" }));
+      s.add(f.dimV(cx + sw / 2 + 12, surf, yb, "h", false, true), f.text(cx, 186, hEt, { cls: "mut", size: 11 }));
+    };
+    panel(80, v.hw, FC(f, "su, h = ?", "water, h = ?", "Wasser, h = ?"), "liq");
+    panel(260, v.hx, FC(f, o.ad[0], o.ad[1], o.ad[2]) + ", h = " + f.n(v.hx, 1) + " cm", o.cls);
+    s.add(f.text(170, 14, "m = " + f.n(v.m, 0) + " g, A = " + f.n(v.A, 1) + " cm²", { cls: "mut", size: 11 }));
+    return s;
+  }
+  const av = (m, A, hx) => ({ p: P5, m: pk(...m), A: pk(...A), hx: pk(...hx), hw: "m / A", Vx: "A * hx", rx: "m / Vx" });
+  QB.add({
+    id: "yazili-kaldirma-areometre-batma-derinligi-ozkutle", subject: "fizik", topic: "kaldirma", grade: 9, level: 3,
+    aile: "ht2-areometre", type: "yazili", outcome: "FİZ.9.3.5",
+    parts: [
+      { kind: "number", points: 2, unit: "cm", answer: "hw", decimals: 1,
+        partial: [{ points: 1, text: L3("Yüzen cismin batan hacmini, ağırlığına eşit kaldırma kuvvetinden (V = m / d<sub>su</sub>) bulur.", "Finds the submerged volume of the floating body from the buoyant force equal to its weight (V = m / d<sub>water</sub>).", "Bestimmt das eingetauchte Volumen des schwimmenden Körpers aus der Auftriebskraft, die seinem Gewicht entspricht (V = m / d<sub>Wasser</sub>).") }],
+        text: L3("Areometre suda yüzerken gövdesinin kaç cm'si suyun içinde kalır? (d<sub>su</sub> = 1 g/cm³)", "When the hydrometer floats in water, how many cm of its stem are under water? (d<sub>water</sub> = 1 g/cm³)", "Wie viele cm seines Schafts sind unter Wasser, wenn das Aräometer im Wasser schwimmt? (d<sub>Wasser</sub> = 1 g/cm³)"),
+        solution: L3("Yüzme: kaldırma kuvveti = ağırlık → d<sub>su</sub> · V · g = m · g → V = m / d<sub>su</sub> = {m} / 1 = {m} cm³. Derinlik h = V / A = {m} / {A} = {hw} cm.", "Floating: buoyant force = weight → d<sub>water</sub> · V · g = m · g → V = m / d<sub>water</sub> = {m} / 1 = {m} cm³. Depth h = V / A = {m} / {A} = {hw} cm.", "Schwimmen: Auftriebskraft = Gewicht → d<sub>Wasser</sub> · V · g = m · g → V = m / d<sub>Wasser</sub> = {m} / 1 = {m} cm³. Tiefe h = V / A = {m} / {A} = {hw} cm.") },
+      { kind: "number", points: 1, unit: "cm³", answer: "Vx", decimals: 1,
+        text: L3("Areometre şekildeki sıvıda yüzerken sıvıya batan hacmi kaç cm³'tür?", "When the hydrometer floats in the liquid shown, what is its submerged volume, in cm³?", "Wie groß ist das eingetauchte Volumen des Aräometers, wenn es in der abgebildeten Flüssigkeit schwimmt, in cm³?"),
+        solution: L3("V = A · h = {A} · {hx} = {Vx} cm³.", "V = A · h = {A} · {hx} = {Vx} cm³.", "V = A · h = {A} · {hx} = {Vx} cm³.") },
+      { kind: "number", points: 2, unit: "g/cm³", answer: "rx", decimals: 2,
+        partial: [{ points: 1, text: L3("Yüzme koşulunu d · V · g = m · g olarak yazar.", "Writes the floating condition as d · V · g = m · g.", "Schreibt die Schwimmbedingung als d · V · g = m · g.") }],
+        text: L3("Sıvının özkütlesi kaç g/cm³'tür?", "What is the density of the liquid, in g/cm³?", "Wie groß ist die Dichte der Flüssigkeit, in g/cm³?"),
+        solution: L3("d · V · g = m · g → d = m / V = {m} / {Vx} = {rx} g/cm³.", "d · V · g = m · g → d = m / V = {m} / {Vx} = {rx} g/cm³.", "d · V · g = m · g → d = m / V = {m} / {Vx} = {rx} g/cm³.") },
+      { kind: "text", points: 2,
+        text: L3("Areometre bu sıvıda sudakinden daha az mı, daha çok mu batmıştır? Neden? Özkütlesi daha büyük bir sıvıda batma derinliği nasıl değişirdi?", "Does the hydrometer sink less or more in this liquid than in water? Why? How would the depth change in a liquid of even greater density?", "Taucht das Aräometer in dieser Flüssigkeit weniger oder mehr ein als in Wasser? Warum? Wie änderte sich die Tiefe in einer Flüssigkeit noch größerer Dichte?"),
+        model: L3("Areometre her sıvıda kendi ağırlığına eşit kaldırma kuvvetiyle yüzer (F = d · V · g = m · g). Ağırlık sabit olduğundan sıvının özkütlesi büyüdükçe aynı kaldırma kuvveti için daha az hacmin batması yeter. Bu sıvının özkütlesi sudan farklı olduğu için batma derinliği değişmiştir; daha yoğun bir sıvıda areometre daha az, daha az yoğun sıvıda daha çok batar.", "The hydrometer floats in every liquid with a buoyant force equal to its own weight (F = d · V · g = m · g). As the weight is constant, a larger liquid density needs a smaller submerged volume for the same buoyant force. So the depth differs from that in water; in a denser liquid the hydrometer sinks less, in a less dense one it sinks more.", "Das Aräometer schwimmt in jeder Flüssigkeit mit einer Auftriebskraft gleich seinem Gewicht (F = d · V · g = m · g). Da das Gewicht konstant ist, genügt bei größerer Dichte ein kleineres eingetauchtes Volumen. Daher unterscheidet sich die Tiefe von der im Wasser; in einer dichteren Flüssigkeit taucht es weniger ein, in einer weniger dichten mehr."),
+        rubric: [
+          { points: 1, text: L3("Yüzen areometrede kaldırma kuvvetinin ağırlığa eşit (sabit) olduğunu belirtir.", "States that for the floating hydrometer the buoyant force equals its (constant) weight.", "Nennt, dass beim schwimmenden Aräometer die Auftriebskraft seinem (konstanten) Gewicht entspricht.") },
+          { points: 1, text: L3("Özkütle büyüdükçe batan hacmin (batma derinliğinin) azaldığını doğru yorumlar.", "Correctly concludes that a greater density means a smaller submerged volume (depth).", "Folgert richtig, dass größere Dichte ein kleineres eingetauchtes Volumen (kleinere Tiefe) bedeutet.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 süt
+        vars: av([20, 24, 25, 30, 18], [2, 2, 2.5, 3, 1.5], [9.7, 11.7, 9.7, 9.7, 11.7]),
+        figure: (v, f) => areoFig(f, v, { kap: "kova", cls: "liq", ad: ["süt", "milk", "Milch"] }),
+        text: X((w) => w("Bir süt işletmesinde kütlesi {m} g, gövde kesiti {A} cm² olan bir areometre (süt ölçer) önce suda, sonra bir süt numunesinde yüzdürülüyor. Sütte gövdesinin {hx} cm'si sıvı içinde kalıyor. Aşağıdaki soruları cevaplayınız.",
+          "In a dairy a hydrometer (lactometer) of mass {m} g and stem cross-section {A} cm² is floated first in water and then in a milk sample. In the milk {hx} cm of its stem is under the liquid. Answer the questions.",
+          "In einer Molkerei schwimmt ein Aräometer (Laktometer) der Masse {m} g und Schaftquerschnitt {A} cm² zuerst in Wasser, dann in einer Milchprobe. In der Milch sind {hx} cm seines Schafts unter der Flüssigkeit. Beantworte die Fragen.")),
+      },
+      { // k2 tuzlu su akvaryum
+        vars: av([24, 30, 36, 20, 27], [2, 2.5, 3, 2, 2.5], [10, 10, 10, 8.3, 9]),
+        figure: (v, f) => areoFig(f, v, { kap: "akvaryum", cls: "liq3", ad: ["tuzlu su", "salt water", "Salzwasser"] }),
+        text: X((w) => w("Bir deniz akvaryumunda suyun tuzluluğunu denetlemek için kütlesi {m} g, gövde kesiti {A} cm² olan bir areometre kullanılıyor. Areometre tatlı suda yüzdürüldükten sonra akvaryum suyunda yüzdürülüyor ve gövdesinin {hx} cm'si suyun içinde kalıyor. Aşağıdaki soruları cevaplayınız.",
+          "To check the salinity in a marine aquarium a hydrometer of mass {m} g and stem cross-section {A} cm² is used. After floating in fresh water it is floated in the aquarium water, where {hx} cm of its stem is submerged. Answer the questions.",
+          "Um den Salzgehalt in einem Meerwasseraquarium zu prüfen, wird ein Aräometer der Masse {m} g und Schaftquerschnitt {A} cm² benutzt. Nach dem Schwimmen in Süßwasser schwimmt es im Aquariumwasser, wo {hx} cm seines Schafts eingetaucht sind. Beantworte die Fragen.")),
+      },
+      { // k3 zeytinyağı
+        vars: av([20, 25, 30, 22, 24], [2, 2.5, 3, 2, 2], [10.9, 10.9, 10.9, 12, 13]),
+        figure: (v, f) => areoFig(f, v, { kap: "beher", cls: "liq2", ad: ["zeytinyağı", "olive oil", "Olivenöl"] }),
+        text: X((w) => w("Bir yağ fabrikasında kütlesi {m} g, gövde kesiti {A} cm² olan bir areometre, saflığı kontrol edilecek zeytinyağına batırılıyor. Areometre önce suda ölçülmüş; yağda gövdesinin {hx} cm'si yağın içinde kalıyor. Aşağıdaki soruları cevaplayınız.",
+          "In an oil mill a hydrometer of mass {m} g and stem cross-section {A} cm² is placed in olive oil whose purity is to be checked. It was first measured in water; in the oil {hx} cm of its stem is under the oil. Answer the questions.",
+          "In einer Ölmühle wird ein Aräometer der Masse {m} g und Schaftquerschnitt {A} cm² in Olivenöl getaucht, dessen Reinheit geprüft werden soll. Es wurde zuerst in Wasser gemessen; im Öl sind {hx} cm seines Schafts unter dem Öl. Beantworte die Fragen.")),
+      },
+      { // k4 akü sıvısı
+        vars: av([24, 30, 36, 32, 26], [2, 2.5, 3, 2.5, 2], [9.4, 9.4, 9.4, 10, 10.2]),
+        figure: (v, f) => areoFig(f, v, { kap: "beher", cls: "liq3", ad: ["akü sıvısı", "battery acid", "Batteriesäure"] }),
+        text: X((w) => w("Bir oto servisinde akü sıvısının yoğunluğu, kütlesi {m} g ve gövde kesiti {A} cm² olan bir areometreyle ölçülüyor. Areometre suda yüzdürüldükten sonra akü sıvısında yüzdürülüyor; gövdesinin {hx} cm'si sıvının içinde kalıyor. Aşağıdaki soruları cevaplayınız.",
+          "At a car workshop the density of battery acid is measured with a hydrometer of mass {m} g and stem cross-section {A} cm². After floating in water it is floated in the battery acid, where {hx} cm of its stem is under the liquid. Answer the questions.",
+          "In einer Autowerkstatt wird die Dichte von Batteriesäure mit einem Aräometer der Masse {m} g und Schaftquerschnitt {A} cm² gemessen. Nach dem Schwimmen in Wasser schwimmt es in der Batteriesäure, wo {hx} cm seines Schafts unter der Flüssigkeit sind. Beantworte die Fragen.")),
+      },
+      { // k5 şeker şurubu
+        vars: av([27, 30, 36, 28, 35], [2, 2.5, 3, 2, 2.5], [10, 8.9, 8.9, 10.4, 10.4]),
+        figure: (v, f) => areoFig(f, v, { kap: "kova", cls: "liq2", ad: ["şurup", "syrup", "Sirup"] }),
+        text: X((w) => w("Bir şekerleme atölyesinde kütlesi {m} g, gövde kesiti {A} cm² olan bir areometre, şeker şurubunun koyuluğunu denetlemek için kullanılıyor. Areometre suda ve sonra şurupta yüzdürülüyor; şurupta gövdesinin {hx} cm'si sıvının içinde kalıyor. Aşağıdaki soruları cevaplayınız.",
+          "In a confectionery a hydrometer of mass {m} g and stem cross-section {A} cm² is used to check the thickness of sugar syrup. It is floated in water and then in the syrup; in the syrup {hx} cm of its stem is under the liquid. Answer the questions.",
+          "In einer Konditorei wird ein Aräometer der Masse {m} g und Schaftquerschnitt {A} cm² benutzt, um die Dichte von Zuckersirup zu prüfen. Es schwimmt in Wasser und dann im Sirup; im Sirup sind {hx} cm seines Schafts unter der Flüssigkeit. Beantworte die Fragen.")),
+      },
+    ],
+  });
 })();

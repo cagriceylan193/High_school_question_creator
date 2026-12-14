@@ -162,4 +162,20 @@ S["yazili-kaldirma-dinamometre-ozkutle-baska-sivi"] = { parts: {
   3: (s) => din(s).Fx,
 } };
 
+// ---- 9 kaldırma: areometre (SI: kg, m, kg/m³) ----
+const AR = {
+  1: { m: [20, 24, 25, 30, 18], A: [2, 2, 2.5, 3, 1.5], hx: [9.7, 11.7, 9.7, 9.7, 11.7] },
+  2: { m: [24, 30, 36, 20, 27], A: [2, 2.5, 3, 2, 2.5], hx: [10, 10, 10, 8.3, 9] },
+  3: { m: [20, 25, 30, 22, 24], A: [2, 2.5, 3, 2, 2], hx: [10.9, 10.9, 10.9, 12, 13] },
+  4: { m: [24, 30, 36, 32, 26], A: [2, 2.5, 3, 2.5, 2], hx: [9.4, 9.4, 9.4, 10, 10.2] },
+  5: { m: [27, 30, 36, 28, 35], A: [2, 2.5, 3, 2, 2.5], hx: [10, 8.9, 8.9, 10.4, 10.4] },
+};
+const areo = (s) => { const d = AR[s.kurgu], i = s.p - 1, m = d.m[i] / 1000, A = d.A[i] * 1e-4, hx = d.hx[i] / 100;
+  const Vw = m / 1000, Vx = A * hx; return { hw: Vw / A * 100, Vx: Vx * 1e6, rx: m / Vx / 1000 }; };
+S["yazili-kaldirma-areometre-batma-derinligi-ozkutle"] = { parts: {
+  0: (s) => areo(s).hw,
+  1: (s) => areo(s).Vx,
+  2: (s) => areo(s).rx,
+} };
+
 module.exports = S;

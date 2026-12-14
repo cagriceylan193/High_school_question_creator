@@ -1249,4 +1249,5 @@ QB.curriculum({
   "yazili-isi-buz-su-karisim-kalan-buz": 9,  // FİZ.9.4.4 ısıl denge
   "yazili-isi-yalitim-isitma-suresi-verim": 9,  // FİZ.9.4.5 ısı aktarım yolları ve yalıtım
   "yazili-kaldirma-dinamometre-ozkutle-baska-sivi": 9,  // FİZ.9.3.5 kaldırma kuvveti, dinamometre ve özkütle
+  "yazili-kaldirma-areometre-batma-derinligi-ozkutle": 9,  // FİZ.9.3.5 yüzme koşulu, areometre
 });
