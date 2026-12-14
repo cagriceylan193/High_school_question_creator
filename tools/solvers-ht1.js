@@ -55,13 +55,28 @@ S["fiz10-elektrostatik-ht1-coulomb-oran-kolay"] = (s) => {
 };
 
 S["fiz10-hareket-ht1-rampa-duz-yol-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // iki evre zaman adımlarıyla: rampada L'ye kadar, sonra yatayda durana kadar (sayısal integral)
+  const L = s.v * s.v / (2 * s.a1), dt = 1e-5;
+  let x = 0, v = 0, t = 0;
+  while (x < L) { v += s.a1 * dt; x += v * dt; t += dt; }
+  const t1 = t; let x2 = 0;
+  while (v > 0) { const vn = Math.max(0, v - s.a2 * dt); x2 += (v + vn) / 2 * dt; t += (v - vn) / s.a2; v = vn; }
+  const k = s.kurgu;
+  if (k === 2) return t;
+  if (k === 4) return t - t1;
+  return x2;
 };
 
 S["fiz10-hareket-ht1-at-grafik-konum-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // a(t) parçalı sabit fonksiyonundan sayısal integral: v = ∫a dt, x = ∫v dt (yamuk kuralı)
+  const k = s.kurgu;
+  let seg, v0 = 0;
+  if (k === 4) { seg = [[s.t1, s.a1], [s.t2, s.a2]]; v0 = s.v0; }
+  else if (k === 5) seg = [[s.t1, s.a1], [s.t2, -s.a2]];
+  else { const t3 = s.a1 * s.t1 / s.a3; seg = [[s.t1, s.a1], [s.t2, 0], [t3, -s.a3]]; }
+  const dt = 1e-4; let x = 0, v = v0;
+  for (const [T, a] of seg) { const n = Math.round(T / dt); for (let i = 0; i < n; i++) { const vn = v + a * dt; x += (v + vn) / 2 * dt; v = vn; } }
+  return x;
 };
 
 module.exports = S;
