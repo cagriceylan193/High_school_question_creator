@@ -107,9 +107,9 @@
     return s;
   };
   const tepAd = (a, b, c) => X((w) => [
-    w("Cisim fırlatıldığı seviyeye döndüğünde yükselme ve alçalma süreleri eşittir (T = 2t). Tepe noktasında düşey hız sıfırdır; H = ½·g·t² ve v_y = g·t bağıntıları kullanılır (g = 10 m/s²).",
-      "When the body returns to its launch level the times of rise and fall are equal (T = 2t). At the top the vertical velocity is zero; use H = ½·g·t² and v_y = g·t (g = 10 m/s²).",
-      "Kehrt der Körper auf die Abwurfhöhe zurück, sind Steig- und Fallzeit gleich (T = 2t). Im Scheitel ist die senkrechte Geschwindigkeit null; es gelten H = ½·g·t² und v_y = g·t (g = 10 m/s²)."),
+    w("Cisim fırlatıldığı seviyeye döndüğünde yükselme ve alçalma süreleri eşittir (T = 2t). Tepe noktasında düşey hız sıfırdır; H = ½·g·t² ve v<sub>y</sub> = g·t bağıntıları kullanılır (g = 10 m/s²).",
+      "When the body returns to its launch level the times of rise and fall are equal (T = 2t). At the top the vertical velocity is zero; use H = ½·g·t² and v<sub>y</sub> = g·t (g = 10 m/s²).",
+      "Kehrt der Körper auf die Abwurfhöhe zurück, sind Steig- und Fallzeit gleich (T = 2t). Im Scheitel ist die senkrechte Geschwindigkeit null; es gelten H = ½·g·t² und v<sub>y</sub> = g·t (g = 10 m/s²)."),
     w(a, b, c),
   ]);
   QB.add({
@@ -128,7 +128,7 @@
     ]),
     scenarios: [
       { // k1 futbol topu, eğik atış
-        vars: { H: { values: [5, 11.25] } },
+        vars: { H: { values: [5, 7.2, 9.8, 11.25, 12.8] } },
         figure: (v, f) => tepeFig(f, { H: v.H, aci: 55, dekor: "kale" }),
         text: X((w) => w("Yerden eğik atılan bir futbol topu yörüngesinin en yüksek noktasında yerden {H} m yüksektedir (şekil) ve atıldığı seviyedeki yere düşüyor. Topun havada kalma süresi kaç s'dir? (g = 10 m/s², hava direnci önemsizdir.)",
           "A football kicked obliquely from the ground is {H} m above the ground at the highest point of its path (figure) and lands at the level it was kicked from. How long is the ball in the air, in s? (g = 10 m/s², ignore air resistance.)",
@@ -144,9 +144,9 @@
           "Ein von einem Kind senkrecht nach oben geworfener Ball kommt nach {T} s auf die Höhe der Hand zurück (Abbildung). Welche größte Höhe über dieser Höhe erreicht der Ball, in m? (g = 10 m/s², Luftwiderstand vernachlässigen.)")),
       },
       { // k3 fıskiye: H → ilk düşey hız
-        vars: { H: { values: [45, 80] }, vy: "sqrt(2 * 10 * H)" },
+        vars: { H: { values: [5, 11.25, 20, 31.25, 45] }, vy: "sqrt(2 * 10 * H)" },
         answer: "vy", distractors: ["sqrt(10 * H)", "2 * H", "sqrt(2 * 10 * H) / 2", "sqrt(4 * 10 * H)"], unit: "m/s", decimals: 0,
-        steps: tepAd("Tepe noktasında düşey hız sıfırdır: v_y² = 2·g·H → v_y = √(2 · 10 · {H}) = {vy} m/s.", "At the top the vertical velocity is zero: v_y² = 2·g·H → v_y = √(2 · 10 · {H}) = {vy} m/s.", "Im höchsten Punkt ist die senkrechte Geschwindigkeit null: v_y² = 2·g·H → v_y = √(2 · 10 · {H}) = {vy} m/s."),
+        steps: tepAd("Tepe noktasında düşey hız sıfırdır: v<sub>y</sub>² = 2·g·H → v<sub>y</sub> = √(2 · 10 · {H}) = {vy} m/s.", "At the top the vertical velocity is zero: v<sub>y</sub>² = 2·g·H → v<sub>y</sub> = √(2 · 10 · {H}) = {vy} m/s.", "Im höchsten Punkt ist die senkrechte Geschwindigkeit null: v<sub>y</sub>² = 2·g·H → v<sub>y</sub> = √(2 · 10 · {H}) = {vy} m/s."),
         figure: (v, f) => tepeFig(f, { H: v.H, aci: 60, dekor: "havuz", q2: "v₀ᵧ = ?" }),
         text: X((w) => w("Süs havuzundaki bir fıskiyeden eğik fırlayan su jetinin en yüksek noktası, ağız seviyesinden {H} m yüksektedir (şekil). Suyun ağızdan çıkış hızının düşey bileşeni kaç m/s'dir? (g = 10 m/s², hava direnci önemsizdir.)",
           "The highest point of the water jet shot obliquely from a fountain in an ornamental pool is {H} m above the level of the nozzle (figure). What is the vertical component of the exit velocity of the water, in m/s? (g = 10 m/s², ignore air resistance.)",
@@ -155,7 +155,7 @@
       { // k4 golf: v₀ ve açı → uçuş süresi
         vars: { w: { values: [1, 2] }, v0: { values: [25, 50, 75, 100] }, th: "pick(w, 37, 53)", T: "2 * v0 * pick(w, 0.6, 0.8) / 10" },
         answer: "T", distractors: ["v0 * pick(w, 0.6, 0.8) / 10", "2 * v0 * pick(w, 0.8, 0.6) / 10", "2 * v0 / 10", "4 * v0 * pick(w, 0.6, 0.8) / 10"], unit: "s", decimals: 1,
-        steps: tepAd("v_y = v₀·sin{th}° = {v0} · {=sin(th):1} = {=v0*sin(th):1} m/s; T = 2·v_y / g = 2 · {=v0*sin(th):1} / 10 = {T} s.", "v_y = v₀·sin{th}° = {v0} · {=sin(th):1} = {=v0*sin(th):1} m/s; T = 2·v_y / g = 2 · {=v0*sin(th):1} / 10 = {T} s.", "v_y = v₀·sin{th}° = {v0} · {=sin(th):1} = {=v0*sin(th):1} m/s; T = 2·v_y / g = 2 · {=v0*sin(th):1} / 10 = {T} s."),
+        steps: tepAd("v<sub>y</sub> = v₀·sin{th}° = {v0} · {=sin(th):1} = {=v0*sin(th):1} m/s; T = 2·v<sub>y</sub> / g = 2 · {=v0*sin(th):1} / 10 = {T} s.", "v<sub>y</sub> = v₀·sin{th}° = {v0} · {=sin(th):1} = {=v0*sin(th):1} m/s; T = 2·v<sub>y</sub> / g = 2 · {=v0*sin(th):1} / 10 = {T} s.", "v<sub>y</sub> = v₀·sin{th}° = {v0} · {=sin(th):1} = {=v0*sin(th):1} m/s; T = 2·v<sub>y</sub> / g = 2 · {=v0*sin(th):1} / 10 = {T} s."),
         figure: (v, f) => tepeFig(f, { aci: v.th, x0: 70, R: 230, dekor: "bayrak", q2: "v₀ = " + f.n(v.v0) + " m/s, θ = " + v.th + "°" }),
         text: X((w) => w("Bir golf topu, vuruş noktasıyla aynı seviyedeki deliğe düşecek biçimde {v0} m/s hızla yatayla {th}° açı yapacak şekilde vuruluyor (şekil). Topun havada kalma süresi kaç s'dir? (g = 10 m/s², sin37° = 0,6, sin53° = 0,8, hava direnci önemsizdir.)",
           "A golf ball is struck at {v0} m/s at {th}° to the horizontal so that it falls into a hole at the level of the strike (figure). How long is the ball in the air, in s? (g = 10 m/s², sin37° = 0.6, sin53° = 0.8, ignore air resistance.)",
@@ -164,7 +164,7 @@
       { // k5 voleybol: H ve v_x → menzil
         vars: { H: { values: [20, 31.25] }, vx: { values: [8, 10, 12, 15] }, T: "2 * sqrt(2 * H / 10)", R: "vx * T" },
         answer: "R", distractors: ["vx * T / 2", "2 * vx * T", "vx * sqrt(2 * H / 10)", "vx + T"], unit: "m", decimals: 0,
-        steps: tepAd("T = 2·√(2H/g) = 2 · √(2 · {H} / 10) = {T} s; menzil R = v_x · T = {vx} · {T} = {R} m.", "T = 2·√(2H/g) = 2 · √(2 · {H} / 10) = {T} s; range R = v_x · T = {vx} · {T} = {R} m.", "T = 2·√(2H/g) = 2 · √(2 · {H} / 10) = {T} s; Reichweite R = v_x · T = {vx} · {T} = {R} m."),
+        steps: tepAd("T = 2·√(2H/g) = 2 · √(2 · {H} / 10) = {T} s; menzil R = v<sub>x</sub> · T = {vx} · {T} = {R} m.", "T = 2·√(2H/g) = 2 · √(2 · {H} / 10) = {T} s; range R = v<sub>x</sub> · T = {vx} · {T} = {R} m.", "T = 2·√(2H/g) = 2 · √(2 · {H} / 10) = {T} s; Reichweite R = v<sub>x</sub> · T = {vx} · {T} = {R} m."),
         figure: (v, f) => tepeFig(f, { H: v.H, aci: 50, x0: 92, R: 180, dekor: "voleybol", q2: "vₓ = " + f.n(v.vx) + " m/s" }),
         text: X((w) => w("Bir sporcunun yüksekten attığı voleybol topu, file üzerinden geçip attığı seviyeye iniyor; yörüngesinin en yüksek noktası bu seviyeden {H} m yukarıdadır ve topun yatay hız bileşeni {vx} m/s'dir (şekil). Top attığı noktadan kaç m ileriye düşer? (g = 10 m/s², hava direnci önemsizdir.)",
           "A volleyball served by a player passes over the net and comes down to the level it was served from; the highest point of its path is {H} m above this level and the horizontal velocity component of the ball is {vx} m/s (figure). How far from the serving point does the ball land, in m? (g = 10 m/s², ignore air resistance.)",
@@ -193,12 +193,12 @@
     aile: "aile36-atis-tepe-enerji", outcome: "FİZ.11.1.3", beceri: ["FBAB10"],
     unit: "J", decimals: 1,
     steps: X((w) => [
-      w("Eğik atışta yatay hız sabittir: v_x = v₀·cosθ. Tepe noktasında düşey hız sıfırdır, hız yalnız v_x'tir.",
-        "In oblique projection the horizontal velocity is constant: v_x = v₀·cosθ. At the highest point the vertical velocity is zero, so the speed equals v_x.",
-        "Beim schrägen Wurf ist die waagerechte Geschwindigkeit konstant: v_x = v₀·cosθ. Im höchsten Punkt ist die senkrechte Geschwindigkeit null, der Betrag der Geschwindigkeit ist also v_x."),
-      w("v_x = {v} · {c} = {=v*c:1} m/s; E_k = ½ · {m} · {=v*c:1}² = {=0.5*m*(v*c)^2:1} J.",
-        "v_x = {v} · {c} = {=v*c:1} m/s; E_k = ½ · {m} · {=v*c:1}² = {=0.5*m*(v*c)^2:1} J.",
-        "v_x = {v} · {c} = {=v*c:1} m/s; E_k = ½ · {m} · {=v*c:1}² = {=0.5*m*(v*c)^2:1} J."),
+      w("Eğik atışta yatay hız sabittir: v<sub>x</sub> = v₀·cosθ. Tepe noktasında düşey hız sıfırdır, hız yalnız v<sub>x</sub>'tir.",
+        "In oblique projection the horizontal velocity is constant: v<sub>x</sub> = v₀·cosθ. At the highest point the vertical velocity is zero, so the speed equals v<sub>x</sub>.",
+        "Beim schrägen Wurf ist die waagerechte Geschwindigkeit konstant: v<sub>x</sub> = v₀·cosθ. Im höchsten Punkt ist die senkrechte Geschwindigkeit null, der Betrag der Geschwindigkeit ist also v<sub>x</sub>."),
+      w("v<sub>x</sub> = {v} · {c} = {=v*c:1} m/s; E<sub>k</sub> = ½ · {m} · {=v*c:1}² = {=0.5*m*(v*c)^2:1} J.",
+        "v<sub>x</sub> = {v} · {c} = {=v*c:1} m/s; E<sub>k</sub> = ½ · {m} · {=v*c:1}² = {=0.5*m*(v*c)^2:1} J.",
+        "v<sub>x</sub> = {v} · {c} = {=v*c:1} m/s; E<sub>k</sub> = ½ · {m} · {=v*c:1}² = {=0.5*m*(v*c)^2:1} J."),
     ]),
     scenarios: [
       { // k1 futbol topu 37°

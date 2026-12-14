@@ -39,7 +39,7 @@
     en: ["mechanical, transverse", "mechanical, longitudinal", "electromagnetic, transverse", "electromagnetic, longitudinal"],
     de: ["mechanische transversale", "mechanische longitudinale", "elektromagnetische transversale", "elektromagnetische longitudinale"],
   };
-  const WST = { tr: (a, b) => `${a}, ${b} bir dalgadır.`, en: (a, b) => `${a}: this is a ${b} wave.`, de: (a, b) => `${a}: Das ist eine ${b} Welle.` };
+  const WST = { tr: (a, b) => `${a}, ${b} bir dalgadır.`, en: (a, b) => `${a}: this is ${/^[aeiou]/i.test(b) ? "an" : "a"} ${b} wave.`, de: (a, b) => `${a}: Das ist eine ${b} Welle.` };
   const WFIRST = T("Mekanik dalgalar yayılmak için maddesel ortama ihtiyaç duyar; elektromanyetik dalgalar boşlukta da yayılır ve hepsi enine dalgadır. Ortamın sıkışıp genleşmesiyle ilerleyen ses gibi dalgalar boyuna; tel, ip ve zarda titreşimin yayılma doğrultusuna dik olduğu dalgalar enine dalgadır.",
     "Mechanical waves need a material medium; electromagnetic waves also travel through a vacuum and are all transverse. Waves that travel as compressions and rarefactions of the medium, such as sound, are longitudinal; waves on strings, ropes and membranes, where the vibration is perpendicular to the direction of travel, are transverse.",
     "Mechanische Wellen brauchen ein materielles Medium; elektromagnetische Wellen breiten sich auch im Vakuum aus und sind alle transversal. Wellen aus Verdichtungen und Verdünnungen des Mediums wie Schall sind longitudinal; Wellen auf Saiten, Seilen und Membranen, bei denen die Schwingung senkrecht zur Ausbreitung steht, sind transversal.");

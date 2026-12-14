@@ -1397,8 +1397,8 @@
         distractors: ["340 * t / 2", "(340 - u) * t / 2", "(340 + u) * t", "340 * t / 2 + u * t"],
         text: {
           tr: "Dik bir kaya duvara doğru {u} m/s sabit süratle ilerleyen bir otomobil, korna çalıyor ve yankıyı kornaya bastıktan {t} saniye sonra duyuyor. Ses havada 340 m/s süratle yayıldığına göre otomobil korna çaldığı anda duvardan kaç m uzaktaydı?",
-          en: "A car moving towards a steep rock wall at a constant {u} m/s sounds its horn and hears the echo {t} seconds after pressing it. If sound travels at 340 m/s in air, how far from the wall was the car at the moment it sounded the horn?",
-          de: "Ein Auto fährt mit konstant {u} m/s auf eine steile Felswand zu, hupt und hört das Echo {t} Sekunden nach dem Hupen. Der Schall breitet sich in Luft mit 340 m/s aus. Wie weit war das Auto im Moment des Hupens von der Wand entfernt?",
+          en: "A car moving towards a steep rock wall at a constant {u} m/s sounds its horn and hears the echo {t} s after pressing it. If sound travels at 340 m/s in air, how far from the wall was the car at the moment it sounded the horn?",
+          de: "Ein Auto fährt mit konstant {u} m/s auf eine steile Felswand zu, hupt und hört das Echo {t} s nach dem Hupen. Der Schall breitet sich in Luft mit 340 m/s aus. Wie weit war das Auto im Moment des Hupens von der Wand entfernt?",
         },
         steps: {
           tr: ["Ses duvara gidip arabaya geri dönerken araba da duvara yaklaşır. Hem sesin hem arabanın aldığı yolların toplamı, korna anındaki uzaklığın iki katıdır: 340 · t + u · t = 2d.", "2d = ({=340+u}) · {t} = {=(340+u)*t} m → d = {=(340+u)*t/2} m. (Sık hatalar: arabanın hareketini yok saymak ({=170*t} m); sürati 340 − u almak.)"],
