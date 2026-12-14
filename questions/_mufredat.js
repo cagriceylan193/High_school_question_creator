@@ -1262,6 +1262,11 @@ QB.curriculum({
   "yazili-dalga-atma-yansima-iletim": 10,  // FİZ.10.4.4 atmanın sürati ortama bağlı; yansıma ve iletim
   // --- questions/fizik-manyetizma-aile47.js (iskelet) ---
   "yazili-manyetizma-pusula-sapma": 11,  // FİZ.11.2.5 akımın manyetik alanı, pusula sapması (sınıf alanı 10)
+  // --- questions/fizik-hareket-aile48.js (iskelet) ---
+  "yazili-hareket-hedef-ortalama-surat-bilinmeyen-bolum": 9,  // FİZ.9.2.6 ortalama sürat (ters soru)
+  "yazili-hareket-yol-yer-degistirme-cok-yonlu": 9,  // FİZ.9.2.6 yol, yer değiştirme, ortalama sürat ve hız
+  // --- questions/fizik-isi-aile48.js (iskelet) ---
+  "yazili-isi-hedef-denge-sicakligi-bilinmeyen-kutle": 9,  // FİZ.9.4.4 ısıl denge (ters soru: bilinmeyen kütle)
   // --- questions/fizik-kaldirma-aile102.js (iskelet) ---
   "fiz10-kaldirma-kesilen-blok-orta": 9,  // FİZ.9.3.6 yüzen cisimde batan oran
   "fiz10-kaldirma-havada-tartim-zor": 9,  // FİZ.9.3.5 kaldırma kuvveti (havada tartım)
@@ -1328,6 +1333,19 @@ QB.curriculum({
   // --- questions/fizik-vektor-aile47.js (iskelet) ---
   "yazili-vektor-hiz-degisimi-ivme": 9,  // FİZ.9.2.4 vektörlerin toplanması (hız farkı)
   "yazili-vektor-cok-adimli-yer-degistirme": 9,  // FİZ.9.2.4 vektörlerin toplanması (yer değiştirme)
+  "yazili-isi-hal-degisimi-denge-iki-adim": 9,  // FİZ.9.4.3 hâl değişimi + FİZ.9.4.4 ısıl denge
+  // --- questions/fizik-kuvvet-aile48.js (iskelet) ---
+  "yazili-kuvvet-iki-deneme-kutle-karsi-kuvvet": 11,  // FİZ.11.1.4 Newton yasaları: iki denemeden kütle ve sabit karşı kuvvet (açık uçlu)
+  "yazili-kuvvet-hiz-degisimi-ivme-gereken-kuvvet": 11,  // FİZ.11.1.4–5 Newton yasaları: hız değişiminden ivme, serbest cisim diyagramından kuvvet (açık uçlu)
+  // --- questions/fizik-madde-aile48.js (iskelet) ---
+  "yazili-madde-sabit-kutle-hacim-degisimi-ozkutle": 0,  // kütle sabitken hacim değişimi ve özkütle (açık uçlu): Maarif fizik programında yok (TYT)
+  "yazili-madde-karisim-bilesen-kutlesi-iki-adim": 0,  // hacim ölçümü + iki bileşenli karışımda bileşen kütlesi (açık uçlu): Maarif fizik programında yok (TYT)
+  // --- questions/fizik-vektor-aile48.js (iskelet) ---
+  "yazili-vektor-ayni-dogrultu-gidis-donus-hizlar": 9,  // FİZ.9.2.3 aynı doğrultudaki vektörler: gidiş–dönüş sürelerinden cismin ve ortamın hızı (açık uçlu)
+  "yazili-vektor-hiz-degisimi-bilesen-ortalama-ivme": 9,  // FİZ.9.2.4 vektörlerin bileşenleri: hız değişimi vektörü bileşenlerle + ortalama ivme (açık uçlu)
+  // --- questions/fizik-basinc-aile48.js (iskelet) ---
+  "yazili-basinc-olculen-basinctan-derinlik-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve basınç kuvveti: ölçülen basınçtan derinlik, yatay yüzeye kuvvet (açık uçlu)
+  "yazili-basinc-katmanli-iki-nokta-basinc-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç: üst üste sıvı/gaz/piston katmanlarıyla iki noktada basınç ve basınç kuvveti (açık uçlu)
   // --- aile45 ---
   // --- questions/fizik-vektor-aile45.js ---
   "fiz11-vektor-bileske-aralik-orta": 9,  // FİZ.9.2.4 bileşke vektörün alabileceği değerler (aile-45)
