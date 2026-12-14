@@ -900,6 +900,34 @@ QB.curriculum({
   "fiz9-kaldirma-yuzmeye-baslama-zor": 9,      // FİZ.9.3.6
   "fiz9-kaldirma-iki-maddeli-cisim-zor": 9,    // FİZ.9.3.6
   "fiz9-kaldirma-taban-tepki-zor": 9,          // FİZ.9.3.6
+  // --- aile96 (#96) ---
+  "fiz11-coulomb-dielektrik-ortam-zor": 11,    // FİZ.11.2.1 Coulomb kuvveti (ortam etkisi)
+  "fiz11-coulomb-simetrik-dizilim-zor": 11,    // FİZ.11.2.1 Coulomb kuvveti (bileşke)
+  "fiz11-atis-egik-duzleme-yatay-atis-zor": 11, // FİZ.11.1.3 atışlar
+  "fiz11-atis-ruzgar-ivmeli-zor": 11,          // FİZ.11.1.3 atışlar
+  "fiz11-kuvvet-acili-cekme-kolay": 11,        // FİZ.11.1.4 Newton'un hareket yasaları
+  "fiz11-kuvvet-limit-hiz-kolay": 11,          // FİZ.11.1.4 Newton'un hareket yasaları (hava direnci)
+  // --- aile97 (#103) ---
+  "fiz10-optik-gunes-golge-boy-kolay": 11,       // FİZ.11.3.1 ışığın doğrusal yayılması, gölge
+  "fiz10-optik-sinir-acisi-kolay": 11,           // FİZ.11.3.5 kırılma, sınır açısı
+  "fiz11-hareket-xt-parabol-kolay": 10,          // FİZ.10.1.3 sabit ivmeli hareket grafikleri
+  "fiz11-hareket-ivmeli-uzun-cisim-kolay": 10,   // FİZ.10.1.3 sabit ivmeli hareket
+  "fiz9-madde-kilcal-yukselme-kolay": 0,         // kılcallık Maarif'te yok (TYT)
+  "fiz9-madde-gaz-ozkutle-degisim-kolay": 0,     // Özkütle (sabit kütleli gaz): Maarif fizik programında yok (TYT)
+  // --- aile98 (#105) ---
+  "fiz10-basinc-u-boru-iki-sivi-kolay": 9,       // FİZ.9.3.2 sıvı basıncı, birleşik kaplar
+  "fiz10-basinc-yan-yuzey-kuvvet-kolay": 9,      // FİZ.9.3.2 sıvı basıncı ve yüzeye etki eden kuvvet
+  "fiz10-kaldirma-duba-yuk-batma-kolay": 9,      // FİZ.9.3.5 yüzme şartı, batan hacim
+  "fiz10-kaldirma-kuvvet-hacim-grafik-kolay": 9, // FİZ.9.3.5 kaldırma kuvveti ile batan hacim ilişkisi
+  "fiz9-bilim-yuzde-hata-kolay": 0,              // yüzde hata/belirsizlik Maarif fizik programında yok (TYT)
+  "fiz9-bilim-bilimsel-gosterim-us-kolay": 9,    // FİZ.9.2.1 SI birimleri, ön ekler ve dönüşüm
+  // --- aile99 (#109) ---
+  "fiz9-kuvvet-yay-uzama-kolay": 0,                  // Hooke yasası Maarif fizik programında ayrı kazanım değil (TYT)
+  "fiz9-kuvvet-dinamometre-seri-paralel-kolay": 0,   // dinamometre bağlama (TYT)
+  "fiz10-elektrik-isitici-seri-paralel-sure-zor": 10, // FİZ.10.3.x direnç bağlama, elektrik enerjisi ve güç
+  "fiz10-elektrik-tel-kesme-demet-zor": 10,          // FİZ.10.3.x direnç ve direnç bağlama
+  "fiz10-enerji-baraj-santral-guc-zor": 10,          // FİZ.10.2.x enerji dönüşümleri, güç ve verim
+  "fiz10-enerji-verim-zinciri-zor": 10,              // FİZ.10.2.x verim
   // --- questions/fizik-elektrostatik-aile27.js (iskelet) ---
   "fiz11-elektrostatik-levha-hiz-orta": 0,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz11-elektrostatik-levha-iki-bolge-zor": 0,
