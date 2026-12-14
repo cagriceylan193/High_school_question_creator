@@ -1166,4 +1166,6 @@ QB.curriculum({
   "fiz9-vektor-iki-ip-denge-zor": 9,  // FİZ.9.2.4 bileşenlere ayırma, iki iple asılı yükte denge
   "fiz9-basinc-yukseklik-acik-hava-kolay": 9,  // FİZ.9.3.4 açık hava basıncının yükseklikle değişimi
   "fiz9-basinc-su-yukselme-kolay": 9,  // FİZ.9.3.3 sıvı basıncı günlük hayatta (basınçtan yükselme yüksekliği)
+  // --- questions/fizik-manyetizma-aile101.js (iskelet) ---
+  "fiz10-manyetizma-yayli-cubuk-zor": 11,  // FİZ.11.2.8 akımlı tele etkiyen kuvvet, yay dengesi (sınıf alanı 10 = TYT bankası)
 });

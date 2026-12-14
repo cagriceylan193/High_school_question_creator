@@ -1325,7 +1325,26 @@
     }
     return "";
   }
-  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi, esitKolluTerazi, asiliNesne, ustGorunus, yapi, barometre, suYolu });
+  // yayliCubuk(o): tavana yaylarla asılı yatay iletken çubuk (ya da alt kenarı çubuk olan dikdörtgen çerçeve), sayfaya dik düzgün alan bölgesi içinde.
+  //   o: {cx, yT tavan y, yc çubuk y, w çubuk boyu px, tek (tek yay ortada; yoksa iki yay çubuk uçlarından o.ic px içeride),
+  //       cerceve (çerçeve yüksekliği px; yay çerçevenin üst kenarına bağlanır), alan [x1, x2, y1, y2] alan bölgesi, isaret "×" | "•",
+  //       akim 1 (sağa) | −1 (sola) | 0 (ok çubuğun 14 px üstünde; alan simgeleri çubuk/ok şeridinde çizilmez), adI akım etiketi (okun başlangıç ucunda), adB alan etiketi (bölgenin sağ altında), adL bölge genişliği ölçüsü (altta), adK yay etiketi (sol yayın solunda)}
+  function yayliCubuk(o) {
+    const cx = o.cx, w = o.w || 160, x1 = cx - w / 2, x2 = cx + w / 2, yc = o.yc, ic = o.ic || 16, A = o.alan || [cx - 50, cx + 50, yc - 26, yc + 40];
+    const yUst = o.cerceve ? yc - o.cerceve : yc, xs = o.tek ? [cx] : [x1 + ic, x2 - ic];
+    let g = rect(A[0], A[2], A[1] - A[0], A[3] - A[2], "ghost", 0) ;
+    for (let y = A[2] + 10; y < A[3]; y += 18) if (y < yc - 26 || y > yc + 14) for (let x = A[0] + 10; x < A[1]; x += 20) g += text(x, y, o.isaret || "×", { cls: "mut" });
+    g += tavan(Math.min(...xs) - 30, Math.max(...xs) + 30, o.yT);
+    for (const x of xs) g += yayCiz(x, o.yT, x, yUst - 3, o.n || 10, 6);
+    if (o.cerceve) g += polyline([[x1, yc], [x1, yUst], [x2, yUst], [x2, yc]], "ln thick");
+    g += rect(x1, yc - 3, w, 6, "obj", 2);
+    if (o.akim) { const L = 44, y = yc - 14; g += arrow(cx - (o.akim * L) / 2, y, cx + (o.akim * L) / 2, y, "acc"); if (o.adI) g += text(cx - o.akim * (L / 2 + 6), y, o.adI, { a: o.akim > 0 ? "end" : "start", cls: "b", halo: true }); }
+    if (o.adB) g += text(A[1] + 6, A[3] - 8, o.adB, { a: "start", halo: true });
+    if (o.adL) g += dimH(A[0], A[1], A[3] + 10, o.adL, true, true);
+    if (o.adK) g += text(xs[0] - 10, (o.yT + yUst) / 2, o.adK, { a: "end", halo: true });
+    return g;
+  }
+  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi, esitKolluTerazi, asiliNesne, ustGorunus, yapi, barometre, suYolu, yayliCubuk });
 
   // --- Basınç sahneleri (K14 parti 13): vantuz, kapaklı kap, pistonlu silindir ---
   // vantuz(x, y, w, o): düşey yüzeye (x'te; taramalı duvar solda) yapışmış vantuz — yarım küre kap (yükseklik w), sağda sap ve halka.

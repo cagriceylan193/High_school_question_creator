@@ -112,4 +112,26 @@ S["fiz9-basinc-su-yukselme-kolay"] = (s) => {
   return Math.round(h * 100) / 100;
 };
 
+S["fiz10-manyetizma-yayli-cubuk-zor"] = (s) => {
+  const k = s.kurgu, cm = 0.01;
+  // Kuvvet dengesini doğrudan çöz: yukarı pozitif; yay kuvveti +n·k·x, ağırlık −m·g, manyetik kuvvet ±B·I·L.
+  if (k === 1) { // iki denge denklemi: 2k·x1 = W + F, 2k·x2 = W − F → doğrusal sistem (W, F)
+    const a = 2 * s.ky * s.x1 * cm, b = 2 * s.ky * (s.x1 - s.dx) * cm, W = (a + b) / 2, F = a - W;
+    return F / (s.I * s.L * cm);
+  }
+  if (k === 2) { // F yukarı; x'i ikiye bölme ile bul
+    const W = s.m / 1000 * g, F = s.B * s.I * s.L * cm, net = (x) => 2 * s.ky * x + F - W;
+    let lo = 0, hi = 1; for (let i = 0; i < 80; i++) { const md = (lo + hi) / 2; if (net(md) > 0) hi = md; else lo = md; }
+    return lo / cm;
+  }
+  if (k === 3) { // W = 2k·x0; yaylar gevşekken B·I·L = W
+    const W = 2 * s.ky * s.x0 * cm; return W / (s.B * s.L * cm);
+  }
+  if (k === 4) { // F aşağı: 2k·x = W + F
+    const W = 2 * s.ky * s.x1 * cm - s.B * s.I * s.L * cm; return W / g * 1000;
+  }
+  // k5: tek yay, ek uzama yalnız N·B·I·L'den
+  const F = s.ky * s.dx * cm; return F / (s.N * s.I * s.L * cm) * 1000;
+};
+
 module.exports = S;
