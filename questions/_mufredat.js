@@ -1248,4 +1248,6 @@ QB.curriculum({
   "fiz10-dalga-frekans-degisimi-zor": 10,  // FİZ.10.4.2 dalga kavramları (v = λ·f), FİZ.10.4.4 sürat ortama bağlı
   // --- questions/fizik-isi-aile100.js (iskelet) ---
   "fiz9-isi-ardisik-denge-zor": 9,  // FİZ.9.4.2 ısı sığası, öz ısı; FİZ.9.4.4 ısıl denge (art arda iki denge)
+  // --- questions/fizik-bilim-aile100.js (iskelet) ---
+  "fiz9-bilim-dolayli-olcum-zor": 9,  // FİZ.9.2.1 ölçme, birimler ve dönüşümleri (çoklu ölçümle küçük nicelik)
 });

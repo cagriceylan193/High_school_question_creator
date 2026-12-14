@@ -77,4 +77,16 @@ S["fiz9-isi-ardisik-denge-zor"] = (s) => {
   return NaN;
 };
 
+// ---- 9 bilim: dolaylı ölçüm; önce SI'ye çevir, tek parçayı bul, sonra istenen birime dön ----
+S["fiz9-bilim-dolayli-olcum-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const tekKg = (s.M / 1000) / s.N, alan = 0.20 * 0.30; return (tekKg / alan) * 1000; } // g/m²
+    case 2: { const dM = (s.L / 1000) / s.N, A = Math.PI * (dM / 2) ** 2; return (A * 3 / Math.PI) * 1e6; } // π = 3 kabulüyle mm²
+    case 3: { const Vm3 = (s.V * 1e-6) / s.N, rho = 900; return rho * Vm3 * 1e6; } // kg → mg
+    case 4: { const V = (s.m / 1000) / 2700, A = (s.a / 100) * (s.b / 100); return (V / A) * 1e6; } // m → μm
+    case 5: { const cevre = s.L / s.N; return (cevre * s.n) / 1000; }
+  }
+  return NaN;
+};
+
 module.exports = S;
