@@ -1244,4 +1244,6 @@ QB.curriculum({
   "fiz9-vektor-dik-denge-kolay": 9,  // FİZ.9.2.4 uç uca ekleme / bileşke; denge: bileşke sıfır
   // --- questions/fizik-enerji-aile100.js (iskelet) ---
   "fiz9-enerji-donusum-yukseklik-kolay": 10,  // FİZ.10.2.3 enerji biçimleri ve dönüşümü (E = m·g·h)
+  // --- questions/fizik-dalga-aile100.js (iskelet) ---
+  "fiz10-dalga-frekans-degisimi-zor": 10,  // FİZ.10.4.2 dalga kavramları (v = λ·f), FİZ.10.4.4 sürat ortama bağlı
 });

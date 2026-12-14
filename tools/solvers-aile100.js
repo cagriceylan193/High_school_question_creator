@@ -48,4 +48,16 @@ S["fiz9-enerji-donusum-yukseklik-kolay"] = (s) => {
   return NaN;
 };
 
+// ---- 10 dalga: sürat ortamdan (SI: m/s), frekans kaynaktan; λ = v / f ----
+S["fiz10-dalga-frekans-degisimi-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const v = (s.l1 / 100) * s.f1; return (v / s.f2) * 100; }
+    case 2: { const v = (s.l1 / 100) * s.f1; return v / (s.l2 / 100); }
+    case 3: { const v = (s.l1 / 100) * s.f1, lam = v / s.f2; return s.L / lam; }
+    case 4: { const v = (s.d / 100) / s.t; return (v / s.f) * 100; }
+    case 5: { const F1 = s.m * 10, F2 = 4 * s.m * 10, v1 = (s.l1 / 100) * s.f1, v2 = v1 * Math.sqrt(F2 / F1); return (v2 / s.f2) * 100; }
+  }
+  return NaN;
+};
+
 module.exports = S;
