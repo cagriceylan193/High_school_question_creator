@@ -101,3 +101,22 @@ S["yazili-basinc-ht1-u-borusu-iki-sivi"] = {
     },
   },
 };
+
+S["yazili-basinc-ht1-barometre-cmhg"] = {
+  parts: {
+    0: (s) => {
+      const k = s.kurgu, g = 10, rhg = 13600;
+      if (k === 4) return 76 - s.hs;
+      if (k === 5) return s.P0 * 1000 / (rhg * g) * 100;
+      return rhg * g * (s.h / 100) / 1000;
+    },
+    1: (s) => {
+      const k = s.kurgu, g = 10, rhg = 13600;
+      if (k === 1) return rhg * g * (s.h / 100) / (1000 * g);
+      if (k === 2) return (76 - s.h) * 100;
+      if (k === 3) return s.h / ({ 30: 0.5, 37: 0.6, 53: 0.8 }[s.th]);
+      if (k === 4) return rhg * g * ((76 - s.hs) / 100) / 1000;
+      return s.P0 * 1000 / (1000 * g);
+    },
+  },
+};

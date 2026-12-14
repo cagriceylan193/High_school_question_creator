@@ -148,4 +148,146 @@
       ],
     });
   }
+
+  // ---------- yazili-basinc-ht1-barometre-cmhg (9 | basinc | orta): cıva barometresi, cmHg → kPa, yükseklik ----------
+  // Düşey Torricelli tüpü: dish (x0 merkez), tüp genişliği 20; yH = sütun üst ucu; yS = kap yüzeyi.
+  const barSekil = (f, o) => {
+    const x0 = o.x0, yS = o.yS || 160, top = o.top || 22;
+    let g = f.rect(x0 - 55, yS, 110, 18, "liq3") + f.polyline([[x0 - 55, yS - 8], [x0 - 55, yS + 18], [x0 + 55, yS + 18], [x0 + 55, yS - 8]]);
+    g += f.rect(x0 - 12, o.yH, 24, yS + 10 - o.yH, "liq3") + f.polyline([[x0 - 12, top], [x0 - 12, yS + 10], [x0 + 12, yS + 10], [x0 + 12, top]]);
+    g += f.line(x0 - 12, top, x0 + 12, top);
+    g += f.dashed(x0 + 16, o.yH, x0 + 40, o.yH) + f.dashed(x0 + 16, yS, x0 + 40, yS) + f.dimV(x0 + 36, o.yH, yS, o.hEt, false, true);
+    return g;
+  };
+  {
+    QB.add({
+      id: "yazili-basinc-ht1-barometre-cmhg", subject: "fizik", topic: "basinc", grade: 9, level: 2,
+      aile: "ht1-barometre", type: "yazili", outcome: "FİZ.9.3.4",
+      parts: [
+        { kind: "number", points: 2, unit: U("kPa"), answer: "a1", decimals: 1,
+          text: L3("(sahneye özel)", "(scenario specific)", "(szenarienspezifisch)"),
+          partial: [{ points: 1, text: L3("Basıncı P = d · g · h ile kurar (cıva için d = 13 600 kg/m³).", "Sets up the pressure as P = d · g · h (d = 13 600 kg/m³ for mercury).", "Stellt den Druck als P = d · g · h auf (d = 13 600 kg/m³ für Quecksilber).") }],
+          solution: L3("(sahneye özel)", "(scenario specific)", "(szenarienspezifisch)") },
+        { kind: "number", points: 3, unit: "", answer: "a2", decimals: 1,
+          text: L3("(sahneye özel)", "(scenario specific)", "(szenarienspezifisch)"),
+          partial: [{ points: 1, text: L3("Sorulan niceliği doğru bağıntıyla kurar.", "Sets up the asked quantity with the right relation.", "Stellt die gesuchte Größe mit der richtigen Beziehung auf.") }, { points: 1, text: L3("Birimleri doğru çevirir (cm, m, Pa, kPa).", "Converts the units correctly (cm, m, Pa, kPa).", "Rechnet die Einheiten richtig um (cm, m, Pa, kPa).") }],
+          solution: L3("(sahneye özel)", "(scenario specific)", "(szenarienspezifisch)") },
+        { kind: "text", points: 3,
+          text: L3("Cıva sütununun neden tüpten boşalmadığını açık hava basıncı ile ilişkilendirerek açıklayınız.", "Explain, in terms of atmospheric pressure, why the mercury column does not drain out of the tube.", "Erkläre mit Hilfe des Luftdrucks, warum die Quecksilbersäule nicht aus dem Rohr herausläuft."),
+          model: L3("Kaptaki cıva yüzeyine açık hava basıncı etki eder; aynı yatay düzeydeki tüp içi nokta da aynı basınçtadır. Tüpteki cıva sütununun bu düzeyde oluşturduğu basınç (d · g · h), tüpün üstündeki boşlukta basınç yaklaşık sıfır olduğundan açık hava basıncını dengeler. Sütun, dış basınca eşit olana dek iner; bu yüzden h açık hava basıncını ölçer.",
+            "Atmospheric pressure acts on the mercury surface in the dish; the point inside the tube at the same horizontal level has the same pressure. Because the pressure in the space above the column is about zero, the pressure of the mercury column at that level (d · g · h) balances atmospheric pressure. The column falls until it equals the outside pressure, so h measures atmospheric pressure.",
+            "Auf die Quecksilberoberfläche in der Schale wirkt der Luftdruck; der Punkt im Rohr auf gleicher Höhe hat denselben Druck. Da der Druck im Raum über der Säule etwa null ist, hält der Druck der Quecksilbersäule auf dieser Höhe (d · g · h) dem Luftdruck das Gleichgewicht. Die Säule sinkt, bis sie dem äußeren Druck entspricht; deshalb misst h den Luftdruck."),
+          rubric: [
+            { points: 1, text: L3("Kaptaki cıva yüzeyine açık hava basıncının etki ettiğini söyler.", "Says atmospheric pressure acts on the mercury surface in the dish.", "Sagt, dass der Luftdruck auf die Quecksilberoberfläche in der Schale wirkt.") },
+            { points: 1, text: L3("Aynı düzeyde tüp içindeki basıncın eşit olduğunu (üstteki boşlukta basınç ≈ 0) belirtir.", "States that the pressure inside the tube at the same level is equal (pressure in the space above ≈ 0).", "Nennt, dass der Druck im Rohr auf gleicher Höhe gleich ist (Druck im Raum darüber ≈ 0).") },
+            { points: 1, text: L3("Cıva sütununun basıncının (d · g · h) açık hava basıncına eşit olduğu sonucuna varır.", "Concludes that the pressure of the mercury column (d · g · h) equals atmospheric pressure.", "Folgert, dass der Druck der Quecksilbersäule (d · g · h) dem Luftdruck gleich ist.") }] },
+      ],
+      scenarios: [
+        { // k1 deniz kıyısı cıva barometresi: kPa ve eşdeğer su sütunu
+          vars: { h: { values: [74, 75, 76, 77] }, a1: "1.36 * h", a2: "a1 / 10" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), sc = 1.5;
+            s.add(barSekil(f, { x0: 120, yH: 160 - v.h * sc, hEt: f.n(v.h) + " cm" }), f.text(120, 12, FC(f, "boşluk", "vacuum", "Vakuum"), { cls: "mut" }));
+            nots(s, f, 230, 70, [FC(f, "cıva barometresi", "mercury barometer", "Quecksilberbarometer"), FC(f, "deniz kıyısı", "seaside", "Meeresküste"), FC(f, "d = 13,6 g/cm³", "d = 13.6 g/cm³", "d = 13,6 g/cm³")]);
+            return s;
+          },
+          text: X((w) => w("Deniz kıyısındaki bir laboratuvarda cıva barometresindeki cıva sütunu, kaptaki cıva yüzeyinden ölçüldüğünde {h} cm yüksekliğindedir (şekil). Cıvanın özkütlesi 13,6 g/cm³, suyun özkütlesi 1 g/cm³, g = 10 m/s²'dir.",
+            "In a seaside laboratory the mercury column of a mercury barometer, measured from the mercury surface in the dish, is {h} cm high (figure). The density of mercury is 13.6 g/cm³, that of water 1 g/cm³, g = 10 m/s².",
+            "In einem Labor an der Küste ist die Quecksilbersäule eines Quecksilberbarometers, von der Quecksilberoberfläche in der Schale gemessen, {h} cm hoch (Abbildung). Die Dichte von Quecksilber beträgt 13,6 g/cm³, die von Wasser 1 g/cm³, g = 10 m/s².")),
+          parts: [
+            { text: L3("Açık hava basıncı kaç kPa'dır?", "What is the atmospheric pressure, in kPa?", "Wie groß ist der Luftdruck in kPa?"),
+              solution: L3("P = d · g · h = 13 600 · 10 · {=h/100:2} = {=a1*1000:0} Pa = {a1} kPa.", "P = d · g · h = 13 600 · 10 · {=h/100:2} = {=a1*1000:0} Pa = {a1} kPa.", "P = d · g · h = 13 600 · 10 · {=h/100:2} = {=a1*1000:0} Pa = {a1} kPa.") },
+            { unit: "m", text: L3("Aynı basıncı su ile ölçen bir barometrede su sütunu kaç m yüksekliğinde olurdu?", "How high would the water column be in a barometer that measures the same pressure with water, in m?", "Wie hoch wäre die Wassersäule in einem Barometer, das denselben Druck mit Wasser misst, in m?"),
+              solution: L3("h = P / (d · g) = {=a1*1000:0} / (1000 · 10) = {a2} m.", "h = P / (d · g) = {=a1*1000:0} / (1000 · 10) = {a2} m.", "h = P / (d · g) = {=a1*1000:0} / (1000 · 10) = {a2} m.") },
+            {},
+          ],
+        },
+        { // k2 dağ: sütun kısalması → yükseklik
+          vars: { h: { values: [64, 67, 70, 73] }, a1: "1.36 * h", a2: "(76 - h) * 100" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), sc = 1.5;
+            s.add(f.poly([[8, 178], [80, 70], [152, 178]], "obj"), f.line(0, 178, 200, 178), f.dashed(84, 70, 170, 70), f.dimV(170, 70, 178, "H = ?", false, true), f.text(80, 58, FC(f, "zirve", "summit", "Gipfel"), { cls: "mut" }),
+              barSekil(f, { x0: 312, yH: 160 - v.h * sc, hEt: f.n(v.h) + " cm" }), f.text(312, 12, FC(f, "zirvedeki barometre", "barometer at the summit", "Barometer am Gipfel"), { cls: "mut", size: 11 }));
+            return s;
+          },
+          text: X((w) => w("Bir dağcı, deniz seviyesinden zirveye çıkıyor. Deniz seviyesinde cıva sütunu 76 cm iken zirvedeki cıva barometresinde sütun {h} cm okunuyor (şekil). Bu yükseklik aralığında her 100 m yükselişte basınç yaklaşık 1 cmHg azalır. Cıvanın özkütlesi 13,6 g/cm³, g = 10 m/s²'dir.",
+            "A climber goes from sea level to a summit. At sea level the mercury column is 76 cm; at the summit the mercury barometer reads {h} cm (figure). In this range of heights the pressure falls by about 1 cmHg for every 100 m of climb. The density of mercury is 13.6 g/cm³, g = 10 m/s².",
+            "Ein Bergsteiger steigt vom Meeresspiegel zu einem Gipfel. Auf Meereshöhe beträgt die Quecksilbersäule 76 cm; am Gipfel zeigt das Quecksilberbarometer {h} cm (Abbildung). In diesem Höhenbereich sinkt der Druck um etwa 1 cmHg je 100 m Anstieg. Die Dichte von Quecksilber beträgt 13,6 g/cm³, g = 10 m/s².")),
+          parts: [
+            { text: L3("Zirvedeki açık hava basıncı kaç kPa'dır?", "What is the atmospheric pressure at the summit, in kPa?", "Wie groß ist der Luftdruck am Gipfel in kPa?"),
+              solution: L3("P = d · g · h = 13 600 · 10 · {=h/100:2} = {=a1*1000:0} Pa = {a1} kPa.", "P = d · g · h = 13 600 · 10 · {=h/100:2} = {=a1*1000:0} Pa = {a1} kPa.", "P = d · g · h = 13 600 · 10 · {=h/100:2} = {=a1*1000:0} Pa = {a1} kPa.") },
+            { unit: "m", decimals: 0, text: L3("Zirve deniz seviyesinden kaç m yüksektedir?", "How many metres above sea level is the summit?", "Wie viele Meter über dem Meeresspiegel liegt der Gipfel?"),
+              solution: L3("Sütun 76 − {h} = {=76-h} cm kısalmıştır; her cmHg için 100 m: H = {=76-h} · 100 = {a2} m.", "The column is shorter by 76 − {h} = {=76-h} cm; 100 m per cmHg: H = {=76-h} · 100 = {a2} m.", "Die Säule ist um 76 − {h} = {=76-h} cm kürzer; 100 m je cmHg: H = {=76-h} · 100 = {a2} m.") },
+            {},
+          ],
+        },
+        { // k3 eğik tüp: tüp boyunca sütun uzunluğu
+          vars: { h: { values: [74, 75, 76, 77] }, kk: { values: [1, 2, 3] }, th: "pick(kk, 30, 37, 53)", sn: "pick(kk, 0.5, 0.6, 0.8)", a1: "1.36 * h", a2: "h / sn" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), sc = 1.15, th = Math.asin({ 30: 0.5, 37: 0.6, 53: 0.8 }[v.th]), yS = 150, B = [90, yS + 8], l = v.h / Math.sin(th) * sc;
+            const d = [Math.cos(th), -Math.sin(th)], n = [Math.sin(th), Math.cos(th)], T = [B[0] + d[0] * (l + 30), B[1] + d[1] * (l + 30)], C = [B[0] + d[0] * l, B[1] + d[1] * l];
+            const q = (P, k) => [P[0] + n[0] * k, P[1] + n[1] * k];
+            s.add(f.rect(40, yS, 150, 22, "liq3"), f.polyline([[40, yS - 8], [40, yS + 22], [190, yS + 22], [190, yS - 8]]),
+              f.poly([q(B, -10), q(C, -10), q(C, 10), q(B, 10)], "liq3"), f.polyline([q(B, -10), q(T, -10), q(T, 10), q(B, 10)]),
+              f.dashed(C[0] + 6, C[1], C[0] + 40, C[1]), f.dashed(C[0] + 6, yS, C[0] + 40, yS), f.dimV(C[0] + 36, C[1], yS, f.n(v.h) + " cm", false, true),
+              f.dashed(B[0] - 30, B[1], B[0] + 100, B[1]), f.text(B[0] + 78, B[1] - 9, "θ = " + v.th + "°", { cls: "mut", halo: true }));
+            return s;
+          },
+          text: X((w) => w("Düşey durumda cıva sütununun dikey yüksekliği {h} cm olan bir Torricelli tüpü, şekildeki gibi yatayla θ = {th}° açı yapacak biçimde eğiliyor. Eğilirken tüpün ucu kaptaki cıvanın içinde kalıyor ve cıvanın dikey yüksekliği değişmiyor. Cıvanın özkütlesi 13,6 g/cm³, g = 10 m/s²'dir.",
+            "A Torricelli tube whose mercury column has a vertical height of {h} cm when upright is tilted so that it makes an angle θ = {th}° with the horizontal, as in the figure. While tilting, the end of the tube stays in the mercury of the dish and the vertical height of the mercury does not change. The density of mercury is 13.6 g/cm³, g = 10 m/s².",
+            "Ein Torricelli-Rohr, dessen Quecksilbersäule aufrecht {h} cm hoch ist, wird wie in der Abbildung so geneigt, dass es mit der Waagerechten den Winkel θ = {th}° bildet. Beim Neigen bleibt das Rohrende im Quecksilber der Schale, und die senkrechte Höhe des Quecksilbers ändert sich nicht. Die Dichte von Quecksilber beträgt 13,6 g/cm³, g = 10 m/s².")),
+          parts: [
+            { text: L3("Açık hava basıncı kaç kPa'dır?", "What is the atmospheric pressure, in kPa?", "Wie groß ist der Luftdruck in kPa?"),
+              solution: L3("Basınç yalnız dikey yüksekliğe bağlıdır: P = 13 600 · 10 · {=h/100:2} = {=a1*1000:0} Pa = {a1} kPa.", "The pressure depends only on the vertical height: P = 13 600 · 10 · {=h/100:2} = {=a1*1000:0} Pa = {a1} kPa.", "Der Druck hängt nur von der senkrechten Höhe ab: P = 13 600 · 10 · {=h/100:2} = {=a1*1000:0} Pa = {a1} kPa.") },
+            { unit: "cm", text: L3("Eğik tüpün içindeki cıva sütununun tüp boyunca uzunluğu kaç cm'dir? (sin {th}° = {sn})", "What is the length of the mercury column along the tilted tube, in cm? (sin {th}° = {sn})", "Wie lang ist die Quecksilbersäule entlang des geneigten Rohrs in cm? (sin {th}° = {sn})"),
+              solution: L3("Dikey yükseklik h = L · sinθ → L = h / sinθ = {h} / {sn} = {a2} cm.", "Vertical height h = L · sinθ → L = h / sinθ = {h} / {sn} = {a2} cm.", "Senkrechte Höhe h = L · sinθ → L = h / sinθ = {h} / {sn} = {a2} cm.") },
+            {},
+          ],
+        },
+        { // k4 tüpte hava kabarcığı: gaz basıncı
+          vars: { hs: { values: [68, 70, 72, 74] }, a1: "76 - hs", a2: "1.36 * (76 - hs)" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), sc = 1.5;
+            s.add(barSekil(f, { x0: 120, yH: 160 - v.hs * sc, hEt: f.n(v.hs) + " cm" }), f.text(120, 36, FC(f, "gaz", "gas", "Gas"), { cls: "mut", size: 10 }));
+            nots(s, f, 230, 70, [FC(f, "cıva barometresi", "mercury barometer", "Quecksilberbarometer"), FC(f, "P₀ = 76 cmHg", "P₀ = 76 cmHg", "P₀ = 76 cmHg")]);
+            return s;
+          },
+          text: X((w) => w("Yanlışlıkla tüpün kapalı ucunda bir miktar hava kalmış bir cıva barometresinde, cıva sütunu kaptaki yüzeyden {hs} cm yüksektedir (şekil). O sırada açık hava basıncı 76 cmHg'dir (1 cmHg = 1,36 kPa).",
+            "In a mercury barometer in which some air accidentally remained at the closed end of the tube, the mercury column is {hs} cm above the surface in the dish (figure). At that moment atmospheric pressure is 76 cmHg (1 cmHg = 1.36 kPa).",
+            "In einem Quecksilberbarometer, bei dem versehentlich etwas Luft am geschlossenen Rohrende geblieben ist, steht die Quecksilbersäule {hs} cm über der Oberfläche in der Schale (Abbildung). Der Luftdruck beträgt dabei 76 cmHg (1 cmHg = 1,36 kPa).")),
+          parts: [
+            { unit: U("cmHg"), decimals: 0, text: L3("Tüpün kapalı ucundaki hapsolmuş gazın basıncı kaç cmHg'dir?", "What is the pressure of the trapped gas at the closed end of the tube, in cmHg?", "Wie groß ist der Druck des eingeschlossenen Gases am geschlossenen Rohrende in cmHg?"),
+              partial: [{ points: 1, text: L3("Kaptaki yüzeyle aynı düzeyde basınçları eşitler: P₀ = P<sub>gaz</sub> + h.", "Equates the pressures at the level of the dish surface: P₀ = P<sub>gas</sub> + h.", "Setzt die Drücke auf Höhe der Schalenoberfläche gleich: P₀ = P<sub>Gas</sub> + h.") }],
+              solution: L3("P₀ = P<sub>gaz</sub> + h → P<sub>gaz</sub> = 76 − {hs} = {a1} cmHg.", "P₀ = P<sub>gas</sub> + h → P<sub>gas</sub> = 76 − {hs} = {a1} cmHg.", "P₀ = P<sub>Gas</sub> + h → P<sub>Gas</sub> = 76 − {hs} = {a1} cmHg.") },
+            { unit: U("kPa"), decimals: 2, text: L3("Bu gaz basıncı kaç kPa'dır?", "What is this gas pressure in kPa?", "Wie groß ist dieser Gasdruck in kPa?"),
+              solution: L3("{a1} cmHg · 1,36 kPa/cmHg = {a2} kPa.", "{a1} cmHg · 1.36 kPa/cmHg = {a2} kPa.", "{a1} cmHg · 1,36 kPa/cmHg = {a2} kPa.") },
+            {},
+          ],
+        },
+        { // k5 kuyudan emme pompası: en büyük emme yüksekliği
+          vars: { P0: { values: [80, 85, 90, 95, 100] }, a1: "P0 / 1.36", a2: "P0 / 10" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200);
+            s.add(f.ground(0, 140, 56), f.ground(270, 392, 56), f.polyline([[140, 56], [140, 186], [270, 186], [270, 56]]), f.rect(140, 120, 130, 66, "liq"),
+              f.rect(176, 14, 44, 22, "obj", 3), f.text(198, 25, FC(f, "pompa", "pump", "Pumpe"), { size: 10 }),
+              f.line(190, 36, 190, 160), f.line(206, 36, 206, 160), f.line(158, 120, 270, 120, "thin"),
+              f.arrow(160, 90, 160, 118, "ln", 7), f.arrow(250, 90, 250, 118, "ln", 7), f.text(160, 80, "P₀", { cls: "mut" }), f.text(250, 80, "P₀", { cls: "mut" }),
+              f.dimV(300, 36, 120, "h = ?", false, true));
+            nots(s, f, 280, 150, [FC(f, "su: 1 g/cm³", "water: 1 g/cm³", "Wasser: 1 g/cm³")]);
+            return s;
+          },
+          text: X((w) => w("Dağ köyündeki bir kuyudan, yüzeydeki bir emme pompasıyla su çekilecektir. Pompa, borunun üst ucundaki havayı tamamen boşaltabilen ideal bir pompadır; kuyu suyunun yüzeyine açık hava basıncı etki eder. O gün köyde açık hava basıncı {P0} kPa'dır. Suyun özkütlesi 1 g/cm³, cıvanın özkütlesi 13,6 g/cm³, g = 10 m/s²'dir.",
+            "Water is to be drawn from a well in a mountain village with a suction pump at the surface. The pump is an ideal pump that can remove all the air at the top end of the pipe; atmospheric pressure acts on the surface of the well water. That day the atmospheric pressure in the village is {P0} kPa. The density of water is 1 g/cm³, that of mercury 13.6 g/cm³, g = 10 m/s².",
+            "In einem Bergdorf soll mit einer Saugpumpe an der Oberfläche Wasser aus einem Brunnen gefördert werden. Die Pumpe ist eine ideale Pumpe, die die Luft am oberen Rohrende vollständig entfernen kann; auf die Brunnenwasseroberfläche wirkt der Luftdruck. An diesem Tag beträgt der Luftdruck im Dorf {P0} kPa. Die Dichte von Wasser beträgt 1 g/cm³, die von Quecksilber 13,6 g/cm³, g = 10 m/s².")),
+          parts: [
+            { unit: U("cmHg"), decimals: 1, text: L3("Bu basınç, cıva barometresinde kaç cm'lik cıva sütununa karşılık gelir?", "How many cm of mercury column in a mercury barometer does this pressure correspond to?", "Welcher Quecksilbersäule in cm in einem Quecksilberbarometer entspricht dieser Druck?"),
+              solution: L3("h = P / (d · g) = {=P0*1000:0} / (13 600 · 10) = {=a1/100:3} m = {a1} cm.", "h = P / (d · g) = {=P0*1000:0} / (13 600 · 10) = {=a1/100:3} m = {a1} cm.", "h = P / (d · g) = {=P0*1000:0} / (13 600 · 10) = {=a1/100:3} m = {a1} cm.") },
+            { unit: "m", decimals: 1, text: L3("Pompa, su yüzeyinden en çok kaç m yukarıya su çekebilir?", "At most how many metres above the water surface can the pump draw water?", "Wie viele Meter über der Wasseroberfläche kann die Pumpe höchstens Wasser fördern?"),
+              solution: L3("Tüpteki su sütununun basıncı en çok P₀ olabilir: h = P₀ / (d · g) = {=P0*1000:0} / (1000 · 10) = {a2} m.", "The pressure of the water column in the pipe can be at most P₀: h = P₀ / (d · g) = {=P0*1000:0} / (1000 · 10) = {a2} m.", "Der Druck der Wassersäule im Rohr kann höchstens P₀ betragen: h = P₀ / (d · g) = {=P0*1000:0} / (1000 · 10) = {a2} m.") },
+            {},
+          ],
+        },
+      ],
+    });
+  }
 })();
