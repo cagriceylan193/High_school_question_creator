@@ -58,7 +58,7 @@
         return s;
       },
       5: (v, f) => { // salata kurutucu (yandan): kol → dişli (1 : k) → sepet
-        const s = f.svg(340, 220), cx = 130, R = 5 * v.r;
+        const s = f.svg(340, 232), cx = 130, R = 5 * v.r;
         s.add(f.path(`M ${cx - R - 16} 70 L ${cx - R - 10} 196 L ${cx + R + 10} 196 L ${cx + R + 16} 70`, "ln"), f.rect(cx - R, 78, 2 * R, 108, "thead", 4), f.rect(cx - R, 78, 2 * R, 108, "ln", 4));
         for (let y = 92; y < 182; y += 14) s.add(f.dot(cx - R + 5, y, 1.6), f.dot(cx + R - 5, y, 1.6));
         s.add(f.rect(cx - R - 20, 62, 2 * R + 40, 10, "obj", 3), f.line(cx, 72, cx, 186, "thin"),
