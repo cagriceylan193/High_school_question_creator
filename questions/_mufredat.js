@@ -1574,4 +1574,30 @@ QB.curriculum({
   "fiz12-kutlecekim-kara-delik-acik": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-momentum-roket-itki-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi (roket itkisi)
   "fiz12-momentum-patlama-atis-acik": 12,  // FİZ.12.1.4 momentumun korunumu (havada parçalanma)
+  // --- aile34 (#50) ---
+  "fiz12-momentum-itme-kolay": 12,  // FİZ.12.1.3 itme ve momentum değişimi
+  "fiz12-momentum-eylemsizlik-momenti-kolay": 12,  // FİZ.12.1.5 eylemsizlik momenti
+  "fiz12-momentum-acisal-korunum-kolay": 12,  // FİZ.12.1.6 açısal momentumun korunumu
+  "fiz12-cembersel-kasnak-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri
+  "fiz12-cembersel-dusey-tepe-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
+  "fiz12-cembersel-platform-kayma-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
+  "fiz12-cembersel-kasnak-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri
+  "fiz12-cembersel-dusey-tepe-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
+  "fiz12-cembersel-platform-kayma-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (merkezcil kuvvet)
+  "fiz12-dalga-kirinim-agi-zor": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
+  "fiz12-dalga-cift-kaynak-cizgi-zor": 12,  // FİZ.12.3.2 dairesel su dalgalarında girişim
+  "fiz12-dalga-tek-yarik-aci-zor": 12,  // FİZ.12.3.4 ışıkta kırınım (tek yarık)
+  // --- aile35 (#51) ---
+  "fiz12-cembersel-ucak-donus-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvet)
+  "fiz12-cembersel-bisiklet-tekerlek-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri
+  "fiz12-kc-ikili-yildiz-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kc-uydu-gezegen-kutle-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-momentum-balistik-sarkac-acik": 12,  // FİZ.12.1.4 momentumun korunumu
+  "fiz12-momentum-carpisma-suresi-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi
+  "fiz12-tork-tahterevalli-kolay": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
+  "fiz12-tork-levye-kolay": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
+  "fiz12-tork-net-tork-kolay": 12,  // FİZ.12.1.1 tork
+  "fiz12-tork-kutleli-makara-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  "fiz12-tork-yuvarlanma-egik-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti
+  "fiz12-tork-fren-disk-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
 });
