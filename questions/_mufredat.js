@@ -1234,6 +1234,16 @@ QB.curriculum({
   "fiz10-dalga-yanki-iki-yamac-zor": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (yankı)
   "fiz10-dalga-ses-iki-ortam-gecikme-zor": 10,  // FİZ.10.4.4 yayılma süratini etkileyen etmenler (ortam)
   "fiz10-dalga-atma-yansima-karsilasma-zor": 10,  // FİZ.10.4.4 ipte atma, yansıma ve üst üste binme
+  // --- aile103 (#158) ---
+  "yazili-enerji-referans-duzeyi-potansiyel": 10,  // FİZ.10.2.4 mekanik enerji (referans düzeyine göre potansiyel enerji, değişimi)
+  "yazili-enerji-verim-iki-asamali-donusum": 10,  // FİZ.10.2.2 iş, enerji, güç (verim) / FİZ.10.2.3 enerji biçimleri (dönüşüm zinciri)
+  "yazili-enerji-salinim-mekanik-kayip": 10,  // FİZ.10.2.4 mekanik enerji (salınımda potansiyel ↔ kinetik dönüşüm, sürtünmeyle kayıp)
+  "yazili-enerji-is-kinetik-teorem-yatay": 10,  // FİZ.10.2.2 iş, enerji, güç (iş–kinetik enerji teoremi, işaretli iş)
+  "yazili-hareket-isik-kapisi-ivme": 10,  // FİZ.10.1.2 ivme ve hız değişimi (ışık kapısıyla sürat, ivme)
+  "yazili-hareket-ivme-zaman-grafigi-hiz": 10,  // FİZ.10.1.3 hareket grafikleri (a–t alanından hız, v–t biçimi, yer değiştirme)
+  "yazili-hareket-konum-tablosu-model": 10,  // FİZ.10.1.1 yatay doğrultuda sabit hızlı hareket (konum tablosundan model)
+  "yazili-hareket-hizlanma-yolu-yeterlilik": 10,  // FİZ.10.1.2 ivme ve hız değişimi (hızlanma yolu, gereken ivme)
+  "yazili-hareket-konum-t-kare-dogrusallastirma": 10,  // FİZ.10.1.3 hareket grafiklerinden model (x–t² doğrusallaştırma)
   // --- aile33 (#21) ---
   "fiz12-dalga-kirinim-agi-kolay": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
   "fiz12-dalga-kirinim-agi-orta": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
