@@ -76,4 +76,25 @@ S["yazili-isi-hedef-denge-sicakligi-bilinmeyen-kutle"] = { parts: (() => {
   return { 0: (s) => coz(s).Q, 1: (s) => coz(s).mx, 2: (s) => coz(s).Tp };
 })() };
 
+// ---- yazili-isi-hal-degisimi-denge-iki-adim: entalpi (ısı içeriği) eğrisiyle; denge sıcaklığı, toplam entalpi değişimi sıfır olana dek ikiye bölmeyle aranır ----
+S["yazili-isi-hal-degisimi-denge-iki-adim"] = { parts: (() => {
+  // kurguya göre sabitler: [hâl değişim sıcaklığı, gizli ısı, c (ilk evre), c (son evre), diğer maddenin c'si, hâl değiştiren madde ısı veriyor mu]
+  const K = { 1: [0, 336, 2.1, 4.2, 4, false], 2: [0, 336, 2.1, 4.2, 4.2, false], 3: [100, 2260, 2, 4.2, 4, true], 4: [327, 25, 0.14, 0.13, 4.2, true], 5: [0, 336, 2.1, 4.2, 0.9, false] };
+  // hâl değiştiren maddenin ısı içeriği (kJ), keyfi sıfırla: ilk evre Te'ye kadar c1, Te'de L sıçraması, sonra c2
+  const H = (T, m, Te, L, c1, c2, sicak) => {
+    if (sicak) return T >= Te ? m * L + m * c1 * (T - Te) : m * c2 * (T - Te); // sıcak evre (sıvı/buhar) Te üstünde
+    return T <= Te ? m * c1 * (T - Te) : m * L + m * c2 * (T - Te);           // soğuk evre (katı) Te altında
+  };
+  const coz = (s) => {
+    const [Te, L, c1, c2, co, sicak] = K[s.kurgu];
+    const H0 = H(s.Tp + (sicak ? 1e-9 : -1e-9), s.mp, Te, L, c1, c2, sicak);
+    const f = (T) => (H(T, s.mp, Te, L, c1, c2, sicak) - H0) + s.mo * co * (T - s.To); // toplam değişim
+    let lo = -50, hi = 500;
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(m) > 0) hi = m; else lo = m; }
+    const Td = (lo + hi) / 2;
+    return { Qh: s.mp * L, Td, Qa: Math.abs(s.mo * co * (Td - s.To)) };
+  };
+  return { 0: (s) => coz(s).Qh, 1: (s) => coz(s).Td, 2: (s) => coz(s).Qa };
+})() };
+
 module.exports = S;

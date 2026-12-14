@@ -1243,4 +1243,5 @@ QB.curriculum({
   "fiz10-hareket-kmh-ivmeli-yol-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  "yazili-isi-hal-degisimi-denge-iki-adim": 9,  // FİZ.9.4.3 hâl değişimi + FİZ.9.4.4 ısıl denge
 });
