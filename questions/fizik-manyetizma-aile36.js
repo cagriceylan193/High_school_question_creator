@@ -161,7 +161,7 @@
       { // k3 hidroelektrik, su çarkı: N aranıyor
         unit: "", vars: { B: { values: [0.5, 1] }, A: { values: [2000, 4000] }, w: { values: [5, 10] }, N: { values: [100, 200, 300] }, E: "N * B * A / 10000 * w" },
         answer: "N", distractors: ["E / (B * A / 10000)", "E / (B * A * w)", "E * 10000 / (B * A)", "N * 2"], decimals: 0,
-        steps: jAd("N = ε<sub>max</sub> / (B·A·ω) = {E} / ({B} · {=A/10000:4} · {w}) = {N} sarım.", "N = ε<sub>max</sub> / (B·A·ω) = {E} / ({B} · {=A/10000:4} · {w}) = {N} turns.", "N = ε<sub>max</sub> / (B·A·ω) = {E} / ({B} · {=A/10000:4} · {w}) = {N} Windungen."),
+        steps: jAd("N = ε_max / (B·A·ω) = {E} / ({B} · {=A/10000:4} · {w}) = {N} sarım.", "N = ε_max / (B·A·ω) = {E} / ({B} · {=A/10000:4} · {w}) = {N} turns.", "N = ε_max / (B·A·ω) = {E} / ({B} · {=A/10000:4} · {w}) = {N} Windungen."),
         figure: (v, f) => jenFig(f, { N: v.N, Net: "?", Bet: f.n(v.B) + " T", Aet: f.n(v.A) + " cm²", wet: f.n(v.w) + " rad/s", eEt: "ε_{max} = " + f.n(v.E) + " V", dekor: "su" }),
         text: X((w) => w("Küçük bir su çarkı jeneratöründe {A} cm² alanlı çerçeve, B = {B} T'lık düzgün alanda su çarkıyla ω = {w} rad/s açısal hızla döndürülüyor ve çıkış uçlarında en büyük emk {E} V ölçülüyor (şekil). Çerçevenin sarım sayısı kaçtır?",
           "In a small water-wheel generator a frame of area {A} cm² is turned by the water wheel at ω = {w} rad/s in a uniform field of B = {B} T and a greatest emf of {E} V is measured at the terminals (figure). How many turns does the frame have?",
@@ -179,7 +179,7 @@
       { // k5 araç alternatörü: B aranıyor
         unit: "T", vars: { N: { values: [60, 100] }, A: { values: [50, 100] }, w: { values: [200, 400] }, B: { values: [0.1, 0.2, 0.25] }, E: "N * B * A / 10000 * w" },
         answer: "B", distractors: ["E / (N * A * w)", "E * 10000 / (N * A)", "E / (N * A / 10000 * w) * 2", "E / (N * A / 10000)"], decimals: 2,
-        steps: jAd("B = ε<sub>max</sub> / (N·A·ω) = {E} / ({N} · {=A/10000:4} · {w}) = {B} T.", "B = ε<sub>max</sub> / (N·A·ω) = {E} / ({N} · {=A/10000:4} · {w}) = {B} T.", "B = ε<sub>max</sub> / (N·A·ω) = {E} / ({N} · {=A/10000:4} · {w}) = {B} T."),
+        steps: jAd("B = ε_max / (N·A·ω) = {E} / ({N} · {=A/10000:4} · {w}) = {B} T.", "B = ε_max / (N·A·ω) = {E} / ({N} · {=A/10000:4} · {w}) = {B} T.", "B = ε_max / (N·A·ω) = {E} / ({N} · {=A/10000:4} · {w}) = {B} T."),
         figure: (v, f) => jenFig(f, { N: v.N, Bet: "?", Aet: f.n(v.A) + " cm²", wet: f.n(v.w) + " rad/s", eEt: "ε_{max} = " + f.n(v.E) + " V", dekor: "kayis" }),
         text: X((w) => w("Bir otomobilin alternatöründe {N} sarımlı, {A} cm² alanlı çerçeve, motor kayışının döndürdüğü milde ω = {w} rad/s açısal hızla dönmektedir ve çıkışta en büyük emk {E} V ölçülmektedir (şekil). Düzgün manyetik alanın büyüklüğü kaç T'dır?",
           "In a car alternator a frame of {N} turns and area {A} cm² rotates at ω = {w} rad/s on a shaft turned by the engine belt and a greatest emf of {E} V is measured at the output (figure). What is the magnitude of the uniform magnetic field, in T?",
