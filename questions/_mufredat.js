@@ -1561,4 +1561,17 @@ QB.curriculum({
   "fiz12-momentum-bilardo-dik-zor": 12,  // FİZ.12.1.4 momentumun korunumu (iki boyutta esnek çarpışma)
   "fiz12-tork-merdiven-duvar-acik": 12,  // FİZ.12.1.2 denge (duvara dayalı merdiven)
   "fiz12-tork-vinc-kol-acik": 12,  // FİZ.12.1.2 denge (vinç kolu ve karşı ağırlık)
+  // --- aile40-12 (#79) ---
+  "fiz12-atom-spektrum-absorpsiyon-orta": 12,  // FİZ.12.4.7 modern atom teorisi (soğurma, enerji düzeyleri)
+  "fiz12-atom-kaskad-foton-orta": 12,  // FİZ.12.4.7 modern atom teorisi (basamaklı geçiş, foton enerjileri)
+  "fiz12-atom-baglanma-enerjisi-orta": 12,  // FİZ.12.4.8 nükleer enerji (bağlanma enerjisi)
+  "fiz12-bhh-yay-enerji-hiz-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-yuzen-blok-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-temas-kaybi-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-cembersel-konik-sarkac-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvet)
+  "fiz12-cembersel-viraj-egim-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (eğimli viraj)
+  "fiz12-kutlecekim-kacis-enerji-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-kara-delik-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-momentum-roket-itki-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi (roket itkisi)
+  "fiz12-momentum-patlama-atis-acik": 12,  // FİZ.12.1.4 momentumun korunumu (havada parçalanma)
 });
