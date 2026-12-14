@@ -33,4 +33,16 @@ S["yazili-enerji-verim-iki-asamali-donusum"] = { parts: (() => {
   return { 0: (s) => akis(s).E1, 1: (s) => akis(s).E2, 2: (s) => (100 * akis(s).E2) / s.Ein, 3: (s) => akis(s).kayip, 4: (s) => akis(s).h };
 })() };
 
+// Salınım: ip boyu ve açıdan konumlar; enerji adım adım (açı ızgarasında yer çekiminin işi toplanır).
+S["yazili-enerji-salinim-mekanik-kayip"] = {
+  parts: {
+    0: (s) => { const W = isGrav(s.H, 0); return Math.sqrt(2 * W); },
+    1: (s) => { const W = isGrav(s.H, s.h1); return Math.sqrt(2 * W); },
+    2: (s) => s.m * isGrav(s.H, s.H2),
+    3: (s) => (100 * isGrav(s.H, s.H2)) / isGrav(s.H, 0),
+  },
+};
+// Birim kütle başına, y1 yüksekliğinden y2 yüksekliğine inerken yer çekiminin yaptığı iş (1 mm adımlarla).
+function isGrav(y1, y2) { let W = 0; const n = Math.round(Math.abs(y1 - y2) * 1000); for (let i = 0; i < n; i++) W += G * 0.001; return W; }
+
 module.exports = S;

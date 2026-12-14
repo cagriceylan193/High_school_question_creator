@@ -1202,6 +1202,7 @@ QB.curriculum({
   // --- aile103 (#158) ---
   "yazili-enerji-referans-duzeyi-potansiyel": 10,  // FİZ.10.2.4 mekanik enerji (referans düzeyine göre potansiyel enerji, değişimi)
   "yazili-enerji-verim-iki-asamali-donusum": 10,  // FİZ.10.2.2 iş, enerji, güç (verim) / FİZ.10.2.3 enerji biçimleri (dönüşüm zinciri)
+  "yazili-enerji-salinim-mekanik-kayip": 10,  // FİZ.10.2.4 mekanik enerji (salınımda potansiyel ↔ kinetik dönüşüm, sürtünmeyle kayıp)
   // --- aile33 (#21) ---
   "fiz12-dalga-kirinim-agi-kolay": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
   "fiz12-dalga-kirinim-agi-orta": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)

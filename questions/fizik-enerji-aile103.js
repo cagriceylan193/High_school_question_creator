@@ -1,6 +1,7 @@
 // FİZİK · enerji (9. sınıf, Maarif 10) — aile103 (#158): açık uçlu kalıplar.
 //   1) referans düzeyine göre potansiyel enerji, değişimi ve yer çekiminin işi,
 //   2) iki aşamalı enerji dönüşümünde verim zinciri ve yararlı enerjiyle kaldırma yüksekliği,
+//   3) salınan cisimde potansiyel ↔ kinetik dönüşüm ve sürtünmeyle mekanik enerji kaybı,
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır (MEB/ÖSYM/yayınevi sorularından alınmamıştır).
 // Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız çözümle (tools/solvers-aile103.js) yeniden hesaplar.
 (function () {
@@ -272,6 +273,125 @@
           text: X((w) => w("Bir depodaki akülü forkliftin aküsü gece şebekeden {Ein} kJ elektrik enerjisi çekerek şarj ediliyor; şarj cihazı ile akü birlikte bu enerjinin %{e1} kadarını sonradan kullanılabilecek biçimde saklıyor. Forkliftin motoru ve hidrolik düzeneği aküden aldığı enerjinin %{e2} kadarını yükü kaldırmaya harcıyor. Kaldırılan palet {m} kg kütlelidir (şekil). Aşağıdaki soruları cevaplayınız.",
             "At night the battery of an electric forklift in a warehouse is charged with {Ein} kJ of electrical energy from the mains; charger and battery together store {e1}% of it for later use. The forklift's motor and hydraulics use {e2}% of the energy taken from the battery to lift the load. The pallet being lifted has a mass of {m} kg (figure). Answer the questions.",
             "Nachts wird der Akku eines Elektro-Gabelstaplers in einem Lager mit {Ein} kJ elektrischer Energie aus dem Netz geladen; Ladegerät und Akku speichern zusammen {e1} % davon nutzbar. Motor und Hydraulik des Staplers nutzen {e2} % der aus dem Akku entnommenen Energie zum Heben der Last. Die gehobene Palette hat die Masse {m} kg (Abbildung). Beantworte die Fragen.")),
+        },
+      ],
+    });
+  }
+
+  // ---------- 3) Salınan cisimde enerji dönüşümü ve mekanik enerji kaybı (FİZ.10.2.4) ----------
+  {
+    // Ölçekli salınım şeması: askı noktası, A (bırakılış), O (en alt), K (h₁ yüksekliği); H ve h₁ ölçüleri.
+    // o: {L (m, askı-cisim uzaklığı), cisim: (s, f, ax, ay, bx, by, aci) çizim, ust: (s, f, px, py) askı çizimi, alt: (s, f, px, yO) zemin vb.}
+    const sal = (o) => (v, f) => {
+      const s = f.svg(340, 190), L = o.L, Lp = 136, k = Lp / L, px = 124, py = 20;
+      const th = Math.acos(1 - v.H / L), tk = Math.acos(1 - v.h1 / L);
+      const P = (t) => [px + Lp * Math.sin(t), py + Lp * Math.cos(t)];
+      const [ax, ay] = P(th), [kx, ky] = P(tk), [ox, oy] = P(0);
+      const yay = []; for (let i = -6; i <= 40; i++) yay.push(P((th * 1.08 * i) / 40));
+      if (o.alt) o.alt(s, f, px, oy, k);
+      s.add(f.polyline(yay, "dash"), f.line(px, py, ox, oy + 8, "dash"));
+      if (o.ust) o.ust(s, f, px, py);
+      s.add(f.line(px, py, ax, ay));
+      o.cisim(s, f, ax, ay, (th * 180) / Math.PI);
+      s.add(f.dot(px, py, 2.5));
+      const xd = ax + 24;
+      s.add(f.dashed(ox + 8, oy, xd + 5, oy), f.dashed(ax + 10, ay, xd + 5, ay), f.dimV(xd, ay, oy, "H = " + f.$("H") + " m", false, true));
+      s.add(f.dashed(84, ky, kx - 5, ky), f.dashed(84, oy, ox - 8, oy), f.dimV(90, ky, oy, "h₁ = " + f.$("h1") + " m", true, true));
+      s.add(f.dot(kx, ky, 3), f.text(kx + 9, ky + 13, "K", { cls: "b", halo: true }), f.dot(ox, oy, 2.5), f.text(ox + 11, oy + 13, "O", { cls: "b", halo: true }), f.text(ax + 15, ay - 17, "A", { cls: "b", halo: true }));
+      return s;
+    };
+    const top = (r) => (s, f, x, y) => s.add(f.circle(x, y, r, "obj"));
+    const SV = { v0: "sqrt(20 * H)", vK: "sqrt(20 * (H - h1))", Q: "m * 10 * (H - H2)", yz: "100 * (H - H2) / H" };
+    const sk = [isInt("10 * v0"), isInt("10 * vK"), "h1 < H", "H2 < H", "H2 > 0", isInt("10 * yz"), isInt("100 * Q")];
+
+    QB.add({
+      id: "yazili-enerji-salinim-mekanik-kayip", subject: "fizik", topic: "enerji", grade: 9, level: 3,
+      aile: "aile103", outcome: "FİZ.10.2.4",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "m/s", answer: "v0", decimals: 1,
+          text: L3("İlk inişte cismin en alt noktadaki (O) sürati kaç m/s'dir?", "On the first descent, what is the speed of the body at the lowest point (O), in m/s?", "Wie groß ist beim ersten Herabschwingen das Tempo im tiefsten Punkt (O) in m/s?"),
+          solution: L3("A'da durgun: E<sub>mek</sub> = m · g · H. O'da yalnız kinetik enerji vardır: m · g · H = ½ · m · v² → v = √(2 · g · H) = √(2 · 10 · {H}) = √{=20*H:2} = {v0} m/s (kütle sadeleşir).",
+            "At rest at A: E<sub>mech</sub> = m · g · H. At O there is only kinetic energy: m · g · H = ½ · m · v² → v = √(2 · g · H) = √(2 · 10 · {H}) = √{=20*H:2} = {v0} m/s (the mass cancels).",
+            "In A in Ruhe: E<sub>mech</sub> = m · g · H. In O gibt es nur Bewegungsenergie: m · g · H = ½ · m · v² → v = √(2 · g · H) = √(2 · 10 · {H}) = √{=20*H:2} = {v0} m/s (die Masse kürzt sich).") },
+        { kind: "number", points: 2, unit: "m/s", answer: "vK", decimals: 1,
+          text: L3("İlk inişte cisim, en alt noktadan {h1} m yükseklikteki K noktasından geçerken sürati kaç m/s'dir?", "On the first descent, what is the speed of the body as it passes K, {h1} m above the lowest point, in m/s?", "Wie groß ist beim ersten Herabschwingen das Tempo in K, {h1} m über dem tiefsten Punkt, in m/s?"),
+          solution: L3("m · g · H = m · g · h₁ + ½ · m · v² → v = √(2 · g · (H − h₁)) = √(2 · 10 · {=H-h1:2}) = √{=20*(H-h1):2} = {vK} m/s.",
+            "m · g · H = m · g · h₁ + ½ · m · v² → v = √(2 · g · (H − h₁)) = √(2 · 10 · {=H-h1:2}) = √{=20*(H-h1):2} = {vK} m/s.",
+            "m · g · H = m · g · h₁ + ½ · m · v² → v = √(2 · g · (H − h₁)) = √(2 · 10 · {=H-h1:2}) = √{=20*(H-h1):2} = {vK} m/s.") },
+        { kind: "number", points: 2, unit: "J", answer: "Q", decimals: 2,
+          text: L3("Cisim en çok {H2} m yüksekliğe çıkabildiği anda, başlangıçtan beri kaybolan mekanik enerji kaç J'dür?", "By the time the body can rise only to {H2} m, how much mechanical energy has been lost since the start, in J?", "Wie viel mechanische Energie ist seit dem Start verloren gegangen, wenn der Körper nur noch {H2} m hoch steigt, in J?"),
+          partial: [{ points: 1, text: L3("Dönüş noktalarında enerjinin yalnız potansiyel olduğunu kullanır.", "Uses that at the turning points the energy is purely potential.", "Nutzt, dass die Energie in den Umkehrpunkten nur Lageenergie ist.") }],
+          solution: L3("En yüksek noktada sürat sıfırdır, mekanik enerji yalnız potansiyeldir: kayıp = m · g · (H − H₂) = {m} · 10 · ({H} − {H2}) = {Q} J.", "At the highest point the speed is zero, so the mechanical energy is purely potential: loss = m · g · (H − H₂) = {m} · 10 · ({H} − {H2}) = {Q} J.", "Im höchsten Punkt ist das Tempo null, die mechanische Energie ist reine Lageenergie: Verlust = m · g · (H − H₂) = {m} · 10 · ({H} − {H2}) = {Q} J.") },
+        { kind: "number", points: 1, unit: "%", answer: "yz", decimals: 1,
+          text: L3("Kaybolan enerji, başlangıçtaki mekanik enerjinin yüzde kaçıdır?", "What percentage of the initial mechanical energy has been lost?", "Wie viel Prozent der anfänglichen mechanischen Energie sind verloren?"),
+          solution: L3("Başlangıç enerjisi m · g · H = {=m*10*H:2} J; oran = {Q} / {=m*10*H:2} · 100 = (H − H₂) / H · 100 = %{yz}.", "Initial energy m · g · H = {=m*10*H:2} J; ratio = {Q} / {=m*10*H:2} · 100 = (H − H₂) / H · 100 = {yz}%.", "Anfangsenergie m · g · H = {=m*10*H:2} J; Anteil = {Q} / {=m*10*H:2} · 100 = (H − H₂) / H · 100 = {yz} %.") },
+        { kind: "text", points: 3,
+          text: L3("A'dan O'ya ve O'dan karşı taraftaki en yüksek noktaya giderken enerji dönüşümlerini açıklayınız. Kaybolan enerji nereye gider? Salınımın yüksekliğini korumak için ne yapılmalıdır?", "Explain the energy conversions from A to O and from O to the highest point on the other side. Where does the lost energy go? What must be done to keep the height of the swing constant?", "Erkläre die Energieumwandlungen von A nach O und von O zum höchsten Punkt auf der anderen Seite. Wohin geht die verlorene Energie? Was muss man tun, damit die Schwinghöhe gleich bleibt?"),
+          model: L3("A'dan O'ya inerken potansiyel enerji kinetik enerjiye dönüşür; O'da sürat en büyüktür. O'dan yukarı çıkarken kinetik enerji yeniden potansiyel enerjiye dönüşür, en yüksek noktada sürat sıfırdır. Hava direnci ve askı noktasındaki sürtünme her salınımda mekanik enerjinin bir kısmını ısıya (ve sese) dönüştürür; {Q} J bu yolla çevreye geçmiştir, bu yüzden yükseklik azalır. Yüksekliği korumak için her salınımda kaybolan enerji kadar enerji dışarıdan verilmelidir ({if:kurgu == 1|salıncağı uygun anda itmek|{if:kurgu == 5|torbaya uygun anda vurmak|cisme uygun anda küçük itmeler yapmak}}).",
+            "From A to O potential energy turns into kinetic energy; the speed is greatest at O. Rising from O, the kinetic energy turns back into potential energy, and at the highest point the speed is zero. Air resistance and friction at the pivot turn part of the mechanical energy into heat (and sound) on every swing; {Q} J has gone to the surroundings this way, so the height decreases. To keep the height, energy equal to the loss must be supplied from outside on every swing ({if:kurgu == 1|pushing the swing at the right moment|{if:kurgu == 5|hitting the bag at the right moment|giving the body small pushes at the right moment}}).",
+            "Von A nach O wird Lageenergie zu Bewegungsenergie; in O ist das Tempo am größten. Beim Aufsteigen von O wird die Bewegungsenergie wieder zu Lageenergie, im höchsten Punkt ist das Tempo null. Luftwiderstand und Reibung im Aufhängepunkt wandeln bei jeder Schwingung einen Teil der mechanischen Energie in Wärme (und Schall) um; {Q} J sind so an die Umgebung gegangen, daher nimmt die Höhe ab. Um die Höhe zu halten, muss bei jeder Schwingung so viel Energie von außen zugeführt werden, wie verloren geht ({if:kurgu == 1|die Schaukel im richtigen Moment anstoßen|{if:kurgu == 5|im richtigen Moment auf den Sack schlagen|dem Körper im richtigen Moment kleine Stöße geben}})."),
+          rubric: [
+            { points: 1, text: L3("İnişte potansiyelin kinetiğe, çıkışta kinetiğin potansiyele dönüştüğünü belirtir.", "States potential → kinetic on the way down and kinetic → potential on the way up.", "Nennt Lage- → Bewegungsenergie beim Abstieg und umgekehrt beim Aufstieg.") },
+            { points: 1, text: L3("Kaybın sürtünme/hava direnciyle ısıya dönüştüğünü söyler.", "Says the loss becomes heat through friction/air resistance.", "Sagt, dass der Verlust durch Reibung/Luftwiderstand zu Wärme wird.") },
+            { points: 1, text: L3("Dışarıdan, kayıp kadar enerji verilmesi gerektiğini açıklar.", "Explains that energy equal to the loss must be supplied from outside.", "Erklärt, dass Energie in Höhe des Verlusts von außen zugeführt werden muss.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 bahçe salıncağı
+          vars: { m: { values: [20, 25, 30, 35] }, H: { values: [0.8, 1.25] }, h1: { values: [0.35, 0.45, 0.8] }, H2: { values: [0.5, 0.6, 0.7, 1] }, ...SV },
+          where: sk,
+          figure: sal({ L: 3,
+            ust: (s, f, px, py) => s.add(f.line(px - 120, py, px + 24, py, "ln thick"), f.line(px - 116, py - 3, px - 116, py + 160, "ln thick"), f.line(px - 116, py + 34, px - 82, py, "thin")),
+            alt: (s, f, px, oy) => s.add(f.ground(20, 330, oy + 24)),
+            cisim: (s, f, x, y, d) => s.add(`<g transform="rotate(${-d} ${x} ${y})">` + f.rect(x - 14, y, 28, 5, "obj", 2) + f.circle(x, y - 9, 8, "obj") + "</g>") }),
+          text: X((w) => w("Bir çocuk bahçedeki salıncakta oturuyor; çocuk ile oturağın toplam kütlesi {m} kg, halatların boyu 3 m'dir. Arkadaşı salıncağı en alt noktadan (O) {H} m yükseğe, A noktasına kadar çekip ilk hızsız bırakıyor (şekil). İlk inişte sürtünme ve hava direnci önemsenmeyecek kadar küçüktür; ancak çocuk hiç itilmezse birkaç salınım sonra salıncak en çok {H2} m yükseğe çıkabiliyor. (g = 10 m/s²; çocuğu ve oturağı tek bir cisim gibi düşününüz.)",
+            "A child sits on a garden swing; the child and seat together have a mass of {m} kg and the ropes are 3 m long. A friend pulls the swing back to point A, {H} m above the lowest point (O), and releases it from rest (figure). On the first descent friction and air resistance are negligible; but if nobody pushes, after several swings the swing rises only to {H2} m. (g = 10 m/s²; treat the child and seat as a single body.)",
+            "Ein Kind sitzt auf einer Gartenschaukel; Kind und Sitz haben zusammen eine Masse von {m} kg, die Seile sind 3 m lang. Ein Freund zieht die Schaukel bis zum Punkt A, {H} m über dem tiefsten Punkt (O), und lässt sie aus der Ruhe los (Abbildung). Beim ersten Herabschwingen sind Reibung und Luftwiderstand vernachlässigbar; stößt aber niemand an, steigt die Schaukel nach einigen Schwingungen nur noch {H2} m hoch. (g = 10 m/s²; Kind und Sitz als einen Körper betrachten.)")),
+        },
+        { // k2 yıkım güllesi
+          vars: { m: { values: [600, 800, 1000] }, H: { values: [1.8, 3.2] }, h1: { values: [0.55, 0.75, 1, 1.4] }, H2: { values: [1.35, 1.62, 2.4, 2.56, 2.8] }, ...SV },
+          where: sk,
+          figure: sal({ L: 8,
+            ust: (s, f, px, py) => s.add(f.line(px - 120, py + 62, px, py, "ln thick"), f.line(px - 120, py + 70, px + 2, py + 6, "thin")),
+            alt: (s, f, px, oy) => s.add(f.ground(20, 330, oy + 24)),
+            cisim: top(11) }),
+          text: X((w) => w("Bir yıkım işinde vincin bomunun ucuna 8 m uzunluğundaki zincirle {m} kg kütleli bir çelik gülle asılmıştır. Gülle, en alt noktasından (O) {H} m yükseğe, A noktasına çekilip ilk hızsız bırakılıyor (şekil). İlk inişte hava direnci ve sürtünme önemsenmeyecek kadar küçüktür; gülle duvara çarpmadan serbestçe salınırsa birkaç salınım sonra en çok {H2} m yükseğe çıkabiliyor. (g = 10 m/s²; gülleyi noktasal cisim gibi düşününüz.)",
+            "On a demolition site a {m} kg steel wrecking ball hangs from the tip of a crane boom on an 8 m chain. The ball is pulled back to point A, {H} m above its lowest point (O), and released from rest (figure). On the first descent air resistance and friction are negligible; if the ball swings freely without hitting the wall, after several swings it rises only to {H2} m. (g = 10 m/s²; treat the ball as a point mass.)",
+            "Auf einer Abrissbaustelle hängt eine Abrissbirne aus Stahl ({m} kg) an einer 8 m langen Kette an der Auslegerspitze eines Krans. Die Kugel wird bis zum Punkt A, {H} m über ihrem tiefsten Punkt (O), gezogen und aus der Ruhe losgelassen (Abbildung). Beim ersten Herabschwingen sind Luftwiderstand und Reibung vernachlässigbar; schwingt die Kugel frei, ohne die Wand zu treffen, steigt sie nach einigen Schwingungen nur noch {H2} m hoch. (g = 10 m/s²; Kugel als Massenpunkt betrachten.)")),
+        },
+        { // k3 dere üstünde ip salıncağı
+          vars: { m: { values: [50, 55, 60, 65, 70] }, H: { values: [1.8, 2.45] }, h1: { values: [0.55, 1, 1.2, 1.65] }, H2: { values: [1.35, 1.47, 1.62, 1.96] }, ...SV },
+          where: sk,
+          figure: sal({ L: 6,
+            ust: (s, f, px, py) => s.add(f.polyline([[18, py + 26], [70, py + 8], [px + 40, py - 4]], "ln thick"), f.line(18, py + 26, 18, py + 152, "ln thick")),
+            alt: (s, f, px, oy) => s.add(f.rect(40, oy + 16, 290, 10, "liq"), f.ground(4, 40, oy + 16)),
+            cisim: top(9) }),
+          text: X((w) => w("Bir dere kenarındaki ağacın dalına 6 m uzunluğunda bir ip bağlanmıştır. {m} kg kütleli bir genç ipe tutunup en alt noktadan (O) {H} m yüksekteki A noktasından ilk hızsız bırakıyor ve suya değmeden salınıyor (şekil). İlk inişte hava direnci ve dalın sürtünmesi önemsenmeyecek kadar küçüktür; genç hiç güç uygulamazsa birkaç salınım sonra en çok {H2} m yükseğe çıkabiliyor. (g = 10 m/s²; genci noktasal cisim gibi düşününüz.)",
+            "A 6 m rope is tied to a branch of a tree beside a stream. A young person of mass {m} kg holds the rope, lets go from rest at point A, {H} m above the lowest point (O), and swings without touching the water (figure). On the first descent air resistance and friction at the branch are negligible; if the person does nothing, after several swings they rise only to {H2} m. (g = 10 m/s²; treat the person as a point mass.)",
+            "An einem Ast eines Baumes am Bach ist ein 6 m langes Seil befestigt. Ein Jugendlicher mit der Masse {m} kg hält sich am Seil fest, startet aus der Ruhe im Punkt A, {H} m über dem tiefsten Punkt (O), und schwingt, ohne das Wasser zu berühren (Abbildung). Beim ersten Herabschwingen sind Luftwiderstand und Reibung am Ast vernachlässigbar; tut der Jugendliche nichts, steigt er nach einigen Schwingungen nur noch {H2} m hoch. (g = 10 m/s²; den Jugendlichen als Massenpunkt betrachten.)")),
+        },
+        { // k4 laboratuvar sarkacı
+          vars: { m: { values: [0.2, 0.25, 0.4, 0.5] }, H: { values: [0.45, 0.8] }, h1: { values: [0.25, 0.35, 0.6] }, H2: { values: [0.36, 0.405, 0.64, 0.72] }, ...SV },
+          where: sk,
+          figure: sal({ L: 1.6,
+            ust: (s, f, px, py) => s.add(f.line(px - 70, py, px + 6, py, "ln thick"), f.line(px - 64, py - 4, px - 64, py + 152, "ln thick")),
+            alt: (s, f, px, oy) => s.add(f.rect(px - 98, oy + 8, 68, 8, "obj", 2), f.line(20, oy + 16, 330, oy + 16)),
+            cisim: top(8) }),
+          text: X((w) => w("Laboratuvarda bir destek çubuğuna 1,6 m uzunluğundaki iple {m} kg kütleli metal bir küre asılmıştır. Küre, en alt noktasından (O) {H} m yüksekteki A noktasına çekilip ilk hızsız bırakılıyor (şekil). İlk inişte hava direnci önemsenmeyecek kadar küçüktür; sarkaç kendi hâline bırakıldığında birkaç dakika sonra en çok {H2} m yükseğe çıkabiliyor. (g = 10 m/s²; küreyi noktasal cisim gibi düşününüz.)",
+            "In the laboratory a {m} kg metal sphere hangs from a support rod on a 1.6 m string. The sphere is pulled to point A, {H} m above its lowest point (O), and released from rest (figure). On the first descent air resistance is negligible; left to itself, after a few minutes the pendulum rises only to {H2} m. (g = 10 m/s²; treat the sphere as a point mass.)",
+            "Im Labor hängt eine Metallkugel ({m} kg) an einem 1,6 m langen Faden an einer Stativstange. Die Kugel wird bis zum Punkt A, {H} m über ihrem tiefsten Punkt (O), ausgelenkt und aus der Ruhe losgelassen (Abbildung). Beim ersten Herabschwingen ist der Luftwiderstand vernachlässigbar; sich selbst überlassen, steigt das Pendel nach einigen Minuten nur noch {H2} m hoch. (g = 10 m/s²; Kugel als Massenpunkt betrachten.)")),
+        },
+        { // k5 boks kum torbası
+          vars: { m: { values: [30, 35, 40, 45] }, H: { values: [0.45, 0.8] }, h1: { values: [0.25, 0.35] }, H2: { values: [0.36, 0.405, 0.64, 0.72] }, ...SV },
+          where: sk,
+          figure: sal({ L: 1.5,
+            ust: (s, f, px, py) => s.add(f.tavan(px - 50, px + 50, py)),
+            alt: (s, f, px, oy) => s.add(f.ground(20, 330, oy + 26)),
+            cisim: (s, f, x, y, d) => s.add(`<g transform="rotate(${-d} ${x} ${y})">` + f.rect(x - 9, y - 18, 18, 36, "obj", 5) + "</g>") }),
+          text: X((w) => w("Bir spor salonunda tavana asılı {m} kg kütleli bir kum torbasının asılma noktası ile kütle merkezi arasındaki uzaklık 1,5 m'dir. Antrenör torbayı, kütle merkezi en alt konumundan (O) {H} m yükselecek biçimde A konumuna çekip ilk hızsız bırakıyor (şekil). İlk inişte hava direnci ve zincirdeki sürtünme önemsenmeyecek kadar küçüktür; torbaya hiç vurulmazsa birkaç salınım sonra kütle merkezi en çok {H2} m yükseğe çıkabiliyor. (g = 10 m/s²; yükseklikleri kütle merkezine göre alınız.)",
+            "In a gym a {m} kg punching bag hangs from the ceiling; its centre of mass is 1.5 m from the suspension point. The coach pulls the bag to position A, so that its centre of mass is {H} m above its lowest position (O), and releases it from rest (figure). On the first descent air resistance and friction in the chain are negligible; if nobody hits the bag, after several swings its centre of mass rises only to {H2} m. (g = 10 m/s²; take all heights at the centre of mass.)",
+            "In einer Sporthalle hängt ein Boxsack ({m} kg) an der Decke; sein Schwerpunkt ist 1,5 m vom Aufhängepunkt entfernt. Der Trainer zieht den Sack in die Lage A, sodass der Schwerpunkt {H} m über seiner tiefsten Lage (O) liegt, und lässt ihn aus der Ruhe los (Abbildung). Beim ersten Herabschwingen sind Luftwiderstand und Reibung in der Kette vernachlässigbar; schlägt niemand auf den Sack, steigt sein Schwerpunkt nach einigen Schwingungen nur noch {H2} m hoch. (g = 10 m/s²; alle Höhen auf den Schwerpunkt beziehen.)")),
         },
       ],
     });
