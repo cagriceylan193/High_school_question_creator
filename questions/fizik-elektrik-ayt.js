@@ -223,6 +223,283 @@
       s.add(f.dot(X(v.jM), v.yM, 4), f.text(X(v.jM) + 8, v.yM - 10, "M", { cls: "b", a: "start" }));
       return s;
     },
+    // Kurgular (yalnız v2): k1 = ana kalıp. Fizik aynı (düzgün alanda eş potansiyel yüzeyler: E = ΔV/d, W = q·(V_ilk − V_son),
+    // alan potansiyelin azaldığı yöne); düzenek ve yük değişir: k2 baca gazı elektrostatik filtresi (levhalar, negatif toz),
+    // k3 açık havada yere yakın atmosfer alanı (yatay yüzeyler, pozitif toz zerresi), k4 hücre zarı (mV, nm; Na⁺ iyonu),
+    // k5 vakum tüpünde ızgaralar arasından geçen elektron (kinetik enerji değişimi eV ile).
+    scenarios: [
+      {},
+      { // k2: elektrostatik filtre; 5 yüzey (j = 0 sol levha … 4 sağ levha), pl = 1 sağ levha yüksek potansiyelde
+        where: [],
+        vars: {
+          V: { values: [12, 24, 36, 48] }, D: { values: [12, 16, 20, 24] }, pl: { values: [1, -1] },
+          jK: { min: 0, max: 4 }, jM: { min: 0, max: 4 },
+          yK: { values: [60, 90, 120] }, yM: { values: [75, 105, 140] },
+          E: "V / (D / 100)",
+          s1: { values: [0, 1] }, q2: { values: [1, 2, 3] }, q3: { values: [0, 1] },
+          Es: "if(s1 == 1, E, 4 * E)",
+          VK: "V * if(pl == 1, jK, 4 - jK) / 4", VM: "V * if(pl == 1, jM, 4 - jM) / 4",
+        },
+        text: T(
+          "Bir fabrika bacasının elektrostatik filtresinde, aralarındaki uzaklık {D} cm olan iki paralel metal levha arasına {V} kV potansiyel farkı uygulanmıştır; levhalar arasındaki alan düzgündür. Şekilde levhalar ve aralarındaki eş aralıklı eş potansiyel yüzeyler potansiyelleriyle gösterilmiştir. Baca gazındaki toz parçacıkları negatif yüklenmiştir; K ve M bu yüzeyler üzerindeki noktalardır. Buna göre,",
+          "In the electrostatic precipitator of a factory chimney, a potential difference of {V} kV is applied between two parallel metal plates {D} cm apart; the field between the plates is uniform. The figure shows the plates and the equally spaced equipotential surfaces between them with their potentials. The dust particles in the flue gas are negatively charged; K and M are points on these surfaces. Accordingly,",
+          "Im Elektrofilter eines Fabrikschornsteins liegt zwischen zwei parallelen Metallplatten im Abstand {D} cm eine Spannung von {V} kV; das Feld zwischen den Platten ist homogen. Die Abbildung zeigt die Platten und die gleichabständigen Äquipotentialflächen dazwischen mit ihren Potentialen. Die Staubteilchen im Rauchgas sind negativ geladen; K und M sind Punkte auf diesen Flächen. Demnach gilt:",
+        ),
+        statements: [
+          {
+            text: T("Levhalar arasındaki elektrik alanın büyüklüğü {Es} kV/m'dir.", "The magnitude of the electric field between the plates is {Es} kV/m.", "Der Betrag des elektrischen Feldes zwischen den Platten beträgt {Es} kV/m."),
+            truth: "s1 == 1",
+          },
+          {
+            text: T(
+              "Negatif yüklü bir toz parçacığı K noktasından M noktasına giderken elektriksel kuvvetin yaptığı iş {if:q2 == 1|pozitiftir|{if:q2 == 2|negatiftir|sıfırdır}}.",
+              "The work done by the electric force on a negatively charged dust particle moving from K to M is {if:q2 == 1|positive|{if:q2 == 2|negative|zero}}.",
+              "Die Arbeit der elektrischen Kraft an einem negativ geladenen Staubteilchen, das sich von K nach M bewegt, ist {if:q2 == 1|positiv|{if:q2 == 2|negativ|null}}.",
+            ),
+            truth: "if(q2 == 1, VM > VK, if(q2 == 2, VM < VK, VK == VM))",
+          },
+          {
+            text: T(
+              "Levhalar arasındaki elektrik alan {if:q3 == 1|soldan sağa|sağdan sola} doğrudur.",
+              "The electric field between the plates points from {if:q3 == 1|left to right|right to left}.",
+              "Das elektrische Feld zwischen den Platten zeigt von {if:q3 == 1|links nach rechts|rechts nach links}.",
+            ),
+            truth: "if(q3 == 1, pl == -1, pl == 1)",
+          },
+        ],
+        steps: {
+          tr: [
+            "I. Düzgün alanda E = ΔV / d; levhalar arası tüm potansiyel farkı tüm uzaklığa bölünür: E = {V} kV / {=D/100} m = {E} kV/m. I {if:s1 == 1|doğru|yanlış (bir aralıktaki uzaklık tüm potansiyel farkıyla kullanılmış)}.",
+            "II. V<sub>K</sub> = {VK} kV, V<sub>M</sub> = {VM} kV. W = q·(V<sub>K</sub> − V<sub>M</sub>) ve q negatif olduğundan iş, V<sub>M</sub> > V<sub>K</sub> iken pozitiftir → {if:VM > VK|pozitif|{if:VM < VK|negatif|sıfır}}. II {if:(q2 == 1 and VM > VK) or (q2 == 2 and VM < VK) or (q2 == 3 and VK == VM)|doğru|yanlış}.",
+            "III. Alan yüksek potansiyelden düşük potansiyele, yani {if:pl == 1|sağdan sola|soldan sağa} doğrudur. III {if:(q3 == 1) == (pl == -1)|doğru|yanlış}.",
+          ],
+          en: [
+            "I. In a uniform field E = ΔV / d; the whole potential difference is divided by the whole gap: E = {V} kV / {=D/100} m = {E} kV/m. I is {if:s1 == 1|true|false (the spacing of one interval was used with the whole potential difference)}.",
+            "II. V<sub>K</sub> = {VK} kV, V<sub>M</sub> = {VM} kV. W = q·(V<sub>K</sub> − V<sub>M</sub>) and q is negative, so the work is positive when V<sub>M</sub> > V<sub>K</sub> → {if:VM > VK|positive|{if:VM < VK|negative|zero}}. II is {if:(q2 == 1 and VM > VK) or (q2 == 2 and VM < VK) or (q2 == 3 and VK == VM)|true|false}.",
+            "III. The field points from high to low potential, i.e. from {if:pl == 1|right to left|left to right}. III is {if:(q3 == 1) == (pl == -1)|true|false}.",
+          ],
+          de: [
+            "I. Im homogenen Feld gilt E = ΔV / d; die gesamte Spannung wird durch den gesamten Abstand geteilt: E = {V} kV / {=D/100} m = {E} kV/m. I ist {if:s1 == 1|richtig|falsch (der Abstand eines Intervalls wurde mit der gesamten Spannung verwendet)}.",
+            "II. V<sub>K</sub> = {VK} kV, V<sub>M</sub> = {VM} kV. W = q·(V<sub>K</sub> − V<sub>M</sub>) mit negativem q, also ist die Arbeit positiv, wenn V<sub>M</sub> > V<sub>K</sub> → {if:VM > VK|positiv|{if:VM < VK|negativ|null}}. II ist {if:(q2 == 1 and VM > VK) or (q2 == 2 and VM < VK) or (q2 == 3 and VK == VM)|richtig|falsch}.",
+            "III. Das Feld zeigt vom hohen zum niedrigen Potential, also von {if:pl == 1|rechts nach links|links nach rechts}. III ist {if:(q3 == 1) == (pl == -1)|richtig|falsch}.",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 196), X = (j) => 50 + j * 55;
+          s.add(f.rect(X(0) - 8, 30, 8, 128, "obj"), f.rect(X(4), 30, 8, 128, "obj"));
+          for (let j = 1; j < 4; j++) s.add(f.dashed(X(j), 30, X(j), 158));
+          for (let j = 0; j <= 4; j++) s.add(f.text(X(j), 20, f.n((v.V * (v.pl === 1 ? j : 4 - j)) / 4) + " kV", { cls: "mut" }));
+          s.add(f.dimH(X(0), X(4), 182, f.$("D") + " cm", false, true));
+          s.add(f.dot(X(v.jK), v.yK, 4), f.text(X(v.jK) - 8, v.yK - 10, "K", { cls: "b", a: "end", halo: true }));
+          s.add(f.dot(X(v.jM), v.yM, 4), f.text(X(v.jM) + 8, v.yM - 10, "M", { cls: "b", a: "start", halo: true }));
+          return s;
+        },
+      },
+      { // k3: açık havada atmosfer alanı; yatay yüzeyler yerden yukarı (j = 0 yer), potansiyel yükseklikle artar, alan aşağı
+        where: [],
+        vars: {
+          E0: { values: [100, 120, 130, 150] }, dh: { values: [0.5, 2, 2.5] },
+          jK: { min: 0, max: 3 }, jM: { min: 0, max: 3 },
+          xK: { values: [70, 110, 150] }, xM: { values: [190, 230, 260] },
+          dV: "E0 * dh",
+          s1: { values: [0, 1] }, q2: { values: [1, 2, 3] }, q3: { values: [0, 1] },
+          Es: "if(s1 == 1, E0, dV)",
+          VK: "jK * dV", VM: "jM * dV",
+        },
+        text: T(
+          "Açık ve sakin bir havada yere yakın atmosferde düzgün bir elektrik alan vardır. Şekilde yer yüzeyi ve onun üstünde, aralarındaki düşey uzaklık {dh} m olan yatay eş potansiyel yüzeyler potansiyelleriyle gösterilmiştir. K ve M bu yüzeyler üzerindeki noktalardır. Buna göre,",
+          "In clear, calm weather there is a uniform electric field in the atmosphere near the ground. The figure shows the ground and, above it, horizontal equipotential surfaces {dh} m apart vertically, with their potentials. K and M are points on these surfaces. Accordingly,",
+          "Bei klarem, ruhigem Wetter herrscht in der Atmosphäre in Bodennähe ein homogenes elektrisches Feld. Die Abbildung zeigt den Erdboden und darüber waagerechte Äquipotentialflächen im senkrechten Abstand {dh} m mit ihren Potentialen. K und M sind Punkte auf diesen Flächen. Demnach gilt:",
+        ),
+        statements: [
+          {
+            text: T("Yere yakın havadaki elektrik alanın büyüklüğü {Es} V/m'dir.", "The magnitude of the electric field in the air near the ground is {Es} V/m.", "Der Betrag des elektrischen Feldes in der Luft in Bodennähe beträgt {Es} V/m."),
+            truth: "s1 == 1",
+          },
+          {
+            text: T(
+              "Pozitif yüklü bir toz zerresi K noktasından M noktasına taşınırken elektriksel kuvvetin yaptığı iş {if:q2 == 1|pozitiftir|{if:q2 == 2|negatiftir|sıfırdır}}.",
+              "The work done by the electric force on a positively charged dust grain carried from K to M is {if:q2 == 1|positive|{if:q2 == 2|negative|zero}}.",
+              "Die Arbeit der elektrischen Kraft an einem positiv geladenen Staubkorn, das von K nach M gebracht wird, ist {if:q2 == 1|positiv|{if:q2 == 2|negativ|null}}.",
+            ),
+            truth: "if(q2 == 1, VK > VM, if(q2 == 2, VK < VM, VK == VM))",
+          },
+          {
+            text: T(
+              "Yere yakın havadaki elektrik alan {if:q3 == 1|düşey aşağı|düşey yukarı} yönlüdür.",
+              "The electric field in the air near the ground points vertically {if:q3 == 1|downwards|upwards}.",
+              "Das elektrische Feld in der Luft in Bodennähe zeigt senkrecht nach {if:q3 == 1|unten|oben}.",
+            ),
+            truth: "q3 == 1",
+          },
+        ],
+        steps: {
+          tr: [
+            "I. Ardışık iki yüzey arasındaki potansiyel farkı {dV} V, uzaklık {dh} m: E = ΔV / d = {dV} / {dh} = {E0} V/m. I {if:s1 == 1|doğru|yanlış (potansiyel farkı uzaklığa bölünmemiş)}.",
+            "II. V<sub>K</sub> = {VK} V, V<sub>M</sub> = {VM} V. W = q·(V<sub>K</sub> − V<sub>M</sub>), q pozitif → {if:VK > VM|pozitif|{if:VK < VM|negatif|sıfır}}. II {if:(q2 == 1 and VK > VM) or (q2 == 2 and VK < VM) or (q2 == 3 and VK == VM)|doğru|yanlış}.",
+            "III. Potansiyel yükseldikçe artıyor; alan potansiyelin azaldığı yöne, yani düşey aşağı doğrudur. III {if:q3 == 1|doğru|yanlış}.",
+          ],
+          en: [
+            "I. The potential difference between adjacent surfaces is {dV} V over {dh} m: E = ΔV / d = {dV} / {dh} = {E0} V/m. I is {if:s1 == 1|true|false (the potential difference was not divided by the distance)}.",
+            "II. V<sub>K</sub> = {VK} V, V<sub>M</sub> = {VM} V. W = q·(V<sub>K</sub> − V<sub>M</sub>), q positive → {if:VK > VM|positive|{if:VK < VM|negative|zero}}. II is {if:(q2 == 1 and VK > VM) or (q2 == 2 and VK < VM) or (q2 == 3 and VK == VM)|true|false}.",
+            "III. The potential increases with height; the field points towards decreasing potential, i.e. vertically downwards. III is {if:q3 == 1|true|false}.",
+          ],
+          de: [
+            "I. Zwischen benachbarten Flächen liegt die Spannung {dV} V auf {dh} m: E = ΔV / d = {dV} / {dh} = {E0} V/m. I ist {if:s1 == 1|richtig|falsch (die Spannung wurde nicht durch den Abstand geteilt)}.",
+            "II. V<sub>K</sub> = {VK} V, V<sub>M</sub> = {VM} V. W = q·(V<sub>K</sub> − V<sub>M</sub>), q positiv → {if:VK > VM|positiv|{if:VK < VM|negativ|null}}. II ist {if:(q2 == 1 and VK > VM) or (q2 == 2 and VK < VM) or (q2 == 3 and VK == VM)|richtig|falsch}.",
+            "III. Das Potential nimmt mit der Höhe zu; das Feld zeigt in Richtung abnehmenden Potentials, also senkrecht nach unten. III ist {if:q3 == 1|richtig|falsch}.",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 196), Y = (j) => 168 - j * 46;
+          s.add(f.ground(20, 300, Y(0)));
+          for (let j = 1; j < 4; j++) s.add(f.dashed(20, Y(j), 270, Y(j)));
+          for (let j = 0; j < 4; j++) s.add(f.text(276, Y(j) - (j ? 0 : 10), f.n(j * v.dV) + " V", { cls: "mut", a: "start", halo: true }));
+          s.add(f.dimV(36, Y(2), Y(1), f.$("dh") + " m", false, true));
+          s.add(f.dot(v.xK, Y(v.jK), 4), f.text(v.xK, Y(v.jK) - 12, "K", { cls: "b", halo: true }));
+          s.add(f.dot(v.xM, Y(v.jM), 4), f.text(v.xM, Y(v.jM) - 12, "M", { cls: "b", halo: true }));
+          return s;
+        },
+      },
+      { // k4: hücre zarı; j = 0 dış yüzey (0 mV) … 3 iç yüzey (−Vm); alan dıştan içe
+        where: [],
+        vars: {
+          Vm: { values: [60, 75, 90] }, dz: { values: [5, 6, 10] },
+          jK: { min: 0, max: 3 }, jM: { min: 0, max: 3 },
+          yK: { values: [60, 90, 120] }, yM: { values: [75, 105, 140] },
+          E6: "Vm / dz",
+          s1: { values: [0, 1] }, q2: { values: [1, 2, 3] }, q3: { values: [0, 1] },
+          Es: "if(s1 == 1, E6, 1000 * E6)",
+          VK: "-Vm * jK / 3", VM: "-Vm * jM / 3",
+        },
+        text: T(
+          "Bir sinir hücresinin zarı, kalınlığı {dz} nm olan ince bir yalıtkan tabakadır. Dinlenme durumunda hücrenin dışı 0 mV, içi −{Vm} mV potansiyeldedir ve zarın içindeki elektrik alan düzgün kabul edilir. Şekilde zarın içindeki eş aralıklı eş potansiyel yüzeyler potansiyelleriyle gösterilmiştir; K ve M bu yüzeyler üzerindeki noktalardır. Buna göre,",
+          "The membrane of a nerve cell is a thin insulating layer {dz} nm thick. At rest the outside of the cell is at 0 mV and the inside at −{Vm} mV, and the electric field inside the membrane is taken as uniform. The figure shows equally spaced equipotential surfaces inside the membrane with their potentials; K and M are points on these surfaces. Accordingly,",
+          "Die Membran einer Nervenzelle ist eine dünne isolierende Schicht der Dicke {dz} nm. Im Ruhezustand liegt das Zelläußere auf 0 mV und das Zellinnere auf −{Vm} mV; das elektrische Feld in der Membran gilt als homogen. Die Abbildung zeigt gleichabständige Äquipotentialflächen in der Membran mit ihren Potentialen; K und M sind Punkte auf diesen Flächen. Demnach gilt:",
+        ),
+        statements: [
+          {
+            text: T("Zarın içindeki elektrik alanın büyüklüğü {Es}·10<sup>6</sup> V/m'dir.", "The magnitude of the electric field inside the membrane is {Es}·10<sup>6</sup> V/m.", "Der Betrag des elektrischen Feldes in der Membran beträgt {Es}·10<sup>6</sup> V/m."),
+            truth: "s1 == 1",
+          },
+          {
+            text: T(
+              "Bir Na<sup>+</sup> iyonu K noktasından M noktasına giderken elektriksel kuvvetin yaptığı iş {if:q2 == 1|pozitiftir|{if:q2 == 2|negatiftir|sıfırdır}}.",
+              "The work done by the electric force on a Na<sup>+</sup> ion moving from K to M is {if:q2 == 1|positive|{if:q2 == 2|negative|zero}}.",
+              "Die Arbeit der elektrischen Kraft an einem Na<sup>+</sup>-Ion, das sich von K nach M bewegt, ist {if:q2 == 1|positiv|{if:q2 == 2|negativ|null}}.",
+            ),
+            truth: "if(q2 == 1, VK > VM, if(q2 == 2, VK < VM, VK == VM))",
+          },
+          {
+            text: T(
+              "Zarın içindeki elektrik alan {if:q3 == 1|hücrenin dışından içine|hücrenin içinden dışına} doğrudur.",
+              "The electric field inside the membrane points from the {if:q3 == 1|outside of the cell to the inside|inside of the cell to the outside}.",
+              "Das elektrische Feld in der Membran zeigt vom {if:q3 == 1|Zelläußeren ins Zellinnere|Zellinneren nach außen}.",
+            ),
+            truth: "q3 == 1",
+          },
+        ],
+        steps: {
+          tr: [
+            "I. E = ΔV / d = {=Vm/1000} V / ({dz}·10<sup>−9</sup> m) = {E6}·10<sup>6</sup> V/m. I {if:s1 == 1|doğru|yanlış (mV, V'ye çevrilmemiş)}.",
+            "II. V<sub>K</sub> = {VK} mV, V<sub>M</sub> = {VM} mV. W = q·(V<sub>K</sub> − V<sub>M</sub>), Na<sup>+</sup> pozitif → {if:VK > VM|pozitif|{if:VK < VM|negatif|sıfır}}. II {if:(q2 == 1 and VK > VM) or (q2 == 2 and VK < VM) or (q2 == 3 and VK == VM)|doğru|yanlış}.",
+            "III. Dış yüzey (0 mV) iç yüzeyden (−{Vm} mV) yüksek potansiyeldedir; alan potansiyelin azaldığı yöne, yani dıştan içe doğrudur. III {if:q3 == 1|doğru|yanlış}.",
+          ],
+          en: [
+            "I. E = ΔV / d = {=Vm/1000} V / ({dz}·10<sup>−9</sup> m) = {E6}·10<sup>6</sup> V/m. I is {if:s1 == 1|true|false (mV not converted to V)}.",
+            "II. V<sub>K</sub> = {VK} mV, V<sub>M</sub> = {VM} mV. W = q·(V<sub>K</sub> − V<sub>M</sub>), Na<sup>+</sup> is positive → {if:VK > VM|positive|{if:VK < VM|negative|zero}}. II is {if:(q2 == 1 and VK > VM) or (q2 == 2 and VK < VM) or (q2 == 3 and VK == VM)|true|false}.",
+            "III. The outer surface (0 mV) is at a higher potential than the inner surface (−{Vm} mV); the field points towards decreasing potential, i.e. from outside to inside. III is {if:q3 == 1|true|false}.",
+          ],
+          de: [
+            "I. E = ΔV / d = {=Vm/1000} V / ({dz}·10<sup>−9</sup> m) = {E6}·10<sup>6</sup> V/m. I ist {if:s1 == 1|richtig|falsch (mV nicht in V umgerechnet)}.",
+            "II. V<sub>K</sub> = {VK} mV, V<sub>M</sub> = {VM} mV. W = q·(V<sub>K</sub> − V<sub>M</sub>), Na<sup>+</sup> ist positiv → {if:VK > VM|positiv|{if:VK < VM|negativ|null}}. II ist {if:(q2 == 1 and VK > VM) or (q2 == 2 and VK < VM) or (q2 == 3 and VK == VM)|richtig|falsch}.",
+            "III. Die Außenseite (0 mV) liegt auf höherem Potential als die Innenseite (−{Vm} mV); das Feld zeigt in Richtung abnehmenden Potentials, also von außen nach innen. III ist {if:q3 == 1|richtig|falsch}.",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 196), X = (j) => 70 + j * 60;
+          s.add(f.rect(X(0), 30, X(3) - X(0), 128, "liq2"));
+          for (let y = 36; y <= 154; y += 14) s.add(f.circle(X(0) - 10, y, 4), f.circle(X(3) + 10, y, 4));
+          for (let j = 0; j < 4; j++) s.add(f.dashed(X(j), 30, X(j), 158), f.text(X(j), 20, f.n((-v.Vm * j) / 3) + " mV", { cls: "mut" }));
+          s.add(f.text(30, 98, f.t({ tr: "dış", en: "outside", de: "außen" }), { cls: "mut" }), f.text(290, 98, f.t({ tr: "iç", en: "inside", de: "innen" }), { cls: "mut" }));
+          s.add(f.dimH(X(0), X(3), 182, f.$("dz") + " nm", false, true));
+          // kenar yüzeylerde harf zar içine yazılır (baş grupları dışarıda)
+          const yan = (j, d) => (j === 0 ? 1 : j === 3 ? -1 : d);
+          const lab = (j, y, L, d) => s.add(f.dot(X(j), y, 4), f.text(X(j) + 8 * yan(j, d), y - 10, L, { cls: "b", a: yan(j, d) > 0 ? "start" : "end", halo: true }));
+          lab(v.jK, v.yK, "K", -1);
+          lab(v.jM, v.yM, "M", 1);
+          return s;
+        },
+      },
+      { // k5: vakum tüpünde ızgaralar; elektron K'den M'ye (jK < jM, soldan sağa) gidiyor; ΔEk = e·(V_M − V_K)
+        vars: {
+          V0: { values: [0, 300, 600] }, dV: { values: [50, 100, 200] }, sg: { values: [1, -1] },
+          d: { values: [0.5, 1, 2] },
+          jK: { min: 0, max: 2 }, jM: { min: 1, max: 3 },
+          VK: "V0 + sg * jK * dV", VM: "V0 + sg * jM * dV",
+          s1: { values: [0, 1] }, s2: { values: [0, 1] }, q3: { values: [0, 1] },
+          W: "abs(VM - VK)", Ws: "if(s2 == 1, W, W + dV)",
+        },
+        where: ["jM > jK", "V0 - 3 * dV >= 0 or sg == 1"],
+        text: T(
+          "Bir vakum tüpünde birbirine paralel dört metal ızgara arasında düzgün bir elektrik alan oluşturulmuştur. Ardışık iki ızgara arasındaki uzaklık {d} cm'dir ve ızgaraların potansiyelleri şekilde gösterilmiştir. Bir elektron, ızgaraların deliklerinden geçerek K noktasından M noktasına doğru gidiyor. Buna göre,",
+          "In a vacuum tube a uniform electric field is set up between four parallel metal grids. Adjacent grids are {d} cm apart, and the potentials of the grids are shown in the figure. An electron passes through the holes of the grids, moving from point K towards point M. Accordingly,",
+          "In einer Vakuumröhre wird zwischen vier parallelen Metallgittern ein homogenes elektrisches Feld erzeugt. Benachbarte Gitter sind {d} cm voneinander entfernt, die Potentiale der Gitter sind in der Abbildung angegeben. Ein Elektron fliegt durch die Gitteröffnungen von Punkt K in Richtung Punkt M. Demnach gilt:",
+        ),
+        statements: [
+          {
+            text: T(
+              "Elektron K'den M'ye giderken kinetik enerjisi {if:s1 == 1|artar|azalır}.",
+              "As the electron moves from K to M its kinetic energy {if:s1 == 1|increases|decreases}.",
+              "Auf dem Weg von K nach M {if:s1 == 1|nimmt die kinetische Energie des Elektrons zu|nimmt die kinetische Energie des Elektrons ab}.",
+            ),
+            truth: "if(s1 == 1, VM > VK, VM < VK)",
+          },
+          {
+            text: T("Elektronun K ile M arasındaki kinetik enerji değişiminin büyüklüğü {Ws} eV'dir.", "The magnitude of the change in the electron's kinetic energy between K and M is {Ws} eV.", "Der Betrag der Änderung der kinetischen Energie des Elektrons zwischen K und M beträgt {Ws} eV."),
+            truth: "s2 == 1",
+          },
+          {
+            text: T(
+              "Izgaralar arasındaki elektrik alan {if:q3 == 1|soldan sağa|sağdan sola} doğrudur.",
+              "The electric field between the grids points from {if:q3 == 1|left to right|right to left}.",
+              "Das elektrische Feld zwischen den Gittern zeigt von {if:q3 == 1|links nach rechts|rechts nach links}.",
+            ),
+            truth: "if(q3 == 1, sg == -1, sg == 1)",
+          },
+        ],
+        steps: {
+          tr: [
+            "I. V<sub>K</sub> = {VK} V, V<sub>M</sub> = {VM} V. Elektriksel kuvvetin işi W = q·(V<sub>K</sub> − V<sub>M</sub>); q = −e olduğundan W = e·(V<sub>M</sub> − V<sub>K</sub>) = {=VM-VK} eV. Elektron yüksek potansiyele giderse hızlanır: kinetik enerji {if:VM > VK|artar|azalır}. I {if:(s1 == 1) == (VM > VK)|doğru|yanlış}.",
+            "II. Kinetik enerji değişimi = iş: |ΔE<sub>k</sub>| = e·|V<sub>M</sub> − V<sub>K</sub>| = {W} eV (yalnız K ile M arasındaki ızgara aralıkları sayılır). II {if:s2 == 1|doğru|yanlış}.",
+            "III. Alan potansiyelin azaldığı yöne, yani {if:sg == 1|sağdan sola|soldan sağa} doğrudur. III {if:(q3 == 1) == (sg == -1)|doğru|yanlış}.",
+          ],
+          en: [
+            "I. V<sub>K</sub> = {VK} V, V<sub>M</sub> = {VM} V. Work of the electric force W = q·(V<sub>K</sub> − V<sub>M</sub>); with q = −e, W = e·(V<sub>M</sub> − V<sub>K</sub>) = {=VM-VK} eV. An electron speeds up when it moves to a higher potential: its kinetic energy {if:VM > VK|increases|decreases}. I is {if:(s1 == 1) == (VM > VK)|true|false}.",
+            "II. Change in kinetic energy = work: |ΔE<sub>k</sub>| = e·|V<sub>M</sub> − V<sub>K</sub>| = {W} eV (only the grid gaps between K and M count). II is {if:s2 == 1|true|false}.",
+            "III. The field points towards decreasing potential, i.e. from {if:sg == 1|right to left|left to right}. III is {if:(q3 == 1) == (sg == -1)|true|false}.",
+          ],
+          de: [
+            "I. V<sub>K</sub> = {VK} V, V<sub>M</sub> = {VM} V. Arbeit der elektrischen Kraft W = q·(V<sub>K</sub> − V<sub>M</sub>); mit q = −e gilt W = e·(V<sub>M</sub> − V<sub>K</sub>) = {=VM-VK} eV. Ein Elektron wird schneller, wenn es zu höherem Potential fliegt: Seine kinetische Energie {if:VM > VK|nimmt zu|nimmt ab}. I ist {if:(s1 == 1) == (VM > VK)|richtig|falsch}.",
+            "II. Änderung der kinetischen Energie = Arbeit: |ΔE<sub>k</sub>| = e·|V<sub>M</sub> − V<sub>K</sub>| = {W} eV (nur die Gitterabstände zwischen K und M zählen). II ist {if:s2 == 1|richtig|falsch}.",
+            "III. Das Feld zeigt in Richtung abnehmenden Potentials, also von {if:sg == 1|rechts nach links|links nach rechts}. III ist {if:(q3 == 1) == (sg == -1)|richtig|falsch}.",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(320, 184), X = (j) => 70 + j * 62, yb = 90;
+          s.add(f.rect(14, 30, 300, 120, "thin", 14));
+          for (let j = 0; j < 4; j++) {
+            for (let y = 38; y < 142; y += 12) if (Math.abs(y + 4 - yb) > 8) s.add(f.line(X(j), y, X(j), y + 8, "ln thick"));
+            s.add(f.text(X(j), 20, f.n(v.V0 + v.sg * j * v.dV) + " V", { cls: "mut" }));
+          }
+          s.add(f.dashed(30, yb, 300, yb), f.dimH(X(0), X(1), 172, f.$("d") + " cm", false, true));
+          s.add(f.dot(X(v.jK), yb, 4), f.text(X(v.jK) - 6, yb - 14, "K", { cls: "b", a: "end", halo: true }));
+          s.add(f.dot(X(v.jM), yb, 4), f.text(X(v.jM) + 6, yb - 14, "M", { cls: "b", a: "start", halo: true }));
+          s.add(f.text(38, yb + 16, "e⁻", { halo: true }));
+          return s;
+        },
+      },
+    ],
   });
 
   // ---------- 4) Sabit yükün ittiği küre: kazanılan sürat ----------

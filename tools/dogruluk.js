@@ -4483,6 +4483,28 @@ const SOLVERS = {
   },
   "fiz-potansiyel-es-potansiyel-yargi": {
     statements: (s) => {
+      const ku = s.kurgu || 1, sgnW = (W) => (W > 1e-12 ? 1 : W < -1e-12 ? 2 : 3);
+      if (ku === 2) {
+        // levhalar (5 yüzey), kV ve cm; negatif toz: W = q·(V_K − V_M), q < 0
+        const V = [0, 1, 2, 3, 4].map((j) => (s.V * (s.pl === 1 ? j : 4 - j)) / 4), E = V.reduce((a, b) => Math.max(a, b)) / (s.D / 100);
+        const W = -1 * (V[s.jK] - V[s.jM]), right = V[4] < V[0];
+        return [Math.abs(s.Es - E) < 1e-9, sgnW(W) === s.q2, right === (s.q3 === 1)];
+      }
+      if (ku === 3) {
+        // yatay yüzeyler, potansiyel yükseklikle artar; E = ΔV/Δh; alan aşağı
+        const V = (j) => j * s.E0 * s.dh, E = (V(1) - V(0)) / s.dh, W = 1 * (V(s.jK) - V(s.jM)), down = V(3) > V(0);
+        return [Math.abs(s.Es - E) < 1e-9, sgnW(W) === s.q2, down === (s.q3 === 1)];
+      }
+      if (ku === 4) {
+        // zar: dış 0, iç −Vm (mV), kalınlık dz nm; E (10⁶ V/m) = (Vm·10⁻³ V)/(dz·10⁻⁹ m)/10⁶
+        const V = (j) => (-s.Vm * j) / 3, E = (s.Vm * 1e-3) / (s.dz * 1e-9) / 1e6, W = 1 * (V(s.jK) - V(s.jM)), inward = V(0) > V(3);
+        return [Math.abs(s.Es - E) < 1e-9, sgnW(W) === s.q2, inward === (s.q3 === 1)];
+      }
+      if (ku === 5) {
+        // elektron (q = −e): W = −e·(V_K − V_M) = ΔE_k; eV cinsinden
+        const V = [0, 1, 2, 3].map((j) => s.V0 + s.sg * j * s.dV), dEk = -(V[s.jK] - V[s.jM]);
+        return [s.s1 === 1 ? dEk > 0 : dEk < 0, Math.abs(s.Ws - Math.abs(dEk)) < 1e-9, (V[3] < V[0]) === (s.q3 === 1)];
+      }
       const V = [0, 1, 2, 3].map((j) => s.V0 + s.sg * j * s.dV), dm = s.d / 100;
       const E = Math.abs(V[1] - V[0]) / dm;
       const W = 1 * (V[s.jK] - V[s.jM]);                       // +1 C için elektriksel kuvvetin işi
