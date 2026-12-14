@@ -52,7 +52,7 @@
       },
       { // k2 model roket motoru: yamuk itki eğrisi
         vars: { F: { values: [6, 8, 10, 12] }, a: { values: [0.2, 0.4] }, b: { values: [1, 1.5, 2] }, c: { values: [0.2, 0.4, 0.6] } },
-        where: [E1("F * (b + (a + c) / 2)")],
+        where: [E1("F * (b + (a + c) / 2)"), "c / (a + b + c) >= 0.153"], // son iki t işareti (a+b, a+b+c) grafikte en az 26 px ayrı
         answer: "F * (b + (a + c) / 2)", decimals: 1, unit: "N·s",
         distractors: ["F * (a + b + c)", "F * b", "F * (a + b + c) / 2", "F * (2 * b + a + c)"],
         figure: (v, f) => ftFig(f, [[0, 0], [v.a, v.F], [v.a + v.b, v.F], [v.a + v.b + v.c, 0]], [v.a, v.a + v.b, v.a + v.b + v.c], [v.F], { ad: FC(f, "roket motoru", "rocket motor", "Raketenmotor") }),
