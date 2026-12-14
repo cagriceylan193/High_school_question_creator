@@ -1247,4 +1247,5 @@ QB.curriculum({
   "yazili-isi-boyca-genlesme-derz-kalan-bosluk": 0,  // genleşme Maarif programında yok (eski program 9. sınıf ısı); FİZ.9.4.2 ısı-sıcaklık ilişkisine yakın
   "yazili-isi-hal-degisimi-isi-zaman-grafigi-erime": 9,  // FİZ.9.4.3 hâl değişimi ısısı
   "yazili-isi-buz-su-karisim-kalan-buz": 9,  // FİZ.9.4.4 ısıl denge
+  "yazili-isi-yalitim-isitma-suresi-verim": 9,  // FİZ.9.4.5 ısı aktarım yolları ve yalıtım
 });

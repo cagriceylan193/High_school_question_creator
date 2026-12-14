@@ -3,6 +3,7 @@
 //   ht2-genlesme: iki parçanın boyca uzaması ΔL = α·L<sub>0</sub>·ΔT; aralarındaki derzde (boşlukta) kalan boşluk (5 farklı düzenek)
 //   ht2-hal-grafik: sabit güçle ısıtılan katının sıcaklık-zaman grafiğinden öz ısılar ve erime ısısı (5 farklı madde)
 //   ht2-buz-karisim: sıcak suya atılan eksi sıcaklıktaki buzun ısıl dengede yalnız bir kısmının erimesi; kalan buz kütlesi (5 farklı kap)
+//   ht2-yalitim-verim: aynı ısıtıcı ve aynı su için yalıtımsız/yalıtımlı kapta ısıtma süreleri; verim ve yalıtımın etkisi (5 farklı düzenek)
 // Genleşme Maarif programında yoktur (müfredat 0); eski program 9. sınıf ısı konusudur.
 (function () {
   "use strict";
@@ -240,6 +241,85 @@
         text: X((w) => w("Bir piknikte {ms} g kütleli {Ts} °C'lik suyla dolu yalıtımlı bir soğutma kabına, dondurucudan çıkan −{Tb} °C'de {mb} g buz boşaltılıyor. Isı kaybı yoktur. Aşağıdaki soruları cevaplayınız.",
           "At a picnic {mb} g of ice at −{Tb} °C from the freezer is poured into an insulated cooling tub holding {ms} g of water at {Ts} °C. There is no heat loss. Answer the questions.",
           "Bei einem Picknick werden {mb} g Eis mit −{Tb} °C aus dem Gefrierfach in eine isolierte Kühlwanne mit {ms} g Wasser von {Ts} °C geschüttet. Es gibt keinen Wärmeverlust. Beantworte die Fragen.")),
+      },
+    ],
+  });
+
+  // ======================= yalitim-verim =======================
+  // Aynı güçte (P) ısıtıcı, aynı su (m, T0 → T1); A kabı yalıtımsız (süre tA dk), B kabı yalıtımlı (süre tB dk). c = 4,2 kJ/kg·°C.
+  function yalFig(f, v, o) {
+    const s = f.svg(340, 196), kw = 92, kh = 74, ky = 52;
+    [[24, "A", "tA", false], [214, "B", "tB", true]].forEach(([x, ad, tk, yal]) => {
+      if (yal && !o.kapakB) s.add(f.rect(x - 7, ky - 7, kw + 14, kh + 14, "ghost", 4));
+      s.add(f.isiKap(x, ky, kw, kh, o.kap, { sivi: 0.6, cls: "liq", kapak: !!(o.kapakB && yal) }));
+      if (o.kaynak === "daldirma") s.add(f.isitici(x + kw * 0.3, ky + 24, 20, "daldirma", ""));
+      else s.add(f.isitici(x + 4, ky + kh + 16, kw - 8, o.kaynak, ""));
+      s.add(f.text(x + kw / 2, 30, ad + ": " + FC(f, yal ? o.yal[0] : o.yok[0], yal ? o.yal[1] : o.yok[1], yal ? o.yal[2] : o.yok[2]), { cls: "b", size: 12 }));
+      s.add(f.text(x + kw / 2, 184, "t = " + f.$(tk) + " " + FC(f, "dk", "min", "min"), { cls: "mut", size: 12 }));
+    });
+    s.add(f.text(170, 80, "P = " + f.$("P") + " W", { cls: "mut", size: 11 }), f.text(170, 100, f.$("m") + " kg", { cls: "mut", size: 11 }), f.text(170, 120, f.$("T0") + " → " + f.$("T1") + " °C", { cls: "mut", size: 11 }));
+    return s;
+  }
+  const yv = (m, T0, T1, P, tA, tB) => ({ p: P5, m: pk(...m), T0: pk(...T0), T1: pk(...T1), P: pk(...P), tA: pk(...tA), tB: pk(...tB),
+    Q: "m * 4.2 * (T1 - T0)", eA: "100 * Q * 1000 / (P * tA * 60)", eB: "100 * Q * 1000 / (P * tB * 60)" });
+  QB.add({
+    id: "yazili-isi-yalitim-isitma-suresi-verim", subject: "fizik", topic: "isi", grade: 9, level: 3,
+    aile: "ht2-yalitim-verim", type: "yazili", outcome: "FİZ.9.4.5",
+    parts: [
+      { kind: "number", points: 1, unit: "kJ", answer: "Q", decimals: 1,
+        text: L3("Suyun sıcaklığını yükseltmek için suya verilmesi gereken ısı kaç kJ'dür? (c<sub>su</sub> = 4,2 kJ/kg·°C)", "How much heat, in kJ, must be given to the water to raise its temperature? (c<sub>water</sub> = 4.2 kJ/kg·°C)", "Wie viel Wärme in kJ muss dem Wasser zugeführt werden, um seine Temperatur zu erhöhen? (c<sub>Wasser</sub> = 4,2 kJ/kg·°C)"),
+        solution: L3("Q = m · c · ΔT = {m} · 4,2 · ({T1} − {T0}) = {Q} kJ.", "Q = m · c · ΔT = {m} · 4.2 · ({T1} − {T0}) = {Q} kJ.", "Q = m · c · ΔT = {m} · 4,2 · ({T1} − {T0}) = {Q} kJ.") },
+      { kind: "number", points: 2, unit: "%", answer: "eA", decimals: 1,
+        partial: [{ points: 1, text: L3("Isıtıcının A kabı için verdiği enerjiyi E = P · t (t saniyeye çevrilerek) hesaplar.", "Calculates the energy supplied by the heater for vessel A as E = P · t (t converted to seconds).", "Berechnet die von der Heizung für Gefäß A gelieferte Energie als E = P · t (t in Sekunden).") }],
+        text: L3("A kabındaki ısıtmanın verimi yüzde kaçtır? (Verim = suyun aldığı ısı / ısıtıcının verdiği enerji)", "What is the efficiency of heating in vessel A, in percent? (Efficiency = heat absorbed by the water / energy supplied by the heater)", "Wie groß ist der Wirkungsgrad der Erwärmung in Gefäß A in Prozent? (Wirkungsgrad = vom Wasser aufgenommene Wärme / von der Heizung gelieferte Energie)"),
+        solution: L3("E = P · t = {P} · {=tA*60:0} = {=P*tA*60/1000:1} kJ. Verim = Q / E = {Q} / {=P*tA*60/1000:1} = %{eA}.", "E = P · t = {P} · {=tA*60:0} = {=P*tA*60/1000:1} kJ. Efficiency = Q / E = {Q} / {=P*tA*60/1000:1} = {eA} %.", "E = P · t = {P} · {=tA*60:0} = {=P*tA*60/1000:1} kJ. Wirkungsgrad = Q / E = {Q} / {=P*tA*60/1000:1} = {eA} %.") },
+      { kind: "number", points: 2, unit: "%", answer: "eB", decimals: 1,
+        partial: [{ points: 1, text: L3("Isıtıcının B kabı için verdiği enerjiyi E = P · t ile hesaplar.", "Calculates the energy supplied for vessel B as E = P · t.", "Berechnet die für Gefäß B gelieferte Energie als E = P · t.") }],
+        text: L3("B kabındaki ısıtmanın verimi yüzde kaçtır?", "What is the efficiency of heating in vessel B, in percent?", "Wie groß ist der Wirkungsgrad der Erwärmung in Gefäß B in Prozent?"),
+        solution: L3("E = {P} · {=tB*60:0} = {=P*tB*60/1000:1} kJ. Verim = {Q} / {=P*tB*60/1000:1} = %{eB}.", "E = {P} · {=tB*60:0} = {=P*tB*60/1000:1} kJ. Efficiency = {Q} / {=P*tB*60/1000:1} = {eB} %.", "E = {P} · {=tB*60:0} = {=P*tB*60/1000:1} kJ. Wirkungsgrad = {Q} / {=P*tB*60/1000:1} = {eB} %.") },
+      { kind: "text", points: 2,
+        text: L3("B kabında süre neden daha kısa çıkmıştır? Isının hangi yollarla kaybolduğunu ve yalıtımın bu yolları nasıl azalttığını açıklayınız.", "Why is the time shorter for vessel B? Explain by which routes heat is lost and how insulation reduces them.", "Warum ist die Zeit bei Gefäß B kürzer? Erkläre, auf welchen Wegen Wärme verloren geht und wie die Isolierung diese verringert."),
+        model: L3("Isıtılan su, çevreye iletim (kabın duvarından), konveksiyon (kap üstündeki hava akımı) ve ışıma yoluyla ısı kaybeder. Yalıtım, ısıyı kötü ileten bir katman koyarak bu kaybı azaltır; ısıtıcının verdiği enerjinin daha büyük kısmı suda kalır. Kayıp az olduğu için aynı ısıtmayı yapmak için daha kısa süre yeterli olur ve verim artar.", "The heated water loses heat to the surroundings by conduction (through the vessel wall), convection (air currents above the vessel) and radiation. Insulation adds a poorly conducting layer that reduces this loss, so a larger share of the heater's energy stays in the water. With less loss the same heating takes less time and the efficiency is higher.", "Das erwärmte Wasser verliert Wärme an die Umgebung durch Wärmeleitung (durch die Gefäßwand), Konvektion (Luftströmung über dem Gefäß) und Strahlung. Die Isolierung bringt eine schlecht leitende Schicht an, die diesen Verlust verringert, sodass ein größerer Teil der Heizenergie im Wasser bleibt. Bei weniger Verlust dauert dieselbe Erwärmung kürzer und der Wirkungsgrad ist höher."),
+        rubric: [
+          { points: 1, text: L3("Isı kaybının en az bir yolunu (iletim, konveksiyon, ışıma) belirtir.", "Names at least one route of heat loss (conduction, convection, radiation).", "Nennt mindestens einen Verlustweg (Leitung, Konvektion, Strahlung).") },
+          { points: 1, text: L3("Yalıtımın kaybı azalttığını, bu yüzden verimin arttığını ve sürenin kısaldığını yazar.", "Writes that insulation reduces the loss, so efficiency rises and the time shortens.", "Schreibt, dass die Isolierung den Verlust verringert, daher steigt der Wirkungsgrad und die Zeit sinkt.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 çaydanlık
+        vars: yv([1, 1.5, 1.2, 1, 1.5], [20, 15, 25, 20, 18], [100, 100, 100, 95, 100], [2000, 2200, 1800, 2000, 2400], [4, 6, 5, 4, 5], [3, 4.5, 4, 3, 4]),
+        figure: (v, f) => yalFig(f, v, { kap: "fincan", kaynak: "plaka", yok: ["tek cidarlı", "single wall", "einwandig"], yal: ["çift cidarlı", "double wall", "doppelwandig"] }),
+        text: X((w) => w("Aynı güçte iki elektrikli çaydanlık, her biri {m} kg suyu {T0} °C'den {T1} °C'ye ısıtıyor. A çaydanlığı yalıtımsız, B çaydanlığı çift cidarlıdır; ısıtma süreleri şekilde verilmiştir. Isıtıcı gücü her ikisinde {P} W'dır. Aşağıdaki soruları cevaplayınız.",
+          "Two electric kettles of the same power each heat {m} kg of water from {T0} °C to {T1} °C. Kettle A is uninsulated, kettle B is double-walled; the heating times are shown. The heater power is {P} W in both. Answer the questions.",
+          "Zwei Wasserkocher gleicher Leistung erwärmen je {m} kg Wasser von {T0} °C auf {T1} °C. Kocher A ist nicht isoliert, Kocher B doppelwandig; die Heizzeiten sind angegeben. Die Heizleistung beträgt bei beiden {P} W. Beantworte die Fragen.")),
+      },
+      { // k2 laboratuvar: beher ve köpük sarılı beher
+        vars: yv([0.2, 0.3, 0.25, 0.4, 0.5], [20, 22, 18, 20, 25], [60, 60, 55, 65, 70], [150, 200, 150, 250, 300], [6, 6.5, 7.5, 8, 9], [4.5, 4.5, 5, 5.5, 6]),
+        figure: (v, f) => yalFig(f, v, { kap: "beher", kaynak: "plaka", yok: ["açık beher", "bare beaker", "Becher frei"], yal: ["köpüklü beher", "foam beaker", "Becher + Schaum"] }),
+        text: X((w) => w("Bir laboratuvarda iki özdeş beherde {m} kg su, {P} W'lık özdeş ısıtıcı plakalarla {T0} °C'den {T1} °C'ye ısıtılıyor. A beheri açıktır, B beheri köpük levhayla sarılmıştır; süreler şekilde verilmiştir. Aşağıdaki soruları cevaplayınız.",
+          "In a laboratory, {m} kg of water in each of two identical beakers is heated from {T0} °C to {T1} °C by identical {P} W hot plates. Beaker A is bare, beaker B is wrapped in a foam sheet; the times are shown. Answer the questions.",
+          "In einem Labor werden in zwei gleichen Bechergläsern je {m} kg Wasser mit gleichen {P}-W-Heizplatten von {T0} °C auf {T1} °C erwärmt. Becherglas A ist frei, Becherglas B ist mit einer Schaumstoffplatte umwickelt; die Zeiten sind angegeben. Beantworte die Fragen.")),
+      },
+      { // k3 boyler
+        vars: yv([80, 100, 120, 80, 150], [15, 12, 15, 18, 10], [55, 60, 55, 60, 55], [3000, 3500, 4000, 3000, 4500], [99.5, 137, 107.5, 109, 142], [81, 106.5, 89.5, 87, 113]),
+        figure: (v, f) => yalFig(f, v, { kap: "kalorimetre", kaynak: "plaka", yok: ["yalıtımsız depo", "uninsulated tank", "Tank ohne Dämmung"], yal: ["yalıtımlı depo", "insulated tank", "gedämmter Tank"] }),
+        text: X((w) => w("İki evde, aynı {P} W'lık elektrikli ısıtıcı bulunan birer su deposuna {m} kg su dolduruluyor ve {T0} °C'den {T1} °C'ye ısıtılıyor. A evindeki depo yalıtımsız, B evindeki depo yalıtımlıdır; süreler şekilde verilmiştir. Aşağıdaki soruları cevaplayınız.",
+          "In two houses, a water tank with the same {P} W electric heater is filled with {m} kg of water and heated from {T0} °C to {T1} °C. The tank in house A is uninsulated, the one in house B is insulated; the times are shown. Answer the questions.",
+          "In zwei Häusern wird je ein Wassertank mit demselben {P}-W-Elektroheizer mit {m} kg Wasser gefüllt und von {T0} °C auf {T1} °C erwärmt. Der Tank in Haus A ist nicht gedämmt, der in Haus B ist gedämmt; die Zeiten sind angegeben. Beantworte die Fragen.")),
+      },
+      { // k4 akvaryum
+        vars: yv([40, 60, 80, 100, 50], [20, 18, 22, 20, 19], [26, 26, 27, 27, 25], [100, 150, 200, 200, 100], [240, 339.5, 194.5, 360.5, 280], [186.5, 254.5, 152, 272, 226]),
+        figure: (v, f) => yalFig(f, v, { kap: "kalorimetre", kaynak: "daldirma", kapakB: true, yok: ["açık akvaryum", "open aquarium", "offenes Aquarium"], yal: ["kapaklı akvaryum", "covered aquarium", "Aquarium mit Deckel"] }),
+        text: X((w) => w("İki akvaryumun her birinde {m} kg su, {P} W'lık özdeş daldırma ısıtıcılarla {T0} °C'den {T1} °C'ye ısıtılıyor. A akvaryumu açıktır, B akvaryumunun üstü yalıtımlı bir kapakla kapatılmıştır; süreler şekilde verilmiştir. Aşağıdaki soruları cevaplayınız.",
+          "In each of two aquariums {m} kg of water is heated from {T0} °C to {T1} °C by identical {P} W immersion heaters. Aquarium A is open, aquarium B is covered with an insulating lid; the times are shown. Answer the questions.",
+          "In zwei Aquarien werden je {m} kg Wasser mit gleichen {P}-W-Tauchsiedern von {T0} °C auf {T1} °C erwärmt. Aquarium A ist offen, Aquarium B ist mit einem isolierenden Deckel abgedeckt; die Zeiten sind angegeben. Beantworte die Fragen.")),
+      },
+      { // k5 tencere ocak
+        vars: yv([2, 3, 2.5, 2, 3], [20, 18, 22, 20, 25], [90, 95, 92, 90, 95], [1500, 2000, 1800, 1500, 2000], [14.5, 16, 14, 12.5, 16], [8.5, 11, 8.5, 8, 10]),
+        figure: (v, f) => yalFig(f, v, { kap: "tencere", kaynak: "ocak", kapakB: true, yok: ["kapaksız tencere", "pot without lid", "Topf ohne Deckel"], yal: ["kapaklı tencere", "pot with lid", "Topf mit Deckel"] }),
+        text: X((w) => w("Aynı {P} W'lık iki ocak gözünde iki özdeş tencerede {m} kg su {T0} °C'den {T1} °C'ye ısıtılıyor. A tenceresi kapaksız, B tenceresi kapaklıdır; süreler şekilde verilmiştir. Aşağıdaki soruları cevaplayınız.",
+          "On two hobs of the same {P} W, {m} kg of water in two identical pots is heated from {T0} °C to {T1} °C. Pot A has no lid, pot B has a lid; the times are shown. Answer the questions.",
+          "Auf zwei Herdplatten mit je {P} W werden in zwei gleichen Töpfen {m} kg Wasser von {T0} °C auf {T1} °C erwärmt. Topf A hat keinen Deckel, Topf B hat einen Deckel; die Zeiten sind angegeben. Beantworte die Fragen.")),
       },
     ],
   });
