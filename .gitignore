@@ -5,5 +5,3 @@ node_modules/
 .dev.vars
 .wrangler/
 galeri/
-# EVREN taslakları (dış model çıktısı dala girmez: docs/kalip-yazari.md)
-taslak/

@@ -125,50 +125,6 @@ Soru sayfasında her sorunun altında **Yardım iste** paneli vardır. Öğrenci
 
 **Yerel test:** `cd worker && npm install && npx wrangler dev` (anahtarı `worker/.dev.vars` dosyasına `ANTHROPIC_API_KEY=...` olarak yazın; bu dosya depoya eklenmez).
 
-## EVREN ile soru kalıbı taslağı
-
-`tools/evren-kalip.js`, EVREN (Türkiye'nin ulusal yapay zekâ platformu) modellerinden seçilen konu, sınıf ve zorlukta **soru kalıbı taslağı** ister. EVREN'in cevabı sitenin motoruyla denetlenir (değişkenler, cevap formülü, çeldiriciler, üç dilde metin) ve örnek sorularla bir önizleme sayfası çıkar.
-
-**Bu bir taslaktır, siteye kendiliğinden girmez.** Kurallar gereği (`docs/kalip-yazari.md`) dış model çıktısı dala doğrudan eklenmez: kalıp yazarı taslağı fikir olarak kullanır, `tools/iskelet.js` ile kalıbı açar, sayıları ve cevabı kontrol eder, şekil ve bağımsız çözücü (SOLVERS) yazar.
-
-### Kurulum
-
-1. EVREN hesabından bir **API anahtarı** alın. İlk kullanımdan önce EVREN'in kullanım şartlarını hesabınızdan kabul etmeniz gerekebilir.
-2. Anahtarı yalnızca terminalde ortam değişkeni olarak verin; **hiçbir dosyaya yazmayın, depoya eklemeyin** (depo herkese açık):
-   ```bash
-   export EVREN_API_KEY="anahtarınız"
-   ```
-3. Node.js 20 veya üstü yeterli; ek paket kurmak gerekmez.
-
-### Kullanım
-
-```bash
-# Hesabınızın kullanabildiği modelleri listele
-node tools/evren-kalip.js --modeller
-
-# 9. sınıf, Basınç konusu, kolay zorlukta 5 kurgulu bir kalıp taslağı iste
-node tools/evren-kalip.js --konu basinc --sinif 9 --zorluk kolay --kurgu 5
-
-# İsteğe bağlı: model seç ve ek istek yaz
-node tools/evren-kalip.js --konu momentum --sinif 11 --zorluk orta --model glm-5.3 --istek "çarpışan arabalar olsun"
-
-# API'yi çağırmadan EVREN'e gidecek metni gör
-node tools/evren-kalip.js --konu basinc --kuru
-
-# Elle düzelttiğiniz bir taslağı yeniden denetle
-node tools/evren-kalip.js --dosya taslak/evren/<dosya>.json
-```
-
-Çıktılar `taslak/evren/` klasörüne yazılır (bu klasör depoya eklenmez):
-
-- `.html`: örnek sorular, şıklar ve doğru cevap; tarayıcıda açıp okuyun. Hata varsa kırmızı yazar.
-- `.json`: EVREN'in ham cevabı.
-- `.js`: `questions/` dosyasına uyarlanacak `QB.add` taslağı (şekil eksik, `id` TODO).
-
-Konu adları: `bilim, madde, basinc, kaldirma, isi, hareket, kuvvet, enerji, elektrostatik, elektrik, optik, dalga, vektor, atis, momentum, tork, elektrikalan, manyetizma, cembersel, bhh, modern, kutlecekim, atom`.
-
-Ayarlar (ortam değişkeni): `EVREN_MODEL` varsayılan model (yoksa `auto`), `EVREN_BASE_URL` API adresi (varsayılan `https://evren-llmapi.ssyz.org.tr/v1`). Her istek EVREN hesabınızdan ücretlendirilebilir; güncel fiyatları EVREN panelinden kontrol edin.
-
 ## Sınıf / sınav seçimi
 
 Sınav oluşturmadan önce öğrenci (ve öğretmen) **9., 10., 11., 12. sınıf, TYT veya AYT** seçer; seçilmeden sınav oluşmaz. Konu, zorluk ve biçim seçenekleri seçime göre süzülür. Öğretmen bağlantısı seçimi `sinif=` parametresiyle taşır.
