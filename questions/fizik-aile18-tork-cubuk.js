@@ -48,10 +48,10 @@
       s.add(f.dimH(xL, xP, 180, "", false, true), f.dimH(xP, xR, 180, "", false, true), f.text(c1, 170, s1, { cls: "mut", halo: true }), f.text(c2, 170, s2, { cls: "mut", halo: true }),
         f.dimH(X0, xP, 205, "p = " + f.n(v.p) + " " + uL, false, true));
     }
-    s.add(f.text(8, 10, "L = " + f.n(L) + " " + uL, { a: "start", halo: true }));
+    s.add(f.text(8, 12, "L = " + f.n(L) + " " + uL, { a: "start", halo: true }));
     s.add(f.text(lbL[0], lbL[1], zor ? "m₁ = ?" : "m₁ = " + f.n(v.m1) + " " + uM, { a: lbL[2] || "middle", halo: true, cls: zor ? "b" : "" }));
-    if (zor) s.add(f.text(lbR[0], lbR[1], "m₂ = " + f.n(v.m2) + " " + uM, { a: lbR[2] || "middle", halo: true }), f.text(332, 10, "M = " + f.n(v.M) + " " + uM, { a: "end", halo: true }));
-    else s.add(f.text(332, 10, "M = ?", { a: "end", halo: true, cls: "b" }));
+    if (zor) s.add(f.text(lbR[0], lbR[1], "m₂ = " + f.n(v.m2) + " " + uM, { a: lbR[2] || "middle", halo: true }), f.text(332, 12, "M = " + f.n(v.M) + " " + uM, { a: "end", halo: true }));
+    else s.add(f.text(332, 12, "M = ?", { a: "end", halo: true, cls: "b" }));
     return s;
   };
 
