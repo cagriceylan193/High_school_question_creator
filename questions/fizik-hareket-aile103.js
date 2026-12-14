@@ -2,7 +2,8 @@
 //   1) iki ışık kapısıyla sürat ve ivme ölçümü, kapılar arası uzaklık,
 //   2) basamaklı ivme–zaman grafiğinden hız, en büyük sürat ve toplam yer değiştirme,
 //   3) t = 0'dan sonra başlayan konum tablosundan sabit hızlı hareketin modeli (x = x₀ + v · t),
-//   4) sabit ivmeyle hedef sürate ulaşmak için yolun yeterliliği ve gereken en küçük ivme.
+//   4) sabit ivmeyle hedef sürate ulaşmak için yolun yeterliliği ve gereken en küçük ivme,
+//   5) durgun başlayan cismin konum tablosundan x–t² doğrusallaştırmasıyla ivme ve tahmin.
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır (MEB/ÖSYM/yayınevi sorularından alınmamıştır).
 // Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız çözümle (tools/solvers-aile103.js) yeniden hesaplar.
 (function () {
@@ -397,6 +398,101 @@
           text: X((w) => w("Hızlı bir yolcu feribotu, iskeleden ayrıldıktan sonra limanın içindeki düz rotada durgun hâlden {a} m/s² sabit ivmeyle hızlanıyor. Kaptan, liman ağzından çıkmadan servis sürati olan {vk} km/h'e ulaşmak istiyor; başlangıç noktasından liman ağzına kadarki uzaklık {Lp} m'dir (şekil). Aşağıdaki soruları cevaplayınız.",
             "After leaving the pier, a fast passenger ferry starts from rest on a straight course inside the harbour and speeds up with a constant acceleration of {a} m/s². The captain wants to reach the service speed of {vk} km/h before passing the harbour mouth; the distance from the starting point to the harbour mouth is {Lp} m (figure). Answer the questions.",
             "Eine schnelle Passagierfähre legt ab und beschleunigt im Hafen auf geradem Kurs aus der Ruhe konstant mit {a} m/s². Der Kapitän will vor der Hafeneinfahrt die Reisegeschwindigkeit von {vk} km/h erreichen; vom Startpunkt bis zur Hafeneinfahrt sind es {Lp} m (Abbildung). Beantworte die Fragen.")),
+        },
+      ],
+    });
+  }
+  // ---------- 5) Konum–t² grafiğiyle sabit ivmenin bulunması (FİZ.10.1.3) ----------
+  {
+    // Üstte başlangıç sahnesi (t = 0'da durgun cisim, hareket yönü), altta ölçüm tablosu (t ve x; x birimi kurguya göre cm ya da m).
+    // o: {zemin: (s, f, y), ciz: (s, f, x, y) cisim}
+    const xt2 = (o) => (v, f) => {
+      const s = f.svg(340, 150), y = 52, T = [1, 2, 3, 4].map((i) => i * v.dt), Xs = T.map((t) => (v.a * t * t * v.u) / 2);
+      o.zemin(s, f, y);
+      o.ciz(s, f, 70, y);
+      s.add(f.line(70, y + 4, 70, y + 22, "dash"), f.text(70, y + 32, "x = 0", { cls: "mut", halo: true }), f.text(112, y - 30, FC(f, "t = 0: durgun", "t = 0: at rest", "t = 0: in Ruhe"), { cls: "mut", a: "start", halo: true }), f.arrow(250, y - 30, 300, y - 30, "thin", 6), f.text(304, y - 30, "+x", { cls: "mut", a: "start" }));
+      s.add(f.table(15, 94, [70, 60, 60, 60, 60], 24, [["t (s)", ...T.map((t) => f.n(t))], [v.u > 1 ? "x (cm)" : "x (m)", ...Xs.map((x) => f.n(x, 2))]]));
+      return s;
+    };
+    const XV = { k: "a / 2", v4: "a * 4 * dt", xP: "a * tP * tP / 2", x1: "a * dt * dt * u / 2", x4: "8 * a * dt * dt * u" };
+    const xk = [isInt("100 * x1"), isInt("100 * v4"), isInt("100 * xP"), "tP > 4 * dt"];
+
+    QB.add({
+      id: "yazili-hareket-konum-t-kare-dogrusallastirma", subject: "fizik", topic: "hareket", grade: 10, level: 3,
+      aile: "aile103", outcome: "FİZ.10.1.3",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "m/s²", answer: "k", decimals: 3,
+          text: L3("Tablodaki verilerle konum–(zaman)² grafiği çizilirse grafiğin eğimi kaç m/s² olur?", "If a position–(time)² graph is drawn from the table, what is its slope in m/s²?", "Welche Steigung in m/s² hat der Ort-(Zeit)²-Graph, der aus der Tabelle gezeichnet wird?"),
+          partial: [{ points: 1, text: L3("t² değerlerini hesaplayıp x'e karşı bir doğru elde eder.", "Computes the t² values and obtains a straight line against x.", "Berechnet die t²-Werte und erhält eine Gerade mit x.") }],
+          solution: L3("{if:u > 1|Konumları metreye çeviririz (÷ 100). |}t² değerleri: {=dt*dt:4}; {=4*dt*dt:4}; {=9*dt*dt:4}; {=16*dt*dt:4} s². x / t² her sütunda aynıdır, yani noktalar başlangıçtan geçen bir doğru üzerindedir: eğim = Δx / Δ(t²) = {=x4/u:4} / {=16*dt*dt:4} = {k} m/s².",
+            "{if:u > 1|Convert the positions to metres (÷ 100). |}t² values: {=dt*dt:4}; {=4*dt*dt:4}; {=9*dt*dt:4}; {=16*dt*dt:4} s². x / t² is the same in every column, so the points lie on a straight line through the origin: slope = Δx / Δ(t²) = {=x4/u:4} / {=16*dt*dt:4} = {k} m/s².",
+            "{if:u > 1|Die Orte in Meter umrechnen (÷ 100). |}t²-Werte: {=dt*dt:4}; {=4*dt*dt:4}; {=9*dt*dt:4}; {=16*dt*dt:4} s². x / t² ist in jeder Spalte gleich, die Punkte liegen also auf einer Ursprungsgeraden: Steigung = Δx / Δ(t²) = {=x4/u:4} / {=16*dt*dt:4} = {k} m/s².") },
+        { kind: "number", points: 2, unit: "m/s²", answer: "a", decimals: 2,
+          text: L3("Cismin ivmesi kaç m/s²'dir?", "What is the acceleration of the body, in m/s²?", "Wie groß ist die Beschleunigung des Körpers in m/s²?"),
+          solution: L3("Durgun başlayan sabit ivmeli harekette x = ½ · a · t²; x–t² grafiğinin eğimi ½ · a'dır: a = 2 · {k} = {a} m/s².", "For uniformly accelerated motion from rest x = ½ · a · t²; the slope of the x–t² graph is ½ · a: a = 2 · {k} = {a} m/s².", "Für gleichmäßig beschleunigte Bewegung aus der Ruhe gilt x = ½ · a · t²; die Steigung des x-t²-Graphen ist ½ · a: a = 2 · {k} = {a} m/s².") },
+        { kind: "number", points: 1, unit: "m/s", answer: "v4", decimals: 2,
+          text: L3("t = {=4*dt:2} s anında cismin sürati kaç m/s'dir?", "What is the speed of the body at t = {=4*dt:2} s, in m/s?", "Wie groß ist das Tempo des Körpers zur Zeit t = {=4*dt:2} s in m/s?"),
+          solution: L3("v = a · t = {a} · {=4*dt:2} = {v4} m/s.", "v = a · t = {a} · {=4*dt:2} = {v4} m/s.", "v = a · t = {a} · {=4*dt:2} = {v4} m/s.") },
+        { kind: "number", points: 2, unit: "m", answer: "xP", decimals: 2,
+          text: L3("İvme değişmezse t = {tP} s anında cismin konumu kaç m olur?", "If the acceleration stays the same, what is the position of the body at t = {tP} s, in m?", "Wo ist der Körper zur Zeit t = {tP} s, wenn die Beschleunigung gleich bleibt, in m?"),
+          solution: L3("Modelden: x = {k} · t² = {k} · {tP}² = {xP} m.", "From the model: x = {k} · t² = {k} · {tP}² = {xP} m.", "Aus dem Modell: x = {k} · t² = {k} · {tP}² = {xP} m.") },
+        { kind: "text", points: 3,
+          text: L3("Bu hareketin x–t grafiği neden doğru değildir de x–t² grafiği doğrudur? Tablodan, ivmenin sabit olduğunu grafik çizmeden nasıl anlayabilirsiniz?", "Why is the x–t graph of this motion not a straight line, while the x–t² graph is? How can you tell from the table, without drawing a graph, that the acceleration is constant?", "Warum ist der x-t-Graph dieser Bewegung keine Gerade, der x-t²-Graph aber schon? Wie erkennt man an der Tabelle ohne Graph, dass die Beschleunigung konstant ist?"),
+          model: L3("Sürat sürekli arttığı için eşit sürelerde alınan yol artar; x–t grafiğinin eğimi (hız) büyür, grafik yukarı doğru kıvrılan bir eğridir. Model x = ½ · a · t² olduğundan x, t² ile doğru orantılıdır; x–t² grafiği başlangıçtan geçen ve eğimi ½ · a olan bir doğrudur. Tabloda süre 1, 2, 3, 4 katına çıktığında konum 1, 4, 9, 16 katına çıkıyor ({if:u > 1|{=x1:2} cm; {=4*x1:2} cm; {=9*x1:2} cm; {=x4:2} cm|{=x1:2} m; {=4*x1:2} m; {=9*x1:2} m; {=x4:2} m}); ya da ardışık aralıklarda alınan yollar 1 : 3 : 5 : 7 oranındadır. Bu, sabit ivmenin göstergesidir.",
+            "Because the speed keeps increasing, the distance covered in equal times grows; the slope of the x–t graph (the velocity) increases, so the graph is an upward-curving curve. Since the model is x = ½ · a · t², x is proportional to t²; the x–t² graph is a straight line through the origin with slope ½ · a. In the table, when the time becomes 1, 2, 3, 4 times as large, the position becomes 1, 4, 9, 16 times as large ({if:u > 1|{=x1:2} cm; {=4*x1:2} cm; {=9*x1:2} cm; {=x4:2} cm|{=x1:2} m; {=4*x1:2} m; {=9*x1:2} m; {=x4:2} m}); equivalently, the distances in successive intervals are in the ratio 1 : 3 : 5 : 7. This shows the acceleration is constant.",
+            "Da das Tempo ständig zunimmt, wächst die in gleichen Zeiten zurückgelegte Strecke; die Steigung des x-t-Graphen (die Geschwindigkeit) nimmt zu, der Graph ist eine nach oben gekrümmte Kurve. Da das Modell x = ½ · a · t² lautet, ist x proportional zu t²; der x-t²-Graph ist eine Ursprungsgerade mit der Steigung ½ · a. In der Tabelle wird der Ort beim 1-, 2-, 3-, 4-fachen der Zeit 1-, 4-, 9-, 16-mal so groß ({if:u > 1|{=x1:2} cm; {=4*x1:2} cm; {=9*x1:2} cm; {=x4:2} cm|{=x1:2} m; {=4*x1:2} m; {=9*x1:2} m; {=x4:2} m}); gleichwertig verhalten sich die Strecken aufeinanderfolgender Intervalle wie 1 : 3 : 5 : 7. Das zeigt die konstante Beschleunigung."),
+          rubric: [
+            { points: 1, text: L3("x–t grafiğinin eğri olmasını artan hıza bağlar.", "Links the curved x–t graph to the increasing velocity.", "Verknüpft den gekrümmten x-t-Graphen mit der zunehmenden Geschwindigkeit.") },
+            { points: 1, text: L3("x = ½ · a · t² modelinden x–t²'nin doğru (eğim ½ · a) olduğunu açıklar.", "Explains from x = ½ · a · t² that x–t² is a straight line (slope ½ · a).", "Erklärt aus x = ½ · a · t², dass x-t² eine Gerade ist (Steigung ½ · a).") },
+            { points: 1, text: L3("1 : 4 : 9 : 16 (ya da 1 : 3 : 5 : 7) oranını tablodan gösterir.", "Shows the 1 : 4 : 9 : 16 (or 1 : 3 : 5 : 7) pattern in the table.", "Zeigt das Muster 1 : 4 : 9 : 16 (oder 1 : 3 : 5 : 7) in der Tabelle.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 hava rayı + ip–makara
+          vars: { u: { values: [100] }, a: { values: [0.2, 0.4, 0.6, 0.8] }, dt: { values: [0.5] }, tP: { values: [2.5, 3] }, ...XV },
+          where: xk,
+          figure: xt2({ zemin: (s, f, y) => s.add(f.rect(20, y + 2, 270, 8, "obj", 2), f.circle(300, y + 2, 8), f.line(300, y + 10, 300, y + 26), f.rect(294, y + 26, 12, 9, "obj")),
+            ciz: (s, f, x, y) => s.add(f.poly([[x - 20, y + 2], [x + 20, y + 2], [x + 12, y - 12], [x - 12, y - 12]], "obj"), f.line(x + 20, y - 4, 292, y - 4, "thin")) }),
+          text: X((w) => w("Yatay bir hava rayındaki kızak, makaradan geçen bir ipin ucuna asılı küçük bir ağırlıkla çekiliyor. Kızak t = 0 anında x = 0 konumundan durgun hâlden bırakılıyor; konumu, video analiziyle her {dt} s'de bir ölçülüp tabloya yazılıyor (şekil). Aşağıdaki soruları cevaplayınız.",
+            "A glider on a horizontal air track is pulled by a small weight hanging from a string over a pulley. The glider is released from rest at x = 0 at t = 0; its position is measured every {dt} s by video analysis and written in the table (figure). Answer the questions.",
+            "Ein Gleiter auf einer waagerechten Luftkissenbahn wird von einem kleinen Gewicht an einer Schnur über eine Rolle gezogen. Der Gleiter wird bei t = 0 an der Stelle x = 0 aus der Ruhe losgelassen; sein Ort wird per Videoanalyse alle {dt} s gemessen und in die Tabelle geschrieben (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k2 otobüs durakta kalkış (video)
+          vars: { u: { values: [1] }, a: { values: [1, 1.2, 1.5] }, dt: { values: [1] }, tP: { values: [6, 8] }, ...XV },
+          where: xk,
+          figure: xt2({ zemin: (s, f, y) => s.add(f.ground(16, 330, y + 12)),
+            ciz: (s, f, x, y) => s.add(f.rect(x - 30, y - 16, 60, 22, "obj", 3), f.line(x - 24, y - 9, x + 24, y - 9, "thin"), f.circle(x - 18, y + 8, 4, "obj"), f.circle(x + 18, y + 8, 4, "obj")) }),
+          text: X((w) => w("Bir şehir içi otobüsü, düz ve yatay bir caddedeki duraktan kalkıyor. Durağın kamerasından alınan görüntüde otobüsün konumu, kalkış anından (t = 0, x = 0) başlayarak her {dt} s'de bir okunmuş ve tabloya yazılmıştır (şekil). Aşağıdaki soruları cevaplayınız.",
+            "A city bus pulls away from a stop on a straight, level street. In the stop's camera footage the position of the bus was read every {dt} s from the moment of departure (t = 0, x = 0) and written in the table (figure). Answer the questions.",
+            "Ein Stadtbus fährt an einer Haltestelle auf einer geraden, ebenen Straße an. Auf den Bildern der Haltestellenkamera wurde der Ort des Busses ab dem Anfahren (t = 0, x = 0) alle {dt} s abgelesen und in die Tabelle geschrieben (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k3 pilli oyuncak araba (cm)
+          vars: { u: { values: [100] }, a: { values: [0.3, 0.4, 0.6] }, dt: { values: [0.5] }, tP: { values: [3, 4] }, ...XV },
+          where: xk,
+          figure: xt2({ zemin: (s, f, y) => s.add(f.line(16, y + 12, 330, y + 12), f.line(16, y + 16, 330, y + 16, "thin")),
+            ciz: (s, f, x, y) => s.add(f.simge("car", x, y - 1)) }),
+          text: X((w) => w("Pilli bir oyuncak araba, sınıftaki düz ve yatay bir masanın üzerinde durgun hâlden harekete başlıyor. Öğrenciler arabanın konumunu, harekete başladığı andan (t = 0, x = 0) itibaren her {dt} s'de bir telefon videosundan ölçüp tabloya yazıyor (şekil). Aşağıdaki soruları cevaplayınız.",
+            "A battery-powered toy car starts from rest on a straight, level classroom table. The students measure its position from a phone video every {dt} s from the moment it starts (t = 0, x = 0) and write it in the table (figure). Answer the questions.",
+            "Ein batteriebetriebenes Spielzeugauto fährt auf einem geraden, ebenen Tisch im Klassenzimmer aus der Ruhe an. Die Schülerinnen und Schüler messen seinen Ort ab dem Start (t = 0, x = 0) alle {dt} s aus einem Handyvideo und schreiben ihn in die Tabelle (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k4 manevra yapan yük treni
+          vars: { u: { values: [1] }, a: { values: [0.1, 0.12, 0.15] }, dt: { values: [5] }, tP: { values: [30, 40] }, ...XV },
+          where: xk,
+          figure: xt2({ zemin: (s, f, y) => { s.add(f.line(16, y + 12, 330, y + 12, "ln thick")); for (let xx = 20; xx < 330; xx += 12) s.add(f.rect(xx, y + 13, 7, 3, "obj")); },
+            ciz: (s, f, x, y) => s.add(f.rect(x - 40, y - 12, 34, 18, "obj", 1), f.rect(x - 2, y - 16, 30, 22, "obj", 2), f.circle(x - 34, y + 8, 3.5, "obj"), f.circle(x - 12, y + 8, 3.5, "obj"), f.circle(x + 4, y + 8, 3.5, "obj"), f.circle(x + 22, y + 8, 3.5, "obj")) }),
+          text: X((w) => w("Bir lojistik merkezinde manevra yapan yük treni, düz ve yatay bir hatta durgun hâlden harekete geçiyor. Hattın kenarındaki işaret direkleri yardımıyla lokomotifin konumu, harekete geçtiği andan (t = 0, x = 0) itibaren her {dt} s'de bir belirlenip tabloya yazılmıştır (şekil). Aşağıdaki soruları cevaplayınız.",
+            "At a logistics centre a shunting freight train starts from rest on a straight, level track. Using marker posts beside the track, the position of the locomotive was found every {dt} s from the moment it started (t = 0, x = 0) and written in the table (figure). Answer the questions.",
+            "In einem Logistikzentrum setzt sich ein rangierender Güterzug auf einem geraden, ebenen Gleis aus der Ruhe in Bewegung. Mithilfe von Markierungspfosten am Gleis wurde der Ort der Lok ab dem Anfahren (t = 0, x = 0) alle {dt} s bestimmt und in die Tabelle geschrieben (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k5 kalkış koşusundaki uçak (video)
+          vars: { u: { values: [1] }, a: { values: [2, 2.5, 3] }, dt: { values: [2] }, tP: { values: [12, 14] }, ...XV },
+          where: xk,
+          figure: xt2({ zemin: (s, f, y) => s.add(f.rect(16, y + 10, 314, 6, "obj"), f.line(30, y + 13, 320, y + 13, "dash")),
+            ciz: (s, f, x, y) => s.add(f.poly([[x - 34, y - 4], [x + 26, y - 4], [x + 36, y + 2], [x + 26, y + 6], [x - 30, y + 6]], "obj"), f.poly([[x - 30, y - 4], [x - 38, y - 20], [x - 28, y - 20], [x - 18, y - 4]], "obj"), f.line(x - 4, y + 6, x - 4, y + 10), f.line(x + 20, y + 6, x + 20, y + 10)) }),
+          text: X((w) => w("Bir yolcu uçağı, pistin başında durgun hâldeyken kalkış koşusuna başlıyor. Kontrol kulesinden çekilen videoda uçağın konumu, harekete başladığı andan (t = 0, x = 0) itibaren her {dt} s'de bir okunup tabloya yazılmıştır (şekil; pist düz ve yataydır). Aşağıdaki soruları cevaplayınız.",
+            "An airliner standing at the start of the runway begins its take-off run. In a video taken from the control tower the position of the aircraft was read every {dt} s from the moment it started (t = 0, x = 0) and written in the table (figure; the runway is straight and level). Answer the questions.",
+            "Ein Verkehrsflugzeug steht am Pistenanfang und beginnt seinen Startlauf. In einem Video vom Kontrollturm wurde der Ort des Flugzeugs ab dem Losrollen (t = 0, x = 0) alle {dt} s abgelesen und in die Tabelle geschrieben (Abbildung; die Piste ist gerade und eben). Beantworte die Fragen.")),
         },
       ],
     });

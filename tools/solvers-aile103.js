@@ -87,4 +87,10 @@ S["yazili-hareket-hizlanma-yolu-yeterlilik"] = { parts: (() => {
     4: (s) => { let lo = 0.001, hi = 20; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (run(...vv(s), m).x > s.Lp) lo = m; else hi = m; } return (lo + hi) / 2; } };
 })() };
 
+// x–t²: tablodaki noktalara (t², x) başlangıçtan geçen en küçük kareler doğrusu; eğimden ivme ve tahminler.
+S["yazili-hareket-konum-t-kare-dogrusallastirma"] = { parts: (() => {
+  const egim = (s) => { let sxy = 0, sxx = 0; for (let i = 1; i <= 4; i++) { const t = i * s.dt, X = (s.a * t * t * s.u) / 2 / s.u, q = t * t; sxy += q * X; sxx += q * q; } return sxy / sxx; };
+  return { 0: egim, 1: (s) => 2 * egim(s), 2: (s) => 2 * egim(s) * 4 * s.dt, 3: (s) => egim(s) * s.tP * s.tP };
+})() };
+
 module.exports = S;

@@ -1208,6 +1208,7 @@ QB.curriculum({
   "yazili-hareket-ivme-zaman-grafigi-hiz": 10,  // FİZ.10.1.3 hareket grafikleri (a–t alanından hız, v–t biçimi, yer değiştirme)
   "yazili-hareket-konum-tablosu-model": 10,  // FİZ.10.1.1 yatay doğrultuda sabit hızlı hareket (konum tablosundan model)
   "yazili-hareket-hizlanma-yolu-yeterlilik": 10,  // FİZ.10.1.2 ivme ve hız değişimi (hızlanma yolu, gereken ivme)
+  "yazili-hareket-konum-t-kare-dogrusallastirma": 10,  // FİZ.10.1.3 hareket grafiklerinden model (x–t² doğrusallaştırma)
   // --- aile33 (#21) ---
   "fiz12-dalga-kirinim-agi-kolay": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
   "fiz12-dalga-kirinim-agi-orta": 12,  // FİZ.12.3.4 ışıkta kırınım (kırınım ağı)
