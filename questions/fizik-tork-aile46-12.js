@@ -45,11 +45,11 @@
         return s;
       },
       3: (v, f) => { // levye: taş dayanak, ucu kayanın kenarının altında; kayanın öbür kenarı yerde
-        const s = f.svg(340, 236), K = 100, yz = 182, xt = 238, xf = xt - K * v.a, xh = xf - K * v.b, yb = yz - 16;
+        const s = f.svg(340, 266), K = 100, yz = 182, xt = 238, xf = xt - K * v.a, xh = xf - K * v.b, yb = yz - 16;
         s.add(f.ground(14, 326, yz), f.poly([[xt - 4, yb + 2], [322, yz], [318, yz - 62], [230, yz - 76]], "obj"), f.text(276, yz - 38, "M = " + f.n(v.M) + " kg", { size: 12, halo: true }),
           f.line(xh, yb, xt + 4, yb, "ln thick"), f.poly([[xf, yb + 3], [xf - 9, yz], [xf + 9, yz]], "obj"),
           f.arrow(xh + 6, yb - 46, xh + 6, yb - 5, "acc", 8), f.text(xh + 14, yb - 48, "F = ?", { a: "start", cls: "b", halo: true, size: 12 }),
-          f.dashed(xh + 6, yb, xh + 6, yz + 28), f.dashed(xt, yb, xt, yz + 28), f.dimH(xh + 6, xf, yz + 28, "b = " + T46_m(f, v.b), true, true), f.dimH(xf, xt, yz + 28, "a = " + T46_m(f, v.a), true, true));
+          f.dashed(xh + 6, yb, xh + 6, yz + 58), f.dashed(xt, yb, xt, yz + 28), f.dashed(xf, yz, xf, yz + 58), f.dimH(xh + 6, xf, yz + 58, "b = " + T46_m(f, v.b), true, true), f.dimH(xf, xt, yz + 28, "a = " + T46_m(f, v.a), true, true));
         return s;
       },
       4: (v, f) => { // el arabası ters: yük tekerleğe doğru kaydırılacak (ok), eldeki kuvvet en çok F_m
