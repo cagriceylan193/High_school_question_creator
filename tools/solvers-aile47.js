@@ -72,4 +72,42 @@ S["yazili-manyetizma-pusula-sapma"] = {
   },
 };
 
+// >> yazili-manyetizma-devre-akim-alan
+// ---- manyetizma: devreden akım + manyetik alan/kuvvet. Devre, düğüm gerilimi yöntemiyle (iletkenlik toplamı) çözülür;
+// düz telin alanı Biot–Savart sayısal integraliyle (BS_tel), makara/halka π = 3 alınmış μ₀ ile, tel kuvveti F = I·L×B'nin büyüklüğüyle.
+const DA_akim = (s, o = {}) => {
+  const k = s.kurgu;
+  if (k === 1) { const R = o.R != null ? o.R : s.R; return { I: s.e / (R + s.r) }; }
+  if (k === 2) { const R = o.R != null ? o.R : s.R; return { I: s.V / (s.Rb + R) }; }
+  if (k === 3) {            // düğüm: ana koldaki R0'dan sonra paralel kısım; düğüm gerilimi U: (V − U)/R0 = U·(1/R1 + 1/R2)
+    const g2 = o.acik ? 0 : 1 / s.R2, U = (s.V / s.R0) / (1 / s.R0 + 1 / s.R1 + g2); return { I: U / s.R1 };
+  }
+  if (k === 4) { const iK = s.V / s.R1, iL = s.V / s.R2; return { I: iK + iL, iK, iL }; }
+  return { I: s.V / s.R };
+};
+const DA_etki = (s, o = {}) => {
+  const k = s.kurgu, mu0 = 4 * 3 * 1e-7, A = DA_akim(s, o);
+  if (k === 1) return BS_tel(A.I, s.d / 100) * 1e6;                                  // μT
+  if (k === 2) return (mu0 * s.N * A.I / (s.l / 100)) * 1e3;                          // mT
+  if (k === 3) return (mu0 * s.N * A.I / (2 * s.r / 100)) * 1e6;                     // μT
+  if (k === 4) { const bK = BS_tel(A.iK, s.a / 100), bL = BS_tel(A.iL, s.a / 100); return (o.ters ? bK + bL : Math.abs(bK - bL)) * 1e6; }
+  const F = [0, A.I * s.L / 100, 0], Bv = [0, 0, s.B];                                // F = I·L × B
+  const c = [F[1] * Bv[2] - F[2] * Bv[1], F[2] * Bv[0] - F[0] * Bv[2], F[0] * Bv[1] - F[1] * Bv[0]];
+  return Math.hypot(...c) * 1e3;                                                       // mN
+};
+S["yazili-manyetizma-devre-akim-alan"] = {
+  parts: {
+    0: (s) => DA_akim(s).I,
+    1: (s) => DA_etki(s),
+    2: (s) => {
+      const k = s.kurgu;
+      if (k === 1) { const hedef = 2 * DA_etki(s); let a = 0, b = s.R; for (let i = 0; i < 80; i++) { const m = (a + b) / 2; if (DA_etki(s, { R: m }) > hedef) a = m; else b = m; } return (a + b) / 2; }
+      if (k === 2) return DA_etki(s, { R: 0 });
+      if (k === 3) return DA_etki(s, { acik: true });
+      if (k === 4) return DA_etki(s, { ters: true });
+      const F = DA_etki(s) / 1e3, G = s.m / 1000 * 10, th = Math.atan2(F, G); return Math.tan(th);
+    },
+  },
+};
+// << yazili-manyetizma-devre-akim-alan
 module.exports = S;
