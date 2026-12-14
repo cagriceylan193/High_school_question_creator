@@ -1238,4 +1238,9 @@ QB.curriculum({
   "fiz10-hareket-kmh-ivmeli-yol-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  // ht3 (#167)
+  "yazili-kuvvet-surtunme-esik-ivme": 11,  // FİZ.11.1.6 statik ve kinetik sürtünme
+  "yazili-kuvvet-dusey-yatay-net-ivme": 11,  // FİZ.11.1.4 Newton yasaları (normal kuvvet + yatay hareket)
+  "yazili-kuvvet-etki-tepki-dengelenmis-hesap": 11,  // FİZ.11.1.4 etki–tepki ve dengelenmiş kuvvetler
+  "yazili-kuvvet-iki-cisim-dusey-ip-gerilme": 11,  // FİZ.11.1.4 ip gerilmesi, ardışık iki cisim
 });

@@ -1,0 +1,44 @@
+// questions/fizik-*-ht3.js için bağımsız çözümler (issue #167): SI birimlerinde, şablonun kısa formüllerini kullanmaz.
+"use strict";
+const S = {};
+const g = 10;
+
+// ---- kuvvet: statik/kinetik sürtünme eşiği (katsayılar ve itme katsayısı kurguya göre) ----
+const SU = { 1: [0.5, 0.4, 7], 2: [0.15, 0.1, 3], 3: [0.6, 0.4, 7], 4: [0.4, 0.3, 5], 5: [0.6, 0.5, 8] };
+const surt = (s) => { const [mus, muk, c] = SU[s.kurgu]; const F = c * s.m; return { fsMax: mus * s.m * g, net: F - muk * s.m * g, m: s.m }; };
+S["yazili-kuvvet-surtunme-esik-ivme"] = { parts: {
+  0: (s) => surt(s).fsMax,
+  1: (s) => surt(s).net,
+  2: (s) => surt(s).net / s.m,
+} };
+
+// ---- kuvvet: düşey kuvvet + yatay hareket: [mu, cp (P/m), cf (F/m), yön (+1 yukarı)] ----
+const DY = { 1: [0.4, 2, 5, 1], 2: [0.3, 4, 7, -1], 3: [0.1, 8, 5, 1], 4: [0.04, 1.5, 2, -1], 5: [0.5, 3, 5, 1] };
+const dyn = (s) => { const [mu, cp, cf, d] = DY[s.kurgu]; const W = s.m * g, P = cp * s.m, N = d > 0 ? W - P : W + P; return { N, net: cf * s.m - mu * N, m: s.m }; };
+S["yazili-kuvvet-dusey-yatay-net-ivme"] = { parts: {
+  0: (s) => dyn(s).N,
+  1: (s) => dyn(s).net,
+  2: (s) => dyn(s).net / s.m,
+} };
+
+// ---- kuvvet: etki–tepki (denge durumları; nicelik kurguya göre) ----
+S["yazili-kuvvet-etki-tepki-dengelenmis-hesap"] = { parts: {
+  0: (s) => {
+    switch (s.kurgu) {
+      case 1: return (s.A + s.B) * g;      // masa → alt kutu: iki kutunun ağırlığı
+      case 2: return s.A * g + s.B;        // masa → kitap: ağırlık + el
+      case 3: return s.A * g;              // ip gerilmesi = ağırlık
+      case 4: return s.A;                  // sürtünme = duvarın tepkisi
+      default: return s.A * s.B;           // halat: sağ takımın toplamı
+    }
+  },
+} };
+
+// ---- kuvvet: iki cisim, ardışık iplerle (yukarı yön pozitif; her cisim için ayrı Newton II) ----
+const IV = { 1: 0, 2: 2, 3: -2, 4: 0, 5: 1.5 };
+S["yazili-kuvvet-iki-cisim-dusey-ip-gerilme"] = { parts: {
+  0: (s) => { const a = IV[s.kurgu]; return s.m2 * a + s.m2 * g; },
+  1: (s) => { const a = IV[s.kurgu], T2 = s.m2 * a + s.m2 * g; return s.m1 * a + s.m1 * g + T2; },
+} };
+
+module.exports = S;
