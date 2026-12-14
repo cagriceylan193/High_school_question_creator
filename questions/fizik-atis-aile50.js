@@ -96,7 +96,7 @@
         { // k1 golf topu: yerden eğik atış, yükselirken ya da inerken t anındaki yükseklik
           vars: { s: { values: [1, 2] }, ang: "pick(s, 37, 53)", sn: "pick(s, 0.6, 0.8)", v0: { values: [30, 35, 40, 45, 50] }, t: { values: [1, 2, 3, 4, 5] },
             vy: "v0 * sn", vx: "v0 * (1.4 - sn)", y: "vy * t - 5 * t^2" },
-          where: ["y >= 5", "vx * t - 5 * t^2 >= 3", "abs(vx - vy) * t > 0.5"],
+          where: ["y >= 5", "vx * t - 5 * t^2 >= 3", "abs(vx - vy) * t > 0.5", "t >= vy / 20"],
           answer: "y", decimals: 0,
           distractors: ["vy * t + 5 * t^2", "v0 * t - 5 * t^2", "vy * t", "vx * t - 5 * t^2"],
           figure: fig("golf"),
@@ -114,7 +114,7 @@
         { // k2 köprüden yatay atılan taş: t anında su yüzeyinden yükseklik
           vars: { h: { values: [30, 40, 45, 50, 60, 80] }, v0: { values: [4, 6, 8, 10, 12] }, t: { values: [1.2, 1.6, 2, 2.4, 2.8, 3] },
             d: "5 * t^2", y: "h - d" },
-          where: ["y >= 4", "h - 10 * t^2 >= 2", "abs(10 * t - d) > 0.5", "abs(v0 * t - d) > 0.5", "h - v0 * t >= 2", "abs(y - d) > 0.5"],
+          where: ["y >= 4", "h - 10 * t^2 >= 2", "abs(10 * t - d) > 0.5", "abs(v0 * t - d) > 0.5", "h - v0 * t >= 2", "abs(y - d) > 0.5", "5 * t^2 >= 0.18 * h"],
           answer: "y", decimals: 1,
           distractors: ["d", "h - 10 * t^2", "h - 10 * t", "h - v0 * t"],
           figure: fig("kopru"),
@@ -150,7 +150,7 @@
         { // k4 gözlem kulesinden yatayın 37° altına eğik (aşağı) atış
           vars: { h: { values: [40, 45, 60, 80] }, v0: { values: [10, 15, 20, 25] }, t: { values: [1, 2] },
             vy: "v0 * 0.6", y: "h - vy * t - 5 * t^2" },
-          where: ["y >= 3", "h - v0 * t - 5 * t^2 >= 2", "abs(y - (h - 5 * t^2)) > 0.5"],
+          where: ["y >= 3", "h - v0 * t - 5 * t^2 >= 2", "abs(y - (h - 5 * t^2)) > 0.5", "0.8 * v0 * t * min(150 / h, 1900 / (0.8 * v0 * (sqrt(0.36 * v0^2 + 20 * h) - 0.6 * v0))) >= 50"],
           answer: "y", decimals: 0,
           distractors: ["h - vy * t + 5 * t^2", "h - v0 * t - 5 * t^2", "h - 5 * t^2", "h + vy * t - 5 * t^2"],
           figure: fig("kule"),
