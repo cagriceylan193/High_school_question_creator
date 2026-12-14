@@ -116,31 +116,128 @@ S["fiz12-tork-asili-tabela-orta"] = (s) => {
   return T45_bol((M) => tIp + T45_yukTork([[L / 2, M], [L - 0.2, s.m]]), -100, 100);
 };
 
+// ---- fiz12-cembersel-donme-dolap-acik ----
+// Yolcunun konumu r(t) = r·(cos(θ0 + ωt), sin(θ0 + ωt)) yazılır; ivme vektörü konumun sayısal ikinci türevinden (merkezî fark) bulunur.
+// Koltuk/küre/bar kuvveti F = m·a − m·g vektörel olarak hesaplanır (g = (0, −10)); tepede θ0 = 90°, dipte θ0 = 270°. π ≈ 3 kabulü
+// (ω = 6/T, ω = 6n/60) metinden gelir. Sürat istenen durumlar (N = 0, ölçülen N) ikiye bölmeyle aranır.
+const C45_pi = 3;
+const C45_ivme = (r, w, th) => { // th derece; dönüş: [ax, ay] (m/s²)
+  const h = 1e-3 / Math.max(w, 1e-6), p = (t) => [r * Math.cos(th * Math.PI / 180 + w * t), r * Math.sin(th * Math.PI / 180 + w * t)];
+  const a = p(-h), b = p(0), c = p(h);
+  return [(a[0] - 2 * b[0] + c[0]) / (h * h), (a[1] - 2 * b[1] + c[1]) / (h * h)];
+};
+const C45_F = (m, r, w, th) => { const a = C45_ivme(r, w, th); return [m * a[0], m * a[1] + m * 10]; }; // m·a − m·g, g = (0, −10)
+const C45_bol = (fn, hedef, lo, hi) => { const art = fn(hi) > fn(lo); for (let i = 0; i < 200; i++) { const md = (lo + hi) / 2; if ((fn(md) < hedef) === art) lo = md; else hi = md; } return (lo + hi) / 2; };
 S["fiz12-cembersel-donme-dolap-acik"] = {
   parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
+    0: (s) => {
+      const k = s.kurgu;
+      if (k === 1) return C45_F(s.m, s.r, 2 * C45_pi / s.T, 90)[1]; // tepede koltuk yukarı iter (+y)
+      if (k === 2) return C45_bol((v) => C45_F(1, s.r, v / s.r, 90)[1], 0, 1, 500); // koltuk kuvveti sıfır
+      if (k === 3) return C45_bol((v) => C45_F(s.m, s.r, v / s.r, 90)[1], s.Nt, 0.01, 100);
+      if (k === 4) return -C45_F(s.M, s.r, s.v / s.r, 90)[1]; // küre aşağı iter (−y)
+      return -C45_F(s.m, s.r, 2 * C45_pi * s.n / 60, 90)[1];
+    },
+    1: (s) => {
+      const k = s.kurgu;
+      if (k === 1) return C45_F(s.m, s.r, 2 * C45_pi / s.T, 270)[1];
+      if (k === 2) { const v = C45_bol((u) => C45_F(1, s.r, u / s.r, 90)[1], 0, 1, 500); return (2 * C45_pi * s.r) / v; }
+      if (k === 3) { const v = C45_bol((u) => C45_F(s.m, s.r, u / s.r, 90)[1], s.Nt, 0.01, 100); return C45_F(s.m, s.r, v / s.r, 270)[1]; }
+      if (k === 4) return C45_bol((u) => C45_F(s.M, s.r, u / s.r, 90)[1], 0, 0.1, 100);
+      return C45_F(s.m, s.r, 2 * C45_pi * s.n / 60, 270)[1];
+    },
   },
 };
 
+// ---- fiz12-cembersel-donen-platform-acik ----
+// Gereken merkezcil kuvvet C45_ivme ile (sayısal türev) bulunur ve en büyük statik sürtünme μ·m·g ile karşılaştırılır; sınır açısal hız,
+// sınır yarıçap ve μ ikiye bölmeyle (kayma eşiği) aranır. Devir sayısı n = ω·60/(2·3) (π ≈ 3).
+const C45_merkezcil = (m, r, w) => { const a = C45_ivme(r, w, 0); return m * Math.hypot(a[0], a[1]); };
+const C45_wSinir = (mu, r) => C45_bol((w) => C45_merkezcil(1, r, w) - mu * 10, 0, 1e-3, 200); // r metre
 S["fiz12-cembersel-donen-platform-acik"] = {
   parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
+    0: (s) => {
+      const k = s.kurgu;
+      if (k === 1) return C45_wSinir(s.mu, s.r / 100);
+      if (k === 2) return C45_bol((r) => C45_merkezcil(1, r, 2 * C45_pi / s.T) - s.mu * 10, 0, 1e-3, 100);
+      if (k === 3) return C45_merkezcil(1, s.r1 / 100, 2 * C45_pi * s.n / 60) / 10;
+      if (k === 4) return Math.min(C45_wSinir(s.mu1, s.r1 / 100), C45_wSinir(s.mu2, s.r2 / 100));
+      return C45_merkezcil(s.m, s.r1 / 100, 2 * C45_pi * s.n / 60);
+    },
+    1: (s) => {
+      const k = s.kurgu;
+      if (k === 1) return (C45_wSinir(s.mu, s.r / 100) * 60) / (2 * C45_pi);
+      if (k === 2) { const w = 2 * C45_pi / s.T, r = C45_bol((x) => C45_merkezcil(1, x, w) - s.mu * 10, 0, 1e-3, 100); return w * r; }
+      if (k === 3) { const mu = C45_merkezcil(1, s.r1 / 100, 2 * C45_pi * s.n / 60) / 10; return (C45_wSinir(mu, s.r2 / 100) * 60) / (2 * C45_pi); }
+      if (k === 4) {
+        const wF = C45_wSinir(s.mu1, s.r1 / 100), wT = C45_wSinir(s.mu2, s.r2 / 100);
+        return wF < wT ? C45_merkezcil(s.m2, s.r2 / 100, wF) : C45_merkezcil(s.m1, s.r1 / 100, wT);
+      }
+      const w = 2 * C45_pi * s.n / 60;
+      return 100 * C45_bol((r) => C45_merkezcil(1, r, w) - s.mu * 10, 0, 1e-4, 10);
+    },
   },
 };
 
+// ---- fiz12-kutlecekim-uydu-enerji-acik ----
+// Yörünge sürati çekim = merkezcil eşitliğinden ikiye bölmeyle bulunur (E_k = ½mv²); potansiyel enerji, cismi r'den çok uzağa
+// (r·10⁵) götürmek için çekim kuvvetine karşı yapılan işin sayısal tümlevinden (u = ln x değişkeniyle Simpson) eksi işaretle alınır.
+// GM = g·R² (Dünya: 10 · (6,4·10⁶)², Ay: 1,6 · (1,7·10⁶)²). Sonuçlar GJ / MJ.
+const K45_GMD = 10 * 6.4e6 * 6.4e6, K45_GMA = 1.6 * 1.7e6 * 1.7e6;
+const K45_v = (GM, r) => { let lo = 0, hi = 1e5; for (let i = 0; i < 200; i++) { const v = (lo + hi) / 2; if (v * v / r < GM / (r * r)) lo = v; else hi = v; } return (lo + hi) / 2; };
+const K45_Ep = (GM, m, r) => { // −∫_r^∞ GMm/x² dx, x = e^u
+  const a = Math.log(r), b = Math.log(r * 1e5), n = 2000, h = (b - a) / n, F = (u) => GM * m / Math.exp(2 * u) * Math.exp(u);
+  let t = F(a) + F(b); for (let i = 1; i < n; i++) t += (i % 2 ? 4 : 2) * F(a + i * h);
+  return -(t * h / 3 + GM * m / (r * 1e5));
+};
+const K45_Ek = (GM, m, r) => 0.5 * m * Math.pow(K45_v(GM, r), 2);
+const K45_E = (GM, m, r) => K45_Ek(GM, m, r) + K45_Ep(GM, m, r);
 S["fiz12-kutlecekim-uydu-enerji-acik"] = {
   parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
+    0: (s) => {
+      const k = s.kurgu, R = 6.4e6;
+      if (k === 1) return K45_Ek(K45_GMD, s.m, s.a * R) / 1e9;
+      if (k === 2) return 0.5 * s.m * Math.pow(s.v * 1000, 2) / 1e9;
+      if (k === 3) return (K45_Ek(K45_GMD, s.m, s.b * R) - K45_Ek(K45_GMD, s.m, s.a * R)) / 1e9;
+      if (k === 4) return (K45_Ek(K45_GMD, s.m, (6400 + s.h2) * 1e3) - K45_Ek(K45_GMD, s.m, (6400 + s.h1) * 1e3)) / 1e9;
+      return K45_E(K45_GMA, s.m, (1700 + s.h) * 1e3) / 1e6;
+    },
+    1: (s) => {
+      const k = s.kurgu, R = 6.4e6;
+      if (k === 1) return K45_E(K45_GMD, s.m, s.a * R) / 1e9;
+      if (k === 2) { // yarıçap, ölçülen süratten ikiye bölmeyle (v azalır r artarken)
+        let lo = 1e6, hi = 1e9; for (let i = 0; i < 200; i++) { const r = Math.sqrt(lo * hi); if (K45_v(K45_GMD, r) > s.v * 1000) lo = r; else hi = r; }
+        return K45_Ep(K45_GMD, s.m, Math.sqrt(lo * hi)) / 1e9;
+      }
+      if (k === 3) return (K45_E(K45_GMD, s.m, s.b * R) - K45_E(K45_GMD, s.m, s.a * R)) / 1e9;
+      if (k === 4) return (K45_Ep(K45_GMD, s.m, (6400 + s.h2) * 1e3) - K45_Ep(K45_GMD, s.m, (6400 + s.h1) * 1e3)) / 1e9;
+      return (K45_E(K45_GMA, s.m, (1700 + s.h) * 1e3) - K45_Ep(K45_GMA, s.m, 1.7e6)) / 1e6;
+    },
   },
 };
 
+// ---- fiz12-kutlecekim-denge-noktasi-acik ----
+// Sıfır noktası iki çekim kuvvetinin farkı F(x) = M₁/x² − M₂/(d − x)² ikiye bölmeyle sıfırlanarak bulunur (oran/kök formülü yok);
+// ters soruda kütle oranı, sıfır noktası verilen yere düşene kadar ikiye bölmeyle aranır. Kuvvet ve alan GM = g·R² ile hesaplanır.
+const K45_sifir = (M1, M2, d) => { let lo = d * 1e-9, hi = d * (1 - 1e-9); for (let i = 0; i < 200; i++) { const x = (lo + hi) / 2; if (M1 / (x * x) > M2 / ((d - x) * (d - x))) lo = x; else hi = x; } return (lo + hi) / 2; };
 S["fiz12-kutlecekim-denge-noktasi-acik"] = {
   parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
+    0: (s) => {
+      const k = s.kurgu;
+      if (k === 1) return K45_sifir(81, 1, s.d);
+      if (k === 2) return K45_sifir(s.k, 1, s.d);
+      if (k === 3) return K45_sifir(s.m1, s.m2, s.d);
+      if (k === 4) { let lo = 1, hi = 1e4; for (let i = 0; i < 200; i++) { const q = Math.sqrt(lo * hi); if (K45_sifir(q, 1, s.d1 + s.d2) < s.d1) lo = q; else hi = q; } return Math.sqrt(lo * hi); }
+      return K45_sifir(1, 333000, s.d * 1e6); // x Dünya'dan ölçülür: Dünya birinci cisim
+    },
+    1: (s) => {
+      const k = s.kurgu;
+      if (k === 1) { const x = K45_sifir(81, 1, s.d) * 1e3; return K45_GMD * s.m / (x * x); }
+      if (k === 2) { const MB = (s.k + 1) / (s.j + 1); return K45_sifir(s.j * MB, MB, s.d); } // toplam kütle (k + 1)·M_B korunur
+      if (k === 3) { const r = s.d / 200; return 6.67e-11 * s.m0 * (s.m1 / (r * r) - s.m2 / (r * r)) * 1e9; }
+      if (k === 4) { let lo = 1, hi = 1e4; for (let i = 0; i < 200; i++) { const q = Math.sqrt(lo * hi); if (K45_sifir(q, 1, s.d1 + s.d2) < s.d1) lo = q; else hi = q; } return Math.sqrt(lo * hi) / (s.n * s.n); }
+      const x = K45_sifir(1, 333000, s.d * 1e6) * 1e3; return K45_GMD / (x * x) * 1000;
+    },
   },
 };
 
