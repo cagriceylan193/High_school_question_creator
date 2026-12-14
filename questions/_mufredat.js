@@ -1215,4 +1215,5 @@ QB.curriculum({
   // --- questions/fizik-kaldirma-aile102.js (iskelet) ---
   "fiz10-kaldirma-kesilen-blok-orta": 9,  // FİZ.9.3.6 yüzen cisimde batan oran
   "fiz10-kaldirma-havada-tartim-zor": 9,  // FİZ.9.3.5 kaldırma kuvveti (havada tartım)
+  "fiz10-kaldirma-sivi-is-zor": 10,  // FİZ.10.2.2 iş (sıvı içinde kaldırma kuvvetiyle taşıma)
 });

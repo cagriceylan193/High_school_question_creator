@@ -231,5 +231,117 @@
     ],
   });
 
+  // ---------- Sıvı içinde taşıma sahneleri (iş) ----------
+  // göl/deniz kesiti: su yüzeyi ys, taban yb; o: {x1, x2}
+  const golKesit = (f, s, ys, yb, x1, x2) => s.add(f.rect(x1, ys, x2 - x1, yb - ys, "liq"), f.line(x1, ys, x2, ys, "liq-edge"), f.ground(x1, x2, yb));
+  const capa = (f, cx, yb, k) => f.line(cx, yb - 30 * k, cx, yb - 4) + f.path(`M${cx - 14 * k} ${yb - 12 * k} Q${cx - 12 * k} ${yb} ${cx} ${yb - 2} Q${cx + 12 * k} ${yb} ${cx + 14 * k} ${yb - 12 * k}`, "ln thick") + f.line(cx - 8 * k, yb - 24 * k, cx + 8 * k, yb - 24 * k) + f.circle(cx, yb - 33 * k, 3 * k);
+
+  // ---------- fiz10-kaldirma-sivi-is-zor (10 | kaldirma | zor) ----------
+  // g = 10 m/s², suyun özkütlesi 1000 kg/m³ (1 kg/L). Cisimler sabit hızla (kinetik enerji değişmeden) taşınır; suyun direnci ihmal.
+  QB.add({
+    id: "fiz10-kaldirma-sivi-is-zor", subject: "fizik", topic: "kaldirma", grade: 10, level: 3,
+    aile: "aile102",
+    unit: "J", decimals: 0,
+    scenarios: [
+      { // k1 nehir yatağındaki kaya sabit hızla yüzeye çekilir: kaldırma kuvveti, sonra iş
+        vars: { m: { values: [60, 90, 120] }, d: { values: [2.5, 3] }, h: { values: [4, 5, 8] } },
+        answer: "10 * h * (m - m / d)",
+        distractors: ["10 * m * h", "10 * h * m / d", "10 * h * (m + m / d)", "h * (m - m / d)"],
+        figure: (v, f) => {
+          const s = f.svg(340, 196), ys = 54, yb = ys + 14 * v.h + 22, cx = 150;
+          golKesit(f, s, ys, yb, 10, 250);
+          s.add(f.tekne(cx, ys, "", 80), f.line(cx, ys - 4, cx, yb - 20), f.cisimSekli(cx, yb - 11, 28 + v.m / v.d / 2, 22, "tas"));
+          s.add(f.dimV(40, ys, yb - 22, "h = " + f.n(v.h) + " m"));
+          notlar(f, s, [FC(f, "kaya: ", "rock: ", "Fels: ") + f.n(v.m) + " kg", "d = " + f.n(v.d) + " g/cm³", "g = 10 m/s²"]);
+          return s;
+        },
+        text: X((w) => w("Kütlesi {m} kg, özkütlesi {d} g/cm³ olan bir kaya, bir nehir yatağında su yüzeyinin {h} m altında duruyor. Bir teknedeki vinç kayayı bir halatla düşey doğrultuda sabit hızla su yüzeyine kadar çekiyor (kaya bu sırada hep suyun içinde). Vincin halat aracılığıyla yaptığı iş kaç J'dür? (g = 10 m/s², su 1 g/cm³; suyun direnci ve kayanın boyutları ihmal edilecek.)",
+          "A rock of mass {m} kg and density {d} g/cm³ lies on a river bed {h} m below the surface. A winch on a boat pulls it vertically with a rope at constant speed up to the surface (the rock stays under water all the time). How much work, in J, does the winch do through the rope? (g = 10 m/s², water 1 g/cm³; neglect water resistance and the size of the rock.)",
+          "Ein Felsbrocken der Masse {m} kg und der Dichte {d} g/cm³ liegt {h} m unter der Oberfläche auf einem Flussbett. Eine Winde auf einem Boot zieht ihn mit einem Seil senkrecht mit konstanter Geschwindigkeit bis zur Oberfläche (er bleibt dabei ganz im Wasser). Wie viel Arbeit in J verrichtet die Winde über das Seil? (g = 10 m/s², Wasser 1 g/cm³; Wasserwiderstand und Größe des Felsens vernachlässigen.)")),
+        steps: X((w) => [
+          w("Hacim V = {m}/{d} = {=m/d:1} L → kaldırma kuvveti F_k = {=m/d:1}·1·10 = {=10*m/d:0} N; ağırlık G = {=10*m} N.", "Volume V = {m}/{d} = {=m/d:1} L → buoyant force F_b = {=m/d:1}·1·10 = {=10*m/d:0} N; weight G = {=10*m} N.", "Volumen V = {m}/{d} = {=m/d:1} L → Auftrieb F_A = {=m/d:1}·1·10 = {=10*m/d:0} N; Gewicht G = {=10*m} N."),
+          w("Sabit hız: halat kuvveti T = G − F_k = {=10*(m-m/d):0} N. İş W = T·h = {=10*(m-m/d):0}·{h} = {=10*h*(m-m/d):0} J.", "Constant speed: rope force T = G − F_b = {=10*(m-m/d):0} N. Work W = T·h = {=10*(m-m/d):0}·{h} = {=10*h*(m-m/d):0} J.", "Konstante Geschwindigkeit: Seilkraft T = G − F_A = {=10*(m-m/d):0} N. Arbeit W = T·h = {=10*(m-m/d):0}·{h} = {=10*h*(m-m/d):0} J.")]),
+      },
+      { // k2 liman vinci: beton blok deniz dibinden yüzeye, sonra havada yükseğe (iki bölümlü iş)
+        vars: { V: { values: [0.5, 1, 2] }, h1: { values: [5, 10] }, h2: { values: [2, 3] } },
+        answer: "14 * V * h1 + 24 * V * h2", unit: "kJ",
+        distractors: ["24 * V * (h1 + h2)", "14 * V * (h1 + h2)", "24 * V * h2", "34 * V * h1 + 24 * V * h2"],
+        figure: (v, f) => {
+          const s = f.svg(340, 196), ys = 96, k = 7, yb = ys + k * v.h1 + 14, cx = 170, bw = 14 + 12 * v.V;
+          golKesit(f, s, ys, yb, 70, 300);
+          s.add(f.rect(10, ys - 6, 60, yb - ys + 6, "obj"), f.kule(40, 18, ys - 6), f.line(40, 24, cx + 10, 24, "ln thick"), f.line(cx, 24, cx, yb - 14));
+          s.add(f.rect(cx - bw / 2, yb - 14, bw, 14, "obj", 1), f.rect(cx - bw / 2, ys - k * v.h2 - 14, bw, 14, "ghost"));
+          s.add(f.dimV(cx + bw / 2 + 16, ys, yb - 14, "h₁ = " + f.n(v.h1) + " m"), f.dimV(cx + bw / 2 + 16, ys - k * v.h2, ys, ""), f.text(cx + bw / 2 + 24, ys - k * v.h2 / 2 - 8, "h₂ = " + f.n(v.h2) + " m", { a: "start", cls: "mut", halo: true }));
+          notlar(f, s, ["V = " + f.n(v.V) + " m³", "2400 kg/m³"]);
+          return s;
+        },
+        text: X((w) => w("Bir limanda, özkütlesi 2400 kg/m³ ve hacmi {V} m³ olan bir beton blok deniz tabanında, su yüzeyinin {h1} m altında duruyor. Kıyıdaki vinç bloğu sabit hızla önce su yüzeyine kadar, sonra sudan çıkarıp yüzeyin {h2} m üstüne kadar düşey doğrultuda kaldırıyor. Vincin yaptığı toplam iş kaç kJ'dür? (g = 10 m/s², deniz suyu 1000 kg/m³ alınacak; suyun direnci, bloğun boyutları ve sudan çıkış anı ihmal edilecek.)",
+          "In a harbour a concrete block of density 2400 kg/m³ and volume {V} m³ lies on the sea bed {h1} m below the surface. A crane on the quay lifts it vertically at constant speed first up to the surface and then out of the water to {h2} m above the surface. What is the total work done by the crane in kJ? (g = 10 m/s², take sea water as 1000 kg/m³; neglect water resistance, the size of the block and the moment of leaving the water.)",
+          "In einem Hafen liegt ein Betonblock (Dichte 2400 kg/m³, Volumen {V} m³) {h1} m unter der Oberfläche auf dem Meeresgrund. Ein Kran am Kai hebt ihn senkrecht mit konstanter Geschwindigkeit zuerst bis zur Oberfläche und dann aus dem Wasser bis {h2} m über die Oberfläche. Wie groß ist die Gesamtarbeit des Krans in kJ? (g = 10 m/s², Meerwasser 1000 kg/m³; Wasserwiderstand, Blockgröße und den Austritt aus dem Wasser vernachlässigen.)")),
+        steps: X((w) => [
+          w("G = 2400·{V}·10 = {=24*V} kN, F_k = 1000·{V}·10 = {=10*V} kN. Su içinde halat kuvveti {=24*V} − {=10*V} = {=14*V} kN → W₁ = {=14*V}·{h1} = {=14*V*h1} kJ.", "G = 2400·{V}·10 = {=24*V} kN, F_b = 1000·{V}·10 = {=10*V} kN. Under water the rope force is {=24*V} − {=10*V} = {=14*V} kN → W₁ = {=14*V}·{h1} = {=14*V*h1} kJ.", "G = 2400·{V}·10 = {=24*V} kN, F_A = 1000·{V}·10 = {=10*V} kN. Unter Wasser ist die Seilkraft {=24*V} − {=10*V} = {=14*V} kN → W₁ = {=14*V}·{h1} = {=14*V*h1} kJ."),
+          w("Havada kaldırma kuvveti yok: W₂ = {=24*V}·{h2} = {=24*V*h2} kJ. Toplam W = {=14*V*h1} + {=24*V*h2} = {=14*V*h1+24*V*h2} kJ.", "No buoyancy in air: W₂ = {=24*V}·{h2} = {=24*V*h2} kJ. Total W = {=14*V*h1} + {=24*V*h2} = {=14*V*h1+24*V*h2} kJ.", "In Luft kein Auftrieb: W₂ = {=24*V}·{h2} = {=24*V*h2} kJ. Gesamt W = {=14*V*h1} + {=24*V*h2} = {=14*V*h1+24*V*h2} kJ.")]),
+      },
+      { // k3 yüzen tahta blok tamamen batırılır: kuvvet doğrusal artar, iş = grafiğin altındaki alan
+        vars: { a: { values: [20, 40] }, H: { values: [10, 20] }, d: { values: [0.6, 0.7, 0.8] }, x: "H * (1 - d)", F: "10000 * (a / 100) * (a / 100) * (H * (1 - d) / 100)", G: "10000 * d * (a / 100) * (a / 100) * (H / 100)" },
+        answer: "0.5 * F * x / 100", unit: "J", decimals: 2,
+        distractors: ["F * x / 100", "0.5 * F * H / 100", "0.5 * G * x / 100", "0.5 * G * H / 100"],
+        figure: (v, f) => {
+          const s = f.svg(340, 196), kp = 3, bw = v.a * kp, bh = v.H * kp, ys = 96, cx = 120, top = ys - v.x * kp;
+          s.add(f.kapSivi(20, 40, 200, 146, 186 - ys, { kind: "akvaryum" }));
+          s.add(f.cisimSekli(cx, top + bh / 2, bw, bh, "tahta"), f.kuvvetOku(cx, top - 30, top, "F"));
+          s.add(f.dimV(cx + bw / 2 + 14, top, top + bh, ""), f.text(cx + bw / 2 + 22, top + bh - 2, "H = " + f.n(v.H) + " cm", { a: "start", cls: "mut", halo: true }), f.dimH(cx - bw / 2, cx + bw / 2, top + bh + 14, "a = " + f.n(v.a) + " cm", true));
+          notlar(f, s, [FC(f, "kare taban", "square base", "quadratische Grundfläche"), "d = " + f.n(v.d) + " g/cm³", "g = 10 m/s²"]);
+          return s;
+        },
+        text: X((w) => w("Taban kenarı {a} cm olan kare tabanlı, yüksekliği {H} cm, özkütlesi {d} g/cm³ olan türdeş tahta bir blok geniş bir su havuzunda dik yüzüyor. Blok, üst yüzüne uygulanan düşey bir F kuvvetiyle çok yavaş (dengede kalarak) itilip üst yüzü su yüzeyi hizasına gelene kadar batırılıyor. F kuvvetinin yaptığı iş kaç J'dür? (g = 10 m/s², su 1000 kg/m³; havuz çok geniş olduğundan su seviyesi değişmiyor.)",
+          "A uniform wooden block with a square base of side {a} cm, height {H} cm and density {d} g/cm³ floats upright in a wide pool of water. It is pushed down very slowly (staying in equilibrium) by a vertical force F on its top face until the top face is level with the water surface. How much work, in J, does the force F do? (g = 10 m/s², water 1000 kg/m³; the pool is so wide that the water level does not change.)",
+          "Ein homogener Holzblock mit quadratischer Grundfläche der Kantenlänge {a} cm, Höhe {H} cm und Dichte {d} g/cm³ schwimmt aufrecht in einem breiten Wasserbecken. Er wird durch eine senkrechte Kraft F auf seine Oberseite sehr langsam (im Gleichgewicht) hinuntergedrückt, bis die Oberseite auf Höhe der Wasseroberfläche ist. Wie viel Arbeit in J verrichtet F? (g = 10 m/s², Wasser 1000 kg/m³; das Becken ist so breit, dass sich der Wasserspiegel nicht ändert.)")),
+        steps: X((w) => [
+          w("Su üstündeki kısım {H}·(1 − {d}) = {=x:1} cm. Blok y kadar daha battıkça F = ρ_su·A·y·g artar; en sonunda F = 1000·{=(a/100)*(a/100):4}·{=x/100:3}·10 = {=F:1} N.", "The part above water is {H}·(1 − {d}) = {=x:1} cm. As the block sinks a further y, F = ρ_water·A·y·g grows; finally F = 1000·{=(a/100)*(a/100):4}·{=x/100:3}·10 = {=F:1} N.", "Über Wasser ragen {H}·(1 − {d}) = {=x:1} cm. Sinkt der Block um y weiter, wächst F = ρ_Wasser·A·y·g; am Ende F = 1000·{=(a/100)*(a/100):4}·{=x/100:3}·10 = {=F:1} N."),
+          w("F–yer değiştirme grafiği 0'dan {=F:1} N'a doğrusal: W = alan = ½·{=F:1}·{=x/100:3} = {=0.5*F*x/100:2} J.", "The F–displacement graph is linear from 0 to {=F:1} N: W = area = ½·{=F:1}·{=x/100:3} = {=0.5*F*x/100:2} J.", "Das F-Weg-Diagramm ist linear von 0 bis {=F:1} N: W = Fläche = ½·{=F:1}·{=x/100:3} = {=0.5*F*x/100:2} J.")]),
+      },
+      { // k4 kuyudan su dolu kova: su içinde yalnız kovanın ağırlığı, su dışında kova + su
+        vars: { mk: { values: [1, 1.5] }, ms: { values: [8, 10] }, h1: { values: [2, 3] }, h2: { values: [6, 8, 10] } },
+        answer: "10 * (mk * h1 + (mk + ms) * h2)",
+        distractors: ["10 * (mk + ms) * (h1 + h2)", "10 * mk * (h1 + h2)", "10 * (mk + ms) * h2", "10 * ((mk + ms) * h1 + mk * h2)"],
+        figure: (v, f) => {
+          const s = f.svg(340, 196), k = 12, yt = 34, ys = yt + k * v.h2, yb = ys + k * v.h1 + 12, x1 = 110, x2 = 190, cx = 150;
+          s.add(f.rect(x1, ys, x2 - x1, yb - ys, "liq"), f.line(x1, ys, x2, ys, "liq-edge"), f.line(x1, yt, x1, yb, "ln thick"), f.line(x2, yt, x2, yb, "ln thick"), f.line(x1, yb, x2, yb, "ln thick"));
+          s.add(f.line(x1 - 30, yt, x1, yt), f.line(x2, yt, x2 + 30, yt), f.line(cx - 34, yt - 16, cx + 34, yt - 16, "ln thick"), f.makara(cx + 8, yt - 16, 7));
+          s.add(f.line(cx, yt - 16, cx, yb - 22), f.nesne("bucket", cx - 13, yb - 22, 26, 22));
+          s.add(f.dimV(x2 + 16, ys, yb - 12, "h₁ = " + f.n(v.h1) + " m"), f.dimV(x2 + 16, yt, ys, "h₂ = " + f.n(v.h2) + " m"));
+          notlar(f, s, [FC(f, "kova: ", "bucket: ", "Eimer: ") + f.n(v.mk) + " kg", FC(f, "su: ", "water: ", "Wasser: ") + f.n(v.ms) + " kg"], 100, 60);
+          return s;
+        },
+        text: X((w) => w("Kütlesi {mk} kg olan bir kova, bir kuyuda su yüzeyinin {h1} m altında ağzına kadar suyla doluyor; kovadaki suyun kütlesi {ms} kg'dır. Kova bir iple sabit hızla önce su yüzeyine, sonra su yüzeyinden {h2} m yukarıdaki kuyu ağzına kadar düşey doğrultuda çekiliyor. İpi çeken kuvvetin yaptığı toplam iş kaç J'dür? (g = 10 m/s²; kovanın kendi malzemesinin hacmi, suyun direnci ve kovanın sudan çıkış anı ihmal edilecek.)",
+          "A bucket of mass {mk} kg is filled to the brim with water {h1} m below the surface in a well; the water in the bucket has a mass of {ms} kg. The bucket is pulled vertically at constant speed with a rope, first up to the water surface and then up to the top of the well, {h2} m above the surface. What is the total work, in J, done by the force pulling the rope? (g = 10 m/s²; neglect the volume of the bucket's own material, water resistance and the moment of leaving the water.)",
+          "Ein Eimer der Masse {mk} kg wird in einem Brunnen {h1} m unter der Wasseroberfläche randvoll mit Wasser gefüllt; das Wasser im Eimer hat die Masse {ms} kg. Der Eimer wird mit einem Seil senkrecht mit konstanter Geschwindigkeit zuerst zur Oberfläche und dann bis zum Brunnenrand {h2} m darüber gezogen. Wie viel Gesamtarbeit in J verrichtet die Zugkraft? (g = 10 m/s²; Volumen des Eimermaterials, Wasserwiderstand und den Austritt aus dem Wasser vernachlässigen.)")),
+        steps: X((w) => [
+          w("Su içindeyken kovadaki suyun ağırlığı ile ona etkiyen kaldırma kuvveti eşittir; ip yalnız kovayı taşır: T₁ = {=10*mk} N → W₁ = {=10*mk}·{h1} = {=10*mk*h1} J.", "Under water the weight of the water in the bucket equals the buoyant force on it; the rope carries only the bucket: T₁ = {=10*mk} N → W₁ = {=10*mk}·{h1} = {=10*mk*h1} J.", "Unter Wasser sind Gewicht und Auftrieb des Wassers im Eimer gleich; das Seil trägt nur den Eimer: T₁ = {=10*mk} N → W₁ = {=10*mk}·{h1} = {=10*mk*h1} J."),
+          w("Su dışında kova + su: T₂ = {=10*(mk+ms)} N → W₂ = {=10*(mk+ms)}·{h2} = {=10*(mk+ms)*h2} J. Toplam W = {=10*(mk*h1+(mk+ms)*h2)} J.", "Out of the water bucket + water: T₂ = {=10*(mk+ms)} N → W₂ = {=10*(mk+ms)}·{h2} = {=10*(mk+ms)*h2} J. Total W = {=10*(mk*h1+(mk+ms)*h2)} J.", "Außerhalb des Wassers Eimer + Wasser: T₂ = {=10*(mk+ms)} N → W₂ = {=10*(mk+ms)}·{h2} = {=10*(mk+ms)*h2} J. Gesamt W = {=10*(mk*h1+(mk+ms)*h2)} J.")]),
+      },
+      { // k5 ters: yapılan işten çapanın kütlesi
+        vars: { V: { values: [20, 30, 40] }, d: { values: [7.5, 8] }, h: { values: [6, 9, 12] }, m: "d * V", W: "10 * h * (d * V - V)" },
+        answer: "m", unit: "kg", decimals: 0,
+        distractors: ["W / (10 * h)", "W / (10 * h) - V", "W / h + V", "W / (10 * h) + 2 * V"],
+        figure: (v, f) => {
+          const s = f.svg(340, 196), ys = 54, yb = ys + 9 * v.h + 20, cx = 150;
+          golKesit(f, s, ys, yb, 10, 250);
+          s.add(f.tekne(cx, ys, "", 80), f.line(cx, ys - 4, cx, yb - 4 - 33 * (0.6 + v.V / 100)), capa(f, cx, yb, 0.6 + v.V / 100));
+          s.add(f.dimV(40, ys, yb - 6, "h = " + f.n(v.h) + " m"));
+          notlar(f, s, ["V = " + f.n(v.V) + " L", "W = " + f.n(v.W) + " J", "g = 10 m/s²"]);
+          return s;
+        },
+        text: X((w) => w("Bir göl tabanında, su yüzeyinin {h} m altında duran çelik bir çapanın hacmi {V} L'dir. Bir teknedeki vinç çapayı bir halatla düşey doğrultuda sabit hızla su yüzeyine kadar çekerken {W} J iş yapıyor (çapa bu sırada hep suyun içinde). Çapanın kütlesi kaç kg'dır? (g = 10 m/s², su 1 kg/L; suyun direnci ve çapanın boyutları ihmal edilecek.)",
+          "A steel anchor of volume {V} L lies on the bottom of a lake {h} m below the surface. A winch on a boat pulls it vertically with a rope at constant speed up to the surface and does {W} J of work (the anchor stays under water all the time). What is the mass of the anchor in kg? (g = 10 m/s², water 1 kg/L; neglect water resistance and the size of the anchor.)",
+          "Ein Stahlanker mit dem Volumen {V} L liegt {h} m unter der Oberfläche auf dem Grund eines Sees. Eine Winde auf einem Boot zieht ihn mit einem Seil senkrecht mit konstanter Geschwindigkeit bis zur Oberfläche und verrichtet dabei {W} J Arbeit (der Anker bleibt ganz im Wasser). Welche Masse hat der Anker in kg? (g = 10 m/s², Wasser 1 kg/L; Wasserwiderstand und Größe des Ankers vernachlässigen.)")),
+        steps: X((w) => [
+          w("Sabit hızda halat kuvveti T = W/h = {W}/{h} = {=W/h} N; bu, G − F_k'ye eşittir.", "At constant speed the rope force is T = W/h = {W}/{h} = {=W/h} N; it equals G − F_b.", "Bei konstanter Geschwindigkeit ist die Seilkraft T = W/h = {W}/{h} = {=W/h} N; sie ist gleich G − F_A."),
+          w("F_k = {V}·1·10 = {=10*V} N → G = {=W/h} + {=10*V} = {=10*m} N → m = {m} kg.", "F_b = {V}·1·10 = {=10*V} N → G = {=W/h} + {=10*V} = {=10*m} N → m = {m} kg.", "F_A = {V}·1·10 = {=10*V} N → G = {=W/h} + {=10*V} = {=10*m} N → m = {m} kg.")]),
+      },
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

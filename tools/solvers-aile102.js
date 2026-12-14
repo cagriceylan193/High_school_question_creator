@@ -40,4 +40,20 @@ S["fiz10-kaldirma-havada-tartim-zor"] = (s) => {
   return kok((VL) => { const V = VL * 1000; return s.M + s.mz + HE * V - HAVA * V - s.R; }, 0, 100);
 };
 
+// ---- 10 kaldırma zor: sıvı içinde taşıma işi. Yolu küçük adımlara bölüp her adımda halat kuvveti × adım toplanır (sayısal integral).
+S["fiz10-kaldirma-sivi-is-zor"] = (s) => {
+  const k = s.kurgu, g = 10, rs = 1000, N = 20000;
+  const isTopla = (L, Tfn) => { let W = 0; const dy = L / N; for (let i = 0; i < N; i++) W += Tfn((i + 0.5) * dy) * dy; return W; };
+  if (k === 1) { const V = s.m / (s.d * 1000); return isTopla(s.h, () => s.m * g - rs * V * g); }
+  if (k === 2) { const M = 2400 * s.V; return (isTopla(s.h1, () => M * g - rs * s.V * g) + isTopla(s.h2, () => M * g)) / 1000; }
+  if (k === 3) { // y: ek batma (m); F(y) = ρ·A·y·g, dengede
+    const A = (s.a / 100) ** 2, x = (s.H / 100) * (1 - s.d); return isTopla(x, (y) => rs * A * y * g);
+  }
+  if (k === 4) { // suyun içinde kovadaki su ağırlıksız (kendi kaldırma kuvveti), dışarıda tam ağırlık
+    const Vsu = s.ms / rs; return isTopla(s.h1, () => (s.mk + s.ms) * g - rs * Vsu * g) + isTopla(s.h2, () => (s.mk + s.ms) * g);
+  }
+  // k5: kütleyi kökle bul
+  return kok((m) => isTopla(s.h, () => m * g - rs * (s.V / 1000) * g) - s.W, 0, 2000);
+};
+
 module.exports = S;
