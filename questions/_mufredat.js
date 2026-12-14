@@ -1222,4 +1222,7 @@ QB.curriculum({
   // --- questions/fizik-elektrostatik-aile102.js (iskelet) ---
   "fiz10-elektrostatik-akim-dokunma-zor": 10,  // FİZ.10.3.2 elektrik akımı (yük paylaşımında teldeki ortalama akım)
   "fiz10-elektrostatik-yuk-biriktirme-zor": 10,  // FİZ.10.3.2 elektrik akımı (sabit akımla yük biriktirme, q = I·t)
+  // --- questions/fizik-hareket-aile102.js (iskelet) ---
+  "fiz9-hareket-mekik-yol-zor": 10,  // FİZ.10.1.1 sabit hızlı hareket (gidip gelen hareketlinin yolu, yer değiştirmesi)
+  "fiz9-hareket-aralik-siklik-zor": 10,  // FİZ.10.1.1 sabit hızlı hareket (aralık × sıklık ile sürat)
 });

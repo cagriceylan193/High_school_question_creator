@@ -102,4 +102,40 @@ S["fiz10-elektrostatik-yuk-biriktirme-zor"] = (s) => {
   const q1 = paylas(biriktir(s.I, s.t1), 0, 1, 1).a; return q1 + biriktir(s.I, s.t2);
 };
 
+// ---- 9 hareket zor: gidip gelen hareketliyi tek tek bacaklarla benzet (geometrik seri yerine adım adım).
+// pA, pB: konumlar; vA, vB: hızlar (işaretli); vm: mekiğin sürati. Mekik A'dan başlar; A ile B buluşana kadar.
+const mekikBenzet = (pA, pB, vA, vB, vm) => {
+  let t = 0, x = pA, hedefB = true, yol = 0;
+  for (let i = 0; i < 2000 && Math.abs(pB - pA) > 1e-9; i++) {
+    const vh = hedefB ? vB : vA, ph = hedefB ? pB : pA, yon = Math.sign(ph - x) || 1;
+    const dt = Math.abs(ph - x) / (vm - yon * vh) ; // mekik ile hedef arası kapanma
+    const tBulus = (pB - pA) / (vA - vB);
+    const adim = Math.min(dt, tBulus);
+    x += yon * vm * adim; yol += vm * adim; pA += vA * adim; pB += vB * adim; t += adim;
+    if (adim === tBulus) break;
+    hedefB = !hedefB;
+  }
+  return { yol, x, t, pA, pB };
+};
+S["fiz9-hareket-mekik-yol-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return mekikBenzet(0, s.d, s.v1, -s.v2, s.v3).yol;
+  if (k === 2) return mekikBenzet(0, s.d, s.v1, s.v2, s.v3).yol;
+  if (k === 3) return kok((d) => mekikBenzet(0, d, s.v1, -s.v2, s.v3).yol - s.L, 1, 1e5);
+  if (k === 4) return Math.abs(mekikBenzet(0, s.d, s.v1, -s.v2, s.v3).x - 0);
+  // k5: tek bacak; dron B'ye varınca gemiler arası uzaklık
+  const tv = kok((t) => (s.d - s.v2 * t) - s.v3 * t, 0, 1e4);
+  return s.d - (s.v1 + s.v2) * tv;
+};
+
+// ---- 9 hareket zor: aralık × sıklık. Sayımı döngüyle yap (çit direği hatasına karşı).
+S["fiz9-hareket-aralik-siklik-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const v = (s.a / 100) / (60 / s.n); return s.L / v; }
+  if (k === 2) { const aralik = s.v * (s.T / 60); let N = 0; for (let x = 0; x < s.L - 1e-9; x += aralik) N++; return N; }
+  if (k === 3) { const T = s.a / s.u; return 60 / T; }
+  if (k === 4) { let yol = 0; for (let i = 2; i <= s.n; i++) yol += s.a; return (yol / s.t) * 3.6; }
+  return s.L / (s.a * s.fr);
+};
+
 module.exports = S;
