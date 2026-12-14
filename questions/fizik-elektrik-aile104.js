@@ -50,7 +50,7 @@
           f.battery(60, B, 120, B, k4 ? "" : "ε = " + f.$("E") + " V"), f.dot(215, T), f.dot(215, B));
         if (k4) s.add(f.line(40, 98, 40, 122), f.resistor(75, T, 165, T), f.text(120, T + 24, "R_x", { halo: true }), vKopru(f, 65, 175, T, 34, f.$("Vx") + " V"),
           f.line(215, T, 215, 88), f.ampermetre(215, 100, { et: "A_1" }), f.line(215, 112, 215, 120), f.text(231, 100, f.$("I1") + " A", { a: "start", halo: true }),
-          dikR(f, 215, 120, B, "R_1", f.$("R1") + " Ω", true), dikR(f, 300, T, B, "R_2", f.$("R2") + " Ω", false));
+          dikR(f, 215, 120, B, "R_1", f.$("R1") + " Ω", true), dikR(f, 300, T, B, "R_2", f.$("R2") + " Ω", true));
         else s.add(f.ampermetre(40, 110), f.text(58, 110, f.$("I") + " A", { a: "start", halo: true }),
           f.resistor(80, T, 170, T), f.text(125, T - 26, om(f, "R_1", "R1"), { halo: true }),
           dikR(f, 215, T, B, "R_x", "", true), dikR(f, 300, T, B, "R_2", f.$("R2") + " Ω", false));
