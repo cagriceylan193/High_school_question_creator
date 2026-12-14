@@ -42,8 +42,16 @@ S["fiz9-vektor-ht1-fark-kareli-kolay"] = (s) => {
 };
 
 S["fiz10-elektrostatik-ht1-coulomb-oran-kolay"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // k = Coulomb sabiti ve yük/uzaklık gerçek değerleriyle: önce F → q1q2/d² sabiti çıkarılır, sonra yeni durum hesaplanır
+  const durum = {
+    1: { q1: 1, q2: 1, d: 1, Q1: 1, Q2: 1, D: s.r },
+    2: { q1: 1, q2: 1, d: 1, Q1: 1, Q2: 1, D: 1 / s.n },
+    3: { q1: 1, q2: 1, d: 1, Q1: s.a, Q2: 1, D: s.r },
+    4: { q1: 1, q2: 1, d: 1, Q1: s.a, Q2: s.a, D: s.r },
+    5: { q1: 1, q2: 1, d: 1, Q1: 0.5, Q2: 3, D: s.r },
+  }[s.kurgu];
+  const k = s.F * durum.d * durum.d / (durum.q1 * durum.q2);      // F = k q1 q2 / d²
+  return k * durum.Q1 * durum.Q2 / (durum.D * durum.D);
 };
 
 S["fiz10-hareket-ht1-rampa-duz-yol-zor"] = (s) => {
