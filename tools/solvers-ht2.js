@@ -178,4 +178,21 @@ S["yazili-kaldirma-areometre-batma-derinligi-ozkutle"] = { parts: {
   2: (s) => areo(s).rx,
 } };
 
+// ---- 9 kaldırma: sal/duba taşma sınırı, en fazla yük ve kişi sayısı (SI: kg, m³, N; g = 10) ----
+const SL = {
+  1: { V: [1.2, 1.5, 1.6, 2.5, 2.5], ms: [720, 900, 960, 1500, 1500], mk: [70, 72, 75, 70, 65], d: 1000 },
+  2: { V: [1.2, 1.4, 1.6, 1.8, 2.0], ms: [164, 178, 192, 206, 220], mk: [70, 75, 80, 70, 75], d: 1000 },
+  3: { V: [1.6, 1.92, 2.0, 3.0, 2.24], ms: [90, 110, 120, 160, 130], mk: [75, 80, 70, 80, 75], d: 1000 },
+  4: { V: [1.8, 2.25, 2.4, 3.0, 3.0], ms: [60, 75, 80, 100, 100], mk: [70, 65, 80, 75, 70], d: 1025 },
+  5: { V: [2.0, 2.5, 3.0, 3.75, 4.5], ms: [500, 600, 750, 900, 1100], mk: [80, 85, 80, 70, 80], d: 1000 },
+};
+const sal = (s) => { const q = SL[s.kurgu], i = s.p - 1; const F = q.d * q.V[i] * 10, Y = (F - q.ms[i] * 10) / 10;
+  let n = 0; while ((n + 1) * q.mk[i] <= Y + 1e-9) n++; return { V: q.V[i], F, Y, n }; };
+S["yazili-kaldirma-sal-en-fazla-yuk-kisi"] = { parts: {
+  0: (s) => sal(s).V,
+  1: (s) => sal(s).F,
+  2: (s) => sal(s).Y,
+  3: (s) => sal(s).n,
+} };
+
 module.exports = S;

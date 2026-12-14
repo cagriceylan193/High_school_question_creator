@@ -164,4 +164,95 @@
       },
     ],
   });
+
+  // ======================= sal-yuk =======================
+  // Sal/duba tamamen batana kadar (üst yüzü su seviyesinde) yüklenir. F<sub>maks</sub> = d · V · g; yük = d · V − m<sub>sal</sub>; kişi sayısı = ⌊yük / m<sub>kişi</sub>⌋.
+  // Ölçek: 40 px/m (yatay ve düşey aynı). o.tip: "sal" | "varil" | "duba" | "sisme" | "mavna"
+  function salFig(f, v, o) {
+    const s = f.svg(340, 196), K = 40, wl = 120, cx = 170;
+    s.add(f.rect(0, wl, 340, 50, "liq"), f.line(0, wl, 340, wl, "liq-edge"));
+    let top = wl;
+    if (o.tip === "varil") {
+      const n = v.n, bw = 0.6 * K, x0 = cx - (n * bw) / 2;
+      for (let i = 0; i < n; i++) s.add(f.rect(x0 + i * bw + 1, wl, bw - 2, 0.7 * K, "obj", 3));
+      s.add(f.rect(x0 - 4, wl - 4, n * bw + 8, 4, "ghost"));
+      top = wl - 4;
+    } else if (o.tip === "duba") {
+      const wd = v.W * K, hd = v.H * K, gap = 1.6 * K, x0 = cx - (2 * wd + gap) / 2;
+      s.add(f.rect(x0, wl, wd, hd, "obj", 3), f.rect(x0 + wd + gap, wl, wd, hd, "obj", 3), f.rect(x0 - 6, wl - 4, 2 * wd + gap + 12, 4, "ghost"));
+      top = wl - 4;
+    } else {
+      const wb = v.L * K, hb = v.H * K, x0 = cx - wb / 2;
+      s.add(f.rect(x0, wl, wb, hb, "obj", o.tip === "sisme" ? Math.min(8, hb / 2) : 2));
+      if (o.tip === "sal") for (let i = 1; i < 4; i++) s.add(f.line(x0 + (i * wb) / 4, wl, x0 + (i * wb) / 4, wl + hb, "thin"));
+      if (o.tip === "mavna") for (const px of [x0 + 6, x0 + wb - 6]) s.add(f.line(px, wl, px, wl - 18, "ln"));
+    }
+    s.add(f.kisi(cx, top, 68));
+    s.add(f.text(cx - 26, top - 34, FC(f, "kişi: ", "person: ", "Person: ") + f.n(v.mk, 0) + " kg", { a: "end", cls: "mut", size: 11 }));
+    s.add(f.text(cx, 14, o.dim(v, f), { cls: "mut", size: 11 }));
+    s.add(f.text(cx, 28, FC(f, o.ad[0], o.ad[1], o.ad[2]) + ": " + f.n(v.ms, 0) + " kg", { cls: "mut", size: 11 }));
+    s.add(f.text(cx, 186, FC(f, o.sv[0], o.sv[1], o.sv[2]) + ", d = " + f.n(v.d, 0) + " kg/m³", { cls: "mut", size: 11 }));
+    return s;
+  }
+  const LWH = (L, W, H, ms, mk, d) => ({ p: P5, L: pk(...L), W: pk(...W), H: pk(...H), ms: pk(...ms), mk: pk(...mk), d, n: 1, V: "L * W * H" });
+  const sv = (extra) => ({ ...extra, Fm: "d * V * 10", Y: "d * V - ms", N: "floor(Y / mk)" });
+  QB.add({
+    id: "yazili-kaldirma-sal-en-fazla-yuk-kisi", subject: "fizik", topic: "kaldirma", grade: 9, level: 3,
+    aile: "ht2-sal-yuk", type: "yazili", outcome: "FİZ.9.3.6",
+    parts: [
+      { kind: "number", points: 1, unit: "m³", answer: "V", decimals: 2,
+        text: L3("Salın (yüzen düzeneğin) toplam hacmi kaç m³'tür?", "What is the total volume of the raft (floating assembly), in m³?", "Wie groß ist das Gesamtvolumen des Floßes (schwimmenden Aufbaus), in m³?"),
+        solution: L3("{if:kurgu == 2|Varil sayısı · varil hacmi = {n} · 0,2 = {V} m³.|{if:kurgu == 3|İki duba: V = 2 · L · W · H = 2 · {L} · {W} · {H} = {V} m³.|V = L · W · H = {L} · {W} · {H} = {V} m³.}}",
+          "{if:kurgu == 2|Number of barrels · volume of a barrel = {n} · 0.2 = {V} m³.|{if:kurgu == 3|Two floats: V = 2 · L · W · H = 2 · {L} · {W} · {H} = {V} m³.|V = L · W · H = {L} · {W} · {H} = {V} m³.}}",
+          "{if:kurgu == 2|Anzahl der Fässer · Volumen eines Fasses = {n} · 0,2 = {V} m³.|{if:kurgu == 3|Zwei Schwimmkörper: V = 2 · L · W · H = 2 · {L} · {W} · {H} = {V} m³.|V = L · W · H = {L} · {W} · {H} = {V} m³.}}") },
+      { kind: "number", points: 1, unit: "N", answer: "Fm", decimals: 0,
+        text: L3("Sal tamamen suya battığında (üst yüzü su seviyesinde iken) ona etki eden kaldırma kuvveti kaç N'dur? (g = 10 m/s²)", "How large is the buoyant force on the raft when it is completely submerged (top at water level), in N? (g = 10 m/s²)", "Wie groß ist die Auftriebskraft auf das Floß, wenn es vollständig eingetaucht ist (Oberseite auf Wasserhöhe), in N? (g = 10 m/s²)"),
+        solution: L3("F = d · V · g = {d} · {V} · 10 = {Fm} N.", "F = d · V · g = {d} · {V} · 10 = {Fm} N.", "F = d · V · g = {d} · {V} · 10 = {Fm} N.") },
+      { kind: "number", points: 2, unit: "kg", answer: "Y", decimals: 1,
+        partial: [{ points: 1, text: L3("Sınırda kaldırma kuvvetinin sal ile yükün toplam ağırlığına eşit olduğunu yazar.", "Writes that at the limit the buoyant force equals the total weight of raft and load.", "Schreibt, dass an der Grenze die Auftriebskraft dem Gesamtgewicht von Floß und Last entspricht.") }],
+        text: L3("Sal batmadan en fazla kaç kg yük taşıyabilir?", "What is the greatest load, in kg, the raft can carry without sinking?", "Welche Last in kg kann das Floß höchstens tragen, ohne zu sinken?"),
+        solution: L3("Sınırda F = (m<sub>sal</sub> + m<sub>yük</sub>) · g → m<sub>yük</sub> = d · V − m<sub>sal</sub> = {d} · {V} − {ms} = {Y} kg.", "At the limit F = (m<sub>raft</sub> + m<sub>load</sub>) · g → m<sub>load</sub> = d · V − m<sub>raft</sub> = {d} · {V} − {ms} = {Y} kg.", "An der Grenze F = (m<sub>Floß</sub> + m<sub>Last</sub>) · g → m<sub>Last</sub> = d · V − m<sub>Floß</sub> = {d} · {V} − {ms} = {Y} kg.") },
+      { kind: "number", points: 2, unit: "kişi", answer: "N", decimals: 0,
+        partial: [{ points: 1, text: L3("Yük kütlesini bir kişinin kütlesine böler.", "Divides the load mass by the mass of one person.", "Teilt die Lastmasse durch die Masse einer Person.") }],
+        text: L3("Sala en fazla kaç kişi binebilir? (Kişi sayısı tam sayı olmalıdır.)", "At most how many people can board the raft? (The number of people must be a whole number.)", "Wie viele Personen können höchstens auf das Floß? (Die Personenzahl muss ganzzahlig sein.)"),
+        solution: L3("{Y} / {mk} = {=Y/mk:2} → en fazla {N} kişi (kesirli kişi olmaz, aşağı yuvarlanır).", "{Y} / {mk} = {=Y/mk:2} → at most {N} people (there are no fractions of a person, so round down).", "{Y} / {mk} = {=Y/mk:2} → höchstens {N} Personen (keine Bruchteile, es wird abgerundet).") },
+    ],
+    scenarios: [
+      { // k1 tahta sal
+        vars: sv(LWH([3, 3, 4, 4, 5], [2, 2.5, 2, 2.5, 2], [0.2, 0.2, 0.2, 0.25, 0.25], [720, 900, 960, 1500, 1500], [70, 72, 75, 70, 65], 1000)),
+        figure: (v, f) => salFig(f, v, { tip: "sal", ad: ["sal", "raft", "Floß"], sv: ["tatlı su", "fresh water", "Süßwasser"], dim: (v, f) => "L = " + f.n(v.L, 0) + " m, W = " + f.n(v.W, 1) + " m, H = " + f.n(v.H, 2) + " m" }),
+        text: X((w) => w("Bir gölde kullanılacak tahta sal, boyu {L} m, eni {W} m, kalınlığı {H} m olan dikdörtgen prizma biçimindedir ve kütlesi {ms} kg'dır. Sal, üst yüzü su seviyesine gelene kadar yüklenebilir (taşma sınırı). Bir kişinin kütlesi {mk} kg'dır; göl suyunun özkütlesi {d} kg/m³'tür. Aşağıdaki soruları cevaplayınız.",
+          "A wooden raft for use on a lake is a rectangular block {L} m long, {W} m wide and {H} m thick, with a mass of {ms} kg. The raft may be loaded until its top surface reaches the water level (limit of swamping). One person has a mass of {mk} kg; the density of the lake water is {d} kg/m³. Answer the questions.",
+          "Ein Holzfloß für einen See ist ein quaderförmiger Block, {L} m lang, {W} m breit und {H} m dick, mit einer Masse von {ms} kg. Das Floß darf beladen werden, bis seine Oberseite die Wasserhöhe erreicht (Überflutungsgrenze). Eine Person hat eine Masse von {mk} kg; die Dichte des Seewassers beträgt {d} kg/m³. Beantworte die Fragen.")),
+      },
+      { // k2 plastik varillerden sal
+        vars: { p: P5, n: pk(6, 7, 8, 9, 10), V: "n * 0.2", ms: pk(164, 178, 192, 206, 220), mk: pk(70, 75, 80, 70, 75), d: 1000, L: 1, W: 1, H: 1, Fm: "d * V * 10", Y: "d * V - ms", N: "floor(Y / mk)" },
+        figure: (v, f) => salFig(f, v, { tip: "varil", ad: ["varil sal", "barrel raft", "Fassfloß"], sv: ["tatlı su", "fresh water", "Süßwasser"], dim: (v, f) => FC(f, "varil sayısı: ", "barrels: ", "Fässer: ") + f.n(v.n, 0) + FC(f, ", her biri 0,2 m³", ", 0.2 m³ each", ", je 0,2 m³") }),
+        text: X((w) => w("Bir kamp alanında {n} boş plastik varil yan yana bağlanıp üzerine bir tahta platform konularak sal yapılıyor. Her varil 0,2 m³ hacmindedir ve tamamen suya batabilir; platform su seviyesindedir. Sal (varillerle birlikte) {ms} kg'dır. Bir kişinin kütlesi {mk} kg'dır; suyun özkütlesi {d} kg/m³'tür. Aşağıdaki soruları cevaplayınız.",
+          "At a camp site {n} empty plastic barrels are tied side by side and a wooden platform is placed on them to make a raft. Each barrel has a volume of 0.2 m³ and can sink completely; the platform is at water level. The raft (with the barrels) has a mass of {ms} kg. One person has a mass of {mk} kg; the density of the water is {d} kg/m³. Answer the questions.",
+          "Auf einem Campingplatz werden {n} leere Plastikfässer nebeneinander verbunden und mit einer Holzplattform zu einem Floß gemacht. Jedes Fass hat ein Volumen von 0,2 m³ und kann vollständig eintauchen; die Plattform liegt auf Wasserhöhe. Das Floß (mit den Fässern) hat eine Masse von {ms} kg. Eine Person hat eine Masse von {mk} kg; die Dichte des Wassers beträgt {d} kg/m³. Beantworte die Fragen.")),
+      },
+      { // k3 strafor dubalı iskele
+        vars: { p: P5, L: pk(2.5, 3, 2.5, 3, 3.5), W: pk(0.8, 0.8, 1, 1, 0.8), H: pk(0.4, 0.4, 0.4, 0.5, 0.4), n: 2, V: "2 * L * W * H", ms: pk(90, 110, 120, 160, 130), mk: pk(75, 80, 70, 80, 75), d: 1000, Fm: "d * V * 10", Y: "d * V - ms", N: "floor(Y / mk)" },
+        figure: (v, f) => salFig(f, v, { tip: "duba", ad: ["iskele", "landing stage", "Steg"], sv: ["tatlı su", "fresh water", "Süßwasser"], dim: (v, f) => FC(f, "duba: ", "float: ", "Schwimmer: ") + "L = " + f.n(v.L, 1) + " m, W = " + f.n(v.W, 1) + " m, H = " + f.n(v.H, 1) + " m" }),
+        text: X((w) => w("Bir göl kıyısındaki yüzen iskele, her biri boyu {L} m, eni {W} m, yüksekliği {H} m olan iki strafor dubanın üzerine oturtulmuş bir platformdan oluşur. İskelenin (dubalarla birlikte) kütlesi {ms} kg'dır; duba tamamen suya batana kadar yüklenebilir. Bir kişinin kütlesi {mk} kg'dır; suyun özkütlesi {d} kg/m³'tür. Aşağıdaki soruları cevaplayınız.",
+          "A floating landing stage on a lake shore consists of a platform resting on two polystyrene floats, each {L} m long, {W} m wide and {H} m high. The stage (with the floats) has a mass of {ms} kg; it can be loaded until the floats are completely submerged. One person has a mass of {mk} kg; the density of the water is {d} kg/m³. Answer the questions.",
+          "Ein schwimmender Steg am Seeufer besteht aus einer Plattform auf zwei Styroporschwimmern, die je {L} m lang, {W} m breit und {H} m hoch sind. Der Steg (mit den Schwimmern) hat eine Masse von {ms} kg; er darf beladen werden, bis die Schwimmer vollständig eingetaucht sind. Eine Person hat eine Masse von {mk} kg; die Dichte des Wassers beträgt {d} kg/m³. Beantworte die Fragen.")),
+      },
+      { // k4 şişme platform, deniz suyu
+        vars: sv(LWH([3, 3, 4, 4, 5], [2, 2.5, 2, 2.5, 2], [0.3, 0.3, 0.3, 0.3, 0.3], [60, 75, 80, 100, 100], [70, 65, 80, 75, 70], 1025)),
+        figure: (v, f) => salFig(f, v, { tip: "sisme", ad: ["şişme platform", "inflatable platform", "Schlauchplattform"], sv: ["deniz suyu", "sea water", "Meerwasser"], dim: (v, f) => "L = " + f.n(v.L, 0) + " m, W = " + f.n(v.W, 1) + " m, H = " + f.n(v.H, 1) + " m" }),
+        text: X((w) => w("Bir plajda deniz üzerinde kullanılan şişme platform, boyu {L} m, eni {W} m, kalınlığı {H} m olan dikdörtgen prizma gibi kabul edilsin ve kütlesi {ms} kg olsun. Platform, üst yüzü su seviyesine gelene kadar yüklenebilir. Bir kişinin kütlesi {mk} kg'dır; deniz suyunun özkütlesi {d} kg/m³'tür. Aşağıdaki soruları cevaplayınız.",
+          "An inflatable platform used on the sea at a beach is treated as a rectangular block {L} m long, {W} m wide and {H} m thick, with a mass of {ms} kg. It can be loaded until its top surface reaches the water level. One person has a mass of {mk} kg; the density of sea water is {d} kg/m³. Answer the questions.",
+          "Eine am Strand auf dem Meer benutzte Schlauchplattform gilt als Quader, {L} m lang, {W} m breit und {H} m dick, mit einer Masse von {ms} kg. Sie darf beladen werden, bis ihre Oberseite die Wasserhöhe erreicht. Eine Person hat eine Masse von {mk} kg; die Dichte des Meerwassers beträgt {d} kg/m³. Beantworte die Fragen.")),
+      },
+      { // k5 çelik mavna
+        vars: sv(LWH([4, 4, 5, 5, 6], [2, 2.5, 2, 2.5, 2.5], [0.25, 0.25, 0.3, 0.3, 0.3], [500, 600, 750, 900, 1100], [80, 85, 80, 70, 80], 1000)),
+        figure: (v, f) => salFig(f, v, { tip: "mavna", ad: ["mavna", "barge", "Schute"], sv: ["nehir suyu", "river water", "Flusswasser"], dim: (v, f) => "L = " + f.n(v.L, 0) + " m, W = " + f.n(v.W, 1) + " m, H = " + f.n(v.H, 2) + " m" }),
+        text: X((w) => w("Bir nehirde yolcu taşıyan dikdörtgen prizma biçimli çelik bir mavnanın boyu {L} m, eni {W} m, yüksekliği {H} m ve kütlesi {ms} kg'dır. Mavna, güverte seviyesi su seviyesine gelene kadar yüklenebilir. Bir yolcunun kütlesi {mk} kg'dır; nehir suyunun özkütlesi {d} kg/m³'tür. Aşağıdaki soruları cevaplayınız.",
+          "A rectangular steel barge carrying passengers on a river is {L} m long, {W} m wide, {H} m high and has a mass of {ms} kg. It can be loaded until its deck reaches the water level. One passenger has a mass of {mk} kg; the density of the river water is {d} kg/m³. Answer the questions.",
+          "Eine quaderförmige Stahlschute, die auf einem Fluss Passagiere befördert, ist {L} m lang, {W} m breit, {H} m hoch und hat eine Masse von {ms} kg. Sie darf beladen werden, bis ihr Deck die Wasserhöhe erreicht. Ein Passagier hat eine Masse von {mk} kg; die Dichte des Flusswassers beträgt {d} kg/m³. Beantworte die Fragen.")),
+      },
+    ],
+  });
 })();
