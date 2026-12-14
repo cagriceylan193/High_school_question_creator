@@ -1251,4 +1251,5 @@ QB.curriculum({
   "yazili-elektrikalan-sifir-alan-noktasi": 11,  // FİZ.11.2.2 elektrik alanın matematiksel modeli, bileşke alanın sıfır olduğu nokta
   "yazili-elektrikalan-levha-yuklu-cisim-denge": 11,  // FİZ.11.2.2
   "yazili-manyetizma-indukleme-aki": 11,  // FİZ.11.2.11
+  "yazili-manyetizma-kayan-cubuk": 11,  // FİZ.11.2.11
 });

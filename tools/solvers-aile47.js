@@ -277,4 +277,26 @@ const IA = (s) => {
 };
 S["yazili-manyetizma-indukleme-aki"] = { parts: { 0: (s) => IA(s)[0], 1: (s) => IA(s)[1], 2: (s) => IA(s)[2] } };
 // << yazili-manyetizma-indukleme-aki
+
+// >> yazili-manyetizma-kayan-cubuk
+// ---- manyetizma: kayan çubuk. Çubuk küçük zaman adımlarıyla yürütülür; emk akı değişim hızından (Φ = B·L·x),
+// akım devre denkleminden, kuvvet F = B·I·L'den bulunur. Limit hız kurgularında hareket denklemi sönümlenene kadar çözülür.
+const KC_emk = (B, L, x, v, dt) => (B * L * (x + v * dt) - B * L * x) / dt;      // ΔΦ / Δt
+const KC_limit = (s, surucu, kutle) => {        // surucu: N (sabit itici kuvvet); kutle: kg (hareket eden toplam)
+  const B = s.B, L = s.L / 100; let v = 0, x = 0;
+  const tau = kutle * s.R / (B * B * L * L), dt = tau / 400;
+  for (let i = 0; i < 400 * 40; i++) { const e = KC_emk(B, L, x, v, 1e-6), I = e / s.R, a = (surucu - B * I * L) / kutle; v += a * dt; x += v * dt; }
+  const e = KC_emk(B, L, x, v, 1e-6), I = e / s.R;
+  return [I, e, v];
+};
+const KC = (s) => {
+  const k = s.kurgu, B = s.B, L = s.L / 100;
+  if (k === 1) { const e = KC_emk(B, L, 0, s.v, 1e-6), I = e / s.R; return [e, I, B * I * L * 1e3]; }
+  if (k === 2) return KC_limit(s, (s.m / 1000) * 10 * s.sn, s.m / 1000);
+  if (k === 3) { const I = s.Pl / s.U, Rl = s.U * s.U / s.Pl; let v = 0, lo = 0, hi = 100; for (let i = 0; i < 100; i++) { v = (lo + hi) / 2; const Ii = KC_emk(B, L, 0, v, 1e-6) / Rl; if (Ii > I) hi = v; else lo = v; } return [I, v, B * I * L * 1e3]; }
+  if (k === 4) { const e = KC_emk(B, L, 0, s.v, 1e-6), I = e / (s.R + s.r); return [e, I, I * s.R]; }
+  return KC_limit(s, (s.M / 1000) * 10, (s.M + s.mc) / 1000);
+};
+S["yazili-manyetizma-kayan-cubuk"] = { parts: { 0: (s) => KC(s)[0], 1: (s) => KC(s)[1], 2: (s) => KC(s)[2] } };
+// << yazili-manyetizma-kayan-cubuk
 module.exports = S;

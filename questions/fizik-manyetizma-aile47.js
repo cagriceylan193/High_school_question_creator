@@ -540,4 +540,172 @@
     });
   }
   // << yazili-manyetizma-indukleme-aki
+
+  // >> yazili-manyetizma-kayan-cubuk
+  // ---------- yazili-manyetizma-kayan-cubuk (11, zor) ----------
+  // Raylar üzerinde hareket eden iletken çubuk: (1) ε = B·L·v, (2) I = ε / R (ya da tersi), (3) F = B·I·L ile kuvvet dengesi / limit hız.
+  // Son madde enerji korunumu: dış etkenin gücü = devrede harcanan elektriksel güç.
+  {
+    const { FC, L3 } = QB.ORTAK;
+    const et = (f, x, y, s, o = {}) => f.text(x, y, s, Object.assign({ halo: true, size: 11 }, o));
+    const yakin = (x, y, x1, y1, x2, y2, p) => x >= Math.min(x1, x2) - p && x <= Math.max(x1, x2) + p && y >= Math.min(y1, y2) - p && y <= Math.max(y1, y2) + p;
+    const carpilar = (f, x1, x2, y1, y2, adim, engel) => {
+      let g = "";
+      for (let x = x1; x <= x2; x += adim) for (let y = y1; y <= y2; y += adim) if (!engel(x, y)) g += f.text(x, y, "×", { cls: "mut" });
+      return g;
+    };
+    // üstten görünüş: raylar, çubuk, v oku, × alanı; eleman(s, xe, y1, y2) sol uçtaki devre elemanını çizer
+    function rayFig(f, v, o) {
+      const W = 450, xe = o.xe, Lp = 3 * v.L, y1 = 46, y2 = y1 + Lp, xr = o.xr, xs = 360;
+      const s = f.svg(W, y2 + 56);
+      const engel = (x, y) => Math.abs(y - y1) < 9 || Math.abs(y - y2) < 9 || Math.abs(x - xr) < 10 || x < xe + 16 ||
+        (!o.vYok && yakin(x, y, xr + 4, (y1 + y2) / 2 - 30, xr + 76, (y1 + y2) / 2 + 10, 6)) || (o.bos && o.bos(x, y));
+      s.add(carpilar(f, xe + 30, xs - 14, y1 + 16, y2 - 14, 24, engel), et(f, xs - 4, y1 - 14, "B", { a: "start", cls: "b" }));
+      s.add(f.line(xe, y1, xs, y1), f.line(xe, y2, xs, y2), f.line(xr, y1 - 10, xr, y2 + 10, "ln thick"));
+      if (!o.vYok) s.add(f.arrow(xr + 12, (y1 + y2) / 2, xr + 58, (y1 + y2) / 2, "ln", 8), et(f, xr + 36, (y1 + y2) / 2 - 15, "v" + (o.vEt ? " = " + f.n(v.v) + " m/s" : "")));
+      if (!o.dimYok) s.add(f.dimV(xs + 16, y1, y2, "L = " + f.n(v.L) + " cm", false, true));
+      s.add(o.eleman(s, xe, y1, y2));
+      if (o.ek) s.add(o.ek(xr, y1, y2));
+      return s;
+    }
+    // k2: yandan görünüş, eğik raylar; alan rayların düzlemine dik
+    function egikFig(f, v) {
+      const a = (v.al * Math.PI) / 180, x0 = 40, y0 = 210, Lx = 280, H = Lx * Math.tan(a), ux = Math.cos(a), uy = -Math.sin(a), nx = -Math.sin(a), ny = -Math.cos(a);
+      const s = f.svg(360, 240);
+      s.add(f.poly([[x0, y0], [x0 + Lx, y0], [x0 + Lx, y0 - H]], "ghost"), f.line(x0, y0, x0 + Lx, y0 - H, "ln thick"));
+      for (const t of [0.18, 0.38, 0.8]) { const bx = x0 + Lx * t * 1 / 1, by = y0 - H * t; s.add(f.arrow(bx + nx * 4, by + ny * 4, bx + nx * 46, by + ny * 46, "thin", 7)); }
+      const bx = x0 + Lx * 0.8, by = y0 - H * 0.8;
+      s.add(et(f, bx + nx * 46 + 8, by + ny * 46 - 4, "B", { a: "start", cls: "b" }));
+      const t = 0.58, cx = x0 + Lx * t + nx * 7, cy = y0 - H * t + ny * 7;
+      s.add(f.circle(cx, cy, 6, "obj"), et(f, cx + nx * 34, cy + ny * 34, "m = " + f.n(v.m) + " g"));
+      s.add(f.path(`M${x0 + 36},${y0} A36,36 0 0 0 ${x0 + 36 * ux},${y0 + 36 * uy}`, "thin"), et(f, x0 + 44, y0 - 9, "α = " + f.n(v.al) + "°", { a: "start" }));
+      return s;
+    }
+
+    QB.add({
+      id: "yazili-manyetizma-kayan-cubuk", subject: "fizik", topic: "manyetizma", grade: 11, level: 3,
+      aile: "manyetizma-kayan-cubuk", type: "yazili", skills: ["hesap", "gerekce"], outcome: "FİZ.11.2.11",
+      parts: [
+        { kind: "number", points: 2, unit: "V", answer: "A1", decimals: 2,
+          text: L3("Çubukta oluşan indüksiyon emk'sı kaç V'tur?", "What is the induced emf in the rod, in V?", "Wie groß ist die im Stab induzierte Spannung, in V?"),
+          partial: [{ points: 1, text: L3("ε = B·L·v bağıntısını SI birimleriyle yazar.", "Writes ε = B·L·v in SI units.", "Schreibt U = B·L·v in SI-Einheiten.") }],
+          solution: L3("1. adım: ε = B·L·v = {B}·{=L/100:2}·{v} = {A1:2} V", "Step 1: ε = B·L·v = {B}·{=L/100:2}·{v} = {A1:2} V", "1. Schritt: U = B·L·v = {B}·{=L/100:2}·{v} = {A1:2} V") },
+        { kind: "number", points: 2, unit: "A", answer: "A2", decimals: 2,
+          text: L3("Devreden geçen akım kaç A'dir?", "What is the current in the circuit, in A?", "Wie groß ist der Strom im Stromkreis, in A?"),
+          partial: [{ points: 1, text: L3("I = ε / R bağıntısını yazar.", "Writes I = ε / R.", "Schreibt I = U / R.") }],
+          solution: L3("2. adım: I = ε / R = {A1:2} / {R} = {A2:2} A", "Step 2: I = ε / R = {A1:2} / {R} = {A2:2} A", "2. Schritt: I = U / R = {A1:2} / {R} = {A2:2} A") },
+        { kind: "number", points: 2, unit: "mN", answer: "A3", decimals: 0,
+          text: L3("Çubuğu sabit süratle hareket ettirmek için uygulanması gereken dış kuvvet kaç mN'dir?", "What external force must be applied to keep the rod moving at constant speed, in mN?", "Welche äußere Kraft ist nötig, damit sich der Stab mit konstanter Geschwindigkeit bewegt, in mN?"),
+          partial: [{ points: 1, text: L3("Çubuğa etki eden manyetik kuvveti F = B·I·L ile bulur.", "Finds the magnetic force on the rod with F = B·I·L.", "Bestimmt die magnetische Kraft auf den Stab mit F = B·I·L.") }],
+          solution: L3("3. adım: hız sabit → dış kuvvet manyetik kuvvete eşit: F = B·I·L = {B}·{A2:2}·{=L/100:2} = {A3:0} mN", "Step 3: constant speed → the external force equals the magnetic force: F = B·I·L = {B}·{A2:2}·{=L/100:2} = {A3:0} mN", "3. Schritt: konstante Geschwindigkeit → äußere Kraft = magnetische Kraft: F = B·I·L = {B}·{A2:2}·{=L/100:2} = {A3:0} mN") },
+        { kind: "text", points: 4,
+          text: L3("Bir arkadaşınız “Çubuk sabit süratle hareket ettiğine göre ona etki eden net kuvvet sıfırdır; o hâlde devrede harcanan elektrik enerjisi hiçbir şeyin işinden gelmez.” diyor. Bu görüşü bulduğunuz değerlerle güç hesabı yaparak değerlendiriniz.",
+            "A classmate says: “Since the rod moves at constant speed, the net force on it is zero; so the electrical energy used in the circuit does not come from any work.” Evaluate this view with a power calculation using your values.",
+            "Ein Mitschüler sagt: „Da sich der Stab mit konstanter Geschwindigkeit bewegt, ist die Gesamtkraft null; die im Stromkreis umgesetzte elektrische Energie stammt also aus keiner Arbeit.“ Beurteile diese Aussage mit einer Leistungsrechnung aus deinen Werten."),
+          model: L3("Katılmam. Net kuvvetin sıfır olması çubuğun kinetik enerjisinin değişmediğini gösterir, hiçbir kuvvetin iş yapmadığını değil. Çubuğu hareket ettiren dış etken, manyetik kuvvete eşit büyüklükte bir kuvvetle hareket yönünde iş yapar; manyetik kuvvet ise eşit büyüklükte negatif iş yapar. Dış etkenin gücü F·v = ε·I = {=P:2} W'tır ve bu güç devrede ısıya (ya da ışığa) dönüşen elektriksel güce eşittir. Enerji, dış etkenden elektrik enerjisine aktarılmaktadır.",
+            "I disagree. A zero net force only means that the rod's kinetic energy does not change, not that no force does work. The external agent moving the rod does positive work with a force equal in size to the magnetic force, while the magnetic force does an equal amount of negative work. The power of the external agent is F·v = ε·I = {=P:2} W, and it equals the electrical power turned into heat (or light) in the circuit. Energy is transferred from the external agent to electrical energy.",
+            "Ich stimme nicht zu. Eine Gesamtkraft null bedeutet nur, dass sich die kinetische Energie des Stabs nicht ändert, nicht dass keine Kraft Arbeit verrichtet. Die äußere Ursache verrichtet mit einer Kraft vom Betrag der magnetischen Kraft positive Arbeit, die magnetische Kraft verrichtet gleich viel negative Arbeit. Die Leistung der äußeren Ursache ist F·v = U·I = {=P:2} W und gleich der im Stromkreis in Wärme (oder Licht) umgewandelten elektrischen Leistung. Energie wird von der äußeren Ursache in elektrische Energie umgewandelt."),
+          rubric: [
+            { points: 1, text: L3("Net kuvvetin sıfır olmasının yalnız kinetik enerjinin sabit kaldığını gösterdiğini söyler.", "States that zero net force only means the kinetic energy stays constant.", "Sagt, dass Gesamtkraft null nur konstante kinetische Energie bedeutet.") },
+            { points: 2, text: L3("Dış etkenin gücünü ve elektriksel gücü kendi sayılarıyla hesaplayıp eşit olduğunu gösterir.", "Calculates the power of the external agent and the electrical power with own numbers and shows they are equal.", "Berechnet die Leistung der äußeren Ursache und die elektrische Leistung mit eigenen Zahlen und zeigt ihre Gleichheit.") },
+            { points: 1, text: L3("Enerjinin dış etkenden elektrik enerjisine aktarıldığını belirtir.", "States that energy is transferred from the external agent to electrical energy.", "Gibt an, dass Energie von der äußeren Ursache in elektrische Energie übergeht.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 yatay raylar + direnç, çubuk sabit süratle çekiliyor
+          vars: { B: { values: [0.2, 0.4, 0.5] }, L: { values: [20, 40, 50] }, v: { values: [2, 4, 5] }, R: { values: [0.5, 1, 2] },
+            A1: "B * L / 100 * v", A2: "B * L / 100 * v / R", A3: "1000 * B * (B * L / 100 * v / R) * L / 100", P: "(B * L / 100 * v)^2 / R" },
+          where: ["A3 >= 10", "A3 <= 500"],
+          figure: (v, f) => rayFig(f, v, { xe: 100, xr: 250, vEt: true,
+            eleman: (s, xe, y1, y2) => f.resistor(xe, y1, xe, y2, "") + et(f, xe - 14, (y1 + y2) / 2, "R = " + f.n(v.R) + " Ω", { a: "end" }) }),
+          text: L3("Aralarındaki uzaklık L = {L} cm olan yatay, sürtünmesiz iki metal ray, bir ucundan R = {R} Ω'luk bir dirençle birleştirilmiştir. Raylar, büyüklüğü B = {B} T olan düşey düzgün manyetik alandadır. Raylar üzerindeki iletken çubuk, raylara dik kalarak v = {v} m/s sabit süratle çekiliyor (çubuğun ve rayların direnci önemsizdir). Buna göre aşağıdaki soruları cevaplayınız.",
+            "Two horizontal frictionless metal rails L = {L} cm apart are joined at one end by a resistor R = {R} Ω. The rails are in a vertical uniform magnetic field of magnitude B = {B} T. A conducting rod on the rails is pulled perpendicular to them at a constant speed v = {v} m/s (the resistance of the rod and rails is negligible). Answer the following questions.",
+            "Zwei waagerechte reibungsfreie Metallschienen im Abstand L = {L} cm sind an einem Ende über einen Widerstand R = {R} Ω verbunden. Die Schienen befinden sich in einem senkrechten homogenen Magnetfeld B = {B} T. Ein leitender Stab auf den Schienen wird senkrecht zu ihnen mit der konstanten Geschwindigkeit v = {v} m/s gezogen (Stab- und Schienenwiderstand vernachlässigbar). Beantworte die folgenden Fragen."),
+        },
+        { // k2 ters: eğik raylarda kayan çubuğun limit hızı
+          vars: { m: { values: [10, 20, 40] }, T: { values: [1, 2] }, B: { values: [0.5, 1] }, L: { values: [20, 40] }, R: { values: [0.1, 0.2, 0.5] },
+            al: "pick(T, 30, 37)", sn: "pick(T, 0.5, 0.6)",
+            A1: "m / 1000 * 10 * pick(T, 0.5, 0.6) / (B * L / 100)", A2: "m / 1000 * 10 * pick(T, 0.5, 0.6) / (B * L / 100) * R", A3: "m / 1000 * 10 * pick(T, 0.5, 0.6) / (B * L / 100) * R / (B * L / 100)",
+            P: "m / 1000 * 10 * pick(T, 0.5, 0.6) * (m / 1000 * 10 * pick(T, 0.5, 0.6) / (B * L / 100) * R / (B * L / 100))" },
+          where: ["A3 >= 0.5", "A3 <= 8"],
+          figure: (v, f) => egikFig(f, v),
+          text: L3("Eğim açısı α = {al}° olan, aralarındaki uzaklık L = {L} cm olan iki sürtünmesiz metal ray üst uçlarından R = {R} Ω'luk bir dirençle birleştirilmiştir. Rayların düzlemine dik, büyüklüğü B = {B} T olan düzgün bir manyetik alan vardır. Kütlesi m = {m} g olan iletken bir çubuk, raylara dik kalarak serbest bırakılıyor; bir süre sonra sabit süratle (limit süratle) kaymaya başlıyor. Buna göre aşağıdaki soruları cevaplayınız (g = 10 m/s², sin {al}° = {sn}; çubuğun ve rayların direnci önemsizdir).",
+            "Two frictionless metal rails inclined at α = {al}° and L = {L} cm apart are joined at their upper ends by a resistor R = {R} Ω. A uniform magnetic field of magnitude B = {B} T is perpendicular to the plane of the rails. A conducting rod of mass m = {m} g is released perpendicular to the rails; after a while it slides at a constant (terminal) speed. Answer the following questions (g = 10 m/s², sin {al}° = {sn}; the resistance of the rod and rails is negligible).",
+            "Zwei reibungsfreie, um α = {al}° geneigte Metallschienen im Abstand L = {L} cm sind oben über einen Widerstand R = {R} Ω verbunden. Senkrecht zur Schienenebene herrscht ein homogenes Magnetfeld B = {B} T. Ein leitender Stab der Masse m = {m} g wird senkrecht zu den Schienen losgelassen; nach einiger Zeit gleitet er mit konstanter Geschwindigkeit (Grenzgeschwindigkeit). Beantworte die folgenden Fragen (g = 10 m/s², sin {al}° = {sn}; Stab- und Schienenwiderstand vernachlässigbar)."),
+          parts: [
+            { unit: "A", text: L3("Çubuk limit süratle kayarken devreden geçen akım kaç A'dir?", "What is the current in the circuit while the rod slides at terminal speed, in A?", "Wie groß ist der Strom, während der Stab mit Grenzgeschwindigkeit gleitet, in A?"),
+              partial: [{ points: 1, text: L3("Limit süratte m·g·sin α = B·I·L yazar.", "Writes m·g·sin α = B·I·L at terminal speed.", "Schreibt bei Grenzgeschwindigkeit m·g·sin α = B·I·L.") }],
+              solution: L3("1. adım: sürat sabit → ağırlığın eğim bileşeni manyetik kuvveti dengeler: m·g·sin α = B·I·L → I = {=m/1000:3}·10·{sn} / ({B}·{=L/100:2}) = {A1:2} A", "Step 1: constant speed → the component of the weight along the incline balances the magnetic force: m·g·sin α = B·I·L → I = {=m/1000:3}·10·{sn} / ({B}·{=L/100:2}) = {A1:2} A", "1. Schritt: konstante Geschwindigkeit → die Hangabtriebskraft hält der magnetischen Kraft das Gleichgewicht: m·g·sin α = B·I·L → I = {=m/1000:3}·10·{sn} / ({B}·{=L/100:2}) = {A1:2} A") },
+            { unit: "V", text: L3("Bu durumda çubukta oluşan indüksiyon emk'sı kaç V'tur?", "What is the induced emf in the rod in this state, in V?", "Wie groß ist die induzierte Spannung im Stab in diesem Zustand, in V?"),
+              partial: [{ points: 1, text: L3("ε = I·R bağıntısını kullanır.", "Uses ε = I·R.", "Verwendet U = I·R.") }],
+              solution: L3("2. adım: ε = I·R = {A1:2}·{R} = {A2:2} V", "Step 2: ε = I·R = {A1:2}·{R} = {A2:2} V", "2. Schritt: U = I·R = {A1:2}·{R} = {A2:2} V") },
+            { unit: "m/s", decimals: 2, text: L3("Çubuğun limit sürati kaç m/s'dir?", "What is the terminal speed of the rod, in m/s?", "Wie groß ist die Grenzgeschwindigkeit des Stabs, in m/s?"),
+              partial: [{ points: 1, text: L3("ε = B·L·v bağıntısını v için düzenler.", "Rearranges ε = B·L·v for v.", "Stellt U = B·L·v nach v um.") }],
+              solution: L3("3. adım: v = ε / (B·L) = {A2:2} / ({B}·{=L/100:2}) = {A3:2} m/s", "Step 3: v = ε / (B·L) = {A2:2} / ({B}·{=L/100:2}) = {A3:2} m/s", "3. Schritt: v = U / (B·L) = {A2:2} / ({B}·{=L/100:2}) = {A3:2} m/s") },
+            {}],
+        },
+        { // k3 ters: lambanın normal yanması için gereken sürat
+          vars: { U: { values: [1.5, 2.5] }, Pl: { values: [0.3, 0.75, 1.25] }, B: { values: [0.8, 1] }, L: { values: [30, 50] },
+            A1: "Pl / U", A2: "U / (B * L / 100)", A3: "1000 * B * Pl / U * L / 100", P: "Pl", v: "U / (B * L / 100)" },
+          where: ["A2 <= 8"],
+          figure: (v, f) => rayFig(f, v, { xe: 120, xr: 260, vEt: false,
+            eleman: (s, xe, y1, y2) => { const m = (y1 + y2) / 2; return f.line(xe, y1, xe, m - 12) + f.line(xe, m + 12, xe, y2) + f.ampul(xe, m, 12) + et(f, xe - 20, m - 8, f.n(v.U) + " V", { a: "end" }) + et(f, xe - 20, m + 8, f.n(v.Pl) + " W", { a: "end" }); } }),
+          text: L3("Aralarındaki uzaklık L = {L} cm olan yatay iki metal ray, bir ucundan üzerinde “{U} V – {Pl} W” yazan küçük bir lambayla birleştirilmiştir. Raylar, büyüklüğü B = {B} T olan düşey düzgün manyetik alandadır. Raylar üzerindeki iletken çubuk sabit süratle çekilerek lambanın normal parlaklıkta yanması sağlanmak isteniyor (çubuğun ve rayların direnci ile sürtünme önemsizdir). Buna göre aşağıdaki soruları cevaplayınız.",
+            "Two horizontal metal rails L = {L} cm apart are joined at one end by a small lamp marked “{U} V – {Pl} W”. The rails are in a vertical uniform magnetic field of magnitude B = {B} T. A conducting rod on the rails is to be pulled at constant speed so that the lamp shines at its normal brightness (the resistance of the rod and rails and friction are negligible). Answer the following questions.",
+            "Zwei waagerechte Metallschienen im Abstand L = {L} cm sind an einem Ende über ein kleines Lämpchen mit der Aufschrift „{U} V – {Pl} W“ verbunden. Die Schienen befinden sich in einem senkrechten homogenen Magnetfeld B = {B} T. Ein leitender Stab auf den Schienen soll mit konstanter Geschwindigkeit gezogen werden, sodass das Lämpchen normal leuchtet (Stab- und Schienenwiderstand sowie Reibung vernachlässigbar). Beantworte die folgenden Fragen."),
+          parts: [
+            { unit: "A", text: L3("Lamba normal yanarken devreden geçen akım kaç A'dir?", "What is the current in the circuit when the lamp shines normally, in A?", "Wie groß ist der Strom, wenn das Lämpchen normal leuchtet, in A?"),
+              partial: [{ points: 1, text: L3("P = U·I bağıntısını kullanır.", "Uses P = U·I.", "Verwendet P = U·I.") }],
+              solution: L3("1. adım: I = P / U = {Pl} / {U} = {A1:2} A", "Step 1: I = P / U = {Pl} / {U} = {A1:2} A", "1. Schritt: I = P / U = {Pl} / {U} = {A1:2} A") },
+            { unit: "m/s", decimals: 2, text: L3("Çubuk kaç m/s süratle çekilmelidir?", "At what speed must the rod be pulled, in m/s?", "Mit welcher Geschwindigkeit muss der Stab gezogen werden, in m/s?"),
+              partial: [{ points: 1, text: L3("Lambanın gerilimini indüksiyon emk'sına eşitler.", "Sets the lamp voltage equal to the induced emf.", "Setzt die Lampenspannung gleich der induzierten Spannung.") }],
+              solution: L3("2. adım: ε = U olmalı: B·L·v = {U} → v = {U} / ({B}·{=L/100:2}) = {A2:2} m/s", "Step 2: ε must equal U: B·L·v = {U} → v = {U} / ({B}·{=L/100:2}) = {A2:2} m/s", "2. Schritt: U_ind muss gleich U sein: B·L·v = {U} → v = {U} / ({B}·{=L/100:2}) = {A2:2} m/s") },
+            { solution: L3("3. adım: F = B·I·L = {B}·{A1:2}·{=L/100:2} = {A3:0} mN", "Step 3: F = B·I·L = {B}·{A1:2}·{=L/100:2} = {A3:0} mN", "3. Schritt: F = B·I·L = {B}·{A1:2}·{=L/100:2} = {A3:0} mN") },
+            {}],
+        },
+        { // k4 çubuğun kendi direnci var, direncin uçlarına voltmetre bağlı
+          vars: { B: { values: [0.5, 0.8] }, L: { values: [40, 50] }, v: { values: [3, 4, 6] }, r: { values: [0.5, 1] }, R: { values: [2, 4, 5] },
+            A1: "B * L / 100 * v", A2: "B * L / 100 * v / (R + r)", A3: "B * L / 100 * v / (R + r) * R", P: "(B * L / 100 * v)^2 / (R + r)" },
+          figure: (v, f) => rayFig(f, v, { xe: 130, xr: 270, vEt: true,
+            eleman: (s, xe, y1, y2) => { const m = (y1 + y2) / 2, xv = 62; return f.resistor(xe, y1, xe, y2, "") + et(f, xe + 12, m, "R", { a: "start" }) +
+              f.polyline([[xe, y1], [xv, y1], [xv, m - 12]]) + f.polyline([[xv, m + 12], [xv, y2], [xe, y2]]) + f.voltmetre(xv, m) + f.dot(xe, y1, 2.5) + f.dot(xe, y2, 2.5) +
+              et(f, (xe + 400) / 2, y2 + 30, "R = " + f.n(v.R) + " Ω,  r = " + f.n(v.r) + " Ω"); },
+            ek: (xr, y1, y2) => et(f, xr, y1 - 18, "r") }),
+          text: L3("Aralarındaki uzaklık L = {L} cm olan yatay iki metal ray bir ucundan R = {R} Ω'luk bir dirençle birleştirilmiş, direncin uçlarına ideal bir voltmetre bağlanmıştır. Raylar, büyüklüğü B = {B} T olan düşey düzgün manyetik alandadır. Direnci r = {r} Ω olan iletken çubuk raylar üzerinde v = {v} m/s sabit süratle çekiliyor (rayların direnci önemsizdir). Buna göre aşağıdaki soruları cevaplayınız.",
+            "Two horizontal metal rails L = {L} cm apart are joined at one end by a resistor R = {R} Ω, across which an ideal voltmeter is connected. The rails are in a vertical uniform magnetic field of magnitude B = {B} T. A conducting rod of resistance r = {r} Ω is pulled along the rails at a constant speed v = {v} m/s (the resistance of the rails is negligible). Answer the following questions.",
+            "Zwei waagerechte Metallschienen im Abstand L = {L} cm sind an einem Ende über einen Widerstand R = {R} Ω verbunden; an den Widerstand ist ein idealer Spannungsmesser angeschlossen. Die Schienen befinden sich in einem senkrechten homogenen Magnetfeld B = {B} T. Ein leitender Stab mit dem Widerstand r = {r} Ω wird mit der konstanten Geschwindigkeit v = {v} m/s über die Schienen gezogen (Schienenwiderstand vernachlässigbar). Beantworte die folgenden Fragen."),
+          parts: [{},
+            { partial: [{ points: 1, text: L3("Çubuğun direncini devreye seri olarak katar.", "Includes the rod's resistance in series.", "Berücksichtigt den Stabwiderstand in Reihe.") }],
+              solution: L3("2. adım: çubuk iç direnci r olan bir üreteç gibidir: I = ε / (R + r) = {A1:2} / ({R} + {r}) = {A2:2} A", "Step 2: the rod acts like a source with internal resistance r: I = ε / (R + r) = {A1:2} / ({R} + {r}) = {A2:2} A", "2. Schritt: Der Stab wirkt wie eine Quelle mit Innenwiderstand r: I = U / (R + r) = {A1:2} / ({R} + {r}) = {A2:2} A") },
+            { unit: "V", decimals: 2, text: L3("Voltmetre kaç V gösterir?", "What does the voltmeter read, in V?", "Was zeigt der Spannungsmesser an, in V?"),
+              partial: [{ points: 1, text: L3("Voltmetrenin yalnız R'nin uçlarındaki gerilimi ölçtüğünü kullanır.", "Uses that the voltmeter measures only the voltage across R.", "Nutzt, dass der Spannungsmesser nur die Spannung an R misst.") }],
+              solution: L3("3. adım: U = I·R = {A2:2}·{R} = {A3:2} V (ε'dan I·r = {=A2*r:2} V kadar küçük)", "Step 3: U = I·R = {A2:2}·{R} = {A3:2} V (smaller than ε by I·r = {=A2*r:2} V)", "3. Schritt: U = I·R = {A2:2}·{R} = {A3:2} V (um I·r = {=A2*r:2} V kleiner als die induzierte Spannung)") },
+            {}],
+        },
+        { // k5 ters: makaradan sarkan ağırlığın çektiği çubuğun limit sürati
+          vars: { M: { values: [10, 20, 50] }, mc: { values: [20, 30] }, B: { values: [0.5, 1] }, L: { values: [20, 50] }, R: { values: [0.2, 0.5, 1] },
+            A1: "M / 1000 * 10 / (B * L / 100)", A2: "M / 1000 * 10 / (B * L / 100) * R", A3: "M / 1000 * 10 / (B * L / 100) * R / (B * L / 100)", P: "M / 1000 * 10 * (M / 1000 * 10 / (B * L / 100) * R / (B * L / 100))" },
+          where: ["A3 >= 0.5", "A3 <= 8"],
+          figure: (v, f) => rayFig(f, v, { xe: 100, xr: 230, vYok: true, dimYok: true, bos: (x, y) => x > 230 && Math.abs(y - (46 + 1.5 * v.L)) < 10,
+            eleman: (s, xe, y1, y2) => f.resistor(xe, y1, xe, y2, "") + et(f, xe - 14, (y1 + y2) / 2, "R = " + f.n(v.R) + " Ω", { a: "end" }),
+            ek: (xr, y1, y2) => { const m = (y1 + y2) / 2, xp = 404; return f.line(xr, m, xp, m, "thin") + f.circle(xp, m, 8, "obj") + f.dot(xp, m, 2) + f.rect(xp - 10, y2 + 18, 20, 16, "obj") + f.line(xp + 8, m, xp + 8, y2 + 18, "thin") + et(f, xp - 14, y2 + 26, "M", { a: "end" }); } }),
+          text: L3("Aralarındaki uzaklık L = {L} cm olan yatay, sürtünmesiz iki metal ray bir ucundan R = {R} Ω'luk bir dirençle birleştirilmiştir ve B = {B} T büyüklüğündeki düşey düzgün manyetik alandadır. Kütlesi {mc} g olan iletken çubuğun ortasına bağlı hafif bir ip, masanın kenarındaki sürtünmesiz makaradan geçirilmiş ve ucuna kütlesi M = {M} g olan bir cisim asılmıştır. Sistem serbest bırakılıyor; bir süre sonra çubuk sabit süratle (limit süratle) hareket ediyor. Buna göre aşağıdaki soruları cevaplayınız (g = 10 m/s²; çubuğun ve rayların direnci önemsizdir).",
+            "Two horizontal frictionless metal rails L = {L} cm apart are joined at one end by a resistor R = {R} Ω and lie in a vertical uniform magnetic field of magnitude B = {B} T. A light string tied to the middle of a conducting rod of mass {mc} g passes over a frictionless pulley at the edge of the table, and a body of mass M = {M} g hangs from its end. The system is released; after a while the rod moves at a constant (terminal) speed. Answer the following questions (g = 10 m/s²; the resistance of the rod and rails is negligible).",
+            "Zwei waagerechte reibungsfreie Metallschienen im Abstand L = {L} cm sind an einem Ende über einen Widerstand R = {R} Ω verbunden und liegen in einem senkrechten homogenen Magnetfeld B = {B} T. Ein leichter Faden ist an der Mitte eines leitenden Stabs der Masse {mc} g befestigt, läuft über eine reibungsfreie Rolle an der Tischkante und trägt am Ende einen Körper der Masse M = {M} g. Das System wird losgelassen; nach einiger Zeit bewegt sich der Stab mit konstanter Geschwindigkeit (Grenzgeschwindigkeit). Beantworte die folgenden Fragen (g = 10 m/s²; Stab- und Schienenwiderstand vernachlässigbar)."),
+          parts: [
+            { unit: "A", text: L3("Çubuk limit süratle hareket ederken devreden geçen akım kaç A'dir?", "What is the current in the circuit while the rod moves at terminal speed, in A?", "Wie groß ist der Strom, während sich der Stab mit Grenzgeschwindigkeit bewegt, in A?"),
+              partial: [{ points: 1, text: L3("Sabit süratte ipteki gerilmenin M·g olduğunu ve B·I·L'ye eşit olduğunu yazar.", "Writes that at constant speed the string tension is M·g and equals B·I·L.", "Schreibt, dass die Fadenkraft bei konstanter Geschwindigkeit M·g ist und gleich B·I·L.") }],
+              solution: L3("1. adım: sürat sabit → asılı cisim için T = M·g, çubuk için T = B·I·L. I = M·g / (B·L) = {=M/1000:3}·10 / ({B}·{=L/100:2}) = {A1:2} A (çubuğun kütlesi limit süratte rol oynamaz)", "Step 1: constant speed → for the hanging body T = M·g, for the rod T = B·I·L. I = M·g / (B·L) = {=M/1000:3}·10 / ({B}·{=L/100:2}) = {A1:2} A (the rod's mass plays no role at terminal speed)", "1. Schritt: konstante Geschwindigkeit → für den hängenden Körper T = M·g, für den Stab T = B·I·L. I = M·g / (B·L) = {=M/1000:3}·10 / ({B}·{=L/100:2}) = {A1:2} A (die Stabmasse spielt bei Grenzgeschwindigkeit keine Rolle)") },
+            { unit: "V", text: L3("Bu durumda çubukta oluşan indüksiyon emk'sı kaç V'tur?", "What is the induced emf in the rod in this state, in V?", "Wie groß ist die induzierte Spannung im Stab in diesem Zustand, in V?"),
+              partial: [{ points: 1, text: L3("ε = I·R bağıntısını kullanır.", "Uses ε = I·R.", "Verwendet U = I·R.") }],
+              solution: L3("2. adım: ε = I·R = {A1:2}·{R} = {A2:2} V", "Step 2: ε = I·R = {A1:2}·{R} = {A2:2} V", "2. Schritt: U = I·R = {A1:2}·{R} = {A2:2} V") },
+            { unit: "m/s", decimals: 2, text: L3("Çubuğun limit sürati kaç m/s'dir?", "What is the terminal speed of the rod, in m/s?", "Wie groß ist die Grenzgeschwindigkeit des Stabs, in m/s?"),
+              partial: [{ points: 1, text: L3("ε = B·L·v bağıntısını v için düzenler.", "Rearranges ε = B·L·v for v.", "Stellt U = B·L·v nach v um.") }],
+              solution: L3("3. adım: v = ε / (B·L) = {A2:2} / ({B}·{=L/100:2}) = {A3:2} m/s", "Step 3: v = ε / (B·L) = {A2:2} / ({B}·{=L/100:2}) = {A3:2} m/s", "3. Schritt: v = U / (B·L) = {A2:2} / ({B}·{=L/100:2}) = {A3:2} m/s") },
+            {}],
+        },
+      ],
+    });
+  }
+  // << yazili-manyetizma-kayan-cubuk
 })();
