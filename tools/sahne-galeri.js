@@ -151,6 +151,8 @@ const ORNEK = [
   ["olcuSilindiri", "Madde", 220, 230, `f.olcuSilindiri(60, 200, 56, 170, { max: 100, kat: [{ v: 40, cls: "liq", et: "su" }, { v: 30, cls: "liq2", et: "yağ" }], cisim: { v: 10, kind: "kure" }, okuma: [{ v: 80, et: "80" }] })`],
   ["terazi", "Madde", 220, 90, `f.vessel(60, 10, 70, 40, 25) + f.terazi(60, 50, 70, "250 g")`],
   ["esitKolluTerazi", "Kaldırma", 300, 170, `f.esitKolluTerazi(150, 80, 200, { egim: 8 }) + f.rect(25, 24, 50, 50, "obj", 2) + f.rect(240, 44, 20, 14, "obj", 1)`],
+  ["asiliNesne", "Mekanik", 380, 110, `["lamba", "fener", "avize", "gomlek", "salincak"].map((k, i) => f.line(30 + i * 70, 10, 30 + i * 70, 40) + f.asiliNesne(30 + i * 70, 40, k)).join("") + f.asiliNesne(340, 20, "tablo", { w: 60, h: 40 })`],
+  ["ustGorunus", "Mekanik", 300, 60, `f.ustGorunus(90, 30, "gemi", { et: "gemi" }) + f.ustGorunus(190, 30, "kizak", { et: "kızak" }) + f.ustGorunus(250, 26, "dron", { et: "dron" })`],
   ["kapSivi", "Kaldırma", 340, 150, `f.kapSivi(10, 20, 100, 120, 80, { kind: "beher" }) + f.kapSivi(120, 20, 100, 120, 60, { kind: "akvaryum", cls: "liq2", cls2: "liq", lh2: 30 }) + f.kapSivi(230, 20, 100, 120, 90, { kind: "kova" })`],
   ["cisimSekli", "Kaldırma", 340, 60, `["blok", "kure", "tahta", "buz", "tas", "silindir", "mantar"].map((k, i) => f.cisimSekli(25 + i * 48, 30, 36, 36, k)).join("")`],
   ["dinamometre", "Kaldırma", 100, 110, `f.dinamometre(50, 10, "12 N")`],

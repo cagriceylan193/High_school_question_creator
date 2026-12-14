@@ -46,7 +46,7 @@
       { // k1 iki römorkör bir gemiyi çekiyor
         vars: uclu(K1), answer: ACI, distractors: celd(K1),
         figure: (v, f) => aciFig(f, { ox: 90, oy: 110, d1: 40, d2: -35, A: v.A, B: v.B, et1: "F₁ = " + f.n(v.A) + " kN", et2: "F₂ = " + f.n(v.B) + " kN",
-          cisim: (s) => s.add(f.poly([[20, 98], [78, 98], [92, 110], [78, 122], [20, 122]], "obj"), f.text(48, 114, FC(f, "gemi", "ship", "Schiff"), { size: 11 })),
+          cisim: (s) => s.add(f.ustGorunus(92, 110, "gemi", { et: FC(f, "gemi", "ship", "Schiff") })),
           et: [FC(f, "bileşke: ", "resultant: ", "Resultierende: ") + f.n(v.R) + " kN"], ex: 240, ey: 40 }),
         text: X((w) => w("Limandan çıkan bir gemi, iki römorkör tarafından halatlarla çekiliyor. Halatlardaki kuvvetler F₁ = {A} kN ve F₂ = {B} kN, gemiye etki eden bu iki kuvvetin bileşkesi {R} kN'dur. Halatlar arasındaki θ açısı kaç derecedir? (cos 53° = 0,6; cos 37° = 0,8)",
           "A ship leaving the harbour is pulled by two tugboats with ropes. The forces in the ropes are F₁ = {A} kN and F₂ = {B} kN, and the resultant of these two forces on the ship is {R} kN. What is the angle θ between the ropes, in degrees? (cos 53° = 0.6; cos 37° = 0.8)",
@@ -56,7 +56,7 @@
       { // k2 iki çocuk kızağı iplerle çekiyor
         vars: uclu(K2), answer: ACI, distractors: celd(K2),
         figure: (v, f) => aciFig(f, { ox: 110, oy: 120, d1: 50, d2: -25, A: v.A, B: v.B, Lmax: 110, et1: "F₁ = " + f.n(v.A) + " N", et2: "F₂ = " + f.n(v.B) + " N",
-          cisim: (s) => s.add(f.rect(40, 108, 64, 24, "obj", 4), f.line(36, 136, 108, 136, "ln thick"), f.text(72, 124, FC(f, "kızak", "sled", "Schlitten"), { size: 11 })),
+          cisim: (s) => s.add(f.ustGorunus(104, 120, "kizak", { et: FC(f, "kızak", "sled", "Schlitten") })),
           et: [FC(f, "bileşke: ", "resultant: ", "Resultierende: ") + f.n(v.R) + " N"], ex: 240, ey: 40 }),
         text: X((w) => w("Karla kaplı bir bahçede iki çocuk bir kızağı iplerle çekiyor. Çocukların uyguladığı kuvvetler F₁ = {A} N ve F₂ = {B} N'dur ve bu iki kuvvetin bileşkesi {R} N'dur. Yukarıdan bakıldığında iki ip arasındaki θ açısı kaç derecedir? (İpler yere paralel kabul edilecek; cos 53° = 0,6; cos 37° = 0,8)",
           "In a snow-covered garden, two children pull a sled with ropes. The forces applied by the children are F₁ = {A} N and F₂ = {B} N, and the resultant of these two forces is {R} N. Seen from above, what is the angle θ between the two ropes, in degrees? (Assume the ropes are parallel to the ground; cos 53° = 0.6; cos 37° = 0.8)",
@@ -67,7 +67,7 @@
         vars: uclu(K3), answer: ACI, distractors: celd(K3),
         figure: (v, f) => aciFig(f, { ox: 150, oy: 150, d1: 125, d2: 50, A: v.A, B: v.B, Lmax: 110, et1: "T₁ = " + f.n(v.A) + " N", et2: "T₂ = " + f.n(v.B) + " N", e1: [-84, 12], e2: [12, 12],
           zemin: (s) => s.add(f.line(40, 20, 300, 20, "ln thick"), f.line(150, 150, 150 + 130 / Math.tan(125 * RAD), 20, "dash"), f.line(150, 150, 150 + 130 / Math.tan(50 * RAD), 20, "dash")),
-          cisim: (s) => s.add(f.poly([[132, 150], [168, 150], [178, 172], [122, 172]], "obj"), f.arrow(150, 172, 150, 196, "acc"), f.text(158, 192, "G", { a: "start", cls: "b" })),
+          cisim: (s) => s.add(f.asiliNesne(150, 150, "avize"), f.arrow(150, 172, 150, 196, "acc"), f.text(158, 192, "G", { a: "start", cls: "b" })),
           et: ["G = " + f.n(v.R) + " N"], ex: 280, ey: 120 }),
         text: X((w) => w("Ağırlığı G = {R} N olan bir avize, tavana tutturulmuş iki telle asılı olarak dengededir. Tellerdeki gerilme kuvvetleri T₁ = {A} N ve T₂ = {B} N'dur. İki tel arasındaki θ açısı kaç derecedir? (cos 53° = 0,6; cos 37° = 0,8)",
           "A chandelier of weight G = {R} N hangs in equilibrium from two wires attached to the ceiling. The tension forces in the wires are T₁ = {A} N and T₂ = {B} N. What is the angle θ between the two wires, in degrees? (cos 53° = 0.6; cos 37° = 0.8)",
@@ -79,7 +79,7 @@
       { // k4 rüzgârda dron: havaya göre hız + rüzgâr hızı = yere göre hız
         vars: uclu(K4), answer: ACI, distractors: celd(K4),
         figure: (v, f) => aciFig(f, { ox: 90, oy: 130, d1: 20, d2: 95, A: v.A, B: v.B, Lmax: 110, et1: "v₁ = " + f.n(v.A) + " m/s", et2: "v₂ = " + f.n(v.B) + " m/s",
-          cisim: (s) => s.add(f.rect(78, 126, 24, 8, "obj", 2), f.line(68, 124, 112, 124), f.text(90, 150, FC(f, "dron", "drone", "Drohne"), { size: 11, cls: "mut" })),
+          cisim: (s) => s.add(f.ustGorunus(90, 130, "dron", { et: FC(f, "dron", "drone", "Drohne") })),
           et: [FC(f, "v₁: havaya göre", "v₁: relative to air", "v₁: relativ zur Luft"), FC(f, "v₂: rüzgâr", "v₂: wind", "v₂: Wind"), FC(f, "yere göre: ", "ground: ", "über Grund: ") + f.n(v.R) + " m/s"], ex: 220, ey: 120 }),
         text: X((w) => w("Bir dronun havaya göre hızının büyüklüğü v₁ = {A} m/s, rüzgârın yere göre hızı v₂ = {B} m/s'dir. Dronun yere göre hızının büyüklüğü {R} m/s ölçülüyor. Dronun havaya göre hızı ile rüzgârın hızı arasındaki θ açısı kaç derecedir? (cos 53° = 0,6; cos 37° = 0,8)",
           "The speed of a drone relative to the air is v₁ = {A} m/s, and the velocity of the wind relative to the ground has magnitude v₂ = {B} m/s. The drone's speed relative to the ground is measured as {R} m/s. What is the angle θ between the drone's velocity relative to the air and the wind velocity, in degrees? (cos 53° = 0.6; cos 37° = 0.8)",
@@ -226,7 +226,7 @@
         figure: (v, f) => {
           const s = f.svg(400, 200), P = [200, 120], A = [80, 30], B = [267.5, 30];
           s.add(f.line(A[0], 20, A[0], 196, "ln thick"), f.line(B[0], 20, B[0], 196, "ln thick"), f.line(...A, ...P), f.line(...B, ...P), f.line(A[0], 30, A[0] + 60, 30, "dash"), f.line(B[0] - 60, 30, B[0], 30, "dash"));
-          s.add(f.line(200, 120, 200, 124), f.rect(188, 124, 24, 50, "obj", 3), f.circle(200, 136, 5, "obj"), f.circle(200, 149, 5, "obj"), f.circle(200, 162, 5, "obj"));
+          s.add(f.asiliNesne(200, 120, "lamba"));
           aciYay(s, f, ...A, 28, -37, 0, "37°"); aciYay(s, f, ...B, 28, 180, 233, "53°");
           s.add(f.text(132, 66, "T₁", { cls: "b", halo: true }), f.text(222, 100, "T₂ = ?", { a: "start", cls: "b", halo: true, size: 12 }), f.text(200, 192, "G = " + f.n(v.G) + " N", { halo: true }));
           return s;
@@ -244,7 +244,7 @@
         figure: (v, f) => {
           const s = f.svg(400, 200), P = [170, 130], C = [87.5, 20];
           s.add(f.line(40, 20, 260, 20, "ln thick"), f.line(330, 40, 330, 196, "ln thick"), f.line(...C, ...P), f.line(...P, 330, 130), f.line(170, 20, 170, 100, "dash"));
-          s.add(f.line(170, 130, 170, 140), f.rect(156, 140, 28, 40, "obj", 4), f.line(156, 150, 184, 150), f.line(156, 170, 184, 170));
+          s.add(f.asiliNesne(170, 130, "fener"));
           aciYay(s, f, ...P, 30, 90, 127, "37°");
           s.add(f.text(104, 84, "T₁", { a: "end", cls: "b", halo: true }), f.text(250, 122, "T₂ = ?", { cls: "b", halo: true }), f.text(196, 176, "G = " + f.n(v.G) + " N", { a: "start", halo: true }));
           return s;
@@ -262,7 +262,7 @@
         figure: (v, f) => {
           const s = f.svg(400, 200), y0 = 50, M = [200, 91];
           s.add(f.line(60, y0 - 10, 60, 196, "ln thick"), f.line(340, y0 - 10, 340, 196, "ln thick"), f.line(60, y0, ...M), f.line(...M, 340, y0), f.line(60, y0, 340, y0, "dash"));
-          s.add(f.poly([[186, 91], [214, 91], [222, 100], [214, 104], [214, 130], [186, 130], [186, 104], [178, 100]], "obj"));
+          s.add(f.asiliNesne(200, 91, "gomlek"));
           s.add(f.dimV(232, y0, M[1], "0,7 m"), f.dimH(60, 340, 172, "4,8 m"), f.text(200, 150, "G = " + f.n(v.G) + " N", { halo: true }), f.text(120, 38, "T = ?", { cls: "b", halo: true }));
           return s;
         },
@@ -279,7 +279,7 @@
         figure: (v, f) => {
           const s = f.svg(400, 200), N = [200, 40];
           s.add(f.line(40, 30, 360, 30, "ln thick"), f.circle(...N, 3.5, "obj"), f.line(140, 120, ...N), f.line(...N, 260, 120));
-          s.add(f.rect(120, 116, 160, 74, "obj", 2), f.rect(132, 126, 136, 54, "ghost", 1));
+          s.add(f.asiliNesne(200, 116, "tablo", { w: 160, h: 74 }));
           aciYay(s, f, 140, 120, 26, 0, 53, "53°");
           etiketler(s, f, 296, 70, [FC(f, "tel: T ≤ ", "wire: T ≤ ", "Draht: T ≤ ") + f.n(v.T) + " N", "Gₘₐₓ = ?"]);
           return s;
@@ -297,7 +297,7 @@
         figure: (v, f) => {
           const s = f.svg(400, 200), P = [150, 20], Q = [240, 140];
           s.add(f.line(60, 20, 300, 20, "ln thick"), f.line(...P, ...Q), f.line(150, 20, 150, 170, "dash"));
-          s.add(f.rect(222, 140, 40, 8, "obj", 2), f.circle(242, 104, 9, "obj"), f.line(242, 113, 242, 140, "ln thick"), f.arrow(266, 144, 330, 144, "acc"), f.text(334, 140, "F", { a: "start", cls: "b" }));
+          s.add(f.asiliNesne(240, 140, "salincak"), f.arrow(266, 144, 330, 144, "acc"), f.text(334, 140, "F", { a: "start", cls: "b" }));
           aciYay(s, f, ...P, 34, 270, 307, "37°");
           etiketler(s, f, 40, 70, ["m = " + f.n(v.m) + " kg", FC(f, "2 zincir", "2 chains", "2 Ketten"), FC(f, "T (bir zincir) = ?", "T (one chain) = ?", "T (eine Kette) = ?")]);
           return s;

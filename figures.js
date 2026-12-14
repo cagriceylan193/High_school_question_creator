@@ -1244,7 +1244,33 @@
     }
     return g;
   }
-  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi, esitKolluTerazi });
+  // asiliNesne(cx, y, kind, o): ipe/tele asılı günlük nesne; (cx, y) asılma noktası (nesne aşağı doğru çizilir).
+  //   kind: "lamba" (trafik lambası 24×50), "fener" (28×40), "avize" (36–56 genişlik, 22 yükseklik), "gomlek" (44×39),
+  //   "tablo" (o.w = 160, o.h = 74; asılma noktası üst kenar ortası), "salincak" (oturak 40×8 + oturan çocuk; asılma noktası oturak üst ortası).
+  function asiliNesne(cx, y, kind, o = {}) {
+    const F = root.QB_FIG;
+    switch (kind) {
+      case "lamba": return F.line(cx, y, cx, y + 4) + F.rect(cx - 12, y + 4, 24, 50, "obj", 3) + [16, 29, 42].map((d) => F.circle(cx, y + d, 5, "obj")).join("");
+      case "fener": return F.line(cx, y, cx, y + 10) + F.rect(cx - 14, y + 10, 28, 40, "obj", 4) + F.line(cx - 14, y + 20, cx + 14, y + 20) + F.line(cx - 14, y + 40, cx + 14, y + 40);
+      case "avize": return F.poly([[cx - 18, y], [cx + 18, y], [cx + 28, y + 22], [cx - 28, y + 22]], "obj");
+      case "gomlek": return F.poly([[cx - 14, y], [cx + 14, y], [cx + 22, y + 9], [cx + 14, y + 13], [cx + 14, y + 39], [cx - 14, y + 39], [cx - 14, y + 13], [cx - 22, y + 9]], "obj");
+      case "tablo": { const w = o.w || 160, h = o.h || 74; return F.rect(cx - w / 2, y, w, h, "obj", 2) + F.rect(cx - w / 2 + 12, y + 10, w - 24, h - 20, "ghost", 1); }
+      case "salincak": return F.rect(cx - 18, y, 40, 8, "obj", 2) + F.circle(cx + 2, y - 36, 9, "obj") + F.line(cx + 2, y - 27, cx + 2, y, "ln thick");
+      default: return "";
+    }
+  }
+  // ustGorunus(x, y, kind, o): yukarıdan görünüş; (x, y) ön uç (sağ kenar ortası), nesne sola uzanır. o.et: içine yazı.
+  //   kind: "gemi" (72×24, sivri pruva), "kizak" (64×24 + kızak demiri), "dron" ((x, y) gövde merkezi; 24×8 gövde, 44 pervane çizgisi; o.et altta).
+  function ustGorunus(x, y, kind, o = {}) {
+    const F = root.QB_FIG, yaz = (tx, ty, cls) => (o.et ? F.text(tx, ty, o.et, { size: 11, cls }) : "");
+    switch (kind) {
+      case "gemi": return F.poly([[x - 72, y - 12], [x - 14, y - 12], [x, y], [x - 14, y + 12], [x - 72, y + 12]], "obj") + yaz(x - 44, y + 4);
+      case "kizak": return F.rect(x - 64, y - 12, 64, 24, "obj", 4) + F.line(x - 68, y + 16, x + 4, y + 16, "ln thick") + yaz(x - 32, y + 4);
+      case "dron": return F.rect(x - 12, y - 4, 24, 8, "obj", 2) + F.line(x - 22, y - 6, x + 22, y - 6) + yaz(x, y + 20, "mut");
+      default: return "";
+    }
+  }
+  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi, esitKolluTerazi, asiliNesne, ustGorunus });
 
   // --- Basınç sahneleri (K14 parti 13): vantuz, kapaklı kap, pistonlu silindir ---
   // vantuz(x, y, w, o): düşey yüzeye (x'te; taramalı duvar solda) yapışmış vantuz — yarım küre kap (yükseklik w), sağda sap ve halka.
