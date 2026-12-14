@@ -222,4 +222,28 @@ S["yazili-elektrikalan-sifir-alan-noktasi"] = {
   },
 };
 // << yazili-elektrikalan-sifir-alan-noktasi
+
+// >> yazili-elektrikalan-levha-yuklu-cisim-denge
+// ---- elektrikalan: levhalar arasında yüklü cismin dengesi. Alan potansiyelin uzaklıkla değişiminden (iki noktadaki V farkı),
+// kuvvetler vektör olarak toplanır; ters kurgularda bilinmeyen ikiye bölmeyle bulunur (açılar sorudaki sin/cos değerlerinden).
+const LY_E = (V, dcm) => { const d = dcm / 100, x1 = 0.3 * d, x2 = 0.7 * d, Vx = (x) => V * (1 - x / d); return (Vx(x1) - Vx(x2)) / (x2 - x1); };   // N/C
+const LY_kok = (g, a, b) => { let fa = g(a); for (let i = 0; i < 200; i++) { const m = (a + b) / 2, fm = g(m); if (fa * fm <= 0) b = m; else { a = m; fa = fm; } } return (a + b) / 2; };
+const LY = (s) => {
+  const k = s.kurgu, Wn = s.m * 1e-3 * 10;                 // N
+  if (k === 1) { const E = LY_E(s.V, s.d), F = s.q * 1e-9 * E; return [E / 1e3, F * 1e3, Math.hypot(F, Wn) * 1e3]; }
+  if (k === 2) { const E = LY_E(s.V, s.d), F = s.q * 1e-9 * E; const Ty = -(F - Wn); return [E / 1e3, F * 1e3, Math.abs(Ty) * 1e3]; }  // ip yukarı çeker
+  if (k === 3) {   // ipsiz denge: alan aşağı; yukarı kuvvet için q < 0, |q| ikiye bölmeyle
+    const E = LY_E(s.V, s.d), q = LY_kok((q) => -q * E - Wn, -1e-3, 0);     // alan −y yönünde: net düşey kuvvet (yukarı +) = −q·E − W
+    return [E / 1e3, -q * E * 1e3, Math.abs(q) * 1e9];
+  }
+  if (k === 4) { const E = LY_E(s.V, s.d), F = s.q * 1e-9 * E; return [E / 1e3, F * 1e3, (F - Wn) * 1e3]; }   // ip aşağı çeker
+  // k5: eğik düzlem; eğim boyunca net kuvvet sıfır olacak E aranır
+  const a = Math.atan(s.tn), u = [Math.cos(a), Math.sin(a)], n = [-Math.sin(a), Math.cos(a)];   // y yukarı
+  const net = (E) => { const F = [s.q * 1e-9 * E, 0], G = [0, -Wn]; return (F[0] + G[0]) * u[0] + (F[1] + G[1]) * u[1]; };
+  const E = LY_kok(net, 0, 1e7), F = [s.q * 1e-9 * E, 0], G = [0, -Wn];
+  const N = -((F[0] + G[0]) * n[0] + (F[1] + G[1]) * n[1]);
+  return [E / 1e3, E * (s.d / 100), N * 1e3];
+};
+S["yazili-elektrikalan-levha-yuklu-cisim-denge"] = { parts: { 0: (s) => LY(s)[0], 1: (s) => LY(s)[1], 2: (s) => LY(s)[2] } };
+// << yazili-elektrikalan-levha-yuklu-cisim-denge
 module.exports = S;

@@ -174,4 +174,166 @@
     });
   }
   // << yazili-elektrikalan-sifir-alan-noktasi
+
+  // >> yazili-elektrikalan-levha-yuklu-cisim-denge
+  // ---------- yazili-elektrikalan-levha-yuklu-cisim-denge (11, zor) ----------
+  // İki adım: (1) levhalar arasındaki düzgün alan E = V / d, (2) F = q·E ile cismin dengesi (ip gerilmesi, yük, eğik düzlemde tepki).
+  {
+    const { FC, L3 } = QB.ORTAK;
+    const et = (f, x, y, s, o = {}) => f.text(x, y, s, Object.assign({ halo: true, size: 11 }, o));
+    // düşey levhalar (sol +, sağ −); x1-x2 arası iç boşluk
+    const dusLevha = (f, x1, x2, y1, y2) => {
+      let g = f.rect(x1 - 10, y1, 10, y2 - y1, "obj") + f.rect(x2, y1, 10, y2 - y1, "obj");
+      for (let y = y1 + 14; y < y2 - 6; y += 24) g += f.text(x1 - 18, y, "+", { size: 12 }) + f.text(x2 + 18, y, "−", { size: 12 });
+      return g;
+    };
+    // yatay levhalar (üst üstY, alt altY); ust: üstteki işaret
+    const yatLevha = (f, x1, x2, ustY, altY, ust) => {
+      let g = f.rect(x1, ustY - 10, x2 - x1, 10, "obj") + f.rect(x1, altY, x2 - x1, 10, "obj");
+      const alt = ust === "+" ? "−" : "+";
+      for (let x = x1 + 16; x < x2 - 6; x += 26) g += f.text(x, ustY - 20, ust, { size: 12 }) + f.text(x, altY + 22, alt, { size: 12 });
+      return g;
+    };
+    function sarkacFig(f, v) {
+      const W = 340, x1 = 70, x2 = 270, y1 = 30, y2 = 190, L = 110, xa = 170, th = Math.atan(v.q * v.V / (v.d * 10) / 1000 / (10 * v.m));
+      const xb = xa + L * Math.sin(th), yb = y1 + L * Math.cos(th);
+      const s = f.svg(W, 230);
+      s.add(dusLevha(f, x1, x2, y1, y2), f.line(xa - 20, y1, xa + 20, y1, "ln thick"), f.line(xa, y1, xa, y1 + 80, "dash"), f.line(xa, y1, xb, yb), f.circle(xb, yb, 8, "obj"));
+      s.add(f.path(`M${xa},${y1 + 34} A34,34 0 0 0 ${xa + 34 * Math.sin(th)},${y1 + 34 * Math.cos(th)}`, "thin"), et(f, xa - 8, y1 + 46, "θ", { a: "end" }));
+      const xl = Math.min(xb, 220);
+      s.add(et(f, xl, yb + 26, "m = " + f.n(v.m) + " g"), et(f, xl, yb + 41, "q = +" + f.n(v.q) + " nC"));
+      s.add(f.dimH(x1, x2, y2 + 18, "d = " + f.n(v.d) + " cm", true, true), et(f, 170, 14, "V = " + f.n(v.V) + " V"));
+      return s;
+    }
+    function yatayFig(f, v, tip) {   // tip: "ust" (ip üst levhada), "alt" (ip alt levhada), "serbest" (ipsiz)
+      const W = 360, x1 = 40, x2 = 250, ustY = 40, altY = 180, xa = 145, yb = 110;
+      const s = f.svg(W, 230);
+      s.add(yatLevha(f, x1, x2, ustY, altY, tip === "serbest" ? "+" : "−"));
+      if (tip === "ust") s.add(f.line(xa, ustY, xa, yb - 8));
+      if (tip === "alt") s.add(f.line(xa, altY, xa, yb + 8));
+      s.add(f.circle(xa, yb, tip === "serbest" ? 5 : 8, "obj"), et(f, xa + 16, yb - 6, "m = " + f.n(v.m) + " g", { a: "start" }));
+      if (tip !== "serbest") s.add(et(f, xa + 16, yb + 10, "q = +" + f.n(v.q) + " nC", { a: "start" }));
+      s.add(f.dimV(x2 + 20, ustY, altY, "d = " + f.n(v.d) + " cm", false, true), et(f, x1 + 6, 110, "V = " + f.n(v.V) + " V", { a: "start" }));
+      return s;
+    }
+    function egikFig(f, v) {
+      const W = 340, x1 = 60, x2 = 290, y1 = 24, y2 = 190, a = (v.al * Math.PI) / 180, xb = 100, yb = 176, Lx = v.al > 45 ? 100 : 150, H = Lx * Math.tan(a);
+      const s = f.svg(W, 234);
+      s.add(dusLevha(f, x1, x2, y1, y2), f.poly([[xb, yb], [xb + Lx, yb], [xb + Lx, yb - H]], "obj"));
+      const t = 0.5, cx = xb + Lx * t, cy = yb - H * t, ux = Math.cos(a), uy = -Math.sin(a), nx = uy, ny = -ux;   // eğim boyunca birim, normal (yukarı)
+      const kose = (p, q2) => [cx + ux * p + nx * q2, cy + uy * p + ny * q2];
+      s.add(f.poly([kose(-12, 0), kose(12, 0), kose(12, 18), kose(-12, 18)], "obj"));
+      s.add(f.path(`M${xb + 30},${yb} A30,30 0 0 0 ${xb + 30 * Math.cos(a)},${yb - 30 * Math.sin(a)}`, "thin"), et(f, xb + 44, yb - 10, "α = " + f.n(v.al) + "°", { a: "start" }));
+      s.add(et(f, x1 + 14, 50, "m = " + f.n(v.m) + " g", { a: "start" }), et(f, x1 + 14, 66, "q = +" + f.n(v.q) + " nC", { a: "start" }), f.dimH(x1, x2, y2 + 18, "d = " + f.n(v.d) + " cm", true, true));
+      return s;
+    }
+
+    QB.add({
+      id: "yazili-elektrikalan-levha-yuklu-cisim-denge", subject: "fizik", topic: "elektrikalan", grade: 11, level: 3,
+      aile: "elektrikalan-levha-yuklu-cisim-denge", type: "yazili", skills: ["hesap", "gerekce"], outcome: "FİZ.11.2.2",
+      parts: [
+        { kind: "number", points: 2, unit: "kN/C", answer: "A1", decimals: 1,
+          text: L3("Levhalar arasındaki elektrik alanın büyüklüğü kaç kN/C'dur?", "What is the magnitude of the electric field between the plates, in kN/C?", "Wie groß ist das elektrische Feld zwischen den Platten, in kN/C?"),
+          partial: [{ points: 1, text: L3("E = V / d bağıntısını SI birimleriyle yazar.", "Writes E = V / d in SI units.", "Schreibt E = V / d in SI-Einheiten.") }],
+          solution: L3("1. adım: E = V / d = {V} / {=d/100:2} = {A1:1} kN/C (+ levhadan − levhaya doğru)", "Step 1: E = V / d = {V} / {=d/100:2} = {A1:1} kN/C (from the + plate towards the − plate)", "1. Schritt: E = V / d = {V} / {=d/100:2} = {A1:1} kN/C (von der +-Platte zur −-Platte)") },
+        { kind: "number", points: 2, unit: "mN", answer: "A2", decimals: 2,
+          text: L3("Topa etki eden elektriksel kuvvetin büyüklüğü kaç mN'dir?", "What is the magnitude of the electric force on the ball, in mN?", "Wie groß ist die elektrische Kraft auf die Kugel, in mN?"),
+          partial: [{ points: 1, text: L3("F = q·E yazar ve yönünü doğru belirtir.", "Writes F = q·E and gives its direction correctly.", "Schreibt F = q·E und gibt die Richtung richtig an.") }],
+          solution: L3("2. adım: F = q·E = {q}·10⁻⁹·{A1:1}·10³ = {A2:2} mN; yük pozitif olduğundan kuvvet alan yönünde, yataydır.", "Step 2: F = q·E = {q}·10⁻⁹·{A1:1}·10³ = {A2:2} mN; the charge is positive, so the force is along the field, horizontal.", "2. Schritt: F = q·E = {q}·10⁻⁹·{A1:1}·10³ = {A2:2} mN; die Ladung ist positiv, die Kraft zeigt also in Feldrichtung, waagerecht.") },
+        { kind: "number", points: 2, unit: "mN", answer: "A3", decimals: 1,
+          text: L3("Dengede ipteki gerilme kuvveti kaç mN'dir?", "What is the tension in the thread in equilibrium, in mN?", "Wie groß ist die Fadenkraft im Gleichgewicht, in mN?"),
+          partial: [{ points: 1, text: L3("Topa etkiyen üç kuvveti (ağırlık, elektriksel kuvvet, gerilme) doğru çizer.", "Draws the three forces on the ball (weight, electric force, tension) correctly.", "Zeichnet die drei Kräfte auf die Kugel (Gewicht, elektrische Kraft, Fadenkraft) richtig.") }],
+          solution: L3("G = m·g = {=10*m} mN (düşey), F = {A2:2} mN (yatay). Gerilme bu ikisinin bileşkesini dengeler: T = √(G² + F²) = {A3:1} mN", "W = m·g = {=10*m} mN (vertical), F = {A2:2} mN (horizontal). The tension balances their resultant: T = √(W² + F²) = {A3:1} mN", "G = m·g = {=10*m} mN (senkrecht), F = {A2:2} mN (waagerecht). Die Fadenkraft hält ihrer Resultierenden das Gleichgewicht: T = √(G² + F²) = {A3:1} mN") },
+        { kind: "text", points: 4,
+          text: L3("Bir arkadaşınız “Levhalar aynı üretece bağlı kalırken aralarındaki uzaklığı iki katına çıkarsak da alan düzgün olduğu için cisme etki eden elektriksel kuvvet değişmez.” diyor. Bu görüşü 1. ve 2. maddelerdeki sonuçlarınızı kullanarak değerlendiriniz.",
+            "A classmate says: “If the plates stay connected to the same source and we double the distance between them, the electric force on the body does not change because the field is uniform.” Evaluate this view using your results from parts 1 and 2.",
+            "Ein Mitschüler sagt: „Bleiben die Platten an derselben Quelle und verdoppeln wir ihren Abstand, ändert sich die elektrische Kraft auf den Körper nicht, weil das Feld homogen ist.“ Beurteile diese Aussage mit deinen Ergebnissen aus den Teilen 1 und 2."),
+          model: L3("Katılmam. “Düzgün” olması alanın levhalar arasında her yerde aynı olduğunu söyler, uzaklıktan bağımsız olduğunu değil. Üreteç bağlı kaldığından V sabittir ve E = V / d'dir; d iki katına çıkınca alan {A1:1} kN/C'dan {=A1/2:1} kN/C'a iner. F = q·E olduğundan cisme etki eden elektriksel kuvvet de yarıya iner ve cismin dengesi (ip gerilmesi, sapma ya da gereken koşul) değişir. Ancak levhalar üreteçten ayrılıp yükleri sabit tutulsaydı alan değişmezdi.",
+            "I disagree. “Uniform” means the field is the same everywhere between the plates, not that it is independent of the distance. Since the source stays connected, V is constant and E = V / d; doubling d lowers the field from {A1:1} kN/C to {=A1/2:1} kN/C. Since F = q·E, the electric force on the body also halves and the equilibrium (tension, deflection or required condition) changes. If, however, the plates were disconnected so that their charge stayed constant, the field would not change.",
+            "Ich stimme nicht zu. „Homogen“ heißt, dass das Feld zwischen den Platten überall gleich ist, nicht dass es vom Abstand unabhängig ist. Da die Quelle angeschlossen bleibt, ist V konstant und E = V / d; bei doppeltem d sinkt das Feld von {A1:1} kN/C auf {=A1/2:1} kN/C. Wegen F = q·E halbiert sich auch die elektrische Kraft, und das Gleichgewicht (Fadenkraft, Auslenkung oder nötige Bedingung) ändert sich. Würde man die Platten dagegen von der Quelle trennen, sodass ihre Ladung gleich bleibt, änderte sich das Feld nicht."),
+          rubric: [
+            { points: 1, text: L3("Düzgün alanın uzaklıktan bağımsız demek olmadığını söyler.", "States that a uniform field does not mean independence of distance.", "Sagt, dass ein homogenes Feld nicht abstandsunabhängig bedeutet.") },
+            { points: 2, text: L3("E = V / d ile alanın ve kuvvetin yarıya indiğini kendi sayılarıyla gösterir.", "Shows with the numbers obtained, using E = V / d, that the field and the force halve.", "Zeigt mit den eigenen Zahlen über E = V / d, dass Feld und Kraft sich halbieren.") },
+            { points: 1, text: L3("Üreteç ayrılırsa (yük sabit) alanın değişmeyeceğini belirtir.", "Notes that with the source disconnected (constant charge) the field would not change.", "Gibt an, dass sich bei abgetrennter Quelle (konstante Ladung) das Feld nicht ändert.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 düşey levhalar arasında sarkaç: yatay kuvvet, gerilme vektörel
+          vars: { V: { values: [2000, 3000, 4000] }, d: { values: [10, 20] }, q: { values: [50, 100, 200] }, m: { values: [1, 2, 5] },
+            A1: "V / d / 10", A2: "q * V / d / 10000", A3: "sqrt((q * V / d / 10000)^2 + (10 * m)^2)" },
+          where: ["q * V / d / 10000 / (10 * m) >= 0.2", "q * V / d / 10000 / (10 * m) <= 1"],
+          figure: (v, f) => sarkacFig(f, v),
+          text: L3("Aralarında d = {d} cm uzaklık bulunan düşey, paralel iki metal levha V = {V} V'luk bir üretece bağlıdır. Levhaların arasında, yalıtkan bir ipin ucuna asılı, kütlesi m = {m} g ve yükü q = +{q} nC olan küçük bir top, ip düşeyle θ açısı yapacak biçimde dengededir. Buna göre aşağıdaki soruları cevaplayınız (g = 10 m/s²).",
+            "Two vertical parallel metal plates d = {d} cm apart are connected to a V = {V} V source. Between the plates a small ball of mass m = {m} g and charge q = +{q} nC hangs from an insulating thread and is in equilibrium with the thread at an angle θ to the vertical. Answer the following questions (g = 10 m/s²).",
+            "Zwei senkrechte parallele Metallplatten im Abstand d = {d} cm sind an eine Quelle mit V = {V} V angeschlossen. Zwischen den Platten hängt an einem isolierenden Faden eine kleine Kugel (m = {m} g, q = +{q} nC) im Gleichgewicht; der Faden bildet mit der Senkrechten den Winkel θ. Beantworte die folgenden Fragen (g = 10 m/s²)."),
+        },
+        { // k2 yatay levhalar, alan yukarı: elektriksel kuvvet ağırlığın bir kısmını karşılar
+          vars: { V: { values: [1000, 2000, 3000] }, d: { values: [5, 10] }, q: { values: [50, 100] }, m: { values: [1, 2] },
+            A1: "V / d / 10", A2: "q * V / d / 10000", A3: "10 * m - q * V / d / 10000" },
+          where: ["q * V / d / 10000 >= 1 * m", "q * V / d / 10000 <= 8 * m"],
+          figure: (v, f) => yatayFig(f, v, "ust"),
+          text: L3("Aralarında d = {d} cm uzaklık bulunan yatay, paralel iki metal levhadan alttaki üretecin + kutbuna, üstteki − kutbuna bağlıdır; üretecin gerilimi V = {V} V'tur. Üst levhaya bağlı yalıtkan bir ipin ucunda, kütlesi m = {m} g ve yükü q = +{q} nC olan küçük bir top dengede asılı durmaktadır. Buna göre aşağıdaki soruları cevaplayınız (g = 10 m/s²).",
+            "Of two horizontal parallel metal plates d = {d} cm apart, the lower one is connected to the + terminal and the upper one to the − terminal of a V = {V} V source. A small ball of mass m = {m} g and charge q = +{q} nC hangs in equilibrium on an insulating thread attached to the upper plate. Answer the following questions (g = 10 m/s²).",
+            "Von zwei waagerechten parallelen Metallplatten im Abstand d = {d} cm ist die untere mit dem Pluspol, die obere mit dem Minuspol einer Quelle mit V = {V} V verbunden. An einem isolierenden Faden, der an der oberen Platte befestigt ist, hängt im Gleichgewicht eine kleine Kugel (m = {m} g, q = +{q} nC). Beantworte die folgenden Fragen (g = 10 m/s²)."),
+          parts: [{ solution: L3("1. adım: E = V / d = {V} / {=d/100:2} = {A1:1} kN/C, alttaki + levhadan yukarı doğru", "Step 1: E = V / d = {V} / {=d/100:2} = {A1:1} kN/C, upwards from the lower + plate", "1. Schritt: E = V / d = {V} / {=d/100:2} = {A1:1} kN/C, von der unteren +-Platte nach oben") },
+            { solution: L3("2. adım: F = q·E = {q}·10⁻⁹·{A1:1}·10³ = {A2:2} mN; pozitif yüke kuvvet alan yönünde, yukarı doğrudur.", "Step 2: F = q·E = {q}·10⁻⁹·{A1:1}·10³ = {A2:2} mN; on a positive charge the force is along the field, upwards.", "2. Schritt: F = q·E = {q}·10⁻⁹·{A1:1}·10³ = {A2:2} mN; auf eine positive Ladung wirkt die Kraft in Feldrichtung, nach oben.") },
+            { partial: [{ points: 1, text: L3("Elektriksel kuvvetin yukarı, ağırlığın aşağı olduğunu kullanır.", "Uses that the electric force is upwards and the weight downwards.", "Nutzt, dass die elektrische Kraft nach oben und das Gewicht nach unten zeigt.") }],
+              solution: L3("Tüm kuvvetler düşey: T + F = G → T = {=10*m} − {A2:2} = {A3:1} mN", "All forces are vertical: T + F = W → T = {=10*m} − {A2:2} = {A3:1} mN", "Alle Kräfte sind senkrecht: T + F = G → T = {=10*m} − {A2:2} = {A3:1} mN") },
+            {}],
+        },
+        { // k3 ters: ipsiz, havada asılı duran köpük parçacık; ters kutuplu levhalar, yükün işareti ve büyüklüğü
+          vars: { V: { values: [1000, 2000, 3000] }, d: { values: [5, 10] }, m: { values: [0.05, 0.1, 0.2] },
+            A1: "V / d / 10", A2: "10 * m", A3: "10000 * m / (V / d / 10)" },
+          where: ["abs(A3 - round(A3)) < 0.001", "A3 >= 10", "A3 <= 200"],
+          figure: (v, f) => yatayFig(f, v, "serbest"),
+          text: L3("Aralarında d = {d} cm uzaklık bulunan yatay, paralel iki metal levhadan üstteki üretecin + kutbuna, alttaki − kutbuna bağlıdır; üretecin gerilimi V = {V} V'tur. Levhaların arasına bırakılan, kütlesi m = {m} g olan yüklü küçük bir köpük parçacık hiçbir yere değmeden havada asılı kalmaktadır. Buna göre aşağıdaki soruları cevaplayınız (g = 10 m/s², havanın kaldırma kuvvetini önemsemeyiniz).",
+            "Of two horizontal parallel metal plates d = {d} cm apart, the upper one is connected to the + terminal and the lower one to the − terminal of a V = {V} V source. A small charged foam particle of mass m = {m} g released between the plates stays floating in the air without touching anything. Answer the following questions (g = 10 m/s², neglect the buoyancy of air).",
+            "Von zwei waagerechten parallelen Metallplatten im Abstand d = {d} cm ist die obere mit dem Pluspol, die untere mit dem Minuspol einer Quelle mit V = {V} V verbunden. Ein kleines geladenes Schaumstoffteilchen (m = {m} g), das zwischen die Platten gebracht wird, schwebt, ohne etwas zu berühren. Beantworte die folgenden Fragen (g = 10 m/s², der Auftrieb der Luft wird vernachlässigt)."),
+          parts: [{ solution: L3("1. adım: E = V / d = {V} / {=d/100:2} = {A1:1} kN/C, üstteki + levhadan aşağı doğru", "Step 1: E = V / d = {V} / {=d/100:2} = {A1:1} kN/C, downwards from the upper + plate", "1. Schritt: E = V / d = {V} / {=d/100:2} = {A1:1} kN/C, von der oberen +-Platte nach unten") },
+            { text: L3("Parçacığa etki eden elektriksel kuvvetin büyüklüğü kaç mN'dir?", "What is the magnitude of the electric force on the particle, in mN?", "Wie groß ist die elektrische Kraft auf das Teilchen, in mN?"),
+              partial: [{ points: 1, text: L3("Asılı kalma koşulunu F = G olarak yazar.", "Writes the floating condition as F = W.", "Schreibt die Schwebebedingung als F = G.") }],
+              solution: L3("2. adım: parçacık dengede, yalnız iki kuvvet var: F = G = m·g = {m}·10⁻³·10 = {A2:2} mN, yukarı doğru", "Step 2: the particle is in equilibrium with only two forces: F = W = m·g = {m}·10⁻³·10 = {A2:2} mN, upwards", "2. Schritt: Das Teilchen ist im Gleichgewicht unter nur zwei Kräften: F = G = m·g = {m}·10⁻³·10 = {A2:2} mN, nach oben") },
+            { unit: "nC", decimals: 0, text: L3("Parçacığın yükünün büyüklüğü kaç nC'dur? Yükün işaretini gerekçesiyle belirtiniz.", "What is the magnitude of the particle's charge, in nC? State the sign of the charge with a reason.", "Wie groß ist der Betrag der Ladung des Teilchens, in nC? Gib das Vorzeichen der Ladung mit Begründung an."),
+              partial: [{ points: 1, text: L3("Kuvvet alana zıt (yukarı) olduğundan yükün negatif olduğunu söyler.", "States that the charge is negative because the force is opposite to the field (upwards).", "Gibt an, dass die Ladung negativ ist, weil die Kraft entgegen dem Feld (nach oben) zeigt.") }],
+              solution: L3("Alan aşağı, kuvvet yukarı → yük negatiftir. |q| = F / E = {A2:2}·10⁻³ / ({A1:1}·10³) = {A3:0} nC", "The field points down and the force up → the charge is negative. |q| = F / E = {A2:2}·10⁻³ / ({A1:1}·10³) = {A3:0} nC", "Das Feld zeigt nach unten, die Kraft nach oben → die Ladung ist negativ. |q| = F / E = {A2:2}·10⁻³ / ({A1:1}·10³) = {A3:0} nC") },
+            {}],
+        },
+        { // k4 alt levhaya bağlı ip: elektriksel kuvvet ağırlıktan büyük, ip topu aşağı tutar
+          vars: { V: { values: [4000, 6000] }, d: { values: [10, 20] }, q: { values: [100, 200] }, m: { values: [0.2, 0.5] },
+            A1: "V / d / 10", A2: "q * V / d / 10000", A3: "q * V / d / 10000 - 10 * m" },
+          where: ["q * V / d / 10000 >= 1.3 * 10 * m"],
+          figure: (v, f) => yatayFig(f, v, "alt"),
+          text: L3("Aralarında d = {d} cm uzaklık bulunan yatay, paralel iki metal levhadan alttaki üretecin + kutbuna, üstteki − kutbuna bağlıdır; üretecin gerilimi V = {V} V'tur. Kütlesi m = {m} g ve yükü q = +{q} nC olan hafif bir köpük top, alt levhaya bağlı yalıtkan bir iple tutulmaktadır; ip gergin ve düşeydir. Buna göre aşağıdaki soruları cevaplayınız (g = 10 m/s²).",
+            "Of two horizontal parallel metal plates d = {d} cm apart, the lower one is connected to the + terminal and the upper one to the − terminal of a V = {V} V source. A light foam ball of mass m = {m} g and charge q = +{q} nC is held by an insulating thread tied to the lower plate; the thread is taut and vertical. Answer the following questions (g = 10 m/s²).",
+            "Von zwei waagerechten parallelen Metallplatten im Abstand d = {d} cm ist die untere mit dem Pluspol, die obere mit dem Minuspol einer Quelle mit V = {V} V verbunden. Eine leichte Schaumstoffkugel (m = {m} g, q = +{q} nC) wird von einem isolierenden Faden gehalten, der an der unteren Platte befestigt ist; der Faden ist straff und senkrecht. Beantworte die folgenden Fragen (g = 10 m/s²)."),
+          parts: [{ solution: L3("1. adım: E = V / d = {V} / {=d/100:2} = {A1:1} kN/C, alttaki + levhadan yukarı doğru", "Step 1: E = V / d = {V} / {=d/100:2} = {A1:1} kN/C, upwards from the lower + plate", "1. Schritt: E = V / d = {V} / {=d/100:2} = {A1:1} kN/C, von der unteren +-Platte nach oben") },
+            { solution: L3("2. adım: F = q·E = {q}·10⁻⁹·{A1:1}·10³ = {A2:2} mN, yukarı doğru", "Step 2: F = q·E = {q}·10⁻⁹·{A1:1}·10³ = {A2:2} mN, upwards", "2. Schritt: F = q·E = {q}·10⁻⁹·{A1:1}·10³ = {A2:2} mN, nach oben") },
+            { decimals: 2, partial: [{ points: 1, text: L3("İpin topu aşağı çektiğini fark eder.", "Realises that the thread pulls the ball downwards.", "Erkennt, dass der Faden die Kugel nach unten zieht.") }],
+              solution: L3("F > G olduğundan ip topu aşağı çeker: F = G + T → T = {A2:2} − {=10*m} = {A3:2} mN", "Since F > W, the thread pulls the ball down: F = W + T → T = {A2:2} − {=10*m} = {A3:2} mN", "Da F > G, zieht der Faden die Kugel nach unten: F = G + T → T = {A2:2} − {=10*m} = {A3:2} mN") },
+            {}],
+        },
+        { // k5 ters: düşey levhalar arasında sürtünmesiz eğik düzlemde duran yüklü blok
+          vars: { m: { values: [0.5, 1] }, q: { values: [200, 400] }, d: { values: [5, 10] }, T: { values: [1, 2] },
+            al: "pick(T, 37, 53)", tn: "pick(T, 0.75, 4 / 3)", cs: "pick(T, 0.8, 0.6)",
+            A1: "10000 * m * pick(T, 0.75, 4 / 3) / q", A2: "100000 * m * pick(T, 0.75, 4 / 3) * d / q", A3: "10 * m / pick(T, 0.8, 0.6)" },
+          figure: (v, f) => egikFig(f, v),
+          text: L3("Aralarında d = {d} cm uzaklık bulunan düşey, paralel iki metal levha arasına yalıtkan, sürtünmesiz ve eğim açısı α = {al}° olan bir eğik düzlem konmuştur. Eğik düzlem üzerindeki kütlesi m = {m} g ve yükü q = +{q} nC olan küçük bir blok, levhalar bir üretece bağlanınca kaymadan durabilmektedir (yatay alan bloğu eğik düzleme doğru iter). Buna göre aşağıdaki soruları cevaplayınız (g = 10 m/s², sin {al}° = {=pick(T,0.6,0.8)}, cos {al}° = {cs}).",
+            "An insulating, frictionless incline with angle α = {al}° stands between two vertical parallel metal plates d = {d} cm apart. A small block of mass m = {m} g and charge q = +{q} nC on the incline can stay at rest without sliding when the plates are connected to a source (the horizontal field pushes the block towards the incline). Answer the following questions (g = 10 m/s², sin {al}° = {=pick(T,0.6,0.8)}, cos {al}° = {cs}).",
+            "Zwischen zwei senkrechten parallelen Metallplatten im Abstand d = {d} cm steht eine isolierende, reibungsfreie schiefe Ebene mit dem Neigungswinkel α = {al}°. Ein kleiner Block (m = {m} g, q = +{q} nC) auf der schiefen Ebene bleibt in Ruhe, wenn die Platten an eine Quelle angeschlossen werden (das waagerechte Feld drückt den Block zur schiefen Ebene hin). Beantworte die folgenden Fragen (g = 10 m/s², sin {al}° = {=pick(T,0.6,0.8)}, cos {al}° = {cs})."),
+          parts: [
+            { text: L3("Bloğun kaymadan durması için levhalar arasındaki elektrik alan kaç kN/C olmalıdır?", "What must the electric field between the plates be, in kN/C, for the block to stay at rest?", "Wie groß muss das elektrische Feld zwischen den Platten sein, in kN/C, damit der Block in Ruhe bleibt?"),
+              partial: [{ points: 1, text: L3("Eğik düzlem boyunca q·E·cos α = m·g·sin α yazar.", "Writes q·E·cos α = m·g·sin α along the incline.", "Schreibt entlang der Ebene q·E·cos α = m·g·sin α.") }],
+              solution: L3("1. adım: eğim boyunca q·E·cos α = m·g·sin α → F = q·E = m·g·tan α = {=10*m}·{=tn:2} = {=10*m*tn:2} mN. E = F / q = {=10*m*tn:2}·10⁻³ / ({q}·10⁻⁹) = {A1:1} kN/C", "Step 1: along the incline q·E·cos α = m·g·sin α → F = q·E = m·g·tan α = {=10*m}·{=tn:2} = {=10*m*tn:2} mN. E = F / q = {=10*m*tn:2}·10⁻³ / ({q}·10⁻⁹) = {A1:1} kN/C", "1. Schritt: entlang der Ebene q·E·cos α = m·g·sin α → F = q·E = m·g·tan α = {=10*m}·{=tn:2} = {=10*m*tn:2} mN. E = F / q = {=10*m*tn:2}·10⁻³ / ({q}·10⁻⁹) = {A1:1} kN/C") },
+            { unit: "V", decimals: 0, text: L3("Bunun için üretecin gerilimi kaç V olmalıdır?", "What must the source voltage be for this, in V?", "Wie groß muss dafür die Spannung der Quelle sein, in V?"),
+              partial: [{ points: 1, text: L3("V = E·d yazar.", "Writes V = E·d.", "Schreibt V = E·d.") }],
+              solution: L3("2. adım: V = E·d = {A1:1}·10³·{=d/100:2} = {A2:0} V", "Step 2: V = E·d = {A1:1}·10³·{=d/100:2} = {A2:0} V", "2. Schritt: V = E·d = {A1:1}·10³·{=d/100:2} = {A2:0} V") },
+            { text: L3("Eğik düzlemin bloğa uyguladığı tepki kuvveti kaç mN'dir?", "What is the normal force of the incline on the block, in mN?", "Wie groß ist die Normalkraft der schiefen Ebene auf den Block, in mN?"),
+              partial: [{ points: 1, text: L3("Tepki kuvvetine iki kuvvetin de dik bileşeninin katkı yaptığını görür.", "Sees that both forces contribute perpendicular components to the normal force.", "Erkennt, dass beide Kräfte senkrechte Komponenten zur Normalkraft beitragen.") }],
+              solution: L3("Yüzeye dik: N = m·g·cos α + q·E·sin α = m·g / cos α = {=10*m} / {cs} = {A3:1} mN", "Perpendicular to the surface: N = m·g·cos α + q·E·sin α = m·g / cos α = {=10*m} / {cs} = {A3:1} mN", "Senkrecht zur Oberfläche: N = m·g·cos α + q·E·sin α = m·g / cos α = {=10*m} / {cs} = {A3:1} mN") },
+            {}],
+        },
+      ],
+    });
+  }
+  // << yazili-elektrikalan-levha-yuklu-cisim-denge
 })();
