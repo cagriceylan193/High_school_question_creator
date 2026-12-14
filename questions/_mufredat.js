@@ -1238,4 +1238,6 @@ QB.curriculum({
   "fiz10-hareket-kmh-ivmeli-yol-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  // ht2 (#165)
+  "yazili-bilim-duyarlik-okuma-bagil-hata": 9,  // FİZ.9.1.4 ölçme, alet duyarlığı ve bağıl hata
 });
