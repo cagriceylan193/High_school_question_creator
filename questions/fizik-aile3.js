@@ -339,11 +339,11 @@
           answer: "v0 * v0 / 3.2", decimals: 0, unit: "m",
           distractors: ["v0 * v0 / 20", "v0 * v0 / 1.6", "v0 / 1.6", "v0 * v0 / 6.4"],
           figure: (v, f) => f.dusayAtis({ obj: "ball", v0: "v₀ = " + f.$("v0") + " m/s", q: "h = ?", g: "g = " + FC(f, "1,6", "1.6", "1,6") + " m/s²" }),
-          text: X((w) => w("Ay yüzeyinde bir astronot topu düşey yukarı doğru {v0} m/s hızla atıyor. Top en çok kaç m yüksekliğe çıkar? (Ay'da hava yoktur; g_Ay = 1,6 m/s²)",
-            "On the Moon an astronaut throws a ball vertically upward at {v0} m/s. What maximum height does the ball reach, in m? (There is no air on the Moon; g_Moon = 1.6 m/s²)",
-            "Auf dem Mond wirft eine Astronautin einen Ball mit {v0} m/s senkrecht nach oben. Welche maximale Höhe in m erreicht der Ball? (Keine Luft; g_Mond = 1,6 m/s²)")),
+          text: X((w) => w("Ay yüzeyinde bir astronot topu düşey yukarı doğru {v0} m/s hızla atıyor. Top en çok kaç m yüksekliğe çıkar? (Ay'da hava yoktur; g<sub>Ay</sub> = 1,6 m/s²)",
+            "On the Moon an astronaut throws a ball vertically upward at {v0} m/s. What maximum height does the ball reach, in m? (There is no air on the Moon; g<sub>Moon</sub> = 1.6 m/s²)",
+            "Auf dem Mond wirft eine Astronautin einen Ball mit {v0} m/s senkrecht nach oben. Welche maximale Höhe in m erreicht der Ball? (Keine Luft; g<sub>Mond</sub> = 1,6 m/s²)")),
           steps: X((w) => [
-            w("h = v₀² / (2·g_Ay) = v₀² / 3,2.", "h = v₀² / (2·g_Moon) = v₀² / 3.2.", "h = v₀² / (2·g_Mond) = v₀² / 3,2."),
+            w("h = v₀² / (2·g<sub>Ay</sub>) = v₀² / 3,2.", "h = v₀² / (2·g<sub>Moon</sub>) = v₀² / 3.2.", "h = v₀² / (2·g<sub>Mond</sub>) = v₀² / 3,2."),
             w("h = {v0}² / 3,2 = {=v0*v0/3.2:0} m.", "h = {v0}² / 3.2 = {=v0*v0/3.2:0} m.", "h = {v0}² / 3,2 = {=v0*v0/3.2:0} m.")]),
         },
         { // k5 havada kalma süresi (çık + in)
@@ -414,11 +414,11 @@
           answer: "sqrt(3.2 * h)", decimals: 0, unit: "m/s",
           distractors: ["sqrt(20 * h)", "sqrt(1.6 * h)", "sqrt(6.4 * h)", "3.2 * h"],
           figure: (v, f) => f.dusayAtis({ obj: "ball", v0: "v₀ = ?", q: "h = " + f.$("h") + " m", g: "g = " + FC(f, "1,6", "1.6", "1,6") + " m/s²" }),
-          text: X((w) => w("Ay yüzeyinde bir astronot topu düşey yukarı fırlatıyor ve top en çok {h} m yüksekliğe çıkıyor. Topun fırlatılma hızı kaç m/s'dir? (g_Ay = 1,6 m/s²; Ay'da hava yoktur)",
-            "On the Moon an astronaut throws a ball vertically upward and it rises to a maximum height of {h} m. What was its launch speed, in m/s? (g_Moon = 1.6 m/s²; there is no air)",
-            "Auf dem Mond wirft eine Astronautin einen Ball senkrecht nach oben, er steigt höchstens {h} m hoch. Wie groß war seine Abwurfgeschwindigkeit in m/s? (g_Mond = 1,6 m/s²; keine Luft)")),
+          text: X((w) => w("Ay yüzeyinde bir astronot topu düşey yukarı fırlatıyor ve top en çok {h} m yüksekliğe çıkıyor. Topun fırlatılma hızı kaç m/s'dir? (g<sub>Ay</sub> = 1,6 m/s²; Ay'da hava yoktur)",
+            "On the Moon an astronaut throws a ball vertically upward and it rises to a maximum height of {h} m. What was its launch speed, in m/s? (g<sub>Moon</sub> = 1.6 m/s²; there is no air)",
+            "Auf dem Mond wirft eine Astronautin einen Ball senkrecht nach oben, er steigt höchstens {h} m hoch. Wie groß war seine Abwurfgeschwindigkeit in m/s? (g<sub>Mond</sub> = 1,6 m/s²; keine Luft)")),
           steps: X((w) => [
-            w("v₀ = √(2·g_Ay·h) = √(3,2 · h).", "v₀ = √(2·g_Moon·h) = √(3.2 · h).", "v₀ = √(2·g_Mond·h) = √(3,2 · h)."),
+            w("v₀ = √(2·g<sub>Ay</sub>·h) = √(3,2 · h).", "v₀ = √(2·g<sub>Moon</sub>·h) = √(3.2 · h).", "v₀ = √(2·g<sub>Mond</sub>·h) = √(3,2 · h)."),
             w("v₀ = √(3,2 · {h}) = {=sqrt(3.2*h):0} m/s.", "v₀ = √(3.2 · {h}) = {=sqrt(3.2*h):0} m/s.", "v₀ = √(3,2 · {h}) = {=sqrt(3.2*h):0} m/s.")]),
         },
         { // k5 çıkış süresi → yükseklik
@@ -475,8 +475,8 @@
             "A stone is thrown vertically upward at {v0} m/s from the top of a tower {=5*t*t-v0*t:0} m above the ground. How many seconds after the throw does it hit the ground at the foot of the tower? (Ignore air resistance, g = 10 m/s²)",
             "Von der Spitze eines {=5*t*t-v0*t:0} m hohen Turms wird ein Stein mit {v0} m/s senkrecht nach oben geworfen. Wie viele Sekunden nach dem Wurf schlägt er am Fuß des Turms auf dem Boden auf? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
           steps: X((w) => [
-            w("1. adım, çıkış evresi: t_çık = v₀/g = {=v0/10:0} s, çıkılan yükseklik v₀²/(2g) = {=v0*v0/20:0} m. Tepe noktasının yerden yüksekliği H + {=v0*v0/20:0} = {=5*t*t-v0*t+v0*v0/20:0} m.", "Step 1, rising phase: t_up = v₀/g = {=v0/10:0} s, rise v₀²/(2g) = {=v0*v0/20:0} m. The peak is H + {=v0*v0/20:0} = {=5*t*t-v0*t+v0*v0/20:0} m above the ground.", "Schritt 1, Steigphase: t_auf = v₀/g = {=v0/10:0} s, Steighöhe v₀²/(2g) = {=v0*v0/20:0} m. Der Gipfel liegt H + {=v0*v0/20:0} = {=5*t*t-v0*t+v0*v0/20:0} m über dem Boden."),
-            w("2. adım, serbest düşme: t_düş = √(2·{=5*t*t-v0*t+v0*v0/20:0}/10) = {=t-v0/10:0} s. Toplam t = {=v0/10:0} + {=t-v0/10:0} = {t} s.", "Step 2, free fall: t_down = √(2·{=5*t*t-v0*t+v0*v0/20:0}/10) = {=t-v0/10:0} s. Total t = {=v0/10:0} + {=t-v0/10:0} = {t} s.", "Schritt 2, freier Fall: t_ab = √(2·{=5*t*t-v0*t+v0*v0/20:0}/10) = {=t-v0/10:0} s. Gesamt t = {=v0/10:0} + {=t-v0/10:0} = {t} s.")]),
+            w("1. adım, çıkış evresi: t<sub>çık</sub> = v₀/g = {=v0/10:0} s, çıkılan yükseklik v₀²/(2g) = {=v0*v0/20:0} m. Tepe noktasının yerden yüksekliği H + {=v0*v0/20:0} = {=5*t*t-v0*t+v0*v0/20:0} m.", "Step 1, rising phase: t<sub>up</sub> = v₀/g = {=v0/10:0} s, rise v₀²/(2g) = {=v0*v0/20:0} m. The peak is H + {=v0*v0/20:0} = {=5*t*t-v0*t+v0*v0/20:0} m above the ground.", "Schritt 1, Steigphase: t<sub>auf</sub> = v₀/g = {=v0/10:0} s, Steighöhe v₀²/(2g) = {=v0*v0/20:0} m. Der Gipfel liegt H + {=v0*v0/20:0} = {=5*t*t-v0*t+v0*v0/20:0} m über dem Boden."),
+            w("2. adım, serbest düşme: t<sub>düş</sub> = √(2·{=5*t*t-v0*t+v0*v0/20:0}/10) = {=t-v0/10:0} s. Toplam t = {=v0/10:0} + {=t-v0/10:0} = {t} s.", "Step 2, free fall: t<sub>down</sub> = √(2·{=5*t*t-v0*t+v0*v0/20:0}/10) = {=t-v0/10:0} s. Total t = {=v0/10:0} + {=t-v0/10:0} = {t} s.", "Schritt 2, freier Fall: t<sub>ab</sub> = √(2·{=5*t*t-v0*t+v0*v0/20:0}/10) = {=t-v0/10:0} s. Gesamt t = {=v0/10:0} + {=t-v0/10:0} = {t} s.")]),
         },
         { // k2 yere çarpma hızı
           vars: { v0: { values: [10, 20] }, t: { values: [3, 4, 5] } },
@@ -501,8 +501,8 @@
             "A stone thrown vertically upward at {v0} m/s from the top of a tower hits the ground at the tower's foot {t} s after being thrown. How tall is the tower, in m? (Ignore air resistance, g = 10 m/s²)",
             "Ein Stein, der von der Spitze eines Turms mit {v0} m/s senkrecht nach oben geworfen wird, schlägt {t} s nach dem Wurf am Fuß des Turms auf. Wie hoch ist der Turm in m? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
           steps: X((w) => [
-            w("1. adım, çıkış: t_çık = v₀/g = {=v0/10:0} s; tepe noktası, fırlatma noktasının v₀²/(2g) = {=v0*v0/20:0} m üstündedir. Düşme süresi t_düş = t − t_çık = {=t-v0/10:0} s.", "Step 1, rise: t_up = v₀/g = {=v0/10:0} s; the peak is v₀²/(2g) = {=v0*v0/20:0} m above the launch point. Fall time t_down = t − t_up = {=t-v0/10:0} s.", "Schritt 1, Aufstieg: t_auf = v₀/g = {=v0/10:0} s; der Gipfel liegt v₀²/(2g) = {=v0*v0/20:0} m über dem Abwurfpunkt. Fallzeit t_ab = t − t_auf = {=t-v0/10:0} s."),
-            w("2. adım, düşüş: tepeden yere yükseklik ½·g·t_düş² = 5 · {=t-v0/10:0}² = {=5*(t-v0/10)*(t-v0/10):0} m; kule yüksekliği H = {=5*(t-v0/10)*(t-v0/10):0} − {=v0*v0/20:0} = {=5*t*t-v0*t:0} m.", "Step 2, fall: the drop from the peak is ½·g·t_down² = 5 · {=t-v0/10:0}² = {=5*(t-v0/10)*(t-v0/10):0} m; tower height H = {=5*(t-v0/10)*(t-v0/10):0} − {=v0*v0/20:0} = {=5*t*t-v0*t:0} m.", "Schritt 2, Fall: die Fallhöhe vom Gipfel ist ½·g·t_ab² = 5 · {=t-v0/10:0}² = {=5*(t-v0/10)*(t-v0/10):0} m; Turmhöhe H = {=5*(t-v0/10)*(t-v0/10):0} − {=v0*v0/20:0} = {=5*t*t-v0*t:0} m.")]),
+            w("1. adım, çıkış: t<sub>çık</sub> = v₀/g = {=v0/10:0} s; tepe noktası, fırlatma noktasının v₀²/(2g) = {=v0*v0/20:0} m üstündedir. Düşme süresi t<sub>düş</sub> = t − t<sub>çık</sub> = {=t-v0/10:0} s.", "Step 1, rise: t<sub>up</sub> = v₀/g = {=v0/10:0} s; the peak is v₀²/(2g) = {=v0*v0/20:0} m above the launch point. Fall time t<sub>down</sub> = t − t<sub>up</sub> = {=t-v0/10:0} s.", "Schritt 1, Aufstieg: t<sub>auf</sub> = v₀/g = {=v0/10:0} s; der Gipfel liegt v₀²/(2g) = {=v0*v0/20:0} m über dem Abwurfpunkt. Fallzeit t<sub>ab</sub> = t − t<sub>auf</sub> = {=t-v0/10:0} s."),
+            w("2. adım, düşüş: tepeden yere yükseklik ½·g·t<sub>düş</sub>² = 5 · {=t-v0/10:0}² = {=5*(t-v0/10)*(t-v0/10):0} m; kule yüksekliği H = {=5*(t-v0/10)*(t-v0/10):0} − {=v0*v0/20:0} = {=5*t*t-v0*t:0} m.", "Step 2, fall: the drop from the peak is ½·g·t<sub>down</sub>² = 5 · {=t-v0/10:0}² = {=5*(t-v0/10)*(t-v0/10):0} m; tower height H = {=5*(t-v0/10)*(t-v0/10):0} − {=v0*v0/20:0} = {=5*t*t-v0*t:0} m.", "Schritt 2, Fall: die Fallhöhe vom Gipfel ist ½·g·t<sub>ab</sub>² = 5 · {=t-v0/10:0}² = {=5*(t-v0/10)*(t-v0/10):0} m; Turmhöhe H = {=5*(t-v0/10)*(t-v0/10):0} − {=v0*v0/20:0} = {=5*t*t-v0*t:0} m.")]),
         },
         { // k4 iki cisim: yerden yukarı atılan A + yukarıdan serbest bırakılan B → karşılaşma süresi
           vars: { v0: { values: [20, 25, 30, 40] }, H: { values: [10, 20, 30, 40, 50, 60] } },
@@ -514,8 +514,8 @@
             "On the same vertical line, body B is released from rest {H} m above the ground while, at the same instant, body A is thrown vertically upward from the ground at {v0} m/s. How many seconds after that instant are the two bodies at the same height? (Ignore air resistance, g = 10 m/s²)",
             "Auf derselben senkrechten Geraden wird Körper B aus {H} m Höhe losgelassen, während im selben Augenblick Körper A vom Boden mit {v0} m/s senkrecht nach oben geworfen wird. Wie viele Sekunden danach befinden sich beide in gleicher Höhe? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
           steps: X((w) => [
-            w("Konumlar (yerden): y_A = v₀·t − 5·t², y_B = H − 5·t².", "Positions (above ground): y_A = v₀·t − 5·t², y_B = H − 5·t².", "Orte (über dem Boden): y_A = v₀·t − 5·t², y_B = H − 5·t²."),
-            w("y_A = y_B yerçekimi terimlerini götürür: v₀·t = H ⇒ t = {H} / {v0} = {=H/v0:1} s.", "y_A = y_B cancels the gravity terms: v₀·t = H ⇒ t = {H} / {v0} = {=H/v0:1} s.", "y_A = y_B hebt die Schwerkraftterme auf: v₀·t = H ⇒ t = {H} / {v0} = {=H/v0:1} s.")]),
+            w("Konumlar (yerden): y<sub>A</sub> = v₀·t − 5·t², y<sub>B</sub> = H − 5·t².", "Positions (above ground): y<sub>A</sub> = v₀·t − 5·t², y<sub>B</sub> = H − 5·t².", "Orte (über dem Boden): y<sub>A</sub> = v₀·t − 5·t², y<sub>B</sub> = H − 5·t²."),
+            w("y<sub>A</sub> = y<sub>B</sub> yerçekimi terimlerini götürür: v₀·t = H ⇒ t = {H} / {v0} = {=H/v0:1} s.", "y<sub>A</sub> = y<sub>B</sub> cancels the gravity terms: v₀·t = H ⇒ t = {H} / {v0} = {=H/v0:1} s.", "y<sub>A</sub> = y<sub>B</sub> hebt die Schwerkraftterme auf: v₀·t = H ⇒ t = {H} / {v0} = {=H/v0:1} s.")]),
         },
         { // k5 iki cisim: B aşağı doğru u hızıyla atılıyor → karşılaşma yüksekliği
           vars: { v0: { values: [20, 30, 40] }, u: { values: [10, 20] }, H: { values: [40, 60, 80, 100] } },
@@ -527,7 +527,7 @@
             "On the same vertical line, body B is thrown downward at {u} m/s from {H} m above the ground while, at the same instant, body A is thrown upward from the ground at {v0} m/s. How high above the ground are the bodies when they meet, in m? (Ignore air resistance, g = 10 m/s²)",
             "Auf derselben senkrechten Geraden wird Körper B aus {H} m Höhe mit {u} m/s nach unten geworfen, während im selben Augenblick Körper A vom Boden mit {v0} m/s nach oben geworfen wird. In welcher Höhe über dem Boden treffen sich die Körper, in m? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
           steps: X((w) => [
-            w("1. adım: y_A = v₀·t − 5·t², y_B = H − u·t − 5·t²; eşitlenince v₀·t = H − u·t ⇒ t = H / (v₀ + u) = {H} / ({v0} + {u}) = {=H/(v0+u):2} s.", "Step 1: y_A = v₀·t − 5·t², y_B = H − u·t − 5·t²; equating gives v₀·t = H − u·t ⇒ t = H / (v₀ + u) = {H} / ({v0} + {u}) = {=H/(v0+u):2} s.", "Schritt 1: y_A = v₀·t − 5·t², y_B = H − u·t − 5·t²; Gleichsetzen ergibt v₀·t = H − u·t ⇒ t = H / (v₀ + u) = {H} / ({v0} + {u}) = {=H/(v0+u):2} s."),
+            w("1. adım: y<sub>A</sub> = v₀·t − 5·t², y<sub>B</sub> = H − u·t − 5·t²; eşitlenince v₀·t = H − u·t ⇒ t = H / (v₀ + u) = {H} / ({v0} + {u}) = {=H/(v0+u):2} s.", "Step 1: y<sub>A</sub> = v₀·t − 5·t², y<sub>B</sub> = H − u·t − 5·t²; equating gives v₀·t = H − u·t ⇒ t = H / (v₀ + u) = {H} / ({v0} + {u}) = {=H/(v0+u):2} s.", "Schritt 1: y<sub>A</sub> = v₀·t − 5·t², y<sub>B</sub> = H − u·t − 5·t²; Gleichsetzen ergibt v₀·t = H − u·t ⇒ t = H / (v₀ + u) = {H} / ({v0} + {u}) = {=H/(v0+u):2} s."),
             w("2. adım: y = v₀·t − 5·t² = {v0} · {=H/(v0+u):2} − 5 · {=H/(v0+u):2}² = {=v0*H/(v0+u)-5*H*H/((v0+u)*(v0+u)):1} m.", "Step 2: y = v₀·t − 5·t² = {v0} · {=H/(v0+u):2} − 5 · {=H/(v0+u):2}² = {=v0*H/(v0+u)-5*H*H/((v0+u)*(v0+u)):1} m.", "Schritt 2: y = v₀·t − 5·t² = {v0} · {=H/(v0+u):2} − 5 · {=H/(v0+u):2}² = {=v0*H/(v0+u)-5*H*H/((v0+u)*(v0+u)):1} m.")]),
         },
       ],
@@ -595,11 +595,11 @@
           answer: "1.6 * t", decimals: 1, unit: "m/s",
           distractors: ["10 * t", "0.8 * t", "1.6 * t * t", "t / 1.6"],
           figure: (v, f) => dus(f, { obj: "ball", H: "t = " + f.$("t") + " s", q: "v = ?", g: "g = " + FC(f, "1,6", "1.6", "1,6") + " m/s²" }),
-          text: X((w) => w("Ay yüzeyinde bir astronot elindeki çekici serbest bırakıyor. Çekiç, {t} s sonra kaç m/s hıza ulaşır? (Ay'da hava yoktur; g_Ay = 1,6 m/s²)",
-            "On the Moon an astronaut releases a hammer from rest. What speed does the hammer reach after {t} s, in m/s? (There is no air on the Moon; g_Moon = 1.6 m/s²)",
-            "Auf dem Mond lässt eine Astronautin einen Hammer los. Welche Geschwindigkeit in m/s erreicht er nach {t} s? (Keine Luft; g_Mond = 1,6 m/s²)")),
+          text: X((w) => w("Ay yüzeyinde bir astronot elindeki çekici serbest bırakıyor. Çekiç, {t} s sonra kaç m/s hıza ulaşır? (Ay'da hava yoktur; g<sub>Ay</sub> = 1,6 m/s²)",
+            "On the Moon an astronaut releases a hammer from rest. What speed does the hammer reach after {t} s, in m/s? (There is no air on the Moon; g<sub>Moon</sub> = 1.6 m/s²)",
+            "Auf dem Mond lässt eine Astronautin einen Hammer los. Welche Geschwindigkeit in m/s erreicht er nach {t} s? (Keine Luft; g<sub>Mond</sub> = 1,6 m/s²)")),
           steps: X((w) => [
-            w("Ay'daki çekim ivmesiyle v = g_Ay·t.", "With the Moon's acceleration, v = g_Moon·t.", "Mit der Mondbeschleunigung gilt v = g_Mond·t."),
+            w("Ay'daki çekim ivmesiyle v = g<sub>Ay</sub>·t.", "With the Moon's acceleration, v = g<sub>Moon</sub>·t.", "Mit der Mondbeschleunigung gilt v = g<sub>Mond</sub>·t."),
             w("v = 1,6 · {t} = {=1.6*t:0} m/s.", "v = 1.6 · {t} = {=1.6*t:0} m/s.", "v = 1,6 · {t} = {=1.6*t:0} m/s.")]),
         },
         { // k5 düşme süresi
@@ -758,8 +758,8 @@
             "A crane lifts a load of mass {m} kg to a height of {h} m above the ground and holds it there. What is the gravitational potential energy of the load relative to the ground, in J? (g = 10 m/s²)",
             "Ein Kran hebt eine Last der Masse {m} kg auf {h} m Höhe über dem Boden und hält sie dort. Wie groß ist die potentielle Energie der Last bezogen auf den Boden in J? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("Yerçekimi potansiyel enerjisi E_p = m·g·h.", "Gravitational potential energy E_p = m·g·h.", "Potentielle Energie E_p = m·g·h."),
-            w("E_p = {m} · 10 · {h} = {=10*m*h:0} J.", "E_p = {m} · 10 · {h} = {=10*m*h:0} J.", "E_p = {m} · 10 · {h} = {=10*m*h:0} J.")]),
+            w("Yerçekimi potansiyel enerjisi E<sub>p</sub> = m·g·h.", "Gravitational potential energy E<sub>p</sub> = m·g·h.", "Potentielle Energie E<sub>p</sub> = m·g·h."),
+            w("E<sub>p</sub> = {m} · 10 · {h} = {=10*m*h:0} J.", "E<sub>p</sub> = {m} · 10 · {h} = {=10*m*h:0} J.", "E<sub>p</sub> = {m} · 10 · {h} = {=10*m*h:0} J.")]),
         },
         { // k3 kinetik enerji
           vars: { m: { values: [2, 4, 10, 20] }, v: { values: [3, 4, 5, 6] } },
@@ -770,8 +770,8 @@
             "A parcel of mass {m} kg rides on a conveyor belt at {v} m/s. What is its kinetic energy, in J?",
             "Ein Paket der Masse {m} kg wird auf einem Förderband mit {v} m/s befördert. Wie groß ist seine kinetische Energie in J?")),
           steps: X((w) => [
-            w("Kinetik enerji E_k = ½·m·v².", "Kinetic energy E_k = ½·m·v².", "Kinetische Energie E_k = ½·m·v²."),
-            w("E_k = ½ · {m} · {v}² = {=m*v*v/2:0} J.", "E_k = ½ · {m} · {v}² = {=m*v*v/2:0} J.", "E_k = ½ · {m} · {v}² = {=m*v*v/2:0} J.")]),
+            w("Kinetik enerji E<sub>k</sub> = ½·m·v².", "Kinetic energy E<sub>k</sub> = ½·m·v².", "Kinetische Energie E<sub>k</sub> = ½·m·v²."),
+            w("E<sub>k</sub> = ½ · {m} · {v}² = {=m*v*v/2:0} J.", "E<sub>k</sub> = ½ · {m} · {v}² = {=m*v*v/2:0} J.", "E<sub>k</sub> = ½ · {m} · {v}² = {=m*v*v/2:0} J.")]),
         },
         { // k4 yay potansiyel enerjisi
           vars: { k: { values: [100, 200, 400, 500] }, x: { values: [10, 20, 30] } },
@@ -838,7 +838,7 @@
             "A constant horizontal force of {F} N acts on a sled of mass {m} kg on frictionless ice. What is the acceleration of the sled, in m/s²?",
             "Auf einen Schlitten der Masse {m} kg auf reibungsfreiem Eis wirkt eine konstante waagerechte Kraft von {F} N. Wie groß ist die Beschleunigung des Schlittens in m/s²?")),
           steps: X((w) => [
-            w("Newton'un ikinci yasası: F_net = m·a.", "Newton's second law: F_net = m·a.", "Zweites Newtonsches Gesetz: F_net = m·a."),
+            w("Newton'un ikinci yasası: F<sub>net</sub> = m·a.", "Newton's second law: F<sub>net</sub> = m·a.", "Zweites Newtonsches Gesetz: F<sub>net</sub> = m·a."),
             w("a = F / m = {F} / {m} = {=F/m:1} m/s².", "a = F / m = {F} / {m} = {=F/m:1} m/s².", "a = F / m = {F} / {m} = {=F/m:1} m/s².")]),
         },
         { // k2 sürtünmeli: a = (F − f)/m
@@ -850,8 +850,8 @@
             "A crate of mass {m} kg on a horizontal floor is pushed with a horizontal force of {F} N while the floor exerts a friction force of {f} N opposite to the motion. What is the acceleration of the crate, in m/s²?",
             "Eine Kiste der Masse {m} kg auf waagerechtem Boden wird mit einer waagerechten Kraft von {F} N geschoben, während der Boden eine Reibungskraft von {f} N entgegen der Bewegung ausübt. Wie groß ist die Beschleunigung der Kiste in m/s²?")),
           steps: X((w) => [
-            w("Net kuvvet itme kuvveti ile sürtünme kuvvetinin farkıdır: F_net = F − f = {=F-f:0} N.", "The net force is the push minus friction: F_net = F − f = {=F-f:0} N.", "Die Nettokraft ist Schubkraft minus Reibung: F_net = F − f = {=F-f:0} N."),
-            w("a = F_net / m = {=F-f:0} / {m} = {=(F-f)/m:1} m/s².", "a = F_net / m = {=F-f:0} / {m} = {=(F-f)/m:1} m/s².", "a = F_net / m = {=F-f:0} / {m} = {=(F-f)/m:1} m/s².")]),
+            w("Net kuvvet itme kuvveti ile sürtünme kuvvetinin farkıdır: F<sub>net</sub> = F − f = {=F-f:0} N.", "The net force is the push minus friction: F<sub>net</sub> = F − f = {=F-f:0} N.", "Die Nettokraft ist Schubkraft minus Reibung: F<sub>net</sub> = F − f = {=F-f:0} N."),
+            w("a = F<sub>net</sub> / m = {=F-f:0} / {m} = {=(F-f)/m:1} m/s².", "a = F<sub>net</sub> / m = {=F-f:0} / {m} = {=(F-f)/m:1} m/s².", "a = F<sub>net</sub> / m = {=F-f:0} / {m} = {=(F-f)/m:1} m/s².")]),
         },
         { // k3 sürtünmesiz eğik düzlem: a = g·h/L
           vars: { h: { values: [1, 2, 3, 4] }, L: { values: [5, 10] } },
@@ -942,8 +942,8 @@
             "A uniform plank bridge of mass {M} kg and length {L} m rests on supports A and B at its two ends. A crate of mass {m} kg sits on the bridge {d} m from end A. What is the reaction force of support A on the bridge, in N? (g = 10 m/s²)",
             "Eine homogene Brettbrücke der Masse {M} kg und Länge {L} m liegt an ihren Enden auf den Lagern A und B. Eine Kiste der Masse {m} kg steht {d} m vom Ende A entfernt auf der Brücke. Wie groß ist die Lagerkraft von A auf die Brücke in N? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("1. adım, A'ya göre tork dengesi: N_B·L = M·g·L/2 + m·g·d ⇒ N_B = {=10*(M/2+m*d/L):0} N.", "Step 1, torque about A: N_B·L = M·g·L/2 + m·g·d ⇒ N_B = {=10*(M/2+m*d/L):0} N.", "Schritt 1, Drehmoment um A: N_B·L = M·g·L/2 + m·g·d ⇒ N_B = {=10*(M/2+m*d/L):0} N."),
-            w("2. adım, kuvvet dengesi: N_A = (M + m)·g − N_B = {=10*(M+m):0} − {=10*(M/2+m*d/L):0} = {=10*(M/2+m*(L-d)/L):0} N.", "Step 2, force balance: N_A = (M + m)·g − N_B = {=10*(M+m):0} − {=10*(M/2+m*d/L):0} = {=10*(M/2+m*(L-d)/L):0} N.", "Schritt 2, Kräftegleichgewicht: N_A = (M + m)·g − N_B = {=10*(M+m):0} − {=10*(M/2+m*d/L):0} = {=10*(M/2+m*(L-d)/L):0} N.")]),
+            w("1. adım, A'ya göre tork dengesi: N<sub>B</sub>·L = M·g·L/2 + m·g·d ⇒ N<sub>B</sub> = {=10*(M/2+m*d/L):0} N.", "Step 1, torque about A: N<sub>B</sub>·L = M·g·L/2 + m·g·d ⇒ N<sub>B</sub> = {=10*(M/2+m*d/L):0} N.", "Schritt 1, Drehmoment um A: N<sub>B</sub>·L = M·g·L/2 + m·g·d ⇒ N<sub>B</sub> = {=10*(M/2+m*d/L):0} N."),
+            w("2. adım, kuvvet dengesi: N<sub>A</sub> = (M + m)·g − N<sub>B</sub> = {=10*(M+m):0} − {=10*(M/2+m*d/L):0} = {=10*(M/2+m*(L-d)/L):0} N.", "Step 2, force balance: N<sub>A</sub> = (M + m)·g − N<sub>B</sub> = {=10*(M+m):0} − {=10*(M/2+m*d/L):0} = {=10*(M/2+m*(L-d)/L):0} N.", "Schritt 2, Kräftegleichgewicht: N<sub>A</sub> = (M + m)·g − N<sub>B</sub> = {=10*(M+m):0} − {=10*(M/2+m*d/L):0} = {=10*(M/2+m*(L-d)/L):0} N.")]),
         },
         { // k2 iki ipten asılı çubuk, iki yük: sol ipin gerilmesi
           vars: { M: { values: [20, 40, 60] }, L: { values: [4, 8] }, m1: { values: [10, 20, 30] }, m2: { values: [10, 20] }, d1: { values: [1, 2] }, d2: { values: [3, 5, 6] } },
@@ -951,12 +951,12 @@
           answer: "10 * (M + m1 + m2) - 10 * (M / 2 + (m1 * d1 + m2 * d2) / L)", decimals: 0, unit: "N",
           distractors: ["10 * (M + m1 + m2) / 2", "10 * (M / 2 + (m1 * d1 + m2 * d2) / L)", "10 * (M / 2 + m1 + m2)", "10 * (M + m1 + m2) - 10 * (M / 2 + (m1 * (L - d1) + m2 * (L - d2)) / L)"],
           figure: (v, f) => cubuk(f, { y: 70, ip: [50, 270], yukler: [{ px: px(v.L, v.d1), et: v.m1 + " kg", asili: true }, { px: px(v.L, v.d2), et: v.m2 + " kg", asili: true }], et: [[50, 16, "T_A", { a: "middle" }], [270, 16, "T_B", { a: "middle" }], [160, 62, "M = " + v.M + " kg", { cls: "mut" }]], dim: [50, 270, 46, "L = " + v.L + " m"] }),
-          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki yatay bir çubuk, iki ucundan tavana bağlı düşey iplerle asılıdır. Çubuğa sol ucundan {d1} m ve {d2} m uzaklıklarda sırasıyla {m1} kg ve {m2} kg kütleli iki yük asılıyor. Sol uçtaki ipin gerilme kuvveti T_A kaç N'dur? (g = 10 m/s²)",
-            "A uniform horizontal rod of mass {M} kg and length {L} m hangs from the ceiling by two vertical ropes at its ends. Loads of {m1} kg and {m2} kg hang from the rod at {d1} m and {d2} m from its left end. What is the tension T_A in the rope at the left end, in N? (g = 10 m/s²)",
-            "Ein homogener waagerechter Stab der Masse {M} kg und Länge {L} m hängt an zwei senkrechten Seilen an seinen Enden von der Decke. Im Abstand {d1} m und {d2} m vom linken Ende hängen Lasten von {m1} kg und {m2} kg. Wie groß ist die Seilkraft T_A am linken Ende in N? (g = 10 m/s²)")),
+          text: X((w) => w("Kütlesi {M} kg olan türdeş, {L} m uzunluğundaki yatay bir çubuk, iki ucundan tavana bağlı düşey iplerle asılıdır. Çubuğa sol ucundan {d1} m ve {d2} m uzaklıklarda sırasıyla {m1} kg ve {m2} kg kütleli iki yük asılıyor. Sol uçtaki ipin gerilme kuvveti T<sub>A</sub> kaç N'dur? (g = 10 m/s²)",
+            "A uniform horizontal rod of mass {M} kg and length {L} m hangs from the ceiling by two vertical ropes at its ends. Loads of {m1} kg and {m2} kg hang from the rod at {d1} m and {d2} m from its left end. What is the tension T<sub>A</sub> in the rope at the left end, in N? (g = 10 m/s²)",
+            "Ein homogener waagerechter Stab der Masse {M} kg und Länge {L} m hängt an zwei senkrechten Seilen an seinen Enden von der Decke. Im Abstand {d1} m und {d2} m vom linken Ende hängen Lasten von {m1} kg und {m2} kg. Wie groß ist die Seilkraft T<sub>A</sub> am linken Ende in N? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("1. adım, sol uca göre tork: T_B·L = M·g·L/2 + m₁·g·d₁ + m₂·g·d₂ ⇒ T_B = {=10*(M/2+(m1*d1+m2*d2)/L):0} N.", "Step 1, torque about the left end: T_B·L = M·g·L/2 + m₁·g·d₁ + m₂·g·d₂ ⇒ T_B = {=10*(M/2+(m1*d1+m2*d2)/L):0} N.", "Schritt 1, Drehmoment um das linke Ende: T_B·L = M·g·L/2 + m₁·g·d₁ + m₂·g·d₂ ⇒ T_B = {=10*(M/2+(m1*d1+m2*d2)/L):0} N."),
-            w("2. adım, kuvvet dengesi: T_A = (M + m₁ + m₂)·g − T_B = {=10*(M+m1+m2):0} − {=10*(M/2+(m1*d1+m2*d2)/L):0} = {=10*(M+m1+m2)-10*(M/2+(m1*d1+m2*d2)/L):0} N.", "Step 2, force balance: T_A = (M + m₁ + m₂)·g − T_B = {=10*(M+m1+m2):0} − {=10*(M/2+(m1*d1+m2*d2)/L):0} = {=10*(M+m1+m2)-10*(M/2+(m1*d1+m2*d2)/L):0} N.", "Schritt 2, Kräftegleichgewicht: T_A = (M + m₁ + m₂)·g − T_B = {=10*(M+m1+m2):0} − {=10*(M/2+(m1*d1+m2*d2)/L):0} = {=10*(M+m1+m2)-10*(M/2+(m1*d1+m2*d2)/L):0} N.")]),
+            w("1. adım, sol uca göre tork: T<sub>B</sub>·L = M·g·L/2 + m₁·g·d₁ + m₂·g·d₂ ⇒ T<sub>B</sub> = {=10*(M/2+(m1*d1+m2*d2)/L):0} N.", "Step 1, torque about the left end: T<sub>B</sub>·L = M·g·L/2 + m₁·g·d₁ + m₂·g·d₂ ⇒ T<sub>B</sub> = {=10*(M/2+(m1*d1+m2*d2)/L):0} N.", "Schritt 1, Drehmoment um das linke Ende: T<sub>B</sub>·L = M·g·L/2 + m₁·g·d₁ + m₂·g·d₂ ⇒ T<sub>B</sub> = {=10*(M/2+(m1*d1+m2*d2)/L):0} N."),
+            w("2. adım, kuvvet dengesi: T<sub>A</sub> = (M + m₁ + m₂)·g − T<sub>B</sub> = {=10*(M+m1+m2):0} − {=10*(M/2+(m1*d1+m2*d2)/L):0} = {=10*(M+m1+m2)-10*(M/2+(m1*d1+m2*d2)/L):0} N.", "Step 2, force balance: T<sub>A</sub> = (M + m₁ + m₂)·g − T<sub>B</sub> = {=10*(M+m1+m2):0} − {=10*(M/2+(m1*d1+m2*d2)/L):0} = {=10*(M+m1+m2)-10*(M/2+(m1*d1+m2*d2)/L):0} N.", "Schritt 2, Kräftegleichgewicht: T<sub>A</sub> = (M + m₁ + m₂)·g − T<sub>B</sub> = {=10*(M+m1+m2):0} − {=10*(M/2+(m1*d1+m2*d2)/L):0} = {=10*(M+m1+m2)-10*(M/2+(m1*d1+m2*d2)/L):0} N.")]),
         },
         { // k3 dalış tahtası: iki mesnet (A aşağı çeken bağlantı, B destek), uçta atlayıcı; B'nin kuvveti
           vars: { M: { values: [20, 30, 40] }, L: { values: [3, 4, 5] }, a: { values: [0.5, 1] }, m: { values: [50, 60, 70] } },
@@ -968,8 +968,8 @@
             "The left end (A) of a uniform diving board of mass {M} kg and length {L} m is fixed to the ground by a tie-down, and the board rests on a support at B, {a} m from A. A diver of mass {m} kg stands at the free end, and the tie-down pulls the board downward. What force does the support at B exert on the board, in N? (g = 10 m/s²)",
             "Das linke Ende (A) eines homogenen Sprungbretts der Masse {M} kg und Länge {L} m ist durch eine Verankerung am Boden befestigt, und das Brett liegt in B, {a} m von A entfernt, auf einer Stütze auf. Steht ein Springer der Masse {m} kg am freien Ende, zieht die Verankerung das Brett nach unten. Welche Kraft übt die Stütze in B auf das Brett aus, in N? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("1. adım, B'ye göre tork dengesi: F_A·a = M·g·(L/2 − a) + m·g·(L − a) ⇒ F_A = {=10*(M*(L/2-a)+m*(L-a))/a:0} N (aşağı).", "Step 1, torque about B: F_A·a = M·g·(L/2 − a) + m·g·(L − a) ⇒ F_A = {=10*(M*(L/2-a)+m*(L-a))/a:0} N (downward).", "Schritt 1, Drehmoment um B: F_A·a = M·g·(L/2 − a) + m·g·(L − a) ⇒ F_A = {=10*(M*(L/2-a)+m*(L-a))/a:0} N (abwärts)."),
-            w("2. adım, kuvvet dengesi: N_B = F_A + (M + m)·g = {=10*(M*(L/2-a)+m*(L-a))/a:0} + {=10*(M+m):0} = {=10*(M*(L/2-a)+m*(L-a))/a+10*(M+m):0} N.", "Step 2, force balance: N_B = F_A + (M + m)·g = {=10*(M*(L/2-a)+m*(L-a))/a:0} + {=10*(M+m):0} = {=10*(M*(L/2-a)+m*(L-a))/a+10*(M+m):0} N.", "Schritt 2, Kräftegleichgewicht: N_B = F_A + (M + m)·g = {=10*(M*(L/2-a)+m*(L-a))/a:0} + {=10*(M+m):0} = {=10*(M*(L/2-a)+m*(L-a))/a+10*(M+m):0} N.")]),
+            w("1. adım, B'ye göre tork dengesi: F<sub>A</sub>·a = M·g·(L/2 − a) + m·g·(L − a) ⇒ F<sub>A</sub> = {=10*(M*(L/2-a)+m*(L-a))/a:0} N (aşağı).", "Step 1, torque about B: F<sub>A</sub>·a = M·g·(L/2 − a) + m·g·(L − a) ⇒ F<sub>A</sub> = {=10*(M*(L/2-a)+m*(L-a))/a:0} N (downward).", "Schritt 1, Drehmoment um B: F<sub>A</sub>·a = M·g·(L/2 − a) + m·g·(L − a) ⇒ F<sub>A</sub> = {=10*(M*(L/2-a)+m*(L-a))/a:0} N (abwärts)."),
+            w("2. adım, kuvvet dengesi: N<sub>B</sub> = F<sub>A</sub> + (M + m)·g = {=10*(M*(L/2-a)+m*(L-a))/a:0} + {=10*(M+m):0} = {=10*(M*(L/2-a)+m*(L-a))/a+10*(M+m):0} N.", "Step 2, force balance: N<sub>B</sub> = F<sub>A</sub> + (M + m)·g = {=10*(M*(L/2-a)+m*(L-a))/a:0} + {=10*(M+m):0} = {=10*(M*(L/2-a)+m*(L-a))/a+10*(M+m):0} N.", "Schritt 2, Kräftegleichgewicht: N<sub>B</sub> = F<sub>A</sub> + (M + m)·g = {=10*(M*(L/2-a)+m*(L-a))/a:0} + {=10*(M+m):0} = {=10*(M*(L/2-a)+m*(L-a))/a+10*(M+m):0} N.")]),
         },
         { // k4 tahterevalli: çocuğun kütlesi (tork) → destek kuvveti (kuvvet dengesi); çocuk 20–60 kg
           vars: { M: { values: [20, 30, 40, 45, 60] }, L: { values: [4, 5, 6, 8] }, p: { values: [0.8, 1, 1.2, 1.5, 2, 2.4] } },
@@ -994,8 +994,8 @@
             "A uniform horizontal rod of mass {M} kg and length {L} m is attached to a hinge O on a wall at one end; its free end is held by a rope tied to the wall that makes 30° with the rod. A load of mass {m} kg hangs from the rod {d} m from the hinge. What is the tension in the rope, in N? (g = 10 m/s², sin 30° = 0.5)",
             "Ein homogener waagerechter Stab der Masse {M} kg und Länge {L} m ist an einem Ende an einem Scharnier O in der Wand befestigt; sein freies Ende wird von einem an der Wand befestigten Seil gehalten, das mit dem Stab 30° einschließt. Im Abstand {d} m vom Scharnier hängt eine Last der Masse {m} kg am Stab. Wie groß ist die Seilkraft in N? (g = 10 m/s², sin 30° = 0,5)")),
           steps: X((w) => [
-            w("1. adım, O'ya göre tork: ipin düşey bileşeni T_y·L = M·g·L/2 + m·g·d ⇒ T_y = {=10*(M/2+m*d/L):0} N.", "Step 1, torque about O: the rope's vertical component T_y·L = M·g·L/2 + m·g·d ⇒ T_y = {=10*(M/2+m*d/L):0} N.", "Schritt 1, Drehmoment um O: vertikale Seilkomponente T_y·L = M·g·L/2 + m·g·d ⇒ T_y = {=10*(M/2+m*d/L):0} N."),
-            w("2. adım: T_y = T·sin 30° olduğundan T = T_y / 0,5 = {=20*(M/2+m*d/L):0} N.", "Step 2: since T_y = T·sin 30°, T = T_y / 0.5 = {=20*(M/2+m*d/L):0} N.", "Schritt 2: wegen T_y = T·sin 30° ist T = T_y / 0,5 = {=20*(M/2+m*d/L):0} N.")]),
+            w("1. adım, O'ya göre tork: ipin düşey bileşeni T<sub>y</sub>·L = M·g·L/2 + m·g·d ⇒ T<sub>y</sub> = {=10*(M/2+m*d/L):0} N.", "Step 1, torque about O: the rope's vertical component T<sub>y</sub>·L = M·g·L/2 + m·g·d ⇒ T<sub>y</sub> = {=10*(M/2+m*d/L):0} N.", "Schritt 1, Drehmoment um O: vertikale Seilkomponente T<sub>y</sub>·L = M·g·L/2 + m·g·d ⇒ T<sub>y</sub> = {=10*(M/2+m*d/L):0} N."),
+            w("2. adım: T<sub>y</sub> = T·sin 30° olduğundan T = T<sub>y</sub> / 0,5 = {=20*(M/2+m*d/L):0} N.", "Step 2: since T<sub>y</sub> = T·sin 30°, T = T<sub>y</sub> / 0.5 = {=20*(M/2+m*d/L):0} N.", "Schritt 2: wegen T<sub>y</sub> = T·sin 30° ist T = T<sub>y</sub> / 0,5 = {=20*(M/2+m*d/L):0} N.")]),
         },
       ],
     });
