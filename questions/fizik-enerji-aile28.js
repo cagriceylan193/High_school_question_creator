@@ -120,9 +120,9 @@
       { kind: "number", points: 2, unit: "J", answer: "m * 10 * L * (1 - c) + 0.5 * m * v0 * v0", decimals: 0,
         text: L3("Cisim en alt noktadan geçerken kinetik enerjisi kaç J'dür?", "What is the kinetic energy as it passes through the lowest point, in J?", "Wie groß ist die kinetische Energie beim Durchgang durch den tiefsten Punkt, in J?"),
         partial: [{ points: 1, text: L3("Potansiyel enerji kaybının kinetik enerjiye dönüştüğünü yazar.", "States that the loss of potential energy becomes kinetic energy.", "Gibt an, dass der Verlust an potenzieller Energie zu kinetischer Energie wird.") }],
-        solution: L3("Sürtünme yok; mekanik enerji korunur: E<sub>k</sub> = {if:v0 > 0|½·m·v₀² + |}m·g·h = {if:v0 > 0|{=0.5*m*v0*v0:1} + |}{m} · 10 · {=L*(1-c):2} = {=m*10*L*(1-c)+0.5*m*v0*v0:0} J.",
-          "No friction, so mechanical energy is conserved: E<sub>k</sub> = {if:v0 > 0|½·m·v₀² + |}m·g·h = {if:v0 > 0|{=0.5*m*v0*v0:1} + |}{m} · 10 · {=L*(1-c):2} = {=m*10*L*(1-c)+0.5*m*v0*v0:0} J.",
-          "Keine Reibung, die mechanische Energie bleibt erhalten: E<sub>k</sub> = {if:v0 > 0|½·m·v₀² + |}m·g·h = {if:v0 > 0|{=0.5*m*v0*v0:1} + |}{m} · 10 · {=L*(1-c):2} = {=m*10*L*(1-c)+0.5*m*v0*v0:0} J.") },
+        solution: L3("Sürtünme yok; mekanik enerji korunur: E<sub>k</sub> = {if:v0 > 0|½·m·v₀² + |}m·g·h = {if:v0 > 0|{=0.5*m*v0*v0:1} + |}{m} · 10 · {=L*(1-c):2} = {=m*10*L*(1-c)+0.5*m*v0*v0:2} J.",
+          "No friction, so mechanical energy is conserved: E<sub>k</sub> = {if:v0 > 0|½·m·v₀² + |}m·g·h = {if:v0 > 0|{=0.5*m*v0*v0:1} + |}{m} · 10 · {=L*(1-c):2} = {=m*10*L*(1-c)+0.5*m*v0*v0:2} J.",
+          "Keine Reibung, die mechanische Energie bleibt erhalten: E<sub>k</sub> = {if:v0 > 0|½·m·v₀² + |}m·g·h = {if:v0 > 0|{=0.5*m*v0*v0:1} + |}{m} · 10 · {=L*(1-c):2} = {=m*10*L*(1-c)+0.5*m*v0*v0:2} J.") },
       { kind: "number", points: 2, unit: "m/s", answer: "sqrt(20 * L * (1 - c) + v0 * v0)", decimals: 2,
         text: L3("Cisim en alt noktadan kaç m/s hızla geçer?", "At what speed does it pass through the lowest point, in m/s?", "Mit welcher Geschwindigkeit durchläuft es den tiefsten Punkt, in m/s?"),
         solution: L3("½·m·v² = E<sub>k</sub> ⇒ v = √({if:v0 > 0|v₀² + |}2·g·h) = √({if:v0 > 0|{=v0*v0:0} + |}{=20*L*(1-c):1}) ≈ {=sqrt(20*L*(1-c)+v0*v0):2} m/s.",
@@ -170,7 +170,7 @@
       },
       { // k5 göl kıyısında ip salıncağı: ilk hızla başlar (durum değişir)
         vars: { rot: "2", ans: "1", c: "0.8", L: { values: [5, 7.5, 10] }, v0: { values: [2, 3, 4] }, m: { values: [45, 55, 65] } },
-        figure: (v, f) => { const Lp = 18 * v.L, o = ipSalinim(f, { px: 170, py: 22, Lp, aci: -37, H: Lp + 70, W: 340, tavanW: 50, Let: "L = " + f.n(v.L) + " m",
+        figure: (v, f) => { const Lp = 18 * v.L, o = ipSalinim(f, { px: 170, py: 22, Lp, aci: -37, H: Lp + 80, W: 340, tavanW: 50, Let: "L = " + f.n(v.L) + " m",
           cisim: (bx, by, ux, uy) => [f.circle(bx, by, 9, "obj"), f.arrow(bx + 11 * uy, by - 11 * ux, bx + 52 * uy, by - 52 * ux, "ln", 8),
             f.text(bx + 52 * uy + 4, by - 52 * ux + 20, "v₀ = " + f.n(v.v0) + " m/s", { a: "end", halo: true }), f.text(bx - 14, by - 6, "m = " + f.n(v.m) + " kg", { a: "end", halo: true })] });
           return o.s.add(f.su(14, 326, 22 + Lp + 50)); },
