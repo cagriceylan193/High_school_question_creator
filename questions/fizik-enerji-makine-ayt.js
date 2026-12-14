@@ -64,6 +64,214 @@
       s.add(f.text(xw - 40, yg - 36, "k = " + f.n(v.k) + " N/m", { cls: "mut" }));
       return s;
     },
+    // Kurgular (yalnız v2): k1 = ana kalıp. Model aynı (iş–enerji: başlangıç enerjisi − sürtünme işi = yay/potansiyel enerji);
+    // k2 maden vagoneti (başlangıçta kinetik enerji) tampon yayını sıkıştırıyor; k3 ters yön: sıkışmış yay takozu fırlatıyor,
+    // takoz pürüzlü bölgeden sonra rampada yükseliyor; k4 ters soru: kargo kolisinde yayın sıkışmasından μ; k5 iki geçiş:
+    // oyuncak araba yaydan geri dönüp halı şeridini ikinci kez geçerek pistte yükseliyor (h' = h − 2μd).
+    scenarios: [
+      {},
+      { // k2: maden vagoneti, ½·m·υ² − μ·m·g·d = ½·k·x²
+        vars: {
+          m: { values: [200, 250, 400, 500] },
+          v: { values: [2, 2.5, 3, 4] },
+          mu: { values: [0.05, 0.1, 0.15, 0.2] },
+          d: { values: [1, 2, 2.5, 4] },
+          k: { values: [5000, 8000, 10000, 20000, 40000, 50000, 80000] },
+          E: "m * v * v / 2 - mu * m * 10 * d",
+          x: "100 * sqrt(2 * E / k)",
+          d1: "100 * sqrt(m * v * v / k)",                                 // sürtünme yok sayıldı
+          d2: "100 * sqrt(E / k)",                                         // yay enerjisinde ½ unutuldu
+          d3: "100 * sqrt(2 * (m * v * v / 2 + mu * m * 10 * d) / k)",     // sürtünmenin işi eklendi (işaret hatası)
+          d4: "100 * sqrt(2 * (m * v * v - mu * m * 10 * d) / k)",         // kinetik enerjide ½ unutuldu
+        },
+        where: ["E >= 0.3 * m * v * v / 2", exact("x", 0), "x >= 5", "x <= 60", ...distinct(["x", "d1", "d2", "d3", "d4"], 0)],
+        text: T(
+          "Kütlesi {m} kg olan bir maden vagoneti, yatay ve düz bir rayda {v} m/s süratle ilerlerken rayın {d} m uzunluğundaki KL fren bölümüne giriyor; bu bölümde vagonete etkiyen kinetik sürtünme katsayısı {mu} kabul ediliyor. L noktasından sonra ray sürtünmesizdir ve vagonet, rayın sonundaki yay sabiti {k} N/m olan tampon yayına çarpıyor. Buna göre tampon yayı en fazla kaç cm sıkışır? (g = 10 m/s²)",
+          "A mine cart of mass {m} kg moving at {v} m/s on a straight horizontal track enters the braking section KL of the track, which is {d} m long; there the coefficient of kinetic friction acting on the cart is taken as {mu}. After L the track is frictionless, and the cart hits a buffer spring with a spring constant of {k} N/m at the end of the track. What is the maximum compression of the buffer spring, in cm? (g = 10 m/s²)",
+          "Ein Grubenwagen der Masse {m} kg fährt mit {v} m/s auf einem geraden, waagerechten Gleis und erreicht den {d} m langen Bremsabschnitt KL; dort wird die Gleitreibungszahl für den Wagen mit {mu} angenommen. Nach L ist das Gleis reibungsfrei, und der Wagen prallt am Gleisende auf eine Pufferfeder mit der Federkonstante {k} N/m. Um wie viele cm wird die Pufferfeder höchstens zusammengedrückt? (g = 10 m/s²)",
+        ),
+        steps: {
+          tr: [
+            "Vagonetin başlangıçtaki kinetik enerjisi: ½·m·υ² = ½ · {m} · {v}² = {=m*v*v/2} J.",
+            "Fren bölümünde sürtünmenin işi μ·m·g·d = {mu} · {m} · 10 · {d} = {=mu*m*10*d} J; tampona ulaşan kinetik enerji {E} J.",
+            "Tampon en çok sıkıştığında vagonet durur: ½·k·x² = {E} → x = √(2 · {E} / {k}) = {=x/100} m = {x} cm.",
+          ],
+          en: [
+            "Initial kinetic energy of the cart: ½·m·υ² = ½ · {m} · {v}² = {=m*v*v/2} J.",
+            "On the braking section friction does work μ·m·g·d = {mu} · {m} · 10 · {d} = {=mu*m*10*d} J; kinetic energy reaching the buffer: {E} J.",
+            "At maximum compression the cart stops: ½·k·x² = {E} → x = √(2 · {E} / {k}) = {=x/100} m = {x} cm.",
+          ],
+          de: [
+            "Anfängliche kinetische Energie des Wagens: ½·m·υ² = ½ · {m} · {v}² = {=m*v*v/2} J.",
+            "Im Bremsabschnitt verrichtet die Reibung die Arbeit μ·m·g·d = {mu} · {m} · 10 · {d} = {=mu*m*10*d} J; am Puffer ankommende kinetische Energie {E} J.",
+            "Bei größter Stauchung steht der Wagen still: ½·k·x² = {E} → x = √(2 · {E} / {k}) = {=x/100} m = {x} cm.",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(340, 160), yg = 112, xK = 118, xL = 118 + 26 * v.d, xw = 326;
+          s.add(f.zemin("ray", 10, xw, yg), f.duvar(xw, yg - 50, yg, 1));
+          s.add(f.nesne("wagon", 22, yg - 36, 64, 36, ""), f.text(54, yg - 15, f.$("m") + " kg", { halo: true }), f.arrow(34, yg - 50, 82, yg - 50, "acc", 8), f.text(58, yg - 64, "υ = " + f.$("v") + " m/s", { halo: true }));
+          s.add(f.rect(xK, yg - 4, xL - xK, 4, "liq3"));   // kumlu fren bölümü
+          s.add(f.text(xK, yg + 16, "K"), f.text(xL, yg + 16, "L"), f.text((xK + xL) / 2, yg - 16, "μ = " + f.$("mu"), { cls: "mut", halo: true }));
+          s.add(f.dimH(xK, xL, yg + 26, f.$("d") + " m", true, true));
+          s.add(f.yayCiz(xw - 62, yg - 18, xw, yg - 18, 8, 7), f.rect(xw - 68, yg - 32, 6, 28, "obj", 1));
+          s.add(f.text(xw - 46, yg - 46, "k = " + f.$("k") + " N/m", { cls: "mut", halo: true }));
+          return s;
+        },
+      },
+      { // k3: sıkışmış yay takozu fırlatıyor; ½·k·x² − μ·m·g·d = m·g·h
+        vars: {
+          m: { values: [0.2, 0.25, 0.4, 0.5] },
+          k: { values: [200, 400, 500, 800, 1000] },
+          xc: { values: [5, 10, 15, 20] },
+          mu: { values: [0.1, 0.2, 0.25, 0.5] },
+          d: { values: [0.2, 0.4, 0.5, 1] },
+          Es: "k * xc * xc / 20000",
+          H: "100 * (Es - mu * m * 10 * d) / (m * 10)",
+          d1: "100 * Es / (m * 10)",                         // sürtünme yok sayıldı
+          d2: "100 * (2 * Es - mu * m * 10 * d) / (m * 10)",  // yay enerjisinde ½ unutuldu
+          d3: "100 * (Es + mu * m * 10 * d) / (m * 10)",      // sürtünmenin işi eklendi (işaret hatası)
+          d4: "2 * H",                                       // potansiyel enerji ½·m·g·h sanıldı
+        },
+        where: [exact("H", 0), "H >= 5", "H <= 120", ...distinct(["H", "d1", "d2", "d3", "d4"], 0)],
+        answer: "H",
+        text: T(
+          "Fizik laboratuvarında yatay bir masaya duvara dayalı, yay sabiti {k} N/m olan bir yay konmuştur. Yay {xc} cm sıkıştırılıyor ve ucuna {m} kg kütleli bir tahta takoz dayanarak sistem serbest bırakılıyor. Yaydan ayrılan takoz, masanın {d} m uzunluğundaki pürüzlü KL bölgesini geçiyor; bu bölgede kinetik sürtünme katsayısı {mu} olarak ölçülmüştür. Masanın geri kalanı ve L'den sonraki rampa sürtünmesizdir. Buna göre takoz rampada en fazla kaç cm yüksekliğe çıkar? (g = 10 m/s²; takozun boyutları önemsizdir.)",
+          "In a physics lab a spring with a spring constant of {k} N/m rests against a wall on a horizontal table. The spring is compressed by {xc} cm, a wooden block of mass {m} kg is placed against its end, and the system is released. After leaving the spring the block crosses the rough section KL of the table, which is {d} m long; there the coefficient of kinetic friction was measured as {mu}. The rest of the table and the ramp after L are frictionless. To what maximum height on the ramp does the block rise, in cm? (g = 10 m/s²; the size of the block is negligible.)",
+          "Im Physiklabor liegt auf einem waagerechten Tisch eine an einer Wand abgestützte Feder mit der Federkonstante {k} N/m. Die Feder wird um {xc} cm zusammengedrückt, ein Holzklotz der Masse {m} kg wird an ihr Ende gelegt und das System losgelassen. Nach dem Ablösen von der Feder überquert der Klotz den {d} m langen rauen Abschnitt KL des Tisches; dort wurde die Gleitreibungszahl {mu} gemessen. Der übrige Tisch und die Rampe nach L sind reibungsfrei. Bis zu welcher Höhe in cm steigt der Klotz auf der Rampe höchstens? (g = 10 m/s²; die Größe des Klotzes ist vernachlässigbar.)",
+        ),
+        steps: {
+          tr: [
+            "Yayda depolanan enerji: ½·k·x² = ½ · {k} · ({=xc/100})² = {Es} J.",
+            "Pürüzlü bölgede sürtünmenin işi μ·m·g·d = {mu} · {m} · 10 · {d} = {=mu*m*10*d} J kaybolur → rampaya ulaşan kinetik enerji {=Es-mu*m*10*d} J.",
+            "Takoz en yüksek noktada durur: m·g·h = {=Es-mu*m*10*d} → h = {=Es-mu*m*10*d} / ({m} · 10) = {=H/100} m = {H} cm.",
+          ],
+          en: [
+            "Energy stored in the spring: ½·k·x² = ½ · {k} · ({=xc/100})² = {Es} J.",
+            "On the rough section friction does work μ·m·g·d = {mu} · {m} · 10 · {d} = {=mu*m*10*d} J, which is lost → kinetic energy reaching the ramp: {=Es-mu*m*10*d} J.",
+            "The block stops at its highest point: m·g·h = {=Es-mu*m*10*d} → h = {=Es-mu*m*10*d} / ({m} · 10) = {=H/100} m = {H} cm.",
+          ],
+          de: [
+            "In der Feder gespeicherte Energie: ½·k·x² = ½ · {k} · ({=xc/100})² = {Es} J.",
+            "Auf dem rauen Abschnitt verrichtet die Reibung die Arbeit μ·m·g·d = {mu} · {m} · 10 · {d} = {=mu*m*10*d} J, die verloren geht → an der Rampe ankommende kinetische Energie {=Es-mu*m*10*d} J.",
+            "Am höchsten Punkt bleibt der Klotz stehen: m·g·h = {=Es-mu*m*10*d} → h = {=Es-mu*m*10*d} / ({m} · 10) = {=H/100} m = {H} cm.",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(360, 200), yz = 150, xb = 52, xK = 150, xL = xK + 90 * v.d, xr = 252, A = (35 * Math.PI) / 180, hp = 44, xh = xr + hp / Math.tan(A);
+          s.add(f.yayAtici({ xW: 20, yz, xb, bw: 58, bh: 28, tur: "wood", ad: "", x2: 352, xDoga: xb + 1.6 * v.xc, xEt: "x = " + f.$("xc") + " cm", purus: [xK, xL], rampa: { x: xr, L: 96, aci: 35 } }));
+          s.add(f.text(20, yz - 80, "k = " + f.$("k") + " N/m", { a: "start", cls: "mut", halo: true }), f.text(xb + 62, yz - 40, "m = " + f.$("m") + " kg", { a: "start", halo: true }));
+          s.add(f.text(xK, yz + 16, "K"), f.text(xL, yz + 16, "L"), f.text((xK + xL) / 2, yz - 14, "μ = " + f.$("mu"), { cls: "mut", halo: true }));
+          s.add(f.dimH(xK, xL, yz + 26, f.$("d") + " m", true, true));
+          s.add(f.dashed(xr + 4, yz - hp, xh, yz - hp), f.dot(xh, yz - hp, 3), f.dimV(xr + 4, yz - hp, yz, "h = ?", true, true));
+          return s;
+        },
+      },
+      { // k4: ters soru — yayın sıkışmasından fren şeridinin μ'sü; m·g·h − μ·m·g·d = ½·k·x²
+        vars: {
+          m: { values: [2, 4, 5, 8] },
+          h: { values: [0.5, 1, 1.5, 2] },
+          k: { values: [1000, 2000, 4000, 5000] },
+          xc: { values: [10, 15, 20] },
+          d: { values: [1, 2, 2.5, 4] },
+          Es: "k * xc * xc / 20000",
+          mu: "(m * 10 * h - Es) / (m * 10 * d)",
+          d1: "h / d",                                // yay yok sayıldı (cisim durur sanıldı)
+          d2: "(m * 10 * h - 2 * Es) / (m * 10 * d)", // yay enerjisinde ½ unutuldu
+          d3: "(m * 10 * h + Es) / (m * 10 * d)",     // yay enerjisi kayba eklendi (işaret hatası)
+          d4: "Es / (m * 10 * d)",                    // yalnız yay enerjisi sürtünmeye yazıldı
+        },
+        where: [exact("mu", 2), "mu >= 0.1", "mu <= 0.6", "d2 >= 0.05", ...distinct(["mu", "d1", "d2", "d3", "d4"], 2)],
+        answer: "mu", unit: "", decimals: 2,
+        text: T(
+          "Bir kargo deposunda {m} kg kütleli bir koli, sürtünmesi önemsiz makaralı bir oluğun {h} m yüksekliğindeki ucundan serbest bırakılıyor. Koli oluğun sonunda yatay zemindeki {d} m uzunluğundaki KL kauçuk fren şeridini geçiyor. L noktasından sonra zemin sürtünmesizdir ve koli, yay sabiti {k} N/m olan bir tampon yayını en fazla {xc} cm sıkıştırarak bir an duruyor. Buna göre koli ile kauçuk şerit arasındaki kinetik sürtünme katsayısı kaçtır? (g = 10 m/s²; kolinin boyutları önemsizdir.)",
+          "In a parcel depot a box of mass {m} kg is released from the top of a roller chute with negligible friction, at a height of {h} m. At the end of the chute it crosses the rubber braking strip KL on the horizontal floor, which is {d} m long. After L the floor is frictionless, and the box comes to rest for an instant after compressing a buffer spring with a spring constant of {k} N/m by at most {xc} cm. What is the coefficient of kinetic friction between the box and the rubber strip? (g = 10 m/s²; the size of the box is negligible.)",
+          "In einem Paketlager wird ein Paket der Masse {m} kg am oberen Ende einer Rollenrutsche mit vernachlässigbarer Reibung in {h} m Höhe losgelassen. Am Ende der Rutsche überquert es den {d} m langen Gummi-Bremsstreifen KL auf dem waagerechten Boden. Nach L ist der Boden reibungsfrei, und das Paket kommt kurz zur Ruhe, nachdem es eine Pufferfeder mit der Federkonstante {k} N/m um höchstens {xc} cm zusammengedrückt hat. Wie groß ist die Gleitreibungszahl zwischen Paket und Gummistreifen? (g = 10 m/s²; die Größe des Pakets ist vernachlässigbar.)",
+        ),
+        steps: {
+          tr: [
+            "Başlangıçtaki enerji: m·g·h = {m} · 10 · {h} = {=m*10*h} J. Yay en çok sıkıştığında depolanan enerji: ½·k·x² = ½ · {k} · ({=xc/100})² = {Es} J.",
+            "Aradaki fark kauçuk şeritte sürtünmenin yaptığı iştir: μ·m·g·d = {=m*10*h} − {Es} = {=m*10*h-Es} J.",
+            "μ = {=m*10*h-Es} / ({m} · 10 · {d}) = {mu}.",
+          ],
+          en: [
+            "Initial energy: m·g·h = {m} · 10 · {h} = {=m*10*h} J. Energy stored at maximum compression: ½·k·x² = ½ · {k} · ({=xc/100})² = {Es} J.",
+            "The difference is the work done by friction on the rubber strip: μ·m·g·d = {=m*10*h} − {Es} = {=m*10*h-Es} J.",
+            "μ = {=m*10*h-Es} / ({m} · 10 · {d}) = {mu}.",
+          ],
+          de: [
+            "Anfangsenergie: m·g·h = {m} · 10 · {h} = {=m*10*h} J. Bei größter Stauchung gespeicherte Energie: ½·k·x² = ½ · {k} · ({=xc/100})² = {Es} J.",
+            "Die Differenz ist die Reibungsarbeit auf dem Gummistreifen: μ·m·g·d = {=m*10*h} − {Es} = {=m*10*h-Es} J.",
+            "μ = {=m*10*h-Es} / ({m} · 10 · {d}) = {mu}.",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(380, 184), yg = 140, x0 = 96, xb = 186, ht = 30 + 40 * v.h, xK = 200, xL = xK + 20 * v.d, xw = 366;
+          s.add(f.line(x0, yg - ht, xb, yg, "track"), f.line(xb, yg, xw, yg, "track"), f.ground(x0 - 10, xw, yg), f.duvar(xw, yg - 46, yg, 1));
+          const A = Math.atan2(ht, xb - x0), L = Math.hypot(ht, xb - x0);
+          for (let u = 10; u < L - 4; u += 13) s.add(f.circle(x0 + u * Math.cos(A) - 4 * Math.sin(A), yg - ht + u * Math.sin(A) + 4 * Math.cos(A), 3.5));
+          const ang = (A * 180) / Math.PI, cx = x0 + 12 * Math.cos(A), cy = yg - ht + 12 * Math.sin(A);
+          s.add(`<g transform="rotate(${ang.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})">` + f.nesne("parcel", cx - 4, cy - 20, 24, 20, "") + "</g>");
+          s.add(f.dimV(x0 - 18, yg - ht, yg, "h = " + f.$("h") + " m", true, true), f.text(cx + 18, cy - 22, f.$("m") + " kg", { a: "start", halo: true }));
+          s.add(f.rect(xK, yg - 3, xL - xK, 3, "obj"), f.text(xK, yg + 16, "K"), f.text(xL, yg + 16, "L"), f.text((xK + xL) / 2, yg - 14, "μ = ?", { cls: "mut", halo: true }));
+          s.add(f.dimH(xK, xL, yg + 26, f.$("d") + " m", true, true));
+          const xs = xw - 52 + 1.2 * v.xc;   // sıkışmış yayın ucu (ölçekli)
+          s.add(f.yayCiz(xs, yg - 14, xw, yg - 14, 8, 6), f.nesne("parcel", xs - 24, yg - 26, 24, 26, ""), f.dashed(xw - 52, yg - 42, xw - 52, yg));
+          s.add(f.dimH(xw - 52, xs, yg - 48, "x = " + f.$("xc") + " cm", false, true), f.text(xw - 6, yg - 82, "k = " + f.$("k") + " N/m", { a: "end", cls: "mut", halo: true }));
+          return s;
+        },
+      },
+      { // k5: iki geçiş — yaydan dönen araba halıyı ikinci kez geçer; m·g·h' = m·g·h − 2·μ·m·g·d → h' = h − 2·μ·d
+        vars: {
+          m: { values: [0.1, 0.15, 0.2] },
+          k: { values: [20, 40, 50, 80] },
+          h: { values: [40, 50, 60, 75, 80, 100] },
+          d: { values: [20, 25, 30, 40, 50] },
+          mu: { values: [0.1, 0.2, 0.25] },
+          r: "h - 2 * mu * d",
+          d1: "h - mu * d",        // halı yalnız bir kez sayıldı
+          d2: "h",                 // sürtünme yok sayıldı (yay enerjiyi geri verdi)
+          d3: "h - 4 * mu * d",    // her geçiş iki kez sayıldı
+          d4: "2 * mu * d",        // kaybedilen yükseklik cevap sanıldı
+        },
+        where: [exact("r", 0), "r >= 10", "d3 >= 2", ...distinct(["r", "d1", "d2", "d3", "d4"], 0)],
+        answer: "r",
+        text: T(
+          "Kütlesi {m} kg olan bir oyuncak araba, sürtünmesiz eğri bir pistin {h} cm yüksekliğindeki noktasından serbest bırakılıyor. Araba pistin sonunda yatay zemindeki {d} cm uzunluğundaki KL halı şeridini geçiyor; halıda arabaya etkiyen sürtünme kuvvetinin büyüklüğü, arabanın ağırlığının {mu} katıdır. L'den sonra zemin sürtünmesizdir; araba, yay sabiti {k} N/m olan bir yaya çarpıp geri dönüyor, halıyı yeniden geçip pistte yükseliyor. Buna göre araba pistte en fazla kaç cm yüksekliğe çıkar? (Arabanın boyutları önemsizdir; yay enerji kaybettirmez.)",
+          "A toy car of mass {m} kg is released from a point at a height of {h} cm on a frictionless curved track. At the end of the track it crosses the carpet strip KL on the horizontal floor, which is {d} cm long; on the carpet the friction force on the car is {mu} times its weight. After L the floor is frictionless; the car hits a spring with a spring constant of {k} N/m, bounces back, crosses the carpet again and climbs the track. To what maximum height on the track does the car rise, in cm? (The size of the car is negligible; the spring causes no energy loss.)",
+          "Ein Spielzeugauto der Masse {m} kg wird an einer reibungsfreien gekrümmten Bahn in {h} cm Höhe losgelassen. Am Ende der Bahn überquert es den {d} cm langen Teppichstreifen KL auf dem waagerechten Boden; auf dem Teppich beträgt die Reibungskraft auf das Auto das {mu}-Fache seiner Gewichtskraft. Nach L ist der Boden reibungsfrei; das Auto prallt auf eine Feder mit der Federkonstante {k} N/m, rollt zurück, überquert den Teppich erneut und fährt die Bahn hinauf. Bis zu welcher Höhe in cm steigt das Auto auf der Bahn höchstens? (Die Größe des Autos ist vernachlässigbar; die Feder verursacht keinen Energieverlust.)",
+        ),
+        steps: {
+          tr: [
+            "Gidişte: araba halıyı bir kez geçer, sürtünme μ·m·g·d kadar enerji alır; yaya kalan enerjiyi yay sıkışırken depolar ve geri verir (kayıp yok).",
+            "Dönüşte araba halıyı ikinci kez geçer: toplam kayıp 2·μ·m·g·d. Enerji: m·g·h' = m·g·h − 2·μ·m·g·d → h' = h − 2·μ·d (kütle ve k sonucu etkilemez).",
+            "h' = {h} − 2 · {mu} · {d} = {r} cm.",
+          ],
+          en: [
+            "On the way out the car crosses the carpet once and friction takes μ·m·g·d of energy; the spring stores the rest while compressed and gives it back (no loss).",
+            "On the way back the car crosses the carpet a second time: total loss 2·μ·m·g·d. Energy: m·g·h' = m·g·h − 2·μ·m·g·d → h' = h − 2·μ·d (the mass and k do not affect the result).",
+            "h' = {h} − 2 · {mu} · {d} = {r} cm.",
+          ],
+          de: [
+            "Auf dem Hinweg überquert das Auto den Teppich einmal, die Reibung nimmt μ·m·g·d an Energie; den Rest speichert die Feder beim Zusammendrücken und gibt ihn zurück (kein Verlust).",
+            "Auf dem Rückweg überquert das Auto den Teppich ein zweites Mal: Gesamtverlust 2·μ·m·g·d. Energie: m·g·h' = m·g·h − 2·μ·m·g·d → h' = h − 2·μ·d (Masse und k beeinflussen das Ergebnis nicht).",
+            "h' = {h} − 2 · {mu} · {d} = {r} cm.",
+          ],
+        },
+        figure: (v, f) => {
+          const s = f.svg(380, 184), yb = 140, x0 = 100, xb = 210, H = 1.1 * v.h, xK = 222, xL = xK + 1.6 * v.d, xw = 366;
+          const o = { x0, x1: xw, yb, h: H, profil: "ozel", pts: [[x0, yb - H], [x0 + 40, yb - H * 0.42], [x0 + 80, yb - H * 0.08], [xb, yb], [xw, yb]] };
+          s.add(f.kaykayYolu(o), f.duvar(xw, yb - 44, yb, 1));
+          const cx = x0 + 10, cy = f.profilY(o, cx), ang = (Math.atan2(f.profilY(o, cx + 3) - f.profilY(o, cx - 3), 6) * 180) / Math.PI;
+          s.add(`<g transform="rotate(${ang.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})">` + f.nesne("cart", cx - 13, cy - 16, 26, 16, "") + "</g>");
+          s.add(f.text(cx + 22, cy - 14, f.$("m") + " kg", { a: "start", halo: true }), f.dimV(x0 - 14, yb - H, yb, "h = " + f.$("h") + " cm", true, true));
+          s.add(f.rect(xK, yb - 3, xL - xK, 3, "liq2"), f.text(xK, yb + 20, "K"), f.text(xL, yb + 20, "L"), f.text((xK + xL) / 2, yb - 14, "μ = " + f.$("mu"), { cls: "mut", halo: true }));
+          s.add(f.dimH(xK, xL, yb + 28, f.$("d") + " cm", true, true));
+          s.add(f.yayCiz(xw - 50, yb - 12, xw, yb - 12, 8, 6), f.rect(xw - 55, yb - 22, 5, 18, "obj", 1), f.text(xw - 25, yb - 58, "k = " + f.$("k") + " N/m", { cls: "mut", halo: true }));
+          return s;
+        },
+      },
+    ],
   });
 
   // ---------- 2) F–x grafiğinden üç yayda depolanan enerji sıralaması (grafikli) ----------

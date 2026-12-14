@@ -4366,6 +4366,24 @@ const SOLVERS = {
   // --- 4. tur AYT (questions/fizik-enerji-makine-ayt.js) ---
   "fiz12-enerji-rampa-puruzlu-yay-sikisma": (s) => {
     // kinematik: rampanın dibinde v² = 2gh, pürüzlü bölgede a = −μg, yayda BHH genliği x = v·√(m/k)
+    const k = s.kurgu || 1;
+    if (k === 2) return Math.sqrt(s.v * s.v - 2 * s.mu * G * s.d) * Math.sqrt(s.m / s.k) * 100;   // vagonet: υ₀ verilmiş
+    if (k === 3) {
+      // yaydan ayrılış hızı υ = ω·x (ω = √(k/m)); pürüzlü bölgede υ² azalır; rampada h = υ²/2g
+      const x = s.xc / 100, v2 = (s.k / s.m) * x * x - 2 * s.mu * G * s.d;
+      return (v2 / (2 * G)) * 100;
+    }
+    if (k === 4) {
+      // yaya çarpma hızı x = υ·√(m/k) → υ² = x²·k/m ; pürüzlü bölgede υ² = 2gh − 2μgd → μ
+      const x = s.xc / 100, v2 = (x * x * s.k) / s.m;
+      return (2 * G * s.h - v2) / (2 * G * s.d);
+    }
+    if (k === 5) {
+      // adım adım: iniş υ² = 2gh, halı (−2μgd), yay hızı tersler, halı (−2μgd), çıkış h' = υ²/2g (cm)
+      let v2 = 2 * G * (s.h / 100);
+      for (let i = 0; i < 2; i++) v2 -= 2 * s.mu * G * (s.d / 100);
+      return (v2 / (2 * G)) * 100;
+    }
     const v2 = 2 * G * s.h - 2 * s.mu * G * s.d;
     return Math.sqrt(v2) * Math.sqrt(s.m / s.k) * 100;
   },
