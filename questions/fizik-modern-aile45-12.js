@@ -28,7 +28,7 @@
       2: (v, f) => M45_graf(f, { xmax: v.f1 + 2, ymin: -v.W - 0.5, ymax: v.K1 + 0.6, cizgi: [[v.f0, v.f1 + 1.5, 0.4]], xt: [v.f1], yt: [v.K1, -v.W], nokta: [[v.f1, v.K1], [0, -v.W]], uzat: true }),
       3: (v, f) => M45_graf(f, { xmax: v.f2 + 1.5, ymax: v.K2 + 0.5, cizgi: [[v.f0, v.f2 + 1, v.s]], xt: [v.f1, v.f2], yt: [v.K1, v.K2], nokta: [[v.f1, v.K1], [v.f2, v.K2]] }),
       4: (v, f) => M45_graf(f, { xmax: v.f + 1.5, ymax: v.KA + 0.7, cizgi: [[v.fA, v.f + 1, 0.4, "A"], [v.fB, v.f + 1, 0.4, "B"]], xt: [v.fA, v.fB, v.f], yt: [v.KA], nokta: [[v.f, v.KA]] }),
-      5: (v, f) => M45_graf(f, { xmax: v.ans + 1.5, ymax: Math.max(v.K1, v.Kt) + 0.5, cizgi: [[v.f0, v.ans + 1, 0.4]], xt: [v.f0, v.f1], yt: [v.K1, v.Kt], nokta: [[v.f1, v.K1]] }),
+      5: (v, f) => M45_graf(f, { xmax: Math.max(v.ans, v.f1) + 1.5, ymax: Math.max(v.K1, v.Kt) + 0.5, cizgi: [[v.f0, Math.max(v.ans, v.f1) + 0.6, 0.4]], xt: [v.f0, v.f1], yt: [v.K1, v.Kt], nokta: [[v.f1, v.K1]] }),
     };
     const GRAF = X((w) => w("Grafikte frekans 10¹⁴ Hz, K<sub>maks</sub> eV birimindedir.", "In the graph the frequency is in 10¹⁴ Hz and K<sub>max</sub> in eV.", "Im Diagramm ist die Frequenz in 10¹⁴ Hz und K<sub>max</sub> in eV angegeben."));
     QB.add({
