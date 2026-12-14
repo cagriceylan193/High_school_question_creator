@@ -123,4 +123,111 @@
       },
     ],
   });
+
+  // ---- şekil: sıvının dibinde duran cisim + yatay çekme kuvveti (+ düşey halat) ----
+  // o: {kap, cls, lh (sıvı px), kind, w, h (cisim px), Flbl (yatay kuvvet etiketi), Tlbl (düşey halat etiketi), not: [yazılar]}
+  function dipFig(f, o) {
+    const s = f.svg(400, 190), X0 = 14, BY = 30, BW = 200, BH = 140, YB = BY + BH, cx = 90;
+    s.add(f.kapSivi(X0, BY, BW, BH, o.lh, { kind: o.kap, cls: o.cls || "liq" }));
+    s.add(f.cisimSekli(cx, YB - o.h / 2, o.w, o.h, o.kind));
+    const xa = cx + o.w / 2 + 2, ya = YB - o.h / 2;
+    s.add(f.arrow(xa, ya, xa + 56, ya, "acc"), f.text(xa + 46, ya - 12, o.Flbl, { halo: true, size: 12 }));
+    if (o.Tlbl) s.add(f.line(cx, YB - o.h, cx, 8), f.arrow(cx, YB - o.h - 6, cx, YB - o.h - 40, "acc"), f.text(cx + 8, YB - o.h - 30, o.Tlbl, { a: "start", halo: true, size: 12 }));
+    o.not.forEach((n, i) => s.add(f.text(230, 44 + 20 * i, n, { a: "start", halo: true, size: 12 })));
+    return s;
+  }
+
+  // ======================================================================================
+  // ORTA · yazili-kaldirma-dipte-surukleme: sıvının dibindeki cisim; F_k, zeminin tepkisi N = G − F_k (− T),
+  //   sürtünmeyi yenen yatay kuvvet F = k · N (k2 ters: ölçülen F'den k).
+  // ======================================================================================
+  QB.add({
+    id: "yazili-kaldirma-dipte-surukleme", subject: "fizik", topic: "kaldirma", grade: 10, level: 2,
+    aile: "kaldirma-dipte-surukleme", type: "yazili", outcome: "FİZ.9.3.5",
+    parts: [
+      { kind: "number", points: 2, unit: U("N"), answer: "Fk", decimals: 2,
+        text: L3("Sıvının cisme uyguladığı kaldırma kuvveti kaç N'dur? (g = 10 m/s²)", "How large is the buoyant force the liquid exerts on the body, in N? (g = 10 m/s²)", "Wie groß ist der Auftrieb, den die Flüssigkeit auf den Körper ausübt, in N? (g = 10 m/s²)"),
+        solution: K5(
+          ["Cisim tamamen suyun içinde: F_k = d_su · V · g = 1000 kg/m³ · {=V/1000:3} m³ · 10 m/s² = {Fk} N.",
+            "Taş tamamen tuzlu suyun içinde: F_k = d · V · g = 1200 kg/m³ · {=V/1000000:6} m³ · 10 m/s² = {Fk} N.",
+            "Ağırlık bloğu tamamen suyun içinde: F_k = 1000 kg/m³ · {=V/1000000:6} m³ · 10 m/s² = {Fk} N.",
+            "Bloğun yalnız su içindeki kısmı kaldırma kuvveti alır: V_batık = 30 cm · 40 cm · {hs} cm = {=1200*hs} cm³. F_k = 1000 kg/m³ · {=1200*hs/1000000:3} m³ · 10 m/s² = {Fk} N.",
+            "Çapa tamamen suyun içinde: F_k = 1000 kg/m³ · {=V/1000:3} m³ · 10 m/s² = {Fk} N."],
+          ["The body is completely under water: F_b = d_water · V · g = 1000 kg/m³ · {=V/1000:3} m³ · 10 m/s² = {Fk} N.",
+            "The stone is completely in the salt water: F_b = d · V · g = 1200 kg/m³ · {=V/1000000:6} m³ · 10 m/s² = {Fk} N.",
+            "The weight block is completely under water: F_b = 1000 kg/m³ · {=V/1000000:6} m³ · 10 m/s² = {Fk} N.",
+            "Only the part of the block under water is buoyed: V_sub = 30 cm · 40 cm · {hs} cm = {=1200*hs} cm³. F_b = 1000 kg/m³ · {=1200*hs/1000000:3} m³ · 10 m/s² = {Fk} N.",
+            "The anchor is completely under water: F_b = 1000 kg/m³ · {=V/1000:3} m³ · 10 m/s² = {Fk} N."],
+          ["Der Körper ist ganz unter Wasser: F_A = d_W · V · g = 1000 kg/m³ · {=V/1000:3} m³ · 10 m/s² = {Fk} N.",
+            "Der Stein ist ganz im Salzwasser: F_A = d · V · g = 1200 kg/m³ · {=V/1000000:6} m³ · 10 m/s² = {Fk} N.",
+            "Der Gewichtsblock ist ganz unter Wasser: F_A = 1000 kg/m³ · {=V/1000000:6} m³ · 10 m/s² = {Fk} N.",
+            "Nur der Teil des Blocks unter Wasser erfährt Auftrieb: V_eing = 30 cm · 40 cm · {hs} cm = {=1200*hs} cm³. F_A = 1000 kg/m³ · {=1200*hs/1000000:3} m³ · 10 m/s² = {Fk} N.",
+            "Der Anker ist ganz unter Wasser: F_A = 1000 kg/m³ · {=V/1000:3} m³ · 10 m/s² = {Fk} N."]) },
+      { kind: "number", points: 2, unit: U("N"), answer: "Nt", decimals: 2,
+        partial: [{ points: 1, text: L3("Cismin ağırlığını G = m · g ile doğru bulur.", "Finds the weight correctly with G = m · g.", "Bestimmt das Gewicht richtig mit G = m · g.") }],
+        text: L3("Zeminin cisme uyguladığı tepki kuvveti kaç N'dur?", "How large is the normal force the bottom exerts on the body, in N?", "Wie groß ist die Normalkraft, die der Boden auf den Körper ausübt, in N?"),
+        solution: L3("G = m · g = {G} N. Düşeyde denge: N + F_k{if:kurgu == 5| + T|} = G ⇒ N = {G} − {Fk}{if:kurgu == 5| − {T}|} = {Nt} N.",
+          "G = m · g = {G} N. Vertical equilibrium: N + F_b{if:kurgu == 5| + T|} = G ⇒ N = {G} − {Fk}{if:kurgu == 5| − {T}|} = {Nt} N.",
+          "G = m · g = {G} N. Gleichgewicht in der Senkrechten: N + F_A{if:kurgu == 5| + T|} = G ⇒ N = {G} − {Fk}{if:kurgu == 5| − {T}|} = {Nt} N.") },
+      { kind: "number", points: 2, unit: U("N"), answer: "F", decimals: 2,
+        text: L3("{if:kurgu == 3|Duran cismi harekete geçirebilecek en küçük yatay kuvvet|Cismi sabit hızla sürüklemek için gereken yatay kuvvet} kaç N'dur?", "{if:kurgu == 3|What is the smallest horizontal force that can start the resting body moving|What horizontal force is needed to drag the body at constant speed}, in N?", "{if:kurgu == 3|Wie groß ist die kleinste waagerechte Kraft, die den ruhenden Körper in Bewegung setzen kann|Welche waagerechte Kraft ist nötig, um den Körper mit konstanter Geschwindigkeit zu ziehen}, in N?"),
+        solution: L3("{if:kurgu == 3|Statik sürtünme kuvvetinin en büyük değeri aşılmalı: F = k_s · N = {k} · {Nt} = {F} N.|Sabit hızda yatayda net kuvvet sıfır: F = f_s = k · N = {k} · {Nt} = {F} N.}",
+          "{if:kurgu == 3|The maximum static friction must be overcome: F = k_s · N = {k} · {Nt} = {F} N.|At constant speed the net horizontal force is zero: F = f = k · N = {k} · {Nt} = {F} N.}",
+          "{if:kurgu == 3|Die maximale Haftreibung muss überwunden werden: F = k_H · N = {k} · {Nt} = {F} N.|Bei konstanter Geschwindigkeit ist die waagerechte Gesamtkraft null: F = F_R = k · N = {k} · {Nt} = {F} N.}") },
+      { kind: "text", points: 2,
+        text: L3("Sıvı tamamen boşaltılsaydı ve diğer her şey aynı kalsaydı, cismi aynı biçimde hareket ettirmek için gereken yatay kuvvet nasıl değişirdi? Gerekçenizi yazınız.", "If the liquid were drained completely and everything else stayed the same, how would the horizontal force needed to move the body in the same way change? Give your reason.", "Wenn die Flüssigkeit ganz abgelassen würde und alles andere gleich bliebe, wie würde sich die waagerechte Kraft ändern, die nötig ist, um den Körper auf dieselbe Weise zu bewegen? Begründen Sie."),
+        model: L3("Kuvvet artar. Sıvı yokken kaldırma kuvveti olmaz, zeminin tepki kuvveti F_k kadar büyür (N = G{if:kurgu == 5| − T|}). Sürtünme kuvveti tepki kuvvetiyle orantılı (f = k · N) olduğundan gereken yatay kuvvet de k · F_k kadar artar.",
+          "The force increases. Without liquid there is no buoyant force, so the normal force grows by F_b (N = G{if:kurgu == 5| − T|}). Friction is proportional to the normal force (f = k · N), so the required horizontal force grows by k · F_b.",
+          "Die Kraft nimmt zu. Ohne Flüssigkeit gibt es keinen Auftrieb, die Normalkraft wächst um F_A (N = G{if:kurgu == 5| − T|}). Die Reibung ist proportional zur Normalkraft (F_R = k · N), also wächst die nötige waagerechte Kraft um k · F_A."),
+        rubric: [
+          { points: 1, text: L3("Kuvvetin arttığını belirtir.", "States that the force increases.", "Gibt an, dass die Kraft zunimmt.") },
+          { points: 1, text: L3("Kaldırma kuvveti kalkınca tepki kuvvetinin, dolayısıyla sürtünmenin arttığını gerekçe gösterir.", "Reasons that without buoyancy the normal force, and hence friction, increases.", "Begründet, dass ohne Auftrieb die Normalkraft und damit die Reibung zunimmt.") },
+        ] },
+    ],
+    scenarios: [
+      { // k1 su altı robotu göl dibinde beton bloğu sabit hızla sürüklüyor
+        vars: { V: { values: [20, 25, 30] }, k: { values: [0.4, 0.5] }, G: "24 * V", Fk: "10 * V", Nt: "G - Fk", F: "k * Nt" },
+        figure: (v, f) => dipFig(f, { kap: "havuz", lh: 120, kind: "blok", w: OLC(v.V, 30, 40, 54), h: OLC(v.V, 30, 26, 34), Flbl: "F",
+          not: [FC(f, "beton blok", "concrete block", "Betonblock"), "V = " + f.$("V") + " L", "d_{beton} = " + f.n(2.4) + " g/cm³", "k = " + f.$("k"), "d_{su} = " + f.n(1) + " g/cm³"] }),
+        text: X((w) => w("Bir baraj gölünün dibinde hacmi {V} L olan beton bir blok (özkütlesi 2,4 g/cm³) duruyor. Bir su altı robotu bloğu, göl tabanı üzerinde yatay ve sabit hızla sürüklüyor. Blok ile taban arasındaki kinetik sürtünme katsayısı k = {k} olarak ölçülmüştür; suyun özkütlesi 1 g/cm³'tür.",
+          "A concrete block (density 2.4 g/cm³) of volume {V} L lies on the bottom of a reservoir. An underwater robot drags the block horizontally along the bottom at constant speed. The coefficient of kinetic friction between block and bottom is k = {k}; the density of water is 1 g/cm³.",
+          "Auf dem Grund eines Stausees liegt ein Betonblock (Dichte 2,4 g/cm³) mit {V} L Volumen. Ein Unterwasserroboter zieht den Block waagerecht mit konstanter Geschwindigkeit über den Grund. Die Gleitreibungszahl zwischen Block und Grund ist k = {k}; die Dichte von Wasser beträgt 1 g/cm³.")),
+      },
+      { // k2 ters: akvaryumdaki taş ölçülen kuvvetle sabit hızla itiliyor → sürtünme katsayısı
+        vars: { V: { values: [200, 300, 400] }, kk: { values: [0.3, 0.35, 0.4] }, G: "2.5 * V / 100", Fk: "1.2 * V / 100", Nt: "G - Fk", Fo: "kk * Nt", F: "Fo / Nt" },
+        where: ["abs(Fo * 100 - round(Fo * 100)) < 0.000001"],
+        parts: [{}, {}, { unit: U(""), text: L3("Taş ile akvaryum tabanı arasındaki kinetik sürtünme katsayısı kaçtır?", "What is the coefficient of kinetic friction between the stone and the bottom of the aquarium?", "Wie groß ist die Gleitreibungszahl zwischen dem Stein und dem Aquariumboden?"),
+          solution: L3("Sabit hızda yatay kuvvet sürtünmeye eşittir: f = {Fo} N. k = f / N = {Fo} / {Nt} = {F}.", "At constant speed the horizontal force equals friction: f = {Fo} N. k = f / N = {Fo} / {Nt} = {F}.", "Bei konstanter Geschwindigkeit ist die waagerechte Kraft gleich der Reibung: F_R = {Fo} N. k = F_R / N = {Fo} / {Nt} = {F}.") }, {}],
+        figure: (v, f) => dipFig(f, { kap: "akvaryum", lh: 104, kind: "tas", w: OLC(v.V, 400, 30, 42), h: OLC(v.V, 400, 20, 28), Flbl: "F = " + f.$("Fo") + " N",
+          not: [FC(f, "taş", "stone", "Stein"), "V = " + f.$("V") + " cm³", "d_{taş} = " + f.n(2.5) + " g/cm³", "d_{sıvı} = " + f.n(1.2) + " g/cm³"] }),
+        text: X((w) => w("Tuzlu su (özkütlesi 1,2 g/cm³) bulunan bir deney akvaryumunun tabanında, hacmi {V} cm³ ve özkütlesi 2,5 g/cm³ olan bir taş var. Bakım yapan öğrenci taşı ince bir çubukla {Fo} N'luk yatay kuvvetle iterek taban üzerinde sabit hızla kaydırıyor.",
+          "On the bottom of a test aquarium containing salt water (density 1.2 g/cm³) there is a stone of volume {V} cm³ and density 2.5 g/cm³. A student doing maintenance pushes the stone with a thin rod with a horizontal force of {Fo} N, sliding it along the bottom at constant speed.",
+          "Auf dem Boden eines Versuchsaquariums mit Salzwasser (Dichte 1,2 g/cm³) liegt ein Stein mit {V} cm³ Volumen und der Dichte 2,5 g/cm³. Eine Schülerin schiebt ihn mit einem dünnen Stab mit einer waagerechten Kraft von {Fo} N mit konstanter Geschwindigkeit über den Boden.")),
+      },
+      { // k3 havuz dibindeki demir ağırlık: harekete geçirmek için (statik sürtünme)
+        vars: { V: { values: [500, 1000, 1500] }, k: { values: [0.5, 0.6] }, G: "7.8 * V / 100", Fk: "V / 100", Nt: "G - Fk", F: "k * Nt" },
+        figure: (v, f) => dipFig(f, { kap: "havuz", lh: 116, kind: "silindir", w: OLC(v.V, 1500, 24, 36), h: OLC(v.V, 1500, 18, 26), Flbl: "F",
+          not: [FC(f, "demir ağırlık", "iron weight", "Eisengewicht"), "V = " + f.$("V") + " cm³", "d_{demir} = " + f.n(7.8) + " g/cm³", "k_s = " + f.$("k"), "d_{su} = " + f.n(1) + " g/cm³"] }),
+        text: X((w) => w("Yüzme havuzunda kulvar ipini sabitlemek için kullanılan, hacmi {V} cm³ olan demir bir ağırlık (özkütlesi 7,8 g/cm³) havuzun dibinde hareketsiz duruyor. Ağırlık ile havuz tabanı arasındaki statik sürtünme katsayısı k_s = {k} olarak ölçülmüştür. Bir cankurtaran ağırlığı yerinden oynatmak için ona yatay bir kuvvet uygulayacak. (d_su = 1 g/cm³)",
+          "An iron weight (density 7.8 g/cm³) of volume {V} cm³, used to anchor a lane rope, rests on the bottom of a swimming pool. The coefficient of static friction between weight and pool floor is k_s = {k}. A lifeguard will apply a horizontal force to shift it. (d_water = 1 g/cm³)",
+          "Ein Eisengewicht (Dichte 7,8 g/cm³) mit {V} cm³ Volumen, das eine Bahnleine hält, liegt ruhig auf dem Boden eines Schwimmbeckens. Die Haftreibungszahl zwischen Gewicht und Beckenboden ist k_H = {k}. Ein Rettungsschwimmer will es mit einer waagerechten Kraft verschieben. (d_W = 1 g/cm³)")),
+      },
+      { // k4 sığ derede kısmen batık beton blok, sabit hızla halatla çekiliyor
+        vars: { hs: { values: [20, 30, 40] }, k: { values: [0.4, 0.5] }, G: "1440", Fk: "12 * hs", Nt: "G - Fk", F: "k * Nt" },
+        figure: (v, f) => dipFig(f, { kap: "dere", lh: 80 * v.hs / 50, kind: "blok", w: 64, h: 80, Flbl: "F",
+          not: [FC(f, "beton blok", "concrete block", "Betonblock"), "30 cm × 40 cm × 50 cm", "d_{beton} = " + f.n(2.4) + " g/cm³", FC(f, "su derinliği: ", "water depth: ", "Wassertiefe: ") + f.$("hs") + " cm", "k = " + f.$("k"), "d_{su} = " + f.n(1) + " g/cm³"] }),
+        text: X((w) => w("Taban boyutları 30 cm × 40 cm, yüksekliği 50 cm olan beton bir blok (özkütlesi 2,4 g/cm³) sığ bir derenin yatağında, 40 cm × 30 cm'lik yüzü üzerinde dik duruyor. Derenin suyu {hs} cm derinliğinde olduğundan bloğun üst kısmı sudan dışarıdadır. İşçiler bloğu dere yatağı boyunca yatay bir halatla sabit hızla çekiyor; kinetik sürtünme katsayısı k = {k} olarak ölçülmüştür. (d_su = 1 g/cm³)",
+          "A concrete block (density 2.4 g/cm³) with a 30 cm × 40 cm base and a height of 50 cm stands upright on its 40 cm × 30 cm face in the bed of a shallow stream. The water is {hs} cm deep, so the top of the block sticks out of the water. Workers pull it along the bed with a horizontal rope at constant speed; the coefficient of kinetic friction is k = {k}. (d_water = 1 g/cm³)",
+          "Ein Betonblock (Dichte 2,4 g/cm³) mit 30 cm × 40 cm Grundfläche und 50 cm Höhe steht aufrecht auf seiner 40 cm × 30 cm großen Fläche im Bett eines flachen Bachs. Das Wasser ist {hs} cm tief, der obere Teil des Blocks ragt also heraus. Arbeiter ziehen ihn mit einem waagerechten Seil mit konstanter Geschwindigkeit; die Gleitreibungszahl ist k = {k}. (d_W = 1 g/cm³)")),
+      },
+      { // k5 vinç halatı yukarı çekerken (T) çapa yatayda sürükleniyor
+        vars: { V: { values: [10, 15, 20] }, T: { values: [200, 300, 400] }, k: 0.3, G: "78 * V", Fk: "10 * V", Nt: "G - Fk - T", F: "k * Nt" },
+        figure: (v, f) => dipFig(f, { kap: "havuz", lh: 112, kind: "tas", w: OLC(v.V, 20, 34, 46), h: OLC(v.V, 20, 22, 30), Flbl: "F", Tlbl: "T = " + f.$("T") + " N",
+          not: [FC(f, "demir çapa", "iron anchor", "Eisenanker"), "V = " + f.$("V") + " L", "d_{demir} = " + f.n(7.8) + " g/cm³", "k = " + f.n(0.3), "d_{su} = " + f.n(1) + " g/cm³"] }),
+        text: X((w) => w("Bir göl tabanına gömülmemiş, hacmi {V} L olan demir bir çapa (özkütlesi 7,8 g/cm³) taban üzerinde duruyor. Bir teknedeki vinç, çapaya bağlı düşey halatla onu T = {T} N'luk kuvvetle yukarı çekiyor ama çapa tabandan kalkmıyor. Bu sırada bir dalgıç çapayı taban boyunca yatay bir kuvvetle sabit hızla sürüklüyor; kinetik sürtünme katsayısı 0,3'tür. (d_su = 1 g/cm³)",
+          "An iron anchor (density 7.8 g/cm³) of volume {V} L lies on the bottom of a lake, not buried. A winch on a boat pulls it upward with a vertical rope with a force of T = {T} N, but the anchor does not leave the bottom. Meanwhile a diver drags it along the bottom with a horizontal force at constant speed; the coefficient of kinetic friction is 0.3. (d_water = 1 g/cm³)",
+          "Ein Eisenanker (Dichte 7,8 g/cm³) mit {V} L Volumen liegt unvergraben auf einem Seegrund. Eine Winde auf einem Boot zieht ihn mit einem senkrechten Seil mit T = {T} N nach oben, doch er hebt nicht ab. Gleichzeitig zieht ein Taucher ihn mit einer waagerechten Kraft mit konstanter Geschwindigkeit über den Grund; die Gleitreibungszahl ist 0,3. (d_W = 1 g/cm³)")),
+      },
+    ],
+  });
 })();

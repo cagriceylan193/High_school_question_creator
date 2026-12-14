@@ -71,7 +71,22 @@ S["yazili-elektrik-etiketli-ampul-gercek-guc"] = { parts: {
   1: (s) => gercek(s).PK,
 } };
 
-S["yazili-kaldirma-dipte-surukleme"] = {
+// ---- 10 kaldırma: sıvı dibinde sürüklenen cisim (SI; kuvvet dengesi düşeyde, sürtünme yatayda) ----
+const DIP = { 1: [2400, 1000], 2: [2500, 1200], 3: [7800, 1000], 4: [2400, 1000], 5: [7800, 1000] }; // [cisim, sıvı] kg/m³
+const dipte = (s) => {
+  const [dc, ds] = DIP[s.kurgu];
+  const Vt = s.kurgu === 4 ? 0.3 * 0.4 * 0.5 : s.kurgu === 1 || s.kurgu === 5 ? s.V / 1000 : s.V * 1e-6; // m³
+  const Vb = s.kurgu === 4 ? 0.3 * 0.4 * (s.hs / 100) : Vt;
+  const W = dc * Vt * g104, B = ds * Vb * g104, N = W - B - (s.kurgu === 5 ? s.T : 0);
+  return { B, N };
+};
+S["yazili-kaldirma-dipte-surukleme"] = { parts: {
+  0: (s) => dipte(s).B,
+  1: (s) => dipte(s).N,
+  2: (s) => (s.kurgu === 2 ? s.Fo / dipte(s).N : (s.kurgu === 5 ? 0.3 : s.k) * dipte(s).N),
+} };
+
+S["yazili-elektrik-anahtar-iki-durum-olcer"] = {
   parts: {
     0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
     1: (s) => NaN, // TODO: 2. madde
