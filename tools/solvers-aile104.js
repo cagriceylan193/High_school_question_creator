@@ -19,12 +19,24 @@ S["yazili-elektrik-olcer-okumasi-bilinmeyen-direnc"] = { parts: {
   2: (s) => olcer(s).Px,
 } };
 
-S["yazili-kaldirma-sac-tekne"] = {
-  parts: {
-    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
-    1: (s) => NaN, // TODO: 2. madde
-  },
+// ---- 10 kaldırma: sıvıdan yoğun malzemeden kap (SI: kg, m³, m²; malzeme ve sıvı kurguya göre tablodan) ----
+const g104 = 10;
+const SAC = { 1: [7800, 1000], 2: [2400, 1000], 3: [8900, 1000], 4: [7200, 1200], 5: [7800, 1000] }; // [malzeme, sıvı] kg/m³
+const sacKap = (s) => {
+  const [dm, ds] = SAC[s.kurgu];
+  let Vm, A, yuk = 0;                                   // m³, m², kg
+  if (s.kurgu === 1) { const a = s.a / 100, H = s.H / 100, t = s.t / 1000; Vm = (a * a + 4 * a * H) * t; A = a * a; }
+  else if (s.kurgu === 2) { Vm = s.VL / 1000; A = (s.L / 100) * (s.b / 100); yuk = s.M; }
+  else if (s.kurgu === 5) { Vm = s.Vm * 1e-6; A = (s.L / 100) * 0.10; yuk = s.my / 1000; }
+  else { Vm = s.Vm * 1e-6; A = 3 * (s.r / 100) ** 2; if (s.kurgu === 3) yuk = s.my / 1000; }
+  const mTop = dm * Vm + yuk;
+  return { G: mTop * g104, h: mTop / (ds * A), Fkt: ds * Vm * g104 };
 };
+S["yazili-kaldirma-sac-tekne"] = { parts: {
+  0: (s) => sacKap(s).G,
+  1: (s) => sacKap(s).h * 100,
+  2: (s) => sacKap(s).Fkt,
+} };
 
 // ---- 10 elektrik: etiketli lambalar normal yansın diye gereken direnç (lamba direnci R = V²/P'den devre çözümü) ----
 const lamba = (s) => {
@@ -43,5 +55,12 @@ S["yazili-elektrik-etiketli-lamba-on-direnc"] = { parts: {
   1: (s) => lamba(s).Rn,
   2: (s) => lamba(s).PR,
 } };
+
+S["yazili-elektrik-etiketli-ampul-gercek-guc"] = {
+  parts: {
+    0: (s) => NaN, // TODO: 1. madde (0 tabanlı)
+    1: (s) => NaN, // TODO: 2. madde
+  },
+};
 
 module.exports = S;

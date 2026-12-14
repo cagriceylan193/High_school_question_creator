@@ -1241,6 +1241,7 @@ QB.curriculum({
   // --- questions/fizik-elektrik-aile104.js (iskelet) ---
   "yazili-elektrik-olcer-okumasi-bilinmeyen-direnc": 10,  // FİZ.10.3.3 Ohm yasası (ölçer okumasından bilinmeyen direnç)
   // --- questions/fizik-kaldirma-aile104.js (iskelet) ---
-  "yazili-kaldirma-sac-tekne": 9,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "yazili-kaldirma-sac-tekne": 9,  // FİZ.9.3.5 kaldırma kuvveti: sıvıdan yoğun malzemeden kap yüzer, topak batar (sınıf alanı 10)
   "yazili-elektrik-etiketli-lamba-on-direnc": 10,  // FİZ.10.3.4 dirençlerin bağlanması (etiketli lambaya seri/paralel direnç)
+  "yazili-elektrik-etiketli-ampul-gercek-guc": 10,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
