@@ -204,7 +204,7 @@
     s.add(f.circle(cx, cy, R, "ghost"));
     if (o.dekor === "saat") for (let i = 0; i < 12; i++) { const a = i * 30 * D2R; s.add(f.line(cx + (R - 6) * Math.cos(a), cy - (R - 6) * Math.sin(a), cx + R * Math.cos(a), cy - R * Math.sin(a), "thin")); }
     if (o.dekor === "pist") s.add(f.rect(cx - R - 14, cy - R - 14, 2 * R + 28, 2 * R + 28, "thin", 40));
-    if (o.dekor === "dolap") s.add(f.line(cx, cy, cx - 24, cy + R + 28, "thin"), f.line(cx, cy, cx + 24, cy + R + 28, "thin"), f.ground(cx - 50, cx + 50, cy + R + 28));
+    if (o.dekor === "dolap") s.add(f.line(cx, cy, cx - 24, cy + R + 22, "thin"), f.line(cx, cy, cx + 24, cy + R + 22, "thin"), f.ground(cx - 50, cx + 50, cy + R + 22));
     if (o.dekor === "pervane") for (const a of [0, 120, 240]) s.add(f.line(cx, cy, cx + 14 * Math.cos(a * D2R), cy - 14 * Math.sin(a * D2R), "ln thick"));
     // yay (yalnız yürünen kısım): büyük yay bayrağı ph > 180 için
     const n = Math.max(2, Math.round(ph / (6 * D2R))), pts = [];
@@ -257,10 +257,10 @@
       },
       { // k4 dönel kavşakta araç, 270°
         unit: "m", vars: { r: { values: [12, 15, 20, 25] }, phi: { values: [270] } }, distractors: ["3 * pi * r / 2", "r", "2 * r", "pi * r / 2"],
-        figure: (v, f) => yayFig(f, { ph: 270, t0: 270, sg: 1, rEt: "r = " + f.n(v.r) + " m", dekor: "", A: "G", B: "Ç", baslik: "" }),
+        figure: (v, f) => yayFig(f, { ph: 270, t0: 270, sg: 1, rEt: "r = " + f.n(v.r) + " m", dekor: "", A: FC(f, "G", "A", "A"), B: FC(f, "Ç", "B", "B"), baslik: "" }),
         text: X((w) => w("Bir araç, yarıçapı r = {r} m olan dairesel bir kavşağa G noktasından giriyor, kavşakta 3/4 tur atarak Ç noktasından çıkıyor (şekil). Aracın yer değiştirmesinin büyüklüğü kaç m'dir? (√2 ≈ 1,41)",
-          "A car enters a circular roundabout of radius r = {r} m at point G, drives 3/4 of a turn around it and leaves at point Ç (figure). What is the magnitude of the car's displacement, in m? (√2 ≈ 1.41)",
-          "Ein Auto fährt in Punkt G in einen kreisförmigen Kreisverkehr mit dem Radius r = {r} m ein, fährt 3/4 einer Runde und verlässt ihn in Punkt Ç (Abbildung). Wie groß ist der Betrag der Verschiebung des Autos, in m? (√2 ≈ 1,41)")),
+          "A car enters a circular roundabout of radius r = {r} m at point A, drives 3/4 of a turn around it and leaves at point B (figure). What is the magnitude of the car's displacement, in m? (√2 ≈ 1.41)",
+          "Ein Auto fährt in Punkt A in einen kreisförmigen Kreisverkehr mit dem Radius r = {r} m ein, fährt 3/4 einer Runde und verlässt ihn in Punkt B (Abbildung). Wie groß ist der Betrag der Verschiebung des Autos, in m? (√2 ≈ 1,41)")),
       },
       { // k5 fan kanadı ucu, 1/3 tur (120°)
         unit: "cm", vars: { r: { values: [10, 15, 20, 25] }, phi: { values: [120] } }, distractors: ["2 * pi * r / 3", "r", "2 * r", "r * sqrt(2)"],

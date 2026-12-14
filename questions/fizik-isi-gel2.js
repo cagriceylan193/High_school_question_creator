@@ -197,7 +197,7 @@
           figure: fig((v, f) => {
             const bw = 52;
             return f.rect(18, 90, bw, 70, "liq3") + f.rect(18 + bw + 4, 90, bw, 70, "liq2") + f.polyline([[18, 84], [18, 160], [18 + bw, 160], [18 + bw, 84]], "ln") + f.polyline([[22 + bw, 84], [22 + bw, 160], [22 + 2 * bw, 160], [22 + 2 * bw, 84]], "ln") +
-              f.rect(18 + bw - 1, 96, 6, 56, "acc") + lab(f, 18 + bw / 2, 72, m(f, v, "K") + " (su)") + lab(f, 22 + bw * 1.5, 56, m(f, v, "L")) + f.line(22 + bw * 1.5, 62, 22 + bw * 1.5, 84, "thin") + f.line(8, 78, 8, 170, "dash") + f.line(8, 170, 140, 170, "dash") + f.line(140, 170, 140, 78, "dash") + f.line(8, 78, 140, 78, "dash");
+              f.rect(18 + bw - 1, 96, 6, 56, "acc") + lab(f, 18 + bw / 2, 72, m(f, v, "K") + f.t({ tr: " (su)", en: " (H₂O)", de: " (H₂O)" })) + lab(f, 22 + bw * 1.5, 56, m(f, v, "L")) + f.line(22 + bw * 1.5, 62, 22 + bw * 1.5, 84, "thin") + f.line(8, 78, 8, 170, "dash") + f.line(8, 170, 140, 170, "dash") + f.line(140, 170, 140, 78, "dash") + f.line(8, 78, 140, 78, "dash");
           }),
           text: {
             tr: "Isıca yalıtılmış bir kutunun içinde, ince bir bakır plakayla birbirine değen iki beherden birinde {mK} g su (K), ötekinde {mL} g bilinmeyen bir sıvı (L) vardır. Sıvıların sıcaklık–zaman grafikleri şekildeki gibidir; ısı alışverişi yalnız K ile L arasında olmaktadır. L sıvısının öz ısısı kaç cal/g·°C'dır? (c<sub>su</sub> = 1 cal/g·°C; plakanın ve beherlerin aldığı ısı önemsizdir.)",

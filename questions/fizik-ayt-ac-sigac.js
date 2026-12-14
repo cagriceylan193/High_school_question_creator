@@ -80,7 +80,7 @@
           return s;
         },
         steps: {
-          tr: ["Grafikten akımın tepe değeri I<sub>m</sub> = {Im} A'dir; etkin değer I<sub>e</sub>² = I<sub>m</sub>² / 2 = {=Im*Im/2} A².", "Ortalama güç P = I<sub>e</sub>² · R olduğundan R = P / I<sub>e</sub>² = {P} / {=Im*Im/2}.", "R = {R} Ω. (Sık hata: etkin değer yerine tepe değeriyle bölmek; bu R'yi iki katı gösterir: {=2*R} Ω.)"],
+          tr: ["Grafikten akımın tepe değeri I<sub>m</sub> = {Im} A'dir; etkin değer I<sub>e</sub>² = I<sub>m</sub>² / 2 = {=Im*Im/2} A².", "Ortalama güç P = I<sub>e</sub>² · R olduğundan R = P / I<sub>e</sub>² = {P} / {=Im*Im/2}.", "R = {R} Ω. (Sık hata: etkin değer yerine tepe değeriyle bölmek; bu R'nin yarısını verir: {=R/2} Ω.)"],
           en: ["From the graph the peak current is I<sub>m</sub> = {Im} A; so I<sub>e</sub>² = I<sub>m</sub>² / 2 = {=Im*Im/2} A².", "Average power P = I<sub>e</sub>² · R, so R = P / I<sub>e</sub>² = {P} / {=Im*Im/2}.", "R = {R} Ω. (Common mistake: dividing by the peak value squared instead; that gives half of R: {=R/2} Ω.)"],
           de: ["Aus dem Diagramm: Scheitelwert I<sub>m</sub> = {Im} A; also I<sub>e</sub>² = I<sub>m</sub>² / 2 = {=Im*Im/2} A².", "Mittlere Leistung P = I<sub>e</sub>² · R, also R = P / I<sub>e</sub>² = {P} / {=Im*Im/2}.", "R = {R} Ω. (Häufiger Fehler: durch den quadrierten Scheitelwert teilen; das ergibt die Hälfte von R: {=R/2} Ω.)"],
         },
@@ -444,7 +444,7 @@
   const sep = (a, b) => `(abs(${a} - ${b}) < 0.000001 or abs(${a} - ${b}) > 0.08 * max(abs(${a}), abs(${b})))`;
   // Kare bölmeli düzlemde iki yük + K, L, M noktaları: çerçeve, kare işaretler, ölçek yazısı, A–B ölçü çizgisi, ayaklar kurguya göre değişir.
   const KIS_SEKIL = (o) => (v, f) => {
-    const c = 40, x0 = 30, y0 = o.dim ? 44 : o.kutu ? 36 : 20, X = (x) => x0 + x * c, Y = (y) => y0 + (4 - y) * c;
+    const c = 40, x0 = 30, y0 = o.dim ? 50 : o.kutu ? 36 : 20, X = (x) => x0 + x * c, Y = (y) => y0 + (4 - y) * c;
     const s = f.svg(300, y0 + 160 + (o.olcek ? 34 : 22));
     if (o.kutu) s.add(f.rect(x0 - 20, y0 - 24, 6 * c + 40, 4 * c + 44, "ghost", 6));
     s.add(f.grid(x0, y0, 6, 4, c));
@@ -471,7 +471,7 @@
       s.add(o.kutu ? f.rect(px - 3.5, py - 3.5, 7, 7, "dot") : f.dot(px, py, 4), f.text(px + sec[4], py + sec[5], n, { cls: "b", a: sec[6], halo: true }));
     }
     if (o.dim) s.add(f.dimH(X(1), X(5), y0 - 26, "AB = 4a"));
-    if (o.olcek) s.add(f.text(x0 + 3 * c, y0 + 4 * c + 22, o.olcek, { cls: "mut" }));
+    if (o.olcek) s.add(f.text(x0 + 3 * c, y0 + 4 * c + 22, f.t(o.olcek), { cls: "mut" }));
     return s;
   };
 
@@ -514,7 +514,7 @@
         "Çerçeveli bir deney tahtasının kare bölmeli yüzeyine, A noktasına {if:sA == 1|+|−}{if:a == 1||{a}}q, B noktasına {if:sB == 1|+|−}{if:bb == 1||{bb}}q büyüklüğünde noktasal yükler iğnelerle sabitlenmiştir; K, L ve M noktaları, potansiyeli ölçülecek yerleri gösteren kare işaretlerdir. Buna göre K, L ve M noktalarındaki elektriksel potansiyeller V<sub>K</sub>, V<sub>L</sub> ve V<sub>M</sub> arasındaki ilişki nedir? (Potansiyel sonsuzda sıfır kabul ediliyor.)",
         "Point charges {if:sA == 1|+|−}{if:a == 1||{a}}q at A and {if:sB == 1|+|−}{if:bb == 1||{bb}}q at B are pinned to the square-ruled surface of a framed experiment board; K, L and M are square markers showing where the potential is to be measured. How are the electric potentials V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> at points K, L and M related? (The potential is taken as zero at infinity.)",
         "Auf der karierten Fläche einer gerahmten Experimentiertafel sind im Punkt A die Punktladung {if:sA == 1|+|−}{if:a == 1||{a}}q und im Punkt B die Punktladung {if:sB == 1|+|−}{if:bb == 1||{bb}}q mit Nadeln befestigt; K, L und M sind quadratische Markierungen für die Messstellen des Potentials. Wie verhalten sich die elektrischen Potentiale V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> in den Punkten K, L und M? (Das Potential im Unendlichen ist null.)") },
-      { figure: KIS_SEKIL({ olcek: "1 kare = 5 cm" }), text: T(
+      { figure: KIS_SEKIL({ olcek: { tr: "1 kare = 5 cm", en: "1 square = 5 cm", de: "1 Kästchen = 5 cm" } }), text: T(
         "Bir öğrenci, kenarı 5 cm olan karelere bölünmüş büyük bir kâğıdın A noktasına {if:sA == 1|+|−}{if:a == 1||{a}}q, B noktasına {if:sB == 1|+|−}{if:bb == 1||{bb}}q büyüklüğünde yüklü iki küçük top yerleştiriyor; K, L ve M noktaları kâğıt üzerinde işaretlenmiştir. Buna göre K, L ve M noktalarındaki elektriksel potansiyeller V<sub>K</sub>, V<sub>L</sub> ve V<sub>M</sub> arasındaki ilişki nedir? (Potansiyel sonsuzda sıfır kabul ediliyor.)",
         "A student places two small charged balls, {if:sA == 1|+|−}{if:a == 1||{a}}q at A and {if:sB == 1|+|−}{if:bb == 1||{bb}}q at B, on a large sheet of paper divided into 5 cm squares; points K, L and M are marked on the sheet. How are the electric potentials V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> at points K, L and M related? (The potential is taken as zero at infinity.)",
         "Ein Schüler legt auf ein großes, in 5-cm-Quadrate unterteiltes Blatt zwei kleine geladene Kugeln, {if:sA == 1|+|−}{if:a == 1||{a}}q in A und {if:sB == 1|+|−}{if:bb == 1||{bb}}q in B; die Punkte K, L und M sind auf dem Blatt markiert. Wie verhalten sich die elektrischen Potentiale V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> in den Punkten K, L und M? (Das Potential im Unendlichen ist null.)") },
@@ -522,7 +522,7 @@
         "Bir fizik simülasyonunda ekrandaki kare bölmeli ızgaranın A noktasına {if:sA == 1|+|−}{if:a == 1||{a}}q, B noktasına {if:sB == 1|+|−}{if:bb == 1||{bb}}q büyüklüğünde noktasal yükler yerleştirilmiş; yükler arasındaki uzaklık 4a'dır ve K, L ve M noktaları ızgara üzerinde işaretlenmiştir. Buna göre K, L ve M noktalarındaki elektriksel potansiyeller V<sub>K</sub>, V<sub>L</sub> ve V<sub>M</sub> arasındaki ilişki nedir? (Potansiyel sonsuzda sıfır kabul ediliyor.)",
         "In a physics simulation, point charges {if:sA == 1|+|−}{if:a == 1||{a}}q at A and {if:sB == 1|+|−}{if:bb == 1||{bb}}q at B are placed on the square grid on the screen; the distance between the charges is 4a and points K, L and M are marked on the grid. How are the electric potentials V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> at points K, L and M related? (The potential is taken as zero at infinity.)",
         "In einer Physiksimulation sind auf dem Kästchenraster des Bildschirms im Punkt A die Punktladung {if:sA == 1|+|−}{if:a == 1||{a}}q und im Punkt B die Punktladung {if:sB == 1|+|−}{if:bb == 1||{bb}}q platziert; der Abstand der Ladungen beträgt 4a, und die Punkte K, L und M sind im Raster markiert. Wie verhalten sich die elektrischen Potentiale V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> in den Punkten K, L und M? (Das Potential im Unendlichen ist null.)") },
-      { figure: KIS_SEKIL({ ayak: true, olcek: "1 kare = 2 cm" }), text: T(
+      { figure: KIS_SEKIL({ ayak: true, olcek: { tr: "1 kare = 2 cm", en: "1 square = 2 cm", de: "1 Kästchen = 2 cm" } }), text: T(
         "Kareli bir masa örtüsünün A ve B noktalarına, yalıtkan ayaklar üzerinde duran iki küçük küre yerleştirilmiş; yükleri A'da {if:sA == 1|+|−}{if:a == 1||{a}}q, B'de {if:sB == 1|+|−}{if:bb == 1||{bb}}q'dır. Bir öğrenci elektrik potansiyelini, örtüde işaretli K, L ve M noktalarında bir sondayla ölçecektir. Buna göre K, L ve M noktalarındaki elektriksel potansiyeller V<sub>K</sub>, V<sub>L</sub> ve V<sub>M</sub> arasındaki ilişki nedir? (Potansiyel sonsuzda sıfır kabul ediliyor.)",
         "Two small spheres on insulating stands are placed at points A and B of a gridded tablecloth; their charges are {if:sA == 1|+|−}{if:a == 1||{a}}q at A and {if:sB == 1|+|−}{if:bb == 1||{bb}}q at B. A student will measure the electric potential with a probe at the points K, L and M marked on the cloth. How are the electric potentials V<sub>K</sub>, V<sub>L</sub> and V<sub>M</sub> at points K, L and M related? (The potential is taken as zero at infinity.)",
         "Auf einer karierten Tischdecke stehen in den Punkten A und B zwei kleine Kugeln auf Isolierfüßen mit den Ladungen {if:sA == 1|+|−}{if:a == 1||{a}}q in A und {if:sB == 1|+|−}{if:bb == 1||{bb}}q in B. Ein Schüler will das elektrische Potential mit einer Sonde an den auf der Decke markierten Punkten K, L und M messen. Wie verhalten sich die elektrischen Potentiale V<sub>K</sub>, V<sub>L</sub> und V<sub>M</sub> in den Punkten K, L und M? (Das Potential im Unendlichen ist null.)") },

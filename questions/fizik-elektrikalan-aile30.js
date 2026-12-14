@@ -69,10 +69,10 @@
         { // k5 P'de PK ⟂ PL (dik üçgen)
           vars: { p: { values: [1, 2, 3] }, s2: { values: [1, -1] }, r1: "pick(p, 30, 60, 90)", r2: "pick(p, 40, 80, 120)", q1: { values: [2, 4, 6] }, q2: { values: [2, 3, 6, 8] }, ...ek, En: "sqrt(E1 * E1 + E2 * E2)" },
           figure: (v, f) => {
-            const s = f.svg(340, 172), k = 120 / Math.max(v.r1, v.r2), P = [60, 34], Kx = P[0], Ky = P[1] + v.r1 * k, Lx = P[0] + v.r2 * k, Ly = P[1];
+            const s = f.svg(340, 182), k = 120 / Math.max(v.r1, v.r2), P = [60, 44], Kx = P[0], Ky = P[1] + v.r1 * k, Lx = P[0] + v.r2 * k, Ly = P[1];
             s.add(f.yuk(Kx, Ky, 1, { yaziCls: "b", r: 11, et: "" }), f.yuk(Lx, Ly, v.s2, { yaziCls: "b", r: 11, et: "" }), f.text(Kx - 24, Ky, "K", { cls: "b", halo: true }), f.text(Lx, Ly - 24, "L", { cls: "b", halo: true }));
             s.add(f.dot(P[0], P[1], 3.5), f.text(P[0] + 8, P[1] - 12, "P", { cls: "b", halo: true, a: "start" }), f.dashed(P[0], P[1] + 3, Kx, Ky - 12), f.dashed(P[0] + 3, P[1], Lx - 12, Ly));
-            s.add(f.text(Kx + 14, (P[1] + Ky) / 2, "r_K = " + f.$("r1") + " cm", { cls: "mut", halo: true, a: "start" }), f.text((P[0] + Lx) / 2, P[1] + 14, "r_L = " + f.$("r2") + " cm", { cls: "mut", halo: true }), f.text(200, 150, "q_K = " + f.$("q1") + " μC,  q_L = " + (v.s2 < 0 ? "−" : "+") + f.$("q2") + " μC", { cls: "mut", a: "start" }));
+            s.add(f.text(Kx + 14, (P[1] + Ky) / 2, "r_K = " + f.$("r1") + " cm", { cls: "mut", halo: true, a: "start" }), f.text((P[0] + Lx) / 2, P[1] + 14, "r_L = " + f.$("r2") + " cm", { cls: "mut", halo: true }), f.text(200, 160, "q_K = " + f.$("q1") + " μC,  q_L = " + (v.s2 < 0 ? "−" : "+") + f.$("q2") + " μC", { cls: "mut", a: "start" }));
             return s;
           },
           text: X((w) => w("K ve L noktasal yükleri (q<sub>K</sub> = +{q1} μC, q<sub>L</sub> = {if:s2 == 1|+|−}{q2} μC) ile P noktası, P köşesinde dik açı olan bir üçgenin köşeleridir; P noktası K'ya {r1} cm, L'ye {r2} cm uzaktadır (şekil). Aşağıdaki soruları cevaplayınız.",

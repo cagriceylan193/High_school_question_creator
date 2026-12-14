@@ -59,7 +59,7 @@
         const s = f.svg(380, 230), TK = v.T0 + v.dK, TL = v.T0 + v.dL;
         const lamp = kaynak === "lamba", dal = kaynak === "daldirma";
         const ky = lamp ? 92 : 80, kw = 56;
-        for (const [x, c, et] of [[8, clsK, "K"], [76, clsL, etL || "L"]]) {
+        for (const [x, c, et] of [[8, clsK, "K"], [76, clsL, typeof etL === "function" ? etL(f) : etL || "L"]]) {
           s.add(f.isiKap(x, ky, kw, 58, kap, { sivi: 0.6, cls: c, etiket: et, kapak: kap === "tencere" }));
           if (lamp) s.add(f.isitici(x + 8, 28, kw - 16, "lamba")); else if (dal) s.add(f.isitici(x + 8, ky + 8, 16, "daldirma")); else s.add(f.isitici(x, ky + 62, kw, kaynak));
         }
@@ -85,7 +85,7 @@
         { // 3: L sıvısı su: K'nin öz ısısı sorulur (model değişir)
           answer: "r", unit: "cal/g·°C", decimals: 2,
           distractors: ["1 / r", "(mL * dL) / (mK * dK)", "(tK * dL) / (tL * dK)", "(tK * mK * dL) / (tL * mL * dK)"],
-          figure: fig("beher", "plaka", "liq3", "liq", "L (su)"),
+          figure: fig("beher", "plaka", "liq3", "liq", (f) => f.t({ tr: "L (su)", en: "L (water)", de: "L (Wasser)" })),
           text: {
             tr: "Bir kimya deneyinde iki özdeş ısıtıcı plaka, ayrı beherlerde m<sub>K</sub> = {mK} g K sıvısını ve m<sub>L</sub> = {mL} g suyu (L) aynı güçle ısıtıyor. Sıcaklık–zaman grafikleri şekildeki gibidir. K sıvısının öz ısısı kaç cal/g·°C'dır? (c<sub>su</sub> = 1 cal/g·°C; ısı kayıpları önemsizdir, sıvılar hâl değiştirmiyor.)",
             en: "In a chemistry experiment, two identical hot plates heat m<sub>K</sub> = {mK} g of liquid K and m<sub>L</sub> = {mL} g of water (L) in separate beakers with the same power. The temperature–time graphs are shown. What is the specific heat of liquid K in cal/g·°C? (c<sub>water</sub> = 1 cal/g·°C; heat losses are negligible, the liquids do not change state.)",

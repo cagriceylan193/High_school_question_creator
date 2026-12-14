@@ -121,7 +121,7 @@
           solution: L3("fₖ = μₖ·N = {mu} · {N} = {=mu*N:1} N.", "fₖ = μₖ·N = {mu} · {N} = {=mu*N:1} N.", "fₖ = μₖ·N = {mu} · {N} = {=mu*N:1} N.") },
         { kind: "number", points: 3, unit: "m/s²", answer: "(Fs - mu * N) / mt", decimals: 2,
           text: L3("Cismin yüzey doğrultusundaki ivmesi kaç m/s²'dir?", "What is the acceleration of the object along the surface, in m/s²?", "Wie groß ist die Beschleunigung des Körpers entlang der Fläche in m/s²?"),
-          solution: L3("Yüzey doğrultusundaki net kuvvet {Fs} − {=mu*N:1} = {=Fs-mu*N:1} N; a = F_net / m = {=Fs-mu*N:1} / {mt} = {=(Fs-mu*N)/mt:2} m/s².", "The net force along the surface is {Fs} − {=mu*N:1} = {=Fs-mu*N:1} N; a = F_net / m = {=Fs-mu*N:1} / {mt} = {=(Fs-mu*N)/mt:2} m/s².", "Die Nettokraft entlang der Fläche ist {Fs} − {=mu*N:1} = {=Fs-mu*N:1} N; a = F_net / m = {=Fs-mu*N:1} / {mt} = {=(Fs-mu*N)/mt:2} m/s².") },
+          solution: L3("Yüzey doğrultusundaki net kuvvet {Fs} − {=mu*N:1} = {=Fs-mu*N:1} N; a = F<sub>net</sub> / m = {=Fs-mu*N:1} / {mt} = {=(Fs-mu*N)/mt:2} m/s².", "The net force along the surface is {Fs} − {=mu*N:1} = {=Fs-mu*N:1} N; a = F<sub>net</sub> / m = {=Fs-mu*N:1} / {mt} = {=(Fs-mu*N)/mt:2} m/s².", "Die Nettokraft entlang der Fläche ist {Fs} − {=mu*N:1} = {=Fs-mu*N:1} N; a = F<sub>net</sub> / m = {=Fs-mu*N:1} / {mt} = {=(Fs-mu*N)/mt:2} m/s².") },
         { kind: "text",
           text: L3("Cismi yan yatırıp temas yüzeyinin alanını iki katına çıkarırsanız kinetik sürtünme kuvveti nasıl değişir? Nedenini açıklayınız.", "If you turn the object on its side so that the contact area doubles, how does the kinetic friction force change? Explain why.", "Wie ändert sich die Gleitreibungskraft, wenn man den Körper auf die Seite legt und die Auflagefläche sich verdoppelt? Begründe."),
           model: L3("Kinetik sürtünme kuvveti fₖ = μₖ·N bağıntısıyla bulunur; temas alanı bu bağıntıda yer almaz. Normal kuvvet ve yüzeylerin cinsi değişmediği için sürtünme kuvveti değişmez ({=mu*N:1} N olarak kalır).", "Kinetic friction is given by fₖ = μₖ·N; the contact area does not appear in it. Since the normal force and the surfaces stay the same, the friction force does not change (it remains {=mu*N:1} N).", "Die Gleitreibungskraft ergibt sich aus fₖ = μₖ·N; die Auflagefläche kommt darin nicht vor. Da Normalkraft und Oberflächen gleich bleiben, ändert sich die Reibungskraft nicht (sie bleibt {=mu*N:1} N)."),
@@ -340,7 +340,7 @@
             "A wagon of mass {m} kg starting from rest on straight rails is pulled along the rails by a constant force of {F} N while the rails exert a friction force of {f} N opposite to its motion. What is the speed of the wagon after {t} s, in m/s?",
             "Ein Wagen der Masse {m} kg, der auf geraden Schienen aus der Ruhe startet, wird mit einer konstanten Kraft von {F} N gezogen, während die Schienen eine Reibungskraft von {f} N entgegen der Bewegung ausüben. Wie groß ist die Geschwindigkeit des Wagens nach {t} s in m/s?")),
           steps: X((w) => [
-            w("Net kuvvet: F_net = F − f = {F} − {f} = {=F-f:0} N; ivme a = {=F-f:0} / {m} = {=(F-f)/m:2} m/s².", "Net force: F_net = F − f = {F} − {f} = {=F-f:0} N; acceleration a = {=F-f:0} / {m} = {=(F-f)/m:2} m/s².", "Nettokraft: F_net = F − f = {F} − {f} = {=F-f:0} N; Beschleunigung a = {=F-f:0} / {m} = {=(F-f)/m:2} m/s²."),
+            w("Net kuvvet: F<sub>net</sub> = F − f = {F} − {f} = {=F-f:0} N; ivme a = {=F-f:0} / {m} = {=(F-f)/m:2} m/s².", "Net force: F<sub>net</sub> = F − f = {F} − {f} = {=F-f:0} N; acceleration a = {=F-f:0} / {m} = {=(F-f)/m:2} m/s².", "Nettokraft: F<sub>net</sub> = F − f = {F} − {f} = {=F-f:0} N; Beschleunigung a = {=F-f:0} / {m} = {=(F-f)/m:2} m/s²."),
             w("υ = a·t = {=(F-f)/m:2} · {t} = {=(F-f)*t/m:1} m/s.", "υ = a·t = {=(F-f)/m:2} · {t} = {=(F-f)*t/m:1} m/s.", "υ = a·t = {=(F-f)/m:2} · {t} = {=(F-f)*t/m:1} m/s.")]),
         },
         { // k3 vinçle yukarı çekilen yük: v = (T − m·g)·t/m
@@ -358,7 +358,7 @@
             "A crane lifts a load of mass {m} kg upward from rest with a cable whose tension is constant at {T} N. What is the speed of the load after it has been rising for {t} s, in m/s? (g = 10 m/s²)",
             "Ein Kran hebt eine Last der Masse {m} kg aus der Ruhe mit einem Seil nach oben, dessen Zugkraft konstant {T} N beträgt. Wie groß ist die Geschwindigkeit der Last nach {t} s Steigen in m/s? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("Yukarıyı pozitif alırsak: F_net = T − m·g = {T} − {=m*10:0} = {=T-m*10:0} N.", "Taking upward as positive: F_net = T − m·g = {T} − {=m*10:0} = {=T-m*10:0} N.", "Mit „oben“ als positiv: F_net = T − m·g = {T} − {=m*10:0} = {=T-m*10:0} N."),
+            w("Yukarıyı pozitif alırsak: F<sub>net</sub> = T − m·g = {T} − {=m*10:0} = {=T-m*10:0} N.", "Taking upward as positive: F<sub>net</sub> = T − m·g = {T} − {=m*10:0} = {=T-m*10:0} N.", "Mit „oben“ als positiv: F<sub>net</sub> = T − m·g = {T} − {=m*10:0} = {=T-m*10:0} N."),
             w("a = {=T-m*10:0} / {m} = {=(T-m*10)/m:2} m/s²; υ = a·t = {=(T-m*10)/m:2} · {t} = {=(T-m*10)*t/m:1} m/s.", "a = {=T-m*10:0} / {m} = {=(T-m*10)/m:2} m/s²; υ = a·t = {=(T-m*10)/m:2} · {t} = {=(T-m*10)*t/m:1} m/s.", "a = {=T-m*10:0} / {m} = {=(T-m*10)/m:2} m/s²; υ = a·t = {=(T-m*10)/m:2} · {t} = {=(T-m*10)*t/m:1} m/s.")]),
         },
         { // k4 fren: durma yolu x = m·v₀²/(2F)

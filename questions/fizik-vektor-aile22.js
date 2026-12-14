@@ -116,7 +116,23 @@
     const x0 = Math.min(...pts.map((p) => p[0])) - 1, x1 = Math.max(...pts.map((p) => p[0])) + 1, y0 = Math.min(...pts.map((p) => p[1])) - 1, y1 = Math.max(...pts.map((p) => p[1])) + 1;
     const cols = x1 - x0, rows = y1 - y0, c = Math.min(22, 300 / cols, 180 / rows), W = cols * c, ox = (340 - W) / 2;
     const s = f.svg(340, rows * c + 40);
-    s.add(f.vektorIzgara({ x: ox, y: 10, cols, rows, c, vektorler: vek.map((q) => [q.ad, q.x - x0, y1 - q.y, q.dx, q.dy]), olcek }));
+    s.add(f.vektorIzgara({ x: ox, y: 10, cols, rows, c, vektorler: vek.map((q) => [q.ad, q.x - x0, y1 - q.y, q.dx, q.dy]).map((r) => ["", ...r.slice(1)]), olcek }));
+    // vektör adları: önce vektorOk'un yeri (orta nokta, solda 11 px); başka bir ada ya da başka bir vektöre çok yakınsa
+    // öteki yan ve kolun 0,3/0,7 noktaları denenir, en açıkta kalan seçilir
+    const seg = vek.map((q) => { const X1 = ox + (q.x - x0) * c, Y1 = 10 + (y1 - q.y) * c; return [X1, Y1, X1 + q.dx * c, Y1 - q.dy * c]; });
+    const uzak = (px, py, [ax, ay, bx, by]) => { const L2 = (bx - ax) ** 2 + (by - ay) ** 2, t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / L2)); return Math.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay)); };
+    const konan = [];
+    seg.forEach(([ax, ay, bx, by], i) => {
+      const L = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / L, ny = (bx - ax) / L;
+      let en = null;
+      for (const [t, yan] of [[0.5, 1], [0.5, -1], [0.3, 1], [0.7, 1], [0.3, -1], [0.7, -1]]) {
+        const px = ax + t * (bx - ax) + 11 * yan * nx, py = ay + t * (by - ay) + 11 * yan * ny;
+        const d = Math.min(99, ...seg.filter((_, j) => j !== i).map((g) => uzak(px, py, g)), ...konan.map(([qx, qy]) => Math.hypot((px - qx) / 1.6, py - qy)));
+        if (!en || d > en[2] + 0.01) en = [px, py, d];
+        if (d >= 12) break;
+      }
+      konan.push(en); s.add(f.text(en[0], en[1], vek[i].ad, { cls: "b" }));
+    });
     return s;
   }
   const IZ = {

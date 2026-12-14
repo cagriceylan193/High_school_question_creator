@@ -206,7 +206,7 @@
           de1: "Gesamtverschiebung d = d<sub>1</sub> + d<sub>2</sub> → d<sub>2</sub> = d − d<sub>1</sub>. Komponenten von d: Osten {R}·cos 37° = {=0.8*R:1} m, Norden {R}·sin 37° = {=0.6*R:1} m. d<sub>1</sub> sind {A} m genau nach Osten. d<sub>2</sub>: Osten {=0.8*R:1} − {A} = {=0.8*R-A:1} m, Norden {=0.6*R:1} m." }),
       },
       { // k2 taşıma bandı üzerinde robot: yere göre hız ve bant hızı bilinir; robotun banda göre hızı
-        vars: { i: { values: [0, 1] }, al: "pick(i + 1, 37, 53)", R: "pick(i + 1, 2, 1.5)", A: "pick(i + 1, 0.7, 0.4)", c: "if(al == 37, 0.8, 0.6)", sn: "if(al == 37, 0.6, 0.8)" },
+        vars: { i: { values: [0, 1, 2, 3] }, al: "pick(i + 1, 37, 53, 37, 53)", R: "pick(i + 1, 2, 1.5, 2.5, 3)", A: "pick(i + 1, 0.7, 0.4, 1.2, 1.1)", c: "if(al == 37, 0.8, 0.6)", sn: "if(al == 37, 0.6, 0.8)" },
         answer: "sqrt((c * R - A) ^ 2 + (sn * R) ^ 2)", unit: "m/s", decimals: 1,
         distractors: ["abs(R - A)", "R + A", "sqrt(R ^ 2 + A ^ 2)", "sqrt((sn * R - A) ^ 2 + (c * R) ^ 2)"],
         figure: (v, f) => vekFig(f, {
@@ -315,7 +315,7 @@
           return vekFig(f, {
             vek: [{ x0: -v.d0, y0: 0, dx: v.vA * L, dy: 0, et: f.n(v.vA) + " m/s", ustte: true }, { x0: 0, y0: 0, dx: 0, dy: v.vB * L, et: f.n(v.vB) + " m/s", yan: -1 }],
             ref: [[-1.15 * v.d0, 0, 0.3 * v.d0, 0], [0, -0.3 * v.d0, 0, 0.6 * v.d0]], olcu: [{ x0: -v.d0, x1: 0, y: 0, et: f.n(v.d0) + " m" }],
-            nokta: [{ x: -v.d0, y: 0, et: "A", dx: 0, dy: -12 }, { x: 0, y: 0, et: "B", dx: 10, dy: -10, a: "start" }], pusula: true, ust: KUS(f),
+            nokta: [{ x: -v.d0, y: 0, et: "A", dx: 0, dy: -12 }, { x: 0, y: 0, et: "B", dx: 10, dy: 12, a: "start" }], pusula: true, ust: KUS(f), // B sağ altta: hız etiketine binmez
           });
         },
         text: X((w) => w("Batıdan doğuya giden A otomobili, bir kavşağa {d0} m uzaklıkta iken B otomobili kavşaktan kuzeye doğru hareket etmeye başlıyor. A, {vA} m/s; B, {vB} m/s sabit süratle düz yollarda gidiyor. Bu andan {t} s sonra iki otomobil arasındaki uzaklık kaç m olur? (Otomobiller nokta cisim kabul edilir.)",
@@ -337,8 +337,8 @@
           nokta: [{ x: 0, y: 0, et: FC(f, "havalimanı", "airport", "Flughafen"), dx: -8, dy: 0, a: "end" }], pusula: true, ust: KUS(f),
         }),
         text: X((w) => w("A uçağı bir havalimanından kalkıp doğuya doğru {vA} km/h sabit hızla uçuyor. B uçağı aynı havalimanından A'dan {dt} saat sonra kalkıp güneye doğru {vB} km/h sabit hızla uçuyor. A'nın kalkışından {T} saat sonra iki uçak arasındaki yatay uzaklık kaç km olur? (Kalkış ve tırmanma süreleri önemsizdir.)",
-          "Plane A takes off from an airport and flies east at a constant {vA} km/h. Plane B takes off from the same airport {dt} hours after A and flies south at a constant {vB} km/h. What is the horizontal distance between the two planes {T} hours after A took off, in km? (Take-off and climb times are negligible.)",
-          "Flugzeug A startet von einem Flughafen und fliegt mit konstant {vA} km/h nach Osten. Flugzeug B startet {dt} Stunden nach A vom selben Flughafen und fliegt mit konstant {vB} km/h nach Süden. Wie groß ist der waagerechte Abstand der beiden Flugzeuge {T} Stunden nach dem Start von A, in km? (Start- und Steigzeiten sind vernachlässigbar.)")),
+          "Plane A takes off from an airport and flies east at a constant {vA} km/h. Plane B takes off from the same airport {dt} h after A and flies south at a constant {vB} km/h. What is the horizontal distance between the two planes {T} h after A took off, in km? (Take-off and climb times are negligible.)",
+          "Flugzeug A startet von einem Flughafen und fliegt mit konstant {vA} km/h nach Osten. Flugzeug B startet {dt} h nach A vom selben Flughafen und fliegt mit konstant {vB} km/h nach Süden. Wie groß ist der waagerechte Abstand der beiden Flugzeuge {T} h nach dem Start von A, in km? (Start- und Steigzeiten sind vernachlässigbar.)")),
         steps: uzSteps("A {T} saat uçar: doğuya {vA}·{T} = {=vA*T:1} km. B yalnız {T} − {dt} = {=T-dt:1} saat uçar: güneye {vB}·{=T-dt:1} = {=vB*(T-dt):1} km.",
           "A flies for {T} h: {vA}·{T} = {=vA*T:1} km east. B flies for only {T} − {dt} = {=T-dt:1} h: {vB}·{=T-dt:1} = {=vB*(T-dt):1} km south.",
           "A fliegt {T} h: {vA}·{T} = {=vA*T:1} km nach Osten. B fliegt nur {T} − {dt} = {=T-dt:1} h: {vB}·{=T-dt:1} = {=vB*(T-dt):1} km nach Süden.",
@@ -354,11 +354,11 @@
         figure: (v, f) => vekFig(f, {
           vek: [{ x0: 0, y0: 0, dx: v.a, dy: 0, et: "A: " + f.n(v.a) + " km/h", yan: -1 }, { x0: 0, y0: 0, dx: -0.5 * v.b, dy: (Math.sqrt(3) / 2) * v.b, et: "B: " + f.n(v.b) + " km/h" }],
           yay: [{ x: 0, y: 0, a0: 0, a1: 120, et: "120°", r: 24 }],
-          nokta: [{ x: 0, y: 0, et: FC(f, "çıkış", "start", "Start"), dy: 14 }], ust: KUS(f),
+          nokta: [{ x: 0, y: 0, et: FC(f, "çıkış", "start", "Start"), dx: -6, dy: 14, a: "end" }], ust: KUS(f), // sol altta: A etiketine binmez
         }),
         text: X((w) => w("İki bisikletli, düz bir arazide aynı noktadan aynı anda ayrılıp aralarında 120° açı bulunan iki düz yol boyunca gidiyor. A bisikletlisinin sabit sürati {a} km/h, B'ninki {b} km/h'tir. {t} saat sonra iki bisikletli arasındaki uzaklık kaç km olur? (cos 120° = −{=0.5})",
-          "Two cyclists leave the same point at the same time on flat land and ride along two straight roads with an angle of 120° between them. Cyclist A rides at a constant {a} km/h, cyclist B at {b} km/h. How far apart are the two cyclists after {t} hours, in km? (cos 120° = −{=0.5})",
-          "Zwei Radfahrer starten gleichzeitig am selben Punkt in ebenem Gelände und fahren auf zwei geraden Wegen, die einen Winkel von 120° einschließen. A fährt mit konstant {a} km/h, B mit {b} km/h. Wie weit sind die beiden nach {t} Stunden voneinander entfernt, in km? (cos 120° = −{=0.5})")),
+          "Two cyclists leave the same point at the same time on flat land and ride along two straight roads with an angle of 120° between them. Cyclist A rides at a constant {a} km/h, cyclist B at {b} km/h. How far apart are the two cyclists after {t} h, in km? (cos 120° = −{=0.5})",
+          "Zwei Radfahrer starten gleichzeitig am selben Punkt in ebenem Gelände und fahren auf zwei geraden Wegen, die einen Winkel von 120° einschließen. A fährt mit konstant {a} km/h, B mit {b} km/h. Wie weit sind die beiden nach {t} h voneinander entfernt, in km? (cos 120° = −{=0.5})")),
         steps: uzSteps("A {a}·{t} = {=a*t:1} km, B {b}·{t} = {=b*t:1} km yol alır; iki yer değiştirme vektörü arasındaki açı 120°'dir.",
           "A covers {a}·{t} = {=a*t:1} km and B {b}·{t} = {=b*t:1} km; the angle between the two displacement vectors is 120°.",
           "A legt {a}·{t} = {=a*t:1} km und B {b}·{t} = {=b*t:1} km zurück; die beiden Verschiebungsvektoren schließen 120° ein.",
