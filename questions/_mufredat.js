@@ -1255,4 +1255,18 @@ QB.curriculum({
   "fiz9-basinc-ek-kuvvet-taban-orta": 9,  // FİZ.9.3.1 katı basıncı: tabandaki basınç değişiminden ek kuvvet/yük (aile-45)
   "fiz9-basinc-tipa-kuvvet-orta": 9,  // FİZ.9.3.2 durgun sıvı basıncı: tıpa/vana kuvvetinden derinlik, özkütle, alan (aile-45)
   "fiz9-basinc-alan-grafik-orta": 9,  // FİZ.9.3.1 katı basıncı grafikleri: P–A, P–G, P–h, P–t, P–F (aile-45)
+  // --- aile46 ---
+  "yazili-atis-baslangic-durumu": 11,  // FİZ.11.1.3 atışlar (yatay, eğik, aşağı atış; yere çarpma)
+  "yazili-atis-hareketli-platform": 11,  // FİZ.11.1.3 atışlar (hareketli araçtan atış, yere göre gözlem)
+  "yazili-elektrostatik-dogrusal-uc-yuk": 11,  // FİZ.11.2.1 elektriksel kuvvet (Coulomb, doğrusal üç yük)
+  "yazili-hareket-dusey-ortalama-surat": 11,  // FİZ.11.1.1 serbest düşme / düşey atış (ortalama sürat)
+  "yazili-hareket-durma-mesafesi": 10,  // FİZ.10.1.3 sabit ivmeli hareket (tepki ve fren mesafesi)
+  "yazili-momentum-ayrilma": 12,  // FİZ.12.1.4 momentumun korunumu (ayrılma, patlama/itişme)
+  "yazili-momentum-itme-grafik": 12,  // FİZ.12.1.3 itme ve momentum (F–t grafiği)
+  "yazili-tork-kaldirac-uc-yuk": 12,  // FİZ.12.1.2 denge (kaldıraç, tork dengesi)
+  "yazili-tork-iki-kuvvet-aci": 12,  // FİZ.12.1.1 tork (τ = F·d·sinθ)
+  "yazili-elektrostatik-asili-kure": 11,  // FİZ.11.2.1 elektriksel kuvvet / FİZ.11.2.2 elektrik alan (asılı yüklü küre)
+  // --- questions/fizik-enerji-aile46.js (iskelet) ---
+  "yazili-enerji-mekanik-korunum-pist": 10,  // FİZ.10.2.4 mekanik enerjiyi çözümleme (korunum: A → B, en büyük yükseklik)
+  "yazili-enerji-yay-surtunme-isi": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.12.2.4 sürtünme kuvvetinin işi / FİZ.12.2.5 enerjinin dönüşümü
 });

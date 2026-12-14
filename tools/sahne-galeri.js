@@ -65,6 +65,8 @@ const ORNEK = [
   ["tekne", "Mekanik", 120, 60, `f.su(5, 115, 45) + f.tekne(60, 45, "T")`],
   ["su", "Mekanik", 160, 30, `f.su(5, 155, 15)`],
   ["dron", "Mekanik", 80, 50, `f.dron(40, 35, "D")`],
+  ["helikopter", "Mekanik", 80, 40, `f.helikopter(40, 22)`],
+  ["balon", "Mekanik", 60, 60, `f.balon(30, 48)`],
   ["top", "Mekanik", 60, 60, `f.top(30, 40, 8, "m")`],
   ["bayrak", "Mekanik", 60, 60, `f.bayrak(20, 45, "A")`],
   ["ekran", "Mekanik", 120, 70, `f.ekran(10, 10, 100, 50, "72", "km/h")`],

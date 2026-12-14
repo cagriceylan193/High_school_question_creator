@@ -1148,6 +1148,9 @@
   // Dron: gövde merkezi (x, y)
   const dron = (x, y, s) => rect(x - 10, y - 3, 20, 7, "obj", 2) + line(x - 10, y - 2, x - 10, y - 8) + line(x + 10, y - 2, x + 10, y - 8) +
     line(x - 17, y - 8, x - 3, y - 8) + line(x + 3, y - 8, x + 17, y - 8) + (s ? text(x, y - 20, s) : "");
+  // helikopter(x, y): yandan helikopter (gövde merkezi x, y; ≈ 52×22 px); balon(x, y): sıcak hava balonu (sepet merkezi x, y; ≈ 30×44 px) — K14 aile46
+  const helikopter = (x, y) => rect(x - 14, y - 7, 28, 14, "obj", 7) + line(x + 14, y - 2, x + 28, y - 6) + line(x + 28, y - 11, x + 28, y - 1) + line(x - 20, y - 12, x + 20, y - 12) + line(x, y - 12, x, y - 7) + line(x - 12, y + 10, x + 10, y + 10) + line(x - 8, y + 7, x - 8, y + 10) + line(x + 6, y + 7, x + 6, y + 10);
+  const balon = (x, y) => circle(x, y - 28, 14) + line(x - 12, y - 20, x - 4, y - 6, "thin") + line(x + 12, y - 20, x + 4, y - 6, "thin") + rect(x - 5, y - 6, 10, 7, "obj", 1);
   // Top / küre
   const top = (x, y, r = 8, s) => circle(x, y, r) + (s ? text(x, y - r - 10, s) : "");
   // Bayrak (direk dibi x, y)
@@ -1161,7 +1164,7 @@
   const kule = (x, yTop, yBot) => rect(x - 6, yTop + 10, 12, yBot - yTop - 10) + rect(x - 16, yTop, 32, 10);
 
   root.QB_FIG = {
-    insan, kosucu, tekne, su, dron, top, bayrak, ekran, bulut, kule,
+    insan, kosucu, tekne, su, dron, helikopter, balon, top, bayrak, ekran, bulut, kule,
     olcekIzgara, askiIpi, makara, yayCiz, duvar, tavan, yatayYay, duseyYay, sarkac, salincak, salinimGrafik,
     gezegen, uydu, yorunge, yorungeOdak, uzaklik, yuzeyYukseklik, kuvvetCifti,
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
@@ -1402,7 +1405,8 @@
   //       dayanak: "ucgen" (varsayılan; altında zemin çizgisi) | "yok", ad (dayanak etiketi, örn. "O"), zemin (false: zemin çizgisi yok),
   //       yukler: [{a (dayanaktan çubuk boyunca px; − sol), tur: "kutu" | "top" | "kisi" | "asili", et, w = 28, h = 24}],
   //       oklar: [{a, yon: 1 (aşağı) | −1 (yukarı), boy = 36, et}] (çubuğa uygulanan kuvvet),
-  //       kol: [{a, et}] (zemin altında dayanaktan o noktaya yatay uzaklık ölçüsü; satırlar otomatik alt alta)}
+  //       kol: [{a, et}] (zemin altında dayanaktan o noktaya yatay uzaklık ölçüsü; satırlar otomatik alt alta),
+  //       kolSira (true: sağ kollar üstte, sol kollar yakından uzağa; satır arası kolAra = 30; sığmayan etiket: sağda ölçü ucunun yanına, solda kendi kesikli çizgisinin sağına), kolAra}
   function kaldirac(o) {
     const F = kendi(this), th = o.th || 8, a = ((o.aci || 0) * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
     const B = (u) => [o.cx + u * ca, o.y - u * sa], nx = sa * (th / 2), ny = ca * (th / 2);
@@ -1426,6 +1430,19 @@
       const [x, y] = B(k.a), L = k.boy || 36;
       if ((k.yon || 1) > 0) g += F.arrow(x, y - ny - L - 2, x, y - ny - 1, "acc", 8) + (k.et ? F.text(x + 6, y - ny - L - 6, k.et, { a: "start", cls: "b", halo: true }) : "");
       else g += F.arrow(x, y + ny + L + 2, x, y + ny + 1, "acc", 8) + (k.et ? F.text(x + 6, y + ny + L + 8, k.et, { a: "start", cls: "b", halo: true }) : "");
+    }
+    if (o.kolSira) { // ayrık düzen: sağ kollar üst satırda, sol kollar dayanağa yakından uzağa alt alta; uzun satırın kesikli çizgisi kısa satırın etiketini kesmez
+      const kl = o.kol || [], sag = kl.filter((k) => k.a > 0), sol = kl.filter((k) => k.a <= 0).sort((p, q) => q.a - p.a), ara = o.kolAra || 30, wt = (t) => 7 * String(t).length;
+      const ust = (o.yukler || []);
+      [...sag, ...sol].forEach((k, i) => {
+        const x = B(k.a)[0], yy = yz + 40 + ara * i, L = Math.abs(x - o.cx), w = wt(k.et);
+        g += F.dashed(x, ust.some((u) => u.a === k.a && u.tur === "asili") ? B(k.a)[1] + ny + 38 : B(k.a)[1] + ny, x, yy);
+        g += x < o.cx ? F.dimH(x, o.cx, yy, "", false, true) : F.dimH(o.cx, x, yy, "", false, true);
+        if (L >= w + 10) g += F.text((x + o.cx) / 2, yy - 10, k.et, { cls: "mut", halo: true });
+        else if (k.a > 0) g += F.text(x + 8, yy, k.et, { cls: "mut", halo: true, a: "start" });
+        else g += F.text(Math.max((x + o.cx) / 2 - w / 2, x + 6), yy - 10, k.et, { cls: "mut", halo: true, a: "start" }); // kendi kesikli çizgisinin sağında, ölçünün üstünde
+      });
+      return g;
     }
     (o.kol || []).forEach((k, i) => {
       const x = B(k.a)[0], yy = yz + 36 + 20 * i;
@@ -1679,12 +1696,12 @@
   }
   // atisYorungesi(o): atış yörüngesi (parabol) + zemin; istenen noktalarda hız vektörü ve bileşenleri; menzil / yükseklik ölçüleri. Ölçekli: yörünge R (menzil) ve aci'dan çizilir.
   //   o: {x0, yb (zemin y), R (menzil px), aci (° ; 0 = yatay atış), h0 (başlangıç yüksekliği px; kule/uçurum), vek: [{t (0..1 yatay konum), tur: "v" | "bilesen" (v + vx + vy), et (v etiketi), etx, ety}],
-  //       K = 40 (vx oku px; vy oku eğimle orantılı), nokta: [{t, et}], olcuR (menzil etiketi), olcuH (başlangıçtan tepe noktasına yükseklik etiketi), olcuH0 (kule yüksekliği etiketi), adAci (açı etiketi), masa (true: kule yerine ayaklı masa çizer; varsayılan false)}
+  //       K = 40 (vx oku px; vy oku eğimle orantılı), nokta: [{t, et}], olcuR (menzil etiketi), olcuH (başlangıçtan tepe noktasına yükseklik etiketi), olcuH0 (kule yüksekliği etiketi), kule (false: kule/masa çizilmez; havada bırakılan cisim), adAci (açı etiketi), masa (true: kule yerine ayaklı masa çizer; varsayılan false)}
   function atisYorungesi(o) {
     const F = kendi(this), h0 = o.h0 || 0, ys = o.yb - h0, ta = Math.tan(((o.aci || 0) * Math.PI) / 180), c = h0 + o.R * ta, K = o.K || 40;
     const Y = (u) => ys - o.R * ta * u + c * u * u, X = (u) => o.x0 + o.R * u, S = (u) => (-o.R * ta + 2 * c * u) / o.R;
     let g = F.zemin("plain", o.x0 - 40, o.x0 + o.R + 40, o.yb);
-    if (h0 > 0) g += o.masa ? F.rect(o.x0 - 40, ys, 40, Math.min(5, h0 / 3), "obj") + F.line(o.x0 - 36, ys + Math.min(5, h0 / 3), o.x0 - 36, o.yb, "ln thick") + F.line(o.x0 - 4, ys + Math.min(5, h0 / 3), o.x0 - 4, o.yb, "ln thick") : F.rect(o.x0 - 34, ys, 34, h0, "obj");
+    if (h0 > 0 && o.kule !== false) g += o.masa ? F.rect(o.x0 - 40, ys, 40, Math.min(5, h0 / 3), "obj") + F.line(o.x0 - 36, ys + Math.min(5, h0 / 3), o.x0 - 36, o.yb, "ln thick") + F.line(o.x0 - 4, ys + Math.min(5, h0 / 3), o.x0 - 4, o.yb, "ln thick") : F.rect(o.x0 - 34, ys, 34, h0, "obj");
     const pts = []; for (let i = 0; i <= 80; i++) pts.push([X(i / 80), Y(i / 80)]);
     g += F.polyline(pts, "plot") + F.dot(o.x0, ys, 3.5);
     for (const n of o.nokta || []) g += F.dot(X(n.t), Y(n.t), 3.5) + (n.et ? F.text(X(n.t) + 9, Y(n.t) - 9, n.et, { a: "start", halo: true }) : "");
