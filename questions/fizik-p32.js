@@ -1083,7 +1083,7 @@
           vars: { q0: { values: [1, 2, 4, 5] }, F: { values: [10, 12, 15, 20, 24, 30, 36, 40, 50, 60, 80] } },
           where: tamD("F / q0", 1) + " and F / q0 >= 3",
           answer: "F / q0", decimals: 1, unit: "kN/C",
-          distractors: ["F * q0", "q0 / F", "F / (q0 * q0)", "F / (1000 * q0)"],
+          distractors: ["F * q0", "F / (q0 * q0)", "1000 * F / q0", "F / q0 / 2", "2 * F / q0", "q0 / F"],
           figure: (v, f) => {
             const s = f.svg(340, 150), y = 70;
             s.add(f.yuk(50, y, "+", { r: 13 }), f.text(50, y - 26, "Q", { halo: true }), f.yuk(210, y, "+", { r: 8 }), f.text(210, y - 24, "q₀ = " + f.n(v.q0) + " nC", { halo: true, size: 12 }), f.arrow(222, y, 280, y, "acc", 9), f.text(251, y + 16, "F = " + f.n(v.F) + " μN", { halo: true, size: 12 }),

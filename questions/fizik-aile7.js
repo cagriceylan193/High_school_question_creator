@@ -202,7 +202,7 @@
           vars: { v0: { values: [2, 4, 6] }, h: { values: [1.8, 3.2, 5, 7.2] }, mu: { values: [0.1, 0.2, 0.25, 0.4] }, d: { values: [4, 5, 6, 8, 10] }, e: "v0 * v0 + 20 * (h - mu * d)" },
           where: ["h - mu * d > 0", "abs(sqrt(e) - round(sqrt(e))) < 0.000001"],
           answer: "sqrt(v0 * v0 + 20 * (h - mu * d))", decimals: 0, unit: "m/s",
-          distractors: ["sqrt(v0 * v0 + 20 * h)", "sqrt(20 * (h - mu * d))", "v0 + sqrt(20 * (h - mu * d))", "sqrt(v0 * v0 + 20 * h - mu * d)"],
+          distractors: ["sqrt(v0 * v0 + 20 * h)", "sqrt(20 * (h - mu * d))", "v0 + sqrt(20 * (h - mu * d))", "sqrt(v0 * v0 + 20 * (h + mu * d))", "sqrt(v0 * v0 + 10 * (h - mu * d))"],
           figure: (v, f) => {
             const s = f.svg(340, 200), hp = hpx(v.h, 12, 100), yb = 140;
             const o = { x0: 20, x1: 320, yb, h: hp, profil: "ozel", pts: [[20, yb - hp], [60, yb - hp * 0.8], [105, yb - hp * 0.3], [140, yb], [320, yb]] };
@@ -349,7 +349,7 @@
           vars: { k: { values: [250, 400, 1000, 2500] }, mg: { values: [100, 160, 250, 400] }, x: { values: [4, 5, 8, 10] }, v: "x / 100 * sqrt(k / (mg / 1000))" },
           where: "abs(v - round(v)) < 0.000001",
           answer: "x / 100 * sqrt(k / (mg / 1000))", decimals: 0, unit: "m/s",
-          distractors: ["x / 100 * sqrt(k / mg)", "x / 100 * sqrt(k * mg / 1000)", "x * sqrt(k / (mg / 1000))", "x / 100 * k / (mg / 1000)"],
+          distractors: ["x / 100 * sqrt(k * mg / 1000)", "x * sqrt(k / (mg / 1000))", "x / 100 * k / (mg / 1000)", "x / 100 * sqrt(2 * k / (mg / 1000))", "x / 100 * sqrt(k / (2 * mg / 1000))"],
           figure: (v, f) => yay(f, "puck", 40, 22, "x = " + f.n(v.x) + " cm", [200, 60, "k = " + f.n(v.k) + " N/m"]),
           text: X((w) => w("Buz pistinde, yay sabiti {k} N/m olan bir yay tabancası kütlesi {mg} g olan bir hokey diskini {x} cm sıkıştırıyor. Buz ile disk arasındaki sürtünme önemsizdir. Disk serbest bırakıldığında yay doğal boyuna geldiği anda diskin sürati kaç m/s olur?",
             "On an ice rink, a spring launcher with spring constant {k} N/m compresses an ice-hockey puck of mass {mg} g by {x} cm. Friction between the ice and the puck is negligible. When the puck is released, what is its speed at the moment the spring reaches its natural length, in m/s?",
@@ -375,9 +375,9 @@
         },
         { // k4 yayda depolanan enerji verilmiş
           vars: { E: { values: [0.5, 1, 2, 4.5, 8] }, m: { values: [0.25, 0.5, 1, 2, 4] }, x: { values: [10, 15, 20] }, v: "sqrt(2 * E / m)" },
-          where: "abs(v - round(v)) < 0.000001",
+          where: "abs(v - round(v)) < 0.000001 and v >= 2",
           answer: "sqrt(2 * E / m)", decimals: 0, unit: "m/s",
-          distractors: ["sqrt(E / m)", "2 * E / m", "E / m", "sqrt(2 * E * m)"],
+          distractors: ["2 * E / m", "sqrt(2 * E * m)", "sqrt(E / m)", "sqrt(4 * E / m)", "E / m", "2 * E"],
           figure: (v, f) => yay(f, "robot", 40, 30, "x = " + f.n(v.x) + " cm", [200, 60, "E = " + f.n(v.E) + " J"]),
           text: X((w) => w("Oyuncak bir robotun itme mekanizması, sürtünmesiz zeminde yayı {x} cm sıkıştırılmış hâlde tutuyor ve yayda {E} J enerji depolanmıştır. Robotun kütlesi {m} kg olduğuna göre, kilit açıldığında yay doğal boyuna geldiği anda robotun sürati kaç m/s olur?",
             "The pushing mechanism of a toy robot holds its spring compressed by {x} cm on a frictionless floor, and {E} J of energy is stored in the spring. If the mass of the robot is {m} kg, what is its speed at the moment the spring reaches its natural length after the latch is released, in m/s?",
