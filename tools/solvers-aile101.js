@@ -67,4 +67,24 @@ S["fiz9-vektor-iki-kuvvet-aci-ters-orta"] = (s) => {
   return best;
 };
 
+S["fiz9-vektor-toplam-fark-ayirma-zor"] = (s) => {
+  const k = s.kurgu, h = (x, y) => Math.hypot(x, y);
+  if (k === 1) { const S = [s.Ax + s.Bx, s.Ay + s.By], D = [s.Ax - s.Bx, s.Ay - s.By]; return s.u * h((S[0] + D[0]) / 2, (S[1] + D[1]) / 2); }
+  // k2, k3: A x ekseninde, B θ açısında; (B, θ) ızgarasında |A+B| ve |A−B| koşullarını en iyi sağlayan B
+  const ara = (S, D) => {
+    let best = 0, err = Infinity;
+    for (let B = 0.05; B <= 60; B += 0.05) for (let t = 0; t <= 180; t += 0.25) {
+      const c = Math.cos((t * Math.PI) / 180), z = Math.sin((t * Math.PI) / 180);
+      const e = Math.abs(h(s.A + B * c, B * z) - S) + Math.abs(h(s.A - B * c, B * z) - D);
+      if (e < err) { err = e; best = B; }
+    }
+    return Math.round(best * 10) / 10;
+  };
+  if (k === 2) return ara(s.S, s.S);
+  if (k === 3) return ara(s.S, s.D);
+  if (k === 4) return h((s.Sx - s.Dx) / 2, (s.Sy - s.Dy) / 2);
+  // eşit büyüklüklü vektörlerde toplam ve fark dik: v = √((S/2)² + (D/2)²)
+  return h(s.S / 2, s.D / 2);
+};
+
 module.exports = S;
