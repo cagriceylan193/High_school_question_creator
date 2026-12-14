@@ -89,7 +89,7 @@
             "A horizontal well sweep (shaduf) of negligible weight pivots at O. A bucket of water of mass {mk} kg hangs from its end {d1} m from O; the counterweight that keeps the sweep level is on the other side, {d2} m from O. What is the mass of the counterweight in kg?",
             "Ein waagerechter Ziehbrunnenbalken (Schaduf) mit vernachlässigbarem Eigengewicht dreht sich um O. An seinem Ende in {d1} m Abstand von O hängt ein Wassereimer der Masse {mk} kg; das Gegengewicht, das den Balken waagerecht hält, liegt auf der anderen Seite in {d2} m Abstand von O. Wie groß ist die Masse des Gegengewichts in kg?")),
           steps: X((w) => [
-            w("O noktasına göre tork dengesi: m · d₂ = m_kova · d₁.", "Torque balance about O: m · d₂ = m_bucket · d₁.", "Drehmomentgleichgewicht um O: m · d₂ = m_Eimer · d₁."),
+            w("O noktasına göre tork dengesi: m · d₂ = m<sub>kova</sub> · d₁.", "Torque balance about O: m · d₂ = m<sub>bucket</sub> · d₁.", "Drehmomentgleichgewicht um O: m · d₂ = m<sub>Eimer</sub> · d₁."),
             w("m = {mk} · {d1} / {d2} = {=mk*d1/d2:0} kg.", "m = {mk} · {d1} / {d2} = {=mk*d1/d2:0} kg.", "m = {mk} · {d1} / {d2} = {=mk*d1/d2:0} kg.")]),
         },
       ],
@@ -160,12 +160,12 @@
           answer: "10 * m * (L - x) / L", decimals: 0, unit: "N",
           distractors: ["10 * m * x / L", "5 * m", "10 * m * (L - x) / x", "10 * m * L / (L - x)"],
           figure: (v, f) => { const s = 65; return f.svg(340, 225).add(f.kaldirac({ cx: 28, y: 80, sol: 0, sag: v.L * s, dayanak: "yok", yukler: [{ a: v.x * s, tur: "kutu", et: kg(f, v.m) }], oklar: [{ a: 0, yon: -1, boy: 36, et: "F_A = ?" }, { a: v.L * s, yon: -1, boy: 36, et: "F_B" }] }), f.dimH(28, 28 + v.x * s, 168, "x = " + f.n(v.x) + " m", false, true), f.dimH(28, 28 + v.L * s, 196, "L = " + f.n(v.L) + " m", false, true)); },
-          text: X((w) => w("Ağırlığı önemsiz {L} m uzunluğundaki bir kirişi A ve B işçileri uçlarından düşey yukarı doğru kuvvet uygulayarak yatay taşıyor. Kirişe, A ucundan {x} m uzaklığa {m} kg kütleli bir sandık asılmıştır. A işçisinin kirişe uyguladığı F_A kuvveti kaç N'dur? (g = 10 m/s²)",
-            "Workers A and B carry a beam of negligible weight and length {L} m horizontally, each pushing vertically upward on one end. A crate of mass {m} kg hangs from the beam {x} m from end A. What force F_A does worker A exert on the beam, in N? (g = 10 m/s²)",
-            "Die Arbeiter A und B tragen einen Balken der Länge {L} m mit vernachlässigbarem Eigengewicht waagerecht, indem jeder an einem Ende senkrecht nach oben drückt. Am Balken hängt {x} m vom Ende A entfernt eine Kiste der Masse {m} kg. Welche Kraft F_A übt Arbeiter A auf den Balken aus, in N? (g = 10 m/s²)")),
+          text: X((w) => w("Ağırlığı önemsiz {L} m uzunluğundaki bir kirişi A ve B işçileri uçlarından düşey yukarı doğru kuvvet uygulayarak yatay taşıyor. Kirişe, A ucundan {x} m uzaklığa {m} kg kütleli bir sandık asılmıştır. A işçisinin kirişe uyguladığı F<sub>A</sub> kuvveti kaç N'dur? (g = 10 m/s²)",
+            "Workers A and B carry a beam of negligible weight and length {L} m horizontally, each pushing vertically upward on one end. A crate of mass {m} kg hangs from the beam {x} m from end A. What force F<sub>A</sub> does worker A exert on the beam, in N? (g = 10 m/s²)",
+            "Die Arbeiter A und B tragen einen Balken der Länge {L} m mit vernachlässigbarem Eigengewicht waagerecht, indem jeder an einem Ende senkrecht nach oben drückt. Am Balken hängt {x} m vom Ende A entfernt eine Kiste der Masse {m} kg. Welche Kraft F<sub>A</sub> übt Arbeiter A auf den Balken aus, in N? (g = 10 m/s²)")),
           steps: X((w) => [
-            w("1. adım, A ucuna göre tork: F_B · L = m·g · x ⇒ F_B = {=10*m*x/L:0} N.", "Step 1, torque about end A: F_B · L = m·g · x ⇒ F_B = {=10*m*x/L:0} N.", "Schritt 1, Drehmoment um das Ende A: F_B · L = m·g · x ⇒ F_B = {=10*m*x/L:0} N."),
-            w("2. adım, kuvvet dengesi: F_A = m·g − F_B = {=10*m:0} − {=10*m*x/L:0} = {=10*m*(L-x)/L:0} N.", "Step 2, force balance: F_A = m·g − F_B = {=10*m:0} − {=10*m*x/L:0} = {=10*m*(L-x)/L:0} N.", "Schritt 2, Kräftegleichgewicht: F_A = m·g − F_B = {=10*m:0} − {=10*m*x/L:0} = {=10*m*(L-x)/L:0} N.")]),
+            w("1. adım, A ucuna göre tork: F<sub>B</sub> · L = m·g · x ⇒ F<sub>B</sub> = {=10*m*x/L:0} N.", "Step 1, torque about end A: F<sub>B</sub> · L = m·g · x ⇒ F<sub>B</sub> = {=10*m*x/L:0} N.", "Schritt 1, Drehmoment um das Ende A: F<sub>B</sub> · L = m·g · x ⇒ F<sub>B</sub> = {=10*m*x/L:0} N."),
+            w("2. adım, kuvvet dengesi: F<sub>A</sub> = m·g − F<sub>B</sub> = {=10*m:0} − {=10*m*x/L:0} = {=10*m*(L-x)/L:0} N.", "Step 2, force balance: F<sub>A</sub> = m·g − F<sub>B</sub> = {=10*m:0} − {=10*m*x/L:0} = {=10*m*(L-x)/L:0} N.", "Schritt 2, Kräftegleichgewicht: F<sub>A</sub> = m·g − F<sub>B</sub> = {=10*m:0} − {=10*m*x/L:0} = {=10*m*(L-x)/L:0} N.")]),
         },
       ],
     });

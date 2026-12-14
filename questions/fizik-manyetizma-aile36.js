@@ -44,12 +44,12 @@
     unit: "V", decimals: 1,
     answer: "Vp * Ns / Np", distractors: ["Vp * Np / Ns", "Vp * Ns / (Np + Ns)", "Vp * (Ns / Np) ^ 2", "Vp + Vp * Ns / Np"],
     steps: X((w) => [
-      w("İdeal transformatörde birincil ve ikincil sargının gerilimleri sarım sayılarıyla doğru orantılıdır: V_s / V_p = N_s / N_p.",
-        "In an ideal transformer the voltages of the primary and secondary windings are proportional to their numbers of turns: V_s / V_p = N_s / N_p.",
-        "Beim idealen Transformator sind die Spannungen von Primär- und Sekundärwicklung proportional zu ihren Windungszahlen: V_s / V_p = N_s / N_p."),
-      w("V_s = V_p · N_s / N_p = {Vp} · {Ns} / {Np} = {=Vp*Ns/Np:1}.",
-        "V_s = V_p · N_s / N_p = {Vp} · {Ns} / {Np} = {=Vp*Ns/Np:1}.",
-        "V_s = V_p · N_s / N_p = {Vp} · {Ns} / {Np} = {=Vp*Ns/Np:1}."),
+      w("İdeal transformatörde birincil ve ikincil sargının gerilimleri sarım sayılarıyla doğru orantılıdır: V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>.",
+        "In an ideal transformer the voltages of the primary and secondary windings are proportional to their numbers of turns: V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>.",
+        "Beim idealen Transformator sind die Spannungen von Primär- und Sekundärwicklung proportional zu ihren Windungszahlen: V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>."),
+      w("V<sub>s</sub> = V<sub>p</sub> · N<sub>s</sub> / N<sub>p</sub> = {Vp} · {Ns} / {Np} = {=Vp*Ns/Np:1}.",
+        "V<sub>s</sub> = V<sub>p</sub> · N<sub>s</sub> / N<sub>p</sub> = {Vp} · {Ns} / {Np} = {=Vp*Ns/Np:1}.",
+        "V<sub>s</sub> = V<sub>p</sub> · N<sub>s</sub> / N<sub>p</sub> = {Vp} · {Ns} / {Np} = {=Vp*Ns/Np:1}."),
     ]),
     scenarios: [
       { // k1 telefon şarj adaptörü, indirici, dikdörtgen çekirdek: V_s aranıyor
@@ -63,8 +63,8 @@
         unit: "", vars: { Vp: { values: [110] }, Np: { values: [550, 1100, 1650] }, Vs: { values: [6, 12] }, Ns: "Vs * Np / Vp" },
         answer: "Ns", distractors: ["Np * Vp / Vs", "Np * Vs", "Vp * Vs / Np", "Np + Vs"], decimals: 0,
         steps: X((w) => [
-          w("İdeal transformatörde V_s / V_p = N_s / N_p olduğundan N_s = N_p · V_s / V_p'dir.", "In an ideal transformer V_s / V_p = N_s / N_p, so N_s = N_p · V_s / V_p.", "Beim idealen Transformator gilt V_s / V_p = N_s / N_p, also N_s = N_p · V_s / V_p."),
-          w("N_s = {Np} · {Vs} / {Vp} = {Ns} sarım.", "N_s = {Np} · {Vs} / {Vp} = {Ns} turns.", "N_s = {Np} · {Vs} / {Vp} = {Ns} Windungen."),
+          w("İdeal transformatörde V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> olduğundan N<sub>s</sub> = N<sub>p</sub> · V<sub>s</sub> / V<sub>p</sub>'dir.", "In an ideal transformer V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>, so N<sub>s</sub> = N<sub>p</sub> · V<sub>s</sub> / V<sub>p</sub>.", "Beim idealen Transformator gilt V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>, also N<sub>s</sub> = N<sub>p</sub> · V<sub>s</sub> / V<sub>p</sub>."),
+          w("N<sub>s</sub> = {Np} · {Vs} / {Vp} = {Ns} sarım.", "N<sub>s</sub> = {Np} · {Vs} / {Vp} = {Ns} turns.", "N<sub>s</sub> = {Np} · {Vs} / {Vp} = {Ns} Windungen."),
         ]),
         figure: (v, f) => trafoFig(f, { tur: "halka", Vp: f.n(v.Vp) + " V", VsEt: f.n(v.Vs) + " V", Np: v.Np, Ns: v.Ns, NsEt: "?" }),
         text: X((w) => w("Bir kapı zili düzeneğinde halka biçimli demir çekirdek üzerine sarılmış ideal bir transformatör kullanılıyor: birincil sargı {Np} sarımdır ve {Vp} V'luk gerilime bağlanmıştır (şekil). Zilin {Vs} V'luk gerilimle çalışması isteniyorsa ikincil sargı kaç sarımlı olmalıdır?",
@@ -82,8 +82,8 @@
         unit: "A", vars: { Vp: { values: [230] }, Np: { values: [230, 460] }, Ns: { values: [2300, 4600] }, Is: { values: [0.02, 0.05, 0.1] }, Ip: "Is * Ns / Np" },
         answer: "Ip", distractors: ["Is * Np / Ns", "Is", "Is * Ns / Np / 2", "Is + Ns / Np"], decimals: 2,
         steps: X((w) => [
-          w("İdeal transformatörde P_p = P_s → V_p·I_p = V_s·I_s ve V_s / V_p = N_s / N_p olduğundan I_p = I_s · N_s / N_p'dir.", "In an ideal transformer P_p = P_s → V_p·I_p = V_s·I_s and V_s / V_p = N_s / N_p, so I_p = I_s · N_s / N_p.", "Beim idealen Transformator gilt P_p = P_s → V_p·I_p = V_s·I_s und V_s / V_p = N_s / N_p, also I_p = I_s · N_s / N_p."),
-          w("I_p = {Is} · {Ns} / {Np} = {=Is*Ns/Np:2} A.", "I_p = {Is} · {Ns} / {Np} = {=Is*Ns/Np:2} A.", "I_p = {Is} · {Ns} / {Np} = {=Is*Ns/Np:2} A."),
+          w("İdeal transformatörde P<sub>p</sub> = P<sub>s</sub> → V<sub>p</sub>·I<sub>p</sub> = V<sub>s</sub>·I<sub>s</sub> ve V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> olduğundan I<sub>p</sub> = I<sub>s</sub> · N<sub>s</sub> / N<sub>p</sub>'dir.", "In an ideal transformer P<sub>p</sub> = P<sub>s</sub> → V<sub>p</sub>·I<sub>p</sub> = V<sub>s</sub>·I<sub>s</sub> and V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>, so I<sub>p</sub> = I<sub>s</sub> · N<sub>s</sub> / N<sub>p</sub>.", "Beim idealen Transformator gilt P<sub>p</sub> = P<sub>s</sub> → V<sub>p</sub>·I<sub>p</sub> = V<sub>s</sub>·I<sub>s</sub> und V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>, also I<sub>p</sub> = I<sub>s</sub> · N<sub>s</sub> / N<sub>p</sub>."),
+          w("I<sub>p</sub> = {Is} · {Ns} / {Np} = {=Is*Ns/Np:2} A.", "I<sub>p</sub> = {Is} · {Ns} / {Np} = {=Is*Ns/Np:2} A.", "I<sub>p</sub> = {Is} · {Ns} / {Np} = {=Is*Ns/Np:2} A."),
         ]),
         figure: (v, f) => trafoFig(f, { tur: "dikdortgen", Vp: f.n(v.Vp) + " V", VsEt: null, Np: v.Np, Ns: v.Ns, iEt: "I_p = ?,  I_s = " + f.n(v.Is) + " A" }),
         text: X((w) => w("Bir neon tabelanın ideal transformatörünün birincil sargısı {Np}, ikincil sargısı {Ns} sarımdır ve birincil sargı {Vp} V'luk şebekeye bağlıdır. Neon lambanın ikincil sargıdan çektiği akım {Is} A olduğuna göre (şekil) şebekeden çekilen akım kaç A'dır?",
@@ -94,8 +94,8 @@
         unit: "A", vars: { Vp: { values: [12] }, Np: { values: [100, 200] }, Ns: { values: [2000, 4000] }, Ip: { values: [4, 6] }, Is: "Ip * Np / Ns" },
         answer: "Is", distractors: ["Ip * Ns / Np", "Ip", "Ip * Vp / Np", "Ip + Np / Ns"], decimals: 3,
         steps: X((w) => [
-          w("İdeal transformatörde V_p·I_p = V_s·I_s ve V_s / V_p = N_s / N_p olduğundan I_s = I_p · N_p / N_s'tir (sarım sayısı çok olan sargıda akım küçüktür).", "In an ideal transformer V_p·I_p = V_s·I_s and V_s / V_p = N_s / N_p, so I_s = I_p · N_p / N_s (the winding with more turns carries the smaller current).", "Beim idealen Transformator gilt V_p·I_p = V_s·I_s und V_s / V_p = N_s / N_p, also I_s = I_p · N_p / N_s (die Wicklung mit mehr Windungen führt den kleineren Strom)."),
-          w("I_s = {Ip} · {Np} / {Ns} = {=Ip*Np/Ns:3} A.", "I_s = {Ip} · {Np} / {Ns} = {=Ip*Np/Ns:3} A.", "I_s = {Ip} · {Np} / {Ns} = {=Ip*Np/Ns:3} A."),
+          w("İdeal transformatörde V<sub>p</sub>·I<sub>p</sub> = V<sub>s</sub>·I<sub>s</sub> ve V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub> olduğundan I<sub>s</sub> = I<sub>p</sub> · N<sub>p</sub> / N<sub>s</sub>'tir (sarım sayısı çok olan sargıda akım küçüktür).", "In an ideal transformer V<sub>p</sub>·I<sub>p</sub> = V<sub>s</sub>·I<sub>s</sub> and V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>, so I<sub>s</sub> = I<sub>p</sub> · N<sub>p</sub> / N<sub>s</sub> (the winding with more turns carries the smaller current).", "Beim idealen Transformator gilt V<sub>p</sub>·I<sub>p</sub> = V<sub>s</sub>·I<sub>s</sub> und V<sub>s</sub> / V<sub>p</sub> = N<sub>s</sub> / N<sub>p</sub>, also I<sub>s</sub> = I<sub>p</sub> · N<sub>p</sub> / N<sub>s</sub> (die Wicklung mit mehr Windungen führt den kleineren Strom)."),
+          w("I<sub>s</sub> = {Ip} · {Np} / {Ns} = {=Ip*Np/Ns:3} A.", "I<sub>s</sub> = {Ip} · {Np} / {Ns} = {=Ip*Np/Ns:3} A.", "I<sub>s</sub> = {Ip} · {Np} / {Ns} = {=Ip*Np/Ns:3} A."),
         ]),
         figure: (v, f) => trafoFig(f, { tur: "altust", Vp: f.n(v.Vp) + " V", VsEt: null, Np: v.Np, Ns: v.Ns, iEt: "I_p = " + f.n(v.Ip) + " A,  I_s = ?" }),
         text: X((w) => w("Bir laboratuvar yükselticisinde {Vp} V'luk kaynağa bağlı ideal transformatörün birincil sargısı {Np}, ikincil sargısı {Ns} sarımdır. Birincil sargıdan {Ip} A akım geçtiğine göre (şekil) ikincil sargıdan geçen akım kaç A'dır?",
@@ -123,9 +123,9 @@
     return s;
   };
   const jAd = (a, b, c) => X((w) => [
-    w("Düzgün manyetik alanda sabit açısal hızla dönen N sarımlı çerçevede en büyük emk, akının değişim hızının en büyük olduğu anda oluşur: ε_max = N·B·A·ω. Alan SI'ye çevrilir: A (cm²) / 10⁴ = A (m²).",
-      "In a frame of N turns rotating at constant angular velocity in a uniform field the greatest emf occurs when the flux changes fastest: ε_max = N·B·A·ω. The area is converted to SI: A (cm²) / 10⁴ = A (m²).",
-      "In einem mit konstanter Winkelgeschwindigkeit im homogenen Feld rotierenden Rahmen mit N Windungen tritt die größte EMK auf, wenn sich der Fluss am schnellsten ändert: ε_max = N·B·A·ω. Die Fläche wird in SI umgerechnet: A (cm²) / 10⁴ = A (m²)."),
+    w("Düzgün manyetik alanda sabit açısal hızla dönen N sarımlı çerçevede en büyük emk, akının değişim hızının en büyük olduğu anda oluşur: ε<sub>max</sub> = N·B·A·ω. Alan SI'ye çevrilir: A (cm²) / 10⁴ = A (m²).",
+      "In a frame of N turns rotating at constant angular velocity in a uniform field the greatest emf occurs when the flux changes fastest: ε<sub>max</sub> = N·B·A·ω. The area is converted to SI: A (cm²) / 10⁴ = A (m²).",
+      "In einem mit konstanter Winkelgeschwindigkeit im homogenen Feld rotierenden Rahmen mit N Windungen tritt die größte EMK auf, wenn sich der Fluss am schnellsten ändert: ε<sub>max</sub> = N·B·A·ω. Die Fläche wird in SI umgerechnet: A (cm²) / 10⁴ = A (m²)."),
     w(a, b, c),
   ]);
   QB.add({
@@ -134,12 +134,12 @@
     unit: "V", decimals: 1,
     answer: "N * B * A / 10000 * w", distractors: ["N * B * A / 10000", "B * A / 10000 * w", "N * B * A * w", "N * B * A / 10000 * w / 2"],
     steps: X((w) => [
-      w("Düzgün manyetik alanda sabit açısal hızla dönen N sarımlı çerçevede en büyük emk, akının değişim hızının en büyük olduğu anda oluşur: ε_max = N·B·A·ω. Alan SI'ye çevrilir: A = {A} cm² = {=A/10000:4} m².",
-        "In a coil of N turns rotating at constant angular velocity in a uniform magnetic field the greatest emf occurs when the flux changes fastest: ε_max = N·B·A·ω. Convert the area to SI: A = {A} cm² = {=A/10000:4} m².",
-        "In einer Spule mit N Windungen, die sich mit konstanter Winkelgeschwindigkeit in einem homogenen Magnetfeld dreht, tritt die größte EMK auf, wenn sich der Fluss am schnellsten ändert: ε_max = N·B·A·ω. Die Fläche wird in SI umgerechnet: A = {A} cm² = {=A/10000:4} m²."),
-      w("ε_max = {N} · {B} · {=A/10000:4} · {w} = {=N*B*A/10000*w:1} V.",
-        "ε_max = {N} · {B} · {=A/10000:4} · {w} = {=N*B*A/10000*w:1} V.",
-        "ε_max = {N} · {B} · {=A/10000:4} · {w} = {=N*B*A/10000*w:1} V."),
+      w("Düzgün manyetik alanda sabit açısal hızla dönen N sarımlı çerçevede en büyük emk, akının değişim hızının en büyük olduğu anda oluşur: ε<sub>max</sub> = N·B·A·ω. Alan SI'ye çevrilir: A = {A} cm² = {=A/10000:4} m².",
+        "In a coil of N turns rotating at constant angular velocity in a uniform magnetic field the greatest emf occurs when the flux changes fastest: ε<sub>max</sub> = N·B·A·ω. Convert the area to SI: A = {A} cm² = {=A/10000:4} m².",
+        "In einer Spule mit N Windungen, die sich mit konstanter Winkelgeschwindigkeit in einem homogenen Magnetfeld dreht, tritt die größte EMK auf, wenn sich der Fluss am schnellsten ändert: ε<sub>max</sub> = N·B·A·ω. Die Fläche wird in SI umgerechnet: A = {A} cm² = {=A/10000:4} m²."),
+      w("ε<sub>max</sub> = {N} · {B} · {=A/10000:4} · {w} = {=N*B*A/10000*w:1} V.",
+        "ε<sub>max</sub> = {N} · {B} · {=A/10000:4} · {w} = {=N*B*A/10000*w:1} V.",
+        "ε<sub>max</sub> = {N} · {B} · {=A/10000:4} · {w} = {=N*B*A/10000*w:1} V."),
     ]),
     scenarios: [
       { // k1 laboratuvar, el krankı: ε_max aranıyor
@@ -152,7 +152,7 @@
       { // k2 rüzgâr türbini: ω aranıyor (ters soru)
         unit: "rad/s", vars: { N: { values: [200, 400] }, B: { values: [0.5, 1] }, A: { values: [500, 1000] }, w: { values: [20, 40] }, E: "N * B * A / 10000 * w" },
         answer: "w", distractors: ["E / (N * B * A)", "E / (B * A / 10000)", "E * N * B * A / 10000", "E / (N * B * A / 10000) / 2"], decimals: 0,
-        steps: jAd("ω = ε_max / (N·B·A) = {E} / ({N} · {B} · {=A/10000:4}) = {w} rad/s.", "ω = ε_max / (N·B·A) = {E} / ({N} · {B} · {=A/10000:4}) = {w} rad/s.", "ω = ε_max / (N·B·A) = {E} / ({N} · {B} · {=A/10000:4}) = {w} rad/s."),
+        steps: jAd("ω = ε<sub>max</sub> / (N·B·A) = {E} / ({N} · {B} · {=A/10000:4}) = {w} rad/s.", "ω = ε<sub>max</sub> / (N·B·A) = {E} / ({N} · {B} · {=A/10000:4}) = {w} rad/s.", "ω = ε<sub>max</sub> / (N·B·A) = {E} / ({N} · {B} · {=A/10000:4}) = {w} rad/s."),
         figure: (v, f) => jenFig(f, { N: v.N, Bet: f.n(v.B) + " T", Aet: f.n(v.A) + " cm²", wet: "?", eEt: "ε_{max} = " + f.n(v.E) + " V", dekor: "turbin" }),
         text: X((w) => w("Bir rüzgâr türbininin jeneratöründe {N} sarımlı, {A} cm² alanlı çerçeve B = {B} T'lık düzgün alanda dönüyor ve çıkışta en büyük emk {E} V ölçülüyor (şekil). Türbinin açısal hızı kaç rad/s'dir?",
           "In the generator of a wind turbine a frame of {N} turns and area {A} cm² rotates in a uniform field of B = {B} T and a greatest emf of {E} V is measured at the output (figure). What is the angular velocity of the turbine, in rad/s?",
@@ -170,7 +170,7 @@
       { // k4 bisiklet dinamosu: tekerlek hızı iki katına çıkınca ε_max
         unit: "V", vars: { N: { values: [500, 1000] }, B: { values: [0.05, 0.1] }, A: { values: [4, 8] }, w: { values: [100, 150] }, E2: "2 * N * B * A / 10000 * w" },
         answer: "E2", distractors: ["N * B * A / 10000 * w", "4 * N * B * A / 10000 * w", "N * B * A / 10000 * w / 2", "2 * N * B * A * w"], decimals: 2,
-        steps: jAd("Bobinin hızı iki katına çıkınca ω₂ = 2·{w} = {=2*w} rad/s olur ve ε_max ω ile doğru orantılıdır: ε₂ = N·B·A·ω₂ = {N} · {B} · {=A/10000:4} · {=2*w} = {E2} V.", "When the speed doubles, ω₂ = 2·{w} = {=2*w} rad/s and ε_max is proportional to ω: ε₂ = N·B·A·ω₂ = {N} · {B} · {=A/10000:4} · {=2*w} = {E2} V.", "Verdoppelt sich die Drehzahl, ist ω₂ = 2·{w} = {=2*w} rad/s und ε_max ist proportional zu ω: ε₂ = N·B·A·ω₂ = {N} · {B} · {=A/10000:4} · {=2*w} = {E2} V."),
+        steps: jAd("Bobinin hızı iki katına çıkınca ω₂ = 2·{w} = {=2*w} rad/s olur ve ε<sub>max</sub> ω ile doğru orantılıdır: ε₂ = N·B·A·ω₂ = {N} · {B} · {=A/10000:4} · {=2*w} = {E2} V.", "When the speed doubles, ω₂ = 2·{w} = {=2*w} rad/s and ε<sub>max</sub> is proportional to ω: ε₂ = N·B·A·ω₂ = {N} · {B} · {=A/10000:4} · {=2*w} = {E2} V.", "Verdoppelt sich die Drehzahl, ist ω₂ = 2·{w} = {=2*w} rad/s und ε<sub>max</sub> ist proportional zu ω: ε₂ = N·B·A·ω₂ = {N} · {B} · {=A/10000:4} · {=2*w} = {E2} V."),
         figure: (v, f) => jenFig(f, { N: v.N, Bet: f.n(v.B) + " T", Aet: f.n(v.A) + " cm²", wet: f.n(v.w) + " rad/s", eEt: "ε₂ = ?", dekor: "dinamo" }),
         text: X((w) => w("Bir bisiklet dinamosunda {N} sarımlı, {A} cm² alanlı küçük bir bobin, B = {B} T'lık düzgün alanda ω = {w} rad/s açısal hızla dönmektedir (şekil). Bisikletçi hızlanıp bobinin açısal hızını iki katına çıkarırsa dinamonun üretebileceği en büyük emk kaç V olur?",
           "In a bicycle dynamo a small coil of {N} turns and area {A} cm² rotates at ω = {w} rad/s in a uniform field of B = {B} T (figure). If the cyclist speeds up so that the angular velocity of the coil doubles, what is the greatest emf the dynamo can produce, in V?",

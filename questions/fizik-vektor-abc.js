@@ -982,9 +982,9 @@
         { // k4 tekne: motor itkisi kuzeye, akıntı kuvveti doğuya
           vars: vv([20, 50, 100], [20, 40]), where: ["R % m == 0"], answer: "R / m", distractors: dis, unit: "m/s²",
           figure: (v, f) => kuvvetFig(f, { ikon: "boat", m: v.m, mu: "kg", F: [{ ac: 90, F: v.fa, ad: "F_m" }, { ac: 0, F: v.fb, ad: "F_a" }] }),
-          text: X((w) => w("Kütlesi {m} kg olan bir sandal, motorunun kuzeye doğru uyguladığı F_m = {fa} N itki ile akıntının doğuya doğru uyguladığı F_a = {fb} N kuvvetin etkisindedir; başka yatay kuvvet yoktur (üstten görünüş). Sandalın ivmesi kaç m/s²'dir?",
-            "A {m} kg dinghy is acted on by its motor's thrust F_m = {fa} N towards the north and by the current's force F_a = {fb} N towards the east; there is no other horizontal force (top view). What is the dinghy's acceleration, in m/s²?",
-            "Ein {m} kg schweres Schlauchboot erfährt den Schub seines Motors F_m = {fa} N nach Norden und die Kraft der Strömung F_a = {fb} N nach Osten; weitere waagerechte Kräfte gibt es nicht (Draufsicht). Wie groß ist die Beschleunigung des Bootes, in m/s²?")),
+          text: X((w) => w("Kütlesi {m} kg olan bir sandal, motorunun kuzeye doğru uyguladığı F<sub>m</sub> = {fa} N itki ile akıntının doğuya doğru uyguladığı F<sub>a</sub> = {fb} N kuvvetin etkisindedir; başka yatay kuvvet yoktur (üstten görünüş). Sandalın ivmesi kaç m/s²'dir?",
+            "A {m} kg dinghy is acted on by its motor's thrust F<sub>m</sub> = {fa} N towards the north and by the current's force F<sub>a</sub> = {fb} N towards the east; there is no other horizontal force (top view). What is the dinghy's acceleration, in m/s²?",
+            "Ein {m} kg schweres Schlauchboot erfährt den Schub seines Motors F<sub>m</sub> = {fa} N nach Norden und die Kraft der Strömung F<sub>a</sub> = {fb} N nach Osten; weitere waagerechte Kräfte gibt es nicht (Draufsicht). Wie groß ist die Beschleunigung des Bootes, in m/s²?")),
           steps: st(["bileşke kuvvet", "the resultant force", "die resultierende Kraft"]),
         },
         { // k5 hava hokeyi: iki oyuncu, 60° değil dik, eksenler eğik

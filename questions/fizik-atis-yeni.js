@@ -69,7 +69,7 @@
           "Ein vom Boden senkrecht nach oben geworfener Ball passiert die Höhe eines Wohnungsfensters {t1} s nach dem Wurf beim Aufstieg und {t2} s nach dem Wurf beim Abstieg. Wie viele Sekunden nach dem Wurf erreicht der Ball seinen höchsten Punkt? (Luftwiderstand vernachlässigen.)")),
         steps: X((w) => [
           w("Sabit ivme (g) altında çıkış ve iniş simetriktir: P seviyesinden geçişler tepe noktasından eşit süre uzaktadır.", "Under constant acceleration g the rise and the fall are symmetric: the two passages of level P are equally far in time from the top.", "Bei konstanter Beschleunigung g sind Aufstieg und Abstieg symmetrisch: die beiden Durchgänge durch die Höhe P liegen zeitlich gleich weit vom Scheitel entfernt."),
-          w("t_tepe = (t₁ + t₂) / 2 = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t_top = (t₁ + t₂) / 2 = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t_Scheitel = (t₁ + t₂) / 2 = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
+          w("t<sub>tepe</sub> = (t₁ + t₂) / 2 = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t<sub>top</sub> = (t₁ + t₂) / 2 = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t<sub>Scheitel</sub> = (t₁ + t₂) / 2 = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
         ]),
       },
       { // k2 fıskiye + ışık kapısı
@@ -83,7 +83,7 @@
           "Die Bewegung eines Wassertropfens, der aus einer Brunnendüse senkrecht nach oben schießt, wird mit einer Lichtschranke in einer bestimmten Höhe über der Düse überwacht. Der Tropfen passiert die Schranke {t1} s nach dem Verlassen der Düse beim Aufstieg und {t2} s nach dem Verlassen beim Abstieg. Wie viele Sekunden nach dem Verlassen der Düse befindet sich der Tropfen im höchsten Punkt?")),
         steps: X((w) => [
           w("Çıkış ve iniş simetrik; kapıdan iki geçişin ortası tepe anıdır.", "Rise and fall are symmetric; the midpoint of the two passages through the gate is the moment of the top.", "Aufstieg und Abstieg sind symmetrisch; die Mitte der beiden Durchgänge durch die Schranke ist der Zeitpunkt des Scheitels."),
-          w("t_tepe = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t_top = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t_Scheitel = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
+          w("t<sub>tepe</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t<sub>top</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t<sub>Scheitel</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
         ]),
       },
       { // k3 eğik atış, yatay lazer
@@ -97,7 +97,7 @@
           "In einer Sporthalle wird ein Ball vom Boden unter 53° zur Waagerechten geworfen. Er unterbricht einen parallel zum Boden gespannten Laserstrahl {t1} s und {t2} s nach dem Wurf. Wie viele Sekunden nach dem Wurf passiert der Ball den höchsten Punkt seiner Bahn?")),
         steps: X((w) => [
           w("Düşey hareket sabit ivmelidir; lazer seviyesinden iki geçiş tepe noktasına göre simetriktir (yatay hız tepe zamanını etkilemez).", "The vertical motion has constant acceleration; the two passages of the laser level are symmetric about the top (the horizontal velocity does not affect the time of the top).", "Die vertikale Bewegung ist gleichmäßig beschleunigt; die beiden Durchgänge durch die Laserhöhe sind symmetrisch zum Scheitel (die Horizontalgeschwindigkeit beeinflusst den Zeitpunkt des Scheitels nicht)."),
-          w("t_tepe = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t_top = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t_Scheitel = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
+          w("t<sub>tepe</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t<sub>top</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t<sub>Scheitel</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
         ]),
       },
       { // k4 Ay yüzeyi: g farklı olsa da sonuç g'den bağımsız
@@ -111,7 +111,7 @@
           "Auf der Mondoberfläche (g ≈ 1,6 m/s²) schlägt ein Astronaut einen Golfball senkrecht nach oben. Der Ball passiert eine Markierung an einer Fahnenstange {t1} s nach dem Schlag beim Aufstieg und {t2} s nach dem Schlag beim Abstieg. Wie viele Sekunden nach dem Schlag erreicht der Ball seinen höchsten Punkt?")),
         steps: X((w) => [
           w("Çekim ivmesi Ay'da farklı olsa da ivme sabit olduğundan çıkış–iniş simetrisi geçerlidir; tepe zamanı g'ye bağlı değildir.", "Although g is different on the Moon, the acceleration is constant, so the rise–fall symmetry holds; the time of the top does not depend on g.", "Auch wenn g auf dem Mond anders ist, bleibt die Beschleunigung konstant, die Symmetrie von Aufstieg und Abstieg gilt; der Zeitpunkt des Scheitels hängt nicht von g ab."),
-          w("t_tepe = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t_top = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t_Scheitel = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
+          w("t<sub>tepe</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t<sub>top</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t<sub>Scheitel</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
         ]),
       },
       { // k5 hareketli tren vagonu: vagon içinde düşey atış
@@ -125,7 +125,7 @@
           "Ein Fahrgast in einem mit konstanter Geschwindigkeit auf geraden Schienen fahrenden Zugwagen wirft einen Ball senkrecht nach oben. Der Ball passiert die Höhe der Gepäckablage {t1} s nach dem Wurf beim Aufstieg und {t2} s nach dem Wurf beim Abstieg. Wie viele Sekunden nach dem Wurf erreicht der Ball nach Beobachtung des Fahrgasts seinen höchsten Punkt?")),
         steps: X((w) => [
           w("Vagon sabit hızlı olduğundan vagon içindeki düşey hareket yalnızca g ile belirlenir; çıkış–iniş simetriktir.", "The carriage moves at constant speed, so the vertical motion inside it is governed by g alone; rise and fall are symmetric.", "Der Wagen fährt mit konstanter Geschwindigkeit, die vertikale Bewegung im Wagen wird nur von g bestimmt; Aufstieg und Abstieg sind symmetrisch."),
-          w("t_tepe = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t_top = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t_Scheitel = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
+          w("t<sub>tepe</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t<sub>top</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t<sub>Scheitel</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
         ]),
       },
     ],
@@ -147,8 +147,8 @@
           "A child throws a ball vertically upwards from the ground. The ball passes a mark on a flagpole beside a house {t1} s after the throw on the way up and {t2} s after the throw on the way down. What is the initial speed of the ball, in m/s? (g = 10 m/s², ignore air resistance.)",
           "Ein Kind wirft einen Ball vom Boden senkrecht nach oben. Der Ball passiert eine Markierung an einer Fahnenstange neben einem Haus {t1} s nach dem Wurf beim Aufstieg und {t2} s nach dem Wurf beim Abstieg. Wie groß ist die Anfangsgeschwindigkeit des Balls in m/s? (g = 10 m/s², Luftwiderstand vernachlässigen.)")),
         steps: X((w) => [
-          w("Tepe zamanı iki geçişin ortasıdır: t_tepe = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "The time of the top is the midpoint of the two passages: t_top = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "Der Zeitpunkt des Scheitels liegt in der Mitte der beiden Durchgänge: t_Scheitel = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
-          w("Tepede hız sıfırdır: v₀ = g·t_tepe = 10 · {=t1+d/2:2} = {=5*(2*t1+d):2} m/s.", "At the top the velocity is zero: v₀ = g·t_top = 10 · {=t1+d/2:2} = {=5*(2*t1+d):2} m/s.", "Im Scheitel ist die Geschwindigkeit null: v₀ = g·t_Scheitel = 10 · {=t1+d/2:2} = {=5*(2*t1+d):2} m/s."),
+          w("Tepe zamanı iki geçişin ortasıdır: t<sub>tepe</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "The time of the top is the midpoint of the two passages: t<sub>top</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "Der Zeitpunkt des Scheitels liegt in der Mitte der beiden Durchgänge: t<sub>Scheitel</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
+          w("Tepede hız sıfırdır: v₀ = g·t<sub>tepe</sub> = 10 · {=t1+d/2:2} = {=5*(2*t1+d):2} m/s.", "At the top the velocity is zero: v₀ = g·t<sub>top</sub> = 10 · {=t1+d/2:2} = {=5*(2*t1+d):2} m/s.", "Im Scheitel ist die Geschwindigkeit null: v₀ = g·t<sub>Scheitel</sub> = 10 · {=t1+d/2:2} = {=5*(2*t1+d):2} m/s."),
         ]),
       },
       { // k2 eğik atış: ilk hızın büyüklüğü (açı verili)
@@ -161,7 +161,7 @@
           "A handball player follows a ball thrown from the floor at {ang}° above the horizontal with a laser beam stretched parallel to the floor in the hall. The ball cuts the beam {t1} s and {t2} s after the throw. What is the initial speed of the ball, in m/s? (g = 10 m/s², sin 37° = 0.6, sin 53° = 0.8; ignore air resistance.)",
           "Eine Handballspielerin verfolgt einen vom Boden unter {ang}° zur Waagerechten geworfenen Ball mit einem parallel zum Boden gespannten Laserstrahl in der Halle. Der Ball unterbricht den Strahl {t1} s und {t2} s nach dem Wurf. Wie groß ist die Anfangsgeschwindigkeit des Balls in m/s? (g = 10 m/s², sin 37° = 0,6, sin 53° = 0,8; Luftwiderstand vernachlässigen.)")),
         steps: X((w) => [
-          w("Düşey hareket: tepe zamanı t_tepe = ({t1} + {t2}) / 2 = {=t1+d/2:2} s ve v₀ᵧ = g·t_tepe = {=5*(2*t1+d):2} m/s.", "Vertical motion: t_top = ({t1} + {t2}) / 2 = {=t1+d/2:2} s and v₀ᵧ = g·t_top = {=5*(2*t1+d):2} m/s.", "Vertikale Bewegung: t_Scheitel = ({t1} + {t2}) / 2 = {=t1+d/2:2} s und v₀ᵧ = g·t_Scheitel = {=5*(2*t1+d):2} m/s."),
+          w("Düşey hareket: tepe zamanı t<sub>tepe</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s ve v₀ᵧ = g·t<sub>tepe</sub> = {=5*(2*t1+d):2} m/s.", "Vertical motion: t<sub>top</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s and v₀ᵧ = g·t<sub>top</sub> = {=5*(2*t1+d):2} m/s.", "Vertikale Bewegung: t<sub>Scheitel</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s und v₀ᵧ = g·t<sub>Scheitel</sub> = {=5*(2*t1+d):2} m/s."),
           w("v₀ᵧ = v₀·sin{ang}° → v₀ = {=5*(2*t1+d):2} / {sn} = {=5*(2*t1+d)/sn:2} m/s.", "v₀ᵧ = v₀·sin{ang}° → v₀ = {=5*(2*t1+d):2} / {sn} = {=5*(2*t1+d)/sn:2} m/s.", "v₀ᵧ = v₀·sin{ang}° → v₀ = {=5*(2*t1+d):2} / {sn} = {=5*(2*t1+d)/sn:2} m/s."),
         ]),
       },
@@ -175,8 +175,8 @@
           "A signal flare launched vertically upwards from the ground at {v0} m/s passes a mark on an observation pole {t1} s after launch on the way up. How many seconds after launch does it pass the same mark on the way down? (g = 10 m/s², ignore air resistance.)",
           "Eine vom Boden mit {v0} m/s senkrecht nach oben abgeschossene Leuchtkugel passiert eine Markierung an einem Beobachtungsmast {t1} s nach dem Abschuss beim Aufstieg. Wie viele Sekunden nach dem Abschuss passiert sie dieselbe Markierung beim Abstieg? (g = 10 m/s², Luftwiderstand vernachlässigen.)")),
         steps: X((w) => [
-          w("Tepeye çıkış süresi: t_tepe = v₀ / g = {v0} / 10 = {=v0/10:2} s.", "Time to the top: t_top = v₀ / g = {v0} / 10 = {=v0/10:2} s.", "Zeit bis zum Scheitel: t_Scheitel = v₀ / g = {v0} / 10 = {=v0/10:2} s."),
-          w("Geçişler tepeye göre simetrik: t₂ = 2·t_tepe − t₁ = {=v0/5:1} − {t1} = {=v0/5-t1:1} s.", "The passages are symmetric about the top: t₂ = 2·t_top − t₁ = {=v0/5:1} − {t1} = {=v0/5-t1:1} s.", "Die Durchgänge sind symmetrisch zum Scheitel: t₂ = 2·t_Scheitel − t₁ = {=v0/5:1} − {t1} = {=v0/5-t1:1} s."),
+          w("Tepeye çıkış süresi: t<sub>tepe</sub> = v₀ / g = {v0} / 10 = {=v0/10:2} s.", "Time to the top: t<sub>top</sub> = v₀ / g = {v0} / 10 = {=v0/10:2} s.", "Zeit bis zum Scheitel: t<sub>Scheitel</sub> = v₀ / g = {v0} / 10 = {=v0/10:2} s."),
+          w("Geçişler tepeye göre simetrik: t₂ = 2·t<sub>tepe</sub> − t₁ = {=v0/5:1} − {t1} = {=v0/5-t1:1} s.", "The passages are symmetric about the top: t₂ = 2·t<sub>top</sub> − t₁ = {=v0/5:1} − {t1} = {=v0/5-t1:1} s.", "Die Durchgänge sind symmetrisch zum Scheitel: t₂ = 2·t<sub>Scheitel</sub> − t₁ = {=v0/5:1} − {t1} = {=v0/5-t1:1} s."),
         ]),
       },
       { // k4 Ay: g = 1,6 ile ilk hız
@@ -189,8 +189,8 @@
           "On the Moon an astronaut hits a golf ball vertically upwards. The ball passes a mark on a flagpole {t1} s after the stroke on the way up and {t2} s after the stroke on the way down. With a lunar gravitational acceleration of 1.6 m/s², what is the initial speed of the ball, in m/s?",
           "Auf dem Mond schlägt ein Astronaut einen Golfball senkrecht nach oben. Der Ball passiert eine Markierung an einer Fahnenstange {t1} s nach dem Schlag beim Aufstieg und {t2} s nach dem Schlag beim Abstieg. Wie groß ist die Anfangsgeschwindigkeit des Balls in m/s bei einer Fallbeschleunigung von 1,6 m/s² auf dem Mond?")),
         steps: X((w) => [
-          w("t_tepe = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t_top = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t_Scheitel = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
-          w("v₀ = g_Ay · t_tepe = 1,6 · {=t1+d/2:2} = {=0.8*(2*t1+d):1} m/s.", "v₀ = g_Moon · t_top = 1.6 · {=t1+d/2:2} = {=0.8*(2*t1+d):1} m/s.", "v₀ = g_Mond · t_Scheitel = 1,6 · {=t1+d/2:2} = {=0.8*(2*t1+d):1} m/s."),
+          w("t<sub>tepe</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t<sub>top</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "t<sub>Scheitel</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
+          w("v₀ = g<sub>Ay</sub> · t<sub>tepe</sub> = 1,6 · {=t1+d/2:2} = {=0.8*(2*t1+d):1} m/s.", "v₀ = g<sub>Moon</sub> · t<sub>top</sub> = 1.6 · {=t1+d/2:2} = {=0.8*(2*t1+d):1} m/s.", "v₀ = g<sub>Mond</sub> · t<sub>Scheitel</sub> = 1,6 · {=t1+d/2:2} = {=0.8*(2*t1+d):1} m/s."),
         ]),
       },
       { // k5 bilinmeyen gezegen: çekim ivmesi
@@ -203,8 +203,8 @@
           "A lander on the surface of an unknown planet throws a stone vertically upwards at {v0} m/s. The stone passes the lander's light gate {t1} s after the throw on the way up and {t2} s after the throw on the way down. What is the gravitational acceleration at the planet's surface, in m/s²? (No atmosphere.)",
           "Eine Landeeinheit auf der Oberfläche eines unbekannten Planeten wirft einen Stein mit {v0} m/s senkrecht nach oben. Der Stein passiert die Lichtschranke der Landeeinheit {t1} s nach dem Wurf beim Aufstieg und {t2} s nach dem Wurf beim Abstieg. Wie groß ist die Fallbeschleunigung an der Oberfläche des Planeten in m/s²? (Keine Atmosphäre.)")),
         steps: X((w) => [
-          w("Tepe zamanı: t_tepe = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "Time of the top: t_top = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "Zeitpunkt des Scheitels: t_Scheitel = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
-          w("Tepede hız sıfır: v₀ = g·t_tepe → g = {v0} / {=t1+d/2:2} = {=2*v0/(2*t1+d):2} m/s².", "At the top the velocity is zero: v₀ = g·t_top → g = {v0} / {=t1+d/2:2} = {=2*v0/(2*t1+d):2} m/s².", "Im Scheitel ist die Geschwindigkeit null: v₀ = g·t_Scheitel → g = {v0} / {=t1+d/2:2} = {=2*v0/(2*t1+d):2} m/s²."),
+          w("Tepe zamanı: t<sub>tepe</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "Time of the top: t<sub>top</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s.", "Zeitpunkt des Scheitels: t<sub>Scheitel</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s."),
+          w("Tepede hız sıfır: v₀ = g·t<sub>tepe</sub> → g = {v0} / {=t1+d/2:2} = {=2*v0/(2*t1+d):2} m/s².", "At the top the velocity is zero: v₀ = g·t<sub>top</sub> → g = {v0} / {=t1+d/2:2} = {=2*v0/(2*t1+d):2} m/s².", "Im Scheitel ist die Geschwindigkeit null: v₀ = g·t<sub>Scheitel</sub> → g = {v0} / {=t1+d/2:2} = {=2*v0/(2*t1+d):2} m/s²."),
         ]),
       },
     ],
@@ -246,7 +246,7 @@
           "A ball thrown vertically upwards from the ground passes the level of a window of an apartment block {t1} s after the throw on the way up and {t2} s after the throw on the way down. How high above the ground is the window, in m? (g = 10 m/s², ignore air resistance.)",
           "Ein vom Boden senkrecht nach oben geworfener Ball passiert die Höhe eines Fensters eines Wohnhauses {t1} s nach dem Wurf beim Aufstieg und {t2} s nach dem Wurf beim Abstieg. Wie hoch über dem Boden liegt das Fenster, in m? (g = 10 m/s², Luftwiderstand vernachlässigen.)")),
         steps: X((w) => [
-          w("Tepe zamanı ({t1} + {t2}) / 2 = {=t1+d/2:2} s olduğundan v₀ = g·t_tepe = {=5*(2*t1+d):2} m/s.", "The time of the top is ({t1} + {t2}) / 2 = {=t1+d/2:2} s, so v₀ = g·t_top = {=5*(2*t1+d):2} m/s.", "Der Zeitpunkt des Scheitels ist ({t1} + {t2}) / 2 = {=t1+d/2:2} s, also v₀ = g·t_Scheitel = {=5*(2*t1+d):2} m/s."),
+          w("Tepe zamanı ({t1} + {t2}) / 2 = {=t1+d/2:2} s olduğundan v₀ = g·t<sub>tepe</sub> = {=5*(2*t1+d):2} m/s.", "The time of the top is ({t1} + {t2}) / 2 = {=t1+d/2:2} s, so v₀ = g·t<sub>top</sub> = {=5*(2*t1+d):2} m/s.", "Der Zeitpunkt des Scheitels ist ({t1} + {t2}) / 2 = {=t1+d/2:2} s, also v₀ = g·t<sub>Scheitel</sub> = {=5*(2*t1+d):2} m/s."),
           w("t₁ anında yükseklik: h = v₀·t₁ − ½·g·t₁² = {=5*(2*t1+d):2}·{t1} − 5·{t1}² = {=5*t1*(t1+d):2} m.", "Height at t₁: h = v₀·t₁ − ½·g·t₁² = {=5*(2*t1+d):2}·{t1} − 5·{t1}² = {=5*t1*(t1+d):2} m.", "Höhe zur Zeit t₁: h = v₀·t₁ − ½·g·t₁² = {=5*(2*t1+d):2}·{t1} − 5·{t1}² = {=5*t1*(t1+d):2} m."),
         ]),
       },
@@ -260,7 +260,7 @@
           "A ball thrown vertically upwards from a balcony {H0} m above the ground passes the level of a roof overhang above the balcony {t1} s after the throw on the way up and {t2} s after the throw on the way down. What is the maximum height above the ground that the ball reaches, in m? (g = 10 m/s², ignore air resistance.)",
           "Ein von einem Balkon in {H0} m Höhe senkrecht nach oben geworfener Ball passiert die Höhe eines Dachvorsprungs über dem Balkon {t1} s nach dem Wurf beim Aufstieg und {t2} s nach dem Wurf beim Abstieg. Welche maximale Höhe über dem Boden erreicht der Ball, in m? (g = 10 m/s², Luftwiderstand vernachlässigen.)")),
         steps: X((w) => [
-          w("Tepe zamanı t_tepe = ({t1} + {t2}) / 2 = {=t1+d/2:2} s; balkondan itibaren yükselme: H = ½·g·t_tepe² = 5 · {=t1+d/2:2}² = {=5*(t1+d/2)^2:2} m.", "Time of the top t_top = ({t1} + {t2}) / 2 = {=t1+d/2:2} s; rise above the balcony: H = ½·g·t_top² = 5 · {=t1+d/2:2}² = {=5*(t1+d/2)^2:2} m.", "Zeitpunkt des Scheitels t_Scheitel = ({t1} + {t2}) / 2 = {=t1+d/2:2} s; Steighöhe über dem Balkon: H = ½·g·t_Scheitel² = 5 · {=t1+d/2:2}² = {=5*(t1+d/2)^2:2} m."),
+          w("Tepe zamanı t<sub>tepe</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s; balkondan itibaren yükselme: H = ½·g·t<sub>tepe</sub>² = 5 · {=t1+d/2:2}² = {=5*(t1+d/2)^2:2} m.", "Time of the top t<sub>top</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s; rise above the balcony: H = ½·g·t<sub>top</sub>² = 5 · {=t1+d/2:2}² = {=5*(t1+d/2)^2:2} m.", "Zeitpunkt des Scheitels t<sub>Scheitel</sub> = ({t1} + {t2}) / 2 = {=t1+d/2:2} s; Steighöhe über dem Balkon: H = ½·g·t<sub>Scheitel</sub>² = 5 · {=t1+d/2:2}² = {=5*(t1+d/2)^2:2} m."),
           w("Yerden yükseklik: {H0} + {=5*(t1+d/2)^2:2} = {=H0+5*(t1+d/2)^2:2} m.", "Height above the ground: {H0} + {=5*(t1+d/2)^2:2} = {=H0+5*(t1+d/2)^2:2} m.", "Höhe über dem Boden: {H0} + {=5*(t1+d/2)^2:2} = {=H0+5*(t1+d/2)^2:2} m."),
         ]),
       },
@@ -289,7 +289,7 @@
           "A small probe launched vertically upwards on the surface of Mars (g ≈ 3.7 m/s²) passes the vehicle's light gate {t1} s after launch on the way up and {t2} s after launch on the way down. What is the probe's speed as it passes the light gate, in m/s? (No atmospheric effects.)",
           "Eine kleine Sonde, die auf der Marsoberfläche (g ≈ 3,7 m/s²) senkrecht nach oben abgeschossen wird, passiert die Lichtschranke des Fahrzeugs {t1} s nach dem Abschuss beim Aufstieg und {t2} s nach dem Abschuss beim Abstieg. Wie groß ist die Geschwindigkeit der Sonde beim Passieren der Lichtschranke, in m/s? (Keine Atmosphäre.)")),
         steps: X((w) => [
-          w("Tepe zamanı t_tepe = {=t1+d/2:2} s; ilk hız v₀ = g·t_tepe = 3,7 · {=t1+d/2:2} = {=3.7*(t1+d/2):2} m/s.", "Time of the top t_top = {=t1+d/2:2} s; initial speed v₀ = g·t_top = 3.7 · {=t1+d/2:2} = {=3.7*(t1+d/2):2} m/s.", "Zeitpunkt des Scheitels t_Scheitel = {=t1+d/2:2} s; Anfangsgeschwindigkeit v₀ = g·t_Scheitel = 3,7 · {=t1+d/2:2} = {=3.7*(t1+d/2):2} m/s."),
+          w("Tepe zamanı t<sub>tepe</sub> = {=t1+d/2:2} s; ilk hız v₀ = g·t<sub>tepe</sub> = 3,7 · {=t1+d/2:2} = {=3.7*(t1+d/2):2} m/s.", "Time of the top t<sub>top</sub> = {=t1+d/2:2} s; initial speed v₀ = g·t<sub>top</sub> = 3.7 · {=t1+d/2:2} = {=3.7*(t1+d/2):2} m/s.", "Zeitpunkt des Scheitels t<sub>Scheitel</sub> = {=t1+d/2:2} s; Anfangsgeschwindigkeit v₀ = g·t<sub>Scheitel</sub> = 3,7 · {=t1+d/2:2} = {=3.7*(t1+d/2):2} m/s."),
           w("t₁ anında: v = v₀ − g·t₁ = {=3.7*(t1+d/2):2} − 3,7 · {t1} = {=1.85*d:2} m/s (iniş geçişinde de aynı büyüklük).", "At t₁: v = v₀ − g·t₁ = {=3.7*(t1+d/2):2} − 3.7 · {t1} = {=1.85*d:2} m/s (the same magnitude on the way down).", "Bei t₁: v = v₀ − g·t₁ = {=3.7*(t1+d/2):2} − 3,7 · {t1} = {=1.85*d:2} m/s (beim Abstieg derselbe Betrag)."),
         ]),
       },
@@ -320,30 +320,30 @@
       { kind: "number", points: 2, unit: "s", answer: "t1 + d / 2", decimals: 2,
         text: L3("Cismin atıldığı andan itibaren en yüksek noktaya ulaşması için geçen süreyi bulunuz.", "Find the time from the launch until the object reaches its highest point.", "Bestimme die Zeit vom Abwurf bis zum höchsten Punkt."),
         partial: [{ points: 1, text: L3("Çıkış–iniş simetrisini kullanır (tepe, iki geçişin ortasındadır).", "Uses the rise–fall symmetry (the top lies midway between the two passages).", "Nutzt die Symmetrie von Aufstieg und Abstieg (der Scheitel liegt in der Mitte der beiden Durchgänge).") }],
-        solution: L3("t_tepe = (t₁ + t₂) / 2 = ({t1} + {t2}) / 2 = {=t1+d/2:2} s", "t_top = (t₁ + t₂) / 2 = ({t1} + {t2}) / 2 = {=t1+d/2:2} s", "t_Scheitel = (t₁ + t₂) / 2 = ({t1} + {t2}) / 2 = {=t1+d/2:2} s") },
+        solution: L3("t<sub>tepe</sub> = (t₁ + t₂) / 2 = ({t1} + {t2}) / 2 = {=t1+d/2:2} s", "t<sub>top</sub> = (t₁ + t₂) / 2 = ({t1} + {t2}) / 2 = {=t1+d/2:2} s", "t<sub>Scheitel</sub> = (t₁ + t₂) / 2 = ({t1} + {t2}) / 2 = {=t1+d/2:2} s") },
       { kind: "number", points: 2, unit: "m/s", answer: "g * (t1 + d / 2)", decimals: 2,
         text: L3("İlk hızın (eğik atışta ilk hızın düşey bileşeninin) büyüklüğünü bulunuz.", "Find the magnitude of the initial velocity (for an oblique throw: of its vertical component).", "Bestimme den Betrag der Anfangsgeschwindigkeit (beim schrägen Wurf: ihrer vertikalen Komponente)."),
-        partial: [{ points: 1, text: L3("Tepede düşey hızın sıfır olduğunu yazar: v₀ = g·t_tepe.", "States that the vertical velocity is zero at the top: v₀ = g·t_top.", "Gibt an, dass die vertikale Geschwindigkeit im Scheitel null ist: v₀ = g·t_Scheitel.") }],
-        solution: L3("v₀ = g·t_tepe = {g} · {=t1+d/2:2} = {=g*(t1+d/2):2} m/s", "v₀ = g·t_top = {g} · {=t1+d/2:2} = {=g*(t1+d/2):2} m/s", "v₀ = g·t_Scheitel = {g} · {=t1+d/2:2} = {=g*(t1+d/2):2} m/s") },
+        partial: [{ points: 1, text: L3("Tepede düşey hızın sıfır olduğunu yazar: v₀ = g·t<sub>tepe</sub>.", "States that the vertical velocity is zero at the top: v₀ = g·t<sub>top</sub>.", "Gibt an, dass die vertikale Geschwindigkeit im Scheitel null ist: v₀ = g·t<sub>Scheitel</sub>.") }],
+        solution: L3("v₀ = g·t<sub>tepe</sub> = {g} · {=t1+d/2:2} = {=g*(t1+d/2):2} m/s", "v₀ = g·t<sub>top</sub> = {g} · {=t1+d/2:2} = {=g*(t1+d/2):2} m/s", "v₀ = g·t<sub>Scheitel</sub> = {g} · {=t1+d/2:2} = {=g*(t1+d/2):2} m/s") },
       { kind: "number", points: 3, unit: "m", answer: "g / 2 * t1 * (t1 + d)", decimals: 2,
         text: L3("Geçişlerin ölçüldüğü P seviyesi, atış noktasının kaç m üstündedir?", "How many metres above the launch point is the level P at which the passages were recorded?", "Wie viele Meter über dem Abwurfpunkt liegt die Höhe P, bei der die Durchgänge gemessen wurden?"),
         partial: [{ points: 1, text: L3("h = v₀·t₁ − ½·g·t₁² bağıntısını kurar.", "Sets up h = v₀·t₁ − ½·g·t₁².", "Stellt h = v₀·t₁ − ½·g·t₁² auf.") }, { points: 1, text: L3("Önceki maddedeki v₀ değerini yerine koyar.", "Substitutes v₀ from the previous part.", "Setzt v₀ aus dem vorherigen Teil ein.") }],
         solution: L3("h = v₀·t₁ − ½·g·t₁² = {=g*(t1+d/2):2}·{t1} − ½·{g}·{t1}² = {=g/2*t1*(t1+d):2} m", "h = v₀·t₁ − ½·g·t₁² = {=g*(t1+d/2):2}·{t1} − ½·{g}·{t1}² = {=g/2*t1*(t1+d):2} m", "h = v₀·t₁ − ½·g·t₁² = {=g*(t1+d/2):2}·{t1} − ½·{g}·{t1}² = {=g/2*t1*(t1+d):2} m") },
       { kind: "number", points: 3, unit: "m", answer: "g / 2 * (t1 + d / 2) ^ 2", decimals: 2,
         text: L3("Cismin atış noktasına göre ulaştığı en büyük yükseklik kaç m'dir?", "What is the greatest height the object reaches above the launch point, in m?", "Welche größte Höhe über dem Abwurfpunkt erreicht der Körper, in m?"),
-        partial: [{ points: 1, text: L3("H = v₀² / (2g) ya da H = ½·g·t_tepe² bağıntısını yazar.", "Writes H = v₀² / (2g) or H = ½·g·t_top².", "Schreibt H = v₀² / (2g) oder H = ½·g·t_Scheitel².") }],
-        solution: L3("H = ½·g·t_tepe² = ½ · {g} · {=t1+d/2:2}² = {=g/2*(t1+d/2)^2:2} m", "H = ½·g·t_top² = ½ · {g} · {=t1+d/2:2}² = {=g/2*(t1+d/2)^2:2} m", "H = ½·g·t_Scheitel² = ½ · {g} · {=t1+d/2:2}² = {=g/2*(t1+d/2)^2:2} m") },
+        partial: [{ points: 1, text: L3("H = v₀² / (2g) ya da H = ½·g·t<sub>tepe</sub>² bağıntısını yazar.", "Writes H = v₀² / (2g) or H = ½·g·t<sub>top</sub>².", "Schreibt H = v₀² / (2g) oder H = ½·g·t<sub>Scheitel</sub>².") }],
+        solution: L3("H = ½·g·t<sub>tepe</sub>² = ½ · {g} · {=t1+d/2:2}² = {=g/2*(t1+d/2)^2:2} m", "H = ½·g·t<sub>top</sub>² = ½ · {g} · {=t1+d/2:2}² = {=g/2*(t1+d/2)^2:2} m", "H = ½·g·t<sub>Scheitel</sub>² = ½ · {g} · {=t1+d/2:2}² = {=g/2*(t1+d/2)^2:2} m") },
       { kind: "select", points: 2,
         text: L3("P seviyesi {if:q == 0|tepe noktasına doğru yukarı kaydırılsaydı|aşağı, atış noktasına doğru kaydırılsaydı} iki geçiş arasındaki süre (t₂ − t₁) nasıl değişirdi?", "How would the time between the two passages (t₂ − t₁) change if the level P were moved {if:q == 0|up towards the top|down towards the launch point}?", "Wie würde sich die Zeit zwischen den beiden Durchgängen (t₂ − t₁) ändern, wenn die Höhe P {if:q == 0|nach oben zum Scheitel hin|nach unten zum Abwurfpunkt hin} verschoben würde?"),
         change: { before: "d", after: "if(q == 0, 2 * sqrt((g / 2 * (t1 + d / 2) ^ 2 - g / 2 * t1 * (t1 + d)) / g), 2 * sqrt(2 * (g / 2 * (t1 + d / 2) ^ 2 - g / 4 * t1 * (t1 + d)) / g))" },
-        solution: L3("{if:q == 0|P tepeye yaklaştıkça cisim bu seviyenin üstünde daha az zaman geçirir; iki geçiş arasındaki süre azalır.|P aşağı indikçe cisim bu seviyenin üstünde daha çok zaman geçirir; iki geçiş arasındaki süre artar (en çok atış seviyesinde t₂ − t₁ = 2·t_tepe).}", "{if:q == 0|The closer P is to the top, the less time the object spends above it; the time between the passages decreases.|The lower P is, the more time the object spends above it; the time between the passages increases (largest at the launch level, t₂ − t₁ = 2·t_top).}", "{if:q == 0|Je näher P am Scheitel liegt, desto weniger Zeit verbringt der Körper darüber; die Zeit zwischen den Durchgängen nimmt ab.|Je tiefer P liegt, desto mehr Zeit verbringt der Körper darüber; die Zeit zwischen den Durchgängen nimmt zu (am größten in Abwurfhöhe, t₂ − t₁ = 2·t_Scheitel).}") },
+        solution: L3("{if:q == 0|P tepeye yaklaştıkça cisim bu seviyenin üstünde daha az zaman geçirir; iki geçiş arasındaki süre azalır.|P aşağı indikçe cisim bu seviyenin üstünde daha çok zaman geçirir; iki geçiş arasındaki süre artar (en çok atış seviyesinde t₂ − t₁ = 2·t<sub>tepe</sub>).}", "{if:q == 0|The closer P is to the top, the less time the object spends above it; the time between the passages decreases.|The lower P is, the more time the object spends above it; the time between the passages increases (largest at the launch level, t₂ − t₁ = 2·t<sub>top</sub>).}", "{if:q == 0|Je näher P am Scheitel liegt, desto weniger Zeit verbringt der Körper darüber; die Zeit zwischen den Durchgängen nimmt ab.|Je tiefer P liegt, desto mehr Zeit verbringt der Körper darüber; die Zeit zwischen den Durchgängen nimmt zu (am größten in Abwurfhöhe, t₂ − t₁ = 2·t<sub>Scheitel</sub>).}") },
       { kind: "text",
         text: L3("Bir arkadaşınız “Cismin P seviyesinden yükselirken geçişi ile inerken geçişi arasındaki süre, tepeye çıkış süresinin yarısı kadardır.” diyor. Bu görüşe katılıp katılmadığınızı, çıkış ve iniş hareketinin simetrisini kullanarak 1. ve 3. maddelerdeki sonuçlarınızla gerekçelendirerek açıklayınız.", "A classmate claims: “The time between passing level P on the way up and on the way down is half the time needed to reach the top.” Explain whether you agree, using the symmetry of the rise and the fall and your results from parts 1 and 3.", "Ein Mitschüler behauptet: „Die Zeit zwischen dem Durchgang durch die Höhe P beim Aufstieg und beim Abstieg ist halb so groß wie die Zeit bis zum Scheitel.“ Erkläre mit der Symmetrie von Aufstieg und Abstieg und mit deinen Ergebnissen aus den Teilen 1 und 3, ob du zustimmst."),
-        model: L3("Katılmam. Hava direnci yokken ivme sabit (g) olduğundan çıkış ve iniş simetriktir: cisim tepeden P seviyesine eşit sürede gelir. Bu nedenle iki geçiş arasındaki süre t₂ − t₁ = {d} s'dir ve tepeye çıkış süresi {=t1+d/2:2} s'dir; ikisi arasında sabit bir yarı-oran yoktur. P seviyesi tepeye yaklaştıkça t₂ − t₁ küçülür, atış seviyesine indikçe t₂ − t₁ → 2·t_tepe olur. Yani oran P'nin yüksekliğine bağlıdır.", "I disagree. With no air resistance the acceleration is constant (g), so the rise and the fall are symmetric: the object takes equal times to go from the top to level P. Hence the time between the passages is t₂ − t₁ = {d} s while the time to the top is {=t1+d/2:2} s; there is no fixed ratio of one half. As P approaches the top, t₂ − t₁ shrinks; as it approaches the launch level, t₂ − t₁ → 2·t_top. So the ratio depends on the height of P.", "Ich stimme nicht zu. Ohne Luftwiderstand ist die Beschleunigung konstant (g), Aufstieg und Abstieg sind symmetrisch: der Körper braucht vom Scheitel bis zur Höhe P gleich lange. Die Zeit zwischen den Durchgängen beträgt t₂ − t₁ = {d} s, die Zeit bis zum Scheitel {=t1+d/2:2} s; ein festes Verhältnis von einem Halb gibt es nicht. Nähert sich P dem Scheitel, wird t₂ − t₁ kleiner; nähert sich P der Abwurfhöhe, geht t₂ − t₁ → 2·t_Scheitel. Das Verhältnis hängt also von der Höhe von P ab."),
+        model: L3("Katılmam. Hava direnci yokken ivme sabit (g) olduğundan çıkış ve iniş simetriktir: cisim tepeden P seviyesine eşit sürede gelir. Bu nedenle iki geçiş arasındaki süre t₂ − t₁ = {d} s'dir ve tepeye çıkış süresi {=t1+d/2:2} s'dir; ikisi arasında sabit bir yarı-oran yoktur. P seviyesi tepeye yaklaştıkça t₂ − t₁ küçülür, atış seviyesine indikçe t₂ − t₁ → 2·t<sub>tepe</sub> olur. Yani oran P'nin yüksekliğine bağlıdır.", "I disagree. With no air resistance the acceleration is constant (g), so the rise and the fall are symmetric: the object takes equal times to go from the top to level P. Hence the time between the passages is t₂ − t₁ = {d} s while the time to the top is {=t1+d/2:2} s; there is no fixed ratio of one half. As P approaches the top, t₂ − t₁ shrinks; as it approaches the launch level, t₂ − t₁ → 2·t<sub>top</sub>. So the ratio depends on the height of P.", "Ich stimme nicht zu. Ohne Luftwiderstand ist die Beschleunigung konstant (g), Aufstieg und Abstieg sind symmetrisch: der Körper braucht vom Scheitel bis zur Höhe P gleich lange. Die Zeit zwischen den Durchgängen beträgt t₂ − t₁ = {d} s, die Zeit bis zum Scheitel {=t1+d/2:2} s; ein festes Verhältnis von einem Halb gibt es nicht. Nähert sich P dem Scheitel, wird t₂ − t₁ kleiner; nähert sich P der Abwurfhöhe, geht t₂ − t₁ → 2·t<sub>Scheitel</sub>. Das Verhältnis hängt also von der Höhe von P ab."),
         rubric: [
           { points: 1, text: L3("Görüşe katılmadığını belirtir.", "States that he/she disagrees.", "Gibt an, dass er/sie nicht zustimmt.") },
           { points: 1, text: L3("Çıkış–iniş simetrisini (sabit ivme) gerekçe olarak kullanır.", "Uses the rise–fall symmetry (constant acceleration) as the reason.", "Nutzt die Symmetrie von Aufstieg und Abstieg (konstante Beschleunigung) als Begründung.") },
-          { points: 1, text: L3("Kendi sayılarıyla (t₂ − t₁ = {d} s, t_tepe = {=t1+d/2:2} s) oranın sabit olmadığını/P'ye bağlı olduğunu gösterir.", "Shows with his/her own numbers (t₂ − t₁ = {d} s, t_top = {=t1+d/2:2} s) that the ratio is not fixed and depends on P.", "Zeigt mit den eigenen Zahlen (t₂ − t₁ = {d} s, t_Scheitel = {=t1+d/2:2} s), dass das Verhältnis nicht fest ist und von P abhängt.") },
+          { points: 1, text: L3("Kendi sayılarıyla (t₂ − t₁ = {d} s, t<sub>tepe</sub> = {=t1+d/2:2} s) oranın sabit olmadığını/P'ye bağlı olduğunu gösterir.", "Shows with his/her own numbers (t₂ − t₁ = {d} s, t<sub>top</sub> = {=t1+d/2:2} s) that the ratio is not fixed and depends on P.", "Zeigt mit den eigenen Zahlen (t₂ − t₁ = {d} s, t<sub>Scheitel</sub> = {=t1+d/2:2} s), dass das Verhältnis nicht fest ist und von P abhängt.") },
         ] },
     ],
     scenarios: [
@@ -629,7 +629,7 @@
             "Auf der Mondoberfläche (g = 1,6 m/s²) schlägt ein Astronaut einen Golfball; er verlässt den Schläger mit {v0} m/s unter 30° zur Waagerechten. Wie viele Sekunden nach dem Schlag landet der Ball auf der Oberfläche? (Die Oberfläche ist eben; sin 30° = 0,5)")),
           steps: X((w) => [
             w("v₀ᵧ = v₀·sin30° = {v0}·0,5 = {=v0/2:1} m/s.", "v₀ᵧ = v₀·sin30° = {v0}·0.5 = {=v0/2:1} m/s.", "v₀ᵧ = v₀·sin30° = {v0}·0,5 = {=v0/2:1} m/s."),
-            w("T = 2·v₀ᵧ/g_Ay = 2·{=v0/2:1}/1,6 = {=v0/1.6:1} s.", "T = 2·v₀ᵧ/g_Moon = 2·{=v0/2:1}/1.6 = {=v0/1.6:1} s.", "T = 2·v₀ᵧ/g_Mond = 2·{=v0/2:1}/1,6 = {=v0/1.6:1} s."),
+            w("T = 2·v₀ᵧ/g<sub>Ay</sub> = 2·{=v0/2:1}/1,6 = {=v0/1.6:1} s.", "T = 2·v₀ᵧ/g<sub>Moon</sub> = 2·{=v0/2:1}/1.6 = {=v0/1.6:1} s.", "T = 2·v₀ᵧ/g<sub>Mond</sub> = 2·{=v0/2:1}/1,6 = {=v0/1.6:1} s."),
           ]),
         },
         { // k5 vᵧ–t grafiği
@@ -642,8 +642,8 @@
             "The graph shows how the vertical velocity component (vᵧ) of an object thrown obliquely from the ground changes with time; vᵧ becomes zero {tt} s after the throw. How many seconds after the throw does the object land on the level it was thrown from? (Ignore air resistance)",
             "Das Diagramm zeigt die vertikale Geschwindigkeitskomponente (vᵧ) eines vom Boden schräg geworfenen Körpers über der Zeit; vᵧ wird {tt} s nach dem Wurf null. Wie viele Sekunden nach dem Wurf landet der Körper wieder auf der Abwurfhöhe? (Luftwiderstand vernachlässigen)")),
           steps: X((w) => [
-            w("vᵧ = 0 olduğu an yörüngenin en yüksek noktasıdır: t_tepe = {tt} s.", "vᵧ = 0 marks the top of the path: t_top = {tt} s.", "vᵧ = 0 kennzeichnet den Scheitel der Bahn: t_Scheitel = {tt} s."),
-            w("Çıkış ve iniş süreleri eşit olduğundan T = 2·t_tepe = {=2*tt:1} s.", "Rise and fall take equal times, so T = 2·t_top = {=2*tt:1} s.", "Aufstieg und Abstieg dauern gleich lang, also T = 2·t_Scheitel = {=2*tt:1} s."),
+            w("vᵧ = 0 olduğu an yörüngenin en yüksek noktasıdır: t<sub>tepe</sub> = {tt} s.", "vᵧ = 0 marks the top of the path: t<sub>top</sub> = {tt} s.", "vᵧ = 0 kennzeichnet den Scheitel der Bahn: t<sub>Scheitel</sub> = {tt} s."),
+            w("Çıkış ve iniş süreleri eşit olduğundan T = 2·t<sub>tepe</sub> = {=2*tt:1} s.", "Rise and fall take equal times, so T = 2·t<sub>top</sub> = {=2*tt:1} s.", "Aufstieg und Abstieg dauern gleich lang, also T = 2·t<sub>Scheitel</sub> = {=2*tt:1} s."),
           ]),
         },
       ],
@@ -862,8 +862,8 @@
             "From the top of an observation tower {h} m high, objects A and B are thrown horizontally at the same instant; A goes north at {v1} m/s and B goes east at {v2} m/s. How many metres apart are A and B {t} s after the throw (both still in the air)? (Ignore air resistance; g = 10 m/s²)",
             "Von der Spitze eines {h} m hohen Aussichtsturms werden die Körper A und B gleichzeitig waagerecht geworfen; A fliegt mit {v1} m/s nach Norden, B mit {v2} m/s nach Osten. Wie viele Meter sind A und B {t} s nach dem Wurf voneinander entfernt (beide noch in der Luft)? (Luftwiderstand vernachlässigen; g = 10 m/s²)")),
           steps: X((w) => [
-            w("Düşeyde aynı miktar alçalırlar; yatay düzlemde yollar birbirine diktir: x_A = {v1}·{t} = {=v1*t} m, x_B = {v2}·{t} = {=v2*t} m.", "They drop by the same amount vertically; in the horizontal plane the paths are perpendicular: x_A = {v1}·{t} = {=v1*t} m, x_B = {v2}·{t} = {=v2*t} m.", "Senkrecht sinken sie um denselben Betrag; in der Horizontalebene stehen die Wege senkrecht aufeinander: x_A = {v1}·{t} = {=v1*t} m, x_B = {v2}·{t} = {=v2*t} m."),
-            w("d = √(x_A² + x_B²) = √({=v1*t}² + {=v2*t}²) = {=5*k*t} m.", "d = √(x_A² + x_B²) = √({=v1*t}² + {=v2*t}²) = {=5*k*t} m.", "d = √(x_A² + x_B²) = √({=v1*t}² + {=v2*t}²) = {=5*k*t} m."),
+            w("Düşeyde aynı miktar alçalırlar; yatay düzlemde yollar birbirine diktir: x<sub>A</sub> = {v1}·{t} = {=v1*t} m, x<sub>B</sub> = {v2}·{t} = {=v2*t} m.", "They drop by the same amount vertically; in the horizontal plane the paths are perpendicular: x<sub>A</sub> = {v1}·{t} = {=v1*t} m, x<sub>B</sub> = {v2}·{t} = {=v2*t} m.", "Senkrecht sinken sie um denselben Betrag; in der Horizontalebene stehen die Wege senkrecht aufeinander: x<sub>A</sub> = {v1}·{t} = {=v1*t} m, x<sub>B</sub> = {v2}·{t} = {=v2*t} m."),
+            w("d = √(x<sub>A</sub>² + x<sub>B</sub>²) = √({=v1*t}² + {=v2*t}²) = {=5*k*t} m.", "d = √(x<sub>A</sub>² + x<sub>B</sub>²) = √({=v1*t}² + {=v2*t}²) = {=5*k*t} m.", "d = √(x<sub>A</sub>² + x<sub>B</sub>²) = √({=v1*t}² + {=v2*t}²) = {=5*k*t} m."),
           ]),
         },
       ],

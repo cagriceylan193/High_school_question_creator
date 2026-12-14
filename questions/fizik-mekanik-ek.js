@@ -762,9 +762,9 @@
         decimals: 1,
         distractors: ["0.8 * n * n", "1.6 * n", "0.8 * (n - 1) * (n - 1)", "5 * (2 * n - 1)", "1.6 * (2 * n - 1)"],
         text: T(
-          "Ay yüzeyinde bir astronot, yüksek bir kayalığın kenarından bir çekici serbest bırakıyor. Çekiç, hareketinin {n}. saniyesi içinde kaç m yol alır? (Ay'da hava yoktur; g_Ay = 1,6 m/s²)",
-          "On the Moon an astronaut drops a hammer from the edge of a high cliff. How far, in m, does the hammer fall during second number {n} of its motion? (There is no air on the Moon; g_Moon = 1.6 m/s²)",
-          "Auf dem Mond lässt eine Astronautin am Rand einer hohen Klippe einen Hammer fallen. Welche Strecke in m legt er in der {n}. Sekunde seiner Bewegung zurück? (Keine Luft; g_Mond = 1,6 m/s²)",
+          "Ay yüzeyinde bir astronot, yüksek bir kayalığın kenarından bir çekici serbest bırakıyor. Çekiç, hareketinin {n}. saniyesi içinde kaç m yol alır? (Ay'da hava yoktur; g<sub>Ay</sub> = 1,6 m/s²)",
+          "On the Moon an astronaut drops a hammer from the edge of a high cliff. How far, in m, does the hammer fall during second number {n} of its motion? (There is no air on the Moon; g<sub>Moon</sub> = 1.6 m/s²)",
+          "Auf dem Mond lässt eine Astronautin am Rand einer hohen Klippe einen Hammer fallen. Welche Strecke in m legt er in der {n}. Sekunde seiner Bewegung zurück? (Keine Luft; g<sub>Mond</sub> = 1,6 m/s²)",
         ),
         figure: (v, f) => {
           const s = f.svg(260, 180);
