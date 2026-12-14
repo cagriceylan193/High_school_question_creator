@@ -1240,4 +1240,6 @@ QB.curriculum({
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   // --- questions/fizik-elektrostatik-aile100.js (iskelet) ---
   "fiz10-elektrostatik-farkli-yaricap-kolay": 0,  // elektriklenme Maarif programında yok (TYT); FİZ.11.2.1 öncesi
+  // --- questions/fizik-vektor-aile100.js (iskelet) ---
+  "fiz9-vektor-dik-denge-kolay": 9,  // FİZ.9.2.4 uç uca ekleme / bileşke; denge: bileşke sıfır
 });

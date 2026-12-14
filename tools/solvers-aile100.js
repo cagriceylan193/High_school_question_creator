@@ -24,4 +24,16 @@ S["fiz10-elektrostatik-farkli-yaricap-kolay"] = (s) => {
   return NaN;
 };
 
+// ---- 9 vektör: dengeleyen kuvvet = −(ΣF); bileşenleri topla, büyüklüğü al ----
+const dengeleyen = (kuvvetler) => { const x = -kuvvetler.reduce((t, k) => t + k[0], 0), y = -kuvvetler.reduce((t, k) => t + k[1], 0); return Math.hypot(x, y); };
+S["fiz9-vektor-dik-denge-kolay"] = (s) => {
+  const a = [3, 4, 6, 8, 5][s.t - 1], b = [4, 3, 8, 6, 12][s.t - 1];
+  if (s.kurgu === 5) {
+    const K = [[4, 1], [1, 3], [5, -1], [2, 4]][s.t - 1], L = [[-1, 3], [3, 0], [-2, 5], [2, -1]][s.t - 1];
+    return s.u * dengeleyen([K, L]);
+  }
+  if (s.kurgu === 3) return dengeleyen([[-s.u * a, 0], [0, -s.u * b]]); // ip duvara doğru çeker, ağırlık aşağı
+  return dengeleyen([[s.u * a, 0], [0, s.u * b]]); // doğu (+x) ve kuzey (+y)
+};
+
 module.exports = S;
