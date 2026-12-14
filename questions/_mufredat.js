@@ -1247,4 +1247,6 @@ QB.curriculum({
   // --- questions/fizik-optik-aile47.js (iskelet) ---
   "yazili-optik-mercek-goruntu-konum-boy": 11,  // FİZ.11.3.10 merceklerde görüntünün yeri ve boyu (sınıf alanı 10)
   "yazili-optik-aydinlanma-isik-siddeti": 11,  // FİZ.11.3.1 ışık şiddeti, ışık akısı, aydınlanma (sınıf alanı 10)
+  // --- questions/fizik-elektrikalan-aile47.js (iskelet) ---
+  "yazili-elektrikalan-sifir-alan-noktasi": 11,  // FİZ.11.2.2 elektrik alanın matematiksel modeli, bileşke alanın sıfır olduğu nokta
 });

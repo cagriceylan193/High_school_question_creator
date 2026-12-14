@@ -180,4 +180,46 @@ S["yazili-optik-aydinlanma-isik-siddeti"] = {
   },
 };
 // << yazili-optik-aydinlanma-isik-siddeti
+
+// >> yazili-elektrikalan-sifir-alan-noktasi
+// ---- elektrikalan: sıfır alan noktası. Kaynaklar bir eksene (x, m) yerleştirilir; her noktada alan, noktasal yüklerin
+// k·q·(x − x_i)/|x − x_i|³ katkılarının ve düzgün alanın toplamıdır (N/C). Sıfır noktası işaret değişimiyle (ikiye bölme) aranır.
+const SA_k = 9e9;
+const SA_E = (kaynak, x) => kaynak.reduce((t, c) => t + (c.duz != null ? c.duz : SA_k * c.q * (x - c.x) / Math.pow(Math.abs(x - c.x), 3)), 0);
+const SA_kok = (kaynak, a, b) => { let fa = SA_E(kaynak, a); for (let i = 0; i < 200; i++) { const m = (a + b) / 2, fm = SA_E(kaynak, m); if (fa * fm <= 0) b = m; else { a = m; fa = fm; } } return (a + b) / 2; };
+const SA_kur = (s) => {
+  const k = s.kurgu, u = 1e-6, d = (s.d || 0) / 100;
+  if (k === 1) return [{ q: s.a * s.a * s.c * u, x: 0 }, { q: s.b * s.b * s.c * u, x: d }];
+  if (k === 2) return [{ q: s.a * s.a * s.c * u, x: 0 }, { q: -s.b * s.b * s.c * u, x: d }];
+  if (k === 3) return [{ q: s.q * 1e-9, x: 0 }, { duz: s.E0 * 1e3 }];
+  return null;
+};
+S["yazili-elektrikalan-sifir-alan-noktasi"] = {
+  parts: {
+    0: (s) => {
+      const k = s.kurgu, K = SA_kur(s), d = (s.d || 0) / 100;
+      if (k === 1) return 100 * SA_kok(K, 1e-6, d - 1e-6);
+      if (k === 2) return 100 * (SA_kok(K, d + 1e-6, 50 * d) - d);
+      if (k === 3) return 100 * -SA_kok(K, -10, -1e-6);
+      if (k === 4) { let a = 0, b = 1000; const P = s.r1 / 100; for (let i = 0; i < 200; i++) { const m = (a + b) / 2; const E = SA_E([{ q: s.q1 * 1e-6, x: 0 }, { q: m * 1e-6, x: P + s.r2 / 100 }], P); if (E > 0) a = m; else b = m; } return (a + b) / 2; }
+      let a = 0, b = 1000; const h = s.h / 100; for (let i = 0; i < 200; i++) { const m = (a + b) / 2; const E = SA_E([{ q: m * 1e-9, x: 0 }, { duz: -s.E }], h); if (E < 0) a = m; else b = m; } return (a + b) / 2;
+    },
+    1: (s) => {
+      const k = s.kurgu, K = SA_kur(s), x0 = S["yazili-elektrikalan-sifir-alan-noktasi"].parts[0](s) / 100, d = (s.d || 0) / 100;
+      if (k === 1) return Math.abs(SA_E([K[0]], x0)) / 1e3;
+      if (k === 2) return Math.abs(SA_E([K[1]], d + x0)) / 1e3;
+      if (k === 3) return Math.abs(SA_E(K, -x0 / 2)) / 1e3;
+      if (k === 4) return Math.abs(SA_E([{ q: s.q1 * 1e-6, x: 0 }], s.r1 / 100)) / 1e3;
+      return Math.abs(SA_E([{ q: x0 * 100 * 1e-9, x: 0 }, { duz: -s.E }], 2 * s.h / 100));
+    },
+    2: (s) => {
+      const k = s.kurgu, K = SA_kur(s), d = (s.d || 0) / 100;
+      if (k === 1 || k === 2) return Math.abs(SA_E(K, d / 2)) / 1e3;
+      if (k === 3) return 100 * -SA_kok([{ q: 2 * s.q * 1e-9, x: 0 }, { duz: s.E0 * 1e3 }], -10, -1e-6);
+      if (k === 4) { const qL = S["yazili-elektrikalan-sifir-alan-noktasi"].parts[0](s); return Math.abs(SA_E([{ q: s.q1 * 1e-6, x: 0 }, { q: -qL * 1e-6, x: (s.r1 + s.r2) / 100 }], s.r1 / 100)) / 1e3; }
+      const q = S["yazili-elektrikalan-sifir-alan-noktasi"].parts[0](s); return Math.abs(SA_E([{ q: q * 1e-9, x: 0 }, { duz: -s.E }], -s.h / 100));
+    },
+  },
+};
+// << yazili-elektrikalan-sifir-alan-noktasi
 module.exports = S;
