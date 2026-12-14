@@ -290,8 +290,8 @@
           const s = f.svg(340, 196), kp = 3, bw = v.a * kp, bh = v.H * kp, ys = 96, cx = 120, top = ys - v.x * kp;
           s.add(f.kapSivi(20, 40, 200, 146, 186 - ys, { kind: "akvaryum" }));
           s.add(f.cisimSekli(cx, top + bh / 2, bw, bh, "tahta"), f.kuvvetOku(cx, top - 30, top, "F"));
-          s.add(f.dimV(cx + bw / 2 + 14, top, top + bh, ""), f.text(cx + bw / 2 + 22, top + bh - 2, "H = " + f.n(v.H) + " cm", { a: "start", cls: "mut", halo: true }), f.dimH(cx - bw / 2, cx + bw / 2, top + bh + 14, "a = " + f.n(v.a) + " cm", true));
-          notlar(f, s, [FC(f, "kare taban", "square base", "quadratische Grundfläche"), "d = " + f.n(v.d) + " g/cm³", "g = 10 m/s²"]);
+          s.add(f.dimV(cx + bw / 2 + 14, top, top + bh, ""), f.text(cx + bw / 2 + 22, top + bh - 2, "H", { a: "start", cls: "mut", halo: true }), f.dimH(cx - bw / 2, cx + bw / 2, top + bh + 14, "a = " + f.n(v.a) + " cm", true));
+          notlar(f, s, [FC(f, "kare taban", "square base", "quadratische Grundfläche"), "H = " + f.n(v.H) + " cm", "d = " + f.n(v.d) + " g/cm³", "g = 10 m/s²"]);
           return s;
         },
         text: X((w) => w("Taban kenarı {a} cm olan kare tabanlı, yüksekliği {H} cm, özkütlesi {d} g/cm³ olan türdeş tahta bir blok geniş bir su havuzunda dik yüzüyor. Blok, üst yüzüne uygulanan düşey bir F kuvvetiyle çok yavaş (dengede kalarak) itilip üst yüzü su yüzeyi hizasına gelene kadar batırılıyor. F kuvvetinin yaptığı iş kaç J'dür? (g = 10 m/s², su 1000 kg/m³; havuz çok geniş olduğundan su seviyesi değişmiyor.)",
