@@ -120,3 +120,24 @@ S["yazili-basinc-ht1-barometre-cmhg"] = {
     },
   },
 };
+
+S["yazili-basinc-ht1-bilesik-kap-seviye"] = {
+  parts: {
+    0: (s) => {
+      const k = s.kurgu;
+      if (k === 1) return s.V / (s.A + s.A);
+      if (k === 2) return s.V / (s.A1 + s.A2);
+      if (k === 3) return s.dh * (s.A1 + s.A2 + s.A3);
+      if (k === 4) return (s.H - s.h0) * (s.A1 + s.A2);
+      return s.A1 * s.h1 / (s.A1 + s.A2);
+    },
+    1: (s) => {
+      const k = s.kurgu, g = 10;
+      if (k === 1) return 1000 * g * (s.V / (2 * s.A) / 100) / 1000;
+      if (k === 2) { const dh = s.V / (s.A1 + s.A2); return dh * s.A2; }
+      if (k === 3) return 1000 * g * (s.dh / 100) / 1000;
+      if (k === 4) return 1000 * g * (s.H / 100) / 1000;
+      const h = s.A1 * s.h1 / (s.A1 + s.A2); return s.A2 * h;
+    },
+  },
+};

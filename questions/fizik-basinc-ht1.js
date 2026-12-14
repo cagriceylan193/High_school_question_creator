@@ -290,4 +290,152 @@
       ],
     });
   }
+
+  // ---------- yazili-basinc-ht1-bilesik-kap-seviye (9 | basinc | orta): bileşik kaplarda sıvı eklenince seviye ----------
+  // Tabanda birleşik dik kollar. o: {x0, arms: [{w, top (üst uç y)}], gap = 26, yb = 180, bt = 20, yL (sıvı yüzeyi y), cls}
+  const bilSekil = (f, o) => {
+    const gap = o.gap === undefined ? 26 : o.gap, yb = o.yb || 180, bt = o.bt || 20, yi = yb - bt;
+    let x = o.x0, g = "";
+    const pos = o.arms.map((a) => { const r = { x, w: a.w, top: a.top }; x += a.w + gap; return r; });
+    const xe = pos[pos.length - 1].x + pos[pos.length - 1].w;
+    g += f.rect(o.x0, yi, xe - o.x0, bt, o.cls || "liq");
+    pos.forEach((a) => { g += f.rect(a.x, o.yL, a.w, yi - o.yL, o.cls || "liq"); });
+    pos.forEach((a, i) => {
+      g += f.polyline([[a.x, a.top], [a.x, i === 0 ? yb : yi]]) + f.polyline([[a.x + a.w, a.top], [a.x + a.w, i === pos.length - 1 ? yb : yi]]);
+      if (i < pos.length - 1) g += f.line(a.x + a.w, yi, pos[i + 1].x, yi);
+    });
+    return g + f.line(o.x0, yb, xe, yb);
+  };
+  {
+    const KG = (b) => b;
+    QB.add({
+      id: "yazili-basinc-ht1-bilesik-kap-seviye", subject: "fizik", topic: "basinc", grade: 9, level: 2,
+      aile: "ht1-bilesik-kap", type: "yazili", outcome: "FİZ.9.3.2",
+      parts: [
+        { kind: "number", points: 3, unit: "", answer: "a1", decimals: 2,
+          text: L3("(sahneye özel)", "(scenario specific)", "(szenarienspezifisch)"),
+          partial: [{ points: 1, text: L3("Seviyenin tüm kollarda aynı olduğunu kullanır (bileşik kap).", "Uses that the level is the same in all arms (communicating vessels).", "Nutzt, dass der Spiegel in allen Schenkeln gleich hoch ist (verbundene Gefäße).") }, { points: 1, text: L3("Hacim = toplam kesit × yükseklik bağıntısını kurar.", "Sets up the relation volume = total cross-section × height.", "Stellt die Beziehung Volumen = Gesamtquerschnitt × Höhe auf.") }],
+          solution: L3("(sahneye özel)", "(scenario specific)", "(szenarienspezifisch)") },
+        { kind: "number", points: 2, unit: "", answer: "a2", decimals: 2,
+          text: L3("(sahneye özel)", "(scenario specific)", "(szenarienspezifisch)"),
+          partial: [{ points: 1, text: L3("Sorulan niceliği doğru bağıntıyla yazar.", "Writes the asked quantity with the right relation.", "Schreibt die gesuchte Größe mit der richtigen Beziehung auf.") }],
+          solution: L3("(sahneye özel)", "(scenario specific)", "(szenarienspezifisch)") },
+        { kind: "text", points: 3,
+          text: L3("Bileşik kapta sıvının, kapların şekil ve kesit alanı farklı olsa da tüm kollarda aynı yüksekliğe çıkmasını basınçla gerekçelendiriniz.", "Using pressure, justify why the liquid in a set of connected vessels rises to the same height in all arms, even when the vessels differ in shape and cross-section.", "Begründe mit dem Druck, warum die Flüssigkeit in verbundenen Gefäßen in allen Schenkeln gleich hoch steht, auch wenn Form und Querschnitt verschieden sind."),
+          model: L3("Tabandaki bir noktanın basıncı yalnız sıvının özkütlesine ve o noktanın üstündeki sıvı yüksekliğine bağlıdır (P = d · g · h); kesit alanına ya da kabın şekline bağlı değildir. Kollar tabanda bağlı olduğundan aynı yatay düzeydeki noktaların basıncı eşit olmak zorundadır; aksi halde sıvı akardı. Basınçlar eşit olabilmesi için yükseklikler de eşit olur. Kesit alanı yalnız seviyenin ne kadar yükseldiğini (Δh = V / toplam kesit) belirler.",
+            "The pressure at a point near the bottom depends only on the density of the liquid and the height of liquid above that point (P = d · g · h), not on the cross-section or the shape of the vessel. Because the arms are connected at the bottom, points at the same horizontal level must have equal pressure, otherwise liquid would flow. Equal pressures require equal heights. The cross-section only determines how much the level rises (Δh = V / total cross-section).",
+            "Der Druck an einem Punkt nahe dem Boden hängt nur von der Dichte der Flüssigkeit und der Höhe der Flüssigkeit darüber ab (P = d · g · h), nicht vom Querschnitt oder der Form des Gefäßes. Da die Schenkel unten verbunden sind, muss der Druck an Punkten auf gleicher Höhe gleich sein, sonst würde Flüssigkeit fließen. Gleiche Drücke erfordern gleiche Höhen. Der Querschnitt bestimmt nur, wie stark der Spiegel steigt (Δh = V / Gesamtquerschnitt)."),
+          rubric: [
+            { points: 1, text: L3("Basıncın yalnız özkütle ve yüksekliğe bağlı olduğunu (P = d · g · h), kesit ve şekilden bağımsız olduğunu belirtir.", "States that pressure depends only on density and height (P = d · g · h), not on cross-section or shape.", "Nennt, dass der Druck nur von Dichte und Höhe abhängt (P = d · g · h), nicht von Querschnitt oder Form.") },
+            { points: 1, text: L3("Tabanda bağlı kollarda aynı düzeydeki basınçların eşit olması gerektiğini söyler.", "Says that pressures at the same level must be equal in arms connected at the bottom.", "Sagt, dass die Drücke auf gleicher Höhe in unten verbundenen Schenkeln gleich sein müssen.") },
+            { points: 1, text: L3("Eşit basıncın eşit yükseklik demek olduğu sonucuna varır.", "Concludes that equal pressure means equal height.", "Folgert, dass gleicher Druck gleiche Höhe bedeutet.") }] },
+      ],
+      scenarios: [
+        { // k1 eşit kesitli U borusu: ekleme, seviye yükselişi ve taban basıncı artışı
+          vars: { A: { values: [4, 5] }, V: { values: [40, 80, 120] }, a1: "V / (2 * A)", a2: "a1 / 10" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), sc = 3, dh = v.V / (2 * v.A), yF = 100;
+            s.add(bilSekil(f, { x0: 70, arms: [{ w: 34, top: 36 }, { w: 34, top: 36 }], yL: yF }), f.dashed(40, yF + dh * sc, 230, yF + dh * sc), f.dimV(160, yF, yF + dh * sc, "Δh", false, true),
+              f.arrow(151, 26, 151, 52, "acc", 8), f.text(151, 14, "V = " + f.n(v.V) + " cm³", { cls: "mut" }));
+            nots(s, f, 250, 120, [FC(f, "her kolun kesiti", "cross-section of each arm", "Querschnitt je Schenkel"), FC(f, "A = " + v.A + " cm²", "A = " + v.A + " cm²", "A = " + v.A + " cm²")]);
+            return s;
+          },
+          text: X((w) => w("İki kolunun kesit alanı da {A} cm² olan U biçimli bir kapta su vardır. Sağ kola {V} cm³ su daha ekleniyor ve denge kuruluyor (şekil; kesikli çizgi ilk seviyedir). Suyun özkütlesi 1 g/cm³, g = 10 m/s²'dir.",
+            "A U-shaped vessel whose two arms both have a cross-sectional area of {A} cm² contains water. A further {V} cm³ of water is added to the right arm and equilibrium is reached (figure; the dashed line is the initial level). The density of water is 1 g/cm³, g = 10 m/s².",
+            "Ein U-förmiges Gefäß, dessen beide Schenkel einen Querschnitt von {A} cm² haben, enthält Wasser. In den rechten Schenkel werden weitere {V} cm³ Wasser gegossen, bis Gleichgewicht herrscht (Abbildung; gestrichelt: ursprünglicher Spiegel). Die Dichte von Wasser beträgt 1 g/cm³, g = 10 m/s².")),
+          parts: [
+            { unit: "cm", text: L3("Her iki koldaki su seviyesi kaç cm yükselir?", "By how many cm does the water level rise in each arm?", "Um wie viele cm steigt der Wasserspiegel in jedem Schenkel?"),
+              solution: L3("Seviye iki kolda da aynı kalır; V = (A + A) · Δh → Δh = {V} / {=2*A} = {a1} cm.", "The level stays the same in both arms; V = (A + A) · Δh → Δh = {V} / {=2*A} = {a1} cm.", "Der Spiegel bleibt in beiden Schenkeln gleich; V = (A + A) · Δh → Δh = {V} / {=2*A} = {a1} cm.") },
+            { unit: U("kPa"), text: L3("Kabın tabanındaki basınç kaç kPa artar?", "By how many kPa does the pressure at the bottom of the vessel increase?", "Um wie viele kPa steigt der Druck am Boden des Gefäßes?"),
+              solution: L3("ΔP = d · g · Δh = 1000 · 10 · {=a1/100:3} = {=a2*1000:0} Pa = {a2} kPa.", "ΔP = d · g · Δh = 1000 · 10 · {=a1/100:3} = {=a2*1000:0} Pa = {a2} kPa.", "ΔP = d · g · Δh = 1000 · 10 · {=a1/100:3} = {=a2*1000:0} Pa = {a2} kPa.") },
+            {},
+          ],
+        },
+        { // k2 kesitleri farklı iki kol: ekleme, narin kola giren hacim
+          vars: { A1: { values: [30, 40] }, A2: { values: [10, 20] }, V: { values: [120, 240, 360] }, a1: "V / (A1 + A2)", a2: "a1 * A2" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), sc = 4, dh = v.V / (v.A1 + v.A2), yF = 96;
+            s.add(bilSekil(f, { x0: 50, arms: [{ w: v.A1 * 1.4, top: 36 }, { w: v.A2 * 1.4, top: 36 }], yL: yF }), f.dashed(30, yF + dh * sc, 220, yF + dh * sc),
+              f.arrow(50 + v.A1 * 1.4 / 2, 24, 50 + v.A1 * 1.4 / 2, 50, "acc", 8), f.text(50 + v.A1 * 0.7, 12, "V = " + f.n(v.V) + " cm³", { cls: "mut" }));
+            nots(s, f, 250, 110, [FC(f, "sol kol: " + v.A1 + " cm²", "left arm: " + v.A1 + " cm²", "linker Schenkel: " + v.A1 + " cm²"), FC(f, "sağ kol: " + v.A2 + " cm²", "right arm: " + v.A2 + " cm²", "rechter Schenkel: " + v.A2 + " cm²")]);
+            return s;
+          },
+          text: X((w) => w("Kesit alanları {A1} cm² (sol) ve {A2} cm² (sağ) olan iki dik kol tabanda birbirine bağlıdır ve içinde su vardır. Geniş (sol) kola {V} cm³ su ekleniyor ve denge kuruluyor (şekil; kesikli çizgi ilk seviyedir).",
+            "Two vertical arms with cross-sectional areas of {A1} cm² (left) and {A2} cm² (right) are connected at the bottom and contain water. {V} cm³ of water is added to the wide (left) arm and equilibrium is reached (figure; the dashed line is the initial level).",
+            "Zwei senkrechte Schenkel mit den Querschnitten {A1} cm² (links) und {A2} cm² (rechts) sind unten verbunden und enthalten Wasser. In den weiten (linken) Schenkel werden {V} cm³ Wasser gegossen, bis Gleichgewicht herrscht (Abbildung; gestrichelt: ursprünglicher Spiegel).")),
+          parts: [
+            { unit: "cm", text: L3("Su seviyesi kaç cm yükselir?", "By how many cm does the water level rise?", "Um wie viele cm steigt der Wasserspiegel?"),
+              solution: L3("V = (A<sub>1</sub> + A<sub>2</sub>) · Δh → Δh = {V} / ({A1} + {A2}) = {a1} cm.", "V = (A<sub>1</sub> + A<sub>2</sub>) · Δh → Δh = {V} / ({A1} + {A2}) = {a1} cm.", "V = (A<sub>1</sub> + A<sub>2</sub>) · Δh → Δh = {V} / ({A1} + {A2}) = {a1} cm.") },
+            { unit: U("cm³"), text: L3("Eklenen suyun kaç cm³'ü sağ (dar) kola geçer?", "How many cm³ of the added water pass into the right (narrow) arm?", "Wie viele cm³ des zugegebenen Wassers gelangen in den rechten (engen) Schenkel?"),
+              solution: L3("Sağ koldaki hacim artışı = A<sub>2</sub> · Δh = {A2} · {a1} = {a2} cm³ (kalan kısım sol kolda kalır).", "Volume increase in the right arm = A<sub>2</sub> · Δh = {A2} · {a1} = {a2} cm³ (the rest stays in the left arm).", "Volumenzunahme im rechten Schenkel = A<sub>2</sub> · Δh = {A2} · {a1} = {a2} cm³ (der Rest bleibt im linken Schenkel).") },
+            {},
+          ],
+        },
+        { // k3 üç kollu kap: seviye yükselişinden eklenen hacim
+          vars: { A1: { values: [10, 20] }, A2: { values: [20, 30] }, A3: { values: [10, 40] }, dh: { values: [2, 3, 4, 5] }, a1: "dh * (A1 + A2 + A3)", a2: "dh / 10" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), sc = 5, yF = 96;
+            s.add(bilSekil(f, { x0: 40, gap: 22, arms: [{ w: v.A1 * 1.2, top: 36 }, { w: v.A2 * 1.2, top: 36 }, { w: v.A3 * 1.2, top: 36 }], yL: yF }), f.dashed(24, yF + v.dh * sc, 232, yF + v.dh * sc), f.dimV(240, yF, yF + v.dh * sc, "", false, true),
+              f.text(246, yF + v.dh * sc / 2, f.n(v.dh) + " cm", { a: "start", halo: true }));
+            nots(s, f, 250, 130, [FC(f, "kesitler (cm²):", "cross-sections (cm²):", "Querschnitte (cm²):"), FC(f, "sol " + v.A1, "left " + v.A1, "links " + v.A1), FC(f, "orta " + v.A2, "middle " + v.A2, "Mitte " + v.A2), FC(f, "sağ " + v.A3, "right " + v.A3, "rechts " + v.A3)]);
+            return s;
+          },
+          text: X((w) => w("Kesit alanları {A1} cm², {A2} cm² ve {A3} cm² olan üç dik kol tabanda birbirine bağlıdır ve içinde su vardır. Kollardan birine su ekleniyor; denge kurulunca her kolda su seviyesi {dh} cm yükselmiş oluyor (şekil; kesikli çizgi ilk seviyedir). Suyun özkütlesi 1 g/cm³, g = 10 m/s²'dir.",
+            "Three vertical arms with cross-sectional areas of {A1} cm², {A2} cm² and {A3} cm² are connected at the bottom and contain water. Water is added to one of the arms; once equilibrium is reached the water level has risen by {dh} cm in every arm (figure; the dashed line is the initial level). The density of water is 1 g/cm³, g = 10 m/s².",
+            "Drei senkrechte Schenkel mit den Querschnitten {A1} cm², {A2} cm² und {A3} cm² sind unten verbunden und enthalten Wasser. In einen der Schenkel wird Wasser gegeben; im Gleichgewicht ist der Spiegel in jedem Schenkel um {dh} cm gestiegen (Abbildung; gestrichelt: ursprünglicher Spiegel). Die Dichte von Wasser beträgt 1 g/cm³, g = 10 m/s².")),
+          parts: [
+            { unit: U("cm³"), decimals: 0, text: L3("Eklenen suyun hacmi kaç cm³'tür?", "What is the volume of the added water, in cm³?", "Wie groß ist das Volumen des zugegebenen Wassers in cm³?"),
+              solution: L3("V = (A<sub>1</sub> + A<sub>2</sub> + A<sub>3</sub>) · Δh = ({A1} + {A2} + {A3}) · {dh} = {a1} cm³.", "V = (A<sub>1</sub> + A<sub>2</sub> + A<sub>3</sub>) · Δh = ({A1} + {A2} + {A3}) · {dh} = {a1} cm³.", "V = (A<sub>1</sub> + A<sub>2</sub> + A<sub>3</sub>) · Δh = ({A1} + {A2} + {A3}) · {dh} = {a1} cm³.") },
+            { unit: U("kPa"), text: L3("Her kolun tabanındaki basınç kaç kPa artar?", "By how many kPa does the pressure increase at the bottom of each arm?", "Um wie viele kPa steigt der Druck am Boden jedes Schenkels?"),
+              solution: L3("Seviye her kolda aynı kadar yükseldiğinden ΔP = d · g · Δh = 1000 · 10 · {=dh/100:3} = {=a2*1000:0} Pa = {a2} kPa.", "Since the level rises by the same amount in every arm, ΔP = d · g · Δh = 1000 · 10 · {=dh/100:3} = {=a2*1000:0} Pa = {a2} kPa.", "Da der Spiegel in jedem Schenkel gleich steigt, gilt ΔP = d · g · Δh = 1000 · 10 · {=dh/100:3} = {=a2*1000:0} Pa = {a2} kPa.") },
+            {},
+          ],
+        },
+        { // k4 çaydanlık: emzik ağzına kadar eklenebilecek en çok su
+          vars: { A1: { values: [80, 100] }, A2: { values: [10, 20] }, h0: { values: [8, 10] }, H: { values: [14, 16, 20] }, a1: "(H - h0) * (A1 + A2)", a2: "H / 10" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), sc = 4, yi = 160, yH = yi - v.H * sc, yL = yi - v.h0 * sc, w1 = v.A1 * 0.75, w2 = v.A2 * 1.2;
+            // dashed çizgi soldan emzik ağzına kadar
+            s.add(bilSekil(f, { x0: 60, gap: 10, arms: [{ w: w1, top: 24 }, { w: w2, top: yH }], yL }), f.dashed(40, yH, 60 + w1 + 10 + w2 + 30, yH),
+              f.text(60 + w1 + 10 + w2 + 6, yH - 10, FC(f, "emzik ağzı", "spout rim", "Schnabelrand"), { a: "start", halo: true, size: 11 }),
+              f.dimV(44, yL, yi, f.n(v.h0) + " cm", true, true));
+            nots(s, f, 250, 120, [FC(f, "gövde: " + v.A1 + " cm²", "body: " + v.A1 + " cm²", "Kanne: " + v.A1 + " cm²"), FC(f, "emzik: " + v.A2 + " cm²", "spout: " + v.A2 + " cm²", "Schnabel: " + v.A2 + " cm²"), FC(f, "H = " + v.H + " cm", "H = " + v.H + " cm", "H = " + v.H + " cm")]);
+            return s;
+          },
+          text: X((w) => w("Gövde kesiti {A1} cm², emzik kesiti {A2} cm² olan bir çaydanlıkta, tabandan {h0} cm yüksekliğe kadar su vardır. Emziğin ağzı tabandan H = {H} cm yüksekliktedir (şekil). Çaydanlığa, su emzikten taşmayacak biçimde en çok ne kadar su eklenebileceği soruluyor. Suyun özkütlesi 1 g/cm³, g = 10 m/s²'dir.",
+            "A teapot with a body cross-section of {A1} cm² and a spout cross-section of {A2} cm² contains water up to a height of {h0} cm above the base. The rim of the spout is at a height H = {H} cm above the base (figure). We ask how much water can be added at most so that no water spills from the spout. The density of water is 1 g/cm³, g = 10 m/s².",
+            "Eine Teekanne mit einem Kannenquerschnitt von {A1} cm² und einem Schnabelquerschnitt von {A2} cm² enthält Wasser bis {h0} cm über dem Boden. Der Schnabelrand liegt H = {H} cm über dem Boden (Abbildung). Gefragt ist, wie viel Wasser höchstens zugegeben werden kann, ohne dass Wasser aus dem Schnabel läuft. Die Dichte von Wasser beträgt 1 g/cm³, g = 10 m/s².")),
+          parts: [
+            { unit: U("cm³"), decimals: 0, text: L3("Eklenebilecek en büyük su hacmi kaç cm³'tür?", "What is the largest volume of water that can be added, in cm³?", "Wie groß ist das größte Wasservolumen, das zugegeben werden kann, in cm³?"),
+              solution: L3("Su seviyesi gövdede ve emzikte aynı kalır: Δh = H − {h0} = {=H-h0} cm; V = ({A1} + {A2}) · {=H-h0} = {a1} cm³.", "The water level stays the same in the body and in the spout: Δh = H − {h0} = {=H-h0} cm; V = ({A1} + {A2}) · {=H-h0} = {a1} cm³.", "Der Wasserspiegel bleibt in Kanne und Schnabel gleich: Δh = H − {h0} = {=H-h0} cm; V = ({A1} + {A2}) · {=H-h0} = {a1} cm³.") },
+            { unit: U("kPa"), text: L3("Bu durumda çaydanlığın tabanındaki sıvı basıncı kaç kPa olur? (açık hava basıncı hariç)", "In this case what is the liquid pressure at the bottom of the teapot, in kPa? (excluding atmospheric pressure)", "Wie groß ist in diesem Fall der Flüssigkeitsdruck am Boden der Kanne in kPa? (ohne Luftdruck)"),
+              solution: L3("P = d · g · H = 1000 · 10 · {=H/100:2} = {=a2*1000:0} Pa = {a2} kPa.", "P = d · g · H = 1000 · 10 · {=H/100:2} = {=a2*1000:0} Pa = {a2} kPa.", "P = d · g · H = 1000 · 10 · {=H/100:2} = {=a2*1000:0} Pa = {a2} kPa.") },
+            {},
+          ],
+        },
+        { // k5 iki akvaryum arası vana açılınca
+          vars: { A1: { values: [200, 300] }, A2: { values: [100, 200] }, h1: { values: [20, 30, 40] }, a1: "A1 * h1 / (A1 + A2)", a2: "a1 * A2" },
+          figure: (v, f) => {
+            const s = f.svg(392, 200), sc = 2.6, yb = 176, w1 = v.A1 * 0.4, w2 = v.A2 * 0.4, x1 = 56, x2 = x1 + w1 + 44;
+            const yw = yb - v.h1 * sc;
+            s.add(f.rect(x1, yw, w1, yb - yw, "liq"), f.polyline([[x1, 40], [x1, yb], [x1 + w1, yb], [x1 + w1, 40]]), f.polyline([[x2, 40], [x2, yb], [x2 + w2, yb], [x2 + w2, 40]]),
+              f.rect(x1 + w1, yb - 18, 44, 8, "liq"), f.polyline([[x1 + w1, yb - 18], [x2, yb - 18]]), f.polyline([[x1 + w1, yb - 10], [x2, yb - 10]]),
+              f.circle(x1 + w1 + 22, yb - 14, 6, "obj"), f.text(x1 + w1 + 22, yb - 30, FC(f, "vana", "valve", "Ventil"), { cls: "mut", size: 10 }),
+              f.dimV(x1 - 8, yw, yb, f.n(v.h1) + " cm", true, true), f.text(x1 + w1 / 2, 28, "A₁ = " + v.A1 + " cm²", { cls: "mut" }), f.text(x2 + w2 / 2, 28, "A₂ = " + v.A2 + " cm²", { cls: "mut" }));
+            return s;
+          },
+          text: X((w) => w("Taban kesiti {A1} cm² olan I. akvaryumda {h1} cm yüksekliğe kadar su vardır; taban kesiti {A2} cm² olan II. akvaryum boştur. İkisi tabana yakın bir borudan geçen, kapalı bir vana ile bağlıdır (şekil). Vana açılıp denge beklenir. Boru hacmi önemsizdir, suyun özkütlesi 1 g/cm³'tür.",
+            "Aquarium I with a base cross-section of {A1} cm² holds water up to a height of {h1} cm; aquarium II with a base cross-section of {A2} cm² is empty. They are connected by a pipe near the bottom with a closed valve (figure). The valve is opened and equilibrium is awaited. The volume of the pipe is negligible, the density of water is 1 g/cm³.",
+            "Aquarium I mit einer Grundfläche von {A1} cm² enthält Wasser bis {h1} cm Höhe; Aquarium II mit {A2} cm² Grundfläche ist leer. Beide sind über ein Rohr nahe dem Boden mit geschlossenem Ventil verbunden (Abbildung). Das Ventil wird geöffnet und das Gleichgewicht abgewartet. Das Rohrvolumen ist vernachlässigbar, die Dichte von Wasser beträgt 1 g/cm³.")),
+          parts: [
+            { unit: "cm", text: L3("Denge kurulunca her iki akvaryumdaki su yüksekliği kaç cm olur?", "Once equilibrium is reached, what is the water height in each aquarium, in cm?", "Wie hoch steht das Wasser im Gleichgewicht in jedem Aquarium, in cm?"),
+              solution: L3("Toplam hacim korunur: {A1} · {h1} = ({A1} + {A2}) · h → h = {a1} cm.", "The total volume is conserved: {A1} · {h1} = ({A1} + {A2}) · h → h = {a1} cm.", "Das Gesamtvolumen bleibt erhalten: {A1} · {h1} = ({A1} + {A2}) · h → h = {a1} cm.") },
+            { unit: U("cm³"), decimals: 0, text: L3("II. akvaryuma geçen su kaç cm³'tür?", "How many cm³ of water pass into aquarium II?", "Wie viele cm³ Wasser gelangen in Aquarium II?"),
+              solution: L3("V = A<sub>2</sub> · h = {A2} · {a1} = {a2} cm³.", "V = A<sub>2</sub> · h = {A2} · {a1} = {a2} cm³.", "V = A<sub>2</sub> · h = {A2} · {a1} = {a2} cm³.") },
+            {},
+          ],
+        },
+      ],
+    });
+  }
 })();
