@@ -4372,6 +4372,24 @@ const SOLVERS = {
   // --- 4. tur AYT (questions/fizik-enerji-makine-ayt.js) ---
   "fiz12-enerji-rampa-puruzlu-yay-sikisma": (s) => {
     // kinematik: rampanın dibinde v² = 2gh, pürüzlü bölgede a = −μg, yayda BHH genliği x = v·√(m/k)
+    const k = s.kurgu || 1;
+    if (k === 2) return Math.sqrt(s.v * s.v - 2 * s.mu * G * s.d) * Math.sqrt(s.m / s.k) * 100;   // vagonet: υ₀ verilmiş
+    if (k === 3) {
+      // yaydan ayrılış hızı υ = ω·x (ω = √(k/m)); pürüzlü bölgede υ² azalır; rampada h = υ²/2g
+      const x = s.xc / 100, v2 = (s.k / s.m) * x * x - 2 * s.mu * G * s.d;
+      return (v2 / (2 * G)) * 100;
+    }
+    if (k === 4) {
+      // yaya çarpma hızı x = υ·√(m/k) → υ² = x²·k/m ; pürüzlü bölgede υ² = 2gh − 2μgd → μ
+      const x = s.xc / 100, v2 = (x * x * s.k) / s.m;
+      return (2 * G * s.h - v2) / (2 * G * s.d);
+    }
+    if (k === 5) {
+      // adım adım: iniş υ² = 2gh, halı (−2μgd), yay hızı tersler, halı (−2μgd), çıkış h' = υ²/2g (cm)
+      let v2 = 2 * G * (s.h / 100);
+      for (let i = 0; i < 2; i++) v2 -= 2 * s.mu * G * (s.d / 100);
+      return (v2 / (2 * G)) * 100;
+    }
     const v2 = 2 * G * s.h - 2 * s.mu * G * s.d;
     return Math.sqrt(v2) * Math.sqrt(s.m / s.k) * 100;
   },
@@ -4379,16 +4397,28 @@ const SOLVERS = {
     order: (s) => {
       // E = ∫ F dx (yamuk kuralı, F = k·x), x cm ve F N cinsinden
       const W = (k, x) => { let e = 0; const n = 400; for (let i = 0; i < n; i++) e += (k * (i * x / n) + k * ((i + 1) * x / n)) / 2 * (x / n); return e; };
+      const ku = s.kurgu || 1, out = {};
+      if (ku === 2) { for (const X of ["K", "L", "M"]) { const x = s["x" + X]; out[X] = W((s["m" + X] / 1000) * G / x, x); } return out; }   // dengede k = m·g / x
+      if (ku === 3) { for (const X of ["K", "L", "M"]) { const x = s["x" + X]; out[X] = W(s["F" + X] / x, x); } return out; }             // doğru: k = F / x
+      if (ku === 4) { for (const X of ["K", "L", "M"]) out[X] = W(s["k" + X] / 100, s["x" + X]); return out; }                          // N/m → N/cm
+      if (ku === 5) {
+        // her yayın uzaması: K tek yay G/k; L iki yay, her biri G taşır; M iki yay, her biri G/2 taşır — Σ ∫ k·x dx
+        const k = s.k, x = (F) => F / k;
+        return { K: W(k, x(s.GK)), L: 2 * W(k, x(s.GL)), M: 2 * W(k, x(s.GM / 2)) };
+      }
       const xOf = (k, X) => (s.sc === 1 ? s.xs : s.sc === 2 ? s.Fs / k : s["x" + X]);
-      const out = {};
       for (const X of ["K", "L", "M"]) out[X] = W(s["k" + X], xOf(s["k" + X], X));
       return out;
     },
   },
   "yazili-enerji-vinc-verim": { parts: {
-    0: (s) => (s.m * G * s.h) / 1000,
-    1: (s) => s.P * s.t,
-    2: (s) => (s.m * G * s.h) / (s.P * 1000 * s.t) * 100,
+    // kurgu: k3 yolcu kütlesi M; k4 metabolik güç W cinsinden; k5 hidroelektrik (kütle = debi · süre, verim = elektrik / potansiyel)
+    0: (s) => ((s.kurgu === 3 ? s.M : s.kurgu === 5 ? s.q * s.t : s.m) * G * s.h) / 1000,
+    1: (s) => (s.kurgu === 4 ? (s.P * s.t) / 1000 : s.P * s.t),
+    2: (s) => {
+      const k = s.kurgu || 1, Wp = (k === 3 ? s.M : k === 5 ? s.q * s.t : s.m) * G * s.h, We = (k === 4 ? s.P : s.P * 1000) * s.t;   // J
+      return (k === 5 ? We / Wp : Wp / We) * 100;
+    },
   } },
   "fiz12-makine-cikrik-verim-kuvvet": (s) => {
     // bir turda: giren iş F·2πR, yüke aktarılan G·2πr ; η = çıkan / giren
@@ -4459,6 +4489,28 @@ const SOLVERS = {
   },
   "fiz-potansiyel-es-potansiyel-yargi": {
     statements: (s) => {
+      const ku = s.kurgu || 1, sgnW = (W) => (W > 1e-12 ? 1 : W < -1e-12 ? 2 : 3);
+      if (ku === 2) {
+        // levhalar (5 yüzey), kV ve cm; negatif toz: W = q·(V_K − V_M), q < 0
+        const V = [0, 1, 2, 3, 4].map((j) => (s.V * (s.pl === 1 ? j : 4 - j)) / 4), E = V.reduce((a, b) => Math.max(a, b)) / (s.D / 100);
+        const W = -1 * (V[s.jK] - V[s.jM]), right = V[4] < V[0];
+        return [Math.abs(s.Es - E) < 1e-9, sgnW(W) === s.q2, right === (s.q3 === 1)];
+      }
+      if (ku === 3) {
+        // yatay yüzeyler, potansiyel yükseklikle artar; E = ΔV/Δh; alan aşağı
+        const V = (j) => j * s.E0 * s.dh, E = (V(1) - V(0)) / s.dh, W = 1 * (V(s.jK) - V(s.jM)), down = V(3) > V(0);
+        return [Math.abs(s.Es - E) < 1e-9, sgnW(W) === s.q2, down === (s.q3 === 1)];
+      }
+      if (ku === 4) {
+        // zar: dış 0, iç −Vm (mV), kalınlık dz nm; E (10⁶ V/m) = (Vm·10⁻³ V)/(dz·10⁻⁹ m)/10⁶
+        const V = (j) => (-s.Vm * j) / 3, E = (s.Vm * 1e-3) / (s.dz * 1e-9) / 1e6, W = 1 * (V(s.jK) - V(s.jM)), inward = V(0) > V(3);
+        return [Math.abs(s.Es - E) < 1e-9, sgnW(W) === s.q2, inward === (s.q3 === 1)];
+      }
+      if (ku === 5) {
+        // elektron (q = −e): W = −e·(V_K − V_M) = ΔE_k; eV cinsinden
+        const V = [0, 1, 2, 3].map((j) => s.V0 + s.sg * j * s.dV), dEk = -(V[s.jK] - V[s.jM]);
+        return [s.s1 === 1 ? dEk > 0 : dEk < 0, Math.abs(s.Ws - Math.abs(dEk)) < 1e-9, (V[3] < V[0]) === (s.q3 === 1)];
+      }
       const V = [0, 1, 2, 3].map((j) => s.V0 + s.sg * j * s.dV), dm = s.d / 100;
       const E = Math.abs(V[1] - V[0]) / dm;
       const W = 1 * (V[s.jK] - V[s.jM]);                       // +1 C için elektriksel kuvvetin işi
