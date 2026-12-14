@@ -1346,6 +1346,18 @@ QB.curriculum({
   // --- questions/fizik-basinc-aile48.js (iskelet) ---
   "yazili-basinc-olculen-basinctan-derinlik-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve basınç kuvveti: ölçülen basınçtan derinlik, yatay yüzeye kuvvet (açık uçlu)
   "yazili-basinc-katmanli-iki-nokta-basinc-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç: üst üste sıvı/gaz/piston katmanlarıyla iki noktada basınç ve basınç kuvveti (açık uçlu)
+  // --- questions/fizik-elektrostatik-aile100.js (iskelet) ---
+  "fiz10-elektrostatik-farkli-yaricap-kolay": 0,  // elektriklenme Maarif programında yok (TYT); FİZ.11.2.1 öncesi
+  // --- questions/fizik-vektor-aile100.js (iskelet) ---
+  "fiz9-vektor-dik-denge-kolay": 9,  // FİZ.9.2.4 uç uca ekleme / bileşke; denge: bileşke sıfır
+  // --- questions/fizik-enerji-aile100.js (iskelet) ---
+  "fiz9-enerji-donusum-yukseklik-kolay": 10,  // FİZ.10.2.3 enerji biçimleri ve dönüşümü (E = m·g·h)
+  // --- questions/fizik-dalga-aile100.js (iskelet) ---
+  "fiz10-dalga-frekans-degisimi-zor": 10,  // FİZ.10.4.2 dalga kavramları (v = λ·f), FİZ.10.4.4 sürat ortama bağlı
+  // --- questions/fizik-isi-aile100.js (iskelet) ---
+  "fiz9-isi-ardisik-denge-zor": 9,  // FİZ.9.4.2 ısı sığası, öz ısı; FİZ.9.4.4 ısıl denge (art arda iki denge)
+  // --- questions/fizik-bilim-aile100.js (iskelet) ---
+  "fiz9-bilim-dolayli-olcum-zor": 9,  // FİZ.9.2.1 ölçme, birimler ve dönüşümleri (çoklu ölçümle küçük nicelik)
   // --- aile45 ---
   // --- questions/fizik-vektor-aile45.js ---
   "fiz11-vektor-bileske-aralik-orta": 9,  // FİZ.9.2.4 bileşke vektörün alabileceği değerler (aile-45)

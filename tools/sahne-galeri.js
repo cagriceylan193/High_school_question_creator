@@ -179,6 +179,7 @@ const ORNEK = [
   ["yukluKure", "Elektrostatik", 320, 130, `f.yukluKure(60, 60, 34, "+", { et: "K", ayak: 30 }) + f.yukluKure(160, 60, 34, "", { et: "L (nötr)", ayak: 30 }) + f.yukluKure(260, 60, 34, 0, { kutup: 1, et: "M (etki)", ayak: 30 })`],
   ["yukluCubuk", "Elektrostatik", 240, 90, `f.yukluCubuk(20, 25, 200, "−", { sap: 50, et: "ebonit (−)" }) + f.yukluCubuk(20, 65, 200, "+", { sap: 50 })`],
   ["elektroskop", "Elektrostatik", 300, 170, `f.elektroskop(70, 30, { et: "nötr" }) + f.elektroskop(220, 30, { yuk: "+", aci: 30, et: "yüklü" }) + f.elektroskop(110, 30, { topuz: "−", yaprak: "+", aci: 20, et: "etki" })`],
+  ["iciBosKure", "Elektrostatik", 280, 150, `f.iciBosKure(90, 70, 50, "+", { et: "L", ayak: 20 }) + f.line(90, 6, 90, 64, "ln") + f.yukluKure(90, 72, 12, "+", { n: 4 }) + f.iciBosKure(220, 70, 40, "", { agiz: 35, ayak: 30 })`],
   // Manyetizma
   ["miknatis", "Manyetizma", 320, 70, `f.miknatis(10, 25, 130, 30, { et: "K" }) + f.miknatis(170, 25, 130, 30, { yon: -1, et: "L" })`],
   ["dikTel", "Manyetizma", 120, 50, `f.dikTel(35, 25, true) + f.dikTel(85, 25, false)`],
