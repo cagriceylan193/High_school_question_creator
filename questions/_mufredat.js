@@ -1360,4 +1360,19 @@ QB.curriculum({
   "yazili-tork-surgulu-kantar": 12,  // FİZ.12.1.1 tork; FİZ.12.1.2 denge ve kütle merkezi (sürgülü kantar)
   "yazili-tork-merdiven-kayma-siniri": 12,  // FİZ.12.1.1 tork; FİZ.12.1.2 denge (duvara dayalı merdiven)
   "yazili-tork-kapi-mentese-kuvvetleri": 12,  // FİZ.12.1.1 tork; FİZ.12.1.2 denge (iki menteşeli kapı)
+  // --- aile101 (#156) ---
+  "fiz9-kaldirma-hava-kuvvet-kolay": 9,  // FİZ.9.3.6 Kaldırma kuvveti (gazlarda)
+  "fiz9-kaldirma-askida-kosul-kolay": 9,  // FİZ.9.3.6 Kaldırma kuvveti (askıda kalma)
+  "fiz9-kaldirma-hava-hacim-ters-orta": 9,  // FİZ.9.3.6 Kaldırma kuvveti (gazlarda, ters)
+  "fiz9-kaldirma-hava-terazi-zor": 9,  // FİZ.9.3.6 Kaldırma kuvveti (gazlarda, hassas tartım)
+  "fiz9-kaldirma-askida-karisim-zor": 9,  // FİZ.9.3.6 Kaldırma kuvveti (askıda kalma, karışım)
+  "fiz9-vektor-iki-kuvvet-aci-ters-orta": 9,  // FİZ.9.2.4 iki vektör arasındaki açı (ters)
+  "fiz9-vektor-toplam-fark-ayirma-zor": 9,  // FİZ.9.2.4 toplam ve fark vektörlerinden vektörleri bulma
+  "fiz9-vektor-iki-ip-denge-zor": 9,  // FİZ.9.2.4 bileşenlere ayırma, iki iple asılı yükte denge
+  "fiz9-basinc-yukseklik-acik-hava-kolay": 9,  // FİZ.9.3.4 açık hava basıncının yükseklikle değişimi
+  "fiz9-basinc-su-yukselme-kolay": 9,  // FİZ.9.3.3 sıvı basıncı günlük hayatta (basınçtan yükselme yüksekliği)
+  // --- questions/fizik-manyetizma-aile101.js (iskelet) ---
+  "fiz10-manyetizma-yayli-cubuk-zor": 11,  // FİZ.11.2.8 akımlı tele etkiyen kuvvet, yay dengesi (sınıf alanı 10 = TYT bankası)
+  // --- questions/fizik-elektrik-aile101.js (iskelet) ---
+  "fiz10-elektrik-sigorta-cihaz-sayisi-orta": 10,  // FİZ.10.3.6 sigorta ile hattı koruma / FİZ.10.3.3–10.3.4 Ohm yasası, paralel kollar
 });

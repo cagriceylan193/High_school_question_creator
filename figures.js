@@ -894,6 +894,19 @@
     return out;
   }
 
+  // balik(cx,cy,w,o): yandan balık (merkez cx,cy; gövde boyu w, yüksekliği w*0.45) + kuyruk + göz; o.yon = 1 baş sağda (−1 solda), o.et: altta yazı.
+  function balik(cx, cy, w, o = {}) {
+    const d = o.yon === -1 ? -1 : 1, hw = w / 2, hh = w * 0.225, tx = cx - d * hw;
+    let out = path(`M${r(cx + d * hw)} ${r(cy)} Q${r(cx)} ${r(cy - 2 * hh)} ${r(tx)} ${r(cy)} Q${r(cx)} ${r(cy + 2 * hh)} ${r(cx + d * hw)} ${r(cy)} Z`, o.cls || "obj");
+    out += poly([[tx + d * 2, cy], [tx - d * w * 0.28, cy - hh], [tx - d * w * 0.28, cy + hh]], o.cls || "obj") + circle(cx + d * hw * 0.55, cy - hh * 0.25, Math.max(1.5, w * 0.03), "head");
+    return out + (o.et ? text(cx, cy + hh + 14, o.et, { size: 11, halo: true }) : "");
+  }
+  // yumurta(cx,cy,w,o): dik duran yumurta (genişlik w, yükseklik 1,3w; alt yarı daha geniş). o.cls: dolgu sınıfı.
+  function yumurta(cx, cy, w, o = {}) {
+    const a = w / 2, h = w * 1.3;
+    return path(`M${r(cx)} ${r(cy + h / 2)} C${r(cx + a * 1.05)} ${r(cy + h / 2)} ${r(cx + a * 1.05)} ${r(cy - h * 0.35)} ${r(cx)} ${r(cy - h / 2)} C${r(cx - a * 1.05)} ${r(cy - h * 0.35)} ${r(cx - a * 1.05)} ${r(cy + h / 2)} ${r(cx)} ${r(cy + h / 2)} Z`, o.cls || "obj");
+  }
+
   // --- Elektrostatik (sahne kütüphanesi) ------------------------------------
   const isr = (q) => (typeof q === "number" ? (q > 0 ? "+" : "−") : q);
   // yuk(x, y, işaret, o): noktasal yük — daire + ortada işaret ("+"/"−"; sayı verilirse > 0 → "+", aksi "−").
@@ -1171,7 +1184,7 @@
     yuk, yukluKure, yukluCubuk, elektroskop, diyot, reosta, devreTel, miknatis, dikTel, akimTeli, bobin, pusula, alanDik,
     vektorOk, vektorIzgara, egikDuzlem, egikNokta, enerjiDuzeyleri, fotoelektrik, atomModeli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
-    simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, ampul, kondansator, olcuAleti, ampermetre, voltmetre, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
+    simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, ampul, kondansator, olcuAleti, ampermetre, voltmetre, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, balik, yumurta, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,
   };
   // --- Madde sahneleri (özkütle, kılcallık) ---
   // prizma(x, yTaban, w, h, o): perspektifli dikdörtgen prizma; ön yüz sol-alt köşesi (x, yTaban), ön yüz w×h, derinlik o.dz (varsayılan 0,3·w).
@@ -1222,7 +1235,151 @@
     const F = root.QB_FIG;
     return F.rect(x - 28, yTaban, w + 56, 10, "obj", 2) + F.rect(x - 18, yTaban + 10, w + 36, 22, "obj", 3) + F.text(x + w / 2, yTaban + 21, et, { size: 12 });
   }
-  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi });
+  // esitKolluTerazi(cx, y, w, o): eşit kollu terazi, kefeler kirişin uçlarında üstte; y kiriş (dayanak) yüksekliği, w kiriş uzunluğu.
+  // Kefe üst yüzleri y − 14 (o.egim px: sol kefe aşağı, sağ yukarı); kefe genişliği o.kw = 80; ayak tabanı y + 70. Cisimler kefe yüzüne çağıranda konur.
+  function esitKolluTerazi(cx, y, w, o = {}) {
+    const F = root.QB_FIG, e = o.egim || 0, kw = o.kw || 80, h = w / 2;
+    let g = F.poly([[cx, y], [cx - 12, y + 70], [cx + 12, y + 70]], "obj") + F.line(cx - 40, y + 70, cx + 40, y + 70, "ln thick");
+    g += F.line(cx - h, y + e, cx + h, y - e, "ln thick") + F.dot(cx, y, 3);
+    for (const [sx, ey] of [[-1, e], [1, -e]]) {
+      const x = cx + sx * h, yk = y - 14 + ey;
+      g += F.line(x, y + ey, x, yk + 4) + F.poly([[x - 10, yk + 4], [x + 10, yk + 4], [x + kw / 2, yk], [x - kw / 2, yk]], "obj");
+    }
+    return g;
+  }
+  // asiliNesne(cx, y, kind, o): ipe/tele asılı günlük nesne; (cx, y) asılma noktası (nesne aşağı doğru çizilir).
+  //   kind: "lamba" (trafik lambası 24×50), "fener" (28×40), "avize" (36–56 genişlik, 22 yükseklik), "gomlek" (44×39),
+  //   "tablo" (o.w = 160, o.h = 74; asılma noktası üst kenar ortası), "salincak" (oturak 40×8 + oturan çocuk; asılma noktası oturak üst ortası).
+  function asiliNesne(cx, y, kind, o = {}) {
+    const F = root.QB_FIG;
+    switch (kind) {
+      case "lamba": return F.line(cx, y, cx, y + 4) + F.rect(cx - 12, y + 4, 24, 50, "obj", 3) + [16, 29, 42].map((d) => F.circle(cx, y + d, 5, "obj")).join("");
+      case "fener": return F.line(cx, y, cx, y + 10) + F.rect(cx - 14, y + 10, 28, 40, "obj", 4) + F.line(cx - 14, y + 20, cx + 14, y + 20) + F.line(cx - 14, y + 40, cx + 14, y + 40);
+      case "avize": return F.poly([[cx - 18, y], [cx + 18, y], [cx + 28, y + 22], [cx - 28, y + 22]], "obj");
+      case "gomlek": return F.poly([[cx - 14, y], [cx + 14, y], [cx + 22, y + 9], [cx + 14, y + 13], [cx + 14, y + 39], [cx - 14, y + 39], [cx - 14, y + 13], [cx - 22, y + 9]], "obj");
+      case "tablo": { const w = o.w || 160, h = o.h || 74; return F.rect(cx - w / 2, y, w, h, "obj", 2) + F.rect(cx - w / 2 + 12, y + 10, w - 24, h - 20, "ghost", 1); }
+      case "salincak": return F.rect(cx - 18, y, 40, 8, "obj", 2) + F.circle(cx + 2, y - 36, 9, "obj") + F.line(cx + 2, y - 27, cx + 2, y, "ln thick");
+      default: return "";
+    }
+  }
+  // ustGorunus(x, y, kind, o): yukarıdan görünüş; (x, y) ön uç (sağ kenar ortası), nesne sola uzanır. o.et: içine yazı.
+  //   kind: "gemi" (72×24, sivri pruva), "kizak" (64×24 + kızak demiri), "dron" ((x, y) gövde merkezi; 24×8 gövde, 44 pervane çizgisi; o.et altta).
+  function ustGorunus(x, y, kind, o = {}) {
+    const F = root.QB_FIG, yaz = (tx, ty, cls) => (o.et ? F.text(tx, ty, o.et, { size: 11, cls }) : "");
+    switch (kind) {
+      case "gemi": return F.poly([[x - 72, y - 12], [x - 14, y - 12], [x, y], [x - 14, y + 12], [x - 72, y + 12]], "obj") + yaz(x - 44, y + 4);
+      case "kizak": return F.rect(x - 64, y - 12, 64, 24, "obj", 4) + F.line(x - 68, y + 16, x + 4, y + 16, "ln thick") + yaz(x - 32, y + 4);
+      case "dron": return F.rect(x - 12, y - 4, 24, 8, "obj", 2) + F.line(x - 22, y - 6, x + 22, y - 6) + yaz(x, y + 20, "mut");
+      default: return "";
+    }
+  }
+  // yapi(x, yb, kind, o): yükseklik sahneleri; yb zemin çizgisi y.
+  //   "bina": sol alt köşe x, o.w genişlik, o.h yükseklik, pencere ızgarası (o.kat kat sayısı = 8).
+  //   "kuyu": maden kuyusu, ağız ortası x, o.w = 40 genişlik, o.h derinlik (zeminin altına), o.kabin: kabin derinliği (px, ağızdan).
+  //   "teleferik": alt istasyon x, üst istasyon (o.x2, o.y2); halat + o.t (0–1) konumunda kabin.
+  function yapi(x, yb, kind, o = {}) {
+    const F = root.QB_FIG;
+    if (kind === "bina") {
+      const w = o.w || 60, h = o.h || 140, n = o.kat || 8, kh = (h - 10) / n;
+      let g = F.rect(x, yb - h, w, h, "obj", 1);
+      for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) g += F.rect(x + 8 + j * ((w - 16) / 3), yb - h + 6 + i * kh, (w - 16) / 3 - 4, kh - 5, "ghost", 0);
+      return g;
+    }
+    if (kind === "kuyu") {
+      const w = o.w || 40, h = o.h || 120, ky = yb + (o.kabin != null ? o.kabin : h - 24);
+      return F.line(x - w / 2, yb, x - w / 2, yb + h, "ln thick") + F.line(x + w / 2, yb, x + w / 2, yb + h, "ln thick") + F.line(x - w / 2, yb + h, x + w / 2, yb + h, "ln thick") +
+        F.line(x, yb - 20, x, ky) + F.line(x - w / 2 - 6, yb - 20, x + w / 2 + 6, yb - 20, "ln thick") + F.rect(x - w / 2 + 6, ky, w - 12, 22, "obj", 2);
+    }
+    if (kind === "teleferik") {
+      const x2 = o.x2, y2 = o.y2, t = o.t != null ? o.t : 0.5, cx = x + (x2 - x) * t, cy = yb - 30 + (y2 - (yb - 30)) * t;
+      return F.rect(x - 14, yb - 30, 28, 30, "obj", 1) + F.rect(x2 - 14, y2, 28, 30, "obj", 1) + F.line(x, yb - 30, x2, y2) +
+        F.line(cx, cy, cx, cy + 10) + F.rect(cx - 12, cy + 10, 24, 18, "obj", 3);
+    }
+    return "";
+  }
+  // barometre(x, yb, hpx, o): cıvalı barometre; x tüp ekseni, yb kap tabanı, hpx kap yüzeyinden cıva sütunu (px).
+  //   o.L tüp boyu (px, = hpx + 30), o.et sütun yanına ölçü yazısı (dimV), o.cls sıvı sınıfı ("liq3").
+  function barometre(x, yb, hpx, o = {}) {
+    const F = root.QB_FIG, L = o.L || hpx + 30, ys = yb - 10, cls = o.cls || "liq3";
+    let g = F.rect(x - 28, yb - 16, 56, 16, "obj", 2) + F.rect(x - 26, ys, 52, 9, cls, 0) + F.rect(x - 6, ys - hpx, 12, hpx + 6, cls, 0);
+    g += F.line(x - 6, ys + 6, x - 6, ys - L) + F.line(x + 6, ys + 6, x + 6, ys - L) + F.line(x - 6, ys - L, x + 6, ys - L);
+    return g + (o.et ? F.dimV(x + 18, ys, ys - hpx, o.et) : "");
+  }
+  // suYolu(x, yb, kind, o): basınçlı sıvının yükselmesi sahneleri; yb zemin (ya da çıkış) çizgisi y, o.h düşey uzunluk (px).
+  //   "fiskiye": x ağız ekseni; ağız + yer altı borusu + o.h boyunda kesikli fışkırma (tepe noktasında küçük damlalar).
+  //   "boru": x boru ekseni; zemine dik açık boru (o.L = o.h + 30 boy) içinde o.h yüksekliğinde sıvı (o.cls = "liq").
+  //   "baraj": x baraj duvarının alt sol köşesi; sağında yüzeyi yb − o.h olan göl (o.w = 120), duvar dibinden sola türbine giden boru.
+  function suYolu(x, yb, kind, o = {}) {
+    const F = root.QB_FIG, h = o.h || 100, cls = o.cls || "liq";
+    if (kind === "fiskiye") {
+      let g = F.line(x - 60, yb + 10, x - 4, yb + 10, "ln thick") + F.line(x - 4, yb + 10, x - 4, yb - 4, "ln thick") + F.line(x + 4, yb + 10, x + 4, yb - 4, "ln thick");
+      g += F.rect(x - 6, yb - 10, 12, 8, "obj", 2) + F.line(x, yb - 12, x, yb - h, "dash");
+      for (const dx of [-8, 0, 8]) g += F.circle(x + dx, yb - h - (dx ? 0 : 6), 2.5, cls);
+      return g;
+    }
+    if (kind === "boru") {
+      const L = o.L || h + 30;
+      return F.rect(x - 7, yb - h, 14, h, cls, 0) + F.line(x - 7, yb + 6, x - 7, yb - L, "ln thick") + F.line(x + 7, yb + 6, x + 7, yb - L, "ln thick");
+    }
+    if (kind === "baraj") {
+      const w = o.w || 120, ys = yb - h;
+      return F.rect(x + 22, ys, w, h, cls, 0) + F.poly([[x, yb], [x + 22, yb], [x + 22, ys - 10], [x + 10, ys - 10]], "obj") + F.line(x + 22, ys, x + 22 + w, ys) +
+        F.line(x + 22 + w, ys, x + 22 + w, yb) + F.line(x + 22, yb, x + 22 + w, yb) + F.line(x + 22, yb - 6, x - 60, yb - 6, "ln thick") + F.circle(x - 70, yb - 6, 10, "obj");
+    }
+    return "";
+  }
+  // yayliCubuk(o): tavana yaylarla asılı yatay iletken çubuk (ya da alt kenarı çubuk olan dikdörtgen çerçeve), sayfaya dik düzgün alan bölgesi içinde.
+  //   o: {cx, yT tavan y, yc çubuk y, w çubuk boyu px, tek (tek yay ortada; yoksa iki yay çubuk uçlarından o.ic px içeride),
+  //       cerceve (çerçeve yüksekliği px; yay çerçevenin üst kenarına bağlanır), alan [x1, x2, y1, y2] alan bölgesi, isaret "×" | "•",
+  //       akim 1 (sağa) | −1 (sola) | 0 (ok çubuğun 14 px üstünde; alan simgeleri çubuk/ok şeridinde çizilmez), adI akım etiketi (okun başlangıç ucunda), adB alan etiketi (bölgenin sağ altında), adL bölge genişliği ölçüsü (altta), adK yay etiketi (sol yayın solunda)}
+  function yayliCubuk(o) {
+    const cx = o.cx, w = o.w || 160, x1 = cx - w / 2, x2 = cx + w / 2, yc = o.yc, ic = o.ic || 16, A = o.alan || [cx - 50, cx + 50, yc - 26, yc + 40];
+    const yUst = o.cerceve ? yc - o.cerceve : yc, xs = o.tek ? [cx] : [x1 + ic, x2 - ic];
+    let g = rect(A[0], A[2], A[1] - A[0], A[3] - A[2], "ghost", 0) ;
+    for (let y = A[2] + 10; y < A[3]; y += 18) if (y < yc - 26 || y > yc + 14) for (let x = A[0] + 10; x < A[1]; x += 20) g += text(x, y, o.isaret || "×", { cls: "mut" });
+    g += tavan(Math.min(...xs) - 30, Math.max(...xs) + 30, o.yT);
+    for (const x of xs) g += yayCiz(x, o.yT, x, yUst - 3, o.n || 10, 6);
+    if (o.cerceve) g += polyline([[x1, yc], [x1, yUst], [x2, yUst], [x2, yc]], "ln thick");
+    g += rect(x1, yc - 3, w, 6, "obj", 2);
+    if (o.akim) { const L = 44, y = yc - 14; g += arrow(cx - (o.akim * L) / 2, y, cx + (o.akim * L) / 2, y, "acc"); if (o.adI) g += text(cx - o.akim * (L / 2 + 6), y, o.adI, { a: o.akim > 0 ? "end" : "start", cls: "b", halo: true }); }
+    if (o.adB) g += text(A[1] + 6, A[3] - 8, o.adB, { a: "start", halo: true });
+    if (o.adL) g += dimH(A[0], A[1], A[3] + 10, o.adL, true, true);
+    if (o.adK) g += text(xs[0] - 10, (o.yT + yUst) / 2, o.adK, { a: "end", halo: true });
+    return g;
+  }
+  // sigortaliHat(o): sigortalı bir hatta paralel kollar (ev/araç tesisatı şeması). Solda kaynak uçları, üst hatta sigorta (ve istenirse ampermetre),
+  //   önce o.on cihazları, sonra o.adet özdeş kol ve o.devam ise "· · ·" (kol sayısı soruluyorsa cevabı göstermez).
+  //   o: {x sol uç, y1 üst hat, y2 alt hat, kaynak (sol etiket, ör. "220 V"), sigorta (sigortanın üst etiketi), ampermetre (ana hatta ölçer etiketi),
+  //       on [{et}] hatta zaten takılı cihaz kutuları (etiket alt hattın altında), tur "R" | "lamba" | "stant" (direnç ∥ lamba), et (ilk özdeş kolun etiketi),
+  //       adet = 3, devam = true, dx kol aralığı}
+  function sigortaliHat(o) {
+    const x = o.x, y1 = o.y1, y2 = o.y2, ym = (y1 + y2) / 2, tur = o.tur || "R", dx = o.dx || (tur === "stant" ? 70 : 52);
+    let g = dot(x, y1, 3) + dot(x, y2, 3) + rect(x + 24, y1 - 7, 36, 14, "obj", 3) + line(x, y1, x + 24, y1);
+    if (o.kaynak) g += text(x - 8, ym, o.kaynak, { a: "end", halo: true });
+    if (o.sigorta) g += text(x + 42, y1 - 18, o.sigorta, { halo: true });
+    let xc = x + 60;
+    if (o.ampermetre) { g += line(xc, y1, x + 78, y1) + olcuAleti(x + 90, y1, o.ampermetre); xc = x + 102; }
+    let xb = xc + 28;
+    const kollar = [];
+    for (const c of o.on || []) { kollar.push(xb); g += line(xb, y1, xb, ym - 14) + rect(xb - 16, ym - 14, 32, 28, "obj", 4) + line(xb, ym + 14, xb, y2) + (c.et ? text(xb, y2 + 16, c.et, { halo: true }) : ""); xb += dx; }
+    for (let i = 0; i < (o.adet || 3); i++) {
+      kollar.push(xb);
+      if (tur === "lamba") g += line(xb, y1, xb, ym - 12) + ampul(xb, ym, 12) + line(xb, ym + 12, xb, y2);
+      else if (tur === "stant") {
+        const a = xb - 12, b = xb + 12;
+        g += line(xb, y1, xb, y1 + 14) + line(a, y1 + 14, b, y1 + 14) + line(xb, y2, xb, y2 - 14) + line(a, y2 - 14, b, y2 - 14);
+        g += resistor(a, y1 + 14, a, y2 - 14) + line(b, y1 + 14, b, ym - 11) + ampul(b, ym, 11) + line(b, ym + 11, b, y2 - 14);
+        g += rect(xb - 24, y1 + 6, 48, y2 - y1 - 12, "ghost", 4);
+      } else g += resistor(xb, y1, xb, y2);
+      if (i === 0 && o.et) g += tur === "stant" ? text(xb, y2 + 16, o.et, { halo: true }) : text(xb + (tur === "lamba" ? 16 : 11), ym, o.et, { a: "start", halo: true });
+      xb += dx;
+    }
+    const xNokta = kollar[kollar.length - 1] + (tur === "R" ? 30 : tur === "lamba" ? 36 : 46), xEnd = o.devam === false ? kollar[kollar.length - 1] : xNokta + 22;
+    if (o.devam !== false) g += text(xNokta, ym, "· · ·", { cls: "b" });
+    g += line(xc, y1, xEnd, y1) + line(x, y2, xEnd, y2) + kollar.map((k) => dot(k, y1, 2.5) + dot(k, y2, 2.5)).join("");
+    return g;
+  }
+  Object.assign(root.QB_FIG, { prizma, olcuSilindiri, terazi, esitKolluTerazi, asiliNesne, ustGorunus, yapi, barometre, suYolu, yayliCubuk, sigortaliHat });
 
   // --- Basınç sahneleri (K14 parti 13): vantuz, kapaklı kap, pistonlu silindir ---
   // vantuz(x, y, w, o): düşey yüzeye (x'te; taramalı duvar solda) yapışmış vantuz — yarım küre kap (yükseklik w), sağda sap ve halka.
