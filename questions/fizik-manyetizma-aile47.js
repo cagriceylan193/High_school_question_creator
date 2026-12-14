@@ -340,4 +340,204 @@
     });
   }
   // << yazili-manyetizma-devre-akim-alan
+
+  // >> yazili-manyetizma-indukleme-aki
+  // ---------- yazili-manyetizma-indukleme-aki (11, orta) ----------
+  // Akı değişimi → ortalama indüksiyon emk'sı (ε = N·ΔΦ / Δt) → indüksiyon akımı (I = ε / R); son madde Lenz yasası.
+  {
+    const { FC, L3 } = QB.ORTAK;
+    const et = (f, x, y, s, o = {}) => f.text(x, y, s, Object.assign({ halo: true, size: 11 }, o));
+    const elips = (f, cx, cy, rx, ry, cls = "ln") => f.path(`M${cx - rx},${cy} A${rx},${ry} 0 1 0 ${cx + rx},${cy} A${rx},${ry} 0 1 0 ${cx - rx},${cy}`, cls);
+    // sayfaya dik alan işaretleri; engel(x, y) doğruysa o noktaya işaret konmaz (çizgi ve yazıların üstüne binmesin)
+    const carpilar = (f, x1, x2, y1, y2, adim, engel) => {
+      let g = "";
+      for (let x = x1; x <= x2; x += adim) for (let y = y1; y <= y2; y += adim) if (!engel(x, y)) g += f.text(x, y, "×", { cls: "mut" });
+      return g;
+    };
+    const yakin = (x, y, x1, y1, x2, y2, p) => x >= Math.min(x1, x2) - p && x <= Math.max(x1, x2) + p && y >= Math.min(y1, y2) - p && y <= Math.max(y1, y2) + p;
+
+    // k1: kare bobin, elektromıknatısın büyüyen alanında; uçları alan dışındaki dirence bağlı
+    function kareFig(f, v) {
+      const s0 = 8 * v.a, cx = 120, cy = 125, xl = cx - s0 / 2, xr = cx + s0 / 2, yt = cy - s0 / 2, yb = cy + s0 / 2, g = 26, xR = 300;
+      const s = f.svg(370, 250);
+      const engel = (x, y) => yakin(x, y, xl - 4, yt - 4, xr + 4, yb + 4, 9) && !yakin(x, y, xl + 10, yt + 10, xr - 10, yb - 10, 0) ||
+        yakin(x, y, cx - 40, cy - 10, cx + 40, cy + 10, 4) || yakin(x, y, xl, yb + 10, xr, yb + 34, 4) || yakin(x, y, xr, cy - g, xR, cy + g, 8);
+      s.add(carpilar(f, 24, 236, 24, 236, 26, engel));
+      s.add(f.polyline([[xr, cy - g], [xr, yt], [xl, yt], [xl, yb], [xr, yb], [xr, cy + g]]), f.rect(xl + 4, yt + 4, s0 - 8, s0 - 8, "ghost"));
+      s.add(f.polyline([[xr, cy - g], [xR, cy - g]]), f.polyline([[xr, cy + g], [xR, cy + g]]), f.resistor(xR, cy - g, xR, cy + g, ""), et(f, xR + 16, cy, "R = " + f.n(v.R) + " Ω", { a: "start" }));
+      s.add(et(f, cx, cy, "N = " + f.n(v.N)), f.dimH(xl, xr, yb + 20, "a = " + f.n(v.a) + " cm", true, true), et(f, 14, 14, "B", { a: "start", cls: "b" }));
+      return s;
+    }
+    // k2: çok sarımlı dikdörtgen çerçeve, sağ kenarı alanın sınırında; v ile alandan çekiliyor
+    function cerceveFig(f, v) {
+      const k = 4, bw = v.b * k, ah = v.a * k, xR = 270, xL = xR - bw, x0 = xL - 96, cy = 120, yt = cy - ah / 2, yb = cy + ah / 2, y0 = yt - 40, y1 = yb + 50;
+      const s = f.svg(380, 240);
+      const engel = (x, y) => yakin(x, y, xL, yt, xR, yb, 9) && !yakin(x, y, xL + 12, yt + 12, xR - 12, yb - 12, 0) || yakin(x, y, xL, yb + 8, xR, yb + 30, 4) ||
+        yakin(x, y, xL - 80, yt - 4, xL - 4, yb + 8, 6) || yakin(x, y, (xL + xR) / 2 - 30, cy - 9, (xL + xR) / 2 + 30, cy + 9, 2) || x > xR - 6;
+      s.add(f.dashed(x0, y0, xR, y0), f.dashed(xR, y0, xR, y1), f.dashed(x0, y1, xR, y1), f.dashed(x0, y0, x0, y1));
+      s.add(carpilar(f, x0 + 12, xR - 4, y0 + 14, y1 - 6, 24, engel), et(f, x0 + 4, y0 - 10, "B", { a: "start", cls: "b" }));
+      s.add(f.rect(xL, yt, bw, ah, "ghost"), f.polyline([[xL, yt], [xR, yt], [xR, yb], [xL, yb], [xL, yt]]), f.rect(xL + 3, yt + 3, bw - 6, ah - 6, "ghost"));
+      s.add(et(f, (xL + xR) / 2, cy, "N = " + f.n(v.N)), f.arrow(xR + 14, cy, xR + 58, cy, "ln", 8), et(f, xR + 40, cy - 16, "v = " + f.n(v.v) + " m/s"));
+      s.add(f.dimH(xL, xR, yb + 16, "b = " + f.n(v.b) + " cm", true, true), f.dimV(xL - 14, yt, yb, "a = " + f.n(v.a) + " cm", true, true));
+      return s;
+    }
+    // k3: dairesel bobin, yatay düzgün alanda; düşey eksen çevresinde 90° döndürülüyor (yandan bakış)
+    function donenFig(f, v) {
+      const cx = 160, cy = 130, ry = 12 * v.r, rx = 14;
+      const s = f.svg(340, 250);
+      for (const k of [-0.85, -0.2, 0.4, 0.95]) s.add(f.arrow(24, cy + k * ry, 300, cy + k * ry, "thin", 7));
+      s.add(et(f, 312, cy - 0.85 * ry, "B", { a: "start", cls: "b" }));
+      s.add(f.dashed(cx, cy - ry - 34, cx, cy + ry + 18), elips(f, cx, cy, rx, ry));
+      const ya = cy - ry - 16;
+      s.add(f.path(`M${cx - 26},${ya} A26,8 0 0 0 ${cx + 26},${ya}`, "thin"), f.poly([[cx + 27, ya], [cx + 19, ya - 5], [cx + 20, ya + 4]], "head"), et(f, cx + 34, ya - 4, "90°", { a: "start" }));
+      s.add(f.dimV(cx + 48, cy - ry, cy, "r = " + f.n(v.r) + " cm", false, true), et(f, cx - 26, cy + 0.68 * ry, "N = " + f.n(v.N), { a: "end" }));
+      return s;
+    }
+    // k4: uzun bobin (üreteç + anahtar) ve üzerine sarılmış ikinci bobin (dirence bağlı)
+    function trafoFig(f, v) {
+      const x = 50, y = 90, w = 240, h = 64, cy = y + h / 2, xs = [150, 166, 182], ryS = 46;
+      const s = f.svg(340, 270);
+      s.add(f.bobin(x, y, w, h, 15, { uclar: 18 }));
+      const yA = y + h + 18, yD = 236;
+      s.add(f.polyline([[x - 6, yA], [x - 6, yD], [110, yD]]), f.battery(110, yD, 150, yD, ""), f.polyline([[150, yD], [196, yD]]), f.switchClosed(196, yD, 236, ""), f.polyline([[236, yD], [w + x + 6, yD], [w + x + 6, yA]]));
+      s.add(et(f, 130, yD + 30, "I = " + f.n(v.I) + " A"), et(f, 216, yD + 20, "K"));
+      for (const xe of xs) s.add(elips(f, xe, cy, 7, ryS, "ln thick"));
+      const yT = cy - ryS, yR = 34;
+      s.add(f.polyline([[xs[0], yT], [xs[0], yR], [216, yR]]), f.resistor(216, yR, 216, yR + 48, ""), f.polyline([[216, yR + 48], [216, yT + 6], [xs[2], yT + 6], [xs[2], yT]]));
+      s.add(et(f, 228, yR + 24, "R = " + f.n(v.R) + " Ω", { a: "start" }), et(f, xs[0] - 10, yR + 8, "N_2 = " + f.n(v.N2), { a: "end" }), et(f, 72, y - 12, "N_1 = " + f.n(v.N1), { a: "start" }));
+      return s;
+    }
+    // k5: güçlü çubuk mıknatıs bobinin önünden çekiliyor; bobin ampermetre üzerinden kapalı
+    function miknatisFig(f, v) {
+      const s = f.svg(340, 230);
+      s.add(f.miknatis(30, 92, 110, 36, { yon: 1 }), f.arrow(110, 74, 46, 74, "ln", 8));
+      const bx = 170, by = 78, bw = 120, bh = 64;
+      s.add(f.bobin(bx, by, bw, bh, 8, { uclar: 18 }));
+      const yA = by + bh + 18, yD = 200;
+      s.add(f.polyline([[bx - 6, yA], [bx - 6, yD], [218, yD]]), f.ampermetre(230, yD), f.polyline([[242, yD], [bx + bw + 6, yD], [bx + bw + 6, yA]]));
+      s.add(et(f, bx + bw / 2, by - 14, "N = " + f.n(v.N)));
+      return s;
+    }
+
+    const lenzAzalan = L3("Katılmam. Lenz yasasına göre indüksiyon akımı, kendisini oluşturan akı DEĞİŞİMİNE karşı koyacak yönde bir manyetik alan oluşturur; dış alana her zaman zıt olması gerekmez. Bu düzenekte bobinden geçen akı azalmaktadır (yaklaşık {A1:2} mWb). Bobin bu azalmayı karşılamak için dış alanla AYNI yönde bir manyetik alan oluşturur. Arkadaşınızın söylediği yalnız akı artarken doğrudur; o durumda indüksiyon akımının alanı dış alana zıt olur.",
+      "I disagree. By Lenz's law the induced current produces a magnetic field that opposes the CHANGE in flux; it need not always be opposite to the external field. In this setup the flux through the coil decreases (by about {A1:2} mWb). To make up for this decrease, the coil produces a field in the SAME direction as the external field. My classmate's statement holds only while the flux increases; then the induced field is opposite to the external field.",
+      "Ich stimme nicht zu. Nach der lenzschen Regel erzeugt der Induktionsstrom ein Magnetfeld, das der ÄNDERUNG des Flusses entgegenwirkt; es muss nicht immer dem äußeren Feld entgegengesetzt sein. In dieser Anordnung nimmt der Fluss durch die Spule ab (um etwa {A1:2} mWb). Um diese Abnahme auszugleichen, erzeugt die Spule ein Feld in GLEICHER Richtung wie das äußere Feld. Die Aussage stimmt nur, solange der Fluss zunimmt; dann ist das induzierte Feld dem äußeren entgegengesetzt.");
+    const rubrikAzalan = [
+      { points: 1, text: L3("Lenz yasasını “akı değişimine karşı koyar” biçiminde doğru söyler.", "States Lenz's law correctly as “opposes the change in flux”.", "Formuliert die lenzsche Regel richtig als „wirkt der Flussänderung entgegen“.") },
+      { points: 2, text: L3("Bu düzenekte akının azaldığını ve indüksiyon alanının dış alanla aynı yönde olduğunu gösterir.", "Shows that the flux decreases in this setup and the induced field is in the same direction as the external field.", "Zeigt, dass der Fluss hier abnimmt und das induzierte Feld die Richtung des äußeren Feldes hat.") },
+      { points: 1, text: L3("İddianın yalnız akı artarken doğru olduğunu belirtir.", "Notes that the claim is true only while the flux increases.", "Gibt an, dass die Aussage nur bei zunehmendem Fluss stimmt.") },
+    ];
+
+    QB.add({
+      id: "yazili-manyetizma-indukleme-aki", subject: "fizik", topic: "manyetizma", grade: 11, level: 2,
+      aile: "manyetizma-indukleme-aki", type: "yazili", skills: ["hesap", "gerekce"], outcome: "FİZ.11.2.11",
+      parts: [
+        { kind: "number", points: 2, unit: "mWb", answer: "A1", decimals: 2,
+          text: L3("Bobinin bir sarımından geçen manyetik akının değişiminin büyüklüğü kaç mWb'dir?", "What is the magnitude of the change in magnetic flux through one turn of the coil, in mWb?", "Wie groß ist der Betrag der Änderung des magnetischen Flusses durch eine Windung der Spule, in mWb?"),
+          partial: [{ points: 1, text: L3("Φ = B·A·cos θ bağıntısını doğru kullanır.", "Uses Φ = B·A·cos θ correctly.", "Verwendet Φ = B·A·cos θ richtig.") }],
+          solution: L3("ΔΦ = {A1:2} mWb", "ΔΦ = {A1:2} mWb", "ΔΦ = {A1:2} mWb") },
+        { kind: "number", points: 2, unit: "V", answer: "A2", decimals: 2,
+          text: L3("Bobinde oluşan ortalama indüksiyon emk'sı kaç V'tur?", "What is the average induced emf in the coil, in V?", "Wie groß ist die mittlere Induktionsspannung in der Spule, in V?"),
+          partial: [{ points: 1, text: L3("ε = N·ΔΦ / Δt bağıntısını yazar.", "Writes ε = N·ΔΦ / Δt.", "Schreibt U = N·ΔΦ / Δt.") }],
+          solution: L3("ε = N·ΔΦ / Δt = {N}·{A1:2}·10⁻³ / {dt} = {A2:2} V", "ε = N·ΔΦ / Δt = {N}·{A1:2}·10⁻³ / {dt} = {A2:2} V", "U = N·ΔΦ / Δt = {N}·{A1:2}·10⁻³ / {dt} = {A2:2} V") },
+        { kind: "number", points: 2, unit: "mA", answer: "A3", decimals: 0,
+          text: L3("Devreden geçen ortalama indüksiyon akımı kaç mA'dir?", "What is the average induced current in the circuit, in mA?", "Wie groß ist der mittlere Induktionsstrom im Stromkreis, in mA?"),
+          partial: [{ points: 1, text: L3("I = ε / R bağıntısını yazar.", "Writes I = ε / R.", "Schreibt I = U / R.") }],
+          solution: L3("I = ε / R = {A2:2} / {R} = {A3:0} mA", "I = ε / R = {A2:2} / {R} = {A3:0} mA", "I = U / R = {A2:2} / {R} = {A3:0} mA") },
+        { kind: "text", points: 4,
+          text: L3("Bir arkadaşınız “Bobinde oluşan indüksiyon akımının manyetik alanı, dış manyetik alanla her zaman zıt yöndedir.” diyor. Bu görüşü bu düzenekteki akı değişimine göre değerlendiriniz.",
+            "A classmate says: “The magnetic field of the induced current in the coil is always opposite to the external magnetic field.” Evaluate this view based on the change in flux in this setup.",
+            "Ein Mitschüler sagt: „Das Magnetfeld des Induktionsstroms in der Spule ist immer dem äußeren Magnetfeld entgegengesetzt.“ Beurteile diese Aussage anhand der Flussänderung in dieser Anordnung."),
+          model: lenzAzalan, rubric: rubrikAzalan },
+      ],
+      scenarios: [
+        { // k1 kare bobin, elektromıknatısın alanı artıyor
+          vars: { a: { values: [10, 15, 20] }, N: { values: [100, 200, 250] }, B1: { values: [0.1, 0.2] }, B2: { values: [0.4, 0.5, 0.6] }, dt: { values: [0.1, 0.2, 0.5] }, R: { values: [10, 20, 40] },
+            A1: "(B2 - B1) * a * a / 10", A2: "N * (B2 - B1) * a * a / 10000 / dt", A3: "N * (B2 - B1) * a * a / 10 / dt / R" },
+          where: ["A2 <= 15", "A3 >= 20", "A3 <= 1000"],
+          figure: (v, f) => kareFig(f, v),
+          text: L3("Kenar uzunluğu a = {a} cm olan, N = {N} sarımlı kare bir bobin, bir elektromıknatısın düzgün manyetik alanına alan çizgileri bobin düzlemine dik olacak biçimde yerleştirilmiştir. Bobinin uçları alan dışındaki R = {R} Ω'luk dirence bağlıdır (bobinin direnci önemsizdir). Elektromıknatısın akımı artırılınca alan Δt = {dt} s içinde B<sub>1</sub> = {B1} T'dan B<sub>2</sub> = {B2} T'ya düzgün biçimde çıkıyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "A square coil with side a = {a} cm and N = {N} turns is placed in the uniform magnetic field of an electromagnet with the field lines perpendicular to the plane of the coil. The ends of the coil are connected to a resistor R = {R} Ω outside the field (the coil's resistance is negligible). When the electromagnet's current is increased, the field rises uniformly from B<sub>1</sub> = {B1} T to B<sub>2</sub> = {B2} T in Δt = {dt} s. Answer the following questions.",
+            "Eine quadratische Spule mit der Seitenlänge a = {a} cm und N = {N} Windungen befindet sich im homogenen Magnetfeld eines Elektromagneten; die Feldlinien stehen senkrecht auf der Spulenebene. Die Spulenenden sind mit einem Widerstand R = {R} Ω außerhalb des Feldes verbunden (der Spulenwiderstand ist vernachlässigbar). Wird der Strom des Elektromagneten erhöht, steigt das Feld in Δt = {dt} s gleichmäßig von B<sub>1</sub> = {B1} T auf B<sub>2</sub> = {B2} T. Beantworte die folgenden Fragen."),
+          parts: [{ solution: L3("A = a² = {=a*a} cm² = {=a*a/10000:4} m². ΔΦ = ΔB·A = ({B2} − {B1})·{=a*a/10000:4} = {A1:2} mWb (akı artıyor)", "A = a² = {=a*a} cm² = {=a*a/10000:4} m². ΔΦ = ΔB·A = ({B2} − {B1})·{=a*a/10000:4} = {A1:2} mWb (the flux increases)", "A = a² = {=a*a} cm² = {=a*a/10000:4} m². ΔΦ = ΔB·A = ({B2} − {B1})·{=a*a/10000:4} = {A1:2} mWb (der Fluss nimmt zu)") },
+            {}, {},
+            { model: L3("Bu düzenekte arkadaşınız haklıdır, ancak “her zaman” sözü yanlıştır. Lenz yasasına göre indüksiyon akımı akı DEĞİŞİMİNE karşı koyar. Burada alan büyüdüğü için akı {A1:2} mWb artar; bobin bu artışa karşı koymak için dış alana ZIT yönde alan oluşturur. Alan azaltılsaydı akı azalır ve indüksiyon akımının alanı dış alanla AYNI yönde olurdu.",
+                "In this setup my classmate is right, but the word “always” is wrong. By Lenz's law the induced current opposes the CHANGE in flux. Here the field grows, so the flux increases by {A1:2} mWb; to oppose this increase the coil produces a field OPPOSITE to the external field. If the field were reduced, the flux would decrease and the induced field would be in the SAME direction as the external field.",
+                "In dieser Anordnung hat der Mitschüler recht, aber das Wort „immer“ ist falsch. Nach der lenzschen Regel wirkt der Induktionsstrom der ÄNDERUNG des Flusses entgegen. Hier wächst das Feld, der Fluss nimmt um {A1:2} mWb zu; um dieser Zunahme entgegenzuwirken, erzeugt die Spule ein dem äußeren Feld ENTGEGENGESETZTES Feld. Würde das Feld verringert, nähme der Fluss ab und das induzierte Feld hätte die GLEICHE Richtung wie das äußere."),
+              rubric: [
+                { points: 1, text: L3("Lenz yasasını “akı değişimine karşı koyar” biçiminde doğru söyler.", "States Lenz's law correctly as “opposes the change in flux”.", "Formuliert die lenzsche Regel richtig als „wirkt der Flussänderung entgegen“.") },
+                { points: 2, text: L3("Bu düzenekte akının arttığını ve indüksiyon alanının dış alana zıt olduğunu gösterir.", "Shows that the flux increases here and the induced field is opposite to the external field.", "Zeigt, dass der Fluss hier zunimmt und das induzierte Feld dem äußeren entgegengesetzt ist.") },
+                { points: 1, text: L3("Akı azalırken alanın aynı yönde olacağını, bu yüzden “her zaman” sözünün yanlış olduğunu belirtir.", "Notes that with decreasing flux the field would be in the same direction, so “always” is wrong.", "Gibt an, dass bei abnehmendem Fluss das Feld gleichgerichtet wäre, „immer“ also falsch ist.") },
+              ] }],
+        },
+        { // k2 çerçeve alandan sabit süratle çekiliyor
+          vars: { a: { values: [10, 15, 20] }, b: { values: [20, 30, 40] }, N: { values: [20, 50] }, B: { values: [0.2, 0.4, 0.5] }, v: { values: [1, 2] }, R: { values: [2, 5, 10] },
+            dt: "b / 100 / v", A1: "B * a * b / 10", A2: "N * B * a * v / 100", A3: "1000 * N * B * a * v / 100 / R" },
+          where: ["A2 <= 15", "A3 >= 50", "A3 <= 3000"],
+          figure: (v, f) => cerceveFig(f, v),
+          text: L3("Kenarları a = {a} cm ve b = {b} cm olan, N = {N} sarımlı dikdörtgen bir çerçeve, B = {B} T büyüklüğündeki düzgün manyetik alanın içinde, sağ kenarı alanın sınırında olacak biçimde durmaktadır; alan çerçeve düzlemine diktir. Çerçeve v = {v} m/s sabit süratle sağa çekilerek alanın tamamen dışına çıkarılıyor. Çerçevenin toplam direnci R = {R} Ω'dur. Buna göre aşağıdaki soruları cevaplayınız.",
+            "A rectangular frame with sides a = {a} cm and b = {b} cm and N = {N} turns lies in a uniform magnetic field of magnitude B = {B} T with its right side on the boundary of the field; the field is perpendicular to the plane of the frame. The frame is pulled to the right at a constant speed v = {v} m/s until it is completely out of the field. The total resistance of the frame is R = {R} Ω. Answer the following questions.",
+            "Ein rechteckiger Rahmen mit den Seiten a = {a} cm und b = {b} cm und N = {N} Windungen liegt in einem homogenen Magnetfeld B = {B} T; seine rechte Seite liegt auf der Feldgrenze, das Feld steht senkrecht auf der Rahmenebene. Der Rahmen wird mit der konstanten Geschwindigkeit v = {v} m/s nach rechts gezogen, bis er das Feld ganz verlassen hat. Der Gesamtwiderstand des Rahmens ist R = {R} Ω. Beantworte die folgenden Fragen."),
+          parts: [{ solution: L3("Başta akı Φ₁ = B·a·b = {B}·{=a/100:2}·{=b/100:2}, sonda Φ₂ = 0. ΔΦ = {A1:2} mWb (akı azalıyor)", "Initially Φ₁ = B·a·b = {B}·{=a/100:2}·{=b/100:2}, finally Φ₂ = 0. ΔΦ = {A1:2} mWb (the flux decreases)", "Anfangs Φ₁ = B·a·b = {B}·{=a/100:2}·{=b/100:2}, am Ende Φ₂ = 0. ΔΦ = {A1:2} mWb (der Fluss nimmt ab)") },
+            { partial: [{ points: 1, text: L3("Çıkış süresini Δt = b / v olarak bulur.", "Finds the exit time as Δt = b / v.", "Bestimmt die Austrittszeit als Δt = b / v.") }],
+              solution: L3("Çerçeve b kadar yol alınca alandan çıkar: Δt = b / v = {=b/100:2} / {v} = {=dt:2} s. ε = N·ΔΦ / Δt = {N}·{A1:2}·10⁻³ / {=dt:2} = {A2:2} V", "The frame leaves the field after moving b: Δt = b / v = {=b/100:2} / {v} = {=dt:2} s. ε = N·ΔΦ / Δt = {N}·{A1:2}·10⁻³ / {=dt:2} = {A2:2} V", "Der Rahmen hat das Feld nach der Strecke b verlassen: Δt = b / v = {=b/100:2} / {v} = {=dt:2} s. U = N·ΔΦ / Δt = {N}·{A1:2}·10⁻³ / {=dt:2} = {A2:2} V") },
+            {}, {}],
+        },
+        { // k3 dairesel bobin 90° döndürülüyor
+          vars: { r: { values: [4, 5, 6] }, N: { values: [100, 200, 300] }, B: { values: [0.2, 0.3, 0.5] }, dt: { values: [0.05, 0.1, 0.2] }, R: { values: [5, 10, 15] },
+            A1: "B * 3 * r * r / 10", A2: "N * B * 3 * r * r / 10000 / dt", A3: "N * B * 3 * r * r / 10 / dt / R" },
+          where: ["A2 <= 15", "A3 >= 20", "A3 <= 1500"],
+          figure: (v, f) => donenFig(f, v),
+          text: L3("Yarıçapı r = {r} cm olan, N = {N} sarımlı dairesel bir bobin, büyüklüğü B = {B} T olan yatay düzgün manyetik alanda, düzlemi alana dik olacak biçimde durmaktadır. Bobin, düşey bir eksen çevresinde Δt = {dt} s içinde 90° döndürülerek düzlemi alana paralel duruma getiriliyor. Bobinin uçları bir dirence bağlıdır ve devrenin toplam direnci R = {R} Ω'dur. Buna göre aşağıdaki soruları cevaplayınız (π = 3).",
+            "A circular coil of radius r = {r} cm with N = {N} turns stands in a horizontal uniform magnetic field of magnitude B = {B} T with its plane perpendicular to the field. The coil is turned through 90° about a vertical axis in Δt = {dt} s so that its plane becomes parallel to the field. The ends of the coil are connected to a resistor; the total resistance of the circuit is R = {R} Ω. Answer the following questions (π = 3).",
+            "Eine kreisförmige Spule mit dem Radius r = {r} cm und N = {N} Windungen steht in einem waagerechten homogenen Magnetfeld B = {B} T; ihre Ebene steht senkrecht zum Feld. Die Spule wird in Δt = {dt} s um eine senkrechte Achse um 90° gedreht, sodass ihre Ebene parallel zum Feld liegt. Die Spulenenden sind mit einem Widerstand verbunden; der Gesamtwiderstand ist R = {R} Ω. Beantworte die folgenden Fragen (π = 3)."),
+          parts: [{ solution: L3("A = π·r² = 3·{=r/100:2}² = {=3*r*r/10000:4} m². Başta Φ₁ = B·A (cos 0° = 1), sonda Φ₂ = B·A·cos 90° = 0. ΔΦ = {A1:2} mWb (akı azalıyor)", "A = π·r² = 3·{=r/100:2}² = {=3*r*r/10000:4} m². Initially Φ₁ = B·A (cos 0° = 1), finally Φ₂ = B·A·cos 90° = 0. ΔΦ = {A1:2} mWb (the flux decreases)", "A = π·r² = 3·{=r/100:2}² = {=3*r*r/10000:4} m². Anfangs Φ₁ = B·A (cos 0° = 1), am Ende Φ₂ = B·A·cos 90° = 0. ΔΦ = {A1:2} mWb (der Fluss nimmt ab)") },
+            {}, {}, {}],
+        },
+        { // k4 uzun bobinin akımı kesiliyor, üzerine sarılı ikinci bobin
+          vars: { L: { values: [20, 30, 40] }, N1: { values: [600, 1200, 1800] }, I: { values: [2, 3, 5] }, A: { values: [10, 20] }, N2: { values: [200, 500] }, dt: { values: [0.01, 0.02] }, R: { values: [20, 50] },
+            B: "12e-7 * N1 * I / (L / 100)", A1: "1000 * 12e-7 * N1 * I / (L / 100)", A2: "N2 * 12e-7 * N1 * I / (L / 100) * A / 10000 / dt", A3: "1000 * N2 * 12e-7 * N1 * I / (L / 100) * A / 10000 / dt / R" },
+          where: ["A2 >= 0.2", "A2 <= 12", "A3 >= 5"],
+          figure: (v, f) => trafoFig(f, v),
+          text: L3("Uzunluğu L = {L} cm, sarım sayısı N<sub>1</sub> = {N1} olan uzun bir bobin, kapalı K anahtarı üzerinden I = {I} A akım geçiren bir üretece bağlıdır. Bu bobinin orta kısmına, kesit alanı bobininkiyle aynı (A = {A} cm²) olan N<sub>2</sub> = {N2} sarımlı ikinci bir bobin sarılmış ve uçları R = {R} Ω'luk dirence bağlanmıştır. K anahtarı açılınca birinci bobinin akımı Δt = {dt} s içinde sıfıra iniyor. Buna göre aşağıdaki soruları cevaplayınız (μ<sub>0</sub> = 4π·10⁻⁷ T·m/A, π = 3; ikinci bobinin direnci önemsizdir).",
+            "A long coil of length L = {L} cm with N<sub>1</sub> = {N1} turns is connected through a closed switch K to a source driving a current I = {I} A. Around its middle a second coil with N<sub>2</sub> = {N2} turns and the same cross-sectional area (A = {A} cm²) is wound; its ends are connected to a resistor R = {R} Ω. When switch K is opened, the current in the first coil falls to zero in Δt = {dt} s. Answer the following questions (μ<sub>0</sub> = 4π·10⁻⁷ T·m/A, π = 3; the resistance of the second coil is negligible).",
+            "Eine lange Spule der Länge L = {L} cm mit N<sub>1</sub> = {N1} Windungen ist über den geschlossenen Schalter K an eine Quelle angeschlossen, die den Strom I = {I} A liefert. Um ihre Mitte ist eine zweite Spule mit N<sub>2</sub> = {N2} Windungen und gleicher Querschnittsfläche (A = {A} cm²) gewickelt; ihre Enden sind mit einem Widerstand R = {R} Ω verbunden. Wird K geöffnet, sinkt der Strom der ersten Spule in Δt = {dt} s auf null. Beantworte die folgenden Fragen (μ<sub>0</sub> = 4π·10⁻⁷ T·m/A, π = 3; der Widerstand der zweiten Spule ist vernachlässigbar)."),
+          parts: [
+            { unit: "mT", decimals: 1, text: L3("Anahtar açılmadan önce uzun bobinin içindeki manyetik alan kaç mT'dır?", "What is the magnetic field inside the long coil before the switch is opened, in mT?", "Wie groß ist das Magnetfeld in der langen Spule vor dem Öffnen des Schalters, in mT?"),
+              partial: [{ points: 1, text: L3("B = μ₀·N₁·I / L bağıntısını yazar.", "Writes B = μ₀·N₁·I / L.", "Schreibt B = μ₀·N₁·I / L.") }],
+              solution: L3("B = μ₀·N₁·I / L = 12·10⁻⁷·{N1}·{I} / {=L/100:2} = {A1:1} mT", "B = μ₀·N₁·I / L = 12·10⁻⁷·{N1}·{I} / {=L/100:2} = {A1:1} mT", "B = μ₀·N₁·I / L = 12·10⁻⁷·{N1}·{I} / {=L/100:2} = {A1:1} mT") },
+            { text: L3("İkinci bobinde oluşan ortalama indüksiyon emk'sı kaç V'tur?", "What is the average induced emf in the second coil, in V?", "Wie groß ist die mittlere Induktionsspannung in der zweiten Spule, in V?"),
+              partial: [{ points: 1, text: L3("Bir sarımdaki akı değişimini ΔΦ = B·A olarak bulur.", "Finds the change in flux per turn as ΔΦ = B·A.", "Bestimmt die Flussänderung pro Windung als ΔΦ = B·A.") }],
+              solution: L3("Akı B·A'dan sıfıra iner: ΔΦ = {A1:1}·10⁻³·{=A/10000:4} = {=A1*A/10000:4} mWb (bir sarım). ε = N₂·ΔΦ / Δt = {N2}·{=A1*A/10000:4}·10⁻³ / {dt} = {A2:2} V", "The flux drops from B·A to zero: ΔΦ = {A1:1}·10⁻³·{=A/10000:4} = {=A1*A/10000:4} mWb (one turn). ε = N₂·ΔΦ / Δt = {N2}·{=A1*A/10000:4}·10⁻³ / {dt} = {A2:2} V", "Der Fluss sinkt von B·A auf null: ΔΦ = {A1:1}·10⁻³·{=A/10000:4} = {=A1*A/10000:4} mWb (eine Windung). U = N₂·ΔΦ / Δt = {N2}·{=A1*A/10000:4}·10⁻³ / {dt} = {A2:2} V") },
+            { decimals: 1, solution: L3("I = ε / R = {A2:2} / {R} = {A3:1} mA", "I = ε / R = {A2:2} / {R} = {A3:1} mA", "I = U / R = {A2:2} / {R} = {A3:1} mA") },
+            { model: L3("Katılmam. Lenz yasasına göre indüksiyon akımı, akı DEĞİŞİMİNE karşı koyacak yönde alan oluşturur; dış alana her zaman zıt olması gerekmez. Anahtar açılınca uzun bobinin içindeki {A1:1} mT'lık alan, dolayısıyla ikinci bobinden geçen akı azalır. İkinci bobin bu azalmayı karşılamak için uzun bobinin alanıyla AYNI yönde alan oluşturur. Arkadaşınızın söylediği yalnız akı artarken (örneğin anahtar kapatılırken) doğrudur.",
+                "I disagree. By Lenz's law the induced current produces a field that opposes the CHANGE in flux; it need not always be opposite to the external field. When the switch is opened, the {A1:1} mT field inside the long coil, and so the flux through the second coil, decreases. To make up for this decrease, the second coil produces a field in the SAME direction as the long coil's field. The statement holds only while the flux increases (for example when the switch is closed).",
+                "Ich stimme nicht zu. Nach der lenzschen Regel erzeugt der Induktionsstrom ein Feld, das der ÄNDERUNG des Flusses entgegenwirkt; es muss nicht immer dem äußeren Feld entgegengesetzt sein. Beim Öffnen des Schalters nimmt das Feld von {A1:1} mT in der langen Spule und damit der Fluss durch die zweite Spule ab. Um diese Abnahme auszugleichen, erzeugt die zweite Spule ein Feld in GLEICHER Richtung wie das der langen Spule. Die Aussage stimmt nur bei zunehmendem Fluss (z. B. beim Schließen des Schalters).") }],
+        },
+        { // k5 ters: ölçülen akımdan mıknatısın bobin yerindeki alanı
+          vars: { N: { values: [200, 400] }, dt: { values: [0.1, 0.2, 0.3] }, A: { values: [20, 25, 40] }, I: { values: [10, 20, 30] }, R: { values: [50, 100] },
+            A1: "I * R / 1000", A2: "I * R / 1000 * dt / N * 1000", A3: "10000 * (I * R / 1000 * dt / N * 1000) / A" },
+          where: ["A3 >= 50", "A3 <= 400", "abs(A3 - round(A3)) < 0.001"],
+          figure: (v, f) => miknatisFig(f, v),
+          text: L3("Kesit alanı A = {A} cm² olan N = {N} sarımlı bir bobin, ampermetre üzerinden kapalı bir devre oluşturmaktadır; devrenin toplam direnci R = {R} Ω'dur. Güçlü bir çubuk mıknatısın N kutbu bobinin hemen önünde dururken mıknatıs Δt = {dt} s içinde hızla uzaklaştırılıyor; bu sürede ampermetre ortalama I = {I} mA akım gösteriyor. Mıknatıs uzaklaşınca bobindeki alan sıfıra yakın hâle geliyor. Buna göre aşağıdaki soruları cevaplayınız.",
+            "A coil with N = {N} turns and cross-sectional area A = {A} cm² forms a closed circuit with an ammeter; the total resistance of the circuit is R = {R} Ω. With the N pole of a strong bar magnet right in front of the coil, the magnet is quickly pulled away in Δt = {dt} s; during this time the ammeter shows an average current I = {I} mA. Once the magnet is far away, the field at the coil is nearly zero. Answer the following questions.",
+            "Eine Spule mit N = {N} Windungen und der Querschnittsfläche A = {A} cm² bildet mit einem Strommesser einen geschlossenen Stromkreis; der Gesamtwiderstand ist R = {R} Ω. Der Nordpol eines starken Stabmagneten befindet sich direkt vor der Spule; der Magnet wird in Δt = {dt} s schnell entfernt, und der Strommesser zeigt dabei im Mittel I = {I} mA. Ist der Magnet weit weg, ist das Feld an der Spule nahezu null. Beantworte die folgenden Fragen."),
+          parts: [
+            { unit: "V", decimals: 2, text: L3("Bobinde oluşan ortalama indüksiyon emk'sı kaç V'tur?", "What is the average induced emf in the coil, in V?", "Wie groß ist die mittlere Induktionsspannung in der Spule, in V?"),
+              partial: [{ points: 1, text: L3("ε = I·R bağıntısını kullanır.", "Uses ε = I·R.", "Verwendet U = I·R.") }],
+              solution: L3("ε = I·R = {I}·10⁻³·{R} = {A1:2} V", "ε = I·R = {I}·10⁻³·{R} = {A1:2} V", "U = I·R = {I}·10⁻³·{R} = {A1:2} V") },
+            { unit: "mWb", decimals: 3, text: L3("Bobinin bir sarımından geçen akının değişimi kaç mWb'dir?", "What is the change in flux through one turn of the coil, in mWb?", "Wie groß ist die Flussänderung durch eine Windung der Spule, in mWb?"),
+              partial: [{ points: 1, text: L3("ε = N·ΔΦ / Δt bağıntısını ΔΦ için düzenler.", "Rearranges ε = N·ΔΦ / Δt for ΔΦ.", "Stellt U = N·ΔΦ / Δt nach ΔΦ um.") }],
+              solution: L3("ΔΦ = ε·Δt / N = {A1:2}·{dt} / {N} = {A2:3} mWb", "ΔΦ = ε·Δt / N = {A1:2}·{dt} / {N} = {A2:3} mWb", "ΔΦ = U·Δt / N = {A1:2}·{dt} / {N} = {A2:3} mWb") },
+            { unit: "mT", decimals: 0, text: L3("Mıknatıs bobinin önündeyken bobinin bulunduğu yerdeki ortalama manyetik alan kaç mT'dır?", "What was the average magnetic field at the coil while the magnet was in front of it, in mT?", "Wie groß war das mittlere Magnetfeld an der Spule, solange der Magnet davor war, in mT?"),
+              partial: [{ points: 1, text: L3("Son akının sıfır olduğunu kullanarak B = ΔΦ / A yazar.", "Uses that the final flux is zero to write B = ΔΦ / A.", "Nutzt, dass der Endfluss null ist, und schreibt B = ΔΦ / A.") }],
+              solution: L3("Son akı sıfır olduğundan ΔΦ = B·A → B = {A2:3}·10⁻³ / {=A/10000:4} = {A3:0} mT", "Since the final flux is zero, ΔΦ = B·A → B = {A2:3}·10⁻³ / {=A/10000:4} = {A3:0} mT", "Da der Endfluss null ist, gilt ΔΦ = B·A → B = {A2:3}·10⁻³ / {=A/10000:4} = {A3:0} mT") },
+            { model: L3("Katılmam. Lenz yasasına göre indüksiyon akımı akı DEĞİŞİMİNE karşı koyar; dış alana her zaman zıt alan oluşturmaz. Mıknatıs uzaklaşırken bobinden geçen akı {A2:3} mWb azalır. Bobin bu azalmayı karşılamak için mıknatısın alanıyla AYNI yönde alan oluşturur; bobinin mıknatısa bakan ucu S kutbu gibi davranır ve uzaklaşan mıknatısı çeker. Mıknatıs bobine yaklaştırılsaydı akı artar, bobinin alanı mıknatısın alanına zıt olur ve mıknatısı iterdi.",
+                "I disagree. By Lenz's law the induced current opposes the CHANGE in flux; it does not always produce a field opposite to the external one. As the magnet moves away, the flux through the coil decreases by {A2:3} mWb. To make up for this decrease the coil produces a field in the SAME direction as the magnet's field; the end of the coil facing the magnet acts like an S pole and attracts the receding magnet. If the magnet were brought closer, the flux would increase, the coil's field would be opposite to the magnet's field and it would repel the magnet.",
+                "Ich stimme nicht zu. Nach der lenzschen Regel wirkt der Induktionsstrom der ÄNDERUNG des Flusses entgegen; er erzeugt nicht immer ein dem äußeren Feld entgegengesetztes Feld. Beim Entfernen des Magneten nimmt der Fluss durch die Spule um {A2:3} mWb ab. Um diese Abnahme auszugleichen, erzeugt die Spule ein Feld in GLEICHER Richtung wie das des Magneten; das dem Magneten zugewandte Spulenende wirkt wie ein Südpol und zieht den sich entfernenden Magneten an. Würde der Magnet genähert, nähme der Fluss zu, das Spulenfeld wäre dem Magnetfeld entgegengesetzt und würde den Magneten abstoßen.") }],
+        },
+      ],
+    });
+  }
+  // << yazili-manyetizma-indukleme-aki
 })();

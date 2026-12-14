@@ -246,4 +246,35 @@ const LY = (s) => {
 };
 S["yazili-elektrikalan-levha-yuklu-cisim-denge"] = { parts: { 0: (s) => LY(s)[0], 1: (s) => LY(s)[1], 2: (s) => LY(s)[2] } };
 // << yazili-elektrikalan-levha-yuklu-cisim-denge
+
+// >> yazili-manyetizma-indukleme-aki
+// ---- manyetizma: indüklenme. Akı, alan bölgesi ile bobin yüzeyinin örtüşmesi ızgara toplamıyla (ya da döndürme açısıyla) hesaplanır;
+// çerçeve kurgusunda çerçeve küçük adımlarla yürütülür. π = 3 ve μ₀ = 12·10⁻⁷ sorudaki gibi alınır.
+const IA_kareAki = (B, a) => { const n = 200, h = a / n; let t = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) t += B * h * h; return t; };   // Wb, a: m
+const IA = (s) => {
+  const k = s.kurgu;
+  if (k === 1) {
+    const a = s.a / 100, dF = Math.abs(IA_kareAki(s.B2, a) - IA_kareAki(s.B1, a)), e = s.N * dF / s.dt;
+    return [dF * 1e3, e, (e / s.R) * 1e3];
+  }
+  if (k === 2) {     // çerçevenin alan içinde kalan boyu x adımlarla azalır
+    const a = s.a / 100, b = s.b / 100, dx = b / 20000; let x = 0, t = 0;
+    const aki = (x) => s.B * a * Math.max(0, b - x);
+    const F0 = aki(0); while (aki(x) > 1e-15) { const st = Math.min(dx, b - x); x += st; t += st / s.v; }
+    const dF = F0 - aki(x), e = s.N * dF / t;
+    return [dF * 1e3, e, (e / s.R) * 1e3];
+  }
+  if (k === 3) {
+    const A = 3 * Math.pow(s.r / 100, 2), aki = (th) => s.B * A * Math.cos(th), dF = Math.abs(aki(0) - aki(Math.PI / 2)), e = s.N * dF / s.dt;
+    return [dF * 1e3, e, (e / s.R) * 1e3];
+  }
+  if (k === 4) {
+    const n = s.N1 / (s.L / 100), B = 12e-7 * n * s.I, dF = B * (s.A / 1e4), e = s.N2 * dF / s.dt;
+    return [B * 1e3, e, (e / s.R) * 1e3];
+  }
+  const e = (s.I / 1e3) * s.R, dF = e * s.dt / s.N, B = dF / (s.A / 1e4);
+  return [e, dF * 1e3, B * 1e3];
+};
+S["yazili-manyetizma-indukleme-aki"] = { parts: { 0: (s) => IA(s)[0], 1: (s) => IA(s)[1], 2: (s) => IA(s)[2] } };
+// << yazili-manyetizma-indukleme-aki
 module.exports = S;
