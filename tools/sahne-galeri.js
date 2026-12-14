@@ -112,6 +112,11 @@ const ORNEK = [
   ["vantuz", "Basınç", 200, 120, `f.vantuz(30, 60, 50, { kuvvet: { et: "F", L: 40 } })`],
   ["kapakliKap", "Basınç", 240, 150, `f.kapakliKap(40, 40, 110, 80, { kapak: "ust", dis: { et: "P_d", L: 26 }, ic: { et: "P_i", L: 12 }, ad: "kapak" })`],
   ["pistonKap", "Basınç", 240, 170, `f.pistonKap(70, 40, 80, 110, { yon: "dik", yuk: { et: "m" }, et: "gaz" })`],
+  ["ucAyak", "Basınç", 200, 150, `f.ground(10, 190, 130) + f.ucAyak(100, 130, { H: 90, yayil: 42, kamera: true })`],
+  ["kase", "Basınç", 200, 110, `f.kase(100, 90, { w: 50 })`],
+  ["tipaSahne", "Basınç", 240, 150, `f.tipaSahne({ tur: "kap", kuvet: true, x: 30, y: 30, w: 170, h: 80, lh: 60, tipalar: [{ yer: "taban", u: 140 }, { yer: "sag", u: 20 }] })`],
+  ["tipaSahne", "Basınç", 280, 170, `f.tipaSahne({ tur: "kule", x: 30, y: 20, w: 80, h: 60, lh: 45, yb: 150, xv: 230 })`],
+  ["cokluGrafik", "Basınç", 300, 190, `f.cokluGrafik({ x: 50, y: 24, w: 200, h: 130, xmax: 4, ymax: 8, xticks: [1, 2], yticks: [4, 8], pts: [[0, 0], [4, 8]], seriler: [{ pts: [[0, 0], [4, 4]] }], etler: [{ et: "K", x: 4, y: 8 }, { et: "L", x: 4, y: 4 }], xLabel: "F (N)", yLabel: "P (kPa)" })`],
   // BHH
   ["yayCiz", "BHH", 220, 50, `f.yayCiz(10, 25, 210, 25)`],
   ["yatayYay", "BHH", 330, 110, `f.yatayYay({ xW: 24, yZ: 84, xc: 200, bw: 46, bh: 28, tur: "cart", ad: "m", zemin: "plain", xEnd: 322, xO: 160, adO: "x = 0", A: 40, adA: "A" })`],

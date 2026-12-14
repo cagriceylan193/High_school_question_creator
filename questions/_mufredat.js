@@ -1238,4 +1238,21 @@ QB.curriculum({
   "fiz10-hareket-kmh-ivmeli-yol-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  // --- aile45 ---
+  // --- questions/fizik-vektor-aile45.js ---
+  "fiz11-vektor-bileske-aralik-orta": 9,  // FİZ.9.2.4 bileşke vektörün alabileceği değerler (aile-45)
+  "fiz11-vektor-agirlik-bilesenleri-orta": 9,  // FİZ.9.2.4 ağırlığın bileşenlerine ayrılması (aile-45)
+  "fiz11-vektor-ucuca-yol-orta": 9,  // FİZ.9.2.4 uç uca ekleme yöntemi, yer değiştirme (aile-45)
+  // --- questions/fizik-manyetizma-aile45.js (iskelet) ---
+  "fiz11-manyetizma-parcacik-yaricap-orta": 0,  // yüklü parçacığın manyetik alanda hareketi Maarif programında yok (AYT)
+  "fiz11-manyetizma-sifir-alan-noktasi-orta": 11,  // FİZ.11.2.5 iki telin manyetik alanı (aile-45)
+  "fiz11-manyetizma-makara-alan-orta": 11,  // FİZ.11.2.6 akım makarasının ekseninde alan (aile-45)
+  // --- questions/fizik-bilim-aile45.js (iskelet) ---
+  "fiz9-bilim-ortalama-mutlak-hata-orta": 9,  // FİZ.9.2.1 ölçme, ortalama ve hata (aile-45)
+  "fiz9-bilim-olcu-aleti-okuma-orta": 9,  // FİZ.9.2.1 ölçü aletleri ve okuma (aile-45)
+  "fiz9-bilim-dolayli-olcum-yigin-orta": 9,  // FİZ.9.2.1 dolaylı ölçme, birim dönüşümü (aile-45)
+  // --- questions/fizik-basinc-aile45.js (iskelet) ---
+  "fiz9-basinc-ek-kuvvet-taban-orta": 9,  // FİZ.9.3.1 katı basıncı: tabandaki basınç değişiminden ek kuvvet/yük (aile-45)
+  "fiz9-basinc-tipa-kuvvet-orta": 9,  // FİZ.9.3.2 durgun sıvı basıncı: tıpa/vana kuvvetinden derinlik, özkütle, alan (aile-45)
+  "fiz9-basinc-alan-grafik-orta": 9,  // FİZ.9.3.1 katı basıncı grafikleri: P–A, P–G, P–h, P–t, P–F (aile-45)
 });
