@@ -1248,4 +1248,5 @@ QB.curriculum({
   "yazili-basinc-ht1-u-borusu-iki-sivi": 9,  // FİZ.9.3.2 durgun sıvılarda basınç (karışmayan iki sıvı)
   "yazili-basinc-ht1-barometre-cmhg": 9,  // FİZ.9.3.4 açık hava basıncı (cıva barometresi)
   "yazili-basinc-ht1-bilesik-kap-seviye": 9,  // FİZ.9.3.2 durgun sıvılarda basınç (bileşik kaplar)
+  "yazili-basinc-ht1-kesit-aktarma-basinc-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve taban kuvveti
 });

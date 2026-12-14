@@ -141,3 +141,24 @@ S["yazili-basinc-ht1-bilesik-kap-seviye"] = {
     },
   },
 };
+
+S["yazili-basinc-ht1-kesit-aktarma-basinc-kuvvet"] = {
+  parts: {
+    0: (s) => {
+      const k = s.kurgu, g = 10;
+      if (k === 1) return 1000 * g * (s.h1 / 100) / 1000;
+      if (k === 2) return (s.F1 / (s.A1 / 1e4)) / 1000;
+      if (k === 3) return 800 * g * (s.h1 / 100) / 1000;
+      if (k === 4) return s.P2 * 1000 / (1000 * g) * 100;
+      const V = s.A1 * s.h1, h2 = V / s.A2; return 13600 * g * (h2 / 100) / 1000;
+    },
+    1: (s) => {
+      const k = s.kurgu, g = 10;
+      if (k === 1) { const V = (s.k * s.A2) * s.h1; return 1000 * g * (V / s.A2 / 100) / 1000; }
+      if (k === 2) { const h1 = s.F1 / (1000 * g * (s.A1 / 1e4)); const V = s.A1 * 1e-4 * h1, h2 = V / (s.A2 * 1e-4); return 1000 * g * h2 / 1000; }
+      if (k === 3) { const V = 2 * s.A2 * s.h1, A3 = s.A2 / s.r; return 800 * g * ((V / 2 / A3) / 100) / 1000; }
+      if (k === 4) { const h = s.P2 * 1000 / (1000 * g) * 100; return 1000 * s.A2 * h / 1e6; }
+      const V = s.A1 * s.h1, h2 = V / s.A2, P = 13600 * g * (h2 / 100); return P * (s.A2 / 1e4);
+    },
+  },
+};
