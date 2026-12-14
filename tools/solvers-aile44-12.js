@@ -116,8 +116,22 @@ S["fiz12-dalga-iki-anten-girisim-orta"] = (s) => {
 };
 
 S["fiz12-dalga-young-eksik-sacak-zor"] = (s) => {
-  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
-  return NaN;
+  // açıları tek tek tarayarak: aydınlık n, sinθ = nλ/d; zarf ilk karanlığı sinθ = λ/a; kayıp: a·sinθ/λ sıfırdan farklı tam sayı
+  const k = s.kurgu, e = 1e-9;
+  const zarfIci = (d, a) => { let n = 0; while ((n + 1) / d < 1 / a - e) n++; return n; }; // zarf içindeki en büyük sıra
+  if (k === 1) { const n = zarfIci(s.d, s.a), lam = s.lam * 1e-9; return (n * lam * s.L / (s.d * 1e-3)) * 1e3; }
+  if (k === 2) { const a = (s.d / 3) * 1e-3; return 2 * Math.asin(589e-9 / a) * s.L * 1e3; } // küçük açı: tan ≈ sin ≈ θ
+  if (k === 3) { const a = (2 * s.L * 532e-9) / (s.W * 1e-3) * 1e3; return 2 * zarfIci(s.d, a) + 1; }
+  if (k === 4) {
+    let say = 0;
+    for (let n = -50; n <= 50; n++) {
+      const sn = (3 * n) / s.d; if (Math.abs(sn) >= 1) continue;
+      const q = (s.a * sn) / 3; if (n !== 0 && Math.abs(q - Math.round(q)) < 1e-6 && Math.round(q) !== 0) continue;
+      say++;
+    }
+    return say;
+  }
+  const d = (s.L * 650e-9) / (s.dx * 1e-3); return (d / s.m) * 1e6; // m. saçak ilk kayıp ⇒ d/a = m
 };
 
 S["fiz12-momentum-ortalama-kuvvet-kolay"] = (s) => {

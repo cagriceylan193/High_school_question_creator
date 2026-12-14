@@ -54,7 +54,7 @@
       },
       3: (v, f) => { // sodyum lambası + çift yarık slaytı: perde uzaklığı soruluyor
         const xs = 236, per = pxDx(4 * v.dx), s = yandan(f, { kaynak: "lamba", xs, per, lamEt: "λ = 589 nm", dEt: "d = " + f.n(v.d) + " mm", LEt: "L = ?", perdeEt: FC(f, "perde", "screen", "Schirm") });
-        s.add(f.dimV(xs + 10, YC, YC + per, "Δx = " + f.n(v.dx) + " mm"), f.text(62, YC + 34, FC(f, "filtre", "filter", "Filter"), { cls: "mut", size: 11 }));
+        s.add(f.dimV(xs + 10, YC, YC + per, "Δx"), f.text(xs + 4, YC + per + 30, "Δx = " + f.n(v.dx) + " mm", { a: "start", halo: true, size: 12 }), f.text(62, YC + 34, FC(f, "filtre", "filter", "Filter"), { cls: "mut", size: 11 }));
         return s;
       },
       4: (v, f) => { // mavi LED + filtre: ±n. aydınlık saçaklar arası uzaklık
@@ -364,7 +364,7 @@
         s.add(f.line(xp, yc, dx, dy), f.rect(dx - 2, dy - 9, 22, 18, "obj", 3), f.text(xp + 34, yc - 10, "θ", { halo: true, size: 12 }),
           f.text(250, 150, FC(f, "dedektör", "detector", "Detektor"), { cls: "mut", size: 11 }), f.line(dx + 20, dy + 9, 248, 140, "thin"),
           f.text(326, 30, "d = " + f.n(v.d) + " cm", { a: "end", halo: true, size: 12 }), f.text(326, 52, "a = " + f.n(v.a) + " cm", { a: "end", halo: true, size: 12 }),
-          f.text(xp - 8, 196, FC(f, "metal levha", "metal plate", "Metallplatte"), { a: "end", cls: "mut", size: 11 }));
+          f.text(xp - 8, 190, FC(f, "metal levha", "metal plate", "Metallplatte"), { a: "end", cls: "mut", size: 11 }));
         return s;
       },
       5: (v, f) => { // ters: lazer + slayt, m. aydınlık saçak yok; yarık genişliği soruluyor
