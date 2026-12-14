@@ -1507,12 +1507,12 @@
     return g;
   }
   // onceSonra(o): "önce" ve "sonra" iki panel alt alta (momentum); her panel arabaDizisi seçenekleriyle. SVG nesnesi döndürür.
-  //   o: {W = 340, ph = 96 (panel yüksekliği), yz = 78 (panel içi zemin y), x1 = 14, x2 = W − 14, once: [araclar], sonra: [araclar], zemin, etOnce = "Önce", etSonra = "Sonra"}
+  //   o: {W = 340, ph = 96 (panel yüksekliği), yz = 78 (panel içi zemin y), x1 = 14, x2 = W − 14, once: [araclar], sonra: [araclar], zemin, etOnce = "Önce", etSonra = "Sonra", etY = 10 (etiket taban çizgisi; Ö noktaları kesilmesin diye 14 verilebilir)}
   function onceSonra(o) {
     const F = kendi(this), W = o.W || 340, ph = o.ph || 96, yz = o.yz || 78, s = F.svg(W, 2 * ph);
     const pan = (araclar) => arabaDizisi.call(F, { x1: o.x1 || 14, x2: o.x2 || W - 14, yz, zemin: o.zemin, araclar });
     s.add(pan(o.once), `<g transform="translate(0 ${ph})">${pan(o.sonra)}</g>`, F.dashed(6, ph, W - 6, ph),
-      F.text(8, 10, o.etOnce || "Önce", { a: "start", cls: "b", halo: true }), F.text(8, ph + 10, o.etSonra || "Sonra", { a: "start", cls: "b", halo: true }));
+      F.text(8, o.etY || 10, o.etOnce || "Önce", { a: "start", cls: "b", halo: true }), F.text(8, ph + (o.etY || 10), o.etSonra || "Sonra", { a: "start", cls: "b", halo: true }));
     return s;
   }
   // ipAtmasi(o): gergin ip/yay üzerinde atmalar (Gauss biçimli, üst üste binerse toplanır) + sağ uç (sabit duvar / serbest halka) + yön okları.

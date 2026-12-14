@@ -72,8 +72,8 @@
           "Two children pull a toy chest on level ground with two ropes perpendicular to each other. The first child pulls with {a} N and the resultant of the two forces is {c} N. With what force, in newtons, does the second child pull?",
           "Zwei Kinder ziehen eine Spielzeugkiste auf ebenem Boden mit zwei zueinander senkrechten Seilen. Das erste Kind zieht mit {a} N, die resultierende Kraft beträgt {c} N. Mit welcher Kraft in Newton zieht das zweite Kind?"),
         figure: (v, f) => {
-          const s = f.svg(260, 170);
-          s.add(f.rect(40, 110, 40, 30, "obj", 3), f.arrow(80, 125, 200, 125, "acc"), f.arrow(60, 110, 60, 20, "acc"), f.text(140, 115, f.$("a") + " N", { cls: "mut", size: 10 }), f.text(70, 50, "?", { cls: "b", a: "start" }), f.insan(220, 140, ""), f.insan(60, 18, ""));
+          const s = f.svg(260, 200);
+          s.add(f.rect(40, 140, 40, 30, "obj", 3), f.arrow(80, 155, 200, 155, "acc"), f.arrow(60, 140, 60, 54, "acc"), f.text(140, 145, f.$("a") + " N", { cls: "mut", size: 10 }), f.text(70, 96, "?", { cls: "b", a: "start" }), f.insan(220, 170, ""), f.insan(60, 50, ""));
           return s;
         },
         steps: {

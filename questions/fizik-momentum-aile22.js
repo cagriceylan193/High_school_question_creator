@@ -15,7 +15,7 @@
   //   A, B: arabaDizisi araç tanımı (x yok); aEt, bEt: sonraki hız etiketleri; dx: ayrılınca dışa kayma (px)
   function ayrilFig(f, o) {
     const xa = o.xa || 150, xb = o.xb || 200, dx = o.dx || 60;
-    return f.onceSonra({
+    return f.onceSonra({ etY: 14,
       zemin: o.zemin, etOnce: ONCE(f), etSonra: SONRA(f),
       once: [{ ...o.A, x: xa, yon: 0, v: o.onceEt || DUR(f) }, { ...o.B, x: xb, yon: 0 }],
       sonra: [{ ...o.A, x: xa - dx, yon: -1, v: o.aEt }, { ...o.B, x: xb + dx, yon: 1, v: o.bEt }],
@@ -367,7 +367,7 @@
   // ---------- Aile "momentum-carpisma-kayma" (11 | momentum | zor): çarpışmada momentum, sonra sürtünmeli kayma ----------
   // ckFig: üst panel çarpışma öncesi, alt panel çarpışma sonrası kayma; alt panelde kayma yolu dimH
   function ckFig(f, once, sonra, dEt, x0, x1) {
-    const s = f.onceSonra({ etOnce: ONCE(f), etSonra: SONRA(f), once, sonra });
+    const s = f.onceSonra({ etY: 14, etOnce: ONCE(f), etSonra: SONRA(f), once, sonra });
     s.add(f.dashed(x0, 96 + 30, x0, 96 + 78), f.dimH(x0, x1, 96 + 30, dEt, false, true));
     return s;
   }
@@ -460,7 +460,7 @@
         where: ["V > 0", E1("V"), "mA * vA / (mA + mB) > 0"],
         answer: "V", decimals: 1,
         distractors: ["(mA * vA + mC * vC) / (mA + mB + mC)", "mA * vA / (mA + mB)", "mA * vA / (mA + mB + mC)", "(mA * vA - mC * vC) / (mA + mB)"],
-        figure: (v, f) => f.onceSonra({ etOnce: ONCE(f), etSonra: SONRA(f),
+        figure: (v, f) => f.onceSonra({ etY: 14, etOnce: ONCE(f), etSonra: SONRA(f),
           once: [{ x: 60, tur: "cart", w: 50, h: 26, et: "A", v: f.n(v.vA) + " m/s", yon: 1 }, { x: 160, tur: "cart", w: 50, h: 26, et: "B" }, { x: 280, tur: "cart", w: 50, h: 26, et: "C", v: f.n(v.vC) + " m/s", yon: -1 }],
           sonra: [{ x: 200, tur: "block", w: 150, h: 22, et: "A + B + C", v: "V = ?", yon: 1 }] }),
         text: X((w) => w("Hava rayında {mA} kg kütleli A arabası {vA} m/s hızla, durgun duran {mB} kg kütleli B arabasına çarpıp kenetleniyor. Kenetlenen arabalar daha sonra karşıdan {vC} m/s hızla gelen {mC} kg kütleli C arabasına çarpıyor ve üçü kenetleniyor. Üç arabanın son süratı kaç m/s'dir? (Sürtünme ihmal edilir.)",
@@ -476,7 +476,7 @@
         where: ["M * v / (M + m1) > v2", E1("V")],
         answer: "V", decimals: 1,
         distractors: ["M * v / (M + m1 + m2)", "M * v / (M + m1)", "(M * v - m2 * v2) / (M + m1 + m2)", "(M * v + m2 * v2) / (M + m1)"],
-        figure: (v, f) => f.onceSonra({ zemin: "ray", etOnce: ONCE(f), etSonra: SONRA(f),
+        figure: (v, f) => f.onceSonra({ etY: 14, zemin: "ray", etOnce: ONCE(f), etSonra: SONRA(f),
           once: [{ x: 60, tur: "wagon", w: 60, h: 30, et: "", v: f.n(v.v) + " m/s", yon: 1 }, { x: 150, tur: "wagon", w: 50, h: 30, et: "" }, { x: 270, tur: "wagon", w: 50, h: 30, et: "", v: f.n(v.v2) + " m/s", yon: 1, ok: 24 }],
           sonra: [{ x: 210, tur: "block", w: 170, h: 24, et: f.n(v.M + v.m1 + v.m2) + " t", v: "V = ?", yon: 1 }] }),
         text: X((w) => w("Düz rayda {v} m/s hızla giden {M} ton kütleli bir lokomotif, durgun duran {m1} ton kütleli vagona kenetleniyor. Bir süre sonra lokomotif ve vagon, aynı yönde {v2} m/s hızla giden {m2} ton kütleli ikinci vagona yetişip ona da kenetleniyor. Trenin son süratı kaç m/s'dir? (Sürtünme ve motor kuvveti ihmal edilir.)",
@@ -492,7 +492,7 @@
         where: [E1("V")],
         answer: "V", decimals: 1,
         distractors: ["(m1 * u1 + m2 * u2) / (M + m1 + m2)", "m1 * u1 / M", "(m1 * u1 + m2 * u2) / (M + m2)", "abs(m1 * u1 - m2 * u2) / M"],
-        figure: (v, f) => f.onceSonra({ zemin: "buz", etOnce: ONCE(f), etSonra: SONRA(f),
+        figure: (v, f) => f.onceSonra({ etY: 14, zemin: "buz", etOnce: ONCE(f), etSonra: SONRA(f),
           once: [{ x: 160, tur: "tray", w: 110, h: 22, et: FC(f, "kayık + 2 kişi", "boat + 2 people", "Boot + 2 Personen"), v: DUR(f), yon: 0 }],
           sonra: [{ x: 120, tur: "tray", w: 90, h: 22, et: f.n(v.M) + " kg", v: "V = ?", yon: -1 }, { x: 230, tur: "block", w: 22, h: 30, et: "", v: f.n(v.u1) + " m/s", yon: 1, ok: 26 }, { x: 296, tur: "block", w: 22, h: 30, et: "", v: f.n(v.u2) + " m/s", yon: 1, ok: 26 }] }),
         text: X((w) => w("Durgun bir göldeki {M} kg kütleli kayıkta {m1} kg ve {m2} kg kütleli iki kişi bulunuyor. Önce {m1} kg'lık kişi kayığın arkasından yere göre {u1} m/s yatay hızla suya atlıyor; ardından {m2} kg'lık kişi aynı yöne yere göre {u2} m/s yatay hızla atlıyor. İkinci atlayıştan sonra kayığın süratı kaç m/s olur? (Suyun direnci ihmal edilir.)",
@@ -508,7 +508,7 @@
         where: ["u2 < u", E2("V2"), E2("V1")],
         answer: "V1", decimals: 2,
         distractors: ["m * u / (1000 * M1)", "V2", "m * (u - u2) / (1000 * (M1 + M2t))", "m * (u + u2) / (1000 * M1)"],
-        figure: (v, f) => f.onceSonra({ etOnce: ONCE(f), etSonra: SONRA(f),
+        figure: (v, f) => f.onceSonra({ etY: 14, etOnce: ONCE(f), etSonra: SONRA(f),
           once: [{ x: 40, tur: "ball", r: 4, v: f.n(v.u) + " m/s", yon: 1 }, { x: 140, tur: "block", w: 40, h: 28, et: "1" }, { x: 260, tur: "block", w: 40, h: 28, et: "2" }],
           sonra: [{ x: 160, tur: "block", w: 40, h: 28, et: "1", v: "V₁ = ?", yon: 1, ok: 26 }, { x: 290, tur: "block", w: 40, h: 28, et: "2", v: f.n(v.V2) + " m/s", yon: 1, ok: 26 }] }),
         text: X((w) => w("Sürtünmesiz yatay bir düzlemde durgun duran iki blok aynı doğru üzerindedir. Kütlesi {m} g olan bir mermi {u} m/s hızla {M1} kg kütleli 1. bloğu delip geçiyor, sonra 2. bloğa saplanıp içinde kalıyor. Mermi ile 2. bloğun toplam kütlesi {M2t} kg'dır ve 2. blok {=V2:2} m/s hızla hareket etmeye başlıyor. 1. bloğun kazandığı sürat kaç m/s'dir?",

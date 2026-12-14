@@ -65,7 +65,7 @@
   const vecDusey = (f, o) => {
     const s = f.svg(340, 160), r = (o.ang * Math.PI) / 180, hx = 150, hy = 14, L = 118, bx = hx - L * Math.sin(r), by = hy + L * Math.cos(r), R = 34;
     const ex = bx + 84 * Math.sin(r), ey = by - 84 * Math.cos(r);
-    s.add(f.line(hx - 60, hy, hx + 60, hy, "ln thick"), f.line(bx, by, hx, hy, "thin"), f.dashed(bx, by, bx, by - 96),
+    s.add(f.line(hx - 60, hy, hx + 60, hy, "ln thick"), f.line(bx, by, hx, hy, "thin"), f.dashed(bx, by, bx, Math.max(by - 96, 4)),
       f.vektorOk(bx, by, ex, ey, "", {}), f.circle(bx, by, 9),
       f.text(ex + 10, ey + 6, o.et, { a: "start", cls: "b", halo: true }),
       f.path(`M ${bx} ${by - R} A ${R} ${R} 0 0 1 ${(bx + R * Math.sin(r)).toFixed(1)} ${(by - R * Math.cos(r)).toFixed(1)}`, "thin"),
