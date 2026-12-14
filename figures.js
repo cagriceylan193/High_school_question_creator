@@ -941,6 +941,21 @@
     }
     return g + (o.et ? text(x, y - 20, o.et, { cls: "b" }) : "");
   }
+  // iciBosKure(cx, cy, R, işaret, o): ağzı üstte açık, içi boş iletken küre (kesit; iki yay = duvar); yük yalnız dış yüzeyde.
+  //   işaret: "+", "−", sayı ya da "" (nötr). o: {agiz = 28 (açıklığın yarı açısı °), duvar = 5 (px), n = 8 (işaret sayısı), et (sağ üstte ad), ayak (yalıtkan ayak boyu px)}
+  function iciBosKure(cx, cy, R, q, o = {}) {
+    const ag = ((o.agiz || 28) * Math.PI) / 180, dw = o.duvar || 5, Ri = R - dw;
+    const P = (rad, t) => `${r(cx + rad * Math.cos(t))},${r(cy - rad * Math.sin(t))}`;
+    const t1 = Math.PI / 2 + ag, t2 = Math.PI / 2 - ag;
+    let g = o.ayak ? line(cx, cy + R, cx, cy + R + o.ayak, "ln thick") + line(cx - 14, cy + R + o.ayak, cx + 14, cy + R + o.ayak) : "";
+    g += path(`M${P(R, t1)} A${R},${R} 0 1 0 ${P(R, t2)} L${P(Ri, t2)} A${Ri},${Ri} 0 1 1 ${P(Ri, t1)} Z`, "obj");
+    const n = o.n || 8, s = isr(q), sz = 11;
+    if (s) for (let i = 0; i < n; i++) {
+      const t = t1 + ((2 * Math.PI - 2 * ag) * (i + 0.5)) / n;
+      g += text(cx + (R + 8) * Math.cos(t), cy - (R + 8) * Math.sin(t), s, { size: sz });
+    }
+    return g + (o.et ? text(cx + R * 0.8, cy - R * 0.8 - 6, o.et, { cls: "b", a: "start" }) : "");
+  }
 
   // --- Elektrik devresi (ek) -------------------------------------------------
   // Var olanlar: pil = battery, direnç = resistor, anahtar = switchOpen/switchClosed, ampul, ampermetre, voltmetre, kondansator.
@@ -1165,7 +1180,7 @@
     olcekIzgara, askiIpi, makara, yayCiz, duvar, tavan, yatayYay, duseyYay, sarkac, salincak, salinimGrafik,
     gezegen, uydu, yorunge, yorungeOdak, uzaklik, yuzeyYukseklik, kuvvetCifti,
     uTube, mercekSekli, kureselAynaSekli, hidrolikSekli,
-    yuk, yukluKure, yukluCubuk, elektroskop, diyot, reosta, devreTel, miknatis, dikTel, akimTeli, bobin, pusula, alanDik,
+    yuk, yukluKure, yukluCubuk, elektroskop, iciBosKure, diyot, reosta, devreTel, miknatis, dikTel, akimTeli, bobin, pusula, alanDik,
     vektorOk, vektorIzgara, egikDuzlem, egikNokta, enerjiDuzeyleri, fotoelektrik, atomModeli,
     svg, line, dashed, rect, circle, dot, poly, polyline, path, text, arrow,
     simge, inlineStyles, dimH, dimV, ground, grid, vessel, resistor, battery, switchOpen, switchClosed, ampul, kondansator, olcuAleti, ampermetre, voltmetre, graph, wave, curve, termometre, buzKup, buhar, alev, isitici, kalorimetre, cubuk, bimetal, isiEgri, isiKap, isiSahne, isiIkili, kapSivi, cisimSekli, dinamometre, kuvvetOku, tasmaKabi, balonSekli, gemiSekli, table, car, box, nesne, zemin, kisi, simgeBuyuk, label, esc,

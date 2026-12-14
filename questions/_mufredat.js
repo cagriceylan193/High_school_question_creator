@@ -1238,4 +1238,6 @@ QB.curriculum({
   "fiz10-hareket-kmh-ivmeli-yol-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  // --- questions/fizik-elektrostatik-aile100.js (iskelet) ---
+  "fiz10-elektrostatik-farkli-yaricap-kolay": 0,  // elektriklenme Maarif programında yok (TYT); FİZ.11.2.1 öncesi
 });

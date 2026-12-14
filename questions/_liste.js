@@ -219,6 +219,7 @@
     "fizik-manyetizma-aile43.js",
     "fizik-dalga-aile43.js",
     "fizik-hareket-aile43.js",
+    "fizik-elektrostatik-aile100.js",
   ];
   g.QB_LISTE = LISTE;
   // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve
