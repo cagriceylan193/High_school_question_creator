@@ -492,7 +492,7 @@
         text: { tr: "Fizik kulübündeki öğrenciler, {m} kg kütleli tahta bloğu bir dinamometreye bağlayıp cam, tahta ve halı yüzeyler üzerinde yatay olarak <b>sabit hızla</b> sürüklüyor; okunan kuvvetler tabloda görülüyor.", en: "Students in the physics club attach a {m} kg wooden block to a spring scale and drag it horizontally <b>at constant velocity</b> over glass, wood and carpet; the measured forces are in the table.", de: "Schüler im Physikclub binden einen Holzklotz von {m} kg an einen Kraftmesser und ziehen ihn <b>mit konstanter Geschwindigkeit</b> waagerecht über Glas, Holz und Teppich; die gemessenen Kräfte stehen in der Tabelle." },
         parts: [
           { kind: "number", points: 2, answer: "k1", decimals: 2,
-            text: { tr: "Blok ile cam yüzey arasındaki kinetik sürtünme katsayısını hesapla.", en: "Calculate the coefficient of kinetic friction between the block and the glass surface.", de: "Berechne die Gleitreibungszahl zwischen dem Klotz und der Glasoberfläche." },
+            text: { tr: "Blok ile cam yüzey arasındaki kinetik sürtünme katsayısını hesapla. (g = 10 m/s²)", en: "Calculate the coefficient of kinetic friction between the block and the glass surface. (g = 10 m/s²)", de: "Berechne die Gleitreibungszahl zwischen dem Klotz und der Glasoberfläche. (g = 10 m/s²)" },
             solution: { tr: "Sabit hızda çekme kuvveti sürtünme kuvvetine eşittir: k = F / (m·g) = {F1:2} / ({m} · 10) = {k1:2}.", en: "At constant velocity the pull equals the friction force: k = F / (m·g) = {F1:2} / ({m} · 10) = {k1:2}.", de: "Bei konstanter Geschwindigkeit ist die Zugkraft gleich der Reibungskraft: k = F / (m·g) = {F1:2} / ({m} · 10) = {k1:2}." },
           },
           { kind: "select", change: { before: "F1", after: "F1 / 2" },
@@ -522,7 +522,7 @@
         text: { tr: "Yaz okulunda iki arkadaş, kütlesi {m} kg olan tahta bloğu yatay doğrultuda sabit hızla üç farklı yüzeyde sürüklüyor ve dinamometre değerlerini tabloya geçiriyor.", en: "At a summer school two friends drag a wooden block of mass {m} kg across three surfaces at constant velocity and enter the spring-scale readings in the table.", de: "In der Sommerschule ziehen zwei Freunde einen Holzklotz der Masse {m} kg mit konstanter Geschwindigkeit über drei Oberflächen und tragen die Kraftmesser-Werte in die Tabelle ein." },
         parts: [
           { kind: "number", points: 2, answer: "k3 - k2", decimals: 2,
-            text: { tr: "Halı ile tahta yüzey arasındaki sürtünme katsayıları farkını (halı − tahta) hesapla.", en: "Calculate the difference between the coefficients of friction of carpet and wood (carpet − wood).", de: "Berechne den Unterschied der Gleitreibungszahlen von Teppich und Holz (Teppich − Holz)." },
+            text: { tr: "Halı ile tahta yüzey arasındaki sürtünme katsayıları farkını (halı − tahta) hesapla. (g = 10 m/s²)", en: "Calculate the difference between the coefficients of friction of carpet and wood (carpet − wood). (g = 10 m/s²)", de: "Berechne den Unterschied der Gleitreibungszahlen von Teppich und Holz (Teppich − Holz). (g = 10 m/s²)" },
             solution: { tr: "k = F / (m·g): halı {k3:2}, tahta {k2:2}; fark = {k3:2} − {k2:2} = {=k3-k2:2}.", en: "k = F / (m·g): carpet {k3:2}, wood {k2:2}; difference = {k3:2} − {k2:2} = {=k3-k2:2}.", de: "k = F / (m·g): Teppich {k3:2}, Holz {k2:2}; Unterschied = {k3:2} − {k2:2} = {=k3-k2:2}." },
           },
           { kind: "select", change: { before: "F2", after: "F2" },
@@ -549,7 +549,7 @@
           ]));
           return s;
         },
-        text: { tr: "Bir proje ödevinde bir öğrenci, {m} kg kütleli tahta bloğa dinamometreyi bağlayıp yatay tutarak bloğu cam, tahta ve halı üzerinde sabit hızla çekiyor; okumalar tabloda verilmiştir.", en: "For a project an student attaches a spring scale to a {m} kg wooden block, holds it horizontally and pulls the block at constant velocity over glass, wood and carpet; the readings are in the table.", de: "Für ein Projekt befestigt ein Schüler einen Kraftmesser an einem Holzklotz von {m} kg, hält ihn waagerecht und zieht den Klotz mit konstanter Geschwindigkeit über Glas, Holz und Teppich; die Messwerte stehen in der Tabelle." },
+        text: { tr: "Bir proje ödevinde bir öğrenci, {m} kg kütleli tahta bloğa dinamometreyi bağlayıp yatay tutarak bloğu cam, tahta ve halı üzerinde sabit hızla çekiyor; okumalar tabloda verilmiştir.", en: "For a project a student attaches a spring scale to a {m} kg wooden block, holds it horizontally and pulls the block at constant velocity over glass, wood and carpet; the readings are in the table.", de: "Für ein Projekt befestigt ein Schüler einen Kraftmesser an einem Holzklotz von {m} kg, hält ihn waagerecht und zieht den Klotz mit konstanter Geschwindigkeit über Glas, Holz und Teppich; die Messwerte stehen in der Tabelle." },
         parts: [
           { kind: "number", points: 2, answer: "k3 * (m + 1) * 10", decimals: 2,
             text: { tr: "Halı yüzeyde, aynı bloğun üzerine kütlesi 1 kg olan bir ağırlık konulursa dinamometre kaç N okur? (g = 10 m/s²)", en: "On the carpet, what would the spring scale read if a 1 kg weight were placed on the same block? (g = 10 m/s²)", de: "Was zeigt der Kraftmesser auf dem Teppich, wenn auf denselben Klotz ein Gewicht von 1 kg gelegt wird? (g = 10 m/s²)" },

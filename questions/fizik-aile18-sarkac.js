@@ -20,7 +20,7 @@
     const xd = rx - r - 16;
     s.add(f.dimV(xd, ry, by0, o.etH, true, true));
     s.add(f.dimV(o.px + Math.max(r, 10) + 4 + (o.gate ? 10 : 0), o.py, by0, o.etL, false, true));
-    if (o.etM) s.add(f.text(8, 10, o.etM, { a: "start", halo: true }));
+    if (o.etM) s.add(f.text(8, 14, o.etM, { a: "start", halo: true }));
     return s;
   };
   const gos = (hh, L) => Math.acos(Math.max(-1, Math.min(1, 1 - hh / L))) / R; // bırakma açısı (°)
@@ -118,7 +118,7 @@
     steps: X((w) => [
       w("1. adım (enerji): bırakma noktasından en alt noktaya mekanik enerji korunur: m·g·h = ½·m·v² → v² = 2·g·h = 2·10·{h} = {=20*h:2} m²/s².", "Step 1 (energy): mechanical energy is conserved from the release point to the lowest point: m·g·h = ½·m·v² → v² = 2·g·h = 2·10·{h} = {=20*h:2} m²/s².", "Schritt 1 (Energie): Von der Starthöhe bis zum tiefsten Punkt bleibt die mechanische Energie erhalten: m·g·h = ½·m·v² → v² = 2·g·h = 2·10·{h} = {=20*h:2} m²/s²."),
       w("2. adım (çembersel hareket): en alt noktada net kuvvet merkeze (yukarı) doğrudur: T − m·g = m·v²/L → T = m·g + m·v²/L.", "Step 2 (circular motion): at the lowest point the net force points toward the centre (upwards): T − m·g = m·v²/L → T = m·g + m·v²/L.", "Schritt 2 (Kreisbewegung): Am tiefsten Punkt zeigt die Nettokraft zum Mittelpunkt (nach oben): T − m·g = m·v²/L → T = m·g + m·v²/L."),
-      w("T = {m}·10 + {m}·{=20*h:2} / {L} = {=m*10:0} + {=m*20*h/L:0} = {=m*10*(1+2*h/L):0} N.", "T = {m}·10 + {m}·{=20*h:2} / {L} = {=m*10:0} + {=m*20*h/L:0} = {=m*10*(1+2*h/L):0} N.", "T = {m}·10 + {m}·{=20*h:2} / {L} = {=m*10:0} + {=m*20*h/L:0} = {=m*10*(1+2*h/L):0} N.")]),
+      w("T = {m}·10 + {m}·{=20*h:2} / {L} = {=m*10:2} + {=m*20*h/L:2} = {=m*10*(1+2*h/L):2} N.", "T = {m}·10 + {m}·{=20*h:2} / {L} = {=m*10:2} + {=m*20*h/L:2} = {=m*10*(1+2*h/L):2} N.", "T = {m}·10 + {m}·{=20*h:2} / {L} = {=m*10:2} + {=m*20*h/L:2} = {=m*10*(1+2*h/L):2} N.")]),
     scenarios: [
       { // k1 yıkım topu
         vars: { m: { values: [500, 800, 1000, 1500] }, L: { values: [8, 10, 12] }, h: { values: [2, 3, 4, 5] } },

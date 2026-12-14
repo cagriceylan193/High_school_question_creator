@@ -96,6 +96,7 @@ f.graph({ x: 48, y: 20, w: 210, h: 140, xmax: 10, ymax: 30, xticks: [5, 10], yti
 ```
 
 ### `olcekIzgara` (figures.js:609)
+### `olcekIzgara` (figures.js:608)
 
 `olcekIzgara(x1, x2, yb, px, o = {})`
 
@@ -199,6 +200,7 @@ f.kondansator(20, 140, 45, "C")
 ```
 
 ### `karisikDevre` (figures.js:1344)
+### `karisikDevre` (figures.js:1503)
 
 `karisikDevre(o)`
 
@@ -209,6 +211,7 @@ f.karisikDevre({ R1: "R_1 = 4 Ω", R2: "R_2 = 6 Ω", R3: "R_3 = 3 Ω", V: "12 V"
 ```
 
 ### `diyot` (figures.js:949)
+### `diyot` (figures.js:961)
 
 `diyot(x, y, o = {})`
 
@@ -221,6 +224,7 @@ f.line(20, 30, 60, 30) + f.diyot(60, 30) + f.line(84, 30, 140, 30)
 ```
 
 ### `reosta` (figures.js:954)
+### `reosta` (figures.js:966)
 
 `reosta(x1, x2, y, s)`
 
@@ -231,6 +235,7 @@ f.reosta(20, 180, 35, "R")
 ```
 
 ### `devreTel` (figures.js:959)
+### `devreTel` (figures.js:971)
 
 `devreTel(p, d = []) { return polyline(p) + d.map(([x, y]) => dot(x, y, 2.5)).join(""); }`
 
@@ -314,6 +319,7 @@ f.simgeBuyuk("cart", 60, 35)
 ```
 
 ### `insan` (figures.js:1138)
+### `insan` (figures.js:1150)
 
 `insan(x, y, s)`
 
@@ -325,6 +331,7 @@ f.insan(30, 65, "K")
 ```
 
 ### `kosucu` (figures.js:1141)
+### `kosucu` (figures.js:1153)
 
 `kosucu(x, y, s)`
 
@@ -335,6 +342,7 @@ f.kosucu(30, 55)
 ```
 
 ### `tekne` (figures.js:1145)
+### `tekne` (figures.js:1157)
 
 `tekne(x, y, s, w = 50)`
 
@@ -345,6 +353,7 @@ f.su(5, 115, 45) + f.tekne(60, 45, "T")
 ```
 
 ### `su` (figures.js:1148)
+### `su` (figures.js:1160)
 
 `su(x1, x2, y)`
 
@@ -355,6 +364,7 @@ f.su(5, 155, 15)
 ```
 
 ### `dron` (figures.js:1150)
+### `dron` (figures.js:1162)
 
 `dron(x, y, s)`
 
@@ -365,6 +375,25 @@ f.dron(40, 35, "D")
 ```
 
 ### `top` (figures.js:1153)
+### `helikopter` (figures.js:1165)
+
+`helikopter(x, y)`
+
+> helikopter(x, y): yandan helikopter (gövde merkezi x, y; ≈ 52×22 px); balon(x, y): sıcak hava balonu (sepet merkezi x, y; ≈ 30×44 px) — K14 aile46
+
+```js
+f.helikopter(40, 22)
+```
+
+### `balon` (figures.js:1166)
+
+`balon(x, y)`
+
+```js
+f.balon(30, 48)
+```
+
+### `top` (figures.js:1168)
 
 `top(x, y, r = 8, s)`
 
@@ -375,6 +404,7 @@ f.top(30, 40, 8, "m")
 ```
 
 ### `bayrak` (figures.js:1155)
+### `bayrak` (figures.js:1170)
 
 `bayrak(x, y, s)`
 
@@ -385,6 +415,7 @@ f.bayrak(20, 45, "A")
 ```
 
 ### `ekran` (figures.js:1157)
+### `ekran` (figures.js:1172)
 
 `ekran(x, y, w, h, big, small)`
 
@@ -395,6 +426,7 @@ f.ekran(10, 10, 100, 50, "72", "km/h")
 ```
 
 ### `bulut` (figures.js:1160)
+### `bulut` (figures.js:1175)
 
 `bulut(x, y)`
 
@@ -405,6 +437,7 @@ f.bulut(15, 30)
 ```
 
 ### `kule` (figures.js:1162)
+### `kule` (figures.js:1177)
 
 `kule(x, yTop, yBot)`
 
@@ -415,6 +448,7 @@ f.kule(30, 10, 110)
 ```
 
 ### `duvar` (figures.js:595)
+### `duvar` (figures.js:594)
 
 `duvar(x, y1, y2, yon = -1)`
 
@@ -425,6 +459,7 @@ f.duvar(40, 10, 90, -1)
 ```
 
 ### `tavan` (figures.js:601)
+### `tavan` (figures.js:600)
 
 `tavan(x1, x2, y)`
 
@@ -435,6 +470,7 @@ f.tavan(10, 150, 25)
 ```
 
 ### `askiIpi` (figures.js:617)
+### `askiIpi` (figures.js:616)
 
 `askiIpi(x, y0, y1, w = 25) { return line(x, y0, x, y1) + line(x - w, y0, x + w, y0, "ln thick"); }`
 
@@ -445,6 +481,7 @@ f.askiIpi(50, 15, 80) + f.nesne("weight", 38, 80, 24, 16, "")
 ```
 
 ### `makara` (figures.js:619)
+### `makara` (figures.js:618)
 
 `makara(x, y, rad, mil = 2.5) { return circle(x, y, rad) + dot(x, y, mil); }`
 
@@ -455,6 +492,7 @@ f.tavan(40, 120, 12) + f.line(80, 12, 80, 40) + f.makara(80, 52, 18) + f.line(62
 ```
 
 ### `egikDuzlem` (figures.js:1049)
+### `egikDuzlem` (figures.js:1061)
 
 `egikDuzlem(o)`
 
@@ -463,6 +501,7 @@ f.egikDuzlem({ x: 30, yb: 130, L: 220, aci: 30, zemin: true, aciEt: "30°", blok
 ```
 
 ### `egikNokta` (figures.js:1045)
+### `egikNokta` (figures.js:1057)
 
 `egikNokta(o, s)`
 
@@ -476,9 +515,33 @@ f.egikDuzlem({ x: 30, yb: 130, L: 220, aci: 30, zemin: true, aciEt: "30°", blok
 (() => { const o = { x: 30, yb: 130, L: 220, aci: 25, yon: -1 }; const [x, y] = f.egikNokta(o, 0.8); return f.egikDuzlem(o) + f.dot(x, y, 4) + f.text(x + 10, y - 10, "K", { a: "start" }); })()
 ```
 
+### `asiliNesne` (figures.js:1253)
+
+`asiliNesne(cx, y, kind, o = {})`
+
+> asiliNesne(cx, y, kind, o): ipe/tele asılı günlük nesne; (cx, y) asılma noktası (nesne aşağı doğru çizilir).
+>   kind: "lamba" (trafik lambası 24×50), "fener" (28×40), "avize" (36–56 genişlik, 22 yükseklik), "gomlek" (44×39),
+>   "tablo" (o.w = 160, o.h = 74; asılma noktası üst kenar ortası), "salincak" (oturak 40×8 + oturan çocuk; asılma noktası oturak üst ortası).
+
+```js
+["lamba", "fener", "avize", "gomlek", "salincak"].map((k, i) => f.line(30 + i * 70, 10, 30 + i * 70, 40) + f.asiliNesne(30 + i * 70, 40, k)).join("") + f.asiliNesne(340, 20, "tablo", { w: 60, h: 40 })
+```
+
+### `ustGorunus` (figures.js:1267)
+
+`ustGorunus(x, y, kind, o = {})`
+
+> ustGorunus(x, y, kind, o): yukarıdan görünüş; (x, y) ön uç (sağ kenar ortası), nesne sola uzanır. o.et: içine yazı.
+>   kind: "gemi" (72×24, sivri pruva), "kizak" (64×24 + kızak demiri), "dron" ((x, y) gövde merkezi; 24×8 gövde, 44 pervane çizgisi; o.et altta).
+
+```js
+f.ustGorunus(90, 30, "gemi", { et: "gemi" }) + f.ustGorunus(190, 30, "kizak", { et: "kızak" }) + f.ustGorunus(250, 26, "dron", { et: "dron" })
+```
+
 ## Tork
 
 ### `kaldirac` (figures.js:1407)
+### `kaldirac` (figures.js:1567)
 
 `kaldirac(o)`
 
@@ -489,13 +552,15 @@ f.egikDuzlem({ x: 30, yb: 130, L: 220, aci: 30, zemin: true, aciEt: "30°", blok
 >       dayanak: "ucgen" (varsayılan; altında zemin çizgisi) | "yok", ad (dayanak etiketi, örn. "O"), zemin (false: zemin çizgisi yok),
 >       yukler: [{a (dayanaktan çubuk boyunca px; − sol), tur: "kutu" | "top" | "kisi" | "asili", et, w = 28, h = 24}],
 >       oklar: [{a, yon: 1 (aşağı) | −1 (yukarı), boy = 36, et}] (çubuğa uygulanan kuvvet),
->       kol: [{a, et}] (zemin altında dayanaktan o noktaya yatay uzaklık ölçüsü; satırlar otomatik alt alta)}
+>       kol: [{a, et}] (zemin altında dayanaktan o noktaya yatay uzaklık ölçüsü; satırlar otomatik alt alta),
+>       kolSira (true: sağ kollar üstte, sol kollar yakından uzağa; satır arası kolAra = 30; sığmayan etiket: sağda ölçü ucunun yanına, solda kendi kesikli çizgisinin sağına), kolAra}
 
 ```js
 f.kaldirac({ cx: 170, y: 90, sol: 130, sag: 110, ad: "O", yukler: [{ a: -110, tur: "kisi", et: "40 kg" }, { a: 90, tur: "kutu", et: "60 kg" }], kol: [{ a: -110, et: "d₁ = 2 m" }, { a: 90, et: "d₂ = ?" }] })
 ```
 
 ### `kaldirac` (figures.js:1407)
+### `kaldirac` (figures.js:1567)
 
 `kaldirac(o)`
 
@@ -506,13 +571,15 @@ f.kaldirac({ cx: 170, y: 90, sol: 130, sag: 110, ad: "O", yukler: [{ a: -110, tu
 >       dayanak: "ucgen" (varsayılan; altında zemin çizgisi) | "yok", ad (dayanak etiketi, örn. "O"), zemin (false: zemin çizgisi yok),
 >       yukler: [{a (dayanaktan çubuk boyunca px; − sol), tur: "kutu" | "top" | "kisi" | "asili", et, w = 28, h = 24}],
 >       oklar: [{a, yon: 1 (aşağı) | −1 (yukarı), boy = 36, et}] (çubuğa uygulanan kuvvet),
->       kol: [{a, et}] (zemin altında dayanaktan o noktaya yatay uzaklık ölçüsü; satırlar otomatik alt alta)}
+>       kol: [{a, et}] (zemin altında dayanaktan o noktaya yatay uzaklık ölçüsü; satırlar otomatik alt alta),
+>       kolSira (true: sağ kollar üstte, sol kollar yakından uzağa; satır arası kolAra = 30; sığmayan etiket: sağda ölçü ucunun yanına, solda kendi kesikli çizgisinin sağına), kolAra}
 
 ```js
 f.kaldirac({ cx: 170, y: 90, sol: 140, sag: 120, aci: -8, ad: "O", yukler: [{ a: -120, tur: "asili", et: "m₁" }], oklar: [{ a: 110, yon: -1, boy: 40, et: "F" }], kol: [{ a: -120, et: "30 cm" }, { a: 110, et: "60 cm" }] })
 ```
 
 ### `elArabasi` (figures.js:1441)
+### `elArabasi` (figures.js:1614)
 
 `elArabasi(o)`
 
@@ -525,6 +592,7 @@ f.elArabasi({ x: 250, yz: 150, yuk: "80 kg", F: "F = ?", ad: "O", d1: "0,4 m", d
 ```
 
 ### `cubukIp` (figures.js:1458)
+### `cubukIp` (figures.js:1631)
 
 `cubukIp(o)`
 
@@ -540,6 +608,7 @@ f.cubukIp({ xw: 40, y: 110, L: 220, ip: [40, 30], ad: "O", ipEt: "T", aciEt: "30
 ## Momentum
 
 ### `arabaDizisi` (figures.js:1479)
+### `arabaDizisi` (figures.js:1652)
 
 `arabaDizisi(o)`
 
@@ -552,22 +621,24 @@ f.arabaDizisi({ x1: 14, x2: 326, yz: 90, araclar: [{ x: 80, tur: "cart", w: 50, 
 ```
 
 ### `onceSonra` (figures.js:1495)
+### `onceSonra` (figures.js:1668)
 
 `onceSonra(o)`
 
 > onceSonra(o): "önce" ve "sonra" iki panel alt alta (momentum); her panel arabaDizisi seçenekleriyle. SVG nesnesi döndürür.
->   o: {W = 340, ph = 96 (panel yüksekliği), yz = 78 (panel içi zemin y), x1 = 14, x2 = W − 14, once: [araclar], sonra: [araclar], zemin, etOnce = "Önce", etSonra = "Sonra"}
+>   o: {W = 340, ph = 96 (panel yüksekliği), yz = 78 (panel içi zemin y), x1 = 14, x2 = W − 14, once: [araclar], sonra: [araclar], zemin, etOnce = "Önce", etSonra = "Sonra", etY = 10 (etiket taban çizgisi; Ö noktaları kesilmesin diye 14 verilebilir)}
 
 ```js
 f.onceSonra({ W: 340, once: [{ x: 80, tur: "cart", w: 50, h: 26, et: "2m", v: "3v", yon: 1 }, { x: 230, tur: "cart", w: 50, h: 26, et: "m", v: "v", yon: -1 }], sonra: [{ x: 150, tur: "cart", w: 50, h: 26, et: "2m", v: "?", yon: 1 }, { x: 200, tur: "cart", w: 50, h: 26, et: "m", v: "?", yon: 1 }] })
 ```
 
 ### `onceSonra` (figures.js:1495)
+### `onceSonra` (figures.js:1668)
 
 `onceSonra(o)`
 
 > onceSonra(o): "önce" ve "sonra" iki panel alt alta (momentum); her panel arabaDizisi seçenekleriyle. SVG nesnesi döndürür.
->   o: {W = 340, ph = 96 (panel yüksekliği), yz = 78 (panel içi zemin y), x1 = 14, x2 = W − 14, once: [araclar], sonra: [araclar], zemin, etOnce = "Önce", etSonra = "Sonra"}
+>   o: {W = 340, ph = 96 (panel yüksekliği), yz = 78 (panel içi zemin y), x1 = 14, x2 = W − 14, once: [araclar], sonra: [araclar], zemin, etOnce = "Önce", etSonra = "Sonra", etY = 10 (etiket taban çizgisi; Ö noktaları kesilmesin diye 14 verilebilir)}
 
 ```js
 f.onceSonra({ W: 340, once: [{ x: 70, tur: "ball", r: 12, et: "3m", v: "4 m/s", yon: 1 }, { x: 200, tur: "ball", r: 8, et: "m", v: "v = 0", yon: 0 }], sonra: [{ x: 120, tur: "ball", r: 12, et: "3m", v: "v₁", yon: 1 }, { x: 260, tur: "ball", r: 8, et: "m", v: "v₂", yon: 1 }], etOnce: "Çarpışmadan önce", etSonra: "Çarpışmadan sonra" })
@@ -576,6 +647,7 @@ f.onceSonra({ W: 340, once: [{ x: 70, tur: "ball", r: 12, et: "3m", v: "4 m/s", 
 ## Dalga
 
 ### `ipAtmasi` (figures.js:1504)
+### `ipAtmasi` (figures.js:1677)
 
 `ipAtmasi(o)`
 
@@ -587,6 +659,7 @@ f.ipAtmasi({ x1: 20, x2: 300, y: 70, uc: "sabit", denge: true, atmalar: [{ x: 10
 ```
 
 ### `ipAtmasi` (figures.js:1504)
+### `ipAtmasi` (figures.js:1677)
 
 `ipAtmasi(o)`
 
@@ -598,6 +671,7 @@ f.ipAtmasi({ x1: 20, x2: 300, y: 70, uc: "serbest", denge: true, atmalar: [{ x: 
 ```
 
 ### `suDalgaLegeni` (figures.js:1536)
+### `suDalgaLegeni` (figures.js:1709)
 
 `suDalgaLegeni(o)`
 
@@ -611,6 +685,7 @@ f.suDalgaLegeni({ x: 20, y: 34, w: 300, h: 110, xb: 170, lam1: 30, lam2: 16, et1
 ```
 
 ### `suDalgaLegeni` (figures.js:1536)
+### `suDalgaLegeni` (figures.js:1709)
 
 `suDalgaLegeni(o)`
 
@@ -624,6 +699,7 @@ f.suDalgaLegeni({ x: 20, y: 20, w: 300, h: 130, xb: 170, lam1: 34, lam2: 20, aci
 ```
 
 ### `girisimKaynak` (figures.js:1578)
+### `girisimKaynak` (figures.js:1751)
 
 `girisimKaynak(o)`
 
@@ -635,6 +711,7 @@ f.girisimKaynak({ x: 10, y: 10, w: 320, h: 200, s1: [130, 30], s2: [210, 30], la
 ```
 
 ### `kirinimDuzenek` (figures.js:1773)
+### `kirinimDuzenek` (figures.js:1946)
 
 `kirinimDuzenek(o)`
 
@@ -650,6 +727,7 @@ f.kirinimDuzenek({ x2: 326, yc: 100, xk: 40, kaynak: "lazer", kaynakEt: "λ = 52
 ```
 
 ### `yansimaAgi` (figures.js:1830)
+### `yansimaAgi` (figures.js:2003)
 
 `yansimaAgi(o)`
 
@@ -661,6 +739,7 @@ f.yansimaAgi({ x1: 30, x2: 310, y0: 160, xc: 170, ytop: 26, dPx: 8, yuzeyEt: "CD
 ```
 
 ### `ciftKaynakSahne` (figures.js:1857)
+### `ciftKaynakSahne` (figures.js:2030)
 
 `ciftKaynakSahne(o)`
 
@@ -677,6 +756,7 @@ f.ciftKaynakSahne({ x: 10, y: 8, w: 320, h: 152, ys: 112, dPx: 200, lamPx: 30, n
 ## Enerji ve atış
 
 ### `kaykayYolu` (figures.js:1644)
+### `kaykayYolu` (figures.js:1817)
 
 `kaykayYolu(o)`
 
@@ -689,6 +769,7 @@ f.kaykayYolu({ x0: 20, x1: 320, yb: 150, h: 110, profil: "vadi", nesne: [{ x: 60
 ```
 
 ### `kaykayYolu` (figures.js:1644)
+### `kaykayYolu` (figures.js:1817)
 
 `kaykayYolu(o)`
 
@@ -701,6 +782,7 @@ f.kaykayYolu({ x0: 20, x1: 320, yb: 150, h: 100, profil: "rampa", rw: 150, nesne
 ```
 
 ### `profilY` (figures.js:1636)
+### `profilY` (figures.js:1809)
 
 `profilY(o, x)`
 
@@ -711,6 +793,7 @@ f.kaykayYolu({ x0: 20, x1: 320, yb: 150, h: 100, profil: "rampa", rw: 150, nesne
 ```
 
 ### `yayAtici` (figures.js:1662)
+### `yayAtici` (figures.js:1835)
 
 `yayAtici(o)`
 
@@ -724,30 +807,33 @@ f.yayAtici({ xW: 20, yz: 140, xb: 56, bw: 40, bh: 28, tur: "wood", ad: "m", x2: 
 ```
 
 ### `atisYorungesi` (figures.js:1684)
+### `atisYorungesi` (figures.js:1857)
 
 `atisYorungesi(o)`
 
 > atisYorungesi(o): atış yörüngesi (parabol) + zemin; istenen noktalarda hız vektörü ve bileşenleri; menzil / yükseklik ölçüleri. Ölçekli: yörünge R (menzil) ve aci'dan çizilir.
 >   o: {x0, yb (zemin y), R (menzil px), aci (° ; 0 = yatay atış), h0 (başlangıç yüksekliği px; kule/uçurum), vek: [{t (0..1 yatay konum), tur: "v" | "bilesen" (v + vx + vy), et (v etiketi), etx, ety}],
->       K = 40 (vx oku px; vy oku eğimle orantılı), nokta: [{t, et}], olcuR (menzil etiketi), olcuH (başlangıçtan tepe noktasına yükseklik etiketi), olcuH0 (kule yüksekliği etiketi), adAci (açı etiketi), masa (true: kule yerine ayaklı masa çizer; varsayılan false)}
+>       K = 40 (vx oku px; vy oku eğimle orantılı), nokta: [{t, et}], olcuR (menzil etiketi), olcuH (başlangıçtan tepe noktasına yükseklik etiketi), olcuH0 (kule yüksekliği etiketi), kule (false: kule/masa çizilmez; havada bırakılan cisim), adAci (açı etiketi), masa (true: kule yerine ayaklı masa çizer; varsayılan false)}
 
 ```js
 f.atisYorungesi({ x0: 70, yb: 160, R: 200, aci: 45, vek: [{ t: 0, tur: "bilesen", et: "v₀", etx: "v₀ₓ", ety: "v₀ᵧ" }, { t: 0.5, tur: "v", et: "v" }], olcuR: "R", olcuH: "H", adAci: "θ" })
 ```
 
 ### `atisYorungesi` (figures.js:1684)
+### `atisYorungesi` (figures.js:1857)
 
 `atisYorungesi(o)`
 
 > atisYorungesi(o): atış yörüngesi (parabol) + zemin; istenen noktalarda hız vektörü ve bileşenleri; menzil / yükseklik ölçüleri. Ölçekli: yörünge R (menzil) ve aci'dan çizilir.
 >   o: {x0, yb (zemin y), R (menzil px), aci (° ; 0 = yatay atış), h0 (başlangıç yüksekliği px; kule/uçurum), vek: [{t (0..1 yatay konum), tur: "v" | "bilesen" (v + vx + vy), et (v etiketi), etx, ety}],
->       K = 40 (vx oku px; vy oku eğimle orantılı), nokta: [{t, et}], olcuR (menzil etiketi), olcuH (başlangıçtan tepe noktasına yükseklik etiketi), olcuH0 (kule yüksekliği etiketi), adAci (açı etiketi), masa (true: kule yerine ayaklı masa çizer; varsayılan false)}
+>       K = 40 (vx oku px; vy oku eğimle orantılı), nokta: [{t, et}], olcuR (menzil etiketi), olcuH (başlangıçtan tepe noktasına yükseklik etiketi), olcuH0 (kule yüksekliği etiketi), kule (false: kule/masa çizilmez; havada bırakılan cisim), adAci (açı etiketi), masa (true: kule yerine ayaklı masa çizer; varsayılan false)}
 
 ```js
 f.atisYorungesi({ x0: 96, yb: 170, R: 200, aci: 0, h0: 100, vek: [{ t: 0.5, tur: "bilesen", et: "v", etx: "vₓ", ety: "vᵧ" }], olcuR: "x = ?", olcuH0: "h = 80 m" })
 ```
 
 ### `dusayAtis` (figures.js:1388)
+### `dusayAtis` (figures.js:1547)
 
 `dusayAtis(o)`
 
@@ -760,6 +846,7 @@ f.dusayAtis({ obj: "top", v0: "v₀ = 20 m/s", q: "h = ?", g: "g = 10 m/s²" })
 ## Hareket
 
 ### `bagil` (figures.js:1710)
+### `bagil` (figures.js:1883)
 
 `bagil(o)`
 
@@ -772,6 +859,7 @@ f.bagil({ x1: 10, x2: 350, y0: 70, araclar: [{ x: 40, serit: 0, et: "K", v: "20 
 ```
 
 ### `ikiArac` (figures.js:1334)
+### `ikiArac` (figures.js:1493)
 
 `ikiArac(o)`
 
@@ -782,6 +870,7 @@ f.ikiArac({ ayniYon: true, vK: "20 m/s", vL: "15 m/s", d: "100 m" })
 ```
 
 ### `sayiDogrusuSahne` (figures.js:1361)
+### `sayiDogrusuSahne` (figures.js:1520)
 
 `sayiDogrusuSahne(o)`
 
@@ -795,6 +884,7 @@ f.sayiDogrusuSahne({ kind: "cart", zem: "beton", ow: 30, oh: 20, pts: [{ x: -10,
 ## Basınç
 
 ### `kapSekilleri` (figures.js:1726)
+### `kapSekilleri` (figures.js:1899)
 
 `kapSekilleri(o)`
 
@@ -807,6 +897,7 @@ f.kapSekilleri({ x: 30, yb: 150, h: 110, kaplar: [{ sekil: "silindir", et: "K" }
 ```
 
 ### `silindirSahne` (figures.js:1382)
+### `silindirSahne` (figures.js:1541)
 
 `silindirSahne(W, max, cyls, w = 60)`
 
@@ -818,6 +909,7 @@ f.silindirSahne(320, 100, [{ x: 50, kat: [{ v: 40, cls: "liq", et: "su" }], okum
 ```
 
 ### `vantuz` (figures.js:1228)
+### `vantuz` (figures.js:1387)
 
 `vantuz(x, y, w, o = {})`
 
@@ -830,6 +922,7 @@ f.vantuz(30, 60, 50, { kuvvet: { et: "F", L: 40 } })
 ```
 
 ### `kapakliKap` (figures.js:1245)
+### `kapakliKap` (figures.js:1404)
 
 `kapakliKap(x, y, w, h, o = {})`
 
@@ -841,6 +934,7 @@ f.kapakliKap(40, 40, 110, 80, { kapak: "ust", dis: { et: "P_d", L: 26 }, ic: { e
 ```
 
 ### `pistonKap` (figures.js:1280)
+### `pistonKap` (figures.js:1439)
 
 `pistonKap(x, y, w, h, o = {})`
 
@@ -852,9 +946,108 @@ f.kapakliKap(40, 40, 110, 80, { kapak: "ust", dis: { et: "P_d", L: 26 }, ic: { e
 f.pistonKap(70, 40, 80, 110, { yon: "dik", yuk: { et: "m" }, et: "gaz" })
 ```
 
+### `ucAyak` (figures.js:2097)
+
+`ucAyak(cx, yb, o = {})`
+
+> ucAyak(cx, yb, o): yandan üç ayaklı sehpa (tripod); ayak uçları yb'de (sol, orta, sağ), tepe tablası (cx, yb − H).
+>   o: {H = 90, yayil = 40 (dış ayak ucunun cx'e uzaklığı px), kamera (true: tablada fotoğraf makinesi)}. Ayak uçlarında 8 px pabuç (temas yüzeyi).
+
+```js
+f.ground(10, 190, 130) + f.ucAyak(100, 130, { H: 90, yayil: 42, kamera: true })
+```
+
+### `kase` (figures.js:2108)
+
+`kase(cx, yb, o = {})`
+
+> kase(cx, yb, o): masadaki kâğıda dayanan kaşe (mühür): kauçuk yüz (genişlik w, kâğıda değen yüzey) + gövde + sap + topuz; kâğıt üst yüzü yb.
+>   o: {w = 50, kagit = true (altta kâğıt şeridi)}
+
+```js
+f.kase(100, 90, { w: 50 })
+```
+
+### `tipaSahne` (figures.js:2119)
+
+`tipaSahne(o)`
+
+> tipaSahne(o): sıvının tıpaya/vanaya uyguladığı kuvvet sahneleri (etiketler çağıranda). o.tur:
+>   "kap"  : üstü açık kap, sol üst (x, y), w × h, sıvı yüksekliği lh px (cls = "liq"); o.kuvet: köşeleri yuvarlak küvet + iki ayak.
+>   "tekne": su yüzeyi y, su bölgesi x..x+w, derinliği h; ortası cx'te gövde kesiti (genişlik gw = 120), gövde altı su yüzeyinin dalma px altında, güverte 22 px üstünde.
+>   "kule" : su deposu (sol üst x, y; w × h; sıvı lh) iki ayak üstünde; tabandan inen boru zeminde (yb) sağa döner, xv'de vana (çember + kol).
+>   o.tipalar (kap, tekne): [{yer: "taban" | "sag", u (taban: kabın solundan px; sag: tabandan yukarı px), b = 12 (tıpa boyu px)}]: duvara oturan takoz.
+
+```js
+f.tipaSahne({ tur: "kap", kuvet: true, x: 30, y: 30, w: 170, h: 80, lh: 60, tipalar: [{ yer: "taban", u: 140 }, { yer: "sag", u: 20 }] })
+```
+
+### `tipaSahne` (figures.js:2119)
+
+`tipaSahne(o)`
+
+> tipaSahne(o): sıvının tıpaya/vanaya uyguladığı kuvvet sahneleri (etiketler çağıranda). o.tur:
+>   "kap"  : üstü açık kap, sol üst (x, y), w × h, sıvı yüksekliği lh px (cls = "liq"); o.kuvet: köşeleri yuvarlak küvet + iki ayak.
+>   "tekne": su yüzeyi y, su bölgesi x..x+w, derinliği h; ortası cx'te gövde kesiti (genişlik gw = 120), gövde altı su yüzeyinin dalma px altında, güverte 22 px üstünde.
+>   "kule" : su deposu (sol üst x, y; w × h; sıvı lh) iki ayak üstünde; tabandan inen boru zeminde (yb) sağa döner, xv'de vana (çember + kol).
+>   o.tipalar (kap, tekne): [{yer: "taban" | "sag", u (taban: kabın solundan px; sag: tabandan yukarı px), b = 12 (tıpa boyu px)}]: duvara oturan takoz.
+
+```js
+f.tipaSahne({ tur: "kule", x: 30, y: 20, w: 80, h: 60, lh: 45, yb: 150, xv: 230 })
+```
+
+### `cokluGrafik` (figures.js:2154)
+
+`cokluGrafik(o)`
+
+> cokluGrafik(o): graph(o) ile aynı eksenler + ek seriler. o.seriler: [{pts}] (veri koordinatında);
+>   etiketler: o.etler: [{et, x, y (veri koordinatı), dx = 6, dy = 0, a = "start"}]; o.noktalar: [[x, y]] veri noktası işaretleri.
+
+```js
+f.cokluGrafik({ x: 50, y: 24, w: 200, h: 130, xmax: 4, ymax: 8, xticks: [1, 2], yticks: [4, 8], pts: [[0, 0], [4, 8]], seriler: [{ pts: [[0, 0], [4, 4]] }], etler: [{ et: "K", x: 4, y: 8 }, { et: "L", x: 4, y: 4 }], xLabel: "F (N)", yLabel: "P (kPa)" })
+```
+
+### `yapi` (figures.js:1280)
+
+`yapi(x, yb, kind, o = {})`
+
+> yapi(x, yb, kind, o): yükseklik sahneleri; yb zemin çizgisi y.
+>   "bina": sol alt köşe x, o.w genişlik, o.h yükseklik, pencere ızgarası (o.kat kat sayısı = 8).
+>   "kuyu": maden kuyusu, ağız ortası x, o.w = 40 genişlik, o.h derinlik (zeminin altına), o.kabin: kabin derinliği (px, ağızdan).
+>   "teleferik": alt istasyon x, üst istasyon (o.x2, o.y2); halat + o.t (0–1) konumunda kabin.
+
+```js
+f.ground(10, 370, 120) + f.yapi(20, 120, "bina", { w: 50, h: 100 }) + f.yapi(120, 120, "kuyu", { h: 44, kabin: 18 }) + f.yapi(200, 120, "teleferik", { x2: 350, y2: 20, t: 0.5 })
+```
+
+### `barometre` (figures.js:1302)
+
+`barometre(x, yb, hpx, o = {})`
+
+> barometre(x, yb, hpx, o): cıvalı barometre; x tüp ekseni, yb kap tabanı, hpx kap yüzeyinden cıva sütunu (px).
+>   o.L tüp boyu (px, = hpx + 30), o.et sütun yanına ölçü yazısı (dimV), o.cls sıvı sınıfı ("liq3").
+
+```js
+f.barometre(50, 160, 110, { et: "h₁" }) + f.barometre(140, 160, 96, { L: 140, et: "h₂" })
+```
+
+### `suYolu` (figures.js:1312)
+
+`suYolu(x, yb, kind, o = {})`
+
+> suYolu(x, yb, kind, o): basınçlı sıvının yükselmesi sahneleri; yb zemin (ya da çıkış) çizgisi y, o.h düşey uzunluk (px).
+>   "fiskiye": x ağız ekseni; ağız + yer altı borusu + o.h boyunda kesikli fışkırma (tepe noktasında küçük damlalar).
+>   "boru": x boru ekseni; zemine dik açık boru (o.L = o.h + 30 boy) içinde o.h yüksekliğinde sıvı (o.cls = "liq").
+>   "baraj": x baraj duvarının alt sol köşesi; sağında yüzeyi yb − o.h olan göl (o.w = 120), duvar dibinden sola türbine giden boru.
+
+```js
+f.suYolu(80, 120, "fiskiye", { h: 90 }) + f.suYolu(150, 120, "boru", { h: 70 }) + f.suYolu(260, 130, "baraj", { h: 90, w: 90 })
+```
+
 ## BHH
 
 ### `yayCiz` (figures.js:587)
+### `yayCiz` (figures.js:586)
 
 `yayCiz(x1, y1, x2, y2, n = 9, a = 7)`
 
@@ -866,6 +1059,7 @@ f.yayCiz(10, 25, 210, 25)
 ```
 
 ### `yatayYay` (figures.js:623)
+### `yatayYay` (figures.js:622)
 
 `yatayYay(o)`
 
@@ -878,6 +1072,7 @@ f.yatayYay({ xW: 24, yZ: 84, xc: 200, bw: 46, bh: 28, tur: "cart", ad: "m", zemi
 ```
 
 ### `duseyYay` (figures.js:641)
+### `duseyYay` (figures.js:640)
 
 `duseyYay(o)`
 
@@ -890,6 +1085,7 @@ f.duseyYay({ cx: 160, yT: 10, yc: 72, bw: 34, bh: 30, tur: "weight", ad: "m", yO
 ```
 
 ### `salincak` (figures.js:672)
+### `salincak` (figures.js:671)
 
 `salincak(o)`
 
@@ -901,6 +1097,7 @@ f.salincak({ cx: 150, yT: 12, L: 90, w: 40, aci: 15, ad: "m" })
 ```
 
 ### `sarkac` (figures.js:656)
+### `sarkac` (figures.js:655)
 
 `sarkac(o)`
 
@@ -912,6 +1109,7 @@ f.sarkac({ px: 150, py: 15, L: 110, aci: 10, r: 9, ad: "m", adL: "L", adAci: "θ
 ```
 
 ### `salinimGrafik` (figures.js:683)
+### `salinimGrafik` (figures.js:682)
 
 `salinimGrafik(o)`
 
@@ -925,6 +1123,7 @@ f.salinimGrafik({ x: 56, y: 26, w: 230, h: 150, tur: "x", n: 1.3, yT: [[1, "A"],
 ## Kütle çekim
 
 ### `gezegen` (figures.js:535)
+### `gezegen` (figures.js:534)
 
 `gezegen(cx, cy, R, ad, o = {})`
 
@@ -936,6 +1135,7 @@ f.gezegen(80, 60, 40, "M")
 ```
 
 ### `uydu` (figures.js:543)
+### `uydu` (figures.js:542)
 
 `uydu(x, y, ad, o = {})`
 
@@ -946,6 +1146,7 @@ f.uydu(50, 42, "m")
 ```
 
 ### `yorunge` (figures.js:550)
+### `yorunge` (figures.js:549)
 
 `yorunge(cx, cy, a, b)`
 
@@ -956,6 +1157,7 @@ f.yorunge(120, 70, 100, 55) + f.gezegen(120, 70, 18, "", { yildiz: true })
 ```
 
 ### `yorungeOdak` (figures.js:555)
+### `yorungeOdak` (figures.js:554)
 
 `yorungeOdak(fx, fy, a, e)`
 
@@ -966,6 +1168,7 @@ f.yorunge(120, 70, 100, 55) + f.gezegen(120, 70, 18, "", { yildiz: true })
 ```
 
 ### `uzaklik` (figures.js:560)
+### `uzaklik` (figures.js:559)
 
 `uzaklik(x1, y1, x2, y2, ad, off = 0)`
 
@@ -976,6 +1179,7 @@ f.gezegen(40, 40, 20, "") + f.gezegen(200, 40, 12, "") + f.uzaklik(40, 40, 200, 
 ```
 
 ### `yuzeyYukseklik` (figures.js:569)
+### `yuzeyYukseklik` (figures.js:568)
 
 `yuzeyYukseklik(cx, cy, R, h, aci, ad)`
 
@@ -987,6 +1191,7 @@ f.gezegen(100, 100, 45, "") + f.yuzeyYukseklik(100, 100, 45, 40, 50, "h").svg
 ```
 
 ### `kuvvetCifti` (figures.js:578)
+### `kuvvetCifti` (figures.js:577)
 
 `kuvvetCifti(x1, y1, x2, y2, uz, ad1 = "F", ad2 = "−F")`
 
@@ -1010,6 +1215,7 @@ f.uTube({ yLA: 150, yRA: 120, A: "liq3-stroke", yLB: 90, B: "liq-stroke" })
 ```
 
 ### `hidrolikSekli` (figures.js:513)
+### `hidrolikSekli` (figures.js:512)
 
 `hidrolikSekli(o)`
 
@@ -1020,6 +1226,7 @@ f.hidrolikSekli({ mod: "pres", a1: "10 cm²", a2: "50 cm²", f1: "F₁ = 20 N" }
 ```
 
 ### `mercekSekli` (figures.js:405)
+### `mercekSekli` (figures.js:404)
 
 `mercekSekli(o)`
 
@@ -1031,6 +1238,7 @@ f.mercekSekli({ f: 10, u: 25, nesne: "mum", perde: true })
 ```
 
 ### `kureselAynaSekli` (figures.js:448)
+### `kureselAynaSekli` (figures.js:447)
 
 `kureselAynaSekli(o)`
 
@@ -1043,6 +1251,7 @@ f.kureselAynaSekli({ f: 10, u: 25, uV: "25", fEt: "f = 10 cm", ho: 16 })
 ## Isı
 
 ### `ikiGrafik` (figures.js:1323)
+### `ikiGrafik` (figures.js:1482)
 
 `ikiGrafik(o, ptsK, ptsL)`
 
@@ -1054,6 +1263,7 @@ f.ikiGrafik({ x: 50, y: 20, w: 170, h: 130, xmax: 10, ymax: 60, xticks: [5, 10],
 ```
 
 ### `termometre` (figures.js:701)
+### `termometre` (figures.js:700)
 
 `termometre(x, y, h, lvl, s)`
 
@@ -1065,6 +1275,7 @@ f.termometre(30, 10, 100, 0.6, "T")
 ```
 
 ### `buzKup` (figures.js:708)
+### `buzKup` (figures.js:707)
 
 `buzKup(x, y, a = 14)`
 
@@ -1075,6 +1286,7 @@ f.buzKup(20, 20)
 ```
 
 ### `buhar` (figures.js:713)
+### `buhar` (figures.js:712)
 
 `buhar(x, y, n = 3, h = 24)`
 
@@ -1085,6 +1297,7 @@ f.buhar(30, 45)
 ```
 
 ### `alev` (figures.js:719)
+### `alev` (figures.js:718)
 
 `alev(x, y, n = 3)`
 
@@ -1095,6 +1308,7 @@ f.alev(30, 35)
 ```
 
 ### `isitici` (figures.js:725)
+### `isitici` (figures.js:724)
 
 `isitici(x, y, w, kind = "ocak", s)`
 
@@ -1105,6 +1319,7 @@ f.alev(30, 35)
 ```
 
 ### `kalorimetre` (figures.js:734)
+### `kalorimetre` (figures.js:733)
 
 `kalorimetre(x, y, w, h, o = {})`
 
@@ -1115,6 +1330,7 @@ f.kalorimetre(20, 20, 100, 100, { sivi: 0.6, buz: 2, termo: true, kapak: true, e
 ```
 
 ### `cubuk` (figures.js:745)
+### `cubuk` (figures.js:744)
 
 `cubuk(x, y, L, kal, o = {})`
 
@@ -1125,6 +1341,7 @@ f.cubuk(20, 25, 180, 6, { ek: 14, etiket: "L" })
 ```
 
 ### `bimetal` (figures.js:753)
+### `bimetal` (figures.js:752)
 
 `bimetal(x, y, L, kal, bk = 0)`
 
@@ -1135,6 +1352,7 @@ f.bimetal(20, 35, 180, 6, 12)
 ```
 
 ### `isiKap` (figures.js:774)
+### `isiKap` (figures.js:773)
 
 `isiKap(x, y, w, h, kind, o = {})`
 
@@ -1145,6 +1363,7 @@ f.bimetal(20, 35, 180, 6, 12)
 ```
 
 ### `isiEgri` (figures.js:760)
+### `isiEgri` (figures.js:759)
 
 `isiEgri(o)`
 
@@ -1156,6 +1375,7 @@ f.isiEgri({ x: 50, y: 20, w: 220, h: 140, xmax: 10, ymin: -20, ymax: 110, xticks
 ```
 
 ### `isiSahne` (figures.js:795)
+### `isiSahne` (figures.js:794)
 
 `isiSahne(o)`
 
@@ -1166,6 +1386,7 @@ f.isiSahne({ kap: "beher", kapO: { sivi: 0.6, etiket: "200 g" }, kaynak: "ocak",
 ```
 
 ### `isiIkili` (figures.js:805)
+### `isiIkili` (figures.js:804)
 
 `isiIkili(o)`
 
@@ -1178,6 +1399,7 @@ f.isiIkili({ kap: "beher", kaynak: "ocak", etK: "K", etL: "L", xmax: 10, ymax: 1
 ## Madde
 
 ### `prizma` (figures.js:1177)
+### `prizma` (figures.js:1192)
 
 `prizma(x, yTaban, w, h, o = {})`
 
@@ -1190,6 +1412,7 @@ f.prizma(20, 90, 50, 50, { et: "K" }) + f.prizma(100, 90, 60, 30, { et: "L", bos
 ```
 
 ### `olcuSilindiri` (figures.js:1189)
+### `olcuSilindiri` (figures.js:1204)
 
 `olcuSilindiri(x, yTaban, w, h, o = {})`
 
@@ -1202,6 +1425,7 @@ f.olcuSilindiri(60, 200, 56, 170, { max: 100, kat: [{ v: 40, cls: "liq", et: "su
 ```
 
 ### `terazi` (figures.js:1219)
+### `terazi` (figures.js:1234)
 
 `terazi(x, yTaban, w, et)`
 
@@ -1214,6 +1438,18 @@ f.vessel(60, 10, 70, 40, 25) + f.terazi(60, 50, 70, "250 g")
 ## Kaldırma
 
 ### `kapSivi` (figures.js:818)
+### `esitKolluTerazi` (figures.js:1240)
+
+`esitKolluTerazi(cx, y, w, o = {})`
+
+> esitKolluTerazi(cx, y, w, o): eşit kollu terazi, kefeler kirişin uçlarında üstte; y kiriş (dayanak) yüksekliği, w kiriş uzunluğu.
+> Kefe üst yüzleri y − 14 (o.egim px: sol kefe aşağı, sağ yukarı); kefe genişliği o.kw = 80; ayak tabanı y + 70. Cisimler kefe yüzüne çağıranda konur.
+
+```js
+f.esitKolluTerazi(150, 80, 200, { egim: 8 }) + f.rect(25, 24, 50, 50, "obj", 2) + f.rect(240, 44, 20, 14, "obj", 1)
+```
+
+### `kapSivi` (figures.js:817)
 
 `kapSivi(x, y, w, h, lh, o = {})`
 
@@ -1226,6 +1462,7 @@ f.kapSivi(10, 20, 100, 120, 80, { kind: "beher" }) + f.kapSivi(120, 20, 100, 120
 ```
 
 ### `cisimSekli` (figures.js:844)
+### `cisimSekli` (figures.js:843)
 
 `cisimSekli(cx, cy, w, h, kind, o = {})`
 
@@ -1236,6 +1473,7 @@ f.kapSivi(10, 20, 100, 120, 80, { kind: "beher" }) + f.kapSivi(120, 20, 100, 120
 ```
 
 ### `dinamometre` (figures.js:859)
+### `dinamometre` (figures.js:858)
 
 `dinamometre(x, y, oku, o = {})`
 
@@ -1246,6 +1484,7 @@ f.dinamometre(50, 10, "12 N")
 ```
 
 ### `kuvvetOku` (figures.js:867)
+### `kuvvetOku` (figures.js:866)
 
 `kuvvetOku(x, y1, y2, et, o = {})`
 
@@ -1256,6 +1495,7 @@ f.kuvvetOku(50, 80, 15, "F_k")
 ```
 
 ### `tasmaKabi` (figures.js:872)
+### `tasmaKabi` (figures.js:871)
 
 `tasmaKabi(x, y, w, h, o = {})`
 
@@ -1266,6 +1506,7 @@ f.tasmaKabi(30, 40, 90, 90, { damla: true }) + f.kapSivi(140, 90, 40, 50, 10, { 
 ```
 
 ### `balonSekli` (figures.js:881)
+### `balonSekli` (figures.js:880)
 
 `balonSekli(cx, cy, rx, ry, o = {})`
 
@@ -1276,6 +1517,7 @@ f.balonSekli(60, 50, 32, 40, { ip: 40, sepet: true, et: "He" })
 ```
 
 ### `gemiSekli` (figures.js:890)
+### `gemiSekli` (figures.js:889)
 
 `gemiSekli(x, y, w, h, o = {})`
 
@@ -1285,25 +1527,23 @@ f.balonSekli(60, 50, 32, 40, { ip: 40, sepet: true, et: "He" })
 f.gemiSekli(20, 30, 160, 30, { kabin: true, yuk: 3 }) + f.su(5, 195, 50)
 ```
 
-## Elektrostatik
+### `balik` (figures.js:898)
 
 ### `yuk` (figures.js:902)
+`balik(cx, cy, w, o = {})`
 
-`yuk(x, y, q, o = {})`
-
-> yuk(x, y, işaret, o): noktasal yük — daire + ortada işaret ("+"/"−"; sayı verilirse > 0 → "+", aksi "−").
->   o: {r = 12, cls (daire sınıfı, "obj"), yaziCls (ör. "b"), size, et (altta etiket), etDy = 24}
+> balik(cx,cy,w,o): yandan balık (merkez cx,cy; gövde boyu w, yüksekliği w*0.45) + kuyruk + göz; o.yon = 1 baş sağda (−1 solda), o.et: altta yazı.
 
 ```js
-f.yuk(40, 30, 1, { yaziCls: "b", et: "+q" }) + f.yuk(110, 30, -1, { et: "−2q" }) + f.yuk(170, 30, "+", { r: 8, size: 11 })
+f.balik(60, 35, 70) + f.balik(150, 40, 50, { yon: -1, et: "balık" })
 ```
 
 ### `yukluKure` (figures.js:907)
+### `yumurta` (figures.js:905)
 
-`yukluKure(cx, cy, R, q, o = {})`
+`yumurta(cx, cy, w, o = {})`
 
-> yukluKure(cx, cy, R, işaret, o): yalıtkan ayaklı/ayaksız iletken küre; yüzeye yakın n işaret.
->   işaret: "+", "−", sayı ya da "" (nötr). o: {n = 8, kutup (1: + sağda/− solda, −1 tersi; etki ile kutuplanma), et (üstte ad), ayak (yalıtkan ayak boyu px)}
+> yumurta(cx,cy,w,o): dik duran yumurta (genişlik w, yükseklik 1,3w; alt yarı daha geniş). o.cls: dolgu sınıfı.
 
 ```js
 f.yukluKure(60, 60, 34, "+", { et: "K", ayak: 30 }) + f.yukluKure(160, 60, 34, "", { et: "L (nötr)", ayak: 30 }) + f.yukluKure(260, 60, 34, 0, { kutup: 1, et: "M (etki)", ayak: 30 })
@@ -1328,11 +1568,26 @@ f.yukluCubuk(20, 25, 200, "−", { sap: 50, et: "ebonit (−)" }) + f.yukluCubuk
 
 ```js
 f.elektroskop(70, 30, { et: "nötr" }) + f.elektroskop(220, 30, { yuk: "+", aci: 30, et: "yüklü" }) + f.elektroskop(110, 30, { topuz: "−", yaprak: "+", aci: 20, et: "etki" })
+f.yumurta(35, 40, 36) + f.yumurta(85, 40, 26)
 ```
 
 ## Manyetizma
 
 ### `miknatis` (figures.js:963)
+### `yayliCubuk` (figures.js:1335)
+
+`yayliCubuk(o)`
+
+> yayliCubuk(o): tavana yaylarla asılı yatay iletken çubuk (ya da alt kenarı çubuk olan dikdörtgen çerçeve), sayfaya dik düzgün alan bölgesi içinde.
+>   o: {cx, yT tavan y, yc çubuk y, w çubuk boyu px, tek (tek yay ortada; yoksa iki yay çubuk uçlarından o.ic px içeride),
+>       cerceve (çerçeve yüksekliği px; yay çerçevenin üst kenarına bağlanır), alan [x1, x2, y1, y2] alan bölgesi, isaret "×" | "•",
+>       akim 1 (sağa) | −1 (sola) | 0 (ok çubuğun 14 px üstünde; alan simgeleri çubuk/ok şeridinde çizilmez), adI akım etiketi (okun başlangıç ucunda), adB alan etiketi (bölgenin sağ altında), adL bölge genişliği ölçüsü (altta), adK yay etiketi (sol yayın solunda)}
+
+```js
+f.yayliCubuk({ cx: 110, yT: 20, yc: 110, w: 150, akim: 1, adI: "I", adB: "B", adL: "L", adK: "k" }) + f.yayliCubuk({ cx: 300, yT: 20, yc: 120, w: 90, tek: true, cerceve: 60, alan: [240, 360, 100, 160], akim: -1, adB: "B" })
+```
+
+### `miknatis` (figures.js:975)
 
 `miknatis(x, y, w, h, o = {})`
 
@@ -1344,6 +1599,7 @@ f.miknatis(10, 25, 130, 30, { et: "K" }) + f.miknatis(170, 25, 130, 30, { yon: -
 ```
 
 ### `dikTel` (figures.js:971)
+### `dikTel` (figures.js:983)
 
 `dikTel(x, y, out, o = {})`
 
@@ -1354,6 +1610,7 @@ f.dikTel(35, 25, true) + f.dikTel(85, 25, false)
 ```
 
 ### `akimTeli` (figures.js:976)
+### `akimTeli` (figures.js:988)
 
 `akimTeli(x1, y1, x2, y2, o = {})`
 
@@ -1364,6 +1621,7 @@ f.akimTeli(20, 40, 220, 40, { et: "I = 2 A" })
 ```
 
 ### `bobin` (figures.js:985)
+### `bobin` (figures.js:997)
 
 `bobin(x, y, w, h, n, o = {})`
 
@@ -1375,6 +1633,7 @@ f.bobin(40, 20, 160, 50, 7, { akim: 1, cekirdek: true })
 ```
 
 ### `pusula` (figures.js:1002)
+### `pusula` (figures.js:1014)
 
 `pusula(x, y, rad = 9, o = {})`
 
@@ -1386,6 +1645,7 @@ f.pusula(30, 30) + f.pusula(90, 30, 18, { aci: 90 }) + f.pusula(160, 30, 18, { a
 ```
 
 ### `alanDik` (figures.js:1011)
+### `alanDik` (figures.js:1023)
 
 `alanDik(x1, x2, y1, y2, adim, s = "×")`
 
@@ -1395,9 +1655,71 @@ f.pusula(30, 30) + f.pusula(90, 30, 18, { aci: 90 }) + f.pusula(160, 30, 18, { a
 f.rect(10, 10, 200, 90, "ghost") + f.alanDik(30, 210, 25, 100, 30) + f.text(110, 112, "B (içeri)", { cls: "mut" })
 ```
 
+## Elektrik
+
+### `sigortaliHat` (figures.js:1355)
+
+`sigortaliHat(o)`
+
+> sigortaliHat(o): sigortalı bir hatta paralel kollar (ev/araç tesisatı şeması). Solda kaynak uçları, üst hatta sigorta (ve istenirse ampermetre),
+>   önce o.on cihazları, sonra o.adet özdeş kol ve o.devam ise "· · ·" (kol sayısı soruluyorsa cevabı göstermez).
+>   o: {x sol uç, y1 üst hat, y2 alt hat, kaynak (sol etiket, ör. "220 V"), sigorta (sigortanın üst etiketi), ampermetre (ana hatta ölçer etiketi),
+>       on [{et}] hatta zaten takılı cihaz kutuları (etiket alt hattın altında), tur "R" | "lamba" | "stant" (direnç ∥ lamba), et (ilk özdeş kolun etiketi),
+>       adet = 3, devam = true, dx kol aralığı}
+
+```js
+f.sigortaliHat({ x: 60, y1: 30, y2: 120, kaynak: "220 V", sigorta: "16 A", et: "R" }) + f.sigortaliHat({ x: 60, y1: 170, y2: 270, kaynak: "12 V", sigorta: "10 A", ampermetre: "A", on: [{ et: "I₀" }], tur: "stant", et: "stant", adet: 2 })
+```
+
+## Elektrostatik
+
+### `yuk` (figures.js:914)
+
+`yuk(x, y, q, o = {})`
+
+> yuk(x, y, işaret, o): noktasal yük — daire + ortada işaret ("+"/"−"; sayı verilirse > 0 → "+", aksi "−").
+>   o: {r = 12, cls (daire sınıfı, "obj"), yaziCls (ör. "b"), size, et (altta etiket), etDy = 24}
+
+```js
+f.yuk(40, 30, 1, { yaziCls: "b", et: "+q" }) + f.yuk(110, 30, -1, { et: "−2q" }) + f.yuk(170, 30, "+", { r: 8, size: 11 })
+```
+
+### `yukluKure` (figures.js:919)
+
+`yukluKure(cx, cy, R, q, o = {})`
+
+> yukluKure(cx, cy, R, işaret, o): yalıtkan ayaklı/ayaksız iletken küre; yüzeye yakın n işaret.
+>   işaret: "+", "−", sayı ya da "" (nötr). o: {n = 8, kutup (1: + sağda/− solda, −1 tersi; etki ile kutuplanma), et (üstte ad), ayak (yalıtkan ayak boyu px)}
+
+```js
+f.yukluKure(60, 60, 34, "+", { et: "K", ayak: 30 }) + f.yukluKure(160, 60, 34, "", { et: "L (nötr)", ayak: 30 }) + f.yukluKure(260, 60, 34, 0, { kutup: 1, et: "M (etki)", ayak: 30 })
+```
+
+### `yukluCubuk` (figures.js:931)
+
+`yukluCubuk(x, y, L, q, o = {})`
+
+> yukluCubuk(x, y, L, işaret, o): yatay çubuk (sol uç x, eksen y); işaretler çubuk boyunca. o: {h = 12, n (≈ L/22), sap (soldaki tutma yeri px, işaretsiz), et (altta)}
+
+```js
+f.yukluCubuk(20, 25, 200, "−", { sap: 50, et: "ebonit (−)" }) + f.yukluCubuk(20, 65, 200, "+", { sap: 50 })
+```
+
+### `elektroskop` (figures.js:940)
+
+`elektroskop(x, y, o = {})`
+
+> elektroskop(x, y, o): topuz merkezi (x, y); gövde altta (yaklaşık 130 px boy, 84 px en).
+>   o: {yuk ("+"/"−"/"" topuz ve yapraklardaki işaret), topuz + yaprak (etki ile kutuplanma: ayrı işaretler), aci (yaprak açılma yarı açısı °, varsayılan 0 = kapalı), et (üstte ad)}
+
+```js
+f.elektroskop(70, 30, { et: "nötr" }) + f.elektroskop(220, 30, { yuk: "+", aci: 30, et: "yüklü" }) + f.elektroskop(110, 30, { topuz: "−", yaprak: "+", aci: 20, et: "etki" })
+```
+
 ## Vektör
 
 ### `vektorOk` (figures.js:1019)
+### `vektorOk` (figures.js:1031)
 
 `vektorOk(x1, y1, x2, y2, ad, o = {})`
 
@@ -1409,6 +1731,7 @@ f.grid(10, 10, 9, 4, 20) + f.vektorOk(30, 90, 130, 30, "K") + f.vektorOk(130, 30
 ```
 
 ### `vektorIzgara` (figures.js:1027)
+### `vektorIzgara` (figures.js:1039)
 
 `vektorIzgara(o)`
 
@@ -1423,6 +1746,7 @@ f.vektorIzgara({ x: 10, y: 10, cols: 16, rows: 6, c: 20, vektorler: [["K", 1, 5,
 ## Atom ve modern
 
 ### `enerjiDuzeyleri` (figures.js:1074)
+### `enerjiDuzeyleri` (figures.js:1086)
 
 `enerjiDuzeyleri(o)`
 
@@ -1436,6 +1760,7 @@ f.enerjiDuzeyleri({ x: 80, y: 15, w: 140, h: 165, duzeyler: [[-13.6, "n = 1"], [
 ```
 
 ### `fotoelektrik` (figures.js:1093)
+### `fotoelektrik` (figures.js:1105)
 
 `fotoelektrik(o)`
 
@@ -1448,6 +1773,7 @@ f.fotoelektrik({ x: 70, y: 30, devre: true, etAlt: true, et: { katot: "K", anot:
 ```
 
 ### `atomModeli` (figures.js:1124)
+### `atomModeli` (figures.js:1136)
 
 `atomModeli(cx, cy, o = {})`
 
