@@ -1242,4 +1242,6 @@ QB.curriculum({
   "fiz10-elektrostatik-farkli-yaricap-kolay": 0,  // elektriklenme Maarif programında yok (TYT); FİZ.11.2.1 öncesi
   // --- questions/fizik-vektor-aile100.js (iskelet) ---
   "fiz9-vektor-dik-denge-kolay": 9,  // FİZ.9.2.4 uç uca ekleme / bileşke; denge: bileşke sıfır
+  // --- questions/fizik-enerji-aile100.js (iskelet) ---
+  "fiz9-enerji-donusum-yukseklik-kolay": 10,  // FİZ.10.2.3 enerji biçimleri ve dönüşümü (E = m·g·h)
 });

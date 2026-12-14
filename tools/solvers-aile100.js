@@ -36,4 +36,16 @@ S["fiz9-vektor-dik-denge-kolay"] = (s) => {
   return dengeleyen([[s.u * a, 0], [0, s.u * b]]); // doğu (+x) ve kuzey (+y)
 };
 
+// ---- 9 enerji: enerji korunumu, SI birimlerinde (J, kg, m), g = 10 m/s² ----
+const g10 = 10;
+S["fiz9-enerji-donusum-yukseklik-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: case 5: return (s.E * 1e3) / (s.m * g10); // kJ → J
+    case 2: return (s.E * 1e3) / (g10 * s.h);
+    case 3: return (s.E / ((s.m * 1e-3) * g10)) * 100; // m → cm
+    case 4: return (s.m * 1e3) * g10 * s.h / 1e6;      // J → MJ
+  }
+  return NaN;
+};
+
 module.exports = S;
