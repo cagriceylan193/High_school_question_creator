@@ -179,4 +179,22 @@ S["yazili-elektrostatik-yuzey-yuk-yogunlugu-karsilastirma"] = {
   },
 };
 
+// İçten dokunma: tüm yük kovaya; dıştan dokunma / telle bağlama: Q·r / Σr; özdeş küreler: yarı yarıya.
+const KOVA = (s) => {
+  const pay = (Q, r, R) => (Q * r) / (r + R);
+  switch (s.kurgu) {
+    case 1: { const K = s.qL; return [K, pay(K, s.rM, s.RK)]; }
+    case 2: { const K = s.q0 + s.qL; return [K, pay(K, s.rL, s.RK)]; }
+    case 3: { const K = s.a; return [K, K + s.b]; }
+    case 4: { const L = pay(s.q0, s.rL, s.RK); return [L, s.m0 + L]; }
+    default: { const K = pay(s.qL, s.RK, s.RM), M = s.qL - K; return [K, M / 2]; }
+  }
+};
+S["yazili-elektrostatik-ici-bos-kure-iki-islem"] = {
+  parts: {
+    0: (s) => KOVA(s)[0],
+    1: (s) => KOVA(s)[1],
+  },
+};
+
 module.exports = S;

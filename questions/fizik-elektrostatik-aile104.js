@@ -8,6 +8,7 @@
   const U = (b) => L3(b, b, b);
   const chain = (a) => a.reduceRight((acc, s, i) => (i === a.length - 1 ? s : `{if:kurgu == ${i + 1}|${s}|${acc}}`));
   const K5 = (tr, en, de) => L3(chain(tr), chain(en), chain(de));
+  const isInt = (x) => `abs((${x}) - round(${x})) < 0.000001`;
 
   // ======================= elektroskop-dokunma =======================
   {
@@ -226,6 +227,131 @@
           text: X((w) => w("Elektrostatik boya tabancasından çıkan küresel bir boya damlası (K) yarıçapı {rK} μm, yükü −{qK} fC; lazer yazıcıdaki küresel bir toner tanesi (L) ise yarıçapı {rL} μm, yükü −{qL} fC olarak ölçülüyor.",
             "A spherical paint drop leaving an electrostatic spray gun (K) has radius {rK} μm and charge −{qK} fC; a spherical toner particle in a laser printer (L) has radius {rL} μm and charge −{qL} fC.",
             "Ein kugelförmiger Farbtropfen aus einer elektrostatischen Lackierpistole (K) hat den Radius {rK} μm und die Ladung −{qK} fC; ein kugelförmiges Tonerteilchen im Laserdrucker (L) hat den Radius {rL} μm und die Ladung −{qL} fC.")),
+        },
+      ],
+    });
+  }
+
+  // ======================= ici-bos-kure-iki-islem =======================
+  // 1. adım: içten dokunan cisim tüm yükünü içi boş küreye verir (yük dış yüzeye geçer).
+  // 2. adım: dıştan dokunma / iletkenle bağlamada yük yarıçaplarla orantılı paylaşılır (q = Q·r / Σr).
+  {
+    // üstü açık içi boş küre (kesit): açıklık yarı açısı 24°, kalınlık 6 px; işaretler dış yüzeyin dışında
+    const kova = (f, cx, cy, R, sg) => {
+      const t = 6, ri = R - t, p = (rr, th) => [cx + rr * Math.sin(th), cy - rr * Math.cos(th)], ph = (24 * Math.PI) / 180;
+      const [a1, a2, b1, b2] = [p(R, ph), p(R, -ph), p(ri, -ph), p(ri, ph)].map((q) => q.map((z) => Math.round(z * 10) / 10));
+      let g = f.path(`M${a1[0]},${a1[1]} A${R},${R} 0 1,1 ${a2[0]},${a2[1]} L${b1[0]},${b1[1]} A${ri},${ri} 0 1,0 ${b2[0]},${b2[1]} Z`, "obj");
+      if (sg) for (let i = 0; i < 6; i++) { const q = p(R + 9, ph + 0.35 + (i * (2 * Math.PI - 2 * ph - 0.7)) / 5); g += f.text(q[0], q[1], sg, { size: 11 }); }
+      return g;
+    };
+    const ayak = (f, x, y1, y2) => f.line(x, y1, x, y2, "ln thick") + f.line(x - 14, y2, x + 14, y2);
+    const bilye = (f, x, y, sg, ad, alt = []) => f.line(x, 8, x, y - 9, "ln thick") + f.yukluKure(x, y, 9, "", {}) + (sg ? f.text(x, y, sg, { size: 11 }) : "") + f.text(x + 16, y - 8, ad, { cls: "b", a: "start" }) +
+      alt.map((t, i) => f.text(x + 16, y + 10 + 16 * i, t, { a: "start", size: 12, halo: true })).join("");
+    const Y = 172; // ayak tabanı
+    const isr = (v, k) => (v[k] > 0 ? "+" : v[k] < 0 ? "−" : "");
+    function kovaFig(f, v, k) {
+      const s = f.svg(340, 216), et = (x, a, b) => f.text(x, Y + 20, a, { halo: true }) + (b ? f.text(x, Y + 38, b, { cls: "mut", halo: true }) : "");
+      const notr = FC(f, "nötr", "neutral", "neutral"), nc = (key) => (v[key] > 0 ? "+" : "") + f.$(key) + " nC";
+      const ad = (x, cy, R, a) => f.text(x - 0.72 * (R + 24), cy - 0.72 * (R + 24), a, { cls: "b" });
+      if (k === 1 || k === 2 || k === 3) {
+        const sc = Math.min(2.4, 46 / v.RK), R = sc * v.RK, cy = Y - 14 - R;
+        s.add(kova(f, 95, cy, R, k === 2 ? "−" : ""), ayak(f, 95, cy + R, Y), ad(95, cy, R, "K"),
+          bilye(f, 95, cy - R - (k === 2 ? 48 : 22), "+", k === 3 ? "L₁" : "L", k === 1 ? [nc("qL")] : k === 2 ? [nc("qL"), "r = " + f.$("rL") + " cm"] : [nc("a")]),
+          et(95, k === 2 ? nc("q0") : notr, "R = " + f.$("RK") + " cm"));
+        if (k === 1) { const r = sc * v.rM, c2 = Y - 14 - r; s.add(f.yukluKure(250, c2, r, "", {}), ayak(f, 250, c2 + r, Y), f.text(250, c2 - r - 12, "M", { cls: "b" }), et(250, notr, "r = " + f.$("rM") + " cm")); }
+        if (k === 3) s.add(bilye(f, 240, 70, "−", "L₂", [nc("b")]));
+      } else if (k === 4) {
+        const sc = Math.min(2.4, 40 / v.RK), R = sc * v.RK, cy = Y - 14 - R;
+        s.add(f.yukluKure(70, cy, R, isr(v, "q0"), { n: 6 }), ayak(f, 70, cy + R, Y), f.text(70, cy - R - 12, "K", { cls: "b" }), et(70, nc("q0"), "R = " + f.$("RK") + " cm"),
+          bilye(f, 165, 110, "", "L"), et(165, notr, "r = " + f.$("rL") + " cm"),
+          kova(f, 265, Y - 54, 40, isr(v, "m0")), ayak(f, 265, Y - 14, Y), ad(265, Y - 54, 40, "M"), et(265, nc("m0")));
+      } else {
+        const sc = Math.min(2.4, 40 / Math.max(v.RK, v.RM)), R = sc * v.RK, Rm = sc * v.RM, cy = Y - 14 - R, cm = Y - 14 - Rm;
+        s.add(kova(f, 70, cy, R, ""), ayak(f, 70, cy + R, Y), ad(70, cy, R, "K"), bilye(f, 70, cy - R - 22, "+", "L", [nc("qL")]),
+          f.line(70 + R, cy, 190 - Rm, cm, "thin"),
+          f.yukluKure(190, cm, Rm, "", {}), ayak(f, 190, cm + Rm, Y), f.text(190, cm - Rm - 12, "M", { cls: "b" }),
+          f.yukluKure(292, cm, Rm, "", {}), ayak(f, 292, cm + Rm, Y), f.text(292, cm - Rm - 12, "N", { cls: "b" }),
+          et(70, notr, "R = " + f.$("RK") + " cm"), et(190, notr, "r = " + f.$("RM") + " cm"), et(292, notr, "r = " + f.$("RM") + " cm"));
+      }
+      return s;
+    }
+    const DEG = [L3("Artar.", "It increases.", "Er nimmt zu."), L3("Azalır.", "It decreases.", "Er nimmt ab."), L3("Değişmez.", "It does not change.", "Er bleibt gleich.")];
+    const selOf = (k1, k2) => `if(abs(abs(${k2}) - abs(${k1})) < 0.001, 3, if(abs(${k2}) > abs(${k1}), 1, 2))`;
+    const X1 = ["K'nin", "K'nin", "K'nin", "L'nin", "K'nin"], X1e = ["K", "K", "K", "L", "K"];
+    const X2 = ["M'nin", "L'nin", "K'nin", "M'nin", "M'nin"], X2e = ["M", "L", "K", "M", "M"];
+    QB.add({
+      id: "yazili-elektrostatik-ici-bos-kure-iki-islem", subject: "fizik", topic: "elektrostatik", grade: 10, level: 3,
+      aile: "elektrostatik-ici-bos-kure-iki-islem", type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: U("nC"), answer: "q1", decimals: 1,
+          partial: [{ points: 1, text: L3("1. işlemde yükün nasıl dağıldığını (içten dokunmada tamamının, dıştan dokunmada yarıçapla orantılı) doğru belirler.", "Correctly states how the charge is distributed in step 1 (all of it for inner contact, in proportion to radius for outer contact).", "Gibt richtig an, wie sich die Ladung in Schritt 1 verteilt (bei innerer Berührung vollständig, bei äußerer proportional zum Radius).") }],
+          text: K5(X1.map((x) => `1. adım: 1. işlemden sonra ${x} yükü kaç nC'dir? (İşaretini de yazınız.)`), X1e.map((x) => `Step 1: after the first operation, what is the charge of ${x}, in nC? (Include the sign.)`), X1e.map((x) => `1. Schritt: Wie groß ist die Ladung von ${x} nach dem ersten Vorgang, in nC? (Vorzeichen angeben.)`)),
+          solution: K5(["L, K'ye içten dokununca tüm yükünü verir: q<sub>K</sub> = {qL} nC.", "L içten dokununca tüm yükünü verir: q<sub>K</sub> = ({q0}) + ({qL}) = {=q1:1} nC.", "L₁ içten dokununca tüm yükünü verir: q<sub>K</sub> = {a} nC.", "Dıştan dokunmada yük yarıçapla orantılı paylaşılır: q<sub>L</sub> = q<sub>K</sub>·r / (R + r) = ({q0})·{rL} / ({RK} + {rL}) = {=q1:1} nC.", "K ve M iletken telle bağlı olduğundan L'nin yükü ikisine yarıçaplarla orantılı dağılır: q<sub>K</sub> = {qL}·{RK} / ({RK} + {RM}) = {=q1:1} nC."],
+            ["Touching the inside, L gives all its charge: q<sub>K</sub> = {qL} nC.", "Touching the inside, L gives all its charge: q<sub>K</sub> = ({q0}) + ({qL}) = {=q1:1} nC.", "Touching the inside, L₁ gives all its charge: q<sub>K</sub> = {a} nC.", "For outer contact the charge is shared in proportion to radius: q<sub>L</sub> = q<sub>K</sub>·r / (R + r) = ({q0})·{rL} / ({RK} + {rL}) = {=q1:1} nC.", "K and M are joined by a wire, so L's charge is shared in proportion to radius: q<sub>K</sub> = {qL}·{RK} / ({RK} + {RM}) = {=q1:1} nC."],
+            ["Bei innerer Berührung gibt L seine ganze Ladung ab: q<sub>K</sub> = {qL} nC.", "Bei innerer Berührung gibt L seine ganze Ladung ab: q<sub>K</sub> = ({q0}) + ({qL}) = {=q1:1} nC.", "Bei innerer Berührung gibt L₁ seine ganze Ladung ab: q<sub>K</sub> = {a} nC.", "Bei äußerer Berührung verteilt sich die Ladung proportional zum Radius: q<sub>L</sub> = q<sub>K</sub>·r / (R + r) = ({q0})·{rL} / ({RK} + {rL}) = {=q1:1} nC.", "K und M sind durch einen Draht verbunden, daher verteilt sich die Ladung von L proportional zu den Radien: q<sub>K</sub> = {qL}·{RK} / ({RK} + {RM}) = {=q1:1} nC."]) },
+        { kind: "number", points: 2, unit: U("nC"), answer: "q2", decimals: 1,
+          partial: [{ points: 1, text: L3("2. işlemde paylaşılan toplam yükü doğru alır.", "Uses the correct total charge shared in step 2.", "Verwendet in Schritt 2 die richtige Gesamtladung.") }],
+          text: K5(X2.map((x) => `2. adım: 2. işlemden sonra ${x} yükü kaç nC'dir? (İşaretini de yazınız.)`), X2e.map((x) => `Step 2: after the second operation, what is the charge of ${x}, in nC? (Include the sign.)`), X2e.map((x) => `2. Schritt: Wie groß ist die Ladung von ${x} nach dem zweiten Vorgang, in nC? (Vorzeichen angeben.)`)),
+          solution: K5(["K ile M dıştan dokunur: q<sub>M</sub> = {qL}·{rM} / ({RK} + {rM}) = {=q2:1} nC.", "Yüksüz L, K'ye dıştan dokunur: q<sub>L</sub> = ({=q1:1})·{rL} / ({RK} + {rL}) = {=q2:1} nC.", "L₂ içten dokununca tüm yükünü verir: q<sub>K</sub> = ({a}) + ({b}) = {=q2:1} nC.", "L, M'ye içten dokununca tüm yükünü verir: q<sub>M</sub> = ({m0}) + ({=q1:1}) = {=q2:1} nC.", "Tel kesilince M'de {=qL - q1:1} nC kalır; özdeş N ile dokununca yük eşit paylaşılır: q<sub>M</sub> = {=qL - q1:1} / 2 = {=q2:1} nC."],
+            ["K and M touch from outside: q<sub>M</sub> = {qL}·{rM} / ({RK} + {rM}) = {=q2:1} nC.", "The uncharged L touches K from outside: q<sub>L</sub> = ({=q1:1})·{rL} / ({RK} + {rL}) = {=q2:1} nC.", "Touching the inside, L₂ gives all its charge: q<sub>K</sub> = ({a}) + ({b}) = {=q2:1} nC.", "Touching the inside of M, L gives all its charge: q<sub>M</sub> = ({m0}) + ({=q1:1}) = {=q2:1} nC.", "After the wire is cut, M keeps {=qL - q1:1} nC; touching the identical N, the charge is shared equally: q<sub>M</sub> = {=qL - q1:1} / 2 = {=q2:1} nC."],
+            ["K und M berühren sich außen: q<sub>M</sub> = {qL}·{rM} / ({RK} + {rM}) = {=q2:1} nC.", "Das ungeladene L berührt K außen: q<sub>L</sub> = ({=q1:1})·{rL} / ({RK} + {rL}) = {=q2:1} nC.", "Bei innerer Berührung gibt L₂ seine ganze Ladung ab: q<sub>K</sub> = ({a}) + ({b}) = {=q2:1} nC.", "Bei innerer Berührung von M gibt L seine ganze Ladung ab: q<sub>M</sub> = ({m0}) + ({=q1:1}) = {=q2:1} nC.", "Nach dem Durchtrennen des Drahts behält M {=qL - q1:1} nC; bei Berührung mit der identischen N wird die Ladung halbiert: q<sub>M</sub> = {=qL - q1:1} / 2 = {=q2:1} nC."]) },
+        { kind: "select", points: 1,
+          text: L3("2. işlem sırasında K'nin yükünün büyüklüğü nasıl değişir?", "How does the magnitude of K's charge change during the second operation?", "Wie ändert sich der Betrag der Ladung von K beim zweiten Vorgang?"),
+          options: DEG, answer: "sel",
+          solution: L3("2. işlemden önce |q<sub>K</sub>| = {=abs(k1):1} nC, sonra |q<sub>K</sub>| = {=abs(k2):1} nC.", "Before the second operation |q<sub>K</sub>| = {=abs(k1):1} nC, afterwards |q<sub>K</sub>| = {=abs(k2):1} nC.", "Vor dem zweiten Vorgang |q<sub>K</sub>| = {=abs(k1):1} nC, danach |q<sub>K</sub>| = {=abs(k2):1} nC.") },
+        { kind: "text", points: 2,
+          text: L3("İçi boş iletken bir küreye içten dokunan yüklü cismin neden yükünün tamamını verdiğini açıklayınız.", "Explain why a charged body touching a hollow conducting sphere on the inside gives up all of its charge.", "Erklären Sie, warum ein geladener Körper, der eine hohle leitende Kugel innen berührt, seine gesamte Ladung abgibt."),
+          model: L3("Dokunma anında küçük cisim ile içi boş küre tek bir iletken olur ve küçük cisim bu iletkenin iç bölgesinde kalır. İletkendeki fazla yükler birbirini iterek dış yüzeye yerleşir; iç yüzeyde ve içerideki cisimde net yük kalmaz. Bu yüzden cisim, kürenin büyüklüğünden bağımsız olarak yükünün tamamını küreye aktarır. Dıştan dokunmada ise iki cisim de dış yüzeyin parçası olduğundan yük yarıçaplarla orantılı paylaşılır.", "At the moment of contact the small body and the hollow sphere form one conductor, with the small body inside it. Excess charges repel each other and settle on the outer surface; no net charge remains on the inner surface or on the body inside. So the body transfers all of its charge, whatever the sizes. For outer contact both bodies are part of the outer surface, so the charge is shared in proportion to radius.", "Bei der Berührung bilden der kleine Körper und die Hohlkugel einen Leiter, wobei der kleine Körper innen liegt. Überschussladungen stoßen sich ab und sammeln sich auf der Außenfläche; auf der Innenfläche und dem Körper innen bleibt keine Nettoladung. Daher gibt der Körper unabhängig von den Größen seine ganze Ladung ab. Bei äußerer Berührung gehören beide Körper zur Außenfläche, und die Ladung wird proportional zum Radius geteilt."),
+          rubric: [
+            { points: 1, text: L3("Fazla yükün iletkenin dış yüzeyinde toplandığını yazar.", "States that excess charge collects on the outer surface of the conductor.", "Gibt an, dass sich die Überschussladung auf der Außenfläche des Leiters sammelt.") },
+            { points: 1, text: L3("İçteki cismin dış yüzeyin parçası olmadığı için yük tutamadığını belirtir.", "States that the body inside is not part of the outer surface and so keeps no charge.", "Gibt an, dass der innere Körper nicht zur Außenfläche gehört und daher keine Ladung behält.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 içten dokunma, sonra dış yüzeye nötr küre dokunur
+          vars: { qL: { values: [12, 18, 24, 30, 36] }, RK: { values: [10, 15, 20] }, rM: { values: [5, 10] },
+            q1: "qL", q2: "qL * rM / (RK + rM)", k1: "qL", k2: "qL * RK / (RK + rM)", sel: selOf("k1", "k2") },
+          where: [isInt("10 * qL * rM / (RK + rM)")],
+          figure: (v, f) => kovaFig(f, v, 1),
+          text: X((w) => w("Yalıtkan ayaklı, nötr, üstü açık içi boş K küresinin yarıçapı {RK} cm'dir. 1. işlem: +{qL} nC yüklü küçük L bilyesi yalıtkan sapından tutularak açıklıktan sokuluyor ve K'nin iç yüzeyine dokundurulup çıkarılıyor. 2. işlem: Yarıçapı {rM} cm olan nötr M küresi K'nin dış yüzeyine dokundurulup ayrılıyor.",
+            "The neutral hollow sphere K with an opening at the top stands on an insulating stand; its radius is {RK} cm. Operation 1: the small ball L carrying +{qL} nC is held by its insulating handle, lowered through the opening, touched to the inner surface of K and taken out. Operation 2: the neutral sphere M of radius {rM} cm is touched to the outer surface of K and separated.",
+            "Die neutrale, oben offene Hohlkugel K steht auf einem isolierenden Ständer; ihr Radius ist {RK} cm. Vorgang 1: Die kleine Kugel L mit +{qL} nC wird am isolierenden Griff durch die Öffnung eingeführt, berührt die Innenfläche von K und wird herausgenommen. Vorgang 2: Die neutrale Kugel M mit Radius {rM} cm berührt die Außenfläche von K und wird getrennt.")),
+        },
+        { // k2 yüklü kovaya içten dokunma, sonra boşalan bilye dıştan dokunur
+          vars: { q0: { values: [-6, -8, -10] }, qL: { values: [20, 30, 36] }, RK: { values: [10, 15] }, rL: { values: [2, 3, 5] },
+            q1: "q0 + qL", q2: "(q0 + qL) * rL / (RK + rL)", k1: "q0 + qL", k2: "(q0 + qL) * RK / (RK + rL)", sel: selOf("k1", "k2") },
+          where: [isInt("10 * (q0 + qL) * rL / (RK + rL)")],
+          figure: (v, f) => kovaFig(f, v, 2),
+          text: X((w) => w("Yalıtkan ayaklı, üstü açık içi boş K küresinin yarıçapı {RK} cm, yükü {q0} nC'dir. Yarıçapı {rL} cm olan L bilyesi +{qL} nC yüklüdür. 1. işlem: L, yalıtkan sapından tutularak K'nin iç yüzeyine dokunduruluyor ve dışarı çıkarılıyor. 2. işlem: Aynı L bilyesi bu kez K'nin dış yüzeyine dokundurulup ayrılıyor.",
+            "The hollow sphere K with an opening at the top stands on an insulating stand; its radius is {RK} cm and its charge {q0} nC. The ball L of radius {rL} cm carries +{qL} nC. Operation 1: held by its insulating handle, L is touched to the inner surface of K and taken out. Operation 2: the same ball L is now touched to the outer surface of K and separated.",
+            "Die oben offene Hohlkugel K steht auf einem isolierenden Ständer; Radius {RK} cm, Ladung {q0} nC. Die Kugel L mit Radius {rL} cm trägt +{qL} nC. Vorgang 1: L wird am isolierenden Griff an die Innenfläche von K gebracht und herausgenommen. Vorgang 2: Dieselbe Kugel L berührt nun die Außenfläche von K und wird getrennt.")),
+        },
+        { // k3 iki bilye sırayla içten dokunur
+          vars: { RK: { values: [12, 15, 18] }, a: { values: [20, 25, 30] }, b: { values: [-8, -12, -45] },
+            q1: "a", q2: "a + b", k1: "a", k2: "a + b", sel: selOf("k1", "k2") },
+          where: ["abs(abs(a + b) - a) > 0.5"],
+          figure: (v, f) => kovaFig(f, v, 3),
+          text: X((w) => w("Bir Faraday kovası olarak kullanılan, yalıtkan ayaklı, nötr ve üstü açık içi boş K küresinin yarıçapı {RK} cm'dir. Yalıtkan saplı L₁ bilyesinin yükü +{a} nC, L₂ bilyesinin yükü {b} nC'dir. 1. işlem: L₁ açıklıktan sokulup K'nin iç yüzeyine dokunduruluyor ve çıkarılıyor. 2. işlem: Aynı şey L₂ ile yapılıyor.",
+            "The neutral hollow sphere K with an opening at the top, used as a Faraday pail, stands on an insulating stand; its radius is {RK} cm. The ball L₁ on an insulating handle carries +{a} nC, the ball L₂ carries {b} nC. Operation 1: L₁ is lowered through the opening, touched to the inner surface of K and taken out. Operation 2: the same is done with L₂.",
+            "Die neutrale, oben offene Hohlkugel K dient als Faraday-Becher und steht auf einem isolierenden Ständer; ihr Radius ist {RK} cm. Die Kugel L₁ am isolierenden Griff trägt +{a} nC, die Kugel L₂ trägt {b} nC. Vorgang 1: L₁ wird durch die Öffnung eingeführt, berührt die Innenfläche von K und wird herausgenommen. Vorgang 2: Dasselbe geschieht mit L₂.")),
+        },
+        { // k4 L önce dolu K'ye dıştan dokunur, sonra içi boş M'ye içten dokunur
+          vars: { q0: { values: [24, 30, 36, -24, -30] }, RK: { values: [10, 15, 20] }, rL: { values: [2, 5] }, m0: { values: [-8, -6, 4] },
+            q1: "q0 * rL / (RK + rL)", q2: "m0 + q0 * rL / (RK + rL)", k1: "q0 * RK / (RK + rL)", k2: "q0 * RK / (RK + rL)", sel: selOf("k1", "k2") },
+          where: [isInt("10 * q0 * rL / (RK + rL)"), "abs(m0 + q0 * rL / (RK + rL)) > 0.5"],
+          figure: (v, f) => kovaFig(f, v, 4),
+          text: X((w) => w("Yarıçapı {RK} cm olan dolu metal K küresinin yükü {if:q0 > 0|+|}{q0} nC'dir. Yarıçapı {rL} cm olan yalıtkan saplı L bilyesi nötrdür. Üstü açık içi boş M küresinin yükü {if:m0 > 0|+|}{m0} nC'dir; hepsi birbirinden uzaktadır. 1. işlem: L, K'nin dış yüzeyine dokundurulup ayrılıyor. 2. işlem: L, M'nin açıklığından sokulup iç yüzeyine dokunduruluyor ve çıkarılıyor.",
+            "The solid metal sphere K of radius {RK} cm carries {if:q0 > 0|+|}{q0} nC. The ball L of radius {rL} cm on an insulating handle is neutral. The hollow sphere M with an opening at the top carries {if:m0 > 0|+|}{m0} nC; all are far apart. Operation 1: L is touched to the outer surface of K and separated. Operation 2: L is lowered through the opening of M, touched to its inner surface and taken out.",
+            "Die massive Metallkugel K mit Radius {RK} cm trägt {if:q0 > 0|+|}{q0} nC. Die Kugel L mit Radius {rL} cm am isolierenden Griff ist neutral. Die oben offene Hohlkugel M trägt {if:m0 > 0|+|}{m0} nC; alle sind weit voneinander entfernt. Vorgang 1: L berührt die Außenfläche von K und wird getrennt. Vorgang 2: L wird durch die Öffnung von M eingeführt, berührt deren Innenfläche und wird herausgenommen.")),
+        },
+        { // k5 telle bağlı kova ve küre; tel kesilir, M özdeş N'ye dokunur
+          vars: { qL: { values: [30, 40, 60] }, RK: { values: [10, 20] }, RM: { values: [5, 10, 30] },
+            q1: "qL * RK / (RK + RM)", q2: "qL * RM / (RK + RM) / 2", k1: "qL * RK / (RK + RM)", k2: "qL * RK / (RK + RM)", sel: selOf("k1", "k2") },
+          where: [isInt("10 * qL * RK / (RK + RM)"), isInt("10 * qL * RM / (RK + RM) / 2")],
+          figure: (v, f) => kovaFig(f, v, 5),
+          text: X((w) => w("Nötr, üstü açık içi boş K küresi (yarıçap {RK} cm) uzun bir iletken telle uzaktaki nötr M küresine (yarıçap {RM} cm) bağlıdır; M ile özdeş nötr N küresi de yakındadır. Hepsi yalıtkan ayaklıdır. 1. işlem: +{qL} nC yüklü L bilyesi K'nin iç yüzeyine dokundurulup çıkarılıyor. 2. işlem: Tel kesiliyor, sonra M ile N birbirine dokundurulup ayrılıyor.",
+            "The neutral hollow sphere K with an opening at the top (radius {RK} cm) is joined by a long conducting wire to the distant neutral sphere M (radius {RM} cm); a neutral sphere N identical to M is nearby. All stand on insulating stands. Operation 1: the ball L carrying +{qL} nC is touched to the inner surface of K and taken out. Operation 2: the wire is cut, then M and N are touched together and separated.",
+            "Die neutrale, oben offene Hohlkugel K (Radius {RK} cm) ist über einen langen leitenden Draht mit der entfernten neutralen Kugel M (Radius {RM} cm) verbunden; eine zu M identische neutrale Kugel N steht in der Nähe. Alle stehen auf isolierenden Ständern. Vorgang 1: Die Kugel L mit +{qL} nC berührt die Innenfläche von K und wird herausgenommen. Vorgang 2: Der Draht wird durchtrennt, dann berühren sich M und N und werden getrennt.")),
         },
       ],
     });

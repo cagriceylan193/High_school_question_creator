@@ -1251,4 +1251,5 @@ QB.curriculum({
   "yazili-elektrostatik-elektroskop-dokunma-yuk-korunumu": 0,  // elektriklenme Maarif programında yok (TYT)
   "yazili-kaldirma-samandirali-tipa": 9,  // FİZ.9.3.6 basınç kuvveti + FİZ.9.3.5 kaldırma kuvveti (sınıf alanı 10)
   "yazili-elektrostatik-yuzey-yuk-yogunlugu-karsilastirma": 0,  // elektriklenme Maarif programında yok (TYT)
+  "yazili-elektrostatik-ici-bos-kure-iki-islem": 0,  // elektriklenme Maarif programında yok (TYT)
 });
