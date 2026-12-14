@@ -3136,9 +3136,13 @@ const SOLVERS = {
   },
   "fiz11-ealan-iletken-kabuk-faraday-yargi": {
     statements: (s) => {
-      const k = 9e9, Q = s.Q * 1e-9;
-      const E = (r) => (r < s.R ? 0 : (k * Q) / (r / 100) ** 2);    // Gauss yasası
-      return [s.s1 ? E(s.r1) === 0 : Math.abs(E(s.r1) - s.EK) < 1e-6, Math.abs((s.s2 ? s.EL : s.ELw) - E(s.r2)) < 1e-6, !!s.s3];
+      // birimler kurguya göre: k1, k4 nC–cm–N/C; k2 μC–cm–kN/C; k3 μC–m–N/C; k5 n·10¹⁰ elektron (e = 1,6·10⁻¹⁹ C)–cm–N/C
+      const ku = s.kurgu || 1;
+      const k = 9e9, Q = ku === 5 ? s.n * 1e10 * 1.6e-19 : ku === 2 || ku === 3 ? s.Q * 1e-6 : s.Q * 1e-9;
+      const m = ku === 3 ? 1 : 1 / 100, out = ku === 2 ? 1000 : 1;
+      const E = (r) => (r < s.R ? 0 : (k * Q) / (r * m) ** 2 / out);    // Gauss yasası
+      const yak = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
+      return [s.s1 ? E(s.r1) === 0 : yak(E(s.r1), s.EK), yak(s.s2 ? s.EL : s.ELw, E(s.r2)), !!s.s3];
     },
   },
   "fiz11-ealan-parcacik-surat-enerji-siralama": {
