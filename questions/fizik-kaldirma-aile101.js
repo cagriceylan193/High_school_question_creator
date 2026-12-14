@@ -183,5 +183,103 @@
     ],
   });
 
+  // ---------- 3) fiz9-kaldirma-hava-hacim-ters-orta: havanın kaldırma kuvvetinden hacim ya da hava özkütlesi (ters soru) ----------
+  const fkVerili = (s, f, x, y1, y2, et) => s.add(f.arrow(x, y1, x, y2, "acc"), f.text(x + 8, y2 + 6, et, { a: "start", halo: true }));
+  QB.add({
+    id: "fiz9-kaldirma-hava-hacim-ters-orta", subject: "fizik", topic: "kaldirma", grade: 9, level: 2,
+    aile: "a101-kaldirma-hava", outcome: "FİZ.9.3.6", beceri: ["KB2.10"], decimals: 0, unit: "L",
+    scenarios: [
+      { // k1 havada ve vakumda tartılan kutu: okuma farkı → hacim
+        vars: { dm: { values: [12, 18, 24, 30] } },
+        answer: "dm / 1.2", distractors: ["1.2 * dm", "dm", "dm / 12", "dm / 0.12"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), W = 60 + v.dm, H = 40 + v.dm;
+          [[40, FC(f, "havada", "in air", "in Luft"), "m₁"], [220, FC(f, "vakumda", "in vacuum", "im Vakuum"), "m₂"]].forEach(([x, ad, m]) => {
+            s.add(f.rect(x + 70 - W / 2, 140 - H, W, H, "obj", 2), f.terazi(x + 40, 140, 60, m), f.text(x + 70, 186, ad, { cls: "mut", halo: true }));
+          });
+          s.add(f.rect(206, 28, 168, 148, "ghost", 6), f.text(200, 18, "m₂ − m₁ = " + f.n(v.dm) + " g", { halo: true }));
+          return s;
+        },
+        text: X((w) => w("Kapalı, büyük bir köpük kutu önce havada, sonra havası tamamen boşaltılmış bir odada (vakumda) aynı hassas teraziyle tartılıyor. Vakumdaki okuma, havadaki okumadan {dm} g fazla çıkıyor. Havanın özkütlesi 1,2 kg/m³ olduğuna göre kutunun hacmi kaç L'dir?",
+          "A large closed foam box is weighed with the same precision scale first in air and then in a room from which all the air has been removed (in vacuum). The reading in vacuum is {dm} g greater than the reading in air. The density of air is 1.2 kg/m³. What is the volume of the box, in L?",
+          "Eine große geschlossene Schaumstoffkiste wird mit derselben Präzisionswaage zuerst in Luft und dann in einem vollständig luftleer gepumpten Raum (im Vakuum) gewogen. Die Anzeige im Vakuum ist um {dm} g größer als in Luft. Die Dichte der Luft beträgt 1,2 kg/m³. Wie groß ist das Volumen der Kiste in L?")),
+        steps: X((w) => [
+          w("Okuma farkı havanın kaldırma kuvvetinden gelir: bu fark, kutunun yerinden ettiği havanın kütlesidir, m<sub>hava</sub> = {dm} g.", "The difference in the readings is caused by the buoyant force of the air: it equals the mass of the air displaced by the box, m<sub>air</sub> = {dm} g.", "Der Unterschied der Anzeigen entsteht durch den Auftrieb der Luft: er ist die Masse der von der Kiste verdrängten Luft, m<sub>Luft</sub> = {dm} g."),
+          w("1,2 kg/m³ = 1,2 g/L olduğundan V = {dm}/1,2 = {=dm/1.2:0} L.", "Since 1.2 kg/m³ = 1.2 g/L, V = {dm}/1.2 = {=dm/1.2:0} L.", "Da 1,2 kg/m³ = 1,2 g/L ist, gilt V = {dm}/1,2 = {=dm/1.2:0} L.")]),
+      },
+      { // k2 zeplin tasarımı: gerekli kaldırma kuvveti → hacim (m³)
+        unit: "m³",
+        vars: { F: { values: [48, 60, 72, 90] } },
+        answer: "F * 1000 / 12", distractors: ["F * 1000 / 1.2", "F * 1000 / 10", "F * 1000 / 6", "F * 1000 / 24"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), rx = 50 + v.F * 0.8, ry = 24 + v.F / 6, cy = 100;
+          s.add(f.balonSekli(150, cy, rx, ry, { et: "V = ?" }), f.rect(122, cy + ry + 1, 56, 16, "obj", 3));
+          fkVerili(s, f, 150 + rx + 14, cy + 30, cy - 40, "F_k = " + f.n(v.F) + " kN");
+          s.add(f.text(20, 24, FC(f, "hava: 1,2 kg/m³", "air: 1.2 kg/m³", "Luft: 1,2 kg/m³"), { a: "start", halo: true }));
+          return s;
+        },
+        text: X((w) => w("Bir mühendis, havanın özkütlesinin 1,2 kg/m³ olduğu yükseklikte uçacak bir zeplin tasarlıyor. Havanın zeplinin gövdesine uygulayacağı kaldırma kuvvetinin {F} kN olması isteniyor. Zeplinin dış hacmi kaç m³ olmalıdır? (g = 10 N/kg)",
+          "An engineer is designing an airship that will fly at an altitude where the density of air is 1.2 kg/m³. The buoyant force of the air on the airship's hull is required to be {F} kN. What must the outer volume of the airship be, in m³? (g = 10 N/kg)",
+          "Eine Ingenieurin entwirft ein Luftschiff, das in einer Höhe fliegen soll, in der die Dichte der Luft 1,2 kg/m³ beträgt. Die Auftriebskraft der Luft auf die Hülle soll {F} kN betragen. Wie groß muss das Außenvolumen des Luftschiffs in m³ sein? (g = 10 N/kg)")),
+        steps: X((w) => [
+          w("F<sub>k</sub> = {F} kN = {=F*1000:0} N ve F<sub>k</sub> = ρ<sub>hava</sub>·V·g.", "F<sub>b</sub> = {F} kN = {=F*1000:0} N and F<sub>b</sub> = ρ<sub>air</sub>·V·g.", "F<sub>A</sub> = {F} kN = {=F*1000:0} N und F<sub>A</sub> = ρ<sub>Luft</sub>·V·g."),
+          w("V = F<sub>k</sub>/(ρ·g) = {=F*1000:0}/(1,2 · 10) = {=F*1000/12:0} m³.", "V = F<sub>b</sub>/(ρ·g) = {=F*1000:0}/(1.2 · 10) = {=F*1000/12:0} m³.", "V = F<sub>A</sub>/(ρ·g) = {=F*1000:0}/(1,2 · 10) = {=F*1000/12:0} m³.")]),
+      },
+      { // k3 dağ evinde ölçülen kaldırma kuvvetinden havanın özkütlesi
+        unit: "kg/m³", decimals: 1,
+        vars: { r: { values: [0.9, 1, 1.1] }, V: { values: [20, 40, 50] }, F: "r * V / 100" },
+        answer: "100 * F / V", distractors: ["1000 * F / V", "10 * F / V", "1.2", "100 * F / V + 1"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), a = 40 + v.V, cx = 250;
+          s.add(f.poly([[20, 180], [60, 125], [95, 150], [135, 110], [170, 180]], "ghost"), f.ground(20, 380, 180), f.rect(cx - a / 2, 180 - a, a, a, "obj", 2));
+          fkVerili(s, f, cx + a / 2 + 14, 170 - a / 2, 120 - a / 2, "F_k = " + f.n(v.F) + " N");
+          etiketler(s, f, 20, 36, ["V = " + f.n(v.V) + " L", FC(f, "hava: ρ = ?", "air: ρ = ?", "Luft: ρ = ?")]);
+          return s;
+        },
+        text: X((w) => w("Yüksek bir dağ evinde yapılan bir ölçümde, hacmi {V} L olan kapalı bir kutuya havanın uyguladığı kaldırma kuvveti {F} N bulunuyor. Buna göre bu yükseklikte havanın özkütlesi kaç kg/m³'tür? (g = 10 N/kg)",
+          "In a measurement made in a high mountain hut, the buoyant force of the air on a closed box of volume {V} L is found to be {F} N. What is the density of the air at this altitude, in kg/m³? (g = 10 N/kg)",
+          "Bei einer Messung in einer hoch gelegenen Berghütte ergibt sich die Auftriebskraft der Luft auf eine geschlossene Kiste mit dem Volumen {V} L zu {F} N. Wie groß ist die Dichte der Luft in dieser Höhe in kg/m³? (g = 10 N/kg)")),
+        steps: X((w) => [
+          w("V = {V} L = {=V/1000:2} m³ ve F<sub>k</sub> = ρ<sub>hava</sub>·V·g.", "V = {V} L = {=V/1000:2} m³ and F<sub>b</sub> = ρ<sub>air</sub>·V·g.", "V = {V} L = {=V/1000:2} m³ und F<sub>A</sub> = ρ<sub>Luft</sub>·V·g."),
+          w("ρ<sub>hava</sub> = F<sub>k</sub>/(V·g) = {F}/({=V/1000:2} · 10) = {=100*F/V:1} kg/m³ (deniz seviyesindeki 1,2 kg/m³'ten küçüktür).", "ρ<sub>air</sub> = F<sub>b</sub>/(V·g) = {F}/({=V/1000:2} · 10) = {=100*F/V:1} kg/m³ (less than 1.2 kg/m³ at sea level).", "ρ<sub>Luft</sub> = F<sub>A</sub>/(V·g) = {F}/({=V/1000:2} · 10) = {=100*F/V:1} kg/m³ (kleiner als 1,2 kg/m³ auf Meereshöhe).")]),
+      },
+      { // k4 bir kişiye havanın kaldırma kuvveti → vücut hacmi
+        vars: { V: { values: [60, 70, 75, 80] }, F: "0.012 * V" },
+        answer: "F / 0.012", distractors: ["F / 0.12", "F / 0.0012", "F / 0.01", "F / 0.018"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), h = 100 + (v.V - 60) * 1.2;
+          s.add(f.ground(30, 370, 180), f.kisi(110, 180, h, -1));
+          fkVerili(s, f, 170, 150, 150 - h * 0.6, "F_k = " + f.n(v.F) + " N");
+          etiketler(s, f, 250, 60, ["V = ?", FC(f, "hava: 1,2 kg/m³", "air: 1.2 kg/m³", "Luft: 1,2 kg/m³")]);
+          return s;
+        },
+        text: X((w) => w("Deniz seviyesinde, havanın özkütlesinin 1,2 kg/m³ olduğu bir spor salonunda duran bir sporcuya havanın uyguladığı kaldırma kuvveti {F} N olarak hesaplanıyor. Sporcunun vücut hacmi kaç L'dir? (g = 10 N/kg)",
+          "At sea level, in a sports hall where the density of air is 1.2 kg/m³, the buoyant force of the air on an athlete standing there is calculated to be {F} N. What is the athlete's body volume, in L? (g = 10 N/kg)",
+          "Auf Meereshöhe, in einer Sporthalle mit einer Luftdichte von 1,2 kg/m³, wird die Auftriebskraft der Luft auf einen dort stehenden Sportler zu {F} N berechnet. Wie groß ist das Körpervolumen des Sportlers in L? (g = 10 N/kg)")),
+        steps: X((w) => [
+          w("Yerinden edilen havanın kütlesi m = F<sub>k</sub>/g = {F} N / 10 N/kg = {=F*100:0} g.", "Mass of the displaced air m = F<sub>b</sub>/g = {F} N / 10 N/kg = {=F*100:0} g.", "Masse der verdrängten Luft m = F<sub>A</sub>/g = {F} N / 10 N/kg = {=F*100:0} g."),
+          w("1,2 kg/m³ = 1,2 g/L: V = {=F*100:0}/1,2 = {=F/0.012:0} L.", "1.2 kg/m³ = 1.2 g/L: V = {=F*100:0}/1.2 = {=F/0.012:0} L.", "1,2 kg/m³ = 1,2 g/L: V = {=F*100:0}/1,2 = {=F/0.012:0} L.")]),
+      },
+      { // k5 yüksek irtifada meteoroloji balonu → hacim (m³)
+        unit: "m³", decimals: 1,
+        vars: { F: { values: [15, 30, 45, 60] } },
+        answer: "F / 7.5", distractors: ["F / 12", "F * 10 / 7.5", "F / 10", "F / 6"],
+        figure: (v, f) => {
+          const s = f.svg(400, 200), R = 26 + v.F / 2, cy = 30 + R;
+          s.add(f.balonSekli(150, cy, R, R * 1.1, { ip: 26, sepet: true, et: "V = ?" }));
+          fkVerili(s, f, 150 + R + 18, cy + 20, cy - 30, "F_k = " + f.n(v.F) + " N");
+          etiketler(s, f, 260, 130, ["≈ 5000 m", FC(f, "hava: 0,75 kg/m³", "air: 0.75 kg/m³", "Luft: 0,75 kg/m³")]);
+          return s;
+        },
+        text: X((w) => w("Bir meteoroloji balonu, havanın özkütlesinin 0,75 kg/m³ olduğu yaklaşık 5000 m yükseklikte iken havanın balona uyguladığı kaldırma kuvveti {F} N'dur. Bu yükseklikte balonun hacmi kaç m³'tür? (g = 10 N/kg)",
+          "A weather balloon is at an altitude of about 5000 m, where the density of air is 0.75 kg/m³, and the buoyant force of the air on the balloon there is {F} N. What is the volume of the balloon at this altitude, in m³? (g = 10 N/kg)",
+          "Ein Wetterballon befindet sich in etwa 5000 m Höhe, wo die Dichte der Luft 0,75 kg/m³ beträgt; die Auftriebskraft der Luft auf den Ballon beträgt dort {F} N. Wie groß ist das Volumen des Ballons in dieser Höhe in m³? (g = 10 N/kg)")),
+        steps: X((w) => [
+          w("F<sub>k</sub> = ρ<sub>hava</sub>·V·g; bu yükseklikte ρ<sub>hava</sub> = 0,75 kg/m³ alınmalıdır (1,2 kg/m³ değil).", "F<sub>b</sub> = ρ<sub>air</sub>·V·g; at this altitude ρ<sub>air</sub> = 0.75 kg/m³ must be used (not 1.2 kg/m³).", "F<sub>A</sub> = ρ<sub>Luft</sub>·V·g; in dieser Höhe ist ρ<sub>Luft</sub> = 0,75 kg/m³ zu verwenden (nicht 1,2 kg/m³)."),
+          w("V = {F}/(0,75 · 10) = {=F/7.5:1} m³.", "V = {F}/(0.75 · 10) = {=F/7.5:1} m³.", "V = {F}/(0,75 · 10) = {=F/7.5:1} m³.")]),
+      },
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

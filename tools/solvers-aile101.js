@@ -26,4 +26,13 @@ S["fiz9-kaldirma-askida-kosul-kolay"] = (s) => {
   return 1000 * s.V * cm3 * g;                               // G = ρ V g
 };
 
+S["fiz9-kaldirma-hava-hacim-ters-orta"] = (s) => {
+  const k = s.kurgu, rhoH = 1.2;
+  if (k === 1) return (s.dm / 1000) / rhoH / L;             // yer değiştiren hava kütlesi → L
+  if (k === 2) return (s.F * 1000) / (rhoH * g);             // m³
+  if (k === 3) return s.F / ((s.V * L) * g);                 // kg/m³
+  if (k === 4) return s.F / (rhoH * g) / L;                  // L
+  return s.F / (0.75 * g);                                   // m³
+};
+
 module.exports = S;
