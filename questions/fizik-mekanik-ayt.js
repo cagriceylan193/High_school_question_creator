@@ -273,6 +273,34 @@
     ],
   });
 
+  // Kalıp 2 kurgu sahnesi: eğik düzlem (ölçekli açı) + kayan nesne (blok, kızak, koli, kayakçı, simit) + kütle ve μ etiketi.
+  //   c: {aci, yon (1: tepe sağda), obj, kat (yüzeyde kar/su tabakası kalınlığı, px; 0: yok)}
+  const egikSahne = (v, f, c) => {
+    const s = f.svg(340, 200), A = (c.aci * Math.PI) / 180, L = Math.min(230, 150 / Math.tan(A)), yon = c.yon, kat = c.kat || 0;
+    const o = { x: yon > 0 ? 40 : 300 - L, yb: 178, L, aci: c.aci, yon, aciEt: c.aci + "°", zemin: true };
+    if (c.obj === "blok") o.blok = { s: 0.55, w: 50, h: 28, et: f.n(v.m) + " kg" };
+    s.add(f.egikDuzlem(o));
+    const [px, py] = f.egikNokta(o, 0.55), ux = yon * Math.cos(A), uy = -Math.sin(A), nx = yon > 0 ? -Math.sin(A) : Math.sin(A), ny = -Math.cos(A);
+    const P = (u, q) => [px + u * ux + q * nx, py + u * uy + q * ny], rot = -yon * c.aci;
+    if (kat) { const a0 = f.egikNokta(o, 0.03), a1 = f.egikNokta(o, 0.97); s.add(f.poly([a0, a1, [a1[0] + kat * nx, a1[1] + kat * ny], [a0[0] + kat * nx, a0[1] + kat * ny]], "liq")); }
+    let et = null;
+    if (c.obj === "kizak") {   // yandan kızak; ön ucu (kıvrık) aşağı yöne bakar
+      const B = P(0, kat), w = 50, h = 30;
+      s.add(`<g transform="rotate(${rot} ${B[0]} ${B[1]}) translate(${B[0]} 0) scale(${-yon} 1) translate(${-B[0]} 0)">` + f.nesne("sled", B[0] - w / 2, B[1] - h, w, h, "") + "</g>");
+      et = P(0, kat + h + 16);
+    }
+    if (c.obj === "koli") { const C = P(0, 12 * 1.4); s.add(f.simgeBuyuk("crate", C[0], C[1], 1.4, rot)); et = P(0, 62); }
+    if (c.obj === "simit") { const C = P(0, 9 * 1.5 + kat); s.add(f.simgeBuyuk("body", C[0], C[1], 1.5, rot)); et = P(0, kat + 27 + 18); }
+    if (c.obj === "kayakci") {
+      const k0 = P(-26, kat + 2), k1 = P(26, kat + 2), F = P(0, kat + 4);
+      s.add(f.line(k0[0], k0[1], k1[0], k1[1], "ln thick"), f.kisi(F[0], F[1], 50, -yon));
+      s.add(f.text(F[0] + yon * 16, F[1] - 44, f.n(v.m) + " kg", { halo: true, a: yon > 0 ? "start" : "end" }));
+    }
+    if (et) s.add(f.text(et[0], et[1], f.n(v.m) + " kg", { halo: true }));
+    s.add(f.text(yon > 0 ? o.x + L - 8 : o.x + 8, o.yb - 12, "μ = " + f.n(v.mu), { cls: "mut", a: yon > 0 ? "end" : "start" }));
+    return s;
+  };
+
   // ---------- 2) Eğik düzlemde kayan blok: ivme, sürtünme, tepki kuvveti ----------
   // a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ
   // sc 1: kütle 2 katı ; 2: daha pürüzlü yüzey (μ₂) ; 3: eğim 37° → 53° ; 4: aynı düzenek Ay'da (g/6) ; 5: daha kaygan yüzey (μ₂ < μ)
@@ -309,6 +337,207 @@
         "{if:sc == 1|Auf den Klotz wird ein zweiter Klotz der Masse {m} kg geklebt.|}{if:sc == 2|Die Oberfläche der Ebene wird mit einem raueren Material der Reibungszahl {=mu+0.2} belegt.|}{if:sc == 3|Die Neigung derselben Ebene wird auf 53° erhöht.|}{if:sc == 4|Derselbe Aufbau wird auf dem Mond errichtet (g auf dem Mond ist 1/6 des Wertes auf der Erde).|}{if:sc == 5|Die Oberfläche der Ebene wird mit einem glatteren Material der Reibungszahl {=mu-0.1} belegt.|}" +
         " Der Klotz gleitet weiterhin hinab. Wie ändern sich seine Beschleunigung, die Reibungskraft auf ihn und die Normalkraft der Fläche? (sin 37° = 0,6; cos 37° = 0,8)",
     ),
+    // Kurgular (yalnız v2): k1 = ana kalıp (şekli eklendi); k2 karlı yamaçta malzeme kızağı; k3 depoda 53° eğimli oluktan kayan paket
+    // (kütle yarıya, eğim 37°'ye iner); k4 pistte kayakçı (sırt çantası, mumlanmış kayak); k5 su kaydırağında simit (pompa kapanır).
+    scenarios: [
+      { figure: (v, f) => egikSahne(v, f, { aci: 37, yon: 1, obj: "blok" }) },
+      { // k2: kurtarma ekibinin malzeme kızağı, karlı yamaç (sc: 1 yük 2 katı, 2 sulu kar, 3 yamaç 53°, 5 buzlanma)
+        vars: {
+          sc: { values: [1, 2, 3, 5] },
+          m: { values: [20, 25, 30, 40] },
+          mu: { values: [0.15, 0.2, 0.25] },
+          mu2: "pick(sc, mu, mu + 0.2, mu, mu, mu - 0.1)",
+          s1: 0.6, c1: 0.8,
+          s2: "if(sc == 3, 0.8, 0.6)", c2: "if(sc == 3, 0.6, 0.8)",
+          g2: 10, m2: "if(sc == 1, 2 * m, m)",
+          a1: "10 * (s1 - mu * c1)", a2: "g2 * (s2 - mu2 * c2)",
+          f1: "mu * m * 10 * c1", f2: "mu2 * m2 * g2 * c2",
+          N1: "m * 10 * c1", N2: "m2 * g2 * c2",
+        },
+        where: ["a2 > 0", "mu2 > 0"],
+        changes: [
+          { label: T("Kızağın ivmesi", "Acceleration of the sled", "Beschleunigung des Schlittens"), before: "a1", after: "a2" },
+          { label: T("Kızağa etki eden sürtünme kuvveti", "Friction force on the sled", "Reibungskraft auf den Schlitten"), before: "f1", after: "f2" },
+          { label: T("Yamacın kızağa uyguladığı tepki kuvveti", "Normal force of the slope on the sled", "Normalkraft des Hangs auf den Schlitten"), before: "N1", after: "N2" },
+        ],
+        text: T(
+          "Bir kurtarma ekibi, karla kaplı ve eğim açısı 37° olan bir yamaçta {m} kg kütleli malzeme kızağını kendi hâlinde aşağı bırakıyor ve kızak hızlanarak kayıyor. Kızak ile kar arasındaki kinetik sürtünme katsayısı {mu} değerindedir. " +
+            "{if:sc == 1|Kızağa aynı kütlede ek malzeme yükleniyor; kızağın kütlesi {=2*m} kg oluyor.|}{if:sc == 2|Öğleye doğru kar eriyip sulu kara dönüşüyor; sürtünme katsayısı {=mu+0.2} oluyor.|}{if:sc == 3|Kızak, aynı karla kaplı ama eğim açısı 53° olan daha dik bir yamaçtan bırakılıyor.|}{if:sc == 5|Gece kar donup buzlanıyor; sürtünme katsayısı {=mu-0.1} oluyor.|}" +
+            " Kızak yine aşağı doğru kaydığına göre kızağın ivmesi, kızağa etki eden sürtünme kuvveti ve yamacın kızağa uyguladığı tepki kuvveti nasıl değişir? (sin 37° = 0,6; cos 37° = 0,8{if:sc == 3|; sin 53° = 0,8; cos 53° = 0,6|})",
+          "A rescue team lets a supply sled of mass {m} kg slide freely down a snow-covered slope inclined at 37°, and the sled speeds up. The coefficient of kinetic friction between sled and snow is {mu}. " +
+            "{if:sc == 1|The same mass of extra supplies is loaded onto the sled; its mass becomes {=2*m} kg.|}{if:sc == 2|Towards noon the snow melts into slush; the coefficient of friction becomes {=mu+0.2}.|}{if:sc == 3|The sled is released on a steeper slope inclined at 53°, covered with the same snow.|}{if:sc == 5|Overnight the snow freezes to ice; the coefficient of friction becomes {=mu-0.1}.|}" +
+            " The sled still slides down. How do its acceleration, the friction force on it and the normal force of the slope on it change? (sin 37° = 0.6; cos 37° = 0.8{if:sc == 3|; sin 53° = 0.8; cos 53° = 0.6|})",
+          "Ein Rettungsteam lässt einen Materialschlitten der Masse {m} kg einen schneebedeckten, um 37° geneigten Hang frei hinabgleiten; der Schlitten wird dabei schneller. Die Gleitreibungszahl zwischen Schlitten und Schnee beträgt {mu}. " +
+            "{if:sc == 1|Auf den Schlitten wird zusätzliches Material gleicher Masse geladen; seine Masse beträgt nun {=2*m} kg.|}{if:sc == 2|Gegen Mittag schmilzt der Schnee zu Matsch; die Reibungszahl beträgt nun {=mu+0.2}.|}{if:sc == 3|Der Schlitten wird an einem steileren, gleich verschneiten Hang mit 53° Neigung losgelassen.|}{if:sc == 5|Über Nacht gefriert der Schnee zu Eis; die Reibungszahl beträgt nun {=mu-0.1}.|}" +
+            " Der Schlitten gleitet weiterhin hinab. Wie ändern sich seine Beschleunigung, die Reibungskraft auf ihn und die Normalkraft des Hangs auf ihn? (sin 37° = 0,6; cos 37° = 0,8{if:sc == 3|; sin 53° = 0,8; cos 53° = 0,6|})",
+        ),
+        steps: {
+          tr: [
+            "a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ.",
+            "Önce: a = {a1:2} m/s², f = {f1:2} N, N = {N1:2} N. Sonra: a = {a2:2} m/s², f = {f2:2} N, N = {N2:2} N.",
+            "{if:sc == 1|Kütle 2 katına çıkınca f ve N 2 katına çıkar; ivme kütleye bağlı değildir.|}{if:sc == 2|μ artınca sürtünme artar, ivme azalır; tepki μ'ye bağlı değildir.|}{if:sc == 3|Eğim artınca cosθ azalır: tepki ve sürtünme azalır, ivme artar.|}{if:sc == 5|μ azalınca sürtünme azalır, ivme artar; tepki μ'ye bağlı değildir.|}",
+          ],
+          en: [
+            "a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ.",
+            "Before: a = {a1:2} m/s², f = {f1:2} N, N = {N1:2} N. After: a = {a2:2} m/s², f = {f2:2} N, N = {N2:2} N.",
+            "{if:sc == 1|Doubling the mass doubles f and N; the acceleration does not depend on the mass.|}{if:sc == 2|A larger μ increases friction and lowers the acceleration; the normal force does not depend on μ.|}{if:sc == 3|A steeper slope lowers cosθ: normal force and friction decrease, the acceleration increases.|}{if:sc == 5|A smaller μ lowers friction and increases the acceleration; the normal force does not depend on μ.|}",
+          ],
+          de: [
+            "a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ.",
+            "Vorher: a = {a1:2} m/s², f = {f1:2} N, N = {N1:2} N. Nachher: a = {a2:2} m/s², f = {f2:2} N, N = {N2:2} N.",
+            "{if:sc == 1|Doppelte Masse verdoppelt f und N; die Beschleunigung hängt nicht von der Masse ab.|}{if:sc == 2|Größeres μ erhöht die Reibung und senkt die Beschleunigung; die Normalkraft hängt nicht von μ ab.|}{if:sc == 3|Ein steilerer Hang senkt cosθ: Normalkraft und Reibung sinken, die Beschleunigung steigt.|}{if:sc == 5|Kleineres μ senkt die Reibung und erhöht die Beschleunigung; die Normalkraft hängt nicht von μ ab.|}",
+          ],
+        },
+        figure: (v, f) => egikSahne(v, f, { aci: 37, yon: 1, kat: 6, obj: "kizak" }),
+      },
+      { // k3: depoda 53° eğimli kayma oluğu, paket (sc: 1 kütle yarıya, 2 lastik şerit, 3 eğim 37°'ye iner, 5 parlatma)
+        vars: {
+          sc: { values: [1, 2, 3, 5] },
+          m: { values: [8, 10, 12, 16, 20] },
+          mu: { values: [0.2, 0.3, 0.4, 0.5] },
+          mu2: "pick(sc, mu, mu + 0.2, mu, mu, mu - 0.1)",
+          s1: 0.8, c1: 0.6,
+          s2: "if(sc == 3, 0.6, 0.8)", c2: "if(sc == 3, 0.8, 0.6)",
+          g2: 10, m2: "if(sc == 1, m / 2, m)",
+          a1: "10 * (s1 - mu * c1)", a2: "g2 * (s2 - mu2 * c2)",
+          f1: "mu * m * 10 * c1", f2: "mu2 * m2 * g2 * c2",
+          N1: "m * 10 * c1", N2: "m2 * g2 * c2",
+        },
+        where: ["a2 > 0", "mu2 > 0"],
+        changes: [
+          { label: T("Paketin ivmesi", "Acceleration of the package", "Beschleunigung des Pakets"), before: "a1", after: "a2" },
+          { label: T("Pakete etki eden sürtünme kuvveti", "Friction force on the package", "Reibungskraft auf das Paket"), before: "f1", after: "f2" },
+          { label: T("Oluğun pakete uyguladığı tepki kuvveti", "Normal force of the chute on the package", "Normalkraft der Rutsche auf das Paket"), before: "N1", after: "N2" },
+        ],
+        text: T(
+          "Bir kargo deposunda {m} kg kütleli bir paket, eğim açısı 53° olan metal bir kayma oluğundan aşağı doğru hızlanarak kayıyor. Paket ile oluk arasındaki kinetik sürtünme katsayısı {mu} değerindedir. " +
+            "{if:sc == 1|Paketin içindekilerin yarısı çıkarılıyor; paketin kütlesi {=m/2} kg oluyor.|}{if:sc == 2|Oluğun yüzeyi, sürtünme katsayısı {=mu+0.2} olan lastik bir şeritle kaplanıyor.|}{if:sc == 3|Oluk alçaltılarak eğim açısı 37°'ye indiriliyor; yüzey aynı kalıyor.|}{if:sc == 5|Oluğun yüzeyi parlatılıyor; sürtünme katsayısı {=mu-0.1} oluyor.|}" +
+            " Paket yine aşağı doğru kaydığına göre paketin ivmesi, pakete etki eden sürtünme kuvveti ve oluğun pakete uyguladığı tepki kuvveti nasıl değişir? (sin 53° = 0,8; cos 53° = 0,6{if:sc == 3|; sin 37° = 0,6; cos 37° = 0,8|})",
+          "In a cargo warehouse a package of mass {m} kg slides down a metal chute inclined at 53° and speeds up. The coefficient of kinetic friction between package and chute is {mu}. " +
+            "{if:sc == 1|Half of the contents are taken out of the package; its mass becomes {=m/2} kg.|}{if:sc == 2|The surface of the chute is covered with a rubber strip with a coefficient of friction of {=mu+0.2}.|}{if:sc == 3|The chute is lowered so that its angle becomes 37°; the surface stays the same.|}{if:sc == 5|The surface of the chute is polished; the coefficient of friction becomes {=mu-0.1}.|}" +
+            " The package still slides down. How do its acceleration, the friction force on it and the normal force of the chute on it change? (sin 53° = 0.8; cos 53° = 0.6{if:sc == 3|; sin 37° = 0.6; cos 37° = 0.8|})",
+          "In einem Frachtlager gleitet ein Paket der Masse {m} kg eine um 53° geneigte Metallrutsche beschleunigt hinab. Die Gleitreibungszahl zwischen Paket und Rutsche beträgt {mu}. " +
+            "{if:sc == 1|Die Hälfte des Inhalts wird aus dem Paket genommen; seine Masse beträgt nun {=m/2} kg.|}{if:sc == 2|Die Oberfläche der Rutsche wird mit einem Gummistreifen der Reibungszahl {=mu+0.2} belegt.|}{if:sc == 3|Die Rutsche wird abgesenkt, sodass ihre Neigung 37° beträgt; die Oberfläche bleibt gleich.|}{if:sc == 5|Die Oberfläche der Rutsche wird poliert; die Reibungszahl beträgt nun {=mu-0.1}.|}" +
+            " Das Paket gleitet weiterhin hinab. Wie ändern sich seine Beschleunigung, die Reibungskraft auf es und die Normalkraft der Rutsche? (sin 53° = 0,8; cos 53° = 0,6{if:sc == 3|; sin 37° = 0,6; cos 37° = 0,8|})",
+        ),
+        steps: {
+          tr: [
+            "a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ.",
+            "Önce: a = {a1:2} m/s², f = {f1:2} N, N = {N1:2} N. Sonra: a = {a2:2} m/s², f = {f2:2} N, N = {N2:2} N.",
+            "{if:sc == 1|Kütle yarıya inince f ve N yarıya iner; ivme kütleye bağlı değildir.|}{if:sc == 2|μ artınca sürtünme artar, ivme azalır; tepki μ'ye bağlı değildir.|}{if:sc == 3|Eğim azalınca cosθ artar, sinθ azalır: tepki ve sürtünme artar, ivme azalır.|}{if:sc == 5|μ azalınca sürtünme azalır, ivme artar; tepki μ'ye bağlı değildir.|}",
+          ],
+          en: [
+            "a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ.",
+            "Before: a = {a1:2} m/s², f = {f1:2} N, N = {N1:2} N. After: a = {a2:2} m/s², f = {f2:2} N, N = {N2:2} N.",
+            "{if:sc == 1|Halving the mass halves f and N; the acceleration does not depend on the mass.|}{if:sc == 2|A larger μ increases friction and lowers the acceleration; the normal force does not depend on μ.|}{if:sc == 3|A smaller angle raises cosθ and lowers sinθ: normal force and friction increase, the acceleration decreases.|}{if:sc == 5|A smaller μ lowers friction and increases the acceleration; the normal force does not depend on μ.|}",
+          ],
+          de: [
+            "a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ.",
+            "Vorher: a = {a1:2} m/s², f = {f1:2} N, N = {N1:2} N. Nachher: a = {a2:2} m/s², f = {f2:2} N, N = {N2:2} N.",
+            "{if:sc == 1|Halbe Masse halbiert f und N; die Beschleunigung hängt nicht von der Masse ab.|}{if:sc == 2|Größeres μ erhöht die Reibung und senkt die Beschleunigung; die Normalkraft hängt nicht von μ ab.|}{if:sc == 3|Kleinere Neigung erhöht cosθ und senkt sinθ: Normalkraft und Reibung steigen, die Beschleunigung sinkt.|}{if:sc == 5|Kleineres μ senkt die Reibung und erhöht die Beschleunigung; die Normalkraft hängt nicht von μ ab.|}",
+          ],
+        },
+        figure: (v, f) => egikSahne(v, f, { aci: 53, yon: -1, obj: "koli" }),
+      },
+      { // k4: pistte kayakçı (sc: 1 sırt çantası m/4, 2 yumuşak kar μ+0,1, 3 pist 53°, 5 mumlanmış kayak μ−0,05)
+        vars: {
+          sc: { values: [1, 2, 3, 5] },
+          m: { values: [60, 64, 72, 80] },
+          mu: { values: [0.1, 0.15, 0.2] },
+          mu2: "pick(sc, mu, mu + 0.1, mu, mu, mu - 0.05)",
+          s1: 0.6, c1: 0.8,
+          s2: "if(sc == 3, 0.8, 0.6)", c2: "if(sc == 3, 0.6, 0.8)",
+          g2: 10, m2: "if(sc == 1, 1.25 * m, m)",
+          a1: "10 * (s1 - mu * c1)", a2: "g2 * (s2 - mu2 * c2)",
+          f1: "mu * m * 10 * c1", f2: "mu2 * m2 * g2 * c2",
+          N1: "m * 10 * c1", N2: "m2 * g2 * c2",
+        },
+        where: ["a2 > 0", "mu2 > 0"],
+        changes: [
+          { label: T("Kayakçının ivmesi", "Acceleration of the skier", "Beschleunigung des Skifahrers"), before: "a1", after: "a2" },
+          { label: T("Kayakçıya etki eden sürtünme kuvveti", "Friction force on the skier", "Reibungskraft auf den Skifahrer"), before: "f1", after: "f2" },
+          { label: T("Pistin kayakçıya uyguladığı tepki kuvveti", "Normal force of the piste on the skier", "Normalkraft der Piste auf den Skifahrer"), before: "N1", after: "N2" },
+        ],
+        text: T(
+          "{m} kg kütleli bir kayakçı, eğim açısı 37° olan bir pistte kayaklarıyla dümdüz aşağı doğru hızlanarak kayıyor. Kayaklar ile kar arasındaki kinetik sürtünme katsayısı {mu} değerindedir. " +
+            "{if:sc == 1|Kayakçı sırtına {=m/4} kg'lık bir çanta alıyor.|}{if:sc == 2|Kayakçı, karı güneşte yumuşamış bir bölüme geçiyor; orada sürtünme katsayısı {=mu+0.1} oluyor.|}{if:sc == 3|Kayakçı, aynı karla kaplı ama eğim açısı 53° olan dik bir pistten iniyor.|}{if:sc == 5|Kayakların tabanı mumlanıyor; sürtünme katsayısı {=mu-0.05} oluyor.|}" +
+            " Kayakçı yine aşağı doğru kaydığına göre kayakçının ivmesi, kayakçıya etki eden sürtünme kuvveti ve pistin kayakçıya uyguladığı tepki kuvveti nasıl değişir? (Kayakçıyı eşyalarıyla tek cisim sayın; hava direnci önemsizdir. sin 37° = 0,6; cos 37° = 0,8{if:sc == 3|; sin 53° = 0,8; cos 53° = 0,6|})",
+          "A skier of mass {m} kg skis straight down a piste inclined at 37° and speeds up. The coefficient of kinetic friction between skis and snow is {mu}. " +
+            "{if:sc == 1|The skier puts on a backpack of {=m/4} kg.|}{if:sc == 2|The skier moves onto a part where the snow has softened in the sun; there the coefficient of friction is {=mu+0.1}.|}{if:sc == 3|The skier goes down a steep piste inclined at 53°, covered with the same snow.|}{if:sc == 5|The bases of the skis are waxed; the coefficient of friction becomes {=mu-0.05}.|}" +
+            " The skier still slides down. How do the acceleration of the skier, the friction force on the skier and the normal force of the piste on the skier change? (Treat the skier with the equipment as one body; air resistance is negligible. sin 37° = 0.6; cos 37° = 0.8{if:sc == 3|; sin 53° = 0.8; cos 53° = 0.6|})",
+          "Ein Skifahrer der Masse {m} kg fährt eine um 37° geneigte Piste geradeaus hinab und wird dabei schneller. Die Gleitreibungszahl zwischen Skiern und Schnee beträgt {mu}. " +
+            "{if:sc == 1|Der Skifahrer setzt einen Rucksack von {=m/4} kg auf.|}{if:sc == 2|Der Skifahrer wechselt auf einen Abschnitt, in dem der Schnee in der Sonne weich geworden ist; dort beträgt die Reibungszahl {=mu+0.1}.|}{if:sc == 3|Der Skifahrer fährt eine gleich verschneite, steile Piste mit 53° Neigung hinab.|}{if:sc == 5|Die Laufflächen der Skier werden gewachst; die Reibungszahl beträgt nun {=mu-0.05}.|}" +
+            " Der Skifahrer gleitet weiterhin hinab. Wie ändern sich seine Beschleunigung, die Reibungskraft auf ihn und die Normalkraft der Piste auf ihn? (Skifahrer mit Ausrüstung als ein Körper; Luftwiderstand vernachlässigbar. sin 37° = 0,6; cos 37° = 0,8{if:sc == 3|; sin 53° = 0,8; cos 53° = 0,6|})",
+        ),
+        steps: {
+          tr: [
+            "a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ.",
+            "Önce: a = {a1:2} m/s², f = {f1:2} N, N = {N1:2} N. Sonra: a = {a2:2} m/s², f = {f2:2} N, N = {N2:2} N.",
+            "{if:sc == 1|Çantayla kütle {=1.25*m} kg olur: f ve N artar; ivme kütleye bağlı değildir.|}{if:sc == 2|μ artınca sürtünme artar, ivme azalır; tepki μ'ye bağlı değildir.|}{if:sc == 3|Eğim artınca cosθ azalır: tepki ve sürtünme azalır, ivme artar.|}{if:sc == 5|μ azalınca sürtünme azalır, ivme artar; tepki μ'ye bağlı değildir.|}",
+          ],
+          en: [
+            "a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ.",
+            "Before: a = {a1:2} m/s², f = {f1:2} N, N = {N1:2} N. After: a = {a2:2} m/s², f = {f2:2} N, N = {N2:2} N.",
+            "{if:sc == 1|With the backpack the mass is {=1.25*m} kg: f and N increase; the acceleration does not depend on the mass.|}{if:sc == 2|A larger μ increases friction and lowers the acceleration; the normal force does not depend on μ.|}{if:sc == 3|A steeper piste lowers cosθ: normal force and friction decrease, the acceleration increases.|}{if:sc == 5|A smaller μ lowers friction and increases the acceleration; the normal force does not depend on μ.|}",
+          ],
+          de: [
+            "a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ.",
+            "Vorher: a = {a1:2} m/s², f = {f1:2} N, N = {N1:2} N. Nachher: a = {a2:2} m/s², f = {f2:2} N, N = {N2:2} N.",
+            "{if:sc == 1|Mit Rucksack beträgt die Masse {=1.25*m} kg: f und N steigen; die Beschleunigung hängt nicht von der Masse ab.|}{if:sc == 2|Größeres μ erhöht die Reibung und senkt die Beschleunigung; die Normalkraft hängt nicht von μ ab.|}{if:sc == 3|Eine steilere Piste senkt cosθ: Normalkraft und Reibung sinken, die Beschleunigung steigt.|}{if:sc == 5|Kleineres μ senkt die Reibung und erhöht die Beschleunigung; die Normalkraft hängt nicht von μ ab.|}",
+          ],
+        },
+        figure: (v, f) => egikSahne(v, f, { aci: 37, yon: -1, kat: 6, obj: "kayakci" }),
+      },
+      { // k5: su parkında kaydırakta şişme simit (sc: 1 ikili simit 2 katı kütle, 2 pompa kapanır μ+0,2, 3 kaydırak 53°)
+        vars: {
+          sc: { values: [1, 2, 3] },
+          m: { values: [50, 60, 70, 80] },
+          mu: { values: [0.05, 0.1] },
+          mu2: "pick(sc, mu, mu + 0.2, mu)",
+          s1: 0.6, c1: 0.8,
+          s2: "if(sc == 3, 0.8, 0.6)", c2: "if(sc == 3, 0.6, 0.8)",
+          g2: 10, m2: "if(sc == 1, 2 * m, m)",
+          a1: "10 * (s1 - mu * c1)", a2: "g2 * (s2 - mu2 * c2)",
+          f1: "mu * m * 10 * c1", f2: "mu2 * m2 * g2 * c2",
+          N1: "m * 10 * c1", N2: "m2 * g2 * c2",
+        },
+        where: ["a2 > 0", "mu2 > 0"],
+        changes: [
+          { label: T("Simidin ivmesi", "Acceleration of the tube", "Beschleunigung des Reifens"), before: "a1", after: "a2" },
+          { label: T("Simide etki eden sürtünme kuvveti", "Friction force on the tube", "Reibungskraft auf den Reifen"), before: "f1", after: "f2" },
+          { label: T("Kaydırağın simide uyguladığı tepki kuvveti", "Normal force of the slide on the tube", "Normalkraft der Rutsche auf den Reifen"), before: "N1", after: "N2" },
+        ],
+        text: T(
+          "Bir su parkında bir kişi, şişme simidine oturmuş hâlde eğim açısı 37° olan bir kaydıraktan aşağı doğru hızlanarak kayıyor; kişi ile simidin toplam kütlesi {m} kg'dır. Kaydırağın üzerinden su aktığı için simit ile kaydırak arasındaki kinetik sürtünme katsayısı yalnızca {mu} değerindedir. " +
+            "{if:sc == 1|Kişi, aynı kütlede bir arkadaşıyla ikili bir simide biniyor; toplam kütle {=2*m} kg oluyor.|}{if:sc == 2|Kaydırağın su pompası kapanıyor; kuruyan yüzeyde sürtünme katsayısı {=mu+0.2} oluyor.|}{if:sc == 3|Kişi, aynı ıslak yüzeyli ama eğim açısı 53° olan daha dik bir kaydıraktan kayıyor.|}" +
+            " Simit yine aşağı doğru kaydığına göre simidin ivmesi, simide etki eden sürtünme kuvveti ve kaydırağın simide uyguladığı tepki kuvveti nasıl değişir? (Kişiyi simitle tek cisim sayın; sin 37° = 0,6; cos 37° = 0,8{if:sc == 3|; sin 53° = 0,8; cos 53° = 0,6|})",
+          "At a water park a person sitting on an inflatable tube slides down a water slide inclined at 37° and speeds up; the total mass of person and tube is {m} kg. Because water flows over the slide, the coefficient of kinetic friction between tube and slide is only {mu}. " +
+            "{if:sc == 1|The person gets on a double tube with a friend of the same mass; the total mass becomes {=2*m} kg.|}{if:sc == 2|The water pump of the slide is switched off; on the drying surface the coefficient of friction becomes {=mu+0.2}.|}{if:sc == 3|The person slides down a steeper slide inclined at 53° with the same wet surface.|}" +
+            " The tube still slides down. How do the acceleration of the tube, the friction force on the tube and the normal force of the slide on the tube change? (Treat the person and the tube as one body; sin 37° = 0.6; cos 37° = 0.8{if:sc == 3|; sin 53° = 0.8; cos 53° = 0.6|})",
+          "In einem Wasserpark rutscht eine Person, auf einem Schwimmreifen sitzend, eine um 37° geneigte Wasserrutsche hinab und wird dabei schneller; Person und Reifen haben zusammen die Masse {m} kg. Weil Wasser über die Rutsche fließt, beträgt die Gleitreibungszahl zwischen Reifen und Rutsche nur {mu}. " +
+            "{if:sc == 1|Die Person setzt sich mit einer gleich schweren Freundin auf einen Doppelreifen; die Gesamtmasse beträgt nun {=2*m} kg.|}{if:sc == 2|Die Wasserpumpe der Rutsche wird abgeschaltet; auf der trocknenden Fläche beträgt die Reibungszahl nun {=mu+0.2}.|}{if:sc == 3|Die Person rutscht eine steilere Rutsche mit 53° Neigung und gleich nasser Oberfläche hinab.|}" +
+            " Der Reifen gleitet weiterhin hinab. Wie ändern sich die Beschleunigung des Reifens, die Reibungskraft auf ihn und die Normalkraft der Rutsche auf ihn? (Person und Reifen als ein Körper; sin 37° = 0,6; cos 37° = 0,8{if:sc == 3|; sin 53° = 0,8; cos 53° = 0,6|})",
+        ),
+        steps: {
+          tr: [
+            "a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ.",
+            "Önce: a = {a1:2} m/s², f = {f1:2} N, N = {N1:2} N. Sonra: a = {a2:2} m/s², f = {f2:2} N, N = {N2:2} N.",
+            "{if:sc == 1|Kütle 2 katına çıkınca f ve N 2 katına çıkar; ivme kütleye bağlı değildir.|}{if:sc == 2|μ artınca sürtünme artar, ivme azalır; tepki μ'ye bağlı değildir.|}{if:sc == 3|Eğim artınca cosθ azalır: tepki ve sürtünme azalır, ivme artar.|}",
+          ],
+          en: [
+            "a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ.",
+            "Before: a = {a1:2} m/s², f = {f1:2} N, N = {N1:2} N. After: a = {a2:2} m/s², f = {f2:2} N, N = {N2:2} N.",
+            "{if:sc == 1|Doubling the mass doubles f and N; the acceleration does not depend on the mass.|}{if:sc == 2|A larger μ increases friction and lowers the acceleration; the normal force does not depend on μ.|}{if:sc == 3|A steeper slide lowers cosθ: normal force and friction decrease, the acceleration increases.|}",
+          ],
+          de: [
+            "a = g·(sinθ − μ·cosθ), f = μ·m·g·cosθ, N = m·g·cosθ.",
+            "Vorher: a = {a1:2} m/s², f = {f1:2} N, N = {N1:2} N. Nachher: a = {a2:2} m/s², f = {f2:2} N, N = {N2:2} N.",
+            "{if:sc == 1|Doppelte Masse verdoppelt f und N; die Beschleunigung hängt nicht von der Masse ab.|}{if:sc == 2|Größeres μ erhöht die Reibung und senkt die Beschleunigung; die Normalkraft hängt nicht von μ ab.|}{if:sc == 3|Eine steilere Rutsche senkt cosθ: Normalkraft und Reibung sinken, die Beschleunigung steigt.|}",
+          ],
+        },
+        figure: (v, f) => egikSahne(v, f, { aci: 37, yon: 1, kat: 4, obj: "simit" }),
+      },
+    ],
   });
 
   // ---------- 3) Eğik atılan top duvara hangi yükseklikte çarpar? (şekilli) ----------

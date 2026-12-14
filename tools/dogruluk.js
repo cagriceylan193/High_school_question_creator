@@ -4796,8 +4796,13 @@ const SOLVERS = {
         const N = m * g * cs, f = mu * N, a = (m * g * sn - f) / m;   // eğim boyunca Newton II
         return [a, f, N];
       };
-      const A = st(s.m, s.mu, 37, 10);
-      const B = s.sc === 1 ? st(2 * s.m, s.mu, 37, 10) : s.sc === 2 ? st(s.m, s.mu + 0.2, 37, 10) : s.sc === 3 ? st(s.m, s.mu, 53, 10) : s.sc === 4 ? st(s.m, s.mu, 37, 10 / 6) : st(s.m, s.mu - 0.1, 37, 10);
+      // kurgu: k1 blok/k2 kızak/k5 simit 37° (sc1 kütle ×2, sc2 μ+0,2, sc3 53°, sc4 Ay g/6, sc5 μ−0,1);
+      // k3 paket 53° (sc1 kütle /2, sc3 37°'ye iner); k4 kayakçı (sc1 kütle ×1,25, sc2 μ+0,1, sc5 μ−0,05)
+      const k = s.kurgu || 1, th0 = k === 3 ? 53 : 37, th1 = s.sc === 3 ? 90 - th0 : th0;
+      const km = s.sc !== 1 ? 1 : k === 3 ? 0.5 : k === 4 ? 1.25 : 2;
+      const dmu = s.sc === 2 ? (k === 4 ? 0.1 : 0.2) : s.sc === 5 ? (k === 4 ? -0.05 : -0.1) : 0;
+      const A = st(s.m, s.mu, th0, 10);
+      const B = st(s.m * km, s.mu + dmu, th1, s.sc === 4 ? 10 / 6 : 10);
       return [0, 1, 2].map((i) => [A[i], B[i]]);
     },
   },
