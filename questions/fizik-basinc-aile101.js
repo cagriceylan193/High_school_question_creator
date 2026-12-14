@@ -36,7 +36,7 @@
         figure: (v, f) => {
           const s = f.svg(400, 200), y2 = 130 - v.h / 8;
           s.add(f.ground(20, 120, 180), f.poly([[120, 180], [330, y2 + 30], [380, y2 + 30], [380, 180]], "ghost"), f.yapi(60, 180, "teleferik", { x2: 340, y2, t: 0.45 }));
-          s.add(f.dimV(372, 150, y2, "Δh", true, true), f.line(40, 150, 380, 150, "dash"));
+          s.add(f.dimV(372, 150, y2, "", true, true), f.line(40, 150, 380, 150, "dash"));
           etiketler(s, f, 30, 30, ["Δh = " + f.n(v.h) + " m", FC(f, "hava: 1,1 kg/m³", "air: 1.1 kg/m³", "Luft: 1,1 kg/m³"), "ΔP = ?"]);
           return s;
         },
@@ -71,7 +71,7 @@
           const s = f.svg(400, 200);
           s.add(f.ground(20, 380, 180), f.poly([[160, 180], [290, 110], [380, 110], [380, 180]], "ghost"));
           s.add(f.barometre(70, 180, 88, { L: 112 }), f.barometre(335, 110, 80, { L: 92 }));
-          s.add(f.dimV(276, 180, 110, "h = " + f.n(v.h) + " m", true, true));
+          s.add(f.dimV(276, 180, 110, "h = " + f.n(v.h) + " m", false, true));
           etiketler(s, f, 120, 24, [FC(f, "hava: 1,2 kg/m³", "air: 1.2 kg/m³", "Luft: 1,2 kg/m³"), FC(f, "cıva: 13,6 g/cm³", "mercury: 13.6 g/cm³", "Quecksilber: 13,6 g/cm³"), FC(f, "zirvede düşüş: ? mm", "drop at summit: ? mm", "Abfall am Gipfel: ? mm")]);
           s.add(f.text(20, 14, FC(f, "(ölçeksiz)", "(not to scale)", "(nicht maßstäblich)"), { a: "start", size: 10, cls: "mut" }));
           return s;

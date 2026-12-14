@@ -263,7 +263,7 @@
           const s = f.svg(400, 200), y0 = 50, M = [200, 91];
           s.add(f.line(60, y0 - 10, 60, 196, "ln thick"), f.line(340, y0 - 10, 340, 196, "ln thick"), f.line(60, y0, ...M), f.line(...M, 340, y0), f.line(60, y0, 340, y0, "dash"));
           s.add(f.asiliNesne(200, 91, "gomlek"));
-          s.add(f.dimV(232, y0, M[1], "0,7 m"), f.dimH(60, 340, 172, "4,8 m"), f.text(200, 150, "G = " + f.n(v.G) + " N", { halo: true }), f.text(120, 38, "T = ?", { cls: "b", halo: true }));
+          s.add(f.dimV(232, y0, M[1], "0,7 m", true, true), f.dimH(60, 340, 182, "4,8 m"), f.text(200, 150, "G = " + f.n(v.G) + " N", { halo: true }), f.text(120, 38, "T = ?", { cls: "b", halo: true }));
           return s;
         },
         text: X((w) => w("Aralarında 4,8 m bulunan iki direğe aynı yükseklikten bağlanan bir çamaşır ipinin tam ortasına ağırlığı G = {G} N olan ıslak bir gömlek asılıyor. İpin ortası 0,7 m sarkıyor. İpin ağırlığı ihmal edildiğine göre ipteki gerilme kuvveti T kaç N'dur?",
