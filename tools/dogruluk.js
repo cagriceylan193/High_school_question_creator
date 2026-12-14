@@ -2021,7 +2021,9 @@ const SOLVERS = {
   },
   "fiz11-ealan-sifir-nokta-yargi": {
     statements: (s) => {
-      const k = 9e9, D = s.d / 100, qK = s.s1 * s.m1 * 1e-6, qL = s.s2 * s.m2 * 1e-6;
+      // yük birimi kurguya göre: k1–k2 μC, k3 ve k5 nC, k4 bilye başına m·10¹¹ elektron (e = 1,6·10⁻¹⁹ C)
+      const ku = s.kurgu || 1, U = ku <= 2 ? 1e-6 : ku === 4 ? 1e11 * 1.6e-19 : 1e-9;
+      const k = 9e9, D = s.d / 100, qK = s.s1 * s.m1 * U, qL = s.s2 * s.m2 * U;
       const E = (x) => (k * qK * Math.sign(x)) / (x * x) + (k * qL * Math.sign(x - D)) / ((x - D) * (x - D));
       // sıfır noktasını tara: doğru üzerinde işaret değişimi (yük konumları hariç)
       let zero = null;
