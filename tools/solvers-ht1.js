@@ -162,3 +162,24 @@ S["yazili-basinc-ht1-kesit-aktarma-basinc-kuvvet"] = {
     },
   },
 };
+
+S["yazili-basinc-ht1-kati-ust-uste-kesme-oran"] = {
+  parts: {
+    0: (s) => {
+      const k = s.kurgu, g = 10;
+      if (k === 1) { const V = 0.5 * 0.5 * (s.h / 100), m = s.d * V; return m * g / (0.25) / 1000; }
+      if (k === 2) { const A = 0.3 * (s.b / 100), m = 2700 * A * (s.h / 100); return m * g / A / 1000; }
+      if (k === 3) { const m = s.d * Math.pow(s.b / 100, 3); return m * g / Math.pow(s.b / 100, 2) / 1000; }
+      if (k === 4) return s.m2 * g / (s.A2 / 1e4) / 1000;
+      return (s.m1 + s.m2) * g / (4 * s.s / 1e4) / 1000;
+    },
+    1: (s) => {
+      const k = s.kurgu, g = 10;
+      if (k === 1) { const A = 0.25, Vk = A * ((s.h - s.h / 4) / 100), m = s.d * Vk; return m * g / A / 1000; }
+      if (k === 2) { const A = ((s.a - s.c) / 100) * (s.b / 100), m = 2700 * A * (s.h / 100); return m * g; }
+      if (k === 3) { const a = s.a / 100, b = s.b / 100, m = s.d * (a * a * a + b * b * b); return m * g / (a * a) / 1000; }
+      if (k === 4) return (s.m1 + s.m2) * g / (s.A1 / 1e4) / 1000;
+      return (s.m1 + s.m2) * g / (3 * s.s / 1e4) / 1000;
+    },
+  },
+};
