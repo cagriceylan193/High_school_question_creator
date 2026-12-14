@@ -1,5 +1,6 @@
 // FİZİK · enerji (9. sınıf, Maarif 10) — aile103 (#158): açık uçlu kalıplar.
 //   1) referans düzeyine göre potansiyel enerji, değişimi ve yer çekiminin işi,
+//   2) iki aşamalı enerji dönüşümünde verim zinciri ve yararlı enerjiyle kaldırma yüksekliği,
 // Tüm sorular, metinler ve şekiller bu proje için özgün yazılmıştır (MEB/ÖSYM/yayınevi sorularından alınmamıştır).
 // Cevaplar kodla hesaplanır; tools/dogruluk.js bağımsız çözümle (tools/solvers-aile103.js) yeniden hesaplar.
 (function () {
@@ -57,9 +58,9 @@
             "When the object is taken from A to B, what is the change in its potential energy (ΔE<sub>P</sub> = E<sub>P,B</sub> − E<sub>P,A</sub>), with its sign, in J?",
             "Wie groß ist die Änderung der Lageenergie (ΔE<sub>P</sub> = E<sub>P,B</sub> − E<sub>P,A</sub>) mit Vorzeichen in J, wenn der Körper von A nach B gebracht wird?"),
           partial: [{ points: 1, text: L3("Değişimin yalnız A ile B arasındaki yükseklik farkına bağlı olduğunu kullanır.", "Uses that the change depends only on the height difference between A and B.", "Nutzt, dass die Änderung nur vom Höhenunterschied zwischen A und B abhängt.") }],
-          solution: L3("1. referansla: E<sub>P,B</sub> = {m} · 10 · ({=hB-h1:1}) = {=m*10*(hB-h1):1} J → ΔE<sub>P</sub> = {=m*10*(hB-h1):1} − ({EA1}) = {dE} J. 2. referansla: {=m*10*(hB-h2):1} − ({EA2}) = {dE} J. İkisi de m · g · (h<sub>B</sub> − h<sub>A</sub>) = {m} · 10 · ({=hB-hA:1}) = {dE} J verir.",
-            "With the 1st reference: E<sub>P,B</sub> = {m} · 10 · ({=hB-h1:1}) = {=m*10*(hB-h1):1} J → ΔE<sub>P</sub> = {=m*10*(hB-h1):1} − ({EA1}) = {dE} J. With the 2nd reference: {=m*10*(hB-h2):1} − ({EA2}) = {dE} J. Both give m · g · (h<sub>B</sub> − h<sub>A</sub>) = {m} · 10 · ({=hB-hA:1}) = {dE} J.",
-            "Mit dem 1. Bezugsniveau: E<sub>P,B</sub> = {m} · 10 · ({=hB-h1:1}) = {=m*10*(hB-h1):1} J → ΔE<sub>P</sub> = {=m*10*(hB-h1):1} − ({EA1}) = {dE} J. Mit dem 2.: {=m*10*(hB-h2):1} − ({EA2}) = {dE} J. Beide ergeben m · g · (h<sub>B</sub> − h<sub>A</sub>) = {m} · 10 · ({=hB-hA:1}) = {dE} J.") },
+          solution: L3("1. maddedeki düzeye göre: E<sub>P,B</sub> = {m} · 10 · ({=hB-h1:1}) = {=m*10*(hB-h1):1} J → ΔE<sub>P</sub> = {=m*10*(hB-h1):1} − ({EA1}) = {dE} J. 2. maddedeki düzeye göre: {=m*10*(hB-h2):1} − ({EA2}) = {dE} J. İkisi de m · g · (h<sub>B</sub> − h<sub>A</sub>) = {m} · 10 · ({=hB-hA:1}) = {dE} J verir.",
+            "With the level of part 1: E<sub>P,B</sub> = {m} · 10 · ({=hB-h1:1}) = {=m*10*(hB-h1):1} J → ΔE<sub>P</sub> = {=m*10*(hB-h1):1} − ({EA1}) = {dE} J. With the level of part 2: {=m*10*(hB-h2):1} − ({EA2}) = {dE} J. Both give m · g · (h<sub>B</sub> − h<sub>A</sub>) = {m} · 10 · ({=hB-hA:1}) = {dE} J.",
+            "Mit dem Niveau aus Teil 1: E<sub>P,B</sub> = {m} · 10 · ({=hB-h1:1}) = {=m*10*(hB-h1):1} J → ΔE<sub>P</sub> = {=m*10*(hB-h1):1} − ({EA1}) = {dE} J. Mit dem Niveau aus Teil 2: {=m*10*(hB-h2):1} − ({EA2}) = {dE} J. Beide ergeben m · g · (h<sub>B</sub> − h<sub>A</sub>) = {m} · 10 · ({=hB-hA:1}) = {dE} J.") },
         { kind: "number", points: 1, unit: "J", answer: "Wg", decimals: 1,
           text: L3("A'dan B'ye giderken yer çekimi kuvvetinin cisim üzerinde yaptığı iş işaretiyle kaç J'dür?", "What work, with its sign, does the gravitational force do on the object from A to B, in J?", "Welche Arbeit verrichtet die Gewichtskraft am Körper von A nach B mit Vorzeichen in J?"),
           solution: L3("Yer çekiminin işi potansiyel enerji değişiminin ters işaretlisidir: W = −ΔE<sub>P</sub> = {Wg} J. {if:hB < hA|Cisim alçaldığı için iş pozitiftir.|Cisim yükseldiği için iş negatiftir.}",
@@ -162,6 +163,115 @@
           text: X((w) => w("Bir şantiyede kütlesi {m} kg olan harç dolu bir kova, yerden {hA} m yükseklikteki bir yük aracının kasasından (A) vinçle alınıp yerden {hB} m yükseklikteki iskele platformuna (B) bırakılıyor. Vinç kulesinin tepesi yerden {h2} m yüksektedir (şekil, ölçekli; g = 10 m/s²). Aşağıdaki soruları cevaplayınız.",
             "On a building site a bucket full of mortar, of mass {m} kg, is lifted by a crane from a truck bed {hA} m above the ground (A) and set down on a scaffold platform {hB} m above the ground (B). The top of the crane tower is {h2} m above the ground (figure, to scale; g = 10 m/s²). Answer the questions.",
             "Auf einer Baustelle hebt ein Kran einen mit Mörtel gefüllten Eimer der Masse {m} kg von einer Ladefläche {hA} m über dem Boden (A) auf eine Gerüstplattform {hB} m über dem Boden (B). Die Spitze des Kranturms ist {h2} m über dem Boden (Abbildung, maßstäblich; g = 10 m/s²). Beantworte die Fragen.")),
+        },
+      ],
+    });
+  }
+  // ---------- 2) İki aşamalı dönüşümde verim zinciri (FİZ.10.2.2, FİZ.10.2.3) ----------
+  {
+    // Dönüşüm zinciri: üstte kaynak → 1. dönüştürücü → 2. dönüştürücü; altta kayıp okları ve kaldırılan yük (h sorulur).
+    // o: {k: [tr,en,de] kaynak, d1, d2, yuk: [tr,en,de] yük adı, ciz: (s, f, x, y) yük simgesi}
+    const zincir = (o) => (v, f) => {
+      const s = f.svg(340, 190), w = 92, g = 22, y = 18, hb = 46, X0 = 10;
+      const yuzde = (x) => f.t({ tr: "%" + f.n(x), en: f.n(x) + "%", de: f.n(x) + " %" });
+      const kutu = [[o.k, "E = " + f.$("Ein") + " kJ"], [o.d1, "η₁ = " + yuzde(v.e1)], [o.d2, "η₂ = " + yuzde(v.e2)]];
+      kutu.forEach(([ad, alt], i) => {
+        const x = X0 + i * (w + g);
+        s.add(f.rect(x, y, w, hb, i ? "obj" : "thead", 6), f.text(x + w / 2, y + 14, FC(f, ...ad), { cls: "b", size: 12 }), f.text(x + w / 2, y + 32, alt, { size: 12 }));
+        if (i) s.add(f.arrow(x - g + 2, y + hb / 2, x - 2, y + hb / 2, "acc", 7));
+        if (i) s.add(f.arrow(x + 20, y + hb + 2, x + 4, y + hb + 28, "thin", 6), f.text(x + 2, y + hb + 38, FC(f, "kayıp", "loss", "Verlust"), { cls: "mut", a: "middle", halo: true }));
+      });
+      const xc = X0 + 2 * (w + g) + w / 2, yz = 176;
+      s.add(f.arrow(xc, y + hb + 2, xc, 104, "acc", 7), f.ground(196, 334, yz));
+      o.ciz(s, f, xc, yz, v);
+      s.add(f.text(14, 150, FC(f, ...o.yuk), { cls: "mut", a: "start" }), f.text(14, 168, "m = " + f.$("m") + " kg", { cls: "mut", a: "start" }));
+      return s;
+    };
+    const ZV = { E1: "Ein * e1 / 100", E2: "E1 * e2 / 100", et: "e1 * e2 / 100", Ek: "Ein - E2", h: "E2 * 1000 / (m * 10)" };
+    const zk = (hmin, hmax) => [isInt("10 * E1"), isInt("10 * E2"), isInt("10 * et"), isInt("10 * h"), `h >= ${hmin}`, `h <= ${hmax}`];
+    // yükseklik oku (ölçeksiz değil: kaldırma yönünü ve h'yi gösterir; değer sorulduğu için yazılmaz)
+    const yukari = (s, f, x, y0, y1) => s.add(f.arrow(x, y0, x, y1, "thin", 6), f.text(x + 6, (y0 + y1) / 2, "h", { cls: "mut", a: "start", halo: true }));
+    const D1 = L3("{if:kurgu == 1|güneş panelinin|{if:kurgu == 2|türbinin|{if:kurgu == 3|jeneratörün|{if:kurgu == 4|kasların|şarj cihazı ile akünün}}}}",
+      "{if:kurgu == 1|solar panel|{if:kurgu == 2|turbine|{if:kurgu == 3|generator|{if:kurgu == 4|muscles|charger and battery}}}}",
+      "{if:kurgu == 1|des Solarmoduls|{if:kurgu == 2|der Turbine|{if:kurgu == 3|des Generators|{if:kurgu == 4|der Muskeln|von Ladegerät und Akku}}}}");
+
+    QB.add({
+      id: "yazili-enerji-verim-iki-asamali-donusum", subject: "fizik", topic: "enerji", grade: 9, level: 3,
+      aile: "aile103", outcome: "FİZ.10.2.2",
+      type: "yazili",
+      parts: [
+        { kind: "number", points: 2, unit: "kJ", answer: "E1", decimals: 1,
+          text: L3("Birinci dönüşümün sonunda (" + D1.tr + " çıkışında) elde edilen enerji kaç kJ'dür?", "How much energy, in kJ, is obtained at the end of the first conversion (at the output of the " + D1.en + ")?", "Wie viel Energie in kJ liefert die erste Umwandlung (am Ausgang " + D1.de + ")?"),
+          solution: L3("Verim = (yararlı enerji / verilen enerji). E₁ = E · η₁ = {Ein} · {e1} / 100 = {E1} kJ.", "Efficiency = useful energy / input energy. E₁ = E · η₁ = {Ein} · {e1} / 100 = {E1} kJ.", "Wirkungsgrad = Nutzenergie / zugeführte Energie. E₁ = E · η₁ = {Ein} · {e1} / 100 = {E1} kJ.") },
+        { kind: "number", points: 2, unit: "kJ", answer: "E2", decimals: 1,
+          text: L3("İkinci dönüşümün sonunda yükü kaldırmaya harcanan yararlı enerji kaç kJ'dür?", "How much useful energy, in kJ, is used to lift the load at the end of the second conversion?", "Wie viel Nutzenergie in kJ steht nach der zweiten Umwandlung zum Heben der Last zur Verfügung?"),
+          solution: L3("İkinci dönüştürücüye E₁ girer: E₂ = E₁ · η₂ = {E1} · {e2} / 100 = {E2} kJ.", "E₁ enters the second converter: E₂ = E₁ · η₂ = {E1} · {e2} / 100 = {E2} kJ.", "E₁ geht in den zweiten Wandler: E₂ = E₁ · η₂ = {E1} · {e2} / 100 = {E2} kJ.") },
+        { kind: "number", points: 1, unit: "%", answer: "et", decimals: 1,
+          text: L3("Zincirin toplam verimi yüzde kaçtır?", "What is the overall efficiency of the chain, in percent?", "Wie groß ist der Gesamtwirkungsgrad der Kette in Prozent?"),
+          solution: L3("η = E₂ / E = {E2} / {Ein} = %{et}; bu, η₁ · η₂ = {=e1/100:2} · {=e2/100:2} çarpımına eşittir (verimler toplanmaz, çarpılır).", "η = E₂ / E = {E2} / {Ein} = {et}%; this equals η₁ · η₂ = {=e1/100:2} · {=e2/100:2} (efficiencies multiply, they do not add).", "η = E₂ / E = {E2} / {Ein} = {et} %; das ist η₁ · η₂ = {=e1/100:2} · {=e2/100:2} (Wirkungsgrade werden multipliziert, nicht addiert).") },
+        { kind: "number", points: 1, unit: "kJ", answer: "Ek", decimals: 1,
+          text: L3("Zincirde yararlı işe dönüşmeyen toplam enerji kaç kJ'dür?", "How much energy in total, in kJ, is not converted into useful work in the chain?", "Wie viel Energie in kJ wird in der Kette insgesamt nicht in Nutzarbeit umgewandelt?"),
+          solution: L3("Enerji korunur: kayıp = E − E₂ = {Ein} − {E2} = {Ek} kJ (1. aşamada {=Ein-E1:1} kJ, 2. aşamada {=E1-E2:1} kJ).", "Energy is conserved: loss = E − E₂ = {Ein} − {E2} = {Ek} kJ ({=Ein-E1:1} kJ in stage 1, {=E1-E2:1} kJ in stage 2).", "Energie bleibt erhalten: Verlust = E − E₂ = {Ein} − {E2} = {Ek} kJ ({=Ein-E1:1} kJ in Stufe 1, {=E1-E2:1} kJ in Stufe 2).") },
+        { kind: "number", points: 2, unit: "m", answer: "h", decimals: 1,
+          text: L3("Yararlı enerjinin tamamı {m} kg kütlenin potansiyel enerjisine dönüşürse bu kütle kaç m yükseltilir? (g = 10 m/s²)", "If all the useful energy becomes potential energy of the {m} kg mass, how many metres is this mass raised? (g = 10 m/s²)", "Wenn die gesamte Nutzenergie zu Lageenergie der Masse von {m} kg wird, um wie viele Meter wird diese Masse gehoben? (g = 10 m/s²)"),
+          partial: [{ points: 1, text: L3("E₂'yi joule'e çevirip m · g · h'ye eşitler.", "Converts E₂ to joules and sets it equal to m · g · h.", "Rechnet E₂ in Joule um und setzt es gleich m · g · h.") }],
+          solution: L3("E₂ = {E2} kJ = {=E2*1000:0} J = m · g · h → h = {=E2*1000:0} / ({m} · 10) = {h} m.", "E₂ = {E2} kJ = {=E2*1000:0} J = m · g · h → h = {=E2*1000:0} / ({m} · 10) = {h} m.", "E₂ = {E2} kJ = {=E2*1000:0} J = m · g · h → h = {=E2*1000:0} / ({m} · 10) = {h} m.") },
+        { kind: "text", points: 3,
+          text: L3("Zincirdeki enerji dönüşümlerini sırasıyla yazınız. Kaybolan enerji nereye gider? Toplam verimi artırmak için bir öneride bulununuz.", "Write the energy conversions in the chain in order. Where does the lost energy go? Suggest one way to increase the overall efficiency.", "Gib die Energieumwandlungen der Kette der Reihe nach an. Wohin geht die verlorene Energie? Mache einen Vorschlag zur Erhöhung des Gesamtwirkungsgrads."),
+          model: L3("{if:kurgu == 1|Işık enerjisi → elektrik enerjisi (panel) → hareket enerjisi (pompa) → suyun potansiyel enerjisi.|{if:kurgu == 2|Rüzgârın kinetik enerjisi → elektrik enerjisi (türbin) → hareket enerjisi (vinç motoru) → yükün potansiyel enerjisi.|{if:kurgu == 3|Yakıtın kimyasal enerjisi → elektrik enerjisi (jeneratör) → hareket enerjisi (asansör motoru) → paletin potansiyel enerjisi.|{if:kurgu == 4|Besinlerin kimyasal enerjisi → kas hareketi (mekanik enerji) → bisikletin hareketi (pedal, zincir) → bisikletli ile bisikletin potansiyel enerjisi.|Elektrik enerjisi → akünün kimyasal enerjisi (şarj) → elektrik → hareket enerjisi (motor, hidrolik) → paletin potansiyel enerjisi.}}}} Kaybolan {Ek} kJ yok olmaz; çoğu ısıya (bir kısmı sese, sürtünmeye) dönüşüp çevreye yayılır. Toplam verim çarpım olduğundan en düşük verimli aşamayı iyileştirmek en etkilidir; örneğin {if:kurgu == 4|zinciri yağlamak, lastik basıncını doğru tutmak|sürtünmeyi azaltmak (yağlama), daha verimli dönüştürücü kullanmak}.",
+            "{if:kurgu == 1|Light energy → electrical energy (panel) → kinetic energy (pump) → potential energy of the water.|{if:kurgu == 2|Kinetic energy of the wind → electrical energy (turbine) → kinetic energy (crane motor) → potential energy of the load.|{if:kurgu == 3|Chemical energy of the fuel → electrical energy (generator) → kinetic energy (hoist motor) → potential energy of the pallet.|{if:kurgu == 4|Chemical energy of food → muscle motion (mechanical energy) → motion of the bicycle (pedals, chain) → potential energy of rider and bicycle.|Electrical energy → chemical energy in the battery (charging) → electricity → kinetic energy (motor, hydraulics) → potential energy of the pallet.}}}} The lost {Ek} kJ does not disappear; most of it becomes heat (some sound, friction) and spreads to the surroundings. Because the overall efficiency is a product, improving the least efficient stage helps most, e.g. {if:kurgu == 4|oiling the chain, keeping the tyre pressure right|reducing friction (lubrication), using a more efficient converter}.",
+            "{if:kurgu == 1|Lichtenergie → elektrische Energie (Modul) → Bewegungsenergie (Pumpe) → Lageenergie des Wassers.|{if:kurgu == 2|Bewegungsenergie des Windes → elektrische Energie (Turbine) → Bewegungsenergie (Kranmotor) → Lageenergie der Last.|{if:kurgu == 3|Chemische Energie des Kraftstoffs → elektrische Energie (Generator) → Bewegungsenergie (Aufzugsmotor) → Lageenergie der Palette.|{if:kurgu == 4|Chemische Energie der Nahrung → Muskelbewegung (mechanische Energie) → Bewegung des Fahrrads (Pedale, Kette) → Lageenergie von Fahrer und Rad.|Elektrische Energie → chemische Energie im Akku (Laden) → Strom → Bewegungsenergie (Motor, Hydraulik) → Lageenergie der Palette.}}}} Die verlorenen {Ek} kJ verschwinden nicht; sie werden größtenteils zu Wärme (teils Schall, Reibung) und gehen an die Umgebung. Da der Gesamtwirkungsgrad ein Produkt ist, hilft es am meisten, die Stufe mit dem kleinsten Wirkungsgrad zu verbessern, z. B. {if:kurgu == 4|die Kette ölen, den Reifendruck richtig halten|Reibung verringern (Schmierung), einen effizienteren Wandler verwenden}."),
+          rubric: [
+            { points: 1, text: L3("Dönüşümleri doğru sırayla yazar.", "Writes the conversions in the correct order.", "Gibt die Umwandlungen in der richtigen Reihenfolge an.") },
+            { points: 1, text: L3("Kaybın çoğunlukla ısıya dönüştüğünü, enerjinin yok olmadığını belirtir.", "States that the loss mostly becomes heat and energy is not destroyed.", "Gibt an, dass der Verlust größtenteils zu Wärme wird und Energie nicht verschwindet.") },
+            { points: 1, text: L3("Verimi artıracak uygun bir öneri yapar.", "Makes a suitable suggestion to raise the efficiency.", "Macht einen geeigneten Vorschlag zur Erhöhung des Wirkungsgrads.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 güneş paneli → pompa → su deposu
+          vars: { Ein: { values: [1800, 2700, 3600] }, e1: { values: [15, 18, 20] }, e2: { values: [60, 70, 75, 80] }, m: { values: [1000, 1500, 2000, 2500] }, ...ZV },
+          where: zk(5, 40),
+          figure: zincir({ k: ["güneş ışığı", "sunlight", "Sonnenlicht"], d1: ["panel", "panel", "Solarmodul"], d2: ["pompa", "pump", "Pumpe"], yuk: ["kaldırılan: su", "lifted: water", "gehoben: Wasser"],
+            ciz: (s, f, x, yz) => { s.add(f.vessel(x - 22, yz - 70, 44, 26, 18), f.line(x - 22, yz - 44, x - 26, yz), f.line(x + 22, yz - 44, x + 26, yz), f.rect(x - 60, yz - 14, 22, 14, "liq"), f.polyline([[x - 49, yz - 14], [x - 49, yz - 62], [x - 22, yz - 62]], "thin")); yukari(s, f, x - 74, yz - 6, yz - 64); } }),
+          text: X((w) => w("Bir çiftlikte verimi %{e1} olan güneş panellerine bir saatte {Ein} kJ ışık enerjisi geliyor. Panellerin ürettiği elektrik enerjisiyle verimi %{e2} olan bir pompa çalışıyor ve kuyudaki {m} kg suyu yüksekteki bir depoya basıyor (şekil; suyun kinetik enerjisini önemsemeyiniz). Aşağıdaki soruları cevaplayınız.",
+            "In one hour the light energy falling on the solar panels of a farm is {Ein} kJ. The panels have an efficiency of {e1}%. The pump running on the electrical energy from the panels has an efficiency of {e2}%; it pumps {m} kg of water from a well up into a high tank (figure; ignore the kinetic energy of the water). Answer the questions.",
+            "In einer Stunde fällt auf die Solarmodule eines Bauernhofs Lichtenergie von {Ein} kJ. Die Module haben einen Wirkungsgrad von {e1} %. Die mit ihrem Strom betriebene Pumpe hat einen Wirkungsgrad von {e2} %; sie pumpt {m} kg Wasser aus einem Brunnen in einen hoch gelegenen Tank (Abbildung; kinetische Energie des Wassers vernachlässigen). Beantworte die Fragen.")),
+        },
+        { // k2 rüzgâr türbini → elektrikli vinç → yük sandığı
+          vars: { Ein: { values: [600, 800, 1000, 1200] }, e1: { values: [35, 40, 45] }, e2: { values: [75, 80, 90] }, m: { values: [800, 1000, 1200, 1500] }, ...ZV },
+          where: zk(5, 40),
+          figure: zincir({ k: ["rüzgâr", "wind", "Wind"], d1: ["türbin", "turbine", "Turbine"], d2: ["vinç motoru", "crane motor", "Kranmotor"], yuk: ["kaldırılan: sandık", "lifted: crate", "gehoben: Kiste"],
+            ciz: (s, f, x, yz) => { s.add(f.rect(x + 26, yz - 60, 6, 60), f.line(x - 30, yz - 60, x + 44, yz - 60, "ln thick"), f.line(x - 14, yz - 58, x - 14, yz - 44, "thin"), f.rect(x - 24, yz - 44, 20, 14), f.rect(x - 24, yz - 14, 20, 14, "ghost")); yukari(s, f, x - 52, yz - 4, yz - 40); } }),
+          text: X((w) => w("Bir limandaki rüzgâr türbininin kanatlarından bir dakikada geçen havanın kinetik enerjisi {Ein} kJ'dür. Türbin bu enerjinin %{e1} kadarını elektrik enerjisine dönüştürüyor. Bu elektrik enerjisi, verimi %{e2} olan bir vinç motorunda {m} kg kütleli bir yük sandığını sabit süratle yükseltmek için kullanılıyor (şekil). Aşağıdaki soruları cevaplayınız.",
+            "In one minute the air passing the blades of a wind turbine in a harbour has {Ein} kJ of kinetic energy. The turbine converts {e1}% of this energy into electrical energy. This electrical energy is used in a crane motor with an efficiency of {e2}% to raise a cargo crate of mass {m} kg at constant speed (figure). Answer the questions.",
+            "In einer Minute hat die Luft, die die Rotorblätter einer Windturbine im Hafen durchströmt, {Ein} kJ Bewegungsenergie. Die Turbine wandelt {e1} % davon in elektrische Energie um. Diese wird in einem Kranmotor mit {e2} % Wirkungsgrad genutzt, um eine Frachtkiste der Masse {m} kg mit konstanter Geschwindigkeit zu heben (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k3 dizel jeneratör → şantiye yük asansörü → tuğla paleti
+          vars: { Ein: { values: [2000, 2500, 3000, 4000] }, e1: { values: [30, 35, 40] }, e2: { values: [70, 75, 80] }, m: { values: [800, 1000, 1200] }, ...ZV },
+          where: zk(10, 80),
+          figure: zincir({ k: ["yakıt", "fuel", "Kraftstoff"], d1: ["jeneratör", "generator", "Generator"], d2: ["asansör", "hoist", "Bauaufzug"], yuk: ["kaldırılan: palet", "lifted: pallet", "gehoben: Palette"],
+            ciz: (s, f, x, yz) => { s.add(f.line(x + 12, yz, x + 12, yz - 72), f.line(x + 26, yz, x + 26, yz - 72)); for (let yy = yz - 12; yy > yz - 72; yy -= 14) s.add(f.line(x + 12, yy, x + 26, yy - 12, "thin")); s.add(f.rect(x - 16, yz - 58, 26, 18), f.line(x - 16, yz - 49, x + 10, yz - 49, "thin"), f.rect(x - 16, yz - 18, 26, 18, "ghost")); yukari(s, f, x - 28, yz - 4, yz - 54); } }),
+          text: X((w) => w("Bir şantiyede verimi %{e1} olan dizel bir jeneratör, yaktığı yakıtın {Ein} kJ kimyasal enerjisinden elektrik enerjisi üretiyor. Bu elektrikle verimi %{e2} olan bir yük asansörü çalışıyor ve {m} kg kütleli bir tuğla paletini sabit süratle yukarı taşıyor (şekil). Aşağıdaki soruları cevaplayınız.",
+            "On a building site a diesel generator with an efficiency of {e1}% produces electrical energy from {Ein} kJ of chemical energy in the fuel it burns. This electricity drives a goods hoist with an efficiency of {e2}%, which carries a pallet of bricks of mass {m} kg upwards at constant speed (figure). Answer the questions.",
+            "Auf einer Baustelle erzeugt ein Dieselgenerator mit {e1} % Wirkungsgrad aus {Ein} kJ chemischer Energie des verbrannten Kraftstoffs elektrische Energie. Damit läuft ein Bauaufzug mit {e2} % Wirkungsgrad, der eine Ziegelpalette der Masse {m} kg mit konstanter Geschwindigkeit nach oben bringt (Abbildung). Beantworte die Fragen.")),
+        },
+        { // k4 insan: besin → kaslar → bisiklet aktarması → yokuş çıkma
+          vars: { Ein: { values: [400, 500, 600, 800] }, e1: { values: [20, 22, 25] }, e2: { values: [90, 95] }, m: { values: [70, 75, 80, 90] }, ...ZV },
+          where: zk(50, 250),
+          figure: zincir({ k: ["besin", "food", "Nahrung"], d1: ["kaslar", "muscles", "Muskeln"], d2: ["bisiklet", "bicycle", "Fahrrad"], yuk: ["yükselen: bisikletli", "raised: cyclist", "gehoben: Radfahrer"],
+            ciz: (s, f, x, yz) => { s.add(f.poly([[x - 84, yz], [x + 36, yz - 56], [x + 48, yz - 56], [x + 48, yz]], "ghost"), f.polyline([[x - 84, yz], [x + 36, yz - 56], [x + 48, yz - 56]]), f.simge("bike", x - 56, yz - 22), f.dimV(x + 40, yz - 56, yz, "h", true, true)); } }),
+          text: X((w) => w("Bir bisikletli, uzun bir yokuşu çıkarken besinlerinden {Ein} kJ kimyasal enerji harcıyor. Kasları bu enerjinin %{e1} kadarını pedallara aktarılan mekanik enerjiye çeviriyor; pedal ve zincir aktarması da bunun %{e2} kadarını tekerleğe iletiyor. Bisikletli ile bisikletin toplam kütlesi {m} kg'dır (şekil; hava direncini ve hızlanmayı önemsemeyiniz). Aşağıdaki soruları cevaplayınız.",
+            "While climbing a long hill a cyclist uses {Ein} kJ of chemical energy from food. The muscles turn {e1}% of this into mechanical energy delivered to the pedals, and the pedal-and-chain drive passes {e2}% of that to the wheel. Cyclist and bicycle together have a mass of {m} kg (figure; ignore air resistance and any change of speed). Answer the questions.",
+            "Beim Hinauffahren eines langen Anstiegs verbraucht eine Radfahrerin {Ein} kJ chemische Energie aus der Nahrung. Die Muskeln wandeln {e1} % davon in mechanische Energie an den Pedalen um, und der Antrieb aus Pedalen und Kette leitet {e2} % davon an das Rad weiter. Fahrerin und Rad haben zusammen die Masse {m} kg (Abbildung; Luftwiderstand und Tempoänderung vernachlässigen). Beantworte die Fragen.")),
+        },
+        { // k5 şebeke → şarj cihazı ve akü → akülü forklift → palet
+          vars: { Ein: { values: [30, 40, 50, 60] }, e1: { values: [80, 85, 90] }, e2: { values: [50, 60, 70] }, m: { values: [400, 500, 600, 800] }, ...ZV },
+          where: zk(1, 6),
+          figure: zincir({ k: ["şebeke", "mains", "Stromnetz"], d1: ["şarj ve akü", "charger, battery", "Ladegerät, Akku"], d2: ["forklift", "forklift", "Gabelstapler"], yuk: ["kaldırılan: palet", "lifted: pallet", "gehoben: Palette"],
+            ciz: (s, f, x, yz) => { s.add(f.rect(x - 8, yz - 26, 38, 20, "obj", 3), f.rect(x + 8, yz - 46, 18, 20, "ghost"), f.circle(x, yz - 5, 5), f.circle(x + 24, yz - 5, 5), f.line(x - 12, yz - 4, x - 12, yz - 70, "ln thick"), f.line(x - 36, yz - 52, x - 12, yz - 52), f.rect(x - 38, yz - 66, 24, 14), f.rect(x - 38, yz - 12, 24, 12, "ghost")); yukari(s, f, x - 48, yz - 4, yz - 60); } }),
+          text: X((w) => w("Bir depodaki akülü forkliftin aküsü gece şebekeden {Ein} kJ elektrik enerjisi çekerek şarj ediliyor; şarj cihazı ile akü birlikte bu enerjinin %{e1} kadarını sonradan kullanılabilecek biçimde saklıyor. Forkliftin motoru ve hidrolik düzeneği aküden aldığı enerjinin %{e2} kadarını yükü kaldırmaya harcıyor. Kaldırılan palet {m} kg kütlelidir (şekil). Aşağıdaki soruları cevaplayınız.",
+            "At night the battery of an electric forklift in a warehouse is charged with {Ein} kJ of electrical energy from the mains; charger and battery together store {e1}% of it for later use. The forklift's motor and hydraulics use {e2}% of the energy taken from the battery to lift the load. The pallet being lifted has a mass of {m} kg (figure). Answer the questions.",
+            "Nachts wird der Akku eines Elektro-Gabelstaplers in einem Lager mit {Ein} kJ elektrischer Energie aus dem Netz geladen; Ladegerät und Akku speichern zusammen {e1} % davon nutzbar. Motor und Hydraulik des Staplers nutzen {e2} % der aus dem Akku entnommenen Energie zum Heben der Last. Die gehobene Palette hat die Masse {m} kg (Abbildung). Beantworte die Fragen.")),
         },
       ],
     });

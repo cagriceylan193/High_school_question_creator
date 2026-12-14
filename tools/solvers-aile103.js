@@ -22,4 +22,15 @@ S["yazili-enerji-referans-duzeyi-potansiyel"] = { parts: (() => {
   };
 })() };
 
+// ---- yazili-enerji-verim-iki-asamali-donusum: enerji paketleri aşama aşama izlenir; yükseklik 1 mm adımlarla bulunur ----
+S["yazili-enerji-verim-iki-asamali-donusum"] = { parts: (() => {
+  const akis = (s) => {
+    let E = s.Ein * 1000; const kayip = [];            // J
+    for (const yuzde of [s.e1, s.e2]) { const yararli = (E * yuzde) / 100; kayip.push(E - yararli); E = yararli; }
+    let h = 0; while (s.m * G * (h + 0.001) <= E + 1e-6) h += 0.001; // E = m g h olana kadar yükselt
+    return { E1: (s.Ein * 1000 - kayip[0]) / 1000, E2: E / 1000, kayip: (kayip[0] + kayip[1]) / 1000, h };
+  };
+  return { 0: (s) => akis(s).E1, 1: (s) => akis(s).E2, 2: (s) => (100 * akis(s).E2) / s.Ein, 3: (s) => akis(s).kayip, 4: (s) => akis(s).h };
+})() };
+
 module.exports = S;
