@@ -6,7 +6,7 @@
 // Cevaplar kodla hesaplanır; tools/solvers-aile52.js tork dengesini ve dönmeyi sayısal olarak benzeterek bağımsız doğrular.
 (function () {
   "use strict";
-  const nf = (f, x) => f.n(x, Math.abs(x - Math.round(x)) < 1e-9 ? 0 : Math.abs(x * 10 - Math.round(x * 10)) < 1e-9 ? 1 : 2);
+  const nf = (f, x) => f.n(x, Math.abs(x - Math.round(x)) < 1e-9 ? 0 : Math.abs(x * 10 - Math.round(x * 10)) < 1e-9 ? 1 : Math.abs(x * 100 - Math.round(x * 100)) > 1e-9 && Math.abs(x * 1000 - Math.round(x * 1000)) < 1e-9 ? 3 : 2);
 
   // ================= 1) kollu çıkrık: tambur yarıçapı r, kol yarıçapı R =================
   {
