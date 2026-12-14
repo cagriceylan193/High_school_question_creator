@@ -200,6 +200,8 @@
     "fizik-madde-aile41.js",
     "fizik-elektrik-aile40.js",
     "fizik-elektrikalan-aile40.js",
+    "fizik-elektrikalan-k11p2.js",
+    "fizik-manyetizma-k11p2.js",
     "fizik-isi-aile40.js",
     "fizik-hareket-aile40.js",
     "fizik-dalga-aile39.js",

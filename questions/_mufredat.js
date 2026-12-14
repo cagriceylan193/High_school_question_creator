@@ -1460,4 +1460,11 @@ QB.curriculum({
   "fiz10-manyetizma-yayli-cubuk-zor": 11,  // FİZ.11.2.8 akımlı tele etkiyen kuvvet, yay dengesi (sınıf alanı 10 = TYT bankası)
   // --- questions/fizik-elektrik-aile101.js (iskelet) ---
   "fiz10-elektrik-sigorta-cihaz-sayisi-orta": 10,  // FİZ.10.3.6 sigorta ile hattı koruma / FİZ.10.3.3–10.3.4 Ohm yasası, paralel kollar
+  // --- k11p2 (#174) ---
+  "fiz11-elektrikalan-iletken-kure-acik": 11,  // FİZ.11.2.2 elektrik alan (yüklü iletken kürenin alanı)
+  "fiz11-elektrikalan-yuklu-top-atis-acik": 11,  // FİZ.11.2.2 elektrik alan (düzgün alanda yüklü cismin hareketi)
+  "fiz11-elektrikalan-sigac-durum-acik": 0,  // sığaç Maarif 11'de yok (fiz11-sigac-enerji gibi)
+  "fiz11-elektrikalan-isin-saptirma-ekran-acik": 0,  // levhalar arasında saptırma Maarif 11'de yok (fiz11-ealan-levha-proton-sapma gibi)
+  "fiz11-manyetizma-kutle-spektrometresi-acik": 11,  // FİZ.11.2.8 manyetik alanda yüklü parçacığa etkiyen kuvvet
+  "fiz11-manyetizma-makara-aki-acik": 11,  // FİZ.11.2.6 akım makarasının alanı, FİZ.11.2.10 manyetik akı
 });
