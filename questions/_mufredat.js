@@ -1485,4 +1485,15 @@ QB.curriculum({
   "yazili-kaldirma-dinamometre-ozkutle-baska-sivi": 9,  // FİZ.9.3.5 kaldırma kuvveti, dinamometre ve özkütle
   "yazili-kaldirma-areometre-batma-derinligi-ozkutle": 9,  // FİZ.9.3.5 yüzme koşulu, areometre
   "yazili-kaldirma-sal-en-fazla-yuk-kisi": 9,  // FİZ.9.3.6 yüzme koşulu, en fazla yük
+  // --- aile46-12 (#154) ---
+  "fiz12-atom-rutherford-yaklasma-acik": 0,  // Rutherford saçılması Maarif'te yok (AYT)
+  "fiz12-bhh-u-tup-sivi-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-cembersel-santrifuj-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (Maarif 11)
+  "fiz12-dalga-young-sivi-icinde-acik": 12,  // FİZ.12.3.3
+  "fiz12-kutlecekim-gun-uzunlugu-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-momentum-top-yer-sekme-acik": 12,  // FİZ.12.1.3 itme ve momentum değişimi
+  "fiz12-modern-fotoelektron-hiz-acik": 12,  // FİZ.12.4.2
+  "fiz12-modern-fotoelektrik-sensor-acik": 12,  // FİZ.12.4.3 fotoelektrik etkinin uygulamaları
+  "fiz12-tork-el-arabasi-acik": 12,  // FİZ.12.1.2 denge (+ FİZ.12.1.1 tork)
+  "fiz12-tork-donme-kinetik-acik": 12,  // FİZ.12.1.5 eylemsizlik momenti
 });
