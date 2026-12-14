@@ -1,0 +1,56 @@
+// questions/fizik-bilim-ht1.js için bağımsız çözümler (tools/iskelet.js, 2026-12-14): şablonun formüllerini kullanmaz; durumu benzetir.
+// dogruluk.js tools/solvers-*.js dosyalarını otomatik yükler.
+"use strict";
+const S = {};
+
+S["fiz9-bilim-ht1-ozkutle-iki-olcum-zor"] = (s) => {
+  const k = s.kurgu;
+  // her kurguda kütle (g) ve hacim (cm³) ayrı bulunur; özkütle kg/m³ = (kg) / (m³)
+  let kg, m3;
+  if (k === 1) { const m = s.rho * s.dV / 1000; kg = m / 1000; m3 = s.dV * 1e-6; }
+  else if (k === 2) { const m = s.rho * Math.pow(s.a, 3) / 1e3; kg = m / 1000; m3 = Math.pow(s.a / 100, 3); }
+  else if (k === 3) { const ml = s.rho * s.V / 1e3; kg = ((s.m1 + ml) - s.m1) / 1000; m3 = s.V * 1e-6; }
+  else if (k === 4) { const m = s.rho * s.L * s.w * s.e / 1e4; kg = m / 1000; m3 = (s.L / 100) * (s.w / 100) * (s.e / 1000); }
+  else { const m = s.rho * s.a * s.b * s.h / 1000; kg = m * 1000; m3 = s.a * s.b * s.h; }
+  return kg / m3;
+};
+
+const us = (x) => Number(x.toExponential().split("e")[1]);
+const sf2 = (x) => Number(x.toPrecision(2));
+const bilimsel = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const D = s.a * 1e8 * 1e3; return { D, R: D / 3e8 }; }
+  if (k === 2) { const D = s.d * 1e-6; return { D, R: (s.Lm * 1e-3) / D }; }
+  if (k === 3) { const D = s.a * 1e-6; return { D, R: 1 / D }; }
+  if (k === 4) { const D = s.y * 9.46e15; return { D, R: D / (17 * 1e3) / 3.15e7 }; }
+  const D = s.f0 * 1e9; return { D, R: D * (s.t0 * 1e-3) };
+};
+S["yazili-bilim-ht1-bilimsel-gosterim-zincir"] = {
+  parts: {
+    0: (s) => us(bilimsel(s).D),
+    1: (s) => bilimsel(s).R,
+    2: (s) => sf2(bilimsel(s).R),
+  },
+};
+
+S["fiz9-vektor-ht1-fark-kareli-kolay"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz10-elektrostatik-ht1-coulomb-oran-kolay"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz10-hareket-ht1-rampa-duz-yol-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+S["fiz10-hareket-ht1-at-grafik-konum-zor"] = (s) => {
+  const k = s.kurgu; // TODO: bağımsız hesap (şablon formülünü kopyalama; durumu benzet/ters yoldan hesapla), kurguya göre dallan
+  return NaN;
+};
+
+module.exports = S;

@@ -1238,4 +1238,14 @@ QB.curriculum({
   "fiz10-hareket-kmh-ivmeli-yol-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-ivmeli-yakalama-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
   "fiz10-hareket-tepki-fren-orta": 10,  // FİZ.10.1.2 sabit ivmeli hareket
+  // --- questions/fizik-bilim-ht1.js (iskelet) ---
+  "fiz9-bilim-ht1-ozkutle-iki-olcum-zor": 9,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "yazili-bilim-ht1-bilimsel-gosterim-zincir": 9,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-vektor-ht1.js (iskelet) ---
+  "fiz9-vektor-ht1-fark-kareli-kolay": 9,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-elektrostatik-ht1.js (iskelet) ---
+  "fiz10-elektrostatik-ht1-coulomb-oran-kolay": 10,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  // --- questions/fizik-hareket-ht1.js (iskelet) ---
+  "fiz10-hareket-ht1-rampa-duz-yol-zor": 10,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
+  "fiz10-hareket-ht1-at-grafik-konum-zor": 10,  // --maarif elle verildi (2026-12-14); _maarif.js ile doğrula, FİZ kodunu buraya yaz
 });
