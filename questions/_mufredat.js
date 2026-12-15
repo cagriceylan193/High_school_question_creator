@@ -1611,4 +1611,7 @@ QB.curriculum({
   "fiz9-kuvvet-net-kuvvet-kolay": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerin bileşkesi
   "fiz9-kuvvet-net-kuvvet-orta": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerin bileşkesi
   "fiz9-kuvvet-net-kuvvet-zor": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerin bileşkesi
+  "fiz9-kuvvet-agirlik-gezegen-kolay": 9,  // FİZ.9.2.5 temel kuvvetler (kütle çekim: ağırlık)
+  "fiz9-kuvvet-agirlik-gezegen-orta": 9,  // FİZ.9.2.5 temel kuvvetler (kütle çekim: ağırlık)
+  "fiz9-kuvvet-agirlik-gezegen-zor": 9,  // FİZ.9.2.5 temel kuvvetler (kütle çekim: ağırlık)
 });

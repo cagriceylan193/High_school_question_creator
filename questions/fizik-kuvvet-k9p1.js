@@ -256,6 +256,234 @@
     ],
   });
 
+  // =====================================================================================
+  // Ağırlık sahnesi: asili → tavana asılı dinamometre ve cisim; değilse yüzeyde duran cisim ve ağırlık oku.
+  // o: {asili, simge, kisi, dron, cisim, oku, W (ok etiketi), yer, gtxt}
+  const agFig = (f, o) => {
+    const s = f.svg(300, 230), yz = 196;
+    s.add(f.line(10, yz, 290, yz), f.dashed(10, yz + 6, 290, yz + 6));
+    if (o.asili) {
+      s.add(f.line(100, 14, 200, 14), f.dinamometre(150, 14, o.oku), f.box(122, 88, 56, 40, o.cisim));
+    } else {
+      if (o.kisi) s.add(f.kisi(150, yz, 70, 1));
+      else if (o.dron) s.add('<g transform="translate(150 ' + (yz - 22) + ') scale(2.6) translate(-150 ' + (22 - yz) + ')">' + f.dron(150, yz - 22) + "</g>");
+      else s.add(f.simgeBuyuk(o.simge, 150, yz - 24, 1.6));
+      s.add(f.arrow(196, 120, 196, 186, "acc", 8), f.text(204, 158, o.W, { a: "start", cls: "b", halo: true }));
+      if (o.cisim) s.add(f.text(150, 98, o.cisim, { cls: "mut", halo: true }));
+    }
+    s.add(f.text(12, 218, o.yer, { a: "start", cls: "b" }), f.text(288, 218, o.gtxt, { a: "end", cls: "mut" }));
+    return s;
+  };
+  const yer = (f, tr, en, de) => FC(f, tr, en, de);
+  const gT = (f, g) => "g = " + f.n(g) + " N/kg";
+
+  // ---------- Aile "k9p1-agirlik-gezegen" (9 | kuvvet | kolay): W = mg ----------
+  QB.add({
+    id: "fiz9-kuvvet-agirlik-gezegen-kolay", subject: "fizik", topic: "kuvvet", grade: 9, level: 1,
+    aile: "k9p1-agirlik-gezegen",
+    unit: "N", decimals: 1,
+    scenarios: [
+      { // k1 Ay'da astronot
+        vars: { g: 1.6, m: { values: [120, 140, 160] } },
+        answer: "m * g",
+        distractors: ["m * 10", "m / g", "m * 10 / g", "m"],
+        figure: (v, f) => agFig(f, { kisi: true, W: "G = ?", cisim: FC(f, "astronot + giysi: " + v.m + " kg", "astronaut + suit: " + v.m + " kg", "Astronaut + Anzug: " + v.m + " kg"), yer: yer(f, "Ay", "Moon", "Mond"), gtxt: gT(f, v.g) }),
+        text: X((w) => w("Giysisiyle birlikte kütlesi {m} kg olan bir astronot Ay yüzeyinde duruyor. Ay'da çekim ivmesi (g) 1,6 N/kg olduğuna göre astronotun Ay'daki ağırlığı kaç N'dur?",
+          "An astronaut whose mass, including the suit, is {m} kg stands on the surface of the Moon. Given that g on the Moon is 1.6 N/kg, what is the astronaut's weight on the Moon, in N?",
+          "Ein Astronaut mit einer Masse von {m} kg einschließlich Anzug steht auf der Mondoberfläche. Auf dem Mond ist g = 1,6 N/kg. Wie groß ist sein Gewicht auf dem Mond in N?")),
+        steps: X((w) => [
+          w("Ağırlık, kütle ile bulunulan yerin çekim ivmesinin çarpımıdır: G = m · g.", "Weight is mass times the local gravitational field strength: G = m · g.", "Das Gewicht ist Masse mal Ortsfaktor: G = m · g."),
+          w("G = {m} · 1,6 = {=m*g:1} N.", "G = {m} · 1.6 = {=m*g:1} N.", "G = {m} · 1,6 = {=m*g:1} N.")]),
+      },
+      { // k2 Mars'ta gezgin robot
+        vars: { g: 3.7, m: { values: [180, 240, 300] } },
+        answer: "m * g",
+        distractors: ["m * 10", "m / g", "m * 10 / g", "m * 1.6"],
+        figure: (v, f) => agFig(f, { simge: "robot", W: "G = ?", cisim: FC(f, "gezgin robot: " + v.m + " kg", "rover: " + v.m + " kg", "Rover: " + v.m + " kg"), yer: yer(f, "Mars", "Mars", "Mars"), gtxt: gT(f, v.g) }),
+        text: X((w) => w("Kütlesi {m} kg olan bir gezgin robot Mars yüzeyinde ilerliyor. Mars'ta g = 3,7 N/kg olduğuna göre robotun Mars'taki ağırlığı kaç N'dur?",
+          "A rover of mass {m} kg is driving across the surface of Mars. Given that g on Mars is 3.7 N/kg, what is the rover's weight on Mars, in N?",
+          "Ein Rover mit der Masse {m} kg fährt über die Marsoberfläche. Auf dem Mars ist g = 3,7 N/kg. Wie groß ist das Gewicht des Rovers auf dem Mars in N?")),
+        steps: X((w) => [
+          w("Kütle her yerde aynıdır; ağırlık bulunulan yerin g değerine bağlıdır: G = m · g.", "Mass is the same everywhere; weight depends on the local g: G = m · g.", "Die Masse ist überall gleich; das Gewicht hängt vom örtlichen g ab: G = m · g."),
+          w("G = {m} · 3,7 = {=m*g:1} N.", "G = {m} · 3.7 = {=m*g:1} N.", "G = {m} · 3,7 = {=m*g:1} N.")]),
+      },
+      { // k3 Venüs'te dinamometreye asılı numune kabı
+        vars: { g: 8.9, m: { values: [2, 3, 5] } },
+        answer: "m * g",
+        distractors: ["m * 10", "m / g", "m * 1.6", "m * 3.7"],
+        figure: (v, f) => agFig(f, { asili: true, oku: "?", cisim: v.m + " kg", yer: yer(f, "Venüs (iniş modülü)", "Venus (lander)", "Venus (Landemodul)"), gtxt: gT(f, v.g) }),
+        text: X((w) => w("Venüs'e inen bir modülün içinde, tavana asılı bir dinamometreye {m} kg kütleli bir numune kabı bağlanıyor. Venüs'te g = 8,9 N/kg olduğuna göre dinamometre kaç N gösterir?",
+          "Inside a module that has landed on Venus, a sample container of mass {m} kg is hung from a spring balance attached to the ceiling. Given that g on Venus is 8.9 N/kg, what does the spring balance read, in N?",
+          "In einem auf der Venus gelandeten Modul hängt ein Probenbehälter der Masse {m} kg an einem Federkraftmesser an der Decke. Auf der Venus ist g = 8,9 N/kg. Was zeigt der Kraftmesser in N an?")),
+        steps: X((w) => [
+          w("Dinamometre, cismin ağırlığını gösterir: G = m · g.", "The spring balance shows the object's weight: G = m · g.", "Der Kraftmesser zeigt das Gewicht des Körpers an: G = m · g."),
+          w("G = {m} · 8,9 = {=m*g:1} N.", "G = {m} · 8.9 = {=m*g:1} N.", "G = {m} · 8,9 = {=m*g:1} N.")]),
+      },
+      { // k4 Titan'da uçan araç (dron) yerde dururken
+        vars: { g: 1.4, m: { values: [400, 450, 500] } },
+        answer: "m * g",
+        distractors: ["m * 10", "m / g", "m * 1.6", "m * 10 / g"],
+        figure: (v, f) => agFig(f, { dron: true, W: "G = ?", cisim: FC(f, "dron: " + v.m + " kg", "drone: " + v.m + " kg", "Drohne: " + v.m + " kg"), yer: yer(f, "Titan (Satürn'ün uydusu)", "Titan (Saturn's moon)", "Titan (Saturnmond)"), gtxt: gT(f, v.g) }),
+        text: X((w) => w("Satürn'ün uydusu Titan'ı keşfetmek için tasarlanan {m} kg kütleli bir dron, uçuşlar arasında yüzeyde bekliyor. Titan'da g = 1,4 N/kg olduğuna göre dronun Titan'daki ağırlığı kaç N'dur?",
+          "A drone of mass {m} kg, designed to explore Saturn's moon Titan, rests on the surface between flights. Given that g on Titan is 1.4 N/kg, what is the drone's weight on Titan, in N?",
+          "Eine Drohne der Masse {m} kg zur Erkundung des Saturnmonds Titan steht zwischen zwei Flügen auf der Oberfläche. Auf Titan ist g = 1,4 N/kg. Wie groß ist ihr Gewicht auf Titan in N?")),
+        steps: X((w) => [
+          w("G = m · g; Titan'ın g değeri küçük olduğundan ağırlık Dünya'dakinden çok azdır.", "G = m · g; Titan's g is small, so the weight is far less than on Earth.", "G = m · g; das g von Titan ist klein, daher ist das Gewicht viel geringer als auf der Erde."),
+          w("G = {m} · 1,4 = {=m*g:1} N.", "G = {m} · 1.4 = {=m*g:1} N.", "G = {m} · 1,4 = {=m*g:1} N.")]),
+      },
+      { // k5 Europa'da buz numunesi
+        vars: { g: 1.3, m: { values: [3, 5, 8] } },
+        answer: "m * g",
+        distractors: ["m * 10", "m / g", "m * 1.6", "m + g"],
+        figure: (v, f) => agFig(f, { asili: true, oku: "?", cisim: FC(f, "buz " + v.m + " kg", "ice " + v.m + " kg", "Eis " + v.m + " kg"), yer: yer(f, "Europa (Jüpiter'in uydusu)", "Europa (Jupiter's moon)", "Europa (Jupitermond)"), gtxt: gT(f, v.g) }),
+        text: X((w) => w("Jüpiter'in uydusu Europa'ya inen bir araç, {m} kg kütleli bir buz numunesini dinamometreyle tartıyor. Europa'da g = 1,3 N/kg olduğuna göre dinamometre kaç N gösterir?",
+          "A lander on Jupiter's moon Europa weighs an ice sample of mass {m} kg with a spring balance. Given that g on Europa is 1.3 N/kg, what does the spring balance read, in N?",
+          "Ein Landefahrzeug auf dem Jupitermond Europa wiegt eine Eisprobe der Masse {m} kg mit einem Federkraftmesser. Auf Europa ist g = 1,3 N/kg. Was zeigt der Kraftmesser in N an?")),
+        steps: X((w) => [
+          w("Dinamometre ağırlığı ölçer: G = m · g.", "A spring balance measures weight: G = m · g.", "Ein Federkraftmesser misst das Gewicht: G = m · g."),
+          w("G = {m} · 1,3 = {=m*g:1} N.", "G = {m} · 1.3 = {=m*g:1} N.", "G = {m} · 1,3 = {=m*g:1} N.")]),
+      },
+    ],
+  });
+
+  // ---------- Aile "k9p1-agirlik-gezegen" (9 | kuvvet | orta): ağırlıktan kütle ya da g ----------
+  QB.add({
+    id: "fiz9-kuvvet-agirlik-gezegen-orta", subject: "fizik", topic: "kuvvet", grade: 9, level: 2,
+    aile: "k9p1-agirlik-gezegen",
+    unit: "kg", decimals: 1,
+    scenarios: [
+      { // k1 Ay'da astronotun ağırlığından kütlesi
+        vars: { g: 1.6, m: { values: [125, 135, 150] } },
+        answer: "m",
+        distractors: ["m * g * g", "m * g / 10", "m * g", "m * g * 10"],
+        figure: (v, f) => agFig(f, { kisi: true, W: "G = " + N(f, v.m * v.g), cisim: "m = ?", yer: yer(f, "Ay", "Moon", "Mond"), gtxt: gT(f, v.g) }),
+        text: X((w) => w("Ay yüzeyindeki bir astronotun giysisiyle birlikte ağırlığı {=m*g:0} N'dur. Ay'da g = 1,6 N/kg olduğuna göre astronotun giysisiyle birlikte kütlesi kaç kg'dır?",
+          "On the surface of the Moon an astronaut, suit included, weighs {=m*g:0} N. Given that g on the Moon is 1.6 N/kg, what is the astronaut's mass including the suit, in kg?",
+          "Auf der Mondoberfläche wiegt ein Astronaut samt Anzug {=m*g:0} N. Auf dem Mond ist g = 1,6 N/kg. Wie groß ist seine Masse samt Anzug in kg?")),
+        steps: X((w) => [
+          w("G = m · g → m = G / g.", "G = m · g → m = G / g.", "G = m · g → m = G / g."),
+          w("m = {=m*g:0} / 1,6 = {m} kg.", "m = {=m*g:0} / 1.6 = {m} kg.", "m = {=m*g:0} / 1,6 = {m} kg.")]),
+      },
+      { // k2 Mars'ta gezgin robotun ağırlığından kütlesi
+        vars: { g: 3.7, m: { values: [160, 200, 260] } },
+        answer: "m",
+        distractors: ["m * g / 10", "m * g", "m * g / 1.6", "m * 10 / g"],
+        figure: (v, f) => agFig(f, { simge: "robot", W: "G = " + N(f, v.m * v.g), cisim: "m = ?", yer: yer(f, "Mars", "Mars", "Mars"), gtxt: gT(f, v.g) }),
+        text: X((w) => w("Mars yüzeyindeki bir gezgin robotun ağırlığı {=m*g:0} N'dur. Mars'ta g = 3,7 N/kg olduğuna göre robotun kütlesi kaç kg'dır?",
+          "A rover on the surface of Mars weighs {=m*g:0} N. Given that g on Mars is 3.7 N/kg, what is the rover's mass, in kg?",
+          "Ein Rover auf der Marsoberfläche wiegt {=m*g:0} N. Auf dem Mars ist g = 3,7 N/kg. Wie groß ist seine Masse in kg?")),
+        steps: X((w) => [
+          w("Ağırlık kütle ile g'nin çarpımı olduğundan m = G / g.", "Since weight is mass times g, m = G / g.", "Da das Gewicht Masse mal g ist, gilt m = G / g."),
+          w("m = {=m*g:0} / 3,7 = {m} kg.", "m = {=m*g:0} / 3.7 = {m} kg.", "m = {=m*g:0} / 3,7 = {m} kg.")]),
+      },
+      { // k3 ötegezegen: dinamometre okumasından g
+        vars: { gx: { values: [4.5, 6, 7.5, 12, 15] }, m: { values: [2, 4, 5] } },
+        answer: "gx", unit: "N/kg",
+        distractors: ["m * gx * m", "m / (m * gx)", "m * gx / 10", "m * gx"],
+        figure: (v, f) => agFig(f, { asili: true, oku: N(f, v.m * v.gx), cisim: v.m + " kg", yer: yer(f, "ötegezegen (oyun)", "exoplanet (game)", "Exoplanet (Spiel)"), gtxt: "g = ?" }),
+        text: X((w) => w("Bir uzay keşif oyununda, oyuncunun indiği ötegezegende {m} kg kütleli bir cisim dinamometreye asılınca dinamometre {=m*gx:1} N gösteriyor. Bu gezegende çekim ivmesi (g) kaç N/kg'dır?",
+          "In a space exploration game, on the exoplanet where the player lands, an object of mass {m} kg hung from a spring balance gives a reading of {=m*gx:1} N. What is g on this planet, in N/kg?",
+          "In einem Weltraum-Entdeckungsspiel zeigt auf dem Exoplaneten, auf dem die Spielfigur landet, ein Federkraftmesser mit einem Körper der Masse {m} kg den Wert {=m*gx:1} N. Wie groß ist g auf diesem Planeten in N/kg?")),
+        steps: X((w) => [
+          w("Dinamometre ağırlığı gösterir: G = m · g → g = G / m.", "The spring balance shows the weight: G = m · g → g = G / m.", "Der Kraftmesser zeigt das Gewicht: G = m · g → g = G / m."),
+          w("g = {=m*gx:1} / {m} = {gx} N/kg.", "g = {=m*gx:1} / {m} = {gx} N/kg.", "g = {=m*gx:1} / {m} = {gx} N/kg.")]),
+      },
+      { // k4 Venüs'te iniş modülünün ağırlığından kütlesi
+        vars: { g: 8.9, m: { values: [500, 600, 700] } },
+        answer: "m",
+        distractors: ["m * g / 10", "m * g / 1.6", "m * g", "m * g / 3.7"],
+        figure: (v, f) => agFig(f, { simge: "lift", W: "G = " + N(f, v.m * v.g), cisim: "m = ?", yer: yer(f, "Venüs", "Venus", "Venus"), gtxt: gT(f, v.g) }),
+        text: X((w) => w("Venüs yüzeyine inen bir iniş modülünün ağırlığı {=m*g:0} N'dur. Venüs'te g = 8,9 N/kg olduğuna göre modülün kütlesi kaç kg'dır?",
+          "A lander that has touched down on Venus weighs {=m*g:0} N. Given that g on Venus is 8.9 N/kg, what is the lander's mass, in kg?",
+          "Ein auf der Venus gelandetes Landemodul wiegt {=m*g:0} N. Auf der Venus ist g = 8,9 N/kg. Wie groß ist seine Masse in kg?")),
+        steps: X((w) => [
+          w("m = G / g.", "m = G / g.", "m = G / g."),
+          w("m = {=m*g:0} / 8,9 = {m} kg.", "m = {=m*g:0} / 8.9 = {m} kg.", "m = {=m*g:0} / 8,9 = {m} kg.")]),
+      },
+      { // k5 Europa'da numunenin dinamometre okumasından kütlesi
+        vars: { g: 1.3, m: { values: [4, 6, 10] } },
+        answer: "m",
+        distractors: ["m * g", "m * g / 10", "m * g / 1.6", "m * g * 10"],
+        figure: (v, f) => agFig(f, { asili: true, oku: N(f, v.m * v.g), cisim: "m = ?", yer: yer(f, "Europa (Jüpiter'in uydusu)", "Europa (Jupiter's moon)", "Europa (Jupitermond)"), gtxt: gT(f, v.g) }),
+        text: X((w) => w("Europa'ya inen bir araçtaki dinamometreye asılan kaya numunesi için dinamometre {=m*g:1} N gösteriyor. Europa'da g = 1,3 N/kg olduğuna göre numunenin kütlesi kaç kg'dır?",
+          "On a lander on Europa, a rock sample hung from a spring balance gives a reading of {=m*g:1} N. Given that g on Europa is 1.3 N/kg, what is the sample's mass, in kg?",
+          "Auf einem Landefahrzeug auf Europa zeigt ein Federkraftmesser mit einer Gesteinsprobe {=m*g:1} N an. Auf Europa ist g = 1,3 N/kg. Wie groß ist die Masse der Probe in kg?")),
+        steps: X((w) => [
+          w("Dinamometre ağırlığı gösterir; m = G / g.", "The spring balance shows the weight; m = G / g.", "Der Kraftmesser zeigt das Gewicht; m = G / g."),
+          w("m = {=m*g:1} / 1,3 = {m} kg.", "m = {=m*g:1} / 1.3 = {m} kg.", "m = {=m*g:1} / 1,3 = {m} kg.")]),
+      },
+    ],
+  });
+
+  // ---------- Aile "k9p1-agirlik-gezegen" (9 | kuvvet | zor): iki ortam karşılaştırması ----------
+  QB.add({
+    id: "fiz9-kuvvet-agirlik-gezegen-zor", subject: "fizik", topic: "kuvvet", grade: 9, level: 3,
+    aile: "k9p1-agirlik-gezegen",
+    unit: "N", decimals: 1,
+    scenarios: [
+      { // k1 Dünya'daki ağırlıktan Ay'daki ağırlık
+        vars: { g: 10, gA: 1.6, m: { values: [110, 130, 150] } },
+        answer: "m * gA",
+        distractors: ["m * g", "m * g / gA", "m * g - m * gA", "m * gA * g"],
+        figure: (v, f) => agFig(f, { kisi: true, W: "G = ?", cisim: FC(f, "Dünya'da " + N(f, v.m * v.g), "on Earth " + N(f, v.m * v.g), "auf der Erde " + N(f, v.m * v.g)), yer: yer(f, "Ay", "Moon", "Mond"), gtxt: gT(f, v.gA) }),
+        text: X((w) => w("Giysisiyle birlikte Dünya'daki ağırlığı {=m*g} N olan bir astronot Ay'a iniyor. Dünya'da g = 10 N/kg, Ay'da g = 1,6 N/kg olduğuna göre astronotun Ay'daki ağırlığı kaç N'dur?",
+          "An astronaut who weighs {=m*g} N on Earth, suit included, lands on the Moon. Given that g = 10 N/kg on Earth and g = 1.6 N/kg on the Moon, what is the astronaut's weight on the Moon, in N?",
+          "Ein Astronaut, der samt Anzug auf der Erde {=m*g} N wiegt, landet auf dem Mond. Auf der Erde ist g = 10 N/kg, auf dem Mond g = 1,6 N/kg. Wie groß ist sein Gewicht auf dem Mond in N?")),
+        steps: X((w) => [
+          w("Kütle değişmez: m = {=m*g} / 10 = {m} kg.", "The mass does not change: m = {=m*g} / 10 = {m} kg.", "Die Masse ändert sich nicht: m = {=m*g} / 10 = {m} kg."),
+          w("Ay'da G = {m} · 1,6 = {=m*gA:1} N.", "On the Moon G = {m} · 1.6 = {=m*gA:1} N.", "Auf dem Mond G = {m} · 1,6 = {=m*gA:1} N.")]),
+      },
+      { // k2 Mars'taki ağırlıktan Dünya'daki ağırlık
+        vars: { g: 10, gM: 3.7, m: { values: [170, 210, 270] } },
+        answer: "m * g",
+        distractors: ["m * gM", "m * gM * g", "m * g - m * gM", "m * g + m * gM"],
+        figure: (v, f) => agFig(f, { simge: "robot", W: "G (Dünya) = ?", cisim: FC(f, "Mars'ta " + N(f, v.m * v.gM), "on Mars " + N(f, v.m * v.gM), "auf dem Mars " + N(f, v.m * v.gM)), yer: yer(f, "Mars → Dünya", "Mars → Earth", "Mars → Erde"), gtxt: "g(Mars) = 3,7 N/kg" }),
+        text: X((w) => w("Mars'ta görev yapan bir robotun Mars'taki ağırlığı {=m*gM:0} N'dur. Robotun bir eşi Dünya'daki bir laboratuvarda test ediliyor. Mars'ta g = 3,7 N/kg, Dünya'da g = 10 N/kg olduğuna göre eş robotun Dünya'daki ağırlığı kaç N'dur?",
+          "A robot working on Mars weighs {=m*gM:0} N there. An identical twin robot is being tested in a laboratory on Earth. Given that g = 3.7 N/kg on Mars and g = 10 N/kg on Earth, what is the twin's weight on Earth, in N?",
+          "Ein Roboter im Einsatz auf dem Mars wiegt dort {=m*gM:0} N. Ein baugleicher Zwilling wird in einem Labor auf der Erde getestet. Auf dem Mars ist g = 3,7 N/kg, auf der Erde g = 10 N/kg. Wie groß ist das Gewicht des Zwillings auf der Erde in N?")),
+        steps: X((w) => [
+          w("Kütle: m = {=m*gM:0} / 3,7 = {m} kg (eş robotun kütlesi de aynı).", "Mass: m = {=m*gM:0} / 3.7 = {m} kg (the twin has the same mass).", "Masse: m = {=m*gM:0} / 3,7 = {m} kg (der Zwilling hat dieselbe Masse)."),
+          w("Dünya'da G = {m} · 10 = {=m*g} N.", "On Earth G = {m} · 10 = {=m*g} N.", "Auf der Erde G = {m} · 10 = {=m*g} N.")]),
+      },
+      { // k3 Dünya'dan Mars'a giden astronotun ağırlığı kaç N azalır
+        vars: { g: 10, gM: 3.7, m: { values: [70, 80, 90] } },
+        answer: "m * g - m * gM",
+        distractors: ["m * gM", "m * g", "m * (g + gM)", "m * g / gM"],
+        figure: (v, f) => agFig(f, { kisi: true, W: "ΔG = ?", cisim: "m = " + v.m + " kg", yer: yer(f, "Dünya → Mars", "Earth → Mars", "Erde → Mars"), gtxt: "10 → 3,7 N/kg" }),
+        text: X((w) => w("Kütlesi {m} kg olan bir astronot Dünya'dan Mars'a gidiyor. Dünya'da g = 10 N/kg, Mars'ta g = 3,7 N/kg olduğuna göre astronotun ağırlığı kaç N azalır?",
+          "An astronaut of mass {m} kg travels from Earth to Mars. Given that g = 10 N/kg on Earth and g = 3.7 N/kg on Mars, by how many newtons does the astronaut's weight decrease?",
+          "Ein Astronaut der Masse {m} kg reist von der Erde zum Mars. Auf der Erde ist g = 10 N/kg, auf dem Mars g = 3,7 N/kg. Um wie viele Newton nimmt sein Gewicht ab?")),
+        steps: X((w) => [
+          w("Dünya'da G = {m} · 10 = {=m*g} N; Mars'ta G = {m} · 3,7 = {=m*gM:1} N.", "On Earth G = {m} · 10 = {=m*g} N; on Mars G = {m} · 3.7 = {=m*gM:1} N.", "Auf der Erde G = {m} · 10 = {=m*g} N; auf dem Mars G = {m} · 3,7 = {=m*gM:1} N."),
+          w("Azalma = {=m*g} − {=m*gM:1} = {=m*g-m*gM:1} N (kütle aynı kalır).", "Decrease = {=m*g} − {=m*gM:1} = {=m*g-m*gM:1} N (the mass stays the same).", "Abnahme = {=m*g} − {=m*gM:1} = {=m*g-m*gM:1} N (die Masse bleibt gleich).")]),
+      },
+      { // k4 dinamometre sınırı: Ay'da Dünya'dakinden kaç kg fazla ölçülebilir
+        vars: { g: 10, gA: 1.6, Wm: { values: [20, 40, 50] } },
+        answer: "Wm / gA - Wm / g", unit: "kg", decimals: 2,
+        distractors: ["Wm / gA", "Wm / g", "Wm * (g - gA)", "Wm / (g - gA)"],
+        figure: (v, f) => agFig(f, { asili: true, oku: FC(f, "en çok " + N(f, v.Wm), "max " + N(f, v.Wm), "max. " + N(f, v.Wm)), cisim: "m = ?", yer: yer(f, "Dünya ve Ay", "Earth and Moon", "Erde und Mond"), gtxt: "10 N/kg · 1,6 N/kg" }),
+        text: X((w) => w("Bir dinamometre en çok {Wm} N'luk kuvvet ölçebiliyor. Bu dinamometreyle Ay'da, Dünya'dakinden en çok kaç kg daha fazla kütleli bir cisim tartılabilir? (Dünya'da g = 10 N/kg, Ay'da g = 1,6 N/kg)",
+          "A spring balance can measure forces up to {Wm} N. How many kilograms more mass can be weighed with it on the Moon than on Earth, at most? (g = 10 N/kg on Earth, g = 1.6 N/kg on the Moon)",
+          "Ein Federkraftmesser misst Kräfte bis höchstens {Wm} N. Um wie viele Kilogramm mehr Masse kann man damit auf dem Mond höchstens wiegen als auf der Erde? (Erde g = 10 N/kg, Mond g = 1,6 N/kg)")),
+        steps: X((w) => [
+          w("En büyük kütle m = G / g: Dünya'da {Wm} / 10 = {=Wm/g:1} kg, Ay'da {Wm} / 1,6 = {=Wm/gA:2} kg.", "The largest mass is m = G / g: on Earth {Wm} / 10 = {=Wm/g:1} kg, on the Moon {Wm} / 1.6 = {=Wm/gA:2} kg.", "Die größte Masse ist m = G / g: auf der Erde {Wm} / 10 = {=Wm/g:1} kg, auf dem Mond {Wm} / 1,6 = {=Wm/gA:2} kg."),
+          w("Fark = {=Wm/gA:2} − {=Wm/g:1} = {=Wm/gA-Wm/g:2} kg.", "Difference = {=Wm/gA:2} − {=Wm/g:1} = {=Wm/gA-Wm/g:2} kg.", "Unterschied = {=Wm/gA:2} − {=Wm/g:1} = {=Wm/gA-Wm/g:2} kg.")]),
+      },
+      { // k5 Titan'daki ağırlıktan Europa'daki ağırlık
+        vars: { gT: 1.4, gE: 1.3, m: { values: [5, 10, 20] } },
+        answer: "m * gE", decimals: 1,
+        distractors: ["m * gT", "m * gT * gE", "m * gT - m * gE", "m * 10"],
+        figure: (v, f) => agFig(f, { asili: true, oku: "?", cisim: FC(f, "Titan'da " + N(f, v.m * v.gT), "on Titan " + N(f, v.m * v.gT), "auf Titan " + N(f, v.m * v.gT)), yer: yer(f, "Titan → Europa", "Titan → Europa", "Titan → Europa"), gtxt: "1,4 → 1,3 N/kg" }),
+        text: X((w) => w("Bir bilim kurgu öyküsünde bir ölçüm aleti Titan'da {=m*gT:1} N ağırlığındadır. Aynı alet Europa'ya götürülürse ağırlığı kaç N olur? (Titan'da g = 1,4 N/kg, Europa'da g = 1,3 N/kg)",
+          "In a science-fiction story an instrument weighs {=m*gT:1} N on Titan. What would it weigh on Europa, in N? (g = 1.4 N/kg on Titan, g = 1.3 N/kg on Europa)",
+          "In einer Science-Fiction-Geschichte wiegt ein Messgerät auf Titan {=m*gT:1} N. Wie viel N würde es auf Europa wiegen? (Titan g = 1,4 N/kg, Europa g = 1,3 N/kg)")),
+        steps: X((w) => [
+          w("Aletin kütlesi: m = {=m*gT:1} / 1,4 = {m} kg.", "Mass of the instrument: m = {=m*gT:1} / 1.4 = {m} kg.", "Masse des Geräts: m = {=m*gT:1} / 1,4 = {m} kg."),
+          w("Europa'da G = {m} · 1,3 = {=m*gE:1} N.", "On Europa G = {m} · 1.3 = {=m*gE:1} N.", "Auf Europa G = {m} · 1,3 = {=m*gE:1} N.")]),
+      },
+    ],
+  });
+
   //__DEVAM__
 
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
