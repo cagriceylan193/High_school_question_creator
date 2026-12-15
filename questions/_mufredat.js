@@ -1666,4 +1666,16 @@ QB.curriculum({
   "yazili-hareket-k1011-asagi-atis-iki-cisim": 11,  // FİZ.11.1.1 serbest düşme ivmesi
   "yazili-hareket-k1011-damla-dizisi": 11,  // FİZ.11.1.1 serbest düşme ivmesi
   "yazili-hareket-k1011-isik-kapisi-g": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  // --- k1011 (11. sınıf elektrik alan) ---
+  "fiz11-elektrikalan-dik-yerlesim-orta": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-sonda-olcum-kolay": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-sonda-olcum-orta": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-sonda-yuk-konumu-zor": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-eskenar-bileske-zor": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-kabuk-faraday-zor": 11,  // FİZ.11.2.3 elektrik alan
+  "fiz11-elektrikalan-bileske-ivme-zor": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-dogru-uc-yuk-zor": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-ip-sapma-zor": 11,  // FİZ.11.2.2 elektrik alan (+ FİZ.11.2.1 Coulomb)
+  "yazili-elektrikalan-k1011-sonda-tablosu": 11,  // FİZ.11.2.2 elektrik alan
+  "yazili-elektrikalan-k1011-faraday-kabuk": 11,  // FİZ.11.2.3 elektrik alan
 });
