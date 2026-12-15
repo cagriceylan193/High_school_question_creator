@@ -64,7 +64,7 @@
   // ---------- fiz11-enerji-sarkac-orta: en alt noktadaki hız → bırakma yüksekliği (ters) ----------
   QB.add({
     id: "fiz11-enerji-sarkac-orta", subject: "fizik", topic: "enerji", grade: 11, level: 2,
-    aile: "enerji-sarkac", outcome: "FİZ.10.2.4",
+    aile: "enerji-sarkac", outcome: "FİZ.12.2.5",
     answer: "vb * vb / 20", unit: "m", decimals: 2,
     distractors: ["vb * vb / 10", "vb * vb / 40", "vb / 20", "L - vb * vb / 20"],
     steps: X((w) => [
@@ -112,7 +112,7 @@
   // ---------- fiz11-enerji-sarkac-zor: en alt noktada ip gerilmesi (enerji korunumu + merkezcil kuvvet) ----------
   QB.add({
     id: "fiz11-enerji-sarkac-zor", subject: "fizik", topic: "enerji", grade: 11, level: 3,
-    aile: "enerji-sarkac", outcome: "FİZ.11.1.10",
+    aile: "enerji-sarkac", outcome: "FİZ.12.2.5",
     answer: "m * 10 * (1 + 2 * h / L)", unit: "N", decimals: 0,
     distractors: ["m * 10 * 2 * h / L", "m * 10", "m * 10 * (1 + h / L)", "m * 10 * (1 + 4 * h / L)"],
     steps: X((w) => [

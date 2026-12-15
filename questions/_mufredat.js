@@ -586,12 +586,12 @@ QB.curriculum({
   "fiz9-basinc-sivi-katmanli-kap": 9,                 // FİZ.9 sıvı basıncı
   "fiz9-vektor-uc-kuvvet-bileske": 9,                // FİZ.9 vektörler
   "fiz9-vektor-ardisik-yer-degistirme": 9,
-  "fiz10-kaldirma-dinamometre-sivida": 10,
-  "fiz10-kaldirma-yuzen-batan-hacim": 10,
+  "fiz10-kaldirma-dinamometre-sivida": 9,  // FİZ.9.3.5 kaldırma kuvveti (Maarif 10'da kaldırma yok) (15 Ara yeniden dağıtım)
+  "fiz10-kaldirma-yuzen-batan-hacim": 9,  // FİZ.9.3.6 kaldırma kuvveti (Maarif 10'da kaldırma yok) (15 Ara yeniden dağıtım)
   "fiz10-hareket-iki-arac-yakalama": 10,
   "fiz10-hareket-vt-grafik-iki-evre": 10,
   // --- questions/fizik-momentum-yeni.js (iskelet) ---
-  "fiz11-momentum-itme-momentum-temel": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-momentum-itme-momentum-temel": 12,  // FİZ.12.1.3 itme ve momentum değişimi (Maarif 11'de momentum yok) (15 Ara yeniden dağıtım)
   // --- questions/fizik-aile3.js (iskelet) ---
   "fiz11-hareket-ivmeli-hiz": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-hareket-ivmeli-ters": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
@@ -601,9 +601,9 @@ QB.curriculum({
   "fiz11-hareket-yukari-atis-iki-adim": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-hareket-serbest-dusme-temel": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz11-elektrostatik-coulomb-temel": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-enerji-is-enerji-temel": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-enerji-is-enerji-temel": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi (Maarif 11'de enerji yok) (15 Ara yeniden dağıtım)
   "fiz11-kuvvet-newton-temel": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-tork-denge-iki-adim": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-tork-denge-iki-adim": 12,  // FİZ.12.1.2 denge (Maarif 11'de tork yok) (15 Ara yeniden dağıtım)
   "fiz10-manyetizma-iki-tel-oran": 11,  // FİZ.11.2.5 (düz akım telinin manyetik alanı; sınıf alanı 10 = TYT bankası)
   // --- questions/fizik-aile6.js (Muzaffer-A8: 9. sınıf basınç ve kaldırma, aile-6) ---
   "fiz9-basinc-kati-dogrudan": 9,         // FİZ.9.3.1 katı basıncı
@@ -617,7 +617,7 @@ QB.curriculum({
   "fiz9-kaldirma-gemi-yuk-seviye": 9,     // FİZ.9.3.5 yüzme koşulu, gemiler
   "fiz9-kaldirma-tasan-seviye-degisim": 9, // FİZ.9.3.5 yüzme koşulu, seviye değişimi
   // --- questions/fizik-aile7.js (iskelet) ---
-  "fiz11-enerji-kaykay-hiz": 10,  // FİZ.10.2.4 mekanik enerjinin korunumu
+  "fiz11-enerji-kaykay-hiz": 12,  // FİZ.12.2.5 enerjinin korunumu (ailesi enerji-kaykay 12'de) (15 Ara yeniden dağıtım)
   "fiz11-enerji-kaykay-purus-iki-evre": 12,  // FİZ.12.2.4 sürtünmenin işi
   "fiz11-enerji-kaykay-yazili": 12,  // FİZ.12.2.4 sürtünmenin işi
   "fiz11-enerji-yay-hiz": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi
@@ -644,12 +644,12 @@ QB.curriculum({
   "fiz11-vektor-fark-birim": 9,  // FİZ.9.2.4 vektörlerin toplanması/farkı
   "yazili-vektor-uc-kuvvet-bileske": 9,  // FİZ.9.2.4 bileşke ve bileşenler
   // --- questions/fizik-tork-aile5.js (iskelet) ---
-  "fiz11-tork-el-arabasi-kolay": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-tork-el-arabasi-zor": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-tork-el-arabasi-acik": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-tork-cubuk-ip-kolay": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-tork-cubuk-ip-zor": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
-  "fiz11-tork-cubuk-ip-acik": 11,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
+  "fiz11-tork-el-arabasi-kolay": 12,  // FİZ.12.1.1 tork (Maarif 11'de tork yok) (15 Ara yeniden dağıtım)
+  "fiz11-tork-el-arabasi-zor": 12,  // FİZ.12.1.1 tork (Maarif 11'de tork yok) (15 Ara yeniden dağıtım)
+  "fiz11-tork-el-arabasi-acik": 12,  // FİZ.12.1.1 tork (Maarif 11'de tork yok) (15 Ara yeniden dağıtım)
+  "fiz11-tork-cubuk-ip-kolay": 12,  // FİZ.12.1.2 denge (Maarif 11'de tork yok) (15 Ara yeniden dağıtım)
+  "fiz11-tork-cubuk-ip-zor": 12,  // FİZ.12.1.2 denge (Maarif 11'de tork yok) (15 Ara yeniden dağıtım)
+  "fiz11-tork-cubuk-ip-acik": 12,  // FİZ.12.1.2 denge (Maarif 11'de tork yok) (15 Ara yeniden dağıtım)
   // --- questions/fizik-momentum-aile5.js (iskelet) ---
   "fiz12-momentum-yapisma-hareketli-kolay": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
   "fiz12-momentum-yapisma-hareketli-acik": 12,  // iskelet 2026-12-06: sınıf = Maarif sınıfı; programda yoksa 0 yap, FİZ kodunu yoruma yaz
@@ -815,8 +815,8 @@ QB.curriculum({
   "fiz9-kaldirma-serbest-birakilan-ivme": 9,  // FİZ.9.3.6 kaldırma ve net kuvvet
   "fiz9-kaldirma-dinamometre-derinlik-grafigi": 9,  // FİZ.9.3.5 derinlik grafiği
   // --- questions/fizik-aile18-sarkac.js (iskelet) ---
-  "fiz11-enerji-sarkac-orta": 10,  // FİZ.10.2.4 mekanik enerjinin korunumu
-  "fiz11-enerji-sarkac-zor": 11,  // FİZ.10.2.4 + FİZ.11.1.10 enerji korunumu ve çembersel hareket
+  "fiz11-enerji-sarkac-orta": 12,  // FİZ.12.2.5 enerjinin korunumu (ailesi enerji-sarkac 12'de) (15 Ara yeniden dağıtım)
+  "fiz11-enerji-sarkac-zor": 12,  // FİZ.12.2.5 enerjinin korunumu + FİZ.11.1.10 (Maarif 11'de enerji yok) (15 Ara yeniden dağıtım)
   // --- questions/fizik-aile18-dusey-yay.js (iskelet) ---
   "fiz11-enerji-dusey-yay-orta": 12,  // --maarif elle verildi (2026-12-07)
   "fiz11-enerji-dusey-yay-zor": 12,  // --maarif elle verildi (2026-12-07)
@@ -833,8 +833,8 @@ QB.curriculum({
   "fiz11-tork-merdiven-orta": 12,  // --maarif elle verildi (2026-12-07)
   "fiz11-tork-merdiven-zor": 12,  // --maarif elle verildi (2026-12-07)
   // --- aile-21 (K14 p18, #27): 10. sınıf hareket ---
-  "fiz10-hareket-ortalama-surat-kolay": 10,  // FİZ.10.1.1 sabit hızlı hareket
-  "fiz10-hareket-ortalama-ters-orta": 10,  // FİZ.10.1.1 sabit hızlı hareket
+  "fiz10-hareket-ortalama-surat-kolay": 9,  // FİZ.9.2.6 ortalama sürat (fiz9-hareket-esit-yol-ortalama-surat-zor gibi) (15 Ara yeniden dağıtım)
+  "fiz10-hareket-ortalama-ters-orta": 9,  // FİZ.9.2.6 ortalama sürat (fiz9-hareket-esit-yol-ortalama-surat-zor gibi) (15 Ara yeniden dağıtım)
   "fiz10-hareket-vt-egim-kolay": 10,  // FİZ.10.1.3 hız–zaman grafiğinin eğimi
   "fiz10-hareket-vt-egim-ters-orta": 10,  // FİZ.10.1.3 hız–zaman grafiğinin eğimi
   "fiz10-hareket-isaretli-hiz-kolay": 10,  // FİZ.10.1.2 sabit ivmeli hareket
@@ -888,9 +888,9 @@ QB.curriculum({
   "fiz9-kuvvet-denge-bilinmeyen-kolay": 11,   // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-tepki-yuzey-kolay": 11,        // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-statik-surtunme-kolay": 11,    // FİZ.11.1.4 Newton yasaları (sınıf alanı 9 = TYT bankası)
-  "fiz11-enerji-makara-iki-cisim-zor": 11,     // FİZ.11.1.10 enerji korunumu
-  "fiz11-enerji-egik-cikis-donus-zor": 11,     // FİZ.11.1.10 enerji korunumu ve sürtünme
-  "fiz11-enerji-zincir-masa-zor": 11,          // FİZ.11.1.10 enerji korunumu
+  "fiz11-enerji-makara-iki-cisim-zor": 12,  // FİZ.12.2.5 enerjinin dönüşümü ve korunumu (Maarif 11'de enerji yok) (15 Ara yeniden dağıtım)
+  "fiz11-enerji-egik-cikis-donus-zor": 12,  // FİZ.12.2.4 sürtünme kuvvetinin işi (Maarif 11'de enerji yok) (15 Ara yeniden dağıtım)
+  "fiz11-enerji-zincir-masa-zor": 12,  // FİZ.12.2.5 enerjinin dönüşümü ve korunumu (Maarif 11'de enerji yok) (15 Ara yeniden dağıtım)
   "fiz10-hareket-ardisik-aralik-zor": 10,      // FİZ.10.1.3
   "fiz10-hareket-durak-arasi-en-kisa-zor": 10, // FİZ.10.1.3
   "fiz10-hareket-orta-nokta-hiz-zor": 10,      // FİZ.10.1.3
@@ -1071,7 +1071,7 @@ QB.curriculum({
   "fiz10-enerji-kazik-cakma-zor": 10,  // FİZ.10.2.4 mekanik enerji
   "fiz10-enerji-su-pompasi-zor": 10,  // FİZ.10.2.2 iş, enerji, güç
   "fiz10-enerji-ziplayan-top-zor": 10,  // FİZ.10.2.4 mekanik enerji
-  "fiz11-enerji-looping-orta": 11,  // FİZ.10.2.4 + FİZ.11.1.10 enerji korunumu ve çembersel hareket
+  "fiz11-enerji-looping-orta": 12,  // FİZ.12.2.5 enerji korunumu + FİZ.11.1.10 çembersel (Maarif 11'de enerji yok) (15 Ara yeniden dağıtım)
   "fiz11-enerji-yokus-guc-orta": 10,  // FİZ.10.2.2 iş, enerji ve güç
   "fiz11-enerji-akiskan-turbin-orta": 10,  // FİZ.10.2.2 iş, enerji ve güç
   // --- aile31 ---
@@ -1228,8 +1228,8 @@ QB.curriculum({
   "fiz11-hareket-yon-degistirme-yol-orta": 10,   // FİZ.10.1.3 sabit ivmeli hareket (yol, yer değiştirme)
   "fiz11-hareket-esit-bolum-sureleri-zor": 10,   // FİZ.10.1.3 sabit ivmeli hareket
   "fiz11-hareket-aralik-gecis-zor": 11,          // FİZ.11.1.1 serbest düşme
-  "fiz11-enerji-atis-carpma-surati-orta": 11,    // FİZ.10.2.4 mekanik enerji + FİZ.11.1.3 atışlar
-  "fiz11-enerji-kubbe-ayrilma-zor": 11,          // FİZ.10.2.4 mekanik enerji + FİZ.11.1.10 çembersel hareket
+  "fiz11-enerji-atis-carpma-surati-orta": 12,  // FİZ.12.2.5 enerji korunumu + FİZ.11.1.3 atışlar (Maarif 11'de enerji yok) (15 Ara yeniden dağıtım)
+  "fiz11-enerji-kubbe-ayrilma-zor": 12,  // FİZ.12.2.5 enerji korunumu + FİZ.11.1.10 çembersel (Maarif 11'de enerji yok) (15 Ara yeniden dağıtım)
   "fiz10-kaldirma-iki-sivi-arayuz-orta": 9,  // FİZ.9.3.5 kaldırma kuvveti (iki sıvının ara yüzeyinde denge)
   "fiz10-kaldirma-iki-sivida-dinamometre-orta": 9,  // FİZ.9.3.5 kaldırma kuvveti (dinamometre okumaları)
   "fiz10-kaldirma-balon-yuk-orta": 9,  // FİZ.9.3.5 kaldırma kuvveti (gaz balonu)

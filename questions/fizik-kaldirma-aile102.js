@@ -239,7 +239,7 @@
   // ---------- fiz10-kaldirma-sivi-is-zor (10 | kaldirma | zor) ----------
   // g = 10 m/s², suyun özkütlesi 1000 kg/m³ (1 kg/L). Cisimler sabit hızla (kinetik enerji değişmeden) taşınır; suyun direnci ihmal.
   QB.add({
-    id: "fiz10-kaldirma-sivi-is-zor", subject: "fizik", topic: "kaldirma", grade: 10, level: 3,
+    id: "fiz10-kaldirma-sivi-is-zor", subject: "fizik", topic: "enerji", grade: 10, level: 3,
     aile: "aile102",
     unit: "J", decimals: 0,
     scenarios: [

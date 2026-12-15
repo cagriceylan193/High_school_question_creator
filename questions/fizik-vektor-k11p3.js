@@ -97,7 +97,7 @@
   const Fp = "F * " + cA, Nr = "m * 10 * " + cT + " - F * " + sA, ar = "(" + Fp + " - m * 10 * " + sT + " - mu * (" + Nr + ")) / m";
 
   QB.add({
-    id: "fiz11-vektor-rampa-ip-bilesen-acik", subject: "fizik", topic: "vektor", grade: 11, level: 3,
+    id: "fiz11-vektor-rampa-ip-bilesen-acik", subject: "fizik", topic: "kuvvet", grade: 11, level: 3,
     aile: "k11p3-rampa-ip", outcome: "FİZ.11.1.5",
     type: "yazili",
     parts: [

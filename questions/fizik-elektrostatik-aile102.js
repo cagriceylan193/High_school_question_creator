@@ -27,7 +27,7 @@
   // ---------- fiz10-elektrostatik-akim-dokunma-zor (10 | elektrostatik | zor) ----------
   // Yük dengesi kurulurken telden geçen yük Δq, geçen süre t ise ortalama akım I = Δq/t. 1 μC/ms = 1 mA, 1 nC/μs = 1 mA.
   QB.add({
-    id: "fiz10-elektrostatik-akim-dokunma-zor", subject: "fizik", topic: "elektrostatik", grade: 10, level: 3,
+    id: "fiz10-elektrostatik-akim-dokunma-zor", subject: "fizik", topic: "elektrik", grade: 10, level: 3,
     aile: "aile102",
     unit: "mA", decimals: 2,
     scenarios: [
@@ -135,7 +135,7 @@
   // ---------- fiz10-elektrostatik-yuk-biriktirme-zor (10 | elektrostatik | zor) ----------
   // Sabit akımla taşınan yük q = I·t (1 μA·s = 1 μC, 1 nA·s = 1 nC); iletkenler birleşince yükler yarıçapla orantılı paylaşılır.
   QB.add({
-    id: "fiz10-elektrostatik-yuk-biriktirme-zor", subject: "fizik", topic: "elektrostatik", grade: 10, level: 3,
+    id: "fiz10-elektrostatik-yuk-biriktirme-zor", subject: "fizik", topic: "elektrik", grade: 10, level: 3,
     aile: "aile102",
     unit: "μC", decimals: 1,
     scenarios: [

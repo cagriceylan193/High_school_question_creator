@@ -232,7 +232,7 @@
   };
   QB.add({
     id: "fiz11-enerji-looping-orta", subject: "fizik", topic: "enerji", grade: 11, level: 2,
-    aile: "enerji-looping", outcome: "FİZ.10.2.4",
+    aile: "enerji-looping", outcome: "FİZ.12.2.5",
     answer: LH, unit: "m", decimals: 2,
     distractors: ["v * v / 20", "R + v * v / 20", "2.5 * R", "2 * R + v * v / 10"],
     steps: stLoop.h,
