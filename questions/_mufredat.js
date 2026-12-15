@@ -1481,6 +1481,17 @@ QB.curriculum({
   "yazili-enerji-k1011-kaynak-karsilastirma": 10,    // FİZ.10.2.5 yenilenebilen ve yenilenemeyen kaynaklar
   "yazili-enerji-k1011-yay-deneyi": 12,              // FİZ.12.2.2 yay sabiti / FİZ.12.2.3 esneklik potansiyel enerjisi
   "yazili-enerji-k1011-surtunme-tablosu": 12,        // FİZ.12.2.4 sürtünme kuvvetinin işi
+  // --- k1011 açık uçlu, 12. sınıf vektör/denge (questions/fizik-vektor12-k1011.js) ---
+  "yazili-vektor-k1011-iki-ip-dik": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-kuvvet-masasi": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-egik-ip": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-yatay-sarkac": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-cubuk-ip": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-kapali-ucgen": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-olcum-denetim": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-makara-sehim": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-uc-ip-120": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  // --- k1011 vektor12 sonu ---
   // --- questions/fizik-hareket-aile52.js (iskelet) ---
   "yazili-hareket-iki-isaret-arasi": 10,  // FİZ.10.1.3 yatay doğrultuda sabit ivmeli hareket
   "yazili-hareket-tepe-yuksekligi": 11,  // FİZ.11.1.1 serbest düşme ivmesi; düşey yukarı atış
