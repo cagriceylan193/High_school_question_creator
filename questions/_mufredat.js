@@ -1607,4 +1607,8 @@ QB.curriculum({
   "fiz12-tork-kutleli-makara-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
   "fiz12-tork-yuvarlanma-egik-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti
   "fiz12-tork-fren-disk-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  // --- k11p4 (#185) ---
+  "fiz11-hareket-asagi-atis-kolay": 11,  // FİZ.11.1.2 düşey doğrultuda sabit ivmeli hareket
+  "fiz11-hareket-asagi-atis-orta": 11,  // FİZ.11.1.2 düşey doğrultuda sabit ivmeli hareket
+  "fiz11-hareket-asagi-atis-zor": 11,  // FİZ.11.1.2 düşey doğrultuda sabit ivmeli hareket
 });
