@@ -71,6 +71,27 @@
     if (o.not2) s.add(f.text(330, 36, o.not2, { a: "end", cls: "mut", halo: true }));
     return s;
   };
+  // Damlalar: kaynak + düşen damlalar (konumlar ölçekli) + aralık ölçüleri.
+  // o: {kaynak "musluk"|"tavan"|"oluk"|"dus", y [düşülen yol, m], et [etiket], olc [{a, b, et}], zemin (m), not, not2}
+  const damlaFig = (f, o) => {
+    const s = f.svg(340, 230), x = 150, y0 = 44, ymax = o.zemin || Math.max(...o.y), k = 160 / (ymax || 1);
+    if (o.kaynak === "tavan") s.add(f.line(60, 30, 240, 30), f.poly([[x - 10, 30], [x + 10, 30], [x, y0 - 6]], "obj"));
+    else if (o.kaynak === "oluk") s.add(f.rect(60, 22, 110, 12, "obj", 2), f.line(x, 34, x, y0 - 6));
+    else if (o.kaynak === "dus") s.add(f.line(x, 10, x, 24), f.rect(x - 22, 24, 44, 10, "obj", 3));
+    else s.add(f.rect(70, 18, 90, 10, "obj", 2), f.rect(x - 6, 28, 12, 10, "obj", 1));
+    if (o.kaynak === "tavan") for (let xx = 64; xx <= 240; xx += 10) s.add(f.line(xx, 29, xx - 7, 22, "thin"));
+    if (o.zemin) s.add(f.ground(60, 260, y0 + o.zemin * k + 6));
+    o.y.forEach((yy, i) => {
+      const py = y0 + yy * k;
+      s.add(f.circle(x, py, 4.5));
+      const yakin = i > 0 && (yy - o.y[i - 1]) * k < 16 && !(i > 1 && (o.y[i - 1] - o.y[i - 2]) * k < 16);
+      if (o.et && o.et[i]) s.add(yakin ? f.text(x + 9, py, o.et[i], { a: "start", cls: "b", halo: true }) : f.text(x - 12, py, o.et[i], { a: "end", cls: "b", halo: true }));
+    });
+    (o.olc || []).forEach((m, j) => s.add(f.dimV(176 + 70 * (m.kol || 0), y0 + o.y[m.a] * k, m.b === "z" ? y0 + o.zemin * k + 6 : y0 + o.y[m.b] * k, m.et)));
+    if (o.not) s.add(f.text(14, 64, o.not, { a: "start", cls: "mut", halo: true }));
+    if (o.not2) s.add(f.text(14, 82, o.not2, { a: "start", cls: "mut", halo: true }));
+    return s;
+  };
   const yukari = (f) => FC(f, "yukarı yön +", "upward +", "aufwärts +");
 
   // ---------- Aile "k1011-dusey-vt" (11 | hareket | kolay): grafiğin altındaki alan ----------
@@ -689,6 +710,211 @@
         steps: X((w) => [
           w("Dünya'da düşme süresi: {h} = 5·t² → t = {t} s.", "Fall time on Earth: {h} = 5·t² → t = {t} s.", "Fallzeit auf der Erde: {h} = 5·t² → t = {t} s."),
           w("Ay'da {h} = v₀·{t} + 0,8·{t}² → v₀ = ({h} − {=0.8*t*t:2})/{t} = {=(h-0.8*t*t)/t:1} m/s.", "On the Moon {h} = v₀·{t} + 0.8·{t}² → v₀ = ({h} − {=0.8*t*t:2})/{t} = {=(h-0.8*t*t)/t:1} m/s.", "Auf dem Mond {h} = v₀·{t} + 0,8·{t}² → v₀ = ({h} − {=0.8*t*t:2})/{t} = {=(h-0.8*t*t)/t:1} m/s.")]),
+      },
+    ],
+  });
+
+  // ---------- Aile "k1011-damla" (11 | hareket | kolay): eşit aralıklarla düşen damlalar ----------
+  QB.add({
+    id: "fiz11-hareket-damla-aralik-kolay", subject: "fizik", topic: "hareket", grade: 11, level: 1,
+    aile: "k1011-damla", outcome: "FİZ.11.1.1", celdiriciIsaret: true,
+    unit: "cm", decimals: 2,
+    scenarios: [
+      { // k1 sızdıran musluk: önceki damlanın aldığı yol
+        vars: { dt: { values: [0.1, 0.15, 0.2] } },
+        answer: "500 * dt * dt",
+        distractors: ["1000 * dt * dt", "100 * dt", "250 * dt * dt", "1000 * dt"],
+        figure: (v, f) => damlaFig(f, { y: [0, 5 * v.dt * v.dt], et: ["B", "A"], olc: [{ a: 0, b: 1, et: "? cm" }], not: "Δt = " + f.n(v.dt) + " s" }),
+        text: X((w) => w("İyi kapanmamış bir musluktan su damlaları her {dt} s'de bir, ilk hızsız düşüyor. B damlası musluktan ayrıldığı anda, ondan hemen önce ayrılmış olan A damlası musluğun kaç cm altındadır? (Hava direnci önemsiz, g = 10 m/s²)",
+          "Water drops fall from a tap that has not been turned off properly, one every {dt} s, starting from rest. At the moment drop B leaves the tap, how many cm below the tap is drop A, which left just before it? (Air resistance negligible, g = 10 m/s²)",
+          "Aus einem nicht ganz geschlossenen Wasserhahn fallen alle {dt} s Tropfen ohne Anfangsgeschwindigkeit. In dem Moment, in dem Tropfen B den Hahn verlässt, wie viele cm unter dem Hahn befindet sich Tropfen A, der direkt davor abgetropft ist? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("A, B'den {dt} s önce düşmeye başlamıştır; bu sürede aldığı yol ½·g·Δt².", "A started falling {dt} s before B; in that time it has fallen ½·g·Δt².", "A ist {dt} s vor B losgefallen; in dieser Zeit fällt er ½·g·Δt²."),
+          w("½·10·{dt}² = {=5*dt*dt:4} m = {=500*dt*dt:2} cm.", "½·10·{dt}² = {=5*dt*dt:4} m = {=500*dt*dt:2} cm.", "½·10·{dt}² = {=5*dt*dt:4} m = {=500*dt*dt:2} cm.")]),
+      },
+      { // k2 mağara tavanından damlayan su: iki damla önceki
+        vars: { dt: { values: [0.2, 0.25, 0.3] } },
+        answer: "2000 * dt * dt",
+        distractors: ["1000 * dt * dt", "500 * dt * dt", "4000 * dt * dt", "1500 * dt * dt"],
+        figure: (v, f) => damlaFig(f, { kaynak: "tavan", y: [0, 5 * v.dt * v.dt, 20 * v.dt * v.dt], et: ["3", "2", "1"], olc: [{ a: 0, b: 2, et: "? cm" }], not: "Δt = " + f.n(v.dt) + " s" }),
+        text: X((w) => w("Bir mağaranın tavanındaki sarkıtın ucundan su damlaları her {dt} s'de bir, ilk hızsız düşüyor. 3 numaralı damla sarkıttan ayrıldığı anda, ondan iki damla önce ayrılmış olan 1 numaralı damla sarkıtın ucundan kaç cm aşağıdadır? (Damlalar henüz yere değmemiştir; hava direnci önemsiz, g = 10 m/s²)",
+          "Water drops fall from the tip of a stalactite on a cave ceiling, one every {dt} s, starting from rest. At the moment drop 3 leaves the stalactite, how many cm below the tip is drop 1, which left two drops earlier? (The drops have not reached the floor yet; air resistance negligible, g = 10 m/s²)",
+          "Von der Spitze eines Tropfsteins an einer Höhlendecke fallen alle {dt} s Wassertropfen ohne Anfangsgeschwindigkeit. Wie viele cm unter der Spitze befindet sich Tropfen 1, der zwei Tropfen früher abgefallen ist, in dem Moment, in dem Tropfen 3 abfällt? (Die Tropfen haben den Boden noch nicht erreicht; Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("1 numaralı damla, 3'ten 2·{dt} = {=2*dt:2} s önce düşmeye başlamıştır.", "Drop 1 started falling 2·{dt} = {=2*dt:2} s before drop 3.", "Tropfen 1 ist 2·{dt} = {=2*dt:2} s vor Tropfen 3 losgefallen."),
+          w("Yol: ½·10·{=2*dt:2}² = {=20*dt*dt:3} m = {=2000*dt*dt:2} cm.", "Distance: ½·10·{=2*dt:2}² = {=20*dt*dt:3} m = {=2000*dt*dt:2} cm.", "Weg: ½·10·{=2*dt:2}² = {=20*dt*dt:3} m = {=2000*dt*dt:2} cm.")]),
+      },
+      { // k3 yağmur oluğu: ardışık aralıklar 1 : 3 : 5
+        vars: { d1: { values: [2.5, 4, 5, 10] } },
+        answer: "5 * d1", decimals: 1,
+        distractors: ["3 * d1", "9 * d1", "4 * d1", "d1"],
+        figure: (v, f) => damlaFig(f, { kaynak: "oluk", y: [0, v.d1 / 100, 4 * v.d1 / 100, 9 * v.d1 / 100], et: ["4", "3", "2", "1"], olc: [{ a: 0, b: 1, et: f.n(v.d1) + " cm" }, { a: 2, b: 3, et: "? cm" }] }),
+        text: X((w) => w("Bir çatının yağmur oluğundaki delikten damlalar eşit zaman aralıklarıyla ve ilk hızsız düşüyor. 4 numaralı damla delikten ayrıldığı anda 3 numaralı damla deliğin {d1} cm altındadır. Bu anda 2 ve 1 numaralı damlalar arasındaki uzaklık kaç cm'dir? (Damlalar henüz yere değmemiştir; hava direnci önemsiz)",
+          "Drops fall from a hole in the rain gutter of a roof at equal time intervals, starting from rest. At the moment drop 4 leaves the hole, drop 3 is {d1} cm below the hole. How many cm apart are drops 2 and 1 at this moment? (The drops have not reached the ground yet; air resistance negligible)",
+          "Aus einem Loch in der Regenrinne eines Dachs fallen in gleichen Zeitabständen Tropfen ohne Anfangsgeschwindigkeit. In dem Moment, in dem Tropfen 4 das Loch verlässt, ist Tropfen 3 {d1} cm unter dem Loch. Wie viele cm liegen die Tropfen 2 und 1 in diesem Moment auseinander? (Die Tropfen haben den Boden noch nicht erreicht; Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Düşülen yollar 1, 2 ve 3 aralık sürede 1 : 4 : 9 oranındadır; ardışık damlalar arası uzaklıklar yukarıdan aşağı 1 : 3 : 5 olur.", "The distances fallen in 1, 2 and 3 intervals are in the ratio 1 : 4 : 9, so the gaps between consecutive drops, top to bottom, are 1 : 3 : 5.", "Die in 1, 2 und 3 Intervallen gefallenen Wege stehen im Verhältnis 1 : 4 : 9; die Abstände zwischen aufeinanderfolgenden Tropfen sind von oben nach unten 1 : 3 : 5."),
+          w("2 ile 1 arası en alttaki aralıktır: 5·{d1} = {=5*d1:1} cm.", "The gap between 2 and 1 is the lowest one: 5·{d1} = {=5*d1:1} cm.", "Der Abstand zwischen 2 und 1 ist der unterste: 5·{d1} = {=5*d1:1} cm.")]),
+      },
+      { // k4 duş başlığı: önceki damlanın hızı
+        vars: { dt: { values: [0.2, 0.25, 0.3, 0.4] } },
+        answer: "10 * dt", unit: "m/s", decimals: 1,
+        distractors: ["5 * dt", "20 * dt", "10 * dt * dt", "5 * dt * dt"],
+        figure: (v, f) => damlaFig(f, { kaynak: "dus", y: [0, 5 * v.dt * v.dt], et: ["L", "K"], not: "Δt = " + f.n(v.dt) + " s", not2: "v_K = ?" }),
+        text: X((w) => w("Kapatıldıktan sonra damlatmaya devam eden bir duş başlığından damlalar her {dt} s'de bir, ilk hızsız düşüyor. L damlası başlıktan ayrıldığı anda, ondan hemen önceki K damlasının hızı kaç m/s'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "After being turned off, a shower head keeps dripping: drops fall one every {dt} s, starting from rest. At the moment drop L leaves the head, what is the speed of drop K, the one just before it, in m/s? (Air resistance negligible, g = 10 m/s²)",
+          "Ein abgedrehter Duschkopf tropft weiter: alle {dt} s fällt ein Tropfen ohne Anfangsgeschwindigkeit. Wie groß ist in dem Moment, in dem Tropfen L den Duschkopf verlässt, die Geschwindigkeit des Tropfens K direkt davor, in m/s? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("K, {dt} s önce durgun hâlden düşmeye başlamıştır.", "K started falling from rest {dt} s earlier.", "K ist {dt} s früher aus der Ruhe losgefallen."),
+          w("v = g·Δt = 10·{dt} = {=10*dt:1} m/s.", "v = g·Δt = 10·{dt} = {=10*dt:1} m/s.", "v = g·Δt = 10·{dt} = {=10*dt:1} m/s.")]),
+      },
+      { // k5 büret deneyi: beşinci damla ayrılırken ilk damlanın yolu
+        vars: { dt: { values: [0.05, 0.08, 0.1] } },
+        answer: "8000 * dt * dt",
+        distractors: ["12500 * dt * dt", "2000 * dt * dt", "4500 * dt * dt", "500 * dt * dt"],
+        figure: (v, f) => damlaFig(f, { y: [0, 5 * v.dt * v.dt, 20 * v.dt * v.dt, 45 * v.dt * v.dt, 80 * v.dt * v.dt], et: ["5", "4", "3", "2", "1"], olc: [{ a: 0, b: 4, et: "? cm" }], not: "Δt = " + f.n(v.dt) + " s" }),
+        text: X((w) => w("Bir kimya laboratuvarında, musluğu az açılmış bir büretten damlalar her {dt} s'de bir, ilk hızsız düşüyor ve büretin altında yeterince boşluk var. 5 numaralı damla büretten ayrıldığı anda 1 numaralı damla büretin ucundan kaç cm aşağıdadır? (Hava direnci önemsiz, g = 10 m/s²)",
+          "In a chemistry lab, drops fall from a burette with its tap slightly open, one every {dt} s, starting from rest, and there is plenty of room below the burette. At the moment drop 5 leaves the burette, how many cm below its tip is drop 1? (Air resistance negligible, g = 10 m/s²)",
+          "In einem Chemielabor fallen aus einer leicht geöffneten Bürette alle {dt} s Tropfen ohne Anfangsgeschwindigkeit; unter der Bürette ist genug Platz. Wie viele cm unter der Bürettenspitze befindet sich Tropfen 1, wenn Tropfen 5 abfällt? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("1 numaralı damla 4 aralık önce düşmeye başlamıştır: t = 4·{dt} = {=4*dt:2} s.", "Drop 1 started falling 4 intervals earlier: t = 4·{dt} = {=4*dt:2} s.", "Tropfen 1 ist 4 Intervalle früher losgefallen: t = 4·{dt} = {=4*dt:2} s."),
+          w("Yol: ½·10·{=4*dt:2}² = {=80*dt*dt:3} m = {=8000*dt*dt:2} cm.", "Distance: ½·10·{=4*dt:2}² = {=80*dt*dt:3} m = {=8000*dt*dt:2} cm.", "Weg: ½·10·{=4*dt:2}² = {=80*dt*dt:3} m = {=8000*dt*dt:2} cm.")]),
+      },
+    ],
+  });
+  // ---------- Aile "k1011-damla" (11 | hareket | orta): damlalardan süre ve ivme ----------
+  QB.add({
+    id: "fiz11-hareket-damla-kanit-orta", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+    aile: "k1011-damla", outcome: "FİZ.11.1.2", celdiriciIsaret: true,
+    unit: "s", decimals: 2,
+    scenarios: [
+      { // k1 musluk: aralıktan damlama süresi
+        vars: { d: { values: [15, 33.75, 60] } },
+        answer: "sqrt(d / 1500)",
+        distractors: ["sqrt(d / 500)", "sqrt(d / 2000)", "sqrt(d / 1000)", "d / 1500"],
+        figure: (v, f) => damlaFig(f, { y: [0, 5 * v.d / 1500, 20 * v.d / 1500], et: ["3", "2", "1"], olc: [{ a: 1, b: 2, et: f.n(v.d) + " cm" }], not: "Δt = ?" }),
+        text: X((w) => w("Bir musluktan damlalar eşit zaman aralıklarıyla ve ilk hızsız düşüyor. 3 numaralı damla musluktan ayrıldığı anda 1 ve 2 numaralı damlalar arasındaki uzaklık {d} cm ölçülüyor. Ardışık iki damlanın ayrılması arasında kaç saniye geçmektedir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "Drops fall from a tap at equal time intervals, starting from rest. At the moment drop 3 leaves the tap, the distance between drops 1 and 2 is measured as {d} cm. How many seconds pass between two successive drops leaving the tap? (Air resistance negligible, g = 10 m/s²)",
+          "Aus einem Hahn fallen in gleichen Zeitabständen Tropfen ohne Anfangsgeschwindigkeit. Wenn Tropfen 3 den Hahn verlässt, beträgt der Abstand zwischen den Tropfen 1 und 2 {d} cm. Wie viele Sekunden liegen zwischen dem Abfallen zweier aufeinanderfolgender Tropfen? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("1 numaralı damla 2Δt, 2 numaralı damla Δt süredir düşüyor: aralarındaki uzaklık 5·(2Δt)² − 5·Δt² = 15·Δt².", "Drop 1 has been falling for 2Δt and drop 2 for Δt: the gap is 5·(2Δt)² − 5·Δt² = 15·Δt².", "Tropfen 1 fällt seit 2Δt, Tropfen 2 seit Δt: der Abstand ist 5·(2Δt)² − 5·Δt² = 15·Δt²."),
+          w("15·Δt² = {=d/100:4} → Δt = {=sqrt(d/1500):2} s.", "15·Δt² = {=d/100:4} → Δt = {=sqrt(d/1500):2} s.", "15·Δt² = {=d/100:4} → Δt = {=sqrt(d/1500):2} s.")]),
+      },
+      { // k2 oluk fotoğrafı: aralık farkından g
+        vars: { dt: { values: [0.1, 0.2] }, d1: { values: [12, 15, 18] }, g: { values: [9.7, 9.8, 9.9] }, d2: "d1 + 100 * g * dt * dt" },
+        answer: "(d2 - d1) / (100 * dt * dt)", unit: "m/s²", decimals: 1,
+        distractors: ["(d2 - d1) / (50 * dt * dt)", "(d2 + d1) / (100 * dt * dt)", "(d2 - d1) / (100 * dt)", "d2 / (100 * dt * dt)"],
+        figure: (v, f) => damlaFig(f, { kaynak: "oluk", y: [0.3, 0.3 + v.d1 / 100, 0.3 + (v.d1 + v.d2) / 100], et: ["P", "R", "S"], olc: [{ a: 0, b: 1, et: f.n(v.d1) + " cm" }, { a: 1, b: 2, et: f.n(v.d2) + " cm" }], not: "Δt = " + f.n(v.dt) + " s", not2: "g = ?" }),
+        text: X((w) => w("Öğrenciler, çatı oluğundan her {dt} s'de bir düşen damlaların fotoğrafını çekiyor. Fotoğrafta havada art arda düşen P, R ve S damlaları arasındaki uzaklıklar, yukarıdan aşağı {d1} cm ve {d2} cm ölçülüyor. Bu ölçümlere göre yer çekimi ivmesi kaç m/s²'dir? (Hava direnci önemsiz)",
+          "Students photograph drops falling from a roof gutter, one every {dt} s. In the photo, the gaps between the consecutive falling drops P, R and S are measured as {d1} cm and {d2} cm from top to bottom. According to these measurements, what is the gravitational acceleration, in m/s²? (Air resistance negligible)",
+          "Schüler fotografieren Tropfen, die alle {dt} s aus einer Dachrinne fallen. Auf dem Foto werden die Abstände zwischen den aufeinanderfolgenden fallenden Tropfen P, R und S von oben nach unten mit {d1} cm und {d2} cm gemessen. Wie groß ist nach diesen Messungen die Fallbeschleunigung in m/s²? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Ardışık eşit sürelerde alınan yolların farkı sabittir: Δx = g·Δt².", "The difference between distances covered in successive equal times is constant: Δx = g·Δt².", "Der Unterschied der in aufeinanderfolgenden gleichen Zeiten zurückgelegten Wege ist konstant: Δx = g·Δt²."),
+          w("g = ({d2} − {d1}) cm / {dt}² = {=(d2-d1)/100:4} m / {=dt*dt:3} s² = {=(d2-d1)/(100*dt*dt):1} m/s².", "g = ({d2} − {d1}) cm / {dt}² = {=(d2-d1)/100:4} m / {=dt*dt:3} s² = {=(d2-d1)/(100*dt*dt):1} m/s².", "g = ({d2} − {d1}) cm / {dt}² = {=(d2-d1)/100:4} m / {=dt*dt:3} s² = {=(d2-d1)/(100*dt*dt):1} m/s².")]),
+      },
+      { // k3 mağara: ilk damla yere değerken dördüncü ayrılıyor
+        vars: { H: { values: [1.8, 3.2, 4.05] } },
+        answer: "sqrt(H / 5) / 3",
+        distractors: ["sqrt(H / 5) / 4", "sqrt(H / 5) / 2", "sqrt(H / 10) / 3", "sqrt(H / 5)"],
+        figure: (v, f) => damlaFig(f, { kaynak: "tavan", zemin: v.H, y: [0, v.H / 9, 4 * v.H / 9, v.H], et: ["4", "3", "2", "1"], olc: [{ a: 0, b: "z", et: "H = " + f.n(v.H) + " m", kol: 1 }], not: "Δt = ?" }),
+        text: X((w) => w("Bir mağarada tavandaki sarkıttan damlalar eşit zaman aralıklarıyla ve ilk hızsız düşüyor; sarkıtın ucu mağara tabanından {H} m yüksektedir. Damlama öyle ayarlıdır ki 1 numaralı damla tabana değdiği anda 4 numaralı damla sarkıttan ayrılmaktadır. Ardışık iki damla arasındaki süre kaç saniyedir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "In a cave, drops fall from a stalactite at equal time intervals, starting from rest; the tip of the stalactite is {H} m above the cave floor. The dripping is such that at the moment drop 1 touches the floor, drop 4 is just leaving the stalactite. How many seconds pass between two successive drops? (Air resistance negligible, g = 10 m/s²)",
+          "In einer Höhle fallen von einem Tropfstein in gleichen Zeitabständen Tropfen ohne Anfangsgeschwindigkeit; die Spitze liegt {H} m über dem Höhlenboden. In dem Moment, in dem Tropfen 1 den Boden berührt, löst sich gerade Tropfen 4. Wie viele Sekunden liegen zwischen zwei aufeinanderfolgenden Tropfen? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("1 numaralı damlanın düşme süresi: {H} = 5·t² → t = {=sqrt(H/5):2} s.", "Fall time of drop 1: {H} = 5·t² → t = {=sqrt(H/5):2} s.", "Fallzeit von Tropfen 1: {H} = 5·t² → t = {=sqrt(H/5):2} s."),
+          w("1. ile 4. damla arasında 3 aralık vardır: Δt = {=sqrt(H/5):2}/3 = {=sqrt(H/5)/3:2} s.", "There are 3 intervals between drop 1 and drop 4: Δt = {=sqrt(H/5):2}/3 = {=sqrt(H/5)/3:2} s.", "Zwischen Tropfen 1 und 4 liegen 3 Intervalle: Δt = {=sqrt(H/5):2}/3 = {=sqrt(H/5)/3:2} s.")]),
+      },
+      { // k4 duş: en alttaki aralıktan en alttaki damlanın konumu
+        vars: { x3: { values: [25, 45, 80] } },
+        answer: "9 * x3 / 5", unit: "cm", decimals: 1,
+        distractors: ["3 * x3", "5 * x3 / 9", "9 * x3", "x3 + 9"],
+        figure: (v, f) => damlaFig(f, { kaynak: "dus", y: [0, v.x3 / 500, 4 * v.x3 / 500, 9 * v.x3 / 500], et: ["4", "3", "2", "1"], olc: [{ a: 2, b: 3, et: f.n(v.x3) + " cm" }, { a: 0, b: 3, et: "? cm", kol: 1 }] }),
+        text: X((w) => w("Bir duş başlığından damlalar eşit zaman aralıklarıyla ve ilk hızsız düşüyor. 4 numaralı damla başlıktan ayrıldığı anda, havadaki en alt iki damla olan 2 ve 1 numaralı damlalar arasındaki uzaklık {x3} cm'dir. Bu anda 1 numaralı damla başlığın kaç cm altındadır? (Damlalar henüz yere değmemiştir; hava direnci önemsiz)",
+          "Drops fall from a shower head at equal time intervals, starting from rest. At the moment drop 4 leaves the head, the distance between the two lowest drops in the air, drops 2 and 1, is {x3} cm. How many cm below the head is drop 1 at this moment? (The drops have not reached the floor yet; air resistance negligible)",
+          "Aus einem Duschkopf fallen in gleichen Zeitabständen Tropfen ohne Anfangsgeschwindigkeit. In dem Moment, in dem Tropfen 4 abfällt, beträgt der Abstand zwischen den beiden untersten Tropfen 2 und 1 {x3} cm. Wie viele cm unter dem Duschkopf ist Tropfen 1 in diesem Moment? (Die Tropfen haben den Boden noch nicht erreicht; Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Aralıklar yukarıdan aşağı 1 : 3 : 5 oranındadır; en alttaki aralık 5 birim = {x3} cm → 1 birim = {=x3/5:1} cm.", "The gaps, top to bottom, are in the ratio 1 : 3 : 5; the lowest gap is 5 units = {x3} cm → 1 unit = {=x3/5:1} cm.", "Die Abstände stehen von oben nach unten im Verhältnis 1 : 3 : 5; der unterste ist 5 Einheiten = {x3} cm → 1 Einheit = {=x3/5:1} cm."),
+          w("1 numaralı damlanın başlığa uzaklığı 1 + 3 + 5 = 9 birim = {=9*x3/5:1} cm.", "Drop 1 is 1 + 3 + 5 = 9 units = {=9*x3/5:1} cm below the head.", "Tropfen 1 ist 1 + 3 + 5 = 9 Einheiten = {=9*x3/5:1} cm unter dem Duschkopf.")]),
+      },
+      { // k5 büret: iki damla arası uzaklığın zamanla artması
+        vars: { dt: { values: [0.1, 0.2] }, t: { values: [0.2, 0.3, 0.5] } },
+        answer: "100 * (5 * dt * dt + 10 * dt * t)", unit: "cm", decimals: 1,
+        distractors: ["500 * dt * dt", "100 * 10 * dt * t", "100 * (5 * dt * dt + 5 * dt * t)", "500 * (t + dt) * (t + dt)"],
+        figure: (v, f) => damlaFig(f, { y: [5 * v.t * v.t, 5 * (v.t + v.dt) * (v.t + v.dt)], et: ["N", "M"], olc: [{ a: 0, b: 1, et: "? cm" }], not: "Δt = " + f.n(v.dt) + " s", not2: "t = " + f.n(v.t) + " s" }),
+        text: X((w) => w("Bir büretten damlalar her {dt} s'de bir, ilk hızsız düşüyor. M damlasından sonra gelen N damlası büretten ayrıldıktan {t} s sonra M ile N arasındaki uzaklık kaç cm'dir? (Damlalar henüz yere değmemiştir; hava direnci önemsiz, g = 10 m/s²)",
+          "Drops fall from a burette one every {dt} s, starting from rest. Drop N follows drop M. {t} s after N leaves the burette, how many cm apart are M and N? (The drops have not reached the floor yet; air resistance negligible, g = 10 m/s²)",
+          "Aus einer Bürette fallen alle {dt} s Tropfen ohne Anfangsgeschwindigkeit. Tropfen N folgt auf Tropfen M. Wie viele cm sind M und N {t} s nach dem Abfallen von N voneinander entfernt? (Die Tropfen haben den Boden noch nicht erreicht; Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Bu anda N {t} s, M ise {=t+dt:2} s süredir düşüyor: N'nin yolu {=5*t*t:3} m, M'nin yolu {=5*(t+dt)*(t+dt):3} m.", "At this moment N has been falling for {t} s and M for {=t+dt:2} s: N has fallen {=5*t*t:3} m and M {=5*(t+dt)*(t+dt):3} m.", "In diesem Moment fällt N seit {t} s und M seit {=t+dt:2} s: N ist {=5*t*t:3} m, M {=5*(t+dt)*(t+dt):3} m gefallen."),
+          w("Uzaklık {=5*(t+dt)*(t+dt)-5*t*t:3} m = {=100*(5*dt*dt+10*dt*t):1} cm; damlalar arası uzaklık zamanla artar.", "The gap is {=5*(t+dt)*(t+dt)-5*t*t:3} m = {=100*(5*dt*dt+10*dt*t):1} cm; the gap between the drops grows with time.", "Der Abstand ist {=5*(t+dt)*(t+dt)-5*t*t:3} m = {=100*(5*dt*dt+10*dt*t):1} cm; er wächst mit der Zeit.")]),
+      },
+    ],
+  });
+  // ---------- Aile "k1011-damla" (11 | hareket | zor): damlalarla g ölçümü ve konum ----------
+  QB.add({
+    id: "fiz11-hareket-damla-olcum-zor", subject: "fizik", topic: "hareket", grade: 11, level: 3,
+    aile: "k1011-damla", outcome: "FİZ.11.1.2", celdiriciIsaret: true,
+    unit: "m", decimals: 2,
+    scenarios: [
+      { // k1 Galileo usulü g ölçümü: damla yere değerken sonraki ayrılıyor
+        vars: { gg: { values: [9.78, 9.81, 9.83] }, dt: { values: [0.3, 0.32, 0.35] }, N: { values: [40, 50] }, H: "round(500 * gg * dt * dt * 10) / 10", T: "N * dt" },
+        answer: "2 * H / 100 / ((T / N) * (T / N))", unit: "m/s²",
+        distractors: ["H / 100 / ((T / N) * (T / N))", "2 * H / 100 / ((T / (N - 1)) * (T / (N - 1)))", "2 * H / 100 / (T / N)", "4 * H / 100 / ((T / N) * (T / N))"],
+        figure: (v, f) => damlaFig(f, { zemin: v.H / 100, y: [0, v.H / 100], et: ["", ""], olc: [{ a: 0, b: "z", et: "H = " + f.n(v.H) + " cm" }], not: FC(f, v.N + " damla: " + f.n(v.T) + " s", v.N + " drops: " + f.n(v.T) + " s", v.N + " Tropfen: " + f.n(v.T) + " s"), not2: "g = ?" }),
+        text: X((w) => w("Bir öğrenci, musluğu, bir damla yere değdiği anda bir sonraki damla musluktan ayrılacak biçimde ayarlıyor. Musluğun ağzı zeminden {H} cm yüksektedir. Kronometreyle ölçtüğüne göre art arda {N} damlanın ayrılması {T} s sürüyor (yani {N} aralık {T} s). Bu ölçümlere göre yer çekimi ivmesi kaç m/s²'dir? (Hava direnci önemsiz)",
+          "A student adjusts a tap so that the next drop leaves the tap at the moment a drop touches the floor. The mouth of the tap is {H} cm above the floor. With a stopwatch the student finds that {N} drops take {T} s (that is, {N} intervals take {T} s). According to these measurements, what is the gravitational acceleration, in m/s²? (Air resistance negligible)",
+          "Ein Schüler stellt einen Wasserhahn so ein, dass sich der nächste Tropfen genau dann löst, wenn ein Tropfen den Boden berührt. Die Hahnöffnung ist {H} cm über dem Boden. Mit der Stoppuhr misst er, dass {N} Tropfen {T} s dauern (also {N} Intervalle {T} s). Wie groß ist nach diesen Messungen die Fallbeschleunigung in m/s²? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Bir damlanın düşme süresi iki damla arası süreye eşittir: Δt = {T}/{N} = {=T/N:3} s.", "The fall time of one drop equals the time between two drops: Δt = {T}/{N} = {=T/N:3} s.", "Die Fallzeit eines Tropfens ist gleich der Zeit zwischen zwei Tropfen: Δt = {T}/{N} = {=T/N:3} s."),
+          w("H = ½·g·Δt² → g = 2·{=H/100:3}/{=T/N:3}² = {=2*H/100/((T/N)*(T/N)):2} m/s².", "H = ½·g·Δt² → g = 2·{=H/100:3}/{=T/N:3}² = {=2*H/100/((T/N)*(T/N)):2} m/s².", "H = ½·g·Δt² → g = 2·{=H/100:3}/{=T/N:3}² = {=2*H/100/((T/N)*(T/N)):2} m/s².")]),
+      },
+      { // k2 mağara: ilk damla tabana değerken ikinci damlanın yerden yüksekliği
+        vars: { H: { values: [1.8, 3.6, 4.5] } },
+        answer: "5 * H / 9",
+        distractors: ["4 * H / 9", "2 * H / 3", "H / 3", "8 * H / 9"],
+        figure: (v, f) => damlaFig(f, { kaynak: "tavan", zemin: v.H, y: [0, v.H / 9, 4 * v.H / 9, v.H], et: ["4", "3", "2", "1"], olc: [{ a: 0, b: "z", et: "H = " + f.n(v.H) + " m", kol: 1 }, { a: 2, b: "z", et: "? m" }] }),
+        text: X((w) => w("Bir mağarada, tabandan {H} m yükseklikteki sarkıttan damlalar eşit zaman aralıklarıyla ve ilk hızsız düşüyor. 1 numaralı damla tabana değdiği anda 4 numaralı damla sarkıttan ayrılmaktadır. Bu anda 2 numaralı damla tabandan kaç m yüksektedir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "In a cave, drops fall from a stalactite {H} m above the floor at equal time intervals, starting from rest. At the moment drop 1 touches the floor, drop 4 is leaving the stalactite. How many metres above the floor is drop 2 at this moment? (Air resistance negligible, g = 10 m/s²)",
+          "In einer Höhle fallen von einem Tropfstein {H} m über dem Boden in gleichen Zeitabständen Tropfen ohne Anfangsgeschwindigkeit. In dem Moment, in dem Tropfen 1 den Boden berührt, löst sich Tropfen 4. Wie viele Meter über dem Boden befindet sich Tropfen 2 in diesem Moment? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("1. damla 3Δt'de {H} m düşmüştür; 2. damla 2Δt süredir düşüyor. Yollar süre karesiyle orantılı: 2. damlanın yolu (2/3)²·{H} = {=4*H/9:2} m.", "Drop 1 has fallen {H} m in 3Δt; drop 2 has been falling for 2Δt. Distances are proportional to time squared: drop 2 has fallen (2/3)²·{H} = {=4*H/9:2} m.", "Tropfen 1 ist in 3Δt {H} m gefallen; Tropfen 2 fällt seit 2Δt. Die Wege sind proportional zum Quadrat der Zeit: Tropfen 2 ist (2/3)²·{H} = {=4*H/9:2} m gefallen."),
+          w("Tabandan yüksekliği {H} − {=4*H/9:2} = {=5*H/9:2} m.", "Its height above the floor is {H} − {=4*H/9:2} = {=5*H/9:2} m.", "Höhe über dem Boden: {H} − {=4*H/9:2} = {=5*H/9:2} m.")]),
+      },
+      { // k3 oluk: iki damla arasının belli bir uzaklığa çıkma süresi
+        vars: { dt: { values: [0.1, 0.2] }, L: { values: [40, 60, 80] } },
+        answer: "(L / 100 - 5 * dt * dt) / (10 * dt)", unit: "s",
+        distractors: ["L / 100 / (10 * dt)", "sqrt(L / 500)", "(L / 100 - 5 * dt * dt) / (5 * dt)", "sqrt(L / 500) - dt"],
+        figure: (v, f) => damlaFig(f, { kaynak: "oluk", y: [5 * Math.pow((v.L / 100 - 5 * v.dt * v.dt) / (10 * v.dt), 2), 5 * Math.pow((v.L / 100 - 5 * v.dt * v.dt) / (10 * v.dt) + v.dt, 2)], et: ["Y", "X"], olc: [{ a: 0, b: 1, et: f.n(v.L) + " cm" }], not: "Δt = " + f.n(v.dt) + " s", not2: "t = ?" }),
+        text: X((w) => w("Bir çatı oluğundan damlalar her {dt} s'de bir, ilk hızsız düşüyor. X damlasından sonraki Y damlası oluktan ayrıldıktan kaç saniye sonra X ile Y arasındaki uzaklık {L} cm olur? (Damlalar henüz yere değmemiştir; hava direnci önemsiz, g = 10 m/s²)",
+          "Drops fall from a roof gutter one every {dt} s, starting from rest. Drop Y follows drop X. How many seconds after Y leaves the gutter is the distance between X and Y equal to {L} cm? (The drops have not reached the ground yet; air resistance negligible, g = 10 m/s²)",
+          "Aus einer Dachrinne fallen alle {dt} s Tropfen ohne Anfangsgeschwindigkeit. Tropfen Y folgt auf Tropfen X. Wie viele Sekunden nach dem Abfallen von Y beträgt der Abstand zwischen X und Y {L} cm? (Die Tropfen haben den Boden noch nicht erreicht; Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Y ayrıldıktan t s sonra X'in yolu 5·(t + {dt})², Y'nin yolu 5·t²; fark 5·{dt}² + 10·{dt}·t = {=5*dt*dt:2} + {=10*dt:1}·t (m).", "t s after Y leaves, X has fallen 5·(t + {dt})² and Y 5·t²; the difference is 5·{dt}² + 10·{dt}·t = {=5*dt*dt:2} + {=10*dt:1}·t (m).", "t s nach dem Abfallen von Y ist X 5·(t + {dt})² und Y 5·t² gefallen; der Unterschied ist 5·{dt}² + 10·{dt}·t = {=5*dt*dt:2} + {=10*dt:1}·t (m)."),
+          w("{=5*dt*dt:2} + {=10*dt:1}·t = {=L/100:2} → t = {=(L/100-5*dt*dt)/(10*dt):2} s.", "{=5*dt*dt:2} + {=10*dt:1}·t = {=L/100:2} → t = {=(L/100-5*dt*dt)/(10*dt):2} s.", "{=5*dt*dt:2} + {=10*dt:1}·t = {=L/100:2} → t = {=(L/100-5*dt*dt)/(10*dt):2} s.")]),
+      },
+      { // k4 musluk fotoğrafı: üç damladan en üsttekinin kaç saniye önce ayrıldığı
+        vars: { dt: { values: [0.1, 0.2] }, tA: { values: [0.1, 0.2, 0.3] }, d1: "100 * (5 * dt * dt + 10 * dt * tA)", d2: "d1 + 1000 * dt * dt" },
+        answer: "(d1 / 100 - 5 * ((d2 - d1) / 1000)) / (10 * sqrt((d2 - d1) / 1000))", unit: "s",
+        distractors: ["sqrt(d1 / 500)", "sqrt((d2 - d1) / 1000)", "sqrt(d1 / 500) - sqrt((d2 - d1) / 1000)", "d1 / 100 / (10 * sqrt((d2 - d1) / 1000))"],
+        figure: (v, f) => damlaFig(f, { y: [0, 5 * v.tA * v.tA, 5 * (v.tA + v.dt) * (v.tA + v.dt), 5 * (v.tA + 2 * v.dt) * (v.tA + 2 * v.dt)], et: ["", "A", "B", "C"], olc: [{ a: 1, b: 2, et: f.n(v.d1) + " cm" }, { a: 2, b: 3, et: f.n(v.d2) + " cm" }], not: "Δt = ?", not2: "t_A = ?" }),
+        text: X((w) => w("Bir musluktan eşit zaman aralıklarıyla ve ilk hızsız düşen damlaların bir fotoğrafında, art arda gelen A, B ve C damlaları arasındaki uzaklıklar yukarıdan aşağı AB = {d1} cm ve BC = {d2} cm ölçülüyor. Fotoğraf çekildiği anda A damlası kaç saniyedir düşmektedir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "In a photo of drops falling from a tap at equal time intervals, starting from rest, the gaps between the consecutive drops A, B and C, from top to bottom, are measured as AB = {d1} cm and BC = {d2} cm. For how many seconds had drop A been falling when the photo was taken? (Air resistance negligible, g = 10 m/s²)",
+          "Auf einem Foto von Tropfen, die in gleichen Zeitabständen ohne Anfangsgeschwindigkeit aus einem Hahn fallen, werden die Abstände zwischen den aufeinanderfolgenden Tropfen A, B und C von oben nach unten mit AB = {d1} cm und BC = {d2} cm gemessen. Seit wie vielen Sekunden fiel Tropfen A, als das Foto aufgenommen wurde? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Ardışık aralıkların farkı g·Δt²'dir: {=(d2-d1)/100:3} = 10·Δt² → Δt = {=sqrt((d2-d1)/1000):2} s.", "The difference of successive gaps is g·Δt²: {=(d2-d1)/100:3} = 10·Δt² → Δt = {=sqrt((d2-d1)/1000):2} s.", "Der Unterschied aufeinanderfolgender Abstände ist g·Δt²: {=(d2-d1)/100:3} = 10·Δt² → Δt = {=sqrt((d2-d1)/1000):2} s."),
+          w("A, t süredir; B, t + Δt süredir düşüyor: AB = 5·Δt² + 10·Δt·t → {=d1/100:3} = {=5*(d2-d1)/1000:3} + {=10*sqrt((d2-d1)/1000):1}·t → t = {=(d1/100-5*((d2-d1)/1000))/(10*sqrt((d2-d1)/1000)):2} s.", "A has been falling for t and B for t + Δt: AB = 5·Δt² + 10·Δt·t → {=d1/100:3} = {=5*(d2-d1)/1000:3} + {=10*sqrt((d2-d1)/1000):1}·t → t = {=(d1/100-5*((d2-d1)/1000))/(10*sqrt((d2-d1)/1000)):2} s.", "A fällt seit t, B seit t + Δt: AB = 5·Δt² + 10·Δt·t → {=d1/100:3} = {=5*(d2-d1)/1000:3} + {=10*sqrt((d2-d1)/1000):1}·t → t = {=(d1/100-5*((d2-d1)/1000))/(10*sqrt((d2-d1)/1000)):2} s.")]),
+      },
+      { // k5 duş: damla yere değerken en alttaki iki damla arası
+        vars: { H: { values: [1.8, 2.45] }, dt: { values: [0.1, 0.15, 0.2] }, T: "sqrt(H / 5)" },
+        answer: "H - 5 * (T - dt) * (T - dt)",
+        distractors: ["5 * dt * dt", "10 * T * dt", "H - 5 * T * T + 5 * dt * dt", "5 * (T - dt) * (T - dt)"],
+        figure: (v, f) => damlaFig(f, { kaynak: "dus", zemin: v.H, y: [v.H - (v.H - 5 * (v.T - v.dt) * (v.T - v.dt)), v.H], et: ["", ""], olc: [{ a: 0, b: 1, et: "? m" }, { a: 0, b: "z", et: "", kol: 1 }], not: "H = " + f.n(v.H) + " m", not2: "Δt = " + f.n(v.dt) + " s" }),
+        text: X((w) => w("Yerden {H} m yükseklikteki bir duş başlığından damlalar her {dt} s'de bir, ilk hızsız düşüyor. Bir damla yere değdiği anda, ondan hemen sonra ayrılmış olan damla ile arasındaki uzaklık kaç m'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "Drops fall from a shower head {H} m above the floor, one every {dt} s, starting from rest. At the moment a drop touches the floor, how many metres is it from the drop that left just after it? (Air resistance negligible, g = 10 m/s²)",
+          "Aus einem Duschkopf {H} m über dem Boden fallen alle {dt} s Tropfen ohne Anfangsgeschwindigkeit. Wie viele Meter ist ein Tropfen in dem Moment, in dem er den Boden berührt, von dem direkt danach abgefallenen Tropfen entfernt? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Düşme süresi: {H} = 5·T² → T = {=T:3} s. Sonraki damla bu anda {=T-dt:3} s süredir düşmektedir.", "Fall time: {H} = 5·T² → T = {=T:3} s. The next drop has been falling for {=T-dt:3} s at this moment.", "Fallzeit: {H} = 5·T² → T = {=T:3} s. Der nächste Tropfen fällt in diesem Moment seit {=T-dt:3} s."),
+          w("Sonraki damlanın yolu 5·{=T-dt:3}² = {=5*(T-dt)*(T-dt):3} m; aradaki uzaklık {H} − {=5*(T-dt)*(T-dt):3} = {=H-5*(T-dt)*(T-dt):2} m.", "The next drop has fallen 5·{=T-dt:3}² = {=5*(T-dt)*(T-dt):3} m; the gap is {H} − {=5*(T-dt)*(T-dt):3} = {=H-5*(T-dt)*(T-dt):2} m.", "Der nächste Tropfen ist 5·{=T-dt:3}² = {=5*(T-dt)*(T-dt):3} m gefallen; der Abstand ist {H} − {=5*(T-dt)*(T-dt):3} = {=H-5*(T-dt)*(T-dt):2} m.")]),
       },
     ],
   });

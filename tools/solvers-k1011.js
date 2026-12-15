@@ -93,4 +93,34 @@ S["fiz11-hareket-asagi-atis-iki-cisim-zor"] = (s) => {
   if (k === 5) { const T = varana(0, 10, s.h).t; return kok((u) => benzet(u, [{ a: 1.6, T }]).x - s.h, 0, 200); }
 };
 
+// damlalar: her damla için düşme yolu benzetimle; aralıklar konum farkından
+const dus = (t, g = 10) => benzet(0, [{ a: g, T: t }]).x;
+S["fiz11-hareket-damla-aralik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return dus(s.dt) * 100;
+  if (k === 2) return dus(2 * s.dt) * 100;
+  if (k === 3) { const dt = varana(0, 10, s.d1 / 100).t; return (dus(3 * dt) - dus(2 * dt)) * 100; }
+  if (k === 4) return benzet(0, [{ a: 10, T: s.dt }]).v;
+  if (k === 5) return dus(4 * s.dt) * 100;
+};
+S["fiz11-hareket-damla-kanit-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kok((dt) => (dus(2 * dt) - dus(dt)) * 100 - s.d, 1e-4, 5);
+  if (k === 2) return kok((g) => (dus(3 * s.dt, g) - dus(2 * s.dt, g)) - (dus(2 * s.dt, g) - dus(s.dt, g)) - (s.d2 - s.d1) / 100, 0.1, 100);
+  if (k === 3) return varana(0, 10, s.H).t / 3;
+  if (k === 4) { const u = s.x3 / 5 / 100, dt = varana(0, 10, u).t; return dus(3 * dt) * 100; }
+  if (k === 5) return (dus(s.t + s.dt) - dus(s.t)) * 100;
+};
+S["fiz11-hareket-damla-olcum-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const dt = s.T / s.N; return kok((g) => dus(dt, g) - s.H / 100, 0.1, 100); }
+  if (k === 2) { const dt = varana(0, 10, s.H).t / 3; return s.H - dus(2 * dt); }
+  if (k === 3) return kok((t) => dus(t + s.dt) - dus(t) - s.L / 100, 0, 50);
+  if (k === 4) { // Δt ve t_A'yı iki aralıktan birlikte ara
+    const dt = kok((d) => (dus(1 + 2 * d) - dus(1 + d)) - (dus(1 + d) - dus(1)) - (s.d2 - s.d1) / 100, 1e-4, 5);
+    return kok((t) => dus(t + dt) - dus(t) - s.d1 / 100, 0, 50);
+  }
+  if (k === 5) { const T = varana(0, 10, s.H).t; return s.H - dus(T - s.dt); }
+};
+
 module.exports = S;
