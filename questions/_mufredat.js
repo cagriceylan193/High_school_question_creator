@@ -1614,4 +1614,7 @@ QB.curriculum({
   "fiz9-kuvvet-dik-kuvvetler-kolay": 9,  // FİZ.9.2.4 dik kuvvetlerin bileşkesi
   "fiz9-kuvvet-dik-kuvvetler-orta": 9,  // FİZ.9.2.4 dik kuvvetlerin bileşkesi
   "fiz9-kuvvet-dik-kuvvetler-zor": 9,  // FİZ.9.2.4 dik kuvvetlerin bileşkesi
+  "fiz9-kuvvet-kareli-kuvvet-kolay": 9,  // FİZ.9.2.4 vektörlerin toplanması (kareli kâğıt)
+  "fiz9-kuvvet-kareli-kuvvet-orta": 9,  // FİZ.9.2.4 vektörlerin toplanması (kareli kâğıt)
+  "fiz9-kuvvet-kareli-kuvvet-zor": 9,  // FİZ.9.2.4 vektörlerin toplanması (kareli kâğıt)
 });

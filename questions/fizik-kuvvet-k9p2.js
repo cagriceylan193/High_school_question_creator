@@ -449,5 +449,173 @@
     ],
   });
 
+  // =====================================================================================
+  // Kareli kâğıt: vektörler [dx, dy] (kare; dy > 0 yukarı), soldan sağa ayrı ayrı yerleştirilir.
+  const KC = 16, KCOL = 15, KROW = 10;
+  const kareFig = (f, vecs, o = {}) => {
+    const s = f.svg(270, 206), x0 = 15, y0 = 10;
+    for (let i = 0; i <= KCOL; i++) s.add(f.line(x0 + i * KC, y0, x0 + i * KC, y0 + KROW * KC, "thin"));
+    for (let j = 0; j <= KROW; j++) s.add(f.line(x0, y0 + j * KC, x0 + KCOL * KC, y0 + j * KC, "thin"));
+    let cur = 1;
+    vecs.forEach((v, i) => {
+      const [dx, dy] = v, tx = cur + Math.max(0, -dx), ty = dy > 0 ? KROW - 1 : (dy < 0 ? 1 : (i % 2 ? 3 : 7));
+      const X1 = x0 + tx * KC, Y1 = y0 + ty * KC, X2 = X1 + dx * KC, Y2 = Y1 - dy * KC;
+      s.add(f.arrow(X1, Y1, X2, Y2, "acc", 7), f.dot(X1, Y1));
+      const lx = (X1 + X2) / 2 + (dy === 0 ? 0 : 9), ly = (Y1 + Y2) / 2 - (dy === 0 ? 7 : 0);
+      s.add(f.text(lx, ly, "F" + "₁₂₃₄"[i], { a: dy === 0 ? "middle" : "start", cls: "b", halo: true }));
+      cur += Math.abs(dx) + 1;
+    });
+    s.add(f.text(8, 198, o.cap, { a: "start", cls: "mut", halo: true }));
+    return s;
+  };
+  const KARE = (f, u) => FC(f, "1 kare = " + f.n(u) + " N", "1 square = " + f.n(u) + " N", "1 Kästchen = " + f.n(u) + " N");
+  // Yapılandırma: cfgs[t-1] = vektör listesi; kat = katsayılar. Bileşke bileşenleri ve büyüklüğü JS'te hazırlanır.
+  const kfg = (cfgs, kat) => {
+    const Rx = cfgs.map((vs) => vs.reduce((a, v, i) => a + kat[i] * v[0], 0));
+    const Ry = cfgs.map((vs) => vs.reduce((a, v, i) => a + kat[i] * v[1], 0));
+    const M = Rx.map((x, i) => Math.hypot(x, Ry[i]));
+    const p = (xs) => `pick(t, ${xs.join(", ")})`;
+    return { cfgs, RX: p(Rx.map(Math.abs)), RY: p(Ry.map(Math.abs)), M: p(M) };
+  };
+  const KSTEP = (c) => X((w) => [
+    w(`Bileşkenin yatay bileşeni {=${c.RX}} kare, düşey bileşeni {=${c.RY}} kare.`, `The resultant has a horizontal component of {=${c.RX}} squares and a vertical component of {=${c.RY}} squares.`, `Die Resultierende hat eine waagerechte Komponente von {=${c.RX}} und eine senkrechte von {=${c.RY}} Kästchen.`),
+    w(`Büyüklüğü √({=${c.RX}}² + {=${c.RY}}²) = {=${c.M}} kare = {=${c.M}} · {u} = {=${c.M}*u} N.`, `Its size is √({=${c.RX}}² + {=${c.RY}}²) = {=${c.M}} squares = {=${c.M}} · {u} = {=${c.M}*u} N.`, `Ihr Betrag ist √({=${c.RX}}² + {=${c.RY}}²) = {=${c.M}} Kästchen = {=${c.M}} · {u} = {=${c.M}*u} N.`)]);
+  const T4 = { values: [1, 2, 3, 4] };
+  const kv = (c, v) => c.cfgs[v.t - 1];
+
+  // ---------- Aile "k9p2-kareli-kuvvet" (9 | kuvvet | kolay): aynı doğrultudaki kuvvetler, tek eğik kuvvet ----------
+  const TXT1 = (soru, c = ["", "", ""]) => X((w) => w(c[0] + "Kuvvet vektörleri kareli kâğıda çizilmiştir (1 kare = {u} N). " + soru[0],
+    c[1] + "The force vectors are drawn on squared paper (1 square = {u} N). " + soru[1],
+    c[2] + "Die Kraftvektoren sind auf Karopapier gezeichnet (1 Kästchen = {u} N). " + soru[2]));
+  const CX = {
+    kopek: ["İki köpek bir kızağı aynı yönde çekiyor. ", "Two dogs pull a sled in the same direction. ", "Zwei Hunde ziehen einen Schlitten in dieselbe Richtung. "],
+    halat: ["Halat çekmede iki takım halatın düğümünü zıt yönlerde çekiyor. ", "In a tug-of-war two teams pull the rope's knot in opposite directions. ", "Beim Tauziehen ziehen zwei Mannschaften den Seilknoten in entgegengesetzte Richtungen. "],
+    sandik: ["Üç öğrenci yerdeki bir sandığa yatay kuvvetler uyguluyor. ", "Three students apply horizontal forces to a crate on the floor. ", "Drei Schüler üben waagerechte Kräfte auf eine Kiste am Boden aus. "],
+    balon: ["Bir balona yukarı kaldırma kuvveti, aşağı ağırlık etki ediyor. ", "An upward buoyant force and a downward weight act on a balloon. ", "Auf einen Ballon wirken eine Auftriebskraft nach oben und das Gewicht nach unten. "],
+    mavna: ["İki römorkör bir mavnayı çekiyor (üstten görünüm). ", "Two tugboats pull a barge (top view). ", "Zwei Schlepper ziehen einen Lastkahn (Draufsicht). "],
+    halka: ["Masadaki bir halkayı iki ip yatay olarak çekiyor (üstten görünüm). ", "Two strings pull a ring horizontally on a table (top view). ", "Zwei Schnüre ziehen einen Ring auf dem Tisch waagerecht (Draufsicht). "],
+    disk: ["Buz hokeyinde iki oyuncunun sopası diske aynı anda kuvvet uyguluyor (üstten görünüm). ", "In ice hockey two players' sticks push the puck at the same moment (top view). ", "Beim Eishockey stoßen zwei Schläger gleichzeitig gegen den Puck (Draufsicht). "],
+    dugum: ["Bir düğüme bağlı üç ip yatay olarak çekiyor (üstten görünüm). ", "Three strings tied to a knot pull horizontally (top view). ", "Drei an einen Knoten gebundene Schnüre ziehen waagerecht (Draufsicht). "],
+    dortip: ["Bir halkaya bağlı dört ip yatay olarak çekiyor (üstten görünüm). ", "Four strings tied to a ring pull horizontally (top view). ", "Vier an einen Ring gebundene Schnüre ziehen waagerecht (Draufsicht). "],
+  };
+  const BILQ = ["Bu kuvvetlerin bileşkesinin büyüklüğü kaç N'dur?", "What is the magnitude of the resultant of these forces, in N?", "Wie groß ist der Betrag der Resultierenden dieser Kräfte in N?"];
+  QB.add({
+    id: "fiz9-kuvvet-kareli-kuvvet-kolay", subject: "fizik", topic: "kuvvet", grade: 9, level: 1,
+    aile: "k9p2-kareli-kuvvet",
+    unit: "N", decimals: 0,
+    scenarios: [
+      { // k1 aynı yönlü iki yatay kuvvet
+        vars: { p: { values: [2, 3, 4] }, q: { values: [1, 2, 3] }, u: { values: [2, 5, 10] } },
+        answer: "(p + q) * u",
+        distractors: ["abs(p - q) * u", "p + q", "(p + q) * u / 2", "p * q * u"],
+        figure: (v, f) => kareFig(f, [[v.p, 0], [v.q, 0]], { cap: KARE(f, v.u) }),
+        text: TXT1(BILQ, CX.kopek),
+        steps: X((w) => [
+          w("İki kuvvet de sağa: {p} + {q} = {=p+q} kare.", "Both forces point right: {p} + {q} = {=p+q} squares.", "Beide Kräfte zeigen nach rechts: {p} + {q} = {=p+q} Kästchen."),
+          w("R = {=p+q} · {u} = {=(p+q)*u} N.", "R = {=p+q} · {u} = {=(p+q)*u} N.", "R = {=p+q} · {u} = {=(p+q)*u} N.")]),
+      },
+      { // k2 zıt yönlü iki yatay kuvvet
+        vars: { p: { values: [4, 5, 6] }, q: { values: [1, 2, 3] }, u: { values: [2, 5, 10] } },
+        answer: "(p - q) * u",
+        distractors: ["(p + q) * u", "p - q", "p * u", "(p - q) * u / 2"],
+        figure: (v, f) => kareFig(f, [[v.p, 0], [-v.q, 0]], { cap: KARE(f, v.u) }),
+        text: TXT1(BILQ, CX.halat),
+        steps: X((w) => [
+          w("Zıt yönlü kuvvetler çıkarılır: {p} − {q} = {=p-q} kare, sağa.", "Opposite forces subtract: {p} − {q} = {=p-q} squares, to the right.", "Entgegengesetzte Kräfte subtrahieren sich: {p} − {q} = {=p-q} Kästchen nach rechts."),
+          w("R = {=p-q} · {u} = {=(p-q)*u} N.", "R = {=p-q} · {u} = {=(p-q)*u} N.", "R = {=p-q} · {u} = {=(p-q)*u} N.")]),
+      },
+      { // k3 üç yatay kuvvet
+        vars: { p: { values: [3, 4] }, q: { values: [2, 3] }, r: { values: [1, 2, 4] }, u: { values: [2, 5, 10] } },
+        answer: "(p + q - r) * u",
+        distractors: ["(p + q + r) * u", "(p - q + r) * u", "p + q - r", "(p + q) * u"],
+        figure: (v, f) => kareFig(f, [[v.p, 0], [-v.r, 0], [v.q, 0]], { cap: KARE(f, v.u) }),
+        text: TXT1(BILQ, CX.sandik),
+        steps: X((w) => [
+          w("Sağa {p} + {q} = {=p+q} kare, sola {r} kare; bileşke {=p+q-r} kare sağa.", "Right {p} + {q} = {=p+q} squares, left {r}; resultant {=p+q-r} squares to the right.", "Nach rechts {p} + {q} = {=p+q}, nach links {r} Kästchen; Resultierende {=p+q-r} Kästchen nach rechts."),
+          w("R = {=p+q-r} · {u} = {=(p+q-r)*u} N.", "R = {=p+q-r} · {u} = {=(p+q-r)*u} N.", "R = {=p+q-r} · {u} = {=(p+q-r)*u} N.")]),
+      },
+      { // k4 zıt yönlü iki düşey kuvvet
+        vars: { p: { values: [5, 6, 7] }, q: { values: [2, 3, 4] }, u: { values: [2, 5, 10] } },
+        answer: "(p - q) * u",
+        distractors: ["(p + q) * u", "p - q", "q * u", "(p - q) * u * 2"],
+        figure: (v, f) => kareFig(f, [[0, v.p], [0, -v.q]], { cap: KARE(f, v.u) }),
+        text: TXT1(BILQ, CX.balon),
+        steps: X((w) => [
+          w("Yukarı {p}, aşağı {q} kare: bileşke {=p-q} kare yukarı.", "Up {p}, down {q} squares: resultant {=p-q} squares up.", "Nach oben {p}, nach unten {q} Kästchen: Resultierende {=p-q} Kästchen nach oben."),
+          w("R = {=p-q} · {u} = {=(p-q)*u} N.", "R = {=p-q} · {u} = {=(p-q)*u} N.", "R = {=p-q} · {u} = {=(p-q)*u} N.")]),
+      },
+      { // k5 tek eğik kuvvetin büyüklüğü
+        vars: { t: T4, u: { values: [2, 5, 10] }, dx: "pick(t, 3, 4, 6, 8)", dy: "pick(t, 4, 3, 8, 6)" },
+        answer: "sqrt(dx * dx + dy * dy) * u",
+        distractors: ["(dx + dy) * u", "sqrt(dx * dx + dy * dy)", "abs(dx - dy) * u", "dx * dy * u"],
+        figure: (v, f) => kareFig(f, [[v.dx, v.dy]], { cap: KARE(f, v.u) }),
+        text: X((w) => w("Kareli kâğıda çizilen bir kuvvet vektörü şekilde gösterilmiştir (1 kare = {u} N). Bu kuvvetin büyüklüğü kaç N'dur?",
+          "A force vector drawn on squared paper is shown in the figure (1 square = {u} N). What is the magnitude of this force, in N?",
+          "Die Abbildung zeigt einen auf Karopapier gezeichneten Kraftvektor (1 Kästchen = {u} N). Wie groß ist der Betrag dieser Kraft in N?")),
+        steps: X((w) => [
+          w("Vektör {dx} kare yatay, {dy} kare düşey ilerliyor.", "The vector runs {dx} squares across and {dy} squares up.", "Der Vektor reicht {dx} Kästchen waagerecht und {dy} senkrecht."),
+          w("Boyu √({dx}² + {dy}²) = {=sqrt(dx*dx+dy*dy)} kare → {=sqrt(dx*dx+dy*dy)*u} N.", "Length √({dx}² + {dy}²) = {=sqrt(dx*dx+dy*dy)} squares → {=sqrt(dx*dx+dy*dy)*u} N.", "Länge √({dx}² + {dy}²) = {=sqrt(dx*dx+dy*dy)} Kästchen → {=sqrt(dx*dx+dy*dy)*u} N.")]),
+      },
+    ],
+  });
+
+  // ---------- (9 | kuvvet | orta): eğik kuvvetlerin bileşkesi ----------
+  const KO1 = kfg([[[3, 0], [0, 4]], [[4, 0], [0, 3]], [[6, 0], [0, 8]], [[8, 0], [0, 6]]], [1, 1]);
+  const KO2 = kfg([[[2, 0], [1, 4]], [[1, 0], [3, 3]], [[3, 0], [3, 8]], [[2, 0], [6, 6]]], [1, 1]);
+  const KO3 = kfg([[[1, 2], [2, 2]], [[3, 1], [1, 2]], [[2, 3], [4, 5]], [[5, 2], [3, 4]]], [1, 1]);
+  const KO4 = kfg([[[2, 1], [2, 2], [-1, 1]], [[1, 1], [2, -1], [1, 3]], [[2, 2], [2, 3], [2, 3]], [[3, 1], [3, 2], [2, 3]]], [1, 1, 1]);
+  const KO5 = kfg([[[2, 3], [1, 1]], [[1, 2], [3, 1]], [[3, 3], [3, 5]], [[4, 2], [4, 4]]], [1, 1]);
+  const KD = (c) => [`(${c.RX} + ${c.RY}) * u`, `${c.M}`, `abs(${c.RX} - ${c.RY}) * u`, `${c.M} * u / 2`];
+  const kvars = { t: T4, u: { values: [2, 5, 10] } };
+  QB.add({
+    id: "fiz9-kuvvet-kareli-kuvvet-orta", subject: "fizik", topic: "kuvvet", grade: 9, level: 2,
+    aile: "k9p2-kareli-kuvvet",
+    unit: "N", decimals: 0,
+    scenarios: [
+      { vars: kvars, answer: `${KO1.M} * u`, distractors: KD(KO1), figure: (v, f) => kareFig(f, kv(KO1, v), { cap: KARE(f, v.u) }), text: TXT1(BILQ, CX.mavna), steps: KSTEP(KO1) },
+      { vars: kvars, answer: `${KO2.M} * u`, distractors: KD(KO2), figure: (v, f) => kareFig(f, kv(KO2, v), { cap: KARE(f, v.u) }), text: TXT1(BILQ, CX.halka), steps: KSTEP(KO2) },
+      { vars: kvars, answer: `${KO3.M} * u`, distractors: KD(KO3), figure: (v, f) => kareFig(f, kv(KO3, v), { cap: KARE(f, v.u) }), text: TXT1(BILQ, CX.disk), steps: KSTEP(KO3) },
+      { vars: kvars, answer: `${KO4.M} * u`, distractors: KD(KO4), figure: (v, f) => kareFig(f, kv(KO4, v), { cap: KARE(f, v.u) }), text: TXT1(BILQ, CX.dugum), steps: KSTEP(KO4) },
+      { // k5 dengeleyici kuvvet
+        vars: kvars, answer: `${KO5.M} * u`, distractors: KD(KO5),
+        figure: (v, f) => kareFig(f, kv(KO5, v), { cap: KARE(f, v.u) }),
+        text: TXT1(["Bu iki kuvvetin etkisindeki cismin dengede kalması için cisme uygulanması gereken üçüncü kuvvetin büyüklüğü kaç N'dur?", "What must be the magnitude, in N, of a third force applied to the body so that it stays at rest under these two forces?", "Wie groß muss eine dritte Kraft in N sein, damit der Körper unter diesen beiden Kräften in Ruhe bleibt?"]),
+        steps: X((w) => [
+          w(`İki kuvvetin bileşkesi: yatay {=${KO5.RX}}, düşey {=${KO5.RY}} kare → {=${KO5.M}} kare = {=${KO5.M}*u} N.`, `Resultant of the two forces: {=${KO5.RX}} squares across, {=${KO5.RY}} up → {=${KO5.M}} squares = {=${KO5.M}*u} N.`, `Resultierende der beiden Kräfte: {=${KO5.RX}} Kästchen waagerecht, {=${KO5.RY}} senkrecht → {=${KO5.M}} Kästchen = {=${KO5.M}*u} N.`),
+          w(`Denge için üçüncü kuvvet bu bileşkeye eşit büyüklükte, zıt yönde: {=${KO5.M}*u} N.`, `For balance the third force has the same size, opposite direction: {=${KO5.M}*u} N.`, `Für Gleichgewicht ist die dritte Kraft gleich groß, entgegengesetzt: {=${KO5.M}*u} N.`)]),
+      },
+    ],
+  });
+
+  // ---------- (9 | kuvvet | zor): katsayılı toplamlar, ölçeği bulma ----------
+  const KZ1 = kfg([[[2, 1], [-1, 2], [3, 2], [-1, -1]], [[3, 2], [2, -1], [-2, 1], [1, 1]], [[2, 3], [3, 2], [-1, 1], [2, 2]], [[4, 1], [3, 2], [-1, 2], [2, 1]]], [1, 1, 1, 1]);
+  const KZ2 = kfg([[[1, 3], [2, 1]], [[3, 1], [1, 2]], [[2, 5], [4, 3]], [[3, 2], [5, 4]]], [1, 1]);
+  const KZ3 = kfg([[[1, 0], [1, 2]], [[2, 1], [1, 1]], [[2, 2], [2, 3]], [[4, 2], [2, 2]]], [1, 2]);
+  const KZ4 = kfg([[[4, 5], [1, 1]], [[5, 2], [1, -1]], [[5, 6], [-1, -2]], [[9, 7], [1, 1]]], [1, -1]);
+  const KZ5 = kfg([[[2, 3], [3, 3], [2, 2]], [[3, 1], [2, 3], [1, 1]], [[3, 4], [4, 5], [1, 1]], [[5, 2], [4, 5], [1, 1]]], [1, 1, -1]);
+  const zsoru = (tr, en, de, c) => TXT1([tr, en, de], c);
+  QB.add({
+    id: "fiz9-kuvvet-kareli-kuvvet-zor", subject: "fizik", topic: "kuvvet", grade: 9, level: 3,
+    aile: "k9p2-kareli-kuvvet",
+    unit: "N", decimals: 0,
+    scenarios: [
+      { vars: kvars, answer: `${KZ1.M} * u`, distractors: KD(KZ1), figure: (v, f) => kareFig(f, kv(KZ1, v), { cap: KARE(f, v.u) }), text: zsoru("Bu dört kuvvetin bileşkesinin büyüklüğü kaç N'dur?", "What is the magnitude of the resultant of these four forces, in N?", "Wie groß ist der Betrag der Resultierenden dieser vier Kräfte in N?", CX.dortip), steps: KSTEP(KZ1) },
+      { // k2 ölçek bilinmiyor
+        vars: { t: T4, u: { values: [2, 4, 5] }, R: `${KZ2.M} * u` }, answer: "u",
+        distractors: [`R / (${KZ2.RX} + ${KZ2.RY})`, `R / ${KZ2.M} * 2`, "R", `R / ${KZ2.RX}`],
+        figure: (v, f) => kareFig(f, kv(KZ2, v), { cap: FC(f, "bileşke = " + N(f, v.R), "resultant = " + N(f, v.R), "Resultierende = " + N(f, v.R)) }),
+        text: X((w) => w("Kareli kâğıda çizilen iki kuvvetin bileşkesinin büyüklüğü {R} N'dur. Bir karenin kenarı kaç N'luk kuvveti gösterir?",
+          "The resultant of the two forces drawn on squared paper has a magnitude of {R} N. How many newtons does one square represent?",
+          "Die Resultierende der beiden auf Karopapier gezeichneten Kräfte hat den Betrag {R} N. Wie viel Newton stellt ein Kästchen dar?")),
+        steps: X((w) => [
+          w(`Bileşke: yatay {=${KZ2.RX}}, düşey {=${KZ2.RY}} kare → {=${KZ2.M}} kare.`, `Resultant: {=${KZ2.RX}} squares across, {=${KZ2.RY}} up → {=${KZ2.M}} squares.`, `Resultierende: {=${KZ2.RX}} Kästchen waagerecht, {=${KZ2.RY}} senkrecht → {=${KZ2.M}} Kästchen.`),
+          w(`1 kare = {R} / {=${KZ2.M}} = {u} N.`, `1 square = {R} / {=${KZ2.M}} = {u} N.`, `1 Kästchen = {R} / {=${KZ2.M}} = {u} N.`)]),
+      },
+      { vars: kvars, answer: `${KZ3.M} * u`, distractors: [...KD(KZ3).slice(0, 3), `${kfg(KZ3.cfgs, [1, 1]).M} * u`], figure: (v, f) => kareFig(f, kv(KZ3, v), { cap: KARE(f, v.u) }), text: zsoru("F₁ + 2F₂ kuvvetinin büyüklüğü kaç N'dur?", "What is the magnitude of the force F₁ + 2F₂, in N?", "Wie groß ist der Betrag der Kraft F₁ + 2F₂ in N?"), steps: KSTEP(KZ3) },
+      { vars: kvars, answer: `${KZ4.M} * u`, distractors: KD(KZ4), figure: (v, f) => kareFig(f, kv(KZ4, v), { cap: KARE(f, v.u) }), text: zsoru("F₂ kuvvetinin yönü ters çevrilirse iki kuvvetin bileşkesi kaç N olur?", "If the direction of F₂ is reversed, what is the resultant of the two forces, in N?", "Wenn die Richtung von F₂ umgekehrt wird, wie groß ist dann die Resultierende der beiden Kräfte in N?"), steps: KSTEP(KZ4) },
+      { vars: kvars, answer: `${KZ5.M} * u`, distractors: KD(KZ5), figure: (v, f) => kareFig(f, kv(KZ5, v), { cap: KARE(f, v.u) }), text: zsoru("F₃ kuvveti ters çevrilirse üç kuvvetin bileşkesi kaç N olur?", "If F₃ is reversed, what is the resultant of the three forces, in N?", "Wenn F₃ umgekehrt wird, wie groß ist dann die Resultierende der drei Kräfte in N?"), steps: KSTEP(KZ5) },
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();
