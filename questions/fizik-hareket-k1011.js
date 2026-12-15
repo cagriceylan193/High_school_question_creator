@@ -16,6 +16,41 @@
     if (o.not) s.add(f.text(334, 16, o.not, { a: "end", cls: "mut", halo: true }));
     return s;
   };
+  // Cetvel (ya da kâğıt para, top) yakalama: solda bırakılırken, sağda yakalandığında; parmak hizası kesikli çizgi.
+  // o: {tip "cetvel"|"para"|"top", d (cm, ölçek için), k (px/cm), dLab, not, ek (s) => ek çizim}
+  const cetvelFig = (f, o) => {
+    const s = f.svg(340, 230), y0 = 130, k = o.k || 1.8, p = Math.min(96, o.d * k), tip = o.tip || "cetvel";
+    s.add(f.dashed(30, y0, 310, y0));
+    const parmak = (cx, hw, y) => f.rect(cx - hw - 9, y - 5, 7, 10, "obj", 2) + f.rect(cx + hw + 2, y - 5, 7, 10, "obj", 2);
+    [[100, 0], [240, p]].forEach(([cx, dy], i) => {
+      if (tip === "top") { s.add(f.circle(cx, y0 - 13 + dy, 12)); s.add(parmak(cx, i ? 12 : 18, y0)); return; }
+      const hw = tip === "para" ? 18 : 8, L = tip === "para" ? 70 : 100;
+      s.add(f.rect(cx - hw, y0 - L + dy, 2 * hw, L, "obj", 1));
+      if (tip === "cetvel") for (let c = 10; c * 1.8 < L; c += 10) s.add(f.line(cx - hw, y0 + dy - c * 1.8, cx - hw + 6, y0 + dy - c * 1.8, "thin"));
+      else s.add(f.rect(cx - hw + 5, y0 - L + dy + 8, 2 * hw - 10, L - 16, "thin", 2));
+      s.add(parmak(cx, hw + (i ? 0 : 6), y0));
+    });
+    s.add(f.text(100, 14, o.ust1 || FC(f, "bırakılırken", "when released", "beim Loslassen"), { cls: "mut" }));
+    s.add(f.text(240, 14, o.ust2 || FC(f, "yakalandığında", "when caught", "beim Fangen"), { cls: "mut" }));
+    s.add(f.text(100, y0 + 18, FC(f, "parmak hizası", "finger level", "Fingerhöhe"), { cls: "mut", halo: true }));
+    const xd = tip === "top" ? 272 : (tip === "para" ? 276 : 266);
+    s.add(f.dimV(xd, y0, y0 + p, o.dLab));
+    if (o.not) s.add(f.text(14, 205, o.not, { a: "start", cls: "mut", halo: true }));
+    if (o.ek) o.ek(s);
+    return s;
+  };
+  // Yol: aracın tepki ve fren yolları. o: {s1, s2 (m), v etiketi, arac}
+  const yolFig = (f, o) => {
+    const s = f.svg(340, 152), yz = 104, x0 = 60, sc = 240 / (o.s1 + o.s2), x1 = x0 + o.s1 * sc, x2 = x1 + o.s2 * sc;
+    s.add(f.ground(10, 330, yz), f.arrow(16, 54, 58, 54, "acc"), f.text(37, 38, o.v, { halo: true }));
+    if (o.motor) s.add(f.circle(22, yz - 8, 8), f.circle(50, yz - 8, 8), f.poly([[22, yz - 8], [32, yz - 22], [48, yz - 22], [50, yz - 8]], "obj"), f.line(46, yz - 22, 50, yz - 32));
+    else s.add(f.car(14, yz - 4, 46));
+    if (o.isik) s.add(f.line(328, yz, 328, yz - 44), f.rect(321, yz - 74, 14, 30, "obj", 3), f.circle(328, yz - 66, 4), f.circle(328, yz - 52, 4, "thin"));
+    s.add(f.dashed(x1, yz - 30, x1, yz), f.dashed(x2, yz - 30, x2, yz));
+    s.add(f.text(x1, yz - 38, FC(f, "fren", "brake", "Bremse"), { cls: "mut", halo: true }), f.text(x2, yz - 38, FC(f, "durur", "stops", "steht"), { cls: "mut", halo: true }));
+    s.add(f.dimH(x0, x1, 128, FC(f, "tepki yolu", "reaction distance", "Reaktionsweg"), true), f.dimH(x1, x2, 128, FC(f, "fren yolu", "braking distance", "Bremsweg"), true));
+    return s;
+  };
   const yukari = (f) => FC(f, "yukarı yön +", "upward +", "aufwärts +");
 
   // ---------- Aile "k1011-dusey-vt" (11 | hareket | kolay): grafiğin altındaki alan ----------
@@ -77,7 +112,7 @@
         vars: { T: { values: [2.5, 5, 7.5] }, V: "1.6 * T" },
         answer: "V * T / 2",
         distractors: ["V * T", "V / T", "V * T / 4", "10 * T * T / 2"],
-        figure: (v, f) => vtFig(f, { pts: [[0, 0], [v.T, v.V]], tmax: v.T * 1.3, vmax: v.V * 1.2, xt: [v.T], yt: [v.V], not: FC(f, "Ay'da çekiç (aşağı yön +)", "hammer on the Moon (downward +)", "Hammer auf dem Mond (abwärts +)") }),
+        figure: (v, f) => vtFig(f, { pts: [[0, 0], [v.T, v.V]], tmax: v.T * 1.3, vmax: v.V * 1.2, xt: [v.T], yt: [v.V], not: FC(f, "Ay'da çekiç (aşağı +)", "hammer, Moon (down +)", "Hammer, Mond (abwärts +)") }),
         text: X((w) => w("Ay yüzeyinde bir astronot, elindeki çekici serbest bırakıyor. Çekicin yüzeye çarpana kadarki hız–zaman grafiği şekilde verilmiştir (aşağı yön +). Çekiç yüzeyden kaç m yükseklikten bırakılmıştır? (Ay'da hava yoktur.)",
           "On the surface of the Moon an astronaut lets go of a hammer. The velocity–time graph of the hammer until it hits the surface is shown (downward +). From what height, in m, above the surface was the hammer released? (The Moon has no air.)",
           "Auf der Mondoberfläche lässt ein Astronaut einen Hammer los. Das Geschwindigkeit-Zeit-Diagramm des Hammers bis zum Aufprall ist abgebildet (abwärts positiv). Aus welcher Höhe in m über der Oberfläche wurde er losgelassen? (Der Mond hat keine Luft.)")),
@@ -223,6 +258,212 @@
         steps: X((w) => [
           w("Düşüş: eksenin altındaki üçgen ½·{V}·{T1} = {=V*T1/2:2} m (bırakma yüksekliği).", "Fall: the triangle below the axis ½·{V}·{T1} = {=V*T1/2:2} m (release height).", "Fall: das Dreieck unter der Achse ½·{V}·{T1} = {=V*T1/2:2} m (Loslasshöhe)."),
           w("Sıçrama: üstteki üçgen ½·{V2}·{=T2-T1:1} = {=V2*V2/20:2} m. Fark {=V*V/20:2} − {=V2*V2/20:2} = {=(V*V-V2*V2)/20:2} m.", "Bounce: the triangle above ½·{V2}·{=T2-T1:1} = {=V2*V2/20:2} m. Difference {=V*V/20:2} − {=V2*V2/20:2} = {=(V*V-V2*V2)/20:2} m.", "Abprall: das Dreieck darüber ½·{V2}·{=T2-T1:1} = {=V2*V2/20:2} m. Unterschied {=V*V/20:2} − {=V2*V2/20:2} = {=(V*V-V2*V2)/20:2} m.")]),
+      },
+    ],
+  });
+
+  // ---------- Aile "k1011-cetvel-tepki" (11 | hareket | kolay): düşme yolundan tepki süresi ----------
+  QB.add({
+    id: "fiz11-hareket-cetvel-tepki-kolay", subject: "fizik", topic: "hareket", grade: 11, level: 1,
+    aile: "k1011-cetvel-tepki", outcome: "FİZ.11.1.2", celdiriciIsaret: true,
+    unit: "s", decimals: 2,
+    scenarios: [
+      { // k1 cetvel yakalama testi
+        vars: { d: { values: [5, 11.25, 20, 31.25] } },
+        answer: "sqrt(d / 500)",
+        distractors: ["sqrt(d / 1000)", "sqrt(d / 250)", "2 * sqrt(d / 500)", "sqrt(d / 500) / 2"],
+        figure: (v, f) => cetvelFig(f, { d: v.d, dLab: f.n(v.d) + " cm" }),
+        text: X((w) => w("Bir öğrenci, arkadaşının düşey tuttuğu cetvelin sıfır çizgisini başparmağı ile işaret parmağı arasına alıyor. Arkadaşı cetveli haber vermeden bırakıyor; öğrenci cetveli, sıfır çizgisi parmaklarının {d} cm altına indiğinde yakalıyor. Öğrencinin tepki süresi kaç saniyedir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A student holds the zero mark of a ruler, which a friend holds vertically, between thumb and index finger without touching it. The friend lets go without warning; the student catches the ruler when the zero mark has dropped {d} cm below the fingers. What is the student's reaction time, in seconds? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Schüler hält die Nullmarke eines Lineals, das ein Freund senkrecht hält, zwischen Daumen und Zeigefinger, ohne es zu berühren. Der Freund lässt es ohne Vorwarnung los; der Schüler fängt das Lineal, als die Nullmarke {d} cm unter die Finger gefallen ist. Wie groß ist die Reaktionszeit des Schülers in Sekunden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Cetvel durgun hâlden serbest düşer: d = ½·g·t², d = {d} cm = {=d/100:4} m.", "The ruler falls freely from rest: d = ½·g·t², d = {d} cm = {=d/100:4} m.", "Das Lineal fällt aus der Ruhe frei: d = ½·g·t², d = {d} cm = {=d/100:4} m."),
+          w("t = √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s.", "t = √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s.", "t = √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s.")]),
+      },
+      { // k2 kâğıt para numarası
+        vars: { d: { values: [7.2, 9.8, 12.8] } },
+        answer: "sqrt(d / 500)",
+        distractors: ["sqrt(d / 1000)", "sqrt(d / 250)", "2 * sqrt(d / 500)", "sqrt(d / 500) / 2"],
+        figure: (v, f) => cetvelFig(f, { tip: "para", d: v.d, k: 2.6, dLab: f.n(v.d) + " cm" }),
+        text: X((w) => w("Bir arkadaş, 15 cm boyundaki bir kâğıt parayı düşey tutuyor; paranın alt kenarı sizin açık duran iki parmağınızın arasında. Para bırakılınca siz onu, alt kenarı {d} cm aşağı inmişken yakalıyorsunuz. Tepki süreniz kaç saniyedir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A friend holds a 15 cm long banknote vertically, with its bottom edge between your two open fingers. When it is released you catch it when its bottom edge has moved {d} cm down. What is your reaction time, in seconds? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Freund hält einen 15 cm langen Geldschein senkrecht; seine Unterkante befindet sich zwischen deinen zwei geöffneten Fingern. Nach dem Loslassen fängst du ihn, als seine Unterkante {d} cm nach unten gerückt ist. Wie groß ist deine Reaktionszeit in Sekunden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Para serbest düşer: {=d/100:3} = ½·10·t².", "The banknote falls freely: {=d/100:3} = ½·10·t².", "Der Schein fällt frei: {=d/100:3} = ½·10·t²."),
+          w("t² = {=d/500:4} → t = {=sqrt(d/500):2} s.", "t² = {=d/500:4} → t = {=sqrt(d/500):2} s.", "t² = {=d/500:4} → t = {=sqrt(d/500):2} s.")]),
+      },
+      { // k3 kaleci refleks çalışması
+        vars: { d: { values: [31.25, 45, 61.25] } },
+        answer: "sqrt(d / 500)",
+        distractors: ["sqrt(d / 1000)", "sqrt(d / 250)", "2 * sqrt(d / 500)", "sqrt(d / 500) / 2"],
+        figure: (v, f) => cetvelFig(f, { tip: "top", d: v.d, k: 1.4, dLab: f.n(v.d) + " cm", ust2: FC(f, "eller kapandığında", "when the hands close", "beim Zugreifen") }),
+        text: X((w) => w("Bir refleks çalışmasında antrenör, kalecinin iki elinin arasında tuttuğu topu haber vermeden bırakıyor. Kaleci ellerini kapattığında top, bırakıldığı yerden {d} cm aşağıdadır. Kalecinin tepki süresi kaç saniyedir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "In a reflex drill a coach holds a ball between the goalkeeper's hands and lets go without warning. When the goalkeeper closes the hands, the ball is {d} cm below its release point. What is the goalkeeper's reaction time, in seconds? (Air resistance negligible, g = 10 m/s²)",
+          "Bei einer Reflexübung hält ein Trainer einen Ball zwischen den Händen des Torwarts und lässt ihn ohne Vorwarnung los. Als der Torwart die Hände schließt, ist der Ball {d} cm unter dem Loslasspunkt. Wie groß ist die Reaktionszeit des Torwarts in Sekunden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Top durgun hâlden düşer: {=d/100:4} = ½·10·t².", "The ball falls from rest: {=d/100:4} = ½·10·t².", "Der Ball fällt aus der Ruhe: {=d/100:4} = ½·10·t²."),
+          w("t = √({=d/100:4}/5) = {=sqrt(d/500):2} s.", "t = √({=d/100:4}/5) = {=sqrt(d/500):2} s.", "t = √({=d/100:4}/5) = {=sqrt(d/500):2} s.")]),
+      },
+      { // k4 Ay'da cetvel testi
+        vars: { d: { values: [1.8, 3.2, 5] } },
+        answer: "sqrt(d / 80)",
+        distractors: ["sqrt(d / 500)", "sqrt(d / 160)", "2 * sqrt(d / 80)", "sqrt(d / 40)"],
+        figure: (v, f) => cetvelFig(f, { d: v.d, k: 6, dLab: f.n(v.d) + " cm", not: FC(f, "Ay: g = 1,6 m/s²", "Moon: g = 1.6 m/s²", "Mond: g = 1,6 m/s²") }),
+        text: X((w) => w("Ay'daki bir üste iki astronot cetvel yakalama testi yapıyor. Bırakılan cetvelin sıfır çizgisi, yakalandığında parmakların {d} cm altındadır. Yakalayan astronotun tepki süresi kaç saniyedir? (Ay'da g = 1,6 m/s², hava yoktur.)",
+          "Two astronauts at a base on the Moon do the ruler-catch test. When the released ruler is caught, its zero mark is {d} cm below the fingers. What is the catching astronaut's reaction time, in seconds? (On the Moon g = 1.6 m/s²; there is no air.)",
+          "Zwei Astronauten auf einer Mondbasis machen den Linealfangtest. Beim Fangen liegt die Nullmarke des losgelassenen Lineals {d} cm unter den Fingern. Wie groß ist die Reaktionszeit des fangenden Astronauten in Sekunden? (Auf dem Mond g = 1,6 m/s²; es gibt keine Luft.)")),
+        steps: X((w) => [
+          w("Ay'da da cetvel serbest düşer, ama ivmesi 1,6 m/s²'dir: {=d/100:3} = ½·1,6·t².", "On the Moon the ruler also falls freely, but with acceleration 1.6 m/s²: {=d/100:3} = ½·1.6·t².", "Auch auf dem Mond fällt das Lineal frei, aber mit 1,6 m/s²: {=d/100:3} = ½·1,6·t²."),
+          w("t = √(2·{=d/100:3}/1,6) = {=sqrt(d/80):2} s.", "t = √(2·{=d/100:3}/1.6) = {=sqrt(d/80):2} s.", "t = √(2·{=d/100:3}/1,6) = {=sqrt(d/80):2} s.")]),
+      },
+      { // k5 tepki süresinden düşme yolu
+        vars: { t: { values: [0.16, 0.18, 0.22, 0.24] } },
+        answer: "500 * t * t", unit: "cm", decimals: 1,
+        distractors: ["1000 * t * t", "100 * t", "250 * t * t", "1000 * t"],
+        figure: (v, f) => cetvelFig(f, { d: 500 * v.t * v.t, dLab: "d = ?", not: "t = " + f.n(v.t) + " s" }),
+        text: X((w) => w("Bir sürücü kursunda ölçülen tepki süresi {t} s olan bir aday, cetvel yakalama testi yapıyor. Aday cetveli tam tepki süresi kadar sonra yakalarsa, cetvelin sıfır çizgisi parmaklarının kaç cm altında olur? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A learner driver whose reaction time was measured as {t} s at a driving school does the ruler-catch test. If the learner catches the ruler exactly one reaction time after it is released, how many cm below the fingers is the ruler's zero mark? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Fahrschüler, dessen Reaktionszeit in der Fahrschule mit {t} s gemessen wurde, macht den Linealfangtest. Fängt er das Lineal genau eine Reaktionszeit nach dem Loslassen, wie viele cm unter seinen Fingern liegt dann die Nullmarke? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Cetvel {t} s serbest düşer: d = ½·10·{t}² = {=5*t*t:4} m.", "The ruler falls freely for {t} s: d = ½·10·{t}² = {=5*t*t:4} m.", "Das Lineal fällt {t} s frei: d = ½·10·{t}² = {=5*t*t:4} m."),
+          w("d = {=500*t*t:1} cm.", "d = {=500*t*t:1} cm.", "d = {=500*t*t:1} cm.")]),
+      },
+    ],
+  });
+  // ---------- Aile "k1011-cetvel-tepki" (11 | hareket | orta): karşılaştırma ve ölçek ----------
+  QB.add({
+    id: "fiz11-hareket-cetvel-tepki-orta", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+    aile: "k1011-cetvel-tepki", outcome: "FİZ.11.1.2", celdiriciIsaret: true,
+    unit: "s", decimals: 2,
+    scenarios: [
+      { // k1 iki öğrencinin tepki süreleri farkı
+        vars: { dA: { values: [20, 31.25, 45] }, dB: { values: [5, 11.25] } },
+        answer: "sqrt(dA / 500) - sqrt(dB / 500)",
+        distractors: ["sqrt((dA - dB) / 500)", "sqrt(dA / 500) + sqrt(dB / 500)", "sqrt(dA / 1000) - sqrt(dB / 1000)", "(dA - dB) / 100"],
+        figure: (v, f) => cetvelFig(f, { d: v.dA, dLab: "A: " + f.n(v.dA) + " cm", not: "B: " + f.n(v.dB) + " cm" }),
+        text: X((w) => w("A ve B öğrencileri cetvel yakalama testini aynı cetvelle yapıyor. A, cetveli sıfır çizgisi parmaklarının {dA} cm altına indiğinde; B ise {dB} cm altına indiğinde yakalıyor. A'nın tepki süresi B'ninkinden kaç saniye uzundur? (Hava direnci önemsiz, g = 10 m/s²)",
+          "Students A and B do the ruler-catch test with the same ruler. A catches it when its zero mark has dropped {dA} cm below the fingers; B catches it when it has dropped {dB} cm. By how many seconds is A's reaction time longer than B's? (Air resistance negligible, g = 10 m/s²)",
+          "Die Schüler A und B machen den Linealfangtest mit demselben Lineal. A fängt es, als die Nullmarke {dA} cm unter die Finger gefallen ist, B bei {dB} cm. Um wie viele Sekunden ist die Reaktionszeit von A länger als die von B? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Her biri için t = √(2d/g): t_A = √({=dA/100:4}/5) = {=sqrt(dA/500):2} s, t_B = √({=dB/100:4}/5) = {=sqrt(dB/500):2} s.", "For each, t = √(2d/g): t_A = √({=dA/100:4}/5) = {=sqrt(dA/500):2} s, t_B = √({=dB/100:4}/5) = {=sqrt(dB/500):2} s.", "Für jeden gilt t = √(2d/g): t_A = √({=dA/100:4}/5) = {=sqrt(dA/500):2} s, t_B = √({=dB/100:4}/5) = {=sqrt(dB/500):2} s."),
+          w("Fark {=sqrt(dA/500)-sqrt(dB/500):2} s'dir. (Düşme yollarının farkından süre bulunamaz; yol, sürenin karesiyle artar.)", "The difference is {=sqrt(dA/500)-sqrt(dB/500):2} s. (The time cannot be found from the difference of the distances; distance grows with the square of time.)", "Der Unterschied ist {=sqrt(dA/500)-sqrt(dB/500):2} s. (Aus der Differenz der Wege lässt sich keine Zeit berechnen; der Weg wächst mit dem Quadrat der Zeit.)")]),
+      },
+      { // k2 yakalandığı anda cetvelin hızı
+        vars: { d: { values: [5, 11.25, 20, 31.25] } },
+        answer: "sqrt(d / 5)", unit: "m/s", decimals: 1,
+        distractors: ["sqrt(d / 10)", "d / 10", "2 * sqrt(d / 5)", "sqrt(d / 500)"],
+        figure: (v, f) => cetvelFig(f, { d: v.d, dLab: f.n(v.d) + " cm", ust2: FC(f, "v = ?", "v = ?", "v = ?") }),
+        text: X((w) => w("Cetvel yakalama testinde serbest bırakılan cetvel, sıfır çizgisi parmakların {d} cm altına indiği anda yakalanıyor. Parmaklar kapanmadan hemen önce cetvelin hızı kaç m/s'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "In the ruler-catch test the released ruler is caught when its zero mark has dropped {d} cm below the fingers. What is the speed of the ruler just before the fingers close, in m/s? (Air resistance negligible, g = 10 m/s²)",
+          "Beim Linealfangtest wird das losgelassene Lineal gefangen, als die Nullmarke {d} cm unter die Finger gefallen ist. Wie groß ist die Geschwindigkeit des Lineals kurz bevor sich die Finger schließen, in m/s? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Düşme süresi: t = √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s.", "Fall time: t = √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s.", "Fallzeit: t = √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s."),
+          w("v = g·t = 10·{=sqrt(d/500):2} = {=sqrt(d/5):1} m/s.", "v = g·t = 10·{=sqrt(d/500):2} = {=sqrt(d/5):1} m/s.", "v = g·t = 10·{=sqrt(d/500):2} = {=sqrt(d/5):1} m/s.")]),
+      },
+      { // k3 tepki cetveli tasarımı: iki süre çizgisi arası
+        vars: { t1: { values: [0.1, 0.15] }, t2: { values: [0.2, 0.25, 0.3] } },
+        answer: "500 * (t2 * t2 - t1 * t1)", unit: "cm", decimals: 2,
+        distractors: ["500 * (t2 - t1) * (t2 - t1)", "1000 * (t2 * t2 - t1 * t1)", "100 * (t2 - t1)", "500 * (t2 * t2 + t1 * t1)"],
+        figure: (v, f) => cetvelFig(f, { d: 500 * v.t2 * v.t2, dLab: f.n(v.t2) + " s", ust1: FC(f, "sıfır çizgisi", "zero mark", "Nullmarke"), ust2: FC(f, "süre çizgisi", "time mark", "Zeitmarke"), not: f.n(v.t1) + " s → ? cm → " + f.n(v.t2) + " s" }),
+        text: X((w) => w("Bir öğrenci, cetvel yakalama testinde tepki süresinin doğrudan okunabilmesi için cetvelin üzerine süre çizgileri çiziyor. Sıfır çizgisinin altındaki her çizgi, cetvelin o çizgi parmak hizasına gelene kadar geçen düşme süresini gösteriyor. {t1} s çizgisi ile {t2} s çizgisi arasındaki uzaklık kaç cm olmalıdır? (Hava direnci önemsiz, g = 10 m/s²)",
+          "To read the reaction time directly in the ruler-catch test, a student draws time marks on the ruler. Each mark below the zero mark shows the fall time until that mark reaches finger level. How many cm apart must the {t1} s mark and the {t2} s mark be? (Air resistance negligible, g = 10 m/s²)",
+          "Damit man beim Linealfangtest die Reaktionszeit direkt ablesen kann, zeichnet ein Schüler Zeitmarken auf das Lineal. Jede Marke unter der Nullmarke gibt die Fallzeit an, bis diese Marke die Fingerhöhe erreicht. Wie viele cm müssen die {t1}-s-Marke und die {t2}-s-Marke auseinanderliegen? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Her çizginin sıfırdan uzaklığı d = ½·g·t²: {t1} s → {=500*t1*t1:2} cm, {t2} s → {=500*t2*t2:2} cm.", "Each mark's distance from zero is d = ½·g·t²: {t1} s → {=500*t1*t1:2} cm, {t2} s → {=500*t2*t2:2} cm.", "Der Abstand jeder Marke von null ist d = ½·g·t²: {t1} s → {=500*t1*t1:2} cm, {t2} s → {=500*t2*t2:2} cm."),
+          w("Aradaki uzaklık {=500*(t2*t2-t1*t1):2} cm'dir; eşit süre aralıkları cetvelde eşit aralıklı olmaz.", "The gap is {=500*(t2*t2-t1*t1):2} cm; equal time steps are not equally spaced on the ruler.", "Der Abstand beträgt {=500*(t2*t2-t1*t1):2} cm; gleiche Zeitschritte liegen auf dem Lineal nicht gleich weit auseinander.")]),
+      },
+      { // k4 yorgunluk sonrası tepki süresinin kaç katına çıktığı
+        vars: { d1: { values: [5, 8, 12.5] }, r: { values: [1.2, 1.5, 2] }, d2: "d1 * r * r" },
+        answer: "sqrt(d2 / d1)", unit: "", decimals: 1,
+        distractors: ["d2 / d1", "d2 / d1 / 2", "sqrt(d2 / d1) / 2", "d2 / d1 - 1"],
+        figure: (v, f) => cetvelFig(f, { d: v.d2, k: 1.6, dLab: f.n(v.d2) + " cm", ust1: FC(f, "dinç: " + f.n(v.d1) + " cm", "rested: " + f.n(v.d1) + " cm", "ausgeruht: " + f.n(v.d1) + " cm"), ust2: FC(f, "yorgun", "tired", "müde") }),
+        text: X((w) => w("Bir öğrenci sabah dinçken cetvel yakalama testinde cetveli {d1} cm düştükten sonra yakalıyor. Uzun bir ders gününün sonunda yaptığı testte cetvel {d2} cm düştükten sonra yakalanıyor. Öğrencinin tepki süresi kaç katına çıkmıştır? (Hava direnci önemsiz)",
+          "In the morning, when rested, a student catches the ruler in the ruler-catch test after it has fallen {d1} cm. In a test at the end of a long school day the ruler is caught after falling {d2} cm. By what factor has the student's reaction time increased? (Air resistance negligible)",
+          "Morgens, ausgeruht, fängt ein Schüler das Lineal beim Linealfangtest, nachdem es {d1} cm gefallen ist. Bei einem Test am Ende eines langen Schultags wird es erst nach {d2} cm gefangen. Um welchen Faktor hat sich die Reaktionszeit vergrößert? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("d = ½·g·t² olduğundan d, t² ile orantılıdır: t₂/t₁ = √(d₂/d₁).", "Since d = ½·g·t², d is proportional to t²: t₂/t₁ = √(d₂/d₁).", "Wegen d = ½·g·t² ist d proportional zu t²: t₂/t₁ = √(d₂/d₁)."),
+          w("t₂/t₁ = √({d2}/{d1}) = √{=d2/d1:2} = {=sqrt(d2/d1):1}.", "t₂/t₁ = √({d2}/{d1}) = √{=d2/d1:2} = {=sqrt(d2/d1):1}.", "t₂/t₁ = √({d2}/{d1}) = √{=d2/d1:2} = {=sqrt(d2/d1):1}.")]),
+      },
+      { // k5 cetvelin boyunun ölçebileceği en uzun tepki süresi
+        vars: { L: { values: [30, 50, 100] } },
+        answer: "sqrt(L / 500)",
+        distractors: ["sqrt(L / 1000)", "L / 500", "sqrt(L / 250)", "2 * sqrt(L / 500)"],
+        figure: (v, f) => cetvelFig(f, { d: 50, k: 1.8, dLab: "L", not: "L = " + f.n(v.L) + " cm", ust2: FC(f, "son çizgi parmakta", "last mark at fingers", "letzte Marke an den Fingern") }),
+        text: X((w) => w("Bir sınıfta cetvel yakalama testi {L} cm boyundaki bir cetvelle yapılıyor; test, sıfır çizgisi parmak hizasındayken başlıyor. Cetvelin üst ucu parmakların arasından geçmeden yakalanabilmesi için tepki süresi en çok kaç saniye olabilir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A class does the ruler-catch test with a ruler {L} cm long; each test starts with the zero mark at finger level. What is the longest reaction time, in seconds, for which the ruler can still be caught before its top end passes between the fingers? (Air resistance negligible, g = 10 m/s²)",
+          "Eine Klasse macht den Linealfangtest mit einem {L} cm langen Lineal; jeder Test beginnt mit der Nullmarke auf Fingerhöhe. Wie groß darf die Reaktionszeit höchstens sein, damit das Lineal gefangen wird, bevor sein oberes Ende zwischen den Fingern hindurchgeht? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Cetvel en çok kendi boyu kadar, yani {=L/100:2} m düşebilir.", "The ruler can fall at most its own length, {=L/100:2} m.", "Das Lineal kann höchstens seine eigene Länge fallen, also {=L/100:2} m."),
+          w("t = √(2·{=L/100:2}/10) = {=sqrt(L/500):2} s; daha uzun tepki süreleri bu cetvelle ölçülemez.", "t = √(2·{=L/100:2}/10) = {=sqrt(L/500):2} s; longer reaction times cannot be measured with this ruler.", "t = √(2·{=L/100:2}/10) = {=sqrt(L/500):2} s; längere Reaktionszeiten lassen sich mit diesem Lineal nicht messen.")]),
+      },
+    ],
+  });
+  // ---------- Aile "k1011-cetvel-tepki" (11 | hareket | zor): tepki süresi + ikinci evre ----------
+  QB.add({
+    id: "fiz11-hareket-cetvel-tepki-zor", subject: "fizik", topic: "hareket", grade: 11, level: 3,
+    aile: "k1011-cetvel-tepki", outcome: "FİZ.11.1.2", celdiriciIsaret: true,
+    unit: "m", decimals: 1,
+    scenarios: [
+      { // k1 otomobil: tepki yolu + fren yolu
+        vars: { d: { values: [20, 31.25, 45] }, v: { values: [15, 20, 25] }, a: { values: [5, 8] } },
+        answer: "v * sqrt(d / 500) + v * v / (2 * a)", decimals: 2,
+        distractors: ["v * v / (2 * a)", "v * sqrt(d / 500)", "v * sqrt(d / 500) + v * v / a", "v * sqrt(d / 500) + v * v / (4 * a)"],
+        figure: (v, f) => yolFig(f, { s1: v.v * Math.sqrt(v.d / 500), s2: v.v * v.v / (2 * v.a), v: "v = " + f.n(v.v) + " m/s" }),
+        text: X((w) => w("Bir sürücünün cetvel yakalama testinde cetvel {d} cm düştükten sonra yakalanıyor. Bu sürücü {v} m/s hızla giderken yolda bir engel görüyor; tepki süresi kadar sonra frene basıyor ve araç {a} m/s² büyüklüğünde sabit ivmeyle yavaşlayarak duruyor. Sürücünün tepki süresinin cetvel testindekiyle aynı olduğu kabul edilirse, araç engeli gördüğü andan durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "In the ruler-catch test a driver catches the ruler after it has fallen {d} cm. Driving at {v} m/s, this driver sees an obstacle on the road, presses the brake one reaction time later, and the car slows down at a constant {a} m/s² until it stops. Assuming the driver's reaction time is the same as in the ruler test, how many metres does the car travel from the moment the obstacle is seen until it stops? (g = 10 m/s²)",
+          "Beim Linealfangtest fängt ein Fahrer das Lineal, nachdem es {d} cm gefallen ist. Bei {v} m/s sieht dieser Fahrer ein Hindernis, tritt eine Reaktionszeit später auf die Bremse, und das Auto bremst mit konstant {a} m/s² bis zum Stillstand. Wie viele Meter legt das Auto vom Erkennen des Hindernisses bis zum Stillstand zurück, wenn die Reaktionszeit dieselbe wie beim Linealtest ist? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Tepki süresi: t = √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s. Bu sürede araç sabit hızla {v}·{=sqrt(d/500):2} = {=v*sqrt(d/500):2} m gider.", "Reaction time: t = √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s. In this time the car moves at constant speed {v}·{=sqrt(d/500):2} = {=v*sqrt(d/500):2} m.", "Reaktionszeit: t = √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s. In dieser Zeit fährt das Auto mit konstanter Geschwindigkeit {v}·{=sqrt(d/500):2} = {=v*sqrt(d/500):2} m."),
+          w("Fren yolu: süre {v}/{a} = {=v/a:3} s, yol ½·{v}·{=v/a:3} = {=v*v/(2*a):2} m. Toplam {=v*sqrt(d/500)+v*v/(2*a):1} m.", "Braking distance: time {v}/{a} = {=v/a:3} s, distance ½·{v}·{=v/a:3} = {=v*v/(2*a):2} m. Total {=v*sqrt(d/500)+v*v/(2*a):1} m.", "Bremsweg: Zeit {v}/{a} = {=v/a:3} s, Weg ½·{v}·{=v/a:3} = {=v*v/(2*a):2} m. Insgesamt {=v*sqrt(d/500)+v*v/(2*a):1} m.")]),
+      },
+      { // k2 parmakların cetveli durdurması: ortalama yavaşlama
+        vars: { d: { values: [20, 31.25, 45] }, s: { values: [2, 2.5, 4] } },
+        answer: "10 * d / s", unit: "m/s²", decimals: 2,
+        distractors: ["10 * d / (2 * s)", "sqrt(d / 5) / s", "10 * s / d", "20 * d / s"],
+        figure: (v, f) => cetvelFig(f, { d: v.d, dLab: f.n(v.d) + " cm", not: FC(f, "durma yolu " + f.n(v.s) + " cm", "stopping distance " + f.n(v.s) + " cm", "Anhalteweg " + f.n(v.s) + " cm") }),
+        text: X((w) => w("Cetvel yakalama testinde serbest bırakılan cetvel, sıfır çizgisi parmakların {d} cm altına indiğinde parmaklar kapanıyor. Parmaklar cetveli sıkıştırarak {s} cm daha kaydıktan sonra durduruyor. Durma sırasında cetvelin ortalama yavaşlama ivmesinin büyüklüğü kaç m/s²'dir? (Durdurma sırasında yavaşlama sabit kabul edilir; g = 10 m/s²)",
+          "In the ruler-catch test the fingers close when the released ruler's zero mark has dropped {d} cm below them. Gripping the ruler, the fingers stop it after it has slipped another {s} cm. What is the magnitude of the ruler's average deceleration while it is being stopped, in m/s²? (Take the deceleration as constant while stopping; g = 10 m/s²)",
+          "Beim Linealfangtest schließen sich die Finger, als die Nullmarke des losgelassenen Lineals {d} cm unter ihnen ist. Die Finger halten das Lineal fest und stoppen es, nachdem es noch {s} cm gerutscht ist. Wie groß ist der Betrag der mittleren Bremsbeschleunigung des Lineals beim Stoppen in m/s²? (Bremsung als gleichmäßig angenommen; g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Parmaklar kapandığında cetvelin hızının karesi: v² = 2·g·d = 2·10·{=d/100:4} = {=d/5:3} m²/s².", "When the fingers close, the square of the ruler's speed is v² = 2·g·d = 2·10·{=d/100:4} = {=d/5:3} m²/s².", "Beim Schließen der Finger gilt für die Geschwindigkeit v² = 2·g·d = 2·10·{=d/100:4} = {=d/5:3} m²/s²."),
+          w("Durma: v² = 2·a·s → a = {=d/5:3}/(2·{=s/100:3}) = {=10*d/s:1} m/s².", "Stopping: v² = 2·a·s → a = {=d/5:3}/(2·{=s/100:3}) = {=10*d/s:1} m/s².", "Anhalten: v² = 2·a·s → a = {=d/5:3}/(2·{=s/100:3}) = {=10*d/s:1} m/s².")]),
+      },
+      { // k3 yukarı ivmelenen asansörde cetvel testi
+        vars: { d: { values: [12.8, 20] }, a: { values: [2, 2.5] } },
+        answer: "d * (10 + a) / 10", unit: "cm", decimals: 1,
+        distractors: ["d", "d * (10 - a) / 10", "d * 10 / (10 + a)", "d * sqrt((10 + a) / 10)"],
+        figure: (v, f) => cetvelFig(f, { d: v.d * (10 + v.a) / 10, dLab: "? cm", ust1: FC(f, "asansörde bırakılırken", "released in the lift", "Loslassen im Aufzug"),
+          not: FC(f, "yerde " + f.n(v.d) + " cm; asansör a = " + f.n(v.a) + " m/s² ↑", "on the ground " + f.n(v.d) + " cm; lift a = " + f.n(v.a) + " m/s² ↑", "am Boden " + f.n(v.d) + " cm; Aufzug a = " + f.n(v.a) + " m/s² ↑") }),
+        text: X((w) => w("Yerde yaptığı cetvel yakalama testinde cetveli {d} cm düştükten sonra yakalayan bir öğrenci, aynı testi yukarı doğru {a} m/s² büyüklüğünde sabit ivmeyle hızlanan bir asansörün içinde tekrarlıyor. Tepki süresi değişmezse, asansörde cetvel parmaklarına göre kaç cm düştükten sonra yakalanır? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A student who catches the ruler after it has fallen {d} cm in the ruler-catch test on the ground repeats the test inside a lift that is speeding up upward with a constant acceleration of {a} m/s². If the reaction time does not change, how many cm relative to the fingers does the ruler fall in the lift before it is caught? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Schüler, der beim Linealfangtest am Boden das Lineal nach {d} cm fängt, wiederholt den Test in einem Aufzug, der mit konstant {a} m/s² nach oben beschleunigt. Wie viele cm fällt das Lineal relativ zu den Fingern im Aufzug, bevor es gefangen wird, wenn sich die Reaktionszeit nicht ändert? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Yerde: t² = 2·{=d/100:3}/10 = {=d/500:4} s². Asansörde cetvel aşağı g ile, el yukarı {a} m/s² ile ivmelenir; cetvelin ele göre ivmesi {=10+a} m/s²'dir.", "On the ground: t² = 2·{=d/100:3}/10 = {=d/500:4} s². In the lift the ruler accelerates down at g and the hand up at {a} m/s²; the ruler's acceleration relative to the hand is {=10+a} m/s².", "Am Boden: t² = 2·{=d/100:3}/10 = {=d/500:4} s². Im Aufzug beschleunigt das Lineal mit g nach unten und die Hand mit {a} m/s² nach oben; relativ zur Hand beschleunigt das Lineal mit {=10+a} m/s²."),
+          w("Ele göre düşme: ½·{=10+a}·{=d/500:4} = {=(10+a)*d/1000:4} m = {=d*(10+a)/10:1} cm.", "Fall relative to the hand: ½·{=10+a}·{=d/500:4} = {=(10+a)*d/1000:4} m = {=d*(10+a)/10:1} cm.", "Fall relativ zur Hand: ½·{=10+a}·{=d/500:4} = {=(10+a)*d/1000:4} m = {=d*(10+a)/10:1} cm.")]),
+      },
+      { // k4 Dünya'da ölçülen tepki süresiyle Ay'da cetvelin yakalanma hızı
+        vars: { d: { values: [20, 31.25, 45] } },
+        answer: "1.6 * sqrt(d / 500)", unit: "m/s", decimals: 2,
+        distractors: ["10 * sqrt(d / 500)", "sqrt(1.6 * d / 50)", "1.6 * sqrt(d / 80)", "sqrt(d / 500) / 1.6"],
+        figure: (v, f) => cetvelFig(f, { d: v.d * 0.16, k: 6, dLab: "v = ?", ust1: FC(f, "Ay'da bırakılırken", "released on the Moon", "Loslassen auf dem Mond"), not: FC(f, "Dünya'da: " + f.n(v.d) + " cm", "on Earth: " + f.n(v.d) + " cm", "auf der Erde: " + f.n(v.d) + " cm") }),
+        text: X((w) => w("Bir astronot, Dünya'daki cetvel yakalama testinde cetveli {d} cm düştükten sonra yakalıyor. Aynı astronot aynı tepki süresiyle testi Ay'da yaparsa, yakaladığı anda cetvelin hızı kaç m/s olur? (Dünya'da g = 10 m/s², Ay'da g = 1,6 m/s²; hava direnci önemsiz)",
+          "On Earth an astronaut catches the ruler in the ruler-catch test after it has fallen {d} cm. If the same astronaut does the test on the Moon with the same reaction time, what is the speed of the ruler at the moment it is caught, in m/s? (On Earth g = 10 m/s², on the Moon g = 1.6 m/s²; air resistance negligible)",
+          "Auf der Erde fängt ein Astronaut beim Linealfangtest das Lineal nach {d} cm Fall. Wie groß ist die Geschwindigkeit des Lineals beim Fangen in m/s, wenn derselbe Astronaut den Test mit derselben Reaktionszeit auf dem Mond macht? (Erde g = 10 m/s², Mond g = 1,6 m/s²; Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Dünya'daki testten tepki süresi: t = √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s.", "From the test on Earth the reaction time is t = √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s.", "Aus dem Test auf der Erde: Reaktionszeit t = √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s."),
+          w("Ay'da cetvel bu sürede 1,6 m/s² ile hızlanır: v = 1,6·{=sqrt(d/500):2} = {=1.6*sqrt(d/500):2} m/s.", "On the Moon the ruler speeds up at 1.6 m/s² for this time: v = 1.6·{=sqrt(d/500):2} = {=1.6*sqrt(d/500):2} m/s.", "Auf dem Mond beschleunigt das Lineal in dieser Zeit mit 1,6 m/s²: v = 1,6·{=sqrt(d/500):2} = {=1.6*sqrt(d/500):2} m/s.")]),
+      },
+      { // k5 motosiklet: fren tepki süresi cetvel süresinin 4 katı
+        vars: { d: { values: [20, 31.25] }, v: { values: [10, 12, 14] }, a: { values: [6, 7] } },
+        answer: "4 * v * sqrt(d / 500) + v * v / (2 * a)",
+        distractors: ["v * sqrt(d / 500) + v * v / (2 * a)", "4 * v * sqrt(d / 500)", "4 * v * sqrt(d / 500) + v * v / a", "v * v / (2 * a)"],
+        figure: (v, f) => yolFig(f, { s1: 4 * v.v * Math.sqrt(v.d / 500), s2: v.v * v.v / (2 * v.a), v: "v = " + f.n(v.v) + " m/s", motor: true, isik: true }),
+        text: X((w) => w("Trafik eğitiminde, bir sürücünün frene basma tepki süresinin cetvel yakalama testindeki sürenin 4 katı olduğu kabul ediliyor. Testte cetveli {d} cm düştükten sonra yakalayan bir motosikletli, {v} m/s hızla giderken önündeki trafik ışığının kırmızıya döndüğünü görüyor. Tepki süresi sonunda fren yapıyor ve motosiklet {a} m/s² büyüklüğünde sabit ivmeyle yavaşlayarak duruyor. Motosiklet ışığı gördüğü andan durana kadar kaç m yol alır? (g = 10 m/s²)",
+          "In traffic training, a rider's braking reaction time is taken to be 4 times the time in the ruler-catch test. A motorcyclist who caught the ruler after it fell {d} cm sees the traffic light ahead turn red while riding at {v} m/s. At the end of the reaction time the rider brakes, and the motorcycle slows down at a constant {a} m/s² until it stops. How many metres does the motorcycle travel from seeing the light until it stops? (g = 10 m/s²)",
+          "In der Verkehrserziehung nimmt man an, dass die Bremsreaktionszeit 4-mal so lang ist wie die Zeit beim Linealfangtest. Ein Motorradfahrer, der das Lineal nach {d} cm Fall gefangen hat, sieht bei {v} m/s die Ampel vor sich auf Rot springen. Nach der Reaktionszeit bremst er, und das Motorrad verzögert gleichmäßig mit {a} m/s² bis zum Stillstand. Wie viele Meter legt es vom Erkennen der Ampel bis zum Stillstand zurück? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Cetvel süresi √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s; fren tepki süresi 4·{=sqrt(d/500):2} = {=4*sqrt(d/500):2} s. Tepki yolu {v}·{=4*sqrt(d/500):2} = {=4*v*sqrt(d/500):2} m.", "Ruler time √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s; braking reaction time 4·{=sqrt(d/500):2} = {=4*sqrt(d/500):2} s. Reaction distance {v}·{=4*sqrt(d/500):2} = {=4*v*sqrt(d/500):2} m.", "Linealzeit √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s; Bremsreaktionszeit 4·{=sqrt(d/500):2} = {=4*sqrt(d/500):2} s. Reaktionsweg {v}·{=4*sqrt(d/500):2} = {=4*v*sqrt(d/500):2} m."),
+          w("Fren yolu {v}²/(2·{a}) = {=v*v/(2*a):2} m. Toplam {=4*v*sqrt(d/500)+v*v/(2*a):1} m.", "Braking distance {v}²/(2·{a}) = {=v*v/(2*a):2} m. Total {=4*v*sqrt(d/500)+v*v/(2*a):1} m.", "Bremsweg {v}²/(2·{a}) = {=v*v/(2*a):2} m. Insgesamt {=4*v*sqrt(d/500)+v*v/(2*a):1} m.")]),
       },
     ],
   });

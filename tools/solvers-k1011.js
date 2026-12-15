@@ -39,4 +39,30 @@ S["fiz11-hareket-vt-iki-evre-zor"] = (s) => {
   if (k === 5) { const t1 = kok((tt) => benzet(0, [{ a: 10, T: tt }]).v - s.V, 0, 100), h1 = benzet(0, [{ a: 10, T: t1 }]).x; const h2 = benzet(s.V2, [{ a: -10, T: s.V2 / 10 }]).x; return h1 - h2; }
 };
 
+// cetvel: d (cm) yolu ivme g ile düşme süresi (kök bulmayla)
+const dusmeSure = (dcm, g = 10) => varana(0, g, dcm / 100).t;
+S["fiz11-hareket-cetvel-tepki-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 4) return dusmeSure(s.d, 1.6);
+  if (k === 5) return benzet(0, [{ a: 10, T: s.t }]).x * 100;
+  return dusmeSure(s.d);
+};
+S["fiz11-hareket-cetvel-tepki-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return dusmeSure(s.dA) - dusmeSure(s.dB);
+  if (k === 2) return varana(0, 10, s.d / 100).v;
+  if (k === 3) return (benzet(0, [{ a: 10, T: s.t2 }]).x - benzet(0, [{ a: 10, T: s.t1 }]).x) * 100;
+  if (k === 4) return dusmeSure(s.d2) / dusmeSure(s.d1);
+  if (k === 5) return dusmeSure(s.L);
+};
+S["fiz11-hareket-cetvel-tepki-zor"] = (s) => {
+  const k = s.kurgu;
+  const dur = (v, a) => benzet(v, [{ a: -a, T: v / a }]).x;
+  if (k === 1) return benzet(s.v, [{ a: 0, T: dusmeSure(s.d) }]).x + dur(s.v, s.a);
+  if (k === 2) { const v = varana(0, 10, s.d / 100).v; return kok((a) => dur(v, a) - s.s / 100, 1, 1e4); }
+  if (k === 3) { const t = dusmeSure(s.d); return benzet(0, [{ a: 10 + s.a, T: t }]).x * 100; }
+  if (k === 4) return benzet(0, [{ a: 1.6, T: dusmeSure(s.d) }]).v;
+  if (k === 5) return benzet(s.v, [{ a: 0, T: 4 * dusmeSure(s.d) }]).x + dur(s.v, s.a);
+};
+
 module.exports = S;
