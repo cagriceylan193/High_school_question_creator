@@ -1181,6 +1181,12 @@ QB.curriculum({
   "fiz11-elektrikalan-sifir-nokta-kolay": 11,  // FİZ.11.2.2 elektrik alan (sıfır alan noktası)
   "fiz11-elektrikalan-net-kuvvet-kolay": 11,  // FİZ.11.2.1 elektriksel kuvvet (bileşke)
   "fiz11-elektrikalan-karsilikli-ivme-kolay": 11,  // FİZ.11.2.1 elektriksel kuvvet (etki-tepki)
+  // --- k1011 açık uçlu, 9. sınıf (questions/fizik-acik9-k1011.js) ---
+  "yazili-hareket-k1011-esit-aralikli-kayit": 9, // FİZ.9.2.7 hareket türleri
+  "yazili-hareket-k1011-ileri-geri-tablo": 9, // FİZ.9.2.6 yol, yer değiştirme, sürat, hız
+  "yazili-hareket-k1011-referans-konum": 9, // FİZ.9.2.6 referans noktası ve konum
+  "yazili-isi-k1011-isitma-tablosu": 9, // FİZ.9.4.2 öz ısı ve ısı sığası
+  "yazili-isi-k1011-cubuk-iletim": 9, // FİZ.9.4.6 katılarda ısı iletim hızı
   // --- questions/fizik-isi-aile40.js (iskelet) ---
   "fiz9-isi-isi-sigasi-kolay": 9,  // FİZ.9.4.2 ısı sığası (C = m·c = Q/ΔT)
   "fiz9-isi-isitici-sure-kolay": 9,  // FİZ.9.4.2 ısı, öz ısı, sıcaklık farkı (ısıtıcıdan alınan ısı)
