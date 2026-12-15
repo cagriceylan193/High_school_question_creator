@@ -157,4 +157,31 @@ S["fiz11-hareket-gezegen-kolay"] = (s) => {
   if (k === 5) return benzet(0, [{ a: s.g, T: s.t }]).x;
 };
 
+// ---- açık uçlu ----
+const yukariAtis = (s) => {  // yukarı +; benzetimle tepe ve H aşağıya varış
+  const tT = kok((t) => s.v0 - s.g * t, 0, 100);
+  const tY = kok((t) => benzet(s.v0, [{ a: -s.g, T: t }]).x + s.H, tT, 1e3);
+  return { tT, hm: s.H + benzet(s.v0, [{ a: -s.g, T: tT }]).x, tY };
+};
+S["yazili-hareket-k1011-yukari-atis-vt"] = { parts: { 0: (s) => yukariAtis(s).tT, 1: (s) => yukariAtis(s).hm, 2: (s) => yukariAtis(s).tY } };
+S["yazili-hareket-k1011-tepki-suresi"] = { parts: {
+  0: (s) => varana(0, s.g, s.d / 100).t,
+  1: (s) => varana(0, s.g, s.d / 100).v,
+  2: (s) => (s.V / 3.6) * varana(0, s.g, s.d / 100).t,
+} };
+S["yazili-hareket-k1011-asagi-atis-iki-cisim"] = { parts: {
+  0: (s) => varana(s.v0, s.g, s.H).t,
+  1: (s) => varana(s.v0, s.g, s.H).v,
+  2: (s) => s.H - dus(varana(s.v0, s.g, s.H).t, s.g),
+} };
+S["yazili-hareket-k1011-damla-dizisi"] = { parts: {
+  0: (s) => varana(0, s.g, s.H).t / (s.N - 1),
+  1: (s) => { const dt = varana(0, s.g, s.H).t / (s.N - 1); return s.H - dus((s.N - 2) * dt, s.g); },
+  2: (s) => dus(varana(0, s.g, s.H).t / (s.N - 1), s.g),
+} };
+S["yazili-hareket-k1011-isik-kapisi-g"] = { parts: {
+  0: (s) => (s.D / 100) / (s.tau1 / 1000),
+  1: (s) => { const v1 = (s.D / 100) / (s.tau1 / 1000), v2 = (s.D / 100) / (s.tau2 / 1000); return kok((g) => varana(v1, g, (s.d2 - s.d1) / 100).v - v2, 0.1, 100); },
+} };
+
 module.exports = S;

@@ -1607,4 +1607,26 @@ QB.curriculum({
   "fiz12-tork-kutleli-makara-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
   "fiz12-tork-yuvarlanma-egik-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti
   "fiz12-tork-fren-disk-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  // --- k1011 (11. sınıf hareket) ---
+  "fiz11-hareket-vt-alan-kolay": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "fiz11-hareket-vt-eksik-deger-orta": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-vt-iki-evre-zor": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "fiz11-hareket-cetvel-tepki-kolay": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-cetvel-tepki-orta": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-cetvel-tepki-zor": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-asagi-atis-hiz-kolay": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "fiz11-hareket-asagi-atis-yol-orta": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-asagi-atis-iki-cisim-zor": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-damla-aralik-kolay": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "fiz11-hareket-damla-kanit-orta": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-damla-olcum-zor": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-g-olcum-kolay": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "fiz11-hareket-g-olcum-orta": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-g-olcum-zor": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-gezegen-kolay": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "yazili-hareket-k1011-yukari-atis-vt": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "yazili-hareket-k1011-tepki-suresi": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "yazili-hareket-k1011-asagi-atis-iki-cisim": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "yazili-hareket-k1011-damla-dizisi": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "yazili-hareket-k1011-isik-kapisi-g": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
 });

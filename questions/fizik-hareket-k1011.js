@@ -78,6 +78,7 @@
     if (o.kaynak === "tavan") s.add(f.line(60, 30, 240, 30), f.poly([[x - 10, 30], [x + 10, 30], [x, y0 - 6]], "obj"));
     else if (o.kaynak === "oluk") s.add(f.rect(60, 22, 110, 12, "obj", 2), f.line(x, 34, x, y0 - 6));
     else if (o.kaynak === "dus") s.add(f.line(x, 10, x, 24), f.rect(x - 22, 24, 44, 10, "obj", 3));
+    else if (o.kaynak === "buret") s.add(f.rect(x - 5, 2, 10, 30, "obj", 1), f.line(x - 14, 14, x + 14, 14), f.rect(x - 2, 32, 4, 6, "obj", 1));
     else s.add(f.rect(70, 18, 90, 10, "obj", 2), f.rect(x - 6, 28, 12, 10, "obj", 1));
     if (o.kaynak === "tavan") for (let xx = 64; xx <= 240; xx += 10) s.add(f.line(xx, 29, xx - 7, 22, "thin"));
     if (o.zemin) s.add(f.ground(60, 260, y0 + o.zemin * k + 6));
@@ -1213,4 +1214,307 @@
       },
     ],
   });
+
+  // ================= Açık uçlu (yazılı) kalıplar: 11. sınıf hareket =================
+  const { L3 } = QB.ORTAK;
+  // Yukarı atış sahnesi: yapı + yukarı atılan cisim + H ölçüsü. o: {yer bina|balon|kaya|ay|kopru, hpx, su, v0 etiketi, not}
+  const ySahne = (f, v, o) => {
+    const s = f.svg(340, 220), yz = 196, yT = yz - o.hpx;
+    let bx = 124;
+    if (o.su) { s.add(f.line(14, yz, 326, yz)); for (let x = 30; x < 320; x += 36) s.add(f.line(x, yz + 7, x + 16, yz + 7, "thin")); }
+    else s.add(f.ground(14, 326, yz));
+    if (o.yer === "bina") { s.add(f.rect(40, yT, 70, o.hpx, "obj")); for (let y = yT + 14; y < yz - 16; y += 26) s.add(f.rect(52, y, 14, 12, "thin"), f.rect(84, y, 14, 12, "thin")); }
+    else if (o.yer === "kaya" || o.yer === "ay") { s.add(f.poly([[14, yz], [14, yT], [104, yT], [116, yz]], "obj")); bx = 116; }
+    else if (o.yer === "kopru") { s.add(f.rect(14, yT, 200, 10, "obj"), f.rect(60, yT + 10, 14, o.hpx - 10, "obj")); bx = 150; }
+    else if (o.yer === "balon") { s.add(f.circle(110, yT - 52, 24, "obj"), f.line(100, yT - 14, 92, yT - 36), f.line(120, yT - 14, 128, yT - 36), f.rect(100, yT - 14, 20, 14, "obj", 2)); bx = 146; }
+    s.add(f.circle(bx, yT - 8, 7), f.arrow(bx, yT - 18, bx, yT - 50, "acc"), f.text(bx + 8, yT - 36, "v₀ = " + f.n(v.v0) + " m/s", { a: "start", halo: true }));
+    s.add(f.dimV(262, yT, yz, "H = " + f.n(v.H) + " m"));
+    if (o.not) s.add(f.text(330, 18, o.not, { a: "end", cls: "mut", halo: true }));
+    return s;
+  };
+  {
+    const TT = "v0 / g", HM = "H + v0 ^ 2 / (2 * g)", VS = "sqrt(v0 ^ 2 + 2 * g * H)", TY = "(v0 + sqrt(v0 ^ 2 + 2 * g * H)) / g";
+    QB.add({
+      id: "yazili-hareket-k1011-yukari-atis-vt", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+      aile: "k1011-dusey-vt", type: "yazili", skills: ["hesap", "gerekce"], outcome: "FİZ.11.1.1",
+      parts: [
+        { kind: "number", points: 2, unit: "s", answer: TT, decimals: 2,
+          text: L3("Cisim atıldıktan kaç saniye sonra en yüksek noktaya ulaşır?", "How many seconds after the throw does the object reach its highest point?", "Wie viele Sekunden nach dem Wurf erreicht der Körper seinen höchsten Punkt?"),
+          partial: [{ points: 1, text: L3("En yüksek noktada hızın sıfır olduğunu kullanarak 0 = v₀ − g·t yazar.", "Uses zero velocity at the highest point and writes 0 = v₀ − g·t.", "Nutzt, dass die Geschwindigkeit im höchsten Punkt null ist, und schreibt 0 = v₀ − g·t.") }],
+          solution: L3("t<sub>çıkış</sub> = v₀ / g = {v0} / {g} = {=" + TT + ":2} s", "t<sub>rise</sub> = v₀ / g = {v0} / {g} = {=" + TT + ":2} s", "t<sub>Steig</sub> = v₀ / g = {v0} / {g} = {=" + TT + ":2} s") },
+        { kind: "number", points: 2, unit: "m", answer: HM, decimals: 2,
+          text: L3("Cismin, sonunda düştüğü yüzeyden en büyük yüksekliği kaç metredir?", "What is the greatest height of the object above the surface it finally lands on, in metres?", "Wie groß ist die größte Höhe des Körpers über der Fläche, auf die er schließlich fällt, in Metern?"),
+          partial: [{ points: 1, text: L3("Atıldığı noktanın üstüne çıkışı v₀² / (2·g) ile bulur.", "Finds the rise above the launch point as v₀² / (2·g).", "Bestimmt den Anstieg über den Abwurfpunkt mit v₀² / (2·g).") }],
+          solution: L3("Atış noktasının üstüne çıkış: {v0}² / (2·{g}) = {=v0^2/(2*g):2} m; h<sub>max</sub> = {H} + {=v0^2/(2*g):2} = {=" + HM + ":2} m", "Rise above the launch point: {v0}² / (2·{g}) = {=v0^2/(2*g):2} m; h<sub>max</sub> = {H} + {=v0^2/(2*g):2} = {=" + HM + ":2} m", "Anstieg über den Abwurfpunkt: {v0}² / (2·{g}) = {=v0^2/(2*g):2} m; h<sub>max</sub> = {H} + {=v0^2/(2*g):2} = {=" + HM + ":2} m") },
+        { kind: "number", points: 3, unit: "s", answer: TY, decimals: 2,
+          text: L3("Cisim atıldıktan kaç saniye sonra düştüğü yüzeye çarpar?", "How many seconds after the throw does the object hit the surface below?", "Wie viele Sekunden nach dem Wurf trifft der Körper auf die Fläche darunter?"),
+          partial: [{ points: 1, text: L3("Tepeden düşme süresini √(2·h<sub>max</sub>/g) ile bulur.", "Finds the fall time from the top as √(2·h<sub>max</sub>/g).", "Bestimmt die Fallzeit vom höchsten Punkt als √(2·h<sub>max</sub>/g).") }, { points: 1, text: L3("Çıkış süresiyle toplar.", "Adds the rise time.", "Addiert die Steigzeit.") }],
+          solution: L3("t<sub>iniş</sub> = √(2·{=" + HM + ":2}/{g}) = {=sqrt(2*(" + HM + ")/g):2} s; t = {=" + TT + ":2} + {=sqrt(2*(" + HM + ")/g):2} = {=" + TY + ":2} s", "t<sub>fall</sub> = √(2·{=" + HM + ":2}/{g}) = {=sqrt(2*(" + HM + ")/g):2} s; t = {=" + TT + ":2} + {=sqrt(2*(" + HM + ")/g):2} = {=" + TY + ":2} s", "t<sub>Fall</sub> = √(2·{=" + HM + ":2}/{g}) = {=sqrt(2*(" + HM + ")/g):2} s; t = {=" + TT + ":2} + {=sqrt(2*(" + HM + ")/g):2} = {=" + TY + ":2} s") },
+        { kind: "text",
+          text: L3("Yukarı yönü pozitif alarak cismin atıldığı andan çarpana kadarki hız–zaman grafiğini tarif ediniz: başlangıç ve son hız, eğim ve hızın sıfır olduğu an. Grafikteki alanlardan çıkış yolunu ve H yüksekliğini nasıl okuyacağınızı açıklayınız.", "Taking upwards as positive, describe the velocity–time graph from the throw until impact: initial and final velocity, slope and the moment the velocity is zero. Explain how you read the rise and the height H from the areas in the graph.", "Beschreibe mit der Aufwärtsrichtung als positiv das Geschwindigkeit-Zeit-Diagramm vom Wurf bis zum Aufprall: Anfangs- und Endgeschwindigkeit, Steigung und den Zeitpunkt, an dem die Geschwindigkeit null ist. Erkläre, wie du den Anstieg und die Höhe H aus den Flächen im Diagramm abliest."),
+          model: L3("Grafik, +{v0} m/s'den başlayan ve eğimi −{g} m/s² olan tek bir doğrudur. Hız t = {=" + TT + ":2} s'de sıfır olur, çarpma anında (t = {=" + TY + ":2} s) −{=" + VS + ":2} m/s'dir. Eksenin üstündeki üçgenin alanı ½·{v0}·{=" + TT + ":2} = {=v0^2/(2*g):2} m çıkış yoludur. Eksenin altındaki üçgenin alanı {=" + HM + ":2} m iniş yoludur. İki alanın farkı {=" + HM + ":2} − {=v0^2/(2*g):2} = {H} m, cismin aşağı yöndeki toplam yer değiştirmesi, yani H'dir.", "The graph is one straight line starting at +{v0} m/s with slope −{g} m/s². The velocity is zero at t = {=" + TT + ":2} s and −{=" + VS + ":2} m/s at impact (t = {=" + TY + ":2} s). The triangle above the axis has area ½·{v0}·{=" + TT + ":2} = {=v0^2/(2*g):2} m, the rise. The triangle below the axis has area {=" + HM + ":2} m, the fall. The difference {=" + HM + ":2} − {=v0^2/(2*g):2} = {H} m is the net downward displacement, i.e. H.", "Das Diagramm ist eine einzige Gerade, die bei +{v0} m/s beginnt und die Steigung −{g} m/s² hat. Die Geschwindigkeit ist bei t = {=" + TT + ":2} s null und beim Aufprall (t = {=" + TY + ":2} s) −{=" + VS + ":2} m/s. Das Dreieck über der Achse hat die Fläche ½·{v0}·{=" + TT + ":2} = {=v0^2/(2*g):2} m, den Anstieg. Das Dreieck unter der Achse hat die Fläche {=" + HM + ":2} m, den Fall. Die Differenz {=" + HM + ":2} − {=v0^2/(2*g):2} = {H} m ist die Gesamtverschiebung nach unten, also H."),
+          rubric: [
+            { points: 1, text: L3("Grafiğin eğimi −g olan tek bir doğru olduğunu ve başlangıç değerini belirtir.", "States that the graph is one straight line with slope −g and gives its initial value.", "Nennt, dass das Diagramm eine Gerade mit der Steigung −g ist, und gibt den Anfangswert an.") },
+            { points: 1, text: L3("Hızın sıfır olduğu anı ve çarpma anındaki negatif hızı kendi sayılarıyla verir.", "Gives the moment of zero velocity and the negative velocity at impact with own numbers.", "Gibt den Zeitpunkt der Geschwindigkeit null und die negative Aufprallgeschwindigkeit mit eigenen Zahlen an.") },
+            { points: 1, text: L3("Eksen üstü ve altı alanları çıkış ve iniş yollarıyla, farklarını H ile ilişkilendirir.", "Links the areas above and below the axis to the rise and fall, and their difference to H.", "Ordnet die Flächen über und unter der Achse dem Anstieg und Fall zu und ihre Differenz H.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 balkondan yukarı atılan top
+          vars: { g: 10, v0: { values: [5, 8, 10] }, H: { values: [10, 15, 20] } },
+          figure: (v, f) => ySahne(f, v, { yer: "bina", hpx: 120 }),
+          text: X((w) => w("Bir öğrenci, yerden {H} m yükseklikteki balkonun kenarından bir topu {v0} m/s hızla düşey yukarı atıyor. Top yükselip geri gelirken balkonun yanından geçerek yere düşüyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "A student throws a ball vertically upwards at {v0} m/s from the edge of a balcony {H} m above the ground. On its way back the ball passes the balcony and falls to the ground. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Ein Schüler wirft einen Ball vom Rand eines Balkons, der {H} m über dem Boden liegt, mit {v0} m/s senkrecht nach oben. Auf dem Rückweg fällt der Ball am Balkon vorbei bis auf den Boden. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k2 yükselen balondan bırakılan kum torbası
+          vars: { g: 10, v0: { values: [2, 3, 4] }, H: { values: [30, 45, 60] } },
+          figure: (v, f) => ySahne(f, v, { yer: "balon", hpx: 110 }),
+          text: X((w) => w("Sabit {v0} m/s hızla düşey yükselen bir sıcak hava balonu yerden {H} m yükseklikteyken, sepetten bir kum torbası serbest bırakılıyor. Bırakıldığı anda torbanın yere göre hızı balonunkine eşittir. Hava direncini önemsemeyip g = {g} m/s² alarak torba için aşağıdaki soruları cevaplayınız.", "A hot-air balloon rising vertically at a constant {v0} m/s is {H} m above the ground when a sandbag is let go from the basket. At that moment the sandbag has the same velocity relative to the ground as the balloon. Ignore air resistance, take g = {g} m/s² and answer the following questions about the sandbag.", "Ein Heißluftballon steigt mit konstant {v0} m/s senkrecht auf. In {H} m Höhe wird ein Sandsack aus dem Korb losgelassen; in diesem Moment hat er gegenüber dem Boden dieselbe Geschwindigkeit wie der Ballon. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen zum Sandsack.")),
+        },
+        { // k3 uçurumdan denize düşen taş
+          vars: { g: 10, v0: { values: [6, 9, 12] }, H: { values: [20, 25, 30] } },
+          figure: (v, f) => ySahne(f, v, { yer: "kaya", su: true, hpx: 120 }),
+          text: X((w) => w("Deniz kıyısında, su yüzeyinden {H} m yükseklikteki bir kayalığın kenarında duran bir kişi, bir taşı {v0} m/s hızla düşey yukarı atıyor. Taş yükseldikten sonra kayalığın önünden geçerek denize düşüyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "Standing at the edge of a cliff {H} m above the sea, a person throws a stone vertically upwards at {v0} m/s. After rising, the stone falls past the cliff into the sea. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Am Rand einer Klippe {H} m über dem Meer wirft eine Person einen Stein mit {v0} m/s senkrecht nach oben. Nach dem Aufstieg fällt der Stein an der Klippe vorbei ins Meer. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k4 Ay'da krater kenarından atılan taş
+          vars: { g: 1.6, v0: { values: [2, 3, 4] }, H: { values: [4, 6, 8] } },
+          figure: (v, f) => ySahne(f, v, { yer: "ay", hpx: 120, not: FC(f, "Ay: g = 1,6 m/s²", "Moon: g = 1.6 m/s²", "Mond: g = 1,6 m/s²") }),
+          text: X((w) => w("Ay'da bir krater kenarında duran bir astronot, küçük bir taşı {v0} m/s hızla düşey yukarı atıyor. Taş yükseldikten sonra kenardan {H} m aşağıdaki krater tabanına düşüyor. Ay'da hava yoktur ve g = {g} m/s²'dir. Aşağıdaki soruları cevaplayınız.", "Standing on the rim of a crater on the Moon, an astronaut throws a small stone vertically upwards at {v0} m/s. After rising, the stone falls to the crater floor {H} m below the rim. There is no air on the Moon and g = {g} m/s². Answer the following questions.", "Auf dem Mond wirft ein Astronaut am Rand eines Kraters einen kleinen Stein mit {v0} m/s senkrecht nach oben. Nach dem Aufstieg fällt der Stein auf den Kraterboden {H} m unter dem Rand. Auf dem Mond gibt es keine Luft, und g = {g} m/s². Beantworte die folgenden Fragen.")),
+        },
+        { // k5 köprüden atılan ve nehre düşen anahtarlık
+          vars: { g: 10, v0: { values: [4, 6, 8] }, H: { values: [8, 10, 12] } },
+          figure: (v, f) => ySahne(f, v, { yer: "kopru", su: true, hpx: 110 }),
+          text: X((w) => w("Nehir üstündeki bir köprüde bir genç, anahtarlığını {v0} m/s hızla düşey yukarı atıp yakalamak istiyor; ama yakalayamıyor ve anahtarlık korkuluğun yanından geçerek köprünün {H} m altındaki nehre düşüyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "On a bridge over a river, a young person throws a key ring vertically upwards at {v0} m/s, meaning to catch it, but misses; the key ring falls past the railing into the river {H} m below the bridge. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Auf einer Brücke über einem Fluss wirft ein Jugendlicher seinen Schlüsselbund mit {v0} m/s senkrecht nach oben, um ihn wieder zu fangen, verfehlt ihn aber; der Schlüsselbund fällt am Geländer vorbei in den Fluss {H} m unter der Brücke. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+      ],
+    });
+  }
+  {
+    const T = "sqrt(2 * d / 100 / g)", VC = "g * sqrt(2 * d / 100 / g)", XR = "V / 3.6 * sqrt(2 * d / 100 / g)";
+    QB.add({
+      id: "yazili-hareket-k1011-tepki-suresi", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+      aile: "k1011-cetvel-tepki", type: "yazili", skills: ["hesap", "gerekce"], outcome: "FİZ.11.1.2",
+      parts: [
+        { kind: "number", points: 2, unit: "s", answer: T, decimals: 2,
+          text: L3("Bu kişinin tepki süresi kaç saniyedir?", "What is this person's reaction time, in seconds?", "Wie groß ist die Reaktionszeit dieser Person in Sekunden?"),
+          partial: [{ points: 1, text: L3("Cismin durgun hâlden düştüğünü kullanarak d = ½·g·t² yazar.", "Uses the fall from rest and writes d = ½·g·t².", "Nutzt den Fall aus der Ruhe und schreibt d = ½·g·t².") }],
+          solution: L3("t = √(2·d/g) = √(2·{=d/100:2}/{g}) = {=" + T + ":2} s", "t = √(2·d/g) = √(2·{=d/100:2}/{g}) = {=" + T + ":2} s", "t = √(2·d/g) = √(2·{=d/100:2}/{g}) = {=" + T + ":2} s") },
+        { kind: "number", points: 2, unit: "m/s", answer: VC, decimals: 2,
+          text: L3("Yakalandığı anda cisim kaç m/s hızla düşmektedir?", "At what speed, in m/s, is the object falling at the moment it is caught?", "Mit welcher Geschwindigkeit in m/s fällt der Körper im Moment des Fangens?"),
+          solution: L3("v = g·t = {g}·{=" + T + ":2} = {=" + VC + ":2} m/s", "v = g·t = {g}·{=" + T + ":2} = {=" + VC + ":2} m/s", "v = g·t = {g}·{=" + T + ":2} = {=" + VC + ":2} m/s") },
+        { kind: "number", points: 3, unit: "m", answer: XR, decimals: 1,
+          text: L3("Bu kişi {V} km/h sabit hızla giden bir aracı kullanırken önüne bir engel çıkıyor. Aynı tepki süresiyle, engeli gördüğü andan frene basana kadar araç kaç metre yol alır?", "This person is driving a vehicle at a constant {V} km/h when an obstacle appears ahead. With the same reaction time, how many metres does the vehicle travel from the moment the obstacle is seen until the brake is pressed?", "Diese Person fährt ein Fahrzeug mit konstant {V} km/h, als vor ihr ein Hindernis auftaucht. Wie viele Meter legt das Fahrzeug mit derselben Reaktionszeit vom Erkennen des Hindernisses bis zum Treten der Bremse zurück?"),
+          partial: [{ points: 1, text: L3("Hızı m/s'ye çevirir: {V} km/h = {=V/3.6:2} m/s.", "Converts the speed to m/s: {V} km/h = {=V/3.6:2} m/s.", "Rechnet die Geschwindigkeit in m/s um: {V} km/h = {=V/3.6:2} m/s.") }, { points: 1, text: L3("Tepki süresince hızın sabit kaldığını kullanır.", "Uses that the speed stays constant during the reaction time.", "Nutzt, dass die Geschwindigkeit während der Reaktionszeit konstant bleibt.") }],
+          solution: L3("x = v·t = {=V/3.6:2}·{=" + T + ":2} = {=" + XR + ":1} m", "x = v·t = {=V/3.6:2}·{=" + T + ":2} = {=" + XR + ":1} m", "x = v·t = {=V/3.6:2}·{=" + T + ":2} = {=" + XR + ":1} m") },
+        { kind: "text",
+          text: L3("Tutulan cismin üzerine, doğrudan tepki süresini gösteren işaretler çizilmek isteniyor. 0,1 s, 0,2 s ve 0,3 s işaretlerinin parmak hizasından uzaklıklarını hesaplayınız ve işaretlerin neden eşit aralıklı olmadığını açıklayınız.", "Marks showing the reaction time directly are to be drawn on the object that is caught. Calculate the distances of the 0.1 s, 0.2 s and 0.3 s marks from finger level and explain why the marks are not evenly spaced.", "Auf den gefangenen Körper sollen Marken gezeichnet werden, die direkt die Reaktionszeit anzeigen. Berechne die Abstände der Marken für 0,1 s, 0,2 s und 0,3 s von der Fingerhöhe und erkläre, warum die Marken nicht gleichmäßig verteilt sind."),
+          model: L3("d = ½·g·t² ile: 0,1 s → {=g*0.01/2*100:1} cm, 0,2 s → {=g*0.04/2*100:1} cm, 0,3 s → {=g*0.09/2*100:1} cm. Uzaklık sürenin karesiyle arttığı için işaretler eşit aralıklı olmaz. Cisim düşerken hızlanır; ardışık eşit sürelerde aldığı yollar 1 : 3 : 5 oranında büyür ({=g*0.01/2*100:1}, {=g*0.03/2*100:1}, {=g*0.05/2*100:1} cm). Bu yüzden süre işaretleri aşağı doğru gittikçe seyrekleşir.", "With d = ½·g·t²: 0.1 s → {=g*0.01/2*100:1} cm, 0.2 s → {=g*0.04/2*100:1} cm, 0.3 s → {=g*0.09/2*100:1} cm. The distance grows with the square of the time, so the marks are not evenly spaced. The object speeds up as it falls; the distances covered in equal successive time intervals grow in the ratio 1 : 3 : 5 ({=g*0.01/2*100:1}, {=g*0.03/2*100:1}, {=g*0.05/2*100:1} cm). So the time marks get further apart further down.", "Mit d = ½·g·t²: 0,1 s → {=g*0.01/2*100:1} cm, 0,2 s → {=g*0.04/2*100:1} cm, 0,3 s → {=g*0.09/2*100:1} cm. Der Abstand wächst mit dem Quadrat der Zeit, daher sind die Marken nicht gleichmäßig verteilt. Der Körper wird beim Fallen schneller; die Wege in gleichen aufeinanderfolgenden Zeitabschnitten wachsen im Verhältnis 1 : 3 : 5 ({=g*0.01/2*100:1}, {=g*0.03/2*100:1}, {=g*0.05/2*100:1} cm). Darum liegen die Zeitmarken nach unten immer weiter auseinander."),
+          rubric: [
+            { points: 1, text: L3("Üç işaretin uzaklığını d = ½·g·t² ile doğru hesaplar.", "Calculates the three distances correctly with d = ½·g·t².", "Berechnet die drei Abstände richtig mit d = ½·g·t².") },
+            { points: 1, text: L3("Uzaklığın sürenin karesiyle orantılı olduğunu belirtir.", "States that the distance is proportional to the square of the time.", "Nennt, dass der Abstand proportional zum Quadrat der Zeit ist.") },
+            { points: 1, text: L3("Cismin hızlandığını, eşit sürelerde aldığı yolun arttığını açıklar.", "Explains that the object speeds up, so it covers more distance in equal times.", "Erklärt, dass der Körper schneller wird und in gleichen Zeiten mehr Weg zurücklegt.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 cetvel deneyi
+          vars: { g: 10, d: { values: [15, 18, 20] }, V: { values: [50, 72] } },
+          figure: (v, f) => cetvelFig(f, { d: v.d, dLab: "d = " + f.n(v.d) + " cm" }),
+          text: X((w) => w("Bir öğrenci, arkadaşının iki parmağı arasında sıfır çizgisinden tuttuğu cetveli haber vermeden bırakıyor. Arkadaşı cetveli gördüğü anda parmaklarını kapatıyor; cetvel yakalanana kadar {d} cm düşüyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "A student holds a ruler at its zero line between a friend's open fingers and lets go without warning. The friend closes the fingers as soon as the ruler is seen to move; the ruler falls {d} cm before it is caught. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Ein Schüler hält ein Lineal an der Nullmarke zwischen den geöffneten Fingern eines Freundes und lässt es ohne Vorwarnung los. Der Freund schließt die Finger, sobald er die Bewegung sieht; das Lineal fällt {d} cm, bis es gefangen wird. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k2 banknot ile tepki
+          vars: { g: 10, d: { values: [10, 12, 14] }, V: { values: [36, 54] } },
+          figure: (v, f) => cetvelFig(f, { tip: "para", d: v.d, k: 2.6, dLab: "d = " + f.n(v.d) + " cm" }),
+          text: X((w) => w("Bir öğrenci, bir banknotu kısa kenarının ortası arkadaşının açık parmaklarının hizasında olacak biçimde tutup habersiz bırakıyor. Arkadaşı parmaklarını kapattığında banknot {d} cm düşmüş oluyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "A student holds a banknote so that the middle of its short edge is level with a friend's open fingers and lets it go without warning. When the friend closes the fingers, the banknote has fallen {d} cm. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Ein Schüler hält einen Geldschein so, dass die Mitte seiner kurzen Kante auf Höhe der geöffneten Finger eines Freundes liegt, und lässt ihn ohne Vorwarnung los. Als der Freund die Finger schließt, ist der Schein {d} cm gefallen. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k3 eller arasından düşen top
+          vars: { g: 10, d: { values: [20, 24, 28] }, V: { values: [72, 90] } },
+          figure: (v, f) => cetvelFig(f, { tip: "top", d: v.d, k: 1.4, dLab: "d = " + f.n(v.d) + " cm", ust2: FC(f, "eller kapandığında", "when the hands close", "beim Zugreifen") }),
+          text: X((w) => w("Bir antrenör, bir oyuncunun iki avucu arasındaki hizadan küçük bir topu habersiz bırakıyor. Oyuncu avuçlarını kapattığında top {d} cm düşmüş oluyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "A coach lets go of a small ball without warning from the level between a player's open palms. When the player closes the palms, the ball has fallen {d} cm. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Ein Trainer lässt einen kleinen Ball ohne Vorwarnung auf Höhe der geöffneten Hände eines Spielers los. Als der Spieler die Hände schließt, ist der Ball {d} cm gefallen. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k4 kaleci adayının hızlı tepkisi
+          vars: { g: 10, d: { values: [8, 10, 12] }, V: { values: [54, 72] } },
+          figure: (v, f) => cetvelFig(f, { d: v.d, k: 4, dLab: "d = " + f.n(v.d) + " cm", not: FC(f, "kaleci testi", "goalkeeper test", "Torwarttest") }),
+          text: X((w) => w("Bir kulüp, kaleci adaylarının tepki hızını cetvel düşürme testiyle ölçüyor. Bir aday, bırakılan cetveli yalnızca {d} cm düştükten sonra yakalıyor. Hava direncini önemsemeyip g = {g} m/s² alarak bu aday için aşağıdaki soruları cevaplayınız.", "A club measures the reaction speed of goalkeeper candidates with a ruler-drop test. One candidate catches the released ruler after it has fallen only {d} cm. Ignore air resistance, take g = {g} m/s² and answer the following questions for this candidate.", "Ein Verein misst die Reaktionsschnelligkeit von Torwartbewerbern mit einem Linealfalltest. Ein Bewerber fängt das losgelassene Lineal, nachdem es nur {d} cm gefallen ist. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen für diesen Bewerber.")),
+        },
+        { // k5 uzun bir vardiyadan sonra ölçülen yavaş tepki
+          vars: { g: 10, d: { values: [25, 28, 30] }, V: { values: [50, 90] } },
+          figure: (v, f) => cetvelFig(f, { d: v.d, k: 1.2, dLab: "d = " + f.n(v.d) + " cm", not: FC(f, "vardiya sonu", "after the shift", "nach der Schicht") }),
+          text: X((w) => w("Uzun bir gece vardiyasından çıkan bir çalışan, cetvel düşürme testinde cetveli ancak {d} cm düştükten sonra yakalayabiliyor. Hava direncini önemsemeyip g = {g} m/s² alarak bu çalışan için aşağıdaki soruları cevaplayınız.", "After a long night shift, a worker can catch the ruler in a ruler-drop test only after it has fallen {d} cm. Ignore air resistance, take g = {g} m/s² and answer the following questions for this worker.", "Nach einer langen Nachtschicht kann ein Beschäftigter das Lineal beim Linealfalltest erst fangen, nachdem es {d} cm gefallen ist. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen für diese Person.")),
+        },
+      ],
+    });
+  }
+  {
+    const TA = "(sqrt(v0 ^ 2 + 2 * g * H) - v0) / g", VA = "sqrt(v0 ^ 2 + 2 * g * H)", HB = "H - g * ((sqrt(v0 ^ 2 + 2 * g * H) - v0) / g) ^ 2 / 2";
+    const ikiFig = (f, v, o) => dikeySahne(f, { yapi: o.yapi, hpx: o.hpx, ob: [{ x: o.x, dy: o.dy, et: "A", ok: "asagi", okEt: "v₀ = " + f.n(v.v0) + " m/s" }, { x: o.x + 44, dy: o.dy, et: "B" }], h: "H = " + f.n(v.H) + " m", xd: 262, not: o.not });
+    QB.add({
+      id: "yazili-hareket-k1011-asagi-atis-iki-cisim", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+      aile: "k1011-asagi-atis", type: "yazili", skills: ["hesap", "gerekce"], outcome: "FİZ.11.1.1",
+      parts: [
+        { kind: "number", points: 3, unit: "s", answer: TA, decimals: 2,
+          text: L3("A cismi kaç saniyede yere (yüzeye) çarpar?", "In how many seconds does object A hit the surface below?", "Nach wie vielen Sekunden trifft Körper A auf die Fläche darunter?"),
+          partial: [{ points: 1, text: L3("H = v₀·t + ½·g·t² denklemini yazar.", "Writes the equation H = v₀·t + ½·g·t².", "Stellt die Gleichung H = v₀·t + ½·g·t² auf.") }, { points: 1, text: L3("Önce çarpma hızını bulup t = (v − v₀)/g ile çözer ya da ikinci derece denklemi çözer.", "Finds the impact speed first and uses t = (v − v₀)/g, or solves the quadratic equation.", "Bestimmt zuerst die Aufprallgeschwindigkeit und nutzt t = (v − v₀)/g oder löst die quadratische Gleichung.") }],
+          solution: L3("v = √({v0}² + 2·{g}·{H}) = {=" + VA + ":2} m/s; t = (v − v₀)/g = ({=" + VA + ":2} − {v0})/{g} = {=" + TA + ":2} s", "v = √({v0}² + 2·{g}·{H}) = {=" + VA + ":2} m/s; t = (v − v₀)/g = ({=" + VA + ":2} − {v0})/{g} = {=" + TA + ":2} s", "v = √({v0}² + 2·{g}·{H}) = {=" + VA + ":2} m/s; t = (v − v₀)/g = ({=" + VA + ":2} − {v0})/{g} = {=" + TA + ":2} s") },
+        { kind: "number", points: 2, unit: "m/s", answer: VA, decimals: 2,
+          text: L3("A cismi yüzeye kaç m/s hızla çarpar?", "At what speed, in m/s, does object A hit the surface?", "Mit welcher Geschwindigkeit in m/s trifft Körper A auf?"),
+          solution: L3("v² = v₀² + 2·g·H → v = √({v0}² + 2·{g}·{H}) = {=" + VA + ":2} m/s", "v² = v₀² + 2·g·H → v = √({v0}² + 2·{g}·{H}) = {=" + VA + ":2} m/s", "v² = v₀² + 2·g·H → v = √({v0}² + 2·{g}·{H}) = {=" + VA + ":2} m/s") },
+        { kind: "number", points: 3, unit: "m", answer: HB, decimals: 2,
+          text: L3("A yüzeye çarptığı anda, aynı anda serbest bırakılan B cismi yüzeyden kaç metre yüksektedir?", "At the moment A hits the surface, how many metres above the surface is object B, which was released at the same time?", "Wie viele Meter über der Fläche befindet sich der gleichzeitig losgelassene Körper B in dem Moment, in dem A aufschlägt?"),
+          partial: [{ points: 1, text: L3("B'nin bu sürede düştüğü yolu ½·g·t² ile bulur.", "Finds the distance B has fallen in this time as ½·g·t².", "Bestimmt den Fallweg von B in dieser Zeit mit ½·g·t².") }],
+          solution: L3("B'nin düştüğü yol: ½·{g}·{=" + TA + ":2}² = {=H-(" + HB + "):2} m; yükseklik = {H} − {=H-(" + HB + "):2} = {=" + HB + ":2} m", "Distance fallen by B: ½·{g}·{=" + TA + ":2}² = {=H-(" + HB + "):2} m; height = {H} − {=H-(" + HB + "):2} = {=" + HB + ":2} m", "Fallweg von B: ½·{g}·{=" + TA + ":2}² = {=H-(" + HB + "):2} m; Höhe = {H} − {=H-(" + HB + "):2} = {=" + HB + ":2} m") },
+        { kind: "text",
+          text: L3("Hareket boyunca A ile B arasındaki uzaklığın zamanla nasıl değiştiğini açıklayınız. A'nın B'ye göre hızını ve ivmesini belirtiniz ve 3. maddedeki sonucunuzla karşılaştırınız.", "Explain how the distance between A and B changes with time during the motion. State the velocity and acceleration of A relative to B and compare with your result in part 3.", "Erkläre, wie sich der Abstand zwischen A und B während der Bewegung mit der Zeit ändert. Gib Geschwindigkeit und Beschleunigung von A relativ zu B an und vergleiche mit deinem Ergebnis aus Teil 3."),
+          model: L3("İki cismin ivmesi de aşağı yönde g = {g} m/s²'dir; bu yüzden A'nın B'ye göre ivmesi sıfırdır. A'nın B'ye göre hızı her an v₀ = {v0} m/s'dir ve değişmez. Aradaki uzaklık d = v₀·t ile zamanla doğrusal artar. A çarptığında d = {v0}·{=" + TA + ":2} = {=v0*(" + TA + "):2} m olur; bu, 3. maddedeki B yüksekliği ({=" + HB + ":2} m) ile aynıdır.", "Both objects accelerate downwards at g = {g} m/s², so the acceleration of A relative to B is zero. The velocity of A relative to B is always v₀ = {v0} m/s and does not change. The distance between them grows linearly with time: d = v₀·t. When A lands, d = {v0}·{=" + TA + ":2} = {=v0*(" + TA + "):2} m, the same as the height of B found in part 3 ({=" + HB + ":2} m).", "Beide Körper werden mit g = {g} m/s² nach unten beschleunigt, daher ist die Beschleunigung von A relativ zu B null. Die Geschwindigkeit von A relativ zu B ist stets v₀ = {v0} m/s und ändert sich nicht. Der Abstand wächst linear mit der Zeit: d = v₀·t. Beim Aufschlag von A ist d = {v0}·{=" + TA + ":2} = {=v0*(" + TA + "):2} m, also gleich der Höhe von B aus Teil 3 ({=" + HB + ":2} m)."),
+          rubric: [
+            { points: 1, text: L3("Bağıl ivmenin sıfır, bağıl hızın sabit v₀ olduğunu belirtir.", "States that the relative acceleration is zero and the relative velocity is constant at v₀.", "Nennt, dass die Relativbeschleunigung null und die Relativgeschwindigkeit konstant v₀ ist.") },
+            { points: 1, text: L3("Uzaklığın d = v₀·t ile doğrusal arttığını açıklar.", "Explains that the distance grows linearly as d = v₀·t.", "Erklärt, dass der Abstand linear als d = v₀·t wächst.") },
+            { points: 1, text: L3("v₀·t değerini hesaplayıp 3. maddeyle tutarlı olduğunu gösterir.", "Calculates v₀·t and shows it agrees with part 3.", "Berechnet v₀·t und zeigt die Übereinstimmung mit Teil 3.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 bina çatısından
+          vars: { g: 10, v0: { values: [2, 4, 5] }, H: { values: [20, 30, 45] } },
+          figure: (v, f) => ikiFig(f, v, { yapi: "bina", hpx: 130, x: 124 }),
+          text: X((w) => w("Yüksekliği {H} m olan bir binanın çatısında iki öğrenci var. Biri A topunu {v0} m/s hızla düşey aşağı atarken, diğeri aynı anda B topunu durgun hâlden bırakıyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "Two students stand on the roof of a building {H} m high. One throws ball A vertically downwards at {v0} m/s while, at the same moment, the other releases ball B from rest. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Zwei Schüler stehen auf dem Dach eines {H} m hohen Gebäudes. Einer wirft Ball A mit {v0} m/s senkrecht nach unten, während der andere im selben Moment Ball B aus der Ruhe loslässt. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k2 su kulesinden
+          vars: { g: 10, v0: { values: [3, 6] }, H: { values: [25, 40] } },
+          figure: (v, f) => ikiFig(f, v, { yapi: "kule", hpx: 140, x: 124 }),
+          text: X((w) => w("Bakım için {H} m yükseklikteki bir su kulesine çıkan iki görevliden biri, A anahtarını aşağıdaki arkadaşına {v0} m/s hızla düşey aşağı atıyor. Tam o anda diğerinin elinden B eldiveni kayıp durgun hâlden düşüyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "Two workers have climbed a water tower {H} m high for maintenance. One throws wrench A vertically downwards at {v0} m/s to a colleague below. At exactly that moment, glove B slips from the other worker's hand and falls from rest. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Zwei Arbeiter sind zur Wartung auf einen {H} m hohen Wasserturm gestiegen. Einer wirft Schlüssel A mit {v0} m/s senkrecht nach unten zu einem Kollegen. Genau in diesem Moment rutscht dem anderen Handschuh B aus der Hand und fällt aus der Ruhe. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k3 kayalıktan denize
+          vars: { g: 10, v0: { values: [5, 8] }, H: { values: [30, 45] } },
+          figure: (v, f) => ikiFig(f, v, { yapi: "kaya", hpx: 130, x: 122 }),
+          text: X((w) => w("Deniz yüzeyinden {H} m yükseklikteki bir kayalığın kenarında, bir çocuk A çakıl taşını {v0} m/s hızla düşey aşağı fırlatıyor; aynı anda kardeşi B çakılını elinden bırakıyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "At the edge of a cliff {H} m above the sea, a child throws pebble A vertically downwards at {v0} m/s; at the same moment a sibling lets go of pebble B. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Am Rand einer Klippe {H} m über dem Meer wirft ein Kind Kiesel A mit {v0} m/s senkrecht nach unten; im selben Moment lässt sein Geschwisterkind Kiesel B los. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k4 havada duran helikopterden
+          vars: { g: 10, v0: { values: [4, 10] }, H: { values: [60, 80] } },
+          figure: (v, f) => ikiFig(f, v, { yapi: "heli", hpx: 150, x: 96, dy: 10 }),
+          text: X((w) => w("Yerden {H} m yükseklikte havada asılı duran bir kurtarma helikopterinden, A yardım paketi {v0} m/s hızla düşey aşağı itilirken B paketi aynı anda durgun hâlden bırakılıyor. Paketlerin hava direnci önemsenmiyor; g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "From a rescue helicopter hovering {H} m above the ground, aid package A is pushed vertically downwards at {v0} m/s while package B is released from rest at the same moment. Air resistance on the packages is ignored; take g = {g} m/s² and answer the following questions.", "Aus einem Rettungshubschrauber, der {H} m über dem Boden schwebt, wird Hilfspaket A mit {v0} m/s senkrecht nach unten gestoßen, während Paket B im selben Moment aus der Ruhe losgelassen wird. Der Luftwiderstand der Pakete wird vernachlässigt; nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k5 Ay'da kaya sırtından
+          vars: { g: 1.6, v0: { values: [1, 2] }, H: { values: [10, 20] } },
+          figure: (v, f) => ikiFig(f, v, { yapi: "kaya", hpx: 130, x: 122, not: FC(f, "Ay: g = 1,6 m/s²", "Moon: g = 1.6 m/s²", "Mond: g = 1,6 m/s²") }),
+          text: X((w) => w("Ay'da {H} m yüksekliğindeki bir kaya sırtının kenarında duran iki astronottan biri A taşını {v0} m/s hızla düşey aşağı atıyor, diğeri aynı anda B taşını durgun hâlden bırakıyor. Ay'da hava yoktur ve g = {g} m/s²'dir. Aşağıdaki soruları cevaplayınız.", "Two astronauts stand at the edge of a rock ridge {H} m high on the Moon. One throws stone A vertically downwards at {v0} m/s, the other releases stone B from rest at the same moment. There is no air on the Moon and g = {g} m/s². Answer the following questions.", "Zwei Astronauten stehen auf dem Mond am Rand eines {H} m hohen Felsgrats. Einer wirft Stein A mit {v0} m/s senkrecht nach unten, der andere lässt im selben Moment Stein B aus der Ruhe los. Auf dem Mond gibt es keine Luft, und g = {g} m/s². Beantworte die folgenden Fragen.")),
+        },
+      ],
+    });
+  }
+  {
+    const TOP = "sqrt(2 * H / g)", DT = "sqrt(2 * H / g) / (N - 1)", D12 = "H - g * (sqrt(2 * H / g) * (N - 2) / (N - 1)) ^ 2 / 2", DS = "g * (sqrt(2 * H / g) / (N - 1)) ^ 2 / 2";
+    const dFig = (f, v, kaynak, not) => {
+      const dt = Math.sqrt(2 * v.H / v.g) / (v.N - 1), y = [], et = [];
+      for (let i = 0; i < v.N; i++) { y.push(v.g * (i * dt) ** 2 / 2); et.push(String(v.N - i)); }
+      return damlaFig(f, { kaynak, y, et, zemin: v.H, olc: [{ a: 0, b: "z", et: "H = " + f.n(v.H) + " m", kol: 1 }], not });
+    };
+    QB.add({
+      id: "yazili-hareket-k1011-damla-dizisi", subject: "fizik", topic: "hareket", grade: 11, level: 3,
+      aile: "k1011-damla", type: "yazili", skills: ["hesap", "gerekce"], outcome: "FİZ.11.1.1",
+      parts: [
+        { kind: "number", points: 2, unit: "s", answer: DT, decimals: 3,
+          text: L3("Ardışık iki damlanın kopması arasında kaç saniye geçer?", "How many seconds pass between two successive drops breaking off?", "Wie viele Sekunden vergehen zwischen dem Ablösen zweier aufeinanderfolgender Tropfen?"),
+          partial: [{ points: 1, text: L3("1. damlanın düşme süresini √(2H/g) ile bulur.", "Finds the fall time of drop 1 as √(2H/g).", "Bestimmt die Fallzeit von Tropfen 1 als √(2H/g).") }],
+          solution: L3("1. damla {=" + TOP + ":2} s'de düşmüştür; bu sürede {=N-1} aralık geçtiğinden Δt = {=" + TOP + ":2}/{=N-1} = {=" + DT + ":3} s", "Drop 1 has fallen for {=" + TOP + ":2} s; {=N-1} intervals have passed, so Δt = {=" + TOP + ":2}/{=N-1} = {=" + DT + ":3} s", "Tropfen 1 ist {=" + TOP + ":2} s gefallen; in dieser Zeit liegen {=N-1} Abstände, also Δt = {=" + TOP + ":2}/{=N-1} = {=" + DT + ":3} s") },
+        { kind: "number", points: 3, unit: "m", answer: D12, decimals: 2,
+          text: L3("O anda 1. ve 2. damlalar arasındaki uzaklık kaç metredir?", "At that moment, what is the distance between drops 1 and 2, in metres?", "Wie groß ist in diesem Moment der Abstand zwischen Tropfen 1 und 2 in Metern?"),
+          partial: [{ points: 1, text: L3("2. damlanın düşme süresini ({N} − 2)·Δt olarak alır.", "Takes the fall time of drop 2 as ({N} − 2)·Δt.", "Nimmt die Fallzeit von Tropfen 2 als ({N} − 2)·Δt.") }],
+          solution: L3("2. damla {=(N-2)*(" + DT + "):2} s'dir düşmektedir: ½·{g}·{=(N-2)*(" + DT + "):2}² = {=H-(" + D12 + "):2} m yol almış; uzaklık {H} − {=H-(" + D12 + "):2} = {=" + D12 + ":2} m", "Drop 2 has been falling for {=(N-2)*(" + DT + "):2} s: it has covered ½·{g}·{=(N-2)*(" + DT + "):2}² = {=H-(" + D12 + "):2} m; distance {H} − {=H-(" + D12 + "):2} = {=" + D12 + ":2} m", "Tropfen 2 fällt seit {=(N-2)*(" + DT + "):2} s: er hat ½·{g}·{=(N-2)*(" + DT + "):2}² = {=H-(" + D12 + "):2} m zurückgelegt; Abstand {H} − {=H-(" + D12 + "):2} = {=" + D12 + ":2} m") },
+        { kind: "number", points: 2, unit: "m", answer: DS, decimals: 3,
+          text: L3("O anda en üstteki iki damla arasındaki uzaklık kaç metredir?", "At that moment, what is the distance between the two highest drops, in metres?", "Wie groß ist in diesem Moment der Abstand zwischen den beiden obersten Tropfen in Metern?"),
+          solution: L3("Kopan damla henüz yol almamıştır; bir öncekinin yolu ½·{g}·{=" + DT + ":3}² = {=" + DS + ":3} m", "The drop just breaking off has not moved yet; the previous one has fallen ½·{g}·{=" + DT + ":3}² = {=" + DS + ":3} m", "Der sich gerade lösende Tropfen hat sich noch nicht bewegt; der vorige ist ½·{g}·{=" + DT + ":3}² = {=" + DS + ":3} m gefallen") },
+        { kind: "text",
+          text: L3("O anda havadaki damlalar arasındaki uzaklıkların, yukarıdan aşağı doğru oranını yazınız. Ardışık iki damlanın birbirine göre hızını kullanarak aralıkların neden aşağı doğru açıldığını açıklayınız.", "Write the ratio of the distances between the drops at that moment, from top to bottom. Using the velocity of two successive drops relative to each other, explain why the gaps get larger further down.", "Gib das Verhältnis der Abstände zwischen den Tropfen in diesem Moment von oben nach unten an. Erkläre mithilfe der Relativgeschwindigkeit zweier aufeinanderfolgender Tropfen, warum die Abstände nach unten größer werden."),
+          model: L3("Aralıklar yukarıdan aşağı {if:N == 4|1 : 3 : 5|1 : 3 : 5 : 7} oranındadır (en üstteki {=" + DS + ":3} m). Ardışık iki damladan alttaki Δt kadar önce koptuğu için ondan her an g·Δt = {=g*(" + DT + "):2} m/s daha hızlıdır; bu bağıl hız sabittir. Bu yüzden iki damla arası uzaklık zamanla düzgün artar. Alttaki çiftler daha uzun süredir ayrıldığından aralıkları daha büyüktür.", "From top to bottom the gaps are in the ratio {if:N == 4|1 : 3 : 5|1 : 3 : 5 : 7} (the top one is {=" + DS + ":3} m). Of two successive drops, the lower one broke off Δt earlier, so it is always faster by g·Δt = {=g*(" + DT + "):2} m/s; this relative velocity is constant. So the distance between them grows steadily with time. Lower pairs have been separating for longer, so their gaps are larger.", "Von oben nach unten stehen die Abstände im Verhältnis {if:N == 4|1 : 3 : 5|1 : 3 : 5 : 7} (der oberste beträgt {=" + DS + ":3} m). Von zwei aufeinanderfolgenden Tropfen hat sich der untere Δt früher gelöst und ist daher stets um g·Δt = {=g*(" + DT + "):2} m/s schneller; diese Relativgeschwindigkeit ist konstant. Deshalb wächst ihr Abstand gleichmäßig mit der Zeit. Untere Paare entfernen sich schon länger voneinander, daher sind ihre Abstände größer."),
+          rubric: [
+            { points: 1, text: L3("Aralıkların ardışık tek sayılar oranında olduğunu yazar.", "Writes that the gaps are in the ratio of successive odd numbers.", "Gibt an, dass die Abstände im Verhältnis aufeinanderfolgender ungerader Zahlen stehen.") },
+            { points: 1, text: L3("Ardışık damlaların bağıl hızının g·Δt ve sabit olduğunu belirtir.", "States that the relative velocity of successive drops is g·Δt and constant.", "Nennt, dass die Relativgeschwindigkeit aufeinanderfolgender Tropfen g·Δt und konstant ist.") },
+            { points: 1, text: L3("Alttaki çiftlerin daha uzun süredir ayrıldığını, bu yüzden aralıklarının büyük olduğunu açıklar.", "Explains that lower pairs have been separating for longer, so their gaps are larger.", "Erklärt, dass sich untere Paare schon länger trennen und ihre Abstände deshalb größer sind.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 lavaboya damlayan musluk
+          vars: { g: 10, H: { values: [0.45, 0.8] }, N: { values: [4, 5] } },
+          figure: (v, f) => dFig(f, v, "musluk"),
+          text: X((w) => w("İyi kapanmamış bir musluktan su damlaları eşit zaman aralıklarıyla kopuyor ve {H} m aşağıdaki lavabo tabanına düşüyor. 1. damla tabana değdiği anda {N}. damla musluktan yeni kopmaktadır ve aradaki damlalar havadadır. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "From a dripping tap, drops break off at equal time intervals and fall {H} m to the bottom of the basin. At the moment drop 1 touches the basin, drop {N} is just breaking off the tap and the drops in between are in the air. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Aus einem tropfenden Wasserhahn lösen sich Tropfen in gleichen Zeitabständen und fallen {H} m bis auf den Beckenboden. In dem Moment, in dem Tropfen 1 den Boden berührt, löst sich Tropfen {N} gerade vom Hahn, die übrigen sind in der Luft. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k2 mağara tavanından damlayan su
+          vars: { g: 10, H: { values: [3.2, 5] }, N: { values: [4, 5] } },
+          figure: (v, f) => dFig(f, v, "tavan"),
+          text: X((w) => w("Bir mağarada, tavandaki bir sarkıtın ucundan su damlaları eşit aralıklarla kopup {H} m aşağıdaki zemine düşüyor. Bir damla zemine değdiği anda, ondan sonraki {=N-2} damla havada ve {N}. damla tam kopmaktadır. Bu en alttaki damlayı 1. damla sayarak, hava direncini önemsemeden ve g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "In a cave, water drops break off the tip of a stalactite at equal intervals and fall {H} m to the floor. At the moment a drop touches the floor, the next {=N-2} drops are in the air and drop {N} is just breaking off. Calling the lowest drop drop 1, ignoring air resistance and taking g = {g} m/s², answer the following questions.", "In einer Höhle lösen sich Wassertropfen in gleichen Abständen von der Spitze eines Tropfsteins und fallen {H} m bis auf den Boden. Wenn ein Tropfen den Boden berührt, sind die nächsten {=N-2} Tropfen in der Luft und Tropfen {N} löst sich gerade. Nenne den untersten Tropfen Tropfen 1, vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k3 çatı oluğundan damlayan yağmur suyu
+          vars: { g: 10, H: { values: [5, 7.2] }, N: { values: [4, 5] } },
+          figure: (v, f) => dFig(f, v, "oluk"),
+          text: X((w) => w("Yağmur dindikten sonra bir çatı oluğunun deliğinden eşit aralıklarla su damlıyor; damlalar {H} m aşağıdaki kaldırıma düşüyor. 1. damla kaldırıma değdiğinde {N}. damla oluktan yeni ayrılıyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "After the rain has stopped, water drips at equal intervals from a hole in a roof gutter; the drops fall {H} m onto the pavement. When drop 1 touches the pavement, drop {N} is just leaving the gutter. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Nach dem Regen tropft Wasser in gleichen Abständen aus einem Loch in der Dachrinne; die Tropfen fallen {H} m auf den Gehweg. Als Tropfen 1 den Gehweg berührt, löst sich Tropfen {N} gerade von der Rinne. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k4 kapatılmış duştan damlayan su
+          vars: { g: 10, H: { values: [1.8, 2.45] }, N: { values: [4, 5] } },
+          figure: (v, f) => dFig(f, v, "dus"),
+          text: X((w) => w("Kapatıldıktan sonra bir duş başlığından eşit aralıklarla damlalar düşüyor; başlık, duş teknesinin {H} m yukarısında. 1. damla tekneye değdiği anda {N}. damla başlıktan yeni kopuyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "After it has been turned off, a shower head drips at equal intervals; the head is {H} m above the shower tray. At the moment drop 1 touches the tray, drop {N} is just breaking off the head. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Nach dem Abdrehen tropft ein Duschkopf in gleichen Abständen; der Kopf befindet sich {H} m über der Duschwanne. In dem Moment, in dem Tropfen 1 die Wanne berührt, löst sich Tropfen {N} gerade vom Kopf. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+        { // k5 laboratuvarda damlatıcı büret
+          vars: { g: 10, H: { values: [0.8, 1.25] }, N: { values: [4, 5] } },
+          figure: (v, f) => dFig(f, v, "buret"),
+          text: X((w) => w("Bir laboratuvarda, musluğu az açılmış bir büretten eşit aralıklarla damlalar kopup {H} m aşağıdaki kabın dibine düşüyor. 1. damla kabın dibine değdiği anda {N}. damla büretin ucundan yeni kopuyor. Hava direncini önemsemeyip g = {g} m/s² alarak aşağıdaki soruları cevaplayınız.", "In a laboratory, drops break off at equal intervals from a burette with its tap slightly open and fall {H} m to the bottom of a container. At the moment drop 1 touches the bottom, drop {N} is just breaking off the tip of the burette. Ignore air resistance, take g = {g} m/s² and answer the following questions.", "Im Labor lösen sich aus einer leicht geöffneten Bürette Tropfen in gleichen Abständen und fallen {H} m bis auf den Boden eines Gefäßes. Wenn Tropfen 1 den Boden berührt, löst sich Tropfen {N} gerade von der Bürettenspitze. Vernachlässige den Luftwiderstand, nimm g = {g} m/s² und beantworte die folgenden Fragen.")),
+        },
+      ],
+    });
+  }
+  {
+    const V1 = "D * 10 / tau1", V2 = "D * 10 / tau2", G = "((D * 10 / tau2) ^ 2 - (D * 10 / tau1) ^ 2) / (2 * (d2 - d1) / 100)";
+    const kFig = (f, v, o) => { const s = gFig(f, { ust: o.ust, kapi: [{ y: v.d1 / (v.d2 * 1.05), et: "1" }, { y: v.d2 / (v.d2 * 1.05), et: "2" }], ekran: f.n(v.tau1) + " | " + f.n(v.tau2) + " ms", not: "d₁ = " + f.n(v.d1) + " cm, d₂ = " + f.n(v.d2) + " cm" }); if (o.boru) s.add(f.rect(139, 8, 22, 184, "thin", 6)); return s; };
+    const tau = (d) => "round(100000 * D / 100 / sqrt(2 * gg * " + d + " / 100)) / 100";
+    QB.add({
+      id: "yazili-hareket-k1011-isik-kapisi-g", subject: "fizik", topic: "hareket", grade: 11, level: 3,
+      aile: "k1011-g-olcum", type: "yazili", skills: ["hesap", "deney", "gerekce"], outcome: "FİZ.11.1.2",
+      parts: [
+        { kind: "number", points: 2, unit: "m/s", answer: V1, decimals: 2,
+          text: L3("Cismin 1 numaralı kapıdan geçerkenki hızı kaç m/s'dir?", "What is the speed of the object as it passes gate 1, in m/s?", "Wie groß ist die Geschwindigkeit des Körpers an Schranke 1 in m/s?"),
+          partial: [{ points: 1, text: L3("Işığı kesen uzunluğu ve süreyi SI birimine çevirir.", "Converts the blocking length and time to SI units.", "Rechnet Länge und Unterbrechungszeit in SI-Einheiten um.") }],
+          solution: L3("v₁ = {=D/100:3} m / {=tau1/1000:5} s = {=" + V1 + ":2} m/s", "v₁ = {=D/100:3} m / {=tau1/1000:5} s = {=" + V1 + ":2} m/s", "v₁ = {=D/100:3} m / {=tau1/1000:5} s = {=" + V1 + ":2} m/s") },
+        { kind: "number", points: 3, unit: "m/s²", answer: G, decimals: 2,
+          text: L3("İki kapıdaki hızlardan yararlanarak bu ölçümle bulunan çekim ivmesini hesaplayınız.", "Using the speeds at the two gates, calculate the gravitational acceleration given by this measurement.", "Berechne aus den Geschwindigkeiten an beiden Schranken die Fallbeschleunigung, die sich aus dieser Messung ergibt."),
+          partial: [{ points: 1, text: L3("v₂ hızını aynı yolla bulur.", "Finds v₂ in the same way.", "Bestimmt v₂ auf dieselbe Weise.") }, { points: 1, text: L3("v₂² = v₁² + 2·g·(d₂ − d₁) bağıntısını yazar.", "Writes v₂² = v₁² + 2·g·(d₂ − d₁).", "Schreibt v₂² = v₁² + 2·g·(d₂ − d₁).") }],
+          solution: L3("v₂ = {=D/100:3}/{=tau2/1000:5} = {=" + V2 + ":2} m/s; g = (v₂² − v₁²)/(2·{=(d2-d1)/100:2}) = {=" + G + ":2} m/s²", "v₂ = {=D/100:3}/{=tau2/1000:5} = {=" + V2 + ":2} m/s; g = (v₂² − v₁²)/(2·{=(d2-d1)/100:2}) = {=" + G + ":2} m/s²", "v₂ = {=D/100:3}/{=tau2/1000:5} = {=" + V2 + ":2} m/s; g = (v₂² − v₁²)/(2·{=(d2-d1)/100:2}) = {=" + G + ":2} m/s²") },
+        { kind: "select", points: 1, answer: "ans",
+          options: [L3("Gerçek değerden büyük çıkar", "It comes out larger than the true value", "Er fällt größer aus als der wahre Wert"), L3("Gerçek değerden küçük çıkar", "It comes out smaller than the true value", "Er fällt kleiner aus als der wahre Wert"), L3("Değişmez", "It does not change", "Er ändert sich nicht")],
+          text: L3("Cisim kapılardan ortasından değil kenarına yakın geçseydi, ışığı kestiği uzunluk {D} cm'den kısa olurdu. Hesapta yine {D} cm kullanılırsa bulunan g nasıl olurdu?", "If the object passed the gates near its edge rather than through its middle, the length blocking the beam would be shorter than {D} cm. If {D} cm were still used in the calculation, how would the value of g come out?", "Ginge der Körper nicht mit der Mitte, sondern nahe seinem Rand durch die Schranken, wäre die Länge, die den Strahl unterbricht, kürzer als {D} cm. Wie fiele g aus, wenn trotzdem mit {D} cm gerechnet würde?"),
+          solution: L3("Kesme süresi kısalır, ama hesapta uzun olan {D} cm kullanıldığından iki hız da aynı oranda büyük bulunur. g, hızların karesiyle orantılı olduğu için gerçek değerden büyük çıkar.", "The blocking time becomes shorter, but the longer {D} cm is still used, so both speeds come out too large by the same factor. Since g depends on the squares of the speeds, it comes out larger than the true value.", "Die Unterbrechungszeit wird kürzer, gerechnet wird aber mit den längeren {D} cm; beide Geschwindigkeiten fallen um denselben Faktor zu groß aus. Da g von den Quadraten der Geschwindigkeiten abhängt, fällt es größer aus als der wahre Wert.") },
+        { kind: "text",
+          text: L3("Kapıdaki hızı D/τ ile hesaplamak hangi kabule dayanır? Bu kabulün ve deneyin hatasını azaltmak için düzenekte veya ölçümde yapılabilecek iki değişiklik öneriniz.", "Which assumption does calculating the speed at a gate as D/τ rely on? Suggest two changes to the set-up or the measurement that would reduce the error from this assumption and from the experiment.", "Auf welcher Annahme beruht die Berechnung der Geschwindigkeit an einer Schranke als D/τ? Schlage zwei Änderungen am Aufbau oder an der Messung vor, die den Fehler aus dieser Annahme und aus dem Versuch verringern."),
+          model: L3("D/τ, cismin ışığı kestiği süredeki ortalama hızıdır; bu süre boyunca hızın değişmediği kabul edilir. Oysa cisim bu sürede de hızlanır ({=tau1:2} ms içinde hızı yaklaşık {=gg*tau1/1000:3} m/s artar). Hatayı azaltmak için: daha küçük bir cisim ya da ince bir bayrak kullanılabilir (τ kısalır); kapılar birbirinden daha uzağa konabilir (d₂ − d₁ büyür, göreli hata küçülür); ölçüm birçok kez tekrarlanıp ortalama alınabilir; birkaç kapı kullanılıp v²–d grafiğinin eğiminden (2g) sonuç bulunabilir.", "D/τ is the average speed while the object blocks the beam; it assumes the speed does not change during this time. In fact the object keeps speeding up (in {=tau1:2} ms its speed grows by about {=gg*tau1/1000:3} m/s). To reduce the error: use a smaller object or a thin flag (τ becomes shorter); place the gates further apart (d₂ − d₁ becomes larger, so the relative error is smaller); repeat the measurement many times and take the mean; use several gates and get the result from the slope (2g) of a v²–d graph.", "D/τ ist die mittlere Geschwindigkeit während der Unterbrechung; angenommen wird, dass sich die Geschwindigkeit in dieser Zeit nicht ändert. Tatsächlich wird der Körper weiter schneller (in {=tau1:2} ms um etwa {=gg*tau1/1000:3} m/s). Um den Fehler zu verringern: einen kleineren Körper oder eine dünne Fahne verwenden (τ wird kürzer); die Schranken weiter auseinander stellen (d₂ − d₁ wird größer, der relative Fehler kleiner); die Messung oft wiederholen und mitteln; mehrere Schranken verwenden und das Ergebnis aus der Steigung (2g) eines v²-d-Diagramms bestimmen."),
+          rubric: [
+            { points: 1, text: L3("Kesme süresince hızın sabit sayıldığını (ortalama hız) belirtir.", "States that the speed is taken as constant (average speed) during the blocking time.", "Nennt, dass die Geschwindigkeit während der Unterbrechung als konstant (Mittelwert) angenommen wird.") },
+            { points: 1, text: L3("Hatayı azaltan birinci uygun öneriyi gerekçesiyle verir.", "Gives a first suitable suggestion with a reason.", "Gibt einen ersten geeigneten Vorschlag mit Begründung an.") },
+            { points: 1, text: L3("Hatayı azaltan ikinci uygun öneriyi gerekçesiyle verir.", "Gives a second suitable suggestion with a reason.", "Gibt einen zweiten geeigneten Vorschlag mit Begründung an.") },
+          ] },
+      ],
+      scenarios: [
+        { // k1 elektromıknatıstan bırakılan çelik bilye
+          vars: { ans: "1", gg: 9.8, D: 2, d1: { values: [20, 30] }, d2: { values: [80, 100] }, tau1: tau("d1"), tau2: tau("d2") },
+          figure: (v, f) => kFig(f, v, {}),
+          text: X((w) => w("Çapı {D} cm olan bir çelik bilye, elektromıknatıstan durgun hâlden bırakılıyor. Bilye, bırakıldığı noktanın {d1} cm altındaki 1 numaralı ışık kapısının ışığını {tau1} ms, {d2} cm altındaki 2 numaralı kapının ışığını {tau2} ms süreyle kesiyor. Hava direncini önemsemeyerek aşağıdaki soruları cevaplayınız.", "A steel ball {D} cm in diameter is released from rest by an electromagnet. It blocks the beam of light gate 1, {d1} cm below the release point, for {tau1} ms and the beam of gate 2, {d2} cm below the release point, for {tau2} ms. Ignore air resistance and answer the following questions.", "Eine Stahlkugel mit {D} cm Durchmesser wird von einem Elektromagneten aus der Ruhe losgelassen. Sie unterbricht den Strahl der Lichtschranke 1, {d1} cm unter dem Loslasspunkt, für {tau1} ms und den Strahl der Schranke 2, {d2} cm unter dem Loslasspunkt, für {tau2} ms. Vernachlässige den Luftwiderstand und beantworte die folgenden Fragen.")),
+        },
+        { // k2 bayraklı ağırlık
+          vars: { ans: "1", gg: 9.8, D: 1, d1: { values: [10, 15] }, d2: { values: [60, 90] }, tau1: tau("d1"), tau2: tau("d2") },
+          figure: (v, f) => kFig(f, v, { ust: "el" }),
+          text: X((w) => w("Bir öğrenci, üzerine {D} cm genişliğinde ince bir karton bayrak yapıştırılmış metal bir ağırlığı elinden durgun hâlden bırakıyor. Bayrak, bırakma noktasının {d1} cm altındaki 1 numaralı kapının ışığını {tau1} ms, {d2} cm altındaki 2 numaralı kapının ışığını {tau2} ms süreyle kesiyor. Hava direncini önemsemeyerek aşağıdaki soruları cevaplayınız (cisim yerine bayrağı düşününüz).", "A student releases from rest a metal weight with a thin cardboard flag {D} cm wide stuck on it. The flag blocks the beam of gate 1, {d1} cm below the release point, for {tau1} ms and the beam of gate 2, {d2} cm below, for {tau2} ms. Ignore air resistance and answer the following questions (think of the flag as the object).", "Ein Schüler lässt ein Metallgewicht, auf das eine dünne Kartonfahne von {D} cm Breite geklebt ist, aus der Ruhe los. Die Fahne unterbricht den Strahl der Schranke 1, {d1} cm unter dem Loslasspunkt, für {tau1} ms und den der Schranke 2, {d2} cm darunter, für {tau2} ms. Vernachlässige den Luftwiderstand und beantworte die folgenden Fragen (betrachte die Fahne als Körper).")),
+        },
+        { // k3 vakum borusunda cam bilye
+          vars: { ans: "1", gg: 9.8, D: 1.5, d1: { values: [25, 40] }, d2: { values: [100, 120] }, tau1: tau("d1"), tau2: tau("d2") },
+          figure: (v, f) => kFig(f, v, { boru: true }),
+          text: X((w) => w("Havası boşaltılmış düşey bir cam borunun tepesinde tutulan {D} cm çaplı bir cam bilye serbest bırakılıyor. Borunun dışına, bırakma noktasının {d1} cm ve {d2} cm altına iki ışık kapısı yerleştirilmiş. Bilye 1 numaralı kapının ışığını {tau1} ms, 2 numaralı kapınınkini {tau2} ms süreyle kesiyor. Aşağıdaki soruları cevaplayınız.", "A glass bead {D} cm in diameter is released from the top of an evacuated vertical glass tube. Two light gates are placed outside the tube, {d1} cm and {d2} cm below the release point. The bead blocks the beam of gate 1 for {tau1} ms and that of gate 2 for {tau2} ms. Answer the following questions.", "Am oberen Ende eines luftleer gepumpten senkrechten Glasrohrs wird eine Glasperle mit {D} cm Durchmesser losgelassen. Außen am Rohr sitzen {d1} cm und {d2} cm unter dem Loslasspunkt zwei Lichtschranken. Die Perle unterbricht den Strahl von Schranke 1 für {tau1} ms und den von Schranke 2 für {tau2} ms. Beantworte die folgenden Fragen.")),
+        },
+        { // k4 Ay'da astronot deneyi
+          vars: { ans: "1", gg: 1.62, D: 2, d1: { values: [20, 30] }, d2: { values: [80, 120] }, tau1: tau("d1"), tau2: tau("d2") },
+          figure: (v, f) => kFig(f, v, { ust: "sonda" }),
+          text: X((w) => w("Ay'daki bir astronot, iniş aracına bağlı bir kolun ucundan {D} cm çaplı bir bilyeyi durgun hâlden bırakıyor. Bilye, bırakma noktasının {d1} cm altındaki 1 numaralı kapının ışığını {tau1} ms, {d2} cm altındaki 2 numaralı kapınınkini {tau2} ms süreyle kesiyor. Ay'da hava yoktur. Aşağıdaki soruları cevaplayınız.", "On the Moon an astronaut releases a ball {D} cm in diameter from rest from the end of an arm fixed to the lander. The ball blocks the beam of gate 1, {d1} cm below the release point, for {tau1} ms and that of gate 2, {d2} cm below, for {tau2} ms. There is no air on the Moon. Answer the following questions.", "Auf dem Mond lässt ein Astronaut eine Kugel mit {D} cm Durchmesser vom Ende eines am Lander befestigten Arms aus der Ruhe los. Sie unterbricht den Strahl der Schranke 1, {d1} cm unter dem Loslasspunkt, für {tau1} ms und den von Schranke 2, {d2} cm darunter, für {tau2} ms. Auf dem Mond gibt es keine Luft. Beantworte die folgenden Fragen.")),
+        },
+        { // k5 telefonun ışık sensörüyle ev deneyi
+          vars: { ans: "1", gg: 9.8, D: 2.5, d1: { values: [15, 20] }, d2: { values: [60, 75] }, tau1: tau("d1"), tau2: tau("d2") },
+          figure: (v, f) => kFig(f, v, { ust: "telefon" }),
+          text: X((w) => w("Evde deney yapan bir öğrenci, iki ışık sensörünü bir kapı kasasına {d1} cm ve {d2} cm aralıkla, bırakma noktasının altına yerleştiriyor. Çapı {D} cm olan bir çelik kapağı durgun hâlden bırakıyor; kapak 1 numaralı sensörün ışığını {tau1} ms, 2 numaralınınkini {tau2} ms süreyle kesiyor. Hava direncini önemsemeyerek aşağıdaki soruları cevaplayınız.", "Doing an experiment at home, a student fixes two light sensors to a door frame, {d1} cm and {d2} cm below the release point. A steel bottle cap {D} cm in diameter is released from rest; it blocks the beam of sensor 1 for {tau1} ms and that of sensor 2 for {tau2} ms. Ignore air resistance and answer the following questions.", "Bei einem Versuch zu Hause befestigt ein Schüler zwei Lichtsensoren an einem Türrahmen, {d1} cm und {d2} cm unter dem Loslasspunkt. Ein Kronkorken aus Stahl mit {D} cm Durchmesser wird aus der Ruhe losgelassen; er unterbricht den Strahl von Sensor 1 für {tau1} ms und den von Sensor 2 für {tau2} ms. Vernachlässige den Luftwiderstand und beantworte die folgenden Fragen.")),
+        },
+      ],
+    });
+  }
 })();
