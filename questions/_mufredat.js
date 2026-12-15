@@ -1607,4 +1607,11 @@ QB.curriculum({
   "fiz12-tork-kutleli-makara-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
   "fiz12-tork-yuvarlanma-egik-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti
   "fiz12-tork-fren-disk-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  // --- k9p2 (#188) ---
+  "fiz9-kuvvet-dinamometre-denge-kolay": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerde denge
+  "fiz9-kuvvet-dinamometre-denge-orta": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerde denge
+  "fiz9-kuvvet-dinamometre-denge-zor": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerde denge
+  "fiz9-kuvvet-dik-kuvvetler-kolay": 9,  // FİZ.9.2.4 dik kuvvetlerin bileşkesi
+  "fiz9-kuvvet-dik-kuvvetler-orta": 9,  // FİZ.9.2.4 dik kuvvetlerin bileşkesi
+  "fiz9-kuvvet-dik-kuvvetler-zor": 9,  // FİZ.9.2.4 dik kuvvetlerin bileşkesi
 });
