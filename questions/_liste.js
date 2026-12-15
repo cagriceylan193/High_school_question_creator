@@ -61,6 +61,7 @@
     "fizik-vektor-dogrultu.js",
     "fizik-akis-kesit.js",
     "fizik-isi-aktarim.js",
+    "fizik-acik9-k1011.js",
     "fizik-genlesme-tyt.js",
     "fizik-termometre-tyt.js",
     "fizik-manyetizma-tyt.js",
