@@ -441,6 +441,21 @@ QB.curriculum({
   // Temel kuvvetler (questions/fizik-kuvvet-temel.js)
   "fiz9-kuvvet-temel-kuvvetler-yargi": 9,              // FİZ.9.2.5
   "fiz9-kuvvet-temel-kuvvet-siddet-menzil-siralama": 9, // FİZ.9.2.5
+  // --- k9p2 (#188) ---
+  "fiz9-kuvvet-dinamometre-denge-kolay": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerde denge
+  "fiz9-kuvvet-dinamometre-denge-orta": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerde denge
+  "fiz9-kuvvet-dinamometre-denge-zor": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerde denge
+  "fiz9-kuvvet-dik-kuvvetler-kolay": 9,  // FİZ.9.2.4 dik kuvvetlerin bileşkesi
+  "fiz9-kuvvet-dik-kuvvetler-orta": 9,  // FİZ.9.2.4 dik kuvvetlerin bileşkesi
+  "fiz9-kuvvet-dik-kuvvetler-zor": 9,  // FİZ.9.2.4 dik kuvvetlerin bileşkesi
+  "fiz9-kuvvet-kareli-kuvvet-kolay": 9,  // FİZ.9.2.4 vektörlerin toplanması (kareli kâğıt)
+  "fiz9-kuvvet-kareli-kuvvet-orta": 9,  // FİZ.9.2.4 vektörlerin toplanması (kareli kâğıt)
+  "fiz9-kuvvet-kareli-kuvvet-zor": 9,  // FİZ.9.2.4 vektörlerin toplanması (kareli kâğıt)
+  "fiz9-kuvvet-bileske-aralik-orta": 9,  // FİZ.9.2.4 iki kuvvetin bileşkesinin alabileceği değerler
+  "fiz9-kuvvet-bileske-aralik-zor": 9,  // FİZ.9.2.4 iki kuvvetin bileşkesinin alabileceği değerler
+  "fiz9-kuvvet-esit-kuvvet-aci-orta": 9,  // FİZ.9.2.4 eşit kuvvetlerin özel açılarda bileşkesi
+  "fiz9-kuvvet-esit-kuvvet-aci-zor": 9,  // FİZ.9.2.4 eşit kuvvetlerin özel açılarda bileşkesi
+  "fiz9-kuvvet-menzil-birim-zor": 9,  // FİZ.9.2.5 temel kuvvetlerin menzilleri
   // Vektörler (questions/fizik-vektor-dogrultu.js)
   "fiz9-vektor-ayni-dogrultu-kareli-yargi": 9,         // FİZ.9.2.3
   "yazili-vektor-dron-kareli-harita": 9,               // FİZ.9.2.4
@@ -1607,19 +1622,4 @@ QB.curriculum({
   "fiz12-tork-kutleli-makara-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
   "fiz12-tork-yuvarlanma-egik-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti
   "fiz12-tork-fren-disk-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
-  // --- k9p2 (#188) ---
-  "fiz9-kuvvet-dinamometre-denge-kolay": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerde denge
-  "fiz9-kuvvet-dinamometre-denge-orta": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerde denge
-  "fiz9-kuvvet-dinamometre-denge-zor": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerde denge
-  "fiz9-kuvvet-dik-kuvvetler-kolay": 9,  // FİZ.9.2.4 dik kuvvetlerin bileşkesi
-  "fiz9-kuvvet-dik-kuvvetler-orta": 9,  // FİZ.9.2.4 dik kuvvetlerin bileşkesi
-  "fiz9-kuvvet-dik-kuvvetler-zor": 9,  // FİZ.9.2.4 dik kuvvetlerin bileşkesi
-  "fiz9-kuvvet-kareli-kuvvet-kolay": 9,  // FİZ.9.2.4 vektörlerin toplanması (kareli kâğıt)
-  "fiz9-kuvvet-kareli-kuvvet-orta": 9,  // FİZ.9.2.4 vektörlerin toplanması (kareli kâğıt)
-  "fiz9-kuvvet-kareli-kuvvet-zor": 9,  // FİZ.9.2.4 vektörlerin toplanması (kareli kâğıt)
-  "fiz9-kuvvet-bileske-aralik-orta": 9,  // FİZ.9.2.4 iki kuvvetin bileşkesinin alabileceği değerler
-  "fiz9-kuvvet-bileske-aralik-zor": 9,  // FİZ.9.2.4 iki kuvvetin bileşkesinin alabileceği değerler
-  "fiz9-kuvvet-esit-kuvvet-aci-orta": 9,  // FİZ.9.2.4 eşit kuvvetlerin özel açılarda bileşkesi
-  "fiz9-kuvvet-esit-kuvvet-aci-zor": 9,  // FİZ.9.2.4 eşit kuvvetlerin özel açılarda bileşkesi
-  "fiz9-kuvvet-menzil-birim-zor": 9,  // FİZ.9.2.5 temel kuvvetlerin menzilleri
 });
