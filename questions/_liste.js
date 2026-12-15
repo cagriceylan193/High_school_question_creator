@@ -75,6 +75,7 @@
     "fizik-dalga-gel10.js",
     "fizik-enerji-donusum10.js",
     "fizik-kuvvet-tyt-gel.js",
+    "fizik-kuvvet-k9p2.js",
     "fizik-manyetizma-tyt-gel.js",
     "fizik-elektrostatik-tyt-gel.js",
     "fizik-elektrostatik-aile1.js",
