@@ -537,6 +537,22 @@ QB.curriculum({
   "yazili-dalga-young-hava-su": 12,                    // FİZ.12.3.3
   "fiz12-enerji-rampa-puruzlu-yay-sikisma": 12,        // FİZ.12.2.4
   "fiz12-enerji-yay-fx-grafik-enerji-siralama": 12,    // FİZ.12.2.3
+  // --- e12p1 (fizik-enerji-e12p1.js, #192) ---
+  "fiz12-enerji-is-kinetik-net-is-kolay": 12,          // FİZ.12.2.2
+  "fiz12-enerji-is-kinetik-son-hiz-orta": 12,          // FİZ.12.2.2
+  "fiz12-enerji-is-kinetik-iki-evre-zor": 12,          // FİZ.12.2.2
+  "fiz12-enerji-surtunme-isi-kolay": 12,               // FİZ.12.2.4
+  "fiz12-enerji-surtunme-kuvvet-orta": 12,             // FİZ.12.2.4
+  "fiz12-enerji-surtunme-rampa-zor": 12,               // FİZ.12.2.4
+  "fiz12-enerji-yay-potansiyel-kolay": 12,             // FİZ.12.2.3
+  "fiz12-enerji-yay-donusum-orta": 12,                 // FİZ.12.2.3
+  "fiz12-enerji-yay-surtunme-zor": 12,                 // FİZ.12.2.3
+  "fiz12-enerji-verim-hesap-kolay": 12,                // FİZ.12.2.6
+  "fiz12-enerji-verim-guc-zor": 12,                    // FİZ.12.2.6
+  "fiz12-enerji-donusum-kolay": 12,                    // FİZ.12.2.5
+  "fiz12-enerji-donusum-orta": 12,                     // FİZ.12.2.5
+  "fiz12-enerji-kuvvet-yol-kolay": 12,                 // FİZ.12.2.2
+  "fiz12-enerji-kuvvet-yol-hiz-zor": 12,               // FİZ.12.2.2
   "yazili-enerji-vinc-verim": 12,                      // FİZ.12.2.6
   "fiz12-makine-cikrik-verim-kuvvet": 12,              // FİZ.12.2.6
   "fiz12-makine-vida-kriko-kuvvet": 12,                // FİZ.12.2.6

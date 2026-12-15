@@ -220,6 +220,7 @@
     "fizik-kaldirma-aile37.js",
     "fizik-vektor-aile37.js",
     "fizik-enerji-aile37.js",
+    "fizik-enerji-e12p1.js",
     "fizik-dalga-aile37.js",
     "fizik-atis-aile37.js",
     "fizik-basinc-aile37.js",
