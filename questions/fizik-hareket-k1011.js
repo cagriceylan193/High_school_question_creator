@@ -1143,4 +1143,74 @@
       },
     ],
   });
+
+  // ---------- Aile "k1011-gezegen" (11 | hareket | kolay): başka gök cisimlerinde serbest düşme ----------
+  const gokFig = (f, v, o) => dikeySahne(f, { yapi: o.yapi || "yuzey", hpx: o.hpx || 120, ob: [{ x: o.x || 150, ok: "asagi", okEt: "g = " + f.n(v.g) + " m/s²" }], h: o.h, xd: 236, not: o.not, not2: o.not2 });
+  QB.add({
+    id: "fiz11-hareket-gezegen-kolay", subject: "fizik", topic: "hareket", grade: 11, level: 1,
+    aile: "k1011-gezegen", outcome: "FİZ.11.1.1", celdiriciIsaret: true,
+    unit: "s", decimals: 2,
+    scenarios: [
+      { // k1 Ay'da astronotun bıraktığı çekiç
+        vars: { g: 1.6, h: { values: [0.8, 1.25, 1.8] } },
+        answer: "sqrt(2 * h / g)",
+        distractors: ["sqrt(2 * h / 10)", "2 * h / g", "sqrt(h / g)", "h / g"],
+        figure: (v, f) => gokFig(f, v, { h: "h = " + f.n(v.h) + " m", not: FC(f, "Ay yüzeyi", "Moon's surface", "Mondoberfläche"), not2: "t = ?" }),
+        text: X((w) => w("Ay yüzeyinde bir astronot, elindeki çekici yerden {h} m yükseklikte durgun hâlden bırakıyor. Ay'da çekim ivmesi {g} m/s²'dir ve hava yoktur. Çekiç kaç saniyede yere düşer?",
+          "On the surface of the Moon an astronaut lets go of a hammer from rest {h} m above the ground. The gravitational acceleration on the Moon is {g} m/s² and there is no air. In how many seconds does the hammer reach the ground?",
+          "Auf der Mondoberfläche lässt ein Astronaut einen Hammer {h} m über dem Boden aus der Ruhe los. Die Fallbeschleunigung auf dem Mond beträgt {g} m/s², und es gibt keine Luft. Nach wie vielen Sekunden erreicht der Hammer den Boden?")),
+        steps: X((w) => [
+          w("h = ½·g·t² → t = √(2h/g).", "h = ½·g·t² → t = √(2h/g).", "h = ½·g·t² → t = √(2h/g)."),
+          w("t = √(2·{h}/{g}) = {=sqrt(2*h/g):2} s.", "t = √(2·{h}/{g}) = {=sqrt(2*h/g):2} s.", "t = √(2·{h}/{g}) = {=sqrt(2*h/g):2} s.")]),
+      },
+      { // k2 Mars'ta kaya örneği
+        vars: { g: 3.7, h: { values: [2, 5, 10] } },
+        answer: "sqrt(2 * g * h)", unit: "m/s",
+        distractors: ["sqrt(2 * 10 * h)", "g * h", "sqrt(g * h)", "2 * g * h"],
+        figure: (v, f) => gokFig(f, v, { yapi: "kaya", x: 120, hpx: 130, h: "h = " + f.n(v.h) + " m", not: FC(f, "Mars yüzeyi", "surface of Mars", "Marsoberfläche"), not2: "v = ?" }),
+        text: X((w) => w("Mars'taki bir keşif aracı, aldığı kaya örneğini {h} m yükseklikteki bir sırttan aşağıdaki kaba durgun hâlden bırakıyor. Mars'ta çekim ivmesi {g} m/s²'dir. Hava direnci önemsenmezse örnek kaba kaç m/s hızla düşer?",
+          "A rover on Mars lets a rock sample fall from rest from a ridge {h} m above a container below. The gravitational acceleration on Mars is {g} m/s². Ignoring air resistance, at what speed, in m/s, does the sample land in the container?",
+          "Ein Rover auf dem Mars lässt eine Gesteinsprobe von einem {h} m hohen Grat aus der Ruhe in einen Behälter fallen. Die Fallbeschleunigung auf dem Mars beträgt {g} m/s². Mit welcher Geschwindigkeit in m/s landet die Probe im Behälter, wenn der Luftwiderstand vernachlässigt wird?")),
+        steps: X((w) => [
+          w("Zamansız hız bağıntısı: v² = 2·g·h.", "Time-independent equation: v² = 2·g·h.", "Zeitfreie Gleichung: v² = 2·g·h."),
+          w("v = √(2·{g}·{h}) = {=sqrt(2*g*h):2} m/s.", "v = √(2·{g}·{h}) = {=sqrt(2*g*h):2} m/s.", "v = √(2·{g}·{h}) = {=sqrt(2*g*h):2} m/s.")]),
+      },
+      { // k3 Dünya'daki süreden Ay'daki süreye
+        vars: { g: 1.6, tD: { values: [0.4, 0.6, 0.8] } },
+        answer: "tD * sqrt(10 / g)",
+        distractors: ["tD * 10 / g", "tD * sqrt(g / 10)", "tD", "tD * g / 10"],
+        figure: (v, f) => gokFig(f, v, { hpx: 110, h: "h", not: FC(f, "Dünya: " + f.n(v.tD) + " s", "Earth: " + f.n(v.tD) + " s", "Erde: " + f.n(v.tD) + " s"), not2: FC(f, "Ay: ?", "Moon: ?", "Mond: ?") }),
+        text: X((w) => w("Dünya'da (g = 10 m/s²) belli bir yükseklikten durgun hâlden bırakılan bir bilye {tD} s'de yere düşüyor. Aynı deney, çekim ivmesi {g} m/s² olan Ay'da aynı yükseklikten yapılırsa bilye kaç saniyede düşer? (Hava direnci önemsiz)",
+          "On Earth (g = 10 m/s²) a ball released from rest from a certain height reaches the ground in {tD} s. If the same experiment is done on the Moon, where the gravitational acceleration is {g} m/s², from the same height, how many seconds does the fall take? (Air resistance negligible)",
+          "Auf der Erde (g = 10 m/s²) erreicht eine aus einer bestimmten Höhe losgelassene Kugel den Boden nach {tD} s. Wie viele Sekunden dauert der Fall, wenn derselbe Versuch aus derselben Höhe auf dem Mond mit einer Fallbeschleunigung von {g} m/s² durchgeführt wird? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("h aynı olduğundan g·t² sabittir: 10·{tD}² = {g}·t².", "Since h is the same, g·t² is the same: 10·{tD}² = {g}·t².", "Da h gleich ist, ist g·t² gleich: 10·{tD}² = {g}·t²."),
+          w("t = {tD}·√(10/{g}) = {=tD*sqrt(10/g):2} s.", "t = {tD}·√(10/{g}) = {=tD*sqrt(10/g):2} s.", "t = {tD}·√(10/{g}) = {=tD*sqrt(10/g):2} s.")]),
+      },
+      { // k4 Merkür'de inişte kopan parça
+        vars: { g: 3.7, t: { values: [2, 3, 4] } },
+        answer: "g * t", unit: "m/s", decimals: 1,
+        distractors: ["10 * t", "g * t / 2", "g * t * t / 2", "g / t"],
+        figure: (v, f) => gokFig(f, v, { yapi: "heli", x: 96, hpx: 150, not: FC(f, "Merkür, t = " + f.n(v.t) + " s", "Mercury, t = " + f.n(v.t) + " s", "Merkur, t = " + f.n(v.t) + " s"), not2: "v = ?" }),
+        text: X((w) => w("Merkür yüzeyine yaklaşan bir iniş aracı havada asılı dururken alt kısmından bir koruma kapağı kopuyor ve kapak durgun hâlden düşmeye başlıyor. Merkür'de çekim ivmesi {g} m/s²'dir ve atmosfer yok sayılabilir. Kapağın {t} s sonraki hızı kaç m/s'dir? (Kapak bu sürede yere çarpmıyor.)",
+          "A lander hovering above the surface of Mercury loses a protective cover from its underside, and the cover starts to fall from rest. The gravitational acceleration on Mercury is {g} m/s² and the atmosphere can be ignored. What is the speed of the cover {t} s later, in m/s? (It does not hit the ground within this time.)",
+          "Von einem über der Merkuroberfläche schwebenden Lander löst sich eine Schutzklappe und beginnt aus der Ruhe zu fallen. Die Fallbeschleunigung auf dem Merkur beträgt {g} m/s², eine Atmosphäre gibt es praktisch nicht. Wie groß ist die Geschwindigkeit der Klappe nach {t} s in m/s? (Sie trifft in dieser Zeit nicht auf den Boden.)")),
+        steps: X((w) => [
+          w("Durgun başlayan cisim için v = g·t.", "For a body starting from rest v = g·t.", "Für einen aus der Ruhe startenden Körper gilt v = g·t."),
+          w("v = {g}·{t} = {=g*t:1} m/s.", "v = {g}·{t} = {=g*t:1} m/s.", "v = {g}·{t} = {=g*t:1} m/s.")]),
+      },
+      { // k5 Ay'da tüy ve çekiç: düşülen yol
+        vars: { g: 1.6, t: { values: [1, 1.5, 2] } },
+        answer: "g * t * t / 2", unit: "m", decimals: 2,
+        distractors: ["10 * t * t / 2", "g * t", "g * t * t", "g * t / 2"],
+        figure: (v, f) => { const s = gokFig(f, v, { hpx: 140, not: FC(f, "Ay yüzeyi", "Moon's surface", "Mondoberfläche"), not2: "t = " + f.n(v.t) + " s" }); s.add(f.poly([[118, 50], [132, 44], [128, 58]], "obj"), f.text(112, 52, FC(f, "tüy", "feather", "Feder"), { a: "end", halo: true })); return s; },
+        text: X((w) => w("Ay'da bir astronot, bir çekiç ile bir tüyü aynı yükseklikten aynı anda serbest bırakıyor; ikisi yan yana düşüyor. Ay'da çekim ivmesi {g} m/s² olduğuna göre, bırakıldıktan {t} s sonra cisimlerin her biri kaç metre düşmüş olur? (Henüz yere değmiyorlar.)",
+          "On the Moon an astronaut releases a hammer and a feather from the same height at the same time; they fall side by side. The gravitational acceleration on the Moon is {g} m/s². How many metres has each of them fallen {t} s after release? (They have not reached the ground yet.)",
+          "Auf dem Mond lässt ein Astronaut einen Hammer und eine Feder gleichzeitig aus derselben Höhe los; beide fallen nebeneinander. Die Fallbeschleunigung auf dem Mond beträgt {g} m/s². Wie viele Meter ist jeder der beiden {t} s nach dem Loslassen gefallen? (Sie haben den Boden noch nicht erreicht.)")),
+        steps: X((w) => [
+          w("Havasız ortamda kütleden bağımsız olarak h = ½·g·t².", "Without air, independent of mass, h = ½·g·t².", "Ohne Luft gilt unabhängig von der Masse h = ½·g·t²."),
+          w("h = ½·{g}·{t}² = {=g*t*t/2:2} m.", "h = ½·{g}·{t}² = {=g*t*t/2:2} m.", "h = ½·{g}·{t}² = {=g*t*t/2:2} m.")]),
+      },
+    ],
+  });
 })();

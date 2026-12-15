@@ -148,4 +148,13 @@ S["fiz11-hareket-g-olcum-zor"] = (s) => {
   if (k === 5) { const v1 = 0.02 / (s.tau1 / 1000), v2 = 0.02 / (s.tau2 / 1000); return gBul((g) => benzet(v1, [{ a: g, T: s.T }]).v - v2); }
 };
 
+S["fiz11-hareket-gezegen-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return varana(0, s.g, s.h).t;
+  if (k === 2) return varana(0, s.g, s.h).v;
+  if (k === 3) { const h = dus(s.tD, 10); return varana(0, s.g, h).t; }
+  if (k === 4) return benzet(0, [{ a: s.g, T: s.t }]).v;
+  if (k === 5) return benzet(0, [{ a: s.g, T: s.t }]).x;
+};
+
 module.exports = S;
