@@ -225,6 +225,7 @@
     "fizik-basinc-aile37.js",
     "fizik-hareket-aile35.js",
     "fizik-hareket-k11p1.js",
+    "fizik-hareket-k1011.js",
     "fizik-enerji-k11p1.js",
     "fizik-kaldirma-aile35.js",
     "fizik-vektor-aile35.js",
