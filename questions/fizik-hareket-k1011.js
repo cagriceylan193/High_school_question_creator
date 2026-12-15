@@ -479,7 +479,7 @@
           w("Fren yolu: süre {v}/{a} = {=v/a:3} s, yol ½·{v}·{=v/a:3} = {=v*v/(2*a):2} m. Toplam {=v*sqrt(d/500)+v*v/(2*a):1} m.", "Braking distance: time {v}/{a} = {=v/a:3} s, distance ½·{v}·{=v/a:3} = {=v*v/(2*a):2} m. Total {=v*sqrt(d/500)+v*v/(2*a):1} m.", "Bremsweg: Zeit {v}/{a} = {=v/a:3} s, Weg ½·{v}·{=v/a:3} = {=v*v/(2*a):2} m. Insgesamt {=v*sqrt(d/500)+v*v/(2*a):1} m.")]),
       },
       { // k2 parmakların cetveli durdurması: ortalama yavaşlama
-        vars: { d: { values: [20, 31.25, 45] }, s: { values: [2, 2.5, 4] } },
+        vars: { d: { values: [20, 31.25, 45] }, s: { values: [2, 2.5, 5] } },
         answer: "10 * d / s", unit: "m/s²", decimals: 2,
         distractors: ["10 * d / (2 * s)", "sqrt(d / 5) / s", "10 * s / d", "20 * d / s"],
         figure: (v, f) => cetvelFig(f, { d: v.d, dLab: f.n(v.d) + " cm", not: FC(f, "durma yolu " + f.n(v.s) + " cm", "stopping distance " + f.n(v.s) + " cm", "Anhalteweg " + f.n(v.s) + " cm") }),
