@@ -1507,6 +1507,15 @@ QB.curriculum({
   "yazili-kaldirma-dinamometre-ozkutle-baska-sivi": 9,  // FİZ.9.3.5 kaldırma kuvveti, dinamometre ve özkütle
   "yazili-kaldirma-areometre-batma-derinligi-ozkutle": 9,  // FİZ.9.3.5 yüzme koşulu, areometre
   "yazili-kaldirma-sal-en-fazla-yuk-kisi": 9,  // FİZ.9.3.6 yüzme koşulu, en fazla yük
+  // --- k1011 (11. sınıf elektrostatik ve fiber optik) ---
+  "fiz11-coulomb-cift-sarkac-orta": 11, // FİZ.11.2.1 Coulomb: aynı noktadan asılı iki sarkaç
+  "fiz11-coulomb-cift-sarkac-zor": 11, // FİZ.11.2.1 Coulomb: sarkaç dengesi, benzer üçgenler
+  "fiz11-coulomb-dusey-denge-orta": 11, // FİZ.11.2.1 Coulomb: düşey doğrultuda denge
+  "fiz11-coulomb-dusey-denge-zor": 11, // FİZ.11.2.1 Coulomb: boruda ve eğik boruda denge
+  "fiz11-coulomb-eskenar-kuvvet-zor": 11, // FİZ.11.2.1 Coulomb: eşkenar üçgende bileşke kuvvet
+  "yazili-elektrostatik-k1011-cift-sarkac": 11, // FİZ.11.2.1 Coulomb: çift sarkaç (açık uçlu)
+  "fiz11-optik-fiber-kabul-zor": 11, // FİZ.11.3.7 fiber optik: sınır ve kabul açısı
+  "yazili-optik-k1011-fiber-kablo": 11, // FİZ.11.3.7 fiber optik kablo (açık uçlu)
   // --- aile46-12 (#154) ---
   "fiz12-atom-rutherford-yaklasma-acik": 0,  // Rutherford saçılması Maarif'te yok (AYT)
   "fiz12-bhh-u-tup-sivi-acik": 0,  // BHH Maarif'te yok (AYT)
