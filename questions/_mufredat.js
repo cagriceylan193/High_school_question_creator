@@ -1457,6 +1457,12 @@ QB.curriculum({
   "yazili-enerji-yay-gerekli-sikisma": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.12.2.5 enerji dönüşümü
   "yazili-enerji-acili-kuvvet-is": 12,  // FİZ.12.2.4 sürtünme kuvvetinin işi / FİZ.12.2.2 iş-kinetik enerji (açılı kuvvet)
   "yazili-enerji-yaya-dusme-sikisma": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.12.2.5 enerji dönüşümü (yaya çarpma)
+  // --- k1011 açık uçlu (10. sınıf dalga ve enerji, 12. sınıf enerji) ---
+  "yazili-dalga-k1011-deprem-rezonans": 10,          // FİZ.10.4.6 rezonans ve deprem / FİZ.10.4.7 deprem modeli
+  "yazili-dalga-k1011-kareli-olcum": 10,             // FİZ.10.4.2 dalga kavramlarının işlemsel tanımı / FİZ.10.4.3
+  "yazili-enerji-k1011-kaynak-karsilastirma": 10,    // FİZ.10.2.5 yenilenebilen ve yenilenemeyen kaynaklar
+  "yazili-enerji-k1011-yay-deneyi": 12,              // FİZ.12.2.2 yay sabiti / FİZ.12.2.3 esneklik potansiyel enerjisi
+  "yazili-enerji-k1011-surtunme-tablosu": 12,        // FİZ.12.2.4 sürtünme kuvvetinin işi
   // --- questions/fizik-hareket-aile52.js (iskelet) ---
   "yazili-hareket-iki-isaret-arasi": 10,  // FİZ.10.1.3 yatay doğrultuda sabit ivmeli hareket
   "yazili-hareket-tepe-yuksekligi": 11,  // FİZ.11.1.1 serbest düşme ivmesi; düşey yukarı atış

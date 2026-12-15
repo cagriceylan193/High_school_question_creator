@@ -29,6 +29,7 @@
     "fizik-isi-gel2.js",
     "fizik-optik-gel2.js",
     "fizik-dalga-gel2.js",
+    "fizik-acik-k1011.js",
     "fizik-cembersel-gel2.js",
     "fizik-basinc-gel.js",
     "fizik-kaldirma-gel.js",
