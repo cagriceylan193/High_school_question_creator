@@ -1607,4 +1607,16 @@ QB.curriculum({
   "fiz12-tork-kutleli-makara-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
   "fiz12-tork-yuvarlanma-egik-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti
   "fiz12-tork-fren-disk-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  // --- k1011 (11. sınıf elektrik alan) ---
+  "fiz11-elektrikalan-dik-yerlesim-orta": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-sonda-olcum-kolay": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-sonda-olcum-orta": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-sonda-yuk-konumu-zor": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-eskenar-bileske-zor": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-kabuk-faraday-zor": 11,  // FİZ.11.2.3 elektrik alan
+  "fiz11-elektrikalan-bileske-ivme-zor": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-dogru-uc-yuk-zor": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-ip-sapma-zor": 11,  // FİZ.11.2.2 elektrik alan (+ FİZ.11.2.1 Coulomb)
+  "yazili-elektrikalan-k1011-sonda-tablosu": 11,  // FİZ.11.2.2 elektrik alan
+  "yazili-elektrikalan-k1011-faraday-kabuk": 11,  // FİZ.11.2.3 elektrik alan
 });
