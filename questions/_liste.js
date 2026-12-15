@@ -60,6 +60,7 @@
     "fizik-hareket-kavram.js",
     "fizik-kuvvet-temel.js",
     "fizik-kuvvet-k9p1.js",
+    "fizik-kuvvet9-k1011.js",
     "fizik-vektor-dogrultu.js",
     "fizik-akis-kesit.js",
     "fizik-isi-aktarim.js",
