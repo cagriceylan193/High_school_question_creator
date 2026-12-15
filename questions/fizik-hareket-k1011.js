@@ -92,6 +92,26 @@
     if (o.not2) s.add(f.text(14, 82, o.not2, { a: "start", cls: "mut", halo: true }));
     return s;
   };
+  // g ölçüm düzeneği: üstte bırakıcı, düşen cisim, ışık kapıları, sayaç ekranı, yükseklik ölçüsü.
+  // o: {ust "miknatis"|"el"|"sonda"|"telefon", kapi [{y (0–1 oranı), et}], h, ekran, not}
+  const gFig = (f, o) => {
+    const s = f.svg(340, 220), x = 150, yu = 40, ya = 196, L = ya - yu - 10;
+    s.add(f.ground(60, 300, ya));
+    if (o.ust === "el") s.add(f.rect(x - 16, yu - 22, 32, 10, "obj", 5));
+    else if (o.ust === "sonda") s.add(f.poly([[x - 26, yu - 14], [x + 26, yu - 14], [x + 16, yu - 26], [x - 16, yu - 26]], "obj"), f.line(x - 22, yu - 14, x - 32, yu - 2), f.line(x + 22, yu - 14, x + 32, yu - 2));
+    else s.add(f.line(70, ya, 70, yu - 20), f.line(70, yu - 20, x - 12, yu - 20), f.rect(x - 12, yu - 26, 24, 14, "obj", 2));
+    if (o.ust === "telefon") s.add(f.rect(x - 8, yu - 12, 16, 24, "obj", 3), f.rect(x - 5, yu - 8, 10, 14, "thin", 1));
+    else s.add(f.circle(x, yu - 4, 7));
+    (o.kapi || []).forEach((k) => {
+      const y = yu + k.y * L;
+      s.add(f.rect(x - 24, y - 4, 10, 8, "obj", 1), f.rect(x + 14, y - 4, 10, 8, "obj", 1), f.dashed(x - 14, y, x + 14, y));
+      if (k.et) s.add(f.text(x - 30, y, k.et, { a: "end", cls: "b", halo: true }));
+    });
+    if (o.h) s.add(f.dimV(o.xd || 206, yu - 4, o.hy !== undefined ? yu + o.hy * L : ya, o.h));
+    if (o.ekran) s.add(f.rect(212, 150, 118, 30, "thin", 4), f.text(271, 165, o.ekran, { cls: "b" }));
+    if (o.not) s.add(f.text(330, 18, o.not, { a: "end", cls: "mut", halo: true }));
+    return s;
+  };
   const yukari = (f) => FC(f, "yukarı yön +", "upward +", "aufwärts +");
 
   // ---------- Aile "k1011-dusey-vt" (11 | hareket | kolay): grafiğin altındaki alan ----------
@@ -915,6 +935,211 @@
         steps: X((w) => [
           w("Düşme süresi: {H} = 5·T² → T = {=T:3} s. Sonraki damla bu anda {=T-dt:3} s süredir düşmektedir.", "Fall time: {H} = 5·T² → T = {=T:3} s. The next drop has been falling for {=T-dt:3} s at this moment.", "Fallzeit: {H} = 5·T² → T = {=T:3} s. Der nächste Tropfen fällt in diesem Moment seit {=T-dt:3} s."),
           w("Sonraki damlanın yolu 5·{=T-dt:3}² = {=5*(T-dt)*(T-dt):3} m; aradaki uzaklık {H} − {=5*(T-dt)*(T-dt):3} = {=H-5*(T-dt)*(T-dt):2} m.", "The next drop has fallen 5·{=T-dt:3}² = {=5*(T-dt)*(T-dt):3} m; the gap is {H} − {=5*(T-dt)*(T-dt):3} = {=H-5*(T-dt)*(T-dt):2} m.", "Der nächste Tropfen ist 5·{=T-dt:3}² = {=5*(T-dt)*(T-dt):3} m gefallen; der Abstand ist {H} − {=5*(T-dt)*(T-dt):3} = {=H-5*(T-dt)*(T-dt):2} m.")]),
+      },
+    ],
+  });
+
+  // ---------- Aile "k1011-g-olcum" (11 | hareket | kolay): yol ve süreden yer çekimi ivmesi ----------
+  QB.add({
+    id: "fiz11-hareket-g-olcum-kolay", subject: "fizik", topic: "hareket", grade: 11, level: 1,
+    aile: "k1011-g-olcum", outcome: "FİZ.11.1.1", celdiriciIsaret: true,
+    unit: "m/s²", decimals: 1,
+    scenarios: [
+      { // k1 elektromıknatıs ve ışık kapısı
+        vars: { t: { values: [0.3, 0.4, 0.5] }, gg: { values: [9.7, 9.8, 9.9] }, h: "round(500 * gg * t * t) / 10" },
+        answer: "2 * h / 100 / (t * t)",
+        distractors: ["h / 100 / (t * t)", "2 * h / 100 / t", "h / 100 / t", "4 * h / 100 / (t * t)"],
+        figure: (v, f) => gFig(f, { kapi: [{ y: 1 }], h: "h = " + f.n(v.h) + " cm", hy: 1, ekran: f.n(v.t) + " s" }),
+        text: X((w) => w("Bir laboratuvarda elektromıknatısa tutturulmuş çelik bilye, akım kesilince durgun hâlden düşmeye başlıyor ve aynı anda sayaç çalışıyor. Bilye {h} cm aşağıdaki ışık kapısından geçince sayaç {t} s'de duruyor. Bu ölçüme göre yer çekimi ivmesi kaç m/s²'dir? (Hava direnci önemsiz)",
+          "In a lab, a steel ball held by an electromagnet starts to fall from rest when the current is switched off, and a timer starts at the same moment. The timer stops at {t} s when the ball passes a light gate {h} cm below. According to this measurement, what is the gravitational acceleration, in m/s²? (Air resistance negligible)",
+          "Im Labor beginnt eine von einem Elektromagneten gehaltene Stahlkugel beim Abschalten des Stroms aus der Ruhe zu fallen, und gleichzeitig startet ein Zähler. Als die Kugel eine Lichtschranke {h} cm tiefer passiert, stoppt der Zähler bei {t} s. Wie groß ist nach dieser Messung die Fallbeschleunigung in m/s²? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Durgun başlayan cisim için h = ½·g·t² → g = 2h/t².", "For a body starting from rest h = ½·g·t² → g = 2h/t².", "Für einen aus der Ruhe startenden Körper gilt h = ½·g·t² → g = 2h/t²."),
+          w("g = 2·{=h/100:3}/{t}² = {=2*h/100/(t*t):1} m/s².", "g = 2·{=h/100:3}/{t}² = {=2*h/100/(t*t):1} m/s².", "g = 2·{=h/100:3}/{t}² = {=2*h/100/(t*t):1} m/s².")]),
+      },
+      { // k2 yastığa bırakılan telefonun düşme süresi uygulaması
+        vars: { t: { values: [0.45, 0.55, 0.6] }, gg: { values: [9.7, 9.8, 9.9] }, h: "round(500 * gg * t * t) / 10" },
+        answer: "2 * h / 100 / (t * t)",
+        distractors: ["h / 100 / (t * t)", "2 * h / 100 / t", "h / 100 / t", "4 * h / 100 / (t * t)"],
+        figure: (v, f) => gFig(f, { ust: "telefon", h: "h = " + f.n(v.h) + " cm", not: FC(f, "uygulama: " + f.n(v.t) + " s", "app: " + f.n(v.t) + " s", "App: " + f.n(v.t) + " s") }),
+        text: X((w) => w("Bir öğrenci telefonunu, yerdeki kalın bir yastığın {h} cm yukarısından serbest bırakıyor. Telefondaki ivmeölçer uygulaması, telefonun yastığa değene kadar {t} s serbest düştüğünü gösteriyor. Bu verilere göre yer çekimi ivmesi kaç m/s²'dir? (Hava direnci önemsiz)",
+          "A student releases a phone from rest {h} cm above a thick cushion on the floor. An accelerometer app on the phone shows that it was in free fall for {t} s before touching the cushion. According to these data, what is the gravitational acceleration, in m/s²? (Air resistance negligible)",
+          "Ein Schüler lässt sein Handy {h} cm über einem dicken Kissen auf dem Boden los. Eine Beschleunigungs-App zeigt, dass das Handy {t} s frei fiel, bis es das Kissen berührte. Wie groß ist nach diesen Daten die Fallbeschleunigung in m/s²? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("h = ½·g·t² → g = 2h/t².", "h = ½·g·t² → g = 2h/t².", "h = ½·g·t² → g = 2h/t²."),
+          w("g = 2·{=h/100:3}/{t}² = {=2*h/100/(t*t):1} m/s².", "g = 2·{=h/100:3}/{t}² = {=2*h/100/(t*t):1} m/s².", "g = 2·{=h/100:3}/{t}² = {=2*h/100/(t*t):1} m/s².")]),
+      },
+      { // k3 elden bırakılan bilye ve ses kaydı
+        vars: { t: { values: [0.42, 0.5, 0.64] }, gg: { values: [9.7, 9.8, 9.9] }, h: "round(500 * gg * t * t) / 10" },
+        answer: "2 * h / 100 / (t * t)",
+        distractors: ["h / 100 / (t * t)", "2 * h / 100 / t", "h / 100 / t", "4 * h / 100 / (t * t)"],
+        figure: (v, f) => gFig(f, { ust: "el", h: "h = " + f.n(v.h) + " cm", not: FC(f, "ses kaydı: " + f.n(v.t) + " s", "audio: " + f.n(v.t) + " s", "Tonspur: " + f.n(v.t) + " s") }),
+        text: X((w) => w("Bir öğrenci, iki parmağı arasında tuttuğu bilyeyi bırakırken parmaklarını şaklatıyor; bilye {h} cm aşağıdaki metal tepsiye çarpıyor. Telefonla alınan ses kaydında şaklama ile çarpma sesi arasında {t} s ölçülüyor. Bu ölçüme göre yer çekimi ivmesi kaç m/s²'dir? (Sesin yol alma süresi ve hava direnci önemsiz)",
+          "A student snaps their fingers while letting go of a marble held between them; the marble hits a metal tray {h} cm below. An audio recording on a phone shows {t} s between the snap and the impact. According to this measurement, what is the gravitational acceleration, in m/s²? (Travel time of sound and air resistance negligible)",
+          "Ein Schüler schnippt beim Loslassen einer Murmel mit den Fingern; die Murmel trifft {h} cm tiefer auf ein Metalltablett. In einer Handy-Tonaufnahme liegen {t} s zwischen Schnippen und Aufprall. Wie groß ist nach dieser Messung die Fallbeschleunigung in m/s²? (Schalllaufzeit und Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Bilye durgun hâlden {t} s'de {=h/100:3} m düşmüştür: h = ½·g·t².", "The marble fell {=h/100:3} m from rest in {t} s: h = ½·g·t².", "Die Murmel fiel aus der Ruhe in {t} s {=h/100:3} m: h = ½·g·t²."),
+          w("g = 2·{=h/100:3}/{t}² = {=2*h/100/(t*t):1} m/s².", "g = 2·{=h/100:3}/{t}² = {=2*h/100/(t*t):1} m/s².", "g = 2·{=h/100:3}/{t}² = {=2*h/100/(t*t):1} m/s².")]),
+      },
+      { // k4 Mars'a inen aracın bıraktığı sonda
+        vars: { t: { values: [1, 1.5, 2] }, gg: { values: [3.7, 3.72] }, h: "round(50 * gg * t * t) / 100" },
+        answer: "2 * h / (t * t)", decimals: 2,
+        distractors: ["h / (t * t)", "2 * h / t", "h / t", "4 * h / (t * t)"],
+        figure: (v, f) => gFig(f, { ust: "sonda", h: "h = " + f.n(v.h) + " m", not: "t = " + f.n(v.t) + " s" }),
+        text: X((w) => w("Mars yüzeyinin hemen üstünde asılı duran bir iniş aracı, ölçüm aleti taşıyan küçük bir kapsülü {h} m yükseklikten serbest bırakıyor; kapsül {t} s sonra yüzeye değiyor. Bu ölçüme göre Mars yüzeyindeki çekim ivmesi kaç m/s²'dir? (Mars atmosferinin etkisi önemsiz)",
+          "A lander hovering just above the surface of Mars releases a small capsule carrying instruments from a height of {h} m; the capsule touches the surface {t} s later. According to this measurement, what is the gravitational acceleration at the surface of Mars, in m/s²? (Effect of the Martian atmosphere negligible)",
+          "Ein dicht über der Marsoberfläche schwebender Lander lässt eine kleine Kapsel mit Messgeräten aus {h} m Höhe los; sie berührt die Oberfläche nach {t} s. Wie groß ist nach dieser Messung die Fallbeschleunigung an der Marsoberfläche in m/s²? (Einfluss der Marsatmosphäre vernachlässigbar)")),
+        steps: X((w) => [
+          w("h = ½·g·t² → g = 2h/t².", "h = ½·g·t² → g = 2h/t².", "h = ½·g·t² → g = 2h/t²."),
+          w("g = 2·{h}/{t}² = {=2*h/(t*t):2} m/s².", "g = 2·{h}/{t}² = {=2*h/(t*t):2} m/s².", "g = 2·{h}/{t}² = {=2*h/(t*t):2} m/s².")]),
+      },
+      { // k5 ağır çekim videosunda kare sayma
+        vars: { N: { values: [72, 84, 96] }, gg: { values: [9.7, 9.8, 9.9] }, t: "N / 240", h: "round(500 * gg * t * t) / 10" },
+        answer: "2 * h / 100 / (t * t)",
+        distractors: ["h / 100 / (t * t)", "2 * h / 100 / t", "2 * h / 100 / ((N / 120) * (N / 120))", "4 * h / 100 / (t * t)"],
+        figure: (v, f) => gFig(f, { ust: "el", h: "h = " + f.n(v.h) + " cm", ekran: v.N + FC(f, " kare", " frames", " Bilder"), not: "240 " + FC(f, "kare/s", "frames/s", "Bilder/s") }),
+        text: X((w) => w("Bir öğrenci, saniyede 240 kare çeken ağır çekim kamerasıyla, durgun hâlden bırakılan bir silginin düşüşünü kaydediyor. Silgi {h} cm düşüp masaya değene kadar videoda {N} kare geçiyor. Bu ölçüme göre yer çekimi ivmesi kaç m/s²'dir? (Hava direnci önemsiz)",
+          "With a slow-motion camera that records 240 frames per second, a student films an eraser released from rest. The video shows {N} frames while the eraser falls {h} cm to the table. According to this measurement, what is the gravitational acceleration, in m/s²? (Air resistance negligible)",
+          "Mit einer Zeitlupenkamera, die 240 Bilder pro Sekunde aufnimmt, filmt ein Schüler einen aus der Ruhe losgelassenen Radiergummi. Während er {h} cm bis auf den Tisch fällt, vergehen im Video {N} Bilder. Wie groß ist nach dieser Messung die Fallbeschleunigung in m/s²? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Düşme süresi: t = {N}/240 = {=t:2} s.", "Fall time: t = {N}/240 = {=t:2} s.", "Fallzeit: t = {N}/240 = {=t:2} s."),
+          w("g = 2h/t² = 2·{=h/100:3}/{=t:2}² = {=2*h/100/(t*t):1} m/s².", "g = 2h/t² = 2·{=h/100:3}/{=t:2}² = {=2*h/100/(t*t):1} m/s².", "g = 2h/t² = 2·{=h/100:3}/{=t:2}² = {=2*h/100/(t*t):1} m/s².")]),
+      },
+    ],
+  });
+  // ---------- Aile "k1011-g-olcum" (11 | hareket | orta): iki ölçümden g ----------
+  QB.add({
+    id: "fiz11-hareket-g-olcum-orta", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+    aile: "k1011-g-olcum", outcome: "FİZ.11.1.2", celdiriciIsaret: true,
+    unit: "m/s²", decimals: 1,
+    scenarios: [
+      { // k1 iki ışık kapısında perdeleme süreleri
+        vars: { v1: { values: [1, 2] }, s: { values: [40, 50, 60] }, gg: { values: [9.8] }, tau1: "20 / v1", tau2: "round(2000 / sqrt(v1 * v1 + 2 * gg * s / 100)) / 100" },
+        answer: "((20 / tau2) * (20 / tau2) - (20 / tau1) * (20 / tau1)) / (2 * s / 100)",
+        distractors: ["((20 / tau2) * (20 / tau2)) / (2 * s / 100)", "(20 / tau2 - 20 / tau1) * (20 / tau2 - 20 / tau1) / (2 * s / 100)", "((20 / tau2) * (20 / tau2) - (20 / tau1) * (20 / tau1)) / (s / 100)", "((20 / tau2) * (20 / tau2) + (20 / tau1) * (20 / tau1)) / (2 * s / 100)"],
+        figure: (v, f) => gFig(f, { kapi: [{ y: 0.25, et: "1" }, { y: 0.85, et: "2" }], not: FC(f, "kapılar arası " + f.n(v.s) + " cm", "gates " + f.n(v.s) + " cm apart", "Abstand " + f.n(v.s) + " cm") }),
+        text: X((w) => w("Çapı 2 cm olan bir bilye, düşey doğrultuda {s} cm aralıkla yerleştirilmiş iki ışık kapısından geçiyor. Bilye üstteki 1 numaralı kapının ışığını {tau1} ms, alttaki 2 numaralı kapının ışığını {tau2} ms süreyle kesiyor. Kesme süresince hızı sabit sayılırsa, bu ölçümlere göre yer çekimi ivmesi kaç m/s²'dir? (Hava direnci önemsiz)",
+          "A ball 2 cm in diameter passes through two light gates placed {s} cm apart vertically. It blocks the beam of the upper gate 1 for {tau1} ms and the beam of the lower gate 2 for {tau2} ms. Taking its speed as constant while it blocks a beam, what is the gravitational acceleration according to these measurements, in m/s²? (Air resistance negligible)",
+          "Eine Kugel mit 2 cm Durchmesser fällt durch zwei Lichtschranken, die senkrecht im Abstand {s} cm angebracht sind. Sie unterbricht den Strahl der oberen Schranke 1 für {tau1} ms und den der unteren Schranke 2 für {tau2} ms. Wie groß ist nach diesen Messungen die Fallbeschleunigung in m/s², wenn die Geschwindigkeit während der Unterbrechung als konstant gilt? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Kapılardaki hızlar: v₁ = 0,02/{=tau1/1000:5} = {=20/tau1:3} m/s, v₂ = 0,02/{=tau2/1000:5} = {=20/tau2:3} m/s.", "Speeds at the gates: v₁ = 0.02/{=tau1/1000:5} = {=20/tau1:3} m/s, v₂ = 0.02/{=tau2/1000:5} = {=20/tau2:3} m/s.", "Geschwindigkeiten an den Schranken: v₁ = 0,02/{=tau1/1000:5} = {=20/tau1:3} m/s, v₂ = 0,02/{=tau2/1000:5} = {=20/tau2:3} m/s."),
+          w("v₂² = v₁² + 2·g·s → g = ({=(20/tau2)*(20/tau2):2} − {=(20/tau1)*(20/tau1):2})/(2·{=s/100:2}) = {=((20/tau2)*(20/tau2)-(20/tau1)*(20/tau1))/(2*s/100):1} m/s².", "v₂² = v₁² + 2·g·s → g = ({=(20/tau2)*(20/tau2):2} − {=(20/tau1)*(20/tau1):2})/(2·{=s/100:2}) = {=((20/tau2)*(20/tau2)-(20/tau1)*(20/tau1))/(2*s/100):1} m/s².", "v₂² = v₁² + 2·g·s → g = ({=(20/tau2)*(20/tau2):2} − {=(20/tau1)*(20/tau1):2})/(2·{=s/100:2}) = {=((20/tau2)*(20/tau2)-(20/tau1)*(20/tau1))/(2*s/100):1} m/s².")]),
+      },
+      { // k2 bırakmadan itibaren iki kapıya varış süreleri
+        vars: { t1: { values: [0.2, 0.25] }, t2: { values: [0.4, 0.45, 0.5] }, gg: { values: [9.7, 9.8, 9.9] }, L: "round(50 * gg * (t2 * t2 - t1 * t1) * 10) / 10" },
+        answer: "2 * L / 100 / (t2 * t2 - t1 * t1)",
+        distractors: ["2 * L / 100 / ((t2 - t1) * (t2 - t1))", "L / 100 / (t2 * t2 - t1 * t1)", "2 * L / 100 / (t2 * t2)", "2 * L / 100 / (t2 * t2 + t1 * t1)"],
+        figure: (v, f) => gFig(f, { kapi: [{ y: 0.3, et: "1" }, { y: 0.9, et: "2" }], ekran: f.n(v.t1) + " s | " + f.n(v.t2) + " s", not: FC(f, "kapılar arası " + f.n(v.L) + " cm", "gates " + f.n(v.L) + " cm apart", "Abstand " + f.n(v.L) + " cm") }),
+        text: X((w) => w("Elektromıknatıstan durgun hâlden bırakılan bir bilye, aralarında {L} cm uzaklık bulunan iki ışık kapısından geçiyor. Sayaç, bırakma anından 1 numaralı kapıya kadar {t1} s, 2 numaralı kapıya kadar {t2} s ölçüyor. Kapıların bırakma noktasına uzaklıkları bilinmediğine göre, bu ölçümlerden yer çekimi ivmesi kaç m/s² bulunur? (Hava direnci önemsiz)",
+          "A ball released from rest by an electromagnet passes two light gates {L} cm apart. The timer measures {t1} s from release to gate 1 and {t2} s from release to gate 2. The distances of the gates from the release point are not known. What gravitational acceleration, in m/s², do these measurements give? (Air resistance negligible)",
+          "Eine von einem Elektromagneten aus der Ruhe losgelassene Kugel passiert zwei Lichtschranken im Abstand {L} cm. Der Zähler misst vom Loslassen bis Schranke 1 {t1} s und bis Schranke 2 {t2} s. Die Abstände der Schranken vom Loslasspunkt sind unbekannt. Welche Fallbeschleunigung in m/s² ergibt sich aus diesen Messungen? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Kapıların bırakma noktasına uzaklıkları ½·g·{t1}² ve ½·g·{t2}²'dir; aradaki fark L = ½·g·({t2}² − {t1}²).", "The gates are ½·g·{t1}² and ½·g·{t2}² below the release point; the difference is L = ½·g·({t2}² − {t1}²).", "Die Schranken liegen ½·g·{t1}² und ½·g·{t2}² unter dem Loslasspunkt; der Unterschied ist L = ½·g·({t2}² − {t1}²)."),
+          w("g = 2·{=L/100:3}/{=t2*t2-t1*t1:4} = {=2*L/100/(t2*t2-t1*t1):1} m/s².", "g = 2·{=L/100:3}/{=t2*t2-t1*t1:4} = {=2*L/100/(t2*t2-t1*t1):1} m/s².", "g = 2·{=L/100:3}/{=t2*t2-t1*t1:4} = {=2*L/100/(t2*t2-t1*t1):1} m/s².")]),
+      },
+      { // k3 h–t² grafiğinin eğimi
+        vars: { gg: { values: [9.6, 9.8, 10] }, x: { values: [0.2, 0.4] }, y: "gg * x / 2" },
+        answer: "2 * y / x",
+        distractors: ["y / x", "y / (2 * x)", "2 * y / sqrt(x)", "4 * y / x"],
+        figure: (v, f) => { const s = f.svg(340, 220); s.add(f.graph({ x: 74, y: 30, w: 200, h: 150, xmax: v.x * 1.3, ymax: v.y * 1.3, xticks: [v.x], yticks: [v.y], xLabel: "t² (s²)", yLabel: "h (m)", pts: [[0, 0], [v.x * 1.2, v.y * 1.2]] }), f.dashed(74 + 200 * v.x / (v.x * 1.3), 30 + 150 - 150 * v.y / (v.y * 1.3), 74 + 200 * v.x / (v.x * 1.3), 180), f.dashed(74, 30 + 150 - 150 * v.y / (v.y * 1.3), 74 + 200 * v.x / (v.x * 1.3), 30 + 150 - 150 * v.y / (v.y * 1.3))); return s; },
+        text: X((w) => w("Bir deneyde bilye farklı h yüksekliklerinden durgun hâlden bırakılıyor ve her seferinde düşme süresi t ölçülüyor. Ölçümlerle çizilen h–t² grafiği şekildeki gibi orijinden geçen bir doğrudur. Grafiğe göre yer çekimi ivmesi kaç m/s²'dir? (Hava direnci önemsiz)",
+          "In an experiment a ball is released from rest from different heights h, and each time the fall time t is measured. The h–t² graph drawn from the measurements is a straight line through the origin, as shown. According to the graph, what is the gravitational acceleration, in m/s²? (Air resistance negligible)",
+          "In einem Versuch wird eine Kugel aus verschiedenen Höhen h aus der Ruhe losgelassen und jedes Mal die Fallzeit t gemessen. Das aus den Messungen gezeichnete h-t²-Diagramm ist, wie abgebildet, eine Gerade durch den Ursprung. Wie groß ist laut Diagramm die Fallbeschleunigung in m/s²? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("h = ½·g·t² olduğundan doğrunun eğimi ½·g'dir: eğim = {=y:2}/{x} = {=y/x:2} m/s².", "Since h = ½·g·t², the slope of the line is ½·g: slope = {=y:2}/{x} = {=y/x:2} m/s².", "Wegen h = ½·g·t² ist die Steigung ½·g: Steigung = {=y:2}/{x} = {=y/x:2} m/s²."),
+          w("g = 2·eğim = {=2*y/x:1} m/s².", "g = 2·slope = {=2*y/x:1} m/s².", "g = 2·Steigung = {=2*y/x:1} m/s².")]),
+      },
+      { // k4 video karelerinden ardışık konumlar
+        vars: { gg: { values: [9.7, 9.8, 9.9] }, y1: { values: [10, 20] }, v: { values: [1, 1.5] }, y2: "round(100 * (y1 + 100 * (v * 0.05 + gg * 0.00125))) / 100", y3: "round(100 * (y1 + 100 * (v * 0.1 + gg * 0.005))) / 100" },
+        answer: "(y3 - 2 * y2 + y1) / 100 / 0.0025",
+        distractors: ["(y3 - y1) / 100 / 0.0025", "(y3 - 2 * y2 + y1) / 100 / 0.05", "(y3 - 2 * y2 + y1) / 100 / 0.005", "(y3 - y2) / 100 / 0.0025"],
+        figure: (v, f) => { const s = f.svg(340, 200); s.add(f.table(40, 40, [120, 70, 70, 70], 34, [[FC(f, "zaman (s)", "time (s)", "Zeit (s)"), "0", "0,05", "0,10"], [FC(f, "konum (cm)", "position (cm)", "Position (cm)"), f.n(v.y1), f.n(v.y2), f.n(v.y3)]]), f.text(170, 150, FC(f, "konum: tavandaki işaretten aşağı", "position: below a mark near the ceiling", "Position: unter einer Marke an der Decke"), { cls: "mut", halo: true })); return s; },
+        text: X((w) => w("Düşen bir topun videosu kare kare incelenerek, topun bir işaretin altındaki konumları 0,05 s arayla tablodaki gibi ölçülüyor. Bu ölçümlere göre yer çekimi ivmesi kaç m/s²'dir? (Hava direnci önemsiz)",
+          "A video of a falling ball is analysed frame by frame, and the ball's positions below a mark are measured 0.05 s apart, as in the table. According to these measurements, what is the gravitational acceleration, in m/s²? (Air resistance negligible)",
+          "Ein Video eines fallenden Balls wird Bild für Bild ausgewertet; die Positionen des Balls unter einer Marke werden im Abstand von 0,05 s gemessen, siehe Tabelle. Wie groß ist nach diesen Messungen die Fallbeschleunigung in m/s²? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Ardışık yer değiştirmeler: {=y2-y1:2} cm ve {=y3-y2:2} cm; farkları {=y3-2*y2+y1:2} cm.", "Successive displacements: {=y2-y1:2} cm and {=y3-y2:2} cm; their difference is {=y3-2*y2+y1:2} cm.", "Aufeinanderfolgende Verschiebungen: {=y2-y1:2} cm und {=y3-y2:2} cm; Unterschied {=y3-2*y2+y1:2} cm."),
+          w("Δx = g·Δt² → g = {=(y3-2*y2+y1)/100:4} m / 0,0025 s² = {=(y3-2*y2+y1)/100/0.0025:1} m/s².", "Δx = g·Δt² → g = {=(y3-2*y2+y1)/100:4} m / 0.0025 s² = {=(y3-2*y2+y1)/100/0.0025:1} m/s².", "Δx = g·Δt² → g = {=(y3-2*y2+y1)/100:4} m / 0,0025 s² = {=(y3-2*y2+y1)/100/0.0025:1} m/s².")]),
+      },
+      { // k5 tek kapıda hız ölçümü
+        vars: { gg: { values: [9.7, 9.8, 9.9] }, h: { values: [0.5, 0.8, 1.2] }, v: "round(100 * sqrt(2 * gg * h)) / 100" },
+        answer: "v * v / (2 * h)",
+        distractors: ["v * v / h", "v / (2 * h)", "2 * v * v / h", "v * v / (4 * h)"],
+        figure: (v, f) => gFig(f, { kapi: [{ y: 0.9 }], h: "h = " + f.n(v.h) + " m", hy: 0.9, ekran: "v = " + f.n(v.v) + " m/s" }),
+        text: X((w) => w("Durgun hâlden bırakılan bir bilye, bırakıldığı noktanın {h} m altındaki bir hız ölçerden {v} m/s hızla geçiyor. Bu ölçüme göre yer çekimi ivmesi kaç m/s²'dir? (Hava direnci önemsiz)",
+          "A ball released from rest passes a speed sensor {h} m below the release point at {v} m/s. According to this measurement, what is the gravitational acceleration, in m/s²? (Air resistance negligible)",
+          "Eine aus der Ruhe losgelassene Kugel passiert einen Geschwindigkeitssensor {h} m unter dem Loslasspunkt mit {v} m/s. Wie groß ist nach dieser Messung die Fallbeschleunigung in m/s²? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Zamansız hız bağıntısı: v² = 2·g·h.", "Time-independent equation: v² = 2·g·h.", "Zeitfreie Gleichung: v² = 2·g·h."),
+          w("g = {v}²/(2·{h}) = {=v*v:3}/{=2*h:1} = {=v*v/(2*h):1} m/s².", "g = {v}²/(2·{h}) = {=v*v:3}/{=2*h:1} = {=v*v/(2*h):1} m/s².", "g = {v}²/(2·{h}) = {=v*v:3}/{=2*h:1} = {=v*v/(2*h):1} m/s².")]),
+      },
+    ],
+  });
+  // ---------- Aile "k1011-g-olcum" (11 | hareket | zor): ölçüm hatası ve iki adımlı ölçümler ----------
+  QB.add({
+    id: "fiz11-hareket-g-olcum-zor", subject: "fizik", topic: "hareket", grade: 11, level: 3,
+    aile: "k1011-g-olcum", outcome: "FİZ.11.1.2", celdiriciIsaret: true,
+    unit: "m/s²", decimals: 2,
+    scenarios: [
+      { // k1 kronometreyi geç durdurmanın etkisi
+        vars: { h: { values: [5, 11.25, 20] }, dl: { values: [0.1, 0.2] }, T: "sqrt(h / 5)" },
+        answer: "2 * h / ((T + dl) * (T + dl))",
+        distractors: ["2 * h / ((T - dl) * (T - dl))", "10", "2 * h / (T * T + dl)", "h / ((T + dl) * (T + dl))"],
+        figure: (v, f) => gFig(f, { ust: "el", h: "h = " + f.n(v.h) + " m", ekran: "? s", not: FC(f, "geç durdurma: " + f.n(v.dl) + " s", "stopped late: " + f.n(v.dl) + " s", "zu spät: " + f.n(v.dl) + " s") }),
+        text: X((w) => w("Bir öğrenci, {h} m yükseklikten bırakılan bir topun düşme süresini el kronometresiyle ölçüyor. Kronometreyi bırakma anında doğru başlatıyor ama topun yere çarptığını gördükten {dl} s sonra durdurabiliyor. Öğrenci h = ½·g·t² bağıntısını bu ölçtüğü süreyle kullanırsa yer çekimi ivmesini kaç m/s² bulur? (Gerçekte g = 10 m/s²; hava direnci önemsiz)",
+          "A student times the fall of a ball released from a height of {h} m with a hand stopwatch. The stopwatch is started correctly at release, but the student manages to stop it only {dl} s after seeing the ball hit the ground. If the student uses h = ½·g·t² with this measured time, what value of the gravitational acceleration, in m/s², does the student get? (Actually g = 10 m/s²; air resistance negligible)",
+          "Ein Schüler misst mit einer Handstoppuhr die Fallzeit eines aus {h} m Höhe losgelassenen Balls. Er startet die Uhr beim Loslassen richtig, stoppt sie aber erst {dl} s, nachdem er den Aufprall gesehen hat. Welchen Wert der Fallbeschleunigung in m/s² erhält er, wenn er h = ½·g·t² mit dieser gemessenen Zeit verwendet? (In Wirklichkeit g = 10 m/s²; Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Gerçek düşme süresi: {h} = 5·t² → t = {=T:1} s; ölçülen süre {=T:1} + {dl} = {=T+dl:2} s.", "Actual fall time: {h} = 5·t² → t = {=T:1} s; the measured time is {=T:1} + {dl} = {=T+dl:2} s.", "Tatsächliche Fallzeit: {h} = 5·t² → t = {=T:1} s; gemessen werden {=T:1} + {dl} = {=T+dl:2} s."),
+          w("g' = 2·{h}/{=T+dl:2}² = {=2*h/((T+dl)*(T+dl)):2} m/s²; süre uzun ölçüldüğü için g küçük bulunur.", "g' = 2·{h}/{=T+dl:2}² = {=2*h/((T+dl)*(T+dl)):2} m/s²; the time is measured too long, so g comes out too small.", "g' = 2·{h}/{=T+dl:2}² = {=2*h/((T+dl)*(T+dl)):2} m/s²; die Zeit ist zu lang gemessen, daher ergibt sich g zu klein.")]),
+      },
+      { // k2 üst kapıdaki hız ve kapılar arası süre
+        vars: { v1: { values: [1, 2] }, T: { values: [0.2, 0.25, 0.3] }, gg: { values: [9.8, 9.81] }, tau1: "20 / v1", L: "round(100 * (v1 * T + gg * T * T / 2) * 10) / 10" },
+        answer: "2 * (L / 100 - (20 / tau1) * T) / (T * T)",
+        distractors: ["2 * L / 100 / (T * T)", "(L / 100 - (20 / tau1) * T) / (T * T)", "2 * (L / 100 + (20 / tau1) * T) / (T * T)", "(L / 100) / T / T"],
+        figure: (v, f) => gFig(f, { kapi: [{ y: 0.25, et: "1" }, { y: 0.85, et: "2" }], ekran: f.n(v.tau1) + " ms | " + f.n(v.T) + " s", not: FC(f, "kapılar arası " + f.n(v.L) + " cm", "gates " + f.n(v.L) + " cm apart", "Abstand " + f.n(v.L) + " cm") }),
+        text: X((w) => w("Çapı 2 cm olan bir bilye düşerken, üstteki 1 numaralı ışık kapısının ışığını {tau1} ms süreyle kesiyor. Bilye 1 numaralı kapıdan {L} cm aşağıdaki 2 numaralı kapıya {T} s'de varıyor. Bu ölçümlere göre yer çekimi ivmesi kaç m/s²'dir? (Kesme süresince hız sabit sayılır; hava direnci önemsiz)",
+          "A falling ball 2 cm in diameter blocks the beam of the upper light gate 1 for {tau1} ms. It reaches gate 2, {L} cm below gate 1, after {T} s. According to these measurements, what is the gravitational acceleration, in m/s²? (Take the speed as constant while the beam is blocked; air resistance negligible)",
+          "Eine fallende Kugel mit 2 cm Durchmesser unterbricht den Strahl der oberen Lichtschranke 1 für {tau1} ms. Sie erreicht die {L} cm tiefer liegende Schranke 2 nach {T} s. Wie groß ist nach diesen Messungen die Fallbeschleunigung in m/s²? (Geschwindigkeit während der Unterbrechung konstant; Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("1 numaralı kapıdaki hız: v₁ = 0,02 m / {=tau1/1000:3} s = {=20/tau1:1} m/s.", "Speed at gate 1: v₁ = 0.02 m / {=tau1/1000:3} s = {=20/tau1:1} m/s.", "Geschwindigkeit an Schranke 1: v₁ = 0,02 m / {=tau1/1000:3} s = {=20/tau1:1} m/s."),
+          w("L = v₁·t + ½·g·t² → g = 2·({=L/100:3} − {=20/tau1:1}·{T})/{T}² = {=2*(L/100-(20/tau1)*T)/(T*T):2} m/s².", "L = v₁·t + ½·g·t² → g = 2·({=L/100:3} − {=20/tau1:1}·{T})/{T}² = {=2*(L/100-(20/tau1)*T)/(T*T):2} m/s².", "L = v₁·t + ½·g·t² → g = 2·({=L/100:3} − {=20/tau1:1}·{T})/{T}² = {=2*(L/100-(20/tau1)*T)/(T*T):2} m/s².")]),
+      },
+      { // k3 bilinmeyen gezegende ölçülen g ile çarpma hızı
+        vars: { gp: { values: [1.6, 3.7, 8.9] }, t1: { values: [1, 2] }, h1: "gp * t1 * t1 / 2", h2: { values: [10, 20] } },
+        answer: "sqrt(2 * (2 * h1 / (t1 * t1)) * h2)", unit: "m/s",
+        distractors: ["sqrt(20 * h2)", "2 * h1 / (t1 * t1) * sqrt(h2)", "sqrt((2 * h1 / (t1 * t1)) * h2)", "2 * h1 / t1"],
+        figure: (v, f) => gFig(f, { ust: "sonda", h: "h₁ = " + f.n(v.h1) + " m", not: "t₁ = " + f.n(v.t1) + " s" }),
+        text: X((w) => w("Atmosferi olmayan bir gök cismine inen bir araç, bir deney kapsülünü {h1} m yükseklikten serbest bırakıyor ve kapsülün {t1} s'de yüzeye indiğini ölçüyor. Aynı gök cisminde {h2} m yükseklikten serbest bırakılan bir cisim yüzeye kaç m/s hızla çarpar?",
+          "A craft landing on a celestial body without an atmosphere releases a test capsule from a height of {h1} m and measures that it reaches the surface in {t1} s. At what speed, in m/s, does a body released from rest from a height of {h2} m on the same body hit the surface?",
+          "Ein Landefahrzeug auf einem Himmelskörper ohne Atmosphäre lässt eine Testkapsel aus {h1} m Höhe los und misst, dass sie in {t1} s die Oberfläche erreicht. Mit welcher Geschwindigkeit in m/s trifft ein auf demselben Himmelskörper aus {h2} m Höhe losgelassener Körper auf die Oberfläche?")),
+        steps: X((w) => [
+          w("Önce çekim ivmesi: g = 2·{h1}/{t1}² = {=2*h1/(t1*t1):2} m/s².", "First the gravitational acceleration: g = 2·{h1}/{t1}² = {=2*h1/(t1*t1):2} m/s².", "Zuerst die Fallbeschleunigung: g = 2·{h1}/{t1}² = {=2*h1/(t1*t1):2} m/s²."),
+          w("v = √(2·g·h₂) = √(2·{=2*h1/(t1*t1):2}·{h2}) = {=sqrt(2*(2*h1/(t1*t1))*h2):2} m/s.", "v = √(2·g·h₂) = √(2·{=2*h1/(t1*t1):2}·{h2}) = {=sqrt(2*(2*h1/(t1*t1))*h2):2} m/s.", "v = √(2·g·h₂) = √(2·{=2*h1/(t1*t1):2}·{h2}) = {=sqrt(2*(2*h1/(t1*t1))*h2):2} m/s.")]),
+      },
+      { // k4 video: aralıklı iki kare çiftinde yer değiştirmeler
+        vars: { gg: { values: [9.7, 9.8, 9.9] }, v: { values: [1, 2] }, dy1: "round(100 * 100 * (v / 60 + gg / 7200)) / 100", dy2: "round(100 * (dy1 + 100 * 6 * gg / 3600)) / 100" },
+        answer: "(dy2 - dy1) / 100 / (6 / 3600)",
+        distractors: ["(dy2 - dy1) / 100 / (1 / 3600)", "(dy2 - dy1) / 100 / (6 / 60)", "(dy2 - dy1) / 100 / (7 / 3600)", "(dy2 + dy1) / 100 / (6 / 3600)"],
+        figure: (v, f) => { const s = f.svg(340, 200); s.add(f.table(30, 40, [130, 140], 34, [[FC(f, "kareler", "frames", "Bilder"), FC(f, "yer değiştirme", "displacement", "Verschiebung")], ["n → n+1", f.n(v.dy1) + " cm"], ["n+6 → n+7", f.n(v.dy2) + " cm"]]), f.text(170, 168, "60 " + FC(f, "kare/s", "frames/s", "Bilder/s"), { cls: "mut", halo: true })); return s; },
+        text: X((w) => w("Saniyede 60 kare çeken bir kamerayla düşen bir top kaydediliyor. Topun n. kareden (n+1). kareye yer değiştirmesi {dy1} cm, (n+6). kareden (n+7). kareye yer değiştirmesi {dy2} cm ölçülüyor. Bu ölçümlere göre yer çekimi ivmesi kaç m/s²'dir? (Hava direnci önemsiz)",
+          "A falling ball is filmed with a camera that records 60 frames per second. The ball's displacement from frame n to frame n+1 is {dy1} cm and from frame n+6 to frame n+7 is {dy2} cm. According to these measurements, what is the gravitational acceleration, in m/s²? (Air resistance negligible)",
+          "Ein fallender Ball wird mit einer Kamera mit 60 Bildern pro Sekunde aufgenommen. Seine Verschiebung von Bild n zu Bild n+1 beträgt {dy1} cm, von Bild n+6 zu Bild n+7 {dy2} cm. Wie groß ist nach diesen Messungen die Fallbeschleunigung in m/s²? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Kareler arası süre Δt = 1/60 s. İki aralığın başlangıçları 6·Δt ayrıktır; bu sürede hız g·6·Δt artar, bu yüzden yer değiştirme farkı g·6·Δt² olur.", "The time between frames is Δt = 1/60 s. The two intervals start 6·Δt apart; in that time the speed grows by g·6·Δt, so the displacements differ by g·6·Δt².", "Die Zeit zwischen zwei Bildern ist Δt = 1/60 s. Die beiden Intervalle beginnen 6·Δt auseinander; in dieser Zeit wächst die Geschwindigkeit um g·6·Δt, die Verschiebungen unterscheiden sich also um g·6·Δt²."),
+          w("g = ({dy2} − {dy1}) cm / (6/3600 s²) = {=(dy2-dy1)/100:4}·600 = {=(dy2-dy1)/100/(6/3600):2} m/s².", "g = ({dy2} − {dy1}) cm / (6/3600 s²) = {=(dy2-dy1)/100:4}·600 = {=(dy2-dy1)/100/(6/3600):2} m/s².", "g = ({dy2} − {dy1}) cm / (6/3600 s²) = {=(dy2-dy1)/100:4}·600 = {=(dy2-dy1)/100/(6/3600):2} m/s².")]),
+      },
+      { // k5 düşey borunun iki ucundaki sensörler
+        vars: { v1: { values: [1, 2] }, T: { values: [0.2, 0.3] }, gg: { values: [9.8, 9.81] }, tau1: "20 / v1", tau2: "round(2000 / (v1 + gg * T)) / 100" },
+        answer: "(20 / tau2 - 20 / tau1) / T",
+        distractors: ["20 / tau2 / T", "(20 / tau2 + 20 / tau1) / T", "(tau1 - tau2) / T", "(20 / tau2 - 20 / tau1) / (2 * T)"],
+        figure: (v, f) => gFig(f, { kapi: [{ y: 0.25, et: "1" }, { y: 0.85, et: "2" }], ekran: f.n(v.tau1) + " | " + f.n(v.tau2) + " ms", not: "t₁₂ = " + f.n(v.T) + " s" }),
+        text: X((w) => w("Şeffaf, düşey bir borunun üst ucunda 1, alt ucunda 2 numaralı sensör var. Boruya atılan 2 cm çaplı bilye 1 numaralı sensörün önünden {tau1} ms'de, 2 numaralı sensörün önünden {tau2} ms'de geçiyor. Sensörler arasındaki yolu ise {T} s'de alıyor. Bilyenin hızı her sensörün önünden geçerken sabit sayılırsa, yer çekimi ivmesi kaç m/s² bulunur? (Hava direnci önemsiz)",
+          "A transparent vertical tube has sensor 1 at its top end and sensor 2 at its bottom end. A ball 2 cm in diameter dropped into the tube takes {tau1} ms to pass sensor 1 and {tau2} ms to pass sensor 2. It covers the distance between the sensors in {T} s. Taking the ball's speed as constant while it passes each sensor, what gravitational acceleration, in m/s², is obtained? (Air resistance negligible)",
+          "Ein durchsichtiges senkrechtes Rohr hat oben Sensor 1 und unten Sensor 2. Eine in das Rohr geworfene Kugel mit 2 cm Durchmesser braucht {tau1} ms, um an Sensor 1 vorbeizufliegen, und {tau2} ms an Sensor 2. Die Strecke zwischen den Sensoren legt sie in {T} s zurück. Welche Fallbeschleunigung in m/s² ergibt sich, wenn die Geschwindigkeit an jedem Sensor als konstant gilt? (Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Hızlar: v₁ = 0,02/{=tau1/1000:3} = {=20/tau1:2} m/s, v₂ = 0,02/{=tau2/1000:5} = {=20/tau2:3} m/s.", "Speeds: v₁ = 0.02/{=tau1/1000:3} = {=20/tau1:2} m/s, v₂ = 0.02/{=tau2/1000:5} = {=20/tau2:3} m/s.", "Geschwindigkeiten: v₁ = 0,02/{=tau1/1000:3} = {=20/tau1:2} m/s, v₂ = 0,02/{=tau2/1000:5} = {=20/tau2:3} m/s."),
+          w("g = (v₂ − v₁)/t = ({=20/tau2:3} − {=20/tau1:2})/{T} = {=(20/tau2-20/tau1)/T:2} m/s².", "g = (v₂ − v₁)/t = ({=20/tau2:3} − {=20/tau1:2})/{T} = {=(20/tau2-20/tau1)/T:2} m/s².", "g = (v₂ − v₁)/t = ({=20/tau2:3} − {=20/tau1:2})/{T} = {=(20/tau2-20/tau1)/T:2} m/s².")]),
       },
     ],
   });

@@ -123,4 +123,29 @@ S["fiz11-hareket-damla-olcum-zor"] = (s) => {
   if (k === 5) { const T = varana(0, 10, s.H).t; return s.H - dus(T - s.dt); }
 };
 
+// g ölçümü: bilinmeyen g, benzetimle ölçülen niceliği veren değer olarak kökle bulunur
+const gBul = (fn) => kok(fn, 0.1, 100);
+S["fiz11-hareket-g-olcum-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 4) return gBul((g) => dus(s.t, g) - s.h);
+  const t = k === 5 ? s.N / 240 : s.t;
+  return gBul((g) => dus(t, g) - s.h / 100);
+};
+S["fiz11-hareket-g-olcum-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const v1 = 0.02 / (s.tau1 / 1000), v2 = 0.02 / (s.tau2 / 1000); return gBul((g) => varana(v1, g, s.s / 100).v - v2); }
+  if (k === 2) return gBul((g) => dus(s.t2, g) - dus(s.t1, g) - s.L / 100);
+  if (k === 3) return gBul((g) => dus(Math.sqrt(s.x), g) - s.y);
+  if (k === 4) { const dt = 0.05; return gBul((g) => { const u = kok((v) => benzet(v, [{ a: g, T: dt }]).x - (s.y2 - s.y1) / 100, -50, 50); return benzet(u, [{ a: g, T: 2 * dt }]).x - (s.y3 - s.y1) / 100; }); }
+  if (k === 5) return gBul((g) => varana(0, g, s.h).v - s.v);
+};
+S["fiz11-hareket-g-olcum-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const T = varana(0, 10, s.h).t; return gBul((g) => dus(T + s.dl, g) - s.h); }
+  if (k === 2) { const v1 = 0.02 / (s.tau1 / 1000); return gBul((g) => benzet(v1, [{ a: g, T: s.T }]).x - s.L / 100); }
+  if (k === 3) { const g = gBul((gg) => dus(s.t1, gg) - s.h1); return varana(0, g, s.h2).v; }
+  if (k === 4) { const dt = 1 / 60; return gBul((g) => { const u = kok((v) => benzet(v, [{ a: g, T: dt }]).x - s.dy1 / 100, -50, 50); const r = benzet(u, [{ a: g, T: 6 * dt }]); return benzet(r.v, [{ a: g, T: dt }]).x - s.dy2 / 100; }); }
+  if (k === 5) { const v1 = 0.02 / (s.tau1 / 1000), v2 = 0.02 / (s.tau2 / 1000); return gBul((g) => benzet(v1, [{ a: g, T: s.T }]).v - v2); }
+};
+
 module.exports = S;
