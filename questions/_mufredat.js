@@ -1607,4 +1607,8 @@ QB.curriculum({
   "fiz12-tork-kutleli-makara-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
   "fiz12-tork-yuvarlanma-egik-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti
   "fiz12-tork-fren-disk-zor": 12,  // FİZ.12.1.5 eylemsizlik momenti (+ FİZ.12.1.1 tork)
+  // --- k9p1 (#186) ---
+  "fiz9-kuvvet-net-kuvvet-kolay": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerin bileşkesi
+  "fiz9-kuvvet-net-kuvvet-orta": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerin bileşkesi
+  "fiz9-kuvvet-net-kuvvet-zor": 9,  // FİZ.9.2.3 aynı doğrultudaki kuvvetlerin bileşkesi
 });
