@@ -1617,4 +1617,9 @@ QB.curriculum({
   "fiz9-kuvvet-kareli-kuvvet-kolay": 9,  // FİZ.9.2.4 vektörlerin toplanması (kareli kâğıt)
   "fiz9-kuvvet-kareli-kuvvet-orta": 9,  // FİZ.9.2.4 vektörlerin toplanması (kareli kâğıt)
   "fiz9-kuvvet-kareli-kuvvet-zor": 9,  // FİZ.9.2.4 vektörlerin toplanması (kareli kâğıt)
+  "fiz9-kuvvet-bileske-aralik-orta": 9,  // FİZ.9.2.4 iki kuvvetin bileşkesinin alabileceği değerler
+  "fiz9-kuvvet-bileske-aralik-zor": 9,  // FİZ.9.2.4 iki kuvvetin bileşkesinin alabileceği değerler
+  "fiz9-kuvvet-esit-kuvvet-aci-orta": 9,  // FİZ.9.2.4 eşit kuvvetlerin özel açılarda bileşkesi
+  "fiz9-kuvvet-esit-kuvvet-aci-zor": 9,  // FİZ.9.2.4 eşit kuvvetlerin özel açılarda bileşkesi
+  "fiz9-kuvvet-menzil-birim-zor": 9,  // FİZ.9.2.5 temel kuvvetlerin menzilleri
 });

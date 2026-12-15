@@ -617,5 +617,391 @@
     ],
   });
 
+  // =====================================================================================
+  // İki kuvvet ve aradaki açı. o: {F1, F2, aci (metin), sag: [satırlar], aciDer (çizim açısı, derece)}
+  const ikiFig = (f, o) => {
+    const s = f.svg(300, 200), ox = 60, oy = 150, d = o.aciDer ?? 55, L2 = 110;
+    const x2 = ox + L2 * Math.cos(d * Math.PI / 180), y2 = oy - L2 * Math.sin(d * Math.PI / 180);
+    s.add(f.dot(ox, oy), f.arrow(ox, oy, ox + 130, oy, "acc", 8), f.text(ox + 110, oy + 18, o.F1, { cls: "b", halo: true }));
+    s.add(f.arrow(ox, oy, x2, y2, "acc", 8), f.text(x2 - 6, y2 - 12, o.F2, { a: "end", cls: "b", halo: true }));
+    const r = 34, ax = ox + r * Math.cos(d * Math.PI / 180), ay = oy - r * Math.sin(d * Math.PI / 180);
+    s.add(f.path(`M${ox + r} ${oy} A${r} ${r} 0 0 0 ${ax.toFixed(1)} ${ay.toFixed(1)}`, "thin"), f.text(ox + r + 10, oy - 16, o.aci || "θ", { a: "start", halo: true }));
+    (o.sag || []).forEach((t, i) => s.add(f.text(292, 26 + i * 22, t, { a: "end", cls: "b", halo: true })));
+    return s;
+  };
+  // Eşit kuvvetler: n ok, açılar dereceyle. o: {acilar: [..], et (etiket), aciEt, cap, kesik (kesilen okun sırası)}
+  const esitFig = (f, o) => {
+    const s = f.svg(300, 220), ox = 150, oy = 115, L = 84;
+    s.add(f.dot(ox, oy));
+    o.acilar.forEach((a, i) => {
+      const x = ox + L * Math.cos(a * Math.PI / 180), y = oy - L * Math.sin(a * Math.PI / 180);
+      if (o.kesik === i) s.add(f.dashed(ox, oy, x, y), f.text(x, y - 10, "✕", { cls: "b", halo: true }));
+      else s.add(f.arrow(ox, oy, x, y, "acc", 8), f.text(x + 14 * Math.cos(a * Math.PI / 180), y - 14 * Math.sin(a * Math.PI / 180), o.et, { cls: "b", halo: true }));
+    });
+    if (o.aciEt) s.add(f.text(ox + 26, oy - 34, o.aciEt, { a: "start", cls: "mut", halo: true }));
+    if (o.alt) s.add(f.arrow(ox, oy, ox, oy + 90, "", 8), f.text(ox + 8, oy + 80, o.alt, { a: "start", cls: "b", halo: true }));
+    if (o.cap) s.add(f.text(8, 212, o.cap, { a: "start", cls: "mut", halo: true }));
+    return s;
+  };
+  const RMX = (f, v) => FC(f, "R en büyük = " + N(f, v), "R max = " + N(f, v), "R max = " + N(f, v));
+  const RMN = (f, v) => FC(f, "R en küçük = " + N(f, v), "R min = " + N(f, v), "R min = " + N(f, v));
+  const RDK = (f, v) => FC(f, "R (dik) = " + N(f, v), "R (90°) = " + N(f, v), "R (90°) = " + N(f, v));
+
+  // ---------- Aile "k9p2-bileske-aralik" (9 | kuvvet | orta): en büyük ve en küçük bileşke ----------
+  const ab2 = { a: { values: [40, 50, 60, 75] }, b: { values: [10, 15, 20, 30] } };
+  QB.add({
+    id: "fiz9-kuvvet-bileske-aralik-orta", subject: "fizik", topic: "kuvvet", grade: 9, level: 2,
+    aile: "k9p2-bileske-aralik",
+    unit: "N", decimals: 0,
+    scenarios: [
+      { // k1 büyük kuvvet
+        vars: ab2, answer: "a",
+        distractors: ["b", "a + b", "(a + b) / 2", "a - b"],
+        figure: (v, f) => ikiFig(f, { F1: "F₁ = ?", F2: "F₂", sag: [RMX(f, v.a + v.b), RMN(f, v.a - v.b)] }),
+        text: X((w) => w("Bir kutuya iki iple yatay kuvvet uygulanıyor; ipler arasındaki açı istenildiği gibi değiştirilebiliyor. İki kuvvetin bileşkesi en çok {=a+b} N, en az {=a-b} N olabiliyor. Büyük olan kuvvet kaç N'dur?",
+          "Two ropes pull a box horizontally and the angle between them can be changed at will. The resultant of the two forces can be at most {=a+b} N and at least {=a-b} N. What is the larger force, in N?",
+          "Zwei Seile ziehen waagerecht an einer Kiste; der Winkel zwischen ihnen ist beliebig einstellbar. Die Resultierende ist höchstens {=a+b} N und mindestens {=a-b} N. Wie groß ist die größere Kraft in N?")),
+        steps: X((w) => [
+          w("En büyük bileşke aynı yönde: F₁ + F₂ = {=a+b}; en küçük zıt yönde: F₁ − F₂ = {=a-b}.", "Largest resultant in the same direction: F₁ + F₂ = {=a+b}; smallest in opposite directions: F₁ − F₂ = {=a-b}.", "Größte Resultierende bei gleicher Richtung: F₁ + F₂ = {=a+b}; kleinste bei entgegengesetzter: F₁ − F₂ = {=a-b}."),
+          w("Toplayınca 2F₁ = {=2*a} → F₁ = {a} N.", "Adding: 2F₁ = {=2*a} → F₁ = {a} N.", "Addieren: 2F₁ = {=2*a} → F₁ = {a} N.")]),
+      },
+      { // k2 küçük kuvvet
+        vars: ab2, answer: "b",
+        distractors: ["a", "a - b", "(a - b) / 2", "a + b"],
+        figure: (v, f) => ikiFig(f, { F1: "F₁", F2: "F₂ = ?", sag: [RMX(f, v.a + v.b), RMN(f, v.a - v.b)] }),
+        text: X((w) => w("İki römorkör bir gemiyi farklı açılarla çekebiliyor. Römorkörlerin kuvvetlerinin bileşkesi en çok {=a+b} kN, en az {=a-b} kN olabiliyor. Küçük olan kuvvet kaç kN'dur?",
+          "Two tugboats can pull a ship at different angles. The resultant of their forces can be at most {=a+b} kN and at least {=a-b} kN. What is the smaller force, in kN?",
+          "Zwei Schlepper können ein Schiff unter verschiedenen Winkeln ziehen. Die Resultierende ihrer Kräfte ist höchstens {=a+b} kN und mindestens {=a-b} kN. Wie groß ist die kleinere Kraft in kN?")),
+        unit: "kN",
+        steps: X((w) => [
+          w("F₁ + F₂ = {=a+b}, F₁ − F₂ = {=a-b}.", "F₁ + F₂ = {=a+b}, F₁ − F₂ = {=a-b}.", "F₁ + F₂ = {=a+b}, F₁ − F₂ = {=a-b}."),
+          w("Çıkarınca 2F₂ = {=2*b} → F₂ = {b} kN.", "Subtracting: 2F₂ = {=2*b} → F₂ = {b} kN.", "Subtrahieren: 2F₂ = {=2*b} → F₂ = {b} kN.")]),
+      },
+      { // k3 F1 ve en büyükten en küçük
+        vars: ab2, answer: "a - b",
+        distractors: ["a + b", "b", "a", "2 * b"],
+        figure: (v, f) => ikiFig(f, { F1: "F₁ = " + N(f, v.a), F2: "F₂", sag: [RMX(f, v.a + v.b), FC(f, "R en küçük = ?", "R min = ?", "R min = ?")] }),
+        text: X((w) => w("İki köpek bir kızağı farklı yönlerde çekebiliyor. Birinci köpeğin kuvveti {a} N ve ikinci köpeğin kuvveti ondan küçük. Kuvvetlerin bileşkesi en çok {=a+b} N olabildiğine göre en az kaç N olabilir?",
+          "Two dogs can pull a sled in different directions. The first dog pulls with {a} N and the second with a smaller force. If the resultant can be at most {=a+b} N, what is the smallest it can be, in N?",
+          "Zwei Hunde können einen Schlitten in verschiedene Richtungen ziehen. Der erste zieht mit {a} N, der zweite mit einer kleineren Kraft. Wenn die Resultierende höchstens {=a+b} N beträgt, welchen kleinsten Wert kann sie annehmen, in N?")),
+        steps: X((w) => [
+          w("F₂ = {=a+b} − {a} = {b} N.", "F₂ = {=a+b} − {a} = {b} N.", "F₂ = {=a+b} − {a} = {b} N."),
+          w("En küçük bileşke zıt yönde: {a} − {b} = {=a-b} N.", "Smallest resultant in opposite directions: {a} − {b} = {=a-b} N.", "Kleinste Resultierende bei entgegengesetzter Richtung: {a} − {b} = {=a-b} N.")]),
+      },
+      { // k4 tam sayı bileşke değerleri
+        vars: { a: { values: [12, 15, 20, 25] }, b: { values: [3, 4, 5, 7] } },
+        answer: "2 * b + 1", unit: { tr: "değer", en: "values", de: "Werte" },
+        distractors: ["2 * b", "a + b", "2 * b - 1", "b + 1"],
+        figure: (v, f) => ikiFig(f, { F1: "F₁ = " + N(f, v.a), F2: "F₂ = " + N(f, v.b) }),
+        text: X((w) => w("Bir cisme büyüklükleri {a} N ve {b} N olan iki kuvvet etki ediyor; kuvvetler arasındaki açı istenildiği gibi değiştirilebiliyor. Bileşke kuvvetin büyüklüğü N cinsinden tam sayı olarak kaç farklı değer alabilir?",
+          "Two forces of {a} N and {b} N act on a body, and the angle between them can be set at will. How many different whole-number values, in N, can the magnitude of the resultant take?",
+          "Auf einen Körper wirken zwei Kräfte von {a} N und {b} N; der Winkel zwischen ihnen ist beliebig. Wie viele verschiedene ganzzahlige Werte in N kann der Betrag der Resultierenden annehmen?")),
+        steps: X((w) => [
+          w("Bileşke {a} − {b} = {=a-b} N ile {a} + {b} = {=a+b} N arasında her değeri alır.", "The resultant takes every value from {a} − {b} = {=a-b} N to {a} + {b} = {=a+b} N.", "Die Resultierende nimmt jeden Wert von {a} − {b} = {=a-b} N bis {a} + {b} = {=a+b} N an."),
+          w("Tam sayılar: {=a+b} − {=a-b} + 1 = {=2*b+1} değer.", "Whole numbers: {=a+b} − {=a-b} + 1 = {=2*b+1} values.", "Ganze Zahlen: {=a+b} − {=a-b} + 1 = {=2*b+1} Werte.")]),
+      },
+      { // k5 küçük kuvvet ve en küçük bileşkeden en büyük
+        vars: { a: { values: [15, 20, 25] }, m: { values: [5, 10, 15] } },
+        answer: "2 * a + m",
+        distractors: ["a + m", "2 * a - m", "a + 2 * m", "2 * (a + m)"],
+        figure: (v, f) => ikiFig(f, { F1: "F₁ = " + N(f, v.a), F2: "F₂ > F₁", sag: [RMN(f, v.m), FC(f, "R en büyük = ?", "R max = ?", "R max = ?")] }),
+        text: X((w) => w("İki işçi bir sandığı farklı açılarda itebiliyor. Birinci işçinin kuvveti {a} N, ikincininki bundan büyük. Kuvvetlerin bileşkesi en az {m} N olabildiğine göre en çok kaç N olabilir?",
+          "Two workers can push a crate at different angles. The first worker pushes with {a} N and the second with a larger force. If the resultant can be as small as {m} N, what is the largest it can be, in N?",
+          "Zwei Arbeiter können eine Kiste unter verschiedenen Winkeln schieben. Der erste schiebt mit {a} N, der zweite mit einer größeren Kraft. Wenn die Resultierende mindestens {m} N beträgt, wie groß kann sie höchstens werden, in N?")),
+        steps: X((w) => [
+          w("F₂ − {a} = {m} → F₂ = {=a+m} N.", "F₂ − {a} = {m} → F₂ = {=a+m} N.", "F₂ − {a} = {m} → F₂ = {=a+m} N."),
+          w("En büyük bileşke: {a} + {=a+m} = {=2*a+m} N.", "Largest resultant: {a} + {=a+m} = {=2*a+m} N.", "Größte Resultierende: {a} + {=a+m} = {=2*a+m} N.")]),
+      },
+    ],
+  });
+
+  // ---------- (9 | kuvvet | zor): en büyük / en küçük / dik bileşke arasında geçiş ----------
+  // Üçlüler (a > b): (4,3,5), (12,5,13), (15,8,17), (24,7,25)
+  const UCZ = (kv) => ({ t: { values: [1, 2, 3, 4] }, k: { values: kv }, a: "pick(t, 4, 12, 15, 24) * k", b: "pick(t, 3, 5, 8, 7) * k", c: "pick(t, 5, 13, 17, 25) * k" });
+  QB.add({
+    id: "fiz9-kuvvet-bileske-aralik-zor", subject: "fizik", topic: "kuvvet", grade: 9, level: 3,
+    aile: "k9p2-bileske-aralik",
+    unit: "N", decimals: 0,
+    scenarios: [
+      { // k1 en büyük ve en küçükten dik bileşke
+        vars: UCZ([1, 2, 4]), answer: "c",
+        distractors: ["a + b", "(a + b + a - b) / 2", "sqrt((a + b) * (a - b))", "(a + b) / 2 + (a - b) / 2"],
+        figure: (v, f) => ikiFig(f, { F1: "F₁", F2: "F₂", aci: "90°", aciDer: 90, sag: [RMX(f, v.a + v.b), RMN(f, v.a - v.b), FC(f, "R (dik) = ?", "R (90°) = ?", "R (90°) = ?")] }),
+        text: X((w) => w("İki kuvvetin bileşkesi, aralarındaki açıya göre en çok {=a+b} N, en az {=a-b} N olabiliyor. Kuvvetler birbirine dik uygulanırsa bileşke kaç N olur?",
+          "Depending on the angle between them, the resultant of two forces can be at most {=a+b} N and at least {=a-b} N. If the forces act at right angles, what is the resultant, in N?",
+          "Je nach Winkel ist die Resultierende zweier Kräfte höchstens {=a+b} N und mindestens {=a-b} N. Wie groß ist die Resultierende in N, wenn die Kräfte senkrecht zueinander wirken?")),
+        steps: X((w) => [
+          w("F₁ + F₂ = {=a+b}, F₁ − F₂ = {=a-b} → F₁ = {a} N, F₂ = {b} N.", "F₁ + F₂ = {=a+b}, F₁ − F₂ = {=a-b} → F₁ = {a} N, F₂ = {b} N.", "F₁ + F₂ = {=a+b}, F₁ − F₂ = {=a-b} → F₁ = {a} N, F₂ = {b} N."),
+          w("Dik bileşke: √({a}² + {b}²) = {c} N.", "Perpendicular resultant: √({a}² + {b}²) = {c} N.", "Senkrechte Resultierende: √({a}² + {b}²) = {c} N.")]),
+      },
+      { // k2 en büyük ve dik bileşkeden en küçük
+        vars: UCZ([1, 2, 3]), answer: "a - b",
+        distractors: ["c - b", "2 * c - (a + b)", "a + b - c", "b"],
+        figure: (v, f) => ikiFig(f, { F1: "F₁", F2: "F₂", aci: "θ", sag: [RMX(f, v.a + v.b), RDK(f, v.c), FC(f, "R en küçük = ?", "R min = ?", "R min = ?")] }),
+        text: X((w) => w("Bir halkaya iki ip bağlı. İpler aynı yönde çekildiğinde bileşke {=a+b} N, birbirine dik çekildiğinde {c} N oluyor. İpler zıt yönlerde çekilirse bileşke kaç N olur?",
+          "Two strings are tied to a ring. Pulled in the same direction their resultant is {=a+b} N; pulled at right angles it is {c} N. If they are pulled in opposite directions, what is the resultant, in N?",
+          "Zwei Schnüre sind an einen Ring gebunden. In gleicher Richtung gezogen ist die Resultierende {=a+b} N, senkrecht zueinander {c} N. Wie groß ist sie in N, wenn in entgegengesetzte Richtungen gezogen wird?")),
+        steps: X((w) => [
+          w("F₁ + F₂ = {=a+b} ve F₁² + F₂² = {=c*c}. Bu iki koşulu sağlayan değerler F₁ = {a} N, F₂ = {b} N.", "F₁ + F₂ = {=a+b} and F₁² + F₂² = {=c*c}. The values that satisfy both are F₁ = {a} N, F₂ = {b} N.", "F₁ + F₂ = {=a+b} und F₁² + F₂² = {=c*c}. Beide Bedingungen erfüllen F₁ = {a} N, F₂ = {b} N."),
+          w("Zıt yönde: {a} − {b} = {=a-b} N.", "Opposite directions: {a} − {b} = {=a-b} N.", "Entgegengesetzt: {a} − {b} = {=a-b} N.")]),
+      },
+      { // k3 en küçük ve dik bileşkeden en büyük
+        vars: UCZ([1, 2, 3]), answer: "a + b",
+        distractors: ["c + (a - b)", "2 * c", "c", "2 * c - (a - b)"],
+        figure: (v, f) => ikiFig(f, { F1: "F₁", F2: "F₂", aci: "θ", sag: [RMN(f, v.a - v.b), RDK(f, v.c), FC(f, "R en büyük = ?", "R max = ?", "R max = ?")] }),
+        text: X((w) => w("İki çekici bir aracı halatlarla çekiyor. Halatlar zıt yönlerde gerildiğinde bileşke {=a-b} kN, birbirine dik gerildiğinde {c} kN oluyor. Halatlar aynı yönde gerilirse bileşke kaç kN olur?",
+          "Two tow trucks pull a vehicle with cables. With the cables in opposite directions the resultant is {=a-b} kN; at right angles it is {c} kN. If the cables pull in the same direction, what is the resultant, in kN?",
+          "Zwei Abschleppwagen ziehen ein Fahrzeug an Seilen. In entgegengesetzte Richtungen gespannt ist die Resultierende {=a-b} kN, senkrecht zueinander {c} kN. Wie groß ist sie in kN, wenn beide in dieselbe Richtung ziehen?")),
+        unit: "kN",
+        steps: X((w) => [
+          w("F₁ − F₂ = {=a-b} ve F₁² + F₂² = {=c*c} → F₁ = {a}, F₂ = {b} kN.", "F₁ − F₂ = {=a-b} and F₁² + F₂² = {=c*c} → F₁ = {a}, F₂ = {b} kN.", "F₁ − F₂ = {=a-b} und F₁² + F₂² = {=c*c} → F₁ = {a}, F₂ = {b} kN."),
+          w("Aynı yönde: {a} + {b} = {=a+b} kN.", "Same direction: {a} + {b} = {=a+b} kN.", "Gleiche Richtung: {a} + {b} = {=a+b} kN.")]),
+      },
+      { // k4 küçük kuvvet ve dik bileşkeden en büyük
+        vars: UCZ([2, 3, 5]), answer: "a + b",
+        distractors: ["c + b", "c", "sqrt(c * c - b * b)", "2 * c - b"],
+        figure: (v, f) => ikiFig(f, { F1: "F₁", F2: "F₂ = " + N(f, v.b), aci: "θ", sag: [RDK(f, v.c), FC(f, "R en büyük = ?", "R max = ?", "R max = ?")] }),
+        text: X((w) => w("Bir cisme iki kuvvet etki ediyor; küçük olanın büyüklüğü {b} N. Kuvvetler birbirine dikken bileşke {c} N'dur. Aradaki açı değiştirilirse bileşke en çok kaç N olabilir?",
+          "Two forces act on a body; the smaller one is {b} N. When the forces are at right angles the resultant is {c} N. If the angle between them is changed, what is the largest the resultant can be, in N?",
+          "Auf einen Körper wirken zwei Kräfte; die kleinere beträgt {b} N. Stehen sie senkrecht zueinander, ist die Resultierende {c} N. Wie groß kann die Resultierende höchstens werden, wenn der Winkel verändert wird, in N?")),
+        steps: X((w) => [
+          w("Büyük kuvvet: √({c}² − {b}²) = {a} N.", "Larger force: √({c}² − {b}²) = {a} N.", "Größere Kraft: √({c}² − {b}²) = {a} N."),
+          w("En büyük bileşke: {a} + {b} = {=a+b} N.", "Largest resultant: {a} + {b} = {=a+b} N.", "Größte Resultierende: {a} + {b} = {=a+b} N.")]),
+      },
+      { // k5 büyük kuvvet ve dik bileşkeden en küçük
+        vars: UCZ([2, 3, 5]), answer: "a - b",
+        distractors: ["c - a", "a", "sqrt(c * c - a * a)", "c - b"],
+        figure: (v, f) => ikiFig(f, { F1: "F₁ = " + N(f, v.a), F2: "F₂", aci: "θ", sag: [RDK(f, v.c), FC(f, "R en küçük = ?", "R min = ?", "R min = ?")] }),
+        text: X((w) => w("Bir cisme iki kuvvet etki ediyor; büyük olanın büyüklüğü {a} N. Kuvvetler birbirine dikken bileşke {c} N'dur. Aradaki açı değiştirilirse bileşke en az kaç N olabilir?",
+          "Two forces act on a body; the larger one is {a} N. When the forces are at right angles the resultant is {c} N. If the angle between them is changed, what is the smallest the resultant can be, in N?",
+          "Auf einen Körper wirken zwei Kräfte; die größere beträgt {a} N. Stehen sie senkrecht zueinander, ist die Resultierende {c} N. Welchen kleinsten Wert kann die Resultierende annehmen, wenn der Winkel verändert wird, in N?")),
+        steps: X((w) => [
+          w("Küçük kuvvet: √({c}² − {a}²) = {b} N.", "Smaller force: √({c}² − {a}²) = {b} N.", "Kleinere Kraft: √({c}² − {a}²) = {b} N."),
+          w("En küçük bileşke: {a} − {b} = {=a-b} N.", "Smallest resultant: {a} − {b} = {=a-b} N.", "Kleinste Resultierende: {a} − {b} = {=a-b} N.")]),
+      },
+    ],
+  });
+
+  // ---------- Aile "k9p2-esit-kuvvet-aci" (9 | kuvvet | orta): eşit kuvvetler 120° ----------
+  QB.add({
+    id: "fiz9-kuvvet-esit-kuvvet-aci-orta", subject: "fizik", topic: "kuvvet", grade: 9, level: 2,
+    aile: "k9p2-esit-kuvvet-aci",
+    unit: "N", decimals: 0,
+    scenarios: [
+      { // k1 120° iki iple asılı lamba
+        vars: { T: { values: [40, 60, 80, 120] } },
+        answer: "T / 10", unit: "kg", decimals: 1,
+        distractors: ["T / 5", "T * 2 / 10", "T * sqrt(3) / 10", "T / 20"],
+        figure: (v, f) => esitFig(f, { acilar: [30, 150], et: "T = " + N(f, v.T), aciEt: "120°", alt: "G" }),
+        text: sonEk(X((w) => w("Bir avize, aralarındaki açı 120° olan eşit uzunlukta iki iple tavana asılmış ve dengede. İplerin her birindeki gerilme kuvveti {T} N'dur. Avizenin kütlesi kaç kg'dır?",
+          "A chandelier hangs at rest from the ceiling on two ropes of equal length with 120° between them. The tension in each rope is {T} N. What is the mass of the chandelier, in kg?",
+          "Ein Kronleuchter hängt an zwei gleich langen Seilen, die 120° einschließen, in Ruhe an der Decke. Die Kraft in jedem Seil beträgt {T} N. Welche Masse hat der Kronleuchter in kg?")), G10),
+        steps: X((w) => [
+          w("Aralarında 120° bulunan eşit iki kuvvetin bileşkesi kuvvetlerden birine eşittir: R = {T} N.", "Two equal forces with 120° between them have a resultant equal to one of them: R = {T} N.", "Zwei gleich große Kräfte mit 120° dazwischen haben eine Resultierende gleich einer der Kräfte: R = {T} N."),
+          w("Bu bileşke ağırlığı dengeler: G = {T} N → m = {=T/10} kg.", "This resultant balances the weight: G = {T} N → m = {=T/10} kg.", "Diese Resultierende gleicht das Gewicht aus: G = {T} N → m = {=T/10} kg.")]),
+      },
+      { // k2 üç eşit kuvvet + dördüncü kuvvet
+        vars: { F: { values: [20, 30, 40] }, G: { values: [10, 15, 25] } },
+        answer: "G",
+        distractors: ["3 * F + G", "F + G", "3 * F - G", "abs(F - G)"],
+        figure: (v, f) => esitFig(f, { acilar: [90, 210, 330], et: N(f, v.F), aciEt: "120°", alt: N(f, v.G), cap: FC(f, "üstten görünüm", "top view", "Draufsicht") }),
+        text: X((w) => w("Yatay bir masadaki halkaya, aralarındaki açılar 120° olan üç ip bağlı ve her biri {F} N'luk kuvvetle çekiyor. Halkaya ayrıca yatay {G} N'luk dördüncü bir kuvvet uygulanıyor. Halkaya etki eden bileşke kuvvet kaç N'dur?",
+          "Three strings 120° apart are tied to a ring on a horizontal table, each pulling with {F} N. A fourth horizontal force of {G} N also acts on the ring. What is the resultant force on the ring, in N?",
+          "An einem Ring auf einem waagerechten Tisch ziehen drei Schnüre im Abstand von 120° mit je {F} N. Zusätzlich wirkt eine vierte waagerechte Kraft von {G} N. Wie groß ist die resultierende Kraft auf den Ring in N?")),
+        steps: X((w) => [
+          w("Aralarında 120° olan üç eşit kuvvetin bileşkesi sıfırdır (ikisinin bileşkesi {F} N, üçüncüye zıt yöndedir).", "Three equal forces 120° apart have zero resultant (two of them give {F} N, opposite to the third).", "Drei gleiche Kräfte im Abstand von 120° haben die Resultierende null (zwei ergeben {F} N, entgegengesetzt zur dritten)."),
+          w("Geriye yalnız {G} N kalır: R = {G} N.", "Only {G} N is left: R = {G} N.", "Übrig bleibt nur {G} N: R = {G} N.")]),
+      },
+      { // k3 120° iki eşit kuvvetin bileşkesi
+        vars: { F: { values: [30, 45, 60, 75] } },
+        answer: "F",
+        distractors: ["2 * F", "F / 2", "F * sqrt(3)", "0"],
+        figure: (v, f) => esitFig(f, { acilar: [0, 120], et: N(f, v.F), aciEt: "120°", cap: FC(f, "iki iple çekilen kızak, üstten", "sled pulled by two ropes, top view", "Schlitten an zwei Seilen, Draufsicht") }),
+        text: X((w) => w("Bir kızak, aralarındaki açı 120° olan iki iple çekiliyor; iplerin her birindeki kuvvet {F} N'dur. İplerin kızağa uyguladığı bileşke kuvvet kaç N'dur?",
+          "A sled is pulled by two ropes with 120° between them; each rope exerts {F} N. What is the resultant force of the ropes on the sled, in N?",
+          "Ein Schlitten wird an zwei Seilen gezogen, die 120° einschließen; jedes übt {F} N aus. Wie groß ist die resultierende Kraft der Seile in N?")),
+        steps: X((w) => [
+          w("Eşit iki kuvvet ve 120°: kuvvetler ile bileşke bir eşkenar üçgen oluşturur.", "Two equal forces at 120°: the forces and the resultant form an equilateral triangle.", "Zwei gleiche Kräfte unter 120°: Kräfte und Resultierende bilden ein gleichseitiges Dreieck."),
+          w("R = F = {F} N.", "R = F = {F} N.", "R = F = {F} N.")]),
+      },
+      { // k4 üç eşit kuvvetten biri kesilir
+        vars: { F: { values: [25, 40, 55, 70] } },
+        answer: "F",
+        distractors: ["0", "2 * F", "3 * F", "F / 2"],
+        figure: (v, f) => esitFig(f, { acilar: [90, 210, 330], et: N(f, v.F), aciEt: "120°", kesik: 0 }),
+        text: X((w) => w("Bir halka, aralarındaki açılar 120° olan ve her biri {F} N'luk kuvvetle çeken üç iple yatay düzlemde dengede tutuluyor. İplerden biri kesilirse halkaya etki eden bileşke kuvvet kaç N olur?",
+          "A ring is held at rest in a horizontal plane by three strings 120° apart, each pulling with {F} N. If one string is cut, what is the resultant force on the ring, in N?",
+          "Ein Ring wird in einer waagerechten Ebene von drei Schnüren im Abstand von 120° mit je {F} N im Gleichgewicht gehalten. Wie groß ist die resultierende Kraft in N, wenn eine Schnur durchtrennt wird?")),
+        steps: X((w) => [
+          w("Denge varken kalan iki ipin bileşkesi, kesilen ipin kuvvetine eşit ve zıt yöndedir.", "At balance the other two strings' resultant equals the cut string's force and points the opposite way.", "Im Gleichgewicht ist die Resultierende der beiden anderen gleich der Kraft der durchtrennten Schnur und entgegengesetzt."),
+          w("Kesilince bileşke {F} N olur.", "After the cut the resultant is {F} N.", "Nach dem Durchtrennen beträgt die Resultierende {F} N.")]),
+      },
+      { // k5 120° iki kuvvet + açıortaya zıt üçüncü kuvvet
+        vars: { F: { values: [30, 40, 50] }, G: { values: [10, 20, 70, 85] } },
+        answer: "abs(G - F)",
+        distractors: ["G + F", "abs(G - 2 * F)", "G", "2 * F - G"],
+        figure: (v, f) => esitFig(f, { acilar: [30, 150], et: N(f, v.F), aciEt: "120°", alt: N(f, v.G), cap: FC(f, "üstten görünüm", "top view", "Draufsicht") }),
+        text: X((w) => w("Bir halkaya aralarındaki açı 120° olan iki ip bağlı; her biri {F} N'luk kuvvetle çekiyor. Üçüncü bir ip, ilk iki ipin tam ortasındaki doğrultunun tersine {G} N'luk kuvvetle çekiyor. Halkaya etki eden bileşke kuvvet kaç N'dur?",
+          "Two strings 120° apart are tied to a ring, each pulling with {F} N. A third string pulls with {G} N in the direction exactly opposite to the line halfway between the first two. What is the resultant force on the ring, in N?",
+          "An einem Ring ziehen zwei Schnüre, die 120° einschließen, mit je {F} N. Eine dritte zieht mit {G} N genau entgegengesetzt zur Winkelhalbierenden der ersten beiden. Wie groß ist die resultierende Kraft auf den Ring in N?")),
+        steps: X((w) => [
+          w("İlk iki kuvvetin bileşkesi {F} N, açıortay yönünde.", "The first two forces give {F} N along the bisector.", "Die ersten beiden ergeben {F} N entlang der Winkelhalbierenden."),
+          w("Üçüncü kuvvet buna zıt: R = |{G} − {F}| = {=abs(G-F)} N.", "The third force is opposite to it: R = |{G} − {F}| = {=abs(G-F)} N.", "Die dritte Kraft ist entgegengesetzt: R = |{G} − {F}| = {=abs(G-F)} N.")]),
+      },
+    ],
+  });
+
+  // ---------- (9 | kuvvet | zor): 60° ve 90°, simetrik ipler ----------
+  QB.add({
+    id: "fiz9-kuvvet-esit-kuvvet-aci-zor", subject: "fizik", topic: "kuvvet", grade: 9, level: 3,
+    aile: "k9p2-esit-kuvvet-aci",
+    unit: "N", decimals: 1,
+    scenarios: [
+      { // k1 60° iki eşit kuvvet
+        vars: { F: { values: [20, 30, 40, 50] } },
+        answer: "F * sqrt(3)",
+        distractors: ["2 * F", "F", "F * sqrt(2)", "F / 2"],
+        figure: (v, f) => esitFig(f, { acilar: [0, 60], et: N(f, v.F), aciEt: "60°", cap: FC(f, "üstten görünüm", "top view", "Draufsicht") }),
+        text: X((w) => w("Bir mavnayı, aralarındaki açı 60° olan iki halatla iki römorkör çekiyor; her halattaki kuvvet {F} kN'dur. Halatların mavnaya uyguladığı bileşke kuvvet kaç kN'dur? (√3 ≈ 1,73)",
+          "Two tugboats pull a barge with two cables 60° apart; each cable exerts {F} kN. What is the resultant force of the cables on the barge, in kN? (√3 ≈ 1.73)",
+          "Zwei Schlepper ziehen einen Lastkahn an zwei Trossen, die 60° einschließen; jede übt {F} kN aus. Wie groß ist die resultierende Kraft der Trossen in kN? (√3 ≈ 1,73)")),
+        unit: "kN",
+        steps: X((w) => [
+          w("Eşit kuvvetlerin bileşkesi açıortay yönündedir; her kuvvetin bu yöndeki payı F · cos 30° = F · √3/2.", "The resultant of equal forces lies along the bisector; each contributes F · cos 30° = F · √3/2 along it.", "Die Resultierende gleicher Kräfte liegt auf der Winkelhalbierenden; jede trägt F · cos 30° = F · √3/2 bei."),
+          w("R = 2 · {F} · √3/2 = {F}√3 ≈ {=F*sqrt(3):1} kN.", "R = 2 · {F} · √3/2 = {F}√3 ≈ {=F*sqrt(3):1} kN.", "R = 2 · {F} · √3/2 = {F}√3 ≈ {=F*sqrt(3):1} kN.")]),
+      },
+      { // k2 90° iki eşit kuvvet
+        vars: { F: { values: [15, 25, 35, 45] } },
+        answer: "F * sqrt(2)",
+        distractors: ["2 * F", "F", "F * sqrt(3)", "F / sqrt(2)"],
+        figure: (v, f) => esitFig(f, { acilar: [0, 90], et: N(f, v.F), aciEt: "90°", cap: FC(f, "üstten görünüm", "top view", "Draufsicht") }),
+        text: X((w) => w("Bir futbol kalesinin direğine iki öğrenci birbirine dik iki iple {F} N'luk eşit kuvvetler uyguluyor. Direğe iplerden etki eden bileşke kuvvet kaç N'dur? (√2 ≈ 1,41)",
+          "Two students pull a goalpost with two ropes at right angles, each with an equal force of {F} N. What is the resultant force of the ropes on the post, in N? (√2 ≈ 1.41)",
+          "Zwei Schüler ziehen mit zwei Seilen im rechten Winkel mit je {F} N an einem Torpfosten. Wie groß ist die resultierende Kraft der Seile auf den Pfosten in N? (√2 ≈ 1,41)")),
+        steps: X((w) => [
+          w("R² = {F}² + {F}² = 2 · {=F*F}.", "R² = {F}² + {F}² = 2 · {=F*F}.", "R² = {F}² + {F}² = 2 · {=F*F}."),
+          w("R = {F}√2 ≈ {=F*sqrt(2):1} N.", "R = {F}√2 ≈ {=F*sqrt(2):1} N.", "R = {F}√2 ≈ {=F*sqrt(2):1} N.")]),
+      },
+      { // k3 60° bileşkeden kuvvet
+        vars: { R: { values: [50, 60, 90, 120] } },
+        answer: "R / sqrt(3)",
+        distractors: ["R / 2", "R", "R / sqrt(2)", "R * sqrt(3) / 4"],
+        figure: (v, f) => esitFig(f, { acilar: [0, 60], et: "F", aciEt: "60°", cap: FC(f, "bileşke " + N(f, v.R), "resultant " + N(f, v.R), "Resultierende " + N(f, v.R)) }),
+        text: X((w) => w("Bir tekneyi kıyıdan iki kişi, aralarındaki açı 60° olan iki iple eşit kuvvetlerle çekiyor; iplerin bileşkesi {R} N'dur. Her bir ipteki kuvvet kaç N'dur? (√3 ≈ 1,73)",
+          "Two people on the shore pull a boat with two ropes 60° apart, with equal forces; the resultant of the ropes is {R} N. What is the force in each rope, in N? (√3 ≈ 1.73)",
+          "Zwei Personen am Ufer ziehen ein Boot an zwei Seilen, die 60° einschließen, mit gleichen Kräften; die Resultierende ist {R} N. Wie groß ist die Kraft in jedem Seil in N? (√3 ≈ 1,73)")),
+        steps: X((w) => [
+          w("60° arasındaki eşit kuvvetler için R = F√3.", "For equal forces 60° apart, R = F√3.", "Für gleiche Kräfte unter 60° gilt R = F√3."),
+          w("F = {R} / √3 ≈ {=R/sqrt(3):1} N.", "F = {R} / √3 ≈ {=R/sqrt(3):1} N.", "F = {R} / √3 ≈ {=R/sqrt(3):1} N.")]),
+      },
+      { // k4 n simetrik ip, biri kesilir
+        vars: { n: { values: [4, 5, 6, 8] }, F: { values: [12, 18, 24] } },
+        answer: "F", decimals: 0,
+        distractors: ["(n - 1) * F", "0", "F / n", "2 * F"],
+        figure: (v, f) => esitFig(f, { acilar: Array.from({ length: v.n }, (_, i) => 90 + i * 360 / v.n), et: "", kesik: 0, cap: FC(f, v.n + " ip, her biri " + N(f, v.F), v.n + " strings, each " + N(f, v.F), v.n + " Schnüre, je " + N(f, v.F)) }),
+        text: X((w) => w("Yatay bir masadaki bir halkaya, aralarındaki açılar eşit olacak biçimde {n} ip bağlanmış; her ip halkayı {F} N'luk kuvvetle çekiyor ve halka dengede. İplerden biri kesilirse halkaya etki eden bileşke kuvvet kaç N olur?",
+          "{n} strings are tied to a ring on a horizontal table at equal angles, each pulling with {F} N, and the ring is at rest. If one string is cut, what is the resultant force on the ring, in N?",
+          "An einem Ring auf einem waagerechten Tisch ziehen {n} Schnüre in gleichen Winkelabständen mit je {F} N; der Ring ruht. Wie groß ist die resultierende Kraft in N, wenn eine Schnur durchtrennt wird?")),
+        steps: X((w) => [
+          w("Dengede kalan {=n-1} ipin bileşkesi, kesilecek ipin kuvvetine eşit ve zıt yöndedir.", "At balance the other {=n-1} strings have a resultant equal and opposite to the force of the string that is cut.", "Im Gleichgewicht ist die Resultierende der übrigen {=n-1} Schnüre gleich groß und entgegengesetzt zur Kraft der durchtrennten."),
+          w("Bu yüzden ip sayısından bağımsız olarak R = {F} N.", "So, whatever the number of strings, R = {F} N.", "Daher gilt unabhängig von der Anzahl R = {F} N.")]),
+      },
+      { // k5 avize: 120°'den 60°'ye
+        vars: { W: { values: [30, 45, 60, 90] } },
+        answer: "W / sqrt(3)",
+        distractors: ["W", "W / 2", "W * sqrt(3)", "W / sqrt(2)"],
+        figure: (v, f) => esitFig(f, { acilar: [60, 120], et: "T = ?", aciEt: "60°", alt: "G = " + N(f, v.W) }),
+        text: X((w) => w("Ağırlığı {W} N olan bir avize, eşit uzunlukta iki iple tavana asılı. İpler arasındaki açı 120° iken her ipteki kuvvet {W} N'dur. İpler kısaltılıp aradaki açı 60° yapılırsa her ipteki kuvvet kaç N olur? (√3 ≈ 1,73)",
+          "A chandelier of weight {W} N hangs from the ceiling on two ropes of equal length. With 120° between the ropes, the force in each is {W} N. If the ropes are shortened so that the angle becomes 60°, what is the force in each rope, in N? (√3 ≈ 1.73)",
+          "Ein Kronleuchter mit dem Gewicht {W} N hängt an zwei gleich langen Seilen. Bei 120° zwischen den Seilen beträgt die Kraft in jedem {W} N. Wie groß ist die Kraft in jedem Seil in N, wenn die Seile so gekürzt werden, dass der Winkel 60° beträgt? (√3 ≈ 1,73)")),
+        steps: X((w) => [
+          w("İplerin bileşkesi yine ağırlığa eşittir: {W} N. 60° için bileşke T√3.", "The ropes' resultant still equals the weight: {W} N. At 60° the resultant is T√3.", "Die Resultierende der Seile ist weiterhin das Gewicht: {W} N. Bei 60° ist sie T√3."),
+          w("T = {W} / √3 ≈ {=W/sqrt(3):1} N (açı küçülünce ip kuvveti azalır).", "T = {W} / √3 ≈ {=W/sqrt(3):1} N (a smaller angle means less force in each rope).", "T = {W} / √3 ≈ {=W/sqrt(3):1} N (kleinerer Winkel, kleinere Seilkraft).")]),
+      },
+    ],
+  });
+
+  // ---------- Aile "k9p2-menzil-birim" (9 | kuvvet | zor): menzilleri ön ekli birimlerle karşılaştırma ----------
+  // Güçlü nükleer kuvvetin menzili ≈ 1 fm = 10⁻¹⁵ m; zayıf nükleer kuvvetin menzili ≈ 1 am = 10⁻¹⁸ m.
+  const UST = (e) => String(e).replace(/-/g, "⁻").replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+  const menzilFig = (f, ust, uste, et) => {
+    const s = f.svg(310, 130), x0 = 20, x1 = 290, lo = -18, hi = 8, X0 = (e) => x0 + (e - lo) * (x1 - x0) / (hi - lo);
+    s.add(f.line(x0, 70, x1, 70));
+    for (let e = lo; e <= hi; e += 2) s.add(f.line(X0(e), 66, X0(e), 74, "thin"), f.text(X0(e), 88, "10" + UST(e), { size: 9, cls: "mut" }));
+    s.add(f.dot(X0(-18), 70), f.text(X0(-18), 50, FC(f, "zayıf", "weak", "schwach"), { cls: "b", halo: true }));
+    s.add(f.dot(X0(-15), 70), f.text(X0(-15) + 6, 34, FC(f, "güçlü", "strong", "stark"), { cls: "b", halo: true }));
+    s.add(f.dot(X0(uste), 70), f.text(Math.min(X0(uste), 260), 50, et, { cls: "b", halo: true }));
+    s.add(f.text(x1, 116, FC(f, "metre (log ölçek)", "metres (log scale)", "Meter (log. Skala)"), { a: "end", cls: "mut" }));
+    void ust;
+    return s;
+  };
+  QB.add({
+    id: "fiz9-kuvvet-menzil-birim-zor", subject: "fizik", topic: "kuvvet", grade: 9, level: 3,
+    aile: "k9p2-menzil-birim",
+    unit: "", decimals: 0,
+    scenarios: [
+      { // k1 virüs (nm) / güçlü (fm)
+        vars: { p: { values: [1, 2] }, d: "pow(10, p)" },
+        answer: "p + 6",
+        distractors: ["p - 6", "p + 3", "p + 9", "-(p + 6)"],
+        figure: (v, f) => menzilFig(f, 0, v.p - 9, FC(f, "virüs", "virus", "Virus")),
+        text: X((w) => w("Güçlü nükleer kuvvetin menzili yaklaşık 1 fm'dir (1 fm = 10<sup>−15</sup> m). Çapı {d} nm olan bir virüsün çapı, bu menzilin 10<sup>n</sup> katıdır. n kaçtır? (1 nm = 10<sup>−9</sup> m)",
+          "The range of the strong nuclear force is about 1 fm (1 fm = 10<sup>−15</sup> m). The diameter of a virus of {d} nm is 10<sup>n</sup> times this range. What is n? (1 nm = 10<sup>−9</sup> m)",
+          "Die Reichweite der starken Kernkraft beträgt etwa 1 fm (1 fm = 10<sup>−15</sup> m). Der Durchmesser eines Virus von {d} nm ist das 10<sup>n</sup>-Fache dieser Reichweite. Wie groß ist n? (1 nm = 10<sup>−9</sup> m)")),
+        steps: X((w) => [
+          w("{d} nm = 10<sup>{p}</sup> · 10<sup>−9</sup> m = 10<sup>{=p-9}</sup> m.", "{d} nm = 10<sup>{p}</sup> · 10<sup>−9</sup> m = 10<sup>{=p-9}</sup> m.", "{d} nm = 10<sup>{p}</sup> · 10<sup>−9</sup> m = 10<sup>{=p-9}</sup> m."),
+          w("Oran 10<sup>{=p-9}</sup> / 10<sup>−15</sup> = 10<sup>{=p+6}</sup> → n = {=p+6}.", "Ratio 10<sup>{=p-9}</sup> / 10<sup>−15</sup> = 10<sup>{=p+6}</sup> → n = {=p+6}.", "Verhältnis 10<sup>{=p-9}</sup> / 10<sup>−15</sup> = 10<sup>{=p+6}</sup> → n = {=p+6}.")]),
+      },
+      { // k2 hücre (µm) / zayıf (am)
+        vars: { p: { values: [0, 1] }, d: "pow(10, p)" },
+        answer: "p + 12",
+        distractors: ["p + 9", "p - 12", "p + 18", "p + 6"],
+        figure: (v, f) => menzilFig(f, 0, v.p - 6, FC(f, "hücre", "cell", "Zelle")),
+        text: X((w) => w("Zayıf nükleer kuvvetin menzili yaklaşık 1 am'dir (1 am = 10<sup>−18</sup> m). Boyu {d} µm olan bir bakteri hücresinin boyu, bu menzilin 10<sup>n</sup> katıdır. n kaçtır? (1 µm = 10<sup>−6</sup> m)",
+          "The range of the weak nuclear force is about 1 am (1 am = 10<sup>−18</sup> m). The length of a bacterial cell of {d} µm is 10<sup>n</sup> times this range. What is n? (1 µm = 10<sup>−6</sup> m)",
+          "Die Reichweite der schwachen Kernkraft beträgt etwa 1 am (1 am = 10<sup>−18</sup> m). Die Länge einer Bakterienzelle von {d} µm ist das 10<sup>n</sup>-Fache dieser Reichweite. Wie groß ist n? (1 µm = 10<sup>−6</sup> m)")),
+        steps: X((w) => [
+          w("{d} µm = 10<sup>{=p-6}</sup> m.", "{d} µm = 10<sup>{=p-6}</sup> m.", "{d} µm = 10<sup>{=p-6}</sup> m."),
+          w("Oran 10<sup>{=p-6}</sup> / 10<sup>−18</sup> = 10<sup>{=p+12}</sup> → n = {=p+12}.", "Ratio 10<sup>{=p-6}</sup> / 10<sup>−18</sup> = 10<sup>{=p+12}</sup> → n = {=p+12}.", "Verhältnis 10<sup>{=p-6}</sup> / 10<sup>−18</sup> = 10<sup>{=p+12}</sup> → n = {=p+12}.")]),
+      },
+      { // k3 atom (pm) / güçlü ve zayıf
+        vars: { p: { values: [1, 2] }, d: "pow(10, p)", q: { values: [1, 2] } },
+        answer: "if(q == 1, p + 3, p + 6)",
+        distractors: ["if(q == 1, p + 6, p + 3)", "p - 3", "p + 12", "if(q == 1, p + 15, p + 18)"],
+        figure: (v, f) => menzilFig(f, 0, v.p - 12, FC(f, "atom", "atom", "Atom")),
+        text: X((w) => w("Bir atomun çapı yaklaşık {d} pm'dir (1 pm = 10<sup>−12</sup> m). Bu çap, {if:q == 1|güçlü nükleer kuvvetin menzilinin (≈ 10<sup>−15</sup> m)|zayıf nükleer kuvvetin menzilinin (≈ 10<sup>−18</sup> m)} 10<sup>n</sup> katıdır. n kaçtır?",
+          "The diameter of an atom is about {d} pm (1 pm = 10<sup>−12</sup> m). This diameter is 10<sup>n</sup> times {if:q == 1|the range of the strong nuclear force (≈ 10<sup>−15</sup> m)|the range of the weak nuclear force (≈ 10<sup>−18</sup> m)}. What is n?",
+          "Der Durchmesser eines Atoms beträgt etwa {d} pm (1 pm = 10<sup>−12</sup> m). Er ist das 10<sup>n</sup>-Fache {if:q == 1|der Reichweite der starken Kernkraft (≈ 10<sup>−15</sup> m)|der Reichweite der schwachen Kernkraft (≈ 10<sup>−18</sup> m)}. Wie groß ist n?")),
+        steps: X((w) => [
+          w("{d} pm = 10<sup>{=p-12}</sup> m.", "{d} pm = 10<sup>{=p-12}</sup> m.", "{d} pm = 10<sup>{=p-12}</sup> m."),
+          w("n = {=p-12} − ({if:q == 1|−15|−18}) = {=if(q == 1, p + 3, p + 6)}.", "n = {=p-12} − ({if:q == 1|−15|−18}) = {=if(q == 1, p + 3, p + 6)}.", "n = {=p-12} − ({if:q == 1|−15|−18}) = {=if(q == 1, p + 3, p + 6)}.")]),
+      },
+      { // k4 kâğıt (mm) / güçlü
+        vars: { p: { values: [-2, -1, 0] }, d: "pow(10, p)" },
+        answer: "p + 12",
+        distractors: ["p + 15", "p + 9", "p - 12", "p + 3"],
+        figure: (v, f) => menzilFig(f, 0, v.p - 3, FC(f, "kâğıt", "paper", "Papier")),
+        text: X((w) => w("Bir kâğıt yaprağının kalınlığı yaklaşık {d} mm'dir. Bu kalınlık, güçlü nükleer kuvvetin yaklaşık 1 fm (10<sup>−15</sup> m) olan menzilinin 10<sup>n</sup> katıdır. n kaçtır? (1 mm = 10<sup>−3</sup> m)",
+          "A sheet of paper is about {d} mm thick. This thickness is 10<sup>n</sup> times the range of the strong nuclear force, about 1 fm (10<sup>−15</sup> m). What is n? (1 mm = 10<sup>−3</sup> m)",
+          "Ein Blatt Papier ist etwa {d} mm dick. Diese Dicke ist das 10<sup>n</sup>-Fache der Reichweite der starken Kernkraft von etwa 1 fm (10<sup>−15</sup> m). Wie groß ist n? (1 mm = 10<sup>−3</sup> m)")),
+        steps: X((w) => [
+          w("{d} mm = 10<sup>{=p-3}</sup> m.", "{d} mm = 10<sup>{=p-3}</sup> m.", "{d} mm = 10<sup>{=p-3}</sup> m."),
+          w("n = {=p-3} − (−15) = {=p+12}.", "n = {=p-3} − (−15) = {=p+12}.", "n = {=p-3} − (−15) = {=p+12}.")]),
+      },
+      { // k5 büyük uzaklık (km) / güçlü
+        vars: { p: { values: [0, 1, 3, 4] }, d: "pow(10, p)" },
+        answer: "p + 18",
+        distractors: ["p + 15", "p + 3", "p + 21", "p - 18"],
+        figure: (v, f) => menzilFig(f, 0, v.p + 3, FC(f, "uzaklık", "distance", "Strecke")),
+        text: X((w) => w("Kütle çekim ve elektromanyetik kuvvetin menzili sonsuzdur; güçlü nükleer kuvvetinki ise yaklaşık 10<sup>−15</sup> m'dir. {d} km'lik bir uzaklık, güçlü nükleer kuvvetin menzilinin 10<sup>n</sup> katıdır. n kaçtır? (1 km = 10<sup>3</sup> m)",
+          "Gravity and the electromagnetic force have infinite range, while the strong nuclear force acts only to about 10<sup>−15</sup> m. A distance of {d} km is 10<sup>n</sup> times the range of the strong nuclear force. What is n? (1 km = 10<sup>3</sup> m)",
+          "Gravitation und elektromagnetische Kraft haben unendliche Reichweite, die starke Kernkraft dagegen nur etwa 10<sup>−15</sup> m. Eine Strecke von {d} km ist das 10<sup>n</sup>-Fache der Reichweite der starken Kernkraft. Wie groß ist n? (1 km = 10<sup>3</sup> m)")),
+        steps: X((w) => [
+          w("{d} km = 10<sup>{=p+3}</sup> m.", "{d} km = 10<sup>{=p+3}</sup> m.", "{d} km = 10<sup>{=p+3}</sup> m."),
+          w("n = {=p+3} − (−15) = {=p+18}.", "n = {=p+3} − (−15) = {=p+18}.", "n = {=p+3} − (−15) = {=p+18}.")]),
+      },
+    ],
+  });
+
   QB.templates.slice(T0).forEach((t) => { t.celdiriciIsaret = true; });
 })();

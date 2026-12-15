@@ -93,4 +93,56 @@ S["fiz9-kuvvet-kareli-kuvvet-zor"] = (s) => {
   return katli(vs, [1, 1, -1]) * s.u;
 };
 
+// İki kuvvet, açı θ: bileşke = |F1 + F2·(cos θ, sin θ)| (vektörle); bilinmeyenler kökle.
+const R2 = (F1, F2, aci) => boy(vtop([[F1, 0], [F2 * Math.cos(aci * Math.PI / 180), F2 * Math.sin(aci * Math.PI / 180)]]));
+S["fiz9-kuvvet-bileske-aralik-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 2) {
+    const M = s.a + s.b, m = s.a - s.b;
+    const buyuk = kok((F) => R2(F, M - F, 180) - m, M / 2, M);
+    return k === 1 ? buyuk : M - buyuk;
+  }
+  if (k === 3) { const F2 = kok((x) => R2(s.a, x, 0) - (s.a + s.b), 0, s.a); return R2(s.a, F2, 180); }
+  if (k === 4) { let c = 0; const lo = R2(s.a, s.b, 180), hi = R2(s.a, s.b, 0); for (let n = 0; n <= hi + 1; n++) if (n >= lo - 1e-9 && n <= hi + 1e-9) c++; return c; }
+  const F2 = kok((x) => R2(s.a, x, 180) - s.m, s.a, s.a + 1e4); return R2(s.a, F2, 0);
+};
+const UZ = [null, [4, 3], [12, 5], [15, 8], [24, 7]];
+S["fiz9-kuvvet-bileske-aralik-zor"] = (s) => {
+  const k = s.kurgu, A = UZ[s.t][0] * s.k, B = UZ[s.t][1] * s.k;
+  const M = R2(A, B, 0), m = R2(A, B, 180), P = R2(A, B, 90);
+  if (k === 1) { const F1 = kok((F) => R2(F, M - F, 180) - m, M / 2, M); return R2(F1, M - F1, 90); }
+  if (k === 2) { const F1 = kok((F) => R2(F, M - F, 90) - P, M / 2, M); return R2(F1, M - F1, 180); }
+  if (k === 3) { const F2 = kok((x) => R2(x + m, x, 90) - P, 0, P); return R2(F2 + m, F2, 0); }
+  if (k === 4) { const F1 = kok((x) => R2(x, B, 90) - P, 0, P); return R2(F1, B, 0); }
+  const F2 = kok((x) => R2(A, x, 90) - P, 0, A); return R2(A, F2, 180);
+};
+// Eşit kuvvetler: açılarla bileşen toplamı
+const yon = (F, a) => [F * Math.cos(a * Math.PI / 180), F * Math.sin(a * Math.PI / 180)];
+S["fiz9-kuvvet-esit-kuvvet-aci-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return boy(vtop([yon(s.T, 30), yon(s.T, 150)])) / g;
+  if (k === 2) return boy(vtop([yon(s.F, 90), yon(s.F, 210), yon(s.F, 330), yon(s.G, 0)]));
+  if (k === 3) return boy(vtop([yon(s.F, 0), yon(s.F, 120)]));
+  if (k === 4) return boy(vtop([yon(s.F, 210), yon(s.F, 330)]));
+  return boy(vtop([yon(s.F, 30), yon(s.F, 150), yon(s.G, 270)]));
+};
+S["fiz9-kuvvet-esit-kuvvet-aci-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return boy(vtop([yon(s.F, 0), yon(s.F, 60)]));
+  if (k === 2) return boy(vtop([yon(s.F, 0), yon(s.F, 90)]));
+  if (k === 3) return kok((F) => boy(vtop([yon(F, 0), yon(F, 60)])) - s.R, 0, 1e4);
+  if (k === 4) { const vs = []; for (let i = 1; i < s.n; i++) vs.push(yon(s.F, i * 360 / s.n)); return boy(vtop(vs)); }
+  return kok((T) => boy(vtop([yon(T, 60), yon(T, 120)])) - s.W, 0, 1e4);
+};
+// Menzil: oranın 10 tabanlı logaritması
+const lg = (x) => Math.round(Math.log10(x));
+S["fiz9-kuvvet-menzil-birim-zor"] = (s) => {
+  const k = s.kurgu, d = s.d;
+  if (k === 1) return lg((d * 1e-9) / 1e-15);
+  if (k === 2) return lg((d * 1e-6) / 1e-18);
+  if (k === 3) return lg((d * 1e-12) / (s.q === 1 ? 1e-15 : 1e-18));
+  if (k === 4) return lg((d * 1e-3) / 1e-15);
+  return lg((d * 1e3) / 1e-15);
+};
+
 module.exports = S;
