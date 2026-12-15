@@ -51,6 +51,26 @@
     s.add(f.dimH(x0, x1, 128, FC(f, "tepki yolu", "reaction distance", "Reaktionsweg"), true), f.dimH(x1, x2, 128, FC(f, "fren yolu", "braking distance", "Bremsweg"), true));
     return s;
   };
+  // Düşey sahne: yapı + cisimler + yükseklik ölçüsü. o: {yapi "bina"|"kule"|"kaya"|"heli"|"yuzey", hpx, ob [{x, dy, et, ok "asagi"|"yukari", okEt}], h, xd, not, not2}
+  const dikeySahne = (f, o) => {
+    const s = f.svg(340, 220), yz = 196, yT = yz - o.hpx;
+    s.add(f.ground(20, 320, yz));
+    if (o.yapi === "bina") { s.add(f.rect(40, yT, 70, o.hpx, "obj")); for (let y = yT + 14; y < yz - 16; y += 26) s.add(f.rect(52, y, 14, 12, "thin"), f.rect(84, y, 14, 12, "thin")); }
+    else if (o.yapi === "kule") s.add(f.kule(80, yT, yz));
+    else if (o.yapi === "kaya") s.add(f.poly([[20, yz], [20, yT], [104, yT], [116, yz]], "obj"));
+    else if (o.yapi === "heli") s.add(f.helikopter(96, yT - 12));
+    (o.ob || []).forEach((b) => {
+      const y = yT + (b.dy || -8);
+      s.add(f.circle(b.x, y, 7));
+      if (b.et) s.add(f.text(b.x - 12, y, b.et, { a: "end", cls: "b", halo: true }));
+      if (b.ok === "asagi") s.add(f.arrow(b.x, y + 10, b.x, y + 40, "acc"), f.text(b.x + 8, y + 28, b.okEt, { a: "start", halo: true }));
+      if (b.ok === "yukari") s.add(f.arrow(b.x, y - 10, b.x, y - 40, "acc"), f.text(b.x + 8, y - 28, b.okEt, { a: "start", halo: true }));
+    });
+    if (o.h) s.add(f.dimV(o.xd || 236, yT, yz, o.h));
+    if (o.not) s.add(f.text(330, 18, o.not, { a: "end", cls: "mut", halo: true }));
+    if (o.not2) s.add(f.text(330, 36, o.not2, { a: "end", cls: "mut", halo: true }));
+    return s;
+  };
   const yukari = (f) => FC(f, "yukarı yön +", "upward +", "aufwärts +");
 
   // ---------- Aile "k1011-dusey-vt" (11 | hareket | kolay): grafiğin altındaki alan ----------
@@ -464,6 +484,211 @@
         steps: X((w) => [
           w("Cetvel süresi √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s; fren tepki süresi 4·{=sqrt(d/500):2} = {=4*sqrt(d/500):2} s. Tepki yolu {v}·{=4*sqrt(d/500):2} = {=4*v*sqrt(d/500):2} m.", "Ruler time √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s; braking reaction time 4·{=sqrt(d/500):2} = {=4*sqrt(d/500):2} s. Reaction distance {v}·{=4*sqrt(d/500):2} = {=4*v*sqrt(d/500):2} m.", "Linealzeit √(2·{=d/100:4}/10) = {=sqrt(d/500):2} s; Bremsreaktionszeit 4·{=sqrt(d/500):2} = {=4*sqrt(d/500):2} s. Reaktionsweg {v}·{=4*sqrt(d/500):2} = {=4*v*sqrt(d/500):2} m."),
           w("Fren yolu {v}²/(2·{a}) = {=v*v/(2*a):2} m. Toplam {=4*v*sqrt(d/500)+v*v/(2*a):1} m.", "Braking distance {v}²/(2·{a}) = {=v*v/(2*a):2} m. Total {=4*v*sqrt(d/500)+v*v/(2*a):1} m.", "Bremsweg {v}²/(2·{a}) = {=v*v/(2*a):2} m. Insgesamt {=4*v*sqrt(d/500)+v*v/(2*a):1} m.")]),
+      },
+    ],
+  });
+
+  // ---------- Aile "k1011-asagi-atis" (11 | hareket | kolay): düşey aşağı atışta hız ve süre ----------
+  QB.add({
+    id: "fiz11-hareket-asagi-atis-hiz-kolay", subject: "fizik", topic: "hareket", grade: 11, level: 1,
+    aile: "k1011-asagi-atis", outcome: "FİZ.11.1.1", celdiriciIsaret: true,
+    unit: "m/s", decimals: 1,
+    scenarios: [
+      { // k1 balkondan aşağı atılan anahtar
+        vars: { v0: { values: [2, 3, 4] }, t: { values: [1, 1.2, 1.5] } },
+        answer: "v0 + 10 * t",
+        distractors: ["10 * t", "v0 + 5 * t", "10 * t - v0", "v0 + 20 * t"],
+        figure: (v, f) => dikeySahne(f, { yapi: "bina", hpx: 140, ob: [{ x: 128, ok: "asagi", okEt: "v₀ = " + f.n(v.v0) + " m/s" }], not: "t = " + f.n(v.t) + " s", not2: "v = ?" }),
+        text: X((w) => w("Bir apartmanın balkonundaki kişi, anahtarı aşağıdaki arkadaşına {v0} m/s hızla düşey aşağı doğru atıyor. Anahtar {t} s sonra arkadaşının eline ulaşıyor. Anahtarın ele ulaştığı andaki hızı kaç m/s'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A person on a balcony throws a key straight down to a friend below at {v0} m/s. The key reaches the friend's hand {t} s later. What is the key's speed when it reaches the hand, in m/s? (Air resistance negligible, g = 10 m/s²)",
+          "Eine Person auf einem Balkon wirft einem Freund unten einen Schlüssel mit {v0} m/s senkrecht nach unten zu. Der Schlüssel erreicht die Hand des Freundes nach {t} s. Wie groß ist seine Geschwindigkeit beim Erreichen der Hand in m/s? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Aşağı atılan cisim g ivmesiyle hızlanır: v = v₀ + g·t.", "A body thrown down speeds up with acceleration g: v = v₀ + g·t.", "Ein nach unten geworfener Körper wird mit g schneller: v = v₀ + g·t."),
+          w("v = {v0} + 10·{t} = {=v0+10*t:1} m/s.", "v = {v0} + 10·{t} = {=v0+10*t:1} m/s.", "v = {v0} + 10·{t} = {=v0+10*t:1} m/s.")]),
+      },
+      { // k2 havada asılı helikopterden aşağı fırlatılan halat torbası
+        vars: { v0: { values: [5, 6, 8] }, t: { values: [2, 2.5, 3] } },
+        answer: "v0 + 10 * t",
+        distractors: ["10 * t", "v0 + 5 * t", "10 * t - v0", "v0 * t"],
+        figure: (v, f) => dikeySahne(f, { yapi: "heli", hpx: 150, ob: [{ x: 96, dy: 10, ok: "asagi", okEt: "v₀ = " + f.n(v.v0) + " m/s" }], not: "t = " + f.n(v.t) + " s", not2: "v = ?" }),
+        text: X((w) => w("Havada asılı duran bir kurtarma helikopterinden, halatın ucuna bağlı torba {v0} m/s hızla düşey aşağı fırlatılıyor. Torba {t} s sonra yere değiyor. Torbanın yere değdiği andaki hızı kaç m/s'dir? (Halatın ve havanın etkisi önemsiz, g = 10 m/s²)",
+          "From a hovering rescue helicopter, a bag tied to the end of a rope is thrown straight down at {v0} m/s. The bag touches the ground {t} s later. What is the bag's speed when it touches the ground, in m/s? (Effects of the rope and the air negligible, g = 10 m/s²)",
+          "Aus einem schwebenden Rettungshubschrauber wird ein am Seilende befestigter Beutel mit {v0} m/s senkrecht nach unten geworfen. Er berührt den Boden nach {t} s. Wie groß ist seine Geschwindigkeit in diesem Moment in m/s? (Einfluss von Seil und Luft vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Helikopter durduğu için torbanın ilk hızı {v0} m/s aşağıdır; hızı her saniye 10 m/s artar.", "The helicopter is at rest, so the bag's initial velocity is {v0} m/s down; its speed grows by 10 m/s every second.", "Der Hubschrauber steht still, also beträgt die Anfangsgeschwindigkeit {v0} m/s nach unten; sie wächst jede Sekunde um 10 m/s."),
+          w("v = {v0} + 10·{t} = {=v0+10*t:1} m/s.", "v = {v0} + 10·{t} = {=v0+10*t:1} m/s.", "v = {v0} + 10·{t} = {=v0+10*t:1} m/s.")]),
+      },
+      { // k3 kayalıktan suya aşağı atlayan dalgıç: süre
+        vars: { v0: { values: [2, 3] }, v: { values: [12, 14, 15] } },
+        answer: "(v - v0) / 10", unit: "s", decimals: 2,
+        distractors: ["v / 10", "(v + v0) / 10", "(v - v0) / 5", "v / 10 - v0"],
+        figure: (v, f) => dikeySahne(f, { yapi: "kaya", hpx: 130, ob: [{ x: 120, ok: "asagi", okEt: "v₀ = " + f.n(v.v0) + " m/s" }], not: FC(f, "suya giriş: " + f.n(v.v) + " m/s", "entry speed: " + f.n(v.v) + " m/s", "Eintritt: " + f.n(v.v) + " m/s"), not2: "t = ?" }),
+        text: X((w) => w("Bir dalgıç, denize bakan bir kayalığın kenarından düşey aşağı doğru {v0} m/s hızla atlıyor ve suya {v} m/s hızla giriyor. Dalgıç kaç saniye havada kalmıştır? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A diver jumps straight down from the edge of a cliff above the sea at {v0} m/s and enters the water at {v} m/s. For how many seconds was the diver in the air? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Taucher springt von einer Klippe über dem Meer mit {v0} m/s senkrecht nach unten und taucht mit {v} m/s ins Wasser ein. Wie viele Sekunden war er in der Luft? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("v = v₀ + g·t → t = (v − v₀)/g.", "v = v₀ + g·t → t = (v − v₀)/g.", "v = v₀ + g·t → t = (v − v₀)/g."),
+          w("t = ({v} − {v0})/10 = {=(v-v0)/10:2} s.", "t = ({v} − {v0})/10 = {=(v-v0)/10:2} s.", "t = ({v} − {v0})/10 = {=(v-v0)/10:2} s.")]),
+      },
+      { // k4 vinç operatörünün kuleden aşağı attığı eldiven: hız
+        vars: { v0: { values: [1, 1.5, 2] }, t: { values: [2.5, 3, 3.5] } },
+        answer: "v0 + 10 * t",
+        distractors: ["10 * t", "v0 + 5 * t", "10 * t - v0", "(v0 + 10 * t) / 2"],
+        figure: (v, f) => dikeySahne(f, { yapi: "kule", hpx: 160, ob: [{ x: 120, ok: "asagi", okEt: "v₀ = " + f.n(v.v0) + " m/s" }], not: "t = " + f.n(v.t) + " s", not2: "v = ?" }),
+        text: X((w) => w("Bir inşaat vincinin kabinindeki operatör, düşen eldivenini almak isteyen işçiye eldiveni {v0} m/s hızla düşey aşağı atıyor; eldiven {t} s sonra yere düşüyor. Eldivenin yere çarptığı andaki hızı kaç m/s'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "The operator in the cab of a tower crane throws a glove straight down at {v0} m/s to a worker who needs it; the glove lands {t} s later. What is the glove's speed when it hits the ground, in m/s? (Air resistance negligible, g = 10 m/s²)",
+          "Der Kranführer in der Kabine eines Turmdrehkrans wirft einem Arbeiter einen Handschuh mit {v0} m/s senkrecht nach unten; er landet nach {t} s. Wie groß ist seine Geschwindigkeit beim Aufprall in m/s? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Hız, ilk hıza her saniye eklenen 10 m/s ile bulunur: v = v₀ + g·t.", "The speed is the initial speed plus 10 m/s for each second: v = v₀ + g·t.", "Die Geschwindigkeit ist die Anfangsgeschwindigkeit plus 10 m/s je Sekunde: v = v₀ + g·t."),
+          w("v = {v0} + 10·{t} = {=v0+10*t:1} m/s.", "v = {v0} + 10·{t} = {=v0+10*t:1} m/s.", "v = {v0} + 10·{t} = {=v0+10*t:1} m/s.")]),
+      },
+      { // k5 Ay'da aşağı atılan numune kabı
+        vars: { v0: { values: [1, 2] }, t: { values: [1.5, 2, 2.5] } },
+        answer: "v0 + 1.6 * t",
+        distractors: ["v0 + 10 * t", "1.6 * t", "v0 + 0.8 * t", "1.6 * t - v0"],
+        figure: (v, f) => dikeySahne(f, { yapi: "kaya", hpx: 110, ob: [{ x: 120, ok: "asagi", okEt: "v₀ = " + f.n(v.v0) + " m/s" }], not: FC(f, "Ay: g = 1,6 m/s²", "Moon: g = 1.6 m/s²", "Mond: g = 1,6 m/s²"), not2: "t = " + f.n(v.t) + " s" }),
+        text: X((w) => w("Ay'daki bir kraterin kenarında duran astronot, boş bir numune kabını kraterin dibindeki arkadaşına {v0} m/s hızla düşey aşağı atıyor. Kap {t} s sonra kraterin dibine ulaşıyor. Kabın dibe ulaştığı andaki hızı kaç m/s'dir? (Ay'da g = 1,6 m/s², hava yoktur.)",
+          "An astronaut at the rim of a crater on the Moon throws an empty sample container straight down at {v0} m/s to a colleague at the bottom. The container reaches the bottom {t} s later. What is its speed when it reaches the bottom, in m/s? (On the Moon g = 1.6 m/s²; there is no air.)",
+          "Ein Astronaut am Rand eines Mondkraters wirft einem Kollegen am Kraterboden einen leeren Probenbehälter mit {v0} m/s senkrecht nach unten zu. Der Behälter erreicht den Boden nach {t} s. Wie groß ist seine Geschwindigkeit dabei in m/s? (Auf dem Mond g = 1,6 m/s²; es gibt keine Luft.)")),
+        steps: X((w) => [
+          w("Ay'da hız her saniye 1,6 m/s artar: v = v₀ + 1,6·t.", "On the Moon the speed grows by 1.6 m/s every second: v = v₀ + 1.6·t.", "Auf dem Mond wächst die Geschwindigkeit jede Sekunde um 1,6 m/s: v = v₀ + 1,6·t."),
+          w("v = {v0} + 1,6·{t} = {=v0+1.6*t:1} m/s.", "v = {v0} + 1.6·{t} = {=v0+1.6*t:1} m/s.", "v = {v0} + 1,6·{t} = {=v0+1.6*t:1} m/s.")]),
+      },
+    ],
+  });
+  // ---------- Aile "k1011-asagi-atis" (11 | hareket | orta): yükseklik, ilk hız ve ortalama hız ----------
+  QB.add({
+    id: "fiz11-hareket-asagi-atis-yol-orta", subject: "fizik", topic: "hareket", grade: 11, level: 2,
+    aile: "k1011-asagi-atis", outcome: "FİZ.11.1.2", celdiriciIsaret: true,
+    unit: "m", decimals: 2,
+    scenarios: [
+      { // k1 köprüden aşağı atılan taş: yükseklik
+        vars: { v0: { values: [3, 4, 5] }, t: { values: [1.5, 2, 2.5] } },
+        answer: "v0 * t + 5 * t * t",
+        distractors: ["5 * t * t", "v0 * t + 10 * t * t", "(v0 + 10 * t) * t", "v0 * t"],
+        figure: (v, f) => dikeySahne(f, { yapi: "kaya", hpx: 150, ob: [{ x: 120, ok: "asagi", okEt: "v₀ = " + f.n(v.v0) + " m/s" }], h: "h = ?", not: "t = " + f.n(v.t) + " s" }),
+        text: X((w) => w("Bir vadinin kenarından {v0} m/s hızla düşey aşağı atılan bir taş, {t} s sonra vadinin dibine çarpıyor. Vadinin kenarı dibinden kaç m yüksektedir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A stone thrown straight down at {v0} m/s from the edge of a valley hits the bottom {t} s later. How many metres above the bottom is the edge? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Stein wird vom Rand eines Tals mit {v0} m/s senkrecht nach unten geworfen und trifft nach {t} s auf den Talboden. Wie viele Meter liegt der Rand über dem Boden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("h = v₀·t + ½·g·t² (ilk hızın katkısı ve hızlanmanın katkısı).", "h = v₀·t + ½·g·t² (the part due to the initial speed plus the part due to speeding up).", "h = v₀·t + ½·g·t² (Anteil der Anfangsgeschwindigkeit plus Anteil der Beschleunigung)."),
+          w("h = {v0}·{t} + 5·{t}² = {=v0*t:1} + {=5*t*t:2} = {=v0*t+5*t*t:1} m.", "h = {v0}·{t} + 5·{t}² = {=v0*t:1} + {=5*t*t:2} = {=v0*t+5*t*t:1} m.", "h = {v0}·{t} + 5·{t}² = {=v0*t:1} + {=5*t*t:2} = {=v0*t+5*t*t:1} m.")]),
+      },
+      { // k2 kuleden aşağı atılan top: ilk hız
+        vars: { v0: { values: [2, 3, 4, 6] }, t: { values: [2, 3] }, h: "v0 * t + 5 * t * t" },
+        answer: "h / t - 5 * t", unit: "m/s",
+        distractors: ["h / t", "h / t - 10 * t", "2 * h / t - 10 * t", "h / t + 5 * t"],
+        figure: (v, f) => dikeySahne(f, { yapi: "kule", hpx: 160, ob: [{ x: 120, ok: "asagi", okEt: "v₀ = ?" }], h: "h = " + f.n(v.h) + " m", not: "t = " + f.n(v.t) + " s" }),
+        text: X((w) => w("{h} m yüksekliğindeki bir gözlem kulesinin tepesinden düşey aşağı atılan bir top {t} s sonra yere çarpıyor. Topun atılma hızı kaç m/s'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A ball thrown straight down from the top of an observation tower {h} m high hits the ground {t} s later. What was the ball's throwing speed, in m/s? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Ball wird von der Spitze eines {h} m hohen Aussichtsturms senkrecht nach unten geworfen und trifft nach {t} s auf den Boden. Mit welcher Geschwindigkeit wurde er geworfen, in m/s? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("h = v₀·t + 5·t² → {h} = v₀·{t} + {=5*t*t}.", "h = v₀·t + 5·t² → {h} = v₀·{t} + {=5*t*t}.", "h = v₀·t + 5·t² → {h} = v₀·{t} + {=5*t*t}."),
+          w("v₀ = ({h} − {=5*t*t})/{t} = {=h/t-5*t:1} m/s.", "v₀ = ({h} − {=5*t*t})/{t} = {=h/t-5*t:1} m/s.", "v₀ = ({h} − {=5*t*t})/{t} = {=h/t-5*t:1} m/s.")]),
+      },
+      { // k3 helikopterden aşağı atılan işaret fişeği kutusu: yere çarpma hızı
+        vars: { v0: { values: [5, 10] }, h: { values: [45, 60, 80] } },
+        answer: "sqrt(v0 * v0 + 20 * h)", unit: "m/s",
+        distractors: ["sqrt(20 * h)", "v0 + sqrt(20 * h)", "sqrt(v0 * v0 + 10 * h)", "v0 + 20 * h / v0 / 10"],
+        figure: (v, f) => dikeySahne(f, { yapi: "heli", hpx: 160, ob: [{ x: 96, dy: 10, ok: "asagi", okEt: "v₀ = " + f.n(v.v0) + " m/s" }], h: "h = " + f.n(v.h) + " m", not: "v = ?" }),
+        text: X((w) => w("Yerden {h} m yükseklikte havada asılı duran bir helikopterden, kurtarma ekibine bir malzeme kutusu {v0} m/s hızla düşey aşağı atılıyor. Kutu yere kaç m/s hızla çarpar? (Hava direnci önemsiz, g = 10 m/s²)",
+          "From a helicopter hovering {h} m above the ground, a box of supplies is thrown straight down at {v0} m/s to a rescue team. At what speed, in m/s, does the box hit the ground? (Air resistance negligible, g = 10 m/s²)",
+          "Aus einem Hubschrauber, der {h} m über dem Boden schwebt, wird einem Rettungsteam eine Materialkiste mit {v0} m/s senkrecht nach unten geworfen. Mit welcher Geschwindigkeit in m/s trifft sie auf den Boden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Zamansız hız bağıntısı: v² = v₀² + 2·g·h = {=v0*v0} + 2·10·{h} = {=v0*v0+20*h}.", "Time-independent equation: v² = v₀² + 2·g·h = {=v0*v0} + 2·10·{h} = {=v0*v0+20*h}.", "Zeitfreie Gleichung: v² = v₀² + 2·g·h = {=v0*v0} + 2·10·{h} = {=v0*v0+20*h}."),
+          w("v = √{=v0*v0+20*h} = {=sqrt(v0*v0+20*h):1} m/s.", "v = √{=v0*v0+20*h} = {=sqrt(v0*v0+20*h):1} m/s.", "v = √{=v0*v0+20*h} = {=sqrt(v0*v0+20*h):1} m/s.")]),
+      },
+      { // k4 binadan aşağı atılan sünger top: ortalama hız
+        vars: { v0: { values: [2, 4, 6] }, t: { values: [1, 1.5, 2] } },
+        answer: "v0 + 5 * t", unit: "m/s",
+        distractors: ["v0 + 10 * t", "5 * t", "(v0 + 10 * t) / 2", "v0 / 2 + 5 * t"],
+        figure: (v, f) => dikeySahne(f, { yapi: "bina", hpx: 140, ob: [{ x: 128, ok: "asagi", okEt: "v₀ = " + f.n(v.v0) + " m/s" }], not: "t = " + f.n(v.t) + " s", not2: FC(f, "ortalama hız = ?", "average speed = ?", "Durchschnitt = ?") }),
+        text: X((w) => w("Bir binanın penceresinden {v0} m/s hızla düşey aşağı atılan bir sünger top {t} s sonra yere ulaşıyor. Topun bu süredeki ortalama hızı kaç m/s'dir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A sponge ball thrown straight down at {v0} m/s from a window of a building reaches the ground {t} s later. What is the ball's average speed during this time, in m/s? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Schaumstoffball wird aus einem Fenster eines Gebäudes mit {v0} m/s senkrecht nach unten geworfen und erreicht nach {t} s den Boden. Wie groß ist seine Durchschnittsgeschwindigkeit in dieser Zeit in m/s? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Son hız v = {v0} + 10·{t} = {=v0+10*t:1} m/s. İvme sabit olduğundan ortalama hız, ilk ve son hızların ortalamasıdır.", "Final speed v = {v0} + 10·{t} = {=v0+10*t:1} m/s. The acceleration is constant, so the average speed is the mean of the initial and final speeds.", "Endgeschwindigkeit v = {v0} + 10·{t} = {=v0+10*t:1} m/s. Bei konstanter Beschleunigung ist die Durchschnittsgeschwindigkeit der Mittelwert aus Anfangs- und Endgeschwindigkeit."),
+          w("v_ort = ({v0} + {=v0+10*t:1})/2 = {=v0+5*t:1} m/s.", "v_avg = ({v0} + {=v0+10*t:1})/2 = {=v0+5*t:1} m/s.", "v_m = ({v0} + {=v0+10*t:1})/2 = {=v0+5*t:1} m/s.")]),
+      },
+      { // k5 Ay'da kraterin derinliği
+        vars: { v0: { values: [1, 2, 3] }, t: { values: [2, 3, 4] } },
+        answer: "v0 * t + 0.8 * t * t",
+        distractors: ["v0 * t + 5 * t * t", "0.8 * t * t", "v0 * t + 1.6 * t * t", "(v0 + 1.6 * t) * t"],
+        figure: (v, f) => dikeySahne(f, { yapi: "kaya", hpx: 120, ob: [{ x: 120, ok: "asagi", okEt: "v₀ = " + f.n(v.v0) + " m/s" }], h: "h = ?", not: FC(f, "Ay: g = 1,6 m/s²", "Moon: g = 1.6 m/s²", "Mond: g = 1,6 m/s²"), not2: "t = " + f.n(v.t) + " s" }),
+        text: X((w) => w("Ay'daki bir astronot, bir kraterin kenarından bir kaya parçasını {v0} m/s hızla düşey aşağı atıyor; parça {t} s sonra kraterin dibine çarpıyor. Kraterin kenarı dibinden kaç m yüksektedir? (Ay'da g = 1,6 m/s², hava yoktur.)",
+          "An astronaut on the Moon throws a piece of rock straight down at {v0} m/s from the rim of a crater; it hits the bottom {t} s later. How many metres above the bottom is the rim? (On the Moon g = 1.6 m/s²; there is no air.)",
+          "Ein Astronaut auf dem Mond wirft ein Gesteinsstück vom Rand eines Kraters mit {v0} m/s senkrecht nach unten; es trifft nach {t} s auf den Kraterboden. Wie viele Meter liegt der Rand über dem Boden? (Auf dem Mond g = 1,6 m/s²; es gibt keine Luft.)")),
+        steps: X((w) => [
+          w("h = v₀·t + ½·g·t² ve Ay'da ½·g = 0,8 m/s².", "h = v₀·t + ½·g·t², and on the Moon ½·g = 0.8 m/s².", "h = v₀·t + ½·g·t², auf dem Mond ist ½·g = 0,8 m/s²."),
+          w("h = {v0}·{t} + 0,8·{t}² = {=v0*t+0.8*t*t:1} m.", "h = {v0}·{t} + 0.8·{t}² = {=v0*t+0.8*t*t:1} m.", "h = {v0}·{t} + 0,8·{t}² = {=v0*t+0.8*t*t:1} m.")]),
+      },
+    ],
+  });
+  // ---------- Aile "k1011-asagi-atis" (11 | hareket | zor): iki cisim, iki evre ----------
+  QB.add({
+    id: "fiz11-hareket-asagi-atis-iki-cisim-zor", subject: "fizik", topic: "hareket", grade: 11, level: 3,
+    aile: "k1011-asagi-atis", outcome: "FİZ.11.1.2", celdiriciIsaret: true,
+    unit: "m/s", decimals: 1,
+    scenarios: [
+      { // k1 bırakılan ve sonra aşağı atılan iki top birlikte yere iniyor
+        vars: { T: { values: [3, 4] }, dt: { values: [0.5, 1] }, h: "5 * T * T", tB: "T - dt" },
+        answer: "(h - 5 * tB * tB) / tB", decimals: 2,
+        distractors: ["10 * dt", "h / tB - h / T", "(h - 5 * tB * tB) / T", "h / tB"],
+        figure: (v, f) => dikeySahne(f, { yapi: "bina", hpx: 160, ob: [{ x: 124, et: "A" }, { x: 158, et: "B", ok: "asagi", okEt: "v₀ = ?" }], h: "h = " + f.n(v.h) + " m", xd: 250, not: "Δt = " + f.n(v.dt) + " s" }),
+        text: X((w) => w("{h} m yüksekliğindeki bir binanın çatısından A topu serbest bırakılıyor. Aynı noktadan {dt} s sonra B topu düşey aşağı doğru atılıyor ve iki top yere aynı anda çarpıyor. B topu kaç m/s hızla atılmıştır? (Hava direnci önemsiz, g = 10 m/s²)",
+          "Ball A is released from rest from the roof of a building {h} m high. {dt} s later ball B is thrown straight down from the same point, and both balls hit the ground at the same moment. At what speed, in m/s, was ball B thrown? (Air resistance negligible, g = 10 m/s²)",
+          "Ball A wird vom Dach eines {h} m hohen Gebäudes losgelassen. {dt} s später wird Ball B vom selben Punkt senkrecht nach unten geworfen, und beide treffen gleichzeitig auf den Boden. Mit welcher Geschwindigkeit in m/s wurde B geworfen? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("A'nın düşme süresi: {h} = 5·t² → t = {T} s. B, {dt} s geç çıktığı için {tB} s'de iner.", "Fall time of A: {h} = 5·t² → t = {T} s. B starts {dt} s later, so it takes {tB} s.", "Fallzeit von A: {h} = 5·t² → t = {T} s. B startet {dt} s später und braucht {tB} s."),
+          w("B için {h} = v₀·{tB} + 5·{tB}² → v₀ = ({h} − {=5*tB*tB:2})/{tB} = {=(h-5*tB*tB)/tB:1} m/s.", "For B: {h} = v₀·{tB} + 5·{tB}² → v₀ = ({h} − {=5*tB*tB:2})/{tB} = {=(h-5*tB*tB)/tB:1} m/s.", "Für B: {h} = v₀·{tB} + 5·{tB}² → v₀ = ({h} − {=5*tB*tB:2})/{tB} = {=(h-5*tB*tB)/tB:1} m/s.")]),
+      },
+      { // k2 sonra aşağı atılan taş öncekine yetişiyor: yetişme derinliği
+        vars: { dt: { values: [0.5, 1] }, v0: { values: [15, 20, 25] }, tau: "5 * dt * dt / (v0 - 10 * dt)", tA: "tau + dt" },
+        answer: "5 * tA * tA", unit: "m", decimals: 2,
+        distractors: ["v0 * dt", "5 * tau * tau", "v0 * tA", "5 * dt * dt"],
+        figure: (v, f) => dikeySahne(f, { yapi: "kaya", hpx: 140, ob: [{ x: 124, et: "K" }, { x: 158, et: "L", ok: "asagi", okEt: "v₀ = " + f.n(v.v0) + " m/s" }], xd: 250, h: "", not: "Δt = " + f.n(v.dt) + " s", not2: FC(f, "yetişme derinliği = ?", "catch-up depth = ?", "Einholtiefe = ?") }),
+        text: X((w) => w("Derin bir kanyonun kenarından K taşı serbest bırakılıyor. Aynı noktadan {dt} s sonra L taşı {v0} m/s hızla düşey aşağı atılıyor. L taşı K'ye, kanyonun kenarından kaç m aşağıda yetişir? (İkisi de yere çarpmadan önce karşılaşıyor; hava direnci önemsiz, g = 10 m/s²)",
+          "Stone K is released from rest at the edge of a deep canyon. {dt} s later stone L is thrown straight down from the same point at {v0} m/s. How many metres below the edge does L catch up with K? (They meet before either hits the ground; air resistance negligible, g = 10 m/s²)",
+          "Am Rand einer tiefen Schlucht wird Stein K losgelassen. {dt} s später wird vom selben Punkt Stein L mit {v0} m/s senkrecht nach unten geworfen. Wie viele Meter unter dem Rand holt L den Stein K ein? (Sie treffen sich, bevor einer den Boden erreicht; Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("L atıldıktan τ s sonra: K'nin yolu 5·(τ + {dt})², L'nin yolu {v0}·τ + 5·τ². Eşitlersek: 10·{dt}·τ + 5·{dt}² = {v0}·τ → τ = {=5*dt*dt}/{=v0-10*dt} = {=tau:3} s.", "τ s after L is thrown: K has fallen 5·(τ + {dt})², L has gone {v0}·τ + 5·τ². Setting them equal: 10·{dt}·τ + 5·{dt}² = {v0}·τ → τ = {=5*dt*dt}/{=v0-10*dt} = {=tau:3} s.", "τ s nach dem Wurf von L: K ist 5·(τ + {dt})² gefallen, L {v0}·τ + 5·τ². Gleichsetzen: 10·{dt}·τ + 5·{dt}² = {v0}·τ → τ = {=5*dt*dt}/{=v0-10*dt} = {=tau:3} s."),
+          w("K o ana kadar {=tA:3} s düşmüştür: derinlik 5·{=tA:3}² = {=5*tA*tA:2} m.", "By then K has fallen for {=tA:3} s: depth 5·{=tA:3}² = {=5*tA*tA:2} m.", "Bis dahin ist K {=tA:3} s gefallen: Tiefe 5·{=tA:3}² = {=5*tA*tA:2} m.")]),
+      },
+      { // k3 aynı hızla biri yukarı biri aşağı atılan iki anahtarlık: yükseklik
+        vars: { dT: { values: [1, 1.2, 1.6] }, t1: { values: [1, 1.5] }, v0: "5 * dT" },
+        answer: "v0 * t1 + 5 * t1 * t1", unit: "m", decimals: 2,
+        distractors: ["5 * t1 * t1", "v0 * (t1 + dT) + 5 * t1 * t1", "10 * dT * t1 + 5 * t1 * t1", "5 * (t1 + dT) * (t1 + dT)"],
+        figure: (v, f) => dikeySahne(f, { yapi: "bina", hpx: 140, ob: [{ x: 124, et: "M", ok: "yukari", okEt: "v₀" }, { x: 168, et: "N", ok: "asagi", okEt: "v₀" }], xd: 250, h: "h = ?", not: "t_N = " + f.n(v.t1) + " s", not2: "t_M − t_N = " + f.n(v.dT) + " s" }),
+        text: X((w) => w("Bir binanın çatısındaki öğrenci, M anahtarlığını düşey yukarı, N anahtarlığını düşey aşağı aynı büyüklükte v₀ hızıyla aynı anda atıyor. N anahtarlığı {t1} s sonra yere çarpıyor; M ise N'den {dT} s sonra yere çarpıyor. Çatı yerden kaç m yüksektedir? (Hava direnci önemsiz, g = 10 m/s²)",
+          "A student on a roof throws key ring M straight up and key ring N straight down at the same moment with the same speed v₀. N hits the ground after {t1} s; M hits the ground {dT} s after N. How many metres above the ground is the roof? (Air resistance negligible, g = 10 m/s²)",
+          "Ein Schüler auf einem Dach wirft gleichzeitig den Schlüsselbund M senkrecht nach oben und den Schlüsselbund N senkrecht nach unten, beide mit gleich großem v₀. N trifft nach {t1} s auf den Boden, M {dT} s nach N. Wie viele Meter liegt das Dach über dem Boden? (Luftwiderstand vernachlässigbar, g = 10 m/s²)")),
+        steps: X((w) => [
+          w("M çıkıp atıldığı noktaya v₀ hızıyla aşağı doğru geri döner; bundan sonrası N'nin hareketiyle aynıdır. Fark, gidiş-dönüş süresi 2·v₀/g'dir: 2·v₀/10 = {dT} → v₀ = {=v0:1} m/s.", "M rises and comes back to the launch point moving down at v₀; after that its motion is the same as N's. The difference is the round-trip time 2·v₀/g: 2·v₀/10 = {dT} → v₀ = {=v0:1} m/s.", "M steigt und kehrt mit v₀ nach unten zum Abwurfpunkt zurück; danach bewegt es sich wie N. Der Unterschied ist die Hin- und Rückflugzeit 2·v₀/g: 2·v₀/10 = {dT} → v₀ = {=v0:1} m/s."),
+          w("N için h = {=v0:1}·{t1} + 5·{t1}² = {=v0*t1+5*t1*t1:1} m.", "For N: h = {=v0:1}·{t1} + 5·{t1}² = {=v0*t1+5*t1*t1:1} m.", "Für N: h = {=v0:1}·{t1} + 5·{t1}² = {=v0*t1+5*t1*t1:1} m.")]),
+      },
+      { // k4 dalış platformu: yükseklik ve ilk hızdan havada geçen süre
+        vars: { v0: { values: [1, 2] }, v: { values: [12, 13, 14] }, h: "(v * v - v0 * v0) / 20" },
+        answer: "(v - v0) / 10", unit: "s", decimals: 2,
+        distractors: ["sqrt(h / 5)", "h / v0", "2 * h / v", "(v + v0) / 10"],
+        figure: (v, f) => dikeySahne(f, { yapi: "kule", hpx: 150, ob: [{ x: 120, ok: "asagi", okEt: "v₀ = " + f.n(v.v0) + " m/s" }], h: "h = " + f.n(v.h) + " m", not: "t = ?" }),
+        text: X((w) => w("Bir yüzücü, {h} m yükseklikteki dalış platformundan suya doğru düşey aşağı {v0} m/s hızla atlıyor. Yüzücü suya değene kadar kaç saniye havada kalır? (Hava direnci önemsiz, g = 10 m/s²; yüzücü nokta cisim gibi düşünülecek.)",
+          "A swimmer jumps straight down towards the water at {v0} m/s from a diving platform {h} m high. For how many seconds is the swimmer in the air before touching the water? (Air resistance negligible, g = 10 m/s²; treat the swimmer as a point object.)",
+          "Ein Schwimmer springt von einer {h} m hohen Sprungplattform mit {v0} m/s senkrecht nach unten Richtung Wasser. Wie viele Sekunden ist er in der Luft, bis er das Wasser berührt? (Luftwiderstand vernachlässigbar, g = 10 m/s²; Schwimmer als Punktkörper betrachten.)")),
+        steps: X((w) => [
+          w("Önce suya giriş hızı: v² = {v0}² + 2·10·{h} = {=v*v} → v = {v} m/s.", "First the entry speed: v² = {v0}² + 2·10·{h} = {=v*v} → v = {v} m/s.", "Zuerst die Eintauchgeschwindigkeit: v² = {v0}² + 2·10·{h} = {=v*v} → v = {v} m/s."),
+          w("Sonra süre: t = ({v} − {v0})/10 = {=(v-v0)/10:2} s.", "Then the time: t = ({v} − {v0})/10 = {=(v-v0)/10:2} s.", "Dann die Zeit: t = ({v} − {v0})/10 = {=(v-v0)/10:2} s.")]),
+      },
+      { // k5 Ay'da aynı sürede inmesi için gereken aşağı atış hızı
+        vars: { t: { values: [1, 1.5, 2] }, h: "5 * t * t" },
+        answer: "(h - 0.8 * t * t) / t",
+        distractors: ["h / t", "10 * t - 1.6 * t", "5.8 * t", "1.6 * t"],
+        figure: (v, f) => dikeySahne(f, { yapi: "kaya", hpx: 120, ob: [{ x: 120, ok: "asagi", okEt: "v₀ = ?" }], h: "h = " + f.n(v.h) + " m", not: FC(f, "Ay: g = 1,6 m/s²", "Moon: g = 1.6 m/s²", "Mond: g = 1,6 m/s²") }),
+        text: X((w) => w("Dünya'da {h} m yükseklikten serbest bırakılan bir cisim yere belli bir sürede iniyor. Ay'da aynı yükseklikten atılan aynı cismin yüzeye aynı sürede inmesi için cisim hangi hızla düşey aşağı atılmalıdır (m/s)? (Dünya'da g = 10 m/s², Ay'da g = 1,6 m/s²; hava direnci önemsiz)",
+          "On Earth a body released from rest from a height of {h} m takes a certain time to land. With what speed, in m/s, must the same body be thrown straight down from the same height on the Moon so that it lands in the same time? (Earth g = 10 m/s², Moon g = 1.6 m/s²; air resistance negligible)",
+          "Auf der Erde braucht ein aus {h} m Höhe losgelassener Körper eine bestimmte Zeit bis zum Boden. Mit welcher Geschwindigkeit in m/s muss derselbe Körper auf dem Mond aus derselben Höhe senkrecht nach unten geworfen werden, damit er in derselben Zeit landet? (Erde g = 10 m/s², Mond g = 1,6 m/s²; Luftwiderstand vernachlässigbar)")),
+        steps: X((w) => [
+          w("Dünya'da düşme süresi: {h} = 5·t² → t = {t} s.", "Fall time on Earth: {h} = 5·t² → t = {t} s.", "Fallzeit auf der Erde: {h} = 5·t² → t = {t} s."),
+          w("Ay'da {h} = v₀·{t} + 0,8·{t}² → v₀ = ({h} − {=0.8*t*t:2})/{t} = {=(h-0.8*t*t)/t:1} m/s.", "On the Moon {h} = v₀·{t} + 0.8·{t}² → v₀ = ({h} − {=0.8*t*t:2})/{t} = {=(h-0.8*t*t)/t:1} m/s.", "Auf dem Mond {h} = v₀·{t} + 0,8·{t}² → v₀ = ({h} − {=0.8*t*t:2})/{t} = {=(h-0.8*t*t)/t:1} m/s.")]),
       },
     ],
   });

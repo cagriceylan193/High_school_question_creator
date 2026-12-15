@@ -65,4 +65,32 @@ S["fiz11-hareket-cetvel-tepki-zor"] = (s) => {
   if (k === 5) return benzet(s.v, [{ a: 0, T: 4 * dusmeSure(s.d) }]).x + dur(s.v, s.a);
 };
 
+S["fiz11-hareket-asagi-atis-hiz-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 3) return kok((t) => benzet(s.v0, [{ a: 10, T: t }]).v - s.v, 0, 100);
+  return benzet(s.v0, [{ a: k === 5 ? 1.6 : 10, T: s.t }]).v;
+};
+S["fiz11-hareket-asagi-atis-yol-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return benzet(s.v0, [{ a: 10, T: s.t }]).x;
+  if (k === 2) return kok((u) => benzet(u, [{ a: 10, T: s.t }]).x - s.h, 0, 200);
+  if (k === 3) return varana(s.v0, 10, s.h).v;
+  if (k === 4) return benzet(s.v0, [{ a: 10, T: s.t }]).x / s.t;
+  if (k === 5) return benzet(s.v0, [{ a: 1.6, T: s.t }]).x;
+};
+S["fiz11-hareket-asagi-atis-iki-cisim-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const T = varana(0, 10, s.h).t; return kok((u) => benzet(u, [{ a: 10, T: T - s.dt }]).x - s.h, 0, 200); }
+  if (k === 2) { // L atıldıktan τ sonra konumlar eşit
+    const fark = (tau) => benzet(s.v0, [{ a: 10, T: tau }]).x - benzet(0, [{ a: 10, T: tau + s.dt }]).x;
+    const tau = kok(fark, 1e-6, 50); return benzet(0, [{ a: 10, T: tau + s.dt }]).x;
+  }
+  if (k === 3) { // v₀: yukarı atılanın geri dönüş süresi ile iniş farkı; h: aşağı atılanın yolu
+    const v0 = kok((u) => kok((t) => benzet(u, [{ a: -10, T: t }]).v + u, 1e-6, 100) - s.dT, 0.01, 100);
+    return benzet(v0, [{ a: 10, T: s.t1 }]).x;
+  }
+  if (k === 4) return varana(s.v0, 10, s.h).t;
+  if (k === 5) { const T = varana(0, 10, s.h).t; return kok((u) => benzet(u, [{ a: 1.6, T }]).x - s.h, 0, 200); }
+};
+
 module.exports = S;
