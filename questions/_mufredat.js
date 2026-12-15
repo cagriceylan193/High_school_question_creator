@@ -1614,4 +1614,10 @@ QB.curriculum({
   "fiz9-kuvvet-agirlik-gezegen-kolay": 9,  // FİZ.9.2.5 temel kuvvetler (kütle çekim: ağırlık)
   "fiz9-kuvvet-agirlik-gezegen-orta": 9,  // FİZ.9.2.5 temel kuvvetler (kütle çekim: ağırlık)
   "fiz9-kuvvet-agirlik-gezegen-zor": 9,  // FİZ.9.2.5 temel kuvvetler (kütle çekim: ağırlık)
+  "fiz9-kuvvet-temel-kuvvet-oran-kolay": 9,  // FİZ.9.2.5 temel kuvvetleri karşılaştırma
+  "fiz9-kuvvet-temel-kuvvet-oran-orta": 9,  // FİZ.9.2.5 temel kuvvetleri karşılaştırma
+  "fiz9-kuvvet-temel-kuvvet-oran-zor": 9,  // FİZ.9.2.5 temel kuvvetleri karşılaştırma
+  "fiz9-kuvvet-cekimi-yenme-kolay": 9,  // FİZ.9.2.5 temel kuvvetleri karşılaştırma
+  "fiz9-kuvvet-cekimi-yenme-orta": 9,  // FİZ.9.2.5 temel kuvvetleri karşılaştırma
+  "fiz9-kuvvet-cekimi-yenme-zor": 9,  // FİZ.9.2.5 temel kuvvetleri karşılaştırma
 });
