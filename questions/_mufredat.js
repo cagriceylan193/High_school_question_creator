@@ -1186,6 +1186,18 @@ QB.curriculum({
   "fiz11-enerji-isi-kaybi-kolay": 12,  // FİZ.12.2.4 sürtünmenin yaptığı iş
   "fiz10-dalga-nokta-yol-genlik-kolay": 10,  // FİZ.10.4.2 dalganın temel kavramları (genlik, periyot; ortam noktasının hareketi)
   "fiz10-dalga-yarim-dalgaboyu-surat-kolay": 10,  // FİZ.10.4.2 dalganın temel kavramları (dalga boyu, tepe–çukur, sıkışma–genleşme)
+  // --- k1011 açık uçlu, 9. sınıf kuvvet (questions/fizik-kuvvet9-k1011.js) ---
+  "yazili-kuvvet-k1011-karsit-gruplar": 9, // FİZ.9.2.3
+  "yazili-kuvvet-k1011-gok-cismi-agirlik": 9, // FİZ.9.2.5
+  "yazili-kuvvet-k1011-temel-kuvvet-tablosu": 9, // FİZ.9.2.5
+  "yazili-kuvvet-k1011-miknatis-kaldirma": 9, // FİZ.9.2.5
+  "yazili-kuvvet-k1011-egik-cekme-bilesen": 9, // FİZ.9.2.4
+  "yazili-kuvvet-k1011-izgara-uc-uca": 9, // FİZ.9.2.4
+  "yazili-kuvvet-k1011-aci-bileske-tablosu": 9, // FİZ.9.2.4
+  "yazili-kuvvet-k1011-iki-ip-asma": 9, // FİZ.9.2.4
+  "yazili-kuvvet-k1011-bilinmeyen-kuvvet": 9, // FİZ.9.2.3
+  "yazili-kuvvet-k1011-olcekli-cizim": 9, // FİZ.9.2.4
+  // --- k1011 kuvvet9 sonu ---
   // --- questions/fizik-kuvvet-aile39.js (iskelet) ---
   "fiz9-kuvvet-dusey-net-kuvvet-orta": 11,  // FİZ.11.1.5 Newton yasaları, serbest cisim diyagramı (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-kutle-agirlik-gezegen-orta": 11,  // FİZ.11.1.4 Newton yasaları, kütle–ağırlık (sınıf alanı 9 = TYT bankası)
