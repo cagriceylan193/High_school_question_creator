@@ -1777,4 +1777,8 @@ QB.curriculum({
   "fiz11-elektrikalan-ip-sapma-zor": 11,  // FİZ.11.2.2 elektrik alan (+ FİZ.11.2.1 Coulomb)
   "yazili-elektrikalan-k1011-sonda-tablosu": 11,  // FİZ.11.2.2 elektrik alan
   "yazili-elektrikalan-k1011-faraday-kabuk": 11,  // FİZ.11.2.3 elektrik alan
+  "fiz9-bilim-mertebe-tahmini-zor": 9,  // FİZ.9.2.1 birim dönüşümü zinciri ve bilimsel gösterim (büyüklük mertebesi)
+  "yazili-bilim-k1011-eratosthenes": 9,  // FİZ.9.1.3 bilim insanlarının deneyimleri (Eratosthenes)
+  "yazili-bilim-k1011-galileo-egik-duzlem": 9,  // FİZ.9.1.3 bilim insanlarının deneyimleri (Galileo)
+  "yazili-bilim-k1011-deprem-istasyonu": 9,  // FİZ.9.1.4 kariyer: jeofizik, deprem gözlem merkezi
 });
