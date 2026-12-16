@@ -946,7 +946,7 @@
     const dis = ["(fa + fb) / m", "abs(fa - fb) / m", "R", "max(fa, fb) / m"];
     const vv = (m, s) => ({ p: { values: [1, 2, 3, 4] }, s: { values: s }, m: { values: m }, fa: "s * " + tb(0), fb: "s * " + tb(1), R: "s * " + tb(2) });
     QB.add({
-      id: "fiz11-vektor-dik-kuvvet-ivme", subject: "fizik", topic: "vektor", grade: 11, level: 1,
+      id: "fiz11-vektor-dik-kuvvet-ivme", subject: "fizik", topic: "kuvvet", grade: 11, level: 1,
       aile: "vektor-dik-kuvvet", outcome: "FİZ.11.1.4", beceri: ["FBAB10"], // Newton + vektör toplama
       unit: "m/s²", decimals: 0,
       scenarios: [
@@ -1034,7 +1034,7 @@
     ]);
     const dis1 = ["(fa + fb) / m * t * t / 2", "sqrt(fa * fa + fb * fb) / m * t * t / 2", "R / m * t * t", "R / m * t / 2"];
     QB.add({
-      id: "fiz11-vektor-aci-kuvvet-yer-degistirme", subject: "fizik", topic: "vektor", grade: 11, level: 3,
+      id: "fiz11-vektor-aci-kuvvet-yer-degistirme", subject: "fizik", topic: "kuvvet", grade: 11, level: 3,
       aile: "vektor-aci-kuvvet", outcome: "FİZ.11.1.4", beceri: ["FBAB10"], // Newton + vektör toplama
       unit: "m", decimals: 0,
       scenarios: [
@@ -1230,7 +1230,7 @@
     const fz = (k, ikon, adlar) => (v, f) => kFig(f, { ikon, F: [0, 1, 2].map((j) => ({ ac: Math.atan2(DIRS[k][j][1], DIRS[k][j][0]) / D2R, F: [v.m1, v.m2, v.m3][j], ad: adlar ? adlar[j] : "F_" + (j + 1) })) });
     const dk = (k, ikon, tx, adlar) => ({ vars: dvars(k), answer: "R", distractors: d4, unit: "N", figure: fz(k, ikon, adlar), text: tx, steps: d4st(k) });
     QB.add({
-      id: "fiz11-vektor-dorduncu-kuvvet-denge", subject: "fizik", topic: "vektor", grade: 11, level: 3,
+      id: "fiz11-vektor-dorduncu-kuvvet-denge", subject: "fizik", topic: "kuvvet", grade: 11, level: 3,
       aile: "vektor-dik-kuvvet", outcome: "FİZ.11.1.5", beceri: ["KB2.14"], // serbest cisim diyagramı
       unit: "N", decimals: 0,
       scenarios: [
