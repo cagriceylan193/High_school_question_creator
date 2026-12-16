@@ -219,6 +219,18 @@ QB.curriculum({
   "fiz9-vektor-bileske-aci": 9,
   "fiz9-vektor-bilesenler": 9,
   "fiz11-vektor-iki-ip-denge": 12,
+  "fiz12-vektor-simetrik-ip-gerilme-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-yatay-kuvvet-denge-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-dengeleyici-kuvvet-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-egik-ip-gerilme-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-egik-yuzey-tepki-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-yatay-egik-ip-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-izgara-eksik-kuvvet-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-ip-dayanim-max-kutle-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-makara-denge-kutle-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-iki-halat-direnc-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-bhh-periyot-oran-kolay": 0,  // BHH Maarif programında yok (AYT); 12. sınıf grubunda sayılır
+  "fiz12-dalga-em-sinyal-sure-kolay": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (sinyalin yol alma süresi)
   "fiz9-vektor-fark": 9,
   "fiz9-vektor-bileske-siralama": 9,
   "fiz11-manyetik-alan-tel": 11,

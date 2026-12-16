@@ -15,6 +15,7 @@
     "fizik-maarif.js",
     "fizik-mekanik-ek.js",
     "fizik-ek2.js",
+    "fizik-12-v12p1.js",
     "fizik-isi-abc.js",
     "fizik-dalga-abc.js",
     "fizik-isi-grafik.js",
