@@ -1181,6 +1181,12 @@ QB.curriculum({
   "fiz11-elektrikalan-sifir-nokta-kolay": 11,  // FİZ.11.2.2 elektrik alan (sıfır alan noktası)
   "fiz11-elektrikalan-net-kuvvet-kolay": 11,  // FİZ.11.2.1 elektriksel kuvvet (bileşke)
   "fiz11-elektrikalan-karsilikli-ivme-kolay": 11,  // FİZ.11.2.1 elektriksel kuvvet (etki-tepki)
+  // --- k1011 açık uçlu, 9. sınıf (questions/fizik-acik9-k1011.js) ---
+  "yazili-hareket-k1011-esit-aralikli-kayit": 9, // FİZ.9.2.7 hareket türleri
+  "yazili-hareket-k1011-ileri-geri-tablo": 9, // FİZ.9.2.6 yol, yer değiştirme, sürat, hız
+  "yazili-hareket-k1011-referans-konum": 9, // FİZ.9.2.6 referans noktası ve konum
+  "yazili-isi-k1011-isitma-tablosu": 9, // FİZ.9.4.2 öz ısı ve ısı sığası
+  "yazili-isi-k1011-cubuk-iletim": 9, // FİZ.9.4.6 katılarda ısı iletim hızı
   // --- questions/fizik-isi-aile40.js (iskelet) ---
   "fiz9-isi-isi-sigasi-kolay": 9,  // FİZ.9.4.2 ısı sığası (C = m·c = Q/ΔT)
   "fiz9-isi-isitici-sure-kolay": 9,  // FİZ.9.4.2 ısı, öz ısı, sıcaklık farkı (ısıtıcıdan alınan ısı)
@@ -1201,6 +1207,18 @@ QB.curriculum({
   "fiz11-enerji-isi-kaybi-kolay": 12,  // FİZ.12.2.4 sürtünmenin yaptığı iş
   "fiz10-dalga-nokta-yol-genlik-kolay": 10,  // FİZ.10.4.2 dalganın temel kavramları (genlik, periyot; ortam noktasının hareketi)
   "fiz10-dalga-yarim-dalgaboyu-surat-kolay": 10,  // FİZ.10.4.2 dalganın temel kavramları (dalga boyu, tepe–çukur, sıkışma–genleşme)
+  // --- k1011 açık uçlu, 9. sınıf kuvvet (questions/fizik-kuvvet9-k1011.js) ---
+  "yazili-kuvvet-k1011-karsit-gruplar": 9, // FİZ.9.2.3
+  "yazili-kuvvet-k1011-gok-cismi-agirlik": 9, // FİZ.9.2.5
+  "yazili-kuvvet-k1011-temel-kuvvet-tablosu": 9, // FİZ.9.2.5
+  "yazili-kuvvet-k1011-miknatis-kaldirma": 9, // FİZ.9.2.5
+  "yazili-kuvvet-k1011-egik-cekme-bilesen": 9, // FİZ.9.2.4
+  "yazili-kuvvet-k1011-izgara-uc-uca": 9, // FİZ.9.2.4
+  "yazili-kuvvet-k1011-aci-bileske-tablosu": 9, // FİZ.9.2.4
+  "yazili-kuvvet-k1011-iki-ip-asma": 9, // FİZ.9.2.4
+  "yazili-kuvvet-k1011-bilinmeyen-kuvvet": 9, // FİZ.9.2.3
+  "yazili-kuvvet-k1011-olcekli-cizim": 9, // FİZ.9.2.4
+  // --- k1011 kuvvet9 sonu ---
   // --- questions/fizik-kuvvet-aile39.js (iskelet) ---
   "fiz9-kuvvet-dusey-net-kuvvet-orta": 11,  // FİZ.11.1.5 Newton yasaları, serbest cisim diyagramı (sınıf alanı 9 = TYT bankası)
   "fiz9-kuvvet-kutle-agirlik-gezegen-orta": 11,  // FİZ.11.1.4 Newton yasaları, kütle–ağırlık (sınıf alanı 9 = TYT bankası)
@@ -1457,6 +1475,23 @@ QB.curriculum({
   "yazili-enerji-yay-gerekli-sikisma": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.12.2.5 enerji dönüşümü
   "yazili-enerji-acili-kuvvet-is": 12,  // FİZ.12.2.4 sürtünme kuvvetinin işi / FİZ.12.2.2 iş-kinetik enerji (açılı kuvvet)
   "yazili-enerji-yaya-dusme-sikisma": 12,  // FİZ.12.2.3 yayın esneklik potansiyel enerjisi / FİZ.12.2.5 enerji dönüşümü (yaya çarpma)
+  // --- k1011 açık uçlu (10. sınıf dalga ve enerji, 12. sınıf enerji) ---
+  "yazili-dalga-k1011-deprem-rezonans": 10,          // FİZ.10.4.6 rezonans ve deprem / FİZ.10.4.7 deprem modeli
+  "yazili-dalga-k1011-kareli-olcum": 10,             // FİZ.10.4.2 dalga kavramlarının işlemsel tanımı / FİZ.10.4.3
+  "yazili-enerji-k1011-kaynak-karsilastirma": 10,    // FİZ.10.2.5 yenilenebilen ve yenilenemeyen kaynaklar
+  "yazili-enerji-k1011-yay-deneyi": 12,              // FİZ.12.2.2 yay sabiti / FİZ.12.2.3 esneklik potansiyel enerjisi
+  "yazili-enerji-k1011-surtunme-tablosu": 12,        // FİZ.12.2.4 sürtünme kuvvetinin işi
+  // --- k1011 açık uçlu, 12. sınıf vektör/denge (questions/fizik-vektor12-k1011.js) ---
+  "yazili-vektor-k1011-iki-ip-dik": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-kuvvet-masasi": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-egik-ip": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-yatay-sarkac": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-cubuk-ip": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-kapali-ucgen": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-olcum-denetim": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-makara-sehim": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  "yazili-vektor-k1011-uc-ip-120": 12, // FİZ.12.1.2 kesişen kuvvetlerde denge
+  // --- k1011 vektor12 sonu ---
   // --- questions/fizik-hareket-aile52.js (iskelet) ---
   "yazili-hareket-iki-isaret-arasi": 10,  // FİZ.10.1.3 yatay doğrultuda sabit ivmeli hareket
   "yazili-hareket-tepe-yuksekligi": 11,  // FİZ.11.1.1 serbest düşme ivmesi; düşey yukarı atış
@@ -1644,4 +1679,38 @@ QB.curriculum({
   "fiz9-kuvvet-cekimi-yenme-kolay": 9,  // FİZ.9.2.5 temel kuvvetleri karşılaştırma
   "fiz9-kuvvet-cekimi-yenme-orta": 9,  // FİZ.9.2.5 temel kuvvetleri karşılaştırma
   "fiz9-kuvvet-cekimi-yenme-zor": 9,  // FİZ.9.2.5 temel kuvvetleri karşılaştırma
+  // --- k1011 (11. sınıf hareket) ---
+  "fiz11-hareket-vt-alan-kolay": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "fiz11-hareket-vt-eksik-deger-orta": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-vt-iki-evre-zor": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "fiz11-hareket-cetvel-tepki-kolay": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-cetvel-tepki-orta": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-cetvel-tepki-zor": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-asagi-atis-hiz-kolay": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "fiz11-hareket-asagi-atis-yol-orta": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-asagi-atis-iki-cisim-zor": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-damla-aralik-kolay": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "fiz11-hareket-damla-kanit-orta": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-damla-olcum-zor": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-g-olcum-kolay": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "fiz11-hareket-g-olcum-orta": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-g-olcum-zor": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "fiz11-hareket-gezegen-kolay": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "yazili-hareket-k1011-yukari-atis-vt": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "yazili-hareket-k1011-tepki-suresi": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  "yazili-hareket-k1011-asagi-atis-iki-cisim": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "yazili-hareket-k1011-damla-dizisi": 11,  // FİZ.11.1.1 serbest düşme ivmesi
+  "yazili-hareket-k1011-isik-kapisi-g": 11,  // FİZ.11.1.2 serbest düşme (kanıt, deney)
+  // --- k1011 (11. sınıf elektrik alan) ---
+  "fiz11-elektrikalan-dik-yerlesim-orta": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-sonda-olcum-kolay": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-sonda-olcum-orta": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-sonda-yuk-konumu-zor": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-eskenar-bileske-zor": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-kabuk-faraday-zor": 11,  // FİZ.11.2.3 elektrik alan
+  "fiz11-elektrikalan-bileske-ivme-zor": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-dogru-uc-yuk-zor": 11,  // FİZ.11.2.2 elektrik alan
+  "fiz11-elektrikalan-ip-sapma-zor": 11,  // FİZ.11.2.2 elektrik alan (+ FİZ.11.2.1 Coulomb)
+  "yazili-elektrikalan-k1011-sonda-tablosu": 11,  // FİZ.11.2.2 elektrik alan
+  "yazili-elektrikalan-k1011-faraday-kabuk": 11,  // FİZ.11.2.3 elektrik alan
 });

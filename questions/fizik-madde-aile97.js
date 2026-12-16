@@ -110,7 +110,7 @@
         where: ["abs(r1 - r2) > 0.05", tieYok("c1 * r1 / r2", 10)],
         answer: "c1 * r1 / r2", unit: "mm",
         distractors: ["c1 * r2 / r1", "c1", "c1 * r1 * r1 / (r2 * r2)", "c1 * (r2 - r1)"],
-        figure: (v, f) => kilcalFig(f, { sivi: "liq3", w1: 8 * v.r1 / 0.5, w2: Math.min(24, 8 * v.r2 / 0.5), h1: -40, h2: -Math.max(8, Math.min(60, 40 * v.r1 / v.r2)), et1: "r₁ = " + f.n(v.r1) + " mm", et2: "r₂ = " + f.n(v.r2) + " mm", hEt1: f.n(v.c1) + " mm", hEt2: "?" }),
+        figure: (v, f) => kilcalFig(f, { sivi: "liq3", w1: 8 * v.r1 / 0.5, w2: Math.min(24, 8 * v.r2 / 0.5), h1: -40, h2: -Math.max(8, Math.min(50, 40 * v.r1 / v.r2)), et1: "r₁ = " + f.n(v.r1) + " mm", et2: "r₂ = " + f.n(v.r2) + " mm", hEt1: f.n(v.c1) + " mm", hEt2: "?" }),
         text: X((w) => w("Cıvaya daldırılan, iç yarıçapı {r1} mm olan cam bir boruda cıva yüzeyi kaptaki cıva yüzeyinden {c1} mm aşağıda kalıyor. İç yarıçapı {r2} mm olan aynı cinsten bir boruda cıva yüzeyi kaptakinden kaç mm aşağıda kalır? (Alçalma, yarıçapla ters orantılıdır.)",
           "In a glass tube with an inner radius of {r1} mm dipped in mercury, the mercury surface stays {c1} mm below the mercury surface in the dish. How many mm below the dish level does the mercury stay in a similar tube with an inner radius of {r2} mm? (The depression is inversely proportional to the radius.)",
           "In einem in Quecksilber getauchten Glasrohr mit {r1} mm Innenradius bleibt die Quecksilberoberfläche {c1} mm unter der im Gefäß. Wie viele mm darunter bleibt sie in einem gleichartigen Rohr mit {r2} mm Innenradius? (Die Absenkung ist umgekehrt proportional zum Radius.)")),
