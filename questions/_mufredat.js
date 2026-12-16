@@ -358,6 +358,23 @@ QB.curriculum({
   "fiz9-bilim-dereceli-silindir-tas": 9,             // FİZ.9.2.1 ölçme (hacim, bölme değeri)
   "fiz9-bilim-nicelik-birim-yargi": 9,               // FİZ.9.2.1 temel/türetilmiş, FİZ.9.2.2 skaler/vektörel
   "fiz9-bilim-birim-donusum-siralama": 9,            // FİZ.9.2.1 birim dönüşümü
+  // --- k9p3 (#190) ---
+  "fiz9-hareket-konum-grafik-yol-kolay": 9,  // FİZ.9.2.6 yol, yer değiştirme (konum–zaman grafiği)
+  "fiz9-hareket-konum-grafik-ortalama-orta": 9,  // FİZ.9.2.6 ortalama sürat ve ortalama hız (grafik)
+  "fiz9-hareket-konum-grafik-iki-adim-zor": 9,  // FİZ.9.2.6 ortalama sürat ve ortalama hız (grafik)
+  "fiz9-hareket-kapali-yol-yer-degistirme-orta": 9,  // FİZ.9.2.6 yol ve yer değiştirme
+  "fiz9-hareket-kapali-yol-ortalama-hiz-zor": 9,  // FİZ.9.2.6 ortalama sürat ve ortalama hız
+  "fiz9-hareket-hiz-toplama-iki-adim-zor": 9,  // FİZ.9.2.3 aynı doğrultudaki hızların toplanması
+  "fiz9-hareket-hedef-ortalama-surat-zor": 9,  // FİZ.9.2.6 ortalama sürat
+  "fiz9-hareket-ses-uzaklik-iki-adim-zor": 9,  // FİZ.9.2.6 sabit süratle alınan yol
+  "fiz9-hareket-olcekli-goruntu-surat-zor": 9,  // FİZ.9.2.6 sürat (ölçekli görüntüden)
+  "fiz9-isi-isitici-guc-sure-zor": 9,  // FİZ.9.4.2 öz ısı, FİZ.9.4.3 hal değişimi
+  "fiz9-isi-ayni-isitici-karsilastirma-zor": 9,  // FİZ.9.4.2 öz ısı, FİZ.9.4.3 hal değişimi
+  "fiz9-bilim-onek-donusum-kolay": 9,  // FİZ.9.2.1 SI ön ekleri
+  "fiz9-bilim-onek-kac-kati-orta": 9,  // FİZ.9.2.1 SI ön ekleri
+  "fiz9-bilim-onek-turetilmis-birim-zor": 9,  // FİZ.9.2.1 türetilmiş birim dönüşümü
+  "fiz9-bilim-veri-tablo-dogrusal-orta": 9,  // FİZ.9.1.4 veriden ilişki kurma
+  "fiz9-bilim-veri-dogrusal-olmayan-zor": 9,  // FİZ.9.1.4 veriden ilişki kurma
   "yazili-bilim-degisken-alt-dal": 9,                // FİZ.9.1.2 alt dallar; bilimsel yöntemde değişkenler
   // --- Kütle çekim, çeşitlendirme (questions/fizik-kutlecekim-gel.js); kütle çekim Maarif programında yok (AYT) ---
   "fiz12-kutle-cekim-gezegen-dusey-atis": 0,
