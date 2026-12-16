@@ -294,6 +294,25 @@ QB.curriculum({
   "fiz11-bagil-yagmur-semsiye-yargi": 0,
   "fiz11-bagil-hiz-araclar-siralama": 0,
   "yazili-vektor-lamba-uc-kuvvet": 12, // iki ipte denge: fiz11-vektor-iki-ip-denge ile aynı (FİZ.12.1.2 denge)
+  "fiz12-vektor-egik-yatay-kuvvet-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-kure-duvar-tepki-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-acili-iki-kuvvet-denge-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-iki-egik-duzlem-kutle-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-egik-makara-asili-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-ip-uzunluk-gerilme-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-yatay-cekme-ip-gerilme-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-dik-ip-kutle-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-izgara-dort-kuvvet-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-egik-statik-surtunme-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-egik-kayma-onleme-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-egik-ip-kayma-esigi-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-iki-dugum-denge-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-v-oluk-tepki-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-egik-makara-surtunme-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-kure-duvar-ip-boyu-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-ip-uzunluk-dik-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-yatay-egik-dayanim-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-sapma-yatay-kuvvet-zor": 12, // FİZ.12.1.2
   // --- Dalgalar, çeşitlendirilmiş (questions/fizik-dalga-abc.js) ---
   "fiz10-dalga-ip-makara-dalgaboyu": 10,             // FİZ.10.4.4 yayılma süratini etkileyen etmenler
   "fiz10-dalga-su-derinlik-sekil": 10,               // FİZ.10.4.5 su dalgalarında kırılma (derinlik)
