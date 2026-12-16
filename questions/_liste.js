@@ -27,6 +27,7 @@
     "fizik-enerji-abc.js",
     "fizik-elektrikalan-abc.js",
     "fizik-vektor-abc.js",
+    "fizik-12-v12p2.js",
     "fizik-isi-gel2.js",
     "fizik-optik-gel2.js",
     "fizik-dalga-gel2.js",
