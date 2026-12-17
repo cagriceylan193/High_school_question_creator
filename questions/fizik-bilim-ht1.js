@@ -18,7 +18,7 @@
   const figMezur = (v, f) => {
     const s = f.svg(340, 170);
     s.add(f.ground(10, 330, 140), mezur(f, 50, v.V1, false), mezur(f, 200, v.V2, true),
-      f.arrow(108, 72, 170, 72, "ln", 8), f.text(139, 58, FC(f, "taş atılır", "stone added", "Stein eingelegt"), { cls: "mut" }),
+      f.arrow(108, 72, 170, 72, "ln", 8), f.text(139, 58, FC(f, "taş atılır", "stone added", "Stein hinein"), { cls: "mut" }),
       f.text(170, 14, "m = " + f.n(v.m) + " g", { halo: true }));
     return s;
   };

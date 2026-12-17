@@ -9,7 +9,7 @@
   // ---------- fiz10-hareket-ht1-rampa-duz-yol-zor: durgun başlayıp a₁ ile iner, yatayda a₂ ile yavaşlayıp durur ----------
   // Rampa (tepe solda) + yatay yol; o: {aci, ikon, ad (nesne adı), Lm (rampa boyu etiketi), dim (true: x = ? ölçüsü), a1, a2}
   const rampaFig = (o) => (v, f) => {
-    const a = (o.aci * Math.PI) / 180, Lb = 100, H = Lb * Math.tan(a), yb = Math.round(Math.max(H + 72, 112)), x0 = 24, s = f.svg(340, yb + 34);
+    const a = (o.aci * Math.PI) / 180, Lb = 100, H = Lb * Math.tan(a), yb = Math.round(Math.max(H + 72, 112)), x0 = 24, s = f.svg(340, yb + 40);
     const geo = { x: x0, yb, L: Lb, aci: o.aci, yon: -1, aciEt: "" };
     const nokta = (t, d) => { const [px, py] = f.egikNokta(geo, t); return [px + d * Math.sin(a), py - d * Math.cos(a)]; };
     const [ox, oy] = nokta(0.8, 13), [lx, ly] = nokta(0.2, 24);
