@@ -1012,6 +1012,8 @@ QB.curriculum({
   "yazili-optik-tam-golge-yari-golge": 0,            // tam gölge / yarı gölge Maarif programında yok (TYT)
   "yazili-optik-tumsek-ayna-genis-gorus": 11,        // FİZ.11.3.4 küresel aynalarda görüntü (sınıf alanı 10)
   "yazili-optik-kirilma-indisi-isik-hizi": 11,       // FİZ.11.3.5 ışığın kırılması, kırılma indisi (sınıf alanı 10)
+  // --- aile106 (#182) ---
+  "yazili-manyetizma-paralel-tel-kuvvet": 11,        // FİZ.11.2.8 paralel akımlı teller arası manyetik kuvvet (sınıf alanı 10)
   // --- questions/fizik-elektrostatik-aile27.js (iskelet) ---
   "fiz11-elektrostatik-levha-hiz-orta": 0,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz11-elektrostatik-levha-iki-bolge-zor": 0,
