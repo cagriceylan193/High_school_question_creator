@@ -1783,4 +1783,17 @@ QB.curriculum({
   "yazili-bilim-k1011-eratosthenes": 9,  // FİZ.9.1.3 bilim insanlarının deneyimleri (Eratosthenes)
   "yazili-bilim-k1011-galileo-egik-duzlem": 9,  // FİZ.9.1.3 bilim insanlarının deneyimleri (Galileo)
   "yazili-bilim-k1011-deprem-istasyonu": 9,  // FİZ.9.1.4 kariyer: jeofizik, deprem gözlem merkezi
+  // ht1 (#164)
+  "fiz9-bilim-ht1-ozkutle-iki-olcum-zor": 9,  // FİZ.9.2.1 ölçme, birim dönüşümü ve özkütle
+  "yazili-bilim-ht1-bilimsel-gosterim-zincir": 9,  // FİZ.9.2.1 birim dönüşümü, bilimsel gösterim, anlamlı basamak
+  "fiz9-vektor-ht1-fark-kareli-kolay": 9,  // FİZ.9.2.4 vektörlerin katı, farkı ve büyüklüğü (kareli zemin)
+  "fiz10-elektrostatik-ht1-coulomb-oran-kolay": 0,  // elektrostatik/Coulomb Maarif programında yok (TYT)
+  "fiz10-hareket-ht1-rampa-duz-yol-zor": 10,  // FİZ.10.1.2 sabit ivmeli hareket (iki evre)
+  "fiz10-hareket-ht1-at-grafik-konum-zor": 10,  // FİZ.10.1.2 sabit ivmeli hareket (a–t grafiği, konum)
+  "yazili-basinc-ht1-u-borusu-iki-sivi": 9,  // FİZ.9.3.2 durgun sıvılarda basınç (karışmayan iki sıvı)
+  "yazili-basinc-ht1-barometre-cmhg": 9,  // FİZ.9.3.4 açık hava basıncı (cıva barometresi)
+  "yazili-basinc-ht1-bilesik-kap-seviye": 9,  // FİZ.9.3.2 durgun sıvılarda basınç (bileşik kaplar)
+  "yazili-basinc-ht1-kesit-aktarma-basinc-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve taban kuvveti
+  "yazili-bilim-ht1-deney-degiskenler-sonuc": 9,  // FİZ.9.1.1 bilimsel yöntem: değişkenler, veriden sonuç
+  "yazili-bilim-ht1-turetilmis-nicelik-skaler-vektor": 9,  // FİZ.9.2.1 ve FİZ.9.2.2 temel/türetilmiş nicelikler, skaler/vektörel
 });
