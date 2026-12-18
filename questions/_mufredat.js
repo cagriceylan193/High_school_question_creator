@@ -219,6 +219,18 @@ QB.curriculum({
   "fiz9-vektor-bileske-aci": 9,
   "fiz9-vektor-bilesenler": 9,
   "fiz11-vektor-iki-ip-denge": 12,
+  "fiz12-vektor-simetrik-ip-gerilme-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-yatay-kuvvet-denge-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-dengeleyici-kuvvet-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-egik-ip-gerilme-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-egik-yuzey-tepki-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-yatay-egik-ip-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-izgara-eksik-kuvvet-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-ip-dayanim-max-kutle-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-makara-denge-kutle-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-vektor-iki-halat-direnc-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi
+  "fiz12-bhh-periyot-oran-kolay": 0,  // BHH Maarif programında yok (AYT); 12. sınıf grubunda sayılır
+  "fiz12-dalga-em-sinyal-sure-kolay": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (sinyalin yol alma süresi)
   "fiz9-vektor-fark": 9,
   "fiz9-vektor-bileske-siralama": 9,
   "fiz11-manyetik-alan-tel": 11,
@@ -294,6 +306,25 @@ QB.curriculum({
   "fiz11-bagil-yagmur-semsiye-yargi": 0,
   "fiz11-bagil-hiz-araclar-siralama": 0,
   "yazili-vektor-lamba-uc-kuvvet": 12, // iki ipte denge: fiz11-vektor-iki-ip-denge ile aynı (FİZ.12.1.2 denge)
+  "fiz12-vektor-egik-yatay-kuvvet-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-kure-duvar-tepki-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-acili-iki-kuvvet-denge-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-iki-egik-duzlem-kutle-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-egik-makara-asili-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-ip-uzunluk-gerilme-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-yatay-cekme-ip-gerilme-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-dik-ip-kutle-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-izgara-dort-kuvvet-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-egik-statik-surtunme-orta": 12, // FİZ.12.1.2
+  "fiz12-vektor-egik-kayma-onleme-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-egik-ip-kayma-esigi-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-iki-dugum-denge-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-v-oluk-tepki-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-egik-makara-surtunme-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-kure-duvar-ip-boyu-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-ip-uzunluk-dik-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-yatay-egik-dayanim-zor": 12, // FİZ.12.1.2
+  "fiz12-vektor-sapma-yatay-kuvvet-zor": 12, // FİZ.12.1.2
   // --- Dalgalar, çeşitlendirilmiş (questions/fizik-dalga-abc.js) ---
   "fiz10-dalga-ip-makara-dalgaboyu": 10,             // FİZ.10.4.4 yayılma süratini etkileyen etmenler
   "fiz10-dalga-su-derinlik-sekil": 10,               // FİZ.10.4.5 su dalgalarında kırılma (derinlik)
@@ -358,6 +389,23 @@ QB.curriculum({
   "fiz9-bilim-dereceli-silindir-tas": 9,             // FİZ.9.2.1 ölçme (hacim, bölme değeri)
   "fiz9-bilim-nicelik-birim-yargi": 9,               // FİZ.9.2.1 temel/türetilmiş, FİZ.9.2.2 skaler/vektörel
   "fiz9-bilim-birim-donusum-siralama": 9,            // FİZ.9.2.1 birim dönüşümü
+  // --- k9p3 (#190) ---
+  "fiz9-hareket-konum-grafik-yol-kolay": 9,  // FİZ.9.2.6 yol, yer değiştirme (konum–zaman grafiği)
+  "fiz9-hareket-konum-grafik-ortalama-orta": 9,  // FİZ.9.2.6 ortalama sürat ve ortalama hız (grafik)
+  "fiz9-hareket-konum-grafik-iki-adim-zor": 9,  // FİZ.9.2.6 ortalama sürat ve ortalama hız (grafik)
+  "fiz9-hareket-kapali-yol-yer-degistirme-orta": 9,  // FİZ.9.2.6 yol ve yer değiştirme
+  "fiz9-hareket-kapali-yol-ortalama-hiz-zor": 9,  // FİZ.9.2.6 ortalama sürat ve ortalama hız
+  "fiz9-hareket-hiz-toplama-iki-adim-zor": 9,  // FİZ.9.2.3 aynı doğrultudaki hızların toplanması
+  "fiz9-hareket-hedef-ortalama-surat-zor": 9,  // FİZ.9.2.6 ortalama sürat
+  "fiz9-hareket-ses-uzaklik-iki-adim-zor": 9,  // FİZ.9.2.6 sabit süratle alınan yol
+  "fiz9-hareket-olcekli-goruntu-surat-zor": 9,  // FİZ.9.2.6 sürat (ölçekli görüntüden)
+  "fiz9-isi-isitici-guc-sure-zor": 9,  // FİZ.9.4.2 öz ısı, FİZ.9.4.3 hal değişimi
+  "fiz9-isi-ayni-isitici-karsilastirma-zor": 9,  // FİZ.9.4.2 öz ısı, FİZ.9.4.3 hal değişimi
+  "fiz9-bilim-onek-donusum-kolay": 9,  // FİZ.9.2.1 SI ön ekleri
+  "fiz9-bilim-onek-kac-kati-orta": 9,  // FİZ.9.2.1 SI ön ekleri
+  "fiz9-bilim-onek-turetilmis-birim-zor": 9,  // FİZ.9.2.1 türetilmiş birim dönüşümü
+  "fiz9-bilim-veri-tablo-dogrusal-orta": 9,  // FİZ.9.1.4 veriden ilişki kurma
+  "fiz9-bilim-veri-dogrusal-olmayan-zor": 9,  // FİZ.9.1.4 veriden ilişki kurma
   "yazili-bilim-degisken-alt-dal": 9,                // FİZ.9.1.2 alt dallar; bilimsel yöntemde değişkenler
   // --- Kütle çekim, çeşitlendirme (questions/fizik-kutlecekim-gel.js); kütle çekim Maarif programında yok (AYT) ---
   "fiz12-kutle-cekim-gezegen-dusey-atis": 0,
@@ -552,6 +600,22 @@ QB.curriculum({
   "yazili-dalga-young-hava-su": 12,                    // FİZ.12.3.3
   "fiz12-enerji-rampa-puruzlu-yay-sikisma": 12,        // FİZ.12.2.4
   "fiz12-enerji-yay-fx-grafik-enerji-siralama": 12,    // FİZ.12.2.3
+  // --- e12p1 (fizik-enerji-e12p1.js, #192) ---
+  "fiz12-enerji-is-kinetik-net-is-kolay": 12,          // FİZ.12.2.2
+  "fiz12-enerji-is-kinetik-son-hiz-orta": 12,          // FİZ.12.2.2
+  "fiz12-enerji-is-kinetik-iki-evre-zor": 12,          // FİZ.12.2.2
+  "fiz12-enerji-surtunme-isi-kolay": 12,               // FİZ.12.2.4
+  "fiz12-enerji-surtunme-kuvvet-orta": 12,             // FİZ.12.2.4
+  "fiz12-enerji-surtunme-rampa-zor": 12,               // FİZ.12.2.4
+  "fiz12-enerji-yay-potansiyel-kolay": 12,             // FİZ.12.2.3
+  "fiz12-enerji-yay-donusum-orta": 12,                 // FİZ.12.2.3
+  "fiz12-enerji-yay-surtunme-zor": 12,                 // FİZ.12.2.3
+  "fiz12-enerji-verim-hesap-kolay": 12,                // FİZ.12.2.6
+  "fiz12-enerji-verim-guc-zor": 12,                    // FİZ.12.2.6
+  "fiz12-enerji-donusum-kolay": 12,                    // FİZ.12.2.5
+  "fiz12-enerji-donusum-orta": 12,                     // FİZ.12.2.5
+  "fiz12-enerji-kuvvet-yol-kolay": 12,                 // FİZ.12.2.2
+  "fiz12-enerji-kuvvet-yol-hiz-zor": 12,               // FİZ.12.2.2
   "yazili-enerji-vinc-verim": 12,                      // FİZ.12.2.6
   "fiz12-makine-cikrik-verim-kuvvet": 12,              // FİZ.12.2.6
   "fiz12-makine-vida-kriko-kuvvet": 12,                // FİZ.12.2.6
@@ -948,6 +1012,8 @@ QB.curriculum({
   "yazili-optik-tam-golge-yari-golge": 0,            // tam gölge / yarı gölge Maarif programında yok (TYT)
   "yazili-optik-tumsek-ayna-genis-gorus": 11,        // FİZ.11.3.4 küresel aynalarda görüntü (sınıf alanı 10)
   "yazili-optik-kirilma-indisi-isik-hizi": 11,       // FİZ.11.3.5 ışığın kırılması, kırılma indisi (sınıf alanı 10)
+  // --- aile106 (#182) ---
+  "yazili-manyetizma-paralel-tel-kuvvet": 11,        // FİZ.11.2.8 paralel akımlı teller arası manyetik kuvvet (sınıf alanı 10)
   // --- questions/fizik-elektrostatik-aile27.js (iskelet) ---
   "fiz11-elektrostatik-levha-hiz-orta": 0,  // --maarif elle verildi (2026-12-13); _maarif.js ile doğrula, FİZ kodunu buraya yaz
   "fiz11-elektrostatik-levha-iki-bolge-zor": 0,
@@ -1713,4 +1779,21 @@ QB.curriculum({
   "fiz11-elektrikalan-ip-sapma-zor": 11,  // FİZ.11.2.2 elektrik alan (+ FİZ.11.2.1 Coulomb)
   "yazili-elektrikalan-k1011-sonda-tablosu": 11,  // FİZ.11.2.2 elektrik alan
   "yazili-elektrikalan-k1011-faraday-kabuk": 11,  // FİZ.11.2.3 elektrik alan
+  "fiz9-bilim-mertebe-tahmini-zor": 9,  // FİZ.9.2.1 birim dönüşümü zinciri ve bilimsel gösterim (büyüklük mertebesi)
+  "yazili-bilim-k1011-eratosthenes": 9,  // FİZ.9.1.3 bilim insanlarının deneyimleri (Eratosthenes)
+  "yazili-bilim-k1011-galileo-egik-duzlem": 9,  // FİZ.9.1.3 bilim insanlarının deneyimleri (Galileo)
+  "yazili-bilim-k1011-deprem-istasyonu": 9,  // FİZ.9.1.4 kariyer: jeofizik, deprem gözlem merkezi
+  // ht1 (#164)
+  "fiz9-bilim-ht1-ozkutle-iki-olcum-zor": 9,  // FİZ.9.2.1 ölçme, birim dönüşümü ve özkütle
+  "yazili-bilim-ht1-bilimsel-gosterim-zincir": 9,  // FİZ.9.2.1 birim dönüşümü, bilimsel gösterim, anlamlı basamak
+  "fiz9-vektor-ht1-fark-kareli-kolay": 9,  // FİZ.9.2.4 vektörlerin katı, farkı ve büyüklüğü (kareli zemin)
+  "fiz10-elektrostatik-ht1-coulomb-oran-kolay": 0,  // elektrostatik/Coulomb Maarif programında yok (TYT)
+  "fiz10-hareket-ht1-rampa-duz-yol-zor": 10,  // FİZ.10.1.2 sabit ivmeli hareket (iki evre)
+  "fiz10-hareket-ht1-at-grafik-konum-zor": 10,  // FİZ.10.1.2 sabit ivmeli hareket (a–t grafiği, konum)
+  "yazili-basinc-ht1-u-borusu-iki-sivi": 9,  // FİZ.9.3.2 durgun sıvılarda basınç (karışmayan iki sıvı)
+  "yazili-basinc-ht1-barometre-cmhg": 9,  // FİZ.9.3.4 açık hava basıncı (cıva barometresi)
+  "yazili-basinc-ht1-bilesik-kap-seviye": 9,  // FİZ.9.3.2 durgun sıvılarda basınç (bileşik kaplar)
+  "yazili-basinc-ht1-kesit-aktarma-basinc-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve taban kuvveti
+  "yazili-bilim-ht1-deney-degiskenler-sonuc": 9,  // FİZ.9.1.1 bilimsel yöntem: değişkenler, veriden sonuç
+  "yazili-bilim-ht1-turetilmis-nicelik-skaler-vektor": 9,  // FİZ.9.2.1 ve FİZ.9.2.2 temel/türetilmiş nicelikler, skaler/vektörel
 });
