@@ -42,6 +42,12 @@
     const g = UI.pickedGrade($("grades"));
     $("filters").hidden = !g;
     if (!g) return;
+    // Sınıfın soruları henüz inmediyse (sınıfa göre yükleme) önce onları getir, sonra süzgeçleri çiz
+    if (!qbSinifHazir(g)) {
+      $("filters").hidden = true;
+      qbSinifYukle([g], () => { if (UI.pickedGrade($("grades")) === g) renderFilters(); });
+      return;
+    }
     const pool = QB.poolFor(g);
     UI.renderTopicChips($("topics"), wantedTopics, pool);
     $("topicsWrap").hidden = UI.topicKeys(pool).length < 2;
@@ -54,12 +60,12 @@
   $("code").value = p.get("kod") || CONFIG.defaultExamCode;
   // Bağlantıdaki n geçersizse (0, 150, "abc", 7.5) form sessizce gönderilemiyordu: 1–100 arasına getir
   const urlN = Math.round(Number(p.get("n")));
-  $("count").value = urlN >= 1 ? Math.min(100, urlN) : Math.min(CONFIG.defaultCount, Math.max(1, QB.active().length));
+  $("count").value = urlN >= 1 ? Math.min(100, urlN) : Math.min(CONFIG.defaultCount, Math.max(1, QB.active().length || (qbKalipVar() ? CONFIG.defaultCount : 1)));
   // Süre (Ö4): isteğe bağlı, varsayılan kapalı; öğretmen bağlantısı ?sure=40 ile hazır verebilir
   const urlTime = Math.round(Number(p.get("sure")));
   if (urlTime >= 1) $("timeLimit").value = Math.min(300, urlTime);
   renderTopics();
-  if (!QB.active().length) {
+  if (!qbKalipVar()) {
     $("startForm").hidden = true;
     $("emptyNote").hidden = false;
   }
@@ -102,7 +108,8 @@
       if (first) first.focus({ preventScroll: true });
       return;
     }
-    start($("student").value, $("code").value, Number($("count").value), UI.pickedTopics($("topics")), UI.pickedLevels($("levels")), UI.pickedFormats($("formats")), { fresh: $("fresh").checked, group, limit: Number($("timeLimit").value) });
+    const args = [$("student").value, $("code").value, Number($("count").value), UI.pickedTopics($("topics")), UI.pickedLevels($("levels")), UI.pickedFormats($("formats")), { fresh: $("fresh").checked, group, limit: Number($("timeLimit").value) }];
+    qbSinifYukle([group], () => start(...args));
   });
 
   // --- Kalıp çeşitliliği ------------------------------------------------------
@@ -242,12 +249,16 @@
     $("resumeText").textContent = t("resumeText", { name: d.student, code: d.code, k, n });
   }
   $("resumeBtn").addEventListener("click", () => {
+    const d0 = loadSaved();
+    qbSinifYukle(d0 && QB.GROUPS.includes(d0.group) ? [d0.group] : "hepsi", resume);
+  });
+  function resume() {
     const d = loadSaved();
     if (!d || !restore(d)) {
       UI.storageRemove(SAVE_KEY); renderResume();
       const note = $("resumeGone"); if (note) { note.textContent = t("resumeGone"); note.hidden = false; }
     }
-  });
+  }
   $("resumeDrop").addEventListener("click", async () => {
     if (!(await UI.confirm({ text: t("resumeDropConfirm"), ok: t("resumeDropOk"), cancel: t("cancel") }))) return;
     UI.storageRemove(SAVE_KEY);
@@ -808,7 +819,7 @@
   // Bağlantısız açılışta yarım kalan sınav için "Devam et" kutusu çıkar.
   {
     const d = loadSaved();
-    const urlStart = p.get("ad") && p.get("kod") && QB.active().length;
+    const urlStart = p.get("ad") && p.get("kod") && qbKalipVar();
     const same = d && urlStart && !d.retry && (d.seedCode || d.code) === d.code && QB.verOf(d.sv) === urlVer &&
       QB.examSeed(d.student, d.code) === QB.examSeed(p.get("ad"), p.get("kod")) && (!urlGrade || !d.group || d.group === urlGrade);
     // Kontrol edilmiş kayıt ya da bağlantıdaki sayı/konu/süre kayıttan farklıysa eski sınav açılmaz: temiz sınav kurulur

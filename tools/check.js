@@ -167,6 +167,15 @@ let uyumSummary = "";
   uyumSummary += (uyumSummary ? "\n" : "") + a.summary;
 }
 
+// 6f) Sınıfa göre yükleme (sorular.html yalnız seçilen sınıfın dosyalarını indirir; ayrıntı: tools/siniflar.js):
+//     harita güncel olmalı; tam taramada her grup tek başına yüklenince havuz, sorular ve sınavlar aynı kalmalı.
+{
+  const r = require("./siniflar.js").run({ hizli: !FULL });
+  errors.push(...r.errors);
+  warnings.push(...r.warnings);
+  uyumSummary += (uyumSummary ? "\n" : "") + r.summary;
+}
+
 // 7) Sanal laboratuvar ayrı klasörde (laboratuvar-uygulama/): deney metinleri her dilde, sayfada
 //    yüklü, fizik doğrulama testleri geçiyor, klasör kendi başına çalışıyor
 //    (ayrıntı: laboratuvar-uygulama/tools/check-lab.js).
