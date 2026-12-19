@@ -1,5 +1,5 @@
 // MATEMATİK · TYT temel matematik — Rasyonel sayılar (kesirli cevap biçimi 'kesir: true' ile, #212).
-//   Aile "mat-kesir-islem": kolay (kesirlerle dört işlem, günlük durumlarda), orta (parçadan bütünü bulma),
+//   Üç kalıp (her biri kendi ailesi: kurguları ayrı durumlar olduğundan bir testte üçü birden çıkabilir): kolay (kesirlerle dört işlem, günlük durumlarda), orta (parçadan bütünü bulma),
 //   zor (iki adım: kalanın kesri, birlikte çalışan musluklar, sekme yüksekliği, iki kesrin ortası, iç içe kesir).
 // Cevap ve şıklar sadeleştirilmiş pay/payda olarak gösterilir (engine.js fracString); metinde {=ifade:k}.
 // Tüm sorular ve metinler bu proje için özgün olarak yazılmıştır. Cevaplar kodla hesaplanır;
@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   const T = (tr, en, de) => ({ tr, en, de });
-  const add = (t) => QB.add({ subject: "matematik", topic: "mat-rasyonel", grade: 9, aile: "mat-kesir-islem", celdiriciIsaret: true, ...t });
+  const add = (t) => QB.add({ subject: "matematik", topic: "mat-rasyonel", grade: 9, celdiriciIsaret: true, ...t });
   // Kesirler kayan noktada aynı değeri farklı yazabilir: karşılaştırma 6 basamağa yuvarlanarak
   const distinct = (exprs) => {
     const out = [];

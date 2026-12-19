@@ -1,5 +1,5 @@
 // MATEMATİK · TYT temel matematik — Problemler (birinci dereceden denklemle çözülen sözel problemler, #212).
-//   Aile "mat-problem-denklem": kolay (tek bilinmeyenli kısa problemler), orta (yaş, iş, hareket, yüzde),
+//   Üç kalıp (her biri kendi ailesi: kurguları ayrı durumlar olduğundan bir testte üçü birden çıkabilir): kolay (tek bilinmeyenli kısa problemler), orta (yaş, iş, hareket, yüzde),
 //   zor (iki adım: yaş farkının kapanması, yetişme, dolduran–boşaltan musluk, kâr, oran değişimi).
 // Tüm sorular ve metinler bu proje için özgün olarak yazılmıştır. Cevaplar kodla hesaplanır;
 // tools/solvers-matematik-problemler.js bağımsız olarak (bilinmeyeni tek tek deneyerek ya da durumu
@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   const T = (tr, en, de) => ({ tr, en, de });
-  const add = (t) => QB.add({ subject: "matematik", topic: "mat-problemler", grade: 9, aile: "mat-problem-denklem", celdiriciIsaret: true, ...t });
+  const add = (t) => QB.add({ subject: "matematik", topic: "mat-problemler", grade: 9, celdiriciIsaret: true, ...t });
   const distinct = (exprs) => {
     const out = [];
     for (let i = 0; i < exprs.length; i++)

@@ -1,5 +1,5 @@
 // MATEMATİK · TYT temel matematik — Sayılar, bölünebilme, EBOB ve EKOK (ilk matematik ailesi, #212).
-//   Aile "mat-ebob-ekok": kolay (EBOB ya da EKOK'u doğrudan bulma), orta (kalanlı sayma, EBOB·EKOK = a·b,
+//   Üç kalıp (her biri kendi ailesi: kurguları ayrı durumlar olduğundan bir testte üçü birden çıkabilir): kolay (EBOB ya da EKOK'u doğrudan bulma), orta (kalanlı sayma, EBOB·EKOK = a·b,
 //   çevreye eşit aralıklı dikim, pistte buluşma), zor (iki adım: üç sayının EKOK'u + basamak koşulu, döşeme +
 //   maliyet, küp oluşturma, belli sürede kaç kez buluşma, üç varilin EBOB'u + toplam kap).
 // Matematik kalıpları fizik kalıplarıyla aynı motoru kullanır: subject "matematik", konu anahtarları "mat-" ile başlar.
@@ -11,7 +11,7 @@
 (function () {
   "use strict";
   const T = (tr, en, de) => ({ tr, en, de });
-  const add = (t) => QB.add({ subject: "matematik", topic: "mat-sayilar", grade: 9, aile: "mat-ebob-ekok", celdiriciIsaret: true, ...t });
+  const add = (t) => QB.add({ subject: "matematik", topic: "mat-sayilar", grade: 9, celdiriciIsaret: true, ...t });
   const distinct = (exprs) => {
     const out = [];
     for (let i = 0; i < exprs.length; i++)
