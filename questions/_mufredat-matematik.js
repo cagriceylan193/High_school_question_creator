@@ -74,4 +74,8 @@ QB.curriculum({
   "mat-tyt-benzerlik": 9,
   "mat-tyt-alan-cevre": 0,
   "mat-tyt-cokgen": 0,
+  "mat-tyt-mantik-baglac": 9,
+  "mat-tyt-algoritma": 9,
+  "mat-tyt-ceyrekler": 9,
+  "mat-tyt-deneysel-olasilik": 9,
 });

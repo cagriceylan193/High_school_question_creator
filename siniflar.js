@@ -381,5 +381,6 @@
     "matematik-kumeler2.js": "tyt",
     "matematik-fonksiyon2.js": "9 tyt",
     "matematik-geometri.js": "9 tyt",
+    "matematik-mantik.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
