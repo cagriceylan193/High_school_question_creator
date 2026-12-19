@@ -52,4 +52,7 @@ QB.curriculum({
   "mat-tyt-yas-problemi": 0,
   "mat-tyt-sayi-kesir-problemi": 0,
   "mat-tyt-hareket-2": 0,
+  "mat-tyt-sayi-basamaklari": 0,
+  "mat-tyt-faktoriyel": 0,
+  "mat-tyt-oran-oranti-2": 0,
 });

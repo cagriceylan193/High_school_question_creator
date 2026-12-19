@@ -377,5 +377,6 @@
     "matematik-veri.js": "tyt",
     "matematik-uslu-koklu.js": "tyt",
     "matematik-problemler3.js": "tyt",
+    "matematik-sayilar3.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
