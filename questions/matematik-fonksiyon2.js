@@ -63,7 +63,7 @@
         answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
         text: T(
           "Bir öğrenci tahtaya yazılan |{a} − {b}| ve |{b} − {a}| ifadelerinin değerlerini topluyor. Doğru hesaplarsa hangi sonucu bulur?",
-          "A student adds the values of |{a} − {b}| and |{b} − {a}| written on the board. What result does she get if she calculates correctly?",
+          "A student adds the values of |{a} − {b}| and |{b} − {a}| written on the board. What is the correct result?",
           "Ein Schüler addiert die Werte von |{a} − {b}| und |{b} − {a}| an der Tafel. Welches Ergebnis erhält er bei richtiger Rechnung?"),
         steps: {
           tr: ["Bir sayı ile ters işaretlisinin mutlak değeri eşittir: |{a} − {b}| = |{b} − {a}|.", "|{b} − {a}| = {=b-a}.", "{=b-a} + {=b-a} = {x}. (Sık hata: iki terimin birbirini götürdüğünü sanıp 0 demek.)"],
