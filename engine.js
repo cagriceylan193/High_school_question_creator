@@ -315,17 +315,18 @@
   }
 
   // Kesir biçimi (matematik): v'yi paydası en çok maxQ olan sadeleştirilmiş p/q'ya çevirir; olmuyorsa null.
-  function fracParts(v, maxQ = 10000) {
+  // tol: |v − p/q| için izin (şıklar 6 basamağa yuvarlı tutulur: gösterimde 5e-7). En küçük payda önce denenir.
+  function fracParts(v, maxQ = 10000, tol = 1e-9) {
     if (!Number.isFinite(v)) return null;
     for (let q = 1; q <= maxQ; q++) {
       const p = Math.round(v * q);
-      if (Math.abs(v * q - p) <= 1e-9 * Math.max(1, Math.abs(v * q))) { const g = gcd(Math.abs(p), q) || 1; return [p / g, q / g]; }
+      if (Math.abs(v - p / q) <= tol * Math.max(1, Math.abs(v))) { const g = gcd(Math.abs(p), q) || 1; return [p / g, q / g]; }
     }
     return null;
   }
   // "3/4", "−7/2", tam sayıysa "5"; kesre çevrilemiyorsa ondalık
   function fracString(v, lang) {
-    const f = fracParts(v);
+    const f = fracParts(v, 1000, 5e-7);
     if (!f) return formatNum(v, 4, lang);
     if (f[1] === 1) return formatNum(f[0], 0, lang);
     return (f[0] < 0 ? "−" : "") + Math.abs(f[0]) + "/" + f[1];
@@ -758,7 +759,7 @@
       // celdiriciIsaret (yalnız yeni kalıplar): cevapla aynı işaretli olmayan (yuvarlama artığı 0, ters işaret) çeldirici
       // alınmaz; bilinçli "0" çeldirici ifadesi korunur.
       if ((tpl.celdiriciIsaret || (tpl.base && tpl.base.celdiriciIsaret)) && !keepSign(v) && String(ex).trim() !== "0") continue;
-      if (tpl.kesir && !fracParts(v, 1000)) continue;
+      if (tpl.kesir && !fracParts(v, 1000, 5e-7)) continue;
       if (Number.isFinite(v) && !seen.has(v)) { seen.add(v); opts.push(v); }
     }
     // Kesirli kalıp: eksik çeldiriciler cevabın paydasıyla komşu kesirlerden (ondalık artık çıkmaz)
@@ -1124,7 +1125,8 @@
   // config.js'teki activeSubjects listesine göre kullanımda olan şablonlar.
   function active() {
     const subs = CONFIG.activeSubjects;
-    return subs && subs.length ? templates.filter((t) => subs.includes(t.subject)) : templates.slice();
+    // ornek: true → questions/ornekler.js'teki yazım örnekleri; ders açık olsa da sitede çıkmaz
+    return subs && subs.length ? templates.filter((t) => subs.includes(t.subject) && !t.ornek) : templates.filter((t) => !t.ornek);
   }
 
   function topicOf(t) {

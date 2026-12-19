@@ -96,7 +96,7 @@
     "fizik-cekim-bhh-ayt.js": "12 ayt",
     "fizik-modern-ayt.js": "12 ayt",
     "fizik-mekanik-ayt.js": "11 ayt",
-    "ornekler.js": "9 tyt",
+    "ornekler.js": "*",
     "cozumler.js": "*",
     "fizik-momentum-yeni.js": "12 ayt",
     "fizik-aile3.js": "11 12 tyt ayt",
@@ -365,5 +365,6 @@
     "fizik-hareket-ht1.js": "10 tyt",
     "fizik-basinc-ht1.js": "9",
     "matematik-sayilar.js": "tyt",
+    "matematik-rasyonel.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

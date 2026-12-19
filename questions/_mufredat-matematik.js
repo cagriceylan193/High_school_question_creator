@@ -5,4 +5,7 @@ QB.curriculum({
   "mat-tyt-ebob-ekok-dogrudan": 0,
   "mat-tyt-ebob-ekok-kalan": 0,
   "mat-tyt-ebob-ekok-iki-adim": 0,
+  "mat-tyt-kesir-islem-dogrudan": 0,
+  "mat-tyt-kesir-parcadan-butun": 0,
+  "mat-tyt-kesir-iki-adim": 0,
 });
