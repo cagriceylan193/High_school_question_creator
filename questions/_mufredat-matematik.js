@@ -32,4 +32,7 @@ QB.curriculum({
   "mat-tyt-kume-eleman-sayisi": 0,
   "mat-tyt-sayma-kurallari": 0,
   "mat-tyt-olasilik": 0,
+  "mat-tyt-fonksiyon-deger": 0,
+  "mat-tyt-fonksiyon-kurali": 0,
+  "mat-tyt-mutlak-deger": 0,
 });
