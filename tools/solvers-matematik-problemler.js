@@ -91,4 +91,14 @@ S["mat-tyt-hareket-problemleri"] = (s) => {
   if (k === 4) return benzet(1, (t) => s.v1 * t + s.v2 * t >= s.C);
   const yol = s.t1 * s.v1 + s.t2 * s.v2; return yol / (s.t1 + s.t2);
 };
+// Oran–orantı: ortak çarpanı (k) ya da bilinmeyeni deneyerek bulur
+S["mat-tyt-oran-oranti"] = (s) => {
+  const k = s.kurgu || 1;
+  if (k === 1) { for (let n = 1; n < s.S; n++) if ((s.S - n) * s.a === n * s.b) return n; return NaN; }
+  if (k === 2) { for (let c = 1; c < 1e5; c++) if ((s.p + s.q + s.r) * c === s.S) return s.r * c; return NaN; }
+  if (k === 3) return kesirDene((t) => s.v2 * t, s.v1 * s.t1);
+  if (k === 4) return kesirDene((x) => x * s.b, s.y * s.a);
+  for (let c = 1; c < 1000; c++) if (s.b * c - s.a * c === s.F) return (s.a + s.b) * c;
+  return NaN;
+};
 module.exports = S;

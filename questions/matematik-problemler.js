@@ -566,4 +566,76 @@
         } },
     ],
   });
+  // ---------- 8) Orta: oran ve orantı (orantılı paylaştırma, ters orantı, karışık oran) ----------
+  add({
+    id: "mat-tyt-oran-oranti", level: 2,
+    vars: { a: { min: 1, max: 5 }, b: { min: 2, max: 7 }, k: { min: 4, max: 15 }, S: "(a + b) * k", x: "a * k",
+      d1: "b * k", d2: "S * a / b", d3: "S / (a + b)", d4: "x + k" },
+    where: ["a < b", "gcd(a, b) == 1", ...POS, ...distinct(ANS)],
+    answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "İki doğal sayının oranı {a}/{b} ve toplamları {S} olduğuna göre küçük sayı kaçtır?",
+      "The ratio of two natural numbers is {a}/{b} and their sum is {S}. What is the smaller number?",
+      "Zwei natürliche Zahlen stehen im Verhältnis {a}/{b}, ihre Summe ist {S}. Wie lautet die kleinere Zahl?"),
+    steps: {
+      tr: ["Sayılar {a}k ve {b}k biçimindedir.", "{a}k + {b}k = {=a+b}k = {S} → k = {k}.", "Küçük sayı: {a} · {k} = {x}."],
+      en: ["The numbers are {a}k and {b}k.", "{a}k + {b}k = {=a+b}k = {S} → k = {k}.", "Smaller number: {a} · {k} = {x}."],
+      de: ["Die Zahlen sind {a}k und {b}k.", "{a}k + {b}k = {=a+b}k = {S} → k = {k}.", "Kleinere Zahl: {a} · {k} = {x}."],
+    },
+    // Kurgular: oran + toplam, ödülün yaşlarla orantılı paylaştırılması, ters orantı (hız–süre), iki oranın birleştirilmesi, sınıf mevcudu oranı ve fark
+    scenarios: [
+      {},
+      { vars: { p: { values: [2, 3, 4] }, q: { values: [3, 4, 5] }, r: { values: [5, 6, 7, 8] }, k: { values: [50, 100, 150, 200, 250] },
+          S: "(p + q + r) * k", x: "r * k", d1: "S / 3", d2: "p * k", d3: "(q + r) * k", d4: "S * r / (p + q)" },
+        where: ["p < q", "q < r", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "TL", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir dede {S} TL bayram harçlığını üç torununa yaşlarıyla doğru orantılı olarak paylaştırıyor. Torunların yaşları {p}, {q} ve {r} olduğuna göre en büyük torun kaç TL alır?",
+          "A grandfather shares {S} TL of holiday money among his three grandchildren in direct proportion to their ages. The grandchildren are {p}, {q} and {r} years old. How many TL does the oldest grandchild get?",
+          "Ein Großvater verteilt {S} TL Feiertagsgeld im direkten Verhältnis zu ihrem Alter an seine drei Enkel. Die Enkel sind {p}, {q} und {r} Jahre alt. Wie viele TL bekommt das älteste Enkelkind?"),
+        steps: {
+          tr: ["Paylar {p}k, {q}k ve {r}k olur.", "{p}k + {q}k + {r}k = {=p+q+r}k = {S} → k = {k}.", "En büyük torun: {r} · {k} = {x} TL. (Sık hata: parayı eşit bölmek.)"],
+          en: ["The shares are {p}k, {q}k and {r}k.", "{p}k + {q}k + {r}k = {=p+q+r}k = {S} → k = {k}.", "Oldest grandchild: {r} · {k} = {x} TL. (Common mistake: sharing the money equally.)"],
+          de: ["Die Anteile sind {p}k, {q}k und {r}k.", "{p}k + {q}k + {r}k = {=p+q+r}k = {S} → k = {k}.", "Ältestes Enkelkind: {r} · {k} = {x} TL. (Häufiger Fehler: das Geld gleich aufteilen.)"],
+        } },
+      { vars: { v1: { values: [40, 50, 60, 80, 90] }, t1: { values: [3, 4, 5, 6] }, v2: { values: [60, 75, 100, 120] },
+          x: "v1 * t1 / v2", d1: "v2 * t1 / v1", d2: "t1 * v2 / 60", d3: "t1 + (v2 - v1) / 10", d4: "x + 1" },
+        where: ["v1 < v2", "x == round(x * 2) / 2", ...POS, ...distinct(ANS)],
+        answer: "x", unit: { tr: "saat", en: "hours", de: "Stunden" }, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir kamyon iki şehir arasındaki yolu saatte {v1} km sabit hızla {t1} saatte alıyor. Aynı yolu saatte {v2} km sabit hızla giden bir otomobil kaç saatte alır?",
+          "A truck covers the road between two cities at a constant {v1} km/h in {t1} hours. How many hours does a car travelling the same road at a constant {v2} km/h take?",
+          "Ein Lkw fährt die Strecke zwischen zwei Städten mit konstant {v1} km/h in {t1} Stunden. Wie viele Stunden braucht ein Auto mit konstant {v2} km/h für dieselbe Strecke?"),
+        steps: {
+          tr: ["Yol aynı olduğundan hız ile süre ters orantılıdır: hız · süre = sabit.", "{v1} · {t1} = {=v1*t1} km.", "Süre: {=v1*t1} / {v2} = {x} saat. (Sık hata: doğru orantı kurmak.)"],
+          en: ["The distance is the same, so speed and time are inversely proportional: speed · time = constant.", "{v1} · {t1} = {=v1*t1} km.", "Time: {=v1*t1} / {v2} = {x} hours. (Common mistake: using direct proportion.)"],
+          de: ["Die Strecke bleibt gleich, also sind Geschwindigkeit und Zeit umgekehrt proportional: Geschwindigkeit · Zeit = konstant.", "{v1} · {t1} = {=v1*t1} km.", "Zeit: {=v1*t1} / {v2} = {x} Stunden. (Häufiger Fehler: direkt proportional rechnen.)"],
+        } },
+      { vars: { a: { values: [2, 3, 4] }, b: { values: [3, 5] }, c: { values: [2, 4, 6] }, d: { values: [3, 5, 7] }, k: { min: 1, max: 5 },
+          y: "b * c * k", x: "a * c * k", z: "b * d * k", d1: "a * d * k", d2: "x + z", d3: "y / 2", d4: "z - x" },
+        where: ["a < b", "c < d", "gcd(a, b) == 1", "gcd(c, d) == 1", "x != z", ...POS, ...distinct(["x", "d1", "d2", "d3", "d4"])],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "x/y = {a}/{b} ve y/z = {c}/{d} olmak üzere y = {y} ise x kaçtır?",
+          "Given x/y = {a}/{b} and y/z = {c}/{d}, if y = {y}, what is x?",
+          "Es gilt x/y = {a}/{b} und y/z = {c}/{d}. Wenn y = {y} ist, wie groß ist x?"),
+        steps: {
+          tr: ["x/y = {a}/{b} olduğundan x = y · {a}/{b}.", "y = {y} yazılır: x = {y} · {a} / {b}.", "x = {x}. (y/z oranı x'i bulmak için gerekmez.)"],
+          en: ["Since x/y = {a}/{b}, x = y · {a}/{b}.", "Substitute y = {y}: x = {y} · {a} / {b}.", "x = {x}. (The ratio y/z is not needed to find x.)"],
+          de: ["Da x/y = {a}/{b}, ist x = y · {a}/{b}.", "y = {y} einsetzen: x = {y} · {a} / {b}.", "x = {x}. (Das Verhältnis y/z braucht man für x nicht.)"],
+        } },
+      { vars: { a: { min: 2, max: 5 }, b: { min: 3, max: 7 }, k: { min: 2, max: 6 }, F: "(b - a) * k", x: "(a + b) * k", d1: "F * (a + b)", d2: "(b - a) * k * 2", d3: "a * k", d4: "x + F" },
+        where: ["a < b", "gcd(a, b) == 1", "x <= 40", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir sınıfta kız öğrenci sayısının erkek öğrenci sayısına oranı {a}/{b} olarak veriliyor. Erkek öğrenciler kız öğrencilerden {F} kişi fazla olduğuna göre sınıf mevcudu kaçtır?",
+          "In a class, the ratio of the number of girls to the number of boys is {a}/{b}. There are {F} more boys than girls. How many students are in the class?",
+          "In einer Klasse ist das Verhältnis der Anzahl der Mädchen zur Anzahl der Jungen {a}/{b}. Es gibt {F} Jungen mehr als Mädchen. Wie viele Kinder hat die Klasse?"),
+        steps: {
+          tr: ["Kızlar {a}k, erkekler {b}k kişidir.", "Fark: {b}k − {a}k = {=b-a}k = {F} → k = {k}.", "Mevcut: ({a} + {b}) · {k} = {x}."],
+          en: ["There are {a}k girls and {b}k boys.", "Difference: {b}k − {a}k = {=b-a}k = {F} → k = {k}.", "Class size: ({a} + {b}) · {k} = {x}."],
+          de: ["Es gibt {a}k Mädchen und {b}k Jungen.", "Differenz: {b}k − {a}k = {=b-a}k = {F} → k = {k}.", "Klassengröße: ({a} + {b}) · {k} = {x}."],
+        } },
+    ],
+  });
 })();
