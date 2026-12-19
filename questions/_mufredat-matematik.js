@@ -85,4 +85,11 @@ QB.curriculum({
   "mat-tyt-iki-nokta-uzaklik": 10,
   "mat-tyt-orta-nokta": 10,
   "mat-tyt-dogru-egim": 10,
+  "mat-ayt-trig-dik-ucgen": 10,
+  "mat-ayt-trig-ozel-acilar": 10,
+  "mat-ayt-trig-ozdeslik": 10,
+  "mat-ayt-ucgen-alan-sin": 10,
+  "mat-ayt-kosinus-teoremi": 10,
+  "mat-ayt-sinus-teoremi": 10,
+  "mat-ayt-aci-olcu": 0,
 });
