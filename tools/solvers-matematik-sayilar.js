@@ -109,4 +109,16 @@ S["mat-tyt-uslu-sayilar"] = (s) => {
   if (k === 4) { let say = Math.pow(2, s.b); for (let dk = s.s; dk <= s.h * 60; dk += s.s) say *= 2; return usBul(2, say); }
   return usBul(10, (s.V * 1000) / s.m);
 };
+// Köklü sayılar: kök dışına çıkacak en büyük tam kareyi deneyerek bulur, değeri sayı olarak döner (x'ten bağımsız)
+const kokSade = (n) => { let d = 1; for (let k = 1; k * k <= n; k++) if (n % (k * k) === 0) d = k; return d * Math.sqrt(n / (d * d)); };
+S["mat-tyt-koklu-sayilar"] = {
+  ifade: (s) => () => {
+    const k = s.kurgu || 1;
+    if (k === 1) return kokSade(s.n);
+    if (k === 2) return kokSade(s.P) + kokSade(s.Q);
+    if (k === 3) return kokSade(s.A) * kokSade(s.B);
+    if (k === 4) return kokSade(s.S);
+    return (Math.sqrt(s.m) + s.k) * (Math.sqrt(s.m) - s.k);
+  },
+};
 module.exports = S;

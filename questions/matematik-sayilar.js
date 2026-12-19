@@ -546,4 +546,107 @@
         } },
     ],
   });
+  // ---------- 8) Kolay: köklü sayılar (şıklar "a√m" biçiminde: ifade şıkkı, değeri sayı) ----------
+  add({
+    id: "mat-tyt-koklu-sayilar", level: 1,
+    vars: { a: { values: [2, 3, 5, 6] }, m: { values: [2, 3, 5, 6, 7] }, n: "a * a * m" },
+    where: [],
+    ifade: [
+      { t: "{a}√{m}", f: "a * sqrt(m)" },
+      { t: "{=a*a}√{m}", f: "a * a * sqrt(m)" },
+      { t: "{m}√{a}", f: "m * sqrt(a)" },
+      { t: "{a} + √{m}", f: "a + sqrt(m)" },
+      { t: "√{=a*m}", f: "sqrt(a * m)" },
+      { t: "{=a*m}", f: "a * m" },
+    ],
+    text: T(
+      "√{n} sayısının en sade biçimi aşağıdakilerden hangisidir?",
+      "Which of the following is √{n} in simplest form?",
+      "Welche der folgenden Darstellungen ist √{n} in einfachster Form?"),
+    steps: {
+      tr: ["Kök içindeki sayı tam kare bir çarpan ile ayrılır: {n} = {=a*a} · {m}.", "√({=a*a} · {m}) = √{=a*a} · √{m} = {a}√{m}.", "En sade biçim: {a}√{m}. (Sık hata: tam kare çarpanı kökün dışına karekökünü almadan çıkarmak.)"],
+      en: ["Split off a perfect-square factor: {n} = {=a*a} · {m}.", "√({=a*a} · {m}) = √{=a*a} · √{m} = {a}√{m}.", "Simplest form: {a}√{m}. (Common mistake: taking the square factor out without its square root.)"],
+      de: ["Einen Quadratfaktor abspalten: {n} = {=a*a} · {m}.", "√({=a*a} · {m}) = √{=a*a} · √{m} = {a}√{m}.", "Einfachste Form: {a}√{m}. (Häufiger Fehler: den Quadratfaktor ohne Wurzelziehen herausziehen.)"],
+    },
+    // Kurgular: kök dışına çıkarma, benzer köklerin toplamı, köklerin çarpımı, kare bahçenin kenarı, eşleniklerin çarpımı
+    scenarios: [
+      {},
+      { vars: { p: { min: 1, max: 4 }, q: { min: 2, max: 5 }, m: { values: [2, 3, 5] }, P: "p * p * m", Q: "q * q * m" },
+        where: ["p < q"],
+        ifade: [
+          { t: "{=p+q}√{m}", f: "(p + q) * sqrt(m)" },
+          { t: "√{=P+Q}", f: "sqrt(P + Q)" },
+          { t: "{=p*q}√{m}", f: "p * q * sqrt(m)" },
+          { t: "{=p+q}√{=2*m}", f: "(p + q) * sqrt(2 * m)" },
+          { t: "{=(p+q)*m}", f: "(p + q) * m" },
+          { t: "{=q-p}√{m}", f: "(q - p) * sqrt(m)" },
+        ],
+        text: T(
+          "√{P} + √{Q} toplamı aşağıdakilerden hangisine eşittir?",
+          "Which of the following is equal to √{P} + √{Q}?",
+          "Welcher der folgenden Ausdrücke ist gleich √{P} + √{Q}?"),
+        steps: {
+          tr: ["Her kök sadeleştirilir: √{P} = {if:p == 1||{p}}√{m}, √{Q} = {q}√{m}.", "Kök içleri aynı olan sayılar katsayıları toplanarak toplanır.", "Toplam: {=p+q}√{m}. (Sık hata: kök içlerini toplamak; √{P} + √{Q} ≠ √{=P+Q}.)"],
+          en: ["Simplify each root: √{P} = {if:p == 1||{p}}√{m}, √{Q} = {q}√{m}.", "Like roots are added by adding their coefficients.", "Sum: {=p+q}√{m}. (Common mistake: adding the numbers under the roots; √{P} + √{Q} ≠ √{=P+Q}.)"],
+          de: ["Jede Wurzel vereinfachen: √{P} = {if:p == 1||{p}}√{m}, √{Q} = {q}√{m}.", "Gleiche Wurzeln werden über ihre Koeffizienten addiert.", "Summe: {=p+q}√{m}. (Häufiger Fehler: die Radikanden addieren; √{P} + √{Q} ≠ √{=P+Q}.)"],
+        } },
+      { vars: { m: { values: [2, 3, 5, 6, 7] }, a: { min: 2, max: 5 }, b: { min: 2, max: 5 }, A: "a * a * m", B: "m * b * b" },
+        where: ["a != b", "A != B"],
+        ifade: [
+          { t: "{=a*b*m}", f: "a * b * m" },
+          { t: "{=a*b}√{m}", f: "a * b * sqrt(m)" },
+          { t: "√{=A+B}", f: "sqrt(A + B)" },
+          { t: "{=a*b*m*m}", f: "a * b * m * m" },
+          { t: "{=a+b}√{m}", f: "(a + b) * sqrt(m)" },
+          { t: "{=a*b}", f: "a * b" },
+        ],
+        text: T(
+          "Bir dikdörtgenin kenar uzunlukları √{A} cm ve √{B} cm'dir. Bu dikdörtgenin alanı kaç cm²'dir?",
+          "The side lengths of a rectangle are √{A} cm and √{B} cm. What is the area of the rectangle in cm²?",
+          "Die Seitenlängen eines Rechtecks sind √{A} cm und √{B} cm. Wie groß ist sein Flächeninhalt in cm²?"),
+        steps: {
+          tr: ["Alan = √{A} · √{B} = √({A} · {B}).", "√{A} = {a}√{m}, √{B} = {b}√{m}; çarpım {a} · {b} · (√{m})² = {=a*b} · {m}.", "Alan: {=a*b*m} cm²."],
+          en: ["Area = √{A} · √{B} = √({A} · {B}).", "√{A} = {a}√{m}, √{B} = {b}√{m}; the product is {a} · {b} · (√{m})² = {=a*b} · {m}.", "Area: {=a*b*m} cm²."],
+          de: ["Fläche = √{A} · √{B} = √({A} · {B}).", "√{A} = {a}√{m}, √{B} = {b}√{m}; Produkt {a} · {b} · (√{m})² = {=a*b} · {m}.", "Fläche: {=a*b*m} cm²."],
+        } },
+      { vars: { a: { values: [2, 3, 5, 6, 7, 8] }, m: { values: [2, 3, 5, 6] }, S: "a * a * m" },
+        where: [],
+        ifade: [
+          { t: "{a}√{m}", f: "a * sqrt(m)" },
+          { t: "{=S/4}", f: "S / 4" },
+          { t: "{=S/2}", f: "S / 2" },
+          { t: "{m}√{a}", f: "m * sqrt(a)" },
+          { t: "{=a*m}", f: "a * m" },
+          { t: "√{=a*m}", f: "sqrt(a * m)" },
+        ],
+        text: T(
+          "Kare biçimindeki bir sebze bahçesinin alanı {S} m²'dir. Bahçenin bir kenarı kaç metredir?",
+          "A square vegetable garden has an area of {S} m². How many metres long is one side of the garden?",
+          "Ein quadratischer Gemüsegarten hat eine Fläche von {S} m². Wie viele Meter lang ist eine Seite?"),
+        steps: {
+          tr: ["Karenin alanı kenarın karesidir: kenar = √{S}.", "{S} = {=a*a} · {m} olduğundan √{S} = {a}√{m}.", "Kenar: {a}√{m} m. (Sık hata: alanı 4'e bölmek; o, çevreden kenar bulmaktır.)"],
+          en: ["The area of a square is its side squared: side = √{S}.", "Since {S} = {=a*a} · {m}, √{S} = {a}√{m}.", "Side: {a}√{m} m. (Common mistake: dividing the area by 4; that is how to get the side from the perimeter.)"],
+          de: ["Die Fläche eines Quadrats ist das Quadrat der Seite: Seite = √{S}.", "Da {S} = {=a*a} · {m}, ist √{S} = {a}√{m}.", "Seite: {a}√{m} m. (Häufiger Fehler: die Fläche durch 4 teilen; so erhält man die Seite aus dem Umfang.)"],
+        } },
+      { vars: { m: { values: [3, 5, 6, 7, 8, 10, 11] }, k: { min: 1, max: 2 } },
+        where: ["m > k * k + 1"],
+        ifade: [
+          { t: "{=m-k*k}", f: "m - k * k" },
+          { t: "{=m+k*k}", f: "m + k * k" },
+          { t: "{=m-k}", f: "m - k" },
+          { t: "√{m} − {k}", f: "sqrt(m) - k" },
+          { t: "{=m*m-k*k}", f: "m * m - k * k" },
+          { t: "{m}", f: "m" },
+        ],
+        text: T(
+          "(√{m} + {k}) · (√{m} − {k}) işleminin sonucu kaçtır?",
+          "What is the value of (√{m} + {k}) · (√{m} − {k})?",
+          "Welchen Wert hat (√{m} + {k}) · (√{m} − {k})?"),
+        steps: {
+          tr: ["İki kare farkı: (a + b)(a − b) = a² − b².", "a = √{m}, b = {k}: (√{m})² − {k}² = {m} − {=k*k}.", "Sonuç: {=m-k*k}. (Kök kaybolur; sonuç tam sayıdır.)"],
+          en: ["Difference of squares: (a + b)(a − b) = a² − b².", "a = √{m}, b = {k}: (√{m})² − {k}² = {m} − {=k*k}.", "Result: {=m-k*k}. (The root disappears; the result is a whole number.)"],
+          de: ["Dritte binomische Formel: (a + b)(a − b) = a² − b².", "a = √{m}, b = {k}: (√{m})² − {k}² = {m} − {=k*k}.", "Ergebnis: {=m-k*k}. (Die Wurzel fällt weg; das Ergebnis ist ganzzahlig.)"],
+        } },
+    ],
+  });
 })();
