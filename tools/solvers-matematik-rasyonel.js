@@ -47,4 +47,13 @@ S["mat-tyt-kesir-iki-adim"] = (s) => {
 };
 // Sıralama: ortak paydaya (b·d·f) genişletip yalnız payları (tam sayı) karşılaştırır
 S["mat-tyt-kesir-siralama"] = { order: (s) => ({ x: s.a * s.d * s.f, y: s.c * s.b * s.f, z: s.e * s.b * s.d }) };
+// Ondalık ↔ kesir: devirli sayıyı x = 0,aaa… ; 10x − x = a gibi "kaydırıp çıkarma" yöntemiyle, tam sayılarla
+S["mat-tyt-ondalik-kesir"] = (s) => {
+  const k = s.kurgu || 1;
+  if (k === 1) return deger(K(10 * s.a + s.b - s.a, 90));     // 100x − 10x = (ab,bbb…) − (a,bbb…)
+  if (k === 2) return deger(K(10 * s.a + s.b, 99));           // 100x − x = ab
+  if (k === 3) { const ond = s.m >= 100 ? 1000 : 100; return deger(K(s.m, ond)); }
+  if (k === 4) return deger(bolK(K(s.p, 10), K(s.q, 100)));
+  return deger(top(K(s.a, 9), K(s.b, 9)));
+};
 module.exports = S;

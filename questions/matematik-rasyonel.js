@@ -289,4 +289,79 @@
           "Lea nimmt {a}/{b} einer Geburtstagstorte, Ben {c}/{d} und Sophie {e}/{f}. Sind die Anteile von Lea, Ben und Sophie x, y und z, welche Anordnung ist richtig?") },
     ],
   });
+  // ---------- 5) Orta: ondalık ve devirli ondalık sayıları kesre çevirme ----------
+  add({
+    id: "mat-tyt-ondalik-kesir", level: 2, kesir: true,
+    vars: {
+      a: { min: 1, max: 9 }, b: { min: 1, max: 9 },
+      x: "(10 * a + b - a) / 90", d1: "(10 * a + b) / 99", d2: "(10 * a + b) / 90", d3: "(10 * a + b) / 100", d4: "(10 * a + b - a) / 99",
+    },
+    where: ["a != b", ...POS, ...distinct(ANS)],
+    answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "0,{a}{b}{b}{b}… devirli ondalık sayısında yalnız {b} rakamı sonsuza kadar tekrar etmektedir. Bu sayının rasyonel sayı olarak en sade yazılışı hangisidir?",
+      "In the repeating decimal 0.{a}{b}{b}{b}…, only the digit {b} repeats forever. Which fraction in lowest terms is equal to this number?",
+      "In der periodischen Dezimalzahl 0,{a}{b}{b}{b}… wiederholt sich nur die Ziffer {b} unendlich oft. Welcher vollständig gekürzte Bruch ist gleich dieser Zahl?"),
+    steps: {
+      tr: ["Kural: (virgülden sonraki tüm rakamlar − devretmeyen kısım) / (devreden rakam sayısı kadar 9, ardından devretmeyen rakam sayısı kadar 0).", "({a}{b} − {a}) / 90 = {=10*a+b-a}/90.", "Sadeleştirince {=x:k}. (Sık hata: paydayı 99 almak; burada yalnız bir rakam devreder.)"],
+      en: ["Rule: (all digits after the point − the non-repeating part) / (as many 9s as repeating digits, followed by as many 0s as non-repeating digits).", "({a}{b} − {a}) / 90 = {=10*a+b-a}/90.", "In lowest terms: {=x:k}. (Common mistake: using 99 as the denominator; only one digit repeats here.)"],
+      de: ["Regel: (alle Nachkommaziffern − nicht periodischer Teil) / (so viele 9en wie Periodenziffern, dann so viele 0en wie Vorperiodenziffern).", "({a}{b} − {a}) / 90 = {=10*a+b-a}/90.", "Gekürzt: {=x:k}. (Häufiger Fehler: 99 als Nenner nehmen; hier wiederholt sich nur eine Ziffer.)"],
+    },
+    // Kurgular: tek rakamı devreden, iki rakamı devreden, sonlu ondalık (kesre), ondalıklı bölme, iki devirli sayının toplamı
+    scenarios: [
+      {},
+      { vars: { a: { min: 1, max: 9 }, b: { min: 0, max: 9 },
+          x: "(10 * a + b) / 99", d1: "(10 * a + b) / 100", d2: "(10 * a + b) / 90", d3: "(10 * a + b - a) / 90", d4: "(a + b) / 99" },
+        where: ["a != b", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir hesap makinesi 0,{a}{b}{a}{b}{a}{b}… biçiminde, {a}{b} rakam çiftinin sonsuza kadar tekrar ettiği bir sonuç gösteriyor. Bu sayının en sade kesir biçimi hangisidir?",
+          "A calculator shows the result 0.{a}{b}{a}{b}{a}{b}…, in which the pair of digits {a}{b} repeats forever. Which fraction in lowest terms is equal to this number?",
+          "Ein Taschenrechner zeigt das Ergebnis 0,{a}{b}{a}{b}{a}{b}…, bei dem sich das Ziffernpaar {a}{b} unendlich wiederholt. Welcher vollständig gekürzte Bruch ist gleich dieser Zahl?"),
+        steps: {
+          tr: ["İki rakam devrettiği için sayı {a}{b}/99 biçimindedir.", "Doğrulama: {a}{b}/99 bölmesi 0,{a}{b}{a}{b}… verir.", "Sadeleştirince {=x:k}."],
+          en: ["Since two digits repeat, the number is {a}{b}/99.", "Check: dividing {a}{b} by 99 gives 0.{a}{b}{a}{b}…", "In lowest terms: {=x:k}."],
+          de: ["Da sich zwei Ziffern wiederholen, ist die Zahl {a}{b}/99.", "Probe: {a}{b} geteilt durch 99 ergibt 0,{a}{b}{a}{b}…", "Gekürzt: {=x:k}."],
+        } },
+      { vars: { m: { values: [5, 15, 25, 35, 45, 55, 65, 75, 85, 95, 12, 36, 48, 64, 84, 96, 125, 375, 625, 875] },
+          x: "m / if(m >= 100, 1000, 100)", d1: "m / if(m >= 100, 100, 10)", d2: "m / if(m >= 100, 10000, 1000)", d3: "m / 99", d4: "if(m >= 100, 100, 10) / m" },
+        where: ["x < 1", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir manavda bir torba fındık tartılıyor ve terazide {=x:3} kg yazıyor. Bu ondalık sayının en sade kesir biçimi hangisidir?",
+          "At a greengrocer's, a bag of hazelnuts is weighed and the scale shows {=x:3} kg. Which fraction in lowest terms is equal to this decimal number?",
+          "Beim Gemüsehändler wird eine Tüte Haselnüsse gewogen; die Waage zeigt {=x:3} kg. Welcher vollständig gekürzte Bruch ist gleich dieser Dezimalzahl?"),
+        steps: {
+          tr: ["Virgülden sonra {if:m >= 100|üç|iki} basamak var: payda {if:m >= 100|1000|100}.", "{=x:3} = {m}/{if:m >= 100|1000|100}.", "Sadeleştirince {=x:k}."],
+          en: ["There are {if:m >= 100|three|two} digits after the point: denominator {if:m >= 100|1000|100}.", "{=x:3} = {m}/{if:m >= 100|1000|100}.", "In lowest terms: {=x:k}."],
+          de: ["Nach dem Komma stehen {if:m >= 100|drei|zwei} Ziffern: Nenner {if:m >= 100|1000|100}.", "{=x:3} = {m}/{if:m >= 100|1000|100}.", "Gekürzt: {=x:k}."],
+        } },
+      { vars: { p: { values: [12, 18, 24, 36, 45, 48, 72, 84, 96] }, q: { values: [3, 4, 6, 8, 12] },
+          x: "(p / 10) / (q / 100)", d1: "(p / 10) / (q / 10)", d2: "(p / 100) / (q / 10)", d3: "(p / 10) / (q / 1000)", d4: "(p / 10) * (q / 100)" },
+        where: ["p % q == 0", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "{=p/10:1} L ayran, her biri {=q/100:2} L alan küçük şişelere dolduruluyor. Kaç şişe dolar?",
+          "{=p/10:1} L of ayran (a yoghurt drink) is poured into small bottles that each hold {=q/100:2} L. How many bottles are filled?",
+          "{=p/10:1} L Ayran (ein Joghurtgetränk) werden in kleine Flaschen zu je {=q/100:2} L abgefüllt. Wie viele Flaschen werden voll?"),
+        steps: {
+          tr: ["Şişe sayısı: {=p/10:1} ÷ {=q/100:2}.", "İki sayı 100 ile genişletilir: {=p*10} ÷ {q}.", "{=p*10} / {q} = {x}."],
+          en: ["Number of bottles: {=p/10:1} ÷ {=q/100:2}.", "Multiply both numbers by 100: {=p*10} ÷ {q}.", "{=p*10} / {q} = {x}."],
+          de: ["Anzahl der Flaschen: {=p/10:1} ÷ {=q/100:2}.", "Beide Zahlen mit 100 erweitern: {=p*10} ÷ {q}.", "{=p*10} / {q} = {x}."],
+        } },
+      { vars: { a: { min: 1, max: 8 }, b: { min: 1, max: 8 },
+          x: "(a + b) / 9", d1: "(a + b) / 10", d2: "(a + b) / 99", d3: "(a + b) / 18", d4: "(a * b) / 9" },
+        where: ["a < b", "a + b <= 9", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "0,{a}{a}{a}… + 0,{b}{b}{b}… toplamının en sade kesir biçimi hangisidir? (Her iki sayıda da tek rakam sonsuza kadar tekrar etmektedir.)",
+          "Which fraction in lowest terms is equal to 0.{a}{a}{a}… + 0.{b}{b}{b}…? (In both numbers a single digit repeats forever.)",
+          "Welcher vollständig gekürzte Bruch ist gleich 0,{a}{a}{a}… + 0,{b}{b}{b}…? (In beiden Zahlen wiederholt sich eine Ziffer unendlich.)"),
+        steps: {
+          tr: ["0,{a}{a}{a}… = {a}/9 ve 0,{b}{b}{b}… = {b}/9.", "Toplam: ({a} + {b})/9 = {=a+b}/9.", "Sadeleştirince {=x:k}."],
+          en: ["0.{a}{a}{a}… = {a}/9 and 0.{b}{b}{b}… = {b}/9.", "Sum: ({a} + {b})/9 = {=a+b}/9.", "In lowest terms: {=x:k}."],
+          de: ["0,{a}{a}{a}… = {a}/9 und 0,{b}{b}{b}… = {b}/9.", "Summe: ({a} + {b})/9 = {=a+b}/9.", "Gekürzt: {=x:k}."],
+        } },
+    ],
+  });
 })();
