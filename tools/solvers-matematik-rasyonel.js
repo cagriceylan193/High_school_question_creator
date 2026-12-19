@@ -45,4 +45,6 @@ S["mat-tyt-kesir-iki-adim"] = (s) => {
   if (k === 4) return deger(bolK(top(K(s.a, s.b), K(s.c, s.d)), K(2)));
   return deger(top(K(s.m), bolK(K(1), top(K(1), K(1, s.n)))));
 };
+// Sıralama: ortak paydaya (b·d·f) genişletip yalnız payları (tam sayı) karşılaştırır
+S["mat-tyt-kesir-siralama"] = { order: (s) => ({ x: s.a * s.d * s.f, y: s.c * s.b * s.f, z: s.e * s.b * s.d }) };
 module.exports = S;

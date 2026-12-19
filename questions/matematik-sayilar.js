@@ -253,4 +253,159 @@
         } },
     ],
   });
+  // ---------- 4) Kolay: bölünebilme kuralları (rakam bulma) ----------
+  add({
+    id: "mat-tyt-bolunebilme-rakam", level: 1,
+    vars: {
+      p: { min: 1, max: 9 }, q: { min: 0, max: 9 }, r: { min: 0, max: 9 },
+      x: "(9 - (p + q + r) % 9) % 9", d1: "9 - x", d2: "(x + 4) % 9 + 1", d3: "(3 - (p + q + r) % 3) % 3", d4: "(x + 6) % 9 + 1",
+    },
+    where: ["(p + q + r) % 9 != 0", "d3 != x", ...distinct(ANS), "x >= 1", "d1 >= 1", "d2 >= 1", "d3 >= 1", "d4 >= 1"],
+    answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Dört basamaklı {p}a{q}{r} sayısı 9 ile tam bölünebildiğine göre a rakamı kaçtır?",
+      "The four-digit number {p}a{q}{r} is divisible by 9. What is the digit a?",
+      "Die vierstellige Zahl {p}a{q}{r} ist durch 9 teilbar. Welche Ziffer ist a?"),
+    steps: {
+      tr: ["Bir sayı 9 ile bölünebiliyorsa rakamları toplamı 9'un katıdır.", "Rakamlar toplamı: {p} + a + {q} + {r} = {=p+q+r} + a.", "{=p+q+r} + a sayısının 9'un katı olması için a = {x} olmalıdır."],
+      en: ["A number is divisible by 9 when the sum of its digits is a multiple of 9.", "Sum of the digits: {p} + a + {q} + {r} = {=p+q+r} + a.", "For {=p+q+r} + a to be a multiple of 9, a must be {x}."],
+      de: ["Eine Zahl ist durch 9 teilbar, wenn ihre Quersumme ein Vielfaches von 9 ist.", "Quersumme: {p} + a + {q} + {r} = {=p+q+r} + a.", "Damit {=p+q+r} + a ein Vielfaches von 9 ist, muss a = {x} sein."],
+    },
+    // Kurgular: 9 ile bölünebilme, 3 ile bölünebilme (en büyük a), 4 ile bölünebilme (a değerlerinin toplamı),
+    // 9 ile bölümden kalan (rakam toplamı), 10 ve 3 ile bölünebilen rakamları farklı sayı (kaç farklı a)
+    scenarios: [
+      {},
+      { vars: { p: { min: 1, max: 9 }, q: { min: 0, max: 9 }, r: { min: 0, max: 9 },
+          x: "9 - (p + q + r) % 3", d1: "(3 - (p + q + r) % 3) % 3", d2: "x - 3", d3: "x - 2", d4: "x - 1" },
+        where: ["(p + q + r + x) % 3 == 0", ...distinct(ANS), "d1 >= 1", "d2 >= 1", "d3 >= 1", "d4 >= 1"],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Dört basamaklı {p}{q}a{r} sayısı 3 ile tam bölünebilmektedir. Buna göre a rakamının alabileceği en büyük değer kaçtır?",
+          "The four-digit number {p}{q}a{r} is divisible by 3. What is the greatest value the digit a can take?",
+          "Die vierstellige Zahl {p}{q}a{r} ist durch 3 teilbar. Welchen größten Wert kann die Ziffer a annehmen?"),
+        steps: {
+          tr: ["3 ile bölünebilme için rakamlar toplamı 3'ün katı olmalı: {=p+q+r} + a.", "a = 0, 1, …, 9 içinde {=p+q+r} + a toplamını 3'ün katı yapan değerler 3'er artar.", "En büyüğü a = {x}."],
+          en: ["For divisibility by 3, the digit sum must be a multiple of 3: {=p+q+r} + a.", "Among a = 0, 1, …, 9, the values that make {=p+q+r} + a a multiple of 3 go up in steps of 3.", "The greatest is a = {x}."],
+          de: ["Für Teilbarkeit durch 3 muss die Quersumme ein Vielfaches von 3 sein: {=p+q+r} + a.", "Unter a = 0, 1, …, 9 wachsen die passenden Werte in Dreierschritten.", "Der größte ist a = {x}."],
+        } },
+      { vars: { p: { min: 1, max: 9 }, q: { min: 0, max: 9 }, r: { values: [0, 2, 4, 6, 8] },
+          x: "if(r % 4 == 0, 0 + 2 + 4 + 6 + 8, 1 + 3 + 5 + 7 + 9)", d1: "if(r % 4 == 0, 1 + 3 + 5 + 7 + 9, 0 + 2 + 4 + 6 + 8)", d2: "45", d3: "x / 5", d4: "x + 10" },
+        where: [...distinct(ANS), "d3 >= 1"],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir çelik kasanın şifresi, 4 ile tam bölünebilen {p}{q}a{r} biçiminde dört basamaklı bir sayıdır. Kasanın sahibi yalnız a rakamını unutmuştur. Denemesi gereken a rakamlarının toplamı kaçtır?",
+          "The code of a safe is a four-digit number of the form {p}{q}a{r} that is divisible by 4. The owner has forgotten only the digit a. What is the sum of the digits a that the owner has to try?",
+          "Der Code eines Tresors ist eine durch 4 teilbare vierstellige Zahl der Form {p}{q}a{r}. Die Besitzerin hat nur die Ziffer a vergessen. Wie groß ist die Summe der Ziffern a, die sie ausprobieren muss?"),
+        steps: {
+          tr: ["4 ile bölünebilme için son iki basamağın oluşturduğu a{r} sayısı 4'ün katı olmalıdır.", "{if:r % 4 == 0|Son rakam {r} iken a çift olmalı: a = 0, 2, 4, 6, 8.|Son rakam {r} iken a tek olmalı: a = 1, 3, 5, 7, 9.}", "Toplam: {x}."],
+          en: ["For divisibility by 4, the two-digit number a{r} formed by the last two digits must be a multiple of 4.", "{if:r % 4 == 0|With last digit {r}, a must be even: a = 0, 2, 4, 6, 8.|With last digit {r}, a must be odd: a = 1, 3, 5, 7, 9.}", "Sum: {x}."],
+          de: ["Für Teilbarkeit durch 4 muss die aus den letzten beiden Ziffern gebildete Zahl a{r} ein Vielfaches von 4 sein.", "{if:r % 4 == 0|Mit Endziffer {r} muss a gerade sein: a = 0, 2, 4, 6, 8.|Mit Endziffer {r} muss a ungerade sein: a = 1, 3, 5, 7, 9.}", "Summe: {x}."],
+        } },
+      { vars: { p: { min: 1, max: 9 }, q: { min: 0, max: 9 }, r: { min: 0, max: 9 }, s: { min: 0, max: 9 },
+          x: "(p + q + r + s) % 9", d1: "(p + q + r + s) % 3", d2: "s % 9", d3: "9 - x", d4: "(10 * r + s) % 9 + 1" },
+        where: ["x >= 2", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Dört basamaklı {p}{q}{r}{s} sayısının 9 ile bölümünden kalan kaçtır?",
+          "What is the remainder when the four-digit number {p}{q}{r}{s} is divided by 9?",
+          "Welchen Rest lässt die vierstellige Zahl {p}{q}{r}{s} bei Division durch 9?"),
+        steps: {
+          tr: ["Bir sayının 9 ile bölümünden kalan, rakamları toplamının 9 ile bölümünden kalana eşittir.", "Rakamlar toplamı: {p} + {q} + {r} + {s} = {=p+q+r+s}.", "{=p+q+r+s} sayısının 9 ile bölümünden kalan {x}."],
+          en: ["The remainder of a number on division by 9 equals the remainder of its digit sum on division by 9.", "Digit sum: {p} + {q} + {r} + {s} = {=p+q+r+s}.", "{=p+q+r+s} leaves a remainder of {x} on division by 9."],
+          de: ["Der Rest einer Zahl bei Division durch 9 ist gleich dem Rest ihrer Quersumme.", "Quersumme: {p} + {q} + {r} + {s} = {=p+q+r+s}.", "{=p+q+r+s} lässt bei Division durch 9 den Rest {x}."],
+        } },
+      { vars: { p: { min: 1, max: 9 },
+          x: "3 - if(p % 3 == 0, 1, 0)", d1: "x + 1", d2: "x + 2", d3: "x + 3", d4: "x - 1" },
+        where: [...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Rakamları birbirinden farklı üç basamaklı {p}ab sayısı hem 10 hem 3 ile tam bölünebilmektedir. Buna göre a rakamı kaç farklı değer alabilir?",
+          "The three-digit number {p}ab has all different digits and is divisible by both 10 and 3. How many different values can the digit a take?",
+          "Die dreistellige Zahl {p}ab hat lauter verschiedene Ziffern und ist durch 10 und durch 3 teilbar. Wie viele verschiedene Werte kann die Ziffer a annehmen?"),
+        steps: {
+          tr: ["10 ile bölünebilme için son rakam b = 0 olmalı; rakamlar farklı olduğundan a ≠ 0 ve a ≠ {p}.", "3 ile bölünebilme için {p} + a + 0 toplamı 3'ün katı olmalı.", "a = 1, …, 9 arasında bu koşulları sağlayan {x} değer vardır."],
+          en: ["For divisibility by 10, the last digit must be b = 0; since the digits are different, a ≠ 0 and a ≠ {p}.", "For divisibility by 3, {p} + a + 0 must be a multiple of 3.", "Among a = 1, …, 9 there are {x} values that satisfy these conditions."],
+          de: ["Für Teilbarkeit durch 10 muss die letzte Ziffer b = 0 sein; da alle Ziffern verschieden sind, gilt a ≠ 0 und a ≠ {p}.", "Für Teilbarkeit durch 3 muss {p} + a + 0 ein Vielfaches von 3 sein.", "Unter a = 1, …, 9 erfüllen {x} Werte diese Bedingungen."],
+        } },
+    ],
+  });
+  // ---------- 5) Orta: asal çarpanlara ayırma (bölen sayısı, tam kare, sondaki sıfırlar) ----------
+  add({
+    id: "mat-tyt-asal-carpan-bolen", level: 2,
+    vars: {
+      e2: { min: 1, max: 4 }, e3: { min: 1, max: 3 }, e5: { min: 0, max: 2 },
+      n: "pow(2, e2) * pow(3, e3) * pow(5, e5)", x: "(e2 + 1) * (e3 + 1) * (e5 + 1)",
+      d1: "e2 * e3 * if(e5 == 0, 1, e5)", d2: "e2 + e3 + e5 + 1", d3: "x - 2", d4: "x + if(e5 == 0, 2, e5 + 1)",
+    },
+    where: ["n <= 3000", ...POS, ...distinct(ANS)],
+    answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "{n} sayısının kaç tane pozitif tam sayı böleni vardır?",
+      "How many positive integer divisors does {n} have?",
+      "Wie viele positive ganzzahlige Teiler hat {n}?"),
+    steps: {
+      tr: ["Asal çarpanlarına ayrılır: {n} = 2<sup>{e2}</sup> · 3<sup>{e3}</sup>{if:e5 > 0| · 5<sup>{e5}</sup>|}.", "Her asalın üssü 1 artırılıp çarpılır: ({e2} + 1) · ({e3} + 1){if:e5 > 0| · ({e5} + 1)|}.", "Pozitif bölen sayısı: {x}. (Sık hata: üsleri 1 artırmadan çarpmak.)"],
+      en: ["Prime factorisation: {n} = 2<sup>{e2}</sup> · 3<sup>{e3}</sup>{if:e5 > 0| · 5<sup>{e5}</sup>|}.", "Add 1 to each exponent and multiply: ({e2} + 1) · ({e3} + 1){if:e5 > 0| · ({e5} + 1)|}.", "Number of positive divisors: {x}. (Common mistake: multiplying the exponents without adding 1.)"],
+      de: ["Primfaktorzerlegung: {n} = 2<sup>{e2}</sup> · 3<sup>{e3}</sup>{if:e5 > 0| · 5<sup>{e5}</sup>|}.", "Jeden Exponenten um 1 erhöhen und multiplizieren: ({e2} + 1) · ({e3} + 1){if:e5 > 0| · ({e5} + 1)|}.", "Anzahl der positiven Teiler: {x}. (Häufiger Fehler: die Exponenten multiplizieren, ohne 1 zu addieren.)"],
+    },
+    // Kurgular: bölen sayısı, çift bölen sayısı, tam kare yapan en küçük çarpan, asal bölenlerin toplamı,
+    // n! sayısının sonundaki sıfırlar
+    scenarios: [
+      {},
+      { vars: { e2: { min: 1, max: 4 }, e3: { min: 1, max: 3 }, e5: { min: 0, max: 2 },
+          n: "pow(2, e2) * pow(3, e3) * pow(5, e5)", x: "e2 * (e3 + 1) * (e5 + 1)",
+          d1: "(e2 + 1) * (e3 + 1) * (e5 + 1)", d2: "(e3 + 1) * (e5 + 1)", d3: "x / 2", d4: "x + 1" },
+        where: ["n <= 3000", "x % 2 == 0", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "{n} sayısının pozitif bölenlerinden kaç tanesi çift sayıdır?",
+          "How many of the positive divisors of {n} are even?",
+          "Wie viele der positiven Teiler von {n} sind gerade?"),
+        steps: {
+          tr: ["{n} = 2<sup>{e2}</sup> · 3<sup>{e3}</sup>{if:e5 > 0| · 5<sup>{e5}</sup>|}.", "Çift bölen en az bir 2 çarpanı içerir: 2'nin üssü 1, …, {e2} olabilir ({e2} seçenek), diğerleri her zamanki gibi.", "Çift bölen sayısı: {e2} · ({e3} + 1){if:e5 > 0| · ({e5} + 1)|} = {x}."],
+          en: ["{n} = 2<sup>{e2}</sup> · 3<sup>{e3}</sup>{if:e5 > 0| · 5<sup>{e5}</sup>|}.", "An even divisor contains at least one factor 2: the exponent of 2 can be 1, …, {e2} ({e2} choices); the others as usual.", "Number of even divisors: {e2} · ({e3} + 1){if:e5 > 0| · ({e5} + 1)|} = {x}."],
+          de: ["{n} = 2<sup>{e2}</sup> · 3<sup>{e3}</sup>{if:e5 > 0| · 5<sup>{e5}</sup>|}.", "Ein gerader Teiler enthält mindestens einen Faktor 2: Exponent von 2 ist 1, …, {e2} ({e2} Möglichkeiten), die anderen wie üblich.", "Anzahl der geraden Teiler: {e2} · ({e3} + 1){if:e5 > 0| · ({e5} + 1)|} = {x}."],
+        } },
+      { vars: { e2: { min: 1, max: 5 }, e3: { min: 1, max: 4 }, e5: { min: 0, max: 3 },
+          n: "pow(2, e2) * pow(3, e3) * pow(5, e5)", x: "pow(2, e2 % 2) * pow(3, e3 % 2) * pow(5, e5 % 2)",
+          d1: "x * 2", d2: "x * 4", d3: "2 * 3 * 5", d4: "x * 9" },
+        where: ["n <= 20000", "x > 1", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "{n} · k sayısı bir doğal sayının karesi olduğuna göre k doğal sayısının alabileceği en küçük değer kaçtır?",
+          "{n} · k is the square of a natural number. What is the smallest possible value of the natural number k?",
+          "{n} · k ist das Quadrat einer natürlichen Zahl. Welches ist der kleinste mögliche Wert der natürlichen Zahl k?"),
+        steps: {
+          tr: ["{n} = 2<sup>{e2}</sup> · 3<sup>{e3}</sup>{if:e5 > 0| · 5<sup>{e5}</sup>|}.", "Tam karede her asalın üssü çift olmalı; üssü tek olan asallar bir kez daha çarpılır.", "En küçük k = {x}."],
+          en: ["{n} = 2<sup>{e2}</sup> · 3<sup>{e3}</sup>{if:e5 > 0| · 5<sup>{e5}</sup>|}.", "In a perfect square every exponent is even; the primes with odd exponents are multiplied in once more.", "Smallest k = {x}."],
+          de: ["{n} = 2<sup>{e2}</sup> · 3<sup>{e3}</sup>{if:e5 > 0| · 5<sup>{e5}</sup>|}.", "In einer Quadratzahl sind alle Exponenten gerade; Primzahlen mit ungeradem Exponenten werden noch einmal dazumultipliziert.", "Kleinstes k = {x}."],
+        } },
+      { vars: { A: { values: [1, 2] }, B: { values: [1, 2] }, C: { values: [0, 1] }, D: { values: [0, 1] },
+          n: "pow(2, A) * pow(3, B) * pow(5, C) * pow(7, D) * if(C + D == 0, 11, 1)", x: "2 + 3 + 5 * C + 7 * D + if(C + D == 0, 11, 0)",
+          d1: "x + 2", d2: "n - 1", d3: "2 * A + 3 * B + 5 * C + 7 * D + if(C + D == 0, 11, 0)", d4: "x - 2" },
+        where: ["n <= 2000", "n > 20", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "{n} sayısının birbirinden farklı asal bölenlerinin toplamı kaçtır?",
+          "What is the sum of the distinct prime divisors of {n}?",
+          "Wie groß ist die Summe der verschiedenen Primteiler von {n}?"),
+        steps: {
+          tr: ["{n} sayısı asal çarpanlarına ayrılır.", "Farklı asal bölenler: 2, 3{if:C == 1|, 5|}{if:D == 1|, 7|}{if:C + D == 0|, 11|} (üsler sayılmaz).", "Toplam: {x}. (Sık hata: asalları üsleri kadar tekrar saymak.)"],
+          en: ["Factorise {n} into primes.", "Distinct prime divisors: 2, 3{if:C == 1|, 5|}{if:D == 1|, 7|}{if:C + D == 0|, 11|} (exponents do not count).", "Sum: {x}. (Common mistake: counting a prime as many times as its exponent.)"],
+          de: ["{n} in Primfaktoren zerlegen.", "Verschiedene Primteiler: 2, 3{if:C == 1|, 5|}{if:D == 1|, 7|}{if:C + D == 0|, 11|} (Exponenten zählen nicht).", "Summe: {x}. (Häufiger Fehler: eine Primzahl so oft zählen wie ihr Exponent.)"],
+        } },
+      { vars: { m: { min: 12, max: 60 }, x: "floor(m / 5) + floor(m / 25)", d1: "floor(m / 5)", d2: "floor(m / 10)", d3: "x + 1", d4: "floor(m / 2) + floor(m / 5)" },
+        where: ["m % 5 != 4", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "1'den {m} sayısına kadar olan doğal sayıların çarpımı olan {m}! sayısının sonunda kaç tane sıfır vardır?",
+          "How many zeros are at the end of {m}!, the product of the natural numbers from 1 to {m}?",
+          "Wie viele Nullen stehen am Ende von {m}!, dem Produkt der natürlichen Zahlen von 1 bis {m}?"),
+        steps: {
+          tr: ["Sondaki her sıfır bir 2 · 5 çarpımından gelir; 5 çarpanları 2'lerden azdır, 5'leri saymak yeter.", "{m} sayısına kadar 5'in katları {=floor(m/5)} tane{if:m >= 25|, 25'in katları da birer 5 daha verir: {=floor(m/25)} tane|}.", "Sıfır sayısı: {x}."],
+          en: ["Each trailing zero comes from a product 2 · 5; there are fewer factors 5 than 2, so it is enough to count the 5s.", "Up to {m} there are {=floor(m/5)} multiples of 5{if:m >= 25|, and the multiples of 25 give one more 5 each: {=floor(m/25)}|}.", "Number of zeros: {x}."],
+          de: ["Jede Endnull kommt von einem Produkt 2 · 5; es gibt weniger Faktoren 5 als 2, also genügt es, die 5er zu zählen.", "Bis {m} gibt es {=floor(m/5)} Vielfache von 5{if:m >= 25|, und die Vielfachen von 25 liefern je eine weitere 5: {=floor(m/25)}|}.", "Anzahl der Nullen: {x}."],
+        } },
+    ],
+  });
 })();

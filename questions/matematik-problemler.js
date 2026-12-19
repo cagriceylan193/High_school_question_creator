@@ -242,4 +242,79 @@
         } },
     ],
   });
+  // ---------- 4) Kolay: yüzde, doğru ve ters orantı, ölçek ----------
+  add({
+    id: "mat-tyt-yuzde-oranti", level: 1,
+    vars: {
+      p: { values: [10, 15, 20, 25, 30, 40, 60, 75] }, k: { min: 2, max: 12 },
+      N: "p * k * 4 / gcd(p * 4, 100)", x: "N * 100 / p", d1: "N * p / 100", d2: "N + p", d3: "x / 2", d4: "N * 100 / (100 - p)",
+    },
+    where: ["x == round(x)", "x <= 2000", ...POS, ...distinct(ANS)],
+    answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir okulda öğrencilerin %{p} kadarı okula bisikletle geliyor. Okula bisikletle gelen {N} öğrenci olduğuna göre okulda kaç öğrenci vardır?",
+      "At a school, {p}% of the students come to school by bicycle. If {N} students come by bicycle, how many students does the school have?",
+      "An einer Schule kommen {p} % der Schülerinnen und Schüler mit dem Fahrrad. Wenn {N} mit dem Fahrrad kommen, wie viele Kinder hat die Schule?"),
+    steps: {
+      tr: ["Okuldaki öğrenci sayısı y ise y · {p}/100 = {N}.", "y = {N} · 100 / {p}.", "y = {x}. (Sık hata: {N} sayısının %{p} kadarını hesaplamak.)"],
+      en: ["If the school has y students, then y · {p}/100 = {N}.", "y = {N} · 100 / {p}.", "y = {x}. (Common mistake: working out {p}% of {N}.)"],
+      de: ["Hat die Schule y Kinder, gilt y · {p}/100 = {N}.", "y = {N} · 100 / {p}.", "y = {x}. (Häufiger Fehler: {p} % von {N} ausrechnen.)"],
+    },
+    // Kurgular: yüzdeden bütünü bulma, indirimli fiyat, doğru orantı (kalem fiyatı), ters orantı (işçi–gün), harita ölçeği
+    scenarios: [
+      {},
+      { vars: { F: { values: [120, 160, 200, 240, 300, 360, 400, 450, 500, 800] }, p: { values: [10, 15, 20, 25, 30, 40] },
+          x: "F * (100 - p) / 100", d1: "F * p / 100", d2: "F - p", d3: "F * (100 + p) / 100", d4: "F / (1 + p / 100)" },
+        where: ["x == round(x)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "TL", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Etiket fiyatı {F} TL olan bir spor ayakkabı %{p} indirimle satılıyor. Ayakkabının indirimli fiyatı kaç TL'dir?",
+          "A pair of trainers with a label price of {F} TL is sold at a {p}% discount. What is the discounted price in TL?",
+          "Ein Paar Turnschuhe mit dem Etikettenpreis {F} TL wird mit {p} % Rabatt verkauft. Wie viele TL kostet es reduziert?"),
+        steps: {
+          tr: ["İndirim tutarı: {F} · {p}/100 = {=F*p/100} TL.", "İndirimli fiyat: {F} − {=F*p/100} = {x} TL.", "(Kısaca: fiyatın %{=100-p} kadarı ödenir.)"],
+          en: ["Discount: {F} · {p}/100 = {=F*p/100} TL.", "Discounted price: {F} − {=F*p/100} = {x} TL.", "(In short: {=100-p}% of the price is paid.)"],
+          de: ["Rabatt: {F} · {p}/100 = {=F*p/100} TL.", "Reduzierter Preis: {F} − {=F*p/100} = {x} TL.", "(Kurz: man zahlt {=100-p} % des Preises.)"],
+        } },
+      { vars: { a: { min: 2, max: 6 }, u: { values: [4, 5, 6, 8, 12, 15] }, b: { min: 3, max: 12 },
+          F: "a * u", x: "b * u", d1: "F * a / b", d2: "F + b - a", d3: "F * b", d4: "x + u" },
+        where: ["a != b", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "TL", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir kırtasiyede aynı türden {a} defter {F} TL'dir. Aynı defterlerden {b} tane alan biri kaç TL öder?",
+          "At a stationery shop, {a} notebooks of the same kind cost {F} TL. How many TL does someone pay for {b} of the same notebooks?",
+          "In einem Schreibwarenladen kosten {a} gleiche Hefte {F} TL. Wie viele TL zahlt man für {b} solcher Hefte?"),
+        steps: {
+          tr: ["Defter sayısı ile ödenen para doğru orantılıdır.", "Bir defter: {F} / {a} = {u} TL.", "{b} defter: {b} · {u} = {x} TL."],
+          en: ["The number of notebooks and the price are directly proportional.", "One notebook: {F} / {a} = {u} TL.", "{b} notebooks: {b} · {u} = {x} TL."],
+          de: ["Anzahl der Hefte und Preis sind direkt proportional.", "Ein Heft: {F} / {a} = {u} TL.", "{b} Hefte: {b} · {u} = {x} TL."],
+        } },
+      { vars: { n: { values: [4, 5, 6, 8, 9, 10, 12] }, g: { values: [6, 8, 10, 12, 15, 18, 20] }, m: { values: [3, 4, 5, 6, 8, 9, 10, 12, 15] },
+          x: "n * g / m", d1: "m * g / n", d2: "g + n - m", d3: "g * m / n + n", d4: "n * g" },
+        where: ["n != m", "x == round(x)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: { tr: "gün", en: "days", de: "Tage" }, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Aynı hızda çalışan {n} işçi bir okulun bahçe duvarını {g} günde örüyor. Aynı hızda çalışan {m} işçi bu duvarı kaç günde örer?",
+          "{n} workers working at the same rate build a school's garden wall in {g} days. In how many days do {m} workers working at the same rate build this wall?",
+          "{n} gleich schnell arbeitende Arbeiter mauern die Gartenmauer einer Schule in {g} Tagen. In wie vielen Tagen schaffen {m} gleich schnell arbeitende Arbeiter diese Mauer?"),
+        steps: {
+          tr: ["İşçi sayısı artınca süre azalır: işçi sayısı ile süre ters orantılıdır.", "Toplam iş: {n} · {g} = {=n*g} işçi·gün.", "{m} işçi: {=n*g} / {m} = {x} gün. (Sık hata: doğru orantı kurmak.)"],
+          en: ["More workers means less time: the number of workers and the time are inversely proportional.", "Total work: {n} · {g} = {=n*g} worker-days.", "{m} workers: {=n*g} / {m} = {x} days. (Common mistake: using direct proportion.)"],
+          de: ["Mehr Arbeiter bedeuten weniger Zeit: Arbeiterzahl und Zeit sind umgekehrt proportional.", "Gesamtarbeit: {n} · {g} = {=n*g} Arbeitertage.", "{m} Arbeiter: {=n*g} / {m} = {x} Tage. (Häufiger Fehler: direkt proportional rechnen.)"],
+        } },
+      { vars: { o: { values: [50000, 100000, 200000, 250000, 500000] }, c: { values: [2, 3, 4, 5, 6, 8, 12] },
+          x: "c * o / 100000", d1: "c * o / 1000", d2: "c * o / 100", d3: "c * o / 1000000", d4: "x * 2" },
+        where: ["x == round(x * 10) / 10", "x >= 1", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "km", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "1/{o} ölçekli bir haritada iki köy arasındaki uzaklık {c} cm olarak ölçülüyor. Bu iki köy arasındaki gerçek uzaklık kaç km'dir?",
+          "On a map with a scale of 1/{o}, the distance between two villages is measured as {c} cm. What is the real distance between the villages in km?",
+          "Auf einer Karte im Maßstab 1/{o} sind zwei Dörfer {c} cm voneinander entfernt. Wie viele km beträgt die wirkliche Entfernung?"),
+        steps: {
+          tr: ["Ölçek 1/{o}: haritadaki 1 cm gerçekte {o} cm'dir.", "Gerçek uzaklık: {c} · {o} = {=c*o} cm.", "1 km = 100 000 cm olduğundan {=c*o} cm = {x} km."],
+          en: ["Scale 1/{o}: 1 cm on the map is {o} cm in reality.", "Real distance: {c} · {o} = {=c*o} cm.", "Since 1 km = 100 000 cm, {=c*o} cm = {x} km."],
+          de: ["Maßstab 1/{o}: 1 cm auf der Karte sind in Wirklichkeit {o} cm.", "Wirkliche Entfernung: {c} · {o} = {=c*o} cm.", "Da 1 km = 100 000 cm, sind {=c*o} cm = {x} km."],
+        } },
+    ],
+  });
 })();

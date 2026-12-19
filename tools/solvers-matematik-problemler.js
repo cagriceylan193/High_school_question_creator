@@ -50,4 +50,13 @@ S["mat-tyt-problem-iki-adim"] = (s) => {
   const yeni = s.K / s.d;
   return (s.a + s.b) * dene((t) => (s.a * t + yeni) * s.d - s.c * s.b * t, 0);
 };
+S["mat-tyt-yuzde-oranti"] = (s) => {
+  const k = s.kurgu || 1;
+  if (k === 1) return dene((y) => (y * s.p) / 100, s.N, 5000);
+  if (k === 2) { let f = s.F; for (let i = 0; i < s.p; i++) f -= s.F / 100; return Math.round(f * 1e6) / 1e6; }
+  if (k === 3) { let t = 0; for (let i = 0; i < s.b; i++) t += s.F / s.a; return t; }
+  if (k === 4) return dene((gun) => gun * s.m, s.n * s.g, 500);
+  // ölçek: cm → m → km adım adım
+  return (s.c * s.o) / 100 / 1000;
+};
 module.exports = S;

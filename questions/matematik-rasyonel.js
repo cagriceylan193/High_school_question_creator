@@ -248,4 +248,45 @@
         } },
     ],
   });
+  // ---------- 4) Kolay: kesirleri sıralama (sıralama sorusu; yanılgılar: yalnız paylara ya da yalnız paydalara bakmak) ----------
+  const KS = { values: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12] };
+  const KV = { b: KS, d: KS, f: KS, a: { min: 1, max: "b - 1" }, c: { min: 1, max: "d - 1" }, e: { min: 1, max: "f - 1" } };
+  add({
+    id: "mat-tyt-kesir-siralama", level: 1,
+    vars: KV,
+    where: ["a < b", "c < d", "e < f", "gcd(a, b) == 1", "gcd(c, d) == 1", "gcd(e, f) == 1",
+      "a / b != c / d", "a / b != e / f", "c / d != e / f", "a != c", "a != e", "c != e", "b != d", "b != f", "d != f"],
+    items: { x: "a / b", y: "c / d", z: "e / f" },
+    lures: [{ x: "a", y: "c", z: "e" }, { x: "1 / b", y: "1 / d", z: "1 / f" }],
+    text: T(
+      "x = {a}/{b}, y = {c}/{d} ve z = {e}/{f} sayılarının büyükten küçüğe doğru sıralanışı aşağıdakilerden hangisidir?",
+      "Which of the following orders the numbers x = {a}/{b}, y = {c}/{d} and z = {e}/{f} from greatest to least?",
+      "Welche Anordnung gibt die Zahlen x = {a}/{b}, y = {c}/{d} und z = {e}/{f} von der größten zur kleinsten an?"),
+    steps: {
+      tr: ["Kesirleri karşılaştırmak için paydalar eşitlenir (ya da ondalık değerlerine bakılır).", "x ≈ {=a/b:3}, y ≈ {=c/d:3}, z ≈ {=e/f:3}.", "Büyükten küçüğe sıralama buna göre yapılır. (Sık hatalar: yalnız paylara bakmak ya da paydası küçük olanı hep büyük saymak.)"],
+      en: ["To compare fractions, make the denominators equal (or look at their decimal values).", "x ≈ {=a/b:3}, y ≈ {=c/d:3}, z ≈ {=e/f:3}.", "Order them from greatest to least accordingly. (Common mistakes: looking only at the numerators, or always taking the one with the smaller denominator as greater.)"],
+      de: ["Zum Vergleichen werden die Brüche gleichnamig gemacht (oder ihre Dezimalwerte betrachtet).", "x ≈ {=a/b:3}, y ≈ {=c/d:3}, z ≈ {=e/f:3}.", "Danach wird von groß nach klein geordnet. (Häufige Fehler: nur die Zähler vergleichen oder den Bruch mit dem kleineren Nenner immer für größer halten.)"],
+    },
+    // Kurgular: düz sayı karşılaştırma, koşucuların aldığı yol, kavanozların doluluğu, sınav başarı oranları, pastadan alınan paylar
+    scenarios: [
+      {},
+      { text: T(
+          "Bir koşu yarışında Ali parkurun {a}/{b} kısmını, Can {c}/{d} kısmını, Emre {e}/{f} kısmını koşmuştur. Ali'nin aldığı yol x, Can'ınki y, Emre'ninki z ile gösterilirse doğru sıralama hangisidir?",
+          "In a race, Alex has run {a}/{b} of the course, Noah {c}/{d} and Liam {e}/{f}. If the distances covered by Alex, Noah and Liam are x, y and z, which order is correct?",
+          "Bei einem Lauf hat Lukas {a}/{b} der Strecke geschafft, Jonas {c}/{d} und Felix {e}/{f}. Sind die zurückgelegten Wege von Lukas, Jonas und Felix x, y und z, welche Anordnung ist richtig?") },
+      { text: T(
+          "Aynı büyüklükteki üç bal kavanozundan birincisi {a}/{b}, ikincisi {c}/{d}, üçüncüsü {e}/{f} oranında doludur. Kavanozlardaki bal miktarları sırasıyla x, y ve z ise doğru sıralama hangisidir?",
+          "Three honey jars of the same size are {a}/{b}, {c}/{d} and {e}/{f} full. If the amounts of honey in the jars are x, y and z, which order is correct?",
+          "Drei gleich große Honiggläser sind zu {a}/{b}, {c}/{d} und {e}/{f} gefüllt. Sind die Honigmengen in den Gläsern x, y und z, welche Anordnung ist richtig?") },
+      { vars: KV,
+        text: T(
+          "Bir deneme sınavında üç öğrencinin doğru cevap oranları {a}/{b}, {c}/{d} ve {e}/{f} olarak hesaplanmıştır. Bu oranlar sırasıyla x, y ve z ile gösterilirse doğru sıralama hangisidir?",
+          "In a practice exam, the proportions of correct answers of three students are {a}/{b}, {c}/{d} and {e}/{f}. If these proportions are x, y and z, which order is correct?",
+          "Bei einer Probeprüfung betragen die Anteile richtiger Antworten dreier Schüler {a}/{b}, {c}/{d} und {e}/{f}. Sind diese Anteile x, y und z, welche Anordnung ist richtig?") },
+      { text: T(
+          "Bir doğum günü pastasının {a}/{b} kısmını Selin, {c}/{d} kısmını Mert, {e}/{f} kısmını Defne alıyor. Selin, Mert ve Defne'nin aldığı paylar sırasıyla x, y ve z ise doğru sıralama hangisidir?",
+          "Grace takes {a}/{b} of a birthday cake, Ryan {c}/{d} and Sophia {e}/{f}. If the shares of Grace, Ryan and Sophia are x, y and z, which order is correct?",
+          "Lea nimmt {a}/{b} einer Geburtstagstorte, Ben {c}/{d} und Sophie {e}/{f}. Sind die Anteile von Lea, Ben und Sophie x, y und z, welche Anordnung ist richtig?") },
+    ],
+  });
 })();

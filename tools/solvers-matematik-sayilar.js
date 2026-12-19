@@ -56,4 +56,35 @@ S["mat-tyt-ebob-ekok-iki-adim"] = (s) => {
   const v = ortakBolen(s.a, s.b, s.c);
   return s.a / v + s.b / v + s.c / v;
 };
+
+// Bölünebilme: a rakamını 0…9 tek tek dener, sayıyı gerçekten kurup böler
+const sayi = (...ds) => Number(ds.join(""));
+S["mat-tyt-bolunebilme-rakam"] = (s) => {
+  const k = s.kurgu || 1, A = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  if (k === 1) return A.filter((a) => sayi(s.p, a, s.q, s.r) % 9 === 0)[0];
+  if (k === 2) return Math.max(...A.filter((a) => sayi(s.p, s.q, a, s.r) % 3 === 0));
+  if (k === 3) return A.filter((a) => sayi(s.p, s.q, a, s.r) % 4 === 0).reduce((x, y) => x + y, 0);
+  if (k === 4) return sayi(s.p, s.q, s.r, s.s) % 9;
+  let say = 0;
+  for (const a of A) for (const b of A) {
+    const n = sayi(s.p, a, b);
+    if (new Set([s.p, a, b]).size === 3 && n % 10 === 0 && n % 3 === 0) say++;
+  }
+  return say;
+};
+
+// Asal çarpan soruları: bölenleri tek tek sayarak, k'yı deneyerek, faktöriyelin sondaki sıfırlarını BigInt ile
+const tamKare = (n) => Number.isInteger(Math.sqrt(n));
+const asalMi = (p) => { if (p < 2) return false; for (let i = 2; i * i <= p; i++) if (p % i === 0) return false; return true; };
+S["mat-tyt-asal-carpan-bolen"] = (s) => {
+  const k = s.kurgu || 1;
+  const bolenler = []; for (let d = 1; d <= s.n; d++) if (s.n % d === 0) bolenler.push(d);
+  if (k === 1) return bolenler.length;
+  if (k === 2) return bolenler.filter((d) => d % 2 === 0).length;
+  if (k === 3) { for (let c = 1; ; c++) if (tamKare(s.n * c)) return c; }
+  if (k === 4) return bolenler.filter(asalMi).reduce((a, b) => a + b, 0);
+  let f = 1n; for (let i = 2n; i <= BigInt(s.m); i++) f *= i;
+  let z = 0; while (f % 10n === 0n) { f /= 10n; z++; }
+  return z;
+};
 module.exports = S;

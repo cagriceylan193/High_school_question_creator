@@ -11,4 +11,8 @@ QB.curriculum({
   "mat-tyt-problem-tek-adim": 0,
   "mat-tyt-problem-orta": 0,
   "mat-tyt-problem-iki-adim": 0,
+  "mat-tyt-bolunebilme-rakam": 0,
+  "mat-tyt-asal-carpan-bolen": 0,
+  "mat-tyt-kesir-siralama": 0,
+  "mat-tyt-yuzde-oranti": 0,
 });
