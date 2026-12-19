@@ -4,21 +4,25 @@
 //   doğrusal denklem ve eşitsizlik) · Geometrik Şekiller (üçgende açılar, üçgen eşitsizliği, açı-kenar ilişkisi)
 //   · Eşlik ve Benzerlik (benzerlik, Tales, Pisagor) · Algoritma ve Bilişim · İstatistiksel Araştırma Süreci
 //   (ortalama, ortanca, tepe değer, açıklık) · Veriden Olasılığa (teorik olasılık).
-// 9 = kalıbın bütün kurguları 9. sınıf programına uyuyor; kalıp hem 9. sınıfta hem TYT'de çıkar.
-// 0 = Maarif programıyla eşlenmedi ya da kurgularından biri programın dışında (EBOB/EKOK, rasyonel sayılar ortaokulda;
-//     permütasyon, bileşke ve ters fonksiyon, polinomlar sonraki sınıflarda): kalıp yalnız TYT/AYT'de çıkar.
+// 10. sınıf temaları: Geometrik Şekiller (trigonometri, sinüs ve kosinüs teoremi) · İstatistik (iki kategorik değişken)
+//   · Sayılar (asal çarpanlar, bölenler, bölünebilme, EBOB, EKOK) · Nicelikler ve Değişimler (ikinci dereceden, karekök ve
+//   rasyonel fonksiyonlar, ters fonksiyon, denklem ve eşitsizlikler) · Sayma, Algoritma ve Bilişim (sıralama ve seçme)
+//   · Analitik İnceleme (uzaklık, bölen nokta, doğrunun eğimi, paralel doğrular, kesişim) · Veriden Olasılığa.
+// 9 / 10 = kalıbın bütün kurguları o sınıfın programına uyuyor; kalıp hem o sınıfta hem TYT'de çıkar.
+// 0 = Maarif programıyla eşlenmedi ya da kurgularından biri programın dışında (rasyonel sayılar ve yüzde ortaokulda;
+//     bileşke fonksiyon ve polinomlar sonraki sınıflarda): kalıp yalnız TYT/AYT'de çıkar.
 QB.curriculum({
-  "mat-tyt-ebob-ekok-dogrudan": 0,
-  "mat-tyt-ebob-ekok-kalan": 0,
-  "mat-tyt-ebob-ekok-iki-adim": 0,
+  "mat-tyt-ebob-ekok-dogrudan": 10,
+  "mat-tyt-ebob-ekok-kalan": 10,
+  "mat-tyt-ebob-ekok-iki-adim": 10,
   "mat-tyt-kesir-islem-dogrudan": 0,
   "mat-tyt-kesir-parcadan-butun": 0,
   "mat-tyt-kesir-iki-adim": 0,
   "mat-tyt-problem-tek-adim": 0,
   "mat-tyt-problem-orta": 0,
   "mat-tyt-problem-iki-adim": 0,
-  "mat-tyt-bolunebilme-rakam": 0,
-  "mat-tyt-asal-carpan-bolen": 0,
+  "mat-tyt-bolunebilme-rakam": 10,
+  "mat-tyt-asal-carpan-bolen": 10,
   "mat-tyt-kesir-siralama": 0,
   "mat-tyt-yuzde-oranti": 0,
   "mat-tyt-cebirsel-ifade": 0,
@@ -30,13 +34,13 @@ QB.curriculum({
   "mat-tyt-hareket-problemleri": 0,
   "mat-tyt-oran-oranti": 0,
   "mat-tyt-ardisik-sayilar": 0,
-  "mat-tyt-bolme-kalan": 0,
-  "mat-tyt-asal-sayilar": 0,
+  "mat-tyt-bolme-kalan": 10,
+  "mat-tyt-asal-sayilar": 10,
   "mat-tyt-kar-zarar": 0,
   "mat-tyt-isci-havuz": 0,
   "mat-tyt-saat-takvim": 0,
   "mat-tyt-kume-eleman-sayisi": 0,
-  "mat-tyt-sayma-kurallari": 0,
+  "mat-tyt-sayma-kurallari": 10,
   "mat-tyt-olasilik": 9,
   "mat-tyt-fonksiyon-deger": 9,
   "mat-tyt-fonksiyon-kurali": 0,
@@ -46,7 +50,7 @@ QB.curriculum({
   "mat-tyt-cok-adimli-problem": 0,
   "mat-tyt-birinci-derece-denklem": 9,
   "mat-tyt-carpanlara-ayirma": 9,
-  "mat-tyt-ikinci-derece": 0,
+  "mat-tyt-ikinci-derece": 10,
   "mat-tyt-polinom-deger": 0,
   "mat-tyt-polinom-kalan": 0,
   "mat-tyt-aritmetik-ortalama": 9,
@@ -59,10 +63,10 @@ QB.curriculum({
   "mat-tyt-sayi-kesir-problemi": 0,
   "mat-tyt-hareket-2": 0,
   "mat-tyt-sayi-basamaklari": 0,
-  "mat-tyt-faktoriyel": 0,
+  "mat-tyt-faktoriyel": 10,
   "mat-tyt-oran-oranti-2": 0,
   "mat-tyt-kume-islemleri": 0,
-  "mat-tyt-olasilik-2": 0,
+  "mat-tyt-olasilik-2": 10,
   "mat-tyt-polinom-katsayi": 0,
   "mat-tyt-yuzde-problemi": 0,
   "mat-tyt-mutlak-temel": 9,
@@ -78,4 +82,7 @@ QB.curriculum({
   "mat-tyt-algoritma": 9,
   "mat-tyt-ceyrekler": 9,
   "mat-tyt-deneysel-olasilik": 9,
+  "mat-tyt-iki-nokta-uzaklik": 10,
+  "mat-tyt-orta-nokta": 10,
+  "mat-tyt-dogru-egim": 10,
 });
