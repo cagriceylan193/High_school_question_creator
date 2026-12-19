@@ -4990,6 +4990,18 @@ function run(QB, opts = {}) {
         }
         if (want !== inst.answer) err(`${tpl.id}: bağımsız çözüm "${want}", şablonun cevabı "${inst.answer}" (değişkenler: ${JSON.stringify(inst.scope)})`);
         if (i === 0) solved++;
+      } else if (solver && solver.ifade && kind === "ifade") {
+        // ifade seçenekli: doğru seçeneğin ifadesi, bağımsız çözümün x fonksiyonuyla birkaç noktada aynı olmalı;
+        // doğru seçenek gerçekten "correct" işaretli olmalı
+        const want = solver.ifade(inst.scope);
+        const ci = inst.choices.findIndex((c) => c.correct);
+        const o = inst.tpl.ifade[inst.choices[ci].e];
+        for (const x of [-3, -1, 0, 2, 5]) {
+          const got = QB.evaluate(o.f, Object.assign({}, inst.scope, { x }));
+          if (!close(got, want(x), 6)) { err(`${tpl.id}: bağımsız ifade x = ${x} için ${want(x)}, doğru seçenek ${got} (değişkenler: ${JSON.stringify(inst.scope)})`); break; }
+        }
+        if (inst.choices[ci].e !== 0) err(`${tpl.id}: doğru işaretli seçenek ifade listesinin ilki değil`);
+        if (i === 0) solved++;
       } else if (solver && solver.parts && kind === "yazili") {
         for (const [j, f] of Object.entries(solver.parts)) {
           const p = inst.parts[j], want = f(inst.scope);
@@ -5008,7 +5020,7 @@ function run(QB, opts = {}) {
     for (const T of [tpl, ...(tpl.scenarios || []).map((_, i) => QB.scenarioTpl(tpl, i))]) for (const l of QB.LANGS) if (l !== "tr" && T.text && T.text[l] && T.text[l] === T.text.tr && T.text.tr.length > 30) warn(`${tpl.id}${T.kurgu ? " kurgu " + T.kurgu : ""} (${l}): metin Türkçeyle aynı (çevrilmemiş olabilir)`);
   }
   for (const id of Object.keys(SOLVERS)) if (!QB.templates.some((t) => t.id === id)) errors.push(`tools/dogruluk.js: '${id}' adında şablon yok`);
-  for (const t of QB.active()) if ((!only || only(t.id)) && t.subject === "fizik" && QB.kindOf(t) !== "kavram" && !SOLVERS[t.id]) warn(`${t.id}: bağımsız çözüm yok (tools/dogruluk.js → SOLVERS tablosuna bir satır ekleyin)`);
+  for (const t of QB.active()) if ((!only || only(t.id)) && (t.subject === "fizik" || t.subject === "matematik") && QB.kindOf(t) !== "kavram" && !SOLVERS[t.id]) warn(`${t.id}: bağımsız çözüm yok (tools/dogruluk.js → SOLVERS tablosuna bir satır ekleyin)`);
   return { errors, warnings, summary: `Doğruluk: ${only ? `${pick.length}/${QB.templates.length}` : QB.templates.length} şablon × ${N} tohum × ${QB.LANGS.length} dil; ${solved} şablonun cevabı bağımsız olarak yeniden hesaplandı` };
 }
 

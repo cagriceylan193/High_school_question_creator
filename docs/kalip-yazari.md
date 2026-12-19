@@ -74,6 +74,13 @@ Bölümler: Temel, Devre, Mekanik, BHH, Kütle çekim, … Tüm kataloğu okuma.
 
 - **Maarif sınıfı (7 Ara, sürüm 4'ten sonra):** `iskelet.js` artık `--maarif <0|9-12>` ister (Maarif sınıfı; `--sinif` eski programın sınıfıdır, varsayılan yok); `_maarif.js` FİZ koduna bak, müfredat satırına FİZ kodunu yoruma yaz. Şekil etiketleri f.$ ile tr/en/de; çeldirici '0 birim' çıkmasın (yeni kalıpta `celdiriciIsaret`); şekil metinde olmayan büyüklük yazmaz.
 
+## 5b. Matematik kalıpları (#212)
+- Dosya `questions/matematik-<konu>.js`, `subject: "matematik"`, konu `mat-…`; Maarif sınıfı `questions/_mufredat-matematik.js` (TYT pilotu 0).
+- Çözücü `tools/solvers-matematik-<konu>.js`; kapalı formül değil, deneme ya da adım adım benzetme. Şekil zorunlu değil (sözel problem).
+- Kesirli cevap `kesir: true`, metinde `{=ifade:k}`; ifade şıkları `ifade: [{ t, f }]` + `{poly:…}` (ayrıntı README → Soru tipleri).
+- `aile` yazılmaz: kalıbın kurguları zaten ayrı durumlar; aile verilirse bir testte yalnız biri çıkar.
+- Açık uçlu matematik TYT/AYT'de çıkmaz; Maarif sınıfı eşlenmeden yazılmaz.
+
 ## 6. Kesin kurallar ve öz kontrol (geri gönderme nedenleri)
 - Kurgu-denetim bulgusu şekle süs (anlamsız çizgi, nokta, kesikli kutu) ekleyerek kapatılmaz; gerçek farklı düzenek/durum yazılır.
 - Aynı düzenekte yalnız sayı/ad değişen kurgu sayılmaz. Şekiller ölçekli (farklı boyut farklı çizilir).

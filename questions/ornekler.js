@@ -1,11 +1,12 @@
 // ÖRNEK ŞABLONLAR (matematik, kimya, geometri)
-// Şu an config.js'te yalnızca fizik açık olduğu için bu sorular sitede
-// görünmez. Dersi açmak için config.js'teki activeSubjects listesine ekleyin.
+// Yazım örnekleridir: 'ornek: true' olduğundan ders açık olsa da (matematik açık) sitede görünmez.
+// Gerçek matematik kalıpları questions/matematik-*.js dosyalarındadır.
 // Şablon yazımı için README.md dosyasına bakın.
 
 QB.add({
   id: "ornek-mat-denklem",
   subject: "matematik",
+  ornek: true,
   grade: 9,
   vars: {
     a: { min: 2, max: 9 },
@@ -26,6 +27,7 @@ QB.add({
 QB.add({
   id: "ornek-kim-mol",
   subject: "kimya",
+  ornek: true,
   grade: 10,
   vars: {
     m: { min: 4, max: 80, step: 4 },
@@ -44,6 +46,7 @@ QB.add({
 QB.add({
   id: "ornek-geo-pisagor",
   subject: "geometri",
+  ornek: true,
   grade: 9,
   vars: {
     k: { min: 1, max: 5 },

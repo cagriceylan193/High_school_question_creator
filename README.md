@@ -135,6 +135,14 @@ Sınav oluşturmadan önce öğrenci (ve öğretmen) **9., 10., 11., 12. sınıf
 
 Yeni şablon eklerken `_mufredat.js`'e Maarif sınıfını da yazın; `node tools/check.js` eksik olanı hata sayar.
 
+## Dersler (Fizik / Matematik)
+
+Sorular, öğretmen ve Hesabım sayfalarında ders seçilir (`config.js` → `activeSubjects`; tek ders açıksa seçim görünmez). Seçim bu tarayıcıda hatırlanır; bağlantıda `ders=matematik` ile taşınır. **Ders yazılmayan bağlantı fizik sayılır**: eski öğretmen bağlantıları ve cevap anahtarları birebir aynı sınavı üretir. Hesabım'da konular ders başlıkları altında listelenir.
+
+- Matematik kalıpları `questions/matematik-*.js` dosyalarındadır: `subject: "matematik"`, konu anahtarı `mat-` ile başlar (`mat-sayilar`, `mat-rasyonel`, `mat-problemler`). Maarif sınıfları `questions/_mufredat-matematik.js`'tedir.
+- İlk matematik kalıpları TYT temel matematik içindir (Maarif sınıfı 0, yalnız **TYT** seçiminde çıkar). Maarif 9. sınıf matematik eşlemesi ve açık uçlu (yazılı) matematik soruları sonraki adımdır: açık uçlu sorular TYT/AYT'de çıkmaz.
+- Formüller Unicode ile yazılır (x², √, ·, −); kesir için `3/4`, üs için `2<sup>3</sup>`.
+
 ## Özel ders buluşturma
 
 `ders.html`, ders vermek isteyenlerle ders almak isteyenleri buluşturur. Üniversite öğrencisi eğitmenler platforma ücret ödemez; diğer eğitmenler aylık üyelik ücreti öder. Ders ücretini eğitmen belirler, site komisyon almaz. Ayarlar `config.js` → `tutoring`:
@@ -337,6 +345,8 @@ Birbirine bağlı değerler için `pick(s, ...)` kullanılır. Örneğin `s` 1�
 - `{v}` → değişkenin değeri. TR/DE'de ondalık ayırıcı virgül, EN'de noktadır.
 - `{v:2}` → 2 ondalıkla.
 - `{=a*b}` → metin içinde hesaplama.
+- `{=a/b:k}` → sonucu sadeleştirilmiş kesir olarak yazar (`3/4`, `−7/2`; tam sayıysa `5`).
+- `{poly:a,b,c}` → a·x² + b·x + c'yi düzgün işaretle yazar (`2x² − x + 3`; 0 terim yazılmaz, 1 katsayı gizlenir).
 - `<i>x</i>`, `H<sub>2</sub>O`, `m/s<sup>2</sup>` gibi basit HTML kullanılabilir.
 
 ### Zorluk seviyesi
@@ -346,6 +356,10 @@ Birbirine bağlı değerler için `pick(s, ...)` kullanılır. Örneğin `s` 1�
 ### Soru tipleri
 
 **1) Sayısal çoktan seçmeli** (varsayılan): `answer` + `distractors`, yukarıdaki örnek gibi. `type: "open"` yazılırsa öğrenci cevabı kendisi yazar.
+
+**1b) Kesirli cevap** (matematik): `kesir: true` yazılırsa cevap ve şıklar sadeleştirilmiş pay/payda olarak gösterilir (`3/4`, `25/8 su bardağı`). Cevabın paydası en çok 1000 olmalı; kesre çevrilemeyen çeldirici alınmaz, eksik çeldiriciler cevabın paydasıyla komşu kesirlerden üretilir. Açık uçlu sayısal bölümde `kesir: true` model cevabı kesirle yazar; öğrenci `3/4`, `1 1/2` ya da `0,75` yazabilir.
+
+**1c) İfade şıkları** (matematik): `ifade: [{ t, f }, …]` — şıklar x'e bağlı ifadelerdir; `t` ekranda görünen yazılış (`"{poly:a,-b}"`, `"{a}({poly:1,-b})"`), `f` aynı ifadenin hesaplanan hâli (`"a * x - b"`). **İlk seçenek doğrudur**; motor yanlışlardan rastgele seçer ve doğrudan en az bir x değerinde farklı olmayan (aynı ifadenin başka yazılışı) ya da ekranda aynı görünen seçeneği almaz. Bağımsız çözüm `{ ifade: (s) => (x) => … }` biçimindedir.
 
 **2) “I, II, III yargılarından hangileri doğrudur?”** — `statements` listesi. Her yargının doğru olup olmadığı `truth` formülüyle hesaplanır; şıklar (Yalnız I, I ve II, ...) otomatik oluşur. Bir yargıda bazen doğru bazen yanlış bir sayı göstermek için `if()` kullanılır:
 

@@ -6,6 +6,7 @@
   g.QB_SINIF = {
     "_maarif.js": "*",
     "_mufredat.js": "*",
+    "_mufredat-matematik.js": "*",
     "_surum.js": "*",
     "_ortak.js": "*",
     "fizik.js": "9 10 11 tyt",
@@ -363,5 +364,8 @@
     "fizik-elektrostatik-ht1.js": "tyt",
     "fizik-hareket-ht1.js": "10 tyt",
     "fizik-basinc-ht1.js": "9",
+    "matematik-sayilar.js": "tyt",
+    "matematik-rasyonel.js": "tyt",
+    "matematik-problemler.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

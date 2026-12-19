@@ -99,11 +99,16 @@ for (const [id, sol] of Object.entries(QB.SOLUTIONS)) {
   }
 }
 
-// 4c) Her fizik şablonunun Maarif sınıfı questions/_mufredat.js'te verilmeli (0 = programda yok).
+// 4c) Her fizik şablonunun Maarif sınıfı questions/_mufredat.js'te, her matematik şablonununki
+//     questions/_mufredat-matematik.js'te verilmeli (0 = programda yok / eşlenmedi: yalnız TYT/AYT).
+//     Matematik konu anahtarları "mat-" ile başlar (arayüz konudan dersi bulur: UI.subjectOfTopic).
+const MUF = { fizik: "_mufredat.js", matematik: "_mufredat-matematik.js" };
 for (const tpl of QB.templates) {
-  if (tpl.subject !== "fizik") continue;
-  if (!Object.prototype.hasOwnProperty.call(QB.CURRICULUM, tpl.id)) errors.push(`_mufredat.js: '${tpl.id}' şablonunun Maarif sınıfı yok`);
-  else if (![0, 9, 10, 11, 12].includes(QB.CURRICULUM[tpl.id])) errors.push(`_mufredat.js: '${tpl.id}' için sınıf 0, 9, 10, 11 veya 12 olmalı`);
+  const mf = MUF[tpl.subject];
+  if (!mf || tpl.ornek) continue;
+  if (!Object.prototype.hasOwnProperty.call(QB.CURRICULUM, tpl.id)) errors.push(`${mf}: '${tpl.id}' şablonunun Maarif sınıfı yok`);
+  else if (![0, 9, 10, 11, 12].includes(QB.CURRICULUM[tpl.id])) errors.push(`${mf}: '${tpl.id}' için sınıf 0, 9, 10, 11 veya 12 olmalı`);
+  if ((tpl.subject === "matematik") !== /^mat-/.test(QB.topicOf(tpl))) errors.push(`${tpl.id}: konu '${QB.topicOf(tpl)}' — matematik konuları (yalnız onlar) "mat-" ile başlar`);
 }
 for (const id of Object.keys(QB.CURRICULUM)) if (!QB.templates.some((t) => t.id === id)) errors.push(`_mufredat.js: '${id}' adında şablon yok`);
 

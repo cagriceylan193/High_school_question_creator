@@ -225,7 +225,7 @@
   // Konu bağlantısına sınıf: sorular sayfasının sınıfsız konuda seçeceğiyle aynı (son seçilen sınıfta
   // konu varsa o, yoksa konunun en çok kalıbı olan sınıf). Sınıflı bağlantı yalnız o sınıfı indirir.
   function gradeParam(k) {
-    const has = (g) => QB.poolFor(g).filter((x) => QB.topicOf(x) === k).length;
+    const has = (g) => QB.poolFor(g, "*").filter((x) => QB.topicOf(x) === k).length;
     const saved = UI.storageGet("qb-grade");
     if (QB.GROUPS.includes(saved) && has(saved)) return "&sinif=" + saved;
     const most = QB.GROUPS.reduce((a, g) => (has(g) > has(a) ? g : a), QB.GROUPS[0]);
@@ -247,7 +247,11 @@
       });
     }
     const order = Object.keys(QB_I18N.tr.topics || {});
-    const keys = Object.keys(agg).sort((x, y) => (order.indexOf(x) + 1 || 99) - (order.indexOf(y) + 1 || 99));
+    // Önce derse (Fizik, Matematik), ders içinde konu sırasına göre
+    const subjRank = (k) => QB.SUBJECTS.indexOf(UI.subjectOfTopic(k));
+    const keys = Object.keys(agg).sort((x, y) => subjRank(x) - subjRank(y) || (order.indexOf(x) + 1 || 99) - (order.indexOf(y) + 1 || 99));
+    const multi = new Set(keys.map(UI.subjectOfTopic)).size > 1;
+    let lastSubj = "";
     if (!keys.length) { box.append(el("p", { class: "muted small" }, t("accByTopicEmpty"))); return; }
     // Düzeltilmemiş yanlışlar: aynı kalıplardan yeni sayılarla soru
     const all = QB.mistakeIds(history);
@@ -258,6 +262,11 @@
     } else tip.append(el("p", { class: "muted small" }, t("retryAllDone")));
     box.append(tip);
     for (const k of keys) {
+      // Birden çok dersin sonucu varsa her dersin konuları kendi başlığı altında
+      if (multi && UI.subjectOfTopic(k) !== lastSubj) {
+        lastSubj = UI.subjectOfTopic(k);
+        box.append(el("h3", { class: "bar-subject" }, UI.subjectName(lastSubj)));
+      }
       const { n, ok } = agg[k];
       const r = Math.round((ok / n) * 100);
       const open = QB.mistakeIds(history, [k]).length;

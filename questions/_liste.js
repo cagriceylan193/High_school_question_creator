@@ -6,6 +6,7 @@
   const LISTE = [
     "_maarif.js",
     "_mufredat.js",
+    "_mufredat-matematik.js",
     "_surum.js",
     "_ortak.js",
     "fizik.js",
@@ -363,6 +364,9 @@
     "fizik-elektrostatik-ht1.js",
     "fizik-hareket-ht1.js",
     "fizik-basinc-ht1.js",
+    "matematik-sayilar.js",
+    "matematik-rasyonel.js",
+    "matematik-problemler.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
@@ -469,7 +473,9 @@
         fn();
       });
     };
-    g.qbGrupVar = (gr) => QB.poolFor(gr).length > 0 || LISTE.some((f) => { const m = gruplar(f); return m && m !== "*" && m.split(" ").includes(gr); });
+    // Grubun seçili derste sorusu var mı (inmemiş dosyalar için haritadan; matematik dosyaları "matematik-" ile başlar)
+    const dersOf = (f) => (/^matematik-/.test(f) ? "matematik" : "fizik");
+    g.qbGrupVar = (gr) => QB.poolFor(gr).length > 0 || LISTE.some((f) => { const m = gruplar(f); return m && m !== "*" && m.split(" ").includes(gr) && dersOf(f) === QB.subject(); });
     g.qbKalipVar = () => QB.active().length > 0 || GR.some(g.qbGrupVar);
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);

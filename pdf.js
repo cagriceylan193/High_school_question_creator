@@ -260,8 +260,9 @@
         score += " · " + t("pointsTotal", { p: pts, m: max });
       }
     }
+    const subj = ((sheet.items || []).find((i) => !i.error) || { tpl: { subject: "fizik" } }).tpl.subject || "fizik";
     const band = allOpen(sheet) ? [{
-      table: { widths: ["*"], body: [[{ text: [{ text: (QB_I18N[lang].subjects.fizik || "Fizik").toUpperCase() + "\n", fontSize: 13 }, { text: t("mebHeader").toUpperCase(), fontSize: 9.5 }], bold: true, alignment: "center", color: "#ffffff", fillColor: HEAD, margin: [0, 4, 0, 4] }]] },
+      table: { widths: ["*"], body: [[{ text: [{ text: (QB_I18N[lang].subjects[subj] || QB_I18N.tr.subjects[subj] || subj).toUpperCase() + "\n", fontSize: 13 }, { text: t("mebHeader").toUpperCase(), fontSize: 9.5 }], bold: true, alignment: "center", color: "#ffffff", fillColor: HEAD, margin: [0, 4, 0, 4] }]] },
       layout: "noBorders", margin: [0, 6, 0, 0],
     }] : [];
     return [
