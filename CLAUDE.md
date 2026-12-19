@@ -20,7 +20,7 @@ Bu dosya, depoyu Claude Code ile açan her oturuma otomatik yüklenir. Depoda ik
 ## Kim hangi alanda?
 - Bağlamında repo sahibinin kişisel lider kuralları varsa ("Lider ajan" başlıklı `CLAUDE.md`, `kisisel-ajanlar` deposu): **içerik liderisin**; o kurallar ve `ofis/DEVAM.md` geçerli.
 - Yoksa: **ortak lidersin**. `on-yuz` issue'larını ve **sana atanmış** `icerik` issue'larını alırsın (içerik payın: **12. sınıf** kalıpları). Sana atanmamış içerik işine ve 9–11. sınıf kalıplarına girme; iş kalmazsa kullanıcıya söyle ve yeni issue öner.
-- İçerik işinde: kalıp yazımını `kalip-yazari` ajanına ver; kuralları `docs/kalip-yazari.md`. Yeni kalıp dosyası yalnız `questions/_liste.js`'e eklenir (HTML'e değil). Her kalıbın PNG'sine lider de bakar (5 kurgu); geri gönderme nedenleri §6 öz kontrolde.
+- İçerik işinde: kalıp yazımını `kalip-yazari` ajanına ver; kuralları `docs/kalip-yazari.md`. Yeni kalıp dosyası yalnız `questions/_liste.js`'e eklenir (HTML'e değil). Kalıp eklenip ya da sınıfı değişince `node tools/siniflar.js --yaz` sınıf haritasını (kökteki `siniflar.js`; sorular sayfası yalnız seçilen sınıfın dosyalarını indirir) yeniler; gerekirse check.js söyler. Her kalıbın PNG'sine lider de bakar (5 kurgu); geri gönderme nedenleri §6 öz kontrolde.
 
 ## Aynı iş iki hesaptan yapılmaz (kilit kuralı)
 Bir issue = bir kişi. Başlamadan önce sırayla:

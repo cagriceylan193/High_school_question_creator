@@ -429,7 +429,7 @@
     const cur = (box.querySelector("input:checked") || {}).value || wanted || "";
     box.innerHTML = "";
     for (const g of QB.GROUPS) {
-      if (!QB.poolFor(g).length) continue;
+      if (!qbGrupVar(g)) continue;
       const id = "sinif-" + g;
       const input = el("input", { type: "radio", name: box.id + "-g", id, value: g });
       input.checked = cur === g;

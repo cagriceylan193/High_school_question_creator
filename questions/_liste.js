@@ -365,6 +365,11 @@
     "fizik-basinc-ht1.js",
   ];
   g.QB_LISTE = LISTE;
+  // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
+  g.qbSinifYukle = (gs, fn) => fn();
+  g.qbSinifHazir = () => true;
+  g.qbGrupVar = (gr) => g.QB.poolFor(gr).length > 0;
+  g.qbKalipVar = () => g.QB.active().length > 0;
   // qbHazir(fn): soru dosyalarının hepsi çalışınca fn'i çağırır (yüklendilerse hemen).
   g.QB_HAZIR = true;
   g.qbHazir = (fn) => (g.QB_HAZIR ? fn() : g.addEventListener("qb-hazir", fn, { once: true }));
@@ -383,9 +388,86 @@
       s.onload = s.onerror = bitti;
       document.head.appendChild(s);
     }
+  } else if (sc && sc.hasAttribute("data-sinif") && g.QB_SINIF && g.QB && document.readyState === "loading") {
+    sinifaGore(g.QB_SINIF);
   } else if (typeof document !== "undefined" && document.readyState === "loading") {
     // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve
     // bu dosyadan sonraki betiklerden (ui.js, app.js…) ÖNCE çalışır, eskiden HTML'de yazılı satırlar gibi.
     document.write(LISTE.map((f) => '<script src="questions/' + f + '"><\/script>').join(""));
+  }
+  // Sorular sayfası (data-sinif): yalnız gereken sınıfın/sınavın dosyaları iner. Hangi dosyanın hangi
+  // gruba kalıp verdiği kökteki siniflar.js'te (QB_SINIF) yazılı; haritada olmayan dosya her zaman iner.
+  // Açılışta bağlantıdaki ?sinif=…, bu tarayıcıda son seçilen sınıf ve yarım kalan sınavın sınıfı yüklenir;
+  // sınıfsız konu/tekrar/ad+kod bağlantısında ya da grupsuz kayıtta hepsi. Sonra seçilen sınıf
+  // qbSinifYukle([g], fn) ile arka planda gelir. Sıra: kalıplar her zaman listedeki sırasına dizilir
+  // (QB.templates yerinde sıralanır), böylece havuz ve sınavlar hepsi yüklenmiş gibi birebir aynıdır
+  // (denetim: node tools/siniflar.js).
+  function sinifaGore(MAP) {
+    const QB = g.QB, GR = QB.GROUPS;
+    const sira = new Map(LISTE.map((f, i) => [f, i]));
+    const anahtar = new WeakMap();
+    let say = 0;
+    const add0 = QB.add;
+    QB.add = function (tpl) {
+      const cs = document.currentScript;
+      const f = cs && cs.src ? decodeURIComponent(cs.src.split("/questions/").pop().split("?")[0]) : "";
+      if (tpl && typeof tpl === "object") anahtar.set(tpl, (sira.has(f) ? sira.get(f) : LISTE.length) * 1e6 + say++);
+      return add0.apply(this, arguments);
+    };
+    const gruplar = (f) => (Object.prototype.hasOwnProperty.call(MAP, f) ? MAP[f] : null);
+    const gerek = (f, gs) => { const m = gruplar(f); return m === null || m === "*" || m.split(" ").some((x) => gs.has(x)); };
+    const dosya = new Map();      // dosya → Promise (çalıştı ya da hata verdi)
+    const hazirGrup = new Set();  // dosyaları çalışmış gruplar
+    let hepsi = false;
+
+    // Açılışta gerekenler
+    const p = new URLSearchParams(location.search);
+    const ilk = new Set();
+    const urlG = p.get("sinif");
+    if (GR.includes(urlG)) ilk.add(urlG);
+    if (p.get("tekrar") || (!GR.includes(urlG) && (p.get("konu") || (p.get("ad") && p.get("kod"))))) hepsi = true;
+    try {
+      const sg = localStorage.getItem("qb-grade");
+      if (GR.includes(sg)) ilk.add(sg);
+      const d = JSON.parse(localStorage.getItem("qb-exam") || "null");
+      if (d && Array.isArray(d.ids) && d.ids.length) { if (GR.includes(d.group)) ilk.add(d.group); else hepsi = true; }
+    } catch (e) { /* bozuk kayıt: app.js de yok sayar */ }
+    const ilkDosya = LISTE.filter((f) => hepsi || gerek(f, ilk));
+    // Eşzamanlı satırlar: bu dosyadan sonraki betiklerden (app.js…) önce çalışırlar
+    ilkDosya.forEach((f) => dosya.set(f, Promise.resolve()));
+    (hepsi ? GR : [...ilk]).forEach((x) => hazirGrup.add(x));
+    document.write(ilkDosya.map((f) => '<script src="questions/' + f + '"><\/script>').join(""));
+
+    const sirala = () => {
+      const k = (t) => (anahtar.has(t) ? anahtar.get(t) : Infinity);
+      QB.templates.sort((a, b) => k(a) - k(b));
+    };
+    // Dosyalar eklendikleri sırayla çalışır (async = false); her dosyanın sözü bir kez verilir
+    const indir = (f) => {
+      if (!dosya.has(f)) {
+        dosya.set(f, new Promise((res) => {
+          const s = document.createElement("script");
+          s.src = "questions/" + f;
+          s.async = false;
+          s.onload = s.onerror = () => res();
+          document.head.appendChild(s);
+        }));
+      }
+      return dosya.get(f);
+    };
+    g.qbSinifHazir = (gr) => hazirGrup.has(gr);
+    g.qbSinifYukle = (gs, fn) => {
+      const ist = gs === "hepsi" ? GR.slice() : gs.filter((x) => GR.includes(x));
+      if (ist.every((x) => hazirGrup.has(x))) return fn();
+      const set = new Set(ist);
+      const gerekli = LISTE.filter((f) => gs === "hepsi" || gerek(f, set));
+      Promise.all(gerekli.map(indir)).then(() => {
+        sirala();
+        ist.forEach((x) => hazirGrup.add(x));
+        fn();
+      });
+    };
+    g.qbGrupVar = (gr) => QB.poolFor(gr).length > 0 || LISTE.some((f) => { const m = gruplar(f); return m && m !== "*" && m.split(" ").includes(gr); });
+    g.qbKalipVar = () => QB.active().length > 0 || GR.some(g.qbGrupVar);
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);
