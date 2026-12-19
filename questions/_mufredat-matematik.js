@@ -23,4 +23,7 @@ QB.curriculum({
   "mat-tyt-koklu-sayilar": 0,
   "mat-tyt-hareket-problemleri": 0,
   "mat-tyt-oran-oranti": 0,
+  "mat-tyt-ardisik-sayilar": 0,
+  "mat-tyt-bolme-kalan": 0,
+  "mat-tyt-asal-sayilar": 0,
 });

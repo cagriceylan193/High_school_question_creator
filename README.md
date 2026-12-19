@@ -443,7 +443,7 @@ Hazır araçlar: `line, dashed, rect, circle, dot, poly, polyline, path, curve, 
 
 ### Formüllerde kullanılabilenler
 
-`+ - * / % ^`, parantez, `sqrt abs round floor ceil min max pow log ln exp gcd lcm fact comb perm pick if`, `pi`, `e`.
+`+ - * / % ^`, parantez, `sqrt abs round floor ceil min max pow log ln exp gcd lcm fact comb perm pick if`, `pi`, `e`; asal sayılar için `isprime(n)` (1/0), `primecount(a, b)`, `primesum(a, b)` ([a, b] aralığında), `nextprime(n)`.
 `sin cos tan asin acos atan` **derece** ile çalışır.
 Koşullarda `< <= > >= == !=` ile `and`, `or`, `not` kullanılabilir.
 
