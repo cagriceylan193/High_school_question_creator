@@ -138,4 +138,12 @@ QB.curriculum({
   "mat-tyt-sayma-problem": 0,
   "mat-tyt-kosullu-olasilik": 0,
   "mat-tyt-faktoriyel-2": 0,
+  "mat-ayt-limit": 0,
+  "mat-ayt-turev-polinom": 0,
+  "mat-ayt-teget": 0,
+  "mat-ayt-ekstremum": 0,
+  "mat-ayt-integral-belirsiz": 0,
+  "mat-ayt-integral-belirli": 0,
+  "mat-ayt-turev-uygulama": 0,
+  "mat-ayt-sureklilik": 0,
 });
