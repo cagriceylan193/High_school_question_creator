@@ -139,8 +139,8 @@ Yeni şablon eklerken `_mufredat.js`'e Maarif sınıfını da yazın; `node tool
 
 Sorular, öğretmen ve Hesabım sayfalarında ders seçilir (`config.js` → `activeSubjects`; tek ders açıksa seçim görünmez). Seçim bu tarayıcıda hatırlanır; bağlantıda `ders=matematik` ile taşınır. **Ders yazılmayan bağlantı fizik sayılır**: eski öğretmen bağlantıları ve cevap anahtarları birebir aynı sınavı üretir. Hesabım'da konular ders başlıkları altında listelenir.
 
-- Matematik kalıpları `questions/matematik-*.js` dosyalarındadır: `subject: "matematik"`, konu anahtarı `mat-` ile başlar (`mat-sayilar`, `mat-rasyonel`, `mat-problemler`, `mat-cebir`, `mat-mutlak`, `mat-fonksiyon`, `mat-polinom`, `mat-kumeler`, `mat-olasilik`, `mat-veri`). Yeni konu anahtarının adı `i18n.js` içindeki `topics` listesine üç dilde eklenir. Maarif sınıfları `questions/_mufredat-matematik.js`'tedir.
-- İlk matematik kalıpları TYT temel matematik içindir (Maarif sınıfı 0, yalnız **TYT** seçiminde çıkar). Maarif 9. sınıf matematik eşlemesi ve açık uçlu (yazılı) matematik soruları sonraki adımdır: açık uçlu sorular TYT/AYT'de çıkmaz.
+- Matematik kalıpları `questions/matematik-*.js` dosyalarındadır: `subject: "matematik"`, konu anahtarı `mat-` ile başlar (`mat-sayilar`, `mat-rasyonel`, `mat-problemler`, `mat-cebir`, `mat-mutlak`, `mat-fonksiyon`, `mat-polinom`, `mat-kumeler`, `mat-olasilik`, `mat-veri`, `mat-geometri`, `mat-mantik`, `mat-analitik`). Yeni konu anahtarının adı `i18n.js` içindeki `topics` listesine üç dilde eklenir. Maarif sınıfları `questions/_mufredat-matematik.js`'tedir.
+- Matematik kalıpları TYT temel matematik içindir. Bütün kurguları Maarif 9. ya da 10. sınıf programına uyan kalıplar `_mufredat-matematik.js`'te 9 ya da 10 olarak işaretlidir; bunlar hem o sınıfın hem **TYT** seçiminde çıkar. Öbürleri (0) yalnız TYT'de çıkar. Geometri soruları şekilsizdir (`mat-geometri`). Açık uçlu (yazılı) matematik soruları sonraki adımdır.
 - Formüller Unicode ile yazılır (x², √, ·, −); kesir için `3/4`, üs için `2<sup>3</sup>`.
 
 ## Özel ders buluşturma
