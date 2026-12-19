@@ -713,6 +713,14 @@ code { font-family: var(--code); font-size: 0.92em; }
 #filters { gap: 14px; }
 .grade-chip:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .grade-chip:has(input:checked) input { accent-color: var(--accent-ink); }
+/* Sınıf düğmeleri: seçim dolu renkle görünür; tarayıcının yuvarlak işareti gizli ama düğmenin tamamını kaplar
+   (tıklama, klavye ve ekran okuyucu aynı kalır). :has() desteklemeyen tarayıcıda işaret görünür kalır. */
+@supports selector(:has(*)) {
+  .grade-chip { position: relative; }
+  .grade-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .grade-chip:has(input:focus-visible) { outline: 3px solid var(--hi); outline-offset: 2px; }
+}
+#examTitle { overflow-wrap: anywhere; }
 
 /* Gönüllü ders sayfası */
 .tutor-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; margin-bottom: 6px; }
@@ -1366,6 +1374,14 @@ button, a.button, label.button.file { min-height: 44px; }
   --mono: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 :root[data-font="plain"] .fig { font-family: "Kalam", "Segoe UI", system-ui, sans-serif; }
+/* Varsayılan ("Sorular düz"): uzun soru metni, şıklar ve çözümler düz yazı tipinde okunur; başlıklar, düğmeler
+   ve şekiller el yazısında kalır. "El yazısı" seçilince (data-font="hand") her şey eskisi gibi el yazısı. */
+:root:not([data-font]) :is(.q-text, .q-stmts, .choices, .part-text, .sol-steps, .sol-answer, .rubric) {
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font);
+}
+:root:not([data-font]) :is(.q-text, .q-stmts, .choices, .part-text, .sol-steps, .sol-answer, .rubric) .fig { font-family: "Kalam", "Segoe UI", system-ui, sans-serif; }
 :root[data-size="lg"] { --fs-xs: 15px; --fs-sm: 17px; --fs-base: 20px; --fs-md: 22px; }
 :root[data-size="lg"] :is(.q-text, .choice, .part-text, .sol-steps, .sol-answer, .rubric, .notice, .lead) { font-size: 21px; }
 :root[data-size="lg"] main :is(input, select, textarea, button) { font-size: 18px; }

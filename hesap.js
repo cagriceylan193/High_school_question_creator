@@ -7,6 +7,7 @@
 
   let pendingId = null;          // PIN bekleyen yerel hesap
   const open = new Set();        // açık incelemeler
+  let bankWait = false;          // soru dosyaları inince bir kez yeniden çiz
   let cloudMode = "login";       // login | register | reset
 
   if (!QBA.available()) $("noStorage").hidden = false;
@@ -178,8 +179,19 @@
     [[t("accStatExams"), String(h.length)], [t("accStatQuestions"), String(asked)], [t("accStatRate"), rate === null ? "–" : pctFmt(rate)]]
       .forEach(([k, v]) => $("stats").append(el("div", { class: "stat" }, el("span", { class: "stat-label" }, k), el("b", {}, v))));
 
-    renderTopicBars(h);
-    renderHistory(h);
+    // Konu çubukları ve geçmiş kalıplara bakar. Sayfa soru dosyalarını beklemeden açılır (data-sinif="-":
+    // açılışta yalnız yardımcı dosyalar); geçmişi olan hesapta hepsi arka planda iner, inince yeniden çiz.
+    if (!h.length || QB.GROUPS.every((g) => qbSinifHazir(g))) {
+      renderTopicBars(h);
+      renderHistory(h);
+    } else {
+      $("topicBars").innerHTML = "";
+      $("topicBars").append(el("p", { class: "muted small" }, t("bankLoading")));
+      $("history").innerHTML = "";
+      $("histEmpty").hidden = true;
+      $("histCount").textContent = t("accHistCount", { n: h.length });
+      if (!bankWait) { bankWait = true; qbSinifYukle("hepsi", render); }
+    }
 
     const delAcc = confirmButton(t("accDeleteAccount"), () => {
       if (u.cloud) { $("deleteCloudForm").hidden = false; $("dcPass").focus(); return; }
@@ -208,6 +220,16 @@
 
   function rateClass(r) {
     return r >= 70 ? "good" : r >= 40 ? "mid" : "low";
+  }
+
+  // Konu bağlantısına sınıf: sorular sayfasının sınıfsız konuda seçeceğiyle aynı (son seçilen sınıfta
+  // konu varsa o, yoksa konunun en çok kalıbı olan sınıf). Sınıflı bağlantı yalnız o sınıfı indirir.
+  function gradeParam(k) {
+    const has = (g) => QB.poolFor(g).filter((x) => QB.topicOf(x) === k).length;
+    const saved = UI.storageGet("qb-grade");
+    if (QB.GROUPS.includes(saved) && has(saved)) return "&sinif=" + saved;
+    const most = QB.GROUPS.reduce((a, g) => (has(g) > has(a) ? g : a), QB.GROUPS[0]);
+    return has(most) ? "&sinif=" + most : "";
   }
 
   function renderTopicBars(history) {
@@ -241,7 +263,7 @@
       const open = QB.mistakeIds(history, [k]).length;
       const act = open
         ? el("a", { class: "bar-act", href: "sorular.html?tekrar=1&konu=" + encodeURIComponent(k) }, t("retryTopic", { n: open }))
-        : r < 70 ? el("a", { class: "bar-act", href: "sorular.html?konu=" + encodeURIComponent(k) }, t("practiceTopic")) : el("span", { class: "bar-act" });
+        : r < 70 ? el("a", { class: "bar-act", href: "sorular.html?konu=" + encodeURIComponent(k) + gradeParam(k) }, t("practiceTopic")) : el("span", { class: "bar-act" });
       box.append(el("div", { class: "bar-row" + (r < 50 ? " weak" : "") },
         el("span", { class: "bar-name" }, UI.topicName(k)),
         el("span", { class: "bar-track" }, el("span", { class: "bar-fill " + rateClass(r), style: `width:${Math.max(r, 2)}%` })),

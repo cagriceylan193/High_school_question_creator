@@ -74,15 +74,17 @@
 
   // --- Okunabilirlik (G2): yazı tipi (el yazısı / düz) ve boyut (normal / büyük) ---------------------
   // Tema gibi <html data-font="plain" data-size="lg"> ile; sayfa başındaki satır içi betik de uygular.
-  // Varsayılan el yazısı ve normal boy. Şekiller (SVG) ve PDF etkilenmez.
-  const TEXT_OPTS = { font: ["hand", "plain"], size: ["md", "lg"] };
+  // Varsayılan "sorular düz" (data-font yok: soru metni, şıklar ve çözümler düz, başlıklar ve arayüz el yazısı),
+  // "hand" her şey el yazısı, "plain" her şey düz; normal boy. Şekiller (SVG) ve PDF etkilenmez.
+  const TEXT_OPTS = { font: ["mixed", "hand", "plain"], size: ["md", "lg"] };
   function getTextOpt(k) {
     const v = storageGet("qb-" + k);
     return TEXT_OPTS[k].includes(v) ? v : TEXT_OPTS[k][0];
   }
   function applyTextOpts() {
     const root = document.documentElement;
-    if (getTextOpt("font") === "plain") root.dataset.font = "plain"; else delete root.dataset.font;
+    const f = getTextOpt("font");
+    if (f === "mixed") delete root.dataset.font; else root.dataset.font = f;
     if (getTextOpt("size") === "lg") root.dataset.size = "lg"; else delete root.dataset.size;
   }
   applyTextOpts();
@@ -131,7 +133,7 @@
     };
     panel.append(
       group("theme", "themeLabel", THEMES.map((m) => [m, t(THEME_KEY[m])]), getTheme(), setTheme),
-      group("font", "textFont", [["hand", t("textHand")], ["plain", t("textPlain")]], getTextOpt("font"), (v) => { storageSet("qb-font", v); applyTextOpts(); }),
+      group("font", "textFont", [["mixed", t("textMixed")], ["hand", t("textHand")], ["plain", t("textPlain")]], getTextOpt("font"), (v) => { storageSet("qb-font", v); applyTextOpts(); }),
       group("size", "textSize", [["md", t("textNormal")], ["lg", t("textLarge")]], getTextOpt("size"), (v) => { storageSet("qb-size", v); applyTextOpts(); }),
       group("lang", "langLabel", QB.LANGS.map((l) => [l, I18N[l] ? I18N[l].langName : l]), lang, (v) => { reopenView = true; setLang(v); }, true));
     const wrap = popover(btn, panel, () => { const c = panel.querySelector("input:checked"); if (c) c.focus(); });
