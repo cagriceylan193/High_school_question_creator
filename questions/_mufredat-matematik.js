@@ -59,4 +59,7 @@ QB.curriculum({
   "mat-tyt-olasilik-2": 0,
   "mat-tyt-polinom-katsayi": 0,
   "mat-tyt-yuzde-problemi": 0,
+  "mat-tyt-mutlak-temel": 0,
+  "mat-tyt-fonksiyon-ileri": 0,
+  "mat-tyt-denklem-sistemi": 0,
 });
