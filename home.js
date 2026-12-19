@@ -4,8 +4,9 @@
   const { t, el } = UI;
   const $ = (id) => document.getElementById(id);
 
-  // Örnekte gösterilecek şablonlar sırayla döner ("Başka örnek" butonu).
-  const pool = QB.active().filter((x) => !x.figure && ["mc", "open"].includes(QB.kindOf(x)));
+  // Örnekte gösterilecek şablonlar sırayla döner ("Başka örnek" butonu). Soru dosyaları sayfayı
+  // bekletmeden yüklenir (index.html: data-sonra); liste dosyalar gelince dolar (qbHazir).
+  let pool = [];
   let turn = 0;
   const STUDENTS = [0, 3, 6]; // QB.NAMES listesindeki sıra numaraları
 
@@ -61,8 +62,11 @@
   }
 
   $("demoReroll").addEventListener("click", () => { turn++; renderDemo(); });
-  UI.onLang(() => { accentTitle(); renderDemo(); renderTopics(); });
+  UI.onLang(() => { accentTitle(); if (QB_HAZIR) { renderDemo(); renderTopics(); } });
   accentTitle();
-  renderDemo();
-  renderTopics();
+  qbHazir(() => {
+    pool = QB.active().filter((x) => !x.figure && ["mc", "open"].includes(QB.kindOf(x)));
+    renderDemo();
+    renderTopics();
+  });
 })();

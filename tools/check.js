@@ -6,6 +6,7 @@
 //   Seçimle çalışınca kalıp başına denetimler (4, 6b) yalnız seçilen kalıplara yapılır; ucuz küresel
 //   denetimler (1, 3, 4a, 4b, 4c, 6, 7b) yine çalışır; puanlama (5), sayım (6c), laboratuvar (7)
 //   atlanır. Tam tarama (argümansız) dal sonunda bir kez çalıştırılmalıdır.
+//   --dogruluksuz: 6b (doğruluk) atlanır; CI bunu ayrı işte koşar. CHECK_IS=1: 4. bölüm tek çekirdekte.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -53,78 +54,16 @@ for (const l of QB.LANGS) {
   if (!QB.NAMES[l]) errors.push(`engine.js: '${l}' için isim listesi yok`);
 }
 
-// 4) Her şablondan çok sayıda soru üret.
-for (const tpl of PICK) {
-  if (tpl.subject && !I18N.tr.subjects[tpl.subject]) warnings.push(`${tpl.id}: '${tpl.subject}' dersi i18n.js'de tanımlı değil`);
-  for (const sk of tpl.skills || []) if (!(I18N.tr.skills || {})[sk]) errors.push(`${tpl.id}: '${sk}' becerisi i18n.js'de tanımlı değil`);
-  if (tpl.topic) for (const l of QB.LANGS) {
-    if (!(I18N[l] && I18N[l].topics && I18N[l].topics[tpl.topic])) errors.push(`${tpl.id}: '${tpl.topic}' konusu i18n.js'de '${l}' dilinde tanımlı değil`);
-  }
-  let shortChoices = 0;
-  const answers = new Set();
-  for (let i = 0; i < SAMPLES; i++) {
-    let inst;
-    try {
-      inst = QB.generate(tpl, "kontrol-" + i);
-    } catch (e) {
-      errors.push(`${tpl.id}: ${e.message}`);
-      break;
-    }
-    answers.add(inst.answer);
-    for (const l of QB.LANGS) {
-      try {
-        const txt = QB.render(inst, l);
-        if (/[{}]/.test(txt)) errors.push(`${tpl.id} (${l}): metinde çözülmemiş süslü parantez var: ${txt}`);
-        if (/NaN|Infinity|∞|undefined/.test(txt)) errors.push(`${tpl.id} (${l}): metinde geçersiz değer: ${txt.slice(0, 200)}`);
-        if (inst.tpl.figure && !txt.includes("<svg")) errors.push(`${tpl.id} (${l}): şekil çizilemedi`);
-        if (inst.type === "yazili") {
-          const bits = [];
-          inst.tpl.parts.forEach((pt, i) => {
-            bits.push(QB.partText(inst, i, l), QB.partAnswer(inst, i, l));
-            if (pt.kind === "select") bits.push(...QB.partOptions(inst, i, l));
-            if (pt.kind === "text") { bits.push(QB.partModel(inst, i, l)); QB.partRubric(inst, i, l).forEach((r) => bits.push(r.text)); }
-          });
-          for (const b of bits) {
-            if (/[{}]/.test(b)) errors.push(`${tpl.id} (${l}): bölümde çözülmemiş süslü parantez: ${b.slice(0, 120)}`);
-            if (/NaN|Infinity|undefined/.test(b)) errors.push(`${tpl.id} (${l}): bölümde geçersiz değer: ${b.slice(0, 120)}`);
-          }
-          // Doğru cevaplar + tüm ölçütler işaretli → tam puan
-          const resp = { p: inst.parts.map((p, i) => (p.kind === "number" ? QB.formatNum(p.answer, p.d, l) : p.kind === "select" ? p.answer : "x")), s: {} };
-          inst.tpl.parts.forEach((pt, i) => { if (pt.kind === "text") resp.s[String(i)] = pt.rubric.map(() => true); });
-          if (QB.pointsOf(inst, resp) !== QB.maxPoints(inst)) errors.push(`${tpl.id} (${l}): doğru cevaplarla tam puan alınamıyor (${QB.pointsOf(inst, resp)}/${QB.maxPoints(inst)})`);
-        }
-        // Adım adım çözüm: her sayısal/seçmeli madde ve her test/kısa cevap sorusu için
-        const sols = inst.type === "yazili"
-          ? inst.tpl.parts.map((pt, i) => (pt.kind === "text" ? "-" : QB.partSolution(inst, i, l)))
-          : QB.solutionSteps(inst, l);
-        if (!sols.length || sols.some((x) => !x)) errors.push(`${tpl.id} (${l}): adım adım çözüm eksik (questions/cozumler.js)`);
-        for (const b of sols) {
-          if (/[{}]/.test(b)) errors.push(`${tpl.id} (${l}): çözümde çözülmemiş süslü parantez: ${b.slice(0, 160)}`);
-          if (/NaN|Infinity|undefined|\?(?= |$)/.test(b.replace(/\?\s*$/, ""))) errors.push(`${tpl.id} (${l}): çözümde geçersiz değer: ${b.slice(0, 160)}`);
-        }
-        if (inst.choices) inst.choices.forEach((c, ci) => {
-          const ct = QB.choiceText(inst, ci, l);
-          if (!ct || /NaN|undefined/.test(ct)) errors.push(`${tpl.id} (${l}): ${ci + 1}. şık geçersiz: ${ct}`);
-        });
-      } catch (e) {
-        errors.push(`${tpl.id} (${l}): ${e.message}`);
-      }
-    }
-    if (inst.choices) {
-      const want = tpl.choices ?? ctx.QB_CONFIG.choiceCount ?? 5;
-      if (inst.choices.length < want) shortChoices++;
-      if (inst.choices.filter((c) => c.correct).length !== 1) errors.push(`${tpl.id}: doğru şık sayısı 1 değil`);
-    }
-    if (errors.length > 200) break;
-  }
-  // Kurgulu kalıp: 300 örnekte her kurgu en az bir kez üretilmeli
-  if (Array.isArray(tpl.scenarios) && SAMPLES >= 100) { // --ornek < 100: kurgu kapsamı denetlenmez
-    const hit = new Set();
-    for (let i = 0; i < SAMPLES; i++) { try { hit.add(QB.generate(tpl, "kontrol-" + i).tpl.kurgu); } catch { break; } }
-    if (hit.size !== tpl.scenarios.length) errors.push(`${tpl.id}: ${SAMPLES} örnekte ${tpl.scenarios.length} kurgudan yalnız ${hit.size} tanesi üretildi`);
-  }
-  if (shortChoices) warnings.push(`${tpl.id}: ${SAMPLES} sorunun ${shortChoices} tanesinde şık sayısı eksik kaldı`);
-  if (answers.size < 5 && ["mc", "open"].includes(QB.kindOf(tpl))) warnings.push(`${tpl.id}: yalnızca ${answers.size} farklı cevap üretiliyor; öğrenciler arasında çeşitlilik az`);
+// 4) Her şablondan çok sayıda soru üret (ayrıntı: tools/_bolum4.js). Tam taramada kalıplar birkaç
+//    çekirdeğe bölünür; sonuç sırayla çalıştırmakla aynıdır (CHECK_IS=1 ile sırayla çalışır).
+{
+  const B4 = require("./_bolum4.js");
+  const IS = B4.isSayisi();
+  const r = IS > 1 && PICK.length >= 40
+    ? B4.paralel(PICK.map((t) => t.id), SAMPLES, errors.length, IS)
+    : B4.denetle(QB, ctx, I18N, PICK, SAMPLES, errors.length);
+  errors.push(...r.errors);
+  warnings.push(...r.warnings);
 }
 
 // 4a) Çözüm dosyasındaki her kimlik bir şablona ait olmalı ve her dilde aynı sayıda adım içermeli.
@@ -196,7 +135,8 @@ if (QB.templates.length) {
 // 6b) Soru doğruluğu: bağımsız yeniden hesaplama, şıklar, yuvarlama, fiziksel olanaksızlıklar,
 //     Türkçe ekler (ayrıntı: tools/dogruluk.js)
 let accSummary = "";
-{
+// --dogruluksuz: CI'da bu bölüm ayrı "dogruluk" işinde (node tools/dogruluk.js, aynı ayarlarla) koşar.
+if (!OPT.rest.includes("--dogruluksuz")) {
   const acc = require("./dogruluk.js").run(QB, { samples: OPT.ornek || 200, only: FULL ? null : SEL });
   errors.push(...acc.errors);
   warnings.push(...acc.warnings);

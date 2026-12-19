@@ -10,8 +10,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node tools/check.js
-      - run: node tools/uyum.js
+      # Doğruluk (6b) aşağıdaki ayrı "dogruluk" işinde, uyum (6d) check.js içinde koşar; burada tekrarlanmaz.
+      # check.js 4. bölümü çekirdeklere böler (tools/_bolum4.js).
+      - run: node tools/check.js --dogruluksuz
   dogruluk:
     runs-on: ubuntu-latest
     steps:

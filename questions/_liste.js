@@ -365,9 +365,27 @@
     "fizik-basinc-ht1.js",
   ];
   g.QB_LISTE = LISTE;
-  // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve
-  // bu dosyadan sonraki betiklerden (ui.js, app.js…) ÖNCE çalışır, eskiden HTML'de yazılı satırlar gibi.
-  if (typeof document !== "undefined" && document.readyState === "loading") {
+  // qbHazir(fn): soru dosyalarının hepsi çalışınca fn'i çağırır (yüklendilerse hemen).
+  g.QB_HAZIR = true;
+  g.qbHazir = (fn) => (g.QB_HAZIR ? fn() : g.addEventListener("qb-hazir", fn, { once: true }));
+  const sc = typeof document !== "undefined" ? document.currentScript : null;
+  if (sc && sc.hasAttribute("data-sonra") && document.readyState === "loading") {
+    // Sayfayı bekletmeden (ana sayfa): dosyalar yine bu sırayla çalışır (async = false) ama sayfa
+    // ayrıştırılıp etkileşime açılırken arka planda iner. Bitince "qb-hazir" olayı; kullanan betik
+    // qbHazir() ile bekler. Sayfanın load olayı yine dosyalar bitince gelir.
+    g.QB_HAZIR = false;
+    let kalan = LISTE.length;
+    const bitti = () => { if (--kalan === 0) { g.QB_HAZIR = true; g.dispatchEvent(new Event("qb-hazir")); } };
+    for (const f of LISTE) {
+      const s = document.createElement("script");
+      s.src = "questions/" + f;
+      s.async = false;
+      s.onload = s.onerror = bitti;
+      document.head.appendChild(s);
+    }
+  } else if (typeof document !== "undefined" && document.readyState === "loading") {
+    // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve
+    // bu dosyadan sonraki betiklerden (ui.js, app.js…) ÖNCE çalışır, eskiden HTML'de yazılı satırlar gibi.
     document.write(LISTE.map((f) => '<script src="questions/' + f + '"><\/script>').join(""));
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);
