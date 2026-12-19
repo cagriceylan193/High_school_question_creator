@@ -389,5 +389,6 @@
     "matematik-parabol.js": "ayt",
     "matematik-geometri2.js": "tyt",
     "matematik-kati.js": "tyt",
+    "matematik-sayma.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

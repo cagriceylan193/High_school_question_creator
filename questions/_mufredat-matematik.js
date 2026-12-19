@@ -130,4 +130,12 @@ QB.curriculum({
   "mat-tyt-hacim-problem": 0,
   "mat-tyt-kati-olcek": 0,
   "mat-tyt-hacim-birim": 0,
+  "mat-tyt-permutasyon": 0,
+  "mat-tyt-tekrarli-permutasyon": 0,
+  "mat-tyt-kombinasyon": 0,
+  "mat-ayt-binom": 0,
+  "mat-tyt-olasilik-3": 0,
+  "mat-tyt-sayma-problem": 0,
+  "mat-tyt-kosullu-olasilik": 0,
+  "mat-tyt-faktoriyel-2": 0,
 });
