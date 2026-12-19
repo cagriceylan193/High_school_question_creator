@@ -26,4 +26,7 @@ QB.curriculum({
   "mat-tyt-ardisik-sayilar": 0,
   "mat-tyt-bolme-kalan": 0,
   "mat-tyt-asal-sayilar": 0,
+  "mat-tyt-kar-zarar": 0,
+  "mat-tyt-isci-havuz": 0,
+  "mat-tyt-saat-takvim": 0,
 });
