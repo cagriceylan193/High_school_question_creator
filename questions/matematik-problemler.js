@@ -493,4 +493,77 @@
         } },
     ],
   });
+  // ---------- 7) Zor: hareket problemleri (tren–köprü, ortalama hız, akıntı, dairesel pist, gidiş–dönüş) ----------
+  add({
+    id: "mat-tyt-hareket-problemleri", level: 3,
+    vars: { L: { values: [120, 150, 180, 200, 240] }, K: { values: [300, 360, 400, 480, 600, 720] }, v: { values: [15, 20, 24, 25, 30] },
+      x: "(L + K) / v", d1: "K / v", d2: "L / v", d3: "(K - L) / v", d4: "(L + K) / (2 * v)" },
+    where: ["x == round(x)", "K > L", ...POS, ...distinct(ANS)],
+    answer: "x", unit: { tr: "saniye", en: "seconds", de: "Sekunden" }, distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "{L} m uzunluğundaki bir tren saniyede {v} m sabit hızla {K} m uzunluğundaki bir köprüden geçiyor. Trenin köprüye girmeye başlamasından köprüden tamamen çıkmasına kadar kaç saniye geçer?",
+      "A {L} m long train crosses a {K} m long bridge at a constant speed of {v} m/s. How many seconds pass from the moment the train starts to enter the bridge until it has completely left it?",
+      "Ein {L} m langer Zug fährt mit konstant {v} m/s über eine {K} m lange Brücke. Wie viele Sekunden vergehen vom Beginn der Auffahrt bis der Zug die Brücke ganz verlassen hat?"),
+    steps: {
+      tr: ["Tren tamamen çıkana kadar ön ucu köprü boyu + tren boyu kadar yol alır: {K} + {L} = {=K+L} m.", "Süre = yol / hız = {=K+L} / {v}.", "Süre: {x} saniye. (Sık hata: yalnız köprünün uzunluğunu almak.)"],
+      en: ["Until the train has left completely, its front travels the bridge length plus the train length: {K} + {L} = {=K+L} m.", "Time = distance / speed = {=K+L} / {v}.", "Time: {x} seconds. (Common mistake: using only the length of the bridge.)"],
+      de: ["Bis der Zug ganz herausgefahren ist, legt seine Spitze Brückenlänge plus Zuglänge zurück: {K} + {L} = {=K+L} m.", "Zeit = Weg / Geschwindigkeit = {=K+L} / {v}.", "Zeit: {x} Sekunden. (Häufiger Fehler: nur die Brückenlänge nehmen.)"],
+    },
+    // Kurgular: tren–köprü, gidiş–dönüş ortalama hız, akıntıda tekne, dairesel pistte zıt yön, iki aşamalı yolculuk
+    scenarios: [
+      {},
+      { vars: { v1: { values: [40, 60, 30, 20] }, v2: { values: [60, 120, 90, 80, 30, 40] },
+          x: "2 * v1 * v2 / (v1 + v2)", d1: "(v1 + v2) / 2", d2: "v1 + v2", d3: "abs(v2 - v1)", d4: "v1 * v2 / (v1 + v2)" },
+        where: ["v1 != v2", "x == round(x)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "km/sa", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir aile şehir merkezinden yayladaki evlerine saatte {v1} km sabit hızla gidip aynı yoldan saatte {v2} km sabit hızla geri dönüyor. Bu gidiş–dönüş yolculuğunun ortalama hızı saatte kaç km'dir?",
+          "A family drives from the city centre to their house in the highlands at a constant {v1} km/h and comes back along the same road at a constant {v2} km/h. What is the average speed for the round trip in km/h?",
+          "Eine Familie fährt vom Stadtzentrum mit konstant {v1} km/h zu ihrem Haus im Hochland und auf derselben Straße mit konstant {v2} km/h zurück. Wie groß ist die Durchschnittsgeschwindigkeit der Hin- und Rückfahrt in km/h?"),
+        steps: {
+          tr: ["Yol d km olsun: gidiş d/{v1}, dönüş d/{v2} saat sürer.", "Ortalama hız = toplam yol / toplam süre = 2d / (d/{v1} + d/{v2}) = 2 · {v1} · {v2} / ({v1} + {v2}).", "Ortalama hız: {x} km/sa. (Sık hata: iki hızın ortalamasını almak; dönüşte geçen süre farklıdır.)"],
+          en: ["Let the distance be d km: the way there takes d/{v1} h, the way back d/{v2} h.", "Average speed = total distance / total time = 2d / (d/{v1} + d/{v2}) = 2 · {v1} · {v2} / ({v1} + {v2}).", "Average speed: {x} km/h. (Common mistake: averaging the two speeds; the times are different.)"],
+          de: ["Die Strecke sei d km: hin d/{v1} h, zurück d/{v2} h.", "Durchschnitt = Gesamtweg / Gesamtzeit = 2d / (d/{v1} + d/{v2}) = 2 · {v1} · {v2} / ({v1} + {v2}).", "Durchschnittsgeschwindigkeit: {x} km/h. (Häufiger Fehler: die beiden Geschwindigkeiten mitteln; die Zeiten sind verschieden.)"],
+        } },
+      { vars: { u: { values: [12, 15, 18, 20, 24] }, a: { values: [2, 3, 4, 5, 6] }, D: { values: [36, 48, 60, 72, 90, 120] },
+          x: "D / (u + a) + D / (u - a)", d1: "2 * D / u", d2: "D / (u + a)", d3: "2 * D / (u + a)", d4: "D / (u - a)" },
+        where: ["a < u", "D % (u + a) == 0", "D % (u - a) == 0", ...POS, ...distinct(ANS)],
+        answer: "x", unit: { tr: "saat", en: "hours", de: "Stunden" }, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Durgun suda saatte {u} km hız yapabilen bir tekne, akıntı hızı saatte {a} km olan bir nehirde iki iskele arasındaki {D} km'lik yolu önce akıntı yönünde gidip sonra akıntıya karşı geri dönüyor. Gidiş–dönüş toplam kaç saat sürer?",
+          "A boat that travels at {u} km/h in still water goes the {D} km between two piers on a river with a current of {a} km/h, first downstream and then back upstream. How many hours does the round trip take in total?",
+          "Ein Boot, das im stehenden Wasser {u} km/h fährt, legt auf einem Fluss mit {a} km/h Strömung die {D} km zwischen zwei Anlegern zuerst stromabwärts und dann stromaufwärts zurück. Wie viele Stunden dauert Hin- und Rückfahrt insgesamt?"),
+        steps: {
+          tr: ["Akıntı yönünde hız {u} + {a} = {=u+a} km/sa, akıntıya karşı {u} − {a} = {=u-a} km/sa.", "Gidiş {D} / {=u+a} = {=D/(u+a)} saat, dönüş {D} / {=u-a} = {=D/(u-a)} saat.", "Toplam: {x} saat. (Sık hata: akıntıyı hiç hesaba katmamak.)"],
+          en: ["Downstream speed {u} + {a} = {=u+a} km/h, upstream {u} − {a} = {=u-a} km/h.", "There {D} / {=u+a} = {=D/(u+a)} h, back {D} / {=u-a} = {=D/(u-a)} h.", "Total: {x} hours. (Common mistake: ignoring the current.)"],
+          de: ["Stromabwärts {u} + {a} = {=u+a} km/h, stromaufwärts {u} − {a} = {=u-a} km/h.", "Hin {D} / {=u+a} = {=D/(u+a)} h, zurück {D} / {=u-a} = {=D/(u-a)} h.", "Insgesamt: {x} Stunden. (Häufiger Fehler: die Strömung nicht berücksichtigen.)"],
+        } },
+      { vars: { C: { values: [300, 400, 600, 800, 1200] }, v1: { values: [3, 4, 5, 6] }, v2: { values: [2, 4, 5, 6, 7, 10] },
+          x: "C / (v1 + v2)", d1: "C / abs(v1 - v2)", d2: "C / v1", d3: "2 * C / (v1 + v2)", d4: "C / (2 * (v1 + v2))" },
+        where: ["v1 != v2", "x == round(x)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: { tr: "saniye", en: "seconds", de: "Sekunden" }, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Çevresi {C} m olan dairesel bir pistte aynı noktadan aynı anda, zıt yönlerde koşmaya başlayan iki koşucunun hızları saniyede {v1} m ve {v2} m'dir. Koşucular kaç saniye sonra ilk kez karşılaşır?",
+          "On a circular track with a circumference of {C} m, two runners start from the same point at the same time in opposite directions, at {v1} m/s and {v2} m/s. After how many seconds do they meet for the first time?",
+          "Auf einer Rundbahn mit {C} m Umfang starten zwei Läufer gleichzeitig am selben Punkt in entgegengesetzte Richtungen, mit {v1} m/s und {v2} m/s. Nach wie vielen Sekunden treffen sie sich zum ersten Mal?"),
+        steps: {
+          tr: ["Zıt yönlerde koştuklarında aralarındaki yol her saniye {v1} + {v2} = {=v1+v2} m kapanır.", "İlk karşılaşmada ikisinin aldığı yolların toplamı pistin çevresidir: {C} m.", "Süre: {C} / {=v1+v2} = {x} saniye. (Sık hata: hızların farkını almak; o, aynı yönde koşarken kullanılır.)"],
+          en: ["Running in opposite directions, the gap between them closes by {v1} + {v2} = {=v1+v2} m every second.", "At the first meeting their distances add up to the circumference: {C} m.", "Time: {C} / {=v1+v2} = {x} seconds. (Common mistake: using the difference of the speeds; that is for the same direction.)"],
+          de: ["In entgegengesetzter Richtung schließt sich der Abstand jede Sekunde um {v1} + {v2} = {=v1+v2} m.", "Beim ersten Treffen ergeben ihre Wege zusammen den Umfang: {C} m.", "Zeit: {C} / {=v1+v2} = {x} Sekunden. (Häufiger Fehler: die Differenz der Geschwindigkeiten nehmen; die gilt bei gleicher Richtung.)"],
+        } },
+      { vars: { t1: { values: [1, 2, 3] }, v1: { values: [60, 70, 80, 90] }, t2: { values: [2, 3, 4] }, v2: { values: [50, 60, 100, 110] },
+          x: "(t1 * v1 + t2 * v2) / (t1 + t2)", d1: "(v1 + v2) / 2", d2: "t1 * v1 + t2 * v2", d3: "(t1 * v2 + t2 * v1) / (t1 + t2)", d4: "(v1 + v2) / (t1 + t2)" },
+        where: ["v1 != v2", "t1 != t2", "x == round(x)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "km/sa", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir otobüs yolculuğun ilk {t1} saatinde saatte {v1} km, sonraki {t2} saatinde saatte {v2} km sabit hızla gidiyor. Otobüsün tüm yolculuktaki ortalama hızı saatte kaç km'dir?",
+          "A coach travels at a constant {v1} km/h for the first {t1} hour(s) of a journey and at a constant {v2} km/h for the next {t2} hours. What is its average speed for the whole journey in km/h?",
+          "Ein Reisebus fährt in den ersten {t1} Stunde(n) konstant {v1} km/h und in den nächsten {t2} Stunden konstant {v2} km/h. Wie groß ist seine Durchschnittsgeschwindigkeit für die ganze Fahrt in km/h?"),
+        steps: {
+          tr: ["Alınan yollar: {t1} · {v1} = {=t1*v1} km ve {t2} · {v2} = {=t2*v2} km; toplam {=t1*v1+t2*v2} km.", "Toplam süre {=t1+t2} saat.", "Ortalama hız: {=t1*v1+t2*v2} / {=t1+t2} = {x} km/sa. (Sık hata: süreler farklıyken hızların ortalamasını almak.)"],
+          en: ["Distances: {t1} · {v1} = {=t1*v1} km and {t2} · {v2} = {=t2*v2} km; in total {=t1*v1+t2*v2} km.", "Total time {=t1+t2} hours.", "Average speed: {=t1*v1+t2*v2} / {=t1+t2} = {x} km/h. (Common mistake: averaging the speeds when the times differ.)"],
+          de: ["Wege: {t1} · {v1} = {=t1*v1} km und {t2} · {v2} = {=t2*v2} km; zusammen {=t1*v1+t2*v2} km.", "Gesamtzeit {=t1+t2} Stunden.", "Durchschnittsgeschwindigkeit: {=t1*v1+t2*v2} / {=t1+t2} = {x} km/h. (Häufiger Fehler: bei verschiedenen Zeiten die Geschwindigkeiten mitteln.)"],
+        } },
+    ],
+  });
 })();

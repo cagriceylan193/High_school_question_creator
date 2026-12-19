@@ -21,4 +21,5 @@ QB.curriculum({
   "mat-tyt-uslu-sayilar": 0,
   "mat-tyt-karisim-yuzde": 0,
   "mat-tyt-koklu-sayilar": 0,
+  "mat-tyt-hareket-problemleri": 0,
 });

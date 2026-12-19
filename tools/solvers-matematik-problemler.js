@@ -81,4 +81,14 @@ S["mat-tyt-karisim-yuzde"] = (s) => {
   for (let su = 1; su <= 100000; su++) if (eq((limon / (s.m + su)) * 100, s.q)) return su;
   return NaN;
 };
+// Hareket: zamanı küçük adımlarla ilerletip konumları izler (kapalı formül yok)
+function benzet(adim, bitti, ust = 1e6) { let t = 0; for (let i = 0; i < ust; i++) { if (bitti(t)) return Math.round(t * 1e6) / 1e6; t += adim; } return NaN; }
+S["mat-tyt-hareket-problemleri"] = (s) => {
+  const k = s.kurgu || 1;
+  if (k === 1) return benzet(1, (t) => s.v * t >= s.K + s.L);
+  if (k === 2) { const d = 120; return (2 * d) / (d / s.v1 + d / s.v2); }
+  if (k === 3) return benzet(1 / 60, (t) => (s.u + s.a) * t >= s.D - 1e-9) + benzet(1 / 60, (t) => (s.u - s.a) * t >= s.D - 1e-9);
+  if (k === 4) return benzet(1, (t) => s.v1 * t + s.v2 * t >= s.C);
+  const yol = s.t1 * s.v1 + s.t2 * s.v2; return yol / (s.t1 + s.t2);
+};
 module.exports = S;
