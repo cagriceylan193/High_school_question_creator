@@ -46,4 +46,7 @@ QB.curriculum({
   "mat-tyt-aritmetik-ortalama": 0,
   "mat-tyt-ortanca-tepe": 0,
   "mat-tyt-ortalama-problem": 0,
+  "mat-tyt-uslu-islem": 0,
+  "mat-tyt-uslu-denklem": 0,
+  "mat-tyt-koklu-islem": 0,
 });

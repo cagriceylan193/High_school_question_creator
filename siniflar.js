@@ -375,5 +375,6 @@
     "matematik-cebir.js": "tyt",
     "matematik-polinom.js": "tyt",
     "matematik-veri.js": "tyt",
+    "matematik-uslu-koklu.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
