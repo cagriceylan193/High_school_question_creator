@@ -35,4 +35,7 @@ QB.curriculum({
   "mat-tyt-fonksiyon-deger": 0,
   "mat-tyt-fonksiyon-kurali": 0,
   "mat-tyt-mutlak-deger": 0,
+  "mat-tyt-devirli-ondalik": 0,
+  "mat-tyt-sadelesen-toplam": 0,
+  "mat-tyt-cok-adimli-problem": 0,
 });

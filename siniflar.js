@@ -371,5 +371,6 @@
     "matematik-problemler2.js": "tyt",
     "matematik-kumeler.js": "tyt",
     "matematik-fonksiyon.js": "tyt",
+    "matematik-rasyonel2.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
