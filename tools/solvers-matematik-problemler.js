@@ -70,4 +70,15 @@ S["mat-tyt-cebirsel-ifade"] = {
     let t = 0; for (let i = 0; i < s.n; i++) t += x + 2 * i; return t;
   },
 };
+// Karışım: madde ve karışım miktarlarını ayrı ayrı izler; son soruda eklenecek suyu 1 g adımla dener
+S["mat-tyt-karisim-yuzde"] = (s) => {
+  const k = s.kurgu || 1;
+  if (k === 1) { const seker = (s.m * s.p) / 100; return (seker / (s.m + s.w)) * 100; }
+  if (k === 2) { const alkol = (s.m1 * s.p1) / 100 + (s.m2 * s.p2) / 100; return (alkol / (s.m1 + s.m2)) * 100; }
+  if (k === 3) { const tuz = (s.m * s.p) / 100; return (tuz / (s.m - s.e)) * 100; }
+  if (k === 4) { const tuz = (s.m * s.p) / 100 + s.t; return (tuz / (s.m + s.t)) * 100; }
+  const limon = (s.m * s.p) / 100;
+  for (let su = 1; su <= 100000; su++) if (eq((limon / (s.m + su)) * 100, s.q)) return su;
+  return NaN;
+};
 module.exports = S;

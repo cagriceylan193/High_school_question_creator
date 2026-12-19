@@ -420,4 +420,77 @@
         } },
     ],
   });
+  // ---------- 6) Orta: karışım (yüzde derişim) problemleri ----------
+  add({
+    id: "mat-tyt-karisim-yuzde", level: 2,
+    vars: { m: { values: [100, 150, 200, 300, 400] }, p: { values: [10, 20, 25, 30, 40] }, w: { values: [50, 100, 150, 200] },
+      s: "m * p / 100", x: "100 * s / (m + w)", d1: "p - 100 * w / (m + w)", d2: "100 * s / w", d3: "p / 2", d4: "100 * s / m - w / 10" },
+    where: ["x == round(x)", ...POS, ...distinct(ANS)],
+    answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Şeker oranı %{p} olan {m} gram şekerli suya {w} gram saf su ekleniyor. Yeni karışımın şeker oranı yüzde kaçtır?",
+      "{w} grams of pure water are added to {m} grams of sugar water with a sugar content of {p}%. What is the sugar content of the new mixture in percent?",
+      "Zu {m} Gramm Zuckerwasser mit {p} % Zuckergehalt werden {w} Gramm reines Wasser gegeben. Wie viel Prozent Zucker enthält die neue Mischung?"),
+    steps: {
+      tr: ["Şeker miktarı: {m} · {p}/100 = {s} g; su eklenince şeker değişmez.", "Yeni karışım: {m} + {w} = {=m+w} g.", "Oran: {s} / {=m+w} · 100 = %{x}."],
+      en: ["Amount of sugar: {m} · {p}/100 = {s} g; adding water does not change the sugar.", "New mixture: {m} + {w} = {=m+w} g.", "Content: {s} / {=m+w} · 100 = {x}%."],
+      de: ["Zuckermenge: {m} · {p}/100 = {s} g; Wasser ändert die Zuckermenge nicht.", "Neue Mischung: {m} + {w} = {=m+w} g.", "Gehalt: {s} / {=m+w} · 100 = {x} %."],
+    },
+    // Kurgular: su ekleme, iki karışımı birleştirme, buharlaştırma, tuz ekleme, istenen orana ulaşmak için su miktarı
+    scenarios: [
+      {},
+      { vars: { m1: { values: [100, 200, 300] }, p1: { values: [10, 20, 30] }, m2: { values: [100, 200, 300, 400] }, p2: { values: [40, 50, 60] },
+          x: "(m1 * p1 + m2 * p2) / (m1 + m2)", d1: "(p1 + p2) / 2", d2: "p1 + p2", d3: "(m1 * p2 + m2 * p1) / (m1 + m2)", d4: "p2 - p1" },
+        where: ["x == round(x)", "m1 != m2", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir eczacı, alkol oranı %{p1} olan {m1} mL çözeltiyle alkol oranı %{p2} olan {m2} mL çözeltiyi karıştırıyor. Karışımın alkol oranı yüzde kaçtır?",
+          "A pharmacist mixes {m1} mL of a solution with {p1}% alcohol and {m2} mL of a solution with {p2}% alcohol. What is the alcohol content of the mixture in percent?",
+          "Eine Apothekerin mischt {m1} mL einer Lösung mit {p1} % Alkohol und {m2} mL einer Lösung mit {p2} % Alkohol. Wie viel Prozent Alkohol enthält die Mischung?"),
+        steps: {
+          tr: ["Alkol miktarları: {m1} · {p1}/100 = {=m1*p1/100} mL ve {m2} · {p2}/100 = {=m2*p2/100} mL.", "Toplam alkol {=(m1*p1+m2*p2)/100} mL, toplam çözelti {=m1+m2} mL.", "Oran: {=(m1*p1+m2*p2)/100} / {=m1+m2} · 100 = %{x}. (Sık hata: iki oranın ortalamasını almak; miktarlar farklı.)"],
+          en: ["Amounts of alcohol: {m1} · {p1}/100 = {=m1*p1/100} mL and {m2} · {p2}/100 = {=m2*p2/100} mL.", "Total alcohol {=(m1*p1+m2*p2)/100} mL, total solution {=m1+m2} mL.", "Content: {=(m1*p1+m2*p2)/100} / {=m1+m2} · 100 = {x}%. (Common mistake: averaging the two percentages; the amounts differ.)"],
+          de: ["Alkoholmengen: {m1} · {p1}/100 = {=m1*p1/100} mL und {m2} · {p2}/100 = {=m2*p2/100} mL.", "Alkohol insgesamt {=(m1*p1+m2*p2)/100} mL, Lösung insgesamt {=m1+m2} mL.", "Gehalt: {=(m1*p1+m2*p2)/100} / {=m1+m2} · 100 = {x} %. (Häufiger Fehler: die beiden Prozentsätze mitteln; die Mengen sind verschieden.)"],
+        } },
+      { vars: { m: { values: [200, 300, 400, 500, 600] }, p: { values: [10, 12, 15, 20] }, e: { values: [50, 100, 150, 200] },
+          s: "m * p / 100", x: "100 * s / (m - e)", d1: "p + 100 * e / m", d2: "100 * s / (m + e)", d3: "p * 2", d4: "100 * s / e" },
+        where: ["e < m / 2", "x == round(x)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Tuz oranı %{p} olan {m} gram tuzlu su, açık bir kapta güneşte bekletiliyor ve {e} gram suyu buharlaşıyor. Kalan karışımın tuz oranı yüzde kaçtır?",
+          "{m} grams of salt water with {p}% salt are left in an open dish in the sun, and {e} grams of water evaporate. What is the salt content of the remaining mixture in percent?",
+          "{m} Gramm Salzwasser mit {p} % Salz stehen in einer offenen Schale in der Sonne; {e} Gramm Wasser verdunsten. Wie viel Prozent Salz enthält die übrige Mischung?"),
+        steps: {
+          tr: ["Tuz miktarı: {m} · {p}/100 = {s} g; buharlaşan yalnız sudur.", "Kalan karışım: {m} − {e} = {=m-e} g.", "Oran: {s} / {=m-e} · 100 = %{x}."],
+          en: ["Amount of salt: {m} · {p}/100 = {s} g; only water evaporates.", "Remaining mixture: {m} − {e} = {=m-e} g.", "Content: {s} / {=m-e} · 100 = {x}%."],
+          de: ["Salzmenge: {m} · {p}/100 = {s} g; nur Wasser verdunstet.", "Übrige Mischung: {m} − {e} = {=m-e} g.", "Gehalt: {s} / {=m-e} · 100 = {x} %."],
+        } },
+      { vars: { m: { values: [80, 100, 150, 200, 300, 400] }, p: { values: [10, 20, 25] }, t: { values: [10, 20, 25, 50, 100] },
+          s: "m * p / 100", x: "100 * (s + t) / (m + t)", d1: "(p + 100) / 2", d2: "100 * (s + t) / m", d3: "100 * t / (m + t)", d4: "100 * s / (m + t)" },
+        where: ["x == round(x)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir aşçı, tuz oranı %{p} olan {m} gram salamura suyuna {t} gram tuz ekleyip tamamen eritiyor. Yeni salamuranın tuz oranı yüzde kaçtır?",
+          "A cook adds {t} grams of salt to {m} grams of brine with {p}% salt and dissolves it completely. What is the salt content of the new brine in percent?",
+          "Ein Koch gibt zu {m} Gramm Salzlake mit {p} % Salz {t} Gramm Salz und löst es vollständig auf. Wie viel Prozent Salz enthält die neue Lake?"),
+        steps: {
+          tr: ["Önceki tuz: {m} · {p}/100 = {s} g; yeni tuz {s} + {t} = {=s+t} g.", "Karışım da tuz kadar artar: {m} + {t} = {=m+t} g.", "Oran: {=s+t} / {=m+t} · 100 = %{x}. (Sık hata: karışımın kütlesini artırmayı unutmak.)"],
+          en: ["Salt before: {m} · {p}/100 = {s} g; salt now {s} + {t} = {=s+t} g.", "The mixture also grows by the salt: {m} + {t} = {=m+t} g.", "Content: {=s+t} / {=m+t} · 100 = {x}%. (Common mistake: forgetting that the mass of the mixture increases.)"],
+          de: ["Salz vorher: {m} · {p}/100 = {s} g; jetzt {s} + {t} = {=s+t} g.", "Auch die Mischung wird um das Salz schwerer: {m} + {t} = {=m+t} g.", "Gehalt: {=s+t} / {=m+t} · 100 = {x} %. (Häufiger Fehler: vergessen, dass die Masse der Mischung zunimmt.)"],
+        } },
+      { vars: { m: { values: [100, 200, 300, 400, 600] }, p: { values: [20, 30, 40, 50, 60] }, q: { values: [10, 15, 20, 25, 30] },
+          x: "m * p / q - m", d1: "m * q / p", d2: "m * (p - q) / 100", d3: "m * p / q", d4: "m * (p - q) / q / 2" },
+        where: ["q < p", "x == round(x)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "g", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Limon suyu oranı %{p} olan {m} gram limonata çok ekşi bulunuyor. Limon suyu oranını %{q} değerine indirmek için bu limonataya kaç gram su eklenmelidir?",
+          "{m} grams of lemonade with {p}% lemon juice taste too sour. How many grams of water must be added to bring the lemon juice content down to {q}%?",
+          "{m} Gramm Limonade mit {p} % Zitronensaft sind zu sauer. Wie viele Gramm Wasser muss man hinzufügen, damit der Zitronensaftanteil auf {q} % sinkt?"),
+        steps: {
+          tr: ["Limon suyu: {m} · {p}/100 = {=m*p/100} g; su eklenince değişmez.", "Yeni karışımda bu miktar %{q} olmalı: karışım = {=m*p/100} · 100/{q} = {=m*p/q} g.", "Eklenecek su: {=m*p/q} − {m} = {x} g."],
+          en: ["Lemon juice: {m} · {p}/100 = {=m*p/100} g; adding water does not change it.", "In the new mixture this must be {q}%: mixture = {=m*p/100} · 100/{q} = {=m*p/q} g.", "Water to add: {=m*p/q} − {m} = {x} g."],
+          de: ["Zitronensaft: {m} · {p}/100 = {=m*p/100} g; Wasser ändert das nicht.", "In der neuen Mischung sollen das {q} % sein: Mischung = {=m*p/100} · 100/{q} = {=m*p/q} g.", "Hinzuzufügendes Wasser: {=m*p/q} − {m} = {x} g."],
+        } },
+    ],
+  });
 })();

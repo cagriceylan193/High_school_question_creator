@@ -19,4 +19,5 @@ QB.curriculum({
   "mat-tyt-ondalik-kesir": 0,
   "mat-tyt-basamak-analizi": 0,
   "mat-tyt-uslu-sayilar": 0,
+  "mat-tyt-karisim-yuzde": 0,
 });
