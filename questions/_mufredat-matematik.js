@@ -43,4 +43,7 @@ QB.curriculum({
   "mat-tyt-ikinci-derece": 0,
   "mat-tyt-polinom-deger": 0,
   "mat-tyt-polinom-kalan": 0,
+  "mat-tyt-aritmetik-ortalama": 0,
+  "mat-tyt-ortanca-tepe": 0,
+  "mat-tyt-ortalama-problem": 0,
 });

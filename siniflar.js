@@ -374,5 +374,6 @@
     "matematik-rasyonel2.js": "tyt",
     "matematik-cebir.js": "tyt",
     "matematik-polinom.js": "tyt",
+    "matematik-veri.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
