@@ -38,4 +38,7 @@ QB.curriculum({
   "mat-tyt-devirli-ondalik": 0,
   "mat-tyt-sadelesen-toplam": 0,
   "mat-tyt-cok-adimli-problem": 0,
+  "mat-tyt-birinci-derece-denklem": 0,
+  "mat-tyt-carpanlara-ayirma": 0,
+  "mat-tyt-ikinci-derece": 0,
 });
