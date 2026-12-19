@@ -106,4 +106,12 @@ QB.curriculum({
   "mat-ayt-dizi-ozellik": 0,
   "mat-ayt-toplam-sembolu": 0,
   "mat-ayt-dizi-problem": 0,
+  "mat-ayt-parabol-tepe": 0,
+  "mat-ayt-parabol-kesisim": 0,
+  "mat-ayt-kok-katsayi": 0,
+  "mat-ayt-ters-fonksiyon": 0,
+  "mat-ayt-parcali-fonksiyon": 0,
+  "mat-ayt-grafik-donusum": 0,
+  "mat-ayt-esitsizlik-2": 0,
+  "mat-ayt-parabol-denklem": 0,
 });

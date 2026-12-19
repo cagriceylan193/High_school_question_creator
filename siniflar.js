@@ -386,5 +386,6 @@
     "matematik-trigonometri.js": "10 ayt",
     "matematik-logaritma.js": "ayt",
     "matematik-diziler.js": "ayt",
+    "matematik-parabol.js": "ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
