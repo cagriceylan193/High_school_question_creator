@@ -98,4 +98,12 @@ QB.curriculum({
   "mat-ayt-ustel-buyume": 0,
   "mat-ayt-basamak-log": 0,
   "mat-ayt-ustel-fonksiyon": 0,
+  "mat-ayt-aritmetik-terim": 0,
+  "mat-ayt-aritmetik-toplam": 0,
+  "mat-ayt-geometrik-terim": 0,
+  "mat-ayt-geometrik-toplam": 0,
+  "mat-ayt-dizi-genel-terim": 0,
+  "mat-ayt-dizi-ozellik": 0,
+  "mat-ayt-toplam-sembolu": 0,
+  "mat-ayt-dizi-problem": 0,
 });

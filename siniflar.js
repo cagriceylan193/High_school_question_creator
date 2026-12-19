@@ -385,5 +385,6 @@
     "matematik-analitik.js": "10 tyt",
     "matematik-trigonometri.js": "10 ayt",
     "matematik-logaritma.js": "ayt",
+    "matematik-diziler.js": "ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
