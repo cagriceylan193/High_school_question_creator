@@ -55,4 +55,8 @@ QB.curriculum({
   "mat-tyt-sayi-basamaklari": 0,
   "mat-tyt-faktoriyel": 0,
   "mat-tyt-oran-oranti-2": 0,
+  "mat-tyt-kume-islemleri": 0,
+  "mat-tyt-olasilik-2": 0,
+  "mat-tyt-polinom-katsayi": 0,
+  "mat-tyt-yuzde-problemi": 0,
 });
