@@ -122,4 +122,12 @@ QB.curriculum({
   "mat-tyt-kare-dikdortgen-problem": 0,
   "mat-tyt-ucgen-alan-2": 0,
   "mat-tyt-cevre-alan-iliski": 0,
+  "mat-tyt-kup": 0,
+  "mat-tyt-prizma": 0,
+  "mat-tyt-silindir": 0,
+  "mat-tyt-koni-kure": 0,
+  "mat-tyt-piramit": 0,
+  "mat-tyt-hacim-problem": 0,
+  "mat-tyt-kati-olcek": 0,
+  "mat-tyt-hacim-birim": 0,
 });
