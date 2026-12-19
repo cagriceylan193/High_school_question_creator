@@ -8,4 +8,7 @@ QB.curriculum({
   "mat-tyt-kesir-islem-dogrudan": 0,
   "mat-tyt-kesir-parcadan-butun": 0,
   "mat-tyt-kesir-iki-adim": 0,
+  "mat-tyt-problem-tek-adim": 0,
+  "mat-tyt-problem-orta": 0,
+  "mat-tyt-problem-iki-adim": 0,
 });

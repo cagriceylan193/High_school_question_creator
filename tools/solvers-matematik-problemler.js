@@ -1,0 +1,53 @@
+// Matematik · problemler ailesi (questions/matematik-problemler.js) için bağımsız çözümler.
+// Şablonun kapalı formüllerini kullanmaz: bilinmeyeni (kesirli olabilecekse 1/1000 adımla) tek tek dener
+// ya da durumu adım adım (saat saat, yıl yıl) benzetir.
+"use strict";
+const eq = (x, y) => Math.abs(x - y) < 1e-9;
+// f(y) === hedef olan ilk y (tam sayı ya da 1/q adımlı)
+function dene(f, hedef, ust = 2000, q = 1) {
+  for (let i = 1; i <= ust * q; i++) { const y = i / q; if (eq(f(y), hedef)) return y; }
+  return NaN;
+}
+// Rasyonel kökü (paydası 1…60) olan doğrusal denklem f(y) = hedef: önce tam sayıları, sonra kesirleri dener
+function kesirDene(f, hedef, ust = 200) {
+  for (let q = 1; q <= 60; q++) for (let p = 1; p <= ust * q; p++) if (eq(f(p / q), hedef)) return p / q;
+  return NaN;
+}
+
+const S = {};
+S["mat-tyt-problem-tek-adim"] = (s) => {
+  const k = s.kurgu || 1;
+  if (k === 1) return dene((y) => s.a * y + s.b, s.c);
+  if (k === 2) return dene((y) => y + s.k * y, s.S);
+  if (k === 3) { const y = dene((z) => z + (z + 2) + (z + 4), s.S); return y + 4; }
+  if (k === 4) return dene((bos) => bos, s.K - 2 * (s.K - s.H));
+  // tavuk–koyun: koyun sayısını dene
+  return dene((koyun) => 4 * koyun + 2 * (s.H - koyun), s.F);
+};
+S["mat-tyt-problem-orta"] = (s) => {
+  const k = s.kurgu || 1;
+  if (k === 1) return dene((y) => s.k * y + s.n - s.m * (y + s.n), 0);
+  if (k === 2) {
+    // gün gün değil, işin kesrini biriktir: t günde yapılan iş = t/a + t/b = 1
+    return kesirDene((t) => t / s.a + t / s.b, 1);
+  }
+  if (k === 3) return kesirDene((t) => s.v1 * t + s.v2 * t, s.D);
+  if (k === 4) { let f = 100; f = f + (f * s.p) / 100; f = f - (f * s.q) / 100; return f; }
+  return dene((kucuk) => (s.k * (kucuk - s.n) === kucuk + s.d - s.n ? 1 : 0), 1);
+};
+S["mat-tyt-problem-iki-adim"] = (s) => {
+  const k = s.kurgu || 1;
+  if (k === 1) {
+    const cocuk = dene((y) => y + s.k * y, s.S), anne = s.k * cocuk;
+    // yıl yıl ilerlet
+    for (let t = 0; t < 200; t++) if (anne + t === cocuk + 2 * t) return t;
+    return NaN;
+  }
+  if (k === 2) return kesirDene((t) => s.v2 * t - s.v1 * (t + s.h), 0);
+  if (k === 3) return kesirDene((t) => t / s.a - t / s.b, 1);
+  if (k === 4) { const etiket = s.C + (s.C * s.p) / 100; return etiket - (etiket * s.q) / 100 - s.C; }
+  // kız–erkek: t'yi dene (kızlar a·t, erkekler b·t)
+  const yeni = s.K / s.d;
+  return (s.a + s.b) * dene((t) => (s.a * t + yeni) * s.d - s.c * s.b * t, 0);
+};
+module.exports = S;

@@ -1,0 +1,245 @@
+// MATEMATİK · TYT temel matematik — Problemler (birinci dereceden denklemle çözülen sözel problemler, #212).
+//   Aile "mat-problem-denklem": kolay (tek bilinmeyenli kısa problemler), orta (yaş, iş, hareket, yüzde),
+//   zor (iki adım: yaş farkının kapanması, yetişme, dolduran–boşaltan musluk, kâr, oran değişimi).
+// Tüm sorular ve metinler bu proje için özgün olarak yazılmıştır. Cevaplar kodla hesaplanır;
+// tools/solvers-matematik-problemler.js bağımsız olarak (bilinmeyeni tek tek deneyerek ya da durumu
+// adım adım benzeterek) yeniden hesaplar.
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const add = (t) => QB.add({ subject: "matematik", topic: "mat-problemler", grade: 9, aile: "mat-problem-denklem", celdiriciIsaret: true, ...t });
+  const distinct = (exprs) => {
+    const out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(1000000 * (${exprs[i]})) != round(1000000 * (${exprs[j]}))`);
+    return out;
+  };
+  const ANS = ["x", "d1", "d2", "d3", "d4"];
+  const POS = ANS.map((v) => `${v} > 0`);
+  const YAS = { tr: "yaşında", en: "years old", de: "Jahre alt" };
+
+  // ---------- 1) Kolay: tek bilinmeyenli kısa problemler ----------
+  add({
+    id: "mat-tyt-problem-tek-adim", level: 1,
+    vars: {
+      a: { values: [2, 3, 4, 5, 6] }, x: { min: 4, max: 15 }, b: { min: 2, max: 12 },
+      c: "a * x + b", d1: "(c + b) / a", d2: "c / a - b", d3: "(c - b) * a", d4: "c - b - a",
+    },
+    where: ["(c + b) % a == 0", ...POS, ...distinct(ANS)],
+    answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir sayının {a} katının {b} fazlası {c} sayısına eşittir. Bu sayı kaçtır?",
+      "{b} more than {a} times a number is {c}. What is the number?",
+      "Das {a}-Fache einer Zahl, vermehrt um {b}, ist {c}. Wie lautet die Zahl?"),
+    steps: {
+      tr: ["Sayıya y denirse: {a} · y + {b} = {c}.", "{b} karşı tarafa geçer: {a} · y = {c} − {b} = {=c-b}.", "y = {=c-b} / {a} = {x}. (Sık hata: önce {a} ile bölüp sonra {b} çıkarmak.)"],
+      en: ["Call the number y: {a} · y + {b} = {c}.", "Move {b} to the other side: {a} · y = {c} − {b} = {=c-b}.", "y = {=c-b} / {a} = {x}. (Common mistake: dividing by {a} first and then subtracting {b}.)"],
+      de: ["Die Zahl sei y: {a} · y + {b} = {c}.", "{b} auf die andere Seite: {a} · y = {c} − {b} = {=c-b}.", "y = {=c-b} / {a} = {x}. (Häufiger Fehler: zuerst durch {a} teilen und dann {b} abziehen.)"],
+    },
+    // Kurgular: sayı (kat + fazla), anne–kız yaş toplamı, ardışık tek sayılar, bidonun darası, tavuk–koyun ayak sayısı
+    scenarios: [
+      {},
+      { vars: { s: { min: 6, max: 14 }, k: { values: [3, 4, 5] }, S: "s * (k + 1)", x: "s", d1: "S / k", d2: "S / 2", d3: "S / (k - 1)", d4: "k * s" },
+        where: ["s * k >= 20", "s * k <= 50", ...POS, ...distinct(ANS)],
+        answer: "x", unit: YAS, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir annenin yaşı, kızının yaşının {k} katıdır. Anne ile kızının yaşları toplamı {S} olduğuna göre kızı kaç yaşındadır?",
+          "A mother's age is {k} times her daughter's age. The sum of their ages is {S}. How old is the daughter?",
+          "Eine Mutter ist {k}-mal so alt wie ihre Tochter. Zusammen sind sie {S} Jahre alt. Wie alt ist die Tochter?"),
+        steps: {
+          tr: ["Kızın yaşı y ise annenin yaşı {k}y olur.", "y + {k}y = {S} → {=k+1}y = {S}.", "y = {S} / {=k+1} = {x}; annesi {=k*x} yaşındadır."],
+          en: ["If the daughter is y years old, the mother is {k}y.", "y + {k}y = {S} → {=k+1}y = {S}.", "y = {S} / {=k+1} = {x}; the mother is {=k*x}."],
+          de: ["Ist die Tochter y Jahre alt, so ist die Mutter {k}y.", "y + {k}y = {S} → {=k+1}y = {S}.", "y = {S} / {=k+1} = {x}; die Mutter ist {=k*x}."],
+        } },
+      { vars: { m: { min: 5, max: 40 }, n0: "2 * m + 1", S: "3 * n0 + 6", x: "n0 + 4", d1: "n0", d2: "n0 + 2", d3: "S / 3 + 1", d4: "n0 + 6" },
+        where: [...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Ardışık üç tek doğal sayının toplamı {S} sayısına eşittir. Bu sayıların en büyüğü kaçtır?",
+          "The sum of three consecutive odd natural numbers is {S}. What is the largest of these numbers?",
+          "Die Summe dreier aufeinanderfolgender ungerader natürlicher Zahlen ist {S}. Wie heißt die größte dieser Zahlen?"),
+        steps: {
+          tr: ["Ardışık tek sayılar ikişer artar: y, y + 2, y + 4.", "3y + 6 = {S} → y = ({S} − 6) / 3 = {n0}.", "En büyüğü: {n0} + 4 = {x}. (Sık hata: ardışık tek sayıları birer artırmak.)"],
+          en: ["Consecutive odd numbers go up by 2: y, y + 2, y + 4.", "3y + 6 = {S} → y = ({S} − 6) / 3 = {n0}.", "The largest is {n0} + 4 = {x}. (Common mistake: increasing consecutive odd numbers by 1.)"],
+          de: ["Aufeinanderfolgende ungerade Zahlen wachsen um 2: y, y + 2, y + 4.", "3y + 6 = {S} → y = ({S} − 6) / 3 = {n0}.", "Die größte ist {n0} + 4 = {x}. (Häufiger Fehler: aufeinanderfolgende ungerade Zahlen um 1 erhöhen.)"],
+        } },
+      { vars: { B: { min: 2, max: 6 }, Y: { values: [10, 12, 16, 20, 24, 30] }, K: "B + Y", H: "B + Y / 2", x: "B", d1: "K - H", d2: "K / 2", d3: "H / 2", d4: "2 * H - K + 1" },
+        where: [...POS, ...distinct(ANS)],
+        answer: "x", unit: "kg", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Zeytinyağı dolu bir teneke {K} kg, yarısına kadar dolu iken {H} kg geliyor. Boş tenekenin kütlesi kaç kg'dır?",
+          "A tin full of olive oil weighs {K} kg, and {H} kg when half full. What is the mass of the empty tin in kg?",
+          "Ein mit Olivenöl gefüllter Kanister wiegt {K} kg, halb voll {H} kg. Wie viele kg wiegt der leere Kanister?"),
+        steps: {
+          tr: ["Dolu ile yarı dolu arasındaki fark yağın yarısıdır: {K} − {H} = {=K-H} kg.", "Yağın tamamı: 2 · {=K-H} = {Y} kg.", "Boş teneke: {K} − {Y} = {x} kg."],
+          en: ["The difference between full and half full is half of the oil: {K} − {H} = {=K-H} kg.", "All of the oil: 2 · {=K-H} = {Y} kg.", "Empty tin: {K} − {Y} = {x} kg."],
+          de: ["Der Unterschied zwischen voll und halb voll ist die Hälfte des Öls: {K} − {H} = {=K-H} kg.", "Das ganze Öl: 2 · {=K-H} = {Y} kg.", "Leerer Kanister: {K} − {Y} = {x} kg."],
+        } },
+      { vars: { t: { min: 8, max: 30 }, k: { min: 5, max: 20 }, H: "t + k", F: "2 * t + 4 * k", x: "k", d1: "t", d2: "F / 4", d3: "(F - 2 * H) / 4", d4: "H - F / 4" },
+        where: ["t != k", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir çiftlikteki tavuk ve koyunların toplam {H} başı ve {F} ayağı vardır. Çiftlikte kaç koyun vardır?",
+          "The chickens and sheep on a farm have {H} heads and {F} legs in total. How many sheep are there on the farm?",
+          "Die Hühner und Schafe auf einem Hof haben zusammen {H} Köpfe und {F} Beine. Wie viele Schafe gibt es auf dem Hof?"),
+        steps: {
+          tr: ["Hepsi tavuk olsaydı 2 · {H} = {=2*H} ayak olurdu.", "Fazla ayaklar koyunlardan gelir; her koyun 2 ayak fazla getirir: {F} − {=2*H} = {=F-2*H}.", "Koyun sayısı: {=F-2*H} / 2 = {x}."],
+          en: ["If all were chickens, there would be 2 · {H} = {=2*H} legs.", "The extra legs come from the sheep; each sheep adds 2 more legs: {F} − {=2*H} = {=F-2*H}.", "Number of sheep: {=F-2*H} / 2 = {x}."],
+          de: ["Wären alle Hühner, gäbe es 2 · {H} = {=2*H} Beine.", "Die zusätzlichen Beine stammen von den Schafen; jedes bringt 2 Beine mehr: {F} − {=2*H} = {=F-2*H}.", "Anzahl der Schafe: {=F-2*H} / 2 = {x}."],
+        } },
+    ],
+  });
+
+  // ---------- 2) Orta: yaş, iş, hareket, yüzde ----------
+  add({
+    id: "mat-tyt-problem-orta", level: 2, kesir: true,
+    vars: {
+      n: { values: [4, 5, 6, 8, 10] }, k: { values: [4, 5, 6, 7] }, m: { values: [2, 3, 4] },
+      x: "n * (m - 1) / (k - m)", d1: "k * x", d2: "n * (m - 1)", d3: "x + n", d4: "n * m / (k - m)",
+    },
+    where: ["m < k", "x == floor(x)", "x >= 3", "x <= 15", ...POS, ...distinct(ANS)],
+    answer: "x", unit: YAS, distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir babanın bugünkü yaşı, oğlunun yaşının {k} katıdır. {n} yıl sonra babanın yaşı oğlunun yaşının {m} katı olacaktır. Oğul bugün kaç yaşındadır?",
+      "A father is now {k} times as old as his son. In {n} years he will be {m} times as old as his son. How old is the son now?",
+      "Ein Vater ist heute {k}-mal so alt wie sein Sohn. In {n} Jahren wird er {m}-mal so alt sein wie der Sohn. Wie alt ist der Sohn heute?"),
+    steps: {
+      tr: ["Oğul bugün y yaşında ise baba {k}y yaşındadır; {n} yıl sonra ikisi de {n} yaş büyür.", "{k}y + {n} = {m} · (y + {n}) → {k}y − {m}y = {m} · {n} − {n} → {=k-m}y = {=n*(m-1)}.", "y = {x}. (Sık hata: yıllar eklenirken yalnız bir kişinin yaşını artırmak.)"],
+      en: ["If the son is y now, the father is {k}y; in {n} years both are {n} years older.", "{k}y + {n} = {m} · (y + {n}) → {k}y − {m}y = {m} · {n} − {n} → {=k-m}y = {=n*(m-1)}.", "y = {x}. (Common mistake: adding the years to only one person's age.)"],
+      de: ["Ist der Sohn heute y Jahre alt, so ist der Vater {k}y; in {n} Jahren sind beide {n} Jahre älter.", "{k}y + {n} = {m} · (y + {n}) → {k}y − {m}y = {m} · {n} − {n} → {=k-m}y = {=n*(m-1)}.", "y = {x}. (Häufiger Fehler: die Jahre nur zu einem Alter addieren.)"],
+    },
+    // Kurgular: baba–oğul yaşı (kat değişimi), iki usta birlikte iş, karşılıklı gelen iki araç, zam + indirim, iki kardeş
+    scenarios: [
+      {},
+      { vars: { a: { values: [3, 4, 5, 6, 8, 10, 12] }, b: { values: [4, 6, 8, 12, 15, 20, 24] },
+          x: "a * b / (a + b)", d1: "(a + b) / 2", d2: "a + b", d3: "1 / a + 1 / b", d4: "abs(b - a)" },
+        where: ["a < b", "x * 60 == round(x * 60)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: { tr: "gün", en: "days", de: "Tage" }, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir duvarı Usta Kerem tek başına {a} günde, Usta Ece tek başına {b} günde boyuyor. İkisi birlikte çalışırsa duvarı kaç günde boyarlar?",
+          "Painter Lucas can paint a wall alone in {a} days, and painter Chloe alone in {b} days. If they work together, in how many days do they paint the wall?",
+          "Malermeister Jonas streicht eine Wand allein in {a} Tagen, Malermeisterin Lena allein in {b} Tagen. In wie vielen Tagen streichen sie die Wand gemeinsam?"),
+        steps: {
+          tr: ["Kerem bir günde işin 1/{a} kısmını, Ece 1/{b} kısmını yapar.", "Birlikte bir günde: 1/{a} + 1/{b} = {=1/a+1/b:k}.", "Süre bunun tersidir: {=x:k} gün. (Sık hata: süreleri toplamak ya da ortalamasını almak.)"],
+          en: ["Lucas does 1/{a} of the job per day and Chloe 1/{b}.", "Together per day: 1/{a} + 1/{b} = {=1/a+1/b:k}.", "The time is the reciprocal: {=x:k} days. (Common mistake: adding the times or taking their average.)"],
+          de: ["Jonas schafft pro Tag 1/{a} der Arbeit, Lena 1/{b}.", "Zusammen pro Tag: 1/{a} + 1/{b} = {=1/a+1/b:k}.", "Die Zeit ist der Kehrwert: {=x:k} Tage. (Häufiger Fehler: die Zeiten addieren oder mitteln.)"],
+        } },
+      { vars: { D: { values: [180, 240, 300, 360, 420, 450, 480] }, v1: { values: [50, 60, 70, 80] }, v2: { values: [60, 70, 80, 90, 100] },
+          x: "D / (v1 + v2)", d1: "D / abs(v2 - v1)", d2: "D / v1", d3: "D / v2", d4: "2 * D / (v1 + v2)" },
+        where: ["v1 < v2", "x * 60 == round(x * 60)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: { tr: "saat", en: "hours", de: "Stunden" }, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Aralarında {D} km bulunan iki şehirden bir otomobil saatte {v1} km, bir kamyon saatte {v2} km hızla aynı anda birbirine doğru yola çıkıyor. Kaç saat sonra karşılaşırlar?",
+          "A car at {v1} km/h and a truck at {v2} km/h set off at the same time towards each other from two cities {D} km apart. After how many hours do they meet?",
+          "Ein Auto mit {v1} km/h und ein Lkw mit {v2} km/h fahren gleichzeitig aus zwei {D} km entfernten Städten aufeinander zu. Nach wie vielen Stunden treffen sie sich?"),
+        steps: {
+          tr: ["Birbirlerine doğru gittikleri için aradaki uzaklık her saat {v1} + {v2} = {=v1+v2} km azalır.", "Karşılaşma süresi: {D} / {=v1+v2}.", "Süre: {=x:k} saat. (Sık hata: hızların farkını almak; bu aynı yönde gidişte kullanılır.)"],
+          en: ["Since they move towards each other, the distance between them shrinks by {v1} + {v2} = {=v1+v2} km every hour.", "Meeting time: {D} / {=v1+v2}.", "Time: {=x:k} hours. (Common mistake: using the difference of the speeds, which is for moving in the same direction.)"],
+          de: ["Da sie aufeinander zufahren, nimmt der Abstand jede Stunde um {v1} + {v2} = {=v1+v2} km ab.", "Zeit bis zum Treffen: {D} / {=v1+v2}.", "Zeit: {=x:k} Stunden. (Häufiger Fehler: die Differenz der Geschwindigkeiten nehmen; die gilt bei gleicher Richtung.)"],
+        } },
+      { vars: { p: { values: [10, 20, 25, 30, 40, 50] }, q: { values: [10, 20, 25, 30, 40] },
+          x: "(100 + p) * (100 - q) / 100", d1: "100 + p - q", d2: "100", d3: "(100 + p) * q / 100", d4: "(100 - p) * (100 - q) / 100" },
+        where: ["p != q", "x == round(x)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir mağaza bir ceketin fiyatına önce %{p} zam yapıyor, sonra yeni fiyat üzerinden %{q} indirim uyguluyor. Ceketin son fiyatı ilk fiyatının yüzde kaçıdır?",
+          "A shop first raises the price of a jacket by {p}%, then gives a {q}% discount on the new price. The final price is what percent of the original price?",
+          "Ein Geschäft erhöht den Preis einer Jacke zuerst um {p} % und gewährt dann auf den neuen Preis {q} % Rabatt. Wie viel Prozent des ursprünglichen Preises beträgt der Endpreis?"),
+        steps: {
+          tr: ["İlk fiyat 100 birim alınır. %{p} zamdan sonra: 100 + {p} = {=100+p}.", "Yeni fiyatın %{q} kadarı indirilir: {=100+p} · {=100-q}/100 = {=x:k}.", "Son fiyat ilk fiyatın %{=x:k} kadarıdır. (Sık hata: yüzdeleri doğrudan toplayıp çıkarmak; indirim yeni fiyat üzerinden yapılır.)"],
+          en: ["Take the original price as 100 units. After the {p}% rise: 100 + {p} = {=100+p}.", "{q}% of the new price is taken off: {=100+p} · {=100-q}/100 = {=x:k}.", "The final price is {=x:k}% of the original. (Common mistake: simply adding and subtracting the percentages; the discount applies to the new price.)"],
+          de: ["Der ursprüngliche Preis sei 100 Einheiten. Nach {p} % Erhöhung: 100 + {p} = {=100+p}.", "Vom neuen Preis werden {q} % abgezogen: {=100+p} · {=100-q}/100 = {=x:k}.", "Der Endpreis ist {=x:k} % des ursprünglichen Preises. (Häufiger Fehler: die Prozente einfach addieren und abziehen; der Rabatt gilt für den neuen Preis.)"],
+        } },
+      { vars: { d: { values: [2, 3, 4, 5, 6] }, n: { values: [2, 3, 4] }, k: { values: [2, 3, 4] },
+          x: "n + d / (k - 1)", d1: "x + d", d2: "d * k", d3: "d / (k - 1)", d4: "n + d * k" },
+        where: ["d % (k - 1) == 0", "x >= 4", ...POS, ...distinct(ANS)],
+        answer: "x", unit: YAS, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "İki kardeşten büyüğü küçüğünden {d} yaş büyüktür. {n} yıl önce büyüğün yaşı küçüğün yaşının {k} katıydı. Küçük kardeş bugün kaç yaşındadır?",
+          "Of two siblings, the older one is {d} years older than the younger. {n} years ago, the older one was {k} times as old as the younger. How old is the younger sibling now?",
+          "Von zwei Geschwistern ist das ältere {d} Jahre älter als das jüngere. Vor {n} Jahren war das ältere {k}-mal so alt wie das jüngere. Wie alt ist das jüngere Geschwister heute?"),
+        steps: {
+          tr: ["Yaş farkı hiç değişmez: {n} yıl önce de fark {d} idi.", "{n} yıl önce küçük z yaşında ise büyük {k}z yaşındaydı: {k}z − z = {d} → z = {d} / {=k-1} = {=d/(k-1)}.", "Küçük kardeş bugün {=d/(k-1)} + {n} = {x} yaşındadır."],
+          en: ["The age difference never changes: {n} years ago it was also {d}.", "If the younger was z then, the older was {k}z: {k}z − z = {d} → z = {d} / {=k-1} = {=d/(k-1)}.", "The younger sibling is now {=d/(k-1)} + {n} = {x} years old."],
+          de: ["Der Altersunterschied bleibt immer gleich: vor {n} Jahren war er auch {d}.", "War das jüngere damals z Jahre alt, so das ältere {k}z: {k}z − z = {d} → z = {d} / {=k-1} = {=d/(k-1)}.", "Das jüngere Geschwister ist heute {=d/(k-1)} + {n} = {x} Jahre alt."],
+        } },
+    ],
+  });
+
+  // ---------- 3) Zor: iki adım ----------
+  add({
+    id: "mat-tyt-problem-iki-adim", level: 3, kesir: true,
+    vars: {
+      c: { min: 8, max: 20 }, k: { values: [2, 3] }, M: "k * c", S: "M + c", x: "M - c",
+      d1: "M", d2: "S / 2", d3: "(M - c) / 2", d4: "M + c",
+    },
+    where: ["M >= 24", "M <= 48", ...POS, ...distinct(ANS)],
+    answer: "x", unit: { tr: "yıl", en: "years", de: "Jahre" }, distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir anne ile iki çocuğunun bugünkü yaşları toplamı {S} olup annenin yaşı çocuklarının yaşları toplamının {k} katıdır. Kaç yıl sonra annenin yaşı, iki çocuğunun yaşları toplamına eşit olur?",
+      "The present ages of a mother and her two children add up to {S}, and the mother's age is {k} times the sum of her children's ages. In how many years will the mother's age equal the sum of her two children's ages?",
+      "Eine Mutter und ihre zwei Kinder sind heute zusammen {S} Jahre alt; die Mutter ist {k}-mal so alt wie die Kinder zusammen. In wie vielen Jahren ist die Mutter so alt wie ihre beiden Kinder zusammen?"),
+    steps: {
+      tr: ["Çocukların yaşları toplamı y ise anne {k}y: y + {k}y = {S} → y = {c}, anne {M} yaşında.", "t yıl sonra anne {M} + t, çocukların toplamı {c} + 2t olur (iki çocuk, her biri t yaş büyür).", "{M} + t = {c} + 2t → t = {M} − {c} = {x}. (Sık hata: çocukların toplamını yılda yalnız 1 artırmak.)"],
+      en: ["If the children's ages add up to y, the mother is {k}y: y + {k}y = {S} → y = {c}, mother {M}.", "In t years the mother is {M} + t and the children together {c} + 2t (two children, each t years older).", "{M} + t = {c} + 2t → t = {M} − {c} = {x}. (Common mistake: increasing the children's total by only 1 per year.)"],
+      de: ["Sind die Kinder zusammen y Jahre alt, ist die Mutter {k}y: y + {k}y = {S} → y = {c}, Mutter {M}.", "In t Jahren ist die Mutter {M} + t, die Kinder zusammen {c} + 2t (zwei Kinder, jedes t Jahre älter).", "{M} + t = {c} + 2t → t = {M} − {c} = {x}. (Häufiger Fehler: die Summe der Kinder nur um 1 pro Jahr erhöhen.)"],
+    },
+    // Kurgular: anne ve iki çocuk (yaş toplamı), arkadan gelip yetişen araç, dolduran–boşaltan musluk, etiket fiyatından
+    // indirimle kâr, kız–erkek oranının değişmesi
+    scenarios: [
+      {},
+      { vars: { v1: { values: [40, 50, 60, 70] }, v2: { values: [60, 75, 80, 90, 100, 120] }, h: { values: [1, 2, 3] },
+          x: "v1 * h / (v2 - v1)", d1: "v1 * h / (v2 + v1)", d2: "v2 * h / (v2 - v1)", d3: "(v2 - v1) * h / v1", d4: "v1 * h / v2" },
+        where: ["v1 < v2", "x <= 8", "x * 60 == round(x * 60)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: { tr: "saat", en: "hours", de: "Stunden" }, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir kamyon saatte {v1} km hızla A şehrinden yola çıkıyor. {h} saat sonra aynı yerden ve aynı yönde bir otomobil saatte {v2} km hızla hareket ediyor. Otomobil yola çıktıktan kaç saat sonra kamyona yetişir?",
+          "A truck leaves city A at {v1} km/h. {h} hour(s) later, a car leaves the same place in the same direction at {v2} km/h. How many hours after it sets off does the car catch up with the truck?",
+          "Ein Lkw fährt mit {v1} km/h aus Stadt A los. {h} Stunde(n) später fährt vom selben Ort in dieselbe Richtung ein Auto mit {v2} km/h los. Nach wie vielen Stunden Fahrt holt das Auto den Lkw ein?"),
+        steps: {
+          tr: ["Otomobil yola çıktığında kamyon {v1} · {h} = {=v1*h} km öndedir.", "Aynı yönde gittikleri için aradaki uzaklık her saat {v2} − {v1} = {=v2-v1} km kapanır.", "Yetişme süresi: {=v1*h} / {=v2-v1} = {=x:k} saat."],
+          en: ["When the car sets off, the truck is {v1} · {h} = {=v1*h} km ahead.", "Moving in the same direction, the gap closes by {v2} − {v1} = {=v2-v1} km every hour.", "Time to catch up: {=v1*h} / {=v2-v1} = {=x:k} hours."],
+          de: ["Beim Start des Autos ist der Lkw {v1} · {h} = {=v1*h} km voraus.", "Bei gleicher Richtung schrumpft der Abstand jede Stunde um {v2} − {v1} = {=v2-v1} km.", "Zeit bis zum Einholen: {=v1*h} / {=v2-v1} = {=x:k} Stunden."],
+        } },
+      { vars: { a: { values: [3, 4, 5, 6, 8] }, b: { values: [6, 8, 10, 12, 15, 24] },
+          x: "a * b / (b - a)", d1: "a * b / (a + b)", d2: "b - a", d3: "(a + b) / 2", d4: "a * b / (b + a) + a" },
+        where: ["a < b", "x <= 30", "x * 60 == round(x * 60)", ...POS, ...distinct(ANS)],
+        answer: "x", unit: { tr: "saat", en: "hours", de: "Stunden" }, distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Boş bir su deposunu A musluğu tek başına {a} saatte dolduruyor. Deponun dibindeki B musluğu ise dolu depoyu tek başına {b} saatte boşaltıyor. İki musluk birlikte açılırsa boş depo kaç saatte dolar?",
+          "Tap A alone fills an empty water tank in {a} hours. Tap B at the bottom of the tank empties the full tank alone in {b} hours. If both taps are opened together, in how many hours is the empty tank filled?",
+          "Hahn A allein füllt einen leeren Wassertank in {a} Stunden. Hahn B am Boden leert den vollen Tank allein in {b} Stunden. In wie vielen Stunden ist der leere Tank voll, wenn beide Hähne gleichzeitig offen sind?"),
+        steps: {
+          tr: ["A saatte deponun 1/{a} kısmını doldurur, B 1/{b} kısmını boşaltır.", "Birlikte saatte dolan kısım: 1/{a} − 1/{b} = {=1/a-1/b:k}.", "Dolma süresi bunun tersidir: {=x:k} saat. (Sık hata: boşaltan musluğu da dolduruyormuş gibi eklemek.)"],
+          en: ["A fills 1/{a} of the tank per hour, B empties 1/{b}.", "Net filling per hour: 1/{a} − 1/{b} = {=1/a-1/b:k}.", "The filling time is the reciprocal: {=x:k} hours. (Common mistake: adding the emptying tap as if it filled too.)"],
+          de: ["A füllt pro Stunde 1/{a} des Tanks, B leert 1/{b}.", "Netto pro Stunde: 1/{a} − 1/{b} = {=1/a-1/b:k}.", "Die Füllzeit ist der Kehrwert: {=x:k} Stunden. (Häufiger Fehler: den ablassenden Hahn so addieren, als würde er auch füllen.)"],
+        } },
+      { vars: { C: { values: [200, 400, 500, 800, 1000] }, p: { values: [40, 50, 60, 80, 100] }, q: { values: [10, 20, 25, 30] },
+          E: "C * (100 + p) / 100", x: "E * (100 - q) / 100 - C", d1: "C * (p - q) / 100", d2: "E - C", d3: "E * q / 100", d4: "E * (100 - q) / 100" },
+        where: ["x > 0", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "TL", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir satıcı maliyeti {C} TL olan bir bisikletin etiket fiyatını maliyetin %{p} fazlası olarak belirliyor. Bisikleti etiket fiyatı üzerinden %{q} indirimle satarsa kaç TL kâr eder?",
+          "A seller sets the label price of a bicycle that cost {C} TL at {p}% above the cost. If the bicycle is sold at a {q}% discount on the label price, how many TL profit does the seller make?",
+          "Ein Händler setzt den Etikettenpreis eines Fahrrads, das {C} TL gekostet hat, {p} % über dem Einkaufspreis fest. Wie viele TL Gewinn macht er, wenn er das Fahrrad mit {q} % Rabatt auf den Etikettenpreis verkauft?"),
+        steps: {
+          tr: ["Etiket fiyatı: {C} · {=100+p}/100 = {E} TL.", "%{q} indirimli satış fiyatı: {E} · {=100-q}/100 = {=E*(100-q)/100} TL.", "Kâr: {=E*(100-q)/100} − {C} = {=x:k} TL. (Sık hata: yüzdeleri çıkarıp %{=p-q} kâr saymak.)"],
+          en: ["Label price: {C} · {=100+p}/100 = {E} TL.", "Sale price after {q}% discount: {E} · {=100-q}/100 = {=E*(100-q)/100} TL.", "Profit: {=E*(100-q)/100} − {C} = {=x:k} TL. (Common mistake: subtracting the percentages and counting a {=p-q}% profit.)"],
+          de: ["Etikettenpreis: {C} · {=100+p}/100 = {E} TL.", "Verkaufspreis nach {q} % Rabatt: {E} · {=100-q}/100 = {=E*(100-q)/100} TL.", "Gewinn: {=E*(100-q)/100} − {C} = {=x:k} TL. (Häufiger Fehler: die Prozente abziehen und {=p-q} % Gewinn rechnen.)"],
+        } },
+      { vars: { a: { values: [2, 3, 4] }, b: { values: [3, 4, 5] }, c: { values: [1, 4, 5, 6] }, d: { values: [1, 3, 4, 5] }, t: { min: 2, max: 8 },
+          K: "c * b * t - a * d * t", x: "(a + b) * t", d1: "a * t + b * t + K", d2: "a * t", d3: "b * t", d4: "(c + d) * t" },
+        where: ["a < b", "gcd(a, b) == 1", "gcd(c, d) == 1", "c * b > a * d", "K % d == 0", "K / d >= 2", "K / d <= 10", "x >= 15", "x <= 40", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir sınıfta kız öğrencilerin sayısının erkek öğrencilerin sayısına oranı {a}/{b} olarak veriliyor. Sınıfa {=K/d} kız öğrenci daha katıldığında bu oran {c}/{d} oluyor. Başlangıçta sınıfta kaç öğrenci vardı?",
+          "In a class, the ratio of the number of girls to the number of boys is {a}/{b}. When {=K/d} more girls join the class, this ratio becomes {c}/{d}. How many students were in the class at first?",
+          "In einer Klasse ist das Verhältnis der Anzahl der Mädchen zur Anzahl der Jungen {a}/{b}. Als {=K/d} weitere Mädchen dazukommen, wird das Verhältnis {c}/{d}. Wie viele Kinder waren anfangs in der Klasse?"),
+        steps: {
+          tr: ["Başlangıçta kızlar {a}t, erkekler {b}t kişidir.", "({a}t + {=K/d}) / {b}t = {c}/{d} → {d} · ({a}t + {=K/d}) = {c} · {b}t → {=c*b-a*d}t = {K} → t = {t}.", "Başlangıçtaki öğrenci sayısı: ({a} + {b}) · {t} = {x}."],
+          en: ["At first there are {a}t girls and {b}t boys.", "({a}t + {=K/d}) / {b}t = {c}/{d} → {d} · ({a}t + {=K/d}) = {c} · {b}t → {=c*b-a*d}t = {K} → t = {t}.", "Students at first: ({a} + {b}) · {t} = {x}."],
+          de: ["Anfangs gibt es {a}t Mädchen und {b}t Jungen.", "({a}t + {=K/d}) / {b}t = {c}/{d} → {d} · ({a}t + {=K/d}) = {c} · {b}t → {=c*b-a*d}t = {K} → t = {t}.", "Anfangs waren es ({a} + {b}) · {t} = {x} Kinder."],
+        } },
+    ],
+  });
+})();

@@ -366,6 +366,7 @@
     "fizik-basinc-ht1.js",
     "matematik-sayilar.js",
     "matematik-rasyonel.js",
+    "matematik-problemler.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

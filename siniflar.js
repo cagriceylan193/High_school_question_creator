@@ -366,5 +366,6 @@
     "fizik-basinc-ht1.js": "9",
     "matematik-sayilar.js": "tyt",
     "matematik-rasyonel.js": "tyt",
+    "matematik-problemler.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
