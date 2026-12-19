@@ -1,0 +1,256 @@
+// MATEMATİK · TYT temel matematik — Sayılar, bölünebilme, EBOB ve EKOK (ilk matematik ailesi, #212).
+//   Aile "mat-ebob-ekok": kolay (EBOB ya da EKOK'u doğrudan bulma), orta (kalanlı sayma, EBOB·EKOK = a·b,
+//   çevreye eşit aralıklı dikim, pistte buluşma), zor (iki adım: üç sayının EKOK'u + basamak koşulu, döşeme +
+//   maliyet, küp oluşturma, belli sürede kaç kez buluşma, üç varilin EBOB'u + toplam kap).
+// Matematik kalıpları fizik kalıplarıyla aynı motoru kullanır: subject "matematik", konu anahtarları "mat-" ile başlar.
+// Bu sorular YKS 2027 (TYT) içindir; Maarif 9. sınıf programında karşılığı ayrıca eşlenmedi
+// (questions/_mufredat-matematik.js: 0 = yalnız TYT'de çıkar).
+// Tüm sorular ve metinler bu proje için özgün olarak yazılmıştır (MEB/ÖSYM/yayınevi sorularından alınmamıştır).
+// Cevaplar kodla hesaplanır; tools/solvers-matematik-sayilar.js bağımsız olarak (deneme yoluyla) yeniden hesaplar.
+// Çeldiriciler d1…d4 değişkenlerinde; 'where' koşulları hepsinin birbirinden ve doğru cevaptan farklı olmasını sağlar.
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  const add = (t) => QB.add({ subject: "matematik", topic: "mat-sayilar", grade: 9, aile: "mat-ebob-ekok", celdiriciIsaret: true, ...t });
+  const distinct = (exprs) => {
+    const out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`(${exprs[i]}) != (${exprs[j]})`);
+    return out;
+  };
+  const ANS = ["x", "d1", "d2", "d3", "d4"];
+  const POS = ANS.map((v) => `${v} > 0`);
+  const DK = { tr: "dakika", en: "min", de: "min" };
+  const SN = { tr: "saniye", en: "s", de: "s" };
+
+  // ---------- 1) Kolay: EBOB ya da EKOK'u doğrudan bulma ----------
+  add({
+    id: "mat-tyt-ebob-ekok-dogrudan", level: 1,
+    vars: {
+      a: { values: [6, 8, 9, 10, 12, 15, 18] },
+      b: { values: [4, 6, 10, 12, 14, 15, 16, 20, 24] },
+      x: "lcm(a, b)", d1: "a * b", d2: "gcd(a, b)", d3: "a + b", d4: "lcm(a, b) + min(a, b)",
+    },
+    where: ["a != b", "gcd(a, b) > 1", "lcm(a, b) != max(a, b)", ...distinct(ANS)],
+    answer: "x", unit: DK, distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir otogardan A firmasının otobüsleri {a} dakikada bir, B firmasının otobüsleri {b} dakikada bir kalkıyor. İki firmanın otobüsleri saat 08.00'de birlikte kalktığına göre en az kaç dakika sonra yeniden birlikte kalkarlar?",
+      "At a bus station, company A's buses leave every {a} minutes and company B's buses leave every {b} minutes. Buses of both companies leave together at 08:00. After at least how many minutes do they leave together again?",
+      "An einem Busbahnhof fahren die Busse von Firma A alle {a} Minuten und die von Firma B alle {b} Minuten ab. Um 8:00 Uhr fahren Busse beider Firmen gemeinsam ab. Nach frühestens wie vielen Minuten fahren sie wieder gemeinsam ab?"),
+    steps: {
+      tr: ["Birlikte kalkış süresi hem {a} hem {b} sayısının katı olmalı; en küçüğü aranır: EKOK({a}, {b}).", "{a} ve {b} sayılarının ortak bölenlerinin en büyüğü {=gcd(a,b)}; EKOK = {a} · {b} / {=gcd(a,b)} = {x}.", "Otobüsler en az {x} dakika sonra yeniden birlikte kalkar. (Sık hata: iki sayıyı çarpmak; bu da ortak kattır ama en küçüğü değildir.)"],
+      en: ["The time until they leave together must be a multiple of both {a} and {b}; we need the smallest one: LCM({a}, {b}).", "The greatest common divisor of {a} and {b} is {=gcd(a,b)}; LCM = {a} · {b} / {=gcd(a,b)} = {x}.", "The buses leave together again after at least {x} minutes. (Common mistake: multiplying the numbers; that is a common multiple but not the least one.)"],
+      de: ["Die Zeit bis zur gemeinsamen Abfahrt muss ein Vielfaches von {a} und {b} sein; gesucht ist das kleinste: kgV({a}, {b}).", "Der größte gemeinsame Teiler von {a} und {b} ist {=gcd(a,b)}; kgV = {a} · {b} / {=gcd(a,b)} = {x}.", "Die Busse fahren frühestens nach {x} Minuten wieder gemeinsam ab. (Häufiger Fehler: die Zahlen multiplizieren; das ist ein gemeinsames Vielfaches, aber nicht das kleinste.)"],
+    },
+    // Kurgular: otobüs kalkışları (EKOK), kurdele kesme (EBOB), kare fayans sayısı, öğrenci grupları (EKOK), hediye paketi (EBOB)
+    scenarios: [
+      {},
+      { vars: { g: { values: [6, 8, 12, 18] }, m: { values: [2, 3, 4, 5, 7] }, n: { values: [3, 5, 7, 8, 9] },
+          a: "g * m", b: "g * n", x: "g", d1: "g * 2", d2: "g / 2", d3: "m + n", d4: "abs(a - b)" },
+        where: ["m < n", "gcd(m, n) == 1", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "cm", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir terzinin elinde {a} cm ve {b} cm uzunluğunda iki kurdele var. Terzi iki kurdeleyi de hiç artık kalmayacak biçimde eşit uzunlukta parçalara kesecektir. Bir parçanın uzunluğu en çok kaç cm olabilir?",
+          "A tailor has two ribbons, {a} cm and {b} cm long. Both ribbons are to be cut into pieces of equal length with nothing left over. At most how many cm long can one piece be?",
+          "Eine Schneiderin hat zwei Bänder von {a} cm und {b} cm Länge. Beide sollen ohne Rest in gleich lange Stücke geschnitten werden. Wie viele cm darf ein Stück höchstens lang sein?"),
+        steps: {
+          tr: ["Parça uzunluğu hem {a} hem {b} sayısını tam bölmeli; en büyüğü aranır: EBOB({a}, {b}).", "{a} = {g} · {m} ve {b} = {g} · {n}; {m} ile {n} aralarında asal olduğundan EBOB = {g}.", "Bir parça en çok {x} cm olabilir; toplam {=m+n} parça çıkar."],
+          en: ["The piece length must divide both {a} and {b}; we need the largest such number: GCD({a}, {b}).", "{a} = {g} · {m} and {b} = {g} · {n}; since {m} and {n} are coprime, GCD = {g}.", "One piece can be at most {x} cm long; there are {=m+n} pieces in total."],
+          de: ["Die Stücklänge muss {a} und {b} teilen; gesucht ist die größte solche Zahl: ggT({a}, {b}).", "{a} = {g} · {m} und {b} = {g} · {n}; da {m} und {n} teilerfremd sind, ist ggT = {g}.", "Ein Stück ist höchstens {x} cm lang; insgesamt entstehen {=m+n} Stücke."],
+        } },
+      { vars: { g: { values: [20, 25, 30, 40, 50, 60] }, m: { values: [2, 3, 4, 5] }, n: { values: [3, 5, 7, 8, 9] },
+          a: "g * m", b: "g * n", x: "m * n", d1: "g", d2: "m + n", d3: "2 * (m + n)", d4: "(m + 1) * (n + 1)" },
+        where: ["m < n", "gcd(m, n) == 1", ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Kısa kenarı {a} cm, uzun kenarı {b} cm olan dikdörtgen biçimindeki bir oda zemini, kesilmeden ve boşluk kalmadan birbirinin aynısı olan kare fayanslarla döşenecektir. Fayanslar olabildiğince büyük seçilirse en az kaç fayans kullanılır?",
+          "A rectangular room floor with a short side of {a} cm and a long side of {b} cm is to be covered with identical square tiles, without cutting any tile and without gaps. If the tiles are chosen as large as possible, at least how many tiles are used?",
+          "Ein rechteckiger Zimmerboden mit der kurzen Seite {a} cm und der langen Seite {b} cm soll lückenlos und ohne Zuschneiden mit gleichen quadratischen Fliesen belegt werden. Wie viele Fliesen werden mindestens gebraucht, wenn die Fliesen so groß wie möglich gewählt werden?"),
+        steps: {
+          tr: ["Fayansın kenarı hem {a} hem {b} sayısını bölmeli; en büyüğü EBOB({a}, {b}) = {g} cm.", "Kısa kenara {a} / {g} = {m}, uzun kenara {b} / {g} = {n} fayans sığar.", "Fayans sayısı: {m} · {n} = {x}."],
+          en: ["The tile side must divide both {a} and {b}; the largest is GCD({a}, {b}) = {g} cm.", "{a} / {g} = {m} tiles fit along the short side and {b} / {g} = {n} along the long side.", "Number of tiles: {m} · {n} = {x}."],
+          de: ["Die Fliesenkante muss {a} und {b} teilen; die größte ist ggT({a}, {b}) = {g} cm.", "An die kurze Seite passen {a} / {g} = {m}, an die lange {b} / {g} = {n} Fliesen.", "Anzahl der Fliesen: {m} · {n} = {x}."],
+        } },
+      { vars: { a: { values: [4, 6, 8, 9, 10, 12] }, b: { values: [6, 10, 14, 15, 16, 18] },
+          x: "lcm(a, b)", d1: "a * b", d2: "gcd(a, b)", d3: "a + b", d4: "lcm(a, b) + a" },
+        where: ["a < b", "gcd(a, b) > 1", "lcm(a, b) != b", ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir okulun öğrencileri tören için {a} kişilik ya da {b} kişilik sıralara dizildiğinde hiçbir öğrenci açıkta kalmıyor. Bu okulda en az kaç öğrenci vardır?",
+          "For a ceremony, the students of a school can be lined up in rows of {a} or in rows of {b} with no student left over. At least how many students does the school have?",
+          "Die Schülerinnen und Schüler einer Schule lassen sich für eine Feier in Reihen zu {a} oder zu {b} Personen aufstellen, ohne dass jemand übrig bleibt. Wie viele Schülerinnen und Schüler hat die Schule mindestens?"),
+        steps: {
+          tr: ["Öğrenci sayısı hem {a} hem {b} sayısının katıdır; en küçüğü EKOK({a}, {b}).", "EBOB({a}, {b}) = {=gcd(a,b)} olduğundan EKOK = {a} · {b} / {=gcd(a,b)} = {x}.", "Okulda en az {x} öğrenci vardır."],
+          en: ["The number of students is a multiple of both {a} and {b}; the least one is LCM({a}, {b}).", "Since GCD({a}, {b}) = {=gcd(a,b)}, LCM = {a} · {b} / {=gcd(a,b)} = {x}.", "The school has at least {x} students."],
+          de: ["Die Schülerzahl ist ein Vielfaches von {a} und {b}; das kleinste ist kgV({a}, {b}).", "Da ggT({a}, {b}) = {=gcd(a,b)}, ist kgV = {a} · {b} / {=gcd(a,b)} = {x}.", "Die Schule hat mindestens {x} Schülerinnen und Schüler."],
+        } },
+      { vars: { g: { values: [4, 6, 8, 9, 12] }, m: { values: [3, 4, 5, 7] }, n: { values: [5, 7, 8, 9] },
+          a: "g * m", b: "g * n", x: "g", d1: "lcm(a, b)", d2: "m + n", d3: "b - a", d4: "m * n" },
+        where: ["m < n", "gcd(m, n) == 1", ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğretmen {a} kurşun kalem ve {b} silgiyi, hiç artmayacak biçimde ve her öğrenciye eşit sayıda kalem ile eşit sayıda silgi düşecek şekilde öğrencilere dağıtacaktır. Bu dağıtım en çok kaç öğrenciye yapılabilir?",
+          "A teacher will hand out {a} pencils and {b} erasers to students so that nothing is left over and every student gets the same number of pencils and the same number of erasers. To at most how many students can this be done?",
+          "Eine Lehrerin verteilt {a} Bleistifte und {b} Radiergummis so an Schülerinnen und Schüler, dass nichts übrig bleibt und alle gleich viele Bleistifte und gleich viele Radiergummis bekommen. An höchstens wie viele Kinder ist das möglich?"),
+        steps: {
+          tr: ["Öğrenci sayısı hem {a} hem {b} sayısını bölmeli; en büyüğü EBOB({a}, {b}).", "{a} = {g} · {m}, {b} = {g} · {n} ve {m} ile {n} aralarında asal: EBOB = {g}.", "En çok {x} öğrenciye dağıtılır; her öğrenci {m} kalem ve {n} silgi alır."],
+          en: ["The number of students must divide both {a} and {b}; the largest is GCD({a}, {b}).", "{a} = {g} · {m}, {b} = {g} · {n}, and {m} and {n} are coprime: GCD = {g}.", "At most {x} students; each gets {m} pencils and {n} erasers."],
+          de: ["Die Anzahl der Kinder muss {a} und {b} teilen; die größte ist ggT({a}, {b}).", "{a} = {g} · {m}, {b} = {g} · {n}, und {m} und {n} sind teilerfremd: ggT = {g}.", "Höchstens {x} Kinder; jedes bekommt {m} Bleistifte und {n} Radiergummis."],
+        } },
+    ],
+  });
+
+  // ---------- 2) Orta: kalanlı sayma, EBOB · EKOK = a · b, çevreye dikim, pistte buluşma ----------
+  add({
+    id: "mat-tyt-ebob-ekok-kalan", level: 2,
+    vars: {
+      a: { values: [4, 6, 8, 9, 10, 12] }, b: { values: [6, 10, 12, 14, 15, 16, 18] }, r: { min: 1, max: 3 },
+      L: "lcm(a, b)", x: "L + r", d1: "L - r", d2: "L", d3: "a * b + r", d4: "L + 2 * r",
+    },
+    where: ["a < b", "gcd(a, b) > 1", "L != b", "r < a", ...distinct(ANS)],
+    answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "Bir çiftçi topladığı yumurtaları {a} yumurtalık ya da {b} yumurtalık kolilere yerleştirdiğinde her seferinde {r} yumurta artıyor. Çiftçinin {r} taneden fazla yumurtası olduğuna göre en az kaç yumurtası vardır?",
+      "A farmer packs the collected eggs into boxes of {a} or boxes of {b}, and each time {r} eggs are left over. The farmer has more than {r} eggs. At least how many eggs does the farmer have?",
+      "Ein Landwirt verpackt die gesammelten Eier in Kartons zu {a} oder zu {b} Stück; jedes Mal bleiben {r} Eier übrig. Er hat mehr als {r} Eier. Wie viele Eier hat er mindestens?"),
+    steps: {
+      tr: ["Yumurta sayısından {r} çıkarılırsa kalan sayı hem {a} hem {b} ile tam bölünür.", "Bu sayıların en küçüğü (sıfırdan büyük) EKOK({a}, {b}) = {L}.", "Yumurta sayısı en az {L} + {r} = {x}. (Sık hata: kalanı çıkarmak ya da eklemeyi unutmak.)"],
+      en: ["If {r} is subtracted from the number of eggs, the result is divisible by both {a} and {b}.", "The smallest positive such number is LCM({a}, {b}) = {L}.", "The number of eggs is at least {L} + {r} = {x}. (Common mistake: subtracting the remainder or forgetting to add it.)"],
+      de: ["Zieht man {r} von der Anzahl der Eier ab, ist das Ergebnis durch {a} und {b} teilbar.", "Die kleinste positive solche Zahl ist kgV({a}, {b}) = {L}.", "Die Anzahl der Eier ist mindestens {L} + {r} = {x}. (Häufiger Fehler: den Rest abziehen oder vergessen, ihn zu addieren.)"],
+    },
+    // Kurgular: yumurta kolisi (fazla), boncuk dizme (eksik), EBOB·EKOK ile ikinci sayı, bahçe çevresine ağaç, koşu pisti
+    scenarios: [
+      {},
+      { vars: { a: { values: [4, 5, 6, 8, 9] }, b: { values: [6, 10, 12, 15] }, r: { min: 1, max: 3 },
+          L: "lcm(a, b)", x: "L - r", d1: "L + r", d2: "L", d3: "a * b - r", d4: "L - 2 * r" },
+        where: ["a < b", "L != b", "r < a", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Ece, elindeki boncukları {a} boncuklu ya da {b} boncuklu bilekliklere dizmek istiyor. İki durumda da son bilekliği tamamlamak için {r} boncuğu eksik kalıyor. Ece'nin en az kaç boncuğu vardır?",
+          "Emma wants to thread her beads into bracelets of {a} beads or bracelets of {b} beads. In both cases she is {r} beads short of finishing the last bracelet. At least how many beads does she have?",
+          "Lea möchte ihre Perlen zu Armbändern mit {a} oder mit {b} Perlen auffädeln. In beiden Fällen fehlen ihr {r} Perlen, um das letzte Armband fertig zu machen. Wie viele Perlen hat sie mindestens?"),
+        steps: {
+          tr: ["Boncuk sayısına {r} eklenirse sayı hem {a} hem {b} ile tam bölünür.", "Bu sayıların en küçüğü EKOK({a}, {b}) = {L}.", "Boncuk sayısı en az {L} − {r} = {x}."],
+          en: ["If {r} is added to the number of beads, the result is divisible by both {a} and {b}.", "The smallest such number is LCM({a}, {b}) = {L}.", "The number of beads is at least {L} − {r} = {x}."],
+          de: ["Addiert man {r} zur Anzahl der Perlen, ist das Ergebnis durch {a} und {b} teilbar.", "Die kleinste solche Zahl ist kgV({a}, {b}) = {L}.", "Die Anzahl der Perlen ist mindestens {L} − {r} = {x}."],
+        } },
+      { vars: { g: { values: [3, 4, 5, 6, 8] }, p: { values: [2, 3, 4, 5] }, q: { values: [3, 5, 7, 9] },
+          a: "g * p", L: "g * p * q", x: "g * q", d1: "L / g", d2: "L - a", d3: "q", d4: "a * q" },
+        where: ["p < q", "gcd(p, q) == 1", ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "İki doğal sayının en büyük ortak böleni {g}, en küçük ortak katı {L} sayısıdır. Sayılardan biri {a} olduğuna göre diğeri kaçtır?",
+          "The greatest common divisor of two natural numbers is {g} and their least common multiple is {L}. One of the numbers is {a}. What is the other one?",
+          "Der größte gemeinsame Teiler zweier natürlicher Zahlen ist {g}, ihr kleinstes gemeinsames Vielfaches ist {L}. Eine der Zahlen ist {a}. Wie lautet die andere?"),
+        steps: {
+          tr: ["İki sayının çarpımı, EBOB ile EKOK'un çarpımına eşittir: {a} · y = {g} · {L}.", "{g} · {L} = {=g*L}.", "y = {=g*L} / {a} = {x}."],
+          en: ["The product of two numbers equals the product of their GCD and LCM: {a} · y = {g} · {L}.", "{g} · {L} = {=g*L}.", "y = {=g*L} / {a} = {x}."],
+          de: ["Das Produkt zweier Zahlen ist gleich dem Produkt aus ggT und kgV: {a} · y = {g} · {L}.", "{g} · {L} = {=g*L}.", "y = {=g*L} / {a} = {x}."],
+        } },
+      { vars: { g: { values: [3, 4, 5, 6, 8, 10] }, m: { values: [2, 3, 4, 5] }, n: { values: [3, 5, 7, 9] },
+          a: "g * m", b: "g * n", x: "2 * (m + n)", d1: "m + n", d2: "2 * (m + n) + 4", d3: "2 * (m + n) + 1", d4: "m * n" },
+        where: ["m < n", "gcd(m, n) == 1", ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Kenar uzunlukları {a} m ve {b} m olan dikdörtgen biçimindeki bir bahçenin çevresine, aralarındaki uzaklıklar eşit ve olabildiğince büyük olacak biçimde fidan dikilecektir. Bahçenin her köşesine birer fidan dikileceğine göre en az kaç fidan gerekir?",
+          "Saplings are to be planted around the edge of a rectangular garden with sides {a} m and {b} m, with equal and as large as possible distances between them. A sapling is planted at each corner of the garden. At least how many saplings are needed?",
+          "Um einen rechteckigen Garten mit den Seiten {a} m und {b} m sollen Setzlinge in gleichen, möglichst großen Abständen gepflanzt werden. In jede Ecke kommt ein Setzling. Wie viele Setzlinge werden mindestens gebraucht?"),
+        steps: {
+          tr: ["Aralık hem {a} hem {b} sayısını bölmeli (köşelerde fidan var); en büyüğü EBOB({a}, {b}) = {g} m.", "Çevre: 2 · ({a} + {b}) = {=2*(a+b)} m.", "Kapalı bir çizgide fidan sayısı aralık sayısına eşittir: {=2*(a+b)} / {g} = {x}. (Sık hata: düz çizgideki gibi 1 eklemek ya da köşeler için 4 eklemek.)"],
+          en: ["The spacing must divide both {a} and {b} (there are saplings at the corners); the largest is GCD({a}, {b}) = {g} m.", "Perimeter: 2 · ({a} + {b}) = {=2*(a+b)} m.", "On a closed path, the number of saplings equals the number of gaps: {=2*(a+b)} / {g} = {x}. (Common mistake: adding 1 as on a straight line, or adding 4 for the corners.)"],
+          de: ["Der Abstand muss {a} und {b} teilen (in den Ecken stehen Setzlinge); der größte ist ggT({a}, {b}) = {g} m.", "Umfang: 2 · ({a} + {b}) = {=2*(a+b)} m.", "Auf einem geschlossenen Weg ist die Anzahl der Setzlinge gleich der Anzahl der Abstände: {=2*(a+b)} / {g} = {x}. (Häufiger Fehler: wie auf einer Strecke 1 addieren oder 4 für die Ecken addieren.)"],
+        } },
+      { vars: { a: { values: [40, 45, 48, 50, 60, 72] }, b: { values: [54, 60, 64, 75, 80, 90, 96] },
+          L: "lcm(a, b)", x: "L / a", d1: "L / b", d2: "L / gcd(a, b)", d3: "b / gcd(a, b) + 1", d4: "L / a + L / b" },
+        where: ["a < b", "L != b", "L <= 1200", ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Kerem dairesel bir koşu pistinde bir turu {a} saniyede, Zeynep ise {b} saniyede koşuyor. İkisi başlangıç çizgisinden aynı anda ve aynı yönde koşmaya başlıyor. İkisi başlangıç çizgisinde ilk kez yeniden karşılaştığında Kerem kaç tur koşmuş olur?",
+          "On a circular running track, Lucas runs one lap in {a} seconds and Mia in {b} seconds. They start together from the start line in the same direction. When they first meet again at the start line, how many laps has Lucas run?",
+          "Auf einer runden Laufbahn läuft Felix eine Runde in {a} Sekunden und Marie in {b} Sekunden. Beide starten gleichzeitig an der Startlinie in dieselbe Richtung. Wie viele Runden ist Felix gelaufen, wenn sie sich zum ersten Mal wieder an der Startlinie treffen?"),
+        steps: {
+          tr: ["İkisinin başlangıç çizgisinde buluştuğu an hem {a} hem {b} saniyenin katıdır; ilki EKOK({a}, {b}) = {L} s.", "Bu sürede Kerem {L} / {a} tur koşar.", "Kerem {x} tur, Zeynep {=L/b} tur koşmuş olur."],
+          en: ["The moment they meet at the start line is a multiple of both {a} s and {b} s; the first one is LCM({a}, {b}) = {L} s.", "In this time Lucas runs {L} / {a} laps.", "Lucas has run {x} laps and Mia {=L/b} laps."],
+          de: ["Der Zeitpunkt des Treffens an der Startlinie ist ein Vielfaches von {a} s und {b} s; der erste ist kgV({a}, {b}) = {L} s.", "In dieser Zeit läuft Felix {L} / {a} Runden.", "Felix ist {x} Runden gelaufen, Marie {=L/b} Runden."],
+        } },
+    ],
+  });
+
+  // ---------- 3) Zor: iki adım ----------
+  add({
+    id: "mat-tyt-ebob-ekok-iki-adim", level: 3,
+    vars: {
+      a: { values: [3, 4, 5, 6] }, b: { values: [4, 6, 8, 9, 10] }, c: { values: [6, 8, 10, 12, 15] }, r: { min: 1, max: 2 },
+      L: "lcm(lcm(a, b), c)", k: "ceil((100 - r) / L)", x: "k * L + r",
+      d1: "L + r", d2: "x + L", d3: "k * L - r", d4: "a * b * c + r",
+    },
+    where: ["a < b", "b < c", "L <= 90", "L != c", "x >= 100", "x <= 999", ...distinct(ANS)],
+    answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "{a}, {b} ve {c} ile bölündüğünde her birinden {r} kalanını veren üç basamaklı en küçük doğal sayı kaçtır?",
+      "What is the smallest three-digit natural number that leaves a remainder of {r} when divided by each of {a}, {b} and {c}?",
+      "Welche ist die kleinste dreistellige natürliche Zahl, die bei Division durch {a}, {b} und {c} jeweils den Rest {r} lässt?"),
+    steps: {
+      tr: ["Sayıdan {r} çıkarılınca kalan sayı {a}, {b} ve {c} ile tam bölünür, yani EKOK({a}, {b}, {c}) = {L} sayısının katıdır.", "Sayı {L} · k + {r} biçimindedir. Üç basamaklı olması için {L} · k + {r} ≥ 100 olmalı; en küçük k = {k}.", "Sayı: {L} · {k} + {r} = {x}."],
+      en: ["Subtracting {r} gives a number divisible by {a}, {b} and {c}, i.e. a multiple of LCM({a}, {b}, {c}) = {L}.", "The number has the form {L} · k + {r}. For three digits we need {L} · k + {r} ≥ 100; the smallest k is {k}.", "Number: {L} · {k} + {r} = {x}."],
+      de: ["Zieht man {r} ab, ist die Zahl durch {a}, {b} und {c} teilbar, also ein Vielfaches von kgV({a}, {b}, {c}) = {L}.", "Die Zahl hat die Form {L} · k + {r}. Für drei Stellen muss {L} · k + {r} ≥ 100 sein; das kleinste k ist {k}.", "Zahl: {L} · {k} + {r} = {x}."],
+    },
+    // Kurgular: üç basamaklı sayı (EKOK + basamak), döşeme + maliyet (EBOB + çarpma), küp oluşturma (EKOK + hacim),
+    // üç lamba belli sürede (EKOK + bölme), üç varil (EBOB + toplam)
+    scenarios: [
+      {},
+      { vars: { g: { values: [20, 25, 30, 40, 50] }, m: { values: [3, 4, 5] }, n: { values: [5, 7, 8, 9] }, f: { values: [15, 20, 25, 30, 40] },
+          a: "g * m", b: "g * n", x: "m * n * f", d1: "g * f", d2: "(m + n) * f", d3: "(m + 1) * (n + 1) * f", d4: "m * n * f * 2" },
+        where: ["m < n", "gcd(m, n) == 1", ...distinct(ANS)],
+        answer: "x", unit: "TL", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Kenarları {a} cm ve {b} cm olan dikdörtgen biçimindeki bir balkon zemini, kesilmeden ve boşluk kalmadan olabildiğince büyük, birbirinin aynısı kare karolarla döşenecektir. Karoların tanesi {f} TL olduğuna göre karolar için en az kaç TL ödenir?",
+          "A rectangular balcony floor with sides {a} cm and {b} cm is to be covered, without cutting and without gaps, with identical square tiles that are as large as possible. One tile costs {f} TL. At least how many TL are paid for the tiles?",
+          "Ein rechteckiger Balkonboden mit den Seiten {a} cm und {b} cm soll ohne Zuschneiden und lückenlos mit möglichst großen, gleichen quadratischen Platten belegt werden. Eine Platte kostet {f} TL. Wie viele TL kosten die Platten mindestens?"),
+        steps: {
+          tr: ["Karonun kenarı EBOB({a}, {b}) = {g} cm olur.", "Karo sayısı: ({a} / {g}) · ({b} / {g}) = {m} · {n} = {=m*n}.", "Ödenecek tutar: {=m*n} · {f} = {x} TL."],
+          en: ["The tile side is GCD({a}, {b}) = {g} cm.", "Number of tiles: ({a} / {g}) · ({b} / {g}) = {m} · {n} = {=m*n}.", "Amount paid: {=m*n} · {f} = {x} TL."],
+          de: ["Die Plattenkante ist ggT({a}, {b}) = {g} cm.", "Anzahl der Platten: ({a} / {g}) · ({b} / {g}) = {m} · {n} = {=m*n}.", "Kosten: {=m*n} · {f} = {x} TL."],
+        } },
+      { vars: { a: { values: [2, 3, 4, 5, 6] }, b: { values: [4, 6, 8, 9, 10] }, c: { values: [6, 8, 10, 12, 15] },
+          L: "lcm(lcm(a, b), c)", x: "L * L * L / (a * b * c)", d1: "L", d2: "L * L / (a * b)", d3: "a * b * c", d4: "x * 2" },
+        where: ["a < b", "b < c", "L <= 30", "L != c", ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Boyutları {a} cm, {b} cm ve {c} cm olan dikdörtgenler prizması biçimindeki tahta bloklar aynı yönde yan yana ve üst üste konarak içi dolu bir küp yapılacaktır. Bu iş için en az kaç blok gerekir?",
+          "Wooden blocks shaped like rectangular boxes measuring {a} cm, {b} cm and {c} cm are placed side by side and on top of each other, all in the same orientation, to build a solid cube. At least how many blocks are needed?",
+          "Holzklötze in Form eines Quaders mit den Maßen {a} cm, {b} cm und {c} cm werden gleich ausgerichtet neben- und aufeinandergelegt, sodass ein massiver Würfel entsteht. Wie viele Klötze braucht man mindestens?"),
+        steps: {
+          tr: ["Küpün kenarı {a}, {b} ve {c} sayılarının ortak katı olmalı; en küçüğü EKOK({a}, {b}, {c}) = {L} cm.", "Küpün hacmi {L}³ = {=L*L*L} cm³, bir bloğun hacmi {a} · {b} · {c} = {=a*b*c} cm³.", "Blok sayısı: {=L*L*L} / {=a*b*c} = {x}."],
+          en: ["The cube's edge must be a common multiple of {a}, {b} and {c}; the smallest is LCM({a}, {b}, {c}) = {L} cm.", "Volume of the cube: {L}³ = {=L*L*L} cm³; volume of one block: {a} · {b} · {c} = {=a*b*c} cm³.", "Number of blocks: {=L*L*L} / {=a*b*c} = {x}."],
+          de: ["Die Würfelkante muss ein gemeinsames Vielfaches von {a}, {b} und {c} sein; das kleinste ist kgV({a}, {b}, {c}) = {L} cm.", "Würfelvolumen: {L}³ = {=L*L*L} cm³; Volumen eines Klotzes: {a} · {b} · {c} = {=a*b*c} cm³.", "Anzahl der Klötze: {=L*L*L} / {=a*b*c} = {x}."],
+        } },
+      { vars: { a: { values: [4, 6, 8, 9] }, b: { values: [6, 10, 12, 15] }, c: { values: [10, 12, 18, 20] }, M: { values: [10, 15, 20, 30] },
+          L: "lcm(lcm(a, b), c)", x: "floor(M * 60 / L)", d1: "x + 1", d2: "floor(M * 60 / lcm(a, b))", d3: "floor(M * 60 / c)", d4: "L" },
+        where: ["a < b", "b < c", "L <= 180", "L != c", "x >= 2", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir kavşaktaki üç uyarı lambasından ilki {a} saniyede bir, ikincisi {b} saniyede bir, üçüncüsü {c} saniyede bir yanıp sönüyor. Üç lamba saat 20.00'de birlikte yandıktan sonraki {M} dakika içinde üçü birlikte kaç kez daha yanar?",
+          "At a junction, the first of three warning lights flashes every {a} seconds, the second every {b} seconds and the third every {c} seconds. After all three flash together at 20:00, how many more times do they flash together within the next {M} minutes?",
+          "An einer Kreuzung blinkt die erste von drei Warnleuchten alle {a} Sekunden, die zweite alle {b} Sekunden und die dritte alle {c} Sekunden. Wie oft blinken alle drei in den {M} Minuten nach dem gemeinsamen Blinken um 20:00 Uhr noch gemeinsam?"),
+        steps: {
+          tr: ["Üçünün birlikte yandığı anlar EKOK({a}, {b}, {c}) = {L} saniyede bir tekrarlanır.", "{M} dakika = {=M*60} saniye.", "Bu sürede {=M*60} / {L} sayısının tam kısmı kadar, yani {x} kez daha birlikte yanarlar (20.00'deki yanma sayılmaz)."],
+          en: ["The moments when all three flash together repeat every LCM({a}, {b}, {c}) = {L} seconds.", "{M} minutes = {=M*60} seconds.", "In this time they flash together the whole-number part of {=M*60} / {L} times, i.e. {x} more times (the flash at 20:00 is not counted)."],
+          de: ["Die Zeitpunkte, an denen alle drei gemeinsam blinken, wiederholen sich alle kgV({a}, {b}, {c}) = {L} Sekunden.", "{M} Minuten = {=M*60} Sekunden.", "In dieser Zeit blinken sie so oft gemeinsam wie der ganzzahlige Teil von {=M*60} / {L}, also noch {x}-mal (das Blinken um 20:00 Uhr zählt nicht)."],
+        } },
+      { vars: { g: { values: [5, 6, 8, 10, 12, 15] }, p: { values: [2, 3, 4] }, q: { values: [5, 7] }, s: { values: [9, 11, 13] },
+          a: "g * p", b: "g * q", c: "g * s", x: "p + q + s", d1: "g", d2: "x * g", d3: "lcm(lcm(p, q), s)", d4: "x + 3" },
+        where: ["gcd(gcd(p, q), s) == 1", ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir zeytinyağı üreticisinin üç varilinde {a} litre, {b} litre ve {c} litre yağ var. Yağlar, karıştırılmadan ve hiç artmadan, birbirinin aynısı ve olabildiğince büyük bidonlara doldurulacaktır. Tüm bidonlar tam dolu olacağına göre en az kaç bidon gerekir?",
+          "An olive oil producer has {a} litres, {b} litres and {c} litres of oil in three barrels. Without mixing and without any oil left over, the oil is to be filled into identical cans that are as large as possible. All cans will be completely full. At least how many cans are needed?",
+          "Ein Olivenölhersteller hat in drei Fässern {a} Liter, {b} Liter und {c} Liter Öl. Das Öl soll ungemischt und ohne Rest in gleiche, möglichst große Kanister gefüllt werden. Alle Kanister sind ganz voll. Wie viele Kanister braucht man mindestens?"),
+        steps: {
+          tr: ["Bidonun hacmi {a}, {b} ve {c} sayılarını bölmeli; en büyüğü EBOB({a}, {b}, {c}) = {g} litre.", "Her varil için bidon sayısı: {a} / {g} = {p}, {b} / {g} = {q}, {c} / {g} = {s}.", "Toplam: {p} + {q} + {s} = {x} bidon."],
+          en: ["The can volume must divide {a}, {b} and {c}; the largest is GCD({a}, {b}, {c}) = {g} litres.", "Cans per barrel: {a} / {g} = {p}, {b} / {g} = {q}, {c} / {g} = {s}.", "Total: {p} + {q} + {s} = {x} cans."],
+          de: ["Das Kanistervolumen muss {a}, {b} und {c} teilen; das größte ist ggT({a}, {b}, {c}) = {g} Liter.", "Kanister je Fass: {a} / {g} = {p}, {b} / {g} = {q}, {c} / {g} = {s}.", "Insgesamt: {p} + {q} + {s} = {x} Kanister."],
+        } },
+    ],
+  });
+})();

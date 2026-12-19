@@ -1,0 +1,8 @@
+// Matematik kalıplarının Maarif (2026) sınıfları — fizikteki questions/_mufredat.js'in matematik karşılığı.
+// 0 = Maarif programıyla henüz eşlenmedi: kalıp yalnız TYT/AYT'de çıkar (TYT/AYT ayrımı kalıbın 'grade' alanına göre).
+// Pilot (TYT temel matematik) bilerek 0: EBOB/EKOK ve rasyonel sayılar Maarif'te ortaokul konusu; 9. sınıf eşlemesi ayrı iş.
+QB.curriculum({
+  "mat-tyt-ebob-ekok-dogrudan": 0,
+  "mat-tyt-ebob-ekok-kalan": 0,
+  "mat-tyt-ebob-ekok-iki-adim": 0,
+});

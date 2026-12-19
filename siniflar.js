@@ -6,6 +6,7 @@
   g.QB_SINIF = {
     "_maarif.js": "*",
     "_mufredat.js": "*",
+    "_mufredat-matematik.js": "*",
     "_surum.js": "*",
     "_ortak.js": "*",
     "fizik.js": "9 10 11 tyt",
@@ -95,7 +96,7 @@
     "fizik-cekim-bhh-ayt.js": "12 ayt",
     "fizik-modern-ayt.js": "12 ayt",
     "fizik-mekanik-ayt.js": "11 ayt",
-    "ornekler.js": "*",
+    "ornekler.js": "9 tyt",
     "cozumler.js": "*",
     "fizik-momentum-yeni.js": "12 ayt",
     "fizik-aile3.js": "11 12 tyt ayt",
@@ -363,5 +364,6 @@
     "fizik-elektrostatik-ht1.js": "tyt",
     "fizik-hareket-ht1.js": "10 tyt",
     "fizik-basinc-ht1.js": "9",
+    "matematik-sayilar.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

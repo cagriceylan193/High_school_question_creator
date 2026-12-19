@@ -439,6 +439,35 @@
       box.append(el("label", { class: "chip grade-chip", for: id }, input, gradeName(g)));
     }
   }
+  // Ders seçimi (Fizik / Matematik; tek seçim). Yalnız birden çok ders açıksa görünür.
+  // Matematik konu anahtarları "mat-" ile başlar: konudan ders bulunur (sınıfı inmemiş kalıplar için de).
+  function subjectOfTopic(k) {
+    return /^mat-/.test(String(k || "")) ? "matematik" : "fizik";
+  }
+  // Sayfa açılışında ders: bağlantıdaki ?ders=…; öğretmen bağlantısında (?kod=…) ders yoksa fizik
+  // (eski bağlantılar ve anahtarlar birebir aynı kalır); yoksa konudan, yoksa bu tarayıcıda son seçilen.
+  function initialSubject(storeKey) {
+    const S = QB.SUBJECTS;
+    const u = params.get("ders");
+    if (S.includes(u)) return u;
+    const konu = params.get("konu");
+    if (konu) return subjectOfTopic(konu.split(",")[0]);
+    if (params.get("kod")) return S[0];
+    const sv = storageGet(storeKey || "qb-ders");
+    return S.includes(sv) ? sv : S[0];
+  }
+  function renderSubjectChips(box, onChange) {
+    const wrap = box.closest(".subject-field") || box;
+    box.innerHTML = "";
+    wrap.hidden = QB.SUBJECTS.length < 2;
+    for (const s of QB.SUBJECTS) {
+      const id = box.id + "-" + s;
+      const input = el("input", { type: "radio", name: box.id + "-s", id, value: s });
+      input.checked = QB.subject() === s;
+      input.addEventListener("change", () => { QB.setSubject(s); if (onChange) onChange(s); });
+      box.append(el("label", { class: "chip grade-chip", for: id }, input, subjectName(s)));
+    }
+  }
   function pickedGrade(box) {
     const i = box.querySelector("input:checked");
     return i ? i.value : "";
@@ -634,6 +663,9 @@
     renderTopicChips,
     pickedTopics,
     renderGradeChips,
+    renderSubjectChips,
+    subjectOfTopic,
+    initialSubject,
     pickedGrade,
     gradeName,
     renderLevelChips,

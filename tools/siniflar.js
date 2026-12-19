@@ -35,7 +35,7 @@ function load(root, want) {
 function compute(root) {
   const { QB, LISTE, fileOf } = load(root);
   const groups = new Map(LISTE.map((f) => [f, new Set()]));
-  for (const g of QB.GROUPS) for (const t of QB.poolFor(g)) groups.get(fileOf.get(t.id)).add(g);
+  for (const g of QB.GROUPS) for (const t of QB.poolFor(g, "*")) groups.get(fileOf.get(t.id)).add(g);
   const map = {};
   for (const f of LISTE) {
     const s = groups.get(f);
@@ -75,7 +75,7 @@ function compareGroup(full, map, g, errors, seeds) {
   const need = (f) => !(f in map) || map[f] === "*" || map[f].split(" ").includes(g);
   const sub = load(ROOT, need);
   if (sub.QB.problems.length) errors.push(`siniflar: ${g} grubu tek başına yüklenince ${sub.QB.problems.length} kalıp reddedildi (ilk: ${sub.QB.problems[0].id}: ${sub.QB.problems[0].message})`);
-  const a = full.QB.poolFor(g).map((t) => t.id), b = sub.QB.poolFor(g).map((t) => t.id);
+  const a = full.QB.poolFor(g, "*").map((t) => t.id), b = sub.QB.poolFor(g, "*").map((t) => t.id);
   if (a.join() !== b.join()) {
     const eksik = a.filter((id) => !b.includes(id));
     errors.push(`siniflar: ${g} grubunun havuzu tek başına yüklenince farklı (${a.length} ↔ ${b.length}; eksik ilk: ${eksik.slice(0, 3).join(", ")}). node tools/siniflar.js --yaz`);
@@ -94,20 +94,22 @@ function compareGroup(full, map, g, errors, seeds) {
       }
     }
   }
-  // Sınavlar: birkaç ayar × iki sürüm
-  const topics = [...new Set(full.QB.poolFor(g).map((t) => full.QB.topicOf(t)))];
+  // Sınavlar: her ders × birkaç ayar × iki sürüm
+  for (const subj of full.QB.SUBJECTS) {
+  const topics = [...new Set(full.QB.poolFor(g, subj).map((t) => full.QB.topicOf(t)))];
   const sets = [
     { count: 10 }, { count: 30 }, { count: 44, levels: [2] }, { count: 8, topics: topics.slice(0, 1) },
     { count: 15, formats: ["test"] }, { count: 13, topics: topics.slice(1, 3), levels: [1, 3] },
   ];
   for (const ver of [1, full.QB.CONTENT_VERSION]) {
     sets.forEach((s, k) => {
-      const o = Object.assign({ student: "Sınıf Deneme", code: "SINIF-" + k, group: g, ver, topics: [], levels: [], formats: [] }, s);
+      const o = Object.assign({ student: "Sınıf Deneme", code: "SINIF-" + k, group: g, ver, topics: [], levels: [], formats: [], subjects: [subj] }, s);
       const x = full.QB.buildExam(Object.assign({}, o)), y = sub.QB.buildExam(Object.assign({}, o));
       if (x.map((i) => i.tpl.id).join() !== y.map((i) => i.tpl.id).join() || sig(full.QB, x) !== sig(sub.QB, y)) {
-        errors.push(`siniflar: ${g} grubu, v${ver}, ${k + 1}. sınav ayarı yalnız grubun dosyalarıyla farklı çıkıyor`);
+        errors.push(`siniflar: ${g} grubu (${subj}), v${ver}, ${k + 1}. sınav ayarı yalnız grubun dosyalarıyla farklı çıkıyor`);
       }
     });
+  }
   }
 }
 
@@ -135,7 +137,7 @@ function zincir(full, map, errors) {
     }
     QB.templates.sort((a, b) => (key.has(a) ? key.get(a) : Infinity) - (key.has(b) ? key.get(b) : Infinity));
     for (const x of done) {
-      if (full.QB.poolFor(x).map((t) => t.id).join() !== QB.poolFor(x).map((t) => t.id).join()) {
+      if (full.QB.poolFor(x, "*").map((t) => t.id).join() !== QB.poolFor(x, "*").map((t) => t.id).join()) {
         errors.push(`siniflar: gruplar sırayla yüklenince ${x} havuzunun sırası tam yüklemeden farklı (${[...done].join(", ")} sonrası)`);
         return;
       }

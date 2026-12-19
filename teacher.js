@@ -17,7 +17,15 @@
   $("tab-preview").addEventListener("click", () => showTab("preview"));
 
   // --- Cevap anahtarı ---------------------------------------------------------
+  // Ders (Fizik / Matematik): bu tarayıcıda öğretmenin son seçtiği ders
+  QB.setSubject(UI.initialSubject("qb-t-ders"));
   function renderTopics() {
+    UI.renderSubjectChips($("subjects"), (s) => {
+      UI.storageSet("qb-t-ders", s);
+      $("gradeErr").hidden = true;
+      pvFilled = false;
+      renderTopics();
+    });
     const saved = QB.GROUPS.includes(UI.storageGet("qb-t-grade")) ? UI.storageGet("qb-t-grade") : "";
     UI.renderGradeChips($("grades"), saved, (g) => {
       UI.storageSet("qb-t-grade", g);
@@ -54,7 +62,7 @@
     const students = $("students").value.split("\n").map((s) => s.trim()).filter(Boolean);
     // İçerik sürümü: yeni sınavlar en yeni sürümle; v1 yalnız eski (sürümsüz) bağlantı/anahtarı yeniden üretmek için
     const ver = $("ver") ? QB.verOf($("ver").value) : QB.CONTENT_VERSION;
-    return { group: UI.pickedGrade($("grades")), code: $("code").value.trim(), count: Number($("count").value), topics: UI.pickedTopics($("topics")), levels: UI.pickedLevels($("levels")), formats: UI.pickedFormats($("formats")), students, ver };
+    return { subject: QB.subject(), group: UI.pickedGrade($("grades")), code: $("code").value.trim(), count: Number($("count").value), topics: UI.pickedTopics($("topics")), levels: UI.pickedLevels($("levels")), formats: UI.pickedFormats($("formats")), students, ver };
   }
 
   $("keyForm").addEventListener("submit", (e) => {
@@ -68,7 +76,7 @@
     qbSinifYukle([f.group], () => {
       current = {
         ...f,
-        rows: f.students.map((student) => ({ student, items: QB.buildExam({ student, code: f.code, count: f.count, topics: f.topics, levels: f.levels, formats: f.formats, group: f.group, ver: f.ver }) })),
+        rows: f.students.map((student) => ({ student, items: QB.buildExam({ student, code: f.code, count: f.count, topics: f.topics, levels: f.levels, formats: f.formats, group: f.group, ver: f.ver, subjects: [f.subject] }) })),
       };
       renderKey();
     });
@@ -78,6 +86,8 @@
     const u = new URL("sorular.html", location.href);
     u.searchParams.set("kod", current.code);
     u.searchParams.set("n", current.count);
+    // Fizik dışındaki ders bağlantıya yazılır; dersiz bağlantı fizik sayılır (eski bağlantılar aynı kalır)
+    if (current.subject && current.subject !== QB.SUBJECTS[0]) u.searchParams.set("ders", current.subject);
     if (current.group) u.searchParams.set("sinif", current.group);
     if (current.topics.length) u.searchParams.set("konu", current.topics.join(","));
     if (current.levels.length) u.searchParams.set("zorluk", current.levels.join(","));
@@ -121,7 +131,7 @@
       tbody.append(tr);
     }
     // Başlık: yazdırılan anahtarda hangi sınava ait olduğu görünsün
-    const cap = [t("tabKey"), `${t("codeLabel")}: ${QB.codeLabel(current.code, current.ver)}`, current.group ? UI.gradeName(current.group) : "", new Date().toLocaleDateString(lang)].filter(Boolean).join(" · ");
+    const cap = [t("tabKey"), `${t("codeLabel")}: ${QB.codeLabel(current.code, current.ver)}`, QB.SUBJECTS.length > 1 ? UI.subjectName(current.subject) : "", current.group ? UI.gradeName(current.group) : "", new Date().toLocaleDateString(lang)].filter(Boolean).join(" · ");
     out.append(el("p", { class: "key-caption" }, cap));
     out.append(el("div", { class: "table-scroll" }, el("table", {}, el("thead", {}, head), tbody)));
 
@@ -231,7 +241,7 @@
   function renderPreviewFilters() {
     pvFilled = true;
     fillSelect($("pvGrade"), QB.GROUPS.map((g) => [g, UI.gradeName(g)]));
-    const pool = $("pvGrade").value ? QB.poolFor($("pvGrade").value) : QB.active();
+    const pool = $("pvGrade").value ? QB.poolFor($("pvGrade").value) : QB.active().filter((x) => x.subject === QB.subject());
     fillSelect($("pvTopic"), UI.topicKeys(pool).map((k) => [k, UI.topicName(k)]));
     const have = new Set(pool.map(QB.levelOf));
     fillSelect($("pvLevel"), [1, 2, 3].filter((lv) => have.has(lv)).map((lv) => [String(lv), UI.levelName(lv)]));
@@ -246,7 +256,7 @@
     if (!pvFilled) renderPreviewFilters();
     const g = $("pvGrade").value, tp = $("pvTopic").value, lv = Number($("pvLevel").value);
     const q = fold($("pvSearch").value.trim());
-    matches = (g ? QB.poolFor(g) : QB.active()).filter((tpl) =>
+    matches = (g ? QB.poolFor(g) : QB.active().filter((x) => x.subject === QB.subject())).filter((tpl) =>
       (!tp || QB.topicOf(tpl) === tp) &&
       (!lv || QB.levelOf(tpl) === lv) &&
       (!q || fold(tpl.id + " " + metaOf(tpl)).includes(q)));

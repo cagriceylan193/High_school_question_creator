@@ -314,6 +314,23 @@
     return new Intl.NumberFormat(LOCALES[lang] || lang, opts).format(r === 0 ? 0 : r).replace("-", "−");
   }
 
+  // Kesir biçimi (matematik): v'yi paydası en çok maxQ olan sadeleştirilmiş p/q'ya çevirir; olmuyorsa null.
+  function fracParts(v, maxQ = 10000) {
+    if (!Number.isFinite(v)) return null;
+    for (let q = 1; q <= maxQ; q++) {
+      const p = Math.round(v * q);
+      if (Math.abs(v * q - p) <= 1e-9 * Math.max(1, Math.abs(v * q))) { const g = gcd(Math.abs(p), q) || 1; return [p / g, q / g]; }
+    }
+    return null;
+  }
+  // "3/4", "−7/2", tam sayıysa "5"; kesre çevrilemiyorsa ondalık
+  function fracString(v, lang) {
+    const f = fracParts(v);
+    if (!f) return formatNum(v, 4, lang);
+    if (f[1] === 1) return formatNum(f[0], 0, lang);
+    return (f[0] < 0 ? "−" : "") + Math.abs(f[0]) + "/" + f[1];
+  }
+
   function decimalsOf(x) {
     const s = String(x);
     if (s.includes("e")) return 4;
@@ -610,8 +627,8 @@
         const parts = tpl.parts.map((pt) => {
           if (pt.kind === "number") {
             const a = evaluate(pt.answer, scope);
-            if (!Number.isFinite(a)) bad = true;
-            return { kind: "number", answer: a, d: pt.decimals ?? (Number.isInteger(round(a, 6)) ? 0 : 2) };
+            if (!Number.isFinite(a) || (pt.kesir && !fracParts(a, 1000))) bad = true;
+            return { kind: "number", answer: a, d: pt.decimals ?? (pt.kesir ? 6 : Number.isInteger(round(a, 6)) ? 0 : 2), kesir: !!pt.kesir };
           }
           if (pt.kind === "select") {
             if (pt.change) {
@@ -648,7 +665,8 @@
 
       const answer = evaluate(tpl.answer, scope);
       if (!Number.isFinite(answer)) continue;
-      const d = tpl.decimals ?? (Number.isInteger(round(answer, 6)) ? 0 : 2);
+      if (tpl.kesir && !fracParts(answer, 1000)) continue;
+      const d = tpl.decimals ?? (tpl.kesir ? 6 : Number.isInteger(round(answer, 6)) ? 0 : 2);
       let choices = null;
       if (type === "mc") choices = buildChoices(tpl, scope, answer, d, rng);
       return { ...base, answer, d, choices };
@@ -740,7 +758,18 @@
       // celdiriciIsaret (yalnız yeni kalıplar): cevapla aynı işaretli olmayan (yuvarlama artığı 0, ters işaret) çeldirici
       // alınmaz; bilinçli "0" çeldirici ifadesi korunur.
       if ((tpl.celdiriciIsaret || (tpl.base && tpl.base.celdiriciIsaret)) && !keepSign(v) && String(ex).trim() !== "0") continue;
+      if (tpl.kesir && !fracParts(v, 1000)) continue;
       if (Number.isFinite(v) && !seen.has(v)) { seen.add(v); opts.push(v); }
+    }
+    // Kesirli kalıp: eksik çeldiriciler cevabın paydasıyla komşu kesirlerden (ondalık artık çıkmaz)
+    if (tpl.kesir) {
+      const [p0, q0] = fracParts(answer, 1000) || [Math.round(answer), 1];
+      for (let k = 1; opts.length < n && k < 400; k++) {
+        const v = key((p0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2)) / q0);
+        if (!keepSign(v) || seen.has(v)) continue;
+        seen.add(v);
+        opts.push(v);
+      }
     }
     // Yeterli çeldirici yoksa doğru cevaba yakın değerler üret.
     const unit = Math.pow(10, -d);
@@ -767,7 +796,9 @@
     // (dallar içinde {x} gibi yer tutucular ve iç içe bir {if:…} kullanılabilir)
     const IF = /\{if:([^{}|]+)\|((?:[^{}|]|\{[^{}]*\})*)\|((?:[^{}|]|\{[^{}]*\})*)\}/g;
     for (let k = 0; k < 4 && text.includes("{if:"); k++) text = text.replace(IF, (m, c, a, b) => (evaluate(c, inst.scope) ? a : b));
-    return text.replace(/\{(=)?\s*([^{}]+?)\s*(?::(\d+))?\}/g, (m, eq, body, dd) => {
+    return text.replace(/\{(=)?\s*([^{}]+?)\s*(?::(\d+|k))?\}/g, (m, eq, body, dd) => {
+      // {=a/b:k} → sadeleştirilmiş kesir (3/4)
+      if (dd === "k") return wrap(fracString(eq ? evaluate(body, inst.scope) : inst.scope[body], lang));
       let v, d = dd !== undefined ? Number(dd) : undefined;
       if (eq) v = evaluate(body, inst.scope);
       else {
@@ -1016,7 +1047,7 @@
     const p = inst.parts[i];
     if (p.kind === "number") {
       const u = partUnit(inst, i, lang);
-      return formatNum(p.answer, p.d, lang) + (u ? " " + u : "");
+      return (p.kesir ? fracString(p.answer, lang) : formatNum(p.answer, p.d, lang)) + (u ? " " + u : "");
     }
     if (p.kind === "select") return partOptions(inst, i, lang)[p.answer];
     return partModel(inst, i, lang).replace(/<[^>]+>/g, "");
@@ -1067,7 +1098,7 @@
 
   function valueString(inst, v, lang) {
     const u = unitFor(inst, lang);
-    return formatNum(v, inst.d, lang) + (u ? " " + u : "");
+    return (inst.tpl.kesir ? fracString(v, lang) : formatNum(v, inst.d, lang)) + (u ? " " + u : "");
   }
 
   const LETTERS = "ABCDEFGHIJ";
@@ -1154,14 +1185,23 @@
     if (g === "12") return maarifGrade(tpl) === 12 || gr === 12;
     return maarifGrade(tpl) === Number(g);
   }
-  function poolFor(g) {
-    return active().filter((t) => inGroup(t, g));
+  // Dersler (config.js activeSubjects; boşsa yalnız fizik). Sayfa seçili dersi setSubject ile verir;
+  // poolFor(g) yalnız o dersin kalıplarını, poolFor(g, "*") bütün dersleri döndürür.
+  // Ders verilmeyen buildExam seçili dersle (varsayılan fizik) kurulur: dersiz eski bağlantılar birebir aynı kalır.
+  const SUBJECTS = (CONFIG.activeSubjects && CONFIG.activeSubjects.length ? CONFIG.activeSubjects : ["fizik"]).slice();
+  let SUBJECT = SUBJECTS[0];
+  function setSubject(s) { if (SUBJECTS.includes(s)) SUBJECT = s; return SUBJECT; }
+  function subject() { return SUBJECT; }
+  function poolFor(g, s) {
+    const sub = s === undefined ? SUBJECT : s;
+    return active().filter((t) => inGroup(t, g) && (sub === "*" || !sub || t.subject === sub));
   }
 
   const NO_REPEAT_MAX = 12;
   // ver: içerik sürümü (yoksa en yenisi). Eski (v1) bağlantı/anahtar/kayıt için ver: 1.
   function buildExam(opt) {
     const ver = verArg(opt && opt.ver);
+    opt = Object.assign({}, opt, { subjects: opt && opt.subjects && opt.subjects.length ? opt.subjects : [SUBJECT] });
     return ver === 1 ? buildExamV1(opt) : buildExamV2(opt, ver);
   }
 
@@ -1170,7 +1210,7 @@
     const seed = examSeed(student, code);
     let pool = ids
       ? ids.map((id) => active().find((t) => t.id === id)).filter(Boolean)
-      : poolFor(group).filter((t) =>
+      : poolFor(group, "*").filter((t) =>
         inVersion(t, 1) &&
         (!subjects || !subjects.length || subjects.includes(t.subject)) &&
         (!topics || !topics.length || topics.includes(topicOf(t))) &&
@@ -1223,7 +1263,7 @@
     const bySeen = (list) => list.map((t, i) => [t, i]).sort((a, b) => (seen[a[0].id] || 0) - (seen[b[0].id] || 0) || a[1] - b[1]).map((x) => x[0]);
     let pool = ids
       ? ids.map((id) => active().find((t) => t.id === id)).filter(Boolean)
-      : poolFor(group).filter((t) => fits(t, true));
+      : poolFor(group, "*").filter((t) => fits(t, true));
     // Aynı 'aile' alanına sahip kalıplardan (aynı düzeneğin kolay/orta/zor sürümleri) bir testte yalnız biri girer (yalnız v2).
     const oneOfFamily = (list, taken = new Set()) => list.filter((t) => { if (!t.aile) return true; if (taken.has(t.aile)) return false; taken.add(t.aile); return true; });
     if (!ids) pool = shuffle(pool, makeRng("pick", normalize(code), salt || ""));
@@ -1237,7 +1277,7 @@
     // kullanılmamış kalıplar eklenir (kolaydan zora sıralamada yerini alır).
     let widened = 0;
     if (long && !ids && levels && levels.length) {
-      let extra = poolFor(group).filter((t) => fits(t, false) && !levels.includes(levelOf(t)));
+      let extra = poolFor(group, "*").filter((t) => fits(t, false) && !levels.includes(levelOf(t)));
       extra = shuffle(extra, makeRng("pick", normalize(code), salt || "", "diger-zorluk"));
       if (seen) extra = bySeen(extra);
       pool.forEach((t) => t.aile && families.add(t.aile));
@@ -1682,6 +1722,8 @@
     makeRng,
     normalize,
     formatNum,
+    fracParts,
+    fracString,
     generate,
     scenarioTpl,
     kurguCount,
@@ -1719,6 +1761,9 @@
     maarifGrade,
     inGroup,
     poolFor,
+    SUBJECTS,
+    setSubject,
+    subject,
     parseAnswer,
     answerReadings,
     splitAnswer,

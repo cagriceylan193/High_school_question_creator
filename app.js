@@ -10,6 +10,9 @@
 
   // --- Başlangıç formu --------------------------------------------------------
   const p = UI.params;
+  // Ders (Fizik / Matematik): bağlantıdaki ?ders=…, konudan, ya da bu tarayıcıda son seçilen.
+  // Öğretmen bağlantısında ders yazılı değilse fizik: eski bağlantılar birebir aynı sınavı kurar.
+  QB.setSubject(UI.initialSubject("qb-ders"));
   const wantedTopics = p.get("konu") ? p.get("konu").split(",") : null;
   const wantedLevels = p.get("zorluk") ? p.get("zorluk").split(",").map(Number) : null;
   const wantedFormats = p.get("bicim") ? p.get("bicim").split(",") : null;
@@ -31,6 +34,11 @@
     }
   }
   function renderTopics() {
+    UI.renderSubjectChips($("subjects"), (s) => {
+      UI.storageSet("qb-ders", s);
+      $("gradeErr").hidden = true;
+      renderTopics();
+    });
     UI.renderGradeChips($("grades"), urlGrade || savedGrade, (g) => {
       UI.storageSet("qb-grade", g);
       $("gradeErr").hidden = true;
@@ -154,12 +162,13 @@
     }
     // Bağlantıdaki kodla (çeşitlilik kapalı) kurulan sınav bağlantının sürümünü alır; diğerleri en yeni sürümü
     const ver = urlCode && !opt.ids && seedCode === code && code === urlCode ? urlVer : QB.CONTENT_VERSION;
-    const items = QB.buildExam({ student, code: seedCode, count, topics, levels, formats, seen, ids: opt.ids, group: opt.group, ver });
+    const subject = opt.ids ? "" : QB.subject();
+    const items = QB.buildExam({ student, code: seedCode, count, topics, levels, formats, seen, ids: opt.ids, group: opt.group, ver, subjects: subject ? [subject] : null });
     // Seçime uyan hiç soru yoksa boş sınav açma; formda açıkça söyle.
     noMatchNote().hidden = items.length > 0;
     if (!items.length) { noMatchNote().scrollIntoView({ block: "nearest" }); return; }
     markSeen(items);
-    exam = { student, code, seedCode, ver, count, topics, levels, formats, group: opt.group || "", items, info: items.info, responses: items.map(() => null), checked: false, savedId: null, retry: !!opt.ids, flags: [] };
+    exam = { student, code, seedCode, ver, count, topics, levels, formats, group: opt.group || "", subject, items, info: items.info, responses: items.map(() => null), checked: false, savedId: null, retry: !!opt.ids, flags: [] };
     setLimit(opt.ids ? 0 : opt.limit);
     showExam();
     saveExam();
@@ -182,7 +191,7 @@
     const info = exam.info || {};
     return {
       v: 1, sv: exam.ver, student: exam.student, code: exam.code, seedCode: exam.seedCode, count: exam.count,
-      topics: exam.topics, levels: exam.levels, formats: exam.formats, group: exam.group, retry: exam.retry,
+      topics: exam.topics, levels: exam.levels, formats: exam.formats, group: exam.group, subject: exam.subject || "", retry: exam.retry,
       ids: exam.items.map((i) => i.tpl.id),
       info: { requested: info.requested, distinct: info.distinct, repeated: !!info.repeated, widened: info.widened || 0 },
       responses: exam.responses, checked: exam.checked, savedId: exam.savedId, limit: exam.limit || 0, deadline: exam.deadline || 0, flags: exam.flags || [], cur: exam.cur || 0, at: Date.now(),
@@ -230,7 +239,7 @@
     const resp = Array.isArray(d.responses) && d.responses.length === items.length ? d.responses : items.map(() => null);
     exam = {
       student: d.student, code: d.code, seedCode: d.seedCode || d.code, ver, count: d.count, topics: d.topics, levels: d.levels,
-      formats: d.formats, group: d.group || "", items, info: items.info, responses: resp, checked: !!d.checked,
+      formats: d.formats, group: d.group || "", subject: d.subject || "", items, info: items.info, responses: resp, checked: !!d.checked,
       savedId: d.savedId || null, retry: !!d.retry,
       limit: d.limit > 0 ? d.limit : 0, deadline: d.limit > 0 ? d.deadline : 0,
       flags: Array.isArray(d.flags) ? d.flags.map(Boolean) : [],
@@ -718,6 +727,7 @@
       if (!exam || $("exam").hidden) return {};
       const c = { kod: exam.code };
       if (exam.group) c.sinif = exam.group;
+      if (exam.subject && exam.subject !== QB.SUBJECTS[0]) c.ders = exam.subject;
       if (exam.topics && exam.topics.length) c.konu = exam.topics.join(",");
       if (lastQ) c.soru = lastQ;
       return c;
@@ -824,7 +834,7 @@
     const d = loadSaved();
     const urlStart = p.get("ad") && p.get("kod") && qbKalipVar();
     const same = d && urlStart && !d.retry && (d.seedCode || d.code) === d.code && QB.verOf(d.sv) === urlVer &&
-      QB.examSeed(d.student, d.code) === QB.examSeed(p.get("ad"), p.get("kod")) && (!urlGrade || !d.group || d.group === urlGrade);
+      QB.examSeed(d.student, d.code) === QB.examSeed(p.get("ad"), p.get("kod")) && (!urlGrade || !d.group || d.group === urlGrade) && (!d.subject || d.subject === QB.subject());
     // Kontrol edilmiş kayıt ya da bağlantıdaki sayı/konu/süre kayıttan farklıysa eski sınav açılmaz: temiz sınav kurulur
     const sameSet = !!d && !d.checked &&
       (!p.get("n") || (urlN >= 1 && Math.min(100, urlN) === d.count)) &&

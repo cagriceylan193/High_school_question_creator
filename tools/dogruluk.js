@@ -5008,7 +5008,7 @@ function run(QB, opts = {}) {
     for (const T of [tpl, ...(tpl.scenarios || []).map((_, i) => QB.scenarioTpl(tpl, i))]) for (const l of QB.LANGS) if (l !== "tr" && T.text && T.text[l] && T.text[l] === T.text.tr && T.text.tr.length > 30) warn(`${tpl.id}${T.kurgu ? " kurgu " + T.kurgu : ""} (${l}): metin Türkçeyle aynı (çevrilmemiş olabilir)`);
   }
   for (const id of Object.keys(SOLVERS)) if (!QB.templates.some((t) => t.id === id)) errors.push(`tools/dogruluk.js: '${id}' adında şablon yok`);
-  for (const t of QB.active()) if ((!only || only(t.id)) && t.subject === "fizik" && QB.kindOf(t) !== "kavram" && !SOLVERS[t.id]) warn(`${t.id}: bağımsız çözüm yok (tools/dogruluk.js → SOLVERS tablosuna bir satır ekleyin)`);
+  for (const t of QB.active()) if ((!only || only(t.id)) && (t.subject === "fizik" || t.subject === "matematik") && QB.kindOf(t) !== "kavram" && !SOLVERS[t.id]) warn(`${t.id}: bağımsız çözüm yok (tools/dogruluk.js → SOLVERS tablosuna bir satır ekleyin)`);
   return { errors, warnings, summary: `Doğruluk: ${only ? `${pick.length}/${QB.templates.length}` : QB.templates.length} şablon × ${N} tohum × ${QB.LANGS.length} dil; ${solved} şablonun cevabı bağımsız olarak yeniden hesaplandı` };
 }
 

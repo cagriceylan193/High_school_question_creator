@@ -4,7 +4,7 @@ globalThis.QB_CONFIG = {
   languages: ["tr", "en", "de"],
   // Sitede kullanılan dersler. Boş liste [] = tüm dersler.
   // Diğer dersleri açmak için ekleyin: ["fizik", "matematik", "kimya"]
-  activeSubjects: ["fizik"],
+  activeSubjects: ["fizik", "matematik"],
   // Sayfa ilk açıldığında seçili dil.
   defaultLanguage: "tr",
   // Öğrenci sayfasında önceden yazılı gelen sınav kodu.
