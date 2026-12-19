@@ -154,4 +154,12 @@ QB.curriculum({
   "mat-tyt-sayi-dogrusu": 0,
   "mat-tyt-bolunebilme-2": 0,
   "mat-tyt-sayarak-cozum": 0,
+  "mat-tyt-basit-faiz": 0,
+  "mat-tyt-indirim-zincir": 0,
+  "mat-tyt-ortalama-2": 0,
+  "mat-tyt-oranli-paylasim": 0,
+  "mat-tyt-sayi-problemi-2": 0,
+  "mat-tyt-olcek-birim": 0,
+  "mat-tyt-ucret-tarife": 0,
+  "mat-tyt-tablo-okuma": 0,
 });
