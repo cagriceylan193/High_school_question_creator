@@ -87,4 +87,26 @@ S["mat-tyt-asal-carpan-bolen"] = (s) => {
   let z = 0; while (f % 10n === 0n) { f /= 10n; z++; }
   return z;
 };
+// Basamak analizi: rakamları deneyerek sayıyı gerçekten kurar
+S["mat-tyt-basamak-analizi"] = (s) => {
+  const k = s.kurgu || 1;
+  for (let A = 0; A <= 9; A++) for (let B = 0; B <= 9; B++) for (let C = 0; C <= 9; C++) {
+    if (k === 1 && C === 0 && A > 0 && B > 0 && sayi(A, B) - sayi(B, A) === s.D) return A - B;
+    if (k === 2 && C === 0 && A > 0 && B > 0 && A === s.A && sayi(A, B) + sayi(B, A) === s.S) return A + B;
+    if (k === 3 && A > 0 && C > 0 && B === 0 && sayi(A, B, C) - sayi(C, B, A) === s.D) return A - C;
+    if (k === 4 && C === 0 && A > 0 && A + B === s.s && A - B === s.d) return sayi(A, B);
+  }
+  for (let n = 10; n <= 99; n++) if (Number(String(n) + "0") - n === s.N) return n;
+  return NaN;
+};
+// Üslü sayılar: üssü deneyerek (2ⁿ, 3ⁿ… gerçekten hesaplanır)
+const usBul = (t, deger) => { for (let n = 0; n <= 60; n++) if (Math.pow(t, n) === deger) return n; return NaN; };
+S["mat-tyt-uslu-sayilar"] = (s) => {
+  const k = s.kurgu || 1;
+  if (k === 1) return usBul(2, Math.pow(2, s.a) * Math.pow(4, s.b));
+  if (k === 2) return usBul(3, Math.pow(Math.pow(3, s.a), s.b) / Math.pow(3, s.c));
+  if (k === 3) { let t = 0; for (let i = 0; i < s.t; i++) t += Math.pow(s.t, s.a); return usBul(s.t, t); }
+  if (k === 4) { let say = Math.pow(2, s.b); for (let dk = s.s; dk <= s.h * 60; dk += s.s) say *= 2; return usBul(2, say); }
+  return usBul(10, (s.V * 1000) / s.m);
+};
 module.exports = S;

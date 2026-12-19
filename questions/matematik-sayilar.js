@@ -408,4 +408,142 @@
         } },
     ],
   });
+  // ---------- 6) Orta: basamak analizi (AB, BA, ABC sayıları) ----------
+  add({
+    id: "mat-tyt-basamak-analizi", level: 2,
+    vars: { A: { min: 2, max: 9 }, B: { min: 1, max: 8 }, D: "9 * (A - B)", x: "A - B", d1: "A + B", d2: "if(x > 1, x - 1, x + 3)", d3: "2 * x", d4: "x + 2" },
+    where: ["A > B", ...POS, ...distinct(ANS)],
+    answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "AB ve BA iki basamaklı doğal sayılardır. AB − BA = {D} olduğuna göre A − B farkı kaçtır?",
+      "AB and BA are two-digit natural numbers. If AB − BA = {D}, what is A − B?",
+      "AB und BA sind zweistellige natürliche Zahlen. Wenn AB − BA = {D} ist, wie groß ist A − B?"),
+    steps: {
+      tr: ["Çözümleme: AB = 10A + B ve BA = 10B + A.", "AB − BA = 10A + B − 10B − A = 9 · (A − B).", "9 · (A − B) = {D} → A − B = {x}."],
+      en: ["Expanded form: AB = 10A + B and BA = 10B + A.", "AB − BA = 10A + B − 10B − A = 9 · (A − B).", "9 · (A − B) = {D} → A − B = {x}."],
+      de: ["Stellenwertschreibweise: AB = 10A + B und BA = 10B + A.", "AB − BA = 10A + B − 10B − A = 9 · (A − B).", "9 · (A − B) = {D} → A − B = {x}."],
+    },
+    // Kurgular: AB − BA, AB + BA, ABC − CBA, rakam toplamı ve farkı verilen dolap şifresi, sağına 0 yazınca artış
+    scenarios: [
+      {},
+      { vars: { A: { min: 1, max: 9 }, B: { min: 1, max: 9 }, S: "11 * (A + B)", x: "A + B", d1: "S / 10", d2: "S / 9", d3: "x + 1", d4: "abs(A - B) + 1" },
+        where: ["A != B", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir öğrenci iki basamaklı AB sayısının rakamlarının yerini değiştirerek BA sayısını yazıyor ve iki sayıyı topluyor. Toplam {S} çıktığına göre A + B kaçtır?",
+          "A student writes the two-digit number BA by swapping the digits of AB and adds the two numbers. The sum is {S}. What is A + B?",
+          "Ein Schüler vertauscht die Ziffern der zweistelligen Zahl AB, erhält BA und addiert beide Zahlen. Die Summe ist {S}. Wie groß ist A + B?"),
+        steps: {
+          tr: ["AB + BA = (10A + B) + (10B + A) = 11 · (A + B).", "11 · (A + B) = {S}.", "A + B = {x}."],
+          en: ["AB + BA = (10A + B) + (10B + A) = 11 · (A + B).", "11 · (A + B) = {S}.", "A + B = {x}."],
+          de: ["AB + BA = (10A + B) + (10B + A) = 11 · (A + B).", "11 · (A + B) = {S}.", "A + B = {x}."],
+        } },
+      { vars: { A: { min: 3, max: 9 }, C: { min: 1, max: 7 }, D: "99 * (A - C)", x: "A - C", d1: "D / 9", d2: "D / 100", d3: "x + 1", d4: "A + C" },
+        where: ["A > C", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "ABC ve CBA üç basamaklı doğal sayılardır. ABC − CBA = {D} olduğuna göre A − C farkı kaçtır?",
+          "ABC and CBA are three-digit natural numbers. If ABC − CBA = {D}, what is A − C?",
+          "ABC und CBA sind dreistellige natürliche Zahlen. Wenn ABC − CBA = {D} ist, wie groß ist A − C?"),
+        steps: {
+          tr: ["ABC = 100A + 10B + C, CBA = 100C + 10B + A.", "Fark: 99A − 99C = 99 · (A − C); ortadaki B rakamı sonucu etkilemez.", "99 · (A − C) = {D} → A − C = {x}."],
+          en: ["ABC = 100A + 10B + C, CBA = 100C + 10B + A.", "Difference: 99A − 99C = 99 · (A − C); the middle digit B does not matter.", "99 · (A − C) = {D} → A − C = {x}."],
+          de: ["ABC = 100A + 10B + C, CBA = 100C + 10B + A.", "Differenz: 99A − 99C = 99 · (A − C); die mittlere Ziffer B spielt keine Rolle.", "99 · (A − C) = {D} → A − C = {x}."],
+        } },
+      { vars: { A: { min: 2, max: 9 }, B: { min: 0, max: 8 }, s: "A + B", d: "A - B", x: "10 * A + B", d1: "10 * B + A", d2: "s * 10 + d", d3: "x + 10", d4: "x - 1" },
+        where: ["A > B", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Zeynep okul dolabının şifresinin iki basamaklı AB sayısı olduğunu ve A + B = {s}, A − B = {d} olduğunu hatırlıyor. Dolabın şifresi kaçtır?",
+          "Sophia remembers that the code of her school locker is the two-digit number AB, with A + B = {s} and A − B = {d}. What is the code?",
+          "Anna weiß, dass der Code ihres Schulspinds die zweistellige Zahl AB ist, mit A + B = {s} und A − B = {d}. Wie lautet der Code?"),
+        steps: {
+          tr: ["İki eşitlik taraf tarafa toplanır: 2A = {s} + {d} = {=s+d} → A = {A}.", "B = {s} − {A} = {B}.", "Şifre: AB = {x}. (Sık hata: rakamları ters yazmak.)"],
+          en: ["Add the two equations: 2A = {s} + {d} = {=s+d} → A = {A}.", "B = {s} − {A} = {B}.", "Code: AB = {x}. (Common mistake: writing the digits the other way round.)"],
+          de: ["Beide Gleichungen addieren: 2A = {s} + {d} = {=s+d} → A = {A}.", "B = {s} − {A} = {B}.", "Code: AB = {x}. (Häufiger Fehler: die Ziffern vertauschen.)"],
+        } },
+      { vars: { n: { min: 12, max: 98 }, N: "9 * n", x: "n", d1: "N / 10", d2: "N - n", d3: "n + 9", d4: "N / 11" },
+        where: ["n % 10 != 0", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "İki basamaklı bir AB sayısının sağına bir 0 rakamı yazıldığında elde edilen üç basamaklı sayı, AB sayısından {N} fazla oluyor. AB sayısı kaçtır?",
+          "When a digit 0 is written to the right of a two-digit number AB, the three-digit number obtained is {N} more than AB. What is AB?",
+          "Schreibt man an eine zweistellige Zahl AB rechts eine 0, so ist die entstehende dreistellige Zahl um {N} größer als AB. Wie lautet AB?"),
+        steps: {
+          tr: ["Sağına 0 yazmak sayıyı 10 ile çarpmaktır: AB0 = 10 · AB.", "Artış: 10 · AB − AB = 9 · AB = {N}.", "AB = {N} / 9 = {x}. (Sık hata: artışı 10'a bölmek.)"],
+          en: ["Writing a 0 on the right multiplies the number by 10: AB0 = 10 · AB.", "Increase: 10 · AB − AB = 9 · AB = {N}.", "AB = {N} / 9 = {x}. (Common mistake: dividing the increase by 10.)"],
+          de: ["Eine 0 rechts anhängen heißt mit 10 multiplizieren: AB0 = 10 · AB.", "Zuwachs: 10 · AB − AB = 9 · AB = {N}.", "AB = {N} / 9 = {x}. (Häufiger Fehler: den Zuwachs durch 10 teilen.)"],
+        } },
+    ],
+  });
+
+  // ---------- 7) Kolay: üslü sayılar ----------
+  add({
+    id: "mat-tyt-uslu-sayilar", level: 1,
+    vars: { a: { min: 2, max: 9 }, b: { min: 2, max: 6 }, x: "a + 2 * b", d1: "a + b", d2: "a * 2 * b", d3: "2 * a + b", d4: "x + 1" },
+    where: [...POS, ...distinct(ANS)],
+    answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+    text: T(
+      "2<sup>{a}</sup> · 4<sup>{b}</sup> = 2<sup>n</sup> olduğuna göre n kaçtır?",
+      "If 2<sup>{a}</sup> · 4<sup>{b}</sup> = 2<sup>n</sup>, what is n?",
+      "Wenn 2<sup>{a}</sup> · 4<sup>{b}</sup> = 2<sup>n</sup> ist, wie groß ist n?"),
+    steps: {
+      tr: ["Tabanlar eşitlenir: 4 = 2<sup>2</sup>, yani 4<sup>{b}</sup> = 2<sup>{=2*b}</sup>.", "Tabanları aynı üslü sayılar çarpılırken üsler toplanır: 2<sup>{a}</sup> · 2<sup>{=2*b}</sup> = 2<sup>{x}</sup>.", "n = {x}. (Sık hata: 4'ü 2'ye çevirmeden üsleri toplamak.)"],
+      en: ["Make the bases equal: 4 = 2<sup>2</sup>, so 4<sup>{b}</sup> = 2<sup>{=2*b}</sup>.", "When multiplying powers with the same base, add the exponents: 2<sup>{a}</sup> · 2<sup>{=2*b}</sup> = 2<sup>{x}</sup>.", "n = {x}. (Common mistake: adding the exponents without rewriting 4 as a power of 2.)"],
+      de: ["Basen angleichen: 4 = 2<sup>2</sup>, also 4<sup>{b}</sup> = 2<sup>{=2*b}</sup>.", "Beim Multiplizieren von Potenzen mit gleicher Basis werden die Exponenten addiert: 2<sup>{a}</sup> · 2<sup>{=2*b}</sup> = 2<sup>{x}</sup>.", "n = {x}. (Häufiger Fehler: Exponenten addieren, ohne 4 als Potenz von 2 zu schreiben.)"],
+    },
+    // Kurgular: çarpım (taban eşitleme), kuvvetin kuvveti ve bölme, eşit terimlerin toplamı, bakterilerin ikiye bölünmesi, bilimsel gösterim
+    scenarios: [
+      {},
+      { vars: { a: { min: 2, max: 5 }, b: 3, c: { min: 1, max: 5 }, x: "a * b - c", d1: "a + b - c", d2: "a * b + c", d3: "a * b / c", d4: "pow(a, b) - c" },
+        where: ["x > 0", ...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir kenarı 3<sup>{a}</sup> cm olan küp biçimindeki bir kutu, her birinin hacmi 3<sup>{c}</sup> cm³ olan özdeş şekerlerle tamamen doldurulacaktır. Gereken şeker sayısı 3<sup>n</sup> olduğuna göre n kaçtır?",
+          "A cube-shaped box with an edge of 3<sup>{a}</sup> cm is to be filled completely with identical sweets, each with a volume of 3<sup>{c}</sup> cm³. The number of sweets needed is 3<sup>n</sup>. What is n?",
+          "Eine würfelförmige Schachtel mit der Kantenlänge 3<sup>{a}</sup> cm wird vollständig mit gleichen Bonbons gefüllt, von denen jedes ein Volumen von 3<sup>{c}</sup> cm³ hat. Man braucht 3<sup>n</sup> Bonbons. Wie groß ist n?"),
+        steps: {
+          tr: ["Kutunun hacmi (kenar)³: (3<sup>{a}</sup>)<sup>3</sup> = 3<sup>{=a*b}</sup> cm³ (kuvvetin kuvvetinde üsler çarpılır).", "Bölmede üsler çıkarılır: 3<sup>{=a*b}</sup> ÷ 3<sup>{c}</sup> = 3<sup>{x}</sup>.", "n = {x}."],
+          en: ["Volume of the box (edge)³: (3<sup>{a}</sup>)<sup>3</sup> = 3<sup>{=a*b}</sup> cm³ (for a power of a power, multiply the exponents).", "When dividing, subtract the exponents: 3<sup>{=a*b}</sup> ÷ 3<sup>{c}</sup> = 3<sup>{x}</sup>.", "n = {x}."],
+          de: ["Volumen der Schachtel (Kante)³: (3<sup>{a}</sup>)<sup>3</sup> = 3<sup>{=a*b}</sup> cm³ (bei einer Potenz einer Potenz werden die Exponenten multipliziert).", "Beim Dividieren werden die Exponenten subtrahiert: 3<sup>{=a*b}</sup> ÷ 3<sup>{c}</sup> = 3<sup>{x}</sup>.", "n = {x}."],
+        } },
+      { vars: { t: { values: [2, 3, 5, 7] }, a: { min: 2, max: 9 }, x: "a + 1", d1: "a * t", d2: "a + t", d3: "a", d4: "t * (a + 1)" },
+        where: [...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "{t} tane {t}<sup>{a}</sup> sayısının toplamı {t}<sup>n</sup> olduğuna göre n kaçtır?",
+          "The sum of {t} copies of the number {t}<sup>{a}</sup> is {t}<sup>n</sup>. What is n?",
+          "Die Summe von {t} Summanden {t}<sup>{a}</sup> ist {t}<sup>n</sup>. Wie groß ist n?"),
+        steps: {
+          tr: ["{t} tane {t}<sup>{a}</sup> toplanırsa {t} · {t}<sup>{a}</sup> elde edilir.", "{t} · {t}<sup>{a}</sup> = {t}<sup>1</sup> · {t}<sup>{a}</sup> = {t}<sup>{x}</sup>.", "n = {x}. (Sık hata: üsleri {t} ile çarpmak.)"],
+          en: ["Adding {t} copies of {t}<sup>{a}</sup> gives {t} · {t}<sup>{a}</sup>.", "{t} · {t}<sup>{a}</sup> = {t}<sup>1</sup> · {t}<sup>{a}</sup> = {t}<sup>{x}</sup>.", "n = {x}. (Common mistake: multiplying the exponent by {t}.)"],
+          de: ["{t} Summanden {t}<sup>{a}</sup> ergeben {t} · {t}<sup>{a}</sup>.", "{t} · {t}<sup>{a}</sup> = {t}<sup>1</sup> · {t}<sup>{a}</sup> = {t}<sup>{x}</sup>.", "n = {x}. (Häufiger Fehler: den Exponenten mit {t} multiplizieren.)"],
+        } },
+      { vars: { h: { values: [2, 3, 4, 5, 6] }, s: { values: [20, 30] }, b: { min: 1, max: 4 },
+          x: "b + h * 60 / s", d1: "h * 60 / s", d2: "b * h * 60 / s", d3: "b + h", d4: "x + 1" },
+        where: [...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir laboratuvarda bir bakteri türü her {s} dakikada bir ikiye bölünerek çoğalıyor. Başlangıçta kapta 2<sup>{b}</sup> bakteri vardır. {h} saat sonra bakteri sayısı 2<sup>n</sup> olduğuna göre n kaçtır?",
+          "In a laboratory, a type of bacterium multiplies by splitting in two every {s} minutes. At the start there are 2<sup>{b}</sup> bacteria in the dish. After {h} hours there are 2<sup>n</sup> bacteria. What is n?",
+          "In einem Labor vermehrt sich eine Bakterienart, indem sie sich alle {s} Minuten teilt. Anfangs sind 2<sup>{b}</sup> Bakterien in der Schale. Nach {h} Stunden sind es 2<sup>n</sup>. Wie groß ist n?"),
+        steps: {
+          tr: ["{h} saat = {=h*60} dakika; bu sürede {=h*60} / {s} = {=h*60/s} kez bölünme olur.", "Her bölünmede sayı 2 ile çarpılır: 2<sup>{b}</sup> · 2<sup>{=h*60/s}</sup>.", "Bakteri sayısı 2<sup>{x}</sup>; n = {x}."],
+          en: ["{h} hours = {=h*60} minutes; in this time there are {=h*60} / {s} = {=h*60/s} divisions.", "Each division multiplies the number by 2: 2<sup>{b}</sup> · 2<sup>{=h*60/s}</sup>.", "Number of bacteria 2<sup>{x}</sup>; n = {x}."],
+          de: ["{h} Stunden = {=h*60} Minuten; in dieser Zeit gibt es {=h*60} / {s} = {=h*60/s} Teilungen.", "Jede Teilung verdoppelt die Anzahl: 2<sup>{b}</sup> · 2<sup>{=h*60/s}</sup>.", "Anzahl der Bakterien 2<sup>{x}</sup>; n = {x}."],
+        } },
+      { vars: { m: { values: [3, 4, 6, 15, 25] }, k: { min: 6, max: 9 }, V: "m * pow(10, k)", x: "k + 3", d1: "k", d2: "k + 2", d3: "k + 6", d4: "k - 3" },
+        where: [...POS, ...distinct(ANS)],
+        answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
+        text: T(
+          "Bir uzay aracı Güneş sisteminde yolculuğu boyunca {V} km yol alıyor. Bu uzunluk metre cinsinden a · 10<sup>n</sup> biçiminde yazıldığında a = {m} ise n kaçtır?",
+          "A space probe travels {V} km on its journey through the Solar System. When this length in metres is written as a · 10<sup>n</sup> with a = {m}, what is n?",
+          "Eine Raumsonde legt auf ihrer Reise durch das Sonnensystem {V} km zurück. Schreibt man diese Länge in Metern als a · 10<sup>n</sup> mit a = {m}, wie groß ist n?"),
+        steps: {
+          tr: ["{V} km = {m} · 10<sup>{k}</sup> km.", "1 km = 10<sup>3</sup> m olduğundan {m} · 10<sup>{k}</sup> · 10<sup>3</sup> m.", "= {m} · 10<sup>{x}</sup> m; n = {x}. (Sık hata: km'yi metreye çevirmeyi unutmak.)"],
+          en: ["{V} km = {m} · 10<sup>{k}</sup> km.", "Since 1 km = 10<sup>3</sup> m, this is {m} · 10<sup>{k}</sup> · 10<sup>3</sup> m.", "= {m} · 10<sup>{x}</sup> m; n = {x}. (Common mistake: forgetting to convert km to metres.)"],
+          de: ["{V} km = {m} · 10<sup>{k}</sup> km.", "Da 1 km = 10<sup>3</sup> m, sind das {m} · 10<sup>{k}</sup> · 10<sup>3</sup> m.", "= {m} · 10<sup>{x}</sup> m; n = {x}. (Häufiger Fehler: km nicht in Meter umrechnen.)"],
+        } },
+    ],
+  });
 })();
