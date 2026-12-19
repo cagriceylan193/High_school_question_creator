@@ -373,6 +373,7 @@
     "matematik-fonksiyon.js",
     "matematik-rasyonel2.js",
     "matematik-cebir.js",
+    "matematik-polinom.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

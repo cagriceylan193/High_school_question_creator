@@ -41,4 +41,6 @@ QB.curriculum({
   "mat-tyt-birinci-derece-denklem": 0,
   "mat-tyt-carpanlara-ayirma": 0,
   "mat-tyt-ikinci-derece": 0,
+  "mat-tyt-polinom-deger": 0,
+  "mat-tyt-polinom-kalan": 0,
 });

@@ -373,5 +373,6 @@
     "matematik-fonksiyon.js": "tyt",
     "matematik-rasyonel2.js": "tyt",
     "matematik-cebir.js": "tyt",
+    "matematik-polinom.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
