@@ -146,4 +146,12 @@ QB.curriculum({
   "mat-ayt-integral-belirli": 0,
   "mat-ayt-turev-uygulama": 0,
   "mat-ayt-sureklilik": 0,
+  "mat-tyt-son-rakam": 0,
+  "mat-tyt-sayi-tabani": 0,
+  "mat-tyt-tam-kare": 0,
+  "mat-tyt-mod-aritmetik": 0,
+  "mat-tyt-sayi-yazma": 0,
+  "mat-tyt-sayi-dogrusu": 0,
+  "mat-tyt-bolunebilme-2": 0,
+  "mat-tyt-sayarak-cozum": 0,
 });

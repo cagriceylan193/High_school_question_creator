@@ -391,5 +391,6 @@
     "matematik-kati.js": "tyt",
     "matematik-sayma.js": "tyt",
     "matematik-analiz.js": "12 ayt",
+    "matematik-sayilar4.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

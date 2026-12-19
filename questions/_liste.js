@@ -391,6 +391,7 @@
     "matematik-kati.js",
     "matematik-sayma.js",
     "matematik-analiz.js",
+    "matematik-sayilar4.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
