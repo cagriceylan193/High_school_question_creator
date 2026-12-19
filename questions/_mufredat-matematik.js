@@ -49,4 +49,7 @@ QB.curriculum({
   "mat-tyt-uslu-islem": 0,
   "mat-tyt-uslu-denklem": 0,
   "mat-tyt-koklu-islem": 0,
+  "mat-tyt-yas-problemi": 0,
+  "mat-tyt-sayi-kesir-problemi": 0,
+  "mat-tyt-hareket-2": 0,
 });

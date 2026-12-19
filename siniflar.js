@@ -376,5 +376,6 @@
     "matematik-polinom.js": "tyt",
     "matematik-veri.js": "tyt",
     "matematik-uslu-koklu.js": "tyt",
+    "matematik-problemler3.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
