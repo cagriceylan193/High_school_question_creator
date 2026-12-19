@@ -384,5 +384,6 @@
     "matematik-mantik.js": "9 tyt",
     "matematik-analitik.js": "10 tyt",
     "matematik-trigonometri.js": "10 ayt",
+    "matematik-logaritma.js": "ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

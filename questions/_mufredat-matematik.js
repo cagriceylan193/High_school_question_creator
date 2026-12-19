@@ -92,4 +92,10 @@ QB.curriculum({
   "mat-ayt-kosinus-teoremi": 10,
   "mat-ayt-sinus-teoremi": 10,
   "mat-ayt-aci-olcu": 0,
+  "mat-ayt-log-deger": 0,
+  "mat-ayt-log-ozellik": 0,
+  "mat-ayt-log-denklem": 0,
+  "mat-ayt-ustel-buyume": 0,
+  "mat-ayt-basamak-log": 0,
+  "mat-ayt-ustel-fonksiyon": 0,
 });
