@@ -814,7 +814,7 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
 
     // 2j) Okunabilirlik (G2): "Aa" kutusundan düz yazı tipi + büyük boy; Esc kapatır ve odak düğmeye döner;
     //     seçim yenilemede boyamadan önce uygulanır; şekiller el yazısında kalır; 320 px'te başlık ve tüm
-    //     şablonlar taşmaz. Varsayılan el yazısıdır.
+    //     şablonlar taşmaz. Varsayılan "sorular düz": soru metni düz, başlıklar ve şekiller el yazısı.
     {
       const ctx = await browser.newContext(devices["iPhone SE"]);
       await block(ctx);
@@ -823,7 +823,11 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       watch(page, errs);
       await page.goto(BASE + "sorular.html?ad=Yazi%20Deneme&kod=YAZI-E2E&sinif=10&n=4");
       await page.waitForSelector("#exam:not([hidden])");
-      if ((await page.evaluate(() => document.documentElement.dataset.font || "")) !== "") fail("yazı seçeneği: varsayılan el yazısı olmalı");
+      if ((await page.evaluate(() => document.documentElement.dataset.font || "")) !== "") fail("yazı seçeneği: varsayılan 'sorular düz' olmalı (data-font yok)");
+      {
+        const d = await page.evaluate(() => ({ q: getComputedStyle(document.querySelector(".q-text")).fontFamily, h: getComputedStyle(document.querySelector("#examTitle")).fontFamily, fig: (document.querySelector(".q-text .fig") && getComputedStyle(document.querySelector(".q-text .fig")).fontFamily) || "Kalam" }));
+        if (/Kalam/.test(d.q) || !/Caveat/.test(d.h) || !/Kalam/.test(d.fig)) fail(`yazı seçeneği: varsayılanda soru metni düz, başlık ve şekiller el yazısı olmalı (${JSON.stringify(d)})`);
+      }
       await page.tap("#viewToggle");
       if ((await page.getAttribute("#viewToggle", "aria-expanded")) !== "true" || !(await page.isVisible("#viewPanel"))) fail("yazı seçeneği: kutu açılmadı");
       await page.tap("label[for=view-font-plain]");
@@ -983,6 +987,8 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       watch(page, errs);
       await page.goto(BASE + "ogretmen.html");
       await page.click("label[for=sinif-9]");
+      // Öğretmen sayfası seçilen sınıfın sorularını o an indirir; konu düğmeleri inince çıkar
+      await page.waitForSelector("#filters:not([hidden]) #topics input");
       await page.$$eval("#topics input", (a) => a.forEach((x) => { x.checked = x.value === "hareket"; }));
       await page.fill("#code", "AZ-KALIP");
       // 12 ve altı soruluk testte aynı kalıp tekrar edilmez (sayim.js denetler); tekrar yolu, konudaki kalıp

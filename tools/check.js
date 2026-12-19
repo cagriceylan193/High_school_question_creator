@@ -107,6 +107,18 @@ for (const tpl of QB.templates) {
 }
 for (const id of Object.keys(QB.CURRICULUM)) if (!QB.templates.some((t) => t.id === id)) errors.push(`_mufredat.js: '${id}' adında şablon yok`);
 
+// 4c2) Sitede gösterilen her Maarif öğrenme çıktısının her dilde metni olmalı (kontrolden sonra "Öğrenme çıktısı"
+//      satırı; eksikse İngilizce/Almanca sayfada Türkçe görünür). Kaynak: questions/_maarif.js.
+if (QB.MAARIF) {
+  const eksik = new Set();
+  for (const tpl of QB.active()) {
+    const o = tpl.outcome && QB.MAARIF.outcomes[tpl.outcome];
+    if (tpl.outcome && !o) errors.push(`${tpl.id}: '${tpl.outcome}' öğrenme çıktısı _maarif.js'te yok`);
+    else if (o) for (const l of QB.LANGS) if (!o[l]) eksik.add(`${tpl.outcome} (${l})`);
+  }
+  if (eksik.size) errors.push(`_maarif.js: sitede gösterilen ${eksik.size} öğrenme çıktısı metni eksik: ${[...eksik].slice(0, 8).join(", ")}`);
+}
+
 // 4b) SSS her dilde aynı sayıda soru içermeli.
 const FAQ = ctx.QB_FAQ;
 for (const l of QB.LANGS) {

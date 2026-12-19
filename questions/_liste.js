@@ -389,20 +389,20 @@
       document.head.appendChild(s);
     }
   } else if (sc && sc.hasAttribute("data-sinif") && g.QB_SINIF && g.QB && document.readyState === "loading") {
-    sinifaGore(g.QB_SINIF);
+    sinifaGore(g.QB_SINIF, sc.getAttribute("data-sinif") || "qb-grade");
   } else if (typeof document !== "undefined" && document.readyState === "loading") {
     // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve
     // bu dosyadan sonraki betiklerden (ui.js, app.js…) ÖNCE çalışır, eskiden HTML'de yazılı satırlar gibi.
     document.write(LISTE.map((f) => '<script src="questions/' + f + '"><\/script>').join(""));
   }
-  // Sorular sayfası (data-sinif): yalnız gereken sınıfın/sınavın dosyaları iner. Hangi dosyanın hangi
+  // Sorular ve öğretmen sayfası (data-sinif[=son sınıfın saklandığı anahtar]): yalnız gereken sınıfın/sınavın dosyaları iner. Hangi dosyanın hangi
   // gruba kalıp verdiği kökteki siniflar.js'te (QB_SINIF) yazılı; haritada olmayan dosya her zaman iner.
   // Açılışta bağlantıdaki ?sinif=…, bu tarayıcıda son seçilen sınıf ve yarım kalan sınavın sınıfı yüklenir;
   // sınıfsız konu/tekrar/ad+kod bağlantısında ya da grupsuz kayıtta hepsi. Sonra seçilen sınıf
   // qbSinifYukle([g], fn) ile arka planda gelir. Sıra: kalıplar her zaman listedeki sırasına dizilir
   // (QB.templates yerinde sıralanır), böylece havuz ve sınavlar hepsi yüklenmiş gibi birebir aynıdır
   // (denetim: node tools/siniflar.js).
-  function sinifaGore(MAP) {
+  function sinifaGore(MAP, gradeKey) {
     const QB = g.QB, GR = QB.GROUPS;
     const sira = new Map(LISTE.map((f, i) => [f, i]));
     const anahtar = new WeakMap();
@@ -427,9 +427,11 @@
     if (GR.includes(urlG)) ilk.add(urlG);
     if (p.get("tekrar") || (!GR.includes(urlG) && (p.get("konu") || (p.get("ad") && p.get("kod"))))) hepsi = true;
     try {
-      const sg = localStorage.getItem("qb-grade");
+      const sg = localStorage.getItem(gradeKey);
       if (GR.includes(sg)) ilk.add(sg);
-      const d = JSON.parse(localStorage.getItem("qb-exam") || "null");
+      // Yarım kalan sınav yalnız sorular sayfasında (öğretmen sayfası data-sinif="qb-t-grade",
+      // Hesabım data-sinif="-" verir: açılışta yalnız yardımcı dosyalar, gerekeni sayfa ister)
+      const d = gradeKey === "qb-grade" ? JSON.parse(localStorage.getItem("qb-exam") || "null") : null;
       if (d && Array.isArray(d.ids) && d.ids.length) { if (GR.includes(d.group)) ilk.add(d.group); else hepsi = true; }
     } catch (e) { /* bozuk kayıt: app.js de yok sayar */ }
     const ilkDosya = LISTE.filter((f) => hepsi || gerek(f, ilk));

@@ -11,7 +11,7 @@
     $("tab-preview").setAttribute("aria-selected", name === "preview");
     $("panel-key").hidden = name !== "key";
     $("panel-preview").hidden = name !== "preview";
-    if (name === "preview") renderPreview(true);
+    if (name === "preview") withPreviewBank(() => renderPreview(true));
   }
   $("tab-key").addEventListener("click", () => showTab("key"));
   $("tab-preview").addEventListener("click", () => showTab("preview"));
@@ -30,6 +30,12 @@
     const g = UI.pickedGrade($("grades"));
     $("filters").hidden = !g;
     if (!g) return;
+    // Sınıfın soruları henüz inmediyse (sınıfa göre yükleme) önce onları getir
+    if (!qbSinifHazir(g)) {
+      $("filters").hidden = true;
+      qbSinifYukle([g], () => { if (UI.pickedGrade($("grades")) === g) renderFilters(); });
+      return;
+    }
     const pool = QB.poolFor(g);
     UI.renderTopicChips($("topics"), null, pool);
     $("topicsWrap").hidden = UI.topicKeys(pool).length < 2;
@@ -39,7 +45,7 @@
   renderTopics();
 
   $("code").value = UI.storageGet("qb-t-code") || CONFIG.defaultExamCode;
-  $("count").value = UI.storageGet("qb-t-count") || Math.min(CONFIG.defaultCount, Math.max(1, QB.active().length));
+  $("count").value = UI.storageGet("qb-t-count") || Math.min(CONFIG.defaultCount, Math.max(1, QB.active().length || (qbKalipVar() ? CONFIG.defaultCount : 1)));
   $("students").value = UI.storageGet("qb-t-students") || "";
 
   let current = null; // { code, count, topics, rows: [{ student, items }] }
@@ -59,11 +65,13 @@
     UI.storageSet("qb-t-code", f.code);
     UI.storageSet("qb-t-count", String(f.count));
     UI.storageSet("qb-t-students", f.students.join("\n"));
-    current = {
-      ...f,
-      rows: f.students.map((student) => ({ student, items: QB.buildExam({ student, code: f.code, count: f.count, topics: f.topics, levels: f.levels, formats: f.formats, group: f.group, ver: f.ver }) })),
-    };
-    renderKey();
+    qbSinifYukle([f.group], () => {
+      current = {
+        ...f,
+        rows: f.students.map((student) => ({ student, items: QB.buildExam({ student, code: f.code, count: f.count, topics: f.topics, levels: f.levels, formats: f.formats, group: f.group, ver: f.ver }) })),
+      };
+      renderKey();
+    });
   });
 
   function shareLink() {
@@ -213,7 +221,15 @@
     for (const [v, label] of opts) sel.append(el("option", { value: v }, label));
     sel.value = opts.some(([v]) => v === keep) ? keep : "";
   }
+  // Önizleme seçilen sınıfın (ya da "tüm sınıflar"da hepsinin) sorularına bakar: önce onları indir
+  function withPreviewBank(fn) {
+    if (!$("pvGrade").options.length) fillSelect($("pvGrade"), QB.GROUPS.map((g) => [g, UI.gradeName(g)]));
+    const g = $("pvGrade").value;
+    qbSinifYukle(g ? [g] : "hepsi", fn);
+  }
+  let pvFilled = false;
   function renderPreviewFilters() {
+    pvFilled = true;
     fillSelect($("pvGrade"), QB.GROUPS.map((g) => [g, UI.gradeName(g)]));
     const pool = $("pvGrade").value ? QB.poolFor($("pvGrade").value) : QB.active();
     fillSelect($("pvTopic"), UI.topicKeys(pool).map((k) => [k, UI.topicName(k)]));
@@ -227,7 +243,7 @@
   const fold = (s) => String(s).toLocaleLowerCase(UI.lang === "tr" ? "tr" : "en");
 
   function renderPreview(keep) {
-    if (!$("pvGrade").options.length) renderPreviewFilters();
+    if (!pvFilled) renderPreviewFilters();
     const g = $("pvGrade").value, tp = $("pvTopic").value, lv = Number($("pvLevel").value);
     const q = fold($("pvSearch").value.trim());
     matches = (g ? QB.poolFor(g) : QB.active()).filter((tpl) =>
@@ -302,8 +318,8 @@
     new IntersectionObserver((ents) => { if (ents.some((e) => e.isIntersecting)) grow(); }, { rootMargin: "800px 0px" }).observe($("pvMore"));
   }
   for (const id of ["pvGrade", "pvTopic", "pvLevel"]) $(id).addEventListener("change", () => {
-    if (id === "pvGrade") renderPreviewFilters();
-    renderPreview(false);
+    if (id === "pvGrade") withPreviewBank(() => { renderPreviewFilters(); renderPreview(false); });
+    else renderPreview(false);
   });
   let searchTimer = 0;
   $("pvSearch").addEventListener("input", () => {
@@ -314,7 +330,7 @@
   UI.onLang(() => {
     renderTopics();
     renderKey();
-    if ($("pvGrade").options.length) renderPreviewFilters();
-    if (!$("panel-preview").hidden) renderPreview(true);
+    if (pvFilled) withPreviewBank(renderPreviewFilters);
+    if (!$("panel-preview").hidden) withPreviewBank(() => renderPreview(true));
   });
 })();

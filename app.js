@@ -313,7 +313,10 @@
   // --- Sınav ------------------------------------------------------------------
   function renderExam() {
     if (!exam) return;
-    $("examTitle").textContent = t("examFor", { name: exam.student, code: exam.code }) + (exam.group ? " · " + UI.gradeName(exam.group) : "");
+    // Başlık "Ad · Sınav kodu: X · 10. sınıf": dar ekranda yalnız " · " ayraçlarında satır kırılsın
+    // (parçaların içindeki boşluklar bölünmez; çok uzun parça yine de sığmazsa CSS harften böler)
+    const parts = (t("examFor", { name: exam.student, code: exam.code }) + (exam.group ? " · " + UI.gradeName(exam.group) : "")).split(" · ");
+    $("examTitle").textContent = parts.map((s, i) => (i ? s.replace(/ /g, "\u00a0") : s)).join(" · ");
     // İpucu: yanlışları tekrar · yazılacak cevap varsa ondalık/kesir · yalnız şıklıysa işaretle
     const typed = exam.items.some((i) => !i.error && !i.choices);
     $("examHint").textContent = exam.retry ? t(QBA.current() ? "retryHint" : "retryHintLocal") : t(typed ? "answerHint" : "answerHintMc");
