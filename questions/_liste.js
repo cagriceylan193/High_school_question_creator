@@ -387,6 +387,7 @@
     "matematik-logaritma.js",
     "matematik-diziler.js",
     "matematik-parabol.js",
+    "matematik-geometri2.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

@@ -114,4 +114,12 @@ QB.curriculum({
   "mat-ayt-grafik-donusum": 0,
   "mat-ayt-esitsizlik-2": 0,
   "mat-ayt-parabol-denklem": 0,
+  "mat-tyt-dortgen-alan": 0,
+  "mat-tyt-dikdortgen-kosegen": 0,
+  "mat-tyt-cember-daire": 0,
+  "mat-tyt-daire-dilimi": 0,
+  "mat-tyt-cember-aci": 0,
+  "mat-tyt-kare-dikdortgen-problem": 0,
+  "mat-tyt-ucgen-alan-2": 0,
+  "mat-tyt-cevre-alan-iliski": 0,
 });

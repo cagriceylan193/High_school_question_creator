@@ -387,5 +387,6 @@
     "matematik-logaritma.js": "ayt",
     "matematik-diziler.js": "ayt",
     "matematik-parabol.js": "ayt",
+    "matematik-geometri2.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
