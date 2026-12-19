@@ -324,6 +324,21 @@
     }
     return null;
   }
+  // Polinom yazımı: katsayılar büyük dereceden küçüğe, değişken x
+  const SUPD = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  function polyString(cs, lang) {
+    const deg = cs.length - 1;
+    let out = "";
+    cs.forEach((c, i) => {
+      const k = deg - i;
+      if (!c) return;
+      const a = Math.abs(c);
+      const coef = a === 1 && k > 0 ? "" : formatNum(a, undefined, lang);
+      const xs = k === 0 ? "" : k === 1 ? "x" : "x" + [...String(k)].map((d) => SUPD[d]).join("");
+      out += out ? (c < 0 ? " − " : " + ") + coef + xs : (c < 0 ? "−" : "") + coef + xs;
+    });
+    return out || "0";
+  }
   // "3/4", "−7/2", tam sayıysa "5"; kesre çevrilemiyorsa ondalık
   function fracString(v, lang) {
     const f = fracParts(v, 1000, 5e-7);
@@ -393,6 +408,11 @@
           if (!Array.isArray(b.wrong) || b.wrong.length < need) throw new Error(`${tag}: en az ${need} yanlış seçenek ('wrong') gerekli`);
           b.wrong.forEach((w, j) => { for (const l of LANGS) if (!localized(w, l)) throw new Error(`${tag}: ${j + 1}. yanlış seçeneğin '${l}' metni yok`); });
         });
+      } else if (kind === "ifade") {
+        // ifade: [{ t: metin (ör. "3({poly:1,-b})"), f: x'e bağlı ifade (ör. "3*(x - b)") }, …]; ilki doğru
+        const need = CONFIG.choiceCount ?? 5;
+        if (!Array.isArray(tpl.ifade) || tpl.ifade.length < need) throw new Error(`'ifade' en az ${need} seçenek içermeli (ilki doğru)`);
+        tpl.ifade.forEach((o, i) => { if (!o || o.t === undefined || !o.f) throw new Error(`'ifade' ${i + 1}. seçenekte 't' ya da 'f' yok`); });
       } else if (kind === "order") {
         if (!tpl.items || Object.keys(tpl.items).length < 3 || Object.keys(tpl.items).length > 4) throw new Error("'items' 3-4 öğe içermeli");
       } else if (kind === "changes") {
@@ -655,6 +675,28 @@
         return { ...base, variant: vi, answer: "v" + vi, choices };
       }
 
+      if (type === "ifade") {
+        // Seçenekler x'e bağlı ifadelerdir: doğru seçenek her yanlıştan en az bir denemede farklı değer vermeli
+        // ve ekranda hepsi farklı yazılmalı (aynı ifadenin başka yazılışı çeldirici olamaz).
+        const n = CONFIG.choiceCount ?? 5;
+        const XS = [-2, -1, 0.5, 1, 2, 3, 7];
+        const val = (o) => XS.map((x) => evaluate(o.f, Object.assign({}, scope, { x })));
+        const vals = tpl.ifade.map(val);
+        if (vals.some((v) => v.some((y) => !Number.isFinite(y)))) continue;
+        const same = (a, b) => a.every((y, i) => near(y, b[i]));
+        const ok = [0];
+        for (const i of shuffle(tpl.ifade.map((_, i) => i).slice(1), rng)) {
+          if (ok.length >= n) break;
+          if (ok.some((j) => same(vals[i], vals[j]))) continue;
+          ok.push(i);
+        }
+        if (ok.length < n) continue;
+        const choices = shuffle(ok.map((i) => ({ t: tpl.ifade[i].t, e: i, correct: i === 0 })), rng);
+        const shown = choices.map((c) => LANGS.map((l) => fill(localized(c.t, l), { scope, dec }, l)).join("|"));
+        if (new Set(shown).size !== shown.length) continue;
+        return { ...base, answer: "e0", choices };
+      }
+
       if (type === "changes") {
         const outs = tpl.changes.map((c) => {
           const b = evaluate(c.before, scope), a = evaluate(c.after, scope);
@@ -682,6 +724,7 @@
     if (tpl.changes) return "changes";
     if (tpl.parts) return "yazili";
     if (tpl.bank) return "kavram";
+    if (tpl.ifade) return "ifade";
     return CONFIG.defaultType || "mc";
   }
 
@@ -797,6 +840,8 @@
     // (dallar içinde {x} gibi yer tutucular ve iç içe bir {if:…} kullanılabilir)
     const IF = /\{if:([^{}|]+)\|((?:[^{}|]|\{[^{}]*\})*)\|((?:[^{}|]|\{[^{}]*\})*)\}/g;
     for (let k = 0; k < 4 && text.includes("{if:"); k++) text = text.replace(IF, (m, c, a, b) => (evaluate(c, inst.scope) ? a : b));
+    // {poly:a,b,c} → a·x² + b·x + c düzgün işaretlerle ("2x² − x + 3"; 0 terim yazılmaz, 1 katsayı gizlenir)
+    text = text.replace(/\{poly:([^{}]+)\}/g, (m, body) => wrap(polyString(body.split(",").map((e) => evaluate(e, inst.scope)), lang)));
     return text.replace(/\{(=)?\s*([^{}]+?)\s*(?::(\d+|k))?\}/g, (m, eq, body, dd) => {
       // {=a/b:k} → sadeleştirilmiş kesir (3/4)
       if (dd === "k") return wrap(fracString(eq ? evaluate(body, inst.scope) : inst.scope[body], lang));
@@ -901,7 +946,7 @@
       case "statements": return stmtLabel(c.k, lang);
       case "order": return orderLabel(inst, c.k, false);
       case "changes": return c.k.split(",").map((o) => L[o]).join(" / ");
-      case "kavram": return fill(localized(c.t, lang), inst, lang).replace(/<[^>]+>/g, "");
+      case "kavram": case "ifade": return fill(localized(c.t, lang), inst, lang).replace(/<[^>]+>/g, "");
       default: return valueString(inst, c.v, lang);
     }
   }
@@ -911,7 +956,7 @@
     switch (inst.type) {
       case "order": return orderLabel(inst, c.k, true);
       case "changes": return `<span class="chg">${c.k.split(",").map((o) => `<span>${L[o]}</span>`).join("")}</span>`;
-      case "kavram": return fill(localized(c.t, lang), inst, lang);
+      case "kavram": case "ifade": return fill(localized(c.t, lang), inst, lang);
       default: return esc(choiceText(inst, i, lang));
     }
   }
@@ -1726,6 +1771,7 @@
     formatNum,
     fracParts,
     fracString,
+    polyString,
     generate,
     scenarioTpl,
     kurguCount,

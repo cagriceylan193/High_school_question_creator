@@ -4990,6 +4990,18 @@ function run(QB, opts = {}) {
         }
         if (want !== inst.answer) err(`${tpl.id}: bağımsız çözüm "${want}", şablonun cevabı "${inst.answer}" (değişkenler: ${JSON.stringify(inst.scope)})`);
         if (i === 0) solved++;
+      } else if (solver && solver.ifade && kind === "ifade") {
+        // ifade seçenekli: doğru seçeneğin ifadesi, bağımsız çözümün x fonksiyonuyla birkaç noktada aynı olmalı;
+        // doğru seçenek gerçekten "correct" işaretli olmalı
+        const want = solver.ifade(inst.scope);
+        const ci = inst.choices.findIndex((c) => c.correct);
+        const o = inst.tpl.ifade[inst.choices[ci].e];
+        for (const x of [-3, -1, 0, 2, 5]) {
+          const got = QB.evaluate(o.f, Object.assign({}, inst.scope, { x }));
+          if (!close(got, want(x), 6)) { err(`${tpl.id}: bağımsız ifade x = ${x} için ${want(x)}, doğru seçenek ${got} (değişkenler: ${JSON.stringify(inst.scope)})`); break; }
+        }
+        if (inst.choices[ci].e !== 0) err(`${tpl.id}: doğru işaretli seçenek ifade listesinin ilki değil`);
+        if (i === 0) solved++;
       } else if (solver && solver.parts && kind === "yazili") {
         for (const [j, f] of Object.entries(solver.parts)) {
           const p = inst.parts[j], want = f(inst.scope);

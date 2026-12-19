@@ -317,4 +317,107 @@
         } },
     ],
   });
+  // ---------- 5) Kolay: sözel ifadeyi cebirsel ifadeye çevirme (ifade şıkları: seçenekler x'e bağlı ifadeler) ----------
+  // Seçeneklerin ilki doğrudur; motor her yanlışın doğrudan en az bir x değerinde farklı olduğunu ve ekranda
+  // farklı yazıldığını denetler. {poly:a,b} → a·x + b düzgün işaretle.
+  add({
+    id: "mat-tyt-cebirsel-ifade", level: 1,
+    vars: { a: { min: 2, max: 9 }, b: { min: 2, max: 15 } },
+    where: ["a != b"],
+    ifade: [
+      { t: "{poly:a,-b}", f: "a * x - b" },
+      { t: "{a}({poly:1,-b})", f: "a * (x - b)" },
+      { t: "{poly:-a,b}", f: "b - a * x" },
+      { t: "{poly:a,b}", f: "a * x + b" },
+      { t: "{poly:b,-a}", f: "b * x - a" },
+      { t: "x/{a} − {b}", f: "x / a - b" },
+    ],
+    text: T(
+      "x bir sayıyı göstermek üzere, \"bu sayının {a} katının {b} eksiği\" aşağıdaki ifadelerden hangisiyle gösterilir?",
+      "Let x stand for a number. Which expression means \"{b} less than {a} times the number\"?",
+      "x stehe für eine Zahl. Welcher Term bedeutet „das {a}-Fache der Zahl, vermindert um {b}“?"),
+    steps: {
+      tr: ["Sayının {a} katı: {a}x.", "Bunun {b} eksiği: {a}x − {b}.", "(Sık hata: {a}(x − {b}) yazmak; bu, sayının {b} eksiğinin {a} katıdır.)"],
+      en: ["{a} times the number: {a}x.", "{b} less than that: {a}x − {b}.", "(Common mistake: writing {a}(x − {b}); that is {a} times the number decreased by {b}.)"],
+      de: ["Das {a}-Fache der Zahl: {a}x.", "Um {b} vermindert: {a}x − {b}.", "(Häufiger Fehler: {a}(x − {b}) schreiben; das ist das {a}-Fache der um {b} verminderten Zahl.)"],
+    },
+    // Kurgular: sayının katı ve eksiği, dikdörtgenin çevresi, baba–oğul yaş toplamı, alışveriş sonrası para, ardışık çift sayılar
+    scenarios: [
+      {},
+      { vars: { a: { min: 2, max: 5 }, b: { min: 1, max: 9 } },
+        where: ["a != b"],
+        ifade: [
+          { t: "{poly:2*(a+1),2*b}", f: "2 * (x + a * x + b)" },
+          { t: "{poly:a+1,b}", f: "x + a * x + b" },
+          { t: "{poly:2*a+1,2*b}", f: "2 * a * x + x + 2 * b" },
+          { t: "{poly:2*(a+1),b}", f: "2 * (a + 1) * x + b" },
+          { t: "{poly:a,b,0}", f: "x * (a * x + b)" },
+          { t: "{poly:a,b}", f: "a * x + b" },
+        ],
+        text: T(
+          "Bir dikdörtgenin kısa kenarı x cm, uzun kenarı ise kısa kenarın {a} katından {b} cm fazladır. Dikdörtgenin çevresinin cm cinsinden x türünden ifadesi aşağıdakilerden hangisidir?",
+          "The short side of a rectangle is x cm, and the long side is {b} cm more than {a} times the short side. Which expression gives the perimeter of the rectangle in cm in terms of x?",
+          "Die kurze Seite eines Rechtecks ist x cm lang, die lange Seite ist um {b} cm länger als das {a}-Fache der kurzen Seite. Welcher Term gibt den Umfang des Rechtecks in cm in Abhängigkeit von x an?"),
+        steps: {
+          tr: ["Uzun kenar: {a}x + {b}.", "Çevre = 2 · (kısa kenar + uzun kenar) = 2 · (x + {a}x + {b}).", "Çevre: {poly:2*(a+1),2*b}. (Sık hatalar: 2 ile çarpmayı unutmak ya da alanı yazmak.)"],
+          en: ["Long side: {a}x + {b}.", "Perimeter = 2 · (short side + long side) = 2 · (x + {a}x + {b}).", "Perimeter: {poly:2*(a+1),2*b}. (Common mistakes: forgetting to multiply by 2, or writing the area.)"],
+          de: ["Lange Seite: {a}x + {b}.", "Umfang = 2 · (kurze Seite + lange Seite) = 2 · (x + {a}x + {b}).", "Umfang: {poly:2*(a+1),2*b}. (Häufige Fehler: das Verdoppeln vergessen oder den Flächeninhalt angeben.)"],
+        } },
+      { vars: { a: { min: 2, max: 5 }, n: { min: 2, max: 12 } }, where: [],
+        ifade: [
+          { t: "{poly:a+1,2*n}", f: "x + n + a * x + n" },
+          { t: "{poly:a+1,n}", f: "(a + 1) * x + n" },
+          { t: "{poly:a,2*n}", f: "a * x + 2 * n" },
+          { t: "{poly:a+1,0}", f: "(a + 1) * x" },
+          { t: "{poly:2*(a+1),2*n}", f: "2 * (a + 1) * x + 2 * n" },
+          { t: "{poly:a+1,a*n}", f: "(a + 1) * x + a * n" },
+        ],
+        text: T(
+          "Bugün x yaşında olan Mert'in babasının yaşı, Mert'in yaşının {a} katıdır. {n} yıl sonra Mert ile babasının yaşları toplamı aşağıdakilerden hangisi olur?",
+          "Ryan is x years old today, and his father is {a} times as old as Ryan. What will the sum of Ryan's and his father's ages be in {n} years?",
+          "Ben ist heute x Jahre alt, sein Vater ist {a}-mal so alt wie Ben. Wie groß ist in {n} Jahren die Summe ihrer Alter?"),
+        steps: {
+          tr: ["Babanın yaşı bugün {a}x.", "{n} yıl sonra Mert x + {n}, babası {a}x + {n} yaşında olur.", "Toplam: x + {n} + {a}x + {n} = {poly:a+1,2*n}. (Sık hata: {n} yılı yalnız bir kez eklemek.)"],
+          en: ["The father is {a}x today.", "In {n} years Ryan is x + {n} and his father {a}x + {n}.", "Sum: x + {n} + {a}x + {n} = {poly:a+1,2*n}. (Common mistake: adding the {n} years only once.)"],
+          de: ["Der Vater ist heute {a}x.", "In {n} Jahren ist Ben x + {n}, der Vater {a}x + {n}.", "Summe: x + {n} + {a}x + {n} = {poly:a+1,2*n}. (Häufiger Fehler: die {n} Jahre nur einmal addieren.)"],
+        } },
+      { vars: { k: { min: 2, max: 6 }, p: { values: [15, 20, 25, 30, 35, 40] }, m: { values: [50, 100, 150, 200] } },
+        where: ["m != k * p", "m - k * p != -(k * p + m)"],
+        ifade: [
+          { t: "{poly:1,m-k*p}", f: "x - k * p + m" },
+          { t: "{poly:1,-(k*p)-m}", f: "x - k * p - m" },
+          { t: "{poly:1,k*p+m}", f: "x + k * p + m" },
+          { t: "{poly:1,m-k-p}", f: "x - k - p + m" },
+          { t: "{poly:k,m-p}", f: "k * x - p + m" },
+          { t: "{poly:1,m-p}", f: "x - p + m" },
+        ],
+        text: T(
+          "Cebinde x TL bulunan Ece, tanesi {p} TL olan defterlerden {k} tane alıyor. Ardından annesi Ece'ye {m} TL harçlık veriyor. Ece'nin son durumdaki parasının TL cinsinden x türünden ifadesi hangisidir?",
+          "Emma has x TL in her pocket. She buys {k} notebooks at {p} TL each. Then her mother gives her {m} TL pocket money. Which expression gives the money Emma has now, in TL, in terms of x?",
+          "Lea hat x TL in der Tasche. Sie kauft {k} Hefte zu je {p} TL. Danach gibt ihre Mutter ihr {m} TL Taschengeld. Welcher Term gibt Leas Geld jetzt (in TL) in Abhängigkeit von x an?"),
+        steps: {
+          tr: ["Defterlere ödenen: {k} · {p} = {=k*p} TL; para x − {=k*p} olur.", "Harçlıkla {m} TL eklenir: x − {=k*p} + {m}.", "Sonuç: {poly:1,m-k*p}."],
+          en: ["Paid for the notebooks: {k} · {p} = {=k*p} TL; the money becomes x − {=k*p}.", "The pocket money adds {m} TL: x − {=k*p} + {m}.", "Result: {poly:1,m-k*p}."],
+          de: ["Für die Hefte: {k} · {p} = {=k*p} TL; das Geld wird x − {=k*p}.", "Das Taschengeld bringt {m} TL dazu: x − {=k*p} + {m}.", "Ergebnis: {poly:1,m-k*p}."],
+        } },
+      { vars: { n: { values: [3, 4, 5, 6] } }, where: [],
+        ifade: [
+          { t: "{poly:n,n*(n-1)}", f: "n * x + n * (n - 1)" },
+          { t: "{poly:n,n*(n-1)/2}", f: "n * x + n * (n - 1) / 2" },
+          { t: "{poly:n,2*n}", f: "n * x + 2 * n" },
+          { t: "{poly:n,n*(n+1)}", f: "n * x + n * (n + 1)" },
+          { t: "{poly:1,n*(n-1)}", f: "x + n * (n - 1)" },
+          { t: "{poly:n,2*(n-1)}", f: "n * x + 2 * (n - 1)" },
+        ],
+        text: T(
+          "En küçüğü x olan ardışık {n} çift sayının toplamı aşağıdakilerden hangisidir?",
+          "Which expression is the sum of {n} consecutive even numbers, the smallest of which is x?",
+          "Welcher Term ist die Summe von {n} aufeinanderfolgenden geraden Zahlen, deren kleinste x ist?"),
+        steps: {
+          tr: ["Ardışık çift sayılar ikişer artar: x, x + 2, …, x + {=2*(n-1)}.", "{n} tane x ve 2 + 4 + … + {=2*(n-1)} = {=n*(n-1)} eklenir.", "Toplam: {poly:n,n*(n-1)}. (Sık hata: sayıları birer artırmak.)"],
+          en: ["Consecutive even numbers go up by 2: x, x + 2, …, x + {=2*(n-1)}.", "{n} times x plus 2 + 4 + … + {=2*(n-1)} = {=n*(n-1)}.", "Sum: {poly:n,n*(n-1)}. (Common mistake: increasing by 1.)"],
+          de: ["Aufeinanderfolgende gerade Zahlen wachsen um 2: x, x + 2, …, x + {=2*(n-1)}.", "{n}-mal x und dazu 2 + 4 + … + {=2*(n-1)} = {=n*(n-1)}.", "Summe: {poly:n,n*(n-1)}. (Häufiger Fehler: um 1 erhöhen.)"],
+        } },
+    ],
+  });
 })();

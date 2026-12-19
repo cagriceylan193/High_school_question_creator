@@ -15,4 +15,5 @@ QB.curriculum({
   "mat-tyt-asal-carpan-bolen": 0,
   "mat-tyt-kesir-siralama": 0,
   "mat-tyt-yuzde-oranti": 0,
+  "mat-tyt-cebirsel-ifade": 0,
 });

@@ -59,4 +59,15 @@ S["mat-tyt-yuzde-oranti"] = (s) => {
   // ölçek: cm → m → km adım adım
   return (s.c * s.o) / 100 / 1000;
 };
+// Cebirsel ifade: verilen x için durumu adım adım kurar (x'in fonksiyonu döner)
+S["mat-tyt-cebirsel-ifade"] = {
+  ifade: (s) => (x) => {
+    const k = s.kurgu || 1;
+    if (k === 1) { let v = 0; for (let i = 0; i < s.a; i++) v += x; return v - s.b; }
+    if (k === 2) { const uzun = s.a * x + s.b; return x + uzun + x + uzun; }
+    if (k === 3) { let cocuk = x, baba = s.a * x; for (let i = 0; i < s.n; i++) { cocuk++; baba++; } return cocuk + baba; }
+    if (k === 4) { let para = x; for (let i = 0; i < s.k; i++) para -= s.p; return para + s.m; }
+    let t = 0; for (let i = 0; i < s.n; i++) t += x + 2 * i; return t;
+  },
+};
 module.exports = S;
