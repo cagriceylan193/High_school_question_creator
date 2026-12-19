@@ -139,7 +139,7 @@ Yeni şablon eklerken `_mufredat.js`'e Maarif sınıfını da yazın; `node tool
 
 Sorular, öğretmen ve Hesabım sayfalarında ders seçilir (`config.js` → `activeSubjects`; tek ders açıksa seçim görünmez). Seçim bu tarayıcıda hatırlanır; bağlantıda `ders=matematik` ile taşınır. **Ders yazılmayan bağlantı fizik sayılır**: eski öğretmen bağlantıları ve cevap anahtarları birebir aynı sınavı üretir. Hesabım'da konular ders başlıkları altında listelenir.
 
-- Matematik kalıpları `questions/matematik-*.js` dosyalarındadır: `subject: "matematik"`, konu anahtarı `mat-` ile başlar (`mat-sayilar`, `mat-rasyonel`, `mat-problemler`). Maarif sınıfları `questions/_mufredat-matematik.js`'tedir.
+- Matematik kalıpları `questions/matematik-*.js` dosyalarındadır: `subject: "matematik"`, konu anahtarı `mat-` ile başlar (`mat-sayilar`, `mat-rasyonel`, `mat-problemler`, `mat-cebir`, `mat-mutlak`, `mat-fonksiyon`, `mat-polinom`, `mat-kumeler`, `mat-olasilik`, `mat-veri`). Yeni konu anahtarının adı `i18n.js` içindeki `topics` listesine üç dilde eklenir. Maarif sınıfları `questions/_mufredat-matematik.js`'tedir.
 - İlk matematik kalıpları TYT temel matematik içindir (Maarif sınıfı 0, yalnız **TYT** seçiminde çıkar). Maarif 9. sınıf matematik eşlemesi ve açık uçlu (yazılı) matematik soruları sonraki adımdır: açık uçlu sorular TYT/AYT'de çıkmaz.
 - Formüller Unicode ile yazılır (x², √, ·, −); kesir için `3/4`, üs için `2<sup>3</sup>`.
 
@@ -443,7 +443,7 @@ Hazır araçlar: `line, dashed, rect, circle, dot, poly, polyline, path, curve, 
 
 ### Formüllerde kullanılabilenler
 
-`+ - * / % ^`, parantez, `sqrt abs round floor ceil min max pow log ln exp gcd lcm fact comb perm pick if`, `pi`, `e`.
+`+ - * / % ^`, parantez, `sqrt abs round floor ceil min max pow log ln exp gcd lcm fact comb perm pick if`, `pi`, `e`; asal sayılar için `isprime(n)` (1/0), `primecount(a, b)`, `primesum(a, b)` ([a, b] aralığında), `nextprime(n)`.
 `sin cos tan asin acos atan` **derece** ile çalışır.
 Koşullarda `< <= > >= == !=` ile `and`, `or`, `not` kullanılabilir.
 

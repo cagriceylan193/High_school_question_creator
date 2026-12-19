@@ -367,5 +367,18 @@
     "matematik-sayilar.js": "tyt",
     "matematik-rasyonel.js": "tyt",
     "matematik-problemler.js": "tyt",
+    "matematik-sayilar2.js": "tyt",
+    "matematik-problemler2.js": "tyt",
+    "matematik-kumeler.js": "tyt",
+    "matematik-fonksiyon.js": "tyt",
+    "matematik-rasyonel2.js": "tyt",
+    "matematik-cebir.js": "tyt",
+    "matematik-polinom.js": "tyt",
+    "matematik-veri.js": "tyt",
+    "matematik-uslu-koklu.js": "tyt",
+    "matematik-problemler3.js": "tyt",
+    "matematik-sayilar3.js": "tyt",
+    "matematik-kumeler2.js": "tyt",
+    "matematik-fonksiyon2.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

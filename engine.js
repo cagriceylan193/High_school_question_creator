@@ -109,6 +109,11 @@
     for (let i = 0; i < k; i++) r *= n - i;
     return r;
   }
+  function isPrime(n) {
+    if (!Number.isInteger(n) || n < 2) return false;
+    for (let i = 2; i * i <= n; i++) if (n % i === 0) return false;
+    return true;
+  }
   const deg = Math.PI / 180;
 
   // Şablon ifadelerinde kullanılabilen fonksiyonlar.
@@ -134,6 +139,11 @@
     gcd,
     lcm,
     fact,
+    // Asal sayılar (matematik): isprime(n) 1/0, primecount(a, b) ve primesum(a, b) [a, b] aralığında, nextprime(n) n'den büyük ilk asal
+    isprime: (n) => (isPrime(n) ? 1 : 0),
+    primecount: (a, b) => { let c = 0; for (let i = Math.ceil(a); i <= b; i++) if (isPrime(i)) c++; return c; },
+    primesum: (a, b) => { let c = 0; for (let i = Math.ceil(a); i <= b; i++) if (isPrime(i)) c += i; return c; },
+    nextprime: (n) => { let i = Math.floor(n) + 1; while (!isPrime(i)) i++; return i; },
     comb,
     perm,
     // pick(i, a, b, c, ...) → i. değer (1'den başlar). Birbirine bağlı
