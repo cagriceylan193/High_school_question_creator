@@ -1798,4 +1798,7 @@ QB.curriculum({
   "yazili-bilim-ht1-turetilmis-nicelik-skaler-vektor": 9,  // FİZ.9.2.1 ve FİZ.9.2.2 temel/türetilmiş nicelikler, skaler/vektörel
   // --- questions/fizik-12-atom.js (#222) ---
   "fiz12-atom-xisini-kesim-kolay": 12,  // FİZ.12.4.7 modern atom teorisi (X ışını tüpü)
+  "fiz12-atom-xisini-gerilim-orta": 12,  // FİZ.12.4.7 (X ışını tüpü)
+  "fiz12-atom-xisini-guc-zor": 12,  // FİZ.12.4.7 (X ışını tüpü)
+  "fiz12-atom-xisini-tup-acik": 12,  // FİZ.12.4.7 (X ışını tüpü)
 });
