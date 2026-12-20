@@ -66,4 +66,35 @@ S["fiz12-kutlecekim-donen-gezegen-zor"] = (s) => {
   const R0 = 1000, T1 = Tbul(s.g0 - s.ge1, R0); return r(s.g0 - merkezcil(R0, 2 * T1), 2);
 };
 S["fiz12-kutlecekim-donen-gezegen-acik"] = { parts: { 0: (s) => r(s.g0 - merkezcil(s.R, s.T), 2), 1: (s) => r(60 * merkezcil(s.R, s.T), 1) } };
+// net çekim: her kaynak için G·M·m/r² kuvveti kaynağa doğru birim vektörle; F = G·m²/d² birimi (G = m = d = 1)
+const kuv = (kaynak) => kaynak.reduce((t, [M, x, y]) => { const r = Math.hypot(x, y); return [t[0] + M * x / (r * r * r), t[1] + M * y / (r * r * r)]; }, [0, 0]);
+const buyuk = (v) => Math.hypot(v[0], v[1]), yon = (v) => Math.atan2(v[1], v[0]) * 180 / Math.PI;
+const t2 = (x) => Math.round(x * 100) / 100, t1 = (x) => Math.round(x * 10) / 10;
+const sifirX = (g, lo, hi) => { const a = g(lo) > 0; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((g(m) > 0) === a) lo = m; else hi = m; } return (lo + hi) / 2; };
+const KAR = (a) => [[a, 1, 0], [a, 0, 1], [a, 1, 1]];
+S["fiz12-kutlecekim-net-cekim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return t2(buyuk(kuv([[s.a, -1, 0], [s.b, 2, 0]])));
+  if (k === 2) return t2(buyuk(kuv([[s.a, 1, 0], [s.b, 0, 1]])));
+  if (k === 3) return t2(buyuk(kuv([[s.a, 1, 0], [s.b, 2, 0]])));
+  if (k === 4) { const h = s.th * Math.PI / 360; return t1(buyuk(kuv([[s.a, Math.cos(h), Math.sin(h)], [s.a, Math.cos(h), -Math.sin(h)]]))); }
+  return t1(buyuk(kuv(KAR(s.a))));
+};
+S["fiz12-kutlecekim-net-cekim-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(sifirX((b) => buyuk(kuv([[s.a, 1, 0], [b, 0, 1]])) - s.N, 0, 100));
+  if (k === 2) return Math.round(sifirX((x) => kuv([[s.a, -1, 0], [s.b, x, 0]])[0], 0.5, 50));
+  if (k === 3) return Math.round(yon(kuv([[s.a, 1, 0], [s.b, 0, 1]])));
+  if (k === 4) return Math.round(sifirX((b) => buyuk(kuv([[s.a, 1, 0], [b, 2, 0]])) - s.N, 0, 200));
+  return Math.round(sifirX((a) => buyuk(kuv(KAR(a))) - s.N, 0, 100));
+};
+S["fiz12-kutlecekim-net-cekim-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return t2(buyuk(kuv([[s.a, 0, 3], [s.b, 4, 0]])));
+  if (k === 2) return t2(buyuk(kuv([[s.b, 4, 0], [s.a, 4, 3]])));
+  if (k === 3) { const v = kuv([[s.a, 1, 0], [s.b, 0, 1]]), u = [-v[0] / buyuk(v), -v[1] / buyuk(v)]; return t2(sifirX((r) => buyuk(kuv([[s.a, 1, 0], [s.b, 0, 1], [s.c, r * u[0], r * u[1]]])) * (r > Math.sqrt(s.c / buyuk(v)) ? 1 : -1), 0.01, 100)); }
+  if (k === 4) return Math.round(yon(kuv([[s.b, 4, 0], [s.a, 4, 3]])));
+  return t1(buyuk(kuv([[s.a, 4, 0], [s.a, 0, 3], [s.a, 4, 3]])));
+};
+S["fiz12-kutlecekim-net-cekim-acik"] = { parts: { 0: (s) => Math.round(buyuk(kuv([[s.a, 1, 0], [s.b, 0, 1]]))), 1: (s) => Math.round(yon(kuv([[s.a, 1, 0], [s.b, 0, 1]]))) } };
 module.exports = S;
