@@ -111,4 +111,32 @@ S["fiz12-bhh-eslesme-zor"] = (s) => {
   return r1(ortak(Tsar((s.a / 20) ** 2), Tsar((s.b / 20) ** 2), Tsar((s.c / 20) ** 2)));
 };
 S["fiz12-bhh-eslesme-acik"] = { parts: { 0: (s) => r1(ortak(Tsar(s.L1), Tsar(s.L2))), 1: (s) => Math.round(ortak(Tsar(s.L1), Tsar(s.L2)) / Tsar(s.L1)) } };
+// enerji paylaşımı: x(t) = A·sin(ωt) benzetimi; E_k, E_p doğrudan hesaplanır, koşullar zaman taramasıyla
+const Ek = (k, A, x) => 0.5 * k * (A * A - x * x), Ep = (k, x) => 0.5 * k * x * x;
+const tara = (T, kosul, n = 200000) => { let say = 0; for (let i = 0; i < n; i++) { const t = (i + 0.5) * T / n; if (kosul(t)) say++; } return say / n; };
+S["fiz12-bhh-enerji-paylasimi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(100 * Ek(1, s.A, s.x) / Ep(1, s.A));
+  if (k === 2) return r1(bol2((x) => Ek(1, s.A, x) - Ep(1, x), 0, s.A));
+  if (k === 3) { const w = 1, A = s.vm / w; const x = s.q * A; return r2(w * Math.sqrt(2 * Ek(1, A, x))); }
+  if (k === 4) return r2(Ek(1, s.A, s.x) / Ep(1, s.x));
+  return r2(Ek(s.k, s.A, s.q * s.A));
+};
+S["fiz12-bhh-enerji-paylasimi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r1(bol2((x) => Ek(1, s.A, x) - s.n * Ep(1, x), 0, s.A));
+  if (k === 2) return r1(bol2((x) => Math.sqrt(2 * Ek(1, s.A, x)) / s.A - s.q, 0, s.A));
+  if (k === 3) return r1(100 * Math.sqrt(2 * (s.Ek + Ep(s.k, s.x / 100)) / s.k));
+  if (k === 4) return r1(bol2((A) => s.w * Math.sqrt(Math.max(0, A * A - s.x * s.x)) - s.v, s.x, 1000));
+  return r1(bol2((x) => Ep(1, x) / Ep(1, s.A) - s.p / 100, 0, s.A));
+};
+S["fiz12-bhh-enerji-paylasimi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const w = 2 * Math.PI / s.T; return r2(bol2((t) => Ek(1, 1, Math.sin(w * t)) - Ep(1, Math.sin(w * t)), 0, s.T / 4)); }
+  if (k === 2) return r1(100 * tara(1, (t) => { const x = Math.sin(2 * Math.PI * t); return Ek(1, 1, x) > s.n * Ep(1, x); }));
+  if (k === 3) { const v1 = Math.sqrt(2 * Ek(1, 1, 0.5)), v2 = Math.sqrt(2 * Ek(1, s.k, 0.5)); return r2(v2 / v1); }
+  if (k === 4) return r1(bol2((th) => Ek(1, s.t0, th) - Ep(1, th), 0, s.t0));
+  { const w2 = (s.v1 * s.v1 - s.v2 * s.v2) / (s.x2 * s.x2 - s.x1 * s.x1); return Math.round(Math.sqrt(s.x1 * s.x1 + s.v1 * s.v1 / w2)); }
+};
+S["fiz12-bhh-enerji-paylasimi-acik"] = { parts: { 0: (s) => r2(0.5 * s.k * s.A * s.A), 1: (s) => r2(Math.sqrt(2 * Ek(s.k, s.A, s.A / 2) / s.m)) } };
 module.exports = S;
