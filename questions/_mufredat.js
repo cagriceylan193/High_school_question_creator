@@ -1902,6 +1902,10 @@ QB.curriculum({
   "fiz12-modern-uzunluk-kisalmasi-orta": 0,  // özel görelilik Maarif 12'de yok (AYT)
   "fiz12-modern-uzunluk-kisalmasi-zor": 0,  // özel görelilik Maarif 12'de yok (AYT)
   "fiz12-modern-uzunluk-kisalmasi-acik": 0,  // özel görelilik Maarif 12'de yok (AYT)
+  "fiz12-modern-goreli-momentum-kolay": 0,  // özel görelilik Maarif 12'de yok (AYT)
+  "fiz12-modern-goreli-momentum-orta": 0,  // özel görelilik Maarif 12'de yok (AYT)
+  "fiz12-modern-goreli-momentum-zor": 0,  // özel görelilik Maarif 12'de yok (AYT)
+  "fiz12-modern-goreli-momentum-acik": 0,  // özel görelilik Maarif 12'de yok (AYT)
   // --- questions/fizik-12-bhh.js, ek aile (#222) ---
   "fiz12-bhh-ust-blok-kolay": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ust-blok-orta": 0,  // BHH Maarif'te yok (AYT)

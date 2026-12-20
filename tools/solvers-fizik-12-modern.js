@@ -121,4 +121,33 @@ S["fiz12-modern-uzunluk-kisalmasi-zor"] = (s) => {
   const b1 = s.i === 1 ? 0.6 : 0.8, b2 = s.i === 1 ? 0.8 : 0.6, L1lab = lab(s.L1, b1); let lo = 0, hi = 1e4; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (lab(m, b2) < L1lab) lo = m; else hi = m; } return r1((lo + hi) / 2);
 };
 S["fiz12-modern-uzunluk-kisalmasi-acik"] = { parts: { 0: (s) => r1(kucuk(s.b, s.L0)), 1: (s) => r1(s.L0 - kucuk(s.b, s.L0)) } };
+// göreli momentum: p = γ·m·v (c = 1); iki cisimli bozunma enerji korunumu ikiye bölmeyle çözülür
+const pOf = (mc2, beta) => gam(beta) * mc2 * beta, EOf = (mc2, p) => Math.sqrt(p * p + mc2 * mc2);
+const BJ = { 1: 0.6, 2: 0.8, 3: 12 / 13 };
+const bolP = (g, lo, hi) => { const a = g(lo) > 0; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((g(m) > 0) === a) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-modern-goreli-momentum-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(pOf(s.mc2, BJ[s.j]));
+  if (k === 2) return Math.round(pOf(511, BJ[s.j]));
+  if (k === 3) return Math.round(EOf(938, s.p));
+  if (k === 4) return r2(bolP((b) => pOf(938, b) - s.p, 0, 0.999999));
+  return Math.round(EOf(3727, s.p) - 3727);
+};
+S["fiz12-modern-goreli-momentum-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r2(bolP((b) => pOf(938, b) - s.p, 0, 0.999999));
+  if (k === 2) return Math.round(bolP((p) => EOf(938, p) - 938 - s.K, 0, 1e5));
+  if (k === 3) return Math.round(bolP((p) => EOf(511, p) - 511 - s.K, 0, 1e5));
+  if (k === 4) return Math.round(bolP((m) => EOf(m, s.p) - s.E, 0, s.E));
+  return Math.round(s.B * s.r * 1.602e-19 * 3e8 / 1.602e-13);
+};
+S["fiz12-modern-goreli-momentum-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r1(bolP((p) => EOf(s.m, p) + p - s.M, 0, s.M));
+  if (k === 2) { const p = bolP((q) => EOf(s.m, q) + q - s.M, 0, s.M); return r1(EOf(s.m, p) - s.m); }
+  if (k === 3) return r1(bolP((p) => 2 * EOf(s.m, p) - s.M, 0, s.M));
+  if (k === 4) { const p = bolP((q) => 2 * q - s.M, 0, s.M); return r1(1240 / p); }
+  return r2(bolP((p) => EOf(938, p) - 938 - s.K, 0, 1e5) / (s.B * 3e8 * 1e-6));
+};
+S["fiz12-modern-goreli-momentum-acik"] = { parts: { 0: (s) => Math.round(pOf(938, BJ[s.j])), 1: (s) => Math.round(938 * gam(BJ[s.j])) } };
 module.exports = S;
