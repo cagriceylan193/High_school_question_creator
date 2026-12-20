@@ -113,4 +113,29 @@ S["fiz12-dalga-yansima-doppler-zor"] = (s) => {
   const f1 = duyulan(40000, s.u, s.w2); return Math.round(duyulan(f1, -s.w2, -s.u) / 10) / 100;
 };
 S["fiz12-dalga-yansima-doppler-acik"] = { parts: { 0: (s) => R(yansiyan(24e9, 3e8, s.v) - 24e9), 1: (s) => R(hizBul(s.d2, (v) => yansiyan(24e9, 3e8, v) - 24e9, 0, 200) * 3.6) } };
+// vuru: iki duyulan frekansın farkı; duyulan(f, uk, ug) dalga cephesi benzetimi (gözlemci +x'te, ug > 0 uzaklaşma)
+const ikiHop = (fA, fB, v) => Math.abs(duyulan(fA, 0, -v) - duyulan(fB, 0, v)); // A'ya yaklaşan, B'den uzaklaşan
+const duvarYuru = (f0, v) => duyulan(duyulan(f0, v, 0), 0, -v) - f0;            // elinde diyapazon, duvara yürüyen
+const ambulans = (f0, v) => duyulan(f0, v, 0) - f0;
+const diyDuvar = (f0, v) => duyulan(f0, v, 0) - duyulan(f0, -v, 0);             // duvara giden kaynak, arkada duran gözlemci
+const araclar = (f0, vs, vo) => duyulan(f0, vs, -vo) - f0;
+const r2 = (x) => Math.round(x * 100) / 100;
+S["fiz12-dalga-vuru-kolay"] = (s) => [null, () => r1(ikiHop(s.f0, s.f0, s.v)), () => r1(duvarYuru(s.f0, s.v)), () => r1(ambulans(s.f0, s.v)), () => r1(diyDuvar(s.f0, s.v)), () => r1(araclar(s.f0, s.vs, s.vo))][s.kurgu]();
+S["fiz12-dalga-vuru-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r1(hizBul(s.fb, (v) => ikiHop(s.f0, s.f0, v), 0, 50));
+  if (k === 2) return r1(hizBul(s.fb, (v) => duvarYuru(s.f0, v), 0, 50));
+  if (k === 3) return r1(hizBul(s.fb, (v) => ambulans(s.f0, v), 0, 200));
+  if (k === 4) return R(hizBul(s.fb, (f) => ikiHop(f, f, s.v), 1, 5000));
+  return R(hizBul(s.fb, (vo) => araclar(s.f0, s.vs, vo), 0, 200));
+};
+S["fiz12-dalga-vuru-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r1(hizBul(0, (v) => duyulan(s.f1, 0, -v) - duyulan(s.f2, 0, v), 0, 50));
+  if (k === 2) return R(hizBul(s.N / s.t, (f) => ikiHop(f, f, s.v), 1, 5000));
+  if (k === 3) return r2(hizBul(s.fb, (v) => diyDuvar(s.f0, v), 0, 100));
+  if (k === 4) return R(hizBul(s.f1 / s.f2, (v) => duyulan(1, v, 0) / duyulan(1, -v, 0), 0, 300));
+  return r2(ikiHop(340, 340 + s.Df, s.v));
+};
+S["fiz12-dalga-vuru-acik"] = { parts: { 0: (s) => r1(ikiHop(s.f0, s.f0, s.v)), 1: (s) => r2(hizBul(10, (v) => ikiHop(s.f0, s.f0, v), 0, 50)) } };
 module.exports = S;
