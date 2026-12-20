@@ -183,4 +183,8 @@ QB.curriculum({
   "mat-11-ustel-fonk-ozellik": 11,
   "mat-11-log-fonk-ozellik": 11,
   "mat-11-ustel-log-esitsizlik": 11,
+  "mat-11-dortgen-aci": 11,
+  "mat-11-dortgen-uzunluk-alan": 11,
+  "mat-11-cokgen-ozellik": 11,
+  "mat-11-ozel-dortgen-problem": 11,
 });
