@@ -2189,7 +2189,7 @@
 
   // geoSahne(o): matematik koordinatlarında (y yukarı) verilen noktalardan, kutuya 1:1 ölçekle sığdırılmış düzlem şekli çizer.
   //   o.noktalar: { A: [x, y], … }  (adı "_" ile başlayan nokta yazılmaz)
-  //   o.dolgu: [["A", "B", "C"] | { p: [...], cls: "liq" }, …] dolgulu çokgenler; o.kenarlar: [["A", "B"] | { s: ["A", "D"], kesik: true }]
+  //   o.dolgu: [["A", "B", "C"] | { p: [...], cls: "liq" }, …] dolgulu çokgenler; o.ust: aynısı, çember ve dilimlerin üstüne; o.kenarlar: [["A", "B"] | { s: ["A", "D"], kesik: true }]
   //   o.cemberler: [{ m: "O", r, dolgu }] (r matematik biriminde); o.dilimler / o.yaylar: [{ m: "O", r, a1, a2 (derece) }]
   //   o.etiket: [{ s: ["A", "B"], et: "5 cm", taraf: 1 | -1 }] kenar ortasına, şeklin dışına doğru
   //   o.acilar: [{ k: ["B", "A", "C"], et: "40°", dik, r }] A köşesinde BAC açısı (yay + yazı ya da dik açı imi)
@@ -2235,7 +2235,8 @@
       const yay = `A${r(R)},${r(R)} 0 ${buyuk} 0 ${r(p2[0])},${r(p2[1])}`;
       return dilim ? `M${r(cx)},${r(cy)} L${r(p1[0])},${r(p1[1])} ${yay} Z` : `M${r(p1[0])},${r(p1[1])} ${yay}`;
     };
-    for (const y of o.dilimler || []) s.add(F.path(yayYol(y, true), "obj"));
+    for (const y of o.dilimler || []) s.add(F.path(yayYol(y, true), y.cls || "obj"));
+    for (const d of o.ust || []) s.add(F.poly(dp(d).map((k) => Q[k]), Array.isArray(d) ? "obj" : d.cls || "obj"));
     for (const y of o.yaylar || []) s.add(F.path(yayYol(y, false), y.cls || "acc"));
     for (const e of o.kenarlar || []) {
       const [a, b] = Array.isArray(e) ? e : e.s;

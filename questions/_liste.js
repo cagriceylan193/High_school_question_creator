@@ -388,6 +388,7 @@
     "matematik-diziler.js",
     "matematik-parabol.js",
     "matematik-geometri2.js",
+    "matematik-geometri3.js",
     "matematik-kati.js",
     "matematik-sayma.js",
     "matematik-analiz.js",

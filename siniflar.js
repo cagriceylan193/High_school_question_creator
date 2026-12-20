@@ -388,6 +388,7 @@
     "matematik-diziler.js": "ayt",
     "matematik-parabol.js": "ayt",
     "matematik-geometri2.js": "tyt",
+    "matematik-geometri3.js": "9 tyt",
     "matematik-kati.js": "tyt",
     "matematik-sayma.js": "tyt",
     "matematik-analiz.js": "12 ayt",

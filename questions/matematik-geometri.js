@@ -23,7 +23,7 @@
       (v, f) => ucg(f, f.ucgenAci(v.b, 180 - v.a - v.b), { acilar: [{ k: ["B", "A", "C"], et: der(f, v.a) }, { k: ["A", "B", "C"], et: der(f, v.b) }, { k: ["A", "C", "B"], et: "?" }] }),
       (v, f) => { const t = f.ucgenAci(v.b, 180 - v.a - v.b); t.D = [1.5, 0]; return ucg(f, t, { kenarlar: [["C", "D"]], acilar: [{ k: ["B", "A", "C"], et: der(f, v.a) }, { k: ["A", "B", "C"], et: der(f, v.b) }, { k: ["A", "C", "D"], et: "?" }], konum: { D: [0, 12], C: [0, 14] } }); },
       (v, f) => ucg(f, f.ucgenAci((180 - v.t) / 2, (180 - v.t) / 2), { acilar: [{ k: ["B", "A", "C"], et: der(f, v.t) }, { k: ["A", "B", "C"], et: "?" }], esit: [{ s: ["A", "B"] }, { s: ["A", "C"] }] }),
-      (v, f) => { const S = v.p + v.q + v.r; return ucg(f, f.ucgenAci((180 * v.q) / S, (180 * v.r) / S), { acilar: [{ k: ["B", "A", "C"], et: v.p + "k" }, { k: ["A", "B", "C"], et: v.q + "k" }, { k: ["A", "C", "B"], et: v.r + "k" }] }); },
+      (v, f) => { const S = v.p + v.q + v.r; return ucg(f, f.ucgenAci(30 + (90 * v.q) / S, 30 + (90 * v.r) / S), { acilar: [{ k: ["B", "A", "C"], et: v.p + "k" }, { k: ["A", "B", "C"], et: v.q + "k" }, { k: ["A", "C", "B"], et: v.r + "k" }] }); },
       (v, f) => { const a = (v.a * Math.PI) / 180; return ucg(f, { A: [0, Math.sin(a)], B: [0, 0], C: [Math.cos(a), 0] }, { acilar: [{ k: ["A", "C", "B"], et: der(f, v.a) }, { k: ["A", "B", "C"], dik: true }, { k: ["B", "A", "C"], et: "?" }] }); },
     ],
     "mat-tyt-ucgen-esitsizligi": [
