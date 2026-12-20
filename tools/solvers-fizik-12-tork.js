@@ -44,4 +44,24 @@ S["fiz12-tork-t12b-eylemsizlik-eksen-kayma-zor"] = (s) => { // τ1 = I1·α ⇒ 
 };
 S["fiz12-tork-t12b-eylemsizlik-iki-eksen-acik"] = { parts: { 0: (s) => { const d = duzen(s); return Itop(d.pts, d.ax1); }, 1: (s) => { const d = duzen(s); return Itop(d.pts, d.ax2); }, 2: (s) => { const d = duzen(s); return s.tqA / Itop(d.pts, d.ax2); } } };
 
+// ---- t12b-iskele: iki ipli çubuk. Kuvvet dengesi ve sol uca göre tork dengesi 2×2 sistem olarak çözülür (Cramer) ----
+const iplerT = (L, p1, p2, M, m, x) => { // [T1, T2]
+  const W = (M + m) * g, N = M * g * L / 2 + m * g * x; // T1 + T2 = W ; p1·T1 + p2·T2 = N
+  const det = p2 - p1, T2 = (N - p1 * W) / det, T1 = W - T2;
+  return [T1, T2];
+};
+const L_p = (s) => [s.L, s.p1, s.L - { 1: s.p1, 2: 0.2, 3: 1.5, 4: s.p1, 5: 0.5 }[s.kurgu]];
+S["fiz12-tork-t12b-iskele-ip-gerilme-kolay"] = (s) => { const [L, p1, p2] = L_p(s); return iplerT(L, p1, p2, s.M, s.m, s.x)[0]; };
+S["fiz12-tork-t12b-iskele-konum-orta"] = (s) => { // yükü x'e taşıyıp T1 hedefe eşitleninceye kadar ikiye bölme
+  const [L, p1, p2] = L_p(s), hedef = iplerT(L, p1, p2, s.M, s.m, s.x)[0];
+  let a = 0, b = L; for (let i = 0; i < 200; i++) { const x = (a + b) / 2; if (iplerT(L, p1, p2, s.M, s.m, x)[0] > hedef) a = x; else b = x; } // T1 x ile azalır
+  return (a + b) / 2;
+};
+S["fiz12-tork-t12b-iskele-yuk-kaydirma-zor"] = (s) => { const [L, p1, p2] = L_p(s); return iplerT(L, p1, p2, s.M, s.m, s.x1)[0] - iplerT(L, p1, p2, s.M, s.m, s.x2)[0]; };
+S["fiz12-tork-t12b-iskele-sinir-konum-acik"] = { parts: {
+  0: (s) => { const [L, p1, p2] = L_p(s); return iplerT(L, p1, p2, s.M, s.m, s.x)[0]; },
+  1: (s) => { const [L, p1, p2] = L_p(s); return iplerT(L, p1, p2, s.M, s.m, s.x)[1]; },
+  2: (s) => { const [L, p1, p2] = L_p(s); let a = 0, b = L; for (let i = 0; i < 200; i++) { const x = (a + b) / 2; if (iplerT(L, p1, p2, s.M, s.m, x)[1] < s.Tm) a = x; else b = x; } return (a + b) / 2; },
+} };
+
 module.exports = S;

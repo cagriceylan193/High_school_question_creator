@@ -318,4 +318,116 @@
       }))),
     });
   }
+
+  // =====================================================================================
+  // Aile "t12b-iskele" (12 | tork): iki düşey iple asılı yatay çubuk/iskele — ip gerilmeleri (FİZ.12.1.2)
+  // =====================================================================================
+  // o: {k, mode: "tek" (yük x'te) | "iki" (x1'den x2'ye) | "bil" (x bilinmiyor)}
+  const iskFig = (v, f, o) => {
+    const k = o.k, s = f.svg(340, k === 3 ? 234 : 220), x0 = 50, sc = 240 / v.L, yb = 98, th = { 1: 8, 2: 6, 3: 12, 4: 6, 5: 8 }[k];
+    const X1 = x0 + v.p1 * sc, X2 = x0 + v.p2 * sc, XC = x0 + v.L * sc / 2, nm = (a) => f.n(a), dy0 = k === 3 ? -12 : th + 14;
+    const halat = (X) => { if (k !== 4) return f.line(X, 30, X, yb); let t = ""; for (let y = 34; y < yb - 2; y += 9) t += f.circle(X, y, 3, "obj"); return t; };
+    s.add(f.tavan(30, 310, 30), f.rect(x0, yb, 240, th, "obj"), halat(X1), halat(X2), k === 5 ? f.line(x0 + 4, yb, x0 + 4, yb - 26) + f.line(x0 + 236, yb, x0 + 236, yb - 26) + f.line(x0 + 4, yb - 26, x0 + 4 + 18, yb - 26, "thin") + f.line(x0 + 236 - 18, yb - 26, x0 + 236, yb - 26, "thin") : "", H(f, X1, 12, "1", { cls: "b" }), H(f, X2, 12, "2", { cls: "b" }),
+      f.dot(XC, yb + (k === 3 ? 0 : th / 2), 2.5), H(f, XC, yb + dy0 + (k === 3 ? 0 : 6), "M = " + nm(v.M) + " kg", { size: 11 }));
+    const yuk = (x, ghost) => { // yük: k3'te kirişten asılı, diğerlerinde üstte
+      const px = x0 + x * sc;
+      let t = "";
+      if (k === 3) t = f.line(px, yb + th, px, yb + th + 20) + f.nesne("weight", px - 15, yb + th + 20, 30, 24, "");
+      else if (k === 2) t = f.rect(px - 15, yb - 20, 30, 20, "obj") + f.line(px - 15, yb - 10, px + 15, yb - 10, "thin");
+      else t = f.kisi(px, yb, k === 4 ? 36 : 46, 1);
+      return ghost ? `<g opacity="0.45">${t}</g>` : t;
+    };
+    const mlab = (x, txt) => k === 3 ? H(f, x0 + x * sc + 20, yb + th + 32, txt, { size: 12, a: "start" }) : H(f, x0 + x * sc, yb - (k === 4 ? 46 : k === 2 ? 30 : 56), txt, { size: 12 });
+    const r0 = k === 3 ? 168 : 144, dimRow = (x, y, lab) => f.dimH(x0, x0 + x * sc, y, lab, true, true);
+    if (o.mode === "iki") s.add(yuk(v.x1), yuk(v.x2, true), mlab(v.x1, "m = " + nm(v.m) + " kg"), dimRow(v.x1, r0, "x₁"), dimRow(v.x2, r0 + 26, "x₂"));
+    else if (o.mode === "bil") { const xf = 0.64 * v.L; s.add(yuk(xf), mlab(xf, "m = " + nm(v.m) + " kg"), dimRow(xf, r0, "x = ?")); }
+    else s.add(yuk(v.x), mlab(v.x, "m = " + nm(v.m) + " kg"), dimRow(v.x, r0, "x"));
+    const l2 = o.mode === "iki" ? "x₁ = " + nm(v.x1) + " m, x₂ = " + nm(v.x2) + " m" : o.mode === "bil" ? "" : "x = " + nm(v.x) + " m";
+    s.add(H(f, 170, k === 3 ? 226 : 212, "L = " + nm(v.L) + " m, p₁ = " + nm(v.p1) + " m, p₂ = " + nm(v.p2) + " m" + (l2 ? ", " + l2 : ""), { size: 11, cls: "mut" }));
+    return s;
+  };
+  // p₁, p₂: iplerin sol uca uzaklıkları
+  const DC = {
+    1: { v: { L: { values: [3, 4, 5, 6] }, p1: { values: [0.5, 1] }, p2: "L - p1", M: { values: [30, 40, 50] }, m: { values: [70, 80, 90] }, x: { values: [1, 1.5, 2, 2.5, 3, 3.5, 4] }, x1: { values: [1, 1.5, 2] }, x2: { values: [3, 3.5, 4] } }, lim: "x > p1 && x < p2",
+      lim1: "x1 > p1 && x2 < p2", a: ["Kütlesi M = {M} kg olan homojen bir boyacı iskelesi, L = {L} m boyundadır ve sol uçtan p₁ = {p1} m ile p₂ = {p2} m uzaklıktaki noktalarından iki düşey iple çatıya asılmıştır. Kütlesi m = {m} kg olan boyacı (kovasıyla birlikte)", "A uniform painter's scaffold of mass M = {M} kg and length L = {L} m hangs from the roof on two vertical ropes attached at p₁ = {p1} m and p₂ = {p2} m from its left end. A painter (with bucket) of mass m = {m} kg", "Ein homogenes Malergerüst der Masse M = {M} kg und der Länge L = {L} m hängt an zwei senkrechten Seilen, die im Abstand p₁ = {p1} m und p₂ = {p2} m vom linken Ende befestigt sind, am Dach. Ein Maler (mit Eimer) der Masse m = {m} kg"],
+      sx: ["iskelede sol uçtan x = {x} m uzaklıkta durmaktadır.", "stands on the scaffold at x = {x} m from the left end.", "steht auf dem Gerüst im Abstand x = {x} m vom linken Ende."], sx2: ["önce sol uçtan x₁ = {x1} m uzaklıkta durmakta, sonra x₂ = {x2} m uzaklığa yürümektedir.", "first stands at x₁ = {x1} m from the left end and then walks to x₂ = {x2} m.", "steht zuerst im Abstand x₁ = {x1} m vom linken Ende und geht dann bis x₂ = {x2} m."], sb: ["iskelede sol uçtan x uzaklıkta (bilinmiyor) durmaktadır.", "stands on the scaffold at an unknown distance x from the left end.", "steht auf dem Gerüst in einem unbekannten Abstand x vom linken Ende."] },
+    2: { v: { L: { values: [1, 1.2, 1.5, 2] }, p1: { values: [0.1, 0.2] }, p2: "L - 0.2", M: { values: [5, 8, 10] }, m: { values: [4, 6, 8, 10] }, x: { values: [0.2, 0.4, 0.5, 0.6, 0.8, 1, 1.2] }, x1: { values: [0.2, 0.4] }, x2: { values: [0.8, 1] } }, lim: "x > p1 && x < p2",
+      lim1: "x1 > p1 && x2 < p2", a: ["Kütlesi M = {M} kg olan homojen, L = {L} m boyunda bir raf tahtası, sol uçtan p₁ = {p1} m ve p₂ = {p2} m uzaklıktaki noktalarından iki düşey kabloyla tavana asılmıştır. Kütlesi m = {m} kg olan bir kitap kutusu", "A uniform shelf board of mass M = {M} kg and length L = {L} m hangs from the ceiling on two vertical cables attached at p₁ = {p1} m and p₂ = {p2} m from its left end. A box of books of mass m = {m} kg", "Ein homogenes Regalbrett der Masse M = {M} kg und der Länge L = {L} m hängt an zwei senkrechten Kabeln, die im Abstand p₁ = {p1} m und p₂ = {p2} m vom linken Ende befestigt sind, an der Decke. Eine Bücherkiste der Masse m = {m} kg"],
+      sx: ["rafın üzerinde, sol uçtan x = {x} m uzaklıktadır.", "rests on the shelf at x = {x} m from the left end.", "steht auf dem Brett im Abstand x = {x} m vom linken Ende."], sx2: ["önce sol uçtan x₁ = {x1} m uzaklıktadır, sonra x₂ = {x2} m uzaklığa kaydırılır.", "is first at x₁ = {x1} m from the left end and is then slid to x₂ = {x2} m.", "steht zuerst im Abstand x₁ = {x1} m vom linken Ende und wird dann auf x₂ = {x2} m geschoben."], sb: ["rafın üzerinde, sol uçtan x uzaklıktadır (x bilinmiyor).", "rests on the shelf at an unknown distance x from the left end.", "steht auf dem Brett in einem unbekannten Abstand x vom linken Ende."] },
+    3: { v: { L: { values: [5, 6, 8] }, p1: { values: [0.5, 1] }, p2: "L - 1.5", M: { values: [200, 300, 400] }, m: { values: [400, 500, 600] }, x: { values: [1, 2, 3, 4] }, x1: { values: [1, 2] }, x2: { values: [3, 4] } }, lim: "x > p1 && x < p2",
+      lim1: "x1 > p1 && x2 < p2", a: ["Kütlesi M = {M} kg olan homojen, L = {L} m boyunda bir tavan vinci kirişi, sol uçtan p₁ = {p1} m ve p₂ = {p2} m uzaklıktaki noktalarından iki düşey çelik halatla asılıdır. Kirişin altındaki arabadan sarkan m = {m} kg'lık yük", "A uniform overhead-crane beam of mass M = {M} kg and length L = {L} m hangs on two vertical steel cables attached at p₁ = {p1} m and p₂ = {p2} m from its left end. A load of m = {m} kg hanging from the trolley under the beam", "Ein homogener Kranträger der Masse M = {M} kg und der Länge L = {L} m hängt an zwei senkrechten Stahlseilen, die im Abstand p₁ = {p1} m und p₂ = {p2} m vom linken Ende befestigt sind. Eine Last von m = {m} kg, die an der Laufkatze unter dem Träger hängt,"],
+      sx: ["sol uçtan x = {x} m uzaklıktadır.", "is at x = {x} m from the left end.", "befindet sich im Abstand x = {x} m vom linken Ende."], sx2: ["önce sol uçtan x₁ = {x1} m uzaklıktadır, araba ile x₂ = {x2} m uzaklığa getirilir.", "is first at x₁ = {x1} m from the left end and is then moved by the trolley to x₂ = {x2} m.", "befindet sich zuerst im Abstand x₁ = {x1} m vom linken Ende und wird dann mit der Laufkatze auf x₂ = {x2} m gefahren."], sb: ["sol uçtan x uzaklıktadır (x bilinmiyor).", "is at an unknown distance x from the left end.", "befindet sich in einem unbekannten Abstand x vom linken Ende."] },
+    4: { v: { L: { values: [1.2, 1.5, 1.8] }, p1: { values: [0.1, 0.15] }, p2: "L - p1", M: { values: [4, 5, 6] }, m: { values: [20, 25, 30] }, x: { values: [0.3, 0.45, 0.6, 0.75, 0.9, 1.05] }, x1: { values: [0.3, 0.45] }, x2: { values: [0.9, 1.05] } }, lim: "x > p1 && x < p2",
+      lim1: "x1 > p1 && x2 < p2", a: ["Kütlesi M = {M} kg olan homojen, L = {L} m boyunda bir salıncak oturağı, uçlarına yakın p₁ = {p1} m ve p₂ = {p2} m uzaklıktaki noktalarından iki düşey zincirle asılmıştır. Kütlesi m = {m} kg olan bir çocuk", "A uniform swing seat of mass M = {M} kg and length L = {L} m hangs on two vertical chains attached at p₁ = {p1} m and p₂ = {p2} m from its left end. A child of mass m = {m} kg", "Ein homogenes Schaukelbrett der Masse M = {M} kg und der Länge L = {L} m hängt an zwei senkrechten Ketten, die im Abstand p₁ = {p1} m und p₂ = {p2} m vom linken Ende befestigt sind. Ein Kind der Masse m = {m} kg"],
+      sx: ["oturağın sol ucundan x = {x} m uzaklıktaki noktadadır.", "is at x = {x} m from the left end of the seat.", "befindet sich im Abstand x = {x} m vom linken Ende des Bretts."], sx2: ["önce sol uçtan x₁ = {x1} m uzaklıktadır, sonra x₂ = {x2} m uzaklığa kayar.", "is first at x₁ = {x1} m from the left end and then slides to x₂ = {x2} m.", "befindet sich zuerst im Abstand x₁ = {x1} m vom linken Ende und rutscht dann auf x₂ = {x2} m."], sb: ["oturağın sol ucundan x uzaklıktadır (x bilinmiyor).", "is at an unknown distance x from the left end of the seat.", "befindet sich in einem unbekannten Abstand x vom linken Ende des Bretts."] },
+    5: { v: { L: { values: [2, 2.5, 3, 4] }, p1: { values: [0.3, 0.5] }, p2: "L - 0.5", M: { values: [40, 50, 60] }, m: { values: [70, 80, 90] }, x: { values: [0.5, 1, 1.5, 2, 2.5, 3] }, x1: { values: [0.5, 1] }, x2: { values: [2, 2.5] } }, lim: "x > p1 && x < p2",
+      lim1: "x1 > p1 && x2 < p2", a: ["Kütlesi M = {M} kg olan homojen, L = {L} m boyunda bir cam temizleme platformu, sol uçtan p₁ = {p1} m ve p₂ = {p2} m uzaklıktaki noktalarından iki düşey halatla binanın çatısına asılmıştır. Kütlesi m = {m} kg olan temizlik işçisi", "A uniform window-cleaning platform of mass M = {M} kg and length L = {L} m hangs from the building's roof on two vertical ropes attached at p₁ = {p1} m and p₂ = {p2} m from its left end. A cleaner of mass m = {m} kg", "Eine homogene Fensterputz-Plattform der Masse M = {M} kg und der Länge L = {L} m hängt an zwei senkrechten Seilen, die im Abstand p₁ = {p1} m und p₂ = {p2} m vom linken Ende befestigt sind, am Dach des Gebäudes. Ein Fensterputzer der Masse m = {m} kg"],
+      sx: ["platformda sol uçtan x = {x} m uzaklıkta durmaktadır.", "stands on the platform at x = {x} m from the left end.", "steht auf der Plattform im Abstand x = {x} m vom linken Ende."], sx2: ["platformda önce sol uçtan x₁ = {x1} m uzaklıkta durmakta, sonra x₂ = {x2} m uzaklığa yürümektedir.", "stands on the platform first at x₁ = {x1} m from the left end and then walks to x₂ = {x2} m.", "steht auf der Plattform zuerst im Abstand x₁ = {x1} m vom linken Ende und geht dann bis x₂ = {x2} m."], sb: ["platformda sol uçtan x uzaklıkta (bilinmiyor) durmaktadır.", "stands on the platform at an unknown distance x from the left end.", "steht auf der Plattform in einem unbekannten Abstand x vom linken Ende."] },
+  };
+  const iT2 = "(M * 10 * (L / 2 - p1) + m * 10 * (x - p1)) / (p2 - p1)";
+  const iGv = (d, extra) => Object.assign({}, d.v, extra);
+  const iNot = " (g = 10 m/s²)";
+  const iDistK = ["(M + m) * 5", "T2", "m * 10 * (p2 - x) / (p2 - p1)", "M * 5 + m * 10 * (L - x) / L"];
+  QB.add({
+    id: "fiz12-tork-t12b-iskele-ip-gerilme-kolay", subject: "fizik", topic: "tork", grade: 12, level: 1, aile: "t12b-iskele", outcome: "FİZ.12.1.2",
+    unit: "N", decimals: 1,
+    scenarios: [1, 2, 3, 4, 5].map((k) => { const d = DC[k]; return {
+      vars: iGv(d, { T2: iT2, T1: "(M + m) * 10 - T2", y: "T1" }), where: [d.lim, "T1 > 0", isInt("T2", 1), ...dist(["y", ...iDistK], 1)], answer: "y", distractors: iDistK,
+      figure: (vv, f) => iskFig(vv, f, { k, mode: "tek" }),
+      text: X((w) => w(d.a[0] + " " + d.sx[0] + " Sol ipteki (1 numaralı) gerilme kaç N'dur?" + iNot, d.a[1] + " " + d.sx[1] + " What is the tension, in N, in the left rope (number 1)?" + iNot, d.a[2] + " " + d.sx[2] + " Wie groß ist die Seilkraft in N im linken Seil (Nummer 1)?" + iNot)),
+      steps: X((w) => [w("Sistem dengede: T₁ + T₂ = (M + m)·g ve sol ucu eksen alıp torkları yazarsak T₂·p₂ + T₁·p₁ = M·g·L/2 + m·g·x.", "Equilibrium: T₁ + T₂ = (M + m)·g, and taking torques about the left end T₂·p₂ + T₁·p₁ = M·g·L/2 + m·g·x.", "Gleichgewicht: T₁ + T₂ = (M + m)·g, und mit Drehmomenten um das linke Ende T₂·p₂ + T₁·p₁ = M·g·L/2 + m·g·x."),
+        w("Torkları sol ipin bağlandığı noktaya göre yazmak daha kolaydır: T₂·(p₂ − p₁) = M·g·(L/2 − p₁) + m·g·(x − p₁) ⇒ T₂ = {T2:1} N.", "Taking torques about the point of the left rope is easier: T₂·(p₂ − p₁) = M·g·(L/2 − p₁) + m·g·(x − p₁) ⇒ T₂ = {T2:1} N.", "Einfacher sind Drehmomente um den Aufhängepunkt des linken Seils: T₂·(p₂ − p₁) = M·g·(L/2 − p₁) + m·g·(x − p₁) ⇒ T₂ = {T2:1} N."),
+        w("T₁ = (M + m)·g − T₂ = {=(M+m)*10} − {T2:1} = {y:1} N.", "T₁ = (M + m)·g − T₂ = {=(M+m)*10} − {T2:1} = {y:1} N.", "T₁ = (M + m)·g − T₂ = {=(M+m)*10} − {T2:1} = {y:1} N.")]),
+    }; }),
+  });
+
+  // --- orta (ters soru): yükün konumu
+  const iDistO = ["L - x", "x - p1", "p2 - x", "x + (p2 - p1) / 2"];
+  QB.add({
+    id: "fiz12-tork-t12b-iskele-konum-orta", subject: "fizik", topic: "tork", grade: 12, level: 2, aile: "t12b-iskele", outcome: "FİZ.12.1.2",
+    unit: "m", decimals: 2,
+    scenarios: [1, 2, 3, 4, 5].map((k) => { const d = DC[k]; return {
+      vars: iGv(d, { T2: iT2, T1: "(M + m) * 10 - T2", y: "x" }), where: [d.lim, "T1 > 0", isInt("T1", 1), isInt("T2", 1), ...dist(["y", ...iDistO], 2)], answer: "y", distractors: iDistO,
+      figure: (vv, f) => iskFig(vv, f, { k, mode: "bil" }),
+      text: X((w) => w(d.a[0] + " " + d.sb[0] + " Yapılan ölçümde sol ipin (1 numaralı) gerilmesinin {T1:1} N olduğu görülüyor. Yük sol uçtan kaç m uzaklıktadır?" + iNot, d.a[1] + " " + d.sb[1] + " A measurement shows the tension in the left rope (number 1) to be {T1:1} N. How far from the left end, in m, is the load?" + iNot, d.a[2] + " " + d.sb[2] + " Eine Messung ergibt im linken Seil (Nummer 1) eine Seilkraft von {T1:1} N. In welchem Abstand vom linken Ende in m befindet sich die Last?" + iNot)),
+      steps: X((w) => [w("T₁ + T₂ = (M + m)·g olduğundan T₂ = {=(M+m)*10} − {T1:1} = {T2:1} N.", "Since T₁ + T₂ = (M + m)·g, T₂ = {=(M+m)*10} − {T1:1} = {T2:1} N.", "Wegen T₁ + T₂ = (M + m)·g ist T₂ = {=(M+m)*10} − {T1:1} = {T2:1} N."),
+        w("Sol ipin noktasına göre tork dengesi: T₂·(p₂ − p₁) = M·g·(L/2 − p₁) + m·g·(x − p₁) ⇒ x = p₁ + (T₂·(p₂ − p₁) − M·g·(L/2 − p₁)) / (m·g) = {y:2} m.", "Torque balance about the left rope's point: T₂·(p₂ − p₁) = M·g·(L/2 − p₁) + m·g·(x − p₁) ⇒ x = p₁ + (T₂·(p₂ − p₁) − M·g·(L/2 − p₁)) / (m·g) = {y:2} m.", "Drehmomentgleichgewicht um den Punkt des linken Seils: T₂·(p₂ − p₁) = M·g·(L/2 − p₁) + m·g·(x − p₁) ⇒ x = p₁ + (T₂·(p₂ − p₁) − M·g·(L/2 − p₁)) / (m·g) = {y:2} m.")]),
+    }; }),
+  });
+
+  // --- zor: yük yer değiştirince sol ipteki gerilme düşüşü
+  const iDistZ = ["m * 10 * (x2 - x1) / L", "m * 10 * (x2 - x1)", "m * 10 * (x2 - x1) / (2 * (p2 - p1))", "m * 10 * (x2 - x1) * (p2 - p1) / L"];
+  QB.add({
+    id: "fiz12-tork-t12b-iskele-yuk-kaydirma-zor", subject: "fizik", topic: "tork", grade: 12, level: 3, aile: "t12b-iskele", outcome: "FİZ.12.1.2",
+    unit: "N", decimals: 1,
+    scenarios: [1, 2, 3, 4, 5].map((k) => { const d = DC[k]; return {
+      vars: iGv(d, { T1a: "(M + m) * 10 - (M * 10 * (L / 2 - p1) + m * 10 * (x1 - p1)) / (p2 - p1)", T1b: "(M + m) * 10 - (M * 10 * (L / 2 - p1) + m * 10 * (x2 - p1)) / (p2 - p1)", y: "T1a - T1b" }),
+      where: [d.lim1, "T1b > 0", isInt("T1a", 1), isInt("T1b", 1), ...dist(["y", ...iDistZ], 1)], answer: "y", distractors: iDistZ,
+      figure: (vv, f) => iskFig(vv, f, { k, mode: "iki" }),
+      text: X((w) => w(d.a[0] + " " + d.sx2[0] + " Bu sırada sol ipteki (1 numaralı) gerilme kaç N azalır?" + iNot, d.a[1] + " " + d.sx2[1] + " By how many newtons does the tension in the left rope (number 1) decrease meanwhile?" + iNot, d.a[2] + " " + d.sx2[2] + " Um wie viel Newton nimmt die Seilkraft im linken Seil (Nummer 1) dabei ab?" + iNot)),
+      steps: X((w) => [w("İlk konumda: T₂ = [M·g·(L/2 − p₁) + m·g·(x₁ − p₁)]/(p₂ − p₁), T₁ = (M + m)·g − T₂ = {T1a:1} N.", "Initial position: T₂ = [M·g·(L/2 − p₁) + m·g·(x₁ − p₁)]/(p₂ − p₁), T₁ = (M + m)·g − T₂ = {T1a:1} N.", "Anfangslage: T₂ = [M·g·(L/2 − p₁) + m·g·(x₁ − p₁)]/(p₂ − p₁), T₁ = (M + m)·g − T₂ = {T1a:1} N."),
+        w("Son konumda aynı yöntemle (x₂ ile) T₁ = {T1b:1} N bulunur; azalma {T1a:1} − {T1b:1} = {y:1} N.", "In the final position the same method (with x₂) gives T₁ = {T1b:1} N; the decrease is {T1a:1} − {T1b:1} = {y:1} N.", "In der Endlage ergibt dasselbe Verfahren (mit x₂) T₁ = {T1b:1} N; die Abnahme beträgt {T1a:1} − {T1b:1} = {y:1} N.")]),
+    }; }),
+  });
+
+  // --- açık uçlu: iki ip gerilmesi ve en uzak konum
+  {
+    const P = (unit, answer, decimals, t, s) => ({ kind: "number", points: 2, unit, answer, decimals, text: L3(...t), solution: L3(...s) });
+    QB.add({
+      id: "fiz12-tork-t12b-iskele-sinir-konum-acik", subject: "fizik", topic: "tork", grade: 12, level: 3, aile: "t12b-iskele", outcome: "FİZ.12.1.2", type: "yazili",
+      parts: [
+        P("N", "T1", 1, ["Sol ipteki (1) gerilmeyi bulunuz (N).", "Find the tension in the left rope (1), in N.", "Bestimme die Seilkraft im linken Seil (1) in N."],
+          ["Sağ ipin noktasına göre tork dengesi ile T₂ = [M·g·(L/2 − p₁) + m·g·(x − p₁)]/(p₂ − p₁) = {T2:1} N; T₁ = (M + m)·g − T₂ = {T1:1} N.", "Torque balance about the left rope's point gives T₂ = [M·g·(L/2 − p₁) + m·g·(x − p₁)]/(p₂ − p₁) = {T2:1} N; T₁ = (M + m)·g − T₂ = {T1:1} N.", "Das Drehmomentgleichgewicht um den Punkt des linken Seils liefert T₂ = [M·g·(L/2 − p₁) + m·g·(x − p₁)]/(p₂ − p₁) = {T2:1} N; T₁ = (M + m)·g − T₂ = {T1:1} N."]),
+        P("N", "T2", 1, ["Sağ ipteki (2) gerilmeyi bulunuz (N).", "Find the tension in the right rope (2), in N.", "Bestimme die Seilkraft im rechten Seil (2) in N."],
+          ["T₂ = (M + m)·g − T₁ = {=(M+m)*10} − {T1:1} = {T2:1} N. (İki ipin toplamı toplam ağırlığa eşittir.)", "T₂ = (M + m)·g − T₁ = {=(M+m)*10} − {T1:1} = {T2:1} N. (The two tensions add up to the total weight.)", "T₂ = (M + m)·g − T₁ = {=(M+m)*10} − {T1:1} = {T2:1} N. (Beide Seilkräfte ergeben zusammen die Gesamtgewichtskraft.)"]),
+        P("m", "xk", 2, ["Sağ ip en çok {Tm:0} N taşıyabilmektedir. Yük sol uçtan en çok kaç m uzağa kadar götürülebilir?", "The right rope can carry at most {Tm:0} N. How far from the left end, in m, can the load be taken at most?", "Das rechte Seil trägt höchstens {Tm:0} N. Bis zu welchem Abstand vom linken Ende in m darf die Last höchstens gebracht werden?"],
+          ["Sınırda T₂ = {Tm:0} N. Tork dengesi: T₂·(p₂ − p₁) = M·g·(L/2 − p₁) + m·g·(x − p₁) ⇒ x = p₁ + (T₂·(p₂ − p₁) − M·g·(L/2 − p₁)) / (m·g) = {xk:2} m.", "At the limit T₂ = {Tm:0} N. Torque balance: T₂·(p₂ − p₁) = M·g·(L/2 − p₁) + m·g·(x − p₁) ⇒ x = p₁ + (T₂·(p₂ − p₁) − M·g·(L/2 − p₁)) / (m·g) = {xk:2} m.", "An der Grenze ist T₂ = {Tm:0} N. Drehmomentgleichgewicht: T₂·(p₂ − p₁) = M·g·(L/2 − p₁) + m·g·(x − p₁) ⇒ x = p₁ + (T₂·(p₂ − p₁) − M·g·(L/2 − p₁)) / (m·g) = {xk:2} m."]),
+      ],
+      scenarios: [1, 2, 3, 4, 5].map((k) => { const d = DC[k]; return {
+        vars: iGv(d, { T2: iT2, T1: "(M + m) * 10 - T2", xk: { values: [d.v.x.values[d.v.x.values.length - 1], d.v.x.values[d.v.x.values.length - 2]] }, Tm: "(M * 10 * (L / 2 - p1) + m * 10 * (xk - p1)) / (p2 - p1)" }),
+        where: [d.lim, "xk > x", "xk < p2", "T1 > 0", isInt("T2", 1), isInt("Tm", 0)], figure: (vv, f) => iskFig(vv, f, { k, mode: "tek" }),
+        text: X((w) => w(d.a[0] + " " + d.sx[0] + " Aşağıdaki soruları yanıtlayınız." + iNot, d.a[1] + " " + d.sx[1] + " Answer the questions below." + iNot, d.a[2] + " " + d.sx[2] + " Beantworte die folgenden Fragen." + iNot)),
+      }; }),
+    });
+  }
 })();
