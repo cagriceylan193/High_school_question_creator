@@ -118,4 +118,32 @@ S["fiz12-atom-moseley-zor"] = (s) => {
   let Z = 2; while (-duzey(Z + 1, 1) <= s.V * 1000) Z++; return Z;
 };
 S["fiz12-atom-moseley-acik"] = { parts: { 0: (s) => y2(kAlfa(s.Z) / 1000), 1: (s) => y1(1240000 / kAlfa(s.Z)) } };
+// aktivite: N(t) = N₀·e^(−λt), λ = ln2/T½ (sorudaki 0,693 kullanılır); A = λN; ters sorular ikiye bölmeyle
+const L2A = 0.693;
+const kalanA = (t, T) => Math.pow(0.5, t / T);
+const bolAk = (g, lo, hi) => { const a = g(lo) > 0; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((g(m) > 0) === a) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-atom-aktivite-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return y1(s.A0 * kalanA(s.t, s.T));
+  if (k === 2) return y2(L2A / (s.T * 3600) * s.N * 1e16 / 1e10);
+  if (k === 3) return y2(L2A / (s.T * 86400) * 1e6);
+  if (k === 4) return y2(100 * kalanA(s.n, 1));
+  return Math.round(bolAk((t) => kalanA(t, s.T) - 1 / s.k, 0, 1000));
+};
+S["fiz12-atom-aktivite-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return y1(bolAk((T) => kalanA(s.t, T) - s.A2 / s.A1, 0.01, 1000));
+  if (k === 2) return y2(s.A * 1e10 / (L2A / (s.T * 3600)) / 1e14);
+  if (k === 3) return Math.round(s.A / kalanA(s.t, 6));
+  if (k === 4) { const N = s.A * 1e6 / (L2A / (8 * 86400)); return y1(N * 131 / 6e23 * 1e9); }
+  return y2(s.N0 * (1 - kalanA(s.n, 1)));
+};
+S["fiz12-atom-aktivite-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return y1(bolAk((t) => s.r * kalanA(t, s.T1) - kalanA(t, s.T2), 0, 1000));
+  if (k === 2) return y2(L2A / (s.T * 3.15e7) * s.m * 6e23 / s.M / 1e10);
+  if (k === 3) return y1((L2A / s.T1 / s.M1) / (L2A / s.T2 / s.M2));
+  return y1(bolAk((t) => kalanA(t, s.T) - 1 / s.r, 0, 1e5));
+};
+S["fiz12-atom-aktivite-acik"] = { parts: { 0: (s) => Math.round(s.A0 * kalanA(s.t, s.T)), 1: (s) => Math.round(1000 * L2A / s.T) / 1000 } };
 module.exports = S;
