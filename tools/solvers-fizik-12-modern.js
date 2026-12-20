@@ -91,4 +91,34 @@ S["fiz12-modern-compton-enerji-zor"] = (s) => {
   return aciBul(1240 / 4.8, (1240 / 4.8) * s.q);
 };
 S["fiz12-modern-compton-acik"] = { parts: { 0: (s) => r1(lamDan(sacilan(100, s.th)) - lamDan(100)), 1: (s) => { const E = 1240 / s.lam; return r2(E - sacilan(E, s.th)); } } };
+// uzunluk kısalması: Lorentz dönüşümüyle; çubuk uçları çubuk çerçevesinde (x', y'), laboratuvarda aynı t = 0 anında ölçülür:
+// t = γ(t' + βx'/c) = 0 ⇒ t' = −βx'/c, x = γ(x' + βc·t')
+const lab = (xp, beta) => { const g = gam(beta), tp = -beta * xp; return g * (xp + beta * tp); }; // c = 1 birimleri
+const BETA = { 6: 0.6, 8: 0.8 };
+const kucuk = (b, L0) => lab(L0, BETA[b] || b);
+const betaBul = (oran) => { let lo = 0, hi = 0.999999; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (lab(1, m) > oran) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-modern-uzunluk-kisalmasi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r1(kucuk(s.b, s.L0));
+  if (k === 2) return r1(kucuk(s.b, s.H0));
+  if (k === 3) return r2(kucuk(s.b, s.a) * s.a);
+  if (k === 4) return Math.round(kucuk(s.b, s.L0));
+  return r2(kucuk(s.b, s.L0) / (BETA[s.b] * 3e8) * 1e6);
+};
+S["fiz12-modern-uzunluk-kisalmasi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r2(betaBul(s.L / s.L0));
+  if (k === 2) { let lo = 0, hi = 1e4; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (kucuk(s.b, m) < s.L) lo = m; else hi = m; } return r1((lo + hi) / 2); }
+  if (k === 3) return r2(betaBul(s.A / s.A0));
+  if (k === 4) return r2(betaBul(s.H / s.H0));
+  const b1 = s.i === 1 ? 0.6 : 0.8, b2 = s.i === 1 ? 0.8 : 0.6; return r2(lab(s.L0, b1) / lab(s.L0, b2));
+};
+S["fiz12-modern-uzunluk-kisalmasi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r2(betaBul(s.G / s.L0));
+  if (k === 2 || k === 3) { const CS = { 37: [0.8, 0.6], 53: [0.6, 0.8] }[s.th], x = lab((s.L0 || 1) * CS[0], BETA[s.b]), y = (s.L0 || 1) * CS[1]; return k === 2 ? r1(Math.hypot(x, y)) : Math.round(Math.atan2(y, x) * 180 / Math.PI); }
+  if (k === 4) { let lo = 0.01, hi = 0.999; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (lab(s.L0, m) / (m * 3e8) * 1e6 > s.t) lo = m; else hi = m; } return r1((lo + hi) / 2); }
+  const b1 = s.i === 1 ? 0.6 : 0.8, b2 = s.i === 1 ? 0.8 : 0.6, L1lab = lab(s.L1, b1); let lo = 0, hi = 1e4; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (lab(m, b2) < L1lab) lo = m; else hi = m; } return r1((lo + hi) / 2);
+};
+S["fiz12-modern-uzunluk-kisalmasi-acik"] = { parts: { 0: (s) => r1(kucuk(s.b, s.L0)), 1: (s) => r1(s.L0 - kucuk(s.b, s.L0)) } };
 module.exports = S;
