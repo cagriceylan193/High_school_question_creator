@@ -402,4 +402,37 @@
     unit: "J", decimals: 1,
     scenarios: [1, 2, 3, 4, 5].map(zsc),
   });
+  const aTxt = [
+    ["Buz pistinde {m} kg'lık bir disk, merkezdeki delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla dönüyor. İp deliğin altından yavaşça çekilerek yarıçap {r2} m'ye indiriliyor. Sürtünme yoktur. Aşağıdaki soruları cevaplayınız.",
+      "On an ice rink a {m} kg disc on a string through a central hole moves in a circle of radius {r1} m at {v1} m/s. The string is pulled slowly from below until the radius is {r2} m. There is no friction. Answer the questions below.",
+      "Auf einer Eisbahn bewegt sich eine {m}-kg-Scheibe an einer Schnur durch ein zentrales Loch auf einem Kreis mit Radius {r1} m mit {v1} m/s. Die Schnur wird unter dem Loch langsam gezogen, bis der Radius {r2} m beträgt. Es gibt keine Reibung. Beantworte die folgenden Fragen."],
+    ["Sürtünmesiz bir masada {m} kg'lık bir blok, masadaki delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla dönüyor; ip aşağıdan çekilerek blok {r2} m yarıçaplı çembere geçiriliyor. Aşağıdaki soruları cevaplayınız.",
+      "On a frictionless table a {m} kg block on a string through a hole moves in a circle of radius {r1} m at {v1} m/s; the string is pulled from below so that the block moves on a circle of radius {r2} m. Answer the questions below.",
+      "Auf einem reibungsfreien Tisch bewegt sich ein {m}-kg-Block an einer Schnur durch ein Loch auf einem Kreis mit Radius {r1} m mit {v1} m/s; die Schnur wird von unten gezogen, sodass der Block auf einem Kreis mit Radius {r2} m läuft. Beantworte die folgenden Fragen."],
+    ["Cam bir tezgâhta {m} kg'lık bir kum torbası, delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s süratle dolanıyor. Tezgâhın altındaki kişi ipi çekip yarıçapı {r2} m'ye düşürüyor. Aşağıdaki soruları cevaplayınız.",
+      "On a glass bench a {m} kg sandbag on a cord through a hole circles at {v1} m/s on a circle of radius {r1} m. A person under the bench pulls the cord until the radius is {r2} m. Answer the questions below.",
+      "Auf einer Glasplatte umkreist ein {m}-kg-Sandsack an einer Schnur durch ein Loch einen Kreis mit Radius {r1} m mit {v1} m/s. Eine Person unter der Platte zieht die Schnur, bis der Radius {r2} m beträgt. Beantworte die folgenden Fragen."],
+    ["Oyuncak bir top ({m} kg), düz bir zeminde ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla döndürülüyor; ip zemindeki bir halkadan geçirilmiş ve alttan çekilerek yarıçap {r2} m yapılıyor. Sürtünme yoktur. Aşağıdaki soruları cevaplayınız.",
+      "A toy ball ({m} kg) is whirled on a string at {v1} m/s on a circle of radius {r1} m on a level floor; the string passes through a ring in the floor and is pulled from below until the radius is {r2} m. There is no friction. Answer the questions below.",
+      "Ein Spielzeugball ({m} kg) wird an einer Schnur mit {v1} m/s auf einem Kreis mit Radius {r1} m über einen ebenen Boden geschleudert; die Schnur läuft durch einen Ring im Boden und wird von unten gezogen, bis der Radius {r2} m beträgt. Es gibt keine Reibung. Beantworte die folgenden Fragen."],
+    ["Hava hokeyi masasında {m} kg'lık bir disk, merkezdeki delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla dönüyor. İp alttan çekilerek yarıçap {r2} m yapılıyor. Aşağıdaki soruları cevaplayınız.",
+      "On an air-hockey table a {m} kg disc on a string through a central hole moves in a circle of radius {r1} m at {v1} m/s. The string is pulled from below until the radius is {r2} m. Answer the questions below.",
+      "Auf einem Airhockey-Tisch bewegt sich eine {m}-kg-Scheibe an einer Schnur durch ein zentrales Loch auf einem Kreis mit Radius {r1} m mit {v1} m/s. Die Schnur wird von unten gezogen, bis der Radius {r2} m beträgt. Beantworte die folgenden Fragen."],
+  ];
+  const asc = (k) => { const z = zsc(k); return { vars: Object.assign({}, z.vars, { L: "m * v1 * r1", T: "m * v2 * v2 / r2" }), where: ["r2 < r1", isInt("v2", 1), "v2 <= 8", isInt("W", 1), isInt("T", 1), isInt("L", 1)], figure: z.figure, text: X((w) => w(...aTxt[k - 1])) }; };
+  QB.add({
+    id: "fiz12-momentum-acisal-ip-acik", subject: "fizik", topic: "momentum", grade: 12, level: 3,
+    aile: "m12b-acisal-ip", outcome: "FİZ.12.1.6", type: "yazili",
+    parts: [
+      P("kg·m²/s", "L", 1, ["İp çekilmeden önce cismin dönme merkezine göre açısal momentumu kaç kg·m²/s'dir?", "What is the angular momentum of the object about the centre of rotation before the string is pulled, in kg·m²/s?", "Wie groß ist der Drehimpuls des Körpers bezüglich des Drehzentrums, bevor an der Schnur gezogen wird, in kg·m²/s?"],
+        ["L₁ = m·v₁·r₁ = {m} · {v1} · {r1} = {L:1} kg·m²/s.", "L₁ = m·v₁·r₁ = {m} · {v1} · {r1} = {L:1} kg·m²/s.", "L₁ = m·v₁·r₁ = {m} · {v1} · {r1} = {L:1} kg·m²/s."]),
+      P("m/s", "v2", 1, ["Yarıçap {r2} m olduğunda cismin hızı kaç m/s olur?", "What is the speed of the object when the radius is {r2} m, in m/s?", "Wie groß ist die Geschwindigkeit des Körpers, wenn der Radius {r2} m beträgt, in m/s?"],
+        ["İpteki kuvvet merkeze yönelik olduğu için L değişmez: {m}·{v1}·{r1} = {m}·v₂·{r2} ⇒ v₂ = {v2:1} m/s.", "The string force points to the centre, so L does not change: {m}·{v1}·{r1} = {m}·v₂·{r2} ⇒ v₂ = {v2:1} m/s.", "Die Schnurkraft zeigt zum Zentrum, also ändert sich L nicht: {m}·{v1}·{r1} = {m}·v₂·{r2} ⇒ v₂ = {v2:1} m/s."]),
+      P("J", "W", 1, ["Kinetik enerjideki artış, yani ipi çeken kişinin yaptığı iş kaç J'dir?", "What is the increase in kinetic energy, that is, the work done by the person pulling the string, in J?", "Wie groß ist die Zunahme der kinetischen Energie, also die Arbeit der ziehenden Person, in J?"],
+        ["W = ΔE_k = ½·{m}·({v2:1}² − {v1}²) = {W:1} J. (Enerji korunmaz; ip çeken kişi iş yapar.)", "W = ΔE_k = ½·{m}·({v2:1}² − {v1}²) = {W:1} J. (Energy is not conserved; the person pulling does work.)", "W = ΔE_kin = ½·{m}·({v2:1}² − {v1}²) = {W:1} J. (Die Energie bleibt nicht erhalten; die ziehende Person verrichtet Arbeit.)"]),
+      P("N", "T", 1, ["Yarıçap {r2} m iken ipteki gerilme kuvveti kaç N'dur?", "What is the tension in the string, in N, when the radius is {r2} m?", "Wie groß ist die Schnurkraft in N, wenn der Radius {r2} m beträgt?"],
+        ["Gerilme merkezcil kuvvettir: T = m·v₂² / r₂ = {m} · {v2:1}² / {r2} = {T:1} N.", "The tension is the centripetal force: T = m·v₂² / r₂ = {m} · {v2:1}² / {r2} = {T:1} N.", "Die Schnurkraft ist die Zentripetalkraft: T = m·v₂² / r₂ = {m} · {v2:1}² / {r2} = {T:1} N."]),
+    ],
+    scenarios: [1, 2, 3, 4, 5].map(asc),
+  });
 })();

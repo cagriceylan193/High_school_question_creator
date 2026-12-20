@@ -57,5 +57,14 @@ S["fiz12-momentum-acisal-ip-kisalt-zor"] = (s) => {
   if (s.kurgu === 2 || s.kurgu === 4) return s.m * v2 * v2 / s.r2;
   return 0.5 * s.m * v2 * v2 - 0.5 * s.m * s.v1 * s.v1;
 };
+const ipV2 = (s) => kok((v) => Math.abs(L2(s.m, s.r2, v, 0.61)) - Math.abs(L2(s.m, s.r1, s.v1, 0.61)), 0.001, 1000);
+S["fiz12-momentum-acisal-ip-acik"] = {
+  parts: {
+    0: (s) => Math.abs(L2(s.m, s.r1, s.v1, 0.61)),
+    1: (s) => ipV2(s),
+    2: (s) => { const v = ipV2(s); return 0.5 * s.m * v * v - 0.5 * s.m * s.v1 * s.v1; },
+    3: (s) => { const v = ipV2(s); return s.m * v * v / s.r2; },
+  },
+};
 
 module.exports = S;
