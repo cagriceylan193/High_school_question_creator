@@ -383,6 +383,7 @@
     "matematik-geometri.js",
     "matematik-mantik.js",
     "matematik-analitik.js",
+    "fizik-12-atom.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
