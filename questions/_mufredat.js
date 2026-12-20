@@ -1887,4 +1887,8 @@ QB.curriculum({
   "fiz12-bhh-ust-blok-orta": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ust-blok-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ust-blok-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-eslesme-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-eslesme-orta": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-eslesme-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-eslesme-acik": 0,  // BHH Maarif'te yok (AYT)
 });

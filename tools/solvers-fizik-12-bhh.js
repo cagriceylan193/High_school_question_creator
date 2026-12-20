@@ -80,4 +80,35 @@ S["fiz12-bhh-ust-blok-zor"] = (s) => {
   return r2(s.m * enBuyukIvme(40 / (s.T * s.T), s.A / 100));
 };
 S["fiz12-bhh-ust-blok-acik"] = { parts: { 0: (s) => r1(100 * sinirA(s.k / (s.M + s.m), s.mu)), 1: (s) => r2(2 * Math.sqrt(PI2 * (s.M + s.m) / s.k)) } };
+// eşleşme: her salınıcının başa dönüş anları T'nin katlarıdır; ilk ortak an tarama ile (T'ler sarkaçta 2π√(L/g), g = π²)
+const Tsar = (L) => 2 * Math.PI * Math.sqrt(L / (Math.PI * Math.PI));
+const Tyay = (m, k, pi) => 2 * pi * Math.sqrt(m / k);
+const ortak = (...Ts) => { for (let i = 1; i < 100000; i++) { const t = i * Ts[0]; if (Ts.every((T) => Math.abs(t / T - Math.round(t / T)) < 1e-6)) return t; } return NaN; };
+S["fiz12-bhh-eslesme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r1(ortak(Tsar(s.L1), Tsar(s.L2)));
+  if (k === 2) return r1(ortak(Tyay(s.m1, 100, 3), Tyay(s.m2, 100, 3)));
+  if (k === 3) return r1(ortak(s.a / 10, s.b / 10));
+  if (k === 4) return Math.round(ortak(Tsar(s.L1), Tsar(s.L2)) / Tsar(s.L1));
+  return r1(ortak(Tsar(s.L1), Tsar(s.L2)));
+};
+// ters: "aynı sürede biri n, öteki n + 1 salınım" koşulundan ikiye bölme
+const bol2 = (g, lo, hi) => { const a = g(lo) > 0; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((g(m) > 0) === a) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-bhh-eslesme-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r2(bol2((L) => s.n * Tsar(s.L1) - (s.n + 1) * Tsar(L), 0.001, s.L1));
+  if (k === 2) return r1(bol2((m) => s.n * Tyay(s.m1, s.k, Math.PI) - (s.n + 1) * Tyay(m, s.k, Math.PI), 0.001, s.m1));
+  if (k === 3) return r2(s.n * s.T1 / (s.n + 1));
+  if (k === 4) return r2(bol2((L) => s.n * Tsar(L) - (s.n + 1) * Tsar(s.L2), s.L2, 100));
+  return r1(bol2((kk) => s.n * Tyay(s.m, s.k1, Math.PI) - (s.n + 1) * Tyay(s.m, kk, Math.PI), s.k1, 1e5));
+};
+S["fiz12-bhh-eslesme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const T1 = Tsar(s.L1), T2 = Tsar(s.L2); return r2(bol2((t) => (2 * Math.PI * t / T2 - 2 * Math.PI * t / T1) - Math.PI, 0, 1000)); }
+  if (k === 2) { const T1 = Tsar(s.L1); return Math.round(2 * ortak(T1, Tsar(s.L2)) / T1); }
+  if (k === 3) return r1(ortak(Tsar(s.L), 2 * Math.sqrt(10 * s.mk / s.kk)));
+  if (k === 4) { const T1 = s.t / s.q; return r2(Math.pow(T1 / (2 * Math.PI), 2) * Math.PI * Math.PI); }
+  return r1(ortak(Tsar((s.a / 20) ** 2), Tsar((s.b / 20) ** 2), Tsar((s.c / 20) ** 2)));
+};
+S["fiz12-bhh-eslesme-acik"] = { parts: { 0: (s) => r1(ortak(Tsar(s.L1), Tsar(s.L2))), 1: (s) => Math.round(ortak(Tsar(s.L1), Tsar(s.L2)) / Tsar(s.L1)) } };
 module.exports = S;
