@@ -16,12 +16,12 @@
   const sahne = (f, o) => {
     const Hh = o.H || 138, s = f.svg(340, Hh), yz = o.yz || Hh - 42, n = o.items.length, xs = n === 1 ? [170] : n === 2 ? [84, 256] : [58, 170, 282];
     const norm = o.items.filter((it) => it.tur !== "kisi"), kis = o.items.filter((it) => it.tur === "kisi");
-    s.add(f.arabaDizisi({ x1: 14, x2: 326, yz, zemin: o.zemin, araclar: o.items.map((it, i) => { if (it.tur === "kisi") return null; const w = bw(it.m, it.mmax || it.m), b = Object.assign({ x: xs[i], w, h: Math.round(w * 0.55) }, it); if (b.tur === "ball") { b.r = Math.round(14 + 5 * Math.sqrt(it.m / (it.mmax || it.m))); } return b; }).filter(Boolean) }));
+    s.add(f.arabaDizisi({ x1: 14, x2: 326, yz, zemin: o.zemin, araclar: o.items.map((it, i) => { if (it.tur === "kisi") return null; const w = bw(it.m, it.mmax || it.m), b = Object.assign({ x: xs[i], w, h: Math.round(w * 0.55) }, it); if (b.v && /\d/.test(b.v) && !/m\/s/.test(b.v)) b.v += " m/s"; if (b.tur === "ball") { b.r = Math.round(14 + 5 * Math.sqrt(it.m / (it.mmax || it.m))); } return b; }).filter(Boolean) }));
     void norm;
     o.items.forEach((it, i) => {
       if (it.tur !== "kisi") return;
       const h = Math.round(34 + 14 * Math.sqrt(it.m / (it.mmax || it.m))), x = xs[i], ya = yz - h - 18;
-      s.add(f.kisi(x, yz, h, it.yon || 1), f.arrow(x - (it.yon || 1) * (it.ok || 30) / 2, ya, x + (it.yon || 1) * (it.ok || 30) / 2, ya, "acc", 8), H(f, x, ya - 11, it.v, { cls: "b" }), H(f, x, ya - 26, it.et, { cls: "mut", size: 11 }));
+      s.add(f.kisi(x, yz, h, it.yon || 1), f.arrow(x - (it.yon || 1) * (it.ok || 30) / 2, ya, x + (it.yon || 1) * (it.ok || 30) / 2, ya, "acc", 8), H(f, x, ya - 11, it.v && /\d/.test(it.v) && !/m\/s/.test(it.v) ? it.v + " m/s" : it.v, { cls: "b" }), H(f, x, ya - 26, it.et, { cls: "mut", size: 11 }));
     });
     if (o.alt) s.add(H(f, 170, Hh - 8, o.alt, { cls: "mut" }));
     return s;
@@ -159,8 +159,8 @@
   const ayril = (f, v, o) => {
     const w1 = bw(v.m1, o.mx), w2 = bw(v.m2, o.mx), wt = bw(v.m1 + v.m2, o.mx * 1.4), h = (w) => Math.round(w * 0.55), t0 = o.tur;
     return f.onceSonra({ W: 340, ph: 112, yz: 92, zemin: o.zemin, etY: 14,
-      once: [{ x: 170, tur: t0, w: wt, h: h(wt), et: o.etT(v.m1 + v.m2), v: "v₀ = " + f.n(v.v0), yon: 1 }],
-      sonra: [{ x: 100, tur: t0, w: w1, h: h(w1), et: o.etT(v.m1), v: "v₁ = " + f.n(v.v1), yon: 1 }, { x: 252, tur: t0, w: w2, h: h(w2), et: o.etT(v.m2), v: "v₂ = ?", yon: 0 }],
+      once: [{ x: 170, tur: t0, w: wt, h: h(wt), et: o.etT(v.m1 + v.m2), v: "v₀ = " + f.n(v.v0) + " m/s", yon: 1 }],
+      sonra: [{ x: 100, tur: t0, w: w2, h: h(w2), et: o.etT(v.m2), v: "v₂ = ?", yon: 0 }, { x: 252, tur: t0, w: w1, h: h(w1), et: o.etT(v.m1), v: "v₁ = " + f.n(v.v1) + " m/s", yon: 1 }],
       etOnce: FC(f, "Ayrılmadan önce", "Before separation", "Vor der Trennung"), etSonra: FC(f, "Ayrıldıktan sonra", "After separation", "Nach der Trennung") });
   };
   const ayrilVars = (a) => { const d = a.d; delete a.d; return Object.assign(a, { v0: "(m1 * v1 + m2 * v2) / (m1 + m2)", d }); };
@@ -187,9 +187,9 @@
         where: ayrilKosul("d", ["abs(v1 - v0) * t", "(v1 + v2) * t", "abs(v1 - v2)", "abs(v2) * t"]),
         answer: "d", distractors: ["abs(v1 - v0) * t", "(v1 + v2) * t", "abs(v1 - v2)", "abs(v2) * t"],
         figure: (v, f) => ayril(f, v, { tur: "sled", zemin: "buz", mx: 60, etT: (m) => m + " kg" }),
-        text: X((w) => w("Buz üzerinde bir çocuk ve {m2} kg'lık yükü, {m1} kg'lık kızakla birlikte {v0} m/s hızla kayıyor (sürtünme yok). Çocuk yükü geriye doğru iterek ayırıyor; bu sırada {m1} kg'lık kızak ileri yönde {v1} m/s hıza ulaşıyor. İtmeden {t} s sonra kızak ile yük arasındaki uzaklık kaç m'dir?",
-          "A child with a {m2} kg load and a {m1} kg sled glide together on ice at {v0} m/s (no friction). The child pushes the load backwards to separate it; the {m1} kg sled then moves forwards at {v1} m/s. How far apart, in m, are the sled and the load {t} s after the push?",
-          "Ein Kind mit einer {m2}-kg-Last und ein {m1}-kg-Schlitten gleiten zusammen mit {v0} m/s über Eis (keine Reibung). Das Kind stößt die Last nach hinten weg; der {m1}-kg-Schlitten fährt danach mit {v1} m/s vorwärts. Wie weit in m sind Schlitten und Last {t} s nach dem Stoß voneinander entfernt?")),
+        text: X((w) => w("Buzda, birbirine yaylı mandalla kenetlenmiş iki kızak (çocuklarıyla birlikte kütleleri {m1} kg ve {m2} kg) {v0} m/s hızla kayıyor (sürtünme yok). Mandal açılınca yay kızakları ayırıyor; {m1} kg'lık kızak ileri yönde {v1} m/s hıza ulaşıyor. Ayrıldıktan {t} s sonra iki kızak arasındaki uzaklık kaç m'dir?",
+          "On ice, two sleds joined by a spring latch (masses including the children: {m1} kg and {m2} kg) glide at {v0} m/s (no friction). When the latch opens the spring pushes the sleds apart; the {m1} kg sled reaches {v1} m/s forwards. How far apart, in m, are the sleds {t} s after separation?",
+          "Auf Eis gleiten zwei durch eine Federklinke verbundene Schlitten (Massen samt Kindern: {m1} kg und {m2} kg) mit {v0} m/s (keine Reibung). Öffnet sich die Klinke, drückt die Feder die Schlitten auseinander; der {m1}-kg-Schlitten erreicht {v1} m/s vorwärts. Wie weit in m sind die Schlitten {t} s nach der Trennung voneinander entfernt?")),
         steps: X((w) => [w("Adım 1: Σp korunur: ({m1} + {m2})·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s.", "Step 1: Σp is conserved: ({m1} + {m2})·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s.", "Schritt 1: Σp bleibt erhalten: ({m1} + {m2})·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s."),
           w("Adım 2: d = |v₁ − v₂|·t = {=abs(v1-v2)}·{t} = {d} m.", "Step 2: d = |v₁ − v₂|·t = {=abs(v1-v2)}·{t} = {d} m.", "Schritt 2: d = |v₁ − v₂|·t = {=abs(v1-v2)}·{t} = {d} m.")]),
       },
