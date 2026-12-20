@@ -1849,6 +1849,10 @@ QB.curriculum({
   "fiz12-cembersel-iki-kutle-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
   "fiz12-cembersel-iki-kutle-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
   "fiz12-cembersel-iki-kutle-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
+  "fiz12-cembersel-tegetsel-ivme-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
+  "fiz12-cembersel-tegetsel-ivme-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
+  "fiz12-cembersel-tegetsel-ivme-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
+  "fiz12-cembersel-tegetsel-ivme-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
   // --- questions/fizik-12-vektor.js (#222) ---
   "fiz12-vektor-ip-yay-kolay": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
   "fiz12-vektor-ip-yay-ters-orta": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)

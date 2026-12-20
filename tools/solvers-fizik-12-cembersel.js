@@ -111,4 +111,35 @@ S["fiz12-cembersel-iki-kutle-zor"] = (s) => {
   const once = gerilmeler(ms, rs, 1)[0], sonra = gerilmeler([s.m1], [s.r1], 1)[0]; return on(100 * (once - sonra) / once);
 };
 S["fiz12-cembersel-iki-kutle-acik"] = { parts: { 0: (s) => yuz(gerilmeler([s.m1, s.m2], [s.r1, s.r1 + s.d], s.w)[1]), 1: (s) => yuz(gerilmeler([s.m1, s.m2], [s.r1, s.r1 + s.d], s.w)[0]) } };
+// teğetsel ivme: konum benzetimi; θ(t) yolu boyunca küçük adımlarla hız ve ivme; hız v(t) = a_t·t (durgun başlangıç)
+const ivmeler = (v, r, at) => { const am = v * v / r; return [at, am, Math.hypot(at, am)]; };
+const tBul = (g, lo, hi) => { const a = g(lo) > 0; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((g(m) > 0) === a) lo = m; else hi = m; } return (lo + hi) / 2; };
+const turSonra = (at, r, s) => { let v = 0, x = 0; const dt = 1e-3; while (x < s) { x += v * dt + 0.5 * at * dt * dt; v += at * dt; } return v; };
+const ACI = { 37: 0.75, 53: 4 / 3, 45: 1 };
+const aciDan = (tn) => [37, 53, 45].find((a) => Math.abs(ACI[a] - tn) < 0.005);
+S["fiz12-cembersel-tegetsel-ivme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yuz(ivmeler(s.v, s.r, s.at)[2]);
+  if (k === 2) return yuz(ivmeler(s.at * s.t, s.r, s.at)[1]);
+  if (k === 3) return aciDan(Math.round(1e6 * ivmeler(Math.sqrt(s.am * s.r), s.r, s.at)[1] / s.at) / 1e6);
+  if (k === 4) return on(tBul((t) => ivmeler(s.at * t, s.r, s.at)[1] - s.at, 0, 1000));
+  return Math.round(tBul((x) => turSonra(s.at, s.r, x) ** 2 / s.r - s.at, 0.1, 10 * s.r));
+};
+S["fiz12-cembersel-tegetsel-ivme-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return on(tBul((v) => ivmeler(v, s.r, s.at)[2] - s.a, 0, 1000));
+  if (k === 2) { const tn = [0.75, 4 / 3, 1][s.i - 1]; return yuz(tBul((at) => ivmeler(s.v, s.r, at)[1] / at - tn, 0.001, 1000)); }
+  if (k === 3) return Math.round(tBul((r) => ivmeler(s.at * s.t, r, s.at)[1] - s.am, 0.1, 1e5));
+  if (k === 4) return yuz(tBul((at) => ivmeler(at * s.t, s.r, at)[1] - at, 0.001, 1000));
+  return yuz(s.at / s.r);
+};
+S["fiz12-cembersel-tegetsel-ivme-zor"] = (s) => {
+  const k = s.kurgu, lim = s.mu * 10;
+  if (k === 1) return yuz(tBul((at) => ivmeler(s.v, s.r, at)[2] - lim, 0, lim));
+  if (k === 2) return on(tBul((v) => ivmeler(v, s.r, s.at)[2] - lim, 0, 1000));
+  if (k === 3) { const r = 50, v = turSonra(s.at, r, 2 * 3 * r); return yuz(ivmeler(v, r, s.at)[2]); }
+  if (k === 4) return on(tBul((t) => ivmeler(s.at * t, s.r, s.at)[2] - lim, 0, 1000));
+  { const at = 1, v = turSonra(at, s.r, s.s); return aciDan(ivmeler(v, s.r, at)[1] / at); }
+};
+S["fiz12-cembersel-tegetsel-ivme-acik"] = { parts: { 0: (s) => yuz(ivmeler(s.v, s.r, s.at)[1]), 1: (s) => yuz(ivmeler(s.v, s.r, s.at)[2]) } };
 module.exports = S;
