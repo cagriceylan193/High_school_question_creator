@@ -1803,4 +1803,5 @@ QB.curriculum({
   // --- #225 fizik-12-momentum.js ---
   "fiz12-momentum-km-hizi-kolay": 12, // FİZ.12.1.4
   "fiz12-momentum-km-hizi-ters-orta": 12, // FİZ.12.1.4
+  "fiz12-momentum-km-patlama-zor": 12, // FİZ.12.1.4
 });

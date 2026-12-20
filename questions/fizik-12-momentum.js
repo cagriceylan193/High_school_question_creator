@@ -155,4 +155,77 @@
       },
     ],
   });
+  // Önce–sonra: tek cisim v₀ ile ilerler; iç kuvvetle iki parçaya ayrılır (ikinci parçanın hızı bilinmez, ok çizilmez).
+  const ayril = (f, v, o) => {
+    const w1 = bw(v.m1, o.mx), w2 = bw(v.m2, o.mx), wt = bw(v.m1 + v.m2, o.mx * 1.4), h = (w) => Math.round(w * 0.55), t0 = o.tur;
+    return f.onceSonra({ W: 340, ph: 112, yz: 92, zemin: o.zemin, etY: 14,
+      once: [{ x: 170, tur: t0, w: wt, h: h(wt), et: o.etT(v.m1 + v.m2), v: "v₀ = " + f.n(v.v0), yon: 1 }],
+      sonra: [{ x: 100, tur: t0, w: w1, h: h(w1), et: o.etT(v.m1), v: "v₁ = " + f.n(v.v1), yon: 1 }, { x: 252, tur: t0, w: w2, h: h(w2), et: o.etT(v.m2), v: "v₂ = ?", yon: 0 }],
+      etOnce: FC(f, "Ayrılmadan önce", "Before separation", "Vor der Trennung"), etSonra: FC(f, "Ayrıldıktan sonra", "After separation", "Nach der Trennung") });
+  };
+  const ayrilVars = (a) => { const d = a.d; delete a.d; return Object.assign(a, { v0: "(m1 * v1 + m2 * v2) / (m1 + m2)", d }); };
+  const ayrilKosul = (y, alt) => ["v1 > v0", "v0 > 0", isInt("v0", 1), isInt(y, 1), ...dist([y, ...alt], 1)];
+
+  QB.add({
+    id: "fiz12-momentum-km-patlama-zor", subject: "fizik", topic: "momentum", grade: 12, level: 3,
+    aile: "m12b-km-hizi", outcome: "FİZ.12.1.4",
+    unit: "m", decimals: 1,
+    scenarios: [
+      { // k1 yaylı araba çifti
+        vars: ayrilVars({ m1: { values: [2, 3, 4] }, m2: { values: [2, 3, 4, 6] }, v1: { values: [3, 4, 5, 6, 8] }, v2: { values: [-2, -1, 0, 1, 2] }, t: { values: [2, 3, 4, 5] }, d: "abs(v1 - v2) * t" }),
+        where: ayrilKosul("d", ["abs(v1 - v0) * t", "(v1 + v2) * t", "abs(v1 - v2)", "abs(v2) * t"]),
+        answer: "d", distractors: ["abs(v1 - v0) * t", "(v1 + v2) * t", "abs(v1 - v2)", "abs(v2) * t"],
+        figure: (v, f) => ayril(f, v, { tur: "cart", mx: 6, etT: (m) => m + " kg" }),
+        text: X((w) => w("Sürtünmesiz rayda {v0} m/s hızla giden, sıkıştırılmış bir yayla birbirine kenetlenmiş {m1} kg ve {m2} kg'lık iki araba var. Yay serbest bırakılıp arabalar ayrılınca {m1} kg'lık araba ileri yönde {v1} m/s hızla gidiyor. Ayrılmadan {t} s sonra arabalar arasındaki uzaklık kaç m'dir?",
+          "Two carts of {m1} kg and {m2} kg are held together by a compressed spring and move at {v0} m/s on a frictionless track. When the spring is released and the carts separate, the {m1} kg cart moves forwards at {v1} m/s. How far apart, in m, are the carts {t} s after separation?",
+          "Zwei Wagen von {m1} kg und {m2} kg, durch eine gespannte Feder verbunden, fahren mit {v0} m/s auf einer reibungsfreien Bahn. Nach dem Lösen der Feder trennen sie sich, und der {m1}-kg-Wagen fährt mit {v1} m/s vorwärts. Wie weit in m sind die Wagen {t} s nach der Trennung voneinander entfernt?")),
+        steps: X((w) => [w("Adım 1: İç kuvvetlerle Σp korunur: ({m1} + {m2})·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s (işaretli).", "Step 1: internal forces conserve Σp: ({m1} + {m2})·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s (signed).", "Schritt 1: Innere Kräfte erhalten Σp: ({m1} + {m2})·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s (mit Vorzeichen)."),
+          w("Adım 2: Bağıl hız |v₁ − v₂| = {=abs(v1-v2)} m/s; d = {=abs(v1-v2)}·{t} = {d} m.", "Step 2: relative speed |v₁ − v₂| = {=abs(v1-v2)} m/s; d = {=abs(v1-v2)}·{t} = {d} m.", "Schritt 2: Relativgeschwindigkeit |v₁ − v₂| = {=abs(v1-v2)} m/s; d = {=abs(v1-v2)}·{t} = {d} m.")]),
+      },
+      { // k2 buzda kızak + sandık
+        vars: ayrilVars({ m1: { values: [30, 40, 50] }, m2: { values: [20, 30, 40, 60] }, v1: { values: [3, 4, 5, 6, 8] }, v2: { values: [-2, -1, 0, 1, 2] }, t: { values: [2, 3, 4, 5] }, d: "abs(v1 - v2) * t" }),
+        where: ayrilKosul("d", ["abs(v1 - v0) * t", "(v1 + v2) * t", "abs(v1 - v2)", "abs(v2) * t"]),
+        answer: "d", distractors: ["abs(v1 - v0) * t", "(v1 + v2) * t", "abs(v1 - v2)", "abs(v2) * t"],
+        figure: (v, f) => ayril(f, v, { tur: "sled", zemin: "buz", mx: 60, etT: (m) => m + " kg" }),
+        text: X((w) => w("Buz üzerinde bir çocuk ve {m2} kg'lık yükü, {m1} kg'lık kızakla birlikte {v0} m/s hızla kayıyor (sürtünme yok). Çocuk yükü geriye doğru iterek ayırıyor; bu sırada {m1} kg'lık kızak ileri yönde {v1} m/s hıza ulaşıyor. İtmeden {t} s sonra kızak ile yük arasındaki uzaklık kaç m'dir?",
+          "A child with a {m2} kg load and a {m1} kg sled glide together on ice at {v0} m/s (no friction). The child pushes the load backwards to separate it; the {m1} kg sled then moves forwards at {v1} m/s. How far apart, in m, are the sled and the load {t} s after the push?",
+          "Ein Kind mit einer {m2}-kg-Last und ein {m1}-kg-Schlitten gleiten zusammen mit {v0} m/s über Eis (keine Reibung). Das Kind stößt die Last nach hinten weg; der {m1}-kg-Schlitten fährt danach mit {v1} m/s vorwärts. Wie weit in m sind Schlitten und Last {t} s nach dem Stoß voneinander entfernt?")),
+        steps: X((w) => [w("Adım 1: Σp korunur: ({m1} + {m2})·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s.", "Step 1: Σp is conserved: ({m1} + {m2})·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s.", "Schritt 1: Σp bleibt erhalten: ({m1} + {m2})·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s."),
+          w("Adım 2: d = |v₁ − v₂|·t = {=abs(v1-v2)}·{t} = {d} m.", "Step 2: d = |v₁ − v₂|·t = {=abs(v1-v2)}·{t} = {d} m.", "Schritt 2: d = |v₁ − v₂|·t = {=abs(v1-v2)}·{t} = {d} m.")]),
+      },
+      { // k3 hava masası diski: iki yarıya ayrılır (parke)
+        vars: ayrilVars({ m1: { values: [1, 2, 3] }, m2: { values: [1, 2, 3, 4] }, v1: { values: [4, 5, 6, 8, 10] }, v2: { values: [-3, -2, 0, 1, 2] }, t: { values: [2, 3, 4] }, d: "abs(v1 - v2) * t" }),
+        where: ayrilKosul("d", ["abs(v1 - v0) * t", "(v1 + v2) * t", "abs(v1 - v2)", "abs(v2) * t"]),
+        answer: "d", distractors: ["abs(v1 - v0) * t", "(v1 + v2) * t", "abs(v1 - v2)", "abs(v2) * t"],
+        figure: (v, f) => ayril(f, v, { tur: "block", zemin: "parke", mx: 4, etT: (m) => m + " kg" }),
+        text: X((w) => w("Sürtünmesiz bir masada {v0} m/s hızla kayan {=m1+m2} kg'lık bir blokun içindeki küçük bir yay, blokta iç kuvvet oluşturarak onu {m1} kg ve {m2} kg'lık iki parçaya ayırıyor. {m1} kg'lık parça ileri yönde {v1} m/s hızla gidiyor. Ayrılmadan {t} s sonra parçalar arası uzaklık kaç m'dir?",
+          "A {=m1+m2} kg block slides on a frictionless table at {v0} m/s. A small internal spring splits it into pieces of {m1} kg and {m2} kg by internal forces. The {m1} kg piece moves forwards at {v1} m/s. How far apart, in m, are the pieces {t} s after the split?",
+          "Ein {=m1+m2}-kg-Block gleitet mit {v0} m/s über einen reibungsfreien Tisch. Eine kleine innere Feder teilt ihn durch innere Kräfte in Stücke von {m1} kg und {m2} kg. Das {m1}-kg-Stück fährt mit {v1} m/s vorwärts. Wie weit in m sind die Stücke {t} s nach der Trennung voneinander entfernt?")),
+        steps: X((w) => [w("Adım 1: Yay iç kuvvettir, momentum korunur: {=m1+m2}·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s.", "Step 1: The spring is an internal force, momentum is conserved: {=m1+m2}·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s.", "Schritt 1: Die Feder ist eine innere Kraft, der Impuls bleibt erhalten: {=m1+m2}·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s."),
+          w("Adım 2: Aradaki uzaklık d = |v₁ − v₂|·t = {=abs(v1-v2)}·{t} = {d} m.", "Step 2: distance d = |v₁ − v₂|·t = {=abs(v1-v2)}·{t} = {d} m.", "Schritt 2: Abstand d = |v₁ − v₂|·t = {=abs(v1-v2)}·{t} = {d} m.")]),
+      },
+      { // k4 hava masası diskleri: ikinci parçanın KM'ye uzaklığı
+        vars: ayrilVars({ m1: { values: [2, 3, 4] }, m2: { values: [2, 3, 4, 6] }, v1: { values: [3, 4, 5, 6, 8] }, v2: { values: [-2, -1, 0, 1, 2] }, t: { values: [2, 3, 4, 5] }, d: "abs(v0 - v2) * t" }),
+        where: ayrilKosul("d", ["abs(v1 - v2) * t", "abs(v1 - v0) * t", "abs(v2) * t", "abs(v0 - v2)"]),
+        answer: "d", distractors: ["abs(v1 - v2) * t", "abs(v1 - v0) * t", "abs(v2) * t", "abs(v0 - v2)"],
+        figure: (v, f) => ayril(f, v, { tur: "puck", zemin: "cimen", mx: 6, etT: (m) => m + " kg" }),
+        text: X((w) => w("Sürtünmesiz çimlik bir alanda {v0} m/s hızla giden {=m1+m2} kg'lık bir kauçuk disk, içindeki küçük patlayıcı yükle {m1} kg ve {m2} kg'lık iki parçaya ayrılıyor (yatay hareket). {m1} kg'lık parça ileri yönde {v1} m/s hızla gidiyor. Ayrılmadan {t} s sonra {m2} kg'lık parçanın, parçalardan oluşan sistemin kütle merkezine uzaklığı kaç m'dir?",
+          "A {=m1+m2} kg rubber puck moving horizontally at {v0} m/s on a frictionless lawn splits by a small internal charge into pieces of {m1} kg and {m2} kg. The {m1} kg piece moves forwards at {v1} m/s. How far, in m, is the {m2} kg piece from the centre of mass of the two pieces {t} s after the split?",
+          "Ein {=m1+m2}-kg-Gummipuck bewegt sich waagerecht mit {v0} m/s über eine reibungsfreie Wiese und zerfällt durch eine kleine innere Sprengladung in Stücke von {m1} kg und {m2} kg. Das {m1}-kg-Stück fliegt mit {v1} m/s vorwärts. Wie weit in m ist das {m2}-kg-Stück {t} s nach der Explosion vom Massenmittelpunkt beider Stücke entfernt?")),
+        steps: X((w) => [w("Adım 1: Σp korunur: {=m1+m2}·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s. Kütle merkezi patlamadan etkilenmez: v_km = {v0} m/s.", "Step 1: Σp is conserved: {=m1+m2}·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s. The centre of mass is unaffected by the blast: v_cm = {v0} m/s.", "Schritt 1: Σp bleibt erhalten: {=m1+m2}·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s. Der Massenmittelpunkt bleibt unbeeinflusst: v_SP = {v0} m/s."),
+          w("Adım 2: Parça KM'ye göre |v₂ − v_km| hızıyla uzaklaşır: d = |{v2} − {v0}|·{t} = {d} m.", "Step 2: The piece moves away from the CM at |v₂ − v_cm|: d = |{v2} − {v0}|·{t} = {d} m.", "Schritt 2: Das Stück entfernt sich mit |v₂ − v_SP| vom Massenmittelpunkt: d = |{v2} − {v0}|·{t} = {d} m.")]),
+      },
+      { // k5 vagonlar rayda: tampon yayı, ikinci vagonun hızı hiç sorulmaz
+        vars: ayrilVars({ m1: { values: [10, 20, 30] }, m2: { values: [10, 20, 30, 40] }, v1: { values: [4, 5, 6, 8] }, v2: { values: [-2, 0, 1, 2] }, t: { values: [5, 10, 20] }, d: "abs(v1 - v2) * t" }),
+        where: ayrilKosul("d", ["abs(v1 - v0) * t", "(v1 + v2) * t", "abs(v1 - v2)", "abs(v2) * t"]),
+        answer: "d", distractors: ["abs(v1 - v0) * t", "(v1 + v2) * t", "abs(v1 - v2)", "abs(v2) * t"],
+        figure: (v, f) => ayril(f, v, { tur: "cart", zemin: "ray", mx: 40, etT: (m) => m + " t" }),
+        text: X((w) => w("Düz bir rayda {v0} m/s ile giden, kenetli {m1} tonluk ve {m2} tonluk iki vagonun kenetleri açılıyor; vagonlar arasındaki yaylı tampon onları birbirinden iteriyor. {m1} tonluk vagon ileri yönde {v1} m/s hıza çıkıyor. Ayrıldıktan {t} s sonra vagonlar arasındaki uzaklık kaç m'dir? (Sürtünme ihmal.)",
+          "Two coupled wagons of {m1} t and {m2} t move at {v0} m/s on a straight track. The coupling is released and a spring buffer between them pushes them apart. The {m1} t wagon reaches {v1} m/s forwards. How far apart, in m, are the wagons {t} s after separation? (Ignore friction.)",
+          "Zwei gekuppelte Waggons von {m1} t und {m2} t fahren mit {v0} m/s auf geradem Gleis. Die Kupplung wird gelöst, und ein Federpuffer drückt sie auseinander. Der {m1}-t-Waggon erreicht {v1} m/s vorwärts. Wie weit in m sind die Waggons {t} s nach der Trennung voneinander entfernt? (Reibung vernachlässigt.)")),
+        steps: X((w) => [w("Adım 1: Kütleler ton cinsinden kalabilir: {=m1+m2}·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s.", "Step 1: the masses can stay in tonnes: {=m1+m2}·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s.", "Schritt 1: Die Massen dürfen in t bleiben: {=m1+m2}·{v0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = {v2} m/s."),
+          w("Adım 2: d = |v₁ − v₂|·t = {=abs(v1-v2)}·{t} = {d} m.", "Step 2: d = |v₁ − v₂|·t = {=abs(v1-v2)}·{t} = {d} m.", "Schritt 2: d = |v₁ − v₂|·t = {=abs(v1-v2)}·{t} = {d} m.")]),
+      },
+    ],
+  });
 })();

@@ -24,5 +24,12 @@ S["fiz12-momentum-km-hizi-ters-orta"] = (s) => {
   if (k === 4) return kok((u) => vKM([{ m: s.m1, v: s.v1 }, { m: s.m2, v: -u }]), 0, 100);
   return kok((v1) => s.vk - vKM([{ m: s.m1, v: v1 }, { m: s.m2, v: s.v2 }, { m: s.m3, v: -s.v3 }]), 0, 100);
 };
+S["fiz12-momentum-km-patlama-zor"] = (s) => {
+  // ayrılma sonrası ikinci parçanın hızı momentum toplamından; sonra iki parçanın konumu t s boyunca ilerletilir
+  const v2 = kok((u) => (s.m1 + s.m2) * s.v0 - (s.m1 * s.v1 + s.m2 * u), -100, 100) * 1;
+  const x1 = s.v1 * s.t, x2 = v2 * s.t;
+  if (s.kurgu === 4) { const xk = (s.m1 * x1 + s.m2 * x2) / (s.m1 + s.m2); return Math.abs(x2 - xk); }
+  return Math.abs(x1 - x2);
+};
 
 module.exports = S;
