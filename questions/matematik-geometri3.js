@@ -32,7 +32,7 @@
     return q;
   };
   const parKenar = [["_X1", "_X2"], ["_Y1", "_Y2"], ["_Ta", "_Tu"]];
-  const parYazi = [{ p: [2.15, 1], et: "d₁" }, { p: [2.15, 0], et: "d₂" }];
+  const parYazi = [{ p: [2.15, 1], et: "d_1" }, { p: [2.15, 0], et: "d_2" }];
   // A tepede, B solda, C sağda; B ve C köşesindeki açılar verilir.
   const ucgen = (f, b, c) => { const t = f.ucgenAci(b, c); return { A: t.A, B: t.B, C: t.C }; };
   const uzat = (P, Q, k) => [Q[0] + k * (Q[0] - P[0]), Q[1] + k * (Q[1] - P[1])];
@@ -45,7 +45,7 @@
       (v, f) => f.geoSahne({ noktalar: paralel(180 - 5 * v.b, { A: null, B: null }), kenarlar: parKenar, yazi: parYazi, acilar: [{ k: ["_X2", "_P1", "_P2"], et: der(f, 5 * v.b) }, { k: ["_Y2", "_P2", "_P1"], et: "x" }], konum: { A: [-12, -11], B: [12, 11] } }),
       (v, f) => f.geoSahne({ noktalar: paralel(v.m + v.g), kenarlar: parKenar, yazi: parYazi, acilar: [{ k: ["_X2", "_P1", "_Tu"], et: "(" + v.c + "x − " + v.e + ")°" }, { k: ["_Y2", "_P2", "_P1"], et: "(x + " + v.g + ")°" }] }),
       (v, f) => { const A = [0, 1], B = [0, 0], ta = rad(5 * v.a), tb = rad(5 * v.b), t = 1 / (Math.sin(ta) + Math.cos(ta) * Math.tan(tb)), Kp = [t * Math.cos(ta), 1 - t * Math.sin(ta)];
-        return f.geoSahne({ noktalar: { _X1: [-0.9, 1], _X2: [2, 1], _Y1: [-0.9, 0], _Y2: [2, 0], A, B, K: Kp }, kenarlar: [["_X1", "_X2"], ["_Y1", "_Y2"], ["A", "K"], ["B", "K"]], yazi: [{ p: [2.25, 1], et: "d₁" }, { p: [2.25, 0], et: "d₂" }], acilar: [{ k: ["_X2", "A", "K"], et: der(f, 5 * v.a), r: 16 }, { k: ["K", "B", "_Y2"], et: der(f, 5 * v.b), r: 16 }, { k: ["A", "K", "B"], et: "?" }], konum: { A: [0, -12], B: [0, 13], K: [14, 0] }, w: 340, h: 250 }); },
+        return f.geoSahne({ noktalar: { _X1: [-0.9, 1], _X2: [2, 1], _Y1: [-0.9, 0], _Y2: [2, 0], A, B, K: Kp }, kenarlar: [["_X1", "_X2"], ["_Y1", "_Y2"], ["A", "K"], ["B", "K"]], yazi: [{ p: [2.25, 1], et: "d_1" }, { p: [2.25, 0], et: "d_2" }], acilar: [{ k: ["_X2", "A", "K"], et: der(f, 5 * v.a), r: 16 }, { k: ["K", "B", "_Y2"], et: der(f, 5 * v.b), r: 16 }, { k: ["A", "K", "B"], et: "?" }], konum: { A: [0, -12], B: [0, 13], K: [14, 0] }, w: 340, h: 250 }); },
     ],
     "mat-tyt-aci-sekil": [
       (v, f) => { const t = ucgen(f, 180 - v.E2, 180 - v.E3); t._P = uzat(t.C, t.B, 0.45); t._Q = uzat(t.B, t.C, 0.45); t._R = uzat(t.C, t.A, 0.45);

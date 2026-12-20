@@ -79,7 +79,12 @@
         if (!node.getAttribute("font-size")) node.setAttribute("font-size", cls.includes("mut") ? "12" : "13");
         node.setAttribute("fill", cls.includes("mut") ? MUTED : cls.includes("acc") ? ACCENT : INK);
         if (cls.includes("b")) node.setAttribute("font-weight", "bold");
-        if (cls.includes("halo")) { node.setAttribute("stroke", "#ffffff"); node.setAttribute("stroke-width", "4"); node.setAttribute("stroke-linejoin", "round"); node.setAttribute("paint-order", "stroke"); }
+        if (cls.includes("halo")) {
+          // PDF çizicisi paint-order bilmiyor: beyaz kenar yazının üstüne biner. Önce beyaz kopya, üstüne yazının kendisi.
+          const alt = node.cloneNode(true);
+          alt.setAttribute("fill", "#ffffff"); alt.setAttribute("stroke", "#ffffff"); alt.setAttribute("stroke-width", "4"); alt.setAttribute("stroke-linejoin", "round");
+          node.parentNode.insertBefore(alt, node);
+        }
         continue;
       }
       for (const c of cls) for (const [k, v] of Object.entries(STYLE[c] || {})) node.setAttribute(k, v);
