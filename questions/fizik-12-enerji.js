@@ -312,4 +312,382 @@
       ],
     });
   }
+
+  // =====================================================================================
+  // Aile "e12b-yay-baglama" (12 | enerji | kolay, orta, zor, açık): paralel ve seri bağlı yaylar, kesilen yay —
+  // eşdeğer yay sabiti ve esneklik potansiyel enerjisi (FİZ.12.2.2, FİZ.12.2.3)
+  // =====================================================================================
+  // Şekil yardımcıları. Yay boyları kuvvet/uzama ile orantılı çizilmez (uzama metinde); etiketler halo'lu.
+  const YB = {
+    // otomobil gövdesi ön ve arka aks üzerindeki yaylarda (yandan; her aksta iki tekerlek). o: {k, M, x (sıkışma etiketi), alt}
+    amortisor(f, o) {
+      const s = f.svg(340, 206), yz = 172, ya = 142, yg = 98;
+      s.add(f.zemin("beton", 20, 320, yz), f.circle(90, yz - 17, 17), f.circle(250, yz - 17, 17), f.dot(90, yz - 17, 3), f.dot(250, yz - 17, 3));
+      s.add(f.line(90, yz - 17, 90, ya), f.line(250, yz - 17, 250, ya), f.line(76, ya, 104, ya, "ln thick"), f.line(236, ya, 264, ya, "ln thick"));
+      s.add(f.yayCiz(90, ya, 90, yg, 7, 9), f.yayCiz(250, ya, 250, yg, 7, 9));
+      s.add(f.poly([[46, yg], [294, yg], [294, 72], [232, 66], [206, 38], [122, 38], [98, 66], [46, 72]]), f.line(164, 40, 164, 66, "thin"));
+      s.add(H(f, 112, (ya + yg) / 2, o.k, { a: "start" }), H(f, 272, (ya + yg) / 2, o.k, { a: "start" }), H(f, 170, 84, o.M));
+      if (o.x) s.add(f.dimV(30, yg, yg + 16, "", true, false), H(f, 26, yg - 10, o.x, { a: "start" }));
+      if (o.alt) s.add(H(f, 170, 198, o.alt, { cls: "mut" }));
+      return s;
+    },
+    // tavandan uç uca (seri) iki yay ve asılı kütle. o: {k1, k2, m, alt}
+    seri(f, o) {
+      const s = f.svg(340, 206), cx = 170;
+      s.add(f.tavan(120, 220, 18), f.yayCiz(cx, 18, cx, 78, 8, 8), f.line(cx - 12, 78, cx + 12, 78, "ln thick"), f.yayCiz(cx, 78, cx, 140, 8, 8), f.nesne("weight", cx - 20, 140, 40, 38, ""));
+      s.add(H(f, cx + 18, 48, o.k1, { a: "start" }), H(f, cx + 18, 110, o.k2, { a: "start" }), H(f, cx + 28, 166, o.m, { a: "start" }));
+      if (o.alt) s.add(H(f, 170, 198, o.alt, { cls: "mut" }));
+      return s;
+    },
+    // yatak/platform kesiti: altta çerçeve, üstte yüzey, aralarında n yay; üstte yatan kişi ya da düşen sandık. o: {et (yay yazısı), kisi, yuk: {et, h (yükseklik etiketi)}, alt}
+    yatak(f, o) {
+      const s = f.svg(340, 232), yb = 182, yt = 132, x1 = 40, x2 = 300, n = o.n || 9;
+      s.add(f.ground(x1 - 10, x2 + 10, yb + 6), f.rect(x1, yb - 6, x2 - x1, 12), f.rect(x1, yt - 6, x2 - x1, 8, "liq2"));
+      for (let i = 0; i < n; i++) { const x = x1 + 14 + (i * (x2 - x1 - 28)) / (n - 1); s.add(f.yayCiz(x, yb - 6, x, yt + 2, 6, 6)); }
+      s.add(H(f, 170, yb + 20, o.et, { cls: "mut" }));
+      if (o.kisi) s.add(f.rect(92, yt - 20, 150, 14, "obj", 6), f.circle(254, yt - 14, 9), H(f, 160, yt - 34, o.kisi));
+      if (o.yuk) { const yy = 26; s.add(f.nesne("crate", 150, yy, 40, 34, ""), H(f, 206, yy + 16, o.yuk.et, { a: "start" }), f.dimV(128, yy + 34, yt - 6, o.yuk.h, true, true), f.line(118, yy + 34, 150, yy + 34, "dash")); }
+      if (o.alt) s.add(H(f, 170, 224, o.alt, { cls: "mut" }));
+      return s;
+    },
+    // kesilen yay: solda bütün yay (kesim noktaları kesikli), sağda bir parçaya asılı kütle. o: {k, n (parça sayısı), m, x0 (bütün yaydaki uzama etiketi; isteğe bağlı), alt}
+    kesme(f, o) {
+      const s = f.svg(340, 210), L = 120, n = o.n || 2;
+      s.add(f.tavan(40, 120, 20), f.yayCiz(80, 20, 80, 20 + L, 12, 8), H(f, 96, 20 + L / (2 * n), o.k, { a: "start" }));
+      for (let i = 1; i < n; i++) { const y = 20 + (L * i) / n; s.add(f.line(56, y, 104, y, "dash"), H(f, 52, y, "✂", { a: "end", cls: "mut" })); }
+      if (o.m0) s.add(f.nesne("weight", 62, 20 + L, 36, 34, ""), H(f, 80, 20 + L + 50, o.m0));
+      s.add(f.arrow(140, 90, 196, 90, "ln", 8));
+      const Lp = L / n + 10;
+      s.add(f.tavan(220, 300, 20), f.yayCiz(260, 20, 260, 20 + Lp, Math.max(4, Math.round(12 / n)), 8), f.nesne("weight", 242, 20 + Lp, 36, 34, ""), H(f, 260, 20 + Lp + 50, o.m));
+      if (o.alt) s.add(H(f, 170, 202, o.alt, { cls: "mut" }));
+      return s;
+    },
+    // iki duvar arasında iki yaya bağlı blok (yatay, sürtünmesiz). o: {k1, k2, m, dx (yer değiştirme etiketi), v (hız etiketi), alt}
+    ikiYan(f, o) {
+      const s = f.svg(340, 170), yz = 120, bh = 34, xb = o.dx ? 160 : 145, bw = 50, ym = yz - bh / 2;
+      s.add(f.zemin("plain", 24, 316, yz), f.duvar(24, yz - 70, yz, -1), f.duvar(316, yz - 70, yz, 1));
+      s.add(f.yayCiz(24, ym, xb, ym, 9, 8), f.yayCiz(xb + bw, ym, 316, ym, 9, 8), f.nesne("crate", xb, yz - bh, bw, bh, ""));
+      s.add(H(f, (24 + xb) / 2, ym - 22, o.k1), H(f, (xb + bw + 316) / 2, ym - 22, o.k2), H(f, xb + bw / 2, yz + 22, o.m));
+      if (o.dx) s.add(f.rect(145, yz - bh, bw, bh, "ghost", 2), f.line(170, yz - bh - 30, 170, yz, "dash"), f.dimH(170, 185, yz - bh - 14, "", false, false), H(f, 192, yz - bh - 24, o.dx, { a: "start" }));
+      if (o.v) s.add(f.arrow(xb + 8, yz - bh - 12, xb + bw + 8, yz - bh - 12, "ln", 8), H(f, xb + bw / 2 + 8, yz - bh - 26, o.v, { cls: "b" }));
+      if (o.F) s.add(f.line(xb + bw / 2, yz - bh, xb + bw / 2, yz - bh - 50, "thin"), f.arrow(xb + bw / 2, yz - bh - 50, xb + bw / 2 + 44, yz - bh - 50, "acc", 8), H(f, xb + bw / 2 + 50, yz - bh - 50, o.F, { cls: "acc", a: "start" }));
+      if (o.alt) s.add(H(f, 170, 162, o.alt, { cls: "mut" }));
+      return s;
+    },
+    // tampon: raylı vagon, ön yüzünde iki paralel tampon yayı, karşıda beton duvar. o: {k, m, v, alt}
+    tampon(f, o) {
+      const s = f.svg(340, 176), yz = 132;
+      s.add(f.zemin("ray", 16, 324, yz), f.duvar(318, yz - 90, yz, 1), f.nesne("wagon", 40, yz - 62, 150, 62, ""));
+      for (const y of [yz - 50, yz - 26]) s.add(f.yayCiz(190, y, 240, y, 6, 6), f.line(240, y - 8, 240, y + 8, "ln thick"));
+      s.add(H(f, 215, yz - 70, o.k), H(f, 115, yz - 36, o.m), f.arrow(80, yz - 82, 150, yz - 82, "ln", 9), H(f, 115, yz - 96, o.v, { cls: "b" }));
+      if (o.alt) s.add(H(f, 170, 166, o.alt, { cls: "mut" }));
+      return s;
+    },
+    // yaylı fırlatıcı: üstte bütün yay, altta yarısı; ikisi de x kadar sıkıştırılmış, önlerinde bilye. o: {k, k2, x, m, v1, v2}
+    atici(f, o) {
+      const s = f.svg(340, 210);
+      const panel = (y0, L, et, kEt, vEt) => {
+        const yz = y0 + 60, xb = 24 + L;
+        return f.ground(20, 320, yz) + f.duvar(24, yz - 40, yz, -1) + f.yayCiz(24, yz - 14, xb, yz - 14, Math.max(4, Math.round(L / 12)), 7) + f.rect(xb, yz - 24, 6, 20, "obj") +
+          f.circle(xb + 18, yz - 12, 11) + H(f, 24 + L / 2, yz - 36, kEt) + H(f, xb + 36, yz - 12, o.m, { a: "start" }) + H(f, 230, yz - 34, vEt, { cls: "b", a: "start" }) + H(f, 300, y0 + 4, et, { cls: "mut", a: "end" });
+      };
+      s.add(panel(10, 110, FC(f, "bütün yay", "whole spring", "ganze Feder"), o.k, o.v1), panel(110, 56, FC(f, "yarısı", "one half", "eine Hälfte"), o.k2, o.v2));
+      s.add(H(f, 170, 200, o.x, { cls: "mut" }));
+      return s;
+    },
+  };
+  const NM = (f, ad, v) => ad + " = " + f.n(v) + " N/m";
+  const KG = (f, ad, v) => ad + " = " + f.n(v) + " kg";
+
+  QB.add({
+    id: "fiz12-enerji-yay-baglama-uzama-kolay", subject: "fizik", topic: "enerji", grade: 12, level: 1,
+    aile: "e12b-yay-baglama", outcome: "FİZ.12.2.2",
+    unit: "cm", decimals: 1,
+    scenarios: [
+      { // k1 otomobil süspansiyonu: dört tekerlekte dört özdeş yay (paralel)
+        vars: { M: { values: [1000, 1200, 1400, 1600] }, k: { values: [20000, 25000, 40000] }, y: "M * 10 / (4 * k) * 100" },
+        where: [isInt("y", 1), ...dist(["y", "4 * y", "2 * y", "y / 10", "y / 4"], 1)],
+        answer: "y", distractors: ["4 * y", "2 * y", "y / 10", "y / 4"],
+        figure: (v, f) => YB.amortisor(f, { k: "k", M: "M = " + f.n(v.M) + " kg", alt: FC(f, "her tekerlekte bir yay: k = " + f.n(v.k) + " N/m", "one spring per wheel: k = " + f.n(v.k) + " N/m", "eine Feder je Rad: k = " + f.n(v.k) + " N/m") }),
+        text: X((w) => w("Bir otomobilin yaylar üzerinde duran gövdesinin kütlesi {M} kg'dır. Gövde, her tekerleğin üzerinde bulunan ve yay sabiti {k} N/m olan dört özdeş yay tarafından taşınıyor; ağırlık dört yaya eşit dağılıyor. Gövde yaylar üzerinde dengedeyken yaylar doğal boylarına göre kaç cm sıkışmıştır? (g = 10 m/s²)",
+          "The body of a car, resting on its springs, has a mass of {M} kg. It is carried by four identical springs, one above each wheel, each with spring constant {k} N/m, and the weight is shared equally. By how many cm are the springs compressed from their natural length when the body is in equilibrium? (g = 10 m/s²)",
+          "Die auf den Federn ruhende Karosserie eines Autos hat die Masse {M} kg. Sie wird von vier gleichen Federn mit der Federkonstante {k} N/m getragen, je eine über jedem Rad; das Gewicht verteilt sich gleichmäßig. Um wie viele cm sind die Federn im Gleichgewicht gegenüber ihrer natürlichen Länge zusammengedrückt? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Dört yay yan yana (paralel) çalışır: k_eş = 4·k = {=4*k} N/m; hepsi aynı x kadar sıkışır.", "The four springs act side by side (in parallel): k_eq = 4·k = {=4*k} N/m; all compress by the same x.", "Die vier Federn wirken nebeneinander (parallel): k_ers = 4·k = {=4*k} N/m; alle werden um dasselbe x gestaucht."),
+          w("k_eş·x = M·g ⇒ x = {=M*10}/{=4*k} = {=y/100:3} m = {y} cm.", "k_eq·x = M·g ⇒ x = {=M*10}/{=4*k} = {=y/100:3} m = {y} cm.", "k_ers·x = M·g ⇒ x = {=M*10}/{=4*k} = {=y/100:3} m = {y} cm.")]),
+      },
+      { // k2 tavandan seri bağlı iki farklı yay, asılı kütle
+        vars: { m: { values: [1, 1.5, 2, 3] }, k1: { values: [100, 150, 200, 300] }, k2: { values: [100, 200, 300, 600] }, y: "m * 10 * (1 / k1 + 1 / k2) * 100" },
+        where: ["k1 != k2", isInt("y", 1), "y <= 40", ...dist(["y", "m * 10 / (k1 + k2) * 100", "m * 10 / k1 * 100", "m * 10 / k2 * 100", "y / 2"], 1)],
+        answer: "y", distractors: ["m * 10 / (k1 + k2) * 100", "m * 10 / k1 * 100", "m * 10 / k2 * 100", "y / 2"],
+        figure: (v, f) => YB.seri(f, { k1: NM(f, "k₁", v.k1), k2: NM(f, "k₂", v.k2), m: KG(f, "m", v.m) }),
+        text: X((w) => w("Yay sabitleri {k1} N/m ve {k2} N/m olan, kütleleri önemsiz iki yay uç uca eklenerek tavana asılıyor ve alttaki yayın ucuna {m} kg kütleli bir cisim takılıyor. Cisim dengedeyken yay sisteminin toplam uzaması kaç cm'dir? (g = 10 m/s²)",
+          "Two light springs with spring constants {k1} N/m and {k2} N/m are joined end to end and hung from the ceiling, and a {m} kg mass is attached to the end of the lower spring. What is the total extension of the spring system, in cm, when the mass is in equilibrium? (g = 10 m/s²)",
+          "Zwei leichte Federn mit den Federkonstanten {k1} N/m und {k2} N/m werden hintereinander an die Decke gehängt, und an das Ende der unteren Feder wird eine Masse von {m} kg gehängt. Wie groß ist die Gesamtverlängerung des Federsystems in cm im Gleichgewicht? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Seri bağlı yayların her birinde aynı kuvvet vardır: F = m·g = {=m*10} N. Uzamalar: x₁ = F/k₁, x₂ = F/k₂.", "Springs in series carry the same force: F = m·g = {=m*10} N. Extensions: x₁ = F/k₁, x₂ = F/k₂.", "In Reihe geschaltete Federn tragen dieselbe Kraft: F = m·g = {=m*10} N. Verlängerungen: x₁ = F/k₁, x₂ = F/k₂."),
+          w("x = {=m*10}/{k1} + {=m*10}/{k2} = {=y/100:3} m = {y} cm. (Eşdeğer: 1/k_eş = 1/k₁ + 1/k₂)", "x = {=m*10}/{k1} + {=m*10}/{k2} = {=y/100:3} m = {y} cm. (Equivalent: 1/k_eq = 1/k₁ + 1/k₂)", "x = {=m*10}/{k1} + {=m*10}/{k2} = {=y/100:3} m = {y} cm. (Ersatz: 1/k_ers = 1/k₁ + 1/k₂)")]),
+      },
+      { // k3 yaylı yatak: kişinin ağırlığı n yaya eşit dağılıyor
+        vars: { m: { values: [50, 60, 70, 80] }, n: { values: [40, 50, 70, 100] }, k: { values: [200, 250, 400] }, y: "m * 10 / (n * k) * 100" },
+        where: [isInt("y", 1), "y >= 1", ...dist(["y", "m * 10 / k * 100", "m / (n * k) * 100", "y * 2", "y / 2"], 1)],
+        answer: "y", distractors: ["m * 10 / k * 100", "m / (n * k) * 100", "y * 2", "y / 2"],
+        figure: (v, f) => YB.yatak(f, { kisi: KG(f, "m", v.m), et: FC(f, v.n + " yay taşıyor, her biri k = " + f.n(v.k) + " N/m", v.n + " springs carry the load, each k = " + f.n(v.k) + " N/m", v.n + " Federn tragen, je k = " + f.n(v.k) + " N/m") }),
+        text: X((w) => w("Kütlesi {m} kg olan bir kişi yaylı bir yatağa uzanıyor. Kişinin ağırlığı, her birinin yay sabiti {k} N/m olan {n} özdeş yaya eşit olarak dağılıyor. Yaylar kaç cm sıkışır? (g = 10 m/s²)",
+          "A person of mass {m} kg lies down on a spring mattress. The person's weight is shared equally by {n} identical springs, each with spring constant {k} N/m. By how many cm are the springs compressed? (g = 10 m/s²)",
+          "Eine Person der Masse {m} kg legt sich auf eine Federkernmatratze. Ihr Gewicht verteilt sich gleichmäßig auf {n} gleiche Federn mit je der Federkonstante {k} N/m. Um wie viele cm werden die Federn zusammengedrückt? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Yaylar yan yana (paralel): k_eş = n·k = {n}·{k} = {=n*k} N/m.", "The springs are side by side (parallel): k_eq = n·k = {n}·{k} = {=n*k} N/m.", "Die Federn sind parallel: k_ers = n·k = {n}·{k} = {=n*k} N/m."),
+          w("x = m·g/k_eş = {=m*10}/{=n*k} = {=y/100:3} m = {y} cm.", "x = m·g/k_eq = {=m*10}/{=n*k} = {=y/100:3} m = {y} cm.", "x = m·g/k_ers = {=m*10}/{=n*k} = {=y/100:3} m = {y} cm.")]),
+      },
+      { // k4 yay iki eşit parçaya kesiliyor; bir parçaya kütle asılıyor
+        vars: { k: { values: [200, 300, 400, 600] }, m: { values: [0.6, 1, 1.2, 2, 3] }, y: "m * 10 / (2 * k) * 100" },
+        where: [isInt("y", 1), "y >= 1", ...dist(["y", "m * 10 / k * 100", "2 * m * 10 / k * 100", "m * 10 / (4 * k) * 100", "m / (2 * k) * 100"], 1)],
+        answer: "y", distractors: ["m * 10 / k * 100", "2 * m * 10 / k * 100", "m * 10 / (4 * k) * 100", "m / (2 * k) * 100"],
+        figure: (v, f) => YB.kesme(f, { k: NM(f, "k", v.k), n: 2, m: KG(f, "m", v.m) }),
+        text: X((w) => w("Yay sabiti {k} N/m olan bir yay tam ortasından kesilerek iki eşit parçaya ayrılıyor. Parçalardan biri tavana asılıp ucuna {m} kg kütleli bir cisim takılıyor. Cisim dengedeyken bu yay parçası kaç cm uzamıştır? (g = 10 m/s²)",
+          "A spring with spring constant {k} N/m is cut exactly in the middle into two equal pieces. One piece is hung from the ceiling and a {m} kg mass is attached to its end. By how many cm has this piece stretched when the mass is in equilibrium? (g = 10 m/s²)",
+          "Eine Feder mit der Federkonstante {k} N/m wird genau in der Mitte in zwei gleiche Stücke geschnitten. Ein Stück wird an die Decke gehängt, und an sein Ende wird eine Masse von {m} kg gehängt. Um wie viele cm hat sich dieses Stück im Gleichgewicht verlängert? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Bütün yay, uç uca eklenmiş iki yarım yay gibidir: 1/k = 1/k' + 1/k' ⇒ yarım yayın sabiti k' = 2·k = {=2*k} N/m (kısa yay daha serttir).", "The whole spring is like two half springs in series: 1/k = 1/k' + 1/k' ⇒ a half spring has k' = 2·k = {=2*k} N/m (a shorter spring is stiffer).", "Die ganze Feder entspricht zwei halben Federn in Reihe: 1/k = 1/k' + 1/k' ⇒ eine halbe Feder hat k' = 2·k = {=2*k} N/m (kürzere Feder ist härter)."),
+          w("x = m·g/k' = {=m*10}/{=2*k} = {=y/100:3} m = {y} cm.", "x = m·g/k' = {=m*10}/{=2*k} = {=y/100:3} m = {y} cm.", "x = m·g/k' = {=m*10}/{=2*k} = {=y/100:3} m = {y} cm.")]),
+      },
+      { // k5 iki duvar arasında iki yaya bağlı blok; x kadar kaydırılınca geri getirici kuvvet (model değişir: kuvvet sorulur)
+        vars: { k1: { values: [100, 200, 300] }, k2: { values: [150, 250, 400] }, xc: { values: [4, 5, 8, 10] }, y: "(k1 + k2) * xc / 100" },
+        where: [isInt("y", 1), ...dist(["y", "abs(k1 - k2) * xc / 100", "k1 * xc / 100", "k1 * k2 / (k1 + k2) * xc / 100", "(k1 + k2) * xc"], 1)],
+        answer: "y", unit: "N", distractors: ["abs(k1 - k2) * xc / 100", "k1 * xc / 100", "k1 * k2 / (k1 + k2) * xc / 100", "(k1 + k2) * xc"],
+        figure: (v, f) => YB.ikiYan(f, { k1: NM(f, "k₁", v.k1), k2: NM(f, "k₂", v.k2), m: FC(f, "blok", "block", "Klotz"), dx: "x = " + f.n(v.xc) + " cm" }),
+        text: X((w) => w("Sürtünmesiz yatay bir rayda bir blok, iki yanındaki duvarlara yay sabitleri {k1} N/m ve {k2} N/m olan iki yayla bağlıdır; blok denge konumundayken iki yay da doğal boyundadır. Blok sağa doğru {xc} cm çekilip tutuluyor. Bırakıldığı anda yayların bloğa uyguladığı toplam kuvvet kaç N'dur?",
+          "On a frictionless horizontal track, a block is connected to the walls on either side by two springs with spring constants {k1} N/m and {k2} N/m; at the equilibrium position both springs have their natural length. The block is pulled {xc} cm to the right and held. At the instant it is released, what is the total force, in N, exerted on the block by the springs?",
+          "Auf einer reibungsfreien waagerechten Schiene ist ein Klotz mit zwei Federn der Federkonstanten {k1} N/m und {k2} N/m an den Wänden zu beiden Seiten befestigt; in der Gleichgewichtslage haben beide Federn ihre natürliche Länge. Der Klotz wird um {xc} cm nach rechts gezogen und festgehalten. Welche Gesamtkraft in N üben die Federn im Moment des Loslassens auf den Klotz aus?")),
+        steps: X((w) => [
+          w("Sol yay {xc} cm uzar ve bloğu sola çeker; sağ yay {xc} cm sıkışır ve bloğu yine sola iter. Kuvvetler aynı yönde toplanır (paralel bağlama gibi): k_eş = k₁ + k₂ = {=k1+k2} N/m.", "The left spring stretches by {xc} cm and pulls the block left; the right spring is compressed by {xc} cm and also pushes it left. The forces add (like a parallel connection): k_eq = k₁ + k₂ = {=k1+k2} N/m.", "Die linke Feder wird um {xc} cm gedehnt und zieht den Klotz nach links; die rechte wird um {xc} cm gestaucht und drückt ihn ebenfalls nach links. Die Kräfte addieren sich (wie parallel): k_ers = k₁ + k₂ = {=k1+k2} N/m."),
+          w("F = k_eş·x = {=k1+k2}·{=xc/100} = {y} N (denge konumuna doğru).", "F = k_eq·x = {=k1+k2}·{=xc/100} = {y} N (towards the equilibrium position).", "F = k_ers·x = {=k1+k2}·{=xc/100} = {y} N (zur Gleichgewichtslage hin).")]),
+      },
+    ],
+  });
+
+  QB.add({
+    id: "fiz12-enerji-yay-baglama-sabit-orta", subject: "fizik", topic: "enerji", grade: 12, level: 2,
+    aile: "e12b-yay-baglama", outcome: "FİZ.12.2.2",
+    unit: "N/m", decimals: 0,
+    scenarios: [
+      { // k1 süspansiyon: istenen sıkışma için tek yayın sabiti
+        vars: { M: { values: [1000, 1200, 1500, 1600] }, xc: { values: [8, 10, 12, 15, 16, 20] }, y: "M * 10 / (4 * xc / 100)" },
+        where: [isInt("y"), ...dist(["y", "4 * y", "2 * y", "y / 10", "y * 100"])],
+        answer: "y", distractors: ["4 * y", "2 * y", "y / 10", "y * 100"],
+        figure: (v, f) => YB.amortisor(f, { k: "k = ?", M: "M = " + f.n(v.M) + " kg", alt: FC(f, "sıkışma: " + f.n(v.xc) + " cm", "compression: " + f.n(v.xc) + " cm", "Stauchung: " + f.n(v.xc) + " cm") }),
+        text: X((w) => w("Kütlesi {M} kg olan bir otomobil gövdesi, her tekerleğin üzerinde bir tane olmak üzere dört özdeş yay üzerinde duracaktır; ağırlık dört yaya eşit dağılır. Gövde dengedeyken yayların doğal boylarına göre {xc} cm sıkışması isteniyor. Her bir yayın yay sabiti kaç N/m olmalıdır? (g = 10 m/s²)",
+          "A car body of mass {M} kg is to rest on four identical springs, one above each wheel; the weight is shared equally. When the body is in equilibrium the springs should be compressed by {xc} cm from their natural length. What must the spring constant of each spring be, in N/m? (g = 10 m/s²)",
+          "Eine Karosserie der Masse {M} kg soll auf vier gleichen Federn ruhen, je eine über jedem Rad; das Gewicht verteilt sich gleichmäßig. Im Gleichgewicht sollen die Federn um {xc} cm gegenüber ihrer natürlichen Länge gestaucht sein. Wie groß muss die Federkonstante jeder Feder in N/m sein? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Her yay ağırlığın dörtte birini taşır: F = M·g/4 = {=M*10/4} N; sıkışma x = {xc} cm = {=xc/100} m.", "Each spring carries a quarter of the weight: F = M·g/4 = {=M*10/4} N; compression x = {xc} cm = {=xc/100} m.", "Jede Feder trägt ein Viertel des Gewichts: F = M·g/4 = {=M*10/4} N; Stauchung x = {xc} cm = {=xc/100} m."),
+          w("k = F/x = {=M*10/4}/{=xc/100} = {y} N/m.", "k = F/x = {=M*10/4}/{=xc/100} = {y} N/m.", "k = F/x = {=M*10/4}/{=xc/100} = {y} N/m.")]),
+      },
+      { // k2 seri iki yay: toplam uzamadan ikinci yayın sabiti
+        vars: { m: { values: [1, 2, 3] }, k1: { values: [100, 200, 300, 600] }, k2: { values: [100, 150, 200, 300, 600] }, xc: "m * 10 * (1 / k1 + 1 / k2) * 100", y: "k2" },
+        where: ["k1 != k2", isInt("xc"), "xc <= 40", ...dist(["y", "k1 + k2", "m * 10 / (xc / 100)", "k1", "2 * m * 10 / (xc / 100)"])],
+        answer: "y", distractors: ["k1 + k2", "m * 10 / (xc / 100)", "k1", "2 * m * 10 / (xc / 100)"],
+        figure: (v, f) => YB.seri(f, { k1: NM(f, "k₁", v.k1), k2: "k₂ = ?", m: KG(f, "m", v.m), alt: FC(f, "toplam uzama: " + f.n(v.xc) + " cm", "total extension: " + f.n(v.xc) + " cm", "Gesamtverlängerung: " + f.n(v.xc) + " cm") }),
+        text: X((w) => w("Kütlesi önemsiz iki yay uç uca eklenip tavana asılıyor; üstteki yayın yay sabiti {k1} N/m'dir. Alttaki yayın ucuna {m} kg kütleli bir cisim takıldığında yay sisteminin toplam uzaması {xc} cm oluyor. Alttaki yayın yay sabiti kaç N/m'dir? (g = 10 m/s²)",
+          "Two light springs are joined end to end and hung from the ceiling; the upper spring has a spring constant of {k1} N/m. When a {m} kg mass is attached to the lower spring, the total extension of the system is {xc} cm. What is the spring constant of the lower spring, in N/m? (g = 10 m/s²)",
+          "Zwei leichte Federn werden hintereinander an die Decke gehängt; die obere hat die Federkonstante {k1} N/m. Hängt man an die untere Feder eine Masse von {m} kg, verlängert sich das System insgesamt um {xc} cm. Wie groß ist die Federkonstante der unteren Feder in N/m? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("İki yayda da kuvvet F = m·g = {=m*10} N. Üst yayın uzaması x₁ = {=m*10}/{k1} = {=m*10/k1*100:1} cm.", "Both springs carry F = m·g = {=m*10} N. Upper spring: x₁ = {=m*10}/{k1} = {=m*10/k1*100:1} cm.", "Beide Federn tragen F = m·g = {=m*10} N. Obere Feder: x₁ = {=m*10}/{k1} = {=m*10/k1*100:1} cm."),
+          w("Alt yay: x₂ = {xc} − {=m*10/k1*100:1} = {=xc-m*10/k1*100:1} cm ⇒ k₂ = F/x₂ = {=m*10}/{=(xc-m*10/k1*100)/100:3} = {y} N/m.", "Lower spring: x₂ = {xc} − {=m*10/k1*100:1} = {=xc-m*10/k1*100:1} cm ⇒ k₂ = F/x₂ = {=m*10}/{=(xc-m*10/k1*100)/100:3} = {y} N/m.", "Untere Feder: x₂ = {xc} − {=m*10/k1*100:1} = {=xc-m*10/k1*100:1} cm ⇒ k₂ = F/x₂ = {=m*10}/{=(xc-m*10/k1*100)/100:3} = {y} N/m.")]),
+      },
+      { // k3 yatak: kaç yayın yükü taşıdığı (sayı)
+        vars: { m: { values: [50, 60, 70, 80] }, k: { values: [200, 250, 400, 500] }, xc: { values: [2, 4, 5, 8] }, y: "m * 10 / (k * xc / 100)" },
+        where: [isInt("y"), "y >= 20", "y <= 200", "y % 4 == 0", ...dist(["y", "2 * y", "y / 2", "4 * y", "y / 4"])],
+        answer: "y", unit: "", distractors: ["2 * y", "y / 2", "4 * y", "y / 4"],
+        figure: (v, f) => YB.yatak(f, { kisi: KG(f, "m", v.m), et: FC(f, "n = ? yay, her biri k = " + f.n(v.k) + " N/m", "n = ? springs, each k = " + f.n(v.k) + " N/m", "n = ? Federn, je k = " + f.n(v.k) + " N/m"), alt: FC(f, "sıkışma: " + f.n(v.xc) + " cm", "compression: " + f.n(v.xc) + " cm", "Stauchung: " + f.n(v.xc) + " cm") }),
+        text: X((w) => w("Kütlesi {m} kg olan bir kişi, yay sabiti {k} N/m olan özdeş yaylardan yapılmış bir yatağa uzanınca yaylar {xc} cm sıkışıyor. Kişinin ağırlığının, sıkışan yaylara eşit dağıldığı kabul edilirse ağırlığı kaç yay taşımaktadır? (g = 10 m/s²)",
+          "When a person of mass {m} kg lies on a mattress made of identical springs with spring constant {k} N/m, the springs are compressed by {xc} cm. If the weight is shared equally by the compressed springs, how many springs carry it? (g = 10 m/s²)",
+          "Legt sich eine Person der Masse {m} kg auf eine Matratze aus gleichen Federn mit der Federkonstante {k} N/m, werden die Federn um {xc} cm gestaucht. Wie viele Federn tragen das Gewicht, wenn es sich gleichmäßig auf die gestauchten Federn verteilt? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Bir yayın taşıdığı kuvvet: F₁ = k·x = {k}·{=xc/100} = {=k*xc/100} N.", "Force carried by one spring: F₁ = k·x = {k}·{=xc/100} = {=k*xc/100} N.", "Kraft, die eine Feder trägt: F₁ = k·x = {k}·{=xc/100} = {=k*xc/100} N."),
+          w("n·F₁ = m·g ⇒ n = {=m*10}/{=k*xc/100} = {y}.", "n·F₁ = m·g ⇒ n = {=m*10}/{=k*xc/100} = {y}.", "n·F₁ = m·g ⇒ n = {=m*10}/{=k*xc/100} = {y}.")]),
+      },
+      { // k4 yay n eşit parçaya kesiliyor; bütün yayın uzamasından parçanın sabiti
+        vars: { m: { values: [0.5, 1, 2] }, xc: { values: [10, 12, 15, 20, 24] }, n: { values: [2, 3, 4] }, y: "n * m * 10 / (xc / 100)" },
+        where: [isInt("y"), ...dist(["y", "m * 10 / (xc / 100)", "m * 10 / (xc / 100) / n", "n * n * m * 10 / (xc / 100)", "m / (xc / 100) * n"])],
+        answer: "y", distractors: ["m * 10 / (xc / 100)", "m * 10 / (xc / 100) / n", "n * n * m * 10 / (xc / 100)", "m / (xc / 100) * n"],
+        figure: (v, f) => YB.kesme(f, { k: "x₀ = " + f.n(v.xc) + " cm", n: v.n, m0: KG(f, "m", v.m), m: "k' = ?" }),
+        text: X((w) => w("Tavana asılı bir yaya {m} kg kütleli bir cisim takılınca yay {xc} cm uzuyor. Yay sonra {n} eşit parçaya kesiliyor. Parçalardan birinin yay sabiti kaç N/m'dir? (g = 10 m/s²)",
+          "When a {m} kg mass is hung from a spring attached to the ceiling, the spring stretches by {xc} cm. The spring is then cut into {n} equal pieces. What is the spring constant of one piece, in N/m? (g = 10 m/s²)",
+          "Hängt man an eine Feder an der Decke eine Masse von {m} kg, verlängert sie sich um {xc} cm. Danach wird die Feder in {n} gleiche Stücke geschnitten. Wie groß ist die Federkonstante eines Stücks in N/m? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Bütün yayın sabiti: k = m·g/x₀ = {=m*10}/{=xc/100} = {=m*10/(xc/100)} N/m.", "Whole spring: k = m·g/x₀ = {=m*10}/{=xc/100} = {=m*10/(xc/100)} N/m.", "Ganze Feder: k = m·g/x₀ = {=m*10}/{=xc/100} = {=m*10/(xc/100)} N/m."),
+          w("Bütün yay {n} parçanın seri bağlanmışı gibidir; aynı kuvvetle her parça x₀/{n} uzar ⇒ k' = {n}·k = {y} N/m.", "The whole spring is like {n} pieces in series; under the same force each piece stretches x₀/{n} ⇒ k' = {n}·k = {y} N/m.", "Die ganze Feder entspricht {n} Stücken in Reihe; bei gleicher Kraft dehnt sich jedes um x₀/{n} ⇒ k' = {n}·k = {y} N/m.")]),
+      },
+      { // k5 iki yan yay: ölçülen kuvvet ve yer değiştirmeden ikinci yayın sabiti
+        vars: { k1: { values: [100, 200, 300] }, k2: { values: [150, 250, 400, 500] }, xc: { values: [4, 5, 8, 10] }, F: "(k1 + k2) * xc / 100", y: "k2" },
+        where: ["k1 != k2", isInt("F", 1), ...dist(["y", "F / (xc / 100)", "F / (xc / 100) + k1", "k1", "F / (2 * xc / 100)"]), "F / (2 * xc / 100) != k1"],
+        answer: "y", distractors: ["F / (xc / 100)", "F / (xc / 100) + k1", "k1", "F / (2 * xc / 100)"],
+        figure: (v, f) => YB.ikiYan(f, { k1: NM(f, "k₁", v.k1), k2: "k₂ = ?", m: FC(f, "blok", "block", "Klotz"), dx: "x = " + f.n(v.xc) + " cm", F: "F = " + f.n(v.F) + " N" }),
+        text: X((w) => w("Sürtünmesiz yatay bir rayda bir blok, iki yanındaki duvarlara iki yayla bağlıdır; denge konumunda iki yay da doğal boyundadır. Sol yayın yay sabiti {k1} N/m'dir. Bloğu sağa {xc} cm çekilmiş hâlde tutmak için {F} N'luk yatay kuvvet gerekiyor. Sağdaki yayın yay sabiti kaç N/m'dir?",
+          "On a frictionless horizontal track, a block is connected to the walls on either side by two springs; at equilibrium both have their natural length. The left spring has a spring constant of {k1} N/m. A horizontal force of {F} N is needed to hold the block {xc} cm to the right of equilibrium. What is the spring constant of the right spring, in N/m?",
+          "Auf einer reibungsfreien waagerechten Schiene ist ein Klotz mit zwei Federn an den Wänden zu beiden Seiten befestigt; im Gleichgewicht haben beide ihre natürliche Länge. Die linke Feder hat die Federkonstante {k1} N/m. Um den Klotz {xc} cm rechts der Gleichgewichtslage festzuhalten, ist eine waagerechte Kraft von {F} N nötig. Wie groß ist die Federkonstante der rechten Feder in N/m?")),
+        steps: X((w) => [
+          w("Sol yay uzar, sağ yay sıkışır; ikisi de bloğu sola iter: F = (k₁ + k₂)·x.", "The left spring stretches, the right one is compressed; both push the block left: F = (k₁ + k₂)·x.", "Die linke Feder wird gedehnt, die rechte gestaucht; beide drücken den Klotz nach links: F = (k₁ + k₂)·x."),
+          w("k₁ + k₂ = {F}/{=xc/100} = {=F/(xc/100)} N/m ⇒ k₂ = {=F/(xc/100)} − {k1} = {y} N/m.", "k₁ + k₂ = {F}/{=xc/100} = {=F/(xc/100)} N/m ⇒ k₂ = {=F/(xc/100)} − {k1} = {y} N/m.", "k₁ + k₂ = {F}/{=xc/100} = {=F/(xc/100)} N/m ⇒ k₂ = {=F/(xc/100)} − {k1} = {y} N/m.")]),
+      },
+    ],
+  });
+
+  QB.add({
+    id: "fiz12-enerji-yay-baglama-enerji-zor", subject: "fizik", topic: "enerji", grade: 12, level: 3,
+    aile: "e12b-yay-baglama", outcome: "FİZ.12.2.3",
+    unit: "J", decimals: 0,
+    scenarios: [
+      { // k1 süspansiyon: dört yayda depolanan toplam enerji
+        vars: { M: { values: [1000, 1200, 1600] }, k: { values: [20000, 25000, 40000] }, x: "M * 10 / (4 * k)", y: "4 * k * x * x / 2" },
+        where: [isInt("y"), ...dist(["y", "2 * y", "y / 2", "y / 4", "4 * y"])],
+        answer: "y", distractors: ["2 * y", "y / 2", "y / 4", "4 * y"],
+        figure: (v, f) => YB.amortisor(f, { k: "k", M: "M = " + f.n(v.M) + " kg", alt: FC(f, "her tekerlekte bir yay: k = " + f.n(v.k) + " N/m", "one spring per wheel: k = " + f.n(v.k) + " N/m", "eine Feder je Rad: k = " + f.n(v.k) + " N/m") }),
+        text: X((w) => w("Kütlesi {M} kg olan bir otomobil gövdesi, her tekerleğin üzerindeki, yay sabiti {k} N/m olan dört özdeş yay üzerinde dengededir; ağırlık dört yaya eşit dağılır. Dört yayda depolanan toplam esneklik potansiyel enerjisi kaç J'dür? (g = 10 m/s²)",
+          "A car body of mass {M} kg is in equilibrium on four identical springs, one above each wheel, each with spring constant {k} N/m; the weight is shared equally. What is the total elastic potential energy, in J, stored in the four springs? (g = 10 m/s²)",
+          "Eine Karosserie der Masse {M} kg ist auf vier gleichen Federn mit je {k} N/m, eine über jedem Rad, im Gleichgewicht; das Gewicht verteilt sich gleichmäßig. Wie groß ist die in den vier Federn gespeicherte Spannenergie insgesamt in J? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Sıkışma: 4·k·x = M·g ⇒ x = {=M*10}/{=4*k} = {x:3} m.", "Compression: 4·k·x = M·g ⇒ x = {=M*10}/{=4*k} = {x:3} m.", "Stauchung: 4·k·x = M·g ⇒ x = {=M*10}/{=4*k} = {x:3} m."),
+          w("E = 4·(½·k·x²) = 2·{k}·{x:3}² = {y} J.", "E = 4·(½·k·x²) = 2·{k}·{x:3}² = {y} J.", "E = 4·(½·k·x²) = 2·{k}·{x:3}² = {y} J.")]),
+      },
+      { // k2 seri iki yay: üstteki yayda depolanan enerji
+        vars: { m: { values: [2, 3, 4, 6] }, k1: { values: [100, 200, 300, 600] }, k2: { values: [100, 200, 300, 600] }, y: "pow(m * 10, 2) / (2 * k1)" },
+        where: ["k1 != k2", isInt("y", 1), ...dist(["y", "pow(m * 10, 2) / 2 * (1 / k1 + 1 / k2)", "pow(m * 10, 2) / (2 * k2)", "pow(m * 10, 2) / (2 * (k1 + k2))", "pow(m * 10, 2) / k1"], 1)],
+        answer: "y", decimals: 1, distractors: ["pow(m * 10, 2) / 2 * (1 / k1 + 1 / k2)", "pow(m * 10, 2) / (2 * k2)", "pow(m * 10, 2) / (2 * (k1 + k2))", "pow(m * 10, 2) / k1"],
+        figure: (v, f) => YB.seri(f, { k1: NM(f, "k₁", v.k1), k2: NM(f, "k₂", v.k2), m: KG(f, "m", v.m) }),
+        text: X((w) => w("Yay sabitleri {k1} N/m (üstte) ve {k2} N/m (altta) olan, kütleleri önemsiz iki yay uç uca eklenerek tavana asılıyor ve alttaki yaya {m} kg kütleli bir cisim takılıyor. Cisim dengedeyken üstteki yayda depolanan esneklik potansiyel enerjisi kaç J'dür? (g = 10 m/s²)",
+          "Two light springs with spring constants {k1} N/m (upper) and {k2} N/m (lower) are joined end to end and hung from the ceiling, and a {m} kg mass is attached to the lower spring. In equilibrium, how much elastic potential energy, in J, is stored in the upper spring? (g = 10 m/s²)",
+          "Zwei leichte Federn mit {k1} N/m (oben) und {k2} N/m (unten) werden hintereinander an die Decke gehängt, und an die untere wird eine Masse von {m} kg gehängt. Wie viel Spannenergie in J ist im Gleichgewicht in der oberen Feder gespeichert? (g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Seri yaylarda her yay aynı kuvveti taşır: F = m·g = {=m*10} N; üst yayın uzaması x₁ = F/k₁ = {=m*10/k1:3} m.", "In series each spring carries the same force: F = m·g = {=m*10} N; the upper spring stretches x₁ = F/k₁ = {=m*10/k1:3} m.", "In Reihe trägt jede Feder dieselbe Kraft: F = m·g = {=m*10} N; die obere dehnt sich um x₁ = F/k₁ = {=m*10/k1:3} m."),
+          w("E₁ = ½·k₁·x₁² = F²/(2·k₁) = {=m*m*100}/{=2*k1} = {y} J.", "E₁ = ½·k₁·x₁² = F²/(2·k₁) = {=m*m*100}/{=2*k1} = {y} J.", "E₁ = ½·k₁·x₁² = F²/(2·k₁) = {=m*m*100}/{=2*k1} = {y} J.")]),
+      },
+      { // k3 yaylı platforma düşen sandık: en büyük sıkışmada depolanan enerji (model değişir: düşme + sıkışma)
+        vars: { m: { values: [10, 20, 25, 40] }, h: { values: [0.2, 0.3, 0.5, 0.75] }, n: { values: [4] }, k: { values: [5000, 7500, 10000, 15000] },
+          K: "n * k", x: "(m * 10 + sqrt(pow(m * 10, 2) + 2 * K * m * 10 * h)) / K", y: "K * x * x / 2" },
+        where: [isInt("x", 2), ...dist(["y", "m * 10 * h", "m * 10 * x", "y / 4", "K * x * x"])],
+        answer: "y", distractors: ["m * 10 * h", "m * 10 * x", "y / 4", "K * x * x"],
+        figure: (v, f) => YB.yatak(f, { n: 4, et: FC(f, "platform 4 yay üzerinde, her biri k = " + f.n(v.k) + " N/m", "platform on 4 springs, each k = " + f.n(v.k) + " N/m", "Plattform auf 4 Federn, je k = " + f.n(v.k) + " N/m"), yuk: { et: KG(f, "m", v.m), h: "h = " + f.n(v.h) + " m" } }),
+        text: X((w) => w("Bir depoda, kütlesi önemsiz bir yük platformu yay sabiti {k} N/m olan dört özdeş yay üzerine oturtulmuştur. Kütlesi {m} kg olan bir sandık, platformun {h} m yukarısından serbest bırakılıyor ve platforma çarpıp onunla birlikte aşağı iniyor. Yaylar en çok sıkıştığı anda dört yayda depolanan toplam esneklik potansiyel enerjisi kaç J'dür? (Hava direnci ve çarpışmadaki kayıplar ihmal ediliyor; g = 10 m/s²)",
+          "In a warehouse a light loading platform rests on four identical springs, each with spring constant {k} N/m. A crate of mass {m} kg is released {h} m above the platform, lands on it and moves down with it. At the moment of maximum compression, what is the total elastic potential energy, in J, stored in the four springs? (Ignore air resistance and losses in the impact; g = 10 m/s²)",
+          "In einem Lager ruht eine leichte Ladeplattform auf vier gleichen Federn mit je {k} N/m. Eine Kiste der Masse {m} kg wird {h} m über der Plattform losgelassen, landet darauf und bewegt sich mit ihr nach unten. Wie groß ist im Moment der größten Stauchung die in den vier Federn gespeicherte Spannenergie insgesamt in J? (Luftwiderstand und Stoßverluste vernachlässigt; g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Dört paralel yay: k_eş = 4·{k} = {K} N/m. En büyük sıkışmada sandık anlık durur; sandık h + x kadar alçalmıştır: m·g·(h + x) = ½·k_eş·x².", "Four springs in parallel: k_eq = 4·{k} = {K} N/m. At maximum compression the crate is momentarily at rest, having dropped h + x: m·g·(h + x) = ½·k_eq·x².", "Vier parallele Federn: k_ers = 4·{k} = {K} N/m. Bei größter Stauchung ruht die Kiste kurz und ist um h + x gesunken: m·g·(h + x) = ½·k_ers·x²."),
+          w("½·{K}·x² − {=m*10}·x − {=m*10*h} = 0 ⇒ x = {x} m. E = ½·k_eş·x² = m·g·(h + x) = {y} J.", "½·{K}·x² − {=m*10}·x − {=m*10*h} = 0 ⇒ x = {x} m. E = ½·k_eq·x² = m·g·(h + x) = {y} J.", "½·{K}·x² − {=m*10}·x − {=m*10*h} = 0 ⇒ x = {x} m. E = ½·k_ers·x² = m·g·(h + x) = {y} J.")]),
+      },
+      { // k4 yarım yaylı fırlatıcı: aynı sıkışmada bilyenin kinetik enerjisi
+        vars: { k: { values: [200, 400, 500, 800] }, xc: { values: [4, 5, 10] }, m: { values: [0.02, 0.05] }, y: "2 * k * pow(xc / 100, 2) / 2" },
+        where: [isInt("y", 2), ...dist(["y", "y / 2", "y / 4", "2 * y", "4 * y"], 2)],
+        answer: "y", decimals: 2, distractors: ["y / 2", "y / 4", "2 * y", "4 * y"],
+        figure: (v, f) => YB.atici(f, { k: NM(f, "k", v.k), k2: "k' = ?", m: KG(f, "m", v.m), v1: "", v2: "E_k = ?", x: FC(f, "ikisi de x = " + f.n(v.xc) + " cm sıkıştırılıyor", "both compressed by x = " + f.n(v.xc) + " cm", "beide um x = " + f.n(v.xc) + " cm gestaucht") }),
+        text: X((w) => w("Bir oyuncak tabancanın fırlatma yayının yay sabiti {k} N/m'dir. Yay ikiye kesilip yarısı tabancaya yeniden takılıyor; bu yarım yay {xc} cm sıkıştırılıp önüne konan {m} kg kütleli bilye ile serbest bırakılıyor. Sürtünme ihmal edilirse bilye yaydan ayrılırken kinetik enerjisi kaç J'dür?",
+          "The launching spring of a toy gun has a spring constant of {k} N/m. The spring is cut in half and one half is put back into the gun; this half spring is compressed by {xc} cm and released with a {m} kg ball in front of it. Ignoring friction, what is the ball's kinetic energy, in J, as it leaves the spring?",
+          "Die Abschussfeder einer Spielzeugpistole hat die Federkonstante {k} N/m. Die Feder wird halbiert und eine Hälfte wieder eingebaut; diese halbe Feder wird um {xc} cm gestaucht und mit einer Kugel der Masse {m} kg davor losgelassen. Wie groß ist die kinetische Energie der Kugel in J beim Verlassen der Feder, wenn Reibung vernachlässigt wird?")),
+        steps: X((w) => [
+          w("Yarım yayın sabiti: bütün yay iki yarının seri bağlanmışıdır ⇒ k' = 2·k = {=2*k} N/m.", "Half spring: the whole spring is two halves in series ⇒ k' = 2·k = {=2*k} N/m.", "Halbe Feder: die ganze Feder besteht aus zwei Hälften in Reihe ⇒ k' = 2·k = {=2*k} N/m."),
+          w("Yayın enerjisi bilyenin kinetik enerjisine dönüşür: E_k = ½·k'·x² = ½·{=2*k}·{=xc/100}² = {y} J.", "The spring's energy becomes the ball's kinetic energy: E_k = ½·k'·x² = ½·{=2*k}·{=xc/100}² = {y} J.", "Die Federenergie wird zur kinetischen Energie der Kugel: E_kin = ½·k'·x² = ½·{=2*k}·{=xc/100}² = {y} J.")]),
+      },
+      { // k5 iki yan yay: blok denge konumundan v ile geçiyor; en büyük yer değiştirmede bir yayın enerjisi
+        vars: { m: { values: [0.5, 1, 2] }, v: { values: [1, 2, 3] }, k1: { values: [100, 200, 300] }, k2: { values: [100, 200, 300] },
+          A: "v * sqrt(m / (k1 + k2))", y: "k1 * A * A / 2" },
+        where: ["k1 != k2", isInt("y", 2), ...dist(["y", "m * v * v / 2", "k2 * A * A / 2", "m * v * v / 4", "k1 * A * A"], 2)],
+        answer: "y", decimals: 2, distractors: ["m * v * v / 2", "k2 * A * A / 2", "m * v * v / 4", "k1 * A * A"],
+        figure: (v, f) => YB.ikiYan(f, { k1: NM(f, "k₁", v.k1), k2: NM(f, "k₂", v.k2), m: KG(f, "m", v.m), v: "v = " + f.n(v.v) + " m/s" }),
+        text: X((w) => w("Sürtünmesiz yatay bir rayda {m} kg kütleli bir blok, iki yanındaki duvarlara yay sabitleri {k1} N/m (sol) ve {k2} N/m (sağ) olan iki yayla bağlıdır; denge konumunda iki yay da doğal boyundadır. Blok denge konumundan {v} m/s süratle geçiyor. Blok anlık durduğunda sol yayda depolanan esneklik potansiyel enerjisi kaç J'dür?",
+          "On a frictionless horizontal track a {m} kg block is connected to the walls on either side by two springs with spring constants {k1} N/m (left) and {k2} N/m (right); at equilibrium both have their natural length. The block passes the equilibrium position at {v} m/s. When the block momentarily stops, how much elastic potential energy, in J, is stored in the left spring?",
+          "Auf einer reibungsfreien waagerechten Schiene ist ein Klotz der Masse {m} kg mit zwei Federn ({k1} N/m links, {k2} N/m rechts) an den Wänden befestigt; im Gleichgewicht haben beide ihre natürliche Länge. Der Klotz durchläuft die Gleichgewichtslage mit {v} m/s. Wie viel Spannenergie in J ist in der linken Feder gespeichert, wenn der Klotz kurz zur Ruhe kommt?")),
+        steps: X((w) => [
+          w("İki yay da aynı A kadar şekil değiştirir: ½·m·v² = ½·(k₁ + k₂)·A² ⇒ A² = {m}·{v}²/{=k1+k2} = {=A*A:4} m².", "Both springs deform by the same A: ½·m·v² = ½·(k₁ + k₂)·A² ⇒ A² = {m}·{v}²/{=k1+k2} = {=A*A:4} m².", "Beide Federn verformen sich um dasselbe A: ½·m·v² = ½·(k₁ + k₂)·A² ⇒ A² = {m}·{v}²/{=k1+k2} = {=A*A:4} m²."),
+          w("Sol yay: E₁ = ½·k₁·A² = ½·{k1}·{=A*A:4} = {y} J (kinetik enerji yaylara k₁ : k₂ oranında paylaşılır).", "Left spring: E₁ = ½·k₁·A² = ½·{k1}·{=A*A:4} = {y} J (the kinetic energy is shared in the ratio k₁ : k₂).", "Linke Feder: E₁ = ½·k₁·A² = ½·{k1}·{=A*A:4} = {y} J (die kinetische Energie teilt sich im Verhältnis k₁ : k₂ auf).")]),
+      },
+    ],
+  });
+
+  { // fiz12-enerji-yay-baglama-acik: eşdeğer yay sabiti, uzama/sıkışma, depolanan enerji — beş farklı düzenek
+    const P = (unit, answer, decimals, t, s) => ({ kind: "number", points: 2, unit, answer, decimals, text: L3(...t), solution: L3(...s) });
+    const QK = ["Yay sisteminin eşdeğer yay sabiti kaç N/m'dir?", "What is the equivalent spring constant of the spring system, in N/m?", "Wie groß ist die Ersatzfederkonstante des Federsystems in N/m?"];
+    const QE = ["Bu durumda yaylarda depolanan toplam esneklik potansiyel enerjisi kaç J'dür?", "How much elastic potential energy, in J, is stored in the springs altogether in this state?", "Wie viel Spannenergie in J ist in diesem Zustand insgesamt in den Federn gespeichert?"];
+    const metin = (tr, en, de) => X((w) => w(tr + " Aşağıdaki soruları cevaplayınız.", en + " Answer the questions below.", de + " Beantworte die folgenden Fragen."));
+    const EE = (d) => P("J", "E", d, QE, ["E = ½·k_eş·x² = ½·{K}·{=x/100:3}² = {E:" + d + "} J.", "E = ½·k_eq·x² = ½·{K}·{=x/100:3}² = {E:" + d + "} J.", "E = ½·k_ers·x² = ½·{K}·{=x/100:3}² = {E:" + d + "} J."]);
+    QB.add({
+      id: "fiz12-enerji-yay-baglama-acik", subject: "fizik", topic: "enerji", grade: 12, level: 2,
+      aile: "e12b-yay-baglama", outcome: "FİZ.12.2.3",
+      type: "yazili",
+      parts: [
+        P("N/m", "K", 0, QK, ["Dört yay paralel: k_eş = 4·k = 4·{k} = {K} N/m.", "Four springs in parallel: k_eq = 4·k = 4·{k} = {K} N/m.", "Vier Federn parallel: k_ers = 4·k = 4·{k} = {K} N/m."]),
+        P("cm", "x", 1, ["Gövde dengedeyken yaylar kaç cm sıkışmıştır?", "By how many cm are the springs compressed when the body is in equilibrium?", "Um wie viele cm sind die Federn im Gleichgewicht gestaucht?"],
+          ["k_eş·x = M·g ⇒ x = {=M*10}/{K} = {=x/100:3} m = {x:1} cm.", "k_eq·x = M·g ⇒ x = {=M*10}/{K} = {=x/100:3} m = {x:1} cm.", "k_ers·x = M·g ⇒ x = {=M*10}/{K} = {=x/100:3} m = {x:1} cm."]),
+        EE(0),
+      ],
+      scenarios: [
+        { // k1 süspansiyon (4 paralel)
+          vars: { M: { values: [1000, 1200, 1600] }, k: { values: [20000, 25000, 40000] }, K: "4 * k", x: "M * 10 / K * 100", E: "K * pow(x / 100, 2) / 2" },
+          where: [isInt("x", 1)],
+          figure: (v, f) => YB.amortisor(f, { k: "k", M: "M = " + f.n(v.M) + " kg", alt: FC(f, "her tekerlekte bir yay: k = " + f.n(v.k) + " N/m", "one spring per wheel: k = " + f.n(v.k) + " N/m", "eine Feder je Rad: k = " + f.n(v.k) + " N/m") }),
+          text: metin("Kütlesi M = {M} kg olan bir otomobil gövdesi, her tekerleğin üzerinde bir tane bulunan ve her birinin yay sabiti k = {k} N/m olan dört özdeş yay üzerinde dengededir; ağırlık dört yaya eşit dağılır. (g = 10 m/s²)",
+            "A car body of mass M = {M} kg is in equilibrium on four identical springs, one above each wheel, each with spring constant k = {k} N/m; the weight is shared equally. (g = 10 m/s²)",
+            "Eine Karosserie der Masse M = {M} kg ist auf vier gleichen Federn mit je k = {k} N/m, eine über jedem Rad, im Gleichgewicht; das Gewicht verteilt sich gleichmäßig. (g = 10 m/s²)"),
+        },
+        { // k2 seri iki yay, asılı kütle
+          vars: { m: { values: [1, 2, 3] }, k1: { values: [100, 150, 200, 300] }, k2: { values: [100, 300, 600] }, K: "k1 * k2 / (k1 + k2)", x: "m * 10 / K * 100", E: "K * pow(x / 100, 2) / 2" },
+          where: ["k1 != k2", isInt("K"), isInt("x", 1), "x <= 40"],
+          figure: (v, f) => YB.seri(f, { k1: NM(f, "k₁", v.k1), k2: NM(f, "k₂", v.k2), m: KG(f, "m", v.m) }),
+          text: metin("Yay sabitleri k₁ = {k1} N/m ve k₂ = {k2} N/m olan, kütleleri önemsiz iki yay uç uca eklenip tavana asılıyor ve alttaki yaya m = {m} kg kütleli bir cisim takılıyor. (g = 10 m/s²)",
+            "Two light springs with k₁ = {k1} N/m and k₂ = {k2} N/m are joined end to end and hung from the ceiling, and a mass m = {m} kg is attached to the lower one. (g = 10 m/s²)",
+            "Zwei leichte Federn mit k₁ = {k1} N/m und k₂ = {k2} N/m werden hintereinander an die Decke gehängt, und an die untere wird eine Masse m = {m} kg gehängt. (g = 10 m/s²)"),
+          parts: [
+            P("N/m", "K", 0, QK, ["Seri: 1/k_eş = 1/k₁ + 1/k₂ ⇒ k_eş = k₁·k₂/(k₁ + k₂) = {k1}·{k2}/{=k1+k2} = {K} N/m.", "Series: 1/k_eq = 1/k₁ + 1/k₂ ⇒ k_eq = k₁·k₂/(k₁ + k₂) = {k1}·{k2}/{=k1+k2} = {K} N/m.", "Reihe: 1/k_ers = 1/k₁ + 1/k₂ ⇒ k_ers = k₁·k₂/(k₁ + k₂) = {k1}·{k2}/{=k1+k2} = {K} N/m."]),
+            P("cm", "x", 1, ["Cisim dengedeyken yay sisteminin toplam uzaması kaç cm'dir?", "What is the total extension of the system, in cm, when the mass is in equilibrium?", "Wie groß ist die Gesamtverlängerung des Systems in cm im Gleichgewicht?"],
+              ["x = m·g/k_eş = {=m*10}/{K} = {=x/100:3} m = {x:1} cm (= {=m*10/k1*100:1} cm + {=m*10/k2*100:1} cm).", "x = m·g/k_eq = {=m*10}/{K} = {=x/100:3} m = {x:1} cm (= {=m*10/k1*100:1} cm + {=m*10/k2*100:1} cm).", "x = m·g/k_ers = {=m*10}/{K} = {=x/100:3} m = {x:1} cm (= {=m*10/k1*100:1} cm + {=m*10/k2*100:1} cm)."]),
+            EE(2),
+          ],
+        },
+        { // k3 kesilen yayın iki yarısı yan yana (paralel) bağlanıyor
+          vars: { k: { values: [100, 150, 200, 250] }, m: { values: [1, 2, 3, 4] }, K: "4 * k", x: "m * 10 / K * 100", E: "K * pow(x / 100, 2) / 2" },
+          where: [isInt("x", 1)],
+          figure: (v, f) => YB.kesme(f, { k: NM(f, "k", v.k), n: 2, m: FC(f, "iki yarı yan yana: m = " + f.n(v.m) + " kg", "two halves side by side: m = " + f.n(v.m) + " kg", "zwei Hälften nebeneinander: m = " + f.n(v.m) + " kg") }),
+          text: metin("Yay sabiti k = {k} N/m olan bir yay tam ortasından kesilerek iki eşit parçaya ayrılıyor. İki parça tavana yan yana asılıyor ve alt uçları hafif bir çubukla birleştirilerek çubuğun ortasına m = {m} kg kütleli bir cisim takılıyor; iki parça eşit uzuyor. (g = 10 m/s²)",
+            "A spring with k = {k} N/m is cut exactly in the middle into two equal pieces. The two pieces are hung side by side from the ceiling, their lower ends are joined by a light bar, and a mass m = {m} kg is hung from the middle of the bar; both pieces stretch equally. (g = 10 m/s²)",
+            "Eine Feder mit k = {k} N/m wird genau in der Mitte in zwei gleiche Stücke geschnitten. Beide Stücke werden nebeneinander an die Decke gehängt, ihre unteren Enden mit einem leichten Stab verbunden, und in die Mitte des Stabs wird eine Masse m = {m} kg gehängt; beide Stücke dehnen sich gleich. (g = 10 m/s²)"),
+          parts: [
+            P("N/m", "K", 0, QK, ["Her yarım yayın sabiti 2·k = {=2*k} N/m (bütün yay iki yarının serisidir). Yan yana iki yarım: k_eş = 2·k + 2·k = 4·k = {K} N/m.", "Each half has constant 2·k = {=2*k} N/m (the whole spring is the two halves in series). Two halves side by side: k_eq = 2·k + 2·k = 4·k = {K} N/m.", "Jede Hälfte hat 2·k = {=2*k} N/m (die ganze Feder sind beide Hälften in Reihe). Nebeneinander: k_ers = 2·k + 2·k = 4·k = {K} N/m."]),
+            P("cm", "x", 1, ["Cisim dengedeyken yay parçaları kaç cm uzamıştır?", "By how many cm have the pieces stretched when the mass is in equilibrium?", "Um wie viele cm haben sich die Stücke im Gleichgewicht verlängert?"],
+              ["x = m·g/k_eş = {=m*10}/{K} = {=x/100:3} m = {x:1} cm.", "x = m·g/k_eq = {=m*10}/{K} = {=x/100:3} m = {x:1} cm.", "x = m·g/k_ers = {=m*10}/{K} = {=x/100:3} m = {x:1} cm."]),
+            EE(2),
+          ],
+        },
+        { // k4 vagon tamponu: iki paralel yay, vagon duvara çarpıyor (en büyük sıkışma)
+          vars: { m: { values: [2000, 4000, 5000, 8000] }, v: { values: [0.5, 1, 1.5, 2] }, k: { values: [250000, 400000, 500000, 1000000] }, K: "2 * k", x: "v * sqrt(m / K) * 100", E: "m * v * v / 2" },
+          where: [isInt("x", 1), "x >= 2", "x <= 30"],
+          figure: (v, f) => YB.tampon(f, { k: "k", m: "m = " + f.n(v.m) + " kg", v: "v = " + f.n(v.v) + " m/s", alt: FC(f, "iki tampon yayı, her biri k = " + f.n(v.k) + " N/m", "two buffer springs, each k = " + f.n(v.k) + " N/m", "zwei Pufferfedern, je k = " + f.n(v.k) + " N/m") }),
+          text: metin("Kütlesi m = {m} kg olan bir yük vagonu, v = {v} m/s süratle rayın sonundaki beton duvara doğru ilerliyor. Vagonun ön yüzünde, her birinin yay sabiti k = {k} N/m olan iki özdeş tampon yayı yan yana durmaktadır; iki yay birlikte ve eşit sıkışır. Sürtünme ihmal ediliyor.",
+            "A goods wagon of mass m = {m} kg moves at v = {v} m/s towards the concrete wall at the end of the track. On its front there are two identical buffer springs side by side, each with k = {k} N/m; both compress together and equally. Friction is ignored.",
+            "Ein Güterwagen der Masse m = {m} kg fährt mit v = {v} m/s auf die Betonwand am Gleisende zu. An seiner Front sitzen nebeneinander zwei gleiche Pufferfedern mit je k = {k} N/m; beide werden gemeinsam und gleich gestaucht. Reibung wird vernachlässigt."),
+          parts: [
+            P("N/m", "K", 0, QK, ["İki tampon yayı paralel: k_eş = 2·k = {K} N/m.", "Two buffer springs in parallel: k_eq = 2·k = {K} N/m.", "Zwei Pufferfedern parallel: k_ers = 2·k = {K} N/m."]),
+            P("cm", "x", 1, ["Tampon yayları en çok kaç cm sıkışır?", "What is the maximum compression of the buffer springs, in cm?", "Um wie viele cm werden die Pufferfedern höchstens gestaucht?"],
+              ["Vagon durduğunda kinetik enerjinin tamamı yaylardadır: ½·m·v² = ½·k_eş·x² ⇒ x = v·√(m/k_eş) = {v}·√({m}/{K}) = {=x/100:3} m = {x:1} cm.", "When the wagon stops all its kinetic energy is in the springs: ½·m·v² = ½·k_eq·x² ⇒ x = v·√(m/k_eq) = {v}·√({m}/{K}) = {=x/100:3} m = {x:1} cm.", "Wenn der Wagen hält, steckt die ganze kinetische Energie in den Federn: ½·m·v² = ½·k_ers·x² ⇒ x = v·√(m/k_ers) = {v}·√({m}/{K}) = {=x/100:3} m = {x:1} cm."]),
+            P("J", "E", 0, ["En büyük sıkışma anında iki yayda depolanan toplam esneklik potansiyel enerjisi kaç J'dür?", "At maximum compression, how much elastic potential energy, in J, is stored in the two springs altogether?", "Wie viel Spannenergie in J ist bei größter Stauchung insgesamt in beiden Federn gespeichert?"],
+              ["E = ½·m·v² = ½·{m}·{v}² = {E:0} J (= ½·k_eş·x²).", "E = ½·m·v² = ½·{m}·{v}² = {E:0} J (= ½·k_eq·x²).", "E = ½·m·v² = ½·{m}·{v}² = {E:0} J (= ½·k_ers·x²)."]),
+          ],
+        },
+        { // k5 yaylı yatak: n paralel yay
+          vars: { m: { values: [50, 60, 70, 80] }, n: { values: [40, 50, 70, 100] }, k: { values: [200, 250, 400] }, K: "n * k", x: "m * 10 / K * 100", E: "K * pow(x / 100, 2) / 2" },
+          where: [isInt("x", 1), "x >= 1"],
+          figure: (v, f) => YB.yatak(f, { kisi: KG(f, "m", v.m), et: FC(f, v.n + " yay taşıyor, her biri k = " + f.n(v.k) + " N/m", v.n + " springs carry the load, each k = " + f.n(v.k) + " N/m", v.n + " Federn tragen, je k = " + f.n(v.k) + " N/m") }),
+          text: metin("Kütlesi m = {m} kg olan bir kişi yaylı bir yatağa uzanıyor. Kişinin ağırlığı, her birinin yay sabiti k = {k} N/m olan n = {n} özdeş yaya eşit olarak dağılıyor. (g = 10 m/s²)",
+            "A person of mass m = {m} kg lies on a spring mattress. The weight is shared equally by n = {n} identical springs, each with k = {k} N/m. (g = 10 m/s²)",
+            "Eine Person der Masse m = {m} kg legt sich auf eine Federkernmatratze. Das Gewicht verteilt sich gleichmäßig auf n = {n} gleiche Federn mit je k = {k} N/m. (g = 10 m/s²)"),
+          parts: [
+            P("N/m", "K", 0, QK, ["n yay paralel: k_eş = n·k = {n}·{k} = {K} N/m.", "n springs in parallel: k_eq = n·k = {n}·{k} = {K} N/m.", "n Federn parallel: k_ers = n·k = {n}·{k} = {K} N/m."]),
+            P("cm", "x", 1, ["Yaylar kaç cm sıkışır?", "By how many cm are the springs compressed?", "Um wie viele cm werden die Federn gestaucht?"],
+              ["x = m·g/k_eş = {=m*10}/{K} = {=x/100:3} m = {x:1} cm.", "x = m·g/k_eq = {=m*10}/{K} = {=x/100:3} m = {x:1} cm.", "x = m·g/k_ers = {=m*10}/{K} = {=x/100:3} m = {x:1} cm."]),
+            EE(1),
+          ],
+        },
+      ],
+    });
+  }
 })();

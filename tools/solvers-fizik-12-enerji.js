@@ -53,5 +53,63 @@ S["fiz12-enerji-cukur-acik"] = {
     2: (s) => { const mu = s.kurgu === 5 ? s.fs / (s.m * g) : s.mu; return gidipGel(g * s.h + 0.5 * s.v0 * s.v0, mu, s.d).x; },
   },
 };
+// Yay bağlama (e12b-yay-baglama): yaylar tek tek ele alınır; seri yaylarda her yay aynı kuvveti taşır ve uzamalar
+// toplanır, paralel yaylarda uzama ortaktır ve kuvvetler toplanır; kesilen yay, n parçanın seri bağlanmış hâlidir.
+const seriUzama = (F, ks) => ks.reduce((t, k) => t + F / k, 0);
+const paralelKuvvet = (x, ks) => ks.reduce((t, k) => t + k * x, 0);
+const paralelUzama = (F, ks) => kok((x) => paralelKuvvet(x, ks) - F, 0, 1e3);
+// n parçalı kesimde bir parçanın sabiti: n özdeş parça seri ⇒ bütün yayın uzaması n kat
+const parcaSabiti = (k, n) => kok((kp) => seriUzama(1, Array(n).fill(kp)) - 1 / k, 1e-6, 1e8);
+S["fiz12-enerji-yay-baglama-uzama-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return paralelUzama(s.M * g, [s.k, s.k, s.k, s.k]) * 100;
+    case 2: return seriUzama(s.m * g, [s.k1, s.k2]) * 100;
+    case 3: return paralelUzama(s.m * g, Array(s.n).fill(s.k)) * 100;
+    case 4: return (s.m * g) / parcaSabiti(s.k, 2) * 100;
+    default: { const x = s.xc / 100; return s.k1 * x + s.k2 * x; }
+  }
+};
+S["fiz12-enerji-yay-baglama-sabit-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((k) => paralelUzama(s.M * g, [k, k, k, k]) - s.xc / 100, 1, 1e8);
+    case 2: return kok((k2) => s.xc / 100 - seriUzama(s.m * g, [s.k1, k2]), 1, 1e7);
+    case 3: { let n = 1; while (paralelUzama(s.m * g, Array(n).fill(s.k)) > s.xc / 100 + 1e-9) n++; return n; }
+    case 4: { const k = (s.m * g) / (s.xc / 100); return parcaSabiti(k, s.n); }
+    default: return kok((k2) => s.k1 * (s.xc / 100) + k2 * (s.xc / 100) - s.F, 0, 1e6);
+  }
+};
+S["fiz12-enerji-yay-baglama-enerji-zor"] = (s) => {
+  const Ey = (k, x) => 0.5 * k * x * x;
+  switch (s.kurgu) {
+    case 1: { const x = paralelUzama(s.M * g, [s.k, s.k, s.k, s.k]); return 4 * Ey(s.k, x); }
+    case 2: { const F = s.m * g; return Ey(s.k1, F / s.k1); }
+    case 3: { const K = s.n * s.k, x = kok((x) => Ey(K, x) - s.m * g * (s.h + x), 0, 10); return Ey(K, x); }
+    case 4: return Ey(parcaSabiti(s.k, 2), s.xc / 100);
+    default: { const A = kok((A) => Ey(s.k1, A) + Ey(s.k2, A) - 0.5 * s.m * s.v * s.v, 0, 10); return Ey(s.k1, A); }
+  }
+};
+S["fiz12-enerji-yay-baglama-acik"] = {
+  parts: {
+    0: (s) => [0, 4 * s.k, 1 / (1 / s.k1 + 1 / s.k2), 2 * parcaSabiti(s.k, 2), 2 * s.k, s.n * s.k][s.kurgu],
+    1: (s) => {
+      switch (s.kurgu) {
+        case 1: return paralelUzama(s.M * g, [s.k, s.k, s.k, s.k]) * 100;
+        case 2: return seriUzama(s.m * g, [s.k1, s.k2]) * 100;
+        case 3: { const h = parcaSabiti(s.k, 2); return paralelUzama(s.m * g, [h, h]) * 100; }
+        case 4: return kok((x) => 0.5 * s.k * x * x * 2 - 0.5 * s.m * s.v * s.v, 0, 10) * 100;
+        default: return paralelUzama(s.m * g, Array(s.n).fill(s.k)) * 100;
+      }
+    },
+    2: (s) => {
+      switch (s.kurgu) {
+        case 1: { const x = paralelUzama(s.M * g, [s.k, s.k, s.k, s.k]); return 4 * 0.5 * s.k * x * x; }
+        case 2: { const F = s.m * g; return F * F / (2 * s.k1) + F * F / (2 * s.k2); }
+        case 3: { const h = parcaSabiti(s.k, 2), x = paralelUzama(s.m * g, [h, h]); return 2 * 0.5 * h * x * x; }
+        case 4: return 0.5 * s.m * s.v * s.v;
+        default: { const x = paralelUzama(s.m * g, Array(s.n).fill(s.k)); return s.n * 0.5 * s.k * x * x; }
+      }
+    },
+  },
+};
 
 module.exports = S;
