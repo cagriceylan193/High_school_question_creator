@@ -1805,4 +1805,8 @@ QB.curriculum({
   "fiz12-atom-hidrojenimsi-z-bulma-orta": 12,  // FİZ.12.4.7 (tek elektronlu iyonlar)
   "fiz12-atom-hidrojenimsi-dalgaboyu-zor": 12,  // FİZ.12.4.7 (tek elektronlu iyonlar)
   "fiz12-atom-hidrojenimsi-iyon-acik": 12,  // FİZ.12.4.7 (tek elektronlu iyonlar)
+  "fiz12-atom-cekirdek-yaricap-kolay": 12,  // FİZ.12.4.7 (çekirdek boyutu)
+  "fiz12-atom-cekirdek-kutle-no-orta": 12,  // FİZ.12.4.7 (çekirdek boyutu)
+  "fiz12-atom-cekirdek-engel-zor": 12,  // FİZ.12.4.7 (çekirdek boyutu)
+  "fiz12-atom-cekirdek-boyut-acik": 12,  // FİZ.12.4.7 (çekirdek boyutu)
 });

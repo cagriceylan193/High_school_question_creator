@@ -392,4 +392,165 @@
       { vars: { Z: { values: [5] }, E1: "13.6 * Z * Z", E2: "10.2 * Z * Z", L: "round(12400 / (10.2 * Z * Z)) / 10" }, figure: (v, f) => iyonFig(f, v.Z, 1, ["B⁴⁺ (Z = 5)", "n = 1"]).add(yildiz(f, 280, 150, 30)), text: X((w) => w("Sıcak bir yıldızın tacında bor atomları dört elektronunu kaybederek B⁴⁺ iyonuna dönüşmüştür; kalan elektron taban durumdadır. ", "In the corona of a hot star, boron atoms have lost four electrons and become B⁴⁺ ions; the remaining electron is in the ground state. ", "In der Korona eines heißen Sterns haben Boratome vier Elektronen verloren und sind zu B⁴⁺-Ionen geworden; das verbleibende Elektron ist im Grundzustand. ") + hnot(w)) },
     ],
   });
+  // =====================================================================================
+  // Aile "a12-cekirdek": çekirdek yarıçapı R = R₀·A^(1/3), R₀ = 1,2 fm; dokunan çekirdeklerin elektriksel potansiyel enerjisi
+  // =====================================================================================
+  const RNOT = ["(R = R<sub>0</sub>·A<sup>1/3</sup>, R<sub>0</sub> = 1,2 fm; 1 fm = 10⁻¹⁵ m.)", "(R = R<sub>0</sub>·A<sup>1/3</sup>, R<sub>0</sub> = 1.2 fm; 1 fm = 10⁻¹⁵ m.)", "(R = R<sub>0</sub>·A<sup>1/3</sup>, R<sub>0</sub> = 1,2 fm; 1 fm = 10⁻¹⁵ m.)"];
+  const rnot = (w) => w(...RNOT);
+  const KNOT = ["(R = R<sub>0</sub>·A<sup>1/3</sup>, R<sub>0</sub> = 1,2 fm; k·e² = 1,44 MeV·fm.)", "(R = R<sub>0</sub>·A<sup>1/3</sup>, R<sub>0</sub> = 1.2 fm; k·e² = 1.44 MeV·fm.)", "(R = R<sub>0</sub>·A<sup>1/3</sup>, R<sub>0</sub> = 1,2 fm; k·e² = 1,44 MeV·fm.)"];
+  const knot = (w) => w(...KNOT);
+  // Çekirdek: ölçekli daire (1 fm = px piksel), içinde nükleonlar; Rlab: yarıçap etiketi (boşsa çizilmez)
+  const cekirdek = (f, cx, cy, Rfm, px, Rlab, ad, ust) => {
+    const R = Rfm * px, r = Math.max(3.2, Math.min(6, R / 6)), dy = r * Math.sqrt(3); let g = "", k = 0;
+    for (let j = -Math.floor(R / dy); j <= Math.floor(R / dy); j++) {
+      const y = j * dy, x0 = (Math.abs(j) % 2) * r;
+      for (let x = -Math.floor(R / (2 * r)) * 2 * r + x0 - 2 * r; x <= R; x += 2 * r) if (x * x + y * y <= (R - r * 0.9) * (R - r * 0.9)) g += f.circle(cx + x, cy + y, r * 0.95, (k++ * 7) % 3 ? "obj" : "thead");
+    }
+    g = f.circle(cx, cy, R, "ghost") + g;
+    if (Rlab) g += f.line(cx, cy, cx + R, cy, "acc") + f.dot(cx, cy, 2) + H(f, cx + R + 6, cy, Rlab, { size: 11, a: "start" });
+    if (ad) g += H(f, cx, ust ? cy - R - 13 : cy + R + 14, ad, { size: 12, cls: "b" });
+    return g;
+  };
+  const ckFig = (f, Rfm, Rlab, ad, ek) => { const s = f.svg(340, 200); s.add(cekirdek(f, 110, 108, Rfm, 9, Rlab, ad, true)); if (ek) s.add(ek); return s; };
+  const kutu = (f, x, y, sat) => f.rect(x, y, 122, 14 + 20 * sat.length, "obj", 6) + sat.map((t, i) => f.text(x + 8, y + 17 + 20 * i, t, { a: "start", size: 11 })).join("");
+  const SC1 = X((w) => [
+    w("Çekirdeğin yarıçapı kütle numarasının küp köküyle orantılıdır: R = R<sub>0</sub>·A<sup>1/3</sup>.", "The nuclear radius is proportional to the cube root of the mass number: R = R<sub>0</sub>·A<sup>1/3</sup>.", "Der Kernradius ist proportional zur dritten Wurzel der Massenzahl: R = R<sub>0</sub>·A<sup>1/3</sup>."),
+    w("A = {A}: A<sup>1/3</sup> = {=round(A^(1/3))} ⇒ R = 1,2 · {=round(A^(1/3))} = {R:1} fm.", "A = {A}: A<sup>1/3</sup> = {=round(A^(1/3))} ⇒ R = 1.2 · {=round(A^(1/3))} = {R:1} fm.", "A = {A}: A<sup>1/3</sup> = {=round(A^(1/3))} ⇒ R = 1,2 · {=round(A^(1/3))} = {R:1} fm.")]);
+  const VC = (As) => ({ A: { values: As }, R: "1.2 * round(A^(1/3))" });
+  const DC1 = ["1.2 * A / 3", "1.2 * round(A^(1/3)) * 2", "round(A^(1/3))"];
+  const WC1 = [isInt("R", 1), ...dist(["R", ...DC1], 1)];
+  QB.add({
+    id: "fiz12-atom-cekirdek-yaricap-kolay", subject: "fizik", topic: "atom", grade: 12, level: 1,
+    aile: "a12-cekirdek", unit: "fm", decimals: 1,
+    scenarios: [
+      { // k1 alüminyum kutu
+        vars: VC([27]), where: WC1, answer: "R", distractors: DC1, steps: SC1,
+        figure: (v, f) => ckFig(f, v.R, "R = ?", "²⁷Al", kutu(f, 214, 8, [FC(f, "içecek kutusu", "drink can", "Getränkedose"), "A = " + v.A])),
+        text: X((w) => w("İçecek kutularının yapıldığı alüminyumun çekirdekleri için kütle numarası A = {A} olarak verilir. Bir ²⁷Al çekirdeğinin yarıçapı yaklaşık kaç fm'dir? ", "The aluminium that drink cans are made of has nuclei of mass number A = {A}. What is the approximate radius of a ²⁷Al nucleus, in fm? ", "Das Aluminium von Getränkedosen hat Kerne mit der Massenzahl A = {A}. Wie groß ist der Radius eines ²⁷Al-Kerns ungefähr, in fm? ") + rnot(w)),
+      },
+      { // k2 galvanizli çinko
+        vars: VC([64]), where: WC1, answer: "R", distractors: DC1, steps: SC1,
+        figure: (v, f) => ckFig(f, v.R, "R = ?", "⁶⁴Zn", kutu(f, 214, 8, [FC(f, "galvaniz kaplama", "galvanised coating", "Verzinkung"), "A = " + v.A])),
+        text: X((w) => w("Çeliği paslanmaya karşı koruyan galvaniz kaplamadaki çinkonun en bol izotopu ⁶⁴Zn'dir. Bu çekirdeğin yarıçapı yaklaşık kaç fm'dir? ", "The most abundant isotope of the zinc in a galvanised coating that protects steel from rust is ⁶⁴Zn. What is the approximate radius of this nucleus, in fm? ", "Das häufigste Isotop des Zinks in einer Verzinkung, die Stahl vor Rost schützt, ist ⁶⁴Zn. Wie groß ist der Radius dieses Kerns ungefähr, in fm? ") + rnot(w)),
+      },
+      { // k3 güneş paneli tellür
+        vars: VC([125]), where: WC1, answer: "R", distractors: DC1, steps: SC1,
+        figure: (v, f) => ckFig(f, v.R, "R = ?", "¹²⁵Te", kutu(f, 214, 8, [FC(f, "güneş paneli", "solar panel", "Solarmodul"), "A = " + v.A])),
+        text: X((w) => w("İnce film güneş panellerinde kullanılan kadmiyum tellürdeki tellürün izotoplarından biri ¹²⁵Te'dir. Bu çekirdeğin yarıçapı yaklaşık kaç fm'dir? ", "One of the isotopes of the tellurium in the cadmium telluride used in thin-film solar panels is ¹²⁵Te. What is the approximate radius of this nucleus, in fm? ", "Eines der Isotope des Tellurs im Cadmiumtellurid von Dünnschicht-Solarmodulen ist ¹²⁵Te. Wie groß ist der Radius dieses Kerns ungefähr, in fm? ") + rnot(w)),
+      },
+      { // k4 radon bozunma zincirinde polonyum
+        vars: VC([216]), where: WC1, answer: "R", distractors: DC1, steps: SC1,
+        figure: (v, f) => { const s = ckFig(f, v.R, "R = ?", "²¹⁶Po"); s.add(f.circle(290, 60, 7, "thead"), f.circle(290, 60, 7, "ln"), f.arrow(250, 80, 280, 64, "ln", 6), H(f, 296, 84, "α", { size: 12 })); return s; },
+        text: X((w) => w("Toryum bozunma zincirinde oluşan ²¹⁶Po çekirdeği kısa sürede alfa parçacığı yayarak bozunur. Bozunmadan önce ²¹⁶Po çekirdeğinin yarıçapı yaklaşık kaç fm'dir? ", "The ²¹⁶Po nucleus formed in the thorium decay chain soon decays by emitting an alpha particle. What is the approximate radius of the ²¹⁶Po nucleus before it decays, in fm? ", "Der in der Thorium-Zerfallsreihe entstehende ²¹⁶Po-Kern zerfällt bald unter Aussendung eines Alphateilchens. Wie groß ist der Radius des ²¹⁶Po-Kerns vor dem Zerfall ungefähr, in fm? ") + rnot(w)),
+      },
+      { // k5 çap (model değişir: 2R)
+        vars: { A: { values: [8, 27, 64] }, R: "2.4 * round(A^(1/3))" }, where: [isInt("R", 1), ...dist(["R", "1.2 * round(A^(1/3))", "2.4 * A / 3", "round(A^(1/3))"], 1)], answer: "R", distractors: ["1.2 * round(A^(1/3))", "2.4 * A / 3", "round(A^(1/3))"],
+        steps: X((w) => [w(...SC1.tr ? [SC1.tr[0], SC1.en[0], SC1.de[0]] : []), w("A = {A}: R = 1,2 · {=round(A^(1/3))} = {=1.2*round(A^(1/3)):1} fm; çap d = 2R = {R:1} fm.", "A = {A}: R = 1.2 · {=round(A^(1/3))} = {=1.2*round(A^(1/3)):1} fm; diameter d = 2R = {R:1} fm.", "A = {A}: R = 1,2 · {=round(A^(1/3))} = {=1.2*round(A^(1/3)):1} fm; Durchmesser d = 2R = {R:1} fm.")]),
+        figure: (v, f) => { const s = f.svg(340, 200), Rf = v.R / 2, R = Rf * 9; s.add(cekirdek(f, 140, 108, Rf, 9, "", "A = " + v.A, true), f.dimH(140 - R, 140 + R, 108 + R + 16, "d = ?")); return s; },
+        text: X((w) => w("Bir nükleer fizik dersinde öğrenciler, kütle numarası A = {A} olan bir çekirdeği küre biçiminde modelliyor. Bu çekirdeğin çapı yaklaşık kaç fm'dir? ", "In a nuclear physics lesson, students model a nucleus of mass number A = {A} as a sphere. What is the approximate diameter of this nucleus, in fm? ", "Im Kernphysikunterricht modellieren Schüler einen Kern mit der Massenzahl A = {A} als Kugel. Wie groß ist der Durchmesser dieses Kerns ungefähr, in fm? ") + rnot(w)),
+      },
+    ],
+  });
+
+  // ---------- orta: R → A ----------
+  const SC2 = X((w) => [
+    w("R = R<sub>0</sub>·A<sup>1/3</sup> ⇒ A<sup>1/3</sup> = R / R<sub>0</sub> = {R:1} / 1,2 = {=round(R/1.2)}.", "R = R<sub>0</sub>·A<sup>1/3</sup> ⇒ A<sup>1/3</sup> = R / R<sub>0</sub> = {R:1} / 1.2 = {=round(R/1.2)}.", "R = R<sub>0</sub>·A<sup>1/3</sup> ⇒ A<sup>1/3</sup> = R / R<sub>0</sub> = {R:1} / 1,2 = {=round(R/1.2)}."),
+    w("A = {=round(R/1.2)}³ = {A}.", "A = {=round(R/1.2)}³ = {A}.", "A = {=round(R/1.2)}³ = {A}.")]);
+  const DC2 = ["round(R / 1.2) * 3", "round(R / 1.2) ^ 2", "round(R / 1.2)"];
+  const WC2 = dist(["A", ...DC2]);
+  const VC2 = (ks) => ({ q: { values: ks }, A: "q ^ 3", R: "1.2 * q" });
+  QB.add({
+    id: "fiz12-atom-cekirdek-kutle-no-orta", subject: "fizik", topic: "atom", grade: 12, level: 2,
+    aile: "a12-cekirdek", unit: "", decimals: 0,
+    scenarios: [
+      { // k1 elektron saçılması deneyi
+        vars: VC2([3, 4, 5]), where: WC2, answer: "A", distractors: DC2, steps: SC2,
+        figure: (v, f) => { const s = ckFig(f, v.R, "R = " + f.n(v.R) + " fm", "A = ?"); for (const dy of [-30, 0, 30]) s.add(f.arrow(250, 96 + dy, 160 + Math.abs(dy) * 0.4, 96 + dy * 0.6, "ln", 6)); s.add(H(f, 296, 60, "e⁻", { size: 12 })); return s; },
+        text: X((w) => w("Bir hızlandırıcıda yüksek enerjili elektronlar ince bir metal levhaya gönderiliyor; saçılma ölçümlerinden levhadaki çekirdeklerin yarıçapı {R:1} fm bulunuyor. Bu çekirdeklerin kütle numarası (A) kaçtır? ", "In an accelerator, high-energy electrons are fired at a thin metal foil; scattering measurements give a radius of {R:1} fm for the nuclei of the foil. What is the mass number (A) of these nuclei? ", "In einem Beschleuniger werden hochenergetische Elektronen auf eine dünne Metallfolie geschossen; aus Streumessungen ergibt sich für die Kerne der Folie ein Radius von {R:1} fm. Welche Massenzahl (A) haben diese Kerne? ") + rnot(w)),
+      },
+      { // k2 nötron yıldızı benzetmesi yok: müon atomu
+        vars: VC2([2, 3, 4]), where: WC2, answer: "A", distractors: DC2, steps: SC2,
+        figure: (v, f) => ckFig(f, v.R, "R = " + f.n(v.R) + " fm", "A = ?", kutu(f, 214, 8, [FC(f, "müonik atom", "muonic atom", "myonisches Atom"), FC(f, "ölçüm: R", "measured: R", "gemessen: R")])),
+        text: X((w) => w("Müonik atomlarda yörüngedeki müon çekirdeğe çok yaklaştığından çekirdek yarıçapı hassas ölçülebilir. Bir deneyde bir çekirdeğin yarıçapı {R:1} fm ölçülüyor. Çekirdeğin kütle numarası (A) kaçtır? ", "In muonic atoms the orbiting muon comes very close to the nucleus, so the nuclear radius can be measured precisely. In one experiment a nucleus has a measured radius of {R:1} fm. What is its mass number (A)? ", "In myonischen Atomen kommt das umlaufende Myon dem Kern sehr nahe, sodass der Kernradius genau messbar ist. In einem Experiment wird ein Kernradius von {R:1} fm gemessen. Welche Massenzahl (A) hat der Kern? ") + rnot(w)),
+      },
+      { // k3 iki çekirdek, ölçekli
+        vars: VC2([5, 6]), where: WC2, answer: "A", distractors: DC2, steps: SC2,
+        figure: (v, f) => { const s = f.svg(340, 200); s.add(cekirdek(f, 50, 110, 3.6, 8, "R = " + f.n(3.6) + " fm", "²⁷Al", true), cekirdek(f, 210, 110, v.R, 8, "R", "X", true), H(f, 330, 190, "R_{X} = " + f.n(v.R) + " fm", { a: "end", size: 12 })); return s; },
+        text: X((w) => w("Şekilde ²⁷Al çekirdeği ile bilinmeyen bir X çekirdeği aynı ölçekte çizilmiştir. X çekirdeğinin yarıçapı {R:1} fm'dir. X'in kütle numarası (A) kaçtır? ", "The figure shows a ²⁷Al nucleus and an unknown nucleus X drawn to the same scale. Nucleus X has a radius of {R:1} fm. What is the mass number (A) of X? ", "Die Abbildung zeigt einen ²⁷Al-Kern und einen unbekannten Kern X im gleichen Maßstab. Der Kern X hat den Radius {R:1} fm. Welche Massenzahl (A) hat X? ") + rnot(w)),
+      },
+      { // k4 çap verilir
+        vars: { q: { values: [3, 4, 5, 6] }, A: "q ^ 3", R: "1.2 * q", d: "2 * R" }, where: WC2, answer: "A", distractors: DC2,
+        steps: X((w) => [w("Yarıçap çapın yarısıdır: R = d / 2 = {d:1} / 2 = {R:1} fm. A<sup>1/3</sup> = R / 1,2 = {q}.", "The radius is half the diameter: R = d / 2 = {d:1} / 2 = {R:1} fm. A<sup>1/3</sup> = R / 1.2 = {q}.", "Der Radius ist der halbe Durchmesser: R = d / 2 = {d:1} / 2 = {R:1} fm. A<sup>1/3</sup> = R / 1,2 = {q}."), w("A = {q}³ = {A}.", "A = {q}³ = {A}.", "A = {q}³ = {A}.")]),
+        figure: (v, f) => { const s = f.svg(340, 200), R = v.R * 8; s.add(cekirdek(f, 150, 100, v.R, 8, "", "A = ?", true), f.dimH(150 - R, 150 + R, 100 + R + 16, "d = " + f.n(v.d) + " fm")); return s; },
+        text: X((w) => w("Bir ders kitabında bir çekirdeğin çapı {d:1} fm olarak veriliyor. Bu çekirdeğin kütle numarası (A) kaçtır? ", "A textbook gives the diameter of a nucleus as {d:1} fm. What is the mass number (A) of this nucleus? ", "Ein Lehrbuch gibt den Durchmesser eines Kerns mit {d:1} fm an. Welche Massenzahl (A) hat dieser Kern? ") + rnot(w)),
+      },
+      { // k5 yarıçap oranı (model değişir)
+        vars: { A1: { values: [8, 27] }, m: { values: [2, 3] }, A: "A1 * m ^ 3", R: "1.2 * round(A^(1/3))" }, where: [...dist(["A", "A1 * m", "A1 * m * m", "A1 * m * 3"]), "A <= 216"], answer: "A", distractors: ["A1 * m", "A1 * m * m", "A1 * m * 3"],
+        steps: X((w) => [w("R ∝ A<sup>1/3</sup> olduğundan R<sub>X</sub> / R<sub>1</sub> = (A<sub>X</sub> / A<sub>1</sub>)<sup>1/3</sup> = {m}.", "Since R ∝ A<sup>1/3</sup>, R<sub>X</sub> / R<sub>1</sub> = (A<sub>X</sub> / A<sub>1</sub>)<sup>1/3</sup> = {m}.", "Wegen R ∝ A<sup>1/3</sup> gilt R<sub>X</sub> / R<sub>1</sub> = (A<sub>X</sub> / A<sub>1</sub>)<sup>1/3</sup> = {m}."), w("A<sub>X</sub> = A<sub>1</sub> · {m}³ = {A1} · {=m^3} = {A}.", "A<sub>X</sub> = A<sub>1</sub> · {m}³ = {A1} · {=m^3} = {A}.", "A<sub>X</sub> = A<sub>1</sub> · {m}³ = {A1} · {=m^3} = {A}.")]),
+        figure: (v, f) => { const s = f.svg(340, 200), r1 = 1.2 * Math.round(Math.cbrt(v.A1)), px = 78 / (r1 * v.m); s.add(cekirdek(f, 50, 110, r1, px, "R", "A = " + v.A1, true), cekirdek(f, 200, 110, r1 * v.m, px, v.m + "R", "A = ?", true)); return s; },
+        text: X((w) => w("Bir X çekirdeğinin yarıçapı, kütle numarası {A1} olan bir çekirdeğin yarıçapının {m} katıdır. X çekirdeğinin kütle numarası (A) kaçtır? (R = R<sub>0</sub>·A<sup>1/3</sup>)", "The radius of a nucleus X is {m} times the radius of a nucleus of mass number {A1}. What is the mass number (A) of X? (R = R<sub>0</sub>·A<sup>1/3</sup>)", "Der Radius eines Kerns X ist {m}-mal so groß wie der Radius eines Kerns mit der Massenzahl {A1}. Welche Massenzahl (A) hat X? (R = R<sub>0</sub>·A<sup>1/3</sup>)")),
+      },
+    ],
+  });
+
+  // ---------- zor: dokunan iki çekirdeğin elektriksel potansiyel enerjisi ----------
+  const SC3 = X((w) => [
+    w("Yarıçaplar: R<sub>1</sub> = 1,2 · {=round(A1^(1/3))} = {=1.2*round(A1^(1/3)):1} fm, R<sub>2</sub> = 1,2 · {=round(A2^(1/3))} = {=1.2*round(A2^(1/3)):1} fm. Yüzeyler değdiğinde merkezler arası uzaklık d = R<sub>1</sub> + R<sub>2</sub> = {=1.2*(round(A1^(1/3))+round(A2^(1/3))):1} fm.", "Radii: R<sub>1</sub> = 1.2 · {=round(A1^(1/3))} = {=1.2*round(A1^(1/3)):1} fm, R<sub>2</sub> = 1.2 · {=round(A2^(1/3))} = {=1.2*round(A2^(1/3)):1} fm. When the surfaces touch, the centre distance is d = R<sub>1</sub> + R<sub>2</sub> = {=1.2*(round(A1^(1/3))+round(A2^(1/3))):1} fm.", "Radien: R<sub>1</sub> = 1,2 · {=round(A1^(1/3))} = {=1.2*round(A1^(1/3)):1} fm, R<sub>2</sub> = 1,2 · {=round(A2^(1/3))} = {=1.2*round(A2^(1/3)):1} fm. Berühren sich die Oberflächen, ist der Mittelpunktsabstand d = R<sub>1</sub> + R<sub>2</sub> = {=1.2*(round(A1^(1/3))+round(A2^(1/3))):1} fm."),
+    w("U = k·Z<sub>1</sub>·Z<sub>2</sub>·e² / d = 1,44 · {Z1} · {Z2} / {=1.2*(round(A1^(1/3))+round(A2^(1/3))):1} ≈ {U:1} MeV.", "U = k·Z<sub>1</sub>·Z<sub>2</sub>·e² / d = 1.44 · {Z1} · {Z2} / {=1.2*(round(A1^(1/3))+round(A2^(1/3))):1} ≈ {U:1} MeV.", "U = k·Z<sub>1</sub>·Z<sub>2</sub>·e² / d = 1,44 · {Z1} · {Z2} / {=1.2*(round(A1^(1/3))+round(A2^(1/3))):1} ≈ {U:1} MeV.")]);
+  const UF = "round(10 * 1.44 * Z1 * Z2 / (1.2 * (round(A1^(1/3)) + round(A2^(1/3))))) / 10";
+  const DC3 = ["round(10 * 1.44 * Z1 * Z2 / (1.2 * round(A1^(1/3)))) / 10", "round(10 * 1.44 * Z1 * Z2 / (2.4 * (round(A1^(1/3)) + round(A2^(1/3))))) / 10", "round(10 * 1.44 * (Z1 + Z2) / (1.2 * (round(A1^(1/3)) + round(A2^(1/3))))) / 10"];
+  const WC3 = dist(["U", ...DC3], 1);
+  const ikiCk = (f, v, ad1, ad2) => { const s = f.svg(340, 200), r1 = 1.2 * Math.round(Math.cbrt(v.A1)), r2 = 1.2 * Math.round(Math.cbrt(v.A2)), px = 120 / (r1 + r2) > 12 ? 12 : 120 / (r1 + r2) ; const x1 = 170 - (r2 * px + r1 * px) / 2 + r1 * px - r1 * px, c1 = 170 - (r1 + r2) * px / 2 + r1 * px * 0, cx1 = 170 - ((r1 + r2) * px) / 2, cx2 = cx1 + (r1 + r2) * px; s.add(cekirdek(f, cx1, 96, r1, px, "", ad1), cekirdek(f, cx2, 96, r2, px, "", ad2), f.dimH(cx1, cx2, 30, "d", false, true), f.line(cx1, 40, cx1, 96, "thin"), f.line(cx2, 40, cx2, 96, "thin")); return s; };
+  const VC3 = (A1, Z1, A2, Z2) => ({ A1: { values: [A1] }, Z1: { values: [Z1] }, A2: { values: [A2] }, Z2: { values: [Z2] }, U: UF });
+  QB.add({
+    id: "fiz12-atom-cekirdek-engel-zor", subject: "fizik", topic: "atom", grade: 12, level: 3,
+    aile: "a12-cekirdek", unit: "MeV", decimals: 1,
+    scenarios: [
+      { // k1 iki ²⁷Al
+        vars: VC3(27, 13, 27, 13), where: WC3, answer: "U", distractors: DC3, steps: SC3, figure: (v, f) => ikiCk(f, v, "²⁷Al", "²⁷Al"),
+        text: X((w) => w("Bir ağır iyon hızlandırıcısında iki alüminyum çekirdeği (²⁷Al, Z = 13) birbirine doğru gönderiliyor. Çekirdeklerin yüzeyleri birbirine değdiği anda sistemin elektriksel potansiyel enerjisi kaç MeV'tur? ", "In a heavy-ion accelerator two aluminium nuclei (²⁷Al, Z = 13) are sent towards each other. What is the electric potential energy of the system, in MeV, at the moment their surfaces touch? ", "In einem Schwerionenbeschleuniger werden zwei Aluminiumkerne (²⁷Al, Z = 13) aufeinander zu geschossen. Wie groß ist die elektrische potentielle Energie des Systems in MeV in dem Moment, in dem sich ihre Oberflächen berühren? ") + knot(w)),
+      },
+      { // k2 iki ⁶⁴Zn
+        vars: VC3(64, 30, 64, 30), where: WC3, answer: "U", distractors: DC3, steps: SC3, figure: (v, f) => ikiCk(f, v, "⁶⁴Zn", "⁶⁴Zn"),
+        text: X((w) => w("Yeni elementlerin sentezlendiği bir laboratuvarda iki çinko çekirdeğinin (⁶⁴Zn, Z = 30) birleşebilmesi için önce yüzeylerinin birbirine değmesi gerekiyor. Bu anda iki çekirdeğin elektriksel potansiyel enerjisi kaç MeV'tur? ", "In a laboratory that synthesises new elements, two zinc nuclei (⁶⁴Zn, Z = 30) can only fuse once their surfaces touch. What is the electric potential energy of the two nuclei, in MeV, at that moment? ", "In einem Labor zur Synthese neuer Elemente können zwei Zinkkerne (⁶⁴Zn, Z = 30) erst verschmelzen, wenn sich ihre Oberflächen berühren. Wie groß ist in diesem Moment die elektrische potentielle Energie der beiden Kerne in MeV? ") + knot(w)),
+      },
+      { // k3 Be + Al
+        vars: VC3(8, 4, 27, 13), where: WC3, answer: "U", distractors: DC3, steps: SC3, figure: (v, f) => ikiCk(f, v, "⁸Be", "²⁷Al"),
+        text: X((w) => w("Bir deneyde berilyum çekirdekleri (⁸Be, Z = 4) alüminyum hedefe (²⁷Al, Z = 13) gönderiliyor. Bir berilyum çekirdeği bir alüminyum çekirdeğine yüzeyleri değecek kadar yaklaştığında elektriksel potansiyel enerji kaç MeV olur? ", "In an experiment beryllium nuclei (⁸Be, Z = 4) are fired at an aluminium target (²⁷Al, Z = 13). What is the electric potential energy, in MeV, when a beryllium nucleus comes close enough to an aluminium nucleus for their surfaces to touch? ", "In einem Experiment werden Berylliumkerne (⁸Be, Z = 4) auf ein Aluminiumtarget (²⁷Al, Z = 13) geschossen. Wie groß ist die elektrische potentielle Energie in MeV, wenn sich ein Berylliumkern einem Aluminiumkern so weit nähert, dass sich die Oberflächen berühren? ") + knot(w)),
+      },
+      { // k4 Be + Te, tablo
+        vars: VC3(8, 4, 125, 52), where: WC3, answer: "U", distractors: DC3, steps: SC3,
+        figure: (v, f) => { return ikiCk(f, v, "⁸Be", "¹²⁵Te"); },
+        text: X((w) => w("Bir tellür hedef (¹²⁵Te, Z = 52) berilyum çekirdekleriyle (⁸Be, Z = 4) bombardıman ediliyor. Yüzeyleri değen bir berilyum ve bir tellür çekirdeğinin elektriksel potansiyel enerjisi kaç MeV'tur? ", "A tellurium target (¹²⁵Te, Z = 52) is bombarded with beryllium nuclei (⁸Be, Z = 4). What is the electric potential energy, in MeV, of a beryllium and a tellurium nucleus whose surfaces touch? ", "Ein Tellurtarget (¹²⁵Te, Z = 52) wird mit Berylliumkernen (⁸Be, Z = 4) beschossen. Wie groß ist die elektrische potentielle Energie in MeV eines Beryllium- und eines Tellurkerns, deren Oberflächen sich berühren? ") + knot(w)),
+      },
+      { // k5 fisyon parçaları (iki ¹²⁵ çekirdeğe benzer)
+        vars: VC3(125, 50, 125, 50), where: WC3, answer: "U", distractors: DC3, steps: SC3,
+        figure: (v, f) => { const s = ikiCk(f, v, "A = 125", "A = 125"); s.add(f.arrow(40, 170, 10, 170, "ln", 6), f.arrow(300, 170, 330, 170, "ln", 6)); return s; },
+        text: X((w) => w("Bir ağır çekirdek fisyonla, her biri A = 125 ve Z = 50 olan iki eşit parçaya bölünüyor. Bölünmenin hemen ardından yüzeyleri birbirine değen iki parçanın elektriksel potansiyel enerjisi kaç MeV'tur? ", "A heavy nucleus splits by fission into two equal fragments, each with A = 125 and Z = 50. Just after the split, what is the electric potential energy, in MeV, of the two fragments whose surfaces are touching? ", "Ein schwerer Kern spaltet sich in zwei gleiche Bruchstücke mit je A = 125 und Z = 50. Wie groß ist direkt nach der Spaltung die elektrische potentielle Energie der beiden sich berührenden Bruchstücke in MeV? ") + knot(w)),
+      },
+    ],
+  });
+
+  // ---------- açık uçlu ----------
+  QB.add({
+    id: "fiz12-atom-cekirdek-boyut-acik", subject: "fizik", topic: "atom", grade: 12, level: 2,
+    aile: "a12-cekirdek", outcome: "FİZ.12.4.7", type: "yazili",
+    vars: { A1: { values: [27] }, Z1: { values: [13] }, A2: { values: [27] }, Z2: { values: [13] }, R: "1.2 * round(A1^(1/3))", U: UF },
+    parts: [
+      P("fm", "R", 1, ["Bir çekirdeğin yarıçapı kaç fm'dir?", "What is the radius of one nucleus, in fm?", "Wie groß ist der Radius eines Kerns in fm?"],
+        ["R = 1,2 · {A1}<sup>1/3</sup> = 1,2 · {=round(A1^(1/3))} = {R:1} fm.", "R = 1.2 · {A1}<sup>1/3</sup> = 1.2 · {=round(A1^(1/3))} = {R:1} fm.", "R = 1,2 · {A1}<sup>1/3</sup> = 1,2 · {=round(A1^(1/3))} = {R:1} fm."]),
+      P("MeV", "U", 1, ["Yüzeyleri değen iki çekirdeğin elektriksel potansiyel enerjisi kaç MeV'tur?", "What is the electric potential energy of the two nuclei when their surfaces touch, in MeV?", "Wie groß ist die elektrische potentielle Energie der beiden Kerne, wenn sich ihre Oberflächen berühren, in MeV?"],
+        ["d = R<sub>1</sub> + R<sub>2</sub> = {=1.2*(round(A1^(1/3))+round(A2^(1/3))):1} fm; U = 1,44 · {Z1} · {Z2} / {=1.2*(round(A1^(1/3))+round(A2^(1/3))):1} ≈ {U:1} MeV.", "d = R<sub>1</sub> + R<sub>2</sub> = {=1.2*(round(A1^(1/3))+round(A2^(1/3))):1} fm; U = 1.44 · {Z1} · {Z2} / {=1.2*(round(A1^(1/3))+round(A2^(1/3))):1} ≈ {U:1} MeV.", "d = R<sub>1</sub> + R<sub>2</sub> = {=1.2*(round(A1^(1/3))+round(A2^(1/3))):1} fm; U = 1,44 · {Z1} · {Z2} / {=1.2*(round(A1^(1/3))+round(A2^(1/3))):1} ≈ {U:1} MeV."]),
+      SEL(["Kütle numarası daha büyük çekirdeklerde çekirdeğin ortalama yoğunluğu (birim hacimdeki nükleon sayısı) nasıl değişir?", "For nuclei with a larger mass number, how does the average nuclear density (nucleons per unit volume) change?", "Wie ändert sich bei Kernen mit größerer Massenzahl die mittlere Kerndichte (Nukleonen pro Volumen)?"],
+        "A1 / (1.2 * round(A1^(1/3))) ^ 3", "(8 * A1) / (2.4 * round(A1^(1/3))) ^ 3",
+        ["Hacim R³ ∝ A olduğundan nükleon sayısı / hacim oranı A'dan bağımsızdır: yoğunluk değişmez.", "Since the volume R³ ∝ A, nucleons per volume do not depend on A: the density stays the same.", "Da das Volumen R³ ∝ A ist, hängt die Nukleonenzahl pro Volumen nicht von A ab: Die Dichte bleibt gleich."]),
+    ],
+    scenarios: [
+      { figure: (v, f) => ikiCk(f, v, "²⁷Al", "²⁷Al"), text: X((w) => w("Bir ağır iyon deneyinde alüminyum çekirdekleri (A = 27, Z = 13) birbirine çarptırılıyor. ", "In a heavy-ion experiment aluminium nuclei (A = 27, Z = 13) are made to collide. ", "In einem Schwerionenexperiment werden Aluminiumkerne (A = 27, Z = 13) zur Kollision gebracht. ") + knot(w)) },
+      { vars: { A1: { values: [64] }, Z1: { values: [30] }, A2: { values: [64] }, Z2: { values: [30] }, R: "1.2 * round(A1^(1/3))", U: UF }, figure: (v, f) => ikiCk(f, v, "⁶⁴Zn", "⁶⁴Zn"), text: X((w) => w("Süper ağır element araştırmasında iki çinko çekirdeği (A = 64, Z = 30) çarpıştırılıyor. ", "In super-heavy element research two zinc nuclei (A = 64, Z = 30) are collided. ", "In der Forschung zu superschweren Elementen werden zwei Zinkkerne (A = 64, Z = 30) zur Kollision gebracht. ") + knot(w)) },
+      { vars: { A1: { values: [8] }, Z1: { values: [4] }, A2: { values: [27] }, Z2: { values: [13] }, R: "1.2 * round(A1^(1/3))", U: UF }, figure: (v, f) => ikiCk(f, v, "⁸Be", "²⁷Al"), text: X((w) => w("Bir hızlandırıcıda berilyum çekirdekleri (A = 8, Z = 4) alüminyum çekirdeklerine (A = 27, Z = 13) gönderiliyor; soruların a bölümü berilyum çekirdeği içindir. ", "In an accelerator beryllium nuclei (A = 8, Z = 4) are fired at aluminium nuclei (A = 27, Z = 13); part a refers to the beryllium nucleus. ", "In einem Beschleuniger werden Berylliumkerne (A = 8, Z = 4) auf Aluminiumkerne (A = 27, Z = 13) geschossen; Teil a bezieht sich auf den Berylliumkern. ") + knot(w)) },
+      { vars: { A1: { values: [125] }, Z1: { values: [50] }, A2: { values: [125] }, Z2: { values: [50] }, R: "1.2 * round(A1^(1/3))", U: UF }, figure: (v, f) => { const s = ikiCk(f, v, "A = 125", "A = 125"); s.add(f.arrow(40, 170, 10, 170, "ln", 6), f.arrow(300, 170, 330, 170, "ln", 6)); return s; }, text: X((w) => w("Bir fisyon olayında oluşan iki eşit parçanın her birinde A = 125, Z = 50'dir; parçalar bölünmenin hemen ardından birbirine değmektedir. ", "In a fission event, each of the two equal fragments has A = 125 and Z = 50; just after the split the fragments are touching. ", "Bei einer Spaltung hat jedes der beiden gleichen Bruchstücke A = 125 und Z = 50; direkt nach der Spaltung berühren sie sich. ") + knot(w)) },
+      { vars: { A1: { values: [8] }, Z1: { values: [4] }, A2: { values: [8] }, Z2: { values: [4] }, R: "1.2 * round(A1^(1/3))", U: UF }, figure: (v, f) => ikiCk(f, v, "⁸Be", "⁸Be"), text: X((w) => w("Bir yıldızın çekirdeğinde iki berilyum çekirdeği (A = 8, Z = 4) çarpışarak daha ağır bir çekirdek oluşturmaya çalışıyor. ", "In a star's core two beryllium nuclei (A = 8, Z = 4) collide in an attempt to form a heavier nucleus. ", "Im Kern eines Sterns stoßen zwei Berylliumkerne (A = 8, Z = 4) zusammen, um einen schwereren Kern zu bilden. ") + knot(w)) },
+    ],
+  });
 })();

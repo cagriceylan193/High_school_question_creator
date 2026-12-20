@@ -43,4 +43,20 @@ S["fiz12-atom-hidrojenimsi-dalgaboyu-zor"] = (s) => {
 };
 S["fiz12-atom-hidrojenimsi-iyon-acik"] = { parts: { 0: (s) => r1(-dz(s.Z, 1) / e), 1: (s) => r1(h * c / (dz(s.Z, 2) - dz(s.Z, 1)) * 1e9) } };
 
+// Çekirdek: R = 1,2·A^(1/3) fm (küp kök sayısal); A, kök R/1,2'nin küpü olarak tam sayı taranarak; U = k·q1·q2/d SI'de
+const Rfm = (A) => 1.2 * Math.cbrt(A);
+// Coulomb enerjisi: soruda verilen k·e² = 1,44 MeV·fm → J·m'ye çevrilip U = (k·e²)·Z1·Z2 / d (J) hesaplanır, MeV'e döndürülür
+const ke2 = 1.44 * 1e6 * e * 1e-15; // J·m
+const Umev = (Z1, Z2, dfm) => (ke2 * Z1 * Z2 / (dfm * 1e-15)) / (1e6 * e);
+S["fiz12-atom-cekirdek-yaricap-kolay"] = (s) => r1(s.kurgu === 5 ? 2 * Rfm(s.A) : Rfm(s.A));
+S["fiz12-atom-cekirdek-kutle-no-orta"] = (s) => {
+  if (s.kurgu === 5) { for (let A = 1; A < 400; A++) if (Math.abs(Rfm(A) / Rfm(s.A1) - s.m) < 1e-9) return A; return NaN; }
+  const R = s.kurgu === 4 ? s.d / 2 : s.R;
+  for (let A = 1; A < 400; A++) if (Math.abs(Rfm(A) - R) < 1e-9) return A;
+  return NaN;
+};
+const Uc = (s) => r1(Umev(s.Z1, s.Z2, Rfm(s.A1) + Rfm(s.A2)));
+S["fiz12-atom-cekirdek-engel-zor"] = Uc;
+S["fiz12-atom-cekirdek-boyut-acik"] = { parts: { 0: (s) => r1(Rfm(s.A1)), 1: Uc } };
+
 module.exports = S;
