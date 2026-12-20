@@ -1,0 +1,437 @@
+// MATEMATİK · Katı cisimler — TYT (grade 9) (#219).
+// Her kalıp kendi ailesidir; 5 kurgu. Şekil yoktur: bütün ölçüler metinde verilir. π gereken yerde π = 3 alınır.
+// Tüm metinler bu proje için özgün olarak yazılmıştır. Cevaplar kodla hesaplanır;
+// tools/solvers-matematik-kati.js bağımsız olarak (birim küpleri sayarak, yüzleri tek tek toplayarak) yeniden hesaplar.
+(function () {
+  "use strict";
+  const T = (tr, en, de) => ({ tr, en, de });
+  // Şekiller (#221): kalıp başına kurgu sırasıyla; null → o kurguda şekil yok
+  const cm = (f, x, u = " cm") => f.n(x) + u;
+  const tt = (f, tr, en, de) => f.t({ tr, en, de });
+  const oran = (...xs) => { const m = Math.max(...xs); return xs.map((x) => Math.max(x / m, 0.35)); };
+  const pr = (f, a, b, c, o) => { const [a0, b0, c0] = oran(a, b, c); return f.katiSekli(Object.assign({ tur: "prizma", a: a0, b: b0 * 1.4, c: c0 }, o)); };
+  const sil = (f, r, h, o) => f.katiSekli(Object.assign({ tur: "silindir", r: 1, h: Math.min(Math.max(h / r, 0.7), 3.2) }, o));
+  const kon = (f, r, h, o) => f.katiSekli(Object.assign({ tur: "koni", r: 1, h: Math.min(Math.max(h / r, 0.8), 3.2) }, o));
+  const pir = (f, a, b, h, o) => { const m = Math.max(a, b, h), [a0, b0, h0] = [a, b, h].map((x) => Math.max(x / m, 0.6)); return f.katiSekli(Object.assign({ tur: "piramit", a: a0, b: b0 * 1.4, h: h0 }, o)); };
+  const kup = (f, o) => f.katiSekli(Object.assign({ tur: "kup" }, o));
+  const SEKIL = {
+    "mat-tyt-kup": [
+      (v, f) => kup(f, { etA: cm(f, v.a), alt: "V = ?" }),
+      (v, f) => kup(f, { etA: cm(f, v.a), alt: tt(f, "Yüzey alanı = ?", "Surface area = ?", "Oberfläche = ?") }),
+      (v, f) => kup(f, { etA: "?", alt: "V = " + cm(f, v.V, " cm³") }),
+      (v, f) => kup(f, { etA: cm(f, v.a), etB: cm(f, v.a), etC: cm(f, v.a), alt: tt(f, "Ayrıtlar toplamı = ?", "Sum of edges = ?", "Summe der Kanten = ?") }),
+      (v, f) => kup(f, { etA: cm(f, v.a), kosegen: true, etK: "?" }),
+    ],
+    "mat-tyt-prizma": [
+      (v, f) => pr(f, v.a, v.b, v.c, { etA: cm(f, v.a), etB: cm(f, v.b), etC: cm(f, v.c), alt: "V = ?" }),
+      (v, f) => pr(f, v.a, v.b, v.c, { etA: cm(f, v.a), etB: cm(f, v.b), etC: cm(f, v.c), alt: tt(f, "Yüzey alanı = ?", "Surface area = ?", "Oberfläche = ?") }),
+      (v, f) => pr(f, v.a, v.b, v.c, { etA: cm(f, v.a), etB: cm(f, v.b), etC: cm(f, v.c), alt: "? L" }),
+      (v, f) => pr(f, v.a, v.b, v.c, { etA: cm(f, v.a), etB: cm(f, v.b), etC: "?", alt: "V = " + cm(f, v.V, " cm³") }),
+      (v, f) => pr(f, v.a, v.b, v.c, { etA: cm(f, v.a), etB: cm(f, v.b), etC: cm(f, v.c), kosegen: true, etK: "?" }),
+    ],
+    "mat-tyt-silindir": [
+      (v, f) => sil(f, v.r, v.h, { etR: cm(f, v.r), etH: cm(f, v.h), alt: "V = ?" }),
+      (v, f) => sil(f, v.r, v.h, { etR: cm(f, v.r), etH: cm(f, v.h), alt: tt(f, "Yan yüzey alanı = ?", "Lateral area = ?", "Mantelfläche = ?") }),
+      (v, f) => sil(f, v.r, v.h, { etR: cm(f, v.r), etH: cm(f, v.h), alt: tt(f, "Bütün yüzey alanı = ?", "Total surface area = ?", "Oberfläche = ?") }),
+      (v, f) => sil(f, v.r, v.h, { etR: cm(f, v.r), etH: "?", alt: "V = " + cm(f, v.V, " cm³") }),
+      (v, f) => sil(f, v.r, v.h, { etR: cm(f, v.r, " m"), etH: cm(f, v.h, " m"), alt: "? L" }),
+    ],
+    "mat-tyt-koni-kure": [
+      (v, f) => kon(f, v.r, v.h, { etR: cm(f, v.r), etH: cm(f, v.h), alt: "V = ?" }),
+      (v, f) => f.katiSekli({ tur: "kure", etR: cm(f, v.r), alt: "V = ?" }),
+      (v, f) => f.katiSekli({ tur: "kure", etR: cm(f, v.r), alt: tt(f, "Yüzey alanı = ?", "Surface area = ?", "Oberfläche = ?") }),
+      (v, f) => kon(f, v.r, v.h, { etR: cm(f, v.r), etH: cm(f, v.h), etL: "?" }),
+      (v, f) => sil(f, v.r, v.h, { etR: cm(f, v.r), etH: cm(f, v.h), icKoni: true, alt: tt(f, "Kalan hacim = ?", "Remaining volume = ?", "Restvolumen = ?") }),
+    ],
+    "mat-tyt-piramit": [
+      (v, f) => pir(f, v.a, v.a, v.h, { etA: cm(f, v.a), etH: cm(f, v.h), alt: "V = ?" }),
+      (v, f) => pir(f, v.a, v.a, v.s, { etA: cm(f, v.a), etS: cm(f, v.s), alt: tt(f, "Yan yüzeyler = ?", "Lateral faces = ?", "Seitenflächen = ?") }),
+      (v, f) => pir(f, v.a, v.a, v.h, { etA: cm(f, v.a), etH: "?", alt: "V = " + cm(f, v.V, " cm³") }),
+      (v, f) => pir(f, v.a, v.b, v.h, { etA: cm(f, v.a), etB: cm(f, v.b), etH: cm(f, v.h), alt: "V = ?" }),
+      null,
+    ],
+    "mat-tyt-hacim-problem": [
+      (v, f) => kup(f, { etA: cm(f, v.a), alt: tt(f, "Küçük küp: ", "Small cube: ", "Kleiner Würfel: ") + cm(f, v.b) }),
+      (v, f) => pr(f, v.a, v.b, Math.max(v.a, v.b) * 0.6, { etA: cm(f, v.a), etB: cm(f, v.b), etC: "?", alt: tt(f, "Taş: ", "Stone: ", "Stein: ") + cm(f, v.Vt, " cm³") }),
+      null,
+      (v, f) => pr(f, v.a, v.b, v.c, { etA: cm(f, v.a), etB: cm(f, v.b), etC: cm(f, v.c), alt: tt(f, "Şeker: küp, ayrıt ", "Sugar cube, edge ", "Zuckerwürfel, Kante ") + cm(f, v.k) }),
+      (v, f) => sil(f, v.r, Math.max(v.r * 2, 1), { etR: cm(f, v.r), etH: "?", alt: tt(f, "Küp mum: ayrıt ", "Cube candle: edge ", "Würfelkerze: Kante ") + cm(f, v.a) }),
+    ],
+  };
+  const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };
+  const add = (t) => QB.add(sekilli({ subject: "matematik", topic: "mat-kati", grade: 9, celdiriciIsaret: true, ...t }));
+  const distinct = (exprs) => {
+    const out = [];
+    for (let i = 0; i < exprs.length; i++)
+      for (let j = i + 1; j < exprs.length; j++) out.push(`round(1000000 * (${exprs[i]})) != round(1000000 * (${exprs[j]}))`);
+    return out;
+  };
+  const ANS = ["x", "d1", "d2", "d3", "d4"];
+  const POS = ANS.map((v) => `${v} > 0`);
+  const K = (vars, where, text, steps, extra) => ({ vars, where: [...POS, ...distinct(ANS), ...where], answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"], text, steps, ...(extra || {}) });
+  const S = (tr, en, de) => ({ tr, en, de });
+  const CM3 = { unit: "cm³" }, CM2 = { unit: "cm²" }, CM = { unit: "cm" }, L = { unit: "L" };
+
+  // ---------- 1) Kolay: küp ----------
+  add({
+    id: "mat-tyt-kup", level: 1,
+    ...K({ a: { min: 2, max: 12 }, x: "a * a * a", d1: "6 * a * a", d2: "a * a", d3: "3 * a", d4: "12 * a" },
+      [],
+      T("Bir ayrıtı {a} cm olan küpün hacmi kaç cm³ olur?", "A cube has edge {a} cm. What is its volume in cm³?", "Ein Würfel hat die Kantenlänge {a} cm. Wie groß ist sein Volumen in cm³?"),
+      S(["Küpün hacmi ayrıtın küpüdür.", "{a}³ = {x} cm³."], ["The volume of a cube is the edge cubed.", "{a}³ = {x} cm³."], ["Das Volumen eines Würfels ist die Kantenlänge hoch 3.", "{a}³ = {x} cm³."]),
+      CM3),
+    // Kurgular: hacim, yüzey alanı, hacimden ayrıt, ayrıtlar toplamı, cisim köşegeninin karesi
+    scenarios: [
+      {},
+      K({ a: { min: 2, max: 15 }, x: "6 * a * a", d1: "a * a * a", d2: "4 * a * a", d3: "a * a", d4: "12 * a" },
+        [],
+        T("Bir ayrıtı {a} cm olan küp şeklindeki bir kutunun bütün dış yüzeyi kâğıtla kaplanacak. Kaç cm² kâğıt gerekir?",
+          "The whole outside of a cube-shaped box with edge {a} cm will be covered with paper. How many cm² of paper are needed?",
+          "Die ganze Außenfläche einer würfelförmigen Schachtel mit Kante {a} cm wird mit Papier beklebt. Wie viele cm² Papier braucht man?"),
+        S(["Küpün 6 eş kare yüzü vardır; biri {=a*a} cm².", "6 · {=a*a} = {x} cm²."],
+          ["A cube has 6 equal square faces of {=a*a} cm² each.", "6 · {=a*a} = {x} cm²."],
+          ["Ein Würfel hat 6 gleiche quadratische Flächen zu je {=a*a} cm².", "6 · {=a*a} = {x} cm²."]),
+        CM2),
+      K({ a: { min: 2, max: 12 }, V: "a * a * a", x: "a", d1: "V / 3", d2: "a * a", d3: "a + 1", d4: "V / 6" },
+        ["d1 == round(d1)", "d4 == round(d4)"],
+        T("Hacmi {V} cm³ olan bir küpün bir ayrıtı kaç cm olur?", "A cube has volume {V} cm³. How long is one edge in cm?", "Ein Würfel hat das Volumen {V} cm³. Wie lang ist eine Kante in cm?"),
+        S(["Ayrıt a ise a³ = {V}.", "a = ∛{V} = {x} cm. (Sık hata: 3 ile bölmek.)"],
+          ["If the edge is a, then a³ = {V}.", "a = ∛{V} = {x} cm. (Common mistake: dividing by 3.)"],
+          ["Ist die Kante a, so gilt a³ = {V}.", "a = ∛{V} = {x} cm. (Häufiger Fehler: durch 3 teilen.)"]),
+        CM),
+      K({ a: { min: 2, max: 20 }, x: "12 * a", d1: "8 * a", d2: "6 * a", d3: "4 * a", d4: "a * a * a" },
+        [],
+        T("Bir ayrıtı {a} cm olan küp biçiminde bir iskelet tel ile yapılacak. Her ayrıt için ayrı tel kullanılırsa toplam kaç cm tel gerekir?",
+          "A cube-shaped frame with edge {a} cm is made of wire, with a separate piece for every edge. How many cm of wire are needed?",
+          "Ein würfelförmiges Gestell mit Kante {a} cm wird aus Draht gebaut, für jede Kante ein eigenes Stück. Wie viele cm Draht braucht man?"),
+        S(["Küpün 12 ayrıtı vardır.", "12 · {a} = {x} cm. (Sık hata: 8 köşe ile çarpmak.)"],
+          ["A cube has 12 edges.", "12 · {a} = {x} cm. (Common mistake: using the 8 corners.)"],
+          ["Ein Würfel hat 12 Kanten.", "12 · {a} = {x} cm. (Häufiger Fehler: mit den 8 Ecken rechnen.)"]),
+        CM),
+      K({ a: { min: 2, max: 12 }, x: "3 * a * a", d1: "2 * a * a", d2: "a * a", d3: "9 * a * a", d4: "3 * a" },
+        [],
+        T("Bir ayrıtı {a} cm olan küpte bir köşeden en uzak köşeye çizilen cisim köşegeninin uzunluğunun karesi kaçtır?",
+          "In a cube with edge {a} cm, a space diagonal joins a corner to the farthest corner. What is the square of its length?",
+          "In einem Würfel mit Kante {a} cm verbindet eine Raumdiagonale eine Ecke mit der entferntesten Ecke. Wie groß ist das Quadrat ihrer Länge?"),
+        S(["Yüz köşegeninin karesi 2a², cisim köşegeninin karesi bunun üstüne a² eklenerek bulunur.", "3 · {=a*a} = {x}."],
+          ["The face diagonal squared is 2a²; the space diagonal squared adds another a².", "3 · {=a*a} = {x}."],
+          ["Das Quadrat der Flächendiagonale ist 2a²; für die Raumdiagonale kommt a² dazu.", "3 · {=a*a} = {x}."])),
+    ],
+  });
+
+  // ---------- 2) Kolay: dikdörtgenler prizması ----------
+  add({
+    id: "mat-tyt-prizma", level: 1,
+    ...K({ a: { min: 2, max: 12 }, b: { min: 2, max: 10 }, c: { min: 2, max: 9 }, x: "a * b * c", d1: "2 * (a * b + b * c + a * c)", d2: "a * b + c", d3: "a + b + c", d4: "a * b" },
+      ["a != b", "b != c"],
+      T("Boyutları {a} cm, {b} cm ve {c} cm olan dikdörtgenler prizmasının hacmi kaç cm³ olur?",
+        "A cuboid measures {a} cm, {b} cm and {c} cm. What is its volume in cm³?",
+        "Ein Quader misst {a} cm, {b} cm und {c} cm. Wie groß ist sein Volumen in cm³?"),
+      S(["Hacim = en · boy · yükseklik.", "{a} · {b} · {c} = {x} cm³."], ["Volume = length · width · height.", "{a} · {b} · {c} = {x} cm³."], ["Volumen = Länge · Breite · Höhe.", "{a} · {b} · {c} = {x} cm³."]),
+      CM3),
+    // Kurgular: hacim, yüzey alanı, akvaryum, hacimden yükseklik, cisim köşegeni
+    scenarios: [
+      {},
+      K({ a: { min: 2, max: 12 }, b: { min: 2, max: 10 }, c: { min: 2, max: 9 }, x: "2 * (a * b + b * c + a * c)", d1: "a * b * c", d2: "a * b + b * c + a * c", d3: "6 * a * b", d4: "4 * (a + b + c)" },
+        ["a != b", "b != c"],
+        T("Boyutları {a} cm, {b} cm ve {c} cm olan bir dikdörtgenler prizmasının bütün yüzeylerinin alanları toplamı kaç cm² olur?",
+          "A cuboid measures {a} cm, {b} cm and {c} cm. What is the total area of all its faces in cm²?",
+          "Ein Quader misst {a} cm, {b} cm und {c} cm. Wie groß ist die Summe aller Flächen in cm²?"),
+        S(["Karşılıklı yüzler eştir: {=a*b}, {=b*c} ve {=a*c} cm² ikişer kez.", "2 · ({=a*b} + {=b*c} + {=a*c}) = {x} cm²."],
+          ["Opposite faces are equal: {=a*b}, {=b*c} and {=a*c} cm², twice each.", "2 · ({=a*b} + {=b*c} + {=a*c}) = {x} cm²."],
+          ["Gegenüberliegende Flächen sind gleich: {=a*b}, {=b*c} und {=a*c} cm², je zweimal.", "2 · ({=a*b} + {=b*c} + {=a*c}) = {x} cm²."]),
+        CM2),
+      K({ a: { values: [40, 50, 60, 80, 100] }, b: { values: [20, 25, 30, 40] }, c: { values: [20, 30, 40, 50] }, x: "a * b * c / 1000", d1: "a * b * c / 100", d2: "a * b * c", d3: "a * b * c / 10000", d4: "(a + b + c) / 10" },
+        ["d3 == round(d3 * 10) / 10"],
+        T("İç ölçüleri {a} cm, {b} cm ve {c} cm olan dikdörtgenler prizması biçimindeki bir akvaryum ağzına kadar doldurulursa kaç litre su alır?",
+          "An aquarium shaped like a cuboid has inner sizes {a} cm, {b} cm and {c} cm. How many litres does it hold when full?",
+          "Ein quaderförmiges Aquarium hat die Innenmaße {a} cm, {b} cm und {c} cm. Wie viele Liter fasst es, wenn es voll ist?"),
+        S(["Hacim: {a} · {b} · {c} = {=a*b*c} cm³.", "1 L = 1000 cm³ ⇒ {=a*b*c} / 1000 = {x} L."],
+          ["Volume: {a} · {b} · {c} = {=a*b*c} cm³.", "1 L = 1000 cm³ ⇒ {=a*b*c} / 1000 = {x} L."],
+          ["Volumen: {a} · {b} · {c} = {=a*b*c} cm³.", "1 L = 1000 cm³ ⇒ {=a*b*c} / 1000 = {x} L."]),
+        L),
+      K({ a: { min: 3, max: 12 }, b: { min: 2, max: 10 }, c: { min: 2, max: 15 }, V: "a * b * c", x: "c", d1: "V / a", d2: "V - a * b", d3: "c + 2", d4: "V / (a + b)" },
+        ["a != b", "d4 == round(d4)"],
+        T("Hacmi {V} cm³ olan bir dikdörtgenler prizmasının tabanı {a} cm'ye {b} cm boyutlarındadır. Prizmanın yüksekliği kaç cm olur?",
+          "A cuboid has volume {V} cm³ and a base of {a} cm by {b} cm. What is its height in cm?",
+          "Ein Quader hat das Volumen {V} cm³ und eine Grundfläche von {a} cm mal {b} cm. Wie hoch ist er in cm?"),
+        S(["Taban alanı: {a} · {b} = {=a*b} cm².", "Yükseklik: {V} / {=a*b} = {x} cm."],
+          ["Base area: {a} · {b} = {=a*b} cm².", "Height: {V} / {=a*b} = {x} cm."],
+          ["Grundfläche: {a} · {b} = {=a*b} cm².", "Höhe: {V} / {=a*b} = {x} cm."]),
+        CM),
+      K({ t: { values: [1, 2, 3, 4] }, k: { min: 1, max: 3 }, a: "k * pick(t, 2, 1, 2, 4)", b: "k * pick(t, 3, 4, 6, 4)", c: "k * pick(t, 6, 8, 9, 7)", x: "k * pick(t, 7, 9, 11, 9)", d1: "a + b + c", d2: "x + k", d3: "a + b", d4: "x + 2 * k" },
+        [],
+        T("Boyutları {a} cm, {b} cm ve {c} cm olan bir kutuya eğik olarak konabilecek en uzun çubuk, kutunun cisim köşegeni kadardır. Bu çubuk kaç cm uzunluğundadır?",
+          "The longest rod that fits slanted into a box of {a} cm, {b} cm and {c} cm is as long as the box's space diagonal. How long is it in cm?",
+          "Der längste Stab, der schräg in eine Kiste von {a} cm, {b} cm und {c} cm passt, ist so lang wie die Raumdiagonale. Wie lang ist er in cm?"),
+        S(["Cisim köşegeni² = {a}² + {b}² + {c}² = {=a*a+b*b+c*c}.", "Köşegen = √{=a*a+b*b+c*c} = {x} cm."],
+          ["Space diagonal² = {a}² + {b}² + {c}² = {=a*a+b*b+c*c}.", "Diagonal = √{=a*a+b*b+c*c} = {x} cm."],
+          ["Raumdiagonale² = {a}² + {b}² + {c}² = {=a*a+b*b+c*c}.", "Diagonale = √{=a*a+b*b+c*c} = {x} cm."]),
+        CM),
+    ],
+  });
+
+  // ---------- 3) Orta: silindir ----------
+  add({
+    id: "mat-tyt-silindir", level: 2,
+    ...K({ r: { min: 2, max: 10 }, h: { min: 2, max: 20 }, x: "3 * r * r * h", d1: "6 * r * h", d2: "3 * r * h", d3: "3 * r * r * h / 3", d4: "6 * r * r * h" },
+      ["r != h"],
+      T("Taban yarıçapı {r} cm ve yüksekliği {h} cm olan dik silindirin hacmi kaç cm³ olur? (π = 3 alınız.)",
+        "A right cylinder has base radius {r} cm and height {h} cm. What is its volume in cm³? (Take π = 3.)",
+        "Ein gerader Zylinder hat den Grundkreisradius {r} cm und die Höhe {h} cm. Wie groß ist sein Volumen in cm³? (Nimm π = 3.)"),
+      S(["Hacim = taban alanı · yükseklik = πr² · h.", "3 · {=r*r} · {h} = {x} cm³."], ["Volume = base area · height = πr² · h.", "3 · {=r*r} · {h} = {x} cm³."], ["Volumen = Grundfläche · Höhe = πr² · h.", "3 · {=r*r} · {h} = {x} cm³."]),
+      CM3),
+    // Kurgular: hacim, yanal alan, toplam alan, hacimden yükseklik, su deposu
+    scenarios: [
+      {},
+      K({ r: { min: 2, max: 12 }, h: { min: 2, max: 20 }, x: "6 * r * h", d1: "3 * r * r * h", d2: "3 * r * h", d3: "6 * r * r", d4: "6 * r * h + 6 * r * r" },
+        ["r != h"],
+        T("Taban yarıçapı {r} cm, yüksekliği {h} cm olan silindir biçimindeki bir konserve kutusunun yan yüzeyine etiket sarılacak. Etiketin alanı kaç cm² olur? (π = 3 alınız.)",
+          "A label is wrapped around the side of a cylindrical can with radius {r} cm and height {h} cm. What is the label's area in cm²? (Take π = 3.)",
+          "Um die Mantelfläche einer zylindrischen Dose mit Radius {r} cm und Höhe {h} cm wird ein Etikett gewickelt. Wie groß ist es in cm²? (Nimm π = 3.)"),
+        S(["Yan yüzey açılınca bir dikdörtgen olur: eni çevre 2πr, boyu h.", "2 · 3 · {r} · {h} = {x} cm²."],
+          ["Unrolled, the side is a rectangle: width 2πr, height h.", "2 · 3 · {r} · {h} = {x} cm²."],
+          ["Abgerollt ist der Mantel ein Rechteck: Breite 2πr, Höhe h.", "2 · 3 · {r} · {h} = {x} cm²."]),
+        CM2),
+      K({ r: { min: 2, max: 10 }, h: { min: 2, max: 15 }, x: "6 * r * r + 6 * r * h", d1: "6 * r * h", d2: "3 * r * r + 6 * r * h", d3: "3 * r * r * h", d4: "6 * r * r" },
+        ["r != h"],
+        T("Taban yarıçapı {r} cm ve yüksekliği {h} cm olan kapalı bir silindirin bütün yüzey alanı kaç cm² olur? (π = 3 alınız.)",
+          "A closed cylinder has radius {r} cm and height {h} cm. What is its total surface area in cm²? (Take π = 3.)",
+          "Ein geschlossener Zylinder hat den Radius {r} cm und die Höhe {h} cm. Wie groß ist seine gesamte Oberfläche in cm²? (Nimm π = 3.)"),
+        S(["İki taban: 2 · 3 · {=r*r} = {=6*r*r} cm²; yan yüzey: 2 · 3 · {r} · {h} = {=6*r*h} cm².", "Toplam: {x} cm². (Sık hata: tabanlardan birini unutmak.)"],
+          ["Two bases: 2 · 3 · {=r*r} = {=6*r*r} cm²; side: 2 · 3 · {r} · {h} = {=6*r*h} cm².", "Total: {x} cm². (Common mistake: forgetting one base.)"],
+          ["Zwei Grundflächen: 2 · 3 · {=r*r} = {=6*r*r} cm²; Mantel: 2 · 3 · {r} · {h} = {=6*r*h} cm².", "Gesamt: {x} cm². (Häufiger Fehler: eine Grundfläche vergessen.)"]),
+        CM2),
+      K({ r: { min: 2, max: 8 }, h: { min: 2, max: 20 }, V: "3 * r * r * h", x: "h", d1: "V / (3 * r)", d2: "V / (r * r)", d3: "h + r", d4: "2 * h" },
+        ["r != h", "d1 == round(d1)"],
+        T("Hacmi {V} cm³ ve taban yarıçapı {r} cm olan bir silindirin yüksekliği kaç cm olur? (π = 3 alınız.)",
+          "A cylinder has volume {V} cm³ and base radius {r} cm. What is its height in cm? (Take π = 3.)",
+          "Ein Zylinder hat das Volumen {V} cm³ und den Radius {r} cm. Wie hoch ist er in cm? (Nimm π = 3.)"),
+        S(["Taban alanı: 3 · {=r*r} = {=3*r*r} cm².", "h = {V} / {=3*r*r} = {x} cm."], ["Base area: 3 · {=r*r} = {=3*r*r} cm².", "h = {V} / {=3*r*r} = {x} cm."], ["Grundfläche: 3 · {=r*r} = {=3*r*r} cm².", "h = {V} / {=3*r*r} = {x} cm."]),
+        CM),
+      K({ r: { values: [1, 2] }, h: { min: 2, max: 5 }, x: "3 * r * r * h * 1000", d1: "3 * r * r * h * 100", d2: "3 * r * r * h", d3: "3 * r * r * h * 10000", d4: "6 * r * r * h * 1000" },
+        [],
+        T("Taban yarıçapı {r} m ve yüksekliği {h} m olan silindir biçimindeki bir su deposu kaç litre su alır? (π = 3 alınız; 1 m³ = 1000 L.)",
+          "A cylindrical water tank has radius {r} m and height {h} m. How many litres does it hold? (Take π = 3; 1 m³ = 1000 L.)",
+          "Ein zylindrischer Wassertank hat den Radius {r} m und die Höhe {h} m. Wie viele Liter fasst er? (Nimm π = 3; 1 m³ = 1000 L.)"),
+        S(["Hacim: 3 · {=r*r} · {h} = {=3*r*r*h} m³.", "{=3*r*r*h} · 1000 = {x} L."], ["Volume: 3 · {=r*r} · {h} = {=3*r*r*h} m³.", "{=3*r*r*h} · 1000 = {x} L."], ["Volumen: 3 · {=r*r} · {h} = {=3*r*r*h} m³.", "{=3*r*r*h} · 1000 = {x} L."]),
+        L),
+    ],
+  });
+
+  // ---------- 4) Orta: koni ve küre ----------
+  add({
+    id: "mat-tyt-koni-kure", level: 2,
+    ...K({ r: { min: 2, max: 10 }, h: { min: 3, max: 18 }, x: "r * r * h", d1: "3 * r * r * h", d2: "r * h", d3: "3 * r * h", d4: "r * r * h / 2" },
+      ["r != h", "d4 == round(d4)"],
+      T("Taban yarıçapı {r} cm ve yüksekliği {h} cm olan dik koninin hacmi kaç cm³ olur? (π = 3 alınız.)",
+        "A right cone has base radius {r} cm and height {h} cm. What is its volume in cm³? (Take π = 3.)",
+        "Ein gerader Kegel hat den Radius {r} cm und die Höhe {h} cm. Wie groß ist sein Volumen in cm³? (Nimm π = 3.)"),
+      S(["Koninin hacmi aynı tabanlı silindirin üçte biridir: πr²h / 3.", "3 · {=r*r} · {h} / 3 = {x} cm³. (Sık hata: 3 ile bölmeyi unutmak.)"],
+        ["A cone holds one third of the matching cylinder: πr²h / 3.", "3 · {=r*r} · {h} / 3 = {x} cm³. (Common mistake: forgetting to divide by 3.)"],
+        ["Ein Kegel fasst ein Drittel des passenden Zylinders: πr²h / 3.", "3 · {=r*r} · {h} / 3 = {x} cm³. (Häufiger Fehler: nicht durch 3 teilen.)"]),
+      CM3),
+    // Kurgular: koni hacmi, küre hacmi, küre yüzeyi, koninin ana doğrusu, silindirden oyulan koni
+    scenarios: [
+      {},
+      K({ r: { min: 1, max: 9 }, x: "4 * r * r * r", d1: "3 * r * r * r", d2: "12 * r * r", d3: "4 * r * r", d4: "12 * r * r * r" },
+        [],
+        T("Yarıçapı {r} cm olan bir kürenin hacmi kaç cm³ olur? (π = 3 alınız.)", "What is the volume of a sphere of radius {r} cm, in cm³? (Take π = 3.)", "Wie groß ist das Volumen einer Kugel mit Radius {r} cm in cm³? (Nimm π = 3.)"),
+        S(["Küre hacmi 4πr³ / 3.", "4 · 3 · {=r*r*r} / 3 = {x} cm³."], ["Sphere volume 4πr³ / 3.", "4 · 3 · {=r*r*r} / 3 = {x} cm³."], ["Kugelvolumen 4πr³ / 3.", "4 · 3 · {=r*r*r} / 3 = {x} cm³."]),
+        CM3),
+      K({ r: { min: 2, max: 12 }, x: "12 * r * r", d1: "4 * r * r * r", d2: "3 * r * r", d3: "6 * r * r", d4: "12 * r" },
+        [],
+        T("Yarıçapı {r} cm olan küre biçimindeki bir topun yüzeyi deriyle kaplanacak. Kaç cm² deri gerekir? (π = 3 alınız.)",
+          "A ball-shaped sphere of radius {r} cm will be covered with leather. How many cm² of leather are needed? (Take π = 3.)",
+          "Ein kugelförmiger Ball mit Radius {r} cm wird mit Leder bezogen. Wie viele cm² Leder braucht man? (Nimm π = 3.)"),
+        S(["Küre yüzeyi 4πr².", "4 · 3 · {=r*r} = {x} cm²."], ["Sphere surface 4πr².", "4 · 3 · {=r*r} = {x} cm²."], ["Kugeloberfläche 4πr².", "4 · 3 · {=r*r} = {x} cm²."]),
+        CM2),
+      K({ t: { values: [1, 2, 3] }, k: { min: 1, max: 4 }, r: "k * pick(t, 3, 5, 8)", h: "k * pick(t, 4, 12, 15)", x: "k * pick(t, 5, 13, 17)", d1: "r + h", d2: "h - r", d3: "x + k", d4: "x - k" },
+        [],
+        T("Taban yarıçapı {r} cm ve yüksekliği {h} cm olan dik koninin ana doğrusu (tepeden taban çemberine olan uzaklık) kaç cm olur?",
+          "A right cone has radius {r} cm and height {h} cm. How long is its slant height (from the tip to the base circle) in cm?",
+          "Ein gerader Kegel hat den Radius {r} cm und die Höhe {h} cm. Wie lang ist seine Mantellinie (Spitze bis Grundkreis) in cm?"),
+        S(["Yükseklik, yarıçap ve ana doğru bir dik üçgen oluşturur.", "√({=r*r} + {=h*h}) = {x} cm."], ["Height, radius and slant height form a right triangle.", "√({=r*r} + {=h*h}) = {x} cm."], ["Höhe, Radius und Mantellinie bilden ein rechtwinkliges Dreieck.", "√({=r*r} + {=h*h}) = {x} cm."]),
+        CM),
+      K({ r: { min: 2, max: 8 }, h: { min: 3, max: 15 }, x: "2 * r * r * h", d1: "r * r * h", d2: "3 * r * r * h", d3: "r * r * h / 2", d4: "4 * r * r * h" },
+        ["r != h", "d3 == round(d3)"],
+        T("Taban yarıçapı {r} cm, yüksekliği {h} cm olan dolu bir silindirden aynı taban ve yükseklikte bir koni oyularak çıkarılıyor. Geriye kalan cismin hacmi kaç cm³ olur? (π = 3 alınız.)",
+          "From a solid cylinder of radius {r} cm and height {h} cm, a cone with the same base and height is carved out. What is the volume of what is left, in cm³? (Take π = 3.)",
+          "Aus einem vollen Zylinder mit Radius {r} cm und Höhe {h} cm wird ein Kegel mit gleicher Grundfläche und Höhe herausgearbeitet. Wie groß ist das Restvolumen in cm³? (Nimm π = 3.)"),
+        S(["Silindir: 3 · {=r*r} · {h} = {=3*r*r*h} cm³; koni bunun üçte biri: {=r*r*h} cm³.", "Kalan: {=3*r*r*h} − {=r*r*h} = {x} cm³."],
+          ["Cylinder: 3 · {=r*r} · {h} = {=3*r*r*h} cm³; the cone is a third of it: {=r*r*h} cm³.", "Left: {=3*r*r*h} − {=r*r*h} = {x} cm³."],
+          ["Zylinder: 3 · {=r*r} · {h} = {=3*r*r*h} cm³; der Kegel ist ein Drittel davon: {=r*r*h} cm³.", "Rest: {=3*r*r*h} − {=r*r*h} = {x} cm³."]),
+        CM3),
+    ],
+  });
+
+  // ---------- 5) Orta: piramit ----------
+  add({
+    id: "mat-tyt-piramit", level: 2,
+    ...K({ a: { min: 2, max: 12 }, h: { min: 3, max: 15 }, x: "a * a * h / 3", d1: "a * a * h", d2: "a * h / 3", d3: "a * a * h / 2", d4: "4 * a * h" },
+      ["x == round(x)", "d2 == round(d2)", "d3 == round(d3)", "a != h"],
+      T("Tabanı bir kenarı {a} cm olan kare ve yüksekliği {h} cm olan bir piramidin hacmi kaç cm³ olur?",
+        "A pyramid has a square base of side {a} cm and height {h} cm. What is its volume in cm³?",
+        "Eine Pyramide hat eine quadratische Grundfläche mit Seite {a} cm und die Höhe {h} cm. Wie groß ist ihr Volumen in cm³?"),
+      S(["Piramidin hacmi: taban alanı · yükseklik / 3.", "{=a*a} · {h} / 3 = {x} cm³."], ["Pyramid volume: base area · height / 3.", "{=a*a} · {h} / 3 = {x} cm³."], ["Pyramidenvolumen: Grundfläche · Höhe / 3.", "{=a*a} · {h} / 3 = {x} cm³."]),
+      CM3),
+    // Kurgular: kare piramit hacmi, yanal yüzler, hacimden yükseklik, dikdörtgen tabanlı, prizmayla oran
+    scenarios: [
+      {},
+      K({ a: { min: 2, max: 14 }, s: { min: 3, max: 15 }, x: "2 * a * s", d1: "4 * a * s", d2: "a * s", d3: "2 * a * s + a * a", d4: "a * a * s / 3" },
+        ["a != s", "d4 == round(d4)"],
+        T("Tabanı bir kenarı {a} cm olan kare piramidin her yan yüzü, tabana ait yüksekliği {s} cm olan eş birer ikizkenar üçgendir. Yan yüzlerin alanları toplamı kaç cm² olur?",
+          "A square pyramid has base side {a} cm. Each side face is an isosceles triangle whose height onto the base edge is {s} cm. What is the total area of the side faces in cm²?",
+          "Eine quadratische Pyramide hat die Grundseite {a} cm. Jede Seitenfläche ist ein gleichschenkliges Dreieck mit der Höhe {s} cm auf die Grundkante. Wie groß ist die Summe der Seitenflächen in cm²?"),
+        S(["Bir yan yüz: {a} · {s} / 2 = {=a*s/2} cm²; 4 yan yüz vardır.", "4 · {=a*s/2} = {x} cm². (Taban dahil değildir.)"],
+          ["One side face: {a} · {s} / 2 = {=a*s/2} cm²; there are 4.", "4 · {=a*s/2} = {x} cm². (The base is not included.)"],
+          ["Eine Seitenfläche: {a} · {s} / 2 = {=a*s/2} cm²; es gibt 4.", "4 · {=a*s/2} = {x} cm². (Ohne Grundfläche.)"]),
+        CM2),
+      K({ a: { min: 2, max: 10 }, h: { min: 3, max: 18 }, V: "a * a * h / 3", x: "h", d1: "3 * h", d2: "3 * V / a", d3: "h + 3", d4: "h / 3" },
+        ["V == round(V)", "a != h", "d4 == round(d4)", "d2 == round(d2)"],
+        T("Hacmi {V} cm³ olan kare tabanlı bir piramidin taban kenarı {a} cm ise yüksekliği kaç cm olur?",
+          "A square-based pyramid has volume {V} cm³ and base side {a} cm. What is its height in cm?",
+          "Eine Pyramide mit quadratischer Grundfläche hat das Volumen {V} cm³ und die Grundseite {a} cm. Wie hoch ist sie in cm?"),
+        S(["{V} = {=a*a} · h / 3.", "h = 3 · {V} / {=a*a} = {x} cm. (Sık hata: 3 ile çarpmayı unutmak.)"],
+          ["{V} = {=a*a} · h / 3.", "h = 3 · {V} / {=a*a} = {x} cm. (Common mistake: forgetting the 3.)"],
+          ["{V} = {=a*a} · h / 3.", "h = 3 · {V} / {=a*a} = {x} cm. (Häufiger Fehler: die 3 vergessen.)"]),
+        CM),
+      K({ a: { min: 2, max: 12 }, b: { min: 2, max: 10 }, h: { min: 3, max: 15 }, x: "a * b * h / 3", d1: "a * b * h", d2: "(a + b) * h / 3", d3: "a * b * h / 2", d4: "a * b / 3 + h" },
+        ["a != b", "x == round(x)", "d2 == round(d2)", "d3 == round(d3)", "d4 == round(d4)"],
+        T("Tabanı {a} cm'ye {b} cm boyutlarında dikdörtgen olan bir piramidin yüksekliği {h} cm ise hacmi kaç cm³ olur?",
+          "A pyramid with a rectangular base of {a} cm by {b} cm has height {h} cm. What is its volume in cm³?",
+          "Eine Pyramide mit rechteckiger Grundfläche von {a} cm mal {b} cm hat die Höhe {h} cm. Wie groß ist ihr Volumen in cm³?"),
+        S(["Taban alanı: {a} · {b} = {=a*b} cm².", "Hacim: {=a*b} · {h} / 3 = {x} cm³."], ["Base area: {a} · {b} = {=a*b} cm².", "Volume: {=a*b} · {h} / 3 = {x} cm³."], ["Grundfläche: {a} · {b} = {=a*b} cm².", "Volumen: {=a*b} · {h} / 3 = {x} cm³."]),
+        CM3),
+      K({ V: { values: [12, 18, 24, 30, 36, 45, 60, 72, 90] }, x: "3 * V", d1: "V / 3", d2: "2 * V", d3: "V + 3", d4: "9 * V" },
+        ["d1 == round(d1)"],
+        T("Bir piramit ile bir prizmanın tabanları eş, yükseklikleri eşittir. Piramidin hacmi {V} cm³ ise prizmanın hacmi kaç cm³ olur?",
+          "A pyramid and a prism have equal bases and equal heights. The pyramid's volume is {V} cm³. What is the prism's volume in cm³?",
+          "Eine Pyramide und ein Prisma haben gleiche Grundflächen und gleiche Höhen. Die Pyramide hat das Volumen {V} cm³. Wie groß ist das Volumen des Prismas in cm³?"),
+        S(["Aynı taban ve yükseklikte piramidin hacmi prizmanın üçte biridir.", "Prizma: 3 · {V} = {x} cm³."], ["With the same base and height the pyramid holds a third of the prism.", "Prism: 3 · {V} = {x} cm³."], ["Bei gleicher Grundfläche und Höhe fasst die Pyramide ein Drittel des Prismas.", "Prisma: 3 · {V} = {x} cm³."]),
+        CM3),
+    ],
+  });
+
+  // ---------- 6) Orta: küplerle hacim problemleri ----------
+  add({
+    id: "mat-tyt-hacim-problem", level: 2,
+    ...K({ b: { min: 2, max: 5 }, m: { min: 2, max: 5 }, a: "b * m", x: "m * m * m", d1: "m * m", d2: "3 * m", d3: "a * a * a / b", d4: "m * m * m * 2" },
+      [],
+      T("Bir ayrıtı {a} cm olan büyük bir küp, bir ayrıtı {b} cm olan eş küçük küplere bölünüyor. Kaç küçük küp elde edilir?",
+        "A big cube with edge {a} cm is cut into equal small cubes with edge {b} cm. How many small cubes are there?",
+        "Ein großer Würfel mit Kante {a} cm wird in gleiche kleine Würfel mit Kante {b} cm zerlegt. Wie viele kleine Würfel entstehen?"),
+      S(["Her ayrıt boyunca {a} / {b} = {m} küçük küp sığar.", "{m} · {m} · {m} = {x}."], ["Along each edge {a} / {b} = {m} small cubes fit.", "{m} · {m} · {m} = {x}."], ["Entlang jeder Kante passen {a} / {b} = {m} kleine Würfel.", "{m} · {m} · {m} = {x}."])),
+    // Kurgular: küçük küplere bölme, suya batan taş, boyanmış küp, kutu doldurma, eritip yeniden dökme
+    scenarios: [
+      {},
+      K({ a: { values: [20, 25, 30, 40] }, b: { values: [10, 15, 20, 25] }, Vt: { values: [600, 800, 1000, 1200, 1500, 2000] }, x: "Vt / (a * b)", d1: "Vt / a", d2: "Vt / (a * b) * 10", d3: "a * b / Vt", d4: "Vt / (a + b)" },
+        ["x * 10 == round(x * 10)", "a != b"],
+        T("Taban ölçüleri {a} cm'ye {b} cm olan dikdörtgenler prizması biçimindeki kaptaki suya hacmi {Vt} cm³ olan bir taş tamamen batırılıyor. Su taşmazsa su yüksekliği kaç cm artar?",
+          "A stone of volume {Vt} cm³ is fully sunk into water in a cuboid container with a base of {a} cm by {b} cm. If no water spills, by how many cm does the water level rise?",
+          "Ein Stein mit dem Volumen {Vt} cm³ wird ganz in das Wasser eines quaderförmigen Gefäßes mit Grundfläche {a} cm mal {b} cm getaucht. Um wie viele cm steigt der Wasserspiegel, wenn nichts überläuft?"),
+        S(["Yükselen suyun hacmi taşın hacmine eşittir.", "Artış: {Vt} / ({a} · {b}) = {x} cm."], ["The risen water has the stone's volume.", "Rise: {Vt} / ({a} · {b}) = {x} cm."], ["Das gestiegene Wasser hat das Volumen des Steins.", "Anstieg: {Vt} / ({a} · {b}) = {x} cm."]),
+        CM),
+      K({ n: { min: 3, max: 8 }, x: "(n - 2) * (n - 2) * (n - 2)", d1: "n * n * n - 6 * n * n", d2: "(n - 1) * (n - 1) * (n - 1)", d3: "8", d4: "6 * (n - 2) * (n - 2)" },
+        ["n != 4"],
+        T("Bütün dış yüzeyi kırmızıya boyanmış bir küp, her ayrıtı {n} eş parçaya bölünerek {=n*n*n} küçük küpe ayrılıyor. Hiçbir yüzü boyalı olmayan kaç küçük küp vardır?",
+          "A cube painted red on the outside is cut into {=n*n*n} small cubes by dividing each edge into {n} equal parts. How many small cubes have no painted face?",
+          "Ein außen rot gestrichener Würfel wird in {=n*n*n} kleine Würfel zerlegt, indem jede Kante in {n} gleiche Teile geteilt wird. Wie viele kleine Würfel haben keine gestrichene Fläche?"),
+        S(["Boyasız küpler içte kalır; her ayrıt boyunca iki uç atılır: {n} − 2 = {=n-2}.", "{=n-2}³ = {x}."], ["Unpainted cubes are inside; drop the two ends along each edge: {n} − 2 = {=n-2}.", "{=n-2}³ = {x}."], ["Ungestrichene Würfel liegen innen; an jeder Kante fallen die beiden Enden weg: {n} − 2 = {=n-2}.", "{=n-2}³ = {x}."])),
+      K({ k: { values: [2, 3, 4, 5] }, p: { min: 2, max: 6 }, q: { min: 2, max: 6 }, r: { min: 1, max: 5 }, a: "k * p", b: "k * q", c: "k * r", x: "p * q * r", d1: "a * b * c", d2: "p * q * r * k", d3: "p + q + r", d4: "a * b * c / k" },
+        ["p != q"],
+        T("İç ölçüleri {a} cm, {b} cm ve {c} cm olan bir kutu, bir ayrıtı {k} cm olan küp biçimindeki şekerlerle boşluk kalmadan dolduruluyor. Kutuya kaç şeker sığar?",
+          "A box with inner sizes {a} cm, {b} cm and {c} cm is filled without gaps with sugar cubes of edge {k} cm. How many sugar cubes fit?",
+          "Eine Schachtel mit Innenmaßen {a} cm, {b} cm und {c} cm wird lückenlos mit Zuckerwürfeln der Kante {k} cm gefüllt. Wie viele Würfel passen hinein?"),
+        S(["Boyutlar boyunca {p}, {q} ve {r} şeker sığar.", "{p} · {q} · {r} = {x}."], ["Along the sides {p}, {q} and {r} cubes fit.", "{p} · {q} · {r} = {x}."], ["Entlang der Seiten passen {p}, {q} und {r} Würfel.", "{p} · {q} · {r} = {x}."])),
+      K({ a: { values: [6, 12, 18, 24, 30] }, r: { values: [2, 3] }, Vk: "a * a * a", x: "Vk / (3 * r * r)", d1: "Vk / (r * r)", d2: "Vk / (6 * r)", d3: "a / r", d4: "Vk / (3 * r * r) / 3" },
+        ["x == round(x)", "d1 == round(d1)", "d2 == round(d2)", "d4 == round(d4)"],
+        T("Bir ayrıtı {a} cm olan küp biçimindeki bir mum eritiliyor ve hiç kayıp olmadan taban yarıçapı {r} cm olan silindir biçiminde yeniden dökülüyor. Silindirin yüksekliği kaç cm olur? (π = 3 alınız.)",
+          "A cube-shaped candle with edge {a} cm is melted and recast without loss as a cylinder of radius {r} cm. How tall is the cylinder in cm? (Take π = 3.)",
+          "Eine würfelförmige Kerze mit Kante {a} cm wird geschmolzen und ohne Verlust als Zylinder mit Radius {r} cm neu gegossen. Wie hoch ist der Zylinder in cm? (Nimm π = 3.)"),
+        S(["Hacim korunur: {a}³ = {Vk} cm³.", "3 · {=r*r} · h = {Vk} ⇒ h = {x} cm."], ["The volume stays the same: {a}³ = {Vk} cm³.", "3 · {=r*r} · h = {Vk} ⇒ h = {x} cm."], ["Das Volumen bleibt gleich: {a}³ = {Vk} cm³.", "3 · {=r*r} · h = {Vk} ⇒ h = {x} cm."]),
+        CM),
+    ],
+  });
+
+  // ---------- 7) Zor: benzer cisimler ----------
+  add({
+    id: "mat-tyt-kati-olcek", level: 3,
+    ...K({ k: { values: [2, 3, 4] }, V: { values: [5, 8, 10, 12, 20] }, x: "V * k * k * k", d1: "V * k", d2: "V * k * k", d3: "V * 3 * k", d4: "V + k * k * k" },
+      [],
+      T("Hacmi {V} cm³ olan bir küpün her ayrıtı {k} katına çıkarılırsa yeni küpün hacmi kaç cm³ olur?",
+        "Every edge of a cube with volume {V} cm³ is multiplied by {k}. What is the new volume in cm³?",
+        "Jede Kante eines Würfels mit dem Volumen {V} cm³ wird mit {k} multipliziert. Wie groß ist das neue Volumen in cm³?"),
+      S(["Uzunluklar {k} katına çıkınca hacim {k}³ = {=k*k*k} katına çıkar.", "{V} · {=k*k*k} = {x} cm³. (Sık hata: yalnız {k} ile çarpmak.)"],
+        ["Multiplying lengths by {k} multiplies the volume by {k}³ = {=k*k*k}.", "{V} · {=k*k*k} = {x} cm³. (Common mistake: multiplying by {k} only.)"],
+        ["Längen mal {k} ergibt Volumen mal {k}³ = {=k*k*k}.", "{V} · {=k*k*k} = {x} cm³. (Häufiger Fehler: nur mit {k} multiplizieren.)"]),
+      CM3),
+    // Kurgular: küpte hacim katı, prizmada yüzey katı, küre yarıçapı, ölçekli model, hacim oranından uzunluk oranı
+    scenarios: [
+      {},
+      K({ k: { values: [2, 3, 4, 5] }, A: { values: [10, 24, 30, 40, 52] }, x: "A * k * k", d1: "A * k", d2: "A * k * k * k", d3: "A * 2 * k", d4: "A + k * k" },
+        [],
+        T("Yüzey alanı {A} cm² olan bir dikdörtgenler prizmasının bütün ayrıtları {k} katına çıkarılıyor. Yeni prizmanın yüzey alanı kaç cm² olur?",
+          "A cuboid has surface area {A} cm². All its edges are multiplied by {k}. What is the new surface area in cm²?",
+          "Ein Quader hat die Oberfläche {A} cm². Alle Kanten werden mit {k} multipliziert. Wie groß ist die neue Oberfläche in cm²?"),
+        S(["Alanlar uzunluk katının karesiyle büyür: {k}² = {=k*k}.", "{A} · {=k*k} = {x} cm²."], ["Areas grow with the square of the length factor: {k}² = {=k*k}.", "{A} · {=k*k} = {x} cm²."], ["Flächen wachsen mit dem Quadrat des Längenfaktors: {k}² = {=k*k}.", "{A} · {=k*k} = {x} cm²."]),
+        CM2),
+      K({ k: { values: [2, 3, 4, 5, 6] }, x: "k * k * k", d1: "k * k", d2: "k", d3: "3 * k", d4: "k * k * k * 4" },
+        [],
+        T("Bir kürenin yarıçapı {k} katına çıkarılırsa hacmi kaç katına çıkar?", "If the radius of a sphere is multiplied by {k}, by what factor does its volume grow?", "Wird der Radius einer Kugel mit {k} multipliziert, um welchen Faktor wächst ihr Volumen?"),
+        S(["Hacim r³ ile orantılıdır.", "{k}³ = {x} katına çıkar."], ["The volume is proportional to r³.", "It grows by {k}³ = {x}."], ["Das Volumen ist proportional zu r³.", "Es wächst um {k}³ = {x}."])),
+      K({ n: { values: [10, 20, 50] }, Vm: { values: [2, 3, 4, 5, 6] }, x: "Vm * n * n * n / 1000", d1: "Vm * n * n / 1000", d2: "Vm * n", d3: "Vm * n * n * n", d4: "Vm * n * n * n / 100" },
+        ["d1 * 100 == round(d1 * 100)"],
+        T("Bir binanın 1 : {n} ölçekli maketinin hacmi {Vm} litredir. Binanın gerçek hacmi kaç m³ olur? (1 m³ = 1000 L.)",
+          "A 1 : {n} scale model of a building has a volume of {Vm} litres. What is the real building's volume in m³? (1 m³ = 1000 L.)",
+          "Ein Modell eines Gebäudes im Maßstab 1 : {n} hat ein Volumen von {Vm} Litern. Wie groß ist das echte Volumen in m³? (1 m³ = 1000 L.)"),
+        S(["Uzunluklar {n} kat, hacim {n}³ = {=n*n*n} kat büyür: {Vm} · {=n*n*n} = {=Vm*n*n*n} L.", "{=Vm*n*n*n} / 1000 = {x} m³."],
+          ["Lengths grow by {n}, volume by {n}³ = {=n*n*n}: {Vm} · {=n*n*n} = {=Vm*n*n*n} L.", "{=Vm*n*n*n} / 1000 = {x} m³."],
+          ["Längen wachsen um {n}, das Volumen um {n}³ = {=n*n*n}: {Vm} · {=n*n*n} = {=Vm*n*n*n} L.", "{=Vm*n*n*n} / 1000 = {x} m³."]),
+        { unit: "m³" }),
+      K({ k: { values: [2, 3, 4, 5] }, K3: "k * k * k", x: "k", d1: "K3", d2: "k * k", d3: "2 * k + 1", d4: "k + 1" },
+        [],
+        T("Benzer iki küpün hacimleri oranı {K3} ise ayrıtlarının oranı kaçtır?", "Two similar cubes have a volume ratio of {K3}. What is the ratio of their edges?", "Zwei ähnliche Würfel haben das Volumenverhältnis {K3}. Wie groß ist das Verhältnis ihrer Kanten?"),
+        S(["Hacimler oranı ayrıtlar oranının küpüdür.", "∛{K3} = {x}."], ["The volume ratio is the cube of the edge ratio.", "∛{K3} = {x}."], ["Das Volumenverhältnis ist die dritte Potenz des Kantenverhältnisses.", "∛{K3} = {x}."])),
+    ],
+  });
+
+  // ---------- 8) Kolay: hacim birimleri ----------
+  add({
+    id: "mat-tyt-hacim-birim", level: 1,
+    ...K({ m: { min: 2, max: 30 }, x: "m * 1000", d1: "m * 100", d2: "m * 10", d3: "m * 1000000", d4: "m * 10000" },
+      [],
+      T("{m} m³ hacmindeki bir havuz kaç litre su alır?", "A pool has a volume of {m} m³. How many litres of water does it hold?", "Ein Becken hat ein Volumen von {m} m³. Wie viele Liter Wasser fasst es?"),
+      S(["1 m³ = 1000 dm³ = 1000 L.", "{m} · 1000 = {x} L."], ["1 m³ = 1000 dm³ = 1000 L.", "{m} · 1000 = {x} L."], ["1 m³ = 1000 dm³ = 1000 L.", "{m} · 1000 = {x} L."]),
+      L),
+    // Kurgular: m³ → L, cm³ → L, L → bardak, dm³ → cm³, mL → L
+    scenarios: [
+      {},
+      K({ c: { values: [500, 1500, 2500, 3000, 4500, 6000, 7500, 12000] }, x: "c / 1000", d1: "c / 100", d2: "c / 10", d3: "c * 1000", d4: "c / 10000" },
+        [],
+        T("Hacmi {c} cm³ olan bir şişe kaç litre sıvı alır?", "A bottle has a volume of {c} cm³. How many litres does it hold?", "Eine Flasche hat ein Volumen von {c} cm³. Wie viele Liter fasst sie?"),
+        S(["1 L = 1000 cm³.", "{c} / 1000 = {x} L."], ["1 L = 1000 cm³.", "{c} / 1000 = {x} L."], ["1 L = 1000 cm³.", "{c} / 1000 = {x} L."]),
+        L),
+      K({ Lt: { values: [2, 3, 4, 5, 6, 9] }, b: { values: [200, 250, 300] }, x: "Lt * 1000 / b", d1: "Lt * 100 / b", d2: "Lt * b", d3: "Lt * 1000 / b + 1", d4: "b / Lt" },
+        ["x == round(x)", "d1 * 10 == round(d1 * 10)", "d4 == round(d4)"],
+        T("{Lt} litrelik bir sürahideki ayran, her biri {b} mL alan bardaklara dağıtılıyor. Kaç bardak dolar?",
+          "A {Lt}-litre jug of ayran is poured into glasses holding {b} mL each. How many glasses are filled?",
+          "Ein Krug mit {Lt} Litern Ayran wird auf Gläser zu je {b} mL verteilt. Wie viele Gläser werden voll?"),
+        S(["{Lt} L = {=Lt*1000} mL.", "{=Lt*1000} / {b} = {x} bardak."], ["{Lt} L = {=Lt*1000} mL.", "{=Lt*1000} / {b} = {x} glasses."], ["{Lt} L = {=Lt*1000} mL.", "{=Lt*1000} / {b} = {x} Gläser."])),
+      K({ d: { min: 2, max: 25 }, x: "d * 1000", d1: "d * 100", d2: "d * 10", d3: "d", d4: "d * 1000000" },
+        [],
+        T("{d} dm³ kaç cm³ eder?", "How many cm³ are {d} dm³?", "Wie viele cm³ sind {d} dm³?"),
+        S(["1 dm = 10 cm ⇒ 1 dm³ = 10 · 10 · 10 = 1000 cm³.", "{d} · 1000 = {x} cm³. (Sık hata: 10 ya da 100 ile çarpmak.)"],
+          ["1 dm = 10 cm ⇒ 1 dm³ = 10 · 10 · 10 = 1000 cm³.", "{d} · 1000 = {x} cm³. (Common mistake: multiplying by 10 or 100.)"],
+          ["1 dm = 10 cm ⇒ 1 dm³ = 10 · 10 · 10 = 1000 cm³.", "{d} · 1000 = {x} cm³. (Häufiger Fehler: mit 10 oder 100 multiplizieren.)"]),
+        { unit: "cm³" }),
+      K({ ml: { values: [250, 330, 500, 750] }, n: { min: 4, max: 24 }, x: "ml * n / 1000", d1: "ml * n / 100", d2: "ml * n", d3: "ml / 1000", d4: "ml * n / 10000" },
+        ["x * 100 == round(x * 100)"],
+        T("Her biri {ml} mL olan {n} kutu meyve suyunun toplam hacmi kaç litredir?",
+          "There are {n} cartons of juice with {ml} mL each. What is the total volume in litres?",
+          "Es gibt {n} Packungen Saft zu je {ml} mL. Wie groß ist das Gesamtvolumen in Litern?"),
+        S(["Toplam: {ml} · {n} = {=ml*n} mL.", "{=ml*n} / 1000 = {x} L."], ["Total: {ml} · {n} = {=ml*n} mL.", "{=ml*n} / 1000 = {x} L."], ["Gesamt: {ml} · {n} = {=ml*n} mL.", "{=ml*n} / 1000 = {x} L."]),
+        L),
+    ],
+  });
+})();
