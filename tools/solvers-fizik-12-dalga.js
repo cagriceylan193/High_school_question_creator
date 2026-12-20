@@ -44,4 +44,23 @@ S["fiz12-dalga-doppler-gecis-zor"] = (s) => {
 };
 S["fiz12-dalga-doppler-siren-acik"] = { parts: { 0: (s) => R(duyulan(s.f, s.vk, 0)), 1: (s) => R(duyulan(s.f, -s.vk, 0)) } };
 
+// İnce zar: iki yansıyan ışının faz farkı açıkça hesaplanır. φ = 2π·(2·n·d)/λ + (yansımalardaki faz değişimlerinin farkı π ya da 0).
+// Kuvvetli yansıma (ya da sönüm) φ'nin 2π'nin tam katı (ya da tek katı π) olmasıdır; en küçük kalınlık / dalga boyu tarama + ikiye bölmeyle.
+const fazFarki = (n, d, lam, tekFaz) => 2 * Math.PI * (2 * n * d) / lam + (tekFaz ? Math.PI : 0);
+// tek faz değişiminde yapıcı: φ = 2πk; iki faz değişiminde söndürme: φ = (2k+1)π → her iki durumda 2·n·d = (k + ½)·λ olur
+const kalinliklar = (n, lam) => { const out = []; for (let k = 0; k < 6; k++) { const lo = 0, hi = 5000; const hedef = 2 * Math.PI * (k + 1); let a = lo, b = hi; for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (fazFarki(n, m, lam, true) < hedef) a = m; else b = m; } out.push((a + b) / 2); } return out; };
+S["fiz12-dalga-ince-zar-kalinlik-kolay"] = (s) => R(kalinliklar(s.n, s.lam)[s.kurgu === 5 ? 1 : 0]);
+const lamBul = (n, d) => { let a = 50, b = 5000; for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (fazFarki(n, d, m, true) > 4 * Math.PI) a = m; else b = m; } return (a + b) / 2; }; // m = 0: φ = 2π → yalnız tek faz değişimi: 2nd = λ/2 ⇒ φ = π + π
+S["fiz12-dalga-ince-zar-dalgaboyu-orta"] = (s) => {
+  if (s.kurgu === 5) { let a = 1, b = 4; for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (fazFarki(m, s.d, s.lam, true) < 2 * Math.PI) a = m; else b = m; } return Math.round(100 * (a + b) / 2) / 100; }
+  let a = 50, b = 5000; for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (fazFarki(s.n, s.d, m, true) > 2 * Math.PI) a = m; else b = m; }
+  return R((a + b) / 2);
+};
+// görünür bölge: 400–700 nm taranır, φ = 2πk koşulunu (tek faz) sağlayan dalga boyu
+S["fiz12-dalga-ince-zar-gorunur-zor"] = (s) => {
+  const bul = []; for (let k = 1; k < 20; k++) { let a = 100, b = 5000; for (let i = 0; i < 200; i++) { const m = (a + b) / 2; if (fazFarki(s.n, s.d, m, true) > 2 * Math.PI * k) a = m; else b = m; } const L = (a + b) / 2; if (L >= 400 && L <= 700) bul.push(L); }
+  return bul.length === 1 ? R(bul[0]) : NaN;
+};
+S["fiz12-dalga-ince-zar-acik"] = { parts: { 0: (s) => R(kalinliklar(s.n, s.lam)[0]), 1: (s) => R(s.lam / s.n) } };
+
 module.exports = S;

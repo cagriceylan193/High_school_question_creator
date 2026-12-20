@@ -1814,4 +1814,8 @@ QB.curriculum({
   "fiz12-dalga-doppler-hiz-orta": 0,  // Doppler Maarif 12'de yok (AYT)
   "fiz12-dalga-doppler-gecis-zor": 0,  // Doppler Maarif 12'de yok (AYT)
   "fiz12-dalga-doppler-siren-acik": 12,  // FİZ.12.3.7 dalga kullanan cihazlar (Doppler)
+  "fiz12-dalga-ince-zar-kalinlik-kolay": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar)
+  "fiz12-dalga-ince-zar-dalgaboyu-orta": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar)
+  "fiz12-dalga-ince-zar-gorunur-zor": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar)
+  "fiz12-dalga-ince-zar-acik": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar)
 });
