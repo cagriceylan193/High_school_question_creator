@@ -335,4 +335,31 @@
     unit: "kg·m²/s", decimals: 1,
     scenarios: [1, 2, 3, 4, 5].map(dkolay),
   });
+  // Ters soru: L verilir, hız / yarıçap / kütle sorulur.
+  const OI = {
+    1: ["Buz pistinde bir disk, merkezdeki sabit bir çiviye bağlı ipin ucunda {r} m yarıçaplı çemberde dönüyor. Diskin kütlesi {m} kg ve çiviye göre açısal momentumu {L} kg·m²/s olduğuna göre hızı kaç m/s'dir?", "On an ice rink a disc moves in a circle of radius {r} m on a string tied to a fixed peg at the centre. Its mass is {m} kg and its angular momentum about the peg is {L} kg·m²/s. What is its speed, in m/s?", "Auf einer Eisbahn bewegt sich eine Scheibe an einer Schnur, die an einem festen Pflock in der Mitte befestigt ist, auf einem Kreis mit Radius {r} m. Ihre Masse beträgt {m} kg, ihr Drehimpuls bezüglich des Pflocks {L} kg·m²/s. Wie groß ist ihre Geschwindigkeit in m/s?"],
+    2: ["Sürtünmesiz bir masada {m} kg'lık bir blok, masadaki delikten geçen ipin ucunda {r} m yarıçaplı çemberde dönüyor. Deliğe göre açısal momentumu {L} kg·m²/s ise bloğun hızı kaç m/s'dir?", "On a frictionless table a {m} kg block on a string through a hole moves in a circle of radius {r} m. Its angular momentum about the hole is {L} kg·m²/s. What is its speed, in m/s?", "Auf einem reibungsfreien Tisch bewegt sich ein {m}-kg-Block an einer Schnur durch ein Loch auf einem Kreis mit Radius {r} m. Sein Drehimpuls bezüglich des Lochs beträgt {L} kg·m²/s. Wie groß ist seine Geschwindigkeit in m/s?"],
+    3: ["Cam bir tezgâhta {m} kg'lık bir kum torbası, delikten geçen ipin ucunda {v} m/s süratle dönüyor ve deliğe göre açısal momentumu {L} kg·m²/s'dir. Dönme yarıçapı kaç m'dir?", "On a glass bench a {m} kg sandbag on a cord through a hole moves at {v} m/s with an angular momentum of {L} kg·m²/s about the hole. What is the radius of its circle, in m?", "Auf einer Glasplatte bewegt sich ein {m}-kg-Sandsack an einer Schnur durch ein Loch mit {v} m/s und hat bezüglich des Lochs den Drehimpuls {L} kg·m²/s. Wie groß ist der Radius seiner Kreisbahn in m?"],
+    4: ["Bir atlet, {r} m yarıçaplı çemberde {v} m/s hızla çevirdiği atma çekicinin açısal momentumunu {L} kg·m²/s ölçüyor. Çekicin kütlesi kaç kg'dır?", "An athlete swings a hammer on a circle of radius {r} m at {v} m/s and finds its angular momentum to be {L} kg·m²/s. What is the mass of the hammer, in kg?", "Eine Athletin schwingt einen Hammer auf einem Kreis mit Radius {r} m mit {v} m/s und ermittelt dessen Drehimpuls zu {L} kg·m²/s. Wie groß ist die Masse des Hammers in kg?"],
+    5: ["Kütlesi {m} kg olan bir çocuk, {r} m yarıçaplı dairesel bir pistte koşuyor ve pist merkezine göre açısal momentumu {L} kg·m²/s'dir. Çocuğun hızı kaç m/s'dir?", "A child of mass {m} kg runs along a circular track of radius {r} m with an angular momentum of {L} kg·m²/s about the centre of the track. What is the child's speed, in m/s?", "Ein Kind der Masse {m} kg läuft auf einer Kreisbahn mit Radius {r} m und hat bezüglich des Bahnmittelpunkts den Drehimpuls {L} kg·m²/s. Wie groß ist die Geschwindigkeit des Kindes in m/s?"],
+  };
+  const OD = { // [bilinmeyen, çeldiriciler, birim, ondalık, şekil geçersiz kılma, çözüm]
+    v: [["L / m", "L * r / m", "L / (m * r * r)", "L / r"], "m/s", 1, () => ({ v: "v = ?" })],
+    r: [["L / m", "L / v", "L / (m * v * v)", "2 * L / (m * v)"], "m", 1, (v, f) => ({ rm: "r = ?" })],
+    m: [["L / v", "L / r", "L / (v * r * r)", "L * r / v"], "kg", 0, (v, f) => ({ m: "m = ?" })],
+  };
+  const dters = (k, u) => { // u: "v" | "r" | "m"
+    const [cel, unit, dec, ek] = OD[u];
+    return { vars: Object.assign({}, dvars[DS[k - 1][0]], { L: "m * v * r" }), where: [isInt("L", 1), ...dist([u, ...cel], 1)], answer: u, unit, decimals: dec, distractors: cel,
+      figure: (v, f) => donen(f, Object.assign({ bg: DS[k - 1][1], tur: DS[k - 1][0], rs: DS[k - 1][2], m: f.n(v.m) + " kg", r: v.r, rm: "r = " + f.n(v.r) + " m", v: "v = " + f.n(v.v) + " m/s", mer: k === 1 ? "direk" : "delik" }, ek(v, f))),
+      text: X((w) => w(...OI[k])),
+      steps: X((w) => [w("L = m·v·r olduğundan bilinmeyen: " + (u === "v" ? "v = L / (m·r)" : u === "r" ? "r = L / (m·v)" : "m = L / (v·r)") + ".", "Since L = m·v·r: " + (u === "v" ? "v = L / (m·r)" : u === "r" ? "r = L / (m·v)" : "m = L / (v·r)") + ".", "Wegen L = m·v·r gilt: " + (u === "v" ? "v = L / (m·r)" : u === "r" ? "r = L / (m·v)" : "m = L / (v·r)") + "."),
+        w("Sayılar yerine konur: {" + u + "} " + (u === "m" ? "kg" : u === "v" ? "m/s" : "m") + ".", "Substituting: {" + u + "} " + (u === "m" ? "kg" : u === "v" ? "m/s" : "m") + ".", "Einsetzen: {" + u + "} " + (u === "m" ? "kg" : u === "v" ? "m/s" : "m") + ".")]) };
+  };
+  QB.add({
+    id: "fiz12-momentum-acisal-mvr-ters-orta", subject: "fizik", topic: "momentum", grade: 12, level: 2,
+    aile: "m12b-acisal-ip", outcome: "FİZ.12.1.6",
+    unit: "m/s", decimals: 1,
+    scenarios: [dters(1, "v"), dters(2, "v"), dters(3, "r"), dters(4, "m"), dters(5, "v")],
+  });
 })();

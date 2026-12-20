@@ -1812,4 +1812,5 @@ QB.curriculum({
   "fiz12-momentum-km-patlama-zor": 12, // FİZ.12.1.4
   "fiz12-momentum-km-hizi-acik": 12, // FİZ.12.1.4
   "fiz12-momentum-acisal-mvr-kolay": 12, // FİZ.12.1.6
+  "fiz12-momentum-acisal-mvr-ters-orta": 12, // FİZ.12.1.6
 });
