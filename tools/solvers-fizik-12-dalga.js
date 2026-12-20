@@ -63,4 +63,18 @@ S["fiz12-dalga-ince-zar-gorunur-zor"] = (s) => {
 };
 S["fiz12-dalga-ince-zar-acik"] = { parts: { 0: (s) => R(kalinliklar(s.n, s.lam)[0]), 1: (s) => R(s.lam / s.n) } };
 
+// İki renk: aydınlık saçakların konumları y = m·λ·L/d tek tek üretilir, iki listede ortak olan ilk pozitif konum aranır.
+const ciftlerSI = (l1, l2) => { for (let m1 = 1; m1 < 100; m1++) for (let m2 = 1; m2 < 100; m2++) if (Math.abs(m1 * l1 - m2 * l2) < 1e-9) return [m1, m2]; return [NaN, NaN]; };
+const r1 = (x) => Math.round(x * 10) / 10;
+const ymm = (m, lnm, L, dmm) => (m * lnm * 1e-9 * L) / (dmm * 1e-3) * 1e3;
+S["fiz12-dalga-iki-renk-sacak-no-kolay"] = (s) => { const [a, b] = ciftlerSI(s.l1, s.l2); const k = s.kurgu; return k === 2 ? b : k === 4 ? a + b : k === 5 ? 2 * a : a; };
+S["fiz12-dalga-iki-renk-konum-orta"] = (s) => { if (s.kurgu === 5) return r1(ymm(1, s.l2, s.L, s.dd)); const [a] = ciftlerSI(s.l1, s.l2); return r1(ymm(a, s.l1, s.L, s.dd)); };
+S["fiz12-dalga-iki-renk-bilinmeyen-zor"] = (s) => {
+  const l2 = s.m1 * s.l1 / s.m2; // ölçülen çakışmadan
+  if (s.kurgu === 4) { let lo = 0.01, hi = 10; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (ymm(s.m1, s.l1, s.L, m) > s.y) lo = m; else hi = m; } return Math.round(100 * (lo + hi) / 2) / 100; }
+  if (s.kurgu === 5) return r1(ymm(1, l2 / 1.25, s.L, s.dd));
+  return r1(ymm(1, l2, s.L, s.dd));
+};
+S["fiz12-dalga-iki-renk-acik"] = { parts: { 0: (s) => ciftlerSI(s.l1, s.l2)[0], 1: (s) => r1(ymm(ciftlerSI(s.l1, s.l2)[0], s.l1, s.L, s.dd)) } };
+
 module.exports = S;

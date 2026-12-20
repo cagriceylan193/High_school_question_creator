@@ -1818,4 +1818,8 @@ QB.curriculum({
   "fiz12-dalga-ince-zar-dalgaboyu-orta": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar)
   "fiz12-dalga-ince-zar-gorunur-zor": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar)
   "fiz12-dalga-ince-zar-acik": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar)
+  "fiz12-dalga-iki-renk-sacak-no-kolay": 12,  // FİZ.12.3.3 ışıkta girişim (iki renk, çift yarık)
+  "fiz12-dalga-iki-renk-konum-orta": 12,  // FİZ.12.3.3 ışıkta girişim (iki renk, çift yarık)
+  "fiz12-dalga-iki-renk-bilinmeyen-zor": 12,  // FİZ.12.3.3 ışıkta girişim (iki renk, çift yarık)
+  "fiz12-dalga-iki-renk-acik": 12,  // FİZ.12.3.3 ışıkta girişim (iki renk, çift yarık)
 });
