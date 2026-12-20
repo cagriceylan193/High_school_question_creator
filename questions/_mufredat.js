@@ -1831,4 +1831,9 @@ QB.curriculum({
   "fiz12-modern-cift-olusum-dalgaboyu-orta": 12,  // FİZ.12.4.6 standart model (madde-karşı madde, çift oluşumu)
   "fiz12-modern-cift-olusum-pet-zor": 12,  // FİZ.12.4.6 standart model (madde-karşı madde, çift oluşumu)
   "fiz12-modern-cift-olusum-acik": 12,  // FİZ.12.4.6 standart model (madde-karşı madde, çift oluşumu)
+  // --- questions/fizik-12-bhh.js (#222) ---
+  "fiz12-bhh-faz-zaman-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-faz-periyot-orta": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-faz-duzenek-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-faz-zaman-acik": 0,  // BHH Maarif'te yok (AYT)
 });
