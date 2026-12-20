@@ -1809,4 +1809,9 @@ QB.curriculum({
   "fiz12-atom-cekirdek-kutle-no-orta": 12,  // FİZ.12.4.7 (çekirdek boyutu)
   "fiz12-atom-cekirdek-engel-zor": 12,  // FİZ.12.4.7 (çekirdek boyutu)
   "fiz12-atom-cekirdek-boyut-acik": 12,  // FİZ.12.4.7 (çekirdek boyutu)
+  // --- questions/fizik-12-dalga.js (#222) ---
+  "fiz12-dalga-doppler-frekans-kolay": 0,  // Doppler Maarif 12'de yok (AYT)
+  "fiz12-dalga-doppler-hiz-orta": 0,  // Doppler Maarif 12'de yok (AYT)
+  "fiz12-dalga-doppler-gecis-zor": 0,  // Doppler Maarif 12'de yok (AYT)
+  "fiz12-dalga-doppler-siren-acik": 12,  // FİZ.12.3.7 dalga kullanan cihazlar (Doppler)
 });
