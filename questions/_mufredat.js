@@ -1830,4 +1830,5 @@ QB.curriculum({
   "fiz12-momentum-egik-itme-kolay": 12, // FİZ.12.1.3
   "fiz12-momentum-egik-itme-ters-orta": 12, // FİZ.12.1.3
   "fiz12-momentum-egik-itme-sekme-zor": 12, // FİZ.12.1.3
+  "fiz12-momentum-egik-itme-acik": 12, // FİZ.12.1.3
 });

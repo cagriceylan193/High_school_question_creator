@@ -574,4 +574,34 @@
     unit: "N", decimals: 0,
     scenarios: [0, 1, 2, 3, 4].map(zE),
   });
+  // ---- Açık uçlu ----
+  const AT = [
+    ["Çarpmada duvara dik hız bileşeni {e} katına iniyor, duvara paralel bileşen değişmiyor; temas {dt} ms sürüyor. Aşağıdaki soruları cevaplayınız.", "In the impact the component perpendicular to the wall is reduced to {e} times its value while the parallel component is unchanged; the contact lasts {dt} ms. Answer the questions below.", "Beim Stoß sinkt die Komponente senkrecht zur Wand auf das {e}-Fache, die parallele Komponente bleibt gleich; der Kontakt dauert {dt} ms. Beantworte die folgenden Fragen."],
+    ["Sekmede düşey bileşenin büyüklüğü {e} katına düşer; yatay bileşen aynı kalır. Top zeminle {dt} ms temas eder. Aşağıdaki soruları cevaplayınız.", "In the bounce the vertical component's magnitude falls to {e} times its value; the horizontal component stays the same. The ball touches the floor for {dt} ms. Answer the questions below.", "Beim Aufprall sinkt der Betrag der senkrechten Komponente auf das {e}-Fache; die waagerechte bleibt gleich. Der Ball berührt den Boden {dt} ms lang. Beantworte die folgenden Fragen."],
+    ["Bant, topun banda dik bileşenini {e} katına düşürüp ters çeviriyor; bant boyunca olan bileşen sabit. Etkileşim {dt} ms sürüyor. Aşağıdaki soruları cevaplayınız.", "The cushion reduces the ball's component perpendicular to it to {e} times its value and reverses it; the component along the cushion is constant. The interaction lasts {dt} ms. Answer the questions below.", "Die Bande verringert die Komponente der Kugel senkrecht zu ihr auf das {e}-Fache und kehrt sie um; die Komponente längs der Bande bleibt konstant. Die Wechselwirkung dauert {dt} ms. Beantworte die folgenden Fragen."],
+    ["Çarpmadan sonra pakın tahtaya dik hızı {e} katına iniyor, tahtaya paralel hızı sabit kalıyor; pak ile tahta {dt} ms temas ediyor. Aşağıdaki soruları cevaplayınız.", "After the impact the puck's speed perpendicular to the boards is {e} times its value, while its speed parallel to the boards stays constant; puck and boards touch for {dt} ms. Answer the questions below.", "Nach dem Stoß beträgt die Geschwindigkeit des Pucks senkrecht zur Bande das {e}-Fache, parallel zur Bande bleibt sie konstant; Puck und Bande berühren sich {dt} ms. Beantworte die folgenden Fragen."],
+    ["Sekmede yere dik bileşen {e} katına iner, yere paralel bileşen sabittir; yerle temas {dt} ms sürer. Aşağıdaki soruları cevaplayınız.", "In the bounce the component perpendicular to the ground falls to {e} times its value and the parallel component is constant; the contact with the ground lasts {dt} ms. Answer the questions below.", "Beim Aufprall sinkt die Komponente senkrecht zum Boden auf das {e}-Fache, die parallele bleibt konstant; der Kontakt mit dem Boden dauert {dt} ms. Beantworte die folgenden Fragen."],
+  ];
+  const aE = (k) => ({
+    vars: Object.assign(eVars(k, { j: { values: [1, 2, 3] }, e: "pick(j, 0.5, 0.6, 0.8)", dt: { values: ZDT[k] } }), { i: { values: [1, 2] }, a: "pick(i, 37, 53)", s: "pick(i, 0.6, 0.8)", c: "pick(i, 0.8, 0.6)" },
+      { vn: "v * s", dp: "m * v * s * (1 + e)", F: "dp / (dt / 1000)", vo: "v * sqrt(c * c + e * e * s * s)" }),
+    where: [isInt("F", 0)],
+    figure: eFig(k, (v, f) => ({ e: v.e, ml: FC(f, EAD[ES[k].ad][0], EAD[ES[k].ad][1], EAD[ES[k].ad][2]) + ": " + f.n(v.m) + " kg; e = " + f.n(v.e) })),
+    text: X((w) => w(ETXT[ES[k].ad][0] + ". " + AT[k][0], ETXT[ES[k].ad][1] + ". " + AT[k][1], ETXT[ES[k].ad][2] + ". " + AT[k][2])),
+  });
+  QB.add({
+    id: "fiz12-momentum-egik-itme-acik", subject: "fizik", topic: "momentum", grade: 12, level: 3,
+    aile: "m12b-egik-itme", outcome: "FİZ.12.1.3", type: "yazili",
+    parts: [
+      P("m/s", "vn", 2, ["Çarpmadan hemen önce hızın yüzeye dik bileşeni kaç m/s'dir?", "What is the component of the velocity perpendicular to the surface just before the impact, in m/s?", "Wie groß ist die Komponente der Geschwindigkeit senkrecht zur Fläche unmittelbar vor dem Stoß in m/s?"],
+        ["Yüzeyle α açısı yapan hızın dik bileşeni v·sin α = {v} · {s} = {vn:2} m/s.", "The perpendicular component of a velocity at angle α to the surface is v·sin α = {v} · {s} = {vn:2} m/s.", "Die senkrechte Komponente einer Geschwindigkeit unter dem Winkel α zur Fläche ist v·sin α = {v} · {s} = {vn:2} m/s."]),
+      P("kg·m/s", "dp", 2, ["Çarpma sırasında topun momentumundaki değişimin (itmenin) büyüklüğü kaç kg·m/s'dir?", "What is the magnitude of the change in the ball's momentum (the impulse) in the impact, in kg·m/s?", "Wie groß ist der Betrag der Impulsänderung (des Kraftstoßes) des Balls beim Stoß in kg·m/s?"],
+        ["Yalnız dik bileşen değişir: ondan önce +{vn:2}, sonra −{e}·{vn:2} m/s. Δp = m·v·sin α·(1 + e) = {m} · {vn:2} · {=1+e:1} = {dp:2} kg·m/s.", "Only the perpendicular component changes: before +{vn:2}, after −{e}·{vn:2} m/s. Δp = m·v·sin α·(1 + e) = {m} · {vn:2} · {=1+e:1} = {dp:2} kg·m/s.", "Nur die senkrechte Komponente ändert sich: vorher +{vn:2}, nachher −{e}·{vn:2} m/s. Δp = m·v·sin α·(1 + e) = {m} · {vn:2} · {=1+e:1} = {dp:2} kg·m/s."]),
+      P("N", "F", 0, ["Temas süresince yüzeyin topa uyguladığı ortalama kuvvet kaç N'dur?", "What is the average force the surface exerts on the ball during the contact, in N?", "Wie groß ist die mittlere Kraft, die die Fläche während des Kontakts auf den Ball ausübt, in N?"],
+        ["F = Δp / Δt = {dp:2} / {=dt/1000:3} = {F:0} N (yüzeye dik).", "F = Δp / Δt = {dp:2} / {=dt/1000:3} = {F:0} N (perpendicular to the surface).", "F = Δp / Δt = {dp:2} / {=dt/1000:3} = {F:0} N (senkrecht zur Fläche)."]),
+      P("m/s", "vo", 2, ["Topun yüzeyden ayrıldığı andaki hızı (süratı) kaç m/s'dir?", "What is the speed of the ball just as it leaves the surface, in m/s?", "Wie groß ist die Geschwindigkeit des Balls, wenn er die Fläche verlässt, in m/s?"],
+        ["Paralel bileşen v·cos α = {=v*c:2} m/s, dik bileşen e·v·sin α = {=e*vn:2} m/s: v′ = √({=v*c:2}² + {=e*vn:2}²) = {vo:2} m/s.", "Parallel component v·cos α = {=v*c:2} m/s, perpendicular component e·v·sin α = {=e*vn:2} m/s: v′ = √({=v*c:2}² + {=e*vn:2}²) = {vo:2} m/s.", "Parallele Komponente v·cos α = {=v*c:2} m/s, senkrechte Komponente e·v·sin α = {=e*vn:2} m/s: v′ = √({=v*c:2}² + {=e*vn:2}²) = {vo:2} m/s."]),
+    ],
+    scenarios: [0, 1, 2, 3, 4].map(aE),
+  });
 })();

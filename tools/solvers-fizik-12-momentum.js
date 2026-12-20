@@ -88,5 +88,14 @@ S["fiz12-momentum-egik-itme-sekme-zor"] = (s) => {
   const r = sekme(s.m, s.v, egikAci(s), s.e);
   return Math.hypot(r.dp.x, r.dp.y) / (s.dt / 1000);
 };
+const egikAci2 = (s) => [37, 53][s.i - 1];
+S["fiz12-momentum-egik-itme-acik"] = {
+  parts: {
+    0: (s) => Math.abs(sekme(s.m, s.v, egikAci2(s), s.e).vo.y) / s.e,
+    1: (s) => { const r = sekme(s.m, s.v, egikAci2(s), s.e); return Math.hypot(r.dp.x, r.dp.y); },
+    2: (s) => { const r = sekme(s.m, s.v, egikAci2(s), s.e); return Math.hypot(r.dp.x, r.dp.y) / (s.dt / 1000); },
+    3: (s) => { const r = sekme(s.m, s.v, egikAci2(s), s.e); return Math.hypot(r.vo.x, r.vo.y); },
+  },
+};
 
 module.exports = S;
