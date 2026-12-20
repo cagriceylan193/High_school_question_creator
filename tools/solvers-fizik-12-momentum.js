@@ -31,5 +31,14 @@ S["fiz12-momentum-km-patlama-zor"] = (s) => {
   if (s.kurgu === 4) { const xk = (s.m1 * x1 + s.m2 * x2) / (s.m1 + s.m2); return Math.abs(x2 - xk); }
   return Math.abs(x1 - x2);
 };
+// Açık uçlu: parça başına bağımsız çözüm (momentum toplamı, kök arama, konum farkı)
+const kmV2 = (s) => kok((u) => (s.m1 * s.v1 + s.m2 * u) - (s.m1 + s.m2) * s.v0, -100, 100);
+S["fiz12-momentum-km-hizi-acik"] = {
+  parts: {
+    0: (s) => s.m1 * s.v0 + s.m2 * s.v0,
+    1: (s) => kmV2(s),
+    2: (s) => Math.abs(s.v1 * s.t - kmV2(s) * s.t),
+  },
+};
 
 module.exports = S;

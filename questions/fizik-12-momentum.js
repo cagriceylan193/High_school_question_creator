@@ -228,4 +228,50 @@
       },
     ],
   });
+  // Açık uçlu için kısa parça üretici (her parça sayısal cevap).
+  const P = (unit, answer, decimals, t, s) => ({ kind: "number", points: 2, unit, answer, decimals, text: L3(...t), solution: L3(...s) });
+  const kmAcikParts = () => [
+    P("kg·m/s", "p0", 0, ["Ayrılmadan önce sistemin toplam momentumu kaç kg·m/s'dir?", "What is the total momentum of the system before the separation, in kg·m/s?", "Wie groß ist der Gesamtimpuls des Systems vor der Trennung in kg·m/s?"],
+      ["p₀ = (m₁ + m₂)·v₀ = {=m1+m2} · {v0} = {p0:0} kg·m/s.", "p₀ = (m₁ + m₂)·v₀ = {=m1+m2} · {v0} = {p0:0} kg·m/s.", "p₀ = (m₁ + m₂)·v₀ = {=m1+m2} · {v0} = {p0:0} kg·m/s."]),
+    P("m/s", "v2", 1, ["Ayrıldıktan sonra ikinci parçanın hızı kaç m/s'dir? (İleri yönü pozitif alın.)", "What is the velocity of the second piece after separation, in m/s? (Take forwards as positive.)", "Wie groß ist die Geschwindigkeit des zweiten Teils nach der Trennung in m/s? (Vorwärts positiv.)"],
+      ["İç kuvvetler Σp'yi değiştirmez: {p0:0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = ({p0:0} − {=m1*v1}) / {m2} = {v2:1} m/s.", "Internal forces do not change Σp: {p0:0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = ({p0:0} − {=m1*v1}) / {m2} = {v2:1} m/s.", "Innere Kräfte ändern Σp nicht: {p0:0} = {m1}·{v1} + {m2}·v₂ ⇒ v₂ = ({p0:0} − {=m1*v1}) / {m2} = {v2:1} m/s."]),
+    P("m", "d", 1, ["Ayrıldıktan {t} s sonra iki parça arasındaki uzaklık kaç m'dir?", "How far apart, in m, are the two pieces {t} s after the separation?", "Wie weit in m sind die beiden Teile {t} s nach der Trennung voneinander entfernt?"],
+      ["Bağıl hız {=v1-v2:1} m/s; d = {=v1-v2:1} · {t} = {d:1} m. (Kütle merkezi bu sürede {=v0*t:1} m yol alır.)", "Relative speed {=v1-v2:1} m/s; d = {=v1-v2:1} · {t} = {d:1} m. (The centre of mass travels {=v0*t:1} m in this time.)", "Relativgeschwindigkeit {=v1-v2:1} m/s; d = {=v1-v2:1} · {t} = {d:1} m. (Der Massenmittelpunkt legt in dieser Zeit {=v0*t:1} m zurück.)"]),
+  ];
+  const acikVars = (a) => Object.assign(a, { v0: "(m1 * v1 + m2 * v2) / (m1 + m2)", p0: "(m1 + m2) * v0", d: "(v1 - v2) * t" });
+  const acikW = ["v1 > v0", "v0 > v2", isInt("v0", 1), isInt("p0", 0), isInt("d", 1)];
+  const acikSc = (vars, fig, tr, en, de) => ({ vars: acikVars(vars), where: acikW, figure: fig, text: X((w) => w(tr, en, de)) });
+
+  QB.add({
+    id: "fiz12-momentum-km-hizi-acik", subject: "fizik", topic: "momentum", grade: 12, level: 3,
+    aile: "m12b-km-hizi", outcome: "FİZ.12.1.4", type: "yazili",
+    parts: kmAcikParts(),
+    scenarios: [
+      acikSc({ m1: { values: [10, 20, 30] }, m2: { values: [10, 20, 30, 40] }, v1: { values: [5, 6, 8] }, v2: { values: [1, 2, 3] }, t: { values: [5, 10, 20] } },
+        (v, f) => ayril(f, v, { tur: "cart", zemin: "ray", mx: 40, etT: (m) => m + " t" }),
+        "Düz bir rayda {v0} m/s ile giden iki vagon ({m1} t ve {m2} t) kenetliydi; kenet açılınca ön vagon ({m1} t) ileri yönde {v1} m/s hızla gidiyor, arkadaki ({m2} t) vagon da aynı yönde ilerliyor. Sürtünme ihmal edilir. Aşağıdaki soruları cevaplayınız.",
+        "Two coupled wagons ({m1} t and {m2} t) move at {v0} m/s on a straight track. After the coupling is released the front wagon ({m1} t) moves forwards at {v1} m/s and the rear wagon ({m2} t) also keeps moving forwards. Ignore friction. Answer the questions below.",
+        "Zwei gekuppelte Waggons ({m1} t und {m2} t) fahren mit {v0} m/s auf geradem Gleis. Nach dem Lösen der Kupplung fährt der vordere Waggon ({m1} t) mit {v1} m/s vorwärts, der hintere ({m2} t) fährt ebenfalls vorwärts. Reibung wird vernachlässigt. Beantworte die folgenden Fragen."),
+      acikSc({ m1: { values: [30, 40, 50] }, m2: { values: [20, 30, 40, 60] }, v1: { values: [4, 5, 6, 8] }, v2: { values: [1, 2, 3] }, t: { values: [2, 3, 4, 5] } },
+        (v, f) => ayril(f, v, { tur: "sled", zemin: "kar", mx: 60, etT: (m) => m + " kg" }),
+        "Karlı düz bir alanda iki çocuk, {m1} kg ve {m2} kg kütleli (yükleriyle) iki kızakta birbirine bağlı olarak {v0} m/s hızla kayıyor. İpleri kesip bir yayı serbest bıraktıklarında {m1} kg'lık kızak ileri yönde {v1} m/s hıza ulaşıyor, diğeri de ileri gidiyor. Sürtünme ihmal edilir. Aşağıdaki soruları cevaplayınız.",
+        "On level snow two children on sleds of mass {m1} kg and {m2} kg (with loads), tied together, glide at {v0} m/s. When they cut the rope and release a spring, the {m1} kg sled reaches {v1} m/s forwards and the other also moves forwards. Ignore friction. Answer the questions below.",
+        "Auf ebenem Schnee gleiten zwei Kinder auf Schlitten der Massen {m1} kg und {m2} kg (mit Last), miteinander verbunden, mit {v0} m/s. Als sie das Seil durchschneiden und eine Feder lösen, erreicht der {m1}-kg-Schlitten {v1} m/s vorwärts, der andere fährt ebenfalls vorwärts. Reibung wird vernachlässigt. Beantworte die folgenden Fragen."),
+      acikSc({ m1: { values: [2, 3, 4] }, m2: { values: [2, 3, 4, 6] }, v1: { values: [5, 6, 8] }, v2: { values: [1, 2, 3] }, t: { values: [2, 3, 4, 5] } },
+        (v, f) => ayril(f, v, { tur: "block", zemin: "buz", mx: 6, etT: (m) => m + " kg" }),
+        "Hava hokeyi masasında kenetli iki disk ({m1} kg ve {m2} kg) {v0} m/s hızla kayarken içlerindeki yay serbest kalıyor. {m1} kg'lık disk ileri yönde {v1} m/s hızla gidiyor; diğeri de ileri gidiyor. Sürtünme yoktur. Aşağıdaki soruları cevaplayınız.",
+        "Two attached pucks ({m1} kg and {m2} kg) slide at {v0} m/s on an air-hockey table when a spring between them is released. The {m1} kg puck moves forwards at {v1} m/s; the other also moves forwards. There is no friction. Answer the questions below.",
+        "Zwei verbundene Pucks ({m1} kg und {m2} kg) gleiten mit {v0} m/s über einen Airhockey-Tisch, als eine Feder zwischen ihnen gelöst wird. Der {m1}-kg-Puck fährt mit {v1} m/s vorwärts; der andere ebenfalls. Es gibt keine Reibung. Beantworte die folgenden Fragen."),
+      acikSc({ m1: { values: [3, 4, 6] }, m2: { values: [2, 3, 4, 6] }, v1: { values: [5, 6, 8] }, v2: { values: [1, 2, 3] }, t: { values: [2, 3, 4] } },
+        (v, f) => ayril(f, v, { tur: "block", zemin: "beton", mx: 6, etT: (m) => m + " kg" }),
+        "Kaygan bir betonda {v0} m/s hızla kayan bir kutu iç yayı yüzünden {m1} kg ve {m2} kg'lık iki parçaya ayrılıyor; {m1} kg'lık parça ileri yönde {v1} m/s hızla gidiyor, diğer parça da ileri gidiyor. Sürtünme ihmal edilir. Aşağıdaki soruları cevaplayınız.",
+        "A box sliding on slippery concrete at {v0} m/s splits because of an internal spring into pieces of {m1} kg and {m2} kg; the {m1} kg piece moves forwards at {v1} m/s and the other piece also moves forwards. Ignore friction. Answer the questions below.",
+        "Eine auf glattem Beton mit {v0} m/s gleitende Kiste zerfällt durch eine innere Feder in Stücke von {m1} kg und {m2} kg; das {m1}-kg-Stück fährt mit {v1} m/s vorwärts, das andere ebenfalls. Reibung wird vernachlässigt. Beantworte die folgenden Fragen."),
+      acikSc({ m1: { values: [2, 3, 4] }, m2: { values: [2, 3, 4, 6] }, v1: { values: [4, 5, 6, 8] }, v2: { values: [1, 2, 3] }, t: { values: [2, 3, 4, 5] } },
+        (v, f) => ayril(f, v, { tur: "cart", zemin: "hali", mx: 6, etT: (m) => m + " kg" }),
+        "Düz bir halı üzerinde {v0} m/s hızla giden oyuncak vagon çiftinin ({m1} kg ve {m2} kg) bağlantısı kopuyor; mıknatıslı iticiler vagonları ayırıyor. {m1} kg'lık vagon ileri yönde {v1} m/s hızla gidiyor, diğer vagon da ileri gidiyor. Sürtünme ihmal edilir. Aşağıdaki soruları cevaplayınız.",
+        "A pair of toy wagons ({m1} kg and {m2} kg) moves at {v0} m/s on a flat carpet when the link breaks and magnetic repellers push them apart. The {m1} kg wagon moves forwards at {v1} m/s and the other also moves forwards. Ignore friction. Answer the questions below.",
+        "Ein Paar Spielzeugwagen ({m1} kg und {m2} kg) fährt mit {v0} m/s über einen ebenen Teppich, als die Verbindung bricht und magnetische Abstoßer sie trennen. Der {m1}-kg-Wagen fährt mit {v1} m/s vorwärts, der andere ebenfalls. Reibung wird vernachlässigt. Beantworte die folgenden Fragen."),
+    ],
+  });
 })();
