@@ -138,4 +138,32 @@ S["fiz12-dalga-vuru-zor"] = (s) => {
   return r2(ikiHop(340, 340 + s.Df, s.v));
 };
 S["fiz12-dalga-vuru-acik"] = { parts: { 0: (s) => r1(ikiHop(s.f0, s.f0, s.v)), 1: (s) => r2(hizBul(10, (v) => ikiHop(s.f0, s.f0, v), 0, 50)) } };
+// çözünürlük: dairesel açıklığın kırınım deseninde ilk karanlık halka sin θ = 1,22·λ/D (Airy); ölçüt: θ_min, s = L·tan θ ≈ L·θ
+const thMin = (lam, D) => Math.asin(1.22 * lam / D);
+const q2 = (x) => Math.round(x * 100) / 100, q1 = (x) => Math.round(x * 10) / 10, q3 = (x) => Math.round(x * 1000) / 1000;
+S["fiz12-dalga-cozunurluk-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return q2(thMin(s.lam * 1e-9, s.D * 1e-3) * 1e4);
+  if (k === 2) return q2(thMin(s.lam * 1e-9, s.D) * 1e7);
+  if (k === 3) return q3(thMin(s.lc / 100, s.D));
+  if (k === 4) return q2(s.L * 1000 * thMin(550e-9, s.D * 1e-3));
+  return q2(thMin(s.lam * 1e-9 / s.n, s.D) * 1e7);
+};
+S["fiz12-dalga-cozunurluk-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return q1(s.s / thMin(550e-9, s.D * 1e-3) / 1000);
+  if (k === 2) return q2(hizBul(-s.th7 * 1e-7, (D) => -thMin(s.lam * 1e-9, D), 0.01, 100));
+  if (k === 3) return q2(hizBul(-s.sg / (s.h * 1000), (D) => -thMin(500e-9, D), 0.01, 100));
+  if (k === 4) return Math.round(hizBul(s.th7 * 1e-7, (l) => thMin(l * 1e-9, s.D), 1, 5000));
+  return q1(3.8e8 * thMin(s.lam * 1e-9, s.D) / 1000);
+};
+S["fiz12-dalga-cozunurluk-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return q2((1 / thMin(s.l1 * 1e-9, 1)) / (1 / thMin(s.l2 * 1e-9, 1)));
+  if (k === 2) return q2(s.p * 1e-3 / thMin(550e-9, s.D * 1e-3));
+  if (k === 3) return q2(hizBul(-thMin(550e-9, 1), (D) => -thMin(s.lc / 100, D), 1, 1e7));
+  if (k === 4) return q1(s.s / thMin(550e-9 / s.n, s.D * 1e-3) / 1000);
+  return q2(thMin(550e-9, s.D1 * 1e-3) / thMin(550e-9, s.D2 * 1e-3));
+};
+S["fiz12-dalga-cozunurluk-acik"] = { parts: { 0: (s) => q2(thMin(s.lam * 1e-9, s.D) * 1e7), 1: (s) => q1(3.8e8 * thMin(s.lam * 1e-9, s.D) / 1000) } };
 module.exports = S;
