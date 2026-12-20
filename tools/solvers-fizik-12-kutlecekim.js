@@ -97,4 +97,33 @@ S["fiz12-kutlecekim-net-cekim-zor"] = (s) => {
   return t1(buyuk(kuv([[s.a, 4, 0], [s.a, 0, 3], [s.a, 4, 3]])));
 };
 S["fiz12-kutlecekim-net-cekim-acik"] = { parts: { 0: (s) => Math.round(buyuk(kuv([[s.a, 1, 0], [s.b, 0, 1]]))), 1: (s) => Math.round(yon(kuv([[s.a, 1, 0], [s.b, 0, 1]]))) } };
+// k12-gelgit: gelgit ivmesi, çekim ivmesinin uzaklıkla değişiminden sayısal türev (merkezî fark) ile: Δa = −(dg/dr)·L.
+const GG = 6.67e-11;
+const gelgitT = (GM, d, L) => { const g = (r) => GM / (r * r), h = d * 1e-5; return (g(d - h) - g(d + h)) / (2 * h) * L; };
+S["fiz12-kutlecekim-gelgit-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return t2(gelgitT(GG * s.M * 1e22, s.d * 1e8, 1.28e7) * 1e6);
+  if (k === 2) return t2(gelgitT(s.mo, s.dm, 1) / gelgitT(2e30, 1.5e11, 1));
+  if (k === 3) return t2(gelgitT(1, s.k, 1) / gelgitT(1, 1, 1));
+  if (k === 4) return t2(gelgitT(s.a, s.b, 1) / gelgitT(1, 1, 1));
+  return t1(gelgitT(GG * s.Ms * 2e30, s.dk * 1000, 2));
+};
+S["fiz12-kutlecekim-gelgit-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(sifirX((d) => gelgitT(GG * s.Ms * 2e30, d, 2) - 10, 1e5, 1e8) / 1000);
+  if (k === 2) return t2(s.a * 1e-6 / gelgitT(GG, s.d * 1e8, 1.28e7) / 1e22);
+  if (k === 3) return t2(sifirX((x) => gelgitT(s.r, x, 1) - gelgitT(1, 1, 1), 0.1, 100));
+  if (k === 4) return t2(gelgitT(s.F * s.b * s.b, s.b, 1) / gelgitT(1, 1, 1));
+  return t1(gelgitT(s.ME, 1, 2 * s.RM) / gelgitT(1, 1, 2 * 6.37));
+};
+S["fiz12-kutlecekim-gelgit-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const M = s.rp * 4 / 3 * Math.PI * Math.pow(s.R, 3), r = 1, m = s.rm * 4 / 3 * Math.PI; return Math.round(sifirX((d) => gelgitT(M, d, r) - m / (r * r), s.R * 0.1, s.R * 100)); }
+  if (k === 2) { const M = s.n * 2e36, Rs = 2 * GG * M / 9e16; return t2(gelgitT(GG * M, Rs, 2) * 1000); }
+  if (k === 3) return t2(gelgitT(10 * 6.4e6 * 6.4e6, 6.4e6 + s.h * 1000, s.L) * 1e4);
+  if (k === 4) { const ay = s.q, gu = 1; return t2((ay + gu) / Math.abs(ay - gu)); }
+  return Math.round(sifirX((rm) => Math.cbrt(2 * 1330 / rm) - s.k, 1, 1e5));
+};
+S["fiz12-kutlecekim-gelgit-acik"] = { parts: { 0: (s) => t2(gelgitT(GG * s.M * 1e22, s.d * 1e8, 1.28e7) * 1e6), 1: (s) => t2(gelgitT(s.M * 1e22, s.d * 1e8, 1) / gelgitT(2e30, 1.5e11, 1)) } };
+
 module.exports = S;
