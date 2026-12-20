@@ -1798,6 +1798,9 @@ QB.curriculum({
   "yazili-bilim-ht1-turetilmis-nicelik-skaler-vektor": 9,  // FİZ.9.2.1 ve FİZ.9.2.2 temel/türetilmiş nicelikler, skaler/vektörel
   // --- #225 fizik-12-enerji.js ---
   "fiz12-enerji-cukur-yukselme-kolay": 12,             // FİZ.12.2.4
+  "fiz12-enerji-cukur-ters-orta": 12,                  // FİZ.12.2.4
+  "fiz12-enerji-cukur-durma-zor": 12,                  // FİZ.12.2.4
+  "fiz12-enerji-cukur-acik": 12,                       // FİZ.12.2.4
   // --- #225 fizik-12-tork.js ---
   "fiz12-tork-t12b-disli-cikis-kolay": 12,  // FİZ.12.1.1
   "fiz12-tork-t12b-disli-orta": 12,  // FİZ.12.1.1
@@ -1808,4 +1811,5 @@ QB.curriculum({
   "fiz12-momentum-km-hizi-ters-orta": 12, // FİZ.12.1.4
   "fiz12-momentum-km-patlama-zor": 12, // FİZ.12.1.4
   "fiz12-momentum-km-hizi-acik": 12, // FİZ.12.1.4
+  "fiz12-momentum-acisal-mvr-kolay": 12, // FİZ.12.1.6
 });

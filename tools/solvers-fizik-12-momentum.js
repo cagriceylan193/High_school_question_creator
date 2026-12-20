@@ -41,4 +41,8 @@ S["fiz12-momentum-km-hizi-acik"] = {
   },
 };
 
+// ---- Aile m12b-acisal-ip: noktasal cisim; açısal momentum konum ve hız vektörlerinin çapraz çarpımından ----
+const L2 = (m, r, v, th) => { const x = r * Math.cos(th), y = r * Math.sin(th), vx = -v * Math.sin(th), vy = v * Math.cos(th); return m * (x * vy - y * vx); };
+S["fiz12-momentum-acisal-mvr-kolay"] = (s) => Math.abs(L2(s.m, s.r, s.v, 0.61));
+
 module.exports = S;

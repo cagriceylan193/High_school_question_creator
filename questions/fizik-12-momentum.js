@@ -274,4 +274,65 @@
         "Ein Paar Spielzeugwagen ({m1} kg und {m2} kg) fährt mit {v0} m/s über einen ebenen Teppich, als die Verbindung bricht und magnetische Abstoßer sie trennen. Der {m1}-kg-Wagen fährt mit {v1} m/s vorwärts, der andere ebenfalls. Reibung wird vernachlässigt. Beantworte die folgenden Fragen."),
     ],
   });
+  // =====================================================================================
+  // Aile "m12b-acisal-ip": merkezi kuvvetle dönen noktasal cisim, L = m·v·r ve r değişince L korunumu (FİZ.12.1.6)
+  // =====================================================================================
+  // Üstten görünüş. o: {bg (zemin dolgusu), tur (disk | kare | torba | top | kisi), m (kütle etiketi), r (m), rs (ölçek için en büyük r), rm (r etiketi), v (hız etiketi), r2 (m; kesikli son çember), r2m (etiket), th (derece), mer ("delik" | "direk"), alt}
+  const donen = (f, o) => {
+    const s = f.svg(340, 206), cx = 170, cy = 96, K = 58 / o.rs, R = o.r * K, th = (o.th || 35) * Math.PI / 180;
+    const ox = cx + R * Math.cos(th), oy = cy - R * Math.sin(th), tx = -Math.sin(th), ty = -Math.cos(th);
+    if (o.bg) s.add(f.rect(18, 8, 304, 176, o.bg));
+    s.add(f.rect(18, 8, 304, 176, "thin"));
+    s.add(f.circle(cx, cy, R, "dash"));
+    if (o.r2) s.add(f.circle(cx, cy, o.r2 * K, "dash"));
+    s.add(f.line(cx, cy, ox, oy, "ln"));
+    s.add(o.mer === "direk" ? f.circle(cx, cy, 6, "obj") : f.circle(cx, cy, 3.5, "obj"));
+    const rr = 8;
+    if (o.tur === "kare") s.add(f.rect(ox - rr, oy - rr, 2 * rr, 2 * rr, "obj"));
+    else if (o.tur === "torba") s.add(f.path(`M ${ox - 12} ${oy} Q ${ox - 12} ${oy - 11} ${ox} ${oy - 11} Q ${ox + 12} ${oy - 11} ${ox + 12} ${oy} Q ${ox + 12} ${oy + 11} ${ox} ${oy + 11} Q ${ox - 12} ${oy + 11} ${ox - 12} ${oy} Z`, "obj"));
+    else if (o.tur === "top") s.add(f.circle(ox, oy, 9, "obj"), f.line(ox - 9, oy, ox + 9, oy, "thin"), f.line(ox, oy - 9, ox, oy + 9, "thin"));
+    else if (o.tur === "kisi") s.add(f.circle(ox, oy, 9, "obj"), f.circle(ox, oy, 4, "obj"));
+    else s.add(f.circle(ox, oy, 8, "obj"), f.circle(ox, oy, 4, "thin"));
+    const ax = ox + tx * 14, ay = oy + ty * 14;
+    s.add(f.arrow(ax, ay, ax + tx * 36, ay + ty * 36, "acc", 8), H(f, ax + tx * 36 + (tx > 0 ? 6 : -6), ay + ty * 36 - 4, o.v, { cls: "b", a: tx > 0 ? "start" : "end" }));
+    s.add(H(f, (cx + ox) / 2 + 12, (cy + oy) / 2 + 26, o.rm, { size: 12, a: "end" }));
+    s.add(H(f, 26, 26, o.m, { cls: "mut", size: 12, a: "start" }));
+    if (o.r2 && o.r2m) s.add(H(f, cx - 6, cy + o.r2 * K + 14, o.r2m, { size: 11, a: "end" }));
+    if (o.alt) s.add(H(f, 170, 200, o.alt, { cls: "mut" }));
+    return s;
+  };
+  const nm = (f, x) => f.n(x);
+  const dvars = { // gerçekçi değer kümeleri (disk: buzda; torba: masada; top: çekiç atma; kisi: koşucu)
+    disk: { m: { values: [0.5, 1, 2] }, r: { values: [1, 1.5, 2] }, v: { values: [2, 3, 4, 5] } },
+    kare: { m: { values: [0.5, 1, 2] }, r: { values: [0.6, 0.8, 1] }, v: { values: [1, 2, 3, 4] } },
+    torba: { m: { values: [1, 2, 3] }, r: { values: [0.8, 1, 1.5] }, v: { values: [2, 3, 4, 6] } },
+    top: { m: { values: [4, 5, 6, 7] }, r: { values: [1.2, 1.5, 2] }, v: { values: [6, 8, 10, 12] } },
+    kisi: { m: { values: [30, 40, 50, 60] }, r: { values: [3, 4, 5] }, v: { values: [2, 3, 4] } },
+  };
+  const DS = [ // kurgu başına: [tür, zemin, rs, tr/en/de nesne adı ve ortam, alt yazı]
+    ["disk", "liq", 2, "buz"], ["kare", "liq2", 1, "masa"], ["torba", "liq3", 1.5, "cam"], ["top", "", 2, "çim"], ["kisi", "liq2", 5, "pist"],
+  ];
+  const dfig = (k, ekle) => (v, f) => donen(f, Object.assign({ bg: DS[k][1], tur: DS[k][0], rs: DS[k][2], m: f.n(v.m) + " kg", r: v.r, rm: "r = " + f.n(v.r) + " m", v: "v = " + f.n(v.v) + " m/s" }, ekle ? ekle(v, f) : {}));
+  const dTxt = {
+    1: ["Buz pistinde {m} kg'lık bir disk, merkezdeki sabit bir çiviye bağlı ipin ucunda {r} m yarıçaplı çemberde {v} m/s hızla dönüyor.", "On an ice rink a {m} kg disc on a string tied to a fixed peg at the centre moves in a circle of radius {r} m at {v} m/s.", "Auf einer Eisbahn bewegt sich eine {m}-kg-Scheibe an einer Schnur, die an einem festen Pflock in der Mitte befestigt ist, auf einem Kreis mit Radius {r} m mit {v} m/s."],
+    2: ["Sürtünmesiz bir masada {m} kg'lık bir blok, masadaki delikten geçen ipin ucunda {r} m yarıçaplı çemberde {v} m/s hızla dönüyor.", "On a frictionless table a {m} kg block on a string through a hole in the table moves in a circle of radius {r} m at {v} m/s.", "Auf einem reibungsfreien Tisch bewegt sich ein {m}-kg-Block an einer Schnur durch ein Loch im Tisch auf einem Kreis mit Radius {r} m mit {v} m/s."],
+    3: ["Bir kum torbası ({m} kg) cam bir tezgâhta, tezgâhın ortasındaki delikten alta geçen ince bir iple tutulmaktadır; torba delik çevresinde {r} m yarıçaplı bir çember çizerek {v} m/s süratle dolanıyor.", "A sandbag ({m} kg) is held on a glass bench by a thin cord that passes down through a hole in the middle of the bench; the bag circles the hole on a circle of radius {r} m with a speed of {v} m/s.", "Ein Sandsack ({m} kg) wird auf einer Glasplatte von einer dünnen Schnur gehalten, die durch ein Loch in der Mitte nach unten läuft; der Sack umkreist das Loch auf einem Kreis mit Radius {r} m mit {v} m/s."],
+    4: ["Bir atlet, {m} kg'lık atma çekicini {r} m yarıçaplı çemberde {v} m/s hızla çeviriyor.", "An athlete swings a {m} kg hammer in a circle of radius {r} m at {v} m/s.", "Eine Athletin schwingt einen {m}-kg-Hammer auf einem Kreis mit Radius {r} m mit {v} m/s."],
+    5: ["Kütlesi {m} kg olan bir çocuk, {r} m yarıçaplı dairesel bir pistte {v} m/s hızla koşuyor.", "A child of mass {m} kg runs at {v} m/s along a circular track of radius {r} m.", "Ein Kind der Masse {m} kg läuft mit {v} m/s auf einer Kreisbahn mit Radius {r} m."],
+  };
+  const dT = (k, soru) => X((w) => w(dTxt[k][0] + " " + soru[0], dTxt[k][1] + " " + soru[1], dTxt[k][2] + " " + soru[2]));
+  const S1 = ["Dönme merkezine göre açısal momentumunun büyüklüğü kaç kg·m²/s'dir?", "What is the magnitude of its angular momentum about the centre of rotation, in kg·m²/s?", "Wie groß ist der Betrag seines Drehimpulses bezüglich des Drehzentrums in kg·m²/s?"];
+  const dsteps = (v, k) => X((w) => [w("Hız yarıçapa dik olduğu için L = m·v·r.", "The velocity is perpendicular to the radius, so L = m·v·r.", "Die Geschwindigkeit steht senkrecht zum Radius, also L = m·v·r."),
+    w("L = {m}·{v}·{r} = {y} kg·m²/s.", "L = {m}·{v}·{r} = {y} kg·m²/s.", "L = {m}·{v}·{r} = {y} kg·m²/s.")]);
+  void nm;
+  const dkolay = (k) => Object.assign({ vars: Object.assign({}, dvars[DS[k - 1][0]], { y: "m * v * r" }),
+    where: [isInt("y", 1), ...dist(["y", "m * v", "m * v * r * r", "m * v / r", "m * r"], 1)],
+    answer: "y", distractors: ["m * v", "m * v * r * r", "m * v / r", "m * r"], figure: dfig(k - 1), text: dT(k, S1), steps: dsteps(null, k) });
+
+  QB.add({
+    id: "fiz12-momentum-acisal-mvr-kolay", subject: "fizik", topic: "momentum", grade: 12, level: 1,
+    aile: "m12b-acisal-ip", outcome: "FİZ.12.1.6",
+    unit: "kg·m²/s", decimals: 1,
+    scenarios: [1, 2, 3, 4, 5].map(dkolay),
+  });
 })();
