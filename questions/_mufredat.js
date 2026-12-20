@@ -1797,6 +1797,8 @@ QB.curriculum({
   "yazili-bilim-ht1-deney-degiskenler-sonuc": 9,  // FİZ.9.1.1 bilimsel yöntem: değişkenler, veriden sonuç
   "yazili-bilim-ht1-turetilmis-nicelik-skaler-vektor": 9,  // FİZ.9.2.1 ve FİZ.9.2.2 temel/türetilmiş nicelikler, skaler/vektörel
   // --- #225 fizik-12-enerji.js ---
+  "fiz12-enerji-cukur-yukselme-kolay": 12,             // FİZ.12.2.4
   // --- #225 fizik-12-tork.js ---
   // --- #225 fizik-12-momentum.js ---
+  "fiz12-momentum-km-hizi-kolay": 12, // FİZ.12.1.4
 });

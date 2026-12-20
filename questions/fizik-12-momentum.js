@@ -11,4 +11,86 @@
   void X; void FC; void L3; void H; void isInt; void dist;
 
   // ===== KALIPLAR BURAYA (aile başına bir blok) =====
+  // Ortak sahne: zeminde yan yana cisimler (kütle büyüdükçe çizim büyür). o: {zemin, items: [{tur, m, mmax, et, v, yon, ok}], alt, H}
+  const bw = (m, mx) => Math.round(38 + 22 * Math.sqrt(m / mx));
+  const sahne = (f, o) => {
+    const Hh = o.H || 138, s = f.svg(340, Hh), yz = o.yz || Hh - 42, n = o.items.length, xs = n === 1 ? [170] : n === 2 ? [84, 256] : [58, 170, 282];
+    const norm = o.items.filter((it) => it.tur !== "kisi"), kis = o.items.filter((it) => it.tur === "kisi");
+    s.add(f.arabaDizisi({ x1: 14, x2: 326, yz, zemin: o.zemin, araclar: o.items.map((it, i) => { if (it.tur === "kisi") return null; const w = bw(it.m, it.mmax || it.m), b = Object.assign({ x: xs[i], w, h: Math.round(w * 0.55) }, it); if (b.tur === "ball") { b.r = Math.round(14 + 5 * Math.sqrt(it.m / (it.mmax || it.m))); } return b; }).filter(Boolean) }));
+    void norm;
+    o.items.forEach((it, i) => {
+      if (it.tur !== "kisi") return;
+      const h = Math.round(34 + 14 * Math.sqrt(it.m / (it.mmax || it.m))), x = xs[i], ya = yz - h - 18;
+      s.add(f.kisi(x, yz, h, it.yon || 1), f.arrow(x - (it.yon || 1) * (it.ok || 30) / 2, ya, x + (it.yon || 1) * (it.ok || 30) / 2, ya, "acc", 8), H(f, x, ya - 11, it.v, { cls: "b" }), H(f, x, ya - 26, it.et, { cls: "mut", size: 11 }));
+    });
+    if (o.alt) s.add(H(f, 170, Hh - 8, o.alt, { cls: "mut" }));
+    return s;
+  };
+  const kg = (n) => n + " kg";
+
+  // =====================================================================================
+  // Aile "m12b-km-hizi": kütle merkezinin hızı v_km = Σp / Σm (FİZ.12.1.4)
+  // =====================================================================================
+  QB.add({
+    id: "fiz12-momentum-km-hizi-kolay", subject: "fizik", topic: "momentum", grade: 12, level: 1,
+    aile: "m12b-km-hizi", outcome: "FİZ.12.1.4",
+    unit: "m/s", decimals: 1,
+    scenarios: [
+      { // k1 hava rayı arabaları zıt yönde
+        vars: { m1: { values: [1, 2, 3] }, m2: { values: [1, 2, 3, 4] }, v1: { values: [3, 4, 5, 6] }, u: { values: [1, 2, 3] }, y: "(m1 * v1 - m2 * u) / (m1 + m2)" },
+        where: ["y > 0", isInt("y", 1), ...dist(["y", "(v1 - u) / 2", "(m1 * v1 + m2 * u) / (m1 + m2)", "(m1 * v1 - m2 * u) / m2", "(m1 * v1 - m2 * u) / m1"], 1)],
+        answer: "y", distractors: ["(v1 - u) / 2", "(m1 * v1 + m2 * u) / (m1 + m2)", "(m1 * v1 - m2 * u) / m2", "(m1 * v1 - m2 * u) / m1"],
+        figure: (v, f) => sahne(f, { items: [{ tur: "cart", m: v.m1, mmax: 4, et: kg(v.m1), v: "v₁ = " + f.n(v.v1), yon: 1 }, { tur: "cart", m: v.m2, mmax: 4, et: kg(v.m2), v: "v₂ = " + f.n(v.u), yon: -1 }], alt: FC(f, "hava rayı; hızlar m/s", "air track; speeds in m/s", "Luftkissenbahn; Geschwindigkeiten in m/s") }),
+        text: X((w) => w("Sürtünmesiz bir hava rayında kütleleri {m1} kg ve {m2} kg olan iki araba karşı karşıya, sırasıyla {v1} m/s ve {u} m/s hızla ilerliyor ({m1} kg'lık olan sağa gidiyor). İki arabadan oluşan sistemin kütle merkezi kaç m/s hızla hareket eder? (Sağ yönü pozitif alıp büyüklüğü bulun.)",
+          "Two carts of mass {m1} kg and {m2} kg move towards each other on a frictionless air track at {v1} m/s and {u} m/s respectively (the {m1} kg cart goes to the right). How fast, in m/s, does the centre of mass of the two-cart system move? (Take right as positive and give the magnitude.)",
+          "Auf einer reibungsfreien Luftkissenbahn fahren zwei Wagen der Massen {m1} kg und {m2} kg mit {v1} m/s bzw. {u} m/s aufeinander zu (der {m1}-kg-Wagen fährt nach rechts). Mit welcher Geschwindigkeit in m/s bewegt sich der Massenmittelpunkt des Systems? (Rechts positiv, Betrag angeben.)")),
+        steps: X((w) => [w("v_km = Σp / Σm = (m₁v₁ + m₂v₂) / (m₁ + m₂); karşı yöndeki hız eksi alınır.", "v_cm = Σp / Σm = (m₁v₁ + m₂v₂) / (m₁ + m₂); the velocity in the opposite direction is negative.", "v_SP = Σp / Σm = (m₁v₁ + m₂v₂) / (m₁ + m₂); die Geschwindigkeit in Gegenrichtung ist negativ."),
+          w("v_km = ({m1}·{v1} − {m2}·{u}) / ({m1} + {m2}) = {y} m/s.", "v_cm = ({m1}·{v1} − {m2}·{u}) / ({m1} + {m2}) = {y} m/s.", "v_SP = ({m1}·{v1} − {m2}·{u}) / ({m1} + {m2}) = {y} m/s.")]),
+      },
+      { // k2 buzda iki kızak aynı yönde
+        vars: { m1: { values: [30, 40, 50, 60] }, m2: { values: [20, 30, 40, 60] }, v1: { values: [2, 3, 4, 5, 6] }, u: { values: [1, 2, 3] }, y: "(m1 * v1 + m2 * u) / (m1 + m2)" },
+        where: ["u < v1", "m1 * v1 > m2 * u", isInt("y", 1), ...dist(["y", "(v1 + u) / 2", "(m1 * v1 - m2 * u) / (m1 + m2)", "(m1 * v1 + m2 * u) / m1", "(m1 * v1 + m2 * u) / m2"], 1)],
+        answer: "y", distractors: ["(v1 + u) / 2", "(m1 * v1 - m2 * u) / (m1 + m2)", "(m1 * v1 + m2 * u) / m1", "(m1 * v1 + m2 * u) / m2"],
+        figure: (v, f) => sahne(f, { zemin: "buz", items: [{ tur: "sled", m: v.m1, mmax: 60, et: kg(v.m1), v: "v₁ = " + f.n(v.v1), yon: 1 }, { tur: "sled", m: v.m2, mmax: 60, et: kg(v.m2), v: "v₂ = " + f.n(v.u), yon: 1 }], alt: FC(f, "donmuş göl; hızlar m/s", "frozen lake; speeds in m/s", "zugefrorener See; Geschwindigkeiten in m/s") }),
+        text: X((w) => w("Donmuş bir gölde, çocuklarla birlikte kütleleri {m1} kg ve {m2} kg olan iki kızak aynı yönde kayıyor; hızları sırasıyla {v1} m/s ve {u} m/s'dir (sürtünme ihmal). İki kızaktan oluşan sistemin kütle merkezinin hızı kaç m/s'dir?",
+          "On a frozen lake, two sleds with their riders, of mass {m1} kg and {m2} kg, glide in the same direction at {v1} m/s and {u} m/s respectively (ignore friction). What is the speed, in m/s, of the centre of mass of the two-sled system?",
+          "Auf einem zugefrorenen See gleiten zwei Schlitten samt Kindern der Massen {m1} kg und {m2} kg in dieselbe Richtung, mit {v1} m/s bzw. {u} m/s (Reibung vernachlässigt). Wie groß ist die Geschwindigkeit des Massenmittelpunkts des Systems in m/s?")),
+        steps: X((w) => [w("Aynı yönde giden cisimlerde momentumlar toplanır: Σp = m₁v₁ + m₂v₂.", "For bodies moving the same way the momenta add: Σp = m₁v₁ + m₂v₂.", "Bei gleicher Richtung addieren sich die Impulse: Σp = m₁v₁ + m₂v₂."),
+          w("v_km = ({m1}·{v1} + {m2}·{u}) / ({m1} + {m2}) = {y} m/s.", "v_cm = ({m1}·{v1} + {m2}·{u}) / ({m1} + {m2}) = {y} m/s.", "v_SP = ({m1}·{v1} + {m2}·{u}) / ({m1} + {m2}) = {y} m/s.")]),
+      },
+      { // k3 bilye ve blok (masa): zıt yönde
+        vars: { m1: { values: [1, 2, 3] }, m2: { values: [2, 3, 4, 6] }, v1: { values: [4, 6, 8, 10] }, u: { values: [1, 2, 3] }, y: "(m1 * v1 - m2 * u) / (m1 + m2)" },
+        where: ["y > 0", isInt("y", 1), ...dist(["y", "(v1 - u) / 2", "(m1 * v1 + m2 * u) / (m1 + m2)", "(m1 * v1 - m2 * u) / m2", "(m1 * v1 - m2 * u) / m1"], 1)],
+        answer: "y", distractors: ["(v1 - u) / 2", "(m1 * v1 + m2 * u) / (m1 + m2)", "(m1 * v1 - m2 * u) / m2", "(m1 * v1 - m2 * u) / m1"],
+        figure: (v, f) => sahne(f, { zemin: "parke", items: [{ tur: "ball", m: v.m1, mmax: 6, et: kg(v.m1), v: "v₁ = " + f.n(v.v1), yon: 1 }, { tur: "block", m: v.m2, mmax: 6, et: kg(v.m2), v: "v₂ = " + f.n(v.u), yon: -1 }], alt: FC(f, "sürtünmesiz masa; hızlar m/s", "frictionless table; speeds in m/s", "reibungsfreier Tisch; Geschwindigkeiten in m/s") }),
+        text: X((w) => w("Sürtünmesiz bir masada {m1} kg'lık çelik bir bilye sağa {v1} m/s hızla, {m2} kg'lık bir blok ise sola {u} m/s hızla kayıyor. Bilye–blok sisteminin kütle merkezi hangi büyüklükte hızla (m/s) ve hangi yönde gider? Büyüklüğü bulun.",
+          "On a frictionless table a {m1} kg steel ball rolls to the right at {v1} m/s and a {m2} kg block slides to the left at {u} m/s. What is the magnitude, in m/s, of the velocity of the centre of mass of the ball–block system?",
+          "Auf einem reibungsfreien Tisch rollt eine {m1}-kg-Stahlkugel mit {v1} m/s nach rechts und ein {m2}-kg-Block gleitet mit {u} m/s nach links. Wie groß ist der Betrag der Geschwindigkeit des Massenmittelpunkts von Kugel und Block in m/s?")),
+        steps: X((w) => [w("Sağa pozitif: Σp = {m1}·{v1} − {m2}·{u} = {=m1*v1-m2*u} kg·m/s; Σm = {=m1+m2} kg.", "Right positive: Σp = {m1}·{v1} − {m2}·{u} = {=m1*v1-m2*u} kg·m/s; Σm = {=m1+m2} kg.", "Rechts positiv: Σp = {m1}·{v1} − {m2}·{u} = {=m1*v1-m2*u} kg·m/s; Σm = {=m1+m2} kg."),
+          w("v_km = {=m1*v1-m2*u} / {=m1+m2} = {y} m/s (sağa).", "v_cm = {=m1*v1-m2*u} / {=m1+m2} = {y} m/s (to the right).", "v_SP = {=m1*v1-m2*u} / {=m1+m2} = {y} m/s (nach rechts).")]),
+      },
+      { // k4 iki vagon (ton) rayda zıt yönde
+        vars: { m1: { values: [10, 20, 30] }, m2: { values: [10, 20, 30, 40] }, v1: { values: [4, 6, 8] }, u: { values: [2, 3, 4] }, y: "(m1 * v1 - m2 * u) / (m1 + m2)" },
+        where: ["y > 0", isInt("y", 1), ...dist(["y", "(v1 - u) / 2", "(m1 * v1 + m2 * u) / (m1 + m2)", "(m1 * v1 - m2 * u) / m2", "(m1 * v1 - m2 * u) / m1"], 1)],
+        answer: "y", distractors: ["(v1 - u) / 2", "(m1 * v1 + m2 * u) / (m1 + m2)", "(m1 * v1 - m2 * u) / m2", "(m1 * v1 - m2 * u) / m1"],
+        figure: (v, f) => sahne(f, { zemin: "ray", items: [{ tur: "cart", m: v.m1, mmax: 40, et: v.m1 + " t", v: "v₁ = " + f.n(v.v1), yon: 1 }, { tur: "cart", m: v.m2, mmax: 40, et: v.m2 + " t", v: "v₂ = " + f.n(v.u), yon: -1 }], alt: FC(f, "manevra hattı; hızlar m/s", "shunting yard; speeds in m/s", "Rangiergleis; Geschwindigkeiten in m/s") }),
+        text: X((w) => w("Bir manevra hattında {m1} ton ve {m2} ton kütleli iki boş vagon aynı rayda birbirine doğru gidiyor; hızları {v1} m/s ve {u} m/s'dir. Vagonlar henüz çarpışmamıştır. İki vagonun kütle merkezinin hızı kaç m/s'dir?",
+          "On a shunting line two empty wagons of {m1} t and {m2} t approach each other on the same track at {v1} m/s and {u} m/s. They have not collided yet. What is the speed, in m/s, of the centre of mass of the two wagons?",
+          "Auf einem Rangiergleis fahren zwei leere Waggons der Massen {m1} t und {m2} t mit {v1} m/s und {u} m/s auf demselben Gleis aufeinander zu. Sie sind noch nicht zusammengestoßen. Wie groß ist die Geschwindigkeit des Massenmittelpunkts der beiden Waggons in m/s?")),
+        steps: X((w) => [w("Kütleler aynı birimde (ton) alınabilir: v_km = (m₁v₁ − m₂v₂) / (m₁ + m₂).", "The masses can stay in the same unit (tonnes): v_cm = (m₁v₁ − m₂v₂) / (m₁ + m₂).", "Die Massen dürfen in derselben Einheit (t) bleiben: v_SP = (m₁v₁ − m₂v₂) / (m₁ + m₂)."),
+          w("v_km = ({m1}·{v1} − {m2}·{u}) / {=m1+m2} = {y} m/s.", "v_cm = ({m1}·{v1} − {m2}·{u}) / {=m1+m2} = {y} m/s.", "v_SP = ({m1}·{v1} − {m2}·{u}) / {=m1+m2} = {y} m/s.")]),
+      },
+      { // k5 üç patenci buzda
+        vars: { m1: { values: [40, 60] }, m2: { values: [50, 60, 80] }, m3: { values: [40, 50, 70] }, v1: { values: [2, 3, 4] }, v2: { values: [1, 2] }, v3: { values: [1, 2, 3] }, y: "(m1 * v1 + m2 * v2 - m3 * v3) / (m1 + m2 + m3)" },
+        where: ["y > 0", isInt("y", 1), ...dist(["y", "(v1 + v2 - v3) / 3", "(m1 * v1 + m2 * v2 + m3 * v3) / (m1 + m2 + m3)", "(m1 * v1 + m2 * v2 - m3 * v3) / m3", "(m1 * v1 + m2 * v2 - m3 * v3) / (m1 + m2)"], 1)],
+        answer: "y", distractors: ["(v1 + v2 - v3) / 3", "(m1 * v1 + m2 * v2 + m3 * v3) / (m1 + m2 + m3)", "(m1 * v1 + m2 * v2 - m3 * v3) / m3", "(m1 * v1 + m2 * v2 - m3 * v3) / (m1 + m2)"],
+        figure: (v, f) => sahne(f, { zemin: "buz", H: 158, items: [{ tur: "kisi", m: v.m1, mmax: 80, et: kg(v.m1), v: "v₁ = " + f.n(v.v1), yon: 1, ok: 26 }, { tur: "kisi", m: v.m2, mmax: 80, et: kg(v.m2), v: "v₂ = " + f.n(v.v2), yon: 1, ok: 22 }, { tur: "kisi", m: v.m3, mmax: 80, et: kg(v.m3), v: "v₃ = " + f.n(v.v3), yon: -1, ok: 26 }], alt: FC(f, "buz pisti; hızlar m/s", "ice rink; speeds in m/s", "Eisbahn; Geschwindigkeiten in m/s") }),
+        text: X((w) => w("Buz pistinde kütleleri {m1} kg, {m2} kg ve {m3} kg olan üç patenci aynı doğru üzerinde kayıyor. İlk ikisi sağa {v1} m/s ve {v2} m/s, üçüncüsü sola {v3} m/s hızla gidiyor. Üç patencinin kütle merkezi kaç m/s hızla hareket eder? (Büyüklüğü bulun.)",
+          "Three skaters of mass {m1} kg, {m2} kg and {m3} kg glide along one line on an ice rink. The first two move to the right at {v1} m/s and {v2} m/s, the third to the left at {v3} m/s. How fast, in m/s, does the centre of mass of the three skaters move? (Give the magnitude.)",
+          "Auf einer Eisbahn gleiten drei Eisläufer der Massen {m1} kg, {m2} kg und {m3} kg auf einer Geraden. Die ersten beiden fahren mit {v1} m/s und {v2} m/s nach rechts, der dritte mit {v3} m/s nach links. Wie schnell in m/s bewegt sich der Massenmittelpunkt der drei? (Betrag angeben.)")),
+        steps: X((w) => [w("Üç cisim için Σp = m₁v₁ + m₂v₂ − m₃v₃ (sola giden eksi) ve Σm = m₁ + m₂ + m₃.", "For three bodies Σp = m₁v₁ + m₂v₂ − m₃v₃ (leftwards negative) and Σm = m₁ + m₂ + m₃.", "Für drei Körper: Σp = m₁v₁ + m₂v₂ − m₃v₃ (nach links negativ), Σm = m₁ + m₂ + m₃."),
+          w("v_km = {=m1*v1+m2*v2-m3*v3} / {=m1+m2+m3} = {y} m/s.", "v_cm = {=m1*v1+m2*v2-m3*v3} / {=m1+m2+m3} = {y} m/s.", "v_SP = {=m1*v1+m2*v2-m3*v3} / {=m1+m2+m3} = {y} m/s.")]),
+      },
+    ],
+  });
 })();
