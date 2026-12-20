@@ -1822,4 +1822,9 @@ QB.curriculum({
   "fiz12-dalga-iki-renk-konum-orta": 12,  // FİZ.12.3.3 ışıkta girişim (iki renk, çift yarık)
   "fiz12-dalga-iki-renk-bilinmeyen-zor": 12,  // FİZ.12.3.3 ışıkta girişim (iki renk, çift yarık)
   "fiz12-dalga-iki-renk-acik": 12,  // FİZ.12.3.3 ışıkta girişim (iki renk, çift yarık)
+  // --- questions/fizik-12-modern.js (#222) ---
+  "fiz12-modern-goreli-enerji-kolay": 0,  // özel görelilik Maarif 12'de yok (AYT)
+  "fiz12-modern-goreli-hiz-orta": 0,  // özel görelilik Maarif 12'de yok (AYT)
+  "fiz12-modern-goreli-omur-zor": 0,  // özel görelilik Maarif 12'de yok (AYT)
+  "fiz12-modern-goreli-enerji-acik": 12,  // FİZ.12.4.1 modern fiziğin doğuşu (kütle-enerji)
 });

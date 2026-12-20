@@ -1,0 +1,33 @@
+// Bağımsız çözümler: questions/fizik-12-modern.js (#222).
+// Görelilik: γ, verilen hız oranından (v/c) 1/√(1 − β²) ile hesaplanır (soruda verilen 1,25 ve 5/3 kopyalanmaz);
+// enerjiler MeV'de; ters sorularda β ikiye bölmeyle aranır.
+"use strict";
+const S = {};
+const gam = (beta) => 1 / Math.sqrt(1 - beta * beta);
+const r1 = (x) => Math.round(x * 10) / 10;
+S["fiz12-modern-goreli-enerji-kolay"] = (s) => {
+  const g = gam(s.b / 10);
+  if (s.kurgu === 3) return r1(g * s.mc2 * 1000);
+  if (s.kurgu === 5) return r1((g - 1) * s.mc2);
+  return r1(g * s.mc2);
+};
+
+const betaOf = (g) => { let lo = 0, hi = 0.999999; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (gam(m) < g) lo = m; else hi = m; } return (lo + hi) / 2; };
+const r2 = (x) => Math.round(x * 100) / 100;
+S["fiz12-modern-goreli-hiz-orta"] = (s) => {
+  const k = s.kurgu, be = s.b > 10 ? s.b / 100 : s.b / 10;
+  const g = k === 2 ? s.Ek / 511 : k === 4 ? 1 + s.K / s.mc2 : k === 5 ? gam(be) : s.E / s.mc2;
+  return r2(betaOf(g));
+};
+const c0 = 3e8;
+S["fiz12-modern-goreli-omur-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 5) { const bg = s.D / (c0 * 2.2e-6); let lo = 0, hi = 0.9999; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (m * gam(m) < bg) lo = m; else hi = m; } const be = (lo + hi) / 2; return r1((gam(be) - 1) * s.mc2); }
+  const g = 1 + s.K / s.mc2, be = betaOf(g);
+  if (k === 3) return r2(g * 2.2);
+  const d = be * c0 * g * s.t0;
+  return k === 1 ? Math.round(d) : r2(d);
+};
+S["fiz12-modern-goreli-enerji-acik"] = { parts: { 0: (s) => r1(gam(s.b / 10) * s.mc2), 1: (s) => r1((gam(s.b / 10) - 1) * s.mc2) } };
+
+module.exports = S;
