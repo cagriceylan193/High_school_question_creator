@@ -8,9 +8,12 @@
 //   · Sayılar (asal çarpanlar, bölenler, bölünebilme, EBOB, EKOK) · Nicelikler ve Değişimler (ikinci dereceden, karekök ve
 //   rasyonel fonksiyonlar, ters fonksiyon, denklem ve eşitsizlikler) · Sayma, Algoritma ve Bilişim (sıralama ve seçme)
 //   · Analitik İnceleme (uzaklık, bölen nokta, doğrunun eğimi, paralel doğrular, kesişim) · Veriden Olasılığa.
-// 9 / 10 = kalıbın bütün kurguları o sınıfın programına uyuyor; kalıp hem o sınıfta hem TYT'de çıkar.
+// 11. sınıf temaları: İstatistiksel Araştırma Süreci (iki nicel değişken, serpme diyagramı, korelasyon) · Geometrik Şekiller
+//   (dörtgenler, özel dörtgenler, içbükey/dışbükey çokgenler) · Nicelikler ve Değişimler (trigonometrik fonksiyonlar, radyan,
+//   esas ölçü; üstel ve logaritmik fonksiyonlar, denklem ve eşitsizlikler; fonksiyonların bileşkesi ve dört işlem).
+// 9 / 10 / 11 = kalıbın bütün kurguları o sınıfın programına uyuyor; kalıp hem o sınıfta hem TYT'de çıkar.
 // 0 = Maarif programıyla eşlenmedi ya da kurgularından biri programın dışında (rasyonel sayılar ve yüzde ortaokulda;
-//     bileşke fonksiyon ve polinomlar sonraki sınıflarda): kalıp yalnız TYT/AYT'de çıkar.
+//     polinomlar ve diziler 9–11. sınıf programlarında yok): kalıp yalnız TYT/AYT'de çıkar.
 QB.curriculum({
   "mat-tyt-ebob-ekok-dogrudan": 10,
   "mat-tyt-ebob-ekok-kalan": 10,
@@ -77,7 +80,7 @@ QB.curriculum({
   "mat-tyt-pisagor": 9,
   "mat-tyt-benzerlik": 9,
   "mat-tyt-alan-cevre": 0,
-  "mat-tyt-cokgen": 0,
+  "mat-tyt-cokgen": 11,
   "mat-tyt-mantik-baglac": 9,
   "mat-tyt-algoritma": 9,
   "mat-tyt-ceyrekler": 9,
@@ -91,13 +94,13 @@ QB.curriculum({
   "mat-ayt-ucgen-alan-sin": 10,
   "mat-ayt-kosinus-teoremi": 10,
   "mat-ayt-sinus-teoremi": 10,
-  "mat-ayt-aci-olcu": 0,
-  "mat-ayt-log-deger": 0,
-  "mat-ayt-log-ozellik": 0,
-  "mat-ayt-log-denklem": 0,
-  "mat-ayt-ustel-buyume": 0,
-  "mat-ayt-basamak-log": 0,
-  "mat-ayt-ustel-fonksiyon": 0,
+  "mat-ayt-aci-olcu": 11,
+  "mat-ayt-log-deger": 11,
+  "mat-ayt-log-ozellik": 11,
+  "mat-ayt-log-denklem": 11,
+  "mat-ayt-ustel-buyume": 11,
+  "mat-ayt-basamak-log": 11,
+  "mat-ayt-ustel-fonksiyon": 11,
   "mat-ayt-aritmetik-terim": 0,
   "mat-ayt-aritmetik-toplam": 0,
   "mat-ayt-geometrik-terim": 0,
@@ -114,8 +117,8 @@ QB.curriculum({
   "mat-ayt-grafik-donusum": 0,
   "mat-ayt-esitsizlik-2": 0,
   "mat-ayt-parabol-denklem": 0,
-  "mat-tyt-dortgen-alan": 0,
-  "mat-tyt-dikdortgen-kosegen": 0,
+  "mat-tyt-dortgen-alan": 11,
+  "mat-tyt-dikdortgen-kosegen": 11,
   "mat-tyt-cember-daire": 0,
   "mat-tyt-daire-dilimi": 0,
   "mat-tyt-cember-aci": 0,
@@ -126,7 +129,7 @@ QB.curriculum({
   "mat-tyt-ozel-ucgen": 0,
   "mat-tyt-teget": 0,
   "mat-tyt-boyali-alan": 0,
-  "mat-tyt-kare-dikdortgen-problem": 0,
+  "mat-tyt-kare-dikdortgen-problem": 11,
   "mat-tyt-ucgen-alan-2": 0,
   "mat-tyt-cevre-alan-iliski": 0,
   "mat-tyt-kup": 0,
@@ -169,4 +172,9 @@ QB.curriculum({
   "mat-tyt-olcek-birim": 0,
   "mat-tyt-ucret-tarife": 0,
   "mat-tyt-tablo-okuma": 0,
+  "mat-11-bileske-deger": 11,
+  "mat-11-bileske-bilinmeyen": 11,
+  "mat-11-bileske-ters": 11,
+  "mat-11-fonk-dort-islem": 11,
+  "mat-11-fonk-islem-tanim": 11,
 });
