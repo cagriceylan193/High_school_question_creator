@@ -80,4 +80,35 @@ S["fiz12-cembersel-kase-zor"] = (s) => {
   const w1 = kase(s.R, s.th).w, t2 = kaseAci(s.R, 2 * w1); return Math.round(100 * s.R * (1 - Math.cos(t2)));
 };
 S["fiz12-cembersel-kase-acik"] = { parts: { 0: (s) => { const t = kaseAci(s.R, s.w); return Math.round(100 * s.R * (1 - Math.cos(t))); }, 1: (s) => { const t = kaseAci(s.R, s.w); return r(s.m * gK / Math.cos(t), 1); } } };
+// iki/üç cisim tek ipte: ivme, konumun sayısal ikinci türevinden (x = r·cos ωt, y = r·sin ωt); gerilmeler dıştan içe Newton 2. yasasıyla
+const ivme = (r, w) => { const h = 1e-4, P = (t) => [r * Math.cos(w * t), r * Math.sin(w * t)], a = P(-h), b = P(0), c = P(h); return Math.hypot(a[0] - 2 * b[0] + c[0], a[1] - 2 * b[1] + c[1]) / (h * h); };
+const gerilmeler = (ms, rs, w) => { const T = new Array(ms.length).fill(0); let dis = 0; for (let i = ms.length - 1; i >= 0; i--) { dis += ms[i] * ivme(rs[i], w); T[i] = dis; } return T; };
+const yuz = (x) => Math.round(x * 100) / 100, on = (x) => Math.round(x * 10) / 10;
+const wBul = (hedef, g) => { let lo = 0, hi = 100; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (g(m) < hedef) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-cembersel-iki-kutle-kolay"] = (s) => {
+  const k = s.kurgu, ms = [s.m1, s.m2], rs = [s.r1, s.r1 + s.d];
+  if (k === 1) return yuz(gerilmeler(ms, rs, s.w)[1]);
+  if (k === 2) return yuz(gerilmeler(ms, rs, s.w)[0]);
+  if (k === 3) return yuz(gerilmeler(ms, rs, s.v2 / rs[1])[0]);
+  if (k === 4) return yuz(gerilmeler(ms, rs, 2 * 3 / s.T)[0]);
+  const T = gerilmeler(ms, rs, 1); return yuz(T[0] / T[1]);
+};
+S["fiz12-cembersel-iki-kutle-orta"] = (s) => {
+  const k = s.kurgu, rs = [s.r1, s.r1 + (s.d || 0)];
+  if (k === 1) return on(wBul(s.T1, (w) => gerilmeler([s.m1, s.m2], rs, w)[0]));
+  if (k === 2) { let lo = 0, hi = 100; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2, T = gerilmeler([m, s.m2], rs, 1); if (T[0] / T[1] < s.o) lo = m; else hi = m; } return yuz((lo + hi) / 2); }
+  if (k === 3) return on(wBul(s.Tm, (w) => Math.max(...gerilmeler([s.m1, s.m2], rs, w))));
+  if (k === 4) return yuz((s.T1 - s.T2) / ivme(s.r1, s.w));
+  let lo = 0, hi = s.r2; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2, T = gerilmeler([s.m1, s.m2], [m, s.r2], 1); if (T[0] / T[1] < s.o) lo = m; else hi = m; } return yuz((lo + hi) / 2);
+};
+S["fiz12-cembersel-iki-kutle-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yuz(gerilmeler([s.m, s.m, s.m], [s.r, 2 * s.r, 3 * s.r], s.w)[0]);
+  if (k === 2) { const w = wBul(s.T1, (x) => gerilmeler([1, 1, 1], [1, 2, 3], x)[0]); return yuz(gerilmeler([1, 1, 1], [1, 2, 3], w)[1]); }
+  const ms = [s.m1, s.m2], rs = [s.r1, s.r1 + s.d];
+  if (k === 3) return on(wBul(0.5, (w) => { const T = gerilmeler(ms, rs, w); return T[0] > s.Ta || T[1] > s.Tb ? 1 : 0; }));
+  if (k === 4) { const w = wBul(s.T1, (x) => gerilmeler(ms, rs, x)[0]); return yuz(0.5 * (ms[0] * (w * rs[0]) ** 2 + ms[1] * (w * rs[1]) ** 2)); }
+  const once = gerilmeler(ms, rs, 1)[0], sonra = gerilmeler([s.m1], [s.r1], 1)[0]; return on(100 * (once - sonra) / once);
+};
+S["fiz12-cembersel-iki-kutle-acik"] = { parts: { 0: (s) => yuz(gerilmeler([s.m1, s.m2], [s.r1, s.r1 + s.d], s.w)[1]), 1: (s) => yuz(gerilmeler([s.m1, s.m2], [s.r1, s.r1 + s.d], s.w)[0]) } };
 module.exports = S;
