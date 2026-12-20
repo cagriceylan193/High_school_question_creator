@@ -30,4 +30,31 @@ S["fiz12-modern-goreli-omur-zor"] = (s) => {
 };
 S["fiz12-modern-goreli-enerji-acik"] = { parts: { 0: (s) => r1(gam(s.b / 10) * s.mc2), 1: (s) => r1((gam(s.b / 10) - 1) * s.mc2) } };
 
+// Çift oluşumu / yok olma: enerji ve momentum korunumu keV'de; foton enerjisi E = hc/λ (hc = 1240 keV·pm verisi);
+// PET: iki fotonun yolları zaman adımlarıyla izlenir (c = 3·10⁸ m/s).
+const me = 511, HC = 1240;
+S["fiz12-modern-cift-olusum-kinetik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 4) return (2 * (me + s.K)) / 2;           // toplam enerji iki fotona eşit bölünür
+  if (k === 5) return r1(2 * s.mm);
+  const Kt = s.E - 2 * me;
+  return k === 3 ? Kt / 2 : Kt;
+};
+S["fiz12-modern-cift-olusum-dalgaboyu-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 4) return r2(HC / (2 * me));
+  if (k === 5) return r2(HC / (me + s.K));
+  return Math.round(HC / s.lam - 2 * me);
+};
+const cc = 3e8;
+S["fiz12-modern-cift-olusum-pet-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let lo = 0, hi = 1; for (let i = 0; i < 200; i++) { const x = (lo + hi) / 2; if ((2 * x) / cc < s.dt * 1e-9) lo = x; else hi = x; } return r1(((lo + hi) / 2) * 100); }
+  if (k === 2) return r2(HC / me);
+  if (k === 3) return r2(((s.D / 2 - s.x) / 100) / cc * 1e9);
+  if (k === 4) { const R = 0.4, x = s.x / 100; return r2(((R + x) / cc - (R - x) / cc) * 1e9); }
+  return Math.round((HC / s.lam - 2 * me) / 2);
+};
+S["fiz12-modern-cift-olusum-acik"] = { parts: { 0: () => 2 * me, 1: (s) => s.E - 2 * me } };
+
 module.exports = S;

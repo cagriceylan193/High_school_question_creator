@@ -1827,4 +1827,8 @@ QB.curriculum({
   "fiz12-modern-goreli-hiz-orta": 0,  // özel görelilik Maarif 12'de yok (AYT)
   "fiz12-modern-goreli-omur-zor": 0,  // özel görelilik Maarif 12'de yok (AYT)
   "fiz12-modern-goreli-enerji-acik": 12,  // FİZ.12.4.1 modern fiziğin doğuşu (kütle-enerji)
+  "fiz12-modern-cift-olusum-kinetik-kolay": 12,  // FİZ.12.4.6 standart model (madde-karşı madde, çift oluşumu)
+  "fiz12-modern-cift-olusum-dalgaboyu-orta": 12,  // FİZ.12.4.6 standart model (madde-karşı madde, çift oluşumu)
+  "fiz12-modern-cift-olusum-pet-zor": 12,  // FİZ.12.4.6 standart model (madde-karşı madde, çift oluşumu)
+  "fiz12-modern-cift-olusum-acik": 12,  // FİZ.12.4.6 standart model (madde-karşı madde, çift oluşumu)
 });
