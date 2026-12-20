@@ -5,7 +5,69 @@
 (function () {
   "use strict";
   const T = (tr, en, de) => ({ tr, en, de });
-  const add = (t) => QB.add({ subject: "matematik", topic: "mat-geometri", grade: 9, celdiriciIsaret: true, ...t });
+  // Şekiller (#221): SEKIL[id][i] i. kurgunun şeklidir (0 = ana şablon); null → o kurguda şekil yok.
+  const sekilli = (t) => {
+    const fg = SEKIL[t.id];
+    if (fg) {
+      t.figure = fg[0] || undefined;
+      (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; });
+    }
+    return t;
+  };
+  const add = (t) => QB.add(sekilli({ subject: "matematik", topic: "mat-geometri", grade: 9, celdiriciIsaret: true, ...t }));
+  const cm = (f, x, b = " cm") => f.n(x) + b;
+  const der = (f, x) => f.n(x) + "°";
+  const ucg = (f, t, o) => f.geoSahne(Object.assign({ noktalar: t, dolgu: [["A", "B", "C"]] }, o));
+  const SEKIL = {
+    "mat-tyt-ucgen-aci": [
+      (v, f) => ucg(f, f.ucgenAci(v.b, 180 - v.a - v.b), { acilar: [{ k: ["B", "A", "C"], et: der(f, v.a) }, { k: ["A", "B", "C"], et: der(f, v.b) }, { k: ["A", "C", "B"], et: "?" }] }),
+      (v, f) => { const t = f.ucgenAci(v.b, 180 - v.a - v.b); t.D = [1.5, 0]; return ucg(f, t, { kenarlar: [["C", "D"]], acilar: [{ k: ["B", "A", "C"], et: der(f, v.a) }, { k: ["A", "B", "C"], et: der(f, v.b) }, { k: ["A", "C", "D"], et: "?" }], konum: { D: [0, 12], C: [0, 14] } }); },
+      (v, f) => ucg(f, f.ucgenAci((180 - v.t) / 2, (180 - v.t) / 2), { acilar: [{ k: ["B", "A", "C"], et: der(f, v.t) }, { k: ["A", "B", "C"], et: "?" }], esit: [{ s: ["A", "B"] }, { s: ["A", "C"] }] }),
+      (v, f) => { const S = v.p + v.q + v.r; return ucg(f, f.ucgenAci((180 * v.q) / S, (180 * v.r) / S), { acilar: [{ k: ["B", "A", "C"], et: v.p + "k" }, { k: ["A", "B", "C"], et: v.q + "k" }, { k: ["A", "C", "B"], et: v.r + "k" }] }); },
+      (v, f) => { const a = (v.a * Math.PI) / 180; return ucg(f, { A: [0, Math.sin(a)], B: [0, 0], C: [Math.cos(a), 0] }, { acilar: [{ k: ["A", "C", "B"], et: der(f, v.a) }, { k: ["A", "B", "C"], dik: true }, { k: ["B", "A", "C"], et: "?" }] }); },
+    ],
+    "mat-tyt-ucgen-esitsizligi": [
+      (v, f) => ucg(f, f.ucgenKenar(Math.hypot(v.a, v.b) * 0.95, v.b, v.a), { etiket: [{ s: ["A", "B"], et: cm(f, v.a) }, { s: ["A", "C"], et: cm(f, v.b) }, { s: ["B", "C"], et: "?" }] }),
+      (v, f) => ucg(f, f.ucgenKenar(Math.hypot(v.a, v.b) * 0.95, v.b, v.a), { etiket: [{ s: ["A", "B"], et: cm(f, v.a, " m") }, { s: ["A", "C"], et: cm(f, v.b, " m") }, { s: ["B", "C"], et: "?" }] }),
+      (v, f) => ucg(f, f.ucgenKenar(Math.hypot(v.a, v.b) * 0.95, v.b, v.a), { etiket: [{ s: ["A", "B"], et: cm(f, v.a) }, { s: ["A", "C"], et: cm(f, v.b) }, { s: ["B", "C"], et: "x" }], yazi: [{ p: [Math.hypot(v.a, v.b) * 0.47, -0.3 * Math.max(v.a, v.b)], et: f.t({ tr: "Çevre = ?", en: "Perimeter = ?", de: "Umfang = ?" }) }] }),
+      (v, f) => ucg(f, f.ucgenKenar(v.a, v.c, v.b), { etiket: [{ s: ["A", "B"], et: cm(f, v.b) }, { s: ["B", "C"], et: cm(f, v.a) }, { s: ["A", "C"], et: cm(f, v.c) }] }),
+      (v, f) => ucg(f, f.ucgenKenar(Math.hypot(v.a, v.b) * 0.95, v.b, v.a), { etiket: [{ s: ["A", "B"], et: cm(f, v.a) }, { s: ["A", "C"], et: cm(f, v.b) }, { s: ["B", "C"], et: "x = ?" }] }),
+    ],
+    "mat-tyt-pisagor": [
+      (v, f) => ucg(f, { A: [0, v.a], B: [0, 0], C: [v.b, 0] }, { acilar: [{ k: ["A", "B", "C"], dik: true }], etiket: [{ s: ["A", "B"], et: cm(f, v.a) }, { s: ["B", "C"], et: cm(f, v.b) }, { s: ["A", "C"], et: "?" }] }),
+      (v, f) => ucg(f, { A: [0, v.a], B: [0, 0], C: [v.x, 0] }, { acilar: [{ k: ["A", "B", "C"], dik: true }], etiket: [{ s: ["B", "C"], et: "?" }, { s: ["A", "B"], et: cm(f, v.a) }, { s: ["A", "C"], et: cm(f, v.c) }] }),
+      (v, f) => ucg(f, { A: [0, v.x], B: [0, 0], C: [v.d, 0] }, { acilar: [{ k: ["A", "B", "C"], dik: true }], etiket: [{ s: ["A", "C"], et: cm(f, v.L, " m") }, { s: ["B", "C"], et: cm(f, v.d, " m") }, { s: ["A", "B"], et: "?" }] }),
+      (v, f) => f.geoSahne({ noktalar: { A: [0, 0], B: [v.b, 0], C: [v.b, v.a], D: [0, v.a] }, dolgu: [["A", "B", "C", "D"]], kenarlar: [{ s: ["A", "C"], kesik: true }], acilar: [{ k: ["B", "A", "D"], dik: true }], etiket: [{ s: ["A", "B"], et: cm(f, v.b) }, { s: ["B", "C"], et: cm(f, v.a) }, { s: ["A", "C"], et: "?", taraf: 1 }] }),
+      (v, f) => f.geoSahne({ noktalar: { A: [0, 0], B: [0, v.a], C: [v.b, v.a] }, kenarlar: [["A", "B"], ["B", "C"], { s: ["A", "C"], kesik: true }], acilar: [{ k: ["A", "B", "C"], dik: true }], etiket: [{ s: ["A", "B"], et: cm(f, v.a, " m") }, { s: ["B", "C"], et: cm(f, v.b, " m") }, { s: ["A", "C"], et: "?" }], isaret: ["A", "C"] }),
+    ],
+    "mat-tyt-benzerlik": [
+      (v, f) => { const a = v.a, b = v.b, k = 1.8, g = b * 0.6; const sin = Math.sin(Math.PI / 3), cos = Math.cos(Math.PI / 3);
+        return f.geoSahne({ w: 330, noktalar: { A: [a * cos, a * sin], B: [0, 0], C: [b, 0], D: [b + g + k * a * cos, k * a * sin], E: [b + g, 0], F: [b + g + k * b, 0] }, dolgu: [["A", "B", "C"], ["D", "E", "F"]],
+          etiket: [{ s: ["A", "B"], et: cm(f, a) }, { s: ["B", "C"], et: cm(f, b) }, { s: ["D", "E"], et: cm(f, a * v.k) }, { s: ["E", "F"], et: "?" }], konum: { A: [8, -9], D: [8, -9], B: [-8, 8], C: [6, 10], E: [-8, 8], F: [8, 8] } }); },
+      (v, f) => { const k = 2.6, g2 = v.g * 1.6, T = v.c * k, G = v.g * k; return f.geoSahne({ w: 320, noktalar: { _P: [0, v.c], _Q: [0, 0], _R: [v.g, 0], _T: [g2, T], _U: [g2, 0], _V: [g2 + G, 0] },
+          kenarlar: [["_P", "_Q"], { s: ["_P", "_R"], kesik: true }, ["_Q", "_V"], ["_T", "_U"], { s: ["_T", "_V"], kesik: true }], acilar: [{ k: ["_P", "_Q", "_R"], dik: true }, { k: ["_T", "_U", "_V"], dik: true }],
+          etiket: [{ s: ["_P", "_Q"], et: cm(f, v.c, " m"), taraf: -1 }, { s: ["_Q", "_R"], et: cm(f, v.g, " m"), taraf: 1 }, { s: ["_T", "_U"], et: "?", taraf: -1 }, { s: ["_U", "_V"], et: cm(f, v.G, " m"), taraf: 1 }] }); },
+      (v, f) => { const k = 1.8, sin = Math.sin(Math.PI / 3), cos = 0.5, g = 1; return f.geoSahne({ w: 330, noktalar: { _A: [2 * cos, 2 * sin], _B: [0, 0], _C: [3, 0], _D: [3 + g + 2 * k * cos, 2 * k * sin], _E: [3 + g, 0], _F: [3 + g + 3 * k, 0] }, dolgu: [["_A", "_B", "_C"], ["_D", "_E", "_F"]],
+          etiket: [{ s: ["_B", "_C"], et: "a" }, { s: ["_E", "_F"], et: v.k + "a" }], yazi: [{ p: [1.33, 0.55], et: cm(f, v.A, " cm²") }, { p: [3 + g + 1.33 * k, 0.55 * k], et: "?" }] }); },
+      (v, f) => { const A = [2, 4.5], B = [0, 0], C = [6.5, 0], r = v.p / (v.p + v.q); const D = [A[0] + (B[0] - A[0]) * r, A[1] + (B[1] - A[1]) * r], E = [A[0] + (C[0] - A[0]) * r, A[1] + (C[1] - A[1]) * r];
+        return ucg(f, { A, B, C, D, E }, { kenarlar: [["D", "E"]], etiket: [{ s: ["A", "D"], et: cm(f, v.AD) }, { s: ["D", "B"], et: cm(f, v.DB) }, { s: ["A", "E"], et: cm(f, v.AE) }, { s: ["E", "C"], et: "?" }], konum: { D: [10, 13] } }); },
+      null,
+    ],
+    "mat-tyt-alan-cevre": [
+      (v, f) => { const hy = Math.max(v.h, 0.35 * v.a), hx = v.a * 0.3; return ucg(f, { A: [hx, hy], B: [0, 0], C: [v.a, 0], _H: [hx, 0] }, { kenarlar: [{ s: ["A", "_H"], kesik: true }], acilar: [{ k: ["A", "_H", "C"], dik: true, r: 8 }], etiket: [{ s: ["B", "C"], et: cm(f, v.a), uzak: 14 }, { s: ["A", "_H"], et: cm(f, v.h), taraf: -1 }] }); },
+      (v, f) => f.geoSahne({ noktalar: { A: [0, 0], B: [v.a, 0], C: [v.a, v.b], D: [0, v.b] }, dolgu: [["A", "B", "C", "D"]], etiket: [{ s: ["A", "B"], et: cm(f, v.a, " m") }, { s: ["B", "C"], et: cm(f, v.b, " m") }] }),
+      (v, f) => { const d = (v.a - v.c) / 2, hh = Math.max(v.h, 0.35 * Math.max(v.a, v.c)), x0 = Math.min(0, d); return f.geoSahne({ noktalar: { A: [0, 0], B: [v.a, 0], C: [d + v.c, hh], D: [d, hh], _H: [d, 0] }, dolgu: [["A", "B", "C", "D"]], kenarlar: [{ s: ["D", "_H"], kesik: true }, ...(d < 0 ? [{ s: ["A", "_H"], kesik: true }] : [])], acilar: [{ k: ["D", "_H", "B"], dik: true, r: 8 }], etiket: [{ s: ["A", "B"], et: cm(f, v.a), uzak: 14 }, { s: ["D", "C"], et: cm(f, v.c), uzak: 12 }, { s: ["D", "_H"], et: cm(f, v.h) }] }); },
+      (v, f) => f.geoSahne({ noktalar: { O: [0, 0], _P: [v.r, 0] }, cemberler: [{ m: "O", r: v.r, dolgu: true }], kenarlar: [["O", "_P"]], isaret: ["O"], etiket: [{ s: ["O", "_P"], et: cm(f, v.r), taraf: 1 }], konum: { O: [-10, 0] } }),
+      (v, f) => f.geoSahne({ noktalar: { A: [0, 0], B: [1, 0], C: [1, 1], D: [0, 1] }, dolgu: [["A", "B", "C", "D"]], etiket: [{ s: ["A", "B"], et: "?" }], yazi: [{ p: [0.5, 0.5], et: cm(f, v.A, " cm²") }] }),
+    ],
+    "mat-tyt-cokgen": [
+      (v, f) => { const t = f.duzgunCokgen(v.n); return f.geoSahne({ noktalar: t, dolgu: [Object.keys(t)] }); },
+      (v, f) => { const t = f.duzgunCokgen(v.n); const k = Object.keys(t); return f.geoSahne({ noktalar: t, dolgu: [k], acilar: [{ k: [k[k.length - 1], k[0], k[1]], et: "?" }] }); },
+      null,
+      (v, f) => { const t = f.duzgunCokgen(v.n); const k = Object.keys(t); return f.geoSahne({ noktalar: t, dolgu: [k], kenarlar: k.slice(2, -1).map((b) => ({ s: [k[0], b], kesik: true })) }); },
+      null,
+    ],
+  };
   const distinct = (exprs) => {
     const out = [];
     for (let i = 0; i < exprs.length; i++)
