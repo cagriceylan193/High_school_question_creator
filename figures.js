@@ -2303,13 +2303,16 @@
   // katiSekli(o): eğik izdüşümle katı cisim. o.tur: "kup" | "prizma" | "silindir" | "koni" | "kure" | "piramit"
   //   kup/prizma: o.a (en), o.b (derinlik), o.c (yükseklik) birimsiz oranlar; o.etA, o.etB, o.etC kenar yazıları; o.kosegen (cisim köşegenini kesik çiz)
   //   silindir/koni: o.r, o.h oranları; o.etR, o.etH; koni için o.etL (ana doğru)
-  //   kure: o.etR; piramit: o.a (taban kenarı), o.h; o.etA, o.etH, o.etS (yan yüz yüksekliği)
+  //   kure: o.etR; piramit: o.a (taban kenarı), o.b (derinlik, varsayılan o.a), o.h; o.etA, o.etB, o.etH, o.etS (yan yüz yüksekliği)
+  //   o.etK: cisim köşegeni yazısı (o.kosegen ile); o.icKoni: silindirin içine aynı taban ve yükseklikte koni (kesik)
+  //   o.alt: şeklin altına bir satır yazı
   //   o.w, o.h (px) yerine o.W, o.H kullanılır (varsayılan 260 × 200)
   function katiSekli(o) {
     const F = kendi(this);
-    const W = o.W || 260, H = o.H || 200;
-    const s = F.svg(W, H, o.aria);
+    const W = o.W || 260, H0 = o.H || 200, H = o.alt ? H0 - 22 : H0;
+    const s = F.svg(W, H0, o.aria);
     const yaz = (x, y, et) => (et ? F.text(x, y, et, { size: 12, halo: true }) : "");
+    if (o.alt) s.add(yaz(W / 2, H0 - 9, o.alt));
     if (o.tur === "kup" || o.tur === "prizma") {
       const a0 = o.tur === "kup" ? 1 : o.a, b0 = o.tur === "kup" ? 1 : o.b, c0 = o.tur === "kup" ? 1 : o.c;
       const dx = 0.5 * Math.cos(Math.PI / 6), dy = 0.5 * Math.sin(Math.PI / 6);
@@ -2320,7 +2323,7 @@
       const A = p(0, 0, 0), B = p(a0, 0, 0), C = p(a0, b0, 0), D = p(0, b0, 0), E = p(0, 0, c0), Fp = p(a0, 0, c0), G = p(a0, b0, c0), Hh = p(0, b0, c0);
       s.add(F.poly([A, B, Fp, E], "obj"), F.poly([B, C, G, Fp], "obj"), F.poly([E, Fp, G, Hh], "obj"));
       s.add(F.line(A[0], A[1], D[0], D[1], "dash"), F.line(D[0], D[1], C[0], C[1], "dash"), F.line(D[0], D[1], Hh[0], Hh[1], "dash"));
-      if (o.kosegen) s.add(F.line(A[0], A[1], G[0], G[1], "acc"));
+      if (o.kosegen) s.add(F.line(A[0], A[1], G[0], G[1], "acc"), yaz((A[0] + G[0]) / 2 + 10, (A[1] + G[1]) / 2 + 12, o.etK));
       s.add(yaz((A[0] + B[0]) / 2, A[1] + 13, o.etA), yaz((B[0] + C[0]) / 2 + 16, (B[1] + C[1]) / 2 + 8, o.etB), yaz(A[0] - 8, (A[1] + E[1]) / 2, o.etC && o.etC).replace("text-anchor=\"middle\"", "text-anchor=\"end\""));
       return s;
     }
@@ -2332,13 +2335,14 @@
         s.add(`<ellipse class="obj" cx="${r(cx)}" cy="${r(yb - hh)}" rx="${r(R)}" ry="${r(ry)}"/>`);
         s.add(F.path(`M${r(cx - R)},${r(yb)} A${r(R)},${r(ry)} 0 0 1 ${r(cx + R)},${r(yb)}`, "dash"));
         s.add(F.line(cx, yb, cx + R, yb, "thin"), F.dot(cx, yb, 2.5), F.line(cx + R + 14, yb, cx + R + 14, yb - hh, "thin"));
-        s.add(yaz(cx + R / 2, yb + 12, o.etR), yaz(cx + R + 26, yb - hh / 2, o.etH));
+        if (o.icKoni) s.add(F.line(cx - R, yb, cx, yb - hh, "dash"), F.line(cx + R, yb, cx, yb - hh, "dash"));
+        s.add(yaz(cx + R / 2, yb - 10, o.etR), (o.etH ? F.text(cx + R + 24, yb - hh / 2, o.etH, { size: 12, halo: true, a: "start" }) : ""));
       } else {
         const T = [cx, yb - hh];
         s.add(F.path(`M${r(cx - R)},${r(yb)} L${r(T[0])},${r(T[1])} L${r(cx + R)},${r(yb)} A${r(R)},${r(ry)} 0 0 1 ${r(cx - R)},${r(yb)} Z`, "obj"));
         s.add(F.path(`M${r(cx - R)},${r(yb)} A${r(R)},${r(ry)} 0 0 1 ${r(cx + R)},${r(yb)}`, "dash"));
         s.add(F.line(cx, yb, cx, yb - hh, "dash"), F.line(cx, yb, cx + R, yb, "thin"), F.dot(cx, yb, 2.5));
-        s.add(yaz(cx + R / 2, yb + 12, o.etR), yaz(cx - 14, yb - hh / 2, o.etH), yaz(cx + R / 2 + 16, yb - hh / 2 - 6, o.etL));
+        s.add(yaz(cx + R / 2, yb - 10, o.etR), (o.etH ? F.text(cx - R / 2 - 8, yb - hh / 2, o.etH, { size: 12, halo: true, a: "end" }) : ""), (o.etL ? F.text(cx + R / 2 + 8, yb - hh / 2 - 4, o.etL, { size: 12, halo: true, a: "start" }) : ""));
       }
       return s;
     }
@@ -2346,21 +2350,22 @@
       const R = Math.min(W, H) / 2 - 24, cx = W / 2, cy = H / 2;
       s.add(F.circle(cx, cy, R, "obj"));
       s.add(F.path(`M${r(cx - R)},${r(cy)} A${r(R)},${r(R * 0.28)} 0 0 0 ${r(cx + R)},${r(cy)}`, "ln"), F.path(`M${r(cx - R)},${r(cy)} A${r(R)},${r(R * 0.28)} 0 0 1 ${r(cx + R)},${r(cy)}`, "dash"));
-      s.add(F.line(cx, cy, cx + R, cy, "thin"), F.dot(cx, cy, 2.5), yaz(cx + R / 2, cy - 11, o.etR));
+      s.add(F.line(cx, cy, cx + R, cy, "thin"), F.dot(cx, cy, 2.5), yaz(cx + R / 2, cy - 8, o.etR));
       return s;
     }
     // piramit: kare taban, eğik izdüşüm
     const dx = 0.5 * Math.cos(Math.PI / 6), dy = 0.5 * Math.sin(Math.PI / 6);
-    const genis = o.a + o.a * dx, yuks = o.h + o.a * dy;
-    const k = Math.min((W - 70) / genis, (H - 50) / yuks);
-    const x0 = (W - k * genis) / 2, y0 = (H + k * yuks) / 2 - 6;
+    const pb = o.b || o.a;
+    const genis = o.a + pb * dx, yuks = o.h + pb * dy;
+    const k = Math.min((W - 110) / genis, (H - 50) / yuks);
+    const x0 = (W - k * genis) / 2 - 18, y0 = (H + k * yuks) / 2 - 6;
     const p = (u, v, w) => [x0 + k * (u + v * dx), y0 - k * (w + v * dy)];
-    const A = p(0, 0, 0), B = p(o.a, 0, 0), C = p(o.a, o.a, 0), D = p(0, o.a, 0), T = p(o.a / 2, o.a / 2, o.h), M = p(o.a / 2, o.a / 2, 0), N = p(o.a / 2, 0, 0);
+    const A = p(0, 0, 0), B = p(o.a, 0, 0), C = p(o.a, pb, 0), D = p(0, pb, 0), T = p(o.a / 2, pb / 2, o.h), M = p(o.a / 2, pb / 2, 0), N = p(o.a / 2, 0, 0);
     s.add(F.poly([A, B, T], "obj"), F.poly([B, C, T], "obj"));
     s.add(F.line(A[0], A[1], D[0], D[1], "dash"), F.line(D[0], D[1], C[0], C[1], "dash"), F.line(D[0], D[1], T[0], T[1], "dash"));
     s.add(F.line(T[0], T[1], M[0], M[1], "dash"), F.dot(M[0], M[1], 2.5));
     if (o.etS) s.add(F.line(T[0], T[1], N[0], N[1], "acc"));
-    s.add(yaz((A[0] + B[0]) / 2, A[1] + 13, o.etA), yaz(M[0] + 14, (M[1] + T[1]) / 2, o.etH), yaz((T[0] + N[0]) / 2 - 16, (T[1] + N[1]) / 2, o.etS));
+    s.add(yaz((A[0] + B[0]) / 2, A[1] + 13, o.etA), (o.etH ? F.line(C[0] + 10, T[1], C[0] + 10, M[1], "thin") + F.text(C[0] + 16, (M[1] + T[1]) / 2, o.etH, { size: 12, halo: true, a: "start" }) : ""), yaz((T[0] + N[0]) / 2 - 16, (T[1] + N[1]) / 2, o.etS), yaz((B[0] + C[0]) / 2 + 16, (B[1] + C[1]) / 2 + 8, o.etB));
     return s;
   }
 

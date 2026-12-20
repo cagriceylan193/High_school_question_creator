@@ -5,7 +5,61 @@
 (function () {
   "use strict";
   const T = (tr, en, de) => ({ tr, en, de });
-  const add = (t) => QB.add({ subject: "matematik", topic: "mat-kati", grade: 9, celdiriciIsaret: true, ...t });
+  // Şekiller (#221): kalıp başına kurgu sırasıyla; null → o kurguda şekil yok
+  const cm = (f, x, u = " cm") => f.n(x) + u;
+  const tt = (f, tr, en, de) => f.t({ tr, en, de });
+  const oran = (...xs) => { const m = Math.max(...xs); return xs.map((x) => Math.max(x / m, 0.35)); };
+  const pr = (f, a, b, c, o) => { const [a0, b0, c0] = oran(a, b, c); return f.katiSekli(Object.assign({ tur: "prizma", a: a0, b: b0 * 1.4, c: c0 }, o)); };
+  const sil = (f, r, h, o) => f.katiSekli(Object.assign({ tur: "silindir", r: 1, h: Math.min(Math.max(h / r, 0.7), 3.2) }, o));
+  const kon = (f, r, h, o) => f.katiSekli(Object.assign({ tur: "koni", r: 1, h: Math.min(Math.max(h / r, 0.8), 3.2) }, o));
+  const pir = (f, a, b, h, o) => { const m = Math.max(a, b, h), [a0, b0, h0] = [a, b, h].map((x) => Math.max(x / m, 0.6)); return f.katiSekli(Object.assign({ tur: "piramit", a: a0, b: b0 * 1.4, h: h0 }, o)); };
+  const kup = (f, o) => f.katiSekli(Object.assign({ tur: "kup" }, o));
+  const SEKIL = {
+    "mat-tyt-kup": [
+      (v, f) => kup(f, { etA: cm(f, v.a), alt: "V = ?" }),
+      (v, f) => kup(f, { etA: cm(f, v.a), alt: tt(f, "Yüzey alanı = ?", "Surface area = ?", "Oberfläche = ?") }),
+      (v, f) => kup(f, { etA: "?", alt: "V = " + cm(f, v.V, " cm³") }),
+      (v, f) => kup(f, { etA: cm(f, v.a), etB: cm(f, v.a), etC: cm(f, v.a), alt: tt(f, "Ayrıtlar toplamı = ?", "Sum of edges = ?", "Summe der Kanten = ?") }),
+      (v, f) => kup(f, { etA: cm(f, v.a), kosegen: true, etK: "?" }),
+    ],
+    "mat-tyt-prizma": [
+      (v, f) => pr(f, v.a, v.b, v.c, { etA: cm(f, v.a), etB: cm(f, v.b), etC: cm(f, v.c), alt: "V = ?" }),
+      (v, f) => pr(f, v.a, v.b, v.c, { etA: cm(f, v.a), etB: cm(f, v.b), etC: cm(f, v.c), alt: tt(f, "Yüzey alanı = ?", "Surface area = ?", "Oberfläche = ?") }),
+      (v, f) => pr(f, v.a, v.b, v.c, { etA: cm(f, v.a), etB: cm(f, v.b), etC: cm(f, v.c), alt: "? L" }),
+      (v, f) => pr(f, v.a, v.b, v.c, { etA: cm(f, v.a), etB: cm(f, v.b), etC: "?", alt: "V = " + cm(f, v.V, " cm³") }),
+      (v, f) => pr(f, v.a, v.b, v.c, { etA: cm(f, v.a), etB: cm(f, v.b), etC: cm(f, v.c), kosegen: true, etK: "?" }),
+    ],
+    "mat-tyt-silindir": [
+      (v, f) => sil(f, v.r, v.h, { etR: cm(f, v.r), etH: cm(f, v.h), alt: "V = ?" }),
+      (v, f) => sil(f, v.r, v.h, { etR: cm(f, v.r), etH: cm(f, v.h), alt: tt(f, "Yan yüzey alanı = ?", "Lateral area = ?", "Mantelfläche = ?") }),
+      (v, f) => sil(f, v.r, v.h, { etR: cm(f, v.r), etH: cm(f, v.h), alt: tt(f, "Bütün yüzey alanı = ?", "Total surface area = ?", "Oberfläche = ?") }),
+      (v, f) => sil(f, v.r, v.h, { etR: cm(f, v.r), etH: "?", alt: "V = " + cm(f, v.V, " cm³") }),
+      (v, f) => sil(f, v.r, v.h, { etR: cm(f, v.r, " m"), etH: cm(f, v.h, " m"), alt: "? L" }),
+    ],
+    "mat-tyt-koni-kure": [
+      (v, f) => kon(f, v.r, v.h, { etR: cm(f, v.r), etH: cm(f, v.h), alt: "V = ?" }),
+      (v, f) => f.katiSekli({ tur: "kure", etR: cm(f, v.r), alt: "V = ?" }),
+      (v, f) => f.katiSekli({ tur: "kure", etR: cm(f, v.r), alt: tt(f, "Yüzey alanı = ?", "Surface area = ?", "Oberfläche = ?") }),
+      (v, f) => kon(f, v.r, v.h, { etR: cm(f, v.r), etH: cm(f, v.h), etL: "?" }),
+      (v, f) => sil(f, v.r, v.h, { etR: cm(f, v.r), etH: cm(f, v.h), icKoni: true, alt: tt(f, "Kalan hacim = ?", "Remaining volume = ?", "Restvolumen = ?") }),
+    ],
+    "mat-tyt-piramit": [
+      (v, f) => pir(f, v.a, v.a, v.h, { etA: cm(f, v.a), etH: cm(f, v.h), alt: "V = ?" }),
+      (v, f) => pir(f, v.a, v.a, v.s, { etA: cm(f, v.a), etS: cm(f, v.s), alt: tt(f, "Yan yüzeyler = ?", "Lateral faces = ?", "Seitenflächen = ?") }),
+      (v, f) => pir(f, v.a, v.a, v.h, { etA: cm(f, v.a), etH: "?", alt: "V = " + cm(f, v.V, " cm³") }),
+      (v, f) => pir(f, v.a, v.b, v.h, { etA: cm(f, v.a), etB: cm(f, v.b), etH: cm(f, v.h), alt: "V = ?" }),
+      null,
+    ],
+    "mat-tyt-hacim-problem": [
+      (v, f) => kup(f, { etA: cm(f, v.a), alt: tt(f, "Küçük küp: ", "Small cube: ", "Kleiner Würfel: ") + cm(f, v.b) }),
+      (v, f) => pr(f, v.a, v.b, Math.max(v.a, v.b) * 0.6, { etA: cm(f, v.a), etB: cm(f, v.b), etC: "?", alt: tt(f, "Taş: ", "Stone: ", "Stein: ") + cm(f, v.Vt, " cm³") }),
+      null,
+      (v, f) => pr(f, v.a, v.b, v.c, { etA: cm(f, v.a), etB: cm(f, v.b), etC: cm(f, v.c), alt: tt(f, "Şeker: küp, ayrıt ", "Sugar cube, edge ", "Zuckerwürfel, Kante ") + cm(f, v.k) }),
+      (v, f) => sil(f, v.r, Math.max(v.r * 2, 1), { etR: cm(f, v.r), etH: "?", alt: tt(f, "Küp mum: ayrıt ", "Cube candle: edge ", "Würfelkerze: Kante ") + cm(f, v.a) }),
+    ],
+  };
+  const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };
+  const add = (t) => QB.add(sekilli({ subject: "matematik", topic: "mat-kati", grade: 9, celdiriciIsaret: true, ...t }));
   const distinct = (exprs) => {
     const out = [];
     for (let i = 0; i < exprs.length; i++)
