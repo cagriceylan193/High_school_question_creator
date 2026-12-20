@@ -83,5 +83,10 @@ S["fiz12-momentum-egik-itme-ters-orta"] = (s) => {
   const Dt = s.dt / 1000; // hız: kök arama, |Δp(v)| = F·Δt
   return kok((v) => Math.hypot(sekme(s.m, v, aci, 1).dp.x, sekme(s.m, v, aci, 1).dp.y) - s.F * Dt, 0.001, 1000);
 };
+S["fiz12-momentum-egik-itme-sekme-zor"] = (s) => {
+  // vektör benzetimi: paralel bileşen sabit, dik bileşen e katı ve ters; F = |Δp| / Δt
+  const r = sekme(s.m, s.v, egikAci(s), s.e);
+  return Math.hypot(r.dp.x, r.dp.y) / (s.dt / 1000);
+};
 
 module.exports = S;

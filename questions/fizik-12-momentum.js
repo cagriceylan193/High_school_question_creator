@@ -457,10 +457,10 @@
     s.add(f.path(`M ${p1[0]} ${p1[1]} A ${ra} ${ra} 0 0 ${zm ? 1 : 0} ${p2[0]} ${p2[1]}`, "thin"));
     const pa = map(-ra * 1.05 * Math.cos(a / 2) - 10, ra * 1.05 * Math.sin(a / 2) + (zm ? -2 : 0));
     const pv = map(-52 * Math.cos(a), 52 * Math.sin(a));
-    s.add(H(f, zm ? pa[0] - 10 : pv[0] - 10, zm ? pa[1] - 6 : pv[1] + 6, o.al, { size: 12, a: "end" }));
+    s.add(H(f, zm ? pa[0] - 10 : pv[0] - 16, zm ? pa[1] - 6 : pv[1] + 6, o.al, { size: 12, a: "end" }));
     s.add(H(f, pin[0] - 10, pin[1] + (zm ? -10 : 8), o.vl, { cls: "b", a: "end" }));
     s.add(H(f, pout[0] + (zm ? 12 : -12), pout[1] - 10, o.vs || "v′", { cls: "b", a: zm ? "start" : "end" }));
-    s.add(H(f, 24, zm ? 18 : 190, o.ml, { cls: "mut", size: 12, a: "start" }));
+    s.add(H(f, 24, 18, o.ml, { cls: "mut", size: 12, a: "start" }));
     if (o.alt) s.add(H(f, 170, 190, o.alt, { cls: "mut", size: 11 }));
     return s;
   };
@@ -540,5 +540,38 @@
     aile: "m12b-egik-itme", outcome: "FİZ.12.1.3",
     unit: "m/s", decimals: 0,
     scenarios: [0, 1, 2, 3, 4].map(dtE),
+  });
+  // ---- Zor: kayıplı sekme (dik bileşen e katına iner, paralel bileşen değişmez) → itme, sonra ortalama kuvvet ----
+  const ZT = [
+    ["{m} kg'lık bir tenis topu, düşey duvara yüzeyle {a}° açı yaparak {v} m/s hızla çarpıyor. Çarpmada yüzeye dik hız bileşeni çarpmadan öncekinin {e} katına iniyor, yüzeye paralel bileşen değişmiyor. Temas {dt} ms sürdüğüne göre duvarın topa uyguladığı ortalama kuvvet kaç N'dur?",
+      "A {m} kg tennis ball hits a vertical wall at {v} m/s, making an angle of {a}° with the wall. In the impact the velocity component perpendicular to the wall drops to {e} times its previous value, while the component parallel to the wall is unchanged. The contact lasts {dt} ms. What is the average force of the wall on the ball, in N?",
+      "Ein {m}-kg-Tennisball trifft mit {v} m/s unter {a}° zur Wand auf eine senkrechte Wand. Beim Stoß sinkt die Geschwindigkeitskomponente senkrecht zur Wand auf das {e}-Fache, die Komponente parallel zur Wand bleibt gleich. Der Kontakt dauert {dt} ms. Wie groß ist die mittlere Kraft der Wand auf den Ball in N?"],
+    ["Basketbol topu ({m} kg) parke zemine {v} m/s hızla ve zeminle {a}° açı yaparak iniyor. Sekmeden sonra düşey hız bileşeninin büyüklüğü, çarpmadan öncekinin {e} katıdır; yatay bileşen aynı kalır. Top zeminle {dt} ms temas ettiğine göre zeminin topa uyguladığı ortalama kuvvet kaç N'dur?",
+      "A basketball ({m} kg) lands on a wooden floor at {v} m/s, making an angle of {a}° with the floor. After the bounce the magnitude of its vertical velocity component is {e} times its value before impact; the horizontal component stays the same. The ball is in contact with the floor for {dt} ms. What is the average force of the floor on the ball, in N?",
+      "Ein Basketball ({m} kg) trifft mit {v} m/s unter {a}° zum Boden auf einen Parkettboden. Nach dem Aufprall ist der Betrag der senkrechten Geschwindigkeitskomponente das {e}-Fache des Werts vor dem Aufprall; die waagerechte Komponente bleibt gleich. Der Ball hat {dt} ms Kontakt mit dem Boden. Wie groß ist die mittlere Kraft des Bodens auf den Ball in N?"],
+    ["Bilardo topu ({m} kg) banda {v} m/s hızla, bant doğrultusuyla {a}° yaparak geliyor. Bant, topun banda dik hız bileşenini {e} katına düşürüp yönünü çeviriyor; banda paralel bileşen değişmiyor. Etkileşim {dt} ms sürdüğüne göre bandın topa uyguladığı ortalama kuvvetin büyüklüğü kaç N'dur?",
+      "A billiard ball ({m} kg) reaches the cushion at {v} m/s, at {a}° to the cushion line. The cushion reduces the ball's velocity component perpendicular to it to {e} times its value and reverses it; the component along the cushion is unchanged. The interaction lasts {dt} ms. What is the magnitude of the average force of the cushion on the ball, in N?",
+      "Eine Billardkugel ({m} kg) erreicht die Bande mit {v} m/s unter {a}° zur Banden­linie. Die Bande verringert die Geschwindigkeitskomponente senkrecht zu ihr auf das {e}-Fache und kehrt sie um; die Komponente längs der Bande bleibt gleich. Die Wechselwirkung dauert {dt} ms. Wie groß ist der Betrag der mittleren Kraft der Bande auf die Kugel in N?"],
+    ["Hokey pakı ({m} kg) buzda {v} m/s hızla kenar tahtasına, tahtayla {a}° açı yaparak çarpıyor. Çarpmadan sonra pakın tahtaya dik hızı {e} katına iniyor, tahtaya paralel hızı sabit kalıyor. Tahta ile pak {dt} ms temas ettiğine göre tahtanın pakı iten ortalama kuvveti kaç N'dur?",
+      "A hockey puck ({m} kg) hits the boards on the ice at {v} m/s, making an angle of {a}° with the boards. After the impact its speed perpendicular to the boards drops to {e} times its value, while its speed parallel to the boards stays constant. The boards and puck are in contact for {dt} ms. What is the average force with which the boards push the puck, in N?",
+      "Ein Puck ({m} kg) trifft auf dem Eis mit {v} m/s unter {a}° zur Bande auf die Bande. Nach dem Stoß sinkt seine Geschwindigkeit senkrecht zur Bande auf das {e}-Fache, parallel zur Bande bleibt sie konstant. Bande und Puck berühren sich {dt} ms. Mit welcher mittleren Kraft in N drückt die Bande den Puck?"],
+    ["Çim sahada {m} kg'lık bir futbol topu {v} m/s hızla ve zeminle {a}° açı yaparak yere düşüyor. Sekmede yere dik hız bileşeni {e} katına iniyor; yere paralel bileşen sabit. Yerle temas {dt} ms sürüyorsa yerin topa uyguladığı ortalama kuvvet kaç N'dur?",
+      "On a grass pitch a {m} kg football lands at {v} m/s, making an angle of {a}° with the ground. In the bounce its velocity component perpendicular to the ground drops to {e} times its value; the parallel component is constant. If the contact with the ground lasts {dt} ms, what is the average force of the ground on the ball, in N?",
+      "Auf einem Rasenplatz landet ein {m}-kg-Fußball mit {v} m/s unter {a}° zum Boden. Beim Aufprall sinkt die Geschwindigkeitskomponente senkrecht zum Boden auf das {e}-Fache; die parallele Komponente bleibt konstant. Dauert der Kontakt {dt} ms, wie groß ist dann die mittlere Kraft des Bodens auf den Ball in N?"],
+  ];
+  const ZDT = [[5, 8, 10], [10, 15, 20], [2, 4, 5], [2, 4, 5], [10, 20, 25]];
+  const zE = (k) => {
+    const D = "dt / 1000", cel = ["2 * m * v * s / (" + D + ")", "m * v * s * (1 - e) / (" + D + ")", "m * v * s * (1 + e)", "m * v * (1 + e) / (" + D + ")"];
+    return { vars: eVars(k, { j: { values: [1, 2, 3] }, e: "pick(j, 0.5, 0.6, 0.8)", dt: { values: ZDT[k] }, F: "m * v * s * (1 + e) / (" + D + ")" }),
+      where: [isInt("F", 0), ...dist(["F", ...cel], 0)], answer: "F", unit: "N", decimals: 0, distractors: cel,
+      figure: eFig(k, (v, f) => ({ e: v.e, ml: FC(f, EAD[ES[k].ad][0], EAD[ES[k].ad][1], EAD[ES[k].ad][2]) + ": " + f.n(v.m) + " kg; e = " + f.n(v.e), vl: "v = " + f.n(v.v) + " m/s" })), text: X((w) => w(...ZT[k])),
+      steps: X((w) => [w("Adım 1: Dik bileşen v·sin α = {=v*s:2} m/s, çarpmadan sonra e katına iner ve yön değiştirir: değişim v·sin α·(1 + e) = {=v*s*(1+e):2} m/s. Paralel bileşen değişmez. Δp = m·v·sin α·(1 + e) = {=m*v*s*(1+e):3} kg·m/s.", "Step 1: the perpendicular component v·sin α = {=v*s:2} m/s is multiplied by e and reversed: its change is v·sin α·(1 + e) = {=v*s*(1+e):2} m/s. The parallel component is unchanged. Δp = m·v·sin α·(1 + e) = {=m*v*s*(1+e):3} kg·m/s.", "Schritt 1: Die senkrechte Komponente v·sin α = {=v*s:2} m/s wird mit e multipliziert und umgekehrt: ihre Änderung ist v·sin α·(1 + e) = {=v*s*(1+e):2} m/s. Die parallele Komponente bleibt gleich. Δp = m·v·sin α·(1 + e) = {=m*v*s*(1+e):3} kg·m/s."),
+        w("Adım 2: F = Δp / Δt = {=m*v*s*(1+e):3} / {=dt/1000:3} = {F} N.", "Step 2: F = Δp / Δt = {=m*v*s*(1+e):3} / {=dt/1000:3} = {F} N.", "Schritt 2: F = Δp / Δt = {=m*v*s*(1+e):3} / {=dt/1000:3} = {F} N.")]) };
+  };
+  QB.add({
+    id: "fiz12-momentum-egik-itme-sekme-zor", subject: "fizik", topic: "momentum", grade: 12, level: 3,
+    aile: "m12b-egik-itme", outcome: "FİZ.12.1.3",
+    unit: "N", decimals: 0,
+    scenarios: [0, 1, 2, 3, 4].map(zE),
   });
 })();

@@ -1802,6 +1802,9 @@ QB.curriculum({
   "fiz12-enerji-cukur-durma-zor": 12,                  // FİZ.12.2.4
   "fiz12-enerji-cukur-acik": 12,                       // FİZ.12.2.4
   "fiz12-enerji-yay-baglama-uzama-kolay": 12,          // FİZ.12.2.2
+  "fiz12-enerji-yay-baglama-sabit-orta": 12,           // FİZ.12.2.2
+  "fiz12-enerji-yay-baglama-enerji-zor": 12,           // FİZ.12.2.3
+  "fiz12-enerji-yay-baglama-acik": 12,                 // FİZ.12.2.3
   // --- #225 fizik-12-tork.js ---
   "fiz12-tork-t12b-disli-cikis-kolay": 12,  // FİZ.12.1.1
   "fiz12-tork-t12b-disli-orta": 12,  // FİZ.12.1.1
@@ -1812,6 +1815,9 @@ QB.curriculum({
   "fiz12-tork-t12b-eylemsizlik-eksen-kayma-zor": 12,  // FİZ.12.1.5
   "fiz12-tork-t12b-eylemsizlik-iki-eksen-acik": 12,  // FİZ.12.1.5
   "fiz12-tork-t12b-iskele-ip-gerilme-kolay": 12,  // FİZ.12.1.2
+  "fiz12-tork-t12b-iskele-konum-orta": 12,  // FİZ.12.1.2
+  "fiz12-tork-t12b-iskele-yuk-kaydirma-zor": 12,  // FİZ.12.1.2
+  "fiz12-tork-t12b-iskele-sinir-konum-acik": 12,  // FİZ.12.1.2
   // --- #225 fizik-12-momentum.js ---
   "fiz12-momentum-km-hizi-kolay": 12, // FİZ.12.1.4
   "fiz12-momentum-km-hizi-ters-orta": 12, // FİZ.12.1.4
@@ -1823,4 +1829,5 @@ QB.curriculum({
   "fiz12-momentum-acisal-ip-acik": 12, // FİZ.12.1.6
   "fiz12-momentum-egik-itme-kolay": 12, // FİZ.12.1.3
   "fiz12-momentum-egik-itme-ters-orta": 12, // FİZ.12.1.3
+  "fiz12-momentum-egik-itme-sekme-zor": 12, // FİZ.12.1.3
 });
