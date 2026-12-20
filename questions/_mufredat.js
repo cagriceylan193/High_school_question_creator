@@ -1836,4 +1836,9 @@ QB.curriculum({
   "fiz12-bhh-faz-periyot-orta": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-faz-duzenek-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-faz-zaman-acik": 0,  // BHH Maarif'te yok (AYT)
+  // --- questions/fizik-12-cembersel.js (#222) ---
+  "fiz12-cembersel-karsilasma-ayni-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (periyot, açısal hız)
+  "fiz12-cembersel-karsilasma-periyot-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (periyot, açısal hız)
+  "fiz12-cembersel-karsilasma-cozumle-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (periyot, açısal hız)
+  "fiz12-cembersel-karsilasma-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (periyot, açısal hız)
 });
