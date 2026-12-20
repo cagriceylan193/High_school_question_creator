@@ -400,6 +400,7 @@
     "fizik-12-bhh.js",
     "fizik-12-cembersel.js",
     "fizik-12-vektor.js",
+    "fizik-12-kutlecekim.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

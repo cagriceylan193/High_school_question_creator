@@ -1846,4 +1846,9 @@ QB.curriculum({
   "fiz12-vektor-ip-yay-ters-orta": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
   "fiz12-vektor-ip-yay-iki-adim-zor": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
   "fiz12-vektor-ip-yay-acik": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
+  // --- questions/fizik-12-kutlecekim.js (#222) ---
+  "fiz12-kutlecekim-yukseklik-g-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-yukseklik-g-ters-orta": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-yukseklik-g-zor": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-yukseklik-g-acik": 0,  // kütle çekim Maarif programında yok (AYT)
 });
