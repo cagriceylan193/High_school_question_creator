@@ -50,4 +50,34 @@ S["fiz12-cembersel-karsilasma-cozumle-zor"] = (s) => {
   return r(bulus(360 / 60, 360 / 720, 30 * s.h), 1);
 };
 S["fiz12-cembersel-karsilasma-acik"] = { parts: { 0: (s) => r(bulus(W(s.T1), W(s.T2)), 1), 1: (s) => r(bulus(W(s.T1), -W(s.T2)), 1) } };
+// Kase: topun konumu θ için kuvvetler toplanır (N merkeze doğru, mg aşağı); yatay bileşke = m·ω²·r. sin/cos yuvarlak değerler.
+const KS = { 37: 0.6, 53: 0.8 }, KC = { 37: 0.8, 53: 0.6 }, gK = 10;
+const kase = (R, th) => { const N1 = gK / KC[th]; /* birim kütle için tepki */ const yatay = N1 * KS[th], r0 = R * KS[th]; return { N1, w: Math.sqrt(yatay / r0), r0, yatay }; };
+S["fiz12-cembersel-kase-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(kase(s.R, s.th).w, 1);
+  if (k === 2) return r(s.m * kase(1, s.th).N1, 2);
+  if (k === 3) { const q = kase(s.R, s.th); return r(q.w * q.r0, 2); }
+  if (k === 4) return r(2 * 3 / kase(s.R, s.th).w, 2);
+  return r(s.m * kase(1, s.th).yatay, 2);
+};
+// Kase, açı bilinmiyorsa: g·tan θ = ω²·R·sin θ denkleminin sıfırdan farklı kökü ikiye bölmeyle (0 < θ < 90°)
+const kaseAci = (R, w) => { let lo = 1e-6, hi = Math.PI / 2 - 1e-9; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2, f = gK * Math.tan(m) - w * w * R * Math.sin(m); if (f < 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-cembersel-kase-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const t = kaseAci(s.R, s.w); return Math.round(100 * s.R * (1 - Math.cos(t))); }
+  if (k === 2) { let lo = 0, hi = 100; for (let i = 0; i < 100; i++) { const w = (lo + hi) / 2, t = kaseAci(s.R, w), N = s.m * gK / Math.cos(t); if (N < s.N) lo = w; else hi = w; } return r((lo + hi) / 2, 1); }
+  if (k === 3) { let lo = 1e-3, hi = 100; for (let i = 0; i < 100; i++) { const R = (lo + hi) / 2, q = kase(R, s.th); if (q.w * q.r0 < s.v) lo = R; else hi = R; } return r((lo + hi) / 2, 3); }
+  if (k === 4) { let lo = 1e-3, hi = 100; for (let i = 0; i < 100; i++) { const R = (lo + hi) / 2; if (kase(R, s.th).w > s.w) lo = R; else hi = R; } return r((lo + hi) / 2, 3); }
+  return [37, 53].find((a) => Math.abs(s.m * kase(1, a).yatay - s.F) < 0.006);
+};
+S["fiz12-cembersel-kase-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const w = 2 * 3 / s.T, t = kaseAci(s.R, w); return Math.round(100 * s.R * (1 - Math.cos(t))); }
+  if (k === 2) { let lo = 0, hi = 1000; for (let i = 0; i < 100; i++) { const w = (lo + hi) / 2, t = kaseAci(s.R, w); if (t < 1e-3) lo = w; else hi = w; } return r((lo + hi) / 2, 2); }
+  if (k === 3) { const t = kaseAci(s.R, s.w); return r(s.m * gK / Math.cos(t), 1); }
+  if (k === 4) { const t = kaseAci(s.R, s.w); return r(s.w * s.R * Math.sin(t), 2); }
+  const w1 = kase(s.R, s.th).w, t2 = kaseAci(s.R, 2 * w1); return Math.round(100 * s.R * (1 - Math.cos(t2)));
+};
+S["fiz12-cembersel-kase-acik"] = { parts: { 0: (s) => { const t = kaseAci(s.R, s.w); return Math.round(100 * s.R * (1 - Math.cos(t))); }, 1: (s) => { const t = kaseAci(s.R, s.w); return r(s.m * gK / Math.cos(t), 1); } } };
 module.exports = S;
