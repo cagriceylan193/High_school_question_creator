@@ -59,4 +59,33 @@ const Uc = (s) => r1(Umev(s.Z1, s.Z2, Rfm(s.A1) + Rfm(s.A2)));
 S["fiz12-atom-cekirdek-engel-zor"] = Uc;
 S["fiz12-atom-cekirdek-boyut-acik"] = { parts: { 0: (s) => r1(Rfm(s.A1)), 1: Uc } };
 
+// Tarihleme: bozunma sabiti λ = ln2/T½; N = N₀·e^(−λt) (üstel biçim; şablondaki 2'nin kuvvetleri kullanılmaz). Ters sorular ikiye bölmeyle.
+const kalan = (T, t) => Math.exp(-Math.LN2 / T * t);
+const yasBul = (oran, T) => { let lo = 0, hi = 100 * T; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (kalan(T, m) > oran) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-atom-tarihleme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(yasBul(1 / s.k, 5730));
+  if (k === 2) return Math.round(s.A0 * kalan(6, s.t));
+  if (k === 3) return Math.round(s.m0 * kalan(8, s.t) * 10) / 10;
+  if (k === 4) return Math.round(100 * kalan(10, s.t) * 100) / 100;
+  return Math.round(yasBul(1 - s.b / 100, 5.3) * 10) / 10;
+};
+const yoBul = (oran, t) => { let lo = 1e-6, hi = 1e6; for (let i = 0; i < 200; i++) { const m = Math.sqrt(lo * hi); if (kalan(m, t) < oran) lo = m; else hi = m; } return Math.sqrt(lo * hi); };
+S["fiz12-atom-tarihleme-orta"] = (s) => {
+  const k = s.kurgu, r1 = (x) => Math.round(x * 10) / 10;
+  if (k === 1) return r1(yoBul(s.A / s.A0, s.t));
+  if (k === 2) return r1(yoBul(s.m / s.m0, s.t));
+  if (k === 3) return Math.round(yoBul(s.C / s.C0, s.t));
+  if (k === 4) return r1(yasBul(1 / s.k, 12.3));
+  return Math.round(yasBul(s.A / s.A0, 8));
+};
+S["fiz12-atom-tarihleme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(1000 * kalan(s.T1, s.t) / kalan(s.T2, s.t)) / 10;
+  if (k === 2) return Math.round(s.A / kalan(6, s.t));
+  if (k === 3) return Math.round(yasBul(1 / (1 + s.DP), 0.7) * 10) / 10;
+  if (k === 4) return Math.round(yoBul((s.M2 - s.B) / (s.M1 - s.B), s.t) * 10) / 10;
+  return Math.round(10000 * (kalan(15, s.t1) - kalan(15, s.t2))) / 100;
+};
+S["fiz12-atom-tarihleme-acik"] = { parts: { 0: (s) => Math.round(s.m0 * kalan(s.T, s.t)), 1: (s) => Math.round(s.m0 * (1 - kalan(s.T, s.t))) } };
 module.exports = S;
