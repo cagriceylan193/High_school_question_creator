@@ -77,4 +77,40 @@ S["fiz12-dalga-iki-renk-bilinmeyen-zor"] = (s) => {
 };
 S["fiz12-dalga-iki-renk-acik"] = { parts: { 0: (s) => ciftlerSI(s.l1, s.l2)[0], 1: (s) => r1(ymm(ciftlerSI(s.l1, s.l2)[0], s.l1, s.L, s.dd)) } };
 
+// Yansıyan dalga: kaynak 0'da sabit, cisim D uzaktan v hızla yaklaşıyor. n. tepe t_n = n·T'de çıkar, cisme çarpar, geri döner;
+// alıcıya ardışık iki tepenin varış aralığı ölçülür (tepe benzetimi, formül yok).
+const yansiyan = (f0, c, v, D = 1000) => {
+  const T = 1 / f0, don = (tn) => { const tc = (D + c * tn) / (c + v), x = D - v * tc; return tc + x / c; };
+  const tA = don(0), tB = don(1e6 * T); return 1e6 / (tB - tA);
+};
+// uzaklaşan kaynak, sabit gözlemci: tepeler kaynağın o anki konumundan çıkar
+const uzaklasan = (lam0, c, v) => { const b = v / c, D = 10, var1 = D, var2 = 1 + (D + b * 1); return lam0 * (var2 - var1); }; // birimler: T = 1, c = 1 (λ₀ birim); 2. tepe T sonra, kaynak b·T uzakta
+S["fiz12-dalga-yansima-doppler-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return R(yansiyan(24e9, 3e8, s.v) - 24e9);
+  if (k === 2) return Math.round(uzaklasan(656e-9, 3e8, s.v * 1000) * 1e9 * 100) / 100;
+  if (k === 3) return R(yansiyan(3e9, 3e8, s.v) - 3e9);
+  if (k === 4) return R(yansiyan(5e6, 1540, s.v) - 5e6);
+  { const f1 = duyulan(40000, s.u, 0); /* duvar: duran gözlemci */ return Math.round(duyulan(f1, 0, -s.u) / 10) / 100; }
+};
+// ters: hız, benzetilen kayma ölçülene eşitlenerek ikiye bölmeyle
+const hizBul = (hedef, g, lo, hi) => { for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (g(m) < hedef) lo = m; else hi = m; } return (lo + hi) / 2; };
+const COSd = { 37: 0.8, 53: 0.6 };
+S["fiz12-dalga-yansima-doppler-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return R(hizBul(s.df, (v) => yansiyan(24e9, 3e8, v) - 24e9, 0, 200) * 3.6);
+  if (k === 2) return R(hizBul(s.lam, (v) => uzaklasan(656, 3e5, v), 0, 1e5));
+  if (k === 3) return Math.round(hizBul(s.df, (v) => yansiyan(3e9, 3e8, v) - 3e9, 0, 200) * 10) / 10;
+  if (k === 4) return Math.round(hizBul(s.df, (v) => yansiyan(5e6, 1540, v) - 5e6, 0, 10) * 100) / 100;
+  return Math.round(hizBul(s.f2 * 1000, (u) => duyulan(duyulan(40000, u, 0), 0, -u), 0, 100) * 10) / 10;
+};
+S["fiz12-dalga-yansima-doppler-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return R(hizBul(s.df, (v) => yansiyan(24e9, 3e8, v) - 24e9, 0, 200) * 3.6 - s.L);
+  if (k === 2) { const rel = hizBul(s.df, (v) => yansiyan(24e9, 3e8, v) - 24e9, 0, 200); return R((s.vp + rel) * 3.6); }
+  if (k === 3) return R(hizBul(s.D, (v) => uzaklasan(500, 3e5, v) - uzaklasan(500, 3e5, -v), 0, 1e5));
+  if (k === 4) return Math.round(hizBul(s.df, (v) => yansiyan(5e6, 1540, v * COSd[s.th]) - 5e6, 0, 10) * 100) / 100;
+  const f1 = duyulan(40000, s.u, s.w2); return Math.round(duyulan(f1, -s.w2, -s.u) / 10) / 100;
+};
+S["fiz12-dalga-yansima-doppler-acik"] = { parts: { 0: (s) => R(yansiyan(24e9, 3e8, s.v) - 24e9), 1: (s) => R(hizBul(s.d2, (v) => yansiyan(24e9, 3e8, v) - 24e9, 0, 200) * 3.6) } };
 module.exports = S;

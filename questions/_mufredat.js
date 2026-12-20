@@ -1864,4 +1864,9 @@ QB.curriculum({
   "fiz12-atom-tarihleme-orta": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür)
   "fiz12-atom-tarihleme-zor": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür)
   "fiz12-atom-tarihleme-acik": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür)
+  // --- questions/fizik-12-dalga.js, ek aile (#222) ---
+  "fiz12-dalga-yansima-doppler-kolay": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
+  "fiz12-dalga-yansima-doppler-orta": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
+  "fiz12-dalga-yansima-doppler-zor": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
+  "fiz12-dalga-yansima-doppler-acik": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
 });
