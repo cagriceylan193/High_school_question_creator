@@ -38,4 +38,32 @@ S["fiz12-kutlecekim-yukseklik-g-zor"] = (s) => {
   return r(ivme(GM, RE + s.h * 1e3) / icIvme(GM, RE, RE - s.h * 1e3), 2);
 };
 S["fiz12-kutlecekim-yukseklik-g-acik"] = { parts: { 0: (s) => r(ivme(g0 * RE * RE, RE + s.h * 1e3), 2), 1: (s) => r(s.m * r(ivme(g0 * RE * RE, RE + s.h * 1e3), 2), 1) } };
+// Dönen gezegen: ekvatordaki cisme etki eden net kuvvet merkezcil kuvvete eşit (m·g₀ − N = m·v²/R, v = 2πR/T, π = 3).
+const pi3 = 3, merkezcil = (Rkm, Th) => { const R = Rkm * 1000, v = 2 * pi3 * R / (Th * 3600); return v * v / R; };
+S["fiz12-kutlecekim-donen-gezegen-kolay"] = (s) => {
+  const k = s.kurgu, ac = merkezcil(s.R, s.T);
+  if (k === 1) return r(s.g0 - ac, 2);
+  if (k === 2) return r(s.m * (s.g0 - ac), 1);
+  if (k === 3) return r(s.m * s.g0 - s.m * (s.g0 - ac), 1);
+  if (k === 4) return r(100 * ac / 10, 2);
+  const COSF = { 60: 0.5, 37: 0.8, 53: 0.6 }, rr = s.R * 1000 * COSF[s.fi], v = 2 * pi3 * rr / (s.T * 3600); return r(v * v / rr, 2);
+};
+const Tbul = (hedefAc, Rkm) => { let lo = 1e-4, hi = 1e4; for (let i = 0; i < 200; i++) { const m = Math.sqrt(lo * hi); if (merkezcil(Rkm, m) > hedefAc) lo = m; else hi = m; } return Math.sqrt(lo * hi); };
+S["fiz12-kutlecekim-donen-gezegen-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(Tbul(s.g0 - s.ge, s.R), 1);
+  if (k === 2) return r(Tbul((s.Wp - s.We) / s.m, s.R), 1);
+  if (k === 3) return r(s.ge + merkezcil(s.R, s.T), 2);
+  if (k === 4) { const COSF = { 60: 0.5, 37: 0.8, 53: 0.6 }; return [60, 37, 53].find((fi) => Math.abs(merkezcil(s.R * COSF[fi], s.T) - s.a) < 6e-4); }
+  return r(Tbul(s.p / 100 * 10, 6400), 2);
+};
+S["fiz12-kutlecekim-donen-gezegen-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(Tbul(s.g0, s.R) * 60, 1);
+  if (k === 2) { let lo = 1, hi = 1e6; for (let i = 0; i < 200; i++) { const m = Math.sqrt(lo * hi); if (merkezcil(m, s.T) < s.g0 / 2) lo = m; else hi = m; } return Math.round(Math.sqrt(lo * hi)); }
+  if (k === 3) { const v = s.v * 1000, R = s.R * 1000; return r(s.g0 - v * v / R, 2); }
+  if (k === 4) return r(s.g0 / (s.g0 - merkezcil(s.R, s.T)), 2);
+  const R0 = 1000, T1 = Tbul(s.g0 - s.ge1, R0); return r(s.g0 - merkezcil(R0, 2 * T1), 2);
+};
+S["fiz12-kutlecekim-donen-gezegen-acik"] = { parts: { 0: (s) => r(s.g0 - merkezcil(s.R, s.T), 2), 1: (s) => r(60 * merkezcil(s.R, s.T), 1) } };
 module.exports = S;
