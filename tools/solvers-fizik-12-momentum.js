@@ -50,5 +50,12 @@ S["fiz12-momentum-acisal-mvr-ters-orta"] = (s) => {
   if (s.kurgu === 4) return kok((m) => f(m, s.r, s.v) - s.L, 0.001, 1000);
   return kok((v) => f(s.m, s.r, v) - s.L, 0.001, 1000);
 };
+S["fiz12-momentum-acisal-ip-kisalt-zor"] = (s) => {
+  // yarıçap r1 → r2: L = m·v·r korunur (kök arama), sonra kinetik enerji farkı ya da merkezcil kuvvet
+  const L0 = Math.abs(L2(s.m, s.r1, s.v1, 0.61));
+  const v2 = kok((v) => Math.abs(L2(s.m, s.r2, v, 0.61)) - L0, 0.001, 1000);
+  if (s.kurgu === 2 || s.kurgu === 4) return s.m * v2 * v2 / s.r2;
+  return 0.5 * s.m * v2 * v2 - 0.5 * s.m * s.v1 * s.v1;
+};
 
 module.exports = S;

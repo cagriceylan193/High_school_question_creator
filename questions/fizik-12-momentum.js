@@ -295,9 +295,9 @@
     else s.add(f.circle(ox, oy, 8, "obj"), f.circle(ox, oy, 4, "thin"));
     const ax = ox + tx * 14, ay = oy + ty * 14;
     s.add(f.arrow(ax, ay, ax + tx * 36, ay + ty * 36, "acc", 8), H(f, ax + tx * 36 + (tx > 0 ? 6 : -6), ay + ty * 36 - 4, o.v, { cls: "b", a: tx > 0 ? "start" : "end" }));
-    s.add(H(f, (cx + ox) / 2 + 12, (cy + oy) / 2 + 26, o.rm, { size: 12, a: "end" }));
+    s.add(o.r2 ? H(f, cx, cy + R + 16, o.rm, { size: 12 }) : H(f, (cx + ox) / 2 + 12, (cy + oy) / 2 + 26, o.rm, { size: 12, a: "end" }));
     s.add(H(f, 26, 26, o.m, { cls: "mut", size: 12, a: "start" }));
-    if (o.r2 && o.r2m) s.add(H(f, cx - 6, cy + o.r2 * K + 14, o.r2m, { size: 11, a: "end" }));
+    if (o.r2 && o.r2m) s.add(H(f, cx, cy + o.r2 * K + 15, o.r2m, { size: 11 }));
     if (o.alt) s.add(H(f, 170, 200, o.alt, { cls: "mut" }));
     return s;
   };
@@ -361,5 +361,45 @@
     aile: "m12b-acisal-ip", outcome: "FİZ.12.1.6",
     unit: "m/s", decimals: 1,
     scenarios: [dters(1, "v"), dters(2, "v"), dters(3, "r"), dters(4, "m"), dters(5, "v")],
+  });
+  // Zor: ip kısaltılır (merkezî kuvvet L'yi değiştirmez): önce L korunumundan v₂, sonra iş (W = ΔE_k) ya da ip gerilmesi (T = m·v²/r).
+  const ZS = [ // [tür, zemin, rs, soru: "W" | "T"]
+    ["disk", "liq", 2, "W"], ["kare", "liq2", 2, "T"], ["torba", "liq3", 2, "W"], ["top", "", 2, "T"], ["disk", "liq2", 2, "W"],
+  ];
+  const zvars = (a) => Object.assign(a, { v2: "v1 * r1 / r2", W: "0.5 * m * (v2 * v2 - v1 * v1)", T: "m * v2 * v2 / r2" });
+  const zgenel = { m: { values: [0.5, 1, 2] }, r1: { values: [1, 1.5, 2] }, r2: { values: [0.5, 1] }, v1: { values: [1, 2, 3, 4] } };
+  const zTxt = [
+    ["Buz pistinde {m} kg'lık bir disk, merkezdeki delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla dönüyor. İp deliğin altından yavaşça çekilerek yarıçap {r2} m'ye indiriliyor. İpi çeken kişinin diske yaptığı iş kaç J'dir? (Sürtünme yok.)",
+      "On an ice rink a {m} kg disc on a string through a central hole moves in a circle of radius {r1} m at {v1} m/s. The string is pulled slowly from below the hole until the radius is {r2} m. How much work, in J, does the person pulling the string do on the disc? (No friction.)",
+      "Auf einer Eisbahn bewegt sich eine {m}-kg-Scheibe an einer Schnur durch ein zentrales Loch auf einem Kreis mit Radius {r1} m mit {v1} m/s. Die Schnur wird unter dem Loch langsam gezogen, bis der Radius {r2} m beträgt. Wie viel Arbeit in J verrichtet die ziehende Person an der Scheibe? (Keine Reibung.)"],
+    ["Sürtünmesiz bir masada {m} kg'lık bir blok, masadaki delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla dönüyor. İp aşağıdan çekilerek blok {r2} m yarıçaplı çembere geçiriliyor. Bu yeni çemberde dönerken ipteki gerilme kuvveti kaç N'dur?",
+      "On a frictionless table a {m} kg block on a string through a hole moves in a circle of radius {r1} m at {v1} m/s. The string is pulled from below so that the block moves on a circle of radius {r2} m. What is the tension in the string, in N, while the block moves on this new circle?",
+      "Auf einem reibungsfreien Tisch bewegt sich ein {m}-kg-Block an einer Schnur durch ein Loch auf einem Kreis mit Radius {r1} m mit {v1} m/s. Die Schnur wird von unten gezogen, sodass der Block auf einem Kreis mit Radius {r2} m läuft. Wie groß ist die Schnurkraft in N, während der Block auf diesem neuen Kreis läuft?"],
+    ["Cam bir tezgâhta {m} kg'lık bir kum torbası, delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s süratle dolanıyor. Tezgâhın altındaki kişi ipi çekip yarıçapı {r2} m'ye düşürüyor. Torbanın kinetik enerjisi kaç J artar?",
+      "On a glass bench a {m} kg sandbag on a cord through a hole circles at {v1} m/s on a circle of radius {r1} m. A person under the bench pulls the cord until the radius is {r2} m. By how many J does the bag's kinetic energy increase?",
+      "Auf einer Glasplatte umkreist ein {m}-kg-Sandsack an einer Schnur durch ein Loch einen Kreis mit Radius {r1} m mit {v1} m/s. Eine Person unter der Platte zieht die Schnur, bis der Radius {r2} m beträgt. Um wie viel J nimmt die kinetische Energie des Sacks zu?"],
+    ["Oyuncak bir top ({m} kg), düz bir zeminde ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla döndürülüyor; ip, zemindeki bir halkadan geçirilmiş ve alttan çekiliyor. Yarıçap {r2} m olduğunda ipteki gerilme kaç N'dur? (Sürtünme yok.)",
+      "A toy ball ({m} kg) is whirled on a string at {v1} m/s on a circle of radius {r1} m on a level floor; the string passes through a ring in the floor and is pulled from below. What is the tension, in N, when the radius is {r2} m? (No friction.)",
+      "Ein Spielzeugball ({m} kg) wird an einer Schnur mit {v1} m/s auf einem Kreis mit Radius {r1} m über einen ebenen Boden geschleudert; die Schnur läuft durch einen Ring im Boden und wird von unten gezogen. Wie groß ist die Schnurkraft in N, wenn der Radius {r2} m beträgt? (Keine Reibung.)"],
+    ["Hava hokeyi masasında {m} kg'lık bir disk, merkezdeki delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla dönüyor. İp alttan çekilerek yarıçap {r2} m yapılıyor. Çekme sırasında ipi çeken kişinin diske yaptığı iş kaç J'dir?",
+      "On an air-hockey table a {m} kg disc on a string through a central hole moves in a circle of radius {r1} m at {v1} m/s. The string is pulled from below until the radius is {r2} m. How much work, in J, does the person pulling do on the disc?",
+      "Auf einem Airhockey-Tisch bewegt sich eine {m}-kg-Scheibe an einer Schnur durch ein zentrales Loch auf einem Kreis mit Radius {r1} m mit {v1} m/s. Die Schnur wird von unten gezogen, bis der Radius {r2} m beträgt. Wie viel Arbeit in J verrichtet die ziehende Person an der Scheibe?"],
+  ];
+  const zsc = (k) => {
+    const [tur, bg, rs, ne] = ZS[k - 1], W = ne === "W";
+    const alt = W ? ["y", "0.5 * m * v2 * v2", "0.5 * m * pow(v2 - v1, 2)", "m * (v2 * v2 - v1 * v1)", "0.5 * m * v1 * v1"] : ["y", "m * v2 * v2 / r1", "m * v1 * v1 / r2", "m * v2 / r2", "m * v2 * v2 * r2"];
+    const ys = W ? "W" : "T";
+    return { vars: zvars(Object.assign({}, zgenel)), where: ["r2 < r1", isInt("v2", 1), "v2 <= 8", isInt(ys, 1), ...dist([ys, ...alt.slice(1)], 1)],
+      answer: ys, unit: W ? "J" : "N", decimals: 1, distractors: alt.slice(1),
+      figure: (v, f) => donen(f, { bg, tur, rs, m: f.n(v.m) + " kg", r: v.r1, rm: "r₁ = " + f.n(v.r1) + " m", v: "v₁ = " + f.n(v.v1) + " m/s", r2: v.r2, r2m: "r₂ = " + f.n(v.r2) + " m", mer: "delik" }),
+      text: X((w) => w(...zTxt[k - 1])),
+      steps: X((w) => [w("Adım 1: İpteki kuvvet merkeze yönelik olduğundan L korunur: m·v₁·r₁ = m·v₂·r₂ ⇒ v₂ = {v1}·{r1} / {r2} = {v2} m/s.", "Step 1: the string force points to the centre, so L is conserved: m·v₁·r₁ = m·v₂·r₂ ⇒ v₂ = {v1}·{r1} / {r2} = {v2} m/s.", "Schritt 1: Die Schnurkraft zeigt zum Zentrum, also bleibt L erhalten: m·v₁·r₁ = m·v₂·r₂ ⇒ v₂ = {v1}·{r1} / {r2} = {v2} m/s."),
+        W ? w("Adım 2: W = ΔE_k = ½·{m}·({v2}² − {v1}²) = {W} J.", "Step 2: W = ΔE_k = ½·{m}·({v2}² − {v1}²) = {W} J.", "Schritt 2: W = ΔE_kin = ½·{m}·({v2}² − {v1}²) = {W} J.") : w("Adım 2: Gerilme merkezcil kuvvettir: T = m·v₂² / r₂ = {m}·{v2}² / {r2} = {T} N.", "Step 2: the tension is the centripetal force: T = m·v₂² / r₂ = {m}·{v2}² / {r2} = {T} N.", "Schritt 2: Die Schnurkraft ist die Zentripetalkraft: T = m·v₂² / r₂ = {m}·{v2}² / {r2} = {T} N.")]) };
+  };
+  QB.add({
+    id: "fiz12-momentum-acisal-ip-kisalt-zor", subject: "fizik", topic: "momentum", grade: 12, level: 3,
+    aile: "m12b-acisal-ip", outcome: "FİZ.12.1.6",
+    unit: "J", decimals: 1,
+    scenarios: [1, 2, 3, 4, 5].map(zsc),
   });
 })();

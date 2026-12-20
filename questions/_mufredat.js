@@ -1806,6 +1806,10 @@ QB.curriculum({
   "fiz12-tork-t12b-disli-orta": 12,  // FİZ.12.1.1
   "fiz12-tork-t12b-disli-kuvvet-zor": 12,  // FİZ.12.1.1
   "fiz12-tork-t12b-disli-aktarim-acik": 12,  // FİZ.12.1.1
+  "fiz12-tork-t12b-eylemsizlik-eksen-kolay": 12,  // FİZ.12.1.5
+  "fiz12-tork-t12b-eylemsizlik-kutle-orta": 12,  // FİZ.12.1.5
+  "fiz12-tork-t12b-eylemsizlik-eksen-kayma-zor": 12,  // FİZ.12.1.5
+  "fiz12-tork-t12b-eylemsizlik-iki-eksen-acik": 12,  // FİZ.12.1.5
   // --- #225 fizik-12-momentum.js ---
   "fiz12-momentum-km-hizi-kolay": 12, // FİZ.12.1.4
   "fiz12-momentum-km-hizi-ters-orta": 12, // FİZ.12.1.4
@@ -1813,4 +1817,5 @@ QB.curriculum({
   "fiz12-momentum-km-hizi-acik": 12, // FİZ.12.1.4
   "fiz12-momentum-acisal-mvr-kolay": 12, // FİZ.12.1.6
   "fiz12-momentum-acisal-mvr-ters-orta": 12, // FİZ.12.1.6
+  "fiz12-momentum-acisal-ip-kisalt-zor": 12, // FİZ.12.1.6
 });
