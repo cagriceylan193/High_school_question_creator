@@ -51,4 +51,33 @@ S["fiz12-bhh-faz-duzenek-zor"] = (s) => {
 };
 S["fiz12-bhh-faz-zaman-acik"] = { parts: { 0: (s) => r1(2 * Math.sqrt(PI2 * s.m / s.k)), 1: (s) => { const T = r1(2 * Math.sqrt(PI2 * s.m / s.k)); return r2(varis(T, 0, w0(T), 0.5)); } } };
 
+// Üst blok: birlikte salınım benzetilir (x'' = −k/(M+m)·x); her adımda üst bloğun gereksinim duyduğu kuvvet m·|a| ile
+// μ·m·g karşılaştırılır. Sınır genliği ikiye bölmeyle (kayma başlamayan en büyük A) bulunur.
+const enBuyukIvme = (w2, A) => { const T = 2 * Math.PI / Math.sqrt(w2), dt = T / 4000; let x = A, v = 0, amax = 0; for (let i = 0; i < 4000; i++) { const a = -w2 * x; amax = Math.max(amax, Math.abs(a)); v += a * dt; x += v * dt; } return amax; };
+const sinirA = (w2, mu) => { let lo = 0, hi = 10; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (enBuyukIvme(w2, m) <= mu * 10) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-bhh-ust-blok-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r1(100 * sinirA(s.k / (s.M + s.m), s.mu));
+  if (k === 2) return r2(s.m * enBuyukIvme(s.k / (s.M + s.m), s.A / 100));
+  if (k === 3) return r2(enBuyukIvme(s.k / (s.M + s.m), s.A / 100));
+  if (k === 4) return r2(100 * sinirA(40 * s.fr * s.fr, s.mu));
+  return r2(2 * Math.sqrt(PI2 * (s.M + s.m) / s.k));
+};
+S["fiz12-bhh-ust-blok-orta"] = (s) => {
+  const k = s.kurgu, bol = (g, lo, hi) => { for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (g(m)) lo = m; else hi = m; } return (lo + hi) / 2; };
+  if (k === 1) return r2(enBuyukIvme(s.k / (s.M + s.m), s.A / 100) / 10);
+  if (k === 2) return r1(bol((Mt) => 100 * sinirA(s.k / Mt, s.mu) < s.A, 0.01, 100) - s.m);
+  if (k === 3) return r2(enBuyukIvme(40 * s.fr * s.fr, s.A / 100) / 10);
+  if (k === 4) return r2(bol((Mt) => 100 * sinirA(s.k / Mt, s.mu) < s.A, 0.01, 100));
+  return r2(bol((fr) => enBuyukIvme(40 * fr * fr, s.A / 100) <= s.mu * 10, 0, 100));
+};
+S["fiz12-bhh-ust-blok-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const w2 = s.k / (s.M + s.m), A = sinirA(w2, s.mu); return r2(Math.sqrt(w2) * A); }
+  if (k === 2) { const A = sinirA(s.k / (s.M + s.m), s.mu); return Math.round(1000 * 0.5 * s.k * A * A) / 1000; }
+  if (k === 3) { const mu = 1, k0 = 100, A1 = sinirA(k0 / (s.M + s.m1), mu), A2 = sinirA(k0 / (s.M + s.m2), mu); return r1(s.A1 * A2 / A1); }
+  if (k === 4) return r2(100 * sinirA(40 * Math.pow(s.N / 60, 2), s.mu));
+  return r2(s.m * enBuyukIvme(40 / (s.T * s.T), s.A / 100));
+};
+S["fiz12-bhh-ust-blok-acik"] = { parts: { 0: (s) => r1(100 * sinirA(s.k / (s.M + s.m), s.mu)), 1: (s) => r2(2 * Math.sqrt(PI2 * (s.M + s.m) / s.k)) } };
 module.exports = S;
