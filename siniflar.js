@@ -383,5 +383,16 @@
     "matematik-geometri.js": "9 tyt",
     "matematik-mantik.js": "9 tyt",
     "matematik-analitik.js": "10 tyt",
+    "matematik-trigonometri.js": "10 ayt",
+    "matematik-logaritma.js": "ayt",
+    "matematik-diziler.js": "ayt",
+    "matematik-parabol.js": "ayt",
+    "matematik-geometri2.js": "tyt",
+    "matematik-geometri3.js": "9 tyt",
+    "matematik-kati.js": "tyt",
+    "matematik-sayma.js": "tyt",
+    "matematik-analiz.js": "12 ayt",
+    "matematik-sayilar4.js": "tyt",
+    "matematik-problemler4.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

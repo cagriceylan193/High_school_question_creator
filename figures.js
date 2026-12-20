@@ -79,7 +79,12 @@
         if (!node.getAttribute("font-size")) node.setAttribute("font-size", cls.includes("mut") ? "12" : "13");
         node.setAttribute("fill", cls.includes("mut") ? MUTED : cls.includes("acc") ? ACCENT : INK);
         if (cls.includes("b")) node.setAttribute("font-weight", "bold");
-        if (cls.includes("halo")) { node.setAttribute("stroke", "#ffffff"); node.setAttribute("stroke-width", "4"); node.setAttribute("stroke-linejoin", "round"); node.setAttribute("paint-order", "stroke"); }
+        if (cls.includes("halo")) {
+          // PDF çizicisi paint-order bilmiyor: beyaz kenar yazının üstüne biner. Önce beyaz kopya, üstüne yazının kendisi.
+          const alt = node.cloneNode(true);
+          alt.setAttribute("fill", "#ffffff"); alt.setAttribute("stroke", "#ffffff"); alt.setAttribute("stroke-width", "4"); alt.setAttribute("stroke-linejoin", "round");
+          node.parentNode.insertBefore(alt, node);
+        }
         continue;
       }
       for (const c of cls) for (const [k, v] of Object.entries(STYLE[c] || {})) node.setAttribute(k, v);
@@ -2177,4 +2182,218 @@
   }
 
   Object.assign(root.QB_FIG, { ucAyak, kase, tipaSahne, cokluGrafik });
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+// --- Matematik geometri sahneleri (#221): noktalarla çizilen düzlem şekilleri ve katı cisimler ---
+(function (root) {
+  "use strict";
+  const F0 = () => root.QB_FIG;
+  const kendi = (self) => (self && self.svg ? self : F0());
+  const r = (x) => Math.round(x * 10) / 10;
+  const birim = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+
+  // geoSahne(o): matematik koordinatlarında (y yukarı) verilen noktalardan, kutuya 1:1 ölçekle sığdırılmış düzlem şekli çizer.
+  //   o.noktalar: { A: [x, y], … }  (adı "_" ile başlayan nokta yazılmaz)
+  //   o.dolgu: [["A", "B", "C"] | { p: [...], cls: "liq" }, …] dolgulu çokgenler; o.ust: aynısı, çember ve dilimlerin üstüne; o.kenarlar: [["A", "B"] | { s: ["A", "D"], kesik: true }]
+  //   o.cemberler: [{ m: "O", r, dolgu }] (r matematik biriminde); o.dilimler / o.yaylar: [{ m: "O", r, a1, a2 (derece) }]
+  //   o.etiket: [{ s: ["A", "B"], et: "5 cm", taraf: 1 | -1 }] kenar ortasına, şeklin dışına doğru
+  //   o.acilar: [{ k: ["B", "A", "C"], et: "40°", dik, r }] A köşesinde BAC açısı (yay + yazı ya da dik açı imi)
+  //   o.esit: [{ s: ["A", "B"], n: 1 }] eşitlik çentikleri; o.isaret: ["O", "D"] nokta imi
+  //   o.konum: { A: [dx, dy] } nokta adının kaydırması (px); o.eksen: { xmin, xmax, ymin, ymax } koordinat eksenleri
+  //   o.yazi: [{ p: [x, y] (matematik), et, cls }] serbest yazı; o.w, o.h (px, varsayılan 300 × 210), o.pad (30)
+  function geoSahne(o) {
+    const F = kendi(this);
+    const W = o.w || 300, H = o.h || 210, pad = o.pad || 30;
+    const P = o.noktalar || {};
+    const xs = [], ys = [];
+    for (const k in P) { xs.push(P[k][0]); ys.push(P[k][1]); }
+    for (const c of o.cemberler || []) { const [cx, cy] = P[c.m]; xs.push(cx - c.r, cx + c.r); ys.push(cy - c.r, cy + c.r); }
+    if (o.eksen) { xs.push(o.eksen.xmin, o.eksen.xmax); ys.push(o.eksen.ymin, o.eksen.ymax); }
+    for (const y of [...(o.yaylar || []), ...(o.dilimler || [])]) {
+      const [cx, cy] = P[y.m];
+      for (let t = y.a1; t <= y.a2 + 1e-9; t += Math.max(1, (y.a2 - y.a1) / 36)) { xs.push(cx + y.r * Math.cos((t * Math.PI) / 180)); ys.push(cy + y.r * Math.sin((t * Math.PI) / 180)); }
+    }
+    for (const y of o.yazi || []) { xs.push(y.p[0]); ys.push(y.p[1]); }
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const sc = Math.min((W - 2 * pad) / (x1 - x0 || 1), (H - 2 * pad) / (y1 - y0 || 1));
+    const ox = (W - sc * (x1 - x0)) / 2 - sc * x0, oy = (H + sc * (y1 - y0)) / 2 + sc * y0;
+    const X = (p) => [ox + sc * p[0], oy - sc * p[1]];
+    const Q = {};
+    for (const k in P) Q[k] = X(P[k]);
+    const adlar = Object.keys(Q).filter((k) => k[0] !== "_");
+    const merkez = (() => { const ks = Object.keys(Q); let a = 0, b = 0; for (const k of ks) { a += Q[k][0]; b += Q[k][1]; } return [a / ks.length, b / ks.length]; })();
+    const s = F.svg(W, H, o.aria);
+    if (o.eksen) {
+      const [ax0, ay] = X([o.eksen.xmin, 0]), [ax1] = X([o.eksen.xmax, 0]);
+      const [axx, by0] = X([0, o.eksen.ymin]), [, by1] = X([0, o.eksen.ymax]);
+      s.add(F.arrow(ax0, ay, ax1 + 10, ay, "thin", 7), F.arrow(axx, by0, axx, by1 - 10, "thin", 7));
+      s.add(F.text(ax1 + 8, ay + 12, "x", { cls: "mut" }), F.text(axx - 10, by1 - 8, "y", { cls: "mut" }));
+    }
+    const dp = (d) => (Array.isArray(d) ? d : d.p);
+    for (const d of o.dolgu || []) s.add(F.poly(dp(d).map((k) => Q[k]), Array.isArray(d) ? "obj" : d.cls || "obj"));
+    for (const c of o.cemberler || []) { const [cx, cy] = Q[c.m]; s.add(F.circle(cx, cy, c.r * sc, c.cls || (c.dolgu ? "obj" : "ln"))); }
+    // Yay ve daire dilimi: a1 → a2 derece (matematik yönü, saat yönünün tersine)
+    const yayYol = (y, dilim) => {
+      const [cx, cy] = Q[y.m], R = y.r * sc, t1 = (y.a1 * Math.PI) / 180, t2 = (y.a2 * Math.PI) / 180;
+      const p1 = [cx + R * Math.cos(t1), cy - R * Math.sin(t1)], p2 = [cx + R * Math.cos(t2), cy - R * Math.sin(t2)];
+      const fark = ((y.a2 - y.a1) % 360 + 360) % 360, buyuk = fark > 180 ? 1 : 0;
+      const yay = `A${r(R)},${r(R)} 0 ${buyuk} 0 ${r(p2[0])},${r(p2[1])}`;
+      return dilim ? `M${r(cx)},${r(cy)} L${r(p1[0])},${r(p1[1])} ${yay} Z` : `M${r(p1[0])},${r(p1[1])} ${yay}`;
+    };
+    for (const y of o.dilimler || []) s.add(F.path(yayYol(y, true), y.cls || "obj"));
+    for (const d of o.ust || []) s.add(F.poly(dp(d).map((k) => Q[k]), Array.isArray(d) ? "obj" : d.cls || "obj"));
+    for (const y of o.yaylar || []) s.add(F.path(yayYol(y, false), y.cls || "acc"));
+    for (const e of o.kenarlar || []) {
+      const [a, b] = Array.isArray(e) ? e : e.s;
+      s.add(F.line(Q[a][0], Q[a][1], Q[b][0], Q[b][1], !Array.isArray(e) && e.kesik ? "dash" : "ln"));
+    }
+    for (const e of o.esit || []) {
+      const [a, b] = e.s, A = Q[a], B = Q[b], m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+      const u = birim([B[0] - A[0], B[1] - A[1]]), n = [-u[1], u[0]];
+      for (let i = 0; i < (e.n || 1); i++) {
+        const t = (i - ((e.n || 1) - 1) / 2) * 4, c = [m[0] + u[0] * t, m[1] + u[1] * t];
+        s.add(F.line(c[0] - n[0] * 5, c[1] - n[1] * 5, c[0] + n[0] * 5, c[1] + n[1] * 5));
+      }
+    }
+    for (const a of o.acilar || []) {
+      const [b, v, c] = a.k, V = Q[v];
+      const u1 = birim([Q[b][0] - V[0], Q[b][1] - V[1]]), u2 = birim([Q[c][0] - V[0], Q[c][1] - V[1]]);
+      if (a.dik) {
+        const k = a.r || 10;
+        s.add(F.polyline([[V[0] + u1[0] * k, V[1] + u1[1] * k], [V[0] + (u1[0] + u2[0]) * k, V[1] + (u1[1] + u2[1]) * k], [V[0] + u2[0] * k, V[1] + u2[1] * k]], "thin"));
+      } else {
+        const l1 = Math.hypot(Q[b][0] - V[0], Q[b][1] - V[1]), l2 = Math.hypot(Q[c][0] - V[0], Q[c][1] - V[1]);
+        const R = Math.min(a.r || 20, 0.4 * Math.min(l1, l2)), a1 = Math.atan2(u1[1], u1[0]);
+        let d = Math.atan2(u2[1], u2[0]) - a1;
+        while (d > Math.PI) d -= 2 * Math.PI;
+        while (d < -Math.PI) d += 2 * Math.PI;
+        if (a.buyuk) d = d > 0 ? d - 2 * Math.PI : d + 2 * Math.PI;   // 180 dereceden büyük açı
+        const p1 = [V[0] + R * Math.cos(a1), V[1] + R * Math.sin(a1)], p2 = [V[0] + R * Math.cos(a1 + d), V[1] + R * Math.sin(a1 + d)];
+        s.add(F.path(`M${r(p1[0])},${r(p1[1])} A${r(R)},${r(R)} 0 ${Math.abs(d) > Math.PI ? 1 : 0} ${d > 0 ? 1 : 0} ${r(p2[0])},${r(p2[1])}`, "acc"));
+        if (a.et) {
+          const orta = a1 + d / 2, dar = Math.abs(d) < 0.75 ? 14 : 0, RR = R + (a.uzak || 13) + dar;
+          s.add(F.text(V[0] + RR * Math.cos(orta), V[1] + RR * Math.sin(orta), a.et, { size: 12, halo: true }));
+        }
+      }
+    }
+    for (const k of o.isaret || []) s.add(F.dot(Q[k][0], Q[k][1], 3));
+    // Bir noktayı ya da kenarı içeren ilk dolgulu çokgenin ağırlık merkezi (yoksa bütün noktalarınki): yazılar şeklin dışına itilir.
+    const yerelMerkez = (...ks) => {
+      const d0 = (o.dolgu || []).find((pp) => ks.every((k) => dp(pp).includes(k)));
+      if (!d0) return merkez;
+      const d = dp(d0);
+      let a = 0, b = 0; for (const k of d) { a += Q[k][0]; b += Q[k][1]; }
+      return [a / d.length, b / d.length];
+    };
+    for (const e of o.etiket || []) {
+      const [a, b] = e.s, A = Q[a], B = Q[b], m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], merkez = yerelMerkez(a, b);
+      const u = birim([B[0] - A[0], B[1] - A[1]]);
+      let n = [-u[1], u[0]];
+      const yon = e.taraf || ((m[0] - merkez[0]) * n[0] + (m[1] - merkez[1]) * n[1] >= 0 ? 1 : -1);
+      n = [n[0] * yon, n[1] * yon];
+      const gen = String(e.et).length * 3.4;   // yazının yarı genişliği (yaklaşık, 12 px)
+      const d = e.uzak || 9 + 5 * Math.abs(n[1]) + gen * Math.abs(n[0]);
+      s.add(F.text(m[0] + n[0] * d, m[1] + n[1] * d, e.et, { size: 12, halo: true, cls: e.cls }));
+    }
+    for (const k of adlar) {
+      const p = Q[k], kk = o.konum && o.konum[k];
+      let dx, dy;
+      if (kk) [dx, dy] = kk;
+      else { const mm = yerelMerkez(k), u = birim([p[0] - mm[0], p[1] - mm[1]]); dx = u[0] * 12; dy = u[1] * 12; }
+      s.add(F.text(p[0] + dx, p[1] + dy, k, { cls: "b" }));
+    }
+    for (const y of o.yazi || []) { const p = X(y.p); s.add(F.text(p[0], p[1], y.et, { size: 12, halo: true, cls: y.cls })); }
+    return s;
+  }
+
+  // katiSekli(o): eğik izdüşümle katı cisim. o.tur: "kup" | "prizma" | "silindir" | "koni" | "kure" | "piramit"
+  //   kup/prizma: o.a (en), o.b (derinlik), o.c (yükseklik) birimsiz oranlar; o.etA, o.etB, o.etC kenar yazıları; o.kosegen (cisim köşegenini kesik çiz)
+  //   silindir/koni: o.r, o.h oranları; o.etR, o.etH; koni için o.etL (ana doğru)
+  //   kure: o.etR; piramit: o.a (taban kenarı), o.b (derinlik, varsayılan o.a), o.h; o.etA, o.etB, o.etH, o.etS (yan yüz yüksekliği)
+  //   o.etK: cisim köşegeni yazısı (o.kosegen ile); o.icKoni: silindirin içine aynı taban ve yükseklikte koni (kesik)
+  //   o.alt: şeklin altına bir satır yazı
+  //   o.w, o.h (px) yerine o.W, o.H kullanılır (varsayılan 260 × 200)
+  function katiSekli(o) {
+    const F = kendi(this);
+    const W = o.W || 260, H0 = o.H || 200, H = o.alt ? H0 - 22 : H0;
+    const s = F.svg(W, H0, o.aria);
+    const yaz = (x, y, et) => (et ? F.text(x, y, et, { size: 12, halo: true }) : "");
+    if (o.alt) s.add(yaz(W / 2, H0 - 9, o.alt));
+    if (o.tur === "kup" || o.tur === "prizma") {
+      const a0 = o.tur === "kup" ? 1 : o.a, b0 = o.tur === "kup" ? 1 : o.b, c0 = o.tur === "kup" ? 1 : o.c;
+      const dx = 0.5 * Math.cos(Math.PI / 6), dy = 0.5 * Math.sin(Math.PI / 6);
+      const genis = a0 + b0 * dx, yuks = c0 + b0 * dy;
+      const k = Math.min((W - 70) / genis, (H - 60) / yuks);
+      const x0 = (W - k * genis) / 2, y0 = (H + k * yuks) / 2;
+      const p = (u, v, w) => [x0 + k * (u + v * dx), y0 - k * (w + v * dy)];
+      const A = p(0, 0, 0), B = p(a0, 0, 0), C = p(a0, b0, 0), D = p(0, b0, 0), E = p(0, 0, c0), Fp = p(a0, 0, c0), G = p(a0, b0, c0), Hh = p(0, b0, c0);
+      s.add(F.poly([A, B, Fp, E], "obj"), F.poly([B, C, G, Fp], "obj"), F.poly([E, Fp, G, Hh], "obj"));
+      s.add(F.line(A[0], A[1], D[0], D[1], "dash"), F.line(D[0], D[1], C[0], C[1], "dash"), F.line(D[0], D[1], Hh[0], Hh[1], "dash"));
+      if (o.kosegen) s.add(F.line(A[0], A[1], G[0], G[1], "acc"), yaz((A[0] + G[0]) / 2 + 10, (A[1] + G[1]) / 2 + 12, o.etK));
+      s.add(yaz((A[0] + B[0]) / 2, A[1] + 13, o.etA), yaz((B[0] + C[0]) / 2 + 16, (B[1] + C[1]) / 2 + 8, o.etB), yaz(A[0] - 8, (A[1] + E[1]) / 2, o.etC && o.etC).replace("text-anchor=\"middle\"", "text-anchor=\"end\""));
+      return s;
+    }
+    if (o.tur === "silindir" || o.tur === "koni") {
+      const k = Math.min((W - 80) / (2 * o.r), (H - 60) / (o.h + 0.5 * o.r));
+      const R = k * o.r, ry = R * 0.28, hh = k * o.h, cx = W / 2, yb = (H + hh) / 2 + ry / 2;
+      if (o.tur === "silindir") {
+        s.add(F.path(`M${r(cx - R)},${r(yb - hh)} L${r(cx - R)},${r(yb)} A${r(R)},${r(ry)} 0 0 0 ${r(cx + R)},${r(yb)} L${r(cx + R)},${r(yb - hh)}`, "obj"));
+        s.add(`<ellipse class="obj" cx="${r(cx)}" cy="${r(yb - hh)}" rx="${r(R)}" ry="${r(ry)}"/>`);
+        s.add(F.path(`M${r(cx - R)},${r(yb)} A${r(R)},${r(ry)} 0 0 1 ${r(cx + R)},${r(yb)}`, "dash"));
+        s.add(F.line(cx, yb, cx + R, yb, "thin"), F.dot(cx, yb, 2.5), F.line(cx + R + 14, yb, cx + R + 14, yb - hh, "thin"));
+        if (o.icKoni) s.add(F.line(cx - R, yb, cx, yb - hh, "dash"), F.line(cx + R, yb, cx, yb - hh, "dash"));
+        s.add(yaz(cx + R / 2, yb - 10, o.etR), (o.etH ? F.text(cx + R + 24, yb - hh / 2, o.etH, { size: 12, halo: true, a: "start" }) : ""));
+      } else {
+        const T = [cx, yb - hh];
+        s.add(F.path(`M${r(cx - R)},${r(yb)} L${r(T[0])},${r(T[1])} L${r(cx + R)},${r(yb)} A${r(R)},${r(ry)} 0 0 1 ${r(cx - R)},${r(yb)} Z`, "obj"));
+        s.add(F.path(`M${r(cx - R)},${r(yb)} A${r(R)},${r(ry)} 0 0 1 ${r(cx + R)},${r(yb)}`, "dash"));
+        s.add(F.line(cx, yb, cx, yb - hh, "dash"), F.line(cx, yb, cx + R, yb, "thin"), F.dot(cx, yb, 2.5));
+        s.add(yaz(cx + R / 2, yb - 10, o.etR), (o.etH ? F.text(cx - R / 2 - 8, yb - hh / 2, o.etH, { size: 12, halo: true, a: "end" }) : ""), (o.etL ? F.text(cx + R / 2 + 8, yb - hh / 2 - 4, o.etL, { size: 12, halo: true, a: "start" }) : ""));
+      }
+      return s;
+    }
+    if (o.tur === "kure") {
+      const R = Math.min(W, H) / 2 - 24, cx = W / 2, cy = H / 2;
+      s.add(F.circle(cx, cy, R, "obj"));
+      s.add(F.path(`M${r(cx - R)},${r(cy)} A${r(R)},${r(R * 0.28)} 0 0 0 ${r(cx + R)},${r(cy)}`, "ln"), F.path(`M${r(cx - R)},${r(cy)} A${r(R)},${r(R * 0.28)} 0 0 1 ${r(cx + R)},${r(cy)}`, "dash"));
+      s.add(F.line(cx, cy, cx + R, cy, "thin"), F.dot(cx, cy, 2.5), yaz(cx + R / 2, cy - 8, o.etR));
+      return s;
+    }
+    // piramit: kare taban, eğik izdüşüm
+    const dx = 0.5 * Math.cos(Math.PI / 6), dy = 0.5 * Math.sin(Math.PI / 6);
+    const pb = o.b || o.a;
+    const genis = o.a + pb * dx, yuks = o.h + pb * dy;
+    const k = Math.min((W - 110) / genis, (H - 50) / yuks);
+    const x0 = (W - k * genis) / 2 - 18, y0 = (H + k * yuks) / 2 - 6;
+    const p = (u, v, w) => [x0 + k * (u + v * dx), y0 - k * (w + v * dy)];
+    const A = p(0, 0, 0), B = p(o.a, 0, 0), C = p(o.a, pb, 0), D = p(0, pb, 0), T = p(o.a / 2, pb / 2, o.h), M = p(o.a / 2, pb / 2, 0), N = p(o.a / 2, 0, 0);
+    s.add(F.poly([A, B, T], "obj"), F.poly([B, C, T], "obj"));
+    s.add(F.line(A[0], A[1], D[0], D[1], "dash"), F.line(D[0], D[1], C[0], C[1], "dash"), F.line(D[0], D[1], T[0], T[1], "dash"));
+    s.add(F.line(T[0], T[1], M[0], M[1], "dash"), F.dot(M[0], M[1], 2.5));
+    if (o.etS) s.add(F.line(T[0], T[1], N[0], N[1], "acc"));
+    s.add(yaz((A[0] + B[0]) / 2, A[1] + 13, o.etA), (o.etH ? F.line(C[0] + 10, T[1], C[0] + 10, M[1], "thin") + F.text(C[0] + 16, (M[1] + T[1]) / 2, o.etH, { size: 12, halo: true, a: "start" }) : ""), yaz((T[0] + N[0]) / 2 - 16, (T[1] + N[1]) / 2, o.etS), yaz((B[0] + C[0]) / 2 + 16, (B[1] + C[1]) / 2 + 8, o.etB));
+    return s;
+  }
+
+  // Üçgeni kenarlarından kurar: B = (0, 0), C = (a, 0), A üstte (|AB| = c, |AC| = b). Döndürür {A, B, C}.
+  function ucgenKenar(a, b, c) {
+    const x = (a * a + c * c - b * b) / (2 * a), y = Math.sqrt(Math.max(c * c - x * x, 0.0001));
+    return { A: [x, y], B: [0, 0], C: [a, 0] };
+  }
+  // Üçgeni iki açısından (derece) kurar: B = (0, 0), C = (1, 0); B ve C köşesindeki açılar verilir.
+  function ucgenAci(bAci, cAci) {
+    const b = (bAci * Math.PI) / 180, c = (cAci * Math.PI) / 180, t = Math.sin(c) / Math.sin(b + c);
+    return { A: [t * Math.cos(b), t * Math.sin(b)], B: [0, 0], C: [1, 0] };
+  }
+  // Düzgün çokgen köşeleri (merkez 0, yarıçap 1); adlar önek + sıra ("_1", "_2", …) ya da verilen dizi.
+  function duzgunCokgen(n, adlar, don = 0) {
+    const out = {};
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI / 2 + don + (2 * Math.PI * i) / n;
+      out[adlar ? adlar[i] : "_" + (i + 1)] = [Math.cos(a), Math.sin(a)];
+    }
+    return out;
+  }
+
+  Object.assign(root.QB_FIG, { geoSahne, katiSekli, ucgenKenar, ucgenAci, duzgunCokgen });
 })(typeof globalThis !== "undefined" ? globalThis : this);

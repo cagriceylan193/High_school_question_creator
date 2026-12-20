@@ -383,6 +383,17 @@
     "matematik-geometri.js",
     "matematik-mantik.js",
     "matematik-analitik.js",
+    "matematik-trigonometri.js",
+    "matematik-logaritma.js",
+    "matematik-diziler.js",
+    "matematik-parabol.js",
+    "matematik-geometri2.js",
+    "matematik-geometri3.js",
+    "matematik-kati.js",
+    "matematik-sayma.js",
+    "matematik-analiz.js",
+    "matematik-sayilar4.js",
+    "matematik-problemler4.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
