@@ -397,5 +397,6 @@
     "matematik-11-fonksiyon.js": "11 tyt",
     "matematik-11-trig-ustel.js": "11 ayt",
     "matematik-11-dortgen.js": "11 tyt",
+    "matematik-11-istatistik.js": "11 tyt ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

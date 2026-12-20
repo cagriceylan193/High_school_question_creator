@@ -187,4 +187,7 @@ QB.curriculum({
   "mat-11-dortgen-uzunluk-alan": 11,
   "mat-11-cokgen-ozellik": 11,
   "mat-11-ozel-dortgen-problem": 11,
+  "mat-11-serpme-okuma": 11,
+  "mat-11-egilim-dogrusu": 11,
+  "mat-11-korelasyon-katsayisi": 11,
 });
