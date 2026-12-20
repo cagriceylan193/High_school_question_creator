@@ -1801,6 +1801,7 @@ QB.curriculum({
   "fiz12-enerji-cukur-ters-orta": 12,                  // FİZ.12.2.4
   "fiz12-enerji-cukur-durma-zor": 12,                  // FİZ.12.2.4
   "fiz12-enerji-cukur-acik": 12,                       // FİZ.12.2.4
+  "fiz12-enerji-yay-baglama-uzama-kolay": 12,          // FİZ.12.2.2
   // --- #225 fizik-12-tork.js ---
   "fiz12-tork-t12b-disli-cikis-kolay": 12,  // FİZ.12.1.1
   "fiz12-tork-t12b-disli-orta": 12,  // FİZ.12.1.1

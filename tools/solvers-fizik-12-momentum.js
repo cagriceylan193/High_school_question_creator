@@ -67,4 +67,13 @@ S["fiz12-momentum-acisal-ip-acik"] = {
   },
 };
 
+// ---- Aile m12b-egik-itme: hız vektörü yüzeye paralel / dik bileşenlere ayrılır, sekme benzetilir (e = 1: esnek) ----
+const SC = { 30: [0.5, Math.sqrt(3) / 2], 37: [0.6, 0.8], 53: [0.8, 0.6] }; // açı → [sin, cos]
+const sekme = (m, v, aci, e) => { // yüzey x ekseni; gelen hız (v cos, −v sin); dönüş (v cos, +e·v sin)
+  const [sn, cs] = SC[aci], vi = { x: v * cs, y: -v * sn }, vo = { x: vi.x, y: -e * vi.y };
+  return { dp: { x: m * (vo.x - vi.x), y: m * (vo.y - vi.y) }, vo };
+};
+const egikAci = (s) => [30, 37, 53][s.i - 1];
+S["fiz12-momentum-egik-itme-kolay"] = (s) => { const r = sekme(s.m, s.v, egikAci(s), 1); return Math.hypot(r.dp.x, r.dp.y); };
+
 module.exports = S;

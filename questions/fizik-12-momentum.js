@@ -435,4 +435,74 @@
     ],
     scenarios: [1, 2, 3, 4, 5].map(asc),
   });
+  // =====================================================================================
+  // Aile "m12b-egik-itme": yüzeye açıyla çarpıp sekme; itme vektörü Δp ve ortalama kuvvet (FİZ.12.1.3)
+  // =====================================================================================
+  // Yandan görünüş. o: {mod ("zemin" | "duvar"), yuz (zemin türü ya da "duvar" | "bant" | "tahta"), a (yüzeyle gelme açısı, derece), e (sekme katsayısı), vl (hız etiketi), al (açı etiketi), ml (kütle/ad etiketi), vs ("v′" çıkış etiketi), alt}
+  const egik = (f, o) => {
+    const s = f.svg(340, 196), a = o.a * Math.PI / 180, e = o.e === undefined ? 1 : o.e, L = o.mod === "zemin" ? 104 : 86;
+    const vr = Math.sqrt(Math.pow(Math.cos(a), 2) + Math.pow(e * Math.sin(a), 2)), b = Math.atan2(e * Math.sin(a), Math.cos(a)), Lo = L * vr;
+    const zm = o.mod === "zemin", cx = zm ? 170 : 236, cy = zm ? 150 : 96;
+    const map = (u, n) => zm ? [cx + u, cy - n] : [cx - n, cy - u];
+    if (zm) { s.add(f.zemin(o.yuz, 24, 316, cy)); }
+    else {
+      const cls = o.yuz === "bant" ? "liq2" : o.yuz === "tahta" ? "liq3" : "obj";
+      s.add(f.rect(cx, 18, 72, 150, cls), f.line(cx, 18, cx, 168, "ln thick"));
+      for (let y = 30; y < 166; y += 16) s.add(f.line(cx + 8, y, cx + 30, y - 12, "thin"));
+      if (o.yuz === "tahta") s.add(f.line(cx - 210, 168, cx, 168, "liq-edge"));
+    }
+    const pin = map(-L * Math.cos(a), L * Math.sin(a)), pout = map(Lo * Math.cos(b), Lo * Math.sin(b)), c0 = map(0, 0);
+    s.add(f.arrow(pin[0], pin[1], c0[0], c0[1], "acc", 9), f.arrow(c0[0], c0[1], pout[0], pout[1], "ln", 9));
+    s.add(f.circle(pin[0], pin[1], 7, "ghost"), f.circle(pout[0], pout[1], 7, "ghost"), f.dot(c0[0], c0[1], 3));
+    const ra = 36, p1 = map(-ra, 0), p2 = map(-ra * Math.cos(a), ra * Math.sin(a));
+    s.add(f.path(`M ${p1[0]} ${p1[1]} A ${ra} ${ra} 0 0 ${zm ? 1 : 0} ${p2[0]} ${p2[1]}`, "thin"));
+    const pa = map(-ra * 1.05 * Math.cos(a / 2) - 10, ra * 1.05 * Math.sin(a / 2) + (zm ? -2 : 0));
+    s.add(H(f, zm ? pa[0] - 10 : pa[0] - 6, zm ? pa[1] - 6 : pa[1] + 10, o.al, { size: 12, a: "end" }));
+    s.add(H(f, pin[0] - 10, pin[1] + (zm ? -10 : 6), o.vl, { cls: "b", a: "end" }));
+    s.add(H(f, pout[0] + (zm ? 12 : -12), pout[1] - 10, o.vs || "v′", { cls: "b", a: zm ? "start" : "end" }));
+    s.add(H(f, 24, zm ? 18 : 190, o.ml, { cls: "mut", size: 12, a: "start" }));
+    if (o.alt) s.add(H(f, 170, 190, o.alt, { cls: "mut", size: 11 }));
+    return s;
+  };
+  // [mod, yüzey, m değerleri, v değerleri, sekme katsayıları e]
+  const ES = [
+    { mod: "duvar", yuz: "duvar", ad: "tenis", m: [0.06, 0.058], v: [10, 15, 20, 25] },
+    { mod: "zemin", yuz: "parke", ad: "basket", m: [0.6, 0.62], v: [5, 6, 8, 10] },
+    { mod: "duvar", yuz: "bant", ad: "bilardo", m: [0.17, 0.16], v: [1, 2, 3] },
+    { mod: "duvar", yuz: "tahta", ad: "hokey", m: [0.17, 0.16], v: [10, 15, 20, 25] },
+    { mod: "zemin", yuz: "cimen", ad: "futbol", m: [0.43, 0.45], v: [8, 10, 12, 15] },
+  ];
+  const EAD = {
+    tenis: ["tenis topu", "tennis ball", "Tennisball"], basket: ["basketbol topu", "basketball", "Basketball"], bilardo: ["bilardo topu", "billiard ball", "Billardkugel"], hokey: ["hokey pakı", "hockey puck", "Puck"], futbol: ["futbol topu", "football", "Fußball"],
+  };
+  const eVars = (k, ek) => Object.assign({ i: { values: [1, 2, 3] }, a: "pick(i, 30, 37, 53)", s: "pick(i, 0.5, 0.6, 0.8)", c: "pick(i, 0.87, 0.8, 0.6)", m: { values: ES[k].m }, v: { values: ES[k].v } }, ek);
+  const eEt = (f, v, k) => f.n(v.m) + " kg";
+  const eFig = (k, ek) => (v, f) => egik(f, Object.assign({ mod: ES[k].mod, yuz: ES[k].yuz, a: v.a, vl: "v = " + f.n(v.v) + " m/s", al: "α = " + v.a + "°", ml: FC(f, EAD[ES[k].ad][0], EAD[ES[k].ad][1], EAD[ES[k].ad][2]) + ": " + eEt(f, v, k) }, ek ? ek(v, f) : {}));
+  const ETXT = { // sahne cümleleri (tr, en, de); {m} kg, {v} m/s, {a}° yüzeyle açı
+    tenis: ["{m} kg'lık bir tenis topu, düşey bir duvara yüzeyle {a}° açı yaparak {v} m/s hızla çarpıyor", "A {m} kg tennis ball hits a vertical wall at {v} m/s, making an angle of {a}° with the wall surface", "Ein {m}-kg-Tennisball trifft mit {v} m/s unter einem Winkel von {a}° zur Wandfläche auf eine senkrechte Wand"],
+    basket: ["{m} kg'lık bir basketbol topu, parke zemine zeminle {a}° açı yaparak {v} m/s hızla çarpıyor", "A {m} kg basketball hits a wooden floor at {v} m/s, making an angle of {a}° with the floor", "Ein {m}-kg-Basketball trifft mit {v} m/s unter einem Winkel von {a}° zum Boden auf den Parkettboden"],
+    bilardo: ["{m} kg'lık bir bilardo topu, masanın kenar bandına band çizgisiyle {a}° açı yaparak {v} m/s hızla çarpıyor", "A {m} kg billiard ball hits the cushion of the table at {v} m/s, making an angle of {a}° with the cushion line", "Eine {m}-kg-Billardkugel trifft mit {v} m/s unter einem Winkel von {a}° zur Banden­linie auf die Bande des Tisches"],
+    hokey: ["{m} kg'lık bir hokey pakı, buz pistinin tahta kenarına kenarla {a}° açı yaparak {v} m/s hızla çarpıyor", "A {m} kg hockey puck hits the boards of the rink at {v} m/s, making an angle of {a}° with the boards", "Ein {m}-kg-Puck trifft mit {v} m/s unter einem Winkel von {a}° zur Bande auf die Bande der Eisfläche"],
+    futbol: ["{m} kg'lık bir futbol topu, çim zemine zeminle {a}° açı yaparak {v} m/s hızla çarpıyor", "A {m} kg football hits the grass at {v} m/s, making an angle of {a}° with the ground", "Ein {m}-kg-Fußball trifft mit {v} m/s unter einem Winkel von {a}° zum Boden auf den Rasen"],
+  };
+  const eTxt = (k, tail) => X((w) => w(ETXT[ES[k].ad][0] + " " + tail[0], ETXT[ES[k].ad][1] + " " + tail[1], ETXT[ES[k].ad][2] + " " + tail[2]));
+  const T1 = ["ve aynı büyüklükte hızla esnek biçimde sekiyor (sürtünme yok). Top momentum değişiminin büyüklüğü kaç kg·m/s'dir?", "and rebounds elastically with the same speed (no friction). What is the magnitude of the change in momentum of the ball, in kg·m/s?", "und prallt elastisch mit gleichem Betrag der Geschwindigkeit ab (keine Reibung). Wie groß ist der Betrag der Impulsänderung in kg·m/s?"];
+  const T1s = [
+  ["Duvar sürtünmesizdir, çarpışma esnektir (hız büyüklüğü korunur). Topun momentum değişiminin büyüklüğü kaç kg·m/s olur?", "The wall is frictionless and the collision is elastic (speed is preserved). What is the magnitude of the ball's change in momentum, in kg·m/s?", "Die Wand ist reibungsfrei, der Stoß elastisch (der Betrag der Geschwindigkeit bleibt erhalten). Wie groß ist der Betrag der Impulsänderung des Balls in kg·m/s?"],
+  ["Sekme esnektir ve zemin sürtünmesizdir. Zeminin topa uyguladığı itmenin büyüklüğü kaç kg·m/s (N·s) olur?", "The bounce is elastic and the floor is frictionless. What is the magnitude of the impulse the floor gives the ball, in kg·m/s (N·s)?", "Der Aufprall ist elastisch und der Boden reibungsfrei. Wie groß ist der Betrag des Kraftstoßes des Bodens auf den Ball in kg·m/s (N·s)?"],
+  ["Band sürtünmesiz ve çarpışma esnek kabul edilirse, çarpışma boyunca topun momentumundaki değişimin büyüklüğü nedir (kg·m/s)?", "Taking the cushion as frictionless and the collision as elastic, what is the magnitude of the change in the ball's momentum during the collision (kg·m/s)?", "Wenn die Bande reibungsfrei und der Stoß elastisch ist: Wie groß ist der Betrag der Impulsänderung der Kugel beim Stoß (kg·m/s)?"],
+  ["Pak, buzda sürtünmesiz kayar ve tahtadan esnek biçimde, hız büyüklüğünü koruyarak geri döner. Tahtanın pakın momentumunda oluşturduğu değişimin büyüklüğü kaç kg·m/s'dir?", "The puck slides without friction on the ice and rebounds elastically from the boards with unchanged speed. What is the magnitude of the change in the puck's momentum caused by the boards, in kg·m/s?", "Der Puck gleitet reibungsfrei über das Eis und prallt elastisch mit unverändertem Betrag der Geschwindigkeit von der Bande ab. Wie groß ist der Betrag der durch die Bande verursachten Impulsänderung in kg·m/s?"],
+  ["Top çimden aynı hız büyüklüğüyle sekip uzaklaşıyor (sürtünme ihmal). Çarpışma sırasında topun momentumundaki değişim kaç kg·m/s'dir? (Büyüklüğü bulun.)", "The ball bounces off the grass with the same speed (ignore friction). By how much, in kg·m/s, does its momentum change in the collision? (Give the magnitude.)", "Der Ball springt mit gleichem Betrag der Geschwindigkeit vom Rasen ab (Reibung vernachlässigt). Um wie viel in kg·m/s ändert sich sein Impuls beim Stoß? (Betrag angeben.)"],
+];
+  const ETXT1 = (k) => X((w) => w(ETXT[ES[k].ad][0] + ". " + T1s[k][0], ETXT[ES[k].ad][1] + ". " + T1s[k][1], ETXT[ES[k].ad][2] + ". " + T1s[k][2]));
+  const dkE = (k) => ({ vars: eVars(k, { y: "2 * m * v * s" }), where: [isInt("y", 2), ...dist(["y", "m * v * s", "2 * m * v * c", "2 * m * v", "m * v * (1 + s)"], 2)],
+    answer: "y", distractors: ["m * v * s", "2 * m * v * c", "2 * m * v", "m * v * (1 + s)"], figure: eFig(k), text: ETXT1(k),
+    steps: X((w) => [w("Yüzeye paralel bileşen (v·cos α) değişmez; dik bileşen (v·sin α) yön değiştirir: Δp = 2·m·v·sin α.", "The component parallel to the surface (v·cos α) is unchanged; the perpendicular component (v·sin α) reverses: Δp = 2·m·v·sin α.", "Die Komponente parallel zur Fläche (v·cos α) bleibt gleich; die senkrechte Komponente (v·sin α) kehrt sich um: Δp = 2·m·v·sin α."),
+      w("Δp = 2·{m}·{v}·{s} = {y} kg·m/s (yüzeye dik).", "Δp = 2·{m}·{v}·{s} = {y} kg·m/s (perpendicular to the surface).", "Δp = 2·{m}·{v}·{s} = {y} kg·m/s (senkrecht zur Fläche).")]) });
+  QB.add({
+    id: "fiz12-momentum-egik-itme-kolay", subject: "fizik", topic: "momentum", grade: 12, level: 1,
+    aile: "m12b-egik-itme", outcome: "FİZ.12.1.3",
+    unit: "kg·m/s", decimals: 2,
+    scenarios: [0, 1, 2, 3, 4].map(dkE),
+  });
 })();
