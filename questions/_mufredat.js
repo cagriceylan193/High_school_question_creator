@@ -1801,4 +1801,8 @@ QB.curriculum({
   "fiz12-atom-xisini-gerilim-orta": 12,  // FİZ.12.4.7 (X ışını tüpü)
   "fiz12-atom-xisini-guc-zor": 12,  // FİZ.12.4.7 (X ışını tüpü)
   "fiz12-atom-xisini-tup-acik": 12,  // FİZ.12.4.7 (X ışını tüpü)
+  "fiz12-atom-hidrojenimsi-iyonlasma-kolay": 12,  // FİZ.12.4.7 (tek elektronlu iyonlar)
+  "fiz12-atom-hidrojenimsi-z-bulma-orta": 12,  // FİZ.12.4.7 (tek elektronlu iyonlar)
+  "fiz12-atom-hidrojenimsi-dalgaboyu-zor": 12,  // FİZ.12.4.7 (tek elektronlu iyonlar)
+  "fiz12-atom-hidrojenimsi-iyon-acik": 12,  // FİZ.12.4.7 (tek elektronlu iyonlar)
 });

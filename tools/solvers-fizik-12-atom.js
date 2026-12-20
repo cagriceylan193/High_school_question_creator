@@ -22,4 +22,25 @@ S["fiz12-atom-xisini-guc-zor"] = (s) => {
 };
 S["fiz12-atom-xisini-tup-acik"] = { parts: { 0: (s) => R(lamPm(kev(s.V))), 1: (s) => R(s.V * 1000 * s.I / 1000) } };
 
+// Tek elektronlu iyon: düzey enerjileri J cinsinden (E_n = −13,6·Z²/n² eV · e), farklar alınır
+const Ry = 13.6 * e;
+const dz = (Z, n) => -Ry * Z * Z / (n * n);
+const r1 = (x) => Math.round(x * 10) / 10;
+S["fiz12-atom-hidrojenimsi-iyonlasma-kolay"] = (s) => r1((s.kurgu === 5 ? dz(s.Z, 2) - dz(s.Z, 1) : 0 - dz(s.Z, s.n)) / e);
+// Z: aday tam sayılar denenir, ölçülen nicelik hangi Z ile tutuyorsa o
+S["fiz12-atom-hidrojenimsi-z-bulma-orta"] = (s) => {
+  const k = s.kurgu;
+  for (let Z = 1; Z <= 10; Z++) {
+    const q = k === 1 ? -dz(Z, 1) / e : k === 2 ? -dz(Z, 2) / e : k === 3 ? (dz(Z, 2) - dz(Z, 1)) / e : k === 4 ? 0.053 / Z : null;
+    if (k === 5) { for (let n = 1; n <= 10; n++) if (Math.abs(dz(s.Z, n) - dz(1, 1)) < 1e-25) return n; }
+    else if (Math.abs(q - (k === 4 ? s.r : s.E)) < 1e-6 * Math.max(1, q)) return Z;
+  }
+  return NaN;
+};
+S["fiz12-atom-hidrojenimsi-dalgaboyu-zor"] = (s) => {
+  if (s.kurgu === 5) { const EH = h * c / (s.LH * 1e-9); return r1(h * c / (EH * s.Z * s.Z) * 1e9); }
+  return r1(h * c / Math.abs(dz(s.Z, s.b) - dz(s.Z, s.a)) * 1e9);
+};
+S["fiz12-atom-hidrojenimsi-iyon-acik"] = { parts: { 0: (s) => r1(-dz(s.Z, 1) / e), 1: (s) => r1(h * c / (dz(s.Z, 2) - dz(s.Z, 1)) * 1e9) } };
+
 module.exports = S;

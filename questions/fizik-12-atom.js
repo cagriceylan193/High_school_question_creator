@@ -211,4 +211,185 @@
       { vars: { V: { values: [20, 31] }, I: { values: [50, 100] }, lam: "1240 / V" }, figure: AX((f) => plaka(f, 216, 168)), text: AXt("Bir mamografi cihazının tüpü çekim sırasında {V} kV gerilim ve {I} mA akımla çalışıyor.", "During an exposure, the tube of a mammography unit runs at {V} kV and {I} mA.", "Während einer Aufnahme arbeitet die Röhre eines Mammographiegeräts mit {V} kV und {I} mA.") },
     ],
   });
+  // =====================================================================================
+  // Aile "a12-hidrojenimsi": tek elektronlu iyonlar (He⁺, Li²⁺, Be³⁺), E_n = −13,6·Z²/n² eV
+  // =====================================================================================
+  const IYON = { 1: "H", 2: "He⁺", 3: "Li²⁺", 4: "Be³⁺", 5: "B⁴⁺" };
+  const HNOT = ["(Tek elektronlu iyonda E<sub>n</sub> = −13,6·Z²/n² eV; hc = 1240 eV·nm.)", "(For a one-electron ion E<sub>n</sub> = −13.6·Z²/n² eV; hc = 1240 eV·nm.)", "(Für ein Ein-Elektronen-Ion gilt E<sub>n</sub> = −13,6·Z²/n² eV; hc = 1240 eV·nm.)"];
+  const hnot = (w) => w(...HNOT);
+  // Bohr çizimi: çekirdekte Z+, elektron n. yörüngede; sağda bilgi satırları
+  // Bohr çizimi: çekirdekte Z (büyük daire), elektron n. yörüngede; sağda bilgi satırları
+  const iyonFig = (f, Z, n, sat, nMax) => {
+    const s = f.svg(340, 200), N = Math.max(n, nMax || 3);
+    s.add(f.atomModeli(100, 100, { n: N, r0: 26, dr: 26 - 2 * N, cekirdek: "", elektron: [[n, 40]] }), f.circle(100, 100, 13, "obj"), f.text(100, 100, Z === "?" ? "?" : "+" + Z, { size: 11, cls: "b" }));
+    s.add(...sat.map((t, i) => H(f, 214, 52 + 24 * i, t, { a: "start", size: 12 })));
+    return s;
+  };
+  // Enerji düzeyleri: y ∝ √(|E| / |E_min|) (üstteki sık düzeyler ayrılır), etiketler en az 17 px aralıklı.
+  // lv: [[E, sağ ad]], gec: [[i, j, et]] (i → j), o: {x, y, w, h, fmt}
+  const duzey = (f, lv, gec, o) => {
+    const { x, y, w, h } = o, Em = Math.min(...lv.map((l) => l[0])), fmt = o.fmt || ((E) => f.n(Math.round(E * 100) / 100) + " eV");
+    const Y = lv.map((l) => y + h * Math.sqrt(Math.abs(l[0] / Em)));
+    const L = Y.slice(); // etiket konumları: alttan üste sırala, en az 17 px
+    const ord = L.map((v, i) => i).sort((a, b) => L[b] - L[a]);
+    for (let k = 1; k < ord.length; k++) if (L[ord[k - 1]] - L[ord[k]] < 17) L[ord[k]] = L[ord[k - 1]] - 17;
+    let g = "";
+    lv.forEach((l, i) => { const a = fmt(l[0]); g += f.line(x, Y[i], x + w, Y[i]) + (a ? f.text(x - 6, L[i], a, { a: "end", size: 11, cls: "mut" }) : "") + (l[1] ? f.text(x + w + 6, L[i], l[1], { a: "start", size: 11 }) : ""); });
+    (gec || []).forEach(([i, j, et], k) => { const ax = x + w * (0.3 + 0.22 * k); g += f.arrow(ax, Y[i], ax, Y[j], "acc", 7) + (et ? H(f, ax + 6, (Y[i] + Y[j]) / 2, et, { a: "start", size: 11 }) : ""); });
+    return g;
+  };
+  // Bağlam simgeleri (sağ alt): güneş, hızlandırıcı, tokamak, yıldız
+  const gunes = (f, x, y) => { let g = f.circle(x, y, 16, "obj"); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; g += f.line(x + 21 * Math.cos(a), y + 21 * Math.sin(a), x + 28 * Math.cos(a), y + 28 * Math.sin(a)); } return g; };
+  const hizlandirici = (f, x, y) => f.rect(x - 50, y - 8, 100, 16, "obj", 8) + f.arrow(x - 40, y, x + 40, y, "ln", 7) + f.text(x, y + 22, FC(f, "hızlandırıcı", "accelerator", "Beschleuniger"), { size: 10, cls: "mut" });
+  const tokamak = (f, x, y) => f.path(`M${x - 50},${y} a 50,22 0 1,0 100,0 a 50,22 0 1,0 -100,0 Z M${x - 24},${y} a 24,9 0 1,0 48,0 a 24,9 0 1,0 -48,0 Z`, "obj") + f.text(x, y + 34, "tokamak", { size: 10, cls: "mut" });
+  const yildiz = (f, x, y, r) => { let p = ""; for (let i = 0; i < 10; i++) { const q = i % 2 ? r * 0.44 : r, a = -Math.PI / 2 + (i * Math.PI) / 5; p += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + "," + (y + q * Math.sin(a)).toFixed(1); } return f.path(p + "Z", "obj"); };
+  const dzFig = (f, Z, ns, gec, et) => {
+    const s = f.svg(340, 220), D = ns.map((n) => [-13.6 * Z * Z / (n * n), "n = " + n]);
+    s.add(duzey(f, [[0, FC(f, "serbest", "free", "frei")], ...D.slice().reverse()], (gec || []).map(([i, j, e]) => [ns.length - i, ns.length - j, e]), { x: 90, y: 28, w: 140, h: 172 }));
+    if (et) s.add(H(f, 10, 12, et, { a: "start", size: 12, cls: "b" }));
+    return s;
+  };
+  const SH1 = X((w) => [
+    w("Elektronu n. düzeyden koparmak için gereken enerji, o düzeyin enerjisinin mutlak değeridir: E<sub>iy</sub> = 13,6·Z²/n².", "The energy needed to free the electron from level n equals the magnitude of that level's energy: E<sub>ion</sub> = 13.6·Z²/n².", "Die zum Ablösen des Elektrons aus dem Niveau n nötige Energie ist der Betrag der Niveauenergie: E<sub>Ion</sub> = 13,6·Z²/n²."),
+    w("Z = {Z}, n = {n}: E<sub>iy</sub> = 13,6 · {=Z*Z} / {=n*n} = {E:1} eV.", "Z = {Z}, n = {n}: E<sub>ion</sub> = 13.6 · {=Z*Z} / {=n*n} = {E:1} eV.", "Z = {Z}, n = {n}: E<sub>Ion</sub> = 13,6 · {=Z*Z} / {=n*n} = {E:1} eV.")]);
+  const DH1 = ["13.6 * Z / (n * n)", "13.6 / (n * n)", "13.6 * Z * Z / n"];
+  const WH1 = [isInt("E", 1), ...dist(["E", ...DH1], 1)];
+  const VH = (Zs, ns) => ({ Z: { values: Zs }, n: { values: ns }, E: "13.6 * Z * Z / (n * n)" });
+  QB.add({
+    id: "fiz12-atom-hidrojenimsi-iyonlasma-kolay", subject: "fizik", topic: "atom", grade: 12, level: 1,
+    aile: "a12-hidrojenimsi", unit: "eV", decimals: 1,
+    scenarios: [
+      { // k1 Güneş koronasında He⁺
+        vars: VH([2], [1, 2]), where: WH1, answer: "E", distractors: DH1, steps: SH1,
+        figure: (v, f) => iyonFig(f, v.Z, v.n, ["He⁺ (Z = 2)", "n = " + v.n]),
+        text: X((w) => w("Güneş'in sıcak koronasında bulunan helyum iyonlarının (He⁺) tek bir elektronu vardır. Elektronu n = {n} düzeyinde olan bir He⁺ iyonunu tamamen iyonlaştırmak için kaç eV enerji gerekir? ", "Helium ions (He⁺) in the hot solar corona have a single electron. How much energy, in eV, is needed to fully ionise a He⁺ ion whose electron is in level n = {n}? ", "Heliumionen (He⁺) in der heißen Sonnenkorona besitzen nur ein Elektron. Wie viel Energie in eV ist nötig, um ein He⁺-Ion, dessen Elektron sich im Niveau n = {n} befindet, vollständig zu ionisieren? ") + hnot(w)),
+      },
+      { // k2 plazma deneyinde Li²⁺
+        vars: VH([3], [1, 2, 3]), where: WH1, answer: "E", distractors: DH1, steps: SH1,
+        figure: (v, f) => iyonFig(f, v.Z, v.n, ["Li²⁺ (Z = 3)", "n = " + v.n]),
+        text: X((w) => w("Bir plazma deneyinde iki elektronunu kaybetmiş lityum iyonları (Li²⁺) oluşuyor. Elektronu n = {n} düzeyinde olan bir Li²⁺ iyonundan bu elektronu koparmak için en az kaç eV enerji gerekir? ", "In a plasma experiment, lithium ions that have lost two electrons (Li²⁺) are produced. What is the minimum energy, in eV, needed to remove the electron from a Li²⁺ ion whose electron is in level n = {n}? ", "In einem Plasmaexperiment entstehen Lithiumionen, die zwei Elektronen verloren haben (Li²⁺). Welche Energie in eV ist mindestens nötig, um das Elektron eines Li²⁺-Ions im Niveau n = {n} abzulösen? ") + hnot(w)),
+      },
+      { // k3 füzyon araştırmasında Be³⁺
+        vars: VH([4], [1, 2, 4]), where: WH1, answer: "E", distractors: DH1, steps: SH1,
+        figure: (v, f) => iyonFig(f, v.Z, v.n, ["Be³⁺ (Z = 4)", "n = " + v.n], 4),
+        text: X((w) => w("Bir füzyon reaktörünün duvarından kopan berilyum atomları plazmada üç elektronunu kaybederek Be³⁺ iyonuna dönüşüyor. Elektronu n = {n} düzeyinde olan Be³⁺ iyonunun iyonlaşma enerjisi kaç eV'tur? ", "Beryllium atoms knocked off the wall of a fusion reactor lose three electrons in the plasma and become Be³⁺ ions. What is the ionisation energy, in eV, of a Be³⁺ ion whose electron is in level n = {n}? ", "Aus der Wand eines Fusionsreaktors herausgeschlagene Berylliumatome verlieren im Plasma drei Elektronen und werden zu Be³⁺-Ionen. Wie groß ist die Ionisierungsenergie eines Be³⁺-Ions, dessen Elektron sich im Niveau n = {n} befindet, in eV? ") + hnot(w)),
+      },
+      { // k4 enerji düzeyi diyagramından okuma
+        vars: VH([2], [2, 4]), where: WH1, answer: "E", distractors: DH1, steps: SH1,
+        figure: (v, f) => dzFig(f, 2, [1, 2, 3, 4], [], "He⁺"),
+        text: X((w) => w("Şekilde He⁺ iyonunun ilk dört enerji düzeyi verilmiştir. Elektronu n = {n} düzeyinde bulunan bir He⁺ iyonunu iyonlaştırmak için gereken en küçük enerji kaç eV'tur? ", "The figure shows the first four energy levels of the He⁺ ion. What is the smallest energy, in eV, needed to ionise a He⁺ ion whose electron is in level n = {n}? ", "Die Abbildung zeigt die ersten vier Energieniveaus des He⁺-Ions. Welche Energie in eV ist mindestens nötig, um ein He⁺-Ion zu ionisieren, dessen Elektron sich im Niveau n = {n} befindet? ") + hnot(w)),
+      },
+      { // k5 uyarma (model değişir: iki düzey farkı)
+        vars: { Z: { values: [2, 3] }, n: { values: [1] }, E: "13.6 * Z * Z * (1 - 1 / 4)" }, where: [isInt("E", 1), ...dist(["E", "13.6 * Z * Z", "13.6 * Z * Z / 4", "10.2"], 1)], answer: "E", distractors: ["13.6 * Z * Z", "13.6 * Z * Z / 4", "10.2"],
+        steps: X((w) => [w("Uyarma enerjisi iki düzeyin enerji farkıdır: ΔE = E<sub>2</sub> − E<sub>1</sub> = −13,6·Z²/4 − (−13,6·Z²).", "The excitation energy is the difference between the two levels: ΔE = E<sub>2</sub> − E<sub>1</sub> = −13.6·Z²/4 − (−13.6·Z²).", "Die Anregungsenergie ist die Differenz der beiden Niveaus: ΔE = E<sub>2</sub> − E<sub>1</sub> = −13,6·Z²/4 − (−13,6·Z²)."),
+          w("Z = {Z}: ΔE = 13,6 · {=Z*Z} · (1 − 1/4) = {E:1} eV.", "Z = {Z}: ΔE = 13.6 · {=Z*Z} · (1 − 1/4) = {E:1} eV.", "Z = {Z}: ΔE = 13,6 · {=Z*Z} · (1 − 1/4) = {E:1} eV.")]),
+        figure: (v, f) => dzFig(f, v.Z, [1, 2, 3], [[0, 1, "ΔE = ?"]], v.Z === 2 ? "He⁺" : "Li²⁺"),
+        text: X((w) => w("Bir gaz boşalma tüpündeki {if:Z == 2|He⁺|Li²⁺} iyonlarının elektronları taban durumdadır (n = 1). Bir iyonun elektronunu n = 2 düzeyine uyarmak için kaç eV enerji gerekir? ", "The electrons of the {if:Z == 2|He⁺|Li²⁺} ions in a gas-discharge tube are in the ground state (n = 1). How much energy, in eV, is needed to excite the electron of one ion to level n = 2? ", "Die Elektronen der {if:Z == 2|He⁺|Li²⁺}-Ionen in einer Gasentladungsröhre befinden sich im Grundzustand (n = 1). Wie viel Energie in eV ist nötig, um das Elektron eines Ions in das Niveau n = 2 anzuregen? ") + hnot(w)),
+      },
+    ],
+  });
+
+  // ---------- orta: ölçülen enerjiden Z (iyonun kimliği) ----------
+  const DH2 = ["Z * Z", "Z + 1", "2 * Z"];
+  const WH2 = [...dist(["Z", ...DH2])];
+  const SH2 = (f1, f2) => X((w) => [w(...f1), w(...f2)]);
+  QB.add({
+    id: "fiz12-atom-hidrojenimsi-z-bulma-orta", subject: "fizik", topic: "atom", grade: 12, level: 2,
+    aile: "a12-hidrojenimsi", unit: "", decimals: 0,
+    scenarios: [
+      { // k1 taban durumdan iyonlaşma enerjisi
+        vars: { Z: { values: [2, 3, 4, 5] }, E: "13.6 * Z * Z" }, where: WH2, answer: "Z", distractors: DH2,
+        steps: SH2(["Taban durumda (n = 1) iyonlaşma enerjisi E = 13,6·Z² eV'tur.", "In the ground state (n = 1) the ionisation energy is E = 13.6·Z² eV.", "Im Grundzustand (n = 1) beträgt die Ionisierungsenergie E = 13,6·Z² eV."], ["Z² = {E:1} / 13,6 = {=Z*Z} ⇒ Z = {Z}.", "Z² = {E:1} / 13.6 = {=Z*Z} ⇒ Z = {Z}.", "Z² = {E:1} / 13,6 = {=Z*Z} ⇒ Z = {Z}."]),
+        figure: (v, f) => iyonFig(f, "?", 1, ["n = 1", "E_{iy} = " + f.n(v.E) + " eV"]),
+        text: X((w) => w("Tek elektronlu bir iyonun elektronu taban durumdadır. Bu elektronu koparmak için {E:1} eV enerji gerektiği ölçülüyor. İyonun atom numarası (Z) kaçtır? ", "The electron of a one-electron ion is in the ground state. The energy needed to remove it is measured as {E:1} eV. What is the atomic number (Z) of the ion? ", "Das Elektron eines Ein-Elektronen-Ions befindet sich im Grundzustand. Zum Ablösen werden {E:1} eV gemessen. Welche Ordnungszahl (Z) hat das Ion? ") + hnot(w)),
+      },
+      { // k2 uyarılmış (n = 2) iyonlaşma
+        vars: { Z: { values: [2, 3, 4, 5] }, E: "13.6 * Z * Z / 4" }, where: WH2, answer: "Z", distractors: DH2,
+        steps: SH2(["n = 2 düzeyinden iyonlaşma enerjisi E = 13,6·Z²/4 eV'tur.", "The ionisation energy from level n = 2 is E = 13.6·Z²/4 eV.", "Die Ionisierungsenergie aus dem Niveau n = 2 beträgt E = 13,6·Z²/4 eV."], ["Z² = 4 · {E:1} / 13,6 = {=Z*Z} ⇒ Z = {Z}.", "Z² = 4 · {E:1} / 13.6 = {=Z*Z} ⇒ Z = {Z}.", "Z² = 4 · {E:1} / 13,6 = {=Z*Z} ⇒ Z = {Z}."]),
+        figure: (v, f) => { const s = f.svg(340, 200), sx = 70, sy = 90; let p = ""; for (let i = 0; i < 10; i++) { const r = i % 2 ? 22 : 50, a = -Math.PI / 2 + (i * Math.PI) / 5; p += (i ? "L" : "M") + (sx + r * Math.cos(a)).toFixed(1) + "," + (sy + r * Math.sin(a)).toFixed(1); } s.add(f.path(p + "Z", "obj"), f.text(sx, 160, FC(f, "yıldız", "star", "Stern"), { size: 11, cls: "mut" }), duzey(f, [[0, FC(f, "serbest", "free", "frei")], [-1, "n = 2"]], [[1, 0, f.n(v.E) + " eV"]], { x: 170, y: 40, w: 100, h: 120, fmt: () => "" })); return s; },
+        text: X((w) => w("Bir yıldızın atmosferindeki tek elektronlu iyonların elektronları n = 2 düzeyinde bulunuyor. Gözlem verilerine göre bu düzeydeki elektronu koparmak için {E:1} eV enerji gerekiyor. İyonun atom numarası (Z) kaçtır? ", "The electrons of one-electron ions in a star's atmosphere are in level n = 2. Observations show that {E:1} eV is needed to remove an electron from this level. What is the atomic number (Z) of the ion? ", "Die Elektronen von Ein-Elektronen-Ionen in einer Sternatmosphäre befinden sich im Niveau n = 2. Beobachtungen zeigen, dass zum Ablösen eines Elektrons aus diesem Niveau {E:1} eV nötig sind. Welche Ordnungszahl (Z) hat das Ion? ") + hnot(w)),
+      },
+      { // k3 2 → 1 geçişinde yayılan foton enerjisi
+        vars: { Z: { values: [2, 3, 4, 5] }, E: "10.2 * Z * Z" }, where: WH2, answer: "Z", distractors: DH2,
+        steps: SH2(["2 → 1 geçişinde foton enerjisi E = 13,6·Z²·(1 − 1/4) = 10,2·Z² eV'tur.", "In the 2 → 1 transition the photon energy is E = 13.6·Z²·(1 − 1/4) = 10.2·Z² eV.", "Beim Übergang 2 → 1 beträgt die Photonenenergie E = 13,6·Z²·(1 − 1/4) = 10,2·Z² eV."], ["Z² = {E:1} / 10,2 = {=Z*Z} ⇒ Z = {Z}.", "Z² = {E:1} / 10.2 = {=Z*Z} ⇒ Z = {Z}.", "Z² = {E:1} / 10,2 = {=Z*Z} ⇒ Z = {Z}."]),
+        figure: (v, f) => { const s = f.svg(340, 200); s.add(f.atomModeli(100, 100, { n: 2, r0: 26, dr: 30, cekirdek: "", elektron: [[1, 200]] }), f.circle(100, 100, 13, "obj"), f.text(100, 100, "?", { size: 11, cls: "b" }), f.arrow(100 + 56 * Math.cos(0.5), 100 - 56 * Math.sin(0.5), 100 + 26 * Math.cos(0.5) + 2, 100 - 26 * Math.sin(0.5), "ln", 7), foton(f, 160, 70, 230, 40), H(f, 236, 70, "E_{foton} = " + f.n(v.E) + " eV", { a: "start", size: 12 }), H(f, 236, 96, "n = 2 → n = 1", { a: "start", size: 12 })); return s; },
+        text: X((w) => w("Tek elektronlu bir iyonda elektron n = 2 düzeyinden n = 1 düzeyine geçerken enerjisi {E:1} eV olan bir foton yayılıyor. İyonun atom numarası (Z) kaçtır? ", "In a one-electron ion, the electron drops from level n = 2 to n = 1 and emits a photon of energy {E:1} eV. What is the atomic number (Z) of the ion? ", "In einem Ein-Elektronen-Ion geht das Elektron vom Niveau n = 2 in das Niveau n = 1 über und sendet ein Photon der Energie {E:1} eV aus. Welche Ordnungszahl (Z) hat das Ion? ") + hnot(w)),
+      },
+      { // k4 taban durum yörünge yarıçapı
+        vars: { Z: { values: [2, 3, 4, 5] }, r: "0.053 / Z" }, where: WH2, answer: "Z", distractors: DH2,
+        steps: SH2(["Bohr modelinde yörünge yarıçapı r<sub>n</sub> = 0,053·n²/Z nm'dir; taban durumda r<sub>1</sub> = 0,053/Z nm.", "In the Bohr model the orbit radius is r<sub>n</sub> = 0.053·n²/Z nm; in the ground state r<sub>1</sub> = 0.053/Z nm.", "Im Bohr-Modell ist der Bahnradius r<sub>n</sub> = 0,053·n²/Z nm; im Grundzustand r<sub>1</sub> = 0,053/Z nm."], ["Z = 0,053 / {r:5} = {Z}.", "Z = 0.053 / {r:5} = {Z}.", "Z = 0,053 / {r:5} = {Z}."]),
+        figure: (v, f) => { const s = iyonFig(f, "?", 1, ["n = 1", "r_{1} = " + f.n(Math.round(v.r * 1e5) / 1e5) + " nm"], 1); return s; },
+        text: X((w) => w("Bohr modeline göre hidrojen atomunda taban durum yörüngesinin yarıçapı 0,053 nm'dir. Tek elektronlu bir iyonda taban durum yörüngesinin yarıçapı {r:5} nm hesaplanıyor. İyonun atom numarası (Z) kaçtır? (Bohr modelinde r<sub>n</sub> = 0,053·n²/Z nm.)", "According to the Bohr model, the ground-state orbit radius of hydrogen is 0.053 nm. For a one-electron ion the ground-state orbit radius comes out as {r:5} nm. What is the atomic number (Z) of the ion? (In the Bohr model r<sub>n</sub> = 0.053·n²/Z nm.)", "Nach dem Bohr-Modell beträgt der Radius der Grundzustandsbahn im Wasserstoffatom 0,053 nm. Für ein Ein-Elektronen-Ion ergibt sich ein Grundzustandsradius von {r:5} nm. Welche Ordnungszahl (Z) hat das Ion? (Im Bohr-Modell r<sub>n</sub> = 0,053·n²/Z nm.)")),
+      },
+      { // k5 aynı enerjili iki düzey: n'yi bul (model değişir)
+        vars: { Z: { values: [2, 3, 4] }, k: "Z" }, where: WH2, answer: "Z", distractors: DH2,
+        steps: SH2(["İyonun n. düzeyinin enerjisi −13,6·Z²/n², hidrojenin taban durumu −13,6 eV'tur. Eşitlik için Z²/n² = 1 ⇒ n = Z.", "The ion's level n has energy −13.6·Z²/n²; hydrogen's ground state is −13.6 eV. Equality needs Z²/n² = 1 ⇒ n = Z.", "Das Niveau n des Ions hat die Energie −13,6·Z²/n², der Grundzustand von Wasserstoff −13,6 eV. Gleichheit verlangt Z²/n² = 1 ⇒ n = Z."], ["{if:Z == 2|He⁺|{if:Z == 3|Li²⁺|Be³⁺}} için Z = {Z} ⇒ n = {Z}.", "For {if:Z == 2|He⁺|{if:Z == 3|Li²⁺|Be³⁺}}, Z = {Z} ⇒ n = {Z}.", "Für {if:Z == 2|He⁺|{if:Z == 3|Li²⁺|Be³⁺}} ist Z = {Z} ⇒ n = {Z}."]),
+        figure: (v, f) => { const s = f.svg(340, 210), Z2 = v.Z * v.Z; s.add(duzey(f, [[0, ""], [-13.6, "n = 1"]], [], { x: 60, y: 40, w: 60, h: 150 * Math.sqrt(1 / Z2) }), H(f, 90, 20, "H", { size: 12, cls: "b" }), duzey(f, [[0, FC(f, "serbest", "free", "frei")], [-13.6 * Z2 / 4, "n = 2"], [-13.6 * Z2, "n = 1"]], [], { x: 220, y: 40, w: 60, h: 150 }), H(f, 250, 20, IYON[v.Z], { size: 12, cls: "b" })); return s; },
+        text: X((w) => w("{if:Z == 2|He⁺|{if:Z == 3|Li²⁺|Be³⁺}} iyonunun enerji düzeylerinden biri, hidrojen atomunun taban durum enerjisine (−13,6 eV) eşittir. Bu düzeyin kuantum sayısı n kaçtır? ", "One of the energy levels of the {if:Z == 2|He⁺|{if:Z == 3|Li²⁺|Be³⁺}} ion equals the ground-state energy of hydrogen (−13.6 eV). What is the quantum number n of this level? ", "Eines der Energieniveaus des {if:Z == 2|He⁺|{if:Z == 3|Li²⁺|Be³⁺}}-Ions ist gleich der Grundzustandsenergie von Wasserstoff (−13,6 eV). Welche Quantenzahl n hat dieses Niveau? ") + hnot(w)),
+      },
+    ],
+  });
+
+  // ---------- zor: geçiş enerjisi → foton dalga boyu ----------
+  const SH3 = X((w) => [
+    w("Foton enerjisi iki düzeyin farkıdır: E = 13,6·Z²·(1/{a}² − 1/{b}²) = 13,6 · {=Z*Z} · {=1/(a*a)-1/(b*b):4} = {=13.6*Z*Z*(1/(a*a)-1/(b*b)):2} eV.", "The photon energy is the difference of the two levels: E = 13.6·Z²·(1/{a}² − 1/{b}²) = 13.6 · {=Z*Z} · {=1/(a*a)-1/(b*b):4} = {=13.6*Z*Z*(1/(a*a)-1/(b*b)):2} eV.", "Die Photonenenergie ist die Differenz der beiden Niveaus: E = 13,6·Z²·(1/{a}² − 1/{b}²) = 13,6 · {=Z*Z} · {=1/(a*a)-1/(b*b):4} = {=13.6*Z*Z*(1/(a*a)-1/(b*b)):2} eV."),
+    w("λ = hc / E = 1240 / {=13.6*Z*Z*(1/(a*a)-1/(b*b)):2} ≈ {L:1} nm.", "λ = hc / E = 1240 / {=13.6*Z*Z*(1/(a*a)-1/(b*b)):2} ≈ {L:1} nm.", "λ = hc / E = 1240 / {=13.6*Z*Z*(1/(a*a)-1/(b*b)):2} ≈ {L:1} nm.")]);
+  const VH3 = (Zs, ab) => ({ Z: { values: Zs }, i: { values: ab.map((_, j) => j) }, a: "pick(i + 1, " + ab.map((p) => p[0]).join(", ") + ")", b: "pick(i + 1, " + ab.map((p) => p[1]).join(", ") + ")", L: "round(12400 / (13.6 * Z * Z * (1 / (a * a) - 1 / (b * b)))) / 10" });
+  const DH3 = ["L * Z", "L * Z * Z", "1240 / (13.6 * Z * Z / (a * a))"];
+  const WH3 = dist(["L", ...DH3], 1);
+  const gecFig = (et) => (v, f) => dzFig(f, v.Z, [1, 2, 3, 4].filter((n) => n <= Math.max(v.b, 3)), [[v.b - 1, v.a - 1, "λ = ?"]], et || IYON[v.Z]);
+  QB.add({
+    id: "fiz12-atom-hidrojenimsi-dalgaboyu-zor", subject: "fizik", topic: "atom", grade: 12, level: 3,
+    aile: "a12-hidrojenimsi", unit: "nm", decimals: 1,
+    scenarios: [
+      { // k1 He⁺ morötesi çizgisi
+        vars: VH3([2], [[1, 2], [1, 3], [2, 3]]), where: WH3, answer: "L", distractors: DH3, steps: SH3, figure: gecFig(),
+        text: X((w) => w("Bir gezegenimsi bulutsunun tayfında He⁺ iyonunun n = {b} → n = {a} geçişine ait bir çizgi inceleniyor. Bu geçişte yayılan fotonun dalga boyu kaç nm'dir? ", "In the spectrum of a planetary nebula, a line belonging to the n = {b} → n = {a} transition of the He⁺ ion is studied. What is the wavelength of the photon emitted in this transition, in nm? ", "Im Spektrum eines planetarischen Nebels wird eine Linie des Übergangs n = {b} → n = {a} im He⁺-Ion untersucht. Welche Wellenlänge hat das bei diesem Übergang ausgesandte Photon, in nm? ") + hnot(w)),
+      },
+      { // k2 Li²⁺ geçişi
+        vars: VH3([3], [[1, 2], [2, 3], [2, 4]]), where: WH3, answer: "L", distractors: DH3, steps: SH3, figure: gecFig(),
+        text: X((w) => w("Bir lazer plazmasında oluşan Li²⁺ iyonlarının elektronları n = {b} düzeyinden n = {a} düzeyine geçerken ışıma yapıyor. Yayılan fotonların dalga boyu kaç nm'dir? ", "Li²⁺ ions formed in a laser plasma emit light as their electrons fall from level n = {b} to n = {a}. What is the wavelength of the emitted photons, in nm? ", "In einem Laserplasma entstandene Li²⁺-Ionen strahlen, wenn ihre Elektronen vom Niveau n = {b} in das Niveau n = {a} übergehen. Welche Wellenlänge haben die ausgesandten Photonen, in nm? ") + hnot(w)),
+      },
+      { // k3 Be³⁺, tablo
+        vars: VH3([4], [[2, 3], [2, 4], [3, 4]]), where: WH3, answer: "L", distractors: DH3, steps: SH3,
+        figure: (v, f) => { const s = f.svg(340, 150); s.add(f.table(40, 20, [120, 70, 70], 30, [[FC(f, "iyon", "ion", "Ion"), FC(f, "ilk", "initial", "Anfang"), FC(f, "son", "final", "Ende")], ["Be³⁺ (Z = 4)", "n = " + v.b, "n = " + v.a]]), H(f, 40, 112, FC(f, "yayılan foton: λ = ?", "emitted photon: λ = ?", "ausgesandtes Photon: λ = ?"), { a: "start", size: 12 })); return s; },
+        text: X((w) => w("Füzyon deneylerinde plazmanın sıcaklığını izlemek için Be³⁺ iyonlarının yaydığı ışık kullanılıyor. Tabloda verilen geçişte (n = {b} → n = {a}) yayılan fotonun dalga boyu kaç nm'dir? ", "In fusion experiments the light emitted by Be³⁺ ions is used to monitor the plasma temperature. What is the wavelength, in nm, of the photon emitted in the transition given in the table (n = {b} → n = {a})? ", "In Fusionsexperimenten dient das von Be³⁺-Ionen ausgesandte Licht zur Überwachung der Plasmatemperatur. Welche Wellenlänge hat das Photon des in der Tabelle angegebenen Übergangs (n = {b} → n = {a}), in nm? ") + hnot(w)),
+      },
+      { // k4 soğurma (yukarı geçiş)
+        vars: VH3([2, 3], [[1, 2], [1, 4]]), where: WH3, answer: "L", distractors: DH3, steps: SH3,
+        figure: (v, f) => dzFig(f, v.Z, [1, 2, 3, 4], [[v.a - 1, v.b - 1, "λ = ?"]], IYON[v.Z]),
+        text: X((w) => w("Taban durumdaki {if:Z == 2|He⁺|Li²⁺} iyonlarından oluşan bir gaz, üzerine gönderilen ışığın bir kısmını soğurarak elektronlarını n = {b} düzeyine çıkarıyor. Soğurulan fotonların dalga boyu kaç nm'dir? ", "A gas of ground-state {if:Z == 2|He⁺|Li²⁺} ions absorbs part of the light shone on it, raising its electrons to level n = {b}. What is the wavelength of the absorbed photons, in nm? ", "Ein Gas aus {if:Z == 2|He⁺|Li²⁺}-Ionen im Grundzustand absorbiert einen Teil des eingestrahlten Lichts und hebt seine Elektronen in das Niveau n = {b}. Welche Wellenlänge haben die absorbierten Photonen, in nm? ") + hnot(w)),
+      },
+      { // k5 hidrojen çizgisinden ölçekleme (model değişir)
+        vars: { Z: { values: [2, 3] }, LH: { values: [656, 486] }, L: "round(10 * LH / (Z * Z)) / 10", a: "2", b: "if(LH == 656, 3, 4)" }, where: dist(["L", "LH / Z", "LH * Z * Z", "LH"], 1), answer: "L", distractors: ["LH / Z", "LH * Z * Z", "LH"],
+        steps: X((w) => [w("Aynı iki düzey arasındaki geçişte enerji Z² ile orantılıdır: E<sub>iyon</sub> = Z²·E<sub>H</sub>. Dalga boyu enerjiyle ters orantılıdır: λ<sub>iyon</sub> = λ<sub>H</sub> / Z².", "For a transition between the same two levels the energy is proportional to Z²: E<sub>ion</sub> = Z²·E<sub>H</sub>. Wavelength is inversely proportional to energy: λ<sub>ion</sub> = λ<sub>H</sub> / Z².", "Beim Übergang zwischen denselben Niveaus ist die Energie proportional zu Z²: E<sub>Ion</sub> = Z²·E<sub>H</sub>. Die Wellenlänge ist umgekehrt proportional zur Energie: λ<sub>Ion</sub> = λ<sub>H</sub> / Z²."),
+          w("λ = {LH} / {=Z*Z} = {L:1} nm.", "λ = {LH} / {=Z*Z} = {L:1} nm.", "λ = {LH} / {=Z*Z} = {L:1} nm.")]),
+        figure: (v, f) => { const s = f.svg(340, 150); s.add(f.table(20, 20, [110, 110, 90], 30, [["", FC(f, "geçiş", "transition", "Übergang"), "λ (nm)"], ["H (Z = 1)", "n = " + v.b + " → 2", f.n(v.LH)], [IYON[v.Z] + " (Z = " + v.Z + ")", "n = " + v.b + " → 2", "?"]])); return s; },
+        text: X((w) => w("Hidrojen atomunda n = {b} → n = 2 geçişinde yayılan ışığın dalga boyu {LH} nm'dir. {if:Z == 2|He⁺|Li²⁺} iyonunda aynı iki düzey arasındaki geçişte yayılan ışığın dalga boyu kaç nm'dir? ", "In the hydrogen atom the light emitted in the n = {b} → n = 2 transition has a wavelength of {LH} nm. What is the wavelength, in nm, of the light emitted by the {if:Z == 2|He⁺|Li²⁺} ion in a transition between the same two levels? ", "Im Wasserstoffatom hat das beim Übergang n = {b} → n = 2 ausgesandte Licht die Wellenlänge {LH} nm. Welche Wellenlänge in nm hat das Licht, das das {if:Z == 2|He⁺|Li²⁺}-Ion beim Übergang zwischen denselben beiden Niveaus aussendet? ") + hnot(w)),
+      },
+    ],
+  });
+
+  // ---------- açık uçlu ----------
+  QB.add({
+    id: "fiz12-atom-hidrojenimsi-iyon-acik", subject: "fizik", topic: "atom", grade: 12, level: 2,
+    aile: "a12-hidrojenimsi", outcome: "FİZ.12.4.7", type: "yazili",
+    vars: { Z: { values: [2] }, E1: "13.6 * Z * Z", E2: "10.2 * Z * Z", L: "round(12400 / (10.2 * Z * Z)) / 10" },
+    parts: [
+      P("eV", "E1", 1, ["Taban durumdaki iyonun iyonlaşma enerjisi kaç eV'tur?", "What is the ionisation energy of the ion in the ground state, in eV?", "Wie groß ist die Ionisierungsenergie des Ions im Grundzustand, in eV?"],
+        ["E<sub>iy</sub> = 13,6·Z² = 13,6 · {=Z*Z} = {E1:1} eV.", "E<sub>ion</sub> = 13.6·Z² = 13.6 · {=Z*Z} = {E1:1} eV.", "E<sub>Ion</sub> = 13,6·Z² = 13,6 · {=Z*Z} = {E1:1} eV."]),
+      P("nm", "L", 1, ["Elektron n = 2'den n = 1'e geçerken yayılan fotonun dalga boyu kaç nm'dir?", "What is the wavelength of the photon emitted when the electron drops from n = 2 to n = 1, in nm?", "Welche Wellenlänge hat das Photon, das beim Übergang des Elektrons von n = 2 nach n = 1 ausgesandt wird, in nm?"],
+        ["E = 13,6·Z²·(1 − 1/4) = {E2:1} eV; λ = 1240 / {E2:1} ≈ {L:1} nm.", "E = 13.6·Z²·(1 − 1/4) = {E2:1} eV; λ = 1240 / {E2:1} ≈ {L:1} nm.", "E = 13,6·Z²·(1 − 1/4) = {E2:1} eV; λ = 1240 / {E2:1} ≈ {L:1} nm."]),
+      SEL(["Atom numarası daha büyük tek elektronlu bir iyonda aynı geçişin dalga boyu nasıl olur?", "For a one-electron ion with a larger atomic number, how does the wavelength of the same transition change?", "Wie ändert sich die Wellenlänge desselben Übergangs bei einem Ein-Elektronen-Ion mit größerer Ordnungszahl?"],
+        "L", "1240 / (10.2 * (Z + 1) * (Z + 1))",
+        ["Geçiş enerjisi Z² ile artar; λ = hc/E olduğundan dalga boyu azalır.", "The transition energy grows with Z²; since λ = hc/E, the wavelength decreases.", "Die Übergangsenergie wächst mit Z²; wegen λ = hc/E nimmt die Wellenlänge ab."]),
+    ],
+    scenarios: [
+      { figure: (v, f) => iyonFig(f, v.Z, 1, ["He⁺ (Z = 2)", "n = 1"]).add(gunes(f, 280, 150)), text: X((w) => w("Güneş'in kromosferinde bulunan He⁺ iyonlarının tek bir elektronu vardır ve elektron taban durumdadır. ", "He⁺ ions in the Sun's chromosphere have a single electron, which is in the ground state. ", "He⁺-Ionen in der Chromosphäre der Sonne besitzen ein einziges Elektron im Grundzustand. ") + hnot(w)) },
+      { vars: { Z: { values: [3] }, E1: "13.6 * Z * Z", E2: "10.2 * Z * Z", L: "round(12400 / (10.2 * Z * Z)) / 10" }, figure: (v, f) => iyonFig(f, v.Z, 1, ["Li²⁺ (Z = 3)", "n = 1"]).add(hizlandirici(f, 266, 150)), text: X((w) => w("Bir hızlandırıcı deneyinde lityum atomları iki elektronunu kaybederek Li²⁺ iyonuna dönüşüyor; kalan elektron taban durumda. ", "In an accelerator experiment lithium atoms lose two electrons and become Li²⁺ ions; the remaining electron is in the ground state. ", "In einem Beschleunigerexperiment verlieren Lithiumatome zwei Elektronen und werden zu Li²⁺-Ionen; das verbleibende Elektron ist im Grundzustand. ") + hnot(w)) },
+      { vars: { Z: { values: [4] }, E1: "13.6 * Z * Z", E2: "10.2 * Z * Z", L: "round(12400 / (10.2 * Z * Z)) / 10" }, figure: (v, f) => iyonFig(f, v.Z, 1, ["Be³⁺ (Z = 4)", "n = 1"]).add(tokamak(f, 266, 146)), text: X((w) => w("Bir tokamak reaktörünün plazmasına karışan berilyum, Be³⁺ iyonları hâlinde bulunuyor; iyonların elektronları taban durumda. ", "Beryllium that has entered the plasma of a tokamak reactor is present as Be³⁺ ions, whose electrons are in the ground state. ", "In das Plasma eines Tokamaks gelangtes Beryllium liegt als Be³⁺-Ionen vor, deren Elektronen sich im Grundzustand befinden. ") + hnot(w)) },
+      { vars: { Z: { values: [2] }, E1: "13.6 * Z * Z", E2: "10.2 * Z * Z", L: "round(12400 / (10.2 * Z * Z)) / 10" }, figure: (v, f) => dzFig(f, 2, [1, 2, 3], [[1, 0, ""]], "He⁺"), text: X((w) => w("Bir öğrenci, şekildeki enerji düzeyi diyagramını kullanarak He⁺ iyonunun yaydığı morötesi ışınları inceliyor. ", "A student uses the energy-level diagram in the figure to study the ultraviolet light emitted by the He⁺ ion. ", "Eine Schülerin untersucht mit dem abgebildeten Energieniveauschema das ultraviolette Licht des He⁺-Ions. ") + hnot(w)) },
+      { vars: { Z: { values: [5] }, E1: "13.6 * Z * Z", E2: "10.2 * Z * Z", L: "round(12400 / (10.2 * Z * Z)) / 10" }, figure: (v, f) => iyonFig(f, v.Z, 1, ["B⁴⁺ (Z = 5)", "n = 1"]).add(yildiz(f, 280, 150, 30)), text: X((w) => w("Sıcak bir yıldızın tacında bor atomları dört elektronunu kaybederek B⁴⁺ iyonuna dönüşmüştür; kalan elektron taban durumdadır. ", "In the corona of a hot star, boron atoms have lost four electrons and become B⁴⁺ ions; the remaining electron is in the ground state. ", "In der Korona eines heißen Sterns haben Boratome vier Elektronen verloren und sind zu B⁴⁺-Ionen geworden; das verbleibende Elektron ist im Grundzustand. ") + hnot(w)) },
+    ],
+  });
 })();
