@@ -229,7 +229,7 @@
     const s = f.svg(340, 200), cx = 100, cy = 100, R = 78, xP = cx + (D ? Math.min(40, 3e8 * dt * 1e-9 / 2 * 100 * 2) : 20);
     s.add(f.circle(cx, cy, R, "ln"), f.circle(cx, cy, R - 10, "thin"));
     for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8; s.add(f.rect(cx + (R - 5) * Math.cos(a) - 4, cy + (R - 5) * Math.sin(a) - 4, 8, 8, "thead")); }
-    s.add(f.dot(xP, cy, 4), fot(f, xP + 6, cy, cx + R - 12, cy), fot(f, xP - 6, cy, cx - R + 12, cy), f.dashed(cx, cy - 8, cx, cy + 8), H(f, cx, cy + 18, "O", { size: 10 }), H(f, xP, cy - 14, "P", { size: 11, cls: "b" }));
+    s.add(f.dot(xP, cy, 4), fot(f, xP + 6, cy, cx + R - 12, cy), fot(f, xP - 6, cy, cx - R + 12, cy), f.dashed(cx, cy - 8, cx, cy + 8), H(f, cx - 6, cy + 12, "O", { size: 10, a: "end" }), H(f, xP, cy - 14, "P", { size: 11, cls: "b" }));
     s.add(panel(f, 192, 24, sat, 144));
     return s;
   };
