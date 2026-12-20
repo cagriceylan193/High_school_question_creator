@@ -16,5 +16,13 @@ S["fiz12-momentum-km-hizi-kolay"] = (s) => {
   if (k === 2) return vKM([{ m: s.m1, v: s.v1 }, { m: s.m2, v: s.u }]);
   return Math.abs(vKM([{ m: s.m1, v: s.v1 }, { m: s.m2, v: -s.u }]));
 };
+S["fiz12-momentum-km-hizi-ters-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kok((u) => vKM([{ m: s.m1, v: s.v1 }, { m: s.m2, v: -u }]) - s.vk, 0, 100) ;
+  if (k === 2) return kok((u) => s.vk - vKM([{ m: s.m1, v: s.v1 }, { m: s.m2, v: u }]), 0, 100);
+  if (k === 3) return kok((m2) => s.vk - vKM([{ m: s.m1, v: s.v1 }, { m: m2, v: -s.u }]), 0.001, 1000);
+  if (k === 4) return kok((u) => vKM([{ m: s.m1, v: s.v1 }, { m: s.m2, v: -u }]), 0, 100);
+  return kok((v1) => s.vk - vKM([{ m: s.m1, v: v1 }, { m: s.m2, v: s.v2 }, { m: s.m3, v: -s.v3 }]), 0, 100);
+};
 
 module.exports = S;

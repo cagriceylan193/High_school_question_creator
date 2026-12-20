@@ -1799,6 +1799,8 @@ QB.curriculum({
   // --- #225 fizik-12-enerji.js ---
   "fiz12-enerji-cukur-yukselme-kolay": 12,             // FİZ.12.2.4
   // --- #225 fizik-12-tork.js ---
+  "fiz12-tork-t12b-disli-cikis-kolay": 12,  // FİZ.12.1.1
   // --- #225 fizik-12-momentum.js ---
   "fiz12-momentum-km-hizi-kolay": 12, // FİZ.12.1.4
+  "fiz12-momentum-km-hizi-ters-orta": 12, // FİZ.12.1.4
 });
