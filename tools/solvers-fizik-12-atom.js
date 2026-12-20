@@ -88,4 +88,34 @@ S["fiz12-atom-tarihleme-zor"] = (s) => {
   return Math.round(10000 * (kalan(15, s.t1) - kalan(15, s.t2))) / 100;
 };
 S["fiz12-atom-tarihleme-acik"] = { parts: { 0: (s) => Math.round(s.m0 * kalan(s.T, s.t)), 1: (s) => Math.round(s.m0 * (1 - kalan(s.T, s.t))) } };
+// Moseley: perdelenmiş hidrojen benzeri model, enerji düzeyleri Eₙ = −13,6·(Z − 1)²/n² eV; foton = düzey farkı
+const duzey = (Z, n) => -13.6 * (Z - 1) * (Z - 1) / (n * n);
+const kAlfa = (Z) => duzey(Z, 2) - duzey(Z, 1), kBeta = (Z) => duzey(Z, 3) - duzey(Z, 1);
+const zBul = (g, hedef) => { let en = 0, fark = Infinity; for (let Z = 2; Z <= 100; Z++) { const d = Math.abs(g(Z) - hedef); if (d < fark) { fark = d; en = Z; } } return en; };
+const y2 = (x) => Math.round(x * 100) / 100, y1 = (x) => Math.round(x * 10) / 10;
+S["fiz12-atom-moseley-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return y2(kAlfa(s.Z) / 1000);
+  if (k === 2) return y1(1240 / kAlfa(s.Z) * 1000);
+  if (k === 3) return y2(kAlfa(s.Z2) / kAlfa(s.Z1));
+  if (k === 4) return y2(kBeta(s.Z) / 1000);
+  return y2(kAlfa(s.Z) / 4.14e-15 / 1e18);
+};
+S["fiz12-atom-moseley-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return zBul((Z) => kAlfa(Z) / 1000, s.E);
+  if (k === 2) return zBul((Z) => 1240000 / kAlfa(Z), s.lam);
+  if (k === 3) return zBul((Z) => kAlfa(Z) / kAlfa(s.Z1), s.o);
+  if (k === 4) return zBul((Z) => kBeta(Z) / 1000, s.E);
+  return zBul((Z) => kAlfa(Z) / 4.14e-15 / 1e18, s.fq);
+};
+S["fiz12-atom-moseley-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return y2(-duzey(s.Z, 1) / 1000);
+  if (k === 2) return zBul((Z) => kAlfa(Z) / 1000, s.E2) - zBul((Z) => kAlfa(Z) / 1000, s.E1);
+  if (k === 3) { const EA = 1240000 / s.lA; const oran = kAlfa(s.ZB) / kAlfa(s.ZA); return y1(1240000 / (EA * oran)); }
+  if (k === 4) return Math.round(kBeta(s.Z) - kAlfa(s.Z));
+  let Z = 2; while (-duzey(Z + 1, 1) <= s.V * 1000) Z++; return Z;
+};
+S["fiz12-atom-moseley-acik"] = { parts: { 0: (s) => y2(kAlfa(s.Z) / 1000), 1: (s) => y1(1240000 / kAlfa(s.Z)) } };
 module.exports = S;
