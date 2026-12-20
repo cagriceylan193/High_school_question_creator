@@ -21,4 +21,27 @@ S["fiz12-tork-t12b-disli-aktarim-acik"] = {
   parts: { 0: (s) => cikis(s), 1: (s) => { const v1 = s.rpm * s.N1 * MOD; return v1 / (s.N2 * MOD); }, 2: (s) => cikis(s) * s.eta / 100 / (s.Rcm / 100) },
 };
 
+// ---- t12b-eylemsizlik: noktalar tek tek konumlandırılır (m, x, y); I, eksen noktasına uzaklıkların karelerinden toplanır ----
+const Itop = (pts, ax) => pts.reduce((a, p) => a + p[0] * ((p[1] - ax[0]) ** 2 + (p[2] - ax[1]) ** 2), 0);
+function duzen(s, mu) { // mu: bilinmeyen kütlenin değeri (orta soruda aranır); dönüş {pts, ax1, ax2}
+  const k = s.kurgu, M2 = mu === undefined ? s.m2 : mu, M3 = mu === undefined ? s.m3 : mu;
+  if (k === 1) { const L = s.L / 100; return { pts: [[s.m1, 0, 0], [M2, L, 0]], ax1: [L / 2, 0], ax2: [0, 0] }; }
+  if (k === 2) { const d2 = s.d2 / 100, d3 = s.d3 / 100; return { pts: [[s.m1, 0, 0], [s.m2, d2, 0], [M3, d3, 0]], ax1: [0, 0], ax2: [d3, 0] }; }
+  if (k === 3) { const a = s.a / 100; return { pts: [[s.m1, 0, 0], [M2, a, 0], [s.m1, a, a], [M2, 0, a]], ax1: [a / 2, a / 2], ax2: [0, 0] }; }
+  if (k === 4) { const d = [s.d1 / 100, s.d2 / 100, s.d3 / 100]; return { pts: [[s.m1, 0, d[0]], [s.m2, 0, d[1]], [M3, 0, d[2]]], ax1: [0, 0], ax2: [0, d[1]] }; }
+  return { pts: [[s.m1, -s.r1, 0], [M2, s.r2, 0]], ax1: [0, 0], ax2: [s.r2, 0] };
+}
+S["fiz12-tork-t12b-eylemsizlik-eksen-kolay"] = (s) => { const d = duzen(s); return Itop(d.pts, d.ax1); };
+S["fiz12-tork-t12b-eylemsizlik-kutle-orta"] = (s) => { // I(m) doğrusal; hedef I'yi veren m ikiye bölmeyle aranır
+  const hedef = (() => { const d = duzen(s); return Itop(d.pts, d.ax1); })();
+  let a = 0, b = 1000;
+  for (let i = 0; i < 200; i++) { const m = (a + b) / 2, d = duzen(s, m); if (Itop(d.pts, d.ax1) < hedef) a = m; else b = m; }
+  return (a + b) / 2;
+};
+S["fiz12-tork-t12b-eylemsizlik-eksen-kayma-zor"] = (s) => { // τ1 = I1·α ⇒ α; τ2 = I2·α
+  const d = duzen(s), al = s.tq1 / Itop(d.pts, d.ax1);
+  return Itop(d.pts, d.ax2) * al;
+};
+S["fiz12-tork-t12b-eylemsizlik-iki-eksen-acik"] = { parts: { 0: (s) => { const d = duzen(s); return Itop(d.pts, d.ax1); }, 1: (s) => { const d = duzen(s); return Itop(d.pts, d.ax2); }, 2: (s) => { const d = duzen(s); return s.tqA / Itop(d.pts, d.ax2); } } };
+
 module.exports = S;

@@ -1819,4 +1819,5 @@ QB.curriculum({
   "fiz12-momentum-acisal-mvr-ters-orta": 12, // FİZ.12.1.6
   "fiz12-momentum-acisal-ip-kisalt-zor": 12, // FİZ.12.1.6
   "fiz12-momentum-acisal-ip-acik": 12, // FİZ.12.1.6
+  "fiz12-momentum-egik-itme-kolay": 12, // FİZ.12.1.3
 });

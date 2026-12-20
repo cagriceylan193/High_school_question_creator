@@ -186,4 +186,136 @@
       }),
     });
   }
+
+  // =====================================================================================
+  // Aile "t12b-eylemsizlik" (12 | tork): noktasal kütle sistemlerinde I = Σ m·r² ve dönme ekseninin değişmesi (FİZ.12.1.5)
+  // =====================================================================================
+  // Şekil: geometri + kısa simgeler; o: {k (düzenek 1-5), ax (1 | 2 | 12: çizilecek eksenler), unk (bilinmeyen kütlenin değişken adı)}
+  const axM = (f, x, y, lab, dy) => f.circle(x, y, 7, "obj") + f.dot(x, y, 2.5) + H(f, x, y + dy, lab, { cls: "b", size: 12 });
+  const mR = (m) => 6 + 1.6 * Math.sqrt(m);
+  const dsk = (f, x, y, m) => f.circle(x, y, mR(m), "obj");
+  const eyFig = (v, f, o) => {
+    const k = o.k, s = f.svg(340, 196), mt = (name, val) => (o.unk === name ? "m = ?" : f.n(val) + " kg");
+    const ax = (x, y, i, dy) => (o.ax === 12 || o.ax === i ? axM(f, x, y, o.ax === 12 ? "O" + (i === 1 ? "₁" : "₂") : "O", dy) : "");
+    if (k === 1) { // halter: iki uç kütle
+      const x0 = 50, y = 62, xm = x0 + 120;
+      s.add(f.line(x0, y, x0 + 240, y, "ln thick"), dsk(f, x0, y, v.m1), dsk(f, x0 + 240, y, v.m2),
+        H(f, x0, y - mR(v.m1) - 12, mt("m1", v.m1), { size: 12 }), H(f, x0 + 240, y - mR(v.m2) - 12, mt("m2", v.m2), { size: 12 }),
+        ax(xm, y, 1, 22), ax(x0, y, 2, mR(v.m1) + 14), f.dimH(x0, x0 + 240, y + 70, "L = " + f.n(v.L) + " cm", true, true));
+      return s;
+    }
+    if (k === 2) { // üç kütle, kütlesiz çubuk
+      const sc = 240 / v.d3, x0 = 50, y = 56, x2 = x0 + v.d2 * sc, x3 = x0 + 240;
+      s.add(f.line(x0, y, x3, y, "ln thick"), dsk(f, x0, y, v.m1), dsk(f, x2, y, v.m2), dsk(f, x3, y, v.m3),
+        H(f, x0, y - mR(v.m1) - 12, f.n(v.m1) + " kg", { size: 12 }), H(f, x2, y - mR(v.m2) - 12, f.n(v.m2) + " kg", { size: 12 }), H(f, x3, y - mR(v.m3) - 12, mt("m3", v.m3), { size: 12 }),
+        ax(x0, y, 1, mR(v.m1) + 14), ax(x3, y, 2, mR(v.m3) + 14), f.dimH(x0, x2, y + 66, "d₂ = " + f.n(v.d2) + " cm", true, true), f.dimH(x0, x3, y + 96, "d₃ = " + f.n(v.d3) + " cm", true, true));
+      return s;
+    }
+    if (k === 3) { // kare çerçeve (üstten görünüş)
+      const a = Math.round(v.a * 2), x0 = 170 - a / 2, y0 = 40;
+      const P = [[x0, y0, v.m1, "m1"], [x0 + a, y0, v.m2, "m2"], [x0 + a, y0 + a, v.m1, "m1"], [x0, y0 + a, v.m2, "m2"]];
+      s.add(f.rect(x0, y0, a, a, "ghost"));
+      for (const [x, y, m, nm] of P) s.add(dsk(f, x, y, m), H(f, x + (x < 170 ? -mR(m) - 6 : mR(m) + 6), y, (nm === "m2" && o.unk ? "m₂ = ?" : f.n(nm === "m1" ? v.m1 : v.m2) + " kg"), { a: x < 170 ? "end" : "start", size: 12 }));
+      s.add(ax(x0 + a / 2, y0 + a / 2, 1, 18), ax(x0, y0, 2, -mR(v.m1) - 14), f.dimH(x0, x0 + a, y0 + a + 24, "a = " + f.n(v.a) + " cm", true, true));
+      return s;
+    }
+    if (k === 4) { // tavandan asılı dikey çubuk, üç küre
+      const top = 24, sc = 120 / v.d3, xr = 170, y1 = top + v.d1 * sc, y2 = top + v.d2 * sc, y3 = top + 120;
+      s.add(f.tavan(130, 210, top), f.line(xr, top, xr, y3, "ln thick"), ax(xr, top, 1, -16));
+      [[y1, v.m1, f.n(v.m1) + " kg"], [y2, v.m2, f.n(v.m2) + " kg"], [y3, v.m3, mt("m3", v.m3)]].forEach(([y, m, t]) => s.add(dsk(f, xr, y, m), H(f, xr + mR(m) + 10, y, t, { a: "start", size: 12 })));
+      s.add(f.dimV(xr - 40, top, y1, "d₁", false, true), f.dimV(xr - 78, top, y2, "d₂", false, true), f.dimV(xr - 116, top, y3, "d₃", false, true));
+      if (o.ax === 12 || o.ax === 2) s.add(f.circle(xr, y2, mR(v.m2) + 4, "dash"), H(f, xr - mR(v.m2) - 10, y2, "O₂", { cls: "b", size: 12, a: "end" }));
+      s.add(H(f, 170, 164, "d₁ = " + f.n(v.d1) + " cm, d₂ = " + f.n(v.d2) + " cm, d₃ = " + f.n(v.d3) + " cm", { size: 12, cls: "mut" }));
+      return s;
+    }
+    const R = 66, cx = 170, cy = 66, sc = 28, x1 = cx - v.r1 * sc, x2 = cx + v.r2 * sc; // k5: atlıkarınca, üstten görünüş
+    s.add(f.circle(cx, cy, R, "ghost"), f.line(x1, cy, x2, cy, "dash"), dsk(f, x1, cy, v.m1), dsk(f, x2, cy, v.m2),
+      H(f, x1, cy + mR(v.m1) + 12, f.n(v.m1) + " kg", { size: 12 }), H(f, x2, cy + mR(v.m2) + 12, mt("m2", v.m2), { size: 12 }),
+      ax(cx, cy, 1, -16), ax(x2, cy, 2, -mR(v.m2) - 14), f.dimH(x1, cx, cy + R + 16, "r₁", true, true), f.dimH(cx, x2, cy + R + 16, "r₂", true, true), H(f, 170, 180, "r₁ = " + f.n(v.r1) + " m, r₂ = " + f.n(v.r2) + " m", { size: 12, cls: "mut" }));
+    return s;
+  };
+  const DB = {
+    1: { v: { m1: { values: [1, 2, 3, 4] }, m2: { values: [1, 2, 3, 4] }, L: { values: [40, 60, 80, 100] } }, Ia: "(m1 + m2) * pow(L / 200, 2)", Ib: "m2 * pow(L / 100, 2)", kp: "m1 * pow(L / 200, 2)", c: "pow(L / 200, 2)", unk: "m2", ax1: ["orta noktasından geçen, çubuğa dik eksen", "the axis through its midpoint, perpendicular to the rod", "die Achse durch seine Mitte, senkrecht zum Stab"], ax2: ["m₁ kütlesinin bulunduğu uçtan geçen, çubuğa dik eksen", "the axis through the end carrying m₁, perpendicular to the rod", "die Achse durch das Ende mit m₁, senkrecht zum Stab"],
+      s: ["Boyu L = {L} cm olan kütlesiz bir çubuğun uçlarına m₁ = {m1} kg ve m₂ = {m2} kg kütleli iki küçük küre bağlanmıştır (küreler noktasal alınır).", "Two small spheres of m₁ = {m1} kg and m₂ = {m2} kg (treated as point masses) are fixed to the ends of a massless rod of length L = {L} cm.", "An den Enden eines masselosen Stabs der Länge L = {L} cm sind zwei kleine Kugeln mit m₁ = {m1} kg und m₂ = {m2} kg befestigt (als Punktmassen betrachtet)."],
+      sU: ["Boyu L = {L} cm olan kütlesiz bir çubuğun bir ucuna m₁ = {m1} kg kütleli, diğer ucuna kütlesi bilinmeyen m₂ olan küçük küre bağlanmıştır (küreler noktasal alınır).", "A small sphere of m₁ = {m1} kg is fixed to one end of a massless rod of length L = {L} cm and a sphere of unknown mass m₂ to the other end (point masses).", "An einem Ende eines masselosen Stabs der Länge L = {L} cm sitzt eine kleine Kugel mit m₁ = {m1} kg, am anderen eine Kugel unbekannter Masse m₂ (Punktmassen)."] },
+    2: { v: { m1: { values: [1, 2] }, m2: { values: [1, 2, 3] }, m3: { values: [1, 2, 3, 4] }, d2: { values: [20, 30, 40] }, d3: { values: [60, 80, 100] } }, Ia: "(m2 * d2 * d2 + m3 * d3 * d3) / 10000", Ib: "(m1 * d3 * d3 + m2 * pow(d3 - d2, 2)) / 10000", kp: "m2 * d2 * d2 / 10000", c: "d3 * d3 / 10000", unk: "m3", ax1: ["sol uçtan (m₁ kütlesinin bulunduğu noktadan) geçen, çubuğa dik eksen", "the axis through the left end (the point of m₁), perpendicular to the rod", "die Achse durch das linke Ende (den Punkt von m₁), senkrecht zum Stab"], ax2: ["sağ uçtan (m₃ kütlesinin bulunduğu noktadan) geçen, çubuğa dik eksen", "the axis through the right end (the point of m₃), perpendicular to the rod", "die Achse durch das rechte Ende (den Punkt von m₃), senkrecht zum Stab"],
+      s: ["Kütlesiz bir çubuk üzerinde sol uçtan d₂ = {d2} cm ve d₃ = {d3} cm uzaklıklarda m₂ = {m2} kg ve m₃ = {m3} kg, sol ucunda m₁ = {m1} kg kütleli noktasal kütleler vardır.", "On a massless rod there are point masses m₁ = {m1} kg at the left end, m₂ = {m2} kg at d₂ = {d2} cm and m₃ = {m3} kg at d₃ = {d3} cm from the left end.", "Auf einem masselosen Stab sitzen Punktmassen: m₁ = {m1} kg am linken Ende, m₂ = {m2} kg im Abstand d₂ = {d2} cm und m₃ = {m3} kg im Abstand d₃ = {d3} cm vom linken Ende."],
+      sU: ["Kütlesiz bir çubuk üzerinde sol ucunda m₁ = {m1} kg, sol uçtan d₂ = {d2} cm uzaklıkta m₂ = {m2} kg ve sağ ucunda (d₃ = {d3} cm) kütlesi bilinmeyen m₃ olan noktasal kütleler vardır.", "On a massless rod there are point masses m₁ = {m1} kg at the left end, m₂ = {m2} kg at d₂ = {d2} cm and a mass m₃ of unknown value at the right end (d₃ = {d3} cm).", "Auf einem masselosen Stab sitzen Punktmassen: m₁ = {m1} kg am linken Ende, m₂ = {m2} kg bei d₂ = {d2} cm und am rechten Ende (d₃ = {d3} cm) eine Masse m₃ unbekannter Größe."] },
+    3: { v: { m1: { values: [1, 2, 3] }, m2: { values: [1, 2, 3, 4] }, a: { values: [30, 40, 50] } }, Ia: "(m1 + m2) * a * a / 10000", Ib: "2 * (m1 + m2) * a * a / 10000", kp: "m1 * a * a / 10000", c: "a * a / 10000", unk: "m2", ax1: ["çerçevenin merkezinden geçen, düzleme dik eksen", "the axis through the centre of the frame, perpendicular to its plane", "die Achse durch die Rahmenmitte, senkrecht zur Ebene"], ax2: ["m₁ kütlesinin bulunduğu bir köşeden geçen, düzleme dik eksen", "the axis through a corner carrying m₁, perpendicular to the plane", "die Achse durch eine Ecke mit m₁, senkrecht zur Ebene"],
+      s: ["Kenarı a = {a} cm olan kütlesiz kare çerçevenin karşılıklı iki köşesinde m₁ = {m1} kg, diğer iki köşesinde m₂ = {m2} kg kütleli noktasal kütleler vardır (çerçeve yatay düzlemdedir).", "At two opposite corners of a massless square frame of side a = {a} cm there are point masses m₁ = {m1} kg, at the other two corners m₂ = {m2} kg (the frame is horizontal).", "An zwei gegenüberliegenden Ecken eines masselosen quadratischen Rahmens der Seite a = {a} cm sitzen Punktmassen m₁ = {m1} kg, an den beiden anderen Ecken m₂ = {m2} kg (der Rahmen liegt waagerecht)."],
+      sU: ["Kenarı a = {a} cm olan kütlesiz kare çerçevenin karşılıklı iki köşesinde m₁ = {m1} kg, diğer iki köşesinde kütlesi bilinmeyen m₂ olan noktasal kütleler vardır (çerçeve yatay düzlemdedir).", "At two opposite corners of a massless square frame of side a = {a} cm there are point masses m₁ = {m1} kg, at the other two corners masses m₂ of unknown value (the frame is horizontal).", "An zwei gegenüberliegenden Ecken eines masselosen quadratischen Rahmens der Seite a = {a} cm sitzen Punktmassen m₁ = {m1} kg, an den beiden anderen Ecken Massen m₂ unbekannter Größe (der Rahmen liegt waagerecht)."] },
+    4: { v: { m1: { values: [1, 2, 3] }, m2: { values: [1, 2, 3] }, m3: { values: [1, 2, 3, 4] }, d1: { values: [20, 30] }, d2: { values: [50, 60] }, d3: { values: [80, 100] } }, Ia: "(m1 * d1 * d1 + m2 * d2 * d2 + m3 * d3 * d3) / 10000", Ib: "(m1 * pow(d2 - d1, 2) + m3 * pow(d3 - d2, 2)) / 10000", kp: "(m1 * d1 * d1 + m2 * d2 * d2) / 10000", c: "d3 * d3 / 10000", unk: "m3", ax1: ["tavandaki O₁ noktasından geçen yatay eksen", "the horizontal axis through the ceiling point O₁", "die waagerechte Achse durch den Deckenpunkt O₁"], ax2: ["ortadaki m₂ küresinden geçen yatay eksen", "the horizontal axis through the middle sphere m₂", "die waagerechte Achse durch die mittlere Kugel m₂"],
+      s: ["Tavana asılı, kütlesiz bir çubuk üzerinde tavandan d₁ = {d1} cm, d₂ = {d2} cm ve d₃ = {d3} cm uzaklıklarda m₁ = {m1} kg, m₂ = {m2} kg ve m₃ = {m3} kg kütleli noktasal küreler vardır.", "On a massless rod hanging from the ceiling there are point spheres m₁ = {m1} kg, m₂ = {m2} kg and m₃ = {m3} kg at d₁ = {d1} cm, d₂ = {d2} cm and d₃ = {d3} cm below the ceiling.", "An einem von der Decke hängenden masselosen Stab sitzen Punktkugeln m₁ = {m1} kg, m₂ = {m2} kg und m₃ = {m3} kg in den Abständen d₁ = {d1} cm, d₂ = {d2} cm und d₃ = {d3} cm von der Decke."],
+      sU: ["Tavana asılı, kütlesiz bir çubuk üzerinde tavandan d₁ = {d1} cm, d₂ = {d2} cm ve d₃ = {d3} cm uzaklıklarda m₁ = {m1} kg, m₂ = {m2} kg ve kütlesi bilinmeyen m₃ olan noktasal küreler vardır.", "On a massless rod hanging from the ceiling there are point spheres m₁ = {m1} kg, m₂ = {m2} kg and one of unknown mass m₃ at d₁ = {d1} cm, d₂ = {d2} cm and d₃ = {d3} cm below the ceiling.", "An einem von der Decke hängenden masselosen Stab sitzen Punktkugeln m₁ = {m1} kg, m₂ = {m2} kg und eine unbekannter Masse m₃ in den Abständen d₁ = {d1} cm, d₂ = {d2} cm und d₃ = {d3} cm von der Decke."] },
+    5: { v: { m1: { values: [20, 25, 30, 40] }, m2: { values: [20, 25, 30, 40] }, r1: { values: [1, 1.5, 2] }, r2: { values: [1, 1.5, 2] } }, Ia: "m1 * r1 * r1 + m2 * r2 * r2", Ib: "m1 * pow(r1 + r2, 2)", kp: "m1 * r1 * r1", c: "r2 * r2", unk: "m2", ax1: ["merkezden geçen düşey eksen", "the vertical axis through the centre", "die senkrechte Achse durch die Mitte"], ax2: ["m₂ kütleli çocuğun bulunduğu noktadan geçen düşey eksen", "the vertical axis through the child of mass m₂", "die senkrechte Achse durch das Kind der Masse m₂"],
+      s: ["Kütlesi ihmal edilen dairesel bir döner platformun merkezinden r₁ = {r1} m ve r₂ = {r2} m uzaklıkta, bir doğru üzerinde ve merkezin zıt yanlarında m₁ = {m1} kg ve m₂ = {m2} kg kütleli iki çocuk durmaktadır (çocuklar noktasal alınır).", "Two children of masses m₁ = {m1} kg and m₂ = {m2} kg (point masses) stand on a circular platform of negligible mass, r₁ = {r1} m and r₂ = {r2} m from its centre, on one line and on opposite sides of the centre.", "Auf einer kreisförmigen Drehplattform mit vernachlässigbarer Masse stehen zwei Kinder der Massen m₁ = {m1} kg und m₂ = {m2} kg (Punktmassen) im Abstand r₁ = {r1} m und r₂ = {r2} m von der Mitte, auf einer Geraden und auf entgegengesetzten Seiten der Mitte."],
+      sU: ["Kütlesi ihmal edilen dairesel bir döner platformun merkezinden r₁ = {r1} m ve r₂ = {r2} m uzaklıkta, bir doğru üzerinde ve merkezin zıt yanlarında kütlesi m₁ = {m1} kg olan bir çocuk ile kütlesi bilinmeyen m₂ olan bir çocuk durmaktadır (çocuklar noktasal alınır).", "A child of mass m₁ = {m1} kg and a child of unknown mass m₂ stand on a circular platform of negligible mass, r₁ = {r1} m and r₂ = {r2} m from its centre, on one line and on opposite sides of the centre.", "Auf einer kreisförmigen Drehplattform mit vernachlässigbarer Masse stehen ein Kind der Masse m₁ = {m1} kg und ein Kind unbekannter Masse m₂ im Abstand r₁ = {r1} m und r₂ = {r2} m von der Mitte, auf einer Geraden und auf entgegengesetzten Seiten der Mitte."] },
+  };
+  const eyK = (k, kalip) => (DB[k] ? DB[k] : null) && kalip(DB[k], k);
+  const eyDistO = ["I0 / c", "(I0 - kp) / sqrt(c)", "(I0 - kp) / (2 * c)", "2 * (I0 - kp) / c"];
+
+  // --- kolay: verilen eksene göre I
+  const eyDistK = ["Ia / 2", "Ia * 4", "Ib", "Ia + Ib"];
+  QB.add({
+    id: "fiz12-tork-t12b-eylemsizlik-eksen-kolay", subject: "fizik", topic: "tork", grade: 12, level: 1, aile: "t12b-eylemsizlik", outcome: "FİZ.12.1.5",
+    unit: "kg·m²", decimals: 2,
+    scenarios: [1, 2, 3, 4, 5].map((k) => eyK(k, (d) => ({
+      vars: Object.assign({}, d.v, { Ia: d.Ia, Ib: d.Ib, y: "Ia" }), where: [isInt("Ia", 2), "Ia >= 0.05", ...dist(["y", ...eyDistK], 2)], answer: "y", distractors: eyDistK,
+      figure: (vv, f) => eyFig(vv, f, { k, ax: 1 }),
+      text: X((w) => w(d.s[0] + " Sistemin " + d.ax1[0] + "e göre eylemsizlik momenti kaç kg·m²'dir?", d.s[1] + " What is the moment of inertia of the system, in kg·m², about " + d.ax1[1] + "?", d.s[2] + " Wie groß ist das Trägheitsmoment des Systems in kg·m² um " + d.ax1[2] + "?")),
+      steps: X((w) => [w("Noktasal kütlelerde I = Σ m·r²; r, kütlenin dönme ekseninden olan uzaklığıdır.", "For point masses I = Σ m·r², where r is the distance of each mass from the axis.", "Für Punktmassen gilt I = Σ m·r², wobei r der Abstand jeder Masse von der Achse ist."), w("Her terim hesaplanıp toplanır: I = {Ia} kg·m².", "Adding all the terms gives I = {Ia} kg·m².", "Die Summe aller Terme ergibt I = {Ia} kg·m².")]),
+    }))),
+  });
+
+  // --- orta (ters soru): bilinmeyen kütle
+  const unkSym = { m2: "m₂", m3: "m₃" };
+  QB.add({
+    id: "fiz12-tork-t12b-eylemsizlik-kutle-orta", subject: "fizik", topic: "tork", grade: 12, level: 2, aile: "t12b-eylemsizlik", outcome: "FİZ.12.1.5",
+    unit: "kg", decimals: 1,
+    scenarios: [1, 2, 3, 4, 5].map((k) => eyK(k, (d) => {
+      const u = unkSym[d.unk];
+      return {
+        vars: Object.assign({}, d.v, { I0: d.Ia, kp: d.kp, c: d.c, y: d.unk }), where: [isInt("I0", 2), "I0 >= 0.05", ...dist(["y", ...eyDistO], 1)], answer: "y", distractors: eyDistO,
+        figure: (vv, f) => eyFig(vv, f, { k, ax: 1, unk: d.unk }),
+        text: X((w) => w(d.sU[0] + " Sistemin " + d.ax1[0] + "e göre eylemsizlik momenti I = {I0} kg·m²'dir. " + u + " kütlesi kaç kg'dır?", d.sU[1] + " The moment of inertia of the system about " + d.ax1[1] + " is I = {I0} kg·m². What is the mass " + u + ", in kg?", d.sU[2] + " Das Trägheitsmoment des Systems um " + d.ax1[2] + " beträgt I = {I0} kg·m². Wie groß ist die Masse " + u + " in kg?")),
+        steps: X((w) => [w("I = Σ m·r². Bilinmeyen kütlenin payı: I − (bilinen kütlelerin payı) = {I0} − {kp} = {=I0-kp} kg·m².", "I = Σ m·r². Share of the unknown mass: I − (share of the known masses) = {I0} − {kp} = {=I0-kp} kg·m².", "I = Σ m·r². Anteil der unbekannten Masse: I − (Anteil der bekannten Massen) = {I0} − {kp} = {=I0-kp} kg·m²."),
+          w("Bu pay m·r² = m·{c} olduğundan m = {=I0-kp} / {c} = {y:1} kg.", "This share equals m·r² = m·{c}, so m = {=I0-kp} / {c} = {y:1} kg.", "Dieser Anteil ist m·r² = m·{c}, also m = {=I0-kp} / {c} = {y:1} kg.")]),
+      };
+    })),
+  });
+
+  // --- zor: eksen kayınca I değişir; aynı açısal ivme için gereken tork
+  const eyDistZ = ["tq1 * Ia / Ib", "tq1", "tq1 * sqrt(Ib / Ia)", "tq1 * (Ib + Ia) / Ia"];
+  QB.add({
+    id: "fiz12-tork-t12b-eylemsizlik-eksen-kayma-zor", subject: "fizik", topic: "tork", grade: 12, level: 3, aile: "t12b-eylemsizlik", outcome: "FİZ.12.1.5",
+    unit: "N·m", decimals: 2,
+    scenarios: [1, 2, 3, 4, 5].map((k) => eyK(k, (d) => ({
+      vars: Object.assign({}, d.v, { Ia: d.Ia, Ib: d.Ib, al: { values: [2, 3, 4, 5] }, tq1: "Ia * al", y: "Ib * al" }), where: [isInt("Ia", 2), isInt("Ib", 2), "Ia >= 0.05", ...dist(["y", ...eyDistZ], 2)], answer: "y", distractors: eyDistZ,
+      figure: (vv, f) => eyFig(vv, f, { k, ax: 12 }),
+      text: X((w) => w(d.s[0] + " Sistem " + d.ax1[0] + " etrafında döndürülürken belirli bir açısal ivme için {tq1} N·m net tork gerekiyor. Dönme ekseni " + d.ax2[0] + "e kaydırılırsa aynı açısal ivme için gereken net tork kaç N·m olur?", d.s[1] + " To give the system a certain angular acceleration about " + d.ax1[1] + " a net torque of {tq1} N·m is needed. If the axis is moved to " + d.ax2[1] + ", what net torque, in N·m, gives the same angular acceleration?", d.s[2] + " Um dem System um " + d.ax1[2] + " eine bestimmte Winkelbeschleunigung zu geben, ist ein Nettodrehmoment von {tq1} N·m nötig. Wird die Achse auf " + d.ax2[2] + " verlegt, welches Nettodrehmoment in N·m ergibt dieselbe Winkelbeschleunigung?")),
+      steps: X((w) => [w("Önce iki eksene göre I = Σ m·r² hesaplanır: I₁ = {Ia} kg·m², I₂ = {Ib} kg·m². (Eksen kayınca her kütlenin r uzaklığı değişir.)", "First compute I = Σ m·r² about both axes: I₁ = {Ia} kg·m², I₂ = {Ib} kg·m². (Moving the axis changes every distance r.)", "Zuerst I = Σ m·r² um beide Achsen: I₁ = {Ia} kg·m², I₂ = {Ib} kg·m². (Beim Verschieben der Achse ändert sich jeder Abstand r.)"),
+        w("τ = I·α ve α aynı: τ₂ = τ₁·I₂/I₁ = {tq1} · {Ib} / {Ia} = {y:2} N·m.", "τ = I·α with the same α: τ₂ = τ₁·I₂/I₁ = {tq1} · {Ib} / {Ia} = {y:2} N·m.", "τ = I·α mit gleichem α: τ₂ = τ₁·I₂/I₁ = {tq1} · {Ib} / {Ia} = {y:2} N·m.")]),
+    }))),
+  });
+
+  // --- açık uçlu: iki eksen için I ve açısal ivme
+  {
+    const P = (unit, answer, decimals, t, s) => ({ kind: "number", points: 2, unit, answer, decimals, text: L3(...t), solution: L3(...s) });
+    QB.add({
+      id: "fiz12-tork-t12b-eylemsizlik-iki-eksen-acik", subject: "fizik", topic: "tork", grade: 12, level: 3, aile: "t12b-eylemsizlik", outcome: "FİZ.12.1.5", type: "yazili",
+      parts: [
+        P("kg·m²", "Ia", 2, ["Birinci eksene göre sistemin eylemsizlik momentini bulunuz (kg·m²).", "Find the moment of inertia of the system about the first axis (kg·m²).", "Bestimme das Trägheitsmoment des Systems um die erste Achse (kg·m²)."],
+          ["I₁ = Σ m·r² = {Ia} kg·m².", "I₁ = Σ m·r² = {Ia} kg·m².", "I₁ = Σ m·r² = {Ia} kg·m²."]),
+        P("kg·m²", "Ib", 2, ["Eksen ikinci konuma kaydırıldığında eylemsizlik momenti kaç kg·m² olur?", "What is the moment of inertia, in kg·m², when the axis is moved to the second position?", "Wie groß ist das Trägheitsmoment in kg·m², wenn die Achse in die zweite Lage verschoben wird?"],
+          ["Her kütlenin yeni eksene uzaklığı alınır: I₂ = Σ m·r'² = {Ib} kg·m². (Eksen kayınca I değişir.)", "Using each mass's distance from the new axis: I₂ = Σ m·r'² = {Ib} kg·m². (I changes when the axis moves.)", "Mit dem Abstand jeder Masse von der neuen Achse: I₂ = Σ m·r'² = {Ib} kg·m². (I ändert sich mit der Achse.)"]),
+        P("rad/s²", "alf", 1, ["İkinci eksen etrafında sisteme {tqA} N·m'lik net tork uygulanırsa açısal ivme kaç rad/s² olur?", "If a net torque of {tqA} N·m acts on the system about the second axis, what is the angular acceleration in rad/s²?", "Wirkt um die zweite Achse ein Nettodrehmoment von {tqA} N·m, wie groß ist die Winkelbeschleunigung in rad/s²?"],
+          ["α = τ / I₂ = {tqA} / {Ib} = {alf:1} rad/s².", "α = τ / I₂ = {tqA} / {Ib} = {alf:1} rad/s².", "α = τ / I₂ = {tqA} / {Ib} = {alf:1} rad/s²."]),
+      ],
+      scenarios: [1, 2, 3, 4, 5].map((k) => eyK(k, (d) => ({
+        vars: Object.assign({}, d.v, { Ia: d.Ia, Ib: d.Ib, alf: { values: [2, 3, 4, 5] }, tqA: "Ib * alf" }), where: [isInt("Ia", 2), isInt("Ib", 2), "Ia >= 0.05", isInt("tqA", 2)],
+        figure: (vv, f) => eyFig(vv, f, { k, ax: 12 }),
+        text: X((w) => w(d.s[0] + " Birinci eksen: " + d.ax1[0] + ". İkinci eksen: " + d.ax2[0] + ". Aşağıdaki soruları yanıtlayınız.", d.s[1] + " First axis: " + d.ax1[1] + ". Second axis: " + d.ax2[1] + ". Answer the questions below.", d.s[2] + " Erste Achse: " + d.ax1[2] + ". Zweite Achse: " + d.ax2[2] + ". Beantworte die folgenden Fragen.")),
+      }))),
+    });
+  }
 })();
