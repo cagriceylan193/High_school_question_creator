@@ -177,4 +177,10 @@ QB.curriculum({
   "mat-11-bileske-ters": 11,
   "mat-11-fonk-dort-islem": 11,
   "mat-11-fonk-islem-tanim": 11,
+  "mat-11-trig-periyot": 11,
+  "mat-11-trig-maks-min": 11,
+  "mat-11-trig-denklem": 11,
+  "mat-11-ustel-fonk-ozellik": 11,
+  "mat-11-log-fonk-ozellik": 11,
+  "mat-11-ustel-log-esitsizlik": 11,
 });
