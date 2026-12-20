@@ -1841,4 +1841,9 @@ QB.curriculum({
   "fiz12-cembersel-karsilasma-periyot-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (periyot, açısal hız)
   "fiz12-cembersel-karsilasma-cozumle-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (periyot, açısal hız)
   "fiz12-cembersel-karsilasma-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareketin değişkenleri (periyot, açısal hız)
+  // --- questions/fizik-12-vektor.js (#222) ---
+  "fiz12-vektor-ip-yay-kolay": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
+  "fiz12-vektor-ip-yay-ters-orta": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
+  "fiz12-vektor-ip-yay-iki-adim-zor": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
+  "fiz12-vektor-ip-yay-acik": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
 });
