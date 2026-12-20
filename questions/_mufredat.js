@@ -1869,4 +1869,9 @@ QB.curriculum({
   "fiz12-dalga-yansima-doppler-orta": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
   "fiz12-dalga-yansima-doppler-zor": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
   "fiz12-dalga-yansima-doppler-acik": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
+  // --- questions/fizik-12-modern.js, ek aile (#222) ---
+  "fiz12-modern-compton-kayma-kolay": 12,  // FİZ.12.4.3 Compton olayı
+  "fiz12-modern-compton-aci-orta": 12,  // FİZ.12.4.3 Compton olayı
+  "fiz12-modern-compton-enerji-zor": 12,  // FİZ.12.4.3 Compton olayı
+  "fiz12-modern-compton-acik": 12,  // FİZ.12.4.3 Compton olayı
 });

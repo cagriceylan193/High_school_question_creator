@@ -57,4 +57,38 @@ S["fiz12-modern-cift-olusum-pet-zor"] = (s) => {
 };
 S["fiz12-modern-cift-olusum-acik"] = { parts: { 0: () => 2 * me, 1: (s) => s.E - 2 * me } };
 
+// Compton: enerji ve momentum korunumundan (göreli elektron) saçılan foton enerjisi ikiye bölmeyle bulunur.
+// Verilen λ_C = 2,4 pm ile tutarlı olarak m_e·c² = hc/λ_C = 1240/2,4 keV alınır. Enerjiler keV, momentum keV/c.
+const MC2 = 1240 / 2.4, COSD = { 60: 0.5, 90: 0, 120: -0.5, 180: -1 };
+const sacilan = (E, th) => {
+  const c = COSD[th];
+  const fark = (E2) => { const px = E - E2 * c, py = -E2 * Math.sqrt(1 - c * c), Ee = Math.sqrt(px * px + py * py + MC2 * MC2); return E + MC2 - E2 - Ee; };
+  let lo = 1e-9, hi = E; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fark(m) > 0) lo = m; else hi = m; } return (lo + hi) / 2;
+};
+const lamDan = (E) => 1240 / E;
+S["fiz12-modern-compton-kayma-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const E = 100, E2 = sacilan(E, s.th); return r1(lamDan(E2) - lamDan(E)); }
+  if (k === 2) return r1(lamDan(sacilan(1240 / s.lam, s.th)));
+  if (k === 3) { const E = 1240 / s.lam; return r2(E - sacilan(E, s.th)); }
+  if (k === 4) return r2(sacilan(s.E, s.th));
+  const E = 1240 / s.lam; return r1(100 * (lamDan(sacilan(E, s.th)) - s.lam) / s.lam);
+};
+const aciBul = (E, E2) => [60, 90, 120, 180].find((a) => Math.abs(sacilan(E, a) - E2) < 1e-6 * E);
+S["fiz12-modern-compton-aci-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const E = 100, l2 = lamDan(E) + s.d; return aciBul(E, 1240 / l2); }
+  if (k === 2 || k === 5) { const l2 = k === 2 ? s.l2 : 1240 / s.E2; let lo = 1e-3, hi = l2; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (lamDan(sacilan(1240 / m, s.th)) < l2) lo = m; else hi = m; } return r1((lo + hi) / 2); }
+  if (k === 3) { const E = 100, d1 = lamDan(sacilan(E, s.t1)) - lamDan(E), d2 = lamDan(sacilan(E, s.t2)) - lamDan(E); return r1(s.d1 * d2 / d1); }
+  return aciBul(1240 / s.lam, 1240 / s.l2);
+};
+S["fiz12-modern-compton-enerji-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r2(s.E - sacilan(s.E, s.th));
+  if (k === 2) { let lo = s.E2, hi = 1e5; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (sacilan(m, 90) < s.E2) lo = m; else hi = m; } return r2((lo + hi) / 2); }
+  if (k === 3) return r1(100 * (1 - sacilan(s.E, s.th) / s.E));
+  if (k === 4) return r1(lamDan(sacilan(sacilan(1240 / s.lam, s.th), s.th)));
+  return aciBul(1240 / 4.8, (1240 / 4.8) * s.q);
+};
+S["fiz12-modern-compton-acik"] = { parts: { 0: (s) => r1(lamDan(sacilan(100, s.th)) - lamDan(100)), 1: (s) => { const E = 1240 / s.lam; return r2(E - sacilan(E, s.th)); } } };
 module.exports = S;
