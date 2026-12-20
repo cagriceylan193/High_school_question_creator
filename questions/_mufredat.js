@@ -1796,4 +1796,7 @@ QB.curriculum({
   "yazili-basinc-ht1-kesit-aktarma-basinc-kuvvet": 9,  // FİZ.9.3.2 durgun sıvılarda basınç ve taban kuvveti
   "yazili-bilim-ht1-deney-degiskenler-sonuc": 9,  // FİZ.9.1.1 bilimsel yöntem: değişkenler, veriden sonuç
   "yazili-bilim-ht1-turetilmis-nicelik-skaler-vektor": 9,  // FİZ.9.2.1 ve FİZ.9.2.2 temel/türetilmiş nicelikler, skaler/vektörel
+  // --- #225 fizik-12-enerji.js ---
+  // --- #225 fizik-12-tork.js ---
+  // --- #225 fizik-12-momentum.js ---
 });

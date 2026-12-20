@@ -394,6 +394,9 @@
     "matematik-analiz.js",
     "matematik-sayilar4.js",
     "matematik-problemler4.js",
+    "fizik-12-enerji.js",
+    "fizik-12-tork.js",
+    "fizik-12-momentum.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
