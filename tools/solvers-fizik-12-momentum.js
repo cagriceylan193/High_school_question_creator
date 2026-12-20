@@ -75,5 +75,13 @@ const sekme = (m, v, aci, e) => { // yüzey x ekseni; gelen hız (v cos, −v si
 };
 const egikAci = (s) => [30, 37, 53][s.i - 1];
 S["fiz12-momentum-egik-itme-kolay"] = (s) => { const r = sekme(s.m, s.v, egikAci(s), 1); return Math.hypot(r.dp.x, r.dp.y); };
+S["fiz12-momentum-egik-itme-ters-orta"] = (s) => {
+  const aci = egikAci(s);
+  if (s.kurgu === 5) { // temas süresi (ms): F·Δt = |Δp|
+    const dp = Math.hypot(...Object.values(sekme(s.m, s.v, aci, 1).dp)); return dp / s.F * 1000;
+  }
+  const Dt = s.dt / 1000; // hız: kök arama, |Δp(v)| = F·Δt
+  return kok((v) => Math.hypot(sekme(s.m, v, aci, 1).dp.x, sekme(s.m, v, aci, 1).dp.y) - s.F * Dt, 0.001, 1000);
+};
 
 module.exports = S;

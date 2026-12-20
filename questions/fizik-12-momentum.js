@@ -448,8 +448,7 @@
     else {
       const cls = o.yuz === "bant" ? "liq2" : o.yuz === "tahta" ? "liq3" : "obj";
       s.add(f.rect(cx, 18, 72, 150, cls), f.line(cx, 18, cx, 168, "ln thick"));
-      for (let y = 30; y < 166; y += 16) s.add(f.line(cx + 8, y, cx + 30, y - 12, "thin"));
-      if (o.yuz === "tahta") s.add(f.line(cx - 210, 168, cx, 168, "liq-edge"));
+      for (let y = 30; y < 166; y += 16) s.add(o.yuz === "tahta" ? f.line(cx, y, cx + 72, y, "thin") : f.line(cx + 8, y, cx + 30, y - 12, "thin"));
     }
     const pin = map(-L * Math.cos(a), L * Math.sin(a)), pout = map(Lo * Math.cos(b), Lo * Math.sin(b)), c0 = map(0, 0);
     s.add(f.arrow(pin[0], pin[1], c0[0], c0[1], "acc", 9), f.arrow(c0[0], c0[1], pout[0], pout[1], "ln", 9));
@@ -457,8 +456,9 @@
     const ra = 36, p1 = map(-ra, 0), p2 = map(-ra * Math.cos(a), ra * Math.sin(a));
     s.add(f.path(`M ${p1[0]} ${p1[1]} A ${ra} ${ra} 0 0 ${zm ? 1 : 0} ${p2[0]} ${p2[1]}`, "thin"));
     const pa = map(-ra * 1.05 * Math.cos(a / 2) - 10, ra * 1.05 * Math.sin(a / 2) + (zm ? -2 : 0));
-    s.add(H(f, zm ? pa[0] - 10 : pa[0] - 6, zm ? pa[1] - 6 : pa[1] + 10, o.al, { size: 12, a: "end" }));
-    s.add(H(f, pin[0] - 10, pin[1] + (zm ? -10 : 6), o.vl, { cls: "b", a: "end" }));
+    const pv = map(-52 * Math.cos(a), 52 * Math.sin(a));
+    s.add(H(f, zm ? pa[0] - 10 : pv[0] - 10, zm ? pa[1] - 6 : pv[1] + 6, o.al, { size: 12, a: "end" }));
+    s.add(H(f, pin[0] - 10, pin[1] + (zm ? -10 : 8), o.vl, { cls: "b", a: "end" }));
     s.add(H(f, pout[0] + (zm ? 12 : -12), pout[1] - 10, o.vs || "v′", { cls: "b", a: zm ? "start" : "end" }));
     s.add(H(f, 24, zm ? 18 : 190, o.ml, { cls: "mut", size: 12, a: "start" }));
     if (o.alt) s.add(H(f, 170, 190, o.alt, { cls: "mut", size: 11 }));
@@ -504,5 +504,41 @@
     aile: "m12b-egik-itme", outcome: "FİZ.12.1.3",
     unit: "kg·m/s", decimals: 2,
     scenarios: [0, 1, 2, 3, 4].map(dkE),
+  });
+  // ---- Orta: ters soru (ortalama kuvvet ve temas süresi bilinir) ----
+  const DT = [[4, 5, 8, 10], [10, 15, 20], [1, 2, 4], [2, 4, 5], [8, 10, 20]];
+  const OT = [
+    ["{m} kg'lık bir tenis topu, düşey duvara yüzeyle {a}° açı yaparak çarpıyor ve aynı hız büyüklüğüyle esnek biçimde sekiyor. Temas {dt} ms sürüyor ve duvarın topa uyguladığı ortalama kuvvet {F} N'dur. Topun çarpma hızı kaç m/s'dir?",
+      "A {m} kg tennis ball hits a vertical wall, making an angle of {a}° with the wall, and rebounds elastically with the same speed. The contact lasts {dt} ms and the average force of the wall on the ball is {F} N. What is the ball's speed on impact, in m/s?",
+      "Ein {m}-kg-Tennisball trifft unter {a}° zur Wand auf eine senkrechte Wand und prallt elastisch mit gleichem Betrag der Geschwindigkeit ab. Der Kontakt dauert {dt} ms, die mittlere Kraft der Wand auf den Ball beträgt {F} N. Wie groß ist die Aufprallgeschwindigkeit in m/s?"],
+    ["Parke zemine zeminle {a}° açı yapan bir doğrultuda inen {m} kg'lık bir basketbol topu esnek biçimde sekiyor (sürtünme yok). Zeminin topa ortalama {F} N kuvvet uyguladığı temas süresi {dt} ms ise topun çarpma hızı kaç m/s'dir?",
+      "A {m} kg basketball descends along a line at {a}° to a wooden floor and bounces elastically (no friction). The floor exerts an average force of {F} N on the ball during a contact of {dt} ms. What is the ball's speed on impact, in m/s?",
+      "Ein {m}-kg-Basketball trifft unter {a}° zum Boden auf einen Parkettboden und prallt elastisch ab (keine Reibung). Der Boden übt während eines Kontakts von {dt} ms im Mittel {F} N auf den Ball aus. Wie groß ist die Aufprallgeschwindigkeit in m/s?"],
+    ["Bilardo masasında {m} kg'lık bir top, bandın doğrultusuyla {a}° yaparak banda gelip esnek biçimde dönüyor. Band, topa {dt} ms boyunca ortalama {F} N'luk bir kuvvet uyguluyor. Topun banda gelme hızı kaç m/s'dir? (Sürtünme yok.)",
+      "A {m} kg ball on a billiard table reaches the cushion at {a}° to the cushion line and rebounds elastically. The cushion exerts an average force of {F} N on it for {dt} ms. What is the ball's speed as it reaches the cushion, in m/s? (No friction.)",
+      "Eine {m}-kg-Kugel auf einem Billardtisch erreicht die Bande unter {a}° zur Banden­linie und prallt elastisch zurück. Die Bande übt {dt} ms lang im Mittel {F} N auf sie aus. Wie groß ist die Geschwindigkeit der Kugel beim Erreichen der Bande in m/s? (Keine Reibung.)"],
+    ["Buz pistinde {m} kg'lık bir hokey pakı tahta kenara {a}° açıyla çarpıp hız büyüklüğünü koruyarak geri dönüyor. Çarpma sırasında tahta, pakı {dt} ms boyunca ortalama {F} N kuvvetle itiyor. Pakın çarpma hızı kaç m/s'dir?",
+      "On an ice rink a {m} kg hockey puck hits the boards at {a}° and rebounds keeping its speed. During the impact the boards push the puck with an average force of {F} N for {dt} ms. What is the puck's speed on impact, in m/s?",
+      "Auf einer Eisfläche trifft ein {m}-kg-Puck unter {a}° auf die Bande und prallt mit unverändertem Betrag der Geschwindigkeit zurück. Beim Stoß drückt die Bande {dt} ms lang mit im Mittel {F} N auf den Puck. Wie groß ist die Aufprallgeschwindigkeit in m/s?"],
+    ["{m} kg'lık bir futbol topu çim zemine zeminle {a}° açı yaparak {v} m/s hızla iniyor ve aynı hız büyüklüğüyle sekiyor. Zemin topa ortalama {F} N kuvvet uyguladığına göre temas süresi kaç ms'dir?",
+      "A {m} kg football lands on grass at {v} m/s, making an angle of {a}° with the ground, and bounces off with the same speed. The ground exerts an average force of {F} N on the ball. How long does the contact last, in ms?",
+      "Ein {m}-kg-Fußball landet mit {v} m/s unter {a}° zum Boden auf dem Rasen und springt mit gleichem Betrag der Geschwindigkeit ab. Der Boden übt im Mittel {F} N auf den Ball aus. Wie lange dauert der Kontakt in ms?"],
+  ];
+  const oEt = (k) => ["(v)", ""][0];
+  void oEt;
+  const dtE = (k) => {
+    const D = "dt / 1000", u = k === 4 ? "dt" : "v";
+    const cel = u === "v" ? ["F * " + D + " / (m * s)", "F * " + D + " / (2 * m)", "F * " + D + " / (2 * m * c)", "2 * F * " + D + " / (m * s)"] : ["dt / 2", "2 * dt", "dt * s / c", "dt * c / s"];
+    return { vars: eVars(k, { dt: { values: DT[k] }, F: "2 * m * v * s / (dt / 1000)" }), where: [isInt("F", 0), ...dist([u, ...cel], 1)],
+      answer: u, unit: u === "v" ? "m/s" : "ms", decimals: u === "v" ? 0 : 1, distractors: cel,
+      figure: eFig(k, (v, f) => ({ vl: u === "v" ? "v = ?" : "v = " + f.n(v.v) + " m/s" })), text: X((w) => w(...OT[k])),
+      steps: X((w) => [w("Ortalama kuvvet: F = Δp / Δt ve esnek sekmede Δp = 2·m·v·sin α (yüzeye dik).", "Average force: F = Δp / Δt, and for an elastic bounce Δp = 2·m·v·sin α (perpendicular to the surface).", "Mittlere Kraft: F = Δp / Δt, und beim elastischen Aufprall gilt Δp = 2·m·v·sin α (senkrecht zur Fläche)."),
+        u === "v" ? w("F·Δt = 2·m·v·sin α ⇒ v = {F}·{=dt/1000:3} / (2·{m}·{s}) = {v} m/s.", "F·Δt = 2·m·v·sin α ⇒ v = {F}·{=dt/1000:3} / (2·{m}·{s}) = {v} m/s.", "F·Δt = 2·m·v·sin α ⇒ v = {F}·{=dt/1000:3} / (2·{m}·{s}) = {v} m/s.") : w("Δt = 2·m·v·sin α / F = 2·{m}·{v}·{s} / {F} = {=dt/1000:4} s = {dt} ms.", "Δt = 2·m·v·sin α / F = 2·{m}·{v}·{s} / {F} = {=dt/1000:4} s = {dt} ms.", "Δt = 2·m·v·sin α / F = 2·{m}·{v}·{s} / {F} = {=dt/1000:4} s = {dt} ms.")]) };
+  };
+  QB.add({
+    id: "fiz12-momentum-egik-itme-ters-orta", subject: "fizik", topic: "momentum", grade: 12, level: 2,
+    aile: "m12b-egik-itme", outcome: "FİZ.12.1.3",
+    unit: "m/s", decimals: 0,
+    scenarios: [0, 1, 2, 3, 4].map(dtE),
   });
 })();
