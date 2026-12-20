@@ -400,5 +400,6 @@
     "fizik-12-bhh.js": "12 ayt",
     "fizik-12-cembersel.js": "11 12 ayt",
     "fizik-12-vektor.js": "12 ayt",
+    "fizik-12-kutlecekim.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
