@@ -189,4 +189,43 @@ S["fiz12-vektor-ust-uste-boru-acik"] = { parts: {
   2: (s) => boR(2 * s.W, 0),
 } };
 
+// v12-kuvvet-masasi: halkadaki ip kuvvetleri m·g; denge ⇒ vektör toplamı sıfır. Açılar ip doğrultularından
+// (birim vektörlerle) sayısal olarak bulunur; kosinüs teoremi kullanılmaz.
+const kmE = (d) => [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)];
+const kmTop = (L) => L.reduce((a, [m, d]) => { const e = kmE(d); return [a[0] + m * e[0], a[1] + m * e[1]]; }, [0, 0]);
+const kmBoy = (L) => Math.hypot(...kmTop(L));
+// iki ip arasındaki açı (0–180°): |m1·e0 + m2·eθ| = m3 (θ arttıkça bileşke azalır)
+const kmAciBul = (m1, m2, m3) => { let lo = 0, hi = 180; for (let i = 0; i < 100; i++) { const t = (lo + hi) / 2; if (kmBoy([[m1, 0], [m2, t]]) > m3) lo = t; else hi = t; } return (lo + hi) / 2; };
+// bileşkeyi dengeleyen ipin 0° ipiyle yaptığı küçük açı
+const kmUcuncu = (L) => { const [x, y] = kmTop(L); let d = (Math.atan2(-y, -x) * 180) / Math.PI; d = ((d % 360) + 360) % 360; return Math.min(d, 360 - d); };
+S["fiz12-vektor-kuvvet-masasi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(kmBoy([[s.m1, 0], [s.m2, 90]]), 0);
+  if (k === 2) return r(kmUcuncu([[s.m1, 0], [s.m2, 90]]), 0);
+  if (k === 3) return r(s.m * Math.sqrt(2 + 2 * (2 * s.c * s.c - 1)), 1);
+  if (k === 4) return r(kmAciBul(s.m, s.m, s.m3), 0);
+  return r(kmAciBul(s.m1, s.m2, s.m3), 0);
+};
+S["fiz12-vektor-kuvvet-masasi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(kmAciBul(s.m1, s.m2, s.m3), 1);
+  if (k === 2) return r(kmBoy([[s.m1, 0], [s.m2, s.th]]), 1);
+  if (k === 3) return r(kmUcuncu([[s.m1, 0], [s.m2, s.th]]), 1);
+  if (k === 4) return r(kmBoy([[s.m1, 0], [s.m2, 90], [s.m3, 180]]), 1);
+  { let lo = 0, hi = 10 * s.m3; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (kmBoy([[m, 0], [m, s.th]]) < s.m3) lo = m; else hi = m; } return r(lo, 1); }
+};
+S["fiz12-vektor-kuvvet-masasi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const t = kmAciBul(s.m1, s.m2, s.m3); return r(kmUcuncu([[s.m1, 0], [s.m2, t]]), 1); }
+  if (k === 2) return r(kmAciBul(s.m, s.m, s.m3 + s.d), 1);
+  if (k === 3) return r(kmAciBul(s.m1, s.m2, (s.F / 10) * 1000), 1);
+  if (k === 4) return r(kmAciBul(s.m1, s.m2, s.mm), 1);
+  { const a = kmE(0), b = kmE(60), c = kmE(210); const [m1] = coz(a, b, s.m3 * c[0], s.m3 * c[1]); return r(m1, 1); }
+};
+S["fiz12-vektor-kuvvet-masasi-acik"] = { parts: {
+  0: (s) => r(kmBoy([[s.m1, 0], [s.m2, 90]]), 0),
+  1: (s) => r((kmBoy([[s.m1, 0], [s.m2, 90]]) / 1000) * 10, 2),
+  2: (s) => r(kmUcuncu([[s.m1, 0], [s.m2, 90]]), 1),
+} };
+
 module.exports = S;

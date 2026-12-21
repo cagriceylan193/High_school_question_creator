@@ -1902,6 +1902,10 @@ QB.curriculum({
   "fiz12-vektor-ust-uste-boru-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (üst üste silindirler)
   "fiz12-vektor-ust-uste-boru-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (üst üste silindirler)
   "fiz12-vektor-ust-uste-boru-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (üst üste silindirler)
+  "fiz12-vektor-kuvvet-masasi-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (kuvvet masası)
+  "fiz12-vektor-kuvvet-masasi-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (kuvvet masası)
+  "fiz12-vektor-kuvvet-masasi-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (kuvvet masası)
+  "fiz12-vektor-kuvvet-masasi-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (kuvvet masası)
   // --- questions/fizik-12-kutlecekim.js (#222) ---
   "fiz12-kutlecekim-yukseklik-g-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-kutlecekim-yukseklik-g-ters-orta": 0,  // kütle çekim Maarif programında yok (AYT)
