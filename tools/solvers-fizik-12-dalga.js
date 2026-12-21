@@ -330,4 +330,41 @@ S["fiz12-dalga-michelson-zor"] = (s) => {
 };
 S["fiz12-dalga-michelson-acik"] = { parts: { 0: (s) => Math.round(saySac(0, 2 * s.d * 1e-6, s.lam * 1e-9)), 1: (s) => q1(s.lam / 2) } };
 
+// --- d12-lloyd: kaynak S(0, h) ve görüntüsü S'(0, −h); ekrandaki P(L, y) için tam yol farkı r₂ − r₁, saçaklar ikiye bölmeyle ---
+const llYol = (h, L, y) => Math.hypot(L, y + h) - Math.hypot(L, y - h);
+const llY = (h, L, hedef) => { let lo = 0, hi = L; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (llYol(h, L, m) < hedef) lo = m; else hi = m; } return (lo + hi) / 2; };
+const llr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const llBis = (fn, hedef, lo, hi) => { const art = fn(hi) > fn(lo); for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((fn(m) < hedef) === art) lo = m; else hi = m; } return (lo + hi) / 2; };
+// karanlık: r₂ − r₁ = mλ; aydınlık: (m + ½)λ   (yansımadaki yarım dalga nedeniyle)
+const llKar = (lam, h, L, m) => llY(h, L, m * lam), llAyd = (lam, h, L, m) => llY(h, L, (m + 0.5) * lam);
+S["fiz12-dalga-lloyd-kolay"] = (s) => {
+  const k = s.kurgu, lam = (s.l || 0) * 1e-9, h = (s.h || 0) * 1e-3;
+  if (k === 1) return llr(llKar(lam, h, s.L, 1) * 1e3, 2);
+  if (k === 2) return llr(llAyd(lam, h, s.L, 0) * 1e3, 2);
+  if (k === 3) return llr(llKar(lam, h, s.L, s.m) * 1e3, 2);
+  if (k === 4) return llr(llYol(h, s.L, s.y * 1e-3) * 1e9, 0);
+  let n = 0; while (llAyd(lam, h, s.L, n) <= s.Y * 1e-3) n++; return n;
+};
+S["fiz12-dalga-lloyd-orta"] = (s) => {
+  const k = s.kurgu, h = (s.h || 0) * 1e-3;
+  if (k === 1) return llr(llYol(h, s.L, s.d * 1e-3) * 1e9, 0);
+  if (k === 2) return llr(llBis((hh) => llKar(s.l * 1e-9, hh, s.L, 1), s.d * 1e-3, 1e-6, 0.1) * 1e3, 2);
+  if (k === 3) return llr(llKar(s.l * 1e-9 / s.n, h, s.L, 1) * 1e3, 2);
+  if (k === 4) return llr(llBis((L) => llKar(s.l * 1e-9, h, L, 1), s.d * 1e-3, 0.01, 1000), 2);
+  return llr(llKar(s.l * 1e-9, (s.h + s.dh) * 1e-3, s.L, 1) * 1e3, 2);
+};
+S["fiz12-dalga-lloyd-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const lam = 3e8 / (s.fm * 1e6); return llr(llY(s.h, s.D, lam / 2), 0); }
+  if (k === 2) return llr(llBis((hh) => llYol(hh, s.L, s.y * 1e-3), s.l * 1e-9, 1e-7, 0.01) * 1e3, 2);
+  if (k === 3) { const ekran = (x) => { const sy = -s.h, eg = (0 - sy) / x; return sy + eg * s.L; }; return llr(ekran(s.a) - ekran(s.b), 2); }
+  if (k === 4) { const h = s.h * 1e-3; return llr((llKar(s.l2 * 1e-9, h, s.L, s.m) - llKar(s.l1 * 1e-9, h, s.L, s.m)) * 1e3, 2); }
+  const fark = (al) => { const r = al * Math.PI / 180; return 0 * Math.cos(r) + 2 * s.h * Math.sin(r); }; return llr(llBis(fark, s.lm / 2, 0, 90), 2);
+};
+S["fiz12-dalga-lloyd-acik"] = { parts: {
+  0: (s) => llr(llKar(s.l * 1e-9, s.h * 1e-3, s.L, 1) * 1e3, 2),
+  1: (s) => llr(llAyd(s.l * 1e-9, s.h * 1e-3, s.L, 0) * 1e3, 2),
+  2: (s) => llr(llYol(s.h * 1e-3, s.L, llAyd(s.l * 1e-9, s.h * 1e-3, s.L, 0)) * 1e9, 0),
+} };
+
 module.exports = S;

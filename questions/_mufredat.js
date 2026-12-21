@@ -1989,6 +1989,10 @@ QB.curriculum({
   "fiz12-dalga-michelson-orta": 0,  // Michelson girişimölçeri Maarif programında yok
   "fiz12-dalga-michelson-zor": 0,  // Michelson girişimölçeri Maarif programında yok
   "fiz12-dalga-michelson-acik": 0,  // Michelson girişimölçeri Maarif programında yok
+  "fiz12-dalga-lloyd-kolay": 12,  // FİZ.12.3.3 ışıkta girişim (Lloyd aynası, yansımada faz değişimi)
+  "fiz12-dalga-lloyd-orta": 12,  // FİZ.12.3.3 ışıkta girişim (Lloyd aynası, yansımada faz değişimi)
+  "fiz12-dalga-lloyd-zor": 12,  // FİZ.12.3.3 ışıkta girişim (Lloyd aynası, yansımada faz değişimi)
+  "fiz12-dalga-lloyd-acik": 12,  // FİZ.12.3.3 ışıkta girişim (Lloyd aynası, yansımada faz değişimi)
   // --- questions/fizik-12-modern.js, ek aile (#222) ---
   "fiz12-modern-compton-kayma-kolay": 12,  // FİZ.12.4.3 Compton olayı
   "fiz12-modern-compton-aci-orta": 12,  // FİZ.12.4.3 Compton olayı
