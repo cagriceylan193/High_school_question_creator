@@ -1803,9 +1803,9 @@
       s.add(f.rect(cx - 4, cy - R, 8, R - rd, "ghost"), f.line(cx - 4, cy - R, cx - 4, cy - rd, "thin"), f.line(cx + 4, cy - R, cx + 4, cy - rd, "thin"), f.circle(cx, cy - rd, 5, "obj"));
       if (o.dEt) s.add(f.line(cx + 6, cy - R, cx + R + 22, cy - R, "dash"), f.line(cx + 6, cy - rd, cx + R + 22, cy - rd, "dash"), f.dimV(cx + R + 16, cy - R, cy - rd, o.dEt));
       if (o.rDash) s.add(f.circle(cx, cy, rd, "dash"));
-      if (o.RE) s.add(f.line(cx, cy, cx + R * 0.71, cy + R * 0.71, "thin"), H(f, cx + R * 0.36 + 8, cy + R * 0.36 - 6, o.RE, { size: 10, a: "start" }));
+      if (o.RE) s.add(f.line(cx, cy, cx + R * 0.71, cy + R * 0.71, "thin"), H(f, cx + 68, cy + 82, o.RE, { size: 10, a: "start" }));
     }
-    (o.ust || []).forEach((t, i) => s.add(H(f, 334, 176 + 17 * i, t, { size: 11, a: "end" })));
+    (o.ust || []).forEach((t, i) => s.add(H(f, 334, 124 + 17 * i, t, { size: 11, a: "end" })));
     if (o.alt) s.add(H(f, 8, 212, o.alt, { a: "start", size: 11, cls: "mut" }));
     return s;
   };
