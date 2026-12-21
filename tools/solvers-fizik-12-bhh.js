@@ -698,4 +698,55 @@ S["fiz12-bhh-gergin-tel-acik"] = { parts: {
   2: (s) => gtR(s.A / 100 * 2 * Math.PI / gtPer(s.m / 1000, gtK(s.T, s.L / 2, s.L / 2)), 2),
 } };
 
+// b12-trambolin: kişi yüzeyin h üstünden durgun bırakılır; yüzey (x > 0, aşağı yönlü) F = −kx kuvveti uygular, g = 10.
+// Hareket RK4 ile adım adım çözülür: değme anı, en derin nokta (v = 0) ve yeniden ayrılma (x = 0) olay olarak doğrusal
+// ara değerle bulunur. Denge, periyot ve ters sorular (k, h) benzetim + ikiye bölme ile hesaplanır.
+const tbR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const tbAcc = (m, k, x) => 10 - (x > 0 ? k * x / m : 0);
+const tbSim = (m, k, h) => {
+  const tf = Math.sqrt(2 * h / 10), dt = 2 * Math.PI * Math.sqrt(m / k) / 60000;
+  let x = 0, v = 10 * tf, t = 0, tx = null, xm = 0, tc = null;
+  for (let i = 0; i < 400000; i++) {
+    const a1 = tbAcc(m, k, x), x2 = x + dt / 2 * v, v2 = v + dt / 2 * a1, a2 = tbAcc(m, k, x2), x3 = x + dt / 2 * v2, v3 = v + dt / 2 * a2, a3 = tbAcc(m, k, x3), x4 = x + dt * v3, v4 = v + dt * a3, a4 = tbAcc(m, k, x4);
+    const nx = x + dt / 6 * (v + 2 * v2 + 2 * v3 + v4), nv = v + dt / 6 * (a1 + 2 * a2 + 2 * a3 + a4);
+    if (tx === null && v > 0 && nv <= 0) { tx = t + dt * v / (v - nv); xm = x + (nx - x) * v / (v - nv); }
+    if (tx !== null && x > 0 && nx <= 0) { tc = t + dt * x / (x - nx); break; }
+    x = nx; v = nv; t += dt;
+  }
+  return { tf, tx, tc, xm };
+};
+const tbBol = (fn, lo, hi) => { for (let i = 0; i < 100; i++) { const md = (lo + hi) / 2; if (fn(lo) * fn(md) <= 0) hi = md; else lo = md; } return (lo + hi) / 2; };
+const tbX0 = (m, k) => tbBol((x) => tbAcc(m, k, x), 0, 10);
+const tbXm = (m, k, h) => tbBol((x) => 0.5 * k * x * x - m * 10 * (h + x), tbX0(m, k), 50);
+const tbPer = (m, k) => 2 * tbSim(m, k, 0).tx; // h = 0: x = 0'dan durgun başlar, en derine yarım periyotta varır
+S["fiz12-bhh-trambolin-kolay"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) return tbR(tbPer(s.m, s.k), 2);
+  if (q === 2) return tbR(tbX0(s.m, s.k) * 100, 1);
+  if (q === 3) return tbR(1 / tbPer(s.m, s.k), 2);
+  if (q === 4) { const x0 = tbX0(s.m, s.k); return tbR(Math.abs(tbAcc(s.m, s.k, x0 + s.A / 100)), 1); }
+  return Math.round(tbBol((k) => tbX0(s.m, k) - s.x0 / 100, 1, 1e6));
+};
+S["fiz12-bhh-trambolin-orta"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) return tbR((tbSim(s.m, s.k, s.h).xm - tbX0(s.m, s.k)) * 100, 1);
+  if (q === 2) return tbR(tbSim(s.m, s.k, s.h).xm * 100, 1);
+  if (q === 3) return tbR(tbSim(s.m, s.k, s.h).tc, 2);
+  if (q === 4) return tbR(s.k * tbSim(s.m, s.k, s.h).xm / 1000, 2);
+  return tbR(tbPer(s.m2, 8000) / tbPer(s.m1, 8000), 2);
+};
+S["fiz12-bhh-trambolin-zor"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) return tbR(-tbAcc(s.m, s.k, tbSim(s.m, s.k, s.h).xm) / 10, 1);
+  if (q === 2) return Math.round(tbBol((k) => tbXm(s.m, k, s.h) - s.L / 100, 10, 1e6));
+  if (q === 3) { const r = tbSim(s.m, s.k, s.h); return tbR(2 * r.tf + r.tc, 2); }
+  if (q === 4) return tbR(tbSim(s.m, s.k, s.h).tx, 3);
+  return tbR(tbBol((h) => tbXm(s.m, s.k, h) - s.xm / 100, 0, 20), 2);
+};
+S["fiz12-bhh-trambolin-acik"] = { parts: {
+  0: (s) => tbR(tbX0(s.m, s.k) * 100, 1),
+  1: (s) => tbR(tbPer(s.m, s.k), 3),
+  2: (s) => tbR(tbSim(s.m, s.k, s.h).xm * 100, 1),
+} };
+
 module.exports = S;
