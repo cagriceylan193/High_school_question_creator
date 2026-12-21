@@ -632,4 +632,41 @@ S["fiz12-kutlecekim-uzaktan-dusme-acik"] = { parts: {
   2: (s) => { const [Rk, g0] = dsGeo(s), R = Rk * 1000; return r(dsHiz(g0, R, 1e6 * R, 0, R) / 1000, 2); },
 } };
 
+// k12-galaksi-donme: SI birimleriyle. İç kütle, dolanma süresinden Kepler'in 3. yasasıyla (M = 4π²r³/(GT²), T = 2πr/v) bulunur;
+// yoğunluk M(r)'nin sayısal türevinden, çekirdek periyodu düzgün kürenin içindeki ivmeden (a = GM_R·r/R³), tur bindirme açıların
+// zamanla ilerletilmesi ve ikiye bölmeyle bulunur.
+const gxG = 6.67e-11, gxMyr = 3.15e13;
+const gxMic = (vk, r20) => { const v = vk * 1000, r = r20 * 1e20, T = 2 * Math.PI * r / v; return 4 * Math.PI * Math.PI * r * r * r / (gxG * T * T); }; // kg
+const gxHiz = (M, r) => Math.sqrt(gxG * M / r); // m/s
+const gxBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+S["fiz12-kutlecekim-galaksi-donme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(gxMic(s.v, s.r) / 1e41, 2);
+  if (k === 2) return Math.round(2 * Math.PI * s.r * 1e20 / (s.v * 1000) / gxMyr);
+  if (k === 3) { const M = gxMic(s.v, 1); return Math.round(gxHiz(M, s.k * 1e20) / 1000); }
+  if (k === 4) return r(gxMic(200, s.r2) / gxMic(200, s.r1), 2);
+  return Math.round(gxBol((v) => gxMic(v, s.r) / 1e41 - s.M, 1, 1e5));
+};
+S["fiz12-kutlecekim-galaksi-donme-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(gxBol((rr) => gxMic(s.v, rr) / 1e41 - s.M, 1e-4, 1e4), 2);
+  if (k === 2) return Math.round(100 * (gxMic(s.v, s.r) - s.Mv * 1e41) / gxMic(s.v, s.r));
+  if (k === 3) { const rr = s.r * 1e20, T = s.T * gxMyr; return r(4 * Math.PI * Math.PI * rr * rr * rr / (gxG * T * T) / 1e41, 2); }
+  if (k === 4) return r((gxMic(s.v, s.r2) - gxMic(s.v, s.r1)) / 1e41, 2);
+  return r(s.v * 1000 / gxHiz(s.Mv * 1e41, s.r * 1e20), 2);
+};
+S["fiz12-kutlecekim-galaksi-donme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const h = 1e-4, M = (x) => gxMic(s.v, x), dM = (M(s.r + h) - M(s.r - h)) / (2 * h * 1e20), rr = s.r * 1e20; return r(dM / (4 * Math.PI * rr * rr) / 1e-21, 2); }
+  if (k === 2) { const R = s.Rc * 1e20, MR = gxMic(s.vc, s.Rc), rin = s.q * R, a = gxG * MR * rin / (R * R * R), w = Math.sqrt(a / rin); return Math.round(2 * Math.PI / w / gxMyr); }
+  if (k === 3) { const w1 = s.v * 1000 / (s.r1 * 1e20), w2 = s.v * 1000 / (s.r2 * 1e20); return Math.round(gxBol((t) => (w1 - w2) * t - 2 * Math.PI, 0, 1e20) / gxMyr); }
+  if (k === 4) { const a = s.a * 1.5e11, T = s.T * 3.15e7; return r(4 * Math.PI * Math.PI * a * a * a / (gxG * T * T) / 2e30 / 1e6, 2); }
+  return r((gxMic(s.v2, s.r2) - gxMic(s.v1, s.r1)) / 1e41, 2);
+};
+S["fiz12-kutlecekim-galaksi-donme-acik"] = { parts: {
+  0: (s) => r(gxMic(s.v, s.r) / 1e41, 2),
+  1: (s) => Math.round(2 * Math.PI * s.r * 1e20 / (s.v * 1000) / gxMyr),
+  2: (s) => Math.round(gxHiz(gxMic(s.v, s.r), 2 * s.r * 1e20) / 1000),
+} };
+
 module.exports = S;
