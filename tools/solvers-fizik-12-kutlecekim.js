@@ -536,4 +536,56 @@ S["fiz12-kutlecekim-derinlik-g-acik"] = { parts: {
   2: (s) => { const q = dgIc(6400 - s.d, 6400); return dgR((100 * q.M) / q.Mt, 1); },
 } };
 
+// k12-sistem-enerjisi: ayırma işleri, kütleyi sonsuza götüren yol boyunca çekim kuvvetinin sayısal integraliyle (Simpson,
+// s = t/(1 − t) dönüşümü) bulunur; serbest bırakılan kütlelerin hızları hareket denklemi adım adım çözülerek bulunur.
+const seR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const seGk = 6.67e-11;
+const seIs = (p, m, digerler) => { // p: [x, y]; digerler: [[x, y, M], ...] → m'yi sonsuza götürme işi (J)
+  let cx = 0, cy = 0; digerler.forEach((q) => { cx += q[0]; cy += q[1]; }); cx /= digerler.length; cy /= digerler.length;
+  let ux = p[0] - cx, uy = p[1] - cy, l = Math.hypot(ux, uy); if (l < 1e-12) { ux = 0; uy = -1; l = 1; } ux /= l; uy /= l;
+  const g = (t) => { if (t >= 1) return 0; const s = t / (1 - t), x = p[0] + s * ux, y = p[1] + s * uy; let F = 0; digerler.forEach(([qx, qy, M]) => { const dx = qx - x, dy = qy - y, r = Math.hypot(dx, dy); F -= (seGk * M * m * (dx * ux + dy * uy)) / (r * r * r); }); return F / ((1 - t) * (1 - t)); };
+  const N = 20000, h = 1 / N; let S2 = g(0) + g(1 - 1e-12); for (let i = 1; i < N; i++) S2 += (i % 2 ? 4 : 2) * g(i * h); return (S2 * h) / 3;
+};
+const seBag = (K) => { let W = 0; const L = K.slice(); while (L.length > 1) { const [x, y, m] = L.pop(); W += seIs([x, y], m, L); } return W; }; // [[x, y, m]] → |U|
+const seIkiCisim = (m1, m2, r1, r2) => { // durgun bırakılır; uzaklık r2 olunca m1'in hızı
+  let x1 = 0, x2 = r1, v1 = 0, v2 = 0; const T = Math.sqrt((r1 * r1 * r1) / (seGk * (m1 + m2))), dt = T / 4e5;
+  for (let i = 0; i < 4e7; i++) { const d = x2 - x1, F = (seGk * m1 * m2) / (d * d); v1 += (F / m1) * dt; v2 -= (F / m2) * dt; const n1 = x1 + v1 * dt, n2 = x2 + v2 * dt; if (n2 - n1 <= r2) { const fr = (d - r2) / (d - (n2 - n1)); return Math.abs(v1) * 1 + 0 * fr; } x1 = n1; x2 = n2; }
+  return NaN;
+};
+S["fiz12-kutlecekim-sistem-enerjisi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return seR(seBag([[0, 0, s.m1], [s.r, 0, s.m2]]) * 1e9, 1);
+  if (k === 2) return seR(((seGk * s.m1 * s.m2) / (s.r * s.r)) * 1e9, 1);
+  if (k === 3) return seR((seBag([[0, 0, s.m1], [s.r, 0, s.m2]]) - seBag([[0, 0, s.m1], [s.n * s.r, 0, s.m2]])) * 1e9, 1);
+  if (k === 4) return seR(seBag([[0, 0, s.m], [s.a, 0, s.m], [s.a / 2, (s.a * Math.sqrt(3)) / 2, s.m]]) * 1e9, 1);
+  return seR(seBag([[0, 0, s.m], [s.r, 0, s.m], [2 * s.r, 0, s.m]]) * 1e9, 1);
+};
+const seKare = (m, a) => [[0, 0, m], [a, 0, m], [a, a, m], [0, a, m]];
+const seUcgen = (m, a) => [[0, 0, m], [a, 0, m], [a / 2, (a * Math.sqrt(3)) / 2, m]];
+S["fiz12-kutlecekim-sistem-enerjisi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return seR(seBag(seKare(s.m, s.a)) * 1e9, 1);
+  if (k === 2) return seR(seIs([s.a / 2, (s.a * Math.sqrt(3)) / 2], s.m, [[0, 0, s.m], [s.a, 0, s.m]]) * 1e9, 1);
+  if (k === 3) return seR(seIs([s.d, 0], s.m, [[0, 0, s.M], [2 * s.d, 0, s.M]]) * 1e9, 1);
+  if (k === 4) { let lo = 0.01, hi = 100; for (let i = 0; i < 50; i++) { const md = (lo + hi) / 2; if (seBag(seUcgen(s.m, md)) * 1e9 > s.E) lo = md; else hi = md; } return seR((lo + hi) / 2, 2); }
+  return seR((seBag(seUcgen(s.m, s.a)) - seBag(seUcgen(s.m, s.n * s.a))) * 1e9, 1);
+};
+S["fiz12-kutlecekim-sistem-enerjisi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return seR(seIkiCisim(s.m, s.m, s.r1, s.r2) * 1e6, 1);
+  if (k === 2) return seR(seIkiCisim(s.m1, s.m2, s.r1, s.r2) * 1e6, 1);
+  if (k === 3) { const c = [s.a / 2, s.a / (2 * Math.sqrt(3))]; const W = seIs(c, 1, seUcgen(s.M, s.a)); return seR(Math.sqrt(2 * W) * 1e6, 1); }
+  if (k === 4) return seR(seIs([0, s.a], s.m, seKare(s.m, s.a).slice(0, 3)) * 1e9, 1);
+  { // orta dikme boyunca hareket denklemi
+    let y = s.y, v = 0; const T = Math.sqrt(Math.pow(s.d * s.d + s.y * s.y, 1.5) / (seGk * s.M)), dt = T / 2e5;
+    for (let i = 0; i < 4e7; i++) { const a = (-2 * seGk * s.M * y) / Math.pow(s.d * s.d + y * y, 1.5); v += a * dt; const ny = y + v * dt; if (ny <= 0) return seR(Math.abs(v) * 1e6, 1); y = ny; }
+    return NaN;
+  }
+};
+S["fiz12-kutlecekim-sistem-enerjisi-acik"] = { parts: {
+  0: (s) => { const K = seUcgen(s.m, s.a), [x, y] = K[2]; let Fx = 0, Fy = 0; K.slice(0, 2).forEach(([qx, qy, M]) => { const dx = qx - x, dy = qy - y, r = Math.hypot(dx, dy); Fx += (seGk * M * s.m * dx) / (r * r * r); Fy += (seGk * M * s.m * dy) / (r * r * r); }); return seR(Math.hypot(Fx, Fy) * 1e9, 1); },
+  1: (s) => seR(seBag(seUcgen(s.m, s.a)) * 1e9, 1),
+  2: (s) => seR((seBag(seUcgen(s.m, s.a)) - seBag(seUcgen(s.m, 2 * s.a))) * 1e9, 1),
+} };
+
 module.exports = S;

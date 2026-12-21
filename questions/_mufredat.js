@@ -1991,6 +1991,10 @@ QB.curriculum({
   "fiz12-kutlecekim-derinlik-g-orta": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-kutlecekim-derinlik-g-zor": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-kutlecekim-derinlik-g-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-sistem-enerjisi-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-sistem-enerjisi-orta": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-sistem-enerjisi-zor": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-sistem-enerjisi-acik": 0,  // kütle çekim Maarif programında yok (AYT)
   // --- questions/fizik-12-atom.js, ek aile (#222) ---
   "fiz12-atom-tarihleme-kolay": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür)
   "fiz12-atom-tarihleme-orta": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür)
