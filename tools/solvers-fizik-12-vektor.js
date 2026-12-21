@@ -302,4 +302,46 @@ S["fiz12-vektor-yuklu-sarkac-acik"] = { parts: {
   2: (s) => { const F = r(ysDenge(s.m / 100, 0.6, 0.8).F, 2), d = r(2 * s.L * 0.6, 0) / 100; return r(d * Math.sqrt(F / ysK) * 1e6, 2); },
 } };
 
+// v12-asimetrik-ip: düğümün konumu iki çemberin kesişimi olarak koordinatla bulunur (A orijinde, B (d, e)'de);
+// ip birim vektörleri düğümden askılara yönelir ve 2×2 sistem (coz) çözülür. Kosinüs teoremi kullanılmaz.
+const asKnot = (a, b, d, e = 0) => { // A(0,0) merkezli a, B(d,e) merkezli b çemberlerinin alttaki kesişimi
+  const D = Math.hypot(d, e), x = (a * a - b * b + D * D) / (2 * D), y = Math.sqrt(a * a - x * x), ux = d / D, uy = e / D;
+  const p = [x * ux, x * uy], c1 = [p[0] + y * uy, p[1] - y * ux], c2 = [p[0] - y * uy, p[1] + y * ux];
+  return c1[1] < c2[1] ? c1 : c2;
+};
+const asCoz = (a, b, d, e, W, F = 0) => { // F: b ipine doğru (+x) yatay kuvvet
+  const K = asKnot(a, b, d, e), uA = [(0 - K[0]) / a, (0 - K[1]) / a], uB = [(d - K[0]) / b, (e - K[1]) / b];
+  const [T1, T2] = coz(uA, uB, F, -W); return { T1, T2, K, uA, uB };
+};
+const asD = (v) => (v * 180) / Math.PI;
+S["fiz12-vektor-asimetrik-ip-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(asCoz(s.a, s.b, s.d, 0, s.W).T1, 0);
+  if (k === 2) return r(asCoz(s.a, s.b, s.d, 0, s.W).T2, 0);
+  if (k === 3) return r(-asKnot(s.a, s.b, s.d)[1], 2);
+  if (k === 4) return r(asCoz(s.a, s.a, s.d, 0, s.W).T1, 1);
+  { const q = asCoz(s.a, s.b, s.d, 0, s.W); return r(Math.abs(q.T1 * q.uA[0]), 1); }
+};
+S["fiz12-vektor-asimetrik-ip-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(asCoz(s.a, s.b, s.d, 0, s.W).T1, 1);
+  if (k === 2) { const q = asCoz(s.a, s.b, s.d, 0, 1); return r(s.Tm / Math.max(q.T1, q.T2), 1); }
+  if (k === 3) { const q = asCoz(s.a, s.b, s.d, 0, 1); return r(asD(Math.acos(q.uA[0] * q.uB[0] + q.uA[1] * q.uB[1])), 1); }
+  if (k === 4) { const q = asCoz(s.a, s.b, s.d, 0, 1); return r(q.T1 / q.T2, 2); }
+  { const q = asCoz(s.a, s.b, s.d, 0, 1); return r(s.T1 / q.T1, 1); }
+};
+S["fiz12-vektor-asimetrik-ip-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(asCoz(s.a, s.b, s.d, s.e, s.W).T1, 1);
+  if (k === 2) { const q = asCoz(s.a, s.b, s.d, 0, 1); return r(s.Tm / Math.max(q.T1, q.T2), 1); }
+  if (k === 3) return r(asCoz(s.a, s.b, s.d, 0, s.W, s.F).T1, 1);
+  if (k === 4) return r(-asKnot(s.a, s.b, s.d)[1], 2);
+  { let lo = 0, hi = 10 * s.W; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (asCoz(s.a, s.b, s.d, 0, s.W, m).T2 > 0) lo = m; else hi = m; } return r(lo, 1); }
+};
+S["fiz12-vektor-asimetrik-ip-acik"] = { parts: {
+  0: (s) => r(asCoz(s.a, s.b, s.d, 0, 10 * s.m).T1, 1),
+  1: (s) => r(asCoz(s.a, s.b, s.d, 0, 10 * s.m).T2, 1),
+  2: (s) => r(-asKnot(s.a, s.b, s.d)[1], 2),
+} };
+
 module.exports = S;

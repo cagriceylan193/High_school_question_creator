@@ -1918,6 +1918,10 @@ QB.curriculum({
   "fiz12-vektor-yuklu-sarkac-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (yüklü sarkaçlar)
   "fiz12-vektor-yuklu-sarkac-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (yüklü sarkaçlar)
   "fiz12-vektor-yuklu-sarkac-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (yüklü sarkaçlar)
+  "fiz12-vektor-asimetrik-ip-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (farklı boylu iki ip)
+  "fiz12-vektor-asimetrik-ip-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (farklı boylu iki ip)
+  "fiz12-vektor-asimetrik-ip-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (farklı boylu iki ip)
+  "fiz12-vektor-asimetrik-ip-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (farklı boylu iki ip)
   // --- questions/fizik-12-kutlecekim.js (#222) ---
   "fiz12-kutlecekim-yukseklik-g-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-kutlecekim-yukseklik-g-ters-orta": 0,  // kütle çekim Maarif programında yok (AYT)
