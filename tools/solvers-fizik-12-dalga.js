@@ -528,4 +528,44 @@ S["fiz12-dalga-biprizma-acik"] = { parts: {
   2: (s) => bpR(2 * (s.b / 100) * Math.tan(bpDel(s.n, s.al)) * 1000, 1),
 } };
 
+// d12-radyo-interferometre: antenler (0, 0) ve (B, 0) noktalarında; kaynak yönü başucundan θ açısında birim vektör
+// u = (sin θ, cos θ). Yol farkı, iki antenin u üzerindeki izdüşümleri farkıdır (iç çarpım). Açılar ikiye bölmeyle,
+// saçak hızı θ(t) = θ₀ + ωt için Δ(t)'nin sayısal türeviyle bulunur.
+const riR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const riSin = { 1: 0.5, 2: 0.6, 3: 0.8 };
+const riD = (B, th) => { const u = [Math.sin(th), Math.cos(th)]; return Math.abs((B * u[0] + 0 * u[1]) - (0 * u[0] + 0 * u[1])); }; // th radyan
+const riTh = (sn) => Math.asin(sn);
+const riBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+const riSn = 206265, riCc = 3e8;
+const riRes = (lam, B) => lam / B; // rad
+S["fiz12-dalga-radyo-interferometre-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return riR(riRes(s.lam / 100, s.B * 1000) * riSn, 1);
+  if (k === 2) return Math.round(riD(s.B, riTh(riSin[s.i])));
+  if (k === 3) return riR(riD(s.B, riTh(riSin[s.i])) / riCc * 1e9, 1);
+  if (k === 4) return riR(riD(s.B, riTh(riSin[s.i])) / s.lam, 1);
+  return riR(riRes(riCc / (s.fg * 1e9), s.B * 1000) * riSn, 1);
+};
+S["fiz12-dalga-radyo-interferometre-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return riR(riBol((B) => riRes(s.lam / 100, B * 1000) * riSn - s.a, 1e-6, 1e9), 1);
+  if (k === 2) return riR(riBol((t) => riD(s.B, t) - s.lam, 0, Math.PI / 2) * 180 / Math.PI, 2);
+  if (k === 3) return riR(riBol((t) => riD(s.B, t) / riCc - s.tau * 1e-9, 0, Math.PI / 2) * 180 / Math.PI, 1);
+  if (k === 4) return riR(riBol((l) => riRes(l, s.B * 1000) * riSn - s.a, 1e-9, 10) * 100, 2);
+  return riR((1.22 * 1 / s.D) / riRes(1, s.B * 1000), 1);
+};
+S["fiz12-dalga-radyo-interferometre-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const th0 = [0, Math.asin(0.6), Math.asin(0.8)][s.j - 1], w = 7.3e-5, B = s.B * 1000, h = 1e-3; const D = (t) => B * Math.sin(th0 + w * t); return riR((D(h) - D(-h)) / (2 * h) / (s.lam / 100) * 60, 1); }
+  if (k === 2) { const lam = riBol((l) => riRes(l, s.B * 1000) * riSn - s.a, 1e-9, 100); return riR(riCc / lam / 1e9, 2); }
+  if (k === 3) return riR(riRes(s.lmm / 1000, 2 * 6.4e6) * riSn * 1e6, 1);
+  if (k === 4) return Math.round(s.d * 1e23 * riRes(s.lmm / 1000, 2 * 6.4e6) / 1.5e11);
+  { const t1 = riTh(s.a1 === 1 ? 0.5 : 0.6), t2 = riTh(0.8); return riR((riD(s.B, t2) - riD(s.B, t1)) / s.lam, 1); }
+};
+S["fiz12-dalga-radyo-interferometre-acik"] = { parts: {
+  0: (s) => riR(riRes(s.lam / 100, s.B * 1000) * riSn, 1),
+  1: (s) => Math.round(riD(s.B * 1000, riTh(riSin[s.i]))),
+  2: (s) => riR(riD(s.B * 1000, riTh(riSin[s.i])) / riCc * 1e6, 2),
+} };
+
 module.exports = S;
