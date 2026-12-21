@@ -216,4 +216,36 @@ S["fiz12-atom-elektron-dalgasi-zor"] = (s) => {
 };
 S["fiz12-atom-elektron-dalgasi-acik"] = { parts: { 0: (s) => y1(lamV(s.V) * 1000), 1: (s) => y2(hP / (lamV(s.V) * 1e-9) / 1e-24) } };
 
+// a12-yari-kalinlik: üstel soğurma I = I₀·e^(−μx), μ = ln2/x½ tanımından; ters sorular ikiye bölmeyle (μ ya da x aranır).
+const gecen = (x, xh) => Math.exp(-Math.LN2 / xh * x);
+const ykBol = (g, lo, hi) => { const a = g(lo) > 0; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((g(m) > 0) === a) lo = m; else hi = m; } return (lo + hi) / 2; };
+const xhBul = (x, oran) => ykBol((xh) => gecen(x, xh) - oran, 1e-4, 1e4);
+const kal = (oran, xh) => ykBol((x) => gecen(x, xh) - oran, 0, 1e4);
+const yr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-atom-yari-kalinlik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(s.I0 * gecen(s.x, s.xh));
+  if (k === 2) return yr(100 * gecen(s.x, s.xh), 1);
+  if (k === 3) return yr(kal(Math.pow(2, -s.n), s.xh), 1);
+  if (k === 4) return yr(kal(0.1, s.xh), 2);
+  return yr(Math.LN2 / s.xh, 3);
+};
+S["fiz12-atom-yari-kalinlik-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yr(xhBul(s.x, s.I / s.I0), 2);
+  if (k === 2) return Math.round(s.I / gecen(s.x, s.xh));
+  if (k === 3) return yr(kal(gecen(s.x1, s.h1), s.h2), 1);
+  if (k === 4) return yr(ykBol((mu) => Math.exp(-mu * s.x) - 1 / s.r, 1e-6, 100), 3);
+  return yr(xhBul(s.x10, 0.1), 2);
+};
+S["fiz12-atom-yari-kalinlik-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yr(100 * gecen(s.x1, s.h1) * gecen(s.x2, s.h2), 2);
+  if (k === 2) return Math.round(s.I1 * Math.pow(s.d1 / s.d2, 2) * gecen(s.x, s.xh));
+  if (k === 3) return yr(kal(s.Dl / s.D0, s.xh), 2);
+  if (k === 4) { const a = Math.pow(0.5, s.t / s.T); return yr(kal(a, s.xh), 1); } // etkinlik a katına iner; aynı şiddet için zırhın geçirgenliği 1/a kat artabilir
+  return yr(xhBul(s.x, (s.N1 - s.B) / (s.N0 - s.B)), 2);
+};
+S["fiz12-atom-yari-kalinlik-acik"] = { parts: { 0: (s) => Math.round(s.I0 * gecen(s.x, s.xh)), 1: (s) => yr(kal(1 / 16, s.xh), 1) } };
+
 module.exports = S;
