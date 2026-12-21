@@ -336,4 +336,41 @@ S["fiz12-bhh-iki-parcali-acik"] = { parts: {
   2: (s) => ipr(s.t1 * Math.sqrt(s.L / s.Ls), 1),
 } };
 
+// --- b12-iki-kutle-yay: ω² = k·(1/m₁ + 1/m₂) (iki hareket denkleminin farkından); genlik paylaşımı kütle merkezi
+//     koşulundan, hızlar momentum + enerjiden; ters sorular ikiye bölmeyle (π = 3,14 metindeki gibi). ---
+const ikPi = 3.14, ikU = 1.66e-27;
+const ikW = (m1, m2, k) => Math.sqrt(k * (1 / m1 + 1 / m2));
+const ikBis = (fn, hedef, a, b) => { let fa = fn(a) - hedef; for (let i = 0; i < 300; i++) { const m = (a + b) / 2, fm = fn(m) - hedef; if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+const ikr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-bhh-iki-kutle-yay-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ikr(2 * ikPi / ikW(s.m1, s.m2, s.k), 2);
+  if (k === 2) return ikr(1 / (1 / s.m1 + 1 / s.m2), 2);
+  if (k === 3) { const A1 = ikBis((a) => s.m1 * a - s.m2 * (s.x0 - a), 0, 0, s.x0); return ikr(A1, 1); }
+  if (k === 4) return ikr(2 * ikPi / ikW(s.m, s.m, s.k), 2);
+  return ikr(ikW(ikU, s.A2 * ikU, s.k) / (2 * ikPi) / 1e13, 2);
+};
+S["fiz12-bhh-iki-kutle-yay-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ikr(ikBis((kk) => 2 * ikPi / ikW(s.m1, s.m2, kk), s.T, 1e5, 1e-3), 0);
+  if (k === 2) { const E = 0.5 * s.k * Math.pow(s.x0 / 100, 2), v1 = Math.sqrt(2 * E / (s.m1 * (1 + s.m1 / s.m2))); return ikr(v1, 2); }
+  if (k === 3) { const v1 = 1, v2 = s.m1 / s.m2, E1 = 0.5 * s.m1 * v1 * v1, E2 = 0.5 * s.m2 * v2 * v2; return ikr(E1 / (E1 + E2), 2); }
+  if (k === 4) return ikr(Math.sqrt(s.k0 || 1) * (ikW(s.m1, 1e12, 1) / ikW(s.m1, s.m2, 1)), 3);
+  return ikr(ikW(s.c, s.d, 1) / ikW(s.a, s.b, 1), 3);
+};
+S["fiz12-bhh-iki-kutle-yay-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const vcm = s.m1 * s.v0 / (s.m1 + s.m2), Ek = 0.5 * s.m1 * s.v0 * s.v0 - 0.5 * (s.m1 + s.m2) * vcm * vcm; return ikr(100 * Math.sqrt(2 * Ek / s.k), 1); }
+  if (k === 2) { // esnek çarpışma ile aynı son durum: yay doğal boyuna döndüğünde
+    const v2 = 2 * s.m1 * s.v0 / (s.m1 + s.m2); return ikr(v2, 2); }
+  if (k === 3) return ikr(ikPi / 2 / ikW(s.m1, s.m2, s.k), 3);
+  if (k === 4) return ikr(ikBis((m2) => 2 * ikPi / ikW(s.m1, m2, s.k), s.T, 1e-4, 1e4), 2);
+  { const w = 2 * ikPi * 3e8 / (s.l * 1e-6); return ikr(ikBis((kk) => ikW(s.a * ikU, s.b * ikU, kk), w, 0, 1e5), 0); }
+};
+S["fiz12-bhh-iki-kutle-yay-acik"] = { parts: {
+  0: (s) => ikr(2 * ikPi / ikW(s.m1, s.m2, s.k), 2),
+  1: (s) => ikr(s.x0 / (1 + s.m1 / s.m2), 1),
+  2: (s) => { const E = 0.5 * s.k * Math.pow(s.x0 / 100, 2); return ikr(Math.sqrt(2 * E / (s.m1 * (1 + s.m1 / s.m2))), 2); },
+} };
+
 module.exports = S;
