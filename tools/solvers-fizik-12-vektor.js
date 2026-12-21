@@ -65,4 +65,51 @@ S["fiz12-vektor-romorkor-zor"] = (s) => {
   return r((s.F - s.T0) / (2 * bilesen(1, s.th)[0]), 1);
 };
 S["fiz12-vektor-romorkor-acik"] = { parts: { 0: (s) => r(2 * bilesen(s.T, s.th)[0], 1), 1: (s) => r(bilesen(s.T, s.th)[1], 1) } };
+// --- v12-halka-ip: halkanın yeri, |PA| + |PB| = L elipsi üzerinde potansiyel enerji (W ve yatay F için) en küçük
+//     olacak biçimde taranarak bulunur; gerilme, halkadaki kuvvet dengesinden (T·(u_A + u_B) + kuvvetler = 0) çıkar. ---
+const hiR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+// A (0,0), B (d, −D); W aşağı, F +x yönünde. Döndürür: { P, T, uA, uB }
+const hiCoz = (d, L, D, W, F) => {
+  const U = (x, y) => W * y - F * x; // potansiyel (y yukarı)
+  const a = L / 2, c = Math.hypot(d, D) / 2, b = Math.sqrt(a * a - c * c), mx = d / 2, my = -D / 2, ang = Math.atan2(-D, d);
+  const nok = (t) => { const ex = a * Math.cos(t), ey = b * Math.sin(t); return [mx + ex * Math.cos(ang) - ey * Math.sin(ang), my + ex * Math.sin(ang) + ey * Math.cos(ang)]; };
+  let bt = 0, bu = Infinity; for (let i = 0; i < 2000; i++) { const t = i / 2000 * 2 * Math.PI, [x, y] = nok(t), u = U(x, y); if (u < bu) { bu = u; bt = t; } }
+  let lo = bt - 4e-3, hi = bt + 4e-3; for (let i = 0; i < 70; i++) { const m1 = lo + (hi - lo) * 0.382, m2 = lo + (hi - lo) * 0.618; if (U(...nok(m1)) < U(...nok(m2))) hi = m2; else lo = m1; }
+  const P = nok((lo + hi) / 2), la = Math.hypot(P[0], P[1]), lb = Math.hypot(d - P[0], -D - P[1]);
+  const uA = [-P[0] / la, -P[1] / la], uB = [(d - P[0]) / lb, (-D - P[1]) / lb];
+  const T = Math.hypot(F, W) / Math.hypot(uA[0] + uB[0], uA[1] + uB[1]);
+  return { P, T, uA };
+};
+const hiAci = (u) => Math.atan2(Math.abs(u[0]), u[1]) * 180 / Math.PI;
+S["fiz12-vektor-halka-ip-kolay"] = (s) => {
+  const k = s.kurgu, d = s.d, L = s.L;
+  if (k === 1) return hiR(hiCoz(d, L, 0, s.W, 0).T, 1);
+  if (k === 2) return hiR(hiAci(hiCoz(d, L, s.k === 2 ? 1 : 0, 1, 0).uA), 0);
+  if (k === 3) return hiR(-hiCoz(d, L, 0, 1, 0).P[1], 2);
+  if (k === 4) return hiR(s.Tm / hiCoz(d, L, 0, 1, 0).T, 1);
+  { const L2 = 2 * Math.hypot(s.h, d / 2); return hiR(hiCoz(d, L2, 0, s.W, 0).T, 1); }
+};
+S["fiz12-vektor-halka-ip-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let lo = 0.01 * s.L, hi = 0.999 * s.L; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (hiCoz(m, s.L, 0, s.W, 0).T < s.T) lo = m; else hi = m; } return hiR((lo + hi) / 2, 2); }
+  if (k === 2) return hiR(hiCoz(s.d, s.L, s.D, 1, 0).P[0], 2);
+  if (k === 3) { let lo = s.d * 1.0001, hi = s.d * 50; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (hiCoz(s.d, m, 0, s.W, 0).T > s.Tm) lo = m; else hi = m; } return hiR(hi, 2); }
+  if (k === 4) { const d = 6, s1 = Math.sqrt(1 - s.c1 * s.c1), s2 = Math.sqrt(1 - s.c2 * s.c2); return hiR(hiCoz(d, d / s1, 0, 1, 0).T / hiCoz(d, d / s2, 0, 1, 0).T, 2); }
+  return hiR(hiCoz(s.d, s.d / s.sn, 0, s.W, 0).T, 1);
+};
+S["fiz12-vektor-halka-ip-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return hiR(-hiCoz(s.d, s.L, s.D, 1, 0).P[1], 2);
+  if (k === 2) return hiR(hiCoz(s.d, s.L, 0, s.W, s.F).T, 1);
+  if (k === 3) { let lo = 0, hi = 5 * s.W; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (hiCoz(s.d, s.L, 0, s.W, m).T < s.T) lo = m; else hi = m; } return hiR((lo + hi) / 2, 1); }
+  if (k === 4) { // gerilme Q: halka dengesi 2Q cos θ = W ⇒ θ; ip boyu bu açıyı verecek biçimde aranır
+    let lo = s.d * 1.0001, hi = s.d * 50; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (hiCoz(s.d, m, 0, s.W, 0).T > s.Q) lo = m; else hi = m; } return hiR(-hiCoz(s.d, (lo + hi) / 2, 0, 1, 0).P[1], 2); }
+  { const L2 = 2 * Math.hypot(s.h, s.d / 2); return hiR(s.T / hiCoz(s.d, L2, 0, 1, 0).T, 1); }
+};
+S["fiz12-vektor-halka-ip-acik"] = { parts: {
+  0: (s) => hiR(hiAci(hiCoz(s.d, s.L, 0, 1, 0).uA), 0),
+  1: (s) => hiR(hiCoz(s.d, s.L, 0, s.W, 0).T, 1),
+  2: (s) => hiR(-hiCoz(s.d, s.L, 0, 1, 0).P[1], 2),
+} };
+
 module.exports = S;
