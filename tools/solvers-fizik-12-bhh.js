@@ -559,4 +559,54 @@ S["fiz12-bhh-etkin-g-acik"] = { parts: {
   2: (s) => etR(etSivi(s.L, s.rb, s.rl), 2),
 } };
 
+// b12-surtunmeli-salinim: m·x'' = −kx − μmg·işaret(v) hareket denklemi küçük adımlarla çözülür; v'nin işaret değiştirdiği
+// anlarda blok bir uçtadır, |kx| ≤ μmg ise durur. Yarım salınım sayısı, yol, süre ve son konum benzetimden okunur.
+const ssR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const ssSim = (m, k, mu, A0) => { // A0 (m); dönüş: {uclar: [...], yol, t, son, vmaks, vO}
+  const f = mu * m * 10, w = Math.sqrt(k / m), dt = (2 * Math.PI) / w / 40000;
+  let x = A0, v = 0, t = 0, yol = 0, uclar = [A0], vmaks = 0, vO = null, yon = -1;
+  if (Math.abs(k * x) <= f) return { uclar, yol, t, son: x, vmaks, vO };
+  for (let i = 0; i < 4e6; i++) {
+    const a = (-k * x - f * yon) / m, nv = v + a * dt, nx = x + nv * dt;
+    if (nv * yon <= 0 && Math.abs(v) > 0) { // uç
+      const p = Math.abs(v) / Math.abs(v - nv); x = x + p * dt * v; t += p * dt; yol += Math.abs(p * dt * v); uclar.push(x); v = 0;
+      if (Math.abs(k * x) <= f) return { uclar, yol, t, son: x, vmaks, vO };
+      yon = -yon; continue;
+    }
+    if (vO === null && x > 0 && nx <= 0) vO = Math.abs(nv);
+    yol += Math.abs(nx - x); x = nx; v = nv; t += dt; vmaks = Math.max(vmaks, Math.abs(v));
+  }
+  return { uclar, yol, t, son: x, vmaks, vO };
+};
+const ssB = (s) => ssSim(s.m, s.k, s.mu, s.A / 100);
+S["fiz12-bhh-surtunmeli-salinim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const r = ssB(s); return ssR(((r.uclar[0] + r.uclar[1]) / 2) * 100, 2); } // ilk yarım salınımın merkezi
+  if (k === 2) return ssR(Math.abs(ssB(s).uclar[1]) * 100, 2);
+  if (k === 3) { const r = ssSim(s.m, s.k, s.mu, s.A / 100); return ssR(r.vmaks, 2); }
+  if (k === 4) { const r = ssSim(s.m, s.k, s.mu, 0.5); return ssR(r.t / (r.uclar.length - 1), 2); }
+  { const r = ssB(s), x1 = r.uclar[1]; return ssR(0.5 * s.k * ((s.A / 100) ** 2 - x1 * x1), 2); }
+};
+S["fiz12-bhh-surtunmeli-salinim-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ssR(ssB(s).uclar.length - 1, 0);
+  if (k === 2) { let lo = 0.001, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2, r = ssSim(s.m, s.k, m, 0.5), dA = (r.uclar[0] - r.uclar[2]) * 100; if (dA < s.dA) lo = m; else hi = m; } return ssR((lo + hi) / 2, 2); }
+  if (k === 3) return ssR(ssB(s).yol * 100, 1);
+  if (k === 4) return ssR(Math.abs(ssB(s).son) * 100, 2);
+  return ssR(ssB(s).vO, 2);
+};
+S["fiz12-bhh-surtunmeli-salinim-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ssR(ssB(s).t, 2);
+  if (k === 2) { const r = ssB(s); return ssR(0.5 * s.k * ((s.A / 100) ** 2 - r.son * r.son), 3); }
+  if (k === 3) { let lo = 0.0001, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2, r = ssSim(s.m, s.k, m, s.A / 100), A4 = r.uclar[4] === undefined ? -1 : r.uclar[4] * 100; if (A4 > s.A4) lo = m; else hi = m; } return ssR((lo + hi) / 2, 2); }
+  if (k === 4) { const r = ssB(s); return ssR(0.5 * s.m * r.vmaks * r.vmaks, 3); }
+  { const r = ssB(s), w = Math.sqrt(s.k / s.m); return ssR(r.vmaks / (w * s.A / 100), 3); }
+};
+S["fiz12-bhh-surtunmeli-salinim-acik"] = { parts: {
+  0: (s) => { const r = ssB(s); return ssR(((r.uclar[0] + r.uclar[1]) / 2) * 100, 2); },
+  1: (s) => ssR(Math.abs(ssB(s).uclar[1]) * 100, 2),
+  2: (s) => ssR(ssB(s).uclar.length - 1, 0),
+} };
+
 module.exports = S;
