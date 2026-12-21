@@ -21,7 +21,7 @@
 
   // ---------- 1) Orta: ikinci türev ve büküm noktası ----------
   add({
-    id: "mat-ayt-ikinci-turev", level: 2,
+    id: "mat-ayt-ikinci-turev", level: 2, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ a: { min: 1, max: 4 }, b: { min: -6, max: 6 }, c: { min: -9, max: 9 }, k: { min: -3, max: 3 }, x: "6 * a * k + 2 * b", d1: "3 * a * k * k + 2 * b * k + c", d2: "6 * a * k", d3: "6 * a + 2 * b", d4: "3 * a * k + 2 * b" },
       ["b != 0", "c != 0", "k != 0", "k != 1"],
       T("f(x) = {poly:a,b,c,0} olduğuna göre f″({k}) kaçtır?",
@@ -71,7 +71,7 @@
 
   // ---------- 2) Orta: değişken değiştirme ile integral ----------
   add({
-    id: "mat-ayt-integral-degisken", level: 2,
+    id: "mat-ayt-integral-degisken", level: 2, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ a: { min: 1, max: 4 }, b: { min: 1, max: 6 }, n: { min: 2, max: 3 }, U1: "a + b", x: "(pow(a + b, n + 1) - pow(b, n + 1)) / (a * (n + 1))", d1: "(pow(a + b, n + 1) - pow(b, n + 1)) / (n + 1)", d2: "pow(a + b, n) - pow(b, n)", d3: "(pow(a + b, n + 1) - pow(b, n + 1)) / a", d4: "pow(a + b, n + 1) / (a * (n + 1))" },
       ["a != 1"],
       T("∫<sub>0</sub><sup>1</sup> ({poly:a,b})<sup>{n}</sup> dx integralinin değeri kaçtır?",
@@ -172,7 +172,7 @@
 
   // ---------- 4) Orta: Riemann toplamı ve alan tahmini ----------
   add({
-    id: "mat-ayt-riemann", level: 2,
+    id: "mat-ayt-riemann", level: 2, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ n: { values: [2, 4] }, L: { values: [4, 8] }, a: { min: 2, max: 3 }, h: "L / n", x: "a * h * h * h * (n - 1) * n * (2 * n - 1) / 6", d1: "a * h * h * h * n * (n + 1) * (2 * n + 1) / 6", d2: "a * L * L * L / 3", d3: "a * h * h * (n - 1) * n * (2 * n - 1) / 6", d4: "x + a * h * h * h" },
       ["d4 != d1"],
       T("y = {a}x<sup>2</sup> eğrisinin altında [0, {L}] aralığındaki alan, {n} eş dikdörtgenle ve her dikdörtgenin yüksekliği alt aralığın sol ucundaki değer alınarak tahmin ediliyor. Tahmin kaç birimkaredir?",
