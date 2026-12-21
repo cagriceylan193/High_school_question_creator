@@ -2032,6 +2032,10 @@ QB.curriculum({
   "fiz12-atom-moseley-orta": 12,  // FİZ.12.4.7 (karakteristik X ışınları, Moseley yasası)
   "fiz12-atom-moseley-zor": 12,  // FİZ.12.4.7 (karakteristik X ışınları, Moseley yasası)
   "fiz12-atom-moseley-acik": 12,  // FİZ.12.4.7 (karakteristik X ışınları, Moseley yasası)
+  "fiz12-atom-zincir-denge-kolay": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür, radyoaktif denge)
+  "fiz12-atom-zincir-denge-orta": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür, radyoaktif denge)
+  "fiz12-atom-zincir-denge-zor": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür, radyoaktif denge)
+  "fiz12-atom-zincir-denge-acik": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür, radyoaktif denge)
   // --- questions/fizik-12-dalga.js, ek aile (#222) ---
   "fiz12-dalga-yansima-doppler-kolay": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
   "fiz12-dalga-yansima-doppler-orta": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
