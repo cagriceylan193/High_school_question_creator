@@ -390,4 +390,45 @@ S["fiz12-vektor-kayan-makara-acik"] = { parts: {
   2: (s) => kpR(-kpDenge(s.D, s.L, s.dh).y, 2),
 } };
 
+// v12-ucurtma: uçurtmaya etkiyen kuvvetler vektör olarak toplanır (x ileri, y yukarı); ip uçurtmayı ele doğru (−cos α, −sin α)
+// yönünde çeker. Ters sorular ikiye bölme ya da vektör toplamından çözülür.
+const ucSin = (a) => ({ 37: 0.6, 53: 0.8 })[a], ucCos = (a) => ({ 37: 0.8, 53: 0.6 })[a];
+const ucAl = (s) => (s.j === 1 ? 37 : 53);
+const ucIp = (T, a) => [-T * ucCos(a), -T * ucSin(a)];
+const ucHava = (T, a, m) => { const t = ucIp(T, a); return [-(t[0]), -(t[1] - m * g)]; }; // R = −(T + W)
+const ucKisi = (T, a, M) => { const t = ucIp(T, a), ip = [-t[0], -t[1]]; return [-ip[0], M * g - ip[1]]; }; // yerin tepkisi (f, N)
+const ucBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const md = (lo + hi) / 2; if (fn(lo) * fn(md) <= 0) hi = md; else lo = md; } return (lo + hi) / 2; };
+const ucDer = (x, y) => Math.atan2(y, x) * 180 / Math.PI;
+S["fiz12-vektor-ucurtma-kolay"] = (s) => {
+  const k = s.kurgu, a = ucAl(s);
+  if (k === 1) return r(ucHava(s.T, a, 0)[0], 1);
+  if (k === 2) return r(ucHava(s.T, a, s.m)[1], 1);
+  if (k === 3) return r(ucBol((T) => ucHava(T, a, 0)[0] - s.F, 0, 1000), 1);
+  if (k === 4) return r(ucKisi(s.T, a, s.M)[1], 1);
+  return r(ucBol((T) => ucHava(T, a, s.m)[1] - s.Fy, 0, 1000), 1);
+};
+S["fiz12-vektor-ucurtma-orta"] = (s) => {
+  const k = s.kurgu, a = ucAl(s);
+  if (k === 1) { const R = ucHava(s.T, a, s.m); return r(Math.hypot(R[0], R[1]), 1); }
+  if (k === 2) { const R = ucHava(s.T, a, s.m); return Math.round(ucDer(R[0], R[1])); }
+  if (k === 3) { const R = ucKisi(s.T, a, s.M); return r(Math.abs(R[0]) / R[1], 2); }
+  if (k === 4) return r(ucBol((m) => Math.hypot(...ucHava(s.T, a, m)) - s.R, 0, 100), 2);
+  { const t = [-s.Fx, -(s.Fy - s.m * g)]; return Math.round(ucDer(-t[0], -t[1])); } // ipin uçurtmadan ele doğrultusu
+};
+S["fiz12-vektor-ucurtma-zor"] = (s) => {
+  const k = s.kurgu, b = s.j === 1 ? 53 : 37, R = [s.R * ucCos(b), s.R * ucSin(b)];
+  if (k === 1) { const t = [-R[0], -(R[1] - s.m * g)]; return r(Math.hypot(t[0], t[1]), 1); }
+  if (k === 2) { const t = [-R[0], -(R[1] - s.m * g)]; return Math.round(ucDer(-t[0], -t[1])); }
+  const a = ucAl(s);
+  if (k === 3) return r(ucBol((T) => { const F = ucKisi(T, a, s.M); return Math.abs(F[0]) - s.mu * F[1]; }, 0, s.M * g / ucSin(a) * 0.999), 1);
+  if (k === 4) { const Rh = ucHava(s.T, a, s.m), net = [Rh[0], Rh[1] - s.m * g]; return r(Math.hypot(net[0], net[1]) / s.m, 1); }
+  { const F = ucKisi(s.T, a, s.M); return r(Math.hypot(F[0], F[1]), 1); }
+};
+S["fiz12-vektor-ucurtma-acik"] = { parts: {
+  0: (s) => r(ucHava(s.T, ucAl(s), s.m)[0], 1),
+  1: (s) => r(ucHava(s.T, ucAl(s), s.m)[1], 1),
+  2: (s) => r(Math.hypot(...ucHava(s.T, ucAl(s), s.m)), 1),
+  3: (s) => r(ucKisi(s.T, ucAl(s), s.M)[1], 1),
+} };
+
 module.exports = S;
