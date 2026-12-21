@@ -2009,6 +2009,10 @@ QB.curriculum({
   "fiz12-dalga-isik-hizi-orta": 12,  // FİZ.12.3.7 EM dalgalar (ışık hızının ölçülmesi: Fizeau, Michelson, Rømer)
   "fiz12-dalga-isik-hizi-zor": 12,  // FİZ.12.3.7 EM dalgalar (ışık hızının ölçülmesi: Fizeau, Michelson, Rømer)
   "fiz12-dalga-isik-hizi-acik": 12,  // FİZ.12.3.7 EM dalgalar (ışık hızının ölçülmesi: Fizeau, Michelson, Rømer)
+  "fiz12-dalga-sok-dalgasi-kolay": 0,  // Doppler / şok dalgası Maarif 12'de yok (AYT)
+  "fiz12-dalga-sok-dalgasi-orta": 0,  // Doppler / şok dalgası Maarif 12'de yok (AYT)
+  "fiz12-dalga-sok-dalgasi-zor": 0,  // Doppler / şok dalgası Maarif 12'de yok (AYT)
+  "fiz12-dalga-sok-dalgasi-acik": 0,  // Doppler / şok dalgası Maarif 12'de yok (AYT)
   // --- questions/fizik-12-modern.js, ek aile (#222) ---
   "fiz12-modern-compton-kayma-kolay": 12,  // FİZ.12.4.3 Compton olayı
   "fiz12-modern-compton-aci-orta": 12,  // FİZ.12.4.3 Compton olayı

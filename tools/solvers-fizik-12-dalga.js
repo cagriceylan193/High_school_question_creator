@@ -406,4 +406,41 @@ S["fiz12-dalga-isik-hizi-acik"] = { parts: {
   2: (s) => { const c = ihBis((x) => -ihKarF(s.N, 2 * s.L, x), -s.fr, 1e7, 1e10); return ihr(ihAydF(s.N, 2 * s.L, c), 0); },
 } };
 
+// --- d12-sok-dalgasi: her an yayılan sesin gözlemciye varış süresi τ + √((vτ − X)² + h²)/c'nin en küçüğü ilk duyuşu verir
+//     (koni zarfı formülü kullanılmadan, altın oran aramasıyla); açı bu andaki uçak–gözlemci geometrisinden. ---
+const sdMin = (fn, a, b) => { const g = (Math.sqrt(5) - 1) / 2; let c = b - g * (b - a), d = a + g * (b - a); for (let i = 0; i < 300; i++) { if (fn(c) < fn(d)) b = d; else a = c; c = b - g * (b - a); d = a + g * (b - a); } return fn((a + b) / 2); };
+const sdVar = (v, c, h, X = 0) => sdMin((tau) => tau + Math.sqrt(Math.pow(v * tau - X, 2) + h * h) / c, -100 * h / c - Math.abs(X) / v, 100 * h / c + Math.abs(X) / v);
+const sdAci = (v, c) => { const h = 1000, t = sdVar(v, c, h); return Math.atan(h / (v * t)) * 180 / Math.PI; };
+const sdBis = (fn, hedef, a, b) => { let fa = fn(a) - hedef; for (let i = 0; i < 200; i++) { const m = (a + b) / 2, fm = fn(m) - hedef; if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+const sdr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-dalga-sok-dalgasi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return sdr(sdAci(340 * s.M, 340), 1);
+  if (k === 2) return sdr(sdBis((v) => sdAci(v, 340), s.a, 341, 1e5), 0);
+  if (k === 3) return sdr(s.v / 3.6 / 340, 2);
+  if (k === 4) return sdr(sdAci(s.vg, s.vd), 1);
+  return sdr(sdBis((M) => sdAci(340 * M, 340), s.A / 2, 1.0001, 100), 2);
+};
+S["fiz12-dalga-sok-dalgasi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return sdr(340 * s.M * sdVar(340 * s.M, 340, s.h * 1000) / 1000, 2);
+  if (k === 2) return sdr(sdVar(340 * s.M, 340, s.h * 1000), 1);
+  if (k === 3) return sdr(sdBis((M) => sdVar(340 * M, 340, s.h * 1000), s.t, 1.0001, 100), 2);
+  if (k === 4) { const v = sdBis((x) => sdAci(x, 340), s.a1, 341, 1e5); return sdr(sdAci(2 * v, 340), 1); }
+  return sdr(sdBis((v) => sdAci(v, s.vd), s.a, s.vd * 1.0001, 1000), 1);
+};
+S["fiz12-dalga-sok-dalgasi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return sdr(sdBis((v) => sdVar(v, 340, s.h * 1000), s.t, 340.01, 1e5) * 3.6, 0);
+  if (k === 2) return sdr(sdBis((M) => sdVar(340 * M, 340, 1e4, s.d * 1000) - sdVar(340 * M, 340, 1e4, 0), s.dt, 1.0001, 100), 2);
+  if (k === 3) return sdr(sdBis((h) => sdVar(340 * s.M, 340, h), s.t, 1, 1e6) / 1000, 2);
+  if (k === 4) return sdr(sdAci(s.v, 331 + 0.6 * s.T), 1);
+  return sdr(sdVar(s.vg, s.vd, s.d), 1);
+};
+S["fiz12-dalga-sok-dalgasi-acik"] = { parts: {
+  0: (s) => sdr(sdAci(340 * s.M, 340), 1),
+  1: (s) => sdr(340 * s.M * sdVar(340 * s.M, 340, s.h * 1000) / 1000, 2),
+  2: (s) => sdr(sdVar(340 * s.M, 340, s.h * 1000), 1),
+} };
+
 module.exports = S;
