@@ -423,5 +423,14 @@
     "matematik-kumeler3.js": "tyt",
     "matematik-9-ucgen.js": "9 tyt",
     "matematik-9-veri.js": "9 tyt",
+    "matematik-9-fonksiyon.js": "9 tyt",
+    "matematik-10-donusum.js": "10 tyt",
+    "matematik-9-sayilar.js": "9 tyt",
+    "matematik-11-olasilik.js": "11 ayt",
+    "matematik-12-grafik.js": "12 ayt",
+    "matematik-12-kati.js": "12 tyt",
+    "matematik-11-grafik.js": "11 ayt",
+    "matematik-10-koordinat.js": "10 tyt",
+    "matematik-yazili12.js": "12",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
