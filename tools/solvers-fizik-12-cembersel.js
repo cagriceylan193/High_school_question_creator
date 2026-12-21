@@ -505,4 +505,45 @@ S["fiz12-cembersel-yuvarlanma-acik"] = { parts: {
   2: (s) => { const r = yvIn(0.4, s.h); return yvR(0.5 * 0.4 * s.m * r.w * r.w, 1); },
 } };
 
+// c12-yayli-donme: verilen ω'da düzgün çembersel hareketin ivmesi, konumun (r cos ωt, r sin ωt) sayısal ikinci türeviyle bulunur;
+// yay kuvveti (k·uzama) ile m·a'yı eşitleyen yarıçap ikiye bölmeyle aranır. Kapalı r = kL₀/(k − mω²) kullanılmaz.
+const ydR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const ydIvme = (r, w) => { const h = 1e-4 / w, p = (t) => [r * Math.cos(w * t), r * Math.sin(w * t)], a = p(-h), b = p(0), c = p(h); return Math.hypot((a[0] - 2 * b[0] + c[0]) / (h * h), (a[1] - 2 * b[1] + c[1]) / (h * h)); };
+const ydYaricap = (m, k, L, w) => { // L, sonuç: m
+  let lo = L, hi = L * 1000; for (let i = 0; i < 100; i++) { const r = (lo + hi) / 2; if (k * (r - L) < m * ydIvme(r, w)) lo = r; else hi = r; } return (lo + hi) / 2;
+};
+const ydOmega = (m, k, L, x) => { let lo = 1e-6, hi = Math.sqrt(k / m); for (let i = 0; i < 100; i++) { const w = (lo + hi) / 2; if (m * ydIvme(L + x, w) < k * x) lo = w; else hi = w; } return (lo + hi) / 2; };
+S["fiz12-cembersel-yayli-donme-kolay"] = (s) => {
+  const k = s.kurgu, L = s.L / 100, x = s.x / 100;
+  if (k === 1) return ydR(ydOmega(s.m, s.k, L, x), 2);
+  if (k === 2) return ydR(ydOmega(s.m, s.k, L, x) * (L + x), 2);
+  if (k === 3) return ydR(((s.m * ydIvme(s.r / 100, s.w)) / s.k) * 100, 2);
+  if (k === 4) return ydR((2 * Math.PI) / ydOmega(s.m, s.k, L, x), 2);
+  return ydR((60 * ydOmega(s.m, s.k, L, x)) / (2 * Math.PI), 1);
+};
+S["fiz12-cembersel-yayli-donme-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ydR((ydYaricap(s.m, s.k, s.L / 100, s.w) - s.L / 100) * 100, 2);
+  if (k === 2) return ydR((s.m * ydIvme((s.L + s.x) / 100, s.w)) / (s.x / 100), 1);
+  if (k === 3) { const R = 1e9; let lo = 0, hi = 1e4; for (let i = 0; i < 80; i++) { const w = (lo + hi) / 2; if (s.k * (R - 1) > s.m * ydIvme(R, w)) lo = w; else hi = w; } return ydR((lo + hi) / 2, 2); } // çok büyük yarıçapta bile denge kurulabilen en büyük ω
+  if (k === 4) return ydR(ydYaricap(s.m, s.k, s.L / 100, (2 * Math.PI * s.n) / 60) * 100, 2);
+  { const x = ydYaricap(s.m, s.k, s.L / 100, s.w) - s.L / 100; return ydR(0.5 * s.k * x * x, 3); }
+};
+S["fiz12-cembersel-yayli-donme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const r = ydYaricap(s.m, s.k, s.L / 100, s.w), x = r - s.L / 100; return ydR(0.5 * s.m * s.w * s.w * r * r + 0.5 * s.k * x * x, 3); }
+  if (k === 2) { const x1 = ydYaricap(s.m, s.k, 0.3, s.w) - 0.3, x2 = ydYaricap(s.m, s.k, 0.3, 2 * s.w) - 0.3; return ydR(x2 / x1, 2); }
+  if (k === 3) return ydR((60 * ydOmega(s.m, s.k, s.L / 100, s.xm / 100)) / (2 * Math.PI), 1);
+  if (k === 4) { const r = ydYaricap(s.m, s.k, s.L / 100, s.w); return ydR(s.m * r * r * s.w, 3); }
+  { // L₀ ve k/m bilinmiyor: her L₀ adayı için ilk ölçümden k/m, ikinci ölçümle tutarlılık
+    const g = (L) => { const km = (s.w1 * s.w1 * s.r1) / (s.r1 - L); return km * (s.r2 - L) - s.w2 * s.w2 * s.r2; };
+    let lo = 0.001, hi = s.r1 - 1e-6; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (g(lo) * g(m) <= 0) hi = m; else lo = m; } return ydR((lo + hi) / 2, 1);
+  }
+};
+S["fiz12-cembersel-yayli-donme-acik"] = { parts: {
+  0: (s) => ydR((ydYaricap(s.m, s.k, s.L / 100, s.w) - s.L / 100) * 100, 2),
+  1: (s) => ydR(s.w * ydYaricap(s.m, s.k, s.L / 100, s.w), 2),
+  2: (s) => ydR(s.k * (ydYaricap(s.m, s.k, s.L / 100, s.w) - s.L / 100), 2),
+} };
+
 module.exports = S;

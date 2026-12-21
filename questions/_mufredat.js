@@ -1893,6 +1893,10 @@ QB.curriculum({
   "fiz12-cembersel-yuvarlanma-orta": 12,  // FİZ.12.1.5 dönme kinetik enerjisi (kaymadan yuvarlanma)
   "fiz12-cembersel-yuvarlanma-zor": 12,  // FİZ.12.1.5 dönme kinetik enerjisi (kaymadan yuvarlanma)
   "fiz12-cembersel-yuvarlanma-acik": 12,  // FİZ.12.1.5 dönme kinetik enerjisi (kaymadan yuvarlanma)
+  "fiz12-cembersel-yayli-donme-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvveti yay sağlar)
+  "fiz12-cembersel-yayli-donme-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvveti yay sağlar)
+  "fiz12-cembersel-yayli-donme-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvveti yay sağlar)
+  "fiz12-cembersel-yayli-donme-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvveti yay sağlar)
   // --- questions/fizik-12-vektor.js (#222) ---
   "fiz12-vektor-ip-yay-kolay": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
   "fiz12-vektor-ip-yay-ters-orta": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
