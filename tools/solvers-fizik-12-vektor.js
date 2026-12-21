@@ -112,4 +112,43 @@ S["fiz12-vektor-halka-ip-acik"] = { parts: {
   2: (s) => hiR(-hiCoz(s.d, s.L, 0, 1, 0).P[1], 2),
 } };
 
+// --- v12-balon: balondaki kuvvetler vektör olarak toplanır; bilinmeyen ip kuvvetleri 2×2 doğrusal sistemle (Cramer),
+//     ip açısı ise kuvvet bileşkesinin yönünden bulunur; net kaldırma özkütlelerden ayrı ayrı hesaplanır. ---
+const baR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const baNet = (V, m) => 1.2 * 10 * V - 0.18 * 10 * V - m * 10;
+// ip balonu aşağı ve yana çeker; ip dışındaki kuvvetlerin bileşkesi (F, L) ⇒ ip kuvveti −(F, L)
+const baIp = (F, L) => ({ T: Math.hypot(F, L), th: Math.atan2(F, L) * 180 / Math.PI });
+const baTan = (a) => ({ 37: 0.75, 53: 4 / 3, 45: 1, 30: Math.tan(Math.PI / 6) })[a];
+const baSC = (a) => (a === 37 ? [0.6, 0.8] : [0.8, 0.6]);
+S["fiz12-vektor-balon-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return baR(baIp(s.F, s.L).T, 1);
+  if (k === 2) return baR(baIp(s.F, s.L).th, 0);
+  if (k === 3) return baR(baNet(s.V, s.m), 1);
+  if (k === 4) return baR(s.L * baTan(s.th), 1);
+  return baR(s.T * baSC(s.th)[0], 1);
+};
+S["fiz12-vektor-balon-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return baR(baIp(s.F, baNet(s.V, s.m)).T, 1);
+  if (k === 2) return baR(baIp(s.F, baNet(s.V, s.m)).th, 1);
+  if (k === 3) { let lo = 0, hi = s.Tm; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (baIp(m, s.L).T < s.Tm) lo = m; else hi = m; } return baR(lo, 1); }
+  if (k === 4) { const L = 1, F1 = L * Math.tan(s.t1 * Math.PI / 180), F2 = F1 * Math.pow(s.v2 / s.v1, 2); return baR(baIp(F2, L).th, 1); }
+  { const th = baIp(s.L * s.q, s.L).th; return baR(s.l * Math.cos(th * Math.PI / 180), 1); }
+};
+S["fiz12-vektor-balon-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const [, c] = baSC(s.th), L = s.T * c; let lo = 0, hi = 100; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (baNet(m, s.m) < L) lo = m; else hi = m; } return baR(lo, 2); }
+  if (k === 2) return baR(baIp(s.F, baNet(s.V * (1 - s.p / 100), s.m)).th, 1);
+  if (k === 3) { const [sn, cs] = baSC(s.th); // T1 (rüzgâr yönünün tersindeki ip) ve T2: u1 = (−sn, −cs), u2 = (sn, −cs); T1u1 + T2u2 + (F, L) = 0
+    const a11 = -sn, a12 = sn, a21 = -cs, a22 = -cs, b1 = -s.F, b2 = -s.L, d = a11 * a22 - a12 * a21; const T1 = (b1 * a22 - a12 * b2) / d, T2 = (a11 * b2 - b1 * a21) / d; return baR(Math.max(T1, T2), 1); }
+  if (k === 4) { let lo = 0, hi = 200; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, F = s.F1 * Math.pow(m / s.v1, 2); if (baIp(F, s.L).T < s.Tm) lo = m; else hi = m; } return baR(lo, 1); }
+  { let lo = 0.01, hi = 100; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, L = baNet(m, s.m); if (L <= 0 || s.F / L > s.tg) lo = m; else hi = m; } return baR(hi, 2); } // tan θ = F/L ≤ metindeki tan θ_max
+};
+S["fiz12-vektor-balon-acik"] = { parts: {
+  0: (s) => baR(baNet(s.V, s.m), 1),
+  1: (s) => baR(baIp(s.F, baNet(s.V, s.m)).T, 1),
+  2: (s) => baR(baIp(s.F, baNet(s.V, s.m)).th, 1),
+} };
+
 module.exports = S;
