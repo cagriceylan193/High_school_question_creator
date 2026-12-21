@@ -350,4 +350,41 @@ S["fiz12-atom-franck-hertz-acik"] = { parts: {
   2: (s) => fhr(1240 / FH_E[s.j - 1], 0),
 } };
 
+// --- a12-rtg: çekirdek sayısı N(t) = N₀·e^(−λt) (λ = ln 2/T) ile izlenir, güç P = λ·N·E; ters sorular ikiye bölmeyle. ---
+const rtY = 3.15e7, rtE = 5.6 * 1.6e-13, rtNA = 6e23, rtLn2 = 0.69;
+const rtLam = (T) => rtLn2 / (T * rtY);
+const rtN = (N0, T, t) => N0 * Math.exp(-rtLam(T) * t * rtY * Math.log(2) / rtLn2);
+const rtBis = (fn, hedef, a, b) => { let fa = fn(a) - hedef; for (let i = 0; i < 300; i++) { const m = (a + b) / 2, fm = fn(m) - hedef; if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+const rtr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const rtPg = (N, T, E = rtE) => rtLam(T) * N * E;
+S["fiz12-atom-rtg-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const N0 = s.P0 / rtPg(1, 88); return rtr(rtPg(rtN(N0, 88, s.t), 88), 1); }
+  if (k === 2) return rtr(rtBis((t) => rtN(1, s.T, t), 1 / s.k, 0, 1e5), 1);
+  if (k === 3) return rtr(s.A * 1e15 * rtE, 0);
+  if (k === 4) return rtr(s.P / rtE / 1e15, 2);
+  return rtr(s.A * 1e15 / rtLam(88) / 1e24, 2);
+};
+S["fiz12-atom-rtg-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return rtr(s.P / rtPg(1, 88) / rtNA * 0.238, 2);
+  if (k === 2) { const N0 = s.P0 / rtPg(1, 88); return rtr(s.eta / 100 * rtPg(rtN(N0, 88, s.t), 88), 0); }
+  if (k === 3) return rtr(rtBis((t) => s.P0 * rtN(1, 88, t), s.Pm, 0, 1e5), 1);
+  if (k === 4) return rtr(rtN(1, 28.8, s.t) / rtN(1, 88, s.t), 2);
+  return rtr(rtPg(1000 / s.M * rtNA, s.T, s.E * 1.6e-13), 0);
+};
+S["fiz12-atom-rtg-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const N0 = s.m / 0.238 * rtNA; return rtr((N0 - rtN(N0, 88, s.t)) * rtE / 1e12, 2); }
+  if (k === 2) return rtr(rtBis((T) => rtN(s.P1, T, s.dt), s.P2, 0.01, 1e6), 1);
+  if (k === 3) { const Pr = s.Pr * rtN(1, 88, s.t); return rtr(rtBis((r) => s.Ps / (r * r), Pr, 0.01, 1e4), 2); }
+  if (k === 4) { const n0 = s.m / 0.238; return rtr((n0 - rtN(n0, 88, s.t)) * 22.4, 2); }
+  { const P0 = s.Pm / (s.eta / 100) / rtN(1, 88, s.t); return rtr(P0 / rtPg(1, 88) / rtNA * 0.238, 2); }
+};
+S["fiz12-atom-rtg-acik"] = { parts: {
+  0: (s) => rtr(rtPg(s.m / 0.238 * rtNA, 88), 0),
+  1: (s) => rtr(s.eta / 100 * rtPg(rtN(s.m / 0.238 * rtNA, 88, s.t), 88), 0),
+  2: (s) => rtr(rtBis((t) => rtN(1, 88, t), 0.1, 0, 1e5), 1),
+} };
+
 module.exports = S;
