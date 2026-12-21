@@ -383,4 +383,41 @@ S["fiz12-modern-cerenkov-acik"] = { parts: {
   2: (s) => ckr(ckEsikK(s.n, 0.511), 3),
 } };
 
+// --- m12-yuklenen-kure: kürenin yükü elektron elektron artırılır gibi ikiye bölmeyle, en hızlı fotoelektronun
+//     sonsuza kaçamadığı ilk yük bulunur (E_k,maks − e·kQ/R = 0); diğer büyüklükler bu yükten türetilir. ---
+const ykr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const ykK = 9e9, ykE = 1.6e-19;
+// R (m), en hızlı elektronun yüzeydeki enerjisi Ek (eV) ⇒ kaçışın durduğu yük (C)
+const ykQs = (R, Ek) => { if (Ek <= 0) return 0; let lo = 0, hi = 1e-6; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (Ek * ykE - ykE * ykK * m / R > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+const ykEk = (l, W) => 1240 / l - W;
+S["fiz12-modern-yuklenen-kure-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const R = 0.1, Q = ykQs(R, ykEk(s.l, s.W)); return ykr(ykK * Q / R, 2); }
+  if (k === 2) return ykr(ykQs(s.Rc / 100, s.Vs) * 1e12, 1);
+  if (k === 3) return ykr(ykQs(s.Rc / 100, s.Vs) / ykE / 1e8, 2);
+  if (k === 4) { let lo = 1, hi = 5000; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (ykEk(m, s.W) > 0) lo = m; else hi = m; } return ykr(lo, 0); }
+  { const R = 0.1, Q = ykQs(R, 4.14 * s.fq - s.W); return ykr(ykK * Q / R, 2); }
+};
+S["fiz12-modern-yuklenen-kure-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ykr(ykQs(s.Rc / 100, ykEk(s.l, s.W)) * 1e12, 1);
+  if (k === 2) return ykr(1240 / s.l - s.Vm, 2);
+  if (k === 3) { const V = ykK * s.Q * 1e-12 / (s.Rc / 100); let lo = 50, hi = 2000; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (ykEk(m, s.W) > V) lo = m; else hi = m; } return ykr(lo, 0); }
+  if (k === 4) return ykr(ykQs(s.Rc / 100, s.Vs) / (s.I * 1e-9) * 1e3, 1);
+  return ykr(ykQs(0.1, ykEk(s.l1, s.W)) / ykQs(0.1, ykEk(s.l2, s.W)), 2);
+};
+S["fiz12-modern-yuklenen-kure-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const R = s.Rc / 100, Qf = ykQs(R, ykEk(s.l, s.W)); return ykr((Qf + s.Q0 * 1e-12) / ykE / 1e8, 2); }
+  if (k === 2) { const R = 0.1, Vf = ykK * ykQs(R, ykEk(s.l, s.W)) / R, Ek = ykEk(s.l, s.W) - Vf / 2; return ykr(Math.sqrt(2 * Ek * ykE / 9.11e-31) / 1e5, 2); }
+  if (k === 3) { const R = s.Rc / 100, Q = Math.max(ykQs(R, ykEk(s.l1, s.W)), ykQs(R, ykEk(s.l2, s.W))); return ykr(Q * 1e12, 1); }
+  if (k === 4) { const R = s.Rc / 100; let U = 0, q = 0; const Qf = ykQs(R, ykEk(s.l, s.W)), n = 20000, dq = Qf / n; for (let i = 0; i < n; i++) { U += ykK * (q + dq / 2) / R * dq; q += dq; } return ykr(U * 1e12, 1); }
+  { const R = s.Rc / 100, N = ykQs(R, ykEk(s.l, s.W)) / ykE, Nf = N / (s.et / 100), E = Nf * (1240 / s.l) * ykE; return ykr(E / (s.P * 1e-6) * 1e3, 1); }
+};
+S["fiz12-modern-yuklenen-kure-acik"] = { parts: {
+  0: (s) => { const R = s.Rc / 100; return ykr(ykK * ykQs(R, ykEk(s.l, s.W)) / R, 2); },
+  1: (s) => ykr(ykQs(s.Rc / 100, ykEk(s.l, s.W)) * 1e12, 1),
+  2: (s) => ykr(ykQs(s.Rc / 100, ykEk(s.l, s.W)) / ykE / 1e8, 2),
+} };
+
 module.exports = S;

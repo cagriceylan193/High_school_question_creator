@@ -2082,6 +2082,10 @@ QB.curriculum({
   "fiz12-modern-cerenkov-orta": 0,  // Çerenkov ışıması Maarif'te yok (AYT; özel görelilik γ)
   "fiz12-modern-cerenkov-zor": 0,  // Çerenkov ışıması Maarif'te yok (AYT; özel görelilik γ)
   "fiz12-modern-cerenkov-acik": 0,  // Çerenkov ışıması Maarif'te yok (AYT; özel görelilik γ)
+  "fiz12-modern-yuklenen-kure-kolay": 12,  // FİZ.12.4.2 fotoelektrik olay (ışıkla yüklenen yalıtılmış küre)
+  "fiz12-modern-yuklenen-kure-orta": 12,  // FİZ.12.4.2 fotoelektrik olay (ışıkla yüklenen yalıtılmış küre)
+  "fiz12-modern-yuklenen-kure-zor": 12,  // FİZ.12.4.2 fotoelektrik olay (ışıkla yüklenen yalıtılmış küre)
+  "fiz12-modern-yuklenen-kure-acik": 12,  // FİZ.12.4.2 fotoelektrik olay (ışıkla yüklenen yalıtılmış küre)
   // --- questions/fizik-12-bhh.js, ek aile (#222) ---
   "fiz12-bhh-ust-blok-kolay": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ust-blok-orta": 0,  // BHH Maarif'te yok (AYT)
