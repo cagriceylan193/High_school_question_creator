@@ -456,4 +456,58 @@ S["fiz12-modern-lazer-atim-acik"] = { parts: {
   2: (s) => lzR((s.P * 1e-3) / lzDaire(s.D), 0),
 } };
 
+// m12-fe-manyetik: elektronun manyetik alandaki hareketi, Lorentz kuvvetiyle RK4 adımlarıyla benzetilir; yarıçap, ilk turdaki
+// en büyük uzaklığın yarısından, periyot hız yönünün 2π dönmesinden okunur. Ters sorular ikiye bölmeyle çözülür.
+const mfR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const mfQ = 1.6e-19 / 9.1e-31;
+const mfTur = (v, B) => { // v: m/s, B: T
+  const dt = 1e-14 / B; let x = 0, y = 0, vx = 0, vy = v, t = 0, don = 0, dmax = 0;
+  const acc = (ux, uy) => [mfQ * uy * B, -mfQ * ux * B];
+  for (let i = 0; i < 400000 && don < 2 * Math.PI; i++) {
+    const [a1x, a1y] = acc(vx, vy), [a2x, a2y] = acc(vx + a1x * dt / 2, vy + a1y * dt / 2), [a3x, a3y] = acc(vx + a2x * dt / 2, vy + a2y * dt / 2), [a4x, a4y] = acc(vx + a3x * dt, vy + a3y * dt);
+    const k1 = [vx, vy], k2 = [vx + a1x * dt / 2, vy + a1y * dt / 2], k3 = [vx + a2x * dt / 2, vy + a2y * dt / 2], k4 = [vx + a3x * dt, vy + a3y * dt];
+    const nvx = vx + (dt / 6) * (a1x + 2 * a2x + 2 * a3x + a4x), nvy = vy + (dt / 6) * (a1y + 2 * a2y + 2 * a3y + a4y);
+    x += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); y += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    const dth = Math.abs(Math.atan2(vx * nvy - vy * nvx, vx * nvx + vy * nvy));
+    if (don + dth >= 2 * Math.PI) { t += dt * (2 * Math.PI - don) / dth; don = 2 * Math.PI; break; }
+    don += dth; vx = nvx; vy = nvy; t += dt; dmax = Math.max(dmax, Math.hypot(x, y));
+  }
+  return { r: dmax / 2, T: t };
+};
+const mfHiz = (K) => Math.sqrt((2 * K * 1.6e-19) / 9.1e-31); // eV → m/s
+const mfRmm = (K, Bmt) => mfTur(mfHiz(K), Bmt * 1e-3).r * 1000;
+const mfBol = (g, hedef, lo, hi, n = 40) => { const art = g(hi) > g(lo); for (let i = 0; i < n; i++) { const m = (lo + hi) / 2; if ((g(m) < hedef) === art) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-modern-fe-manyetik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return mfR(mfTur(s.v * 1e6, s.B * 1e-3).r * 1000, 2);
+  if (k === 2) return mfR(1240 / s.l - s.W, 2);
+  if (k === 3) return mfR(mfHiz(s.K) / 1e6, 2);
+  if (k === 4) return mfR(mfTur(1e6, s.B * 1e-3).T * 1e9, 2);
+  return mfR(mfBol((B) => mfTur(s.v * 1e6, B * 1e-3).r * 1000, s.r, 0.01, 100), 2);
+};
+S["fiz12-modern-fe-manyetik-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return mfR(mfRmm(1240 / s.l - s.W, s.B), 2);
+  if (k === 2) return mfR(mfBol((K) => mfRmm(K, s.B), s.r, 0.001, 50), 2);
+  if (k === 3) return mfR(1240 / s.l - mfBol((K) => mfRmm(K, s.B), s.rr, 0.001, 20), 2);
+  if (k === 4) return mfR(mfRmm(1240 / s.l1 - s.W, 1) / mfRmm(1240 / s.l2 - s.W, 1), 2);
+  return mfR(mfBol((B) => 2 * mfRmm(1240 / s.l - s.W, B), s.d, 0.01, 100), 2);
+};
+S["fiz12-modern-fe-manyetik-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const K = mfBol((K) => 2 * mfRmm(K, s.B), s.d, 0.001, 20); return mfR(1240 / (s.W + K), 0); }
+  if (k === 2) { const r1 = mfRmm(1240 / s.l - s.W1, 1), K2 = mfBol((K) => mfRmm(K, 1), r1 / s.q, 0.0001, 20); return mfR(1240 / s.l - K2, 2); }
+  if (k === 3) return mfR(mfRmm(2480 / s.l - s.W, 1) / mfRmm(1240 / s.l - s.W, 1), 2);
+  if (k === 4) { // W adayı → r₁'den B, o B ile r₂ tahmini; tahmin ölçülen r₂'ye eşitlenir
+    const r2t = (W) => { const B = mfBol((B) => mfRmm(1240 / s.l1 - W, B), s.r1, 0.01, 100, 30); return mfRmm(1240 / s.l2 - W, B); };
+    return mfR(mfBol(r2t, s.r2, 0.5, 1240 / s.l2 - 0.01, 30), 2);
+  }
+  return mfR((6.63e-34 / (9.1e-31 * mfHiz(1240 / s.l - s.W))) * 1e9, 2);
+};
+S["fiz12-modern-fe-manyetik-acik"] = { parts: {
+  0: (s) => mfR(1240 / s.l - s.W, 2),
+  1: (s) => mfR(mfHiz(1240 / s.l - s.W) / 1e6, 2),
+  2: (s) => mfR(mfRmm(1240 / s.l - s.W, s.B), 2),
+} };
+
 module.exports = S;
