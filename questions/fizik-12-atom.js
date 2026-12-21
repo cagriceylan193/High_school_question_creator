@@ -2370,7 +2370,7 @@
     const s = f.svg(360, 210), l = o.l || 1, yu = 70 + Math.max(0, (o.l || 1) - 2) * 12, yd = 176, xa = 40, xb = 110, xc = 170, xd = 270, n = 2 * l + 1, sp = Math.min(14, 44 / l);
     s.add(f.line(xa, yu, xb, yu, "ln"), f.line(xa, yd, xb, yd, "ln"), H(f, (xa + xb) / 2, 196, "B = 0", { size: 10 }));
     s.add(f.arrow((xa + xb) / 2, yu + 2, (xa + xb) / 2, yd - 2, "acc", 7));
-    if (o.bos) s.add(f.line(xb + 4, yu, xc, yu - 20, "thin"), f.line(xb + 4, yu, xc, yu + 20, "thin"), H(f, (xc + xd) / 2, yu + 4, "?", { size: 14 }));
+    if (o.bos) s.add(f.line(xb + 4, yu, xc, yu - 20, "thin"), f.line(xb + 4, yu, xc, yu + 20, "thin"), H(f, xc + 24, yu + 5, "?", { size: 14, a: "start" }));
     else for (let i = 0; i < n; i++) { const m = l - i, y = yu - m * sp; s.add(f.line(xb + 4, yu, xc, y, "thin"), f.line(xc, y, xd, y, "ln"), H(f, xd + 6, y + 4, "m = " + (m > 0 ? "+" + m : m < 0 ? "−" + (-m) : "0"), { size: 9, a: "start" })); }
     s.add(f.line(xc, yd, xd, yd, "ln"), f.line(xb + 4, yd, xc, yd, "thin"), H(f, (xc + xd) / 2, 196, o.BEt || "B ≠ 0", { size: 10 }));
     if (l === 1) [-1, 0, 1].forEach((m, i) => s.add(f.arrow(196 + 24 * i, yu - m * sp + 2, 196 + 24 * i, yd - 2, "acc", 6)));
