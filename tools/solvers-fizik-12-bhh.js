@@ -296,4 +296,44 @@ S["fiz12-bhh-u-boru-acik"] = { parts: {
   2: (s) => ubr(ubKf(s.L) * s.h / 200, 2),
 } };
 
+// --- b12-iki-parcali: her parçanın süresi ayrı hesaplanır (yarım periyot = π/ω, π = 3,14 metindeki gibi);
+//     ters sorular ikiye bölmeyle; duvar bölümü x = A·sin(ωt) eşitliğinin sayısal çözümüyle. ---
+const ipPi = 3.14, ipG = 10;
+const ipYarim = (w) => ipPi / w;
+const ipBis = (fn, hedef, a, b) => { let fa = fn(a) - hedef; for (let i = 0; i < 300; i++) { const m = (a + b) / 2, fm = fn(m) - hedef; if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+const ipr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const ipSarkac = (L, Ls) => ipYarim(Math.sqrt(ipG / L)) + ipYarim(Math.sqrt(ipG / Ls));
+const ipYay = (m, k1, k2) => ipYarim(Math.sqrt(k1 / m)) + ipYarim(Math.sqrt(k2 / m));
+// duvar: x/A = sin(ωt) eşitliğinin ilk kökü (ωt, radyan; metindeki gibi derece→radyan dönüşümünde π = 3,14)
+const ipDuvar = (oran, w) => { const fz = ipBis((x) => Math.sin(x), oran, 0, Math.PI / 2); return (ipPi + 2 * fz * 180 / Math.PI * ipPi / 180) / w; };
+S["fiz12-bhh-iki-parcali-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ipr(ipSarkac(s.L, s.Ls), 2);
+  if (k === 2) return ipr(ipYay(s.m, s.k1, s.k2), 2);
+  if (k === 3) return ipr(ipYarim(Math.sqrt(s.k / s.m)), 2);
+  if (k === 4) { const h = 1 * (s.t1 * s.t1) / 2; return ipr(Math.sqrt(2 * h / s.q), 1); }
+  return ipr(ipSarkac(1, s.q) / (2 * ipYarim(Math.sqrt(ipG))), 3);
+};
+S["fiz12-bhh-iki-parcali-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const Ls = ipBis((x) => ipSarkac(s.L, x), s.T, 1e-6, s.L); return ipr(s.L - Ls, 2); }
+  if (k === 2) return ipr(ipBis((k2) => -ipYay(s.m, s.k1, k2), -s.T, 1, 1e5), 0);
+  if (k === 3) return ipr(ipYarim(Math.sqrt(s.k / s.m)) + 2 * s.D / s.v, 2);
+  if (k === 4) return ipr(Math.sqrt(s.k1 * s.A1 * s.A1 / s.k2), 1);
+  { const v2 = 2 * ipG * s.h / 100; return ipr(s.m * ipG + s.m * v2 / s.Ls, 1); }
+};
+S["fiz12-bhh-iki-parcali-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ipr(ipDuvar(s.al / s.t0, Math.sqrt(ipG / s.L)), 2);
+  if (k === 2) { const h = 1 - Math.cos(s.t1 * Math.PI / 180); return ipr(Math.acos(1 - h / s.q) * 180 / Math.PI, 1); }
+  if (k === 3) return ipr(ipYay(s.m, s.k1, s.k2) + 2 * s.D / s.v, 2);
+  if (k === 4) { let n = 0, t = 0; const T = ipSarkac(s.L, s.Ls); while (t + T <= s.t) { t += T; n++; } return n; }
+  return ipr(ipDuvar(s.a / s.A, Math.sqrt(s.k / s.m)), 3);
+};
+S["fiz12-bhh-iki-parcali-acik"] = { parts: {
+  0: (s) => ipr(ipSarkac(s.L, s.Ls), 2),
+  1: (s) => ipr(1 / ipSarkac(s.L, s.Ls), 3),
+  2: (s) => ipr(s.t1 * Math.sqrt(s.L / s.Ls), 1),
+} };
+
 module.exports = S;
