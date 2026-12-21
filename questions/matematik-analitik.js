@@ -177,9 +177,9 @@
         where: ["a != b", ...distinct(ANS)],
         answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "{a}x − {b}y + {c} = 0 doğrusunun eğimi kaçtır?",
-          "What is the slope of the line {a}x − {b}y + {c} = 0?",
-          "Welche Steigung hat die Gerade {a}x − {b}y + {c} = 0?"),
+          "{if:a == 1||{a}}x − {b}y + {c} = 0 doğrusunun eğimi kaçtır?",
+          "What is the slope of the line {if:a == 1||{a}}x − {b}y + {c} = 0?",
+          "Welche Steigung hat die Gerade {if:a == 1||{a}}x − {b}y + {c} = 0?"),
         steps: {
           tr: ["Denklem y yalnız bırakılarak yazılır: {b}y = {a}x + {c}.", "y = ({a}/{b})x + {c}/{b}.", "x'in katsayısı eğimdir: {=x:k}. (Sık hata: işareti ters almak.)"],
           en: ["Solve for y: {b}y = {a}x + {c}.", "y = ({a}/{b})x + {c}/{b}.", "The coefficient of x is the slope: {=x:k}. (Common mistake: getting the sign wrong.)"],
