@@ -278,4 +278,41 @@ S["fiz12-atom-doz-zor"] = (s) => {
 };
 S["fiz12-atom-doz-acik"] = { parts: { 0: (s) => dzr(dozGy(s.E, s.m) * 1000, 2), 1: (s) => dzr(WR[3] * dozGy(s.E, s.m) * 1000, 2) } };
 
+// --- a12-bragg: alttaki düzlemden yansıyan ışının fazladan yolu geometriyle (2d/sin θ − 2·(d/tan θ)·cos θ), açılar ikiye bölmeyle ---
+const brSin = { 30: 0.5, 37: 0.6, 53: 0.8 };
+const brYol = (d, th) => 2 * d / Math.sin(th) - 2 * (d / Math.tan(th)) * Math.cos(th);
+const brAci = (d, yol) => { let lo = 1e-9, hi = Math.PI / 2; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (brYol(d, m) < yol) lo = m; else hi = m; } return (lo + hi) / 2; };
+const brTh = (deg) => Math.asin(brSin[deg]);
+const brr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const brDB = (V) => 1.226 / Math.sqrt(V);
+S["fiz12-atom-bragg-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return brr(brYol(s.d, brTh(s.th)), 0);
+  if (k === 2) return brr(s.l / brYol(1, brTh(s.th)), 0);
+  if (k === 3) { const d = 1, l = brYol(d, Math.asin(s.s1)); return brr(Math.sin(brAci(d, 2 * l)), 2); }
+  if (k === 4) { let n = 0; while (2 * s.d >= (n + 1) * s.l) n++; return n; }
+  return brr(Math.sin(brAci(s.d, s.l)), 3);
+};
+S["fiz12-atom-bragg-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return brr(Math.sin(brAci(s.d, 1240 / s.V)), 3);
+  if (k === 2) return brr(brYol(s.d, brTh(s.th)) / 2, 0);
+  if (k === 3) return brr(Math.sin(brAci(s.d, brDB(s.V))), 3);
+  if (k === 4) { const lam = 100, dA = lam / brYol(1, brTh(s.t1)), dB = lam / brYol(1, brTh(s.t2)); return brr(dA / dB, 2); }
+  return brr(1240 / brYol(s.d, brTh(s.th)), 2);
+};
+S["fiz12-atom-bragg-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let lo = 0.01, hi = 1e4; for (let i = 0; i < 200; i++) { const V = (lo + hi) / 2; if (s.n * 1240 / V > brYol(s.d, Math.PI / 2)) lo = V; else hi = V; } return brr((lo + hi) / 2, 2); }
+  if (k === 2) { const l = brYol(s.d, brTh(s.th)) / 2; let lo = 0.01, hi = 1e6; for (let i = 0; i < 200; i++) { const V = (lo + hi) / 2; if (brDB(V) > l) lo = V; else hi = V; } return brr((lo + hi) / 2, 0); }
+  if (k === 3) return brr((brAci(s.d, 2 * s.l) - brAci(s.d, s.l)) * 180 / Math.PI, 1);
+  if (k === 4) { const d = 1, l = brYol(d, Math.asin(s.s1)); return brr(Math.sin(brAci(d, 2 * s.k * l)), 3); }
+  const l = 6.6e-34 / (1.67e-27 * s.v) * 1e12; return brr(Math.sin(brAci(s.d, l)), 3);
+};
+S["fiz12-atom-bragg-acik"] = { parts: {
+  0: (s) => brr(brYol(s.d, Math.asin(s.sn)), 0),
+  1: (s) => brr(1240 / brr(brYol(s.d, Math.asin(s.sn)), 0), 2),
+  2: (s) => brr(Math.sin(brAci(s.d, 2 * brYol(s.d, Math.asin(s.sn)))), 3),
+} };
+
 module.exports = S;
