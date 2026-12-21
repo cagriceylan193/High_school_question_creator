@@ -191,4 +191,39 @@ S["fiz12-kutlecekim-kacis-hizi-zor"] = (s) => {
 };
 S["fiz12-kutlecekim-kacis-hizi-acik"] = { parts: { 0: (s) => t2(kacisV(s.g0 * Math.pow(s.R * 1000, 2), s.R * 1000) / 1000), 1: (s) => t2(Math.sqrt(s.g0 * s.R * 1000) / 1000) } };
 
+// k12-yorunge-hizalanma: iki cismin açıları zamanla θᵢ(t) = ±2π·t/Tᵢ; aradaki açının hedef değere (2π ya da verilen açı)
+// ulaştığı ilk an ikiye bölmeyle bulunur. Kepler bağıntısı yerine periyot, dairesel hız v = √(GM/r) ve T = 2πr/v'den.
+const ilkAn = (T1, T2, hedef, ters) => { const g = (t) => 2 * Math.PI * t / T1 + (ters ? 1 : -1) * 2 * Math.PI * t / T2 - hedef; let lo = 0, hi = 1e7; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (g(m) > 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+const tur = (T1, T2) => ilkAn(T1, T2, 2 * Math.PI, false);
+const perR = (GM, r) => 2 * Math.PI * r / Math.sqrt(GM / r);
+const T2k = (T1, k) => T1 * perR(1, k) / perR(1, 1);
+const yr2 = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const T2bul = (T1, Sv) => { let lo = T1 * 1.0001, hi = 1e6; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (tur(T1, m) > Sv) lo = m; else hi = m; } return (lo + hi) / 2; };
+const kBul = (T1, T2) => { let lo = 1, hi = 1e4; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (T2k(T1, m) < T2) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-kutlecekim-yorunge-hizalanma-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yr2(tur(s.T1, s.T2), 1);
+  if (k === 2) return yr2(T2k(s.T1, s.k), 1);
+  if (k === 3) return yr2(Math.PI * 2 / tur(s.T1, s.T2) * 180 / Math.PI, 1);
+  if (k === 4) return yr2(tur(1, s.T), 2);
+  return yr2(tur(s.T, 24), 1);
+};
+S["fiz12-kutlecekim-yorunge-hizalanma-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yr2(T2bul(s.T1, s.Sv), 2);
+  if (k === 2) return yr2(kBul(s.T1, s.T2), 2);
+  if (k === 3) return yr2(ilkAn(s.T1, s.T2, 2 * Math.PI, true), 2);
+  if (k === 4) { let lo = 0.01, hi = 23.99; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if (tur(m, 24) > s.Sv) hi = m; else lo = m; } return yr2((lo + hi) / 2, 2); }
+  return yr2(tur(s.T, 1), 2);
+};
+S["fiz12-kutlecekim-yorunge-hizalanma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yr2(tur(s.T1, T2k(s.T1, s.k)), 2);
+  if (k === 2) return yr2(ilkAn(s.T1, s.T2, s.th * Math.PI / 180, false), 2);
+  if (k === 3) return yr2(kBul(s.T1, T2bul(s.T1, s.Sv)), 2);
+  if (k === 4) { const GM = 10 * 6.4e6 * 6.4e6, a = perR(GM, 6.4e6 + s.h1 * 1e3) / 3600, b = perR(GM, 6.4e6 + s.h2 * 1e3) / 3600; return yr2(tur(a, b), 2); }
+  return yr2(tur(24, s.T) / 24, 1);
+};
+S["fiz12-kutlecekim-yorunge-hizalanma-acik"] = { parts: { 0: (s) => yr2(tur(s.T1, s.T2), 2), 1: (s) => yr2(360 / tur(s.T1, s.T2), 1) } };
+
 module.exports = S;
