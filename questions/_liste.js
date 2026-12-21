@@ -442,6 +442,13 @@
     "matematik-9-grafik-yon.js",
     "matematik-9-kati-yol.js",
     "matematik-9-uygulama-geometri.js",
+    "matematik-11-sekil.js",
+    "matematik-12-sekil2.js",
+    "matematik-10-kosinus-sekil.js",
+    "matematik-12-turev-sekil.js",
+    "matematik-10-tablo-grafik.js",
+    "matematik-9-sayi-model.js",
+    "matematik-9-terazi-parabol.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

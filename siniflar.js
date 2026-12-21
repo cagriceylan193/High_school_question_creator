@@ -442,5 +442,12 @@
     "matematik-9-grafik-yon.js": "9 10 tyt",
     "matematik-9-kati-yol.js": "9 tyt",
     "matematik-9-uygulama-geometri.js": "9 tyt",
+    "matematik-11-sekil.js": "10 11 tyt ayt",
+    "matematik-12-sekil2.js": "12 tyt ayt",
+    "matematik-10-kosinus-sekil.js": "10 tyt",
+    "matematik-12-turev-sekil.js": "12 ayt",
+    "matematik-10-tablo-grafik.js": "9 10 tyt",
+    "matematik-9-sayi-model.js": "9 tyt",
+    "matematik-9-terazi-parabol.js": "9 10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
