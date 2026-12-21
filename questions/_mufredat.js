@@ -1910,6 +1910,10 @@ QB.curriculum({
   "fiz12-vektor-avize-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (avize zincirleri, üç boyut)
   "fiz12-vektor-avize-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (avize zincirleri, üç boyut)
   "fiz12-vektor-avize-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (avize zincirleri, üç boyut)
+  "fiz12-vektor-yuklu-sarkac-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (yüklü sarkaçlar)
+  "fiz12-vektor-yuklu-sarkac-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (yüklü sarkaçlar)
+  "fiz12-vektor-yuklu-sarkac-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (yüklü sarkaçlar)
+  "fiz12-vektor-yuklu-sarkac-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (yüklü sarkaçlar)
   // --- questions/fizik-12-kutlecekim.js (#222) ---
   "fiz12-kutlecekim-yukseklik-g-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-kutlecekim-yukseklik-g-ters-orta": 0,  // kütle çekim Maarif programında yok (AYT)

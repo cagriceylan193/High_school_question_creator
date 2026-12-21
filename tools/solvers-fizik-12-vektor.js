@@ -267,4 +267,39 @@ S["fiz12-vektor-avize-acik"] = { parts: {
   2: (s) => r((avCoz(10 * s.m, s.n, s.a, s.h) * s.a) / Math.hypot(s.h, s.a), 1),
 } };
 
+// v12-yuklu-sarkac: kürede mg (aşağı), F (yatay), T (ip boyunca); ip doğrultusu birim vektörüyle 2×2 sistem (coz) çözülür.
+const ysK = 9e9;
+// ip düşeyle th derece (sin/cos verilir); bilinen yatay kuvvet yoksa: T ve F bilinmeyen → coz(ip yönü, yatay yön, 0, −mg)
+const ysDenge = (W, sn, cs) => { const [T, F] = coz([-sn, cs], [1, 0], 0, -W); return { T, F }; };
+const ysTan = (W, F) => (Math.atan2(F, W) * 180) / Math.PI; // F ve W verilince açı (iki kuvvetin bileşkesi ipe paralel)
+S["fiz12-vektor-yuklu-sarkac-kolay"] = (s) => {
+  const k = s.kurgu, W = (s.m || 0) / 100;
+  if (k === 1) return r(ysDenge(W, 0.6, 0.8).F, 2);
+  if (k === 2) return r(ysDenge(W, 0.6, 0.8).T, 2);
+  if (k === 3) return r(2 * s.L * 0.6, 0);
+  if (k === 4) return r((s.F / ysDenge(1, 0.6, 0.8).F / 10) * 1000, 0);
+  return r(ysDenge(W, Math.SQRT1_2, Math.SQRT1_2).T, 2);
+};
+S["fiz12-vektor-yuklu-sarkac-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const F = ysDenge(s.m / 100, 0.6, 0.8).F, d = (2 * s.L * 0.6) / 100; return r(Math.sqrt((F * d * d) / ysK) * 1e6, 2); }
+  if (k === 2) { const d = (2 * s.L * 0.6) / 100, F = (ysK * (s.q * 1e-6) ** 2) / (d * d); return r((F / ysDenge(1, 0.6, 0.8).F / 10) * 1000, 1); }
+  if (k === 3) return r(ysTan(s.m / 100, s.F), 1);
+  if (k === 4) return r(Math.hypot(s.F, s.m / 100), 2);
+  { const F = ysDenge(s.m1 / 100, 0.6, 0.8).F; return r(ysTan(s.m2 / 100, F), 1); }
+};
+S["fiz12-vektor-yuklu-sarkac-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const F = ysDenge(s.m / 100, Math.SQRT1_2, Math.SQRT1_2).F, d = (2 * s.L * Math.SQRT1_2) / 100; return r(Math.sqrt((F * d * d) / ysK) * 1e6, 2); }
+  if (k === 2) { const F = ysDenge(s.m / 100, 0.6, 0.8).F, d = s.q * 1e-6 * Math.sqrt(ysK / F); return r((d / (2 * 0.6)) * 100, 1); }
+  if (k === 3) return r(ysDenge(s.m / 100, 0.6, 0.8).F / (s.q * 1e-6), 0);
+  if (k === 4) return r(Math.hypot(s.m / 100, s.q * 1e-6 * s.E), 3);
+  { const d = (2 * s.L * 0.6) / 100, F = (ysK * s.q1 * s.q2 * 1e-12) / (d * d); return r((F / ysDenge(1, 0.6, 0.8).F / 10) * 1000, 1); }
+};
+S["fiz12-vektor-yuklu-sarkac-acik"] = { parts: {
+  0: (s) => r(ysDenge(s.m / 100, 0.6, 0.8).F, 2),
+  1: (s) => r(2 * s.L * 0.6, 0),
+  2: (s) => { const F = r(ysDenge(s.m / 100, 0.6, 0.8).F, 2), d = r(2 * s.L * 0.6, 0) / 100; return r(d * Math.sqrt(F / ysK) * 1e6, 2); },
+} };
+
 module.exports = S;
