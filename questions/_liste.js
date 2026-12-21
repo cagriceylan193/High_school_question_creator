@@ -487,6 +487,11 @@
     "matematik-10-bayrak-ucgen-tekerlek.js",
     "matematik-11-karisim-dolap-omur.js",
     "matematik-12-merdiven-dikdortgen-kure.js",
+    "matematik-9-kart-asansor-paralel.js",
+    "matematik-9-yuzluk-carpan-raf.js",
+    "matematik-10-havuz-oran-menu.js",
+    "matematik-11-binom-gelgit-arazi.js",
+    "matematik-12-donel-kare-faiz.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
