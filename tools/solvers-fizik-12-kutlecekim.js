@@ -226,4 +226,42 @@ S["fiz12-kutlecekim-yorunge-hizalanma-zor"] = (s) => {
 };
 S["fiz12-kutlecekim-yorunge-hizalanma-acik"] = { parts: { 0: (s) => yr2(tur(s.T1, s.T2), 2), 1: (s) => yr2(360 / tur(s.T1, s.T2), 1) } };
 
+// --- k12-kabuk: katmanlar tek tek tartılır (Simpson, katman sınırlarında bölerek), g = G·M(r)/r² ---
+const GKB = 6.67e-11;
+const kbKatman = (r0, r1, rho, N = 200) => { if (r1 <= r0) return 0; const h = (r1 - r0) / N; let s = 0; for (let i = 0; i <= N; i++) { const r = r0 + i * h, wgt = i === 0 || i === N ? 1 : i % 2 ? 4 : 2; s += wgt * 4 * Math.PI * r * r * rho; } return s * h / 3; };
+// katlar: [[iç, dış, ρ], ...] ; r'nin içindeki kütle
+const kbM = (katlar, r) => katlar.reduce((m, [a, b, rho]) => m + kbKatman(a, Math.min(b, r), rho), 0);
+const kbG = (katlar, r) => GKB * kbM(katlar, r) / (r * r);
+const kbGez = (q, rc, rm, R) => [[0, q * R, rc], [q * R, R, rm]];
+const kb = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-kutlecekim-kabuk-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const Ms = s.g0 * 1 / GKB; return kb(GKB * Ms / Math.pow(s.n, 2), 2); } // R = 1 birim
+  if (k === 2) { const L = kbGez(s.q, s.rc, s.rm, 1); return kb(kbM(L, s.q) / kbM(L, 1), 2); }
+  if (k === 3) { const L = kbGez(s.q, s.rc, s.rm, 1e6); return kb(kbG(L, s.q * 1e6) / kbG(L, 1e6), 2); }
+  if (k === 4) { const rho = 1000; return kb(kbG([[s.a, 1, rho]], 1) / kbG([[0, 1, rho]], 1), 3); }
+  return kb(GKB * s.M1 * 1e22 / Math.pow(s.r * 1e6, 2), 2);
+};
+S["fiz12-kutlecekim-kabuk-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let lo = 1, hi = 100; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (s.g0 / (m * m) > s.gP) lo = m; else hi = m; } return kb((lo + hi) / 2, 2); }
+  if (k === 2) { const R = s.R * 1e6; let lo = 1, hi = 1e6; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (kbG([[0, R, m]], R) < s.g) lo = m; else hi = m; } return kb((lo + hi) / 2, 0); }
+  if (k === 3) { const L = kbGez(s.q, s.rc, s.rm, 1); return kb(kbM(L, 1) / (4 / 3 * Math.PI), 0); }
+  if (k === 4) { const L = [[s.a, 1, 2000]]; return kb(kbG(L, s.b) / kbG(L, 1), 3); }
+  return kb(GKB * (s.M1 + s.M2) * 1e24 / Math.pow(s.r * 1e7, 2), 3);
+};
+S["fiz12-kutlecekim-kabuk-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const R = s.R * 1e6; return kb(kbG(kbGez(s.q, s.rc, s.rm, R), R), 2); }
+  if (k === 2) { const R = s.R * 1e6; return kb(kbG(kbGez(s.q, s.rc, s.rm, R), s.s * R), 2); }
+  if (k === 3) { const r1 = s.r1 * 1e6, r2 = s.k * r1, Mi = Math.pow(s.v1 * 1e3, 2) * r1 / GKB, Mt = Math.pow(s.v2 * 1e3, 2) * r2 / GKB; return kb((Mt - Mi) / 1e23, 2); }
+  if (k === 4) { const R = 1e6, M = kbM(kbGez(s.q, s.rc, s.rm, R), R), r = s.n * R; return kb(2 * Math.PI * r / Math.sqrt(GKB * M / r) / 3600, 2); }
+  const R = s.R * 1e6; return kb(kbG([[s.a * R, R, s.rho]], R), 2);
+};
+S["fiz12-kutlecekim-kabuk-acik"] = { parts: {
+  0: (s) => kb(kbM(kbGez(s.q, s.rc, s.rm, 1), 1) / (4 / 3 * Math.PI), 0),
+  1: (s) => { const R = s.R * 1e6; return kb(kbG(kbGez(s.q, s.rc, s.rm, R), R), 2); },
+  2: (s) => { const R = s.R * 1e6; return kb(kbG(kbGez(s.q, s.rc, s.rm, R), s.q * R), 2); },
+} };
+
 module.exports = S;
