@@ -142,4 +142,33 @@ S["fiz12-cembersel-tegetsel-ivme-zor"] = (s) => {
   { const at = 1, v = turSonra(at, s.r, s.s); return aciDan(ivmeler(v, s.r, at)[1] / at); }
 };
 S["fiz12-cembersel-tegetsel-ivme-acik"] = { parts: { 0: (s) => yuz(ivmeler(s.v, s.r, s.at)[1]), 1: (s) => yuz(ivmeler(s.v, s.r, s.at)[2]) } };
+// c12-yapay-cekim: ivmeler a = ω²r tanımından; ters sorular ikiye bölmeyle; düşen top eylemsiz çerçevede düz çizgi benzetimi.
+const P314 = 3.14, gY = 10;
+const ikiye = (h, lo, hi) => { const a = h(lo) > 0; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((h(m) > 0) === a) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-cembersel-yapay-cekim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const w = 2 * P314 / s.T; return r(w * w * s.r, 2); }
+  if (k === 2) return r(ikiye((n) => Math.pow(2 * P314 * n / 60, 2) * s.r - gY, 0, 100), 2);
+  if (k === 3) return r(s.w * s.w * s.r, 1);
+  if (k === 4) return r(ikiye((v) => v * v / s.r - gY, 0, 1000), 1);
+  return r(s.m * s.w * s.w * s.r, 0);
+};
+S["fiz12-cembersel-yapay-cekim-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(ikiye((R) => Math.pow(2 * P314 * s.n / 60, 2) * R - gY, 0, 1e5), 0);
+  if (k === 2) { const w2 = gY / s.r; return r(100 * (w2 * s.r - w2 * (s.r - s.h)) / (w2 * s.r), 1); }
+  if (k === 3) { const w2 = gY / s.r1; return r(w2 * s.k * s.r1, 2); }
+  if (k === 4) return r(ikiye((T) => 4 * P314 * P314 * s.r / (T * T) - gY, 0.1, 1e4), 1);
+  { const v = Math.sqrt(gY * s.r); return r((v + s.u) * (v + s.u) / s.r, 2); }
+};
+S["fiz12-cembersel-yapay-cekim-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const v = Math.sqrt(gY * s.r); return r(ikiye((u) => (v - u) * (v - u) / s.r - 5, 0, v), 1); }
+  if (k === 2) { const w = Math.sqrt(gY / s.r), x0 = s.r - s.h, vy = w * x0; return r(ikiye((t) => Math.hypot(x0, vy * t) - s.r, 0, 100), 2); }
+  if (k === 3) { const w2 = gY / s.r, n = 20000, dx = s.r / n; let W = 0; for (let i = 0; i < n; i++) W += s.m * w2 * (i + 0.5) * dx * dx; return r(W / 1000, 1); }
+  if (k === 4) { const R = s.h / (s.p / 100); return r(ikiye((T) => 4 * P314 * P314 * R / (T * T) - gY, 0.1, 1e4), 1); }
+  { const L = 100, r1 = L * s.m2 / (s.m1 + s.m2), r2 = L - r1, w2 = gY / r1; return r(w2 * r2, 2); }
+};
+S["fiz12-cembersel-yapay-cekim-acik"] = { parts: { 0: (s) => { const w = 2 * P314 / s.T; return r(w * w * s.r, 2); }, 1: (s) => r(2 * P314 / s.T * s.r, 1) } };
+
 module.exports = S;
