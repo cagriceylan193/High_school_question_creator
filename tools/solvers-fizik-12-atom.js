@@ -387,4 +387,48 @@ S["fiz12-atom-rtg-acik"] = { parts: {
   2: (s) => rtr(rtBis((t) => rtN(1, 88, t), 0.1, 0, 1e5), 1),
 } };
 
+// --- a12-moderator: esnek çarpışmalar momentum ve enerji korunumuyla sayısal çözülür (1B için ikinci dereceden
+//     denklemin kökü, 2B için kütle merkezi çerçevesinde açı taraması); çarpışma sayıları tek tek sayılır. ---
+const mor = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+// 1B merkezî esnek çarpışma: m1 = 1, hız v; m2 = A durgun. Sonuç [v1', v2'] (ikinci kök; v1' = v çözümü atılır)
+const mo1B = (A, v) => { // momentum: v = a + A·b; enerji: v² = a² + A·b² ⇒ b'yi ikiye bölmeyle bul (b > 0)
+  const g = (b) => { const a = v - A * b; return a * a + A * b * b - v * v; };
+  let lo = 1e-12 * v, hi = 2 * v / A * 1.5; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (g(m) < 0) lo = m; else hi = m; }
+  const b = (lo + hi) / 2; return [v - A * b, b]; };
+// 2B: laboratuvar saçılma açısı θ için nötronun enerji oranı (KM çerçevesinde χ taranır)
+const mo2B = (A, th) => { const vc = 1 / (A + 1), u = A / (A + 1); // KM hızı ve nötronun KM'ye göre hızı (v = 1)
+  const lab = (chi) => { const x = vc + u * Math.cos(chi), y = u * Math.sin(chi); return [Math.atan2(y, x) * 180 / Math.PI, x * x + y * y]; };
+  let lo = 0, hi = Math.PI; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (lab(m)[0] < th) lo = m; else hi = m; } return lab((lo + hi) / 2)[1]; };
+const moXi = (k) => [1, 0.725, 0.158][k - 1];
+const moA = (j) => [2, 9, 12, 16][j - 1];
+S["fiz12-atom-moderator-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const [a] = mo1B(moA(s.j), 1); return mor(s.E0 * a * a, 2); }
+  if (k === 2) { const A = moA(s.j), [, b] = mo1B(A, 1); return mor(s.E0 * A * b * b, 2); }
+  if (k === 3) { const [a] = mo1B(s.A, 1); return mor(Math.abs(a), 2); }
+  if (k === 4) return mor(Math.sqrt(2 * s.E * 1.6e-19 / 1.67e-27), 0);
+  { const LN = mor(Math.log(s.E0 * 1e6 / 0.025), 1); return mor(LN / moXi(s.k), 0); }
+};
+S["fiz12-atom-moderator-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const A = [2, 9, 12][s.i - 1]; let E = 2e6, n = 0; const [a] = mo1B(A, 1); while (E >= s.El) { E *= a * a; n++; } return n; }
+  if (k === 2) { const q = s.q / 100; let lo = 1.01, hi = 100; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; const [a] = mo1B(m, 1); if (a * a < q) lo = m; else hi = m; } return mor((lo + hi) / 2, 0); }
+  if (k === 3) { const xa = [0.158, 0.158, 0.725][s.i - 1], xb = [1, 0.725, 1][s.i - 1]; return mor(xb / xa, 2); }
+  if (k === 4) return mor(s.E0 * mo2B(1.0000001, s.th), 2);
+  return mor(2e6 * Math.exp(-s.n * 0.725), 0);
+};
+S["fiz12-atom-moderator-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return mor(s.E0 * mo2B(moA(s.j), 90), 2);
+  if (k === 2) { const A = moA(s.j), v = Math.sqrt(2 * s.E0 * 1.6e-13 / 1.67e-27), [, b] = mo1B(A, v); return mor(b / 1e6, 2); }
+  if (k === 3) { const c = [2, 2, 1][s.j - 1], s1 = [20, 3.4, 6.1][s.j - 1], x1 = [1, 0.725, 0.209][s.j - 1]; const p1 = c * s1 / (c * s1 + 3.8); return mor(18.2 / (p1 * x1 + (1 - p1) * 0.12), 0); }
+  if (k === 4) { const E1 = s.E0 * mo2B(1.0000001, s.th), [a] = mo1B(12, 1); return mor(E1 * a * a, 3); }
+  return mor(Math.sqrt(2 * 1.38e-23 * s.T / 1.67e-27), 0);
+};
+S["fiz12-atom-moderator-acik"] = { parts: {
+  0: (s) => { const A = [2, 12][s.i - 1], [a] = mo1B(A, 1); return mor(s.E0 * a * a, 3); },
+  1: (s) => { const A = [2, 12][s.i - 1], [, b] = mo1B(A, 1); return mor(s.E0 * A * b * b, 3); },
+  2: (s) => mor(mor(Math.log(s.E0 * 1e6 / 0.025), 1) / [0.725, 0.158][s.i - 1], 0),
+} };
+
 module.exports = S;
