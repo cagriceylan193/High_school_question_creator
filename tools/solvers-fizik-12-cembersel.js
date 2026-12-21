@@ -267,4 +267,39 @@ S["fiz12-cembersel-donen-sivi-zor"] = (s) => {
 };
 S["fiz12-cembersel-donen-sivi-acik"] = { parts: { 0: (s) => r(yuzeyZ(s.w, s.R) * 100, 1), 1: (s) => r(s.w * s.w * s.R / 10, 2) } };
 
+// --- c12-acisal-ivme: dönme adım adım ilerletilir (yamuk kuralı; sabit α'da tam), ters sorular ikiye bölmeyle ---
+const aiSim = (w0, al, T, n = 2000) => { const dt = T / n; let w = w0, th = 0; for (let i = 0; i < n; i++) { const w2 = w + al * dt; th += (w + w2) / 2 * dt; w = w2; } return { w, th }; };
+const aiRpm = (n) => n * 2 * Math.PI / 60, aiTur = (th) => th / (2 * Math.PI);
+const aiBis = (fn, hedef, lo, hi) => { const art = fn(hi) > fn(lo); for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((fn(m) < hedef) === art) lo = m; else hi = m; } return (lo + hi) / 2; };
+const ai = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-cembersel-acisal-ivme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ai(aiBis((al) => aiSim(aiRpm(s.n), -al, s.t).w, 0, 0, 1000), 2);
+  if (k === 2) return ai(aiTur(aiSim(0, s.a, s.t).th), 1);
+  if (k === 3) return ai(aiSim(0, s.a, s.t).w * 60 / (2 * Math.PI), 0);
+  if (k === 4) { const w0 = aiRpm(s.n); return ai(aiBis((al) => aiTur(aiSim(w0, -al, w0 / al).th), s.N, 1e-4, 1000), 2); }
+  return ai(aiSim(0, s.a, s.t).w * s.r, 2);
+};
+S["fiz12-cembersel-acisal-ivme-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const w0 = aiRpm(s.n); return ai(aiTur(aiSim(w0, -w0 / s.t, s.t).th), 1); }
+  if (k === 2) return ai(aiBis((T) => aiTur(aiSim(0, s.a, T).th), s.N, 0, 1e4), 2);
+  if (k === 3) { const w1 = aiRpm(s.n1), w2 = aiRpm(s.n2); return ai(aiBis((al) => aiTur(aiSim(w1, al, (w2 - w1) / al).th), s.N, 1e-4, 1e4), 2); }
+  if (k === 4) return ai(aiBis((T) => aiSim(0, s.a, T).w, aiRpm(s.n), 0, 1e4), 2);
+  const al = s.a / s.r, T = aiBis((T) => aiSim(0, al, T).th * s.r, s.d, 0, 1e4); return ai(aiSim(0, al, T).w, 2);
+};
+S["fiz12-cembersel-acisal-ivme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const w = aiSim(0, s.a, s.t).w, at = s.a * s.r, am = w * w * s.r; return ai(Math.hypot(at, am), 2); }
+  if (k === 2) { const w = aiRpm(s.n); return ai(aiTur(aiSim(0, w / s.t1, s.t1).th + aiSim(w, 0, s.t2).th + aiSim(w, -w / s.t3, s.t3).th), 0); }
+  if (k === 3) { const w0 = aiRpm(s.n), al = w0 / s.T, onceki = aiSim(w0, -al, s.T - 1).th, tum = aiSim(w0, -al, s.T).th; return ai(aiTur(tum - onceki), 3); }
+  if (k === 4) { const al = 1, tanp = { 37: 0.75, 45: 1, 53: 4 / 3 }[s.ph], t = aiBis((t) => Math.pow(aiSim(0, al, t).w, 2) / al, tanp, 0, 100); return ai(aiSim(0, al, t).th * s.r, 2); }
+  const alB = s.a * s.ra / s.rb; return ai(aiTur(aiSim(0, alB, s.t).th), 1);
+};
+S["fiz12-cembersel-acisal-ivme-acik"] = { parts: {
+  0: (s) => ai(aiRpm(s.n) / s.t, 2),
+  1: (s) => { const w0 = aiRpm(s.n); return ai(aiTur(aiSim(w0, -w0 / s.t, s.t).th), 1); },
+  2: (s) => { const w0 = aiRpm(s.n); return ai(aiSim(w0, -w0 / s.t, s.t / 2).w * s.r, 2); },
+} };
+
 module.exports = S;
