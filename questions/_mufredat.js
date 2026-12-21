@@ -2114,6 +2114,10 @@ QB.curriculum({
   "fiz12-modern-yuklenen-kure-orta": 12,  // FİZ.12.4.2 fotoelektrik olay (ışıkla yüklenen yalıtılmış küre)
   "fiz12-modern-yuklenen-kure-zor": 12,  // FİZ.12.4.2 fotoelektrik olay (ışıkla yüklenen yalıtılmış küre)
   "fiz12-modern-yuklenen-kure-acik": 12,  // FİZ.12.4.2 fotoelektrik olay (ışıkla yüklenen yalıtılmış küre)
+  "fiz12-modern-lazer-atim-kolay": 12,  // FİZ.12.4.2 foton kavramı; FİZ.12.4.4 modern fizik uygulamaları (lazer)
+  "fiz12-modern-lazer-atim-orta": 12,  // FİZ.12.4.2 foton kavramı; FİZ.12.4.4 modern fizik uygulamaları (lazer)
+  "fiz12-modern-lazer-atim-zor": 12,  // FİZ.12.4.2 foton kavramı; FİZ.12.4.4 modern fizik uygulamaları (lazer)
+  "fiz12-modern-lazer-atim-acik": 12,  // FİZ.12.4.2 foton kavramı; FİZ.12.4.4 modern fizik uygulamaları (lazer)
   // --- questions/fizik-12-bhh.js, ek aile (#222) ---
   "fiz12-bhh-ust-blok-kolay": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ust-blok-orta": 0,  // BHH Maarif'te yok (AYT)

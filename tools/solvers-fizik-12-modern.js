@@ -420,4 +420,40 @@ S["fiz12-modern-yuklenen-kure-acik"] = { parts: {
   2: (s) => ykr(ykQs(s.Rc / 100, ykEk(s.l, s.W)) / ykE / 1e8, 2),
 } };
 
+// m12-lazer-atim: fotonlar tek tek sayılır gibi enerji bütçesi kurulur (E_foton = h·f, f = c/λ); güç–enerji–zaman ilişkileri
+// birimler SI'ya çevrilerek ayrı ayrı uygulanır.
+const lzR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const LZh = 6.63e-34, LZc = 3e8, LZe = 1.6e-19;
+const lzFoton = (lamNm) => LZh * (LZc / (lamNm * 1e-9)); // J
+const lzDaire = (Dmm) => Math.PI * Math.pow((Dmm * 1e-3) / 2, 2);
+S["fiz12-modern-lazer-atim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return lzR((s.P * 1e-3) / lzFoton(s.lam) / 1e15, 2);
+  if (k === 2) return lzR(((s.P * 1) / (s.fr * 1e3)) * 1e3, 2);
+  if (k === 3) return lzR((s.E * 1e-3) / (s.tau * 1e-9) / 1e3, 1);
+  if (k === 4) return lzR((s.P * 1e-3) / lzDaire(s.D), 0);
+  return lzR((lzFoton(s.lam) / LZe) * (1240 / (LZh * LZc / LZe / 1e-9)), 2); // hc = 1240 eV·nm verildiği için ölçeklenir
+};
+S["fiz12-modern-lazer-atim-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return lzR((s.E * 1e-3) / lzFoton(s.lam) / 1e15, 2);
+  if (k === 2) return lzR(s.P / (s.E * 1e-3) / 1e3, 1);
+  if (k === 3) { let lo = 100, hi = 3000; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if ((s.P * 1e-3) / lzFoton(m) < s.N * 1e15) lo = m; else hi = m; } return lzR(lo, 0); }
+  if (k === 4) { const Ea = s.Pt * 1e3 * s.tau * 1e-9; return lzR(Ea * s.fr * 1e3, 2); }
+  return lzR((s.eta * s.P * s.t) / (s.m * 4.18), 2);
+};
+S["fiz12-modern-lazer-atim-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return lzR((s.Pt * 1e3 * s.tau * 1e-9) / lzFoton(s.lam) / 1e15, 2);
+  if (k === 2) return lzR((s.E * 1e-3) / (s.tau * 1e-9) / lzDaire(s.D) / 1e10, 2);
+  if (k === 3) { let n = 0, Q = 0; while (Q < s.Q - 1e-12) { n++; Q += s.eta * s.E * 1e-3; } return n; }
+  if (k === 4) return lzR((((s.P * 1e-3) / lzFoton(s.lam)) * lzDaire(s.a)) / lzDaire(s.D) / 1e12, 2);
+  return lzR(((s.P1 * 1e-3) / lzFoton(s.l1)) / ((s.P2 * 1e-3) / lzFoton(s.l2)), 2);
+};
+S["fiz12-modern-lazer-atim-acik"] = { parts: {
+  0: (s) => lzR((lzFoton(s.lam) / LZe) * (1240 / (LZh * LZc / LZe / 1e-9)), 2),
+  1: (s) => lzR((s.P * 1e-3) / lzFoton(s.lam) / 1e15, 2),
+  2: (s) => lzR((s.P * 1e-3) / lzDaire(s.D), 0),
+} };
+
 module.exports = S;
