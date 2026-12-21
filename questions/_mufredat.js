@@ -1951,4 +1951,8 @@ QB.curriculum({
   "fiz12-bhh-enerji-paylasimi-orta": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-enerji-paylasimi-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-enerji-paylasimi-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-sarkac-gerilme-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-sarkac-gerilme-orta": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-sarkac-gerilme-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-sarkac-gerilme-acik": 0,  // BHH Maarif'te yok (AYT)
 });

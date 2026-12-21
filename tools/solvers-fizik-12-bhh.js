@@ -139,4 +139,39 @@ S["fiz12-bhh-enerji-paylasimi-zor"] = (s) => {
   { const w2 = (s.v1 * s.v1 - s.v2 * s.v2) / (s.x2 * s.x2 - s.x1 * s.x1); return Math.round(Math.sqrt(s.x1 * s.x1 + s.v1 * s.v1 / w2)); }
 };
 S["fiz12-bhh-enerji-paylasimi-acik"] = { parts: { 0: (s) => r2(0.5 * s.k * s.A * s.A), 1: (s) => r2(Math.sqrt(2 * Ek(s.k, s.A, s.A / 2) / s.m)) } };
+// b12-sarkac-gerilme: sarkaç denklemi θ'' = −(g/L)·sin θ sayısal çözülür (küçük açılı sorularda sin θ ≈ θ ile), hız ve gerilme
+// benzetimden okunur; büyük açılı sorular enerji ve Newton yasasıyla ayrıca hesaplanır.
+const gS = 10;
+const sarkacBenzet = (L, th0, dogrusal) => { // en alttaki açısal hız (rad/s): θ = 0'a varana kadar adım adım
+  let th = th0, w = 0; const dt = 1e-5;
+  while (th > 0) { const a = -(gS / L) * (dogrusal ? th : Math.sin(th)); w += a * dt; th += w * dt; }
+  return Math.abs(w);
+};
+const COS0 = { 30: 0.866, 37: 0.8, 45: Math.SQRT1_2, 53: 0.6, 60: 0.5 };
+S["fiz12-bhh-sarkac-gerilme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const L = gS * Math.pow(s.T / (2 * 3.14), 2); return r1(100 * sarkacBenzet(L, s.A / 100 / L, true) * L); }
+  if (k === 2) return r2(sarkacBenzet(s.L, s.A / s.L, true) * s.L);
+  if (k === 3) { const v = sarkacBenzet(s.L, s.A / s.L, true) * s.L; return r2(s.m * gS + s.m * v * v / s.L); }
+  if (k === 4) return r2(gS / s.L * s.A);
+  { const v = sarkacBenzet(s.L, s.A / s.L, true) * s.L; return r1(0.5 * s.m * v * v * 1000); }
+};
+S["fiz12-bhh-sarkac-gerilme-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r1(100 * bol2((A) => sarkacBenzet(s.L, A / s.L, true) * s.L - s.v, 1e-6, 1));
+  if (k === 2) return r1(100 * bol2((A) => { const v = sarkacBenzet(s.L, A / s.L, true) * s.L; return s.m * gS + s.m * v * v / s.L - s.T; }, 1e-6, s.L));
+  if (k === 3) { const w = Math.sqrt(gS / s.L), x = s.A / s.k; return r2(w * Math.sqrt(s.A * s.A - x * x)); }
+  if (k === 4) return r1(100 * s.v * s.T / (2 * 3.14));
+  { const t0 = s.A / s.L, v = sarkacBenzet(s.L, t0, true) * s.L, Tmax = gS + v * v / s.L, Tmin = gS * (1 - t0 * t0 / 2); return Math.round(1000 * Tmax / Tmin) / 1000; }
+};
+S["fiz12-bhh-sarkac-gerilme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const th = s.t0 * 3.14 / 180, gercek = Math.sqrt(2 * gS * (1 - COS0[s.t0])), bhh = th * Math.sqrt(gS); return r1(100 * (bhh / gercek - 1)); }
+  if (k === 2) { const v2 = 2 * gS * (1 - COS0[s.t0]); return r1(s.m * gS + s.m * v2); }
+  if (k === 3) return [30, 37, 53, 60].find((a) => Math.abs(3 - 2 * COS0[a] - s.k) < 1e-9);
+  if (k === 4) return r2(Math.sqrt(2 * gS * s.L * (COS0[s.t1] - COS0[s.t0])));
+  return r2(s.m * gS * s.L * (1 - COS0[s.t0]));
+};
+S["fiz12-bhh-sarkac-gerilme-acik"] = { parts: { 0: (s) => r2(sarkacBenzet(s.L, s.A / s.L, true) * s.L), 1: (s) => { const v = sarkacBenzet(s.L, s.A / s.L, true) * s.L; return r2(s.m * gS + s.m * v * v / s.L); } } };
+
 module.exports = S;
