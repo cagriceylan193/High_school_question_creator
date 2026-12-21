@@ -1905,6 +1905,10 @@ QB.curriculum({
   "fiz12-cembersel-vites-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareket (bisiklet vitesi, dişli ve zincir)
   "fiz12-cembersel-vites-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareket (bisiklet vitesi, dişli ve zincir)
   "fiz12-cembersel-vites-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (bisiklet vitesi, dişli ve zincir)
+  "fiz12-cembersel-optik-disk-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareket (sabit çizgisel hızla dönen optik disk)
+  "fiz12-cembersel-optik-disk-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareket (sabit çizgisel hızla dönen optik disk)
+  "fiz12-cembersel-optik-disk-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareket (sabit çizgisel hızla dönen optik disk)
+  "fiz12-cembersel-optik-disk-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (sabit çizgisel hızla dönen optik disk)
   // --- questions/fizik-12-vektor.js (#222) ---
   "fiz12-vektor-ip-yay-kolay": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
   "fiz12-vektor-ip-yay-ters-orta": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)

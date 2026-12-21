@@ -619,4 +619,40 @@ S["fiz12-cembersel-vites-acik"] = { parts: {
   2: (s) => r(bvHiz(60, s.N1, s.N2, s.R), 2),
 } };
 
+// c12-optik-disk: sarmal iz r(θ) = r₁ + pθ/(2π) olarak alınır; iz uzunluğu ds = √(r² + (p/2π)²)dθ sayısal toplanarak
+// bulunur (Simpson). Yarı süre yarıçapı ikiye bölmeyle, devir ve hızlar ω = v/r ile hesaplanır.
+const odR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const odUzun = (r1, r2, p) => { const k = p / (2 * Math.PI), T = (r2 - r1) / k, n = 20000, h = T / n; const g = (t) => Math.hypot(r1 + k * t, k); let s = g(0) + g(T); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * g(i * h); return s * h / 3; }; // m
+const odBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+const odN = (v, rcm) => v / (rcm / 100) * 60 / (2 * Math.PI);
+S["fiz12-cembersel-optik-disk-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(odN(s.v, s.r));
+  if (k === 2) return odR(s.v / (s.r / 100), 1);
+  if (k === 3) { const w = s.v / (s.r / 100); return odR(w * w * s.r / 100, 1); }
+  if (k === 4) return odR(odN(1, s.r1) / odN(1, s.r2), 2);
+  return odR(60 / odN(s.v, s.r) * 1000, 1);
+};
+S["fiz12-cembersel-optik-disk-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return odR(odBol((r) => odN(s.v, r) - s.n, 0.01, 100), 2);
+  if (k === 2) return odR(odUzun(s.r1 / 100, s.r2 / 100, s.p * 1e-6) / 1000, 2);
+  if (k === 3) return odR(s.L * 1000 / s.v / 60, 1);
+  if (k === 4) return odR(s.n / 60 * 2 * Math.PI * s.r / 100, 2);
+  return Math.round((s.r2 - s.r1) / 100 / (s.p * 1e-6));
+};
+S["fiz12-cembersel-optik-disk-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return odR((s.v / (s.r1 / 100) - s.v / (s.r2 / 100)) / (s.t * 60) * 1000, 2);
+  if (k === 2) return odR(odUzun(s.r1 / 100, s.r2 / 100, s.p * 1e-6) / s.v / 60, 1);
+  if (k === 3) return odR(s.n / 60 * 2 * Math.PI * s.r / 100 / (s.b * 1e-6) / 1e6, 2);
+  if (k === 4) { const p = 1.6e-6, top = odUzun(s.r1 / 100, s.r2 / 100, p); return odR(odBol((r) => odUzun(s.r1 / 100, r, p) - top / 2, s.r1 / 100 + 1e-4, s.r2 / 100) * 100, 2); }
+  return odR(s.v / (s.r / 100) * s.Rk / 100, 2);
+};
+S["fiz12-cembersel-optik-disk-acik"] = { parts: {
+  0: (s) => Math.round(odN(s.v, s.r1)),
+  1: (s) => Math.round(odN(s.v, s.r2)),
+  2: (s) => odR(odUzun(s.r1 / 100, s.r2 / 100, s.p * 1e-6) / s.v / 60, 1),
+} };
+
 module.exports = S;
