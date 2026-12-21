@@ -448,20 +448,20 @@
   const baF = (f, o) => {
     const s = f.svg(340, 220), yz = 200, ax = 110, th = ((o.th || 0) * Math.PI) / 180, Lp = 120;
     const bx = ax + Lp * Math.sin(th), by = yz - Lp * Math.cos(th), rb = 24;
-    s.add(f.line(16, yz, 324, yz, "ln"), f.rect(ax - 6, yz - 4, 12, 4, "obj"));
+    s.add(f.line(16, yz, 324, yz, "ln")); if (!o.iki) s.add(f.rect(ax - 6, yz - 4, 12, 4, "obj"));
     if (o.iki) { const a = ((o.iki || 30) * Math.PI) / 180, x1 = bx - Lp * Math.sin(a), x2 = bx + Lp * Math.sin(a); s.add(f.line(x1, yz, bx, by + rb, "ln"), f.line(x2, yz, bx, by + rb, "ln"), f.rect(x1 - 6, yz - 4, 12, 4, "obj"), f.rect(x2 - 6, yz - 4, 12, 4, "obj")); }
     else s.add(f.line(ax, yz - 4, bx, by + rb * 0.9, "ln"));
     s.add(f.path(`M${bx - 3},${by + rb} L${bx + 3},${by + rb} L${bx},${by + rb - 4} Z`, "obj"), f.circle(bx, by, rb, "liq"), f.circle(bx, by, rb, "ln"));
     if (o.ok !== false) {
       s.add(f.arrow(bx, by - rb - 2, bx, by - rb - 32, "acc", 6), H(f, bx + 8, by - rb - 22, o.eB || "B", { size: 10, a: "start" }));
-      if (o.F) s.add(f.arrow(bx + rb + 2, by, bx + rb + 40, by, "acc", 6), H(f, bx + rb + 22, by - 10, o.F, { size: 10 }));
+      if (o.F) s.add(f.arrow(bx + rb + 2, by, bx + rb + 40, by, "acc", 6), H(f, bx + rb + 30, by + 16, o.F, { size: 10 }));
       if (o.eW) s.add(f.arrow(bx - 8, by + rb - 6, bx - 8, by + rb + 22, "acc", 6), H(f, bx - 14, by + rb + 14, o.eW, { size: 10, a: "end" }));
     }
     if (o.ruzgar !== false && !o.iki) [cyR(by - 18), cyR(by + 4), cyR(by + 26)].forEach((y) => s.add(f.arrow(20, y, 58, y, "thin", 5)));
-    if (th > 0.05 && !o.iki) { s.add(f.dashed(ax, yz - 4, ax, yz - 70)); const r = 40; s.add(f.path(`M${ax},${yz - 4 - r} A${r},${r} 0 0 1 ${ax + r * Math.sin(th)},${yz - 4 - r * Math.cos(th)}`, "thin"), H(f, ax + 6 + 50 * Math.sin(th / 2), yz - 4 - 50 * Math.cos(th / 2), o.etT || "θ", { size: 10, a: "start" })); }
-    if (o.etL) s.add(H(f, (ax + bx) / 2 - 8, (yz + by) / 2 + 8, o.etL, { size: 10, a: "end" }));
+    if (th > 0.05 && !o.iki) { s.add(f.dashed(ax, yz - 4, ax, yz - 70)); const r = 40; s.add(f.path(`M${ax},${yz - 4 - r} A${r},${r} 0 0 1 ${ax + r * Math.sin(th)},${yz - 4 - r * Math.cos(th)}`, "thin"), (th < 0.55 ? H(f, ax - 8, yz - 40, o.etT || "θ", { size: 10, a: "end" }) : H(f, ax + 6 + 50 * Math.sin(th / 2), yz - 4 - 50 * Math.cos(th / 2), o.etT || "θ", { size: 10, a: "start" }))); }
+    if (o.etL) s.add(H(f, (ax + bx) / 2 + 12, (yz + by) / 2 + 16, o.etL, { size: 10, a: "start" }));
     (o.ust || []).forEach((t, i) => s.add(H(f, 334, 18 + 17 * i, t, { a: "end", size: 11 })));
-    if (o.alt) s.add(H(f, 8, 214, o.alt, { a: "start", size: 11, cls: "mut" }));
+    if (o.alt) s.add(H(f, 8, 18, o.alt, { a: "start", size: 11, cls: "mut" }));
     return s;
   };
   const cyR = (y) => Math.max(30, Math.min(170, y));
@@ -536,7 +536,7 @@
         text: X((w) => w("Zarfı ve yükü toplam {m} kg olan helyumlu bir balon rüzgârda dengede; ipi düşeyle {th}° açı yapıyor ve ipteki gerilme {T} N ölçülüyor. Balonun hacmi kaç m³'tür? ", "A helium balloon whose envelope and load total {m} kg rests in the wind with its string at {th}° to the vertical and a tension of {T} N. What is the balloon's volume, in m³? ", "Ein Heliumballon mit Hülle und Last von {m} kg steht im Wind still; die Schnur bildet {th}° mit der Senkrechten und trägt {T} N. Wie groß ist das Ballonvolumen in m³? ") + ban(w) + " " + BAG(w)) },
       { unit: BADR, decimals: 1, vars: { V: { values: [8, 10] }, m: { values: [2, 3] }, F: { values: [20, 30] }, p: { values: [10, 20, 25] }, o: `round(10 * atan(F / (10.2 * V * (1 - p / 100) - 10 * m))) / 10` }, where: ["10.2 * V * (1 - p / 100) - 10 * m > 10", HBA(`atan(F / (10.2 * V * (1 - p / 100) - 10 * m))`, 1), ...dist(["o", `atan(F / ${BAL})`, `atan(F / ${BAL}) * (1 + p / 100)`, `atan(F / (12 * V * (1 - p / 100) - 10 * m))`], 1)], answer: "o", distractors: [`atan(F / ${BAL})`, `atan(F / ${BAL}) * (1 + p / 100)`, `atan(F / (12 * V * (1 - p / 100) - 10 * m))`],
         steps: X((w) => [w("Hacim yüzde {p} azalınca V' = {=V*(1-p/100):2} m³; L' = 10,2·V' − 10·{m} = {=10.2*V*(1-p/100)-10*m:2} N.", "With {p} % less volume V' = {=V*(1-p/100):2} m³; L' = 10.2·V' − 10·{m} = {=10.2*V*(1-p/100)-10*m:2} N.", "Mit {p} % weniger Volumen V' = {=V*(1-p/100):2} m³; L' = 10,2·V' − 10·{m} = {=10.2*V*(1-p/100)-10*m:2} N."), w("tan θ' = F/L' ⇒ θ' ≈ {o}°.", "tan θ' = F/L' ⇒ θ' ≈ {o}°.", "tan θ' = F/L' ⇒ θ' ≈ {o}°.")]),
-        figure: (v, f) => baF(f, { th: Math.atan2(v.F, 10.2 * v.V * (1 - v.p / 100) - 10 * v.m) * 180 / Math.PI, F: "F = " + v.F + " N", ust: ["V = " + v.V + " m³", "m = " + v.m + " kg", "ΔV = %" + v.p, "θ' = ?"], alt: FC(f, "sızıntı", "leak", "Leck") }),
+        figure: (v, f) => baF(f, { th: Math.atan2(v.F, 10.2 * v.V * (1 - v.p / 100) - 10 * v.m) * 180 / Math.PI, F: "F = " + v.F + " N", ust: ["V = " + v.V + " m³", "m = " + v.m + " kg", FC(f, "ΔV = %" + v.p, "ΔV = " + v.p + " %", "ΔV = " + v.p + " %"), "θ' = ?"], alt: FC(f, "sızıntı", "leak", "Leck") }),
         text: X((w) => w("Hacmi {V} m³, zarfı ve yükü {m} kg olan helyumlu bir balon rüzgârda (yatay {F} N) ipine bağlı duruyor. Balon gaz kaçırıp hacmi yüzde {p} küçülüyor; rüzgâr kuvveti değişmiyor. Yeni dengede ip düşeyle kaç derece açı yapar? ", "A helium balloon ({V} m³; envelope and load {m} kg) is tied in a horizontal wind of {F} N. It leaks and its volume shrinks by {p} %; the wind force stays the same. What angle with the vertical does the string make at the new equilibrium, in degrees? ", "Ein Heliumballon ({V} m³; Hülle und Last {m} kg) ist in einem waagerechten Wind von {F} N angebunden. Er verliert Gas, sein Volumen sinkt um {p} %; die Windkraft bleibt. Welchen Winkel in Grad bildet die Schnur im neuen Gleichgewicht mit der Senkrechten? ") + ban(w)) },
       { unit: BAN, decimals: 1, vars: Object.assign({}, BAJ, { L: { values: [60, 80, 100] }, F: { values: [12, 18, 24] }, o: "round(10 * (L / cs + F / sn) / 2) / 10" }), where: [HBA("(L / cs + F / sn) / 2", 1), ...dist(["o", "L / (2 * cs)", "(L / cs - F / sn) / 2", "(L + F) / (2 * cs)"], 1), "L / cs - F / sn > 0"], answer: "o", distractors: ["L / (2 * cs)", "(L / cs - F / sn) / 2", "(L + F) / (2 * cs)"],
         steps: X((w) => [w("Yatay: T₁·sin α − T₂·sin α = F; düşey: (T₁ + T₂)·cos α = L.", "Horizontal: T₁·sin α − T₂·sin α = F; vertical: (T₁ + T₂)·cos α = L.", "Waagerecht: T₁·sin α − T₂·sin α = F; senkrecht: (T₁ + T₂)·cos α = L."), w("T₁ + T₂ = {L}/{cs} = {=L/cs:2} N, T₁ − T₂ = {F}/{sn} = {=F/sn:2} N.", "T₁ + T₂ = {L}/{cs} = {=L/cs:2} N, T₁ − T₂ = {F}/{sn} = {=F/sn:2} N.", "T₁ + T₂ = {L}/{cs} = {=L/cs:2} N, T₁ − T₂ = {F}/{sn} = {=F/sn:2} N."), w("Büyük gerilme T₁ = ({=L/cs:2} + {=F/sn:2})/2 ≈ {o} N.", "Larger tension T₁ = ({=L/cs:2} + {=F/sn:2})/2 ≈ {o} N.", "Größere Spannung T₁ = ({=L/cs:2} + {=F/sn:2})/2 ≈ {o} N.")]),
