@@ -402,6 +402,9 @@
     "matematik-logaritma2.js",
     "matematik-analiz2.js",
     "matematik-cebir2.js",
+    "matematik-trigonometri3.js",
+    "matematik-analitik2.js",
+    "matematik-fonksiyon3.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

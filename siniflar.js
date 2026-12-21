@@ -402,5 +402,8 @@
     "matematik-logaritma2.js": "11 ayt",
     "matematik-analiz2.js": "12 ayt",
     "matematik-cebir2.js": "12 ayt",
+    "matematik-trigonometri3.js": "12 ayt",
+    "matematik-analitik2.js": "ayt",
+    "matematik-fonksiyon3.js": "ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

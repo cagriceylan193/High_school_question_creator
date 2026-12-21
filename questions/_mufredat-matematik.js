@@ -210,4 +210,13 @@ QB.curriculum({
   "mat-ayt-polinom-bolme": 0,
   "mat-ayt-polinom-esitlik": 0,
   "mat-ayt-isaret-tablosu": 0,
+  "mat-ayt-trig-toplam-fark": 0,
+  "mat-ayt-trig-iki-kat": 0,
+  "mat-ayt-dogru-denklem": 0,
+  "mat-ayt-nokta-dogru-uzaklik": 0,
+  "mat-ayt-cember-denklem": 0,
+  "mat-ayt-donusum": 0,
+  "mat-ayt-fonksiyon-sayisi": 0,
+  "mat-ayt-tek-cift": 0,
+  "mat-ayt-olasilik-kural": 0,
 });
