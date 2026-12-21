@@ -1059,4 +1059,137 @@
       { figure: (v, f) => tepF(f, QT[qKey(["dt", "dd", "dhe3"], v)][0], QT[qKey(["dt", "dd", "dhe3"], v)][1], [], FC(f, "ders kitabı tablosu", "textbook table", "Lehrbuchtabelle")), text: qText(["dt", "dd", "dhe3"], "Bir tablodaki atom kütleleriyle ", "Using the atomic masses in a table, consider ", "Mit den Atommassen einer Tabelle betrachte ", "tepkimesini inceleyin. ", ". ", ". ") },
     ],
   });
+  // =====================================================================================
+  // Aile "a12-elektron-dalgasi": de Broglie dalga boyu λ = h/p. V gerilimiyle hızlanan elektron: λ = 1,23/√V nm.
+  // Bohr modelinde yörünge çevresi tam sayıda dalga boyu içerir: 2πr_n = n·λ, r_n = 0,053·n²/Z nm.
+  // =====================================================================================
+  // tabancaF: elektron tabancası ve dalga. o: { VEt, ust, alt, par (parçacık etiketi) }
+  const tabancaF = (f, o) => {
+    const s = f.svg(340, 190), cy = 96;
+    s.add(f.rect(20, cy - 30, 10, 60, "obj", 2), f.rect(80, cy - 30, 6, 24, "obj", 1), f.rect(80, cy + 6, 6, 24, "obj", 1));
+    s.add(H(f, 25, cy + 46, "−", { size: 13 }), H(f, 83, cy + 46, "+", { size: 13 }), ...(o.VEt === "" ? [] : [H(f, 54, cy - 38, o.VEt || "V", { size: 10 })]));
+    let d = `M96,${cy}`; for (let x = 96; x <= 300; x += 2) d += ` L${x},${(cy + 8 * Math.sin((x - 96) / 34 * 2 * Math.PI)).toFixed(1)}`;
+    s.add(f.circle(40, cy, 4, "dot"), f.arrow(44, cy, 78, cy, "acc", 5), f.path(d, "acc"), f.arrow(296, cy, 318, cy, "acc", 6));
+    s.add(f.dimH(130, 164, cy + 30, "λ", true), H(f, 230, cy - 18, o.par || "e⁻", { size: 11 }));
+    (o.ust || []).forEach((t, i) => s.add(H(f, 334, 16 + 16 * i, t, { a: "end", size: 11 })));
+    if (o.alt) s.add(H(f, 8, 182, o.alt, { a: "start", size: 11, cls: "mut" }));
+    return s;
+  };
+  // bohrF: çekirdek, n. yörünge ve üstünde n dalgalı duran dalga
+  const bohrF = (f, o) => {
+    const s = f.svg(340, 190), cx = 104, cy = 96, R = 62, n = o.n || 3;
+    s.add(f.circle(cx, cy, 6, "obj"), f.circle(cx, cy, R, "dash"));
+    let d = ""; for (let i = 0; i <= 360; i += 3) { const t = i * Math.PI / 180, rr = R + 8 * Math.sin(n * t); d += (i ? " L" : "M") + (cx + rr * Math.cos(t)).toFixed(1) + "," + (cy + rr * Math.sin(t)).toFixed(1); }
+    if (o.dalga !== false) s.add(f.path(d + " Z", "acc"));
+    s.add(f.line(cx, cy, cx + R * Math.cos(-0.8), cy + R * Math.sin(-0.8), "thin"), H(f, cx + 30 * Math.cos(-0.8) + 6, cy + 30 * Math.sin(-0.8) + 12, "r", { a: "start", size: 10 }));
+    (o.ust || []).forEach((t, i) => s.add(H(f, 334, 16 + 16 * i, t, { a: "end", size: 11 })));
+    if (o.alt) s.add(H(f, 334, 182, o.alt, { a: "end", size: 11, cls: "mut" }));
+    return s;
+  };
+  const EDN = ["(h = 6,6·10⁻³⁴ J·s; m_e = 9,1·10⁻³¹ kg; V voltla hızlanan elektron için λ = 1,23/√V nm.)", "(h = 6.6·10⁻³⁴ J·s; m_e = 9.1·10⁻³¹ kg; for an electron accelerated through V volts λ = 1.23/√V nm.)", "(h = 6,6·10⁻³⁴ J·s; m_e = 9,1·10⁻³¹ kg; für ein mit V Volt beschleunigtes Elektron λ = 1,23/√V nm.)"];
+  const edn = (w) => w(...EDN);
+  const HE = (e, k) => `abs(${Math.pow(10, k)} * (${e}) - floor(${Math.pow(10, k)} * (${e})) - 0.5) > 0.03`;
+  const STE = (...a) => X((w) => a.map((x) => w(...x)));
+  const PM = { tr: "pm", en: "pm", de: "pm" }, NM = { tr: "nm", en: "nm", de: "nm" };
+  const BHN = ["(r_n = 0,053·n²/Z nm; π = 3,14)", "(r_n = 0.053·n²/Z nm; π = 3.14)", "(r_n = 0,053·n²/Z nm; π = 3,14)"];
+  const bhn = (w) => w(...BHN);
+
+  QB.add({
+    id: "fiz12-atom-elektron-dalgasi-kolay", subject: "fizik", topic: "atom", grade: 12, level: 1,
+    aile: "a12-elektron-dalgasi", unit: PM, decimals: 1,
+    scenarios: [
+      { vars: { V: { values: [25, 100, 150, 900, 2500] }, L: "round(10 * 1230 / sqrt(V)) / 10" }, where: [HE("1230 / sqrt(V)", 1), ...dist(["L", "1230 / V", "1230 * sqrt(V) / 100", "1230 / sqrt(2 * V)"], 1)], answer: "L", distractors: ["1230 / V", "1230 * sqrt(V) / 100", "1230 / sqrt(2 * V)"],
+        steps: STE(["eV = p²/(2m) ⇒ λ = h/p = h/√(2meV) = 1,23/√V nm.", "eV = p²/(2m) ⇒ λ = h/p = h/√(2meV) = 1.23/√V nm.", "eV = p²/(2m) ⇒ λ = h/p = h/√(2meV) = 1,23/√V nm."], ["λ = 1,23/√{V} nm = 1230/√{V} pm ≈ {L} pm.", "λ = 1.23/√{V} nm = 1230/√{V} pm ≈ {L} pm.", "λ = 1,23/√{V} nm = 1230/√{V} pm ≈ {L} pm."]),
+        figure: (v, f) => tabancaF(f, { VEt: "V = " + v.V + " V", ust: ["λ = ?"], alt: FC(f, "elektron tabancası", "electron gun", "Elektronenkanone") }),
+        text: X((w) => w("Durgun hâlden {V} V'luk gerilimle hızlandırılan bir elektronun de Broglie dalga boyu kaç pm'dir? ", "An electron is accelerated from rest through {V} V. What is its de Broglie wavelength, in pm? ", "Ein Elektron wird aus der Ruhe mit {V} V beschleunigt. Wie groß ist seine de-Broglie-Wellenlänge in pm? ") + edn(w)) },
+      { unit: NM, decimals: 3, vars: { v: { values: [0.5, 1, 2, 3, 4] }, L: "round(1000 * 6.6e-34 / (9.1e-31 * v * 1e6) * 1e9) / 1000" }, where: [HE("6.6e-34 / (9.1e-31 * v * 1e6) * 1e9", 3), ...dist(["L", "L * 2", "L / 2", "L * 10"], 3)], answer: "L", distractors: ["L * 2", "L / 2", "L * 10"],
+        steps: STE(["λ = h/(m·v).", "λ = h/(m·v).", "λ = h/(m·v)."], ["λ = 6,6·10⁻³⁴/(9,1·10⁻³¹ · {v}·10⁶) m ≈ {L} nm.", "λ = 6.6·10⁻³⁴/(9.1·10⁻³¹ · {v}·10⁶) m ≈ {L} nm.", "λ = 6,6·10⁻³⁴/(9,1·10⁻³¹ · {v}·10⁶) m ≈ {L} nm."]),
+        figure: (v, f) => tabancaF(f, { VEt: "", ust: ["v = " + f.n(v.v) + "·10⁶ m/s", "λ = ?"], alt: FC(f, "hızdan dalga boyu", "wavelength from speed", "Wellenlänge aus der Geschwindigkeit") }),
+        text: X((w) => w("Hızı {v}·10⁶ m/s olan bir elektronun de Broglie dalga boyu kaç nm'dir? ", "What is the de Broglie wavelength of an electron moving at {v}·10⁶ m/s, in nm? ", "Wie groß ist die de-Broglie-Wellenlänge eines Elektrons mit {v}·10⁶ m/s, in nm? ") + edn(w)) },
+      { unit: { tr: "×10⁻³⁴ m", en: "×10⁻³⁴ m", de: "×10⁻³⁴ m" }, decimals: 2, vars: { m: { values: [0.05, 0.06, 0.15, 0.45] }, v: { values: [10, 20, 30, 40] }, L: "round(100 * 6.6 / (m * v)) / 100" }, where: [HE("6.6 / (m * v)", 2), "6.6 / (m * v) >= 0.2", ...dist(["L", "6.6 * m * v", "6.6 / m", "6.6 / (m * v * v)"], 2)], answer: "L", distractors: ["6.6 * m * v", "6.6 / m", "6.6 / (m * v * v)"],
+        steps: STE(["λ = h/(m·v).", "λ = h/(m·v).", "λ = h/(m·v)."], ["λ = 6,6·10⁻³⁴/({m} · {v}) ≈ {L}·10⁻³⁴ m — ölçülemeyecek kadar küçük.", "λ = 6.6·10⁻³⁴/({m} · {v}) ≈ {L}·10⁻³⁴ m — far too small to observe.", "λ = 6,6·10⁻³⁴/({m} · {v}) ≈ {L}·10⁻³⁴ m — viel zu klein zum Beobachten."]),
+        figure: (v, f) => tabancaF(f, { VEt: "", par: FC(f, "top", "ball", "Ball"), ust: ["m = " + f.n(v.m) + " kg", "v = " + v.v + " m/s", "λ = ?"], alt: FC(f, "günlük bir cisim", "an everyday object", "ein Alltagsgegenstand") }),
+        text: X((w) => w("Kütlesi {m} kg olan bir top {v} m/s hızla atılıyor. Topun de Broglie dalga boyu kaç ×10⁻³⁴ m'dir? ", "A ball of mass {m} kg is thrown at {v} m/s. What is its de Broglie wavelength, in units of 10⁻³⁴ m? ", "Ein Ball der Masse {m} kg wird mit {v} m/s geworfen. Wie groß ist seine de-Broglie-Wellenlänge in 10⁻³⁴ m? ") + edn(w)) },
+      { unit: NM, decimals: 3, vars: { n: { values: [1, 2, 3, 4] }, L: "round(1000 * 2 * 3.14 * 0.053 * n) / 1000" }, where: [HE("2 * 3.14 * 0.053 * n", 3), ...dist(["L", "2 * 3.14 * 0.053 * n * n", "3.14 * 0.053 * n", "0.053 * n * n"], 3)], answer: "L", distractors: ["2 * 3.14 * 0.053 * n * n", "3.14 * 0.053 * n", "0.053 * n * n"],
+        steps: STE(["2πr_n = n·λ ⇒ λ = 2πr_n/n, r_n = 0,053·n² nm.", "2πr_n = n·λ ⇒ λ = 2πr_n/n, r_n = 0.053·n² nm.", "2πr_n = n·λ ⇒ λ = 2πr_n/n, r_n = 0,053·n² nm."], ["λ = 2 · 3,14 · 0,053 · {n} ≈ {L} nm.", "λ = 2 · 3.14 · 0.053 · {n} ≈ {L} nm.", "λ = 2 · 3,14 · 0,053 · {n} ≈ {L} nm."]),
+        figure: (v, f) => bohrF(f, { n: Math.max(v.n, 2), ust: ["n = " + v.n, "λ = ?"], alt: FC(f, "yörüngede duran dalga", "standing wave on the orbit", "stehende Welle auf der Bahn") }),
+        text: X((w) => w("Hidrojen atomunun Bohr modelinde n = {n} yörüngesindeki elektronun de Broglie dalga boyu kaç nm'dir? ", "In the Bohr model of hydrogen, what is the de Broglie wavelength of the electron in the n = {n} orbit, in nm? ", "Wie groß ist im Bohrschen Wasserstoffmodell die de-Broglie-Wellenlänge des Elektrons auf der Bahn n = {n}, in nm? ") + bhn(w)) },
+      { unit: { tr: "×10⁻²⁴ kg·m/s", en: "×10⁻²⁴ kg·m/s", de: "×10⁻²⁴ kg·m/s" }, decimals: 2, vars: { L: { values: [0.1, 0.15, 0.2, 0.3, 0.5] }, p: "round(100 * 6.6e-34 / (L * 1e-9) / 1e-24) / 100" }, where: [HE("6.6e-34 / (L * 1e-9) / 1e-24", 2), ...dist(["p", "6.6e-34 * L * 1e-9 / 1e-24 * 1e18", "6.6e-34 / (L * 1e-9) / 1e-24 / 2", "6.6e-34 / (L * L * 1e-18) / 1e-24 * 1e-9"], 2)], answer: "p", distractors: ["6.6e-34 * L * 1e-9 / 1e-24 * 1e18", "6.6e-34 / (L * 1e-9) / 1e-24 / 2", "6.6e-34 / (L * L * 1e-18) / 1e-24 * 1e-9"],
+        steps: STE(["p = h/λ.", "p = h/λ.", "p = h/λ."], ["p = 6,6·10⁻³⁴/({L}·10⁻⁹) ≈ {p}·10⁻²⁴ kg·m/s.", "p = 6.6·10⁻³⁴/({L}·10⁻⁹) ≈ {p}·10⁻²⁴ kg·m/s.", "p = 6,6·10⁻³⁴/({L}·10⁻⁹) ≈ {p}·10⁻²⁴ kg·m/s."]),
+        figure: (v, f) => tabancaF(f, { VEt: "", ust: ["λ = " + f.n(v.L) + " nm", "p = ?"], alt: FC(f, "dalga boyundan momentum", "momentum from wavelength", "Impuls aus der Wellenlänge") }),
+        text: X((w) => w("De Broglie dalga boyu {L} nm olan bir elektronun momentumu kaç ×10⁻²⁴ kg·m/s'dir? ", "An electron has a de Broglie wavelength of {L} nm. What is its momentum, in units of 10⁻²⁴ kg·m/s? ", "Ein Elektron hat die de-Broglie-Wellenlänge {L} nm. Wie groß ist sein Impuls in 10⁻²⁴ kg·m/s? ") + edn(w)) },
+    ],
+  });
+
+  QB.add({
+    id: "fiz12-atom-elektron-dalgasi-orta", subject: "fizik", topic: "atom", grade: 12, level: 2,
+    aile: "a12-elektron-dalgasi", unit: "V", decimals: 0,
+    scenarios: [
+      { vars: { L: { values: [0.05, 0.08, 0.1, 0.123, 0.2] }, V: "round((1.23 / L) ^ 2)" }, where: [HE("(1.23 / L) ^ 2", 0), ...dist(["V", "1.23 / L", "(1.23 / L) ^ 2 / 2", "1.23 / (L * L)"])], answer: "V", distractors: ["1.23 / L", "(1.23 / L) ^ 2 / 2", "1.23 / (L * L)"],
+        steps: STE(["λ = 1,23/√V nm ⇒ V = (1,23/λ)².", "λ = 1.23/√V nm ⇒ V = (1.23/λ)².", "λ = 1,23/√V nm ⇒ V = (1,23/λ)²."], ["V = (1,23/{L})² ≈ {V} V.", "V = (1.23/{L})² ≈ {V} V.", "V = (1,23/{L})² ≈ {V} V."]),
+        figure: (v, f) => tabancaF(f, { VEt: "V = ?", ust: ["λ = " + f.n(v.L) + " nm"], alt: FC(f, "istenen dalga boyu", "target wavelength", "Zielwellenlänge") }),
+        text: X((w) => w("Bir elektron mikroskobunda elektronların de Broglie dalga boyunun {L} nm olması isteniyor. Durgun elektronlar kaç voltluk gerilimle hızlandırılmalıdır? ", "In an electron microscope the electrons should have a de Broglie wavelength of {L} nm. Through how many volts must electrons starting from rest be accelerated? ", "In einem Elektronenmikroskop sollen die Elektronen die de-Broglie-Wellenlänge {L} nm haben. Mit wie vielen Volt muss man ruhende Elektronen beschleunigen? ") + edn(w)) },
+      { unit: "", decimals: 1, vars: { j: { values: [1, 2, 3] }, M: "pick(j, 1836, 7294, 1839)", o: "round(10 * sqrt(M)) / 10" }, where: [HE("sqrt(M)", 1), ...dist(["o", "M", "sqrt(M) / 2", "M / 100"], 1)], answer: "o", distractors: ["M", "sqrt(M) / 2", "M / 100"],
+        steps: STE(["Aynı kinetik enerji: p = √(2mK) ⇒ λ = h/√(2mK) ∝ 1/√m.", "Same kinetic energy: p = √(2mK) ⇒ λ = h/√(2mK) ∝ 1/√m.", "Gleiche kinetische Energie: p = √(2mK) ⇒ λ = h/√(2mK) ∝ 1/√m."], ["λ_e/λ = √(M/m_e) = √{M} ≈ {o}.", "λ_e/λ = √(M/m_e) = √{M} ≈ {o}.", "λ_e/λ = √(M/m_e) = √{M} ≈ {o}."]),
+        figure: (v, f) => tabancaF(f, { VEt: "", par: FC(f, ...[["proton", "proton", "Proton"], ["alfa", "alpha", "Alpha"], ["nötron", "neutron", "Neutron"]][v.j - 1]), ust: ["M = " + v.M + "·m_{e}", "λ_{e}/λ = ?"], alt: FC(f, "aynı enerji, farklı kütle", "same energy, different mass", "gleiche Energie, andere Masse") }),
+        text: X((w) => w("Bir elektron ile kütlesi {M}·m_e olan bir {if:j == 1|proton|{if:j == 2|alfa parçacığı|nötron}} aynı kinetik enerjiye sahiptir. Elektronun de Broglie dalga boyu, öbür parçacığınkinin kaç katıdır? (Göreli olmayan.)", "An electron and a {if:j == 1|proton|{if:j == 2|alpha particle|neutron}} of mass {M}·m_e have the same kinetic energy. How many times the other particle's de Broglie wavelength is the electron's? (Non-relativistic.)", "Ein Elektron und ein {if:j == 1|Proton|{if:j == 2|Alphateilchen|Neutron}} der Masse {M}·m_e haben dieselbe kinetische Energie. Das Wievielfache der de-Broglie-Wellenlänge des anderen Teilchens hat das Elektron? (Nichtrelativistisch.)")) },
+      { unit: "", decimals: 2, vars: { k: { values: [0.5, 0.8, 1.5, 2, 3] }, o: "round(100 / (k * k)) / 100" }, where: [HE("1 / (k * k)", 2), ...dist(["o", "1 / k", "k * k", "1 / sqrt(k)"], 2)], answer: "o", distractors: ["1 / k", "k * k", "1 / sqrt(k)"],
+        steps: STE(["λ = h/√(2mK) ⇒ K ∝ 1/λ².", "λ = h/√(2mK) ⇒ K ∝ 1/λ².", "λ = h/√(2mK) ⇒ K ∝ 1/λ²."], ["K₂/K₁ = (λ₁/λ₂)² = 1/{k}² ≈ {o}.", "K₂/K₁ = (λ₁/λ₂)² = 1/{k}² ≈ {o}.", "K₂/K₁ = (λ₁/λ₂)² = 1/{k}² ≈ {o}."]),
+        figure: (v, f) => tabancaF(f, { VEt: "V", ust: ["λ₂ = " + f.n(v.k) + "·λ₁", "K₂/K₁ = ?"], alt: FC(f, "dalga boyu ve enerji", "wavelength and energy", "Wellenlänge und Energie") }),
+        text: X((w) => w("Bir elektronun de Broglie dalga boyu {k} katına çıkarılmak isteniyor. Kinetik enerjisi kaç katına getirilmelidir? (Göreli olmayan.)", "An electron's de Broglie wavelength is to become {k} times as large. By what factor must its kinetic energy change? (Non-relativistic.)", "Die de-Broglie-Wellenlänge eines Elektrons soll das {k}-Fache werden. Um welchen Faktor muss sich seine kinetische Energie ändern? (Nichtrelativistisch.)")) },
+      { unit: { tr: "×10⁶ m/s", en: "×10⁶ m/s", de: "×10⁶ m/s" }, decimals: 2, vars: { L: { values: [0.2, 0.3, 0.5, 1] }, v: "round(100 * 6.6e-34 / (9.1e-31 * L * 1e-9) / 1e6) / 100" }, where: [HE("6.6e-34 / (9.1e-31 * L * 1e-9) / 1e6", 2), ...dist(["v", "v * 2", "v / 2", "sqrt(v)"], 2)], answer: "v", distractors: ["v * 2", "v / 2", "sqrt(v)"],
+        steps: STE(["λ = h/(m·v) ⇒ v = h/(m·λ).", "λ = h/(m·v) ⇒ v = h/(m·λ).", "λ = h/(m·v) ⇒ v = h/(m·λ)."], ["v = 6,6·10⁻³⁴/(9,1·10⁻³¹ · {L}·10⁻⁹) ≈ {v}·10⁶ m/s.", "v = 6.6·10⁻³⁴/(9.1·10⁻³¹ · {L}·10⁻⁹) ≈ {v}·10⁶ m/s.", "v = 6,6·10⁻³⁴/(9,1·10⁻³¹ · {L}·10⁻⁹) ≈ {v}·10⁶ m/s."]),
+        figure: (v, f) => tabancaF(f, { VEt: "", ust: ["λ = " + f.n(v.L) + " nm", "v = ?"], alt: FC(f, "dalga boyundan hız", "speed from wavelength", "Geschwindigkeit aus der Wellenlänge") }),
+        text: X((w) => w("De Broglie dalga boyu {L} nm olan bir elektronun hızı kaç ×10⁶ m/s'dir? ", "What is the speed of an electron whose de Broglie wavelength is {L} nm, in units of 10⁶ m/s? ", "Wie schnell ist ein Elektron mit der de-Broglie-Wellenlänge {L} nm, in 10⁶ m/s? ") + edn(w)) },
+      { vars: { n: { values: [2, 3, 4, 5] }, r: "0.053 * n * n" }, where: dist(["n", "n * n", "n + 1", "2 * n"]), answer: "n", distractors: ["n * n", "n + 1", "2 * n"], unit: "",
+        steps: STE(["r_n = 0,053·n² nm ⇒ n² = {r:3}/0,053.", "r_n = 0.053·n² nm ⇒ n² = {r:3}/0.053.", "r_n = 0,053·n² nm ⇒ n² = {r:3}/0,053."], ["n = {n}: yörünge çevresinde {n} tam dalga boyu vardır (2πr = nλ).", "n = {n}: the orbit's circumference holds {n} whole wavelengths (2πr = nλ).", "n = {n}: der Umfang enthält {n} ganze Wellenlängen (2πr = nλ)."]),
+        figure: (v, f) => bohrF(f, { n: v.n, dalga: false, ust: ["r = " + f.n(Math.round(v.r * 1000) / 1000) + " nm", FC(f, "dalga sayısı = ?", "number of waves = ?", "Anzahl Wellen = ?")], alt: FC(f, "Bohr yörüngesi", "Bohr orbit", "Bohrsche Bahn") }),
+        text: X((w) => w("Hidrojen atomunda elektronun yörünge yarıçapı {r:3} nm'dir. Bu yörüngenin çevresine elektronun kaç de Broglie dalga boyu sığar? ", "In a hydrogen atom the electron's orbital radius is {r:3} nm. How many de Broglie wavelengths of the electron fit around this orbit? ", "Im Wasserstoffatom ist der Bahnradius des Elektrons {r:3} nm. Wie viele de-Broglie-Wellenlängen passen auf den Umfang dieser Bahn? ") + bhn(w)) },
+    ],
+  });
+
+  QB.add({
+    id: "fiz12-atom-elektron-dalgasi-zor", subject: "fizik", topic: "atom", grade: 12, level: 3,
+    aile: "a12-elektron-dalgasi", unit: "°", decimals: 1,
+    scenarios: [
+      { vars: { V: { values: [40, 54, 100, 150] }, d: { values: [0.2, 0.215, 0.25] }, t: "round(10 * asin(1.23 / sqrt(V) / d)) / 10" }, where: ["1.23 / sqrt(V) / d < 0.95", HE("asin(1.23 / sqrt(V) / d)", 1), ...dist(["t", "asin(1.23 / V / d) * 10", "atan(1.23 / sqrt(V) / d)", "acos(1.23 / sqrt(V) / d)"], 1)], answer: "t", distractors: ["asin(1.23 / V / d) * 10", "atan(1.23 / sqrt(V) / d)", "acos(1.23 / sqrt(V) / d)"],
+        steps: STE(["λ = 1,23/√{V} nm ≈ {=1.23/sqrt(V):4} nm.", "λ = 1.23/√{V} nm ≈ {=1.23/sqrt(V):4} nm.", "λ = 1,23/√{V} nm ≈ {=1.23/sqrt(V):4} nm."], ["Birinci yansıma: d·sin θ = λ ⇒ θ = arcsin(λ/{d}) ≈ {t}°.", "First maximum: d·sin θ = λ ⇒ θ = arcsin(λ/{d}) ≈ {t}°.", "Erstes Maximum: d·sin θ = λ ⇒ θ = arcsin(λ/{d}) ≈ {t}°."]),
+        figure: (v, f) => tabancaF(f, { VEt: "V = " + v.V + " V", ust: ["d = " + f.n(v.d) + " nm", "θ = ?"], alt: FC(f, "elektron kırınımı", "electron diffraction", "Elektronenbeugung") }),
+        text: X((w) => w("{V} V ile hızlandırılan elektronlar, atomları arasındaki etkin uzaklığı {d} nm olan bir kristal yüzeyine dik gönderiliyor. Birinci kuvvetli saçılma, d·sin θ = λ koşulunu sağlayan θ açısında görülür. θ kaç derecedir? ", "Electrons accelerated through {V} V strike a crystal surface whose effective atomic spacing is {d} nm, at normal incidence. The first strong scattering occurs at the angle θ with d·sin θ = λ. What is θ, in degrees? ", "Mit {V} V beschleunigte Elektronen treffen senkrecht auf eine Kristalloberfläche mit wirksamem Atomabstand {d} nm. Das erste starke Maximum liegt beim Winkel θ mit d·sin θ = λ. Wie groß ist θ in Grad? ") + edn(w)) },
+      { unit: "", decimals: 0, vars: { L: { values: [0.05, 0.1, 0.2, 0.5] }, o: "round((1240 / L) / (1.23 / L) ^ 2)" }, where: [HE("(1240 / L) / (1.23 / L) ^ 2", 0), ...dist(["o", "(1.23 / L) ^ 2 / (1240 / L) * 1000", "1240 / 1.23", "1240 * L"])], answer: "o", distractors: ["(1.23 / L) ^ 2 / (1240 / L) * 1000", "1240 / 1.23", "1240 * L"],
+        steps: STE(["Foton: E = hc/λ = 1240/λ eV (λ nm). Elektron: K = (1,23/λ)² eV.", "Photon: E = hc/λ = 1240/λ eV (λ in nm). Electron: K = (1.23/λ)² eV.", "Photon: E = hc/λ = 1240/λ eV (λ in nm). Elektron: K = (1,23/λ)² eV."], ["E/K = (1240/{L})/((1,23/{L})²) ≈ {o}.", "E/K = (1240/{L})/((1.23/{L})²) ≈ {o}.", "E/K = (1240/{L})/((1,23/{L})²) ≈ {o}."]),
+        figure: (v, f) => tabancaF(f, { VEt: "", ust: ["λ = " + f.n(v.L) + " nm", "E_{foton}/K_{e} = ?"], alt: FC(f, "foton ve elektron", "photon and electron", "Photon und Elektron") }),
+        text: X((w) => w("Dalga boyu {L} nm olan bir fotonun enerjisi, aynı de Broglie dalga boyuna sahip bir elektronun kinetik enerjisinin kaç katıdır? (hc = 1240 eV·nm; elektron için K = (1,23/λ)² eV, λ nm)", "A photon has wavelength {L} nm. How many times the kinetic energy of an electron with the same de Broglie wavelength is the photon's energy? (hc = 1240 eV·nm; for the electron K = (1.23/λ)² eV, λ in nm)", "Ein Photon hat die Wellenlänge {L} nm. Das Wievielfache der kinetischen Energie eines Elektrons mit gleicher de-Broglie-Wellenlänge ist die Photonenenergie? (hc = 1240 eV·nm; Elektron: K = (1,23/λ)² eV, λ in nm)")) },
+      { unit: NM, decimals: 3, vars: { n: { values: [1, 2, 3] }, Z: { values: [2, 3] }, L: "round(1000 * 2 * 3.14 * 0.053 * n / Z) / 1000" }, where: [HE("2 * 3.14 * 0.053 * n / Z", 3), ...dist(["L", "2 * 3.14 * 0.053 * n * n / Z", "2 * 3.14 * 0.053 * n / (Z * Z)", "2 * 3.14 * 0.053 * n * Z"], 3)], answer: "L", distractors: ["2 * 3.14 * 0.053 * n * n / Z", "2 * 3.14 * 0.053 * n / (Z * Z)", "2 * 3.14 * 0.053 * n * Z"],
+        steps: STE(["r_n = 0,053·n²/Z nm; 2πr_n = n·λ.", "r_n = 0.053·n²/Z nm; 2πr_n = n·λ.", "r_n = 0,053·n²/Z nm; 2πr_n = n·λ."], ["λ = 2π · 0,053 · {n}/{Z} ≈ {L} nm.", "λ = 2π · 0.053 · {n}/{Z} ≈ {L} nm.", "λ = 2π · 0,053 · {n}/{Z} ≈ {L} nm."]),
+        figure: (v, f) => bohrF(f, { n: Math.max(v.n, 2), ust: ["Z = " + v.Z + ", n = " + v.n, "λ = ?"], alt: FC(f, "tek elektronlu iyon", "one-electron ion", "Ein-Elektronen-Ion") }),
+        text: X((w) => w("Tek elektronlu bir iyonda (Z = {Z}) elektron n = {n} yörüngesinde bulunuyor. Elektronun de Broglie dalga boyu kaç nm'dir? ", "In a one-electron ion (Z = {Z}) the electron is in the n = {n} orbit. What is its de Broglie wavelength, in nm? ", "In einem Ein-Elektronen-Ion (Z = {Z}) ist das Elektron auf der Bahn n = {n}. Wie groß ist seine de-Broglie-Wellenlänge in nm? ") + bhn(w)) },
+      { unit: PM, decimals: 1, vars: { K: { values: [0.025, 0.05, 0.1, 1] }, L: "round(10 * 6.6e-34 / sqrt(2 * 1.67e-27 * K * 1.6e-19) * 1e12) / 10" }, where: [HE("6.6e-34 / sqrt(2 * 1.67e-27 * K * 1.6e-19) * 1e12", 1), ...dist(["L", "6.6e-34 / (2 * 1.67e-27 * K * 1.6e-19) * 1e-12", "6.6e-34 / sqrt(1.67e-27 * K * 1.6e-19) * 1e12", "6.6e-34 / sqrt(2 * 9.1e-31 * K * 1.6e-19) * 1e12"], 1)], answer: "L", distractors: ["6.6e-34 / (2 * 1.67e-27 * K * 1.6e-19) * 1e-12", "6.6e-34 / sqrt(1.67e-27 * K * 1.6e-19) * 1e12", "6.6e-34 / sqrt(2 * 9.1e-31 * K * 1.6e-19) * 1e12"],
+        steps: STE(["p = √(2mK), K = {K} eV = {K} · 1,6·10⁻¹⁹ J.", "p = √(2mK), K = {K} eV = {K} · 1.6·10⁻¹⁹ J.", "p = √(2mK), K = {K} eV = {K} · 1,6·10⁻¹⁹ J."], ["λ = h/p = 6,6·10⁻³⁴/√(2 · 1,67·10⁻²⁷ · {K} · 1,6·10⁻¹⁹) ≈ {L} pm.", "λ = h/p = 6.6·10⁻³⁴/√(2 · 1.67·10⁻²⁷ · {K} · 1.6·10⁻¹⁹) ≈ {L} pm.", "λ = h/p = 6,6·10⁻³⁴/√(2 · 1,67·10⁻²⁷ · {K} · 1,6·10⁻¹⁹) ≈ {L} pm."]),
+        figure: (v, f) => tabancaF(f, { VEt: "", par: "n", ust: ["K = " + f.n(v.K) + " eV", "λ = ?"], alt: FC(f, "yavaş nötronlar", "slow neutrons", "langsame Neutronen") }),
+        text: X((w) => w("Kinetik enerjisi {K} eV olan bir nötronun de Broglie dalga boyu kaç pm'dir? (nötron kütlesi 1,67·10⁻²⁷ kg; 1 eV = 1,6·10⁻¹⁹ J; h = 6,6·10⁻³⁴ J·s)", "What is the de Broglie wavelength, in pm, of a neutron with kinetic energy {K} eV? (neutron mass 1.67·10⁻²⁷ kg; 1 eV = 1.6·10⁻¹⁹ J; h = 6.6·10⁻³⁴ J·s)", "Wie groß ist die de-Broglie-Wellenlänge in pm eines Neutrons mit {K} eV kinetischer Energie? (Neutronenmasse 1,67·10⁻²⁷ kg; 1 eV = 1,6·10⁻¹⁹ J; h = 6,6·10⁻³⁴ J·s)")) },
+      { unit: "", decimals: 2, vars: { V1: { values: [50, 100, 200] }, k: { values: [2, 4, 9, 16] }, o: "round(100 * sqrt(k)) / 100" }, where: [HE("sqrt(k)", 2), ...dist(["o", "k", "1 / sqrt(k)", "k / 2"], 2)], answer: "o", distractors: ["k", "1 / sqrt(k)", "k / 2"],
+        steps: STE(["λ = 1,23/√V nm ⇒ λ ∝ 1/√V.", "λ = 1.23/√V nm ⇒ λ ∝ 1/√V.", "λ = 1,23/√V nm ⇒ λ ∝ 1/√V."], ["λ₁/λ₂ = √(V₂/V₁) = √{k} ≈ {o}.", "λ₁/λ₂ = √(V₂/V₁) = √{k} ≈ {o}.", "λ₁/λ₂ = √(V₂/V₁) = √{k} ≈ {o}."]),
+        figure: (v, f) => tabancaF(f, { VEt: "V₁ = " + v.V1 + " V", ust: ["V₂ = " + v.k + "·V₁", "λ₁/λ₂ = ?"], alt: FC(f, "iki gerilim", "two voltages", "zwei Spannungen") }),
+        text: X((w) => w("Bir elektron önce {V1} V ile, başka bir elektron {k}·{V1} V ile durgun hâlden hızlandırılıyor. Birinci elektronun de Broglie dalga boyu ikincininkinin kaç katıdır? ", "One electron is accelerated from rest through {V1} V and another through {k}·{V1} V. How many times the second's de Broglie wavelength is the first's? ", "Ein Elektron wird aus der Ruhe mit {V1} V beschleunigt, ein anderes mit {k}·{V1} V. Das Wievielfache der de-Broglie-Wellenlänge des zweiten hat das erste? ") + edn(w)) },
+    ],
+  });
+
+  QB.add({
+    id: "fiz12-atom-elektron-dalgasi-acik", subject: "fizik", topic: "atom", grade: 12, level: 2,
+    aile: "a12-elektron-dalgasi", type: "yazili",
+    vars: { i: { values: [1, 2, 3] }, V: "pick(i, 100, 2500, 25)", L: "round(10 * 1230 / sqrt(V)) / 10", p: "round(100 * 6.6e-34 / (1230 / sqrt(V) * 1e-12) / 1e-24) / 100", L2: "1230 / sqrt(4 * V)" },
+    parts: [
+      P("pm", "L", 1, ["Elektronun de Broglie dalga boyu kaç pm'dir?", "What is the electron's de Broglie wavelength, in pm?", "Wie groß ist die de-Broglie-Wellenlänge des Elektrons, in pm?"], ["λ = 1230/√{V} pm ≈ {L} pm.", "λ = 1230/√{V} pm ≈ {L} pm.", "λ = 1230/√{V} pm ≈ {L} pm."]),
+      P("×10⁻²⁴ kg·m/s", "p", 2, ["Elektronun momentumu kaç ×10⁻²⁴ kg·m/s'dir?", "What is the electron's momentum, in units of 10⁻²⁴ kg·m/s?", "Wie groß ist der Impuls des Elektrons, in 10⁻²⁴ kg·m/s?"], ["p = h/λ = 6,6·10⁻³⁴/({L}·10⁻¹²) ≈ {p}·10⁻²⁴ kg·m/s.", "p = h/λ = 6.6·10⁻³⁴/({L}·10⁻¹²) ≈ {p}·10⁻²⁴ kg·m/s.", "p = h/λ = 6,6·10⁻³⁴/({L}·10⁻¹²) ≈ {p}·10⁻²⁴ kg·m/s."]),
+      SEL(["Gerilim artırılırsa elektronun dalga boyu nasıl değişir?", "If the voltage is raised, how does the electron's wavelength change?", "Wie ändert sich die Wellenlänge, wenn die Spannung erhöht wird?"], "L", "L2", ["λ ∝ 1/√V: dalga boyu azalır.", "λ ∝ 1/√V: the wavelength decreases.", "λ ∝ 1/√V: die Wellenlänge nimmt ab."]),
+    ],
+    scenarios: [
+      { figure: (v, f) => tabancaF(f, { VEt: "V = " + v.V + " V", alt: FC(f, "elektron mikroskobu", "electron microscope", "Elektronenmikroskop") }), text: X((w) => w("Bir elektron mikroskobunda elektronlar durgun hâlden {V} V ile hızlandırılıyor. ", "In an electron microscope electrons are accelerated from rest through {V} V. ", "In einem Elektronenmikroskop werden Elektronen aus der Ruhe mit {V} V beschleunigt. ") + edn(w)) },
+      { figure: (v, f) => tabancaF(f, { VEt: "V = " + v.V + " V", alt: FC(f, "katot ışını tüpü", "cathode-ray tube", "Kathodenstrahlröhre") }), text: X((w) => w("Bir katot ışını tüpünde elektronlar {V} V'luk gerilimle hızlandırılıyor. ", "In a cathode-ray tube electrons are accelerated through {V} V. ", "In einer Kathodenstrahlröhre werden Elektronen mit {V} V beschleunigt. ") + edn(w)) },
+      { figure: (v, f) => tabancaF(f, { VEt: "V = " + v.V + " V", alt: FC(f, "kırınım deneyi", "diffraction experiment", "Beugungsversuch") }), text: X((w) => w("Bir elektron kırınımı deneyinde elektronlar {V} V ile hızlandırılıp ince bir grafit katmanına gönderiliyor. ", "In an electron-diffraction experiment electrons accelerated through {V} V are sent onto a thin graphite layer. ", "In einem Elektronenbeugungsversuch werden mit {V} V beschleunigte Elektronen auf eine dünne Graphitschicht geschickt. ") + edn(w)) },
+      { figure: (v, f) => tabancaF(f, { VEt: "V = " + v.V + " V", alt: FC(f, "laboratuvar", "laboratory", "Labor") }), text: X((w) => w("Laboratuvarda bir elektron, aralarında {V} V bulunan iki levha arasında durgun hâlden hızlandırılıyor. ", "In the lab an electron is accelerated from rest between two plates with {V} V between them. ", "Im Labor wird ein Elektron aus der Ruhe zwischen zwei Platten mit {V} V beschleunigt. ") + edn(w)) },
+      { figure: (v, f) => tabancaF(f, { VEt: "V = " + v.V + " V", alt: FC(f, "simülasyon", "simulation", "Simulation") }), text: X((w) => w("Bir simülasyonda elektron {V} V'luk potansiyel farkından geçerek hızlanıyor (başlangıçta durgun). ", "In a simulation an electron speeds up through a potential difference of {V} V (starting at rest). ", "In einer Simulation durchläuft ein Elektron eine Spannung von {V} V (anfangs in Ruhe). ") + edn(w)) },
+    ],
+  });
 })();

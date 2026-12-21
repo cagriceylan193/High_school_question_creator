@@ -184,4 +184,36 @@ S["fiz12-atom-q-degeri-zor"] = (s) => {
 };
 S["fiz12-atom-q-degeri-acik"] = { parts: { 0: (s) => q2(qT(["dt", "dd", "dhe3"][s.i - 1]) / 0.9315), 1: (s) => q2(qT(["dt", "dd", "dhe3"][s.i - 1])) } };
 
+// a12-elektron-dalgasi: λ = h/p; elektronda metinde verilen λ = 1,23/√V nm ilişkisi, Bohr'da çevrenin dalga boyuna bölünmesi
+// (n tam sayısı aranarak), kırınımda yol farkının dalga boyuna eşitlendiği açı ikiye bölmeyle bulunur.
+const hP = 6.6e-34, meP = 9.1e-31;
+const lamV = (V) => 1.23 / Math.sqrt(V); // nm
+const cevre = (n, Z) => 2 * 3.14 * 0.053 * n * n / Z;
+S["fiz12-atom-elektron-dalgasi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return y1(lamV(s.V) * 1000);
+  if (k === 2) return Math.round(1000 * hP / (meP * s.v * 1e6) * 1e9) / 1000;
+  if (k === 3) return y2(hP / (s.m * s.v) / 1e-34);
+  if (k === 4) return Math.round(1000 * cevre(s.n, 1) / s.n) / 1000;
+  return y2(hP / (s.L * 1e-9) / 1e-24);
+};
+S["fiz12-atom-elektron-dalgasi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(bolAk((V) => lamV(V) - s.L, 0.01, 1e7));
+  if (k === 2) return y1(Math.sqrt(s.M));
+  if (k === 3) return y2(1 / (s.k * s.k));
+  if (k === 4) return y2(hP / (meP * s.L * 1e-9) / 1e6);
+  for (let n = 1; n < 20; n++) if (Math.abs(0.053 * n * n - s.r) < 1e-9) return n;
+  return NaN;
+};
+S["fiz12-atom-elektron-dalgasi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const lam = lamV(s.V); return y1(bolAk((t) => s.d * Math.sin(t * Math.PI / 180) - lam, 0, 90)); }
+  if (k === 2) return Math.round((1240 / s.L) / Math.pow(1.23 / s.L, 2));
+  if (k === 3) return Math.round(1000 * cevre(s.n, s.Z) / s.n) / 1000;
+  if (k === 4) return y1(hP / Math.sqrt(2 * 1.67e-27 * s.K * 1.6e-19) * 1e12);
+  return y2(lamV(s.V1) / lamV(s.k * s.V1));
+};
+S["fiz12-atom-elektron-dalgasi-acik"] = { parts: { 0: (s) => y1(lamV(s.V) * 1000), 1: (s) => y2(hP / (lamV(s.V) * 1e-9) / 1e-24) } };
+
 module.exports = S;

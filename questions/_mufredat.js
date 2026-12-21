@@ -1908,6 +1908,10 @@ QB.curriculum({
   "fiz12-atom-q-degeri-orta": 12,  // FİZ.12.4.8 nükleer enerji / tepkimeler
   "fiz12-atom-q-degeri-zor": 12,  // FİZ.12.4.8 nükleer enerji / tepkimeler
   "fiz12-atom-q-degeri-acik": 12,  // FİZ.12.4.8 nükleer enerji / tepkimeler
+  "fiz12-atom-elektron-dalgasi-kolay": 0,  // de Broglie Maarif programında yok (AYT)
+  "fiz12-atom-elektron-dalgasi-orta": 0,  // de Broglie Maarif programında yok (AYT)
+  "fiz12-atom-elektron-dalgasi-zor": 0,  // de Broglie Maarif programında yok (AYT)
+  "fiz12-atom-elektron-dalgasi-acik": 0,  // de Broglie Maarif programında yok (AYT)
   "fiz12-atom-moseley-kolay": 12,  // FİZ.12.4.7 (karakteristik X ışınları, Moseley yasası)
   "fiz12-atom-moseley-orta": 12,  // FİZ.12.4.7 (karakteristik X ışınları, Moseley yasası)
   "fiz12-atom-moseley-zor": 12,  // FİZ.12.4.7 (karakteristik X ışınları, Moseley yasası)
