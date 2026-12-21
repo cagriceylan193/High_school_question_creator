@@ -303,4 +303,39 @@ S["fiz12-kutlecekim-eliptik-acik"] = { parts: {
   2: (s) => ey(eyKms(s.rp, s.ra) * s.rp / s.ra, 2),
 } };
 
+// --- k12-hohmann: geçiş elipsinin uç hızları enerji + açısal momentumdan (eyVp), süre alan hızından (eyT/2) ---
+const hmGM = 4e14, hmR = (h) => (6400 + h) * 1e3, hmVc = (GM, r) => Math.sqrt(GM / r);
+const hmDv1 = (GM, r1, r2) => eyVp(GM, r1, r2) - hmVc(GM, r1);
+const hmDv2 = (GM, r1, r2) => hmVc(GM, r2) - eyVp(GM, r1, r2) * r1 / r2;
+const hmSun = (r) => r * EY_AU;
+S["fiz12-kutlecekim-hohmann-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ey((hmR(s.h1) + hmR(s.h2)) / 2 / 1000, 0);
+  if (k === 2) return ey(eyT(EY_GM, hmSun(1), hmSun(s.r2)) / 2 / EY_YIL, 2);
+  if (k === 3) return ey(eyVp(EY_GM, hmSun(1), hmSun(s.r2)) / hmVc(EY_GM, hmSun(1)), 3);
+  if (k === 4) return ey(hmVc(EY_GM, hmSun(s.r2)) / 1000, 2);
+  const vp = eyVp(EY_GM, hmSun(1), hmSun(s.r2)); return ey(vp * 1 / s.r2 / vp, 3);
+};
+S["fiz12-kutlecekim-hohmann-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ey(hmDv1(hmGM, hmR(s.h1), hmR(s.h2)), 0);
+  if (k === 2) return ey(hmDv2(hmGM, hmR(s.h1), hmR(s.h2)), 0);
+  if (k === 3) { const t = eyT(EY_GM, hmSun(1), hmSun(s.r2)) / 2, Tp = 2 * Math.PI * hmSun(s.r2) / hmVc(EY_GM, hmSun(s.r2)); return ey(180 - 360 * t / Tp, 1); }
+  if (k === 4) return ey(eyT(hmGM, hmR(s.h1), hmR(s.h2)) / 2 / 3600, 2);
+  return ey(hmDv1(EY_GM, hmSun(1), hmSun(s.r2)) / 1000, 2);
+};
+S["fiz12-kutlecekim-hohmann-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ey(hmDv1(hmGM, hmR(s.h1), hmR(s.h2)) + hmDv2(hmGM, hmR(s.h1), hmR(s.h2)), 0);
+  if (k === 2) return ey(hmDv2(EY_GM, hmSun(1), hmSun(s.r2)) / 1000, 2);
+  if (k === 3) { const r1 = hmSun(s.r2), r2 = hmSun(1), va = eyVp(EY_GM, r1, r2) * r1 / r2; return ey((hmVc(EY_GM, r2) - va) / 1000, 2); }
+  if (k === 4) return ey(eyBis((r2) => eyT(EY_GM, hmSun(1), hmSun(r2)) / 2 / EY_YIL, s.t, 1.0001, 1000), 2);
+  const E = (r) => 0.5 * s.m * hmGM / r - hmGM * s.m / r; return ey((E(hmR(s.h2)) - E(hmR(s.h1))) / 1e9, 2);
+};
+S["fiz12-kutlecekim-hohmann-acik"] = { parts: {
+  0: (s) => ey(hmDv1(hmGM, hmR(s.h1), hmR(s.h2)), 0),
+  1: (s) => ey(hmDv2(hmGM, hmR(s.h1), hmR(s.h2)), 0),
+  2: (s) => ey(eyT(hmGM, hmR(s.h1), hmR(s.h2)) / 2 / 3600, 2),
+} };
+
 module.exports = S;
