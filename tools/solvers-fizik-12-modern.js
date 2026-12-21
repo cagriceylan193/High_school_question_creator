@@ -150,4 +150,33 @@ S["fiz12-modern-goreli-momentum-zor"] = (s) => {
   return r2(bolP((p) => EOf(938, p) - 938 - s.K, 0, 1e5) / (s.B * 3e8 * 1e-6));
 };
 S["fiz12-modern-goreli-momentum-acik"] = { parts: { 0: (s) => Math.round(pOf(938, BJ[s.j])), 1: (s) => Math.round(938 * gam(BJ[s.j])) } };
+// m12-hiz-toplama: hızlar Lorentz dönüşümüyle (c = 1) bulunur: roket çerçevesinde x' = u't' dünya çizgisi Dünya çerçevesine dönüştürülür.
+const dunyaya = (up, v) => { const g = gam(v), tp = 1, xp = up * tp, x = g * (xp + v * tp), t = g * (tp + v * xp); return x / t; };
+const htKok = (h, lo, hi) => bolP(h, lo, hi);
+const r3 = (x) => Math.round(x * 1000) / 1000;
+S["fiz12-modern-hiz-toplama-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r3(dunyaya(s.w, s.v));
+  if (k === 2) return r3(Math.abs(dunyaya(-s.w, s.v)));
+  if (k === 3 || k === 5) return r3(Math.abs(dunyaya(-s.b, -s.b)));
+  return r2(3 * dunyaya(s.w, s.v));
+};
+S["fiz12-modern-hiz-toplama-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r3(htKok((w) => dunyaya(w, s.v) - s.u, 0, 0.999999));
+  if (k === 2) return r3(htKok((v) => dunyaya(s.w, v) - s.u, 0, 0.999999));
+  if (k === 3) return r3(htKok((b) => Math.abs(dunyaya(-b, -b)) - s.u, 0, 0.999999));
+  if (k === 4) return r3(s.w + s.v - dunyaya(s.w, s.v));
+  return r3(dunyaya(s.b, dunyaya(s.b, s.b)));
+};
+S["fiz12-modern-hiz-toplama-zor"] = (s) => {
+  const k = s.kurgu, u = (k === 5) ? 0 : dunyaya(s.w, s.v);
+  if (k === 1) return r2(gam(u));
+  if (k === 2) return Math.round(938 * (gam(u) - 1));
+  if (k === 3) return r2(s.L / u);
+  if (k === 4) return r2(s.L / u / gam(u));
+  let x = 0; for (let i = 0; i < s.n; i++) x = dunyaya(s.b, x); return r3(x);
+};
+S["fiz12-modern-hiz-toplama-acik"] = { parts: { 0: (s) => r3(dunyaya(s.w, s.v)), 1: (s) => r2(gam(dunyaya(s.w, s.v))) } };
+
 module.exports = S;
