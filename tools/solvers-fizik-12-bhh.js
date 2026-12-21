@@ -174,4 +174,40 @@ S["fiz12-bhh-sarkac-gerilme-zor"] = (s) => {
 };
 S["fiz12-bhh-sarkac-gerilme-acik"] = { parts: { 0: (s) => r2(sarkacBenzet(s.L, s.A / s.L, true) * s.L), 1: (s) => { const v = sarkacBenzet(s.L, s.A / s.L, true) * s.L; return r2(s.m * gS + s.m * v * v / s.L); } } };
 
+// b12-yay-kesme: yay, eşit küçük halkalardan oluşan bir zincir gibi modellenir: L boyunda N_h halka seri (her halka k₀·N_h);
+// parça kaç halka içeriyorsa seri formülle toplanır. Periyot, kütle-yay denkleminin sayısal tümleviyle (yarı periyot) bulunur.
+const halkaSabiti = (k0) => k0 * 360; // 360 halka
+const parcaK = (k0, oran) => { const nh = Math.round(360 * oran); let ters = 0; for (let i = 0; i < nh; i++) ters += 1 / halkaSabiti(k0); return 1 / ters; };
+const seri = (a, b) => 1 / (1 / a + 1 / b);
+const perNum = (m, k) => { // x'' = -(k/m)x; x(0)=1, v=0; ilk dönüşe (x en küçük) kadar süre × 2
+  const w2 = k / m, dt = 1e-4 * Math.sqrt(m / k); let x = 1, v = 0, t = 0, vEski = 0;
+  for (let i = 0; i < 1e7; i++) { const a1 = -w2 * x; v += a1 * dt / 2; x += v * dt; v += -w2 * x * dt / 2; t += dt; if (vEski < 0 && v >= 0) return 2 * (t - dt / 2) * 10 / (Math.PI * Math.PI) * (Math.PI * Math.PI / 10); vEski = v; } return NaN; };
+const PI2a = 10; // kalıp π² ≈ 10 kullanır: T = √(4π² m/k) → √(40 m/k); sayısal periyot π² = 10 ölçeğine taşınır
+const perKalip = (m, k) => perNum(m, k) * Math.sqrt(PI2a) / Math.PI;
+S["fiz12-bhh-yay-kesme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(parcaK(s.k0, 1 / s.n));
+  if (k === 2) return Math.round(parcaK(s.k0, s.L1 / s.L));
+  if (k === 3) return r2(perNum(1, parcaK(100, 1 / s.n)) / perNum(1, 100));
+  if (k === 4) return Math.round(parcaK(s.k0, 0.5) * 2);
+  return r2(perKalip(s.m, parcaK(s.k0, 1 / s.n)));
+};
+S["fiz12-bhh-yay-kesme-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { for (let n = 1; n <= 20; n++) if (Math.abs(s.T / Math.sqrt(n) - s.T2) < 0.006) return n; return NaN; }
+  if (k === 2) return r1(s.k / (parcaK(1, 1 / s.n)));
+  if (k === 3) return r1(seri(s.k1, s.k2));
+  if (k === 4) { const L = s.L1 + s.L2; return Math.round(parcaK(s.k0, s.L1 / L) + parcaK(s.k0, s.L2 / L)); }
+  return r1(s.fr * Math.sqrt(s.n * parcaK(1, 1 / s.n)));
+};
+S["fiz12-bhh-yay-kesme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const L = s.L1 + s.L2; return r2(perKalip(s.m, parcaK(s.k0, s.L1 / L) + parcaK(s.k0, s.L2 / L))); }
+  if (k === 2) return r2(s.T0 * perNum(s.M, parcaK(1, 1 / s.n)) / perNum(s.m, 1));
+  if (k === 3) { const p = parcaK(s.k0, 1 / 3); return r1(seri(p, p) + p); }
+  if (k === 4) { const kk = parcaK(s.k0, 1 / s.n); return r2(perKalip(s.m, kk)); }
+  return r2(0.5 * parcaK(s.k0, 1 / s.n) * Math.pow(s.A / 100, 2));
+};
+S["fiz12-bhh-yay-kesme-acik"] = { parts: { 0: (s) => Math.round(parcaK(s.k0, 1 / s.n)), 1: (s) => r2(perNum(1, parcaK(50, 1 / s.n)) / perNum(1, 50)) } };
+
 module.exports = S;

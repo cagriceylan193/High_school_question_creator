@@ -2015,4 +2015,8 @@ QB.curriculum({
   "fiz12-bhh-sarkac-gerilme-orta": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-sarkac-gerilme-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-sarkac-gerilme-acik": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-yay-kesme-kolay": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-yay-kesme-orta": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-yay-kesme-zor": 0,  // BHH Maarif'te yok (AYT)
+  "fiz12-bhh-yay-kesme-acik": 0,  // BHH Maarif'te yok (AYT)
 });
