@@ -508,4 +508,55 @@ S["fiz12-bhh-golge-acik"] = { parts: {
   2: (s) => gzR(gzAmax(s.r / 100, s.n / 10), 2),
 } };
 
+// b12-etkin-g: sarkaç, yerçekimi ve ek sabit ivme vektörüyle (ax, ay) adım adım (RK4) salındırılır; periyot, denge açısından
+// aynı yönde iki ardışık geçişin arasındaki süredir. Yay–kütle sıvıda ayrıca benzetilir. g_etkin formülü kullanılmaz.
+const etR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const etPer = (L, ax, ay) => { // ay < 0: aşağı
+  const te = Math.atan2(ax, -ay), f = (t) => (ax * Math.cos(t) + ay * Math.sin(t)) / L, dt = 2e-4 * Math.sqrt(L);
+  let th = te + 0.004, w = 0, t = 0, gecis = [];
+  for (let i = 0; i < 4e5 && gecis.length < 2; i++) {
+    const k1t = w, k1w = f(th), k2t = w + (dt / 2) * k1w, k2w = f(th + (dt / 2) * k1t), k3t = w + (dt / 2) * k2w, k3w = f(th + (dt / 2) * k2t), k4t = w + dt * k3w, k4w = f(th + dt * k3t);
+    const nth = th + (dt / 6) * (k1t + 2 * k2t + 2 * k3t + k4t), nw = w + (dt / 6) * (k1w + 2 * k2w + 2 * k3w + k4w);
+    if (th < te && nth >= te) gecis.push(t + (dt * (te - th)) / (nth - th));
+    th = nth; w = nw; t += dt;
+  }
+  return gecis[1] - gecis[0];
+};
+const etSivi = (L, rb, rl) => etPer(L, 0, -10 * (1 - rl / rb));
+const etYayPer = (m, k, rb) => { // sıvıda düşey yay–kütle: y'' = −(k/m)y − g + g·ρ_su/ρ_c
+  const f = (y) => -(k / m) * y - 10 + (10 * 1000) / rb, dt = 2e-5; let y = 0.01, v = 0, t = 0, ye = (-10 + 10000 / rb) / (k / m), g = [];
+  for (let i = 0; i < 2e6 && g.length < 2; i++) { const a1 = f(y), a2 = f(y + (dt / 2) * v), a3 = f(y + (dt / 2) * (v + (dt / 2) * a1)), a4 = f(y + dt * (v + (dt / 2) * a2));
+    const ny = y + dt * v + ((dt * dt) / 6) * (a1 + a2 + a3), nv = v + (dt / 6) * (a1 + 2 * a2 + 2 * a3 + a4); if (y < ye && ny >= ye) g.push(t + (dt * (ye - y)) / (ny - y)); y = ny; v = nv; t += dt; }
+  return g[1] - g[0];
+};
+S["fiz12-bhh-etkin-g-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return etR(etSivi(s.L, s.rb, 1000), 2);
+  if (k === 2) return etR(etSivi(1, s.rb, s.rl) / etPer(1, 0, -10), 2);
+  if (k === 3) return etR(etPer(s.L, 0, -10 - (s.q * s.E) / s.m), 2);
+  if (k === 4) return etR(etPer(s.L, 0, -10 + (s.q * s.E) / s.m), 2);
+  return etR(etYayPer(s.m, s.k, s.rb), 2);
+};
+S["fiz12-bhh-etkin-g-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let lo = 1, hi = s.rb - 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (etSivi(1, s.rb, m) / etPer(1, 0, -10) < s.Tl / s.Ta) lo = m; else hi = m; } return etR((lo + hi) / 2, 0); }
+  if (k === 2) { const T0 = etPer(1, 0, -10); let lo = 0, hi = 1000; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (etPer(1, 0, -10 - (m * s.E) / s.m) > T0 / s.n) lo = m; else hi = m; } return etR((lo + hi) / 2, 1); }
+  if (k === 3) { const T0 = etPer(1, 0, -10); let lo = 0, hi = (10 * s.m) / s.q; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (etPer(1, 0, -10 + (s.q * m) / s.m) < s.n * T0) lo = m; else hi = m; } return etR((lo + hi) / 2, 1); }
+  if (k === 4) { const T0 = etPer(1, 0, -10); let lo = s.rl * 1.01, hi = 1e6; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (etSivi(1, m, s.rl) / T0 > s.r) lo = m; else hi = m; } return etR((lo + hi) / 2, 0); }
+  { let lo = 0.01, hi = 10; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (etSivi(m, s.rb, 1000) < s.T) lo = m; else hi = m; } return etR((lo + hi) / 2, 2); }
+};
+S["fiz12-bhh-etkin-g-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return etR(etPer(s.L, 0, -10 * (1 - 1000 / s.rb) - s.a), 2);
+  if (k === 2) { const Ta = etPer(1, 0, -10), Ts = etSivi(1, s.rb, s.rl); return etR(3600 * (1 - Ta / Ts), 0); }
+  if (k === 3) return etR(etPer(s.L, (s.q * s.E) / s.m, -10), 2);
+  if (k === 4) return etR(etPer(1, 0, -10 + s.a) / etPer(1, 0, -10 - s.a), 2);
+  { let lo = 0, hi = 1000; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (etPer(1, 0, -10 - (m * s.E) / s.m) / etPer(1, 0, -10) > s.T / s.T0) lo = m; else hi = m; } return etR((lo + hi) / 2, 1); }
+};
+S["fiz12-bhh-etkin-g-acik"] = { parts: {
+  0: (s) => etR(etPer(s.L, 0, -10), 2),
+  1: (s) => { const T = etSivi(1, s.rb, s.rl); return etR((4 * Math.PI * Math.PI) / (T * T), 2); },
+  2: (s) => etR(etSivi(s.L, s.rb, s.rl), 2),
+} };
+
 module.exports = S;
