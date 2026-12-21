@@ -376,4 +376,44 @@ S["fiz12-kutlecekim-yogunluk-periyot-acik"] = { parts: {
   2: (s) => ey(ypTy(ypRhoT(s.T * 60), 2) / 60, 0),
 } };
 
+// --- k12-roche: kütleler özkütleden kurulur; uydunun yüzeyindeki gelgit ivmesi ile öz çekimin (ya da iki kürenin
+//     birbirini çekmesinin) eşit olduğu uzaklık ikiye bölmeyle bulunur; periyot Kepler'den. ---
+const rcG = 6.67e-11, rcV = (rho, r) => rho * 4 / 3 * Math.PI * Math.pow(r, 3);
+const rcBis = (fn, a, b) => { let fa = fn(a); for (let i = 0; i < 300; i++) { const m = (a + b) / 2, fm = fn(m); if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+const rcr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+// katı uydu: yüzeyde 2GMr/d³ = Gm/r² olduğu d
+const rcD = (rg, ru, R) => { const M = rcV(rg, R), r = 1000, m = rcV(ru, r); return rcBis((d) => 2 * rcG * M * r / Math.pow(d, 3) - rcG * m / (r * r), R * 1e-3, R * 1e3); };
+// iki küre: k·GMm·(2r)/d³ = Gm²/(2r)² (k = 2 gelgit, k = 3 gelgit + merkezkaç)
+const rcIki = (Mm, r, k) => rcBis((d) => k * Mm * 2 * r / Math.pow(d, 3) - 1 / Math.pow(2 * r, 2), r * 1e-2, r * 1e6);
+const rcPer = (rg, ru) => { const R = 1e6, d = rcD(rg, ru, R), M = rcV(rg, R); return 2 * Math.PI * Math.sqrt(Math.pow(d, 3) / (rcG * M)); };
+S["fiz12-kutlecekim-roche-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return rcr(rcD(s.rg, s.ru, s.R), 0);
+  if (k === 2) return rcr(rcBis((ru) => rcD(s.rg, ru, 1) - s.n, 1e5, 1), 0);
+  if (k === 3) return rcr(rcD(3000, 100, 1) / rcD(3000, 100 * s.k, 1), 2);
+  if (k === 4) { const r = 1, m = 1, M = s.Mm, d = s.n; return rcr((2 * rcG * M * r / Math.pow(d, 3)) / (rcG * m / (r * r)), 2); }
+  return rcr(2.44 * s.R * Math.cbrt(s.k), 0);
+};
+S["fiz12-kutlecekim-roche-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return rcr(rcBis((ru) => rcD(s.rg, ru, 1) - s.n, 1e5, 1e-3), 0);
+  if (k === 2) return rcr(rcIki(s.Mm, s.r, 2), 0);
+  if (k === 3) return rcr(s.m / rcD(s.rg, s.ru, 1), 2);
+  if (k === 4) return rcr(rcPer(3000, s.ru) / 3600, 2);
+  return rcr(rcD(s.rg, s.ru, s.R), 0);
+};
+S["fiz12-kutlecekim-roche-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return rcr(rcBis((rg) => rcD(rg, s.ru, 1) - s.n, 1e-3, 1e7), 0);
+  if (k === 2) return rcr(rcIki(s.Mm, s.r, 3), 0);
+  if (k === 3) return rcr(rcBis((ru) => rcPer(5000, ru) - s.T * 3600, 1e5, 1), 0);
+  if (k === 4) { const GM = s.M * 1.33e20, d = s.d * 1000; return rcr(GM / Math.pow(d - 2, 2) - GM / (d * d), 0); }
+  { const r = s.r, m = 1, M = s.Mm; return rcr(rcBis((d) => 2 * M * r / Math.pow(d, 3) - m / (r * r), r * 1e-2, r * 1e6), 0); }
+};
+S["fiz12-kutlecekim-roche-acik"] = { parts: {
+  0: (s) => rcr(rcD(s.rg, s.ru, s.R), 0),
+  1: (s) => rcr(rcPer(s.rg, s.ru) / 3600, 2),
+  2: (s) => rcr(rcBis((ru) => rcD(s.rg, ru, 1) - 2, 1e5, 1e-3), 0),
+} };
+
 module.exports = S;
