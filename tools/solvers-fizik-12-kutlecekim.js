@@ -156,4 +156,39 @@ S["fiz12-kutlecekim-yorunge-enerji-zor"] = (s) => {
 };
 S["fiz12-kutlecekim-yorunge-enerji-acik"] = { parts: { 0: (s) => t1(0.5 * s.m * GMd / (s.n * Rd) / 1e9), 1: (s) => t1((yorE(GMd, s.m, s.n * Rd) - yuzE(GMd, s.m, Rd)) / 1e9) } };
 
+// k12-kacis-hizi: cisim sayısal olarak (adım adım) yukarı fırlatılır; kaçış hızı, tepe noktası ve hızlar enerji yerine
+// hareket denklemiyle bulunur (uzun yolu kapsayan değişken adımlı benzetim). Kara delik yarıçapı tanımdan.
+const ucus = (GM, r0, v0, rHedef) => { // r0'dan v0 ile radyal yukarı; rHedef'e varınca hız ya da tepe yarıçapı
+  let r = r0, v = v0, a = -GM / (r * r);
+  while (true) { const dt = Math.min(1, 2e-6 * r / Math.max(Math.abs(v), 1)); const vy = v + 0.5 * a * dt; const r1 = r + vy * dt; const a1 = -GM / (r1 * r1); const v1 = vy + 0.5 * a1 * dt;
+    if (v1 <= 0) { const tepe = r - v * v / (2 * a); return { tepe, v: 0 }; } if (rHedef && r1 >= rHedef) { const f = (rHedef - r) / (r1 - r); return { tepe: null, v: v + f * (v1 - v) }; } r = r1; v = v1; a = a1; if (r > 1e4 * r0) return { tepe: null, v }; }
+};
+const kacisV = (GM, r0) => Math.sqrt(2 * GM / r0); // tanım; benzetimle sınanır aşağıda
+const bolKc = (g, lo, hi) => { for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (g(m) > 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+S["fiz12-kutlecekim-kacis-hizi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return t2(kacisV(s.g0 * Math.pow(s.R * 1000, 2), s.R * 1000) / 1000);
+  if (k === 2) return t2(kacisV(GG * s.M * 1e24, s.R * 1e6) / 1000);
+  if (k === 3) return t2(kacisV(10 * 6.4e6 * 6.4e6, s.n * 6.4e6) / 1000);
+  if (k === 4) return t2(kacisV(s.k, s.m) / kacisV(1, 1));
+  return t2(bolKc((R) => (kacisV(GG * s.n * 2e30, R) < 3e8 ? 1 : -1), 1, 1e8) / 1000);
+};
+S["fiz12-kutlecekim-kacis-hizi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const R = s.R * 1000; return t2(bolKc((g) => (kacisV(g * R * R, R) > s.v * 1000 ? 1 : -1), 0, 1000)); }
+  if (k === 2) { const R = s.R * 1e6; return t2(bolKc((M) => (kacisV(GG * M * 1e24, R) > s.v * 1000 ? 1 : -1), 0, 1e6)); }
+  if (k === 3) { const R = s.R * 1000, GM = 10 * R * R, v0 = s.q * kacisV(GM, R); return Math.round((ucus(GM, R, v0, null).tepe - R) / 1000); }
+  if (k === 4) return t2(Math.sqrt(s.v0 * s.v0 - s.ve * s.ve));
+  { const R = s.R * 1000, M = s.rho * 4 / 3 * 3.14 * R * R * R; return t2(kacisV(GG * M, R) / 1000); }
+};
+S["fiz12-kutlecekim-kacis-hizi-zor"] = (s) => {
+  const k = s.kurgu, GMe = 10 * 6.4e6 * 6.4e6;
+  if (k === 1) { const r = s.n * 6.4e6; return t2((kacisV(GMe, r) - Math.sqrt(GMe / r)) / 1000); }
+  if (k === 2) { const R = s.R * 1000, M = s.rho * 4 / 3 * 3.14 * R * R * R; return t1(kacisV(GG * M, R)); }
+  if (k === 3) { const R = 6.4e6, r0 = (1 + s.k) * R; return t2(Math.sqrt(2 * GMe * (1 / R - 1 / r0)) / 1000); }
+  if (k === 4) { const R = 6.4e6; return t2(ucus(GMe, R, kacisV(GMe, R), R + s.h * 1000).v / 1000); }
+  return t1(2 * GG * s.M / 9e16 * 1000);
+};
+S["fiz12-kutlecekim-kacis-hizi-acik"] = { parts: { 0: (s) => t2(kacisV(s.g0 * Math.pow(s.R * 1000, 2), s.R * 1000) / 1000), 1: (s) => t2(Math.sqrt(s.g0 * s.R * 1000) / 1000) } };
+
 module.exports = S;
