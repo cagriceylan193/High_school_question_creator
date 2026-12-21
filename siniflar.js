@@ -400,5 +400,7 @@
     "matematik-11-istatistik.js": "11 tyt ayt",
     "matematik-trigonometri2.js": "11 ayt",
     "matematik-logaritma2.js": "11 ayt",
+    "matematik-analiz2.js": "12 ayt",
+    "matematik-cebir2.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
