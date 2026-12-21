@@ -248,4 +248,34 @@ S["fiz12-atom-yari-kalinlik-zor"] = (s) => {
 };
 S["fiz12-atom-yari-kalinlik-acik"] = { parts: { 0: (s) => Math.round(s.I0 * gecen(s.x, s.xh)), 1: (s) => yr(kal(1 / 16, s.xh), 1) } };
 
+// a12-doz: enerji muhasebesi adım adım (parçacık sayısı → J → J/kg → Gy → ağırlıkla Sv); ters sorular ikiye bölmeyle.
+const MEVJ = 1.6e-13, WR = { 1: 1, 2: 10, 3: 20 };
+const dozGy = (EJ, m) => EJ / m;
+const dzr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-atom-doz-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return dzr(dozGy(s.E, s.m) * 1000, 2);
+  if (k === 2) return Math.round(WR[s.k] * s.D);
+  if (k === 3) { let H = 0; for (let i = 0; i < s.t; i++) H += s.r; return dzr(H / 1000, 2); }
+  if (k === 4) return Math.round(ykBol((E) => dozGy(E, s.m) * 1000 - s.D, 0, 100) * 1000);
+  return dzr(dozGy(s.N8 * 1e8 * s.E * MEVJ, s.m) * 1e6, 1);
+};
+S["fiz12-atom-doz-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(ykBol((t) => s.r * t / 1000 - s.L, 0, 1e7));
+  if (k === 2) return dzr(ykBol((D) => WR[s.k] * D - s.H, 0, 1e4), 1);
+  if (k === 3) return dzr(ykBol((m) => dozGy(s.E, m) * 1000 - s.D, 1e-3, 1e4), 1);
+  if (k === 4) return dzr(ykBol((N) => dozGy(N * 1e9 * s.E * MEVJ, s.m) * 1000 - s.D, 0, 1e6), 2);
+  return dzr(WR[3] * s.Da + WR[1] * s.Dg, 1);
+};
+S["fiz12-atom-doz-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const bozunma = s.A * 1e6 * s.t * 3600; return dzr(dozGy(bozunma * s.E * MEVJ * s.fr, s.m) * 1e6, 2); }
+  if (k === 2) return dzr(s.r1 * Math.pow(1 / s.d, 2) * s.t, 1);
+  if (k === 3) return dzr(s.r * s.t * gecen(s.n, 1), 1);
+  if (k === 4) return dzr(ykBol((dT) => 4200 * dT - s.D, 0, 1) * 1000, 3);
+  return dzr(WR[3] * dozGy(s.A * s.t * 86400 * s.E * MEVJ, s.m) * 1000, 1);
+};
+S["fiz12-atom-doz-acik"] = { parts: { 0: (s) => dzr(dozGy(s.E, s.m) * 1000, 2), 1: (s) => dzr(WR[3] * dozGy(s.E, s.m) * 1000, 2) } };
+
 module.exports = S;
