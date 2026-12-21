@@ -337,4 +337,39 @@ S["fiz12-cembersel-zincirli-salincak-acik"] = { parts: {
   2: (s) => zsr(s.m * 10 / Math.cos(zsAci[s.th]), 0),
 } };
 
+// --- c12-egilme: kuvvetler bileşen bileşen kurulur (N = mg, f = m·a_merkezcil) ve yerin tepkisinin doğrultusu
+//     ağırlık merkezinden geçme koşulundan açı bulunur; ters sorular ikiye bölmeyle. ---
+const elG = 10, elTn = { 37: 0.75, 45: 1, 53: 4 / 3 }, elCs = { 37: 0.8, 45: 0.71, 53: 0.6 };
+const elTan = (v, r) => { const N = elG, f = v * v / r; return f / N; }; // birim kütle için
+const elBis = (fn, hedef, a, b) => { let fa = fn(a) - hedef; for (let i = 0; i < 200; i++) { const m = (a + b) / 2, fm = fn(m) - hedef; if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+const elr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-cembersel-egilme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 4) return elr(elTan(s.v, s.r), 2);
+  if (k === 2) return elr(elBis((v) => elTan(v, s.r), elTn[s.th], 0, 1000), 1);
+  if (k === 3) return elr(elBis((r) => elTan(s.v, r), elTn[s.th], 1e5, 0.01), 1);
+  return elr(s.m * s.v * s.v / s.r, 0);
+};
+S["fiz12-cembersel-egilme-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return elr(elBis((v) => elTan(v, s.r), s.mu, 0, 1000), 1);
+  if (k === 2) { const N = s.m * elG, f = N * elTn[s.th]; return elr(Math.hypot(N, f), 0); }
+  if (k === 3) { const v = elBis((x) => elTan(x, 10), elTn[s.th], 0, 1000); return elr(elTan(s.k * v, s.n * 10), 2); }
+  if (k === 4) return elr(s.m * elG * elTn[s.th], 0);
+  { const v = elBis((x) => elTan(x, s.r), elTn[s.th], 0, 1000); return elr(2 * Math.PI * s.r / v, 1); }
+};
+S["fiz12-cembersel-egilme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return elr(elBis((r) => elTan(s.v, r), s.mu, 1e5, 0.01), 1);
+  if (k === 2) return elr(Math.hypot(s.v * s.v / s.r, s.a) / elG, 2);
+  if (k === 3) return elr(elBis((v) => elTan(v, s.r), s.mu, 0, 1000) - s.v, 1);
+  if (k === 4) return elr(elBis((v) => elTan(v, s.r), elTn[s.th], 0, 1000) * 3.6, 0);
+  { const w = Math.sqrt(elG * 0.75 / s.rA); return elr(elTan(w * s.rB, s.rB), 2); }
+};
+S["fiz12-cembersel-egilme-acik"] = { parts: {
+  0: (s) => elr(elTan(s.v, s.r), 2),
+  1: (s) => elr(s.m * s.v * s.v / s.r, 0),
+  2: (s) => elr(Math.hypot(s.m * elG, s.m * s.v * s.v / s.r), 0),
+} };
+
 module.exports = S;
