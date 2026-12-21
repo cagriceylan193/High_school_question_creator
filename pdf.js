@@ -38,7 +38,9 @@
   // Soru HTML'ini (<b>, <i>, <sub>, <sup>) pdfmake metin parçalarına çevirir.
   // Roboto'da olmayan karakterler: alt simge rakamlar → küçük alt simge, diğerleri → yakın karşılık
   const GLYPH = { "→": "->", "∝": "~", "∥": "||", "✓": "" };
+  const GLYPH_MAT = { "∘": "o", "⇒": "=>", "⟺": "<=>" }; // matematik: bileşke ve ok işaretleri (#224)
   function pushTextTo(out, txt, st) {
+    txt = txt.replace(/[∘⇒⟺]/g, (c) => GLYPH_MAT[c]);
     txt = txt.replace(/[→∝∥✓]/g, (c) => GLYPH[c]);
     const re = /[\u2080-\u2089]+/g;
     let last = 0, m;

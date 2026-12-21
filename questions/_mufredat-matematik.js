@@ -190,4 +190,9 @@ QB.curriculum({
   "mat-11-serpme-okuma": 11,
   "mat-11-egilim-dogrusu": 11,
   "mat-11-korelasyon-katsayisi": 11,
+  "mat-ayt-esas-olcu": 11,
+  "mat-ayt-birim-cember": 11,
+  "mat-ayt-trig-oran": 11,
+  "mat-ayt-ln-e": 11,
+  "mat-ayt-log-taban": 11,
 });
