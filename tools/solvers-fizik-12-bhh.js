@@ -373,4 +373,46 @@ S["fiz12-bhh-iki-kutle-yay-acik"] = { parts: {
   2: (s) => { const E = 0.5 * s.k * Math.pow(s.x0 / 100, 2); return ikr(Math.sqrt(2 * E / (s.m1 * (1 + s.m1 / s.m2))), 2); },
 } };
 
+// b12-sarkac-hizalanma: iki salınıcının fazları zamanla simüle edilir; t, faz farkının tam bir salınıma (ya da yarıma)
+// ulaştığı ilk an olarak küçük adımlarla taranıp ikiye bölme ile bulunur (kapalı formül kullanılmaz).
+const hzR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const hzPer = (L, g = Math.PI * Math.PI) => 2 * Math.PI * Math.sqrt(L / g);
+const hzIlk = (Ts, hedef = 1) => { // en kısa ve en uzun periyot arasındaki faz farkı ilk kez 'hedef' salınım olduğunda
+  const fark = (t) => { const ph = Ts.map((T) => t / T); return Math.max(...ph) - Math.min(...ph); };
+  let lo = 0, hi = 1e-3; while (fark(hi) < hedef) { lo = hi; hi *= 1.5; }
+  for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (fark(m) < hedef) lo = m; else hi = m; } return hi;
+};
+const hzUc = (Ts) => { // üç salınıcının hepsinin tam sayı faz farkına ulaştığı ilk an (0,001 s adımla)
+  for (let n = 1; n < 2000000; n++) { const t = n / 1000, ph = Ts.map((T) => t / T); if (ph.every((p) => Math.abs(p - ph[0] - Math.round(p - ph[0])) < 1e-6)) return t; } return NaN;
+};
+S["fiz12-bhh-sarkac-hizalanma-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]), 1);
+  if (k === 2) return hzR(hzIlk([s.T1, s.T2]), 1);
+  if (k === 3) return hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]) / hzPer(s.L1), 0);
+  if (k === 4) { let lo = s.T2 * 1.0001, hi = 100 * s.T2; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (hzIlk([m, s.T2]) > s.t) lo = m; else hi = m; } return hzR(lo, 2); }
+  return hzR(hzIlk([1 / s.f1, 1 / s.f2]), 1);
+};
+S["fiz12-bhh-sarkac-hizalanma-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const T1 = hzPer(s.L1); let lo = 1e-4, hi = s.L1 * 0.9999; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (hzIlk([T1, hzPer(m)]) < s.t) lo = m; else hi = m; } return hzR(lo, 2); }
+  if (k === 2) return hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]) / hzPer(s.L2), 0);
+  if (k === 3) return hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)], 0.5), 1);
+  if (k === 4) { const g = (Math.PI * Math.PI) / s.kk; return hzR(hzIlk([hzPer(s.L1, g), hzPer(s.L2, g)]), 1); }
+  { const Ts = 2 * Math.PI * Math.sqrt(s.m / 10) * Math.sqrt(10) / Math.PI; return hzR(hzIlk([hzPer(s.L), Ts]), 1); }
+};
+S["fiz12-bhh-sarkac-hizalanma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return hzR(hzUc([s.T1, s.T2, s.T3]), 1);
+  if (k === 2) return hzR(hzIlk([hzPer(s.L1, 9.8), hzPer(s.L2, 9.8)]), 1);
+  if (k === 3) { let lo = s.L2 * 1.0001, hi = 100 * s.L2; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (hzIlk([hzPer(m), hzPer(s.L2)]) / hzPer(s.L2) > s.n2) lo = m; else hi = m; } return hzR(lo, 2); }
+  if (k === 4) { const T = (m) => 2 * Math.PI * Math.sqrt(m / s.k) * Math.sqrt(10) / Math.PI; return hzR(hzIlk([T(s.m1), T(s.m2)]), 1); }
+  { const g = (Math.PI * Math.PI) * (1 + (s.jj === 3 ? -s.a : s.a) / 10); return hzR(hzIlk([hzPer(s.L1, g), hzPer(s.L2, g)]), 1); }
+};
+S["fiz12-bhh-sarkac-hizalanma-acik"] = { parts: {
+  0: (s) => hzR(hzPer(s.L1), 1),
+  1: (s) => hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]), 1),
+  2: (s) => hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]) / hzPer(s.L2), 0),
+} };
+
 module.exports = S;
