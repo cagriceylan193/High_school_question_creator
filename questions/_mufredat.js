@@ -2104,6 +2104,10 @@ QB.curriculum({
   "fiz12-atom-pozitronyum-orta": 12,  // FİZ.12.4.7 Bohr atom modeli (pozitronyum, indirgenmiş kütle)
   "fiz12-atom-pozitronyum-zor": 12,  // FİZ.12.4.7 Bohr atom modeli (pozitronyum, indirgenmiş kütle)
   "fiz12-atom-pozitronyum-acik": 12,  // FİZ.12.4.7 Bohr atom modeli (pozitronyum, indirgenmiş kütle)
+  "fiz12-atom-zeeman-kolay": 0,  // Zeeman olayı Maarif programında yok (AYT dışı)
+  "fiz12-atom-zeeman-orta": 0,  // Zeeman olayı Maarif programında yok (AYT dışı)
+  "fiz12-atom-zeeman-zor": 0,  // Zeeman olayı Maarif programında yok (AYT dışı)
+  "fiz12-atom-zeeman-acik": 0,  // Zeeman olayı Maarif programında yok (AYT dışı)
   // --- questions/fizik-12-dalga.js, ek aile (#222) ---
   "fiz12-dalga-yansima-doppler-kolay": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
   "fiz12-dalga-yansima-doppler-orta": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)

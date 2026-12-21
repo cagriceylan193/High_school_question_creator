@@ -553,4 +553,42 @@ S["fiz12-atom-pozitronyum-acik"] = { parts: {
   2: (s) => Math.round(1240 / pzFoton(s.n, 1)),
 } };
 
+// a12-zeeman: alt düzey enerjileri E(m) = m·μ_B·B tek tek hesaplanır; çizgilerin dalga boyları λ = hc/E farkından
+// (yaklaşıklık kullanmadan) bulunur ve ayrılma iki dalga boyunun farkı olarak alınır. μ_B = 5,79·10⁻⁵ eV/T.
+const zmMu = 5.79e-5, zmH = 4.14e-15, zmHC = 1240, zmK = 8.62e-5;
+const zmR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const zmBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+const zmE = (m, B) => m * zmMu * B;
+// λ (nm) ve B için komşu bileşenlerin dalga boyu farkı (pm): E₀ = hc/λ; bileşenler E₀ + m·μ_B·B
+const zmDl = (lam, B) => { const E0 = zmHC / lam; return (zmHC / (E0 - zmE(1, B) / 2) - zmHC / (E0 + zmE(1, B) / 2)) * 1000; };
+S["fiz12-atom-zeeman-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return zmR((zmE(1, s.B) - zmE(0, s.B)) / 1e-5, 2);
+  if (k === 2) { let n = 0; for (let m = -s.l; m <= s.l; m++) n++; return n; }
+  if (k === 3) return zmR((zmE(1, s.B) - zmE(0, s.B)) / zmH / 1e9, 1);
+  if (k === 4) return zmR((zmE(s.m2, s.B) - zmE(s.m1, s.B)) / 1e-5, 2);
+  return zmR(zmDl(s.lam, s.B), 1);
+};
+S["fiz12-atom-zeeman-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return zmR(zmBol((B) => zmDl(s.lam, B) - s.dl, 0, 100), 2);
+  if (k === 2) return zmR(zmBol((B) => zmE(1, B) / zmH / 1e9 - s.df, 0, 100), 2);
+  if (k === 3) return zmR(zmBol((B) => (zmE(0.5, B) - zmE(-0.5, B)) * 2 / zmH / 1e9 - s.fg, 0, 100), 3);
+  if (k === 4) return zmR(3e8 / (zmE(1, s.B) / zmH) * 100, 2);
+  return zmR(zmDl(s.l2, 1) / zmDl(s.l1, 1), 2);
+};
+S["fiz12-atom-zeeman-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const E0 = zmHC / s.lam; return zmR((zmHC / (E0 - zmE(1, s.B)) - zmHC / (E0 + zmE(1, s.B))) * 1000, 1); }
+  if (k === 2) return zmR(s.lam / (zmDl(s.lam, s.B) / 1000) / 1000, 1);
+  if (k === 3) return zmR(s.lam / (zmDl(s.lam, s.B) / 1000) / s.m / 1000, 1);
+  if (k === 4) return zmR(zmBol((B) => zmE(1, B) - zmK * s.T, 0, 1000), 2);
+  return zmR(zmBol((B) => 2 * zmDl(s.lam, B) - s.dt, 0, 100), 2);
+};
+S["fiz12-atom-zeeman-acik"] = { parts: {
+  0: (s) => zmR(zmE(1, s.B) / 1e-5, 2),
+  1: (s) => zmR(zmDl(s.lam, s.B), 1),
+  2: (s) => zmR(zmE(1, s.B) / zmH / 1e9, 1),
+} };
+
 module.exports = S;
