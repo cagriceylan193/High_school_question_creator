@@ -626,4 +626,40 @@ S["fiz12-atom-hidrojen-21cm-acik"] = { parts: {
   2: (s) => hiR((hiC / (s.fp * 1e6) - hiL0) * 1e6, 1),
 } };
 
+// a12-rydberg-atomu: Bohr modeli r_n = r₁n², E_n = −E₁/n², v_n = v₁/n (r₁ = 0,053 nm, E₁ = 13,6 eV, v₁ = 2,19·10⁶ m/s).
+// Geçiş enerjisi düzey enerjilerinin farkından, foton λ = hc/ΔE ve f = ΔE/h; yörünge periyodu 2πr/v. Ters sorularda
+// n tam sayıları taranır (koşulu sağlayan en büyük/en küçük ya da hedefe en yakın n).
+const ryR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const ryE = (n) => -13.6 / (n * n), ryRad = (n) => 0.053e-9 * n * n, ryV = (n) => 2.19e6 / n, ryPer = (n) => 2 * Math.PI * ryRad(n) / ryV(n);
+const ryEn = (fn) => { let b = 1, e = Infinity; for (let n = 1; n <= 2000; n++) { const d = Math.abs(fn(n)); if (d < e) { e = d; b = n; } } return b; };
+S["fiz12-atom-rydberg-atomu-kolay"] = (s) => {
+  const q = s.kurgu, n = s.n;
+  if (q === 1) return ryR(ryRad(n) * 1e6, 2);
+  if (q === 2) return ryR(-ryE(n) * 1000, 2);
+  if (q === 3) return ryR(ryV(n) / 1000, 1);
+  if (q === 4) return ryR((ryE(n + 1) - ryE(n)) * 1e6, 1);
+  return ryR(Math.pow(ryRad(n) / ryRad(1), 2) / 1e6, 2);
+};
+S["fiz12-atom-rydberg-atomu-orta"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) return ryEn((n) => ryRad(n) * 1e6 - s.r);
+  if (q === 2) return ryR(1240 / (ryE(s.n + 1) - ryE(s.n)) * 1e-6, 2);
+  if (q === 3) return ryR((ryE(s.n + 1) - ryE(s.n)) / 4.14e-15 / 1e9, 2);
+  if (q === 4) return ryEn((n) => -ryE(n) * 1000 - s.E);
+  return ryR(ryPer(s.n) * 1e9, 3);
+};
+S["fiz12-atom-rydberg-atomu-zor"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) { const n = s.n, fp = (ryE(n) - ryE(n - 1)) / 4.14e-15; return ryR(fp / (1 / ryPer(n)), 3); }
+  if (q === 2) { let n = 1; while (2 * ryRad(n + 1) <= s.d * 1e-6) n++; return n; }
+  if (q === 3) return ryR(1240 / (ryE(s.n + s.dn) - ryE(s.n)) * 1e-6, 2);
+  if (q === 4) return ryR((s.L / 100 / s.u) / ryPer(s.n) / 1e5, 2);
+  let n = 1; while (-ryE(n) > 4.14e-15 * s.fg * 1e9) n++; return n;
+};
+S["fiz12-atom-rydberg-atomu-acik"] = { parts: {
+  0: (s) => ryR(ryRad(s.n) * 1e6, 3),
+  1: (s) => ryR(-ryE(s.n) * 1000, 2),
+  2: (s) => ryR(1240 / (ryE(s.n + 1) - ryE(s.n)) * 1e-6, 2),
+} };
+
 module.exports = S;

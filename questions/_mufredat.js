@@ -2116,6 +2116,10 @@ QB.curriculum({
   "fiz12-atom-hidrojen-21cm-orta": 0,  // Aşırı ince yapı (21 cm çizgisi) Maarif programında yok (AYT dışı)
   "fiz12-atom-hidrojen-21cm-zor": 0,  // Aşırı ince yapı (21 cm çizgisi) Maarif programında yok (AYT dışı)
   "fiz12-atom-hidrojen-21cm-acik": 0,  // Aşırı ince yapı (21 cm çizgisi) Maarif programında yok (AYT dışı)
+  "fiz12-atom-rydberg-atomu-kolay": 12,  // FİZ.12.4.7 Bohr atom modeli (yüksek uyarılmış Rydberg atomları)
+  "fiz12-atom-rydberg-atomu-orta": 12,  // FİZ.12.4.7 Bohr atom modeli (yüksek uyarılmış Rydberg atomları)
+  "fiz12-atom-rydberg-atomu-zor": 12,  // FİZ.12.4.7 Bohr atom modeli (yüksek uyarılmış Rydberg atomları)
+  "fiz12-atom-rydberg-atomu-acik": 12,  // FİZ.12.4.7 Bohr atom modeli (yüksek uyarılmış Rydberg atomları)
   // --- questions/fizik-12-dalga.js, ek aile (#222) ---
   "fiz12-dalga-yansima-doppler-kolay": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
   "fiz12-dalga-yansima-doppler-orta": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
