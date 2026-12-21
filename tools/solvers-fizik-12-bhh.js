@@ -415,4 +415,58 @@ S["fiz12-bhh-sarkac-hizalanma-acik"] = { parts: {
   2: (s) => hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]) / hzPer(s.L2), 0),
 } };
 
+// b12-yay-asansor: kabin içindeki hareket sayısal olarak (küçük adımlı Runge–Kutta) benzetilir: ẍ = g + a(t) − (k/m)x,
+// x yayın uzaması (aşağı +). Genlik, en büyük uzama, hız ve enerji bu benzetimden okunur; kapalı formül kullanılmaz.
+const yaR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const yaSim = (m, k, aF, tSon, g = 10, adim = 4000) => {
+  let x = (m * g) / k, v = 0, t = 0; const h = tSon / adim; let xMax = x, xMin = x, vMax = 0;
+  const f = (tt, xx) => g + aF(tt) - (k / m) * xx;
+  for (let i = 0; i < adim; i++) {
+    const k1 = f(t, x), l1 = v, k2 = f(t + h / 2, x + (h / 2) * l1), l2 = v + (h / 2) * k1, k3 = f(t + h / 2, x + (h / 2) * l2), l3 = v + (h / 2) * k2, k4 = f(t + h, x + h * l3), l4 = v + h * k3;
+    x += (h / 6) * (l1 + 2 * l2 + 2 * l3 + l4); v += (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4); t += h;
+    xMax = Math.max(xMax, x); xMin = Math.min(xMin, x); vMax = Math.max(vMax, Math.abs(v));
+  }
+  return { x, v, xMax, xMin, vMax };
+};
+const yaT = (m, k) => 2 * Math.PI * Math.sqrt(m / k);
+const yaSabit = (m, k, a) => yaSim(m, k, () => a, 3 * yaT(m, k));
+S["fiz12-bhh-yay-asansor-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { // periyodu benzetimden: iki ardışık en büyük uzama arası
+    const m = s.m, kk = s.k, T0 = yaT(m, kk), N = 20000, h = (3 * T0) / N; let x = (m * 10) / kk, v = 0, t = 0, onceV = 0; const tep = [];
+    for (let i = 0; i < N; i++) { const acc = 10 + s.a - (kk / m) * x; v += acc * h; x += v * h; t += h; if (onceV > 0 && v <= 0) tep.push(t); onceV = v; }
+    return yaR(((tep[1] - tep[0]) * 3) / Math.PI, 1); // π = 3 ile verilen değere çevir
+  }
+  if (k === 2) { const r = yaSabit(s.m, s.k, s.a); return yaR(((r.xMax + r.xMin) / 2) * 100, 1); }
+  if (k === 3) { const r = yaSabit(s.m, s.k, s.a); return yaR(((r.xMax - r.xMin) / 2) * 100, 1); }
+  if (k === 4) return yaR(s.k * yaSabit(s.m, s.k, s.a).xMax, 1);
+  return yaR(yaSabit(s.m, s.k, -s.a).xMin * 100, 1);
+};
+const yaBul = (fn, hedef, lo, hi) => { for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (fn(m) < hedef) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-bhh-yay-asansor-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yaR(yaBul((a) => { const r = yaSabit(s.m, s.k, a); return ((r.xMax - r.xMin) / 2) * 100; }, s.A, 0, 50), 1);
+  if (k === 2) return yaR(yaSabit(s.m, s.k, s.a).vMax, 2);
+  if (k === 3) return yaR(yaBul((a) => 1 * yaSabit(s.m, 1, a).xMax, s.F, 0, 50), 1);
+  if (k === 4) { const mk = Math.pow(s.T / (2 * 3), 2), r = yaSabit(mk, 1, s.a); return yaR(((r.xMax - r.xMin) / 2) * 100, 1); }
+  { const ke = 1 / (1 / s.k1 + 1 / s.k2), r = yaSabit(s.m, ke, s.a); return yaR(((r.xMax - r.xMin) / 2) * 100, 1); }
+};
+S["fiz12-bhh-yay-asansor-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yaR(yaBul((a) => { const r = yaSabit(1, 1, a); return r.xMax / 10; }, s.xm / s.x0, 0, 50), 1);
+  if (k === 2) return yaR(yaBul((a) => yaSabit(s.m, 1, a).xMax, s.Fm, 0, 100), 1);
+  if (k === 3 || k === 4) {
+    const T = yaT(s.m, s.k), tau = k === 3 ? T / 2 : T / 4, N = 24000, h = (tau + 3 * T) / N;
+    let x = (s.m * 10) / s.k, v = 0, mx = -1e9, mn = 1e9;
+    for (let i = 0; i < N; i++) { const t = i * h, acc = 10 + (t < tau ? s.a : 0) - (s.k / s.m) * x; v += acc * h; x += v * h; if (t > tau) { mx = Math.max(mx, x); mn = Math.min(mn, x); } }
+    return yaR(((mx - mn) / 2) * 100, 1);
+  }
+  { const r = yaSabit(s.m, s.k, s.a); return yaR(0.5 * s.m * r.vMax * r.vMax, 3); }
+};
+S["fiz12-bhh-yay-asansor-acik"] = { parts: {
+  0: (s) => yaR((yaT(s.m, s.k) * 3) / Math.PI, 2),
+  1: (s) => { const r = yaSabit(s.m, s.k, s.a); return yaR(((r.xMax - r.xMin) / 2) * 100, 1); },
+  2: (s) => yaR(s.k * yaSabit(s.m, s.k, s.a).xMax, 1),
+} };
+
 module.exports = S;
