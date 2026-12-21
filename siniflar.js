@@ -386,7 +386,7 @@
     "matematik-trigonometri.js": "10 11 ayt",
     "matematik-logaritma.js": "11 ayt",
     "matematik-diziler.js": "12 ayt",
-    "matematik-parabol.js": "ayt",
+    "matematik-parabol.js": "10 ayt",
     "matematik-geometri2.js": "11 12 tyt",
     "matematik-geometri3.js": "9 12 tyt",
     "matematik-kati.js": "12 tyt",
@@ -415,5 +415,13 @@
     "matematik-yazili9.js": "9",
     "matematik-yazili10.js": "10",
     "matematik-yazili11.js": "11",
+    "matematik-12-cember.js": "12 ayt",
+    "matematik-12-polinom.js": "12 ayt",
+    "matematik-10-fonksiyon.js": "10 tyt",
+    "matematik-10-istatistik.js": "10 tyt",
+    "matematik-10-analitik.js": "10 tyt",
+    "matematik-kumeler3.js": "tyt",
+    "matematik-9-ucgen.js": "9 tyt",
+    "matematik-9-veri.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
