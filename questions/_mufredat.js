@@ -1954,6 +1954,10 @@ QB.curriculum({
   "fiz12-vektor-bom-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (bom ve halat)
   "fiz12-vektor-bom-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (bom ve halat)
   "fiz12-vektor-bom-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (bom ve halat)
+  "fiz12-vektor-yelken-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (yelkenli tekne)
+  "fiz12-vektor-yelken-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (yelkenli tekne)
+  "fiz12-vektor-yelken-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (yelkenli tekne)
+  "fiz12-vektor-yelken-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (yelkenli tekne)
   // --- questions/fizik-12-kutlecekim.js (#222) ---
   "fiz12-kutlecekim-yukseklik-g-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-kutlecekim-yukseklik-g-ters-orta": 0,  // kütle çekim Maarif programında yok (AYT)

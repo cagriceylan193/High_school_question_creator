@@ -552,4 +552,43 @@ S["fiz12-vektor-bom-acik"] = { parts: {
   2: (s) => r(s.Tm / bmCoz(0, bmUc(s), 1)[1], 1),
 } };
 
+// v12-yelken: tekne ekseni x (ileri), yan y. Yelkenin birim doğrultusu (−cos β, −sin β), rüzgâr kuvveti ona dik ve ileri
+// bileşenli: (sin β, cos β)·F. Su kuvvetleri −(toplam) ile bulunur; ters sorular ikiye bölme ile çözülür.
+const ykCS = { 37: [0.8, 0.6], 53: [0.6, 0.8] };
+const ykK = (F, b) => { const [c, sn] = ykCS[b] || [Math.cos(b * Math.PI / 180), Math.sin(b * Math.PI / 180)], u = [-c, -sn], n = [-u[1], u[0]]; return [F * n[0], F * n[1]]; }; // n = (sin β, −cos β) → x ileri
+const ykB = (s) => (s.j === 1 ? 37 : 53);
+const ykBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+S["fiz12-vektor-yelken-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 4) return Math.round(Math.hypot(s.D, s.K));
+  if (k === 5) return Math.round(ykBol((b) => ykK(s.F, b)[0] - s.D, 0.001, 89.999));
+  const b = ykB(s);
+  if (k === 1) return Math.round(ykK(s.F, b)[0]);
+  if (k === 2) return Math.round(Math.abs(ykK(s.F, b)[1]));
+  return Math.round(ykBol((F) => ykK(F, b)[0] - s.D, 0, 1e5));
+};
+S["fiz12-vektor-yelken-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 2) return Math.round(ykK(s.F, 53)[0] - ykK(s.F, 37)[0]);
+  if (k === 5) return Math.round(ykBol((b) => { const f = ykK(1, b); return f[0] / Math.abs(f[1]) - s.D / s.K; }, 0.001, 89.999));
+  const b = ykB(s);
+  if (k === 1) return r(ykBol((v) => s.c * v * v - ykK(s.F, b)[0], 0, 1000), 1);
+  if (k === 3) { const f = ykK(s.F, b), w = [-f[0], -f[1]]; return Math.round(Math.atan2(Math.abs(w[1]), Math.abs(w[0])) * 180 / Math.PI); }
+  { const F = ykBol((F) => Math.abs(ykK(F, b)[1]) - s.Km, 0, 1e6); return Math.round(ykK(F, b)[0]); }
+};
+S["fiz12-vektor-yelken-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const b = ykB(s); return r((ykK(s.F, b)[0] - s.D0) / s.m, 2); }
+  const b1 = [37, 53, 37, 53][s.q - 1], b2 = [53, 37, 37, 53][s.q - 1], f1 = ykK(s.F1, b1), f2 = ykK(s.F2, b2), t = [f1[0] + f2[0], f1[1] + f2[1]];
+  if (k === 2) return Math.round(t[0]);
+  if (k === 3) return Math.round(Math.abs(t[1]));
+  if (k === 4) return r(ykBol((v) => s.c * v * v - t[0], 0, 1000), 1);
+  return Math.round(Math.hypot(t[0], t[1]));
+};
+S["fiz12-vektor-yelken-acik"] = { parts: {
+  0: (s) => Math.round(ykK(s.F, ykB(s))[0]),
+  1: (s) => Math.round(Math.abs(ykK(s.F, ykB(s))[1])),
+  2: (s) => r(ykBol((v) => s.c * v * v - ykK(s.F, ykB(s))[0], 0, 1000), 1),
+} };
+
 module.exports = S;
