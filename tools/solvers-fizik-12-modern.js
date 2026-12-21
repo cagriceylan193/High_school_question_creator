@@ -344,4 +344,43 @@ S["fiz12-modern-isinim-basinci-acik"] = { parts: {
   2: (s) => ibr(ibKuv(s.P, 1) / (s.Ar * 1e-6) * 1e3, 2),
 } };
 
+// --- m12-cerenkov: Huygens kurgusu: t sürede parçacık v·t, ışık (c/n)·t gider; açı cos θ = (c/n)t/(v t);
+//     eşikler, β(K) = 1/n eşitliğinin ikiye bölmeyle çözümünden. ---
+const ckC = 3e8;
+const ckBetaK = (K, mc2) => { const E = K + mc2, p = Math.sqrt(E * E - mc2 * mc2); return p / E; };
+const ckHuy = (n, b, t = 1e-9) => { const isik = ckC / n * t, par = b * ckC * t; return Math.acos(isik / par) * 180 / Math.PI; };
+const ckBis = (fn, hedef, a, b) => { let fa = fn(a) - hedef; for (let i = 0; i < 300; i++) { const m = (a + b) / 2, fm = fn(m) - hedef; if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+const ckEsikK = (n, mc2) => ckBis((K) => ckBetaK(K, mc2), 1 / n, 0, 1e7);
+const ckr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const ckDeg = Math.PI / 180;
+S["fiz12-modern-cerenkov-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ckr(ckC / s.n / 1e8, 2);
+  if (k === 2) return ckr(ckHuy(s.n, 1), 1);
+  if (k === 3) return ckr(ckHuy(s.n, s.b), 1);
+  if (k === 4) return ckr(ckBis((n) => ckHuy(n, 1), s.th, 1.0001, 50), 2);
+  { const K = ckEsikK(s.n, 0.511); return ckr(1 + K / 0.511, 3); }
+};
+S["fiz12-modern-cerenkov-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ckr(ckEsikK(s.n, 0.511), 3);
+  if (k === 2) return ckr(ckEsikK(s.n, 938), 0);
+  if (k === 3) return ckr(ckHuy(s.n, ckBetaK(s.K, 0.511)), 1);
+  if (k === 4) return ckr(ckEsikK(s.n, 105.7), 1);
+  return ckr(s.d * Math.tan(ckHuy(s.n, 1) * ckDeg), 2);
+};
+S["fiz12-modern-cerenkov-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const th = Math.atan(s.r / s.d) / ckDeg; return ckr(ckBis((n) => ckHuy(n, 1), th, 1.0001, 50), 3); }
+  if (k === 2) { const b = ckBis((x) => ckHuy(1.33, x), s.th, 1 / 1.33 + 1e-9, 1); return ckr(ckBis((K) => ckBetaK(K, 0.511), b, 0, 1e7), 3); }
+  if (k === 3) return ckr(ckHuy(1.5, s.b) - ckHuy(1.33, s.b), 1);
+  if (k === 4) return ckr(1 / ckBetaK(s.K, 0.511), 3);
+  return ckr((s.L / (ckC / s.n) - s.L / (s.b * ckC)) * 1e9, 2);
+};
+S["fiz12-modern-cerenkov-acik"] = { parts: {
+  0: (s) => ckr(ckBetaK(s.K, 0.511), 3),
+  1: (s) => ckr(ckHuy(s.n, ckBetaK(s.K, 0.511)), 1),
+  2: (s) => ckr(ckEsikK(s.n, 0.511), 3),
+} };
+
 module.exports = S;
