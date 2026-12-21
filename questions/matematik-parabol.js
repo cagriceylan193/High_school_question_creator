@@ -207,12 +207,12 @@
           ["Steigung: ({P3} − {P1}) / 2 = {a}; f(x) = {poly:a,b}.", "{poly:a,b} = {V} ⇒ x = {x}."])),
       K({ t: { min: 2, max: 6 }, c: { min: -9, max: 9 }, v: "t * t * t + c", x: "t", d1: "t * t", d2: "v - c", d3: "t + 1", d4: "0 - t" },
         ["c != 0", ...distinct(ANS)],
-        T("Gerçek sayılarda tanımlı f(x) = x³ + ({c}) fonksiyonunun tersi için f⁻¹({v}) kaçtır?",
-          "For the inverse of f(x) = x³ + ({c}) on the real numbers, what is f⁻¹({v})?",
-          "Für die Umkehrfunktion von f(x) = x³ + ({c}) auf den reellen Zahlen: Wie groß ist f⁻¹({v})?"),
-        S(["x³ + ({c}) = {v} ⇒ x³ = {=t*t*t}.", "x = ∛{=t*t*t} = {x}."],
-          ["x³ + ({c}) = {v} ⇒ x³ = {=t*t*t}.", "x = ∛{=t*t*t} = {x}."],
-          ["x³ + ({c}) = {v} ⇒ x³ = {=t*t*t}.", "x = ∛{=t*t*t} = {x}."])),
+        T("Gerçek sayılarda tanımlı f(x) = x³ {if:c < 0|− {=0-c}|+ {c}} fonksiyonunun tersi için f⁻¹({v}) kaçtır?",
+          "For the inverse of f(x) = x³ {if:c < 0|− {=0-c}|+ {c}} on the real numbers, what is f⁻¹({v})?",
+          "Für die Umkehrfunktion von f(x) = x³ {if:c < 0|− {=0-c}|+ {c}} auf den reellen Zahlen: Wie groß ist f⁻¹({v})?"),
+        S(["x³ {if:c < 0|− {=0-c}|+ {c}} = {v} ⇒ x³ = {=t*t*t}.", "x = ∛{=t*t*t} = {x}."],
+          ["x³ {if:c < 0|− {=0-c}|+ {c}} = {v} ⇒ x³ = {=t*t*t}.", "x = ∛{=t*t*t} = {x}."],
+          ["x³ {if:c < 0|− {=0-c}|+ {c}} = {v} ⇒ x³ = {=t*t*t}.", "x = ∛{=t*t*t} = {x}."])),
     ],
   });
 
