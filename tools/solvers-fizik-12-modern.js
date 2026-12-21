@@ -179,4 +179,34 @@ S["fiz12-modern-hiz-toplama-zor"] = (s) => {
 };
 S["fiz12-modern-hiz-toplama-acik"] = { parts: { 0: (s) => r3(dunyaya(s.w, s.v)), 1: (s) => r2(gam(dunyaya(s.w, s.v))) } };
 
+// m12-zaman-genislemesi: hareketli saatin bir "tık"ı (x' = 0, t' = τ₀) Lorentz dönüşümüyle yer çerçevesine taşınır: t = γ(t' + v·x').
+const KB = { 1: 0.6, 2: 0.8, 3: 0.96, 4: 12 / 13 };
+const yerSure = (t0, b) => { const g = gam(b), xp = 0; return g * (t0 + b * xp); };
+const ozSure = (t, b) => bolP((t0) => yerSure(t0, b) - t, 0, t * 2);
+S["fiz12-modern-zaman-genislemesi-kolay"] = (s) => {
+  const k = s.kurgu, b = s.k ? KB[s.k] : s.b;
+  if (k === 1) return r2(yerSure(2.2, b));
+  if (k === 2) return r2(ozSure(s.T, b));
+  if (k === 3) return Math.round(b * 3e8 * yerSure(2.2e-6, b));
+  if (k === 4) return r1(yerSure(26, b));
+  return Math.round(1000 * yerSure(1, s.b)) / 1000;
+};
+S["fiz12-modern-zaman-genislemesi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r2(bolP((b) => yerSure(2.2, b) - s.t, 0, 0.999999));
+  if (k === 2) return r2(bolP((b) => yerSure(s.t0, b) - s.T, 0, 0.999999));
+  if (k === 3) { const b = KB[s.k], T = 2 * s.D / b; return r2(T - ozSure(T, b)); }
+  if (k === 4) { const b = KB[s.k]; return r1(ozSure(s.L / (b * 3e8), b) * 1e9); }
+  return r2(yerSure(s.t0, KB[s.k]));
+};
+S["fiz12-modern-zaman-genislemesi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const tau = 2.2e-6 * s.g, t = s.h * 1000 / (s.b * 3e8); return Math.round(1000 * Math.exp(-t / tau)) / 10; }
+  if (k === 2) { const b = KB[s.k], T = yerSure(18e-9, b), t = s.L / (b * 3e8); return Math.round(1000 * Math.pow(0.5, t / T)); }
+  if (k === 3) return Math.round(1000 * bolP((b) => ozSure(s.D / b, b) - s.t0, 1e-6, 0.999999)) / 1000;
+  if (k === 4) { const u = (s.b + s.b) / (1 + s.b * s.b); return r2(yerSure(2.2, u)); }
+  { const b = KB[s.k]; return r2(ozSure(s.D / b, b)); }
+};
+S["fiz12-modern-zaman-genislemesi-acik"] = { parts: { 0: (s) => r2(yerSure(2.2, s.b)), 1: (s) => Math.round(s.b * 3e8 * yerSure(2.2e-6, s.b)) } };
+
 module.exports = S;
