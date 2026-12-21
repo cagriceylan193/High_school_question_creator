@@ -344,4 +344,50 @@ S["fiz12-vektor-asimetrik-ip-acik"] = { parts: {
   2: (s) => r(-asKnot(s.a, s.b, s.d)[1], 2),
 } };
 
+// v12-kayan-makara: makaranın yeri yükün potansiyel enerjisini en aza indiren noktadır (PA + PB = L elipsinin en alt noktası).
+// Her x için alt daldaki y ikiye bölmeyle, en düşük y altın oran aramasıyla bulunur; gerilme bu noktadaki açılardan
+// T = W/(sin θ₁ + sin θ₂) ile hesaplanır. cos θ = D/L ilişkisi kullanılmaz.
+const kpR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const kpY = (x, D, L, dh) => { // A = (0, 0), B = (D, −dh); alt daldaki y
+  const top = (-dh * x) / D, g = (y) => Math.hypot(x, y) + Math.hypot(D - x, y + dh) - L;
+  let lo = top - 2 * L, hi = top; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (g(m) > 0) lo = m; else hi = m; } return (lo + hi) / 2;
+};
+const kpDenge = (D, L, dh = 0) => {
+  let a = 1e-9, b = D - 1e-9; const gr = (Math.sqrt(5) - 1) / 2;
+  for (let i = 0; i < 120; i++) { const c = b - gr * (b - a), d = a + gr * (b - a); if (kpY(c, D, L, dh) < kpY(d, D, L, dh)) b = d; else a = c; }
+  const x = (a + b) / 2, y = kpY(x, D, L, dh), PA = Math.hypot(x, y), PB = Math.hypot(D - x, y + dh);
+  return { x, y, PA, s1: -y / PA, s2: (-dh - y) / PB };
+};
+const kpT = (D, L, dh, W) => { const p = kpDenge(D, L, dh); return W / (p.s1 + p.s2); };
+const kpTh = (th) => 4 / Math.cos((th * Math.PI) / 180); // θ'dan ip boyu (D = 4 m ile)
+S["fiz12-vektor-kayan-makara-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kpR(kpT(4, kpTh(s.th), 0, s.W), 1);
+  if (k === 2) return kpR(kpT(s.D, s.L, 0, s.W), 1);
+  if (k === 3) return kpR(s.Tm / kpT(4, kpTh(s.th), 0, 1), 0);
+  if (k === 4) return kpR(-kpDenge(s.D, s.L, 0).y, 2);
+  { const p = kpDenge(4, kpTh(s.th), 0), T = s.W / (p.s1 + p.s2); return kpR(T * (p.x / p.PA), 1); }
+};
+S["fiz12-vektor-kayan-makara-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kpR(kpDenge(s.D, s.L, s.dh).PA, 2);
+  if (k === 2) return kpR(kpT(s.D, s.L, s.dh, s.W), 1);
+  if (k === 3) { let lo = s.D * 1.0001, hi = s.D * 20; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (kpT(s.D, m, 0, s.W) > s.Tm) lo = m; else hi = m; } return kpR((lo + hi) / 2, 2); }
+  if (k === 4) return kpR(kpDenge(s.D, s.L, s.dh).x, 2);
+  return kpR(kpT(s.D, s.L, 0, s.W), 1);
+};
+S["fiz12-vektor-kayan-makara-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kpR(-kpDenge(s.D, s.L, s.dh).y, 2);
+  if (k === 2) { let lo = s.D * 1.0001, hi = s.D * 20; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (-kpDenge(s.D, m, 0).y < s.h) lo = m; else hi = m; } return kpR(kpT(s.D, (lo + hi) / 2, 0, s.W), 1); }
+  if (k === 3) return kpR(s.Tm / kpT(s.D, s.L, 0, 1), 0);
+  if (k === 4) { const y0 = kpDenge(4, 5, 0).y, y1 = kpDenge(4, 5, -s.d / 100).y; return kpR(s.W * (y1 - y0), 1); }
+  { const x0 = kpDenge(s.D, s.L, 0).x, x1 = kpDenge(s.D, s.L, -s.dh / 100).x; return kpR(100 * Math.abs(x1 - x0), 1); }
+};
+S["fiz12-vektor-kayan-makara-acik"] = { parts: {
+  0: (s) => kpR(kpT(s.D, s.L, s.dh, s.W), 1),
+  1: (s) => kpR(kpDenge(s.D, s.L, s.dh).PA, 2),
+  2: (s) => kpR(-kpDenge(s.D, s.L, s.dh).y, 2),
+} };
+
 module.exports = S;
