@@ -477,5 +477,10 @@
     "matematik-10-kosegen-kare.js": "10 tyt",
     "matematik-12-daire-koni-top.js": "12 ayt",
     "matematik-10-sifre-log-kup.js": "9 10 11 tyt ayt",
+    "matematik-9-termometre-makine-plan.js": "9 tyt",
+    "matematik-10-kutu-yol.js": "9 10 tyt",
+    "matematik-10-basamak-torba-vektor.js": "10 11 tyt ayt",
+    "matematik-11-teget-radyan-serit.js": "9 11 tyt ayt",
+    "matematik-12-kiris-kemer-alan.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

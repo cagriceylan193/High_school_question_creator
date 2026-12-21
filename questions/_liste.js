@@ -477,6 +477,11 @@
     "matematik-10-kosegen-kare.js",
     "matematik-12-daire-koni-top.js",
     "matematik-10-sifre-log-kup.js",
+    "matematik-9-termometre-makine-plan.js",
+    "matematik-10-kutu-yol.js",
+    "matematik-10-basamak-torba-vektor.js",
+    "matematik-11-teget-radyan-serit.js",
+    "matematik-12-kiris-kemer-alan.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
