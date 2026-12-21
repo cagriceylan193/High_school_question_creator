@@ -1857,6 +1857,10 @@ QB.curriculum({
   "fiz12-cembersel-yapay-cekim-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
   "fiz12-cembersel-yapay-cekim-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
   "fiz12-cembersel-yapay-cekim-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
+  "fiz12-cembersel-acisal-momentum-kolay": 0,  // açısal momentum Maarif programında yok (AYT)
+  "fiz12-cembersel-acisal-momentum-orta": 0,  // açısal momentum Maarif programında yok (AYT)
+  "fiz12-cembersel-acisal-momentum-zor": 0,  // açısal momentum Maarif programında yok (AYT)
+  "fiz12-cembersel-acisal-momentum-acik": 0,  // açısal momentum Maarif programında yok (AYT)
   // --- questions/fizik-12-vektor.js (#222) ---
   "fiz12-vektor-ip-yay-kolay": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
   "fiz12-vektor-ip-yay-ters-orta": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)

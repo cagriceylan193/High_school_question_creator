@@ -171,4 +171,38 @@ S["fiz12-cembersel-yapay-cekim-zor"] = (s) => {
 };
 S["fiz12-cembersel-yapay-cekim-acik"] = { parts: { 0: (s) => { const w = 2 * P314 / s.T; return r(w * w * s.r, 2); }, 1: (s) => r(2 * P314 / s.T * s.r, 1) } };
 
+// c12-acisal-momentum: ip deliğe yavaşça çekilirken disk sayısal olarak izlenir (merkezcil kuvvet, yarıçap adım adım küçülür);
+// yörünge soruları açısal momentum + enerji denkleminin ikiye bölmeyle çözümü.
+const cekIp = (v1, r1, r2) => { // yarıçap r1 → r2 küçük adımlarla; her adımda teğetsel hız, merkezcil kuvvetin dik olmasından korunan L ile değil,
+  // dönen çerçevede Coriolis benzeri ivmeyle güncellenir: dv/dr = −v/r (radyal yavaş çekme limiti)
+  let v = v1, r = r1; const n = 20000, dr = (r2 - r1) / n;
+  for (let i = 0; i < n; i++) { const rm = r + dr / 2, vm = v - (v / r) * dr / 2; v -= (vm / rm) * dr; r += dr; }
+  return v;
+};
+S["fiz12-cembersel-acisal-momentum-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(s.m * s.v * s.r, 2);
+  if (k === 2) return r(cekIp(s.v1, s.r1, s.k * s.r1), 2);
+  if (k === 3) return r(cekIp(s.vp, s.rp, s.ra), 2);
+  if (k === 4) return r(s.m * (s.w * s.r) * s.r, 2);
+  { const v2 = cekIp(1, 1, s.k); return r((v2 / s.k) / 1, 2); }
+};
+S["fiz12-cembersel-acisal-momentum-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const v2 = cekIp(1, 1, s.k); return r(v2 * v2, 2); }
+  if (k === 2) { const v2 = cekIp(s.v1, 1, s.k); return r(0.5 * s.m * (v2 * v2 - s.v1 * s.v1), 2); }
+  if (k === 3) { const v2 = cekIp(s.v1, s.r1, s.k * s.r1); return r(s.m * v2 * v2 / (s.k * s.r1), 1); }
+  if (k === 4) return r(ikiye((ra) => cekIp(s.vp, s.rp, ra) - s.va, s.rp, 1000), 2);
+  return r(ikiye((r2) => cekIp(s.v1, s.r1, r2) - s.v2, 0.01, s.r1), 1);
+};
+S["fiz12-cembersel-acisal-momentum-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(100 * ikiye((R) => { const v = cekIp(s.v1, s.r1, R); return s.m * v * v / R - s.Tm; }, 0.001, s.r1), 1);
+  if (k === 2) return r(cekIp(s.vp, 6400 + s.hp, 6400 + s.ha), 2);
+  if (k === 3) { const GM = 4e14, rp = s.rp * 1e6, ra = s.ra * 1e6; return r(ikiye((vp) => { const va = vp * rp / ra; return (0.5 * vp * vp - GM / rp) - (0.5 * va * va - GM / ra); }, Math.sqrt(GM / rp), Math.sqrt(2 * GM / rp)) / 1000, 2); }
+  if (k === 4) { const v2 = cekIp(1, s.r1, s.r2); return r(s.n1 * (v2 / s.r2) / (1 / s.r1), 2); }
+  { const vp = cekIp(1, s.ra, s.rp); return r(vp * vp, 1); }
+};
+S["fiz12-cembersel-acisal-momentum-acik"] = { parts: { 0: (s) => r(cekIp(s.v1, 1, s.k), 2), 1: (s) => { const v2 = cekIp(s.v1, 1, s.k); return r(0.5 * s.m * (v2 * v2 - s.v1 * s.v1), 2); } } };
+
 module.exports = S;
