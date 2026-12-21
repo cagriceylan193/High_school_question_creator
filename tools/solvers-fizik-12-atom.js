@@ -315,4 +315,39 @@ S["fiz12-atom-bragg-acik"] = { parts: {
   2: (s) => brr(Math.sin(brAci(s.d, 2 * brYol(s.d, Math.asin(s.sn)))), 3),
 } };
 
+// --- a12-franck-hertz: elektron yol boyunca adım adım hızlanır, enerjisi E₁'e ulaşınca bir uyarma yapıp E₁ kaybeder (döngüyle sayım) ---
+const fhYol = (V, E, n = 20000) => { let K = 0, say = 0, konum = []; for (let i = 1; i <= n; i++) { K += V / n; if (K >= E - 1e-12) { K -= E; say++; konum.push(i / n); } } return { K, say, konum }; };
+const fhCukur = (E, c, k) => { let V = c, adim = 0; while (adim < k) { V += E; adim++; } return V; };
+const fhr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const FH_E = [2.1, 4.9, 6.7, 10.2];
+S["fiz12-atom-franck-hertz-kolay"] = (s) => {
+  const k = s.kurgu, E = FH_E[s.j - 1];
+  if (k === 1) return fhr((s.Vb - s.Va), 2);
+  if (k === 2) return fhr(1240 / E, 0);
+  if (k === 3) return fhYol(s.V, E).say;
+  if (k === 4) return fhr(fhYol(s.V, E).K, 2);
+  return fhr(fhCukur(E, s.c, s.n), 2);
+};
+S["fiz12-atom-franck-hertz-orta"] = (s) => {
+  const k = s.kurgu, E = s.j ? FH_E[s.j - 1] : 0;
+  if (k === 1) return fhr(1240 / s.l, 2);
+  if (k === 2) return fhr((s.Vb - s.Va) / s.m, 2);
+  if (k === 3) return fhr(s.V1 - E, 2);
+  if (k === 4) return fhr(Math.sqrt(2 * E * 1.6e-19 / 9.1e-31) / 1e6, 2);
+  let n = 0; while (fhCukur(E, s.c, n + 1) <= s.V) n++; return n;
+};
+S["fiz12-atom-franck-hertz-zor"] = (s) => {
+  const k = s.kurgu, E = s.j ? FH_E[s.j - 1] : 0;
+  if (k === 1) return fhr(fhYol(s.V, E).K - s.Ur, 2);
+  if (k === 2) return fhr(fhYol(s.V, E).konum[1] * s.D, 1);
+  if (k === 3) return fhYol(s.V, 1240 / s.l).say;
+  if (k === 4) { const K = s.V - E; return fhr(Math.sqrt(2 * K * 1.6e-19 / 9.1e-31) / 1e6, 2); }
+  return fhr((s.Vb - s.Va) / 2 * 1.6e-19 / 6.6e-34 / 1e15, 2);
+};
+S["fiz12-atom-franck-hertz-acik"] = { parts: {
+  0: (s) => fhYol(s.V, FH_E[s.j - 1]).say,
+  1: (s) => fhr(fhYol(s.V, FH_E[s.j - 1]).K, 2),
+  2: (s) => fhr(1240 / FH_E[s.j - 1], 0),
+} };
+
 module.exports = S;
