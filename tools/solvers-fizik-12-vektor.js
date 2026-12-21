@@ -228,4 +228,43 @@ S["fiz12-vektor-kuvvet-masasi-acik"] = { parts: {
   2: (s) => r(kmUcuncu([[s.m1, 0], [s.m2, 90]]), 1),
 } };
 
+// v12-avize: n özdeş zincir; her zincirin birim vektörü bağlantı noktasından kancaya; düşey bileşenlerin toplamı ağırlığı dengeler.
+// Bileşenler gerçekten üç boyutta toplanır (yatay toplamın sıfır olduğu da denetlenir).
+const avCoz = (W, n, d, h, T0 = 0) => {
+  let sx = 0, sy = 0, sz = 0; const L = Math.hypot(d, h);
+  for (let k = 0; k < n; k++) { const f = (2 * Math.PI * k) / n; sx += (d * Math.cos(f)) / L; sy += (d * Math.sin(f)) / L; sz += h / L; }
+  if (Math.abs(sx) > 1e-9 || Math.abs(sy) > 1e-9) throw new Error("avize: yatay toplam sıfır değil");
+  return (W - T0) / sz; // her zincirin gerilmesi
+};
+const avH = (L, a) => Math.sqrt(L * L - a * a);
+S["fiz12-vektor-avize-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(avCoz(10 * s.m, 3, s.a, avH(s.L, s.a)), 1);
+  if (k === 2) { const c = SIN[s.be], sn = COS[s.be]; return r(avCoz(10 * s.m, 4, sn, c), 1); }
+  if (k === 3) { const T = avCoz(10 * s.m, 3, s.a, avH(s.L, s.a)); return r((T * s.a) / s.L, 1); }
+  if (k === 4) { const T1 = avCoz(10, 4, s.a, avH(s.L, s.a)); return r(s.T / T1, 1); }
+  return r(avCoz(10 * s.m, 3, s.a, avH(s.L2, s.a)), 1);
+};
+S["fiz12-vektor-avize-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(s.Tm / avCoz(10, 3, s.a, avH(s.L, s.a)), 1);
+  if (k === 2) { let lo = s.a * 1.0001, hi = 100 * s.a; for (let i = 0; i < 120; i++) { const L = (lo + hi) / 2; if (avCoz(10 * s.m, 3, s.a, avH(L, s.a)) > s.Tm) lo = L; else hi = L; } return r(lo, 2); }
+  if (k === 3) return r(avCoz(10 * s.m, 4, s.a, s.h), 1);
+  if (k === 4) { let lo = 0, hi = 89.999; for (let i = 0; i < 100; i++) { const t = (lo + hi) / 2; const T = avCoz(10 * s.m, 3, Math.sin((t * Math.PI) / 180), Math.cos((t * Math.PI) / 180)); if (T < s.T) lo = t; else hi = t; } return r(lo, 1); }
+  return r(avCoz(10 * s.m, 3, s.a, avH(s.L, s.a), s.T0), 1);
+};
+S["fiz12-vektor-avize-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(avCoz(10 * s.m, s.n, s.a, s.h), 1);
+  if (k === 2) return r(s.Tm / avCoz(10, 4, s.a, s.h), 1);
+  if (k === 3) return r(avCoz(10 * s.m, 3, s.a, s.h1) - avCoz(10 * s.m, 3, s.a, s.h1 + s.dh), 1);
+  if (k === 4) return r(avCoz(10 * s.m, 3, s.a - s.b, s.h), 1);
+  { let lo = 0, hi = 100 * s.h; for (let i = 0; i < 120; i++) { const d = (lo + hi) / 2; if (avCoz(1, s.n, d, s.h) < 1) lo = d; else hi = d; } return r(lo, 2); }
+};
+S["fiz12-vektor-avize-acik"] = { parts: {
+  0: (s) => r(Math.hypot(s.h, s.a), 2),
+  1: (s) => r(avCoz(10 * s.m, s.n, s.a, s.h), 1),
+  2: (s) => r((avCoz(10 * s.m, s.n, s.a, s.h) * s.a) / Math.hypot(s.h, s.a), 1),
+} };
+
 module.exports = S;
