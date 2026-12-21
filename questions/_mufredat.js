@@ -1898,6 +1898,10 @@ QB.curriculum({
   "fiz12-vektor-balon-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (rüzgârda ipe bağlı balon)
   "fiz12-vektor-balon-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (rüzgârda ipe bağlı balon)
   "fiz12-vektor-balon-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (rüzgârda ipe bağlı balon)
+  "fiz12-vektor-ust-uste-boru-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (üst üste silindirler)
+  "fiz12-vektor-ust-uste-boru-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (üst üste silindirler)
+  "fiz12-vektor-ust-uste-boru-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (üst üste silindirler)
+  "fiz12-vektor-ust-uste-boru-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (üst üste silindirler)
   // --- questions/fizik-12-kutlecekim.js (#222) ---
   "fiz12-kutlecekim-yukseklik-g-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-kutlecekim-yukseklik-g-ters-orta": 0,  // kütle çekim Maarif programında yok (AYT)

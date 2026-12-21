@@ -151,4 +151,42 @@ S["fiz12-vektor-balon-acik"] = { parts: {
   2: (s) => baR(baIp(s.F, baNet(s.V, s.m)).th, 1),
 } };
 
+// --- v12-ust-uste-boru: silindir merkezlerinin koordinatları kurulur; temas kuvvetleri merkezleri birleştiren birim
+//     vektörler boyunca alınıp her silindirin dengesi 2×2 doğrusal sistemle (Cramer) çözülür. ---
+const boR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const boCoz = (u1, u2, Fx, Fy) => { const d = u1[0] * u2[1] - u1[1] * u2[0]; return [(-Fx * u2[1] + Fy * u2[0]) / d, (-u1[0] * Fy + u1[1] * Fx) / d]; };
+// hendek: alttaki (r1) sol duvarda, üstteki (r2) sağ duvarda; üstteki silindirde P (alttakinden itme) ve N (sağ duvardan, −x)
+const boHendek = (r1, r2, D, Wu) => { const xl = r1, yl = r1, xu = D - r2, yu = yl + Math.sqrt(Math.pow(r1 + r2, 2) - Math.pow(xu - xl, 2)), L = r1 + r2;
+  const uP = [(xu - xl) / L, (yu - yl) / L], uN = [-1, 0]; const [P, N] = boCoz(uP, uN, 0, -Wu); return { P, N }; };
+// piramit: üstteki iki temas kuvvetiyle; alttaki merkezler ±(2r + g)/2
+const boPir = (r, g, W) => { const h = Math.sqrt(4 * r * r - Math.pow((2 * r + g) / 2, 2)), dx = (2 * r + g) / 2; const u1 = [dx / (2 * r), h / (2 * r)], u2 = [-dx / (2 * r), h / (2 * r)]; const [P1] = boCoz(u1, u2, 0, -W); return { P: P1, f: P1 * u1[0] }; };
+const boC = (j) => [0.6, 0.8][j - 1];
+S["fiz12-vektor-ust-uste-boru-kolay"] = (s) => {
+  const k = s.kurgu, D = 2 * s.r + 2 * s.r * boC(s.j);
+  if (k === 1) return boR(boHendek(s.r, s.r, D, s.W).P, 1);
+  if (k === 2 || k === 5) return boR(boHendek(s.r, s.r, D, s.W).N, 1);
+  if (k === 3) return boR(s.W + s.W, 1);
+  { const { P } = boHendek(s.r, s.r, D, 1); return boR(Math.asin(1 / P) * 180 / Math.PI, 0); }
+};
+S["fiz12-vektor-ust-uste-boru-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return boR(boHendek(s.r, s.r, s.D, s.W).P, 1);
+  if (k === 2) { const D = 2 * s.r + 2 * s.r * boC(s.j); return boR(s.N / boHendek(s.r, s.r, D, 1).N, 1); }
+  if (k === 3) { let lo = 2 * s.r * 1.0001, hi = 4 * s.r * 0.9999; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (boHendek(s.r, s.r, m, s.W).N < s.Nm) lo = m; else hi = m; } return boR(lo, 2); }
+  const g = [0, 0.4, 0.8][s.i - 1], q = boPir(1, g, s.W); return boR(k === 4 ? q.P : q.f, 1);
+};
+S["fiz12-vektor-ust-uste-boru-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return boR(boHendek(s.r1, s.r2, s.D, s.W).P, 1);
+  if (k === 2) { const g = [0, 0.4, 0.8][s.i - 1], q = boPir(1, g, 1); return boR(q.f / 1.5, 2); }
+  if (k === 3) { const D = 2 * s.r + 2 * s.r * boC(s.j), N = boHendek(s.r, s.r, D, s.W2).N; return boR(Math.hypot(N, s.W1 + s.W2), 1); }
+  if (k === 4) { let lo = 0, hi = 2 * s.r * 0.999; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (boPir(s.r, m, s.W).P < s.P) lo = m; else hi = m; } return boR(lo, 2); }
+  { const D = 2 * s.r + 2 * s.r * boC(s.j); return boR(boHendek(s.r, s.r, D, s.W + s.F).N, 1); }
+};
+S["fiz12-vektor-ust-uste-boru-acik"] = { parts: {
+  0: (s) => boR(boHendek(s.r, s.r, 2 * s.r + 2 * s.r * boC(s.j), s.W).P, 1),
+  1: (s) => boR(boHendek(s.r, s.r, 2 * s.r + 2 * s.r * boC(s.j), s.W).N, 1),
+  2: (s) => boR(2 * s.W, 0),
+} };
+
 module.exports = S;
