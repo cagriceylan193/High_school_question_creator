@@ -517,5 +517,10 @@
     "matematik-10-paralelkenar-tolerans-eskenar.js": "10 tyt",
     "matematik-11-dogru-cember-eksen-devre.js": "11 ayt",
     "matematik-12-artan-ortalama-yaklasim.js": "12 ayt",
+    "matematik-9-yetisme-katlanma-butce.js": "9 tyt",
+    "matematik-9-dis-aci-komite-alan.js": "9 10 tyt",
+    "matematik-11-yigin-deprem-rampa.js": "11 ayt",
+    "matematik-12-zincir-ilgili-limit.js": "12 ayt",
+    "matematik-9-yuvarlama-kuyruk-simetri.js": "9 11 12 tyt ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

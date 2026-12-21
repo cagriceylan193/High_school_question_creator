@@ -517,6 +517,11 @@
     "matematik-10-paralelkenar-tolerans-eskenar.js",
     "matematik-11-dogru-cember-eksen-devre.js",
     "matematik-12-artan-ortalama-yaklasim.js",
+    "matematik-9-yetisme-katlanma-butce.js",
+    "matematik-9-dis-aci-komite-alan.js",
+    "matematik-11-yigin-deprem-rampa.js",
+    "matematik-12-zincir-ilgili-limit.js",
+    "matematik-9-yuvarlama-kuyruk-simetri.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
