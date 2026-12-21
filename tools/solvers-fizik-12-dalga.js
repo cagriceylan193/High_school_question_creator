@@ -443,4 +443,47 @@ S["fiz12-dalga-sok-dalgasi-acik"] = { parts: {
   2: (s) => sdr(sdVar(340 * s.M, 340, s.h * 1000), 1),
 } };
 
+// --- d12-faz-dizili: ana demet ve sıfırlar dizi çarpanı |Σ e^{i n (k d sin θ − φ)}| taranarak (sayısal) bulunur;
+//     yön belirsizliği k tamsayıları tek tek denenerek sayılır. ---
+const fdr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const fdRad = (d) => d * Math.PI / 180;
+// dizi çarpanı: N anten, d/λ = q, faz adımı φ (derece), açı θ (derece)
+const fdAF = (N, q, phi, th) => { let re = 0, im = 0; const a = 2 * Math.PI * q * Math.sin(fdRad(th)) - fdRad(phi); for (let n = 0; n < N; n++) { re += Math.cos(n * a); im += Math.sin(n * a); } return Math.hypot(re, im); };
+// [lo, hi] aralığında dizi çarpanının en büyük olduğu açı (ince tarama + altın oran)
+const fdMax = (N, q, phi, lo, hi) => { let best = lo, bv = -1; for (let t = lo; t <= hi; t += 0.01) { const v = fdAF(N, q, phi, t); if (v > bv) { bv = v; best = t; } }
+  let a = Math.max(lo, best - 0.02), b = Math.min(hi, best + 0.02); for (let i = 0; i < 80; i++) { const m1 = a + (b - a) * 0.382, m2 = a + (b - a) * 0.618; if (fdAF(N, q, phi, m1) < fdAF(N, q, phi, m2)) a = m1; else b = m2; } return (a + b) / 2; };
+// normalden başlayıp ilk sıfır (dizi çarpanının ilk yerel minimumu, φ = 0)
+const fdSifir = (N, q) => { let prev = fdAF(N, q, 0, 0); for (let t = 0.002; t < 90; t += 0.002) { const v = fdAF(N, q, 0, t); if (v > prev) { let a = t - 0.004, b = t; for (let i = 0; i < 80; i++) { const m1 = a + (b - a) * 0.382, m2 = a + (b - a) * 0.618; if (fdAF(N, q, 0, m1) > fdAF(N, q, 0, m2)) a = m1; else b = m2; } return (a + b) / 2; } prev = v; } return 90; };
+const fdLam = (fGHz) => 30 / fGHz; // cm
+S["fiz12-dalga-faz-dizili-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return fdr(fdMax(8, 0.5, s.p, 0, 90), 1);
+  if (k === 2) { const th = [30, 36.87, 53.13][s.i - 1]; return fdr(360 * s.d * Math.sin(fdRad(th)) / s.l, 0); }
+  if (k === 3) { const th = [30, 36.87, 53.13][s.i - 1]; return fdr(s.d / 100 * Math.sin(fdRad(th)) / 3e8 * 1e12, 1); }
+  if (k === 4) return fdr(fdLam(s.fr) / 2, 2);
+  return fdr(2 * fdSifir(s.N, 0.5), 1);
+};
+S["fiz12-dalga-faz-dizili-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return fdr(fdMax(8, s.d / fdLam(s.fr), s.p, 0, 90), 1);
+  if (k === 2) { const th = [30, 36.87, 53.13][s.i - 1], sn = [0.5, 0.6, 0.8][s.i - 1], l = fdLam(s.fr); // en büyük d: ızgara demeti tam −90°'ye değer
+    let lo = 0, hi = 3 * l; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (sn - l / m < -1) lo = m; else hi = m; } return fdr(lo, 2); }
+  if (k === 3) { const q1 = 0.5, phi = 360 * q1 * Math.sin(fdRad(s.th1)); const q2 = q1 * s.f2 / 10; return fdr(fdMax(8, q2, phi, 0, 90), 1); }
+  if (k === 4) { let N = 2; while (fdSifir(N, 0.5) > s.t0) N++; return N; }
+  { const t0 = fdSifir(s.N, 0.5); return fdr(2 * s.L * Math.tan(fdRad(t0)), 2); }
+};
+S["fiz12-dalga-faz-dizili-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const phi = 360 * s.r * Math.sin(fdRad(s.th)); return fdr(-fdMax(16, s.r, phi, -90, -0.5), 1); }
+  if (k === 2) { let n = 0; for (let kk = -20; kk <= 20; kk++) { const sn = (s.p + 360 * kk) / (360 * s.r); if (Math.abs(sn) <= 1) n++; } return n; }
+  if (k === 3) return fdr(0.66 * s.d * Math.sin(fdRad(s.th)), 2);
+  if (k === 4) { const l = 1540 / (s.fr * 1e6), d = l / 2; return fdr(d * Math.sin(fdRad(s.th)) / 1540 * 1e9, 1); }
+  { const th = Math.atan2(s.Hk, s.Xk) * 180 / Math.PI; return fdr(360 * 6 * Math.sin(fdRad(th)) / 10, 1); }
+};
+S["fiz12-dalga-faz-dizili-acik"] = { parts: {
+  0: (s) => fdr(fdLam(s.fr), 1),
+  1: (s) => fdr(fdLam(s.fr) / 2, 2),
+  2: (s) => fdr(fdMax(8, 0.5, s.p, 0, 90), 1),
+} };
+
 module.exports = S;

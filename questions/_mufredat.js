@@ -2033,6 +2033,10 @@ QB.curriculum({
   "fiz12-dalga-sok-dalgasi-orta": 0,  // Doppler / şok dalgası Maarif 12'de yok (AYT)
   "fiz12-dalga-sok-dalgasi-zor": 0,  // Doppler / şok dalgası Maarif 12'de yok (AYT)
   "fiz12-dalga-sok-dalgasi-acik": 0,  // Doppler / şok dalgası Maarif 12'de yok (AYT)
+  "fiz12-dalga-faz-dizili-kolay": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (faz dizili anten, radar)
+  "fiz12-dalga-faz-dizili-orta": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (faz dizili anten, radar)
+  "fiz12-dalga-faz-dizili-zor": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (faz dizili anten, radar)
+  "fiz12-dalga-faz-dizili-acik": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (faz dizili anten, radar)
   // --- questions/fizik-12-modern.js, ek aile (#222) ---
   "fiz12-modern-compton-kayma-kolay": 12,  // FİZ.12.4.3 Compton olayı
   "fiz12-modern-compton-aci-orta": 12,  // FİZ.12.4.3 Compton olayı
