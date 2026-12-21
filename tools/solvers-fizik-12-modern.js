@@ -510,4 +510,43 @@ S["fiz12-modern-fe-manyetik-acik"] = { parts: {
   2: (s) => mfR(mfRmm(1240 / s.l - s.W, s.B), 2),
 } };
 
+// m12-kutlecekimsel-kayma: fotonun kütle çekim alanında kazandığı kesirsel enerji, ivme alanının yol boyunca sayısal
+// integrali (∫g dr / c², orta nokta kuralı) ile bulunur; ters sorular ikiye bölmeyle çözülür.
+const kkR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const kkC = 3e8, kkG0 = 10, kkRE = 6.4e6, kkGM = kkG0 * kkRE * kkRE, kkGn = 6.67e-11, kkMs = 2e30;
+const kkInt = (gf, a, b, n = 20000) => { const h = (b - a) / n; let t = 0; for (let i = 0; i < n; i++) t += gf(a + (i + 0.5) * h) * h; return t; };
+const kkSabit = (h) => kkInt(() => kkG0, 0, h, 100) / (kkC * kkC); // yere yakın, g sabit
+const kkMer = (GM, r1, r2) => { const u1 = Math.log(r1), u2 = Math.log(r2); return kkInt((u) => GM / Math.exp(u), u1, u2) / (kkC * kkC); }; // ∫GM/r² dr, r = eᵘ
+const kkBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+const kkYildiz = (M, R8) => kkMer(kkGn * M * kkMs, R8 * 1e8, R8 * 1e8 * 1e9);
+S["fiz12-modern-kutlecekimsel-kayma-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kkR(kkSabit(s.h) / 1e-15, 2);
+  if (k === 2) return kkR(kkSabit(s.h * 1000) * 86400 * 1e9, 1);
+  if (k === 3) return kkR(s.fg * 1e9 * kkSabit(s.h * 1000) * 1000, 1);
+  if (k === 4) return kkR(kkYildiz(s.M, s.R) / 1e-6, 2);
+  return Math.round(kkYildiz(s.M, s.R) * kkC);
+};
+S["fiz12-modern-kutlecekimsel-kayma-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kkR(kkBol((h) => kkSabit(h) / 1e-15 - s.z, 0, 1e4), 1);
+  if (k === 2) return kkR(kkMer(kkGM, kkRE, s.r * 1e7) * 86400 * 1e6, 1);
+  if (k === 3) return kkR(s.fm * 1e6 * kkMer(kkGM, kkRE, s.r * 1e7), 2);
+  if (k === 4) return kkR(1e-9 / kkSabit(s.dh) / 86400, 1);
+  return kkR(kkBol((M) => kkYildiz(M, s.R) / 1e-6 - s.z, 0.01, 100), 2);
+};
+S["fiz12-modern-kutlecekimsel-kayma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kkR(kkSabit(s.h) * kkC * 1e6, 2);
+  if (k === 2) { const rr = s.r * 1e7, v = Math.sqrt(kkGM / rr); return kkR((kkMer(kkGM, kkRE, rr) - v * v / (2 * kkC * kkC)) * 86400 * 1e6, 1); }
+  if (k === 3) { const R = s.R * 1000, GM = 1e14; const rr = kkBol((x) => kkMer(GM, R, x) - GM / (2 * x * kkC * kkC), R * 1.01, R * 10); return Math.round((rr - R) / 1000); }
+  if (k === 4) return kkR(kkBol((h) => kkSabit(h) - s.e * 1e-18, 0, 10) * 100, 2);
+  return Math.round(kkBol((rr) => kkMer(kkGM, kkRE, rr) * 86400 * 1e6 - s.D, kkRE * 1.0001, kkRE * 100) / 1000 - kkRE / 1000);
+};
+S["fiz12-modern-kutlecekimsel-kayma-acik"] = { parts: {
+  0: (s) => kkR(kkSabit(s.h * 1000) / 1e-13, 2),
+  1: (s) => kkR(kkSabit(s.h * 1000) * 3.15e7 * 1e6, 2),
+  2: (s) => kkR(1e10 * kkSabit(s.h * 1000) * 1000, 1),
+} };
+
 module.exports = S;

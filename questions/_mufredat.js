@@ -2198,6 +2198,10 @@ QB.curriculum({
   "fiz12-modern-fe-manyetik-orta": 12,  // FİZ.12.4.2 fotoelektrik olay (fotoelektronun manyetik alandaki yörüngesi)
   "fiz12-modern-fe-manyetik-zor": 12,  // FİZ.12.4.2 fotoelektrik olay (fotoelektronun manyetik alandaki yörüngesi)
   "fiz12-modern-fe-manyetik-acik": 12,  // FİZ.12.4.2 fotoelektrik olay (fotoelektronun manyetik alandaki yörüngesi)
+  "fiz12-modern-kutlecekimsel-kayma-kolay": 0,  // genel görelilik Maarif programında yok (AYT dışı)
+  "fiz12-modern-kutlecekimsel-kayma-orta": 0,  // genel görelilik Maarif programında yok (AYT dışı)
+  "fiz12-modern-kutlecekimsel-kayma-zor": 0,  // genel görelilik Maarif programında yok (AYT dışı)
+  "fiz12-modern-kutlecekimsel-kayma-acik": 0,  // genel görelilik Maarif programında yok (AYT dışı)
   // --- questions/fizik-12-bhh.js, ek aile (#222) ---
   "fiz12-bhh-ust-blok-kolay": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ust-blok-orta": 0,  // BHH Maarif'te yok (AYT)
