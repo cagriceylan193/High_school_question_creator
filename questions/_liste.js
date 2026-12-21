@@ -497,6 +497,11 @@
     "matematik-10-cati-oda-kutu.js",
     "matematik-11-oteleme-tekne-tarife.js",
     "matematik-12-cit-riemann-tribun.js",
+    "matematik-9-indirim-kap-tarif.js",
+    "matematik-9-ebob-otobus-merdiven.js",
+    "matematik-10-ekran-takim-kart.js",
+    "matematik-11-golge-venn-sinyal.js",
+    "matematik-12-teget-bukum-kar.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

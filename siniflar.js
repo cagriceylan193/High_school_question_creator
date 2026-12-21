@@ -497,5 +497,10 @@
     "matematik-10-cati-oda-kutu.js": "10 tyt",
     "matematik-11-oteleme-tekne-tarife.js": "11 ayt",
     "matematik-12-cit-riemann-tribun.js": "12 ayt",
+    "matematik-9-indirim-kap-tarif.js": "9 tyt",
+    "matematik-9-ebob-otobus-merdiven.js": "9 10 tyt",
+    "matematik-10-ekran-takim-kart.js": "10 tyt",
+    "matematik-11-golge-venn-sinyal.js": "11 ayt",
+    "matematik-12-teget-bukum-kar.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
