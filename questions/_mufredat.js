@@ -1949,6 +1949,10 @@ QB.curriculum({
   "fiz12-dalga-newton-halkalari-orta": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar: Newton halkaları)
   "fiz12-dalga-newton-halkalari-zor": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar: Newton halkaları)
   "fiz12-dalga-newton-halkalari-acik": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar: Newton halkaları)
+  "fiz12-dalga-yarik-levha-kolay": 12,  // FİZ.12.3.2 ışıkta girişim (çift yarık, ek optik yol)
+  "fiz12-dalga-yarik-levha-orta": 12,  // FİZ.12.3.2 ışıkta girişim (çift yarık, ek optik yol)
+  "fiz12-dalga-yarik-levha-zor": 12,  // FİZ.12.3.2 ışıkta girişim (çift yarık, ek optik yol)
+  "fiz12-dalga-yarik-levha-acik": 12,  // FİZ.12.3.2 ışıkta girişim (çift yarık, ek optik yol)
   // --- questions/fizik-12-modern.js, ek aile (#222) ---
   "fiz12-modern-compton-kayma-kolay": 12,  // FİZ.12.4.3 Compton olayı
   "fiz12-modern-compton-aci-orta": 12,  // FİZ.12.4.3 Compton olayı

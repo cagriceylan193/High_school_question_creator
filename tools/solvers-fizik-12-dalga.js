@@ -270,4 +270,34 @@ S["fiz12-dalga-newton-halkalari-zor"] = (s) => {
 };
 S["fiz12-dalga-newton-halkalari-acik"] = { parts: { 0: (s) => q2(halkaR(5, s.lam * 1e-9, s.R)), 1: (s) => Math.round(5 * s.lam / 2) } };
 
+// d12-yarik-levha: yarıklar (0, ±d/2), perde L uzakta; perdedeki y noktasına tam uzaklıklar √(L² + (y ∓ d/2)²).
+// Üst yarık levhayla örtülünce optik yol farkı Δ(y) = r_alt − r_üst − ek; aydınlık Δ = m·λ, ikiye bölmeyle y bulunur.
+const ylDelta = (y, d, L, ek) => Math.hypot(L, y + d / 2) - Math.hypot(L, y - d / 2) - ek;
+const ylY = (m, lam, d, L, ek) => bolD((y) => ylDelta(y, d, L, ek) - m * lam, -L, L);
+S["fiz12-dalga-yarik-levha-kolay"] = (s) => {
+  const k = s.kurgu, d = 0.5e-3, L = 1;
+  if (k === 1) { const lam = s.lam * 1e-9, dx = ylY(1, lam, d, L, 0) - ylY(0, lam, d, L, 0); return q1(ylY(0, lam, d, L, (s.n - 1) * s.t * 1e-6) / dx); }
+  if (k === 2) return q1(ylY(0, 5e-7, s.d * 1e-3, s.L, (s.n - 1) * s.t * 1e-6) * 1000);
+  if (k === 3) return Math.round((s.n * s.t * 1e-6 - s.t * 1e-6) * 1e9);
+  if (k === 4) return q2(bolD((t) => ylY(0, s.lam * 1e-9, d, L, (s.n - 1) * t * 1e-6) - ylY(1, s.lam * 1e-9, d, L, 0), 1e-4, 100));
+  return q2(bolD((t) => ylY(0, s.lam * 1e-9, d, L, (s.n - 1) * t * 1e-6) - ylY(s.m, s.lam * 1e-9, d, L, 0), 1e-4, 1000));
+};
+S["fiz12-dalga-yarik-levha-orta"] = (s) => {
+  const k = s.kurgu, d = 0.5e-3, L = 1;
+  if (k === 1) return q2(bolD((n) => ylY(0, s.lam * 1e-9, d, L, (n - 1) * s.t * 1e-6) - ylY(s.N, s.lam * 1e-9, d, L, 0), 1, 5));
+  if (k === 2) return q2(bolD((t) => ylY(0, 5e-7, s.d * 1e-3, s.L, (s.n - 1) * t * 1e-6) - s.y * 1e-3, 1e-4, 1e4));
+  if (k === 3) return Math.round(bolD((lam) => ylY(0, lam * 1e-9, d, L, (s.n - 1) * s.t * 1e-6) - ylY(s.N, lam * 1e-9, d, L, 0), 10, 5000));
+  if (k === 4) { const lam = s.lam * 1e-9, dx = ylY(1, lam, d, L, 0) - ylY(0, lam, d, L, 0); return q1(ylY(0, lam, d, L, (s.n1 - s.n2) * s.t * 1e-6) / dx); }
+  { const lam = s.lam * 1e-9, Lx = s.dx * 1e-3 * d / lam; const y = ylY(0, lam, d, Lx, (s.n - 1) * s.t * 1e-6); return q2(y * 1000); }
+};
+S["fiz12-dalga-yarik-levha-zor"] = (s) => {
+  const k = s.kurgu, d = 0.5e-3, L = 1;
+  if (k === 1) return q2(ylY(1, s.lam * 1e-9, s.d * 1e-3, s.L, (s.n - 1) * s.t * 1e-6) * 1000);
+  if (k === 2) { const lw = s.lam * 1e-9 / 1.33, dx = ylY(1, lw, d, L, 0) - ylY(0, lw, d, L, 0); return q2(ylY(0, lw, d, L, (s.n / 1.33 - 1) * s.t * 1e-6) / dx); }
+  if (k === 3) { const lam = s.lam * 1e-9, Lx = s.dx * 1e-3 * d / lam; return q2(bolD((t) => ylY(0, lam, d, Lx, (s.n - 1) * t * 1e-6) - s.y * 1e-3, 1e-4, 1e4)); }
+  if (k === 4) return Math.round(bolD((t) => ylDelta(0, d, L, (s.n - 1) * t * 1e-9) + s.lam * 1e-9 / 2, 0, 1e5));
+  return q2(s.N * s.lam * 1e-9 / (s.l * 1e-2) * 1e4);
+};
+S["fiz12-dalga-yarik-levha-acik"] = { parts: { 0: (s) => { const lam = s.lam * 1e-9, d = 0.5e-3, dx = ylY(1, lam, d, 1, 0) - ylY(0, lam, d, 1, 0); return q1(ylY(0, lam, d, 1, (s.n - 1) * s.t * 1e-6) / dx); }, 1: (s) => q2(ylY(0, 5e-7, 0.5e-3, s.L, (s.n - 1) * s.t * 1e-6) * 1000) } };
+
 module.exports = S;
