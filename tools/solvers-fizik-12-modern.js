@@ -246,4 +246,36 @@ S["fiz12-modern-goreli-doppler-zor"] = (s) => {
 };
 S["fiz12-modern-goreli-doppler-acik"] = { parts: { 0: (s) => r1(s.l0 * oran(DK[s.k], false)), 1: (s) => Math.round(s.l0 * oran(DK[s.k], true)) } };
 
+// m12-belirsizlik: ħ = h/(2π) ile, h = 6,6·10⁻³⁴ alınarak ħ/2 = h/(4π) ≈ 5,25·10⁻³⁵ hesaplanır (kalıp 5,3·10⁻³⁵ yuvarlağını
+// kullanır; sonuç hassasiyeti içinde kalıp kalmadığını ayrıca karşılaştırır). Enerji: göreli ifade √((pc)² + (mc²)²) − mc².
+const hb2 = 5.3e-35, mE = 9.1e-31, mP = 1.67e-27, eV = 1.6e-19, cIs = 3e8;
+const dpMin = (dx) => hb2 / dx;
+const kinE = (p, m) => Math.sqrt(Math.pow(p * cIs, 2) + Math.pow(m * cIs * cIs, 2)) - m * cIs * cIs; // tam göreli
+const rq = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-modern-belirsizlik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return rq(dpMin(s.dx * 1e-9) / 1e-25, 2);
+  if (k === 2) return rq(dpMin(s.dx * 1e-9) / mE / 1e5, 2);
+  if (k === 3) return rq(hb2 / (s.dp * 1e-24) * 1e9, 3);
+  if (k === 4) return rq(dpMin(s.dx * 1e-6) / s.m / 1e-28, 2);
+  return rq(hb2 / (s.dt * 1e-9) / eV / 1e-8, 1);
+};
+S["fiz12-modern-belirsizlik-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return rq(hb2 / (mE * s.dv * 1e6) * 1e9, 3);
+  if (k === 2) return rq(dpMin(s.dx * 1e-15) / mP / 1e6, 2);
+  if (k === 3) return rq(hb2 / (s.dE * 1e-7 * eV) * 1e9, 2);
+  if (k === 4) return rq(hb2 / (mE * s.v * 1e6 * s.pc / 100) * 1e9, 2);
+  return rq((hb2 / (s.dt * 1e-15)) / (hb2 * 4 * Math.PI) / 1e12, 2); // ΔE/h = Δf; ħ/2 sadeleşir: 1/(4πΔt)
+};
+S["fiz12-modern-belirsizlik-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return rq(Math.pow(dpMin(s.dx * 1e-9), 2) / (2 * mE) / eV, 2);
+  if (k === 2) return rq(Math.pow(dpMin(s.dx * 1e-15), 2) / (2 * mP) / 1.6e-13, 2);
+  if (k === 3) return rq(dpMin(s.dx * 1e-15) * cIs / 1.6e-13, 1);
+  if (k === 4) return rq(dpMin(s.dx * 1e-9) / mE * s.t * 1e-9 * 1000, 3);
+  { const f0 = cIs / (s.lam * 1e-9), df = 1 / (4 * Math.PI * s.dt * 1e-9); return rq((cIs / (f0 - df / 2) - cIs / (f0 + df / 2)) * 1e9 / 1e-6, 2); }
+};
+S["fiz12-modern-belirsizlik-acik"] = { parts: { 0: (s) => rq(dpMin(s.dx * 1e-9) / 1e-25, 2), 1: (s) => rq(dpMin(s.dx * 1e-9) / mE / 1e5, 2) } };
+
 module.exports = S;
