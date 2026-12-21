@@ -419,4 +419,44 @@ S["fiz12-cembersel-yarim-kure-acik"] = { parts: {
   2: (s) => yrR(yrKay(s.R, 1e-6).v, 2),
 } };
 
+// c12-iki-ipli-donme: topun konumu çubuk geometrisinden; ip birim vektörleri toptan bağlantı noktalarına. Newton'un
+// 2. yasası a = −ω²r (merkeze doğru) ile 2×2 sistem (coz) çözülür; ters sorular ikiye bölme ile.
+const iprCz = (u1, u2, Fx, Fy) => { const d = u1[0] * u2[1] - u1[1] * u2[0]; return [(-Fx * u2[1] + Fy * u2[0]) / d, (-u1[0] * Fy + u1[1] * Fx) / d]; };
+const iprR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const iprCoz = (m, w, L, s, yatayAlt = false, sn0 = 0.6) => {
+  const sn = yatayAlt ? sn0 : s / (2 * L), cs = Math.sqrt(1 - sn * sn), r = L * cs;
+  const u1 = [-cs, sn], u2 = yatayAlt ? [-1, 0] : [-cs, -sn];
+  const [T1, T2] = iprCz(u1, u2, m * w * w * (yatayAlt ? L * cs : r), -m * 10); return { T1, T2, r };
+};
+const iprBul = (fn, hedef, lo, hi) => { for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (fn(m) < hedef) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-cembersel-iki-ipli-donme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return iprR(iprCoz(s.m, s.w, s.L, s.s).T1, 1);
+  if (k === 2) return iprR(iprCoz(s.m, s.w, s.L, s.s).T2, 1);
+  if (k === 3) return iprR(iprCoz(1, 1, s.L, s.s).r, 2);
+  if (k === 4) return iprR(s.w * iprCoz(1, s.w, s.L, s.s).r, 2);
+  return iprR(iprBul((w) => iprCoz(1, w, s.L, s.s).T2, 0, 0, 100), 2);
+};
+S["fiz12-cembersel-iki-ipli-donme-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return iprR(iprBul((w) => iprCoz(s.m, w, s.L, s.s).T1, s.T1, 0, 200), 2);
+  if (k === 2) { const q = iprCoz(s.m, s.w, s.L, s.s); return iprR(q.T1 - q.T2, 1); }
+  if (k === 3) { const q = iprCoz(s.m, s.w, s.L, s.s); return iprR(q.T1 / q.T2, 2); }
+  if (k === 4) return iprR(iprCoz(s.m, 6 / s.T, s.L, s.s).T2, 1);
+  return iprR(iprBul((w) => iprCoz(s.m, w, s.L, s.s).T1, s.Tm, 0, 200), 2);
+};
+S["fiz12-cembersel-iki-ipli-donme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return iprR(iprCoz(s.m, s.w, s.L, s.s).T1, 1);
+  if (k === 2) { const al = iprBul((a) => -(s.w * s.w * s.L * Math.cos(a) - 10), 0, 0, Math.PI / 2); return iprR(s.L * Math.sin(al), 2); }
+  if (k === 3) return iprR(iprBul((w) => { const q = iprCoz(1, w, s.L, s.s); return q.T2 / q.T1; }, 0.5, Math.sqrt(10 / (s.L * s.sn)) * 1.0001, 100), 2);
+  if (k === 4) { const sn = s.s / (2 * s.L), m = ((s.T1 - s.T2) * sn) / 10; return iprR(iprBul((w) => { const q = iprCoz(m, w, s.L, s.s); return q.T1 + q.T2; }, s.T1 + s.T2, 0, 200), 2); }
+  return iprR(iprCoz(s.m, s.w, s.L, 0, true, 0.6).T2, 1);
+};
+S["fiz12-cembersel-iki-ipli-donme-acik"] = { parts: {
+  0: (s) => iprR(iprCoz(1, 1, 1, 1.2).r, 2),
+  1: (s) => iprR(iprCoz(s.m, s.w, 1, 1.2).T1, 1),
+  2: (s) => iprR(iprCoz(s.m, s.w, 1, 1.2).T2, 1),
+} };
+
 module.exports = S;
