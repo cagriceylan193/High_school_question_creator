@@ -669,4 +669,42 @@ S["fiz12-kutlecekim-galaksi-donme-acik"] = { parts: {
   2: (s) => Math.round(gxHiz(gxMic(s.v, s.r), 2 * s.r * 1e20) / 1000),
 } };
 
+// k12-hill-kuresi: Hill yarıçapı, "orada dolanan bir uydunun periyodu gezegenin yılının 1/√3'ü olur" koşulundan
+// ikiye bölmeyle bulunur (T_uydu = 2π√(r³/(Gm)), T_gezegen = 2π√(a³/(GM))). SI birimleri; M⊕ = 2·10³⁰/333 000 kg.
+const hlG = 6.67e-11, hlMs = 2e30, hlME = 2e30 / 333000, hlAU = 1.5e11;
+const hlR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const hlBol = (fn, lo, hi) => { for (let i = 0; i < 300; i++) { const m = Math.sqrt(lo * hi); if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return Math.sqrt(lo * hi); };
+const hlPer = (r, M) => 2 * Math.PI * Math.sqrt(r * r * r / (hlG * M));
+const hlHill = (a, m, M) => { const T = hlPer(a, M) / Math.sqrt(3); return hlBol((r) => hlPer(r, m) - T, a * 1e-9, a); }; // m
+const hlPl = { 1: [0.72, 0.815, 6050], 2: [1, 1, 6370], 3: [1.52, 0.107, 3390], 4: [5.2, 318, 69900] };
+S["fiz12-kutlecekim-hill-kuresi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const [a, m] = hlPl[s.i]; return hlR(hlHill(a * hlAU, m * hlME, hlMs) / 1e9, 2); }
+  if (k === 2) return hlR(hlHill(hlAU, s.k * hlME, hlMs) / hlHill(hlAU, hlME, hlMs), 2);
+  if (k === 3) { const d = [3.84, 4.2, 6.7][s.j - 1] * 1e8, q = [0.0123, 0.0004, 0.00004][s.j - 1]; return hlR(hlHill(d, q, 1) / 1e6, 1); }
+  if (k === 4) return hlR(s.T / Math.sqrt(3), 1);
+  return hlR(100 * s.d * 1e8 / hlHill(hlAU, hlME, hlMs), 1);
+};
+S["fiz12-kutlecekim-hill-kuresi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const a = [1, 9.5, 30][s.j - 1] * hlAU, r = [1.5, 65, 116][s.j - 1] * 1e9; return hlR(hlBol((m) => hlHill(a, m * hlME, hlMs) - r, 1e-6, 1e8), 2); }
+  if (k === 2) return hlR(hlBol((a) => hlHill(a * hlAU, s.m * hlME, hlMs) - s.r * 1e9, 1e-3, 1e4), 2);
+  if (k === 3) { const [a, m] = hlPl[s.i]; return hlR(hlHill(a * hlAU, m * hlME, hlMs) / 2 / 1e9, 2); }
+  if (k === 4) { const [a, m, R] = hlPl[s.j]; return Math.round(hlHill(a * hlAU, m * hlME, hlMs) / (R * 1000)); }
+  { const a = [1, 1.52, 5.2][s.j - 1], m = [1, 0.107, 318][s.j - 1]; return hlR(s.q * hlHill(a * hlAU, m * hlME, hlMs) / 1e6, 1); }
+};
+S["fiz12-kutlecekim-hill-kuresi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return hlR(hlHill(s.a * hlAU, s.m * hlME, s.Ms * hlMs) / 1e9, 2);
+  if (k === 2) { const rH = hlHill(hlAU, hlME, hlMs), Tp = s.T * 86400, Th = Tp / Math.sqrt(3), m = 4 * Math.PI * Math.PI * rH * rH * rH / (hlG * Th * Th); return hlR(hlPer(s.q * rH, m) / 86400, 1); }
+  if (k === 3) { const d = s.d * 1e8, t = s.t * 86400, m = 4 * Math.PI * Math.PI * d * d * d / (hlG * t * t); return hlR(hlHill(s.a * hlAU, m, hlMs) / 1e9, 2); }
+  if (k === 4) { const a1 = hlBol((a) => hlPer(a, hlMs) - 1e7, 1e3, 1e15), a2 = hlBol((a) => hlPer(a, hlMs) - s.k * 1e7, 1e3, 1e15); return hlR(hlHill(a2, hlME, hlMs) / hlHill(a1, hlME, hlMs), 2); }
+  { const m = 4 / 3 * Math.PI * Math.pow(s.R * 1000, 3) * s.rho; return Math.round(hlHill(s.a * hlAU, m, hlMs) / 1000); }
+};
+S["fiz12-kutlecekim-hill-kuresi-acik"] = { parts: {
+  0: (s) => { const [a, m] = hlPl[s.i]; return hlR(hlHill(a * hlAU, m * hlME, hlMs) / 1e9, 2); },
+  1: (s) => { const [a, m] = hlPl[s.i]; return hlR(hlHill(a * hlAU, m * hlME, hlMs) / 2e9, 2); },
+  2: (s) => { const a = hlPl[s.i][0]; return hlR(365 * Math.pow(a, 1.5) / Math.sqrt(3), 1); },
+} };
+
 module.exports = S;

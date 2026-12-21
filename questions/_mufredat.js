@@ -2043,6 +2043,10 @@ QB.curriculum({
   "fiz12-kutlecekim-galaksi-donme-orta": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-kutlecekim-galaksi-donme-zor": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-kutlecekim-galaksi-donme-acik": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-hill-kuresi-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-hill-kuresi-orta": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-hill-kuresi-zor": 0,  // kütle çekim Maarif programında yok (AYT)
+  "fiz12-kutlecekim-hill-kuresi-acik": 0,  // kütle çekim Maarif programında yok (AYT)
   // --- questions/fizik-12-atom.js, ek aile (#222) ---
   "fiz12-atom-tarihleme-kolay": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür)
   "fiz12-atom-tarihleme-orta": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür)
