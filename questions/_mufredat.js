@@ -1942,6 +1942,10 @@ QB.curriculum({
   "fiz12-vektor-ucurtma-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (uçurtma)
   "fiz12-vektor-ucurtma-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (uçurtma)
   "fiz12-vektor-ucurtma-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (uçurtma)
+  "fiz12-vektor-sapan-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (sapan lastikleri)
+  "fiz12-vektor-sapan-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (sapan lastikleri)
+  "fiz12-vektor-sapan-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (sapan lastikleri)
+  "fiz12-vektor-sapan-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (sapan lastikleri)
   // --- questions/fizik-12-kutlecekim.js (#222) ---
   "fiz12-kutlecekim-yukseklik-g-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-kutlecekim-yukseklik-g-ters-orta": 0,  // kütle çekim Maarif programında yok (AYT)

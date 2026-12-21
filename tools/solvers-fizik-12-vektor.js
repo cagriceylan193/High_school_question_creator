@@ -431,4 +431,45 @@ S["fiz12-vektor-ucurtma-acik"] = { parts: {
   3: (s) => r(ucKisi(s.T, ucAl(s), s.M)[1], 1),
 } };
 
+// v12-sapan: iki lastik kuvveti (Hooke) taşın konumundan uçlara doğru vektör olarak toplanır; enerji ve iş, kuvvetin
+// çekme yolu boyunca sayısal integrali (Simpson); ters sorular ikiye bölme ile çözülür.
+const spKuv = (a, d, k, L0) => { let Fx = 0; for (const y of [a, -a]) { const vx = -d, vy = y, l = Math.hypot(vx, vy), T = k * Math.max(0, l - L0); Fx += T * vx / l; } return -Fx; }; // geri çeken kuvvetin büyüklüğü (cm, N/cm)
+const spIs = (a, d1, d2, k, L0) => { const n = 400, h = (d2 - d1) / n; let s = spKuv(a, d1, k, L0) + spKuv(a, d2, k, L0); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * spKuv(a, d1 + i * h, k, L0); return s * h / 3; }; // N·cm
+const spGeo = (s) => [[3, 4], [6, 8], [5, 12], [8, 6], [9, 12]][s.g - 1];
+const spT = (a, d, k, L0) => k * (Math.hypot(a, d) - L0);
+const spBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const md = (lo + hi) / 2; if (fn(lo) * fn(md) <= 0) hi = md; else lo = md; } return (lo + hi) / 2; };
+S["fiz12-vektor-sapan-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 4) { const [a, d] = s.j === 1 ? [3, 4] : [8, 6], L = Math.hypot(a, d); return r(spKuv(a, d, s.T / (L - a), a), 1); }
+  const [a, d] = spGeo(s);
+  if (k === 1) { const L = Math.hypot(a, d); return r(spKuv(a, d, s.T / (L - a), a), 1); }
+  if (k === 2) return r(spT(a, d, s.k / 100, a), 1);
+  if (k === 3) { const kk = spBol((q) => spKuv(a, d, q, a) - s.F, 0, 1e4); return r(spT(a, d, kk, a), 1); }
+  return r(spKuv(a, d, s.k / 100, a), 1);
+};
+S["fiz12-vektor-sapan-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 5) { const ph = spBol((p) => 2 * s.T * Math.cos(p) - s.F, 0, Math.PI / 2); return Math.round(2 * ph * 180 / Math.PI); }
+  const [a, d] = spGeo(s);
+  if (k === 1) return Math.round(100 * spBol((q) => spKuv(a, d, q, a) - s.F, 0, 1e4));
+  if (k === 2) return r(spIs(a, 0, d, s.k / 100, a) / 100, 2);
+  if (k === 3) return r(spKuv(a, d, s.k / 100, a - s.p), 1);
+  { const L = Math.hypot(a, d); return Math.round(spKuv(a, d, s.T / (L - a), a) / s.m); }
+};
+S["fiz12-vektor-sapan-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(spBol((d) => spT(s.a, d, s.k / 100, s.a) - s.Tm, 0, 100), 1);
+  if (k === 2) return r(spBol((d) => { const L = Math.hypot(s.a, d); return 2 * s.T * d / L - s.F; }, 1e-9, 1000), 1);
+  if (k === 5) { const d1 = [5, 9, 5][s.p - 1], d2 = [9, 16, 16][s.p - 1]; return r(spIs(12, d1, d2, s.k / 100, 12) / 100, 2); }
+  const [a, d] = spGeo(s);
+  if (k === 3) return r(Math.sqrt(2 * spIs(a, 0, d, s.k / 100, a) / 100 / s.m), 1);
+  return Math.round(100 * spBol((q) => spKuv(a, d, q, a - s.p) - s.F, 0, 1e4));
+};
+S["fiz12-vektor-sapan-acik"] = { parts: {
+  0: (s) => { const [a, d] = spGeo(s); return Math.round(Math.hypot(a, d)); },
+  1: (s) => { const [a, d] = spGeo(s); return r(spT(a, d, s.k / 100, a), 1); },
+  2: (s) => { const [a, d] = spGeo(s); return r(spKuv(a, d, s.k / 100, a), 1); },
+  3: (s) => { const [a, d] = spGeo(s); return r(spIs(a, 0, d, s.k / 100, a) / 100, 2); },
+} };
+
 module.exports = S;
