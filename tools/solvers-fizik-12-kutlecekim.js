@@ -338,4 +338,42 @@ S["fiz12-kutlecekim-hohmann-acik"] = { parts: {
   2: (s) => ey(eyT(hmGM, hmR(s.h1), hmR(s.h2)) / 2 / 3600, 2),
 } };
 
+// --- k12-yogunluk-periyot: yoğunluktan kütle kurulur (M = ρ·4/3·π·R³, R keyfî), periyot Kepler'in 3. yasasından,
+//     dağılma sınırı ω²R = GM/R²'den; formüldeki R'nin sadeleştiği bağımsızca sınanır. ---
+const ypG = 6.67e-11, ypR0 = 2.5e6;
+const ypM = (rho, R) => rho * 4 / 3 * Math.PI * Math.pow(R, 3);
+const ypPer = (M, r) => 2 * Math.PI * Math.sqrt(Math.pow(r, 3) / (ypG * M));
+const ypTy = (rho, n = 1, R = ypR0) => ypPer(ypM(rho, R), n * R);
+const ypRhoT = (T, n = 1, R = ypR0) => (4 * Math.PI * Math.PI * Math.pow(n * R, 3) / (ypG * T * T)) / (4 / 3 * Math.PI * Math.pow(R, 3));
+const ypKop = (rho, R = 7e5) => { const g = ypG * ypM(rho, R) / (R * R); return 2 * Math.PI / Math.sqrt(g / R); };
+S["fiz12-kutlecekim-yogunluk-periyot-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ey(ypTy(3000 * s.k) / ypTy(3000), 2);
+  if (k === 2) return ey(ypTy(2000 * s.k, 1, 3e6 * s.n) / ypTy(2000, 1, 3e6), 2);
+  if (k === 3) return ey(ypTy(s.rho) / 60, 1);
+  if (k === 4) return ey(ypRhoT(1000 * s.k, 1, 4e6) / ypRhoT(1000, 1, 1e6), 2);
+  const rE = ypRhoT(84 * 60); return ey(ypTy(rE * s.k, 1, 1.7e6) / 60, 1);
+};
+S["fiz12-kutlecekim-yogunluk-periyot-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ey(ypRhoT(s.T * 60), 0);
+  if (k === 2) return ey(ypRhoT(s.Th * 3600, s.n), 0);
+  if (k === 3) return ey(ypKop(s.rho) / 3600, 2);
+  if (k === 4) return ey(ypTy(s.rho, s.n) / 3600, 2);
+  return ey(ypKop(s.p * 1e17, 1.1e4) * 1000, 2);
+};
+S["fiz12-kutlecekim-yogunluk-periyot-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const R = s.R * 1e3, T = s.T * 60, M = ypRhoT(T, 1, R) * 4 / 3 * Math.PI * Math.pow(R, 3); return ey(M / 1e24, 2); }
+  if (k === 2) return ey(ypRhoT(s.Th * 3600, (s.R + s.h) / s.R, s.R * 1e3), 0);
+  if (k === 3) { const R = 6e7, M = ypM(s.rho, R), g = ypG * M / (R * R), w = 2 * Math.PI / (s.Td * 3600); return ey(100 * w * w * R / g, 2); }
+  if (k === 4) return ey(ypPer(s.m, s.n) / ypPer(1, 1), 2);
+  { const R = s.R * 1e3, v = 2 * Math.PI * R / (s.T * 60); return ey(v * v / R, 2); }
+};
+S["fiz12-kutlecekim-yogunluk-periyot-acik"] = { parts: {
+  0: (s) => ey(ypRhoT(s.T * 60, 1, s.R * 1e3), 0),
+  1: (s) => { const R = s.R * 1e3, M = ypRhoT(s.T * 60, 1, R) * ypM(1, R); return ey(ypG * M / (R * R), 2); },
+  2: (s) => ey(ypTy(ypRhoT(s.T * 60), 2) / 60, 0),
+} };
+
 module.exports = S;
