@@ -591,4 +591,39 @@ S["fiz12-atom-zeeman-acik"] = { parts: {
   2: (s) => zmR(zmE(1, s.B) / zmH / 1e9, 1),
 } };
 
+// a12-hidrojen-21cm: hidrojenin aşırı ince geçişi f₀ = 1420 MHz. Foton enerjisi hf₀; birinci mertebe Doppler
+// (frekansla verilen soruda Δf/f₀ = v/c, dalga boyuyla verilende Δλ/λ₀ = v/c); dönme süresi 2πR/v; ısıl hız √(2kT/m);
+// Hubble uzaklığı cz/H₀. Birimler SI'ya çevrilip hesaplanır.
+const hiR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const hiC = 3e8, hiF0 = 1420e6, hiHJ = 6.63e-34, hiHE = 4.14e-15, hiL0 = hiC / hiF0;
+S["fiz12-atom-hidrojen-21cm-kolay"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) return hiR((s.P * 1e-18) / (hiHJ * hiF0) / 1e6, 2);
+  if (q === 2) return Math.round(hiF0 * (s.v * 1e3) / hiC / 1e3);
+  if (q === 3) return hiR(s.e / (hiHE * hiF0) / 1e6, 2);
+  if (q === 4) return hiR(hiC / (s.fp * 1e6) * 100, 3);
+  return hiR(1.24e-6 / (s.lam / 100) * 1e6, 2); // metinde hc = 1,24·10⁻⁶ eV·m verilir
+};
+S["fiz12-atom-hidrojen-21cm-orta"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) return Math.round(hiC * (hiF0 - s.fp * 1e6) / hiF0 / 1e3);
+  if (q === 2) return Math.round(hiC * (hiL0 - s.lp / 100) / hiL0 / 1e3);
+  if (q === 3) return hiR(hiC * (s.d * 1e6) / (2 * hiF0) / 1e3, 1);
+  if (q === 4) return Math.round(s.E * 1e-6 / hiHE / 1e6);
+  return hiR(hiL0 * (s.v * 1e3) / hiC * 1e6, 1);
+};
+S["fiz12-atom-hidrojen-21cm-zor"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) { const v = hiC * (s.d * 1e6) / (2 * hiF0); return Math.round(2 * Math.PI * s.R * 3.09e19 / v / 3.15e13); }
+  if (q === 2) return hiR(hiF0 * (1 - (s.v - s.u) * 1e3 / hiC) / 1e6, 3);
+  if (q === 3) { const v = Math.sqrt(2 * 1.38e-23 * s.T / 1.67e-27); return hiR(hiF0 * v / hiC / 1e3, 2); }
+  if (q === 4) return hiR(hiHE * hiF0 / (8.62e-5 * s.T) / 1e-4, 2);
+  const z = (s.lp / 100) / hiL0 - 1; return hiR(hiC * z / 1e3 / 70, 1);
+};
+S["fiz12-atom-hidrojen-21cm-acik"] = { parts: {
+  0: (s) => hiR((s.P * 1e-18) / (hiHJ * hiF0) / 1e6, 2),
+  1: (s) => Math.round(hiC * (hiF0 - s.fp * 1e6) / hiF0 / 1e3),
+  2: (s) => hiR((hiC / (s.fp * 1e6) - hiL0) * 1e6, 1),
+} };
+
 module.exports = S;

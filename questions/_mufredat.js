@@ -2112,6 +2112,10 @@ QB.curriculum({
   "fiz12-atom-zeeman-orta": 0,  // Zeeman olayı Maarif programında yok (AYT dışı)
   "fiz12-atom-zeeman-zor": 0,  // Zeeman olayı Maarif programında yok (AYT dışı)
   "fiz12-atom-zeeman-acik": 0,  // Zeeman olayı Maarif programında yok (AYT dışı)
+  "fiz12-atom-hidrojen-21cm-kolay": 0,  // Aşırı ince yapı (21 cm çizgisi) Maarif programında yok (AYT dışı)
+  "fiz12-atom-hidrojen-21cm-orta": 0,  // Aşırı ince yapı (21 cm çizgisi) Maarif programında yok (AYT dışı)
+  "fiz12-atom-hidrojen-21cm-zor": 0,  // Aşırı ince yapı (21 cm çizgisi) Maarif programında yok (AYT dışı)
+  "fiz12-atom-hidrojen-21cm-acik": 0,  // Aşırı ince yapı (21 cm çizgisi) Maarif programında yok (AYT dışı)
   // --- questions/fizik-12-dalga.js, ek aile (#222) ---
   "fiz12-dalga-yansima-doppler-kolay": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
   "fiz12-dalga-yansima-doppler-orta": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
