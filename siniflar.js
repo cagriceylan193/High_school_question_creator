@@ -507,5 +507,10 @@
     "matematik-10-aciortay-oklid-bahce.js": "10 tyt",
     "matematik-11-nufus-sinusalan-sinusteo.js": "11 ayt",
     "matematik-12-maas-kutu-debi.js": "12 ayt",
+    "matematik-9-kar-hiz-isci.js": "9 tyt",
+    "matematik-9-kesir-ardisik-harf.js": "9 10 tyt",
+    "matematik-10-taksi-ikizkenar-kare.js": "10 tyt",
+    "matematik-11-desibel-harita-kosinus.js": "11 ayt",
+    "matematik-12-teget-silindir-dilim.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
