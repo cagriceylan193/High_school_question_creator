@@ -442,5 +442,12 @@
     "matematik-9-grafik-yon.js": "9 10 tyt",
     "matematik-9-kati-yol.js": "9 tyt",
     "matematik-9-uygulama-geometri.js": "9 tyt",
+    "fizik-12-atom.js": "12 ayt",
+    "fizik-12-dalga.js": "12 ayt",
+    "fizik-12-modern.js": "12 ayt",
+    "fizik-12-bhh.js": "12 ayt",
+    "fizik-12-cembersel.js": "11 12 ayt",
+    "fizik-12-vektor.js": "12 ayt",
+    "fizik-12-kutlecekim.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
