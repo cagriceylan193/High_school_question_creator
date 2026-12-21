@@ -516,4 +516,40 @@ S["fiz12-vektor-lami-acik"] = { parts: {
   2: (s) => { const [t1] = lmT(s); return r(s.F1 / lmCS[t1][1], 1); },
 } };
 
+// v12-bom: bom ucundaki düğümde C·(cos φ, sin φ) + T·(−cos ψ, sin ψ) + W⃗ (+ rüzgâr) = 0 Cramer ile (coz) çözülür;
+// sin/cos metindeki yuvarlak değerlerdir. Sınır sorularında yük ikiye bölmeyle artırılır.
+const bmCS = { 0: [1, 0], 37: [0.8, 0.6], 53: [0.6, 0.8], 90: [0, 1] };
+const bmCoz = (fi, ps, W, F = 0) => { const a = bmCS[fi], b = bmCS[ps]; return coz([a[0], a[1]], [-b[0], b[1]], F, -W); }; // [C, T]
+const bmUc = (s) => (s.j === 1 ? 37 : 53);
+S["fiz12-vektor-bom-kolay"] = (s) => {
+  const k = s.kurgu, th = bmUc(s);
+  if (k === 1) return r(bmCoz(0, th, s.W)[1], 1);
+  if (k === 2) return r(bmCoz(0, th, s.W)[0], 1);
+  if (k === 3) return r(bmCoz(th, 0, s.W)[0], 1);
+  if (k === 4) return r(bmCoz(th, 0, s.W)[1], 1);
+  return r(s.C / bmCoz(0, th, 1)[0], 1);
+};
+S["fiz12-vektor-bom-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 5) { const L = [0.8, 1.2, 1.6, 0.6][s.u - 1], h = [0.6, 0.9, 1.2, 0.8][s.u - 1], [C, T] = coz([1, 0], [-L / Math.hypot(L, h), h / Math.hypot(L, h)], 0, -s.W); return r(T, 1); }
+  const th = bmUc(s);
+  if (k === 1) return r(bmCoz(th, 90 - th, s.W)[1], 1);
+  if (k === 2) return r(bmCoz(th, 90 - th, s.W)[0], 1);
+  if (k === 3) return r(s.Tm / bmCoz(0, th, 1)[1], 1);
+  return r(s.Cm / bmCoz(th, 0, 1)[0], 1);
+};
+S["fiz12-vektor-bom-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 2) { const fi = [53, 37, 37, 53][s.q - 1], ps = [37, 53, 37, 53][s.q - 1], [C, T] = bmCoz(fi, ps, s.W); return r(k === 1 ? T : C, 1); }
+  const th = bmUc(s);
+  if (k === 3) return r(bmCoz(th, 0, s.W, s.F)[1], 1);
+  if (k === 4) { const [c1, t1] = bmCoz(0, th, 1); return r(Math.min(s.Tm / t1, s.Cm / c1), 1); }
+  { let lo = 0, hi = 90; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2, T = s.W / Math.sin(m * Math.PI / 180); if (T > s.T) lo = m; else hi = m; } return Math.round((lo + hi) / 2); }
+};
+S["fiz12-vektor-bom-acik"] = { parts: {
+  0: (s) => r(bmCoz(0, bmUc(s), s.W)[1], 1),
+  1: (s) => r(bmCoz(0, bmUc(s), s.W)[0], 1),
+  2: (s) => r(s.Tm / bmCoz(0, bmUc(s), 1)[1], 1),
+} };
+
 module.exports = S;

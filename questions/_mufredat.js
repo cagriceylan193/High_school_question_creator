@@ -1950,6 +1950,10 @@ QB.curriculum({
   "fiz12-vektor-lami-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (Lami teoremi)
   "fiz12-vektor-lami-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (Lami teoremi)
   "fiz12-vektor-lami-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (Lami teoremi)
+  "fiz12-vektor-bom-kolay": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (bom ve halat)
+  "fiz12-vektor-bom-orta": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (bom ve halat)
+  "fiz12-vektor-bom-zor": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (bom ve halat)
+  "fiz12-vektor-bom-acik": 12,  // FİZ.12.1.2 kesişen kuvvetlerin dengesi (bom ve halat)
   // --- questions/fizik-12-kutlecekim.js (#222) ---
   "fiz12-kutlecekim-yukseklik-g-kolay": 0,  // kütle çekim Maarif programında yok (AYT)
   "fiz12-kutlecekim-yukseklik-g-ters-orta": 0,  // kütle çekim Maarif programında yok (AYT)
