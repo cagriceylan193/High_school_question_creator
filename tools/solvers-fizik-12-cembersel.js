@@ -546,4 +546,40 @@ S["fiz12-cembersel-yayli-donme-acik"] = { parts: {
   2: (s) => ydR(s.k * (ydYaricap(s.m, s.k, s.L / 100, s.w) - s.L / 100), 2),
 } };
 
+// c12-tumsek: araç, yarıçapı R olan çember yayında. Newton'un 2. yasası merkeze doğru doğrultuda yazılır: tepede merkez
+// aşağıda (n̂ = −ŷ), çukurda yukarıda (n̂ = +ŷ): N⃗ + mg⃗ = m·(v²/R)·n̂. Hız, rayda küçük adımlarla iş-enerji (sayısal) ile;
+// ters sorular ikiye bölme ile bulunur.
+const tcN = (m, v, R, tepe) => { const n = tepe ? -1 : 1, Ny = m * (v * v / R) * n + m * 10; return Ny; }; // N⃗ = m·a⃗ − m·g⃗ (y bileşeni)
+const tcBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const md = (lo + hi) / 2; if (fn(lo) * fn(md) <= 0) hi = md; else lo = md; } return (lo + hi) / 2; };
+const tcHiz = (dh) => { let v2 = 0; const n = 1000; for (let i = 0; i < n; i++) v2 += 2 * 10 * dh / n; return Math.sqrt(v2); }; // dh yükseklik kaybı boyunca W = mgΔh adım adım
+S["fiz12-cembersel-tumsek-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(tcN(s.m, s.v, s.R, true));
+  if (k === 2) return Math.round(tcN(s.m, s.v, s.R, false));
+  if (k === 3) return r(tcBol((v) => tcN(1, v, s.R, true), 0, 1000), 1);
+  if (k === 4) return r(tcN(1, s.v, s.R, true) / 10, 2);
+  return r(tcBol((v) => tcN(s.m, v, s.R, false) - s.k * s.m * 10, 0, 1000), 1);
+};
+S["fiz12-cembersel-tumsek-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(tcBol((v) => tcN(s.m, v, s.R, true) - s.N, 0, Math.sqrt(10 * s.R)), 1);
+  if (k === 2) return r(tcBol((v) => tcN(1, v, s.R, false) - s.q * tcN(1, v, s.R, true), 0, Math.sqrt(10 * s.R) * 0.99999), 1);
+  if (k === 3) return Math.round(tcN(s.m, tcHiz(s.H), s.R, false));
+  if (k === 4) return r(tcBol((R) => tcN(1, s.v, R, true) - s.p * 10, 1e-3, 1e5), 1);
+  return r(s.mu * tcN(1, s.v, s.R, true), 2);
+};
+S["fiz12-cembersel-tumsek-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(tcN(s.m, tcHiz(s.H - s.h), s.R, true));
+  if (k === 2) return Math.round(tcBol((R) => tcN(1, tcHiz(s.H - s.h), R, true), 1e-3, 1e4));
+  if (k === 3) return Math.round(tcN(s.m, s.v, s.R1, false) - tcN(s.m, s.v, s.R2, true));
+  if (k === 4) return r(tcBol((v) => tcN(1, v, s.R, true) - s.p * 10, 0, 1000), 1);
+  return r(Math.hypot(s.at, s.v * s.v / s.R), 2);
+};
+S["fiz12-cembersel-tumsek-acik"] = { parts: {
+  0: (s) => Math.round(tcN(s.m, s.v, s.R, true)),
+  1: (s) => Math.round(tcN(s.m, s.v, s.R, false)),
+  2: (s) => r(tcBol((v) => tcN(1, v, s.R, true), 0, 1000), 1),
+} };
+
 module.exports = S;
