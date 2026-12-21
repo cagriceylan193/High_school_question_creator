@@ -456,5 +456,12 @@
     "matematik-10-tablo-grafik.js": "9 10 tyt",
     "matematik-9-sayi-model.js": "9 tyt",
     "matematik-9-terazi-parabol.js": "9 10 tyt",
+    "matematik-10-veri-olasilik.js": "9 10 tyt",
+    "matematik-11-bileske-boyama.js": "10 11 tyt ayt",
+    "matematik-9-koklu-bolge.js": "9 10 tyt",
+    "matematik-9-kup-serit.js": "9 tyt",
+    "matematik-10-pascal-dizilim.js": "10 tyt",
+    "matematik-12-hiz-teget.js": "12 ayt",
+    "matematik-10-prizma-egim.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
