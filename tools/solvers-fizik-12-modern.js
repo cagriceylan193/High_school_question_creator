@@ -307,4 +307,41 @@ S["fiz12-modern-stefan-zor"] = (s) => {
 };
 S["fiz12-modern-stefan-acik"] = { parts: { 0: (s) => Math.round(cikis(s.T) * s.A), 1: (s) => rq(2.9e-3 / s.T * 1e6, 3) } };
 
+// --- m12-isinim-basinci: foton sayımıyla (N = P/(hc/λ), her foton h/λ momentum taşır), eğik aynada vektörle ---
+const IB_H = 6.6e-34, IB_C = 3e8, IB_L = 500e-9;
+const ibN = (P, lam = IB_L) => P / (IB_H * IB_C / lam);
+// R: yansıtma oranı; dik gelişte birim zamanda momentum değişimi
+const ibKuv = (P, R) => { const N = ibN(P), p = IB_H / IB_L; return N * R * 2 * p + N * (1 - R) * p; };
+const ibEgik = (P, cs) => { const sn = Math.sqrt(1 - cs * cs), N = ibN(P * cs), p = IB_H / IB_L; const n = [cs, sn], gel = [p, 0], d = gel[0] * n[0] + gel[1] * n[1], yan = [gel[0] - 2 * d * n[0], gel[1] - 2 * d * n[1]]; const dp = [gel[0] - yan[0], gel[1] - yan[1]]; return N * (dp[0] * n[0] + dp[1] * n[1]); };
+const ibr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-modern-isinim-basinci-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ibr(ibKuv(s.P, 0) * 1e9, 2);
+  if (k === 2) return ibr(ibKuv(s.P, 1) * 1e9, 2);
+  if (k === 3) return ibr(ibKuv(s.I, 0) * 1e6, 2);
+  if (k === 4) return ibr(ibN(1, s.l * 1e-9) > 0 ? IB_H / (s.l * 1e-9) / 1e-27 : 0, 2);
+  return ibr(ibKuv(1360 * s.A, 1) * 1e3, 2);
+};
+S["fiz12-modern-isinim-basinci-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ibr(ibKuv(s.P, s.R) * 1e9, 2);
+  if (k === 2) { let lo = 0, hi = 1e4; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (ibKuv(m, 1) < s.F * 1e-9) lo = m; else hi = m; } return ibr((lo + hi) / 2, 1); }
+  if (k === 3) return ibr(ibN(s.P, s.l * 1e-9) / 1e18, 2);
+  if (k === 4) return ibr(ibKuv(1360 / (s.r * s.r) * s.A, 1) * 1e3, 2);
+  return ibr(ibKuv(1360 * s.A, 1) / s.m * 1e3, 2);
+};
+S["fiz12-modern-isinim-basinci-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ibr(ibEgik(s.P, s.cs) * 1e9, 2);
+  if (k === 2) { const a = ibKuv(1360 * s.A, 1) / s.m; let v = 0; const T = s.g * 86400, n = 1000; for (let i = 0; i < n; i++) v += a * T / n; return ibr(v, 0); }
+  if (k === 3) { const fark = (r) => ibKuv(1360 * Math.PI * r * r, 0) - s.rho * 4 / 3 * Math.PI * r * r * r * 0.00593; let lo = 1e-9, hi = 1e-3; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fark(m) > 0) lo = m; else hi = m; } return ibr((lo + hi) / 2 * 1e6, 3); }
+  if (k === 4) return ibr(ibKuv(1360 / (s.r * s.r) * Math.PI * Math.pow(s.R * 1e6, 2), 0) / 1e8, 2);
+  return ibr(s.F * 1e-9 / (2 * IB_H / (s.l * 1e-9)) / 1e18, 2);
+};
+S["fiz12-modern-isinim-basinci-acik"] = { parts: {
+  0: (s) => ibr(ibKuv(s.P, 1) * 1e9, 2),
+  1: (s) => ibr(ibN(s.P, s.l * 1e-9) / 1e18, 2),
+  2: (s) => ibr(ibKuv(s.P, 1) / (s.Ar * 1e-6) * 1e3, 2),
+} };
+
 module.exports = S;

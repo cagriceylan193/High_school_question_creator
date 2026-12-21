@@ -2026,6 +2026,10 @@ QB.curriculum({
   "fiz12-modern-stefan-orta": 12,  // FİZ.12.4.1 Planck / kara cisim ışıması
   "fiz12-modern-stefan-zor": 12,  // FİZ.12.4.1 Planck / kara cisim ışıması
   "fiz12-modern-stefan-acik": 12,  // FİZ.12.4.1 Planck / kara cisim ışıması
+  "fiz12-modern-isinim-basinci-kolay": 0,  // ışınım basıncı Maarif'te yok (AYT; foton kavramı FİZ.12.4.2)
+  "fiz12-modern-isinim-basinci-orta": 0,  // ışınım basıncı Maarif'te yok (AYT; foton kavramı FİZ.12.4.2)
+  "fiz12-modern-isinim-basinci-zor": 0,  // ışınım basıncı Maarif'te yok (AYT; foton kavramı FİZ.12.4.2)
+  "fiz12-modern-isinim-basinci-acik": 0,  // ışınım basıncı Maarif'te yok (AYT; foton kavramı FİZ.12.4.2)
   // --- questions/fizik-12-bhh.js, ek aile (#222) ---
   "fiz12-bhh-ust-blok-kolay": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ust-blok-orta": 0,  // BHH Maarif'te yok (AYT)
