@@ -653,4 +653,49 @@ S["fiz12-bhh-ivmeli-arac-acik"] = { parts: {
   3: (s) => iaR(s.m * Math.hypot(s.a, 10), 1),
 } };
 
+// b12-gergin-tel: boncuğa etkiyen dik kuvvet tel geometrisinden (gerilme sabit) F(y) = −T(y/√(a²+y²) + y/√(b²+y²)) yazılır;
+// k = −F(y)/y çok küçük y için sayısal alınır. Periyot küçük genlikli RK4 benzetiminden (ardışık geçişler), enerji ∫k·y dy
+// (Simpson) ile, ters sorular ikiye bölme ile bulunur.
+const gtR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const gtKuv = (T, a, b, y) => -T * (y / Math.hypot(a, y) + y / Math.hypot(b, y));
+const gtK = (T, a, b) => -gtKuv(T, a, b, 1e-7) / 1e-7;
+const gtPer = (m, k) => { const w2 = k / m, dt = 2 * Math.PI / Math.sqrt(w2) / 4000; let y = 1e-3, v = 0, t = 0, g = []; const f = (q) => -w2 * q;
+  for (let i = 0; i < 20000 && g.length < 2; i++) { const k1y = v, k1v = f(y), k2y = v + dt / 2 * k1v, k2v = f(y + dt / 2 * k1y), k3y = v + dt / 2 * k2v, k3v = f(y + dt / 2 * k2y), k4y = v + dt * k3v, k4v = f(y + dt * k3y);
+    const ny = y + dt / 6 * (k1y + 2 * k2y + 2 * k3y + k4y), nv = v + dt / 6 * (k1v + 2 * k2v + 2 * k3v + k4v); if (y > 0 && ny <= 0) g.push(t + dt * y / (y - ny)); y = ny; v = nv; t += dt; }
+  return g[1] - g[0]; };
+const gtSimp = (fn, a, b) => { const n = 400, h = (b - a) / n; let s = fn(a) + fn(b); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * fn(a + i * h); return s * h / 3; };
+const gtBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const md = (lo + hi) / 2; if (fn(lo) * fn(md) <= 0) hi = md; else lo = md; } return (lo + hi) / 2; };
+S["fiz12-bhh-gergin-tel-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 3) { const a = [0.2, 0.3, 0.25, 0.4][s.u - 1], b = [0.6, 0.6, 1, 0.8][s.u - 1]; return Math.round(gtK(s.T, a, b)); }
+  const kk = gtK(s.T, s.L / 2, s.L / 2);
+  if (k === 1) return Math.round(kk);
+  if (k === 2) return gtR(gtPer(s.m / 1000, kk), 3);
+  if (k === 4) return gtR(1 / gtPer(s.m / 1000, kk), 1);
+  return gtR(s.A / 100 * 2 * Math.PI / gtPer(s.m / 1000, kk), 2);
+};
+S["fiz12-bhh-gergin-tel-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(gtBol((T) => gtPer(s.m / 1000, gtK(T, s.L / 2, s.L / 2)) - s.Tp, 1e-3, 1e5));
+  if (k === 2) { const aL = [0.25, 0.2, 0.1][s.j - 1]; return gtR(gtPer(1, gtK(1, aL, 1 - aL)) / gtPer(1, gtK(1, 0.5, 0.5)), 3); }
+  const kk = gtK(s.T, s.L / 2, s.L / 2);
+  if (k === 3) return Math.round(kk / (s.m / 1000) * s.A / 100);
+  if (k === 4) return gtR(kk * s.A / 100, 2);
+  return gtR(1000 * gtBol((m) => 1 / gtPer(m, kk) - s.fr, 1e-6, 10), 1);
+};
+S["fiz12-bhh-gergin-tel-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 3) { const L = s.L / 100, r0 = [0.75, 0.8, 0.9][s.j - 1], T0 = gtPer(1, gtK(1, L / 2, L / 2)); return gtR(100 * gtBol((a) => gtPer(1, gtK(1, a, L - a)) - r0 * T0, 1e-4, L / 2), 1); }
+  const kk = gtK(s.T, s.L / 2, s.L / 2);
+  if (k === 1) return gtR(1000 * gtSimp((y) => kk * y, 0, s.A / 100), 1);
+  if (k === 2) { const w = 2 * Math.PI / gtPer(s.m / 1000, kk), A = s.A / 100, y = s.q * A, E = gtSimp((q) => kk * q, y, A); return gtR(Math.sqrt(2 * E / (s.m / 1000)), 2); }
+  if (k === 4) return Math.floor(s.t / gtPer(s.m / 1000, kk));
+  { const P = gtPer(s.m / 1000, kk), w = 2 * Math.PI / P; return gtR(gtBol((t) => Math.cos(w * t) - 0.5, 0, P / 4), 4); }
+};
+S["fiz12-bhh-gergin-tel-acik"] = { parts: {
+  0: (s) => Math.round(gtK(s.T, s.L / 2, s.L / 2)),
+  1: (s) => gtR(gtPer(s.m / 1000, gtK(s.T, s.L / 2, s.L / 2)), 3),
+  2: (s) => gtR(s.A / 100 * 2 * Math.PI / gtPer(s.m / 1000, gtK(s.T, s.L / 2, s.L / 2)), 2),
+} };
+
 module.exports = S;
