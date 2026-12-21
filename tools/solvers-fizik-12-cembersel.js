@@ -459,4 +459,50 @@ S["fiz12-cembersel-iki-ipli-donme-acik"] = { parts: {
   2: (s) => iprR(iprCoz(s.m, s.w, 1, 1.2).T2, 1),
 } };
 
+// c12-yuvarlanma: eğik düzlemde öteleme ve dönme ayrı ayrı adım adım ilerletilir; her adımda kaymama koşulunu (v = ωr)
+// sağlayan sürtünme kuvveti o adım için çözülür. Enerji payları ve süreler benzetimden okunur; v = √(2gh/(1 + k)) kullanılmaz.
+const yvR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const yvKos = (k, thDeg, Lyol) => { // m = 1, r = 1, I = k; yol boyunca kaydırmadan yuvarlanma
+  const g = 10, sn = Math.sin((thDeg * Math.PI) / 180), I = k, dt = 2e-5; let x = 0, v = 0, w = 0, t = 0;
+  for (let i = 0; i < 5e7; i++) {
+    const fr = (v + g * sn * dt - w) / (dt + dt / I); // v' = ω' koşulu
+    const nv = v + (g * sn - fr) * dt, nw = w + (fr / I) * dt, nx = x + 0.5 * (v + nv) * dt;
+    if (nx >= Lyol) { const p = (Lyol - x) / (nx - x); return { v: v + p * (nv - v), w: w + p * (nw - w), t: t + p * dt }; }
+    x = nx; v = nv; w = nw; t += dt;
+  }
+  return { v: NaN, w: NaN, t: NaN };
+};
+const yvIn = (k, h) => yvKos(k, 30, h / Math.sin(Math.PI / 6)); // yükseklik h, 30° rampa (sonuç açıdan bağımsız)
+S["fiz12-cembersel-yuvarlanma-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yvR(yvIn(0.5, s.h).v, 2);
+  if (k === 2) return yvR(yvIn(1, s.h).v, 2);
+  if (k === 3) return yvR(yvIn(0.4, s.h).v, 2);
+  if (k === 4) { const r = yvIn(s.k, 1); const Er = 0.5 * s.k * r.w * r.w, Et = 0.5 * r.v * r.v; return yvR((100 * Er) / (Er + Et), 1); }
+  { const r = yvIn(0.5, s.h); return yvR(0.5 * 0.5 * s.m * r.w * r.w, 1); } // I = ½m·1², ω = v/1
+};
+S["fiz12-cembersel-yuvarlanma-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let lo = 0.01, hi = 10; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (yvIn(0.4, m).v < s.v) lo = m; else hi = m; } return yvR((lo + hi) / 2, 2); }
+  if (k === 2) { let lo = 0.01, hi = 3; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (yvIn(m, s.h).v > s.v) lo = m; else hi = m; } return yvR((lo + hi) / 2, 2); }
+  if (k === 3) return yvR(yvIn(s.ka, 1).v / yvIn(s.kb, 1).v, 3);
+  if (k === 4) return yvR(yvIn(0.5, s.h).v / (s.r / 100), 1);
+  return yvR(yvKos(0.4, s.th, s.Lr).t, 2);
+};
+S["fiz12-cembersel-yuvarlanma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yvR(yvKos(1, s.th, s.Lr).t - yvKos(0.5, s.th, s.Lr).t, 2);
+  if (k === 2) { // döngü tepesindeki hız, rampadan (h − 2R) inişe denk; v² ≥ gR koşulu
+    let lo = 2 * s.R, hi = 10 * s.R; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2, v = yvIn(s.k, m - 2 * s.R).v; if (v * v < 10 * s.R) lo = m; else hi = m; } return yvR((lo + hi) / 2, 2);
+  }
+  if (k === 3) { const v = yvIn(0.4, s.h).v; let y = s.Hm, x = 0, vy = 0; const dt = 1e-5; while (y > 0) { vy += 10 * dt; y -= vy * dt; x += v * dt; } return yvR(x, 2); }
+  if (k === 4) { let lo = 0.01, hi = 3; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2, t = yvKos(m, s.th, 1).t, a = 2 / (t * t); if (a > s.a) lo = m; else hi = m; } return yvR((lo + hi) / 2, 2); }
+  return yvR(0.5 * s.m * s.v * s.v + 0.5 * s.k * s.m * (s.v / 1) * (s.v / 1), 1);
+};
+S["fiz12-cembersel-yuvarlanma-acik"] = { parts: {
+  0: (s) => yvR(yvIn(0.4, s.h).v, 2),
+  1: (s) => { const r = yvIn(0.4, s.h); return yvR(0.5 * s.m * r.v * r.v, 1); },
+  2: (s) => { const r = yvIn(0.4, s.h); return yvR(0.5 * 0.4 * s.m * r.w * r.w, 1); },
+} };
+
 module.exports = S;
