@@ -2137,6 +2137,10 @@ QB.curriculum({
   "fiz12-dalga-faz-dizili-orta": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (faz dizili anten, radar)
   "fiz12-dalga-faz-dizili-zor": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (faz dizili anten, radar)
   "fiz12-dalga-faz-dizili-acik": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (faz dizili anten, radar)
+  "fiz12-dalga-biprizma-kolay": 12,  // FİZ.12.3.3 ışıkta girişim (Fresnel çift prizması)
+  "fiz12-dalga-biprizma-orta": 12,  // FİZ.12.3.3 ışıkta girişim (Fresnel çift prizması)
+  "fiz12-dalga-biprizma-zor": 12,  // FİZ.12.3.3 ışıkta girişim (Fresnel çift prizması)
+  "fiz12-dalga-biprizma-acik": 12,  // FİZ.12.3.3 ışıkta girişim (Fresnel çift prizması)
   // --- questions/fizik-12-modern.js, ek aile (#222) ---
   "fiz12-modern-compton-kayma-kolay": 12,  // FİZ.12.4.3 Compton olayı
   "fiz12-modern-compton-aci-orta": 12,  // FİZ.12.4.3 Compton olayı
