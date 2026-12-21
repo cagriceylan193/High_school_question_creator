@@ -1917,6 +1917,10 @@ QB.curriculum({
   "fiz12-dalga-cozunurluk-orta": 12,  // FİZ.12.3.4 ışıkta kırınım (dairesel açıklık, ayırma gücü)
   "fiz12-dalga-cozunurluk-zor": 12,  // FİZ.12.3.4 ışıkta kırınım (dairesel açıklık, ayırma gücü)
   "fiz12-dalga-cozunurluk-acik": 12,  // FİZ.12.3.4 ışıkta kırınım (dairesel açıklık, ayırma gücü)
+  "fiz12-dalga-polarizasyon-kolay": 0,  // kutuplanma (Malus, Brewster) Maarif 12'de nicel değil (AYT ötesi)
+  "fiz12-dalga-polarizasyon-orta": 0,  // kutuplanma (Malus, Brewster) Maarif 12'de nicel değil (AYT ötesi)
+  "fiz12-dalga-polarizasyon-zor": 0,  // kutuplanma (Malus, Brewster) Maarif 12'de nicel değil (AYT ötesi)
+  "fiz12-dalga-polarizasyon-acik": 0,  // kutuplanma (Malus, Brewster) Maarif 12'de nicel değil (AYT ötesi)
   // --- questions/fizik-12-modern.js, ek aile (#222) ---
   "fiz12-modern-compton-kayma-kolay": 12,  // FİZ.12.4.3 Compton olayı
   "fiz12-modern-compton-aci-orta": 12,  // FİZ.12.4.3 Compton olayı

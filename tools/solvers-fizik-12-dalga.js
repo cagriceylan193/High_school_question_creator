@@ -166,4 +166,47 @@ S["fiz12-dalga-cozunurluk-zor"] = (s) => {
   return q2(thMin(550e-9, s.D1 * 1e-3) / thMin(550e-9, s.D2 * 1e-3));
 };
 S["fiz12-dalga-cozunurluk-acik"] = { parts: { 0: (s) => q2(thMin(s.lam * 1e-9, s.D) * 1e7), 1: (s) => q1(3.8e8 * thMin(s.lam * 1e-9, s.D) / 1000) } };
+// d12-polarizasyon: elektrik alan vektörü süzgeç eksenine izdüşürülür (alan bileşenleri), şiddet = |E|²; kutupsuz ışık
+// rastgele doğrultulu alanların ortalamasıyla (sayısal ortalama). Brewster: yansıyan ve kırılan ışın dikliği (Snell ile kök bulma).
+const C2T = { 30: 0.75, 37: 0.64, 45: 0.5, 53: 0.36, 60: 0.25 };
+const cosT = (a) => Math.sqrt(C2T[a] !== undefined ? C2T[a] : Math.cos(a * Math.PI / 180) ** 2);
+const sinT = (a) => Math.sqrt(1 - cosT(a) ** 2);
+// eksen açıları (düşeyden) dizisi; girişte alan doğrultusu a0 (kutuplu) ya da null (kutupsuz); tablo açılarıyla izdüşüm
+const gecir = (I0, a0, eksenler) => {
+  const tek = (aci0) => { let E2 = 1, onceki = aci0; for (const a of eksenler) { const d = Math.abs(a - onceki); const c = d === 90 ? 0 : d === 0 ? 1 : (d > 60 ? sinT(90 - d) : cosT(d)); E2 *= c * c; onceki = a; } return E2; };
+  if (a0 !== null) return I0 * tek(a0);
+  let t = 0; const N = 3600; for (let k = 0; k < N; k++) { const ph = k * 2 * Math.PI / N; t += Math.cos(ph) ** 2; } // ilk süzgeçte ortalama cos²
+  const e2 = eksenler.slice(1); let E2 = t / N, onceki = eksenler[0];
+  for (const a of e2) { const d = Math.abs(a - onceki); const c = d === 90 ? 0 : d === 0 ? 1 : (d > 60 ? sinT(90 - d) : cosT(d)); E2 *= c * c; onceki = a; }
+  return I0 * E2;
+};
+const brewster = (n1, n2) => bolD((t) => { const r = Math.asin(n1 * Math.sin(t) / n2); return t + r - Math.PI / 2; }, 1e-6, Math.PI / 2 - 1e-6) * 180 / Math.PI;
+const bolD = (g, lo, hi) => { const a = g(lo) > 0; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((g(m) > 0) === a) lo = m; else hi = m; } return (lo + hi) / 2; };
+const thBul = (oran) => Object.keys(C2T).map(Number).find((a) => Math.abs(C2T[a] - oran) < 1e-9);
+S["fiz12-dalga-polarizasyon-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return q1(gecir(s.I0, null, [0, s.th]));
+  if (k === 2) return q1(gecir(s.I0, 0, [s.th]));
+  if (k === 3) return q1(gecir(s.I0, null, [0, s.th, 90]));
+  if (k === 4) return Math.round(100 * gecir(1, 0, [s.th]));
+  return Math.round(1000 * gecir(1, null, [0, s.th])) / 1000;
+};
+S["fiz12-dalga-polarizasyon-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return thBul(s.c2);
+  if (k === 2) return thBul(s.I / (s.I0 / 2));
+  if (k === 3) return q1(gecir(s.I0, 0, [s.th, 2 * s.th]));
+  if (k === 4) { const ad = 90 / s.n, eks = []; for (let i = 1; i <= s.n; i++) eks.push(i * ad); return q1(gecir(s.I0, 0, eks)); }
+  return q1(brewster(1, s.n));
+};
+S["fiz12-dalga-polarizasyon-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const tb = brewster(1, s.n) * Math.PI / 180; return q1(Math.asin(Math.sin(tb) / s.n) * 180 / Math.PI); }
+  if (k === 2) return q1(brewster(1.33, s.n2));
+  if (k === 3) { const hedef = 2 * s.I / s.I0; return [30, 37, 45].find((a) => Math.abs(C2T[a] * (1 - C2T[a]) - hedef) < 1e-9); }
+  if (k === 4) return Math.round(s.E0 * s.cs);
+  return q1(brewster(1, 1 / s.sc));
+};
+S["fiz12-dalga-polarizasyon-acik"] = { parts: { 0: (s) => q1(gecir(s.I0, null, [0])), 1: (s) => q1(gecir(s.I0, null, [0, s.th])) } };
+
 module.exports = S;
