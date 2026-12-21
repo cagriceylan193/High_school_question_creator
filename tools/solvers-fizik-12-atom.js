@@ -516,4 +516,41 @@ S["fiz12-atom-bohr-akim-acik"] = { parts: {
   2: (s) => bkR(bkB(s.n, 1), 3),
 } };
 
+// a12-pozitronyum: hidrojen verilerinden (13,6 eV, 0,053 nm; çekirdek sonsuz ağır) indirgenmiş kütle oranıyla ölçeklenir:
+// μ = m₁m₂/(m₁ + m₂); E ∝ μ, yarıçap ∝ 1/μ. Hız ve kuvvet, kütle merkezi çevresinde Coulomb kuvveti = merkezcil kuvvet ile bulunur.
+const pzR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const pzMu = (m1, m2) => m1 * m2 / (m1 + m2); // m_e biriminde
+const pzE = (n, m = 1) => 13.6 * pzMu(m, m) / (n * n); // bağlanma enerjisi (eV), parçacık + karşıt parçacık (kütle m·m_e)
+const pzD = (n) => 0.053 * n * n / pzMu(1, 1); // nm
+const pzFoton = (a, b) => pzE(b) - pzE(a); // a → b (a > b), eV
+S["fiz12-atom-pozitronyum-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return pzR(pzE(s.n), 2);
+  if (k === 2) return pzR(pzD(s.n), 3);
+  if (k === 3) return pzR(pzFoton(s.n2, s.n1), 2);
+  if (k === 4) { const EH = 1240 / s.lh, EPs = EH * pzMu(1, 1) / 1; return Math.round(1240 / EPs); }
+  return Math.round(1240 / pzFoton(s.n2, s.n1));
+};
+S["fiz12-atom-pozitronyum-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { for (let n = s.n1 + 1; n < 50; n++) if (Math.abs(pzFoton(n, s.n1) - s.E) < 0.002) return n; return -1; }
+  if (k === 2) return pzR(pzE(s.n) * pzMu(1, 1) / 1 * 1, 2); // eşit kütleler: K_e = |E|/2 = |E|·μ/m_e
+  if (k === 3) return Math.round(1240 / pzE(s.n));
+  if (k === 4) return 2 * 511 - s.E1 - s.E2;
+  return pzR(s.v * 1e6 * 142e-9 * 100, 1);
+};
+S["fiz12-atom-pozitronyum-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return pzR(pzFoton(s.n2, 1) - 13.6 / (s.m * s.m), 2);
+  if (k === 2) { const d = pzD(s.n) * 1e-9, ke2 = 9e9 * 1.6e-19 * 1.6e-19; return pzR(Math.sqrt(ke2 / (2 * 9.1e-31 * d)) / 1e6, 2); } // m v²/(d/2) = ke²/d²
+  if (k === 3) { const d = pzD(s.n) * 1e-9; return pzR(9e9 * 1.6e-19 * 1.6e-19 / (d * d) / 1e-9, 2); }
+  if (k === 4) return pzR(pzE(s.n, s.q), 1);
+  return pzR(pzFoton(s.i + 1, 1) - s.W, 2);
+};
+S["fiz12-atom-pozitronyum-acik"] = { parts: {
+  0: (s) => pzR(pzE(s.n), 2),
+  1: (s) => pzR(pzD(s.n), 3),
+  2: (s) => Math.round(1240 / pzFoton(s.n, 1)),
+} };
+
 module.exports = S;
