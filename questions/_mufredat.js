@@ -1957,6 +1957,10 @@ QB.curriculum({
   "fiz12-dalga-yarik-levha-orta": 12,  // FİZ.12.3.2 ışıkta girişim (çift yarık, ek optik yol)
   "fiz12-dalga-yarik-levha-zor": 12,  // FİZ.12.3.2 ışıkta girişim (çift yarık, ek optik yol)
   "fiz12-dalga-yarik-levha-acik": 12,  // FİZ.12.3.2 ışıkta girişim (çift yarık, ek optik yol)
+  "fiz12-dalga-michelson-kolay": 0,  // Michelson girişimölçeri Maarif programında yok
+  "fiz12-dalga-michelson-orta": 0,  // Michelson girişimölçeri Maarif programında yok
+  "fiz12-dalga-michelson-zor": 0,  // Michelson girişimölçeri Maarif programında yok
+  "fiz12-dalga-michelson-acik": 0,  // Michelson girişimölçeri Maarif programında yok
   // --- questions/fizik-12-modern.js, ek aile (#222) ---
   "fiz12-modern-compton-kayma-kolay": 12,  // FİZ.12.4.3 Compton olayı
   "fiz12-modern-compton-aci-orta": 12,  // FİZ.12.4.3 Compton olayı

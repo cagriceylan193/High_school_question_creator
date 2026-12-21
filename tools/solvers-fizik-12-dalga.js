@@ -300,4 +300,34 @@ S["fiz12-dalga-yarik-levha-zor"] = (s) => {
 };
 S["fiz12-dalga-yarik-levha-acik"] = { parts: { 0: (s) => { const lam = s.lam * 1e-9, d = 0.5e-3, dx = ylY(1, lam, d, 1, 0) - ylY(0, lam, d, 1, 0); return q1(ylY(0, lam, d, 1, (s.n - 1) * s.t * 1e-6) / dx); }, 1: (s) => q2(ylY(0, 5e-7, 0.5e-3, s.L, (s.n - 1) * s.t * 1e-6) * 1000) } };
 
+// d12-michelson: iki kolun optik yolları ayrı ayrı yazılır (gidiş-dönüş, levha/hücre içindeki kısım n ile çarpılır);
+// optik yol farkının değişimi λ'ya bölünerek geçen saçak sayısı bulunur. Ters sorular ikiye bölmeyle.
+const kolYolu = (Lkol, ekler) => 2 * Lkol + ekler.reduce((t, [n, k]) => t + 2 * (n - 1) * k, 0);
+const saySac = (yol0, yol1, lam) => Math.abs(yol1 - yol0) / lam;
+S["fiz12-dalga-michelson-kolay"] = (s) => {
+  const k = s.kurgu, L = 0.1;
+  if (k === 1) return Math.round(saySac(kolYolu(L, []), kolYolu(L + s.d * 1e-6, []), s.lam * 1e-9));
+  if (k === 2) return q2(bolD((d) => saySac(kolYolu(L, []), kolYolu(L + d * 1e-6, []), s.lam * 1e-9) - s.N, 0, 1e4));
+  if (k === 3) return Math.round(bolD((lam) => saySac(kolYolu(L, []), kolYolu(L + s.d * 1e-6, []), lam * 1e-9) - s.N, 1, 1e5));
+  if (k === 4) return q1(bolD((d) => saySac(kolYolu(L, []), kolYolu(L + d * 1e-9, []), s.lam * 1e-9) - 1, 0, 1e4));
+  return Math.round(saySac(kolYolu(L, []), kolYolu(L, [[s.n, s.t * 1e-6]]), s.lam * 1e-9));
+};
+S["fiz12-dalga-michelson-orta"] = (s) => {
+  const k = s.kurgu, L = 0.2;
+  if (k === 1) return q2(bolD((x) => saySac(kolYolu(L, [[1, s.L * 1e-2]]), kolYolu(L, [[1 + x * 1e-4, s.L * 1e-2]]), s.lam * 1e-9) - s.N, 0, 1e3));
+  if (k === 2) return q1(bolD((a) => saySac(kolYolu(L, []), kolYolu(L + a * 1e-6 * s.L0 * 1e-2 * s.dT, []), 600e-9) - s.N, 0, 1e4));
+  if (k === 3) return q1(saySac(kolYolu(L, []), kolYolu(L + s.v * 1e-6, []), s.lam * 1e-9));
+  if (k === 4) return q2(bolD((t) => saySac(kolYolu(L, []), kolYolu(L, [[s.n, t * 1e-6]]), s.lam * 1e-9) - s.N, 0, 1e5));
+  return q2(bolD((n) => saySac(kolYolu(L, []), kolYolu(L, [[n, s.t * 1e-6]]), s.lam * 1e-9) - s.N, 1, 5));
+};
+S["fiz12-dalga-michelson-zor"] = (s) => {
+  const k = s.kurgu, L = 0.2;
+  if (k === 1) { const d = bolD((d) => saySac(kolYolu(L, []), kolYolu(L + d, []), s.l1 * 1e-9) - s.N1, 0, 1); return Math.round(saySac(kolYolu(L, []), kolYolu(L + d, []), s.l2 * 1e-9)); }
+  if (k === 2) { const l1 = s.lam * 1e-9, l2 = (s.lam + s.dl) * 1e-9; return Math.round(1000 * bolD((d) => saySac(0, 2 * d, l1) - saySac(0, 2 * d, l2) - 1, 0, 1) * 1000) / 1000; }
+  if (k === 3) return Math.round(saySac(kolYolu(L, [[1, s.L * 1e-2]]), kolYolu(L, [[1 + s.x * 1e-4 * s.P, s.L * 1e-2]]), s.lam * 1e-9));
+  if (k === 4) return Math.round(saySac(kolYolu(L, []), kolYolu(L + s.a * 1e-6 * s.L0 * 1e-2 * s.dT, []), 633e-9));
+  { const d = bolD((d) => saySac(kolYolu(L, []), kolYolu(L + d, []), 633e-9) - s.N1, 0, 1); return q1(bolD((lam) => saySac(kolYolu(L, []), kolYolu(L + d, []), lam * 1e-9) - s.N2, 1, 1e4)); }
+};
+S["fiz12-dalga-michelson-acik"] = { parts: { 0: (s) => Math.round(saySac(0, 2 * s.d * 1e-6, s.lam * 1e-9)), 1: (s) => q1(s.lam / 2) } };
+
 module.exports = S;
