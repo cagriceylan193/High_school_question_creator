@@ -278,4 +278,33 @@ S["fiz12-modern-belirsizlik-zor"] = (s) => {
 };
 S["fiz12-modern-belirsizlik-acik"] = { parts: { 0: (s) => rq(dpMin(s.dx * 1e-9) / 1e-25, 2), 1: (s) => rq(dpMin(s.dx * 1e-9) / mE / 1e5, 2) } };
 
+// m12-stefan: güç, yüzey üzerinden toplanarak (birim alan çıkışı × alan) ve ters sorular ikiye bölmeyle bulunur;
+// gezegen dengesi: soğurulan (Güneş akısı × kesit) = yayılan (σT⁴ × 4πr²) denklemi T için çözülür.
+const sgm = 5.67e-8, cikis = (T) => sgm * Math.pow(T, 4), sbol = (g, lo, hi) => { const a = g(lo) > 0; for (let i = 0; i < 300; i++) { const m = (lo + hi) / 2; if ((g(m) > 0) === a) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-modern-stefan-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return rq(cikis(s.T) * s.A / 1000, 2);
+  if (k === 2) return rq(cikis(s.T2) / cikis(s.T1), 1);
+  if (k === 3) return Math.round(cikis(s.T));
+  if (k === 4) return Math.round(cikis(s.T) * 4 * Math.PI * s.r * s.r);
+  return Math.round(s.A * (cikis(306) - cikis(s.T0)));
+};
+S["fiz12-modern-stefan-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(sbol((T) => cikis(T) * s.A - s.P, 1, 1e5));
+  if (k === 2) return rq(s.P / cikis(s.T) * 1e4, 1);
+  if (k === 3) return rq(sbol((x) => cikis(300 * x) / cikis(300) - s.o, 1, 100), 2);
+  if (k === 4) return rq(s.P / (cikis(s.T) * s.A), 2);
+  return rq(cikis(2.9e-3 / (s.l * 1e-9)) / 1e6, 2);
+};
+S["fiz12-modern-stefan-zor"] = (s) => {
+  const k = s.kurgu, Rs = 7e8, AU = 1.5e11;
+  if (k === 1) return rq(4 * Math.PI * Math.pow(s.R * Rs, 2) * cikis(s.T) / (4 * Math.PI * Rs * Rs * cikis(5800)), 2);
+  if (k === 2) { const aki = 4 * Math.PI * Rs * Rs * cikis(5800) / (4 * Math.PI * Math.pow(s.d * AU, 2)); return Math.round(sbol((T) => cikis(T) * 4 - aki, 1, 1e4)); }
+  if (k === 3) return rq(sbol((R) => R * R * cikis(s.T) / cikis(5800) - s.L, 1e-4, 1e5), 2);
+  if (k === 4) return rq(cikis(s.T) * s.A / (s.m * s.c), 3);
+  return rq(cikis(2.9e-3 / (s.l2 * 1e-9)) / cikis(2.9e-3 / (s.l1 * 1e-9)), 1);
+};
+S["fiz12-modern-stefan-acik"] = { parts: { 0: (s) => Math.round(cikis(s.T) * s.A), 1: (s) => rq(2.9e-3 / s.T * 1e6, 3) } };
+
 module.exports = S;
