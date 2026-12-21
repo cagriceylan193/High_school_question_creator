@@ -210,4 +210,51 @@ S["fiz12-bhh-yay-kesme-zor"] = (s) => {
 };
 S["fiz12-bhh-yay-kesme-acik"] = { parts: { 0: (s) => Math.round(parcaK(s.k0, 1 / s.n)), 1: (s) => r2(perNum(1, parcaK(50, 1 / s.n)) / perNum(1, 50)) } };
 
+// --- b12-egik-yay: eğim boyunca hareket denklemi x'' = g·sin θ − (k/m)·x (x: yayın uzaması) RK4 ile çözülür ---
+const EG_SIN = { 30: 0.5, 37: 0.6, 53: 0.8 };
+// x0: başlangıç uzaması, v0: başlangıç hızı (aşağı +); her adımda gozlem(t, x, v) çağrılır, true dönerse durur
+const egSim = (m, k, sn, x0, v0, gozlem, T = 60, n = 200000) => {
+  const dt = T / n, a = (x) => 10 * sn - k / m * x; let x = x0, v = v0, t = 0;
+  for (let i = 0; i < n; i++) {
+    const k1x = v, k1v = a(x), k2x = v + k1v * dt / 2, k2v = a(x + k1x * dt / 2), k3x = v + k2v * dt / 2, k3v = a(x + k2x * dt / 2), k4x = v + k3v * dt, k4v = a(x + k3x * dt);
+    const xn = x + (k1x + 2 * k2x + 2 * k3x + k4x) * dt / 6, vn = v + (k1v + 2 * k2v + 2 * k3v + k4v) * dt / 6;
+    if (gozlem(t + dt, xn, vn, x, v)) return { t: t + dt, x: xn, v: vn };
+    x = xn; v = vn; t += dt;
+  }
+  return { t, x, v };
+};
+const egMax = (m, k, sn, x0, v0) => { let mx = -1e9, vm = 0; const ilkT = 2 * Math.PI * Math.sqrt(m / k) * 1.2; egSim(m, k, sn, x0, v0, (t, x, v) => { mx = Math.max(mx, x); vm = Math.max(vm, Math.abs(v)); return false; }, ilkT, 20000); return { mx, vm }; };
+const egPer = (m, k, sn) => { let n = 0, son = 0; const r = egSim(m, k, sn, 0, 0, (t, x, v, xo, vo) => { if (vo > 0 && v <= 0) { n++; son = t; } return n === 2; }, 100, 400000); return son - (r ? 0 : 0) - egIlkTepe(m, k, sn); };
+const egIlkTepe = (m, k, sn) => egSim(m, k, sn, 0, 0, (t, x, v, xo, vo) => vo > 0 && v <= 0, 100, 400000).t;
+const egr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-bhh-egik-yay-kolay"] = (s) => {
+  const k = s.kurgu, sn = EG_SIN[s.th];
+  if (k === 1) { const r = egMax(s.m, s.k, sn, 0, 0); return egr(r.mx / 2 * 100, 1); }
+  if (k === 2) return egr(egPer(s.m, s.k, sn), 2);
+  if (k === 3) return egr(egMax(s.m, s.k, sn, 0, 0).mx * 100, 1);
+  if (k === 4) return egr(egMax(s.m, s.k, sn, 0, 0).vm, 2);
+  let lo = 1, hi = 1e5; for (let i = 0; i < 100; i++) { const kk = (lo + hi) / 2; if (egMax(s.m, kk, sn, 0, 0).mx / 2 > s.x / 100) lo = kk; else hi = kk; } return egr((lo + hi) / 2, 0);
+};
+S["fiz12-bhh-egik-yay-orta"] = (s) => {
+  const k = s.kurgu, sn = EG_SIN[s.th];
+  if (k === 1) { const x0 = s.m * 10 * sn / s.k; return egr(egMax(s.m, s.k, sn, x0 + s.d / 100, 0).vm, 2); }
+  if (k === 2) return egr((egMax(s.m, s.k, 0.8, 0, 0).mx - egMax(s.m, s.k, EG_SIN[s.t1], 0, 0).mx) / 2 * 100, 1);
+  if (k === 3) { const m = 1, kk = m * 10 * sn / (s.x / 100); return egr(egPer(m, kk, sn), 2); }
+  if (k === 4) return egr(egMax(s.m, s.k, sn, -s.c / 100, 0).vm, 2);
+  const x0 = s.m * 10 * sn / s.k, Tp = 2 * Math.PI * Math.sqrt(s.m / s.k); return egr(egSim(s.m, s.k, sn, x0 + 0.05, 0, (t, x) => x <= x0, Tp, 400000).t, 3);
+};
+S["fiz12-bhh-egik-yay-zor"] = (s) => {
+  const k = s.kurgu, sn = EG_SIN[s.th];
+  if (k === 1) { const x0 = s.m * 10 * sn / s.k; return egr(egMax(s.m, s.k, sn, x0, s.v).mx * 100, 1); }
+  if (k === 2) { const x0 = s.m * 10 * sn / s.k, hedef = s.q * x0; return egr(Math.abs(egSim(s.m, s.k, sn, 0, 0, (t, x) => x >= hedef).v), 2); }
+  if (k === 3) return egr(0.5 * s.k * Math.pow(egMax(s.m, s.k, sn, 0, 0).mx, 2), 2);
+  if (k === 4) { const x0 = s.m * 10 * sn / s.k, Tp = 2 * Math.PI * Math.sqrt(s.m / s.k); return egr(egSim(s.m, s.k, sn, 0, 0, (t, x) => x >= s.fr * x0, Tp, 400000).t, 3); }
+  const r = egMax(s.m, s.k, sn, 0, 0); return egr(0.5 * s.m * r.vm * r.vm * 1000, 1);
+};
+S["fiz12-bhh-egik-yay-acik"] = { parts: {
+  0: (s) => egr(egMax(s.m, s.k, s.sn, 0, 0).mx / 2 * 100, 1),
+  1: (s) => egr(egPer(s.m, s.k, s.sn), 2),
+  2: (s) => egr(egMax(s.m, s.k, s.sn, 0, 0).vm, 2),
+} };
+
 module.exports = S;
