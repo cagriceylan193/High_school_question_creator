@@ -50,20 +50,25 @@ S["fiz12-momentum-acisal-mvr-ters-orta"] = (s) => {
   if (s.kurgu === 4) return kok((m) => f(m, s.r, s.v) - s.L, 0.001, 1000);
   return kok((v) => f(s.m, s.r, v) - s.L, 0.001, 1000);
 };
+// Dönme: nokta kütle için L = m·v·r, katı cisim + nokta kütle için L = I·ω; son hal L eşitliğinden kök aramayla bulunur.
+const vSon = (s) => kok((v) => Math.abs(L2(s.m, s.r2, v, 0.61)) - Math.abs(L2(s.m, s.r1, s.v1, 0.61)), 0.001, 1000);
+const Idis = (M, R) => 0.5 * M * R * R;
+const platSon = (s) => { const I1 = Idis(s.M, s.R) + s.m * s.R * s.R, I2 = Idis(s.M, s.R) + s.m * s.r2 * s.r2; return { I1, I2, w2: kok((w) => I2 * w - I1 * s.w1, 0, 100) }; };
+const tabSon = (s) => { const I1 = s.I0 + 2 * s.m * s.r1 * s.r1, I2 = s.I0 + 2 * s.m * s.r2 * s.r2; return { I1, I2, w2: kok((w) => I2 * w - I1 * s.w1, 0, 100) }; };
 S["fiz12-momentum-acisal-ip-kisalt-zor"] = (s) => {
-  // yarıçap r1 → r2: L = m·v·r korunur (kök arama), sonra kinetik enerji farkı ya da merkezcil kuvvet
-  const L0 = Math.abs(L2(s.m, s.r1, s.v1, 0.61));
-  const v2 = kok((v) => Math.abs(L2(s.m, s.r2, v, 0.61)) - L0, 0.001, 1000);
-  if (s.kurgu === 2 || s.kurgu === 4) return s.m * v2 * v2 / s.r2;
-  return 0.5 * s.m * v2 * v2 - 0.5 * s.m * s.v1 * s.v1;
+  const k = s.kurgu;
+  if (k === 4) return platSon(s).w2;
+  if (k === 5) { const r = tabSon(s); return 0.5 * r.I2 * r.w2 * r.w2 - 0.5 * r.I1 * s.w1 * s.w1; }
+  const v2 = vSon(s);
+  if (k === 3) return s.m * v2 * v2 / s.r2; // gerilme
+  return 0.5 * s.m * v2 * v2 - 0.5 * s.m * s.v1 * s.v1; // k1, k2: iş
 };
-const ipV2 = (s) => kok((v) => Math.abs(L2(s.m, s.r2, v, 0.61)) - Math.abs(L2(s.m, s.r1, s.v1, 0.61)), 0.001, 1000);
 S["fiz12-momentum-acisal-ip-acik"] = {
   parts: {
-    0: (s) => Math.abs(L2(s.m, s.r1, s.v1, 0.61)),
-    1: (s) => ipV2(s),
-    2: (s) => { const v = ipV2(s); return 0.5 * s.m * v * v - 0.5 * s.m * s.v1 * s.v1; },
-    3: (s) => { const v = ipV2(s); return s.m * v * v / s.r2; },
+    0: (s) => { const k = s.kurgu; if (k === 4) { const r = platSon(s); return r.I1 * s.w1; } if (k === 5) return tabSon(s).I1; return (k === 3 ? 2 : 1) * Math.abs(L2(s.m, s.r1, s.v1, 0.61)); },
+    1: (s) => { const k = s.kurgu; if (k === 4) return platSon(s).I2; if (k === 5) { const r = tabSon(s); return r.I1 * s.w1; } return vSon(s); },
+    2: (s) => { const k = s.kurgu; if (k === 4) return platSon(s).w2; if (k === 5) return tabSon(s).w2; const v = vSon(s); if (k === 1) return s.m * s.v1 * s.v1 / s.r1; if (k === 2) return 0.5 * s.m * v * v - 0.5 * s.m * s.v1 * s.v1; return s.m * (v * v - s.v1 * s.v1); },
+    3: (s) => { const k = s.kurgu; if (k === 4) { const r = platSon(s); return 0.5 * r.I2 * r.w2 * r.w2 - 0.5 * r.I1 * s.w1 * s.w1; } if (k === 5) { const r = tabSon(s); return 0.5 * r.I2 * r.w2 * r.w2 - 0.5 * r.I1 * s.w1 * s.w1; } const v = vSon(s); return s.m * v * v / s.r2; },
   },
 };
 

@@ -111,5 +111,17 @@ S["fiz12-enerji-yay-baglama-acik"] = {
     },
   },
 };
+// Isıya dönüşüm (e12b-isi-donusum): kaybolan mekanik enerji ayrı ayrı toplanır (kinetik, potansiyel, sürtünme işi);
+// cismin aldığı pay Q olur ve ΔT, "m·c·ΔT − Q = 0" denkleminin kökü olarak bulunur. Öz ısılar: su 4200, demir 450, kurşun 130, bakır 390.
+const dT = (Q, m, c) => kok((t) => m * c * t - Q, 0, 1e6);
+S["fiz12-enerji-isi-donusum-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return dT((s.eta / 100) * 0.5 * s.m * s.v * s.v, s.md, 450);
+    case 2: { const m = 1; return dT(m * g * s.h, m, 4200); }
+    case 3: { const m = 1; let Q = 0; for (let i = 0; i < s.N; i++) Q += m * g * s.L; return dT(Q, m, 130); }
+    case 4: { let Q = 0; for (let i = 0; i < s.N; i++) Q += 0.5 * (0.5 * s.mc * s.v * s.v); return dT(Q, s.mb, 450); }
+    default: { const m = 0.01; return dT(0.5 * (0.5 * m * s.v * s.v), m, 130); }
+  }
+};
 
 module.exports = S;

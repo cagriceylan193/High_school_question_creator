@@ -295,9 +295,9 @@
     else s.add(f.circle(ox, oy, 8, "obj"), f.circle(ox, oy, 4, "thin"));
     const ax = ox + tx * 14, ay = oy + ty * 14;
     s.add(f.arrow(ax, ay, ax + tx * 36, ay + ty * 36, "acc", 8), H(f, ax + tx * 36 + (tx > 0 ? 6 : -6), ay + ty * 36 - 4, o.v, { cls: "b", a: tx > 0 ? "start" : "end" }));
-    s.add(o.r2 ? H(f, cx, cy + R + 16, o.rm, { size: 12 }) : H(f, (cx + ox) / 2 + 12, (cy + oy) / 2 + 26, o.rm, { size: 12, a: "end" }));
+    s.add(o.r2 ? H(f, cx + R + 8, cy + 18, o.rm, { size: 12, a: "start" }) : H(f, (cx + ox) / 2 + 12, (cy + oy) / 2 + 26, o.rm, { size: 12, a: "end" }));
     s.add(H(f, 26, 26, o.m, { cls: "mut", size: 12, a: "start" }));
-    if (o.r2 && o.r2m) s.add(H(f, cx, cy + o.r2 * K + 15, o.r2m, { size: 11 }));
+    if (o.r2 && o.r2m) s.add(H(f, cx - o.r2 * K - 6, cy + 4, o.r2m, { size: 11, a: "end" }));
     if (o.alt) s.add(H(f, 170, 200, o.alt, { cls: "mut" }));
     return s;
   };
@@ -396,44 +396,206 @@
       steps: X((w) => [w("Adım 1: İpteki kuvvet merkeze yönelik olduğundan L korunur: m·v₁·r₁ = m·v₂·r₂ ⇒ v₂ = {v1}·{r1} / {r2} = {v2} m/s.", "Step 1: the string force points to the centre, so L is conserved: m·v₁·r₁ = m·v₂·r₂ ⇒ v₂ = {v1}·{r1} / {r2} = {v2} m/s.", "Schritt 1: Die Schnurkraft zeigt zum Zentrum, also bleibt L erhalten: m·v₁·r₁ = m·v₂·r₂ ⇒ v₂ = {v1}·{r1} / {r2} = {v2} m/s."),
         W ? w("Adım 2: W = ΔE_k = ½·{m}·({v2}² − {v1}²) = {W} J.", "Step 2: W = ΔE_k = ½·{m}·({v2}² − {v1}²) = {W} J.", "Schritt 2: W = ΔE_kin = ½·{m}·({v2}² − {v1}²) = {W} J.") : w("Adım 2: Gerilme merkezcil kuvvettir: T = m·v₂² / r₂ = {m}·{v2}² / {r2} = {T} N.", "Step 2: the tension is the centripetal force: T = m·v₂² / r₂ = {m}·{v2}² / {r2} = {T} N.", "Schritt 2: Die Schnurkraft ist die Zentripetalkraft: T = m·v₂² / r₂ = {m}·{v2}² / {r2} = {T} N.")]) };
   };
+  // ---- Yeni düzenekler: uzayda ip, iki patenci, dönen platform, dönen tabure ----
+  const cerceve = (f, s, bg) => { if (bg) s.add(f.rect(18, 8, 304, 176, bg)); s.add(f.rect(18, 8, 304, 176, "thin")); };
+  // Uzay: istasyon (ortada) + iple bağlı astronot. o: {r, r2, rs, m, v, rm, r2m}
+  const uzay = (f, o) => {
+    const s = f.svg(340, 196), cx = 170, cy = 96, K = 62 / o.rs, R = o.r * K, th = 35 * Math.PI / 180;
+    const ox = cx + R * Math.cos(th), oy = cy - R * Math.sin(th), tx = -Math.sin(th), ty = -Math.cos(th);
+    cerceve(f, s, "");
+    for (const [x, y] of [[40, 30], [300, 40], [60, 160], [280, 150], [120, 20], [230, 176], [30, 100], [312, 110], [210, 24]]) s.add(f.dot(x, y, 1.4));
+    s.add(f.circle(cx, cy, R, "dash"), f.circle(cx, cy, o.r2 * K, "dash"), f.line(cx, cy, ox, oy, "ln"));
+    s.add(f.rect(cx - 8, cy - 6, 16, 12, "obj"), f.rect(cx - 22, cy - 2, 12, 4, "obj"), f.rect(cx + 10, cy - 2, 12, 4, "obj"));
+    s.add(f.circle(ox, oy, 6, "obj"), f.circle(ox, oy, 2.5, "thin"), f.line(ox - 9, oy + 5, ox + 9, oy - 5, "thin"));
+    const ax = ox + tx * 12, ay = oy + ty * 12;
+    s.add(f.arrow(ax, ay, ax + tx * 34, ay + ty * 34, "acc", 8), H(f, ax + tx * 34 - 6, ay + ty * 34 - 6, o.v, { cls: "b", a: "end" }));
+    s.add(H(f, cx + R + 8, cy + 18, o.rm, { size: 12, a: "start" }), H(f, cx - o.r2 * K - 6, cy + 26, o.r2m, { size: 11, a: "end" }));
+    s.add(H(f, 26, 26, o.m, { cls: "mut", size: 12, a: "start" }), H(f, 26, 176, FC(f, "istasyon (kütlesi çok büyük)", "station (very massive)", "Station (sehr große Masse)"), { cls: "mut", size: 11, a: "start" }));
+    return s;
+  };
+  // İki patenci: ortak merkez çevresinde, aralarındaki ipin ortasında. o: {r, r2, rs, m, v, rm, r2m}
+  const iki = (f, o) => {
+    const s = f.svg(340, 196), cx = 170, cy = 96, K = 60 / o.rs, R = o.r * K, th = 28 * Math.PI / 180;
+    const p1 = [cx + R * Math.cos(th), cy - R * Math.sin(th)], p2 = [cx - R * Math.cos(th), cy + R * Math.sin(th)], tx = -Math.sin(th), ty = -Math.cos(th);
+    cerceve(f, s, "liq");
+    s.add(f.circle(cx, cy, R, "dash"), f.circle(cx, cy, o.r2 * K, "dash"), f.line(p1[0], p1[1], p2[0], p2[1], "ln"), f.dot(cx, cy, 2.5));
+    for (const [p, sg] of [[p1, 1], [p2, -1]]) {
+      s.add(f.circle(p[0], p[1], 8, "obj"), f.circle(p[0], p[1], 3, "thin"));
+      const ax = p[0] + sg * tx * 12, ay = p[1] + sg * ty * 12;
+      s.add(f.arrow(ax, ay, ax + sg * tx * 30, ay + sg * ty * 30, "acc", 8), H(f, ax + sg * tx * 30 + (sg > 0 ? -4 : 4), ay + sg * ty * 30 + (sg > 0 ? -6 : 14), o.v, { cls: "b", a: sg > 0 ? "end" : "start" }));
+    }
+    s.add(H(f, cx + 8, cy + 20, o.rm, { size: 11, a: "start" }), H(f, cx - o.r2 * K - 6, cy - 12, o.r2m, { size: 11, a: "end" }));
+    s.add(H(f, 26, 178, o.m, { cls: "mut", size: 12, a: "start" }));
+    return s;
+  };
+  // Dönen platform: çocuk kenardan merkeze yürür. o: {M, R, m, r2, w}
+  const plat = (f, o) => {
+    const s = f.svg(340, 206), cx = 170, cy = 108, Rp = 64, g = o.r2 / o.R * Rp, th = 30 * Math.PI / 180;
+    s.add(f.circle(cx, cy, Rp, "obj"));
+    for (let k = 0; k < 4; k++) s.add(f.line(cx, cy, cx + Rp * Math.cos(k * Math.PI / 2 + 0.3), cy - Rp * Math.sin(k * Math.PI / 2 + 0.3), "thin"));
+    const c1 = [cx + (Rp - 9) * Math.cos(th), cy - (Rp - 9) * Math.sin(th)], c2 = [cx + g * Math.cos(th), cy - g * Math.sin(th)];
+    s.add(f.circle(c2[0], c2[1], 6, "ghost"), f.dot(c1[0], c1[1], 6), f.dot(cx, cy, 3), f.arrow(c1[0] - 8 * Math.cos(th), c1[1] + 8 * Math.sin(th), c2[0] + 8 * Math.cos(th), c2[1] - 8 * Math.sin(th), "acc", 8));
+    const e = 140 * Math.PI / 180, ex = cx + 78 * Math.cos(e), ey = cy - 78 * Math.sin(e), bx = cx + 78 * Math.cos(40 * Math.PI / 180), by = cy - 78 * Math.sin(40 * Math.PI / 180);
+    s.add(f.path(`M ${bx} ${by} A 78 78 0 0 0 ${ex} ${ey}`, "ln"), f.arrow(ex + 0.64 * 12, ey - 0.77 * 12, ex, ey, "ln", 8));
+    s.add(H(f, cx, 14, "ω₁ = " + f.n(o.w) + " rad/s", { cls: "b" }), H(f, cx + Rp + 8, cy + 18, "R = " + f.n(o.R) + " m", { size: 11, a: "start" }), f.line(cx, cy + 4, cx + Rp, cy + 4, "thin"));
+    s.add(H(f, cx - 8, cy + 26, "r₂ = " + f.n(o.r2) + " m", { size: 11, a: "end" }));
+    s.add(H(f, 22, 22, "M = " + f.n(o.M) + " kg", { cls: "mut", size: 12, a: "start" }), H(f, 22, 38, "m = " + f.n(o.m) + " kg", { cls: "mut", size: 12, a: "start" }));
+    return s;
+  };
+  // Dönen tabure: iki ağırlık kolların ucunda (yandan görünüş). o: {I0, m, r1, r2, rs, w}
+  const tabure = (f, o) => {
+    const s = f.svg(340, 206), cx = 170, K = 104 / o.rs, a = o.r1 * K, b = o.r2 * K, wr = 5 + Math.round(3 * Math.sqrt(o.m / 4));
+    s.add(f.line(cx, 52, cx, 184, "dash"), f.line(cx - 36, 184, cx + 36, 184, "ln thick"), f.rect(cx - 4, 154, 8, 30, "obj"), f.rect(cx - 28, 142, 56, 12, "obj"));
+    s.add(f.line(cx, 142, cx, 100, "ln thick"), f.circle(cx, 90, 10, "obj"), f.line(cx - a, 104, cx + a, 104, "ln thick"));
+    s.add(f.circle(cx - a, 104, wr, "obj"), f.circle(cx + a, 104, wr, "obj"), f.circle(cx - b, 104, wr, "ghost"), f.circle(cx + b, 104, wr, "ghost"));
+    s.add(f.arrow(cx + a - wr - 4, 124, cx + b + wr + 4, 124, "acc", 8), f.arrow(cx - a + wr + 4, 124, cx - b - wr - 4, 124, "acc", 8));
+    s.add(f.dimH(cx, cx + a, 66, "r₁ = " + f.n(o.r1) + " m", false, true), H(f, cx + b + wr + 8, 146, "r₂ = " + f.n(o.r2) + " m", { size: 11, a: "start" }));
+    s.add(f.arrow(cx - 34, 196, cx + 34, 196, "ln", 8), H(f, cx + 42, 199, "ω₁ = " + f.n(o.w) + " rad/s", { cls: "b", a: "start", size: 12 }));
+    s.add(H(f, 22, 22, FC(f, "her ağırlık: ", "each weight: ", "jedes Gewicht: ") + f.n(o.m) + " kg", { cls: "mut", size: 12, a: "start" }), H(f, 22, 38, "I₀ = " + f.n(o.I0) + " kg·m²", { cls: "mut", size: 12, a: "start" }));
+    return s;
+  };
+  const zdist = (y, ...alt) => [...dist([y, ...alt], 1)];
+  const zT = (a, b, c) => X((w) => w(a, b, c));
+  const S2 = (a, b, c) => X((w) => [w(...a), w(...b)]);
+  void S2;
+  // ---- Zor: beş farklı düzenek ----
+  const zorK2 = { // uzayda ip
+    vars: { m: { values: [70, 80, 90] }, r1: { values: [12, 16] }, r2: { values: [6, 8] }, v1: { values: [0.4, 0.5, 0.6] }, v2: "v1 * r1 / r2", W: "0.5 * m * (v2 * v2 - v1 * v1)" },
+    where: ["r2 < r1", isInt("v2", 2), isInt("W", 1), ...dist(["W", "0.5 * m * v2 * v2", "0.5 * m * pow(v2 - v1, 2)", "m * (v2 * v2 - v1 * v1)", "0.5 * m * v1 * v1"], 1)],
+    answer: "W", unit: "J", decimals: 1, distractors: ["0.5 * m * v2 * v2", "0.5 * m * pow(v2 - v1, 2)", "m * (v2 * v2 - v1 * v1)", "0.5 * m * v1 * v1"],
+    figure: (v, f) => uzay(f, { r: v.r1, r2: v.r2, rs: 16, m: "m = " + f.n(v.m) + " kg", v: "v₁ = " + f.n(v.v1) + " m/s", rm: "r₁ = " + f.n(v.r1) + " m", r2m: "r₂ = " + f.n(v.r2) + " m" }),
+    text: zT("Uzayda, donanımıyla kütlesi {m} kg olan bir astronot, istasyona bağlı bir iple istasyon çevresinde {r1} m yarıçaplı çemberde {v1} m/s hızla dönüyor. Astronot ipi toplayarak yarıçapı {r2} m'ye indiriyor. Bu sırada astronotun yaptığı iş (kinetik enerjisindeki artış) kaç J'dir? (İstasyonun kütlesi çok büyüktür.)",
+      "In space an astronaut of mass {m} kg (with equipment), tied to a station, moves around the station on a circle of radius {r1} m at {v1} m/s. The astronaut reels in the tether until the radius is {r2} m. How much work, in J, does the astronaut do (the increase in kinetic energy)? (The station is extremely massive.)",
+      "Im Weltraum bewegt sich eine Astronautin der Masse {m} kg (mit Ausrüstung), an eine Station gebunden, mit {v1} m/s auf einem Kreis mit Radius {r1} m um die Station. Sie holt das Seil ein, bis der Radius {r2} m beträgt. Wie viel Arbeit in J verrichtet sie (Zunahme der kinetischen Energie)? (Die Station hat eine sehr große Masse.)"),
+    steps: X((w) => [w("Adım 1: Halat kuvveti merkeze yönelik, L korunur: m·v₁·r₁ = m·v₂·r₂ ⇒ v₂ = {v1}·{r1} / {r2} = {v2:2} m/s.", "Step 1: the tether force points to the centre, so L is conserved: m·v₁·r₁ = m·v₂·r₂ ⇒ v₂ = {v1}·{r1} / {r2} = {v2:2} m/s.", "Schritt 1: Die Seilkraft zeigt zum Zentrum, L bleibt erhalten: m·v₁·r₁ = m·v₂·r₂ ⇒ v₂ = {v1}·{r1} / {r2} = {v2:2} m/s."),
+      w("Adım 2: W = ΔE_k = ½·{m}·({v2:2}² − {v1}²) = {W:1} J.", "Step 2: W = ΔE_k = ½·{m}·({v2:2}² − {v1}²) = {W:1} J.", "Schritt 2: W = ΔE_kin = ½·{m}·({v2:2}² − {v1}²) = {W:1} J.")]),
+  };
+  const zorK3 = { // iki patenci
+    vars: { m: { values: [50, 60, 70] }, r1: { values: [2, 2.5, 3] }, r2: { values: [1, 1.5] }, v1: { values: [0.5, 1, 1.5] }, v2: "v1 * r1 / r2", T: "m * v2 * v2 / r2" },
+    where: ["r2 < r1", "v2 <= 3.5", isInt("v2", 2), isInt("T", 1), ...dist(["T", "m * v2 * v2 / r1", "m * v1 * v1 / r2", "2 * m * v2 * v2 / r2", "m * v2 / r2"], 1)],
+    answer: "T", unit: "N", decimals: 1, distractors: ["m * v2 * v2 / r1", "m * v1 * v1 / r2", "2 * m * v2 * v2 / r2", "m * v2 / r2"],
+    figure: (v, f) => iki(f, { r: v.r1, r2: v.r2, rs: 3, m: FC(f, "her patenci: ", "each skater: ", "jeder Läufer: ") + f.n(v.m) + " kg", v: "v₁ = " + f.n(v.v1) + " m/s", rm: "r₁ = " + f.n(v.r1) + " m", r2m: "r₂ = " + f.n(v.r2) + " m" }),
+    text: zT("Buzda kütleleri {m} kg olan iki patenci, aralarındaki gergin ipin orta noktası çevresinde, bu noktadan {r1} m uzakta ve zıt yönlerde {v1} m/s hızla dönüyor. İpi kısaltarak ipin orta noktasına uzaklıklarını {r2} m'ye indiriyorlar. Bu yeni uzaklıkta ipteki gerilme kuvveti kaç N'dur? (Sürtünme yok, ip hafif.)",
+      "On ice two skaters of mass {m} kg each circle the midpoint of the taut rope between them, {r1} m from it, in opposite directions at {v1} m/s. They shorten the rope until each is {r2} m from the midpoint. What is the tension in the rope at this new distance, in N? (No friction, light rope.)",
+      "Auf Eis kreisen zwei Eisläufer der Masse je {m} kg um den Mittelpunkt des gespannten Seils zwischen ihnen, {r1} m davon entfernt, in entgegengesetzten Richtungen mit {v1} m/s. Sie verkürzen das Seil, bis jeder {r2} m vom Mittelpunkt entfernt ist. Wie groß ist die Seilkraft bei diesem neuen Abstand in N? (Keine Reibung, leichtes Seil.)"),
+    steps: X((w) => [w("Adım 1: İp kuvveti merkeze yönelik; her patenci için L korunur: v₂ = v₁·r₁ / r₂ = {v1}·{r1} / {r2} = {v2:2} m/s.", "Step 1: the rope force points to the centre; L of each skater is conserved: v₂ = v₁·r₁ / r₂ = {v1}·{r1} / {r2} = {v2:2} m/s.", "Schritt 1: Die Seilkraft zeigt zum Zentrum; L jedes Läufers bleibt erhalten: v₂ = v₁·r₁ / r₂ = {v1}·{r1} / {r2} = {v2:2} m/s."),
+      w("Adım 2: Gerilme merkezcil kuvvettir: T = m·v₂² / r₂ = {m}·{v2:2}² / {r2} = {T:1} N.", "Step 2: the tension is the centripetal force: T = m·v₂² / r₂ = {m}·{v2:2}² / {r2} = {T:1} N.", "Schritt 2: Die Seilkraft ist die Zentripetalkraft: T = m·v₂² / r₂ = {m}·{v2:2}² / {r2} = {T:1} N.")]),
+  };
+  const zorK4 = { // dönen platform (eylemsizlik momenti değişir)
+    vars: { M: { values: [80, 100, 120] }, R: { values: [1.5, 2] }, m: { values: [30, 40, 50] }, r2: { values: [0.5, 1] }, w1: { values: [1, 1.5, 2] }, Ip: "0.5 * M * R * R", I1: "Ip + m * R * R", I2: "Ip + m * r2 * r2", w2: "I1 * w1 / I2" },
+    where: [...dist(["w2", "w1 * I2 / I1", "w1 * R / r2", "w1 * R * R / (r2 * r2)", "w1 * Ip / I2"], 2)],
+    answer: "w2", unit: "rad/s", decimals: 2, distractors: ["w1 * I2 / I1", "w1 * R / r2", "w1 * R * R / (r2 * r2)", "w1 * Ip / I2"],
+    figure: (v, f) => plat(f, { M: v.M, R: v.R, m: v.m, r2: v.r2, w: v.w1 }),
+    text: zT("Kütlesi {M} kg, yarıçapı {R} m olan düzgün bir disk biçimli platform, sürtünmesiz düşey eksen çevresinde {w1} rad/s ile dönüyor. Kütlesi {m} kg olan bir çocuk platformun kenarında duruyor ve eksene doğru yürüyüp eksenden {r2} m uzakta duruyor. Platformun yeni açısal hızı kaç rad/s olur? (Çocuk noktasal kabul edilir; I_disk = ½·M·R².)",
+      "A uniform disc-shaped platform of mass {M} kg and radius {R} m rotates about a frictionless vertical axis at {w1} rad/s. A child of mass {m} kg stands at the rim, walks towards the axis and stops {r2} m from it. What is the new angular speed of the platform, in rad/s? (Treat the child as a point mass; I_disc = ½·M·R².)",
+      "Eine gleichmäßige scheibenförmige Plattform der Masse {M} kg und mit dem Radius {R} m dreht sich mit {w1} rad/s um eine reibungsfreie senkrechte Achse. Ein Kind der Masse {m} kg steht am Rand, geht zur Achse und bleibt {r2} m davon entfernt stehen. Wie groß ist die neue Winkelgeschwindigkeit der Plattform in rad/s? (Das Kind als Punktmasse; I_Scheibe = ½·M·R².)"),
+    steps: X((w) => [w("Adım 1: Eylemsizlik momentleri: I_disk = ½·{M}·{R}² = {Ip:2}; I₁ = {Ip:2} + {m}·{R}² = {I1:2}; I₂ = {Ip:2} + {m}·{r2}² = {I2:2} kg·m².", "Step 1: moments of inertia: I_disc = ½·{M}·{R}² = {Ip:2}; I₁ = {Ip:2} + {m}·{R}² = {I1:2}; I₂ = {Ip:2} + {m}·{r2}² = {I2:2} kg·m².", "Schritt 1: Trägheitsmomente: I_Scheibe = ½·{M}·{R}² = {Ip:2}; I₁ = {Ip:2} + {m}·{R}² = {I1:2}; I₂ = {Ip:2} + {m}·{r2}² = {I2:2} kg·m²."),
+      w("Adım 2: Dış tork yok, L = I·ω korunur: ω₂ = I₁·ω₁ / I₂ = {I1:2}·{w1} / {I2:2} = {w2:2} rad/s.", "Step 2: no external torque, L = I·ω is conserved: ω₂ = I₁·ω₁ / I₂ = {I1:2}·{w1} / {I2:2} = {w2:2} rad/s.", "Schritt 2: Kein äußeres Drehmoment, L = I·ω bleibt erhalten: ω₂ = I₁·ω₁ / I₂ = {I1:2}·{w1} / {I2:2} = {w2:2} rad/s.")]),
+  };
+  const zorK5 = { // dönen tabure, ağırlıklar
+    vars: { I0: { values: [2, 3, 4] }, m: { values: [2, 3, 4] }, r1: { values: [0.6, 0.8] }, r2: { values: [0.2, 0.3] }, w1: { values: [1, 1.5, 2] }, I1: "I0 + 2 * m * r1 * r1", I2: "I0 + 2 * m * r2 * r2", w2: "I1 * w1 / I2", dK: "0.5 * I2 * w2 * w2 - 0.5 * I1 * w1 * w1" },
+    where: [...dist(["dK", "0.5 * I2 * w2 * w2", "0.5 * (I1 - I2) * w1 * w1", "0.5 * I1 * (w2 * w2 - w1 * w1)", "0.5 * I1 * w1 * w1"], 1)],
+    answer: "dK", unit: "J", decimals: 1, distractors: ["0.5 * I2 * w2 * w2", "0.5 * (I1 - I2) * w1 * w1", "0.5 * I1 * (w2 * w2 - w1 * w1)", "0.5 * I1 * w1 * w1"],
+    figure: (v, f) => tabure(f, { I0: v.I0, m: v.m, r1: v.r1, r2: v.r2, rs: 0.8, w: v.w1 }),
+    text: zT("Sürtünmesiz dönen bir taburede duran öğrenci (ağırlıklar hariç, öğrenci + tabure için eylemsizlik momenti {I0} kg·m²) kollarını yana açmış, ellerinde {m} kg'lık iki ağırlık tutuyor; ağırlıklar eksenden {r1} m uzakta. {w1} rad/s ile dönerken kollarını çekip ağırlıkları eksenden {r2} m'ye getiriyor. Öğrencinin bu sırada yaptığı iş (kinetik enerji artışı) kaç J'dir? (Ağırlıklar noktasal.)",
+      "A student on a frictionless rotating stool (moment of inertia of student + stool without the weights: {I0} kg·m²) holds two {m} kg weights with arms outstretched, {r1} m from the axis. While rotating at {w1} rad/s the student pulls the weights in to {r2} m from the axis. How much work, in J, does the student do (the increase in kinetic energy)? (Treat the weights as point masses.)",
+      "Eine Schülerin auf einem reibungsfrei drehbaren Hocker (Trägheitsmoment von Schülerin + Hocker ohne Gewichte: {I0} kg·m²) hält mit ausgestreckten Armen zwei {m}-kg-Gewichte, {r1} m von der Achse entfernt. Während sie sich mit {w1} rad/s dreht, zieht sie die Gewichte auf {r2} m Abstand zur Achse heran. Wie viel Arbeit in J verrichtet sie (Zunahme der kinetischen Energie)? (Gewichte als Punktmassen.)"),
+    steps: X((w) => [w("Adım 1: I₁ = {I0} + 2·{m}·{r1}² = {I1:2}; I₂ = {I0} + 2·{m}·{r2}² = {I2:2} kg·m². L korunur: ω₂ = I₁·ω₁ / I₂ = {w2:2} rad/s.", "Step 1: I₁ = {I0} + 2·{m}·{r1}² = {I1:2}; I₂ = {I0} + 2·{m}·{r2}² = {I2:2} kg·m². L is conserved: ω₂ = I₁·ω₁ / I₂ = {w2:2} rad/s.", "Schritt 1: I₁ = {I0} + 2·{m}·{r1}² = {I1:2}; I₂ = {I0} + 2·{m}·{r2}² = {I2:2} kg·m². L bleibt erhalten: ω₂ = I₁·ω₁ / I₂ = {w2:2} rad/s."),
+      w("Adım 2: W = ΔE_k = ½·{I2:2}·{w2:2}² − ½·{I1:2}·{w1}² = {dK:1} J.", "Step 2: W = ΔE_k = ½·{I2:2}·{w2:2}² − ½·{I1:2}·{w1}² = {dK:1} J.", "Schritt 2: W = ΔE_kin = ½·{I2:2}·{w2:2}² − ½·{I1:2}·{w1}² = {dK:1} J.")]),
+  };
   QB.add({
     id: "fiz12-momentum-acisal-ip-kisalt-zor", subject: "fizik", topic: "momentum", grade: 12, level: 3,
     aile: "m12b-acisal-ip", outcome: "FİZ.12.1.6",
     unit: "J", decimals: 1,
-    scenarios: [1, 2, 3, 4, 5].map(zsc),
+    scenarios: [zsc(1), zorK2, zorK3, zorK4, zorK5],
   });
-  const aTxt = [
-    ["Buz pistinde {m} kg'lık bir disk, merkezdeki delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla dönüyor. İp deliğin altından yavaşça çekilerek yarıçap {r2} m'ye indiriliyor. Sürtünme yoktur. Aşağıdaki soruları cevaplayınız.",
-      "On an ice rink a {m} kg disc on a string through a central hole moves in a circle of radius {r1} m at {v1} m/s. The string is pulled slowly from below until the radius is {r2} m. There is no friction. Answer the questions below.",
-      "Auf einer Eisbahn bewegt sich eine {m}-kg-Scheibe an einer Schnur durch ein zentrales Loch auf einem Kreis mit Radius {r1} m mit {v1} m/s. Die Schnur wird unter dem Loch langsam gezogen, bis der Radius {r2} m beträgt. Es gibt keine Reibung. Beantworte die folgenden Fragen."],
-    ["Sürtünmesiz bir masada {m} kg'lık bir blok, masadaki delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla dönüyor; ip aşağıdan çekilerek blok {r2} m yarıçaplı çembere geçiriliyor. Aşağıdaki soruları cevaplayınız.",
-      "On a frictionless table a {m} kg block on a string through a hole moves in a circle of radius {r1} m at {v1} m/s; the string is pulled from below so that the block moves on a circle of radius {r2} m. Answer the questions below.",
-      "Auf einem reibungsfreien Tisch bewegt sich ein {m}-kg-Block an einer Schnur durch ein Loch auf einem Kreis mit Radius {r1} m mit {v1} m/s; die Schnur wird von unten gezogen, sodass der Block auf einem Kreis mit Radius {r2} m läuft. Beantworte die folgenden Fragen."],
-    ["Cam bir tezgâhta {m} kg'lık bir kum torbası, delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s süratle dolanıyor. Tezgâhın altındaki kişi ipi çekip yarıçapı {r2} m'ye düşürüyor. Aşağıdaki soruları cevaplayınız.",
-      "On a glass bench a {m} kg sandbag on a cord through a hole circles at {v1} m/s on a circle of radius {r1} m. A person under the bench pulls the cord until the radius is {r2} m. Answer the questions below.",
-      "Auf einer Glasplatte umkreist ein {m}-kg-Sandsack an einer Schnur durch ein Loch einen Kreis mit Radius {r1} m mit {v1} m/s. Eine Person unter der Platte zieht die Schnur, bis der Radius {r2} m beträgt. Beantworte die folgenden Fragen."],
-    ["Oyuncak bir top ({m} kg), düz bir zeminde ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla döndürülüyor; ip zemindeki bir halkadan geçirilmiş ve alttan çekilerek yarıçap {r2} m yapılıyor. Sürtünme yoktur. Aşağıdaki soruları cevaplayınız.",
-      "A toy ball ({m} kg) is whirled on a string at {v1} m/s on a circle of radius {r1} m on a level floor; the string passes through a ring in the floor and is pulled from below until the radius is {r2} m. There is no friction. Answer the questions below.",
-      "Ein Spielzeugball ({m} kg) wird an einer Schnur mit {v1} m/s auf einem Kreis mit Radius {r1} m über einen ebenen Boden geschleudert; die Schnur läuft durch einen Ring im Boden und wird von unten gezogen, bis der Radius {r2} m beträgt. Es gibt keine Reibung. Beantworte die folgenden Fragen."],
-    ["Hava hokeyi masasında {m} kg'lık bir disk, merkezdeki delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla dönüyor. İp alttan çekilerek yarıçap {r2} m yapılıyor. Aşağıdaki soruları cevaplayınız.",
-      "On an air-hockey table a {m} kg disc on a string through a central hole moves in a circle of radius {r1} m at {v1} m/s. The string is pulled from below until the radius is {r2} m. Answer the questions below.",
-      "Auf einem Airhockey-Tisch bewegt sich eine {m}-kg-Scheibe an einer Schnur durch ein zentrales Loch auf einem Kreis mit Radius {r1} m mit {v1} m/s. Die Schnur wird von unten gezogen, bis der Radius {r2} m beträgt. Beantworte die folgenden Fragen."],
-  ];
-  const asc = (k) => { const z = zsc(k); return { vars: Object.assign({}, z.vars, { L: "m * v1 * r1", T: "m * v2 * v2 / r2" }), where: ["r2 < r1", isInt("v2", 1), "v2 <= 8", isInt("W", 1), isInt("T", 1), isInt("L", 1)], figure: z.figure, text: X((w) => w(...aTxt[k - 1])) }; };
+
+  // ---- Açık uçlu: kurgu başına kendi alt soruları ----
+  const aPar = {
+    L: ["kg·m²/s", "L", 1, ["İp çekilmeden önce cismin dönme merkezine göre açısal momentumu kaç kg·m²/s'dir?", "What is the angular momentum of the object about the centre of rotation before the string is pulled, in kg·m²/s?", "Wie groß ist der Drehimpuls des Körpers bezüglich des Drehzentrums, bevor an der Schnur gezogen wird, in kg·m²/s?"],
+      ["L = m·v₁·r₁ = {m} · {v1} · {r1} = {L:1} kg·m²/s.", "L = m·v₁·r₁ = {m} · {v1} · {r1} = {L:1} kg·m²/s.", "L = m·v₁·r₁ = {m} · {v1} · {r1} = {L:1} kg·m²/s."]],
+    v2: ["m/s", "v2", 2, ["Yarıçap {r2} m olduğunda hızı kaç m/s olur?", "What is the speed when the radius is {r2} m, in m/s?", "Wie groß ist die Geschwindigkeit, wenn der Radius {r2} m beträgt, in m/s?"],
+      ["Kuvvet merkeze yönelik, L değişmez: m·v₁·r₁ = m·v₂·r₂ ⇒ v₂ = {v1}·{r1} / {r2} = {v2:2} m/s.", "The force points to the centre, L does not change: m·v₁·r₁ = m·v₂·r₂ ⇒ v₂ = {v1}·{r1} / {r2} = {v2:2} m/s.", "Die Kraft zeigt zum Zentrum, L ändert sich nicht: m·v₁·r₁ = m·v₂·r₂ ⇒ v₂ = {v1}·{r1} / {r2} = {v2:2} m/s."]],
+    T1: ["N", "T1", 1, ["İp çekilmeden önce ipteki gerilme kaç N'dur?", "What is the tension in the string before it is pulled, in N?", "Wie groß ist die Schnurkraft, bevor an der Schnur gezogen wird, in N?"],
+      ["T₁ = m·v₁² / r₁ = {m} · {v1}² / {r1} = {T1:1} N.", "T₁ = m·v₁² / r₁ = {m} · {v1}² / {r1} = {T1:1} N.", "T₁ = m·v₁² / r₁ = {m} · {v1}² / {r1} = {T1:1} N."]],
+    T2: ["N", "T2", 1, ["Yarıçap {r2} m iken ip gerilmesi (ya da merkezcil kuvvet) kaç N'dur?", "What is the tension (the centripetal force), in N, when the radius is {r2} m?", "Wie groß ist die Schnurkraft (die Zentripetalkraft) in N, wenn der Radius {r2} m beträgt?"],
+      ["T₂ = m·v₂² / r₂ = {m} · {v2:2}² / {r2} = {T2:1} N.", "T₂ = m·v₂² / r₂ = {m} · {v2:2}² / {r2} = {T2:1} N.", "T₂ = m·v₂² / r₂ = {m} · {v2:2}² / {r2} = {T2:1} N."]],
+    W: ["J", "W", 1, ["Çekme sırasında yapılan iş (kinetik enerji artışı) kaç J'dir?", "How much work, in J, is done in pulling in (the increase in kinetic energy)?", "Wie viel Arbeit in J wird beim Einholen verrichtet (Zunahme der kinetischen Energie)?"],
+      ["W = ΔE_k = ½·{m}·({v2:2}² − {v1}²) = {W:1} J.", "W = ΔE_k = ½·{m}·({v2:2}² − {v1}²) = {W:1} J.", "W = ΔE_kin = ½·{m}·({v2:2}² − {v1}²) = {W:1} J."]],
+  };
+  const aP = (...k) => k.map((x) => P(...aPar[x]));
+  const aIntro = (a, b, c) => X((w) => w(a, b, c));
+  const aSc = (base, extra, parts, txt) => ({ vars: Object.assign({}, base.vars, extra), where: base.where.filter((x) => typeof x === "string" && !x.startsWith("abs(round(round") || true).slice(0, base.nw), figure: base.figure, text: aIntro(...txt), parts });
+  void aSc;
+  const z2 = zsc(2), zk = (b, ek, nw, parts, txt) => ({ vars: Object.assign({}, b.vars, ek), where: b.where.slice(0, nw), figure: b.figure, text: aIntro(...txt), parts });
   QB.add({
     id: "fiz12-momentum-acisal-ip-acik", subject: "fizik", topic: "momentum", grade: 12, level: 3,
     aile: "m12b-acisal-ip", outcome: "FİZ.12.1.6", type: "yazili",
-    parts: [
-      P("kg·m²/s", "L", 1, ["İp çekilmeden önce cismin dönme merkezine göre açısal momentumu kaç kg·m²/s'dir?", "What is the angular momentum of the object about the centre of rotation before the string is pulled, in kg·m²/s?", "Wie groß ist der Drehimpuls des Körpers bezüglich des Drehzentrums, bevor an der Schnur gezogen wird, in kg·m²/s?"],
-        ["L₁ = m·v₁·r₁ = {m} · {v1} · {r1} = {L:1} kg·m²/s.", "L₁ = m·v₁·r₁ = {m} · {v1} · {r1} = {L:1} kg·m²/s.", "L₁ = m·v₁·r₁ = {m} · {v1} · {r1} = {L:1} kg·m²/s."]),
-      P("m/s", "v2", 1, ["Yarıçap {r2} m olduğunda cismin hızı kaç m/s olur?", "What is the speed of the object when the radius is {r2} m, in m/s?", "Wie groß ist die Geschwindigkeit des Körpers, wenn der Radius {r2} m beträgt, in m/s?"],
-        ["İpteki kuvvet merkeze yönelik olduğu için L değişmez: {m}·{v1}·{r1} = {m}·v₂·{r2} ⇒ v₂ = {v2:1} m/s.", "The string force points to the centre, so L does not change: {m}·{v1}·{r1} = {m}·v₂·{r2} ⇒ v₂ = {v2:1} m/s.", "Die Schnurkraft zeigt zum Zentrum, also ändert sich L nicht: {m}·{v1}·{r1} = {m}·v₂·{r2} ⇒ v₂ = {v2:1} m/s."]),
-      P("J", "W", 1, ["Kinetik enerjideki artış, yani ipi çeken kişinin yaptığı iş kaç J'dir?", "What is the increase in kinetic energy, that is, the work done by the person pulling the string, in J?", "Wie groß ist die Zunahme der kinetischen Energie, also die Arbeit der ziehenden Person, in J?"],
-        ["W = ΔE_k = ½·{m}·({v2:1}² − {v1}²) = {W:1} J. (Enerji korunmaz; ip çeken kişi iş yapar.)", "W = ΔE_k = ½·{m}·({v2:1}² − {v1}²) = {W:1} J. (Energy is not conserved; the person pulling does work.)", "W = ΔE_kin = ½·{m}·({v2:1}² − {v1}²) = {W:1} J. (Die Energie bleibt nicht erhalten; die ziehende Person verrichtet Arbeit.)"]),
-      P("N", "T", 1, ["Yarıçap {r2} m iken ipteki gerilme kuvveti kaç N'dur?", "What is the tension in the string, in N, when the radius is {r2} m?", "Wie groß ist die Schnurkraft in N, wenn der Radius {r2} m beträgt?"],
-        ["Gerilme merkezcil kuvvettir: T = m·v₂² / r₂ = {m} · {v2:1}² / {r2} = {T:1} N.", "The tension is the centripetal force: T = m·v₂² / r₂ = {m} · {v2:1}² / {r2} = {T:1} N.", "Die Schnurkraft ist die Zentripetalkraft: T = m·v₂² / r₂ = {m} · {v2:1}² / {r2} = {T:1} N."]),
+    parts: aP("L", "v2", "T1", "T2"),
+    scenarios: [
+      { // k1 masadaki delik, blok
+        vars: Object.assign(zvars(Object.assign({}, zgenel)), { L: "m * v1 * r1", T1: "m * v1 * v1 / r1", T2: "m * v2 * v2 / r2" }),
+        where: ["r2 < r1", isInt("v2", 1), "v2 <= 8", isInt("T2", 1)], figure: z2.figure,
+        text: aIntro("Sürtünmesiz bir masada {m} kg'lık bir blok, masadaki delikten geçen ipin ucunda {r1} m yarıçaplı çemberde {v1} m/s hızla dönüyor. İp aşağıdan çekilerek blok {r2} m yarıçaplı çembere geçiriliyor. Aşağıdaki soruları cevaplayınız.",
+          "On a frictionless table a {m} kg block on a string through a hole moves in a circle of radius {r1} m at {v1} m/s; the string is pulled from below so that the block moves on a circle of radius {r2} m. Answer the questions below.",
+          "Auf einem reibungsfreien Tisch bewegt sich ein {m}-kg-Block an einer Schnur durch ein Loch auf einem Kreis mit Radius {r1} m mit {v1} m/s; die Schnur wird von unten gezogen, sodass der Block auf einem Kreis mit Radius {r2} m läuft. Beantworte die folgenden Fragen."),
+        parts: aP("L", "v2", "T1", "T2") },
+      { // k2 uzayda astronot
+        vars: Object.assign({}, zorK2.vars, { L: "m * v1 * r1", T2: "m * v2 * v2 / r2" }),
+        where: ["r2 < r1", isInt("v2", 2), isInt("W", 1)], figure: zorK2.figure,
+        text: aIntro("Uzay yürüyüşündeki {m} kg kütleli (donanımlı) bir astronot, kendisini istasyona bağlayan halatla istasyon çevresinde {r1} m yarıçaplı çemberde {v1} m/s hızla dolanıyor. Halatı toplayarak yarıçapı {r2} m'ye indiriyor. İstasyonun kütlesi çok büyüktür. Aşağıdaki soruları cevaplayınız.",
+          "An astronaut of mass {m} kg (with equipment) on a spacewalk circles the station on a circle of radius {r1} m at {v1} m/s, held by a tether. The astronaut reels in the tether until the radius is {r2} m. The station is extremely massive. Answer the questions below.",
+          "Eine Astronautin der Masse {m} kg (mit Ausrüstung) umkreist bei einem Weltraumspaziergang, an ein Seil gebunden, die Station auf einem Kreis mit Radius {r1} m mit {v1} m/s. Sie holt das Seil ein, bis der Radius {r2} m beträgt. Die Station hat eine sehr große Masse. Beantworte die folgenden Fragen."),
+        parts: aP("L", "v2", "W", "T2") },
+      { // k3 iki patenci
+        vars: Object.assign({}, zorK3.vars, { L: "2 * m * v1 * r1", W: "m * (v2 * v2 - v1 * v1)" }),
+        where: ["r2 < r1", "v2 <= 3.5", isInt("v2", 2), isInt("T", 1)], figure: zorK3.figure,
+        text: aIntro("Buzda {m} kg kütleli iki patenci, ellerindeki gergin ipin orta noktasından {r1} m uzakta, zıt yönlerde {v1} m/s hızla bu nokta çevresinde dönüyor. Sonra ipi kısaltıp her biri orta noktaya {r2} m uzaklığa geliyor. Sürtünme yoktur. Aşağıdaki soruları cevaplayınız.",
+          "On ice two skaters of mass {m} kg each circle the midpoint of the taut rope they hold, {r1} m from it, in opposite directions at {v1} m/s. They then shorten the rope until each is {r2} m from the midpoint. There is no friction. Answer the questions below.",
+          "Auf Eis kreisen zwei Eisläufer der Masse je {m} kg um den Mittelpunkt des gespannten Seils, das sie halten, {r1} m davon entfernt, in entgegengesetzten Richtungen mit {v1} m/s. Dann verkürzen sie das Seil, bis jeder {r2} m vom Mittelpunkt entfernt ist. Es gibt keine Reibung. Beantworte die folgenden Fragen."),
+        parts: [
+          P("kg·m²/s", "L", 1, ["İp kısaltılmadan önce iki patenciden oluşan sistemin ortak merkeze göre toplam açısal momentumu kaç kg·m²/s'dir?", "What is the total angular momentum of the two-skater system about the common centre before the rope is shortened, in kg·m²/s?", "Wie groß ist der Gesamtdrehimpuls des Systems beider Läufer bezüglich des gemeinsamen Zentrums vor dem Verkürzen des Seils in kg·m²/s?"],
+            ["L = 2·m·v₁·r₁ = 2 · {m} · {v1} · {r1} = {L:1} kg·m²/s.", "L = 2·m·v₁·r₁ = 2 · {m} · {v1} · {r1} = {L:1} kg·m²/s.", "L = 2·m·v₁·r₁ = 2 · {m} · {v1} · {r1} = {L:1} kg·m²/s."]),
+          P("m/s", "v2", 2, ["Her bir patencinin yeni hızı kaç m/s olur?", "What is the new speed of each skater, in m/s?", "Wie groß ist die neue Geschwindigkeit jedes Läufers in m/s?"],
+            ["İp kuvveti merkeze yönelik, L korunur: v₂ = v₁·r₁ / r₂ = {v1}·{r1} / {r2} = {v2:2} m/s.", "The rope force points to the centre, L is conserved: v₂ = v₁·r₁ / r₂ = {v1}·{r1} / {r2} = {v2:2} m/s.", "Die Seilkraft zeigt zum Zentrum, L bleibt erhalten: v₂ = v₁·r₁ / r₂ = {v1}·{r1} / {r2} = {v2:2} m/s."]),
+          P("J", "W", 1, ["İki patencinin ipi kısaltırken yaptığı toplam iş kaç J'dir?", "How much total work, in J, do the two skaters do in shortening the rope?", "Wie viel Gesamtarbeit in J verrichten die beiden Läufer beim Verkürzen des Seils?"],
+            ["İki patencinin kinetik enerji artışı: W = 2·½·m·(v₂² − v₁²) = {m}·({v2:2}² − {v1}²) = {W:1} J.", "Increase in the kinetic energy of the two skaters: W = 2·½·m·(v₂² − v₁²) = {m}·({v2:2}² − {v1}²) = {W:1} J.", "Zunahme der kinetischen Energie beider Läufer: W = 2·½·m·(v₂² − v₁²) = {m}·({v2:2}² − {v1}²) = {W:1} J."]),
+          P("N", "T", 1, ["Yeni uzaklıkta ipteki gerilme kaç N'dur?", "What is the tension in the rope at the new distance, in N?", "Wie groß ist die Seilkraft bei dem neuen Abstand in N?"],
+            ["T = m·v₂² / r₂ = {m} · {v2:2}² / {r2} = {T:1} N.", "T = m·v₂² / r₂ = {m} · {v2:2}² / {r2} = {T:1} N.", "T = m·v₂² / r₂ = {m} · {v2:2}² / {r2} = {T:1} N."]),
+        ] },
+      { // k4 dönen platform
+        vars: Object.assign({}, zorK4.vars, { Lt: "I1 * w1", dK: "0.5 * I2 * w2 * w2 - 0.5 * I1 * w1 * w1" }),
+        where: [], figure: zorK4.figure,
+        text: aIntro("Kütlesi {M} kg, yarıçapı {R} m olan disk biçimli bir platform sürtünmesiz düşey eksen çevresinde {w1} rad/s ile dönüyor. Kütlesi {m} kg olan çocuk platformun kenarından eksene doğru yürüyüp eksenden {r2} m uzakta duruyor. Çocuk noktasal kabul edilir, I_disk = ½·M·R². Aşağıdaki soruları cevaplayınız.",
+          "A disc-shaped platform of mass {M} kg and radius {R} m rotates about a frictionless vertical axis at {w1} rad/s. A child of mass {m} kg walks from the rim towards the axis and stops {r2} m from it. Treat the child as a point mass, I_disc = ½·M·R². Answer the questions below.",
+          "Eine scheibenförmige Plattform der Masse {M} kg und mit dem Radius {R} m dreht sich mit {w1} rad/s um eine reibungsfreie senkrechte Achse. Ein Kind der Masse {m} kg geht vom Rand zur Achse und bleibt {r2} m davon entfernt stehen. Das Kind gilt als Punktmasse, I_Scheibe = ½·M·R². Beantworte die folgenden Fragen."),
+        parts: [
+          P("kg·m²/s", "Lt", 1, ["Çocuk yürümeye başlamadan önce sistemin açısal momentumu kaç kg·m²/s'dir?", "What is the angular momentum of the system before the child starts to walk, in kg·m²/s?", "Wie groß ist der Drehimpuls des Systems, bevor das Kind losgeht, in kg·m²/s?"],
+            ["I₁ = ½·{M}·{R}² + {m}·{R}² = {I1:2} kg·m²; L = I₁·ω₁ = {I1:2} · {w1} = {Lt:1} kg·m²/s.", "I₁ = ½·{M}·{R}² + {m}·{R}² = {I1:2} kg·m²; L = I₁·ω₁ = {I1:2} · {w1} = {Lt:1} kg·m²/s.", "I₁ = ½·{M}·{R}² + {m}·{R}² = {I1:2} kg·m²; L = I₁·ω₁ = {I1:2} · {w1} = {Lt:1} kg·m²/s."]),
+          P("kg·m²", "I2", 2, ["Çocuk eksenden {r2} m uzaktayken sistemin eylemsizlik momenti kaç kg·m²'dir?", "What is the moment of inertia of the system when the child is {r2} m from the axis, in kg·m²?", "Wie groß ist das Trägheitsmoment des Systems, wenn das Kind {r2} m von der Achse entfernt ist, in kg·m²?"],
+            ["I₂ = ½·{M}·{R}² + {m}·{r2}² = {I2:2} kg·m².", "I₂ = ½·{M}·{R}² + {m}·{r2}² = {I2:2} kg·m².", "I₂ = ½·{M}·{R}² + {m}·{r2}² = {I2:2} kg·m²."]),
+          P("rad/s", "w2", 2, ["Platformun yeni açısal hızı kaç rad/s'dir?", "What is the new angular speed of the platform, in rad/s?", "Wie groß ist die neue Winkelgeschwindigkeit der Plattform in rad/s?"],
+            ["Dış tork yok: ω₂ = L / I₂ = {Lt:1} / {I2:2} = {w2:2} rad/s.", "No external torque: ω₂ = L / I₂ = {Lt:1} / {I2:2} = {w2:2} rad/s.", "Kein äußeres Drehmoment: ω₂ = L / I₂ = {Lt:1} / {I2:2} = {w2:2} rad/s."]),
+          P("J", "dK", 1, ["Sistemin kinetik enerjisi kaç J artar (çocuğun yaptığı iş)?", "By how many J does the kinetic energy of the system increase (the work done by the child)?", "Um wie viel J nimmt die kinetische Energie des Systems zu (Arbeit des Kindes)?"],
+            ["ΔE_k = ½·I₂·ω₂² − ½·I₁·ω₁² = ½·{I2:2}·{w2:2}² − ½·{I1:2}·{w1}² = {dK:1} J.", "ΔE_k = ½·I₂·ω₂² − ½·I₁·ω₁² = ½·{I2:2}·{w2:2}² − ½·{I1:2}·{w1}² = {dK:1} J.", "ΔE_kin = ½·I₂·ω₂² − ½·I₁·ω₁² = ½·{I2:2}·{w2:2}² − ½·{I1:2}·{w1}² = {dK:1} J."]),
+        ] },
+      { // k5 dönen tabure
+        vars: Object.assign({}, zorK5.vars, { Lt: "I1 * w1" }),
+        where: [], figure: zorK5.figure,
+        text: aIntro("Sürtünmesiz dönen bir taburedeki öğrenci, kollarını yana açmış ve ellerinde {m} kg'lık iki ağırlık tutuyor; ağırlıklar eksenden {r1} m uzakta. Ağırlıklar hariç öğrenci + tabure sisteminin eylemsizlik momenti {I0} kg·m²'dir ve sistem {w1} rad/s ile dönüyor. Öğrenci kollarını çekip ağırlıkları eksenden {r2} m'ye getiriyor (ağırlıklar noktasaldır). Aşağıdaki soruları cevaplayınız.",
+          "A student on a frictionless rotating stool holds two {m} kg weights with arms outstretched, {r1} m from the axis. The moment of inertia of student + stool without the weights is {I0} kg·m² and the system rotates at {w1} rad/s. The student pulls the weights in to {r2} m from the axis (point masses). Answer the questions below.",
+          "Eine Schülerin auf einem reibungsfrei drehbaren Hocker hält mit ausgestreckten Armen zwei {m}-kg-Gewichte, {r1} m von der Achse entfernt. Das Trägheitsmoment von Schülerin + Hocker ohne Gewichte beträgt {I0} kg·m², das System dreht sich mit {w1} rad/s. Sie zieht die Gewichte auf {r2} m Abstand zur Achse heran (Punktmassen). Beantworte die folgenden Fragen."),
+        parts: [
+          P("kg·m²", "I1", 2, ["Kollar açıkken sistemin (ağırlıklar dahil) eylemsizlik momenti kaç kg·m²'dir?", "What is the moment of inertia of the system (weights included) with the arms outstretched, in kg·m²?", "Wie groß ist das Trägheitsmoment des Systems (mit Gewichten) bei ausgestreckten Armen in kg·m²?"],
+            ["I₁ = {I0} + 2·{m}·{r1}² = {I1:2} kg·m².", "I₁ = {I0} + 2·{m}·{r1}² = {I1:2} kg·m².", "I₁ = {I0} + 2·{m}·{r1}² = {I1:2} kg·m²."]),
+          P("kg·m²/s", "Lt", 1, ["Sistemin açısal momentumu kaç kg·m²/s'dir?", "What is the angular momentum of the system, in kg·m²/s?", "Wie groß ist der Drehimpuls des Systems in kg·m²/s?"],
+            ["L = I₁·ω₁ = {I1:2} · {w1} = {Lt:1} kg·m²/s (dış tork yok, sabit kalır).", "L = I₁·ω₁ = {I1:2} · {w1} = {Lt:1} kg·m²/s (no external torque, it stays constant).", "L = I₁·ω₁ = {I1:2} · {w1} = {Lt:1} kg·m²/s (kein äußeres Drehmoment, bleibt konstant)."]),
+          P("rad/s", "w2", 2, ["Ağırlıklar yaklaştırıldığında açısal hız kaç rad/s olur?", "What is the angular speed after the weights are drawn in, in rad/s?", "Wie groß ist die Winkelgeschwindigkeit, nachdem die Gewichte herangezogen sind, in rad/s?"],
+            ["I₂ = {I0} + 2·{m}·{r2}² = {I2:2} kg·m²; ω₂ = L / I₂ = {Lt:1} / {I2:2} = {w2:2} rad/s.", "I₂ = {I0} + 2·{m}·{r2}² = {I2:2} kg·m²; ω₂ = L / I₂ = {Lt:1} / {I2:2} = {w2:2} rad/s.", "I₂ = {I0} + 2·{m}·{r2}² = {I2:2} kg·m²; ω₂ = L / I₂ = {Lt:1} / {I2:2} = {w2:2} rad/s."]),
+          P("J", "dK", 1, ["Öğrencinin yaptığı iş (kinetik enerji artışı) kaç J'dir?", "How much work, in J, does the student do (the increase in kinetic energy)?", "Wie viel Arbeit in J verrichtet die Schülerin (Zunahme der kinetischen Energie)?"],
+            ["W = ½·I₂·ω₂² − ½·I₁·ω₁² = ½·{I2:2}·{w2:2}² − ½·{I1:2}·{w1}² = {dK:1} J.", "W = ½·I₂·ω₂² − ½·I₁·ω₁² = ½·{I2:2}·{w2:2}² − ½·{I1:2}·{w1}² = {dK:1} J.", "W = ½·I₂·ω₂² − ½·I₁·ω₁² = ½·{I2:2}·{w2:2}² − ½·{I1:2}·{w1}² = {dK:1} J."]),
+        ] },
     ],
-    scenarios: [1, 2, 3, 4, 5].map(asc),
   });
   // =====================================================================================
   // Aile "m12b-egik-itme": yüzeye açıyla çarpıp sekme; itme vektörü Δp ve ortalama kuvvet (FİZ.12.1.3)

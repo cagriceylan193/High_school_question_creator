@@ -690,4 +690,131 @@
       ],
     });
   }
+
+  // =====================================================================================
+  // Aile "e12b-isi-donusum" (12 | enerji | kolay, orta, zor, açık): mekanik enerjinin iç enerjiye dönüşmesi —
+  // sürtünme/çarpışmada kaybolan mekanik enerji cismi ısıtır: Q = m·c·ΔT (FİZ.12.2.5; öz ısılar metinde verilir)
+  // =====================================================================================
+  const ID = {
+    // fren: yolda otomobil + büyütülmüş fren diski. o: {v (hız etiketi), m (otomobil etiketi), disk (disk yazısı), egim: {h} (yokuş; varsa otomobil yokuş başında)}
+    fren(f, o) {
+      const s = f.svg(340, 196), yz = 150;
+      if (o.egim) s.add(f.poly([[16, 70], [16, yz], [170, yz]], "thead"), f.line(16, 70, 170, yz, "track"), f.ground(10, 330, yz), f.line(170, yz, 330, yz, "track"), f.dimV(10, 70, yz, o.egim.h, true, true), f.simgeBuyuk("car", 58, 80, 1.6, 27.5));
+      else s.add(f.zemin("beton", 16, 330, yz), f.simgeBuyuk("car", 92, yz - 21, 1.8));
+      if (o.v) { const x0 = o.egim ? 62 : 60, y0 = o.egim ? 48 : yz - 64; s.add(f.arrow(x0, y0, x0 + 50, y0 + (o.egim ? 26 : 0), "ln", 8), H(f, x0 + 30, y0 - 14, o.v, { cls: "b" })); }
+      if (o.m) s.add(H(f, o.egim ? 250 : 92, o.egim ? yz - 44 : yz + 26, o.m, { cls: "mut" }));
+      const cx = 266, cy = 62;
+      s.add(f.circle(cx, cy, 34), f.circle(cx, cy, 12, "thin"), f.dot(cx, cy, 3));
+      for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; s.add(f.circle(cx + 22 * Math.cos(a), cy + 22 * Math.sin(a), 3, "thin")); }
+      s.add(f.rect(cx + 22, cy - 16, 14, 32, "obj", 3), H(f, cx, cy + 50, o.disk, { cls: "mut" }));
+      return s;
+    },
+    // şelale: solda yar, üstten akan su, altta havuz. o: {h (yükseklik etiketi), v (üstteki akış hızı etiketi; isteğe bağlı), alt}
+    selale(f, o) {
+      const s = f.svg(340, 206), yt = 34, yb = 168;
+      s.add(f.poly([[16, yt], [120, yt], [128, yb], [16, yb]], "thead"), f.line(16, yt, 120, yt), f.line(120, yt, 128, yb));
+      s.add(f.rect(16, yt - 10, 104, 10, "liq"));
+      for (const dx of [0, 10, 20]) s.add(f.path(`M120 ${yt - 6 + dx * 0.2} Q${150 + dx} ${yt} ${156 + dx} ${yb - 10}`, "ln"));
+      s.add(f.rect(128, yb - 12, 196, 16, "liq"), f.ground(10, 330, yb + 4), f.dimV(300, yt - 4, yb - 12, o.h, true, true), f.line(130, yt - 4, 304, yt - 4, "dash"));
+      if (o.v) s.add(f.arrow(60, yt - 22, 110, yt - 22, "ln", 8), H(f, 70, yt - 34 < 8 ? 10 : yt - 34 + 8, o.v, { cls: "b", a: "end" }));
+      if (o.alt) s.add(H(f, 170, 196, o.alt, { cls: "mut" }));
+      return s;
+    },
+    // kurşun bilyeli tüp: düşey kapalı tüp, dipte bilyeler, ters çevirme oku. o: {L (boy etiketi), m (bilye etiketi), N (çevirme yazısı)}
+    tup(f, o) {
+      const s = f.svg(340, 206), x = 130, y1 = 24, y2 = 176, w = 30;
+      s.add(f.rect(x, y1, w, y2 - y1, "obj", 6), f.rect(x + 3, y1 + 3, w - 6, y2 - y1 - 6, "thin", 4));
+      for (let i = 0; i < 12; i++) s.add(f.circle(x + 8 + (i % 4) * 5, y2 - 8 - Math.floor(i / 4) * 5, 2.4, "dot"));
+      s.add(f.dimV(x - 14, y1, y2, o.L, true, true), H(f, x + w + 14, y2 - 14, o.m, { a: "start" }));
+      s.add(f.path(`M${x + w + 30} ${y1 + 40} A 40 40 0 0 1 ${x + w + 30} ${y1 + 110}`, "ln"), f.arrow(x + w + 31, y1 + 106, x + w + 26, y1 + 112, "ln", 8), H(f, 236, y1 + 18, o.N));
+      return s;
+    },
+    // çekiç / şahmerdan: zeminde demir blok (ya da kazık), üstte çekiç başı ve aşağı hız oku. o: {mc (çekiç etiketi), v (hız etiketi), h (düşme yüksekliği; şahmerdan), blok (blok etiketi), N}
+    cekic(f, o) {
+      const s = f.svg(340, 206), yz = 176;
+      s.add(f.ground(20, 320, yz), f.rect(120, yz - 34, 100, 34), H(f, 170, yz - 17, o.blok));
+      if (o.h) { s.add(f.rect(146, 30, 48, 30), H(f, 170, 45, o.mc), f.line(140, 30, 140, yz - 34, "thin"), f.line(200, 30, 200, yz - 34, "thin"), f.dimV(230, 60, yz - 34, o.h, false, true)); }
+      else s.add(f.rect(144, 58, 52, 26, "obj", 3), f.line(196, 71, 290, 40, "ln thick"), H(f, 170, 44, o.mc), f.arrow(170, 92, 170, 126, "ln", 8), H(f, 180, 110, o.v, { a: "start", cls: "b" }));
+      if (o.N) s.add(H(f, 60, 100, o.N, { cls: "mut" }));
+      return s;
+    },
+    // mermi: soldan gelen mermi, sağda hedef (çelik levha ya da tahta blok). o: {m, v, hedef ("levha" | "blok"), M (blok etiketi), alt}
+    mermi(f, o) {
+      const s = f.svg(340, 170), yz = 130, y = 88;
+      s.add(f.rect(60, y - 4, 18, 8, "obj", 3), f.arrow(84, y, 140, y, "ln", 8), H(f, 110, y - 16, o.v, { cls: "b" }), H(f, 69, y + 22, o.m));
+      if (o.hedef === "blok") s.add(f.zemin("parke", 16, 330, yz), f.nesne("wood", 220, yz - 56, 70, 56, ""), H(f, 255, yz - 72, o.M));
+      else s.add(f.ground(16, 330, yz), f.rect(236, 30, 14, yz - 30), f.line(243, 30, 243, 20, "thin"), H(f, 243, 14, o.M));
+      if (o.alt) s.add(H(f, 170, 160, o.alt, { cls: "mut" }));
+      return s;
+    },
+  };
+
+  const CD = (f, ad, c) => FC(f, ad + ": c = " + f.n(c) + " J/(kg·°C)", ad + ": c = " + f.n(c) + " J/(kg·°C)", ad + ": c = " + f.n(c) + " J/(kg·°C)");
+  QB.add({
+    id: "fiz12-enerji-isi-donusum-kolay", subject: "fizik", topic: "enerji", grade: 12, level: 1,
+    aile: "e12b-isi-donusum", outcome: "FİZ.12.2.5",
+    unit: "°C", decimals: 1,
+    scenarios: [
+      { // k1 otomobil fren yaparak duruyor; enerjinin bir kısmı fren disklerini ısıtıyor
+        vars: { m: { values: [900, 1200, 1500, 1800] }, v: { values: [15, 20, 25, 30] }, eta: { values: [75, 80, 90] }, md: { values: [16, 18, 20, 24, 27, 30] }, y: "eta / 100 * m * v * v / 2 / (md * 450)" },
+        where: ["y >= 5", "y <= 60", isInt("y", 1), ...dist(["y", "2 * y", "y * 100 / eta", "4 * y", "y / 2"], 1)],
+        answer: "y", distractors: ["2 * y", "y * 100 / eta", "4 * y", "y / 2"],
+        figure: (v, f) => ID.fren(f, { v: "v = " + f.n(v.v) + " m/s", m: "m = " + f.n(v.m) + " kg", disk: FC(f, "4 disk: toplam " + f.n(v.md) + " kg", "4 discs: " + f.n(v.md) + " kg in total", "4 Scheiben: zusammen " + f.n(v.md) + " kg") }),
+        text: X((w) => w("Kütlesi {m} kg olan bir otomobil düz yolda {v} m/s süratle giderken fren yaparak duruyor. Dört demir fren diskinin toplam kütlesi {md} kg'dır. Frenleme sırasında kinetik enerjinin yüzde {eta} kadarı bu disklerde iç enerjiye dönüşürse disklerin sıcaklığı kaç °C artar? (Demirin öz ısısı c = 450 J/(kg·°C); ısı kaybı ihmal ediliyor.)",
+          "A car of mass {m} kg travelling at {v} m/s on a level road brakes to a stop. The four iron brake discs have a total mass of {md} kg. If {eta} percent of the kinetic energy becomes internal energy of these discs during braking, by how many °C does their temperature rise? (Specific heat of iron c = 450 J/(kg·°C); heat losses are ignored.)",
+          "Ein Auto der Masse {m} kg fährt mit {v} m/s auf ebener Straße und bremst bis zum Stillstand. {eta} % seiner kinetischen Energie werden zu innerer Energie der vier eisernen Bremsscheiben mit zusammen {md} kg. Um wie viele °C steigt deren Temperatur? (Spezifische Wärmekapazität von Eisen c = 450 J/(kg·°C); Wärmeverluste vernachlässigt.)")),
+        steps: X((w) => [
+          w("Kinetik enerji: ½·m·v² = ½·{m}·{v}² = {=m*v*v/2} J. Disklere geçen: Q = %{eta} · {=m*v*v/2} = {=eta/100*m*v*v/2} J.", "Kinetic energy: ½·m·v² = ½·{m}·{v}² = {=m*v*v/2} J. To the discs: Q = {eta}% · {=m*v*v/2} = {=eta/100*m*v*v/2} J.", "Kinetische Energie: ½·m·v² = ½·{m}·{v}² = {=m*v*v/2} J. An die Scheiben: Q = {eta} % · {=m*v*v/2} = {=eta/100*m*v*v/2} J."),
+          w("Q = m_d·c·ΔT ⇒ ΔT = {=eta/100*m*v*v/2}/({md}·450) = {y} °C.", "Q = m_d·c·ΔT ⇒ ΔT = {=eta/100*m*v*v/2}/({md}·450) = {y} °C.", "Q = m_S·c·ΔT ⇒ ΔT = {=eta/100*m*v*v/2}/({md}·450) = {y} °C.")]),
+      },
+      { // k2 şelale: düşen suyun potansiyel enerjisi suyu ısıtır
+        vars: { h: { values: [42, 84, 105, 126, 168, 210] }, y: "10 * h / 4200" },
+        where: [isInt("y", 2), ...dist(["y", "h / 4200", "2 * y", "y / 2", "10 * y"], 2)],
+        answer: "y", decimals: 2, distractors: ["h / 4200", "2 * y", "y / 2", "10 * y"],
+        figure: (v, f) => ID.selale(f, { h: "h = " + f.n(v.h) + " m", alt: CD(f, FC(f, "su", "water", "Wasser"), 4200) }),
+        text: X((w) => w("Bir şelalede su, havuzun {h} m yukarısından düşüyor. Suyun yukarıdaki hızı ihmal edilebilir ve düşmede kaybolan mekanik enerjinin tamamının suyun kendisinde iç enerjiye dönüştüğü kabul ediliyor. Havuza ulaşan suyun sıcaklığı kaç °C artar? (c_su = 4200 J/(kg·°C), g = 10 m/s²)",
+          "At a waterfall, water drops {h} m into a pool. Its speed at the top is negligible, and all the mechanical energy lost is assumed to become internal energy of the water itself. By how many °C does the temperature of the water reaching the pool rise? (c_water = 4200 J/(kg·°C), g = 10 m/s²)",
+          "An einem Wasserfall stürzt Wasser {h} m in ein Becken. Seine Geschwindigkeit oben ist vernachlässigbar, und die gesamte verlorene mechanische Energie soll zu innerer Energie des Wassers selbst werden. Um wie viele °C erwärmt sich das Wasser im Becken? (c_Wasser = 4200 J/(kg·°C), g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Her m kg su için potansiyel enerji m·g·h, iç enerjiye dönüşüyor: m·g·h = m·c·ΔT (kütle sadeleşir).", "For each m kg of water, m·g·h becomes internal energy: m·g·h = m·c·ΔT (the mass cancels).", "Für je m kg Wasser wird m·g·h zu innerer Energie: m·g·h = m·c·ΔT (die Masse kürzt sich)."),
+          w("ΔT = g·h/c = 10·{h}/4200 = {y} °C.", "ΔT = g·h/c = 10·{h}/4200 = {y} °C.", "ΔT = g·h/c = 10·{h}/4200 = {y} °C.")]),
+      },
+      { // k3 kurşun bilyeli tüp N kez ters çevriliyor
+        vars: { L: { values: [0.65, 1.3] }, N: { values: [50, 100, 150, 200] }, y: "N * 10 * L / 130" },
+        where: [isInt("y", 1), ...dist(["y", "y / 10", "2 * y", "y / 2", "y / N"], 1)],
+        answer: "y", distractors: ["y / 10", "2 * y", "y / 2", "y / N"],
+        figure: (v, f) => ID.tup(f, { L: "L = " + f.n(v.L) + " m", m: FC(f, "kurşun bilyeler", "lead shot", "Bleischrot"), N: FC(f, v.N + " kez ters çevrilir", "turned over " + v.N + " times", v.N + "-mal umgedreht") }),
+        text: X((w) => w("Boyu {L} m olan, iki ucu kapalı, ısı yalıtımlı bir karton tüpün içinde bir avuç kurşun bilye vardır. Tüp düşey tutulup hızla {N} kez ters çevriliyor; her çevirmede bilyeler tüpün bir ucundan öbür ucuna düşüyor ve dipte duruyor. Düşmede kaybolan enerjinin tamamı bilyelerde iç enerjiye dönüşürse bilyelerin sıcaklığı kaç °C artar? (Kurşunun öz ısısı c = 130 J/(kg·°C), g = 10 m/s²)",
+          "A handful of lead shot is inside an insulated cardboard tube {L} m long, closed at both ends. The tube is held vertically and quickly turned over {N} times; each time the shot falls from one end to the other and comes to rest. If all the energy lost in the falls becomes internal energy of the shot, by how many °C does its temperature rise? (Specific heat of lead c = 130 J/(kg·°C), g = 10 m/s²)",
+          "In einem wärmeisolierten, beidseitig verschlossenen Papprohr der Länge {L} m liegt eine Handvoll Bleischrot. Das Rohr wird senkrecht gehalten und {N}-mal schnell umgedreht; jedes Mal fällt der Schrot von einem Ende zum anderen und kommt zur Ruhe. Um wie viele °C steigt seine Temperatur, wenn die gesamte beim Fallen verlorene Energie zu innerer Energie des Schrots wird? (Spezifische Wärmekapazität von Blei c = 130 J/(kg·°C), g = 10 m/s²)")),
+        steps: X((w) => [
+          w("Her çevirmede bilyeler L kadar düşer; {N} çevirmede iç enerjiye dönüşen: N·m·g·L.", "In each turn the shot falls L; over {N} turns the energy turned into internal energy is N·m·g·L.", "Bei jeder Drehung fällt der Schrot um L; bei {N} Drehungen werden N·m·g·L zu innerer Energie."),
+          w("N·m·g·L = m·c·ΔT ⇒ ΔT = {N}·10·{L}/130 = {y} °C (bilye kütlesi sadeleşir).", "N·m·g·L = m·c·ΔT ⇒ ΔT = {N}·10·{L}/130 = {y} °C (the mass of the shot cancels).", "N·m·g·L = m·c·ΔT ⇒ ΔT = {N}·10·{L}/130 = {y} °C (die Masse kürzt sich).")]),
+      },
+      { // k4 çekiçle demir blok dövülüyor
+        vars: { mc: { values: [1, 1.5, 2] }, v: { values: [6, 8, 10, 12] }, N: { values: [20, 25, 30, 45, 50, 60] }, mb: { values: [0.5, 1, 1.5, 2] }, y: "0.5 * N * mc * v * v / 2 / (mb * 450)" },
+        where: ["y >= 1", "y <= 40", isInt("y", 1), ...dist(["y", "2 * y", "y / N", "4 * y", "y / 2"], 1)],
+        answer: "y", distractors: ["2 * y", "y / N", "4 * y", "y / 2"],
+        figure: (v, f) => ID.cekic(f, { mc: KG(f, "m_ç", v.mc), v: "v = " + f.n(v.v) + " m/s", blok: FC(f, "demir: " + f.n(v.mb) + " kg", "iron: " + f.n(v.mb) + " kg", "Eisen: " + f.n(v.mb) + " kg"), N: FC(f, v.N + " vuruş", v.N + " blows", v.N + " Schläge") }),
+        text: X((w) => w("Bir demirci, kütlesi {mb} kg olan bir demir bloğa {mc} kg kütleli çekiçle {N} kez vuruyor. Çekiç her vuruşta bloğa {v} m/s süratle çarpıp duruyor ve kinetik enerjisinin yarısı blokta iç enerjiye dönüşüyor. Bloğun sıcaklığı kaç °C artar? (Demirin öz ısısı c = 450 J/(kg·°C); ısı kaybı ihmal ediliyor.)",
+          "A blacksmith strikes an iron block of mass {mb} kg {N} times with a {mc} kg hammer. Each time the hammer hits the block at {v} m/s and stops, and half of its kinetic energy becomes internal energy of the block. By how many °C does the block's temperature rise? (Specific heat of iron c = 450 J/(kg·°C); heat losses ignored.)",
+          "Ein Schmied schlägt {N}-mal mit einem {mc}-kg-Hammer auf einen Eisenblock der Masse {mb} kg. Der Hammer trifft jedes Mal mit {v} m/s auf und kommt zur Ruhe; die Hälfte seiner kinetischen Energie wird zu innerer Energie des Blocks. Um wie viele °C steigt dessen Temperatur? (Spezifische Wärmekapazität von Eisen c = 450 J/(kg·°C); Wärmeverluste vernachlässigt.)")),
+        steps: X((w) => [
+          w("Bir vuruşta çekicin kinetik enerjisi ½·{mc}·{v}² = {=mc*v*v/2} J; bloğa geçen yarısı. {N} vuruşta Q = {N}·{=mc*v*v/4} = {=N*mc*v*v/4} J.", "Per blow the hammer has ½·{mc}·{v}² = {=mc*v*v/2} J; half goes to the block. Over {N} blows Q = {N}·{=mc*v*v/4} = {=N*mc*v*v/4} J.", "Pro Schlag hat der Hammer ½·{mc}·{v}² = {=mc*v*v/2} J; die Hälfte geht an den Block. Bei {N} Schlägen Q = {N}·{=mc*v*v/4} = {=N*mc*v*v/4} J."),
+          w("ΔT = Q/(m·c) = {=N*mc*v*v/4}/({mb}·450) = {y} °C.", "ΔT = Q/(m·c) = {=N*mc*v*v/4}/({mb}·450) = {y} °C.", "ΔT = Q/(m·c) = {=N*mc*v*v/4}/({mb}·450) = {y} °C.")]),
+      },
+      { // k5 kurşun mermi çelik levhaya çarpıp duruyor
+        vars: { v: { values: [208, 260, 312, 364] }, y: "0.5 * v * v / 2 / 130" },
+        where: ["y < 320", isInt("y", 1), ...dist(["y", "2 * y", "y / 2", "4 * y", "v / 130"], 1)],
+        answer: "y", distractors: ["2 * y", "y / 2", "4 * y", "v / 130"],
+        figure: (v, f) => ID.mermi(f, { m: FC(f, "kurşun mermi", "lead bullet", "Bleigeschoss"), v: "v = " + f.n(v.v) + " m/s", hedef: "levha", M: FC(f, "çelik levha", "steel plate", "Stahlplatte") }),
+        text: X((w) => w("Kurşundan yapılmış bir mermi {v} m/s süratle kalın bir çelik levhaya çarpıp duruyor. Merminin kinetik enerjisinin yarısının mermide iç enerjiye dönüştüğü kabul edilirse merminin sıcaklığı kaç °C artar? (Kurşunun öz ısısı c = 130 J/(kg·°C))",
+          "A lead bullet hits a thick steel plate at {v} m/s and stops. If half of its kinetic energy is assumed to become internal energy of the bullet, by how many °C does the bullet's temperature rise? (Specific heat of lead c = 130 J/(kg·°C))",
+          "Ein Bleigeschoss trifft mit {v} m/s auf eine dicke Stahlplatte und bleibt stecken. Wenn die Hälfte seiner kinetischen Energie zu innerer Energie des Geschosses wird, um wie viele °C steigt seine Temperatur? (Spezifische Wärmekapazität von Blei c = 130 J/(kg·°C))")),
+        steps: X((w) => [
+          w("Mermide iç enerjiye dönüşen: Q = ½·(½·m·v²) = m·v²/4.", "Energy turned into the bullet's internal energy: Q = ½·(½·m·v²) = m·v²/4.", "Zu innerer Energie des Geschosses: Q = ½·(½·m·v²) = m·v²/4."),
+          w("m·v²/4 = m·c·ΔT ⇒ ΔT = {v}²/(4·130) = {y} °C (kütle sadeleşir).", "m·v²/4 = m·c·ΔT ⇒ ΔT = {v}²/(4·130) = {y} °C (the mass cancels).", "m·v²/4 = m·c·ΔT ⇒ ΔT = {v}²/(4·130) = {y} °C (die Masse kürzt sich).")]),
+      },
+    ],
+  });
 })();
