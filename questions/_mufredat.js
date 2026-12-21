@@ -1901,6 +1901,10 @@ QB.curriculum({
   "fiz12-cembersel-tumsek-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareket (tümsek ve çukurda tepki kuvveti)
   "fiz12-cembersel-tumsek-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareket (tümsek ve çukurda tepki kuvveti)
   "fiz12-cembersel-tumsek-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (tümsek ve çukurda tepki kuvveti)
+  "fiz12-cembersel-vites-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareket (bisiklet vitesi, dişli ve zincir)
+  "fiz12-cembersel-vites-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareket (bisiklet vitesi, dişli ve zincir)
+  "fiz12-cembersel-vites-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareket (bisiklet vitesi, dişli ve zincir)
+  "fiz12-cembersel-vites-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (bisiklet vitesi, dişli ve zincir)
   // --- questions/fizik-12-vektor.js (#222) ---
   "fiz12-vektor-ip-yay-kolay": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
   "fiz12-vektor-ip-yay-ters-orta": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)

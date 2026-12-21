@@ -582,4 +582,41 @@ S["fiz12-cembersel-tumsek-acik"] = { parts: {
   2: (s) => r(tcBol((v) => tcN(1, v, s.R, true), 0, 1000), 1),
 } };
 
+// c12-vites: zincir boyunca çevre hızları eşitlenir (diş adımı p ile r = N·p/(2π)), tekerlek kaymadan yuvarlanır (v = ωR).
+// Açılar adım adım biriktirilerek (tur sayıları) ve sayısal türevle (hızlar) bulunur.
+const bvP = 0.0127; // zincir adımı (m) — oranlarda sadeleşir
+const bvRad = (N) => N * bvP / (2 * Math.PI);
+const bvArka = (n, N1, N2) => { const w1 = 2 * Math.PI * n / 60, vz = w1 * bvRad(N1); return vz / bvRad(N2) * 60 / (2 * Math.PI); }; // dev/dk
+const bvHiz = (n, N1, N2, R) => bvArka(n, N1, N2) * 2 * Math.PI / 60 * R;
+const bvBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const md = (lo + hi) / 2; if (fn(lo) * fn(md) <= 0) hi = md; else lo = md; } return (lo + hi) / 2; };
+S["fiz12-cembersel-vites-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(bvArka(s.n, s.N1, s.N2));
+  if (k === 2) return r(bvHiz(s.n, s.N1, s.N2, s.R), 1);
+  if (k === 3) return Math.round(2 * Math.PI * s.n / 60 * s.r1);
+  if (k === 4) return Math.round(bvBol((n) => bvHiz(n, 1, 1, s.R) - s.v, 0, 1e5));
+  return Math.round(bvBol((n) => bvHiz(n, s.N1, s.N2, s.R) - s.v, 0, 1e5));
+};
+S["fiz12-cembersel-vites-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(bvHiz(70, 48, s.N2b, 0.35) / bvHiz(70, 48, s.N2a, 0.35), 2);
+  if (k === 2) { const w = s.v / s.R, dt = 1e-5, p = (t) => [s.R * Math.cos(w * t), s.R * Math.sin(w * t)], a = p(-dt), b = p(0), c = p(dt); return Math.round(Math.hypot((a[0] - 2 * b[0] + c[0]) / (dt * dt), (a[1] - 2 * b[1] + c[1]) / (dt * dt))); }
+  if (k === 3) return r(bvHiz(60, s.N1, s.N2, s.R), 2); // 60 dev/dk = 1 tur/s ⇒ 1 s'deki yol
+  if (k === 4) { const zh = 2 * Math.PI * s.n / 60 * bvRad(s.N1); return r(zh / bvP, 1); } // zincir hızı / adım
+  { const w = s.v / 0.3, R = 0.3, dt = 1e-6, pos = (t) => [s.v * t + R * Math.sin(w * t), R + R * Math.cos(w * t)]; const a = pos(-dt), c = pos(dt); return r(Math.hypot((c[0] - a[0]) / (2 * dt), (c[1] - a[1]) / (2 * dt)), 1); }
+};
+S["fiz12-cembersel-vites-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(bvBol((n) => bvHiz(n, s.N1b, s.N2b, 0.35) - bvHiz(s.n, s.N1a, s.N2a, 0.35), 0, 1e5));
+  if (k === 2) { const a = s.v / s.t, M = 100000, dt = s.t / M; let x = 0, v = 0; for (let i = 0; i < M; i++) { x += (v + a * dt / 2) * dt; v += a * dt; } return r(x / (2 * Math.PI * s.R), 1); }
+  if (k === 3) { const w = 2 * Math.PI * s.n / 60; return r(w * w * s.l, 1); }
+  if (k === 4) { const wp = 1, u = wp * s.l, v = bvHiz(60 / (2 * Math.PI), s.N1, s.N2, s.R); return r(u / v, 3); }
+  return Math.round(s.d / (2 * Math.PI * s.R) / (bvArka(1, s.N1, s.N2)));
+};
+S["fiz12-cembersel-vites-acik"] = { parts: {
+  0: (s) => Math.round(bvArka(s.n, s.N1, s.N2)),
+  1: (s) => r(bvHiz(s.n, s.N1, s.N2, s.R), 1),
+  2: (s) => r(bvHiz(60, s.N1, s.N2, s.R), 2),
+} };
+
 module.exports = S;
