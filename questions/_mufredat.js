@@ -1892,6 +1892,10 @@ QB.curriculum({
   "fiz12-atom-aktivite-orta": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür)
   "fiz12-atom-aktivite-zor": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür)
   "fiz12-atom-aktivite-acik": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür)
+  "fiz12-atom-q-degeri-kolay": 12,  // FİZ.12.4.8 nükleer enerji / tepkimeler
+  "fiz12-atom-q-degeri-orta": 12,  // FİZ.12.4.8 nükleer enerji / tepkimeler
+  "fiz12-atom-q-degeri-zor": 12,  // FİZ.12.4.8 nükleer enerji / tepkimeler
+  "fiz12-atom-q-degeri-acik": 12,  // FİZ.12.4.8 nükleer enerji / tepkimeler
   "fiz12-atom-moseley-kolay": 12,  // FİZ.12.4.7 (karakteristik X ışınları, Moseley yasası)
   "fiz12-atom-moseley-orta": 12,  // FİZ.12.4.7 (karakteristik X ışınları, Moseley yasası)
   "fiz12-atom-moseley-zor": 12,  // FİZ.12.4.7 (karakteristik X ışınları, Moseley yasası)

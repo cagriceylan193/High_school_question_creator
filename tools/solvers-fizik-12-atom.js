@@ -146,4 +146,42 @@ S["fiz12-atom-aktivite-zor"] = (s) => {
   return y1(bolAk((t) => kalanA(t, s.T) - 1 / s.r, 0, 1e5));
 };
 S["fiz12-atom-aktivite-acik"] = { parts: { 0: (s) => Math.round(s.A0 * kalanA(s.t, s.T)), 1: (s) => Math.round(1000 * L2A / s.T) / 1000 } };
+// a12-q-degeri: Q kütle tablosundan ayrıca hesaplanır; kinetik enerji paylaşımı momentum korunumu ile sayısal çözülür.
+const KT = { "1H": 1.007825, n: 1.008665, "2H": 2.014102, "3H": 3.016049, "3He": 3.016029, "4He": 4.002603, "6Li": 6.015123, "7Li": 7.016004, "14N": 14.003074, "17O": 16.999132, "226Ra": 226.02541, "222Rn": 222.017578, "210Po": 209.982874, "206Pb": 205.974465 };
+const qOf = (a, b) => (a.reduce((x, k) => x + KT[k], 0) - b.reduce((x, k) => x + KT[k], 0)) * 931.5;
+const TEP = { dt: [["2H", "3H"], ["4He", "n"]], dd: [["2H", "2H"], ["3He", "n"]], dhe3: [["2H", "3He"], ["4He", "1H"]], li6n: [["6Li", "n"], ["4He", "3H"]], pli7: [["1H", "7Li"], ["4He", "4He"]], ra: [["226Ra"], ["222Rn", "4He"]], po: [["210Po"], ["206Pb", "4He"]], n14: [["14N", "4He"], ["17O", "1H"]], tp: [["3H", "1H"], ["3He", "n"]] };
+const qT = (k) => qOf(...TEP[k]);
+const q2 = (x) => Math.round(x * 100) / 100;
+// Durgun ananın iki parçaya bölünmesi: p eşit; K1 + K2 = Q ⇒ K1 bulunur (kökle)
+const payK = (Q, m1, m2) => bolAk((K1) => K1 + K1 * m1 / m2 - Q, 0, Q);
+S["fiz12-atom-q-degeri-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return q2(qT(["dt", "dd", "dhe3"][s.i - 1]));
+  if (k === 2) return q2(qT(["ra", "po"][s.i - 1]));
+  if (k === 3) return q2(s.x * 1e-3 * 931.5);
+  if (k === 4) return q2(qT(["pli7", "li6n"][s.i - 1]));
+  const key = ["dt", "dd", "dhe3"][s.i - 1];
+  const nuk = { dt: 5, dd: 4, dhe3: 5 }[key];
+  return q2((s.Q / nuk) / (173.3 / 236));
+};
+S["fiz12-atom-q-degeri-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return q2(s.Q / 931.5 * 1000);
+  if (k === 2) return q2(-qT(["n14", "tp"][s.i - 1]));
+  if (k === 3) return q2(payK(s.Q, 4, s.Ad));
+  if (k === 4) return q2(s.P * 1e6 / (s.Q * 1.6e-13) / 1e18);
+  const key = ["dt", "dd", "dhe3"][s.i - 1], mk = TEP[key][0].reduce((x, n) => x + KT[n], 0);
+  return q2(s.Q * 1.6e-13 / (mk * 1.66e-27) / 1e14);
+};
+S["fiz12-atom-q-degeri-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const N = s.m * 1e-3 / ((KT["2H"] + KT["3H"]) * 1.66e-27); return q2(N * s.Q * 1.6e-13 / 1e11); }
+  if (k === 2) return Math.round(1000 * (s.Q - payK(s.Q, 4, s.Ad)));
+  if (k === 3) { const N = s.P * 1e6 * 86400 / (200 * 1.6e-13); return Math.round(N / 6e23 * 235); }
+  if (k === 4) { const N = s.k * 3.8e26 / (26.7 * 1.6e-13); return q2(4 * N * 1.67e-27 / 1e11); }
+  // eşik: kütle merkezi çerçevesinde kullanılabilir enerji = K·m_X/(m_a + m_X) = |Q|
+  return q2(bolAk((K) => K * s.mX / (s.ma + s.mX) - s.A, 0, 100));
+};
+S["fiz12-atom-q-degeri-acik"] = { parts: { 0: (s) => q2(qT(["dt", "dd", "dhe3"][s.i - 1]) / 0.9315), 1: (s) => q2(qT(["dt", "dd", "dhe3"][s.i - 1])) } };
+
 module.exports = S;
