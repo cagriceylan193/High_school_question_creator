@@ -471,5 +471,11 @@
     "matematik-10-pist-agirlik.js": "10 tyt",
     "matematik-9-abakus-nokta.js": "9 10 tyt",
     "matematik-10-trig-dik.js": "10 tyt",
+    "matematik-9-cubuk-sihirli.js": "9 tyt",
+    "matematik-10-katlama-sargi.js": "10 tyt",
+    "matematik-9-uzaklik-ayna.js": "9 tyt",
+    "matematik-10-kosegen-kare.js": "10 tyt",
+    "matematik-12-daire-koni-top.js": "12 ayt",
+    "matematik-10-sifre-log-kup.js": "9 10 11 tyt ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
