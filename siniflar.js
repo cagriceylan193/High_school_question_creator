@@ -405,5 +405,12 @@
     "matematik-trigonometri3.js": "12 ayt",
     "matematik-analitik2.js": "ayt",
     "matematik-fonksiyon3.js": "ayt",
+    "matematik-analiz3.js": "12 ayt",
+    "matematik-sayma2.js": "ayt",
+    "matematik-fonksiyon4.js": "ayt",
+    "matematik-geometri5.js": "tyt ayt",
+    "matematik-geometri6.js": "tyt",
+    "matematik-diziler2.js": "ayt",
+    "matematik-problemler5.js": "tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
