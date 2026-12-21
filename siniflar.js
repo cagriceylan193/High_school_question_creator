@@ -432,5 +432,15 @@
     "matematik-11-grafik.js": "11 ayt",
     "matematik-10-koordinat.js": "10 tyt",
     "matematik-yazili12.js": "12",
+    "matematik-9-grafik-okuma.js": "9 tyt",
+    "matematik-10-parabol-model.js": "10 tyt",
+    "matematik-12-kiris.js": "12 tyt",
+    "matematik-10-trig-uygulama.js": "10 tyt",
+    "matematik-9-algoritma.js": "9 tyt",
+    "matematik-10-cebir-model.js": "10 tyt",
+    "matematik-9-sekil-problem.js": "9 tyt",
+    "matematik-9-grafik-yon.js": "9 10 tyt",
+    "matematik-9-kati-yol.js": "9 tyt",
+    "matematik-9-uygulama-geometri.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
