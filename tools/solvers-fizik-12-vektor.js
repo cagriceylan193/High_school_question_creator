@@ -591,4 +591,40 @@ S["fiz12-vektor-yelken-acik"] = { parts: {
   2: (s) => r(ykBol((v) => s.c * v * v - ykK(s.F, ykB(s))[0], 0, 1000), 1),
 } };
 
+// v12-tirmanici: kuvvetler birim vektörlerle yazılır, iki bilinmeyenli denge (ΣF = 0) Cramer ile çözülür.
+// Açılar tablodaki sinüs/kosinüs değerlerinden birim vektöre çevrilir (ip yönü (−sin α, cos α): duvara doğru ve yukarı).
+const tmCr = (a, b, c, d, e, f2) => { const D = a * d - b * c; return [(e * d - b * f2) / D, (a * f2 - e * c) / D]; }; // a x + b y = e, c x + d y = f
+const tmTab = { 37: [0.6, 0.8], 53: [0.8, 0.6], 60: [0.87, 0.5] };
+const tmDuvar = (m, sn, cs, F = 0, fs = 0) => { const W = m * g; return tmCr(sn, -1, cs, 0, -F, W - fs); }; // [T, N]: x: T·sn − N + F = 0 (F duvara doğru), y: T·cs + fs − W = 0
+const tmBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const m2 = (lo + hi) / 2; if (fn(lo) * fn(m2) <= 0) hi = m2; else lo = m2; } return (lo + hi) / 2; };
+S["fiz12-vektor-tirmanici-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(tmDuvar(s.m, s.sn, s.cs)[0]);
+  if (k === 2) return Math.round(tmDuvar(s.m, s.sn, s.cs)[1]);
+  if (k === 3) return r(tmBol((a) => tmDuvar(s.m, Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180))[0] - s.T, 0, 89.9), 1);
+  if (k === 4) { const [T] = tmDuvar(s.m, s.N / Math.hypot(s.m * g, s.N), s.m * g / Math.hypot(s.m * g, s.N)); return Math.round(T); }
+  return r(tmBol((m) => tmDuvar(m, s.sn, s.cs)[0] - s.T, 0, 1000), 1);
+};
+S["fiz12-vektor-tirmanici-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(tmDuvar(s.m, s.sn, s.cs, 0, s.fs)[0]);
+  if (k === 2) return Math.round(tmDuvar(s.m + s.mb, s.sn, s.cs)[1]);
+  if (k === 3) return r(tmBol((a) => { const [T, N] = tmDuvar(1, Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)); return N / T - s.N / s.T; }, 0, 89.9), 1);
+  if (k === 4) return r(tmBol((a) => { const [, N] = tmDuvar(1, Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)); return N / g - s.kq; }, 0, 89.9), 1);
+  { const [s1, c1] = tmTab[s.a1], [s2, c2] = tmTab[s.a2]; return Math.round(tmCr(-s1, s2, c1, c2, 0, s.m * g)[0]); } // T₁(−sin α₁, cos α₁) + T₂(sin α₂, cos α₂) = (0, mg)
+};
+S["fiz12-vektor-tirmanici-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(tmCr(s.cs + s.mu * s.sn, 0, 0, 1, s.m * g, 0)[0]); // sınırda: T·cos + μT·sin = mg
+  if (k === 2) { const [T] = tmCr(1, 1, 1, -1, (s.m + s.mc) * g, 0); return Math.round(T); } // iki kol: T₁ + T₂ = W, T₁ = T₂
+  if (k === 3) { const sn = s.d / s.L, cs = Math.sqrt(1 - sn * sn); return Math.round(tmDuvar(s.m, sn, cs)[0]); }
+  if (k === 4) return Math.round(tmDuvar(s.m, s.sn, s.cs, s.F)[1]);
+  { const [sa, ca] = s.j === 1 ? [0.8, 0.6] : [0.87, 0.5], [sb, cb] = s.j === 1 ? [0.6, 0.8] : [0.5, 0.87]; return Math.round(tmCr(sa, -cb, ca, sb, 0, s.m * g)[0]); } // T(sin α, cos α) + F(−cos β, sin β) = (0, mg)
+};
+S["fiz12-vektor-tirmanici-acik"] = { parts: {
+  0: (s) => Math.round(tmDuvar(s.m, s.sn, s.cs)[0]),
+  1: (s) => Math.round(tmDuvar(s.m, s.sn, s.cs)[1]),
+  2: (s) => Math.round(tmDuvar(s.m + 10, s.sn, s.cs)[0]),
+} };
+
 module.exports = S;
