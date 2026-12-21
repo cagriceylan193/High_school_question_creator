@@ -302,4 +302,39 @@ S["fiz12-cembersel-acisal-ivme-acik"] = { parts: {
   2: (s) => { const w0 = aiRpm(s.n); return ai(aiSim(w0, -w0 / s.t, s.t / 2).w * s.r, 2); },
 } };
 
+// --- c12-zincirli-salincak: verilen ω için zincirin denge açısı ikiye bölmeyle bulunur (tan θ = ω²(r₀ + L sin θ)/g); ters sorular ω üzerinden ---
+const zsAci = { 37: Math.asin(0.6), 53: Math.asin(0.8) };
+const zsDenge = (w, r0, L) => { let lo = 0, hi = Math.PI / 2 - 1e-9; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (Math.tan(m) - w * w * (r0 + L * Math.sin(m)) / 10 < 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+const zsW = (th, r0, L) => { let lo = 0, hi = 50; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (zsDenge(m, r0, L) < th) lo = m; else hi = m; } return (lo + hi) / 2; };
+const zsr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-cembersel-zincirli-salincak-kolay"] = (s) => {
+  const k = s.kurgu, th = zsAci[s.th];
+  if (k === 1) return zsr(s.r0 + s.L * Math.sin(th), 1);
+  if (k === 2) return zsr(Math.hypot(s.m * 10, s.m * 10 * Math.tan(th)), 0);
+  if (k === 3) { const w = zsW(th, s.r0, s.L); return zsr(w * (s.r0 + s.L * Math.sin(th)), 2); }
+  if (k === 4) return zsr(zsW(th, s.r0, s.L), 2);
+  return zsr(2 * Math.PI / zsW(th, s.r0, s.L), 2);
+};
+S["fiz12-cembersel-zincirli-salincak-orta"] = (s) => {
+  const k = s.kurgu, th = zsAci[s.th];
+  if (k === 1) { const w = s.v / s.R; return zsr(Math.tan(zsDenge(w, s.R, 0)), 2); }
+  if (k === 2) return zsr(s.m * Math.pow(zsW(th, 3, 4), 2) * (3 + 4 * Math.sin(th)), 0);
+  if (k === 3) return zsr(zsW(th, s.r0, s.L) * 60 / (2 * Math.PI), 1);
+  if (k === 4) return zsr(s.L - s.L * Math.cos(th), 2);
+  const w = zsW(th, s.r0, s.L), R = s.r0 + s.L * Math.sin(th); return zsr(0.5 * s.m * w * w * R * R, 0);
+};
+S["fiz12-cembersel-zincirli-salincak-zor"] = (s) => {
+  const k = s.kurgu, th = zsAci[s.th];
+  if (k === 1) { const w = zsW(th, s.r0, s.L), R = s.r0 + s.L * Math.sin(th); return zsr(0.5 * s.m * w * w * R * R + s.m * 10 * s.L * (1 - Math.cos(th)), 0); }
+  if (k === 2) { const w = 2 * Math.PI / s.T; let lo = 0, hi = 100; for (let i = 0; i < 200; i++) { const r0 = (lo + hi) / 2; if (zsDenge(w, r0, s.L) < th) lo = r0; else hi = r0; } return zsr((lo + hi) / 2, 2); }
+  if (k === 3) { const thm = Math.acos(s.m * 10 / s.Tm); return zsr(zsW(thm, s.r0, s.L), 2); }
+  if (k === 4) { let lo = 0, hi = 100; for (let i = 0; i < 200; i++) { const L = (lo + hi) / 2; if (zsDenge(s.w, s.r0, L) < th) lo = L; else hi = L; } return zsr((lo + hi) / 2, 2); }
+  return zsr(zsW(zsAci[37], s.r0, s.L) / zsW(zsAci[53], s.r0, s.L), 2);
+};
+S["fiz12-cembersel-zincirli-salincak-acik"] = { parts: {
+  0: (s) => zsr(s.r0 + s.L * Math.sin(zsAci[s.th]), 1),
+  1: (s) => { const th = zsAci[s.th], w = zsW(th, s.r0, s.L); return zsr(w * (s.r0 + s.L * Math.sin(th)), 2); },
+  2: (s) => zsr(s.m * 10 / Math.cos(zsAci[s.th]), 0),
+} };
+
 module.exports = S;

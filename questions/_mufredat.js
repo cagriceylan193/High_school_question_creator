@@ -1873,6 +1873,10 @@ QB.curriculum({
   "fiz12-cembersel-acisal-ivme-orta": 0,  // açısal ivmeli dönme Maarif 12 programında yok (AYT)
   "fiz12-cembersel-acisal-ivme-zor": 0,  // açısal ivmeli dönme Maarif 12 programında yok (AYT)
   "fiz12-cembersel-acisal-ivme-acik": 0,  // açısal ivmeli dönme Maarif 12 programında yok (AYT)
+  "fiz12-cembersel-zincirli-salincak-kolay": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
+  "fiz12-cembersel-zincirli-salincak-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
+  "fiz12-cembersel-zincirli-salincak-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
+  "fiz12-cembersel-zincirli-salincak-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (merkezcil kuvvetin kaynağı)
   // --- questions/fizik-12-vektor.js (#222) ---
   "fiz12-vektor-ip-yay-kolay": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
   "fiz12-vektor-ip-yay-ters-orta": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
