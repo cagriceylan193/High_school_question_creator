@@ -237,4 +237,34 @@ S["fiz12-cembersel-surtunmeli-viraj-zor"] = (s) => {
 };
 S["fiz12-cembersel-surtunmeli-viraj-acik"] = { parts: { 0: (s) => r(vSinir(s.r, s.t, s.mu, true), 1), 1: (s) => r(vSinir(s.r, s.t, s.mu, false), 1) } };
 
+// c12-donen-sivi: yüzeyde her küçük sıvı parçası için eğim dz/dr = ω²r/g (Newton: tanθ = a_merkezcil/g); yüzey yüksekliği
+// bu eğimin r boyunca sayısal toplamıyla, merkezin inmesi hacim korunumunun sayısal tümleviyle bulunur.
+const yuzeyZ = (w, R, g = 10) => { const N = 4000, dr = R / N; let z = 0; for (let i = 0; i < N; i++) { const r = (i + 0.5) * dr; z += w * w * r / g * dr; } return z; };
+const merkezInme = (w, R) => { const N = 4000, dr = R / N; let z = 0, V = 0; for (let i = 0; i < N; i++) { const r0 = i * dr, r1 = r0 + dr, z1 = z + w * w * (r0 + dr / 2) / 10 * dr; V += (z + z1) / 2 * 2 * Math.PI * (r0 + dr / 2) * dr; z = z1; } return V / (Math.PI * R * R); }; // yüzeyin ortalama yüksekliği (merkezden), tek geçişte
+const dsBol = (g, lo, hi) => { const a = g(lo) > 0; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if ((g(m) > 0) === a) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-cembersel-donen-sivi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 5) return r(yuzeyZ(s.w, s.R) * 100, 1);
+  if (k === 2) return r(s.w * s.w * s.r / 10, 2);
+  if (k === 3) return r(yuzeyZ(2 * Math.PI * s.n / 60, s.R) * 100, 1);
+  return r(merkezInme(s.w, s.R) * 100, 1);
+};
+S["fiz12-cembersel-donen-sivi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(dsBol((w) => yuzeyZ(w, s.R) - s.h / 100, 0.01, 200), 2);
+  if (k === 2) return r(dsBol((R) => yuzeyZ(s.w, R) - s.h / 100, 0.001, 5) * 100, 1);
+  if (k === 3) return Math.round(dsBol((w) => yuzeyZ(w, s.R) - s.h / 100, 0.01, 200) * 60 / (2 * Math.PI));
+  if (k === 4) return r(dsBol((rr) => s.w * s.w * rr / 10 - 1, 0, 10) * 100, 1);
+  return r(yuzeyZ(s.w2, 0.1) / yuzeyZ(s.w1, 0.1), 2);
+};
+S["fiz12-cembersel-donen-sivi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(dsBol((w) => merkezInme(w, s.R) - s.H0 / 100, 0.01, 200), 2);
+  if (k === 2) return r(dsBol((w) => yuzeyZ(w, s.R) - merkezInme(w, s.R) - (s.Hc - s.H0) / 100, 0.01, 200), 2);
+  if (k === 3) return Math.round(1000 * 10 * yuzeyZ(s.w, s.R));
+  if (k === 4) return r((yuzeyZ(s.w, s.r2) - yuzeyZ(s.w, s.r1)) * 100, 1);
+  { const w = 2 * Math.PI * s.n / 60, R = 1, z = yuzeyZ(w, R); return r(R * R / (4 * z), 2); }
+};
+S["fiz12-cembersel-donen-sivi-acik"] = { parts: { 0: (s) => r(yuzeyZ(s.w, s.R) * 100, 1), 1: (s) => r(s.w * s.w * s.R / 10, 2) } };
+
 module.exports = S;
