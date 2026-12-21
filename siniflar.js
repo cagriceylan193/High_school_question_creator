@@ -492,5 +492,10 @@
     "matematik-10-havuz-oran-menu.js": "10 tyt",
     "matematik-11-binom-gelgit-arazi.js": "11 ayt",
     "matematik-12-donel-kare-faiz.js": "12 ayt",
+    "matematik-9-para-cit-ortalama.js": "9 tyt",
+    "matematik-9-saat-kibrit-cerceve.js": "9 10 tyt",
+    "matematik-10-cati-oda-kutu.js": "10 tyt",
+    "matematik-11-oteleme-tekne-tarife.js": "11 ayt",
+    "matematik-12-cit-riemann-tribun.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

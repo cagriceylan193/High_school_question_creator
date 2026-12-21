@@ -492,6 +492,11 @@
     "matematik-10-havuz-oran-menu.js",
     "matematik-11-binom-gelgit-arazi.js",
     "matematik-12-donel-kare-faiz.js",
+    "matematik-9-para-cit-ortalama.js",
+    "matematik-9-saat-kibrit-cerceve.js",
+    "matematik-10-cati-oda-kutu.js",
+    "matematik-11-oteleme-tekne-tarife.js",
+    "matematik-12-cit-riemann-tribun.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
