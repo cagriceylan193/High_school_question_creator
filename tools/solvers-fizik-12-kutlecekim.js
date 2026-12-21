@@ -126,4 +126,34 @@ S["fiz12-kutlecekim-gelgit-zor"] = (s) => {
 };
 S["fiz12-kutlecekim-gelgit-acik"] = { parts: { 0: (s) => t2(gelgitT(GG * s.M * 1e22, s.d * 1e8, 1.28e7) * 1e6), 1: (s) => t2(gelgitT(s.M * 1e22, s.d * 1e8, 1) / gelgitT(2e30, 1.5e11, 1)) } };
 
+// k12-yorunge-enerji: enerji, dairesel yörüngede kuvvet dengesinden (v² = GM/r) ve U = −GMm/r'den ayrı ayrı hesaplanır.
+const GMd = 10 * 6.4e6 * 6.4e6, Rd = 6.4e6;
+const yorE = (GM, m, r) => { const v2 = GM / r; return 0.5 * m * v2 - GM * m / r; }; // toplam mekanik enerji (J)
+const yuzE = (GM, m, R) => -GM * m / R;
+S["fiz12-kutlecekim-yorunge-enerji-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return t1(-yorE(GMd, s.m, s.n * Rd) / 1e9);
+  if (k === 2) return t1(0.5 * s.m * GMd / (Rd + s.h * 1000) / 1e9);
+  if (k === 3) return t2(yorE(1, 1, s.k) / yorE(1, 1, 1));
+  if (k === 4) return t1((yorE(GMd, s.m, s.n * Rd) - yuzE(GMd, s.m, Rd)) / 1e9);
+  return t1(-yorE(GG * s.a * 1e24, 1000, s.b * 1e7) / 1e9);
+};
+S["fiz12-kutlecekim-yorunge-enerji-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return t1((yorE(GMd, s.m, s.n2 * Rd) - yorE(GMd, s.m, s.n1 * Rd)) / 1e9);
+  if (k === 2) return Math.round(sifirX((r) => -yorE(GMd, s.m, r) - s.E * 1e9, Rd * 0.5, Rd * 100) / 1000 - 6400);
+  if (k === 3) { const E2 = yorE(GMd, s.m, s.n * Rd) - s.dE * 1e9, r2 = sifirX((r) => yorE(GMd, s.m, r) - E2, Rd * 0.1, Rd * 100); return t1(0.5 * s.m * GMd / r2 / 1e9); }
+  if (k === 4) return t2((yorE(1, 1, s.n) - yuzE(1, 1, 1)) / (0 - yuzE(1, 1, 1)));
+  return Math.round(sifirX((r) => 0.5 * s.m * GMd / r - s.K * 1e9, Rd * 0.1, Rd * 100) / 1000);
+};
+S["fiz12-kutlecekim-yorunge-enerji-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return t1((yorE(GMd, s.m, Rd + s.h2 * 1000) - yorE(GMd, s.m, Rd + s.h1 * 1000)) / 1e9);
+  if (k === 2) { const r1 = s.n * Rd, E2 = yorE(GMd, 1, r1) * (1 + s.p / 100), r2 = sifirX((r) => yorE(GMd, 1, r) - E2, Rd * 0.1, Rd * 100); return Math.round(Math.sqrt(GMd / r2) - Math.sqrt(GMd / r1)); }
+  if (k === 3) return t2(yorE(1, s.a, s.b) / yorE(1, 1, 1));
+  if (k === 4) return t2((0 - yorE(1, 1, s.n)) / (yorE(1, 1, s.n) - yuzE(1, 1, 1)));
+  { const Ts = s.T * 3600, r = sifirX((r) => Math.sqrt(GMd / r) * Ts - 2 * 3.14 * r, Rd * 0.5, Rd * 100); return t2(-yorE(GMd, s.m, r) / 1e9); }
+};
+S["fiz12-kutlecekim-yorunge-enerji-acik"] = { parts: { 0: (s) => t1(0.5 * s.m * GMd / (s.n * Rd) / 1e9), 1: (s) => t1((yorE(GMd, s.m, s.n * Rd) - yuzE(GMd, s.m, Rd)) / 1e9) } };
+
 module.exports = S;
