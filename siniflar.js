@@ -502,5 +502,10 @@
     "matematik-10-ekran-takim-kart.js": "10 tyt",
     "matematik-11-golge-venn-sinyal.js": "11 ayt",
     "matematik-12-teget-bukum-kar.js": "12 ayt",
+    "matematik-9-yas-karsilasma-hucre.js": "9 tyt",
+    "matematik-9-kumbara-musluk-oturma.js": "9 10 tyt",
+    "matematik-10-aciortay-oklid-bahce.js": "10 tyt",
+    "matematik-11-nufus-sinusalan-sinusteo.js": "11 ayt",
+    "matematik-12-maas-kutu-debi.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

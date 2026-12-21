@@ -502,6 +502,11 @@
     "matematik-10-ekran-takim-kart.js",
     "matematik-11-golge-venn-sinyal.js",
     "matematik-12-teget-bukum-kar.js",
+    "matematik-9-yas-karsilasma-hucre.js",
+    "matematik-9-kumbara-musluk-oturma.js",
+    "matematik-10-aciortay-oklid-bahce.js",
+    "matematik-11-nufus-sinusalan-sinusteo.js",
+    "matematik-12-maas-kutu-debi.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
