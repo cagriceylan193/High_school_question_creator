@@ -588,4 +588,48 @@ S["fiz12-kutlecekim-sistem-enerjisi-acik"] = { parts: {
   2: (s) => seR((seBag(seUcgen(s.m, s.a)) - seBag(seUcgen(s.m, 2 * s.a))) * 1e9, 1),
 } };
 
+// k12-uzaktan-dusme: cisim, ivmesi a(r) = −g₀R²/r² olan alanda küçük adımlarla (RK4, r ve v) düşürülür ya da fırlatılır;
+// istenen uzaklığa varıştaki hız okunur. Ters sorular ikiye bölme ile, iş sayısal integrasyonla bulunur.
+const dsGeo = (s) => [[1600, 1.6], [3200, 4], [6400, 10], [2400, 2.5]][s.p - 1];
+const dsV2 = (g0, R, r0, v0, rH) => { // v0 başlangıç hızı; rH'ye varıştaki v² (ln r üzerinden RK4: d(v²)/d(ln r) = −2GM/r)
+  const GM = g0 * R * R, f = (q) => -2 * GM / Math.exp(q), n = 6000, q0 = Math.log(r0), dq = (Math.log(rH) - q0) / n; let v2 = v0 * v0;
+  for (let i = 0; i < n; i++) { const q = q0 + i * dq; v2 += dq / 6 * (f(q) + 4 * f(q + dq / 2) + f(q + dq)); }
+  return v2;
+};
+const dsHiz = (g0, R, r0, v0, rH) => Math.sqrt(Math.max(dsV2(g0, R, r0, v0, rH), 0));
+const dsIs = (m, g0, R, r1, r2) => { const n = 4000, dr = (r2 - r1) / n; let w = 0; for (let i = 0; i < n; i++) { const a = r1 + i * dr, b = a + dr / 2, c = a + dr; w += dr / 6 * (m * g0 * R * R / (a * a) + 4 * m * g0 * R * R / (b * b) + m * g0 * R * R / (c * c)); } return w; };
+const dsBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const md = (lo + hi) / 2; if (fn(lo) * fn(md) <= 0) hi = md; else lo = md; } return (lo + hi) / 2; };
+S["fiz12-kutlecekim-uzaktan-dusme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 3) { const R3 = s.R * 1000, h = s.h * 1000; return r(dsHiz(10, R3, R3 + h, 0, R3) / Math.sqrt(2 * 10 * h), 3); }
+  const [Rk, g0] = dsGeo(s), R = Rk * 1000;
+  if (k === 1) return r(dsHiz(g0, R, s.n * R, 0, R) / 1000, 2);
+  if (k === 2) return r(dsHiz(g0, R, 1e6 * R, 0, R) / 1000, 2);
+  if (k === 4) return r(0.5 * s.m * dsHiz(g0, R, s.n * R, 0, R) ** 2 / 1e6, 1);
+  return r(dsHiz(g0, R, s.n1 * R, 0, s.n2 * R) / 1000, 2);
+};
+S["fiz12-kutlecekim-uzaktan-dusme-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 2) { const R = s.R * 1000, h = s.h * 1000; return r(100 * (Math.sqrt(2 * 10 * h) / dsHiz(10, R, R + h, 0, R) - 1), 1); }
+  if (k === 3) { const a = [[1600, 1.6], [3200, 4], [6400, 10], [2400, 2.5]], [R1, g1] = a[s.p1 - 1], [R2, g2] = a[s.p2 - 1]; return r(dsHiz(g1, R1 * 1000, 2 * R1 * 1000, 0, R1 * 1000) / dsHiz(g2, R2 * 1000, 2 * R2 * 1000, 0, R2 * 1000), 2); }
+  if (k === 5) return r(dsHiz(10, 6.4e6, s.n * 6.4e6, 0, 6.4e6) / dsHiz(10, 6.4e6, 1e7 * 6.4e6, 0, 6.4e6), 3);
+  const [Rk, g0] = dsGeo(s), R = Rk * 1000;
+  if (k === 1) return Math.round(dsBol((h) => dsHiz(g0, R, R + h * 1000, 0, R) / 1000 - s.v, 1e-6, 1e6));
+  return r(dsHiz(g0, R, R, s.v0 * 1000, s.n * R) / 1000, 2);
+};
+S["fiz12-kutlecekim-uzaktan-dusme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 5) { const R = 6.4e6, v1 = dsHiz(10, R, R * (1 + s.a), 0, R), v2 = dsHiz(10, R, R * (1 + s.b), 0, R); return r(v1 / v2, 3); }
+  const [Rk, g0] = dsGeo(s), R = Rk * 1000;
+  if (k === 1) return r(dsHiz(g0, R, (1 + s.k) * R, 0, (1 + s.k / 2) * R) / 1000, 2);
+  if (k === 2) return r((s.m * g0 * s.k * R - dsIs(s.m, g0, R, R, (1 + s.k) * R)) / 1e6, 1);
+  if (k === 3) return r(dsBol((v0) => dsV2(g0, R, R, v0, (1 + s.k) * R), 1e-6, 1e6) / 1000, 2);
+  return r(dsHiz(g0, R, 1e6 * R, s.u * 1000, R) / 1000, 2);
+};
+S["fiz12-kutlecekim-uzaktan-dusme-acik"] = { parts: {
+  0: (s) => { const [Rk, g0] = dsGeo(s), R = Rk * 1000; return r(dsHiz(g0, R, (1 + s.k) * R, 0, R) / 1000, 2); },
+  1: (s) => { const [Rk, g0] = dsGeo(s), R = Rk * 1000; return r(Math.sqrt(2 * g0 * s.k * R) / 1000, 2); },
+  2: (s) => { const [Rk, g0] = dsGeo(s), R = Rk * 1000; return r(dsHiz(g0, R, 1e6 * R, 0, R) / 1000, 2); },
+} };
+
 module.exports = S;
