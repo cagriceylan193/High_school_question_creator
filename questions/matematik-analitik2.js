@@ -55,7 +55,7 @@
           ["Senkrechte Steigungen haben das Produkt −1: neue Steigung −1/{m}.", "y − ({y0}) = (−1/{m})(x − ({x0})); x = 0 einsetzen.", "y = {y0} + {x0}/{m} = {x}."]),
         KS),
       K({ m: { min: -6, max: 9 }, p: { min: 1, max: 5 }, c: { min: -9, max: 9 }, x: "m + p", d1: "m - p", d2: "m", d3: "p - m", d4: "m * p" },
-        ["m != 0", "c != 0", "m + p != 0"],
+        ["m != 0", "c != 0", "m + p != 0", "abs(m) != 1"],
         T("y = (k − {p})x + 3 ve y = {m}x " + SG("c", "") + " doğruları paralel olduğuna göre k kaçtır?",
           "The lines y = (k − {p})x + 3 and y = {m}x " + SG("c", "") + " are parallel. What is k?",
           "Die Geraden y = (k − {p})x + 3 und y = {m}x " + SG("c", "") + " sind parallel. Wie groß ist k?"),

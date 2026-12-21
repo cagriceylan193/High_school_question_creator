@@ -52,7 +52,7 @@
         S(["x soldan {a} değerine yaklaşırken x − {a} &lt; 0, yani |x − {a}| = −(x − {a}).", "|x − {a}| / (x − {a}) = −1.", "{m} · (−1) {if:n>0|+ {n}|− {=0-n}} = {x}. (Sık hata: sağdan limiti, yani +1'i almak.)"],
           ["As x approaches {a} from the left, x − {a} &lt; 0, so |x − {a}| = −(x − {a}).", "|x − {a}| / (x − {a}) = −1.", "{m} · (−1) {if:n>0|+ {n}|− {=0-n}} = {x}. (Common mistake: using the right-hand value +1.)"],
           ["Nähert sich x von links an {a}, ist x − {a} &lt; 0, also |x − {a}| = −(x − {a}).", "|x − {a}| / (x − {a}) = −1.", "{m} · (−1) {if:n>0|+ {n}|− {=0-n}} = {x}. (Häufiger Fehler: den rechtsseitigen Wert +1 nehmen.)"])),
-      K({ a: { min: 1, max: 15 }, x: "a / 2", d1: "a", d2: "0", d3: "2 * a", d4: "a / 4" },
+      K({ a: { min: 2, max: 15 }, x: "a / 2", d1: "a", d2: "0", d3: "2 * a", d4: "a / 4" },
         [],
         T("x sınırsız büyürken √(x² + {a}x) − x farkı hangi sayıya yaklaşır?",
           "As x grows without bound, which number does √(x² + {a}x) − x approach?",
@@ -89,7 +89,7 @@
     scenarios: [
       {},
       K({ a: { min: 1, max: 9 }, c: { min: 2, max: 6 }, b: { min: -9, max: 9 }, x: "a * c + b", d1: "a + b", d2: "a * c", d3: "a + b * c", d4: "a * c - b" },
-        ["b != 0", "c != a"],
+        ["b != 0", "c != a", "abs(b) != 1"],
         T("f(x) = {a}e<sup>{c}x</sup> {if:b>0|+ {b}x|− {=0-b}x} olduğuna göre f′(0) kaçtır?",
           "f(x) = {a}e<sup>{c}x</sup> {if:b>0|+ {b}x|− {=0-b}x}. What is f′(0)?",
           "f(x) = {a}e<sup>{c}x</sup> {if:b>0|+ {b}x|− {=0-b}x}. Wie groß ist f′(0)?"),
@@ -97,7 +97,7 @@
           ["(e<sup>kx</sup>)′ = k · e<sup>kx</sup>.", "f′(x) = {=a*c}e<sup>{c}x</sup> + ({b}).", "f′(0) = {=a*c} · 1 + ({b}) = {x}."],
           ["(e<sup>kx</sup>)′ = k · e<sup>kx</sup>.", "f′(x) = {=a*c}e<sup>{c}x</sup> + ({b}).", "f′(0) = {=a*c} · 1 + ({b}) = {x}."])),
       K({ a: { min: 1, max: 12 }, b: { min: -6, max: 6 }, k: { min: 1, max: 4 }, x: "a / k + 2 * b * k", d1: "a + 2 * b * k", d2: "a / k + b * k", d3: "a * k + 2 * b * k", d4: "a / k" },
-        ["b != 0", "a % k == 0", "k != 1"],
+        ["b != 0", "a % k == 0", "k != 1", "abs(b) != 1"],
         T("f(x) = {a} · ln x {if:b>0|+ {b}x²|− {=0-b}x²} olduğuna göre f′({k}) kaçtır?",
           "f(x) = {a} · ln x {if:b>0|+ {b}x²|− {=0-b}x²}. What is f′({k})?",
           "f(x) = {a} · ln x {if:b>0|+ {b}x²|− {=0-b}x²}. Wie groß ist f′({k})?"),
@@ -237,7 +237,7 @@
     // Kurgular: parabol ile doğru arası, parabolün altında, x ekseniyle kapalı parabol, doğrunun altındaki üçgen, mutlak değer
     scenarios: [
       {},
-      K({ a: { min: 1, max: 6 }, b: { values: [3, 6] }, x: "a * b * b * b / 3", d1: "a * b * b * b", d2: "a * b * b / 2", d3: "a * b * b", d4: "a * b * b * b / 2" },
+      K({ a: { min: 2, max: 6 }, b: { values: [3, 6] }, x: "a * b * b * b / 3", d1: "a * b * b * b", d2: "a * b * b / 2", d3: "a * b * b", d4: "a * b * b * b / 2" },
         [],
         T("y = {a}x² eğrisi, x ekseni ve x = {b} doğrusu arasında kalan bölgenin alanı kaç birimkaredir?",
           "What is the area of the region bounded by the curve y = {a}x², the x-axis and the line x = {b}?",
@@ -324,7 +324,7 @@
   // ---------- 7) Orta: integralin uygulamaları ----------
   add({
     id: "mat-ayt-integral-uygulama", level: 2,
-    ...K({ a: { min: 1, max: 6 }, b: { min: 1, max: 15 }, T0: { min: 2, max: 10 }, x: "a * T0 * T0 / 2 + b * T0", d1: "a * T0 + b", d2: "a * T0 * T0 + b * T0", d3: "b * T0", d4: "a * T0 * T0 / 2" },
+    ...K({ a: { min: 2, max: 6 }, b: { min: 1, max: 15 }, T0: { min: 2, max: 10 }, x: "a * T0 * T0 / 2 + b * T0", d1: "a * T0 + b", d2: "a * T0 * T0 + b * T0", d3: "b * T0", d4: "a * T0 * T0 / 2" },
       [...POS, "(a * T0 * T0) % 2 == 0"],
       T("Doğrusal bir yolda giden bir aracın hızı v(t) = {a}t + {b} m/s'dir. Araç ilk {T0} saniyede kaç metre yol alır?",
         "A car on a straight road has speed v(t) = {a}t + {b} m/s. How many metres does it travel in the first {T0} seconds?",
@@ -336,7 +336,7 @@
     // Kurgular: hızdan yol, azalan akış hızından hacim, marjinal maliyetten maliyet artışı, ivmeden hız, büyüme hızından artış
     scenarios: [
       {},
-      K({ c: { min: 20, max: 60 }, d: { min: 1, max: 4 }, T0: { min: 2, max: 10 }, x: "c * T0 - d * T0 * T0 / 2", d1: "c * T0", d2: "c * T0 - d * T0 * T0", d3: "c * T0 + d * T0 * T0 / 2", d4: "c - d * T0" },
+      K({ c: { min: 20, max: 60 }, d: { min: 2, max: 4 }, T0: { min: 2, max: 10 }, x: "c * T0 - d * T0 * T0 / 2", d1: "c * T0", d2: "c * T0 - d * T0 * T0", d3: "c * T0 + d * T0 * T0 / 2", d4: "c - d * T0" },
         [...POS, "c - d * T0 > 0", "(d * T0 * T0) % 2 == 0"],
         T("Bir depoya su r(t) = {c} − {d}t litre/dakika hızla akıyor. İlk {T0} dakikada depoya kaç litre su dolar?",
           "Water flows into a tank at r(t) = {c} − {d}t litres per minute. How many litres flow in during the first {T0} minutes?",
@@ -407,7 +407,7 @@
           ["h′(t) = −10t + {v} = 0 ⇒ t = {=v/10} s.", "h({=v/10}) = −5 · {=v*v/100} + {v} · {=v/10}.", "{x} m."],
           ["h′(t) = −10t + {v} = 0 ⇒ t = {=v/10} s.", "h({=v/10}) = −5 · {=v*v/100} + {v} · {=v/10}.", "{x} m."]),
         { unit: "m" }),
-      K({ a: { min: 1, max: 9 }, t0: { min: 1, max: 8 }, x: "6 * t0 - 2 * a", d1: "3 * t0 * t0 - 2 * a * t0", d2: "6 * t0", d3: "6 * t0 + 2 * a", d4: "6 * t0 - a" },
+      K({ a: { min: 2, max: 9 }, t0: { min: 1, max: 8 }, x: "6 * t0 - 2 * a", d1: "3 * t0 * t0 - 2 * a * t0", d2: "6 * t0", d3: "6 * t0 + 2 * a", d4: "6 * t0 - a" },
         ["x != 0"],
         T("Bir parçacığın konumu x(t) = t³ − {a}t² metredir. Parçacığın t = {t0} s anındaki ivmesi kaç m/s²'dir?",
           "A particle's position is x(t) = t³ − {a}t² metres. What is its acceleration at t = {t0} s, in m/s²?",
