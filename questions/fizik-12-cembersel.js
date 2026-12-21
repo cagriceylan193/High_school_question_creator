@@ -1563,8 +1563,8 @@
     s.add(f.line(x0, 14, x0, 206, "ln thick"), f.path(`M${x0 - rp},${ym} A${rp},${rp * 0.18} 0 0 0 ${x0 + rp},${ym}`, "dash"), f.path(`M${x0 - rp},${ym} A${rp},${rp * 0.18} 0 0 1 ${x0 + rp},${ym}`, "ghost"));
     s.add(f.line(x0, yT, bx, ym, "ln"), f.line(x0, yB, bx, ym, "ln"), f.circle(x0, yT, 3, "obj"), f.circle(x0, yB, 3, "obj"), f.circle(bx, ym, 9, "obj"));
     if (o.sEt && !alt) s.add(f.dimV(x0 - 16, yT, yB, o.sEt, true));
-    if (o.LEt) s.add(alt ? H(f, (x0 + bx) / 2 - 6, (yT + ym) / 2 - 6, o.LEt, { size: 10, a: "end" }) : H(f, x0 + 0.28 * (bx - x0) - 4, yB + 0.28 * (ym - yB) + 18, o.LEt, { size: 10, a: "start" }));
-    if (o.T1) s.add(H(f, (x0 + bx) / 2 + 10, (yT + ym) / 2 - 2, o.T1, { size: 10, a: "start" }));
+    if (o.LEt) s.add(alt ? H(f, (x0 + bx) / 2 + 12, (yT + ym) / 2 - 12, o.LEt, { size: 10, a: "start" }) : H(f, x0 + 0.28 * (bx - x0) - 4, yB + 0.28 * (ym - yB) + 18, o.LEt, { size: 10, a: "start" }));
+    if (o.T1) s.add(alt ? H(f, (x0 + bx) / 2 - 8, (yT + ym) / 2 + 16, o.T1, { size: 10, a: "end" }) : H(f, (x0 + bx) / 2 + 10, (yT + ym) / 2 - 2, o.T1, { size: 10, a: "start" }));
     if (o.T2) s.add(alt ? H(f, (x0 + bx) / 2, ym + 18, o.T2, { size: 10 }) : H(f, (x0 + bx) / 2 + 10, (yB + ym) / 2 + 14, o.T2, { size: 10, a: "start" }));
     if (o.wEt) s.add(f.path(`M${x0 - 14},28 A14,5 0 1 0 ${x0 + 14},28`, "thin"), f.arrow(x0 + 12, 30, x0 + 15, 27, "thin", 5), H(f, x0 + 20, 26, o.wEt, { size: 11, a: "start" }));
     if (o.thEt) s.add(H(f, x0 + 30, yT + 22, o.thEt, { size: 10, a: "start" }));
