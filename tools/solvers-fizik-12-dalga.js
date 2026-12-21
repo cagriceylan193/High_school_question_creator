@@ -367,4 +367,43 @@ S["fiz12-dalga-lloyd-acik"] = { parts: {
   2: (s) => llr(llYol(s.h * 1e-3, s.L, llAyd(s.l * 1e-9, s.h * 1e-3, s.L, 0)) * 1e9, 0),
 } };
 
+// --- d12-isik-hizi: çarkın/aynanın açısal konumu zamanla izlenir; dönen ışığın düştüğü bölme kesrinden karanlık/aydınlık,
+//     c ise bu koşulu sağlayan değer olarak ikiye bölmeyle bulunur (formül kullanılmadan). ---
+const ihC = 3e8;
+const ihBis = (fn, hedef, a, b) => { let fa = fn(a) - hedef; for (let i = 0; i < 200; i++) { const m = (a + b) / 2, fm = fn(m) - hedef; if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+// ışık aralık ortasından (bölme kesri 0,25) çıkar; dönüşte bölme kesri 0,75'e (diş ortası) ilk kez varınca ilk karanlık.
+const ihKaydir = (N, f, yol, c) => N * f * yol / c; // gidiş–dönüşte çarkın döndüğü bölme sayısı
+const ihKarF = (N, yol, c, k = 1) => ihBis((f) => ihKaydir(N, f, yol, c), k - 0.5, 0, 1e6);
+const ihAydF = (N, yol, c) => ihBis((f) => ihKaydir(N, f, yol, c), 1, 0, 1e6);
+const ihr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-dalga-isik-hizi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ihr(ihBis((c) => -ihKarF(s.N, 2 * s.L, c), -s.fr, 1e7, 1e10) / 1e8, 2);
+  if (k === 2) return ihr(2 * s.L * 1e3 / ihC * 1e6, 0);
+  if (k === 3) return ihr(360 / (2 * s.N), 3);
+  if (k === 4) return ihr(ihKarF(s.N, 2 * s.L, ihC), 1);
+  { const c = 1, N = 1, yol = 1 / (2 * s.f1); return ihr(ihAydF(N, yol, c), 1); }
+};
+S["fiz12-dalga-isik-hizi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ihr(ihBis((c) => -ihAydF(s.N, 2 * s.L, c), -s.fr, 1e7, 1e10) / 1e8, 2);
+  if (k === 2) return ihr(ihBis((c) => -ihKarF(s.N, 2 * s.L, c, s.k), -s.fr, 1e7, 1e10) / 1e8, 2);
+  if (k === 3) return ihr(ihBis((c) => -ihAydF(8, 2 * s.L * 1e3, c), -s.fr, 1e7, 1e10) / 1e8, 2);
+  if (k === 4) return ihr(ihBis((L) => ihKarF(s.N, 2 * L, ihC), s.fr, 1e9, 1) / 1000, 2);
+  return ihr(ihAydF(s.n, 2 * s.L * 1e3, ihC), 0);
+};
+S["fiz12-dalga-isik-hizi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ihr(ihBis((c) => -(ihKarF(s.N, 2 * s.L, c, 2) - ihKarF(s.N, 2 * s.L, c, 1)), -s.df, 1e7, 1e10) / 1e8, 2);
+  if (k === 2) { const yolEs = 2 * (s.L - s.l) + 2 * s.l * s.n; return ihr(ihKarF(s.N, yolEs, ihC), 1); }
+  if (k === 3) return ihr(3e11 / (s.dt * 60) / 1e8, 2);
+  if (k === 4) return ihr(ihBis((L) => ihAydF(s.n, 2 * L, ihC), s.fr, 1e9, 1) / 1000, 3);
+  { let say = 0; for (let j = 1; j < 1000; j++) if (ihKarF(s.N, 2 * s.L, ihC, j) <= s.fm) say++; return say; }
+};
+S["fiz12-dalga-isik-hizi-acik"] = { parts: {
+  0: (s) => ihr(ihBis((c) => -ihKarF(s.N, 2 * s.L, c), -s.fr, 1e7, 1e10) / 1e8, 2),
+  1: (s) => { const c = ihBis((x) => -ihKarF(s.N, 2 * s.L, x), -s.fr, 1e7, 1e10); return ihr(2 * s.L / c * 1e6, 1); },
+  2: (s) => { const c = ihBis((x) => -ihKarF(s.N, 2 * s.L, x), -s.fr, 1e7, 1e10); return ihr(ihAydF(s.N, 2 * s.L, c), 0); },
+} };
+
 module.exports = S;
