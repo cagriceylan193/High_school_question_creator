@@ -205,4 +205,36 @@ S["fiz12-cembersel-acisal-momentum-zor"] = (s) => {
 };
 S["fiz12-cembersel-acisal-momentum-acik"] = { parts: { 0: (s) => r(cekIp(s.v1, 1, s.k), 2), 1: (s) => { const v2 = cekIp(s.v1, 1, s.k); return r(0.5 * s.m * (v2 * v2 - s.v1 * s.v1), 2); } } };
 
+// c12-surtunmeli-viraj: araç için yatay (N·sinθ + f·cosθ = m·v²/r) ve düşey (N·cosθ − f·sinθ = m·g) Newton denklemleri
+// 2×2 doğrusal sistem olarak çözülür (f eğim boyunca aşağı +); sınır süratler f/N = ±μ koşulundan ikiye bölmeyle bulunur.
+const virajKuv = (m, v, r, tn) => { const c = 1 / Math.sqrt(1 + tn * tn), s = tn * c, a = m * v * v / r, b = m * 10; // [s c; c -s][N f] = [a b]
+  const det = -s * s - c * c; return { N: (a * -s - c * b) / det, f: (s * b - a * c) / det }; };
+const vSinir = (r, tn, mu, ust) => { const h = (v) => { const k = virajKuv(1, v, r, tn); return k.f / k.N - (ust ? mu : -mu); }; let lo = 0, hi = 500; for (let i = 0; i < 200; i++) { const md = (lo + hi) / 2; if (h(md) > 0) hi = md; else lo = md; } return (lo + hi) / 2; };
+const muBul = (r, tn, v) => Math.abs(virajKuv(1, v, r, tn).f / virajKuv(1, v, r, tn).N);
+S["fiz12-cembersel-surtunmeli-viraj-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(vSinir(s.r, s.t, s.mu, true), 1);
+  if (k === 2) return r(vSinir(s.r, s.t, s.mu, false), 1);
+  if (k === 3) return r(vSinir(s.r, 0, s.mu, true), 1);
+  if (k === 4) return Math.round(3.6 * vSinir(s.r, s.t, s.mu, true));
+  return r(muBul(s.r, 0, s.v), 2);
+};
+S["fiz12-cembersel-surtunmeli-viraj-orta"] = (s) => {
+  const k = s.kurgu, bol = (g, lo, hi) => { const a = g(lo) > 0; for (let i = 0; i < 200; i++) { const md = (lo + hi) / 2; if ((g(md) > 0) === a) lo = md; else hi = md; } return (lo + hi) / 2; };
+  if (k === 1) return Math.round(bol((R) => vSinir(R, s.t, s.mu, true) - s.v, 0.1, 1e4));
+  if (k === 2) return r(muBul(s.r, s.t, s.v), 2);
+  if (k === 3) { const R = s.v1 * s.v1 / (s.m1 * 10); return r(vSinir(R, 0, s.m2, true), 1); }
+  if (k === 4) return Math.round(bol((R) => virajKuv(1, s.v, R, s.t).f, 0.1, 1e4));
+  return r(muBul(s.r, s.t, s.vn), 2);
+};
+S["fiz12-cembersel-surtunmeli-viraj-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(vSinir(s.r, s.t, s.mu, true) - vSinir(s.r, s.t, s.mu, false), 1);
+  if (k === 2) return Math.round(virajKuv(s.m, s.v, s.r, s.t).f);
+  if (k === 3) return r(vSinir(s.r, s.t, s.mu, true) / vSinir(s.r, s.t, s.mu, false), 2);
+  if (k === 4) return Math.round(3.6 * (vSinir(s.r, s.t, s.mu, true) - vSinir(s.r, s.t, s.m2, true)));
+  return Math.round(virajKuv(s.m, vSinir(100, s.t, s.mu, true), 100, s.t).N);
+};
+S["fiz12-cembersel-surtunmeli-viraj-acik"] = { parts: { 0: (s) => r(vSinir(s.r, s.t, s.mu, true), 1), 1: (s) => r(vSinir(s.r, s.t, s.mu, false), 1) } };
+
 module.exports = S;
