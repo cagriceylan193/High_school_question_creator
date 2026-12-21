@@ -416,4 +416,44 @@ S["fiz12-kutlecekim-roche-acik"] = { parts: {
   2: (s) => rcr(rcBis((ru) => rcD(s.rg, ru, 1) - 2, 1e5, 1e-3), 0),
 } };
 
+// --- k12-uzay-asansoru: dönen çerçevede görünür çekim; yerdurağan yarıçap ikiye bölmeyle; bırakılan cismin yörüngesi
+//     açısal momentum + enerji korunumundan (ikinci dereceden denklem), vis-viva kullanılmadan. ---
+const uaGM = 4e14, uaW = 7.3e-5, uaPi = 3.14;
+const uar = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const uaBis = (fn, a, b) => { let fa = fn(a); for (let i = 0; i < 300; i++) { const m = (a + b) / 2, fm = fn(m); if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+const uaGef = (GM, w, r) => GM / (r * r) - w * w * r; // m/s², r metre
+const uaRg = (GM, w) => uaBis((r) => uaGef(GM, w, r), 1e5, 1e12);
+// teğet hızla r0'dan bırakılan cismin öbür uç noktası: L = r0·v, E = v²/2 − GM/r0; uçta L²/(2r²) − GM/r = E
+const uaUc = (GM, r0, v) => { const L = r0 * v, E = v * v / 2 - GM / r0; const A = E, B = GM, C = -L * L / 2; // A r² + B r + C = 0
+  const D = Math.sqrt(B * B - 4 * A * C), k1 = (-B + D) / (2 * A), k2 = (-B - D) / (2 * A); const ks = [k1, k2].filter((x) => x > 0); return ks.reduce((p, q) => (Math.abs(q - r0) > Math.abs(p - r0) ? q : p)); };
+const uaGez = (j) => [[4e14, 7.3e-5, 6400], [4.3e13, 7.1e-5, 3400], [1.27e17, 1.76e-4, 71500]][j - 1];
+S["fiz12-kutlecekim-uzay-asansoru-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return uar(s.m * uaGef(uaGM, uaW, s.r * 1000), 0);
+  if (k === 2) { const [GM, w] = uaGez(s.j); return uar(uaRg(GM, w) / 1000, 0); }
+  if (k === 3) return uar(uaW * s.r * 1000 / 1000, 2);
+  if (k === 4) return uar(-s.M * uaGef(uaGM, uaW, s.r * 1000), 0);
+  { const r = s.r * 1000, g = uaGM / (r * r); return uar(100 * (g - uaGef(uaGM, uaW, r)) / g, 1); }
+};
+S["fiz12-kutlecekim-uzay-asansoru-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const R = s.R * 1000, GM = s.g0 * R * R, w = 2 * uaPi / (s.T * 3600); return uar((uaRg(GM, w) - R) / 1000, 0); }
+  if (k === 2) return uar((Math.round(uaRg(uaGM, uaW) / 1000) - 6400) / s.v, 0);
+  if (k === 3) { const [GM, w] = uaGez(s.j); return uar(uaBis((r) => 0.5 * w * w * r * r - GM / r, 1e5, 1e12) / 1000, 0); }
+  if (k === 4) { const r = s.r * 1000; return uar(uaW * r / Math.sqrt(uaGM / r), 2); }
+  { const R = 6.4e6, GM = 10 * R * R, w = 2 * uaPi / (s.T * 3600), r = s.n * R; return uar(uaGef(GM, w, r) / 10, 3); }
+};
+S["fiz12-kutlecekim-uzay-asansoru-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 2) { const r = s.r * 1000; return uar(uaUc(uaGM, r, uaW * r) / 1000, 0); }
+  if (k === 3) { const r = s.r * 1000, w = Math.sqrt((uaGM / (r * r) - s.N / s.m) / r); return uar(w * 1e5, 2); }
+  if (k === 4) { const r1 = s.r1 * 1000, rc = s.rc * 1000; return uar(s.m * uaGef(uaGM, uaW, r1) / -uaGef(uaGM, uaW, rc), 0); }
+  { const R = s.R * 1000, GM = s.g0 * R * R, w = uaBis((w) => uaGef(GM, w, R), 1e-6, 1); return uar(2 * uaPi / w / 60, 1); }
+};
+S["fiz12-kutlecekim-uzay-asansoru-acik"] = { parts: {
+  0: (s) => uar(uaRg(uaGM, uaW) / 1000, 0),
+  1: (s) => uar(s.m * uaGef(uaGM, uaW, s.r * 1000), 1),
+  2: (s) => uar(uaW * s.r, 2),
+} };
+
 module.exports = S;
