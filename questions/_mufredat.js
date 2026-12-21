@@ -1881,6 +1881,10 @@ QB.curriculum({
   "fiz12-cembersel-egilme-orta": 11,  // FİZ.11.1.10 düzgün çembersel hareket (virajda sürtünme, eğilme açısı)
   "fiz12-cembersel-egilme-zor": 11,  // FİZ.11.1.10 düzgün çembersel hareket (virajda sürtünme, eğilme açısı)
   "fiz12-cembersel-egilme-acik": 11,  // FİZ.11.1.10 düzgün çembersel hareket (virajda sürtünme, eğilme açısı)
+  "fiz12-cembersel-yarim-kure-kolay": 11,  // FİZ.11.1.10 çembersel hareket (yarım küreden ayrılma, merkezcil kuvvet)
+  "fiz12-cembersel-yarim-kure-orta": 11,  // FİZ.11.1.10 çembersel hareket (yarım küreden ayrılma, merkezcil kuvvet)
+  "fiz12-cembersel-yarim-kure-zor": 11,  // FİZ.11.1.10 çembersel hareket (yarım küreden ayrılma, merkezcil kuvvet)
+  "fiz12-cembersel-yarim-kure-acik": 11,  // FİZ.11.1.10 çembersel hareket (yarım küreden ayrılma, merkezcil kuvvet)
   // --- questions/fizik-12-vektor.js (#222) ---
   "fiz12-vektor-ip-yay-kolay": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)
   "fiz12-vektor-ip-yay-ters-orta": 12,  // FİZ.12.1.2 denge (kesişen kuvvetler: ip, yay)

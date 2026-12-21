@@ -372,4 +372,51 @@ S["fiz12-cembersel-egilme-acik"] = { parts: {
   2: (s) => elr(Math.hypot(s.m * elG, s.m * s.v * s.v / s.r), 0),
 } };
 
+// c12-yarim-kure: cismin yüzey üzerindeki hareketi açısal denklemle sayısal benzetilir: θ̈ = (g/R)·sin θ (yüzeyde kalırken),
+// her adımda N = mg·cos θ − mRθ̇² denetlenir; N sıfıra indiği an ayrılma anıdır. Uçuş ayrıca adım adım hesaplanır.
+const yrR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const yrKay = (R, v0 = 0, th0 = 0, g = 10, Nhedef = 0) => { // Nhedef: N/mg eşiği
+  let th = th0, w = v0 / R; const h = 2e-5 * Math.sqrt(R);
+  for (let i = 0; i < 5e6; i++) {
+    const N = g * Math.cos(th) - R * w * w; if (N <= Nhedef * g) return { th, v: R * w };
+    const a1 = (g / R) * Math.sin(th); w += a1 * h; th += w * h;
+  }
+  return { th: NaN, v: NaN };
+};
+const yrUcus = (R, th, v, g = 10) => { // merkez orijinde, zemin y = 0
+  let x = R * Math.sin(th), y = R * Math.cos(th), vx = v * Math.cos(th), vy = -v * Math.sin(th); const h = 1e-5;
+  while (y > 0) { vy -= g * h; x += vx * h; y += vy * h; }
+  return { x, v: Math.hypot(vx, vy) };
+};
+const yrDer = (th) => (th * 180) / Math.PI;
+S["fiz12-cembersel-yarim-kure-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const a = yrKay(s.R, 1e-6); return yrR(s.R * Math.cos(a.th), 2); }
+  if (k === 2) return yrR(yrKay(s.R, 1e-6).v, 2);
+  if (k === 3) { const th = Math.acos(0.8), v2 = 2 * 10 * s.R * (1 - 0.8); return yrR(s.m * 10 * 0.8 - (s.m * v2) / s.R, 1); }
+  if (k === 4) { let lo = 0, hi = 100; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (10 * Math.cos(0) - (m * m) / s.R > 0) lo = m; else hi = m; } return yrR(hi, 1); } // tepede N = mg − mv₀²/R ≤ 0
+  return yrR(s.R - s.R * Math.cos(yrKay(s.R, 1e-6).th), 2);
+};
+S["fiz12-cembersel-yarim-kure-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yrR(yrDer(yrKay(s.R, s.v0).th), 1);
+  if (k === 2) { const c = s.h / s.R, v2 = 10 * s.R * c; return yrR(Math.sqrt(v2 - 2 * 10 * s.R * (1 - c)), 2); } // ayrılmada N = 0 ve enerji korunumu
+  if (k === 3) { const c = Math.cos(yrKay(1, 1e-6).th); return yrR(s.h / c, 2); }
+  if (k === 4) { const a = yrKay(s.R, 1e-6); return yrR(a.v * Math.cos(a.th), 2); }
+  { const a = yrKay(s.R, 1e-6); return yrR(0.5 * s.m * a.v * a.v, 2); }
+};
+S["fiz12-cembersel-yarim-kure-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const a = yrKay(s.R, 1e-6); return yrR(yrUcus(s.R, a.th, a.v).x, 2); }
+  if (k === 2) return yrR(yrKay(s.R, s.v0).v, 2);
+  if (k === 3) { const th0 = Math.acos(s.c0), a = yrKay(s.R, 0, th0); return yrR(s.R * (s.c0 - Math.cos(a.th)), 2); }
+  if (k === 4) return yrR(yrDer(yrKay(s.R, 1e-6, 0, 10, s.p).th), 1);
+  { const a = yrKay(s.R, Math.max(s.v0, 1e-6)); return yrR(yrUcus(s.R, a.th, a.v).v, 2); }
+};
+S["fiz12-cembersel-yarim-kure-acik"] = { parts: {
+  0: (s) => yrR(yrDer(yrKay(s.R, 1e-6).th), 1),
+  1: (s) => yrR(s.R * Math.cos(yrKay(s.R, 1e-6).th), 2),
+  2: (s) => yrR(yrKay(s.R, 1e-6).v, 2),
+} };
+
 module.exports = S;
