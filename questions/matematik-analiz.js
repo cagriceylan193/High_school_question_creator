@@ -65,8 +65,8 @@
         S(["Zincir kuralı: f′(x) = 2({poly:a,b}) · {a}.", "f′({v}) = 2 · {=a*v+b} · {a} = {x}. (Sık hata: içteki türevi unutmak.)"], ["Chain rule: f′(x) = 2({poly:a,b}) · {a}.", "f′({v}) = 2 · {=a*v+b} · {a} = {x}. (Common mistake: forgetting the inner derivative.)"], ["Kettenregel: f′(x) = 2({poly:a,b}) · {a}.", "f′({v}) = 2 · {=a*v+b} · {a} = {x}. (Häufiger Fehler: innere Ableitung vergessen.)"])),
       K({ p: { min: -6, max: 6 }, q: { min: -6, max: 6 }, v: { min: -4, max: 5 }, x: "2 * v + p + q", d1: "(v + p) * (v + q)", d2: "v + p + q", d3: "2 * v + p * q", d4: "2 * v" },
         ["p != q", "p != 0", "q != 0"],
-        T("f(x) = (x + ({p}))(x + ({q})) olduğuna göre f′({v}) kaçtır?", "Given f(x) = (x + ({p}))(x + ({q})), what is f′({v})?", "Für f(x) = (x + ({p}))(x + ({q})): Wie groß ist f′({v})?"),
-        S(["Çarpım kuralı: f′(x) = (x + ({q})) + (x + ({p})) = 2x + ({=p+q}).", "f′({v}) = {x}."], ["Product rule: f′(x) = (x + ({q})) + (x + ({p})) = 2x + ({=p+q}).", "f′({v}) = {x}."], ["Produktregel: f′(x) = (x + ({q})) + (x + ({p})) = 2x + ({=p+q}).", "f′({v}) = {x}."])),
+        T("f(x) = (x {if:p < 0|− {=0-p}|+ {p}})(x {if:q < 0|− {=0-q}|+ {q}}) olduğuna göre f′({v}) kaçtır?", "Given f(x) = (x {if:p < 0|− {=0-p}|+ {p}})(x {if:q < 0|− {=0-q}|+ {q}}), what is f′({v})?", "Für f(x) = (x {if:p < 0|− {=0-p}|+ {p}})(x {if:q < 0|− {=0-q}|+ {q}}): Wie groß ist f′({v})?"),
+        S(["Çarpım kuralı: f′(x) = (x {if:q < 0|− {=0-q}|+ {q}}) + (x {if:p < 0|− {=0-p}|+ {p}}) = {poly:2,p+q}.", "f′({v}) = {x}."], ["Product rule: f′(x) = (x {if:q < 0|− {=0-q}|+ {q}}) + (x {if:p < 0|− {=0-p}|+ {p}}) = {poly:2,p+q}.", "f′({v}) = {x}."], ["Produktregel: f′(x) = (x {if:q < 0|− {=0-q}|+ {q}}) + (x {if:p < 0|− {=0-p}|+ {p}}) = {poly:2,p+q}.", "f′({v}) = {x}."])),
       K({ a: { values: [1, 2, 3] }, b: { min: -3, max: 3 }, n: { values: [3, 4] }, x: "n * a * pow(a + b, n - 1)", d1: "n * pow(a + b, n - 1)", d2: "pow(a + b, n)", d3: "n * a * pow(a + b, n)", d4: "a * pow(a + b, n - 1)" },
         ["b != 0", "a + b != 0", "a + b != 1"],
         T("Zincir kuralı kullanılarak ({poly:a,b})<sup>{n}</sup> fonksiyonunun x = 1 noktasındaki türevi hesaplanıyor. Sonuç kaçtır?", "Using the chain rule, the derivative of ({poly:a,b})<sup>{n}</sup> at x = 1 is computed. What is the result?", "Mit der Kettenregel wird die Ableitung von ({poly:a,b})<sup>{n}</sup> an der Stelle x = 1 berechnet. Wie groß ist sie?"),
@@ -140,7 +140,7 @@
 
   // ---------- 5) Kolay: belirsiz integral ----------
   add({
-    id: "mat-ayt-integral-belirsiz", level: 1,
+    id: "mat-ayt-integral-belirsiz", level: 1, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ a: { values: [2, 4, 6] }, b: { min: -5, max: 6 }, v: { min: 1, max: 5 }, x: "a * v * v / 2 + b * v", d1: "a * v + b", d2: "a * v * v + b * v", d3: "a", d4: "a * v * v / 2 + b" },
       ["b != 0"],
       T("F(x) = ∫ ({poly:a,b}) dx ve F(0) = 0 olduğuna göre F({v}) kaçtır?", "If F(x) = ∫ ({poly:a,b}) dx and F(0) = 0, what is F({v})?", "Ist F(x) = ∫ ({poly:a,b}) dx mit F(0) = 0, wie groß ist F({v})?"),
@@ -171,7 +171,7 @@
 
   // ---------- 6) Orta: belirli integral ----------
   add({
-    id: "mat-ayt-integral-belirli", level: 2,
+    id: "mat-ayt-integral-belirli", level: 2, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ a: { min: 2, max: 12 }, x: "a * a", d1: "2 * a", d2: "a * a / 2", d3: "a * a * 2", d4: "a" },
       [],
       T("2x fonksiyonunun 0 ile {a} arasındaki belirli integrali kaçtır?", "What is the definite integral of 2x from 0 to {a}?", "Wie groß ist das bestimmte Integral von 2x von 0 bis {a}?"),
@@ -205,7 +205,7 @@
     id: "mat-ayt-turev-uygulama", level: 2,
     ...K({ p: { min: 1, max: 6 }, Tt: { min: 1, max: 6 }, x: "3 * Tt * Tt - 2 * p * Tt", d1: "Tt * Tt * Tt - p * Tt * Tt", d2: "6 * Tt - 2 * p", d3: "3 * Tt * Tt - p * Tt", d4: "3 * Tt * Tt" },
       ["x != 0"],
-      T("Bir parçacığın t saniyedeki konumu x(t) = t³ − {p}t² metredir. t = {Tt} anındaki hızı kaç m/s olur?", "A particle's position at time t is x(t) = t³ − {p}t² metres. What is its velocity at t = {Tt}, in m/s?", "Ein Teilchen hat zur Zeit t den Ort x(t) = t³ − {p}t² Meter. Wie groß ist seine Geschwindigkeit bei t = {Tt} in m/s?"),
+      T("Bir parçacığın t saniyedeki konumu x(t) = t³ − {if:p == 1||{p}}t² metredir. t = {Tt} anındaki hızı kaç m/s olur?", "A particle's position at time t is x(t) = t³ − {if:p == 1||{p}}t² metres. What is its velocity at t = {Tt}, in m/s?", "Ein Teilchen hat zur Zeit t den Ort x(t) = t³ − {if:p == 1||{p}}t² Meter. Wie groß ist seine Geschwindigkeit bei t = {Tt} in m/s?"),
       S(["Hız konumun türevidir: v(t) = 3t² − {=2*p}t.", "v({Tt}) = {=3*Tt*Tt} − {=2*p*Tt} = {x} m/s."], ["Velocity is the derivative of position: v(t) = 3t² − {=2*p}t.", "v({Tt}) = {=3*Tt*Tt} − {=2*p*Tt} = {x} m/s."], ["Geschwindigkeit ist die Ableitung des Ortes: v(t) = 3t² − {=2*p}t.", "v({Tt}) = {=3*Tt*Tt} − {=2*p*Tt} = {x} m/s."]),
       { unit: "m/s" }),
     // Kurgular: hız, ivme, marjinal maliyet, küpün hacim değişimi, azalan aralık
@@ -213,7 +213,7 @@
       {},
       K({ p: { min: 1, max: 9 }, Tt: { min: 1, max: 6 }, x: "6 * Tt - 2 * p", d1: "3 * Tt * Tt - 2 * p * Tt", d2: "6 * Tt", d3: "3 * Tt - 2 * p", d4: "6 * Tt - p" },
         ["x != 0"],
-        T("Konumu x(t) = t³ − {p}t² metre olan bir parçacığın t = {Tt} anındaki ivmesi kaç m/s² olur?", "A particle has position x(t) = t³ − {p}t² metres. What is its acceleration at t = {Tt}, in m/s²?", "Ein Teilchen hat den Ort x(t) = t³ − {p}t² Meter. Wie groß ist seine Beschleunigung bei t = {Tt} in m/s²?"),
+        T("Konumu x(t) = t³ − {if:p == 1||{p}}t² metre olan bir parçacığın t = {Tt} anındaki ivmesi kaç m/s² olur?", "A particle has position x(t) = t³ − {if:p == 1||{p}}t² metres. What is its acceleration at t = {Tt}, in m/s²?", "Ein Teilchen hat den Ort x(t) = t³ − {if:p == 1||{p}}t² Meter. Wie groß ist seine Beschleunigung bei t = {Tt} in m/s²?"),
         S(["v(t) = 3t² − {=2*p}t; ivme hızın türevi: a(t) = 6t − {=2*p}.", "a({Tt}) = {x} m/s²."], ["v(t) = 3t² − {=2*p}t; acceleration is its derivative: a(t) = 6t − {=2*p}.", "a({Tt}) = {x} m/s²."], ["v(t) = 3t² − {=2*p}t; Beschleunigung ist deren Ableitung: a(t) = 6t − {=2*p}.", "a({Tt}) = {x} m/s²."]),
         { unit: "m/s²" }),
       K({ b: { min: 2, max: 20 }, c: { values: [100, 200, 500] }, v: { min: 5, max: 30 }, x: "2 * v + b", d1: "v * v + b * v + c", d2: "2 * v", d3: "v + b", d4: "2 * v + b + c" },
@@ -246,9 +246,9 @@
       {},
       K({ p: { min: 1, max: 4 }, a: { min: -3, max: 4 }, x: "p * p - a * p", d1: "p * p", d2: "a * p", d3: "p * p + a * p", d4: "p - a" },
         ["a != 0", "a != p"],
-        T("f(x), x değeri {p} sayısından küçükken {a}x + b, {p} ve sonrasında x² olarak tanımlanıyor. f her yerde sürekli ise b kaçtır?",
-          "f(x) is {a}x + b while x is less than {p}, and x² from {p} on. If f is continuous everywhere, what is b?",
-          "f(x) ist {a}x + b für x kleiner als {p} und x² ab {p}. Wenn f überall stetig ist, wie groß ist b?"),
+        T("f(x), x değeri {p} sayısından küçükken {if:abs(a) == 1|{if:a < 0|−|}|{a}}x + b, {p} ve sonrasında x² olarak tanımlanıyor. f her yerde sürekli ise b kaçtır?",
+          "f(x) is {if:abs(a) == 1|{if:a < 0|−|}|{a}}x + b while x is less than {p}, and x² from {p} on. If f is continuous everywhere, what is b?",
+          "f(x) ist {if:abs(a) == 1|{if:a < 0|−|}|{a}}x + b für x kleiner als {p} und x² ab {p}. Wenn f überall stetig ist, wie groß ist b?"),
         S(["x = {p} noktasında iki parça buluşmalı: {a} · {p} + b = {p}².", "b = {=p*p} − ({=a*p}) = {x}."], ["The pieces must meet at x = {p}: {a} · {p} + b = {p}².", "b = {=p*p} − ({=a*p}) = {x}."], ["Die Teile müssen sich bei x = {p} treffen: {a} · {p} + b = {p}².", "b = {=p*p} − ({=a*p}) = {x}."])),
       K({ r: { values: [1, 2, 3] }, s: { min: -5, max: 5 }, m: "0 - r - s", n: "r * s", x: "m", d1: "r - s", d2: "0 - m", d3: "n", d4: "m + r" },
         ["s != 0", "s != r", "m != 0"],

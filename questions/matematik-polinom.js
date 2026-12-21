@@ -108,9 +108,9 @@
         where: [...distinct(ANS)],
         answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "P(x) = x³ − {a}x² − {b}x + m polinomu x − {k} ile tam bölünebildiğine göre m kaçtır?",
-          "P(x) = x³ − {a}x² − {b}x + m is exactly divisible by x − {k}. What is m?",
-          "P(x) = x³ − {a}x² − {b}x + m ist ohne Rest durch x − {k} teilbar. Wie groß ist m?"),
+          "P(x) = x³ − {if:a == 1||{a}}x² − {if:b == 1||{b}}x + m polinomu x − {k} ile tam bölünebildiğine göre m kaçtır?",
+          "P(x) = x³ − {if:a == 1||{a}}x² − {if:b == 1||{b}}x + m is exactly divisible by x − {k}. What is m?",
+          "P(x) = x³ − {if:a == 1||{a}}x² − {if:b == 1||{b}}x + m ist ohne Rest durch x − {k} teilbar. Wie groß ist m?"),
         steps: {
           tr: ["Tam bölünme ⇔ P({k}) = 0.", "{=k*k*k} − {=a*k*k} − {=b*k} + m = 0.", "m = {=a*k*k+b*k} − {=k*k*k} = {x}. (Sık hata: P(1) = 0 yazmak.)"],
           en: ["Exact division ⇔ P({k}) = 0.", "{=k*k*k} − {=a*k*k} − {=b*k} + m = 0.", "m = {=a*k*k+b*k} − {=k*k*k} = {x}. (Common mistake: writing P(1) = 0.)"],
@@ -132,9 +132,9 @@
         where: [...POS, ...distinct(ANS)],
         answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
         text: T(
-          "P(x) = x<sup>{n}</sup> + {a}x<sup>3</sup> + {b}x + {c} polinomunun x − 1 ile bölümünden kalan kaçtır?",
-          "What is the remainder when P(x) = x<sup>{n}</sup> + {a}x<sup>3</sup> + {b}x + {c} is divided by x − 1?",
-          "Welcher Rest bleibt, wenn P(x) = x<sup>{n}</sup> + {a}x<sup>3</sup> + {b}x + {c} durch x − 1 geteilt wird?"),
+          "P(x) = x<sup>{n}</sup> + {a}x<sup>3</sup> + {if:b == 1||{b}}x + {c} polinomunun x − 1 ile bölümünden kalan kaçtır?",
+          "What is the remainder when P(x) = x<sup>{n}</sup> + {a}x<sup>3</sup> + {if:b == 1||{b}}x + {c} is divided by x − 1?",
+          "Welcher Rest bleibt, wenn P(x) = x<sup>{n}</sup> + {a}x<sup>3</sup> + {if:b == 1||{b}}x + {c} durch x − 1 geteilt wird?"),
         steps: {
           tr: ["Kalan P(1)'dir; 1'in her kuvveti 1'dir.", "P(1) = 1 + {a} + {b} + {c}.", "Kalan: {x}. (Üssün büyüklüğü sonucu değiştirmez.)"],
           en: ["The remainder is P(1); every power of 1 is 1.", "P(1) = 1 + {a} + {b} + {c}.", "Remainder: {x}. (The large exponent does not change the result.)"],
