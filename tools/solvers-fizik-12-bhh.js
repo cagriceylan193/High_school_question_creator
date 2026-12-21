@@ -257,4 +257,43 @@ S["fiz12-bhh-egik-yay-acik"] = { parts: {
   2: (s) => egr(egMax(s.m, s.k, s.sn, 0, 0).vm, 2),
 } };
 
+// --- b12-u-boru: sıvı sütunu için x'' = −(g·(sin θ₁ + sin θ₂)/L)·x (dik kollarda sin = 1) RK4 ile; fark h = 2x ---
+const ubSim = (kf, x0, v0, dur, T, n = 200000) => { const dt = T / n, a = (x) => -kf * x; let x = x0, v = v0, t = 0;
+  for (let i = 0; i < n; i++) { const k1x = v, k1v = a(x), k2x = v + k1v * dt / 2, k2v = a(x + k1x * dt / 2), k3x = v + k2v * dt / 2, k3v = a(x + k2x * dt / 2), k4x = v + k3v * dt, k4v = a(x + k3x * dt);
+    const xn = x + (k1x + 2 * k2x + 2 * k3x + k4x) * dt / 6, vn = v + (k1v + 2 * k2v + 2 * k3v + k4v) * dt / 6; if (dur(t + dt, xn, vn, x, v)) return { t: t + dt, x: xn, v: vn }; x = xn; v = vn; t += dt; }
+  return { t, x, v }; };
+const ubKf = (Lcm, s1 = 1, s2 = 1) => 10 * (s1 + s2) / (Lcm / 100);
+const ubPer = (kf) => { let ilk = -1; let r = null; const T = 50 / Math.sqrt(kf) ; ubSim(kf, 0.01, 0, (t, x, v, xo, vo) => { if (vo < 0 && v >= 0) { if (ilk < 0) ilk = t; else { r = t - ilk; return true; } } return false; }, T, 400000); return r; };
+const ubVmax = (kf, A) => { let vm = 0; ubSim(kf, A, 0, (t, x, v) => { vm = Math.max(vm, Math.abs(v)); return false; }, 7 / Math.sqrt(kf), 40000); return vm; };
+const ubr = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+S["fiz12-bhh-u-boru-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ubr(ubPer(ubKf(s.L)), 2);
+  if (k === 2) { let lo = 1, hi = 1e4; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (ubPer(ubKf(m)) < s.T) lo = m; else hi = m; } return ubr((lo + hi) / 2, 1); }
+  if (k === 3) return ubr(ubVmax(ubKf(s.L), s.A / 100), 2);
+  if (k === 4) return ubr(1 / ubPer(ubKf(s.L)), 2);
+  return ubr(ubPer(ubKf(s.L2)) / ubPer(ubKf(s.L1)), 2);
+};
+S["fiz12-bhh-u-boru-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ubr(ubPer(ubKf(s.L, EG_SIN[s.th], EG_SIN[s.th])), 2);
+  if (k === 2) { const kf = ubKf(s.L); return ubr(ubSim(kf, 0.02, 0, (t, x) => x <= 0, 2 * Math.PI / Math.sqrt(kf), 400000).t, 3); }
+  if (k === 3) return ubr(ubVmax(ubKf(s.L), s.h / 200), 2);
+  if (k === 4) return ubr(ubKf(s.L) * s.A / 100, 2);
+  return ubr(ubPer(ubKf(s.V / s.Ak)), 2);
+};
+S["fiz12-bhh-u-boru-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const A = s.Ak * 1e-4, x = s.x / 100; let E = 0; const n = 1000; for (let i = 0; i < n; i++) { const xi = (i + 0.5) / n * x; E += s.rho * A * 10 * 2 * xi * x / n; } return ubr(E * 1000, 1); }
+  if (k === 2) { const kf = ubKf(s.L); return ubr(Math.abs(ubSim(kf, s.h / 200, 0, (t, x) => x <= s.dd / 200, 2 * Math.PI / Math.sqrt(kf), 400000).v), 3); }
+  if (k === 3) return ubr(ubPer(ubKf(s.L, s.s1, s.s2)), 2);
+  if (k === 4) return ubr(s.t / ubPer(ubKf(s.L)), 1);
+  const kf = ubKf(s.L); return ubr(ubSim(kf, 0.02, 0, (t, x) => x <= s.fr * 0.02, 2 * Math.PI / Math.sqrt(kf), 400000).t, 3);
+};
+S["fiz12-bhh-u-boru-acik"] = { parts: {
+  0: (s) => ubr(ubPer(ubKf(s.L)), 2),
+  1: (s) => ubr(ubVmax(ubKf(s.L), s.h / 200), 2),
+  2: (s) => ubr(ubKf(s.L) * s.h / 200, 2),
+} };
+
 module.exports = S;
