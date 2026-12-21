@@ -609,4 +609,48 @@ S["fiz12-bhh-surtunmeli-salinim-acik"] = { parts: {
   2: (s) => ssR(ssB(s).uclar.length - 1, 0),
 } };
 
+// b12-ivmeli-arac: araç çerçevesinde sarkaca g⃗ ve −a⃗ etki eder; periyot etPer ile (RK4 salındırma) bulunur. Denge açısı
+// teğet kuvvetin sıfır olduğu açıdan (ikiye bölme), gerilme salınım benzetiminde radyal denklemden hesaplanır.
+const iaR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const iaDenge = (ax, ay) => { const f = (t) => ax * Math.cos(t) + ay * Math.sin(t); let lo = -Math.PI / 2 + 1e-9, hi = Math.PI / 2 - 1e-9; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2 * 180 / Math.PI; };
+// t: ipin düşeyle açısı (aşağıdan, +x yönüne pozitif); ek ivme (ax, ay): cisme etkiyen toplam "çekim" = (ax, ay − 10)
+const iaSal = (L, ax, ay, t0) => { // ilk anda durgun, en büyük gerilme/m ve en büyük açı
+  const gx = ax, gy = ay - 10, f = (t) => (gx * Math.cos(t) + gy * Math.sin(t)) / L, dt = 1e-4; let t = t0, w = 0, Tm = 0, tm = 0;
+  for (let i = 0; i < 2e5; i++) { const rad = gx * Math.sin(t) - gy * Math.cos(t), T = w * w * L + rad; Tm = Math.max(Tm, T); tm = Math.max(tm, Math.abs(t));
+    const k1t = w, k1w = f(t), k2t = w + dt / 2 * k1w, k2w = f(t + dt / 2 * k1t), k3t = w + dt / 2 * k2w, k3w = f(t + dt / 2 * k2t), k4t = w + dt * k3w, k4w = f(t + dt * k3t);
+    t += dt / 6 * (k1t + 2 * k2t + 2 * k3t + k4t); w += dt / 6 * (k1w + 2 * k2w + 2 * k3w + k4w); }
+  return { Tm, tm: tm * 180 / Math.PI };
+};
+const iaS = (a) => (a === 37 ? [0.6, 0.8] : [0.8, 0.6]);
+S["fiz12-bhh-ivmeli-arac-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const tt = s.j === 1 ? 0.75 : 4 / 3; let lo = 0, hi = 100; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (Math.tan(Math.abs(iaDenge(-m, -10)) * Math.PI / 180) < tt) lo = m; else hi = m; } return iaR((lo + hi) / 2, 1); }
+  if (k === 2) return iaR(etPer(s.L, -s.a, -10), 2);
+  if (k === 3) return iaR(s.m * Math.hypot(s.a, 10), 1);
+  if (k === 4) { const [sn, c] = iaS(s.j === 1 ? 37 : 53); const g = [0, -10], a = [-10 * sn * c, -10 * sn * sn], ge = [g[0] - a[0], g[1] - a[1]]; return iaR(etPer(s.L, ge[0], ge[1]), 2); }
+  return iaR(100 * s.m * s.a / s.k, 1);
+};
+S["fiz12-bhh-ivmeli-arac-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return iaR(etPer(1, -s.a, -10) / etPer(1, 0, -10), 2);
+  if (k === 2) { const r = [0.9, 0.95, 0.8, 0.85][s.q - 1], T0 = etPer(1, 0, -10); let lo = 0, hi = 50; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (etPer(1, -m, -10) > r * T0) lo = m; else hi = m; } return iaR((lo + hi) / 2, 1); }
+  if (k === 3) { const t = 2 * s.d / s.v0, a = s.v0 / t; return Math.round(Math.abs(iaDenge(a, -10))); }
+  if (k === 4) { const [sn, c] = iaS(s.j === 1 ? 37 : 53); return iaR(s.m * Math.hypot(-10 * sn * c, -10 + 10 * sn * sn), 1); }
+  return Math.round(iaSal(1, -s.a, 0, 0).tm);
+};
+S["fiz12-bhh-ivmeli-arac-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1 || k === 2) { const al = s.j === 1 ? 37 : 53, [sn, c] = iaS(al), a = [s.a * c, s.a * sn], ge = [-a[0], -10 - a[1]];
+    if (k === 1) return iaR(etPer(s.L, ge[0], ge[1]), 2); return Math.round(Math.abs(iaDenge(ge[0], ge[1]))); }
+  if (k === 3) { let lo = 0, hi = 100; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (s.m * Math.hypot(m, 10) < s.Tm) lo = m; else hi = m; } return iaR((lo + hi) / 2, 1); }
+  if (k === 4) return iaR(s.m * iaSal(1, -s.a, 0, 0).Tm, 1);
+  return iaR(etPer(s.L, 0, -10) - etPer(s.L, -s.a, -10), 2);
+};
+S["fiz12-bhh-ivmeli-arac-acik"] = { parts: {
+  0: (s) => Math.round(Math.abs(iaDenge(-s.a, -10))),
+  1: (s) => iaR(Math.hypot(s.a, 10), 2),
+  2: (s) => iaR(etPer(s.L, -s.a, -10), 2),
+  3: (s) => iaR(s.m * Math.hypot(s.a, 10), 1),
+} };
+
 module.exports = S;
