@@ -2165,6 +2165,10 @@ QB.curriculum({
   "fiz12-dalga-radyo-interferometre-orta": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (radyo interferometresi, girişim)
   "fiz12-dalga-radyo-interferometre-zor": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (radyo interferometresi, girişim)
   "fiz12-dalga-radyo-interferometre-acik": 12,  // FİZ.12.3.7 EM dalga kullanan cihazlar (radyo interferometresi, girişim)
+  "fiz12-dalga-gurultu-kulaklik-kolay": 12,  // FİZ.12.3.3 dalgalarda girişim (gürültü önleyici kulaklık, sönümleyici girişim)
+  "fiz12-dalga-gurultu-kulaklik-orta": 12,  // FİZ.12.3.3 dalgalarda girişim (gürültü önleyici kulaklık, sönümleyici girişim)
+  "fiz12-dalga-gurultu-kulaklik-zor": 12,  // FİZ.12.3.3 dalgalarda girişim (gürültü önleyici kulaklık, sönümleyici girişim)
+  "fiz12-dalga-gurultu-kulaklik-acik": 12,  // FİZ.12.3.3 dalgalarda girişim (gürültü önleyici kulaklık, sönümleyici girişim)
   // --- questions/fizik-12-modern.js, ek aile (#222) ---
   "fiz12-modern-compton-kayma-kolay": 12,  // FİZ.12.4.3 Compton olayı
   "fiz12-modern-compton-aci-orta": 12,  // FİZ.12.4.3 Compton olayı

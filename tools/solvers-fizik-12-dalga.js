@@ -568,4 +568,41 @@ S["fiz12-dalga-radyo-interferometre-acik"] = { parts: {
   2: (s) => riR(riD(s.B * 1000, riTh(riSin[s.i])) / riCc * 1e6, 2),
 } };
 
+// d12-gurultu-kulaklik: gürültü y₁ = sin(ωt) ile karşı ses y₂ = −k·sin(ω(t − Δt)) (ya da faz hatası φ) zamanda örneklenip
+// toplanır; toplamın en büyük değeri kalan genliktir. Ters sorular ikiye bölmeyle çözülür. v = 340 m/s.
+const gkR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const gkKalan = (phiDeg, k = 1) => { const ph = phiDeg * Math.PI / 180; let m = 0; for (let i = 0; i < 20000; i++) { const t = 2 * Math.PI * i / 20000, y = Math.sin(t) - k * Math.sin(t - ph); m = Math.max(m, Math.abs(y)); } return m; };
+const gkBol = (fn, lo, hi) => { for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+const gkFaz = (f, dtUs) => 360 * f * dtUs * 1e-6;
+const gkDb = (r) => -20 * Math.log10(r);
+S["fiz12-dalga-gurultu-kulaklik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let best = 0, bmin = 9; for (let i = 1; i < 400; i++) { const t = i / 400 / s.f, r = gkKalan(360 * s.f * t, -1); if (r < bmin) { bmin = r; best = t; } } return gkR(Math.round(best * s.f * 2) / (2 * s.f) * 1000, 2); } // en küçük kalanı veren kayma (yarım periyot)
+  if (k === 2) return gkR(340 / s.f / 2 * 100, 1);
+  if (k === 3) return gkR(gkKalan(s.p), 3);
+  if (k === 4) return gkR(gkFaz(s.f, s.dt), 1);
+  return gkR(s.d / 100 / 340 * 1e6, 1);
+};
+S["fiz12-dalga-gurultu-kulaklik-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return gkR(gkBol((dt) => gkKalan(gkFaz(s.f, dt)) - s.r, 0, 1e6 / s.f / 6), 1);
+  if (k === 2) return Math.round(gkBol((f) => gkKalan(gkFaz(f, s.dt)) - s.r, 0, 1e6 / s.dt / 6));
+  if (k === 3) return gkR(gkDb(gkKalan(s.p)), 1);
+  if (k === 4) return gkR(gkDb(gkKalan(0, s.kq)), 1);
+  return Math.round(340 / (2 * s.D / 100));
+};
+S["fiz12-dalga-gurultu-kulaklik-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return gkR(gkDb(gkKalan(gkFaz(s.f, s.dt))), 1);
+  if (k === 2) return gkR(gkKalan(gkFaz(s.f, s.tau - s.d / 100 / 340 * 1e6)), 3);
+  if (k === 3) return gkR(gkKalan(s.p, s.kq), 3);
+  if (k === 4) { const r = Math.pow(10, -s.D / 20); return Math.round(gkBol((f) => gkKalan(gkFaz(f, s.dt)) - r, 0, 1e6 / s.dt / 6)); }
+  return Math.round(340 / Math.abs(s.r2 - s.r1));
+};
+S["fiz12-dalga-gurultu-kulaklik-acik"] = { parts: {
+  0: (s) => gkR(1000 / s.f / 2, 2),
+  1: (s) => gkR(gkFaz(s.f, s.dt), 1),
+  2: (s) => gkR(gkKalan(gkFaz(s.f, s.dt)), 3),
+} };
+
 module.exports = S;
