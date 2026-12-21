@@ -472,4 +472,48 @@ S["fiz12-vektor-sapan-acik"] = { parts: {
   3: (s) => { const [a, d] = spGeo(s); return r(spIs(a, 0, d, s.k / 100, a) / 100, 2); },
 } };
 
+// v12-lami: kuvvetler birim vektörlerle yazılır (F₁ x ekseninde, F₂ θ₃ kadar, F₃ θ₃ + θ₁ kadar döndürülmüş); cos/sin
+// metindeki yuvarlak değerlerdir. Bilinmeyen iki büyüklük Cramer ile (coz) çözülür; açılar skaler/vektör çarpımından.
+const lmCS = { 0: [1, 0], 90: [0, 1], 127: [-0.6, 0.8], 143: [-0.8, 0.6], 37: [0.8, 0.6], 53: [0.6, 0.8], 74: [0.28, 0.96], 106: [-0.28, 0.96], 60: [0.5, 0.866], 120: [-0.5, 0.866], 180: [-1, 0] };
+const lmDon = (u, a) => { const [c, sn] = lmCS[a]; return [u[0] * c - u[1] * sn, u[0] * sn + u[1] * c]; };
+const lmUc = (t1, t3) => { const u1 = [1, 0], u2 = lmDon(u1, t3), u3 = lmDon(u2, t1); return [u1, u2, u3]; };
+const lmT = (s) => { const t1 = [90, 90, 127, 127, 143, 143][s.p - 1], t2 = [127, 143, 90, 143, 90, 127][s.p - 1]; return [t1, t2, 360 - t1 - t2]; };
+// i. kuvvetin büyüklüğü F bilinirken diğer ikisi: a·uj + b·uk = −F·ui
+const lmCoz = (U, i, F) => { const j = (i + 1) % 3, k = (i + 2) % 3, [x, y] = coz(U[j], U[k], F * U[i][0], F * U[i][1]), out = []; out[i] = F; out[j] = x; out[k] = y; return out; };
+// İki ipli askı: sağ ip düşeyle b (sağa), sol ip düşeyle a (sola); W aşağı. [T_sağ, T_sol]
+const lmAski = (a, b, W) => coz([lmCS[b][1], lmCS[b][0]], [-lmCS[a][1], lmCS[a][0]], 0, -W);
+S["fiz12-vektor-lami-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 4) return r(Math.hypot(s.F1, s.F2), 1);
+  if (k === 5) { const c = s.t3 === 127 ? -0.6 : -0.8, sn = s.t3 === 127 ? 0.8 : 0.6; return r(Math.hypot(s.F1 + s.F2 * c, s.F2 * sn), 1); }
+  const [t1, , t3] = lmT(s), U = lmUc(t1, t3);
+  if (k === 1) return r(lmCoz(U, 0, s.F1)[1], 1);
+  if (k === 2) return r(lmCoz(U, 2, s.F3)[0], 1);
+  return r(lmCoz(U, 2, s.W)[0], 1);
+};
+S["fiz12-vektor-lami-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 2) { const R = [s.F1, 0]; let lo = 0, hi = Math.PI; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2, n = Math.hypot(R[0] + s.F2 * Math.cos(m), s.F2 * Math.sin(m)); if (n > s.F3) lo = m; else hi = m; } return Math.round((lo + hi) / 2 * 180 / Math.PI); }
+  if (k === 3) { const a = [37, 53, 37][s.u - 1], b = [53, 37, 37][s.u - 1]; return r(lmAski(a, b, s.W)[0], 1); }
+  const [t1, , t3] = lmT(s), U = lmUc(t1, t3);
+  if (k === 1) { const f = lmCoz(U, 2, 1); return r(s.Tm / Math.max(f[0], f[1]), 1); }
+  if (k === 4) { const f = lmCoz(U, 1, s.F2); return r(Math.hypot(f[1] * U[1][0] + f[2] * U[2][0], f[1] * U[1][1] + f[2] * U[2][1]), 1); }
+  { const f = lmCoz(U, 1, 1); return r(f[0] / f[1], 2); }
+};
+S["fiz12-vektor-lami-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const a = [37, 53, 37][s.u - 1], b = [53, 37, 37][s.u - 1], t = lmAski(a, b, 1); return r(s.Tm / Math.max(t[0], t[1]), 1); }
+  if (k === 2) { const u2 = lmCS[s.t3], F3 = [-(s.F1 + s.F2 * u2[0]), -(s.F2 * u2[1])]; return Math.round(Math.acos(F3[0] / Math.hypot(F3[0], F3[1])) * 180 / Math.PI); }
+  if (k === 4) { const al = [74, 106, 60, 120][s.q - 1], u2 = lmCS[al], R = Math.hypot(1 + u2[0], u2[1]); return r(s.R / R, 1); }
+  if (k === 5) { const t0 = lmAski(53, 37, s.W)[0], t1 = lmAski(37, 53, s.W)[0]; return r(t0 - t1, 1); }
+  const [t1, , t3] = lmT(s), U = lmUc(t1, t3), f = lmCoz(U, 0, s.F1);
+  const net = [U[0][0] * f[0] + U[1][0] * f[1] - U[2][0] * f[2], U[0][1] * f[0] + U[1][1] * f[1] - U[2][1] * f[2]];
+  return r(Math.hypot(net[0], net[1]), 1);
+};
+S["fiz12-vektor-lami-acik"] = { parts: {
+  0: (s) => { const [t1, , t3] = lmT(s); return r(lmCoz(lmUc(t1, t3), 0, s.F1)[1], 1); },
+  1: (s) => { const [t1, , t3] = lmT(s); return r(lmCoz(lmUc(t1, t3), 0, s.F1)[2], 1); },
+  2: (s) => { const [t1] = lmT(s); return r(s.F1 / lmCS[t1][1], 1); },
+} };
+
 module.exports = S;
