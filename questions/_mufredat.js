@@ -1958,6 +1958,10 @@ QB.curriculum({
   "fiz12-modern-zaman-genislemesi-orta": 0,  // özel görelilik Maarif 12'de yok (AYT)
   "fiz12-modern-zaman-genislemesi-zor": 0,  // özel görelilik Maarif 12'de yok (AYT)
   "fiz12-modern-zaman-genislemesi-acik": 0,  // özel görelilik Maarif 12'de yok (AYT)
+  "fiz12-modern-goreli-doppler-kolay": 0,  // göreli Doppler Maarif programında yok (AYT dışı)
+  "fiz12-modern-goreli-doppler-orta": 0,  // göreli Doppler Maarif programında yok (AYT dışı)
+  "fiz12-modern-goreli-doppler-zor": 0,  // göreli Doppler Maarif programında yok (AYT dışı)
+  "fiz12-modern-goreli-doppler-acik": 0,  // göreli Doppler Maarif programında yok (AYT dışı)
   // --- questions/fizik-12-bhh.js, ek aile (#222) ---
   "fiz12-bhh-ust-blok-kolay": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-ust-blok-orta": 0,  // BHH Maarif'te yok (AYT)

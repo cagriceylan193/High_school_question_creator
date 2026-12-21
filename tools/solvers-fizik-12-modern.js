@@ -209,4 +209,41 @@ S["fiz12-modern-zaman-genislemesi-zor"] = (s) => {
 };
 S["fiz12-modern-zaman-genislemesi-acik"] = { parts: { 0: (s) => r2(yerSure(2.2, s.b)), 1: (s) => Math.round(s.b * 3e8 * yerSure(2.2e-6, s.b)) } };
 
+// m12-goreli-doppler: kaynağın ardışık iki tepe yayımı (öz zamanda T0 arayla) Lorentz dönüşümüyle gözlemci çerçevesine
+// taşınır; tepelerin gözlemciye (x = 0) varış zamanları farkı gözlenen periyottur. Yansıma: tepe tepe ayna buluşması.
+const DK = { 1: 5 / 13, 2: 0.6, 3: 0.8, 4: 12 / 13 };
+const alPer = (T0, b, uzak) => {
+  const g = gam(b), u = uzak ? b : -b, X0 = 1e3; // c = 1; kaynak x = X0 + u·t
+  const varis = (tau) => { const t = g * tau, x = X0 + u * t; return t + x; };
+  return varis(T0) - varis(0);
+};
+const oran = (b, uzak) => alPer(1, b, uzak); // T/T0
+const yankiPer = (T0, b) => { const X0 = 1e3; const don = (n) => { const tb = (X0 + n * T0) / (1 + b); return 2 * tb - n * T0; }; return don(1) - don(0); };
+const bBul = (r, uzak) => bolP((b) => oran(b, uzak) - r, 1e-9, 0.999999);
+S["fiz12-modern-goreli-doppler-kolay"] = (s) => {
+  const k = s.kurgu, b = DK[s.k];
+  if (k === 1) return r1(s.f0 / oran(b, false));
+  if (k === 2) return Math.round(s.l0 * oran(b, true));
+  if (k === 3) return r1(s.l0 * oran(b, false));
+  if (k === 4) return r1(s.f0 / oran(b, true));
+  return r1(s.T0 * oran(b, true));
+};
+S["fiz12-modern-goreli-doppler-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r2(bBul(s.f0 / s.fo, false));
+  if (k === 2) return r2(bBul(s.l / s.l0, true));
+  if (k === 3) return Math.round(s.l / oran(DK[s.k], false));
+  if (k === 4) return r2(bBul(s.l / 656, true));
+  return r2(bBul(s.T / s.T0, true));
+};
+S["fiz12-modern-goreli-doppler-zor"] = (s) => {
+  const k = s.kurgu, b = DK[s.k];
+  if (k === 1) return r2(oran(b, true) / oran(b, false));
+  if (k === 2) return r2(s.f0 / yankiPer(1, b));
+  if (k === 3) return r2((1 / (1 - b)) * oran(b, false));
+  if (k === 4) return r2(bBul(s.l / s.l0, false));
+  return r2(bolP((f0) => f0 / oran(b, false) - f0 - s.df, 1e-6, 1e4));
+};
+S["fiz12-modern-goreli-doppler-acik"] = { parts: { 0: (s) => r1(s.l0 * oran(DK[s.k], false)), 1: (s) => Math.round(s.l0 * oran(DK[s.k], true)) } };
+
 module.exports = S;
