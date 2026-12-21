@@ -463,5 +463,13 @@
     "matematik-10-pascal-dizilim.js": "10 tyt",
     "matematik-12-hiz-teget.js": "12 ayt",
     "matematik-10-prizma-egim.js": "10 tyt",
+    "matematik-9-izgara-ebob.js": "9 tyt",
+    "matematik-11-cember-teget.js": "11 ayt",
+    "matematik-12-integral-goruntu.js": "10 12 tyt ayt",
+    "matematik-9-olcek-disli.js": "9 tyt",
+    "matematik-10-benzer-mutlak.js": "9 10 tyt",
+    "matematik-10-pist-agirlik.js": "10 tyt",
+    "matematik-9-abakus-nokta.js": "9 10 tyt",
+    "matematik-10-trig-dik.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

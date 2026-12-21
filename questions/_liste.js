@@ -463,6 +463,14 @@
     "matematik-10-pascal-dizilim.js",
     "matematik-12-hiz-teget.js",
     "matematik-10-prizma-egim.js",
+    "matematik-9-izgara-ebob.js",
+    "matematik-11-cember-teget.js",
+    "matematik-12-integral-goruntu.js",
+    "matematik-9-olcek-disli.js",
+    "matematik-10-benzer-mutlak.js",
+    "matematik-10-pist-agirlik.js",
+    "matematik-9-abakus-nokta.js",
+    "matematik-10-trig-dik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
