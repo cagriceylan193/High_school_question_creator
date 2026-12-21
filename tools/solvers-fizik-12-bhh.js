@@ -469,4 +469,43 @@ S["fiz12-bhh-yay-asansor-acik"] = { parts: {
   2: (s) => yaR(s.k * yaSabit(s.m, s.k, s.a).xMax, 1),
 } };
 
+// b12-golge: çivinin açısı φ = ωt (ω = 2πf, π = 3) ile zamanda ilerletilir, gölgenin konumu y = r·sin φ'dir; hız ve ivme
+// sayısal türevle, istenen konuma varış anı ikiye bölmeyle bulunur. Kapalı v = ω√(r² − x²) formülü kullanılmaz.
+const gzR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const gzY = (r, w, t) => r * Math.sin(w * t);
+const gzV = (r, w, t, h = 1e-6) => (gzY(r, w, t + h) - gzY(r, w, t - h)) / (2 * h);
+const gzA = (r, w, t, h = 1e-4) => Math.abs((gzY(r, w, t + h) - 2 * gzY(r, w, t) + gzY(r, w, t - h)) / (h * h));
+const gzVmax = (r, w) => { let m = 0; for (let i = 0; i <= 4000; i++) m = Math.max(m, Math.abs(gzV(r, w, (i / 4000) * (2 * 3) / w))); return m; };
+const gzAmax = (r, w) => { let m = 0; for (let i = 0; i <= 4000; i++) m = Math.max(m, gzA(r, w, (i / 4000) * (2 * 3) / w)); return m; };
+const gzVar = (r, w, x) => { let lo = 0, hi = (2 * Math.PI) / (4 * w); for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (gzY(r, w, m) < x) lo = m; else hi = m; } return lo; }; // ilk varış
+S["fiz12-bhh-golge-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return gzR(gzVmax(s.r / 100, 6 * s.f), 2);
+  if (k === 2) { const w = (6 * s.n) / 60; return gzR((2 * 3) / w, 2); }
+  if (k === 3) { let yol = 0, w = 1, yp = 0; for (let i = 1; i <= 60000; i++) { const y = gzY(s.r, w, ((i / 60000) * 2 * Math.PI) / w); yol += Math.abs(y - yp); yp = y; } return gzR(yol, 0); } // bir tam tur
+  if (k === 4) return gzR(gzAmax(s.r / 100, 6 * s.f), 2);
+  { const w = 2 * Math.PI * s.f, t0 = Math.PI / (2 * w); let tm = t0, ym = 1; for (let i = 0; i <= 200000; i++) { const t = t0 + (i / 200000) / s.f, y = gzY(1, w, t); if (y < ym) { ym = y; tm = t; } } return gzR(tm - t0, 2); }
+};
+S["fiz12-bhh-golge-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const w = 6 * s.f, t = gzVar(s.r / 100, w, s.x / 100); return gzR(Math.abs(gzV(s.r / 100, w, t)), 2); }
+  if (k === 2) { let lo = 0.001, hi = 10; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, w = s.vm / m; if (gzAmax(m, w) > s.am) lo = m; else hi = m; } return gzR(lo * 100, 1); }
+  if (k === 3) { let lo = 1, hi = 1000; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (gzVmax(s.r / 100, (6 * m) / 60) < s.vm) lo = m; else hi = m; } return gzR(lo, 0); }
+  if (k === 4) { const w = 6 * s.f, t = gzVar(s.r / 100, w, s.x / 100); return gzR(gzA(s.r / 100, w, t), 2); }
+  { const w = 6 * s.f, t = ((s.al * Math.PI) / 180) / w; const vx = -(s.r / 100) * w * Math.sin(w * t), vy = (s.r / 100) * w * Math.cos(w * t); return gzR(Math.abs(vy) + 0 * vx, 2); }
+};
+S["fiz12-bhh-golge-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const w = 6 * s.f, R = s.r / 100; let lo = 0, hi = Math.PI / (2 * w); for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (Math.abs(gzV(R, w, m)) > s.v) lo = m; else hi = m; } return gzR(100 * gzY(R, w, lo), 1); }
+  if (k === 2) { let lo = 0.01, hi = 100; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, w = (2 * Math.PI) / m, t = gzVar(1, w, 0.5); if (t < s.t) lo = m; else hi = m; } const w = 6 / lo; return gzR(gzVmax(s.r / 100, w), 2); }
+  if (k === 3) { const w = 6 * s.f; return gzR(s.m * w * w, 1); }
+  if (k === 4) { const w = 6 * s.f, t = gzVar(s.r / 100, w, s.x / 100), v = gzV(s.r / 100, w, t); return gzR(1000 * 0.5 * s.m * v * v, 1); }
+  { const w = (6 * s.n) / 60; let lo = 0.0001, hi = 10; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (gzAmax(m, w) < s.am) lo = m; else hi = m; } return gzR(100 * lo, 0); }
+};
+S["fiz12-bhh-golge-acik"] = { parts: {
+  0: (s) => gzR(60 / s.n, 2),
+  1: (s) => gzR(gzVmax(s.r / 100, s.n / 10), 2),
+  2: (s) => gzR(gzAmax(s.r / 100, s.n / 10), 2),
+} };
+
 module.exports = S;
