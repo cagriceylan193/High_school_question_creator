@@ -482,5 +482,10 @@
     "matematik-10-basamak-torba-vektor.js": "10 11 tyt ayt",
     "matematik-11-teget-radyan-serit.js": "9 11 tyt ayt",
     "matematik-12-kiris-kemer-alan.js": "12 ayt",
+    "matematik-9-takvim-piramit-cetele.js": "9 tyt",
+    "matematik-9-cetvel-acinim-depo.js": "9 10 tyt",
+    "matematik-10-bayrak-ucgen-tekerlek.js": "10 tyt",
+    "matematik-11-karisim-dolap-omur.js": "10 11 tyt ayt",
+    "matematik-12-merdiven-dikdortgen-kure.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
