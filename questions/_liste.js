@@ -512,6 +512,11 @@
     "matematik-10-taksi-ikizkenar-kare.js",
     "matematik-11-desibel-harita-kosinus.js",
     "matematik-12-teget-silindir-dilim.js",
+    "matematik-9-yuzde-kalan-sure.js",
+    "matematik-9-agirlikli-kampanya-lig.js",
+    "matematik-10-paralelkenar-tolerans-eskenar.js",
+    "matematik-11-dogru-cember-eksen-devre.js",
+    "matematik-12-artan-ortalama-yaklasim.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

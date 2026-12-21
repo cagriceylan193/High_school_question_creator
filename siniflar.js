@@ -512,5 +512,10 @@
     "matematik-10-taksi-ikizkenar-kare.js": "10 tyt",
     "matematik-11-desibel-harita-kosinus.js": "11 ayt",
     "matematik-12-teget-silindir-dilim.js": "12 ayt",
+    "matematik-9-yuzde-kalan-sure.js": "9 tyt",
+    "matematik-9-agirlikli-kampanya-lig.js": "9 10 tyt",
+    "matematik-10-paralelkenar-tolerans-eskenar.js": "10 tyt",
+    "matematik-11-dogru-cember-eksen-devre.js": "11 ayt",
+    "matematik-12-artan-ortalama-yaklasim.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
