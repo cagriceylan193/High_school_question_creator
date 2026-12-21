@@ -412,6 +412,9 @@
     "matematik-geometri6.js",
     "matematik-diziler2.js",
     "matematik-problemler5.js",
+    "matematik-yazili9.js",
+    "matematik-yazili10.js",
+    "matematik-yazili11.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

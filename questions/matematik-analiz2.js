@@ -22,7 +22,7 @@
 
   // ---------- 1) Orta: sonsuzda ve özel limitler ----------
   add({
-    id: "mat-ayt-limit-2", level: 2,
+    id: "mat-ayt-limit-2", level: 2, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ a: { min: 1, max: 9 }, b: { min: -9, max: 9 }, c: { min: -9, max: 9 }, d: { min: 2, max: 9 }, e: { min: 1, max: 9 }, x: "a / d", d1: "d / a", d2: "b / e", d3: "(a + b) / (d + e)", d4: "0" },
       ["a != d", "gcd(a, d) == 1", "b != 0", "c != 0"],
       T("x sınırsız büyürken ({poly:a,b})({poly:1,c}) / ({poly:d,0,e}) ifadesi hangi sayıya yaklaşır?",
@@ -75,7 +75,7 @@
 
   // ---------- 2) Orta: türev alma kuralları ----------
   add({
-    id: "mat-ayt-turev-kural", level: 2,
+    id: "mat-ayt-turev-kural", level: 2, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ a: { min: 1, max: 9 }, b: { min: -9, max: 9 }, d: { min: 1, max: 6 }, x: "(a * d - b) / (d * d)", d1: "a / d", d2: "(a * d + b) / (d * d)", d3: "a", d4: "(b - a * d) / (d * d)" },
       ["b != 0", "a * d != b"],
       T("f(x) = ({poly:a,b}) / ({poly:1,d}) olduğuna göre f′(0) kaçtır?",
@@ -225,7 +225,7 @@
 
   // ---------- 5) Zor: eğriler arasındaki alan ----------
   add({
-    id: "mat-ayt-integral-alan", level: 3,
+    id: "mat-ayt-integral-alan", level: 3, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ k: { values: [3, 6, 9, 12] }, x: "k * k * k / 6", d1: "k * k * k / 3", d2: "k * k / 2", d3: "k * k * k / 2", d4: "k * k * k / 6 + k" },
       [],
       T("y = x² parabolü ile y = {k}x doğrusu arasında kalan bölgenin alanı kaç birimkaredir?",
@@ -274,7 +274,7 @@
 
   // ---------- 6) Orta: belirli integralin özellikleri ----------
   add({
-    id: "mat-ayt-integral-ozellik", level: 2,
+    id: "mat-ayt-integral-ozellik", level: 2, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ p: { min: -9, max: 15 }, q: { min: -9, max: 15 }, a: { min: -3, max: 2 }, w1: { min: 1, max: 4 }, w2: { min: 1, max: 4 }, b: "a + w1", c: "b + w2", x: "p + q", d1: "p - q", d2: "q - p", d3: "p * q", d4: "p + q + 1" },
       ["p != 0", "q != 0", "p != q", "p + q != 0"],
       T("∫<sub>{a}</sub><sup>{b}</sup> f(x) dx = {p} ve ∫<sub>{b}</sub><sup>{c}</sup> f(x) dx = {q} olduğuna göre ∫<sub>{a}</sub><sup>{c}</sup> f(x) dx kaçtır?",
@@ -323,7 +323,7 @@
 
   // ---------- 7) Orta: integralin uygulamaları ----------
   add({
-    id: "mat-ayt-integral-uygulama", level: 2,
+    id: "mat-ayt-integral-uygulama", level: 2, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ a: { min: 2, max: 6 }, b: { min: 1, max: 15 }, T0: { min: 2, max: 10 }, x: "a * T0 * T0 / 2 + b * T0", d1: "a * T0 + b", d2: "a * T0 * T0 + b * T0", d3: "b * T0", d4: "a * T0 * T0 / 2" },
       [...POS, "(a * T0 * T0) % 2 == 0"],
       T("Doğrusal bir yolda giden bir aracın hızı v(t) = {a}t + {b} m/s'dir. Araç ilk {T0} saniyede kaç metre yol alır?",

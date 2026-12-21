@@ -440,13 +440,13 @@
     where: ["k < 2 * m", "x == round(x)", "gcd(k, m) == 1", ...POS, ...distinct(ANS)],
     answer: "x", unit: "", distractors: ["d1", "d2", "d3", "d4"],
     text: T(
-      "{k}π/{m} radyanlık açı kaç derecedir?",
-      "How many degrees is an angle of {k}π/{m} radians?",
-      "Wie viel Grad sind {k}π/{m} im Bogenmaß?"),
+      "{if:k == 1||{k}}π/{m} radyanlık açı kaç derecedir?",
+      "How many degrees is an angle of {if:k == 1||{k}}π/{m} radians?",
+      "Wie viel Grad sind {if:k == 1||{k}}π/{m} im Bogenmaß?"),
     steps: {
-      tr: ["π radyan = 180°.", "{k}π/{m} = {k} · 180° / {m}.", "= {x}°. (Sık hata: 360° ile çarpmak.)"],
-      en: ["π radians = 180°.", "{k}π/{m} = {k} · 180° / {m}.", "= {x}°. (Common mistake: multiplying by 360°.)"],
-      de: ["π im Bogenmaß = 180°.", "{k}π/{m} = {k} · 180° / {m}.", "= {x}°. (Häufiger Fehler: mit 360° multiplizieren.)"],
+      tr: ["π radyan = 180°.", "{if:k == 1||{k}}π/{m} = {k} · 180° / {m}.", "= {x}°. (Sık hata: 360° ile çarpmak.)"],
+      en: ["π radians = 180°.", "{if:k == 1||{k}}π/{m} = {k} · 180° / {m}.", "= {x}°. (Common mistake: multiplying by 360°.)"],
+      de: ["π im Bogenmaß = 180°.", "{if:k == 1||{k}}π/{m} = {k} · 180° / {m}.", "= {x}°. (Häufiger Fehler: mit 360° multiplizieren.)"],
     },
     // Kurgular: radyandan dereceye, esas ölçü, negatif açının esas ölçüsü, saat açısı, tam tur sayısı
     scenarios: [

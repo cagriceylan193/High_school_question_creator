@@ -25,7 +25,7 @@
 
   // ---------- 1) Orta: toplam ve fark formülleri ----------
   add({
-    id: "mat-ayt-trig-toplam-fark", level: 2,
+    id: "mat-ayt-trig-toplam-fark", level: 2, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K(UCv({ x: "(a1 * b2 + b1 * a2) / (c1 * c2)", d1: "(a1 * a2 + b1 * b2) / (c1 * c2)", d2: "(a1 * b2 - b1 * a2) / (c1 * c2)", d3: "(b1 * b2 - a1 * a2) / (c1 * c2)", d4: "(a1 + a2) / (c1 + c2)" }),
       ["u != v"],
       T("x ve y dar açılar, sin x = {a1}/{c1} ve sin y = {a2}/{c2} olduğuna göre sin(x + y) kaçtır?",
@@ -74,7 +74,7 @@
 
   // ---------- 2) Orta: iki kat açı formülleri ----------
   add({
-    id: "mat-ayt-trig-iki-kat", level: 2,
+    id: "mat-ayt-trig-iki-kat", level: 2, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ u: { min: 1, max: 5 }, a: "pick(u, 3, 5, 8, 7, 20)", b: "pick(u, 4, 12, 15, 24, 21)", c: "pick(u, 5, 13, 17, 25, 29)", x: "2 * a * b / (c * c)", d1: "2 * a / c", d2: "a * b / (c * c)", d3: "(b * b - a * a) / (c * c)", d4: "2 * b / c" },
       [],
       T("x dar açı ve sin x = {a}/{c} olduğuna göre sin 2x kaçtır?",

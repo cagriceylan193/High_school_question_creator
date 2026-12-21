@@ -26,7 +26,7 @@
 
   // ---------- 1) Kolay: i'nin kuvvetleri ----------
   kar({
-    id: "mat-ayt-karmasik-kuvvet", level: 1,
+    id: "mat-ayt-karmasik-kuvvet", level: 1, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ p: { min: 3, max: 25 }, q: { min: 3, max: 25 }, k: { min: 2, max: 9 }, m: { min: 2, max: 9 }, n1: "4 * p + 2", n2: "4 * q", x: "m - k", d1: "k + m", d2: "k - m", d3: "0 - k - m", d4: "m" },
       ["k != m", "p != q"],
       T("i<sup>2</sup> = −1 olmak üzere {k} · i<sup>{n1}</sup> + {m} · i<sup>{n2}</sup> ifadesinin değeri kaçtır?",
@@ -75,7 +75,7 @@
 
   // ---------- 2) Orta: karmaşık sayılarla işlemler ----------
   kar({
-    id: "mat-ayt-karmasik-islem", level: 2,
+    id: "mat-ayt-karmasik-islem", level: 2, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ a: { min: 1, max: 9 }, b: { min: -9, max: 9 }, c: { min: 1, max: 9 }, d: { min: -9, max: 9 }, x: "a * c - b * d", d1: "a * c + b * d", d2: "a * d + b * c", d3: "a * c", d4: "b * d - a * c" },
       ["b != 0", "d != 0", "abs(b) != 1", "abs(d) != 1"],
       T("i<sup>2</sup> = −1 olmak üzere ({a} " + SN("b") + ") · ({c} " + SN("d") + ") çarpımının gerçel kısmı kaçtır?",
@@ -124,7 +124,7 @@
 
   // ---------- 3) Orta: karmaşık sayılarda eşitlik ve denklemler ----------
   kar({
-    id: "mat-ayt-karmasik-denklem", level: 2,
+    id: "mat-ayt-karmasik-denklem", level: 2, grade: 11, // Maarif 12. sınıf programında yok: 12. sınıf listesine girmez, yalnız AYT
     ...K({ u: { min: -8, max: 9 }, v: { min: -8, max: 9 }, S2: "u + v", D: "u - v", x: "u * v", d1: "u + v", d2: "u - v", d3: "S2 * D", d4: "0 - u * v" },
       ["u != 0", "v != 0", "u != v", "D != 0", "abs(D) != 1"],
       T("i<sup>2</sup> = −1 ve a, b gerçel sayılar olmak üzere (a + b) + (a − b)i = {S2} " + SN("D") + " olduğuna göre a · b kaçtır?",
@@ -173,7 +173,7 @@
 
   // ---------- 4) Orta: diskriminant ve parametre ----------
   kar({
-    id: "mat-ayt-diskriminant", level: 2,
+    id: "mat-ayt-diskriminant", level: 2, grade: 11, // Maarif 10. sınıf konusu (_mufredat-matematik.js: 10): 12. sınıf listesine girmez, AYT ve 10. sınıfta çıkar
     ...K({ b: { min: 2, max: 12 }, x: "b * b / 4", d1: "b * b", d2: "b / 2", d3: "b * b / 2", d4: "0 - b * b / 4" },
       ["b % 2 == 0", "d2 != x"],
       T("x<sup>2</sup> + {b}x + m = 0 denkleminin birbirine eşit iki gerçel kökü olduğuna göre m kaçtır?",
