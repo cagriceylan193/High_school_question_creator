@@ -474,4 +474,46 @@ S["fiz12-atom-zincir-denge-acik"] = { parts: {
   2: (s) => { let lo = 0, hi = 50 * s.TY; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (zdBirik(s.TY, m) < 0.9) lo = m; else hi = m; } return zdR(lo, 1); },
 } };
 
+// a12-bohr-akim: elektronun yörüngedeki konumu zamanla ilerletilip bir referans yarı doğrudan geçiş sayısı sayılır
+// (periyot ve akım bu sayımdan), çekirdekteki alan Biot–Savart toplamıyla, manyetik moment yörünge çokgeninin alanıyla bulunur.
+const bkR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const bkYor = (n, Z) => ({ r: (5.3e-11 * n * n) / Z, v: (2.2e6 * Z) / n });
+const bkPer = (n, Z) => { // geçiş sayımı: θ = v·t/r; 0 açısından geçişler
+  const { r, v } = bkYor(n, Z), dt = r / v / 200; let th = 0, t = 0, gec = [];
+  while (gec.length < 6) { const nt = th + (v * dt) / r; if (Math.floor(nt / (2 * Math.PI)) > Math.floor(th / (2 * Math.PI))) gec.push(t + (dt * (2 * Math.PI * Math.ceil(th / (2 * Math.PI) + 1e-12) - th)) / (nt - th)); th = nt; t += dt; }
+  return (gec[5] - gec[0]) / 5;
+};
+const bkAkim = (n, Z) => 1.6e-19 / bkPer(n, Z);
+const bkB = (n, Z) => { const { r } = bkYor(n, Z), I = bkAkim(n, Z), N = 4000; let B = 0; for (let i = 0; i < N; i++) { const a = (2 * Math.PI * i) / N, dl = (2 * Math.PI * r) / N; B += (1e-7 * I * dl) / (r * r); } return B; }; // dl ⊥ r̂
+const bkMu = (n, Z) => { const { r } = bkYor(n, Z), N = 4000; let A = 0; for (let i = 0; i < N; i++) { const a1 = (2 * Math.PI * i) / N, a2 = (2 * Math.PI * (i + 1)) / N; A += 0.5 * r * r * (Math.cos(a1) * Math.sin(a2) - Math.cos(a2) * Math.sin(a1)); } return bkAkim(n, Z) * A; };
+S["fiz12-atom-bohr-akim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return bkR(bkPer(s.n, 1) * 1e16, 2);
+  if (k === 2) return bkR(bkAkim(s.n, 1) * 1e3, 3);
+  if (k === 3) return bkR(bkYor(s.n, 1).v / 1e6, 3);
+  if (k === 4) return bkR(1 / bkPer(s.n, 1) / 1e15, 3);
+  return bkR(bkYor(s.n, s.Z).r * 1e9, 3);
+};
+S["fiz12-atom-bohr-akim-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return bkR(bkMu(s.n, 1) * 1e24, 2);
+  if (k === 2) return bkR(bkB(s.n, 1), 2);
+  if (k === 3) return bkR(bkAkim(s.n1, 1) / bkAkim(s.n2, 1), 0);
+  if (k === 4) return bkR((s.tau * 1e-9) / bkPer(s.n, 1) / 1e6, 2);
+  { const { r, v } = bkYor(s.n, 1); return bkR(9.1e-31 * v * r * 1e34, 2); }
+};
+S["fiz12-atom-bohr-akim-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return bkR(bkAkim(s.n, s.Z) * 1e3, 3);
+  if (k === 2) return bkR(bkB(s.n, s.Z), 1);
+  if (k === 3) return bkR((bkMu(s.n1, 1) - bkMu(s.n2, 1)) * 1e24, 2);
+  if (k === 4) { const K = (13.6 / (s.n * s.n)) * 1.6e-19; return bkR(Math.sqrt((2 * K) / 9.1e-31) / 1e6, 2); }
+  { let best = 1, e = 1e9; for (let n = 1; n <= 10; n++) { const d = Math.abs(bkMu(n, 1) * 1e24 - s.mu); if (d < e) { e = d; best = n; } } return best; }
+};
+S["fiz12-atom-bohr-akim-acik"] = { parts: {
+  0: (s) => bkR(bkPer(s.n, 1) * 1e16, 2),
+  1: (s) => bkR(bkAkim(s.n, 1) * 1e3, 3),
+  2: (s) => bkR(bkB(s.n, 1), 3),
+} };
+
 module.exports = S;

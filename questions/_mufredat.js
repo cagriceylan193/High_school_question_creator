@@ -2052,6 +2052,10 @@ QB.curriculum({
   "fiz12-atom-zincir-denge-orta": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür, radyoaktif denge)
   "fiz12-atom-zincir-denge-zor": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür, radyoaktif denge)
   "fiz12-atom-zincir-denge-acik": 12,  // FİZ.12.4.7 radyoaktivite (yarı ömür, radyoaktif denge)
+  "fiz12-atom-bohr-akim-kolay": 12,  // FİZ.12.4.7 Bohr atom modeli (yörünge akımı ve manyetik moment)
+  "fiz12-atom-bohr-akim-orta": 12,  // FİZ.12.4.7 Bohr atom modeli (yörünge akımı ve manyetik moment)
+  "fiz12-atom-bohr-akim-zor": 12,  // FİZ.12.4.7 Bohr atom modeli (yörünge akımı ve manyetik moment)
+  "fiz12-atom-bohr-akim-acik": 12,  // FİZ.12.4.7 Bohr atom modeli (yörünge akımı ve manyetik moment)
   // --- questions/fizik-12-dalga.js, ek aile (#222) ---
   "fiz12-dalga-yansima-doppler-kolay": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
   "fiz12-dalga-yansima-doppler-orta": 12,  // FİZ.12.3.7 Doppler olayı (radar, ultrason, tayf kayması)
