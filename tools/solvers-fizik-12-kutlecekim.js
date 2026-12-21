@@ -264,4 +264,43 @@ S["fiz12-kutlecekim-kabuk-acik"] = { parts: {
   2: (s) => { const R = s.R * 1e6; return kb(kbG(kbGez(s.q, s.rc, s.rm, R), s.q * R), 2); },
 } };
 
+// --- k12-eliptik: hızlar enerji + açısal momentum korunumundan, periyot alan hızından (T = πab / (L/2)) ---
+const EY_AU = 1.496e11, EY_GM = Math.pow(30e3, 2) * EY_AU, EY_YIL = 2 * Math.PI * EY_AU / 30e3;
+// iki uç noktadan perihel hızı: (1/2)v_p² − GM/r_p = (1/2)(v_p r_p/r_a)² − GM/r_a
+const eyVp = (GM, rp, ra) => Math.sqrt(2 * GM * (1 / rp - 1 / ra) / (1 - (rp / ra) * (rp / ra)));
+const eyT = (GM, rp, ra) => { const a = (rp + ra) / 2, b = Math.sqrt(rp * ra), L = eyVp(GM, rp, ra) * rp; return Math.PI * a * b / (L / 2); };
+const eyBis = (fn, hedef, lo, hi) => { const art = fn(hi) > fn(lo); for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if ((fn(m) < hedef) === art) lo = m; else hi = m; } return (lo + hi) / 2; };
+const ey = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const eyYil = (rp, ra) => eyT(EY_GM, rp * EY_AU, ra * EY_AU) / EY_YIL;
+const eyKms = (rp, ra) => eyVp(EY_GM, rp * EY_AU, ra * EY_AU) / 1000;
+S["fiz12-kutlecekim-eliptik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ey(s.vp * s.rp / s.ra, 2);
+  if (k === 2) return ey(eyYil(s.rp, s.ra), 2);
+  if (k === 3) { const a = (s.rp + s.ra) / 2; return ey(1 - s.rp / a, 2); }
+  if (k === 4) { const vp = eyKms(s.rp, s.ra), va = vp * s.rp / s.ra; return ey(vp * vp / (va * va), 2); }
+  return ey(eyBis((ra) => eyYil(s.rp, ra), s.T, s.rp * 1.0001, 1000), 2);
+};
+S["fiz12-kutlecekim-eliptik-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ey(eyKms(s.rp, s.ra), 2);
+  if (k === 2) { const a = eyBis((x) => eyYil(x * (1 - s.e), x * (1 + s.e)), s.T, 0.01, 100); return ey(a * (1 - s.e), 2); }
+  if (k === 3) return ey(eyYil(s.rp, s.k * s.rp), 2);
+  if (k === 4) { const vp = eyKms(s.rp, s.ra) * 1000, a = (s.rp + s.ra) / 2 * EY_AU; return ey(Math.sqrt(vp * vp - 2 * EY_GM * (1 / (s.rp * EY_AU) - 1 / a)) / 1000, 2); }
+  return ey(eyBis((ra) => eyKms(s.rp, ra), s.vp, s.rp * 1.0001, 1e5), 2);
+};
+S["fiz12-kutlecekim-eliptik-zor"] = (s) => {
+  const k = s.kurgu, GM = 4e14, rp = (6400 + (s.hp || 0)) * 1e3, ra = (6400 + (s.ha || 0)) * 1e3;
+  if (k === 1) return ey(Math.sqrt(2 * EY_GM / (s.rp * EY_AU)) / (eyKms(s.rp, s.ra) * 1000), 3);
+  if (k === 2) return ey(eyVp(GM, rp, ra) / 1000, 2);
+  if (k === 3) return ey(eyT(GM, rp, ra) / 60, 1);
+  if (k === 4) return ey(eyYil(s.rp, s.ra) / 2, 2);
+  return ey(Math.sqrt(GM / ra) - eyVp(GM, rp, ra) * rp / ra, 0);
+};
+S["fiz12-kutlecekim-eliptik-acik"] = { parts: {
+  0: (s) => ey(eyYil(s.rp, s.ra), 2),
+  1: (s) => ey(eyKms(s.rp, s.ra), 2),
+  2: (s) => ey(eyKms(s.rp, s.ra) * s.rp / s.ra, 2),
+} };
+
 module.exports = S;
