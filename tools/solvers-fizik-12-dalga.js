@@ -209,4 +209,34 @@ S["fiz12-dalga-polarizasyon-zor"] = (s) => {
 };
 S["fiz12-dalga-polarizasyon-acik"] = { parts: { 0: (s) => q1(gecir(s.I0, null, [0])), 1: (s) => q1(gecir(s.I0, null, [0, s.th])) } };
 
+// d12-hava-kamasi: kama boyunca x'e göre kalınlık t(x) = D·x/L; karanlık koşul 2·n·t = m·λ'yı sağlayan ardışık x değerleri
+// sayısal olarak bulunur (m = 0, 1 noktaları arası).
+const karanlikX = (lam, L, D, n, m) => bolD((x) => 2 * n * D * x / L - m * lam, 0, L * 1e6);
+const aralik = (lam, L, D, n) => karanlikX(lam, L, D, n, 2) - karanlikX(lam, L, D, n, 1);
+S["fiz12-dalga-hava-kamasi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return q2(aralik(s.lam * 1e-9, s.L * 1e-2, s.D * 1e-6, 1) * 1000);
+  if (k === 2) return Math.round(s.D * 1e-6 / (s.lam * 1e-9 / 2));
+  if (k === 3) return Math.round(s.m * s.lam / 2);
+  if (k === 4) { const L = 0.1, lam = 600e-9, D = lam * L / (2 * s.dx * 1e-3); return q2(aralik(lam, L, D, s.n) * 1000); }
+  return q1(s.lam / (2 * s.n));
+};
+S["fiz12-dalga-hava-kamasi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return q1(bolD((D) => aralik(s.lam * 1e-9, s.L * 1e-2, D * 1e-6, 1) * 1000 - s.dx, 0.01, 1e4));
+  if (k === 2) return Math.round(2 * s.D * 1000 / s.N);
+  if (k === 3) return q2(aralik(s.lam * 1e-9, 1, s.a * 1e-4, 1) * 1000);
+  if (k === 4) return q2(s.d1 / s.d2);
+  return Math.round(s.de * 1000 / (s.lam / 2));
+};
+S["fiz12-dalga-hava-kamasi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return q1(1 / (aralik(s.lam * 1e-9, s.L * 1e-2, s.D * 1e-6, 1) * 100));
+  if (k === 2) return Math.round(bolD((lam) => aralik(lam * 1e-9, s.L * 1e-2, s.D * 1e-6, s.n) * 1000 - s.dx, 1, 5000));
+  if (k === 3) return q2(s.N * s.lam / 2 / 1000);
+  if (k === 4) return q2(bolD((a) => aralik(s.lam * 1e-9, 1, a * 1e-4, 1) * 1000 - s.dx, 0.001, 1e4));
+  return Math.round(s.d * 1000 / (s.lam / 2));
+};
+S["fiz12-dalga-hava-kamasi-acik"] = { parts: { 0: (s) => q2(aralik(s.lam * 1e-9, s.L * 1e-2, s.D * 1e-6, 1) * 1000), 1: (s) => Math.round(s.D * 1000 / (s.lam / 2)) } };
+
 module.exports = S;

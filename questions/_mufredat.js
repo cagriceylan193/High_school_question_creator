@@ -1933,6 +1933,10 @@ QB.curriculum({
   "fiz12-dalga-polarizasyon-orta": 0,  // kutuplanma (Malus, Brewster) Maarif 12'de nicel değil (AYT ötesi)
   "fiz12-dalga-polarizasyon-zor": 0,  // kutuplanma (Malus, Brewster) Maarif 12'de nicel değil (AYT ötesi)
   "fiz12-dalga-polarizasyon-acik": 0,  // kutuplanma (Malus, Brewster) Maarif 12'de nicel değil (AYT ötesi)
+  "fiz12-dalga-hava-kamasi-kolay": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar: hava kaması)
+  "fiz12-dalga-hava-kamasi-orta": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar: hava kaması)
+  "fiz12-dalga-hava-kamasi-zor": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar: hava kaması)
+  "fiz12-dalga-hava-kamasi-acik": 12,  // FİZ.12.3.3 ışıkta girişim (ince zar: hava kaması)
   // --- questions/fizik-12-modern.js, ek aile (#222) ---
   "fiz12-modern-compton-kayma-kolay": 12,  // FİZ.12.4.3 Compton olayı
   "fiz12-modern-compton-aci-orta": 12,  // FİZ.12.4.3 Compton olayı
