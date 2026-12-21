@@ -239,4 +239,35 @@ S["fiz12-dalga-hava-kamasi-zor"] = (s) => {
 };
 S["fiz12-dalga-hava-kamasi-acik"] = { parts: { 0: (s) => q2(aralik(s.lam * 1e-9, s.L * 1e-2, s.D * 1e-6, 1) * 1000), 1: (s) => Math.round(s.D * 1000 / (s.lam / 2)) } };
 
+// d12-newton-halkalari: küre yüzeyinin tam geometrisi t(r) = R − √(R² − r²) kullanılır; 2·n·t = m·λ (karanlık) ya da
+// (m − ½)·λ (aydınlık) koşulu r için ikiye bölmeyle çözülür (yaklaşık t ≈ r²/2R'ye dayanmaz; fark ihmal edilecek kadar küçük).
+const bosluk = (R, r) => R - Math.sqrt(R * R - r * r);
+const halkaR = (m, lam, R, n = 1) => bolD((r) => 2 * n * bosluk(R, r) - m * lam, 0, R * 0.01) * 1000; // mm
+const sira = (r, lam, R) => 2 * bosluk(R, r) / lam;
+S["fiz12-dalga-newton-halkalari-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return q2(halkaR(s.m, s.lam * 1e-9, s.R));
+  if (k === 2) return Math.round(bosluk(s.R, s.r * 1e-3) * 1e9);
+  if (k === 3) return q2(halkaR(s.m - 0.5, s.lam * 1e-9, s.R));
+  if (k === 4) return Math.floor(sira(s.rr * 1e-3, s.lam * 1e-9, s.R));
+  return q2(s.ra * halkaR(1, 1e-6, 1, s.n) / halkaR(1, 1e-6, 1, 1));
+};
+S["fiz12-dalga-newton-halkalari-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return q2(bolD((R) => halkaR(s.m, s.lam * 1e-9, R) - s.r, 0.01, 100));
+  if (k === 2) return Math.round(bolD((lam) => 2 * bosluk(s.R, s.r2 * 1e-3) - 2 * bosluk(s.R, s.r1 * 1e-3) - s.k * lam * 1e-9, 1, 5000));
+  if (k === 3) return Math.round(sira(s.r * 1e-3, s.lam * 1e-9, s.R));
+  if (k === 4) return q2(bolD((n) => halkaR(4, 6e-7, 1, n) - halkaR(4, 6e-7, 1, 1) * s.rl / s.ra, 1, 4));
+  return q2(bolD((R) => bosluk(R, s.r * 1e-3) - s.t * 1e-9, 0.01, 1000));
+};
+S["fiz12-dalga-newton-halkalari-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return q2(halkaR(s.m2, s.lam * 1e-9, s.R) - halkaR(s.m1, s.lam * 1e-9, s.R));
+  if (k === 2) return q2(halkaR(s.m, s.l2 * 1e-9, s.R) - halkaR(s.m, s.l1 * 1e-9, s.R));
+  if (k === 3) { const a = halkaR(7, s.lam * 1e-9, s.R), b = halkaR(8, s.lam * 1e-9, s.R); return q2(Math.PI * (b * b - a * a)); }
+  if (k === 4) return q2(bolD((R) => 2 * bosluk(R, s.r2 * 1e-3) - 2 * bosluk(R, s.r1 * 1e-3) - s.k * s.lam * 1e-9, 0.01, 1000));
+  return q2(halkaR(s.m, s.lam * 1e-9, s.R, s.n));
+};
+S["fiz12-dalga-newton-halkalari-acik"] = { parts: { 0: (s) => q2(halkaR(5, s.lam * 1e-9, s.R)), 1: (s) => Math.round(5 * s.lam / 2) } };
+
 module.exports = S;
