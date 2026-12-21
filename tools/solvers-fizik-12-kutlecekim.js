@@ -456,4 +456,48 @@ S["fiz12-kutlecekim-uzay-asansoru-acik"] = { parts: {
   2: (s) => uar(uaW * s.r, 2),
 } };
 
+// --- k12-tutulma: gölgede kalma, yörünge üzerinde açı taranarak (sayısal) bulunur; gölge silindiri ya da tam gölge
+//     konisi geometrik olarak (benzer üçgenler yerine teğet doğru kesişimiyle) kurulur. ---
+const tuGM = 4e14, tuPi = 3.14, tuR = 6400;
+const tuRn = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const tuD = (d) => d * Math.PI / 180;
+// gölgedeki pay: yörünge açısı φ taranır; Güneş yönü (−cosβ, 0, sinβ)... ışınlar +x yönünde ilerler, gölge +x tarafında
+const tuPay = (r, beta, R = tuR) => { const N = 240000, cb = Math.cos(tuD(beta)), sb = Math.sin(tuD(beta)); let n = 0;
+  for (let i = 0; i < N; i++) { const p = 2 * Math.PI * (i + 0.5) / N, x = r * Math.cos(p), y = r * Math.sin(p);
+    const s = x * cb, d2 = x * x + y * y - s * s; if (s > 0 && d2 < R * R) n++; }
+  return n / N; };
+const tuT = (rkm) => 2 * tuPi * Math.sqrt(Math.pow(rkm * 1000, 3) / tuGM) / 60; // dk
+const tuTh = (j) => [12800, 9051, 7390][j - 1];
+// tam gölge yarıçapı: Güneş (−d, Rs) ile Dünya (0, R) üst kenarlarından geçen doğrunun x = r'deki yüksekliği
+const tuUm = (rkm) => { const d = 1.5e8, Rs = 696000, R = tuR, eg = (R - Rs) / d; return R + eg * rkm; };
+S["fiz12-kutlecekim-tutulma-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return tuRn(s.T * tuPay(tuTh(s.j), 0), 0);
+  if (k === 2) return tuRn(100 * tuPay(tuTh(s.j), 0), 1);
+  if (k === 3) { const th = tuR / s.r; return tuRn(s.T * 2 * th / (2 * tuPi), 0); } // küçük açı yaklaşımı (sorudaki gibi)
+  if (k === 4) { const r = tuR / Math.sin(Math.PI / s.k); return tuRn(r - tuR, 0); }
+  return tuRn(1440 / s.T * s.T * tuPay(tuTh(s.j), 0), 0);
+};
+S["fiz12-kutlecekim-tutulma-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const r = tuTh(s.j); return tuRn(tuT(r) * tuPay(r, 0), 1); }
+  if (k === 2) return tuRn(s.P * s.T * tuPay(tuTh(s.j), 0) / 60, 0);
+  if (k === 3) return tuRn(tuT(s.ra) * tuPay(s.ra, 0) / (tuT(s.rb) * tuPay(s.rb, 0)), 2);
+  if (k === 4) { let lo = 0, hi = 90; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (s.r * Math.sin(tuD(m)) < tuR) lo = m; else hi = m; } return tuRn(lo, 1); }
+  { const r = tuR / Math.sin(Math.PI / s.k); return tuRn(tuT(r), 1); }
+};
+S["fiz12-kutlecekim-tutulma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return tuRn(1436 * tuPay(42200, s.b), 0);
+  if (k === 2) { const bm = Math.asin(tuR / s.r), e = tuD(23.44); let n = 0; while (Math.abs(Math.asin(Math.sin(e) * Math.sin(2 * Math.PI * (n + 1e-4) / 365))) < bm) n += 1e-4; return tuRn(2 * n, 0); }
+  if (k === 3) { const r = tuTh(s.j), E = s.P * tuT(r) * tuPay(r, 0) / 60; return tuRn(E / (s.D / 100), 0); }
+  if (k === 4) return tuRn(tuUm(s.r), 0);
+  { const Ru = tuUm(s.r), yol = 2 * Ru - 2 * 1737; return tuRn(yol / s.v / 60, 0); }
+};
+S["fiz12-kutlecekim-tutulma-acik"] = { parts: {
+  0: (s) => tuRn(tuT(tuTh(s.j)), 1),
+  1: (s) => { const r = tuTh(s.j); return tuRn(tuT(r) * tuPay(r, 0), 1); },
+  2: (s) => tuRn(100 * tuPay(tuTh(s.j), 0), 1),
+} };
+
 module.exports = S;
