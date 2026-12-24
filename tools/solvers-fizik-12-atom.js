@@ -497,7 +497,7 @@ S["fiz12-atom-bohr-akim-kolay"] = (s) => {
 S["fiz12-atom-bohr-akim-orta"] = (s) => {
   const k = s.kurgu;
   if (k === 1) return bkR(bkMu(s.n, 1) * 1e24, 2);
-  if (k === 2) return bkR(bkB(s.n, 1), 2);
+  if (k === 2) return bkR(bkB(s.n, 1), 3);
   if (k === 3) return bkR(bkAkim(s.n1, 1) / bkAkim(s.n2, 1), 0);
   if (k === 4) return bkR((s.tau * 1e-9) / bkPer(s.n, 1) / 1e6, 2);
   { const { r, v } = bkYor(s.n, 1); return bkR(9.1e-31 * v * r * 1e34, 2); }
