@@ -134,15 +134,16 @@ S["fiz12-vektor-balon-kolay"] = (s) => {
 S["fiz12-vektor-balon-orta"] = (s) => {
   const k = s.kurgu;
   if (k === 1) return baR(baIp(s.F, baNet(s.V, s.m)).T, 1);
-  if (k === 2) return baR(baIp(s.F, baNet(s.V, s.m)).th, 1);
+  if (k === 2) return baR(Math.tan(baIp(s.F, baNet(s.V, s.m)).th * Math.PI / 180), 2);
   if (k === 3) { let lo = 0, hi = s.Tm; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (baIp(m, s.L).T < s.Tm) lo = m; else hi = m; } return baR(lo, 1); }
-  if (k === 4) { const L = 1, F1 = L * Math.tan(s.t1 * Math.PI / 180), F2 = F1 * Math.pow(s.v2 / s.v1, 2); return baR(baIp(F2, L).th, 1); }
+  if (k === 4) { // L = 1 birim: F1 = tan θ1, rüzgâr kuvveti v² ile büyür
+    const F2 = baTan(s.t1) * Math.pow(s.v2 / s.v1, 2); return baR(Math.tan(baIp(F2, 1).th * Math.PI / 180), 2); }
   { const th = baIp(s.L * s.q, s.L).th; return baR(s.l * Math.cos(th * Math.PI / 180), 1); }
 };
 S["fiz12-vektor-balon-zor"] = (s) => {
   const k = s.kurgu;
   if (k === 1) { const [, c] = baSC(s.th), L = s.T * c; let lo = 0, hi = 100; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (baNet(m, s.m) < L) lo = m; else hi = m; } return baR(lo, 2); }
-  if (k === 2) return baR(baIp(s.F, baNet(s.V * (1 - s.p / 100), s.m)).th, 1);
+  if (k === 2) return baR(Math.tan(baIp(s.F, baNet(s.V * (1 - s.p / 100), s.m)).th * Math.PI / 180), 2);
   if (k === 3) { const [sn, cs] = baSC(s.th); // T1 (rüzgâr yönünün tersindeki ip) ve T2: u1 = (−sn, −cs), u2 = (sn, −cs); T1u1 + T2u2 + (F, L) = 0
     const a11 = -sn, a12 = sn, a21 = -cs, a22 = -cs, b1 = -s.F, b2 = -s.L, d = a11 * a22 - a12 * a21; const T1 = (b1 * a22 - a12 * b2) / d, T2 = (a11 * b2 - b1 * a21) / d; return baR(Math.max(T1, T2), 1); }
   if (k === 4) { let lo = 0, hi = 200; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, F = s.F1 * Math.pow(m / s.v1, 2); if (baIp(F, s.L).T < s.Tm) lo = m; else hi = m; } return baR(lo, 1); }
@@ -151,7 +152,7 @@ S["fiz12-vektor-balon-zor"] = (s) => {
 S["fiz12-vektor-balon-acik"] = { parts: {
   0: (s) => baR(baNet(s.V, s.m), 1),
   1: (s) => baR(baIp(s.F, baNet(s.V, s.m)).T, 1),
-  2: (s) => baR(baIp(s.F, baNet(s.V, s.m)).th, 1),
+  2: (s) => baR(Math.tan(baIp(s.F, baNet(s.V, s.m)).th * Math.PI / 180), 2),
 } };
 
 // --- v12-ust-uste-boru: silindir merkezlerinin koordinatları kurulur; temas kuvvetleri merkezleri birleştiren birim
