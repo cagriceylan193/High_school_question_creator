@@ -461,7 +461,7 @@ S["fiz12-bhh-yay-asansor-zor"] = (s) => {
     for (let i = 0; i < N; i++) { const t = i * h, acc = 10 + (t < tau ? s.a : 0) - (s.k / s.m) * x; v += acc * h; x += v * h; if (t > tau) { mx = Math.max(mx, x); mn = Math.min(mn, x); } }
     return yaR(((mx - mn) / 2) * 100, 1);
   }
-  { const r = yaSabit(s.m, s.k, s.a); return yaR(0.5 * s.m * r.vMax * r.vMax, 3); }
+  { const r = yaSabit(s.m, s.k, s.a); return yaR(500 * s.m * r.vMax * r.vMax, 2); }
 };
 S["fiz12-bhh-yay-asansor-acik"] = { parts: {
   0: (s) => yaR((yaT(s.m, s.k) * 3) / Math.PI, 2),
