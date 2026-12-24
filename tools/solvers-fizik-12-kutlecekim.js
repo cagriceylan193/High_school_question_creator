@@ -691,7 +691,7 @@ S["fiz12-kutlecekim-hill-kuresi-orta"] = (s) => {
   if (k === 2) return hlR(hlBol((a) => hlHill(a * hlAU, s.m * hlME, hlMs) - s.r * 1e9, 1e-3, 1e4), 2);
   if (k === 3) { const [a, m] = hlPl[s.i]; return hlR(hlHill(a * hlAU, m * hlME, hlMs) / 2 / 1e9, 2); }
   if (k === 4) { const [a, m, R] = hlPl[s.j]; return Math.round(hlHill(a * hlAU, m * hlME, hlMs) / (R * 1000)); }
-  { const a = [1, 1.52, 5.2][s.j - 1], m = [1, 0.107, 318][s.j - 1]; return hlR(s.q * hlHill(a * hlAU, m * hlME, hlMs) / 1e6, 1); }
+  { const a = [1, 1.52, 5.2][s.j - 1], m = [1, 0.107, 318][s.j - 1]; return hlR(s.q * hlHill(a * hlAU, m * hlME, hlMs) / 1e9, 2); }
 };
 S["fiz12-kutlecekim-hill-kuresi-zor"] = (s) => {
   const k = s.kurgu;
