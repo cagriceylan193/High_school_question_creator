@@ -447,7 +447,7 @@ S["fiz12-modern-lazer-atim-zor"] = (s) => {
   if (k === 1) return lzR((s.Pt * 1e3 * s.tau * 1e-9) / lzFoton(s.lam) / 1e15, 2);
   if (k === 2) return lzR((s.E * 1e-3) / (s.tau * 1e-9) / lzDaire(s.D) / 1e10, 2);
   if (k === 3) { let n = 0, Q = 0; while (Q < s.Q - 1e-12) { n++; Q += s.eta * s.E * 1e-3; } return n; }
-  if (k === 4) return lzR((((s.P * 1e-3) / lzFoton(s.lam)) * lzDaire(s.a)) / lzDaire(s.D) / 1e12, 2);
+  if (k === 4) return lzR((((s.P * 1e-3) / lzFoton(s.lam)) * lzDaire(s.a)) / lzDaire(s.D) / 1e15, 2);
   return lzR(((s.P1 * 1e-3) / lzFoton(s.l1)) / ((s.P2 * 1e-3) / lzFoton(s.l2)), 2);
 };
 S["fiz12-modern-lazer-atim-acik"] = { parts: {
