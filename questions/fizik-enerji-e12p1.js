@@ -537,7 +537,7 @@
         where: [isInt("y", 1), ...dist(["y", "v0 * v0 / (2 * 10 * sn)", "m * v0 * v0 / (2 * fs)", "m * v0 * v0 / (2 * (10 * m + fs))", "m * v0 * v0 / (10 * m * sn + fs)"], 1)],
         answer: "y", distractors: ["v0 * v0 / (2 * 10 * sn)", "m * v0 * v0 / (2 * fs)", "m * v0 * v0 / (2 * (10 * m + fs))", "m * v0 * v0 / (10 * m * sn + fs)"],
         figure: (v, f) => {
-          const a = v.i === 1 ? 37 : 30, s = f.svg(340, 190), o = { x: 40, yb: 160, L: 250, aci: a, aciEt: a + "°", zemin: true, blok: { s: 0.15, w: 34, h: 24, et: v.m + " kg" } };
+          const a = v.i === 1 ? 37 : 30, s = f.svg(340, 190), o = { x: 40, yb: 160, L: 165, aci: a, aciEt: a + "°", zemin: true, blok: { s: 0.15, w: 34, h: 24, et: v.m + " kg" } };
           s.add(f.egikDuzlem(o));
           const [px, py] = f.egikNokta(o, 0.3), r = (a * Math.PI) / 180;
           s.add(f.arrow(px - 30 * Math.sin(r), py - 30 * Math.cos(r), px - 30 * Math.sin(r) + 40 * Math.cos(r), py - 30 * Math.cos(r) - 40 * Math.sin(r), "ln", 7), H(f, px - 36 * Math.sin(r) - 6, py - 36 * Math.cos(r) - 6, "v₀ = " + v.v0 + " m/s", { cls: "b", a: "end" }));

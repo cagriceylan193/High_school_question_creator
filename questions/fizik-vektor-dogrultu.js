@@ -89,7 +89,7 @@
       const miny = Math.min(...P.map((p) => p[1])) - 1, maxy = Math.max(...P.map((p) => p[1])) + 1;
       const cols = maxx - minx, rows = maxy - miny;
       const c = Math.min(24, 260 / cols, 200 / rows);
-      const W = Math.max(300, cols * c + 70), H = rows * c + 40;
+      const W = Math.max(300, cols * c + (f.dimHalo ? 110 : 70)), H = rows * c + 40;
       const s = f.svg(Math.round(W), Math.round(H));
       const gx = 20, gy = 20;
       const X = (x) => gx + (x - minx) * c, Y = (y) => gy + (maxy - y) * c;
@@ -105,7 +105,7 @@
       s.add(f.dot(X(v.Rx), Y(v.Ry), 4), f.text(X(v.Rx) + 9, Y(v.Ry) - 9, "T", { cls: "b" }));
       const ex = gx + cols * c + 30;
       s.add(f.arrow(ex, gy + 40, ex, gy + 8), f.text(ex, gy, f.t({ tr: "K", en: "N", de: "N" }), { cls: "b", size: 11 }));
-      s.add(f.text(ex, gy + 58, "1 □ = 100 m", { cls: "mut", size: 10 }));
+      s.add(f.dimHalo ? f.text(ex - 20, gy + 58, "1 □ = 100 m", { cls: "mut", size: 10, a: "start" }) : f.text(ex, gy + 58, "1 □ = 100 m", { cls: "mut", size: 10 }));
       return s;
     },
     parts: [

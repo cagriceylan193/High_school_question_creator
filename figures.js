@@ -92,18 +92,89 @@
     return new XMLSerializer().serializeToString(root);
   }
 
-  // v2: viewBox'tan taşan metinleri içeri kaydır (kaba genişlik tahmini; v1 şekli birebir kalır)
-  function klampMetin(str, W, H) {
-    return str.replace(/<text x="(-?[\d.]+)" y="(-?[\d.]+)"([^>]*?)text-anchor="(\w+)"([^>]*)>([\s\S]*?)<\/text>/g, (m, xs, ys, o1, an, o2, ic) => {
-      const sz = /class="[^"]*\bmut\b/.test(o1 + o2) ? 12 : 13, wd = ic.replace(/<[^>]*>/g, "").length * sz * 0.58;
-      let x = +xs;
+  // Şekil yazı tipinin (Kalam) karakter genişlikleri, em (ölçüldü, yukarı yuvarlandı); listede olmayan karakter 0,55.
+  const GEN = new Map();
+  for (const [w, cs] of [[0.25, "ijl.,:·′'ᵢ¹î•"], [0.31, "1ıIİ;²³ₓⁿˣₑ"], [0.37, "r!/°\"|ℓ*₀₁₂₃₄₅₆₇₈₉⁴⁵⁶⁷⁸⁹"], [0.42, "ftv″τε^ \u00a0"], [0.47, "7acçeğkoöqsşxyzJ[]-äâⁿγνδ⁺⁻⁰₊"],
+    [0.52, "09dgpuüF()×θρ∥ηπβ"], [0.57, "?λα456bhnLPSŞTV≤≥μ≠≈√σ"], [0.6, "238CÇEKRUÜY+−ßφ~Σ±÷□"], [0.65, "ABDGĞOÖQXZ=Δ–"], [0.7, "wHNω…"], [0.79, "MWΩΦ½¼"], [0.9, "m%⊙⊥✕↑↓"], [1, "→—←⇒⇔☉⋮⊕"]]) for (const c of cs) GEN.set(c, w);
+  // Metin genişliği (px): alt simgeler (tspan font-size) kendi boyunda, "&lt;" tek karakter sayılır
+  function metinGen(ic, sz) {
+    let w = 0, px = sz;
+    for (const t of ic.replace(/ {2,}/g, " ").match(/<[^>]*>|&\w+;|[\s\S]/gu) || []) {
+      if (t.length > 1 && t[0] === "<") { const m = /font-size="(\d+)"/.exec(t); px = m ? +m[1] : sz; }
+      else w += (GEN.get(t) ?? 0.55) * px;
+    }
+    return w;
+  }
+  // v2: çerçeveden taşan yazı için çerçeve [sol, üst, sağ, alt] genişler; yazı yerinde kalır (içeri itilirse çizginin ya da başka
+  // yazının üstüne biniyordu). Döndürülmüş yazılara (transform) dokunulmaz.
+  function yaziTasma(str, k) {
+    for (const [, xs, ys, o1, an, o2, ic] of str.matchAll(/<text x="(-?[\d.]+)" y="(-?[\d.]+)"([^>]*?)text-anchor="(\w+)"([^>]*)>([\s\S]*?)<\/text>/g)) {
+      if (!ic) continue;
+      const sz = /class="[^"]*\bmut\b/.test(o1 + o2) ? 12 : 14, wd = metinGen(ic, sz) * (/class="[^"]*\bb\b/.test(o1 + o2) ? 1.03 : 1), x = +xs, y = +ys, hh = sz * 0.42;
       const lo = an === "start" ? x : an === "end" ? x - wd : x - wd / 2;
-      if (wd > W - 6) return m;
-      if (lo < 3) x += 3 - lo; else if (lo + wd > W - 3) x -= lo + wd - (W - 3);
-      let y = +ys; const hh = sz * 0.34;
-      if (y - hh < 0) y = hh; else if (y + hh > H) y = H - hh;
-      return x === +xs && y === +ys ? m : m.replace('x="' + xs + '" y="' + ys + '"', 'x="' + r(x) + '" y="' + r(y) + '"');
-    });
+      k[0] = Math.min(k[0], lo - 3); k[1] = Math.min(k[1], y - hh); k[2] = Math.max(k[2], lo + wd + 3); k[3] = Math.max(k[3], y + hh);
+    }
+  }
+  // v2: çerçevede kesilen çizim (tablo kenarı, ok ucu, küçük nesne) için çerçeve [sol, üst, sağ, alt] genişler.
+  // Taştığı yönde çerçeve kadar ya da daha büyük olan (gezegen yayı, boydan boya zemin) bilerek kesilir, sayılmaz.
+  function cizimTasma(str, W, H, k) {
+    const yigin = [[1, 0, 0, 1, 0, 0]], sayi = (t) => (t.match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) || []).map(Number);
+    const carp = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+    const tasi = (x, y) => [1, 0, 0, 1, x, y];
+    for (const [, kapa, ad, oz] of str.matchAll(/<(\/?)(g|line|rect|circle|ellipse|polygon|polyline|path)\b([^>]*)>/g)) {
+      if (ad === "g") {
+        if (kapa) { yigin.pop(); continue; }
+        let m = yigin[yigin.length - 1];
+        for (const [, tur, ic] of (/transform="([^"]*)"/.exec(oz) || ["", ""])[1].matchAll(/(\w+)\(([^)]*)\)/g)) {
+          const n = sayi(ic), c = Math.cos((n[0] * Math.PI) / 180), k = Math.sin((n[0] * Math.PI) / 180);
+          if (tur === "translate") m = carp(m, tasi(n[0], n[1] || 0));
+          else if (tur === "scale") m = carp(m, [n[0], 0, 0, n[1] ?? n[0], 0, 0]);
+          else if (tur === "rotate") m = carp(carp(carp(m, tasi(n[1] || 0, n[2] || 0)), [c, k, -k, c, 0, 0]), tasi(-(n[1] || 0), -(n[2] || 0)));
+        }
+        yigin.push(m); continue;
+      }
+      const o = (ad2) => +(new RegExp(` ${ad2}="([^"]*)"`).exec(oz) || [0, 0])[1], m = yigin[yigin.length - 1], P = [], elips = (cx, cy, rx, ry) => { for (let i = 0; i < 16; i++) P.push([cx + rx * Math.cos((i * Math.PI) / 8), cy + ry * Math.sin((i * Math.PI) / 8)]); };
+      if (ad === "line") P.push([o("x1"), o("y1")], [o("x2"), o("y2")]);
+      else if (ad === "rect") { const x = o("x"), y = o("y"), w = o("width"), h = o("height"); P.push([x, y], [x + w, y], [x, y + h], [x + w, y + h]); }
+      else if (ad === "circle") elips(o("cx"), o("cy"), o("r"), o("r"));
+      else if (ad === "ellipse") elips(o("cx"), o("cy"), o("rx"), o("ry"));
+      else if (ad === "path") yolNoktalari((/ d="([^"]*)"/.exec(oz) || [0, ""])[1], sayi, P);
+      else { const n = sayi((/ points="([^"]*)"/.exec(oz) || [0, ""])[1]); for (let i = 0; i + 1 < n.length; i += 2) P.push([n[i], n[i + 1]]); }
+      const cls = (/ class="([^"]*)"/.exec(oz) || [0, ""])[1], kal = /liq\d?-stroke/.test(cls) ? 13 : /thick|mirror|screen/.test(cls) ? 1.5 : /^(liq\d?|thead|dot|head|acc-head)$/.test(cls) ? 0 : 1;
+      const X = P.map(([x, y]) => m[0] * x + m[2] * y + m[4]), Y = P.map(([x, y]) => m[1] * x + m[3] * y + m[5]);
+      const x0 = Math.min(...X) - kal, x1 = Math.max(...X) + kal, y0 = Math.min(...Y) - kal, y1 = Math.max(...Y) + kal;
+      if (x1 - x0 < W) { k[0] = Math.min(k[0], x0); k[2] = Math.max(k[2], x1); }
+      if (y1 - y0 < H) { k[1] = Math.min(k[1], y0); k[3] = Math.max(k[3], y1); }
+    }
+  }
+  // Yol komutlarının üzerinden geçtiği noktalar (eğriler örneklenir) P'ye eklenir
+  function yolNoktalari(d, sayi, P) {
+    let x = 0, y = 0, bx = 0, by = 0, kx = 0, ky = 0;
+    for (const [, kom, ic] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+      const K = kom.toUpperCase(), bagil = kom !== K, n = sayi(ic), adim = { M: 2, L: 2, H: 1, V: 1, Q: 4, T: 2, C: 6, S: 4, A: 7 }[K];
+      if (!adim) { x = bx; y = by; continue; }
+      for (let i = 0; i + adim <= n.length; i += adim) {
+        const a = n.slice(i, i + adim), X = (j) => a[j] + (bagil ? x : 0), Y = (j) => a[j] + (bagil ? y : 0);
+        if (K === "H") x = X(0);
+        else if (K === "V") y = Y(0);
+        else if (K === "A") {
+          const nx = X(5), ny = Y(6), f = (a[2] * Math.PI) / 180, c = Math.cos(f), s = Math.sin(f), ux = (c * (x - nx) + s * (y - ny)) / 2, uy = (-s * (x - nx) + c * (y - ny)) / 2;
+          let rx = Math.abs(a[0]), ry = Math.abs(a[1]);
+          const L = (ux * ux) / (rx * rx) + (uy * uy) / (ry * ry); if (L > 1) { rx *= Math.sqrt(L); ry *= Math.sqrt(L); }
+          const q = (a[3] === a[4] ? -1 : 1) * Math.sqrt(Math.max(0, (rx * rx * ry * ry - rx * rx * uy * uy - ry * ry * ux * ux) / (rx * rx * uy * uy + ry * ry * ux * ux || 1)));
+          const vx = (q * rx * uy) / ry, vy = (-q * ry * ux) / rx, cx = c * vx - s * vy + (x + nx) / 2, cy = s * vx + c * vy + (y + ny) / 2, t1 = Math.atan2((uy - vy) / ry, (ux - vx) / rx);
+          let dt = Math.atan2((-uy - vy) / ry, (-ux - vx) / rx) - t1; if (a[4] && dt < 0) dt += 2 * Math.PI; if (!a[4] && dt > 0) dt -= 2 * Math.PI;
+          for (let j = 1; j < 16; j++) { const t = t1 + (dt * j) / 16; P.push([cx + c * rx * Math.cos(t) - s * ry * Math.sin(t), cy + s * rx * Math.cos(t) + c * ry * Math.sin(t)]); }
+          x = nx; y = ny;
+        } else if (K === "M" || K === "L") { x = X(0); y = Y(1); if (K === "M" && !i) { bx = x; by = y; } }
+        else {
+          const ucx = X(adim - 2), ucy = Y(adim - 1), p1 = K === "Q" || K === "C" ? [X(0), Y(1)] : [2 * x - kx, 2 * y - ky], p2 = K === "C" ? [X(2), Y(3)] : K === "S" ? [X(0), Y(1)] : p1, kup = K === "C" || K === "S";
+          for (let j = 1; j < 8; j++) { const t = j / 8, u = 1 - t; P.push(kup ? [u * u * u * x + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * ucx, u * u * u * y + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * ucy] : [u * u * x + 2 * u * t * p1[0] + t * t * ucx, u * u * y + 2 * u * t * p1[1] + t * t * ucy]); }
+          x = ucx; y = ucy; kx = p2[0]; ky = p2[1]; P.push([x, y]); continue;
+        }
+        kx = x; ky = y; P.push([x, y]);
+      }
+    }
   }
   function svg(w, h, aria) {
     const parts = [], v2 = !!(this && this.dimHalo);
@@ -111,8 +182,14 @@
       w, h,
       add(...xs) { for (const x of xs) if (x) parts.push(String(x)); return this; },
       toString() {
-        return `<svg class="fig" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img"` +
-          (aria ? ` aria-label="${esc(aria)}"` : "") + ` xmlns="http://www.w3.org/2000/svg">${(v2 ? klampMetin(parts.join(""), w, h) : parts.join(""))}</svg>`;
+        const ic = parts.join(""), k = [0, 0, w, h]; // çerçeve: sol, üst, sağ, alt
+        if (v2) {
+          cizimTasma(ic, w, h, k); yaziTasma(ic, k);
+          k[0] = Math.floor(k[0]); k[1] = Math.floor(k[1]); if (k[2] > w) k[2] = Math.ceil(k[2]); if (k[3] > h) k[3] = Math.ceil(k[3]);
+        }
+        const W = v2 ? r(k[2] - k[0]) : w, H = v2 ? r(k[3] - k[1]) : h;
+        return `<svg class="fig" viewBox="${k[0]} ${k[1]} ${W} ${H}" width="${W}" height="${H}" role="img"` +
+          (aria ? ` aria-label="${esc(aria)}"` : "") + ` xmlns="http://www.w3.org/2000/svg">${ic}</svg>`;
       },
     };
   }
@@ -246,7 +323,7 @@
     s += text(X(0) - 6, Y(0) + (ymin < 0 ? 0 : 10), "0", { cls: "mut", a: "end" });
     s += arrow(X(0), Y(ymin) + 4, X(0), o.y - 14) + arrow(X(0) - 4, Y(0), X(o.xmax) + 18, Y(0));
     if (o.yLabel) s += text(X(0) + 6, o.y - 14, o.yLabel, { a: "start" });
-    if (o.xLabel) s += text(X(o.xmax) + (o.xLabelDx ?? 22), Y(0), o.xLabel, { a: "start" });
+    if (o.xLabel) s += text(X(o.xmax) + (o.xLabelDx ?? 22), Y(0), o.xLabel, this && this.dimHalo ? { a: "start", cls: "eks" } : { a: "start" });
     s += polyline(o.pts.map(([t, v]) => [X(t), Y(v)]), "plot");
     return s;
   }
@@ -413,13 +490,16 @@
     const u2 = o.u2 || 0, v2 = u2 ? 1 / (1 / F - 1 / u2) : 0;
     const left = Math.max(u, u2, real ? 0 : -v, Math.abs(F)), right = Math.max(real ? v : 0, u2 ? v2 : 0, Math.abs(F));
     const k = Math.min(14, 292 / (left + right + 0.001)), Vx = 24 + left * k, H = 62;
-    const ho = Math.min(o.ho || 18, 56 / Math.max(1, Math.abs(v / u), u2 ? Math.abs(v2 / u2) : 0));
+    // v2: en küçük okun da gövdesi görünür (≥ 13 px), görüntü ve etiketi ölçü çizgilerine inmez; boy oranı korunur
+    const yeni = !!f.dimHalo, buyut = [1, Math.abs(v / u)].concat(u2 ? Math.abs(v2 / u2) : []), enB = Math.max(...buyut), uc = (L) => (yeni ? Math.max(2.5, Math.min(6, Math.abs(L) * 0.42)) : 6);
+    const ho = !yeni ? Math.min(o.ho || 18, 56 / Math.max(1, Math.abs(v / u), u2 ? Math.abs(v2 / u2) : 0))
+      : o.bos ? o.ho || 18 : Math.min(46, (!real ? 80 : o.perde ? 56 : 44) / enB, Math.max(o.ho || 18, 13 / Math.min(...buyut)));
     const xo = Vx - u * k, xi = Vx + v * k, m = -v / u, yi = Ay - m * ho, tip = [xo, Ay - ho], P1 = [Vx, Ay - ho];
     s.add(f.line(8, Ay, 332, Ay, "thin"), f.line(Vx, Ay - H, Vx, Ay + H, "ln thick"));
     const d = conv ? 1 : -1;
     for (const sy of [-1, 1]) s.add(f.polyline([[Vx - 6, Ay + sy * (H - d * 8)], [Vx, Ay + sy * H], [Vx + 6, Ay + sy * (H - d * 8)]]));
     const ext = (A, B, L) => { const dx = A[0] - B[0], dy = A[1] - B[1], n = Math.hypot(dx, dy); return [A[0] + dx / n * L, A[1] + dy / n * L]; };
-    s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(Math.min(Math.max(xo, 56), 290), Ay + 30, o.nesne, { size: 11, cls: "mut", halo: true }));
+    s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", uc(ho)), f.text(Math.min(Math.max(xo, 56), 290), Ay + 30, o.nesne, { size: 11, cls: "mut", halo: true }));
     if (o.bos) {
       if (o.fEt) s.add(f.text(12, 16, o.fEt, { a: "start", cls: "mut" }));
       if (!o.fYok) for (const sx of [-1, 1]) s.add(f.circle(Vx + sx * Math.abs(F) * k, Ay, 2.5, "dot"), f.text(Vx + sx * Math.abs(F) * k, Ay + 14, sx < 0 ? "F" : "F′", { cls: "b", halo: true }));
@@ -428,20 +508,21 @@
     }
     s.add(f.line(tip[0], tip[1], P1[0], P1[1], "dash"), f.line(tip[0], tip[1], Vx, Ay, "dash"));
     if (real) {
-      s.add(f.line(P1[0], P1[1], xi, yi, "dash"), f.line(Vx, Ay, xi, yi, "dash"), f.arrow(xi, Ay, xi, yi, "acc", 6));
+      s.add(f.line(P1[0], P1[1], xi, yi, "dash"), f.line(Vx, Ay, xi, yi, "dash"), f.arrow(xi, Ay, xi, yi, "acc", uc(yi - Ay)));
       if (o.perde) s.add(f.line(xi, Ay - 70, xi, Ay + 70, "screen"), f.text(xi, Ay - 80, o.perdeEt || f.t({ tr: "perde", en: "screen", de: "Schirm" }), { size: 11, cls: "mut", halo: true }));
       else s.add(f.text(Math.min(Math.max(xi, 56), 290), yi + (yi > Ay ? 12 : -12), o.goruntu, { size: 11, cls: "mut", halo: true }));
     } else {
       const I = [xi, yi], e1 = ext(P1, I, 60), e2 = ext([Vx, Ay], tip, 60);
-      s.add(f.line(P1[0], P1[1], e1[0], e1[1], "dash"), f.line(Vx, Ay, e2[0], e2[1], "dash"), f.line(P1[0], P1[1], xi, yi, "ghost"), f.line(Vx, Ay, xi, yi, "ghost"), f.arrow(xi, Ay, xi, yi, "ghost", 6),
+      s.add(f.line(P1[0], P1[1], e1[0], e1[1], "dash"), f.line(Vx, Ay, e2[0], e2[1], "dash"), f.line(P1[0], P1[1], xi, yi, "ghost"), f.line(Vx, Ay, xi, yi, "ghost"), f.arrow(xi, Ay, xi, yi, "ghost", uc(yi - Ay)),
         f.text(Math.min(Math.max(xi, 56), 290), yi + (yi < Ay ? -12 : 12), o.goruntu, { size: 11, cls: "mut", halo: true }));
     }
     if (u2) {
       const xo2 = Vx - u2 * k, xi2 = Vx + v2 * k, yi2 = Ay + (v2 / u2) * ho;
-      s.add(f.arrow(xo2, Ay, xo2, Ay - ho, "ghost", 6), f.arrow(xi2, Ay, xi2, yi2, "ghost", 6), f.text(Math.min(Math.max(xo2, 40), 290), Ay + 46, o.nesne2, { size: 11, cls: "mut", halo: true }));
+      s.add(f.arrow(xo2, Ay, xo2, Ay - ho, "ghost", uc(ho)), f.arrow(xi2, Ay, xi2, yi2, "ghost", uc(yi2 - Ay)), f.text(Math.min(Math.max(xo2, 40), 290), Ay + 46, o.nesne2, { size: 11, cls: "mut", halo: true }));
     }
     const fa = Math.abs(F) * k;
-    if (!o.noF) for (const sx of [-1, 1]) { s.add(f.circle(Vx + sx * fa, Ay, 2.5, "dot"), f.text(Vx + sx * fa, Ay + 14, sx < 0 ? "F" : "F′", { cls: "b", halo: true })); }
+    const fy = (x) => (yeni && real && [xi].concat(u2 ? Vx + v2 * k : []).some((q) => Math.abs(q - x) < 14) ? Ay - 12 : Ay + 14); // v2: F′ yazısı gerçek görüntü okunu örtmez
+    if (!o.noF) for (const sx of [-1, 1]) { s.add(f.circle(Vx + sx * fa, Ay, 2.5, "dot"), f.text(Vx + sx * fa, fy(Vx + sx * fa), sx < 0 ? "F" : "F′", { cls: "b", halo: true })); }
     s.add(f.dimH(xo, Vx, 186, o.du || ("d₀ = " + u + " cm"), true));
     if (o.dv) s.add(f.dimH(Math.min(Vx, xi), Math.max(Vx, xi), 208, o.dv, true));
     if (o.dL) s.add(f.dimH(Math.min(xo, xi), Math.max(xo, xi), 230, o.dL, true));
@@ -465,11 +546,14 @@
     const mx = (y) => (convex ? Vx + sg(y) : Vx - sg(y));
     const arc = convex ? `M${Vx + sag},${Ay - Hh} A${Rr},${Rr} 0 0 0 ${Vx + sag},${Ay + Hh}` : `M${Vx - sag},${Ay - Hh} A${Rr},${Rr} 0 0 1 ${Vx - sag},${Ay + Hh}`;
     s.add(f.line(8, Ay, 332, Ay, "thin"), f.path(arc, "ln thick"));
-    for (let y = -Hh + 6; y <= Hh - 4; y += 12) { const x = mx(y), d = convex ? -1 : 1; s.add(f.line(x + d * 0.6, Ay + y, x + d * 7, Ay + y + 6, "thin")); }
+    for (let y = -Hh + 6; y <= Hh - 4; y += 12) { const x = mx(y), d = convex && !f.dimHalo ? -1 : 1; s.add(f.line(x + d * 0.6, Ay + y, x + d * 7, Ay + y + 6, "thin")); }
     if (mod === "ray") {
-      const ho = o.ho || 16, xo = Vx - o.u * k, m = -v / o.u, xi = Vx - v * k, yi = Ay - m * ho;
+      // v2: iki okun da gövdesi görünür (≥ 13 px), görüntü çerçevede kalır; boy oranı korunur
+      const yeni = !!f.dimHalo, M = Math.abs(v / o.u), uc = (L) => (yeni ? Math.max(2.5, Math.min(6, Math.abs(L) * 0.42)) : 6);
+      const ho = !yeni || o.bos ? o.ho || 16 : Math.min(46, (v > 0 ? 50 : 84) / Math.max(1, M), Math.max(o.ho || 16, 13 / Math.min(1, M)));
+      const xo = Vx - o.u * k, m = -v / o.u, xi = Vx - v * k, yi = Ay - m * ho;
       const tip = [xo, Ay - ho], P1 = [mx(ho), Ay - ho], real = v > 0;
-      s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", 6), f.text(Math.max(xo, 70), (real && !o.perde && yi > Ay && Math.abs(xi - Math.max(xo, 70)) < 70) ? Ay - ho - 10 : Ay + 32, o.nesneEt || f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), { size: 11, cls: "mut", halo: true }));
+      s.add(f.arrow(xo, Ay, xo, Ay - ho, "ln", uc(ho)), f.text(Math.max(xo, 70), (real && !o.perde && yi > Ay && Math.abs(xi - Math.max(xo, 70)) < 70) ? Ay - ho - 10 : Ay + 32, o.nesneEt || f.t({ tr: "cisim", en: "object", de: "Gegenstand" }), { size: 11, cls: "mut", halo: true }));
       if (o.bos) {
         if (o.fEt) s.add(f.text(12, 16, o.fEt, { a: "start", cls: "mut" }));
         const xf = convex ? Vx + F * k : Vx - F * k;
@@ -480,20 +564,21 @@
       const ext = (A, B, L) => { const dx = A[0] - B[0], dy = A[1] - B[1], n = Math.hypot(dx, dy); return [A[0] + dx / n * L, A[1] + dy / n * L]; };
       if (real) {
         s.add(f.line(P1[0], P1[1], xi, yi, "dash"), f.line(tip[0], tip[1], Vx, Ay, "dash"), f.line(Vx, Ay, xi, yi, "dash"));
-        s.add(f.arrow(xi, Ay, xi, yi, "acc", 6));
+        s.add(f.arrow(xi, Ay, xi, yi, "acc", uc(yi - Ay)));
         if (!o.perde) s.add(f.text(xi, yi + (yi > Ay ? 12 : -12), f.t({ tr: "görüntü", en: "image", de: "Bild" }), { size: 11, cls: "mut", halo: true }));
         if (o.perde) s.add(f.line(xi, Ay - 70, xi, Ay + 70, "screen"), f.text(xi, Ay - 80, f.t({ tr: "perde", en: "screen", de: "Schirm" }), { size: 11, cls: "mut", halo: true }));
       } else {
         const I = [xi, yi], e1 = ext(P1, I, 70), e2 = ext([Vx, Ay], I, 70);
         s.add(f.line(P1[0], P1[1], e1[0], e1[1], "dash"), f.line(tip[0], tip[1], Vx, Ay, "dash"), f.line(Vx, Ay, e2[0], e2[1], "dash"), f.line(P1[0], P1[1], xi, yi, "ghost"), f.line(Vx, Ay, xi, yi, "ghost"));
-        s.add(f.arrow(xi, Ay, xi, yi, "ghost", 6), f.text(xi + 8, yi + (yi < Ay ? -8 : 10), f.t({ tr: "sanal görüntü", en: "virtual image", de: "virtuelles Bild" }), { a: xi > 230 ? "end" : "start", size: 11, cls: "mut", halo: true }));
+        s.add(f.arrow(xi, Ay, xi, yi, "ghost", uc(yi - Ay)), f.text(xi + 8, yi + (yi < Ay ? -8 : 10), f.t({ tr: "sanal görüntü", en: "virtual image", de: "virtuelles Bild" }), { a: xi > 230 ? "end" : "start", size: 11, cls: "mut", halo: true }));
       }
       const xf = convex ? Vx + F * k : Vx - F * k;
-      const fy = v > 0 ? Ay - 12 : Ay + 14;
-      s.add(f.circle(xf, Ay, 2.5, "dot"), f.text(xf, fy, "F", { cls: "b", halo: true }));
-      if (!convex) { const xc = Vx - 2 * F * k; if (xc > 10) s.add(f.circle(xc, Ay, 2.5, "dot"), f.text(xc, fy, "C", { cls: "b", halo: true })); }
-      s.add(f.dimH(xo, Vx, 168, o.uEt || ("u = " + o.uV + (o.unit || " cm")), true));
-      if (!o.vEt) s.add(f.dimH(Math.min(xi, Vx), Math.max(xi, Vx), 200, "v = ?", true)); else s.add(f.text(xi + 8, yi + 22, o.vEt, { a: "start", cls: "b", halo: true }));
+      const fy = v > 0 ? Ay - 12 : Ay + 14, ye = (x) => (yeni && v > 0 && Math.abs(x - xo) < 11 ? xo - 12 : x); // v2: F, C yazısı cisim okunu örtmez
+      s.add(f.circle(xf, Ay, 2.5, "dot"), f.text(ye(xf), fy, "F", { cls: "b", halo: true }));
+      if (!convex) { const xc = Vx - 2 * F * k; if (xc > 10) s.add(f.circle(xc, Ay, 2.5, "dot"), f.text(ye(xc), fy, "C", { cls: "b", halo: true })); }
+      const yu = yeni ? Math.max(168, yi + 28) : 168; // v2: ölçü çizgileri görüntünün altında kalır
+      s.add(f.dimH(xo, Vx, yu, o.uEt || ("u = " + o.uV + (o.unit || " cm")), true));
+      if (!o.vEt) s.add(f.dimH(Math.min(xi, Vx), Math.max(xi, Vx), yeni ? yu + 30 : 200, "v = ?", true)); else s.add(f.text(xi + 8, yi + 22, o.vEt, { a: "start", cls: "b", halo: true }));
     } else if (mod === "torch") {
       const xb = Vx - (F + o.x) * k, xv = Vx - v * k, xf = Vx - F * k;
       s.add(f.circle(xb, Ay, 6, "lamp"), f.text(xb, Ay - 16, f.t({ tr: "ampul", en: "bulb", de: "Lampe" }), { size: 11, cls: "mut", halo: true }), f.circle(xf, Ay, 2.5, "dot"), f.text(xf, Ay + 14, "F", { cls: "b", halo: true }));
@@ -1098,7 +1183,7 @@
   }
 
   // --- Atom ve modern fizik ----------------------------------------------------
-  // dikMetin(x, y, s, size): 90° döndürülmüş (aşağıdan yukarı) halo'lu yazı; x,y yazının merkezi. (transform önce yazılır: v2 klampMetin dokunmaz.)
+  // dikMetin(x, y, s, size): 90° döndürülmüş (aşağıdan yukarı) halo'lu yazı; x,y yazının merkezi. (transform önce yazılır: v2 yaziTasma dokunmaz.)
   const dikMetin = (x, y, s, size = 11) => `<text transform="rotate(-90 ${r(x)} ${r(y)})" x="${r(x)}" y="${r(y)}" text-anchor="middle" dominant-baseline="central" class="halo" font-size="${size}">${label(s)}</text>`;
   // enerjiDuzeyleri(o): yatay enerji düzeyleri (ölçekli) + geçiş okları.
   //   o: {x, y (üst), w, h, duzeyler: [[E, et], …] (E sayı, et sağdaki ad ör. "n = 2"), Emin, Emax (ölçek; varsayılan min/max E),
