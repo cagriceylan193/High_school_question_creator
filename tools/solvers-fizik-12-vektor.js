@@ -84,7 +84,7 @@ const hiAci = (u) => Math.atan2(Math.abs(u[0]), u[1]) * 180 / Math.PI;
 S["fiz12-vektor-halka-ip-kolay"] = (s) => {
   const k = s.kurgu, d = s.d, L = s.L;
   if (k === 1) return hiR(hiCoz(d, L, 0, s.W, 0).T, 1);
-  if (k === 2) return hiR(hiAci(hiCoz(d, L, s.k === 2 ? 1 : 0, 1, 0).uA), 0);
+  if (k === 2) return hiR(hiAci(hiCoz(d, L, s.k === 2 ? 0.5 : 0, 1, 0).uA), 0);
   if (k === 3) return hiR(-hiCoz(d, L, 0, 1, 0).P[1], 2);
   if (k === 4) return hiR(s.Tm / hiCoz(d, L, 0, 1, 0).T, 1);
   { const L2 = 2 * Math.hypot(s.h, d / 2); return hiR(hiCoz(d, L2, 0, s.W, 0).T, 1); }
@@ -101,7 +101,10 @@ S["fiz12-vektor-halka-ip-zor"] = (s) => {
   const k = s.kurgu;
   if (k === 1) return hiR(-hiCoz(s.d, s.L, s.D, 1, 0).P[1], 2);
   if (k === 2) return hiR(hiCoz(s.d, s.L, 0, s.W, s.F).T, 1);
-  if (k === 3) { let lo = 0, hi = 5 * s.W; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (hiCoz(s.d, s.L, 0, s.W, m).T < s.T) lo = m; else hi = m; } return hiR((lo + hi) / 2, 1); }
+  if (k === 3) { // iki parça, etkin düşeyin (φ) iki yanında 37° (cos = 0,8); düşey denge φ'yi verir, yatay denge F'yi
+    const h = Math.acos(0.8), dusey = (p) => s.T * (Math.cos(p + h) + Math.cos(p - h));
+    let lo = 0, hi = Math.PI / 2; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (dusey(m) > s.W) lo = m; else hi = m; }
+    return hiR(s.T * (Math.sin(lo + h) + Math.sin(lo - h)), 1); }
   if (k === 4) { // gerilme Q: halka dengesi 2Q cos θ = W ⇒ θ; ip boyu bu açıyı verecek biçimde aranır
     let lo = s.d * 1.0001, hi = s.d * 50; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (hiCoz(s.d, m, 0, s.W, 0).T > s.Q) lo = m; else hi = m; } return hiR(-hiCoz(s.d, (lo + hi) / 2, 0, 1, 0).P[1], 2); }
   { const L2 = 2 * Math.hypot(s.h, s.d / 2); return hiR(s.T / hiCoz(s.d, L2, 0, 1, 0).T, 1); }
