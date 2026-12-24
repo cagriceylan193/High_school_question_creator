@@ -42,13 +42,13 @@
     if (ek) s.add(f.text(165, 202, ek, { cls: "mut" }));
     return s;
   };
-  const WHITE = (x, y, w, h) => `<rect x="${Math.round(x * 10) / 10}" y="${Math.round(y * 10) / 10}" width="${Math.round(w * 10) / 10}" height="${Math.round(h * 10) / 10}" fill="#ffffff" stroke="none"/>`;
+  const WHITE = (f, x, y, w, h) => `<rect x="${Math.round(x * 10) / 10}" y="${Math.round(y * 10) / 10}" width="${Math.round(w * 10) / 10}" height="${Math.round(h * 10) / 10}" ${f.dimHalo ? 'class="obj" style="stroke:none"' : 'fill="#ffffff" stroke="none"'}/>`;
   // Kılcal boru sahnesi (kurgu şekilleri): items = [{r (1 çukur/yükselir, 0 tümsek/alçalır), rise (px, + yukarı / − aşağı), tw (boru kalınlığı px), cls, name}]
   const kilcalSahne = (f, items) => {
     const s = f.svg(340, 180), n = items.length, dw = n === 3 ? 100 : 130, gap = n === 3 ? 6 : 40, yTop = 96, H = 62, lv = 116;
     items.forEach((it, i) => {
       const x0 = 8 + i * (dw + gap), cx = x0 + dw / 2, tw = it.tw || 10, bot = lv + 26, top = lv - it.rise, r = it.r, a = tw / 2;
-      s.add(f.vessel(x0, yTop, dw, H, yTop + H - lv, it.cls || "liq"), WHITE(cx - a, 18, tw, bot - 18),
+      s.add(f.vessel(x0, yTop, dw, H, yTop + H - lv, it.cls || "liq"), WHITE(f, cx - a, 18, tw, bot - 18),
         f.rect(cx - a, r ? top + 5 : top, tw, bot - (r ? top + 5 : top), it.cls || "liq"),
         r ? f.path(`M${cx - a},${top} L${cx - a},${top + 5} L${cx + a},${top + 5} L${cx + a},${top} Q${cx},${top + 10} ${cx - a},${top} Z`, it.cls || "liq") : f.path(`M${cx - a},${top} Q${cx},${top - 10} ${cx + a},${top} Z`, it.cls || "liq"),
         f.path(r ? `M${cx - a},${top} Q${cx},${top + 10} ${cx + a},${top}` : `M${cx - a},${top} Q${cx},${top - 10} ${cx + a},${top}`, "ln"),
@@ -746,7 +746,7 @@
         const cx = x0 + 65, bot = lv + 26, top = r ? lv - 42 : lv + 14;
         s.add(f.vessel(x0, yTop, 130, H, yTop + H - lv, cls));
         // borunun içi: sıvı yüzeyinin üstü boş, sıvı sütunu "top"a kadar
-        s.add(WHITE(cx - 5, 18, 10, bot - 18));
+        s.add(WHITE(f, cx - 5, 18, 10, bot - 18));
         s.add(f.rect(cx - 5, r ? top + 5 : top, 10, bot - (r ? top + 5 : top), cls));
         s.add(r ? f.path(`M${cx - 5},${top} L${cx - 5},${top + 5} L${cx + 5},${top + 5} L${cx + 5},${top} Q${cx},${top + 10} ${cx - 5},${top} Z`, cls)
           : f.path(`M${cx - 5},${top} Q${cx},${top - 10} ${cx + 5},${top} Z`, cls));

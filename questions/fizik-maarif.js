@@ -153,7 +153,7 @@
           vmax: "max(vA, vB, vC)",
           vort: "60 * (dA + dB + dC) / (tA + tB + tC)",
         },
-        where: ["vA != vB", "vB != vC", "vA != vC", "tA != tB", "round(vort, 1) != round((vA + vB + vC) / 3, 1)"],
+        where: ["dA == round(dA)", "dB == round(dB)", "dC == round(dC)", "vA != vB", "vB != vC", "vA != vC", "tA != tB", "round(vort, 1) != round((vA + vB + vC) / 3, 1)"],
         text: {
           tr: "Bir bölgesel tren K, L, M ve N istasyonlarından geçerek düz bir hatta ilerliyor. Her bölümün uzunluğu ve trenin o bölümü geçme süresi tabloda verilmiştir; tren her bölümde sabit süratle gidiyor. Buna göre aşağıdaki soruları cevaplayınız.",
           en: "A regional train runs along a straight line through stations K, L, M and N. The table gives the length of each section and the time the train needs for it; in each section the train moves at constant speed. Answer the following questions.",
@@ -397,12 +397,13 @@
   // --- Kuvvet: sürtünme deneyi (deney tasarlama) -----------------------------------------
   // maarif-kuvvet-surtunme-deneyi: kurguya özel düzenek çizimi (tablonun üstünde; k2–k5)
   function surtunmeDuzenek(f, tur) {
-    const yb = 84, a = [f.zemin("plain", 10, 350, yb), f.box(190, yb - 30, 50, 30, "m"), f.line(240, yb - 15, 262, yb - 15), f.box(262, yb - 27, 92, 24, f.t({ tr: "dinamometre", en: "force meter", de: "Kraftmesser" }))];
+    // Takoz sağda; ip, dinamometre ve takoz aynı yatay doğru üzerinde: dinamometre çekilen yanda, iple takoz arasında
+    const yb = 84, yi = yb - 15, a = [f.zemin("plain", 10, 350, yb), f.box(290, yb - 30, 50, 30, "m"), f.line(264, yi, 290, yi), f.box(172, yi - 12, 92, 24, f.t({ tr: "dinamometre", en: "force meter", de: "Kraftmesser" }))];
     const cap = (tr, en, de) => f.text(10, 10, f.t({ tr, en, de }), { cls: "mut", size: 11, a: "start" });
-    if (tur === 2) a.push(f.kisi(70, yb, 50, 1), f.line(98, yb - 36, 190, yb - 15), cap("Fizik kulübü deneyi", "Physics club experiment", "Experiment der Physik-AG"));
-    if (tur === 3) a.push(f.kisi(50, yb, 48, 1), f.kisi(110, yb, 48, 1), f.line(130, yb - 34, 190, yb - 15), cap("Yaz okulu: iki arkadaş", "Summer school: two friends", "Sommerschule: zwei Freunde"));
-    if (tur === 4) a.push(f.line(90, yb - 15, 190, yb - 15), f.circle(80, yb - 15, 8, "obj"), f.text(90, yb - 36, f.t({ tr: "makara", en: "pulley", de: "Rolle" }), { cls: "mut", size: 10 }), cap("Proje ödevi düzeneği", "Project set-up", "Projektaufbau"));
-    if (tur === 5) a.push(f.kisi(70, yb, 56, 1), f.rect(10, 18, 40, 28, "thin"), f.text(30, 32, f.t({ tr: "tahta", en: "board", de: "Tafel" }), { cls: "mut", size: 10 }), cap("Sınıfta öğretmen gösterisi", "Teacher demonstration in class", "Lehrerdemonstration im Unterricht"));
+    if (tur === 2) a.push(f.kisi(70, yb, 50, 1), f.polyline([[98, yb - 36], [112, yi], [172, yi]]), cap("Fizik kulübü deneyi", "Physics club experiment", "Experiment der Physik-AG"));
+    if (tur === 3) a.push(f.kisi(50, yb, 48, 1), f.kisi(110, yb, 48, 1), f.polyline([[130, yb - 34], [142, yi], [172, yi]]), cap("Yaz okulu: iki arkadaş", "Summer school: two friends", "Sommerschule: zwei Freunde"));
+    if (tur === 4) a.push(f.line(90, yi, 172, yi), f.circle(80, yi, 8, "obj"), f.text(90, yb - 36, f.t({ tr: "makara", en: "pulley", de: "Rolle" }), { cls: "mut", size: 10 }), cap("Proje ödevi düzeneği", "Project set-up", "Projektaufbau"));
+    if (tur === 5) a.push(f.kisi(70, yb, 56, 1), f.polyline([[101, yb - 40], [116, yi], [172, yi]]), f.rect(10, 18, 40, 28, "thin"), f.text(30, 32, f.t({ tr: "tahta", en: "board", de: "Tafel" }), { cls: "mut", size: 10 }), cap("Sınıfta öğretmen gösterisi", "Teacher demonstration in class", "Lehrerdemonstration im Unterricht"));
     return a.join("");
   }
 

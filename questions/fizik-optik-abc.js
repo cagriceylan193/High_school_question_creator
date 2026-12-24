@@ -396,14 +396,15 @@
           ["Viewed perpendicularly from air the apparent depth is h' = h / n, so the real depth is h = h' · n.", "h<sub>K</sub> = {aK} · {nK} = {gK:2} m; h<sub>L</sub> = {aL} · {nL} = {gL:2} m; h<sub>M</sub> = {aM} · {nM} = {gM:2} m.", "Order the values from largest to smallest; the tank that looks deepest need not be the deepest."],
           ["Senkrecht aus Luft gesehen gilt h' = h / n, also wahre Tiefe h = h' · n.", "h<sub>K</sub> = {aK} · {nK} = {gK:2} m; h<sub>L</sub> = {aL} · {nL} = {gL:2} m; h<sub>M</sub> = {aM} · {nM} = {gM:2} m.", "Die Werte werden der Größe nach geordnet; der am tiefsten wirkende Tank ist nicht unbedingt der tiefste."]),
         figure: (v, f) => {
-          const s = f.svg(380, 215), top = 40, H = 140;
+          const s = f.svg(380, 232), top = 40, H = 140;
           [["K", 14, v.aK, v.nK, "liq"], ["L", 132, v.aL, v.nL, "liq2"], ["M", 250, v.aM, v.nM, "liq3"]].forEach(([lb, x, a, n, cls]) => {
             const yb = top + H, lh = 120, ya = yb - lh + lh / n;
             s.add(f.vessel(x, top, 62, H, lh, cls), f.circle(x + 31, Math.min(ya, yb - 8), 4, "ghost"), f.circle(x + 31, yb - 5, 4, "obj"), f.dimV(x + 68, yb - lh, Math.min(ya, yb - 8), f.n(a) + " m", false),
               f.text(x + 31, yb - lh + 12, "n = " + f.n(n), { size: 11, halo: true }), f.text(x + 31, yb + 14, lb, { cls: "b" }), f.arrow(x + 31, 8, x + 31, top - 4, "thin", 6),
               f.text(x + 36, yb - 12, "?", { a: "start", cls: "b", size: 11, halo: true }));
           });
-          s.add(f.text(190, 206, f.t({ tr: "kesikli: görünür yer; dolu: gerçek yer (derinlik = ?)", en: "dashed: apparent position; solid: real position (depth = ?)", de: "gestrichelt: scheinbare Lage; voll: wahre Lage (Tiefe = ?)" }), { size: 11, cls: "mut", halo: true }));
+          s.add(f.text(190, 206, f.t({ tr: "kesikli: görünür yer; dolu: gerçek yer (derinlik = ?)", en: "dashed: apparent position; solid: real position (depth = ?)", de: "gestrichelt: scheinbare Lage; voll: wahre Lage (Tiefe = ?)" }), { size: 11, cls: "mut", halo: true }),
+            f.text(190, 222, f.t({ tr: "Şekil ölçekli değildir.", en: "Not to scale.", de: "Nicht maßstäblich." }), { size: 11, cls: "mut", halo: true }));
           return s;
         },
       },

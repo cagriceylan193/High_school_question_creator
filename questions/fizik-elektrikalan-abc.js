@@ -373,23 +373,23 @@
   // aynı/zıt işaret yarı yarıya (op); alanı sıfır olan nokta seyrek (z).
   // Doğru üzerinde iki yük + K, L, M: ray, ayaklar, sayılı cetvel, kare sonda işaretleri ve çerçeve kurguya göre değişir.
   const DOGRU_FIG = (o) => (v, f) => {
-    const s = f.svg(400, o.cetvel ? 150 : 130);
+    const s = f.svg(400, o.cetvel ? 162 : 130);
     const X = (x) => 30 + (x + 3) * 34, y = 58;
     const lab = (sg, m) => (sg > 0 ? "+" : "−") + (m === 1 ? "" : f.n(m)) + "q";
     const g = o.eski ? 0 : 12;
-    if (o.kutu) s.add(f.rect(4, 4, 392, (o.cetvel ? 150 : 130) - 8, "ghost", 8), f.text(392, 15, f.t(o.kutu), { cls: "mut", a: "end" }));
+    if (o.kutu) s.add(f.rect(4, 4, 392, (o.cetvel ? 162 : 130) - 8, "ghost", 8), f.text(392, 15, f.t(o.kutu), { cls: "mut", a: "end" }));
     if (o.ray) s.add(f.rect(14, y - 7, 372, 14, "ghost", 4));
     if (g) { let x0 = 14; for (const c of [X(0), X(4)]) { s.add(f.line(x0, y, c - g, y)); x0 = c + g; } s.add(f.line(x0, y, 386, y)); }
     else s.add(f.line(14, y, 386, y));
     for (let x = -3; x <= 7; x++) if (x !== 0 && x !== 4) s.add(f.line(X(x), y - 5, X(x), y + 5));
     if (o.ayak) for (const x of [0, 4]) s.add(f.line(X(x), y + 12, X(x), y + 24, "ln thick"), f.line(X(x) - 9, y + 24, X(x) + 9, y + 24));
     s.add(
-      f.yuk(X(0), y, v.s1, { yaziCls: "b", et: lab(v.s1, v.m1), etDy: o.ayak ? 42 : 24 }), f.text(X(0), y - 22, "q_1", { cls: "mut" }),
-      f.yuk(X(4), y, v.s2, { yaziCls: "b", et: lab(v.s2, v.m2), etDy: o.ayak ? 42 : 24 }), f.text(X(4), y - 22, "q_2", { cls: "mut" }),
+      f.yuk(X(0), y, v.s1, { yaziCls: "b", et: lab(v.s1, v.m1), etDy: o.ayak ? (o.cetvel ? 54 : 42) : 24 }), f.text(X(0), y - 22, "q_1", { cls: "mut" }),
+      f.yuk(X(4), y, v.s2, { yaziCls: "b", et: lab(v.s2, v.m2), etDy: o.ayak ? (o.cetvel ? 54 : 42) : 24 }), f.text(X(4), y - 22, "q_2", { cls: "mut" }),
     );
     for (const [k, x] of [["K", v.xK], ["L", v.xL], ["M", v.xM]]) s.add(o.sonda ? f.rect(X(x) - 4, y - 4, 8, 8, "dot") : f.dot(X(x), y, 4), f.text(X(x), y - 18, k, { cls: "b" }));
-    if (o.cetvel) for (let x = -3; x <= 7; x++) s.add(f.text(X(x), y + 31, String(x).replace("-", "−"), { cls: "mut", size: 10 }));
-    s.add(f.dimH(X(-3), X(-2), y + (o.cetvel ? 56 : 44), "d", true));
+    if (o.cetvel) for (let x = -3; x <= 7; x++) s.add(f.text(X(x), y + 35, String(x).replace("-", "−"), { cls: "mut", size: 10 }));
+    s.add(f.dimH(X(-3), X(-2), y + (o.cetvel ? 68 : 44), "d", true));
     return s;
   };
 

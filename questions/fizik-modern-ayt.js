@@ -131,12 +131,14 @@
     const x0 = 40, y0 = 170, W = 260, H = 140, X = (l) => x0 + (l / lmax) * W, Y = (i) => y0 - i * H;
     const B = (x) => Math.pow(x, -5) / (Math.exp(4.965 / x) - 1), B1 = B(1);
     s.add(f.arrow(x0, y0, x0 + W + 14, y0), f.arrow(x0, y0, x0, 14));
-    s.add(f.text(x0 + 4, 12, f.t({ tr: "Şiddet", en: "Intensity", de: "Intensität" }), { a: "start" }), f.text(x0 + W + 14, y0 + 14, "λ (nm)", { a: "end" }));
+    s.add(f.text(x0 + 4, 12, f.t({ tr: "Şiddet", en: "Intensity", de: "Intensität" }), { a: "start" }), f.dimHalo ? f.text(x0 + W + 18, y0, "λ (nm)", { a: "start", cls: "eks" }) : f.text(x0 + W + 14, y0 + 14, "λ (nm)", { a: "end" }));
     const order = curves.slice().sort((p, q) => p.lp - q.lp);
+    let alt = false; // v2: bir öncekine yakın değer öbür satıra yazılır
     order.forEach((c, i) => {
       const pts = [];
       for (let l = lmax / 24; l <= lmax; l += lmax / 70) pts.push([X(l), Y((c.h * B(l / c.lp)) / B1)]);
-      const close = i > 0 && X(c.lp) - X(order[i - 1].lp) < 40 && i % 2 === 1;
+      alt = i > 0 && X(c.lp) - X(order[i - 1].lp) < 40 && !alt;
+      const close = f.dimHalo ? alt : i > 0 && X(c.lp) - X(order[i - 1].lp) < 40 && i % 2 === 1;
       s.add(f.polyline(pts, "plot"), f.dashed(X(c.lp), Y(c.h), X(c.lp), y0), f.text(X(c.lp), y0 + (close ? 24 : 12), String(c.lp), { cls: "mut", size: 11 }), f.text(X(c.lp) + 6, Y(c.h) - 8, c.n, { cls: "b", a: "start", halo: true }));
     });
     return s;

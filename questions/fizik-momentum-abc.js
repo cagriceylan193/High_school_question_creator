@@ -224,6 +224,7 @@
   const carpismaSekil = (o) => (v, f) => {
     const s = f.svg(330, 200);
     const ox = 200, oy = 95, ad = f.t(o.ad);
+    const kOlcek = Math.min(58 / v.v1, 42 / v.v2), kOk = f.dimHalo ? [v.v1 * kOlcek, v.v2 * kOlcek] : [54, 32]; // v2: hız okları süratle orantılı
     const east = f.t({ tr: "doğu", en: "east", de: "Osten" }), north = f.t({ tr: "kuzey", en: "north", de: "Norden" });
     let z = "", cap = null;
     if (o.yuzey === "kavsak") z = [[55, oy - 18, ox - 22, oy - 18], [ox + 22, oy - 18, 310, oy - 18], [55, oy + 18, ox - 22, oy + 18], [ox + 22, oy + 18, 310, oy + 18],
@@ -251,9 +252,9 @@
       f.arrow(10, 40, 50, 40, "thin", 7), f.text(56, 40, east, { cls: "mut", a: "start" }),
       f.arrow(10, 40, 10, 8, "thin", 7), f.text(16, 10, north, { cls: "mut", a: "start" }),
       f.dashed(60, oy, 300, oy), f.dashed(ox, 56, ox, 190),
-      aracTop(f, o.arac, 90, oy, "E"), f.text(o.arac === "car" || o.arac === "truck" ? 82 : 90, oy, "K", { halo: true }), f.arrow(116, oy, 170, oy, "acc"),
+      aracTop(f, o.arac, 90, oy, "E"), f.text(o.arac === "car" || o.arac === "truck" ? 82 : 90, oy, "K", { halo: true }), f.arrow(116, oy, 116 + kOk[0], oy, "acc", Math.min(9, kOk[0] * 0.5)),
       f.text(66, oy - 28, f.$("m1") + " kg, " + f.$("v1") + " m/s", { a: "start", halo: true }),
-      aracTop(f, o.arac, ox, 170, "N"), f.text(ox, o.arac === "car" || o.arac === "truck" ? 178 : 170, "L", { halo: true }), f.arrow(ox, 144, ox, 112, "acc"),
+      aracTop(f, o.arac, ox, 170, "N"), f.text(ox, o.arac === "car" || o.arac === "truck" ? 178 : 170, "L", { halo: true }), f.arrow(ox, 144, ox, 144 - kOk[1], "acc", Math.min(9, kOk[1] * 0.5)),
       f.text(ox + 30, 165, f.$("m2") + " kg", { a: "start", halo: true }), f.text(ox + 30, 183, f.$("v2") + " m/s", { a: "start", halo: true }),
       f.dot(ox, oy, 3.5), ad && cap ? f.text(cap[0], cap[1], ad, { cls: "mut", a: cap[2], halo: true }) : "",
     );

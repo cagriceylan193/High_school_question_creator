@@ -572,7 +572,7 @@
     } else {
       const yw = o.konum === "alt" ? cy + gap : cy - gap;
       const sola = o.konum === "alt" ? !!v.up : !v.up;
-      s.add(o.konum === "alt" ? f.ground(20, 280, yw + 3) : f.tavan(20, 280, yw - 7) + f.line(60, yw - 7, 60, yw, "thin") + f.line(240, yw - 7, 240, yw, "thin"), f.line(20, yw, 280, yw, "ln thick"), sola ? f.arrow(cx + 20, yw, cx - 20, yw, "acc", 9) : f.arrow(cx - 20, yw, cx + 20, yw, "acc", 9), f.text(272, o.konum === "alt" ? yw - 14 : yw + 14, f.n(v.I1) + " A", { a: "end", cls: "mut" }));
+      s.add(o.konum === "alt" ? f.ground(20, 280, yw + 3) : f.tavan(20, 280, yw - 7) + f.line(60, yw - 7, 60, yw, "thin") + f.line(240, yw - 7, 240, yw, "thin"), f.line(20, yw, 280, yw, "ln thick"), sola ? f.arrow(cx + 20, yw, cx - 20, yw, "acc", 9) : f.arrow(cx - 20, yw, cx + 20, yw, "acc", 9), f.text(28, o.konum === "alt" ? yw - 14 : yw + 14, f.n(v.I1) + " A", { a: "start", cls: "mut" }));
       s.add(f.circle(cx, cy, R, "ln"), O(cx, cy));
       s.add(v.cw ? f.arrow(cx - 8, cy - R, cx + 8, cy - R, "acc", 8) : f.arrow(cx + 8, cy - R, cx - 8, cy - R, "acc", 8), f.text(cx + R + 6, cy - R, f.n(v.I2) + " A", { a: "start", cls: "mut" }));
       s.add(f.dimV(cx - R - 30, Math.min(cy, yw), Math.max(cy, yw), f.n(v.d) + " cm", true));
@@ -799,11 +799,11 @@
       "Ein rechteckiger Leiterrahmen mit einer Windung und den Seitenlängen {a} cm und {b} cm hat den Widerstand {R} Ω. Er fährt wie abgebildet mit der konstanten Geschwindigkeit {v} m/s in ein Gebiet mit einem homogenen Magnetfeld von {B} T senkrecht zur Zeichenebene. Welche Ladung in mC fließt insgesamt durch einen Querschnitt des Rahmens, bis er ganz im Feld ist?",
     ),
     figure: (v, f) => {
-      const s = f.svg(330, 170);
-      const x0 = 170, k = 2.2, w = v.b * k * 0.9, h = v.a * k * 1.4, y0 = 85 - h / 2;
+      const s = f.svg(330, f.dimHalo ? 184 : 170);
+      const x0 = 170, k = 2.5, w = v.b * (f.dimHalo ? k : 1.98), h = v.a * (f.dimHalo ? k : 3.08), y0 = 85 - h / 2; // v2: iki kenar aynı ölçekte
       s.add(f.rect(x0, 10, 150, 150, "ghost"));
       s.add(f.alanDik(x0 + 15, 320, 25, 160, 30));
-      s.add(f.text(x0 + 75, 166, "B = " + f.n(v.B) + " T", { cls: "mut" }));
+      s.add(f.text(x0 + 75, f.dimHalo ? 174 : 166, "B = " + f.n(v.B) + " T", { cls: "mut" }));
       const xf = x0 - w - 18;
       s.add(f.rect(xf, y0, w, h, "ln"), f.arrow(xf + w / 2 - 20, y0 - 10, xf + w / 2 + 20, y0 - 10, "acc", 8), f.text(xf + w / 2, y0 - 22, f.n(v.v) + " m/s", { cls: "mut" }));
       s.add(f.text(xf - 6, y0 + h / 2, f.n(v.a) + " cm", { cls: "mut", a: "end", size: 11 }), f.text(xf + w / 2, y0 + h + 12, f.n(v.b) + " cm", { cls: "mut", size: 11 }));
@@ -822,10 +822,10 @@
           "A single-turn rectangular conducting frame with sides {a} cm and {b} cm is pulled out of a region of uniform magnetic field of {B} T perpendicular to the page at a constant speed of {v} m/s. A total charge of {q} mC passes through a cross-section of the frame until it has left the field completely. What is the resistance of the frame, in Ω?",
           "Ein rechteckiger Leiterrahmen mit einer Windung und den Seitenlängen {a} cm und {b} cm wird mit der konstanten Geschwindigkeit {v} m/s aus einem homogenen Magnetfeld von {B} T senkrecht zur Zeichenebene herausgezogen. Bis er das Feld ganz verlassen hat, fließt insgesamt die Ladung {q} mC durch einen Querschnitt des Rahmens. Wie groß ist der Widerstand des Rahmens in Ω?"),
         figure: (v, f) => {
-          const s = f.svg(330, 170);
-          const k = 2.2, w = v.b * k * 0.9, h = v.a * k * 1.4, y0 = 85 - h / 2, x0 = 10, xr = x0 + 150 - 0.45 * w;
+          const s = f.svg(330, 184);
+          const k = 2.5, w = v.b * k, h = v.a * k, y0 = 85 - h / 2, x0 = 10, xr = x0 + 150 - 0.45 * w;
           s.add(f.rect(x0, 10, 150, 150, "ghost"), f.alanDik(x0 + 15, xr - 10, 25, 160, 30));
-          s.add(f.text(x0 + 75, 166, "B = " + f.n(v.B) + " T", { cls: "mut" }));
+          s.add(f.text(x0 + 75, 174, "B = " + f.n(v.B) + " T", { cls: "mut" }));
           s.add(f.rect(xr, y0, w, h, "ln"), f.arrow(225, 30, 275, 30, "acc", 8), f.text(250, 16, f.n(v.v) + " m/s", { cls: "mut" }));
           s.add(f.text(275, 125, "a = " + f.n(v.a) + " cm", { cls: "mut", size: 11 }), f.text(275, 145, "b = " + f.n(v.b) + " cm", { cls: "mut", size: 11 }));
           return s;
@@ -847,7 +847,7 @@
           "Ein Leiterrahmen mit einer Windung hat eine waagerechte Seite von {a} cm, eine senkrechte Seite von {b} cm und den Widerstand {R} Ω. Er sinkt wie abgebildet mit der konstanten Geschwindigkeit {v} m/s senkrecht nach unten in ein homogenes Magnetfeld senkrecht zur Zeichenebene. Bis der Rahmen ganz im Feld ist, fließt insgesamt die Ladung {q} mC durch einen Querschnitt. Wie groß ist das Magnetfeld in T?"),
         figure: (v, f) => {
           const s = f.svg(330, 170);
-          const k = 1.5, w = v.a * k * 1.4, h = v.b * k * 0.9, x0 = 150 - w / 2;
+          const k = 1.6, w = v.a * k, h = v.b * k, x0 = 150 - w / 2;
           s.add(f.rect(10, 95, 310, 65, "ghost"), f.alanDik(25, 310, 105, 155, 30), f.text(280, 88, "B", { cls: "mut" }));
           s.add(f.rect(x0, 85 - h - 4, w, h, "ln"), f.arrow(x0 + w + 20, 20, x0 + w + 20, 60, "acc", 8), f.text(x0 + w + 30, 40, f.n(v.v) + " m/s", { cls: "mut", a: "start" }));
           s.add(f.text(x0 - 6, 85 - h / 2 - 4, f.n(v.b) + " cm", { cls: "mut", a: "end", size: 11 }), f.text(x0 + w / 2, 84 - h - 12, f.n(v.a) + " cm", { cls: "mut", size: 11 }));
@@ -892,13 +892,13 @@
           "Ein rechteckiger Leiterrahmen mit einer Windung und den Seitenlängen {a} cm und {b} cm hat den Widerstand {R} Ω. Er fährt wie abgebildet mit der konstanten Geschwindigkeit {v} m/s in ein homogenes Magnetfeld von {B} T senkrecht zur Zeichenebene. Im Moment, in dem seine Vorderseite {x} cm im Feld ist: Welche Ladung in mC ist bis dahin durch einen Querschnitt des Rahmens geflossen?"),
         figure: (v, f) => {
           const s = f.svg(330, 186);
-          const x0 = 170, k = 2.2, w = v.b * k * 0.9, h = v.a * k * 1.4, y0 = 85 - h / 2, xin = v.x * k * 0.9;
+          const x0 = 170, k = 2.5, w = v.b * k, h = v.a * k, y0 = 85 - h / 2, xin = v.x * k;
           s.add(f.rect(x0, 10, 150, 150, "ghost"), f.alanDik(x0 + 15, 320, 25, 160, 30));
-          s.add(f.text(x0 + 75, 166, "B = " + f.n(v.B) + " T", { cls: "mut" }));
+          s.add(f.text(320, 174, "B = " + f.n(v.B) + " T", { cls: "mut", a: "end" }));
           const xf = x0 + xin - w;
           s.add(f.rect(xf, y0, w, h, "ln"), f.arrow(30, 30, 80, 30, "acc", 8), f.text(55, 16, f.n(v.v) + " m/s", { cls: "mut" }));
           s.add(f.dimH(x0, x0 + xin, 168, "x = " + f.n(v.x) + " cm", true));
-          s.add(f.text(20, 125, "a = " + f.n(v.a) + " cm", { cls: "mut", a: "start", size: 11 }), f.text(20, 145, "b = " + f.n(v.b) + " cm", { cls: "mut", a: "start", size: 11 }));
+          s.add(f.text(20, 140, "a = " + f.n(v.a) + " cm", { cls: "mut", a: "start", size: 11 }), f.text(20, 157, "b = " + f.n(v.b) + " cm", { cls: "mut", a: "start", size: 11 }));
           return s;
         },
         steps: {

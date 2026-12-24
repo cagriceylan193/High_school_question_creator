@@ -336,6 +336,8 @@ ol.questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px
 .fig { color: var(--ink); font-family: var(--font); }
 .fig text { fill: currentColor; font-size: 13px; }
 .fig text.mut { fill: var(--muted); font-size: 12px; }
+/* Vurgu renkli yazı: .fig .acc (çizgi) dolguyu kaldırır; yazıda dolgu geri verilir. halo kuralından önce durmalı. */
+.fig text.acc { fill: var(--accent); stroke: none; }
 .fig text.halo { paint-order: stroke; stroke: var(--fig-obj); stroke-width: 4px; stroke-linejoin: round; }
 .fig .ln { stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .fig .ln.thick { stroke-width: 3; }
@@ -1099,6 +1101,7 @@ h1, h2, h3, .brand, .display { font-family: var(--hand); font-weight: 400; lette
   .fig .ln { stroke-width: 2; }
   .fig .acc, .fig .plot { stroke: var(--hi); }
   .fig .acc-head { fill: var(--hi); }
+  .fig text.acc { fill: var(--hi); }
 
   @media (max-width: 760px) {
     html { background: var(--frame); }
