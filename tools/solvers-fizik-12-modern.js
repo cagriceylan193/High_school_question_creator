@@ -420,4 +420,133 @@ S["fiz12-modern-yuklenen-kure-acik"] = { parts: {
   2: (s) => ykr(ykQs(s.Rc / 100, ykEk(s.l, s.W)) / ykE / 1e8, 2),
 } };
 
+// m12-lazer-atim: fotonlar tek tek sayılır gibi enerji bütçesi kurulur (E_foton = h·f, f = c/λ); güç–enerji–zaman ilişkileri
+// birimler SI'ya çevrilerek ayrı ayrı uygulanır.
+const lzR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const LZh = 6.63e-34, LZc = 3e8, LZe = 1.6e-19;
+const lzFoton = (lamNm) => LZh * (LZc / (lamNm * 1e-9)); // J
+const lzDaire = (Dmm) => Math.PI * Math.pow((Dmm * 1e-3) / 2, 2);
+S["fiz12-modern-lazer-atim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return lzR((s.P * 1e-3) / lzFoton(s.lam) / 1e15, 2);
+  if (k === 2) return lzR(((s.P * 1) / (s.fr * 1e3)) * 1e3, 2);
+  if (k === 3) return lzR((s.E * 1e-3) / (s.tau * 1e-9) / 1e3, 1);
+  if (k === 4) return lzR((s.P * 1e-3) / lzDaire(s.D), 0);
+  return lzR((lzFoton(s.lam) / LZe) * (1240 / (LZh * LZc / LZe / 1e-9)), 2); // hc = 1240 eV·nm verildiği için ölçeklenir
+};
+S["fiz12-modern-lazer-atim-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return lzR((s.E * 1e-3) / lzFoton(s.lam) / 1e15, 2);
+  if (k === 2) return lzR(s.P / (s.E * 1e-3) / 1e3, 1);
+  if (k === 3) { let lo = 100, hi = 3000; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if ((s.P * 1e-3) / lzFoton(m) < s.N * 1e15) lo = m; else hi = m; } return lzR(lo, 0); }
+  if (k === 4) { const Ea = s.Pt * 1e3 * s.tau * 1e-9; return lzR(Ea * s.fr * 1e3, 2); }
+  return lzR((s.eta * s.P * s.t) / (s.m * 4.18), 2);
+};
+S["fiz12-modern-lazer-atim-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return lzR((s.Pt * 1e3 * s.tau * 1e-9) / lzFoton(s.lam) / 1e15, 2);
+  if (k === 2) return lzR((s.E * 1e-3) / (s.tau * 1e-9) / lzDaire(s.D) / 1e10, 2);
+  if (k === 3) { let n = 0, Q = 0; while (Q < s.Q - 1e-12) { n++; Q += s.eta * s.E * 1e-3; } return n; }
+  if (k === 4) return lzR((((s.P * 1e-3) / lzFoton(s.lam)) * lzDaire(s.a)) / lzDaire(s.D) / 1e12, 2);
+  return lzR(((s.P1 * 1e-3) / lzFoton(s.l1)) / ((s.P2 * 1e-3) / lzFoton(s.l2)), 2);
+};
+S["fiz12-modern-lazer-atim-acik"] = { parts: {
+  0: (s) => lzR((lzFoton(s.lam) / LZe) * (1240 / (LZh * LZc / LZe / 1e-9)), 2),
+  1: (s) => lzR((s.P * 1e-3) / lzFoton(s.lam) / 1e15, 2),
+  2: (s) => lzR((s.P * 1e-3) / lzDaire(s.D), 0),
+} };
+
+// m12-fe-manyetik: elektronun manyetik alandaki hareketi, Lorentz kuvvetiyle RK4 adımlarıyla benzetilir; yarıçap, ilk turdaki
+// en büyük uzaklığın yarısından, periyot hız yönünün 2π dönmesinden okunur. Ters sorular ikiye bölmeyle çözülür.
+const mfR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const mfQ = 1.6e-19 / 9.1e-31;
+const mfTur = (v, B) => { // v: m/s, B: T
+  const dt = 1e-14 / B; let x = 0, y = 0, vx = 0, vy = v, t = 0, don = 0, dmax = 0;
+  const acc = (ux, uy) => [mfQ * uy * B, -mfQ * ux * B];
+  for (let i = 0; i < 400000 && don < 2 * Math.PI; i++) {
+    const [a1x, a1y] = acc(vx, vy), [a2x, a2y] = acc(vx + a1x * dt / 2, vy + a1y * dt / 2), [a3x, a3y] = acc(vx + a2x * dt / 2, vy + a2y * dt / 2), [a4x, a4y] = acc(vx + a3x * dt, vy + a3y * dt);
+    const k1 = [vx, vy], k2 = [vx + a1x * dt / 2, vy + a1y * dt / 2], k3 = [vx + a2x * dt / 2, vy + a2y * dt / 2], k4 = [vx + a3x * dt, vy + a3y * dt];
+    const nvx = vx + (dt / 6) * (a1x + 2 * a2x + 2 * a3x + a4x), nvy = vy + (dt / 6) * (a1y + 2 * a2y + 2 * a3y + a4y);
+    x += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); y += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    const dth = Math.abs(Math.atan2(vx * nvy - vy * nvx, vx * nvx + vy * nvy));
+    if (don + dth >= 2 * Math.PI) { t += dt * (2 * Math.PI - don) / dth; don = 2 * Math.PI; break; }
+    don += dth; vx = nvx; vy = nvy; t += dt; dmax = Math.max(dmax, Math.hypot(x, y));
+  }
+  return { r: dmax / 2, T: t };
+};
+const mfHiz = (K) => Math.sqrt((2 * K * 1.6e-19) / 9.1e-31); // eV → m/s
+const mfRmm = (K, Bmt) => mfTur(mfHiz(K), Bmt * 1e-3).r * 1000;
+const mfBol = (g, hedef, lo, hi, n = 40) => { const art = g(hi) > g(lo); for (let i = 0; i < n; i++) { const m = (lo + hi) / 2; if ((g(m) < hedef) === art) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-modern-fe-manyetik-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return mfR(mfTur(s.v * 1e6, s.B * 1e-3).r * 1000, 2);
+  if (k === 2) return mfR(1240 / s.l - s.W, 2);
+  if (k === 3) return mfR(mfHiz(s.K) / 1e6, 2);
+  if (k === 4) return mfR(mfTur(1e6, s.B * 1e-3).T * 1e9, 2);
+  return mfR(mfBol((B) => mfTur(s.v * 1e6, B * 1e-3).r * 1000, s.r, 0.01, 100), 2);
+};
+S["fiz12-modern-fe-manyetik-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return mfR(mfRmm(1240 / s.l - s.W, s.B), 2);
+  if (k === 2) return mfR(mfBol((K) => mfRmm(K, s.B), s.r, 0.001, 50), 2);
+  if (k === 3) return mfR(1240 / s.l - mfBol((K) => mfRmm(K, s.B), s.rr, 0.001, 20), 2);
+  if (k === 4) return mfR(mfRmm(1240 / s.l1 - s.W, 1) / mfRmm(1240 / s.l2 - s.W, 1), 2);
+  return mfR(mfBol((B) => 2 * mfRmm(1240 / s.l - s.W, B), s.d, 0.01, 100), 2);
+};
+S["fiz12-modern-fe-manyetik-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const K = mfBol((K) => 2 * mfRmm(K, s.B), s.d, 0.001, 20); return mfR(1240 / (s.W + K), 0); }
+  if (k === 2) { const r1 = mfRmm(1240 / s.l - s.W1, 1), K2 = mfBol((K) => mfRmm(K, 1), r1 / s.q, 0.0001, 20); return mfR(1240 / s.l - K2, 2); }
+  if (k === 3) return mfR(mfRmm(2480 / s.l - s.W, 1) / mfRmm(1240 / s.l - s.W, 1), 2);
+  if (k === 4) { // W adayı → r₁'den B, o B ile r₂ tahmini; tahmin ölçülen r₂'ye eşitlenir
+    const r2t = (W) => { const B = mfBol((B) => mfRmm(1240 / s.l1 - W, B), s.r1, 0.01, 100, 30); return mfRmm(1240 / s.l2 - W, B); };
+    return mfR(mfBol(r2t, s.r2, 0.5, 1240 / s.l2 - 0.01, 30), 2);
+  }
+  return mfR((6.63e-34 / (9.1e-31 * mfHiz(1240 / s.l - s.W))) * 1e9, 2);
+};
+S["fiz12-modern-fe-manyetik-acik"] = { parts: {
+  0: (s) => mfR(1240 / s.l - s.W, 2),
+  1: (s) => mfR(mfHiz(1240 / s.l - s.W) / 1e6, 2),
+  2: (s) => mfR(mfRmm(1240 / s.l - s.W, s.B), 2),
+} };
+
+// m12-kutlecekimsel-kayma: fotonun kütle çekim alanında kazandığı kesirsel enerji, ivme alanının yol boyunca sayısal
+// integrali (∫g dr / c², orta nokta kuralı) ile bulunur; ters sorular ikiye bölmeyle çözülür.
+const kkR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const kkC = 3e8, kkG0 = 10, kkRE = 6.4e6, kkGM = kkG0 * kkRE * kkRE, kkGn = 6.67e-11, kkMs = 2e30;
+const kkInt = (gf, a, b, n = 20000) => { const h = (b - a) / n; let t = 0; for (let i = 0; i < n; i++) t += gf(a + (i + 0.5) * h) * h; return t; };
+const kkSabit = (h) => kkInt(() => kkG0, 0, h, 100) / (kkC * kkC); // yere yakın, g sabit
+const kkMer = (GM, r1, r2) => { const u1 = Math.log(r1), u2 = Math.log(r2); return kkInt((u) => GM / Math.exp(u), u1, u2) / (kkC * kkC); }; // ∫GM/r² dr, r = eᵘ
+const kkBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+const kkYildiz = (M, R8) => kkMer(kkGn * M * kkMs, R8 * 1e8, R8 * 1e8 * 1e9);
+S["fiz12-modern-kutlecekimsel-kayma-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kkR(kkSabit(s.h) / 1e-15, 2);
+  if (k === 2) return kkR(kkSabit(s.h * 1000) * 86400 * 1e9, 1);
+  if (k === 3) return kkR(s.fg * 1e9 * kkSabit(s.h * 1000) * 1000, 1);
+  if (k === 4) return kkR(kkYildiz(s.M, s.R) / 1e-6, 2);
+  return Math.round(kkYildiz(s.M, s.R) * kkC);
+};
+S["fiz12-modern-kutlecekimsel-kayma-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kkR(kkBol((h) => kkSabit(h) / 1e-15 - s.z, 0, 1e4), 1);
+  if (k === 2) return kkR(kkMer(kkGM, kkRE, s.r * 1e7) * 86400 * 1e6, 1);
+  if (k === 3) return kkR(s.fm * 1e6 * kkMer(kkGM, kkRE, s.r * 1e7), 2);
+  if (k === 4) return kkR(1e-9 / kkSabit(s.dh) / 86400, 1);
+  return kkR(kkBol((M) => kkYildiz(M, s.R) / 1e-6 - s.z, 0.01, 100), 2);
+};
+S["fiz12-modern-kutlecekimsel-kayma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return kkR(kkSabit(s.h) * kkC * 1e6, 2);
+  if (k === 2) { const rr = s.r * 1e7, v = Math.sqrt(kkGM / rr); return kkR((kkMer(kkGM, kkRE, rr) - v * v / (2 * kkC * kkC)) * 86400 * 1e6, 1); }
+  if (k === 3) { const R = s.R * 1000, GM = 1e14; const rr = kkBol((x) => kkMer(GM, R, x) - GM / (2 * x * kkC * kkC), R * 1.01, R * 10); return Math.round((rr - R) / 1000); }
+  if (k === 4) return kkR(kkBol((h) => kkSabit(h) - s.e * 1e-18, 0, 10) * 100, 2);
+  return Math.round(kkBol((rr) => kkMer(kkGM, kkRE, rr) * 86400 * 1e6 - s.D, kkRE * 1.0001, kkRE * 100) / 1000 - kkRE / 1000);
+};
+S["fiz12-modern-kutlecekimsel-kayma-acik"] = { parts: {
+  0: (s) => kkR(kkSabit(s.h * 1000) / 1e-13, 2),
+  1: (s) => kkR(kkSabit(s.h * 1000) * 3.15e7 * 1e6, 2),
+  2: (s) => kkR(1e10 * kkSabit(s.h * 1000) * 1000, 1),
+} };
+
 module.exports = S;
