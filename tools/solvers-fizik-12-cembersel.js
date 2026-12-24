@@ -388,7 +388,6 @@ const yrUcus = (R, th, v, g = 10) => { // merkez orijinde, zemin y = 0
   while (y > 0) { vy -= g * h; x += vx * h; y += vy * h; }
   return { x, v: Math.hypot(vx, vy) };
 };
-const yrDer = (th) => (th * 180) / Math.PI;
 S["fiz12-cembersel-yarim-kure-kolay"] = (s) => {
   const k = s.kurgu;
   if (k === 1) { const a = yrKay(s.R, 1e-6); return yrR(s.R * Math.cos(a.th), 2); }
@@ -399,7 +398,7 @@ S["fiz12-cembersel-yarim-kure-kolay"] = (s) => {
 };
 S["fiz12-cembersel-yarim-kure-orta"] = (s) => {
   const k = s.kurgu;
-  if (k === 1) return yrR(yrDer(yrKay(s.R, s.v0).th), 1);
+  if (k === 1) return yrR(Math.cos(yrKay(s.R, s.v0).th), 2);
   if (k === 2) { const c = s.h / s.R, v2 = 10 * s.R * c; return yrR(Math.sqrt(v2 - 2 * 10 * s.R * (1 - c)), 2); } // ayrılmada N = 0 ve enerji korunumu
   if (k === 3) { const c = Math.cos(yrKay(1, 1e-6).th); return yrR(s.h / c, 2); }
   if (k === 4) { const a = yrKay(s.R, 1e-6); return yrR(a.v * Math.cos(a.th), 2); }
@@ -410,11 +409,11 @@ S["fiz12-cembersel-yarim-kure-zor"] = (s) => {
   if (k === 1) { const a = yrKay(s.R, 1e-6); return yrR(yrUcus(s.R, a.th, a.v).x, 2); }
   if (k === 2) return yrR(yrKay(s.R, s.v0).v, 2);
   if (k === 3) { const th0 = Math.acos(s.c0), a = yrKay(s.R, 0, th0); return yrR(s.R * (s.c0 - Math.cos(a.th)), 2); }
-  if (k === 4) return yrR(yrDer(yrKay(s.R, 1e-6, 0, 10, s.p).th), 1);
+  if (k === 4) return yrR(Math.cos(yrKay(s.R, 1e-6, 0, 10, s.p).th), 2);
   { const a = yrKay(s.R, Math.max(s.v0, 1e-6)); return yrR(yrUcus(s.R, a.th, a.v).v, 2); }
 };
 S["fiz12-cembersel-yarim-kure-acik"] = { parts: {
-  0: (s) => yrR(yrDer(yrKay(s.R, 1e-6).th), 1),
+  0: (s) => yrR(Math.cos(yrKay(s.R, 1e-6).th), 2),
   1: (s) => yrR(s.R * Math.cos(yrKay(s.R, 1e-6).th), 2),
   2: (s) => yrR(yrKay(s.R, 1e-6).v, 2),
 } };
