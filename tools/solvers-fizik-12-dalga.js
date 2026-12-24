@@ -486,4 +486,86 @@ S["fiz12-dalga-faz-dizili-acik"] = { parts: {
   2: (s) => fdr(fdMax(8, 0.5, s.p, 0, 90), 1),
 } };
 
+// d12-biprizma: sanal kaynaklar ışın izlenerek bulunur (yarı prizmadan sapan ışın geriye uzatılır), saçak aralığı
+// ekrandaki yol farkı denklemi √(L² + (y + d/2)²) − √(L² + (y − d/2)²) = λ ikiye bölmeyle çözülerek bulunur.
+const bpR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const bpDel = (n, al) => (n - 1) * al * Math.PI / 180; // ince prizma sapması (rad)
+// Prizmada δ kadar dönen ışın, S kaynağının prizmadaki kırılma noktası çevresinde δ kadar döndürülmüş görüntüsünden geliyor gibidir:
+// sanal kaynağın S'den uzaklığı, a yarıçaplı çemberde δ açısının kirişidir (2a·sin(δ/2)).
+const bpSanal = (a, del) => 2 * a * Math.sin(del / 2);
+const bpBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+// d ve L (m), λ (m): ilk aydınlık saçağın merkezden uzaklığı (m)
+const bpDx = (d, L, lam) => bpBol((y) => Math.hypot(L, y + d / 2) - Math.hypot(L, y - d / 2) - lam, 0, 10 * L * lam / d);
+const bpDmm = (a, n, al) => 2 * bpSanal(a / 100, bpDel(n, al)) * 1000; // iki sanal kaynak simetrik: d = 2·(tek kaynağın kayması), mm
+const bpDYmm = (a, b, n, al, lam) => bpDx(bpDmm(a, n, al) / 1000, (a + b) / 100, lam * 1e-9) * 1000;
+S["fiz12-dalga-biprizma-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return bpR(bpDx(s.d / 1000, s.L, s.lam * 1e-9) * 1000, 2);
+  if (k === 2) return bpR(bpDel(s.n, s.al) * 180 / Math.PI, 2);
+  if (k === 3) return bpR(bpDmm(s.a, s.n, s.al), 2);
+  if (k === 4) { let say = 0; for (let y = 0; y <= s.w + 1e-9; y += s.dx) say++; return say; }
+  return bpR(bpDx(1e-3, 1, s.l2 * 1e-9) / bpDx(1e-3, 1, s.l1 * 1e-9) * s.dx, 3);
+};
+S["fiz12-dalga-biprizma-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return Math.round(bpBol((l) => bpDx(s.d / 1000, s.L, l * 1e-9) * 1000 - s.dx, 100, 2000));
+  if (k === 2) return bpR(bpBol((d) => bpDx(d / 1000, s.L, s.lam * 1e-9) * 1000 - s.dx, 0.01, 100), 2);
+  if (k === 3) return bpR(bpBol((n) => bpDmm(s.a, n, s.al) - s.d, 1.0001, 5), 2);
+  if (k === 4) return Math.round(bpBol((b) => bpDx(s.d / 1000, (s.a + b) / 100, s.lam * 1e-9) * 1000 - s.dx, 0, 1e5));
+  { const f = (l) => bpDx(s.d / 1000, 1 + s.dl / 100, l * 1e-9) * 1000 - bpDx(s.d / 1000, 1, l * 1e-9) * 1000 - s.dd; return Math.round(bpBol(f, 100, 2000)); }
+};
+S["fiz12-dalga-biprizma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return bpR(bpDYmm(s.a, s.b, s.n, s.al, s.lam), 3);
+  if (k === 2) return bpR(bpBol((n) => bpDYmm(s.a, s.b, n, s.al, s.lam) - s.dx, 1.0001, 5), 2);
+  if (k === 3) { const W = 2 * (s.b / 100) * Math.tan(bpDel(s.n, s.al)) * 1000; return Math.round(W / bpDYmm(s.a, s.b, s.n, s.al, s.lam)); }
+  if (k === 4) { const N = (s.ng - 1) * s.t * 1e-6 / (s.lam * 1e-9); return bpR(N * s.dx, 2); }
+  { const y = (a) => bpDx(bpDmm(a, 1.5, 1) / 1000, (a + s.b) / 100, 6e-7); return bpR(s.dx * y(s.a2) / y(s.a1), 3); }
+};
+S["fiz12-dalga-biprizma-acik"] = { parts: {
+  0: (s) => bpR(bpDmm(s.a, s.n, s.al), 2),
+  1: (s) => bpR(bpDYmm(s.a, s.b, s.n, s.al, s.lam), 3),
+  2: (s) => bpR(2 * (s.b / 100) * Math.tan(bpDel(s.n, s.al)) * 1000, 1),
+} };
+
+// d12-radyo-interferometre: antenler (0, 0) ve (B, 0) noktalarında; kaynak yönü başucundan θ açısında birim vektör
+// u = (sin θ, cos θ). Yol farkı, iki antenin u üzerindeki izdüşümleri farkıdır (iç çarpım). Açılar ikiye bölmeyle,
+// saçak hızı θ(t) = θ₀ + ωt için Δ(t)'nin sayısal türeviyle bulunur.
+const riR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const riSin = { 1: 0.5, 2: 0.6, 3: 0.8 };
+const riD = (B, th) => { const u = [Math.sin(th), Math.cos(th)]; return Math.abs((B * u[0] + 0 * u[1]) - (0 * u[0] + 0 * u[1])); }; // th radyan
+const riTh = (sn) => Math.asin(sn);
+const riBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+const riSn = 206265, riCc = 3e8;
+const riRes = (lam, B) => lam / B; // rad
+S["fiz12-dalga-radyo-interferometre-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return riR(riRes(s.lam / 100, s.B * 1000) * riSn, 1);
+  if (k === 2) return Math.round(riD(s.B, riTh(riSin[s.i])));
+  if (k === 3) return riR(riD(s.B, riTh(riSin[s.i])) / riCc * 1e9, 1);
+  if (k === 4) return riR(riD(s.B, riTh(riSin[s.i])) / s.lam, 1);
+  return riR(riRes(riCc / (s.fg * 1e9), s.B * 1000) * riSn, 1);
+};
+S["fiz12-dalga-radyo-interferometre-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return riR(riBol((B) => riRes(s.lam / 100, B * 1000) * riSn - s.a, 1e-6, 1e9), 1);
+  if (k === 2) return riR(riBol((t) => riD(s.B, t) - s.lam, 0, Math.PI / 2) * 180 / Math.PI, 2);
+  if (k === 3) return riR(riBol((t) => riD(s.B, t) / riCc - s.tau * 1e-9, 0, Math.PI / 2) * 180 / Math.PI, 1);
+  if (k === 4) return riR(riBol((l) => riRes(l, s.B * 1000) * riSn - s.a, 1e-9, 10) * 100, 2);
+  return riR((1.22 * 1 / s.D) / riRes(1, s.B * 1000), 1);
+};
+S["fiz12-dalga-radyo-interferometre-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const th0 = [0, Math.asin(0.6), Math.asin(0.8)][s.j - 1], w = 7.3e-5, B = s.B * 1000, h = 1e-3; const D = (t) => B * Math.sin(th0 + w * t); return riR((D(h) - D(-h)) / (2 * h) / (s.lam / 100) * 60, 1); }
+  if (k === 2) { const lam = riBol((l) => riRes(l, s.B * 1000) * riSn - s.a, 1e-9, 100); return riR(riCc / lam / 1e9, 2); }
+  if (k === 3) return riR(riRes(s.lmm / 1000, 2 * 6.4e6) * riSn * 1e6, 1);
+  if (k === 4) return Math.round(s.d * 1e23 * riRes(s.lmm / 1000, 2 * 6.4e6) / 1.5e11);
+  { const t1 = riTh(s.a1 === 1 ? 0.5 : 0.6), t2 = riTh(0.8); return riR((riD(s.B, t2) - riD(s.B, t1)) / s.lam, 1); }
+};
+S["fiz12-dalga-radyo-interferometre-acik"] = { parts: {
+  0: (s) => riR(riRes(s.lam / 100, s.B * 1000) * riSn, 1),
+  1: (s) => Math.round(riD(s.B * 1000, riTh(riSin[s.i]))),
+  2: (s) => riR(riD(s.B * 1000, riTh(riSin[s.i])) / riCc * 1e6, 2),
+} };
+
 module.exports = S;
