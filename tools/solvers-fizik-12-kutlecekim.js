@@ -518,7 +518,7 @@ S["fiz12-kutlecekim-derinlik-g-orta"] = (s) => {
   const k = s.kurgu;
   if (k === 1) return dgR(dgCek(1740 - s.d, 1740, 1.62), 2);
   if (k === 2) { let lo = s.d * 1.001, hi = 1e6; for (let i = 0; i < 100; i++) { const R = (lo + hi) / 2; if (dgCek(R - s.d, R, s.g0) < s.g) lo = R; else hi = R; } return dgR(lo, 0); }
-  if (k === 3) { const T = 1 / Math.sqrt(dgOran(6400 - s.d, 6400)); return dgR(86400 * (T - 1), 0); }
+  if (k === 3) { const T = 1 / Math.sqrt(dgOran(6400 - s.d, 6400)); return dgR(86400 - 86400 / T, 0); } // gerçek günde saatin saydığı 86400/T saniyedir
   if (k === 4) return dgR(s.m * (10 - dgCek(6400 - s.d, 6400, 10)), 2);
   { const q = dgIc(s.fr, 1); return dgR((100 * q.M) / q.Mt, 1); }
 };
