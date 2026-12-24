@@ -378,7 +378,7 @@
       s.add(f.arrow(px, py, tx, ty, "acc"), f.dashed(px, py, tx, py), f.dashed(tx, py, tx, ty));
       s.add(f.text(tx + 4, ty - 6, `F = ${f.n(v.F)} N`, { a: "start", halo: true }), f.text(px + 34, py - 8, `${o.aci}°`, { size: 11, halo: true }));
     }
-    s.add(f.text(o.itme ? (tx + px) / 2 : (px + tx) / 2, (o.itme ? ty : py) + 14, FC(f, "yatay", "horizontal", "waagerecht"), { size: 11, cls: "mut", halo: true }));
+    s.add(f.text(o.itme ? px + 6 : (px + tx) / 2, o.itme ? ty + 4 : py + 14, FC(f, "yatay", "horizontal", "waagerecht"), { a: o.itme ? "start" : "middle", size: 11, cls: "mut", halo: true }));
     return s;
   };
 

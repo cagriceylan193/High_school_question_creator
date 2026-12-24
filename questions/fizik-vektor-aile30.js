@@ -83,7 +83,7 @@
           figure: (v, f) => {
             const s = f.svg(340, 170);
             s.add(f.zemin("plain", 20, 180, 150), f.path("M 70 34 A 32 22 0 0 1 134 34 Z", "obj"), f.line(70, 34, 102, 84), f.line(134, 34, 102, 84), f.simge("person", 102, 92), f.dimV(36, 34, 150, "h = " + f.$("w") + " m", true, true));
-            s.add(f.arrow(140, 64, 176, 64, "ln"), f.text(158, 50, FC(f, "rüzgâr", "wind", "Wind"), { cls: "mut", halo: true }));
+            s.add(f.arrow(140, 30, 176, 30, "ln"), f.text(158, 16, FC(f, "rüzgâr", "wind", "Wind"), { cls: "mut", halo: true }));
             vekFig(v, f, s, { asagi: true, b: "m/s" });
             return s;
           },

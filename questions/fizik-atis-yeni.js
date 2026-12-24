@@ -566,7 +566,7 @@
           distractors: ["v0 * sn / 10", "2 * v0 * (0.8 - 0.2 * k) / 10", "2 * v0 / 10", "4 * v0 * sn / 10"],
           figure: (v, f) => {
             const s = f.svg(340, 172);
-            s.add(f.atisYorungesi({ x0: 56, yb: 140, R: pxR(v.v0 * v.v0 * 2 * v.sn * (v.k ? 0.6 : 0.8) / 10), aci: v.ang, vek: [{ t: 0, tur: "v" }], adAci: v.ang + "°" }), f.kisi(30, 140, 34, 1), f.text(14, 84, "v₀ = " + f.$("v0") + " m/s", { a: "start", cls: "b", halo: true }));
+            s.add(f.atisYorungesi({ x0: 56, yb: 140, R: pxR(v.v0 * v.v0 * 2 * v.sn * (v.k ? 0.6 : 0.8) / 10), aci: v.ang, vek: [{ t: 0, tur: "v" }], adAci: v.ang + "°" }), f.kisi(30, 140, 34, 1), f.text(14, 68, "v₀ = " + f.$("v0") + " m/s", { a: "start", cls: "b", halo: true }));
             return s;
           },
           text: X((w) => w("Bir futbolcu, yerdeki topa vurarak topu yatayla {ang}° açı yapacak biçimde {v0} m/s hızla havaya gönderiyor. Top, vurulduktan kaç saniye sonra yere düşer? (Hava direnci önemsiz, g = 10 m/s²; {SC})",

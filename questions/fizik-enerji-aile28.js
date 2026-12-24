@@ -153,7 +153,7 @@
       { // k3 laboratuvar sarkacı
         vars: { rot: "1", ans: "2", c: "0.6", v0: "0", L: { values: [0.5, 1.125, 2] }, m: { values: [0.2, 0.5, 1] } },
         parts: [{ decimals: 3 }, { decimals: 2 }, {}, {}],
-        figure: (v, f) => ipSalinim(f, { px: 120, py: 22, Lp: 70 * v.L, aci: 53, H: 70 * v.L * 0.6 + 70, W: 340, R: 28, Let: "L = " + f.n(v.L) + " m",
+        figure: (v, f) => ipSalinim(f, { px: 120, py: 22, Lp: Math.max(84, 70 * v.L), aci: 53, H: Math.max(84, 70 * v.L) * 0.6 + 70, W: 340, R: 28, Let: "L = " + f.n(v.L) + " m",
           cisim: (bx, by) => [f.circle(bx, by, 7, "obj"), f.text(bx, by + 24, "m = " + f.n(v.m) + " kg", { halo: true })] }).s,
         text: X((w) => w("Bir fizik laboratuvarında {m} kg kütleli küçük bir metal bilye, kütlesi önemsiz ve {L} m uzunluğundaki bir ipin ucuna bağlanıp sehpaya asılıyor. Öğrenci bilyeyi ip gergin kalacak ve düşeyle 53° açı yapacak biçimde yana çekip ilk hızsız bırakıyor. Hava direnci önemsizdir. Aşağıdaki soruları cevaplayınız. (g = 10 m/s², cos 53° = 0,6)",
           "In a physics lab a small metal ball of mass {m} kg is tied to the end of a massless string {L} m long and hung from a stand. A student pulls the ball aside with the string taut at 53° to the vertical and releases it from rest. Air resistance is negligible. Answer the questions below. (g = 10 m/s², cos 53° = 0.6)",

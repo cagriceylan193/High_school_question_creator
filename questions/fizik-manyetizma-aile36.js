@@ -518,11 +518,11 @@
       return s;
     }
     const wx = o.mod === "ic" ? 170 : o.sol ? 270 : 56, yt = 22, yb = yt + hL;
-    s.add(f.line(wx, 8, wx, 188, "ln thick"), f.arrow(wx, 176, wx, 148, arrowC), lab(wx + (o.sol ? -10 : 10), 180, "I₁ = " + o.I1et, o.sol ? "end" : "start", "b"));
+    s.add(f.line(wx, 8, wx, 188, "ln thick"), o.mod === "ic" ? f.arrow(wx, (yt + yb) / 2 + 15, wx, (yt + yb) / 2 - 15, arrowC) : f.arrow(wx, 176, wx, 148, arrowC), lab(wx + (o.sol ? -10 : 10), 180, "I₁ = " + o.I1et, o.sol ? "end" : "start", "b"));
     if (o.mod === "ic") { // tel çerçevenin içinden
       const xa = wx - o.d * k, xb = wx + o.d2 * k;
       s.add(f.rect(xa, yt, xb - xa, yb - yt, "ln", 0), f.arrow(xa, yb - 14, xa, yt + 14, arrowC), f.arrow(xb, yt + 14, xb, yb - 14, arrowC));
-      s.add(f.dimH(xa, wx, yb + 16, "", true, true), lab(xa - 6, yb + 28, "d₁ = " + o.det, "end", "mut"), f.dimH(wx, xb, yb + 36, "d₂ = " + o.d2et, true, true), lab(xb + 14, (yt + yb) / 2, "I₂ = " + o.I2et, "start", "b"), f.dimV(xa - 14, yt, yb, "L = " + o.Let, true, true));
+      s.add(f.dimH(xa, wx, yb + 16, "", true, true), lab(xa - 6, yb + 28, "d₁ = " + o.det, "end", "mut"), f.dimH(wx, xb, yb + 36, "", true, true), lab(xb + 6, yb + 40, "d₂ = " + o.d2et, "start", "mut"), lab(xb + 14, (yt + yb) / 2, "I₂ = " + o.I2et, "start", "b"), f.dimV(xa - 14, yt, yb, "L = " + o.Let, true, true));
       return s;
     }
     const xa = o.sol ? wx - (o.d + o.w) * k : wx + o.d * k, xb = o.sol ? wx - o.d * k : wx + (o.d + o.w) * k, near = o.sol ? xb : xa, far = o.sol ? xa : xb;

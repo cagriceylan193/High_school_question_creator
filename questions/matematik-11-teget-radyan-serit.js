@@ -28,7 +28,7 @@
       kenarlar: [["A", "B"], { s: ["O", "A"], kesik: true }, { s: ["P", "B"], kesik: true }, { s: ["O", "P"], kesik: true }],
       acilar: [{ k: ["O", "A", "B"], dik: true }, { k: ["P", "B", "A"], dik: true }],
       etiket: [{ s: ["A", "B"], et: o.et || "?" }, ...(o.ic ? [] : [{ s: ["O", "P"], et: o.etD || d + " cm", taraf: -1 }])],
-      konum: { O: [-6, 16], P: [0, (o.ic ? -1 : 1) * (r * Math.min(250 / (d + R + r), 170 / (2 * R)) + 12)], A: [c * 14, -sn * 14], B: o.ic ? [-c * 14, sn * 14] : [c * 14, -sn * 14] }, yazi: [{ p: [d / 2, -R - 0.8], et: o.ic ? "iç ortak teğet" : "dış ortak teğet" }, ...(o.ic ? [{ p: [d * 0.22, -0.7], et: o.etD || d + " cm" }] : [])], w: 310, h: 230,
+      konum: { O: [-6, 16], P: [0, (o.ic ? -1 : 1) * (r * Math.min(250 / (d + R + r), 170 / (2 * R)) + 12)], A: [c * 14, -sn * 14], B: o.ic ? [-c * 14, sn * 14] : [c * 14, -sn * 14] }, yazi: [{ p: [d / 2, -R - 0.8], et: o.ic ? f.et("iç ortak teğet", "internal common tangent", "innere gemeinsame Tangente") : f.et("dış ortak teğet", "external common tangent", "äußere gemeinsame Tangente") }, ...(o.ic ? [{ p: [d * 0.22, -0.7], et: o.etD || d + " cm" }] : [])], w: 310, h: 230,
     });
   };
   // iki eş kasnak ve kayış
@@ -68,7 +68,8 @@
 
   const DIS = { i: { min: 1, max: 6 }, R: "pick(i, 7, 6, 7, 10, 10, 8)", r: "pick(i, 1, 1, 2, 1, 2, 1)", d: "pick(i, 10, 13, 13, 15, 17, 25)", L: "pick(i, 8, 12, 12, 12, 15, 24)" };
   const BUT = { p1: { values: [20, 25, 30, 35, 40] }, p2: { values: [10, 15, 20, 25] }, p3: { values: [10, 15] }, k: { min: 2, max: 9 }, T: "1000 * k" };
-  const sp = (v) => [["kira", "%" + v.p1, v.p1], ["gıda", "%" + v.p2, v.p2], ["ulaşım", "%" + v.p3, v.p3], ["diğer", "?", 100 - v.p1 - v.p2 - v.p3]];
+  const kira = (f) => f.et("kira", "rent", "Miete"), gida = (f) => f.et("gıda", "food", "Essen"), yol = (f) => f.et("ulaşım", "transport", "Fahrt"), diger = (f) => f.et("diğer", "other", "Sonstiges");
+  const sp = (f, v) => [[kira(f), "%" + v.p1, v.p1], [gida(f), "%" + v.p2, v.p2], [yol(f), "%" + v.p3, v.p3], [diger(f), "?", 100 - v.p1 - v.p2 - v.p3]];
 
   const SEKIL = {
     "mat-11-ortak-teget": [
@@ -83,14 +84,14 @@
       (v, f) => dilim(f, v.r, (v.t * 180) / Math.PI, { et: "θ", yay: v.s + " cm" }),
       (v, f) => dilim(f, 5, v.D, { et: v.D + "°", etR: "r" }),
       (v, f) => dilim(f, v.r, (v.t * 180) / Math.PI, { et: v.t + " rad", dolu: true }),
-      (v, f) => dilim(f, v.r, (v.t * 180) / Math.PI, { et: v.t + " rad", yay: "Çevre = ?" }),
+      (v, f) => dilim(f, v.r, (v.t * 180) / Math.PI, { et: v.t + " rad", yay: f.et("Çevre = ?", "perimeter = ?", "Umfang = ?") }),
     ],
     "mat-9-yuzde-seridi": [
-      (v, f) => serit(f, [{ baslik: "Aylık gelir: " + v.T + " TL", parca: sp(v) }]),
-      (v, f) => serit(f, [{ baslik: "Aylık gelir: ? TL", parca: [["kira", "%" + v.p1, v.p1], ["gıda", v.G + " TL", v.p2], ["ulaşım", "%" + v.p3, v.p3], ["diğer", "", 100 - v.p1 - v.p2 - v.p3]] }], { alt: "gıdanın payı %" + v.p2 }),
-      (v, f) => serit(f, [{ baslik: "Aylık gelir: " + v.T + " TL", parca: [["kira", "%" + v.p1, v.p1], ["gıda", "%" + v.p2, v.p2], ["ulaşım", "%" + v.p3, v.p3], ["diğer", "", 100 - v.p1 - v.p2 - v.p3]] }], { alt: "kira − gıda = ? TL" }),
-      (v, f) => serit(f, [{ baslik: "Ocak: " + v.T + " TL", parca: [["kira", "%" + v.p, v.p], ["diğer", "", 100 - v.p]] }, { baslik: "Şubat: ? TL", parca: [["kira", "%" + v.q, v.q], ["diğer", "", 100 - v.q]] }]),
-      (v, f) => serit(f, [{ baslik: "Bütçe dağılımı", parca: sp(v) }], { alt: "daire grafiğine çevrilecek" }),
+      (v, f) => serit(f, [{ baslik: f.et("Aylık gelir: ", "monthly income: ", "Monatseinkommen: ") + v.T + " TL", parca: sp(f, v) }]),
+      (v, f) => serit(f, [{ baslik: f.et("Aylık gelir: ? TL", "monthly income: ? TL", "Monatseinkommen: ? TL"), parca: [[kira(f), "%" + v.p1, v.p1], [gida(f), v.G + " TL", v.p2], [yol(f), "%" + v.p3, v.p3], [diger(f), "", 100 - v.p1 - v.p2 - v.p3]] }], { alt: f.et("gıdanın payı %", "share of food %", "Anteil Essen %") + v.p2 }),
+      (v, f) => serit(f, [{ baslik: f.et("Aylık gelir: ", "monthly income: ", "Monatseinkommen: ") + v.T + " TL", parca: [[kira(f), "%" + v.p1, v.p1], [gida(f), "%" + v.p2, v.p2], [yol(f), "%" + v.p3, v.p3], [diger(f), "", 100 - v.p1 - v.p2 - v.p3]] }], { alt: f.et("kira − gıda = ? TL", "rent − food = ? TL", "Miete − Essen = ? TL") }),
+      (v, f) => serit(f, [{ baslik: f.et("Ocak: ", "January: ", "Januar: ") + v.T + " TL", parca: [[kira(f), "%" + v.p, v.p], [diger(f), "", 100 - v.p]] }, { baslik: f.et("Şubat: ? TL", "February: ? TL", "Februar: ? TL"), parca: [[kira(f), "%" + v.q, v.q], [diger(f), "", 100 - v.q]] }]),
+      (v, f) => serit(f, [{ baslik: f.et("Bütçe dağılımı", "budget", "Budget"), parca: sp(f, v) }], { alt: f.et("daire grafiğine çevrilecek", "to become a pie chart", "wird zum Kreisdiagramm") }),
     ],
   };
   const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };

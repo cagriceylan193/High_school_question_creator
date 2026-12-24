@@ -109,7 +109,7 @@
       f.line(x + w + 10, y + h / 2, x + w + 34, y + h / 2, "thin"), f.text(x + w + 38, y + h / 2, "A", { a: "start", cls: "b", halo: true }),
       f.dimH(x, x + w, y - 18, "ℓ", false, true),
       f.text(x - 12, y + h + 36, "I", { cls: "b", halo: true }), f.text(x + w / 2, y + h + 30, FC(f, "N sarım", "N turns", "N Windungen"), { cls: "b", halo: true }));
-    if (o.ust) s.add(f.text(8, 18, o.ust, { a: "start", cls: "mut", halo: true }));
+    if (o.ust) s.add(f.text(8, Math.min(18, y - 46), o.ust, { a: "start", cls: "mut", halo: true }));
     return s;
   };
   const BT = "1.2e-6 * N * I / (l / 100)";

@@ -32,6 +32,44 @@
     return out;
   }
 
+  // v2: şekildeki yazılar, çerçeve hesabından önce tek yerde dile uydurulur.
+  // 1) Türkçe alt simge sözcükleri en/de'de çevrilir: v_{kaçış} → v_{esc} / v_{Flucht}. Yalnız o dillerde başka anlamı
+  //    olmayan sözcükler buradadır ("top" yok: toplam mı, en. "üst" mü belli değil → kalıpta f.t({ tr, en, de }) yaz).
+  // 2) Elle yazılmış ondalık ayırıcı düzelir: tr/de virgül, en nokta. Binlik ayırıcı (12.000), saat (08.00) ve (3,5)
+  //    gibi ikililer olduğu gibi kalır.
+  // 3) Türkçe birim ve yüzde yazımı en/de'de değişir: 30 dk → 30 min, 5 sa → 5 h, km/sa → km/h, %25 → 25% / 25 %.
+  const ALT_SIMGE = {
+    maks: ["max", "max"], "k,maks": ["k,max", "k,max"], "en büyük": ["max", "max"], "en küçük": ["min", "min"], ort: ["avg", "m"],
+    ilk: ["initial", "Anf"], son: ["final", "End"], "k, son": ["k, final", "k, End"], denge: ["eq", "Gl"], sınır: ["limit", "Grenz"], eşit: ["equal", "gleich"],
+    hava: ["air", "Luft"], su: ["water", "Wasser"], sıvı: ["liquid", "Fl"], yağ: ["oil", "Öl"], taş: ["stone", "Stein"], beton: ["concrete", "Beton"],
+    demir: ["iron", "Eisen"], çelik: ["steel", "Stahl"], bakır: ["copper", "Kupfer"], mantar: ["cork", "Kork"],
+    sol: ["left", "links"], sağ: ["right", "rechts"], yukarı: ["up", "auf"], aşağı: ["down", "ab"], arka: ["rear", "hinten"], tepe: ["top", "oben"], çukur: ["dip", "Mulde"],
+    taban: ["base", "Boden"], yer: ["ground", "Boden"], duvar: ["wall", "Wand"], yüzey: ["surface", "Oberfl"], kabuk: ["shell", "Schale"], dolu: ["solid", "voll"],
+    ip: ["string", "Faden"], yay: ["spring", "Feder"], "yay, max": ["spring, max", "Feder, max"], zincir: ["chain", "Kette"], tekerlek: ["wheel", "Rad"],
+    merk: ["c", "Z"], merkezcil: ["c", "Z"], dik: ["n", "n"], dur: ["stop", "Halt"], dön: ["rot", "rot"], açısal: ["ang", "Dreh"], salınım: ["osc", "Schw"], vuru: ["beat", "Schw"],
+    foton: ["photon", "Photon"], iyon: ["ion", "Ion"], iy: ["ion", "Ion"], çekirdek: ["nucleus", "Kern"], ızgara: ["grid", "Gitter"], karşı: ["ret", "Gegen"], "k, anot": ["k, anode", "k, Anode"],
+    mavi: ["blue", "blau"], kırmızı: ["red", "rot"], optik: ["opt", "opt"], ış: ["rad", "Str"], çekim: ["grav", "Grav"],
+    Dünya: ["Earth", "Erde"], Ay: ["Moon", "Mond"], Güneş: ["Sun", "Sonne"], gezegen: ["planet", "Planet"], uydu: ["sat", "Sat"], yörünge: ["orbit", "Bahn"], daire: ["circle", "Kreis"],
+    kaçış: ["esc", "Flucht"], geçiş: ["transfer", "Transfer"], çıkış: ["departure", "Abflug"], varış: ["arrival", "Ankunft"],
+  };
+  function ondalik(s, dil) {
+    const kural = dil === "en" ? /(^|[^\d.,])(0,\d+|\d+,\d{1,2})(?![\d,])/g : /(^|[^\d.,])(0\.\d+|\d+\.\d{1,2})(?![\d.])/g;
+    return s.replace(kural, (m, once, sayi, i) => {
+      const sonra = s.slice(i + m.length);
+      if (/[({[]$/.test(once) && /^[)}\]]/.test(sonra)) return m; // (3,5) ikilisi, {1,2} kümesi
+      if (/^\d\d\.[0-5]\d$/.test(sayi) && !sonra.trim()) return m; // saat
+      return once + (dil === "en" ? sayi.replace(",", ".") : sayi.replace(".", ","));
+    });
+  }
+  function dileUydur(ic, dil) {
+    const i = dil === "en" ? 0 : dil === "de" ? 1 : -1;
+    if (i >= 0) ic = ic.replace(/(<tspan dy="4"[^>]*>)([^<]+)(?=<)/g, (m, ac, s) => (Array.isArray(ALT_SIMGE[s]) ? ac + ALT_SIMGE[s][i] : m));
+    ic = ic.replace(/>([^<>]*\d[.,]\d[^<>]*)(?=<)/g, (m, s) => ">" + ondalik(s, dil));
+    return i < 0 ? ic : ic.replace(/>([^<>]*(?:%|dk|sn|sa)[^<>]*)(?=<)/g, (m, s) => ">" + s
+      .replace(/%\s?(\d+(?:[.,]\d+)?|\?)/g, i ? "$1 %" : "$1%")
+      .replace(/(^|[\d?(/·] ?)(dk|sn|sa)(?=$|[\s,.;:)/])/g, (n, once, b) => once + { dk: "min", sn: "s", sa: "h" }[b]));
+  }
+
   // PDF ve dışa aktarım için: CSS sınıflarını SVG özniteliklerine çevirir
   // (CSS'in olmadığı yerlerde de şekil aynı görünsün diye; açık tema renkleri).
   const INK = "#18222d", MUTED = "#5a6877", ACCENT = "#2356c4";
@@ -177,12 +215,12 @@
     }
   }
   function svg(w, h, aria) {
-    const parts = [], v2 = !!(this && this.dimHalo);
+    const parts = [], v2 = !!(this && this.dimHalo), dil = this && this.lang;
     return {
       w, h,
       add(...xs) { for (const x of xs) if (x) parts.push(String(x)); return this; },
       toString() {
-        const ic = parts.join(""), k = [0, 0, w, h]; // çerçeve: sol, üst, sağ, alt
+        const ham = parts.join(""), ic = v2 && dil ? dileUydur(ham, dil) : ham, k = [0, 0, w, h]; // çerçeve: sol, üst, sağ, alt
         if (v2) {
           cizimTasma(ic, w, h, k); yaziTasma(ic, k);
           k[0] = Math.floor(k[0]); k[1] = Math.floor(k[1]); if (k[2] > w) k[2] = Math.ceil(k[2]); if (k[3] > h) k[3] = Math.ceil(k[3]);
@@ -609,7 +647,7 @@
     if (o.mod === "pres") {
       s.add(f.rect(176, 40, 92, 42, "obj", 3), f.text(222, 61, f.t({ tr: "balya", en: "bale", de: "Ballen" }), { halo: true }), f.rect(150, 22, 140, 10, "obj"), f.line(160, 32, 160, 60, "ln thick"), f.line(280, 32, 280, 60, "ln thick"), f.arrow(55, 22, 55, 66, "acc"), f.text(68, 26, o.f1, { a: "start", halo: true }), f.text(222, 14, "F₂ = ?", { cls: "b", halo: true }));
     } else if (o.mod === "yuk") {
-      s.add(f.rect(176, 40, 92, 40, "obj", 4), f.text(222, 60, "G", { halo: true }), f.arrow(55, 22, 55, 66, "acc"), f.text(68, 26, o.f1, { a: "start", halo: true }), f.dimV(24, 80, 100, "", true), f.text(2, 116, o.d1, { a: "start", size: 10, halo: true }), f.dimV(296, 58, 90, "x = ?", false), f.text(222, 124, f.t({ tr: "sıvı", en: "liquid", de: "Flüssigkeit" }), { size: 11, cls: "mut", halo: true }));
+      s.add(f.rect(176, 40, 92, 40, "obj", 4), f.text(222, 60, "G", { halo: true }), f.arrow(55, 22, 55, 66, "acc"), f.text(68, 26, o.f1, { a: "start", halo: true }), f.dimV(24, 80, 100, "", true), f.dimHalo ? f.text(34, 116, o.d1, { a: "end", size: 10, halo: true }) : f.text(2, 116, o.d1, { a: "start", size: 10, halo: true }), f.dimV(296, 58, 90, "x = ?", false), f.text(222, 124, f.t({ tr: "sıvı", en: "liquid", de: "Flüssigkeit" }), { size: 11, cls: "mut", halo: true }));
     } else if (o.mod === "fren") {
       s.add(f.line(14, 14, 55, 66, "ln thick"), f.dot(14, 14, 3), f.arrow(2, 56, 20, 36, "acc", 6), f.text(80, 24, o.f1, { a: "start", size: 11, halo: true }), f.circle(222, 52, 26, "obj"), f.circle(222, 52, 10, "ghost"), f.text(222, 124, f.t({ tr: "fren balatası → diski sıkar", en: "brake pad presses the disc", de: "Bremsbelag presst die Scheibe" }), { size: 10, cls: "mut", halo: true }), f.text(222, 14, "F₂ = ?", { cls: "b", halo: true }));
     } else if (o.mod === "koltuk") {
@@ -883,7 +921,7 @@
   }
   // isiSahne(o): solda düzenek (kap + ısı kaynağı), sağda eğri. o = { kap, kapO: {…}, kaynak, kaynakEt, ...isiEgri seçenekleri }
   function isiSahne(o) {
-    const s = svg(o.W || 380, o.H || 230);
+    const s = (this && this.svg ? this : root.QB_FIG).svg(o.W || 380, o.H || 230);
     s.add(isiKap(o.kx ?? 22, o.ky ?? 84, o.kw ?? 84, o.kh ?? 62, o.kap || "beher", o.kapO || {}));
     if (o.kaynak === "daldirma") s.add(isitici((o.kx ?? 22) + (o.kw ?? 84) * 0.1, (o.ky ?? 84) + 6, (o.kw ?? 84) * 0.3, "daldirma"), o.kaynakEt ? text((o.kx ?? 22) + (o.kw ?? 84) / 2, (o.ky ?? 84) + (o.kh ?? 62) + 24, o.kaynakEt, { size: 11, cls: "mut", halo: true }) : "");
     else if (o.kaynak) s.add(isitici(o.sx ?? 16, o.sy ?? 154, o.sw ?? 96, o.kaynak, o.kaynakEt));
@@ -893,7 +931,7 @@
 
   // isiIkili(o): solda iki kap/numune (K ve L) + her birinin ısı kaynağı, sağda eğriler. o = { kap, kaynak, clsK, clsL, etK, etL, kapOK, kapOL, ...isiEgri }
   function isiIkili(o) {
-    const s = svg(o.W || 380, o.H || 230), lamp = o.kaynak === "lamba", dal = o.kaynak === "daldirma", ky = lamp ? 92 : 80, kw = 56;
+    const s = (this && this.svg ? this : root.QB_FIG).svg(o.W || 380, o.H || 230), lamp = o.kaynak === "lamba", dal = o.kaynak === "daldirma", ky = lamp ? 92 : 80, kw = 56;
     for (const [x, c, et, ko] of [[8, o.clsK || "liq", o.etK || "K", o.kapOK], [76, o.clsL || "liq2", o.etL || "L", o.kapOL]]) {
       s.add(isiKap(x, ky, kw, 58, o.kap || "beher", { sivi: 0.6, cls: c, etiket: et, kapak: o.kap === "tencere", ...ko }));
       if (lamp) s.add(isitici(x + 8, 28, kw - 16, "lamba")); else if (dal) s.add(isitici(x + 8, ky + 8, 16, "daldirma")); else if (o.kaynak) s.add(isitici(x, ky + 62, kw, o.kaynak));
@@ -1775,7 +1813,7 @@
     const F = kendi(this), W = o.W || 340, ph = o.ph || 96, yz = o.yz || 78, s = F.svg(W, 2 * ph);
     const pan = (araclar) => arabaDizisi.call(F, { x1: o.x1 || 14, x2: o.x2 || W - 14, yz, zemin: o.zemin, araclar });
     s.add(pan(o.once), `<g transform="translate(0 ${ph})">${pan(o.sonra)}</g>`, F.dashed(6, ph, W - 6, ph),
-      F.text(8, o.etY || 10, o.etOnce || "Önce", { a: "start", cls: "b", halo: true }), F.text(8, ph + (o.etY || 10), o.etSonra || "Sonra", { a: "start", cls: "b", halo: true }));
+      F.text(8, o.etY || 10, o.etOnce || (F.et ? F.et("Önce", "Before", "Vorher") : "Önce"), { a: "start", cls: "b", halo: true }), F.text(8, ph + (o.etY || 10), o.etSonra || (F.et ? F.et("Sonra", "After", "Nachher") : "Sonra"), { a: "start", cls: "b", halo: true }));
     return s;
   }
   // ipAtmasi(o): gergin ip/yay üzerinde atmalar (Gauss biçimli, üst üste binerse toplanır) + sağ uç (sabit duvar / serbest halka) + yön okları.
@@ -2377,7 +2415,9 @@
       const yon = e.taraf || ((m[0] - merkez[0]) * n[0] + (m[1] - merkez[1]) * n[1] >= 0 ? 1 : -1);
       n = [n[0] * yon, n[1] * yon];
       const gen = String(e.et).length * 3.4;   // yazının yarı genişliği (yaklaşık, 12 px)
-      const d = e.uzak || 9 + 5 * Math.abs(n[1]) + gen * Math.abs(n[0]);
+      // kısa yatay kenarda yazı, iki ucundaki nokta adlarının arasına sığmaz: bir satır daha dışarı (v2)
+      const dar = F.dimHalo && Math.abs(u[0]) > 0.7 && Math.hypot(B[0] - A[0], B[1] - A[1]) < 2.2 * gen + 8;
+      const d = e.uzak || 9 + 5 * Math.abs(n[1]) + gen * Math.abs(n[0]) + (dar ? 13 : 0);
       s.add(F.text(m[0] + n[0] * d, m[1] + n[1] * d, e.et, { size: 12, halo: true, cls: e.cls }));
     }
     for (const k of adlar) {

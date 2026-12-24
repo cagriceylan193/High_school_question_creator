@@ -43,7 +43,7 @@
       { // k2 havadan kabul açısı
         vars: { n1: { values: [1.48, 1.5, 1.52] }, n2: { values: [1.4, 1.42, 1.45] } },
         answer: "asin(sqrt(n1 ^ 2 - n2 ^ 2))", distractors: ["asin(n1 - n2)", "asin(sqrt(n1 ^ 2 - n2 ^ 2) / n1)", "90 - asin(n2 / n1)", "asin(n2 / n1)"],
-        figure: (v, f) => fiberFig(f, { ortam: HAVA(f), n1: nn(f, v.n1), n2: nn(f, v.n2), aci: "θ_max", not: FC(f, "uçtan giriş", "entry at the end", "Eintritt am Ende") }),
+        figure: (v, f) => fiberFig(f, { ortam: HAVA(f), n1: nn(f, v.n1), n2: nn(f, v.n2), aci: "θ_{max}", not: FC(f, "uçtan giriş", "entry at the end", "Eintritt am Ende") }),
         text: T("Çekirdeğinin kırılma indisi {n1}, kılıfının kırılma indisi {n2} olan bir optik fiberin düz ucuna havadan ışık gönderiliyor. Işığın çekirdekte tam yansımalarla ilerleyebilmesi için uç yüzeyin normaliyle yapabileceği en büyük geliş açısı kaç derecedir? (n_hava = 1)",
           "Light is sent from air into the flat end of an optical fibre whose core has a refractive index of {n1} and whose cladding has {n2}. What is the largest angle of incidence with the normal of the end face, in degrees, for which the light still travels along the core by total reflection? (n_air = 1)",
           "Licht fällt aus Luft auf das ebene Ende einer Glasfaser mit Kernbrechzahl {n1} und Mantelbrechzahl {n2}. Wie groß ist der größte Einfallswinkel zum Lot der Endfläche (in Grad), bei dem das Licht noch durch Totalreflexion im Kern geführt wird? (n_Luft = 1)"),
@@ -53,7 +53,7 @@
       { // k3 ucu suya daldırılmış fiber (endoskop)
         vars: { n1: { values: [1.5, 1.52, 1.55] }, n2: { values: [1.4, 1.42] } },
         answer: "asin(sqrt(n1 ^ 2 - n2 ^ 2) / 1.33)", distractors: ["asin(sqrt(n1 ^ 2 - n2 ^ 2))", "asin(1.33 * sqrt(n1 ^ 2 - n2 ^ 2))", "asin(sqrt(n1 ^ 2 - n2 ^ 2) / n1)", "asin(n2 / n1)"],
-        figure: (v, f) => fiberFig(f, { ortam: SU(f) + ", n₀ = 1,33", n1: nn(f, v.n1), n2: nn(f, v.n2), aci: "θ_max", not: FC(f, "uç su içinde", "end in water", "Ende in Wasser") }),
+        figure: (v, f) => fiberFig(f, { ortam: SU(f) + ", n₀ = 1,33", n1: nn(f, v.n1), n2: nn(f, v.n2), aci: "θ_{max}", not: FC(f, "uç su içinde", "end in water", "Ende in Wasser") }),
         text: T("Su altı kamerasına görüntü taşıyan bir fiberin ucu suyun içindedir (n_su = 1,33). Fiberin çekirdeğinin kırılma indisi {n1}, kılıfınki {n2} olduğuna göre, sudan gelen ışığın fiberde tam yansımayla ilerleyebilmesi için uç yüzeyin normaliyle yapabileceği en büyük açı kaç derecedir?",
           "The end of a fibre that carries images to an underwater camera is in water (n_water = 1.33). The core has a refractive index of {n1} and the cladding {n2}. What is the largest angle with the normal of the end face, in degrees, at which light from the water still travels along the fibre by total reflection?",
           "Das Ende einer Faser, die Bilder zu einer Unterwasserkamera leitet, liegt im Wasser (n_Wasser = 1,33). Der Kern hat die Brechzahl {n1}, der Mantel {n2}. Wie groß ist der größte Winkel zum Lot der Endfläche (in Grad), bei dem Licht aus dem Wasser noch durch Totalreflexion in der Faser geführt wird?"),

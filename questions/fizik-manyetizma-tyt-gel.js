@@ -200,7 +200,7 @@
       const base = v.q === 1 ? sh : 0;
       const [tx, ty] = P(base + v.al, r - 4);
       s.add(f.arrow(cx, cy, tx, ty, "acc", 10), f.dot(cx, cy, 3));
-      const [lx, ly] = P(base + v.al, r + 14);
+      const [lx, ly] = P(base + v.al, r + 14 + (f.dimHalo ? 14 * Math.abs(Math.cos(rad(base + v.al))) : 0));
       s.add(f.text(lx, ly, f.t({ tr: "hedef", en: "target", de: "Ziel" }), { cls: "acc", halo: true }));
       s.add(f.text(150, 225, f.t([{ tr: "Oryantiring", en: "Orienteering", de: "Orientierungslauf" }, { tr: "Yelkenli tekne", en: "Sailboat", de: "Segelboot" }, { tr: "Arama kurtarma", en: "Search and rescue", de: "Suche und Rettung" }, { tr: "Jeoloji sahası", en: "Geology field work", de: "Geologie-Feldarbeit" }, { tr: "İzci kampı", en: "Scout camp", de: "Pfadfinderlager" }][(v.kurgu || 1) - 1]), { cls: "mut", size: 10, halo: true }));
       return s;

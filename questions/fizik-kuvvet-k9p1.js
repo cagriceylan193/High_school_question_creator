@@ -29,8 +29,10 @@
     if (o.su) s.add(f.su(6, 314, yz)); else s.add(f.ground(6, 314, yz));
     if (o.nesne === "dugum") s.add(f.line(20, cy, 300, cy, "thin"), f.circle(cx, cy, 6));
     else s.add(f.simgeBuyuk(o.nesne, cx, cy - 4, 1.4));
-    (o.sag || []).forEach((et, i) => { const y = cy - 30 - i * 26; s.add(f.arrow(cx + 4, y, cx + 108, y, "acc", 8), f.text(cx + 56, y - 7, et, { cls: "b", halo: true })); });
-    (o.sol || []).forEach((et, i) => { const y = cy - 30 - i * 26; s.add(f.arrow(cx - 4, y, cx - 108, y, "acc", 8), f.text(cx - 56, y - 7, et, { cls: "b", halo: true })); });
+    // uzun yazı okun iç ucundan dışa doğru yazılır; karşı tarafın yazısına binmez
+    const yaz = (yon, y, et) => { const uz = et.length > 13; s.add(f.arrow(cx + 4 * yon, y, cx + 108 * yon, y, "acc", 8), f.text(cx + (uz ? 8 : 56) * yon, y - 9, et, { a: uz ? (yon > 0 ? "start" : "end") : "middle", cls: "b", halo: true })); };
+    (o.sag || []).forEach((et, i) => yaz(1, cy - 30 - i * 26, et));
+    (o.sol || []).forEach((et, i) => yaz(-1, cy - 30 - i * 26, et));
     if (o.cap) s.add(f.text(8, 14, o.cap, { a: "start", cls: "mut", halo: true }));
     return s;
   };
@@ -437,7 +439,7 @@
         vars: { g: 10, gM: 3.7, m: { values: [170, 210, 270] } },
         answer: "m * g",
         distractors: ["m * gM", "m * gM * g", "m * g - m * gM", "m * g + m * gM"],
-        figure: (v, f) => agFig(f, { simge: "robot", W: "G (Dünya) = ?", cisim: FC(f, "Mars'ta " + N(f, v.m * v.gM), "on Mars " + N(f, v.m * v.gM), "auf dem Mars " + N(f, v.m * v.gM)), yer: yer(f, "Mars → Dünya", "Mars → Earth", "Mars → Erde"), gtxt: "g(Mars) = 3,7 N/kg" }),
+        figure: (v, f) => agFig(f, { simge: "robot", W: f.et("G (Dünya) = ?", "G (Earth) = ?", "G (Erde) = ?"), cisim: FC(f, "Mars'ta " + N(f, v.m * v.gM), "on Mars " + N(f, v.m * v.gM), "auf dem Mars " + N(f, v.m * v.gM)), yer: yer(f, "Mars → Dünya", "Mars → Earth", "Mars → Erde"), gtxt: "g(Mars) = 3,7 N/kg" }),
         text: X((w) => w("Mars'ta görev yapan bir robotun Mars'taki ağırlığı {=m*gM:0} N'dur. Robotun bir eşi Dünya'daki bir laboratuvarda test ediliyor. Mars'ta g = 3,7 N/kg, Dünya'da g = 10 N/kg olduğuna göre eş robotun Dünya'daki ağırlığı kaç N'dur?",
           "A robot working on Mars weighs {=m*gM:0} N there. An identical twin robot is being tested in a laboratory on Earth. Given that g = 3.7 N/kg on Mars and g = 10 N/kg on Earth, what is the twin's weight on Earth, in N?",
           "Ein Roboter im Einsatz auf dem Mars wiegt dort {=m*gM:0} N. Ein baugleicher Zwilling wird in einem Labor auf der Erde getestet. Auf dem Mars ist g = 3,7 N/kg, auf der Erde g = 10 N/kg. Wie groß ist das Gewicht des Zwillings auf der Erde in N?")),

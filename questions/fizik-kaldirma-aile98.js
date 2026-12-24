@@ -27,7 +27,7 @@
     o.cizgiler.forEach((c, i) => {
       const xe = Math.min(o.xmax, o.ymax / c.egim);
       const pts = c.Vson ? [[0, 0], [c.Vson, c.egim * c.Vson], [o.xmax, c.egim * c.Vson]] : [[0, 0], [xe, c.egim * xe]];
-      const gr = f.graph({ ...g, xticks: i ? [] : g.xticks, yticks: i ? [] : g.yticks, pts });
+      const gr = f.graph({ ...g, xticks: i ? [] : g.xticks, yticks: i ? [] : g.yticks, xLabel: i ? "" : g.xLabel, yLabel: i ? "" : g.yLabel, pts });
       s.add(gr);
       if (c.e) { const p = pts[1]; s.add(f.text(g.x + (p[0] / o.xmax) * g.w + 4, g.y + g.h - (p[1] / o.ymax) * g.h - 8, c.e, { a: "start" })); }
     });

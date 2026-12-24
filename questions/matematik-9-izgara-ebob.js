@@ -35,7 +35,7 @@
   const dikdortgen = (f, a, b, o = {}) => {
     const k = Math.min(230 / a, 150 / b), w = a * k, h = b * k, x0 = (300 - w) / 2, y0 = 22, s = f.svg(300, h + 70);
     s.add(f.rect(x0, y0, w, h, o.kare ? "obj" : "liq2"), f.rect(x0, y0, w, h, "ln"));
-    if (o.karo) { const [u, t] = o.karo.map((z) => z * k); s.add(f.rect(x0, y0 + h - t, u, t, "liq"), f.rect(x0, y0 + h - t, u, t, "dash"), f.text(x0 + u / 2, y0 + h - t / 2, "karo", { size: 11 })); }
+    if (o.karo) { const [u, t] = o.karo.map((z) => z * k); s.add(f.rect(x0, y0 + h - t, u, t, "liq"), f.rect(x0, y0 + h - t, u, t, "dash"), f.text(x0 + u / 2, y0 + h - t / 2, f.et("karo", "tile", "Fliese"), { size: 11 })); }
     if (o.kare) { const g = o.kare * k; s.add(f.rect(x0, y0 + h - g, g, g, "liq"), f.rect(x0, y0 + h - g, g, g, "dash"), f.text(x0 + g / 2, y0 + h - g / 2, "?", { size: 13, cls: "b" })); }
     if (o.agac) for (let t = 0; t < 2 * (a + b); t += o.agac) {
       const p = t <= a ? [x0 + t * k, y0] : t <= a + b ? [x0 + w, y0 + (t - a) * k] : t <= 2 * a + b ? [x0 + w - (t - a - b) * k, y0 + h] : [x0, y0 + h - (t - 2 * a - b) * k];
@@ -49,7 +49,7 @@
   // iki ip: uzunlukları a ve b
   const ipler = (f, a, b) => {
     const k = 200 / Math.max(a, b), s = f.svg(300, 120);
-    [[a, 30, "1. ip"], [b, 80, "2. ip"]].forEach(([L, y, ad]) => s.add(f.line(30, y, 30 + L * k, y, "ln thick"), f.text(30, y - 12, ad, { size: 11, cls: "mut", a: "start" }), f.text(30 + L * k + 6, y + 4, L + " cm", { size: 12, a: "start" })));
+    [[a, 30, f.et("1. ip", "string 1", "Schnur 1")], [b, 80, f.et("2. ip", "string 2", "Schnur 2")]].forEach(([L, y, ad]) => s.add(f.line(30, y, 30 + L * k, y, "ln thick"), f.text(30, y - 12, ad, { size: 11, cls: "mut", a: "start" }), f.text(30 + L * k + 6, y + 4, L + " cm", { size: 12, a: "start" })));
     return s;
   };
 
@@ -58,13 +58,13 @@
       (v, f) => izgara(f, v.w, v.h, [[0, v.y1], [v.x2, 0], [v.w, v.h]]),
       (v, f) => izgara(f, v.n, v.n, [[v.k, 0], [v.n, v.k], [v.n - v.k, v.n], [0, v.n - v.k]]),
       (v, f) => izgara(f, v.b + 1, v.h + 1, [[0, 0], [v.b, 0], [v.s + v.a, v.h], [v.s, v.h]]),
-      (v, f) => izgara(f, v.w, v.h, [[0, 0], [v.w, 0], [v.w, v.h - v.v], [v.w - v.u, v.h - v.v], [v.w - v.u, v.h], [0, v.h]], { alt: "Alan = ?" }),
-      (v, f) => izgara(f, v.w, v.h, [[0, 0], [v.w, 0], [v.w, v.h - v.v], [v.w - v.u, v.h - v.v], [v.w - v.u, v.h], [0, v.h]], { alt: "Çevre = ?" }),
+      (v, f) => izgara(f, v.w, v.h, [[0, 0], [v.w, 0], [v.w, v.h - v.v], [v.w - v.u, v.h - v.v], [v.w - v.u, v.h], [0, v.h]], { alt: f.et("Alan = ?", "area = ?", "Fläche = ?") }),
+      (v, f) => izgara(f, v.w, v.h, [[0, 0], [v.w, 0], [v.w, v.h - v.v], [v.w - v.u, v.h - v.v], [v.w - v.u, v.h], [0, v.h]], { alt: f.et("Çevre = ?", "perimeter = ?", "Umfang = ?") }),
     ],
     "mat-9-ebob-doseme": [
-      (v, f) => dikdortgen(f, v.g * v.p, v.g * v.q, { kare: v.g, alt: "Kare sayısı = ?" }),
-      (v, f) => dikdortgen(f, v.g * v.p, v.g * v.q, { kare: v.g, alt: "Karenin kenarı = ?" }),
-      (v, f) => dikdortgen(f, v.g * v.p * v.q, v.g * v.p * v.q, { karo: [v.g * v.p, v.g * v.q], soru: true, alt: "karo: " + v.g * v.p + " cm × " + v.g * v.q + " cm" }),
+      (v, f) => dikdortgen(f, v.g * v.p, v.g * v.q, { kare: v.g, alt: f.et("Kare sayısı = ?", "number of squares = ?", "Anzahl der Quadrate = ?") }),
+      (v, f) => dikdortgen(f, v.g * v.p, v.g * v.q, { kare: v.g, alt: f.et("Karenin kenarı = ?", "side of the square = ?", "Seite des Quadrats = ?") }),
+      (v, f) => dikdortgen(f, v.g * v.p * v.q, v.g * v.p * v.q, { karo: [v.g * v.p, v.g * v.q], soru: true, alt: f.et("karo: ", "tile: ", "Fliese: ") + v.g * v.p + " cm × " + v.g * v.q + " cm" }),
       (v, f) => dikdortgen(f, v.g * v.p, v.g * v.q, { agac: v.g }),
       (v, f) => ipler(f, v.g * v.p, v.g * v.q),
     ],

@@ -54,7 +54,7 @@
     if (o.geri) s.add(f.path(`M${xs - 8},${y + 46} Q${W / 2},${y + 86} ${bas + ara - 14},${y + 46}`, "dash"), f.text(W / 2, y + 100, o.geri, { size: 11, cls: "mut" }));
     if (o.tablo) {
       const tw = 60, tx = (W - tw * (o.tablo.length + 1)) / 2, ty = 108;
-      [["girdi", "çıktı"], ...o.tablo.map(([a, b]) => [String(a), String(b)])].forEach(([a, b], j) => {
+      [[f.et("girdi", "input", "Eingabe"), f.et("çıktı", "output", "Ausgabe")], ...o.tablo.map(([a, b]) => [String(a), String(b)])].forEach(([a, b], j) => {
         s.add(f.rect(tx + j * tw, ty, tw, 28, j ? "obj" : "liq3"), f.rect(tx + j * tw, ty, tw, 28, "ln"), f.text(tx + j * tw + tw / 2, ty + 14, a, { size: 12 }));
         s.add(f.rect(tx + j * tw, ty + 28, tw, 28, j ? "obj" : "liq3"), f.rect(tx + j * tw, ty + 28, tw, 28, "ln"), f.text(tx + j * tw + tw / 2, ty + 42, b, { size: 12 }));
       });
@@ -72,25 +72,25 @@
 
   const SEKIL = {
     "mat-9-termometre": [
-      (v, f) => termometre(f, [{ t: -v.a, ad: "gece" }, { t: v.b, ad: "gündüz" }], -10, 20, 5, { herBiri: true }),
+      (v, f) => termometre(f, [{ t: -v.a, ad: f.et("gece", "night", "Nacht") }, { t: v.b, ad: f.et("gündüz", "day", "Tag") }], -10, 20, 5, { herBiri: true }),
       (v, f) => termometre(f, [{ t: -v.a, ad: "Erzurum" }, { t: -v.c, ad: "Kars" }], -20, 5, 5, { herBiri: true }),
-      (v, f) => termometre(f, [{ t: v.s, ad: "başlangıç", et: v.s + " °C" }, { t: -v.t, ad: "son", et: "−" + v.t + " °C" }], -20, 15, 5, { herBiri: true, not: "her saat " + v.k + " °C düşüyor" }),
-      (v, f) => termometre(f, [{ t: -v.a, ad: "Pzt" }, { t: v.b, ad: "Sal" }, { t: -v.c, ad: "Çar" }, { t: v.d, ad: "Per" }], -10, 15, 5),
+      (v, f) => termometre(f, [{ t: v.s, ad: f.et("başlangıç", "start", "Anfang"), et: v.s + " °C" }, { t: -v.t, ad: f.et("son", "end", "Ende"), et: "−" + v.t + " °C" }], -20, 15, 5, { herBiri: true, not: f.et("her saat " + v.k + " °C düşüyor", "falls " + v.k + " °C every hour", "sinkt jede Stunde um " + v.k + " °C") }),
+      (v, f) => termometre(f, [{ t: -v.a, ad: f.et("Pzt", "Mon", "Mo") }, { t: v.b, ad: f.et("Sal", "Tue", "Di") }, { t: -v.c, ad: f.et("Çar", "Wed", "Mi") }, { t: v.d, ad: f.et("Per", "Thu", "Do") }], -10, 15, 5),
       (v, f) => termometre(f, [{ t: -v.a, ad: "" }], -20, 10, 10, { ince: 2 }),
     ],
     "mat-9-fonksiyon-makinesi": [
       (v, f) => makine(f, ["× " + v.a, "+ " + v.b], String(v.n), "?"),
       (v, f) => makine(f, ["× " + v.a, "+ " + v.b], "?", String(v.y)),
       (v, f) => makine(f, ["× " + v.a, "+ " + v.b, "× " + v.c, "− " + v.d], String(v.n), "?", { adlar: ["f", "f", "g", "g"] }),
-      (v, f) => makine(f, ["?"], "girdi", "çıktı", { tablo: [[1, v.a + v.b], [2, 2 * v.a + v.b], [3, 3 * v.a + v.b], [v.m, "?"]] }),
-      (v, f) => makine(f, ["× " + v.a, "+ " + v.b], String(v.n), "?", { geri: "çıktı bir kez daha makineye girer" }),
+      (v, f) => makine(f, ["?"], f.et("girdi", "input", "Eingabe"), f.et("çıktı", "output", "Ausgabe"), { tablo: [[1, v.a + v.b], [2, 2 * v.a + v.b], [3, 3 * v.a + v.b], [v.m, "?"]] }),
+      (v, f) => makine(f, ["× " + v.a, "+ " + v.b], String(v.n), "?", { geri: f.et("çıktı bir kez daha makineye girer", "the output goes in once more", "die Ausgabe läuft noch einmal durch") }),
     ],
     "mat-9-kat-plani": [
-      (v, f) => plan(f, L(v), [[0, 1, v.W + " m"], [5, 0, v.H + " m"], [2, 3, v.w + " m"], [3, 4, v.h + " m", -1]], { yazi: [{ p: [v.W / 3, v.H / 3], et: "Alan = ?" }] }),
-      (v, f) => plan(f, L(v), [[0, 1, v.W + " m"], [5, 0, v.H + " m"]], { yazi: [{ p: [v.W / 3, v.H / 3], et: "Çevre = ?" }] }),
+      (v, f) => plan(f, L(v), [[0, 1, v.W + " m"], [5, 0, v.H + " m"], [2, 3, v.w + " m"], [3, 4, v.h + " m", -1]], { yazi: [{ p: [v.W / 3, v.H / 3], et: f.et("Alan = ?", "area = ?", "Fläche = ?") }] }),
+      (v, f) => plan(f, L(v), [[0, 1, v.W + " m"], [5, 0, v.H + " m"]], { yazi: [{ p: [v.W / 3, v.H / 3], et: f.et("Çevre = ?", "perimeter = ?", "Umfang = ?") }] }),
       (v, f) => f.geoSahne({ noktalar: { _A: [0, 0], _B: [v.W, 0], _C: [v.W, v.H], _D: [0, v.H], _E: [v.s / 100, 0], _F: [v.s / 100, v.H], _G: [0, v.s / 100], _H: [v.W, v.s / 100] }, dolgu: [{ p: ["_A", "_B", "_C", "_D"], cls: "liq" }], kenarlar: [["_A", "_B"], ["_B", "_C"], ["_C", "_D"], ["_D", "_A"], { s: ["_E", "_F"], kesik: true }, { s: ["_G", "_H"], kesik: true }], etiket: [{ s: ["_A", "_B"], et: v.W + " m" }, { s: ["_D", "_A"], et: v.H + " m" }], yazi: [{ p: [0.25, 0.25], et: v.s + " cm" }], w: 300, h: 210 }),
       (v, f) => plan(f, L(v), [[0, 1, v.W + " m"], [5, 0, v.H + " m"], [2, 3, v.w + " m"], [3, 4, v.h + " m", -1]], { cls: "liq3", yazi: [{ p: [v.W / 3, v.H / 3], et: v.p + " TL/m²" }] }),
-      (v, f) => { const a = (v.W - v.w) / 2; return plan(f, [[0, 0], [v.W, 0], [v.W, v.H], [a + v.w, v.H], [a + v.w, v.H - v.h], [a, v.H - v.h], [a, v.H], [0, v.H]], [[0, 1, v.W + " m"], [7, 0, v.H + " m"], [4, 5, v.w + " m"], [3, 4, v.h + " m", -1]], { yazi: [{ p: [v.W / 4, v.H / 5], et: "Çevre = ?" }] }); },
+      (v, f) => { const a = (v.W - v.w) / 2; return plan(f, [[0, 0], [v.W, 0], [v.W, v.H], [a + v.w, v.H], [a + v.w, v.H - v.h], [a, v.H - v.h], [a, v.H], [0, v.H]], [[0, 1, v.W + " m"], [7, 0, v.H + " m"], [4, 5, v.w + " m"], [3, 4, v.h + " m", -1]], { yazi: [{ p: [v.W / 4, v.H / 5], et: f.et("Çevre = ?", "perimeter = ?", "Umfang = ?") }] }); },
     ],
   };
   const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };

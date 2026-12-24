@@ -21,7 +21,7 @@
   const yuk = (f, tur, cx, y, et) => {
     switch (tur) {
       case "lamba": return f.line(cx, y, cx, y + 8) + f.poly([[cx - 6, y + 8], [cx + 6, y + 8], [cx + 18, y + 26], [cx - 18, y + 26]], "obj") + f.circle(cx, y + 30, 5, "acc");
-      case "tabela": return f.line(cx - 14, y, cx - 14, y + 6) + f.line(cx + 14, y, cx + 14, y + 6) + f.rect(cx - 34, y + 6, 68, 24, "obj", 3) + (et ? f.text(cx, y + 18, et, { cls: "b", size: 10 }) : "");
+      case "tabela": return f.line(cx - 14, y, cx - 14, y + 6) + f.line(cx + 14, y, cx + 14, y + 6) + f.rect(cx - 34, y + 6, 68, 24, "obj", 3) + (et ? f.text(cx, y + 18, Array.isArray(et) ? f.et(...et) : et, { cls: "b", size: 10 }) : "");
       case "saksi": return f.line(cx, y, cx - 14, y + 10) + f.line(cx, y, cx + 14, y + 10) + f.poly([[cx - 16, y + 10], [cx + 16, y + 10], [cx + 11, y + 32], [cx - 11, y + 32]], "obj") + f.path(`M${cx - 10},${y + 10} q 4,-14 10,-4 q 6,-12 10,4`, "thin");
       case "trafik": return f.rect(cx - 10, y, 20, 42, "obj", 3) + f.circle(cx, y + 9, 4.5) + f.circle(cx, y + 21, 4.5, "acc") + f.circle(cx, y + 33, 4.5);
       case "insan": return f.circle(cx, y + 6, 6) + f.line(cx, y + 12, cx, y + 32) + f.line(cx, y + 18, cx - 16, y + 12) + f.line(cx, y + 18, cx + 16, y + 12) + f.line(cx, y + 32, cx - 7, y + 46) + f.line(cx, y + 32, cx + 7, y + 46);
@@ -87,7 +87,7 @@
       { // k3 dar sokakta iki bina duvarı arasına asılı tabela
         vars: { W: { values: [48, 72, 96, 144, 168] }, ...AC, T: "W / (2 * c)" },
         where: [isInt("T"), ...dist(["T", ...D1])], answer: "T", distractors: D1, steps: ST1,
-        figure: fg1("tabela", "duvar", { tabela: "KAFE" }),
+        figure: fg1("tabela", "duvar", { tabela: ["KAFE", "CAFE", "CAFÉ"] }),
         text: X((w) => w("Dar bir sokakta karşılıklı iki bina duvarına bağlı iki zincirle bir kafe tabelası asılmıştır. Tabelanın ağırlığı {W} N'dur ve zincirlerin her biri düşeyle {deg}° açı yapmaktadır. Tabela dengede olduğuna göre zincirlerden birindeki gerilme kuvveti kaç N'dur? " + TG,
           "In a narrow street a café sign hangs from two chains fixed to the walls of facing buildings. The sign weighs {W} N and each chain makes {deg}° with the vertical. The sign is in equilibrium; what is the tension in one chain, in N? " + TG,
           "In einer engen Gasse hängt ein Café-Schild an zwei Ketten, die an den Wänden zweier gegenüberliegender Häuser befestigt sind. Das Schild hat die Gewichtskraft {W} N, und jede Kette bildet {deg}° mit der Senkrechten. Das Schild ist im Gleichgewicht; wie groß ist die Kraft in einer Kette in N? " + TG)),
@@ -404,7 +404,7 @@
           "Auf einem Markt hängt ein voller Obstkorb mit der Gewichtskraft {W} N an einem waagerecht am Standpfosten befestigten Seil und einem schrägen Seil zum Markisengestänge. Das schräge Seil bildet {deg}° mit der Senkrechten; wie groß ist die Kraft darin in N? " + TG)),
       },
       { // k5 dükkân tabelası
-        vars: V6([48, 72, 96, 120, 168]), where: W6, answer: "T", distractors: D6, steps: ST6, figure: fg6("tabela", "FIRIN"),
+        vars: V6([48, 72, 96, 120, 168]), where: W6, answer: "T", distractors: D6, steps: ST6, figure: fg6("tabela", ["FIRIN", "BAKERY", "BÄCKER"]),
         text: X((w) => w("Bir fırının önündeki ağırlığı {W} N olan tabela, dükkânın duvarına yatay olarak bağlı bir zincir ile saçağa bağlı ve düşeyle {deg}° açı yapan ikinci bir zincirle asılıdır. Saçağa bağlı zincirdeki gerilme kuvveti kaç N'dur? (Zincirlerin ağırlığı önemsizdir.) " + TG,
           "In front of a bakery a sign of weight {W} N hangs from a chain fixed horizontally to the shop wall and a second chain fixed to the eaves at {deg}° to the vertical. What is the tension in the chain to the eaves, in N? (The chains are light.) " + TG,
           "Vor einer Bäckerei hängt ein Schild mit der Gewichtskraft {W} N an einer waagerecht an der Hauswand befestigten Kette und an einer zweiten Kette zur Dachtraufe, die {deg}° mit der Senkrechten bildet. Wie groß ist die Kraft in der Kette zur Traufe in N? (Die Ketten sind leicht.) " + TG)),
@@ -501,7 +501,7 @@
           "Bei einem Open-Air-Konzert soll ein Lautsprecher an zwei Kabeln, die an Stahlmasten befestigt sind und jeweils {deg}° mit der Senkrechten bilden, über der Bühnenmitte hängen. Jedes Kabel hält höchstens {Tm} N aus. Wie groß darf die Masse des Lautsprechers höchstens sein, in kg? (g = 10 m/s²) " + TG)),
       },
       { // k3 sokak süsü / tabela iki duvar arasında
-        vars: V8([150, 200, 250, 300, 400]), where: W8, answer: "m", distractors: D8, steps: ST8, figure: fg8("tabela", "duvar", "BAYRAM"),
+        vars: V8([150, 200, 250, 300, 400]), where: W8, answer: "m", distractors: D8, steps: ST8, figure: fg8("tabela", "duvar", ["BAYRAM", "PARTY", "FEST"]),
         text: X((w) => w("Belediye, bayram için karşılıklı iki bina duvarına bağlanan iki halatla sokağın ortasına bir afiş panosu asacak; halatlar düşeyle {deg}° açı yapacak. Her halat en çok {Tm} N gerilmeye dayanabiliyorsa panonun kütlesi en çok kaç kg olabilir? (g = 10 m/s²) " + TG,
           "For a festival the town will hang a banner board over the middle of a street from two ropes fixed to facing building walls; the ropes will make {deg}° with the vertical. If each rope can take at most {Tm} N, what is the largest mass of the board, in kg? (g = 10 m/s²) " + TG,
           "Zum Fest will die Gemeinde eine Plakattafel an zwei Seilen, die an gegenüberliegenden Hauswänden befestigt sind, über der Straßenmitte aufhängen; die Seile bilden {deg}° mit der Senkrechten. Hält jedes Seil höchstens {Tm} N aus, wie groß darf die Masse der Tafel höchstens sein, in kg? (g = 10 m/s²) " + TG)),

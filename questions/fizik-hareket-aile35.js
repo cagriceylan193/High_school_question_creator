@@ -69,7 +69,7 @@
   // ---------- şekil 3: düşey karşılaşma ----------
   // o: {d (m), aEt (üstteki cisim etiketi), bEt, aOk (true: aşağı atılıyor), dEt, bina (true: bina), hEt (buluşma yüksekliği ? ), tEt}
   function karsiFig(f, o) {
-    const s = f.svg(300, 200), yG = 170, sc = 1.55, yA = yG - o.d * sc, x = 160;
+    const s = f.svg(300, 200), yG = 170, sc = f.dimHalo ? Math.max(1.55, 100 / o.d) : 1.55, yA = yG - o.d * sc, x = 160;
     s.add(f.ground(14, 286, yG));
     if (o.lift) s.add(f.rect(x - 22, yA - 16, 44, 32, "ghost"), f.line(x, yA - 16, x, yA - 34, "ln thick"), f.vektorOk(x + 34, yA + 10, x + 34, yA - 20, "", { nokta: 0 }), f.text(x + 44, yA - 4, o.uEt, { a: "start", halo: true }));
     else s.add(f.line(100, yA + 6, 100, yG, "ln thick"), f.line(100, yA + 6, 168, yA + 6, "ln thick"), f.duvar(100, yA + 6, yG, -1));

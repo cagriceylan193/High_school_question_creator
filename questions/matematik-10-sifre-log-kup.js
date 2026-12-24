@@ -49,7 +49,7 @@
     const W = 320, s = f.svg(W, 124), x0 = 20, x1 = W - 20, y = 72, u = (x1 - x0) / 14;
     s.add(f.rect(x0, y - 8, (x1 - x0) / 2, 16, "liq2"), f.rect((x0 + x1) / 2, y - 8, (x1 - x0) / 2, 16, "liq"), f.rect(x0, y - 8, x1 - x0, 16, "ln"));
     for (let k = 0; k <= 14; k++) s.add(f.text(x0 + k * u, y + 22, String(k), { size: 10, cls: "mut" }));
-    s.add(f.text(x0 + 30, y + 40, "asidik", { size: 11, cls: "mut" }), f.text(x1 - 30, y + 40, "bazik", { size: 11, cls: "mut" }));
+    s.add(f.text(x0 + 30, y + 40, f.et("asidik", "acidic", "sauer"), { size: 11, cls: "mut" }), f.text(x1 - 30, y + 40, f.et("bazik", "basic", "basisch"), { size: 11, cls: "mut" }));
     [[a, "A", 0], [b, "B", 1]].forEach(([p, ad, i]) => s.add(f.line(x0 + p * u, y - 20 - 18 * i, x0 + p * u, y - 8, "ln"), f.text(x0 + p * u, y - 30 - 18 * i, ad + " (pH " + p + ")", { size: 12, cls: "b", halo: true })));
     return s;
   };
@@ -73,25 +73,25 @@
 
   const SEKIL = {
     "mat-10-sifre-kilit": [
-      (v, f) => kilit(f, Array(v.n).fill("?"), { ust: "her çarkta 1, 2, ..., " + v.m, alt: "tekrar serbest" }),
-      (v, f) => kilit(f, Array(v.n).fill("?"), { ust: "her çarkta 1, 2, ..., " + v.m, alt: "bütün rakamlar farklı" }),
-      (v, f) => kilit(f, ["7", ...Array(v.n - 1).fill("?")], { ust: "her çarkta 0, 1, ..., " + (v.m - 1), vurgu: [0] }),
-      (v, f) => kilit(f, Array(v.n).fill("?"), { ust: "her çarkta 1, 2, ..., " + v.m, vurgu: [v.n - 1], alt: "son hane çift" }),
-      (v, f) => kilit(f, Array(v.n).fill("?"), { alt: "rakamlar biliniyor, sırası unutulmuş" }),
+      (v, f) => kilit(f, Array(v.n).fill("?"), { ust: f.et("her çarkta 1, 2, ..., ", "each wheel: 1, 2, ..., ", "jedes Rad: 1, 2, ..., ") + v.m, alt: f.et("tekrar serbest", "repeats allowed", "Wiederholung erlaubt") }),
+      (v, f) => kilit(f, Array(v.n).fill("?"), { ust: f.et("her çarkta 1, 2, ..., ", "each wheel: 1, 2, ..., ", "jedes Rad: 1, 2, ..., ") + v.m, alt: f.et("bütün rakamlar farklı", "all numbers different", "alle Zahlen verschieden") }),
+      (v, f) => kilit(f, ["7", ...Array(v.n - 1).fill("?")], { ust: f.et("her çarkta 0, 1, ..., ", "each wheel: 0, 1, ..., ", "jedes Rad: 0, 1, ..., ") + (v.m - 1), vurgu: [0] }),
+      (v, f) => kilit(f, Array(v.n).fill("?"), { ust: f.et("her çarkta 1, 2, ..., ", "each wheel: 1, 2, ..., ", "jedes Rad: 1, 2, ..., ") + v.m, vurgu: [v.n - 1], alt: f.et("son hane çift", "last place even", "letzte Stelle gerade") }),
+      (v, f) => kilit(f, Array(v.n).fill("?"), { alt: f.et("rakamlar biliniyor, sırası unutulmuş", "digits known, order forgotten", "Ziffern bekannt, Reihenfolge vergessen") }),
     ],
     "mat-11-log-cetvel": [
       (v, f) => logEksen(f, v.b, 4, [{ k: v.k, ad: "A" }], { gizli: [v.k] }),
       (v, f) => logEksen(f, v.b, 4, [{ k: v.i, ad: "A" }, { k: v.j, ad: "B" }], { gizli: [v.i, v.j] }),
-      (v, f) => logEksen(f, 10, 4, [], { aralik: v.u + " cm", alt: "N = " + v.N + " sayısının yeri, 1'den kaç cm sağda?" }),
+      (v, f) => logEksen(f, 10, 4, [], { aralik: v.u + " cm", alt: f.et("N = " + v.N + " sayısının yeri, 1'den kaç cm sağda?", "N = " + v.N + ": how many cm to the right of 1?", "N = " + v.N + ": wie viele cm rechts von 1?") }),
       (v, f) => logEksen(f, v.b, 4, [{ k: v.i, ad: "A" }, { k: (v.i + v.j) / 2, ad: "M" }, { k: v.j, ad: "B" }], { gizli: [(v.i + v.j) / 2] }),
       (v, f) => phCetvel(f, v.a, v.c),
     ],
     "mat-9-kup-oyma": [
-      (v, f) => kupler(f, v.n, (u, w, z) => !(u === v.n - 1 && w === 0 && z === v.n - 1), { alt: "bir köşe küpü çıkarıldı" }),
-      (v, f) => kupler(f, v.n, (u, w, z) => !(u === 1 && w === 0 && z === v.n - 1), { alt: "bir ayrıtın ortasından bir küp çıkarıldı" }),
-      (v, f) => kupler(f, v.n, tunel(v.n), { alt: "önden arkaya bir sıra delindi" }),
-      (v, f) => kupler(f, v.n, tunel(v.n), { alt: "Yüzey alanı = ?" }),
-      (v, f) => kupler(f, v.n, (u, w, z) => !(u >= v.n - v.k && w < v.k && z >= v.n - v.k), { alt: v.k + " × " + v.k + " × " + v.k + " köşe bloğu çıkarıldı" }),
+      (v, f) => kupler(f, v.n, (u, w, z) => !(u === v.n - 1 && w === 0 && z === v.n - 1), { alt: f.et("bir köşe küpü çıkarıldı", "one corner cube removed", "ein Eckwürfel entfernt") }),
+      (v, f) => kupler(f, v.n, (u, w, z) => !(u === 1 && w === 0 && z === v.n - 1), { alt: f.et("bir ayrıtın ortasından bir küp çıkarıldı", "one cube removed from an edge", "ein Würfel an einer Kante entfernt") }),
+      (v, f) => kupler(f, v.n, tunel(v.n), { alt: f.et("önden arkaya bir sıra delindi", "one row drilled from front to back", "eine Reihe von vorn bis hinten durchbohrt") }),
+      (v, f) => kupler(f, v.n, tunel(v.n), { alt: f.et("Yüzey alanı = ?", "surface area = ?", "Oberfläche = ?") }),
+      (v, f) => kupler(f, v.n, (u, w, z) => !(u >= v.n - v.k && w < v.k && z >= v.n - v.k), { alt: v.k + " × " + v.k + " × " + v.k + f.et(" köşe bloğu çıkarıldı", " corner block removed", "-Eckblock entfernt") }),
     ],
   };
   const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };

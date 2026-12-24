@@ -61,7 +61,7 @@
       s.add(f.polyline(pts, "plot"));
       s.add(f.dashed(xb, yc, xs, yc), f.dashed(xb, yc, xs, yc - 26), f.dashed(xb, yc, xs, yc + 26));
       s.add(f.dimH(xb, xs, 182, "L = " + f.n(v.L) + " m"));
-      s.add(f.text(xs - 10, yc - 40, "?", { cls: "b" }), f.dimV(xs - 18, yc - 26, yc + 26, ""));
+      s.add(f.dimHalo ? f.text(xs - 28, yc - 10, "?", { cls: "b", halo: true }) : f.text(xs - 10, yc - 40, "?", { cls: "b" }), f.dimV(xs - 18, yc - 26, yc + 26, ""));
       return s;
     },
   });

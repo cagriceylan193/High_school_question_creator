@@ -891,6 +891,7 @@
       return formatNum(v, d ?? inst.dec[key], lang);
     };
     f.t = (field) => localized(field, lang);
+    f.et = (tr, en, de) => (f.dimHalo ? localized({ tr, en, de }, lang) : tr); // şekil etiketi: v2'de üç dilde, v1'de eskisi gibi Türkçe
     let svg = String(inst.tpl.figure(inst.scope, f));
     // Ekran okuyucular için ad: şekildeki yazılar (ör. "F = 10 N, 37°") — role="img" içeriği okunmaz
     if (/^<svg\b/.test(svg) && !/^<svg[^>]*aria-label=/.test(svg)) {

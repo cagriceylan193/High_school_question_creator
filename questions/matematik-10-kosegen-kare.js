@@ -55,17 +55,17 @@
     ],
     "mat-10-kosegen-sayma": [
       (v, f) => cokgen(f, v.n, { hepsi: true }),
-      (v, f) => cokgen(f, v.n, { bir: true, alt: "Bir köşeden çizilen köşegenler" }),
-      (v, f) => cokgen(f, Math.min(v.n, 12), { alt: "köşegen sayısı " + v.D }),
-      (v, f) => cokgen(f, v.n, { bir: true, alt: "Oluşan üçgen sayısı = ?" }),
-      (v, f) => cokgen(f, v.n, { hepsi: true, alt: "Köşegenlerin iç kesişim noktaları" }),
+      (v, f) => cokgen(f, v.n, { bir: true, alt: f.et("Bir köşeden çizilen köşegenler", "diagonals from one corner", "Diagonalen von einer Ecke aus") }),
+      (v, f) => cokgen(f, Math.min(v.n, 12), { alt: f.et("köşegen sayısı ", "number of diagonals: ", "Anzahl der Diagonalen: ") + v.D }),
+      (v, f) => cokgen(f, v.n, { bir: true, alt: f.et("Oluşan üçgen sayısı = ?", "number of triangles = ?", "Anzahl der Dreiecke = ?") }),
+      (v, f) => cokgen(f, v.n, { hepsi: true, alt: f.et("Köşegenlerin iç kesişim noktaları", "inner crossing points of the diagonals", "innere Schnittpunkte der Diagonalen") }),
     ],
     "mat-10-kare-sayma": [
       (v, f) => izgara(f, v.n, v.n, { vurgu: [0, 0, 2, 2] }),
-      (v, f) => izgara(f, v.m, v.n, { vurgu: [1, 0, 2, 1], alt: "Dikdörtgen sayısı = ?" }),
-      (v, f) => izgara(f, v.n, v.n, { vurgu: [1, 1, 2, 2], alt: "2 × 2 kare sayısı = ?" }),
-      (v, f) => izgara(f, v.m, v.n, { vurgu: [0, 0, 1, 1], alt: "Kare sayısı = ?" }),
-      (v, f) => izgara(f, v.n, v.n, { vurgu: [0, 1, 3, 1], alt: "Kare olmayan dikdörtgen sayısı = ?" }),
+      (v, f) => izgara(f, v.m, v.n, { vurgu: [1, 0, 2, 1], alt: f.et("Dikdörtgen sayısı = ?", "number of rectangles = ?", "Anzahl der Rechtecke = ?") }),
+      (v, f) => izgara(f, v.n, v.n, { vurgu: [1, 1, 2, 2], alt: f.et("2 × 2 kare sayısı = ?", "number of 2 × 2 squares = ?", "Anzahl der 2 × 2-Quadrate = ?") }),
+      (v, f) => izgara(f, v.m, v.n, { vurgu: [0, 0, 1, 1], alt: f.et("Kare sayısı = ?", "number of squares = ?", "Anzahl der Quadrate = ?") }),
+      (v, f) => izgara(f, v.n, v.n, { vurgu: [0, 1, 3, 1], alt: f.et("Kare olmayan dikdörtgen sayısı = ?", "rectangles that are not squares = ?", "Rechtecke, die keine Quadrate sind = ?") }),
     ],
   };
   const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };

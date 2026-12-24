@@ -40,7 +40,14 @@
     s.add(f.arrow(x0, y0, x0 + n * k + 10, y0, "thin"), f.arrow(x0, y0, x0, y0 - n * k - 10, "thin"), f.text(x0 - 6, y0 + 12, "O", { size: 10, a: "end" }));
     if (o.cizgi) o.cizgi.forEach(([a, b]) => { const p = P(...nok[a]), q = P(...nok[b]); s.add(f.line(p[0], p[1], q[0], q[1], "dash")); });
     if (o.ucgen) s.add(f.poly(o.ucgen.map((i) => P(nok[i][0], nok[i][1])), "liq"));
-    nok.forEach(([x, y, ad, kg]) => { const p = P(x, y); s.add(f.circle(p[0], p[1], 4, kg === null ? "ghost" : "liq2"), f.circle(p[0], p[1], 4, "ln"), f.text(p[0] + 6, p[1] - 8, ad + (kg ? " (" + x + ", " + y + ")" : ""), { size: 10, cls: "b", a: "start", halo: true })); });
+    // nokta adı: sağ üst, sağ alt, sol üst, sol alt yerlerinden, başka yazıya ve noktaya binmeyen ilki
+    const kutu = [], cak = ([x, y, w]) => kutu.some(([a, b, c]) => x < a + c && a < x + w && Math.abs(y - b) < 13) || nok.some(([a, b]) => { const q = P(a, b); return q[0] > x - 4 && q[0] < x + w + 4 && Math.abs(q[1] - y) < 11; });
+    nok.forEach(([x, y, ad, kg]) => {
+      const p = P(x, y), et = ad + (kg ? " (" + x + ", " + y + ")" : ""), g = et.length * 6.5;
+      const yer = [[6, -8], [6, 15], [-6, -8], [-6, 15]].map(([dx, dy]) => ({ dx, dy, k: [p[0] + dx - (dx < 0 ? g : 0), p[1] + dy, g] })), c = yer.find((e) => !cak(e.k)) || yer[0];
+      kutu.push(c.k);
+      s.add(f.circle(p[0], p[1], 4, kg === null ? "ghost" : "liq2"), f.circle(p[0], p[1], 4, "ln"), f.text(p[0] + c.dx, p[1] + c.dy, et, { size: 10, cls: "b", a: c.dx < 0 ? "end" : "start", halo: true }));
+    });
     if (o.alt) s.add(f.text(312, 220, o.alt, { size: 11, cls: "mut", a: "end" }));
     return s;
   };

@@ -17,7 +17,7 @@
     const [x1, y1] = uc(o.d1, L1), [x2, y2] = uc(o.d2, L2), r = 26, a1 = uc(Math.min(o.d1, o.d2), r), a2 = uc(Math.max(o.d1, o.d2), r), am = uc((o.d1 + o.d2) / 2, 46);
     s.add(f.path(`M${a1[0].toFixed(1)} ${a1[1].toFixed(1)} A${r} ${r} 0 0 0 ${a2[0].toFixed(1)} ${a2[1].toFixed(1)}`, "ln"));
     s.add(f.vektorOk(ox, oy, x1, y1, "", { nokta: 0 }), f.vektorOk(ox, oy, x2, y2, "", { nokta: 0 }));
-    s.add(f.text(x1 + (o.e1 ? o.e1[0] : 8), y1 + (o.e1 ? o.e1[1] : 4), o.et1, { a: "start", cls: "b", halo: true }), f.text(x2 + (o.e2 ? o.e2[0] : 8), y2 + (o.e2 ? o.e2[1] : 4), o.et2, { a: "start", cls: "b", halo: true }));
+    s.add(f.text(x1 + (o.e1 ? o.e1[0] : 8), y1 + (o.e1 ? o.e1[1] : 4), o.et1, { a: "start", cls: "b", halo: true }), f.text(x2 + (o.e2 ? o.e2[0] : 8), y2 + (o.e2 ? o.e2[1] : 4), o.et2, { a: o.a2 || "start", cls: "b", halo: true }));
     s.add(f.text(am[0], am[1] + 4, "θ = ?", { halo: true }));
     if (o.cisim) o.cisim(s);
     (o.et || []).forEach((t, i) => s.add(f.text(o.ex || 250, (o.ey || 150) + i * 20, t, { a: "start", halo: true })));
@@ -78,7 +78,7 @@
       },
       { // k4 rüzgârda dron: havaya göre hız + rüzgâr hızı = yere göre hız
         vars: uclu(K4), answer: ACI, distractors: celd(K4),
-        figure: (v, f) => aciFig(f, { ox: 90, oy: 130, d1: 20, d2: 95, A: v.A, B: v.B, Lmax: 110, et1: "v₁ = " + f.n(v.A) + " m/s", et2: "v₂ = " + f.n(v.B) + " m/s",
+        figure: (v, f) => aciFig(f, { ox: 90, oy: 130, d1: 20, d2: 95, a2: "end", e2: [-8, 4], A: v.A, B: v.B, Lmax: 110, et1: "v₁ = " + f.n(v.A) + " m/s", et2: "v₂ = " + f.n(v.B) + " m/s",
           cisim: (s) => s.add(f.ustGorunus(90, 130, "dron", { et: FC(f, "dron", "drone", "Drohne") })),
           et: [FC(f, "v₁: havaya göre", "v₁: relative to air", "v₁: relativ zur Luft"), FC(f, "v₂: rüzgâr", "v₂: wind", "v₂: Wind"), FC(f, "yere göre: ", "ground: ", "über Grund: ") + f.n(v.R) + " m/s"], ex: 220, ey: 120 }),
         text: X((w) => w("Bir dronun havaya göre hızının büyüklüğü v₁ = {A} m/s, rüzgârın yere göre hızı v₂ = {B} m/s'dir. Dronun yere göre hızının büyüklüğü {R} m/s ölçülüyor. Dronun havaya göre hızı ile rüzgârın hızı arasındaki θ açısı kaç derecedir? (cos 53° = 0,6; cos 37° = 0,8)",

@@ -20,7 +20,7 @@
         figure: (v, f) => {
           const s = f.svg(400, 200);
           s.add(f.ground(20, 380, 190), f.yapi(150, 190, "bina", { w: 70, h: 110 + v.h / 5, kat: 8 }), f.dimV(240, 190, 190 - (110 + v.h / 5), "h = " + f.n(v.h) + " m"));
-          etiketler(s, f, 270, 60, [FC(f, "hava: 1,2 kg/m³", "air: 1.2 kg/m³", "Luft: 1,2 kg/m³"), "ΔP = ?"]);
+          etiketler(s, f, 270, 24, [FC(f, "hava: 1,2 kg/m³", "air: 1.2 kg/m³", "Luft: 1,2 kg/m³"), "ΔP = ?"]);
           return s;
         },
         text: X((w) => w("Yüksekliği {h} m olan bir gökdelenin zemininde ve çatısında açık hava basıncı ölçülüyor. Havanın özkütlesi 1,2 kg/m³ olduğuna göre çatıdaki açık hava basıncı zemindekinden kaç kPa azdır? (g = 10 N/kg)" + yakin(w),

@@ -104,7 +104,7 @@
     },
     scenarios: (() => {
       // Üstten görünüş: O çivisi, K (iç) ve L (dış) cisimleri; hız okları yarıçapla orantılı uzunlukta.
-      const icFig = (kind, lab) => (v, f) => {
+      const icFig = (kind, lab, labEn, labDe) => (v, f) => {
         const s = f.svg(340, 230), cx = 170, cy = 115, sc = 100 / v.r2, x1 = cx + v.r1 * sc, x2 = cx + v.r2 * sc;
         const body = (x, rr, nm) => {
           const sh = kind === "disc" ? f.circle(x, cy, rr) + f.circle(x, cy, rr - 3.5, "thin")
@@ -119,7 +119,7 @@
           body(x1, 7, "K"), body(x2, 8, "L"),
           f.arrow(x1, cy - 10, x1, cy - 10 - Math.max(16, 34 * v.r1 / v.r2), "acc", 8), f.arrow(x2, cy - 11, x2, cy - 45, "acc", 8),
           f.text(x2 + 8, cy - 32, "v", { a: "start", halo: true }),
-          f.text(cx, 222, f.t({ tr: "(üstten görünüş" + lab + ")", en: "(top view" + lab + ")", de: "(Draufsicht" + lab + ")" }), { cls: "mut" }));
+          f.text(cx, 222, f.t({ tr: "(üstten görünüş", en: "(top view", de: "(Draufsicht" }) + f.et(lab, labEn, labDe) + ")", { cls: "mut" }));
         return s;
       };
       const D = (ex, k) => ex.flatMap((a, i) => ex.slice(i + 1).map((b) => `round(${k} * (${a})) != round(${k} * (${b}))`));
@@ -127,7 +127,7 @@
       return [
         {}, // 1: masada iki bilye, O–K ipinin gerilmesi
         { // 2: hava hokeyi masasında iki disk, dış ipin (K–L) gerilmesi
-          figure: icFig("disc", ": hava hokeyi masası"),
+          figure: icFig("disc", ": hava hokeyi masası", ": air hockey table", ": Airhockeytisch"),
           vars: { m1: { values: [0.1, 0.2, 0.25, 0.4, 0.5] }, m2: { values: [0.1, 0.2, 0.25, 0.4, 0.5] }, r1: { values: [0.2, 0.3, 0.4, 0.5] }, dr: { values: [0.1, 0.2, 0.3, 0.4] }, r2: "r1 + dr", Tp: { values: [0.5, 0.6, 1, 1.2, 1.5, 2, 3] }, w: "6 / Tp", F2: "w * w * m2 * r2", d1: "w * w * m1 * r1", d2: "w * w * (m1 * r1 + m2 * r2)", d3: "w * m2 * r2", d4: "w * w * m2 * r1", d5: "w * w * (m1 + m2) * r2" },
           where: [I("F2", 10), "F2 >= 0.5", "F2 <= 100", ...D(["F2", "d1", "d2", "d3", "d4"], 10)],
           answer: "F2", unit: "N", decimals: 1, distractors: ["d1", "d2", "d3", "d4", "d5"],
@@ -139,7 +139,7 @@
             de: ["Winkelgeschwindigkeit: ω = 2π / T = 2 · 3 / {Tp} = {w} rad/s; beide Pucks bleiben auf einer Geraden, ω ist also gleich.", "Der Faden K–L wirkt nur auf den äußeren Körper L und liefert dessen Zentripetalkraft: F<sub>KL</sub> = m<sub>L</sub>·ω²·r<sub>L</sub>.", "F<sub>KL</sub> = {m2} · {w}² · {r2} = {F2:1} N. (Die Masse von Puck K beeinflusst diese Fadenkraft nicht.)"] },
         },
         { // 3: buzda iki kızak; O–K ipinin gerilmesi verilir, periyot sorulur
-          figure: icFig("sled", ": buz pisti"),
+          figure: icFig("sled", ": buz pisti", ": ice rink", ": Eisbahn"),
           vars: { m1: { values: [2, 3, 4, 5, 6] }, m2: { values: [2, 3, 4, 5, 6] }, r1: { values: [1, 1.5, 2, 2.5, 3] }, dr: { values: [0.5, 1, 1.5, 2] }, r2: "r1 + dr", w: { values: [1, 1.5, 2, 3] }, F: "w * w * (m1 * r1 + m2 * r2)", Tp: "6 / w", d1: "6 / sqrt(F / (m2 * r2))", d2: "6 / sqrt(F / ((m1 + m2) * r2))", d3: "6 / (F / (m1 * r1 + m2 * r2))", d4: "3 / w", d5: "6 / sqrt(F / (m1 * r1))" },
           where: [I("F", 1), I("Tp", 100), "F <= 900", ...D(["Tp", "d1", "d2", "d3", "d4"], 100)],
           answer: "Tp", unit: "s", decimals: 2, distractors: ["d1", "d2", "d3", "d4", "d5"],
@@ -151,7 +151,7 @@
             de: ["Beide bleiben auf einer Geraden, ω ist gleich. Für L: F<sub>KL</sub> = m<sub>L</sub>ω²r<sub>L</sub>; für K: F<sub>OK</sub> − F<sub>KL</sub> = m<sub>K</sub>ω²r<sub>K</sub>.", "Addiert ergibt sich F<sub>OK</sub> = ω²·(m<sub>K</sub>r<sub>K</sub> + m<sub>L</sub>r<sub>L</sub>) = ω² · {=m1*r1+m2*r2}.", "ω² = {F} / {=m1*r1+m2*r2} = {=w*w} → ω = {w} rad/s.", "T = 2π / ω = 6 / {w} = {Tp:2} s."] },
         },
         { // 4: oyuncak arabalar; iç ip / dış ip gerilme oranı (ω verilmez)
-          figure: icFig("car", ": oyuncak yarış pisti"),
+          figure: icFig("car", ": oyuncak yarış pisti", ": toy race track", ": Spielzeugrennbahn"),
           vars: { m1: { values: [0.1, 0.2, 0.25, 0.4, 0.5, 1] }, m2: { values: [0.1, 0.2, 0.25, 0.4, 0.5, 1] }, r1: { values: [0.2, 0.3, 0.4, 0.5, 0.6] }, dr: { values: [0.1, 0.2, 0.3, 0.4] }, r2: "r1 + dr", q: "(m1 * r1 + m2 * r2) / (m2 * r2)", d1: "m1 * r1 / (m2 * r2)", d2: "(m1 + m2) / m2", d3: "(m1 * r1 + m2 * r2) / (m1 * r1)", d4: "r2 / r1", d5: "m1 / m2" },
           where: [I("q", 100), "q >= 1.2", "q <= 6", ...D(["q", "d1", "d2", "d3", "d4"], 100)],
           answer: "q", unit: "", decimals: 2, distractors: ["d1", "d2", "d3", "d4", "d5"],
@@ -163,7 +163,7 @@
             de: ["ω ist für beide Autos gleich und kürzt sich im Verhältnis. L: F<sub>KL</sub> = m<sub>L</sub>ω²r<sub>L</sub> = ω² · {=m2*r2}.", "Der Faden O–K dreht beide Autos: F<sub>OK</sub> = ω²·(m<sub>K</sub>r<sub>K</sub> + m<sub>L</sub>r<sub>L</sub>) = ω² · {=m1*r1+m2*r2}.", "Verhältnis: F<sub>OK</sub> / F<sub>KL</sub> = {=m1*r1+m2*r2} / {=m2*r2} = {q:2}."] },
         },
         { // 5: curling taşları; iki ipin gerilmesi verilir, iç taşın kütlesi sorulur
-          figure: icFig("stone", ": buz yüzeyi"),
+          figure: icFig("stone", ": buz yüzeyi", ": ice surface", ": Eisfläche"),
           vars: { m1: { values: [1, 2, 3, 4, 5] }, m2: { values: [1, 2, 3, 4, 5] }, r1: { values: [0.5, 1, 1.5, 2] }, dr: { values: [0.5, 1, 1.5, 2] }, r2: "r1 + dr", w: { values: [1, 2, 3, 4] }, F: "w * w * (m1 * r1 + m2 * r2)", G2: "w * w * m2 * r2", d1: "(F + G2) / (w * w * r1)", d2: "F / (w * w * r1)", d3: "(F - G2) / (w * r1)", d4: "(F - G2) / (w * w * r2)", d5: "(F - G2) * r1 / (w * w)" },
           where: [I("F", 1), I("G2", 1), "F <= 500", ...D(["m1", "d1", "d2", "d3", "d4"], 100)],
           answer: "m1", unit: "kg", decimals: 0, distractors: ["d1", "d2", "d3", "d4", "d5"],

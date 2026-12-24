@@ -49,7 +49,7 @@
   const SEKIL = {
     "mat-12-limit-tablo": [
       (v, f) => tablo(f, v.a, (x) => v.L + (x - v.a) * v.m, (x) => v.L + (x - v.a) * v.m),
-      (v, f) => tablo(f, v.a, (x) => v.L1 + (x - v.a), (x) => v.L2 + (x - v.a), { not: "sol + sağ = ?" }),
+      (v, f) => tablo(f, v.a, (x) => v.L1 + (x - v.a), (x) => v.L2 + (x - v.a), { not: f.et("sol + sağ = ?", "left + right = ?", "links + rechts = ?") }),
       (v, f) => tablo(f, v.a, (x) => v.L + (x - v.a) * 2, (x) => v.L + (x - v.a) * 2, { fa: v.c }),
       (v, f) => tablo(f, v.a, (x) => x + v.a, (x) => x + v.a, { not: "f(x) = (x² − " + v.a * v.a + ") / (x − " + v.a + ")" }),
       (v, f) => tablo(f, v.a, (x) => v.L - (x - v.a), (x) => v.L - (x - v.a), { g: true }),

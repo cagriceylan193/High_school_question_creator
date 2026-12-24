@@ -673,14 +673,14 @@
         return s;
       },
       4: (v, f) => { // su parkı: yarım boru kaydırak (kesit), kenardan itilen çocuk
-        const s = f.svg(340, 236), cx = 170, cy = 50, Rp = v.R * 30, xl = cx - Rp;
+        const s = f.svg(340, 236), cx = 170, cy = 50, Rp = Math.max(84, v.R * 30), xl = cx - Rp;
         s.add(f.path(`M ${q1(cx - Rp)} ${cy} A ${q1(Rp)} ${q1(Rp)} 0 0 0 ${q1(cx + Rp)} ${cy}`, "track"),
           f.path(`M ${q1(cx - Rp - 7)} ${cy} A ${q1(Rp + 7)} ${q1(Rp + 7)} 0 0 0 ${q1(cx + Rp + 7)} ${cy}`, "thin"),
           f.line(cx - Rp - 7, cy, cx - Rp, cy), f.line(cx + Rp, cy, cx + Rp + 7, cy),
           f.dot(cx, cy, 2.5), f.text(cx, cy - 12, "O", { halo: true }), f.line(cx, cy, cx, cy + Rp, "dash"), f.text(cx + 6, cy + Rp * 0.45, "R = " + f.n(v.R) + " m", { a: "start", halo: true, size: 12 }),
           f.circle(xl + 9, cy + 6, 6, "obj"), f.line(xl + 9, cy + 12, xl + 12, cy + 28), f.arrow(xl + 20, cy + 4, xl + 28, cy + 36, "acc", 8),
-          f.text(xl + 32, cy + 22, "v_0 = " + f.n(v.v0) + " m/s", { a: "start", halo: true, size: 12 }),
-          f.dot(cx, cy + Rp, 3.5), f.text(cx + 10, cy + Rp - 12, FC(f, "en alt nokta", "lowest point", "tiefster Punkt"), { a: "start", cls: "mut", size: 11, halo: true }));
+          f.text(xl - 14, cy + 22, "v_0 = " + f.n(v.v0) + " m/s", { a: "end", halo: true, size: 12 }),
+          f.dot(cx, cy + Rp, 3.5), f.text(cx, cy + Rp + 22, FC(f, "en alt nokta", "lowest point", "tiefster Punkt"), { cls: "mut", size: 11, halo: true }));
         return s;
       },
       5: (v, f) => { // tahta rampa + düşey çember: bilye yan noktada

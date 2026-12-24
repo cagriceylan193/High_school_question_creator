@@ -390,7 +390,7 @@
           const ra = 26;
           s.add(f.dot(X(0), Y(0), 3), f.path(`M${X(0) + ra},${Y(0)} A${ra},${ra} 0 0 0 ${X(0) + ra * Math.cos(A)},${Y(0) - ra * Math.sin(A)}`, "thin"),
             f.text(X(0) + 10, Y(0) + 30, "α = " + f.$("al") + "°", { a: "start", halo: true }), f.text(X(0) - 4, Y(0) + 14, "O", { cls: "b", halo: true }),
-            f.text(X(Lm) - 4, Y(0) + 14, "M_1", { a: "end", halo: true }), f.text(X(Lm * Math.cos(A)) + 8, Y(Lm * Math.sin(A)) - 2, "M_2", { a: "start", halo: true }));
+            f.text(X(Lm) - 4, Y(0) + 14, "M_1", { a: "end", halo: true }), f.text(X(Lm * Math.cos(A)) - 8, Y(Lm * Math.sin(A)) - 10, "M_2", { a: "end", halo: true }));
           return s;
         },
         steps: T(
@@ -1185,7 +1185,7 @@
           figure: (v, f) => {
             const s = f.svg(320, 168), k = 2, xo = 40, xm1 = 130, xm2 = xm1 + v.dl * k, xi2 = 2 * xm2 - xo, Ay = 100;
             s.add(f.line(xm1, 30, xm1, 130, "dash"), ayna(f, xm2, 30, xm2, 130, 1, 0), f.arrow(xo, Ay, xo, Ay - 38, "ln", 7), f.arrow(xi2, Ay, xi2, Ay - 38, "ghost", 7),
-              f.text(xo, Ay + 13, FC(f, "mum", "candle", "Kerze"), { cls: "mut", size: 11 }), f.text(xi2, Ay + 13, FC(f, "yeni görüntü", "new image", "neues Bild"), { cls: "mut", size: 11 }), f.text(xm1, 20, FC(f, "eski", "old", "alt"), { cls: "mut", size: 11 }), f.text(xm2 + 4, 20, FC(f, "yeni", "new", "neu"), { cls: "mut", size: 11 }),
+              f.text(xo, Ay + 13, FC(f, "mum", "candle", "Kerze"), { cls: "mut", size: 11 }), f.text(xi2, Ay + 13, FC(f, "yeni görüntü", "new image", "neues Bild"), { cls: "mut", size: 11 }), f.text(xm1 + 2, 20, FC(f, "eski", "old", "alt"), { a: "end", cls: "mut", size: 11 }), f.text(xm2 + 2, 20, FC(f, "yeni", "new", "neu"), { a: "start", cls: "mut", size: 11 }),
               f.dimH(xm1, xm2, Ay + 34, "Δ = " + f.$("dl") + " cm", true, true));
             return s;
           },

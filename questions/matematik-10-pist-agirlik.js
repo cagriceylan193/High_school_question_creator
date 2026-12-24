@@ -38,15 +38,15 @@
     const P2 = [cx + R * Math.cos(a2), cy + R * Math.sin(a2)];
     s.add(f.path(`M${cx},${cy - R} A${R},${R} 0 ${t > 30 ? 1 : 0} 1 ${P2[0].toFixed(1)},${P2[1].toFixed(1)}`, "acc"));
     s.add(f.line(cx, cy, cx, cy - R, "dash"), f.line(cx, cy, P2[0], P2[1], "ln thick"), f.dot(cx, cy, 3), f.text(cx - 6, cy - R / 2, r + " cm", { size: 11, a: "end", halo: true }));
-    s.add(f.text(cx, 214, t + " dakika", { size: 12, cls: "mut" }));
+    s.add(f.text(cx, 214, t + f.et(" dakika", " minutes", " Minuten"), { size: 12, cls: "mut" }));
     return s;
   };
 
   const SEKIL = {
     "mat-10-pist-yay": [
       (v, f) => pist(f, v.L, v.r),
-      (v, f) => pist(f, v.L, v.r, { dolu: true, alt: "Pistin içindeki alan = ?" }),
-      (v, f) => pist(f, v.L, v.r, { serit: v.w, alt: "şerit genişliği " + v.w + " m" }),
+      (v, f) => pist(f, v.L, v.r, { dolu: true, alt: f.et("Pistin içindeki alan = ?", "area inside the track = ?", "Fläche innerhalb der Bahn = ?") }),
+      (v, f) => pist(f, v.L, v.r, { serit: v.w, alt: f.et("şerit genişliği ", "lane width ", "Bahnbreite ") + v.w + " m" }),
       (v, f) => saat(f, v.r, v.t),
       (v, f) => f.geoSahne({ noktalar: { O: [0, 0], _A: [v.r, 0], _B: [v.r * Math.cos((v.al * Math.PI) / 180), v.r * Math.sin((v.al * Math.PI) / 180)] }, dilimler: [{ m: "O", r: v.r, a1: 0, a2: v.al }], kenarlar: [["O", "_A"], ["O", "_B"]], cemberler: [{ m: "O", r: v.r }], acilar: [{ k: ["_A", "O", "_B"], et: v.al + "°", r: 0.4 * v.r }], konum: { O: [-12, 8] }, etiket: [{ s: ["O", "_A"], et: v.r + " cm", taraf: -1 }], w: 260, h: 230 }),
     ],
@@ -55,7 +55,7 @@
       (v, f) => f.geoSahne({ noktalar: { _A: [v.x1, v.y1], _B: [v.x2, v.y2], _G: [v.gx, v.gy], _C: [3 * v.gx - v.x1 - v.x2, 3 * v.gy - v.y1 - v.y2] }, kenarlar: [["_A", "_B"], { s: ["_B", "_C"], kesik: true }, { s: ["_A", "_C"], kesik: true }], isaret: ["_A", "_B", "_G"], eksen: { xmin: -1, xmax: 9, ymin: -1, ymax: 9 }, yazi: [{ p: [v.x1 + 0.4, v.y1 - 0.7], et: "A(" + v.x1 + ", " + v.y1 + ")" }, { p: [v.x2 + 0.4, v.y2 - 0.7], et: "B(" + v.x2 + ", " + v.y2 + ")" }, { p: [v.gx + 1.4, v.gy - 0.2], et: "G(" + v.gx + ", " + v.gy + ")" }, { p: [3 * v.gx - v.x1 - v.x2, 3 * v.gy - v.y1 - v.y2 + 0.6], et: "C = ?" }], w: 270, h: 250 }),
       (v, f) => f.geoSahne({ noktalar: { A: [0, 0], B: [v.b, 0], C: [v.c, v.h], G: [(v.b + v.c) / 3, v.h / 3] }, dolgu: [{ p: ["A", "B", "G"], cls: "liq2" }], kenarlar: [["A", "B"], ["B", "C"], ["C", "A"], { s: ["A", "G"], kesik: true }, { s: ["B", "G"], kesik: true }], etiket: [{ s: ["A", "B"], et: String(v.b) }], yazi: [{ p: [v.c + 0.4, v.h / 2 + 0.6], et: "h = " + v.h }], w: 280, h: 220 }),
       (v, f) => { const D = [(v.b + v.c) / 2, v.h / 2], G = [(v.b + v.c) / 3, v.h / 3]; return f.geoSahne({ noktalar: { A: [0, 0], B: [v.b, 0], C: [v.c, v.h], D, G }, kenarlar: [["A", "B"], ["B", "C"], ["C", "A"], { s: ["A", "D"], kesik: true }], esit: [{ s: ["B", "D"], n: 1 }, { s: ["D", "C"], n: 1 }], konum: { G: [6, 14] }, etiket: [{ s: ["A", "D"], et: "|AD| = " + v.m, taraf: -1 }], w: 280, h: 220 }); },
-      (v, f) => f.geoSahne({ noktalar: { A: [0, 0], B: [v.b, 0], C: [v.c, v.h], G: [(v.b + v.c) / 3, v.h / 3], _K: [(v.b + v.c) / 3, 0] }, kenarlar: [["A", "B"], ["B", "C"], ["C", "A"], { s: ["G", "_K"], kesik: true }], acilar: [{ k: ["B", "_K", "G"], dik: true }], konum: { G: [0, -14] }, yazi: [{ p: [(v.b + v.c) / 3 + 0.45, v.h / 6], et: "?" }, { p: [v.b / 2, -1.6], et: "C ile AB arası: " + v.h }], w: 280, h: 230 }),
+      (v, f) => f.geoSahne({ noktalar: { A: [0, 0], B: [v.b, 0], C: [v.c, v.h], G: [(v.b + v.c) / 3, v.h / 3], _K: [(v.b + v.c) / 3, 0] }, kenarlar: [["A", "B"], ["B", "C"], ["C", "A"], { s: ["G", "_K"], kesik: true }], acilar: [{ k: ["B", "_K", "G"], dik: true }], konum: { G: [0, -14] }, yazi: [{ p: [(v.b + v.c) / 3 + 0.45, v.h / 6], et: "?" }, { p: [v.b / 2, -1.6], et: f.et("C ile AB arası: ", "from C to AB: ", "von C bis AB: ") + v.h }], w: 280, h: 230 }),
     ],
   };
   const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };

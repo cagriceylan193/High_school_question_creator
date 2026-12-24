@@ -25,7 +25,7 @@
   const yuk = (f, tur, cx, y, et) => {
     switch (tur) {
       case "lamba": return f.line(cx, y, cx, y + 8) + f.poly([[cx - 6, y + 8], [cx + 6, y + 8], [cx + 18, y + 26], [cx - 18, y + 26]], "obj") + f.circle(cx, y + 30, 5, "acc");
-      case "tabela": return f.line(cx - 14, y, cx - 14, y + 6) + f.line(cx + 14, y, cx + 14, y + 6) + f.rect(cx - 34, y + 6, 68, 24, "obj", 3) + (et ? f.text(cx, y + 18, et, { cls: "b", size: 10 }) : "");
+      case "tabela": return f.line(cx - 14, y, cx - 14, y + 6) + f.line(cx + 14, y, cx + 14, y + 6) + f.rect(cx - 34, y + 6, 68, 24, "obj", 3) + (et ? f.text(cx, y + 18, Array.isArray(et) ? f.et(...et) : et, { cls: "b", size: 10 }) : "");
       case "saksi": return f.line(cx, y, cx - 14, y + 10) + f.line(cx, y, cx + 14, y + 10) + f.poly([[cx - 16, y + 10], [cx + 16, y + 10], [cx + 11, y + 32], [cx - 11, y + 32]], "obj") + f.path(`M${cx - 10},${y + 10} q 4,-14 10,-4 q 6,-12 10,4`, "thin");
       case "trafik": return f.rect(cx - 10, y, 20, 42, "obj", 3) + f.circle(cx, y + 9, 4.5) + f.circle(cx, y + 21, 4.5, "acc") + f.circle(cx, y + 33, 4.5);
       case "hoparlor": return f.rect(cx - 16, y, 32, 40, "obj", 3) + f.circle(cx, y + 12, 5) + f.circle(cx, y + 28, 8);
@@ -50,7 +50,7 @@
     const [px, py] = f.egikNokta(E, o.yer || 0.42), cx = px + nx * 13 * k, cy = py + ny * 13 * k;
     s.add(f.simgeBuyuk(o.ad, cx, cy, k, -o.deg));
     if (o.F) s.add(f.arrow(cx - 86, cy, cx - 20 * k, cy, "acc", 8), H(f, cx - 62, cy - 12, o.F, { cls: "acc" }));
-    if (o.P) s.add(f.arrow(cx + ux * 22 * k, cy + uy * 22 * k, cx + ux * 76, cy + uy * 76, "acc", 8), H(f, cx + ux * 62 + nx * 16, cy + uy * 62 + ny * 16, o.P, { cls: "acc" }));
+    if (o.P) s.add(f.arrow(cx + ux * 22 * k, cy + uy * 22 * k, cx + ux * 76, cy + uy * 76, "acc", 8), H(f, cx + ux * 50 + nx * 24, cy + uy * 50 + ny * 24, o.P, { cls: "acc" }));
     if (o.mu) s.add(H(f, px + ux * 30 - nx * 14, py + uy * 30 - ny * 14 + 6, o.mu, { cls: "mut", a: "start" }));
     if (o.et) s.add(H(f, 22, 24, o.et, { a: "start" }));
     if (o.ask) s.add(H(f, 22, 44, o.ask, { cls: "acc", a: "start" }));
@@ -111,7 +111,7 @@
   // =====================================================================================
   // Sol duvar x = 70, ip duvardan (70, yA) küre merkezine doğru. o: {deg, r, cizim (küre süsü), G, ask, ipEt, Lr (true: L ve r yazıları)}
   const kureDuvar = (f, o) => {
-    const s = f.svg(340, 200), wx = 92, r = o.r || 34, yA = 22, a = o.deg * RAD, yc = yA + (r + (o.Lpx || 0)) * Math.cos(a), cx = wx + r;
+    const s = f.svg(340, 200), wx = 92, r = o.r || 34, yA = 36, a = o.deg * RAD, yc = yA + r / Math.tan(a), cx = wx + r; // ip merkezden geçer: tan θ = r / düşey uzaklık
     const dx = cx - wx, dy = yc - yA, d = Math.hypot(dx, dy), ex = cx - (dx / d) * r, ey = yc - (dy / d) * r;
     s.add(f.duvar(wx, 10, 192, -1), f.line(wx, yA, ex, ey), f.dashed(wx + 1, yA, wx + 1, yA + 60), f.dot(wx, yA, 2.5));
     s.add(f.circle(cx, yc, r, "obj"));
@@ -120,10 +120,10 @@
     else if (o.cizim === "saat") s.add(f.line(cx, yc, cx, yc - r * 0.6), f.line(cx, yc, cx + r * 0.45, yc), f.dot(cx, yc, 2));
     else if (o.cizim === "cam") s.add(f.path(`M${cx - r * 0.5},${yc - r * 0.55} Q${cx - r * 0.2},${yc - r * 0.8} ${cx + r * 0.1},${yc - r * 0.7}`, "thin"));
     else if (o.cizim === "samandira") s.add(f.line(cx - r, yc, cx + r, yc, "acc"), f.line(cx, yc - r, cx, yc - r - 8));
-    s.add(H(f, wx + 7, yA + 44, o.aEt || o.deg + "°", { size: 11, a: "start" }));
-    if (o.Tet) s.add(H(f, (wx + ex) / 2 + 14, (yA + ey) / 2 - 14, o.Tet, { cls: "acc", a: "start" }));
+    s.add(f.path(`M${wx},${yA + 15} A15,15 0 0 0 ${wx + 15 * Math.sin(a)},${yA + 15 * Math.cos(a)}`, "thin"), H(f, wx + 6, yA - 14, o.aEt || o.deg + "°", { size: 11, a: "start" }));
+    if (o.Tet) s.add(H(f, wx + 34, yA - 20, o.Tet, { cls: "acc", a: "start" }));
     if (o.ipEt) s.add(H(f, (wx + ex) / 2 + 12, (yA + ey) / 2 - 4, o.ipEt, { cls: "acc", a: "start" }));
-    if (o.ask) s.add(f.arrow(wx + 2, yc, wx + 2 + 58, yc, "acc", 8), H(f, wx + 40, yc + 14, o.ask, { cls: "acc" }));
+    if (o.ask) s.add(f.arrow(wx + 2, yc, wx + 2 + 1.5 * r, yc, "acc", 8), H(f, wx + 1.08 * r, yc + 14, o.ask, { cls: "acc" }));
     if (o.G) s.add(H(f, cx + r + 10, yc + 6, o.G, { a: "start" }));
     if (o.Lr) s.add(H(f, cx + r + 10, yc - 18, o.Lr, { cls: "mut", a: "start" }));
     return s;
@@ -187,9 +187,9 @@
     s.add(f.arrow(cx, cy, x1, y1, "acc", 9), f.arrow(cx, cy, x2, y2, "acc", 9));
     s.add(f.path(`M${cx},${cy} L${x3},${y3}`, "dash"), f.arrow(cx + (x3 - cx) * 0.9, cy + (y3 - cy) * 0.9, x3, y3, "ln", 8));
     s.add(o.ciz(f, cx, cy));
-    s.add(H(f, x1 - 4, y1 + 16, o.e1, { cls: "acc", a: "end" }), H(f, x2 + (o.ang > 90 ? -8 : 8), y2 - 8, o.e2, { cls: "acc", a: o.ang > 90 ? "end" : "start" }));
+    s.add(H(f, x1 + 8, y1 + 4, o.e1, { cls: "acc", a: "start" }), H(f, x2 + (o.ang > 90 ? -8 : 8), y2 - 8, o.e2, { cls: "acc", a: o.ang > 90 ? "end" : "start" }));
     s.add(H(f, x3 + (x3 < cx ? -6 : 6), y3 + (y3 > cy ? 14 : -6), o.e3 || "F₃ = ?", { a: x3 < cx ? "end" : "start" }));
-    if (o.alt) s.add(H(f, 170, 194, o.alt, { cls: "mut" }));
+    if (o.alt) s.add(H(f, 8, 194, o.alt, { cls: "mut", a: "start" }));
     return s;
   };
   const VO3 = (ks) => ({ p: { values: [1, 2, 3, 4, 5, 6] }, k: { values: ks }, ang: "pick(p, 60, 60, 60, 120, 120, 120)", cs: "pick(p, 0.5, 0.5, 0.5, -0.5, -0.5, -0.5)",
@@ -423,7 +423,7 @@
     aile: "v12p1-simetrik-ip", unit: "N", decimals: 0,
     scenarios: [
       { // k1 balkon altında tabela
-        vars: VO6([48, 72, 96, 120], [10, 20, 30]), where: WO6, answer: "T", distractors: DO6, steps: SO6, figure: fO6("tabela", "KAFE"),
+        vars: VO6([48, 72, 96, 120], [10, 20, 30]), where: WO6, answer: "T", distractors: DO6, steps: SO6, figure: fO6("tabela", ["KAFE", "CAFE", "CAFÉ"]),
         text: X((w) => w("{W} N ağırlığındaki bir kafe tabelası, bir balkonun altındaki aralarında {D} cm olan iki kancaya, her biri {L} cm uzunluğundaki iki zincirle asılmıştır. Zincirler tabelanın ortasındaki tek bir halkada birleşiyor ve sistem dengede. Her bir zincirdeki gerilme kuvveti kaç N'dur?",
           "A café sign of weight {W} N hangs from two hooks {D} cm apart under a balcony, by two chains each {L} cm long. The chains meet at a single ring above the middle of the sign and the system is in equilibrium. What is the tension in each chain, in N?",
           "Ein Café-Schild mit der Gewichtskraft {W} N hängt an zwei Haken unter einem Balkon, die {D} cm voneinander entfernt sind, an zwei je {L} cm langen Ketten. Die Ketten treffen sich in einem einzigen Ring über der Mitte des Schilds; das System ist im Gleichgewicht. Wie groß ist die Kraft in jeder Kette, in N?")),

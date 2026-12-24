@@ -42,7 +42,7 @@
     };
     disli(xA, RA, a, "liq", 0);
     disli(xB, RB, b, "liq2", Math.PI);
-    s.add(f.text(xA, cy + RA + 22, a + " diş", { size: 12 }), f.text(xB, cy + RB + 22, b + " diş", { size: 12 }));
+    s.add(f.text(xA, cy + RA + 22, a + f.et(" diş", " teeth", " Zähne"), { size: 12 }), f.text(xB, cy + RB + 22, b + f.et(" diş", " teeth", " Zähne"), { size: 12 }));
     if (o.not) s.add(f.text(150, 214, o.not, { size: 11, cls: "mut" }));
     return s;
   };
@@ -63,17 +63,17 @@
   const SEKIL = {
     "mat-9-harita-olcek": [
       (v, f) => harita(f, v.k, { yol: v.d + " cm" }),
-      (v, f) => harita(f, v.k, { yol: "? cm", baslik: "gerçek uzaklık " + v.R + " km" }),
+      (v, f) => harita(f, v.k, { yol: "? cm", baslik: f.et("gerçek uzaklık ", "real distance ", "wirkliche Entfernung ") + v.R + " km" }),
       (v, f) => harita(f, v.k, { kare: v.s + " cm" }),
-      (v, f) => harita(f, 10 * v.t, { yol: v.d + " cm", baslik: "1. harita" }),
-      (v, f) => harita(f, v.k, { yol: v.d + " cm", baslik: "hız " + v.v + " km/sa" }),
+      (v, f) => harita(f, 10 * v.t, { yol: v.d + " cm", baslik: f.et("1. harita", "map 1", "Karte 1") }),
+      (v, f) => harita(f, v.k, { yol: v.d + " cm", baslik: f.et("hız ", "speed ", "Tempo ") + v.v + " km/sa" }),
     ],
     "mat-9-ekok-periyot": [
       (v, f) => disliler(f, v.g * v.p, v.g * v.q),
-      (v, f) => disliler(f, v.g * v.p, v.g * v.q, { not: "Büyük dişli kaç tur döner?" }),
-      (v, f) => zaman(f, [[v.g * v.p, "1. ışık"], [v.g * v.q, "2. ışık"]], v.g * v.p * v.q),
-      (v, f) => zaman(f, [[v.g * v.p, "1. ışık"], [v.g * v.q, "2. ışık"]], v.g * v.p * v.q, { not: "süre: " + v.n * v.g * v.p * v.q + " sn" }),
-      (v, f) => zaman(f, [[v.a, "1. otobüs"], [v.b, "2. otobüs"], [v.c, "3. otobüs"]], v.L),
+      (v, f) => disliler(f, v.g * v.p, v.g * v.q, { not: f.et("Büyük dişli kaç tur döner?", "how many turns does the big gear make?", "Wie oft dreht sich das große Rad?") }),
+      (v, f) => zaman(f, [[v.g * v.p, f.et("1. ışık", "light 1", "Licht 1")], [v.g * v.q, f.et("2. ışık", "light 2", "Licht 2")]], v.g * v.p * v.q),
+      (v, f) => zaman(f, [[v.g * v.p, f.et("1. ışık", "light 1", "Licht 1")], [v.g * v.q, f.et("2. ışık", "light 2", "Licht 2")]], v.g * v.p * v.q, { not: f.et("süre: ", "time: ", "Zeit: ") + v.n * v.g * v.p * v.q + " sn" }),
+      (v, f) => zaman(f, [[v.a, f.et("1. otobüs", "bus 1", "Bus 1")], [v.b, f.et("2. otobüs", "bus 2", "Bus 2")], [v.c, f.et("3. otobüs", "bus 3", "Bus 3")]], v.L),
     ],
   };
   const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };

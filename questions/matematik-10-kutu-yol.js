@@ -21,9 +21,11 @@
   // ---------- şekil yardımcıları ----------
   // ölçekli düzlem: dünya (W × H birim) → kutu; parcalar: [{ x, y, w, h, cls }]; yazilar: [{ x, y, et, a }]; cizgiler: [{ p, q, cls }]
   const duzlem = (f, W, H, parcalar, yazilar, cizgiler = [], o = {}) => {
-    const PW = 300, PH = 200, pad = 32, k = Math.min((PW - 2 * pad) / W, (PH - 2 * pad) / H), x0 = (PW - k * W) / 2, y0 = (PH - k * H) / 2;
-    const s = f.svg(PW, PH + (o.alt ? 18 : 0)), X = (x) => x0 + k * x, Y = (y) => y0 + k * (H - y);
-    parcalar.forEach((p) => s.add(f.rect(X(p.x), Y(p.y + p.h), k * p.w, k * p.h, p.cls || "obj"), f.rect(X(p.x), Y(p.y + p.h), k * p.w, k * p.h, p.cizgi || "ln")));
+    const PW = 300, PH = 200, pad = 32, k = Math.min((PW - 2 * pad) / W, (PH - 2 * pad) / H);
+    // o.enAz: en dar yazılı parça en az bu kadar px (yatay ölçek açılır; düz yol düz kalır)
+    const kx = o.enAz ? Math.max(k, Math.min((PW - 2 * pad) / W, 44 / o.enAz)) : k, x0 = (PW - kx * W) / 2, y0 = (PH - k * H) / 2;
+    const s = f.svg(PW, PH + (o.alt ? 18 : 0)), X = (x) => x0 + kx * x, Y = (y) => y0 + k * (H - y);
+    parcalar.forEach((p) => s.add(f.rect(X(p.x), Y(p.y + p.h), kx * p.w, k * p.h, p.cls || "obj"), f.rect(X(p.x), Y(p.y + p.h), kx * p.w, k * p.h, p.cizgi || "ln")));
     cizgiler.forEach((c) => s.add(f.line(X(c.p[0]), Y(c.p[1]), X(c.q[0]), Y(c.q[1]), c.cls || "dash")));
     yazilar.forEach((y) => s.add(f.text(X(y.x) + (y.dx || 0), Y(y.y) + (y.dy || 0), y.et, { size: y.size || 12, halo: true, a: y.a || "middle", cls: y.cls })));
     if (o.alt) s.add(f.text(PW / 2, PH + 6, o.alt, { size: 12, cls: "mut" }));
@@ -42,9 +44,9 @@
     const W = x, yz = [{ x: 0, y: 0, dx: -10, dy: 10, et: "A", cls: "b" }, { x: W, y: h, dx: 10, dy: -10, et: o.son || "B", cls: "b" }];
     if (o.genis) yz.push({ x: W / 2, y: 0, dy: 14, et: o.genis });
     if (o.yuks) yz.push({ x: W, y: h / 2, dx: 14, a: "start", et: o.yuks });
-    if (o.yol) yz.push({ x: W / 2, y: h / 2, dx: -10, dy: -10, et: o.yol });
+    if (o.yol) yz.push({ x: W / 2, y: h / 2, dx: -8, dy: -12, a: "end", et: o.yol });
     (o.parcaYazi || []).forEach((t, i) => yz.push({ x: parca[i].x + parca[i].w / 2, y: 0, dy: 14, et: t, size: 11 }));
-    return duzlem(f, W, h, parca, yz, [{ p: [0, 0], q: [W, h], cls: "acc" }], { alt: o.alt });
+    return duzlem(f, W, h, parca, yz, [{ p: [0, 0], q: [W, h], cls: "acc" }], { alt: o.alt, enAz: o.parcaYazi ? Math.min(...gs) : 0 });
   };
   // bahçe ve yollar
   const bahce = (f, W, H, parcalar, yazilar, o = {}) => duzlem(f, W, H, parcalar, yazilar, [], o);
@@ -54,24 +56,24 @@
   const SEKIL = {
     "mat-10-acik-kutu": [
       (v, f) => karton(f, v),
-      (v, f) => karton(f, v, { orta: "taban" }),
-      (v, f) => karton(f, v, { orta: "kalan karton" }),
-      (v, f) => karton(f, v, { alt: "taban çevresi = ?" }),
-      (v, f) => karton(f, { a: v.p + 2 * v.c, b: v.q + 2 * v.c, c: v.c }, { etA: "?", etB: "?", orta: v.p + " cm × " + v.q + " cm taban" }),
+      (v, f) => karton(f, v, { orta: f.et("taban", "base", "Boden") }),
+      (v, f) => karton(f, v, { orta: f.et("kalan karton", "remaining card", "restlicher Karton") }),
+      (v, f) => karton(f, v, { alt: f.et("taban çevresi = ?", "perimeter of the base = ?", "Umfang des Bodens = ?") }),
+      (v, f) => karton(f, { a: v.p + 2 * v.c, b: v.q + 2 * v.c, c: v.c }, { etA: "?", etB: "?", orta: v.p + " cm × " + v.q + f.et(" cm taban", " cm base", " cm Boden") }),
     ],
     "mat-10-karinca-kutu": [
-      (v, f) => acinim(f, [v.p, v.q], v.L, { parcaYazi: [v.p + " cm", v.q + " cm"], yuks: v.L + " cm", alt: "iki yüzün açınımı" }),
-      (v, f) => acinim(f, [3 * v.r], v.h, { genis: "yarım çevre", yuks: v.h + " cm", alt: "silindirin yarısının açınımı" }),
-      (v, f) => acinim(f, [v.a, v.b, v.a, v.b], v.h, { parcaYazi: [v.a + " cm", v.b + " cm", v.a + " cm", v.b + " cm"], yuks: v.h + " cm", son: "A′", alt: "yan yüzlerin açınımı" }),
-      (v, f) => acinim(f, [v.p, v.q], v.L, { parcaYazi: [v.p + " cm", v.q + " cm"], yuks: "?", yol: v.d + " cm", alt: "iki yüzün açınımı" }),
-      (v, f) => acinim(f, [6 * v.r], v.h, { cls: "liq3", genis: "tam çevre", yuks: v.h + " cm", son: "A′", alt: "silindirin yan yüzünün açınımı" }),
+      (v, f) => acinim(f, [v.p, v.q], v.L, { parcaYazi: [v.p + " cm", v.q + " cm"], yuks: v.L + " cm", alt: f.et("iki yüzün açınımı", "net of two faces", "Netz zweier Flächen") }),
+      (v, f) => acinim(f, [3 * v.r], v.h, { genis: f.et("yarım çevre", "half circumference", "halber Umfang"), yuks: v.h + " cm", alt: f.et("silindirin yarısının açınımı", "half of the curved surface, unrolled", "halbe Mantelfläche, abgewickelt") }),
+      (v, f) => acinim(f, [v.a, v.b, v.a, v.b], v.h, { parcaYazi: [v.a + " cm", v.b + " cm", v.a + " cm", v.b + " cm"], yuks: v.h + " cm", son: "A′", alt: f.et("yan yüzlerin açınımı", "net of the side faces", "Netz der Seitenflächen") }),
+      (v, f) => acinim(f, [v.p, v.q], v.L, { parcaYazi: [v.p + " cm", v.q + " cm"], yuks: "?", yol: v.d + " cm", alt: f.et("iki yüzün açınımı", "net of two faces", "Netz zweier Flächen") }),
+      (v, f) => acinim(f, [6 * v.r], v.h, { cls: "liq3", genis: f.et("tam çevre", "full circumference", "ganzer Umfang"), yuks: v.h + " cm", son: "A′", alt: f.et("silindirin yan yüzünün açınımı", "curved surface, unrolled", "Mantelfläche, abgewickelt") }),
     ],
     "mat-9-yuruyus-yolu": [
       (v, f) => bahce(f, v.a + 2 * v.w, v.b + 2 * v.w, [{ x: 0, y: 0, w: v.a + 2 * v.w, h: v.b + 2 * v.w, cls: "liq2" }, { x: v.w, y: v.w, w: v.a, h: v.b, cls: "liq" }], [{ x: v.w + v.a / 2, y: v.w + v.b / 2, et: v.a + " m × " + v.b + " m" }, { x: v.w + v.a / 2, y: v.w / 2, et: v.w + " m", size: 11 }]),
       (v, f) => bahce(f, v.a, v.b, [{ x: 0, y: 0, w: v.a, h: v.b, cls: "liq" }, { x: (v.a - v.w) / 2, y: 0, w: v.w, h: v.b, cls: "liq2", cizgi: "thin" }, { x: 0, y: (v.b - v.w) / 2, w: v.a, h: v.w, cls: "liq2", cizgi: "thin" }], [{ x: v.a / 2, y: 0, dy: 14, et: v.a + " m" }, { x: 0, y: v.b / 2, dx: -6, a: "end", et: v.b + " m" }, { x: v.a / 2, y: v.b, dy: -10, et: v.w + " m" }]),
       (v, f) => bahce(f, v.a, v.b, [{ x: 0, y: 0, w: v.a, h: v.b, cls: "liq2" }, { x: v.w, y: v.w, w: v.a - 2 * v.w, h: v.b - 2 * v.w, cls: "liq" }], [{ x: v.a / 2, y: 0, dy: 14, et: v.a + " m" }, { x: 0, y: v.b / 2, dx: -6, a: "end", et: v.b + " m" }, { x: v.a / 2, y: v.b - v.w / 2, et: v.w + " m", size: 11 }]),
-      (v, f) => bahce(f, v.a + 2 * v.w, v.b + 2 * v.w, [{ x: 0, y: 0, w: v.a + 2 * v.w, h: v.b + 2 * v.w, cls: "liq2", cizgi: "ln thick" }, { x: v.w, y: v.w, w: v.a, h: v.b, cls: "liq" }], [{ x: v.w + v.a / 2, y: v.w + v.b / 2, et: v.a + " m × " + v.b + " m" }, { x: v.w + v.a / 2, y: v.w / 2, et: v.w + " m", size: 11 }], { alt: "dış kenara çit" }),
-      (v, f) => bahce(f, v.a + 2 * v.w, v.a + 2 * v.w, [{ x: 0, y: 0, w: v.a + 2 * v.w, h: v.a + 2 * v.w, cls: "liq2" }, { x: v.w, y: v.w, w: v.a, h: v.a, cls: "liq3" }], [{ x: v.w + v.a / 2, y: v.w + v.a / 2, et: "havuz " + v.a + " m" }, { x: v.w + v.a / 2, y: v.w / 2, et: "?", size: 11 }]),
+      (v, f) => bahce(f, v.a + 2 * v.w, v.b + 2 * v.w, [{ x: 0, y: 0, w: v.a + 2 * v.w, h: v.b + 2 * v.w, cls: "liq2", cizgi: "ln thick" }, { x: v.w, y: v.w, w: v.a, h: v.b, cls: "liq" }], [{ x: v.w + v.a / 2, y: v.w + v.b / 2, et: v.a + " m × " + v.b + " m" }, { x: v.w + v.a / 2, y: v.w / 2, et: v.w + " m", size: 11 }], { alt: f.et("dış kenara çit", "fence along the outer edge", "Zaun am äußeren Rand") }),
+      (v, f) => bahce(f, v.a + 2 * v.w, v.a + 2 * v.w, [{ x: 0, y: 0, w: v.a + 2 * v.w, h: v.a + 2 * v.w, cls: "liq2" }, { x: v.w, y: v.w, w: v.a, h: v.a, cls: "liq3" }], [{ x: v.w + v.a / 2, y: v.w + v.a / 2, et: f.et("havuz ", "pool ", "Becken ") + v.a + " m" }, { x: v.w + v.a / 2, y: v.w / 2, et: "?", size: 11 }]),
     ],
   };
   const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };

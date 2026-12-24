@@ -159,7 +159,7 @@
           for (let i = 0; i < 3; i++) s.add(f.rect(40 + i * ar - 9, y - 12, 18, 10, "obj", 2));
           s.add(f.dimH(40, 40 + ar, y - 22, "?", false), f.text(40 + 3 * ar + 10, y - 6, "…", { a: "start" }));
           s.add(f.rect(10, y - 30, 12, 30, "ghost"), f.rect(318, y - 30, 12, 30, "ghost"));
-          s.add(f.dimH(20, 320, y + 26, "L = " + f.n(v.L, 1) + " km", true), f.arrow(250, y - 28, 290, y - 28), f.text(270, y - 36, f.n(v.v) + " km/h", { size: 11, halo: true }));
+          s.add(f.dimH(20, 320, y + 26, "L = " + f.n(v.L, 1) + " km", true), f.arrow(250, y - 28, 290, y - 28), f.text(270, y - 42, f.n(v.v) + " km/h", { size: 11, halo: true }));
           notlar(f, s, [FC(f, "her ", "every ", "alle ") + f.n(v.T) + FC(f, " dk'da bir tren", " min a train", " min ein Zug")]);
           return s;
         },

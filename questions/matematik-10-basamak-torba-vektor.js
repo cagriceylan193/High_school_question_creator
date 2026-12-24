@@ -24,7 +24,7 @@
     const W = 320, H = 220, x0 = 46, y0 = 186, s = f.svg(W, H), ymax = a + b * (N - 1), sx = (W - x0 - 50) / N, sy = (y0 - 24) / (Math.max(ymax, o.tavan || 0) * 1.08);
     const X = (t) => x0 + t * sx, Y = (v) => y0 - v * sy;
     s.add(f.arrow(x0, y0, W - 10, y0, "thin", 7), f.arrow(x0, y0, x0, 12, "thin", 7));
-    s.add(f.text(W - 8, y0 + 16, "saat", { size: 11, cls: "mut", a: "end" }), f.text(x0 + 6, 14, "ücret (TL)", { size: 11, cls: "mut", a: "start" }));
+    s.add(f.text(W - 8, y0 + 16, f.et("saat", "hours", "Stunden"), { size: 11, cls: "mut", a: "end" }), f.text(x0 + 6, 14, f.et("ücret (TL)", "price (TL)", "Preis (TL)"), { size: 11, cls: "mut", a: "start" }));
     for (let k = 0; k < N; k++) {
       const v = a + b * k;
       s.add(f.line(X(k), Y(v), X(k + 1), Y(v), "plot"), f.circle(X(k), Y(v), 3.5, "obj"), f.circle(X(k), Y(v), 3.5, "ln"), f.dot(X(k + 1), Y(v), 3.5));
@@ -70,24 +70,24 @@
   const SEKIL = {
     "mat-10-basamak-grafik": [
       (v, f) => basamak(f, v.a, v.b, 6, { isaret: [v.n + 0.5] }),
-      (v, f) => basamak(f, v.a, v.b, 6, { tavan: v.B, tavanEt: "bütçe " + v.B + " TL" }),
+      (v, f) => basamak(f, v.a, v.b, 6, { tavan: v.B, tavanEt: f.et("bütçe ", "budget ", "Budget ") + v.B + " TL" }),
       (v, f) => basamak(f, v.a, v.b, 6, { isaret: [v.n1 + 0.5, v.n2 + 0.25] }),
       (v, f) => basamak(f, v.a, v.b, 5, { etY: [v.a, v.a + 2 * v.b] }),
-      (v, f) => basamak(f, v.a, v.b, 7, { tavan: v.D, tavanEt: "günlük " + v.D + " TL" }),
+      (v, f) => basamak(f, v.a, v.b, 7, { tavan: v.D, tavanEt: f.et("günlük ", "day ticket ", "Tagesticket ") + v.D + " TL" }),
     ],
     "mat-10-torba-olasilik": [
       (v, f) => torba(f, [["liq2", "T", v.r], ["liq", "M", v.m], ["liq3", "P", v.g]]),
-      (v, f) => torba(f, [["liq2", "T", v.r], ["liq", "M", v.m], ["liq3", "P", v.g]], { alt: "geri atılmadan iki çekiliş" }),
-      (v, f) => torba(f, [["liq2", "T", v.r], ["liq", "M", v.m], ["liq3", "P", v.g]], { alt: "çekilen top geri atılır" }),
-      (v, f) => torba(f, [["liq2", "T", v.r], ["liq", "M", v.m], ["liq3", "P", v.g]], { alt: "kaç turuncu top eklenmeli?" }),
-      (v, f) => torba(f, [["liq2", "T", v.r], ["liq", "M", v.m], ["liq3", "P", v.g]], { alt: "gözler kapalı çekiliyor" }),
+      (v, f) => torba(f, [["liq2", f.et("T", "O", "O"), v.r], ["liq", f.et("M", "B", "B"), v.m], ["liq3", f.et("P", "P", "V"), v.g]], { alt: f.et("geri atılmadan iki çekiliş", "two draws, no replacement", "zwei Züge ohne Zurücklegen") }),
+      (v, f) => torba(f, [["liq2", f.et("T", "O", "O"), v.r], ["liq", f.et("M", "B", "B"), v.m], ["liq3", f.et("P", "P", "V"), v.g]], { alt: f.et("çekilen top geri atılır", "the drawn ball is put back", "gezogene Kugel wird zurückgelegt") }),
+      (v, f) => torba(f, [["liq2", f.et("T", "O", "O"), v.r], ["liq", f.et("M", "B", "B"), v.m], ["liq3", f.et("P", "P", "V"), v.g]], { alt: f.et("kaç turuncu top eklenmeli?", "how many orange balls to add?", "wie viele orange Kugeln dazu?") }),
+      (v, f) => torba(f, [["liq2", f.et("T", "O", "O"), v.r], ["liq", f.et("M", "B", "B"), v.m], ["liq3", f.et("P", "P", "V"), v.g]], { alt: f.et("gözler kapalı çekiliyor", "drawn blindfolded", "mit verbundenen Augen gezogen") }),
     ],
     "mat-11-vektor": [
       (v, f) => duzlem(f, Math.max(v.ax, v.bx) + 2, Math.max(v.ay, v.by) + 2, [{ p: [v.ax, v.ay], q: [v.bx, v.by], et: "AB" }], [{ p: [v.ax, v.ay], ad: "A" }, { p: [v.bx, v.by], ad: "B", dx: 10, dy: -10 }]),
       (v, f) => duzlem(f, v.p + 2, v.q + 2, [{ p: [1, 1], q: [1 + v.a, 1 + v.b], et: "u" }, { p: [1 + v.a, 1 + v.b], q: [1 + v.p, 1 + v.q], et: "v" }, { p: [1, 1], q: [1 + v.p, 1 + v.q], cls: "dash" }]),
       (v, f) => duzlem(f, Math.max(v.a, v.c) + 2, Math.max(v.b, v.e) + 2, [{ p: [0, 0], q: [v.a, v.b], et: "u" }, { p: [0, 0], q: [v.c, v.e], et: "v" }], [], { eksen: true }),
       (v, f) => duzlem(f, Math.max(v.bx, v.cx) + 2, Math.max(v.dy, v.cy) + 2, [{ p: [v.ax, v.ay], q: [v.bx, v.by], cls: "ln" }, { p: [v.ax, v.ay], q: [v.dx, v.dy], cls: "ln" }], [{ p: [v.ax, v.ay], ad: "A" }, { p: [v.bx, v.by], ad: "B", dx: 10 }, { p: [v.dx, v.dy], ad: "D", dx: -10, dy: -8 }], { eksen: true }),
-      (v, f) => duzlem(f, Math.max(v.a, v.c) + 2, v.b + 2, [{ p: [1, 1], q: [1 + v.a, 1], et: v.a + " doğu" }, { p: [1 + v.a, 1], q: [1 + v.a, 1 + v.b], et: v.b + " kuzey" }, { p: [1 + v.a, 1 + v.b], q: [1 + v.a - v.c, 1 + v.b], et: v.c + " batı" }], [{ p: [1, 1], ad: "B" }]),
+      (v, f) => duzlem(f, Math.max(v.a, v.c) + 2, v.b + 2, [{ p: [1, 1], q: [1 + v.a, 1], et: v.a + f.et(" doğu", " east", " Ost") }, { p: [1 + v.a, 1], q: [1 + v.a, 1 + v.b], et: v.b + f.et(" kuzey", " north", " Nord") }, { p: [1 + v.a, 1 + v.b], q: [1 + v.a - v.c, 1 + v.b], et: v.c + f.et(" batı", " west", " West") }], [{ p: [1, 1], ad: "B" }]),
     ],
   };
   const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };

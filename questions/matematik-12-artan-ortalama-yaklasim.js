@@ -39,7 +39,7 @@
     const s = f.svg(320, 210), x0 = 40, y0 = 180, w = 250, h = 150, P = (x, yv) => [x0 + (x / X) * w, y0 - (yv / ymax) * h], pts = [];
     for (let i = 0; i <= 240; i++) { const x = (X * i) / 240; pts.push(P(x, fn(x))); }
     s.add(f.poly([P(0, 0), ...pts, P(X, 0)], "liq"), f.polyline(pts, "plot"));
-    s.add(f.arrow(x0 - 6, y0, x0 + w + 16, y0, "thin"), f.arrow(x0, y0 + 6, x0, y0 - h - 16, "thin"), f.text(x0 + w + 18, y0 - 6, o.xe || "t", { size: 11 }), f.text(x0 - 8, y0 - h - 14, o.ye || "v", { size: 11, a: "end" }));
+    s.add(f.arrow(x0 - 6, y0, x0 + w + 16, y0, "thin"), f.arrow(x0, y0 + 6, x0, y0 - h - 16, "thin"), f.text(x0 + w + 18, y0 - 11, o.xe || "t", { size: 11 }), f.text(x0 - 8, y0 - h - 14, o.ye || "v", { size: 11, a: "end" }));
     s.add(f.line(P(X, 0)[0], y0, P(X, 0)[0], y0 + 5, "thin"), f.text(P(X, 0)[0], y0 + 16, o.Xet != null ? o.Xet : String(X), { size: 11, cls: "b" }), f.text(x0 - 4, y0 + 14, "0", { size: 10, a: "end" }));
     if (o.ort != null) { const yy = P(0, o.ort)[1]; s.add(f.line(x0, yy, x0 + w, yy, "dash"), f.text(x0 + w + 4, yy + 4, o.ortEt || "?", { size: 12, cls: "b", a: "start" })); }
     (o.ek || []).forEach((e) => s.add(e(P)));

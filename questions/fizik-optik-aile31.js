@@ -109,13 +109,13 @@
       const xs = 40, ya = 84, xa = xs + o.a * sc, xd = xs + o.D * sc, hh = (o.h / 2) * sc, gh = hh * o.D / o.a;
       s.add(f.line(xd, ya - 90, xd, ya + 90, "screen"), f.line(xs, ya, xd, ya, "thin"), f.line(xs, ya, xd, ya - gh, "dash"), f.line(xs, ya, xd, ya + gh, "dash"),
         f.rect(xa - 3, ya - hh, 6, 2 * hh, "obj"), f.line(xd, ya - gh, xd, ya + gh, "acc"), f.circle(xs, ya, 5, "obj"), f.text(xs, ya - 14, "S", { cls: "b", halo: true }),
-        f.dimH(xs, xa, 156, o.aEt, true, true), f.dimH(xs, xd, 180, o.DEt, true, true), f.dimV(xa + 14, ya - hh, ya + hh, o.hEt, false, true),
+        f.dimH(xs, xa, 156, o.aEt, true, true), f.dimH(xs, xd, 180, o.DEt, true, true), f.dimV(xa + 14, ya - hh, ya + hh, "", false), f.text(xa + 6, ya + hh + 14, o.hEt, { cls: "mut", halo: true }),
         f.text(xd - 8, Math.max(12, ya - gh - 12), FC(f, "gölge = ?", "shadow = ?", "Schatten = ?"), { a: "end", cls: "b", halo: true }));
     } else {
       const ys = 18, xc = 150, ya = ys + o.a * sc * 0.55, yd = ys + o.D * sc * 0.55, k = 0.55, hh = (o.h / 2) * sc, gh = hh * o.D / o.a;
       s.add(f.line(xc - 130, yd, xc + 130, yd, "ln thick"), f.line(xc, ys, xc, yd, "thin"), f.line(xc, ys, xc - gh, yd, "dash"), f.line(xc, ys, xc + gh, yd, "dash"),
         f.rect(xc - hh, ya - 3, 2 * hh, 6, "obj"), f.line(xc - gh, yd, xc + gh, yd, "acc"), f.circle(xc, ys, 5, "obj"), f.text(xc + 14, ys, "S", { cls: "b", halo: true }),
-        f.dimV(xc - 150 + 20, ys, ya, o.aEt, true, true), f.dimV(xc + 160, ys, yd, o.DEt, false, true), f.dimH(xc - hh, xc + hh, ya + 16, o.hEt, true, true),
+        f.dimV(xc - 150 + 20, ys, ya, o.aEt, true, true), f.dimV(xc + 160, ys, yd, o.DEt, false, true), f.dimH(xc - hh, xc + hh, ya + 16, "", true), f.text(xc + hh + 22, ya + 14, o.hEt, { a: "start", cls: "mut", halo: true }),
         f.text(xc + gh + 6, yd - 12, FC(f, "gölge = ?", "shadow = ?", "Schatten = ?"), { a: "start", cls: "b", halo: true }), f.text(xc - 128, yd + 12, FC(f, "zemin", "floor", "Boden"), { a: "start", cls: "mut", halo: true }));
     }
     return s;

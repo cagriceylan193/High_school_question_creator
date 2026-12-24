@@ -266,7 +266,7 @@
           s.add(`<g transform="rotate(${ang.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})">` + f.nesne("cart", cx - 13, cy - 16, 26, 16, "") + "</g>");
           s.add(f.text(cx + 22, cy - 14, f.$("m") + " kg", { a: "start", halo: true }), f.dimV(x0 - 14, yb - H, yb, "h = " + f.$("h") + " cm", true, true));
           s.add(f.rect(xK, yb - 3, xL - xK, 3, "liq2"), f.text(xK, yb + 20, "K"), f.text(xL, yb + 20, "L"), f.text((xK + xL) / 2, yb - 14, "μ = " + f.$("mu"), { cls: "mut", halo: true }));
-          s.add(f.dimH(xK, xL, yb + 28, f.$("d") + " cm", true, true));
+          s.add(f.dimH(xK, xL, yb + (f.dimHalo ? 38 : 28), f.$("d") + " cm", true, true));
           s.add(f.yayCiz(xw - 50, yb - 12, xw, yb - 12, 8, 6), f.rect(xw - 55, yb - 22, 5, 18, "obj", 1), f.text(xw - 25, yb - 58, "k = " + f.$("k") + " N/m", { cls: "mut", halo: true }));
           return s;
         },
