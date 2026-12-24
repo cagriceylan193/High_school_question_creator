@@ -177,12 +177,12 @@ S["fiz12-vektor-ust-uste-boru-orta"] = (s) => {
   if (k === 1) return boR(boHendek(s.r, s.r, s.D, s.W).P, 1);
   if (k === 2) { const D = 2 * s.r + 2 * s.r * boC(s.j); return boR(s.N / boHendek(s.r, s.r, D, 1).N, 1); }
   if (k === 3) { let lo = 2 * s.r * 1.0001, hi = 4 * s.r * 0.9999; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (boHendek(s.r, s.r, m, s.W).N < s.Nm) lo = m; else hi = m; } return boR(lo, 2); }
-  const g = [0, 0.4, 0.8][s.i - 1], q = boPir(1, g, s.W); return boR(k === 4 ? q.P : q.f, 1);
+  const g = [0.4, 0.8, 1.2][s.i - 1], q = boPir(1, g, s.W); return boR(k === 4 ? q.P : q.f, 1);
 };
 S["fiz12-vektor-ust-uste-boru-zor"] = (s) => {
   const k = s.kurgu;
   if (k === 1) return boR(boHendek(s.r1, s.r2, s.D, s.W).P, 1);
-  if (k === 2) { const g = [0, 0.4, 0.8][s.i - 1], q = boPir(1, g, 1); return boR(q.f / 1.5, 2); }
+  if (k === 2) { const g = [0.4, 0.8, 1.2][s.i - 1], q = boPir(1, g, 1); return boR(q.f / 1.5, 2); }
   if (k === 3) { const D = 2 * s.r + 2 * s.r * boC(s.j), N = boHendek(s.r, s.r, D, s.W2).N; return boR(Math.hypot(N, s.W1 + s.W2), 1); }
   if (k === 4) { let lo = 0, hi = 2 * s.r * 0.999; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (boPir(s.r, m, s.W).P < s.P) lo = m; else hi = m; } return boR(lo, 2); }
   { const D = 2 * s.r + 2 * s.r * boC(s.j); return boR(boHendek(s.r, s.r, D, s.W + s.F).N, 1); }
