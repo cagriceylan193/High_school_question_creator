@@ -431,4 +431,235 @@ S["fiz12-atom-moderator-acik"] = { parts: {
   2: (s) => mor(mor(Math.log(s.E0 * 1e6 / 0.025), 1) / [0.725, 0.158][s.i - 1], 0),
 } };
 
+// a12-zincir-denge: çekirdek sayıları küçük zaman adımlarıyla (dN/dt = −λN, ürün +λN) sayısal ilerletilir; denge,
+// uzun benzetim sonundaki N_Y/N_X oranından; birikme ise benzetimle okunur. λ = ln 2/T½ (verilen 0,693 ile).
+const zdR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const zdSim = (lam, N0, tSon, adim = 20000) => { // lam: [λ1, λ2, ...] zincir; N0: başlangıç dizisi
+  let N = N0.slice(); const h = tSon / adim;
+  for (let i = 0; i < adim; i++) { const d = N.map((n, j) => -lam[j] * n + (j > 0 ? lam[j - 1] * N[j - 1] : 0)); N = N.map((n, j) => n + h * d[j]); }
+  return N;
+};
+const zdDenge = (Tlist) => { // Tlist: yarı ömürler (aynı birim); dengedeki N_j/N_0
+  const lam = Tlist.map((T) => Math.log(2) / T), tSon = 40 * Math.max(...Tlist.slice(1)), N = zdSim(lam, [1].concat(Tlist.slice(1).map(() => 0)), tSon, 40000);
+  return N.map((n) => n / N[0]);
+};
+const zdBirik = (TY, t) => { const lam = [1e-12, Math.log(2) / TY], N = zdSim(lam, [1, 0], t, 20000); return (lam[1] * N[1]) / (lam[0] * N[0]); }; // A_Y/A_X
+S["fiz12-atom-zincir-denge-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return zdR(s.NX * 1e4 * zdDenge([s.TX * 365, s.TY])[1], 2);
+  if (k === 2) return zdR((0.693 * s.NX * 1e20) / (s.TX * 365 * 86400) / 1e6, 2);
+  if (k === 3) return zdR(100 * zdBirik(s.TY, s.t), 1);
+  if (k === 4) { let lo = 0, hi = 50 * s.TY; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (zdBirik(s.TY, m) < s.fr) lo = m; else hi = m; } return zdR(lo, 1); }
+  return zdR(s.mX * 1e6 * zdDenge([s.TX * 365, s.TY])[1] * (s.AY / s.AX), 2);
+};
+S["fiz12-atom-zincir-denge-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let lo = 1, hi = 1e5; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (s.TY / (m * 365) * s.NX * 1e4 > s.NY) lo = m; else hi = m; } return zdR(lo, 0); }
+  if (k === 2) { let lo = 0.01, hi = 100; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (zdBirik(m, s.t) > s.r) lo = m; else hi = m; } return zdR(lo, 2); }
+  if (k === 3) return zdR((2 * 0.693 * s.NX * 1e20) / (s.TX * 365 * 86400) / 1e6, 2);
+  if (k === 4) return zdR(s.AXv * zdBirik(s.TY, s.t), 2);
+  { const AY = s.AXv * 1e6 * zdBirik(s.TY, s.n * s.TY); return zdR((AY * s.TY * 86400) / 0.693 / 1e12, 2); }
+};
+S["fiz12-atom-zincir-denge-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return zdR((s.TYd / (s.TX * 365 * 24 * 60)) * 1e9, 2);
+  if (k === 2) return zdR(s.NX * 1e4 * zdDenge([s.TX * 365, s.TY, s.TZ])[2], 2);
+  if (k === 3) return zdR(1 + zdBirik(s.TY, s.t), 2);
+  if (k === 4) { let lo = 0, hi = 50 * s.TY; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (100 * (1 - zdBirik(s.TY, m)) > s.p) lo = m; else hi = m; } return zdR(lo, 1); }
+  { const NXNY = ((s.mX * 1e6) / s.AX) / (s.mY / s.AY); return zdR((s.TY * NXNY) / 365, 0); }
+};
+S["fiz12-atom-zincir-denge-acik"] = { parts: {
+  0: (s) => zdR((0.693 * s.NX * 1e20) / (s.TX * 365 * 86400) / 1e6, 2),
+  1: (s) => zdR(s.NX * 1e4 * zdDenge([s.TX * 365, s.TY])[1], 2),
+  2: (s) => { let lo = 0, hi = 50 * s.TY; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (zdBirik(s.TY, m) < 0.9) lo = m; else hi = m; } return zdR(lo, 1); },
+} };
+
+// a12-bohr-akim: elektronun yörüngedeki konumu zamanla ilerletilip bir referans yarı doğrudan geçiş sayısı sayılır
+// (periyot ve akım bu sayımdan), çekirdekteki alan Biot–Savart toplamıyla, manyetik moment yörünge çokgeninin alanıyla bulunur.
+const bkR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const bkYor = (n, Z) => ({ r: (5.3e-11 * n * n) / Z, v: (2.2e6 * Z) / n });
+const bkPer = (n, Z) => { // geçiş sayımı: θ = v·t/r; 0 açısından geçişler
+  const { r, v } = bkYor(n, Z), dt = r / v / 200; let th = 0, t = 0, gec = [];
+  while (gec.length < 6) { const nt = th + (v * dt) / r; if (Math.floor(nt / (2 * Math.PI)) > Math.floor(th / (2 * Math.PI))) gec.push(t + (dt * (2 * Math.PI * Math.ceil(th / (2 * Math.PI) + 1e-12) - th)) / (nt - th)); th = nt; t += dt; }
+  return (gec[5] - gec[0]) / 5;
+};
+const bkAkim = (n, Z) => 1.6e-19 / bkPer(n, Z);
+const bkB = (n, Z) => { const { r } = bkYor(n, Z), I = bkAkim(n, Z), N = 4000; let B = 0; for (let i = 0; i < N; i++) { const a = (2 * Math.PI * i) / N, dl = (2 * Math.PI * r) / N; B += (1e-7 * I * dl) / (r * r); } return B; }; // dl ⊥ r̂
+const bkMu = (n, Z) => { const { r } = bkYor(n, Z), N = 4000; let A = 0; for (let i = 0; i < N; i++) { const a1 = (2 * Math.PI * i) / N, a2 = (2 * Math.PI * (i + 1)) / N; A += 0.5 * r * r * (Math.cos(a1) * Math.sin(a2) - Math.cos(a2) * Math.sin(a1)); } return bkAkim(n, Z) * A; };
+S["fiz12-atom-bohr-akim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return bkR(bkPer(s.n, 1) * 1e16, 2);
+  if (k === 2) return bkR(bkAkim(s.n, 1) * 1e3, 3);
+  if (k === 3) return bkR(bkYor(s.n, 1).v / 1e6, 3);
+  if (k === 4) return bkR(1 / bkPer(s.n, 1) / 1e15, 3);
+  return bkR(bkYor(s.n, s.Z).r * 1e9, 3);
+};
+S["fiz12-atom-bohr-akim-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return bkR(bkMu(s.n, 1) * 1e24, 2);
+  if (k === 2) return bkR(bkB(s.n, 1), 2);
+  if (k === 3) return bkR(bkAkim(s.n1, 1) / bkAkim(s.n2, 1), 0);
+  if (k === 4) return bkR((s.tau * 1e-9) / bkPer(s.n, 1) / 1e6, 2);
+  { const { r, v } = bkYor(s.n, 1); return bkR(9.1e-31 * v * r * 1e34, 2); }
+};
+S["fiz12-atom-bohr-akim-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return bkR(bkAkim(s.n, s.Z) * 1e3, 3);
+  if (k === 2) return bkR(bkB(s.n, s.Z), 1);
+  if (k === 3) return bkR((bkMu(s.n1, 1) - bkMu(s.n2, 1)) * 1e24, 2);
+  if (k === 4) { const K = (13.6 / (s.n * s.n)) * 1.6e-19; return bkR(Math.sqrt((2 * K) / 9.1e-31) / 1e6, 2); }
+  { let best = 1, e = 1e9; for (let n = 1; n <= 10; n++) { const d = Math.abs(bkMu(n, 1) * 1e24 - s.mu); if (d < e) { e = d; best = n; } } return best; }
+};
+S["fiz12-atom-bohr-akim-acik"] = { parts: {
+  0: (s) => bkR(bkPer(s.n, 1) * 1e16, 2),
+  1: (s) => bkR(bkAkim(s.n, 1) * 1e3, 3),
+  2: (s) => bkR(bkB(s.n, 1), 3),
+} };
+
+// a12-pozitronyum: hidrojen verilerinden (13,6 eV, 0,053 nm; çekirdek sonsuz ağır) indirgenmiş kütle oranıyla ölçeklenir:
+// μ = m₁m₂/(m₁ + m₂); E ∝ μ, yarıçap ∝ 1/μ. Hız ve kuvvet, kütle merkezi çevresinde Coulomb kuvveti = merkezcil kuvvet ile bulunur.
+const pzR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const pzMu = (m1, m2) => m1 * m2 / (m1 + m2); // m_e biriminde
+const pzE = (n, m = 1) => 13.6 * pzMu(m, m) / (n * n); // bağlanma enerjisi (eV), parçacık + karşıt parçacık (kütle m·m_e)
+const pzD = (n) => 0.053 * n * n / pzMu(1, 1); // nm
+const pzFoton = (a, b) => pzE(b) - pzE(a); // a → b (a > b), eV
+S["fiz12-atom-pozitronyum-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return pzR(pzE(s.n), 2);
+  if (k === 2) return pzR(pzD(s.n), 3);
+  if (k === 3) return pzR(pzFoton(s.n2, s.n1), 2);
+  if (k === 4) { const EH = 1240 / s.lh, EPs = EH * pzMu(1, 1) / 1; return Math.round(1240 / EPs); }
+  return Math.round(1240 / pzFoton(s.n2, s.n1));
+};
+S["fiz12-atom-pozitronyum-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { for (let n = s.n1 + 1; n < 50; n++) if (Math.abs(pzFoton(n, s.n1) - s.E) < 0.002) return n; return -1; }
+  if (k === 2) return pzR(pzE(s.n) * pzMu(1, 1) / 1 * 1, 2); // eşit kütleler: K_e = |E|/2 = |E|·μ/m_e
+  if (k === 3) return Math.round(1240 / pzE(s.n));
+  if (k === 4) return 2 * 511 - s.E1 - s.E2;
+  return pzR(s.v * 1e6 * 142e-9 * 100, 1);
+};
+S["fiz12-atom-pozitronyum-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return pzR(pzFoton(s.n2, 1) - 13.6 / (s.m * s.m), 2);
+  if (k === 2) { const d = pzD(s.n) * 1e-9, ke2 = 9e9 * 1.6e-19 * 1.6e-19; return pzR(Math.sqrt(ke2 / (2 * 9.1e-31 * d)) / 1e6, 2); } // m v²/(d/2) = ke²/d²
+  if (k === 3) { const d = pzD(s.n) * 1e-9; return pzR(9e9 * 1.6e-19 * 1.6e-19 / (d * d) / 1e-9, 2); }
+  if (k === 4) return pzR(pzE(s.n, s.q), 1);
+  return pzR(pzFoton(s.i + 1, 1) - s.W, 2);
+};
+S["fiz12-atom-pozitronyum-acik"] = { parts: {
+  0: (s) => pzR(pzE(s.n), 2),
+  1: (s) => pzR(pzD(s.n), 3),
+  2: (s) => Math.round(1240 / pzFoton(s.n, 1)),
+} };
+
+// a12-zeeman: alt düzey enerjileri E(m) = m·μ_B·B tek tek hesaplanır; çizgilerin dalga boyları λ = hc/E farkından
+// (yaklaşıklık kullanmadan) bulunur ve ayrılma iki dalga boyunun farkı olarak alınır. μ_B = 5,79·10⁻⁵ eV/T.
+const zmMu = 5.79e-5, zmH = 4.14e-15, zmHC = 1240, zmK = 8.62e-5;
+const zmR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const zmBol = (fn, lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (fn(lo) * fn(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+const zmE = (m, B) => m * zmMu * B;
+// λ (nm) ve B için komşu bileşenlerin dalga boyu farkı (pm): E₀ = hc/λ; bileşenler E₀ + m·μ_B·B
+const zmDl = (lam, B) => { const E0 = zmHC / lam; return (zmHC / (E0 - zmE(1, B) / 2) - zmHC / (E0 + zmE(1, B) / 2)) * 1000; };
+S["fiz12-atom-zeeman-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return zmR((zmE(1, s.B) - zmE(0, s.B)) / 1e-5, 2);
+  if (k === 2) { let n = 0; for (let m = -s.l; m <= s.l; m++) n++; return n; }
+  if (k === 3) return zmR((zmE(1, s.B) - zmE(0, s.B)) / zmH / 1e9, 1);
+  if (k === 4) return zmR((zmE(s.m2, s.B) - zmE(s.m1, s.B)) / 1e-5, 2);
+  return zmR(zmDl(s.lam, s.B), 1);
+};
+S["fiz12-atom-zeeman-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return zmR(zmBol((B) => zmDl(s.lam, B) - s.dl, 0, 100), 2);
+  if (k === 2) return zmR(zmBol((B) => zmE(1, B) / zmH / 1e9 - s.df, 0, 100), 2);
+  if (k === 3) return zmR(zmBol((B) => (zmE(0.5, B) - zmE(-0.5, B)) * 2 / zmH / 1e9 - s.fg, 0, 100), 3);
+  if (k === 4) return zmR(3e8 / (zmE(1, s.B) / zmH) * 100, 2);
+  return zmR(zmDl(s.l2, 1) / zmDl(s.l1, 1), 2);
+};
+S["fiz12-atom-zeeman-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const E0 = zmHC / s.lam; return zmR((zmHC / (E0 - zmE(1, s.B)) - zmHC / (E0 + zmE(1, s.B))) * 1000, 1); }
+  if (k === 2) return zmR(s.lam / (zmDl(s.lam, s.B) / 1000) / 1000, 1);
+  if (k === 3) return zmR(s.lam / (zmDl(s.lam, s.B) / 1000) / s.m / 1000, 1);
+  if (k === 4) return zmR(zmBol((B) => zmE(1, B) - zmK * s.T, 0, 1000), 2);
+  return zmR(zmBol((B) => 2 * zmDl(s.lam, B) - s.dt, 0, 100), 2);
+};
+S["fiz12-atom-zeeman-acik"] = { parts: {
+  0: (s) => zmR(zmE(1, s.B) / 1e-5, 2),
+  1: (s) => zmR(zmDl(s.lam, s.B), 1),
+  2: (s) => zmR(zmE(1, s.B) / zmH / 1e9, 1),
+} };
+
+// a12-hidrojen-21cm: hidrojenin aşırı ince geçişi f₀ = 1420 MHz. Foton enerjisi hf₀; birinci mertebe Doppler
+// (frekansla verilen soruda Δf/f₀ = v/c, dalga boyuyla verilende Δλ/λ₀ = v/c); dönme süresi 2πR/v; ısıl hız √(2kT/m);
+// Hubble uzaklığı cz/H₀. Birimler SI'ya çevrilip hesaplanır.
+const hiR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const hiC = 3e8, hiF0 = 1420e6, hiHJ = 6.63e-34, hiHE = 4.14e-15, hiL0 = hiC / hiF0;
+S["fiz12-atom-hidrojen-21cm-kolay"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) return hiR((s.P * 1e-18) / (hiHJ * hiF0) / 1e6, 2);
+  if (q === 2) return Math.round(hiF0 * (s.v * 1e3) / hiC / 1e3);
+  if (q === 3) return hiR(s.e / (hiHE * hiF0) / 1e6, 2);
+  if (q === 4) return hiR(hiC / (s.fp * 1e6) * 100, 3);
+  return hiR(1.24e-6 / (s.lam / 100) * 1e6, 2); // metinde hc = 1,24·10⁻⁶ eV·m verilir
+};
+S["fiz12-atom-hidrojen-21cm-orta"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) return Math.round(hiC * (hiF0 - s.fp * 1e6) / hiF0 / 1e3);
+  if (q === 2) return Math.round(hiC * (hiL0 - s.lp / 100) / hiL0 / 1e3);
+  if (q === 3) return hiR(hiC * (s.d * 1e6) / (2 * hiF0) / 1e3, 1);
+  if (q === 4) return Math.round(s.E * 1e-6 / hiHE / 1e6);
+  return hiR(hiL0 * (s.v * 1e3) / hiC * 1e6, 1);
+};
+S["fiz12-atom-hidrojen-21cm-zor"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) { const v = hiC * (s.d * 1e6) / (2 * hiF0); return Math.round(2 * Math.PI * s.R * 3.09e19 / v / 3.15e13); }
+  if (q === 2) return hiR(hiF0 * (1 - (s.v - s.u) * 1e3 / hiC) / 1e6, 3);
+  if (q === 3) { const v = Math.sqrt(2 * 1.38e-23 * s.T / 1.67e-27); return hiR(hiF0 * v / hiC / 1e3, 2); }
+  if (q === 4) return hiR(hiHE * hiF0 / (8.62e-5 * s.T) / 1e-4, 2);
+  const z = (s.lp / 100) / hiL0 - 1; return hiR(hiC * z / 1e3 / 70, 1);
+};
+S["fiz12-atom-hidrojen-21cm-acik"] = { parts: {
+  0: (s) => hiR((s.P * 1e-18) / (hiHJ * hiF0) / 1e6, 2),
+  1: (s) => Math.round(hiC * (hiF0 - s.fp * 1e6) / hiF0 / 1e3),
+  2: (s) => hiR((hiC / (s.fp * 1e6) - hiL0) * 1e6, 1),
+} };
+
+// a12-rydberg-atomu: Bohr modeli r_n = r₁n², E_n = −E₁/n², v_n = v₁/n (r₁ = 0,053 nm, E₁ = 13,6 eV, v₁ = 2,19·10⁶ m/s).
+// Geçiş enerjisi düzey enerjilerinin farkından, foton λ = hc/ΔE ve f = ΔE/h; yörünge periyodu 2πr/v. Ters sorularda
+// n tam sayıları taranır (koşulu sağlayan en büyük/en küçük ya da hedefe en yakın n).
+const ryR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const ryE = (n) => -13.6 / (n * n), ryRad = (n) => 0.053e-9 * n * n, ryV = (n) => 2.19e6 / n, ryPer = (n) => 2 * Math.PI * ryRad(n) / ryV(n);
+const ryEn = (fn) => { let b = 1, e = Infinity; for (let n = 1; n <= 2000; n++) { const d = Math.abs(fn(n)); if (d < e) { e = d; b = n; } } return b; };
+S["fiz12-atom-rydberg-atomu-kolay"] = (s) => {
+  const q = s.kurgu, n = s.n;
+  if (q === 1) return ryR(ryRad(n) * 1e6, 2);
+  if (q === 2) return ryR(-ryE(n) * 1000, 2);
+  if (q === 3) return ryR(ryV(n) / 1000, 1);
+  if (q === 4) return ryR((ryE(n + 1) - ryE(n)) * 1e6, 1);
+  return ryR(Math.pow(ryRad(n) / ryRad(1), 2) / 1e6, 2);
+};
+S["fiz12-atom-rydberg-atomu-orta"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) return ryEn((n) => ryRad(n) * 1e6 - s.r);
+  if (q === 2) return ryR(1240 / (ryE(s.n + 1) - ryE(s.n)) * 1e-6, 2);
+  if (q === 3) return ryR((ryE(s.n + 1) - ryE(s.n)) / 4.14e-15 / 1e9, 2);
+  if (q === 4) return ryEn((n) => -ryE(n) * 1000 - s.E);
+  return ryR(ryPer(s.n) * 1e9, 3);
+};
+S["fiz12-atom-rydberg-atomu-zor"] = (s) => {
+  const q = s.kurgu;
+  if (q === 1) { const n = s.n, fp = (ryE(n) - ryE(n - 1)) / 4.14e-15; return ryR(fp / (1 / ryPer(n)), 3); }
+  if (q === 2) { let n = 1; while (2 * ryRad(n + 1) <= s.d * 1e-6) n++; return n; }
+  if (q === 3) return ryR(1240 / (ryE(s.n + s.dn) - ryE(s.n)) * 1e-6, 2);
+  if (q === 4) return ryR((s.L / 100 / s.u) / ryPer(s.n) / 1e5, 2);
+  let n = 1; while (-ryE(n) > 4.14e-15 * s.fg * 1e9) n++; return n;
+};
+S["fiz12-atom-rydberg-atomu-acik"] = { parts: {
+  0: (s) => ryR(ryRad(s.n) * 1e6, 3),
+  1: (s) => ryR(-ryE(s.n) * 1000, 2),
+  2: (s) => ryR(1240 / (ryE(s.n + 1) - ryE(s.n)) * 1e-6, 2),
+} };
+
 module.exports = S;
