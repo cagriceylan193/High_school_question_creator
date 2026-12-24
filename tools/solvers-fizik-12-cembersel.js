@@ -372,4 +372,137 @@ S["fiz12-cembersel-egilme-acik"] = { parts: {
   2: (s) => elr(Math.hypot(s.m * elG, s.m * s.v * s.v / s.r), 0),
 } };
 
+// c12-yarim-kure: cismin yüzey üzerindeki hareketi açısal denklemle sayısal benzetilir: θ̈ = (g/R)·sin θ (yüzeyde kalırken),
+// her adımda N = mg·cos θ − mRθ̇² denetlenir; N sıfıra indiği an ayrılma anıdır. Uçuş ayrıca adım adım hesaplanır.
+const yrR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const yrKay = (R, v0 = 0, th0 = 0, g = 10, Nhedef = 0) => { // Nhedef: N/mg eşiği
+  let th = th0, w = v0 / R; const h = 2e-5 * Math.sqrt(R);
+  for (let i = 0; i < 5e6; i++) {
+    const N = g * Math.cos(th) - R * w * w; if (N <= Nhedef * g) return { th, v: R * w };
+    const a1 = (g / R) * Math.sin(th); w += a1 * h; th += w * h;
+  }
+  return { th: NaN, v: NaN };
+};
+const yrUcus = (R, th, v, g = 10) => { // merkez orijinde, zemin y = 0
+  let x = R * Math.sin(th), y = R * Math.cos(th), vx = v * Math.cos(th), vy = -v * Math.sin(th); const h = 1e-5;
+  while (y > 0) { vy -= g * h; x += vx * h; y += vy * h; }
+  return { x, v: Math.hypot(vx, vy) };
+};
+const yrDer = (th) => (th * 180) / Math.PI;
+S["fiz12-cembersel-yarim-kure-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const a = yrKay(s.R, 1e-6); return yrR(s.R * Math.cos(a.th), 2); }
+  if (k === 2) return yrR(yrKay(s.R, 1e-6).v, 2);
+  if (k === 3) { const th = Math.acos(0.8), v2 = 2 * 10 * s.R * (1 - 0.8); return yrR(s.m * 10 * 0.8 - (s.m * v2) / s.R, 1); }
+  if (k === 4) { let lo = 0, hi = 100; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (10 * Math.cos(0) - (m * m) / s.R > 0) lo = m; else hi = m; } return yrR(hi, 1); } // tepede N = mg − mv₀²/R ≤ 0
+  return yrR(s.R - s.R * Math.cos(yrKay(s.R, 1e-6).th), 2);
+};
+S["fiz12-cembersel-yarim-kure-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yrR(yrDer(yrKay(s.R, s.v0).th), 1);
+  if (k === 2) { const c = s.h / s.R, v2 = 10 * s.R * c; return yrR(Math.sqrt(v2 - 2 * 10 * s.R * (1 - c)), 2); } // ayrılmada N = 0 ve enerji korunumu
+  if (k === 3) { const c = Math.cos(yrKay(1, 1e-6).th); return yrR(s.h / c, 2); }
+  if (k === 4) { const a = yrKay(s.R, 1e-6); return yrR(a.v * Math.cos(a.th), 2); }
+  { const a = yrKay(s.R, 1e-6); return yrR(0.5 * s.m * a.v * a.v, 2); }
+};
+S["fiz12-cembersel-yarim-kure-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const a = yrKay(s.R, 1e-6); return yrR(yrUcus(s.R, a.th, a.v).x, 2); }
+  if (k === 2) return yrR(yrKay(s.R, s.v0).v, 2);
+  if (k === 3) { const th0 = Math.acos(s.c0), a = yrKay(s.R, 0, th0); return yrR(s.R * (s.c0 - Math.cos(a.th)), 2); }
+  if (k === 4) return yrR(yrDer(yrKay(s.R, 1e-6, 0, 10, s.p).th), 1);
+  { const a = yrKay(s.R, Math.max(s.v0, 1e-6)); return yrR(yrUcus(s.R, a.th, a.v).v, 2); }
+};
+S["fiz12-cembersel-yarim-kure-acik"] = { parts: {
+  0: (s) => yrR(yrDer(yrKay(s.R, 1e-6).th), 1),
+  1: (s) => yrR(s.R * Math.cos(yrKay(s.R, 1e-6).th), 2),
+  2: (s) => yrR(yrKay(s.R, 1e-6).v, 2),
+} };
+
+// c12-iki-ipli-donme: topun konumu çubuk geometrisinden; ip birim vektörleri toptan bağlantı noktalarına. Newton'un
+// 2. yasası a = −ω²r (merkeze doğru) ile 2×2 sistem (coz) çözülür; ters sorular ikiye bölme ile.
+const iprCz = (u1, u2, Fx, Fy) => { const d = u1[0] * u2[1] - u1[1] * u2[0]; return [(-Fx * u2[1] + Fy * u2[0]) / d, (-u1[0] * Fy + u1[1] * Fx) / d]; };
+const iprR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const iprCoz = (m, w, L, s, yatayAlt = false, sn0 = 0.6) => {
+  const sn = yatayAlt ? sn0 : s / (2 * L), cs = Math.sqrt(1 - sn * sn), r = L * cs;
+  const u1 = [-cs, sn], u2 = yatayAlt ? [-1, 0] : [-cs, -sn];
+  const [T1, T2] = iprCz(u1, u2, m * w * w * (yatayAlt ? L * cs : r), -m * 10); return { T1, T2, r };
+};
+const iprBul = (fn, hedef, lo, hi) => { for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (fn(m) < hedef) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-cembersel-iki-ipli-donme-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return iprR(iprCoz(s.m, s.w, s.L, s.s).T1, 1);
+  if (k === 2) return iprR(iprCoz(s.m, s.w, s.L, s.s).T2, 1);
+  if (k === 3) return iprR(iprCoz(1, 1, s.L, s.s).r, 2);
+  if (k === 4) return iprR(s.w * iprCoz(1, s.w, s.L, s.s).r, 2);
+  return iprR(iprBul((w) => iprCoz(1, w, s.L, s.s).T2, 0, 0, 100), 2);
+};
+S["fiz12-cembersel-iki-ipli-donme-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return iprR(iprBul((w) => iprCoz(s.m, w, s.L, s.s).T1, s.T1, 0, 200), 2);
+  if (k === 2) { const q = iprCoz(s.m, s.w, s.L, s.s); return iprR(q.T1 - q.T2, 1); }
+  if (k === 3) { const q = iprCoz(s.m, s.w, s.L, s.s); return iprR(q.T1 / q.T2, 2); }
+  if (k === 4) return iprR(iprCoz(s.m, 6 / s.T, s.L, s.s).T2, 1);
+  return iprR(iprBul((w) => iprCoz(s.m, w, s.L, s.s).T1, s.Tm, 0, 200), 2);
+};
+S["fiz12-cembersel-iki-ipli-donme-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return iprR(iprCoz(s.m, s.w, s.L, s.s).T1, 1);
+  if (k === 2) { const al = iprBul((a) => -(s.w * s.w * s.L * Math.cos(a) - 10), 0, 0, Math.PI / 2); return iprR(s.L * Math.sin(al), 2); }
+  if (k === 3) return iprR(iprBul((w) => { const q = iprCoz(1, w, s.L, s.s); return q.T2 / q.T1; }, 0.5, Math.sqrt(10 / (s.L * s.sn)) * 1.0001, 100), 2);
+  if (k === 4) { const sn = s.s / (2 * s.L), m = ((s.T1 - s.T2) * sn) / 10; return iprR(iprBul((w) => { const q = iprCoz(m, w, s.L, s.s); return q.T1 + q.T2; }, s.T1 + s.T2, 0, 200), 2); }
+  return iprR(iprCoz(s.m, s.w, s.L, 0, true, 0.6).T2, 1);
+};
+S["fiz12-cembersel-iki-ipli-donme-acik"] = { parts: {
+  0: (s) => iprR(iprCoz(1, 1, 1, 1.2).r, 2),
+  1: (s) => iprR(iprCoz(s.m, s.w, 1, 1.2).T1, 1),
+  2: (s) => iprR(iprCoz(s.m, s.w, 1, 1.2).T2, 1),
+} };
+
+// c12-yuvarlanma: eğik düzlemde öteleme ve dönme ayrı ayrı adım adım ilerletilir; her adımda kaymama koşulunu (v = ωr)
+// sağlayan sürtünme kuvveti o adım için çözülür. Enerji payları ve süreler benzetimden okunur; v = √(2gh/(1 + k)) kullanılmaz.
+const yvR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const yvKos = (k, thDeg, Lyol) => { // m = 1, r = 1, I = k; yol boyunca kaydırmadan yuvarlanma
+  const g = 10, sn = Math.sin((thDeg * Math.PI) / 180), I = k, dt = 2e-5; let x = 0, v = 0, w = 0, t = 0;
+  for (let i = 0; i < 5e7; i++) {
+    const fr = (v + g * sn * dt - w) / (dt + dt / I); // v' = ω' koşulu
+    const nv = v + (g * sn - fr) * dt, nw = w + (fr / I) * dt, nx = x + 0.5 * (v + nv) * dt;
+    if (nx >= Lyol) { const p = (Lyol - x) / (nx - x); return { v: v + p * (nv - v), w: w + p * (nw - w), t: t + p * dt }; }
+    x = nx; v = nv; w = nw; t += dt;
+  }
+  return { v: NaN, w: NaN, t: NaN };
+};
+const yvIn = (k, h) => yvKos(k, 30, h / Math.sin(Math.PI / 6)); // yükseklik h, 30° rampa (sonuç açıdan bağımsız)
+S["fiz12-cembersel-yuvarlanma-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yvR(yvIn(0.5, s.h).v, 2);
+  if (k === 2) return yvR(yvIn(1, s.h).v, 2);
+  if (k === 3) return yvR(yvIn(0.4, s.h).v, 2);
+  if (k === 4) { const r = yvIn(s.k, 1); const Er = 0.5 * s.k * r.w * r.w, Et = 0.5 * r.v * r.v; return yvR((100 * Er) / (Er + Et), 1); }
+  { const r = yvIn(0.5, s.h); return yvR(0.5 * 0.5 * s.m * r.w * r.w, 1); } // I = ½m·1², ω = v/1
+};
+S["fiz12-cembersel-yuvarlanma-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let lo = 0.01, hi = 10; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (yvIn(0.4, m).v < s.v) lo = m; else hi = m; } return yvR((lo + hi) / 2, 2); }
+  if (k === 2) { let lo = 0.01, hi = 3; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (yvIn(m, s.h).v > s.v) lo = m; else hi = m; } return yvR((lo + hi) / 2, 2); }
+  if (k === 3) return yvR(yvIn(s.ka, 1).v / yvIn(s.kb, 1).v, 3);
+  if (k === 4) return yvR(yvIn(0.5, s.h).v / (s.r / 100), 1);
+  return yvR(yvKos(0.4, s.th, s.Lr).t, 2);
+};
+S["fiz12-cembersel-yuvarlanma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yvR(yvKos(1, s.th, s.Lr).t - yvKos(0.5, s.th, s.Lr).t, 2);
+  if (k === 2) { // döngü tepesindeki hız, rampadan (h − 2R) inişe denk; v² ≥ gR koşulu
+    let lo = 2 * s.R, hi = 10 * s.R; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2, v = yvIn(s.k, m - 2 * s.R).v; if (v * v < 10 * s.R) lo = m; else hi = m; } return yvR((lo + hi) / 2, 2);
+  }
+  if (k === 3) { const v = yvIn(0.4, s.h).v; let y = s.Hm, x = 0, vy = 0; const dt = 1e-5; while (y > 0) { vy += 10 * dt; y -= vy * dt; x += v * dt; } return yvR(x, 2); }
+  if (k === 4) { let lo = 0.01, hi = 3; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2, t = yvKos(m, s.th, 1).t, a = 2 / (t * t); if (a > s.a) lo = m; else hi = m; } return yvR((lo + hi) / 2, 2); }
+  return yvR(0.5 * s.m * s.v * s.v + 0.5 * s.k * s.m * (s.v / 1) * (s.v / 1), 1);
+};
+S["fiz12-cembersel-yuvarlanma-acik"] = { parts: {
+  0: (s) => yvR(yvIn(0.4, s.h).v, 2),
+  1: (s) => { const r = yvIn(0.4, s.h); return yvR(0.5 * s.m * r.v * r.v, 1); },
+  2: (s) => { const r = yvIn(0.4, s.h); return yvR(0.5 * 0.4 * s.m * r.w * r.w, 1); },
+} };
+
 module.exports = S;
