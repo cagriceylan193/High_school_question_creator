@@ -636,20 +636,20 @@ S["fiz12-bhh-ivmeli-arac-orta"] = (s) => {
   const k = s.kurgu;
   if (k === 1) return iaR(etPer(1, -s.a, -10) / etPer(1, 0, -10), 2);
   if (k === 2) { const r = [0.9, 0.95, 0.8, 0.85][s.q - 1], T0 = etPer(1, 0, -10); let lo = 0, hi = 50; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (etPer(1, -m, -10) > r * T0) lo = m; else hi = m; } return iaR((lo + hi) / 2, 1); }
-  if (k === 3) { const t = 2 * s.d / s.v0, a = s.v0 / t; return Math.round(Math.abs(iaDenge(a, -10))); }
+  if (k === 3) { const t = 2 * s.d / s.v0, a = s.v0 / t; return iaR(Math.tan(Math.abs(iaDenge(a, -10)) * Math.PI / 180), 2); }
   if (k === 4) { const [sn, c] = iaS(s.j === 1 ? 37 : 53); return iaR(s.m * Math.hypot(-10 * sn * c, -10 + 10 * sn * sn), 1); }
-  return Math.round(iaSal(1, -s.a, 0, 0).tm);
+  { const yari = iaSal(1, -s.a, 0, 0).tm / 2; return 2 * [11, 17, 22, 27, 31].reduce((x, y) => (Math.abs(y - yari) < Math.abs(x - yari) ? y : x)); } // soruda verilen tablo açısı
 };
 S["fiz12-bhh-ivmeli-arac-zor"] = (s) => {
   const k = s.kurgu;
   if (k === 1 || k === 2) { const al = s.j === 1 ? 37 : 53, [sn, c] = iaS(al), a = [s.a * c, s.a * sn], ge = [-a[0], -10 - a[1]];
-    if (k === 1) return iaR(etPer(s.L, ge[0], ge[1]), 2); return Math.round(Math.abs(iaDenge(ge[0], ge[1]))); }
+    if (k === 1) return iaR(etPer(s.L, ge[0], ge[1]), 2); return iaR(Math.tan(Math.abs(iaDenge(ge[0], ge[1])) * Math.PI / 180), 2); }
   if (k === 3) { let lo = 0, hi = 100; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (s.m * Math.hypot(m, 10) < s.Tm) lo = m; else hi = m; } return iaR((lo + hi) / 2, 1); }
   if (k === 4) return iaR(s.m * iaSal(1, -s.a, 0, 0).Tm, 1);
   return iaR(etPer(s.L, 0, -10) - etPer(s.L, -s.a, -10), 2);
 };
 S["fiz12-bhh-ivmeli-arac-acik"] = { parts: {
-  0: (s) => Math.round(Math.abs(iaDenge(-s.a, -10))),
+  0: (s) => iaR(Math.tan(Math.abs(iaDenge(-s.a, -10)) * Math.PI / 180), 2),
   1: (s) => iaR(Math.hypot(s.a, 10), 2),
   2: (s) => iaR(etPer(s.L, -s.a, -10), 2),
   3: (s) => iaR(s.m * Math.hypot(s.a, 10), 1),
