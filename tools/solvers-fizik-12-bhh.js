@@ -382,16 +382,16 @@ const hzIlk = (Ts, hedef = 1) => { // en kısa ve en uzun periyot arasındaki fa
   let lo = 0, hi = 1e-3; while (fark(hi) < hedef) { lo = hi; hi *= 1.5; }
   for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (fark(m) < hedef) lo = m; else hi = m; } return hi;
 };
-const hzUc = (Ts) => { // üç salınıcının hepsinin tam sayı faz farkına ulaştığı ilk an (0,001 s adımla)
-  for (let n = 1; n < 2000000; n++) { const t = n / 1000, ph = Ts.map((T) => t / T); if (ph.every((p) => Math.abs(p - ph[0] - Math.round(p - ph[0])) < 1e-6)) return t; } return NaN;
+const hzDon = (Ts) => { // hepsinin BIRAKILDIĞI uca birlikte döndüğü ilk an: ilk salınıcının tam periyotları tek tek denenir
+  for (let n = 1; n <= 100000; n++) { const t = n * Ts[0]; if (Ts.every((T) => Math.cos((2 * Math.PI * t) / T) > 1 - 1e-9)) return t; } return NaN;
 };
 S["fiz12-bhh-sarkac-hizalanma-kolay"] = (s) => {
   const k = s.kurgu;
-  if (k === 1) return hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]), 1);
-  if (k === 2) return hzR(hzIlk([s.T1, s.T2]), 1);
-  if (k === 3) return hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]) / hzPer(s.L1), 0);
+  if (k === 1) return hzR(hzDon([hzPer(s.L1), hzPer(s.L2)]), 1);
+  if (k === 2) return hzR(hzDon([s.T1, s.T2]), 1);
+  if (k === 3) return hzR(hzDon([hzPer(s.L1), hzPer(s.L2)]) / hzPer(s.L1), 0);
   if (k === 4) { let lo = s.T2 * 1.0001, hi = 100 * s.T2; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (hzIlk([m, s.T2]) > s.t) lo = m; else hi = m; } return hzR(lo, 2); }
-  return hzR(hzIlk([1 / s.f1, 1 / s.f2]), 1);
+  return hzR(hzDon([1 / s.f1, 1 / s.f2]), 1);
 };
 S["fiz12-bhh-sarkac-hizalanma-orta"] = (s) => {
   const k = s.kurgu;
@@ -403,8 +403,8 @@ S["fiz12-bhh-sarkac-hizalanma-orta"] = (s) => {
 };
 S["fiz12-bhh-sarkac-hizalanma-zor"] = (s) => {
   const k = s.kurgu;
-  if (k === 1) return hzR(hzUc([s.T1, s.T2, s.T3]), 1);
-  if (k === 2) return hzR(hzIlk([hzPer(s.L1, 9.8), hzPer(s.L2, 9.8)]), 1);
+  if (k === 1) return hzR(hzDon([s.T1, s.T2, s.T3]), 1);
+  if (k === 2) return hzR(hzDon([hzPer(s.L1, 9.8), hzPer(s.L2, 9.8)]), 1);
   if (k === 3) { let lo = s.L2 * 1.0001, hi = 100 * s.L2; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (hzIlk([hzPer(m), hzPer(s.L2)]) / hzPer(s.L2) > s.n2) lo = m; else hi = m; } return hzR(lo, 2); }
   if (k === 4) { const T = (m) => 2 * Math.PI * Math.sqrt(m / s.k) * Math.sqrt(10) / Math.PI; return hzR(hzIlk([T(s.m1), T(s.m2)]), 1); }
   { const g = (Math.PI * Math.PI) * (1 + (s.jj === 3 ? -s.a : s.a) / 10); return hzR(hzIlk([hzPer(s.L1, g), hzPer(s.L2, g)]), 1); }
@@ -461,7 +461,7 @@ S["fiz12-bhh-yay-asansor-zor"] = (s) => {
     for (let i = 0; i < N; i++) { const t = i * h, acc = 10 + (t < tau ? s.a : 0) - (s.k / s.m) * x; v += acc * h; x += v * h; if (t > tau) { mx = Math.max(mx, x); mn = Math.min(mn, x); } }
     return yaR(((mx - mn) / 2) * 100, 1);
   }
-  { const r = yaSabit(s.m, s.k, s.a); return yaR(0.5 * s.m * r.vMax * r.vMax, 3); }
+  { const r = yaSabit(s.m, s.k, s.a); return yaR(500 * s.m * r.vMax * r.vMax, 2); }
 };
 S["fiz12-bhh-yay-asansor-acik"] = { parts: {
   0: (s) => yaR((yaT(s.m, s.k) * 3) / Math.PI, 2),
@@ -492,7 +492,9 @@ S["fiz12-bhh-golge-orta"] = (s) => {
   if (k === 2) { let lo = 0.001, hi = 10; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, w = s.vm / m; if (gzAmax(m, w) > s.am) lo = m; else hi = m; } return gzR(lo * 100, 1); }
   if (k === 3) { let lo = 1, hi = 1000; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (gzVmax(s.r / 100, (6 * m) / 60) < s.vm) lo = m; else hi = m; } return gzR(lo, 0); }
   if (k === 4) { const w = 6 * s.f, t = gzVar(s.r / 100, w, s.x / 100); return gzR(gzA(s.r / 100, w, t), 2); }
-  { const w = 6 * s.f, t = ((s.al * Math.PI) / 180) / w; const vx = -(s.r / 100) * w * Math.sin(w * t), vy = (s.r / 100) * w * Math.cos(w * t); return gzR(Math.abs(vy) + 0 * vx, 2); }
+  { // hız yarıçapa dik; yarıçapın birim vektörü soruda verilen tablo değerleriyle (cos, sin), ekrana paralel bileşen alınır
+    const birim = { 37: [0.8, 0.6], 53: [0.6, 0.8], 30: [1.73 / 2, 0.5], 60: [0.5, 1.73 / 2] }[s.al], w = 6 * s.f, R = s.r / 100;
+    const hiz = [-w * R * birim[1], w * R * birim[0]]; return gzR(Math.abs(hiz[1]), 2); }
 };
 S["fiz12-bhh-golge-zor"] = (s) => {
   const k = s.kurgu;
@@ -634,20 +636,20 @@ S["fiz12-bhh-ivmeli-arac-orta"] = (s) => {
   const k = s.kurgu;
   if (k === 1) return iaR(etPer(1, -s.a, -10) / etPer(1, 0, -10), 2);
   if (k === 2) { const r = [0.9, 0.95, 0.8, 0.85][s.q - 1], T0 = etPer(1, 0, -10); let lo = 0, hi = 50; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (etPer(1, -m, -10) > r * T0) lo = m; else hi = m; } return iaR((lo + hi) / 2, 1); }
-  if (k === 3) { const t = 2 * s.d / s.v0, a = s.v0 / t; return Math.round(Math.abs(iaDenge(a, -10))); }
+  if (k === 3) { const t = 2 * s.d / s.v0, a = s.v0 / t; return iaR(Math.tan(Math.abs(iaDenge(a, -10)) * Math.PI / 180), 2); }
   if (k === 4) { const [sn, c] = iaS(s.j === 1 ? 37 : 53); return iaR(s.m * Math.hypot(-10 * sn * c, -10 + 10 * sn * sn), 1); }
-  return Math.round(iaSal(1, -s.a, 0, 0).tm);
+  { const yari = iaSal(1, -s.a, 0, 0).tm / 2; return 2 * [11, 17, 22, 27, 31].reduce((x, y) => (Math.abs(y - yari) < Math.abs(x - yari) ? y : x)); } // soruda verilen tablo açısı
 };
 S["fiz12-bhh-ivmeli-arac-zor"] = (s) => {
   const k = s.kurgu;
   if (k === 1 || k === 2) { const al = s.j === 1 ? 37 : 53, [sn, c] = iaS(al), a = [s.a * c, s.a * sn], ge = [-a[0], -10 - a[1]];
-    if (k === 1) return iaR(etPer(s.L, ge[0], ge[1]), 2); return Math.round(Math.abs(iaDenge(ge[0], ge[1]))); }
+    if (k === 1) return iaR(etPer(s.L, ge[0], ge[1]), 2); return iaR(Math.tan(Math.abs(iaDenge(ge[0], ge[1])) * Math.PI / 180), 2); }
   if (k === 3) { let lo = 0, hi = 100; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (s.m * Math.hypot(m, 10) < s.Tm) lo = m; else hi = m; } return iaR((lo + hi) / 2, 1); }
   if (k === 4) return iaR(s.m * iaSal(1, -s.a, 0, 0).Tm, 1);
   return iaR(etPer(s.L, 0, -10) - etPer(s.L, -s.a, -10), 2);
 };
 S["fiz12-bhh-ivmeli-arac-acik"] = { parts: {
-  0: (s) => Math.round(Math.abs(iaDenge(-s.a, -10))),
+  0: (s) => iaR(Math.tan(Math.abs(iaDenge(-s.a, -10)) * Math.PI / 180), 2),
   1: (s) => iaR(Math.hypot(s.a, 10), 2),
   2: (s) => iaR(etPer(s.L, -s.a, -10), 2),
   3: (s) => iaR(s.m * Math.hypot(s.a, 10), 1),

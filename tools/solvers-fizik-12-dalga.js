@@ -549,8 +549,8 @@ S["fiz12-dalga-radyo-interferometre-kolay"] = (s) => {
 S["fiz12-dalga-radyo-interferometre-orta"] = (s) => {
   const k = s.kurgu;
   if (k === 1) return riR(riBol((B) => riRes(s.lam / 100, B * 1000) * riSn - s.a, 1e-6, 1e9), 1);
-  if (k === 2) return riR(riBol((t) => riD(s.B, t) - s.lam, 0, Math.PI / 2) * 180 / Math.PI, 2);
-  if (k === 3) return riR(riBol((t) => riD(s.B, t) / riCc - s.tau * 1e-9, 0, Math.PI / 2) * 180 / Math.PI, 1);
+  if (k === 2) return riR(Math.sin(riBol((t) => riD(s.B, t) - s.lam, 0, Math.PI / 2)), 3);
+  if (k === 3) return riR(Math.sin(riBol((t) => riD(s.B, t) / riCc - s.tau * 1e-9, 0, Math.PI / 2)), 2);
   if (k === 4) return riR(riBol((l) => riRes(l, s.B * 1000) * riSn - s.a, 1e-9, 10) * 100, 2);
   return riR((1.22 * 1 / s.D) / riRes(1, s.B * 1000), 1);
 };
