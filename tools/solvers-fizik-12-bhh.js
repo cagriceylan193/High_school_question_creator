@@ -492,7 +492,9 @@ S["fiz12-bhh-golge-orta"] = (s) => {
   if (k === 2) { let lo = 0.001, hi = 10; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, w = s.vm / m; if (gzAmax(m, w) > s.am) lo = m; else hi = m; } return gzR(lo * 100, 1); }
   if (k === 3) { let lo = 1, hi = 1000; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (gzVmax(s.r / 100, (6 * m) / 60) < s.vm) lo = m; else hi = m; } return gzR(lo, 0); }
   if (k === 4) { const w = 6 * s.f, t = gzVar(s.r / 100, w, s.x / 100); return gzR(gzA(s.r / 100, w, t), 2); }
-  { const w = 6 * s.f, t = ((s.al * Math.PI) / 180) / w; const vx = -(s.r / 100) * w * Math.sin(w * t), vy = (s.r / 100) * w * Math.cos(w * t); return gzR(Math.abs(vy) + 0 * vx, 2); }
+  { // hız yarıçapa dik; yarıçapın birim vektörü soruda verilen tablo değerleriyle (cos, sin), ekrana paralel bileşen alınır
+    const birim = { 37: [0.8, 0.6], 53: [0.6, 0.8], 30: [1.73 / 2, 0.5], 60: [0.5, 1.73 / 2] }[s.al], w = 6 * s.f, R = s.r / 100;
+    const hiz = [-w * R * birim[1], w * R * birim[0]]; return gzR(Math.abs(hiz[1]), 2); }
 };
 S["fiz12-bhh-golge-zor"] = (s) => {
   const k = s.kurgu;
