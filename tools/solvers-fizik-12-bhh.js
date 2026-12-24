@@ -382,16 +382,16 @@ const hzIlk = (Ts, hedef = 1) => { // en kısa ve en uzun periyot arasındaki fa
   let lo = 0, hi = 1e-3; while (fark(hi) < hedef) { lo = hi; hi *= 1.5; }
   for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (fark(m) < hedef) lo = m; else hi = m; } return hi;
 };
-const hzUc = (Ts) => { // üç salınıcının hepsinin tam sayı faz farkına ulaştığı ilk an (0,001 s adımla)
-  for (let n = 1; n < 2000000; n++) { const t = n / 1000, ph = Ts.map((T) => t / T); if (ph.every((p) => Math.abs(p - ph[0] - Math.round(p - ph[0])) < 1e-6)) return t; } return NaN;
+const hzDon = (Ts) => { // hepsinin BIRAKILDIĞI uca birlikte döndüğü ilk an: ilk salınıcının tam periyotları tek tek denenir
+  for (let n = 1; n <= 100000; n++) { const t = n * Ts[0]; if (Ts.every((T) => Math.cos((2 * Math.PI * t) / T) > 1 - 1e-9)) return t; } return NaN;
 };
 S["fiz12-bhh-sarkac-hizalanma-kolay"] = (s) => {
   const k = s.kurgu;
-  if (k === 1) return hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]), 1);
-  if (k === 2) return hzR(hzIlk([s.T1, s.T2]), 1);
-  if (k === 3) return hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]) / hzPer(s.L1), 0);
+  if (k === 1) return hzR(hzDon([hzPer(s.L1), hzPer(s.L2)]), 1);
+  if (k === 2) return hzR(hzDon([s.T1, s.T2]), 1);
+  if (k === 3) return hzR(hzDon([hzPer(s.L1), hzPer(s.L2)]) / hzPer(s.L1), 0);
   if (k === 4) { let lo = s.T2 * 1.0001, hi = 100 * s.T2; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (hzIlk([m, s.T2]) > s.t) lo = m; else hi = m; } return hzR(lo, 2); }
-  return hzR(hzIlk([1 / s.f1, 1 / s.f2]), 1);
+  return hzR(hzDon([1 / s.f1, 1 / s.f2]), 1);
 };
 S["fiz12-bhh-sarkac-hizalanma-orta"] = (s) => {
   const k = s.kurgu;
@@ -403,8 +403,8 @@ S["fiz12-bhh-sarkac-hizalanma-orta"] = (s) => {
 };
 S["fiz12-bhh-sarkac-hizalanma-zor"] = (s) => {
   const k = s.kurgu;
-  if (k === 1) return hzR(hzUc([s.T1, s.T2, s.T3]), 1);
-  if (k === 2) return hzR(hzIlk([hzPer(s.L1, 9.8), hzPer(s.L2, 9.8)]), 1);
+  if (k === 1) return hzR(hzDon([s.T1, s.T2, s.T3]), 1);
+  if (k === 2) return hzR(hzDon([hzPer(s.L1, 9.8), hzPer(s.L2, 9.8)]), 1);
   if (k === 3) { let lo = s.L2 * 1.0001, hi = 100 * s.L2; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (hzIlk([hzPer(m), hzPer(s.L2)]) / hzPer(s.L2) > s.n2) lo = m; else hi = m; } return hzR(lo, 2); }
   if (k === 4) { const T = (m) => 2 * Math.PI * Math.sqrt(m / s.k) * Math.sqrt(10) / Math.PI; return hzR(hzIlk([T(s.m1), T(s.m2)]), 1); }
   { const g = (Math.PI * Math.PI) * (1 + (s.jj === 3 ? -s.a : s.a) / 10); return hzR(hzIlk([hzPer(s.L1, g), hzPer(s.L2, g)]), 1); }
