@@ -1939,15 +1939,18 @@
   const SEK = ["İki kütlenin potansiyel enerjisi U = −G·m₁·m₂/r; sistemin enerjisi tüm çiftlerin toplamıdır.", "The potential energy of two masses is U = −G·m₁·m₂/r; a system's energy is the sum over all pairs.", "Die potentielle Energie zweier Massen ist U = −G·m₁·m₂/r; die Systemenergie ist die Summe über alle Paare."];
   const seF = (f, o) => {
     const s = f.svg(360, 214), P = { iki: [[80, 110], [250, 110]], cizgi: [[50, 110], [160, 110], [270, 110]], ucgen: [[165, 40], [95, 160], [235, 160]], kare: [[105, 50], [225, 50], [225, 170], [105, 170]], orta: [[60, 110], [280, 110], [170, 110]] }[o.tip], et = o.et || [];
+    // orta dikmeli düzenek ölçekli: y/d oranı büyükse kütleler yaklaştırılır
+    const yari = o.oran > 0.8 ? Math.max(48, 96 / o.oran) : 110, dikeyY = o.oran ? 110 - Math.min(96, yari * o.oran) : 40;
+    if (o.tip === "orta") { P[0][0] = 170 - yari; P[1][0] = 170 + yari; }
     const R = (i) => (o.tip === "orta" && i === 2 ? 7 : 14);
     if (o.tip === "ucgen" || o.tip === "kare") P.forEach((p, i) => { const q = P[(i + 1) % P.length]; s.add(f.line(p[0], p[1], q[0], q[1], "dash")); });
     if (o.tip === "kare" && o.kosegen) s.add(f.line(P[0][0], P[0][1], P[2][0], P[2][1], "thin"), f.line(P[1][0], P[1][1], P[3][0], P[3][1], "thin"));
     if (o.tip === "ucgen" && o.merkez) { const cx = (P[0][0] + P[1][0] + P[2][0]) / 3, cy = (P[0][1] + P[1][1] + P[2][1]) / 3; s.add(f.circle(cx, cy, 5, "acc"), H(f, cx + 9, cy + 4, o.merkez, { size: 10, a: "start" })); }
-    if (o.tip === "orta" && o.dikey) { s.add(f.line(170, 110, 170, 40, "dash"), f.circle(170, 40, 6, "obj"), H(f, 180, 44, o.dikey, { size: 10, a: "start" })); }
-    P.forEach((p, i) => { const t = et[i] === undefined ? "m" : et[i], ic = t.length <= 2 && R(i) > 10; s.add(f.circle(p[0], p[1], R(i), i === 2 && o.tip === "orta" ? "acc" : "obj")); if (t) s.add(ic ? H(f, p[0], p[1] + 4, t, { size: 10 }) : H(f, p[0], p[1] - R(i) - 6, t, { size: 10 })); });
+    if (o.tip === "orta" && o.dikey) { s.add(f.line(170, 110, 170, dikeyY, "dash"), f.circle(170, dikeyY, 6, "obj"), H(f, 180, dikeyY + 4, o.dikey, { size: 10, a: "start" })); }
+    P.forEach((p, i) => { const t = et[i] === undefined ? "m" : et[i], ic = t.length <= 2 && R(i) > 10; s.add(f.circle(p[0], p[1], R(i), i === 2 && o.tip === "orta" ? "acc" : "obj")); if (t) s.add(ic ? H(f, p[0], p[1] + 4, t, { size: 10 }) : H(f, p[0], p[1] - R(i) - 10, t, { size: 10 })); });
     if (o.tip === "iki") s.add(f.dimH(80, 250, 150, o.k || "r", true));
     if (o.tip === "cizgi") s.add(f.dimH(50, 160, 150, o.k || "r", true), f.dimH(160, 270, 150, o.k || "r", true));
-    if (o.tip === "orta") s.add(f.dimH(60, 280, 150, o.k || "d", true));
+    if (o.tip === "orta") s.add(f.dimH(170 - yari, 170 + yari, 150, o.k || "d", true));
     if (o.tip === "ucgen") s.add(H(f, 165, 184, o.k || "a", { size: 11 }));
     if (o.tip === "kare") s.add(H(f, 165, 40, o.k || "a", { size: 11 }));
     (o.ust || []).forEach((t, i) => s.add(H(f, 354, 18 + 16 * i, t, { size: 11, a: "end" })));
@@ -2031,7 +2034,7 @@
         text: X((w) => w("Kenarı {a} m olan karenin köşelerinde {m} kg'lık dört küre duruyor. Kürelerden yalnız birini sonsuz uzağa götürmek için en az kaç nJ iş gerekir? ", "Four {m} kg spheres sit at the corners of a square of side {a} m. What is the least work needed to take just one of them infinitely far away, in nJ? ", "Vier Kugeln mit je {m} kg liegen an den Ecken eines Quadrats mit {a} m Seite. Wie viel Arbeit in nJ ist mindestens nötig, um nur eine davon unendlich weit wegzubringen? ") + w(...SEG)) },
       { vars: { M: { values: [200, 500, 1000] }, d: { values: [0.6, 1, 1.5] }, j: { values: [1, 2, 3] }, y: "pick(j, 0.8, 0.45, 2)", o: "round(10 * sqrt(4 * 6.67e-11 * M * (1 / d - 1 / sqrt(d * d + y * y))) * 1e6) / 10" }, where: [HSE("sqrt(4 * 6.67e-11 * M * (1 / d - 1 / sqrt(d * d + y * y))) * 1e6", 1), ...dist(["o", "sqrt(2 * 6.67e-11 * M * (1 / d - 1 / sqrt(d * d + y * y))) * 1e6", "sqrt(4 * 6.67e-11 * M / d) * 1e6", "sqrt(4 * 6.67e-11 * M * (1 / d - 1 / (d + y))) * 1e6"], 1)], answer: "o", distractors: ["sqrt(2 * 6.67e-11 * M * (1 / d - 1 / sqrt(d * d + y * y))) * 1e6", "sqrt(4 * 6.67e-11 * M / d) * 1e6", "sqrt(4 * 6.67e-11 * M * (1 / d - 1 / (d + y))) * 1e6"],
         steps: X((w) => [w("Başlangıçta bilyenin iki M'ye uzaklığı √(d² + y²) = {=sqrt(d*d+y*y):3} m, ortada d = {d} m.", "Initially the bead is √(d² + y²) = {=sqrt(d*d+y*y):3} m from each M, at the midpoint d = {d} m.", "Anfangs ist die Perle √(d² + y²) = {=sqrt(d*d+y*y):3} m von jedem M entfernt, in der Mitte d = {d} m."), w("½mv² = 2GMm(1/d − 1/√(d² + y²)) ⇒ v ≈ {o:1} μm/s.", "½mv² = 2GMm(1/d − 1/√(d² + y²)) ⇒ v ≈ {o:1} μm/s.", "½mv² = 2GMm(1/d − 1/√(d² + y²)) ⇒ v ≈ {o:1} μm/s.")]),
-        figure: (v, f) => seF(f, { tip: "orta", et: ["M", "M", ""], dikey: "y = " + f.n(v.y) + " m", k: "2d = " + f.n(2 * v.d) + " m", ust: ["M = " + v.M + " kg", "v = ?"], alt: FC(f, "orta dikme boyunca düşüş", "falling along the bisector", "Fall entlang der Mittelsenkrechten") }),
+        figure: (v, f) => seF(f, { tip: "orta", et: ["M", "M", ""], oran: v.y / v.d, dikey: "y = " + f.n(v.y) + " m", k: "2d = " + f.n(2 * v.d) + " m", ust: ["M = " + v.M + " kg", "v = ?"], alt: FC(f, "orta dikme boyunca düşüş", "falling along the bisector", "Fall entlang der Mittelsenkrechten") }),
         text: X((w) => w("Kütleleri {M} kg olan iki küre arasında {=2*d:1} m vardır ve sabit tutulmaktadır. Aralarındaki doğru parçasının orta dikmesi üzerinde, orta noktadan {y} m uzakta duran küçük bir bilye serbest bırakılıyor. Bilye orta noktadan geçerken hızı kaç μm/s'dir? ", "Two {M} kg spheres are held fixed {=2*d:1} m apart. A small bead resting on the perpendicular bisector of the segment between them, {y} m from its midpoint, is released. What is the bead's speed as it passes the midpoint, in μm/s? ", "Zwei Kugeln mit je {M} kg sind {=2*d:1} m voneinander entfernt festgehalten. Eine kleine Perle auf der Mittelsenkrechten ihrer Verbindungsstrecke, {y} m vom Mittelpunkt entfernt, wird losgelassen. Wie groß ist ihre Geschwindigkeit in μm/s beim Durchgang durch den Mittelpunkt? ") + w(...SEG)) },
     ],
   });
