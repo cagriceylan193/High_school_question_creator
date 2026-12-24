@@ -1236,8 +1236,8 @@
       s.add(f.text(300, 70, "B", { cls: "b", a: "end" }));
       s.add(f.arrow(150, 10, 150, 52, "acc", 8), f.text(142, 20, K, { a: "end" }), f.arrow(170, 10, 170, 52, "acc", 8), f.text(178, 38, L, { a: "start" }));
     } else if (o.yon === "karsi") {
-      s.add(f.rect(100, 14, 120, 172, "ghost"), f.alanDik(116, 220, 30, 186, 32), f.text(212, 26, "B", { cls: "b", a: "end" }));
-      s.add(f.arrow(6, 62, 96, 62, "acc", 8), f.text(6, 46, K, { a: "start" }), f.arrow(314, 138, 224, 138, "acc", 8), f.text(314, 122, L, { a: "end" }));
+      s.add(f.rect(100, 14, 120, 172, "ghost"), f.alanDik(116, 220, 30, 186, 32), f.dimHalo ? f.text(196, 46, "B", { cls: "b" }) : f.text(212, 26, "B", { cls: "b", a: "end" }));
+      s.add(f.arrow(6, 62, 96, 62, "acc", 8), f.dimHalo ? f.text(94, 46, K, { a: "end" }) : f.text(6, 46, K, { a: "start" }), f.arrow(314, 138, 224, 138, "acc", 8), f.dimHalo ? f.text(226, 122, L, { a: "start" }) : f.text(314, 122, L, { a: "end" }));
     } else {
       s.add(f.circle(190, 100, 90, "ghost"), f.alanDik(140, 240, 60, 150, 32, "•"), f.text(190, 22, "B", { cls: "b" }));
       s.add(f.arrow(6, 70, 108, 70, "acc", 8), f.text(6, 54, K, { a: "start" }), f.arrow(6, 140, 112, 140, "acc", 8), f.text(6, 156, L, { a: "start" }));

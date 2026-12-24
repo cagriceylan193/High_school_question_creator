@@ -39,7 +39,7 @@
       const L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), ux = (p2[0] - p1[0]) / L, uy = (p2[1] - p1[1]) / L;
       s.add(f.line(p1[0] + 15 * ux, p1[1] + 15 * uy, p2[0] - 15 * ux, p2[1] - 15 * uy, "ln"));
     }
-    else s.add(f.circle(cx, cy, 56, "obj"), f.text(cx, cy, "masa", { size: 12, cls: "mut" }));
+    else s.add(f.circle(cx, cy, 56, "obj"), f.text(cx, cy, f.et("masa", "table", "Tisch"), { size: 12, cls: "mut" }));
     for (let i = 0; i < n; i++) {
       const a = Math.PI / 2 - (2 * Math.PI * i) / n, x = cx + R * Math.cos(a), y = cy - R * Math.sin(a), cls = (o.renk && o.renk[i]) || "obj";
       s.add(f.circle(x, y, o.bileklik ? 13 : 16, cls), f.circle(x, y, o.bileklik ? 13 : 16, "ln"));
@@ -53,15 +53,15 @@
   const SEKIL = {
     "mat-10-pascal": [
       (v, f) => pascal(f, v.n, { gizli: [v.n + "," + v.r] }),
-      (v, f) => pascal(f, v.n, { bos: v.n, alt: v.n + ". satırın toplamı = ?" }),
-      (v, f) => pascal(f, v.n, { satir: v.n, alt: "(x + 2y)" + "⁰¹²³⁴⁵⁶⁷⁸⁹"[v.n] + " açılımı" }),
-      (v, f) => pascal(f, v.n + 1, { vurgu: Array.from({ length: v.n - 1 }, (_, i) => i + 2 + ",2"), alt: "Daireli sayıların toplamı = ?" }),
-      (v, f) => pascal(f, 4, { alt: "Bir satır: 1, a, " + v.c + ", …" }),
+      (v, f) => pascal(f, v.n, { bos: v.n, alt: f.et(v.n + ". satırın toplamı = ?", "sum of row " + v.n + " = ?", "Summe der Zeile " + v.n + " = ?") }),
+      (v, f) => pascal(f, v.n, { satir: v.n, alt: f.et("", "expansion of ", "Entwicklung von ") + "(x + 2y)" + "⁰¹²³⁴⁵⁶⁷⁸⁹"[v.n] + f.et(" açılımı", "", "") }),
+      (v, f) => pascal(f, v.n + 1, { vurgu: Array.from({ length: v.n - 1 }, (_, i) => i + 2 + ",2"), alt: f.et("Daireli sayıların toplamı = ?", "sum of the circled numbers = ?", "Summe der eingekreisten Zahlen = ?") }),
+      (v, f) => pascal(f, 4, { alt: f.et("Bir satır: 1, a, ", "one row: 1, a, ", "eine Zeile: 1, a, ") + v.c + ", …" }),
     ],
     "mat-10-dairesel-dizilim": [
       (v, f) => masa(f, v.n, { ad: harf(v.n) }),
-      (v, f) => masa(f, v.n, { renk: ["liq2", "liq2"], ad: ["A", "B"], alt: "A ile B yan yana" }),
-      (v, f) => masa(f, v.n, { renk: ["liq2", "obj", "liq2"], ad: ["A", "", "B"], alt: "A ile B yan yana değil" }),
+      (v, f) => masa(f, v.n, { renk: ["liq2", "liq2"], ad: ["A", "B"], alt: f.et("A ile B yan yana", "A and B side by side", "A und B nebeneinander") }),
+      (v, f) => masa(f, v.n, { renk: ["liq2", "obj", "liq2"], ad: ["A", "", "B"], alt: f.et("A ile B yan yana değil", "A and B not side by side", "A und B nicht nebeneinander") }),
       (v, f) => masa(f, v.n, { bileklik: true, renk: ["liq", "liq2", "liq3", "obj", "liq", "liq2", "liq3"].slice(0, v.n), ad: harf(v.n) }),
       (v, f) => masa(f, 2 * v.n, { renk: Array.from({ length: 2 * v.n }, (_, i) => (i % 2 ? "liq2" : "liq")), ad: Array.from({ length: 2 * v.n }, (_, i) => (i % 2 ? "K" : "E")) }),
     ],

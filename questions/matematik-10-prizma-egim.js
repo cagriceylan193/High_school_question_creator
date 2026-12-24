@@ -29,9 +29,9 @@
     "mat-10-prizma-kosegen": [
       (v, f) => prizma(f, v.a, v.b, v.c, { etA: v.a + " cm", etB: v.b + " cm", etC: v.c + " cm", kosegen: true, etK: "?" }),
       (v, f) => prizma(f, 3 * v.t, 4 * v.t, v.c, { etA: 3 * v.t + " cm", etB: 4 * v.t + " cm", etC: "h", kosegen: true, etK: v.k + " cm" }),
-      (v, f) => prizma(f, 1, 1, 1, { kup: true, kosegen: true, etK: v.a + "√3 cm", alt: "Hacim = ?" }),
-      (v, f) => prizma(f, v.a, v.a, v.c, { etA: v.a + " cm", etB: v.a + " cm", kosegen: true, etK: v.k + " cm", alt: "Yüzey alanı = ?" }),
-      (v, f) => prizma(f, v.a, v.b, v.c, { etA: v.a + " cm", etB: v.b + " cm", kosegen: true, etK: v.k + " cm", alt: "Hacim = ?" }),
+      (v, f) => prizma(f, 1, 1, 1, { kup: true, kosegen: true, etK: v.a + "√3 cm", alt: f.et("Hacim = ?", "volume = ?", "Volumen = ?") }),
+      (v, f) => prizma(f, v.a, v.a, v.c, { etA: v.a + " cm", etB: v.a + " cm", kosegen: true, etK: v.k + " cm", alt: f.et("Yüzey alanı = ?", "surface area = ?", "Oberfläche = ?") }),
+      (v, f) => prizma(f, v.a, v.b, v.c, { etA: v.a + " cm", etB: v.b + " cm", kosegen: true, etK: v.k + " cm", alt: f.et("Hacim = ?", "volume = ?", "Volumen = ?") }),
     ],
     "mat-10-egim-aci": [
       (v, f) => { const A = [v.x1, v.y1], B = [v.x1 + v.dx, v.y1 + v.dy]; return f.geoSahne({ noktalar: { _A: A, _B: B, _H: [B[0], A[1]], _1: ok(A, B, 0.4), _2: ok(B, A, 0.4) }, kenarlar: [["_1", "_2"], { s: ["_A", "_H"], kesik: true }, { s: ["_H", "_B"], kesik: true }], isaret: ["_A", "_B"], acilar: [{ k: ["_H", "_A", "_B"], et: "α" }], eksen: { xmin: -0.6, xmax: B[0] + 1.2, ymin: -0.6, ymax: B[1] + 1.2 }, yazi: [{ p: [A[0] + 0.9, A[1] - 0.45], et: "(" + v.x1 + ", " + v.y1 + ")" }, { p: [B[0] - 1.1, B[1] + 0.1], et: "(" + B[0] + ", " + B[1] + ")" }], w: 290, h: 240 }); },

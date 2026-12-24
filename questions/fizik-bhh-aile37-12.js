@@ -281,7 +281,7 @@
       2: (v, f) => { // kuvvet algılayıcısından F–x grafiği
         const s = f.svg(340, 196), F = (x) => (v.k * x) / 100;
         s.add(f.graph({ x: 62, y: 30, w: 210, h: 130, xmax: 10, ymin: 0, ymax: F(10), xticks: [2, 4, 6, 8], yticks: [F(2), F(4), F(6), F(8)],
-          xLabel: "x (cm)", yLabel: "F (N)", xLabelDx: 14, pts: [[0, 0], [9.5, F(9.5)]], fx: (t) => f.n(t), fy: (t) => f.n(t) }),
+          xLabel: "x (cm)", yLabel: "F (N)", xLabelDx: 22, pts: [[0, 0], [9.5, F(9.5)]], fx: (t) => f.n(t), fy: (t) => f.n(t) }),
         f.dot(62 + 0.8 * 210, 30 + 130 - (F(8) / F(10)) * 130, 3));
         return s;
       },
@@ -407,7 +407,7 @@
       const s = f.svg(340, 200), nT = o.n, xmax = (nT + 0.2) * o.T, pts = [];
       for (let i = 0; i <= 240; i++) { const t = (i / 240) * (nT + 0.1) * o.T; pts.push([t, o.Y * o.fn(t / o.T)]); }
       const xt = []; for (let i = 1; i <= 2 * nT; i++) xt.push(r6((i * o.T) / 2));
-      s.add(f.graph({ x: 64, y: 30, w: 206, h: 136, xmax, ymin: -1.25 * o.Y, ymax: 1.25 * o.Y, xticks: xt, yticks: [o.Y, -o.Y], xLabel: o.xEt, yLabel: o.yEt, xLabelDx: 14,
+      s.add(f.graph({ x: 64, y: 30, w: 206, h: 136, xmax, ymin: -1.25 * o.Y, ymax: 1.25 * o.Y, xticks: xt, yticks: [o.Y, -o.Y], xLabel: o.xEt, yLabel: o.yEt, xLabelDx: 22,
         pts, fx: (t) => f.n(r6(t)), fy: (y) => f.n(r6(y)) }));
       if (o.cap) s.add(f.text(170, 194, o.cap, { cls: "mut", size: 11 }));
       return s;

@@ -446,7 +446,7 @@
   // ---------- Aile "hareket-kalkis" (11 | hareket, orta): ters soru — durgun kalkan araç aynı noktadan sabit hızlı araca yetişir (t = 2v/a, x = 2v²/a) ----------
   {
     // sahne: iki şeritli yol; üst şerit sabit hızlı araç, alt şerit durgun kalkan araç, aynı çizgiden. o: {e1, e2 (araç adları), v (etiket), a (etiket), x (ölçü etiketi), tur2}
-    const yetis = (f, o) => f.svg(340, 190).add(f.bagil({ x1: 10, x2: 330, y0: 70, araclar: [{ x: 22, serit: 0, et: "", v: o.e1 + " · " + o.v, yon: 1, tur: o.tur1 }, { x: 22, serit: 1, et: o.e2, v: o.a, yon: 1, tur: o.tur2 }], olcu: o.x ? [{ xa: 45, xb: 290, serit: 1, et: o.x }] : [] }));
+    const yetis = (f, o) => f.svg(340, 190).add(f.bagil({ x1: 10, x2: 330, y0: 70, araclar: [{ x: 22, serit: 0, et: "", v: o.e1 + " · " + o.v, yon: 1, tur: o.tur1 }, { x: 22, serit: 1, et: o.e2, v: o.a, vSag: true, yon: 1, tur: o.tur2 }], olcu: o.x ? [{ xa: 45, xb: 290, serit: 1, et: o.x }] : [] }));
     // arkada sabit hızlı araç (üst şerit), önde durgun kalkan araç (alt şerit); aralarındaki d ölçekli. o: {eA, eB, v, a, d, dEt}
     const arkaOnde = (f, o) => {
       const lx = 20 + Math.round(40 + Math.min(o.d, 300) / 300 * 150);

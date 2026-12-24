@@ -37,7 +37,7 @@
     return f.geoSahne({
       noktalar: { _M1: [-3.6, 0], _M2: [3.6, 0], A, B, P, _N: [0, 2.6] },
       kenarlar: [["_M1", "_M2"], ["A", "P"], ["P", "B"], ...(o.normal ? [{ s: ["P", "_N"], kesik: true }] : [])],
-      acilar: o.acilar, yazi: [{ p: [-2.9, -0.45], et: "ayna" }, ...(o.yazi || [])], w: 300, h: 180,
+      acilar: o.acilar, yazi: [{ p: [-2.9, -0.45], et: f.et("ayna", "mirror", "Spiegel") }, ...(o.yazi || [])], w: 300, h: 180,
     });
   };
   // iki ayna θ açısıyla; ışın 1. aynaya paralel gelir
@@ -57,9 +57,9 @@
   const SEKIL = {
     "mat-9-izgara-uzaklik": [
       (v, f) => izgara(f, v.dx + 1, v.dy + 1, [[0, 0, "A", -10, 14], [v.dx, v.dy, "B", 10, -8]], [[[0, 0], [v.dx, v.dy]]]),
-      (v, f) => izgara(f, v.dx + 1, v.dy + 1, [[0, 0, "A", -10, 14], [v.dx, 0, "B", 10, 14], [v.dx, v.dy, "C", 10, -8]], [[[0, 0], [v.dx, 0]], [[v.dx, 0], [v.dx, v.dy]], [[0, 0], [v.dx, v.dy]]], { dolgu: [[0, 0], [v.dx, 0], [v.dx, v.dy]], alt: "Çevre = ?" }),
-      (v, f) => { const a = v.dx / 2, b = v.dy / 2, W = v.dx + 1, H = v.dy + 1, cx = W / 2, cy = H / 2, R = [[cx, cy + b], [cx + a, cy], [cx, cy - b], [cx - a, cy]]; return izgara(f, W, H, R.map(([x, y]) => [x, y]), R.map((p, k) => [p, R[(k + 1) % 4]]), { dolgu: R, alt: "eşkenar dörtgen" }); },
-      (v, f) => izgara(f, v.dx + 1, v.dy + 1, [[0, 0, "A", -10, 14], [v.dx, v.dy, "B", 10, -8]], [[[0, 0], [v.dx, v.dy], "acc"], [[0, 0], [v.dx, 0], "dash"], [[v.dx, 0], [v.dx, v.dy], "dash"]], { alt: "çizgiler üzerinden yol − kuş uçuşu = ?" }),
+      (v, f) => izgara(f, v.dx + 1, v.dy + 1, [[0, 0, "A", -10, 14], [v.dx, 0, "B", 10, 14], [v.dx, v.dy, "C", 10, -8]], [[[0, 0], [v.dx, 0]], [[v.dx, 0], [v.dx, v.dy]], [[0, 0], [v.dx, v.dy]]], { dolgu: [[0, 0], [v.dx, 0], [v.dx, v.dy]], alt: f.et("Çevre = ?", "perimeter = ?", "Umfang = ?") }),
+      (v, f) => { const a = v.dx / 2, b = v.dy / 2, W = v.dx + 1, H = v.dy + 1, cx = W / 2, cy = H / 2, R = [[cx, cy + b], [cx + a, cy], [cx, cy - b], [cx - a, cy]]; return izgara(f, W, H, R.map(([x, y]) => [x, y]), R.map((p, k) => [p, R[(k + 1) % 4]]), { dolgu: R, alt: f.et("eşkenar dörtgen", "rhombus", "Raute") }); },
+      (v, f) => izgara(f, v.dx + 1, v.dy + 1, [[0, 0, "A", -10, 14], [v.dx, v.dy, "B", 10, -8]], [[[0, 0], [v.dx, v.dy], "acc"], [[0, 0], [v.dx, 0], "dash"], [[v.dx, 0], [v.dx, v.dy], "dash"]], { alt: f.et("çizgiler üzerinden yol − kuş uçuşu = ?", "path on the lines − straight path = ?", "Weg auf Linien − Luftlinie = ?") }),
       (v, f) => izgara(f, v.b + 1, v.a + 1, [[0, v.a, "A", 12, -6], [v.b, 0, "B", 0, 16], [v.x, 0, "P", 0, 16]], [[[0, v.a], [v.x, 0], "dash"], [[v.x, 0], [v.b, 0], "dash"], [[0, 0], [v.b + 1, 0], "ln"]], { alt: "|PA| = |PB|" }),
     ],
     "mat-9-ayna-aci": [

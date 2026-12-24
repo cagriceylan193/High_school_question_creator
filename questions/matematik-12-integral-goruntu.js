@@ -30,7 +30,7 @@
     s.add(f.arrow(X(0), Y(0), X(xmax) + 22, Y(0)), f.arrow(X(0), Y(ymin), X(0), Y(ymax) - 14), f.text(X(xmax) + 22, Y(0) + 14, "x", { cls: "mut" }), f.text(X(0) - 10, Y(ymax) - 14, "y", { cls: "mut" }));
     for (let i = 1; i <= xmax; i++) s.add(f.text(X(i), Y(ymin) + 12, String(i), { size: 10, cls: "mut" }));
     for (let j = ymin + 1; j < ymax; j++) if (j !== 0) s.add(f.text(X(0) - 8, Y(j), sy(j), { size: 10, cls: "mut", a: "end" }));
-    if (o.yatay != null) s.add(f.line(X(0), Y(o.yatay), X(xmax), Y(o.yatay), "acc"), f.text(X(xmax) + 6, Y(o.yatay) - 8, "y = " + sy(o.yatay), { size: 11, a: "start", halo: true }));
+    if (o.yatay != null) s.add(f.line(X(0), Y(o.yatay), X(xmax), Y(o.yatay), "acc"), f.text(X(xmax) + 6, Y(o.yatay) + (o.yatay < 0 ? 18 : -8), "y = " + sy(o.yatay), { size: 11, a: "start", halo: true }));
     s.add(f.polyline(xs.map((x, i) => [X(x), Y(ys[i])]), "plot"));
     xs.forEach((x, i) => s.add(f.dot(X(x), Y(ys[i]), 3)));
     s.add(f.text(X(xs[1]) + 8, Y(ys[1]) - 10, o.ad || "f", { size: 13, cls: "b", a: "start", halo: true }));
@@ -43,9 +43,9 @@
     "mat-12-integral-grafik": [
       (v, f) => grafik(f, X4, YV(v, 4), { alan: true }),
       (v, f) => grafik(f, X4, [v.a, 0, -v.b, 0], { alan: true }),
-      (v, f) => grafik(f, X4, [0, v.a, 0, -v.b], { alan: true, alt: "Taralı bölgelerin toplam alanı = ?" }),
-      (v, f) => grafik(f, X4, YV(v, 4), { alt: "∫ (f(x) + " + v.c + ") dx, 0'dan 6'ya" }),
-      (v, f) => grafik(f, X4, YV(v, 4), { alt: "∫ f′(x) dx, 0'dan 6'ya" }),
+      (v, f) => grafik(f, X4, [0, v.a, 0, -v.b], { alan: true, alt: f.et("Taralı bölgelerin toplam alanı = ?", "total shaded area = ?", "gesamte schraffierte Fläche = ?") }),
+      (v, f) => grafik(f, X4, YV(v, 4), { alt: "∫ (f(x) + " + v.c + ") dx, " + f.et("0'dan 6'ya", "from 0 to 6", "von 0 bis 6") }),
+      (v, f) => grafik(f, X4, YV(v, 4), { alt: "∫ f′(x) dx, " + f.et("0'dan 6'ya", "from 0 to 6", "von 0 bis 6") }),
     ],
     "mat-10-grafik-goruntu": [
       (v, f) => grafik(f, X5, YV(v, 5), { alt: "f : [0, 8] → ℝ" }),
