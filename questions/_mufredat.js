@@ -2149,4 +2149,13 @@ QB.curriculum({
   "fiz12-tork-iki-mesnet-ters-orta": 12,  // FİZ.12.1.2
   "fiz12-tork-iki-mesnet-oran-zor": 12,  // FİZ.12.1.2
   "fiz12-tork-iki-mesnet-acik": 12,  // FİZ.12.1.2
+  // --- #225 fizik-12-enerji-verim.js ---
+  "fiz12-enerji-verim-zinciri-kolay": 12,  // FİZ.12.2.6
+  "fiz12-enerji-verim-zinciri-ters-orta": 12,  // FİZ.12.2.6
+  "fiz12-enerji-verim-zinciri-guc-zor": 12,  // FİZ.12.2.6
+  "fiz12-enerji-verim-zinciri-acik": 12,  // FİZ.12.2.6
+  "fiz12-enerji-makine-verim-kolay": 12,  // FİZ.12.2.6
+  "fiz12-enerji-makine-verim-ters-orta": 12,  // FİZ.12.2.6
+  "fiz12-enerji-makine-verim-iki-adim-zor": 12,  // FİZ.12.2.6
+  "fiz12-enerji-makine-verim-acik": 12,  // FİZ.12.2.6
 });

@@ -524,6 +524,7 @@
     "matematik-9-yuvarlama-kuyruk-simetri.js",
     "fizik-12-enerji.js",
     "fizik-12-tork.js",
+    "fizik-12-enerji-verim.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
