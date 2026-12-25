@@ -2166,4 +2166,17 @@ QB.curriculum({
   "fiz12-enerji-enerji-grafik-ters-orta": 12,  // FİZ.12.2.4
   "fiz12-enerji-enerji-grafik-iki-bolum-zor": 12,  // FİZ.12.2.4
   "fiz12-enerji-enerji-grafik-acik": 12,  // FİZ.12.2.4
+  // --- #225 fizik-12-momentum.js ---
+  "fiz12-momentum-ip-cekme-kolay": 12,  // FİZ.12.1.6
+  "fiz12-momentum-ip-cekme-ters-orta": 12,  // FİZ.12.1.6
+  "fiz12-momentum-ip-cekme-is-zor": 12,  // FİZ.12.1.6
+  "fiz12-momentum-ip-cekme-acik": 12,  // FİZ.12.1.6
+  "fiz12-momentum-doner-ekleme-kolay": 12,  // FİZ.12.1.6
+  "fiz12-momentum-doner-ekleme-ters-orta": 12,  // FİZ.12.1.6
+  "fiz12-momentum-doner-ekleme-enerji-zor": 12,  // FİZ.12.1.6
+  "fiz12-momentum-doner-ekleme-acik": 12,  // FİZ.12.1.6
+  "fiz12-momentum-yon-degisim-kolay": 12,  // FİZ.12.1.3
+  "fiz12-momentum-yon-degisim-ters-orta": 12,  // FİZ.12.1.3
+  "fiz12-momentum-yon-degisim-kuvvet-zor": 12,  // FİZ.12.1.3
+  "fiz12-momentum-yon-degisim-acik": 12,  // FİZ.12.1.3
 });
