@@ -2225,4 +2225,8 @@ QB.curriculum({
   "fiz12-tork-omega-grafik-ters-orta": 12,  // FİZ.12.1.5
   "fiz12-tork-omega-grafik-motor-zor": 12,  // FİZ.12.1.5
   "fiz12-tork-omega-grafik-acik": 12,  // FİZ.12.1.5
+  "fiz12-tork-zaman-grafik-kolay": 12,  // FİZ.12.1.6
+  "fiz12-tork-zaman-grafik-ters-orta": 12,  // FİZ.12.1.6
+  "fiz12-tork-zaman-grafik-korunum-zor": 12,  // FİZ.12.1.6
+  "fiz12-tork-zaman-grafik-acik": 12,  // FİZ.12.1.6
 });

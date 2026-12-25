@@ -166,5 +166,40 @@ S["fiz12-tork-omega-grafik-acik"] = { parts: {
     () => { const T1 = torkBul(s.I, 0, s.w1, s.t1); return kok((F) => donus(s.I, () => 2 * F * s.R - (F * s.R - T1), s.w1, s.t2 - s.t1).w - s.w2, 0, 1e4); },
     () => { const T = torkBul(s.I, s.w0, -s.w1, s.tt); return kok((t) => donus(s.I, () => T, s.w0, t).w, 0, s.tt); }][s.kurgu](),
 } };
+// Tork–zaman grafiğini parça parça izler: bölümler [[τ_baş, τ_son, süre]…]
+const zincir = (I, bol, w0 = 0) => bol.reduce((w, [a, b, dt]) => donus(I, (_, t) => a + (b - a) * t / dt, w, dt).w, w0);
+S["fiz12-tork-zaman-grafik-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return zincir(s.I, [[s.q, s.q, s.t1]]);
+    case 2: return zincir(s.I, [[0, s.q, 0.4 * s.tt], [s.q, 0, 0.6 * s.tt]]);
+    case 3: return zincir(s.I, [[0, s.q, s.t1], [s.q, s.q, s.t2 - s.t1], [s.q, 0, s.t3 - s.t2]]);
+    case 4: return zincir(1, [[s.q1, s.q1, s.t1], [s.q2, s.q2, s.t2 - s.t1]]);
+    default: return zincir(s.I, [[s.q1, s.q2, s.tt]]);
+  }
+};
+const ucgen = (q, tt) => [[0, q, 0.4 * tt], [q, 0, 0.6 * tt]], yamuk = (s) => [[0, s.q, s.t1], [s.q, s.q, s.t2 - s.t1], [s.q, 0, s.t3 - s.t2]];
+S["fiz12-tork-zaman-grafik-ters-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const w1 = zincir(1, [[s.q, s.q, s.t1]]); return kok((t) => zincir(1, [[-s.r, -s.r, t - s.t2]], w1), s.t2 + 1e-6, 1e4); }
+    case 2: return kok((q) => zincir(s.I, ucgen(q, s.tt)) - s.wk, 0, 1e4);
+    case 3: return kok((I) => zincir(I, yamuk(s)) - s.wk, 0.01, 1e4);
+    case 4: return kok((q) => zincir(s.I, [[-s.q1, -s.q1, s.t1], [-q, -q, s.t2 - s.t1]], s.w0), 0, 1e4);
+    default: return kok((q) => zincir(s.I, [[s.q1, q, s.tt]]) - s.wk, 0, 1e6);
+  }
+};
+S["fiz12-tork-zaman-grafik-korunum-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const w1 = zincir(s.I1, [[s.q, s.q, s.t1]]), w2 = kok((w) => s.I2 * w - s.I1 * w1, 0, 1e3); return kok((T) => w2 * T - 6, 0, 1e5); }
+    case 2: { const w1 = zincir(s.I, ucgen(s.q, s.tt)), r = s.r / 100; return kok((w) => s.I * w + s.m * (w * r) * r - s.I * w1, 0, 1e3); }
+    case 3: { const w1 = zincir(s.I1, yamuk(s)); return kok((w) => s.I2 * w - s.I1 * w1, 0, 1e4) * s.ta / 6; }
+    case 4: { const R = s.R / 100; return zincir(s.m * R * R, [[-s.f1 * R, -s.f1 * R, s.t1], [-s.f2 * R, -s.f2 * R, s.t2 - s.t1]], s.w0); }
+    default: { const I = 3000, w1 = zincir(I, [[s.q1 - s.s0, s.q2 - s.s0, s.tt]]); return kok((t) => donus(I, () => -s.s0, w1, t).w, 0, 1e5); }
+  }
+};
+S["fiz12-tork-zaman-grafik-acik"] = { parts: {
+  0: (s) => [0, () => zincir(1, [[s.q, s.q, s.t1]]), () => zincir(1, ucgen(s.q, s.tt)), () => zincir(1, yamuk(s)), () => zincir(1, [[s.q1, s.q1, s.t1], [s.q2, s.q2, s.t2 - s.t1]]), () => zincir(1, [[s.q1, s.q2, s.tt]])][s.kurgu](),
+  1: (s) => [0, () => zincir(s.I2, [[s.q, s.q, s.t1]]), () => zincir(s.I, ucgen(s.q, s.tt)), () => zincir(s.I1, yamuk(s)), () => zincir(s.I, [[-s.q1, -s.q1, s.t1], [-s.q2, -s.q2, s.t2 - s.t1]], s.w0), () => zincir(s.I, [[s.q1, s.q2, s.tt]])][s.kurgu](),
+  2: (s) => [0, () => { const w = zincir(s.I2, [[s.q, s.q, s.t1]]); return kok((t) => donus(s.I2, () => -s.r, w, t).w, 0, 1e5); }, () => { const w1 = zincir(s.I, ucgen(s.q, s.tt)), r = s.r / 100; return kok((w) => s.I * w + s.m * (w * r) * r - s.I * w1, 0, 1e3); }, () => { const w1 = zincir(s.I1, yamuk(s)); return kok((w) => s.I2 * w - s.I1 * w1, 0, 1e4); }, () => { const w = zincir(s.I, [[-s.q1, -s.q1, s.t1], [-s.q2, -s.q2, s.t2 - s.t1]], s.w0); return kok((t) => donus(s.I, () => -s.q2, w, t).w, 0, 1e4); }, () => torkBul(s.I, 0, zincir(s.I, [[s.q1, s.q2, s.tt]]), s.tt)][s.kurgu](),
+} };
 
 module.exports = S;
