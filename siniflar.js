@@ -524,5 +524,6 @@
     "matematik-9-yuvarlama-kuyruk-simetri.js": "9 11 12 tyt ayt",
     "fizik-12-enerji.js": "12 ayt",
     "fizik-12-tork.js": "12 ayt",
+    "fizik-12-enerji-verim.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

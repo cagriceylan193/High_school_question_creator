@@ -2158,4 +2158,12 @@ QB.curriculum({
   "fiz12-enerji-makine-verim-ters-orta": 12,  // FİZ.12.2.6
   "fiz12-enerji-makine-verim-iki-adim-zor": 12,  // FİZ.12.2.6
   "fiz12-enerji-makine-verim-acik": 12,  // FİZ.12.2.6
+  "fiz12-enerji-guc-direnc-kolay": 12,  // FİZ.12.2.4
+  "fiz12-enerji-guc-direnc-ters-orta": 12,  // FİZ.12.2.4
+  "fiz12-enerji-guc-direnc-yokus-zor": 12,  // FİZ.12.2.4
+  "fiz12-enerji-guc-direnc-acik": 12,  // FİZ.12.2.4
+  "fiz12-enerji-enerji-grafik-kolay": 12,  // FİZ.12.2.4
+  "fiz12-enerji-enerji-grafik-ters-orta": 12,  // FİZ.12.2.4
+  "fiz12-enerji-enerji-grafik-iki-bolum-zor": 12,  // FİZ.12.2.4
+  "fiz12-enerji-enerji-grafik-acik": 12,  // FİZ.12.2.4
 });
