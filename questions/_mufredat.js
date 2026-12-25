@@ -2208,4 +2208,9 @@ QB.curriculum({
   "fiz12-enerji-sekme-ters-orta": 12,  // FİZ.12.2.5
   "fiz12-enerji-sekme-ardisik-zor": 12,  // FİZ.12.2.5
   "fiz12-enerji-sekme-acik": 12,  // FİZ.12.2.5
+  // --- #225 fizik-12-tork-denge.js ---
+  "fiz12-tork-duvar-cifti-kolay": 12,  // FİZ.12.1.2
+  "fiz12-tork-duvar-cifti-ters-orta": 12,  // FİZ.12.1.2
+  "fiz12-tork-duvar-cifti-bileske-zor": 12,  // FİZ.12.1.2
+  "fiz12-tork-duvar-cifti-acik": 12,  // FİZ.12.1.2
 });
