@@ -84,4 +84,51 @@ S["fiz12-enerji-akis-acik"] = { parts: {
   2: (s) => [0, () => kok((Pm) => Pm * 1000 * s.e / 100 - mekE(s.q, s.h, s.v), 0, 1e6), () => mekE(s.n * s.m * 60 * s.t, s.H, 0) / (s.e / 100) / 3.6e6, () => kok((e) => s.Pm * 1000 * e / 100 - mekE(s.r * s.w * (s.s / 100) * s.u, 0, s.v), 0, 1e4), () => kok((t) => s.u * t * 60 / (s.d / 100) * s.m - 1000 * s.T, 0, 1e6), () => { const M = 1000 * s.q * 3600 * s.t; return (mekE(M, s.H, 0) - mekE(M, 0, s.v)) * s.e / 100 / 3.6e9; }][s.kurgu](),
 } };
 
+// ---- e12d-tasima: hareket küçük zaman adımlarıyla izlenir, sürtünmenin işi kuvvet × yere göre yer değiştirme olarak toplanır ----
+const izle = (F, m, dur) => { // sabit net kuvvet F, durgun başlangıç; dur(x, v) sağlanana kadar; {x, v, t, W}
+  const a = F / m, dt = 1e-4; let x = 0, v = 0, t = 0;
+  while (!dur(x, v, t)) { x += v * dt + a * dt * dt / 2; v += a * dt; t += dt; if (t > 1e3) return { x: NaN, v: NaN, t: NaN, W: NaN }; }
+  return { x, v, t, W: F * x };
+};
+const yuv = (x, k) => Math.round(x * 10 ** k) / 10 ** k;
+S["fiz12-enerji-tasima-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const mu = 0.4, x = kok((X) => 2 * mu * g * X - s.u ** 2, 0, 100); return mu * s.m * g * x; } // katsayıdan bağımsız: örnek değerle
+    case 2: { const a = kok((A) => 2 * A * s.x - s.v ** 2, 0, 1e3); return s.m * a * s.x / 1000; }
+    case 3: return s.m * g * (s.h / s.l) * s.l;
+    case 4: { const a = s.F / (s.M + s.m); return (s.F - s.M * a) * s.x; }
+    default: return s.f * (s.s + s.d) - s.f * s.d;
+  }
+};
+S["fiz12-enerji-tasima-ters-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return 100 * kok((x) => s.mu * s.m * g * x - 0.5 * s.m * s.u ** 2, 0, 1e3);
+    case 2: { const a = kok((A) => 2 * A * s.x - s.v ** 2, 0, 1e3); return kok((mu) => mu * s.m * g - s.m * a, 0, 100); }
+    case 3: return kok((h) => s.f * s.l - s.m * g * h, 0, 1e4);
+    case 4: { const a = kok((A) => s.m * A * s.x - s.W, 0, 1e4); return s.M * a + s.m * a; }
+    default: { const r = izle(s.f, s.M, (x) => x >= s.s); return yuv(r.v, 2); }
+  }
+};
+// iki cismin sürtünmeli hareketi: konumlar adım adım, ısı = f × göreli kayma (kapalı formül kullanılmaz)
+const surukle = ({ m1, a1, v1 = 0, m2, a2, v2 = 0, f, bitir }) => { // 1: hızlı cisim (kamyon/bant/takoz), 2: sürüklenen; f: sürtünme
+  const dt = 2e-5; let x1 = 0, x2 = 0, u1 = v1, u2 = v2, t = 0, Q = 0;
+  while (!bitir(u1, u2, t)) { const d1 = u1 * dt + a1 * dt * dt / 2, d2 = u2 * dt + a2 * dt * dt / 2; x1 += d1; x2 += d2; Q += f * (d1 - d2); u1 += a1 * dt; u2 += a2 * dt; t += dt; if (t > 200) return {}; }
+  return { x1, x2, u1, u2, t, Q };
+};
+const yak = (x) => Math.round(x * 50) / 50; // sayısal izleme sonucunu en yakın 0,02'ye oturtur
+S["fiz12-enerji-tasima-isi-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const f = 0.4 * s.m * g, r = surukle({ a1: 0, v1: s.u, a2: f / s.m, f, bitir: (a, b) => b >= a }); return yuv(s.n * f * r.x1 / 60, 1); } // motorun işi = f × bandın yolu
+    case 2: { const f = s.mu * s.m * g, r = surukle({ a1: s.a, a2: f / s.m, f, bitir: (a, b, t) => t >= s.t - 1e-9 }); return Math.round(r.Q); }
+    case 3: { const net = s.f - s.m * g * s.h / s.l, r = surukle({ a1: 0, v1: s.u, a2: net / s.m, f: s.f, bitir: (a, b) => b >= a }); return yuv(r.Q, 1); }
+    case 4: { const f = s.mu * s.m * g, r = surukle({ a1: (s.F - f) / s.M, a2: f / s.m, f, bitir: (a, b, t) => t >= 1 - 1e-9 }); return yuv(100 * r.Q / (s.F * r.x1), 1); }
+    default: { const f = s.mu * s.m * g, r = surukle({ v1: s.v, a1: -f / s.m, a2: f / s.M, f, bitir: (a, b) => b >= a }); return Math.round(100 * (r.x1 - r.x2)); }
+  }
+};
+S["fiz12-enerji-tasima-acik"] = { parts: {
+  0: (s) => [0, () => 0.5 * s.m * s.u ** 2, () => 0.5 * s.m * s.v ** 2 / 1000, () => s.m * g * (s.h / s.l) * s.l, () => s.F / (s.M + s.m), () => s.f * s.s][s.kurgu](),
+  1: (s) => [0, () => { const a = s.mu * g, t = s.u / a; return 100 * (s.u * t - 0.5 * a * t * t); }, () => kok((f) => f * s.x - 0.5 * s.m * s.v ** 2, 0, 1e6), () => s.m * g * s.h / s.l, () => { const a = s.F / (s.M + s.m); return (s.F - s.M * a) * s.x; }, () => s.f * s.s + s.f * s.d][s.kurgu](),
+  2: (s) => [0, () => { const a = s.mu * g, t = s.u / a; return s.mu * s.m * g * (s.u * t); }, () => kok((x) => s.v ** 2 - 2 * s.mu * g * x, 0, 1e5), () => Math.tan(Math.asin(s.h / s.l)), () => 100 * (s.m * s.F / (s.M + s.m) * s.x) / (s.F * s.x), () => s.f * (s.s + s.d) - s.f * s.s][s.kurgu](),
+} };
+
 module.exports = S;
