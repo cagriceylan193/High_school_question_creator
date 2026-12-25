@@ -2149,17 +2149,4 @@ QB.curriculum({
   "fiz12-tork-iki-mesnet-ters-orta": 12,  // FİZ.12.1.2
   "fiz12-tork-iki-mesnet-oran-zor": 12,  // FİZ.12.1.2
   "fiz12-tork-iki-mesnet-acik": 12,  // FİZ.12.1.2
-  // --- #225 fizik-12-momentum.js ---
-  "fiz12-momentum-km-hizi-kolay": 12, // FİZ.12.1.4
-  "fiz12-momentum-km-hizi-ters-orta": 12, // FİZ.12.1.4
-  "fiz12-momentum-km-patlama-zor": 12, // FİZ.12.1.4
-  "fiz12-momentum-km-hizi-acik": 12, // FİZ.12.1.4
-  "fiz12-momentum-acisal-mvr-kolay": 12, // FİZ.12.1.6
-  "fiz12-momentum-acisal-mvr-ters-orta": 12, // FİZ.12.1.6
-  "fiz12-momentum-acisal-ip-kisalt-zor": 12, // FİZ.12.1.6
-  "fiz12-momentum-acisal-ip-acik": 12, // FİZ.12.1.6
-  "fiz12-momentum-egik-itme-kolay": 12, // FİZ.12.1.3
-  "fiz12-momentum-egik-itme-ters-orta": 12, // FİZ.12.1.3
-  "fiz12-momentum-egik-itme-sekme-zor": 12, // FİZ.12.1.3
-  "fiz12-momentum-egik-itme-acik": 12, // FİZ.12.1.3
 });
