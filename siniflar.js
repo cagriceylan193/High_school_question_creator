@@ -525,5 +525,6 @@
     "fizik-12-enerji.js": "12 ayt",
     "fizik-12-tork.js": "12 ayt",
     "fizik-12-enerji-verim.js": "12 ayt",
+    "fizik-12-momentum.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
