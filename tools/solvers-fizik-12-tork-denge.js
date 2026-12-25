@@ -46,5 +46,44 @@ S["fiz12-tork-duvar-cifti-acik"] = { parts: {
   1: (s) => [0, () => cift(CM(s.h), [[s.m, CM(s.a)]]), () => cift(s.h, [[s.m, s.a - s.d]]), () => s.mu * cift(CM(s.h), [[s.m, CM(s.a)]]), () => cift(CM(s.h), [[s.m, CM(s.a)]]) / 2, () => cift(CM(s.h), [...kolYuk(s.M, CM(s.D)), [s.m, CM(s.x)]])][s.kurgu](),
   2: (s) => [0, () => 100 * (1 - cift(CM(s.h), [[s.m, CM(s.a2)]]) / cift(CM(s.h), [[s.m, CM(s.a)]])), () => kok((m) => cift(s.h, [[m, s.a]]) - s.Fm, 0, 1e5), () => cift(CM(s.h), [[s.m, CM(s.a2)]]) - cift(CM(s.h), [[s.m, CM(s.a)]]), () => (cift(CM(s.h), [[s.m, CM(s.a)]]) - cift(CM(s.h), [[s.m - s.u, CM(s.a)]])) / 2, () => kok((m) => cift(CM(s.h), [...kolYuk(s.M, CM(s.D)), [m, CM(s.x)]]) - s.Fm, 0, 1000)][s.kurgu](),
 } };
+const RAD = Math.PI / 180;
+// Eğik platformda alttaki kenara göre ağırlığın torku (artı: geri getiren); kenar eğik tabanın alt ucunda, kütle merkezi tabandan yari uzakta ve H yüksekte
+const geriTork = (yari, H, tanA) => { const A = Math.atan(tanA), x = yari * Math.cos(A) - H * Math.sin(A); return x; };
+const blokKM = (n, s) => { let t = 0; for (let i = 0; i < n; i++) t += i * s; return t / n; }; // en alttaki bloğun merkezine göre
+S["fiz12-tork-devrilme-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((H) => geriTork(s.b / 2, H, s.t), 0.1, 20);
+    case 2: return 100 * kok((t) => geriTork(s.w / 2, s.h / 2, t), 0, 50);
+    case 3: return blokKM(s.n, s.s);
+    case 4: return s.D / 2 - kolYuk(1, s.x, 400).reduce((t, [m, a]) => t + m * a, 0); // dilim dilim ortalama kayma
+    default: return kok((F) => tork([s.b / 200, 0], [[0, s.c / 100, F, 0], [0, 0.4, 0, -s.m * g]]), 0, 1e5);
+  }
+};
+S["fiz12-tork-devrilme-ters-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((b) => geriTork(b / 2, s.H, s.t), 0, 100);
+    case 2: return kok((h) => geriTork(s.w / 2, h / 2, s.mu), 1, 1e4); // kayma başlarken (tan θ = μ) devrilme sınırında
+    case 3: return kok((k) => { let t = 0; for (let i = 1; i < s.n; i++) t += i * k; return t / (s.n - 1) - s.L / 2; }, 0, 100);
+    case 4: return kok((T) => (s.x + T * s.r / 1000) / 2 - s.D / 2, 0, 1e6);
+    default: return kok((M) => tork([s.b / 200, 0], [[0, s.c / 100, s.F, 0], [0, 0.4, 0, -(s.m + M) * g]]), 0, 1e5);
+  }
+};
+const kmY = (ps) => ps.reduce((t, [m, y]) => t + m * y, 0) / ps.reduce((t, [m]) => t + m, 0); // parçaların ortak kütle merkezi
+const enCok = (ok, bas = 1) => { let n = bas; while (ok(n + 1)) n++; return n; }; // koşulu sağlayan en büyük tam sayı
+const dik = (L, s, n) => { for (let j = 0; j < n - 1; j++) { const c = blokKM(n - 1 - j, s) + s; if (c > L / 2 + 1e-12) return false; } return true; }; // her ara yüzeyin üstündeki grup dengede mi
+S["fiz12-tork-devrilme-bilesik-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return enCok((n) => geriTork(s.b / 2, kmY([[s.M, s.H1], [70 * n, s.H2]]), s.t) >= 0, 0);
+    case 2: { const H = kmY([...kolYuk(s.M, s.h, 50), ...kolYuk(s.m, s.c, 50)]); return 100 * kok((t) => geriTork(s.w / 2, H, t), 0, 50); }
+    case 3: return enCok((n) => dik(s.L, s.s, n));
+    case 4: return s.D / 2 - kmY([...kolYuk(s.M, s.x, 200), [s.m, s.x]]);
+    default: { const n = 400, dF = s.p * s.W * s.hp / 100 / n, ks = Array.from({ length: n }, (_, i) => [0, (s.e + s.hp * (i + 0.5) / n) / 100, dF, 0]); return kok((M) => tork([s.b / 200, 0], [...ks, [0, 0.4, 0, -(s.m + M) * g]]), 0, 1e5); }
+  }
+};
+S["fiz12-tork-devrilme-acik"] = { parts: {
+  0: (s) => [0, () => kok((t) => geriTork(s.b / 2, s.H1, t), 0, 50), () => 100 * kok((t) => geriTork(s.w / 2, s.h / 2, t), 0, 50), () => blokKM(s.n - 1, s.s) + s.s, () => kmY(kolYuk(1, s.x, 400)), () => tork([s.b / 200, 0], [[0, 0.4, 0, -s.m * g]])][s.kurgu](),
+  1: (s) => [0, () => kmY([[s.M, s.H1], [70 * s.n, s.H2]]), () => kok((t) => geriTork(s.w / 2, s.h / 2, t), 0, 50), () => s.L / 2 - (blokKM(s.n - 1, s.s) + s.s), () => tork([s.D / 2, 0], kolYuk(s.M * 1000, s.x, 100).map(([m, a]) => [a, 1, 0, -m * g])) / 1e6, () => kok((F) => tork([s.b / 200, 0], [[0, s.c / 100, F, 0], [0, 0.4, 0, -s.m * g]]), 0, 1e5)][s.kurgu](),
+  2: (s) => [0, () => { const H = kmY([[s.M, s.H1], [70 * s.n, s.H2]]); return kok((b) => geriTork(b / 2, H, s.b / 2 / s.H1), 0, 50); }, () => 100 * kok((t) => geriTork(s.w / 2, s.h, t), 0, 50), () => enCok((n) => dik(s.L, s.s, n), s.n) - s.n, () => kok((T) => (s.x + T * s.r / 1000) / 2 - s.D / 2, 0, 1e6), () => { let n = 0; while (tork([s.b / 200, 0], [[0, s.c / 100, s.F, 0], [0, 0.4, 0, -(s.m + 10 * n) * g]]) < 0) n++; return n; }][s.kurgu](),
+} };
 
 module.exports = S;

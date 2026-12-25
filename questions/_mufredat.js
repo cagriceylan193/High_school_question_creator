@@ -2213,4 +2213,8 @@ QB.curriculum({
   "fiz12-tork-duvar-cifti-ters-orta": 12,  // FİZ.12.1.2
   "fiz12-tork-duvar-cifti-bileske-zor": 12,  // FİZ.12.1.2
   "fiz12-tork-duvar-cifti-acik": 12,  // FİZ.12.1.2
+  "fiz12-tork-devrilme-kolay": 12,  // FİZ.12.1.2
+  "fiz12-tork-devrilme-ters-orta": 12,  // FİZ.12.1.2
+  "fiz12-tork-devrilme-bilesik-zor": 12,  // FİZ.12.1.2
+  "fiz12-tork-devrilme-acik": 12,  // FİZ.12.1.2
 });
