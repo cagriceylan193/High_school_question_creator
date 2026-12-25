@@ -103,7 +103,7 @@
   };
   const gG = (k, w) => (k === 4 ? w("Giriş torku motorun torkudur: τ₁ = {T} N·m.", "The input torque is the motor torque: τ₁ = {T} N·m.", "Das Eingangsdrehmoment ist das Motordrehmoment: τ₁ = {T} N·m.")
     : w("Giriş torku: τ₁ = F·ℓ = {F}·{=lc/100} = {t1} N·m.", "Input torque: τ₁ = F·ℓ = {F}·{=lc/100} = {t1} N·m.", "Eingangsdrehmoment: τ₁ = F·ℓ = {F}·{=lc/100} = {t1} N·m."));
-  const gOran = (w) => w("Dişler birbirine eşit büyüklükte kuvvet uygular; yarıçap diş sayısıyla orantılıdır. Bu yüzden τ₂/τ₁ = N₂/N₁.", "The teeth push on each other with equal forces and the radius is proportional to the number of teeth, so τ₂/τ₁ = N₂/N₁.", "Die Zähne drücken gleich stark aufeinander, und der Radius ist proportional zur Zähnezahl; daher τ₂/τ₁ = N₂/N₁.");
+  const gOran = (k, w) => (k === 1 ? w("Zincir iki dişliyi de aynı büyüklükte kuvvetle çeker; yarıçap diş sayısıyla orantılıdır. Bu yüzden τ₂/τ₁ = N₂/N₁.", "The chain pulls on both sprockets with the same force and the radius is proportional to the number of teeth, so τ₂/τ₁ = N₂/N₁.", "Die Kette zieht an beiden Kettenrädern gleich stark, und der Radius ist proportional zur Zähnezahl; daher τ₂/τ₁ = N₂/N₁.") : w("Dişler birbirine eşit büyüklükte kuvvet uygular; yarıçap diş sayısıyla orantılıdır. Bu yüzden τ₂/τ₁ = N₂/N₁.", "The teeth push on each other with equal forces and the radius is proportional to the number of teeth, so τ₂/τ₁ = N₂/N₁.", "Die Zähne drücken gleich stark aufeinander, und der Radius ist proportional zur Zähnezahl; daher τ₂/τ₁ = N₂/N₁."));
 
   // --- kolay: sürülen mildeki tork
   const gDist1 = ["t1 * N1 / N2", "t1", "t1 * N2 * N2 / (N1 * N1)", "t1 * N2 / N1 / 2"];
@@ -114,7 +114,7 @@
       vars: Object.assign({}, d.v, { y: "t1 * N2 / N1" }), where: [isInt("y", 2), ...dist(["y", ...gDist1], 2)], answer: "y", distractors: gDist1,
       figure: (v, f) => disliFig(v, f, { k }),
       text: X((w) => w(d.g[0] + " Aktarımda kayıp olmadığına göre " + d.mil[0] + " tork kaç N·m'dir?", d.g[1] + " If there are no losses in the drive, what is the torque, in N·m, " + d.mil[1] + "?", d.g[2] + " Wie groß ist bei verlustfreier Übertragung das Drehmoment " + d.mil[2] + " in N·m?")),
-      steps: X((w) => [gG(k, w), gOran(w), w("τ₂ = {t1}·{N2}/{N1} = {y} N·m.", "τ₂ = {t1}·{N2}/{N1} = {y} N·m.", "τ₂ = {t1}·{N2}/{N1} = {y} N·m.")]),
+      steps: X((w) => [gG(k, w), gOran(k, w), w("τ₂ = {t1}·{N2}/{N1} = {y} N·m.", "τ₂ = {t1}·{N2}/{N1} = {y} N·m.", "τ₂ = {t1}·{N2}/{N1} = {y} N·m.")]),
     }; }),
   });
 
@@ -126,8 +126,8 @@
     scenarios: [1, 2, 3, 4, 5].map((k) => { const d = DA[k]; return {
       vars: Object.assign({}, d.v, { t2: "t1 * N2 / N1", y: "N2" }), where: [isInt("t2", 2), isInt("N2 / 2"), ...dist(["y", ...gDistO])], answer: "y", distractors: gDistO,
       figure: (v, f) => disliFig(v, f, { k, unk: true }),
-      text: X((w) => w(d.go[0] + " Aktarımda kayıp olmadığına göre " + d.mil[0] + " torkun τ₂ = {t2} N·m olması için " + d.dis[0] + " kaç dişli olmalıdır?", d.go[1] + " If there are no losses in the drive, how many teeth must " + d.dis[1] + " have for the torque " + d.mil[1] + " to be τ₂ = {t2} N·m?", d.go[2] + " Wie viele Zähne muss bei verlustfreier Übertragung " + d.dis[2] + " haben, damit das Drehmoment " + d.mil[2] + " τ₂ = {t2} N·m beträgt?")),
-      steps: X((w) => [gG(k, w), gOran(w), w("N₂ = N₁·τ₂/τ₁ = {N1}·{t2}/{t1} = {y}.", "N₂ = N₁·τ₂/τ₁ = {N1}·{t2}/{t1} = {y}.", "N₂ = N₁·τ₂/τ₁ = {N1}·{t2}/{t1} = {y}.")]),
+      text: X((w) => w(d.go[0] + " Aktarımda kayıp olmadığına göre " + d.mil[0] + " torkun τ₂ = {t2} N·m olması için " + d.dis[0].replace(/dişli$/, "dişlide").replace(/çark$/, "çarkta") + " kaç diş olmalıdır?", d.go[1] + " If there are no losses in the drive, how many teeth must " + d.dis[1] + " have for the torque " + d.mil[1] + " to be τ₂ = {t2} N·m?", d.go[2] + " Wie viele Zähne muss bei verlustfreier Übertragung " + d.dis[2] + " haben, damit das Drehmoment " + d.mil[2] + " τ₂ = {t2} N·m beträgt?")),
+      steps: X((w) => [gG(k, w), gOran(k, w), w("N₂ = N₁·τ₂/τ₁ = {N1}·{t2}/{t1} = {y}.", "N₂ = N₁·τ₂/τ₁ = {N1}·{t2}/{t1} = {y}.", "N₂ = N₁·τ₂/τ₁ = {N1}·{t2}/{t1} = {y}.")]),
     }; }),
   });
 
@@ -436,12 +436,12 @@
   });
 
   // --- orta (ters soru): sol destek kuvveti verilir, yükün yeri istenir
-  const mDO = (d) => (d.p1 === "0" ? ["L - x", "F2 * L / W", "F2 * L / (m * 10)", "F1 * L / W"] : ["L - x", "x - p1", `p1 + F2 * (${d.p2} - p1) / W`, `p1 + F2 * (${d.p2} - p1) / (m * 10)`]);
+  const mDO = (d, k) => (k >= 4 ? ["L - x", "(F2 * L - M * 10 * L) / (m * 10)", "F2 * L / (m * 10)", "(F2 * L + M * 5 * L) / (m * 10)"] : d.p1 === "0" ? ["L - x", "F2 * L / W", "F2 * L / (m * 10)", "F1 * L / W"] : ["L - x", "x - p1", `p1 + F2 * (${d.p2} - p1) / W`, `p1 + F2 * (${d.p2} - p1) / (m * 10)`]);
   QB.add({
     id: "fiz12-tork-iki-mesnet-ters-orta", subject: "fizik", topic: "tork", grade: 12, level: 2, aile: "t12b-iki-mesnet", outcome: "FİZ.12.1.2",
     unit: "m", decimals: 2,
-    scenarios: [1, 2, 3, 4, 5].map((k) => { const d = DM[k], D = mDO(d); return {
-      vars: Object.assign(mesV(d), { y: "x" }), where: [...(d.lim || []), "F1 >= 20", isInt("F1"), "(" + D[2] + ") <= 1.3 * L", "(" + D[3] + ") <= 1.3 * L", ...dist(["y", ...D], 2)], answer: "y", distractors: D,
+    scenarios: [1, 2, 3, 4, 5].map((k) => { const d = DM[k], D = mDO(d, k); return {
+      vars: Object.assign(mesV(d), { y: "x" }), where: [...(d.lim || []), "F1 >= 20", isInt("F1"), "(" + D[2] + ") <= 1.3 * L", "(" + D[3] + ") <= 1.3 * L", ...D.map((e) => "abs((" + e + ") - x) >= 0.04 * x"), ...dist(["y", ...D], 2)], answer: "y", distractors: D,
       figure: (v, f) => mesFig(v, f, { k, mod: "bil" }),
       text: X((w) => w(d.g[0] + d.b[0] + " " + bas(d.y1[0]) + " {F1} N olarak ölçülüyor. Buna göre " + d.ks[0] + "?" + gNot[0], d.g[1] + d.b[1] + " " + basE(d.y1[1]) + " is measured to be {F1} N. " + basE(d.ks[1]) + "?" + gNot[1], d.g[2] + d.b[2] + " " + basE(d.y1[2]) + " wird zu {F1} N gemessen. " + basE(d.ks[2]) + "?" + gNot[2])),
       steps: X((w) => [w("Düşeyde denge: " + d.h + "₂ = (M + m)·g − " + d.h + "₁ = {W} − {F1} = {F2} N.", "Vertical balance: " + d.h + "₂ = (M + m)·g − " + d.h + "₁ = {W} − {F1} = {F2} N.", "Kräftegleichgewicht: " + d.h + "₂ = (M + m)·g − " + d.h + "₁ = {W} − {F1} = {F2} N."),
@@ -452,14 +452,14 @@
   // --- zor: kuvvetlerin oranı verilir, yükün yeri istenir (kuvvet dengesi + tork dengesi)
   const mP = (d) => (d.ters ? "n / (n + 1)" : "1 / (n + 1)"); // sağ kuvvetin toplamdaki payı
   const mX = (d, pay, is = "-") => `${d.p1} + (W * ${pay} * (${d.p2} - ${d.p1}) ${is} M * 10 * (${d.c} - ${d.p1})) / (m * 10)`;
-  const mDZ = (d, k) => [`${d.p1} + ${mP(d)} * (${d.p2} - ${d.p1})`, "L - x", k === 1 ? mX(d, "1 / (n + 1)") : mX(d, mP(d), "+"), mX(d, "1 / n")];
+  const mDZ = (d, k) => [k >= 4 ? "(F2 * L - M * 10 * L) / (m * 10)" : `${d.p1} + ${mP(d)} * (${d.p2} - ${d.p1})`, "L - x", k === 1 ? mX(d, "1 / (n + 1)") : mX(d, mP(d), "+"), mX(d, "1 / n")];
   const mN = { 1: [0.6, 0.75, 0.8, 0.9, 1.1, 1.2, 1.25, 1.4, 1.5], 2: [1.4, 1.5, 2, 2.5, 3, 4], 3: [1.5, 2, 2.5, 3, 4], 4: [1.1, 1.2, 1.25, 1.3, 1.4, 1.5], 5: [1.1, 1.2, 1.25, 1.3, 1.4, 1.5] };
   const mesZ = (d, k) => { const v = Object.assign({}, d.v, { n: { values: mN[k] }, W: "(M + m) * 10", F2: "W * " + mP(d), F1: "W - F2" }); delete v.x; return Object.assign(v, { x: mX(d, mP(d)) }); };
   QB.add({
     id: "fiz12-tork-iki-mesnet-oran-zor", subject: "fizik", topic: "tork", grade: 12, level: 3, aile: "t12b-iki-mesnet", outcome: "FİZ.12.1.2",
     unit: "m", decimals: 2,
     scenarios: [1, 2, 3, 4, 5].map((k) => { const d = DM[k], D = mDZ(d, k), a = d.ters ? [d.y2, d.y1] : [d.y1, d.y2]; return {
-      vars: Object.assign(mesZ(d, k), { y: "x" }), where: [...(d.lim || []), "x >= " + (k === 1 ? "2" : "0.3"), "x <= " + d.p2, isInt("x", 2), isInt("F2"), ...D.map((e) => "(" + e + ") > 0.05"), ...D.map((e) => "(" + e + ") <= 1.5 * L"), ...dist(["y", ...D], 2)], answer: "y", distractors: D,
+      vars: Object.assign(mesZ(d, k), { y: "x" }), where: [...(d.lim || []), "x >= " + (k === 1 ? "2" : "0.3"), "x <= " + d.p2, isInt("x", 2), isInt("F2"), ...D.map((e) => "(" + e + ") > 0.05"), ...D.map((e) => "(" + e + ") <= 1.5 * L"), ...D.map((e) => "abs((" + e + ") - x) >= 0.04 * x"), ...dist(["y", ...D], 2)], answer: "y", distractors: D,
       figure: (v, f) => mesFig(v, f, { k, mod: "oran" }),
       text: X((w) => w(d.g[0] + d.b[0] + " " + bas(a[0][0]) + ", " + a[1][0].replace(/ kuvvet (\S+)$/, " $1 kuvvetinin") + " {n} katıdır. Buna göre " + d.ks[0] + "?" + gNot[0], d.g[1] + d.b[1] + " " + basE(a[0][1]) + " is {n} times " + a[1][1] + ". " + basE(d.ks[1]) + "?" + gNot[1], d.g[2] + d.b[2] + " " + basE(a[0][2]) + " ist {n}-mal so groß wie " + a[1][2] + ". " + basE(d.ks[2]) + "?" + gNot[2])),
       steps: X((w) => [d.ters ? d.h + "₂ = {n}·" + d.h + "₁, " + d.h + "₁ + " + d.h + "₂ = (M + m)·g ⇒ " + d.h + "₁ = {W}/{=n+1} = {F1} N, " + d.h + "₂ = {F2} N" : d.h + "₁ = {n}·" + d.h + "₂, " + d.h + "₁ + " + d.h + "₂ = (M + m)·g ⇒ " + d.h + "₂ = {W}/{=n+1} = {F2} N",
