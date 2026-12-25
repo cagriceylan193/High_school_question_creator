@@ -522,6 +522,8 @@
     "matematik-11-yigin-deprem-rampa.js",
     "matematik-12-zincir-ilgili-limit.js",
     "matematik-9-yuvarlama-kuyruk-simetri.js",
+    "fizik-12-enerji.js",
+    "fizik-12-tork.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
