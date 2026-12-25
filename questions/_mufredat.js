@@ -2183,4 +2183,8 @@ QB.curriculum({
   "fiz12-momentum-carpisma-grafik-ters-orta": 12,  // FİZ.12.1.4
   "fiz12-momentum-carpisma-grafik-enerji-zor": 12,  // FİZ.12.1.4
   "fiz12-momentum-carpisma-grafik-acik": 12,  // FİZ.12.1.4
+  "fiz12-momentum-izgara-kolay": 12,  // FİZ.12.1.4
+  "fiz12-momentum-izgara-ters-orta": 12,  // FİZ.12.1.4
+  "fiz12-momentum-izgara-enerji-zor": 12,  // FİZ.12.1.4
+  "fiz12-momentum-izgara-acik": 12,  // FİZ.12.1.4
 });

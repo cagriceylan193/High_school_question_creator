@@ -165,4 +165,44 @@ S["fiz12-momentum-carpisma-grafik-acik"] = { parts: {
   2: (s) => [0, () => isiG(s.mK, digerM(s, s.b, s.d), s.a, s.b, s.c, s.d), () => isiG(s.mK, digerM(s, s.b, s.c), s.a, s.b, s.c, s.c), () => digerM(s, s.b, s.d), () => -isiG(s.mK, digerM(s, s.a, s.d), s.a, s.a, s.c, s.d), () => { const i = s.c / s.tK; return kay(s.a - s.c, i) - kay(s.c, i); }][s.kurgu](),
 } };
 
+// ---- m12c-izgara: vektörler çizimdeki kare sayılarından yeniden kurulur; korunumu sağlayan bilinmeyen vektör iki bileşende ayrı ayrı kök bulmayla aranır ----
+const coz1 = (fn) => kok(fn, -1e6, 1e6); // tek bilinmeyenli korunum
+const boy = (x, y) => Math.hypot(x, y);
+S["fiz12-momentum-izgara-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return s.s * boy(coz1((x) => s.ax + s.bx - s.qx - x), coz1((y) => s.ay + s.by - s.qy - y));
+    case 2: { const m = coz1((M) => s.mK * s.b - M * s.d); return Math.abs(s.mK * s.u - s.mK * s.a - m * s.c) < 1e-6 ? m : NaN; } // geliş doğrultusunda da tutmalı
+    case 3: return boy(coz1((x) => s.m * s.s * (s.ax + s.bx) + s.M * x), coz1((y) => s.m * s.s * (s.ay + s.by) + s.M * y));
+    case 4: return s.s * boy(coz1((x) => s.mK * s.ax + s.mL * s.bx - (s.mK + s.mL) * x), coz1((y) => s.mK * s.ay + s.mL * s.by - (s.mK + s.mL) * y));
+    default: return s.s * boy(coz1((x) => (s.M + s.m) * s.ax - s.m * s.bx - s.M * x), coz1((y) => (s.M + s.m) * s.ay - s.m * s.by - s.M * y));
+  }
+};
+const vek2 = (fx, fy) => [coz1(fx), coz1(fy)];
+const enk = (m, v) => 0.5 * m * (v[0] ** 2 + v[1] ** 2);
+S["fiz12-momentum-izgara-ters-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const p = vek2((x) => s.ax + x - s.qx - s.rx, (y) => s.ay + y - s.qy - s.ry); return s.s * boy(...p) / (s.mL / 1000); }
+    case 2: return kok((f) => s.mK / 1000 * (s.u * s.h / 100) * f - s.p, 0, 1e4);
+    case 3: { const p = vek2((x) => s.m * (s.ax + x) + s.M * s.cx, (y) => s.m * (s.ay + y) + s.M * s.cy); return s.s * boy(...p); }
+    case 4: { const p = vek2((x) => s.mK * s.ax + s.mL * x - (s.mK + s.mL) * s.cx, (y) => s.mK * s.ay + s.mL * y - (s.mK + s.mL) * s.cy); return s.s * boy(...p); }
+    default: { const p = vek2((x) => (s.M + s.m) * x - s.M * s.cx - s.m * s.bx, (y) => (s.M + s.m) * y - s.M * s.cy - s.m * s.by); return s.s * boy(...p); }
+  }
+};
+// Ortak ara sonuçlar: L'nin momentumu, L'nin kütlesi, birleşik hız, astronotun hızı; enerjiler hız vektörlerinden (SI)
+const isiDisk = (s) => { const v = (x, y, m) => [x * s.s / m, y * s.s / m], a = s.mK / 1000, b = s.mL / 1000, p = vek2((x) => s.ax + s.bx - s.qx - x, (y) => s.ay + s.by - s.qy - y); return 1000 * (enk(a, v(s.ax, s.ay, a)) + enk(b, v(s.bx, s.by, b)) - enk(a, v(s.qx, s.qy, a)) - enk(b, v(p[0], p[1], b))); };
+const isiFoto = (s) => { const k = s.h / 100 * s.fr, a = s.mK / 1000, b = coz1((m) => a * s.b - m * s.d); return 1000 * (enk(a, [s.u * k, 0]) - enk(a, [s.a * k, s.b * k]) - enk(b, [s.c * k, -s.d * k])); };
+const kizakV = (s) => s.s * boy(...vek2((x) => s.m * (s.ax + s.bx) + s.M * x, (y) => s.m * (s.ay + s.by) + s.M * y));
+const kizakX = (s) => { const v = kizakV(s), a = s.mu * g, n = 20000, h = v / a / n; let x = 0, u = v; for (let i = 0; i < n; i++) { x += (u - a * h / 2) * h; u -= a * h; } return x; };
+const buzV = (s) => vek2((x) => s.mK * s.ax + s.mL * s.bx - (s.mK + s.mL) * x, (y) => s.mK * s.ay + s.mL * s.by - (s.mK + s.mL) * y);
+const olc = (v, s) => v.map((x) => x * s);
+const isiBuz = (s) => enk(s.mK, olc([s.ax, s.ay], s.s)) + enk(s.mL, olc([s.bx, s.by], s.s)) - enk(s.mK + s.mL, olc(buzV(s), s.s));
+const astV = (s) => vek2((x) => (s.M + s.m) * s.ax - s.m * s.bx - s.M * x, (y) => (s.M + s.m) * s.ay - s.m * s.by - s.M * y);
+const astD = (s) => { const w = olc(astV(s), s.s), u = olc([s.bx, s.by], s.s); return boy(u[0] * s.t - w[0] * s.t, u[1] * s.t - w[1] * s.t); };
+S["fiz12-momentum-izgara-enerji-zor"] = (s) => [0, isiDisk, isiFoto, kizakX, isiBuz, astD][s.kurgu](s);
+S["fiz12-momentum-izgara-acik"] = { parts: {
+  0: (s) => [0, () => s.s * boy(s.ax + s.bx, s.ay + s.by), () => s.u * s.h / 100 * s.fr, () => s.m * s.s * boy(s.ax + s.bx, s.ay + s.by), () => s.s * boy(s.mK * s.ax + s.mL * s.bx, s.mK * s.ay + s.mL * s.by), () => s.s * boy(...astV(s))][s.kurgu](),
+  1: (s) => [0, () => s.s * boy(...vek2((x) => s.ax + s.bx - s.qx - x, (y) => s.ay + s.by - s.qy - y)), () => coz1((m) => s.mK * s.b - m * s.d), () => kizakV(s), () => s.s * boy(...buzV(s)), () => astD(s)][s.kurgu](),
+  2: (s) => [0, () => isiDisk(s), () => isiFoto(s), () => kizakX(s), () => isiBuz(s), () => enk(s.M, olc(astV(s), s.s)) + enk(s.m, olc([s.bx, s.by], s.s)) - enk(s.M + s.m, olc([s.ax, s.ay], s.s))][s.kurgu](),
+} };
+
 module.exports = S;
