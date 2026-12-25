@@ -85,5 +85,41 @@ S["fiz12-tork-devrilme-acik"] = { parts: {
   1: (s) => [0, () => kmY([[s.M, s.H1], [70 * s.n, s.H2]]), () => kok((t) => geriTork(s.w / 2, s.h / 2, t), 0, 50), () => s.L / 2 - (blokKM(s.n - 1, s.s) + s.s), () => tork([s.D / 2, 0], kolYuk(s.M * 1000, s.x, 100).map(([m, a]) => [a, 1, 0, -m * g])) / 1e6, () => kok((F) => tork([s.b / 200, 0], [[0, s.c / 100, F, 0], [0, 0.4, 0, -s.m * g]]), 0, 1e5)][s.kurgu](),
   2: (s) => [0, () => { const H = kmY([[s.M, s.H1], [70 * s.n, s.H2]]); return kok((b) => geriTork(b / 2, H, s.b / 2 / s.H1), 0, 50); }, () => 100 * kok((t) => geriTork(s.w / 2, s.h, t), 0, 50), () => enCok((n) => dik(s.L, s.s, n), s.n) - s.n, () => kok((T) => (s.x + T * s.r / 1000) / 2 - s.D / 2, 0, 1e6), () => { let n = 0; while (tork([s.b / 200, 0], [[0, s.c / 100, s.F, 0], [0, 0.4, 0, -(s.m + 10 * n) * g]]) < 0) n++; return n; }][s.kurgu](),
 } };
+// Türdeş parçaları küçük dilimlere bölerek kütle merkezi: çubuk(m, a, b) → [kütle, konum] listesi
+const cubuk = (m, a, b, n = 60) => Array.from({ length: n }, (_, i) => [m / n, a + (b - a) * (i + 0.5) / n]);
+S["fiz12-tork-birlesik-km-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((x) => -tork([x, 0], [...cubuk(s.m1, 0, s.L), [s.m2, s.L]].map(([m, a]) => [a, 0, 0, -m])), 0, s.L); // K'ye göre tork sıfır
+    case 2: return kmY([...cubuk(s.b * s.t, 0, s.b), ...cubuk(s.a * s.t, s.b, s.b + s.t)]);
+    case 3: return kmY([...cubuk(s.a, 0, s.a), [s.b, 0]]);
+    case 4: return kmY([...cubuk(s.M, 0, s.H), ...cubuk(s.m, 0, s.h)]);
+    default: return kmY([[s.m1, 0], ...cubuk(s.m2, 0, s.L), [s.m3, s.L]]);
+  }
+};
+const Tlev = (a, t, b, ra = 1, rb = 1) => [...cubuk(rb * b * t, 0, b), ...cubuk(ra * a * t, b, b + t)]; // T levha dilimleri, alt uçtan
+const asili = (ps) => kok((T) => { const A = Math.atan(T); return tork([0, 0], ps.map(([m, x, d]) => [x * Math.cos(A) - d * Math.sin(A), 0, 0, -m])); }, 0, 60); // asılma noktasına göre (yan, derinlik) parçaları: denge açısının tanjantı
+S["fiz12-tork-birlesik-ters-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((m) => tork([s.xk, 0], [...cubuk(s.m1, 0, s.L), [m, s.L]].map(([q, a]) => [a, 0, 0, -q])), 0, 1e5);
+    case 2: return kok((b) => kmY(Tlev(s.a, s.t, b)) - b, 1e-3, 1e3);
+    case 3: return kok((b) => kmY([...cubuk(s.a, 0, s.a), [b, 0]]) - s.xm, 0, 1e4);
+    case 4: return kok((m) => kmY([...cubuk(s.M, 0, s.H), ...cubuk(m, 0, s.h)]) - s.h, 0, 1e5);
+    default: return kok((m) => kmY([[s.m1 + m, 0], ...cubuk(s.m2, 0, s.L), [s.m3, s.L]]) - s.yh, 0, 1e3);
+  }
+};
+S["fiz12-tork-birlesik-denge-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const M = kok((q) => tork([s.x2, 0], [[s.xk, 0, 0, -q], [s.L, 0, 0, -s.m]]), 1e-3, 1e5); return kok((b) => kmY([...cubuk(M - b, 0, s.L), [b, s.L]]) - s.xk, 0, M); }
+    case 2: return kok((x) => tork([x, 0], Tlev(s.a, s.t, s.b, 7.8, 2.7).map(([m, a]) => [a, 0, 0, -m])), 0, s.b + s.t); // masa kenarına göre tork sıfır
+    case 3: return asili([...cubuk(s.b, 0, s.b).map(([m, d]) => [m, 0, d]), ...cubuk(s.a, 0, s.a).map(([m, x]) => [m, x, s.b])]);
+    case 4: { const q = s.m / s.h, y = (h) => kmY([...cubuk(s.M, 0, s.H), ...cubuk(q * h, 0, h)]); return y(s.h) - y(s.h2); }
+    default: { const H = kmY([[s.m1, 0], ...cubuk(s.m2, 0, s.L), [s.m3, s.L]]); return 100 * kok((t) => geriTork(s.r, H, t), 0, 50); }
+  }
+};
+S["fiz12-tork-birlesik-acik"] = { parts: {
+  0: (s) => [0, () => kok((x) => tork([x, 0], [...cubuk(s.m1, 0, s.L), [s.m2, s.L]].map(([m, a]) => [a, 0, 0, -m])), 0, s.L), () => Tlev(s.a, s.t, s.b).reduce((t, [m]) => t + m, 0) * s.q, () => kmY([...cubuk(s.a, 0, s.a), [s.b, 0]]), () => s.S * s.h, () => kmY([[s.m1, 0], ...cubuk(s.m2, 0, s.L), [s.m3, s.L]])][s.kurgu](),
+  1: (s) => [0, () => (s.m1 + s.m2) / 1000 * g, () => kmY(Tlev(s.a, s.t, s.b)), () => kmY([...cubuk(s.b, 0, s.b), [s.a, 0]]), () => kmY([...cubuk(s.M, 0, s.H), ...cubuk(s.S * s.h, 0, s.h)]), () => 100 * kok((t) => geriTork(s.r, kmY([[s.m1, 0], ...cubuk(s.m2, 0, s.L), [s.m3, s.L]]), t), 0, 50)][s.kurgu](),
+  2: (s) => [0, () => -tork([0, 0], [...cubuk(s.m1, 0, s.L), [s.m2, s.L]].map(([m, a]) => [a / 100, 0, 0, -m / 1000 * g])), () => { const p = Tlev(s.a, s.t, s.b); return kmY(p) - kmY(p.map(([m, y]) => [m, s.b + s.t - y])); }, () => asili([...cubuk(s.b, 0, s.b).map(([m, d]) => [m, 0, d]), ...cubuk(s.a, 0, s.a).map(([m, x]) => [m, x, 0])]), () => kmY([...cubuk(s.M, 0, s.H), ...cubuk(s.S * s.h2, 0, s.h2)]), () => kok((m) => geriTork(s.r, kmY([[s.m1 + m, 0], ...cubuk(s.m2, 0, s.L), [s.m3, s.L]]), s.e / 100), 0, 1e3)][s.kurgu](),
+} };
 
 module.exports = S;

@@ -2217,4 +2217,8 @@ QB.curriculum({
   "fiz12-tork-devrilme-ters-orta": 12,  // FİZ.12.1.2
   "fiz12-tork-devrilme-bilesik-zor": 12,  // FİZ.12.1.2
   "fiz12-tork-devrilme-acik": 12,  // FİZ.12.1.2
+  "fiz12-tork-birlesik-km-kolay": 12,  // FİZ.12.1.2
+  "fiz12-tork-birlesik-ters-orta": 12,  // FİZ.12.1.2
+  "fiz12-tork-birlesik-denge-zor": 12,  // FİZ.12.1.2
+  "fiz12-tork-birlesik-acik": 12,  // FİZ.12.1.2
 });
