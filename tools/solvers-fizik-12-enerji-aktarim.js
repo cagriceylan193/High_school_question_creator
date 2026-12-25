@@ -48,4 +48,40 @@ S["fiz12-enerji-sutun-acik"] = { parts: {
   2: (s) => [0, () => kok((f) => f * s.l - 1000 * s.d * s.s, 0, 1e7), () => { const v = hizE(kapa(s.a * s.s, [s.b * s.s]), s.m / 1000), n = 20000, h = v / g / n; let y = 0, u = v; for (let i = 0; i < n; i++) { y += (u - g * h / 2) * h; u -= g * h; } return 100 * y; }, () => { const f = (s.e + s.a - s.b) * s.s * 1000 / s.l; return kok((x) => 1000 * s.b * s.s - f * x, 0, 1e6); }, () => kok((k) => 0.5 * k * s.x ** 2 - 1000 * kapa(s.a * s.s, [s.b * s.s, s.c * s.s]), 0, 1e8), () => hizE(kapa(s.a * s.s, [s.p * s.s, s.r * s.s]), s.m)][s.kurgu](),
 } };
 
+// ---- e12d-akis: bir zaman dilimindeki kütle paketinin mekanik enerji değişimi hesaplanır, süreye bölünür; tersleri kök bulmayla ----
+const mekE = (m, h, v) => { const n = 100; let W = 0; for (let i = 0; i < n; i++) W += m * g * h / n; return W + 0.5 * m * v * v; }; // J
+S["fiz12-enerji-akis-kolay"] = (s) => {
+  const T = 60;
+  switch (s.kurgu) {
+    case 1: return mekE(s.q * T, s.h, s.v) / T / 1000;
+    case 2: return mekE(s.n * s.m, s.H, 0) / 60 / 1000;
+    case 3: return mekE(s.M, 0, s.v) / 60 / 1000;
+    case 4: { const kova = s.u * T / (s.d / 100); return mekE(kova * s.m, s.h, 0) / T / 1000; }
+    default: { const M = 1000 * s.q * T; return (mekE(M, s.H, 0) - mekE(M, 0, s.v)) / T / 1000; }
+  }
+};
+S["fiz12-enerji-akis-ters-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((v) => mekE(s.q, s.h, v) - 1000 * s.P, 0, 1e4);
+    case 2: return kok((n) => mekE(n * s.m, s.H, 0) - 1000 * s.P * 3600, 0, 1e7);
+    case 3: return kok((M) => mekE(M, 0, s.v) - 1000 * s.P * 60, 0, 1e8);
+    case 4: return 100 * kok((d) => mekE(s.u / d * s.m, s.h, 0) - 1000 * s.P, 1e-4, 1e3);
+    default: return kok((H) => mekE(1000 * s.q, H, 0) - mekE(1000 * s.q, 0, s.v) - 1000 * s.P, 0, 1e5);
+  }
+};
+S["fiz12-enerji-akis-verim-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((L) => mekE(L, s.h, s.v) / (s.e / 100) - 1000 * s.Pm * 60, 0, 1e7); // dakikadaki su için çekilen enerji
+    case 2: return (mekE(s.n * s.m, s.H, 0) - mekE(s.k * s.m, s.H, 0)) / 60 / 1000 / (s.e / 100);
+    case 3: { const T = 10, hacim = s.w * (s.s / 100) * (s.u * T); return mekE(s.r * hacim, 0, s.v) / T / 1000 / (s.e / 100); }
+    case 4: return kok((m) => mekE(s.u * 60 / (s.d / 100) * m, s.h, 0) - 1000 * s.Pm * 60 * s.e / 100, 0, 1e5);
+    default: return kok((q) => (mekE(1000 * q, s.H, 0) - mekE(1000 * q, 0, s.v)) * s.e / 100 - 1e6 * s.Pe, 0, 1e6);
+  }
+};
+S["fiz12-enerji-akis-acik"] = { parts: {
+  0: (s) => [0, () => mekE(1, s.h, s.v), () => mekE(s.n * s.m, s.H, 0) / 1000, () => s.r * s.w * (s.s / 100) * (s.u * 1), () => s.u * 60 / (s.d / 100) * s.m / 60, () => mekE(1, s.H, 0) - mekE(1, 0, s.v)][s.kurgu](),
+  1: (s) => [0, () => mekE(s.q * 60, s.h, s.v) / 60 / 1000, () => mekE(s.n * s.m, s.H, 0) / 60 / 1000, () => mekE(s.r * s.w * (s.s / 100) * s.u, 0, s.v) / 1000, () => mekE(s.u / (s.d / 100) * s.m, s.h, 0) / 1000, () => (mekE(1000 * s.q, s.H, 0) - mekE(1000 * s.q, 0, s.v)) / 1e6][s.kurgu](),
+  2: (s) => [0, () => kok((Pm) => Pm * 1000 * s.e / 100 - mekE(s.q, s.h, s.v), 0, 1e6), () => mekE(s.n * s.m * 60 * s.t, s.H, 0) / (s.e / 100) / 3.6e6, () => kok((e) => s.Pm * 1000 * e / 100 - mekE(s.r * s.w * (s.s / 100) * s.u, 0, s.v), 0, 1e4), () => kok((t) => s.u * t * 60 / (s.d / 100) * s.m - 1000 * s.T, 0, 1e6), () => { const M = 1000 * s.q * 3600 * s.t; return (mekE(M, s.H, 0) - mekE(M, 0, s.v)) * s.e / 100 / 3.6e9; }][s.kurgu](),
+} };
+
 module.exports = S;
