@@ -2204,4 +2204,8 @@ QB.curriculum({
   "fiz12-enerji-hava-ters-orta": 12,  // FİZ.12.2.5
   "fiz12-enerji-hava-asama-zor": 12,  // FİZ.12.2.5
   "fiz12-enerji-hava-acik": 12,  // FİZ.12.2.5
+  "fiz12-enerji-sekme-kolay": 12,  // FİZ.12.2.5
+  "fiz12-enerji-sekme-ters-orta": 12,  // FİZ.12.2.5
+  "fiz12-enerji-sekme-ardisik-zor": 12,  // FİZ.12.2.5
+  "fiz12-enerji-sekme-acik": 12,  // FİZ.12.2.5
 });

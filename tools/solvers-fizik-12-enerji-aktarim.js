@@ -165,4 +165,39 @@ S["fiz12-enerji-hava-acik"] = { parts: {
   2: (s) => [0, () => kok((F) => mekE(s.m / 1000, 0, s.v) - F * s.h - mekE(s.m / 1000, s.h, 0), 0, 1e4), () => 100 * (mekE(1, s.H, 0) - mekE(1, 0, s.v)) / mekE(1, s.H, 0), () => kok((F) => F * s.s / 100 - mekE(s.m / 1000, 0, s.w), 0, 1e6), () => (mekE(s.m, s.s, s.v) - mekE(s.m, 0, s.u)) / 1000, () => (mekE(1000 * s.m, 0, 1000 * s.v) - mekE(1000 * s.m, 0, 1000 * s.w)) * s.p / 100 / (s.q * 1e6)][s.kurgu](),
 } };
 
+// ---- e12d-sekme: çarpmadan hemen önceki ve sonraki sürat düşme/yükselme hareketinden, kayıp kinetik enerji farkından ----
+const dusSurat = (h, v0 = 0) => Math.sqrt(v0 * v0 + 2 * g * h);   // h m düşünce sürat
+S["fiz12-enerji-sekme-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const a = dusSurat(s.h1 / 100), b = dusSurat(s.h2 / 100); return 100 * (a * a - b * b) / (a * a); }
+    case 2: { const once = dusSurat((s.b + s.s) / 100), sonra = dusSurat(s.b / 100); return mekE(s.m / 1000, 0, once) - mekE(s.m / 1000, 0, sonra); }
+    case 3: { const once = dusSurat(s.h, s.v), sonra = dusSurat(s.h); return mekE(s.m / 1000, 0, once) - mekE(s.m / 1000, 0, sonra); }
+    case 4: { const E = mekE(s.m, s.H, 0); return kok((W) => E * s.r / 100 + W - E, 0, E); }
+    default: return 1000 * (mekE(s.m / 1000, 0, s.v / 100) - mekE(s.m / 1000, 0, s.w / 100));
+  }
+};
+S["fiz12-enerji-sekme-ters-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((h) => { const v = dusSurat(h / 100), u = v * Math.sqrt(1 - s.p / 100); return u * u / (2 * g) * 100 - s.h2; }, 1, 1e4);
+    case 2: return kok((x) => { const a = dusSurat((s.b + x) / 100), b = dusSurat(s.b / 100); return s.n * (mekE(s.m / 1000, 0, a) - mekE(s.m / 1000, 0, b)) - s.E; }, 0, 1e4);
+    case 3: return kok((v) => { const a = dusSurat(s.h, v), b = a * Math.sqrt(1 - s.p / 100); return b * b / (2 * g) - s.h; }, 0, 100);
+    case 4: return kok((H2) => mekE(s.m, H2, 0) * (100 - s.r) / 100 - s.W, 0, 100);
+    default: return kok((u) => 1 - (u * u) / (s.v * s.v) - s.p / 100, 0, s.v);
+  }
+};
+S["fiz12-enerji-sekme-ardisik-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const c = dusSurat(s.h2 / 100) / dusSurat(s.h1 / 100); let v = dusSurat(s.h1 / 100); for (let i = 0; i < 3; i++) v *= c; return v * v / (2 * g) * 100; } // c: sürat oranı
+    case 2: { const a = dusSurat((s.b + s.s) / 100), b = dusSurat(s.b / 100); return 100 * (1 - (b * b) / (a * a)); }
+    case 3: { const a = dusSurat(s.h, s.v), b = a * Math.sqrt(1 - s.p / 100); return kok((H2) => dusSurat(H2) - b, 0, 100); }
+    case 4: { const kas = mekE(s.m, s.H, 0) - mekE(s.m, s.H, 0) * s.r / 100; return kok((K) => K * 1000 * s.e / 100 - s.n * kas, 0, 1e6); }
+    default: { let E = mekE(s.m / 1000, 0, s.v / 100), t = 0; for (let i = 0; i < 3; i++) { t += s.L / Math.sqrt(2 * E / (s.m / 1000)); E *= 1 - s.p / 100; } return t; }
+  }
+};
+S["fiz12-enerji-sekme-acik"] = { parts: {
+  0: (s) => [0, () => { const a = dusSurat(s.h1 / 100), b = dusSurat(s.h2 / 100); return 100 * (1 - (b * b) / (a * a)); }, () => mekE(s.m / 1000, (s.b + s.s) / 100, 0) - mekE(s.m / 1000, s.b / 100, 0), () => mekE(s.m / 1000, 0, dusSurat(s.h, s.v)), () => mekE(s.m, s.H, 0), () => 1000 * (mekE(s.m / 1000, 0, s.v / 100) - mekE(s.m / 1000, 0, s.w / 100))][s.kurgu](),
+  1: (s) => [0, () => dusSurat(s.h2 / 100), () => dusSurat((s.b + s.s) / 100), () => dusSurat(s.h2), () => mekE(s.m, s.H, 0) - mekE(s.m, s.H, 0) * s.r / 100, () => 100 * (1 - mekE(1, 0, s.w) / mekE(1, 0, s.v))][s.kurgu](),
+  2: (s) => [0, () => { const c = dusSurat(s.h2 / 100) / dusSurat(s.h1 / 100), v = dusSurat(s.h1 / 100) * c * c; return 100 * v * v / (2 * g); }, () => { const a = dusSurat((s.b + s.s) / 100), b = dusSurat(s.b / 100); return 100 * (1 - (b * b) / (a * a)); }, () => 100 * (1 - mekE(s.m / 1000, s.h2, 0) / mekE(s.m / 1000, 0, dusSurat(s.h, s.v))), () => (mekE(s.m, s.H, 0) - mekE(s.m, s.H, 0) * s.r / 100) * s.n / 60, () => s.v * (s.w / s.v) ** 2][s.kurgu](),
+} };
+
 module.exports = S;
