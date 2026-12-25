@@ -2123,4 +2123,68 @@ QB.curriculum({
   "fiz12-bhh-iki-kutle-yay-orta": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-iki-kutle-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-iki-kutle-yay-acik": 0,  // BHH Maarif'te yok (AYT)
+  // --- #225 fizik-12-enerji.js ---
+  "fiz12-enerji-cukur-yukselme-kolay": 12,             // FİZ.12.2.4
+  "fiz12-enerji-cukur-ters-orta": 12,                  // FİZ.12.2.4
+  "fiz12-enerji-cukur-durma-zor": 12,                  // FİZ.12.2.4
+  "fiz12-enerji-cukur-acik": 12,                       // FİZ.12.2.4
+  "fiz12-enerji-yay-baglama-uzama-kolay": 12,          // FİZ.12.2.2
+  "fiz12-enerji-yay-baglama-sabit-orta": 12,           // FİZ.12.2.2
+  "fiz12-enerji-yay-baglama-enerji-zor": 12,           // FİZ.12.2.3
+  "fiz12-enerji-yay-baglama-acik": 12,                 // FİZ.12.2.3
+  "fiz12-enerji-isi-donusum-kolay": 12,                // FİZ.12.2.5
+  "fiz12-enerji-isi-donusum-ters-orta": 12,            // FİZ.12.2.5
+  "fiz12-enerji-isi-donusum-iki-adim-zor": 12,         // FİZ.12.2.5
+  "fiz12-enerji-isi-donusum-acik": 12,                 // FİZ.12.2.5
+  // --- #225 fizik-12-tork.js ---
+  "fiz12-tork-disli-cikis-kolay": 12,  // FİZ.12.1.1
+  "fiz12-tork-disli-ters-orta": 12,  // FİZ.12.1.1
+  "fiz12-tork-disli-kuvvet-zor": 12,  // FİZ.12.1.1
+  "fiz12-tork-disli-acik": 12,  // FİZ.12.1.1
+  "fiz12-tork-eylemsizlik-eksen-kolay": 12,  // FİZ.12.1.5
+  "fiz12-tork-eylemsizlik-ters-orta": 12,  // FİZ.12.1.5
+  "fiz12-tork-eylemsizlik-eksen-kayma-zor": 12,  // FİZ.12.1.5
+  "fiz12-tork-eylemsizlik-acik": 12,  // FİZ.12.1.5
+  "fiz12-tork-iki-mesnet-kuvvet-kolay": 12,  // FİZ.12.1.2
+  "fiz12-tork-iki-mesnet-ters-orta": 12,  // FİZ.12.1.2
+  "fiz12-tork-iki-mesnet-oran-zor": 12,  // FİZ.12.1.2
+  "fiz12-tork-iki-mesnet-acik": 12,  // FİZ.12.1.2
+  // --- #225 fizik-12-enerji-verim.js ---
+  "fiz12-enerji-verim-zinciri-kolay": 12,  // FİZ.12.2.6
+  "fiz12-enerji-verim-zinciri-ters-orta": 12,  // FİZ.12.2.6
+  "fiz12-enerji-verim-zinciri-guc-zor": 12,  // FİZ.12.2.6
+  "fiz12-enerji-verim-zinciri-acik": 12,  // FİZ.12.2.6
+  "fiz12-enerji-makine-verim-kolay": 12,  // FİZ.12.2.6
+  "fiz12-enerji-makine-verim-ters-orta": 12,  // FİZ.12.2.6
+  "fiz12-enerji-makine-verim-iki-adim-zor": 12,  // FİZ.12.2.6
+  "fiz12-enerji-makine-verim-acik": 12,  // FİZ.12.2.6
+  "fiz12-enerji-guc-direnc-kolay": 12,  // FİZ.12.2.4
+  "fiz12-enerji-guc-direnc-ters-orta": 12,  // FİZ.12.2.4
+  "fiz12-enerji-guc-direnc-yokus-zor": 12,  // FİZ.12.2.4
+  "fiz12-enerji-guc-direnc-acik": 12,  // FİZ.12.2.4
+  "fiz12-enerji-enerji-grafik-kolay": 12,  // FİZ.12.2.4
+  "fiz12-enerji-enerji-grafik-ters-orta": 12,  // FİZ.12.2.4
+  "fiz12-enerji-enerji-grafik-iki-bolum-zor": 12,  // FİZ.12.2.4
+  "fiz12-enerji-enerji-grafik-acik": 12,  // FİZ.12.2.4
+  // --- #225 fizik-12-momentum.js ---
+  "fiz12-momentum-ip-cekme-kolay": 12,  // FİZ.12.1.6
+  "fiz12-momentum-ip-cekme-ters-orta": 12,  // FİZ.12.1.6
+  "fiz12-momentum-ip-cekme-is-zor": 12,  // FİZ.12.1.6
+  "fiz12-momentum-ip-cekme-acik": 12,  // FİZ.12.1.6
+  "fiz12-momentum-doner-ekleme-kolay": 12,  // FİZ.12.1.6
+  "fiz12-momentum-doner-ekleme-ters-orta": 12,  // FİZ.12.1.6
+  "fiz12-momentum-doner-ekleme-enerji-zor": 12,  // FİZ.12.1.6
+  "fiz12-momentum-doner-ekleme-acik": 12,  // FİZ.12.1.6
+  "fiz12-momentum-yon-degisim-kolay": 12,  // FİZ.12.1.3
+  "fiz12-momentum-yon-degisim-ters-orta": 12,  // FİZ.12.1.3
+  "fiz12-momentum-yon-degisim-kuvvet-zor": 12,  // FİZ.12.1.3
+  "fiz12-momentum-yon-degisim-acik": 12,  // FİZ.12.1.3
+  "fiz12-momentum-carpisma-grafik-kolay": 12,  // FİZ.12.1.4
+  "fiz12-momentum-carpisma-grafik-ters-orta": 12,  // FİZ.12.1.4
+  "fiz12-momentum-carpisma-grafik-enerji-zor": 12,  // FİZ.12.1.4
+  "fiz12-momentum-carpisma-grafik-acik": 12,  // FİZ.12.1.4
+  "fiz12-momentum-izgara-kolay": 12,  // FİZ.12.1.4
+  "fiz12-momentum-izgara-ters-orta": 12,  // FİZ.12.1.4
+  "fiz12-momentum-izgara-enerji-zor": 12,  // FİZ.12.1.4
+  "fiz12-momentum-izgara-acik": 12,  // FİZ.12.1.4
 });
