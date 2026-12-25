@@ -2200,4 +2200,8 @@ QB.curriculum({
   "fiz12-enerji-tasima-ters-orta": 12,  // FİZ.12.2.4
   "fiz12-enerji-tasima-isi-zor": 12,  // FİZ.12.2.4
   "fiz12-enerji-tasima-acik": 12,  // FİZ.12.2.4
+  "fiz12-enerji-hava-kolay": 12,  // FİZ.12.2.5
+  "fiz12-enerji-hava-ters-orta": 12,  // FİZ.12.2.5
+  "fiz12-enerji-hava-asama-zor": 12,  // FİZ.12.2.5
+  "fiz12-enerji-hava-acik": 12,  // FİZ.12.2.5
 });

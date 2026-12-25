@@ -131,4 +131,38 @@ S["fiz12-enerji-tasima-acik"] = { parts: {
   2: (s) => [0, () => { const a = s.mu * g, t = s.u / a; return s.mu * s.m * g * (s.u * t); }, () => kok((x) => s.v ** 2 - 2 * s.mu * g * x, 0, 1e5), () => Math.tan(Math.asin(s.h / s.l)), () => 100 * (s.m * s.F / (s.M + s.m) * s.x) / (s.F * s.x), () => s.f * (s.s + s.d) - s.f * s.s][s.kurgu](),
 } };
 
+// ---- e12d-hava: enerji bilançosu; orta kalıplarda bilinmeyen, bilançoyu sağlayan değer sayısal aranarak bulunur ----
+S["fiz12-enerji-hava-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return mekE(s.m / 1000, 0, s.v) - mekE(s.m / 1000, 0, s.w);
+    case 2: return mekE(s.m / 1000, s.H, 0) - mekE(s.m / 1000, 0, s.v);
+    case 3: return mekE(s.m / 1000, 1.5, s.v) - mekE(s.m / 1000, 1.5, s.w);
+    case 4: { const t = s.h / s.v; return s.m * g * s.v * t / 1000; }   // direnç = ağırlık; güç × süre
+    default: return (mekE(1000 * s.m, 0, 1000 * s.v) - mekE(1000 * s.m, 0, 1000 * s.w)) / 1e9;
+  }
+};
+S["fiz12-enerji-hava-ters-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((u) => mekE(s.m / 1000, 0, s.v) - mekE(s.m / 1000, 0, u) - s.E, 0, s.v);
+    case 2: return kok((h) => mekE(s.m / 1000, h, 0) - mekE(s.m / 1000, 0, s.v) - s.E, 0, 1e5);
+    case 3: { const a = s.F / (s.m / 1000); let v = s.v, x = 0; const dt = 1e-5; while (x < s.d) { x += v * dt; v -= a * dt; } return Math.round(v * 100) / 100; } // sabit yavaşlama, adım adım
+    case 4: return kok((u) => s.m * g * u * 60 - 1e6 * s.Q, 0, 1e4);
+    default: return kok((u) => (mekE(1000 * s.m, 0, 1000 * s.v) - mekE(1000 * s.m, 0, 1000 * u)) / 1e9 - s.E, 0, s.v);
+  }
+};
+S["fiz12-enerji-hava-asama-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const M = s.m / 1000, cik = mekE(M, 0, s.v) - mekE(M, s.h, 0); return kok((u) => mekE(M, s.h, 0) - cik * s.p / 100 - mekE(M, 0, u), 0, s.v); }
+    case 2: { const Q = mekE(s.m / 1000, s.H, 0) - mekE(s.m / 1000, 0, s.v); return kok((x) => x / 100 * s.m * 334 - Q * s.p / 100, 0, 100); }
+    case 3: { const M = s.m / 1000, hava = (mekE(M, 0, s.v) - mekE(M, 0, s.w)) / s.d, hedef = mekE(M, 0, s.w) / (s.s / 100); return hedef / hava; }
+    case 4: return (mekE(s.m, s.h, 0) - mekE(s.m, 0, s.v) + s.m * g * s.v * s.t) / 1000;
+    default: { const Q = mekE(1000 * s.m, 0, 1000 * s.v) - mekE(1000 * s.m, 0, 1000 * s.w); return Q * s.p / 100 / (s.q * 1e6); }
+  }
+};
+S["fiz12-enerji-hava-acik"] = { parts: {
+  0: (s) => [0, () => mekE(s.m / 1000, 0, s.v) - mekE(s.m / 1000, s.h, 0), () => kok((u) => u * u / 2 - g * s.H, 0, 1e4), () => mekE(s.m / 1000, 0, s.v) - mekE(s.m / 1000, 0, s.w), () => (mekE(s.m, s.h, 0) - mekE(s.m, 0, s.v)) / 1000, () => (mekE(1000 * s.m, 0, 1000 * s.v) - mekE(1000 * s.m, 0, 1000 * s.w)) / 1e9][s.kurgu](),
+  1: (s) => [0, () => mekE(s.m / 1000, s.h, 0) - mekE(s.m / 1000, 0, s.w), () => mekE(s.m / 1000, s.H, 0) - mekE(s.m / 1000, 0, s.v), () => (mekE(s.m / 1000, 0, s.v) - mekE(s.m / 1000, 0, s.w)) / s.d, () => mekE(s.m, s.v * 1, 0) / 1000, () => (mekE(1000 * s.m, 0, 1000 * s.v) - mekE(1000 * s.m, 0, 1000 * s.w)) * s.p / 100 / 1e6][s.kurgu](),
+  2: (s) => [0, () => kok((F) => mekE(s.m / 1000, 0, s.v) - F * s.h - mekE(s.m / 1000, s.h, 0), 0, 1e4), () => 100 * (mekE(1, s.H, 0) - mekE(1, 0, s.v)) / mekE(1, s.H, 0), () => kok((F) => F * s.s / 100 - mekE(s.m / 1000, 0, s.w), 0, 1e6), () => (mekE(s.m, s.s, s.v) - mekE(s.m, 0, s.u)) / 1000, () => (mekE(1000 * s.m, 0, 1000 * s.v) - mekE(1000 * s.m, 0, 1000 * s.w)) * s.p / 100 / (s.q * 1e6)][s.kurgu](),
+} };
+
 module.exports = S;
