@@ -4,7 +4,11 @@
 // Şekil yardımcıları bu dosyanın içindedir (figures.js'e dokunulmaz).
 (function () {
   "use strict";
-  const { X, FC, L3 } = QB.ORTAK;
+  const { FC } = QB.ORTAK;
+  // Metin, çözüm ve alt soru yazılarında "E_k", "c_su" gibi yazımlar alt simgeye çevrilir ({…} yer tutucularına dokunulmaz)
+  const altSimge = (o) => typeof o === "string" ? o.replace(/(\{[^{}]*\})|([A-Za-zΑ-Ωα-ωΔ])_([\p{L}\d]+)/gu, (m, b, h, i) => b || `${h}<sub>${i}</sub>`)
+    : Array.isArray(o) ? o.map(altSimge) : Object.fromEntries(Object.entries(o).map(([k, v]) => [k, altSimge(v)]));
+  const X = (fn) => altSimge(QB.ORTAK.X(fn)), L3 = (...a) => altSimge(QB.ORTAK.L3(...a));
   const H = (f, x, y, s, o) => f.text(x, y, s, Object.assign({ halo: true }, o || {}));
   const isInt = (e, k = 0) => `abs((${e}) * ${Math.pow(10, k)} - round((${e}) * ${Math.pow(10, k)})) < 0.000001`;
   const dist = (exprs, k = 0) => { const f = Math.pow(10, k), out = []; for (let i = 0; i < exprs.length; i++) for (let j = i + 1; j < exprs.length; j++) out.push(`round(${f} * (${exprs[i]})) != round(${f} * (${exprs[j]}))`); return out; };

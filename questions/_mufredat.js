@@ -2133,6 +2133,9 @@ QB.curriculum({
   "fiz12-enerji-yay-baglama-enerji-zor": 12,           // FİZ.12.2.3
   "fiz12-enerji-yay-baglama-acik": 12,                 // FİZ.12.2.3
   "fiz12-enerji-isi-donusum-kolay": 12,                // FİZ.12.2.5
+  "fiz12-enerji-isi-donusum-ters-orta": 12,            // FİZ.12.2.5
+  "fiz12-enerji-isi-donusum-iki-adim-zor": 12,         // FİZ.12.2.5
+  "fiz12-enerji-isi-donusum-acik": 12,                 // FİZ.12.2.5
   // --- #225 fizik-12-tork.js ---
   "fiz12-tork-t12b-disli-cikis-kolay": 12,  // FİZ.12.1.1
   "fiz12-tork-t12b-disli-orta": 12,  // FİZ.12.1.1
