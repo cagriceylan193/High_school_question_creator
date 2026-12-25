@@ -2187,4 +2187,9 @@ QB.curriculum({
   "fiz12-momentum-izgara-ters-orta": 12,  // FİZ.12.1.4
   "fiz12-momentum-izgara-enerji-zor": 12,  // FİZ.12.1.4
   "fiz12-momentum-izgara-acik": 12,  // FİZ.12.1.4
+  // --- #225 fizik-12-enerji-aktarim.js ---
+  "fiz12-enerji-sutun-kolay": 12,  // FİZ.12.2.5
+  "fiz12-enerji-sutun-ters-orta": 12,  // FİZ.12.2.5
+  "fiz12-enerji-sutun-olcek-zor": 12,  // FİZ.12.2.5
+  "fiz12-enerji-sutun-acik": 12,  // FİZ.12.2.5
 });
