@@ -129,4 +129,40 @@ S["fiz12-momentum-yon-degisim-acik"] = { parts: {
   2: (s) => [0, () => s.mg / 1000 * fark([s.v * SIN[s.a], 0], [-s.v * SIN[s.a], 0]) / (s.dt / 1000), () => s.mg / 1000 * fark([s.v1, 0], [0, s.v2]) / (s.dt / 1000), () => 1.4 * 1000 * 3 * (s.D / 200) ** 2 * s.v * s.v, () => s.m * fark([s.v1, 0], [0, s.v2]) / s.t, () => { const m = s.mg / 1000, u = vur([s.v1, 0], m, () => [0, s.F], s.dt / 1000); return 0.5 * m * (u[0] ** 2 + u[1] ** 2) - 0.5 * m * s.v1 ** 2; }][s.kurgu](),
 } };
 
+// ---- m12c-carpisma-grafik: temas kuvveti sabit alınıp iki cisme küçük adımlarla zıt yönde uygulanır; bilinmeyen kök bulmayla ayarlanır ----
+const temas = (m, v, F, dt, n = 1000) => { let u = v; for (let i = 0; i < n; i++) u += F / m * dt / n; return u; }; // F: işaretli kuvvet
+const temasF = (m, v1, v2, dt) => kok((F) => temas(m, v1, F, dt) - v2, -1e7, 1e7); // v1 → v2 değişimini sağlayan kuvvet
+const kinE = (m, v) => 0.5 * m * v * v;
+const kay = (v, ivme) => { let x = 0, u = v; const h = v / ivme / 20000; while (u > ivme * h / 2) { x += (u - ivme * h / 2) * h; u -= ivme * h; } return x; }; // sürtünmeyle duran taşın yolu
+S["fiz12-momentum-carpisma-grafik-kolay"] = (s) => {
+  if (s.kurgu === 5) { const F = temasF(s.mL, 0, s.d, s.dt / 1000); return kok((m) => temas(m, s.a, -F, s.dt / 1000) - s.c, 1, 1e4); }
+  const F = temasF(s.mK, s.a, s.c, s.dt), b = s.kurgu === 4 ? s.a : s.b, d = s.kurgu === 2 ? s.c : s.d; // K'ye etki eden kuvvet; L'ye −F
+  return kok((m) => temas(m, b, -F, s.dt) - d, 0.1, 1e6);
+};
+S["fiz12-momentum-carpisma-grafik-ters-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return 1000 * kok((m) => temas(m, s.b, s.F, s.t2 - s.t1) - s.d, 1e-3, 1e3);
+    case 2: return kok((m) => m * s.a + (s.M - m) * s.b - s.M * s.c, 0, s.M);
+    case 3: return Math.abs(temasF(s.mK, s.a, s.c, s.t2 - s.t1));
+    case 4: return temas(s.mL, s.a, -temasF(s.mK, s.a, s.c, 0.5), 0.5);
+    default: return temas(s.mK, s.a, -s.F, (s.t2 - s.t1) / 1000);
+  }
+};
+const isiG = (mK, mL, a, b, c, d) => kinE(mK, a) + kinE(mL, b) - kinE(mK, c) - kinE(mL, d);
+const digerM = (s, b, d) => { const F = temasF(s.mK, s.a, s.c, s.dt); return kok((m) => temas(m, b, -F, s.dt) - d, 0.1, 1e6); };
+S["fiz12-momentum-carpisma-grafik-enerji-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return isiG(s.mK, digerM(s, s.b, s.d), s.a, s.b, s.c, s.d); // g·(m/s)² = mJ
+    case 2: return isiG(s.mK, digerM(s, s.b, s.c), s.a, s.b, s.c, s.c); // t·(m/s)² = kJ
+    case 3: { const t = s.t2 - s.t1, mK = kok((m) => temas(m, s.a, -s.F, t) - s.c, 1, 1e5), mL = kok((m) => temas(m, s.b, s.F, t) - s.d, 1, 1e5); return isiG(mK, mL, s.a, s.b, s.c, s.d); }
+    case 4: return -isiG(s.mK, digerM(s, s.a, s.d), s.a, s.a, s.c, s.d);
+    default: { const u = s.a - s.c, i = s.c / s.tK; return kay(u, i) - kay(s.c, i); }
+  }
+};
+S["fiz12-momentum-carpisma-grafik-acik"] = { parts: {
+  0: (s) => [0, () => Math.abs(temasF(s.mK / 1000, s.a, s.c, s.dt)) * s.dt, () => digerM(s, s.b, s.c), () => Math.abs(temasF(s.mK, s.a, s.c, s.dt)) * s.dt, () => digerM(s, s.a, s.d), () => s.a - s.c][s.kurgu](),
+  1: (s) => [0, () => digerM(s, s.b, s.d), () => Math.abs(temasF(s.mK, s.a, s.c, s.dt)), () => Math.abs(temasF(s.mK, s.a, s.c, s.t2 - s.t1)), () => Math.abs(temasF(s.mK, s.a, s.c, s.t2 - s.t1)), () => s.c / s.tK][s.kurgu](),
+  2: (s) => [0, () => isiG(s.mK, digerM(s, s.b, s.d), s.a, s.b, s.c, s.d), () => isiG(s.mK, digerM(s, s.b, s.c), s.a, s.b, s.c, s.c), () => digerM(s, s.b, s.d), () => -isiG(s.mK, digerM(s, s.a, s.d), s.a, s.a, s.c, s.d), () => { const i = s.c / s.tK; return kay(s.a - s.c, i) - kay(s.c, i); }][s.kurgu](),
+} };
+
 module.exports = S;

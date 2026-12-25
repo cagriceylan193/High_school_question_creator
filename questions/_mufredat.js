@@ -2179,4 +2179,8 @@ QB.curriculum({
   "fiz12-momentum-yon-degisim-ters-orta": 12,  // FİZ.12.1.3
   "fiz12-momentum-yon-degisim-kuvvet-zor": 12,  // FİZ.12.1.3
   "fiz12-momentum-yon-degisim-acik": 12,  // FİZ.12.1.3
+  "fiz12-momentum-carpisma-grafik-kolay": 12,  // FİZ.12.1.4
+  "fiz12-momentum-carpisma-grafik-ters-orta": 12,  // FİZ.12.1.4
+  "fiz12-momentum-carpisma-grafik-enerji-zor": 12,  // FİZ.12.1.4
+  "fiz12-momentum-carpisma-grafik-acik": 12,  // FİZ.12.1.4
 });

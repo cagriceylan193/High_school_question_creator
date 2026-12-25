@@ -609,4 +609,212 @@
     parts: YA[1].p,
     scenarios: [1, 2, 3, 4, 5].map((k) => { const d = YA[k]; return { vars: d.vars, where: d.where, figure: d.fig, parts: d.p, text: X((w) => w(...[0, 1, 2].map((i) => d.t[i] + SORULAR[i]))) }; }),
   });
+
+  // =====================================================================================
+  // Aile "m12c-carpisma-grafik" (12 | momentum): çarpışan iki cismin hız–zaman grafiği (FİZ.12.1.4)
+  // =====================================================================================
+  // Üst şerit: beş ayrı düzenek (K solda, L sağda). Altta aynı eksende iki hız–zaman çizgisi.
+  const CSH = {
+    1: (f) => { // hava rayı
+      const K = (x, h) => f.poly([[x - 24, 40], [x - 18, 22], [x + 18, 22], [x + 24, 40]], "obj") + f.text(x, 32, h, { cls: "b" });
+      return f.rect(76, 42, 214, 10, "obj") + Array.from({ length: 13 }, (_, i) => f.dot(86 + i * 16, 47, 1.2)).join("") + f.line(96, 52, 88, 62) + f.line(270, 52, 278, 62) + K(132, "K") + K(226, "L");
+    },
+    2: (f) => { // vagonlar
+      const V = (x, h, d) => f.rect(x - 32, 18, 64, 26, "obj", 2) + f.circle(x - 18, 49, 5, "obj") + f.circle(x + 18, 49, 5, "obj") + f.line(x + d * 32, 38, x + d * 42, 38, "ln thick") + f.text(x, 31, h, { cls: "b" });
+      return f.line(70, 55, 300, 55, "ln thick") + V(122, "K", 1) + V(236, "L", -1);
+    },
+    3: (f) => { // çarpışan otolar
+      const O = (x, h, d) => f.rect(x - 30, 34, 60, 14, "obj", 7) + f.path(`M ${x - 22 * d} 34 L ${x - 18 * d} 22 L ${x - 6 * d} 34`, "obj") + f.circle(x - 6 * d, 16, 5.5, "obj") + f.line(x - 7 * d, 22, x - 8 * d, 34) + f.line(x - 7 * d, 26, x + 7 * d, 27) + f.line(x + 10 * d, 34, x + 6 * d, 24) + f.text(x + 14 * d, 41, h, { cls: "b" });
+      return f.line(70, 52, 300, 52) + O(126, "K", 1) + O(236, "L", -1);
+    },
+    4: (f) => { // itişen patenciler
+      return f.rect(76, 52, 214, 6, "liq") + f.line(76, 52, 290, 52) + f.kisi(170, 52, 40, 1) + f.kisi(198, 52, 40, 1) + f.text(150, 30, "K", { cls: "b" }) + f.text(220, 30, "L", { cls: "b" });
+    },
+    5: (f) => { // curling taşları
+      const T = (x, h) => f.path(`M ${x - 26} 44 Q ${x - 28} 28 ${x - 16} 28 L ${x + 16} 28 Q ${x + 28} 28 ${x + 26} 44 Q ${x + 24} 52 ${x + 14} 52 L ${x - 14} 52 Q ${x - 24} 52 ${x - 26} 44 Z`, "obj") + f.path(`M ${x - 10} 28 L ${x - 10} 18 L ${x + 8} 18`) + f.text(x, 40, h, { cls: "b" });
+      return f.rect(76, 52, 214, 6, "liq") + f.line(76, 52, 290, 52) + T(132, "K") + T(230, "L");
+    },
+  };
+  // o: {k, K:[önce, sonra], L:[önce, sonra], t1, t2, T, ms (zaman ekseni ms), gK/gL (sonraki çizgi verilmemiş), dur:{c, tK, d, tL} (sürtünmeyle duran taşlar)}
+  const vtFig = (f, o) => {
+    const s = f.svg(340, 226), x0 = 60, w = 212, y0 = 92, h = 106;
+    s.add(CSH[o.k](f));
+    if (!o.dur && o.k !== 5) s.add(f.arrow(304, 14, 332, 14, "ln", 7), f.text(296, 14, "+", { cls: "b" }));
+    if (o.dur) {
+      const { c, tK, d, tL } = o.dur, xmax = tL * 1.06, ymax = d * 1.06, X0 = (t) => x0 + t / xmax * w, Y0 = (v) => y0 + h - v / ymax * h;
+      s.add(f.graph({ x: x0, y: y0, w, h, xmax, ymax, pts: [[0, c], [tK, 0]], xticks: [tK], yticks: [c], fx: (t) => f.n(t), fy: (t) => f.n(t), xLabel: "t (s)", yLabel: "v (m/s)" }), f.polyline([[X0(0), Y0(d)], [X0(tL), Y0(0)]], "track"),
+        H(f, X0(tK * 0.55) + 9, Y0(c * 0.45) - 8, "K", { cls: "b" }), H(f, X0(tL * 0.5) + 9, Y0(d * 0.5) - 8, "L", { cls: "b" }));
+      return s;
+    }
+    const vis = [o.K[0], o.L[0]].concat(o.gK ? [] : [o.K[1]], o.gL ? [] : [o.L[1]]), hi = Math.max(0, ...vis), lo = Math.min(0, ...vis), R = hi - lo, ymax = hi + 0.12 * R, ymin = lo < 0 ? lo - 0.16 * R : 0;
+    const X0 = (t) => x0 + t / o.T * w, Y0 = (v) => y0 + h - (v - ymin) / (ymax - ymin) * h, yt = vis.filter((v, i) => vis.findIndex((u) => Math.abs(u - v) < 1e-9) === i);
+    const yol = (p, g) => [[0, p[0]], [o.t1, p[0]]].concat(g ? [] : [[o.t2, p[1]], [o.T, p[1]]]);
+    s.add(f.graph({ x: x0, y: y0, w, h, xmax: o.T, ymin, ymax, pts: yol(o.K, o.gK), xticks: [o.t1, o.t2], yticks: yt, fx: (t) => f.n(t), fy: (t) => f.n(t), xLabel: o.ms ? "t (ms)" : "t (s)", yLabel: "v (m/s)" }), f.polyline(yol(o.L, o.gL).map(([t, v]) => [X0(t), Y0(v)]), "track"));
+
+    const ad = (t, a, b) => { // K ve L çizgilerinin adı: üstteki çizginin üstüne, alttakinin altına (altta eksene yer yoksa üstüne)
+      const yaz = (v, h, dy) => H(f, X0(t), Y0(v) + dy, h, { cls: "b" });
+      if (a == null || b == null) return a == null && b == null ? "" : yaz(a == null ? b : a, a == null ? "L" : "K", -10);
+      if (Math.abs(a - b) < 1e-9) return yaz(a, "K, L", -11);
+      const u = Math.max(a, b), alt = Math.min(a, b), bos = Y0(0) - Y0(alt), sik = bos > 1 && bos < 22 && Y0(alt) - Y0(u) > 24;
+      return yaz(u, a > b ? "K" : "L", -9) + yaz(alt, a > b ? "L" : "K", sik ? -9 : 10);
+    };
+    s.add(ad(o.T * 0.1, o.K[0], o.L[0]), ad(o.T * 0.92, o.gK ? null : o.K[1], o.gL ? null : o.L[1]));
+    return s;
+  };
+  // Grafikteki yatay çizgilerin ve sayıların üst üste binmemesi için: farklı değerler birbirinden yeterince uzak
+  const ayr = (vals, p = 0.15) => { const l = vals.join(", "), R = `(max(0, ${l}) - min(0, ${l}))`, u = ["0"].concat(vals), out = []; for (let i = 0; i < u.length; i++) for (let j = i + 1; j < u.length; j++) out.push(`abs((${u[i]}) - (${u[j]})) < 0.000001 or abs((${u[i]}) - (${u[j]})) >= ${p} * ${R}`); return out; };
+  const ZG = { t1: { values: [0.8, 1, 1.2] }, dt: { values: [0.4, 0.5, 0.6] }, t2: "t1 + dt", T: "2.4" };
+  const G1 = { mK: { values: [200, 250, 300, 400, 500] }, mL: { values: [150, 200, 250, 300, 400, 500, 600] }, a: { values: [0.6, 0.7, 0.8, 0.9, 1, 1.2] }, b: { values: [0.1, 0.2, 0.3, -0.2, -0.3] }, c: { values: [-0.3, -0.2, 0.1, 0.2, 0.3, 0.4] }, d: "b + mK * (a - c) / mL" };
+  const G1W = [isInt("d", 1), "d > c", "d - c <= a - b", "d - c >= 0.4 * (a - b)", ...ayr(["a", "b", "c", "d"])];
+  const G2 = { mK: { values: [20, 24, 30, 36, 40, 45, 48, 50, 60] }, mL: { values: [15, 16, 18, 20, 24, 25, 30, 36, 40, 45, 50, 60] }, a: { values: [2, 2.4, 2.5, 2.8, 3, 3.5, 4] }, b: { values: [0.5, 0.6, 0.8, 1] }, c: "(mK * a + mL * b) / (mK + mL)" };
+  const G2W = [isInt("c", 1), "mK != mL", ...ayr(["a", "b", "c"])];
+  const G3 = { mK: { values: [160, 180, 200, 220, 240, 250, 270] }, mL: { values: [150, 160, 180, 200, 210, 220, 240, 250, 270, 280, 300] }, a: { values: [1.5, 1.8, 2, 2.4, 2.5, 3] }, b: { values: [-1, -1.2, -1.5, -1.8, -2] }, c: { values: [-1.2, -1, -0.8, -0.6, -0.5] }, d: "b + mK * (a - c) / mL" };
+  const G3W = [isInt("d", 1), "d > 0", "mK != mL", "d - c <= a - b", "d - c >= 0.3 * (a - b)", ...ayr(["a", "b", "c", "d"], 0.13)];
+  const G4 = { mK: { values: [40, 45, 48, 50, 54, 55, 60, 64, 65, 70, 72, 75, 80] }, mL: { values: [40, 45, 48, 50, 54, 55, 60, 64, 65, 70, 72, 75, 80] }, a: { values: [0.6, 0.8, 0.9, 1, 1.2, 1.5] }, c: { values: [-0.6, -0.5, -0.4, -0.3, 0.2, 0.3, 0.4] }, d: "a + mK * (a - c) / mL" };
+  const G4W = [isInt("d", 1), "mK != mL", "d <= 3.2", ...ayr(["a", "c", "d"])];
+  const GF = (k, ek) => (v, f) => vtFig(f, Object.assign({ k, K: [v.a, v.c], L: [k === 4 ? v.a : v.b, k === 2 ? v.c : v.d], t1: v.t1, t2: v.t2, T: v.T }, ek || {}));
+  const YON3 = ["; sağa doğru hızlar pozitiftir", "; velocities to the right are positive", "; Geschwindigkeiten nach rechts sind positiv"];
+  const SG = {
+    1: ["Sürtünmesiz yatay bir hava rayında hareket eden K ve L kızakları çarpışıyor. Hız–zaman grafikleri şekildeki gibidir" + YON3[0] + ".", "Gliders K and L collide on a frictionless horizontal air track. Their velocity–time graphs are shown" + YON3[1] + ".", "Die Gleiter K und L stoßen auf einer reibungsfreien waagerechten Luftkissenbahn zusammen. Ihre Geschwindigkeit-Zeit-Diagramme sind abgebildet" + YON3[2] + "."],
+    2: ["Yatay ve düz bir demiryolunda ilerleyen K vagonu, önündeki daha yavaş L vagonuna çarpıp ona kenetleniyor. Vagonların hız–zaman grafikleri şekildeki gibidir (sürtünme önemsizdir).", "On a straight level track, wagon K runs into the slower wagon L ahead of it and couples to it. The velocity–time graphs of the wagons are shown (friction is negligible).", "Auf einem geraden waagerechten Gleis fährt der Wagen K auf den langsameren Wagen L auf und koppelt an ihn an. Die Geschwindigkeit-Zeit-Diagramme der Wagen sind abgebildet (Reibung vernachlässigbar)."],
+    3: ["Lunaparkta birbirine doğru gelen K ve L çarpışan otoları kafa kafaya çarpışıyor. Hız–zaman grafikleri şekildeki gibidir" + YON3[0] + " (çarpışma sırasında sürtünme önemsizdir).", "At a fairground, dodgems K and L drive towards each other and collide head-on. Their velocity–time graphs are shown" + YON3[1] + " (friction during the collision is negligible).", "Auf dem Jahrmarkt fahren die Autoscooter K und L aufeinander zu und stoßen frontal zusammen. Ihre Geschwindigkeit-Zeit-Diagramme sind abgebildet" + YON3[2] + " (Reibung während des Stoßes vernachlässigbar)."],
+    4: ["Buz pistinde K ve L patencileri, K arkada L önde olmak üzere birbirine tutunarak sağa doğru kayıyor. Bir anda K, L'yi öne doğru itiyor. Patencilerin hız–zaman grafikleri şekildeki gibidir" + YON3[0] + " (sürtünme önemsizdir).", "On an ice rink, skaters K and L glide to the right holding on to each other, K behind L. Then K pushes L forwards. The velocity–time graphs of the skaters are shown" + YON3[1] + " (friction is negligible).", "Auf einer Eisbahn gleiten K und L hintereinander nach rechts und halten sich aneinander fest, K hinter L. Dann stößt K die andere Person nach vorn. Die Geschwindigkeit-Zeit-Diagramme von K und L sind abgebildet" + YON3[2] + " (Reibung vernachlässigbar)."],
+    5: ["Buzda kayan K curling taşı, duran L taşına merkezî olarak çarpıyor. Çarpışmanın gerçekleştiği kısa aralıkta taşların hız–zaman grafikleri şekildeki gibidir (bu sürede buzun sürtünmesi önemsizdir).", "Curling stone K slides over the ice and hits stone L, which is at rest, head-on. The velocity–time graphs of the stones during the short interval around the collision are shown (friction with the ice is negligible during this time).", "Der Curlingstein K gleitet über das Eis und trifft zentral auf den ruhenden Stein L. Die Geschwindigkeit-Zeit-Diagramme der Steine im kurzen Zeitraum um den Stoß sind abgebildet (Reibung auf dem Eis in dieser Zeit vernachlässigbar)."],
+    6: ["Buzda kayan K curling taşı, eşit kütleli ve durgun L taşına {a} m/s süratle merkezî olarak çarpıyor. Grafik, çarpışmanın hemen sonrasından (t = 0) başlayarak taşların süratlerini gösteriyor. İki taşın buzla sürtünme katsayısı aynıdır.", "Curling stone K hits stone L, which has the same mass and is at rest, head-on at {a} m/s. The graph shows the speeds of the stones starting right after the collision (t = 0). The coefficient of friction with the ice is the same for both stones.", "Der Curlingstein K trifft mit {a} m/s zentral auf den ruhenden Stein L gleicher Masse. Das Diagramm zeigt die Geschwindigkeiten der Steine ab dem Augenblick unmittelbar nach dem Stoß (t = 0). Die Reibungszahl auf dem Eis ist für beide Steine gleich."],
+  };
+  const G5 = { mK: { values: [17.5, 18, 18.5, 19, 19.5, 20] }, mL: { values: [17.5, 18, 19, 20] }, a: { values: [1.2, 1.4, 1.5, 1.6, 1.8, 2, 2.2, 2.4] }, b: "0", c: { values: [0.2, 0.3, 0.4, 0.5, 0.6] }, d: "mK * (a - c) / mL", t1: { values: [20, 24, 25] }, dt: { values: [10, 12, 15, 16] }, t2: "t1 + dt", T: "60" };
+  const G5W = [isInt("d", 2), "mK != mL", "d - c <= a", "d - c >= 0.4 * a", ...ayr(["a", "c", "d"], 0.13)];
+  const G6 = { c: { values: [0.2, 0.3, 0.4, 0.5, 0.6] }, d: { values: [0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2] }, a: "c + d", q: { values: [0.08, 0.1, 0.12, 0.125, 0.15, 0.16] }, tK: "c / q", tL: "d / q" };
+  const G6W = ["d >= 2 * c", "d <= 5 * c", isInt("tK", 1), isInt("tL", 2)];
+  const GD = (v, f) => vtFig(f, { k: 5, dur: { c: v.c, tK: v.tK, d: v.d, tL: v.tL } });
+  const gsor = (k, t) => X((w) => w(...[0, 1, 2].map((i) => SG[k][i] + " " + t[i])));
+
+  // --- kolay: bilinmeyen kütle
+  const OKU = ["Grafikten hız değişimleri: |Δv_K| = {=a-c} m/s, |Δv_L| = {=d-b} m/s.", "Changes in velocity from the graph: |Δv_K| = {=a-c} m/s, |Δv_L| = {=d-b} m/s.", "Geschwindigkeitsänderungen aus dem Diagramm: |Δv_K| = {=a-c} m/s, |Δv_L| = {=d-b} m/s."];
+  QB.add({
+    id: "fiz12-momentum-carpisma-grafik-kolay", subject: "fizik", topic: "momentum", grade: 12, level: 1, aile: "m12c-carpisma-grafik", outcome: "FİZ.12.1.4",
+    unit: "g", decimals: 0,
+    scenarios: [
+      { // k1 hava rayı
+        vars: Object.assign({}, G1, ZG, { y: "mL" }), where: [...G1W, ...dist(["y", "mK * (d - b) / (a - c)", "mK * a / d", "mK * (a - c) / (d + b)", "mK + mL"]), "d + b > 0", ...uzak("y", ["mK * a / d", "mK * (a - c) / (d + b)", "mK * (d - b) / (a - c)"])], answer: "y", distractors: ["mK * (d - b) / (a - c)", "mK * a / d", "mK * (a - c) / (d + b)", "mK + mL"],
+        figure: GF(1), text: gsor(1, ["K'nin kütlesi {mK} g olduğuna göre L'nin kütlesi kaç g'dır?", "The mass of K is {mK} g. What is the mass of L, in g?", "K hat die Masse {mK} g. Welche Masse in g hat L?"]),
+        steps: X((w) => [w(...OKU), w("Momentum korunur: m_K·|Δv_K| = m_L·|Δv_L| ⇒ m_L = {mK}·{=a-c}/{=d-b} = {y} g.", "Momentum is conserved: m_K·|Δv_K| = m_L·|Δv_L| ⇒ m_L = {mK}·{=a-c}/{=d-b} = {y} g.", "Der Impuls bleibt erhalten: m_K·|Δv_K| = m_L·|Δv_L| ⇒ m_L = {mK}·{=a-c}/{=d-b} = {y} g.")]),
+      },
+      { // k2 kenetlenen vagonlar
+        vars: Object.assign({}, G2, ZG, { y: "mL" }), where: [...G2W, ...dist(["y", "mK * a / c", "mK * (c - b) / (a - c)", "mK * (a - c) / c", "mK + mL"]), ...uzak("y", ["mK * (a - c) / c", "mK * (c - b) / (a - c)"])], answer: "y", unit: { tr: "ton", en: "t", de: "t" }, distractors: ["mK * a / c", "mK * (c - b) / (a - c)", "mK * (a - c) / c", "mK + mL"],
+        figure: GF(2), text: gsor(2, ["K'nin kütlesi {mK} ton olduğuna göre L'nin kütlesi kaç tondur?", "The mass of K is {mK} t. What is the mass of L, in t?", "K hat die Masse {mK} t. Welche Masse in t hat L?"]),
+        steps: X((w) => [w("Grafikten: K {a} m/s, L {b} m/s ile gelir; kenetlendikten sonra ikisi de {c} m/s ile gider.", "From the graph: K arrives at {a} m/s and L moves at {b} m/s; after coupling both move at {c} m/s.", "Aus dem Diagramm: K kommt mit {a} m/s, L fährt mit {b} m/s; nach dem Ankoppeln bewegen sich beide mit {c} m/s."), w("m_K·({a} − {c}) = m_L·({c} − {b}) ⇒ m_L = {mK}·{=a-c}/{=c-b} = {y} ton.", "m_K·({a} − {c}) = m_L·({c} − {b}) ⇒ m_L = {mK}·{=a-c}/{=c-b} = {y} t.", "m_K·({a} − {c}) = m_L·({c} − {b}) ⇒ m_L = {mK}·{=a-c}/{=c-b} = {y} t.")]),
+      },
+      { // k3 kafa kafaya çarpışan otolar
+        vars: Object.assign({}, G3, ZG, { y: "mL" }), where: [...G3W, "a + c >= 0.3", ...dist(["y", "mK * (d - b) / (a - c)", "mK * (a + c) / (d - b)", "mK * (a - c) / d", "mK * a / abs(b)"]), ...uzak("y", ["mK * (d - b) / (a - c)", "mK * a / abs(b)"])], answer: "y", unit: "kg", distractors: ["mK * (d - b) / (a - c)", "mK * (a + c) / (d - b)", "mK * (a - c) / d", "mK * a / abs(b)"],
+        figure: GF(3), text: gsor(3, ["K'nin sürücüsüyle birlikte kütlesi {mK} kg olduğuna göre L'nin sürücüsüyle birlikte kütlesi kaç kg'dır?", "The mass of K including the driver is {mK} kg. What is the mass of L including the driver, in kg?", "K hat mit Fahrer die Masse {mK} kg. Welche Masse in kg hat L mit Fahrer?"]),
+        steps: X((w) => [w("Yönler ters döndüğü için değişimler büyüklüklerin toplamıdır: |Δv_K| = {a} + {=-c} = {=a-c} m/s, |Δv_L| = {=-b} + {d} = {=d-b} m/s.", "The directions reverse, so each change is the sum of the speeds: |Δv_K| = {a} + {=-c} = {=a-c} m/s, |Δv_L| = {=-b} + {d} = {=d-b} m/s.", "Die Richtungen kehren sich um, daher addieren sich die Beträge: |Δv_K| = {a} + {=-c} = {=a-c} m/s, |Δv_L| = {=-b} + {d} = {=d-b} m/s."), w("m_L = {mK}·{=a-c}/{=d-b} = {y} kg.", "m_L = {mK}·{=a-c}/{=d-b} = {y} kg.", "m_L = {mK}·{=a-c}/{=d-b} = {y} kg.")]),
+      },
+      { // k4 itişen patenciler
+        vars: Object.assign({}, G4, ZG, { y: "mL" }), where: [...G4W, ...dist(["y", "mK * (d - a) / (a - c)", "mK * abs(c) / d", "mK * (a - c) / d", "mK * a / (d - a)"]), ...uzak("y", ["mK * a / (d - a)", "mK * (d - a) / (a - c)"])], answer: "y", unit: "kg", distractors: ["mK * (d - a) / (a - c)", "mK * abs(c) / d", "mK * (a - c) / d", "mK * a / (d - a)"],
+        figure: GF(4), text: gsor(4, ["K'nin kütlesi {mK} kg olduğuna göre L'nin kütlesi kaç kg'dır?", "The mass of K is {mK} kg. What is the mass of L, in kg?", "K hat die Masse {mK} kg. Welche Masse in kg hat L?"]),
+        steps: X((w) => [w("Önce ikisi de {a} m/s ile kayar. İtmeden sonra |Δv_K| = {=a-c} m/s, |Δv_L| = {=d-a} m/s.", "At first both glide at {a} m/s. After the push |Δv_K| = {=a-c} m/s, |Δv_L| = {=d-a} m/s.", "Zuerst gleiten beide mit {a} m/s. Nach dem Stoß ist |Δv_K| = {=a-c} m/s, |Δv_L| = {=d-a} m/s."), w("İç kuvvet toplam momentumu değiştirmez: m_L = {mK}·{=a-c}/{=d-a} = {y} kg.", "The internal force does not change the total momentum: m_L = {mK}·{=a-c}/{=d-a} = {y} kg.", "Die innere Kraft ändert den Gesamtimpuls nicht: m_L = {mK}·{=a-c}/{=d-a} = {y} kg.")]),
+      },
+      { // k5 curling taşları
+        vars: Object.assign({}, G5, { y: "mK" }), where: [...G5W, ...dist(["y", "mL * (a - c) / d", "mL * d / a", "mL * d / (a + c)", "mL"], 1), ...uzak("y", ["mL * (a - c) / d", "mL * d / a", "mL"], 0.025)], answer: "y", unit: "kg", decimals: 1, distractors: ["mL * (a - c) / d", "mL * d / a", "mL * d / (a + c)", "mL"],
+        figure: GF(5, { ms: 1 }), text: gsor(5, ["L'nin kütlesi {mL} kg olduğuna göre K'nin kütlesi kaç kg'dır?", "The mass of L is {mL} kg. What is the mass of K, in kg?", "L hat die Masse {mL} kg. Welche Masse in kg hat K?"]),
+        steps: X((w) => [w("Grafikten: |Δv_K| = {a} − {c} = {=a-c} m/s, |Δv_L| = {d} m/s.", "From the graph: |Δv_K| = {a} − {c} = {=a-c} m/s, |Δv_L| = {d} m/s.", "Aus dem Diagramm: |Δv_K| = {a} − {c} = {=a-c} m/s, |Δv_L| = {d} m/s."), w("Momentum korunur: m_K = {mL}·{d}/{=a-c} = {y} kg.", "Momentum is conserved: m_K = {mL}·{d}/{=a-c} = {y} kg.", "Der Impuls bleibt erhalten: m_K = {mL}·{d}/{=a-c} = {y} kg.")]),
+      },
+    ],
+  });
+
+  // --- orta (ters sorular: kuvvet, süre, eksik çizgi)
+  QB.add({
+    id: "fiz12-momentum-carpisma-grafik-ters-orta", subject: "fizik", topic: "momentum", grade: 12, level: 2, aile: "m12c-carpisma-grafik", outcome: "FİZ.12.1.4",
+    unit: "g", decimals: 0,
+    scenarios: [
+      { // k1 kuvvetten L'nin kütlesi
+        vars: Object.assign({}, G1, ZG, { F: "mK * (a - c) / 1000 / dt", y: "mL" }), where: [...G1W, isInt("F", 2), "mK != mL", "d + b > 0", ...dist(["y", "1000 * F * dt / (a - c)", "1000 * F * t2 / (d - b)", "1000 * F * dt / (d + b)", "1000 * F * t1 / (d - b)"]), ...uzak("y", ["1000 * F * dt / (d + b)", "1000 * F * dt / (a - c)"])], answer: "y", distractors: ["1000 * F * dt / (a - c)", "1000 * F * t2 / (d - b)", "1000 * F * dt / (d + b)", "1000 * F * t1 / (d - b)"],
+        figure: GF(1), text: gsor(1, ["Çarpışma süresince kızakların birbirine uyguladığı ortalama kuvvet {F} N olduğuna göre L'nin kütlesi kaç g'dır?", "The average force between the gliders during the collision is {F} N. What is the mass of L, in g?", "Die mittlere Kraft zwischen den Gleitern während des Stoßes beträgt {F} N. Welche Masse in g hat L?"]),
+        steps: X((w) => [w("Çarpışma süresi: Δt = {t2} − {t1} = {dt} s; L'nin itmesi {F}·{dt} = {=F*dt} N·s.", "Duration of the collision: Δt = {t2} − {t1} = {dt} s; impulse on L: {F}·{dt} = {=F*dt} N·s.", "Stoßdauer: Δt = {t2} − {t1} = {dt} s; Kraftstoß auf L: {F}·{dt} = {=F*dt} N·s."), w("L'nin hızı {=d-b} m/s artar: m_L = {=F*dt}/{=d-b} = {=mL/1000} kg = {y} g.", "The velocity of L increases by {=d-b} m/s: m_L = {=F*dt}/{=d-b} = {=mL/1000} kg = {y} g.", "Die Geschwindigkeit von L nimmt um {=d-b} m/s zu: m_L = {=F*dt}/{=d-b} = {=mL/1000} kg = {y} g.")]),
+      },
+      { // k2 toplam kütleden K
+        vars: Object.assign({}, G2, ZG, { M: "mK + mL", y: "mK" }), where: [...G2W, ...dist(["y", "M * c / a", "mL", "M * (c - b) / a", "M / 2"]), ...uzak("y", ["M * c / a", "M * (c - b) / a", "M / 2", "mL"])], answer: "y", unit: { tr: "ton", en: "t", de: "t" }, distractors: ["M * c / a", "mL", "M * (c - b) / a", "M / 2"],
+        figure: GF(2), text: gsor(2, ["İki vagonun toplam kütlesi {M} ton olduğuna göre K'nin kütlesi kaç tondur?", "The total mass of the two wagons is {M} t. What is the mass of K, in t?", "Die beiden Wagen haben zusammen die Masse {M} t. Welche Masse in t hat K?"]),
+        steps: X((w) => [w("Momentum korunur: m_K·{a} + ({M} − m_K)·{b} = {M}·{c}.", "Momentum is conserved: m_K·{a} + ({M} − m_K)·{b} = {M}·{c}.", "Der Impuls bleibt erhalten: m_K·{a} + ({M} − m_K)·{b} = {M}·{c}."), w("m_K·({a} − {b}) = {M}·({c} − {b}) ⇒ m_K = {=M*(c-b)}/{=a-b} = {y} ton.", "m_K·({a} − {b}) = {M}·({c} − {b}) ⇒ m_K = {=M*(c-b)}/{=a-b} = {y} t.", "m_K·({a} − {b}) = {M}·({c} − {b}) ⇒ m_K = {=M*(c-b)}/{=a-b} = {y} t.")]),
+      },
+      { // k3 ortalama kuvvet
+        vars: Object.assign({}, G3, ZG, { y: "mK * (a - c) / dt" }), where: [...G3W, isInt("y"), "a + c >= 0.3", ...dist(["y", "mK * (a + c) / dt", "mK * a / dt", "mK * (a - c) / t2", "mK * (d - b) / dt"]), ...uzak("y", ["mK * (d - b) / dt"])], answer: "y", unit: "N", distractors: ["mK * (a + c) / dt", "mK * a / dt", "mK * (a - c) / t2", "mK * (d - b) / dt"],
+        figure: GF(3), text: gsor(3, ["K'nin sürücüsüyle birlikte kütlesi {mK} kg olduğuna göre çarpışma süresince L'nin K'ye uyguladığı ortalama kuvvetin büyüklüğü kaç N'dur?", "The mass of K including the driver is {mK} kg. What is the magnitude of the average force of L on K during the collision, in N?", "K hat mit Fahrer die Masse {mK} kg. Wie groß ist der Betrag der mittleren Kraft von L auf K während des Stoßes in N?"]),
+        steps: X((w) => [w("Δt = {t2} − {t1} = {dt} s; K'nin yönü ters döner: |Δv_K| = {a} + {=-c} = {=a-c} m/s.", "Δt = {t2} − {t1} = {dt} s; the direction of K reverses: |Δv_K| = {a} + {=-c} = {=a-c} m/s.", "Δt = {t2} − {t1} = {dt} s; K kehrt um: |Δv_K| = {a} + {=-c} = {=a-c} m/s."), w("F = m_K·|Δv_K|/Δt = {mK}·{=a-c}/{dt} = {y} N.", "F = m_K·|Δv_K|/Δt = {mK}·{=a-c}/{dt} = {y} N.", "F = m_K·|Δv_K|/Δt = {mK}·{=a-c}/{dt} = {y} N.")]),
+      },
+      { // k4 L'nin eksik çizgisi
+        vars: Object.assign({}, G4, ZG, { y: "d" }), where: [...G4W, "a != d - a", ...dist(["y", "d - a", "a + mL * (a - c) / mK", "a + (a - c)", "mK * abs(c) / mL + a"], 1), ...uzak("y", ["a + (a - c)", "a + mL * (a - c) / mK", "mK * abs(c) / mL + a"])], answer: "y", unit: "m/s", decimals: 1, distractors: ["d - a", "a + mL * (a - c) / mK", "a + (a - c)", "mK * abs(c) / mL + a"],
+        figure: GF(4, { gL: 1 }), text: gsor(4, ["L'nin itildikten sonraki hız çizgisi grafikte çizilmemiştir. K'nin kütlesi {mK} kg, L'nin kütlesi {mL} kg olduğuna göre L itildikten sonra kaç m/s hızla kayar?", "The line for L after the push is missing from the graph. The mass of K is {mK} kg and that of L is {mL} kg. At what velocity, in m/s, does L glide after the push?", "Die Linie von L nach dem Stoß fehlt im Diagramm. K hat die Masse {mK} kg, L {mL} kg. Mit welcher Geschwindigkeit in m/s gleitet L nach dem Stoß?"]),
+        steps: X((w) => [w("K'nin hızı {=a-c} m/s azalır; L'nin kazandığı momentum {mK}·{=a-c} = {=mK*(a-c)} kg·m/s olur.", "The velocity of K falls by {=a-c} m/s, so L gains a momentum of {mK}·{=a-c} = {=mK*(a-c)} kg·m/s.", "Die Geschwindigkeit von K nimmt um {=a-c} m/s ab; L gewinnt den Impuls {mK}·{=a-c} = {=mK*(a-c)} kg·m/s."), w("Δv_L = {=mK*(a-c)}/{mL} = {=d-a} m/s ⇒ v_L = {a} + {=d-a} = {y} m/s.", "Δv_L = {=mK*(a-c)}/{mL} = {=d-a} m/s ⇒ v_L = {a} + {=d-a} = {y} m/s.", "Δv_L = {=mK*(a-c)}/{mL} = {=d-a} m/s ⇒ v_L = {a} + {=d-a} = {y} m/s.")]),
+      },
+      { // k5 kuvvetten K'nin son hızı
+        vars: Object.assign({}, G5, { F: "mK * (a - c) / (dt / 1000)", y: "c" }), where: [...G5W, isInt("F"), ...dist(["y", "a - c", "a - (a - c) / 2", "a / 2", "2 * a - c"], 1)], answer: "y", unit: "m/s", decimals: 1, distractors: ["a - c", "a - (a - c) / 2", "a / 2", "2 * a - c"],
+        figure: GF(5, { ms: 1, gK: 1, gL: 1 }), text: gsor(5, ["Çarpışmadan sonraki çizgiler çizilmemiştir. K'nin kütlesi {mK} kg, çarpışma süresince taşların birbirine uyguladığı ortalama kuvvet {F} N olduğuna göre K çarpışmadan sonra kaç m/s hızla kayar?", "The lines after the collision are missing. The mass of K is {mK} kg and the average force between the stones during the collision is {F} N. At what velocity, in m/s, does K slide after the collision?", "Die Linien nach dem Stoß fehlen. K hat die Masse {mK} kg, die mittlere Kraft zwischen den Steinen während des Stoßes beträgt {F} N. Mit welcher Geschwindigkeit in m/s gleitet K nach dem Stoß?"]),
+        steps: X((w) => [w("Δt = {t2} − {t1} = {dt} ms = {=dt/1000} s; |Δv_K| = F·Δt/m_K = {F}·{=dt/1000}/{mK} = {=a-c} m/s.", "Δt = {t2} − {t1} = {dt} ms = {=dt/1000} s; |Δv_K| = F·Δt/m_K = {F}·{=dt/1000}/{mK} = {=a-c} m/s.", "Δt = {t2} − {t1} = {dt} ms = {=dt/1000} s; |Δv_K| = F·Δt/m_K = {F}·{=dt/1000}/{mK} = {=a-c} m/s."), w("Kuvvet K'yi yavaşlatır: v = {a} − {=a-c} = {y} m/s.", "The force slows K down: v = {a} − {=a-c} = {y} m/s.", "Die Kraft bremst K: v = {a} − {=a-c} = {y} m/s.")]),
+      },
+    ],
+  });
+
+  // --- zor: kütle + enerji (ya da duruş uzaklığı)
+  QB.add({
+    id: "fiz12-momentum-carpisma-grafik-enerji-zor", subject: "fizik", topic: "momentum", grade: 12, level: 3, aile: "m12c-carpisma-grafik", outcome: "FİZ.12.1.4",
+    unit: "mJ", decimals: 1,
+    scenarios: [
+      { // k1 hava rayında ısı
+        vars: Object.assign({}, G1, ZG, { EK: "mK * (a * a - c * c) / 2", EL: "mL * (d * d - b * b) / 2", y: "EK - EL" }), where: [...G1W, "d - c <= 0.9 * (a - b)", isInt("y", 1), "y >= 5", "EL > 0", ...dist(["y", "EK", "EL", "mK * (a - c) * (a - c) / 2", "mK * a * a / 2"], 1), ...uzak("y", ["EK", "EL", "mK * (a - c) * (a - c) / 2"])], answer: "y", distractors: ["EK", "EL", "mK * (a - c) * (a - c) / 2", "mK * a * a / 2"],
+        figure: GF(1), text: gsor(1, ["K'nin kütlesi {mK} g olduğuna göre çarpışmada kaç mJ kinetik enerji ısıya dönüşür?", "The mass of K is {mK} g. How much kinetic energy, in mJ, turns into heat in the collision?", "K hat die Masse {mK} g. Wie viel kinetische Energie in mJ wird beim Stoß in Wärme umgewandelt?"]),
+        steps: X((w) => [w("Momentum korunur: m_L = {mK}·{=a-c}/{=d-b} = {mL} g.", "Momentum is conserved: m_L = {mK}·{=a-c}/{=d-b} = {mL} g.", "Der Impuls bleibt erhalten: m_L = {mK}·{=a-c}/{=d-b} = {mL} g."), w("K'nin enerji kaybı: ½·{=mK/1000}·({=a*a} − {=c*c}) J = {EK} mJ.", "Energy lost by K: ½·{=mK/1000}·({=a*a} − {=c*c}) J = {EK} mJ.", "Energieverlust von K: ½·{=mK/1000}·({=a*a} − {=c*c}) J = {EK} mJ."), w("L'nin enerji kazancı: ½·{=mL/1000}·({=d*d} − {=b*b}) J = {EL} mJ; ısı {EK} − {EL} = {y} mJ.", "Energy gained by L: ½·{=mL/1000}·({=d*d} − {=b*b}) J = {EL} mJ; heat {EK} − {EL} = {y} mJ.", "Energiegewinn von L: ½·{=mL/1000}·({=d*d} − {=b*b}) J = {EL} mJ; Wärme {EK} − {EL} = {y} mJ.")]),
+      },
+      { // k2 kenetlenmede kayıp
+        vars: Object.assign({}, G2, ZG, { E1: "(mK * a * a + mL * b * b) / 2", E2: "(mK + mL) * c * c / 2", y: "E1 - E2" }), where: [...G2W, isInt("y", 1), ...dist(["y", "mK * (a * a - c * c) / 2", "mL * (c * c - b * b) / 2", "abs(mK * a * a / 2 - E2)", "E2"], 1), ...uzak("y", ["abs(mK * a * a / 2 - E2)", "mL * (c * c - b * b) / 2"])], answer: "y", unit: "kJ", distractors: ["mK * (a * a - c * c) / 2", "mL * (c * c - b * b) / 2", "abs(mK * a * a / 2 - E2)", "E2"],
+        figure: GF(2), text: gsor(2, ["K'nin kütlesi {mK} ton olduğuna göre kenetlenme sırasında kaç kJ kinetik enerji başka türlere dönüşür?", "The mass of K is {mK} t. How much kinetic energy, in kJ, is converted into other forms during coupling?", "K hat die Masse {mK} t. Wie viel kinetische Energie in kJ wird beim Ankoppeln in andere Formen umgewandelt?"]),
+        steps: X((w) => [w("m_L = {mK}·({a} − {c})/({c} − {b}) = {mL} ton.", "m_L = {mK}·({a} − {c})/({c} − {b}) = {mL} t.", "m_L = {mK}·({a} − {c})/({c} − {b}) = {mL} t."), w("Önce: ½·{mK}·{a}² + ½·{mL}·{b}² = {E1} kJ (ton ve m/s ile kJ çıkar).", "Before: ½·{mK}·{a}² + ½·{mL}·{b}² = {E1} kJ (tonnes and m/s give kJ).", "Vorher: ½·{mK}·{a}² + ½·{mL}·{b}² = {E1} kJ (Tonnen und m/s ergeben kJ)."), w("Sonra: ½·{=mK+mL}·{c}² = {E2} kJ; fark {y} kJ.", "After: ½·{=mK+mL}·{c}² = {E2} kJ; difference {y} kJ.", "Nachher: ½·{=mK+mL}·{c}² = {E2} kJ; Differenz {y} kJ.")]),
+      },
+      { // k3 kuvvetten iki kütle, sonra enerji
+        vars: Object.assign({}, G3, ZG, { F: "mK * (a - c) / dt", EK: "mK * (a * a - c * c) / 2", EL: "mL * (b * b - d * d) / 2", y: "EK + EL" }), where: [...G3W, isInt("F"), isInt("y"), "a + c >= 0.3", "abs(b) - d >= 0.2", "y >= 30", ...dist(["y", "EK", "EL", "EK - EL", "(mK * a * a + mL * b * b) / 2"]), "EK > EL", ...uzak("y", ["EK", "EL"])], answer: "y", unit: "J", decimals: 0, distractors: ["EK", "EL", "EK - EL", "(mK * a * a + mL * b * b) / 2"],
+        figure: GF(3), text: gsor(3, ["Çarpışma süresince otoların birbirine uyguladığı ortalama kuvvet {F} N olduğuna göre çarpışmada kaç J kinetik enerji başka türlere dönüşür?", "The average force between the cars during the collision is {F} N. How much kinetic energy, in J, is converted into other forms in the collision?", "Die mittlere Kraft zwischen den Fahrzeugen während des Stoßes beträgt {F} N. Wie viel kinetische Energie in J wird beim Stoß in andere Formen umgewandelt?"]),
+        steps: X((w) => [w("İtme: {F}·{dt} = {=F*dt} N·s. m_K = {=F*dt}/{=a-c} = {mK} kg, m_L = {=F*dt}/{=d-b} = {mL} kg.", "Impulse: {F}·{dt} = {=F*dt} N·s. m_K = {=F*dt}/{=a-c} = {mK} kg, m_L = {=F*dt}/{=d-b} = {mL} kg.", "Kraftstoß: {F}·{dt} = {=F*dt} N·s. m_K = {=F*dt}/{=a-c} = {mK} kg, m_L = {=F*dt}/{=d-b} = {mL} kg."), w("K: ½·{mK}·({=a*a} − {=c*c}) = {EK} J, L: ½·{mL}·({=b*b} − {=d*d}) = {EL} J kaybeder.", "K loses ½·{mK}·({=a*a} − {=c*c}) = {EK} J, L loses ½·{mL}·({=b*b} − {=d*d}) = {EL} J.", "K verliert ½·{mK}·({=a*a} − {=c*c}) = {EK} J, L verliert ½·{mL}·({=b*b} − {=d*d}) = {EL} J."), w("Toplam: {EK} + {EL} = {y} J.", "Total: {EK} + {EL} = {y} J.", "Zusammen: {EK} + {EL} = {y} J.")]),
+      },
+      { // k4 itişte kasların verdiği enerji
+        vars: Object.assign({}, G4, ZG, { E1: "(mK + mL) * a * a / 2", E2: "(mK * c * c + mL * d * d) / 2", y: "E2 - E1" }), where: [...G4W, isInt("y", 1), ...dist(["y", "E2", "mL * (d * d - a * a) / 2", "mK * (a * a - c * c) / 2", "mL * (d - a) * (d - a) / 2"], 1), "abs(a * a - c * c) > 0.05", ...uzak("y", ["mL * (d - a) * (d - a) / 2", "mK * (a * a - c * c) / 2"])], answer: "y", unit: "J", distractors: ["E2", "mL * (d * d - a * a) / 2", "mK * (a * a - c * c) / 2", "mL * (d - a) * (d - a) / 2"],
+        figure: GF(4), text: gsor(4, ["K'nin kütlesi {mK} kg olduğuna göre itiş sırasında K'nin kaslarının sisteme aktardığı mekanik enerji kaç J'dür?", "The mass of K is {mK} kg. How much mechanical energy, in J, do K's muscles give to the system during the push?", "K hat die Masse {mK} kg. Wie viel mechanische Energie in J führen die Muskeln von K dem System beim Stoßen zu?"]),
+        steps: X((w) => [w("Momentum korunur: m_L = {mK}·{=a-c}/{=d-a} = {mL} kg.", "Momentum is conserved: m_L = {mK}·{=a-c}/{=d-a} = {mL} kg.", "Der Impuls bleibt erhalten: m_L = {mK}·{=a-c}/{=d-a} = {mL} kg."), w("Önce: ½·{=mK+mL}·{a}² = {E1} J.", "Before: ½·{=mK+mL}·{a}² = {E1} J.", "Vorher: ½·{=mK+mL}·{a}² = {E1} J."), w("Sonra: ½·{mK}·{=c*c} + ½·{mL}·{=d*d} = {E2} J; aktarılan enerji {y} J.", "After: ½·{mK}·{=c*c} + ½·{mL}·{=d*d} = {E2} J; energy supplied {y} J.", "Nachher: ½·{mK}·{=c*c} + ½·{mL}·{=d*d} = {E2} J; zugeführte Energie {y} J.")]),
+      },
+      { // k5 taşlar durunca aralarındaki uzaklık
+        vars: Object.assign({}, G6, { y: "(d * d - c * c) / (2 * q)" }), where: [...G6W, isInt("y", 1), ...dist(["y", "d * d / (2 * q)", "a * tK / 2 - c * tK / 2", "(a * a - c * c) / (2 * q)", "c * tK / 2"], 1), ...uzak("y", ["d * d / (2 * q)"])], answer: "y", unit: "m", distractors: ["d * d / (2 * q)", "a * tK / 2 - c * tK / 2", "(a * a - c * c) / (2 * q)", "c * tK / 2"],
+        figure: GD, text: gsor(6, ["İki taş da durduğunda aralarındaki uzaklık kaç m olur? (Taşların boyutları önemsizdir.)", "How far apart are the stones, in m, when both have stopped? (Ignore the size of the stones.)", "Wie weit sind die Steine voneinander entfernt (in m), wenn beide stehen? (Größe der Steine vernachlässigt.)"]),
+        steps: X((w) => [w("Kütleler eşit: {a} = {c} + v_L ⇒ L çarpışmadan {d} m/s ile çıkar.", "Equal masses: {a} = {c} + v_L ⇒ L leaves the collision at {d} m/s.", "Gleiche Massen: {a} = {c} + v_L ⇒ L verlässt den Stoß mit {d} m/s."), w("İvme iki taşta aynıdır: {c}/{tK} = {q} m/s²; L'nin durma süresi {d}/{q} = {tL} s.", "Both stones have the same deceleration: {c}/{tK} = {q} m/s²; L stops after {d}/{q} = {tL} s.", "Beide Steine haben die gleiche Verzögerung: {c}/{tK} = {q} m/s²; L steht nach {d}/{q} = {tL} s."), w("Yollar grafiğin altındaki alanlardır: ½·{d}·{tL} − ½·{c}·{tK} = {=d*tL/2} − {=c*tK/2} = {y} m.", "The distances are the areas under the graph: ½·{d}·{tL} − ½·{c}·{tK} = {=d*tL/2} − {=c*tK/2} = {y} m.", "Die Wege sind die Flächen unter dem Diagramm: ½·{d}·{tL} − ½·{c}·{tK} = {=d*tL/2} − {=c*tK/2} = {y} m.")]),
+      },
+    ],
+  });
+
+  // --- açık uçlu
+  const GA = {
+    1: { vars: Object.assign({}, G1, ZG, { A: "mK * (a - c) / 1000", B: "mL", C: "(mK * (a * a - c * c) - mL * (d * d - b * b)) / 2" }), where: [...G1W, "d - c <= 0.9 * (a - b)", isInt("A", 3), isInt("C", 1), "C >= 5"], fig: GF(1), t: SG[1].map((x, i) => x + [" K'nin kütlesi {mK} g'dır.", " The mass of K is {mK} g.", " K hat die Masse {mK} g."][i]),
+      p: [P("N·s", "A", 3, ["L'nin K'ye uyguladığı itmenin büyüklüğü kaç N·s'dir?", "What is the magnitude of the impulse of L on K, in N·s?", "Wie groß ist der Betrag des Kraftstoßes von L auf K in N·s?"], ["|Δv_K| = {=a-c} m/s: {=mK/1000}·{=a-c} = {A} N·s.", "|Δv_K| = {=a-c} m/s: {=mK/1000}·{=a-c} = {A} N·s.", "|Δv_K| = {=a-c} m/s: {=mK/1000}·{=a-c} = {A} N·s."]),
+        P("g", "B", 0, ["L'nin kütlesi kaç g'dır?", "What is the mass of L, in g?", "Welche Masse in g hat L?"], ["L'ye aynı büyüklükte itme uygulanır: m_L = {A}/{=d-b} = {=mL/1000} kg = {B} g.", "L receives an impulse of the same magnitude: m_L = {A}/{=d-b} = {=mL/1000} kg = {B} g.", "Auf L wirkt ein gleich großer Kraftstoß: m_L = {A}/{=d-b} = {=mL/1000} kg = {B} g."]),
+        P("mJ", "C", 1, ["Çarpışmada kaç mJ kinetik enerji ısıya dönüşür?", "How much kinetic energy, in mJ, turns into heat in the collision?", "Wie viel kinetische Energie in mJ wird beim Stoß in Wärme umgewandelt?"], ["K'nin kaybı {=mK*(a*a-c*c)/2} mJ, L'nin kazancı {=mL*(d*d-b*b)/2} mJ: fark {C} mJ.", "K loses {=mK*(a*a-c*c)/2} mJ, L gains {=mL*(d*d-b*b)/2} mJ: difference {C} mJ.", "K verliert {=mK*(a*a-c*c)/2} mJ, L gewinnt {=mL*(d*d-b*b)/2} mJ: Differenz {C} mJ."])] },
+    2: { vars: Object.assign({}, G2, ZG, { A: "mL", B: "mK * (a - c) / dt", C: "(mK * a * a + mL * b * b - (mK + mL) * c * c) / 2" }), where: [...G2W, isInt("B", 1), isInt("C", 1)], fig: GF(2), t: SG[2].map((x, i) => x + [" K'nin kütlesi {mK} tondur.", " The mass of K is {mK} t.", " K hat die Masse {mK} t."][i]),
+      p: [P({ tr: "ton", en: "t", de: "t" }, "A", 0, ["L'nin kütlesi kaç tondur?", "What is the mass of L, in t?", "Welche Masse in t hat L?"], ["m_L = {mK}·({a} − {c})/({c} − {b}) = {A} ton.", "m_L = {mK}·({a} − {c})/({c} − {b}) = {A} t.", "m_L = {mK}·({a} − {c})/({c} − {b}) = {A} t."]),
+        P("kN", "B", 1, ["Kenetlenme süresince vagonların birbirine uyguladığı ortalama kuvvet kaç kN'dur?", "What is the average force between the wagons during coupling, in kN?", "Wie groß ist die mittlere Kraft zwischen den Wagen beim Ankoppeln in kN?"], ["F = m_K·|Δv_K|/Δt = {mK}·{=a-c}/{dt} = {B} kN.", "F = m_K·|Δv_K|/Δt = {mK}·{=a-c}/{dt} = {B} kN.", "F = m_K·|Δv_K|/Δt = {mK}·{=a-c}/{dt} = {B} kN."]),
+        P("kJ", "C", 1, ["Kenetlenmede kaç kJ kinetik enerji başka türlere dönüşür?", "How much kinetic energy, in kJ, is converted into other forms during coupling?", "Wie viel kinetische Energie in kJ wird beim Ankoppeln in andere Formen umgewandelt?"], ["Önce {=(mK*a*a+mL*b*b)/2} kJ, sonra {=(mK+mL)*c*c/2} kJ: fark {C} kJ.", "Before {=(mK*a*a+mL*b*b)/2} kJ, after {=(mK+mL)*c*c/2} kJ: difference {C} kJ.", "Vorher {=(mK*a*a+mL*b*b)/2} kJ, nachher {=(mK+mL)*c*c/2} kJ: Differenz {C} kJ."])] },
+    3: { vars: Object.assign({}, G3, ZG, { A: "mK * (a - c)", B: "A / dt", C: "mL" }), where: [...G3W, isInt("A"), isInt("B")], fig: GF(3), t: SG[3].map((x, i) => x + [" K'nin sürücüsüyle birlikte kütlesi {mK} kg'dır.", " The mass of K including the driver is {mK} kg.", " K hat mit Fahrer die Masse {mK} kg."][i]),
+      p: [P("kg·m/s", "A", 0, ["K'nin momentumundaki değişimin büyüklüğü kaç kg·m/s'dir?", "What is the magnitude of the change in momentum of K, in kg·m/s?", "Wie groß ist der Betrag der Impulsänderung von K in kg·m/s?"], ["Yön ters döner: |Δv_K| = {a} + {=-c} = {=a-c} m/s; {mK}·{=a-c} = {A} kg·m/s.", "The direction reverses: |Δv_K| = {a} + {=-c} = {=a-c} m/s; {mK}·{=a-c} = {A} kg·m/s.", "Die Richtung kehrt sich um: |Δv_K| = {a} + {=-c} = {=a-c} m/s; {mK}·{=a-c} = {A} kg·m/s."]),
+        P("N", "B", 0, ["Çarpışma süresince otoların birbirine uyguladığı ortalama kuvvet kaç N'dur?", "What is the average force between the cars during the collision, in N?", "Wie groß ist die mittlere Kraft zwischen den Fahrzeugen während des Stoßes in N?"], ["F = {A}/({t2} − {t1}) = {A}/{dt} = {B} N.", "F = {A}/({t2} − {t1}) = {A}/{dt} = {B} N.", "F = {A}/({t2} − {t1}) = {A}/{dt} = {B} N."]),
+        P("kg", "C", 0, ["L'nin sürücüsüyle birlikte kütlesi kaç kg'dır?", "What is the mass of L including the driver, in kg?", "Welche Masse in kg hat L mit Fahrer?"], ["|Δv_L| = {=-b} + {d} = {=d-b} m/s: m_L = {A}/{=d-b} = {C} kg.", "|Δv_L| = {=-b} + {d} = {=d-b} m/s: m_L = {A}/{=d-b} = {C} kg.", "|Δv_L| = {=-b} + {d} = {=d-b} m/s: m_L = {A}/{=d-b} = {C} kg."])] },
+    4: { vars: Object.assign({}, G4, ZG, { A: "mL", B: "mK * (a - c) / dt", C: "(mK * c * c + mL * d * d - (mK + mL) * a * a) / 2" }), where: [...G4W, isInt("B", 1), isInt("C", 1)], fig: GF(4), t: SG[4].map((x, i) => x + [" K'nin kütlesi {mK} kg'dır.", " The mass of K is {mK} kg.", " K hat die Masse {mK} kg."][i]),
+      p: [P("kg", "A", 0, ["L'nin kütlesi kaç kg'dır?", "What is the mass of L, in kg?", "Welche Masse in kg hat L?"], ["m_L = {mK}·{=a-c}/{=d-a} = {A} kg.", "m_L = {mK}·{=a-c}/{=d-a} = {A} kg.", "m_L = {mK}·{=a-c}/{=d-a} = {A} kg."]),
+        P("N", "B", 1, ["K'nin L'yi iterken uyguladığı ortalama kuvvet kaç N'dur?", "With what average force, in N, does K push L?", "Mit welcher mittleren Kraft in N stößt K die andere Person?"], ["Δt = {t2} − {t1} = {dt} s; F = {mK}·{=a-c}/{dt} = {B} N.", "Δt = {t2} − {t1} = {dt} s; F = {mK}·{=a-c}/{dt} = {B} N.", "Δt = {t2} − {t1} = {dt} s; F = {mK}·{=a-c}/{dt} = {B} N."]),
+        P("J", "C", 1, ["İtiş sırasında patencilerin toplam kinetik enerjisi kaç J artar?", "By how much, in J, does the total kinetic energy of the skaters increase during the push?", "Um wie viel J nimmt die gesamte kinetische Energie beim Stoßen zu?"], ["Önce {=(mK+mL)*a*a/2} J, sonra {=(mK*c*c+mL*d*d)/2} J: artış {C} J.", "Before {=(mK+mL)*a*a/2} J, after {=(mK*c*c+mL*d*d)/2} J: increase {C} J.", "Vorher {=(mK+mL)*a*a/2} J, nachher {=(mK*c*c+mL*d*d)/2} J: Zunahme {C} J."])] },
+    5: { vars: Object.assign({}, G6, { A: "d", B: "q", C: "(d * d - c * c) / (2 * q)" }), where: [...G6W, isInt("C", 1)], fig: GD, t: SG[6].map((x, i) => x + [" (Taşların boyutları önemsizdir.)", " (Ignore the size of the stones.)", " (Größe der Steine vernachlässigt.)"][i]),
+      p: [P("m/s", "A", 1, ["L taşı çarpışmadan hemen sonra kaç m/s süratle kayar?", "At what speed, in m/s, does stone L slide right after the collision?", "Mit welcher Geschwindigkeit in m/s gleitet der Stein L unmittelbar nach dem Stoß?"], ["Kütleler eşit: v_L = {a} − {c} = {A} m/s.", "Equal masses: v_L = {a} − {c} = {A} m/s.", "Gleiche Massen: v_L = {a} − {c} = {A} m/s."]),
+        P("m/s²", "B", 3, ["Taşların yavaşlama ivmesinin büyüklüğü kaç m/s²'dir?", "What is the magnitude of the deceleration of the stones, in m/s²?", "Wie groß ist der Betrag der Verzögerung der Steine in m/s²?"], ["K çizgisinin eğimi: {c}/{tK} = {B} m/s².", "Slope of the line for K: {c}/{tK} = {B} m/s².", "Steigung der Linie von K: {c}/{tK} = {B} m/s²."]),
+        P("m", "C", 1, ["İki taş da durduğunda aralarındaki uzaklık kaç m olur?", "How far apart are the stones, in m, when both have stopped?", "Wie weit sind die Steine voneinander entfernt (in m), wenn beide stehen?"], ["L {d}/{q} = {tL} s'de durur; alan farkı ½·{d}·{tL} − ½·{c}·{tK} = {C} m.", "L stops after {d}/{q} = {tL} s; difference of the areas: ½·{d}·{tL} − ½·{c}·{tK} = {C} m.", "L steht nach {d}/{q} = {tL} s; Differenz der Flächen: ½·{d}·{tL} − ½·{c}·{tK} = {C} m."])] },
+  };
+  QB.add({
+    id: "fiz12-momentum-carpisma-grafik-acik", subject: "fizik", topic: "momentum", grade: 12, level: 2, aile: "m12c-carpisma-grafik", outcome: "FİZ.12.1.4", type: "yazili",
+    parts: GA[1].p,
+    scenarios: [1, 2, 3, 4, 5].map((k) => { const d = GA[k]; return { vars: d.vars, where: d.where, figure: d.fig, parts: d.p, text: X((w) => w(...[0, 1, 2].map((i) => d.t[i] + SORULAR[i]))) }; }),
+  });
 })();
