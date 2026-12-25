@@ -2221,4 +2221,8 @@ QB.curriculum({
   "fiz12-tork-birlesik-ters-orta": 12,  // FİZ.12.1.2
   "fiz12-tork-birlesik-denge-zor": 12,  // FİZ.12.1.2
   "fiz12-tork-birlesik-acik": 12,  // FİZ.12.1.2
+  "fiz12-tork-omega-grafik-kolay": 12,  // FİZ.12.1.5
+  "fiz12-tork-omega-grafik-ters-orta": 12,  // FİZ.12.1.5
+  "fiz12-tork-omega-grafik-motor-zor": 12,  // FİZ.12.1.5
+  "fiz12-tork-omega-grafik-acik": 12,  // FİZ.12.1.5
 });

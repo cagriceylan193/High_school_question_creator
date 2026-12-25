@@ -121,5 +121,50 @@ S["fiz12-tork-birlesik-acik"] = { parts: {
   1: (s) => [0, () => (s.m1 + s.m2) / 1000 * g, () => kmY(Tlev(s.a, s.t, s.b)), () => kmY([...cubuk(s.b, 0, s.b), [s.a, 0]]), () => kmY([...cubuk(s.M, 0, s.H), ...cubuk(s.S * s.h, 0, s.h)]), () => 100 * kok((t) => geriTork(s.r, kmY([[s.m1, 0], ...cubuk(s.m2, 0, s.L), [s.m3, s.L]]), t), 0, 50)][s.kurgu](),
   2: (s) => [0, () => -tork([0, 0], [...cubuk(s.m1, 0, s.L), [s.m2, s.L]].map(([m, a]) => [a / 100, 0, 0, -m / 1000 * g])), () => { const p = Tlev(s.a, s.t, s.b); return kmY(p) - kmY(p.map(([m, y]) => [m, s.b + s.t - y])); }, () => asili([...cubuk(s.b, 0, s.b).map(([m, d]) => [m, 0, d]), ...cubuk(s.a, 0, s.a).map(([m, x]) => [m, x, 0])]), () => kmY([...cubuk(s.M, 0, s.H), ...cubuk(s.S * s.h2, 0, s.h2)]), () => kok((m) => geriTork(s.r, kmY([[s.m1 + m, 0], ...cubuk(s.m2, 0, s.L), [s.m3, s.L]]), s.e / 100), 0, 1e3)][s.kurgu](),
 } };
+// Dönme hareketini küçük adımlarla ilerletir: donus(I, τ(ω, t), ω0, süre) → { w, aci }
+const donus = (I, tau, w0, sure, n = 400) => { const h = sure / n; let w = w0, aci = 0; for (let i = 0; i < n; i++) { const a = tau(w, (i + 0.5) * h) / I; aci += w * h + a * h * h / 2; w += a * h; } return { w, aci }; };
+const torkBul = (I, w0, w1, sure) => kok((T) => donus(I, () => T, w0, sure).w - w1, -1e5, 1e5); // ω0'dan ω1'e götüren sabit tork
+S["fiz12-tork-omega-grafik-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return torkBul(s.I, 0, s.w1, s.t1);
+    case 2: return -torkBul(s.I, s.w0, 0, s.t2 - s.t1);
+    case 3: return -torkBul(s.I, s.w1, s.w2, s.t1);
+    case 4: return torkBul(s.I, s.w1, s.w2, s.t2 - s.t1);
+    default: return -torkBul(s.I, s.w0, -s.w1, s.tt);
+  }
+};
+const diskI = (M, R, n = 2000) => { let I = 0; for (let i = 0; i < n; i++) { const r = R * (i + 0.5) / n; I += 2 * M * r / (R * R) * (R / n) * r * r; } return I; }; // türdeş disk: halkaların toplamı
+const kanatI = (m, L, n = 2000) => { let I = 0; for (let i = 0; i < n; i++) I += m / n * (L * (i + 0.5) / n) ** 2; return I; }; // ucundan dönen çubuk
+const yakin = (x, k) => Math.round(x * 10 ** k) / 10 ** k; // sayısal toplam hatasını temizler
+S["fiz12-tork-omega-grafik-ters-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((I) => donus(I, () => s.T, 0, s.t1).w - s.w1, 0.01, 100) - s.I0;
+    case 2: return s.t1 + kok((q) => donus(s.I, () => -s.T, s.w0, q).w, 0, 1e4);
+    case 3: return yakin(kok((M) => donus(diskI(M, s.R / 100), () => -s.T, s.w1, s.t1).w - s.w2, 0.05, 1e3), 3);
+    case 4: { const T = torkBul(s.I0, 0, s.wk, s.tA); return kok((I) => donus(s.I0 + I, () => T, 0, s.tB).w - s.wk, 0, 1e5); }
+    default: return -donus(s.I, () => -s.T, s.w0, s.tt).w;
+  }
+};
+S["fiz12-tork-omega-grafik-motor-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const ts = -torkBul(s.I, s.w1, 0, s.t3 - s.t2); return kok((T) => donus(s.I, () => T - ts, 0, s.t1).w - s.w1, 0, 1e5); }
+    case 2: return yakin(-torkBul(4 * kanatI(s.m, s.L / 100), s.w0, 0, s.t2 - s.t1), 4);
+    case 3: { const I = diskI(s.M, s.R / 100), ty = -torkBul(I, s.w0, s.w1, s.t1); return yakin(kok((F) => donus(I, () => -ty - F * s.R / 100, s.w1, s.t2 - s.t1).w - s.w2, 0, 1e4), 2); }
+    case 4: { const ts = -torkBul(s.I, s.w1, 0, s.t2 - s.t1); return kok((F) => donus(s.I, () => 2 * F * s.R - ts, 0, s.t1).w - s.w1, 0, 1e5); }
+    default: return kok((ts) => { // sürtünme verilince motor torku ilk bölümden; ikinci bölüm tutmalı
+      const tm = kok((T) => donus(s.I, () => -T - ts, s.w0, s.t1).w, 0, 1e4); return donus(s.I, () => -tm + ts, 0, s.t2 - s.t1).w + s.w1;
+    }, 0, s.I * s.w0 / s.t1);
+  }
+};
+S["fiz12-tork-omega-grafik-acik"] = { parts: {
+  0: (s) => [0, () => torkBul(1, 0, s.w1, s.t1), () => yakin(4 * kanatI(s.m, s.L / 100), 5), () => yakin(diskI(s.M, s.R / 100), 5), () => torkBul(s.I, 0, s.w1, s.t1), () => -torkBul(1, s.w0, -s.w1, s.tt)][s.kurgu](),
+  1: (s) => [0, () => -torkBul(s.I, s.w1, 0, s.t3 - s.t2), () => yakin(-torkBul(4 * kanatI(s.m, s.L / 100), s.w0, 0, s.t2 - s.t1), 4), () => yakin(-torkBul(diskI(s.M, s.R / 100), s.w1, s.w2, s.t1), 4), () => torkBul(s.I, s.w1, s.w2, s.t2 - s.t1), () => -torkBul(s.I, s.w0, -s.w1, s.tt)][s.kurgu](),
+  2: (s) => [0,
+    () => (donus(1, () => s.w1 / s.t1, 0, s.t1).aci + s.w1 * (s.t2 - s.t1) + donus(1, () => -s.w1 / (s.t3 - s.t2), s.w1, s.t3 - s.t2).aci) / 6,
+    () => donus(1, () => -s.w0 / (s.t2 - s.t1), s.w0, s.t2 - s.t1).aci / 6,
+    () => { const I = diskI(s.M, s.R / 100); return yakin(kok((F) => donus(I, () => -F * s.R / 100, s.w1, s.t1).w - s.w2, 0, 1e4), 2); },
+    () => { const T1 = torkBul(s.I, 0, s.w1, s.t1); return kok((F) => donus(s.I, () => 2 * F * s.R - (F * s.R - T1), s.w1, s.t2 - s.t1).w - s.w2, 0, 1e4); },
+    () => { const T = torkBul(s.I, s.w0, -s.w1, s.tt); return kok((t) => donus(s.I, () => T, s.w0, t).w, 0, s.tt); }][s.kurgu](),
+} };
 
 module.exports = S;
