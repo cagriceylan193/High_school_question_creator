@@ -522,5 +522,11 @@
     "matematik-11-yigin-deprem-rampa.js": "11 ayt",
     "matematik-12-zincir-ilgili-limit.js": "12 ayt",
     "matematik-9-yuvarlama-kuyruk-simetri.js": "9 11 12 tyt ayt",
+    "matematik-10-bolen-obeb-rakam.js": "10 tyt",
+    "matematik-10-kok-ayrac-parabol.js": "10 tyt",
+    "matematik-10-ters-rasyonel-acik.js": "10 tyt",
+    "matematik-10-sinus-gozlem-oran.js": "10 tyt",
+    "matematik-10-koordinat-alan-dogru.js": "10 tyt",
+    "matematik-10-sayma-kisit-aralik.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
