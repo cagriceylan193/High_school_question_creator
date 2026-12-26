@@ -578,4 +578,7 @@ QB.curriculum({
   "mat-10-mutlak-kare": 10,
   "mat-10-optimizasyon": 10,
   "mat-10-esitsizlik-sistem": 10,
+  "mat-10-dogru-yargi": 10,
+  "mat-10-uzaklik-zor": 10,
+  "mat-10-bolen-nokta-uygulama": 10,
 });
