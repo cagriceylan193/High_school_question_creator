@@ -539,4 +539,8 @@ QB.curriculum({
   "mat-11-bileske-denklem": 11,
   "mat-12-ic-ice-cisim": 12,
   "mat-12-boyali-bolge": 12,
+  "mat-9-parcali-tarife": 9,
+  "mat-9-us-kok-iki-adim": 9,
+  "mat-9-aralik-iki-adim": 9,
+  "mat-9-bilimsel-iki-adim": 9,
 });
