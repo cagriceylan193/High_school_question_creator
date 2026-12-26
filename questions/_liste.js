@@ -522,6 +522,11 @@
     "matematik-11-yigin-deprem-rampa.js",
     "matematik-12-zincir-ilgili-limit.js",
     "matematik-9-yuvarlama-kuyruk-simetri.js",
+    "matematik-9-kesisim-benzer-pisagor.js",
+    "matematik-9-ozdeslik-ortanca-torba.js",
+    "matematik-10-yansima-pisagor-cember.js",
+    "matematik-10-tablo-cember-esik.js",
+    "matematik-11-bileske-cisim-daire.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
