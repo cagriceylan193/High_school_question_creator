@@ -533,6 +533,7 @@
     "matematik-9-olasilik-veri-zor.js",
     "matematik-9-us-kok-yargi.js",
     "matematik-9-problem-zor2.js",
+    "matematik-9-ucgen-uygulama.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

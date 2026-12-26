@@ -260,7 +260,7 @@
       ["B deposu: A azalmaya, B artmaya devam eder; eşitlikten sonra A küçülür, B büyür.", "Tank B: A keeps emptying and B keeps filling, so after equality B holds more.", "Tank B: A wird weiter leerer und B voller, also enthält danach B mehr."],
       [["B deposunu seçme.", "Chooses tank B.", "Wählt Tank B."], ["A'nın azaldığını, B'nin arttığını gerekçe gösterme.", "Uses that A decreases and B increases.", "Begründet mit Abnahme von A und Zunahme von B."]]),
   ];
-  const kargoVars = { F1: { values: [40, 50, 60] }, p1: { values: [8, 10] }, p2: { values: [12, 15, 18] }, F2: { values: [10, 20, 30] }, m: { min: 3, max: 30 }, th: "(F1 - F2) / (p2 - p1)" };
+  const kargoVars = { F1: { values: [40, 45, 50, 60] }, p1: { values: [6, 8, 10] }, p2: { values: [12, 15, 18] }, F2: { values: [10, 20, 30] }, m: { min: 3, max: 30 }, th: "(F1 - F2) / (p2 - p1)" };
   const kargoParts = [
     num(1, "F1 + p1 * m", T("{m} kg'lık bir paketi K firması kaç TL'ye gönderir?", "How many TL does company K charge for a {m} kg parcel?", "Wie viele TL verlangt Firma K für ein {m}-kg-Paket?"),
       T("{F1} + {p1} · {m} = {=F1+p1*m} TL.", "{F1} + {p1} · {m} = {=F1+p1*m} TL.", "{F1} + {p1} · {m} = {=F1+p1*m} TL.")),

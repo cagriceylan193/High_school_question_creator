@@ -557,4 +557,7 @@ QB.curriculum({
   "mat-9-hareket-zor": 9,
   "mat-9-oran-karisim-zor": 9,
   "yazili-mat-9-plan-karsilastirma": 9,
+  "mat-9-ucgen-esitsizlik-zor": 9,
+  "mat-9-tales-iki-adim": 9,
+  "mat-9-ozel-ucgen-yargi": 9,
 });
