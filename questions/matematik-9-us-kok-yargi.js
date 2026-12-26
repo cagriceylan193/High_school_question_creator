@@ -97,7 +97,7 @@
     // Kurgular: köklü kartlar, ortak üslü bakteri sayıları, tabanı 2 olan bellek boyutları, hücre uzunlukları (bilimsel gösterim), köklü yol uzunlukları
     scenarios: [
       {},
-      { vars: { a: { values: [3, 4, 5] }, b: { values: [2, 3] }, c: { values: [1, 2] }, n: { values: [10, 20, 30, 40] } }, where: [],
+      { vars: { a: { values: [3, 4, 5] }, b: { values: [2, 3] }, c: { values: [1, 2] }, n: { values: [2, 3, 4, 5] } }, where: [],
         items: { K: "2^(a * n)", L: "3^(b * n)", M: "5^(c * n)" },
         lures: [{ K: "a", L: "b", M: "c" }, { K: "2", L: "3", M: "5" }],
         text: sor("Üç kültür kabındaki bakteri sayıları K, L ve M şekilde verilmiştir.", "The figure gives the numbers of bacteria K, L and M in three dishes.", "Die Abbildung gibt die Bakterienzahlen K, L und M in drei Schalen an."),
@@ -184,7 +184,7 @@
     // Kurgular: dikdörtgen çevre+köşegen, orta noktalı iç kare, köklü tabanlı üçgende yükseklik, küpün cisim köşegeni, yüksekliğinden eşkenar üçgen alanı
     scenarios: [
       {},
-      K({ s: { min: 4, max: 60, step: 2 }, x: "6 * s", d1: "8 * s", d2: "5 * s", d3: "4 * s", d4: "3 * s" }, [],
+      K({ s: { min: 4, max: 40, step: 2 }, x: "6 * s", d1: "8 * s", d2: "5 * s", d3: "4 * s", d4: "3 * s" }, [],
         T("Alanı {=s*s} cm² olan karenin kenarlarının orta noktaları sırayla birleştirilerek içine ikinci bir kare çiziliyor (şekil). İki karenin çevreleri toplamı p + q√2 cm (p ve q doğal sayı) ise p + q kaçtır?",
           "The midpoints of the sides of a square with area {=s*s} cm² are joined in order to form a second square inside it (figure). The perimeters of the two squares total p + q√2 cm, with p and q natural numbers. What is p + q?",
           "Die Seitenmitten eines Quadrats mit der Fläche {=s*s} cm² werden der Reihe nach zu einem zweiten, inneren Quadrat verbunden (Abbildung). Die Umfänge beider Quadrate ergeben zusammen p + q√2 cm (p, q natürliche Zahlen). Wie groß ist p + q?"),
@@ -198,14 +198,14 @@
         T(["Taban: √{=b*b*m} = {b}√{m} cm.", "h = 2 · {A} / ({b}√{m}) = {=2*A/b} / √{m} = {=2*A/b}√{m} / {m} = {h}√{m} cm.", "a + b = {h} + {m} = {x}."],
           ["Base: √{=b*b*m} = {b}√{m} cm.", "h = 2 · {A} / ({b}√{m}) = {=2*A/b} / √{m} = {=2*A/b}√{m} / {m} = {h}√{m} cm.", "a + b = {h} + {m} = {x}."],
           ["Grundseite: √{=b*b*m} = {b}√{m} cm.", "h = 2 · {A} / ({b}√{m}) = {=2*A/b} / √{m} = {=2*A/b}√{m} / {m} = {h}√{m} cm.", "a + b = {h} + {m} = {x}."])),
-      K({ e: { min: 2, max: 30 }, x: "18 * e * e", d1: "54 * e * e", d2: "27 * e * e", d3: "6 * e * e", d4: "12 * e * e" }, [],
+      K({ e: { min: 2, max: 12 }, x: "18 * e * e", d1: "54 * e * e", d2: "27 * e * e", d3: "6 * e * e", d4: "12 * e * e" }, [],
         T("Cisim köşegeninin uzunluğu {=3*e} cm olan küpün (şekil) yüzey alanı kaç cm²'dir?",
           "A cube has a space diagonal of {=3*e} cm (figure). What is its surface area in cm²?",
           "Ein Würfel hat eine Raumdiagonale von {=3*e} cm (Abbildung). Wie groß ist seine Oberfläche in cm²?"),
         T(["Ayrıtı a olan küpün cisim köşegeni a√3'tür.", "a = {=3*e} / √3 = {e}√3 cm.", "Yüzey alanı = 6a² = 6 · {=3*e*e} = {x} cm²."],
           ["A cube with edge a has space diagonal a√3.", "a = {=3*e} / √3 = {e}√3 cm.", "Surface area = 6a² = 6 · {=3*e*e} = {x} cm²."],
           ["Ein Würfel mit Kante a hat die Raumdiagonale a√3.", "a = {=3*e} / √3 = {e}√3 cm.", "Oberfläche = 6a² = 6 · {=3*e*e} = {x} cm²."])),
-      K({ a: { min: 4, max: 32 }, x: "a * a", d1: "2 * a * a", d2: "4 * a * a", d3: "3 * a * a", d4: "6 * a" }, [],
+      K({ a: { min: 4, max: 16 }, x: "a * a", d1: "2 * a * a", d2: "4 * a * a", d3: "3 * a * a", d4: "6 * a" }, [],
         T("Yüksekliği √{=3*a*a} cm olan bir eşkenar üçgenin (şekil) alanı k√3 cm² ise k kaçtır?",
           "An equilateral triangle has height √{=3*a*a} cm (figure). If its area is k√3 cm², what is k?",
           "Ein gleichseitiges Dreieck hat die Höhe √{=3*a*a} cm (Abbildung). Ist seine Fläche k√3 cm², wie groß ist k?"),
@@ -240,7 +240,7 @@
       T("Doz anında {=D/2^a} + {D} = {=D/2^a+D} mg; yarısı {=(D/2^a+D)/2} mg.", "At the second dose: {=D/2^a} + {D} = {=D/2^a+D} mg; half of it is {=(D/2^a+D)/2} mg.", "Bei der zweiten Dosis: {=D/2^a} + {D} = {=D/2^a+D} mg; die Hälfte ist {=(D/2^a+D)/2} mg."),
       { decimals: 1, partial: kismi("Doz anındaki toplam miktarı doğru bulma.", "Correct total at the second dose.", "Richtige Gesamtmenge bei der zweiten Dosis.") }),
     metin(["Bu modele göre kandaki ilaç miktarı neden hiçbir zaman tam sıfır olmaz? Açıklayınız.", "Why, in this model, does the amount of drug never become exactly zero? Explain.", "Warum wird die Wirkstoffmenge in diesem Modell nie genau null? Erkläre."],
-      ["Her yarılanmada miktarın yarısı kalır; pozitif bir sayının yarısı yine pozitiftir. D / 2<sup>n</sup> giderek küçülür ama sıfır olmaz.", "Each half-life leaves half of the amount, and half of a positive number is still positive. D / 2<sup>n</sup> gets ever smaller but never zero.", "Nach jeder Halbwertszeit bleibt die Hälfte; die Hälfte einer positiven Zahl ist positiv. D / 2<sup>n</sup> wird immer kleiner, aber nie null."],
+      ["Her yarılanmada miktarın yarısı kalır; pozitif bir sayının yarısı yine pozitiftir. {D} / 2<sup>n</sup> giderek küçülür ama sıfır olmaz.", "Each half-life leaves half of the amount, and half of a positive number is still positive. {D} / 2<sup>n</sup> gets ever smaller but never zero.", "Nach jeder Halbwertszeit bleibt die Hälfte; die Hälfte einer positiven Zahl ist positiv. {D} / 2<sup>n</sup> wird immer kleiner, aber nie null."],
       [["Her adımda kalanın yarısının kaldığını söyleme.", "States that half of what remains is left each time.", "Nennt, dass jedes Mal die Hälfte des Rests bleibt."], ["D/2<sup>n</sup> ifadesinin pozitif kaldığını açıklama.", "Explains that D/2<sup>n</sup> stays positive.", "Erklärt, dass D/2<sup>n</sup> positiv bleibt."]]),
   ];
   const bakVars = { a: { min: 10, max: 18 }, b: { min: 3, max: 9 }, t: { min: 2, max: 5 } };
@@ -266,7 +266,7 @@
       T("Kalan: {=2^(c+10)} − {n} · {=2^v} = {=2^(c+10)-n*2^v} MB; / {=2^p} = {=(2^(c+10)-n*2^v)/2^p}.", "Remaining: {=2^(c+10)} − {n} · {=2^v} = {=2^(c+10)-n*2^v} MB; / {=2^p} = {=(2^(c+10)-n*2^v)/2^p}.", "Rest: {=2^(c+10)} − {n} · {=2^v} = {=2^(c+10)-n*2^v} MB; / {=2^p} = {=(2^(c+10)-n*2^v)/2^p}."),
       { decimals: 0, partial: kismi("Kalan belleği doğru bulma.", "Correct remaining space.", "Richtiger freier Speicher.") }),
     metin(["Bir üretici 1 GB yerine 1000 MB sayarsa bu kartta gerçekte daha az yer mi olur? Nedenini yazınız.", "If the maker counts 1 GB as 1000 MB instead, is there really less room on this card? Give the reason.", "Rechnet der Hersteller 1 GB als 1000 MB, ist dann auf dieser Karte wirklich weniger Platz? Begründe."],
-      ["Evet. 2<sup>10</sup> = 1024 > 1000 olduğundan 2<sup>c</sup> · 1000 MB, 2<sup>c</sup> · 1024 MB'den 2<sup>c</sup> · 24 MB azdır.", "Yes. Since 2<sup>10</sup> = 1024 > 1000, 2<sup>c</sup> · 1000 MB is 2<sup>c</sup> · 24 MB less than 2<sup>c</sup> · 1024 MB.", "Ja. Wegen 2<sup>10</sup> = 1024 > 1000 sind 2<sup>c</sup> · 1000 MB um 2<sup>c</sup> · 24 MB weniger als 2<sup>c</sup> · 1024 MB."],
+      ["Evet. 2<sup>10</sup> = 1024 > 1000 olduğundan 2<sup>{c}</sup> · 1000 MB, 2<sup>{c}</sup> · 1024 MB'den {=24*2^c} MB azdır.", "Yes. Since 2<sup>10</sup> = 1024 > 1000, 2<sup>{c}</sup> · 1000 MB is {=24*2^c} MB less than 2<sup>{c}</sup> · 1024 MB.", "Ja. Wegen 2<sup>10</sup> = 1024 > 1000 sind 2<sup>{c}</sup> · 1000 MB um {=24*2^c} MB weniger als 2<sup>{c}</sup> · 1024 MB."],
       [["1024 ile 1000 sayısını karşılaştırma.", "Compares 1024 with 1000.", "Vergleicht 1024 mit 1000."], ["Farkın 2<sup>c</sup> · 24 MB olduğunu gösterme.", "Shows the difference is 2<sup>c</sup> · 24 MB.", "Zeigt, dass der Unterschied 2<sup>c</sup> · 24 MB beträgt."]]),
   ];
   const gezVars = { a: { values: [3, 6, 9, 12, 15] }, r: { min: 3, max: 9 }, w: { values: [2, 4, 5] }, b: "a * r / 10" };
@@ -279,7 +279,7 @@
       T("{a} · 10<sup>8</sup> / ({w} · 10<sup>4</sup>) = {=a*10^4/w} saat.", "{a} · 10<sup>8</sup> / ({w} · 10<sup>4</sup>) = {=a*10^4/w} hours.", "{a} · 10<sup>8</sup> / ({w} · 10<sup>4</sup>) = {=a*10^4/w} Stunden."),
       { decimals: 0, partial: kismi("Uzaklığı hıza bölerek üslü ifadeyi kurma.", "Sets up distance divided by speed with powers.", "Stellt Weg geteilt durch Geschwindigkeit mit Potenzen auf.") }),
     metin(["{a} · 10<sup>8</sup> km ile {b} · 10<sup>9</sup> km uzaklıklarını yalnız katsayılara bakarak karşılaştırmak neden yanlıştır? Açıklayınız.", "Why is it wrong to compare {a} · 10<sup>8</sup> km and {b} · 10<sup>9</sup> km by their coefficients only? Explain.", "Warum darf man {a} · 10<sup>8</sup> km und {b} · 10<sup>9</sup> km nicht nur nach den Faktoren vergleichen? Erkläre."],
-      ["Üsler farklıdır. Aynı kuvvete yazılınca 10<sup>9</sup> ile yazılan sayı 10 kat ölçekle hesaplanır: b · 10<sup>9</sup> = 10b · 10<sup>8</sup>; 10b ile a karşılaştırılır.", "The exponents differ. Written with the same power, b · 10<sup>9</sup> = 10b · 10<sup>8</sup>, so 10b must be compared with a.", "Die Exponenten sind verschieden. Mit gleicher Potenz gilt b · 10<sup>9</sup> = 10b · 10<sup>8</sup>, also vergleicht man 10b mit a."],
+      ["Üsler farklıdır. Aynı kuvvetle yazılınca {b} · 10<sup>9</sup> = {=10*b} · 10<sup>8</sup> olur; {=10*b} ile {a} karşılaştırılmalıdır, B gezegeni daha uzaktır.", "The exponents differ. Written with the same power, {b} · 10<sup>9</sup> = {=10*b} · 10<sup>8</sup>, so {=10*b} must be compared with {a}; planet B is farther away.", "Die Exponenten sind verschieden. Mit gleicher Potenz gilt {b} · 10<sup>9</sup> = {=10*b} · 10<sup>8</sup>, also vergleicht man {=10*b} mit {a}; Planet B ist weiter entfernt."],
       [["Üslerin farklı olduğunu belirtme.", "Notes the exponents differ.", "Nennt die verschiedenen Exponenten."], ["Sayıları aynı 10 kuvvetine yazarak karşılaştırma.", "Rewrites both with the same power of 10.", "Schreibt beide mit derselben Zehnerpotenz."]]),
   ];
   const katFig = (v, f) => {
