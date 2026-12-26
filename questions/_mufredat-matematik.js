@@ -628,4 +628,8 @@ QB.curriculum({
   "mat-11-fonksiyon-donusum-orta": 11,
   "mat-11-fonksiyon-denklem-zor": 11,
   "yazili-mat-11-fonksiyon-gunluk": 11,
+  "mat-12-turev-kural-kolay": 12,
+  "mat-12-turev-teget-orta": 12,
+  "mat-12-turev-optimum-zor": 12,
+  "yazili-mat-12-turev-degisim": 12,
 });
