@@ -208,7 +208,7 @@
         S(["Toplam boyut: {m} · 2<sup>{b}</sup> · 2<sup>{g}</sup> = {m} · 2<sup>{=b+g}</sup> MB.", "Bir kart: {c2} GB = 2<sup>{c}</sup> · 2<sup>10</sup> = 2<sup>{=c+10}</sup> MB.", "Kart sayısı = {m} · 2<sup>{=b+g}</sup> ÷ 2<sup>{=c+10}</sup> = {m} · 2<sup>{e}</sup> = {x}."],
           ["Total size: {m} · 2<sup>{b}</sup> · 2<sup>{g}</sup> = {m} · 2<sup>{=b+g}</sup> MB.", "One card: {c2} GB = 2<sup>{c}</sup> · 2<sup>10</sup> = 2<sup>{=c+10}</sup> MB.", "Cards = {m} · 2<sup>{=b+g}</sup> ÷ 2<sup>{=c+10}</sup> = {m} · 2<sup>{e}</sup> = {x}."],
           ["Gesamtgröße: {m} · 2<sup>{b}</sup> · 2<sup>{g}</sup> = {m} · 2<sup>{=b+g}</sup> MB.", "Eine Karte: {c2} GB = 2<sup>{c}</sup> · 2<sup>10</sup> = 2<sup>{=c+10}</sup> MB.", "Karten = {m} · 2<sup>{=b+g}</sup> ÷ 2<sup>{=c+10}</sup> = {m} · 2<sup>{e}</sup> = {x}."])),
-      K({ q: { min: 1, max: 4 }, d: { min: 1, max: 9 }, p: "2 * q + d", s: "p + 2 * q", x: "p + q", d1: "s", d2: "p", d3: "p + 2 * q + d", d4: "p * q" }, [],
+      K({ q: { min: 1, max: 4 }, d: { min: 1, max: 9 }, p: "2 * q + d", s: "p + 2 * q", x: "p + q", d1: "s", d2: "p", d3: "p + 2 * q + d", d4: "p - q" }, [],
         T("İki kartta a ve b doğal sayıları için birer eşitlik yazılıdır: 2<sup>a</sup> · 4<sup>b</sup> = 2<sup>{s}</sup> ve 2<sup>a</sup> : 4<sup>b</sup> = 2<sup>{d}</sup> (şekil). Buna göre a + b kaçtır?",
           "Two cards show equations for the natural numbers a and b: 2<sup>a</sup> · 4<sup>b</sup> = 2<sup>{s}</sup> and 2<sup>a</sup> : 4<sup>b</sup> = 2<sup>{d}</sup> (figure). What is a + b?",
           "Auf zwei Karten stehen Gleichungen für die natürlichen Zahlen a und b: 2<sup>a</sup> · 4<sup>b</sup> = 2<sup>{s}</sup> und 2<sup>a</sup> : 4<sup>b</sup> = 2<sup>{d}</sup> (Abbildung). Wie groß ist a + b?"),

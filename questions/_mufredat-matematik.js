@@ -551,4 +551,5 @@ QB.curriculum({
   "mat-9-mantik-kosul": 9,
   "mat-9-algoritma-dongu": 9,
   "mat-9-dogru-bolge-alan": 9,
+  "mat-9-grafik-oteleme": 9,
 });
