@@ -542,4 +542,13 @@ QB.curriculum({
   "mat-10-sayma-kisitli": 10,
   "mat-10-olasilik-secme": 10,
   "mat-10-ikinci-derece-esitsizlik": 10,
+  "mat-10-iki-degisken-yargi": 10,
+  "mat-10-yuzde-sutun-iki-adim": 10,
+  "yazili-mat-10-iki-degisken": 10,
+  "mat-10-kalan-dongu": 10,
+  "mat-10-asal-yargi": 10,
+  "yazili-mat-10-asal-bolen": 10,
+  "mat-10-karekok-denklem": 10,
+  "mat-10-ikinci-derece-sayi-model": 10,
+  "mat-10-denklem-kur-zor": 10,
 });
