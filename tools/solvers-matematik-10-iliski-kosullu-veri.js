@@ -41,4 +41,32 @@ S["mat-10-yuzde-sutun-iki-adim"] = (s) => {
   const AE = 20 * s.i, BE = 20 * s.j;
   return yuzde(AE, 10 * s.k, 200 - AE, 10 * s.h) - yuzde(BE, 10 * (s.k + 1), 200 - BE, 10 * (s.h + 1));
 };
+// açık uçlu: her bölüm kişiler sayılarak
+const gr = (s) => [kisiler(s.nA, s.pA, s.nB, s.pB)];
+const evet = (l, g) => say(l, ([x, e]) => x === g && e);
+const coz = (s) => {
+  const k = s.kurgu || 1;
+  if (k === 1 || k === 2) {
+    const [l] = gr(s);
+    const pay = (100 * evet(l, 0)) / say(l, ([, e]) => e);
+    if (k === 1) return { parts: { 0: () => oran(l, 0), 1: () => oran(l, 1), 2: () => pay } };
+    return { parts: { 0: () => evet(l, 0), 1: () => (100 * say(l, ([, e]) => e)) / l.length, 2: () => pay } };
+  }
+  if (k === 3) {
+    const nB = s.N - s.nA; let x = 0; while (s.a + x < s.S) x++;
+    let bekle = 0; while (bekle * s.nA < s.a * nB) bekle++;
+    return { parts: { 0: () => x, 1: () => (100 * s.a) / s.nA, 2: () => (100 * x) / nB, 3: () => bekle } };
+  }
+  if (k === 4) {
+    const sube = [[s.nA, s.pA], [s.nB, s.pB], [s.nC, s.pC]].map(([n, p]) => { const l = kisiler(n, p, 0, 0); return [say(l, ([, e]) => e), l.length]; });
+    let m = 0; while ((sube[2][0] + m) * sube[0][1] < sube[0][0] * sube[2][1]) m++;
+    const t = sube.reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]);
+    return { parts: { 0: () => (100 * sube[0][0]) / sube[0][1], 1: () => (100 * sube[2][0]) / sube[2][1], 2: () => (100 * t[0]) / t[1], 3: () => m } };
+  }
+  const liste = [];
+  [[0, s.nA, s.oA, s.bA], [1, s.nB, s.oB, s.bB]].forEach(([g, n, o, b]) => { for (let i = 0; i < n; i++) { const t = (i * 100) / n; liste.push([g, t < o ? "o" : t < o + b ? "b" : "a"]); } });
+  const bus = liste.filter(([, t]) => t === "o");
+  return { parts: { 0: () => say(liste, ([g, t]) => g === 0 && t === "b"), 1: () => (100 * bus.length) / liste.length, 2: () => (100 * say(bus, ([g]) => g === 0)) / bus.length } };
+};
+S["yazili-mat-10-iki-degisken"] = { parts: Object.fromEntries([0, 1, 2, 3].map((i) => [i, (s) => { const f = coz(s).parts[i]; return f ? f() : undefined; }])) };
 module.exports = S;
