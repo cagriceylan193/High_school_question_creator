@@ -527,6 +527,10 @@
     "matematik-10-yansima-pisagor-cember.js",
     "matematik-10-tablo-cember-esik.js",
     "matematik-11-bileske-cisim-daire.js",
+    "matematik-9-parcali-kural-okuma.js",
+    "matematik-9-dogru-alan-mutlak.js",
+    "matematik-9-us-aralik-bilimsel.js",
+    "matematik-9-denklem-karar-dongu.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
