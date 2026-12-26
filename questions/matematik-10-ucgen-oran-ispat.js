@@ -131,9 +131,7 @@
   // ---------- 3) arazi ölçümü (açık uçlu) ----------
   const olcumPts = (v) => { const cs = v.cn / v.hip; return [[0, 0], [v.c, 0], [v.b * cs, v.b * Math.sqrt(1 - cs * cs)]]; };
   const olcumFig = (tur) => (v, f) => {
-    const s = f.svg(320, 236), [a0, b0, c0] = tur === "vinc"
-      ? (() => { const cs = v.cn / v.hip, sn = Math.sqrt(1 - cs * cs); return [[0, 0], [v.c * sn, v.c * cs], [0, v.b]]; })()
-      : olcumPts(v);
+    const s = f.svg(320, 236), [a0, b0, c0] = olcumPts(v);
     const pts = [a0, b0, c0], xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), mx = Math.min(...xs), my = Math.min(...ys);
     const k = Math.min(210 / (Math.max(...xs) - mx), 148 / (Math.max(...ys) - my)), ox = 160 - (k * (Math.max(...xs) - mx)) / 2, oy = 44 + (148 - k * (Math.max(...ys) - my)) / 2;
     const P = (p) => [ox + k * (p[0] - mx), oy + k * (Math.max(...ys) - p[1])];
@@ -144,12 +142,8 @@
       const sg = n[0] * (A[0] - m[0]) + n[1] * (A[1] - m[1]) > 0 ? -1 : 1;
       s.add(f.path("M" + Array.from({ length: 25 }, (_, i) => { const t = (2 * Math.PI * i) / 24, u = boy * Math.cos(t), y = sg * w * (0.35 + Math.sin(t)); return [(m[0] + ux[0] * u + n[0] * y).toFixed(1), (m[1] + ux[1] * u + n[1] * y).toFixed(1)].join(","); }).join(" L") + " Z", "liq"));
     }
-    if (tur === "tarla") s.add(f.poly([A, B, C], "liq2"));
-    if (tur === "tepe") [B, C].forEach((p) => s.add(f.path(`M${p[0] - 22},${p[1] + 15} L${p[0]},${p[1]} L${p[0] + 22},${p[1] + 15} Z`, "obj")));
-    if (tur === "vinc") { const yer = Math.max(A[1], B[1]) + 26; s.add(f.line(16, yer, 304, yer, "ln thick"), f.line(A[0], yer, C[0], C[1], "ln thick"), f.rect(A[0] - 14, yer - 10, 28, 10, "obj"), f.line(B[0], B[1], B[0], B[1] + 14, "ln"), f.rect(B[0] - 6, B[1] + 14, 12, 8, "liq3")); }
-    s.add(f.line(A[0], A[1], B[0], B[1], "ln thick"), f.line(A[0], A[1], C[0], C[1], "ln thick"), f.line(B[0], B[1], C[0], C[1], tur === "teleferik" || tur === "tarla" || tur === "vinc" ? "ln" : "dash"));
+    s.add(f.line(A[0], A[1], B[0], B[1], "ln thick"), f.line(A[0], A[1], C[0], C[1], "ln thick"), f.line(B[0], B[1], C[0], C[1], tur === "teleferik" ? "ln" : "dash"));
     if (tur === "teleferik") { const q = ara(B, C, 0.62); s.add(f.line(q[0], q[1], q[0], q[1] + 9, "ln"), f.rect(q[0] - 8, q[1] + 9, 16, 11, "liq3"), ...[B, C].map((p) => f.rect(p[0] - 6, p[1] - 6, 12, 12, "obj"))); }
-    if (tur === "tarla") [[A, B], [B, C], [C, A]].forEach(([p, q]) => [0.25, 0.75].forEach((t) => { const z = ara(p, q, t); s.add(f.circle(z[0], z[1], 2.5, "dot")); }));
     const a1 = Math.atan2(B[1] - A[1], B[0] - A[0]); let d = Math.atan2(C[1] - A[1], C[0] - A[0]) - a1;
     while (d > Math.PI) d -= 2 * Math.PI;
     while (d < -Math.PI) d += 2 * Math.PI;
@@ -163,9 +157,53 @@
     s.add(kenar(A, B, v.c + " m"), kenar(A, C, v.b + " m"));
     [["A", A], ["B", B], ["C", C]].forEach(([n, p]) => {
       const l = Math.hypot(p[0] - g[0], p[1] - g[1]), u = [(p[0] - g[0]) / l, (p[1] - g[1]) / l];
-      const yer = tur === "vinc" && n === "A" ? [p[0] - 13, p[1] - 2] : [p[0] + 14 * u[0], p[1] + 14 * u[1]];
-      s.add(f.circle(p[0], p[1], 3, "dot"), et(f, yer, n));
+      s.add(f.circle(p[0], p[1], 3, "dot"), et(f, [p[0] + 14 * u[0], p[1] + 14 * u[1]], n));
     });
+    return s;
+  };
+
+  // tarla: üç kenarı ölçülü üçgen (|BC| = a)
+  const tarlaFig = (v, f) => {
+    const cs = (v.b * v.b + v.c * v.c - v.a * v.a) / (2 * v.b * v.c), A = [0, 0], B = [v.c, 0], C = [v.b * cs, v.b * Math.sqrt(1 - cs * cs)];
+    return f.geoSahne({
+      noktalar: { A, B, C }, w: 320, h: 214, pad: 36, dolgu: [{ p: ["A", "B", "C"], cls: "liq2" }], kenarlar: [["A", "B"], ["B", "C"], ["C", "A"]], isaret: ["A", "B", "C"],
+      etiket: [{ s: ["A", "B"], et: v.c + " m" }, { s: ["B", "C"], et: v.a + " m" }, { s: ["C", "A"], et: v.b + " m" }],
+    });
+  };
+  // tepe (kuş bakışı): AB yolu üzerindeki iki gözlem noktası, T tepesi
+  const tepeFig = (v, f) => {
+    const s = f.svg(320, 218), k = Math.min(228 / (v.p + v.q), 132 / v.h), x0 = 160 - (k * (v.p + v.q)) / 2;
+    const A = [x0, 180], B = [x0 + k * (v.p + v.q), 180], T0 = [x0 + k * v.p, 180 - k * v.h];
+    s.add(f.path(`M${T0[0] - 24},${T0[1] + 14} L${T0[0]},${T0[1]} L${T0[0] + 24},${T0[1] + 14} Z`, "obj"));
+    s.add(f.line(A[0], A[1], B[0], B[1], "ln thick"), f.line(A[0], A[1], T0[0], T0[1], "dash"), f.line(B[0], B[1], T0[0], T0[1], "dash"));
+    [[A, B, "α"], [B, A, "β"]].forEach(([V, W, ad]) => {
+      const a1 = Math.atan2(W[1] - V[1], W[0] - V[0]); let d = Math.atan2(T0[1] - V[1], T0[0] - V[0]) - a1;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      s.add(f.polyline(Array.from({ length: 13 }, (_, i) => [V[0] + 19 * Math.cos(a1 + (d * i) / 12), V[1] + 19 * Math.sin(a1 + (d * i) / 12)]), "thin"), et(f, [V[0] + 31 * Math.cos(a1 + d / 2), V[1] + 31 * Math.sin(a1 + d / 2)], ad));
+    });
+    s.add(...[A, B, T0].map((q) => f.circle(q[0], q[1], 3, "dot")));
+    s.add(et(f, [A[0] - 11, A[1] + 2], "A"), et(f, [B[0] + 11, B[1] + 2], "B"), et(f, [T0[0], T0[1] - 12], "T"), et(f, [(A[0] + B[0]) / 2, 198], (v.p + v.q) * v.k + " m"));
+    return s;
+  };
+  // vinç: düşey direk, A mafsalı, iki kol konumu (α ve β) ve halat
+  const vincFig = (v, f) => {
+    const uc = (cs) => [v.kol * Math.sqrt(1 - cs * cs), v.h0 + v.kol * cs];
+    const C = [0, v.h0 + v.mast], A = [0, v.h0], B = uc(v.c1 / v.d1), D = uc(v.c2 / v.d2);
+    const k = Math.min(190 / Math.max(B[0], D[0]), 162 / Math.max(C[1], B[1], D[1])), x0 = 70, P = (q) => [x0 + k * q[0], 186 - k * q[1]];
+    const s = f.svg(320, 214), a = P(A), c = P(C), b = P(B), d = P(D);
+    s.add(f.line(14, 186, 306, 186, "ln thick"), f.line(a[0], 186, c[0], c[1], "ln thick"), f.line(a[0], a[1], b[0], b[1], "ln thick"), f.line(c[0], c[1], b[0], b[1], "ln"));
+    s.add(f.line(a[0], a[1], d[0], d[1], "dash"), f.line(c[0], c[1], d[0], d[1], "dash"));
+    [[b, 16, "α"], [d, 30, "β"]].forEach(([u, rr, ad]) => {
+      const a1 = -Math.PI / 2, a2 = Math.atan2(u[1] - a[1], u[0] - a[0]);
+      s.add(f.polyline(Array.from({ length: 13 }, (_, i) => [a[0] + rr * Math.cos(a1 + ((a2 - a1) * i) / 12), a[1] + rr * Math.sin(a1 + ((a2 - a1) * i) / 12)]), "thin"));
+      const t = ad === "α" ? (a1 + a2) / 2 : a2 - 0.22;
+      s.add(et(f, [a[0] + (rr + 10) * Math.cos(t), a[1] + (rr + 10) * Math.sin(t)], ad));
+    });
+    [a, b, c, d].forEach((q) => s.add(f.circle(q[0], q[1], 3, "dot")));
+    s.add(et(f, [a[0] - 12, a[1]], "A"), et(f, [c[0] - 12, c[1] - 2], "C"), et(f, [b[0] + 11, b[1] - 6], "B"), et(f, [d[0] + 11, d[1] + 4], "D"));
+    s.add(et(f, [a[0] - 9, (a[1] + c[1]) / 2], v.mast + " m", { a: "end" }), f.dimV(a[0] - 34, a[1], 186, v.h0 + " m", { side: -1 }));
+    s.add(et(f, [188, 206], "|AB| = |AD| = " + v.kol + " m"));
     return s;
   };
 
@@ -224,7 +262,7 @@
   const SEKIL = {
     "mat-10-yardimci-eleman": [dikAciortayFig, kenarortayFig, disFig, yukseklikFig, oklidFig],
     "mat-10-alan-oran-iki-adim": [oran1Fig, seritFig, dikdortgenFig, izgaraFig, icUcgenFig],
-    "yazili-mat-10-arazi-olcum": [olcumFig("gol"), olcumFig("tarla"), olcumFig("tepe"), olcumFig("vinc"), olcumFig("teleferik")],
+    "yazili-mat-10-arazi-olcum": [olcumFig("gol"), tarlaFig, tepeFig, vincFig, olcumFig("teleferik")],
     "mat-10-trig-yargi": [dikFig, ikiRampaFig, tumlerFig, cemberFig, izgaraUcgenFig],
   };
   const sekilli = (t) => { const fg = SEKIL[t.id]; t.figure = fg[0]; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i]; }); return t; };
@@ -359,6 +397,131 @@
     en + " |AC| = {b} m, |AB| = {c} m and angle BAC = α with cos α = {=cn/hip:k} (figure). " + SOR[1],
     de + " |AC| = {b} m, |AB| = {c} m und Winkel BAC = α mit cos α = {=cn/hip:k} (Abbildung). " + SOR[2]);
   const hepsi = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  // Her kurgu kendi beş bölümünü yazar; N ve TX ana bölümden sızabilecek alanları sıfırlar
+  const N = (points, o) => ({ kind: "number", points, unit: "", kesir: false, decimals: undefined, partial: undefined, ...o });
+  const TX = (text, model, r1, r2, r3) => ({ kind: "text", points: 3, text, model, rubric: [{ points: 1, text: r1 }, { points: 1, text: r2 }, { points: 1, text: r3 }] });
+
+  // yüksekliği h, taban parçaları p ve q olan üçgenler: b = √(h² + p²), a = √(h² + q²)
+  const UH = "pick(i, 12, 12, 15, 8, 12, 24, 24)", UP = "pick(i, 9, 16, 8, 6, 5, 10, 32)", UQ = "pick(i, 5, 5, 20, 15, 35, 45, 7)";
+  const UB = "pick(i, 15, 20, 17, 10, 13, 26, 40)", UA = "pick(i, 13, 13, 25, 17, 37, 51, 25)";
+  const SIN3 = "h * (p + q) / (a * b)";
+
+  const tarla = {
+    vars: { ...olcum(hepsi, { min: 4, max: 9 }), f: { values: [120, 150, 180, 200, 240, 300] } },
+    where: ["a >= 40", "a <= 300", "b <= 250", "c <= 250"],
+    text: T("Köşeleri A, B ve C olan üçgen biçimli bir tarlanın kenarları |BC| = {a} m, |AC| = {b} m ve |AB| = {c} m olarak ölçülmüştür (şekil). Tarlaya dönüm başına {f} TL'lik tohum ekilecektir (1 dönüm = 1000 m²). " + SOR[0],
+      "A triangular field ABC has sides |BC| = {a} m, |AC| = {b} m and |AB| = {c} m (figure). Seed costing {f} TL per decare will be sown (1 decare = 1000 m²). " + SOR[1],
+      "Ein dreieckiges Feld ABC hat die Seiten |BC| = {a} m, |AC| = {b} m und |AB| = {c} m (Abbildung). Es wird Saatgut für {f} TL je Dekar ausgesät (1 Dekar = 1000 m²). " + SOR[2]),
+    parts: [
+      N(3, { kesir: true, answer: "(b * b + c * c - a * a) / (2 * b * c)",
+        text: T("A köşesindeki açının kosinüsü kaçtır? (Kesir olarak yazabilirsiniz.)", "What is the cosine of the angle at A? (You may give a fraction.)", "Wie groß ist der Kosinus des Winkels bei A? (Ein Bruch ist erlaubt.)"),
+        partial: [{ points: 1, text: T("{a}² = {b}² + {c}² − 2 · {b} · {c} · cos A bağıntısını yazar.", "Writes {a}² = {b}² + {c}² − 2 · {b} · {c} · cos A.", "Schreibt {a}² = {b}² + {c}² − 2 · {b} · {c} · cos A auf.") }],
+        solution: T("cos A = ({b}² + {c}² − {a}²) ÷ (2 · {b} · {c}) = {=cn/hip:k}.", "cos A = ({b}² + {c}² − {a}²) ÷ (2 · {b} · {c}) = {=cn/hip:k}.", "cos A = ({b}² + {c}² − {a}²) ÷ (2 · {b} · {c}) = {=cn/hip:k}.") }),
+      N(2, { unit: "m²", answer: "S",
+        text: T("Tarlanın alanı kaç m²'dir?", "What is the area of the field, in m²?", "Wie groß ist die Fläche des Feldes in m²?"),
+        solution: T("sin A = √(1 − cos² A) = {=pay/hip:k}; alan = ½ · {b} · {c} · {=pay/hip:k} = {S} m².", "sin A = √(1 − cos² A) = {=pay/hip:k}; area = ½ · {b} · {c} · {=pay/hip:k} = {S} m².", "sin A = √(1 − cos² A) = {=pay/hip:k}; Fläche = ½ · {b} · {c} · {=pay/hip:k} = {S} m².") }),
+      N(2, { unit: "TL", decimals: 2, answer: "S * f / 1000",
+        text: T("Tarlanın tamamı için kaç TL'lik tohum gerekir?", "What is the total cost of the seed for the field, in TL?", "Wie viel kostet das Saatgut für das ganze Feld, in TL?"),
+        solution: T("{S} m² = {=S/1000} dönüm; ücret = {=S/1000} · {f} = {=S*f/1000} TL.", "{S} m² = {=S/1000} decares; cost = {=S/1000} · {f} = {=S*f/1000} TL.", "{S} m² = {=S/1000} Dekar; Kosten = {=S/1000} · {f} = {=S*f/1000} TL.") }),
+      N(2, { unit: "m", kesir: true, answer: "2 * S / max(a, max(b, c))",
+        text: T("Tarlanın en uzun kenarına ait yükseklik kaç metredir? (Kesir olarak yazabilirsiniz.)", "What is the altitude to the longest side of the field, in metres? (You may give a fraction.)", "Wie lang ist die Höhe auf die längste Seite des Feldes, in Metern? (Ein Bruch ist erlaubt.)"),
+        solution: T("En uzun kenar {=max(a,max(b,c))} m: h = 2 · {S} ÷ {=max(a,max(b,c))} = {=2*S/max(a,max(b,c)):k} m.", "The longest side is {=max(a,max(b,c))} m: h = 2 · {S} ÷ {=max(a,max(b,c))} = {=2*S/max(a,max(b,c)):k} m.", "Die längste Seite ist {=max(a,max(b,c))} m: h = 2 · {S} ÷ {=max(a,max(b,c))} = {=2*S/max(a,max(b,c)):k} m.") }),
+      TX(T("Tarla, A köşesinden [BC] kenarına çekilecek düz bir çitle alanları eşit iki parçaya ayrılacaktır. Çit [BC] üzerinde hangi noktaya gelmelidir? Parçaların eş olması gerekir mi? Açıklayınız.", "A straight fence from corner A to side [BC] is to split the field into two parts of equal area. Where on [BC] must it end? Must the two parts be congruent? Explain.", "Ein gerader Zaun von der Ecke A zur Seite [BC] soll das Feld in zwei flächengleiche Teile teilen. Wo auf [BC] muss er enden? Müssen die Teile kongruent sein? Erkläre."),
+        T("Çit [BC] kenarının orta noktası D'ye gelmelidir, yani kenarortay olmalıdır. ABD ve ADC üçgenlerinin A'dan BC doğrusuna inen yükseklikleri aynıdır ve |BD| = |DC| olduğundan alanları eşittir. Eş olmaları gerekmez: |AB| ile |AC| farklı olduğunda iki üçgenin kenarları aynı değildir, yalnız alanları eşittir.", "The fence must end at the midpoint D of [BC], so it is a median. Triangles ABD and ADC have the same altitude from A to line BC and |BD| = |DC|, so their areas are equal. They need not be congruent: when |AB| and |AC| differ the triangles have different sides and only their areas agree.", "Der Zaun muss im Mittelpunkt D von [BC] enden, ist also eine Seitenhalbierende. Die Dreiecke ABD und ADC haben dieselbe Höhe von A auf die Gerade BC und |BD| = |DC|, daher sind ihre Flächen gleich. Kongruent müssen sie nicht sein: Sind |AB| und |AC| verschieden, haben die Dreiecke verschiedene Seiten und nur gleiche Flächen."),
+        T("Çitin [BC] kenarının orta noktasına gitmesi gerektiğini söyler.", "Says the fence must end at the midpoint of [BC].", "Sagt, dass der Zaun im Mittelpunkt von [BC] enden muss."),
+        T("Alan eşitliğini ortak yükseklik ve eşit tabanlarla gerekçelendirir.", "Justifies equal areas by the common altitude and equal bases.", "Begründet die gleichen Flächen mit gemeinsamer Höhe und gleichen Grundseiten."),
+        T("Parçaların eş olmak zorunda olmadığını açıklar.", "Explains that the parts need not be congruent.", "Erklärt, dass die Teile nicht kongruent sein müssen.")),
+    ],
+  };
+
+  const tepe = {
+    vars: { i: { min: 1, max: 7 }, k: { min: 25, max: 60 }, e: { min: 1, max: 4 }, h: UH, p: UP, q: UQ, b: UB, a: UA, tn: "pick(e, 1, 1, 1, 2)", td: "pick(e, 5, 4, 3, 5)" },
+    where: ["(p + q) * k <= 2500", "b * k * tn / td <= 600", "b * k * tn / td >= 80"],
+    text: T("Düz bir yoldaki A ve B gözlem noktaları arasındaki uzaklık {=(p+q)*k} m'dir. T tepe noktasının yola göre yatay konumu şekilde kuş bakışı gösterilmiştir: m(TAB) = α, m(TBA) = β; sin α = {=h/b:k}, sin β = {=h/a:k} ve sin(α + β) = {=" + SIN3 + ":k} olarak veriliyor. A noktasından T tepesinin yükseliş açısı θ ölçülmüş ve tan θ = {=tn/td:k} bulunmuştur. " + SOR[0],
+      "Observation points A and B on a straight level road are {=(p+q)*k} m apart. The figure shows from above the horizontal position of the hill top T: angle TAB = α and angle TBA = β, with sin α = {=h/b:k}, sin β = {=h/a:k} and sin(α + β) = {=" + SIN3 + ":k}. From A the angle of elevation θ of the top T is measured, with tan θ = {=tn/td:k}. " + SOR[1],
+      "Die Beobachtungspunkte A und B an einer geraden ebenen Straße sind {=(p+q)*k} m voneinander entfernt. Die Abbildung zeigt von oben die waagerechte Lage der Bergspitze T: Winkel TAB = α und TBA = β mit sin α = {=h/b:k}, sin β = {=h/a:k} und sin(α + β) = {=" + SIN3 + ":k}. Von A aus wird der Höhenwinkel θ der Spitze gemessen, mit tan θ = {=tn/td:k}. " + SOR[2]),
+    parts: [
+      N(3, { unit: "m", answer: "b * k",
+        text: T("A noktasının T'ye yatay uzaklığı kaç metredir?", "What is the horizontal distance from A to T, in metres?", "Wie groß ist der waagerechte Abstand von A zu T in Metern?"),
+        partial: [{ points: 1, text: T("Sinüs teoremini |AT| ÷ sin β = |AB| ÷ sin(α + β) biçiminde yazar.", "Writes the sine rule as |AT| ÷ sin β = |AB| ÷ sin(α + β).", "Schreibt den Sinussatz als |AT| ÷ sin β = |AB| ÷ sin(α + β).") }],
+        solution: T("T açısı 180° − (α + β): |AT| = {=(p+q)*k} · {=h/a:k} ÷ {=" + SIN3 + ":k} = {=b*k} m.", "The angle at T is 180° − (α + β): |AT| = {=(p+q)*k} · {=h/a:k} ÷ {=" + SIN3 + ":k} = {=b*k} m.", "Der Winkel bei T ist 180° − (α + β): |AT| = {=(p+q)*k} · {=h/a:k} ÷ {=" + SIN3 + ":k} = {=b*k} m.") }),
+      N(2, { unit: "m", answer: "a * k",
+        text: T("B noktasının T'ye yatay uzaklığı kaç metredir?", "What is the horizontal distance from B to T, in metres?", "Wie groß ist der waagerechte Abstand von B zu T in Metern?"),
+        solution: T("|BT| = {=(p+q)*k} · {=h/b:k} ÷ {=" + SIN3 + ":k} = {=a*k} m.", "|BT| = {=(p+q)*k} · {=h/b:k} ÷ {=" + SIN3 + ":k} = {=a*k} m.", "|BT| = {=(p+q)*k} · {=h/b:k} ÷ {=" + SIN3 + ":k} = {=a*k} m.") }),
+      N(2, { unit: "m", answer: "h * k",
+        text: T("T noktasının yola olan yatay (dik) uzaklığı kaç metredir?", "What is the perpendicular horizontal distance from T to the road, in metres?", "Wie groß ist der waagerechte senkrechte Abstand von T zur Straße in Metern?"),
+        solution: T("Uzaklık = |AT| · sin α = {=b*k} · {=h/b:k} = {=h*k} m.", "Distance = |AT| · sin α = {=b*k} · {=h/b:k} = {=h*k} m.", "Abstand = |AT| · sin α = {=b*k} · {=h/b:k} = {=h*k} m.") }),
+      N(2, { unit: "m", decimals: 2, answer: "b * k * tn / td",
+        text: T("Tepe, yol düzeyinden kaç metre yüksektedir? (Gözlemcinin boyu önemsenmeyecektir.)", "How high is the top above road level, in metres? (Ignore the observer's height.)", "Wie hoch liegt die Spitze über der Straße, in Metern? (Die Augenhöhe wird vernachlässigt.)"),
+        solution: T("Yükselti = |AT| · tan θ = {=b*k} · {=tn/td:k} = {=b*k*tn/td} m.", "Height = |AT| · tan θ = {=b*k} · {=tn/td:k} = {=b*k*tn/td} m.", "Höhe = |AT| · tan θ = {=b*k} · {=tn/td:k} = {=b*k*tn/td} m.") }),
+      TX(T("Yükseliş açısı θ gerçekte olduğundan biraz büyük ölçülürse hesaplanan yükselti nasıl değişir? Aynı açı hatasının uzak bir tepede daha büyük bir yükselti hatasına yol açmasının nedenini açıklayınız.", "If the elevation angle θ is measured slightly too large, how does the computed height change? Explain why the same angle error causes a larger height error for a more distant hill.", "Wie ändert sich die berechnete Höhe, wenn der Höhenwinkel θ etwas zu groß gemessen wird? Erkläre, warum derselbe Winkelfehler bei einem weiter entfernten Berg zu einem größeren Höhenfehler führt."),
+        T("Yükselti |AT| · tan θ ile bulunur. Dar açılarda açı büyüdükçe tanjant arttığı için θ büyük ölçülürse yükselti olduğundan büyük çıkar. Hata, |AT| · (tan θ' − tan θ) kadardır; tanjant farkı |AT| uzaklığı ile çarpıldığından aynı açı hatası uzak bir tepede daha büyük bir metre hatasına dönüşür.", "The height is |AT| · tan θ. For acute angles the tangent increases with the angle, so a θ that is too large gives a height that is too large. The error is |AT| · (tan θ' − tan θ); because the difference of tangents is multiplied by the distance |AT|, the same angle error means more metres for a distant hill.", "Die Höhe ist |AT| · tan θ. Bei spitzen Winkeln wächst der Tangens mit dem Winkel, daher ergibt ein zu großes θ eine zu große Höhe. Der Fehler ist |AT| · (tan θ' − tan θ); da die Tangensdifferenz mit dem Abstand |AT| multipliziert wird, bedeutet derselbe Winkelfehler bei einem fernen Berg mehr Meter."),
+        T("Tanjant arttığı için yükseltinin büyük çıkacağını söyler.", "States that the height comes out too large because the tangent increases.", "Gibt an, dass die Höhe zu groß wird, weil der Tangens wächst."),
+        T("Yükseltiyi |AT| · tan θ ile ilişkilendirir.", "Links the height to |AT| · tan θ.", "Verknüpft die Höhe mit |AT| · tan θ."),
+        T("Hatanın uzaklıkla orantılı büyüdüğünü açıklar.", "Explains that the error grows in proportion to the distance.", "Erklärt, dass der Fehler proportional zum Abstand wächst.")),
+    ],
+  };
+
+  // vinçte iki kol konumunda da cos değeri ve halat boyu temiz çıkan (direk, kol) çiftleri
+  const vinc = {
+    vars: { j: { min: 1, max: 9 }, g: { min: 2, max: 6 }, h0: { min: 10, max: 40 },
+      mast: "g * pick(j, 3, 5, 5, 5, 8, 20, 21, 8, 15)", kol: "g * pick(j, 5, 5, 5, 8, 5, 21, 20, 15, 8)",
+      c1: "pick(j, 3, 7, 1, 4, 4, 4, 4, 1, 1)", d1: "pick(j, 5, 25, 2, 5, 5, 5, 5, 2, 2)", c2: "pick(j, -1, -7, -7, 1, 1, 0, 0, 0, 0)", d2: "pick(j, 2, 25, 25, 2, 2, 1, 1, 1, 1)",
+      r1: "g * pick(j, 4, 6, 5, 5, 5, 13, 13, 13, 13)", r2: "g * pick(j, 7, 8, 8, 7, 7, 29, 29, 17, 17)" },
+    where: ["mast >= 12", "mast <= 60", "kol >= 10", "kol <= 60", "h0 + kol * c2 / d2 >= 4", "h0 <= mast"],
+    text: T("Bir vinçte düşey direk üzerindeki A mafsalı yerden {h0} m yüksektedir; direğin tepesi C, A'nın {mast} m üstündedir. A'ya bağlı {kol} m uzunluğundaki kolun ucu, C'ye düz bir halatla bağlıdır. Kol direkle α açısı yaparken ucu B'de, β açısı yaparken D'dedir; cos α = {=c1/d1:k} ve cos β = {=c2/d2:k} olarak veriliyor (şekil). " + SOR[0],
+      "On a crane the pivot A on the vertical mast is {h0} m above the ground and the top C of the mast is {mast} m above A. The tip of a {kol} m jib attached at A is joined to C by a straight cable. When the jib makes angle α with the mast its tip is at B, and at angle β it is at D; cos α = {=c1/d1:k} and cos β = {=c2/d2:k} (figure). " + SOR[1],
+      "Bei einem Kran liegt das Gelenk A am senkrechten Mast {h0} m über dem Boden, die Mastspitze C {mast} m über A. Die Spitze eines {kol} m langen Auslegers an A ist mit C durch ein gerades Seil verbunden. Bildet der Ausleger mit dem Mast den Winkel α, liegt seine Spitze in B, beim Winkel β in D; cos α = {=c1/d1:k} und cos β = {=c2/d2:k} (Abbildung). " + SOR[2]),
+    parts: [
+      N(3, { unit: "m", answer: "r1",
+        text: T("Kol B konumundayken halat kaç metredir?", "How long is the cable when the tip is at B, in metres?", "Wie lang ist das Seil, wenn die Spitze in B liegt, in Metern?"),
+        partial: [{ points: 1, text: T("|BC|² = {mast}² + {kol}² − 2 · {mast} · {kol} · cos α bağıntısını yazar.", "Writes |BC|² = {mast}² + {kol}² − 2 · {mast} · {kol} · cos α.", "Schreibt |BC|² = {mast}² + {kol}² − 2 · {mast} · {kol} · cos α auf.") }],
+        solution: T("|BC|² = {mast}² + {kol}² − 2 · {mast} · {kol} · {=c1/d1:k} = {=r1*r1}, |BC| = {r1} m.", "|BC|² = {mast}² + {kol}² − 2 · {mast} · {kol} · {=c1/d1:k} = {=r1*r1}, |BC| = {r1} m.", "|BC|² = {mast}² + {kol}² − 2 · {mast} · {kol} · {=c1/d1:k} = {=r1*r1}, |BC| = {r1} m.") }),
+      N(2, { unit: "m", answer: "r2",
+        text: T("Kol D konumuna indirildiğinde halat kaç metre olur?", "How long is the cable after the jib is lowered to D, in metres?", "Wie lang ist das Seil, nachdem der Ausleger nach D abgesenkt wurde, in Metern?"),
+        solution: T("|DC|² = {mast}² + {kol}² − 2 · {mast} · {kol} · cos β = {=r2*r2}, |DC| = {r2} m.", "|DC|² = {mast}² + {kol}² − 2 · {mast} · {kol} · cos β = {=r2*r2}, |DC| = {r2} m.", "|DC|² = {mast}² + {kol}² − 2 · {mast} · {kol} · cos β = {=r2*r2}, |DC| = {r2} m.") }),
+      N(2, { unit: "m", kesir: true, answer: "h0 + kol * c1 / d1",
+        text: T("B noktası yerden kaç metre yüksektedir? (Kesir olarak yazabilirsiniz.)", "How high above the ground is B, in metres? (You may give a fraction.)", "Wie hoch über dem Boden liegt B, in Metern? (Ein Bruch ist erlaubt.)"),
+        solution: T("Yükseklik = {h0} + {kol} · cos α = {h0} + {=kol*c1/d1:k} = {=h0+kol*c1/d1:k} m.", "Height = {h0} + {kol} · cos α = {h0} + {=kol*c1/d1:k} = {=h0+kol*c1/d1:k} m.", "Höhe = {h0} + {kol} · cos α = {h0} + {=kol*c1/d1:k} = {=h0+kol*c1/d1:k} m.") }),
+      N(2, { unit: "m", kesir: true, answer: "kol * (c1 / d1 - c2 / d2)",
+        text: T("Kol B konumundan D konumuna geçerken ucu kaç metre alçalır? (Kesir olarak yazabilirsiniz.)", "By how many metres does the tip drop when it moves from B to D? (You may give a fraction.)", "Um wie viele Meter sinkt die Spitze beim Übergang von B nach D? (Ein Bruch ist erlaubt.)"),
+        solution: T("Alçalma = {kol} · (cos α − cos β) = {kol} · ({=c1/d1-c2/d2:k}) = {=kol*(c1/d1-c2/d2):k} m.", "Drop = {kol} · (cos α − cos β) = {kol} · ({=c1/d1-c2/d2:k}) = {=kol*(c1/d1-c2/d2):k} m.", "Absinken = {kol} · (cos α − cos β) = {kol} · ({=c1/d1-c2/d2:k}) = {=kol*(c1/d1-c2/d2):k} m.") }),
+      TX(T("İki konumun hangisinde halat daha uzundur? Kosinüs teoremine dayanarak nedenini açıklayınız.", "In which of the two positions is the cable longer? Explain why using the cosine rule.", "In welcher der beiden Stellungen ist das Seil länger? Erkläre den Grund mit dem Kosinussatz."),
+        T("D konumunda halat daha uzundur. Halatın karesi {mast}² + {kol}² − 2 · {mast} · {kol} · cos θ ifadesidir; direk ve kol boyları değişmez. β açısı α açısından büyüktür ve 0° ile 180° arasında açı büyüdükçe kosinüs azalır. Böylece çıkarılan terim küçülür (ya da eklenen bir terime dönüşür) ve halat uzar.", "The cable is longer at D. Its square is {mast}² + {kol}² − 2 · {mast} · {kol} · cos θ, and the mast and jib lengths do not change. β is larger than α, and between 0° and 180° the cosine decreases as the angle grows. So the subtracted term gets smaller (or turns into an added term) and the cable gets longer.", "In D ist das Seil länger. Sein Quadrat ist {mast}² + {kol}² − 2 · {mast} · {kol} · cos θ, Mast- und Auslegerlänge ändern sich nicht. β ist größer als α, und zwischen 0° und 180° fällt der Kosinus mit wachsendem Winkel. Der abgezogene Term wird also kleiner (oder zu einem addierten Term), das Seil wird länger."),
+        T("D konumunda halatın daha uzun olduğunu söyler.", "States that the cable is longer at D.", "Gibt an, dass das Seil in D länger ist."),
+        T("Açı büyüdükçe kosinüsün azaldığını belirtir.", "States that the cosine decreases as the angle grows.", "Gibt an, dass der Kosinus mit wachsendem Winkel fällt."),
+        T("Kosinüs teoreminde −2ab cos θ teriminin değişimiyle halatın uzamasını açıklar.", "Explains the longer cable through the change of the term −2ab cos θ.", "Erklärt das längere Seil über die Änderung des Terms −2ab cos θ.")),
+    ],
+  };
+
+  const teleferik = {
+    vars: { ...olcum(hepsi, { min: 12, max: 30 }), v: { values: [4, 5, 6, 8] } },
+    where: ["a >= 150", "a <= 900", "b <= 800", "c <= 800", "b * b < a * a + c * c", "c * c < a * a + b * b"],
+    text: T("B ve C bir teleferiğin iki istasyonu, A ise bir seyir terasıdır; üç nokta yaklaşık olarak aynı yatay düzlemde kabul edilecektir. |AC| = {b} m, |AB| = {c} m ve m(BAC) = α olup cos α = {=cn/hip:k} olarak veriliyor (şekil). Kabin B'den C'ye düz halat boyunca saniyede {v} m sabit hızla gidiyor. " + SOR[0],
+      "B and C are the two stations of a cable car and A is a viewing deck; treat the three points as lying in one horizontal plane. |AC| = {b} m, |AB| = {c} m and angle BAC = α with cos α = {=cn/hip:k} (figure). The cabin travels from B to C along the straight cable at a constant {v} m per second. " + SOR[1],
+      "B und C sind die beiden Stationen einer Seilbahn, A ist eine Aussichtsterrasse; die drei Punkte sollen in einer waagerechten Ebene liegen. |AC| = {b} m, |AB| = {c} m und Winkel BAC = α mit cos α = {=cn/hip:k} (Abbildung). Die Kabine fährt von B nach C am geraden Seil mit konstant {v} m pro Sekunde. " + SOR[2]),
+    parts: [
+      N(3, { unit: "m", answer: "a",
+        text: T("B ile C arasındaki halat kaç metredir?", "How long is the cable between B and C, in metres?", "Wie lang ist das Seil zwischen B und C in Metern?"),
+        partial: [{ points: 1, text: T("|BC|² = {b}² + {c}² − 2 · {b} · {c} · cos α bağıntısını yazar.", "Writes |BC|² = {b}² + {c}² − 2 · {b} · {c} · cos α.", "Schreibt |BC|² = {b}² + {c}² − 2 · {b} · {c} · cos α auf.") }],
+        solution: T("|BC|² = {b}² + {c}² − 2 · {b} · {c} · ({=cn/hip:k}) = {=a*a}, |BC| = {a} m.", "|BC|² = {b}² + {c}² − 2 · {b} · {c} · ({=cn/hip:k}) = {=a*a}, |BC| = {a} m.", "|BC|² = {b}² + {c}² − 2 · {b} · {c} · ({=cn/hip:k}) = {=a*a}, |BC| = {a} m.") }),
+      N(2, { unit: "s", kesir: true, answer: "a / v",
+        text: T("Kabinin B'den C'ye yolculuğu kaç saniye sürer? (Kesir olarak yazabilirsiniz.)", "How many seconds does the trip from B to C take? (You may give a fraction.)", "Wie viele Sekunden dauert die Fahrt von B nach C? (Ein Bruch ist erlaubt.)"),
+        solution: T("Süre = yol ÷ hız = {a} ÷ {v} = {=a/v:k} saniye.", "Time = distance ÷ speed = {a} ÷ {v} = {=a/v:k} seconds.", "Zeit = Weg ÷ Geschwindigkeit = {a} ÷ {v} = {=a/v:k} Sekunden.") }),
+      N(2, { unit: "m", kesir: true, answer: "2 * S / a",
+        text: T("Kabin A'ya en yakın olduğunda aralarındaki uzaklık kaç metredir? (Kesir olarak yazabilirsiniz.)", "How far is the cabin from A when it is closest, in metres? (You may give a fraction.)", "Wie weit ist die Kabine von A entfernt, wenn sie am nächsten ist, in Metern? (Ein Bruch ist erlaubt.)"),
+        solution: T("sin α = {=pay/hip:k}; alan = ½ · {b} · {c} · {=pay/hip:k} = {S} m². Uzaklık = 2 · {S} ÷ {a} = {=2*S/a:k} m.", "sin α = {=pay/hip:k}; area = ½ · {b} · {c} · {=pay/hip:k} = {S} m². Distance = 2 · {S} ÷ {a} = {=2*S/a:k} m.", "sin α = {=pay/hip:k}; Fläche = ½ · {b} · {c} · {=pay/hip:k} = {S} m². Abstand = 2 · {S} ÷ {a} = {=2*S/a:k} m.") }),
+      N(2, { unit: "s", kesir: true, answer: "(c * c + a * a - b * b) / (2 * a * v)",
+        text: T("Kabin, B'den ayrıldıktan kaç saniye sonra A'ya en yakın olur? (Kesir olarak yazabilirsiniz.)", "How many seconds after leaving B is the cabin closest to A? (You may give a fraction.)", "Wie viele Sekunden nach der Abfahrt in B ist die Kabine A am nächsten? (Ein Bruch ist erlaubt.)"),
+        solution: T("En yakın nokta H, A'dan BC'ye inen dikmenin ayağıdır: |BH| = ({c}² + {a}² − {b}²) ÷ (2 · {a}) = {=(c*c+a*a-b*b)/(2*a):k} m; süre = |BH| ÷ {v} = {=(c*c+a*a-b*b)/(2*a*v):k} saniye.", "The closest point H is the foot of the perpendicular from A to BC: |BH| = ({c}² + {a}² − {b}²) ÷ (2 · {a}) = {=(c*c+a*a-b*b)/(2*a):k} m; time = |BH| ÷ {v} = {=(c*c+a*a-b*b)/(2*a*v):k} seconds.", "Der nächste Punkt H ist der Lotfußpunkt von A auf BC: |BH| = ({c}² + {a}² − {b}²) ÷ (2 · {a}) = {=(c*c+a*a-b*b)/(2*a):k} m; Zeit = |BH| ÷ {v} = {=(c*c+a*a-b*b)/(2*a*v):k} Sekunden.") }),
+      TX(T("Halat üzerinde A'ya en yakın noktanın neden A'dan BC'ye inen dikmenin ayağı H olduğunu açıklayınız.", "Explain why the point of the cable closest to A is the foot H of the perpendicular from A to BC.", "Erkläre, warum der A am nächsten liegende Punkt des Seils der Lotfußpunkt H von A auf BC ist."),
+        T("Halat üzerinde H'den farklı herhangi bir P noktası alınırsa AHP üçgeni H açısı dik olan bir üçgendir. Pisagor bağıntısına göre |AP|² = |AH|² + |HP|² olur. |HP| pozitif olduğundan |AP| > |AH|'dir. Yani en kısa uzaklık H noktasındadır. B ve C açıları dar olduğu için H noktası halatın üzerindedir.", "For any point P of the cable other than H, triangle AHP has a right angle at H. By Pythagoras |AP|² = |AH|² + |HP|². Since |HP| is positive, |AP| > |AH|, so the shortest distance is at H. Because the angles at B and C are acute, H lies on the cable.", "Für jeden Punkt P des Seils außer H hat das Dreieck AHP bei H einen rechten Winkel. Nach Pythagoras ist |AP|² = |AH|² + |HP|². Da |HP| positiv ist, gilt |AP| > |AH|, der kürzeste Abstand liegt also in H. Weil die Winkel bei B und C spitz sind, liegt H auf dem Seil."),
+        T("Halattaki başka bir P noktası için AHP dik üçgenini kurar.", "Forms the right triangle AHP for another point P of the cable.", "Bildet für einen anderen Punkt P des Seils das rechtwinklige Dreieck AHP."),
+        T("Hipotenüsün dik kenardan uzun olduğunu (|AP| > |AH|) gösterir.", "Shows that the hypotenuse is longer than the leg (|AP| > |AH|).", "Zeigt, dass die Hypotenuse länger als die Kathete ist (|AP| > |AH|)."),
+        T("B ve C açıları dar olduğu için H'nin halat üzerinde kaldığını belirtir.", "Notes that H lies on the cable because the angles at B and C are acute.", "Gibt an, dass H auf dem Seil liegt, weil die Winkel bei B und C spitz sind.")),
+    ],
+  };
+
   add({
     id: "yazili-mat-10-arazi-olcum", type: "yazili", topic: "mat-trigonometri", level: 3,
     skills: ["model", "hesap", "gerekce"],
@@ -368,25 +531,10 @@
       "The distance between the piers B and C at the two ends of a lake cannot be measured directly. From a point A on the shore a surveyor measures the distances to the piers and the angle between them.",
       "Der Abstand der Stege B und C an den beiden Enden eines Sees lässt sich nicht direkt messen. Von einem Uferpunkt A aus misst eine Vermesserin die Abstände zu den Stegen und den Winkel dazwischen."),
     parts: PARTS,
-    // Kurgular: göl genişliği, üçgen tarla, iki tepe arası, vinç kolu ve halat, teleferik hattı
+    // Kurgular: göl genişliği, üçgen tarla (üç kenar), iki gözlem noktasından tepe, iki konumlu vinç kolu, teleferik yolculuğu
     scenarios: [
       {},
-      { vars: olcum(hepsi, { min: 3, max: 8 }), where: ["a >= 40", "c <= 200", "b <= 200"],
-        text: metin("Köşeleri A, B ve C olan üçgen biçimli bir tarlanın çevresine kazık çakılmıştır. Çiftçi A köşesindeki iki kenarı ve aradaki açıyı ölçüyor.",
-          "Posts are set around a triangular field with corners A, B and C. The farmer measures the two sides at corner A and the angle between them.",
-          "Um ein dreieckiges Feld mit den Ecken A, B und C sind Pfähle gesetzt. Der Landwirt misst die beiden Seiten an der Ecke A und den Winkel dazwischen.") },
-      { vars: olcum(hepsi, { min: 20, max: 40 }), where: ["a >= 200", "c <= 1200", "b <= 1000"],
-        text: metin("B ve C iki komşu tepenin zirveleri, A ise ovadaki bir gözlem noktasıdır; üç nokta yaklaşık olarak aynı yatay düzlemde kabul edilecektir. Ölçüm ekibi A noktasından zirvelere olan uzaklıkları ve aradaki açıyı belirliyor.",
-          "B and C are the tops of two neighbouring hills and A is an observation point; treat the three points as lying in one horizontal plane. From A a team determines the distances to the tops and the angle between them.",
-          "B und C sind die Gipfel zweier benachbarter Hügel, A ist ein Beobachtungspunkt; die drei Punkte sollen in einer waagerechten Ebene liegen. Von A aus bestimmt ein Messtrupp die Abstände zu den Gipfeln und den Winkel dazwischen.") },
-      { vars: olcum(hepsi, { min: 1, max: 3 }), where: ["a >= 10", "c <= 45", "b <= 40", "c >= 10", "b >= 8"],
-        text: metin("Bir vinçte A, kolun dikey direğe bağlandığı nokta; C direğin tepesi, B ise kolun ucudur. Kolun ucu direğin tepesine düz bir halatla bağlıdır.",
-          "On a crane, A is where the jib joins the vertical mast, C is the top of the mast and B is the tip of the jib. A straight cable joins the tip of the jib to the top of the mast.",
-          "Bei einem Kran ist A die Stelle, an der der Ausleger am senkrechten Mast ansetzt, C die Mastspitze und B das Ende des Auslegers. Ein gerades Seil verbindet das Auslegerende mit der Mastspitze.") },
-      { vars: olcum(hepsi, { min: 12, max: 24 }), where: ["a >= 150", "a <= 700", "c <= 700", "b <= 600"],
-        text: metin("B ve C bir teleferiğin iki istasyonu, A ise istasyonları gören bir seyir terasıdır; üç nokta yaklaşık olarak aynı yatay düzlemde kabul edilecektir. Halatın düz olduğu varsayılıyor.",
-          "B and C are the two stations of a cable car and A is a viewing deck; treat the three points as lying in one horizontal plane. The cable is assumed to be straight.",
-          "B und C sind die beiden Stationen einer Seilbahn, A ist eine Aussichtsterrasse; die drei Punkte sollen in einer waagerechten Ebene liegen. Das Seil wird als gerade angenommen.") },
+      tarla, tepe, vinc, teleferik,
     ],
   });
 

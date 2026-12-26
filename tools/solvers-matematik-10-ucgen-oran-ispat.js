@@ -76,11 +76,42 @@ const arazi = (s) => {
   const u = birim([C[0] - B[0], C[1] - B[1]]), ayak = kes(A, [-u[1], u[0]], B, C);
   return { a: uz(B, C), S: alan([A, B, C]), sinB: Math.sin(aciB), h: uz(A, ayak) };
 };
+// kurguya göre: göl (iki kenar + açı), tarla (üç kenar), tepe (taban + iki açı), vinç, teleferik (kabin taranır)
+const tarlaOlc = (s) => {
+  const B = [0, 0], C = [s.a, 0], A = tepe(s.a, s.c, s.b), u = birim([B[0] - A[0], B[1] - A[1]]), v = birim([C[0] - A[0], C[1] - A[1]]);
+  return { A, B, C, cosA: u[0] * v[0] + u[1] * v[1], S: alan([A, B, C]) };
+};
+const tepeOlc = (s) => {
+  const AB = (s.p + s.q) * s.k, al = Math.asin(s.h / s.b), be = Math.asin(s.h / s.a);
+  // gözlem açılarından biri geniş değildir: taban parçaları pozitif
+  const T0 = kes([0, 0], [Math.cos(al), Math.sin(al)], [AB, 0], [AB - Math.cos(be), Math.sin(be)]);
+  return { at: uz([0, 0], T0), bt: uz([AB, 0], T0), dik: T0[1], yuk: uz([0, 0], T0) * Math.tan(Math.atan(s.tn / s.td)) };
+};
+const vincOlc = (s) => {
+  const uc = (c) => { const t = Math.acos(c); return [s.kol * Math.sin(t), s.h0 + s.kol * Math.cos(t)]; };
+  const C = [0, s.h0 + s.mast], B = uc(s.c1 / s.d1), D = uc(s.c2 / s.d2);
+  return { r1: uz(B, C), r2: uz(D, C), yB: B[1], dus: B[1] - D[1] };
+};
+const telOlc = (s) => {
+  const g = arazi(s), al = Math.acos(s.cn / s.hip), B = [s.c, 0], C = [s.b * Math.cos(al), s.b * Math.sin(al)];
+  // kabinin A'ya uzaklığı en küçük olduğu an üçlü aramayla bulunur
+  let lo = 0, hi = g.a / s.v;
+  const d = (t) => uz([0, 0], ara(B, C, (s.v * t) / g.a));
+  for (let i = 0; i < 300; i++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (d(m1) < d(m2)) hi = m2; else lo = m1; }
+  return { a: g.a, sure: g.a / s.v, yakin: d(lo), an: lo };
+};
+const coz = (s, i) => {
+  const k = s.kurgu || 1;
+  if (k === 1) { const g = arazi(s); return [g.a, g.S, g.sinB, g.h][i]; }
+  if (k === 2) { const g = tarlaOlc(s); return [g.cosA, g.S, (g.S / 1000) * s.f, (2 * g.S) / Math.max(uz(g.B, g.C), uz(g.A, g.C), uz(g.A, g.B))][i]; }
+  if (k === 3) { const g = tepeOlc(s); return [g.at, g.bt, g.dik, g.yuk][i]; }
+  if (k === 4) { const g = vincOlc(s); return [g.r1, g.r2, g.yB, g.dus][i]; }
+  const g = telOlc(s);
+  // en küçük noktada eğri düz olduğundan an yuvarlanır
+  return [g.a, g.sure, g.yakin, Math.round(g.an * 1e5) / 1e5][i];
+};
 S["yazili-mat-10-arazi-olcum"] = { parts: {
-  0: (s) => yuv(arazi(s).a),
-  1: (s) => yuv(arazi(s).S),
-  2: (s) => arazi(s).sinB,
-  3: (s) => arazi(s).h,
+  0: (s) => coz(s, 0), 1: (s) => coz(s, 1), 2: (s) => coz(s, 2), 3: (s) => coz(s, 3),
 } };
 S["mat-10-trig-yargi"] = { statements: (s) => {
   const k = s.kurgu || 1, sec = (c, p, q) => (c === 1 ? p : q), esit = (x, y) => Math.abs(x - y) < 1e-9;
