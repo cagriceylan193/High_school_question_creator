@@ -534,5 +534,10 @@
     "matematik-11-olasilik-model.js": "11 ayt",
     "matematik-11-veri-iliski.js": "11 ayt",
     "matematik-11-dortgen-model.js": "11 ayt",
+    "matematik-12-limit-model.js": "12 ayt",
+    "matematik-12-cember-cizim.js": "12 ayt",
+    "matematik-12-kati-proje.js": "12 ayt",
+    "matematik-12-polinom-denklem.js": "12 ayt",
+    "matematik-12-dizi-oruntu.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
