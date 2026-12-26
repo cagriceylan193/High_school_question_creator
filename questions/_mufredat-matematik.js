@@ -616,4 +616,8 @@ QB.curriculum({
   "mat-11-analitik-simetri-orta": 11,
   "mat-11-analitik-tasarim-zor": 11,
   "yazili-mat-11-analitik-tasarim": 11,
+  "mat-11-mutlak-kolay": 11,
+  "mat-11-mutlak-model-orta": 11,
+  "mat-11-denklem-problem-zor": 11,
+  "yazili-mat-11-polinom-model": 11,
 });

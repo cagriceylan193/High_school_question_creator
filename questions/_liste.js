@@ -545,6 +545,7 @@
     "matematik-11-olasilik-durum.js",
     "matematik-11-trig-uygulama.js",
     "matematik-11-analitik-tasarim.js",
+    "matematik-11-denklem-mutlak.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
