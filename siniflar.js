@@ -530,5 +530,9 @@
     "matematik-11-ustel-log-model.js": "11 ayt",
     "matematik-11-trig-model.js": "11 ayt",
     "matematik-11-analitik-model.js": "11 ayt",
+    "matematik-11-fonksiyon-model.js": "11 ayt",
+    "matematik-11-olasilik-model.js": "11 ayt",
+    "matematik-11-veri-iliski.js": "11 ayt",
+    "matematik-11-dortgen-model.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
