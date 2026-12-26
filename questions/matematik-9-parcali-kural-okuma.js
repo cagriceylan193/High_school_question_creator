@@ -170,6 +170,7 @@
       (v, f) => kareli(f, [v.a, v.b, v.c, v.d, v.e, v.g].map((y, i) => [i, -20 * y]), 5, (i) => String(10 * i), -180, 0, 20, L(f, "süre (dk)", "time (min)", "Zeit (min)"), L(f, "denizaltının konumu (m)", "submarine position (m)", "Position des U-Boots (m)")),
       (v, f) => {
         const t = kaydir([v.w1, v.w2, v.w3, v.w4]), nx = t[4], s = kareli(f, [v.y0, v.y1, v.y2, v.y3, v.y4].map((y, i) => [t[i], y]), nx, (i) => (i - v.o < 0 ? "−" : "") + Math.abs(i - v.o), -4, 5, 1, "x", "y");
+        if (v.o > 0) s.add(f.line(48 + (v.o / nx) * 260, 30, 48 + (v.o / nx) * 260, 180, "ln"));
         return s;
       },
       (v, f) => {
@@ -251,7 +252,7 @@
         S(["1 °C'lik artış Z'de ({=y0+k*(c1+g)} − {=y0+k*c1}) ÷ ({=c1+g} − {c1}) = {k} birimdir.", "0 °C'ye karşılık gelen değer: {=y0+k*c1} − {c1} · {k} = {y0} °Z.", "{c3} °C için: {y0} + {k} · {c3} = {x} °Z."],
           ["A rise of 1 °C is ({=y0+k*(c1+g)} − {=y0+k*c1}) ÷ ({=c1+g} − {c1}) = {k} units on Z.", "0 °C corresponds to {=y0+k*c1} − {c1} · {k} = {y0} °Z.", "At {c3} °C: {y0} + {k} · {c3} = {x} °Z."],
           ["1 °C mehr sind ({=y0+k*(c1+g)} − {=y0+k*c1}) ÷ ({=c1+g} − {c1}) = {k} Einheiten auf Z.", "0 °C entspricht {=y0+k*c1} − {c1} · {k} = {y0} °Z.", "Bei {c3} °C: {y0} + {k} · {c3} = {x} °Z."]), { unit: "°Z" }),
-      K({ d: { min: 2, max: 4 }, i1: { min: 1, max: 3 }, g: { min: 1, max: 3 }, i2: "i1 + g", e: { min: 1, max: 3 }, i3: "i2 + e", T1: { min: 16, max: 30 }, T2: "T1 - d * g", x: "T1 - d * (i3 - i1)", d1: "T2 - (T1 - T2)", d2: "T1 - d * i3", d3: "T2 + d * e", d4: "d * (i3 - i1)" }, ["x >= 1", "g != e", "i3 <= 7"],
+      K({ d: { min: 2, max: 4 }, i1: { min: 1, max: 3 }, g: { min: 1, max: 3 }, i2: "i1 + g", e: { min: 1, max: 3 }, i3: "i2 + e", T1: { min: 16, max: 30 }, T2: "T1 - d * g", x: "T1 - d * (i3 - i1)", d1: "T2 - (T1 - T2)", d2: "T1 - d * i3", d3: "T2 + d * e", d4: "d * (i3 - i1)" }, ["x >= 1", "g != e", "i3 <= 7", "T1 + d * i1 <= 36"],
         T("Bir dağda yükseldikçe hava sıcaklığı yüksekliğe göre doğrusal olarak azalıyor. {=500*i1} m yükseklikte sıcaklık {T1} °C, {=500*i2} m yükseklikte {T2} °C olarak ölçülüyor (şekil). {=500*i3} m yükseklikte sıcaklık kaç °C olur?",
           "On a mountain the air temperature falls linearly with altitude. It is {T1} °C at {=500*i1} m and {T2} °C at {=500*i2} m (figure). What is the temperature, in °C, at {=500*i3} m?",
           "An einem Berg sinkt die Lufttemperatur linear mit der Höhe. In {=500*i1} m Höhe sind es {T1} °C, in {=500*i2} m Höhe {T2} °C (Abbildung). Wie warm ist es in {=500*i3} m Höhe in °C?"),

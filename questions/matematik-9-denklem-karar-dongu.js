@@ -173,7 +173,7 @@
     ],
     "mat-9-mantik-kosul": [
       (v, f) => {
-        const d = DEVRE[v.t - 1], [w, h] = boyut(d), alt = 40 + h + 18, s = f.svg(320, alt + 26), x0 = 160 - w / 2, y0 = 30;
+        const d = DEVRE[v.t - 1], [w, h] = boyut(d), alt = 40 + h + 18, s = f.svg(320, alt + 32), x0 = 160 - w / 2, y0 = 30;
         devreCiz(s, f, d, x0, y0, { ad: "ABCDE"[v.k - 1], kapali: v.z === 1 });
         const sol = 26, sag = 294;
         s.add(f.line(sol, y0, x0, y0, "ln"), f.line(x0 + w, y0, sag, y0, "ln"), f.line(sol, y0, sol, alt, "ln"), f.line(sag, y0, sag, alt, "ln"));
@@ -185,7 +185,7 @@
       (v, f) => {
         const s = f.svg(320, 210), sut = [16, 70, 156, 214, 304];
         const bas = [L(f, "kart", "card", "Karte"), L(f, "parmak izi", "fingerprint", "Finger"), L(f, "şifre", "code", "Code"), L(f, "kişi", "people", "Personen")];
-        s.add(f.rect(16, 8, 288, 26, "thead"));
+        s.add(f.rect(16, 8, 288, 26, "thead"), f.line(16, 8, 304, 8, "thin"));
         bas.forEach((b, i) => s.add(yaz(f, (sut[i] + sut[i + 1]) / 2, 21, b, { cls: "b" })));
         const SAT = ["111", "110", "101", "100", "011", "010", "001"];
         SAT.forEach((r, i) => {
@@ -241,10 +241,10 @@
     ],
     "mat-9-algoritma-dongu": [
       (v, f) => {
-        const s = f.svg(320, 198), c = 16, x0 = 22, y0 = 34, cx = x0 + 72, cy = y0 + 72;
-        for (let i = 0; i <= 9; i++) s.add(f.line(x0 + i * c, y0, x0 + i * c, y0 + 144, "thin"), f.line(x0, y0 + i * c, x0 + 144, y0 + i * c, "thin"));
+        const s = f.svg(320, 198), c = 9.6, x0 = 22, y0 = 34, cx = x0 + 72, cy = y0 + 72;
+        for (let i = 0; i <= 15; i++) s.add(f.line(x0 + i * c, y0, x0 + i * c, y0 + 144, "thin"), f.line(x0, y0 + i * c, x0 + 144, y0 + i * c, "thin"));
         const yon = [[0, -1], [1, 0], [0, 1], [-1, 0]][v.d], ad = [L(f, "K", "N", "N"), L(f, "D", "E", "O"), L(f, "G", "S", "S"), L(f, "B", "W", "W")];
-        s.add(f.circle(cx, cy, 8, "liq2"), f.circle(cx, cy, 8, "ln"), f.arrow(cx + 8 * yon[0], cy + 8 * yon[1], cx + 30 * yon[0], cy + 30 * yon[1], "acc"));
+        s.add(f.circle(cx, cy, 5, "liq2"), f.circle(cx, cy, 5, "ln"), f.arrow(cx + 5 * yon[0], cy + 5 * yon[1], cx + 30 * yon[0], cy + 30 * yon[1], "acc"));
         s.add(yaz(f, cx, y0 - 14, ad[0], { cls: "b" }), yaz(f, x0 + 156, cy, ad[1], { cls: "b" }), yaz(f, cx, y0 + 156, ad[2], { cls: "b" }), yaz(f, x0 - 11, cy, ad[3], { cls: "b" }));
         s.add(f.rect(192, 34, 126, 148, "obj", 6), yaz(f, 255, 50, L(f, v.n + " kez tekrarla:", "repeat " + v.n + " times:", v.n + "-mal:"), { cls: "b" }));
         [v.a, v.b, v.c].forEach((m, i) => s.add(yaz(f, 202, 74 + i * 34, L(f, "ileri " + m, "forward " + m, "vor " + m), { a: "start" }), yaz(f, 202, 90 + i * 34, L(f, "sağa dön", "turn right", "rechts drehen"), { a: "start" })));
@@ -303,9 +303,9 @@
       T("Özdeş küpler ve özdeş toplar iki teraziyle tartılıyor; terazilerin ikisi de dengededir (şekil). Buna göre bir küpün kütlesi kaç gramdır?",
         "Identical cubes and identical balls are weighed on two balances, both of which are level (figure). What is the mass of one cube in grams?",
         "Gleiche Würfel und gleiche Kugeln werden auf zwei Waagen gewogen, beide sind im Gleichgewicht (Abbildung). Wie viel Gramm wiegt ein Würfel?"),
-      S(["Küp k, top t gram olsun: {a1}k + {b1}t = {W1} ve {a2}k + {b2}t = {W2}.", "Birinci denklem {a2}, ikincisi {a1} ile çarpılıp çıkarılır: {D}t = {=a2*W1} − {=a1*W2}, t = {t}.", "İlk denklemde yerine yazılırsa k = {x} g."],
-        ["Let a cube be k and a ball t grams: {a1}k + {b1}t = {W1} and {a2}k + {b2}t = {W2}.", "Multiply the first by {a2}, the second by {a1} and subtract: {D}t = {=a2*W1} − {=a1*W2}, t = {t}.", "Substituting into the first gives k = {x} g."],
-        ["Würfel k, Kugel t Gramm: {a1}k + {b1}t = {W1} und {a2}k + {b2}t = {W2}.", "Erste Gleichung mal {a2}, zweite mal {a1}, subtrahieren: {D}t = {=a2*W1} − {=a1*W2}, t = {t}.", "In die erste einsetzen: k = {x} g."]), { unit: "g" }),
+      S(["Küp k, top t gram olsun: {if:a1==1||{a1}}k + {if:b1==1||{b1}}t = {W1} ve {if:a2==1||{a2}}k + {if:b2==1||{b2}}t = {W2}.", "Birinci denklem {a2}, ikincisi {a1} ile çarpılıp çıkarılır: {if:D==1||{D}}t = {=a2*W1} − {=a1*W2}, t = {t}.", "İlk denklemde yerine yazılırsa k = {x} g."],
+        ["Let a cube be k and a ball t grams: {if:a1==1||{a1}}k + {if:b1==1||{b1}}t = {W1} and {if:a2==1||{a2}}k + {if:b2==1||{b2}}t = {W2}.", "Multiply the first by {a2}, the second by {a1} and subtract: {if:D==1||{D}}t = {=a2*W1} − {=a1*W2}, t = {t}.", "Substituting into the first gives k = {x} g."],
+        ["Würfel k, Kugel t Gramm: {if:a1==1||{a1}}k + {if:b1==1||{b1}}t = {W1} und {if:a2==1||{a2}}k + {if:b2==1||{b2}}t = {W2}.", "Erste Gleichung mal {a2}, zweite mal {a1}, subtrahieren: {if:D==1||{D}}t = {=a2*W1} − {=a1*W2}, t = {t}.", "In die erste einsetzen: k = {x} g."]), { unit: "g" }),
     // Kurgular: masa ve iki kutu, iki fiş, eş karolar, iki sandalye dizilişi
     scenarios: [
       {},
@@ -316,13 +316,13 @@
         S(["Masa h, kutular a ve b yüksekliğinde: h + a − b = {P}.", "Yer değiştirince h + b − a = {Q}.", "Toplanırsa 2h = {=P+Q}, h = {x} cm."],
           ["Table height h, box heights a and b: h + a − b = {P}.", "After swapping: h + b − a = {Q}.", "Adding: 2h = {=P+Q}, so h = {x} cm."],
           ["Tischhöhe h, Kistenhöhen a und b: h + a − b = {P}.", "Nach dem Tausch: h + b − a = {Q}.", "Addieren: 2h = {=P+Q}, also h = {x} cm."]), { unit: "cm" }),
-      K({ a1: { min: 1, max: 4 }, b1: { min: 1, max: 4 }, a2: { min: 1, max: 4 }, b2: { min: 1, max: 4 }, m: { min: 10, max: 20 }, n: { min: 12, max: 30 }, c: { min: 2, max: 3 }, T1: "a1 * m + b1 * n", T2: "a2 * m + b2 * n", D: "a2 * b1 - a1 * b2", x: "c * m + n", d1: "c * n + m", d2: "m + n", d3: "T1 + T2", d4: "c * (m + n)" }, ["D > 0", "a1 != a2", "m != n"],
+      K({ a1: { min: 1, max: 4 }, b1: { min: 1, max: 4 }, a2: { min: 1, max: 4 }, b2: { min: 1, max: 4 }, m: { min: 10, max: 20 }, n: { min: 12, max: 30 }, c: { min: 2, max: 3 }, T1: "a1 * m + b1 * n", T2: "a2 * m + b2 * n", D: "a2 * b1 - a1 * b2", x: "c * m + n", d1: "c * n + m", d2: "m + n", d3: "T1 + T2", d4: "c * (m + n)" }, ["D > 0", "a1 != a2", "m != n", "a1 != c * b1", "a2 != c * b2"],
         T("Bir büfeden alınan simit ve ayranlara ait iki fiş şekilde verilmiştir. Fiyatlar iki fişte de aynı olduğuna göre {c} simit ve 1 ayran kaç TL tutar?",
           "The figure shows two receipts for simit rings and ayran drinks from the same kiosk. Prices are the same on both. How much do {c} simit and 1 ayran cost, in TL?",
           "Die Abbildung zeigt zwei Kassenbons für Simit-Ringe und Ayran vom selben Kiosk. Die Preise sind gleich. Wie viel TL kosten {c} Simit und 1 Ayran?"),
-        S(["Simit s, ayran a TL: {a1}s + {b1}a = {T1} ve {a2}s + {b2}a = {T2}.", "Yok etme yöntemiyle: {D}a = {=a2*T1} − {=a1*T2}, a = {n}; sonra s = {m}.", "{c} · {m} + {n} = {x} TL."],
-          ["Simit s, ayran a TL: {a1}s + {b1}a = {T1} and {a2}s + {b2}a = {T2}.", "By elimination: {D}a = {=a2*T1} − {=a1*T2}, a = {n}; then s = {m}.", "{c} · {m} + {n} = {x} TL."],
-          ["Simit s, Ayran a TL: {a1}s + {b1}a = {T1} und {a2}s + {b2}a = {T2}.", "Eliminieren: {D}a = {=a2*T1} − {=a1*T2}, a = {n}; dann s = {m}.", "{c} · {m} + {n} = {x} TL."]), { unit: "TL" }),
+        S(["Simit s, ayran a TL: {if:a1==1||{a1}}s + {if:b1==1||{b1}}a = {T1} ve {if:a2==1||{a2}}s + {if:b2==1||{b2}}a = {T2}.", "Yok etme yöntemiyle: {if:D==1||{D}}a = {=a2*T1} − {=a1*T2}, a = {n}; sonra s = {m}.", "{c} · {m} + {n} = {x} TL."],
+          ["Simit s, ayran a TL: {if:a1==1||{a1}}s + {if:b1==1||{b1}}a = {T1} and {if:a2==1||{a2}}s + {if:b2==1||{b2}}a = {T2}.", "By elimination: {if:D==1||{D}}a = {=a2*T1} − {=a1*T2}, a = {n}; then s = {m}.", "{c} · {m} + {n} = {x} TL."],
+          ["Simit s, Ayran a TL: {if:a1==1||{a1}}s + {if:b1==1||{b1}}a = {T1} und {if:a2==1||{a2}}s + {if:b2==1||{b2}}a = {T2}.", "Eliminieren: {if:D==1||{D}}a = {=a2*T1} − {=a1*T2}, a = {n}; dann s = {m}.", "{c} · {m} + {n} = {x} TL."]), { unit: "TL" }),
       K({ j: { min: 1, max: 6 }, k: { min: 2, max: 9 }, m: "pick(j, 2, 3, 3, 4, 4, 5)", n: "pick(j, 3, 4, 5, 5, 7, 7)", H: "(m + n) * k", x: "m * n * k * k", d1: "H * m * n * k", d2: "2 * H", d3: "n * k", d4: "round(H * H / 4)" }, [],
         T("Eş dikdörtgen karolar bir dikdörtgen panoyu boşluk kalmadan şekildeki gibi kaplıyor: üst sırada {m} karo yatay, alt sırada {n} karo dik duruyor. Panonun yüksekliği {H} cm olduğuna göre bir karonun alanı kaç cm²'dir?",
           "Congruent rectangular tiles cover a rectangular panel without gaps as shown: {m} tiles lie flat in the top row and {n} stand upright in the bottom row. The panel is {H} cm high. What is the area of one tile in cm²?",
@@ -396,7 +396,7 @@
   const HARF = "{if:k==1|A|{if:k==2|B|{if:k==3|C|{if:k==4|D|E}}}}";
   add({
     id: "mat-9-mantik-kosul", topic: "mat-mantik",
-    ...K({ t: { min: 1, max: 4 }, k: { min: 1, max: 5 }, z: { min: 0, max: 1 }, ...anahtar, x: `16 * ${lamba(VE, YA)}`, d1: "16 - x", d2: `16 * ${lamba(YA, VE)}`, d3: `32 * pick(t, ${YA(YA(VE(0.5, 0.5), VE(0.5, 0.5)), 0.5)}, ${VE(VE(YA(0.5, 0.5), YA(0.5, 0.5)), 0.5)}, ${VE(0.5, YA(YA(VE(0.5, 0.5), 0.5), 0.5))}, ${VE(YA(0.5, VE(0.5, 0.5)), YA(0.5, 0.5))})`, d4: "x + 2" }, [],
+    ...K({ t: { min: 1, max: 4 }, k: { min: 1, max: 5 }, z: { min: 0, max: 1 }, ...anahtar, x: `16 * ${lamba(VE, YA)}`, d1: "16 - x", d2: `16 * ${lamba(YA, VE)}`, d3: `min(15, 32 * pick(t, ${YA(YA(VE(0.5, 0.5), VE(0.5, 0.5)), 0.5)}, ${VE(VE(YA(0.5, 0.5), YA(0.5, 0.5)), 0.5)}, ${VE(0.5, YA(YA(VE(0.5, 0.5), 0.5), 0.5))}, ${VE(YA(0.5, VE(0.5, 0.5)), YA(0.5, 0.5))}))`, d4: "if(x > 13, x - 2, x + 2)" }, [],
       T(`Şekildeki devrede ${HARF} anahtarı {if:z==1|kapalıdır|açıktır}. Öteki dört anahtarın her biri açık ya da kapalı olabiliyor. Bu 16 farklı durumun kaçında lamba yanar?`,
         `In the circuit shown, switch ${HARF} is {if:z==1|closed|open}. Each of the other four switches may be open or closed. In how many of these 16 cases is the lamp on?`,
         `In der abgebildeten Schaltung ist Schalter ${HARF} {if:z==1|geschlossen|offen}. Jeder der vier anderen Schalter kann offen oder geschlossen sein. In wie vielen der 16 Fälle leuchtet die Lampe?`),
@@ -413,10 +413,10 @@
         S(["Koşul (K: kart, P: parmak izi, Ş: şifre): {if:i==1|K ∧ (P ∨ Ş)|{if:i==2|(K ∧ P) ∨ Ş|K ∨ (P ∧ Ş)}}.", "Tablonun koşulu sağlayan satırları işaretlenir.", "Bu satırlardaki kişiler toplanır: {x}."],
           ["Condition (C: card, F: fingerprint, K: code): {if:i==1|C ∧ (F ∨ K)|{if:i==2|(C ∧ F) ∨ K|C ∨ (F ∧ K)}}.", "Mark the rows of the table that satisfy it.", "Add the people in those rows: {x}."],
           ["Bedingung (K: Karte, F: Finger, C: Code): {if:i==1|K ∧ (F ∨ C)|{if:i==2|(K ∧ F) ∨ C|K ∨ (F ∧ C)}}.", "Die Tabellenzeilen markieren, die sie erfüllen.", "Die Personen dieser Zeilen addieren: {x}."])),
-      K({ i1: { min: 1, max: 3 }, i2: { min: 1, max: 3 }, i3: { min: 1, max: 3 }, g1: { min: 0, max: 1 }, g2: { min: 0, max: 1 }, l: dal("i1", "g1"), r: dal("i3", "g2"), x: `16 * ${bag("i2", "l", "r")}`, d1: "16 - x", d2: `16 * ${bag("i2", "1 - l", "1 - r")}`, d3: "x + 2", d4: "abs(x - 3)" }, [],
-        T(`p, q, r, s birer önermedir. {if:g1==1|¬|}(p ${ISARET("i1")} q) ${ISARET("i2")} {if:g2==1|¬|}(r ${ISARET("i3")} s) bileşik önermesinin yapısı şekilde verilmiştir. Doğruluk tablosunun 16 satırının kaçında bu önerme doğrudur?`,
-          `p, q, r, s are propositions. The figure shows the structure of {if:g1==1|¬|}(p ${ISARET("i1")} q) ${ISARET("i2")} {if:g2==1|¬|}(r ${ISARET("i3")} s). In how many of the 16 rows of its truth table is it true?`,
-          `p, q, r, s sind Aussagen. Die Abbildung zeigt den Aufbau von {if:g1==1|¬|}(p ${ISARET("i1")} q) ${ISARET("i2")} {if:g2==1|¬|}(r ${ISARET("i3")} s). In wie vielen der 16 Zeilen der Wahrheitstafel ist sie wahr?`),
+      K({ i1: { min: 1, max: 3 }, i2: { min: 1, max: 3 }, i3: { min: 1, max: 3 }, g1: { min: 0, max: 1 }, g2: { min: 0, max: 1 }, l: dal("i1", "g1"), r: dal("i3", "g2"), x: `16 * ${bag("i2", "l", "r")}`, d1: "16 - x", d2: `16 * ${bag("i2", "1 - l", "1 - r")}`, d3: "if(x > 13, x - 2, x + 2)", d4: "abs(x - 3)" }, [],
+        T(`p, q, r, s birer önermedir ve ¬ işareti değil anlamındadır. {if:g1==1|¬|}(p ${ISARET("i1")} q) ${ISARET("i2")} {if:g2==1|¬|}(r ${ISARET("i3")} s) bileşik önermesinin yapısı şekilde verilmiştir. Doğruluk tablosunun 16 satırının kaçında bu önerme doğrudur?`,
+          `p, q, r, s are propositions and ¬ means not. The figure shows the structure of {if:g1==1|¬|}(p ${ISARET("i1")} q) ${ISARET("i2")} {if:g2==1|¬|}(r ${ISARET("i3")} s). In how many of the 16 rows of its truth table is it true?`,
+          `p, q, r, s sind Aussagen, ¬ bedeutet nicht. Die Abbildung zeigt den Aufbau von {if:g1==1|¬|}(p ${ISARET("i1")} q) ${ISARET("i2")} {if:g2==1|¬|}(r ${ISARET("i3")} s). In wie vielen der 16 Zeilen der Wahrheitstafel ist sie wahr?`),
         S(["Sol parantez p, q için 4 durumun {=4*l} tanesinde, sağ parantez r, s için 4 durumun {=4*r} tanesinde doğrudur (değil işareti hesaba katılır).", "Dıştaki bağlaç bu doğru ve yanlış sayılarına uygulanır.", "Doğru olan satır sayısı {x}."],
           ["The left bracket is true in {=4*l} of the 4 cases for p, q, the right one in {=4*r} of the 4 cases for r, s (negations included).", "Apply the outer connective to these numbers of true and false cases.", "Number of true rows: {x}."],
           ["Die linke Klammer ist in {=4*l} der 4 Fälle für p, q wahr, die rechte in {=4*r} der 4 Fälle für r, s (mit Verneinung).", "Den äußeren Junktor auf diese Anzahlen anwenden.", "Wahre Zeilen: {x}."])),
@@ -425,15 +425,15 @@
           "Every card has a number on one side and a letter on the other (figure). What is the smallest number of cards that must be turned over to be sure whether the rule \"if one side shows an even number, the other side shows a vowel\" holds for these cards?",
           "Jede Karte trägt auf einer Seite eine Zahl, auf der anderen einen Buchstaben (Abbildung). Wie viele Karten muss man mindestens umdrehen, um sicher zu prüfen, ob die Regel \"Steht auf einer Seite eine gerade Zahl, so steht auf der anderen ein Vokal\" für diese Karten gilt?"),
         S(["Kural p ⇒ q biçimindedir; yalnız p doğru ve q yanlış olan kart kuralı bozar.", "Çift sayı görünen {ce} kart ile sessiz harf görünen {cc} kart çevrilmelidir.", "Toplam {x} kart."],
-          ["The rule has the form p ⇒ q; only a card with p true and q false breaks it.", "Turn the {ce} cards showing an even number and the {cc} cards showing a consonant.", "Total: {x} cards."],
-          ["Die Regel hat die Form p ⇒ q; nur eine Karte mit p wahr und q falsch verletzt sie.", "Die {ce} Karten mit gerader Zahl und die {cc} Karten mit Konsonant umdrehen.", "Zusammen {x} Karten."])),
+          ["The rule has the form p ⇒ q; only a card with p true and q false breaks it.", "Turn every card showing an even number ({ce}) and every card showing a consonant ({cc}).", "Total: {x} cards."],
+          ["Die Regel hat die Form p ⇒ q; nur eine Karte mit p wahr und q falsch verletzt sie.", "Umzudrehen sind alle Karten mit gerader Zahl ({ce}) und alle mit Konsonant ({cc}).", "Zusammen {x} Karten."])),
       K({ i: { min: 1, max: 3 }, kb: { min: 1, max: 3 }, ky: { min: 1, max: 3 }, db: { min: 1, max: 3 }, dy: { min: 1, max: 3 }, ub: { min: 1, max: 3 }, uy: { min: 1, max: 3 }, y1: "pick(i, ky, uy, dy)", b1: "pick(i, kb, ub, db)", b2: "pick(i, db, kb, ub)", y2: "pick(i, dy, ky, uy)", x: "y1 + b2", d1: "y1", d2: "b2", d3: "y1 + b1 + y2 + b2", d4: "b1 + y2" }, [],
         T("Şekildeki kare, daire ve üçgenler için \"(Her {if:i==1|kare|{if:i==2|üçgen|daire}} boyalıdır) ∧ (Her {if:i==1|daire|{if:i==2|kare|üçgen}} boyasızdır)\" önermesi veriliyor. Önermenin doğru olması için en az kaç şeklin boyanma durumu değiştirilmelidir?",
           "For the squares, circles and triangles shown, consider \"(every {if:i==1|square|{if:i==2|triangle|circle}} is painted) ∧ (every {if:i==1|circle|{if:i==2|square|triangle}} is unpainted)\". What is the smallest number of shapes whose painting must be changed to make it true?",
-          "Für die abgebildeten Quadrate, Kreise und Dreiecke gilt die Aussage \"(Jedes {if:i==1|Quadrat|{if:i==2|Dreieck|Kreisfeld}} ist bemalt) ∧ (Jedes {if:i==1|Kreisfeld|{if:i==2|Quadrat|Dreieck}} ist unbemalt)\". Bei wie vielen Figuren muss man mindestens die Bemalung ändern, damit sie wahr ist?"),
+          "Zu den abgebildeten Quadraten, Kreisen und Dreiecken wird folgende Aussage gemacht: \"(Jedes {if:i==1|Quadrat|{if:i==2|Dreieck|Kreisfeld}} ist bemalt) ∧ (Jedes {if:i==1|Kreisfeld|{if:i==2|Quadrat|Dreieck}} ist unbemalt)\". Bei wie vielen Figuren muss man mindestens die Bemalung ändern, damit sie wahr ist?"),
         S(["\"Ve\" önermesinin doğru olması için iki \"her\" önermesi de doğru olmalıdır.", "Birinci için boyasız kalan {y1} şekil boyanır; ikinci için boyalı olan {b2} şeklin boyası kaldırılır.", "En az {y1} + {b2} = {x} şekil."],
-          ["For an \"and\" statement both \"every\" statements must be true.", "For the first, paint the {y1} unpainted shapes; for the second, unpaint the {b2} painted ones.", "At least {y1} + {b2} = {x} shapes."],
-          ["Bei \"und\" müssen beide Allaussagen wahr sein.", "Für die erste die {y1} unbemalten Figuren bemalen, für die zweite die {b2} bemalten entfärben.", "Mindestens {y1} + {b2} = {x} Figuren."])),
+          ["For an \"and\" statement both \"every\" statements must be true.", "For the first, paint every unpainted shape of that kind ({y1}); for the second, unpaint every painted one ({b2}).", "At least {y1} + {b2} = {x} shapes."],
+          ["Bei \"und\" müssen beide Allaussagen wahr sein.", "Für die erste alle unbemalten Figuren dieser Form bemalen ({y1}), für die zweite alle bemalten entfärben ({b2}).", "Mindestens {y1} + {b2} = {x} Figuren."])),
     ],
   });
 
