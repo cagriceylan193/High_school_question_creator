@@ -530,4 +530,7 @@ QB.curriculum({
   "mat-10-koordinat-cokgen": 10,
   "mat-10-dogru-eksen-alan": 10,
   "yazili-mat-10-koordinat-park": 10,
+  "mat-10-sayma-kisitli": 10,
+  "mat-10-olasilik-secme": 10,
+  "mat-10-ikinci-derece-esitsizlik": 10,
 });

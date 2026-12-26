@@ -524,6 +524,7 @@
     "matematik-9-yuvarlama-kuyruk-simetri.js",
     "matematik-10-sinus-gozlem-oran.js",
     "matematik-10-koordinat-alan-dogru.js",
+    "matematik-10-sayma-kisit-aralik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
