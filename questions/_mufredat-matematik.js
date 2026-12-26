@@ -524,4 +524,8 @@ QB.curriculum({
   "mat-9-yuvarlama-tahmin": 9,
   "mat-11-olasilik-kuyruk": 11,
   "mat-12-integral-simetri": 12,
+  "mat-12-polinom-ozellik-kolay": 12,
+  "mat-12-polinom-hacim-model": 12,
+  "mat-12-polinom-iki-kosul": 12,
+  "yazili-mat-12-polinom-model": 12,
 });
