@@ -2229,4 +2229,9 @@ QB.curriculum({
   "fiz12-tork-zaman-grafik-ters-orta": 12,  // FİZ.12.1.6
   "fiz12-tork-zaman-grafik-korunum-zor": 12,  // FİZ.12.1.6
   "fiz12-tork-zaman-grafik-acik": 12,  // FİZ.12.1.6
+  // --- #225 fizik-12-enerji-yay.js ---
+  "fiz12-enerji-boy-grafik-kolay": 12,  // FİZ.12.2.2
+  "fiz12-enerji-boy-grafik-ters-orta": 12,  // FİZ.12.2.2
+  "fiz12-enerji-boy-grafik-uygulama-zor": 12,  // FİZ.12.2.2
+  "fiz12-enerji-boy-grafik-acik": 12,  // FİZ.12.2.2
 });
