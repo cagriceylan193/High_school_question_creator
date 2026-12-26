@@ -578,4 +578,13 @@ QB.curriculum({
   "yazili-mat-9-mutlak-tolerans": 9,
   "mat-9-pisagor-uzay": 9,
   "yazili-mat-9-algoritma": 9,
+  "mat-9-us-kok-siralama": 9,
+  "mat-9-koklu-geometri": 9,
+  "yazili-mat-9-us-buyume": 9,
+  "mat-9-hareket-zor": 9,
+  "mat-9-oran-karisim-zor": 9,
+  "yazili-mat-9-plan-karsilastirma": 9,
+  "mat-9-ucgen-esitsizlik-zor": 9,
+  "mat-9-tales-iki-adim": 9,
+  "mat-9-ozel-ucgen-yargi": 9,
 });
