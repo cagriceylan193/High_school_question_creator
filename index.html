@@ -6,8 +6,8 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <!-- Tema (Sistem / Açık / Koyu) ve yazı seçenekleri (düz yazı tipi, büyük boy) boyamadan önce uygulansın: titreme olmasın -->
   <script>try{var t=localStorage.getItem("qb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var f=localStorage.getItem("qb-font"),z=localStorage.getItem("qb-size");if(f==="plain"||f==="hand")document.documentElement.setAttribute("data-font",f);if(z==="lg")document.documentElement.setAttribute("data-size",z)}catch(e){}</script>
-  <title>Soru Üreteci · Lise Fizik</title>
-  <meta name="description" content="Lise öğrencileri için kişiye özel fizik soruları: kalıp aynı, sayılar farklı. Türkçe, İngilizce, Almanca.">
+  <title>Soru Üreteci · Lise Matematik ve Fizik</title>
+  <meta name="description" content="Lise öğrencileri için matematik ve fizik soruları: 9–12. sınıf, TYT ve AYT; şekilli, grafikli, kolaydan zora, cevaplar anında kontrol edilir. Türkçe, İngilizce, Almanca.">
   <!-- El yazısı yazı tipleri yerelde (fonts/, SIL OFL); Google Fonts'a bağlı değil -->
   <link rel="preload" href="fonts/kalam-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/caveat-brush-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -43,10 +43,10 @@
     <!-- Tahtadaki formül karalamaları: yalnız süs, ekran okuyucudan gizli -->
     <div class="scribbles" aria-hidden="true">
       <span class="f1">d = m / V</span>
-      <span class="f2">n₁·sin θ₁ = n₂·sin θ₂</span>
+      <span class="f2">a² + b² = c²</span>
       <span class="f3">F = m·a &nbsp; v = λ·f</span>
       <span class="f4">Δx = v₀t + ½at²</span>
-      <span class="f5">E = ½mv² ✓</span>
+      <span class="f5">f′(x) = 2x ✓</span>
       <svg viewBox="0 0 150 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M10 110 L140 110 L140 40 Z"/><rect x="78" y="58" width="26" height="22" transform="rotate(-28 91 69)"/><path d="M92 62 L70 34 M70 34 l2 10 M70 34 l9 4" stroke="var(--hi)"/><path d="M118 110 a22 22 0 0 1 4 -14"/></svg>
     </div>
 
@@ -61,13 +61,24 @@
       </div>
     </section>
 
-    <section class="band alt">
+    <!-- Konu kartları ders ders: her bölüm yalnız o dersin konularını gösterir (home.js) -->
+    <section class="band alt" id="fizik" aria-labelledby="topicsFizik">
       <div class="band-inner">
         <div class="band-head">
-          <h2 data-i18n="topicsTitle"></h2>
+          <h2 id="topicsFizik" data-i18n="topicsTitle"></h2>
           <p class="muted" data-i18n="topicsLead"></p>
         </div>
-        <div id="topicCards" class="topic-grid"></div>
+        <div id="topicCards" class="topic-grid" data-ders="fizik"></div>
+      </div>
+    </section>
+
+    <section class="band alt" id="matematik" aria-labelledby="topicsMatematik">
+      <div class="band-inner">
+        <div class="band-head">
+          <h2 id="topicsMatematik" data-i18n="topicsMathTitle"></h2>
+          <p class="muted" data-i18n="topicsLead"></p>
+        </div>
+        <div id="topicCardsMat" class="topic-grid" data-ders="matematik"></div>
       </div>
     </section>
 
