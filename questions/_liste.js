@@ -527,6 +527,7 @@
     "matematik-10-ters-rasyonel-acik.js",
     "matematik-10-iliski-kosullu-veri.js",
     "matematik-10-kalan-dongu-asal.js",
+    "matematik-10-karekok-denklem-model.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
