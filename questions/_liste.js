@@ -522,6 +522,18 @@
     "matematik-11-yigin-deprem-rampa.js",
     "matematik-12-zincir-ilgili-limit.js",
     "matematik-9-yuvarlama-kuyruk-simetri.js",
+    "matematik-10-bolen-obeb-rakam.js",
+    "matematik-10-kok-ayrac-parabol.js",
+    "matematik-10-ters-rasyonel-acik.js",
+    "matematik-10-sinus-gozlem-oran.js",
+    "matematik-10-koordinat-alan-dogru.js",
+    "matematik-10-sayma-kisit-aralik.js",
+    "matematik-10-iliski-kosullu-veri.js",
+    "matematik-10-kalan-dongu-asal.js",
+    "matematik-10-karekok-denklem-model.js",
+    "matematik-10-kosinus-alan-aci.js",
+    "matematik-10-kati-iki-adim.js",
+    "matematik-10-ucgen-oran-ispat.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
