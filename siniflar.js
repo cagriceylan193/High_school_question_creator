@@ -539,5 +539,10 @@
     "matematik-12-kati-proje.js": "12 ayt",
     "matematik-12-polinom-denklem.js": "12 ayt",
     "matematik-12-dizi-oruntu.js": "12 ayt",
+    "matematik-11-veri-analiz.js": "11 ayt",
+    "matematik-11-dortgen-alan.js": "11 ayt",
+    "matematik-11-log-olcek.js": "11 ayt",
+    "matematik-11-olasilik-durum.js": "11 ayt",
+    "matematik-11-trig-uygulama.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
