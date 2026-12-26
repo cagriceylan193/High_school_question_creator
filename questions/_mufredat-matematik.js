@@ -529,4 +529,5 @@ QB.curriculum({
   "mat-10-oran-gecisi": 10,
   "mat-10-koordinat-cokgen": 10,
   "mat-10-dogru-eksen-alan": 10,
+  "yazili-mat-10-koordinat-park": 10,
 });

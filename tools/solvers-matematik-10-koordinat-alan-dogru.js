@@ -45,4 +45,32 @@ S["mat-10-dogru-eksen-alan"] = (s) => {
   const x = enaz((x) => uz(P, nokta(x)), -100, 100), H = nokta(x);
   return Math.round((H[0] + H[1]) * 1e4) / 1e4;
 };
+
+// --- açık uçlu: konum problemleri ---
+// C'nin AB doğrusuna dik ayağı: doğru üzerinde en yakın nokta aranır
+const ayak = (A, B, C) => { const n = (k) => [A[0] + k * (B[0] - A[0]), A[1] + k * (B[1] - A[1])]; const k = enaz((k) => uz(C, n(k)), -10, 10); const H = n(k); return [Math.round(H[0] * 1e4) / 1e4, Math.round(H[1] * 1e4) / 1e4]; };
+const egim = (P, Q) => (Q[1] - P[1]) / (Q[0] - P[0]);
+const uclu = (s) => [[s.ax, s.ay], [s.bx, s.by], [s.cx, s.cy]];
+const y4 = (v) => Math.round(v * 1e4) / 1e4;
+const parca = (k, s) => {
+  if (s.kurgu === 3) {
+    const f = (x) => s.p * x, g = (x) => s.q * (s.w - x), x = kok((x) => f(x) - g(x), -100, 100);
+    return [() => x, () => f(x), () => alan([[0, 0], [s.w, 0], [x, f(x)]]), () => { const a = Math.atan(s.p) + Math.PI / 2; return Math.tan(a); }][k]();
+  }
+  const [A, B, C] = uclu(s);
+  if (s.kurgu === 1 || !s.kurgu) {
+    const H = ayak(A, B, C);
+    return [() => egim(A, B), () => C[1] - egim(C, H) * C[0], () => H[0] + H[1], () => y4(uz(C, H))][k]();
+  }
+  if (s.kurgu === 2) {
+    const m = egim(A, B);
+    return [() => m, () => C[1] - m * C[0], () => kok((x) => C[1] + m * (x - C[0]), -200, 200), () => y4(uz(C, ayak(A, B, C)))][k]();
+  }
+  if (s.kurgu === 4) {
+    const P = ayak(A, B, C), t = (uz(A, P) / uz(P, B)).toFixed(3);
+    return [() => (t === "2.000" ? P[0] + P[1] : NaN), () => egim(C, P), () => y4(uz(P, C)), () => alan([A, B, C])][k]();
+  }
+  return [() => alan([A, B, C]), () => egim(A, C), () => { const m = -1 / egim(A, C); return B[1] + m * (A[0] - B[0]); }, () => (A[0] + B[0] + C[0] + A[1] + B[1] + C[1]) / 3][k]();
+};
+S["yazili-mat-10-koordinat-park"] = { parts: { 0: (s) => parca(0, s), 1: (s) => parca(1, s), 2: (s) => parca(2, s), 3: (s) => parca(3, s) } };
 module.exports = S;
