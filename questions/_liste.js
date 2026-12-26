@@ -534,6 +534,9 @@
     "matematik-10-kosinus-alan-aci.js",
     "matematik-10-kati-iki-adim.js",
     "matematik-10-ucgen-oran-ispat.js",
+    "matematik-9-kume-aralik-acik.js",
+    "matematik-9-cebir-model-zor.js",
+    "matematik-9-olasilik-veri-zor.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

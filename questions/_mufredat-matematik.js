@@ -560,4 +560,13 @@ QB.curriculum({
   "mat-10-alan-oran-iki-adim": 10,
   "yazili-mat-10-arazi-olcum": 10,
   "mat-10-trig-yargi": 10,
+  "mat-9-kume-iki-adim": 9,
+  "mat-9-aralik-kume": 9,
+  "yazili-mat-9-kume-anket": 9,
+  "mat-9-denklem-model-zor": 9,
+  "mat-9-ozdeslik-hesap": 9,
+  "yazili-mat-9-ozdeslik-alan": 9,
+  "mat-9-olasilik-agac-zor": 9,
+  "mat-9-veri-karsilastirma": 9,
+  "yazili-mat-9-veri-karar": 9,
 });
