@@ -522,5 +522,13 @@
     "matematik-11-yigin-deprem-rampa.js": "11 ayt",
     "matematik-12-zincir-ilgili-limit.js": "12 ayt",
     "matematik-9-yuvarlama-kuyruk-simetri.js": "9 11 12 tyt ayt",
+    "fizik-12-enerji.js": "12 ayt",
+    "fizik-12-tork.js": "12 ayt",
+    "fizik-12-enerji-verim.js": "12 ayt",
+    "fizik-12-momentum.js": "12 ayt",
+    "fizik-12-enerji-aktarim.js": "12 ayt",
+    "fizik-12-tork-denge.js": "12 ayt",
+    "fizik-12-enerji-yay.js": "12 ayt",
+    "fizik-12-momentum-grafik.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
