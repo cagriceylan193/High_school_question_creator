@@ -620,4 +620,8 @@ QB.curriculum({
   "mat-11-mutlak-model-orta": 11,
   "mat-11-denklem-problem-zor": 11,
   "yazili-mat-11-polinom-model": 11,
+  "mat-11-dizi-gunluk-kolay": 11,
+  "mat-11-dizi-problem-orta": 11,
+  "mat-11-dizi-problem-zor": 11,
+  "yazili-mat-11-dizi-oruntu": 11,
 });
