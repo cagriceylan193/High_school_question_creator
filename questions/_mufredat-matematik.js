@@ -533,4 +533,13 @@ QB.curriculum({
   "mat-10-ters-fonksiyon": 10,
   "mat-10-rasyonel-denklem": 10,
   "yazili-mat-10-atis-parabol": 10,
+  "mat-10-sinus-teoremi-uygulama": 10,
+  "mat-10-iki-gozlem-acisi": 10,
+  "mat-10-oran-gecisi": 10,
+  "mat-10-koordinat-cokgen": 10,
+  "mat-10-dogru-eksen-alan": 10,
+  "yazili-mat-10-koordinat-park": 10,
+  "mat-10-sayma-kisitli": 10,
+  "mat-10-olasilik-secme": 10,
+  "mat-10-ikinci-derece-esitsizlik": 10,
 });
