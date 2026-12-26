@@ -545,4 +545,5 @@ QB.curriculum({
   "mat-9-bilimsel-iki-adim": 9,
   "mat-9-iki-veriden-kural": 9,
   "mat-9-girdi-bulma": 9,
+  "mat-9-grafik-ozellik": 9,
 });

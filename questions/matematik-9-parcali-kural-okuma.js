@@ -164,8 +164,8 @@
         return kareli(f, t.map((x, i) => [x, y[i]]), 12, (i) => String(2 * i), -6, 6, 2, L(f, "saat", "hour", "Uhrzeit"), L(f, "sıcaklık (°C)", "temperature (°C)", "Temperatur (°C)"));
       },
       (v, f) => {
-        const t = kaydir([v.u1, v.f1, v.d1, v.u2, v.f2, v.d2]), y = [0, v.h1, v.h1, v.h2, v.h3, v.h3, 0];
-        return kareli(f, t.map((x, i) => [x, 10 * y[i]]), v.u1 + v.f1 + v.d1 + v.u2 + v.f2 + v.d2, (i) => String(10 * i), 0, 60, 10, L(f, "süre (s)", "time (s)", "Zeit (s)"), L(f, "yükseklik (m)", "height (m)", "Höhe (m)"));
+        const t = kaydir([v.u1, v.f1, v.a1, v.u2, v.f2, v.a2]), y = [0, v.h1, v.h1, v.h2, v.h3, v.h3, 0];
+        return kareli(f, t.map((x, i) => [x, 10 * y[i]]), v.u1 + v.f1 + v.a1 + v.u2 + v.f2 + v.a2, (i) => String(5 * i), 0, 60, 10, L(f, "süre (s)", "time (s)", "Zeit (s)"), L(f, "yükseklik (m)", "height (m)", "Höhe (m)"));
       },
       (v, f) => kareli(f, [v.a, v.b, v.c, v.d, v.e, v.g].map((y, i) => [i, -20 * y]), 5, (i) => String(10 * i), -180, 0, 20, L(f, "süre (dk)", "time (min)", "Zeit (min)"), L(f, "denizaltının konumu (m)", "submarine position (m)", "Position des U-Boots (m)")),
       (v, f) => {
@@ -308,6 +308,49 @@
         S(["Çit: x + x + y = {=3*z+3*e} ve y = x + {=3*e}.", "3x + {=3*e} = {=3*z+3*e}, buradan x = {z}.", "y = {z} + {=3*e} = {x} m."],
           ["Fence: x + x + y = {=3*z+3*e} and y = x + {=3*e}.", "3x + {=3*e} = {=3*z+3*e}, so x = {z}.", "y = {z} + {=3*e} = {x} m."],
           ["Zaun: x + x + y = {=3*z+3*e} und y = x + {=3*e}.", "3x + {=3*e} = {=3*z+3*e}, also x = {z}.", "y = {z} + {=3*e} = {x} m."]), { unit: "m" }),
+    ],
+  });
+  // ---------- 4) Grafikten özellik okuma ----------
+  add({
+    id: "mat-9-grafik-ozellik", topic: "mat-fonksiyon",
+    ...K({ t: { min: 1, max: 3 }, p: { min: 1, max: 3 }, q: { min: 1, max: 3 }, r: { min: 1, max: 2 }, s: { min: 1, max: 2 }, u: "12 - t - p - q - r - s", a: { min: 1, max: 3 }, b: { min: 1, max: 3 }, c: { min: 1, max: 3 }, e: { min: 1, max: 3 }, x: "2 * (p + q + u)", d1: "2 * (p + q)", d2: "2 * u", d3: "24 - x", d4: "24 - 2 * t" }, ["u >= 1", "u <= 4"],
+      T("Grafik, bir kentte bir gün boyunca ölçülen hava sıcaklığını gösteriyor. Sıcaklık toplam kaç saat 0 °C'nin altında kalmıştır?",
+        "The graph shows the air temperature in a town over one day. For how many hours in total was the temperature below 0 °C?",
+        "Das Diagramm zeigt die Lufttemperatur in einer Stadt während eines Tages. Wie viele Stunden lag die Temperatur insgesamt unter 0 °C?"),
+      S(["Grafik sıfır çizgisinin altına {=2*t}. saatte iniyor, {=2*(t+p+q)}. saatte çıkıyor: {=2*(p+q)} saat.", "İkinci kez {=2*(12-u)}. saatte altına iniyor ve gün sonuna kadar altında kalıyor: {=2*u} saat.", "Toplam {=2*(p+q)} + {=2*u} = {x} saat."],
+        ["The graph goes below zero at hour {=2*t} and comes back at hour {=2*(t+p+q)}: {=2*(p+q)} hours.", "It goes below again at hour {=2*(12-u)} and stays below until the end of the day: {=2*u} hours.", "Total {=2*(p+q)} + {=2*u} = {x} hours."],
+        ["Bei Stunde {=2*t} sinkt die Kurve unter null und kehrt bei Stunde {=2*(t+p+q)} zurück: {=2*(p+q)} Stunden.", "Bei Stunde {=2*(12-u)} sinkt sie erneut und bleibt bis Tagesende darunter: {=2*u} Stunden.", "Insgesamt {=2*(p+q)} + {=2*u} = {x} Stunden."])),
+    // Kurgular: sıcaklık, dron, denizaltı, görüntü kümesi, batarya
+    scenarios: [
+      {},
+      K({ u1: { min: 1, max: 3 }, f1: { min: 1, max: 2 }, a1: { min: 1, max: 2 }, u2: { min: 1, max: 3 }, f2: { min: 1, max: 2 }, a2: { min: 1, max: 3 }, h1: { min: 2, max: 4 }, h2: { min: 1, max: 3 }, h3: { min: 3, max: 6 }, x: "5 * (u1 + u2)", d1: "5 * (u1 + f1 + u2)", d2: "5 * (u1 + f1 + u2 + f2)", d3: "5 * (a1 + a2)", d4: "5 * u2" }, ["h2 < h1", "h3 > h2", "u1 + f1 + a1 + u2 + f2 + a2 <= 12"],
+        T("Grafik, bir dronun kalkışından inişine kadarki yüksekliğini gösteriyor. Dron uçuş boyunca toplam kaç saniye yükselmiştir?",
+          "The graph shows the height of a drone from take-off to landing. For how many seconds in total was the drone climbing?",
+          "Das Diagramm zeigt die Höhe einer Drohne vom Start bis zur Landung. Wie viele Sekunden stieg die Drohne insgesamt?"),
+        S(["Yükselme, grafiğin yukarı gittiği aralıklardır; yatay parçalar sayılmaz.", "İlk yükselme: 0 s ile {=5*u1} s arası, {=5*u1} s.", "İkinci yükselme: {=5*(u1+f1+a1)} s ile {=5*(u1+f1+a1+u2)} s arası, {=5*u2} s; toplam {x} s."],
+          ["Climbing means the graph goes up; flat parts do not count.", "First climb: from 0 s to {=5*u1} s, {=5*u1} s.", "Second climb: from {=5*(u1+f1+a1)} s to {=5*(u1+f1+a1+u2)} s, {=5*u2} s; total {x} s."],
+          ["Steigen heißt, die Kurve geht nach oben; waagerechte Stücke zählen nicht.", "Erster Steigflug: von 0 s bis {=5*u1} s, also {=5*u1} s.", "Zweiter Steigflug: von {=5*(u1+f1+a1)} s bis {=5*(u1+f1+a1+u2)} s, also {=5*u2} s; zusammen {x} s."]), { unit: "s" }),
+      K({ a: { min: 1, max: 9 }, b: { min: 1, max: 9 }, c: { min: 1, max: 9 }, d: { min: 1, max: 9 }, e: { min: 1, max: 9 }, g: { min: 1, max: 9 }, hi: "max(a, b, c, d, e, g)", lo: "min(a, b, c, d, e, g)", st: "max(abs(a - b), abs(b - c), abs(c - d), abs(d - e), abs(e - g))", x: "20 * (hi - lo)", d1: "20 * hi", d2: "20 * abs(g - a)", d3: "20 * (hi + lo)", d4: "20 * st" }, ["hi - lo >= 3", "a != b", "b != c", "c != d", "d != e", "e != g"],
+        T("Bir denizaltının deniz yüzeyine göre konumu grafikte verilmiştir (yüzeyin altı negatif). Denizaltının bu süre boyunca ulaştığı en derin ve en sığ konumlar arasında kaç metre fark vardır?",
+          "The graph shows the position of a submarine relative to the sea surface (below is negative). By how many metres do the deepest and the shallowest positions it reached differ?",
+          "Das Diagramm zeigt die Position eines U-Boots relativ zum Meeresspiegel (darunter negativ). Wie viele Meter liegen zwischen der tiefsten und der flachsten erreichten Position?"),
+        S(["En sığ konum grafiğin en üst noktası: −{=20*lo} m.", "En derin konum grafiğin en alt noktası: −{=20*hi} m.", "Fark: −{=20*lo} − (−{=20*hi}) = {x} m."],
+          ["The shallowest position is the highest point of the graph: −{=20*lo} m.", "The deepest position is the lowest point: −{=20*hi} m.", "Difference: −{=20*lo} − (−{=20*hi}) = {x} m."],
+          ["Die flachste Position ist der höchste Punkt: −{=20*lo} m.", "Die tiefste Position ist der tiefste Punkt: −{=20*hi} m.", "Unterschied: −{=20*lo} − (−{=20*hi}) = {x} m."]), { unit: "m" }),
+      K({ o: { min: 1, max: 5 }, w1: { min: 1, max: 3 }, w2: { min: 1, max: 3 }, w3: { min: 1, max: 3 }, w4: { min: 1, max: 3 }, y0: { min: -4, max: 5 }, y1: { min: -4, max: 5 }, y2: { min: -4, max: 5 }, y3: { min: -4, max: 5 }, y4: { min: -4, max: 5 }, hi: "max(y0, y1, y2, y3, y4)", lo: "min(y0, y1, y2, y3, y4)", x: "hi - lo + 1", d1: "hi - lo", d2: "hi - lo - 1", d3: "w1 + w2 + w3 + w4 + 1", d4: "hi" }, ["y0 != y1", "y1 != y2", "y2 != y3", "y3 != y4", "lo < 0", "hi > 0", "o < w1 + w2 + w3 + w4"],
+        T("Grafiği verilen f fonksiyonunun görüntü kümesinde kaç tane tam sayı vardır?",
+          "How many integers are in the range of the function f whose graph is shown?",
+          "Wie viele ganze Zahlen enthält die Wertemenge der dargestellten Funktion f?"),
+        S(["Görüntü kümesi grafiğin y eksenindeki izdüşümüdür: [{lo}, {hi}].", "Bu aralıktaki tam sayılar: {hi} − ({lo}) + 1 = {x}."],
+          ["The range is the projection of the graph onto the y-axis: [{lo}, {hi}].", "Integers in it: {hi} − ({lo}) + 1 = {x}."],
+          ["Die Wertemenge ist die Projektion des Graphen auf die y-Achse: [{lo}, {hi}].", "Ganze Zahlen darin: {hi} − ({lo}) + 1 = {x}."])),
+      K({ t: { min: 2, max: 4 }, p: { min: 1, max: 2 }, q: { min: 1, max: 2 }, r: { min: 1, max: 2 }, s: { min: 1, max: 2 }, u: { min: 1, max: 2 }, i: { min: 3, max: 5 }, h0: "20 * i", j: { min: 0, max: 1 }, lo: "20 * j", k: { min: 3, max: 5 }, hi: "20 * k", m: { min: 0, max: 1 }, son: "20 * m", T1: "t + p + q + r + s + u", x: "t + r + s", d1: "T1 - x", d2: "t", d3: "r + s", d4: "t + p + q + r + s" }, [],
+        T("Grafik, bir telefonun şarj düzeyinin zamana göre değişimini gösteriyor. Şarj düzeyi toplam kaç saat %40'ın üzerinde kalmıştır?",
+          "The graph shows how a phone's battery level changes over time. For how many hours in total was it above 40%?",
+          "Das Diagramm zeigt den Akkustand eines Handys im Zeitverlauf. Wie viele Stunden lag er insgesamt über 40 %?"),
+        S(["%40 çizgisinin üstündeki ilk bölüm: 0 ile {t}. saat arası, {t} saat.", "İkinci bölüm: {=t+p+q}. saat ile {=t+p+q+r+s}. saat arası, {=r+s} saat.", "Toplam {t} + {=r+s} = {x} saat."],
+          ["First part above the 40% line: from hour 0 to hour {t}, {t} hours.", "Second part: from hour {=t+p+q} to hour {=t+p+q+r+s}, {=r+s} hours.", "Total {t} + {=r+s} = {x} hours."],
+          ["Erster Abschnitt über der 40-%-Linie: von Stunde 0 bis {t}, also {t} Stunden.", "Zweiter Abschnitt: von Stunde {=t+p+q} bis {=t+p+q+r+s}, also {=r+s} Stunden.", "Insgesamt {t} + {=r+s} = {x} Stunden."])),
     ],
   });
 })();

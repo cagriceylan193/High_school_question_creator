@@ -49,4 +49,26 @@ S["mat-9-girdi-bulma"] = (s) => {
   for (let x = 1; x <= 500; x++) if (x + x + (x + 3 * s.e) === cit) return x + 3 * s.e;
   return NaN;
 };
+
+// grafik özellikleri: kırık çizgiyi küçük zaman adımlarıyla tarayarak
+const cizgi = (sureler, deger) => {
+  const t = [0]; sureler.forEach((d) => t.push(t[t.length - 1] + d));
+  return { son: t[t.length - 1], f: (x) => { let i = 0; while (i < sureler.length - 1 && x > t[i + 1]) i++; return deger[i] + ((deger[i + 1] - deger[i]) * (x - t[i])) / sureler[i]; } };
+};
+const tara = (g, say) => { const h = 0.001; let n = 0; for (let x = h / 2; x < g.son; x += h) if (say(x, h)) n += h; return Math.round(n * 100) / 100; };
+S["mat-9-grafik-ozellik"] = (s) => {
+  const kk = s.kurgu || 1;
+  if (kk === 1) { const g = cizgi([s.t, s.p, s.q, s.r, s.s, s.u].map((v) => 2 * v), [s.a, 0, -s.b, 0, s.c, 0, -s.e]); return yuv(tara(g, (x) => g.f(x) < 0)); }
+  if (kk === 2) { const g = cizgi([s.u1, s.f1, s.a1, s.u2, s.f2, s.a2].map((v) => 5 * v), [0, s.h1, s.h1, s.h2, s.h3, s.h3, 0]); return yuv(tara(g, (x, h) => g.f(x + h / 4) - g.f(x - h / 4) > 1e-9)); }
+  if (kk === 3) { const g = cizgi([1, 1, 1, 1, 1], [s.a, s.b, s.c, s.d, s.e, s.g].map((v) => -20 * v)); let mn = 0, mx = -1e9; for (let i = 0; i <= 5000; i++) { const y = g.f(i / 1000); mn = Math.min(mn, y); mx = Math.max(mx, y); } return yuv(mx - mn); }
+  if (kk === 4) {
+    const g = cizgi([s.w1, s.w2, s.w3, s.w4], [s.y0, s.y1, s.y2, s.y3, s.y4]);
+    // grafiğin aldığı değerleri tarayıp değen tam sayıları toplar
+    const gorulen = new Set();
+    for (let i = 0; i <= g.son * 1000; i++) { const y = g.f(i / 1000); if (Math.abs(y - Math.round(y)) < 0.005) gorulen.add(Math.round(y)); }
+    return gorulen.size;
+  }
+  const g = cizgi([s.t, s.p, s.q, s.r, s.s, s.u], [s.h0, 40, s.lo, 40, s.hi, 40, s.son]);
+  return yuv(tara(g, (x) => g.f(x) > 40));
+};
 module.exports = S;
