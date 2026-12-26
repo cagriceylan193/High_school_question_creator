@@ -51,5 +51,32 @@ S["fiz12-momentum-net-itme-acik"] = { parts: {
   1: (s) => sonHiz(s, s.kurgu),
   2: (s) => { const v = sonHiz(s, s.kurgu); return [0, () => durma(v, g).t, () => durma(v, g).x, () => durma(v, s.f / s.m).t, () => { const m = s.T2 / g; return kok((T) => v + (T / m - g) * s.t3, 0, 1e6); }, () => durma(v, s.R / s.m).t][s.kurgu](); },
 } };
+// Toplam momentum iki anda ayrı ayrı yazılıp eşitlenir; kuvvet, momentum doğrusunun eğimidir.
+const egim = (s, p, q) => Math.abs((q - p) / (s.tb - s.ta));
+S["fiz12-momentum-iki-cisim-pt-kolay"] = (s) => egim(s, s.P1, s.P2); // K'nin eğimi (etki–tepki)
+S["fiz12-momentum-iki-cisim-pt-ters-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((v) => s.P1 + s.Q1 - s.P2 - s.mL * v, -1e3, 1e3);
+    case 2: return Math.abs(s.P1 + s.Q1 - s.Q2) / s.vs;
+    case 3: return kok((v) => s.mK * v - s.P2 - s.Q2, 0, 1e3);
+    case 4: return kok((m) => s.P2 - m * s.vC, 0, 1e4);
+    default: return kok((m) => (s.mK + m) * (s.P2 / s.mK) - s.P1, 0, 1e4); // birlikte hareket: (M + m)·v = p
+  }
+};
+const kin = (m, p) => m * (p / m) ** 2 / 2; // hızdan
+S["fiz12-momentum-iki-cisim-pt-enerji-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const q = s.P1 + s.Q1 - s.P2; return kin(s.mK, s.P1) + kin(s.mL, s.Q1) - kin(s.mK, s.P2) - kin(s.mL, q); }
+    case 2: { const p = s.P1 + s.Q1 - s.Q2; return kin(s.mK, p) + kin(s.mL, s.Q2) - kin(s.mK, s.P1) - kin(s.mL, s.Q1); }
+    case 3: { const vK = s.P1 / s.mK, vK2 = s.P2 / s.mK; return 1000 * (s.P1 - s.P2) / (vK + vK2); } // esnek etkileşim: v_L = v_K + v_K′
+    case 4: { const F = s.J / s.tb; return F * (F / s.mK * s.tb ** 2 / 2) + F * (F / s.mL * s.tb ** 2 / 2); } // kuvvet × yol
+    default: { const v = s.P2 / s.mK, F = (s.P1 - s.P2) / s.tb; return F * (s.P1 / s.mK * s.tb / 2 + v * s.tb / 2 - v * s.tb / 2); } // sürtünme × bağıl kayma yolu
+  }
+};
+S["fiz12-momentum-iki-cisim-pt-acik"] = { parts: {
+  0: (s) => (s.kurgu === 2 ? s.P2 + s.Q2 : egim(s, s.P1, s.P2)),
+  1: (s) => [0, () => (s.P1 + s.Q1 - s.P2) / s.mL, () => egim(s, s.P1, s.P2), () => kok((m) => m * s.u - s.P2 - s.Q2, 0, 100), () => egim(s, 0, s.P2) / s.mL * s.tb, () => kok((v) => s.mK * v - s.P2, 0, 100)][s.kurgu](),
+  2: (s) => [0, () => kin(s.mK, s.P1) + kin(s.mL, s.Q1) - kin(s.mK, s.P2) - kin(s.mL, s.P1 + s.Q1 - s.P2), () => s.mK * s.Q1 / s.P1, () => (s.P1 - s.P2) / s.mL, () => s.P2 / s.mK - s.Q2 / s.mL, () => kok((m) => (s.mK + m) * s.P2 / s.mK - s.P1, 0, 1e4)][s.kurgu](),
+} };
 
 module.exports = S;

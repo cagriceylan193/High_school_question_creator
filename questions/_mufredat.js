@@ -2247,4 +2247,8 @@ QB.curriculum({
   "fiz12-momentum-net-itme-ters-orta": 12,  // FİZ.12.1.3
   "fiz12-momentum-net-itme-iki-evre-zor": 12,  // FİZ.12.1.3
   "fiz12-momentum-net-itme-acik": 12,  // FİZ.12.1.3
+  "fiz12-momentum-iki-cisim-pt-kolay": 12,  // FİZ.12.1.4
+  "fiz12-momentum-iki-cisim-pt-ters-orta": 12,  // FİZ.12.1.4
+  "fiz12-momentum-iki-cisim-pt-enerji-zor": 12,  // FİZ.12.1.4
+  "fiz12-momentum-iki-cisim-pt-acik": 12,  // FİZ.12.1.4
 });
