@@ -608,4 +608,8 @@ QB.curriculum({
   "mat-11-kosullu-orta": 11,
   "mat-11-olasilik-durum-zor": 11,
   "yazili-mat-11-olasilik-deney": 11,
+  "mat-11-trig-temel-kolay": 11,
+  "mat-11-trig-olcum-orta": 11,
+  "mat-11-trig-uygulama-zor": 11,
+  "yazili-mat-11-trig-uygulama": 11,
 });
