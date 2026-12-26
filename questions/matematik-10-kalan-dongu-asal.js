@@ -327,7 +327,7 @@
     },
     // --- çarpan dikdörtgenleri ---
     {
-      vars: { t: { min: 1, max: 23 }, N: "pick(t, 40, 48, 54, 60, 72, 80, 90, 96, 108, 120, 150, 160, 162, 180, 200, 216, 240, 270, 288, 300, 320, 360, 384)", a: "pick(t, 3, 4, 1, 2, 3, 4, 1, 5, 2, 3, 1, 5, 1, 2, 3, 3, 4, 1, 5, 2, 6, 3, 7)", b: "pick(t, 0, 1, 3, 1, 2, 0, 2, 1, 3, 1, 1, 0, 4, 2, 0, 3, 1, 3, 2, 1, 0, 2, 1)", c: "pick(t, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 2, 1, 0, 1, 2, 0, 1, 1, 0, 2, 1, 1, 0)", kisa: "pick(t, 5, 6, 6, 6, 8, 8, 9, 8, 9, 10, 10, 10, 9, 12, 10, 12, 15, 15, 16, 15, 16, 18, 16)", tau: "(a + 1) * (b + 1) * (c + 1)", sf: "2^(a % 2) * 3^(b % 2) * 5^(c % 2)" },
+      vars: { t: { min: 1, max: 26 }, N: "pick(t, 40, 48, 54, 60, 72, 80, 90, 96, 108, 120, 150, 160, 162, 180, 200, 216, 240, 270, 288, 300, 320, 360, 384, 432, 450, 480)", a: "pick(t, 3, 4, 1, 2, 3, 4, 1, 5, 2, 3, 1, 5, 1, 2, 3, 3, 4, 1, 5, 2, 6, 3, 7, 4, 1, 5)", b: "pick(t, 0, 1, 3, 1, 2, 0, 2, 1, 3, 1, 1, 0, 4, 2, 0, 3, 1, 3, 2, 1, 0, 2, 1, 3, 2, 1)", c: "pick(t, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 2, 1, 0, 1, 2, 0, 1, 1, 0, 2, 1, 1, 0, 0, 2, 1)", kisa: "pick(t, 5, 6, 6, 6, 8, 8, 9, 8, 9, 10, 10, 10, 9, 12, 10, 12, 15, 15, 16, 15, 16, 18, 16, 18, 18, 20)", tau: "(a + 1) * (b + 1) * (c + 1)", sf: "2^(a % 2) * 3^(b % 2) * 5^(c % 2)" },
       where: ["sf > 1"],
       text: gir("Ela'nın {N} tane özdeş kare kartonu vardır. Kartonların tamamını kullanarak dolu dikdörtgenler kurmayı deniyor (döndürülünce aynı olan dikdörtgenler bir sayılır, kare de dikdörtgendir).",
         "Ela has {N} identical square cards. She tries to build filled rectangles using all of them (rectangles that match after turning count once; a square is a rectangle).",

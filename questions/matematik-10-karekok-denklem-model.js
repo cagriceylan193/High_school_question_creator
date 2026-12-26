@@ -41,7 +41,7 @@
         } }),
     scenarios: [
       {},
-      KP({ m: { min: 2, max: 9 }, b: { min: -2, max: 6 }, r: "b + m", a: "m * m - r", s: "2 * b + 1 - r", x: "r", d1: "r + 1", d2: "2 * b + 1", d3: "r - 1", d4: "m" }, ["a > 0", "a <= 60", "b != 0", "s != 0", "r != m"],
+      KP({ m: { min: 2, max: 11 }, b: { min: -3, max: 8 }, r: "b + m", a: "m * m - r", s: "2 * b + 1 - r", x: "r", d1: "abs(s)", d2: "m", d3: "r + abs(s)", d4: "r * abs(s)" }, ["a > 0", "a <= 110", "b != 0", "s != 0", "r != m"],
         T("Şekilde y = √(x + {a}) eğrisi ile y = x {if:b < 0|+ {=0-b}|− {b}} doğrusu çizilmiştir. Eğri ile doğrunun kesişim noktasının apsisi kaçtır?",
           "The figure shows the curve y = √(x + {a}) and the line y = x {if:b < 0|+ {=0-b}|− {b}}. What is the x-coordinate of their intersection point?",
           "Die Abbildung zeigt die Kurve y = √(x + {a}) und die Gerade y = x {if:b < 0|+ {=0-b}|− {b}}. Wie lautet die x-Koordinate ihres Schnittpunkts?"),
@@ -59,7 +59,7 @@
             s.add(f.line(X(x0), Y(x0 - v.b), X(x1), Y(x1 - v.b), "ln thick"), f.circle(X(v.r), Y(v.m), 4, "dot"), f.line(X(v.r), Y(v.m), X(v.r), Y(0), "dash"), yaz(f, X(v.r), Y(0) + 14, "?"), yaz(f, 60, 24, "y = √(x + " + f.n(v.a) + ")", { size: 11, a: "start" }), yaz(f, 60, 42, "y = x " + (v.b < 0 ? "+ " + f.n(-v.b) : "− " + f.n(v.b)), { size: 11, a: "start" }));
             return s;
           } }),
-      KP({ j: { min: 2, max: 12 }, k: { values: [1.5, 2, 2.5, 3] }, L: "j / 4", d: "(k * k - 1) * L", x: "L", d1: "d / (k - 1)", d2: "d / (k * k)", d3: "d / (k * k + 1)", d4: "d" }, ["d <= 25", "d >= 0.5", "round(100 * d) == 100 * d"],
+      KP({ j: { min: 2, max: 20 }, k: { values: [1.5, 2, 2.5, 3] }, L: "j / 5", d: "(k * k - 1) * L", x: "L", d1: "d / (k - 1)", d2: "d / (k * k)", d3: "d / (k * k + 1)", d4: "d" }, ["d <= 25", "d >= 0.5", "round(100 * d) == 100 * d"],
         T("Bir sarkacın periyodu yaklaşık T = 2√L saniyedir (L metre olarak ip boyu). İpin boyu {d} m uzatılınca periyot {k} katına çıkıyor. İpin ilk boyu kaç metredir?",
           "The period of a pendulum is about T = 2√L seconds (L is the string length in metres). When the string is made {d} m longer, the period becomes {k} times as long. How long was the string at first, in metres?",
           "Die Schwingungsdauer eines Pendels ist etwa T = 2√L Sekunden (L: Fadenlänge in Metern). Verlängert man den Faden um {d} m, wird die Schwingungsdauer {k}-mal so groß. Wie lang war der Faden anfangs in Metern?"),
@@ -196,7 +196,7 @@
         } }),
     scenarios: [
       {},
-      KP({ x: { min: 1, max: 5 }, a: { min: 8, max: 30 }, b: { min: 6, max: 24 }, R: "(a - x) * (b - x)", d1: "2 * x", d2: "(a * b - R) / (a + b)", d3: "x + 1", d4: "b - x" }, ["a > b", "b - x >= 4"],
+      KP({ x: { min: 1, max: 5 }, a: { min: 8, max: 30 }, b: { min: 6, max: 24 }, R: "(a - x) * (b - x)", d1: "2 * x", d2: "(a * b - R) / (a + b)", d3: "a - x", d4: "b - x" }, ["a > b", "b - x >= 4"],
         T("{a} m × {b} m boyutlarındaki dikdörtgen bahçenin içine, şekildeki gibi kenarlara paralel, eşit genişlikte iki dik yol yapılmıştır. Yollar dışında kalan yeşil alan {R} m² olduğuna göre yolun genişliği kaç metredir?",
           "Inside a rectangular garden {a} m × {b} m two perpendicular paths of equal width, parallel to the sides, are built as shown. The remaining green area is {R} m². How wide is each path, in metres?",
           "In einem rechteckigen Garten von {a} m × {b} m werden wie abgebildet zwei senkrecht zueinander verlaufende, gleich breite Wege angelegt. Die verbleibende Grünfläche ist {R} m². Wie breit ist ein Weg in Metern?"),
