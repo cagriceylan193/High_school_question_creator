@@ -524,6 +524,7 @@
     "matematik-9-yuvarlama-kuyruk-simetri.js",
     "matematik-12-polinom-model.js",
     "matematik-12-kati-olcu.js",
+    "matematik-12-cember-daire.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

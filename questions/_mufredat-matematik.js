@@ -532,4 +532,8 @@ QB.curriculum({
   "mat-12-kati-birlesik": 12,
   "mat-12-kati-iki-adim": 12,
   "yazili-mat-12-kati-tasarim": 12,
+  "mat-12-cember-aci-kolay": 12,
+  "mat-12-daire-bolge-model": 12,
+  "mat-12-cember-uzunluk-zor": 12,
+  "yazili-mat-12-daire-model": 12,
 });
