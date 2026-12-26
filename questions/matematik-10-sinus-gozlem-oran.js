@@ -177,11 +177,11 @@
   const kuleFig = (v, f) => {
     const x1 = (v.h * v.m1) / v.n1, x2 = (v.h * v.m2) / v.n2;
     const P = sigdir([[0, 0], [x1, 0], [x1, v.h]], 36, 30, 240, 128), A = P([0, 0]), B = P([x1 - x2, 0]), O = P([x1, 0]), Tp = P([x1, v.h]);
-    const s = f.svg(320, 196);
+    const s = f.svg(320, 214);
     s.add(zemin(f, 14, 306, A[1]), kule(f, O[0], O[1], Tp[1]), cizgi(f, A, Tp, "dash"), cizgi(f, B, Tp, "dash"));
     aci(f, s, A, O, Tp, 24, "α");
     aci(f, s, B, O, Tp, 17, "β");
-    s.add(f.circle(A[0], A[1], 3.5, "dot"), f.circle(B[0], B[1], 3.5, "dot"), et(f, A[0], A[1] + 17, "A"), et(f, B[0], B[1] + 17, "B"), et(f, (A[0] + B[0]) / 2, A[1] + 17, v.d + " m"), et(f, O[0] + 13, (O[1] + Tp[1]) / 2, "?", { a: "start" }));
+    s.add(f.circle(A[0], A[1], 3.5, "dot"), f.circle(B[0], B[1], 3.5, "dot"), et(f, A[0], A[1] + 17, "A"), et(f, B[0], B[1] + 17, "B"), f.dimH(A[0], B[0], A[1] + 32, v.d + " m"), et(f, O[0] + 13, (O[1] + Tp[1]) / 2, "?", { a: "start" }));
     return s;
   };
   // 2: pencereden direk
@@ -233,7 +233,7 @@
 
   add({
     id: "mat-10-iki-gozlem-acisi", topic: "mat-trigonometri", level: 3,
-    ...K({ i: { min: 1, max: 10 }, k: { min: 2, max: 9 }, n1: "pick(i, 1, 1, 2, 3, 3, 1, 1, 2, 1, 4)", m1: "pick(i, 2, 2, 3, 4, 4, 1, 1, 3, 2, 3)", n2: "pick(i, 1, 3, 1, 1, 3, 4, 2, 3, 2, 2)", m2: "pick(i, 1, 4, 1, 1, 2, 3, 1, 2, 3, 1)",
+    ...K({ i: { min: 1, max: 10 }, k: { min: 2, max: 9 }, n1: "pick(i, 1, 1, 2, 3, 3, 1, 1, 2, 1, 4)", m1: "pick(i, 2, 2, 3, 4, 4, 1, 1, 3, 2, 3)", n2: "pick(i, 1, 3, 1, 1, 3, 4, 2, 3, 2, 4)", m2: "pick(i, 1, 4, 1, 1, 2, 3, 1, 2, 3, 1)",
         h: "12 * k", d: "h * m1 / n1 - h * m2 / n2", x: "h", d1: "h * m1 / n1", d2: "d * n1 / m1", d3: "d * n2 / m2", d4: "d * (n2 / m2 - n1 / m1)" }, [],
       T("Düz bir arazide A noktasındaki gözlemci bir kulenin tepesini α yükseliş açısıyla görüyor. Kuleye doğru {d} m yürüyüp B noktasına gelince yükseliş açısı β oluyor (şekil). tan α = " + oranYaz("n1", "m1") + " ve tan β = " + oranYaz("n2", "m2") + " olduğuna göre kulenin yüksekliği kaç m'dir? (Gözlemcinin boyu önemsenmeyecektir.)",
         "On level ground an observer at A sees the top of a tower at an elevation angle α. After walking {d} m towards the tower to B, the angle is β (figure). Given tan α = " + oranYaz("n1", "m1") + " and tan β = " + oranYaz("n2", "m2") + ", how tall is the tower, in m? (Ignore the observer's height.)",
