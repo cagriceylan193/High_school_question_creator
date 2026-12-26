@@ -564,4 +564,8 @@ QB.curriculum({
   "mat-11-olasilik-uygulama": 11,
   "mat-11-olasilik-iki-adim-zor": 11,
   "yazili-mat-11-olasilik-durum": 11,
+  "mat-11-serpme-okuma-kolay": 11,
+  "mat-11-egilim-dogrusu-orta": 11,
+  "mat-11-veri-iki-adim-zor": 11,
+  "yazili-mat-11-veri-inceleme": 11,
 });

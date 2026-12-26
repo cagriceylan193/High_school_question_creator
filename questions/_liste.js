@@ -532,6 +532,7 @@
     "matematik-11-analitik-model.js",
     "matematik-11-fonksiyon-model.js",
     "matematik-11-olasilik-model.js",
+    "matematik-11-veri-iliski.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
