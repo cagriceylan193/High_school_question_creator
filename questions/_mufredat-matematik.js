@@ -580,4 +580,8 @@ QB.curriculum({
   "mat-12-cember-uygulama": 12,
   "mat-12-cember-cizim-zor": 12,
   "yazili-mat-12-cember-tasarim": 12,
+  "mat-12-kati-temel-kolay": 12,
+  "mat-12-kati-uygulama": 12,
+  "mat-12-kati-kesit-zor": 12,
+  "yazili-mat-12-kati-proje": 12,
 });
