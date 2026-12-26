@@ -118,7 +118,7 @@
         return g.s;
       },
       (v, f) => {
-        const k = v.a * v.j, x0 = Math.min(-v.j - 0.5, v.r - v.j - 1), x1 = v.r + v.j + 1.5, g = duz(f, x0, x1, -1.3 * k, 1.7 * k, { O: false });
+        const k = v.a * v.j, x0 = Math.min(-v.j - 0.5, v.r - v.j - 1), x1 = v.r + v.j + 1.5, g = duz(f, x0, x1, -1.3 * k, 1.85 * k, { O: false, kes: true });
         g.bolge([[v.r - v.j, 0], [v.r, -k], [v.r + v.j, 0]]);
         [[0, 0, "dash"], [v.r, -k, "plot"]].forEach(([h, d, cls]) => { g.dogru(-v.a, v.a * h + d, cls, x0, h); g.dogru(v.a, -v.a * h + d, cls, h, x1); });
         acik(g, f, [["f(x) = " + (v.a === 1 ? "" : v.a) + "|x|", "dash"], ["g", "plot"]]);
@@ -203,7 +203,7 @@
       },
       (v, f) => {
         const a = v.i === 3 ? 4 : 3, m = v.i === 1 ? 1 : 2, w = v.u * [2, 5, 3][v.i - 1], n = a * v.u - m * (v.h - v.u), top = a * w;
-        const x0 = Math.min(-0.5, v.h - v.u * 1.6), x1 = v.h + w * 1.15, g = duz(f, x0, x1, -0.14 * top, 1.34 * top, { kes: true });
+        const x0 = Math.min(-0.5, v.h - v.u * 1.6), x1 = v.h + w * 1.15, g = duz(f, x0, x1, -0.14 * top, 1.34 * top, { kes: true, O: false });
         g.bolge([[v.h - v.u, a * v.u], [v.h, 0], [v.h + w, a * w]]);
         g.dogru(-a, a * v.h, "plot", x0, v.h); g.dogru(a, -a * v.h, "plot", v.h, x1); g.dogru(m, n, "ln thick", x0, x1);
         acik(g, f, [["y = " + a + "|x − " + v.h + "|", "plot"], [dnk(m, n), "ln thick"]]);
