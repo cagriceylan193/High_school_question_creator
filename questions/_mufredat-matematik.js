@@ -553,4 +553,5 @@ QB.curriculum({
   "mat-9-dogru-bolge-alan": 9,
   "mat-9-grafik-oteleme": 9,
   "mat-9-mutlak-konum": 9,
+  "mat-9-mutlak-bolge": 9,
 });

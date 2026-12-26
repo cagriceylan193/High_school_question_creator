@@ -46,4 +46,24 @@ S["mat-9-mutlak-konum"] = (s) => {
   let en = Infinity; for (let x = 0; x <= yer; x += 0.5) en = Math.min(en, top(x));
   return yuv(top(yer) - en);
 };
+
+// mutlak değerli bölgeler ve uzunluklar: kesişimleri tarayıp alanı dilimlerle toplayarak
+S["mat-9-mutlak-bolge"] = (s) => {
+  const kk = s.kurgu || 1, m = Math.abs;
+  if (kk === 1) return alan(() => s.k, (x) => s.a * m(x - s.h) + s.c, -60, 60);
+  if (kk === 2) {
+    const k = s.a * s.j, S0 = s.a * s.j * s.j;
+    const a = dene((a) => m(alan(() => k, (x) => a * m(x - s.h), -30, 40) - S0) < 0.02, 1, 10, 1);
+    return a * m(s.z - s.h);
+  }
+  if (kk === 3) { const M = [1, 2, 2][s.i - 1], A = [3, 3, 4][s.i - 1], n = s.n; return alan((x) => M * x + n, (x) => A * m(x - s.h), -40, 80); }
+  if (kk === 4) {
+    // eğim, ışının x = 0'daki yüksekliğinden bulunur; K yüksekliğindeki iki nokta taranır
+    const egim = s.H / s.h, L = []; for (let i = 0; i <= 100000; i++) { const x = i / 1000; const y0 = egim * m(x - s.h) - s.K, y1 = egim * m(x + 0.001 - s.h) - s.K; if (y0 === 0 || y0 * y1 < 0) L.push(x); }
+    return L.length >= 2 ? Math.round((L[L.length - 1] - L[0]) * 2) / 2 : NaN;
+  }
+  const a = s.c / (s.B / 2), n = 200000; let uz = 0; const d = s.B / n;
+  for (let i = 0; i < n; i++) { const x = -s.B / 2 + (i + 0.5) * d; if (s.c - a * m(x) >= s.H) uz += d; }
+  return Math.round(uz * 2) / 2;
+};
 module.exports = S;

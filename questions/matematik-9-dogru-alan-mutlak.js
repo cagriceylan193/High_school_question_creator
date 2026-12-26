@@ -30,14 +30,15 @@
     let kx = 262 / (x1 - x0), ky = (alt - ust) / (y1 - y0), sol = 34;
     if (o.es) { const k = Math.min(kx, ky); sol += (262 - k * (x1 - x0)) / 2; kx = ky = k; }
     const X = (v) => sol + (v - x0) * kx, Y = (v) => alt - (v - y0) * ky;
+    const tavan = o.kes ? y1 - 0.08 * (y1 - y0) : y1; // çizgiler "y" etiketine uzanmasın
     s.add(f.arrow(X(x0), Y(0), X(x1) + 14, Y(0), "thin"), f.arrow(X(0), Y(y0), X(0), Y(y1) - 4, "thin"));
     s.add(f.text(X(x1) + 14, Y(0) + 11, "x", { size: 11 }), f.text(X(0) - 9, Y(y1), "y", { size: 11 }));
     if (o.O !== false) s.add(f.text(X(0) - 8, Y(0) + 11, "O", { size: 11 }));
     // y = m·x + n doğrusunun pencere içindeki parçası
     const uc = (m, n, a = x0, b = x1) => {
       let l = a, r = b;
-      if (m > 0) { l = Math.max(l, (y0 - n) / m); r = Math.min(r, (y1 - n) / m); }
-      if (m < 0) { l = Math.max(l, (y1 - n) / m); r = Math.min(r, (y0 - n) / m); }
+      if (m > 0) { l = Math.max(l, (y0 - n) / m); r = Math.min(r, (tavan - n) / m); }
+      if (m < 0) { l = Math.max(l, (tavan - n) / m); r = Math.min(r, (y0 - n) / m); }
       return [[X(l), Y(m * l + n)], [X(r), Y(m * r + n)]];
     };
     const dogru = (m, n, cls, a, b) => { const [p, q] = uc(m, n, a, b); s.add(f.line(p[0], p[1], q[0], q[1], cls)); return [p, q]; };
@@ -186,14 +187,14 @@
     ],
     "mat-9-mutlak-bolge": [
       (v, f) => {
-        const H = v.a * v.d, k = v.c + H, x0 = Math.min(-0.5, v.h - v.d * 1.3), x1 = v.h + v.d * 1.3, g = duz(f, x0, x1, -0.14 * k, 1.34 * k);
+        const H = v.a * v.d, k = v.c + H, x0 = Math.min(-0.5, v.h - v.d * 1.3), x1 = v.h + v.d * 1.3, g = duz(f, x0, x1, -0.14 * k, 1.4 * k, { kes: true });
         g.bolge([[v.h - v.d, k], [v.h, v.c], [v.h + v.d, k]]);
         g.dogru(-v.a, v.a * v.h + v.c, "plot", x0, v.h); g.dogru(v.a, -v.a * v.h + v.c, "plot", v.h, x1); g.dogru(0, k, "ln thick");
         acik(g, f, [["y = " + (v.a === 1 ? "" : v.a) + "|x − " + v.h + "| + " + v.c, "plot"], ["y = " + k, "ln thick"]]);
         return g.s;
       },
       (v, f) => {
-        const k = v.a * v.j, x0 = Math.min(-0.5, v.h - v.j * 1.35), x1 = v.h + v.j * 1.35, g = duz(f, x0, x1, -0.24 * k, 1.34 * k);
+        const k = v.a * v.j, x0 = Math.min(-0.5, v.h - v.j * 1.35), x1 = v.h + v.j * 1.35, g = duz(f, x0, x1, -0.24 * k, 1.4 * k, { kes: true });
         g.bolge([[v.h - v.j, k], [v.h, 0], [v.h + v.j, k]]);
         g.dogru(-v.a, v.a * v.h, "plot", x0, v.h); g.dogru(v.a, -v.a * v.h, "plot", v.h, x1); g.dogru(0, k, "ln thick");
         g.s.add(et(f, g.X(v.h), g.Y(k * 0.68), String(v.a * v.j * v.j), { size: 12 }), et(f, g.X(v.h), g.Y(0) + 11, String(v.h)));
@@ -202,7 +203,7 @@
       },
       (v, f) => {
         const a = v.i === 3 ? 4 : 3, m = v.i === 1 ? 1 : 2, w = v.u * [2, 5, 3][v.i - 1], n = a * v.u - m * (v.h - v.u), top = a * w;
-        const x0 = Math.min(-0.5, v.h - v.u * 1.6), x1 = v.h + w * 1.15, g = duz(f, x0, x1, -0.14 * top, 1.25 * top);
+        const x0 = Math.min(-0.5, v.h - v.u * 1.6), x1 = v.h + w * 1.15, g = duz(f, x0, x1, -0.14 * top, 1.34 * top, { kes: true });
         g.bolge([[v.h - v.u, a * v.u], [v.h, 0], [v.h + w, a * w]]);
         g.dogru(-a, a * v.h, "plot", x0, v.h); g.dogru(a, -a * v.h, "plot", v.h, x1); g.dogru(m, n, "ln thick", x0, x1);
         acik(g, f, [["y = " + a + "|x − " + v.h + "|", "plot"], [dnk(m, n), "ln thick"]]);
@@ -224,7 +225,7 @@
         s.add(f.polyline([[X(-v.B / 2), Y(0)], [X(0), Y(v.c)], [X(v.B / 2), Y(0)]], "ln thick"), f.line(X(-v.B / 2), Y(0), X(v.B / 2), Y(0), "ln"), f.line(X(-v.B / 2), Y(0), X(-v.B / 2), 170, "thin"), f.line(X(v.B / 2), Y(0), X(v.B / 2), 170, "thin"));
         s.add(f.line(X(-yari), Y(v.H), X(yari), Y(v.H), "plot"), f.line(X(0), Y(0), X(0), Y(v.c), "dash"));
         olcuH(s, f, X(-v.B / 2), X(v.B / 2), 170, v.B + " m");
-        s.add(et(f, X(0) + 5, Y(v.H) - 9, "?", { size: 14, a: "start" }), et(f, 160, 16, f.t({ tr: "tepe: ", en: "ridge: ", de: "First: " }) + v.c + " m, " + f.t({ tr: "kiriş: ", en: "beam: ", de: "Balken: " }) + v.H + " m"));
+        s.add(et(f, X(0) + 5, Y(v.H) + (2 * v.H < v.c ? -10 : 12), "?", { size: 14, a: "start" }), et(f, 160, 16, f.t({ tr: "tepe: ", en: "ridge: ", de: "First: " }) + v.c + " m, " + f.t({ tr: "kiriş: ", en: "beam: ", de: "Balken: " }) + v.H + " m"));
         return s;
       },
     ],
@@ -359,6 +360,49 @@
         S(["Toplam |x − {p}| + |x − {q}| + |x − {rr}| ortadaki durakta (x = {q}) en küçüktür: {rr} − {p} = {=rr-p} km.", "Şimdiki toplam: {=s-p} + {=s-q} + {=s-rr} = {=3*s-p-q-rr} km.", "Azalma: {=3*s-p-q-rr} − {=rr-p} = {x} km."],
           ["The sum |x − {p}| + |x − {q}| + |x − {rr}| is smallest at the middle stop (x = {q}): {rr} − {p} = {=rr-p} km.", "Current sum: {=s-p} + {=s-q} + {=s-rr} = {=3*s-p-q-rr} km.", "Decrease: {=3*s-p-q-rr} − {=rr-p} = {x} km."],
           ["Die Summe |x − {p}| + |x − {q}| + |x − {rr}| ist an der mittleren Haltestelle (x = {q}) am kleinsten: {rr} − {p} = {=rr-p} km.", "Aktuelle Summe: {=s-p} + {=s-q} + {=s-rr} = {=3*s-p-q-rr} km.", "Abnahme: {=3*s-p-q-rr} − {=rr-p} = {x} km."]), { unit: "km" }),
+    ],
+  });
+  // ---------- 8) Mutlak değer grafiğiyle bölge ve uzunluk ----------
+  add({
+    id: "mat-9-mutlak-bolge", topic: "mat-mutlak",
+    ...K({ a: { min: 1, max: 3 }, h: { min: 1, max: 6 }, c: { min: 1, max: 5 }, i: { min: 1, max: 4 }, d: "i * pick(a, 2, 2, 3)", H: "a * d", k: "c + H", x: "H * H / a", d1: "2 * H * H / a", d2: "k * k / a", d3: "H * H / (2 * a)", d4: "k * H / a" }, ["k <= 30", "x <= 150"],
+      T("Şekilde denklemleri verilen mutlak değer grafiği ile yatay doğru arasında kalan boyalı bölgenin alanı kaç birimkaredir?",
+        "The figure gives the equations of an absolute value graph and a horizontal line. What is the area, in square units, of the shaded region between them?",
+        "Die Abbildung enthält die Gleichungen eines Betragsgraphen und einer waagerechten Geraden. Wie groß ist in Flächeneinheiten das gefärbte Gebiet zwischen ihnen?"),
+      S(["Tepe noktası ({h}, {c}), yatay doğru y = {k}; yükseklik {k} − {c} = {H}.", "Kesişim: {a} · |x − {h}| = {H}, |x − {h}| = {d}; taban {=2*d} birim.", "Alan = {=2*d} · {H} ÷ 2 = {x}."],
+        ["The vertex is ({h}, {c}) and the line is y = {k}; height {k} − {c} = {H}.", "Intersections: {a} · |x − {h}| = {H}, |x − {h}| = {d}; base {=2*d}.", "Area = {=2*d} · {H} ÷ 2 = {x}."],
+        ["Scheitel ({h}, {c}), Gerade y = {k}; Höhe {k} − {c} = {H}.", "Schnittpunkte: {a} · |x − {h}| = {H}, |x − {h}| = {d}; Grundseite {=2*d}.", "Fläche = {=2*d} · {H} ÷ 2 = {x}."])),
+    // Kurgular: yatay doğruyla alan, alandan katsayı, eğik doğruyla alan, lazer ışını, çatı kirişi
+    scenarios: [
+      {},
+      K({ a: { min: 2, max: 5 }, j: { min: 2, max: 6 }, h: { min: 2, max: 6 }, e: { min: 1, max: 6 }, sg: { min: 0, max: 1 }, z: "h - e + 2 * e * sg", x: "a * e", d1: "a", d2: "e", d3: "a * (z + h)", d4: "2 * a * e" }, ["z >= 0", "a != e", "e != 2"],
+        T("a pozitif olmak üzere f(x) = a|x − {h}| fonksiyonunun grafiği ile y = {=a*j} doğrusu arasında kalan bölgenin alanı {=a*j*j} birimkaredir (şekil). f({z}) kaçtır?",
+          "For a positive a, the region between the graph of f(x) = a|x − {h}| and the line y = {=a*j} has area {=a*j*j} square units (figure). What is f({z})?",
+          "Für ein positives a hat das Gebiet zwischen dem Graphen von f(x) = a|x − {h}| und der Geraden y = {=a*j} den Flächeninhalt {=a*j*j} (Abbildung). Wie groß ist f({z})?"),
+        S(["Kesişim: a|x − {h}| = {=a*j}, |x − {h}| = {=a*j} ÷ a; taban {=2*a*j} ÷ a.", "Alan: ({=2*a*j} ÷ a) · {=a*j} ÷ 2 = {=a*j*j}, buradan a = {a}.", "f({z}) = {a} · |{z} − {h}| = {x}."],
+          ["Intersections: a|x − {h}| = {=a*j}, |x − {h}| = {=a*j} ÷ a; base {=2*a*j} ÷ a.", "Area: ({=2*a*j} ÷ a) · {=a*j} ÷ 2 = {=a*j*j}, so a = {a}.", "f({z}) = {a} · |{z} − {h}| = {x}."],
+          ["Schnittpunkte: a|x − {h}| = {=a*j}, |x − {h}| = {=a*j} ÷ a; Grundseite {=2*a*j} ÷ a.", "Fläche: ({=2*a*j} ÷ a) · {=a*j} ÷ 2 = {=a*j*j}, also a = {a}.", "f({z}) = {a} · |{z} − {h}| = {x}."])),
+      K({ i: { min: 1, max: 3 }, u: { min: 1, max: 5 }, h: { min: 2, max: 7 }, A: "pick(i, 3, 3, 4)", M: "pick(i, 1, 2, 2)", w: "u * pick(i, 2, 5, 3)", n: "A * u - M * (h - u)", x: "A * u * w", d1: "2 * A * u * w", d2: "(u + w) * A * w / 2", d3: "(u + w) * A * u / 2", d4: "(u + w) * A * (u + w) / 2" }, [],
+        T("Şekilde denklemleri verilen mutlak değer grafiği ile eğik doğru arasında kalan üçgensel bölgenin alanı kaç birimkaredir?",
+          "The figure gives the equations of an absolute value graph and a slanted line. What is the area, in square units, of the triangular region between them?",
+          "Die Abbildung enthält die Gleichungen eines Betragsgraphen und einer schrägen Geraden. Wie groß ist in Flächeneinheiten das dreieckige Gebiet zwischen ihnen?"),
+        S(["Kesişimler: {A}|x − {h}| = {if:M==1||{M}}x {if:n<0|− {=abs(n)}|+ {n}} denkleminden x = {=h-u} ve x = {=h+w}.", "Köşeler: ({=h-u}, {=A*u}), ({h}, 0), ({=h+w}, {=A*w}).", "Alan = {x}."],
+          ["Intersections: {A}|x − {h}| = {if:M==1||{M}}x {if:n<0|− {=abs(n)}|+ {n}} gives x = {=h-u} and x = {=h+w}.", "Vertices: ({=h-u}, {=A*u}), ({h}, 0), ({=h+w}, {=A*w}).", "Area = {x}."],
+          ["Schnittpunkte: {A}|x − {h}| = {if:M==1||{M}}x {if:n<0|− {=abs(n)}|+ {n}} liefert x = {=h-u} und x = {=h+w}.", "Ecken: ({=h-u}, {=A*u}), ({h}, 0), ({=h+w}, {=A*w}).", "Fläche = {x}."])),
+      K({ H: { min: 2, max: 6 }, h: { min: 3, max: 12 }, K: { min: 1, max: 5 }, x: "2 * K * h / H", d1: "K * h / H", d2: "h + K * h / H", d3: "h - K * h / H", d4: "2 * h" }, ["K < H", "2 * x == round(2 * x)", "x <= 20"],
+        T("Sol duvarda yerden {H} m yüksekteki bir lazerden çıkan ışın, duvardan {h} m uzakta yerdeki aynaya çarpıp aynı eğimle yükseliyor. Duvardan x m uzakta ışının yerden yüksekliği y = a|x − {h}| metredir (şekil). Işın yerden {K} m yükseklikte iki noktadan geçer; bu iki nokta arasındaki yatay uzaklık kaç metredir?",
+          "A laser on the left wall, {H} m above the floor, sends a beam that hits a floor mirror {h} m from the wall and rises with the same slope. At x m from the wall the beam is y = a|x − {h}| metres high (figure). It is {K} m above the floor at two points. How many metres apart are they horizontally?",
+          "Ein Laser an der linken Wand, {H} m über dem Boden, sendet einen Strahl, der {h} m von der Wand entfernt auf einen Bodenspiegel trifft und mit gleicher Steigung aufsteigt. In x m Abstand von der Wand ist der Strahl y = a|x − {h}| Meter hoch (Abbildung). Er ist an zwei Stellen {K} m über dem Boden. Wie viele Meter liegen diese waagerecht auseinander?"),
+        S(["x = 0 için y = {H}: a · {h} = {H}, a = {H} ÷ {h}.", "{H} ÷ {h} · |x − {h}| = {K}, |x − {h}| = {=K*h/H:2}.", "İki nokta arasındaki uzaklık = 2 · {=K*h/H:2} = {x} m."],
+          ["At x = 0, y = {H}: a · {h} = {H}, a = {H} ÷ {h}.", "{H} ÷ {h} · |x − {h}| = {K}, |x − {h}| = {=K*h/H:2}.", "Distance = 2 · {=K*h/H:2} = {x} m."],
+          ["Bei x = 0 ist y = {H}: a · {h} = {H}, a = {H} ÷ {h}.", "{H} ÷ {h} · |x − {h}| = {K}, |x − {h}| = {=K*h/H:2}.", "Abstand = 2 · {=K*h/H:2} = {x} m."]), { unit: "m" }),
+      K({ c: { min: 2, max: 6 }, B: { min: 6, max: 16 }, H: { min: 1, max: 4 }, x: "B * (c - H) / c", d1: "B * H / c", d2: "B * (c - H) / (2 * c)", d3: "B - H", d4: "B - 2 * H" }, ["H < c", "2 * x == round(2 * x)", "H != c / 2", "B >= 2 * c"],
+        T("Bir evin çatı kesiti f(x) = {c} − a|x| fonksiyonunun grafiğidir; x, ortadan yatay uzaklık (m), f(x) ise tabandan yüksekliktir. Çatı tabanı {B} m genişliğindedir (şekil). Tabandan {H} m yükseğe konan yatay kirişin uzunluğu kaç metredir?",
+          "The cross-section of a roof is the graph of f(x) = {c} − a|x|, where x is the horizontal distance from the middle and f(x) the height above the base, in metres. The base of the roof is {B} m wide (figure). How long, in metres, is a horizontal beam placed {H} m above the base?",
+          "Der Querschnitt eines Daches ist der Graph von f(x) = {c} − a|x|, wobei x der waagerechte Abstand von der Mitte und f(x) die Höhe über der Grundlinie in Metern ist. Die Dachgrundlinie ist {B} m breit (Abbildung). Wie lang ist in Metern ein waagerechter Balken {H} m über der Grundlinie?"),
+        S(["Taban uçlarında x = {=B/2:1} ve f = 0: {c} − a · {=B/2:1} = 0, a = {=2*c} ÷ {B}.", "Kirişte f(x) = {H}: |x| = ({c} − {H}) ÷ a = {=(c-H)*B/(2*c):2}.", "Kirişin uzunluğu = 2 · {=(c-H)*B/(2*c):2} = {x} m."],
+          ["At the ends of the base x = {=B/2:1} and f = 0: {c} − a · {=B/2:1} = 0, a = {=2*c} ÷ {B}.", "On the beam f(x) = {H}: |x| = ({c} − {H}) ÷ a = {=(c-H)*B/(2*c):2}.", "Beam length = 2 · {=(c-H)*B/(2*c):2} = {x} m."],
+          ["An den Enden der Grundlinie ist x = {=B/2:1} und f = 0: {c} − a · {=B/2:1} = 0, a = {=2*c} ÷ {B}.", "Am Balken f(x) = {H}: |x| = ({c} − {H}) ÷ a = {=(c-H)*B/(2*c):2}.", "Balkenlänge = 2 · {=(c-H)*B/(2*c):2} = {x} m."]), { unit: "m" }),
     ],
   });
 })();
