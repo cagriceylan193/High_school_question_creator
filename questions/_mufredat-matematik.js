@@ -545,4 +545,6 @@ QB.curriculum({
   "mat-10-kosinus-iki-adim": 10,
   "mat-10-sinusle-alan": 10,
   "mat-10-ozel-aci": 10,
+  "mat-10-kati-birlesik": 10,
+  "mat-10-kati-trig": 10,
 });
