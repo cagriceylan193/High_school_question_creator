@@ -556,4 +556,8 @@ QB.curriculum({
   "mat-11-analitik-uygulama": 11,
   "mat-11-analitik-iki-adim-zor": 11,
   "yazili-mat-11-koordinat-plan": 11,
+  "mat-11-fonksiyon-ilk-adim": 11,
+  "mat-11-fonksiyon-uygulama": 11,
+  "mat-11-fonksiyon-iki-adim-zor": 11,
+  "yazili-mat-11-bileske-model": 11,
 });
