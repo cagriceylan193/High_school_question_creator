@@ -2234,4 +2234,8 @@ QB.curriculum({
   "fiz12-enerji-boy-grafik-ters-orta": 12,  // FİZ.12.2.2
   "fiz12-enerji-boy-grafik-uygulama-zor": 12,  // FİZ.12.2.2
   "fiz12-enerji-boy-grafik-acik": 12,  // FİZ.12.2.2
+  "fiz12-enerji-kuvvet-uzama-alan-kolay": 12,  // FİZ.12.2.3
+  "fiz12-enerji-kuvvet-uzama-alan-ters-orta": 12,  // FİZ.12.2.3
+  "fiz12-enerji-kuvvet-uzama-alan-donusum-zor": 12,  // FİZ.12.2.3
+  "fiz12-enerji-kuvvet-uzama-alan-acik": 12,  // FİZ.12.2.3
 });
