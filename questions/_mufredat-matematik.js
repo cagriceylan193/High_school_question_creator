@@ -596,4 +596,8 @@ QB.curriculum({
   "mat-11-veri-analiz-orta": 11,
   "mat-11-veri-analiz-zor": 11,
   "yazili-mat-11-veri-analiz": 11,
+  "mat-11-cokgen-dortgen-kolay": 11,
+  "mat-11-dortgen-alan-orta": 11,
+  "mat-11-dortgen-alan-zor": 11,
+  "yazili-mat-11-dortgen-alan": 11,
 });
