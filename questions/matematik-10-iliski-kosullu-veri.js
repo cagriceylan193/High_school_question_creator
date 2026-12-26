@@ -91,7 +91,7 @@
         vars: { N: { values: [200, 300, 400, 500, 600] }, w: { values: [20, 30, 40, 60, 70, 80] }, ka: { min: 5, max: 16 }, dd: { values: [-30, -20, -10, 10, 20, 30] }, ...FL,
           pA: "5 * ka", pB: "pA + dd * s3", nA: "N * w / 100", nB: "N - nA", a: "nA * pA / 100", c: "nB * pB / 100", Q: "if(s1 == 1, c * 100 / N, pB)" },
         where: ["pB >= 15", "pB <= 85", "(100 * c) % N == 0", "a % 1 == 0", "c % 1 == 0", "s1 == 1 || Q != c * 100 / N", "(a > c) == (s2 == 1)", "a != c"],
-        text: T("Merkezde ve köyde yaşayan {N} kişiye evcil hayvan besleyip beslemediği sorulmuştur. Mozaik grafikte sütun genişliği grubun tüm katılımcılar içindeki payını, koyu alt parça ise o grupta evcil hayvan besleyenlerin yüzdesini gösterir. Aşağıdaki yargıları inceleyiniz.",
+        text: T("Merkezde ve köyde yaşayan {N} kişiye evcil hayvan besleyip beslemediği sorulmuştur. Mozaik grafikte sütun genişliği grubun tüm katılımcılar içindeki payını, alt parça ise o grupta evcil hayvan besleyenlerin yüzdesini gösterir. Aşağıdaki yargıları inceleyiniz.",
           "{N} people living in a town centre or in a village were asked whether they keep a pet. In the mosaic chart the column width is the group's share of all respondents and the lower part is the percentage of pet owners in that group. Examine the statements below.",
           "{N} Personen aus dem Stadtzentrum oder einem Dorf wurden gefragt, ob sie ein Haustier halten. Im Mosaikdiagramm gibt die Säulenbreite den Anteil der Gruppe an allen Befragten an, der untere Teil den Anteil der Tierhalter in der Gruppe. Prüfe die folgenden Aussagen."),
         statements: Y3(
@@ -130,9 +130,9 @@
       },
       {
         vars: { ...taban, K0: "if(s1 == 1, d, if(c != d, c, 100 - pB))" }, where: [...W0, "s1 == 1 || K0 != d", "(2 * (a + c) > nA + nB) == (s2 == 1)"],
-        text: T("Bir spor merkezine hafta içi ve hafta sonu gelen üyelerin havuzu kullanıp kullanmadığı daire grafiklerinde gösterilmiştir (koyu dilim: havuzu kullananlar). Aşağıdaki yargıları inceleyiniz.",
-          "The pie charts show whether members of a sports centre who come on weekdays or at weekends use the pool (dark sector: pool users). Examine the statements below.",
-          "Die Kreisdiagramme zeigen, ob Mitglieder eines Sportzentrums, die werktags oder am Wochenende kommen, das Becken nutzen (dunkler Sektor: Beckennutzer). Prüfe die folgenden Aussagen."),
+        text: T("Bir spor merkezine hafta içi ve hafta sonu gelen üyelerin havuzu kullanıp kullanmadığı daire grafiklerinde gösterilmiştir. Aşağıdaki yargıları inceleyiniz.",
+          "The pie charts show whether members of a sports centre who come on weekdays or at weekends use the pool. Examine the statements below.",
+          "Die Kreisdiagramme zeigen, ob Mitglieder eines Sportzentrums, die werktags oder am Wochenende kommen, das Becken nutzen. Prüfe die folgenden Aussagen."),
         statements: Y3(
           T("Hafta sonu gelip havuzu kullanmayan {K0} üye vardır.", "{K0} members who come at weekends do not use the pool.", "{K0} Mitglieder, die am Wochenende kommen, nutzen das Becken nicht."), "s1 == 1",
           T("İki grup birlikte ele alındığında üyelerin yarısından fazlası havuzu kullanmaktadır.", "Taking both groups together, more than half of the members use the pool.", "Zusammengenommen nutzt mehr als die Hälfte der Mitglieder das Becken."), "2 * (a + c) > nA + nB",
@@ -141,8 +141,9 @@
           ["Pool users: {a} weekday and {c} weekend members.", "Weekend non-users: {nB} − {c} = {d}; overall users are {=a+c} / {=nA+nB}.", "The sector percentages are {pA}% and {pB}%: {if:s3 == 1|different, so there is an association|equal, so there is no association}."],
           ["Beckennutzer: {a} werktags und {c} am Wochenende.", "Wochenende ohne Becken: {nB} − {c} = {d}; insgesamt nutzen {=a+c} / {=nA+nB} das Becken.", "Die Sektoranteile sind {pA} % und {pB} %: {if:s3 == 1|verschieden, also ein Zusammenhang|gleich, also kein Zusammenhang}."]),
         figure: (v, f) => {
-          const s = f.svg(320, 176);
-          [[84, v.pA, v.nA, L(f, "Hafta içi", "Weekdays", "Werktags")], [236, v.pB, v.nB, L(f, "Hafta sonu", "Weekend", "Wochenende")]].forEach(([x, p, n, ad]) => { dilim(f, s, x, 74, 60, p); s.add(f.text(x, 148, ad, { size: 12, cls: "b" }), f.text(x, 165, f.n(n) + " " + L(f, "üye", "members", "Mitglieder"), { size: 11 })); });
+          const s = f.svg(320, 200);
+          lejant(f, s, 12, [["liq2", L(f, "kullanıyor", "uses pool", "nutzt Becken")], ["liq", L(f, "kullanmıyor", "does not", "nutzt es nicht")]]);
+          [[84, v.pA, v.nA, L(f, "Hafta içi", "Weekdays", "Werktags")], [236, v.pB, v.nB, L(f, "Hafta sonu", "Weekend", "Wochenende")]].forEach(([x, p, n, ad]) => { dilim(f, s, x, 98, 60, p); s.add(f.text(x, 172, ad, { size: 12, cls: "b" }), f.text(x, 189, f.n(n) + " " + L(f, "üye", "members", "Mitglieder"), { size: 11 })); });
           return s;
         },
       },
@@ -170,7 +171,7 @@
       {},
       K({ N: { values: [200, 300, 400, 500, 600, 800, 1000] }, w: { values: [30, 40, 60, 70] }, r: { min: 2, max: 8 }, q: { min: 3, max: 9 }, p1: "10 * r", p2: "10 * q",
         A: "N * w / 100", B: "N - A", uy: "B * p2 / 100", yok: "A * (100 - p1) / 100", x: "uy - yok", d1: "uy", d2: "uy + yok", d3: "B * p2 / 100 - A * p1 / 100", d4: "abs(N * p2 / 100 - N * (100 - p1) / 100)" }, ["x % 1 == 0", "p1 != p2"],
-        T("Mozaik grafikte, {N} öğrencinin sınıf düzeyine göre bir spor kulübüne üye olup olmadığı gösterilmiştir: sütun genişliği grubun payını, koyu alt parça üyelerin yüzdesini verir. Kulübe üye olan 10. sınıf öğrencisi sayısı, üye olmayan 9. sınıf öğrencisi sayısından kaç fazladır?",
+        T("Mozaik grafikte, {N} öğrencinin sınıf düzeyine göre bir spor kulübüne üye olup olmadığı gösterilmiştir: sütun genişliği grubun payını, alt parça üyelerin yüzdesini verir. Kulübe üye olan 10. sınıf öğrencisi sayısı, üye olmayan 9. sınıf öğrencisi sayısından kaç fazladır?",
           "The mosaic chart shows, by grade level, whether {N} students belong to a sports club: the column width is the group's share and the lower part the percentage of members. How many more grade 10 students are members than grade 9 students are not members?",
           "Das Mosaikdiagramm zeigt nach Klassenstufe, ob {N} Schüler Mitglied eines Sportvereins sind: die Säulenbreite gibt den Anteil der Gruppe an, der untere Teil den Mitgliederanteil. Um wie viele Schüler übersteigt die Zahl der Mitglieder aus Klasse 10 die Zahl der Nichtmitglieder aus Klasse 9?"),
         L3(["9. sınıf {N} · %{w} = {A}, 10. sınıf {B} öğrencidir.", "Üye 10. sınıf: {B} · %{p2} = {uy}; üye olmayan 9. sınıf: {A} · %{=100-p1} = {yok}.", "Fark {uy} − {yok} = {x}."],

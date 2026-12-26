@@ -104,7 +104,7 @@
   // ---------- 2) Çarpanlara ayırma: tek adım ----------
   add({
     id: "mat-10-ikinci-derece-sayi-model", topic: "mat-cebir", level: 1,
-    ...K({ a: { min: 1, max: 6 }, b: { min: 2, max: 9 }, x: "0 - (a + b)", d1: "a + b", d2: "a * b", d3: "0 - b", d4: "0 - a" }, ["a < b"],
+    ...K({ a: { min: 1, max: 6 }, b: { min: 2, max: 8 }, x: "0 - (a + b)", d1: "a + b", d2: "a * b", d3: "0 - b", d4: "0 - a" }, ["a < b"],
       T("Cebir karoları şekildeki gibi bir dikdörtgen oluşturmuştur. Dikdörtgenin alanını veren ifadeyi sıfır yapan x değerlerinin toplamı kaçtır?",
         "Algebra tiles form the rectangle shown in the figure. What is the sum of the values of x that make its area expression zero?",
         "Die Algebraplättchen bilden das abgebildete Rechteck. Wie groß ist die Summe der x-Werte, für die der Flächenterm null wird?"),
@@ -138,9 +138,9 @@
         T("Şekildeki iki makineden birine x − {p}, diğerine {c}x + {q} ifadesi giriyor ve çıkan sonuç bu iki ifadenin çarpımıdır. Sonuç sıfır olduğuna göre x'in alabileceği değerlerin toplamı kaçtır?",
           "In the figure one machine takes x − {p} and the other {c}x + {q}; the output is the product of the two. If the output is zero, what is the sum of the possible values of x?",
           "In der Abbildung erhält eine Maschine x − {p}, die andere {c}x + {q}; das Ergebnis ist ihr Produkt. Ist das Ergebnis null, wie groß ist die Summe der möglichen x-Werte?"),
-        L3(["x − {p} = 0 ise x = {p}; {c}x + {q} = 0 ise x = −{=q/c:k}.", "Toplam {p} − {=q/c:k} = {x}."],
-          ["x − {p} = 0 gives x = {p}; {c}x + {q} = 0 gives x = −{=q/c:k}.", "The sum is {p} − {=q/c:k} = {x}."],
-          ["x − {p} = 0 ergibt x = {p}; {c}x + {q} = 0 ergibt x = −{=q/c:k}.", "Summe {p} − {=q/c:k} = {x}."]),
+        L3(["x − {p} = 0 ise x = {p}; {c}x + {q} = 0 ise x = −{=q/c:k}.", "Toplam {p} − {=q/c:k} = {x:k}."],
+          ["x − {p} = 0 gives x = {p}; {c}x + {q} = 0 gives x = −{=q/c:k}.", "The sum is {p} − {=q/c:k} = {x:k}."],
+          ["x − {p} = 0 ergibt x = {p}; {c}x + {q} = 0 ergibt x = −{=q/c:k}.", "Summe {p} − {=q/c:k} = {x:k}."]),
         { kesir: true, figure: (v, f) => {
             const s = f.svg(320, 150);
             kutu(f, s, 30, 24, 110, 40, "x − " + v.p, "liq2"); kutu(f, s, 180, 24, 110, 40, v.c + "x + " + v.q, "liq2");
