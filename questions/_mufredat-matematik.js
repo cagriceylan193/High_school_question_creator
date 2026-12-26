@@ -528,4 +528,8 @@ QB.curriculum({
   "mat-12-polinom-hacim-model": 12,
   "mat-12-polinom-iki-kosul": 12,
   "yazili-mat-12-polinom-model": 12,
+  "mat-12-kati-olcu-kolay": 12,
+  "mat-12-kati-birlesik": 12,
+  "mat-12-kati-iki-adim": 12,
+  "yazili-mat-12-kati-tasarim": 12,
 });

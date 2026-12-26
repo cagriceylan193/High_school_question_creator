@@ -523,6 +523,7 @@
     "matematik-12-zincir-ilgili-limit.js",
     "matematik-9-yuvarlama-kuyruk-simetri.js",
     "matematik-12-polinom-model.js",
+    "matematik-12-kati-olcu.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
