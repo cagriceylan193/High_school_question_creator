@@ -572,4 +572,8 @@ QB.curriculum({
   "mat-11-dortgen-uygulama": 11,
   "mat-11-dortgen-iki-adim-zor": 11,
   "yazili-mat-11-dortgen-tasarim": 11,
+  "mat-12-limit-ilk-adim": 12,
+  "mat-12-limit-uygulama": 12,
+  "mat-12-limit-iki-adim-zor": 12,
+  "yazili-mat-12-limit-inceleme": 12,
 });
