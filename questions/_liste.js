@@ -537,6 +537,7 @@
     "matematik-12-limit-model.js",
     "matematik-12-cember-cizim.js",
     "matematik-12-kati-proje.js",
+    "matematik-12-polinom-denklem.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

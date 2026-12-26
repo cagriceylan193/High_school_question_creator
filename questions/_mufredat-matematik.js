@@ -584,4 +584,8 @@ QB.curriculum({
   "mat-12-kati-uygulama": 12,
   "mat-12-kati-kesit-zor": 12,
   "yazili-mat-12-kati-proje": 12,
+  "mat-12-polinom-denklem-kolay": 12,
+  "mat-12-rasyonel-model-orta": 12,
+  "mat-12-polinom-denklem-zor": 12,
+  "yazili-mat-12-polinom-inceleme": 12,
 });
