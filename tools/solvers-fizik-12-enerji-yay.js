@@ -72,5 +72,39 @@ S["fiz12-enerji-kuvvet-uzama-alan-acik"] = { parts: {
   2: (s) => [0, () => { const E = alan([[0, 0], [s.a, s.F], [s.b, s.F]], 0.01) * s.p / 100; return kok((F) => F * s.s / 100 - E, 0, 1e6); }, () => surat(alan([[0, 0], [s.a, s.F1], [s.b, s.F2]], 0.01) * s.p / 100, 4 * s.m / 1000), () => alan([[0, s.F0], [s.x1, s.F1]], 0.01, s.x1 / 2),
     () => alan([[0, 0], [s.a, s.F1], [s.b, s.F2]], 0.01), () => { const al = alan([[0, 0], [s.b, s.F2]], 0.001); return 100 * (1 - alan([[0, 0], [s.c, s.F3], [s.b, s.F2]], 0.001) / al); }][s.kurgu](),
 } };
+// Potansiyel enerji grafiği: kuvvet = −dE/dx; kinetik enerji bu kuvvetin işi olarak sayısal integralle bulunur
+S["fiz12-enerji-potansiyel-grafik-kolay"] = (s) => {
+  switch (s.kurgu) {
+    case 1: { const c = Math.sqrt(s.E1 / s.E2); return integ((x) => 2 * s.E2 * x, c, 1, 400); } // F = 2E₂x (birim uzama)
+    case 2: { const xL = Math.sqrt(s.EK / s.EL); return integ((x) => 2 * s.EK / x ** 3, 1, xL, 4000); }
+    case 3: return (s.EK - s.EL) - (s.EM - s.EL); // önce çukura iniş, sonra tepeye çıkış
+    case 4: { const v2 = 2 * g * (s.h1 - s.h0); return s.m * v2 / 2; }
+    default: return kok((T) => s.E3 + T - s.E2, 0, 1e6);
+  }
+};
+S["fiz12-enerji-potansiyel-grafik-ters-orta"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((E) => Math.sqrt(2 * Math.max(E - s.E1, 0) / s.m) * 100 - s.u, s.E1, 1e4);
+    case 2: return kok((m) => m / 1000 * (s.u / 100) ** 2 / 2 * 1000 - (s.EK - s.EL), 0, 1e6);
+    case 3: return kok((v) => s.EK * 1000 + s.m * v * v / 2 - s.EM * 1000, 0, 1e4);
+    case 4: return (dogru(s.h0, s.E0, s.h1, s.E1)(s.h0 + 1) - s.E0) / g; // 1 m yükselince artan enerji = m·g
+    default: return kok((E) => E + s.W - s.T - s.E3, 0, 1e6);
+  }
+};
+const hizi = (E, m) => kok((v) => m * v * v / 2 - E, 0, 1e4); // E joule, m kg → m/s
+S["fiz12-enerji-potansiyel-grafik-iki-adim-zor"] = (s) => {
+  switch (s.kurgu) {
+    case 1: return kok((v) => s.m * (s.u / 100) ** 2 - s.m * (v / 100) ** 2 - 2 * s.E1, 0, s.u);
+    case 2: { const mm = kok((m) => m * (s.a / 100) ** 2 / 2 - (s.EK - s.EL) / 1000, 0, 1e3); return 100 * hizi((s.EK - s.EM) / 1000, mm); } // önce kütle, sonra sürat
+    case 3: return kok((F) => 1000 * s.EK - F * s.s - 1000 * s.EM - s.m * s.u * s.u / 2, 0, 1e5);
+    case 4: { const G = (s.E1 - s.E0) / (s.h1 - s.h0); return integ(() => G, s.hl, s.h1, 100); } // en alttan en üste çıkarken çekime karşı yapılan iş
+    default: return kok((T) => s.E3 + T - s.E1 - s.W, 0, 1e6);
+  }
+};
+S["fiz12-enerji-potansiyel-grafik-acik"] = { parts: {
+  0: (s) => [0, () => { const c = Math.sqrt(s.E1 / s.E2); return integ((x) => 2 * s.E2 * x, c, 1, 400); }, () => integ((x) => 2 * s.EK / x ** 3, 1, Math.sqrt(s.EK / s.EL), 4000), () => s.EK + s.m * s.u * s.u / 2 / 1000, () => s.B * (2 * g * (s.h1 - s.h0)) / 2, () => kok((W) => s.E1 + W - s.E2, 0, 1e6)][s.kurgu](),
+  1: (s) => [0, () => 100 * hizi(s.E2, s.m), () => 100 * hizi((s.EK - s.EL) / 1000, s.m / 1000), () => Math.sqrt(s.u * s.u + 2000 * (s.EK - s.EL) / s.m), () => (dogru(s.h0, s.E0, s.h1, s.E1)(s.h0 + 1) - s.E0) / g, () => kok((T) => s.E3 + T - s.E2, 0, 1e6)][s.kurgu](),
+  2: (s) => [0, () => 100 * hizi(s.E1, s.m), () => 100 * hizi(s.EK / 1000, s.m / 1000), () => hizi(1000 * (s.EM - s.EK), s.m), () => Math.sqrt(2 * g * (s.h1 - s.h0)), () => kok((m) => m * g * s.hc / 100 - s.E1, 0, 1e5)][s.kurgu](),
+} };
 
 module.exports = S;

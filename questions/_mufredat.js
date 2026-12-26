@@ -2238,4 +2238,8 @@ QB.curriculum({
   "fiz12-enerji-kuvvet-uzama-alan-ters-orta": 12,  // FİZ.12.2.3
   "fiz12-enerji-kuvvet-uzama-alan-donusum-zor": 12,  // FİZ.12.2.3
   "fiz12-enerji-kuvvet-uzama-alan-acik": 12,  // FİZ.12.2.3
+  "fiz12-enerji-potansiyel-grafik-kolay": 12,  // FİZ.12.2.5
+  "fiz12-enerji-potansiyel-grafik-ters-orta": 12,  // FİZ.12.2.5
+  "fiz12-enerji-potansiyel-grafik-iki-adim-zor": 12,  // FİZ.12.2.5
+  "fiz12-enerji-potansiyel-grafik-acik": 12,  // FİZ.12.2.5
 });
