@@ -532,6 +532,7 @@
     "matematik-10-kalan-dongu-asal.js",
     "matematik-10-karekok-denklem-model.js",
     "matematik-9-aci-eslik-zor.js",
+    "matematik-9-fonksiyon-mantik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

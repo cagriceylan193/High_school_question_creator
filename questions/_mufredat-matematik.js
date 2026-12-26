@@ -554,4 +554,7 @@ QB.curriculum({
   "mat-9-aci-iki-adim": 9,
   "mat-9-eslik-yargi": 9,
   "yazili-mat-9-benzerlik-olcum": 9,
+  "mat-9-dogrusal-yargi": 9,
+  "mat-9-parcali-iki-adim": 9,
+  "mat-9-mantik-cikarim": 9,
 });
