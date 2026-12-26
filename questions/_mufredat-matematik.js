@@ -538,4 +538,5 @@ QB.curriculum({
   "yazili-mat-10-iki-degisken": 10,
   "mat-10-kalan-dongu": 10,
   "mat-10-asal-yargi": 10,
+  "yazili-mat-10-asal-bolen": 10,
 });

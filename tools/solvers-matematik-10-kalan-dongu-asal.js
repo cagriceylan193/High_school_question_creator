@@ -30,4 +30,39 @@ S["mat-10-asal-yargi"] = { statements: (s) => {
   const d = bolen(2 ** s.a * 3 ** s.b);
   return [s.R === d.length, s.S === d.filter(kare).length, s.U === d.filter((x) => x % 2).length];
 } };
+// açık uçlu: dolaplar tek tek değiştirilir, kutu/karo/sefer/dikdörtgen denenerek sayılır
+const dolaplar = (N) => { const n = new Array(N + 1).fill(0); for (let k = 1; k <= N; k++) for (let i = k; i <= N; i += k) n[i]++; return n; };
+const coz = (s) => {
+  const k = s.kurgu || 1;
+  if (k === 1) {
+    const d = dolaplar(s.N), acik = [];
+    let uc = 0;
+    for (let i = 1; i <= s.N; i++) { if (d[i] % 2) acik.push(i); if (d[i] === 3) uc++; }
+    return [() => d[s.m], () => acik.length, () => uc, () => acik[acik.length - 1]];
+  }
+  if (k === 2) {
+    const g = ebob(s.A, s.B), ort = bolen(s.A).filter((x) => s.B % x === 0);
+    return [() => g, () => { let n = 0; for (const t of [s.A, s.B]) for (let r = t; r > 0; r -= g) n++; return n; }, () => ort.length, () => bolen(g).filter((x) => s.C % x === 0).pop()];
+  }
+  if (k === 3) {
+    const kenar = bolen(s.a).filter((x) => s.b % x === 0), g = kenar[kenar.length - 1];
+    const m = s.b / g, n = s.a / g;
+    let kose = 0;
+    for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) if (i === 0 || j === 0 || i === m - 1 || j === n - 1) kose++;
+    return [() => g, () => (s.a * s.b) / (g * g), () => kose, () => kenar.filter((x) => x >= 10).length];
+  }
+  if (k === 4) {
+    const birlikte = (t, ...p) => p.every((x) => t % x === 0);
+    let L = 1; while (!birlikte(L, s.a, s.b)) L++;
+    let n = 0; for (let t = 0; t <= (s.B - s.S) * 60; t++) if (birlikte(t, s.a, s.b)) n++;
+    let fark = 0; for (let t = 0; t < L; t++) fark += (t % s.a === 0 ? 1 : 0) - (t % s.b === 0 ? 1 : 0);
+    let L3 = 1; while (!birlikte(L3, s.a, s.b, s.c)) L3++;
+    return [() => L, () => n, () => fark, () => L3];
+  }
+  const dik = []; for (let x = 1; x * x <= s.N; x++) if (s.N % x === 0) dik.push([x, s.N / x]);
+  const cevre = dik.map(([x, y]) => 2 * (x + y));
+  let f = 1; while (!kare(s.N * f)) f++;
+  return [() => dik.length, () => Math.max(...cevre), () => Math.min(...cevre), () => f];
+};
+S["yazili-mat-10-asal-bolen"] = { parts: Object.fromEntries([0, 1, 2, 3].map((i) => [i, (s) => coz(s)[i]()])) };
 module.exports = S;

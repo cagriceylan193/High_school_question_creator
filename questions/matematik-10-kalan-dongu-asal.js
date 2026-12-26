@@ -223,4 +223,133 @@
     },
   ];
   QB.add({ subject: "matematik", grade: 10, id: "mat-10-asal-yargi", topic: "mat-sayilar", level: 2, type: "statements", ...YARGI[0], scenarios: [{}, ...YARGI.slice(1)] });
+  // ---------- 3) Açık uçlu: asal çarpan ve bölen ----------
+  const say = (points, unit, answer, text, solution) => ({ kind: "number", points, unit, answer, text: L3(...text), solution: L3(...solution), partial: undefined, model: undefined, rubric: undefined });
+  const yazi = (text, model, rubric) => ({ kind: "text", points: undefined, unit: undefined, answer: undefined, text: L3(...text), solution: undefined, partial: undefined, model: L3(...model), rubric: rubric.map((r) => ({ points: 1, text: L3(...r) })) });
+  const SON = ["Aşağıdaki soruları cevaplayınız.", "Answer the questions below.", "Beantworte die folgenden Fragen."];
+  const gir = (tr, en, de) => T(tr + " " + SON[0], en + " " + SON[1], de + " " + SON[2]);
+  const AC = [
+    // --- dolap açıp kapama ---
+    {
+      vars: { N: { min: 110, max: 390 }, a: { min: 1, max: 4 }, b: { min: 1, max: 3 }, m: "2^a * 3^b", r: "floor(sqrt(N))", pc: "primecount(2, r)" },
+      where: ["m <= N", "m >= 12"],
+      text: gir("Bir koridorda 1'den {N} sayısına kadar numaralanmış, hepsi kapalı {N} dolap vardır. {N} öğrenci sırayla geçer: k numaralı öğrenci, numarası k sayısının katı olan her dolabın durumunu değiştirir (kapalıysa açar, açıksa kapatır).",
+        "A corridor has {N} lockers numbered 1 to {N}, all closed. {N} students walk past in turn: student k changes the state of every locker whose number is a multiple of k (opens it if closed, closes it if open).",
+        "In einem Flur stehen {N} von 1 bis {N} nummerierte Schließfächer, alle geschlossen. {N} Schüler gehen nacheinander vorbei: Schüler k ändert den Zustand jedes Fachs, dessen Nummer ein Vielfaches von k ist (öffnet ein geschlossenes, schließt ein offenes)."),
+      figure: (v, f) => {
+        const s = f.svg(320, 124);
+        for (let i = 1; i <= 7; i++) { const x = 14 + (i - 1) * 38; kutu(f, s, x, 20, 34, 70, String(i), "liq", 13); s.add(f.line(x + 27, 56, x + 27, 64, "ln thick")); }
+        s.add(f.text(292, 55, "…", { size: 18 })); kutu(f, s, 283, 94, 34, 26, f.n(v.N), "liq", 11);
+        s.add(yaz(f, 140, 108, L(f, "başta hepsi kapalı", "all closed at the start", "anfangs alle zu"), { size: 11 }));
+        return s;
+      },
+      parts: [
+        say(2, "", "(a + 1) * (b + 1)", ["{m} numaralı dolabın durumu kaç kez değiştirilir?", "How many times is the state of locker {m} changed?", "Wie oft wird der Zustand von Fach {m} geändert?"], ["{m} = 2<sup>{a}</sup> · 3<sup>{b}</sup>: bölen sayısı ({a}+1)({b}+1) = {=(a+1)*(b+1)}.", "{m} = 2<sup>{a}</sup> · 3<sup>{b}</sup> has ({a}+1)({b}+1) = {=(a+1)*(b+1)} divisors.", "{m} = 2<sup>{a}</sup> · 3<sup>{b}</sup> hat ({a}+1)({b}+1) = {=(a+1)*(b+1)} Teiler."]),
+        say(2, "", "r", ["Sonunda kaç dolap açık kalır?", "How many lockers are open at the end?", "Wie viele Fächer sind am Ende offen?"], ["Açık kalanlar tam karelerdir: 1², …, {r}² ≤ {N}; {r} tane.", "The open ones are the squares 1², …, {r}² ≤ {N}: {r} lockers.", "Offen sind die Quadratzahlen 1², …, {r}² ≤ {N}: {r} Fächer."]),
+        say(2, "", "pc", ["Durumu tam olarak 3 kez değiştirilen kaç dolap vardır?", "How many lockers are changed exactly 3 times?", "Wie viele Fächer werden genau 3-mal verändert?"], ["3 böleni olan sayılar asal karelerdir: p² ≤ {N}, p ≤ {r}. Asal sayısı {pc}.", "Numbers with 3 divisors are squares of primes: p² ≤ {N}, p ≤ {r}; there are {pc} such primes.", "Zahlen mit 3 Teilern sind Primzahlquadrate: p² ≤ {N}, p ≤ {r}; das sind {pc} Primzahlen."]),
+        say(2, "", "r * r", ["Açık kalan dolapların en büyük numarası kaçtır?", "What is the largest number of an open locker?", "Welche ist die größte Nummer eines offenen Fachs?"], ["En büyük tam kare {r}² = {=r*r}.", "The largest square is {r}² = {=r*r}.", "Die größte Quadratzahl ist {r}² = {=r*r}."]),
+        yazi(["Açık kalan dolapların numaraları neden tam kare sayılardır? Bölen çiftlerini kullanarak açıklayınız.", "Why are the numbers of the open lockers perfect squares? Explain using divisor pairs.", "Warum sind die Nummern der offenen Fächer Quadratzahlen? Erkläre mit Teilerpaaren."],
+          ["Bir dolabın durumu, numarasının her böleni için bir kez değişir. Bölenler d ve n/d biçiminde çiftlenir; çift sayıda değişim dolabı kapalı bırakır. Yalnız tam karelerde d = n/d olduğu için bölen sayısı tektir ve dolap açık kalır.", "A locker changes once for each divisor of its number. Divisors pair up as d and n/d, so an even number of changes leaves it closed. Only squares have a divisor with d = n/d, so the count is odd and the locker stays open.", "Ein Fach ändert sich einmal je Teiler der Nummer. Teiler bilden Paare d und n/d, eine gerade Anzahl lässt es zu. Nur bei Quadratzahlen ist d = n/d, die Anzahl ist ungerade und das Fach bleibt offen."],
+          [["Değişim sayısının bölen sayısına eşit olduğunu belirtir.", "States that the number of changes equals the number of divisors.", "Gibt an, dass die Änderungen der Teileranzahl entsprechen."], ["Bölenleri çiftler halinde eşler.", "Pairs the divisors.", "Bildet Teilerpaare."], ["Tam karelerde bölen sayısının tek olduğunu gösterir.", "Shows that squares have an odd number of divisors.", "Zeigt, dass Quadratzahlen eine ungerade Teileranzahl haben."]]),
+      ],
+    },
+    // --- kutulama ---
+    {
+      vars: { k1: { min: 1, max: 8 }, g: "pick(k1, 12, 18, 24, 30, 36, 40, 42, 48)", i: { min: 1, max: 6 }, j: { min: 1, max: 6 }, A: "g * pick(i, 2, 3, 4, 5, 7, 8)", B: "g * pick(j, 3, 5, 7, 9, 11, 13)", C: "g * pick(j, 2, 3, 4, 5, 6, 7) / 2" },
+      where: ["gcd(A, B) == g", "A != B", "C % 1 == 0", "C != A", "C != B"],
+      text: gir("Bir şekerlemeci {A} çilekli ve {B} limonlu şekeri, her kutuda yalnız bir çeşit ve bütün kutularda eşit sayıda şeker olacak biçimde hiç şeker artırmadan kutulayacaktır.",
+        "A confectioner packs {A} strawberry and {B} lemon sweets into boxes so that each box holds only one kind, all boxes hold the same number and no sweet is left over.",
+        "Eine Konditorin verpackt {A} Erdbeer- und {B} Zitronenbonbons so in Schachteln, dass jede nur eine Sorte enthält, alle gleich viele haben und keines übrig bleibt."),
+      figure: (v, f) => {
+        const s = f.svg(320, 130);
+        [[20, "liq2", L(f, "çilekli", "strawberry", "Erdbeer"), v.A], [180, "liq", L(f, "limonlu", "lemon", "Zitrone"), v.B]].forEach(([x, cls, ad, n]) => {
+          s.add(f.rect(x, 46, 120, 56, cls), f.rect(x, 46, 120, 56, "ln"), f.line(x, 62, x + 120, 62, "ln"), f.rect(x + 44, 38, 32, 8, "ln"), f.text(x + 60, 82, ad, { size: 13, cls: "b" }), yaz(f, x + 60, 24, f.n(n) + " " + L(f, "şeker", "sweets", "Bonbons")));
+        });
+        s.add(f.text(160, 118, L(f, "kutu başına eşit sayıda", "equal number per box", "gleich viele je Schachtel"), { size: 11 }));
+        return s;
+      },
+      parts: [
+        say(2, "", "g", ["Bir kutuya en fazla kaç şeker konabilir?", "What is the largest number of sweets that one box can hold?", "Wie viele Bonbons passen höchstens in eine Schachtel?"], ["EBOB({A}, {B}) = {g}.", "GCD({A}, {B}) = {g}.", "ggT({A}, {B}) = {g}."]),
+        say(2, "", "(A + B) / g", ["Kutuya en çok şeker konduğunda toplam kaç kutu kullanılır?", "With the largest boxes, how many boxes are used in total?", "Wie viele Schachteln braucht man dann insgesamt?"], ["{=A/g} + {=B/g} = {=(A+B)/g} kutu.", "{=A/g} + {=B/g} = {=(A+B)/g} boxes.", "{=A/g} + {=B/g} = {=(A+B)/g} Schachteln."]),
+        say(2, "", "pick(k1, 6, 6, 8, 8, 9, 8, 8, 10)", ["Kutulardaki şeker sayısı kaç farklı değer alabilir?", "How many different values can the number of sweets per box take?", "Wie viele verschiedene Werte kann die Anzahl je Schachtel annehmen?"], ["Ortak bölenler {g} sayısının bölenleridir.", "The common divisors are the divisors of {g}.", "Die gemeinsamen Teiler sind die Teiler von {g}."]),
+        say(2, "", "gcd(g, C)", ["Aynı kutulama koşuluyla {C} naneli şeker de katılırsa bir kutuya en fazla kaç şeker konabilir?", "If {C} mint sweets are added under the same rules, what is the largest number per box?", "Kommen unter denselben Bedingungen noch {C} Minzbonbons dazu: Wie viele passen höchstens in eine Schachtel?"], ["EBOB({g}, {C}) = {=gcd(g,C)}.", "GCD({g}, {C}) = {=gcd(g,C)}.", "ggT({g}, {C}) = {=gcd(g,C)}."]),
+        yazi(["Bu problemde neden EKOK değil de EBOB kullanılır? Kutu sayısının en az olmasıyla ilişkisini de açıklayınız.", "Why is the GCD used here and not the LCM? Also explain how this relates to using as few boxes as possible.", "Warum verwendet man hier den ggT und nicht das kgV? Erkläre auch den Zusammenhang mit möglichst wenigen Schachteln."],
+          ["Kutudaki sayı hem {A} hem {B} sayısını tam bölmelidir; bu yüzden ortak bölen aranır. Toplam şeker sabit olduğundan kutudaki sayı büyüdükçe kutu sayısı azalır, en az kutu için en büyük ortak bölen gerekir. EKOK ise kutulanacak sayılardan büyük olur.", "The number per box must divide both {A} and {B}, so we need a common divisor. The total is fixed, so larger boxes mean fewer boxes: the greatest common divisor gives the fewest. The LCM would exceed the numbers being packed.", "Die Anzahl je Schachtel muss {A} und {B} teilen, man sucht also einen gemeinsamen Teiler. Die Gesamtzahl ist fest, größere Schachteln bedeuten weniger Schachteln: der größte gemeinsame Teiler gibt die wenigsten. Das kgV wäre größer als die Mengen."],
+          [["Kutu sayısının iki miktarı da bölmesi gerektiğini yazar.", "States the box size must divide both amounts.", "Nennt, dass die Anzahl beide Mengen teilen muss."], ["Büyük kutu–az kutu ilişkisini açıklar.", "Explains larger boxes mean fewer boxes.", "Erklärt: größere Schachteln, weniger Schachteln."], ["EKOK'un uygun olmadığını gerekçelendirir.", "Justifies why the LCM does not fit.", "Begründet, warum das kgV nicht passt."]]),
+      ],
+    },
+    // --- karo döşeme ---
+    {
+      vars: { k2: { min: 1, max: 7 }, g: "pick(k2, 20, 24, 30, 36, 40, 48, 60)", p: { min: 3, max: 9 }, q: { min: 4, max: 13 }, a: "g * p", b: "g * q" },
+      where: ["p < q", "gcd(p, q) == 1", "b <= 660"],
+      text: gir("Bir ustanın {b} cm × {a} cm boyutundaki dikdörtgen bir duvarı, hiç kesmeden, eş ve olabildiğince büyük kare karolarla boşluksuz kaplaması istenmektedir.",
+        "A tiler must cover a rectangular wall of {b} cm × {a} cm without cutting, using identical square tiles that are as large as possible.",
+        "Ein Fliesenleger soll eine rechteckige Wand von {b} cm × {a} cm ohne Zuschnitt lückenlos mit gleichen, möglichst großen quadratischen Fliesen bedecken."),
+      figure: (v, f) => {
+        const k = Math.min(230 / v.b, 130 / v.a), w = v.b * k, h = v.a * k, x = 170 - w / 2, y = 16, s = f.svg(320, h + 46);
+        s.add(f.rect(x, y, w, h, "liq"), f.rect(x, y, w, h, "ln"), yaz(f, x + w / 2, y + h + 18, f.n(v.b) + " cm"), yaz(f, x - 8, y + h / 2, f.n(v.a) + " cm", { a: "end" }), f.text(x + w / 2, y + h / 2, L(f, "duvar", "wall", "Wand"), { size: 12 }));
+        return s;
+      },
+      parts: [
+        say(2, "cm", "g", ["Karonun bir kenarı kaç santimetre olmalıdır?", "What must the side of a tile be, in centimetres?", "Wie lang muss die Seite einer Fliese in Zentimetern sein?"], ["EBOB({a}, {b}) = {g} cm.", "GCD({a}, {b}) = {g} cm.", "ggT({a}, {b}) = {g} cm."]),
+        say(2, "", "p * q", ["Bu karolardan kaç tane kullanılır?", "How many of these tiles are used?", "Wie viele dieser Fliesen braucht man?"], ["{=b/g} · {=a/g} = {=p*q} karo.", "{=b/g} · {=a/g} = {=p*q} tiles.", "{=b/g} · {=a/g} = {=p*q} Fliesen."]),
+        say(2, "", "2 * (p + q) - 4", ["Duvarın dış kenarına değen kaç karo vardır?", "How many tiles touch the outer edge of the wall?", "Wie viele Fliesen berühren den Rand der Wand?"], ["Kenar boyunca 2 · ({q} + {p}) − 4 = {=2*(p+q)-4}.", "Along the edge 2 · ({q} + {p}) − 4 = {=2*(p+q)-4}.", "Am Rand 2 · ({q} + {p}) − 4 = {=2*(p+q)-4}."]),
+        say(2, "", "pick(k2, 2, 2, 3, 3, 3, 4, 6)", ["Kenarı tam sayı santimetre ve en az 10 cm olan kare karolarla duvar kesmeden kaplanacaksa kaç farklı karo boyu seçilebilir?", "If square tiles with a whole-number side of at least 10 cm are to cover the wall without cutting, how many tile sizes are possible?", "Wie viele Fliesengrößen mit ganzzahliger Seite von mindestens 10 cm sind ohne Zuschnitt möglich?"], ["Boylar {g} sayısının 10 ve üzeri bölenleridir.", "The sizes are the divisors of {g} that are at least 10.", "Die Größen sind die Teiler von {g}, die mindestens 10 sind."]),
+        yazi(["Karonun kenarı yarıya indirilirse karo sayısı nasıl değişir? Alanları kullanarak açıklayınız.", "If the side of the tile is halved, how does the number of tiles change? Explain using areas.", "Wie ändert sich die Anzahl der Fliesen, wenn man die Seite halbiert? Erkläre mit den Flächen."],
+          ["Kenar yarıya inince bir karonun alanı dörtte birine iner. Duvarın alanı aynı olduğu için karo sayısı 4 katına çıkar; her sıradaki karo sayısı ve sıra sayısı ikişer katlanır.", "Halving the side divides the area of a tile by four. The wall area is unchanged, so four times as many tiles are needed: both the number per row and the number of rows double.", "Halbiert man die Seite, wird die Fliesenfläche auf ein Viertel reduziert. Die Wandfläche bleibt gleich, also braucht man viermal so viele Fliesen: je Reihe und Anzahl der Reihen verdoppeln sich."],
+          [["Karo alanının dörtte bire indiğini belirtir.", "States the tile area becomes a quarter.", "Nennt das Viertel der Fliesenfläche."], ["Karo sayısının 4 katına çıktığını söyler.", "Says the count becomes four times.", "Sagt, dass sich die Anzahl vervierfacht."], ["Gerekçeyi duvar alanının sabit kalmasına dayandırır.", "Bases the reason on the constant wall area.", "Begründet mit der festen Wandfläche."]]),
+      ],
+    },
+    // --- otobüs seferleri ---
+    {
+      vars: { i: { min: 1, max: 12 }, S: { min: 6, max: 9 }, B: { min: 17, max: 23 }, a: "pick(i, 8, 9, 10, 12, 12, 15, 15, 18, 20, 16, 24, 14)", b: "pick(i, 12, 12, 15, 18, 20, 20, 25, 24, 30, 20, 30, 21)", c: "pick(i, 18, 16, 20, 24, 30, 24, 30, 30, 36, 24, 36, 28)", L: "lcm(a, b)", L3: "lcm(L, c)", n: "floor((B - S) * 60 / L) + 1" },
+      where: ["L3 <= (B - S) * 60"],
+      text: gir("Bir duraktan A hattı otobüsü {a} dakikada bir, B hattı otobüsü {b} dakikada bir kalkmaktadır. İki hattın ilk seferleri saat {S}.00'da birlikte başlar.",
+        "From one stop, line A leaves every {a} minutes and line B every {b} minutes. The first buses of both lines leave together at {S}.00.",
+        "An einer Haltestelle fährt Linie A alle {a} Minuten und Linie B alle {b} Minuten ab. Die ersten Busse beider Linien fahren um {S}.00 Uhr gemeinsam ab."),
+      figure: (v, f) => {
+        const s = f.svg(320, 130);
+        s.add(f.arrow(20, 40, 305, 40, "ln"), f.arrow(20, 90, 305, 90, "ln"), f.text(14, 40, "A", { size: 13, cls: "b" }), f.text(14, 90, "B", { size: 13, cls: "b" }));
+        const k = 230 / Math.max(v.a, v.b);
+        [[40, v.a], [90, v.b]].forEach(([y, t]) => { [0, t].forEach((m) => s.add(f.line(36 + m * k, y - 8, 36 + m * k, y + 8, "ln thick"))); s.add(yaz(f, 36 + (t * k) / 2, y - 14, f.n(t) + " " + L(f, "dk", "min", "min"), { size: 11 }), f.text(290, y - 12, "…", { size: 14 })); });
+        s.add(yaz(f, 36, 116, f.n(v.S) + ".00"), f.text(190, 116, L(f, "ilk kalkış birlikte", "first departure together", "erste Abfahrt gemeinsam"), { size: 11, cls: "mut" }));
+        return s;
+      },
+      parts: [
+        say(2, "", "L", ["Birlikte kalktıktan kaç dakika sonra ilk kez yeniden birlikte kalkarlar?", "After leaving together, after how many minutes do they next leave together?", "Nach wie vielen Minuten fahren sie nach einer gemeinsamen Abfahrt das nächste Mal wieder gemeinsam ab?"], ["EKOK({a}, {b}) = {L} dakika.", "LCM({a}, {b}) = {L} minutes.", "kgV({a}, {b}) = {L} Minuten."]),
+        say(2, "", "n", ["Saat {S}.00 ile {B}.00 arasında (iki uç dahil) kaç kez birlikte kalkarlar?", "How many times do they leave together from {S}.00 to {B}.00 (both ends included)?", "Wie oft fahren sie von {S}.00 bis {B}.00 Uhr (beide Grenzen eingeschlossen) gemeinsam ab?"], ["{=(B-S)*60} dakikada {=floor((B-S)*60/L)} aralık vardır; başlangıçla {n} kez.", "{=(B-S)*60} minutes hold {=floor((B-S)*60/L)} intervals; with the start {n} times.", "{=(B-S)*60} Minuten enthalten {=floor((B-S)*60/L)} Abstände; mit dem Start {n}-mal."]),
+        say(2, "", "L / a - L / b", ["Ardışık iki ortak kalkış arasında, başlangıçtaki sefer dahil sondaki hariç, A hattı B hattından kaç sefer fazla kalkar?", "Between two consecutive joint departures, counting the first and not the last, how many more departures does line A make than line B?", "Wie viele Abfahrten mehr hat Linie A als B zwischen zwei gemeinsamen Abfahrten (die erste mitgezählt, die letzte nicht)?"], ["A: {L} / {a} = {=L/a}, B: {L} / {b} = {=L/b}; fark {=L/a-L/b}.", "A: {L} / {a} = {=L/a}, B: {L} / {b} = {=L/b}; difference {=L/a-L/b}.", "A: {L} / {a} = {=L/a}, B: {L} / {b} = {=L/b}; Unterschied {=L/a-L/b}."]),
+        say(2, "", "L3", ["{c} dakikada bir kalkan C hattı da {S}.00'da birlikte başlarsa üç hat kaç dakika sonra ilk kez yeniden birlikte kalkar?", "If line C, leaving every {c} minutes, also starts at {S}.00, after how many minutes do all three next leave together?", "Startet auch Linie C, die alle {c} Minuten fährt, um {S}.00 Uhr: nach wie vielen Minuten fahren alle drei wieder gemeinsam ab?"], ["EKOK({a}, {b}, {c}) = EKOK({L}, {c}) = {L3}.", "LCM({a}, {b}, {c}) = LCM({L}, {c}) = {L3}.", "kgV({a}, {b}, {c}) = kgV({L}, {c}) = {L3}."]),
+        yazi(["Bir öğrenci ortak kalkış aralığını {a} · {b} = {=a*b} dakika olarak buluyor. Bu sonucun neden her zaman en küçük ortak aralık olmadığını açıklayınız.", "A student takes {a} · {b} = {=a*b} minutes as the joint interval. Explain why this is not always the smallest common interval.", "Ein Schüler nimmt {a} · {b} = {=a*b} Minuten als gemeinsamen Abstand. Erkläre, warum das nicht immer der kleinste gemeinsame Abstand ist."],
+          ["{a} · {b} iki sayının da katıdır, ama ortak asal çarpanlar iki kez sayıldığı için daha büyük olabilir. En küçük ortak kat EKOK({a}, {b}) = {L} dakikadır ve EKOK · EBOB = a · b eşitliği geçerlidir.", "{a} · {b} is a common multiple, but shared prime factors are counted twice, so it can be larger. The least common multiple is LCM({a}, {b}) = {L} minutes, and LCM · GCD = a · b.", "{a} · {b} ist ein gemeinsames Vielfaches, aber gemeinsame Primfaktoren zählen doppelt, es kann also größer sein. Das kgV({a}, {b}) = {L} Minuten ist das kleinste, und kgV · ggT = a · b."],
+          [["a · b'nin ortak kat olduğunu belirtir.", "States a · b is a common multiple.", "Nennt a · b als gemeinsames Vielfaches."], ["Ortak asal çarpanların iki kez sayıldığını açıklar.", "Explains that common factors are counted twice.", "Erklärt, dass gemeinsame Faktoren doppelt zählen."], ["EKOK değerini doğru verir ya da EBOB ilişkisini kullanır.", "Gives the correct LCM or uses the relation with the GCD.", "Gibt das richtige kgV an oder nutzt den Zusammenhang mit dem ggT."]]),
+      ],
+    },
+    // --- çarpan dikdörtgenleri ---
+    {
+      vars: { t: { min: 1, max: 23 }, N: "pick(t, 40, 48, 54, 60, 72, 80, 90, 96, 108, 120, 150, 160, 162, 180, 200, 216, 240, 270, 288, 300, 320, 360, 384)", a: "pick(t, 3, 4, 1, 2, 3, 4, 1, 5, 2, 3, 1, 5, 1, 2, 3, 3, 4, 1, 5, 2, 6, 3, 7)", b: "pick(t, 0, 1, 3, 1, 2, 0, 2, 1, 3, 1, 1, 0, 4, 2, 0, 3, 1, 3, 2, 1, 0, 2, 1)", c: "pick(t, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 2, 1, 0, 1, 2, 0, 1, 1, 0, 2, 1, 1, 0)", kisa: "pick(t, 5, 6, 6, 6, 8, 8, 9, 8, 9, 10, 10, 10, 9, 12, 10, 12, 15, 15, 16, 15, 16, 18, 16)", tau: "(a + 1) * (b + 1) * (c + 1)", sf: "2^(a % 2) * 3^(b % 2) * 5^(c % 2)" },
+      where: ["sf > 1"],
+      text: gir("Ela'nın {N} tane özdeş kare kartonu vardır. Kartonların tamamını kullanarak dolu dikdörtgenler kurmayı deniyor (döndürülünce aynı olan dikdörtgenler bir sayılır, kare de dikdörtgendir).",
+        "Ela has {N} identical square cards. She tries to build filled rectangles using all of them (rectangles that match after turning count once; a square is a rectangle).",
+        "Ela hat {N} gleiche quadratische Karten. Sie versucht, mit allen Karten gefüllte Rechtecke zu legen (gedrehte Rechtecke zählen einmal, ein Quadrat ist ein Rechteck)."),
+      figure: (v, f) => {
+        const s = f.svg(320, 140);
+        for (let i = 0; i < 12; i++) s.add(f.rect(20 + i * 20, 20, 20, 20, "liq2"), f.rect(20 + i * 20, 20, 20, 20, "ln"));
+        s.add(f.text(272, 30, "…", { size: 16 }), f.text(160, 60, L(f, "tek sıralı dikdörtgen", "rectangle with one row", "Rechteck mit einer Reihe"), { size: 11 }));
+        for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) s.add(f.rect(80 + i * 20, 74 + j * 20, 20, 20, "liq"), f.rect(80 + i * 20, 74 + j * 20, 20, 20, "ln"));
+        s.add(f.text(216, 94, "…", { size: 16 }), f.text(160, 130, L(f, "iki sıralı dikdörtgen", "rectangle with two rows", "Rechteck mit zwei Reihen"), { size: 11 }));
+        return s;
+      },
+      parts: [
+        say(2, "", "floor((tau + 1) / 2)", ["Kaç farklı dikdörtgen kurulabilir?", "How many different rectangles can be built?", "Wie viele verschiedene Rechtecke kann man legen?"], ["{N} = 2<sup>{a}</sup> · 3<sup>{b}</sup>{if:c > 0| · 5|}: {tau} böleni vardır, bölen çiftlerinden {=floor((tau+1)/2)} dikdörtgen çıkar.", "{N} = 2<sup>{a}</sup> · 3<sup>{b}</sup>{if:c > 0| · 5|} has {tau} divisors; the pairs give {=floor((tau+1)/2)} rectangles.", "{N} = 2<sup>{a}</sup> · 3<sup>{b}</sup>{if:c > 0| · 5|} hat {tau} Teiler; die Paare ergeben {=floor((tau+1)/2)} Rechtecke."]),
+        say(2, "br", "2 * (N + 1)", ["Kurulabilecek dikdörtgenlerden çevresi en büyük olanın çevresi kaç birimdir? (Kartonun kenarı 1 birimdir.)", "What is the largest perimeter among these rectangles? (A card has side 1 unit.)", "Wie groß ist der größte Umfang dieser Rechtecke? (Eine Karte hat die Seite 1 Einheit.)"], ["En uzun dikdörtgen 1 × {N}: çevre 2 · (1 + {N}) = {=2*(N+1)}.", "The longest is 1 × {N}: perimeter 2 · (1 + {N}) = {=2*(N+1)}.", "Das längste ist 1 × {N}: Umfang 2 · (1 + {N}) = {=2*(N+1)}."]),
+        say(2, "br", "2 * (kisa + N / kisa)", ["Çevresi en küçük olan dikdörtgenin çevresi kaç birimdir?", "What is the smallest perimeter among these rectangles?", "Wie groß ist der kleinste Umfang dieser Rechtecke?"], ["Kenarlar birbirine en yakın bölen çiftidir: {kisa} × {=N/kisa}; çevre {=2*(kisa+N/kisa)}.", "The sides are the closest divisor pair: {kisa} × {=N/kisa}; perimeter {=2*(kisa+N/kisa)}.", "Die Seiten sind das nächstliegende Teilerpaar: {kisa} × {=N/kisa}; Umfang {=2*(kisa+N/kisa)}."]),
+        say(2, "", "sf", ["Kare yapabilmek için karton sayısı en az kaç katına çıkarılmalıdır?", "By which smallest factor must the number of cards be multiplied so that a square can be built?", "Mit welchem kleinsten Faktor muss man die Kartenzahl multiplizieren, um ein Quadrat legen zu können?"], ["Tek üslü asallardan birer tane gerekir: çarpan {sf}.", "Each prime with an odd exponent is needed once: factor {sf}.", "Jede Primzahl mit ungeradem Exponenten wird einmal gebraucht: Faktor {sf}."]),
+        yazi(["Bir sayının bölen sayısı tek ise bu sayı için kurulabilen dikdörtgenlerden biri hakkında ne söylenebilir? Gerekçesiyle yazınız.", "If a number has an odd number of divisors, what can be said about one of its rectangles? Give reasons.", "Was lässt sich über eines der Rechtecke sagen, wenn eine Zahl eine ungerade Teileranzahl hat? Begründe."],
+          ["Bölenler d ve N/d çiftlerine ayrılır. Sayı tek olduğunda bir bölen kendi kendisiyle eşleşir (d = N/d), yani N = d² olur ve dikdörtgenlerden biri karedir.", "The divisors split into pairs d and N/d. An odd count means one divisor pairs with itself (d = N/d), so N = d² and one rectangle is a square.", "Die Teiler bilden Paare d und N/d. Bei ungerader Anzahl ist ein Teiler sein eigener Partner (d = N/d), also N = d², und eines der Rechtecke ist ein Quadrat."],
+          [["Bölenleri çiftler halinde eşler.", "Pairs the divisors.", "Bildet Teilerpaare."], ["Bir bölenin kendisiyle eşleştiğini belirtir.", "States one divisor pairs with itself.", "Nennt, dass ein Teiler sein eigener Partner ist."], ["Dikdörtgenlerden birinin kare olduğunu yazar.", "Concludes one rectangle is a square.", "Folgert, dass ein Rechteck ein Quadrat ist."]]),
+      ],
+    },
+  ];
+  QB.add({ subject: "matematik", grade: 10, type: "yazili", id: "yazili-mat-10-asal-bolen", topic: "mat-sayilar", level: 3, skills: ["hesap", "gerekce"], ...AC[0], scenarios: [{}, ...AC.slice(1)] });
 })();
