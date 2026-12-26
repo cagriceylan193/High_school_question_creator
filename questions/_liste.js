@@ -526,6 +526,7 @@
     "matematik-12-kati-olcu.js",
     "matematik-12-cember-daire.js",
     "matematik-12-dizi-birikim.js",
+    "matematik-12-turev-uygulama.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

@@ -540,4 +540,8 @@ QB.curriculum({
   "mat-12-dizi-toplam-formul": 12,
   "mat-12-dizi-karma-zor": 12,
   "yazili-mat-12-dizi-iki-plan": 12,
+  "mat-12-degisim-orani-kolay": 12,
+  "mat-12-turev-model-orta": 12,
+  "mat-12-ekstremum-zor": 12,
+  "yazili-mat-12-turev-inceleme": 12,
 });
