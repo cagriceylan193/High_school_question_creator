@@ -527,4 +527,7 @@ QB.curriculum({
   "mat-10-bolen-iki-adim": 10,
   "mat-10-ebob-ekok-duzenek": 10,
   "mat-10-kontrol-basamagi": 10,
+  "mat-10-kok-katsayi": 10,
+  "mat-10-ayrac-parametre": 10,
+  "mat-10-parabol-iki-adim": 10,
 });
