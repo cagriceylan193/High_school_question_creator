@@ -536,4 +536,8 @@ QB.curriculum({
   "mat-12-daire-bolge-model": 12,
   "mat-12-cember-uzunluk-zor": 12,
   "yazili-mat-12-daire-model": 12,
+  "mat-12-dizi-terim-kolay": 12,
+  "mat-12-dizi-toplam-formul": 12,
+  "mat-12-dizi-karma-zor": 12,
+  "yazili-mat-12-dizi-iki-plan": 12,
 });
