@@ -544,4 +544,8 @@ QB.curriculum({
   "mat-12-turev-model-orta": 12,
   "mat-12-ekstremum-zor": 12,
   "yazili-mat-12-turev-inceleme": 12,
+  "mat-11-ustel-log-ilk-adim": 11,
+  "mat-11-ustel-log-uygulama": 11,
+  "mat-11-ustel-log-zor": 11,
+  "yazili-mat-11-ustel-surec": 11,
 });
