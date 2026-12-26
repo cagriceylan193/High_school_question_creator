@@ -79,7 +79,7 @@
         return s;
       },
       (v, f) => {
-        const s = f.svg(320, 212), t = v.b / 2, d = duzlem(f, s, t - 5, t + 5, -12, 18, { h: 140 });
+        const s = f.svg(320, 212), t = v.b / 2, d = duzlem(f, s, Math.min(t - 6, -1), t + 6, -12, 18, { h: 140 });
         [-8, -2, 4].forEach((dy, i) => s.add(d.egri((x) => (x - t) * (x - t) + dy, t - Math.sqrt(16 - dy), t + Math.sqrt(16 - dy), i === 1 ? "plot" : "dash")));
         s.add(f.arrow(d.X(t) + 58, d.Y(-6), d.X(t) + 58, d.Y(10), "ln"), et(f, d.X(t) + 66, d.Y(2), L(f, "m artar", "m grows", "m wächst"), { a: "start", size: 11 }));
         s.add(et(f, 160, 200, "x² − " + v.b + "x + m + " + v.d + " = 0", { size: 13 }));
@@ -91,7 +91,7 @@
         const d = duzlem(f, s, x0 - 4, x0 + 4, Math.min(...ys) - 1, Math.max(...ys) + 1, { eksensiz: true, h: 150 });
         s.add(d.egri(fn, a, b), d.egri(lin, a, b, "ln thick"));
         nokta(f, s, d.P(x0, y0));
-        s.add(et(f, d.X(x0) + 10, d.Y(y0) + 13, "T", { a: "start" }), et(f, 8, 16, "y = x² " + (v.p < 0 ? "− " + -v.p : "+ " + v.p) + "x + " + v.q, { a: "start" }), et(f, 312, 200, "y = " + v.t + "x + m", { a: "end" }));
+        s.add(et(f, d.X(x0) + 10, d.Y(y0) + 13, "T", { a: "start" }), et(f, 8, 16, "y = x² " + (v.p < 0 ? "− " : "+ ") + (Math.abs(v.p) === 1 ? "" : Math.abs(v.p)) + "x + " + v.q, { a: "start" }), et(f, 312, 200, "y = " + v.t + "x + m", { a: "end" }));
         return s;
       },
       (v, f) => {
@@ -192,9 +192,9 @@
         T("y = x² {if:b < 0|− {=0-b}|+ {b}}x + c parabolünün x eksenini kestiği noktalar arasındaki uzaklık {dd} birimdir. Buna göre c kaçtır?",
           "The distance between the x-intercepts of the parabola y = x² {if:b < 0|− {=0-b}|+ {b}}x + c is {dd} units. What is c?",
           "Die Nullstellen der Parabel y = x² {if:b < 0|− {=0-b}|+ {b}}x + c haben den Abstand {dd}. Wie groß ist c?"),
-        S(["x₁ + x₂ = −({b}) ve x₁ · x₂ = c.", "(x₁ − x₂)² = (x₁ + x₂)² − 4c, yani {dd}² = {=b*b} − 4c.", "c = ({=b*b} − {=dd*dd}) / 4 = {x}."],
-          ["x₁ + x₂ = −({b}) and x₁ · x₂ = c.", "(x₁ − x₂)² = (x₁ + x₂)² − 4c, so {dd}² = {=b*b} − 4c.", "c = ({=b*b} − {=dd*dd}) / 4 = {x}."],
-          ["x₁ + x₂ = −({b}) und x₁ · x₂ = c.", "(x₁ − x₂)² = (x₁ + x₂)² − 4c, also {dd}² = {=b*b} − 4c.", "c = ({=b*b} − {=dd*dd}) / 4 = {x}."])),
+        S(["x₁ + x₂ = {=0-b} ve x₁ · x₂ = c.", "(x₁ − x₂)² = (x₁ + x₂)² − 4c, yani {dd}² = {=b*b} − 4c.", "c = ({=b*b} − {=dd*dd}) / 4 = {x}."],
+          ["x₁ + x₂ = {=0-b} and x₁ · x₂ = c.", "(x₁ − x₂)² = (x₁ + x₂)² − 4c, so {dd}² = {=b*b} − 4c.", "c = ({=b*b} − {=dd*dd}) / 4 = {x}."],
+          ["x₁ + x₂ = {=0-b} und x₁ · x₂ = c.", "(x₁ − x₂)² = (x₁ + x₂)² − 4c, also {dd}² = {=b*b} − 4c.", "c = ({=b*b} − {=dd*dd}) / 4 = {x}."])),
     ],
   });
 
@@ -218,12 +218,12 @@
           ["Real roots need Δ = {b}² − 4(m + {d}) ≥ 0.", "m ≤ {=b*b}/4 − {d} = {=b*b/4-d:2}.", "The largest integer is m = {x}."],
           ["Reelle Lösungen verlangen Δ = {b}² − 4(m + {d}) ≥ 0.", "m ≤ {=b*b}/4 − {d} = {=b*b/4-d:2}.", "Die größte ganze Zahl ist m = {x}."])),
       K({ p: { min: -4, max: 4 }, t: { min: 1, max: 6 }, q: { min: 3, max: 9 }, h: "(t - p) / 2", x: "h * h + p * h + q", m: "q - h * h", d1: "m", d2: "h", d3: "t * h + q", d4: "h * h + q" }, ["(t - p) % 2 == 0", "h != 0", "p != 0"],
-        T("y = {t}x + m doğrusu, y = x² {if:p < 0|− {=0-p}|+ {p}}x + {q} parabolüne teğettir. Teğet noktasının ordinatı kaçtır?",
-          "The line y = {t}x + m is tangent to the parabola y = x² {if:p < 0|− {=0-p}|+ {p}}x + {q}. What is the y-coordinate of the point of tangency?",
-          "Die Gerade y = {t}x + m berührt die Parabel y = x² {if:p < 0|− {=0-p}|+ {p}}x + {q}. Welche y-Koordinate hat der Berührpunkt?"),
-        S(["x² + ({p} − {t})x + {q} − m = 0 denkleminin tek kökü olmalı: Δ = 0.", "Çift kök x = ({t} − ({p})) / 2 = {h}.", "Ordinat: {h}² + ({p}) · ({h}) + {q} = {x}."],
-          ["x² + ({p} − {t})x + {q} − m = 0 must have a double root: Δ = 0.", "The double root is x = ({t} − ({p})) / 2 = {h}.", "y-coordinate: {h}² + ({p}) · ({h}) + {q} = {x}."],
-          ["x² + ({p} − {t})x + {q} − m = 0 muss eine Doppellösung haben: Δ = 0.", "Die Doppellösung ist x = ({t} − ({p})) / 2 = {h}.", "y-Koordinate: {h}² + ({p}) · ({h}) + {q} = {x}."])),
+        T("y = {t}x + m doğrusu, y = x² {if:p < 0|− |+ }{if:abs(p) == 1||{=abs(p)}}x + {q} parabolüne teğettir. Teğet noktasının ordinatı kaçtır?",
+          "The line y = {t}x + m is tangent to the parabola y = x² {if:p < 0|− |+ }{if:abs(p) == 1||{=abs(p)}}x + {q}. What is the y-coordinate of the point of tangency?",
+          "Die Gerade y = {t}x + m berührt die Parabel y = x² {if:p < 0|− |+ }{if:abs(p) == 1||{=abs(p)}}x + {q}. Welche y-Koordinate hat der Berührpunkt?"),
+        S(["x² {if:p - t < 0|− |+ }{if:abs(p - t) == 1||{=abs(p-t)}}x + {q} − m = 0 denkleminin tek kökü olmalı: Δ = 0.", "Çift kök x = {=t-p} / 2 = {h}.", "Ordinat: {=h*h} {if:p*h < 0|−|+} {=abs(p*h)} + {q} = {x}."],
+          ["x² {if:p - t < 0|− |+ }{if:abs(p - t) == 1||{=abs(p-t)}}x + {q} − m = 0 must have a double root: Δ = 0.", "The double root is x = {=t-p} / 2 = {h}.", "y-coordinate: {=h*h} {if:p*h < 0|−|+} {=abs(p*h)} + {q} = {x}."],
+          ["x² {if:p - t < 0|− |+ }{if:abs(p - t) == 1||{=abs(p-t)}}x + {q} − m = 0 muss eine Doppellösung haben: Δ = 0.", "Die Doppellösung ist x = {=t-p} / 2 = {h}.", "y-Koordinate: {=h*h} {if:p*h < 0|−|+} {=abs(p*h)} + {q} = {x}."])),
       K({ Lr: { min: 11, max: 61 }, t: "Lr * Lr / 8", x: "floor(t)", d1: "floor(Lr * Lr / 16)", d2: "floor(Lr * Lr / 4)", d3: "ceil(t)", d4: "floor(Lr * Lr / 9)" }, ["Lr % 4 != 0"],
         T("{Lr} m uzunluğundaki bir iple, bir kenarı duvar olan dikdörtgen biçimli bir alan çevrilecektir (duvar tarafına ip gerilmez). Alanın metrekare cinsinden alabileceği en büyük tam sayı değer kaçtır?",
           "A rope {Lr} m long encloses a rectangular area with a wall as one side (no rope along the wall). What is the largest whole number of square metres the area can have?",
