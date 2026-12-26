@@ -537,6 +537,9 @@
     "matematik-9-kume-aralik-acik.js",
     "matematik-9-cebir-model-zor.js",
     "matematik-9-olasilik-veri-zor.js",
+    "matematik-9-aci-eslik-zor.js",
+    "matematik-9-fonksiyon-mantik.js",
+    "matematik-9-mutlak-kati-acik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

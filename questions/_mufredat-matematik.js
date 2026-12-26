@@ -569,4 +569,13 @@ QB.curriculum({
   "mat-9-olasilik-agac-zor": 9,
   "mat-9-veri-karsilastirma": 9,
   "yazili-mat-9-veri-karar": 9,
+  "mat-9-aci-iki-adim": 9,
+  "mat-9-eslik-yargi": 9,
+  "yazili-mat-9-benzerlik-olcum": 9,
+  "mat-9-dogrusal-yargi": 9,
+  "mat-9-parcali-iki-adim": 9,
+  "mat-9-mantik-cikarim": 9,
+  "yazili-mat-9-mutlak-tolerans": 9,
+  "mat-9-pisagor-uzay": 9,
+  "yazili-mat-9-algoritma": 9,
 });
