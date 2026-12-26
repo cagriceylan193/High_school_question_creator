@@ -533,4 +533,6 @@ QB.curriculum({
   "mat-10-ters-fonksiyon": 10,
   "mat-10-rasyonel-denklem": 10,
   "yazili-mat-10-atis-parabol": 10,
+  "mat-10-iki-degisken-yargi": 10,
+  "mat-10-yuzde-sutun-iki-adim": 10,
 });
