@@ -526,5 +526,9 @@
     "matematik-12-kati-olcu.js": "12 ayt",
     "matematik-12-cember-daire.js": "12 ayt",
     "matematik-12-dizi-birikim.js": "12 ayt",
+    "matematik-12-turev-uygulama.js": "12 ayt",
+    "matematik-11-ustel-log-model.js": "11 ayt",
+    "matematik-11-trig-model.js": "11 ayt",
+    "matematik-11-analitik-model.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
