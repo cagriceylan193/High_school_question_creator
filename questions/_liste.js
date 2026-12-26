@@ -529,6 +529,7 @@
     "matematik-12-turev-uygulama.js",
     "matematik-11-ustel-log-model.js",
     "matematik-11-trig-model.js",
+    "matematik-11-analitik-model.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

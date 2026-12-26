@@ -552,4 +552,8 @@ QB.curriculum({
   "mat-11-trig-alan-uzunluk": 11,
   "mat-11-trig-iki-adim-zor": 11,
   "yazili-mat-11-periyodik-model": 11,
+  "mat-11-analitik-ilk-adim": 11,
+  "mat-11-analitik-uygulama": 11,
+  "mat-11-analitik-iki-adim-zor": 11,
+  "yazili-mat-11-koordinat-plan": 11,
 });
