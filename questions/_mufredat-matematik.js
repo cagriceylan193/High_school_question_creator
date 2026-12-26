@@ -569,4 +569,7 @@ QB.curriculum({
   "mat-9-olasilik-agac-zor": 9,
   "mat-9-veri-karsilastirma": 9,
   "yazili-mat-9-veri-karar": 9,
+  "mat-10-parabol-yargi": 10,
+  "mat-10-parabol-kural-yazma": 10,
+  "mat-10-ters-rasyonel-karekok-zor": 10,
 });
