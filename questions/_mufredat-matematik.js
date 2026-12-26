@@ -545,4 +545,7 @@ QB.curriculum({
   "mat-9-kume-iki-adim": 9,
   "mat-9-aralik-kume": 9,
   "yazili-mat-9-kume-anket": 9,
+  "mat-9-denklem-model-zor": 9,
+  "mat-9-ozdeslik-hesap": 9,
+  "yazili-mat-9-ozdeslik-alan": 9,
 });

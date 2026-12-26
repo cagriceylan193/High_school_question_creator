@@ -529,6 +529,7 @@
     "matematik-10-koordinat-alan-dogru.js",
     "matematik-10-sayma-kisit-aralik.js",
     "matematik-9-kume-aralik-acik.js",
+    "matematik-9-cebir-model-zor.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
