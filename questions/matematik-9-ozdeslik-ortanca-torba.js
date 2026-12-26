@@ -57,7 +57,7 @@
         const s = f.svg(320, 210), k = 150 / v.a, x0 = 80, y0 = 22, A = k * v.a, B = k * v.b;
         const p = [[x0, y0], [x0 + A - B, y0], [x0 + A - B, y0 + B], [x0 + A, y0 + B], [x0 + A, y0 + A], [x0, y0 + A]];
         s.add(f.poly(p, "liq"), f.polyline([...p, p[0]], "ln thick"), f.rect(x0 + A - B, y0, B, B, "ghost"));
-        s.add(et(f, x0 - 8, y0 + A / 2, "a", { a: "end" }), et(f, x0 + A / 2, y0 + A + 16, "a"), et(f, x0 + A - B / 2, y0 - 9, "b"), et(f, x0 + A + 8, y0 + B / 2, "b", { a: "start" }), et(f, x0 + (A - B) / 2, y0 + (A + B) / 2, v.A + " cm²"));
+        s.add(et(f, x0 - 8, y0 + A / 2, "a", { a: "end" }), et(f, x0 + A / 2, y0 + A + 16, "a"), et(f, x0 + A - B / 2, y0 - 9, "b"), et(f, x0 + A + 8, y0 + B / 2, "b", { a: "start" }), et(f, x0 + Math.max((A - B) / 2, 34), y0 + (A + B) / 2, v.A + " cm²"));
         return s;
       },
       (v, f) => {
@@ -103,11 +103,11 @@
     ],
     "mat-9-olasilik-iki-adim": [
       (v, f) => {
-        const s = f.svg(320, 190), renk = [], kir = L(f, "K", "R", "R"), mav = L(f, "M", "B", "B"), n = v.r + v.b;
+        const s = f.svg(320, 190), renk = [], kir = L(f, "T", "O", "O"), mav = L(f, "M", "B", "B"), n = v.r + v.b;
         for (let i = 0; i < n; i++) renk.push(i < v.r);
         s.add(f.path("M96,34 Q84,50 74,90 Q52,168 100,174 L220,174 Q268,168 246,90 Q236,50 224,34", "ln thick"));
         renk.forEach((k, i) => { const x = 100 + (i % 5) * 30, y = 156 - Math.floor(i / 5) * 28; s.add(f.circle(x, y, 12, k ? "liq2" : "liq"), f.circle(x, y, 12, "ln"), f.text(x, y, k ? kir : mav, { size: 11, cls: "b" })); });
-        s.add(f.text(160, 14, L(f, "K: kırmızı, M: mavi", "R: red, B: blue", "R: rot, B: blau"), { size: 11, cls: "mut" }));
+        s.add(f.text(160, 14, L(f, "T: turuncu, M: mavi", "O: orange, B: blue", "O: orange, B: blau"), { size: 11, cls: "mut" }));
         return s;
       },
       (v, f) => {
@@ -129,7 +129,7 @@
       },
       (v, f) => {
         const s = f.svg(320, 224), c = 28, x0 = 76, y0 = 30;
-        s.add(f.text(x0 + 3 * c, 10, L(f, "ikinci zar", "second die", "zweiter Würfel"), { size: 11, cls: "mut" }), f.text(x0 - 34, y0 + 3 * c, L(f, "1. zar", "die 1", "1. W."), { size: 11, cls: "mut", a: "end" }));
+        s.add(f.text(x0 + 3 * c, 10, L(f, "2. zar", "die 2", "2. Würfel"), { size: 11, cls: "mut" }), f.text(x0 - 34, y0 + 3 * c, L(f, "1. zar", "die 1", "1. W."), { size: 11, cls: "mut", a: "end" }));
         for (let i = 0; i < 6; i++) {
           s.add(f.text(x0 + i * c + c / 2, y0 - 7, String(i + 1), { size: 11, cls: "b" }), f.text(x0 - 10, y0 + i * c + c / 2, String(i + 1), { size: 11, cls: "b" }));
           for (let j = 0; j < 6; j++) s.add(f.rect(x0 + j * c, y0 + i * c, c, c, "ln"), f.text(x0 + j * c + c / 2, y0 + i * c + c / 2, String(i + j + 2), { size: 11 }));
@@ -139,9 +139,9 @@
       },
       (v, f) => {
         const s = f.svg(320, 176), n = Math.min(v.m, 12), w = 280 / Math.max(n + 3, 8);
-        for (let i = 0; i < n; i++) s.add(f.rect(20 + i * w, 22, w - 4, 36, "liq2", 3), f.rect(20 + i * w, 22, w - 4, 36, "ln", 3), f.text(20 + i * w + (w - 4) / 2, 40, L(f, "K", "R", "R"), { size: 10, cls: "b" }));
-        s.add(f.rect(20 + n * w, 22, 2.4 * w, 36, "ghost", 3), f.text(20 + n * w + 1.2 * w, 40, "?", { size: 13, cls: "b" }), f.text(160, 76, L(f, v.m + " kırmızı kart, diğerleri beyaz", v.m + " red cards, the rest white", v.m + " rote Karten, die übrigen weiß"), { size: 11 }));
-        s.add(f.rect(40, 96, 240, 30, "thead"), f.rect(40, 96, 240, 30, "ln"), f.rect(40, 126, 240, 30, "ln"), f.line(160, 96, 160, 156, "ln"), f.text(100, 111, L(f, "çekiliş", "draws", "Züge"), { size: 11, cls: "b" }), f.text(220, 111, L(f, "kırmızı gelen", "red drawn", "rot gezogen"), { size: 11, cls: "b" }), f.text(100, 141, String(v.D), { size: 12 }), f.text(220, 141, String(v.R), { size: 12 }));
+        for (let i = 0; i < n; i++) s.add(f.rect(20 + i * w, 22, w - 4, 36, "liq2", 3), f.rect(20 + i * w, 22, w - 4, 36, "ln", 3), f.text(20 + i * w + (w - 4) / 2, 40, L(f, "T", "O", "O"), { size: 10, cls: "b" }));
+        s.add(f.rect(20 + n * w, 22, 2.4 * w, 36, "ghost", 3), f.text(20 + n * w + 1.2 * w, 40, "?", { size: 13, cls: "b" }), f.text(160, 76, L(f, v.m + " turuncu kart, diğerleri beyaz", v.m + " orange cards, the rest white", v.m + " orange Karten, die übrigen weiß"), { size: 11 }));
+        s.add(f.rect(40, 96, 240, 30, "thead"), f.rect(40, 96, 240, 30, "ln"), f.rect(40, 126, 240, 30, "ln"), f.line(160, 96, 160, 156, "ln"), f.text(100, 111, L(f, "çekiliş", "draws", "Züge"), { size: 11, cls: "b" }), f.text(220, 111, L(f, "turuncu gelen", "orange drawn", "orange gezogen"), { size: 11, cls: "b" }), f.text(100, 141, String(v.D), { size: 12 }), f.text(220, 141, String(v.R), { size: 12 }));
         return s;
       },
     ],
@@ -245,12 +245,12 @@
   add({
     id: "mat-9-olasilik-iki-adim", topic: "mat-olasilik",
     ...K({ r: { min: 1, max: 6 }, b: { min: 2, max: 8 }, k: { min: 1, max: 12 }, N: "r + b + k", x: "k", d1: "r + k", d2: "N", d3: "k + b", d4: "abs(b - r)" }, ["r + b <= 12", "(r + k) / N >= 0.4"],
-      T("Bir torbada şekildeki kırmızı ve mavi toplar vardır. Torbaya kaç kırmızı top daha eklenirse rastgele çekilen bir topun kırmızı olma olasılığı {=(r+k)/(r+b+k):k} olur?",
-        "A bag holds the red and blue balls shown in the figure. How many more red balls must be added so that a ball drawn at random is red with probability {=(r+k)/(r+b+k):k}?",
-        "In einem Beutel liegen die abgebildeten roten und blauen Kugeln. Wie viele rote Kugeln müssen dazukommen, damit eine zufällig gezogene Kugel mit der Wahrscheinlichkeit {=(r+k)/(r+b+k):k} rot ist?"),
-      S(["Mavi top sayısı {b} olarak kalır ve olasılığı 1 − {=(r+k)/(r+b+k):k} = {=b/(r+b+k):k} olur.", "Yeni toplam = {b} ÷ ({=b/(r+b+k):k}) = {N}.", "Eklenen kırmızı top = {N} − {=r+b} = {x}."],
-        ["The {b} blue balls stay; their probability becomes 1 − {=(r+k)/(r+b+k):k} = {=b/(r+b+k):k}.", "New total = {b} ÷ ({=b/(r+b+k):k}) = {N}.", "Red balls added = {N} − {=r+b} = {x}."],
-        ["Die {b} blauen Kugeln bleiben; ihre Wahrscheinlichkeit wird 1 − {=(r+k)/(r+b+k):k} = {=b/(r+b+k):k}.", "Neue Gesamtzahl = {b} ÷ ({=b/(r+b+k):k}) = {N}.", "Zugefügte rote Kugeln = {N} − {=r+b} = {x}."])),
+      T("Bir torbada şekildeki turuncu ve mavi toplar vardır. Torbaya kaç turuncu top daha eklenirse rastgele çekilen bir topun turuncu olma olasılığı {=(r+k)/(r+b+k):k} olur?",
+        "A bag holds the orange and blue balls shown in the figure. How many more orange balls must be added so that a ball drawn at random is orange with probability {=(r+k)/(r+b+k):k}?",
+        "In einem Beutel liegen die abgebildeten orangen und blauen Kugeln. Wie viele orange Kugeln müssen dazukommen, damit eine zufällig gezogene Kugel mit der Wahrscheinlichkeit {=(r+k)/(r+b+k):k} orange ist?"),
+      S(["Mavi top sayısı {b} olarak kalır ve olasılığı 1 − {=(r+k)/(r+b+k):k} = {=b/(r+b+k):k} olur.", "Yeni toplam = {b} ÷ ({=b/(r+b+k):k}) = {N}.", "Eklenen turuncu top = {N} − {=r+b} = {x}."],
+        ["The {b} blue balls stay; their probability becomes 1 − {=(r+k)/(r+b+k):k} = {=b/(r+b+k):k}.", "New total = {b} ÷ ({=b/(r+b+k):k}) = {N}.", "Orange balls added = {N} − {=r+b} = {x}."],
+        ["Die {b} blauen Kugeln bleiben; ihre Wahrscheinlichkeit wird 1 − {=(r+k)/(r+b+k):k} = {=b/(r+b+k):k}.", "Neue Gesamtzahl = {b} ÷ ({=b/(r+b+k):k}) = {N}.", "Zugefügte orange Kugeln = {N} − {=r+b} = {x}."])),
     // Kurgular: torbaya ekleme, eksik çark dilimi, Venn şeması, iki zar tablosu, deneysel olasılık
     scenarios: [
       {},
@@ -280,9 +280,9 @@
           ["The table has {top} cells with a sum of at least {s}.", "Of these, {iyi} cells also satisfy the second condition.", "Probability = {iyi} ÷ 36 = {=iyi/36:k}."],
           ["Die Tabelle hat {top} Felder mit einer Summe von mindestens {s}.", "Davon erfüllen {iyi} Felder auch die zweite Bedingung.", "Wahrscheinlichkeit = {iyi} ÷ 36 = {=iyi/36:k}."]), { kesir: true }),
       K({ m: { min: 3, max: 12 }, i: { min: 1, max: 6 }, u: "pick(i, 1, 1, 2, 2, 3, 3)", w: "pick(i, 3, 4, 5, 7, 5, 8)", t: { min: 8, max: 20 }, D: "w * t", R: "u * t", N: "m * w / u", x: "N - m", d1: "N", d2: "D - R", d3: "N + m", d4: "R" }, ["(m * w) % u == 0"],
-        T("Bir kutuda {m} kırmızı kart ve bir miktar beyaz kart vardır. Kutudan rastgele bir kart çekip geri koyma işlemi {D} kez yapılıyor ve {R} kez kırmızı kart geliyor (şekil). Deneysel olasılık teorik olasılığa eşit kabul edilirse kutuda kaç beyaz kart vardır?",
-          "A box holds {m} red cards and some white cards. A card is drawn at random and put back {D} times, and a red card comes up {R} times (figure). Taking the experimental probability to equal the theoretical one, how many white cards are in the box?",
-          "In einer Schachtel liegen {m} rote und einige weiße Karten. Es wird {D}-mal eine Karte zufällig gezogen und zurückgelegt; {R}-mal ist sie rot (Abbildung). Wie viele weiße Karten sind in der Schachtel, wenn man die relative Häufigkeit als Wahrscheinlichkeit nimmt?"),
+        T("Bir kutuda {m} turuncu kart ve bir miktar beyaz kart vardır. Kutudan rastgele bir kart çekip geri koyma işlemi {D} kez yapılıyor ve {R} kez turuncu kart geliyor (şekil). Deneysel olasılık teorik olasılığa eşit kabul edilirse kutuda kaç beyaz kart vardır?",
+          "A box holds {m} orange cards and some white cards. A card is drawn at random and put back {D} times, and an orange card comes up {R} times (figure). Taking the experimental probability to equal the theoretical one, how many white cards are in the box?",
+          "In einer Schachtel liegen {m} orange und einige weiße Karten. Es wird {D}-mal eine Karte zufällig gezogen und zurückgelegt; {R}-mal ist sie orange (Abbildung). Wie viele weiße Karten sind in der Schachtel, wenn man die relative Häufigkeit als Wahrscheinlichkeit nimmt?"),
         S(["Deneysel olasılık = {R} ÷ {D} = {=R/D:k}.", "Toplam kart = {m} ÷ ({=R/D:k}) = {N}.", "Beyaz kart = {N} − {m} = {x}."],
           ["Experimental probability = {R} ÷ {D} = {=R/D:k}.", "Total cards = {m} ÷ ({=R/D:k}) = {N}.", "White cards = {N} − {m} = {x}."],
           ["Relative Häufigkeit = {R} ÷ {D} = {=R/D:k}.", "Karten insgesamt = {m} ÷ ({=R/D:k}) = {N}.", "Weiße Karten = {N} − {m} = {x}."])),

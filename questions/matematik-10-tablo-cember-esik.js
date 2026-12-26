@@ -86,7 +86,7 @@
         const d = duzlem(f, [v.a - v.r, v.a + v.r, Pn[0]], [v.b - v.r, v.b + v.r, Pn[1], Tn[1]]);
         cember(f, d, M, v.r); ciz(f, d, Pn, Tn, "plot"); ciz(f, d, M, Tn, "dash");
         const o = d.P(M[0], M[1]); d.s.add(f.dot(o[0], o[1]), f.text(o[0] - 9, o[1] + 11, "M", { size: 11, cls: "b", halo: true }));
-        nokta(f, d, Pn, "P(" + f.n(Pn[0]) + ", " + f.n(Pn[1]) + ")", [1, -0.1], { off: 16 });
+        nokta(f, d, Pn, "P(" + f.n(Pn[0]) + ", " + f.n(Pn[1]) + ")", [0, -1], { off: 14 });
         nokta(f, d, Tn, "T", [Math.cos(fi + th), Math.sin(fi + th)]);
         const m = d.P((Pn[0] + Tn[0]) / 2, (Pn[1] + Tn[1]) / 2); d.s.add(f.text(m[0] + 9 * Math.cos(fi + th), m[1] - 9 * Math.sin(fi + th), "?", { size: 14, cls: "b", halo: true }));
         return d.s;
@@ -105,7 +105,7 @@
         const M = [v.a, v.b], N = [v.a + v.dx, v.b + v.dy];
         const d = duzlem(f, [M[0] - v.r1, M[0] + v.r1, N[0] - v.r2, N[0] + v.r2], [M[1] - v.r1, M[1] + v.r1, N[1] - v.r2, N[1] + v.r2]);
         cember(f, d, M, v.r1); cember(f, d, N, v.r2);
-        nokta(f, d, M, "M_1", [-0.7, -0.7]); nokta(f, d, N, "M_2", [0.7, -0.7], { off: v.r2 * d.k + 14 });
+        nokta(f, d, M, "M_1", [0.7, -0.7], { off: v.r1 * d.k + 14 }); nokta(f, d, N, "M_2", [0.7, -0.7], { off: v.r2 * d.k + 14 });
         d.s.add(f.text(160, 283, L(f, "en büyük uzaklık = ?", "greatest distance = ?", "größter Abstand = ?"), { size: 11, cls: "b" }));
         return d.s;
       },

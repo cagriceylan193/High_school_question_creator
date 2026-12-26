@@ -49,10 +49,12 @@
     if (o.ayna === "x") s.add(f.line(16, O[1], 296, O[1], "ln thick"));
     if (o.ayna === "y") { s.add(f.line(O[0], 220, O[0], 30, "ln thick")); for (let y = 40; y < 216; y += 14) if (Math.abs(y + 3 - O[1] - 8) > 15) s.add(f.line(O[0], y, O[0] - 7, y + 7, "thin")); s.add(et(f, O[0] - 12, 34, L(f, "ayna", "mirror", "Spiegel"), { a: "end" })); }
     if (o.ayna === "xy") s.add(f.line(O[0], O[1], 296, O[1], "ln thick"), f.line(O[0], O[1], O[0], 30, "ln thick"));
-    if (o.duvar != null) { const y = P([0, o.duvar])[1]; s.add(f.line(16, y, 304, y, "ln thick")); for (let x = 22; x <= 300; x += 14) s.add(f.line(x, y, x + 6, y - 7, "thin")); s.add(et(f, 302, y - 14, "y = " + o.duvar, { a: "end" })); }
+    if (o.duvar != null) { const y = P([0, o.duvar])[1]; s.add(f.line(16, y, 304, y, "ln thick")); for (let x = 22; x <= 255; x += 14) s.add(f.line(x, y, x + 6, y - 7, "thin")); s.add(et(f, 302, y - 14, "y = " + o.duvar, { a: "end" })); }
     noktalar.forEach((n) => {
       const [x, y] = P(n.p);
-      s.add(f.line(x, y, x, O[1], "dash"), f.circle(x, y, 4, "dot"), et(f, x, y - 12, n.ad + "(" + eksi(n.p[0]) + ", " + eksi(n.p[1]) + ")"));
+      // duvara çok yakın noktanın etiketi duvara binmesin: noktanın yanına yazılır
+      const yakin = o.duvar != null && y - P([0, o.duvar])[1] < 26;
+      s.add(f.line(x, y, x, O[1], "dash"), f.circle(x, y, 4, "dot"), (yakin ? et(f, x > 230 ? x - 8 : x + 8, y + 3, n.ad + "(" + eksi(n.p[0]) + ", " + eksi(n.p[1]) + ")", { a: x > 230 ? "end" : "start" }) : et(f, Math.abs(x - O[0]) < 34 ? (x < O[0] ? O[0] - 6 : O[0] + 6) : x, y - 14, n.ad + "(" + eksi(n.p[0]) + ", " + eksi(n.p[1]) + ")", Math.abs(x - O[0]) < 34 ? { a: x < O[0] ? "end" : "start" } : {})));
     });
     return s;
   };
@@ -96,7 +98,7 @@
         const c = v.c, u = (v.a * v.a) / c, h = (v.a * v.b) / c, P = sigdir([[0, 0], [c, c]], 80, 26, 160, 150), A = P([0, 0]), B = P([c, 0]), C = P([c, c]), D = P([0, c]), E = P([u, h]), g = [(A[0] + B[0] + E[0]) / 3, (A[1] + B[1] + E[1]) / 3];
         const s = f.svg(320, 210);
         s.add(f.poly([A, B, E], "liq2"), cizgi(f, A, B), cizgi(f, B, C, "ln"), cizgi(f, C, D, "ln"), cizgi(f, D, A, "ln"), cizgi(f, A, E), cizgi(f, E, B), dikAci(f, E, A, B));
-        s.add(et(f, (A[0] + B[0]) / 2, A[1] + 15, "x"), kenar(f, A, E, g, "x − " + v.p), kenar(f, E, B, g, "x − " + v.q), et(f, 160, 12, L(f, "kenarı x cm olan kare levha", "square sheet of side x cm", "Quadratblech mit Seite x cm")));
+        s.add(et(f, (A[0] + B[0]) / 2, A[1] + 15, "x"), et(f, 160, 12, L(f, "dik kenarlar: x − " + v.p + " ve x − " + v.q, "legs: x − " + v.p + " and x − " + v.q, "Katheten: x − " + v.p + " und x − " + v.q)));
         return s;
       },
     ],
@@ -190,7 +192,7 @@
         S(["A'nın y = {w} doğrusuna göre yansıması A'({ax}, {=2*w-ay}).", "Yol = |A'B| = √({u}² + ({=2*w-ay} − {by})²) = √({u}² + {s}²).", "Topun yolu {x} birim."],
           ["The reflection of A in y = {w} is A'({ax}, {=2*w-ay}).", "Path = |A'B| = √({u}² + ({=2*w-ay} − {by})²) = √({u}² + {s}²).", "The ball travels {x} units."],
           ["Das Spiegelbild von A an y = {w} ist A'({ax}, {=2*w-ay}).", "Weg = |A'B| = √({u}² + ({=2*w-ay} − {by})²) = √({u}² + {s}²).", "Die Kugel legt {x} Einheiten zurück."]), BR),
-      K({ i: { min: 1, max: 8 }, u: "pick(i, 6, 8, 5, 12, 9, 12, 8, 15)", s: "pick(i, 8, 6, 12, 5, 12, 9, 15, 8)", c: "pick(i, 10, 10, 13, 13, 15, 15, 17, 17)", ax: { min: 1, max: 7 }, ay: { min: 2, max: 11 }, bx: "u - ax", by: "s - ay", x: "c", d1: "u + s", d2: "s", d3: "u", d4: "abs(bx - ax) + abs(by - ay)" }, ["bx >= 1", "by >= 1", "ay * bx > ax * by", "abs(bx - ax) >= 3 || abs(by - ay) >= 3"],
+      K({ i: { min: 1, max: 8 }, u: "pick(i, 6, 8, 5, 12, 9, 12, 8, 15)", s: "pick(i, 8, 6, 12, 5, 12, 9, 15, 8)", c: "pick(i, 10, 10, 13, 13, 15, 15, 17, 17)", ax: { min: 1, max: 7 }, ay: { min: 2, max: 11 }, bx: "u - ax", by: "s - ay", x: "c", d1: "u + s", d2: "s", d3: "u", d4: "abs(bx - ax) + abs(by - ay)" }, ["bx >= 1", "by >= 1", "ay * bx > ax * by", "bx != ax", "abs(bx - ax) >= 3 || abs(by - ay) >= 3"],
         T("Birinci bölgede A({ax}, {ay}) ve B({bx}, {by}) noktaları veriliyor (şekil). A'dan çıkıp önce y eksenine, sonra x eksenine değerek B'ye giden en kısa yolun uzunluğu kaç birimdir?",
           "A({ax}, {ay}) and B({bx}, {by}) lie in the first quadrant (figure). What is the length of the shortest path from A that first touches the y-axis, then the x-axis, and ends at B?",
           "A({ax}, {ay}) und B({bx}, {by}) liegen im ersten Quadranten (Abbildung). Wie lang ist der kürzeste Weg von A, der zuerst die y-Achse, dann die x-Achse berührt und in B endet?"),
@@ -277,7 +279,7 @@
         S(["Alan = c · h ÷ 2 = {c} · {h} ÷ 2 = {=c*h/2} cm².", "Alan = abc ÷ 4R olduğundan R = {a} · {b} · {c} ÷ (4 · {=c*h/2}).", "R = {x} cm."],
           ["Area = c · h ÷ 2 = {c} · {h} ÷ 2 = {=c*h/2} cm².", "Since area = abc ÷ 4R, R = {a} · {b} · {c} ÷ (4 · {=c*h/2}).", "R = {x} cm."],
           ["Fläche = c · h ÷ 2 = {c} · {h} ÷ 2 = {=c*h/2} cm².", "Aus Fläche = abc ÷ 4R folgt R = {a} · {b} · {c} ÷ (4 · {=c*h/2}).", "R = {x} cm."]), { unit: "cm" }),
-      K({ p: { min: 1, max: 6 }, q: { min: 1, max: 6 }, w: { min: 1, max: 6 }, t: "p + q + w", x: "t * t", d1: "2 * t", d2: "p * p + q * q + w * w", d3: "3 * t * t", d4: "4 * t * t" }, ["2 * p <= t + 3", "2 * q <= t + 3", "2 * w <= t + 3"],
+      K({ p: { min: 2, max: 7 }, q: { min: 2, max: 7 }, w: { min: 2, max: 7 }, t: "p + q + w", x: "t * t", d1: "2 * t", d2: "p * p + q * q + w * w", d3: "3 * t * t", d4: "4 * t * t" }, ["2 * p <= t + 3", "2 * q <= t + 3", "2 * w <= t + 3"],
         T("Bir eşkenar üçgenin içindeki bir noktanın üç kenara uzaklıkları {p}√3 cm, {q}√3 cm ve {w}√3 cm'dir (şekil). Üçgenin alanı k√3 cm² ise k kaçtır?",
           "A point inside an equilateral triangle is {p}√3 cm, {q}√3 cm and {w}√3 cm from the three sides (figure). If the area of the triangle is k√3 cm², what is k?",
           "Ein Punkt im Inneren eines gleichseitigen Dreiecks hat von den drei Seiten die Abstände {p}√3 cm, {q}√3 cm und {w}√3 cm (Abbildung). Die Dreiecksfläche ist k√3 cm². Wie groß ist k?"),
@@ -285,12 +287,12 @@
           ["Joining the point to the vertices and adding areas shows that the height equals the sum of the distances: {t}√3 cm.", "For an equilateral triangle h = a√3 ÷ 2, so a = {=2*t} cm.", "Area = a²√3 ÷ 4 = {x}√3, so k = {x}."],
           ["Verbindet man den Punkt mit den Ecken, so ist die Höhe die Summe der Abstände: {t}√3 cm.", "Im gleichseitigen Dreieck gilt h = a√3 ÷ 2, also a = {=2*t} cm.", "Fläche = a²√3 ÷ 4 = {x}√3, also k = {x}."])),
       K({ b: { min: 3, max: 30 }, c: { min: 4, max: 40 }, x: "b * c * c / (2 * (b + c))", d1: "b * b * c / (2 * (b + c))", d2: "b * c / 4", d3: "b * c / 2", d4: "b * c * c / (b + c)" }, ["c > b", "c <= 3 * b", "(5 * b * c * c) % (b + c) == 0", "(b * c) % 2 == 0"],
-        T("A açısı dik olan ABC üçgeninde AB = {c} cm, AC = {b} cm'dir. A açısının açıortayı [BC] kenarını D noktasında kesiyor (şekil). ABD üçgeninin alanı kaç cm²'dir?",
-          "Triangle ABC has a right angle at A, AB = {c} cm and AC = {b} cm. The bisector of angle A meets [BC] at D (figure). What is the area of triangle ABD, in cm²?",
-          "Im Dreieck ABC mit rechtem Winkel bei A ist AB = {c} cm und AC = {b} cm. Die Winkelhalbierende bei A schneidet [BC] in D (Abbildung). Wie groß ist die Fläche des Dreiecks ABD in cm²?"),
-        S(["ABC'nin alanı = {c} · {b} ÷ 2 = {=b*c/2} cm².", "Açıortay teoremi: BD ÷ DC = {c} ÷ {b}; yükseklikleri ortak olduğundan alanlar da bu oranda.", "Alan(ABD) = {=b*c/2} · {c} ÷ {=b+c} = {x} cm²."],
-          ["Area of ABC = {c} · {b} ÷ 2 = {=b*c/2} cm².", "Bisector theorem: BD ÷ DC = {c} ÷ {b}; with a common height, the areas have the same ratio.", "Area(ABD) = {=b*c/2} · {c} ÷ {=b+c} = {x} cm²."],
-          ["Fläche von ABC = {c} · {b} ÷ 2 = {=b*c/2} cm².", "Winkelhalbierendensatz: BD ÷ DC = {c} ÷ {b}; bei gemeinsamer Höhe stehen die Flächen im selben Verhältnis.", "Fläche(ABD) = {=b*c/2} · {c} ÷ {=b+c} = {x} cm²."]), { unit: "cm²" }),
+        T("A açısı dik olan ABC üçgeninde |AB| = {c} cm, |AC| = {b} cm'dir. A açısının açıortayı [BC] kenarını D noktasında kesiyor (şekil). ABD üçgeninin alanı kaç cm²'dir?",
+          "Triangle ABC has a right angle at A, |AB| = {c} cm and |AC| = {b} cm. The bisector of angle A meets [BC] at D (figure). What is the area of triangle ABD, in cm²?",
+          "Im Dreieck ABC mit rechtem Winkel bei A ist |AB| = {c} cm und |AC| = {b} cm. Die Winkelhalbierende bei A schneidet [BC] in D (Abbildung). Wie groß ist die Fläche des Dreiecks ABD in cm²?"),
+        S(["ABC'nin alanı = {c} · {b} ÷ 2 = {=b*c/2} cm².", "Açıortay teoremi: |BD| ÷ |DC| = {c} ÷ {b}; yükseklikleri ortak olduğundan alanlar da bu oranda.", "Alan(ABD) = {=b*c/2} · {c} ÷ {=b+c} = {x} cm²."],
+          ["Area of ABC = {c} · {b} ÷ 2 = {=b*c/2} cm².", "Bisector theorem: |BD| ÷ |DC| = {c} ÷ {b}; with a common height, the areas have the same ratio.", "Area(ABD) = {=b*c/2} · {c} ÷ {=b+c} = {x} cm²."],
+          ["Fläche von ABC = {c} · {b} ÷ 2 = {=b*c/2} cm².", "Winkelhalbierendensatz: |BD| ÷ |DC| = {c} ÷ {b}; bei gemeinsamer Höhe stehen die Flächen im selben Verhältnis.", "Fläche(ABD) = {=b*c/2} · {c} ÷ {=b+c} = {x} cm²."]), { unit: "cm²" }),
     ],
   });
 })();

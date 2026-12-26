@@ -93,7 +93,7 @@
         const P = sigdir([A, B, C, D, O], 40, 52, 240, 128), a1 = P(A), b1 = P(B), c1 = P(C), d1 = P(D), o1 = P(O), s = f.svg(320, 210);
         s.add(cizgiPx(f, a1, b1), cizgiPx(f, c1, d1), cizgiPx(f, a1, d1, "ln"), cizgiPx(f, b1, c1, "ln"), f.circle(o1[0], o1[1], 3, "dot"));
         s.add(et(f, a1[0] - 8, a1[1], "A", { a: "end" }), et(f, b1[0] + 8, b1[1], "B", { a: "start" }), et(f, c1[0] - 8, c1[1], "C", { a: "end" }), et(f, d1[0] + 8, d1[1], "D", { a: "start" }), et(f, o1[0] + 11, o1[1], "O", { a: "start" }));
-        s.add(et(f, (a1[0] + b1[0]) / 2, a1[1] - 12, v.a + " cm"), et(f, (c1[0] + d1[0]) / 2, c1[1] + 16, v.b + " cm"), et(f, 160, 14, "AD = " + v.L + " cm, AO = ?"));
+        s.add(et(f, (a1[0] + b1[0]) / 2, a1[1] - 12, v.a + " cm"), et(f, (c1[0] + d1[0]) / 2, c1[1] + 16, v.b + " cm"), et(f, 160, 14, "|AD| = " + v.L + " cm, |AO| = ?"));
         return s;
       },
       (v, f) => {
@@ -114,9 +114,6 @@
         const s = f.svg(320, 214), P = sigdir([[0, 0], [v.d, 0], [0, v.h]], 76, 24, 190, 150);
         const O = P([0, 0]), B = P([0, v.h]), U = P([v.d, 0]);
         s.add(f.line(O[0] - 40, O[1], U[0] + 24, U[1], "ln"), f.line(O[0], O[1], B[0], B[1], "ln thick"), f.line(B[0], B[1], U[0], U[1], "ln thick"), dikAci(f, O, B, U), f.circle(B[0], B[1], 3, "dot"));
-        // devrilen tepenin dalları
-        const yon = Math.atan2(U[1] - B[1], U[0] - B[0]);
-        [0.55, 0.72, 0.88].forEach((t) => [-0.7, 0.7].forEach((a) => { const x = B[0] + t * (U[0] - B[0]), y = B[1] + t * (U[1] - B[1]), bx = x + 11 * Math.cos(yon + a), by = Math.min(y + 11 * Math.sin(yon + a), O[1]); s.add(f.line(x, y, bx, by, "ln")); }));
         s.add(et(f, O[0] - 8, (O[1] + B[1]) / 2, nf(f, v.h) + " m", { a: "end" }), et(f, (O[0] + U[0]) / 2, O[1] + 18, nf(f, v.d) + " m"));
         return s;
       },
@@ -233,12 +230,12 @@
           ["Let z be the crossing height and m, n its distances from the poles: z ÷ {b} = m ÷ {d} and z ÷ {a} = n ÷ {d}.", "Adding gives z ÷ {a} + z ÷ {b} = 1.", "z = {a} · {b} ÷ ({a} + {b}) = {x} m."],
           ["z sei die Kreuzungshöhe, m und n die Abstände zu den Masten: z ÷ {b} = m ÷ {d} und z ÷ {a} = n ÷ {d}.", "Addiert: z ÷ {a} + z ÷ {b} = 1.", "z = {a} · {b} ÷ ({a} + {b}) = {x} m."]), { unit: "m" }),
       K({ p: { min: 2, max: 6 }, q: { min: 2, max: 6 }, k: { min: 2, max: 5 }, m: { min: 2, max: 4 }, a: "p * m", b: "q * m", L: "(p + q) * k", x: "p * k", d1: "q * k", d2: "L / 2", d3: "abs(q - p) * k", d4: "L - a" }, ["p != q", "L > 0.65 * (a + b)", "L < 3 * (a + b)"],
-        T("[AB] // [CD] olmak üzere [AD] ve [BC] doğru parçaları O noktasında kesişiyor (şekil). AB = {a} cm, CD = {b} cm ve AD = {L} cm olduğuna göre AO kaç cm'dir?",
-          "[AB] is parallel to [CD], and the segments [AD] and [BC] cross at O (figure). Given AB = {a} cm, CD = {b} cm and AD = {L} cm, what is AO in cm?",
-          "[AB] ist parallel zu [CD], und die Strecken [AD] und [BC] schneiden sich in O (Abbildung). Gegeben sind AB = {a} cm, CD = {b} cm und AD = {L} cm. Wie lang ist AO in cm?"),
-        S(["AOB ile DOC üçgenleri benzerdir: AO ÷ OD = AB ÷ CD = {a} ÷ {b}.", "AO = {=p}n, OD = {=q}n alınırsa {=p+q}n = {L}, n = {k}.", "AO = {p} · {k} = {x} cm."],
-          ["Triangles AOB and DOC are similar: AO ÷ OD = AB ÷ CD = {a} ÷ {b}.", "With AO = {=p}n and OD = {=q}n: {=p+q}n = {L}, n = {k}.", "AO = {p} · {k} = {x} cm."],
-          ["Die Dreiecke AOB und DOC sind ähnlich: AO ÷ OD = AB ÷ CD = {a} ÷ {b}.", "Mit AO = {=p}n und OD = {=q}n: {=p+q}n = {L}, n = {k}.", "AO = {p} · {k} = {x} cm."]), { unit: "cm" }),
+        T("[AB] // [CD] olmak üzere [AD] ve [BC] doğru parçaları O noktasında kesişiyor (şekil). |AB| = {a} cm, |CD| = {b} cm ve |AD| = {L} cm olduğuna göre |AO| kaç cm'dir?",
+          "[AB] is parallel to [CD], and the segments [AD] and [BC] cross at O (figure). Given |AB| = {a} cm, |CD| = {b} cm and |AD| = {L} cm, what is |AO| in cm?",
+          "[AB] ist parallel zu [CD], und die Strecken [AD] und [BC] schneiden sich in O (Abbildung). Gegeben sind |AB| = {a} cm, |CD| = {b} cm und |AD| = {L} cm. Wie lang ist |AO| in cm?"),
+        S(["AOB ile DOC üçgenleri benzerdir: |AO| ÷ |OD| = |AB| ÷ |CD| = {a} ÷ {b}.", "|AO| = {=p}n, |OD| = {=q}n alınırsa {=p+q}n = {L}, n = {k}.", "|AO| = {p} · {k} = {x} cm."],
+          ["Triangles AOB and DOC are similar: |AO| ÷ |OD| = |AB| ÷ |CD| = {a} ÷ {b}.", "With |AO| = {=p}n and |OD| = {=q}n: {=p+q}n = {L}, n = {k}.", "|AO| = {p} · {k} = {x} cm."],
+          ["Die Dreiecke AOB und DOC sind ähnlich: |AO| ÷ |OD| = |AB| ÷ |CD| = {a} ÷ {b}.", "Mit |AO| = {=p}n und |OD| = {=q}n: {=p+q}n = {L}, n = {k}.", "|AO| = {p} · {k} = {x} cm."]), { unit: "cm" }),
       K({ h: { values: [1.5, 1.6, 1.8] }, s1: { min: 1, max: 3 }, g: { values: [1, 1.5, 2] }, k: { min: 2, max: 4 }, w: "k * g", s2: "s1 + g", x: "h * (k + 1)", d1: "h * k", d2: "h + w", d3: "w + s2", d4: "h * (k + 2)" }, [],
         T("Boyu {h} m olan Deniz, bir sokak lambasının yakınında dururken gölgesi {s1} m'dir. Lambadan uzaklaşacak yönde {w} m yürüdüğünde gölgesi {s2} m oluyor (şekil). Lambanın yerden yüksekliği kaç metredir?",
           "Deniz is {h} m tall. Standing near a street lamp, Deniz casts a shadow of {s1} m. After walking {w} m directly away from the lamp, the shadow is {s2} m long (figure). How high is the lamp above the ground, in metres?",
@@ -284,12 +281,12 @@
           ["The height to the base halves it: half base {m} m.", "Height = √({c}² − {m}²) = {h} m.", "Area = {=2*m} · {h} ÷ 2 = {x} m²."],
           ["Die Höhe halbiert die Grundseite: halbe Grundseite {m} m.", "Höhe = √({c}² − {m}²) = {h} m.", "Fläche = {=2*m} · {h} ÷ 2 = {x} m²."]), { unit: "m²" }),
       K({ i: { min: 1, max: 11 }, k: { min: 1, max: 3 }, a: "k * pick(i, 3, 4, 6, 9, 12, 12, 16, 24, 8, 7, 15)", b: "k * pick(i, 4, 3, 8, 12, 9, 16, 12, 7, 6, 24, 20)", f: "k * pick(i, 12, 12, 24, 8, 8, 15, 21, 60, 24, 60, 60)", e: "sqrt(a * a + b * b)", g: "sqrt(e * e + f * f)", x: "a + b + f + g", d1: "x + e", d2: "e + f + g", d3: "a + b + f + e", d4: "a + b + e" }, ["f <= 4 * e", "e <= 4 * f", "f <= 90", "a * 5 >= g", "b * 5 >= g", "f * 5 >= g"],
-        T("ABCD dörtgeninde B açısı ile ACD açısı diktir. AB = {a} cm, BC = {b} cm ve CD = {f} cm'dir (şekil). Dörtgenin çevresi kaç cm'dir?",
-          "In quadrilateral ABCD the angle at B and the angle ACD are right angles. AB = {a} cm, BC = {b} cm and CD = {f} cm (figure). What is the perimeter of the quadrilateral, in cm?",
-          "Im Viereck ABCD sind der Winkel bei B und der Winkel ACD rechte Winkel. AB = {a} cm, BC = {b} cm und CD = {f} cm (Abbildung). Wie groß ist der Umfang des Vierecks in cm?"),
-        S(["ABC üçgeninde AC = √({a}² + {b}²) = {e} cm.", "ACD üçgeninde AD = √({e}² + {f}²) = {g} cm.", "Çevre = {a} + {b} + {f} + {g} = {x} cm."],
-          ["In triangle ABC, AC = √({a}² + {b}²) = {e} cm.", "In triangle ACD, AD = √({e}² + {f}²) = {g} cm.", "Perimeter = {a} + {b} + {f} + {g} = {x} cm."],
-          ["Im Dreieck ABC ist AC = √({a}² + {b}²) = {e} cm.", "Im Dreieck ACD ist AD = √({e}² + {f}²) = {g} cm.", "Umfang = {a} + {b} + {f} + {g} = {x} cm."]), { unit: "cm" }),
+        T("ABCD dörtgeninde B açısı ile ACD açısı diktir. |AB| = {a} cm, |BC| = {b} cm ve |CD| = {f} cm'dir (şekil). Dörtgenin çevresi kaç cm'dir?",
+          "In quadrilateral ABCD the angle at B and the angle ACD are right angles. |AB| = {a} cm, |BC| = {b} cm and |CD| = {f} cm (figure). What is the perimeter of the quadrilateral, in cm?",
+          "Im Viereck ABCD sind der Winkel bei B und der Winkel ACD rechte Winkel. |AB| = {a} cm, |BC| = {b} cm und |CD| = {f} cm (Abbildung). Wie groß ist der Umfang des Vierecks in cm?"),
+        S(["ABC üçgeninde |AC| = √({a}² + {b}²) = {e} cm.", "ACD üçgeninde |AD| = √({e}² + {f}²) = {g} cm.", "Çevre = {a} + {b} + {f} + {g} = {x} cm."],
+          ["In triangle ABC, |AC| = √({a}² + {b}²) = {e} cm.", "In triangle ACD, |AD| = √({e}² + {f}²) = {g} cm.", "Perimeter = {a} + {b} + {f} + {g} = {x} cm."],
+          ["Im Dreieck ABC ist |AC| = √({a}² + {b}²) = {e} cm.", "Im Dreieck ACD ist |AD| = √({e}² + {f}²) = {g} cm.", "Umfang = {a} + {b} + {f} + {g} = {x} cm."]), { unit: "cm" }),
     ],
   });
 })();
