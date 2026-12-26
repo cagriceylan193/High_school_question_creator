@@ -184,7 +184,7 @@
       return geo(f, { h: 210, P: { A: [0, 0], B: [-B[0], B[1]], C: [0, -d], D: [B[0], B[1]] }, poly: [[["A", "B", "C", "D"]]], seg: [["A", "C"]], tik: [["A", "B"], ["A", "D"], ["C", "B", 2], ["C", "D", 2]], aci: [["A", "B", "C", f.n(a) + "°", 20], ["C", "A", "B", f.n(c) + "°", 22]] }); },
     (v, f) => { const A = [-v.q * 1, 0], O = [0, 0], t = rad(v.a), ab = v.p; const B = [A[0] + ab * Math.cos(t), ab * Math.sin(t)];
       return geo(f, { P: { A, B, O, C: [-B[0], -B[1]], D: [v.q, 0] }, poly: [[["A", "B", "O"]], [["D", "C", "O"]]], tik: [["A", "O"], ["O", "D"], ["B", "O", 2], ["O", "C", 2]], aci: [["A", "O", "B", f.n(v.a) + "°", 17]], boy: [["A", "B", f.n(v.p) + " cm"]], ad: { O: [0, 1], A: [-1, 0], D: [1, 0] }, yazi: [] }); },
-    (v, f) => { const r = v.m / (v.m + v.n), A = [3.4, 6], B = [0, 0], C = [10, 0], on = (p) => [A[0] + r * (p[0] - A[0]), A[1] + r * (p[1] - A[1])];
+    (v, f) => { const r = v.m / (v.m + v.n), ab = (v.m + v.n) * v.u, A = [ab * Math.cos(rad(62)), ab * Math.sin(rad(62))], B = [0, 0], C = [(v.m + v.n) * v.k, 0], on = (p) => [A[0] + r * (p[0] - A[0]), A[1] + r * (p[1] - A[1])];
       return geo(f, { P: { A, B, C, D: on(B), E: on(C) }, poly: [[["A", "B", "C"]]], seg: [["D", "E"]], boy: [["A", "D", f.n(v.m * v.u) + " cm"], ["D", "B", f.n(v.n * v.u) + " cm"], ["B", "C", f.n((v.m + v.n) * v.k) + " cm"]], ad: { D: [1, 1], E: [1, -0.3] } }); },
     (v, f) => { const uc = (x, y, c, a, b, s) => { const px = (c * c + b * b - a * a) / (2 * c); return [[x, y], [x + c * s, y], [x + px * s, y + Math.sqrt(b * b - px * px) * s]]; };
       const sc = 10 / v.e, hd = uc(0, 0, v.e, v.k * v.a, v.k * v.b, sc)[2][1], U = uc(0, hd + 1.6, v.c, v.a, v.b, sc), V = uc(0, 0, v.e, v.k * v.a, v.k * v.b, sc);
@@ -239,7 +239,7 @@
     return geo(f, { h: 185, P: { A: [0, v.a], B: [0, 0], C: [v.m, 0], D: [v.m + n, 0], E: [v.m + n, -p] }, seg: [["A", "B", "ln thick"], ["B", "D", "ln"], ["D", "E", "ln thick"], ["A", "E", "dash"]], dik: [["B", "A", "C"], ["D", "E", "C"]],
       boy: [["B", "C", f.n(v.m) + " m"], ["C", "D", f.n(n) + " m", -1], ["D", "E", f.n(p) + " m"]], ad: { B: [-1, 1], C: [-0.3, 1], D: [1, -0.6] }, yazi: [[v.m * 0.75, v.a * 0.6, L(f, "ırmak", "river", "Fluss")]] }); };
 
-  const kamV = { n: { min: 4, max: 12 }, im: { values: [6, 12] }, dp: { values: [20, 30, 40] }, z: { values: [2, 3] } };
+  const kamV = { n: { min: 4, max: 7 }, im: { values: [6, 12] }, dp: { values: [20, 30, 40] }, z: { values: [2, 3] } };
   const kamP = [
     num(2, "cm", "im", ["Perdedeki görüntünün boyu kaç cm'dir?", "How tall is the image on the screen, in cm?", "Wie hoch ist das Bild auf dem Schirm in cm?"], ["Benzer üçgenler: {=im*n} · {dp} / {=dp*n} = {im} cm.", "Similar triangles: {=im*n} · {dp} / {=dp*n} = {im} cm.", "Ähnliche Dreiecke: {=im*n} · {dp} / {=dp*n} = {im} cm."]),
     num(2, "cm", "dp * n * z", ["Görüntü boyunun {=im/z} cm olması için mum delikten kaç cm uzağa konmalıdır?", "How far from the hole must the candle stand for the image to be {=im/z} cm tall?", "Wie weit vom Loch muss die Kerze stehen, damit das Bild {=im/z} cm hoch ist?"], ["Görüntü {z} kat küçülürse uzaklık {z} kat artar: {=dp*n*z} cm.", "An image {z} times smaller needs {z} times the distance: {=dp*n*z} cm.", "Ein {z}-mal kleineres Bild braucht den {z}-fachen Abstand: {=dp*n*z} cm."], { kesir: true }),
@@ -249,7 +249,7 @@
       ["Işık doğrusal yayılır ve bütün ışınlar delikten geçer. Mumun tepesinden gelen ışın delikten geçtikten sonra aşağıya, dibinden gelen ışın yukarıya gider; bu nedenle görüntü ters olur.", "Light travels in straight lines and every ray passes through the hole. The ray from the top of the candle continues downwards and the ray from the bottom upwards, so the image is inverted.", "Licht breitet sich geradlinig aus und alle Strahlen gehen durch das Loch. Der Strahl von der Kerzenspitze läuft danach nach unten, der vom Fuß nach oben; daher ist das Bild umgekehrt."],
       [["Işığın doğrusal yayıldığını belirtir.", "States that light travels in straight lines.", "Nennt die geradlinige Ausbreitung."], ["Işınların delikte kesişip yer değiştirdiğini açıklar.", "Explains that the rays cross at the hole.", "Erklärt, dass sich die Strahlen im Loch kreuzen."]]),
   ];
-  const kamF = (v, f) => { const D = v.dp * v.n, h = v.im * v.n, hs = Math.max(h, 0.38 * D), r = hs / h, dp = Math.max(v.dp, D / 4);
+  const kamF = (v, f) => { const D = v.dp * v.n, h = v.im * v.n, hs = h, dp = v.dp;
     return geo(f, { h: 150, P: { M: [0, 0], N: [0, hs], O: [D, hs / 2], P: [D + dp, hs / 2 - (hs / 2) * (dp / D)], Q: [D + dp, hs / 2 + (hs / 2) * (dp / D)], R: [D, hs], S: [D, 0] }, ad: { M: 0, N: 0, O: 0, P: 0, Q: 0, R: 0, S: 0 },
       seg: [["M", "N", "ln thick"], ["N", "P", "dash"], ["M", "Q", "dash"], ["Q", "P", "ln thick"], ["R", "O", "ln"], ["O", "S", "ln"]],
       boy: [["M", "N", f.n(h) + " cm"]], yazi: [[D / 2, -hs * 0.14, f.n(D) + " cm"], [D + dp / 2, -hs * 0.14, f.n(v.dp) + " cm"], [D, hs * 1.12, L(f, "delik", "hole", "Loch")]] }); };
