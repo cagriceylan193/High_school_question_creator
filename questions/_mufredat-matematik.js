@@ -576,4 +576,8 @@ QB.curriculum({
   "mat-12-limit-uygulama": 12,
   "mat-12-limit-iki-adim-zor": 12,
   "yazili-mat-12-limit-inceleme": 12,
+  "mat-12-cember-temel-kolay": 12,
+  "mat-12-cember-uygulama": 12,
+  "mat-12-cember-cizim-zor": 12,
+  "yazili-mat-12-cember-tasarim": 12,
 });
