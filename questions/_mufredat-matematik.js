@@ -557,4 +557,7 @@ QB.curriculum({
   "mat-9-dogrusal-yargi": 9,
   "mat-9-parcali-iki-adim": 9,
   "mat-9-mantik-cikarim": 9,
+  "yazili-mat-9-mutlak-tolerans": 9,
+  "mat-9-pisagor-uzay": 9,
+  "yazili-mat-9-algoritma": 9,
 });
