@@ -112,7 +112,7 @@
   // ---------- 2) En iyileme ----------
   const OPT = [
     // bölmeli ağıl
-    K({ L: { values: [24, 30, 36, 40, 48, 56, 60, 64, 72, 80, 84, 90, 96, 108, 120, 144] }, n: { min: 2, max: 4 }, x: "L * L / (8 * (n + 1))", d1: "L * L / 16", d2: "L * L / (4 * (n + 1))", d3: "L * L / (16 * (n + 1))", d4: "(L / (n + 3)) * (L / (n + 3))" }, [],
+    K({ L: { values: [24, 30, 36, 40, 48, 56, 60, 64, 72, 80, 84, 90, 96, 108, 120, 144] }, n: { min: 2, max: 4 }, x: "L * L / (8 * (n + 1))", d1: "L * L / 16", d2: "L * L / (4 * (n + 1))", d3: "L * L / (16 * (n + 1))", d4: "(L / (n + 3)) * (L / (n + 3))" }, ["L % (2 * (n + 1)) == 0", "L % 4 == 0"],
       T("Bir çiftçi, toplam {L} m telle dikdörtgen biçimli bir ağılın çevresini çevirecek ve kenarlardan birine paralel tellerle onu {n} bölmeye ayıracaktır (şekil). Ağılın toplam alanı en çok kaç m² olabilir?",
         "A farmer uses {L} m of fence in total for the boundary of a rectangular pen and for dividers parallel to one side that split it into {n} sections (figure). What is the largest possible total area, in m²?",
         "Ein Landwirt verwendet insgesamt {L} m Zaun für den Rand eines rechteckigen Pferchs und für Trennzäune parallel zu einer Seite, die ihn in {n} Abteile teilen (Abbildung). Wie groß ist die größtmögliche Gesamtfläche in m²?"),
@@ -140,11 +140,11 @@
         return s;
       } }),
     // tel: kare + 2:1 dikdörtgen
-    K({ L: { min: 20, max: 200 }, x: "L * L / 34", d1: "L * L / 32", d2: "L * L / 16", d3: "L * L / 18", d4: "L * L / 68" }, ["L % 2 == 0"],
+    K({ L: { min: 34, max: 238, step: 17 }, x: "L * L / 34", d1: "L * L / 32", d2: "L * L / 16", d3: "L * L / 18", d4: "L * L / 68" }, [],
       T("{L} cm uzunluğunda bir tel iki parçaya kesiliyor. Bir parçasıyla bir kare, ötekiyle uzun kenarı kısa kenarının 2 katı olan bir dikdörtgen yapılıyor. İki şeklin alanları toplamı en az kaç cm² olabilir?",
         "A wire of length {L} cm is cut into two pieces. One is bent into a square, the other into a rectangle whose long side is twice its short side. What is the smallest possible sum of the two areas, in cm²?",
-        "Ein {L} cm langer Draht wird in zwei Stücke geschnitten. Aus einem wird ein Quadrat, aus dem anderen ein Rechteck gebogen, dessen lange Seite doppelt so lang ist wie die kurze. Wie klein kann die Flächensumme höchstens werden (cm²)?"),
-      L3(["Karenin kenarı a, dikdörtgenin kısa kenarı b: 4a + 6b = {L}.", "a = ({L} − 6b) / 4 ve toplam alan a² + 2b², b ye göre ikinci derecedir.", "En küçük değer b = {=3*L/34:k} iken {=x:k} cm²."],
+        "Ein {L} cm langer Draht wird in zwei Stücke geschnitten. Aus einem wird ein Quadrat, aus dem anderen ein Rechteck gebogen, dessen lange Seite doppelt so lang ist wie die kurze. Wie groß ist die kleinstmögliche Flächensumme in cm²?"),
+      L3(["Karenin kenarı a, dikdörtgenin kısa kenarı b: 4a + 6b = {L}.", "a = ({L} − 6b) / 4 ve toplam alan a² + 2b², b'ye göre ikinci derecedir.", "En küçük değer b = {=3*L/34:k} iken {=x:k} cm²."],
         ["Square side a, short side b: 4a + 6b = {L}.", "With a = ({L} − 6b) / 4 the total area a² + 2b² is quadratic in b.", "Its minimum, at b = {=3*L/34:k}, is {=x:k} cm²."],
         ["Quadratseite a, kurze Rechteckseite b: 4a + 6b = {L}.", "Mit a = ({L} − 6b) / 4 ist die Summe a² + 2b² quadratisch in b.", "Ihr Minimum bei b = {=3*L/34:k} beträgt {=x:k} cm²."]),
       { unit: "cm²", figure: (v, f) => {
@@ -173,7 +173,7 @@
       T("Bir limanın {a} km batısındaki A teknesi limana doğru saatte {u} km hızla yol alıyor. Aynı anda limandan ayrılan B teknesi saatte {w} km hızla kuzeye gidiyor. İki tekne arasındaki en kısa uzaklık kaç km olur?",
         "Boat A, {a} km west of a harbour, sails towards it at {u} km/h. At the same moment boat B leaves the harbour and sails north at {w} km/h. What is the shortest distance between the boats, in km?",
         "Boot A liegt {a} km westlich eines Hafens und fährt mit {u} km/h auf ihn zu. Gleichzeitig verlässt Boot B den Hafen und fährt mit {w} km/h nach Norden. Wie groß ist der kleinste Abstand der Boote (km)?"),
-      L3(["t saat sonra uzaklığın karesi d² = ({a} − {u}t)² + ({w}t)².", "t ye göre ikinci derece ifade en küçük t = {a} · {u} / {=u*u+w*w} iken olur.", "d² = {=x*x:k} ve d = {=x:k} km."],
+      L3(["t saat sonra uzaklığın karesi d² = ({a} − {u}t)² + ({w}t)².", "t'ye göre ikinci derece ifade en küçük t = {a} · {u} / {=u*u+w*w} iken olur.", "d² = {=x*x:k} ve d = {=x:k} km."],
         ["After t hours d² = ({a} − {u}t)² + ({w}t)².", "This quadratic in t is smallest at t = {a} · {u} / {=u*u+w*w}.", "d² = {=x*x:k}, so d = {=x:k} km."],
         ["Nach t Stunden ist d² = ({a} − {u}t)² + ({w}t)².", "Dieser quadratische Term ist am kleinsten für t = {a} · {u} / {=u*u+w*w}.", "d² = {=x*x:k}, also d = {=x:k} km."]),
       { unit: "km", figure: (v, f) => {

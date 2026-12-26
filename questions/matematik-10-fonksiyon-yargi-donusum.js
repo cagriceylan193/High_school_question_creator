@@ -22,7 +22,7 @@
   const duzlem = (f, s, xmin, xmax, ymin, ymax, o = {}) => {
     const x0 = 36, y0 = 24, w = 248, h = o.h || 150;
     const X = (x) => x0 + ((x - xmin) / (xmax - xmin)) * w, Y = (y) => y0 + h - ((y - ymin) / (ymax - ymin)) * h;
-    s.add(f.arrow(x0 - 12, Y(0), x0 + w + 18, Y(0), "thin"), f.text(x0 + w + 16, Y(0) + 13, o.xad || "x", { size: 11 }), f.arrow(X(0), y0 + h + 10, X(0), y0 - 12, "thin"), f.text(X(0) - 8, y0 - 8, o.yad || "y", { size: 11, a: "end" }));
+    s.add(f.arrow(x0 - 12, Y(0), x0 + w + 18, Y(0), "thin"), f.text(x0 + w + 16, Y(0) + 13, o.xad || "x", { size: 11 }), f.arrow(X(0), y0 + h + 10, X(0), y0 - 12, "thin"), f.text(X(0) - 8, o.yad ? y0 - 15 : y0 - 8, o.yad || "y", { size: 11, a: "end" }));
     const egri = (fn, a, b, cls) => f.polyline(Array.from({ length: 61 }, (_, i) => { const x = a + ((b - a) * i) / 60; return [X(x), Y(fn(x))]; }), cls || "ln thick");
     return { X, Y, P: (x, y) => [X(x), Y(y)], egri };
   };
@@ -76,7 +76,7 @@
         const d = duzlem(f, s, Math.min(a, 0) - 0.6, Math.max(b, 0) + 0.6, Math.min(...ys) - 1, Math.max(...ys) + 1);
         s.add(d.egri(fn, a, b));
         nokta(f, s, d.P(v.h, v.k));
-        s.add(et(f, d.X(v.h), d.Y(v.k) + (v.sa > 0 ? 15 : -13), "T(" + eksi(v.h) + ", " + eksi(v.k) + ")"));
+        s.add(et(f, d.X(v.h), d.Y(v.k) + (v.sa > 0 ? -14 : 16), "T(" + eksi(v.h) + ", " + eksi(v.k) + ")"));
         return s;
       },
     },
@@ -199,7 +199,7 @@
         const d = duzlem(f, s, Math.min(a, 0) - 1, Math.max(b, 0) + 1, 0, fn(b));
         s.add(d.egri(fn, a, b), f.line(d.X(v.p), d.Y(fn(v.p)), d.X(v.q), d.Y(fn(v.q)), "dash"));
         [v.p, v.q, v.r].forEach((x) => { nokta(f, s, d.P(x, fn(x))); s.add(f.line(d.X(x), d.Y(0) - 3, d.X(x), d.Y(0) + 3, "ln")); });
-        s.add(et(f, d.X(v.p), d.Y(0) + 14, eksi(v.p), { size: 11 }), et(f, d.X(v.q), d.Y(0) + 14, eksi(v.q), { size: 11 }), et(f, d.X(v.r), d.Y(0) + 14, eksi(v.r), { size: 11 }), et(f, d.X(v.r) + 8, d.Y(v.s), "(" + eksi(v.r) + ", " + v.s + ")", { a: "start", size: 11 }));
+        s.add(et(f, d.X(v.p), d.Y(0) + 14, eksi(v.p), { size: 11 }), et(f, d.X(v.q), d.Y(0) + 14, eksi(v.q), { size: 11 }), et(f, d.X(v.r), d.Y(0) + 14, eksi(v.r), { size: 11 }), et(f, d.X(v.r) - 12, d.Y(v.s) - 2, "(" + eksi(v.r) + ", " + v.s + ")", { a: "end", size: 11 }));
         return s;
       } }),
     // öteleme: ters soru
@@ -222,9 +222,9 @@
       T("İkinci dereceden bir f fonksiyonu için tablodaki değerler veriliyor. Buna göre f({n}) kaçtır?",
         "The table gives values of a quadratic function f. What is f({n})?",
         "Die Tabelle gibt Werte einer quadratischen Funktion f an. Wie groß ist f({n})?"),
-      L3(["f(x) = ax² + bx + c; f(0) = {c} olduğundan c = {c}.", "f(1) = {y1} ve f(2) = {y2}: a + b = {=y1-c}, 4a + 2b = {=y2-c}; a = {a}, b = {b}.", "f({n}) = {a} · {=n*n} + ({b}) · {n} + {c} = {x}."],
-        ["f(x) = ax² + bx + c; f(0) = {c} gives c = {c}.", "f(1) = {y1} and f(2) = {y2}: a + b = {=y1-c}, 4a + 2b = {=y2-c}; a = {a}, b = {b}.", "f({n}) = {a} · {=n*n} + ({b}) · {n} + {c} = {x}."],
-        ["f(x) = ax² + bx + c; aus f(0) = {c} folgt c = {c}.", "f(1) = {y1} und f(2) = {y2}: a + b = {=y1-c}, 4a + 2b = {=y2-c}; a = {a}, b = {b}.", "f({n}) = {a} · {=n*n} + ({b}) · {n} + {c} = {x}."]),
+      L3(["f(x) = ax² + bx + c; f(0) = {c} olduğundan c = {c}.", "f(1) = {y1} ve f(2) = {y2}: a + b = {=y1-c}, 4a + 2b = {=y2-c}; a = {a}, b = {b}.", "f({n}) = {a} · {=n*n} + {if:b < 0|({b})|{b}} · {n} + {c} = {x}."],
+        ["f(x) = ax² + bx + c; f(0) = {c} gives c = {c}.", "f(1) = {y1} and f(2) = {y2}: a + b = {=y1-c}, 4a + 2b = {=y2-c}; a = {a}, b = {b}.", "f({n}) = {a} · {=n*n} + {if:b < 0|({b})|{b}} · {n} + {c} = {x}."],
+        ["f(x) = ax² + bx + c; aus f(0) = {c} folgt c = {c}.", "f(1) = {y1} und f(2) = {y2}: a + b = {=y1-c}, 4a + 2b = {=y2-c}; a = {a}, b = {b}.", "f({n}) = {a} · {=n*n} + {if:b < 0|({b})|{b}} · {n} + {c} = {x}."]),
       { figure: (v, f) => {
         const s = f.svg(320, 96);
         s.add(f.table(20, 16, [56, 56, 56, 56, 56], 32, [["x", "0", "1", "2", String(v.n)], ["f(x)", String(v.c), String(v.y1), String(v.y2), "?"]]));

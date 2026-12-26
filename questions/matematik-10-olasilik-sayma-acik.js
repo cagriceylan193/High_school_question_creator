@@ -216,7 +216,7 @@
         ["In mindestens einem Klub: {N} − {H} = {=N-H}.", "In beiden: {M} + {F} − {=N-H} = {B}.", "Wahrscheinlichkeit = {B} / {=N-H} = {=x:k}."]),
       { figure: (v, f) => {
         const s = f.svg(320, 180);
-        s.add(f.rect(16, 8, 288, 160, "ln"), f.circle(122, 92, 66, "ln thick"), f.circle(198, 92, 66, "ln thick"), et(f, 70, 26, L(f, "satranç: " + v.M, "chess: " + v.M, "Schach: " + v.M)), et(f, 250, 26, L(f, "tiyatro: " + v.F, "drama: " + v.F, "Theater: " + v.F)), et(f, 160, 92, "?", { size: 16 }), et(f, 270, 152, L(f, "dışta: " + v.H, "neither: " + v.H, "keins: " + v.H), { size: 11 }), et(f, 34, 152, "n = " + v.N, { a: "start", size: 11 }));
+        s.add(f.rect(16, 8, 288, 160, "ln"), f.circle(126, 94, 56, "ln thick"), f.circle(194, 94, 56, "ln thick"), et(f, 74, 24, L(f, "satranç: " + v.M, "chess: " + v.M, "Schach: " + v.M)), et(f, 246, 24, L(f, "tiyatro: " + v.F, "drama: " + v.F, "Theater: " + v.F)), et(f, 160, 92, "?", { size: 16 }), et(f, 270, 152, L(f, "dışta: " + v.H, "neither: " + v.H, "keins: " + v.H), { size: 11 }), et(f, 34, 152, "n = " + v.N, { a: "start", size: 11 }));
         return s;
       } }),
   ];
