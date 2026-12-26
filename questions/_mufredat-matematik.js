@@ -551,4 +551,13 @@ QB.curriculum({
   "mat-10-karekok-denklem": 10,
   "mat-10-ikinci-derece-sayi-model": 10,
   "mat-10-denklem-kur-zor": 10,
+  "mat-10-kosinus-iki-adim": 10,
+  "mat-10-sinusle-alan": 10,
+  "mat-10-ozel-aci": 10,
+  "mat-10-kati-birlesik": 10,
+  "mat-10-kati-trig": 10,
+  "mat-10-yardimci-eleman": 10,
+  "mat-10-alan-oran-iki-adim": 10,
+  "yazili-mat-10-arazi-olcum": 10,
+  "mat-10-trig-yargi": 10,
 });
