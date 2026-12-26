@@ -572,4 +572,7 @@ QB.curriculum({
   "mat-10-parabol-yargi": 10,
   "mat-10-parabol-kural-yazma": 10,
   "mat-10-ters-rasyonel-karekok-zor": 10,
+  "yazili-mat-10-sayma-olasilik": 10,
+  "mat-10-kosullu-tablo": 10,
+  "mat-10-pascal-binom": 10,
 });
