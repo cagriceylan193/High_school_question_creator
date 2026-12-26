@@ -547,4 +547,8 @@ QB.curriculum({
   "mat-10-ozel-aci": 10,
   "mat-10-kati-birlesik": 10,
   "mat-10-kati-trig": 10,
+  "mat-10-yardimci-eleman": 10,
+  "mat-10-alan-oran-iki-adim": 10,
+  "yazili-mat-10-arazi-olcum": 10,
+  "mat-10-trig-yargi": 10,
 });
