@@ -36,7 +36,7 @@
     },
     (v, f) => {
       // ölçekli üçgen: tabandaki açılar A ve B
-      const A = v.A, B = v.B, C = 180 - A - B, s = f.svg(320, 210), rad = Math.PI / 180;
+      const A = v.A, B = v.B, C = 180 - A - B, s = f.svg(320, 222), rad = Math.PI / 180;
       const c = 1, b = Math.sin(B * rad) / Math.sin(C * rad);
       const P = [[0, 0], [c, 0], [b * Math.cos(A * rad), b * Math.sin(A * rad)]];
       const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]), k = Math.min(250 / (Math.max(...xs) - Math.min(...xs)), 150 / Math.max(...ys));
@@ -45,7 +45,7 @@
       s.add(f.poly(Q, "obj"));
       const ad = ["A", "B", "C"];
       Q.forEach((q, i) => { const d = Math.hypot(q[0] - G[0], q[1] - G[1]); s.add(et(f, q[0] + (14 * (q[0] - G[0])) / d, q[1] + (14 * (q[1] - G[1])) / d, ad[i], { cls: "b" })); });
-      s.add(f.text(160, 200, "A: (2x + " + f.n(v.a) + ")°, B: (x + " + f.n(v.b) + ")°, C: (3x − " + f.n(v.c) + ")°", { size: 12 }));
+      s.add(f.text(160, 212, "A: (2x + " + f.n(v.a) + ")°, B: (x + " + f.n(v.b) + ")°, C: (3x − " + f.n(v.c) + ")°", { size: 12 }));
       return s;
     },
     (v, f) => {
@@ -224,7 +224,7 @@
       [["Büyük alanı (x + a)² olarak yazar.", "Writes the whole area as (x + a)².", "Schreibt die Gesamtfläche als (x + a)²."], ["Dört parçanın alanlarını toplayıp eşitliğe ulaşır.", "Adds the four pieces and reaches the identity.", "Addiert die vier Teile und erhält die Gleichheit."]]),
   ];
   const amFig = (v, f) => {
-    const s = f.svg(320, 196), side = 150, q = (side * v.a) / (v.n + v.a), p = side - q, x0 = 85, y0 = 24;
+    const s = f.svg(320, 196), side = 150, q = (side * v.a) / (v.m + v.a), p = side - q, x0 = 85, y0 = 24;
     s.add(f.rect(x0, y0, p, p, "liq"), f.rect(x0 + p, y0, q, p, "obj"), f.rect(x0, y0 + p, p, q, "obj"), f.rect(x0 + p, y0 + p, q, q, "liq"));
     s.add(f.text(x0 + p / 2, y0 - 10, "x", { size: 12, cls: "b" }), f.text(x0 + p + q / 2, y0 - 10, f.n(v.a), { size: 12, cls: "b" }));
     s.add(f.text(x0 - 9, y0 + p / 2, "x", { size: 12, a: "end", cls: "b" }), f.text(x0 - 9, y0 + p + q / 2, f.n(v.a), { size: 12, a: "end", cls: "b" }));

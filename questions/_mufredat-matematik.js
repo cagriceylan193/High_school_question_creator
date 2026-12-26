@@ -548,4 +548,7 @@ QB.curriculum({
   "mat-9-denklem-model-zor": 9,
   "mat-9-ozdeslik-hesap": 9,
   "yazili-mat-9-ozdeslik-alan": 9,
+  "mat-9-olasilik-agac-zor": 9,
+  "mat-9-veri-karsilastirma": 9,
+  "yazili-mat-9-veri-karar": 9,
 });
