@@ -636,4 +636,8 @@ QB.curriculum({
   "mat-12-kati-boyama-kolay": 12,
   "mat-12-kati-donel-zor": 12,
   "yazili-mat-12-kati-yapi": 12,
+  "mat-12-polinom-temel-kolay": 12,
+  "mat-12-polinom-uygulama-orta": 12,
+  "mat-12-polinom-uygulama-zor": 12,
+  "yazili-mat-12-polinom-rasyonel": 12,
 });
