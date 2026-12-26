@@ -528,6 +528,9 @@
     "matematik-10-sinus-gozlem-oran.js",
     "matematik-10-koordinat-alan-dogru.js",
     "matematik-10-sayma-kisit-aralik.js",
+    "matematik-10-kosinus-alan-aci.js",
+    "matematik-10-kati-iki-adim.js",
+    "matematik-10-ucgen-oran-ispat.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

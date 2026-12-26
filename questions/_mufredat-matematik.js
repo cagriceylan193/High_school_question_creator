@@ -542,4 +542,7 @@ QB.curriculum({
   "mat-10-sayma-kisitli": 10,
   "mat-10-olasilik-secme": 10,
   "mat-10-ikinci-derece-esitsizlik": 10,
+  "mat-10-kosinus-iki-adim": 10,
+  "mat-10-sinusle-alan": 10,
+  "mat-10-ozel-aci": 10,
 });
