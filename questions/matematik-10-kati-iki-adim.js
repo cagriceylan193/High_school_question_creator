@@ -77,7 +77,7 @@
     s.add(f.poly(delik, "liq2"), ...delik.map((p, i) => cizgi(f, p, delik[(i + 1) % 4])));
     const [A, B, C, , E] = K8;
     s.add(et(f, orta(A, B, 0, 14), "(x + " + v.m + ") cm"), et(f, orta(B, C, 8, 8), "x cm", { a: "start" }), et(f, orta(A, E, -7), h + " cm", { a: "end" }));
-    s.add(et(f, [delik[1][0] + 12, (delik[1][1] + delik[2][1]) / 2], L(f, "delik: " + c + " cm", "hole: " + c + " cm", "Loch: " + c + " cm"), { a: "start" }));
+    s.add(et(f, [delik[1][0] + 18, (delik[1][1] + delik[2][1]) / 2], L(f, "delik: " + c + " cm", "hole: " + c + " cm", "Loch: " + c + " cm"), { a: "start" }));
     return s;
   };
   const evFig = (v, f) => {
@@ -218,8 +218,8 @@
 
   add({
     id: "mat-10-kati-trig", topic: "mat-kati", level: 3,
-    ...K({ j: { min: 1, max: 4 }, g: { min: 2, max: 4 }, k: { min: 1, max: 3 }, a: "pick(j, 3, 4, 6, 8) * g", b: "pick(j, 4, 3, 8, 6) * g", kos: "sqrt(a * a + b * b)",
-        tn: "pick(k, 2, 3, 4)", td: "pick(k, 5, 5, 5)", x: "a * b * kos * tn / td", d1: "a * b * a * tn / td", d2: "a * b * b * tn / td", d3: "a * b * kos * td / tn", d4: "x / 2" }, ["kos <= 30"],
+    ...K({ j: { min: 1, max: 4 }, g: { min: 1, max: 5 }, k: { min: 1, max: 3 }, a: "pick(j, 3, 4, 6, 8) * g", b: "pick(j, 4, 3, 8, 6) * g", kos: "sqrt(a * a + b * b)",
+        tn: "pick(k, 2, 3, 4)", td: "pick(k, 5, 5, 5)", x: "a * b * kos * tn / td", d1: "a * b * a * tn / td", d2: "a * b * b * tn / td", d3: "a * b * kos * td / tn", d4: "x / 2" }, ["kos <= 40", "kos >= 10"],
       T("Dikdörtgenler prizması biçimindeki bir kolinin taban ayrıtları {a} cm ve {b} cm'dir. Kolinin cisim köşegeni taban düzlemiyle α açısı yapıyor; tan α = {=tn/td:k} olarak veriliyor (şekil). Kolinin hacmi kaç cm³'tür?",
         "A box shaped like a rectangular prism has base edges of {a} cm and {b} cm. Its space diagonal makes an angle α with the base, and tan α = {=tn/td:k} (figure). What is the volume of the box, in cm³?",
         "Ein quaderförmiger Karton hat die Grundkanten {a} cm und {b} cm. Seine Raumdiagonale bildet mit der Grundfläche den Winkel α, und tan α = {=tn/td:k} (Abbildung). Wie groß ist das Volumen in cm³?"),
@@ -229,8 +229,8 @@
     // Kurgular: koli cisim köşegeni, kare piramidin yan yüz eğimi, damperli kamyonun en yüksek noktası, iki kollu yangın merdiveni, küpte köşegen üçgeni
     scenarios: [
       {},
-      K({ j: { min: 1, max: 5 }, g: { min: 1, max: 8 }, k: "g * pick(j, 3, 5, 8, 7, 20)", m: "g * pick(j, 4, 12, 15, 24, 21)", l: "g * pick(j, 5, 13, 17, 25, 29)",
-          x: "k / m", d1: "k / l", d2: "m / l", d3: "2 * k / m", d4: "k / (m + k)" }, ["k <= 40", "l <= 70"],
+      K({ j: { min: 1, max: 5 }, g: { min: 1, max: 9 }, k: "g * pick(j, 3, 5, 8, 7, 20)", m: "g * pick(j, 4, 12, 15, 24, 21)", l: "g * pick(j, 5, 13, 17, 25, 29)",
+          x: "k / m", d1: "k / l", d2: "m / l", d3: "2 * k / m", d4: "k / (m + k)" }, ["k <= 48", "l <= 90"],
         T("Kare dik piramit biçimindeki bir çadır çatının taban ayrıtı {=2*k} dm, yan ayrıtı {l} dm'dir. Bir yan yüzün taban düzlemiyle yaptığı açı α'dır (şekil). cos α kaçtır?",
           "A tent roof shaped like a right square pyramid has a base edge of {=2*k} dm and a lateral edge of {l} dm. A lateral face makes an angle α with the base (figure). What is cos α?",
           "Ein Zeltdach in Form einer geraden quadratischen Pyramide hat die Grundkante {=2*k} dm und die Seitenkante {l} dm. Eine Seitenfläche bildet mit der Grundfläche den Winkel α (Abbildung). Wie groß ist cos α?"),
@@ -254,7 +254,7 @@
         T(["Bir kolun boyu: {H} ÷ sin α = {H} ÷ {=pay/hip:k} = {boy} dm.", "İki kol ve sahanlık: 2 · {boy} + {sah} = {x} dm."],
           ["Length of one flight: {H} ÷ sin α = {H} ÷ {=pay/hip:k} = {boy} dm.", "Two flights and the landing: 2 · {boy} + {sah} = {x} dm."],
           ["Länge eines Laufs: {H} ÷ sin α = {H} ÷ {=pay/hip:k} = {boy} dm.", "Zwei Läufe und Podest: 2 · {boy} + {sah} = {x} dm."]), U("dm", { decimals: 2 })),
-      K({ n: { min: 2, max: 30 }, alan: "2 * n * n", x: "8 * n * n * n", d1: "n * n * n", d2: "24 * n * n", d3: "4 * n * n * n", d4: "4 * n * n * n / 3" }, ["n <= 26"],
+      K({ n: { min: 2, max: 32 }, alan: "2 * n * n", x: "8 * n * n * n", d1: "n * n * n", d2: "24 * n * n", d3: "4 * n * n * n", d4: "4 * n * n * n / 3" }, ["n <= 30"],
         T("Bir küpün bir köşede birleşmeyen üç köşesi, üç yüz köşegeniyle birleştirilerek şekildeki eşkenar üçgen elde ediliyor. Üçgenin alanı {alan}√3 cm² olduğuna göre küpün hacmi kaç cm³'tür?",
           "Three face diagonals of a cube join three of its vertices into the equilateral triangle shown (figure). The area of the triangle is {alan}√3 cm². What is the volume of the cube, in cm³?",
           "Drei Flächendiagonalen eines Würfels verbinden drei seiner Ecken zum abgebildeten gleichseitigen Dreieck (Abbildung). Sein Flächeninhalt ist {alan}√3 cm². Wie groß ist das Volumen des Würfels in cm³?"),

@@ -95,7 +95,7 @@
       noktalar: { A: [0, 0], B: [v.a, 0], C: [v.a + D[0], D[1]], D }, w: 320, h: 180, pad: 34,
       dolgu: [{ p: ["A", "B", "C", "D"], cls: "liq2" }], kenarlar: [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"]],
       etiket: [{ s: ["A", "B"], et: v.a + " dm" }], acilar: [{ k: ["B", "A", "D"], et: v.ac + "°", r: 22 }],
-      yazi: [{ p: [(v.a + D[0]) / 2, D[1] / 2], et: v.S + " dm²" }],
+      yazi: [{ p: [v.ac > 90 ? 0.6 * v.a : (v.a + D[0]) / 2, D[1] / 2], et: v.S + " dm²" }],
     });
   };
   const onikiFig = (v, f) => {
@@ -183,17 +183,17 @@
     // Kurgular: iki gemi (süre), paralelkenarda ikinci köşegen, kenarı bölen noktaya uzaklık, iki üçgenli tarla çevresi, saat kolları
     scenarios: [
       {},
-      K({ j: { min: 1, max: 10 }, g: { min: 1, max: 3 },
+      K({ j: { min: 1, max: 10 }, g: { min: 1, max: 5 },
           a: "g * pick(j, 4, 5, 6, 6, 6, 7, 7, 7, 8, 9)", b: "g * pick(j, 7, 10, 7, 13, 17, 9, 11, 16, 9, 13)",
           e: "g * pick(j, 7, 9, 7, 11, 17, 8, 12, 13, 11, 10)", x: "g * pick(j, 9, 13, 11, 17, 19, 14, 14, 21, 13, 20)",
-          d1: "a + b", d2: "b - a + e", d3: "x * x", d4: "2 * (a + b) - e" }, ["x < a + b"],
+          d1: "a + b", d2: "b - a + e", d3: "x * x", d4: "2 * (a + b) - e" }, ["x < a + b", "b <= 2 * a"],
         T("Bir paralelkenar masa örtüsünün kenarları {a} cm ve {b} cm, kısa köşegeni {e} cm'dir (şekil). Uzun köşegeni kaç cm'dir?",
           "A parallelogram-shaped tablecloth has sides of {a} cm and {b} cm and a shorter diagonal of {e} cm (figure). How long is the longer diagonal, in cm?",
           "Eine parallelogrammförmige Tischdecke hat Seiten von {a} cm und {b} cm; die kürzere Diagonale misst {e} cm (Abbildung). Wie lang ist die längere Diagonale in cm?"),
         T(["ABD üçgeninde kosinüs teoremi: cos A = ({a}² + {b}² − {e}²) ÷ (2 · {a} · {b}) = {=(a*a+b*b-e*e)/(2*a*b):k}.", "ABC üçgeninde B açısı 180° − A olduğundan cos B = −cos A'dır.", "|AC|² = {a}² + {b}² + 2 · {a} · {b} · cos A = {=x*x}, |AC| = {x} cm."],
           ["Cosine rule in triangle ABD: cos A = ({a}² + {b}² − {e}²) ÷ (2 · {a} · {b}) = {=(a*a+b*b-e*e)/(2*a*b):k}.", "In triangle ABC angle B is 180° − A, so cos B = −cos A.", "|AC|² = {a}² + {b}² + 2 · {a} · {b} · cos A = {=x*x}, |AC| = {x} cm."],
           ["Kosinussatz im Dreieck ABD: cos A = ({a}² + {b}² − {e}²) ÷ (2 · {a} · {b}) = {=(a*a+b*b-e*e)/(2*a*b):k}.", "Im Dreieck ABC ist der Winkel B gleich 180° − A, also cos B = −cos A.", "|AC|² = {a}² + {b}² + 2 · {a} · {b} · cos A = {=x*x}, |AC| = {x} cm."]), U("cm")),
-      K({ j: { min: 1, max: 9 }, g: { min: 1, max: 4 },
+      K({ j: { min: 1, max: 9 }, g: { min: 1, max: 7 },
           c: "g * pick(j, 6, 10, 11, 13, 14, 16, 17, 20, 24)", m: "g * pick(j, 4, 3, 10, 11, 7, 9, 7, 7, 7)", n: "g * pick(j, 5, 15, 14, 5, 21, 12, 14, 4, 14)",
           a: "g * pick(j, 12, 16, 19, 11, 18, 12, 22, 13, 27)", x: "g * pick(j, 8, 9, 9, 9, 9, 10, 16, 15, 23)",
           d1: "(c * n + a * m) / (m + n)", d2: "(c + a) / 2", d3: "c - m + n", d4: "a - n" }, ["n <= 2.6 * m", "m <= 2.6 * n"],
@@ -228,8 +228,8 @@
 
   add({
     id: "mat-10-sinusle-alan", topic: "mat-trigonometri", level: 2,
-    ...K({ ...SIN, m: { min: 4, max: 10 }, n: { min: 5, max: 15 }, f: { values: [40, 50, 60, 80, 100, 120] },
-        a: "hip * m", b: "2 * n", S: "a * b * pay / hip / 2", x: "S * f", d1: "a * b * f * pay / hip", d2: "a * b * f / 2", d3: "a * b * kom / hip / 2 * f", d4: "S" }, ["a <= 130"],
+    ...K({ ...SIN, m: { min: 3, max: 9 }, n: { min: 8, max: 30 }, f: { values: [40, 50, 60, 80, 100, 120] },
+        a: "hip * m", b: "2 * n", S: "a * b * pay / hip / 2", x: "S * f", d1: "a * b * f * pay / hip", d2: "a * b * f / 2", d3: "a * b * kom / hip / 2 * f", d4: "S" }, ["a <= 120", "a <= 2.5 * b", "b <= 2 * a"],
       T("ABC üçgeni biçimindeki bir parkta |AB| = {a} m, |AC| = {b} m ve A açısı α'dır (şekil). sin α = {=pay/hip:k} olduğuna göre parkın tamamına metrekaresi {f} TL olan çim serilirse kaç TL ödenir?",
         "In a park shaped like triangle ABC, |AB| = {a} m, |AC| = {b} m and angle A is α (figure). Given sin α = {=pay/hip:k}, what does it cost to cover the whole park with turf at {f} TL per square metre, in TL?",
         "In einem Park in Form des Dreiecks ABC gilt |AB| = {a} m, |AC| = {b} m und der Winkel bei A ist α (Abbildung). Mit sin α = {=pay/hip:k}: Was kostet es in TL, den ganzen Park mit Rollrasen zu {f} TL je Quadratmeter zu belegen?"),
@@ -239,8 +239,8 @@
     // Kurgular: park çimleme, yelkende sinüs bulma, paralelkenar masanın çevresi, düzgün onikigen dilimleri, uzatılan kenarlarla büyüyen bahçe
     scenarios: [
       {},
-      K({ ...SIN, m: { min: 1, max: 3 }, n: { min: 2, max: 6 }, a: "hip * m", b: "2 * n", S: "a * b * pay / hip / 2",
-          x: "pay / hip", d1: "S / (a * b)", d2: "a * b / (2 * S)", d3: "kom / hip", d4: "S / (a + b)" }, ["a <= 26", "b <= 12"],
+      K({ ...SIN, m: { min: 1, max: 3 }, n: { min: 2, max: 12 }, a: "hip * m", b: "2 * n", S: "a * b * pay / hip / 2",
+          x: "pay / hip", d1: "S / (a * b)", d2: "a * b / (2 * S)", d3: "kom / hip", d4: "S / (a + b)" }, ["a <= 26", "b <= a", "b >= 0.35 * a"],
         T("Bir teknenin üçgen yelkeninde direk boyunca uzanan kenar {a} m, direkle α açısı yapan kenar {b} m'dir (şekil). Yelkenin alanı {S} m² olduğuna göre sin α kaçtır?",
           "In the triangular sail of a boat the edge along the mast is {a} m and the edge making angle α with the mast is {b} m (figure). The sail has an area of {S} m². What is sin α?",
           "Beim dreieckigen Segel eines Bootes ist die Kante am Mast {a} m lang, die Kante im Winkel α zum Mast {b} m (Abbildung). Die Segelfläche beträgt {S} m². Wie groß ist sin α?"),
@@ -255,7 +255,7 @@
         T(["sin {ac}° = 1/2 olduğundan alan = {a} · b · 1/2.", "{S} = {=a/2} · b, b = {b} dm.", "Çevre = 2 · ({a} + {b}) = {x} dm."],
           ["sin {ac}° = 1/2, so area = {a} · b · 1/2.", "{S} = {=a/2} · b, b = {b} dm.", "Perimeter = 2 · ({a} + {b}) = {x} dm."],
           ["sin {ac}° = 1/2, also Fläche = {a} · b · 1/2.", "{S} = {=a/2} · b, b = {b} dm.", "Umfang = 2 · ({a} + {b}) = {x} dm."]), U("dm")),
-      K({ r: { values: [6, 8, 10, 12, 14, 16, 18, 20] }, k: { min: 2, max: 5 },
+      K({ r: { values: [6, 8, 10, 12, 14, 16, 18, 20, 22, 24] }, k: { min: 2, max: 5 },
           x: "k * r * r / 4", d1: "k * r * r / 2", d2: "3 * r * r", d3: "(12 - k) * r * r / 4", d4: "k * r * r / 8" }, [],
         T("Köşelerinin merkeze uzaklığı {r} cm olan düzgün onikigen biçimli bir tepsi, merkezden köşelere çizilen doğrularla 12 eş üçgene ayrılmış ve bunların yan yana {k} tanesi boyanmıştır (şekil). Boyalı bölgenin alanı kaç cm²'dir? (sin 30° = 1/2)",
           "A tray shaped like a regular dodecagon, with vertices {r} cm from the centre, is split by lines from the centre to the vertices into 12 congruent triangles, and {k} adjacent ones are painted (figure). What is the painted area, in cm²? (sin 30° = 1/2)",

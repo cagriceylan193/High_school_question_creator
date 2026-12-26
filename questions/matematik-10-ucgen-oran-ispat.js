@@ -41,7 +41,7 @@
     return f.geoSahne({
       noktalar: { C: [0, 0], A, B, D, E, G }, w: 320, h: 214, pad: 30,
       dolgu: [{ p: ["C", "D", "G", "E"], cls: "liq" }], kenarlar: [["C", "A"], ["A", "B"], ["B", "C"], ["A", "D"], ["B", "E"]],
-      yazi: [{ p: [0.7 * v.b, -0.17 * Math.max(v.a, v.b)], et: "|AC| = " + v.b + " cm" }, { p: [-0.32 * Math.max(v.a, v.b), 0.72 * v.a], et: "|BC| = " + v.a + " cm" }],
+      yazi: [{ p: [0.82 * v.b, -0.22 * Math.max(v.a, v.b)], et: "|AC| = " + v.b + " cm" }, { p: [-0.32 * Math.max(v.a, v.b), 0.72 * v.a], et: "|BC| = " + v.a + " cm" }],
       acilar: [{ k: ["A", "C", "B"], dik: true }], konum: { G: [6, -10], E: [2, 13] },
     });
   };
@@ -88,7 +88,7 @@
     return f.geoSahne({
       noktalar: { ...n, D, E }, w: 320, h: 206, pad: 28,
       dolgu: [{ p: ["A", "B", "E"], cls: "liq" }], kenarlar: [["A", "B"], ["B", "C"], ["C", "A"], ["A", "D"], ["B", "E"]],
-      konum: { E: [16 * dik[0], -16 * dik[1]] }, yazi: [{ p: [(n.A[0] + E[0]) / 3, (n.A[1] + E[1]) / 3], et: v.S0 + " cm²" }],
+      konum: { E: [16 * dik[0], -16 * dik[1]] }, yazi: [{ p: [(n.A[0] + E[0]) / 3.4, (n.A[1] + E[1]) / 3.2], et: v.S0 + " cm²" }],
     });
   };
   const seritFig = (v, f) => {
@@ -232,8 +232,8 @@
 
   add({
     id: "mat-10-yardimci-eleman", topic: "mat-geometri", level: 3,
-    ...K({ j: { min: 1, max: 8 }, g: { min: 1, max: 4 }, c: "g * pick(j, 3, 4, 5, 12, 8, 15, 7, 24)", a: "g * pick(j, 4, 3, 12, 5, 15, 8, 24, 7)", b: "g * pick(j, 5, 5, 13, 13, 17, 17, 25, 25)",
-        x: "c * a * b / (b + c) / 2", d1: "c * a / 4", d2: "c * a * c / (b + c) / 2", d3: "c * a / 2", d4: "c * a * a / (a + c) / 2" }, [],
+    ...K({ j: { min: 1, max: 8 }, g: { min: 1, max: 6 }, c: "g * pick(j, 3, 4, 5, 12, 8, 15, 7, 24)", a: "g * pick(j, 4, 3, 12, 5, 15, 8, 24, 7)", b: "g * pick(j, 5, 5, 13, 13, 17, 17, 25, 25)",
+        x: "c * a * b / (b + c) / 2", d1: "c * a / 4", d2: "c * a * c / (b + c) / 2", d3: "c * a / 2", d4: "c * a * a / (a + c) / 2" }, ["c <= 48", "a <= 48"],
       T("B açısı dik olan ABC üçgeninde |AB| = {c} cm, |BC| = {a} cm'dir. A açısının açıortayı [BC] kenarını D noktasında kesiyor (şekil). ADC üçgeninin alanı kaç cm²'dir?",
         "Triangle ABC has a right angle at B, |AB| = {c} cm and |BC| = {a} cm. The bisector of angle A meets side [BC] at D (figure). What is the area of triangle ADC, in cm²?",
         "Im Dreieck ABC mit rechtem Winkel bei B gilt |AB| = {c} cm und |BC| = {a} cm. Die Winkelhalbierende von A schneidet die Seite [BC] in D (Abbildung). Wie groß ist die Fläche des Dreiecks ADC in cm²?"),
@@ -250,7 +250,7 @@
         T(["A(ABC) = {a} · {b} ÷ 2 = {=a*b/2} cm².", "Üç kenarortay üçgeni alanları eşit altı parçaya ayırır; CDGE bunların ikisidir.", "A(CDGE) = {=a*b/2} ÷ 3 = {=x:k} cm²."],
           ["A(ABC) = {a} · {b} ÷ 2 = {=a*b/2} cm².", "The three medians cut the triangle into six equal areas; CDGE consists of two of them.", "A(CDGE) = {=a*b/2} ÷ 3 = {=x:k} cm²."],
           ["A(ABC) = {a} · {b} ÷ 2 = {=a*b/2} cm².", "Die drei Seitenhalbierenden teilen das Dreieck in sechs flächengleiche Teile; CDGE besteht aus zwei davon.", "A(CDGE) = {=a*b/2} ÷ 3 = {=x:k} cm²."]), U("cm²", { kesir: true })),
-      K({ j: { min: 1, max: 3 }, g: { min: 1, max: 5 }, h: { min: 2, max: 6 }, pp: "pick(j, 2, 3, 3)", qq: "pick(j, 1, 2, 1)", a: "g * pick(j, 3, 5, 8)", c: "pp * h", b: "qq * h",
+      K({ j: { min: 1, max: 3 }, g: { min: 1, max: 8 }, h: { min: 2, max: 9 }, pp: "pick(j, 2, 3, 3)", qq: "pick(j, 1, 2, 1)", a: "g * pick(j, 3, 5, 8)", c: "pp * h", b: "qq * h",
           x: "2 * a * pp * qq / (pp * pp - qq * qq)", d1: "a * qq / (pp - qq)", d2: "a * qq / (pp - qq) - a * qq / (pp + qq)", d3: "a * qq / (pp + qq)", d4: "a * pp / (pp - qq)" },
         ["a < 0.92 * (b + c)", "a > 1.2 * (c - b)"],
         T("ABC üçgeninde |AB| = {c} cm, |AC| = {b} cm ve |BC| = {a} cm'dir. A açısının iç açıortayı BC doğrusunu D noktasında, dış açıortayı E noktasında kesiyor (şekil). |DE| kaç cm'dir?",
@@ -266,7 +266,7 @@
         T(["BH doğrusu AC kenarına diktir: BEC dik üçgeninde m(ACB) = 90° − {u}° = {=90-u}°.", "m(ABC) = 180° − {A}° − {=90-u}° = {x}°."],
           ["Line BH is perpendicular to AC: in right triangle BEC angle ACB = 90° − {u}° = {=90-u}°.", "Angle ABC = 180° − {A}° − {=90-u}° = {x}°."],
           ["Die Gerade BH steht senkrecht auf AC: im rechtwinkligen Dreieck BEC ist ACB = 90° − {u}° = {=90-u}°.", "Winkel ABC = 180° − {A}° − {=90-u}° = {x}°."]), U("°")),
-      K({ m: { min: 2, max: 12 }, t: { min: 2, max: 3 }, p: "m", h: "m * t", x: "h * (h * h / p - p) / 4", d1: "h * p / 2", d2: "h * h * h / p / 2", d3: "h * (p + h * h / p) / 4", d4: "h * (p + h * h / p) / 2" }, [],
+      K({ n: { min: 1, max: 8 }, t: { values: [1.5, 2, 2.5, 3] }, m: "2 * n", p: "m", h: "m * t", x: "h * (h * h / p - p) / 4", d1: "h * p / 2", d2: "h * h * h / p / 2", d3: "h * (p + h * h / p) / 4", d4: "h * (p + h * h / p) / 2" }, [],
         T("A açısı dik olan ABC üçgeninde [AH] hipotenüse ait yükseklik, [AM] hipotenüse ait kenarortaydır. |AH| = {h} cm ve |BH| = {p} cm'dir (şekil). AHM üçgeninin alanı kaç cm²'dir?",
           "Triangle ABC has a right angle at A; [AH] is the altitude and [AM] the median to the hypotenuse. |AH| = {h} cm and |BH| = {p} cm (figure). What is the area of triangle AHM, in cm²?",
           "Im Dreieck ABC mit rechtem Winkel bei A ist [AH] die Höhe und [AM] die Seitenhalbierende zur Hypotenuse. |AH| = {h} cm und |BH| = {p} cm (Abbildung). Wie groß ist die Fläche des Dreiecks AHM in cm²?"),
@@ -279,7 +279,7 @@
   add({
     id: "mat-10-alan-oran-iki-adim", topic: "mat-geometri", level: 3,
     ...K({ m: { min: 1, max: 3 }, n: { min: 1, max: 3 }, p: { min: 1, max: 3 }, q: { min: 1, max: 3 }, t: { min: 2, max: 6 }, S0: "m * p * t",
-        x: "(m + n) * (p + q) * t", d1: "S0 * (m + n) / m", d2: "S0 * (p + q) / p", d3: "S0 * (m + n) * (p + q) / (n * p)", d4: "S0 * (m + n) * (p + q) / (m * q)" }, ["m != n || p != q", "S0 >= 4", "p <= 2 * q", "q <= 2 * p"],
+        x: "(m + n) * (p + q) * t", d1: "S0 * (m + n) / m", d2: "S0 * (p + q) / p", d3: "S0 * (m + n) * (p + q) / (n * p)", d4: "S0 * (m + n) * (p + q) / (m * q)" }, ["m != n || p != q", "S0 >= 4", "p <= 2 * q", "q <= 2 * p", "n <= 2 * m"],
       T("Şekildeki ABC üçgeninde D, [BC] üzerinde; E, [AD] üzerindedir ve |BD| : |DC| = {m} : {n}, |AE| : |ED| = {p} : {q} olarak veriliyor. ABE üçgeninin alanı {S0} cm² olduğuna göre ABC üçgeninin alanı kaç cm²'dir?",
         "In triangle ABC (figure), D is on [BC] with |BD| : |DC| = {m} : {n}, and E is on [AD] with |AE| : |ED| = {p} : {q}. The area of triangle ABE is {S0} cm². What is the area of triangle ABC, in cm²?",
         "Im Dreieck ABC (Abbildung) liegt D auf [BC] mit |BD| : |DC| = {m} : {n} und E auf [AD] mit |AE| : |ED| = {p} : {q}. Die Fläche des Dreiecks ABE beträgt {S0} cm². Wie groß ist die Fläche des Dreiecks ABC in cm²?"),
@@ -421,7 +421,7 @@
         AD(["tan α = {p} ÷ {q} = {=p/q:k} ve tan β = {r} ÷ {s} = {=r/s:k}; dar açılarda tanjantı büyük olan açı büyüktür.", "Dar açı büyüdükçe sinüs artar.", "Dar açı büyüdükçe kosinüs azalır."],
         ["tan α = {p} ÷ {q} = {=p/q:k} and tan β = {r} ÷ {s} = {=r/s:k}; among acute angles the larger tangent belongs to the larger angle.", "The sine increases as an acute angle grows.", "The cosine decreases as an acute angle grows."],
         ["tan α = {p} ÷ {q} = {=p/q:k} und tan β = {r} ÷ {s} = {=r/s:k}; bei spitzen Winkeln gehört der größere Tangens zum größeren Winkel.", "Der Sinus wächst mit dem spitzen Winkel.", "Der Kosinus fällt mit dem spitzen Winkel."])),
-      yargi({ j: { min: 1, max: 6 }, g: { min: 1, max: 4 }, p: "pick(j, 3, 4, 5, 12, 8, 15)", q: "pick(j, 4, 3, 12, 5, 15, 8)", h: "pick(j, 5, 5, 13, 13, 17, 17)" }, [],
+      yargi({ j: { min: 1, max: 6 }, g: { min: 1, max: 6 }, p: "pick(j, 3, 4, 5, 12, 8, 15)", q: "pick(j, 4, 3, 12, 5, 15, 8)", h: "pick(j, 5, 5, 13, 13, 17, 17)" }, [],
         T("Şekildeki dik üçgende α ve β dar açılardır; α açısının karşısındaki kenar {=p*g} cm, hipotenüs {=h*g} cm'dir.",
           "In the right triangle shown, α and β are the acute angles; the side opposite α is {=p*g} cm and the hypotenuse {=h*g} cm.",
           "Im abgebildeten rechtwinkligen Dreieck sind α und β die spitzen Winkel; die Gegenkathete von α ist {=p*g} cm, die Hypotenuse {=h*g} cm lang."),
