@@ -522,6 +522,23 @@
     "matematik-11-yigin-deprem-rampa.js",
     "matematik-12-zincir-ilgili-limit.js",
     "matematik-9-yuvarlama-kuyruk-simetri.js",
+    "matematik-12-polinom-model.js",
+    "matematik-12-kati-olcu.js",
+    "matematik-12-cember-daire.js",
+    "matematik-12-dizi-birikim.js",
+    "matematik-12-turev-uygulama.js",
+    "matematik-11-ustel-log-model.js",
+    "matematik-11-trig-model.js",
+    "matematik-11-analitik-model.js",
+    "matematik-11-fonksiyon-model.js",
+    "matematik-11-olasilik-model.js",
+    "matematik-11-veri-iliski.js",
+    "matematik-11-dortgen-model.js",
+    "matematik-12-limit-model.js",
+    "matematik-12-cember-cizim.js",
+    "matematik-12-kati-proje.js",
+    "matematik-12-polinom-denklem.js",
+    "matematik-12-dizi-oruntu.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
