@@ -528,5 +528,11 @@
     "matematik-10-sinus-gozlem-oran.js": "10 tyt",
     "matematik-10-koordinat-alan-dogru.js": "10 tyt",
     "matematik-10-sayma-kisit-aralik.js": "10 tyt",
+    "matematik-10-iliski-kosullu-veri.js": "10 tyt",
+    "matematik-10-kalan-dongu-asal.js": "10 tyt",
+    "matematik-10-karekok-denklem-model.js": "10 tyt",
+    "matematik-10-kosinus-alan-aci.js": "10 tyt",
+    "matematik-10-kati-iki-adim.js": "10 tyt",
+    "matematik-10-ucgen-oran-ispat.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
