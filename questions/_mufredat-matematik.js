@@ -524,4 +524,7 @@ QB.curriculum({
   "mat-9-yuvarlama-tahmin": 9,
   "mat-11-olasilik-kuyruk": 11,
   "mat-12-integral-simetri": 12,
+  "mat-10-bolen-iki-adim": 10,
+  "mat-10-ebob-ekok-duzenek": 10,
+  "mat-10-kontrol-basamagi": 10,
 });
