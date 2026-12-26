@@ -243,7 +243,7 @@
           "A = [{a}, {b}) and B = ({c}, m] are given, where m > {b} is an integer (figure). A ∪ B contains {N} integers. How many integers are in B \\ A?",
           "Gegeben sind A = [{a}; {b}) und B = ({c}; m] mit einer ganzen Zahl m > {b} (Abbildung). A ∪ B enthält {N} ganze Zahlen. Wie viele ganze Zahlen enthält B \\ A?"),
         S(["A ∪ B = [{a}, m]; tam sayı sayısı m − {if:a<0|({a})|{a}} + 1 = {N}, buradan m = {m}.", "B \\ A = [{b}, {m}].", "Tam sayı sayısı {m} − {b} + 1 = {x}."],
-          ["A ∪ B = [{a}, m]; it holds m − {if:a<0|({a})|{a}} + 1 = {N} integers, so m = {m}.", "B \\ A = [{b}, {m}].", "Number of integers: {m} − {b} + 1 = {x}."],
+          ["A ∪ B = [{a}, m]; it contains m − {if:a<0|({a})|{a}} + 1 = {N} integers, so m = {m}.", "B \\ A = [{b}, {m}].", "Number of integers: {m} − {b} + 1 = {x}."],
           ["A ∪ B = [{a}; m] enthält m − {if:a<0|({a})|{a}} + 1 = {N} ganze Zahlen, also m = {m}.", "B \\ A = [{b}; {m}].", "Anzahl: {m} − {b} + 1 = {x}."])),
       K({ p: { min: 5, max: 63 }, q: { min: 5, max: 80 }, s: "floor(sqrt(p))", t: "floor(sqrt(q))", x: "s + t + 1", d1: "s + t", d2: "s + t + 3", d3: "s + t + 2", d4: "floor(p / 2) + floor(q / 2) + 1" }, ["sqrt(p) != s", "sqrt(q) != t", "abs(p - q) >= 4"],
         T("K = (−√{p}, √{q}) açık aralığı sayı doğrusunda gösterilmiştir (şekil). K aralığında kaç tam sayı vardır?",

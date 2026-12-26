@@ -378,9 +378,9 @@
         T("Bütün soruların yanıtlandığı bir sınavın puanlama kuralı şekilde verilmiştir. Hedefe ulaşmak için en az kaç soru doğru yanıtlanmalıdır?",
           "Every question of a test is answered; the scoring rule is shown in the figure. What is the smallest number of correct answers that reaches the goal?",
           "In einem Test werden alle Aufgaben beantwortet; die Punkteregel zeigt die Abbildung. Wie viele richtige Antworten sind mindestens nötig, um das Ziel zu erreichen?"),
-        S(["d doğru, {N} − d yanlış: {a}d − {b}({N} − d) ≥ {P}.", "{=a+b}d ≥ {=P+b*N}, yani d ≥ {=(P+b*N)/(a+b):2}.", "En az {x} doğru gerekir."],
-          ["d correct, {N} − d wrong: {a}d − {b}({N} − d) ≥ {P}.", "{=a+b}d ≥ {=P+b*N}, so d ≥ {=(P+b*N)/(a+b):2}.", "At least {x} correct answers."],
-          ["d richtig, {N} − d falsch: {a}d − {b}({N} − d) ≥ {P}.", "{=a+b}d ≥ {=P+b*N}, also d ≥ {=(P+b*N)/(a+b):2}.", "Mindestens {x} richtige Antworten."])),
+        S(["d doğru, {N} − d yanlış: {a}d − {if:b==1||{b}}({N} − d) ≥ {P}.", "{=a+b}d ≥ {=P+b*N}, yani d ≥ {=(P+b*N)/(a+b):2}.", "En az {x} doğru gerekir."],
+          ["d correct, {N} − d wrong: {a}d − {if:b==1||{b}}({N} − d) ≥ {P}.", "{=a+b}d ≥ {=P+b*N}, so d ≥ {=(P+b*N)/(a+b):2}.", "At least {x} correct answers."],
+          ["d richtig, {N} − d falsch: {a}d − {if:b==1||{b}}({N} − d) ≥ {P}.", "{=a+b}d ≥ {=P+b*N}, also d ≥ {=(P+b*N)/(a+b):2}.", "Mindestens {x} richtige Antworten."])),
     ],
   });
 
@@ -454,8 +454,8 @@
         "A robot on a squared floor faces {if:d==0|north|{if:d==1|east|{if:d==2|south|west}}} and runs the commands in the figure (\"forward 2\" moves two squares). When it finishes, how many squares is it from its start, counting only horizontal and vertical steps?",
         "Ein Roboter auf einem Karoboden blickt nach {if:d==0|Norden|{if:d==1|Osten|{if:d==2|Süden|Westen}}} und führt die abgebildeten Befehle aus (\"vor 2\" heißt zwei Felder). Wie viele Felder ist er am Ende vom Start entfernt, wenn man nur waagerechte und senkrechte Schritte zählt?"),
       S(["Komutlar sırayla izlenir; her \"sağa dön\" yönü saat yönünde 90° çevirir.", "Döngü bitince net yer değiştirme yatayda {=abs(dx)}, düşeyde {=abs(dy)} kare olur.", "Uzaklık {=abs(dx)} + {=abs(dy)} = {x} kare."],
-        ["Follow the commands; each \"turn right\" rotates the heading 90° clockwise.", "After the loop the net displacement is {=abs(dx)} squares horizontally and {=abs(dy)} vertically.", "Distance {=abs(dx)} + {=abs(dy)} = {x} squares."],
-        ["Die Befehle der Reihe nach ausführen; jedes \"rechts drehen\" dreht um 90° im Uhrzeigersinn.", "Am Ende beträgt die Verschiebung {=abs(dx)} Felder waagerecht und {=abs(dy)} senkrecht.", "Entfernung {=abs(dx)} + {=abs(dy)} = {x} Felder."])),
+        ["Follow the commands; each \"turn right\" rotates the heading 90° clockwise.", "After the loop the net displacement in squares is {=abs(dx)} horizontally and {=abs(dy)} vertically.", "Distance {=abs(dx)} + {=abs(dy)} = {x} squares."],
+        ["Die Befehle der Reihe nach ausführen; jedes \"rechts drehen\" dreht um 90° im Uhrzeigersinn.", "Am Ende beträgt die Verschiebung in Feldern waagerecht {=abs(dx)} und senkrecht {=abs(dy)}.", "Entfernung {=abs(dx)} + {=abs(dy)} = {x} Felder."])),
     // Kurgular: basamak döngüsü, kabarcık sıralaması, tek-çift adımları, sarmal çizen kaplumbağa
     scenarios: [
       {},

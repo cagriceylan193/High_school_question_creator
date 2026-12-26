@@ -64,6 +64,6 @@ S["mat-9-mutlak-bolge"] = (s) => {
   }
   const a = s.c / (s.B / 2), n = 200000; let uz = 0; const d = s.B / n;
   for (let i = 0; i < n; i++) { const x = -s.B / 2 + (i + 0.5) * d; if (s.c - a * m(x) >= s.H) uz += d; }
-  return Math.round(uz * 2) / 2;
+  return Math.round(uz * 10) / 10;
 };
 module.exports = S;
