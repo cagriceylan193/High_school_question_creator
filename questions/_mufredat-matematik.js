@@ -548,4 +548,8 @@ QB.curriculum({
   "mat-11-ustel-log-uygulama": 11,
   "mat-11-ustel-log-zor": 11,
   "yazili-mat-11-ustel-surec": 11,
+  "mat-11-trig-ilk-adim": 11,
+  "mat-11-trig-alan-uzunluk": 11,
+  "mat-11-trig-iki-adim-zor": 11,
+  "yazili-mat-11-periyodik-model": 11,
 });
