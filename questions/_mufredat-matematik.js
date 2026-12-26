@@ -587,4 +587,13 @@ QB.curriculum({
   "mat-9-ucgen-esitsizlik-zor": 9,
   "mat-9-tales-iki-adim": 9,
   "mat-9-ozel-ucgen-yargi": 9,
+  "mat-10-parabol-yargi": 10,
+  "mat-10-parabol-kural-yazma": 10,
+  "mat-10-ters-rasyonel-karekok-zor": 10,
+  "yazili-mat-10-sayma-olasilik": 10,
+  "mat-10-kosullu-tablo": 10,
+  "mat-10-pascal-binom": 10,
+  "mat-10-mutlak-kare": 10,
+  "mat-10-optimizasyon": 10,
+  "mat-10-esitsizlik-sistem": 10,
 });
