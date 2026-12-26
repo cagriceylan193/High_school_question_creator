@@ -632,4 +632,8 @@ QB.curriculum({
   "mat-12-turev-teget-orta": 12,
   "mat-12-turev-optimum-zor": 12,
   "yazili-mat-12-turev-degisim": 12,
+  "mat-12-kati-kesme-orta": 12,
+  "mat-12-kati-boyama-kolay": 12,
+  "mat-12-kati-donel-zor": 12,
+  "yazili-mat-12-kati-yapi": 12,
 });
