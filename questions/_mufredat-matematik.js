@@ -527,4 +527,6 @@ QB.curriculum({
   "mat-10-sinus-teoremi-uygulama": 10,
   "mat-10-iki-gozlem-acisi": 10,
   "mat-10-oran-gecisi": 10,
+  "mat-10-koordinat-cokgen": 10,
+  "mat-10-dogru-eksen-alan": 10,
 });
