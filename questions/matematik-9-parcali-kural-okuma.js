@@ -143,9 +143,9 @@
       },
       (v, f) => {
         const s = f.svg(320, 130);
-        s.add(f.table(8, 30, [96, 52, 52, 52, 52], 36, [
+        s.add(f.table(4, 30, [124, 47, 47, 47, 47], 36, [
           [L(f, "yol (km)", "distance (km)", "Strecke (km)"), 100, 200, 300, "?"],
-          [L(f, "kalan yakıt (L)", "fuel left (L)", "Restsprit (L)"), v.m * (v.r - 1), v.m * (v.r - 2), v.m * (v.r - 3), v.m * (v.r - v.x)],
+          [L(f, "kalan yakıt (L)", "fuel left (L)", "Restsprit (L)"), v.m * (v.r - 1), v.m * (v.r - 2), v.m * (v.r - 3), v.m * (v.r - v.q)],
         ]));
         return s;
       },
@@ -265,6 +265,49 @@
         S(["Dakika ücreti: ({=F+r*t2} − {=F+r*t1}) ÷ ({t2} − {t1}) = {r} TL.", "Açılış ücreti: {=F+r*t1} − {t1} · {r} = {F} TL.", "{t3} dakika: {F} + {t3} · {r} = {x} TL."],
           ["Price per minute: ({=F+r*t2} − {=F+r*t1}) ÷ ({t2} − {t1}) = {r} TL.", "Start fee: {=F+r*t1} − {t1} · {r} = {F} TL.", "{t3} minutes: {F} + {t3} · {r} = {x} TL."],
           ["Preis je Minute: ({=F+r*t2} − {=F+r*t1}) ÷ ({t2} − {t1}) = {r} TL.", "Grundgebühr: {=F+r*t1} − {t1} · {r} = {F} TL.", "{t3} Minuten: {F} + {t3} · {r} = {x} TL."]), { unit: "TL" }),
+    ],
+  });
+  // ---------- 3) Girdiyi bulma ----------
+  add({
+    id: "mat-9-girdi-bulma", topic: "mat-fonksiyon",
+    ...K({ a: { min: 2, max: 5 }, b: { min: 1, max: 9 }, c: { min: 2, max: 4 }, j: { min: 1, max: 8 }, d: "c * j", z: { min: 3, max: 15 }, x: "z", d1: "a * z + b", d2: "a * z", d3: "a * z + 2 * b", d4: "a * a * z" }, ["c * (a * z + b) - d > 0", "d != c * (a * z + b)"],
+      T("Birinci makine girilen sayıyı {a} ile çarpıp {b} ekliyor; çıkan sayıyı alan ikinci makine {c} ile çarpıp {d} çıkarıyor (şekil). İkinci makineden {=c*(a*z+b)-d} çıktığına göre birinci makineye hangi sayı girilmiştir?",
+        "The first machine multiplies the input by {a} and adds {b}; the second machine multiplies that result by {c} and subtracts {d} (figure). The second machine outputs {=c*(a*z+b)-d}. Which number was put into the first machine?",
+        "Die erste Maschine multipliziert die Eingabe mit {a} und addiert {b}; die zweite multipliziert das Ergebnis mit {c} und subtrahiert {d} (Abbildung). Die zweite Maschine gibt {=c*(a*z+b)-d} aus. Welche Zahl wurde in die erste Maschine eingegeben?"),
+      S(["İkinci makine geri alınır: ({=c*(a*z+b)-d} + {d}) ÷ {c} = {=a*z+b}.", "Birinci makine geri alınır: ({=a*z+b} − {b}) ÷ {a} = {x}."],
+        ["Undo the second machine: ({=c*(a*z+b)-d} + {d}) ÷ {c} = {=a*z+b}.", "Undo the first machine: ({=a*z+b} − {b}) ÷ {a} = {x}."],
+        ["Zweite Maschine rückgängig: ({=c*(a*z+b)-d} + {d}) ÷ {c} = {=a*z+b}.", "Erste Maschine rückgängig: ({=a*z+b} − {b}) ÷ {a} = {x}."])),
+    // Kurgular: iki makine, eşleme diyagramı, azalan doğru grafiği, değer tablosu, duvar kenarında çit
+    scenarios: [
+      {},
+      K({ m: { min: 2, max: 6 }, n: { min: 1, max: 12 }, x1: { min: 1, max: 5 }, g: { min: 1, max: 4 }, h: { min: 2, max: 9 }, x: "x1 + g + h", d1: "x1 + g + m * h", d2: "g + h", d3: "h", d4: "x1 + 2 * g" }, [],
+        T("Şekildeki eşleme diyagramı, A kümesinden B kümesine tanımlı doğrusal f fonksiyonunu gösteriyor. \"?\" ile gösterilen eleman kaçtır?",
+          "The mapping diagram shows a linear function f from set A to set B. Which number stands at the \"?\"?",
+          "Das Pfeildiagramm zeigt eine lineare Funktion f von der Menge A in die Menge B. Welche Zahl steht an der Stelle \"?\"?"),
+        S(["f(x) = mx + n. Eğim: ({=m*(x1+g)+n} − {=m*x1+n}) ÷ ({=x1+g} − {x1}) = {m}.", "n = {=m*x1+n} − {m} · {x1} = {n}.", "Aranan elemana t denirse {m}t + {n} = {=m*x+n}, t = {x}."],
+          ["f(x) = mx + n. Slope: ({=m*(x1+g)+n} − {=m*x1+n}) ÷ ({=x1+g} − {x1}) = {m}.", "n = {=m*x1+n} − {m} · {x1} = {n}.", "For the missing element t: {m}t + {n} = {=m*x+n}, so t = {x}."],
+          ["f(x) = mx + n. Steigung: ({=m*(x1+g)+n} − {=m*x1+n}) ÷ ({=x1+g} − {x1}) = {m}.", "n = {=m*x1+n} − {m} · {x1} = {n}.", "Für das gesuchte Element t: {m}t + {n} = {=m*x+n}, also t = {x}."])),
+      K({ m: { min: 2, max: 5 }, p: { min: 2, max: 6 }, e: { min: 1, max: 6 }, k: { min: 2, max: 20 }, x: "p + e", d1: "e", d2: "p + m * e", d3: "k + m * (p + e) - k", d4: "p + e + k" }, ["m * p * 10 >= (k + m * (p + e)) * 2", "(k + m * e) * 10 >= (k + m * (p + e)) * 2", "d3 > x"],
+        T("Şekilde doğrusal bir fonksiyonun grafiğinin bir parçası verilmiştir. Doğru aynı biçimde uzatılırsa ordinatı {k} olan noktanın apsisi kaç olur?",
+          "The figure shows part of the graph of a linear function. If the line is continued, what is the x-coordinate of its point whose y-coordinate is {k}?",
+          "Die Abbildung zeigt einen Teil des Graphen einer linearen Funktion. Welche x-Koordinate hat bei verlängerter Gerade der Punkt mit der y-Koordinate {k}?"),
+        S(["x bir arttığında y değişimi: ({=k+m*e} − {=k+m*(p+e)}) ÷ {p} = −{m}.", "Doğrunun denklemi: y = {=k+m*(p+e)} − {m}x.", "{k} = {=k+m*(p+e)} − {m}x eşitliğinden x = {x}."],
+          ["Change in y per unit of x: ({=k+m*e} − {=k+m*(p+e)}) ÷ {p} = −{m}.", "Equation of the line: y = {=k+m*(p+e)} − {m}x.", "From {k} = {=k+m*(p+e)} − {m}x we get x = {x}."],
+          ["Änderung von y je x-Schritt: ({=k+m*e} − {=k+m*(p+e)}) ÷ {p} = −{m}.", "Geradengleichung: y = {=k+m*(p+e)} − {m}x.", "Aus {k} = {=k+m*(p+e)} − {m}x folgt x = {x}."])),
+      K({ m: { min: 3, max: 8 }, r: { min: 7, max: 12 }, q: { min: 5, max: 10 }, x: "100 * q", d1: "100 * (q - 3)", d2: "100 * (q - 1)", d3: "100 * (q + 3)", d4: "100 * r" }, ["q < r"],
+        T("Bir otomobilin deposunda kalan yakıt, gidilen yolun doğrusal fonksiyonudur. Ölçülen değerler tablodadır. Depoda {=m*(r-q)} L yakıt kaldığında otomobil kaç km yol gitmiş olur?",
+          "The fuel left in a car's tank is a linear function of the distance driven. The table shows the measured values. How many km has the car driven when {=m*(r-q)} L are left?",
+          "Der Restsprit im Tank eines Autos hängt linear von der gefahrenen Strecke ab. Die Tabelle zeigt die Messwerte. Wie viele km ist das Auto gefahren, wenn noch {=m*(r-q)} L im Tank sind?"),
+        S(["Her 100 km'de {=m*(r-1)} − {=m*(r-2)} = {m} L yakıt harcanıyor.", "100 km noktasından sonra harcanan: {=m*(r-1)} − {=m*(r-q)} = {=m*(q-1)} L.", "Yol = 100 + {=m*(q-1)} ÷ {m} · 100 = {x} km."],
+          ["Every 100 km uses {=m*(r-1)} − {=m*(r-2)} = {m} L.", "Used after the 100 km mark: {=m*(r-1)} − {=m*(r-q)} = {=m*(q-1)} L.", "Distance = 100 + {=m*(q-1)} ÷ {m} · 100 = {x} km."],
+          ["Je 100 km werden {=m*(r-1)} − {=m*(r-2)} = {m} L verbraucht.", "Verbrauch nach der 100-km-Marke: {=m*(r-1)} − {=m*(r-q)} = {=m*(q-1)} L.", "Strecke = 100 + {=m*(q-1)} ÷ {m} · 100 = {x} km."]), { unit: "km" }),
+      K({ z: { min: 6, max: 18 }, e: { min: 1, max: 5 }, x: "z + 3 * e", d1: "z", d2: "z + e", d3: "2 * z + 3 * e", d4: "z + 2 * e" }, ["3 * e <= 2 * z"],
+        T("Bir duvarın önüne dikdörtgen biçiminde bir bahçe yapılıyor; duvar tarafına çit çekilmiyor. {=3*z+3*e} m çit kullanılıyor ve duvara paralel kenar y, duvara dik x kenarlarının her birinden {=3*e} m uzun oluyor (şekil). y kaç metredir?",
+          "A rectangular garden is built against a wall, with no fence along the wall. {=3*z+3*e} m of fence is used, and the side y parallel to the wall is {=3*e} m longer than each side x perpendicular to it (figure). How long is y in metres?",
+          "Vor einer Mauer entsteht ein rechteckiger Garten; an der Mauerseite wird kein Zaun gesetzt. Verbraucht werden {=3*z+3*e} m Zaun, die Seite y parallel zur Mauer ist {=3*e} m länger als jede der Seiten x senkrecht dazu (Abbildung). Wie lang ist y in Metern?"),
+        S(["Çit: x + x + y = {=3*z+3*e} ve y = x + {=3*e}.", "3x + {=3*e} = {=3*z+3*e}, buradan x = {z}.", "y = {z} + {=3*e} = {x} m."],
+          ["Fence: x + x + y = {=3*z+3*e} and y = x + {=3*e}.", "3x + {=3*e} = {=3*z+3*e}, so x = {z}.", "y = {z} + {=3*e} = {x} m."],
+          ["Zaun: x + x + y = {=3*z+3*e} und y = x + {=3*e}.", "3x + {=3*e} = {=3*z+3*e}, also x = {z}.", "y = {z} + {=3*e} = {x} m."]), { unit: "m" }),
     ],
   });
 })();

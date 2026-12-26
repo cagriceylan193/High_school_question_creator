@@ -33,4 +33,20 @@ S["mat-9-iki-veriden-kural"] = (s) => {
   if (kk === 4) return kural(s.i1, s.T1, s.i2, s.T2, s.i3);
   return kural(s.t1, s.F + s.r * s.t1, s.t2, s.F + s.r * s.t2, s.t3);
 };
+
+// girdi bulma: aday girdileri tek tek deneyerek
+const dene = (f, hedef, ust = 3000, adim = 1) => { for (let x = 0; x <= ust; x += adim) if (esit(f(x), hedef)) return x; return NaN; };
+S["mat-9-girdi-bulma"] = (s) => {
+  const kk = s.kurgu || 1;
+  if (kk === 1) return dene((x) => s.c * (s.a * x + s.b) - s.d, s.c * (s.a * s.z + s.b) - s.d);
+  if (kk === 2) {
+    const x2 = s.x1 + s.g, y1 = s.m * s.x1 + s.n, y2 = s.m * x2 + s.n, y3 = s.m * (x2 + s.h) + s.n, m = (y2 - y1) / s.g;
+    return dene((x) => y1 + m * (x - s.x1), y3);
+  }
+  if (kk === 3) { const y0 = s.k + s.m * (s.p + s.e), y1 = s.k + s.m * s.e; return dene((x) => y0 + ((y1 - y0) / s.p) * x, s.k); }
+  if (kk === 4) { let yakit = s.m * (s.r - 1), km = 100; while (yakit > s.m * (s.r - s.q) + 1e-9) { yakit -= s.m / 100; km++; } return km; }
+  const cit = 3 * s.z + 3 * s.e;
+  for (let x = 1; x <= 500; x++) if (x + x + (x + 3 * s.e) === cit) return x + 3 * s.e;
+  return NaN;
+};
 module.exports = S;
