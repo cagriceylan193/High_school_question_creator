@@ -581,4 +581,7 @@ QB.curriculum({
   "mat-9-mutlak-iki-adim": 9,
   "mat-9-mutlak-grafik-yargi": 9,
   "yazili-mat-9-dogrusal-donusum": 9,
+  "mat-9-mantik-bulmaca-zor": 9,
+  "mat-9-veri-yargi": 9,
+  "mat-9-veri-degisim-zor": 9,
 });

@@ -541,6 +541,7 @@
     "matematik-9-fonksiyon-mantik.js",
     "matematik-9-mutlak-kati-acik.js",
     "matematik-9-mutlak-fonksiyon-zor.js",
+    "matematik-9-mantik-veri-yargi.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
