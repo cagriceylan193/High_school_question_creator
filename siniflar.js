@@ -534,5 +534,11 @@
     "matematik-10-kosinus-alan-aci.js": "10 tyt",
     "matematik-10-kati-iki-adim.js": "10 tyt",
     "matematik-10-ucgen-oran-ispat.js": "10 tyt",
+    "matematik-9-kume-aralik-acik.js": "9 tyt",
+    "matematik-9-cebir-model-zor.js": "9 tyt",
+    "matematik-9-olasilik-veri-zor.js": "9 tyt",
+    "matematik-9-aci-eslik-zor.js": "9 tyt",
+    "matematik-9-fonksiyon-mantik.js": "9 tyt",
+    "matematik-9-mutlak-kati-acik.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
