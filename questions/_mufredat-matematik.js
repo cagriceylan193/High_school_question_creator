@@ -588,4 +588,8 @@ QB.curriculum({
   "mat-12-rasyonel-model-orta": 12,
   "mat-12-polinom-denklem-zor": 12,
   "yazili-mat-12-polinom-inceleme": 12,
+  "mat-12-dizi-oruntu-kolay": 12,
+  "mat-12-dizi-toplam-uygulama": 12,
+  "mat-12-dizi-oruntu-zor": 12,
+  "yazili-mat-12-dizi-oruntu": 12,
 });
