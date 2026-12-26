@@ -522,5 +522,14 @@
     "matematik-11-yigin-deprem-rampa.js": "11 ayt",
     "matematik-12-zincir-ilgili-limit.js": "12 ayt",
     "matematik-9-yuvarlama-kuyruk-simetri.js": "9 11 12 tyt ayt",
+    "matematik-9-kesisim-benzer-pisagor.js": "9 tyt",
+    "matematik-9-ozdeslik-ortanca-torba.js": "9 tyt",
+    "matematik-10-yansima-pisagor-cember.js": "10 tyt",
+    "matematik-10-tablo-cember-esik.js": "10 11 tyt ayt",
+    "matematik-11-bileske-cisim-daire.js": "11 12 ayt",
+    "matematik-9-parcali-kural-okuma.js": "9 tyt",
+    "matematik-9-dogru-alan-mutlak.js": "9 tyt",
+    "matematik-9-us-aralik-bilimsel.js": "9 tyt",
+    "matematik-9-denklem-karar-dongu.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
