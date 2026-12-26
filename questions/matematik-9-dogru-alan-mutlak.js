@@ -31,7 +31,8 @@
     if (o.es) { const k = Math.min(kx, ky); sol += (262 - k * (x1 - x0)) / 2; kx = ky = k; }
     const X = (v) => sol + (v - x0) * kx, Y = (v) => alt - (v - y0) * ky;
     s.add(f.arrow(X(x0), Y(0), X(x1) + 14, Y(0), "thin"), f.arrow(X(0), Y(y0), X(0), Y(y1) - 4, "thin"));
-    s.add(f.text(X(x1) + 14, Y(0) + 11, "x", { size: 11 }), f.text(X(0) - 9, Y(y1), "y", { size: 11 }), f.text(X(0) - 8, Y(0) + 11, "O", { size: 11 }));
+    s.add(f.text(X(x1) + 14, Y(0) + 11, "x", { size: 11 }), f.text(X(0) - 9, Y(y1), "y", { size: 11 }));
+    if (o.O !== false) s.add(f.text(X(0) - 8, Y(0) + 11, "O", { size: 11 }));
     // y = m·x + n doğrusunun pencere içindeki parçası
     const uc = (m, n, a = x0, b = x1) => {
       let l = a, r = b;
@@ -45,11 +46,12 @@
   };
   // üst şeritte açıklama: [[metin, çizgi sınıfı | null], …]
   const acik = (g, f, ogeler) => {
-    const w = 320 / ogeler.length;
+    const gen = ogeler.map(([t, cls]) => String(t).length * 6.2 + (cls ? 26 : 0)), ara = Math.min(34, (316 - gen.reduce((a, b) => a + b, 0)) / Math.max(ogeler.length - 1, 1));
+    let x = 160 - (gen.reduce((a, b) => a + b, 0) + ara * (ogeler.length - 1)) / 2;
     ogeler.forEach(([t, cls], i) => {
-      const cx = w * (i + 0.5), yari = String(t).length * 3.1;
-      if (cls) g.s.add(f.line(cx - yari - 24, 14, cx - yari - 6, 14, cls), f.text(cx + 6, 14, t, { size: 11, cls: "b" }));
-      else g.s.add(f.text(cx, 14, t, { size: 11, cls: "b" }));
+      if (cls) g.s.add(f.line(x, 14, x + 15, 14, cls));
+      g.s.add(f.text(x + (cls ? 26 : 0) + (gen[i] - (cls ? 26 : 0)) / 2, 14, t, { size: 11, cls: "b" }));
+      x += gen[i] + ara;
     });
   };
   // yol / sayı doğrusu üzerinde işaretli noktalar
@@ -103,19 +105,19 @@
     ],
     "mat-9-grafik-oteleme": [
       (v, f) => {
-        const n = v.m * v.j, u = v.m * v.e, xg = v.r + v.j + v.e, ust = n + u + v.m * v.r, g = duz(f, -1, xg + 1, -0.22 * ust, ust * 1.05);
+        const n = v.m * v.j, u = v.m * v.e, xg = v.r + v.j + v.e, ust = n + u + v.m * v.r, g = duz(f, -1, xg + 1, -0.22 * ust, ust * 1.22, { O: false });
         g.dogru(-v.m, n, "dash"); g.dogru(-v.m, ust, "plot");
         acik(g, f, [["f: " + dnk(-v.m, n), "dash"], ["g", "plot"]]);
         return g.s;
       },
       (v, f) => {
-        const xm = Math.max(v.z, v.n / v.m) + 1.5, g = duz(f, -xm, xm, -0.3 * v.n, 1.8 * v.n);
+        const xm = Math.max(v.z, v.n / v.m) + 1.5, g = duz(f, -xm, xm, -0.3 * v.n, 1.8 * v.n, { O: false });
         g.dogru(v.m, v.n, "dash"); g.dogru(-v.m, v.n, "plot"); g.dogru(v.p, v.q, "ln");
         acik(g, f, [["f: " + dnk(v.m, v.n), "dash"], ["g", "plot"], ["h: " + dnk(v.p, v.q), "ln"]]);
         return g.s;
       },
       (v, f) => {
-        const k = v.a * v.j, x0 = Math.min(-v.j - 0.5, v.r - v.j - 1), x1 = v.r + v.j + 1.5, g = duz(f, x0, x1, -1.3 * k, 1.7 * k);
+        const k = v.a * v.j, x0 = Math.min(-v.j - 0.5, v.r - v.j - 1), x1 = v.r + v.j + 1.5, g = duz(f, x0, x1, -1.3 * k, 1.7 * k, { O: false });
         g.bolge([[v.r - v.j, 0], [v.r, -k], [v.r + v.j, 0]]);
         [[0, 0, "dash"], [v.r, -k, "plot"]].forEach(([h, d, cls]) => { g.dogru(-v.a, v.a * h + d, cls, x0, h); g.dogru(v.a, -v.a * h + d, cls, h, x1); });
         acik(g, f, [["f(x) = " + (v.a === 1 ? "" : v.a) + "|x|", "dash"], ["g", "plot"]]);
@@ -130,7 +132,7 @@
       },
       (v, f) => {
         const b = v.pp * v.j, q = v.u - b - v.a * v.pp, x1 = v.pp + 1.6, F = (x) => v.a * x + b, G = (x) => -v.a * x - b + v.u;
-        const d = [F(-1), F(x1), G(-1), G(x1), 0, q], lo = Math.min(...d), hi = Math.max(...d), g = duz(f, -1, x1, lo - 0.05 * (hi - lo), hi + 0.05 * (hi - lo));
+        const d = [F(-1), F(x1), G(-1), G(x1), 0, q], lo = Math.min(...d), hi = Math.max(...d), g = duz(f, -1, x1, lo - 0.05 * (hi - lo), hi + 0.05 * (hi - lo), { O: false });
         g.dogru(v.a, b, "dash"); g.dogru(-v.a, v.u - b, "plot");
         const ustte = F(v.pp) < q;
         g.s.add(f.circle(g.X(v.pp), g.Y(q), 3.5, "dot"), et(f, g.X(v.pp) + (ustte ? 7 : -7), g.Y(q) + (ustte ? -9 : 12), "P(" + v.pp + ", " + eksi(q) + ")", { a: ustte ? "start" : "end" }));
@@ -271,6 +273,49 @@
         S(["d₂'nin eğimi −{m}: y = −{m}x + n ve P noktasından n = {=m*r2-m*px} + {m} · {px} = {=m*r2}.", "Büyük üçgen: {=m*r2} · {r2} ÷ 2 = {=m*r2*r2/2}; küçük üçgen: {=m*r1} · {r1} ÷ 2 = {=m*r1*r1/2}.", "Yamuk = {=m*r2*r2/2} − {=m*r1*r1/2} = {x}."],
           ["d₂ has slope −{m}: y = −{m}x + n, and P gives n = {=m*r2-m*px} + {m} · {px} = {=m*r2}.", "Large triangle: {=m*r2} · {r2} ÷ 2 = {=m*r2*r2/2}; small one: {=m*r1} · {r1} ÷ 2 = {=m*r1*r1/2}.", "Trapezium = {=m*r2*r2/2} − {=m*r1*r1/2} = {x}."],
           ["d₂ hat die Steigung −{m}: y = −{m}x + n, mit P folgt n = {=m*r2-m*px} + {m} · {px} = {=m*r2}.", "Großes Dreieck: {=m*r2} · {r2} ÷ 2 = {=m*r2*r2/2}; kleines: {=m*r1} · {r1} ÷ 2 = {=m*r1*r1/2}.", "Trapez = {=m*r2*r2/2} − {=m*r1*r1/2} = {x}."])),
+    ],
+  });
+  // ---------- 6) Grafik dönüşümleri ----------
+  add({
+    id: "mat-9-grafik-oteleme", topic: "mat-fonksiyon",
+    ...K({ m: { min: 2, max: 4 }, j: { min: 1, max: 6 }, e: { min: 1, max: 4 }, r: { min: 2, max: 6 }, x: "r + j + e", d1: "j + e - r", d2: "j + r", d3: "j + e", d4: "r + j - e" }, [],
+      T("f(x) = {=m*j} − {m}x fonksiyonunun grafiği {r} birim sağa ve {=m*e} birim yukarı ötelenerek g fonksiyonunun grafiği elde ediliyor (şekil). g'nin grafiği x eksenini hangi apsisli noktada keser?",
+        "The graph of f(x) = {=m*j} − {m}x is shifted {r} units to the right and {=m*e} units up to give the graph of g (figure). At which x-coordinate does the graph of g cross the x-axis?",
+        "Der Graph von f(x) = {=m*j} − {m}x wird um {r} Einheiten nach rechts und um {=m*e} Einheiten nach oben verschoben; so entsteht der Graph von g (Abbildung). Bei welcher x-Koordinate schneidet der Graph von g die x-Achse?"),
+      S(["Öteleme kuralı: g(x) = f(x − {r}) + {=m*e} = {=m*j} − {m}(x − {r}) + {=m*e}.", "g(x) = {=m*j+m*r+m*e} − {m}x.", "g(x) = 0 için x = {x}."],
+        ["Shift rule: g(x) = f(x − {r}) + {=m*e} = {=m*j} − {m}(x − {r}) + {=m*e}.", "g(x) = {=m*j+m*r+m*e} − {m}x.", "g(x) = 0 gives x = {x}."],
+        ["Verschiebung: g(x) = f(x − {r}) + {=m*e} = {=m*j} − {m}(x − {r}) + {=m*e}.", "g(x) = {=m*j+m*r+m*e} − {m}x.", "g(x) = 0 liefert x = {x}."])),
+    // Kurgular: öteleme, y eksenine yansıma ve kesişim, |x| grafiği, eğim değişimi, iki ardışık dönüşüm
+    scenarios: [
+      {},
+      K({ m: { min: 1, max: 3 }, p: { min: 1, max: 3 }, z: { min: 2, max: 6 }, q: { min: 1, max: 10 }, n: "q + (m + p) * z", x: "p * z + q", d1: "z", d2: "n + m * z", d3: "p * z", d4: "n - q" }, ["n <= 30", "q != z"],
+        T("f(x) = {m}x + {n} fonksiyonunun grafiği y eksenine göre yansıtılarak g fonksiyonunun grafiği elde ediliyor (şekil). g ile h(x) = {p}x + {q} doğrusunun kesiştiği noktanın ordinatı kaçtır?",
+          "The graph of f(x) = {m}x + {n} is reflected in the y-axis to give the graph of g (figure). What is the y-coordinate of the point where g meets the line h(x) = {p}x + {q}?",
+          "Der Graph von f(x) = {m}x + {n} wird an der y-Achse gespiegelt; so entsteht der Graph von g (Abbildung). Welche y-Koordinate hat der Schnittpunkt von g mit der Geraden h(x) = {p}x + {q}?"),
+        S(["y eksenine göre yansıma: g(x) = f(−x) = {n} − {m}x.", "{n} − {m}x = {p}x + {q} eşitliğinden x = {z}.", "Ordinat: {p} · {z} + {q} = {x}."],
+          ["Reflection in the y-axis: g(x) = f(−x) = {n} − {m}x.", "From {n} − {m}x = {p}x + {q} we get x = {z}.", "y-coordinate: {p} · {z} + {q} = {x}."],
+          ["Spiegelung an der y-Achse: g(x) = f(−x) = {n} − {m}x.", "Aus {n} − {m}x = {p}x + {q} folgt x = {z}.", "y-Koordinate: {p} · {z} + {q} = {x}."])),
+      K({ a: { min: 1, max: 3 }, j: { min: 2, max: 6 }, r: { min: 1, max: 5 }, x: "a * j * j", d1: "2 * a * j * j", d2: "a * j * j / 2", d3: "r * a * j", d4: "2 * j" }, ["r != j"],
+        T("f(x) = {if:a==1||{a}}|x| grafiği {r} birim sağa ve {=a*j} birim aşağı ötelenerek g grafiği elde ediliyor (şekil). g'nin grafiği ile x ekseni arasında kalan kapalı bölgenin alanı kaç birimkaredir?",
+          "The graph of f(x) = {if:a==1||{a}}|x| is shifted {r} units right and {=a*j} units down to give g (figure). What is the area, in square units, of the closed region between g and the x-axis?",
+          "Der Graph von f(x) = {if:a==1||{a}}|x| wird um {r} Einheiten nach rechts und um {=a*j} Einheiten nach unten verschoben; so entsteht g (Abbildung). Wie groß ist in Flächeneinheiten das von g und der x-Achse eingeschlossene Gebiet?"),
+        S(["g'nin kuralı: {if:a==1||{a}}|x − {r}| − {=a*j}.", "Sıfırlar: |x − {r}| = {j}, yani x = {=r-j} ve x = {=r+j}; taban {=2*j} birim.", "Yükseklik {=a*j}: alan = {=2*j} · {=a*j} ÷ 2 = {x}."],
+          ["The rule of g is {if:a==1||{a}}|x − {r}| − {=a*j}.", "Zeros: |x − {r}| = {j}, so x = {=r-j} and x = {=r+j}; base {=2*j}.", "Height {=a*j}: area = {=2*j} · {=a*j} ÷ 2 = {x}."],
+          ["Die Vorschrift von g ist {if:a==1||{a}}|x − {r}| − {=a*j}.", "Nullstellen: |x − {r}| = {j}, also x = {=r-j} und x = {=r+j}; Grundseite {=2*j}.", "Höhe {=a*j}: Fläche = {=2*j} · {=a*j} ÷ 2 = {x}."])),
+      K({ m1: { min: 1, max: 6 }, m2: { min: 1, max: 6 }, t: { min: 1, max: 4 }, n: "t * m1 * m2", x: "abs(n / m1 - n / m2)", d1: "n / m1", d2: "n / m2", d3: "n / m1 + n / m2", d4: "n" }, ["m1 < m2", "n <= 60", "n >= 6"],
+        T("f(x) = {n} − {if:m1==1||{m1}}x doğrusunun y eksenini kestiği nokta sabit tutulup eğimi −{m2} yapılarak g doğrusu elde ediliyor (şekil). f ve g doğrularının x eksenini kestiği noktalar arasındaki uzaklık kaç birimdir?",
+          "Keeping the point where f(x) = {n} − {if:m1==1||{m1}}x crosses the y-axis, the slope is changed to −{m2}, giving the line g (figure). How far apart, in units, are the points where f and g cross the x-axis?",
+          "Der Schnittpunkt von f(x) = {n} − {if:m1==1||{m1}}x mit der y-Achse bleibt fest, die Steigung wird auf −{m2} geändert; so entsteht g (Abbildung). Wie weit liegen die Schnittpunkte von f und g mit der x-Achse auseinander?"),
+        S(["f için: {n} − {m1}x = 0, x = {=n/m1}.", "g(x) = {n} − {m2}x için: x = {=n/m2}.", "Uzaklık = {=n/m1} − {=n/m2} = {x}."],
+          ["For f: {n} − {m1}x = 0, x = {=n/m1}.", "For g(x) = {n} − {m2}x: x = {=n/m2}.", "Distance = {=n/m1} − {=n/m2} = {x}."],
+          ["Für f: {n} − {m1}x = 0, x = {=n/m1}.", "Für g(x) = {n} − {m2}x: x = {=n/m2}.", "Abstand = {=n/m1} − {=n/m2} = {x}."])),
+      K({ a: { min: 2, max: 6 }, pp: { min: 2, max: 4 }, j: { min: 1, max: 2 }, u: { min: 3, max: 16 }, x: "a", d1: "a + 2 * j", d2: "a * pp", d3: "a + j", d4: "a - j" }, ["a > j", "u != pp * j + a * pp", "u - pp * j - a * pp >= -15"],
+        T("f(x) = ax + {=pp*j} fonksiyonunun grafiği önce x eksenine göre yansıtılıyor, sonra {u} birim yukarı öteleniyor. Elde edilen g grafiği şekildeki P noktasından geçtiğine göre a kaçtır?",
+          "The graph of f(x) = ax + {=pp*j} is first reflected in the x-axis and then shifted {u} units up. The resulting graph g passes through the point P in the figure. What is a?",
+          "Der Graph von f(x) = ax + {=pp*j} wird zuerst an der x-Achse gespiegelt und dann um {u} Einheiten nach oben verschoben. Der so entstandene Graph g geht durch den Punkt P in der Abbildung. Wie groß ist a?"),
+        S(["Yansıma: −ax − {=pp*j}; öteleme sonrası g(x) = −ax + {=u-pp*j}.", "P: x = {pp} için g({pp}) = {=u-pp*j-a*pp}.", "−{pp}a + {=u-pp*j} = {=u-pp*j-a*pp} eşitliğinden a = {x}."],
+          ["Reflection: −ax − {=pp*j}; after the shift g(x) = −ax + {=u-pp*j}.", "P gives g({pp}) = {=u-pp*j-a*pp}.", "From −{pp}a + {=u-pp*j} = {=u-pp*j-a*pp} we get a = {x}."],
+          ["Spiegelung: −ax − {=pp*j}; nach der Verschiebung g(x) = −ax + {=u-pp*j}.", "Aus P folgt g({pp}) = {=u-pp*j-a*pp}.", "Aus −{pp}a + {=u-pp*j} = {=u-pp*j-a*pp} folgt a = {x}."])),
     ],
   });
 })();
