@@ -524,6 +524,7 @@
     "matematik-9-yuvarlama-kuyruk-simetri.js",
     "matematik-10-bolen-obeb-rakam.js",
     "matematik-10-kok-ayrac-parabol.js",
+    "matematik-10-ters-rasyonel-acik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

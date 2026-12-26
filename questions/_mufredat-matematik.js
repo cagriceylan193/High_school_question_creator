@@ -530,4 +530,7 @@ QB.curriculum({
   "mat-10-kok-katsayi": 10,
   "mat-10-ayrac-parametre": 10,
   "mat-10-parabol-iki-adim": 10,
+  "mat-10-ters-fonksiyon": 10,
+  "mat-10-rasyonel-denklem": 10,
+  "yazili-mat-10-atis-parabol": 10,
 });
