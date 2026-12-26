@@ -20,7 +20,7 @@ const coz = (s) => {
   if (k === 2) {
     let grup = 0;
     for (let g = 0; g < s.g; g++) for (let i = 0; i < s.m; i++) for (let j = i + 1; j < s.m; j++) grup++;
-    let eleme = 0; for (let n = 2 * s.g; n > 1; n /= 2) eleme += n / 2;
+    let eleme = 0; for (let n = s.t * s.g; n > 1; n /= 2) eleme += n / 2;
     let lig = 0; for (let i = 0; i < s.N; i++) for (let j = i + 1; j < s.N; j++) lig++;
     let ayni = 0; for (let yer = 1; yer < s.N; yer++) if (yer < s.m) ayni++;
     return [() => grup, () => grup + eleme, () => lig - grup - eleme, () => ayni / (s.N - 1)];

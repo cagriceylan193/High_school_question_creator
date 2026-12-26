@@ -172,7 +172,7 @@
         return s;
       } }),
     // kökler + nokta: fıskiye
-    K({ L: { values: [4, 6, 8, 10, 12] }, p: { min: 1, max: 5 }, j: { min: 1, max: 8 }, q: "j * p * (L - p) / 8", x: "j * L * L / 32", d1: "q", d2: "j * L * L / 16", d3: "q * L / (2 * p)", d4: "j * L / 8" }, ["2 * p < L", "(j * p * (L - p)) % 4 == 0", "x <= 8", "x >= 1.5"],
+    K({ L: { values: [4, 6, 8, 10, 12] }, p: { min: 1, max: 5 }, j: { min: 1, max: 12 }, q: "j * p * (L - p) / 8", x: "j * L * L / 32", d1: "q", d2: "j * L * L / 16", d3: "q * L / (2 * p)", d4: "j * L / 8" }, ["2 * p < L", "(j * p * (L - p)) % 4 == 0", "x <= 10", "x >= 1.5"],
       T("Bir süs havuzunda zemindeki fıskiyeden çıkan su parabol biçiminde bir yol izleyip fıskiyeden {L} m ileride zemine düşüyor. Fıskiyeden yatayda {p} m ileride suyun yüksekliği {q} m'dir. Su en fazla kaç metre yükselir?",
         "Water from a ground-level fountain follows a parabola and lands {L} m away. At a horizontal distance of {p} m from the nozzle the water is {q} m high. What is the greatest height of the water, in metres?",
         "Das Wasser eines Bodenspringbrunnens beschreibt eine Parabel und trifft {L} m entfernt wieder auf. In waagerechtem Abstand {p} m von der Düse ist es {q} m hoch. Welche größte Höhe in Metern erreicht es?"),
@@ -236,7 +236,7 @@
   // ---------- 3) Ters, rasyonel, karekök: iki adım ----------
   const TERS = [
     // f(x) = f⁻¹(x)
-    K({ b: { min: 2, max: 8 }, r: { min: 4, max: 16 }, a: "(r - b) * (r - b) - r", x: "r", d1: "2 * b + 1 - r", d2: "r - b", d3: "r + b", d4: "b * b - a" }, ["r >= b + 2", "r <= 2 * b", "a != 0"],
+    K({ b: { min: 2, max: 10 }, r: { min: 4, max: 20 }, a: "(r - b) * (r - b) - r", x: "r", d1: "2 * b + 1 - r", d2: "r - b", d3: "r + b", d4: "b * b - a" }, ["r >= b + 2", "r <= 2 * b", "a != 0"],
       T("f(x) = √(x {if:a < 0|− {=0-a}|+ {a}}) + {b} fonksiyonunun grafiği ile tersi olan f⁻¹ fonksiyonunun grafiği şekildeki noktada kesişiyor. Bu noktanın apsisi kaçtır?",
         "The graph of f(x) = √(x {if:a < 0|− {=0-a}|+ {a}}) + {b} and the graph of its inverse f⁻¹ intersect at the point shown. What is the x-coordinate of this point?",
         "Der Graph von f(x) = √(x {if:a < 0|− {=0-a}|+ {a}}) + {b} und der Graph der Umkehrfunktion f⁻¹ schneiden sich im gezeigten Punkt. Welche x-Koordinate hat er?"),

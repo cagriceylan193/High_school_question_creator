@@ -575,4 +575,7 @@ QB.curriculum({
   "yazili-mat-10-sayma-olasilik": 10,
   "mat-10-kosullu-tablo": 10,
   "mat-10-pascal-binom": 10,
+  "mat-10-mutlak-kare": 10,
+  "mat-10-optimizasyon": 10,
+  "mat-10-esitsizlik-sistem": 10,
 });
