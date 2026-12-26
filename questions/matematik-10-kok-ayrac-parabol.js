@@ -127,10 +127,10 @@
         return s;
       },
       (v, f) => {
-        const s = f.svg(320, 204), m = (v.r1 + v.r2) / 2, h = ((v.r2 - v.r1) * (v.r2 - v.r1)) / 4, d = duzlem(f, s, Math.min(0, v.r1) - 1, v.r2 + 1, Math.min(0, -v.r1 * v.r2) - 1, h * 1.12, { h: 156 }), g = v.r2 - v.r1;
-        s.add(f.poly([d.P(v.r1, 0), d.P(v.r2, 0), d.P(m, h)], "liq2"), d.egri((x) => -(x - v.r1) * (x - v.r2), Math.max(Math.min(0, v.r1) - 0.5, v.r1 - g * 0.1), v.r2 + g * 0.08), f.line(d.X(v.r1), d.Y(0), d.X(m), d.Y(h), "ln"), f.line(d.X(v.r2), d.Y(0), d.X(m), d.Y(h), "ln"));
+        const s = f.svg(320, 232), m = (v.r1 + v.r2) / 2, h = ((v.r2 - v.r1) * (v.r2 - v.r1)) / 4, d = duzlem(f, s, Math.min(0, v.r1) - 1, v.r2 + 1, Math.min(0, -v.r1 * v.r2) - 1, h * 1.12, { h: 156 }), g = v.r2 - v.r1;
+        s.add(f.poly([d.P(v.r1, 0), d.P(v.r2, 0), d.P(m, h)], "liq2"), d.egri((x) => -(x - v.r1) * (x - v.r2), v.r1 - g * 0.04, v.r2 + g * 0.04), f.line(d.X(v.r1), d.Y(0), d.X(m), d.Y(h), "ln"), f.line(d.X(v.r2), d.Y(0), d.X(m), d.Y(h), "ln"));
         [[v.r1, 0], [v.r2, 0], [m, h]].forEach((q) => nokta(f, s, d.P(q[0], q[1])));
-        s.add(et(f, d.X(m) + 8, d.Y(h) - 8, "T", { a: "start" }), et(f, 312, 196, "y = −x² + " + v.B + "x " + (v.C < 0 ? "− " + -v.C : "+ " + v.C), { a: "end" }));
+        s.add(et(f, d.X(m) + 8, d.Y(h) - 8, "T", { a: "start" }), et(f, 312, 222, "y = −x² + " + v.B + "x " + (v.C < 0 ? "− " + -v.C : "+ " + v.C), { a: "end" }));
         return s;
       },
       (v, f) => {
@@ -231,7 +231,7 @@
         S(["Duvara dik kenar x ise x({Lr} − 2x) = A, yani 2x² − {Lr}x + A = 0.", "x gerçek olmalı: Δ = {Lr}² − 8A ≥ 0, A ≤ {=Lr*Lr}/8 = {=Lr*Lr/8:2}.", "En büyük tam sayı A = {x}."],
           ["With the side x at right angles to the wall, x({Lr} − 2x) = A, so 2x² − {Lr}x + A = 0.", "x must be real: Δ = {Lr}² − 8A ≥ 0, so A ≤ {=Lr*Lr}/8 = {=Lr*Lr/8:2}.", "The largest integer is A = {x}."],
           ["Mit der Seite x senkrecht zur Mauer gilt x({Lr} − 2x) = A, also 2x² − {Lr}x + A = 0.", "x muss reell sein: Δ = {Lr}² − 8A ≥ 0, also A ≤ {=Lr*Lr}/8 = {=Lr*Lr/8:2}.", "Die größte ganze Zahl ist A = {x}."]), birim("m²", "m²", "m²")),
-      K({ c: { min: 3, max: 60 }, n: "floor(sqrt(4 * c - 1))", x: "2 * n + 1", d1: "n", d2: "2 * n", d3: "2 * floor(sqrt(4 * c)) + 1", d4: "2 * floor(sqrt(c)) + 1" }, [],
+      K({ c: { min: 3, max: 60 }, n: "floor(sqrt(4 * c - 1))", x: "2 * n + 1", d1: "n", d2: "2 * n", d3: "n + 1", d4: "4 * c - 1" }, [],
         T("y = x² + mx + {c} parabolü x eksenini hiç kesmiyor. Buna göre m kaç farklı tam sayı değeri alabilir?",
           "The parabola y = x² + mx + {c} does not meet the x-axis. How many different integer values can m take?",
           "Die Parabel y = x² + mx + {c} schneidet die x-Achse nicht. Wie viele verschiedene ganze Werte kann m annehmen?"),
@@ -261,7 +261,7 @@
         S(["Orta noktaya göre y = {h0} + k·x²; kulede x = {d}: k = {=H-h0} / {=d*d}.", "Askı halatı ortadan {d} − {u} = {=d-u} m uzakta.", "y = {h0} + {=H-h0} · ({=d-u}/{d})² = {x} m."],
           ["About the middle y = {h0} + k·x²; at a tower x = {d}: k = {=H-h0} / {=d*d}.", "The hanger is {d} − {u} = {=d-u} m from the middle.", "y = {h0} + {=H-h0} · ({=d-u}/{d})² = {x} m."],
           ["Von der Mitte aus y = {h0} + k·x²; am Pylon x = {d}: k = {=H-h0} / {=d*d}.", "Der Hänger ist {d} − {u} = {=d-u} m von der Mitte entfernt.", "y = {h0} + {=H-h0} · ({=d-u}/{d})² = {x} m."]), { ...M, ...D2 }),
-      K({ r1: { min: -5, max: 3 }, g: { values: [4, 6, 8, 10] }, r2: "r1 + g", B: "r1 + r2", C: "0 - r1 * r2", h: "g * g / 4", x: "g * h / 2", d1: "g * h", d2: "abs(C) * g / 2", d3: "(abs(r1) + abs(r2)) * h / 2", d4: "h" }, ["r1 != 0", "r2 > 0", "B > 0", "C != 0"],
+      K({ r1: { min: -7, max: 6 }, g: { values: [4, 6, 8, 10, 12] }, r2: "r1 + g", B: "r1 + r2", C: "0 - r1 * r2", h: "g * g / 4", x: "g * h / 2", d1: "g * h", d2: "abs(C) * g / 2", d3: "abs(r1 + r2) * h / 2", d4: "h" }, ["r1 != 0", "r2 > 0", "B > 0", "C != 0"],
         T("y = −x² + {B}x {if:C < 0|− {=0-C}|+ {C}} parabolünün x eksenini kestiği noktalar ile tepe noktası T köşe kabul edilerek bir üçgen çiziliyor. Bu üçgenin alanı kaç birimkaredir?",
           "A triangle has as vertices the x-intercepts of y = −x² + {B}x {if:C < 0|− {=0-C}|+ {C}} and its vertex T. What is its area?",
           "Ein Dreieck hat als Ecken die Nullstellen von y = −x² + {B}x {if:C < 0|− {=0-C}|+ {C}} und den Scheitel T. Wie groß ist sein Flächeninhalt?"),

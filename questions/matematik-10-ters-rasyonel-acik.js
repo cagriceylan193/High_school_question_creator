@@ -180,7 +180,7 @@
         S(["Tuz miktarı {m} · {p}/100 = {=m*p/100:2} g ve değişmez.", "{=m*p/100:2} / ({m} + x) = {q}/100 denklemi kurulur.", "x = {m} · ({p} − {q}) / {q} = {x} g."],
           ["The salt {m} · {p}/100 = {=m*p/100:2} g stays the same.", "Set up {=m*p/100:2} / ({m} + x) = {q}/100.", "x = {m} · ({p} − {q}) / {q} = {x} g."],
           ["Die Salzmenge {m} · {p}/100 = {=m*p/100:2} g bleibt gleich.", "Ansatz {=m*p/100:2} / ({m} + x) = {q}/100.", "x = {m} · ({p} − {q}) / {q} = {x} g."]), birim("g", "g", "g")),
-      K({ v: { values: [20, 24, 30, 36, 40, 45, 50, 60, 70, 72, 80, 90] }, k: { values: [8, 10, 12, 15, 20, 24, 30, 36, 40, 45, 60] }, V: "2 * v * (v + k) / (2 * v + k)", x: "v", d1: "V - k / 2", d2: "v + k", d3: "V", d4: "V + k / 2" }, ["V == round(V)"],
+      K({ v: { values: [12, 15, 18, 20, 24, 30, 36, 40, 45, 50, 54, 60, 63, 70, 72, 75, 80, 84, 90] }, k: { values: [6, 8, 9, 10, 12, 15, 18, 20, 24, 28, 30, 36, 40, 45, 60, 72, 90] }, V: "2 * v * (v + k) / (2 * v + k)", x: "v", d1: "V - k / 2", d2: "v + k", d3: "V", d4: "V + k / 2" }, ["V == round(V)"],
         T("Bir araç A'dan B'ye sabit v km/sa hızla gidiyor, aynı yoldan {k} km/sa daha hızlı dönüyor. Gidiş-dönüşün ortalama hızı {V} km/sa olduğuna göre v kaçtır?",
           "A car drives from A to B at a constant v km/h and returns by the same road {k} km/h faster. The average speed of the round trip is {V} km/h. What is v?",
           "Ein Auto fährt mit konstant v km/h von A nach B und auf demselben Weg {k} km/h schneller zurück. Die Durchschnittsgeschwindigkeit ist {V} km/h. Wie groß ist v?"),

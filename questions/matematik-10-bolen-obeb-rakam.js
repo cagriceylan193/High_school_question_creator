@@ -77,7 +77,7 @@
         return s;
       },
       (v, f) => {
-        const s = f.svg(320, 200), k = 130 / Math.max(v.a, v.b, v.c), w = v.a * k, h = v.c * k, d = v.b * k * 0.5, x = 150 - (w + d) / 2, y = 40 + d;
+        const s = f.svg(320, 200), k = 120 / Math.max(v.a, v.b, v.c), w = v.a * k, h = v.c * k, d = v.b * k * 0.5, x = 138 - (w + d) / 2, y = 40 + d;
         s.add(f.poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], "liq"), f.poly([[x, y], [x + d, y - d], [x + w + d, y - d], [x + w, y]], "liq2"), f.poly([[x + w, y], [x + w + d, y - d], [x + w + d, y - d + h], [x + w, y + h]], "liq3"));
         [[[x, y], [x + w, y]], [[x + w, y], [x + w, y + h]], [[x + w, y + h], [x, y + h]], [[x, y + h], [x, y]], [[x, y], [x + d, y - d]], [[x + d, y - d], [x + w + d, y - d]], [[x + w + d, y - d], [x + w, y]], [[x + w + d, y - d], [x + w + d, y - d + h]], [[x + w + d, y - d + h], [x + w, y + h]]].forEach(([p, q]) => s.add(f.line(p[0], p[1], q[0], q[1], "ln")));
         s.add(et(f, x + w / 2, y + h + 15, v.a + " cm"), et(f, x + w + d / 2 + 8, y + h - d / 2 + 8, v.b + " cm", { a: "start" }), et(f, x - 8, y + h / 2, v.c + " cm", { a: "end" }));
@@ -173,7 +173,7 @@
         S(["Bölen sayısı ({a}+1)(n+1) = {D}.", "Buradan n + 1 = {=n+1}, yani n = {n}.", "N = 2<sup>{a}</sup> · {p}<sup>{n}</sup> = {x}."],
           ["The number of divisors is ({a}+1)(n+1) = {D}.", "So n + 1 = {=n+1}, that is n = {n}.", "N = 2<sup>{a}</sup> · {p}<sup>{n}</sup> = {x}."],
           ["Die Teileranzahl ist ({a}+1)(n+1) = {D}.", "Also n + 1 = {=n+1}, d. h. n = {n}.", "N = 2<sup>{a}</sup> · {p}<sup>{n}</sup> = {x}."])),
-      K({ a: { min: 2, max: 6 }, b: { min: 1, max: 4 }, c: { min: 0, max: 2 }, N: "2^a * 3^b * 5^c", u: "floor(a / 2)", v: "floor(b / 2)", w: "floor(c / 2)", x: "(u + 1) * (v + 1) * (w + 1)", d1: TAU, d2: "u + v + w + 1", d3: "x - 1", d4: "(ceil(a / 2) + 1) * (ceil(b / 2) + 1) * (ceil(c / 2) + 1)" }, ["N <= 6000", "x >= 4"],
+      K({ a: { min: 2, max: 7 }, b: { min: 1, max: 5 }, c: { min: 0, max: 2 }, N: "2^a * 3^b * 5^c", u: "floor(a / 2)", v: "floor(b / 2)", w: "floor(c / 2)", x: "(u + 1) * (v + 1) * (w + 1)", d1: TAU, d2: "u + v + w + 1", d3: "x - 1", d4: "(ceil(a / 2) + 1) * (ceil(b / 2) + 1) * (ceil(c / 2) + 1)" }, ["N <= 20000", "x >= 4"],
         T("{N} tane özdeş kare karo, hiç karo artmadan eş büyüklükte dolu kare panolara ayrılacaktır. Bir panodaki karo sayısı kaç farklı değer alabilir? (Tek karoluk pano da kare sayılır.)",
           "{N} identical square tiles are split, with none left over, into equal filled square panels. How many different values can the number of tiles in one panel take? (A single tile also counts as a square.)",
           "{N} gleiche quadratische Fliesen werden ohne Rest in gleich große, vollständig gefüllte quadratische Tafeln aufgeteilt. Wie viele verschiedene Werte kann die Fliesenzahl einer Tafel annehmen? (Auch eine einzelne Fliese ist ein Quadrat.)"),
@@ -193,7 +193,7 @@
   // ---------- 2) EBOB-EKOK düzenekleri ----------
   add({
     id: "mat-10-ebob-ekok-duzenek", topic: "mat-sayilar", level: 3,
-    ...K({ i: { min: 1, max: 10 }, g: { values: [4, 5, 6, 8] }, p: "g * pick(i, 2, 3, 2, 3, 4, 2, 3, 4, 3, 5)", q: "g * pick(i, 3, 4, 3, 4, 5, 5, 5, 6, 4, 6)", r: "g * pick(i, 5, 5, 4, 6, 6, 6, 6, 9, 8, 8)", Lm: "lcm(lcm(p, q), r)", x: "Lm / p", d1: "Lm / q", d2: "Lm / r", d3: "lcm(p, q) / p", d4: "Lm / g" }, [],
+    ...K({ i: { min: 1, max: 10 }, g: { values: [3, 4, 5, 6, 8] }, p: "g * pick(i, 2, 3, 2, 3, 4, 2, 3, 4, 3, 5)", q: "g * pick(i, 3, 4, 3, 4, 5, 5, 5, 6, 4, 6)", r: "g * pick(i, 5, 5, 4, 6, 6, 6, 6, 9, 8, 8)", Lm: "lcm(lcm(p, q), r)", x: "Lm / p", d1: "Lm / q", d2: "Lm / r", d3: "lcm(p, q) / p", d4: "Lm / g" }, [],
       T("Birbirine geçmiş A, B ve C dişlilerinde sırasıyla {p}, {q} ve {r} diş vardır. Üç dişlinin işaretleri başta en üsttedir. İşaretler tekrar aynı anda en üste geldiğinde A dişlisi en az kaç tur atmış olur?",
         "Meshed gears A, B and C have {p}, {q} and {r} teeth. All three marks start at the top. When the marks are next at the top at the same time, how many turns at least has gear A made?",
         "Die ineinandergreifenden Zahnräder A, B und C haben {p}, {q} und {r} Zähne. Alle drei Markierungen stehen anfangs oben. Wie viele Umdrehungen hat Rad A mindestens gemacht, wenn sie wieder gleichzeitig oben stehen?"),
