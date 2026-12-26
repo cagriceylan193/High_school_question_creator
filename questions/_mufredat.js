@@ -2242,4 +2242,9 @@ QB.curriculum({
   "fiz12-enerji-potansiyel-grafik-ters-orta": 12,  // FİZ.12.2.5
   "fiz12-enerji-potansiyel-grafik-iki-adim-zor": 12,  // FİZ.12.2.5
   "fiz12-enerji-potansiyel-grafik-acik": 12,  // FİZ.12.2.5
+  // --- #225 fizik-12-momentum-grafik.js ---
+  "fiz12-momentum-net-itme-kolay": 12,  // FİZ.12.1.3
+  "fiz12-momentum-net-itme-ters-orta": 12,  // FİZ.12.1.3
+  "fiz12-momentum-net-itme-iki-evre-zor": 12,  // FİZ.12.1.3
+  "fiz12-momentum-net-itme-acik": 12,  // FİZ.12.1.3
 });

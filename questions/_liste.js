@@ -529,6 +529,7 @@
     "fizik-12-enerji-aktarim.js",
     "fizik-12-tork-denge.js",
     "fizik-12-enerji-yay.js",
+    "fizik-12-momentum-grafik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
