@@ -54,8 +54,8 @@
         const s = f.svg(320, 176);
         s.add(f.rect(14, 20, 62, 124, "obj", 10), f.rect(20, 34, 50, 90, "ghost"), f.circle(45, 134, 5, "ln"), f.text(45, 70, "GB", { size: 15, cls: "b" }), f.text(45, 90, "?", { size: 17, cls: "b" }));
         s.add(f.rect(92, 16, 220, 144, "ln", 4), f.rect(92, 16, 220, 28, "thead"), f.text(202, 30, L(f, "aylık fatura", "monthly bill", "Monatsrechnung"), { size: 12, cls: "b" }));
-        s.add(f.text(102, 62, L(f, "paket (" + v.Q + " GB dahil)", "plan (" + v.Q + " GB included)", "Tarif (" + v.Q + " GB inklusive)"), { size: 11, a: "start" }), f.text(302, 80, v.F + " TL", { size: 11, cls: "b", a: "end" }));
-        s.add(f.text(102, 100, L(f, "paket aşımı, her 1 GB", "extra, per 1 GB", "Zusatz, je 1 GB"), { size: 11, a: "start" }), f.text(302, 116, v.b + " TL", { size: 11, cls: "b", a: "end" }));
+        s.add(f.text(102, 62, L(f, "paket (" + v.Q + " GB dahil)", "plan (" + v.Q + " GB included)", "Tarif (" + v.Q + " GB inklusive)"), { size: 11, a: "start" }), f.text(302, 62, v.F + " TL", { size: 11, cls: "b", a: "end" }));
+        s.add(f.text(102, 100, L(f, "paket aşımı, her 1 GB", "extra, per 1 GB", "Zusatz, je 1 GB"), { size: 11, a: "start" }), f.text(302, 100, v.b + " TL", { size: 11, cls: "b", a: "end" }));
         s.add(f.line(98, 128, 306, 128, "thin"), f.text(102, 144, L(f, "toplam", "total", "Summe"), { size: 12, cls: "b", a: "start" }), f.text(302, 144, v.F + v.m * v.b + " TL", { size: 13, cls: "b", a: "end" }));
         return s;
       },
@@ -103,7 +103,7 @@
       },
       (v, f) => {
         const s = f.svg(320, 210), h3 = 500 * v.i3, k = 140 / h3, taban = 182, yam = (y) => 112 + (taban - y) * 1.25;
-        s.add(f.line(10, taban, 310, taban, "ln"), f.polyline([[112, taban], [yam(28), 28], [308, 96]], "ln thick"), f.text(14, 196, L(f, "deniz seviyesi", "sea level", "Meeresspiegel"), { size: 11, cls: "mut", a: "start" }));
+        s.add(f.line(10, taban, 310, taban, "ln"), f.polyline([[112, taban], [yam(28), 28], [304, taban]], "ln thick"), f.text(14, 196, L(f, "deniz seviyesi", "sea level", "Meeresspiegel"), { size: 11, cls: "mut", a: "start" }));
         [[v.i1, v.T1 + " °C"], [v.i2, v.T1 - v.d * (v.i2 - v.i1) + " °C"], [v.i3, "? °C"]].forEach(([i, t]) => {
           const y = taban - 500 * i * k;
           s.add(f.circle(yam(y), y, 4, "dot"), et(f, yam(y) - 14, y, 500 * i + " m: " + t, { a: "end" }));
@@ -222,6 +222,49 @@
         S(["{q} km sonrası her kilometre: ({=F+n*b} − {F}) ÷ ({=q+n} − {q}) = {b} TL.", "Açılıştan sonrası: ({=F+m*b} − {F}) ÷ {b} = {m} km.", "Toplam yol = {q} + {m} = {x} km."],
           ["Each kilometre after {q} km: ({=F+n*b} − {F}) ÷ ({=q+n} − {q}) = {b} TL.", "Beyond the flag fall: ({=F+m*b} − {F}) ÷ {b} = {m} km.", "Total distance = {q} + {m} = {x} km."],
           ["Jeder Kilometer nach {q} km: ({=F+n*b} − {F}) ÷ ({=q+n} − {q}) = {b} TL.", "Über den Grundpreis hinaus: ({=F+m*b} − {F}) ÷ {b} = {m} km.", "Gesamtstrecke = {q} + {m} = {x} km."]), { unit: "km" }),
+    ],
+  });
+  // ---------- 2) İki veriden doğrusal kural ----------
+  add({
+    id: "mat-9-iki-veriden-kural", topic: "mat-fonksiyon",
+    ...K({ H: { min: 8, max: 14 }, s: { min: 1, max: 3 }, n1: { min: 2, max: 4 }, g: { min: 2, max: 5 }, n2: "n1 + g", e: { min: 3, max: 12 }, n3: "n2 + e", h1: "H + (n1 - 1) * s", h2: "H + (n2 - 1) * s", x: "H + (n3 - 1) * s", d1: "n3 * s", d2: "H + n3 * s", d3: "h2 + (n3 - n2) * (h2 - h1)", d4: "h2 + n3 * s" }, [],
+      T("Eş bardaklar iç içe geçirilerek diziliyor. {n1} bardaklık yığının yüksekliği {h1} cm, {n2} bardaklık yığınınki {h2} cm'dir (şekil). {n3} bardaklık yığının yüksekliği kaç cm olur?",
+        "Identical cups are stacked inside one another. A stack of {n1} cups is {h1} cm high and a stack of {n2} cups is {h2} cm high (figure). How high, in cm, is a stack of {n3} cups?",
+        "Gleiche Becher werden ineinander gestapelt. Ein Stapel aus {n1} Bechern ist {h1} cm hoch, ein Stapel aus {n2} Bechern {h2} cm (Abbildung). Wie hoch ist in cm ein Stapel aus {n3} Bechern?"),
+      S(["Her yeni bardak yüksekliği ({h2} − {h1}) ÷ ({n2} − {n1}) = {s} cm artırır.", "Tek bardağın yüksekliği: {h1} − ({n1} − 1) · {s} = {H} cm.", "{n3} bardak: {H} + ({n3} − 1) · {s} = {x} cm."],
+        ["Each extra cup adds ({h2} − {h1}) ÷ ({n2} − {n1}) = {s} cm.", "One cup is {h1} − ({n1} − 1) · {s} = {H} cm high.", "{n3} cups: {H} + ({n3} − 1) · {s} = {x} cm."],
+        ["Jeder weitere Becher erhöht den Stapel um ({h2} − {h1}) ÷ ({n2} − {n1}) = {s} cm.", "Ein Becher ist {h1} − ({n1} − 1) · {s} = {H} cm hoch.", "{n3} Becher: {H} + ({n3} − 1) · {s} = {x} cm."]), { unit: "cm" }),
+    // Kurgular: bardak yığını, yaya asılan kütle, iki termometre, yükseklikle soğuyan hava, bisiklet kiralama
+    scenarios: [
+      {},
+      K({ L0: { min: 10, max: 25 }, sm: { min: 2, max: 5 }, i: { min: 1, max: 3 }, g: { min: 1, max: 3 }, j: "i + g", e: { min: 1, max: 3 }, c: "j + e", L1: "L0 + i * sm", L2: "L0 + j * sm", x: "L0 + c * sm", d1: "c * sm", d2: "L2 + (c - j) * (L2 - L1)", d3: "(c - j) * sm + L0", d4: "L2 + c * sm" }, [],
+        T("Bir yaya {=100*i} g asılınca yayın boyu {L1} cm, {=100*j} g asılınca {L2} cm oluyor (şekil). Boydaki uzama asılan kütleyle doğru orantılı olduğuna göre {=100*c} g asılınca yayın boyu kaç cm olur?",
+          "With {=100*i} g on it a spring is {L1} cm long, and with {=100*j} g it is {L2} cm long (figure). The extension is proportional to the hanging mass. How long, in cm, is the spring with {=100*c} g?",
+          "Mit {=100*i} g ist eine Feder {L1} cm lang, mit {=100*j} g ist sie {L2} cm lang (Abbildung). Die Verlängerung ist proportional zur angehängten Masse. Wie lang ist die Feder in cm mit {=100*c} g?"),
+        S(["Her 100 g için uzama: ({L2} − {L1}) ÷ ({j} − {i}) = {sm} cm.", "Yayın yüksüz boyu: {L1} − {i} · {sm} = {L0} cm.", "{=100*c} g için boy: {L0} + {c} · {sm} = {x} cm."],
+          ["Extension per 100 g: ({L2} − {L1}) ÷ ({j} − {i}) = {sm} cm.", "Unloaded length: {L1} − {i} · {sm} = {L0} cm.", "Length with {=100*c} g: {L0} + {c} · {sm} = {x} cm."],
+          ["Verlängerung je 100 g: ({L2} − {L1}) ÷ ({j} − {i}) = {sm} cm.", "Länge ohne Last: {L1} − {i} · {sm} = {L0} cm.", "Länge mit {=100*c} g: {L0} + {c} · {sm} = {x} cm."]), { unit: "cm" }),
+      K({ k: { min: 2, max: 3 }, i: { min: 2, max: 8 }, y0: "5 * i", j: { min: 2, max: 6 }, c1: "5 * j", h: { min: 2, max: 4 }, g: "10 * h", m: { min: 1, max: 3 }, e: "10 * m", c3: "c1 + g + e", x: "y0 + k * c3", d1: "k * c3", d2: "y0 + k * c1 + k * g + e", d3: "y0 + k * (c3 - c1)", d4: "y0 + c3" }, [],
+        T("Z ölçekli bir termometre ile °C ölçekli bir termometre aynı suya daldırılıyor; iki farklı sıcaklıkta okunan değerler şekildeki gibidir. İki ölçek arasında doğrusal bir ilişki olduğuna göre sıcaklık {c3} °C iken Z termometresi kaç gösterir?",
+          "A thermometer with a Z scale and one with a °C scale are put into the same water; the readings at two temperatures are shown in the figure. The two scales are linearly related. What does the Z thermometer read at {c3} °C?",
+          "Ein Thermometer mit Z-Skala und eines mit °C-Skala stehen im selben Wasser; die Abbildung zeigt die Werte bei zwei Temperaturen. Die Skalen hängen linear zusammen. Was zeigt das Z-Thermometer bei {c3} °C?"),
+        S(["1 °C'lik artış Z'de ({=y0+k*(c1+g)} − {=y0+k*c1}) ÷ ({=c1+g} − {c1}) = {k} birimdir.", "0 °C'ye karşılık gelen değer: {=y0+k*c1} − {c1} · {k} = {y0} °Z.", "{c3} °C için: {y0} + {k} · {c3} = {x} °Z."],
+          ["A rise of 1 °C is ({=y0+k*(c1+g)} − {=y0+k*c1}) ÷ ({=c1+g} − {c1}) = {k} units on Z.", "0 °C corresponds to {=y0+k*c1} − {c1} · {k} = {y0} °Z.", "At {c3} °C: {y0} + {k} · {c3} = {x} °Z."],
+          ["1 °C mehr sind ({=y0+k*(c1+g)} − {=y0+k*c1}) ÷ ({=c1+g} − {c1}) = {k} Einheiten auf Z.", "0 °C entspricht {=y0+k*c1} − {c1} · {k} = {y0} °Z.", "Bei {c3} °C: {y0} + {k} · {c3} = {x} °Z."]), { unit: "°Z" }),
+      K({ d: { min: 2, max: 4 }, i1: { min: 1, max: 3 }, g: { min: 1, max: 3 }, i2: "i1 + g", e: { min: 1, max: 3 }, i3: "i2 + e", T1: { min: 16, max: 30 }, T2: "T1 - d * g", x: "T1 - d * (i3 - i1)", d1: "T2 - (T1 - T2)", d2: "T1 - d * i3", d3: "T2 + d * e", d4: "d * (i3 - i1)" }, ["x >= 1", "g != e", "i3 <= 7"],
+        T("Bir dağda yükseldikçe hava sıcaklığı yüksekliğe göre doğrusal olarak azalıyor. {=500*i1} m yükseklikte sıcaklık {T1} °C, {=500*i2} m yükseklikte {T2} °C olarak ölçülüyor (şekil). {=500*i3} m yükseklikte sıcaklık kaç °C olur?",
+          "On a mountain the air temperature falls linearly with altitude. It is {T1} °C at {=500*i1} m and {T2} °C at {=500*i2} m (figure). What is the temperature, in °C, at {=500*i3} m?",
+          "An einem Berg sinkt die Lufttemperatur linear mit der Höhe. In {=500*i1} m Höhe sind es {T1} °C, in {=500*i2} m Höhe {T2} °C (Abbildung). Wie warm ist es in {=500*i3} m Höhe in °C?"),
+        S(["Her 500 m'de düşüş: ({T1} − {T2}) ÷ {g} = {d} °C.", "{=500*i2} m'den {=500*i3} m'ye {e} tane 500 m'lik yükselme vardır.", "Sıcaklık = {T2} − {e} · {d} = {x} °C."],
+          ["Drop per 500 m: ({T1} − {T2}) ÷ {g} = {d} °C.", "From {=500*i2} m to {=500*i3} m there are {e} steps of 500 m.", "Temperature = {T2} − {e} · {d} = {x} °C."],
+          ["Abnahme je 500 m: ({T1} − {T2}) ÷ {g} = {d} °C.", "Von {=500*i2} m bis {=500*i3} m sind es {e} Schritte zu je 500 m.", "Temperatur = {T2} − {e} · {d} = {x} °C."]), { unit: "°C" }),
+      K({ r: { min: 2, max: 5 }, i: { min: 3, max: 8 }, F: "5 * i", j: { min: 2, max: 4 }, t1: "5 * j", h: { min: 1, max: 4 }, dt: "5 * h", m: { min: 2, max: 6 }, e: "5 * m", t2: "t1 + dt", t3: "t2 + e", x: "F + r * t3", d1: "r * t3", d2: "2 * F + r * (t1 + t2)", d3: "2 * F + r * t2 + r * e", d4: "F + r * e" }, [],
+        T("Bir bisiklet kiralama noktasında sabit bir açılış ücreti ile kullanılan her dakika için eşit ücret alınıyor. İki kiralama fişi şekildedir. {t3} dakikalık bir kiralama kaç TL tutar?",
+          "A bike rental charges a fixed start fee plus the same amount for every minute used. Two receipts are shown in the figure. What does a rental of {t3} minutes cost, in TL?",
+          "Ein Fahrradverleih verlangt eine feste Grundgebühr und je Minute denselben Betrag. Die Abbildung zeigt zwei Belege. Wie viel TL kostet eine Fahrt von {t3} Minuten?"),
+        S(["Dakika ücreti: ({=F+r*t2} − {=F+r*t1}) ÷ ({t2} − {t1}) = {r} TL.", "Açılış ücreti: {=F+r*t1} − {t1} · {r} = {F} TL.", "{t3} dakika: {F} + {t3} · {r} = {x} TL."],
+          ["Price per minute: ({=F+r*t2} − {=F+r*t1}) ÷ ({t2} − {t1}) = {r} TL.", "Start fee: {=F+r*t1} − {t1} · {r} = {F} TL.", "{t3} minutes: {F} + {t3} · {r} = {x} TL."],
+          ["Preis je Minute: ({=F+r*t2} − {=F+r*t1}) ÷ ({t2} − {t1}) = {r} TL.", "Grundgebühr: {=F+r*t1} − {t1} · {r} = {F} TL.", "{t3} Minuten: {F} + {t3} · {r} = {x} TL."]), { unit: "TL" }),
     ],
   });
 })();

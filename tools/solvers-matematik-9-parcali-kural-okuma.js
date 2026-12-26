@@ -18,4 +18,19 @@ S["mat-9-parcali-tarife"] = (s) => {
   }
   let tl = s.F, km = s.q; while (tl < s.F + s.m * s.b) { tl += s.b; km++; } return km;
 };
+
+// iki veriden kural: artışı ve başlangıcı küçük adımlarla arar (her iki veriyi de sağlayan çift), sonra adım adım ilerler
+const kural = (x1, y1, x2, y2, x3) => {
+  for (let m = -100; m <= 100; m++) for (let b = -200; b <= 300; b++)
+    if (esit(b + m * x1, y1) && esit(b + m * x2, y2)) { let v = b; for (let i = 0; i < x3; i++) v += m; return v; }
+  return NaN;
+};
+S["mat-9-iki-veriden-kural"] = (s) => {
+  const kk = s.kurgu || 1;
+  if (kk === 1) return kural(s.n1, s.h1, s.n2, s.h2, s.n3);
+  if (kk === 2) return kural(s.i, s.L1, s.j, s.L2, s.c);
+  if (kk === 3) return kural(s.c1, s.y0 + s.k * s.c1, s.c1 + s.g, s.y0 + s.k * (s.c1 + s.g), s.c3);
+  if (kk === 4) return kural(s.i1, s.T1, s.i2, s.T2, s.i3);
+  return kural(s.t1, s.F + s.r * s.t1, s.t2, s.F + s.r * s.t2, s.t3);
+};
 module.exports = S;

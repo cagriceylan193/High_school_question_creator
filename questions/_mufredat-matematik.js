@@ -543,4 +543,5 @@ QB.curriculum({
   "mat-9-us-kok-iki-adim": 9,
   "mat-9-aralik-iki-adim": 9,
   "mat-9-bilimsel-iki-adim": 9,
+  "mat-9-iki-veriden-kural": 9,
 });
