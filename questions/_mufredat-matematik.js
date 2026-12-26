@@ -624,4 +624,8 @@ QB.curriculum({
   "mat-11-dizi-problem-orta": 11,
   "mat-11-dizi-problem-zor": 11,
   "yazili-mat-11-dizi-oruntu": 11,
+  "mat-11-fonksiyon-gunluk-kolay": 11,
+  "mat-11-fonksiyon-donusum-orta": 11,
+  "mat-11-fonksiyon-denklem-zor": 11,
+  "yazili-mat-11-fonksiyon-gunluk": 11,
 });
