@@ -528,5 +528,7 @@
     "fizik-12-momentum.js": "12 ayt",
     "fizik-12-enerji-aktarim.js": "12 ayt",
     "fizik-12-tork-denge.js": "12 ayt",
+    "fizik-12-enerji-yay.js": "12 ayt",
+    "fizik-12-momentum-grafik.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
