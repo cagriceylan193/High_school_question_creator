@@ -592,4 +592,8 @@ QB.curriculum({
   "mat-12-dizi-toplam-uygulama": 12,
   "mat-12-dizi-oruntu-zor": 12,
   "yazili-mat-12-dizi-oruntu": 12,
+  "mat-11-veri-okuma-kolay": 11,
+  "mat-11-veri-analiz-orta": 11,
+  "mat-11-veri-analiz-zor": 11,
+  "yazili-mat-11-veri-analiz": 11,
 });
