@@ -544,5 +544,10 @@
     "matematik-11-log-olcek.js": "11 ayt",
     "matematik-11-olasilik-durum.js": "11 ayt",
     "matematik-11-trig-uygulama.js": "11 ayt",
+    "matematik-11-analitik-tasarim.js": "11 ayt",
+    "matematik-11-denklem-mutlak.js": "11 ayt",
+    "matematik-11-dizi-problem.js": "11 ayt",
+    "matematik-11-fonksiyon-gunluk.js": "11 ayt",
+    "matematik-12-turev-model.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
