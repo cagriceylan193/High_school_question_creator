@@ -168,9 +168,9 @@
       T("İki mum aynı anda yakılıyor. Grafik, A ve B mumlarının boylarının başlangıçta ve {r} saat sonra kaç cm olduğunu gösteriyor (şekil). Mumların boyları zamanla doğrusal olarak azalıyor. Yakıldıktan kaç saat sonra iki mumun boyu eşit olur?",
         "Two candles are lit at the same time. The graph shows the heights of candles A and B, in cm, at the start and after {r} h (figure). Both heights decrease linearly. How many hours after lighting are the two candles equally tall?",
         "Zwei Kerzen werden gleichzeitig angezündet. Das Diagramm zeigt die Höhen der Kerzen A und B in cm zu Beginn und nach {r} h (Abbildung). Beide Höhen nehmen linear ab. Wie viele Stunden nach dem Anzünden sind beide Kerzen gleich hoch?"),
-      S(["Kurallar: A(t) = {a} − {p}t ve B(t) = {b} − {q}t (eğim = boy değişimi ÷ {r} saat).", "Eşitle: {a} − {p}t = {b} − {q}t, yani {=a-b} = {e}t.", "t = {x} saat."],
-        ["Rules: A(t) = {a} − {p}t and B(t) = {b} − {q}t (slope = change in height ÷ {r} h).", "Set equal: {a} − {p}t = {b} − {q}t, so {=a-b} = {e}t.", "t = {x} h."],
-        ["Terme: A(t) = {a} − {p}t und B(t) = {b} − {q}t (Steigung = Höhenänderung ÷ {r} h).", "Gleichsetzen: {a} − {p}t = {b} − {q}t, also {=a-b} = {e}t.", "t = {x} h."])),
+      S(["Kurallar: A(t) = {a} − {p}t ve B(t) = {b} − {if:q == 1||{q}}t (eğim = boy değişimi ÷ {r} saat).", "Eşitle: {a} − {p}t = {b} − {if:q == 1||{q}}t, yani {=a-b} = {e}t.", "t = {x} saat."],
+        ["Rules: A(t) = {a} − {p}t and B(t) = {b} − {if:q == 1||{q}}t (slope = change in height ÷ {r} h).", "Set equal: {a} − {p}t = {b} − {if:q == 1||{q}}t, so {=a-b} = {e}t.", "t = {x} h."],
+        ["Terme: A(t) = {a} − {p}t und B(t) = {b} − {if:q == 1||{q}}t (Steigung = Höhenänderung ÷ {r} h).", "Gleichsetzen: {a} − {p}t = {b} − {if:q == 1||{q}}t, also {=a-b} = {e}t.", "t = {x} h."])),
     // Kurgular: iki mum, dolan ve boşalan depo, iki taksi tarifesi, iki koşucu, maliyet ve gelir
     scenarios: [
       {},
