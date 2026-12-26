@@ -171,7 +171,7 @@
       },
       (v, f) => {
         const b = v.a + v.g, N = b + v.t, s = f.svg(320, 130), w = 300 / N, X = (i) => 10 + w * (i - 0.5);
-        for (let i = 1; i <= N; i++) s.add(f.path("M" + (X(i) - w * 0.45) + ",40 Q" + X(i) + "," + (40 - w * 0.8) + " " + (X(i) + w * 0.45) + ",40 Z", "liq2"), f.line(X(i), 40, X(i), 56, "thin"));
+        for (let i = 1; i <= N; i++) { const d = "M" + (X(i) - w * 0.46) + ",40 Q" + X(i) + ",14 " + (X(i) + w * 0.46) + ",40 Z"; s.add(f.path(d, "liq2"), f.path(d, "ln"), f.line(X(i), 40, X(i), 56, "ln")); }
         [1, v.lo, v.a, b, N].forEach((i) => s.add(f.text(X(i), 68, String(i), { size: 10, cls: "b" })));
         [[v.a, "A"], [b, "B"]].forEach(([i, ad]) => s.add(f.rect(X(i) - 11, 82, 22, 18, "obj"), et(f, X(i), 91, ad)));
         s.add(f.text(160, 118, f.t({ tr: "şemsiye numaraları ve büfeler", en: "umbrella numbers and kiosks", de: "Schirmnummern und Kioske" }), { size: 11, cls: "mut" }));
@@ -316,6 +316,49 @@
         S(["Yansıma: −ax − {=pp*j}; öteleme sonrası g(x) = −ax + {=u-pp*j}.", "P: x = {pp} için g({pp}) = {=u-pp*j-a*pp}.", "−{pp}a + {=u-pp*j} = {=u-pp*j-a*pp} eşitliğinden a = {x}."],
           ["Reflection: −ax − {=pp*j}; after the shift g(x) = −ax + {=u-pp*j}.", "P gives g({pp}) = {=u-pp*j-a*pp}.", "From −{pp}a + {=u-pp*j} = {=u-pp*j-a*pp} we get a = {x}."],
           ["Spiegelung: −ax − {=pp*j}; nach der Verschiebung g(x) = −ax + {=u-pp*j}.", "Aus P folgt g({pp}) = {=u-pp*j-a*pp}.", "Aus −{pp}a + {=u-pp*j} = {=u-pp*j-a*pp} folgt a = {x}."])),
+    ],
+  });
+  // ---------- 7) Mutlak değerle konum ----------
+  add({
+    id: "mat-9-mutlak-konum", topic: "mat-mutlak",
+    ...K({ a: { min: 5, max: 12 }, g: { min: 2, max: 8 }, e: { min: 1, max: 4 }, b: "a + g", x: "(a - e) * (b + e)", d1: "a + b", d2: "a * b", d3: "(a - 2 * e) * (b + 2 * e)", d4: "b + e" }, ["a > 2 * e"],
+      T("Sayı doğrusunda x sayısının {a} ve {b} noktalarına uzaklıkları toplamı {=g+2*e} birimdir (şekil). Bu koşulu sağlayan x değerlerinin çarpımı kaçtır?",
+        "On the number line the distances of x from {a} and from {b} add up to {=g+2*e} units (figure). What is the product of the values of x that satisfy this?",
+        "Auf der Zahlengeraden ergeben die Abstände von x zu {a} und zu {b} zusammen {=g+2*e} Einheiten (Abbildung). Wie groß ist das Produkt der x-Werte, die das erfüllen?"),
+      S(["İki nokta arası {=b-a} birimdir; toplam {=g+2*e} olduğundan x, [{a}, {b}] dışındadır ve fazlalık {=2*e} birim ikiye bölünür.", "Çözümler: x = {a} − {e} = {=a-e} ve x = {b} + {e} = {=b+e}.", "Çarpım: {=a-e} · {=b+e} = {x}."],
+        ["The two points are {=b-a} units apart; since the sum is {=g+2*e}, x lies outside [{a}, {b}] and the extra {=2*e} units are split in two.", "Solutions: x = {a} − {e} = {=a-e} and x = {b} + {e} = {=b+e}.", "Product: {=a-e} · {=b+e} = {x}."],
+        ["Die beiden Punkte liegen {=b-a} Einheiten auseinander; da die Summe {=g+2*e} ist, liegt x außerhalb von [{a}, {b}], der Überschuss {=2*e} wird halbiert.", "Lösungen: x = {a} − {e} = {=a-e} und x = {b} + {e} = {=b+e}.", "Produkt: {=a-e} · {=b+e} = {x}."])),
+    // Kurgular: sayı doğrusu, iki kent, iki verici, plaj şemsiyeleri, üç durak ve depo
+    scenarios: [
+      {},
+      K({ k: { min: 2, max: 4 }, t: { min: 2, max: 14 }, p: { min: 6, max: 40 }, D: "(k * k - 1) * t", x: "2 * k * t", d1: "k * D / (k + 1)", d2: "D / (k - 1)", d3: "k * D / (k - 1)", d4: "D" }, ["p >= 0.12 * (p + 2.1 * D)", "D <= 200", "D >= 20"],
+        T("Düz bir yolda A kenti {p}. kilometre taşında, B kenti {=p+D}. kilometre taşındadır (şekil). Yol üzerinde A'ya uzaklığı B'ye uzaklığının {k} katı olan iki yer vardır. Bu iki yer arasında kaç km vardır?",
+          "On a straight road town A is at kilometre {p} and town B at kilometre {=p+D} (figure). There are two places on the road whose distance from A is {k} times their distance from B. How many km apart are these two places?",
+          "An einer geraden Straße liegt Ort A bei Kilometer {p} und Ort B bei Kilometer {=p+D} (Abbildung). Auf der Straße gibt es zwei Stellen, deren Abstand zu A {k}-mal so groß ist wie der zu B. Wie viele km liegen diese beiden Stellen auseinander?"),
+        S(["|x − {p}| = {k} · |x − {=p+D}|.", "Kentler arasında: x = {=p+k*D/(k+1)}. B'nin ötesinde: x = {=p+k*D/(k-1)}.", "Aradaki uzaklık: {=p+k*D/(k-1)} − {=p+k*D/(k+1)} = {x} km."],
+          ["|x − {p}| = {k} · |x − {=p+D}|.", "Between the towns x = {=p+k*D/(k+1)}; beyond B x = {=p+k*D/(k-1)}.", "Distance: {=p+k*D/(k-1)} − {=p+k*D/(k+1)} = {x} km."],
+          ["|x − {p}| = {k} · |x − {=p+D}|.", "Zwischen den Orten x = {=p+k*D/(k+1)}; hinter B x = {=p+k*D/(k-1)}.", "Abstand: {=p+k*D/(k-1)} − {=p+k*D/(k+1)} = {x} km."]), { unit: "km" }),
+      K({ a: { min: 20, max: 40 }, r1: { min: 8, max: 20 }, r2: { min: 8, max: 20 }, o: { min: 2, max: 12 }, x: "o", d1: "r1 + r2 - o + r1 + r2", d2: "r1 + r2", d3: "r1 + r2 - o", d4: "2 * o" }, ["o <= min(r1, r2) - 3", "o != r1 + r2 - o - o"],
+        T("Bir yol üzerindeki A ve B vericileri arasında {=r1+r2-o} km vardır. A'nın sinyali {r1} km, B'nin sinyali {r2} km uzağa ulaşıyor (şekil). Yolun iki vericiden de sinyal alınabilen kısmı kaç km uzunluğundadır?",
+          "Transmitters A and B on a road are {=r1+r2-o} km apart. A's signal reaches {r1} km and B's signal reaches {r2} km (figure). How long, in km, is the stretch of road that receives both signals?",
+          "Die Sender A und B an einer Straße sind {=r1+r2-o} km voneinander entfernt. Das Signal von A reicht {r1} km, das von B {r2} km weit (Abbildung). Wie lang ist in km der Straßenabschnitt, der beide Signale empfängt?"),
+        S(["A'yı 0 alırsak: |x| ≤ {r1}, yani −{r1} ≤ x ≤ {r1}.", "B, {=r1+r2-o} km'dedir: |x − {=r1+r2-o}| ≤ {r2}, yani {=r1-o} ≤ x ≤ {=r1+2*r2-o}.", "Ortak kısım [{=r1-o}, {r1}], uzunluğu {r1} − {=r1-o} = {x} km."],
+          ["Put A at 0: |x| ≤ {r1}, so −{r1} ≤ x ≤ {r1}.", "B is at {=r1+r2-o}: |x − {=r1+r2-o}| ≤ {r2}, so {=r1-o} ≤ x ≤ {=r1+2*r2-o}.", "Common part [{=r1-o}, {r1}], length {r1} − {=r1-o} = {x} km."],
+          ["A liegt bei 0: |x| ≤ {r1}, also −{r1} ≤ x ≤ {r1}.", "B liegt bei {=r1+r2-o}: |x − {=r1+r2-o}| ≤ {r2}, also {=r1-o} ≤ x ≤ {=r1+2*r2-o}.", "Gemeinsamer Teil [{=r1-o}, {r1}], Länge {r1} − {=r1-o} = {x} km."]), { unit: "km" }),
+      K({ a: { min: 8, max: 12 }, g: { min: 4, max: 12 }, lo: { min: 3, max: 8 }, t: { min: 2, max: 4 }, b: "a + g", x: "floor((a + b - 1) / 2) - lo + 1", d1: "x + 1", d2: "floor((a + b - 1) / 2)", d3: "b - lo", d4: "a - lo + 1" }, ["lo <= a - 3", "floor(g / 2) * 2 == g"],
+        T("Kumsalda 1'den başlayarak numaralanmış şemsiyeler eşit aralıklarla diziliyor; A büfesi {a}, B büfesi {b} numaralı şemsiyenin hizasındadır (şekil). Numarası {lo} veya daha büyük olup A büfesine B'den daha yakın, yani |x − {a}| < |x − {b}| koşulunu sağlayan kaç şemsiye vardır?",
+          "Umbrellas numbered from 1 stand at equal spacing on a beach; kiosk A is level with umbrella {a} and kiosk B with umbrella {b} (figure). How many umbrellas numbered {lo} or higher are closer to A than to B, that is, satisfy |x − {a}| < |x − {b}|?",
+          "An einem Strand stehen ab 1 nummerierte Schirme in gleichen Abständen; Kiosk A liegt auf Höhe von Schirm {a}, Kiosk B auf Höhe von Schirm {b} (Abbildung). Wie viele Schirme mit Nummer {lo} oder höher liegen näher an A als an B, erfüllen also |x − {a}| < |x − {b}|?"),
+        S(["|x − {a}| < |x − {b}| koşulu x'in orta noktanın solunda olmasıdır: x < {=(a+b)/2}.", "Sınır x ≥ {lo} ile birlikte: {lo} ≤ x ≤ {=(a+b)/2-1}.", "Şemsiye sayısı: {=(a+b)/2-1} − {lo} + 1 = {x}."],
+          ["|x − {a}| < |x − {b}| means x is left of the midpoint: x < {=(a+b)/2}.", "Together with x ≥ {lo}: {lo} ≤ x ≤ {=(a+b)/2-1}.", "Number of umbrellas: {=(a+b)/2-1} − {lo} + 1 = {x}."],
+          ["|x − {a}| < |x − {b}| heißt, x liegt links vom Mittelpunkt: x < {=(a+b)/2}.", "Mit x ≥ {lo}: {lo} ≤ x ≤ {=(a+b)/2-1}.", "Anzahl der Schirme: {=(a+b)/2-1} − {lo} + 1 = {x}."])),
+      K({ p: { min: 2, max: 8 }, g: { min: 5, max: 12 }, h: { min: 5, max: 12 }, t: { min: 5, max: 10 }, q: "p + g", rr: "q + h", s: "rr + t", x: "3 * s - q - 2 * rr", d1: "3 * s - p - q - rr", d2: "s - q", d3: "rr - p", d4: "3 * (s - q)" }, [],
+        T("Bir yol üzerinde A, B ve C durakları {p}, {q} ve {rr}. kilometrededir; depo ise {s}. kilometrededir (şekil). Depo, duraklara uzaklıkları toplamı en küçük olan yere taşınsaydı bu toplam kaç km azalırdı?",
+          "Stops A, B and C are at kilometres {p}, {q} and {rr} of a road, and the depot is at kilometre {s} (figure). If the depot moved to the place where the sum of its distances to the stops is smallest, by how many km would that sum fall?",
+          "Die Haltestellen A, B und C liegen bei Kilometer {p}, {q} und {rr} einer Straße, das Depot bei Kilometer {s} (Abbildung). Um wie viele km würde die Summe der Entfernungen zu den Haltestellen sinken, wenn das Depot an die Stelle mit der kleinsten Summe verlegt würde?"),
+        S(["Toplam |x − {p}| + |x − {q}| + |x − {rr}| ortadaki durakta (x = {q}) en küçüktür: {rr} − {p} = {=rr-p} km.", "Şimdiki toplam: {=s-p} + {=s-q} + {=s-rr} = {=3*s-p-q-rr} km.", "Azalma: {=3*s-p-q-rr} − {=rr-p} = {x} km."],
+          ["The sum |x − {p}| + |x − {q}| + |x − {rr}| is smallest at the middle stop (x = {q}): {rr} − {p} = {=rr-p} km.", "Current sum: {=s-p} + {=s-q} + {=s-rr} = {=3*s-p-q-rr} km.", "Decrease: {=3*s-p-q-rr} − {=rr-p} = {x} km."],
+          ["Die Summe |x − {p}| + |x − {q}| + |x − {rr}| ist an der mittleren Haltestelle (x = {q}) am kleinsten: {rr} − {p} = {=rr-p} km.", "Aktuelle Summe: {=s-p} + {=s-q} + {=s-rr} = {=3*s-p-q-rr} km.", "Abnahme: {=3*s-p-q-rr} − {=rr-p} = {x} km."]), { unit: "km" }),
     ],
   });
 })();

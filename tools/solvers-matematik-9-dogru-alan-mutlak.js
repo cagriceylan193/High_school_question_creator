@@ -33,4 +33,17 @@ S["mat-9-grafik-oteleme"] = (s) => {
   const b = s.pp * s.j, q = s.u - b - s.a * s.pp;
   return dene((a) => { const f = (x) => a * x + b, g = (x) => -f(x) + s.u; return esit(g(s.pp), q); }, -20, 40, 1);
 };
+
+// mutlak değerle konum: yolu/sayı doğrusunu küçük adımlarla gezip koşulu sağlayan yerleri toplayarak
+const gez = (kosul, a, b, adim) => { const L = []; const n = Math.round((b - a) / adim); for (let i = 0; i <= n; i++) { const x = a + i * adim; if (kosul(x)) L.push(yuv(x)); } return L; };
+S["mat-9-mutlak-konum"] = (s) => {
+  const kk = s.kurgu || 1, m = Math.abs;
+  if (kk === 1) { const b = s.a + s.g, L = gez((x) => esit(m(x - s.a) + m(x - b), s.g + 2 * s.e), -50, 80, 0.5); return L.length === 2 ? L[0] * L[1] : NaN; }
+  if (kk === 2) { const B = s.p + s.D, L = gez((x) => esit(m(x - s.p), s.k * m(x - B)), 0, B + 2 * s.D, 1); return L.length === 2 ? L[1] - L[0] : NaN; }
+  if (kk === 3) { const ab = s.r1 + s.r2 - s.o; let n = 0; for (let x = -40; x <= 80; x += 0.01) if (m(x + 0.005) <= s.r1 && m(x + 0.005 - ab) <= s.r2) n++; return Math.round(n * 0.01 * 10) / 10; }
+  if (kk === 4) { const b = s.a + s.g; let n = 0; for (let x = 1; x <= b + s.t; x++) if (x >= s.lo && m(x - s.a) < m(x - b)) n++; return n; }
+  const q = s.p + s.g, rr = q + s.h, yer = rr + s.t, top = (x) => m(x - s.p) + m(x - q) + m(x - rr);
+  let en = Infinity; for (let x = 0; x <= yer; x += 0.5) en = Math.min(en, top(x));
+  return yuv(top(yer) - en);
+};
 module.exports = S;
