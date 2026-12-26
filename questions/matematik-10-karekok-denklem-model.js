@@ -105,7 +105,7 @@
   add({
     id: "mat-10-ikinci-derece-sayi-model", topic: "mat-cebir", level: 1,
     ...K({ a: { min: 1, max: 6 }, b: { min: 2, max: 9 }, x: "0 - (a + b)", d1: "a + b", d2: "a * b", d3: "0 - b", d4: "0 - a" }, ["a < b"],
-      T("Cebir karoları şekildeki gibi bir dikdörtgen oluşturmuştur. Bu dikdörtgenin alanını sıfır yapan x değerlerinin toplamı kaçtır?",
+      T("Cebir karoları şekildeki gibi bir dikdörtgen oluşturmuştur. Dikdörtgenin alanını veren ifadeyi sıfır yapan x değerlerinin toplamı kaçtır?",
         "Algebra tiles form the rectangle shown in the figure. What is the sum of the values of x that make its area expression zero?",
         "Die Algebraplättchen bilden das abgebildete Rechteck. Wie groß ist die Summe der x-Werte, für die der Flächenterm null wird?"),
       L3(["Alan (x + {a})(x + {b}) olur; sıfır çarpım kuralıyla x = −{a} ya da x = −{b}.", "Toplam −{a} + (−{b}) = {x}."],
@@ -121,9 +121,9 @@
     scenarios: [
       {},
       K({ r: { min: 2, max: 9 }, t: { min: 1, max: 8 }, s: "r + t", x: "s", d1: "r", d2: "0 - s", d3: "r + s", d4: "r * s" }, [],
-        T("Alan modelinde dikdörtgen dört parçaya ayrılmış ve parçaların alanları yazılmıştır. Toplam alan sıfır olacak biçimde x² − {=r+s}x + {=r*s} = 0 denklemi kuruluyor. Bu denklemin büyük kökü kaçtır?",
-          "The area model splits a rectangle into four parts with the areas written inside. The equation x² − {=r+s}x + {=r*s} = 0 sets the total to zero. What is the larger root?",
-          "Das Flächenmodell teilt ein Rechteck in vier Teile mit eingetragenen Flächen. Die Gleichung x² − {=r+s}x + {=r*s} = 0 setzt die Summe null. Wie groß ist die größere Lösung?"),
+        T("x² − {=r+s}x + {=r*s} ifadesi, şekildeki çarpma tablosunda dört terime ayrılmıştır. Buna göre x² − {=r+s}x + {=r*s} = 0 denkleminin büyük kökü kaçtır?",
+          "The expression x² − {=r+s}x + {=r*s} is split into four terms in the multiplication table shown. What is the larger root of x² − {=r+s}x + {=r*s} = 0?",
+          "Der Term x² − {=r+s}x + {=r*s} ist in der abgebildeten Multiplikationstabelle in vier Terme zerlegt. Wie groß ist die größere Lösung von x² − {=r+s}x + {=r*s} = 0?"),
         L3(["x² − {r}x − {s}x + {=r*s} = (x − {r})(x − {s}).", "Kökler {r} ve {s}; büyüğü {x}."],
           ["x² − {r}x − {s}x + {=r*s} = (x − {r})(x − {s}).", "Roots {r} and {s}; the larger is {x}."],
           ["x² − {r}x − {s}x + {=r*s} = (x − {r})(x − {s}).", "Lösungen {r} und {s}; die größere ist {x}."]),
@@ -138,10 +138,10 @@
         T("Şekildeki iki makineden birine x − {p}, diğerine {c}x + {q} ifadesi giriyor ve çıkan sonuç bu iki ifadenin çarpımıdır. Sonuç sıfır olduğuna göre x'in alabileceği değerlerin toplamı kaçtır?",
           "In the figure one machine takes x − {p} and the other {c}x + {q}; the output is the product of the two. If the output is zero, what is the sum of the possible values of x?",
           "In der Abbildung erhält eine Maschine x − {p}, die andere {c}x + {q}; das Ergebnis ist ihr Produkt. Ist das Ergebnis null, wie groß ist die Summe der möglichen x-Werte?"),
-        L3(["x − {p} = 0 ise x = {p}; {c}x + {q} = 0 ise x = −{=q/c}.", "Toplam {p} − {=q/c} = {x}."],
-          ["x − {p} = 0 gives x = {p}; {c}x + {q} = 0 gives x = −{=q/c}.", "The sum is {p} − {=q/c} = {x}."],
-          ["x − {p} = 0 ergibt x = {p}; {c}x + {q} = 0 ergibt x = −{=q/c}.", "Summe {p} − {=q/c} = {x}."]),
-        { figure: (v, f) => {
+        L3(["x − {p} = 0 ise x = {p}; {c}x + {q} = 0 ise x = −{=q/c:k}.", "Toplam {p} − {=q/c:k} = {x}."],
+          ["x − {p} = 0 gives x = {p}; {c}x + {q} = 0 gives x = −{=q/c:k}.", "The sum is {p} − {=q/c:k} = {x}."],
+          ["x − {p} = 0 ergibt x = {p}; {c}x + {q} = 0 ergibt x = −{=q/c:k}.", "Summe {p} − {=q/c:k} = {x}."]),
+        { kesir: true, figure: (v, f) => {
             const s = f.svg(320, 150);
             kutu(f, s, 30, 24, 110, 40, "x − " + v.p, "liq2"); kutu(f, s, 180, 24, 110, 40, v.c + "x + " + v.q, "liq2");
             s.add(f.arrow(85, 64, 135, 96, "ln"), f.arrow(235, 64, 185, 96, "ln"), f.circle(160, 112, 20, "liq3"), f.circle(160, 112, 20, "ln"), f.text(160, 112, "×", { size: 18 }), f.arrow(182, 112, 236, 112, "ln"), yaz(f, 258, 112, "0", { size: 18 }));
