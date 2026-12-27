@@ -594,5 +594,9 @@
     "matematik-12-turev-atolye.js": "12 ayt",
     "matematik-11-olasilik-atolye.js": "11 ayt",
     "matematik-11-analitik-atolye.js": "11 ayt",
+    "matematik-11-trig-atolye.js": "11 ayt",
+    "matematik-11-log-atolye.js": "11 ayt",
+    "matematik-11-fonksiyon-atolye.js": "11 ayt",
+    "matematik-12-rasyonel-atolye.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
