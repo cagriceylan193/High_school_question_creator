@@ -764,4 +764,8 @@ QB.curriculum({
   "mat-11-fonksiyon-saha-orta": 11,
   "mat-11-fonksiyon-saha-zor": 11,
   "yazili-mat-11-fonksiyon-saha": 11,
+  "mat-11-dortgen-atolye-kolay": 11,
+  "mat-11-dortgen-atolye-orta": 11,
+  "mat-11-dortgen-atolye-zor": 11,
+  "yazili-mat-11-dortgen-atolye": 11,
 });
