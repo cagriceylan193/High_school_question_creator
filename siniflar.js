@@ -564,5 +564,11 @@
     "matematik-10-geometri-zor-iki.js": "10 tyt",
     "matematik-10-analitik-olasilik-iki.js": "10 tyt",
     "matematik-10-sayma-trig-yargi.js": "10 tyt",
+    "matematik-9-sayi-cebir-zor-iki.js": "9 tyt",
+    "matematik-9-problem-veri-zor-iki.js": "9 tyt",
+    "matematik-9-mantik-kume-mutlak-zor-iki.js": "9 tyt",
+    "matematik-10-cebir-fonksiyon-iki.js": "10 tyt",
+    "matematik-10-kati-problem-iki.js": "10 tyt",
+    "matematik-10-veri-trig-mutlak-iki.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
