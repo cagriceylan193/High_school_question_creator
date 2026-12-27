@@ -573,6 +573,9 @@
     "matematik-9-olasilik-veri-uc.js",
     "matematik-9-mantik-kume-uc.js",
     "matematik-9-geometri-kati-uc.js",
+    "matematik-10-mutlak-cebir-uc.js",
+    "matematik-10-veri-problem-sayi-uc.js",
+    "matematik-10-trig-kati-uc.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
