@@ -559,5 +559,10 @@
     "matematik-11-denklem-gunluk.js": "11 ayt",
     "matematik-11-dortgen-parca.js": "11 ayt",
     "matematik-11-olasilik-oyun.js": "11 ayt",
+    "matematik-12-polinom-tasarim.js": "12 ayt",
+    "matematik-12-kati-gunluk.js": "12 ayt",
+    "matematik-12-cember-gunluk.js": "12 ayt",
+    "matematik-11-log-gunluk.js": "11 ayt",
+    "matematik-11-analitik-rota.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
