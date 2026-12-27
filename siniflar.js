@@ -613,5 +613,10 @@
     "matematik-10-yukseklik-disteget-ters.js": "10 tyt",
     "matematik-9-parcali-yildiz-basabas.js": "9 tyt",
     "matematik-11-tanjant-oran-isaret.js": "11 ayt",
+    "matematik-9-us-yol-uclu.js": "9 tyt",
+    "matematik-11-sinalan-serpme-bileske.js": "11 ayt",
+    "matematik-10-kalan-ekok-gelir.js": "10 tyt",
+    "matematik-11-aciortay-yukseklik-yamuk.js": "11 ayt",
+    "matematik-10-yonlu-bagimsiz-ucgentur.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
