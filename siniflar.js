@@ -579,5 +579,10 @@
     "matematik-12-kati-saha.js": "12 ayt",
     "matematik-12-dizi-saha.js": "12 ayt",
     "matematik-11-trig-tasarim.js": "11 ayt",
+    "matematik-11-log-saha.js": "11 ayt",
+    "matematik-12-turev-saha.js": "12 ayt",
+    "matematik-11-fonksiyon-saha.js": "11 ayt",
+    "matematik-11-dortgen-atolye.js": "11 ayt",
+    "matematik-11-mutlak-atolye.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
