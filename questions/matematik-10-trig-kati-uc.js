@@ -138,7 +138,7 @@
         "A grain silo consists of a right cylinder on top of a funnel shaped as an inverted right cone (figure). The common radius is {r} m, the cylinder is {h} m high and the funnel {c} m.",
         "Ein Getreidesilo besteht aus einem geraden Zylinder über einem Trichter in Form eines umgekehrten geraden Kegels (Abbildung). Gemeinsamer Radius {r} m, Zylinderhöhe {h} m, Trichterhöhe {c} m."),
       figure: (v, f) => {
-        const s = f.svg(320, 206), k = Math.min(70 / v.r, 150 / (v.h + v.c)), R = v.r * k, H = v.h * k, C = v.c * k, cx = 140, y = 22;
+        const s = f.svg(320, 214), k = Math.min(70 / v.r, 150 / (v.h + v.c)), R = v.r * k, H = v.h * k, C = v.c * k, cx = 140, y = 32;
         s.add(f.rect(cx - R, y, 2 * R, H, "liq"), f.poly([[cx - R, y + H], [cx + R, y + H], [cx, y + H + C]], "liq2"));
         s.add(f.line(cx - R, y, cx - R, y + H, "ln"), f.line(cx + R, y, cx + R, y + H, "ln"), f.polyline([[cx - R, y + H], [cx, y + H + C], [cx + R, y + H]], "ln"), elips(f, cx, y, R, Math.min(10, R * 0.2)), elips(f, cx, y + H, R, Math.min(10, R * 0.2), "dash"), f.line(cx, y, cx + R, y, "dash"));
         s.add(et(f, cx + R / 2, y - Math.min(10, R * 0.2) - 9, v.r + " m"), f.dimV(cx + R + 18, y, y + H, v.h + " m"), f.dimV(cx + R + 18, y + H, y + H + C, v.c + " m"));
@@ -162,7 +162,7 @@
         "The roof of a pavilion is a right square pyramid with base side {a} dm and height {h} dm (figure). Only the four lateral faces are tiled.",
         "Das Dach eines Pavillons ist eine gerade quadratische Pyramide mit Grundkante {a} dm und Höhe {h} dm (Abbildung). Nur die vier Seitenflächen werden gedeckt."),
       figure: (v, f) => {
-        const s = f.svg(320, 190), k = Math.min(150 / v.a, 120 / v.h), w = v.a * k, H = v.h * k, cx = 140, yb = 160, dx = w * 0.3, dy = w * 0.2;
+        const s = f.svg(320, 206), k = Math.min(150 / v.a, 120 / v.h), w = v.a * k, H = v.h * k, cx = 140, yb = 160, dx = w * 0.3, dy = w * 0.2;
         const A = [cx - w / 2 - dx / 2, yb], B = [cx + w / 2 - dx / 2, yb], C = [cx + w / 2 + dx / 2, yb - dy], D = [cx - w / 2 + dx / 2, yb - dy], O = [cx, yb - dy / 2], Tp = [cx, yb - dy / 2 - H];
         s.add(f.poly([A, B, Tp], "liq"), f.poly([B, C, Tp], "liq2"), f.polyline([A, B, C, Tp, A], "ln"), f.line(B[0], B[1], Tp[0], Tp[1], "ln"), f.polyline([A, D, C], "dash"), f.line(D[0], D[1], Tp[0], Tp[1], "dash"), f.line(O[0], O[1], Tp[0], Tp[1], "dash"));
         s.add(f.dimH(A[0], B[0], yb + 12, "", true), et(f, (A[0] + B[0]) / 2, yb + 26, v.a + " dm"), f.dimV(C[0] + 24, Tp[1], O[1], v.h + " dm"));
@@ -233,7 +233,7 @@
         "A statue pedestal consists of two square prisms: the lower block has base side {a} dm and height {p} dm; centred on it, the upper block has base side {b} dm and height {h} dm (figure). The stone weighs 3 kg per dm³.",
         "Ein Statuensockel besteht aus zwei quadratischen Prismen: unten Grundkante {a} dm, Höhe {p} dm; mittig darauf oben Grundkante {b} dm, Höhe {h} dm (Abbildung). Der Stein wiegt 3 kg pro dm³."),
       figure: (v, f) => {
-        const s = f.svg(320, 196), k = Math.min(150 / v.a, 135 / (v.p + v.h + 0.4 * v.a)), A = v.a * k, B = v.b * k, P = v.p * k, H = v.h * k, cx = 130, y0 = 172;
+        const s = f.svg(320, 210), k = Math.min(150 / v.a, 135 / (v.p + v.h + 0.4 * v.a)), A = v.a * k, B = v.b * k, P = v.p * k, H = v.h * k, cx = 130, y0 = 172;
         const kutu3 = (w, x, y, ht) => { const d = w * 0.28; s.add(f.poly([[x, y - ht], [x + w, y - ht], [x + w + d, y - ht - d * 0.7], [x + d, y - ht - d * 0.7]], "liq2"), f.poly([[x + w, y], [x + w + d, y - d * 0.7], [x + w + d, y - ht - d * 0.7], [x + w, y - ht]], "liq3"), f.rect(x, y - ht, w, ht, "liq"), f.rect(x, y - ht, w, ht, "ln"), f.polyline([[x, y - ht], [x + d, y - ht - d * 0.7], [x + w + d, y - ht - d * 0.7], [x + w + d, y - d * 0.7], [x + w, y]], "ln"), f.line(x + w, y - ht, x + w + d, y - ht - d * 0.7, "ln")); };
         kutu3(A, cx - A / 2, y0, P);
         const x2 = cx - A / 2 + (A * 0.28 - B * 0.28) / 2 + (A - B) / 2, y2 = y0 - P - ((A - B) * 0.28 * 0.7) / 2;

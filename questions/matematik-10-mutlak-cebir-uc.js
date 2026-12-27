@@ -201,7 +201,7 @@
         "The front profile of a roof is modelled by y = {hh} − (3/4) · |x − {c}| (0 ≤ x ≤ {=2*c}; x and y in decimetres, y height above ground). The highest point is the ridge, the two ends are the eaves.",
         "Das Profil eines Daches wird durch y = {hh} − (3/4) · |x − {c}| beschrieben (0 ≤ x ≤ {=2*c}; x und y in Dezimetern, y Höhe über dem Boden). Der höchste Punkt ist der First, die Enden sind die Traufen."),
       figure: (v, f) => {
-        const s = f.svg(320, 184), k = 220 / (2 * v.c), x0 = 50, yb = 158, ky = 120 / v.hh, X = (x) => x0 + x * k, Y = (y) => yb - y * ky, e = v.hh - 0.75 * v.c;
+        const s = f.svg(320, 196), k = 220 / (2 * v.c), x0 = 50, yb = 158, ky = 120 / v.hh, X = (x) => x0 + x * k, Y = (y) => yb - y * ky, e = v.hh - 0.75 * v.c;
         s.add(f.poly([[X(0), Y(e)], [X(v.c), Y(v.hh)], [X(2 * v.c), Y(e)]], "liq"), f.polyline([[X(0), yb], [X(0), Y(e)], [X(v.c), Y(v.hh)], [X(2 * v.c), Y(e)], [X(2 * v.c), yb]], "ln"), f.line(20, yb, 300, yb, "ln thick"), f.line(X(v.c), Y(v.hh), X(v.c), yb, "dash"));
         s.add(f.dimH(X(0), X(2 * v.c), yb + 12, ""), et(f, X(v.c), yb + 26, 2 * v.c + " dm"), et(f, X(v.c) + 6, Y(v.hh) - 8, L(f, "mahya", "ridge", "First"), { a: "start" }), et(f, X(0) - 6, Y(e) - 4, L(f, "saçak", "eave", "Traufe"), { a: "end" }));
         return s;
