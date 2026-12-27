@@ -594,6 +594,7 @@
     "matematik-12-turev-atolye.js",
     "matematik-11-olasilik-atolye.js",
     "matematik-11-analitik-atolye.js",
+    "matematik-11-trig-atolye.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
