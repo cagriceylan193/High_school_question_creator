@@ -112,7 +112,7 @@
         T(["Kenarlar a ve b ise a + b = {=P/2}, a · b = {A}.", "d² = a² + b² = (a + b)² − 2ab = {=(a+b)*(a+b)} − {=2*A} = {=x*x}.", "d = {x} cm."],
           ["With sides a, b: a + b = {=P/2}, ab = {A}.", "d² = (a + b)² − 2ab = {=(a+b)*(a+b)} − {=2*A} = {=x*x}.", "d = {x} cm."],
           ["Mit Seiten a, b: a + b = {=P/2}, ab = {A}.", "d² = (a + b)² − 2ab = {=(a+b)*(a+b)} − {=2*A} = {=x*x}.", "d = {x} cm."])),
-      K({ k: { min: 3, max: 5 }, m: { values: [2, 3] }, c: { min: 3, max: 14 }, n: "c * (k - m) / (m - 1)", A: "k * c", x: "c * (k + 1)", d1: "A", d2: "c", d3: "c * (k + 1) + 2 * n", d4: "c * (m + 1)" }, ["k > m", "n == round(n)", "n >= 2", "n <= 30", "k * c <= 55", "k * c >= 24 + c"],
+      K({ k: { min: 3, max: 6 }, m: { values: [2, 3, 4] }, c: { min: 3, max: 14 }, n: "c * (k - m) / (m - 1)", A: "k * c", x: "c * (k + 1)", d1: "A", d2: "c", d3: "c * (k + 1) + 2 * n", d4: "c * (m + 1)" }, ["k > m", "n == round(n)", "n >= 2", "n <= 40", "k * c <= 60", "k * c >= 24 + c"],
         T("Bir annenin bugünkü yaşı kızının yaşının {k} katıdır. {n} yıl sonra annenin yaşı kızının yaşının {m} katı olacaktır. İkisinin bugünkü yaşları toplamı kaçtır?",
           "A mother is now {k} times as old as her daughter. In {n} years she will be {m} times as old. What is the sum of their present ages?",
           "Eine Mutter ist heute {k}-mal so alt wie ihre Tochter. In {n} Jahren ist sie {m}-mal so alt. Wie groß ist die Summe ihrer heutigen Alter?"),
