@@ -640,4 +640,8 @@ QB.curriculum({
   "mat-12-polinom-uygulama-orta": 12,
   "mat-12-polinom-uygulama-zor": 12,
   "yazili-mat-12-polinom-rasyonel": 12,
+  "mat-12-cember-konum-kolay": 12,
+  "mat-12-cember-konum-orta": 12,
+  "mat-12-cember-konum-zor": 12,
+  "yazili-mat-12-cember-konum": 12,
 });
