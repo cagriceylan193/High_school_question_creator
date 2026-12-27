@@ -46,9 +46,9 @@
       } }),
     // --- serpme grafiği, doğru ve artık ---
     K({ m: { values: [2, 3, 4, 5] }, n: { values: [10, 15, 20, 25, 30] }, x0: { min: 3, max: 7 }, e: { min: 3, max: 12 }, y0: "m * x0 + n + e", x: "e", d1: "m * x0 + n", d2: "y0 - m * x0", d3: "y0 - n", d4: "y0" }, ["e != x0", "y0 <= 80"],
-      T("Serpme grafiğinde bir kurstaki öğrencilerin çalışma süresi (saat) ile puanı gösterilmiştir. Veriye uydurulan doğru A(1, {=m+n}) ve B(8, {=8*m+n}) noktalarından geçiyor. Apsisi {x0} olan P noktasındaki öğrencinin puanı, doğrunun tahmininden kaç puan fazladır?",
-        "The scatter plot shows study time (hours) and score of students. The fitted line passes through A(1, {=m+n}) and B(8, {=8*m+n}). By how many points does the score of the student at P (x = {x0}) exceed the line's prediction?",
-        "Das Streudiagramm zeigt Lernzeit (Stunden) und Punktzahl. Die Ausgleichsgerade verläuft durch A(1, {=m+n}) und B(8, {=8*m+n}). Um wie viele Punkte liegt die Punktzahl des Lernenden bei P (x = {x0}) über der Vorhersage der Geraden?"),
+      T("Serpme grafiğinde bir kurstaki öğrencilerin çalışma süresi (saat) ile puanı gösterilmiştir. Veriye uydurulan doğru A(1, {=m+n}) ve B(8, {=8*m+n}) noktalarından geçiyor. Apsisi {x0} olan P noktasındaki öğrencinin puanı {y0} olduğuna göre bu puan, doğrunun tahmininden kaç puan fazladır?",
+        "The scatter plot shows study time (hours) and score of students. The fitted line passes through A(1, {=m+n}) and B(8, {=8*m+n}). The student at P (x = {x0}) scored {y0}. By how many points does this exceed the line's prediction?",
+        "Das Streudiagramm zeigt Lernzeit (Stunden) und Punktzahl. Die Ausgleichsgerade verläuft durch A(1, {=m+n}) und B(8, {=8*m+n}). Der Lernende bei P (x = {x0}) hat {y0} Punkte. Um wie viele Punkte liegt das über der Vorhersage der Geraden?"),
       L3(["Eğim ({=8*m+n} − {=m+n}) / 7 = {m}; doğru y = {m}x + {n}.", "Tahmin {=m*x0+n}; gözlem {y0}; fark {x}."], ["Slope ({=8*m+n} − {=m+n}) / 7 = {m}; line y = {m}x + {n}.", "Predicted {=m*x0+n}; observed {y0}; difference {x}."], ["Steigung ({=8*m+n} − {=m+n}) / 7 = {m}; Gerade y = {m}x + {n}.", "Vorhersage {=m*x0+n}; beobachtet {y0}; Differenz {x}."]),
       { figure: (v, f) => {
         const s = f.svg(320, 222), top = Math.max(8 * v.m + v.n, v.y0) * 1.1, d = duzlem(f, s, 0, 9, 0, top, { h: 165, x0: 56, w: 220, xad: L(f, "saat", "hours", "Std."), yad: L(f, "puan", "score", "Punkte") });
@@ -145,7 +145,7 @@
         const s = f.svg(320, 190), r = (v.A * Math.PI) / 180, P = sigdir([[0, 0], [v.c, 0], [v.b * Math.cos(r), v.b * Math.sin(r)]], 50, 24, 220, 130);
         ucgen(f, s, P); koseAd(f, s, P, ["A", "B", "C"]);
         const c = merkez(P);
-        s.add(yay(f, P[0], P[1], P[2], v.A + "°", 14), et(f, ...orta(P[0], P[1], c), v.c + " cm"), et(f, ...orta(P[0], P[2], c, 20), v.b + " cm"));
+        s.add(yay(f, P[0], P[1], P[2], v.A + "°", 14), et(f, ...orta(P[0], P[1], c, 20), v.c + " cm"), et(f, ...orta(P[0], P[2], c, 32), v.b + " cm"));
         return s;
       },
     },
@@ -184,7 +184,7 @@
         const s = f.svg(320, 190), P = sigdir([[0, 0], [v.c, 0], [(v.b * v.cs) / v.hp, (v.b * v.sn) / v.hp]], 46, 24, 228, 130);
         ucgen(f, s, P, "liq3"); koseAd(f, s, P, ["A", "B", "C"]);
         const c = merkez(P);
-        s.add(yay(f, P[0], P[1], P[2], "α", 14), et(f, ...orta(P[0], P[1], c), v.c + " cm"), et(f, ...orta(P[0], P[2], c, 30), v.b + " cm"), f.text(310, 182, "α = m(A)", { size: 11, a: "end" }));
+        s.add(yay(f, P[0], P[1], P[2], "α", 14), et(f, ...orta(P[0], P[1], c, 20), v.c + " cm"), et(f, ...orta(P[0], P[2], c, 30), v.b + " cm"), f.text(310, 182, "α = m(A)", { size: 11, a: "end" }));
         return s;
       },
     },
@@ -204,7 +204,7 @@
         const s = f.svg(320, 190), h = (v.b * Math.sqrt(3)) / 2, P = sigdir([[0, 0], [v.a, 0], [v.a + v.b / 2, h], [v.b / 2, h]], 40, 24, 240, 130);
         ucgen(f, s, P, "liq"); koseAd(f, s, P, ["A", "B", "C", "D"]);
         const c = merkez(P);
-        s.add(f.line(P[1][0], P[1][1], P[3][0], P[3][1], "dash"), f.line(P[0][0], P[0][1], P[2][0], P[2][1], "dash"), yay(f, P[0], P[1], P[3], "60°", 16), et(f, ...orta(P[0], P[1], c), v.a + " cm"), et(f, ...orta(P[0], P[3], c, 20), v.b + " cm"));
+        s.add(f.line(P[1][0], P[1][1], P[3][0], P[3][1], "dash"), f.line(P[0][0], P[0][1], P[2][0], P[2][1], "dash"), yay(f, P[0], P[1], P[3], "60°", 16), et(f, ...orta(P[0], P[1], c, 20), v.a + " cm"), et(f, ...orta(P[0], P[3], c, 28), v.b + " cm"));
         return s;
       },
     },

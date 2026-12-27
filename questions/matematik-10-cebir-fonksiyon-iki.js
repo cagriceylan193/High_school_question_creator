@@ -49,7 +49,7 @@
         const s = f.svg(320, 170), d = duzlem(f, s, -1.5, 9, -2, 18, { h: 120 });
         s.add(d.egri((x) => (x - 4) * (x - 4), 0, 8.2));
         nokta(f, s, d.P(4, 0));
-        s.add(et(f, d.X(6.6), d.Y(13), "y = x² − " + v.b + "x + m", { a: "start" }));
+        s.add(et(f, 160, 14, "y = x² − " + v.b + "x + m"));
         return s;
       } }),
     // --- cebir karolarıyla kareyi tamamlama ---

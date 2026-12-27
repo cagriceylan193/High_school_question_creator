@@ -114,11 +114,11 @@
       L3(["{n}x + {a} = {b} denklemi kurulur.", "x = ({b} − {a}) / {n} = {x} g."], ["The model is {n}x + {a} = {b}.", "x = ({b} − {a}) / {n} = {x} g."], ["Ansatz: {n}x + {a} = {b}.", "x = ({b} − {a}) / {n} = {x} g."]),
       { unit: "g", figure: (v, f) => {
         const s = f.svg(320, 150);
-        s.add(f.poly([[160, 76], [144, 134], [176, 134]], "obj"), f.line(22, 76, 298, 76, "ln"), f.line(22, 100, 138, 100, "ln"), f.line(182, 100, 298, 100, "ln"), f.line(22, 76, 22, 100, "thin"), f.line(298, 76, 298, 100, "thin"), f.line(112, 134, 208, 134, "ln"));
+        s.add(f.esitKolluTerazi(160, 70, 196, { kw: 116 }));
         const w = Math.min(19, 72 / v.n);
-        for (let i = 0; i < v.n; i++) { kutu(f, s, 30 + i * w, 100 - 24, w - 2, 24, "liq2"); s.add(f.text(30 + i * w + (w - 2) / 2, 88, "x", { size: 11 })); }
-        kutu(f, s, 104, 78, 30, 22, "liq"); s.add(f.text(119, 64, v.a + " g", { size: 11, cls: "b" }));
-        kutu(f, s, 214, 66, 52, 34, "liq"); s.add(f.text(240, 52, v.b + " g", { size: 11, cls: "b" }));
+        for (let i = 0; i < v.n; i++) { kutu(f, s, 8 + i * w, 32, w - 2, 24, "liq2"); s.add(f.text(8 + i * w + (w - 2) / 2, 44, "x", { size: 11 })); }
+        kutu(f, s, 84, 34, 30, 22, "liq"); s.add(f.text(99, 22, v.a + " g", { size: 11, cls: "b" }));
+        kutu(f, s, 232, 22, 52, 34, "liq"); s.add(f.text(258, 12, v.b + " g", { size: 11, cls: "b" }));
         return s;
       } }),
     // --- fiyat listesi ---
@@ -208,7 +208,7 @@
         "Die monatliche Stromrechnung einer Familie beträgt {F} TL. Die Solaranlage K kostet {CA} TL und senkt die Rechnung um {pa} %; Anlage L kostet {CB} TL und senkt sie um {pb} %. Die Preise bleiben gleich, weitere Kosten gibt es nicht."),
       figure: (v, f) => {
         const s = f.svg(320, 92);
-        tablo(f, s, 30, 10, [60, 110, 90], [[L(f, "sistem", "system", "Anlage"), L(f, "kurulum", "price", "Preis"), L(f, "tasarruf", "saving", "Ersparnis")], ["K", v.CA + " TL", "%" + v.pa], ["L", v.CB + " TL", "%" + v.pb]], 24);
+        tablo(f, s, 30, 10, [60, 110, 90], [[L(f, "sistem", "system", "Anlage"), L(f, "kurulum", "price", "Preis"), L(f, "tasarruf", "saving", "Ersparnis")], ["K", f.n(v.CA) + " TL", "%" + v.pa], ["L", f.n(v.CB) + " TL", "%" + v.pb]], 24);
         return s;
       },
       parts: [
