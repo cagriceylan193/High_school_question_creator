@@ -99,7 +99,7 @@
         s.add(d.egri(fn, lo, hi), f.line(d.X(lo), d.Y(lo - v.c), d.X(hi), d.Y(hi - v.c), "ln"));
         s.add(f.line(d.X(v.a), d.Y(0), d.X(v.a), d.Y(-v.g), "dash"), f.line(d.X(v.b), d.Y(0), d.X(v.b), d.Y(v.g), "dash"));
         s.add(et(f, d.X(v.a), d.Y(0) - 8, String(v.a)), et(f, d.X(v.b), d.Y(0) + 12, String(v.b)));
-        s.add(et(f, d.X(lo) + 2, d.Y(-v.g) - 9, "y = f(x)", { a: "start" }), et(f, d.X(hi), d.Y(hi - v.c) - 11, "y = x − " + v.c, { a: "end" }));
+        s.add(et(f, d.X(lo) + 4, d.Y(-v.g) + 16, "y = f(x)", { a: "start" }), et(f, d.X(hi), d.Y(hi - v.c) - 11, "y = x − " + v.c, { a: "end" }));
         return s;
       } }),
     // --- iç içe mutlak değer ---
@@ -315,7 +315,7 @@
         ["Roots a and {k}a: a + {k}a = {S}, so a = {r}.", "Roots {r} and {=k*r}; m = {=k*r*r}."],
         ["Lösungen a und {k}a: a + {k}a = {S}, also a = {r}.", "Lösungen {r} und {=k*r}; m = {=k*r*r}."]),
       { figure: (v, f) => {
-        const s = f.svg(320, 112), w = 240 / (v.k + 1);
+        const s = f.svg(320, 126), w = 240 / (v.k + 1);
         kutu(f, s, 40, 16, w, 26, "liq2"); s.add(et(f, 40 + w / 2, 33, L(f, "x₁", "x₁", "x₁")), et(f, 20, 33, "x₁:"));
         for (let i = 0; i < v.k; i++) kutu(f, s, 40 + i * w, 54, w, 26, "liq");
         s.add(et(f, 20, 71, "x₂:"), f.dimH(40, 40 + v.k * w, 96, v.k + " " + L(f, "eş parça", "equal parts", "gleiche Teile"), true));
