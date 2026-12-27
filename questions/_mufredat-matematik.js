@@ -596,4 +596,7 @@ QB.curriculum({
   "mat-9-kume-yargi": 9,
   "mat-9-kume-kolay": 9,
   "mat-9-fonksiyon-zor": 9,
+  "mat-9-geometri-yargi2": 9,
+  "mat-9-mantik-kolay": 9,
+  "mat-9-kati-kolay": 9,
 });
