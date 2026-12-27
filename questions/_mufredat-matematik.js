@@ -632,4 +632,7 @@ QB.curriculum({
   "mat-9-kume-denklem": 9,
   "mat-9-cebir-gosterim": 9,
   "yazili-mat-9-oruntu-ispat": 9,
+  "mat-9-olasilik-geometrik": 9,
+  "mat-9-mutlak-orta": 9,
+  "yazili-mat-9-kati-kutu": 9,
 });
