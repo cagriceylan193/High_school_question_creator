@@ -588,6 +588,9 @@
     "matematik-9-mantik-kume-bes.js",
     "matematik-9-kati-olasilik-bes.js",
     "matematik-9-mutlak-fonksiyon-bes.js",
+    "matematik-10-kati-mutlak-alti.js",
+    "matematik-10-veri-sayi-alti.js",
+    "matematik-10-problem-olasilik-alti.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
