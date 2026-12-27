@@ -44,7 +44,7 @@
     scenarios: [
       {},
       // k2: ortak anahtar p ve değili p'
-      K({ a: { min: 1, max: 5 }, b: { min: 1, max: 5 }, x: "2^a + 2^b", d1: "2", d2: "2^(a + b + 1) - 2^a - 2^b", d3: "2^(a + b)", d4: "2^(a + b + 1)" }, [],
+      K({ a: { min: 2, max: 6 }, b: { min: 2, max: 6 }, x: "2^a + 2^b", d1: "2", d2: "2^(a + b + 1) - 2^a - 2^b", d3: "2^(a + b)", d4: "2^(a + b + 1)" }, [],
         T("Şekildeki devrede üst kolda p anahtarı ile {a} anahtar, alt kolda p′ anahtarı ile {b} anahtar seri bağlıdır. p′ anahtarı, p açıkken kapalı; p kapalıyken açıktır. Diğer anahtarlar birbirinden bağımsızdır. Toplam {=a+b+1} değişkenin kaç farklı durumunda lamba yanar?",
           "In the circuit the upper branch has switch p and {a} switches in series, the lower branch switch p′ and {b} switches in series. p′ is closed exactly when p is open. All other switches are independent. For how many states of the {=a+b+1} variables does the lamp light?",
           "Oben liegen Schalter p und {a} Schalter in Reihe, unten p′ und {b} Schalter in Reihe. p′ ist genau dann geschlossen, wenn p offen ist. Alle anderen Schalter sind unabhängig. Bei wie vielen Stellungen der {=a+b+1} Variablen leuchtet die Lampe?"),
@@ -60,7 +60,7 @@
           ["First gate 1: the other {b} inputs are free ({=2^b} states); second gate 1: {=2^a} states.", "The single state where both are 1 was counted twice.", "So {=2^a} + {=2^b} − 1 = {x}."],
           ["Erstes Gatter 1: die anderen {b} Eingänge frei ({=2^b}); zweites Gatter 1: {=2^a}.", "Der eine Fall, in dem beide 1 sind, wurde doppelt gezählt.", "Also {=2^a} + {=2^b} − 1 = {x}."])),
       // k4: iki yönlü anahtar m ile paralel / seri bölüm
-      K({ a: { min: 2, max: 6 }, b: { min: 1, max: 5 }, x: "(2^a - 1) * 2^b + 2^a", d1: "2^a", d2: "(2^a - 1) * 2^b", d3: "2^(a + b + 1) - (2^a - 1) * 2^b - 2^a", d4: "a + b + 1" }, [],
+      K({ a: { min: 2, max: 6 }, b: { min: 2, max: 6 }, x: "(2^a - 1) * 2^b + 2^a", d1: "2^a", d2: "(2^a - 1) * 2^b", d3: "2^(a + b + 1) - (2^a - 1) * 2^b - 2^a", d4: "a + b + 1" }, [],
         T("Şekildeki devrede üst kolda m anahtarı, {a} anahtarlı paralel bir bölümle seridir; alt kolda m′ anahtarı {b} anahtarla seridir. m′ anahtarı m açıkken kapalı, m kapalıyken açıktır. {=a+b+1} değişkenin kaç farklı durumunda lamba yanar?",
           "The upper branch has switch m in series with a parallel block of {a} switches; the lower branch has switch m′ in series with {b} switches. m′ is closed exactly when m is open. For how many states of the {=a+b+1} variables does the lamp light?",
           "Oben liegt Schalter m in Reihe mit einem Parallelblock aus {a} Schaltern, unten m′ in Reihe mit {b} Schaltern. m′ ist genau dann geschlossen, wenn m offen ist. Bei wie vielen Stellungen der {=a+b+1} Variablen leuchtet die Lampe?"),
@@ -68,7 +68,7 @@
           ["With m closed at least one parallel switch is closed ({=2^a-1}) and the {b} lower switches are free: {=(2^a-1)*2^b}.", "With m open all {b} lower switches must be closed and the {a} upper ones are free: {=2^a}.", "Total {=(2^a-1)*2^b} + {=2^a} = {x}."],
           ["Ist m zu, ist mindestens ein Parallelschalter zu ({=2^a-1}), die {b} unteren sind frei: {=(2^a-1)*2^b}.", "Ist m offen, müssen alle {b} unteren zu sein, die {a} oberen sind frei: {=2^a}.", "Gesamt {=(2^a-1)*2^b} + {=2^a} = {x}."])),
       // k5: koşullu önermenin doğru satırları
-      K({ a: { min: 1, max: 5 }, b: { min: 1, max: 5 }, F: "(2^a - 1) * (2^b - 1)", x: "2^(a + b) - F", d1: "F", d2: "2^(a + b) - 1", d3: "2^(a + b) - 2^a", d4: "2^(a + b) - 2^b" }, ["a != b"],
+      K({ a: { min: 2, max: 6 }, b: { min: 2, max: 6 }, F: "(2^a - 1) * (2^b - 1)", x: "2^(a + b) - F", d1: "F", d2: "2^(a + b) - 1", d3: "2^(a + b) - 2^a", d4: "2^(a + b) - 2^b" }, ["a != b", "a + b <= 8"],
         T("Şekildeki doğruluk tablosunda {a} tane p önermesi ile {b} tane q önermesi vardır. Son sütundaki bileşik önerme \"(p önermelerinden en az biri) ⇒ (q önermelerinin hepsi)\" biçimindedir. Tablonun kaç satırında son sütun 1 olur?",
           "The truth table has {a} propositions p and {b} propositions q. The last column is \"(at least one p) ⇒ (all q)\". In how many rows is the last column 1?",
           "Die Wahrheitstafel hat {a} Aussagen p und {b} Aussagen q. Die letzte Spalte ist „(mindestens ein p) ⇒ (alle q)“. In wie vielen Zeilen ist die letzte Spalte 1?"),
@@ -142,7 +142,7 @@
           ["x = {a}, {a} ile bölünür ama {=a*b} ile bölünmez.", "x = {a} is divisible by {a} but not by {=a*b}.", "x = {a} ist durch {a}, aber nicht durch {=a*b} teilbar."]),
       ] },
     // k3: mutlak değerli koşulda karşı örnek
-    { vars: { a: { min: 4, max: 14 }, b: { min: 2, max: 8 }, d: { min: 1, max: 8 }, c: "a - b + d", H: "2 * b + 1" }, where: ["d <= 2 * b", "a > b", "d != b"],
+    { vars: { a: { min: 4, max: 14 }, b: { min: 2, max: 8 }, d: { min: 2, max: 8 }, c: "a - b + d", H: "2 * b + 1" }, where: ["d <= 2 * b", "a > b", "d != b"],
       text: gir("x tam sayı olmak üzere \"|x − {a}| ≤ {b} ise x ≥ {c}\" önermesi veriliyor. Şekilde {a} noktasına uzaklık ve {c} sınırı gösterilmiştir.",
         "For an integer x consider \"if |x − {a}| ≤ {b}, then x ≥ {c}\". The figure shows the distance from {a} and the bound {c}.",
         "Für ganzes x gelte die Aussage „ist |x − {a}| ≤ {b}, dann x ≥ {c}“. Die Abbildung zeigt den Abstand zu {a} und die Grenze {c}."),
@@ -194,8 +194,8 @@
     (v, f) => { const s = f.svg(320, 70), lo = -v.m, hi = v.n, X = (t) => 16 + ((t - lo) * 288) / (hi - lo); s.add(f.arrow(4, 30, 316, 30, "thin", 7));
       for (let t = lo; t <= hi; t++) s.add(f.circle(X(t), 30, 4, "dot"), yaz(f, X(t), 48, t < 0 ? "−" + -t : String(t), { size: 10 }));
       s.add(yaz(f, 160, 12, "A", { cls: "b" })); return s; },
-    (v, f) => { const s = f.svg(320, 150); s.add(f.rect(10, 6, 300, 138, "ln", 12), f.circle(160, 78, 62, "ln"), f.circle(150, 94, 34, "ln"));
-      s.add(yaz(f, 160, 36, L(f, v.a + " ile bölünenler", "divisible by " + v.a, "durch " + v.a + " teilbar"), { size: 11 }), yaz(f, 150, 87, L(f, v.a * v.b + " ile", "divisible", "durch " + v.a * v.b), { size: 11 }), yaz(f, 150, 102, L(f, "bölünenler", "by " + v.a * v.b, "teilbar"), { size: 11 }), yaz(f, 26, 20, "E", { cls: "b" })); return s; },
+    (v, f) => { const s = f.svg(320, 150); s.add(f.rect(10, 6, 300, 138, "ln", 12), f.path("M46,76 A114,62 0 1 0 274,76 A114,62 0 1 0 46,76 Z", "ln"), f.path("M90,94 A70,30 0 1 0 230,94 A70,30 0 1 0 90,94 Z", "ln"));
+      s.add(yaz(f, 160, 36, L(f, v.a + " ile bölünenler", "divisible by " + v.a, "durch " + v.a + " teilbar"), { size: 11 }), yaz(f, 160, 87, L(f, v.a * v.b + " ile", "divisible", "durch " + v.a * v.b), { size: 11 }), yaz(f, 160, 102, L(f, "bölünenler", "by " + v.a * v.b, "teilbar"), { size: 11 }), yaz(f, 26, 20, "E", { cls: "b" })); return s; },
     (v, f) => { const s = f.svg(320, 108), lo = v.a - v.b - 2, hi = v.a + v.b + 2, X = (t) => 16 + ((t - lo) * 288) / (hi - lo); s.add(f.arrow(4, 66, 316, 66, "thin", 7));
       for (let t = lo; t <= hi; t++) s.add(f.line(X(t), 62, X(t), 70, "thin"));
       s.add(f.circle(X(v.a), 66, 4, "dot"), yaz(f, X(v.a), 82, String(v.a), { cls: "b" }), f.dimH(X(v.a - v.b), X(v.a), 36, String(v.b)), f.dimH(X(v.a), X(v.a + v.b), 36, String(v.b)));

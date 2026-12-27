@@ -55,7 +55,7 @@
           ["Similarity ratios |AD| : |AF| : |AB| = {p} : {=p+q} : {=p+q+r}; areas go with the squares.", "Area ADE = {S} · {=p*p}/{=(p+q+r)^2} = {=N*p*p}; area AFG = {=N*(p+q)^2}.", "Trapezoid: {=N*(p+q)^2} − {=N*p*p} = {x} cm²."],
           ["Ähnlichkeitsfaktoren |AD| : |AF| : |AB| = {p} : {=p+q} : {=p+q+r}; Flächen wachsen quadratisch.", "Fläche ADE = {S} · {=p*p}/{=(p+q+r)^2} = {=N*p*p}; Fläche AFG = {=N*(p+q)^2}.", "Trapez: {=N*(p+q)^2} − {=N*p*p} = {x} cm²."])),
       // k5: ikizkenar üçgende BD = BC, açı kovalama
-      K({ A: { min: 10, max: 58, step: 2 }, C: "90 - A / 2", x: "90 - 3 * A / 2", d1: "C", d2: "A", d3: "C / 2", d4: "180 - 2 * A" }, ["x >= 3"], "°",
+      K({ A: { min: 16, max: 58, step: 2 }, C: "90 - A / 2", x: "90 - 3 * A / 2", d1: "C", d2: "A", d3: "C / 2", d4: "180 - 2 * A" }, ["x >= 3"], "°",
         T("ABC üçgeninde |AB| = |AC| ve m(BAC) = {A}° veriliyor. D noktası [AC] üzerindedir ve |BD| = |BC|'dir (şekil). m(ABD) kaç derecedir?",
           "In triangle ABC, |AB| = |AC| and the angle BAC is {A}°. Point D lies on AC with |BD| = |BC| (figure). What is the angle ABD in degrees?",
           "Im Dreieck ABC ist |AB| = |AC| und der Winkel BAC ist {A}°. D liegt auf AC mit |BD| = |BC| (Abbildung). Wie groß ist der Winkel ABD in Grad?"),
@@ -75,7 +75,7 @@
       const t = k / h, P = [px * t, k], Q = [a + (px - a) * t, k];
       return f.geoSahne({ w: 300, h: 210, noktalar: { A, B, C, _P: P, _Q: Q, _R: [P[0], 0], _S: [Q[0], 0], _H: [px, 0] },
         kenarlar: [["A", "B"], ["B", "C"], ["C", "A"], ["_R", "_P"], ["_P", "_Q"], ["_Q", "_S"], { s: ["A", "_H"], kesik: true }], dolgu: [{ p: ["_R", "_S", "_Q", "_P"], cls: "liq" }],
-        yazi: [{ p: [a / 2, -0.16 * h], et: br(f, a, "cm") }, { p: [a * 0.96, h * 0.8], et: L(f, "yükseklik " + h + " cm", "height " + h + " cm", "Höhe " + h + " cm") }] }); },
+        yazi: [{ p: [a * 0.5, -0.08 * a], et: br(f, a, "cm") }, { p: [a * 0.96, h * 0.8], et: L(f, "yükseklik " + h + " cm", "height " + h + " cm", "Höhe " + h + " cm") }] }); },
     (v, f) => { const n = v.p + v.q + v.r, A = [n * 0.55, n], B = [0, 0], C = [n * 1.4, 0], al = (P, t) => [A[0] + (P[0] - A[0]) * t, A[1] + (P[1] - A[1]) * t];
       return f.geoSahne({ w: 300, h: 220, noktalar: { A, B, C, D: al(B, v.p / n), E: al(C, v.p / n), F: al(B, (v.p + v.q) / n), G: al(C, (v.p + v.q) / n) },
         kenarlar: [["A", "B"], ["B", "C"], ["C", "A"], ["D", "E"], ["F", "G"]], dolgu: [{ p: ["D", "F", "G", "E"], cls: "liq" }],
@@ -191,7 +191,7 @@
   add({
     id: "mat-9-kati-orta-iki", topic: "mat-kati", level: 2,
     // k1: su taşmadan atılabilecek küp sayısı
-    ...K({ a: { min: 12, max: 30 }, b: { min: 8, max: 20 }, H: { min: 20, max: 40 }, h: { min: 10, max: 35 }, e: { values: [2, 3, 4, 5] }, x: "floor(a * b * (H - h) / (e^3))", d1: "floor(a * b * H / (e^3))", d2: "floor(a * b * h / (e^3))", d3: "floor(a * b / (e * e))", d4: "floor(a * b * (H - h) / (e * e))" }, ["h <= H - 4", "h >= e", "x <= 500", "x >= 8"], "",
+    ...K({ a: { min: 12, max: 30 }, b: { min: 8, max: 20 }, H: { min: 20, max: 40 }, h: { min: 10, max: 35 }, e: { values: [2, 3, 4, 5] }, x: "floor(a * b * (H - h) / (e^3))", d1: "floor(a * b * H / (e^3))", d2: "floor(a * b * h / (e^3))", d3: "floor(a * b / (e * e))", d4: "floor(a * b * (H - h) / (e * e))" }, ["h <= H - 4", "h >= e", "floor(a / e) * floor(b / e) * floor(H / e) >= x", "x <= 500", "x >= 8"], "",
       T("İç ölçüleri {a} cm, {b} cm (taban) ve {H} cm (yükseklik) olan dikdörtgenler prizması biçimli kapta {h} cm yüksekliğinde su vardır (şekil). Ayrıtı {e} cm olan demir küplerden, suyu taşırmadan en çok kaç tanesi tamamen suya batırılabilir?",
         "A rectangular tank with inner base {a} cm × {b} cm and height {H} cm holds water {h} cm deep (figure). What is the largest number of iron cubes with edge {e} cm that can be fully submerged without the water overflowing?",
         "Ein Quadergefäß mit Innenmaßen {a} cm × {b} cm (Boden) und {H} cm Höhe enthält {h} cm hoch Wasser (Abbildung). Wie viele Eisenwürfel mit Kante {e} cm lassen sich höchstens ganz eintauchen, ohne dass Wasser überläuft?"),
