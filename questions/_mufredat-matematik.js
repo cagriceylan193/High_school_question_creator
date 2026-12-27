@@ -716,4 +716,8 @@ QB.curriculum({
   "mat-11-denklem-saha-orta": 11,
   "mat-11-denklem-saha-zor": 11,
   "yazili-mat-11-denklem-saha": 11,
+  "mat-11-dortgen-saha-kolay": 11,
+  "mat-11-dortgen-saha-orta": 11,
+  "mat-11-dortgen-saha-zor": 11,
+  "yazili-mat-11-dortgen-saha": 11,
 });
