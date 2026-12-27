@@ -564,5 +564,10 @@
     "matematik-12-cember-gunluk.js": "12 ayt",
     "matematik-11-log-gunluk.js": "11 ayt",
     "matematik-11-analitik-rota.js": "11 ayt",
+    "matematik-12-turev-gunluk.js": "12 ayt",
+    "matematik-12-dizi-gunluk.js": "12 ayt",
+    "matematik-11-fonksiyon-tasarim.js": "11 ayt",
+    "matematik-11-mutlak-saha.js": "11 ayt",
+    "matematik-11-veri-gunluk.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
