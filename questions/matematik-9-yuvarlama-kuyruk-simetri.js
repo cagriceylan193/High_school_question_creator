@@ -184,7 +184,7 @@
 
   // ---------- 3) Simetrik aralıkta integral ----------
   add({
-    id: "mat-12-integral-simetri", topic: "mat-analiz", grade: 12, level: 2,
+    id: "mat-12-integral-simetri", topic: "mat-analiz", grade: 11, level: 2,
     ...K({ a: { min: 1, max: 6 }, c: { min: 1, max: 9 }, x: "2 * a * c", d1: "a * c", d2: "2 * pow(a, 4) / 4 + 2 * a * c", d3: "4 * a * c", d4: "x + 1" }, [],
       T("∫ (x³ + {c}) dx integralinin −{a} ile {a} arasındaki değeri kaçtır (şekil)?",
         "What is the value of ∫ (x³ + {c}) dx from −{a} to {a} (figure)?",

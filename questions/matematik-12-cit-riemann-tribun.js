@@ -133,7 +133,7 @@
 
   // ---------- 2) Dikdörtgenlerle alan tahmini ----------
   add({
-    id: "mat-12-riemann-sutun", topic: "mat-analiz", level: 2,
+    id: "mat-12-riemann-sutun", topic: "mat-analiz", grade: 11, level: 2,
     ...K({ n: { min: 3, max: 8 }, x: "n * (n + 1) * (2 * n + 1) / 6", d1: "(n - 1) * n * (2 * n - 1) / 6", d2: "n * n * n / 3", d3: "n * (n + 1) / 2", d4: "n * n * n" }, [],
       T("Şekilde f(x) = x² eğrisinin altında [0, {n}] aralığı genişliği 1 olan {n} dikdörtgene bölünmüştür; her dikdörtgenin yüksekliği sağ ucundaki f değeridir. Dikdörtgenlerin alanları toplamı kaçtır?",
         "Under the curve f(x) = x², the interval [0, {n}] is split into {n} rectangles of width 1; each rectangle's height is the value of f at its right end. What is the total area of the rectangles?",

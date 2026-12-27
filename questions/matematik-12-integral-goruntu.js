@@ -62,7 +62,7 @@
   const Y4 = { y0: { min: 1, max: 5 }, y1: { min: 1, max: 5 }, y2: { min: 1, max: 5 }, y3: { min: 1, max: 5 } };
   const I4 = "y0 + 2 * y1 + 2 * y2 + y3";
   add({
-    id: "mat-12-integral-grafik", topic: "mat-analiz", level: 2,
+    id: "mat-12-integral-grafik", topic: "mat-analiz", grade: 11, level: 2,
     ...K({ ...Y4, x: I4, d1: "y0 + y1 + y2 + y3", d2: "2 * (y0 + y1 + y2 + y3)", d3: I4 + " + 2", d4: "6 * max(y0, y1, y2, y3)" }, [],
       T("Şekilde [0, 6] aralığında tanımlı f fonksiyonunun grafiği kareli zeminde verilmiştir. 0'dan 6'ya f(x) dx integralinin değeri kaçtır?",
         "The graph of f on [0, 6] is drawn on squared paper. What is the integral of f(x) dx from 0 to 6?",
