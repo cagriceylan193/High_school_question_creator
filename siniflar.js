@@ -546,5 +546,11 @@
     "matematik-10-fonksiyon-yargi-donusum.js": "10 tyt",
     "matematik-10-olasilik-sayma-acik.js": "10 tyt",
     "matematik-10-esitsizlik-problem.js": "10 tyt",
+    "matematik-9-mutlak-fonksiyon-zor.js": "9 tyt",
+    "matematik-9-mantik-veri-yargi.js": "9 tyt",
+    "matematik-9-olasilik-kati-yargi.js": "9 tyt",
+    "matematik-10-analitik-yargi.js": "10 tyt",
+    "matematik-10-geometri-yargi-acik.js": "10 tyt",
+    "matematik-10-kati-acik.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
