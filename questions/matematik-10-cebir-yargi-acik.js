@@ -241,9 +241,9 @@
         "A rectangular billboard has perimeter {=4*m} m and one side of x metres. Its area must be at least {=m*m-u*u} m².",
         "Eine rechteckige Werbetafel hat den Umfang {=4*m} m und eine Seite von x Metern. Ihre Fläche soll mindestens {=m*m-u*u} m² betragen."),
       figure: (v, f) => {
-        const s = f.svg(320, 170);
-        s.add(f.ground(30, 290, 156)); kutu(f, s, 70, 24, 180, 86, "liq"); s.add(f.line(100, 110, 100, 156, "ln"), f.line(220, 110, 220, 156, "ln"));
-        s.add(f.text(160, 67, L(f, "REKLAM", "ADVERT", "WERBUNG"), { size: 14, cls: "b" }), f.dimH(70, 250, 14, "x m"), f.text(160, 134, L(f, "çevre", "perimeter", "Umfang") + " " + 4 * v.m + " m", { size: 12 }));
+        const s = f.svg(320, 178);
+        s.add(f.ground(30, 290, 164)); kutu(f, s, 70, 32, 180, 86, "liq"); s.add(f.line(100, 118, 100, 164, "ln"), f.line(220, 118, 220, 164, "ln"));
+        s.add(f.text(160, 75, L(f, "REKLAM", "ADVERT", "WERBUNG"), { size: 14, cls: "b" }), f.dimH(70, 250, 24, "x m"), f.text(160, 142, L(f, "çevre", "perimeter", "Umfang") + " " + 4 * v.m + " m", { size: 12 }));
         return s;
       },
       parts: [

@@ -57,7 +57,7 @@
         const s = f.svg(320, 148);
         [[L(f, "Çocuk", "Child", "Kind"), v.n, v.a, 30], [L(f, "Yetişkin", "Adult", "Erw."), v.m, v.b, 72]].forEach(([ad, n, a, y]) => {
           s.add(f.text(58, y, ad, { size: 11, a: "end" }));
-          for (let i = 0; i < n; i++) { const x = 74 + i * 24; s.add(f.circle(x, y, 9, i < a ? "liq2" : "obj"), f.circle(x, y, 9, "ln")); }
+          for (let i = 0; i < n; i++) { const x = 82 + i * 23; s.add(f.circle(x, y, 9, i < a ? "liq2" : "obj"), f.circle(x, y, 9, "ln")); }
         });
         s.add(f.circle(78, 116, 8, "liq2"), f.circle(78, 116, 8, "ln"), f.text(92, 116, L(f, "park", "park", "Park"), { size: 11, a: "start" }), f.circle(170, 116, 8, "obj"), f.circle(170, 116, 8, "ln"), f.text(184, 116, L(f, "evde", "at home", "zu Hause"), { size: 11, a: "start" }), f.text(160, 138, L(f, "1 simge", "1 symbol", "1 Symbol") + " = " + v.k, { size: 11 }));
         return s;
@@ -99,7 +99,7 @@
       T("Tabloda bir grup yetişkinin yaş grubu ile düzenli spor yapma durumuna göre dağılımı, tüm gruba göre yüzde olarak verilmiştir. 18–35 yaş grubundakilerin yüzde kaçı düzenli spor yapmaktadır?",
         "The table shows a group of adults by age group and regular exercise, as percentages of the whole group. What percentage of the 18–35 age group exercises regularly?",
         "Die Tabelle zeigt Erwachsene nach Altersgruppe und regelmäßigem Sport, in Prozent der gesamten Gruppe. Wie viel Prozent der 18- bis 35-Jährigen treiben regelmäßig Sport?"),
-      L3(["18–35 yaş satırının toplamı %{r}; bunun %{a} kadarı spor yapar.", "{a} / {r} = %{x}."], ["The 18–35 row totals {r} %; {a} % of the group exercise.", "{a} / {r} = {x} %."], ["Die Zeile 18–35 hat {r} %; davon {a} % mit Sport.", "{a} / {r} = {x} %."]),
+      L3(["18–35 yaş satırının toplamı %{r}; tüm grubun %{a} kadarı hem bu yaşta hem spor yapıyor.", "{a} / {r} = %{x}."], ["The 18–35 row totals {r} %; {a} % of the whole group are in this row and exercise.", "{a} / {r} = {x} %."], ["Die Zeile 18–35 hat {r} %; {a} % der gesamten Gruppe sind in dieser Zeile und treiben Sport.", "{a} / {r} = {x} %."]),
       { figure: (v, f) => {
         const s = f.svg(320, 118);
         const b = v.r - v.a, d = 100 - v.r - v.c;
@@ -143,7 +143,7 @@
       L3(["N − {r}, EKOK({a}, {b}, {c}) = {M} sayısının katıdır; aralıktaki tek sayı N = {N}.", "{N} sayısının {d} ile bölümünden kalan {x}."], ["N − {r} is a multiple of lcm({a}, {b}, {c}) = {M}; the only value in range is N = {N}.", "{N} leaves remainder {x} when divided by {d}."], ["N − {r} ist ein Vielfaches von kgV({a}, {b}, {c}) = {M}; im Bereich liegt nur N = {N}.", "{N} lässt bei Division durch {d} den Rest {x}."]),
       { figure: (v, f) => {
         const s = f.svg(320, 112);
-        [v.a, v.b, v.c].forEach((n, i) => { const x = 20 + i * 102; bos(f, s, x, 20, 84, 56, "liq"); for (let k = 0; k < 8; k++) s.add(f.circle(x + 14 + (k % 4) * 19, 36 + Math.floor(k / 4) * 24, 7, "obj")); s.add(f.text(x + 42, 94, n + " " + L(f, "yumurta", "eggs", "Eier"), { size: 11 })); });
+        [v.a, v.b, v.c].forEach((n, i) => { const x = 20 + i * 102; bos(f, s, x, 14, 84, 62, "liq"); const su = n > 8 ? Math.ceil(n / 3) : Math.ceil(n / 2), sr = Math.ceil(n / su), g = Math.min(20, 76 / su), q = 58 / sr; for (let k = 0; k < n; k++) s.add(f.circle(x + 42 + ((k % su) - (su - 1) / 2) * g, 45 + (Math.floor(k / su) - (sr - 1) / 2) * q, Math.min(7, g * 0.4), "obj")); s.add(f.text(x + 42, 94, n + " " + L(f, "yumurta", "eggs", "Eier"), { size: 11 })); });
         return s;
       } }),
     // --- üç bölenli dolaplar ---
@@ -224,7 +224,7 @@
         "In einem rechteckigen Garten ({a} m mal {b} m) kreuzen sich zwei gleich breite Wege parallel zu den Seiten. Die Grünfläche außerhalb der Wege beträgt {R} m². Wie breit ist ein Weg (m)?"),
       L3(["Yollar kenara kaydırılırsa yeşil alan ({a} − x)({b} − x) olur.", "({a} − x)({b} − x) = {R}: x = {x} (öteki kök {=a+b-w} bahçeden büyüktür)."], ["Shift the paths to the edges: green area ({a} − x)({b} − x).", "({a} − x)({b} − x) = {R}: x = {x} (the other root {=a+b-w} exceeds the garden)."], ["Verschiebt man die Wege an den Rand: ({a} − x)({b} − x).", "({a} − x)({b} − x) = {R}: x = {x} (die andere Lösung {=a+b-w} ist zu groß)."]),
       { figure: (v, f) => {
-        const k = 220 / v.a, W = 220, H = v.b * k, x0 = 36, y0 = 20, p = Math.max(v.w * k, 16), s = f.svg(320, H + 60);
+        const k = 220 / v.a, W = 220, H = v.b * k, x0 = 36, y0 = 28, p = Math.max(v.w * k, 16), s = f.svg(320, H + 68);
         bos(f, s, x0, y0, W, H, "liq"); s.add(f.rect(x0 + W * 0.4, y0, p, H, "liq2"), f.rect(x0, y0 + H * 0.45, W, p, "liq2"));
         s.add(f.dimH(x0, x0 + W, y0 + H + 16, v.a + " m", true), f.dimV(x0 + W + 14, y0, y0 + H, v.b + " m"), f.dimH(x0 + W * 0.4, x0 + W * 0.4 + p, y0 - 8, "x"));
         return s;
