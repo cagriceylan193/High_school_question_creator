@@ -611,4 +611,7 @@ QB.curriculum({
   "mat-10-kati-birlesik-iki": 10,
   "mat-10-problem-kolay": 10,
   "yazili-mat-10-problem-karar": 10,
+  "mat-10-veri-zor": 10,
+  "mat-10-trig-yargi-iki": 10,
+  "mat-10-mutlak-fonksiyon-iki": 10,
 });
