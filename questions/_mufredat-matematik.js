@@ -584,4 +584,7 @@ QB.curriculum({
   "mat-10-yardimci-eleman-yargi": 10,
   "yazili-mat-10-geometri-tasarim": 10,
   "mat-10-alan-parcalama": 10,
+  "yazili-mat-10-kati-ambalaj": 10,
+  "mat-10-kati-yargi": 10,
+  "mat-10-kati-kolay": 10,
 });

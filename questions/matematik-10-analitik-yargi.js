@@ -34,7 +34,9 @@
     for (let y = Math.ceil(y0 / ince) * ince; y <= y1; y += ince) s.add(f.line(P([x0, y])[0], P([x0, y])[1], P([x1, y])[0], P([x1, y])[1], "grid"));
     const O = P([0, 0]);
     s.add(f.arrow(P([x0, 0])[0], O[1], P([x1, 0])[0] + 8, O[1], "thin", 7), f.arrow(O[0], P([0, y0])[1], O[0], P([0, y1])[1] - 8, "thin", 7));
-    const dAd = [];
+    const dAd = [], segs = [];
+    // noktanın doğru parçasına piksel uzaklığı
+    const uzak = (x, y, [A, B]) => { const dx = B[0] - A[0], dy = B[1] - A[1], t = Math.max(0, Math.min(1, ((x - A[0]) * dx + (y - A[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - A[0] - t * dx, y - A[1] - t * dy); };
     // doğru: iki noktasından geçer, pencerede kırpılır
     for (const d of o.dogru || []) {
       const [ax, ay] = d.p, dx = d.q[0] - ax, dy = d.q[1] - ay;
@@ -42,7 +44,7 @@
       for (const [a, v, mn, mx] of [[ax, dx, x0, x1], [ay, dy, y0, y1]]) if (v) { const t1 = (mn - a) / v, t2 = (mx - a) / v; lo = Math.max(lo, Math.min(t1, t2)); hi = Math.min(hi, Math.max(t1, t2)); }
       const A = P([ax + lo * dx, ay + lo * dy]), B = P([ax + hi * dx, ay + hi * dy]);
       s.add(f.line(A[0], A[1], B[0], B[1], d.cls || "ln thick"));
-      if (d.ad) { const u = d.uc === "alt" ? A : B, w = d.uc === "alt" ? B : A, l = Math.hypot(w[0] - u[0], w[1] - u[1]) || 1; const tx = u[0] + (16 * (w[0] - u[0])) / l + 9, ty = u[1] + (16 * (w[1] - u[1])) / l; dAd.push([tx, ty - 7, tx + 6.4 * d.ad.length, ty + 7]); s.add(et(f, tx, ty, d.ad, { a: "start" })); }
+      segs.push([A, B, d]);
     }
     for (const [a, b, cls] of o.cizgi || []) { const A = P(a), B = P(b); s.add(f.line(A[0], A[1], B[0], B[1], cls || "ln thick")); }
     for (const [V, U, W] of o.dik || []) {
@@ -56,7 +58,27 @@
       const tx = x + (sag ? 6 : -6), ty = y + (ust ? -10 : 12), w = 6.4 * yazi.length;
       return { x, y, tx, ty, yazi, sag, kutu: [sag ? tx : tx - w, ty - 7, sag ? tx + w : tx, ty + 7] };
     });
-    const bos = (x, y) => !dAd.some((k) => x > k[0] - 7 && x < k[2] + 7 && y > k[1] - 6 && y < k[3] + 6) && !yer.some((n) => (x > n.kutu[0] - 7 && x < n.kutu[2] + 7 && y > n.kutu[1] - 6 && y < n.kutu[3] + 6) || Math.hypot(x - n.x, y - n.y) < 9);
+    // doğru adı: iki uca yakın aday yerlerden öteki doğrulara, noktalara ve etiketlerine değmeyen ilki
+    for (const [A, B, d] of segs) {
+      if (!d.ad) continue;
+      const uclar = d.uc === "alt" ? [[A, B], [B, A]] : [[B, A], [A, B]], aday = [];
+      for (const m of [16, 30, 44, 58, 72, 86, 100, 114, 128, 142]) for (const [u, w] of uclar) for (const yan of [1, -1]) for (const os of [12, 18, 26]) {
+        const l = Math.hypot(w[0] - u[0], w[1] - u[1]) || 1;
+        aday.push([u[0] + (m * (w[0] - u[0])) / l + os * yan, u[1] + (m * (w[1] - u[1])) / l, yan]);
+      }
+      const gen = 6.4 * d.ad.length;
+      const kutu = ([tx, ty, yan]) => [yan > 0 ? tx : tx - gen, ty - 7, yan > 0 ? tx + gen : tx, ty + 7];
+      const degmez = (a, b) => a[2] < b[0] - 2 || b[2] < a[0] - 2 || a[3] < b[1] - 2 || b[3] < a[1] - 2;
+      const temiz = (c) => {
+        const k = kutu(c), [tx, ty, yan] = c;
+        return tx > 12 && tx < 308 && [...dAd, ...yer.map((n) => n.kutu), ...yer.map((n) => [n.x - 4, n.y - 4, n.x + 4, n.y + 4])].every((q) => degmez(k, q)) &&
+          [0, gen / 2, gen].every((e) => segs.every((g) => [-5, 0, 5].every((dy) => uzak(tx + yan * e, ty + dy, g) > 6)));
+      };
+      const [tx, ty, yan] = aday.find(temiz) || aday[0];
+      dAd.push(kutu([tx, ty, yan]));
+      s.add(et(f, tx, ty, d.ad, { a: yan > 0 ? "start" : "end" }));
+    }
+    const bos = (x, y) => !segs.some((g) => uzak(x, y, g) < 7) && !dAd.some((k) => x > k[0] - 7 && x < k[2] + 7 && y > k[1] - 6 && y < k[3] + 6) && !yer.some((n) => (x > n.kutu[0] - 7 && x < n.kutu[2] + 7 && y > n.kutu[1] - 6 && y < n.kutu[3] + 6) || Math.hypot(x - n.x, y - n.y) < 9);
     const xx = P([x1, 0])[0] + 14, ty = P([0, y1])[1] - 8;
     s.add(f.text(bos(O[0] + 10, ty) ? O[0] + 10 : O[0] - 10, ty, "y", { size: 11 }));
     s.add(f.text(xx, bos(xx, O[1] - 7) ? O[1] - 7 : O[1] + 10, "x", { size: 11 }));
@@ -117,7 +139,7 @@
   ];
   const DOGRU = [
     yargi({ m: { values: [-2, -1, 1, 2] }, t: { min: 2, max: 3 }, ax: { min: 1, max: 6 }, ay: { min: 1, max: 8 }, px: { min: 1, max: 7 }, py: { min: 1, max: 8 } },
-      ["ay + m * t >= 1", "ay + m * t <= 9", "abs(py - ay - m * (px - ax)) >= 3", "abs(px - ax) + abs(py - ay) >= 4", "abs(px - ax - t) + abs(py - ay - m * t) >= 4"],
+      ["ay + m * t >= 1", "ay + m * t <= 9", "abs(ay - m * ax) >= 2", "abs(py - ay - m * (px - ax)) >= 3", "abs(px - ax) + abs(py - ay) >= 4", "abs(px - ax - t) + abs(py - ay - m * t) >= 4"],
       T("Bir haritada d yolu A({ax}, {ay}) ve B({=ax+t}, {=ay+m*t}) köylerinden geçen doğru boyunca uzanmaktadır; P({px}, {py}) ise bir çiftlik evidir (şekil). Aşağıdaki yargıları inceleyiniz.",
         "On a map, road d runs along the line through the villages A({ax}, {ay}) and B({=ax+t}, {=ay+m*t}); P({px}, {py}) is a farmhouse (figure). Examine the statements below.",
         "Auf einer Karte verläuft die Straße d entlang der Geraden durch die Dörfer A({ax}, {ay}) und B({=ax+t}, {=ay+m*t}); P({px}, {py}) ist ein Bauernhaus (Abbildung). Prüfe die folgenden Aussagen."),
@@ -191,11 +213,11 @@
     },
     (v, f) => {
       const A = [v.ax, v.ay], B2 = [v.ax + 3 * v.t, v.ay + 4 * v.t], C = [v.cx, v.cy];
-      return duzlem(f, { nokta: ad(["A", "B", "C"], [A, B2, C]), cizgi: halka([A, B2, C]) });
+      return duzlem(f, { nokta: ad(["A", "B", "C"], [A, B2, C]), cizgi: halka([A, B2, C]), sinir: [[0, Math.max(v.cy, B2[1]) + 2]] });
     },
     (v, f) => {
       const A = [v.p - v.u, v.s], B2 = [v.p + v.s, v.u];
-      return duzlem(f, { nokta: ad(["A", "B"], [A, B2]), sinir: [[0, 0], [v.p, 0]] });
+      return duzlem(f, { nokta: ad(["A", "B"], [A, B2]), sinir: [[0, 0], [v.p, 0], [0, Math.max(v.s, v.u) + 2]] });
     },
   ];
   const UZ = [
@@ -253,7 +275,7 @@
   SEKIL["mat-10-bolen-nokta-uygulama"] = [
     (v, f) => {
       const A = [v.ax, v.ay], B2 = [v.ax + (v.m + v.n) * v.dx, v.ay + (v.m + v.n) * v.dy];
-      return duzlem(f, { nokta: ad(["A", "B"], [A, B2]), cizgi: [[A, B2]] });
+      return duzlem(f, { nokta: ad(["A", "B"], [A, B2]), cizgi: [[A, B2]], sinir: [[0, Math.max(v.ay, B2[1]) + 2]] });
     },
     (v, f) => {
       const A = [v.ax, v.ay], B2 = [v.bx, v.by], M = [v.mx, v.my], C = [2 * v.mx - v.ax, 2 * v.my - v.ay], D = [2 * v.mx - v.bx, 2 * v.my - v.by];
@@ -281,7 +303,7 @@
   const BOLEN = [
     K({ m: { min: 1, max: 4 }, n: { min: 1, max: 4 }, dx: { min: 1, max: 3 }, dy: { values: [-2, -1, 1, 2] }, ax: { min: 2, max: 4 }, ay: { min: 2, max: 9 },
         x: "ax + ay + m * (dx + dy)", d1: "ax + ay + n * (dx + dy)", d2: "ax + ay + (m + n) * (dx + dy) / 2", d3: "m * (dx + dy)", d4: "ax + ay + (m + n) * (dx + dy)" },
-      ["m != n", "ay + (m + n) * dy >= 1", "ay + (m + n) * dy <= 12", "(m + n) * dx >= 3", "gcd(m, n) == 1", "dx + dy != 0"],
+      ["m != n", "(m + n) * dx <= 14", "ay + (m + n) * dy >= 2", "ay + (m + n) * dy <= 12", "(m + n) * dx >= 3", "gcd(m, n) == 1", "dx + dy != 0"],
       T("Koordinat düzleminde A({ax}, {ay}) ve B({=ax+(m+n)*dx}, {=ay+(m+n)*dy}) kasabalarını birleştiren düz yol üzerine bir dinlenme tesisi (T) kurulacaktır (şekil). |AT| : |TB| = {m} : {n} olacağına göre T noktasının koordinatları toplamı kaçtır?",
         "A rest stop (T) is to be built on the straight road joining the towns A({ax}, {ay}) and B({=ax+(m+n)*dx}, {=ay+(m+n)*dy}) (figure). If |AT| : |TB| = {m} : {n}, what is the sum of the coordinates of T?",
         "Auf der geraden Straße zwischen den Orten A({ax}, {ay}) und B({=ax+(m+n)*dx}, {=ay+(m+n)*dy}) wird ein Rasthof (T) gebaut (Abbildung). Es gilt |AT| : |TB| = {m} : {n}. Wie groß ist die Summe der Koordinaten von T?"),
@@ -299,7 +321,7 @@
         ["M ist Mittelpunkt der Diagonale [BD]: D = 2M − B = ({=2*mx-bx}, {=2*my-by}).", "Summe = {x}."])),
     K({ gx: { min: 4, max: 7 }, gy: { min: 3, max: 6 }, dx: { min: 5, max: 9 }, dy: { min: 3, max: 8 }, ex: { min: 1, max: 5 }, ey: { min: 2, max: 8 }, fx: "3 * gx - dx - ex", fy: "3 * gy - dy - ey",
         x: "gx + gy", d1: "(gx + gy) * 3 / 2", d2: "(dx + ex) / 2 + (dy + ey) / 2", d3: "3 * (gx + gy)", d4: "(gx + gy) * 2" },
-      ["fx >= 1", "fy >= 0", "dx - fx >= 2", "abs((ex - dx) * (fy - dy) - (ey - dy) * (fx - dx)) >= 10", "fx + dx - ex >= 0", "dx + ex - fx >= 0", "ex + fx - dx >= 0", "fy + dy - ey >= 0", "dy + ey - fy >= 0", "ey + fy - dy >= 0", "abs(ex - fx) + abs(ey - fy) >= 3"],
+      ["fx >= 1", "fy >= 0", "dx - fx >= 2", "abs((ex - dx) * (fy - dy) - (ey - dy) * (fx - dx)) >= 10", "fx + dx - ex >= 0", "dx + ex - fx >= 0", "ex + fx - dx >= 0", "fy + dy - ey >= 0", "dy + ey - fy >= 0", "ey + fy - dy >= 0", "abs(ex - fx) + abs(ey - fy) >= 3", "abs(dy - fy) >= 2 || abs(dx - fx) >= 5", "abs(ey - fy) >= 2 || abs(ex - fx) >= 5", "abs(dy - ey) >= 2 || abs(dx - ex) >= 5"],
       T("Üçgen biçimli bir levhanın kenar orta noktaları D({dx}, {dy}), E({ex}, {ey}) ve F({fx}, {fy}) olarak işaretlenmiştir (şekil). Levha, ağırlık merkezinden asılacaktır. Ağırlık merkezinin koordinatları toplamı kaçtır?",
         "The midpoints of the sides of a triangular plate are marked D({dx}, {dy}), E({ex}, {ey}) and F({fx}, {fy}) (figure). The plate is to be hung at its centroid. What is the sum of the coordinates of the centroid?",
         "Die Seitenmittelpunkte einer dreieckigen Platte sind D({dx}, {dy}), E({ex}, {ey}) und F({fx}, {fy}) (Abbildung). Die Platte wird im Schwerpunkt aufgehängt. Wie groß ist die Summe der Koordinaten des Schwerpunkts?"),

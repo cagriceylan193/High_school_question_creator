@@ -21,8 +21,8 @@
   const geo = (f, P, o) => {
     const ps = Object.values(P), xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
     const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
-    const k = Math.min(214 / w, (o.boy || 156) / h), H = Math.round(k * h) + 56, ox = 160 - (k * w) / 2;
-    const Q = (p) => { const q = typeof p === "string" ? P[p] : p; return [ox + k * (q[0] - x0), H - 28 - k * (q[1] - y0)]; };
+    const k = Math.min(214 / w, (o.boy || 156) / h), H = Math.round(k * h) + 56 + (o.ek || 0), ox = 160 - (k * w) / 2;
+    const Q = (p) => { const q = typeof p === "string" ? P[p] : p; return [ox + k * (q[0] - x0), H - 28 - (o.ek || 0) - k * (q[1] - y0)]; };
     const s = f.svg(320, H);
     for (const d of o.dolgu || []) s.add(f.poly(d.map(Q), "liq"));
     for (const [a, b, cls] of o.cizgi || []) { const A = Q(a), B = Q(b); s.add(f.line(A[0], A[1], B[0], B[1], cls || "ln thick")); }
@@ -74,8 +74,8 @@
     },
     (v, f) => {
       const A = [v.p, v.h], B2 = [0, 0], C = [v.p + v.q, 0], H = [v.p, 0];
-      return geo(f, { A, B: B2, C, H }, { cizgi: [...kenar("A", "B", "C"), ["A", "H", "ln"]], dik: [["H", "A", "C"]], yon: { H: [v.q > v.p ? 0.9 : -0.9, -0.8] },
-        olcu: [["A", "H", v.h + " cm", [v.q > v.p ? 1 : -1, 0], 0.62], ["B", "H", v.p + " cm", [0, 1.5]], ["H", "C", v.q + " cm", [0, 1.5]]] });
+      return geo(f, { A, B: B2, C, H }, { cizgi: [...kenar("A", "B", "C"), ["A", "H", "ln"]], dik: [["H", "A", "C"]], yon: { H: [0, 0.9] }, ek: 12,
+        olcu: [["A", "H", v.h + " cm", [v.q > v.p ? 1 : -1, 0], 0.62], ["B", "H", v.p + " cm", [0, 2]], ["H", "C", v.q + " cm", [0, 2]]] });
     },
     (v, f) => {
       const u = v.u * v.k, h = v.h * v.k, A = [u, h], B2 = [0, 0], C = [2 * u, 0], O = [u, h - v.R * v.k], Hm = [u, 0];
