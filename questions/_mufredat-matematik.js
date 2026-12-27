@@ -644,4 +644,13 @@ QB.curriculum({
   "mat-9-olasilik-geometrik": 9,
   "mat-9-mutlak-orta": 9,
   "yazili-mat-9-kati-kutu": 9,
+  "mat-10-aciortay-zor": 10,
+  "mat-10-kenarortay-zor": 10,
+  "mat-10-oklid-uygulama": 10,
+  "mat-10-ucgen-analitik-zor": 10,
+  "yazili-mat-10-analitik-harita": 10,
+  "mat-10-olasilik-yargi": 10,
+  "mat-10-sayma-yargi": 10,
+  "mat-10-trig-iki-ucgen": 10,
+  "mat-10-veri-yargi-iki": 10,
 });
