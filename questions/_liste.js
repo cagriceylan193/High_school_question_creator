@@ -561,6 +561,7 @@
     "matematik-11-olasilik-oyun.js",
     "matematik-12-polinom-tasarim.js",
     "matematik-12-kati-gunluk.js",
+    "matematik-12-cember-gunluk.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

@@ -680,4 +680,8 @@ QB.curriculum({
   "mat-12-kati-gunluk-orta": 12,
   "mat-12-kati-gunluk-zor": 12,
   "yazili-mat-12-kati-gunluk": 12,
+  "mat-12-cember-gunluk-kolay": 12,
+  "mat-12-cember-gunluk-orta": 12,
+  "mat-12-cember-gunluk-zor": 12,
+  "yazili-mat-12-cember-gunluk": 12,
 });
