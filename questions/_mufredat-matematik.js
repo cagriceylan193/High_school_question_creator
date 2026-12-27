@@ -722,4 +722,7 @@ QB.curriculum({
   "mat-10-veri-kolay-alti": 10,
   "mat-10-veri-zor-alti": 10,
   "mat-10-sayi-zor-alti": 10,
+  "mat-10-problem-kolay-alti": 10,
+  "yazili-mat-10-problem-tasarim": 10,
+  "yazili-mat-10-olasilik-karar": 10,
 });
