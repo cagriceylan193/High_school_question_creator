@@ -596,4 +596,7 @@ QB.curriculum({
   "mat-10-veri-iliski-kolay": 10,
   "mat-10-problem-sayi-zor": 10,
   "mat-10-problem-denklem": 10,
+  "mat-10-aciortay-zor": 10,
+  "mat-10-kenarortay-zor": 10,
+  "mat-10-oklid-uygulama": 10,
 });
