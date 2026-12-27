@@ -689,4 +689,7 @@ QB.curriculum({
   "mat-10-trig-orta-uc": 10,
   "yazili-mat-10-kati-model": 10,
   "mat-10-fonksiyon-yargi-uc": 10,
+  "mat-10-mutlak-orta-bes": 10,
+  "mat-10-problem-orta-bes": 10,
+  "mat-10-problem-zor-bes": 10,
 });
