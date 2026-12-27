@@ -558,5 +558,11 @@
     "matematik-10-cebir-yargi-acik.js": "10 tyt",
     "matematik-10-trig-fonksiyon-acik.js": "10 tyt",
     "matematik-10-veri-problem.js": "10 tyt",
+    "matematik-9-fonksiyon-orta.js": "9 tyt",
+    "matematik-9-kume-cebir-orta.js": "9 tyt",
+    "matematik-9-olasilik-mutlak-orta.js": "9 tyt",
+    "matematik-10-geometri-zor-iki.js": "10 tyt",
+    "matematik-10-analitik-olasilik-iki.js": "10 tyt",
+    "matematik-10-sayma-trig-yargi.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
