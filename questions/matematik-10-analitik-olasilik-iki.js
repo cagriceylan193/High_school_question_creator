@@ -100,15 +100,15 @@
     },
     (v, f) => {
       const A = [v.s + v.p, v.h], B = [v.s, 0], C = [v.s + v.p + v.q, 0];
-      return duzlem(f, { nokta: ad(["A", "B", "C"], [A, B, C]), cizgi: halka([A, B, C]) });
+      return duzlem(f, { nokta: [{ ad: "A", p: A }, { ad: "B", p: B, d: [-1, -1] }, { ad: "C", p: C, d: [1, -1] }], cizgi: halka([A, B, C]), sinir: [[C[0] + 3, 0]] });
     },
     (v, f) => {
       const A = [v.j * v.dx, v.n + v.j * v.dy], B = [(v.j + 1) * v.dx, v.n + (v.j + 1) * v.dy];
-      return duzlem(f, { nokta: ad(["A", "B"], [A, B]), cizgi: [[A, B]], sinir: [[0, 0], [0, B[1] + 2]] });
+      return duzlem(f, { nokta: [{ ad: "A", p: A, d: [1, 1] }, { ad: "B", p: B }], cizgi: [[A, B]], sinir: [[0, 0], [0, B[1] + 2]] });
     },
     (v, f) => {
       const A = [v.x1, v.m * v.x1 + v.n], B = [v.x1 + v.g, v.m * (v.x1 + v.g) + v.n];
-      return duzlem(f, { nokta: ad(["A", "B"], [A, B]), cizgi: [[A, B]], sinir: [[0, 0], [B[0] + 2, B[1] + 1]] });
+      return duzlem(f, { nokta: [{ ad: "A", p: A, d: [1, 1] }, { ad: "B", p: B }], cizgi: [[A, B]], sinir: [[0, 0], [B[0] + 2, B[1] + 1]] });
     },
     (v, f) => {
       const A = [v.p * v.w, 0], B = [0, v.m * v.q * v.w], x = (v.p * v.w * v.q) / (v.p + v.q), P = [x, v.m * x];
@@ -153,7 +153,7 @@
         ["Kein Dreieck heißt, C liegt auf der Geraden AB.", "Gerade AB: Steigung {m}, Gleichung y = {m}x + {n}.", "Aus {m}k + {n} = 2k + {r} folgt k = {x}."]), { kesir: true }),
     K({ i: { min: 1, max: 6 }, p: "pick(i, 1, 2, 1, 3, 2, 3)", q: "pick(i, 2, 1, 3, 1, 3, 2)", m: { min: 1, max: 3 }, w: { min: 2, max: 8 },
       x: "p * w * m * q * w * p / (2 * (p + q))", d1: "p * w * m * q * w / 2", d2: "p * w * m * q * w * q / (2 * (p + q))", d3: "p * w * m * q * w / 4", d4: "p * w * m * q * w * p / (p + q)" },
-      ["p * w <= 16", "m * q * w <= 24"],
+      ["p * w <= 16", "m * q * w <= 24", "m * q != p"],
       T("O başlangıç noktası, A({=p*w}, 0) ve B(0, {=m*q*w}) olmak üzere OAB üçgeninde y = {if:m == 1||{m}}x doğrusu [AB] kenarını P noktasında kesiyor (şekil). OAP üçgeninin alanı kaç birimkaredir?",
         "With O the origin, A({=p*w}, 0) and B(0, {=m*q*w}), the line y = {if:m == 1||{m}}x cuts side [AB] of triangle OAB at P (figure). What is the area of triangle OAP in square units?",
         "Mit O als Ursprung, A({=p*w}, 0) und B(0, {=m*q*w}) schneidet die Gerade y = {if:m == 1||{m}}x die Seite [AB] des Dreiecks OAB in P (Abbildung). Wie groß ist die Fläche des Dreiecks OAP?"),
@@ -173,28 +173,28 @@
     // şehir planı
     (v, f) => {
       const A = [v.u * v.j, v.s * v.j + v.n], B = [A[0] + v.u * v.t, A[1] + v.s * v.t], P = [A[0] + v.u * v.g - v.s * v.w, A[1] + v.s * v.g + v.u * v.w];
-      return duzlem(f, { nokta: ad(["A", "B", "P"], [A, B, P]), cizgi: [[A, B]], sinir: [[0, 0], [0, P[1] + 3]] });
+      return duzlem(f, { nokta: [{ ad: "A", p: A, d: [1, 1] }, { ad: "B", p: B }, { ad: "P", p: P, d: [1, -1] }], cizgi: [[A, B]], sinir: [[0, 0], [0, P[1] + 3]] });
     },
     // drone rotası
     (v, f) => {
       const A = [v.c * v.a + v.e, v.c * v.b], B = [A[0] + 3 * v.a, A[1] + 3 * v.b], K = [A[0] + v.a, A[1] + v.b];
-      return duzlem(f, { nokta: [{ ad: "A", p: A, d: [1, 1] }, { ad: "B", p: B, d: [1, 1] }, { ad: "K", p: K, koor: false, d: [-1, -1] }], cizgi: [[A, B]] });
+      return duzlem(f, { nokta: [{ ad: "A", p: A, d: [1, 1] }, { ad: "B", p: B, d: [-1, -1] }, { ad: "K", p: K, koor: false, d: [-1, -1] }], cizgi: [[A, B]] });
     },
     // tarla sınırı
     (v, f) => {
       const D = [v.ax + 3 * v.k, v.ay + 4 * v.k], A = [v.ax, v.ay], B = [D[0] - v.e, D[1] + v.g], C = [D[0] + v.e, D[1] - v.g];
-      return duzlem(f, { nokta: [...ad(["A", "B", "C"], [A, B, C]), { ad: "D", p: D, koor: false, d: [1, -1] }], cizgi: [...halka([A, B, C]), [A, D, "dash"]], dolgu: [[A, B, C]] });
+      return duzlem(f, { nokta: [{ ad: "A", p: A, d: [1, 1] }, ...ad(["B", "C"], [B, C]), { ad: "D", p: D, koor: false, d: [1, -1] }], cizgi: [...halka([A, B, C]), [A, D, "dash"]], dolgu: [[A, B, C]] });
     },
     // metro hattı
     (v, f) => {
       const A = [v.ax, v.ay], B = [v.ax + 2 * v.a * v.k, v.ay + 2 * v.b * v.k], M = [v.ax + v.a * v.k, v.ay + v.b * v.k];
-      return duzlem(f, { nokta: [{ ad: "A", p: A, d: [1, 1] }, { ad: "B", p: B, d: [1, 1] }, { ad: "M", p: M, koor: false, d: [1, 1] }], cizgi: [[A, B], [[M[0] + 0.6 * v.b, M[1] - 0.6 * v.a], [M[0] - 0.6 * v.b, M[1] + 0.6 * v.a], "dash"]],
+      return duzlem(f, { nokta: [{ ad: "A", p: A, d: [1, 1] }, { ad: "B", p: B, d: [-1, -1] }, { ad: "M", p: M, koor: false, d: [1, 1] }], cizgi: [[A, B], [[M[0] + 0.6 * v.b, M[1] - 0.6 * v.a], [M[0] - 0.6 * v.b, M[1] + 0.6 * v.a], "dash"]],
         dik: [[M, B, [M[0] - v.b, M[1] + v.a]]] });
     },
     // oyun sahnesi
     (v, f) => {
       const A = [v.u * v.j + v.s * v.w, v.s * v.j], B = [A[0] + v.u * v.t, A[1] + v.s * v.t], E = [A[0] + v.u * v.h - v.s * v.w, A[1] + v.s * v.h + v.u * v.w];
-      return duzlem(f, { nokta: ad(["A", "B", "E"], [A, B, E]), cizgi: [[A, B]] });
+      return duzlem(f, { nokta: [{ ad: "A", p: A, d: [1, 1] }, ...ad(["B", "E"], [B, E])], cizgi: [[A, B]] });
     },
   ];
   const SEHIR = {
@@ -238,7 +238,7 @@
     ],
   };
   const TARLA = {
-    vars: { ax: { min: 1, max: 3 }, ay: { min: 1, max: 3 }, k: { values: [3] }, e: { min: 2, max: 5 }, g: { min: 1, max: 4 } },
+    vars: { ax: { min: 1, max: 3 }, ay: { min: 3, max: 5 }, k: { values: [3] }, e: { min: 2, max: 5 }, g: { min: 1, max: 4 } },
     where: ["ax + 9 - e > 0", "3 * g != 4 * e"],
     text: gir("Birimi 10 m olan bir planda üçgen biçimli bir tarlanın köşeleri A({ax}, {ay}), B({=ax+3*k-e}, {=ay+4*k+g}) ve C({=ax+3*k+e}, {=ay+4*k-g}) noktalarındadır. D noktası [BC]'nin orta noktasıdır (şekil).",
       "On a plan with unit 10 m a triangular field has its corners at A({ax}, {ay}), B({=ax+3*k-e}, {=ay+4*k+g}) and C({=ax+3*k+e}, {=ay+4*k-g}). D is the midpoint of [BC] (figure).",
