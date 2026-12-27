@@ -638,4 +638,7 @@ QB.curriculum({
   "mat-9-uslu-koklu-zor": 9,
   "mat-9-cebir-problem-zor": 9,
   "yazili-mat-9-sayi-kesif": 9,
+  "mat-9-hareket-zor-iki": 9,
+  "mat-9-yuzde-karisim-zor": 9,
+  "yazili-mat-9-veri-rapor": 9,
 });
