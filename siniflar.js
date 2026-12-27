@@ -576,5 +576,11 @@
     "matematik-10-mutlak-cebir-uc.js": "10 tyt",
     "matematik-10-veri-problem-sayi-uc.js": "10 tyt",
     "matematik-10-trig-kati-uc.js": "10 tyt",
+    "matematik-9-fonksiyon-mutlak-dort.js": "9 tyt",
+    "matematik-9-veri-problem-dort.js": "9 tyt",
+    "matematik-9-cebir-sayi-dort.js": "9 tyt",
+    "matematik-10-veri-mutlak-dort.js": "10 tyt",
+    "matematik-10-problem-cebir-dort.js": "10 tyt",
+    "matematik-10-geometri-analitik-dort.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
