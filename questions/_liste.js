@@ -558,6 +558,7 @@
     "matematik-9-fonksiyon-orta.js",
     "matematik-9-kume-cebir-orta.js",
     "matematik-9-olasilik-mutlak-orta.js",
+    "matematik-9-sayi-cebir-zor-iki.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

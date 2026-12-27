@@ -635,4 +635,7 @@ QB.curriculum({
   "mat-9-olasilik-geometrik": 9,
   "mat-9-mutlak-orta": 9,
   "yazili-mat-9-kati-kutu": 9,
+  "mat-9-uslu-koklu-zor": 9,
+  "mat-9-cebir-problem-zor": 9,
+  "yazili-mat-9-sayi-kesif": 9,
 });
