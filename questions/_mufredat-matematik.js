@@ -824,4 +824,8 @@ QB.curriculum({
   "mat-11-fonksiyon-atolye-orta": 11,
   "mat-11-fonksiyon-atolye-zor": 11,
   "yazili-mat-11-fonksiyon-atolye": 11,
+  "mat-12-rasyonel-atolye-kolay": 12,
+  "mat-12-rasyonel-atolye-orta": 12,
+  "mat-12-rasyonel-atolye-zor": 12,
+  "yazili-mat-12-rasyonel-atolye": 12,
 });
