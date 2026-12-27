@@ -582,5 +582,11 @@
     "matematik-10-veri-mutlak-dort.js": "10 tyt",
     "matematik-10-problem-cebir-dort.js": "10 tyt",
     "matematik-10-geometri-analitik-dort.js": "10 tyt",
+    "matematik-10-mutlak-problem-bes.js": "10 tyt",
+    "matematik-10-kati-veri-bes.js": "10 tyt",
+    "matematik-10-cebir-geometri-bes.js": "10 tyt",
+    "matematik-9-mantik-kume-bes.js": "9 tyt",
+    "matematik-9-kati-olasilik-bes.js": "9 tyt",
+    "matematik-9-mutlak-fonksiyon-bes.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
