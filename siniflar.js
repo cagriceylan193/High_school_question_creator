@@ -574,5 +574,10 @@
     "matematik-12-limit-saha.js": "12 ayt",
     "matematik-12-polinom-saha.js": "12 ayt",
     "matematik-11-analitik-saha.js": "11 ayt",
+    "matematik-11-olasilik-saha.js": "11 ayt",
+    "matematik-12-cember-saha.js": "12 ayt",
+    "matematik-12-kati-saha.js": "12 ayt",
+    "matematik-12-dizi-saha.js": "12 ayt",
+    "matematik-11-trig-tasarim.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
