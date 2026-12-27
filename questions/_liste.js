@@ -618,6 +618,11 @@
     "matematik-10-kalan-ekok-gelir.js",
     "matematik-11-aciortay-yukseklik-yamuk.js",
     "matematik-10-yonlu-bagimsiz-ucgentur.js",
+    "matematik-9-eslenik-liste-aykiri.js",
+    "matematik-10-bayes-tekcift-asal.js",
+    "matematik-10-icerme-faktoriyel-teget.js",
+    "matematik-11-esas-ln-sekizgen.js",
+    "matematik-11-tersustel-ickare-trigsayi.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
