@@ -555,6 +555,9 @@
     "matematik-9-sayi-cebir-yargi.js",
     "matematik-9-kume-fonksiyon-yargi.js",
     "matematik-9-geometri-kolay-veri.js",
+    "matematik-10-cebir-yargi-acik.js",
+    "matematik-10-trig-fonksiyon-acik.js",
+    "matematik-10-veri-problem.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

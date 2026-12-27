@@ -626,4 +626,13 @@ QB.curriculum({
   "mat-9-geometri-yargi2": 9,
   "mat-9-mantik-kolay": 9,
   "mat-9-kati-kolay": 9,
+  "mat-10-ikinci-derece-yargi": 10,
+  "yazili-mat-10-esitsizlik-model": 10,
+  "mat-10-esitsizlik-kolay": 10,
+  "yazili-mat-10-trig-kule": 10,
+  "mat-10-trig-oran-kolay": 10,
+  "mat-10-fonksiyon-kolay": 10,
+  "mat-10-veri-iliski-kolay": 10,
+  "mat-10-problem-sayi-zor": 10,
+  "mat-10-problem-denklem": 10,
 });
