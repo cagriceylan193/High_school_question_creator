@@ -710,4 +710,7 @@ QB.curriculum({
   "mat-9-kati-zor-alti": 9,
   "mat-9-kume-zor-alti": 9,
   "mat-9-kume-yargi-alti": 9,
+  "mat-9-olasilik-orta-alti": 9,
+  "mat-9-olasilik-zor-alti": 9,
+  "yazili-mat-9-mutlak-proje": 9,
 });
