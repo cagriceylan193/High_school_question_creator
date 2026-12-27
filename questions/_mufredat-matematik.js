@@ -671,4 +671,13 @@ QB.curriculum({
   "mat-10-veri-zor": 10,
   "mat-10-trig-yargi-iki": 10,
   "mat-10-mutlak-fonksiyon-iki": 10,
+  "mat-9-olasilik-zor-iki": 9,
+  "mat-9-olasilik-kolay-iki": 9,
+  "yazili-mat-9-olasilik-oyun": 9,
+  "mat-9-mantik-devre": 9,
+  "yazili-mat-9-mantik-gerekce": 9,
+  "mat-9-kume-kolay-iki": 9,
+  "mat-9-geometri-zor-uc": 9,
+  "yazili-mat-9-geometri-proje": 9,
+  "mat-9-kati-orta-iki": 9,
 });
