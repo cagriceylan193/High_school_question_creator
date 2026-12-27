@@ -582,6 +582,9 @@
     "matematik-10-veri-mutlak-dort.js",
     "matematik-10-problem-cebir-dort.js",
     "matematik-10-geometri-analitik-dort.js",
+    "matematik-10-mutlak-problem-bes.js",
+    "matematik-10-kati-veri-bes.js",
+    "matematik-10-cebir-geometri-bes.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
