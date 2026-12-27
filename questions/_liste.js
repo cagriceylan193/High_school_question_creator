@@ -568,6 +568,7 @@
     "matematik-9-problem-veri-zor-iki.js",
     "matematik-9-mantik-kume-mutlak-zor-iki.js",
     "matematik-9-olasilik-veri-uc.js",
+    "matematik-9-mantik-kume-uc.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
