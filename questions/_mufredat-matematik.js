@@ -671,4 +671,7 @@ QB.curriculum({
   "mat-9-geometri-zor-uc": 9,
   "yazili-mat-9-geometri-proje": 9,
   "mat-9-kati-orta-iki": 9,
+  "mat-9-fonksiyon-zor-iki": 9,
+  "mat-9-mutlak-zor-uc": 9,
+  "mat-9-mutlak-kolay-iki": 9,
 });
