@@ -563,6 +563,7 @@
     "matematik-12-kati-gunluk.js",
     "matematik-12-cember-gunluk.js",
     "matematik-11-log-gunluk.js",
+    "matematik-11-analitik-rota.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
