@@ -635,4 +635,13 @@ QB.curriculum({
   "mat-10-veri-iliski-kolay": 10,
   "mat-10-problem-sayi-zor": 10,
   "mat-10-problem-denklem": 10,
+  "mat-9-grafik-yorum": 9,
+  "mat-9-dogrusal-kurma": 9,
+  "mat-9-fonksiyon-tek-yargi": 9,
+  "mat-9-kume-denklem": 9,
+  "mat-9-cebir-gosterim": 9,
+  "yazili-mat-9-oruntu-ispat": 9,
+  "mat-9-olasilik-geometrik": 9,
+  "mat-9-mutlak-orta": 9,
+  "yazili-mat-9-kati-kutu": 9,
 });
