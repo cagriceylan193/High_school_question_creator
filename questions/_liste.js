@@ -541,6 +541,7 @@
     "matematik-10-olasilik-sayma-acik.js",
     "matematik-10-esitsizlik-problem.js",
     "matematik-10-analitik-yargi.js",
+    "matematik-10-geometri-yargi-acik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

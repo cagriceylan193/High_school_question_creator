@@ -581,4 +581,7 @@ QB.curriculum({
   "mat-10-dogru-yargi": 10,
   "mat-10-uzaklik-zor": 10,
   "mat-10-bolen-nokta-uygulama": 10,
+  "mat-10-yardimci-eleman-yargi": 10,
+  "yazili-mat-10-geometri-tasarim": 10,
+  "mat-10-alan-parcalama": 10,
 });
