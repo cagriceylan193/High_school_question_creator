@@ -167,7 +167,7 @@
       ] },
   ];
   add({ id: "yazili-mat-9-geometri-proje", type: "yazili", topic: "mat-geometri", level: 2, skills: ["model", "hesap", "gerekce"], parts: PR[0].parts, ...PR[0], scenarios: [{}, ...PR.slice(1)] }, [
-    (v, f) => { const s = f.svg(320, 130), x0 = 20, x1 = 296, yb = 100, yt = 36; s.add(f.poly([[x0, yb], [x1, yb], [x1, yt]], "liq"), f.line(x0, yb, x1, yt, "ln thick"), f.line(x0, yb, x1, yb, "ln"), f.line(x1, yb, x1, yt, "ln"));
+    (v, f) => { const s = f.svg(320, 130), x0 = 20, x1 = 296, yb = 100, yt = yb - (x1 - x0) * v.H / v.L; s.add(f.poly([[x0, yb], [x1, yb], [x1, yt]], "liq"), f.line(x0, yb, x1, yt, "ln thick"), f.line(x0, yb, x1, yb, "ln"), f.line(x1, yb, x1, yt, "ln"));
       const xp = x0 + 0.4 * (x1 - x0), yp = yb - 0.4 * (yb - yt); s.add(f.line(xp, yb, xp, yp, "ln"), f.rect(x1 - 10, yb - 10, 10, 10, "thin"));
       s.add(f.dimH(x0, x1, 124, br(f, v.L, "cm")), yaz(f, x1 - 6, yt - 12, br(f, v.H, "cm"), { a: "end" })); return s; },
     (v, f) => f.geoSahne({ w: 300, h: 250, noktalar: { A: [0, v.u], B: [v.w, 0], C: [0, -v.e], D: [-v.w, 0], O: [0, 0] },
@@ -238,16 +238,16 @@
       s.add(f.rect(x, y - hw, W, hw, "liq"), f.rect(x, y - H, W, H, "ln"), f.line(x, y - H, x + D, y - H - D * 0.6, "ln"), f.line(x + W, y - H, x + W + D, y - H - D * 0.6, "ln"), f.line(x + D, y - H - D * 0.6, x + W + D, y - H - D * 0.6, "ln"), f.line(x + W, y, x + W + D, y - D * 0.6, "ln"), f.line(x + W + D, y - D * 0.6, x + W + D, y - H - D * 0.6, "ln"));
       s.add(yaz(f, x + W / 2, y + 14, br(f, v.a, "cm")), yaz(f, x + W + D + 30, y - H / 2, br(f, v.H, "cm")), yaz(f, x + W / 2, y - hw / 2, L(f, "su " + v.h + " cm", "water " + v.h + " cm", "Wasser " + v.h + " cm")), yaz(f, x + W + D / 2 + 26, y - D * 0.3 + 6, br(f, v.b, "cm")));
       return s; },
-    (v, f) => { const s = f.svg(320, 150), k = Math.min(160 / v.w, 100 / v.H), W = v.w * k, H = v.H * k;
-      s.add(f.rect(14, 118 - H, W, H, "obj"), yaz(f, 14 + W / 2, 134, br(f, v.w, "cm")), yaz(f, 14 + W / 2, 118 - H / 2, L(f, "karton", "card", "Karton")), yaz(f, 14 + W / 2, 108 - H, br(f, v.H, "cm")));
-      s.add(f.arrow(14 + W + 8, 70, 14 + W + 38, 70, "ln", 8)); silindir(f, s, 270, 118, 30, Math.min(H, 90)); return s; },
+    (v, f) => { const s = f.svg(320, 150), k = Math.min(140 / v.w, 100 / v.H), W = v.w * k, H = v.H * k;
+      s.add(f.rect(56, 122 - H, W, H, "obj"), yaz(f, 56 + W / 2, 138, br(f, v.w, "cm")), yaz(f, 26, 122 - H / 2, br(f, v.H, "cm")));
+      s.add(f.arrow(56 + W + 10, 72, 56 + W + 40, 72, "ln", 8)); silindir(f, s, 268, 122, W / (2 * Math.PI), H); return s; },
     (v, f) => { const s = f.svg(320, 180), yb = 152, H2 = 120, H1 = H2 * v.p / v.q, R2 = 44, R1 = R2 * v.p / v.q;
       silindir(f, s, 80, yb, R1, H1); silindir(f, s, 220, yb, R2, H2);
       s.add(f.dimV(80 + R1 + 18, yb - H1, yb, "", false), yaz(f, 80 + R1 + 30, yb - H1 / 2, br(f, v.h1, "cm"), { a: "start" }), f.dimV(220 + R2 + 18, yb - H2, yb, "", false), yaz(f, 220 + R2 + 28, yb - H2 / 2, br(f, v.h2, "cm"), { a: "start" }), yaz(f, 80, yb + 22, br(f, v.V, "mL"), { cls: "b" }), yaz(f, 220, yb + 22, "?", { cls: "b" })); return s; },
-    (v, f) => { const s = f.svg(320, 180); prizma(f, s, 70, 150, 130, 80, 80);
-      s.add(yaz(f, 135, 166, L(f, v.a + " birim", v.a + " units", v.a + " Einh.")), yaz(f, 270, 138, L(f, v.b + " birim", v.b + " units", v.b + " Einh.")), yaz(f, 48, 110, "h", { size: 16, cls: "b" })); return s; },
-    (v, f) => { const s = f.svg(320, 170), x = 96, y = 150, W = 130, H = 70; prizma(f, s, x, y, W, H, 60, "obj");
+    (v, f) => { const s = f.svg(320, 180), k = Math.min(150 / v.a, 150 / v.b, 22), W = v.a * k, D = v.b * k, x = 40, H = 80; prizma(f, s, x, 150, W, H, D);
+      s.add(yaz(f, x + W / 2, 166, L(f, v.a + " birim", v.a + " units", v.a + " Einh.")), yaz(f, x + W + D * 0.28 + 30, 150 - D * 0.2 + 8, L(f, v.b + " birim", v.b + " units", v.b + " Einh.")), yaz(f, x - 18, 110, "h", { size: 16, cls: "b" })); return s; },
+    (v, f) => { const s = f.svg(320, 180), x = 96, y = 160, k = Math.min(130 / v.a, 76 / v.h, 110 / v.b), W = v.a * k, H = v.h * k, D = v.b * k; prizma(f, s, x, y, W, H, D, "obj");
       s.add(f.rect(10, 20, 100, 16, "obj"), f.rect(98, 20, 16, 34, "obj"), f.arrow(106, 56, 106, 74, "acc", 8), yaz(f, 58, 12, L(f, "boru: r = " + v.r + " cm", "pipe: r = " + v.r + " cm", "Rohr: r = " + v.r + " cm")), yaz(f, 58, 50, br(f, v.v, "cm/s")));
-      s.add(yaz(f, x + W / 2, y + 12, br(f, v.a, "cm")), yaz(f, x + W + 33 + 30, y - 6, br(f, v.b, "cm")), yaz(f, x - 26, y - H / 2, br(f, v.h, "cm"))); return s; },
+      s.add(yaz(f, x + W / 2, y + 12, br(f, v.a, "cm")), yaz(f, x + W + D * 0.28 + 30, y - D * 0.2 + 8, br(f, v.b, "cm")), yaz(f, x - 26, y - H / 2, br(f, v.h, "cm"))); return s; },
   ]);
 })();
