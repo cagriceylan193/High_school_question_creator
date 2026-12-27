@@ -629,4 +629,7 @@ QB.curriculum({
   "mat-9-grafik-yorum": 9,
   "mat-9-dogrusal-kurma": 9,
   "mat-9-fonksiyon-tek-yargi": 9,
+  "mat-9-kume-denklem": 9,
+  "mat-9-cebir-gosterim": 9,
+  "yazili-mat-9-oruntu-ispat": 9,
 });
