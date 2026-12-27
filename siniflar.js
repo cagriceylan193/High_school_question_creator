@@ -584,5 +584,10 @@
     "matematik-11-fonksiyon-saha.js": "11 ayt",
     "matematik-11-dortgen-atolye.js": "11 ayt",
     "matematik-11-mutlak-atolye.js": "11 ayt",
+    "matematik-11-veri-atolye.js": "11 ayt",
+    "matematik-12-polinom-atolye.js": "12 ayt",
+    "matematik-12-kati-atolye.js": "12 ayt",
+    "matematik-12-limit-atolye.js": "12 ayt",
+    "matematik-11-denklem-atolye.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
