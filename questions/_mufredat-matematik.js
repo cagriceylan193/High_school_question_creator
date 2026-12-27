@@ -674,4 +674,7 @@ QB.curriculum({
   "mat-9-fonksiyon-zor-iki": 9,
   "mat-9-mutlak-zor-uc": 9,
   "mat-9-mutlak-kolay-iki": 9,
+  "mat-9-veri-zor-uc": 9,
+  "yazili-mat-9-problem-butce": 9,
+  "mat-9-problem-yargi": 9,
 });
