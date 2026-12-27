@@ -648,4 +648,8 @@ QB.curriculum({
   "mat-12-dizi-uygulama-orta": 12,
   "mat-12-dizi-uygulama-zor": 12,
   "yazili-mat-12-dizi-uygulama": 12,
+  "mat-11-mutlak-gunluk-kolay": 11,
+  "mat-11-mutlak-denklem-orta": 11,
+  "mat-11-mutlak-grafik-zor": 11,
+  "yazili-mat-11-mutlak-gunluk": 11,
 });
