@@ -141,7 +141,7 @@
       s.add(f.line(X(v.f0), 50, X(v.f0), 76, "guide"), f.line(X(v.f1), 28, X(v.f1), 76, "guide"), f.text(X(v.f0), 88, f.n(v.f0), { size: 11 }), f.text(X(v.f1), 88, f.n(v.f1), { size: 11 }));
       return s; },
     (v, f) => { const s = f.svg(320, 104);
-      s.add(f.line(8, 78, 312, 78, "ln"), f.rect(70, 34, 86, 36, "obj", 4), f.rect(156, 46, 34, 24, "liq", 4), f.circle(90, 74, 7, "dot"), f.circle(140, 74, 7, "dot"), f.circle(176, 74, 7, "dot"), f.arrow(204, 56, 260, 56, "ln", 8), f.text(232, 38, "v = " + v.g + " ± " + v.e, { size: 12 }), f.text(232, 72, "km/h", { size: 11 }));
+      s.add(f.line(8, 78, 312, 78, "ln"), f.rect(70, 34, 86, 36, "obj", 4), f.rect(156, 46, 34, 24, "liq", 4), f.circle(90, 74, 7, "dot"), f.circle(140, 74, 7, "dot"), f.circle(176, 74, 7, "dot"), f.arrow(204, 56, 260, 56, "ln", 8), f.text(232, 38, "v = " + v.g + " ± " + v.e + L(f, " km/sa", " km/h", " km/h"), { size: 12 }));
       return s; },
   ]);
 
@@ -206,7 +206,7 @@
       figure: (v, f) => kutu(f, v, { w: v.a, d: v.b, h: v.h, b: "cm" }) },
     { vars: { r: { min: 2, max: 9 }, h: { min: 3, max: 12 } }, where: ["r != 2", "r != h"], parts: silP,
       text: gir("Silindir biçimli bir su deposunun taban yarıçapı {r} m, yüksekliği {h} m'dir (şekil).", "A cylindrical water tank has radius {r} m and height {h} m (figure).", "Ein zylindrischer Wassertank hat Radius {r} m und Höhe {h} m (Abbildung)."),
-      figure: (v, f) => { const k = Math.min(90 / v.r, 130 / v.h), R = v.r * k, H = v.h * k, s = f.svg(320, H + 60), cx = 160, t = 26, b = t + H;
+      figure: (v, f) => { const k = Math.min(90 / v.r, 130 / v.h), R = v.r * k, H = v.h * k, s = f.svg(320, H + 68), cx = 160, t = 33, b = t + H;
         s.add(f.path(`M${cx - R},${t} L${cx - R},${b} A${R},${R * 0.28} 0 0 0 ${cx + R},${b} L${cx + R},${t}`, "liq"), f.path(`M${cx - R},${t} L${cx - R},${b} A${R},${R * 0.28} 0 0 0 ${cx + R},${b} L${cx + R},${t}`, "ln"), f.path(`M${cx - R},${t} A${R},${R * 0.28} 0 0 0 ${cx + R},${t} A${R},${R * 0.28} 0 0 0 ${cx - R},${t} Z`, "obj"), f.line(cx, t, cx + R, t, "ln"), f.text(cx + R / 2, t - 8, v.r + " m", { size: 12, halo: true }), f.text(cx - R - 24, t + H / 2, v.h + " m", { size: 12 }));
         return s; } },
     { vars: { s: { values: [2, 3] }, m: { min: 3, max: 8 }, n: { min: 2, max: 6 }, p: { min: 2, max: 4 } }, where: ["m > n"], parts: sekP,

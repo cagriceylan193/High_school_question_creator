@@ -26,7 +26,7 @@
       return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy) < 9;
     }));
     for (let x = Math.ceil(x0 / ax) * ax; x <= x1; x += ax) s.add(f.line(X(x), Y(y0), X(x), Y(y1), "grid"), x && !dolu(X(x), Y(0) + 11) ? f.text(X(x), Y(0) + 11, f.n(x), { size: 10, halo: true }) : "");
-    for (let y = Math.ceil(y0 / ay) * ay; y <= y1; y += ay) s.add(f.line(X(x0), Y(y), X(x1), Y(y), "grid"), y && !dolu(X(0) - 10, Y(y)) ? f.text(X(0) - 10, Y(y), f.n(y), { size: 10, halo: true }) : "");
+    for (let y = Math.ceil(y0 / ay) * ay; y <= y1; y += ay) s.add(f.line(X(x0), Y(y), X(x1), Y(y), "grid"), y && !(y === -1 && X(1) - X(0) < 28 && Y(0) - Y(1) < 18) && !dolu(X(0) - 10, Y(y)) ? f.text(X(0) - 10, Y(y), f.n(y), { size: 10, halo: true }) : "");
     s.add(f.arrow(X(x0), Y(0), X(x1) + 10, Y(0), "ln", 7), f.arrow(X(0), Y(y0), X(0), Y(y1) - 9, "ln", 7), f.text(X(x1) + 9, Y(0) - 11, o.xAd || "x", { size: 12 }), f.text(X(0) + 13, Y(y1) - 8, o.yAd || "y", { size: 12, a: "start" }));
     return { X, Y };
   };
@@ -78,7 +78,7 @@
     (v, f) => { const k = v.k, pts = [[v.z1 - 1, k - 2], [v.z1 + v.g, k + 2 * v.g], [v.z2 + v.h, k - 2 * v.h], [v.z3 + 1, k + 2]], x0 = Math.min(-1, v.z1 - 2), x1 = Math.max(1, v.z3 + 2), s = f.svg(320, 224), d = duzlem(f, s, x0, x1, -6, 6, { cizgi: [pts] }); kirik(f, s, d, pts); return s; },
     (v, f) => { const s = f.svg(320, 224), pts = [[v.a, v.p], [v.m, v.q], [v.b, v.r]], d = duzlem(f, s, -6, 6, -6, 7, { cizgi: [pts] }); kirik(f, s, d, pts); s.add(f.circle(d.X(v.b), d.Y(v.r), 4.5, "obj")); return s; },
     (v, f) => { const w = [v.w1, v.w2, v.w3, v.w4, v.w5], h = [5, 2, 4, 4, 1, 3], pts = []; let t = 0; h.forEach((y, i) => { pts.push([t, y]); t += w[i] || 0; });
-      const s = f.svg(320, 196), d = duzlem(f, s, 0, t + 1, 0, 6, { H: 150, ay: 6, xAd: "t (s)", yAd: L(f, "yükseklik", "height", "Höhe") });
+      const s = f.svg(320, 196), d = duzlem(f, s, 0, t + 1, 0, 6, { H: 150, ay: 7, xAd: "t (s)", yAd: L(f, "yükseklik", "height", "Höhe") });
       for (let i = 1; i < t + 1; i += 1) if (i > 0) s.add(f.text(d.X(i), d.Y(0) + 11, f.n(i), { size: 10 }));
       kirik(f, s, d, pts); return s; },
     (v, f) => { const a = [v.a0, v.a1, v.a2, v.a3], A = a.map((y, i) => [2 * i, y]), B = [0, 1, 2, 3].map((i) => [2 * i, v.c + 2 * v.e * i]), s = f.svg(320, 224), d = duzlem(f, s, 0, 7, 0, 18, { ay: 2, xAd: L(f, "saat", "hour", "Uhr"), yAd: "°C" });
