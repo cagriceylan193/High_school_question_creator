@@ -569,5 +569,10 @@
     "matematik-11-fonksiyon-tasarim.js": "11 ayt",
     "matematik-11-mutlak-saha.js": "11 ayt",
     "matematik-11-veri-gunluk.js": "11 ayt",
+    "matematik-11-denklem-saha.js": "11 ayt",
+    "matematik-11-dortgen-saha.js": "11 ayt",
+    "matematik-12-limit-saha.js": "12 ayt",
+    "matematik-12-polinom-saha.js": "12 ayt",
+    "matematik-11-analitik-saha.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
