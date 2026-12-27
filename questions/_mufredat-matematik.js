@@ -720,4 +720,8 @@ QB.curriculum({
   "mat-11-dortgen-saha-orta": 11,
   "mat-11-dortgen-saha-zor": 11,
   "yazili-mat-11-dortgen-saha": 11,
+  "mat-12-limit-saha-kolay": 12,
+  "mat-12-limit-saha-orta": 12,
+  "mat-12-limit-saha-zor": 12,
+  "yazili-mat-12-limit-saha": 12,
 });
