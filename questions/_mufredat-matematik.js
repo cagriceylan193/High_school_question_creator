@@ -816,4 +816,8 @@ QB.curriculum({
   "mat-11-trig-atolye-orta": 11,
   "mat-11-trig-atolye-zor": 11,
   "yazili-mat-11-trig-atolye": 11,
+  "mat-11-log-atolye-kolay": 11,
+  "mat-11-log-atolye-orta": 11,
+  "mat-11-log-atolye-zor": 11,
+  "yazili-mat-11-log-atolye": 11,
 });
