@@ -598,5 +598,10 @@
     "matematik-10-tablo-agirlik-bolen.js": "10 tyt",
     "matematik-9-kod-kutu-deney.js": "9 tyt",
     "matematik-11-korelasyon-paralel-islem.js": "11 ayt",
+    "matematik-9-aci-kenar-benzer-aralik.js": "9 tyt",
+    "matematik-10-bolen-agac-sayma.js": "10 tyt",
+    "matematik-10-nitel-rasyonel-sayma.js": "10 tyt",
+    "matematik-11-ustel-log-trig-model.js": "11 ayt",
+    "matematik-9-bilimsel-niceleyici-algoritma.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
