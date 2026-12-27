@@ -593,6 +593,11 @@
     "matematik-11-egilim-bolge-bileske.js",
     "matematik-12-hazir-veri-dizi.js",
     "matematik-12-polinom-rasyonel-asimptot.js",
+    "matematik-12-sureklilik-turevlenebilir.js",
+    "matematik-11-trig-artan-ters.js",
+    "matematik-10-tablo-agirlik-bolen.js",
+    "matematik-9-kod-kutu-deney.js",
+    "matematik-11-korelasyon-paralel-islem.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

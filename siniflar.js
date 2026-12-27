@@ -593,5 +593,10 @@
     "matematik-11-egilim-bolge-bileske.js": "11 ayt",
     "matematik-12-hazir-veri-dizi.js": "12 ayt",
     "matematik-12-polinom-rasyonel-asimptot.js": "12 ayt",
+    "matematik-12-sureklilik-turevlenebilir.js": "12 ayt",
+    "matematik-11-trig-artan-ters.js": "11 ayt",
+    "matematik-10-tablo-agirlik-bolen.js": "10 tyt",
+    "matematik-9-kod-kutu-deney.js": "9 tyt",
+    "matematik-11-korelasyon-paralel-islem.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
