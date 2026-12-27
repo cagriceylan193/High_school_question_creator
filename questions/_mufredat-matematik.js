@@ -740,4 +740,8 @@ QB.curriculum({
   "mat-12-cember-saha-orta": 12,
   "mat-12-cember-saha-zor": 12,
   "yazili-mat-12-cember-saha": 12,
+  "mat-12-kati-saha-kolay": 12,
+  "mat-12-kati-saha-orta": 12,
+  "mat-12-kati-saha-zor": 12,
+  "yazili-mat-12-kati-saha": 12,
 });
