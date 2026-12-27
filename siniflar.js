@@ -603,5 +603,10 @@
     "matematik-10-nitel-rasyonel-sayma.js": "10 tyt",
     "matematik-11-ustel-log-trig-model.js": "11 ayt",
     "matematik-9-bilimsel-niceleyici-algoritma.js": "9 tyt",
+    "matematik-9-model-donusum-pisagor.js": "9 tyt",
+    "matematik-11-dortgen-isaret-ozel.js": "11 ayt",
+    "matematik-10-dikme-karekok-ters.js": "10 tyt",
+    "matematik-11-kotanjant-ustel-tanim.js": "11 ayt",
+    "matematik-9-sifre-orneklem-islem.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

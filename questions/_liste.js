@@ -603,6 +603,11 @@
     "matematik-10-nitel-rasyonel-sayma.js",
     "matematik-11-ustel-log-trig-model.js",
     "matematik-9-bilimsel-niceleyici-algoritma.js",
+    "matematik-9-model-donusum-pisagor.js",
+    "matematik-11-dortgen-isaret-ozel.js",
+    "matematik-10-dikme-karekok-ters.js",
+    "matematik-11-kotanjant-ustel-tanim.js",
+    "matematik-9-sifre-orneklem-islem.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
