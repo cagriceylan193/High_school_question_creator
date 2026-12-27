@@ -589,5 +589,10 @@
     "matematik-12-kati-atolye.js": "12 ayt",
     "matematik-12-limit-atolye.js": "12 ayt",
     "matematik-11-denklem-atolye.js": "11 ayt",
+    "matematik-12-cember-atolye.js": "12 ayt",
+    "matematik-12-dizi-atolye.js": "12 ayt",
+    "matematik-12-turev-atolye.js": "12 ayt",
+    "matematik-11-olasilik-atolye.js": "11 ayt",
+    "matematik-11-analitik-atolye.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
