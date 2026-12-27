@@ -698,4 +698,13 @@ QB.curriculum({
   "yazili-mat-9-cebir-model": 9,
   "mat-9-sayi-zor-uc": 9,
   "mat-9-esitsizlik-yargi": 9,
+  "mat-10-veri-orta-dort": 10,
+  "mat-10-mutlak-kolay-iki": 10,
+  "mat-10-mutlak-yargi-dort": 10,
+  "mat-10-problem-orta-dort": 10,
+  "mat-10-problem-yargi-dort": 10,
+  "yazili-mat-10-cebir-kesif": 10,
+  "yazili-mat-10-geometri-ispat": 10,
+  "mat-10-analitik-kolay-dort": 10,
+  "mat-10-analitik-orta-dort": 10,
 });
