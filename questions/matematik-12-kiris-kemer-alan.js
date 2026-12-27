@@ -182,7 +182,7 @@
 
   // ---------- 3) İki eğri arasındaki alan ----------
   add({
-    id: "mat-12-iki-egri-alan", topic: "mat-analiz", level: 3,
+    id: "mat-12-iki-egri-alan", topic: "mat-analiz", grade: 11, level: 3,
     ...K({ i: { min: 1, max: 6 }, a: "pick(i, 3, 2, 3, 3, 2, 3)", k: "pick(i, 2, 3, 4, 6, 6, 1)", x: "a * k * k * k / 6", d1: "a * k * k * k / 2", d2: "a * k * k * k / 3", d3: "a * k * k / 2", d4: "a * k * k * k / 6 + a" }, ["i != 6"],
       T("Şekilde y = {=a*k}x doğrusu ile y = {a}x² parabolü arasında kalan taralı bölgenin alanı kaç birimkaredir?",
         "What is the area of the shaded region between the line y = {=a*k}x and the parabola y = {a}x², in square units?",

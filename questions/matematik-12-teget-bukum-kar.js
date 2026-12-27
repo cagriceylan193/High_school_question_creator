@@ -139,7 +139,7 @@
   const FX = T("f(x) = x³ − {B}x² + {C}x + {Dd}", "f(x) = x³ − {B}x² + {C}x + {Dd}", "f(x) = x³ − {B}x² + {C}x + {Dd}");
   const fx = (t) => T(t.tr.replace("§", FX.tr), t.en.replace("§", FX.en), t.de.replace("§", FX.de));
   add({
-    id: "mat-12-bukum-grafik", topic: "mat-analiz", level: 2,
+    id: "mat-12-bukum-grafik", topic: "mat-analiz", grade: 11, level: 2,
     ...K({ ...BK, x: "p", d1: "3 * p", d2: "2 * p", d3: "p + 1", d4: "p + 2" }, BKW,
       fx(T("Grafiği şekilde verilen § fonksiyonunun büküm noktasının apsisi kaçtır?",
         "What is the x-coordinate of the inflection point of §, whose graph is shown?",

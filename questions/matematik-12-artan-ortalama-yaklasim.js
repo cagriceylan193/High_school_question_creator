@@ -120,7 +120,7 @@
   // ---------- 2) Ortalama değer ----------
   const HZ = { tr: "m/s", en: "m/s", de: "m/s" };
   add({
-    id: "mat-12-integral-ortalama", topic: "mat-analiz", level: 2,
+    id: "mat-12-integral-ortalama", topic: "mat-analiz", grade: 11, level: 2,
     ...K({ c: { min: 2, max: 6 }, T: { min: 2, max: 12 }, x: "c * T / 2", d1: "c * T", d2: "c * T * T / 2", d3: "c", d4: "x + 1" }, ["(c * T) % 2 == 0"],
       T("Bir aracın hızı v(t) = {c}t m/s olarak artıyor (şekil). İlk {T} saniyedeki ortalama hızı kaç m/s'dir? (Ortalama hız = toplam yol ÷ süre)",
         "A vehicle's speed grows as v(t) = {c}t m/s (figure). What is its average speed over the first {T} seconds, in m/s? (Average speed = total distance ÷ time)",

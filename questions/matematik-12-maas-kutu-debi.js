@@ -176,7 +176,7 @@
   // ---------- 3) Yağmur debisi ve integral ----------
   const LT = { tr: "L", en: "L", de: "L" };
   add({
-    id: "mat-12-yagmur-debi", topic: "mat-analiz", level: 2,
+    id: "mat-12-yagmur-debi", topic: "mat-analiz", grade: 11, level: 2,
     ...K({ r: { min: 4, max: 20 }, t1: { min: 2, max: 10 }, j: { min: 1, max: 5 }, t2: "2 * j", x: "r * t1 + r * t2 / 2", d1: "r * (t1 + t2)", d2: "r * t1", d3: "r * t2 / 2", d4: "r * (t1 + t2) / 2" }, [],
       T("Bir yağmur deposuna giren suyun akış hızı (L/dk) şekildeki grafikte verilmiştir: {t1} dakika boyunca dakikada {r} L, sonra {t2} dakikada düzgün biçimde azalarak sıfır. Depoya toplam kaç litre su girmiştir?",
         "The graph shows the flow rate (L/min) into a rain tank: {r} L per minute for {t1} minutes, then falling steadily to zero over {t2} minutes. How many litres flowed in altogether?",

@@ -78,7 +78,7 @@
   // ---------- 1) Hız-zaman grafiğinde alan ----------
   const YAMUK = { V: { values: [4, 6, 8, 10, 12, 16, 20] }, t1: { min: 1, max: 4 }, dt: { min: 1, max: 6 }, t4: { min: 1, max: 4 } };
   add({
-    id: "mat-12-hiz-alan", topic: "mat-analiz", level: 2,
+    id: "mat-12-hiz-alan", topic: "mat-analiz", grade: 11, level: 2,
     ...K({ ...YAMUK, x: "V * (t1 + 2 * dt + t4) / 2", d1: "V * (t1 + dt + t4)", d2: "V * dt", d3: "V * (t1 + dt)", d4: "V * (t1 + 2 * dt + t4) / 2 + V" }, [],
       T("Doğrusal bir yolda giden bir aracın hız-zaman grafiği şekilde verilmiştir. Araç 0 ile {=t1+dt+t4}. saniyeler arasında kaç metre yol almıştır?",
         "The figure shows the velocity-time graph of a car on a straight road. How many metres does the car travel between second 0 and second {=t1+dt+t4}?",
