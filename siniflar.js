@@ -552,5 +552,11 @@
     "matematik-10-analitik-yargi.js": "10 tyt",
     "matematik-10-geometri-yargi-acik.js": "10 tyt",
     "matematik-10-kati-acik.js": "10 tyt",
+    "matematik-9-sayi-cebir-yargi.js": "9 tyt",
+    "matematik-9-kume-fonksiyon-yargi.js": "9 tyt",
+    "matematik-9-geometri-kolay-veri.js": "9 tyt",
+    "matematik-10-cebir-yargi-acik.js": "10 tyt",
+    "matematik-10-trig-fonksiyon-acik.js": "10 tyt",
+    "matematik-10-veri-problem.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
