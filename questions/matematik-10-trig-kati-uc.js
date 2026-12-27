@@ -34,6 +34,7 @@
   const yazi = (text, model, rubric) => ({ kind: "text", points: undefined, unit: undefined, answer: undefined, text: L3(...text), solution: undefined, partial: undefined, model: L3(...model), rubric: rubric.map((r) => ({ points: 1, text: L3(...r) })) });
   const PI = T("(π = 3 alınız.)", "(Take π = 3.)", "(Nimm π = 3.)");
   const gir = (tr, en, de) => T(tr + " " + PI.tr + " Aşağıdaki soruları cevaplayınız.", en + " " + PI.en + " Answer the questions below.", de + " " + PI.de + " Beantworte die folgenden Fragen.");
+  const duz = (tr, en, de) => T(tr + " Aşağıdaki soruları cevaplayınız.", en + " Answer the questions below.", de + " Beantworte die folgenden Fragen.");
   const elips = (f, cx, cy, rx, ry, cls) => f.path(`M${cx - rx},${cy} A${rx},${ry} 0 1 0 ${cx + rx},${cy} A${rx},${ry} 0 1 0 ${cx - rx},${cy} Z`, cls || "ln");
 
   // açı yayı (t0 → t1, matematik yönünde, radyan)
@@ -58,7 +59,7 @@
         const s = f.svg(320, 190), al = Math.asin(v.p / v.q), c = [160, 95], ux = Math.cos(al), uy = -Math.sin(al), yari = Math.min((110 * v.x) / v.d, 74 / Math.sin(al), 140);
         const A = [50, 95], C = [270, 95], B = [c[0] - yari * ux, c[1] - yari * uy], D = [c[0] + yari * ux, c[1] + yari * uy];
         s.add(f.poly([A, B, C, D], "liq"), f.polyline([A, B, C, D, A], "ln"), f.line(A[0], A[1], C[0], C[1], "dash"), f.line(B[0], B[1], D[0], D[1], "dash"), yay(f, c[0], c[1], 20, 0, al));
-        s.add(et(f, 40, 99, "A"), et(f, B[0] - 6, B[1] + 14, "B"), et(f, 282, 99, "C"), et(f, D[0] + 6, D[1] - 6, "D"), et(f, c[0] + 30, c[1] - 7, "α"), et(f, 100, 110, "|AC| = " + v.d + " cm"));
+        s.add(et(f, 40, 99, "A"), et(f, B[0] - 6, B[1] + 14, "B"), et(f, 282, 99, "C"), et(f, D[0] + 6, D[1] - 6, "D"), et(f, c[0] + 30, c[1] - 7, "α"), et(f, 66, 26, "|AC| = " + v.d + " cm"));
         return s;
       } }),
     // --- direk ve iki tel: sinüs teoremi ---
@@ -140,7 +141,7 @@
         const s = f.svg(320, 206), k = Math.min(70 / v.r, 150 / (v.h + v.c)), R = v.r * k, H = v.h * k, C = v.c * k, cx = 140, y = 22;
         s.add(f.rect(cx - R, y, 2 * R, H, "liq"), f.poly([[cx - R, y + H], [cx + R, y + H], [cx, y + H + C]], "liq2"));
         s.add(f.line(cx - R, y, cx - R, y + H, "ln"), f.line(cx + R, y, cx + R, y + H, "ln"), f.polyline([[cx - R, y + H], [cx, y + H + C], [cx + R, y + H]], "ln"), elips(f, cx, y, R, Math.min(10, R * 0.2)), elips(f, cx, y + H, R, Math.min(10, R * 0.2), "dash"), f.line(cx, y, cx + R, y, "dash"));
-        s.add(et(f, cx + R / 2, y - Math.min(10, R * 0.2) - 6, v.r + " m"), f.dimV(cx + R + 18, y, y + H, v.h + " m"), f.dimV(cx + R + 18, y + H, y + H + C, v.c + " m"));
+        s.add(et(f, cx + R / 2, y - Math.min(10, R * 0.2) - 9, v.r + " m"), f.dimV(cx + R + 18, y, y + H, v.h + " m"), f.dimV(cx + R + 18, y + H, y + H + C, v.c + " m"));
         return s;
       },
       parts: [
@@ -157,14 +158,14 @@
     {
       vars: { i: { min: 1, max: 5 }, k: { min: 1, max: 2 }, y: "pick(i, 3, 4, 6, 5, 8) * k", h: "pick(i, 4, 3, 8, 12, 6) * k", l: "pick(i, 5, 5, 10, 13, 10) * k", a: "2 * y", n: { values: [10, 12, 15, 20] } },
       where: ["(a * a * h) % 3 == 0"],
-      text: gir("Bir çardağın çatısı, tabanı kenarı {a} dm olan kare, yüksekliği {h} dm olan düzgün kare piramit biçimindedir (şekil). Yalnız dört yan yüz kiremitle kaplanacaktır.",
+      text: duz("Bir çardağın çatısı, tabanı kenarı {a} dm olan kare, yüksekliği {h} dm olan düzgün kare piramit biçimindedir (şekil). Yalnız dört yan yüz kiremitle kaplanacaktır.",
         "The roof of a pavilion is a right square pyramid with base side {a} dm and height {h} dm (figure). Only the four lateral faces are tiled.",
         "Das Dach eines Pavillons ist eine gerade quadratische Pyramide mit Grundkante {a} dm und Höhe {h} dm (Abbildung). Nur die vier Seitenflächen werden gedeckt."),
       figure: (v, f) => {
         const s = f.svg(320, 190), k = Math.min(150 / v.a, 120 / v.h), w = v.a * k, H = v.h * k, cx = 140, yb = 160, dx = w * 0.3, dy = w * 0.2;
         const A = [cx - w / 2 - dx / 2, yb], B = [cx + w / 2 - dx / 2, yb], C = [cx + w / 2 + dx / 2, yb - dy], D = [cx - w / 2 + dx / 2, yb - dy], O = [cx, yb - dy / 2], Tp = [cx, yb - dy / 2 - H];
         s.add(f.poly([A, B, Tp], "liq"), f.poly([B, C, Tp], "liq2"), f.polyline([A, B, C, Tp, A], "ln"), f.line(B[0], B[1], Tp[0], Tp[1], "ln"), f.polyline([A, D, C], "dash"), f.line(D[0], D[1], Tp[0], Tp[1], "dash"), f.line(O[0], O[1], Tp[0], Tp[1], "dash"));
-        s.add(f.dimH(A[0], B[0], yb + 18, v.a + " dm", true), f.dimV(C[0] + 24, Tp[1], O[1], v.h + " dm"));
+        s.add(f.dimH(A[0], B[0], yb + 12, "", true), et(f, (A[0] + B[0]) / 2, yb + 26, v.a + " dm"), f.dimV(C[0] + 24, Tp[1], O[1], v.h + " dm"));
         return s;
       },
       parts: [
@@ -211,7 +212,7 @@
       figure: (v, f) => {
         const s = f.svg(320, 198), k = Math.min(75 / v.R, 140 / v.H), R = v.R * k, H = v.H * k, cx = 140, y = 32, ry = R * 0.2;
         s.add(f.poly([[cx - R, y], [cx + R, y], [cx, y + H]], "liq"), f.polyline([[cx - R, y], [cx, y + H], [cx + R, y]], "ln"), elips(f, cx, y, R, ry), f.line(cx, y, cx + R, y, "dash"), f.line(cx, y, cx, y + H, "dash"));
-        s.add(et(f, cx + R / 2, y - ry - 6, v.R + " cm"), f.dimV(cx + R + 20, y, y + H, v.H + " cm"));
+        s.add(et(f, cx + R / 2, y - ry - 9, v.R + " cm"), f.dimV(cx + R + 20, y, y + H, v.H + " cm"));
         return s;
       },
       parts: [
@@ -228,7 +229,7 @@
     {
       vars: { a: { min: 8, max: 12 }, b: { min: 4, max: 8 }, p: { min: 2, max: 4 }, h: { min: 5, max: 12 } },
       where: ["b < a - 1"],
-      text: gir("Bir heykel kaidesi, üst üste iki kare dik prizmadan oluşuyor: alttaki bloğun taban kenarı {a} dm, yüksekliği {p} dm; üstte ortalanmış bloğun taban kenarı {b} dm, yüksekliği {h} dm'dir (şekil). Taş 1 dm³ başına 3 kg'dır.",
+      text: duz("Bir heykel kaidesi, üst üste iki kare dik prizmadan oluşuyor: alttaki bloğun taban kenarı {a} dm, yüksekliği {p} dm; üstte ortalanmış bloğun taban kenarı {b} dm, yüksekliği {h} dm'dir (şekil). Taş 1 dm³ başına 3 kg'dır.",
         "A statue pedestal consists of two square prisms: the lower block has base side {a} dm and height {p} dm; centred on it, the upper block has base side {b} dm and height {h} dm (figure). The stone weighs 3 kg per dm³.",
         "Ein Statuensockel besteht aus zwei quadratischen Prismen: unten Grundkante {a} dm, Höhe {p} dm; mittig darauf oben Grundkante {b} dm, Höhe {h} dm (Abbildung). Der Stein wiegt 3 kg pro dm³."),
       figure: (v, f) => {
@@ -237,7 +238,7 @@
         kutu3(A, cx - A / 2, y0, P);
         const x2 = cx - A / 2 + (A * 0.28 - B * 0.28) / 2 + (A - B) / 2, y2 = y0 - P - ((A - B) * 0.28 * 0.7) / 2;
         kutu3(B, x2, y2, H);
-        s.add(f.dimH(cx - A / 2, cx + A / 2, y0 + 16, v.a + " dm", true), f.dimV(cx - A / 2 - 16, y0 - P, y0, v.p + " dm", true), f.dimV(x2 - 14, y2 - H, y2, v.h + " dm", true), et(f, x2 + B / 2, y2 - H + 14, v.b + " dm"));
+        s.add(f.dimH(cx - A / 2, cx + A / 2, y0 + 10, "", true), et(f, cx, y0 + 24, v.a + " dm"), f.dimV(cx - A / 2 - 16, y0 - P, y0, v.p + " dm", true), f.dimV(x2 - 14, y2 - H, y2, v.h + " dm", true), et(f, x2 + B / 2, y2 - H + 14, v.b + " dm"));
         return s;
       },
       parts: [
@@ -292,7 +293,7 @@
         const d = duzlem(f, s, x0 - 1, x1 + 1, Math.min(bot, -2), top, { h: 150, x0: 48, w: 224 });
         s.add(d.egri((x) => v.m * x + v.n, x0, x1));
         nokta(f, s, d.P(0, v.n));
-        s.add(et(f, d.X(0) - 7, d.Y(v.n) - 4, String(v.n), { a: "end" }), et(f, d.X(x1) - 6, d.Y(top) + 6, "y = f(x)", { a: "end" }));
+        s.add(et(f, d.X(0) - 7, d.Y(v.n) - 4, String(v.n), { a: "end" }), et(f, d.X(x1) - 24, d.Y(top) + 6, "y = f(x)", { a: "end" }));
         return s;
       }),
     // --- tek fonksiyon grafiği ---
@@ -340,7 +341,7 @@
         const s = f.svg(320, 180), d = duzlem(f, s, -1, v.a + 12, 0, v.b + 4.5, { h: 120, x0: 46, w: 232 });
         s.add(d.egri((x) => Math.sqrt(Math.max(0, x - v.a)) + v.b, v.a, v.a + 11));
         nokta(f, s, d.P(v.a, v.b));
-        s.add(et(f, d.X(v.a) + 4, d.Y(v.b) + 15, "(" + v.a + ", " + v.b + ")", { a: "start" }), et(f, d.X(v.a + 9), d.Y(v.b + 3) - 12, "y = f(x)"));
+        s.add(et(f, d.X(v.a) + 9, d.Y(v.b) - 1, "(" + v.a + ", " + v.b + ")", { a: "start" }), et(f, d.X(v.a + 9), d.Y(v.b + 3) - 12, "y = f(x)"));
         return s;
       }),
   ];

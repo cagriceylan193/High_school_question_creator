@@ -63,7 +63,7 @@
         const fn = (x) => v.m * x + v.n;
         p.s.add(f.line(p.X(13), p.Y(fn(13)), p.X(36), p.Y(fn(36)), "plot"));
         DX.forEach((x, i) => p.s.add(f.circle(p.X(x), p.Y(fn(x) + OFF[v.w - 1][i] * top * 0.075), 3.2, "dot")));
-        [[15, "A"], [35, "B"]].forEach(([x, ad]) => p.s.add(f.circle(p.X(x), p.Y(fn(x)), 3.5, "obj"), et(f, p.X(x) - 3, p.Y(fn(x)) - 9, ad)));
+        [[15, "A"], [35, "B"]].forEach(([x, ad]) => p.s.add(f.circle(p.X(x), p.Y(fn(x)), 3.5, "obj"), et(f, p.X(x) + (ad === "A" ? -8 : 11), p.Y(fn(x)) + (ad === "A" ? -11 : 13), ad)));
         return p.s;
       },
       parts: [
@@ -110,7 +110,7 @@
         const fn = (x) => v.e * (v.z - x);
         p.s.add(f.line(p.X(0.5), p.Y(fn(0.5)), p.X(9.5), p.Y(fn(9.5)), "plot"));
         [[1, 1], [3, -1], [4, 1], [5, -1], [7, 1], [9, -1]].forEach(([x, i]) => p.s.add(f.circle(p.X(x), p.Y(fn(x) + i * top * 0.05), 3.2, "dot")));
-        [[2, "A"], [8, "B"]].forEach(([x, ad]) => p.s.add(f.circle(p.X(x), p.Y(fn(x)), 3.5, "obj"), et(f, p.X(x), p.Y(fn(x)) - 10, ad)));
+        [[2, "A"], [8, "B"]].forEach(([x, ad]) => p.s.add(f.circle(p.X(x), p.Y(fn(x)), 3.5, "obj"), et(f, p.X(x), p.Y(fn(x)) - 14, ad)));
         return p.s;
       },
       parts: [
@@ -180,7 +180,7 @@
       L3(["{d} / ({v} + a) + {d} / ({v} − a) = {Tt}.", "{=2*d} · {v} = {Tt} · ({=v*v} − a²).", "a² = {=x*x}, a = {x} km/sa."],
         ["{d} / ({v} + a) + {d} / ({v} − a) = {Tt}.", "{=2*d} · {v} = {Tt} · ({=v*v} − a²).", "a² = {=x*x}, a = {x} km/h."],
         ["{d} / ({v} + a) + {d} / ({v} − a) = {Tt}.", "{=2*d} · {v} = {Tt} · ({=v*v} − a²).", "a² = {=x*x}, a = {x} km/h."]),
-      { unit: "km/h", kesir: true, figure: (v, f) => {
+      { unit: T("km/sa", "km/h", "km/h"), kesir: true, figure: (v, f) => {
         const s = f.svg(320, 130);
         s.add(f.rect(10, 34, 300, 60, "liq"), f.line(10, 34, 310, 34, "ln"), f.line(10, 94, 310, 94, "ln"));
         [44, 130, 216].forEach((x) => s.add(f.arrow(x, 80, x + 50, 80, "thin", 6)));
@@ -210,7 +210,7 @@
       L3(["v/{a} + v²/{b} ≤ {D} eşitsizliği {=b} ile çarpılır: v² + {=b/a}v − {=b*D} ≤ 0.", "(v − {x})(v + {=x+b/a}) ≤ 0 ve v > 0: en çok {x} km/sa."],
         ["Multiply v/{a} + v²/{b} ≤ {D} by {b}: v² + {=b/a}v − {=b*D} ≤ 0.", "(v − {x})(v + {=x+b/a}) ≤ 0 with v > 0: at most {x} km/h."],
         ["v/{a} + v²/{b} ≤ {D} mit {b} multiplizieren: v² + {=b/a}v − {=b*D} ≤ 0.", "(v − {x})(v + {=x+b/a}) ≤ 0 und v > 0: höchstens {x} km/h."]),
-      { unit: "km/h", figure: (v, f) => {
+      { unit: T("km/sa", "km/h", "km/h"), figure: (v, f) => {
         const s = f.svg(320, 108);
         s.add(f.line(10, 72, 310, 72, "ln thick"), f.rect(16, 46, 52, 18, "liq2"), f.rect(28, 34, 28, 12, "liq2"), f.circle(28, 67, 5, "dot"), f.circle(56, 67, 5, "dot"), f.arrow(74, 52, 108, 52, "plot", 7), et(f, 92, 40, "v"));
         s.add(f.line(280, 30, 280, 72, "ln thick"), f.rect(262, 30, 36, 16, "liq3"), f.dimH(68, 280, 90, "d ≤ " + v.D + " m", true));

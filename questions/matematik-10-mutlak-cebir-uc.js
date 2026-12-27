@@ -23,7 +23,7 @@
   const duzlem = (f, s, xmin, xmax, ymin, ymax, o = {}) => {
     const x0 = o.x0 || 40, y0 = o.y0 || 24, w = o.w || 240, h = o.h || 150;
     const X = (x) => x0 + ((x - xmin) / (xmax - xmin)) * w, Y = (y) => y0 + h - ((y - ymin) / (ymax - ymin)) * h;
-    s.add(f.arrow(x0 - 12, Y(0), x0 + w + 18, Y(0), "thin"), f.text(x0 + w + 16, Y(0) + 13, o.xad || "x", { size: 11 }), f.arrow(X(0), y0 + h + 10, X(0), y0 - 12, "thin"), f.text(X(0) - 11, y0 - 8, o.yad || "y", { size: 11, a: "end" }));
+    s.add(f.arrow(x0 - 12, Y(0), x0 + w + 18, Y(0), "thin"), f.text(x0 + w + 16, Y(0) + 13, o.xad || "x", { size: 11 }), f.arrow(X(0), y0 + h + 10, X(0), y0 - 12, "thin"), f.text(X(0) - (o.yad ? 12 : 11), y0 - 8, o.yad || "y", { size: 11, a: "end" }));
     const egri = (fn, a, b, cls) => f.polyline(Array.from({ length: 81 }, (_, i) => { const x = a + ((b - a) * i) / 80; return [X(x), Y(fn(x))]; }), cls || "plot");
     const iz = (x, y) => s.add(f.line(X(x), Y(0), X(x), Y(y), "dash"), f.line(X(0), Y(y), X(x), Y(y), "dash"));
     return { X, Y, P: (x, y) => [X(x), Y(y)], egri, iz };
@@ -179,7 +179,7 @@
         "A car moving at constant speed has distance d(t) = |{D} − {m} · t| kilometres to a station beside the straight road after t minutes.",
         "Ein mit konstanter Geschwindigkeit fahrendes Auto ist nach t Minuten d(t) = |{D} − {m} · t| Kilometer von einer Station an der geraden Straße entfernt."),
       figure: (v, f) => {
-        const T0 = v.D / v.m, { s, d } = grafik(f, 320, 186, 0, 2.15 * T0, 0, v.D * 1.3, { h: 128, w: 230, x0: 46, yad: "d (km)", xad: "t (min)" });
+        const T0 = v.D / v.m, { s, d } = grafik(f, 320, 186, 0, 2.15 * T0, 0, v.D * 1.3, { h: 128, w: 216, x0: 60, yad: "d (km)", xad: L(f, "t (dk)", "t (min)", "t (min)") });
         s.add(d.egri((t) => Math.abs(v.D - v.m * t), 0, T0, "plot"), d.egri((t) => Math.abs(v.D - v.m * t), T0, 2 * T0, "plot"), et(f, d.X(0) - 8, d.Y(v.D), String(v.D), { a: "end" }));
         return s;
       },
@@ -203,7 +203,7 @@
       figure: (v, f) => {
         const s = f.svg(320, 184), k = 220 / (2 * v.c), x0 = 50, yb = 158, ky = 120 / v.hh, X = (x) => x0 + x * k, Y = (y) => yb - y * ky, e = v.hh - 0.75 * v.c;
         s.add(f.poly([[X(0), Y(e)], [X(v.c), Y(v.hh)], [X(2 * v.c), Y(e)]], "liq"), f.polyline([[X(0), yb], [X(0), Y(e)], [X(v.c), Y(v.hh)], [X(2 * v.c), Y(e)], [X(2 * v.c), yb]], "ln"), f.line(20, yb, 300, yb, "ln thick"), f.line(X(v.c), Y(v.hh), X(v.c), yb, "dash"));
-        s.add(f.dimH(X(0), X(2 * v.c), yb + 18, 2 * v.c + " dm"), et(f, X(v.c) + 6, Y(v.hh) - 8, L(f, "mahya", "ridge", "First"), { a: "start" }), et(f, X(0) - 6, Y(e) - 4, L(f, "saçak", "eave", "Traufe"), { a: "end" }));
+        s.add(f.dimH(X(0), X(2 * v.c), yb + 12, ""), et(f, X(v.c), yb + 26, 2 * v.c + " dm"), et(f, X(v.c) + 6, Y(v.hh) - 8, L(f, "mahya", "ridge", "First"), { a: "start" }), et(f, X(0) - 6, Y(e) - 4, L(f, "saçak", "eave", "Traufe"), { a: "end" }));
         return s;
       },
       parts: [
@@ -224,7 +224,7 @@
         "The water depth in a harbour t hours after midnight (0 ≤ t ≤ 12) is modelled by h(t) = {A} − 0.5 · |t − {Tt}| metres.",
         "Die Wassertiefe in einem Hafen t Stunden nach Mitternacht (0 ≤ t ≤ 12) wird durch h(t) = {A} − 0,5 · |t − {Tt}| Meter beschrieben."),
       figure: (v, f) => {
-        const { s, d } = grafik(f, 320, 188, 0, 13, 0, v.A * 1.3, { h: 130, w: 232, x0: 46, yad: "h (m)", xad: "t (h)" });
+        const { s, d } = grafik(f, 320, 188, 0, 13, 0, v.A * 1.3, { h: 130, w: 232, x0: 46, yad: "h (m)", xad: L(f, "t (sa)", "t (h)", "t (h)") });
         const fn = (t) => v.A - 0.5 * Math.abs(t - v.Tt);
         s.add(d.egri(fn, 0, v.Tt), d.egri(fn, v.Tt, 12));
         d.iz(v.Tt, v.A);
