@@ -544,6 +544,7 @@
     "matematik-9-mantik-veri-yargi.js",
     "matematik-9-olasilik-kati-yargi.js",
     "matematik-9-sayi-cebir-yargi.js",
+    "matematik-9-kume-fonksiyon-yargi.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
