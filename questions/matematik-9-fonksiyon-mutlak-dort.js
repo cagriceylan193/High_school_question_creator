@@ -39,14 +39,14 @@
         ["{k} m³ kosten {=a*k} TL; danach kostet jeder m³ {b} TL.", "Ayşe: {k} + ({F} − {=a*k}) : {b} = {=k+e} m³.", "Can verbraucht {=(k+e)/2} m³, noch in der ersten Stufe: {=(k+e)/2} · {a} = {x} TL."])),
     scenarios: [
       {},
-      // k2: iki mum
-      K({ q: { min: 1, max: 4 }, z: { min: 1, max: 3 }, t: { min: 2, max: 6 }, m: { min: 2, max: 10 }, p: "q + z", tb: "t + m", HB: "q * tb", HA: "HB + z * t", ta: "HA / p", x: "HB - q * t", d1: "t", d2: "q * t", d3: "HA - q * t", d4: "HB / 2" }, ["HA % p == 0", "HA <= 40", "HA <= 9 * z * t", "10 * m * z >= p * tb"], "cm",
-        T("Grafik, aynı anda yakılan K ve L mumlarının boylarının zamana göre doğrusal değişimini göstermektedir. Mumlar yanarken boyları eşitlendiği anda her birinin boyu kaç cm'dir?",
-          "The graph shows how the lengths of candles K and L, lit at the same time, change linearly with time. How long is each candle, in cm, at the moment they are equally long while burning?",
-          "Der Graph zeigt, wie sich die Längen der gleichzeitig angezündeten Kerzen K und L linear mit der Zeit ändern. Wie lang ist jede Kerze in cm in dem Moment, in dem beide beim Brennen gleich lang sind?"),
-        T(["Saatte K mumu {HA} : {ta} = {p} cm, L mumu {HB} : {tb} = {q} cm kısalır.", "{HA} − {if:p==1|t|{p}t} = {HB} − {if:q==1|t|{q}t} denkleminden t = {t} saat.", "Ortak boy {HB} − {q} · {t} = {x} cm."],
-          ["Per hour K shrinks {HA} : {ta} = {p} cm and L shrinks {HB} : {tb} = {q} cm.", "{HA} − {if:p==1|t|{p}t} = {HB} − {if:q==1|t|{q}t} gives t = {t} h.", "Common length {HB} − {q} · {t} = {x} cm."],
-          ["Pro Stunde wird K um {HA} : {ta} = {p} cm und L um {HB} : {tb} = {q} cm kürzer.", "{HA} − {if:p==1|t|{p}t} = {HB} − {if:q==1|t|{q}t} ergibt t = {t} h.", "Gemeinsame Länge {HB} − {q} · {t} = {x} cm."])),
+      // k2: yükselen ve alçalan balon
+      K({ p: { values: [10, 20, 30] }, q: { values: [10, 20, 30] }, m: { min: 3, max: 8 }, j: { min: 1, max: 4 }, h0: { values: [40, 60, 80] }, HB: "h0 + (p + q) * m", D: "(p + q) * j", tt: "m + j + 1", KS: "h0 + p * tt", LS: "HB - q * tt", x: "m + j", d1: "m", d2: "m - j", d3: "j", d4: "2 * m + j" }, ["j < m", "m != 2 * j", "LS >= 0", "abs(KS - HB) >= HB / 10", "abs(LS - h0) >= HB / 10"], "dk",
+        T("Grafik, K balonunun yükselirken, L balonunun alçalırken yerden yüksekliğinin zamana göre doğrusal değişimini göstermektedir. İki balonun yükseklikleri arasındaki fark ikinci kez {D} m olduğunda harekete başlayalı kaç dakika geçmiştir?",
+          "The graph shows how the heights of balloon K, which is rising, and balloon L, which is descending, change linearly with time. How many minutes after the start is the difference of their heights {D} m for the second time?",
+          "Der Graph zeigt die linear veränderlichen Höhen des steigenden Ballons K und des sinkenden Ballons L. Nach wie vielen Minuten beträgt ihr Höhenunterschied zum zweiten Mal {D} m?"),
+        T(["K dakikada ({KS} − {h0}) : {tt} = {p} m yükselir, L ({HB} − {LS}) : {tt} = {q} m alçalır.", "Fark {=HB-h0} − {=p+q}t olarak azalır, sıfır olduktan sonra artar.", "İkinci kez: {=p+q}t − {=HB-h0} = {D}, t = {x} dk."],
+          ["K rises ({KS} − {h0}) : {tt} = {p} m per minute, L descends ({HB} − {LS}) : {tt} = {q} m.", "The difference {=HB-h0} − {=p+q}t falls to zero and then grows.", "Second time: {=p+q}t − {=HB-h0} = {D}, t = {x} min."],
+          ["K steigt ({KS} − {h0}) : {tt} = {p} m pro Minute, L sinkt ({HB} − {LS}) : {tt} = {q} m.", "Der Unterschied {=HB-h0} − {=p+q}t sinkt auf null und wächst dann.", "Zum zweiten Mal: {=p+q}t − {=HB-h0} = {D}, t = {x} min."])),
       // k3: parçalı grafikte f(x) = c
       K({ m1: { min: 1, max: 3 }, m2: { min: 1, max: 3 }, m3: { min: 1, max: 3 }, u: { min: 1, max: 4 }, w: { min: 1, max: 3 }, y: { min: 1, max: 2 }, e: { min: 1, max: 2 }, a: "u + m2 * w", H: "m1 * a", c: "m1 * u", r: "a + m1 * w", b: "r + m3 * y", h: "c - m2 * m3 * y", s: "b + m2 * y", n: "s + e", E: "c + m3 * e", x: "u + r + s", d1: "u + r", d2: "r + s", d3: "a + b", d4: "u + s" }, ["h >= 0", "n <= 18", "H <= 18", "E <= 18", "H - c >= 2"], "",
         T("Şekilde [0, {n}] aralığında tanımlı, doğrusal parçalardan oluşan f fonksiyonunun grafiği ve köşe noktaları verilmiştir. f(x) = {c} eşitliğini sağlayan x değerlerinin toplamı kaçtır?",
@@ -75,9 +75,9 @@
   }, [
     (v, f) => { const o = { x: 52, y: 26, w: 216, h: 130, xmax: 2 * v.k, ymax: (v.a + v.b) * v.k, xticks: [v.k, 2 * v.k], yticks: [v.a * v.k, (v.a + v.b) * v.k], xLabel: "m³", yLabel: "TL", pts: [[0, 0], [v.k, v.a * v.k], [2 * v.k, (v.a + v.b) * v.k]] };
       const s = f.svg(320, 180); s.add(f.graph(o)); return s; },
-    (v, f) => { const o = { x: 44, y: 28, w: 220, h: 132, xmax: v.tb, ymax: v.HA, xticks: [v.ta, v.tb], yticks: [v.HB, v.HA], xLabel: L(f, "saat", "h", "h"), yLabel: "cm", pts: [[0, v.HA], [v.ta, 0]] };
-      const s = f.svg(320, 184), E = eksen(o); s.add(f.cokluGrafik({ ...o, seriler: [{ pts: [[0, v.HB], [v.tb, 0]] }] }));
-      s.add(yaz(f, E.X(v.ta * 0.12) - 2, E.Y(v.HA * 0.88) - 9, "K", { cls: "b" }), yaz(f, E.X(v.tb * 0.8), E.Y(v.HB * 0.2) - 10, "L", { cls: "b" })); return s; },
+    (v, f) => { const o = { x: 48, y: 28, w: 222, h: 140, xmax: v.tt, ymax: Math.max(v.HB, v.KS), xticks: [v.tt], yticks: [v.h0, v.HB, v.KS, v.LS].filter((t) => t > 0), xLabel: L(f, "dk", "min", "min"), yLabel: "m", pts: [[0, v.h0], [v.tt, v.KS]] };
+      const s = f.svg(320, 192), E = eksen(o); s.add(f.cokluGrafik({ ...o, seriler: [{ pts: [[0, v.HB], [v.tt, v.LS]] }] }));
+      s.add(yaz(f, E.X(v.tt) + 10, E.Y(v.KS), "K", { cls: "b" }), yaz(f, E.X(v.tt) + 10, E.Y(v.LS), "L", { cls: "b" })); return s; },
     (v, f) => { const o = { x: 34, y: 28, w: 240, h: 150, xmax: v.n, ymax: Math.max(v.H, v.E) * 1.12, pts: [[0, 0], [v.a, v.H], [v.b, v.h], [v.n, v.E]] };
       const s = f.svg(320, 214), E = eksen(o), P = (x, y) => "(" + x + ", " + y + ")"; s.add(f.graph(o), f.line(E.X(0), E.Y(v.c), E.X(v.n), E.Y(v.c), "dash"));
       s.add(yaz(f, E.X(0) - 8, E.Y(v.c), "y = " + v.c, { a: "end", size: 11 }));

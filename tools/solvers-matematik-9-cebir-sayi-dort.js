@@ -11,8 +11,8 @@ const tara = (a, b) => seq(a * 20, b * 20).map((i) => i / 20);
 const model = [
   (s) => { const yeni = (x) => (x + s.a) * (x + s.b), ek = (x) => yeni(x) - x * x; return [() => yeni(s.k), () => ek(s.k), () => ilk((x) => ek(x) === s.S)]; },
   (s) => { let y, c; for (let i = 1; i <= 200; i++) for (let j = 1; j <= 200; j++) if (s.p * i + s.q * j === s.T1 && s.r * i + s.s * j === s.T2) { y = i; c = j; } return [() => c, () => y, () => top([y, y, y, y, c, c, c, c, c, c])]; },
-  (s) => { const A = (x) => top(Array(x).fill(s.ma)), B = (x) => s.fb + top(Array(x).fill(s.mb)); return [() => B(s.t), () => ilk((x) => B(x) < A(x)), () => ilk((x) => A(x + 1) > s.but)]; },
-  (s) => { const cop = (n) => { let t = 0; for (let i = 0; i < n; i++) t += i ? 5 : 6; return t; }; return [() => cop(s.a), () => ilk((n) => cop(n) === s.N), () => s.M - cop(ilk((n) => cop(n + 1) > s.M))]; },
+  (s) => { const kalan = (x) => s.V - top(Array(x).fill(s.r)); return [() => kalan(s.t), () => ilk((x) => kalan(x) < s.m), () => ilk((x) => kalan(x) + s.A === 0)]; },
+  (s) => { const sandalye = (n) => { let t = 2; for (let i = 0; i < n; i++) t += 2 + 2; return t; }; return [() => sandalye(s.a), () => ilk((n) => sandalye(n) === s.N), () => ilk((n) => sandalye(n) >= s.M)]; },
   (s) => { const F = (C) => (C * 18) / 10 + 32; return [() => F(s.c), () => ilk((C) => esit(F(C), s.F2)), () => ilk((C) => esit(F(C) - C, s.D))]; },
 ];
 S["yazili-mat-9-cebir-model"] = { parts: Object.fromEntries([0, 1, 2].map((i) => [i, (s) => model[(s.kurgu || 1) - 1](s)[i]()])) };
@@ -26,13 +26,7 @@ S["mat-9-sayi-zor-uc"] = (s) => {
     for (const x of tara(s.a, s.b).filter((v) => v < s.b)) for (const y of tara(s.c, s.d).filter((v) => v > s.c)) { const z = 2 * x - y; if (esit(z, Math.round(z))) g.add(Math.round(z)); }
     return g.size;
   }
-  if (k === 3) {
-    // p/q'nun uzun bölmesi 0,mnnn… veren en küçük paydalı kesir
-    const basamak = (p, q) => { let r = p; return seq(1, 8).map(() => { r *= 10; const d = Math.floor(r / q); r %= q; return d; }).join(""); };
-    const hedef = String(s.m) + String(s.n).repeat(7);
-    for (let q = 1; q <= 90; q++) for (let p = 1; p < q; p++) if (basamak(p, q) === hedef) return p + q;
-    return NaN;
-  }
+  if (k === 3) { const kk = Math.sqrt(s.P), n = seq(0, 100).find((i) => i <= kk && kk < i + 1); return Math.round((kk - n) * (kk + n) * 1e6) / 1e6; }
   if (k === 4) { let say = 2 ** s.a, dk = 0; while (say < 8 ** s.b) { say *= 4; dk += s.t; } return say === 8 ** s.b ? dk : NaN; }
   const uz = Math.sqrt(s.Q) - -Math.sqrt(s.P);
   return seq(0, 100).find((n) => n < uz && uz < n + 1);
@@ -55,8 +49,8 @@ S["mat-9-esitsizlik-yargi"] = { statements: (s) => {
     return [C.every((x) => x > s.u), agir(s.wv), s.s3 === 1 ? kalan.join() === C.join() : C.every((x) => esit((s.a - s.c) * x + s.b, s.d))];
   }
   if (k === 4) {
-    const enCok = (m) => ilk((n) => s.P + (n + 1) * m > s.C);
-    return [enCok(s.m) === s.N, 2 * enCok(s.m) === s.M, enCok(s.m + 5) === s.V];
+    const yeter = (x) => 2 * (x + (x + s.k)) <= s.Lt, enB = Math.max(...seq(0, 100).filter(yeter));
+    return [enB === s.N, yeter(s.V), enB * (enB + s.k) === s.AL];
   }
   const f = (x) => s.n - (s.n / s.r) * x, X = tara(-20, 30);
   const ayni = (a, b) => X.filter(a).join() === X.filter(b).join();

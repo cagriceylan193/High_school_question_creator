@@ -70,37 +70,37 @@
           ["Denklemlerden biri uygun sayıyla çarpılıp bir bilinmeyen yok edilir (ya da yerine koyma yapılır). Bulunan {a} ve {c} iki denklemde yerine yazılınca {T1} ve {T2} elde edilir.", "One equation is scaled to eliminate an unknown (or substitution is used). Putting {a} and {c} into both equations gives {T1} and {T2}.", "Man eliminiert durch Vervielfachen eine Unbekannte (oder setzt ein). {a} und {c} ergeben in beiden Gleichungen {T1} und {T2}."],
           [["İki bilinmeyenli iki denklem kurar.", "Sets up two equations in two unknowns.", "Stellt zwei Gleichungen auf."], ["Yok etme ya da yerine koyma yöntemini açıklar.", "Explains elimination or substitution.", "Erklärt das Verfahren."], ["Değerleri iki denklemde de sınar.", "Checks the values in both equations.", "Prüft beide Gleichungen."]]),
       ] },
-    // k3: eşitsizlikle karar (spor salonu)
-    { vars: { ma: { values: [250, 300, 350, 400] }, fark: { values: [40, 50, 60, 80] }, fb: { values: [300, 400, 500, 600] }, n: { min: 4, max: 9 }, mb: "ma - fark", k: "floor(fb / fark) + 1", t: { min: 6, max: 12 }, but: "n * ma + 100" }, where: ["mb > 0", "k <= 16", "t != k"],
-      text: gir("Bir spor salonunda A üyeliğinde kayıt ücreti yoktur ve aylık ücret {ma} TL'dir. B üyeliğinde bir defalık {fb} TL kayıt ücreti alınmakta, aylık ücret {mb} TL olmaktadır.",
-        "At a gym, plan A has no joining fee and costs {ma} TL a month. Plan B has a one-off joining fee of {fb} TL and costs {mb} TL a month.",
-        "Im Fitnessstudio hat Tarif A keine Aufnahmegebühr und kostet {ma} TL im Monat. Tarif B hat einmalig {fb} TL Aufnahmegebühr und kostet {mb} TL im Monat."),
+    // k3: eşitsizlikle su deposu
+    { vars: { r: { values: [15, 20, 25, 30, 40] }, t: { min: 3, max: 8 }, m: { values: [100, 150, 200] }, V: { values: [600, 750, 800, 900, 1000, 1200] }, A: { values: [200, 300, 400, 500] }, k: "floor((V - m) / r) + 1", tb: "(V + A) / r" }, where: ["(V + A) % r == 0", "V - t * r > m", "t != k"],
+      text: gir("Bir binanın su deposunda {V} litre su vardır ve depodan saatte {r} litre su kullanılmaktadır. Depodaki su {m} litrenin altına inince uyarı lambası yanmaktadır.",
+        "A building's water tank holds {V} litres and {r} litres are used per hour. A warning lamp lights when the water falls below {m} litres.",
+        "Der Wassertank eines Hauses enthält {V} Liter, pro Stunde werden {r} Liter verbraucht. Sinkt der Inhalt unter {m} Liter, leuchtet eine Warnlampe."),
       parts: [
-        num(2, "TL", "fb + t * mb", ["{t} aylık B üyeliği toplam kaç TL'dir?", "What does plan B cost in total for {t} months, in TL?", "Was kostet Tarif B für {t} Monate insgesamt in TL?"],
-          ["{fb} + {t} · {mb} = {=fb+t*mb} TL.", "{fb} + {t} · {mb} = {=fb+t*mb} TL.", "{fb} + {t} · {mb} = {=fb+t*mb} TL."]),
-        num(2, "", "k", ["B üyeliği kaçıncı aydan itibaren A üyeliğinden daha ucuz olur?", "From which month on is plan B cheaper than plan A?", "Ab dem wievielten Monat ist Tarif B billiger als Tarif A?"],
-          ["{fb} + {mb}x &lt; {ma}x ise {fark}x &gt; {fb}; en küçük tam x = {k}.", "{fb} + {mb}x &lt; {ma}x gives {fark}x &gt; {fb}; smallest integer x = {k}.", "{fb} + {mb}x &lt; {ma}x ergibt {fark}x &gt; {fb}; kleinstes ganzes x = {k}."]),
-        num(2, "", "n", ["Bütçesi {but} TL olan biri A üyeliğiyle en çok kaç ay spor yapabilir?", "With a budget of {but} TL, for how many months at most can someone train on plan A?", "Wie viele Monate kann man mit {but} TL höchstens mit Tarif A trainieren?"],
-          ["{ma}x ≤ {but} eşitsizliğinden en büyük tam x = {n}.", "{ma}x ≤ {but} gives the largest integer x = {n}.", "{ma}x ≤ {but} ergibt als größtes ganzes x = {n}."]),
-        metin(["Üyelik süresine göre hangi üyeliğin seçilmesi gerektiğini gerekçesiyle yazınız.", "State, with reasons, which plan to choose depending on the length of membership.", "Begründe, welcher Tarif je nach Mitgliedsdauer zu wählen ist."],
-          ["{k}. aydan kısa sürelerde A daha ucuz ya da eşittir; {k} ay ve daha uzun sürede B daha ucuzdur, çünkü her ay {fark} TL kazandırarak kayıt ücretini aşar.", "For fewer than {k} months A is cheaper or equal; from {k} months B is cheaper because the monthly saving of {fark} TL exceeds the joining fee.", "Unter {k} Monaten ist A billiger oder gleich; ab {k} Monaten ist B billiger, weil die Ersparnis von {fark} TL pro Monat die Gebühr übersteigt."],
-          [["Kısa sürede A'nın uygun olduğunu söyler.", "Says A suits short memberships.", "Nennt A für kurze Dauer."], ["Uzun sürede B'nin uygun olduğunu söyler.", "Says B suits long memberships.", "Nennt B für lange Dauer."], ["Sınırı {k}. ay olarak gerekçelendirir.", "Justifies the boundary at month {k}.", "Begründet die Grenze bei Monat {k}."]]),
+        num(2, "L", "V - t * r", ["{t} saat sonra depoda kaç litre su kalır?", "How many litres remain after {t} hours?", "Wie viele Liter sind nach {t} Stunden noch da?"],
+          ["{V} − {t} · {r} = {=V-t*r} L.", "{V} − {t} · {r} = {=V-t*r} L.", "{V} − {t} · {r} = {=V-t*r} L."]),
+        num(2, "", "k", ["Uyarı lambası en erken kaçıncı tam saat sonunda yanık durumdadır?", "At the end of which whole hour is the lamp first lit?", "Am Ende der wievielten vollen Stunde leuchtet die Lampe erstmals?"],
+          ["{V} − {r}x &lt; {m} ise {r}x &gt; {=V-m}; en küçük tam x = {k}.", "{V} − {r}x &lt; {m} gives {r}x &gt; {=V-m}; smallest integer x = {k}.", "{V} − {r}x &lt; {m} ergibt {r}x &gt; {=V-m}; kleinstes ganzes x = {k}."]),
+        num(2, "", "tb", ["Kullanım sürerken depoya toplam {A} litre su eklenirse (depo taşmadan), depo başlangıçtan kaç saat sonra tamamen boşalır?", "If {A} litres are added while water is being used (without overflow), after how many hours from the start is the tank empty?", "Werden während des Verbrauchs {A} Liter nachgefüllt (ohne Überlauf), nach wie vielen Stunden ist der Tank leer?"],
+          ["Toplam su {=V+A} L; {=V+A} : {r} = {tb} saat.", "Total water {=V+A} L; {=V+A} : {r} = {tb} h.", "Wasser insgesamt {=V+A} L; {=V+A} : {r} = {tb} h."]),
+        metin(["{V} − {r}x &lt; {m} eşitsizliğini çözerken eşitsizliğin yönünün hangi adımda, neden değiştiğini açıklayınız.", "While solving {V} − {r}x &lt; {m}, explain at which step the inequality sign turns round and why.", "Erkläre beim Lösen von {V} − {r}x &lt; {m}, in welchem Schritt sich das Zeichen umdreht und warum."],
+          ["Her iki taraftan {V} çıkarılınca yön değişmez: −{r}x &lt; {=m-V}. İki taraf negatif olan −{r} sayısına bölününce yön değişir: x &gt; {=V-m}/{r}. Negatif sayıyla çarpmak sıralamayı tersine çevirir.", "Subtracting {V} keeps the sign: −{r}x &lt; {=m-V}. Dividing by the negative number −{r} reverses it: x &gt; {=V-m}/{r}. Multiplying by a negative reverses order.", "Subtrahieren von {V} ändert nichts: −{r}x &lt; {=m-V}. Division durch die negative Zahl −{r} dreht das Zeichen: x &gt; {=V-m}/{r}. Negative Faktoren kehren die Ordnung um."],
+          [["Çıkarma adımında yönün değişmediğini belirtir.", "States that subtraction keeps the sign.", "Nennt, dass Subtrahieren nichts ändert."], ["Negatif sayıya bölünce yönün değiştiğini belirtir.", "States that dividing by a negative reverses it.", "Nennt die Umkehrung beim Teilen durch Negatives."], ["Doğru çözümü yazar.", "Gives the correct solution.", "Gibt die richtige Lösung an."]]),
       ] },
-    // k4: kibrit örüntüsü (altıgen zinciri)
-    { vars: { a: { min: 6, max: 20 }, b: { min: 12, max: 30 }, M: { min: 90, max: 200 }, N: "5 * b + 1", en: "floor((M - 1) / 5)" }, where: ["a != b", "(M - 1) % 5 != 0"],
-      text: gir("Kibrit çöpleriyle, komşu iki altıgenin bir kenarı ortak olacak biçimde yan yana altıgenler yapılmaktadır. Şekilde ilk üç adım gösterilmiştir; n. adımda n altıgen vardır.",
-        "Hexagons are built side by side from matchsticks so that neighbouring hexagons share one side. The figure shows the first three steps; step n has n hexagons.",
-        "Aus Streichhölzern werden Sechsecke nebeneinander gelegt, wobei benachbarte eine Seite teilen. Die Abbildung zeigt die ersten drei Schritte; Schritt n hat n Sechsecke."),
+    // k4: masa düzeni örüntüsü
+    { vars: { a: { min: 7, max: 20 }, b: { min: 9, max: 30 }, M: { min: 35, max: 90 }, N: "4 * b + 2", en: "ceil((M - 2) / 4)" }, where: ["a != b", "(M - 2) % 4 != 0"],
+      text: gir("Bir yemek salonunda dikdörtgen masalar kısa kenarlarından uç uca birleştirilmektedir. Her masanın iki uzun kenarına ikişer sandalye, birleşen dizinin iki ucuna da birer sandalye konmaktadır. Şekilde ilk üç düzen gösterilmiştir.",
+        "In a dining hall rectangular tables are joined end to end along their short sides. Two chairs stand at each long side of every table and one chair at each end of the row. The figure shows the first three arrangements.",
+        "In einem Speisesaal werden rechteckige Tische an den kurzen Seiten aneinandergestellt. An jeder langen Seite jedes Tisches stehen zwei Stühle, an jedem Ende der Reihe einer. Die Abbildung zeigt die ersten drei Anordnungen."),
       parts: [
-        num(2, "", "5 * a + 1", ["{a}. adımda kaç kibrit çöpü kullanılır?", "How many matchsticks does step {a} use?", "Wie viele Streichhölzer braucht Schritt {a}?"],
-          ["İlk altıgen 6, sonraki her altıgen 5 çöp ister: 5n + 1. {a}. adım: {=5*a+1}.", "The first hexagon needs 6, each further one 5: 5n + 1. Step {a}: {=5*a+1}.", "Das erste Sechseck braucht 6, jedes weitere 5: 5n + 1. Schritt {a}: {=5*a+1}."]),
-        num(2, "", "b", ["{N} kibrit çöpü kullanılan adımda kaç altıgen vardır?", "How many hexagons are there in the step that uses {N} matchsticks?", "Wie viele Sechsecke hat der Schritt mit {N} Streichhölzern?"],
-          ["5n + 1 = {N} ise n = {b}.", "5n + 1 = {N} gives n = {b}.", "5n + 1 = {N} ergibt n = {b}."]),
-        num(2, "", "M - 5 * en - 1", ["{M} çöple yapılabilecek en büyük adım yapıldığında kaç çöp artar?", "With {M} matchsticks the largest possible step is built. How many sticks remain?", "Mit {M} Hölzern wird der größtmögliche Schritt gebaut. Wie viele bleiben übrig?"],
-          ["5n + 1 ≤ {M} ise en büyük n = {en}; artan {M} − {=5*en+1} = {=M-5*en-1}.", "5n + 1 ≤ {M} gives n = {en} at most; left over {M} − {=5*en+1} = {=M-5*en-1}.", "5n + 1 ≤ {M} ergibt höchstens n = {en}; Rest {M} − {=5*en+1} = {=M-5*en-1}."]),
-        metin(["n. adımdaki çöp sayısının neden 5n + 1 olduğunu şekle dayanarak açıklayınız.", "Using the figure, explain why step n uses 5n + 1 matchsticks.", "Erkläre anhand der Abbildung, warum Schritt n 5n + 1 Hölzer braucht."],
-          ["En soldaki 1 çöpten sonra her altıgen 5 yeni çöple tamamlanır; bu yüzden n altıgen için 5n + 1 çöp gerekir. Eş değer olarak 6n − (n − 1): ortak kenarlar bir kez sayılır.", "After the leftmost stick each hexagon is completed with 5 new sticks, so n hexagons need 5n + 1. Equivalently 6n − (n − 1): shared sides count once.", "Nach dem linken Holz wird jedes Sechseck mit 5 neuen ergänzt, also 5n + 1. Gleichwertig 6n − (n − 1): gemeinsame Seiten zählen einmal."],
-          [["Her yeni altıgenin 5 çöp eklediğini belirtir.", "Says each new hexagon adds 5 sticks.", "Jedes neue Sechseck braucht 5 Hölzer."], ["Fazladan 1 çöpü (ilk kenar) açıklar.", "Explains the extra stick.", "Erklärt das zusätzliche Holz."], ["Genel ifadeyi 5n + 1 olarak gerekçelendirir.", "Justifies the general term 5n + 1.", "Begründet den Term 5n + 1."]]),
+        num(2, "", "4 * a + 2", ["{a} masalık düzende kaç sandalye vardır?", "How many chairs are there with {a} tables?", "Wie viele Stühle gibt es bei {a} Tischen?"],
+          ["Her masa 4 sandalye, uçlarda 2 sandalye: 4n + 2. {a} masa için {=4*a+2}.", "4 chairs per table plus 2 at the ends: 4n + 2. For {a} tables: {=4*a+2}.", "4 Stühle je Tisch plus 2 an den Enden: 4n + 2. Für {a} Tische: {=4*a+2}."]),
+        num(2, "", "b", ["{N} sandalyeli düzende kaç masa vardır?", "How many tables are in the arrangement with {N} chairs?", "Wie viele Tische hat die Anordnung mit {N} Stühlen?"],
+          ["4n + 2 = {N} ise n = {b}.", "4n + 2 = {N} gives n = {b}.", "4n + 2 = {N} ergibt n = {b}."]),
+        num(2, "", "en", ["Tek sıra düzende {M} kişiyi oturtmak için en az kaç masa gerekir?", "What is the least number of tables in one row that seats {M} people?", "Wie viele Tische braucht man in einer Reihe mindestens für {M} Personen?"],
+          ["4n + 2 ≥ {M} ise en küçük tam n = {en}.", "4n + 2 ≥ {M} gives the smallest integer n = {en}.", "4n + 2 ≥ {M} ergibt als kleinstes ganzes n = {en}."]),
+        metin(["n masalık düzende sandalye sayısının neden 4n + 2 olduğunu şekle dayanarak açıklayınız.", "Using the figure, explain why n tables have 4n + 2 chairs.", "Erkläre anhand der Abbildung, warum n Tische 4n + 2 Stühle haben."],
+          ["Her masanın uzun kenarlarında toplam 4 sandalye vardır; n masa için 4n olur. Masalar birleşince yalnız en dıştaki iki kısa kenar boş kalır, bunlara 2 sandalye konur.", "Each table has 4 chairs on its long sides, 4n for n tables. After joining only the two outer short sides are free, taking 2 chairs.", "Jeder Tisch hat 4 Stühle an den langen Seiten, also 4n. Nur die zwei äußeren kurzen Seiten bleiben frei: 2 Stühle."],
+          [["Masa başına 4 sandalyeyi belirtir.", "Names 4 chairs per table.", "Nennt 4 Stühle je Tisch."], ["Uçlardaki 2 sandalyeyi açıklar.", "Explains the 2 end chairs.", "Erklärt die 2 Stühle an den Enden."], ["Genel ifadeyi 4n + 2 olarak gerekçelendirir.", "Justifies 4n + 2.", "Begründet 4n + 2."]]),
       ] },
     // k5: sıcaklık formülü
     { vars: { c: { values: [15, 20, 25, 30, 35, 40] }, c2: { values: [45, 55, 60, 65, 75, 80, 85, 90] }, t: { min: 4, max: 15 }, F2: "9 * c2 / 5 + 32", D: "32 + 4 * t" }, where: [],
@@ -124,10 +124,12 @@
       s.add(f.rect(x0, y0, w, w, "liq"), f.rect(x0 + w, y0, wa, w, "obj"), f.rect(x0, y0 + w, w, hb, "obj"), f.rect(x0 + w, y0 + w, wa, hb, "obj"));
       s.add(yaz(f, x0 + w / 2, y0 - 12, "x"), yaz(f, x0 + w + wa / 2, y0 - 12, v.a + " m"), yaz(f, x0 - 8, y0 + w / 2, "x", { a: "end" }), yaz(f, x0 - 8, y0 + w + hb / 2, v.b + " m", { a: "end" })); return s; },
     (v, f) => tablo(f, [[L(f, "yetişkin", "adult", "Erwachsene"), L(f, "çocuk", "child", "Kinder"), L(f, "tutar", "total", "Summe")], [v.p, v.q, v.T1 + " TL"], [v.r, v.s, v.T2 + " TL"]], [90, 90, 100]),
-    (v, f) => tablo(f, [[L(f, "üyelik", "plan", "Tarif"), L(f, "kayıt", "joining", "Aufnahme"), L(f, "aylık", "monthly", "monatlich")], ["A", "0 TL", v.ma + " TL"], ["B", v.fb + " TL", v.mb + " TL"]], [80, 100, 100]),
-    (v, f) => { const s = f.svg(320, 96), r = 17, h = r * Math.sqrt(3) / 2; let x = 14;
-      [1, 2, 3].forEach((n) => { for (let i = 0; i < n; i++) { const cx = x + h + i * 2 * h, P = [[cx, 26], [cx + h, 26 + r / 2], [cx + h, 26 + 1.5 * r], [cx, 26 + 2 * r], [cx - h, 26 + 1.5 * r], [cx - h, 26 + r / 2]]; P.forEach((p, j) => { const q = P[(j + 1) % 6]; s.add(f.line(p[0], p[1], q[0], q[1], "ln thick")); }); }
-        s.add(yaz(f, x + n * h, 80, n + ". " + L(f, "adım", "step", "Schritt"))); x += n * 2 * h + 34; }); return s; },
+    (v, f) => { const s = f.svg(320, 170), h = 120 * v.V / 1200, ym = 148 - 120 * v.m / 1200; s.add(f.rect(60, 148 - h, 110, h, "liq"), f.line(60, 16, 60, 148, "ln thick"), f.line(170, 16, 170, 148, "ln thick"), f.line(60, 148, 170, 148, "ln thick"), f.line(52, ym, 178, ym, "dash"));
+      s.add(yaz(f, 186, ym, L(f, "uyarı: " + v.m + " L", "warning: " + v.m + " L", "Warnung: " + v.m + " L"), { a: "start" }), yaz(f, 186, 148 - h + 4, v.V + " L", { a: "start", cls: "b" }), yaz(f, 186, 40, L(f, "saatte " + v.r + " L", v.r + " L per hour", v.r + " L pro Stunde"), { a: "start" })); return s; },
+    (v, f) => { const s = f.svg(320, 104), w = 30; let x = 20;
+      [1, 2, 3].forEach((n) => { s.add(f.circle(x - 9, 40, 6, "obj"), f.circle(x + n * w + 9, 40, 6, "obj"));
+        for (let i = 0; i < n; i++) { s.add(f.rect(x + i * w, 28, w, 24, "liq"), f.rect(x + i * w, 28, w, 24, "ln")); [9, 25].forEach((d) => s.add(f.circle(x + i * w + d, 17, 6, "obj"), f.circle(x + i * w + d, 63, 6, "obj"))); }
+        s.add(yaz(f, x + (n * w) / 2, 90, n + L(f, " masa", n > 1 ? " tables" : " table", n > 1 ? " Tische" : " Tisch"))); x += n * w + 36; }); return s; },
     (v, f) => { const s = f.svg(320, 190); [[96, "°C"], [224, "°F"]].forEach(([x, u]) => s.add(f.rect(x - 8, 20, 16, 128, "obj", 8), f.circle(x, 156, 15, "liq"), f.rect(x - 4, 80, 8, 68, "liq"), yaz(f, x, 184, u, { cls: "b", size: 15 })));
       s.add(yaz(f, 160, 40, "F = " + f.n(1.8) + " · C + 32", { cls: "b" })); return s; },
   ]);
@@ -153,14 +155,14 @@
         T(["{=2*a} ≤ 2x &lt; {=2*b} ve −{d} ≤ −y &lt; −{c}.", "Toplanırsa {=2*a-d} ≤ 2x − y &lt; {=2*b-c}.", "Tam sayı sayısı {=2*b-c} − ({=2*a-d}) = {x}."],
           ["{=2*a} ≤ 2x &lt; {=2*b} and −{d} ≤ −y &lt; −{c}.", "Adding: {=2*a-d} ≤ 2x − y &lt; {=2*b-c}.", "Number of integers: {=2*b-c} − ({=2*a-d}) = {x}."],
           ["{=2*a} ≤ 2x &lt; {=2*b} und −{d} ≤ −y &lt; −{c}.", "Addiert: {=2*a-d} ≤ 2x − y &lt; {=2*b-c}.", "Anzahl ganzer Zahlen: {=2*b-c} − ({=2*a-d}) = {x}."])),
-      // k3: devirli ondalık
-      K({ m: { min: 1, max: 8 }, n: { min: 1, max: 8 }, P: "9 * m + n", g: "gcd(P, 90)", x: "(P + 90) / g", d1: "(10 * m + n + 100) / gcd(10 * m + n, 100)", d2: "(P + 99) / gcd(P, 99)", d3: "(10 * m + n + 99) / gcd(10 * m + n, 99)", d4: "(10 * m + n + 90) / gcd(10 * m + n, 90)" }, ["m != n"], "",
-        T("Ondalık gösterimi 0,{m}{n}{n}{n}… olan (virgülden sonra {m} rakamından sonra {n} rakamı sonsuza kadar yinelenen) sayı sadeleşmiş p/q kesri biçiminde yazılıyor. p + q kaçtır?",
-          "The number with decimal expansion 0.{m}{n}{n}{n}… (after the digit {m} the digit {n} repeats forever) is written as a fraction p/q in lowest terms. What is p + q?",
-          "Die Zahl mit der Dezimaldarstellung 0,{m}{n}{n}{n}… (nach der Ziffer {m} wiederholt sich die Ziffer {n} unendlich) wird als gekürzter Bruch p/q geschrieben. Wie groß ist p + q?"),
-        T(["100x − 10x = {=10*m+n} − {m} = {P}, yani x = {P}/90.", "Sadeleşince x = {=P/g}/{=90/g}.", "p + q = {x}."],
-          ["100x − 10x = {=10*m+n} − {m} = {P}, so x = {P}/90.", "Reduced: x = {=P/g}/{=90/g}.", "p + q = {x}."],
-          ["100x − 10x = {=10*m+n} − {m} = {P}, also x = {P}/90.", "Gekürzt: x = {=P/g}/{=90/g}.", "p + q = {x}."])),
+      // k3: tam kısım ve ondalık kısım
+      K({ a: { min: 3, max: 12 }, r: { min: 1, max: 23 }, P: "a * a + r", x: "r", d1: "2 * a + 1 - r", d2: "a", d3: "2 * a", d4: "a + r" }, ["r <= 2 * a", "r != a", "r != 2 * a"], "",
+        T("√{P} sayısının tam kısmı n, ondalık kısmı ise d = √{P} − n'dir. d · (√{P} + n) çarpımı kaçtır?",
+          "Let n be the integer part of √{P} and d = √{P} − n its decimal part. What is the product d · (√{P} + n)?",
+          "Sei n der ganzzahlige Anteil von √{P} und d = √{P} − n der Nachkommaanteil. Wie groß ist das Produkt d · (√{P} + n)?"),
+        T(["{a}² = {=a*a} ≤ {P} &lt; {=(a+1)^2} olduğundan n = {a}.", "d · (√{P} + n) = (√{P} − {a})(√{P} + {a}) = {P} − {=a*a}.", "Sonuç {x}."],
+          ["{a}² = {=a*a} ≤ {P} &lt; {=(a+1)^2}, so n = {a}.", "d · (√{P} + n) = (√{P} − {a})(√{P} + {a}) = {P} − {=a*a}.", "Result {x}."],
+          ["{a}² = {=a*a} ≤ {P} &lt; {=(a+1)^2}, also n = {a}.", "d · (√{P} + n) = (√{P} − {a})(√{P} + {a}) = {P} − {=a*a}.", "Ergebnis {x}."])),
       // k4: üslü denklem, bakteri
       K({ a: { min: 1, max: 9 }, b: { min: 3, max: 9 }, t: { values: [10, 20, 30, 40] }, k: "(3 * b - a) / 2", x: "k * t", d1: "(3 * b - a) * t", d2: "(b - a) * t", d3: "3 * b * t / 2", d4: "(3 * b - a) * t / 4" }, ["(3 * b - a) % 2 == 0", "b > a"], "dk",
         T("Başlangıçta 2<sup>{a}</sup> bakteri bulunan bir kültürde bakteri sayısı her {t} dakikada 4 katına çıkmaktadır. Bakteri sayısı kaç dakika sonra 8<sup>{b}</sup> olur?",
@@ -183,7 +185,7 @@
       s.add(yaz(f, 40 + k / 2, 182, v.P + " cm²"), yaz(f, 280 - K2 / 2, 182, v.Q + " cm²")); return s; },
     (v, f) => { const s = f.svg(320, 130), hi = Math.max(v.b, v.d) + 1, X = (t) => 30 + (t / hi) * 270;
       [[34, "x", v.a, v.b, true], [96, "y", v.c, v.d, false]].forEach(([y, ad, p, q, sol]) => { s.add(f.arrow(16, y, 312, y, "ln", 7), f.line(X(p), y, X(q), y, "ln thick"), f.circle(X(p), y, 5, sol ? "dot" : "obj"), f.circle(X(q), y, 5, sol ? "obj" : "dot"), yaz(f, X(p), y + 18, String(p)), yaz(f, X(q), y + 18, String(q)), yaz(f, 12, y - 14, ad, { cls: "b" })); }); return s; },
-    (v, f) => { const s = f.svg(320, 90), d = "0" + f.n(0.5).charAt(1); s.add(f.rect(60, 16, 200, 56, "obj", 10), yaz(f, 160, 44, d + v.m + v.n + v.n + v.n + "…", { size: 24, cls: "b" })); return s; },
+    (v, f) => { const s = f.svg(320, 150); s.add(f.rect(105, 10, 110, 110, "liq"), f.rect(105, 10, 110, 110, "ln"), yaz(f, 160, 65, v.P + " cm²", { cls: "b", size: 15 }), f.dimH(105, 215, 136, "√" + v.P + " cm", true)); return s; },
     (v, f) => { const s = f.svg(320, 150); s.add(f.line(112, 16, 112, 56, "ln thick"), f.line(208, 16, 208, 56, "ln thick"), f.poly([[112, 56], [60, 130], [260, 130], [208, 56]], "liq"), f.line(112, 56, 60, 130, "ln thick"), f.line(208, 56, 260, 130, "ln thick"), f.line(60, 130, 260, 130, "ln thick"));
       [[130, 100], [160, 112], [188, 96], [150, 82], [204, 118], [104, 116]].forEach(([x, y]) => s.add(f.circle(x, y, 4, "dot"))); s.add(yaz(f, 160, 144, L(f, "her " + v.t + " dk: × 4", "every " + v.t + " min: × 4", "alle " + v.t + " min: × 4"))); return s; },
     (v, f) => { const s = f.svg(320, 90), p = Math.sqrt(v.P), q = Math.sqrt(v.Q), X = dogru(f, s, 46, -p - 2, q + 2, [[-p, "A"], [q, "B"]]); s.add(f.line(X(0), 40, X(0), 52, "ln"), yaz(f, X(0), 66, "0"), yaz(f, X(-p), 68, "−√" + v.P), yaz(f, X(q), 68, "√" + v.Q)); return s; },
@@ -213,13 +215,13 @@
         T("Bir kutunun kütlesi {wv} kg olabilir.", "A box can weigh {wv} kg.", "Eine Kiste kann {wv} kg wiegen."), "s2 == 1",
         T("Her iki kefeden {c} kutu alınırsa {if:s3 == 1|sol kefe yine ağır basar|terazi dengeye gelir}.", "If {c} box(es) are removed from each pan, {if:s3 == 1|the left pan is still heavier|the balance becomes level}.", "Nimmt man je {c} Kiste(n) weg, {if:s3 == 1|bleibt die linke Schale schwerer|kommt die Waage ins Gleichgewicht}."), "s3 == 1"),
       steps: T(["Sol ağır: {a}x + {b} &gt; {if:c==1|x|{c}x} + {d}.", "{=a-c}x &gt; {=d-b} olduğundan x &gt; {t}.", "İki kefeden eşit kütle almak yönü değiştirmez."], ["Left heavier: {a}x + {b} &gt; {if:c==1|x|{c}x} + {d}.", "{=a-c}x &gt; {=d-b}, so x &gt; {t}.", "Removing equal masses keeps the direction."], ["Links schwerer: {a}x + {b} &gt; {if:c==1|x|{c}x} + {d}.", "{=a-c}x &gt; {=d-b}, also x &gt; {t}.", "Gleiche Massen wegnehmen ändert die Richtung nicht."]) },
-    // k4: yük asansörü
-    { vars: { ...FL, C: { values: [320, 400, 480, 500, 630] }, P: { values: [65, 70, 75, 80] }, m: { values: [15, 18, 20, 24, 25] }, n: "floor((C - P) / m)", n5: "floor((C - P) / (m + 5))", N: "if(s1 == 1, n, floor(C / m))", M: "if(s2 == 1, 2 * n, 2 * n + 1)", V: "if(s3 == 1, n5, n - 5)" }, where: ["floor(C / m) != n", "n - 5 != n5", "n > 5"],
-      text: yg("Şekildeki yük asansörüne görevli her seferde kolilerle birlikte biner; kolilerin kütlesi eşittir.", "An attendant always rides in the goods lift of the figure with the boxes; all boxes have the same mass.", "Im Lastenaufzug der Abbildung fährt immer eine Begleitperson mit den Kisten; alle Kisten wiegen gleich viel."),
-      statements: Y3(T("Bir seferde en çok {N} koli taşınabilir.", "At most {N} boxes can be carried in one trip.", "Pro Fahrt kann man höchstens {N} Kisten befördern."), "s1 == 1",
-        T("İki seferde en çok {M} koli taşınabilir.", "At most {M} boxes can be carried in two trips.", "In zwei Fahrten kann man höchstens {M} Kisten befördern."), "s2 == 1",
-        T("Her koli 5 kg daha ağır olsaydı bir seferde en çok {V} koli taşınırdı.", "If each box were 5 kg heavier, at most {V} boxes could be carried per trip.", "Wäre jede Kiste 5 kg schwerer, gingen höchstens {V} pro Fahrt."), "s3 == 1"),
-      steps: T(["{P} + {m}k ≤ {C} eşitsizliğinden en büyük tam k = {n}.", "İki seferde 2 · {n} = {=2*n} koli.", "{P} + {=m+5}k ≤ {C} için en büyük tam k = {n5}."], ["{P} + {m}k ≤ {C} gives the largest integer k = {n}.", "Two trips: 2 · {n} = {=2*n}.", "{P} + {=m+5}k ≤ {C}: largest k = {n5}."], ["{P} + {m}k ≤ {C} ergibt das größte ganze k = {n}.", "Zwei Fahrten: 2 · {n} = {=2*n}.", "{P} + {=m+5}k ≤ {C}: größtes k = {n5}."]) },
+    // k4: tel çerçeve
+    { vars: { ...FL, k: { min: 2, max: 9 }, t: { min: 4, max: 15 }, e: { values: [1, 2, 3] }, Lt: "4 * t + 2 * k + e", N: "if(s1 == 1, t, floor((Lt - k) / 2))", V: "if(s2 == 1, t - 1, t + 1)", AL: "if(s3 == 1, t * (t + k), 4 * t + 2 * k)" }, where: [],
+      text: yg("Uzunluğu {Lt} cm olan bir telin bir bölümü bükülerek kenarları x cm ve (x + {k}) cm olan şekildeki dikdörtgen çerçeve yapılacaktır; x bir tam sayıdır.", "Part of a wire {Lt} cm long is bent into the rectangular frame of the figure with sides x cm and (x + {k}) cm, where x is an integer.", "Aus einem Teil eines {Lt} cm langen Drahts wird der abgebildete Rahmen mit den Seiten x cm und (x + {k}) cm gebogen; x ist ganzzahlig."),
+      statements: Y3(T("x en çok {N} olabilir.", "x can be at most {N}.", "x kann höchstens {N} sein."), "s1 == 1",
+        T("x = {V} seçilirse tel yeterli gelir.", "With x = {V} the wire is long enough.", "Mit x = {V} reicht der Draht."), "s2 == 1",
+        T("x en büyük değerini aldığında çerçevenin çevrelediği alan {AL} cm² olur.", "When x takes its largest value, the enclosed area is {AL} cm².", "Bei größtmöglichem x ist die umschlossene Fläche {AL} cm²."), "s3 == 1"),
+      steps: T(["2 · (x + x + {k}) ≤ {Lt} olmalıdır: 4x ≤ {=Lt-2*k}.", "En büyük tam sayı x = {t}.", "Alan {t} · {=t+k} = {=t*(t+k)} cm²."], ["2 · (x + x + {k}) ≤ {Lt}, so 4x ≤ {=Lt-2*k}.", "Largest integer x = {t}.", "Area {t} · {=t+k} = {=t*(t+k)} cm²."], ["2 · (x + x + {k}) ≤ {Lt}, also 4x ≤ {=Lt-2*k}.", "Größtes ganzes x = {t}.", "Fläche {t} · {=t+k} = {=t*(t+k)} cm²."]) },
     // k5: azalan doğrunun grafiği
     { vars: { ...FL, m: { min: 2, max: 4 }, r: { min: 3, max: 7 }, j: { min: 1, max: 2 }, n: "m * r", h: "m * (r - j)", mx: "if(s3 == 1, n, r)" }, where: ["j < r"],
       text: yg("Şekilde doğrusal f fonksiyonunun grafiği verilmiştir.", "The figure shows the graph of a linear function f.", "Die Abbildung zeigt den Graphen einer linearen Funktion f."),
@@ -235,8 +237,7 @@
     (v, f) => { const s = f.svg(320, 170); s.add(f.line(60, 82, 260, 46, "ln thick"), f.poly([[160, 66], [142, 150], [178, 150]], "obj"), f.line(110, 150, 210, 150, "ln thick"));
       [[60, 82, v.a, v.b], [260, 46, v.c, v.d]].forEach(([x, y, k, kg]) => { s.add(f.line(x, y, x, y + 34, "ln"), f.line(x - 52, y + 34, x + 52, y + 34, "ln thick")); for (let i = 0; i < k; i++) s.add(f.rect(x - 52 + i * 14, y + 21, 12, 12, "liq"), f.rect(x - 52 + i * 14, y + 21, 12, 12, "ln"));
         s.add(f.rect(x + 20, y + 13, 34, 20, "obj", 4), yaz(f, x + 37, y + 23, kg + " kg", { size: 11 })); }); return s; },
-    (v, f) => { const s = f.svg(320, 160); s.add(f.rect(40, 14, 110, 138, "ln"), f.kisi(70, 152, 70), f.rect(98, 122, 34, 30, "obj"), f.rect(98, 92, 34, 30, "obj"));
-      s.add(yaz(f, 232, 40, L(f, "en çok " + v.C + " kg", "max " + v.C + " kg", "max. " + v.C + " kg"), { cls: "b" }), yaz(f, 232, 74, L(f, "görevli " + v.P + " kg", "attendant " + v.P + " kg", "Person " + v.P + " kg")), yaz(f, 232, 108, L(f, "1 koli " + v.m + " kg", "1 box " + v.m + " kg", "1 Kiste " + v.m + " kg"))); return s; },
+    (v, f) => { const s = f.svg(320, 150); s.add(f.rect(70, 24, 180, 90, "ln thick"), yaz(f, 160, 134, "(x + " + v.k + ") cm"), yaz(f, 46, 69, "x cm"), yaz(f, 160, 69, L(f, "tel: " + v.Lt + " cm", "wire: " + v.Lt + " cm", "Draht: " + v.Lt + " cm"), { cls: "b" })); return s; },
     (v, f) => { const o = { x: 46, y: 28, w: 220, h: 130, xmax: v.r, ymax: v.n, xticks: [v.r], yticks: [v.n], pts: [[0, v.n], [v.r, 0]] };
       const s = f.svg(320, 180); s.add(f.graph(o), yaz(f, 46 + 220 * 0.45, 28 + 130 * 0.45 - 12, "y = f(x)", { a: "start", cls: "b" })); return s; },
   ]);

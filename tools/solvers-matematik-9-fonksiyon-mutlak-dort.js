@@ -17,8 +17,8 @@ S["mat-9-fonksiyon-zor-iki"] = (s) => {
     return fatura(m / 2);
   }
   if (k === 2) {
-    const K = parcali([[0, s.HA], [s.ta, 0]]), Lm = parcali([[0, s.HB], [s.tb, 0]]);
-    return K(kok((t) => Lm(t) - K(t), 0, s.ta));
+    const Kb = parcali([[0, s.h0], [s.tt, s.KS]]), Lb = parcali([[0, s.HB], [s.tt, s.LS]]);
+    return seq(0, s.tt * 10).map((i) => i / 10).filter((t) => Math.abs(Math.abs(Kb(t) - Lb(t)) - s.D) < 1e-7)[1];
   }
   if (k === 3) {
     const f = parcali([[0, 0], [s.a, s.H], [s.b, s.h], [s.n, s.E]]);
