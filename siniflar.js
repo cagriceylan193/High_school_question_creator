@@ -608,5 +608,10 @@
     "matematik-10-dikme-karekok-ters.js": "10 tyt",
     "matematik-11-kotanjant-ustel-tanim.js": "11 ayt",
     "matematik-9-sifre-orneklem-islem.js": "9 tyt",
+    "matematik-11-doseme-sapma-log.js": "11 ayt",
+    "matematik-11-kosegen-radyan-bileske.js": "11 ayt",
+    "matematik-10-yukseklik-disteget-ters.js": "10 tyt",
+    "matematik-9-parcali-yildiz-basabas.js": "9 tyt",
+    "matematik-11-tanjant-oran-isaret.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
