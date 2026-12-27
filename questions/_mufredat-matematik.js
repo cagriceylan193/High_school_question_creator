@@ -716,4 +716,13 @@ QB.curriculum({
   "mat-10-cebir-kolay-iki": 10,
   "yazili-mat-10-fonksiyon-arastirma": 10,
   "mat-10-geometri-kolay-bes": 10,
+  "mat-9-mantik-kolay-bes": 9,
+  "mat-9-mantik-zor-bes": 9,
+  "mat-9-kume-orta-bes": 9,
+  "yazili-mat-9-kume-anket-iki": 9,
+  "mat-9-kati-kolay-bes": 9,
+  "yazili-mat-9-kati-tasarim": 9,
+  "mat-9-olasilik-yargi-bes": 9,
+  "mat-9-mutlak-yargi-bes": 9,
+  "mat-9-fonksiyon-yargi-bes": 9,
 });
