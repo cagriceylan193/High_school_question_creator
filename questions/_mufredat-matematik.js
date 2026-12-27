@@ -780,4 +780,8 @@ QB.curriculum({
   "mat-12-polinom-atolye-orta": 12,
   "mat-12-polinom-atolye-zor": 12,
   "yazili-mat-12-polinom-atolye": 12,
+  "mat-12-kati-atolye-kolay": 12,
+  "mat-12-kati-atolye-orta": 12,
+  "mat-12-kati-atolye-zor": 12,
+  "yazili-mat-12-kati-atolye": 12,
 });
