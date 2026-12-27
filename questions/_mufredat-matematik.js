@@ -719,4 +719,7 @@ QB.curriculum({
   "mat-10-kati-zor-alti": 10,
   "mat-10-mutlak-kolay-alti": 10,
   "mat-10-mutlak-zor-alti": 10,
+  "mat-10-veri-kolay-alti": 10,
+  "mat-10-veri-zor-alti": 10,
+  "mat-10-sayi-zor-alti": 10,
 });
