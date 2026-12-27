@@ -705,4 +705,6 @@ QB.curriculum({
   "mat-9-kati-kolay-bes": 9,
   "yazili-mat-9-kati-tasarim": 9,
   "mat-9-olasilik-yargi-bes": 9,
+  "mat-9-mutlak-yargi-bes": 9,
+  "mat-9-fonksiyon-yargi-bes": 9,
 });
