@@ -617,4 +617,7 @@ QB.curriculum({
   "mat-10-mutlak-zor": 10,
   "yazili-mat-10-mutlak-model": 10,
   "mat-10-cebir-zor-iki": 10,
+  "yazili-mat-10-veri-arastirma": 10,
+  "mat-10-problem-zor-uc": 10,
+  "mat-10-sayi-yargi": 10,
 });
