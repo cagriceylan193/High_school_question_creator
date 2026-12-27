@@ -707,4 +707,13 @@ QB.curriculum({
   "yazili-mat-10-geometri-ispat": 10,
   "mat-10-analitik-kolay-dort": 10,
   "mat-10-analitik-orta-dort": 10,
+  "mat-10-mutlak-orta-bes": 10,
+  "mat-10-problem-orta-bes": 10,
+  "mat-10-problem-zor-bes": 10,
+  "mat-10-kati-kolay-iki": 10,
+  "mat-10-kati-yargi-bes": 10,
+  "mat-10-veri-yargi-bes": 10,
+  "mat-10-cebir-kolay-iki": 10,
+  "yazili-mat-10-fonksiyon-arastirma": 10,
+  "mat-10-geometri-kolay-bes": 10,
 });
