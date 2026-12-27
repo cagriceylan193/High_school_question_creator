@@ -828,4 +828,12 @@ QB.curriculum({
   "mat-12-rasyonel-atolye-orta": 12,
   "mat-12-rasyonel-atolye-zor": 12,
   "yazili-mat-12-rasyonel-atolye": 12,
+  "mat-11-mutlak-duzenek-kolay": 11,
+  "mat-11-mutlak-duzenek-orta": 11,
+  "mat-11-mutlak-duzenek-zor": 11,
+  "yazili-mat-11-mutlak-duzenek": 11,
+  "mat-11-denklem-duzenek-kolay": 11,
+  "mat-11-denklem-duzenek-orta": 11,
+  "mat-11-denklem-duzenek-zor": 11,
+  "yazili-mat-11-denklem-duzenek": 11,
 });
