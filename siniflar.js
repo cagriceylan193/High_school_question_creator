@@ -549,5 +549,10 @@
     "matematik-11-dizi-problem.js": "11 ayt",
     "matematik-11-fonksiyon-gunluk.js": "11 ayt",
     "matematik-12-turev-model.js": "12 ayt",
+    "matematik-12-kati-tasarim.js": "12 ayt",
+    "matematik-12-polinom-uygulama.js": "12 ayt",
+    "matematik-12-cember-konum.js": "12 ayt",
+    "matematik-12-dizi-uygulama.js": "12 ayt",
+    "matematik-11-mutlak-gunluk.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
