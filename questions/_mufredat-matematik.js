@@ -677,4 +677,7 @@ QB.curriculum({
   "mat-9-veri-zor-uc": 9,
   "yazili-mat-9-problem-butce": 9,
   "mat-9-problem-yargi": 9,
+  "yazili-mat-9-cebir-model": 9,
+  "mat-9-sayi-zor-uc": 9,
+  "mat-9-esitsizlik-yargi": 9,
 });
