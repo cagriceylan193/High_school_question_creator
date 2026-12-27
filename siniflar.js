@@ -618,5 +618,10 @@
     "matematik-10-kalan-ekok-gelir.js": "10 tyt",
     "matematik-11-aciortay-yukseklik-yamuk.js": "11 ayt",
     "matematik-10-yonlu-bagimsiz-ucgentur.js": "10 tyt",
+    "matematik-9-eslenik-liste-aykiri.js": "9 tyt",
+    "matematik-10-bayes-tekcift-asal.js": "10 tyt",
+    "matematik-10-icerme-faktoriyel-teget.js": "10 tyt",
+    "matematik-11-esas-ln-sekizgen.js": "11 ayt",
+    "matematik-11-tersustel-ickare-trigsayi.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
