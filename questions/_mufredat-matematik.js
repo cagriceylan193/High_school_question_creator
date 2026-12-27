@@ -716,4 +716,7 @@ QB.curriculum({
   "mat-10-cebir-kolay-iki": 10,
   "yazili-mat-10-fonksiyon-arastirma": 10,
   "mat-10-geometri-kolay-bes": 10,
+  "mat-10-kati-zor-alti": 10,
+  "mat-10-mutlak-kolay-alti": 10,
+  "mat-10-mutlak-zor-alti": 10,
 });
