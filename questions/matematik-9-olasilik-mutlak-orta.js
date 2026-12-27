@@ -141,7 +141,7 @@
       s.add(f.line(X(v.f0), 50, X(v.f0), 76, "guide"), f.line(X(v.f1), 28, X(v.f1), 76, "guide"), f.text(X(v.f0), 88, f.n(v.f0), { size: 11 }), f.text(X(v.f1), 88, f.n(v.f1), { size: 11 }));
       return s; },
     (v, f) => { const s = f.svg(320, 104);
-      s.add(f.line(8, 78, 312, 78, "ln"), f.rect(70, 34, 86, 36, "obj", 4), f.rect(156, 46, 34, 24, "liq", 4), f.circle(90, 74, 7, "dot"), f.circle(140, 74, 7, "dot"), f.circle(176, 74, 7, "dot"), f.arrow(204, 56, 260, 56, "ln", 8), f.text(232, 38, "v = " + v.g + " ± " + v.e + L(f, " km/sa", " km/h", " km/h"), { size: 12 }));
+      s.add(f.line(8, 78, 312, 78, "ln"), f.rect(70, 34, 86, 36, "obj", 4), f.rect(156, 46, 34, 24, "liq", 4), f.circle(90, 74, 7, "dot"), f.circle(140, 74, 7, "dot"), f.circle(176, 74, 7, "dot"), f.arrow(204, 56, 260, 56, "ln", 8), f.text(254, 34, "v = " + v.g + " ± " + v.e + L(f, " km/sa", " km/h", " km/h"), { size: 12 }));
       return s; },
   ]);
 
