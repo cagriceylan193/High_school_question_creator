@@ -668,4 +668,8 @@ QB.curriculum({
   "mat-11-dortgen-parca-orta": 11,
   "mat-11-dortgen-parca-zor": 11,
   "yazili-mat-11-dortgen-parca": 11,
+  "mat-11-olasilik-oyun-kolay": 11,
+  "mat-11-olasilik-oyun-orta": 11,
+  "mat-11-olasilik-oyun-zor": 11,
+  "yazili-mat-11-olasilik-oyun": 11,
 });
