@@ -580,6 +580,7 @@
     "matematik-9-veri-problem-dort.js",
     "matematik-9-cebir-sayi-dort.js",
     "matematik-9-mantik-kume-bes.js",
+    "matematik-9-kati-olasilik-bes.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
