@@ -588,6 +588,7 @@
     "matematik-10-kati-mutlak-alti.js",
     "matematik-10-veri-sayi-alti.js",
     "matematik-10-problem-olasilik-alti.js",
+    "matematik-10-mutlak-problem-yedi.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
