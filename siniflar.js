@@ -554,5 +554,10 @@
     "matematik-12-cember-konum.js": "12 ayt",
     "matematik-12-dizi-uygulama.js": "12 ayt",
     "matematik-11-mutlak-gunluk.js": "11 ayt",
+    "matematik-12-limit-uygulama.js": "12 ayt",
+    "matematik-11-trig-saha.js": "11 ayt",
+    "matematik-11-denklem-gunluk.js": "11 ayt",
+    "matematik-11-dortgen-parca.js": "11 ayt",
+    "matematik-11-olasilik-oyun.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
