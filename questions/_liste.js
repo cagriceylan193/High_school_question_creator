@@ -590,6 +590,7 @@
     "matematik-12-limit-atolye.js",
     "matematik-11-denklem-atolye.js",
     "matematik-12-cember-atolye.js",
+    "matematik-12-dizi-atolye.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
