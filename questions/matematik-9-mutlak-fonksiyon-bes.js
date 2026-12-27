@@ -108,7 +108,7 @@
       steps: T(["(0, −{n}) ve ({t}, {=m*e}) noktalarından eğim ({=m*e} + {n}) : {t} = {m}.", "f(x) = {if:m == 1|x|{m}x} − {n}, f({u}) = {=m*u-n}.", "f(x) = 0 için x = {z}."], ["From (0, −{n}) and ({t}, {=m*e}): slope {m}.", "f(x) = {if:m == 1|x|{m}x} − {n}, f({u}) = {=m*u-n}.", "f(x) = 0 at x = {z}."], ["Aus (0, −{n}) und ({t}, {=m*e}): Steigung {m}.", "f(x) = {if:m == 1|x|{m}x} − {n}, f({u}) = {=m*u-n}.", "Nullstelle x = {z}."]) },
     // k3: parçalı grafik
     { vars: { ...FL, y0: { min: 1, max: 6 }, y1: { min: 1, max: 6 }, y2: { min: 1, max: 6 }, y3: { min: 1, max: 6 }, c: { min: 2, max: 5 }, mx: "max(y0, y1, y2, y3)", n: "if((y0 - c) * (y1 - c) < 0, 1, 0) + if((y1 - c) * (y2 - c) < 0, 1, 0) + if((y2 - c) * (y3 - c) < 0, 1, 0)", M: "if(s1 == 1, mx, mx + 1)", N: "if(s2 == 1, n, n + 1)", up: "if(y2 > y1, 1, 0)", q: "if(s3 == 1, up, 1 - up)" },
-      where: ["y0 != y1", "y1 != y2", "y2 != y3", "y0 != c", "y1 != c", "y2 != c", "y3 != c"],
+      where: ["y0 != y1", "y1 != y2", "y2 != y3", "y0 != c", "y1 != c", "y2 != c", "y3 != c", "n >= 1"],
       text: yg("Şekilde [0, 6] aralığında tanımlı, doğru parçalarından oluşan f fonksiyonunun grafiği verilmiştir.", "The figure shows a function f on [0, 6] made of line segments.", "Die Abbildung zeigt eine aus Strecken bestehende Funktion f auf [0, 6]."),
       statements: Y3(T("f fonksiyonunun en büyük değeri {M} olur.", "The largest value of f is {M}.", "Der größte Wert von f ist {M}."), "s1 == 1",
         T("f(x) = {c} denkleminin {N} farklı kökü vardır.", "f(x) = {c} has {N} different solutions.", "f(x) = {c} hat {N} verschiedene Lösungen."), "s2 == 1",

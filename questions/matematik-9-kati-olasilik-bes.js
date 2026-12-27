@@ -54,7 +54,7 @@
         ["Eine Scheibe hat {a} + {b} + {c} = {=a+b+c} Würfel.", "Es gibt {d} gleiche Scheiben.", "{d} · {=a+b+c} = {x}."])),
     // k2: üstü açık kutu
     K({ a: { min: 4, max: 12 }, b: { min: 3, max: 9 }, h: { min: 2, max: 8 }, x: "a * b + 2 * h * (a + b)", d1: "2 * (a * b + a * h + b * h)", d2: "a * b * h", d3: "2 * h * (a + b)", d4: "a * b + h * (a + b)" }, ["a > b"], "cm²",
-      T("Taban ayrıtları {a} cm ve {b} cm, yüksekliği {h} cm olan üstü açık bir kalemlik yapılacaktır (şekil). Kaç cm² karton gerekir?",
+      T("Taban ayrıtları {a} cm ve {b} cm, yüksekliği {h} cm olan üstü açık bir kutu yapılacaktır (şekil). Kaç cm² karton gerekir?",
         "An open-topped pencil box has base edges {a} cm and {b} cm and height {h} cm (figure). How many cm² of card is needed?",
         "Ein oben offener Stiftekasten hat die Grundkanten {a} cm und {b} cm und die Höhe {h} cm (Abbildung). Wie viel cm² Karton braucht man?"),
       T(["Taban: {a} · {b} = {=a*b}.", "Dört yan yüz: 2 · {h} · ({a} + {b}) = {=2*h*(a+b)}.", "Toplam {x} cm²."],
@@ -188,12 +188,12 @@
       ] },
   ];
   add({ id: "yazili-mat-9-kati-tasarim", type: "yazili", topic: "mat-kati", level: 2, skills: ["model", "hesap", "gerekce"], ...TS[0], scenarios: [{}, ...TS.slice(1)] }, [
-    (v, f) => { const s = f.svg(320, 170); kutu3(f, s, 40, 150, v.a * 8, v.h * 6, v.b * 5, v.b * 4, "liq"); s.add(yaz(f, 40 + v.a * 4, 162, v.a + " cm"), yaz(f, 40 + v.a * 8 + v.b * 5 + 6, 150 - v.b * 2, v.b + " cm", { a: "start" }), yaz(f, 34, 150 - v.h * 3, v.h + " cm", { a: "end" }));
+    (v, f) => { const s = f.svg(320, 170); kutu3(f, s, 40, 150, v.a * 8, v.h * 6, v.b * 5, v.b * 4, "liq"); s.add(yaz(f, 40 + v.a * 4, 162, v.a + " cm"), yaz(f, 40 + v.a * 8 + v.b * 5 + 6, 150 - v.b * 2, v.b + " cm", { a: "start" }), yaz(f, 32, 150 - v.h * 3, v.h + " cm", { a: "end", size: 11 }));
       for (let i = 0; i < v.m; i++) for (let j = 0; j < v.n; j++) s.add(f.rect(190 + j * 22, 30 + i * 22, 20, 20, "obj"), f.circle(200 + j * 22, 40 + i * 22, 3, "dot")); s.add(yaz(f, 190 + v.n * 11, 16, L(f, "koli (üstten)", "carton (top view)", "Kiste (Draufsicht)"))); return s; },
     (v, f) => { const w = v.a * 2.4, h = v.c * 2.4, dx = v.b * 1.4, dy = v.b * 1.0, x = 46, y = 24 + h + dy, gap = v.d * 2.4, s = f.svg(320, y + 28);
       s.add(f.rect(x, y - h + gap, w, h - gap, "liq"), f.rect(x, y - h, w, h, "ln"), f.poly([[x, y - h], [x + dx, y - h - dy], [x + w + dx, y - h - dy], [x + w, y - h]], "ln"), f.poly([[x + w, y], [x + w + dx, y - dy], [x + w + dx, y - h - dy], [x + w, y - h]], "ln"), f.line(x, y - h + gap, x + w, y - h + gap, "ln"));
-      s.add(yaz(f, x + w / 2, y + 14, v.a + " cm"), yaz(f, x + w + dx / 2 + 6, y - dy / 2 + 8, v.b + " cm", { a: "start" }), yaz(f, x - 6, y - h / 2 + 12, v.c + " cm", { a: "end" }), yaz(f, x - 6, y - h + gap / 2 - 2, v.d + " cm", { a: "end" })); return s; },
-    (v, f) => { const s = f.svg(320, 150), R = 46, r = (R * v.r) / v.R, cx = 66, cy = 70; s.add(f.circle(cx, cy, R, "obj"), f.circle(cx, cy, r, "liq"), f.line(cx, cy, cx + r, cy, "dash"), f.line(cx, cy, cx, cy - R, "dash"), yaz(f, cx + 8, cy + r / 2 + 6, "r = " + v.r, { size: 11 }), yaz(f, cx + 8, cy - R - 10, "R = " + v.R, { size: 11, a: "start" }));
+      s.add(yaz(f, x + w / 2, y + 14, v.a + " cm"), yaz(f, x + w + dx / 2 + 6, y - dy / 2 + 8, v.b + " cm", { a: "start" }), f.dimV(x - 14, y - h, y, v.c + " cm", true), yaz(f, x + w / 2, y - h + gap / 2, v.d + " cm", { size: 11 })); return s; },
+    (v, f) => { const s = f.svg(320, 150), R = 46, r = (R * v.r) / v.R, cx = 66, cy = 70; s.add(f.circle(cx, cy, R, "obj"), f.circle(cx, cy, r, "liq"), f.line(cx, cy, cx + r, cy, "dash"), f.line(cx, cy, cx, cy - R, "dash"), yaz(f, cx, cy + R + 14, "r = " + v.r + " cm", { size: 11 }), yaz(f, cx, cy - R - 10, "R = " + v.R + " cm", { size: 11 }));
       s.add(f.rect(134, 44, 140, 52, "obj"), f.path("M274,44 A10,26 0 0 1 274,96 A10,26 0 0 1 274,44", "ln"), f.path("M134,44 A10,26 0 0 0 134,96", "ln"), f.dimH(134, 274, 112, v.Lb + " cm", true)); return s; },
     (v, f) => { const k = Math.min(8, 230 / v.a, 150 / v.b), w = v.a * k, h = v.b * k, c = v.c * k, x = 36, y = 16, s = f.svg(320, h + 60);
       s.add(f.rect(x, y, w, h, "obj")); [[x, y], [x + w - c, y], [x, y + h - c], [x + w - c, y + h - c]].forEach(([px, py]) => s.add(f.rect(px, py, c, c, "liq"), f.rect(px, py, c, c, "ln")));
@@ -211,7 +211,7 @@
       text: yg("Şekilde bir küpün altı yüzüne yazılan sayılar verilmiştir. Küp bir kez atılıyor.", "The figure shows the numbers on the six faces of a die. The die is rolled once.", "Die Abbildung zeigt die Zahlen auf den sechs Seiten eines Würfels. Er wird einmal geworfen."),
       statements: Y3(T("Üste gelen sayının {n1} olma olasılığı {=P1:k} olur.", "The probability of rolling {n1} is {=P1:k}.", "Die Wahrscheinlichkeit für {n1} ist {=P1:k}."), "s1 == 1",
         T("En büyük olasılıklı sayı {if:s2 == 1|{ek}|{n1}} olur.", "The most likely number is {if:s2 == 1|{ek}|{n1}}.", "Am wahrscheinlichsten ist {if:s2 == 1|{ek}|{n1}}."), "s2 == 1",
-        T("Üste gelen sayıların aritmetik ortalaması {=V:k} sayısıdır.", "The mean of the six numbers is {=V:k}.", "Der Mittelwert der sechs Zahlen ist {=V:k}."), "s3 == 1"),
+        T("Yüzlerdeki altı sayının aritmetik ortalaması {=V:k} sayısıdır.", "The mean of the six numbers is {=V:k}.", "Der Mittelwert der sechs Zahlen ist {=V:k}."), "s3 == 1"),
       steps: T(["Yüzler: {n1}, {n2}, {n3}, {n4}, {n5}, {n6}.", "{n1} iki yüzde (olasılık 1/3), {ek} üç yüzde (1/2) vardır.", "Sayıların toplamı {=6*b+5*c}; ortalama {=6*b+5*c}/6."],
         ["Faces: {n1}, {n2}, {n3}, {n4}, {n5}, {n6}.", "{n1} is on two faces (1/3), {ek} on three (1/2).", "The sum is {=6*b+5*c}; mean {=6*b+5*c}/6."],
         ["Seiten: {n1}, {n2}, {n3}, {n4}, {n5}, {n6}.", "{n1} steht auf zwei (1/3), {ek} auf drei Seiten (1/2).", "Summe {=6*b+5*c}; Mittel {=6*b+5*c}/6."]) },
@@ -238,8 +238,8 @@
         T("Teorik olasılığa göre bu kadar çevirişte A için beklenen sayının tam kısmı {V} olur.", "By the theoretical probability, the whole-number part of the expected count of A in this many spins is {V}.", "Nach der Theorie ist der ganzzahlige Teil der erwarteten Anzahl von A gleich {V}."), "s3 == 1"),
       steps: T(["Toplam {N} çeviriş; deneysel P(A) = {a}/{N}.", "Teorik P(A) = 1/3 ve 3 · {a} ≠ {N}.", "Beklenen sayı {N}/3; tam kısmı {=floor(N/3)}."], ["{N} spins; experimental P(A) = {a}/{N}.", "Theory: P(A) = 1/3 and 3 · {a} ≠ {N}.", "Expected {N}/3; whole part {=floor(N/3)}."], ["{N} Drehungen; experimentell P(A) = {a}/{N}.", "Theorie: 1/3 und 3 · {a} ≠ {N}.", "Erwartet {N}/3; ganzzahliger Teil {=floor(N/3)}."]) },
     // k5: iki yönlü tablo, koşulsuz olasılıklar
-    { vars: { ...FL, a: { min: 3, max: 12 }, b: { min: 3, max: 12 }, c: { min: 3, max: 12 }, d: { min: 3, max: 12 }, N: "a + b + c + d", P1: "if(s1 == 1, a / N, a / (a + b))", P2: "if(s2 == 1, (a + b + c) / N, (b + c + 2 * a) / N)" },
-      where: ["c + d != a + b", "a + c != b + d", "a < d"],
+    { vars: { ...FL, a: { min: 24, max: 60, step: 3 }, b: { min: 2, max: 9 }, c: { min: 24, max: 60, step: 3 }, d: { min: 2, max: 9 }, N: "a + b + c + d", P1: "if(s1 == 1, a / N, a / (a + b))", P2: "if(s2 == 1, (a + b + c) / N, (a + b) / N)" },
+      where: ["c + d != a + b", "a + c != b + d", "a != c", "b != d"],
       text: yg("Bir fabrikada iki makinenin ürettiği parçaların kalite kontrolü tabloda verilmiştir (şekil). Bu parçalardan biri rastgele seçiliyor.", "The table shows the quality check of the parts made by two machines (figure). One part is chosen at random.", "Die Tabelle zeigt die Kontrolle der Teile zweier Maschinen (Abbildung). Ein Teil wird zufällig ausgewählt."),
       statements: Y3(T("Seçilen parçanın 1. makineden ve sağlam olma olasılığı {=P1:k} olur.", "The probability that the part is from machine 1 and good is {=P1:k}.", "Die Wahrscheinlichkeit für „Maschine 1 und gut“ ist {=P1:k}."), "s1 == 1",
         T("1. makineden ya da sağlam olma olasılığı {=P2:k} olur.", "The probability of being from machine 1 or good is {=P2:k}.", "Die Wahrscheinlichkeit für „Maschine 1 oder gut“ ist {=P2:k}."), "s2 == 1",
