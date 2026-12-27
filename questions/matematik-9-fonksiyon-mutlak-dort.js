@@ -80,12 +80,13 @@
       s.add(yaz(f, E.X(v.tt) + 10, E.Y(v.KS), "K", { cls: "b" }), yaz(f, E.X(v.tt) + 10, E.Y(v.LS), "L", { cls: "b" })); return s; },
     (v, f) => { const o = { x: 34, y: 28, w: 240, h: 150, xmax: v.n, ymax: Math.max(v.H, v.E) * 1.12, pts: [[0, 0], [v.a, v.H], [v.b, v.h], [v.n, v.E]] };
       const s = f.svg(320, 214), E = eksen(o), P = (x, y) => "(" + x + ", " + y + ")"; s.add(f.graph(o), f.line(E.X(0), E.Y(v.c), E.X(v.n), E.Y(v.c), "dash"));
-      s.add(yaz(f, E.X(0) - 8, E.Y(v.c), "y = " + v.c, { a: "end", size: 11 }));
+      s.add(yaz(f, E.X(v.n) + 8, E.Y(v.c), "y = " + v.c, { a: "start", size: 11 }));
       s.add(f.circle(E.X(v.a), E.Y(v.H), 3, "dot"), yaz(f, E.X(v.a), E.Y(v.H) - 11, P(v.a, v.H)), f.circle(E.X(v.b), E.Y(v.h), 3, "dot"), yaz(f, E.X(v.b), E.Y(v.h) + (v.h * 150 / o.ymax < 22 ? 24 : 14), P(v.b, v.h)), f.circle(E.X(v.n), E.Y(v.E), 3, "dot"), yaz(f, E.X(v.n) + 4, E.Y(v.E) - 12, P(v.n, v.E))); return s; },
     (v, f) => { const o = { x: 44, y: 28, w: 222, h: 136, xmax: v.t2, ymax: v.h2, xticks: [v.t1, v.t2], yticks: [v.h1, v.h2], xLabel: L(f, "dk", "min", "min"), yLabel: "cm", pts: [[0, 0], [v.t1, v.h1], [v.t2, v.h2]] };
       const s = f.svg(320, 188); s.add(f.graph(o)); return s; },
-    (v, f) => { const o = { x: 34, y: 28, w: 248, h: 136, xmax: v.q + 2, ymin: -3, ymax: 3, xticks: [], yticks: [-2, 2], pts: [[v.p - 2, -2], [v.p + 2, 2], [v.q - 2, 2], [v.q + 2, -2]] };
+    (v, f) => { const o = { x: 34, y: 28, w: 248, h: 136, xmax: v.q + 2, ymin: -3, ymax: 3, xticks: [], yticks: [2], pts: [[v.p - 2, -2], [v.p + 2, 2], [v.q - 2, 2], [v.q + 2, -2]] };
       const s = f.svg(320, 188), E = eksen(o); s.add(f.graph(o));
+      s.add(f.line(E.X(0), E.Y(-2), E.X(v.q + 2), E.Y(-2), "dash"), yaz(f, E.X(0) - 6, E.Y(-2), "−2", { a: "end", size: 11 }));
       [v.p, v.q].forEach((t) => s.add(f.circle(E.X(t), E.Y(0), 3, "dot"), yaz(f, E.X(t) + (t === v.p ? -8 : 8), E.Y(0) - 11, String(t))));
       s.add(yaz(f, E.X((v.p + v.q) / 2), E.Y(2) - 11, "y = f(x)", { cls: "b" })); return s; },
   ]);
@@ -140,8 +141,8 @@
     (v, f) => { const s = f.svg(320, 80); dogru(f, s, 44, v.a - 3, v.b + 3, [[v.a, String(v.a)], [v.b, String(v.b)]]); return s; },
     (v, f) => { const s = f.svg(320, 90), X = dogru(f, s, 48, -v.n - 1, v.n + 1, [[v.a, String(v.a)], [v.b, String(v.b)]]);
       [-v.n, 0, v.n].forEach((t) => s.add(f.line(X(t), 42, X(t), 54, "ln"), yaz(f, X(t), 68, t < 0 ? "−" + (-t) : String(t)))); return s; },
-    (v, f) => { const s = f.svg(320, 230), c = 20, x0 = 60, y0 = 14; for (let i = 0; i <= 10; i++) s.add(f.line(x0 + i * c, y0, x0 + i * c, y0 + 10 * c, "thin"), f.line(x0, y0 + i * c, x0 + 10 * c, y0 + i * c, "thin"));
-      s.add(f.circle(x0 + 5 * c, y0 + 5 * c, 6, "dot"), yaz(f, x0 + 5 * c, y0 + 5 * c - 15, "(0, 0)"), f.arrow(x0 + 10 * c + 6, y0 + 5 * c, x0 + 10 * c + 34, y0 + 5 * c, "ln", 7), yaz(f, x0 + 10 * c + 42, y0 + 5 * c, "x"), f.arrow(x0 + 5 * c, y0, x0 + 5 * c, 4, "ln", 7), yaz(f, x0 + 5 * c + 14, 9, "y")); return s; },
+    (v, f) => { const s = f.svg(320, 242), c = 100 / v.n, x0 = 60, y0 = 20; for (let i = 0; i <= 2 * v.n; i++) s.add(f.line(x0 + i * c, y0, x0 + i * c, y0 + 200, "thin"), f.line(x0, y0 + i * c, x0 + 200, y0 + i * c, "thin"));
+      s.add(f.arrow(x0, y0 + 100, x0 + 222, y0 + 100, "ln", 7), yaz(f, x0 + 232, y0 + 100, "x"), f.arrow(x0 + 100, y0 + 200, x0 + 100, 4, "ln", 7), yaz(f, x0 + 114, 9, "y"), f.circle(x0 + 100, y0 + 100, 5, "dot"), yaz(f, x0 + 124, y0 + 111, "(0, 0)", { size: 11 }), yaz(f, x0 + 200, y0 + 211, String(v.n), { size: 11 }), yaz(f, x0, y0 + 211, "−" + v.n, { size: 11 })); return s; },
     (v, f) => { const s = f.svg(320, 100), X = (t) => 26 + (t / v.N) * 268; s.add(f.line(X(0), 56, X(v.N), 56, "ln thick"));
       [[0, "0"], [v.N, v.N + " km"]].forEach(([t, e]) => s.add(f.line(X(t), 50, X(t), 62, "ln"), yaz(f, X(t), 76, e)));
       [[v.a, "A"], [v.b, "B"]].forEach(([t, e]) => s.add(f.circle(X(t), 56, 5, "dot"), yaz(f, X(t), 38, e, { cls: "b", size: 14 }), yaz(f, X(t), 76, String(t)))); return s; },
@@ -198,6 +199,6 @@
       s.add(f.table(10, 10, [92, 52, 52, 52, 52], 28, [[L(f, "gün", "day", "Tag"), 1, 2, 3, 4], [L(f, "tahmin", "forecast", "Vorhers."), ...t], [L(f, "ölçüm", "measured", "Messung"), ...o]])); return s; },
     (v, f) => { const o = { x: 40, y: 28, w: 232, h: 130, xmax: 2 * v.h, ymax: v.h, xticks: [v.h], yticks: [v.k], pts: [[0, v.h], [v.h, 0], [2 * v.h, v.h]] };
       const s = f.svg(320, 180), E = eksen(o); s.add(f.cokluGrafik({ ...o, seriler: [{ pts: [[0, v.k], [2 * v.h, v.k]] }] }));
-      s.add(yaz(f, E.X(2 * v.h) - 20, E.Y(v.k) - 10, "y = " + v.k), yaz(f, E.X(2 * v.h) - 4, E.Y(v.h) - 12, "y = f(x)", { cls: "b", a: "end" })); return s; },
+      s.add(yaz(f, E.X(2 * v.h) + 6, E.Y(v.k), "y = " + v.k, { a: "start" }), yaz(f, E.X(2 * v.h) - 4, E.Y(v.h) - 12, "y = f(x)", { cls: "b", a: "end" })); return s; },
   ]);
 })();

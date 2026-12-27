@@ -125,7 +125,7 @@
       s.add(yaz(f, x0 + w / 2, y0 - 12, "x"), yaz(f, x0 + w + wa / 2, y0 - 12, v.a + " m"), yaz(f, x0 - 8, y0 + w / 2, "x", { a: "end" }), yaz(f, x0 - 8, y0 + w + hb / 2, v.b + " m", { a: "end" })); return s; },
     (v, f) => tablo(f, [[L(f, "yetişkin", "adult", "Erwachsene"), L(f, "çocuk", "child", "Kinder"), L(f, "tutar", "total", "Summe")], [v.p, v.q, v.T1 + " TL"], [v.r, v.s, v.T2 + " TL"]], [90, 90, 100]),
     (v, f) => { const s = f.svg(320, 170), h = 120 * v.V / 1200, ym = 148 - 120 * v.m / 1200; s.add(f.rect(60, 148 - h, 110, h, "liq"), f.line(60, 16, 60, 148, "ln thick"), f.line(170, 16, 170, 148, "ln thick"), f.line(60, 148, 170, 148, "ln thick"), f.line(52, ym, 178, ym, "dash"));
-      s.add(yaz(f, 186, ym, L(f, "uyarı: " + v.m + " L", "warning: " + v.m + " L", "Warnung: " + v.m + " L"), { a: "start" }), yaz(f, 186, 148 - h + 4, v.V + " L", { a: "start", cls: "b" }), yaz(f, 186, 40, L(f, "saatte " + v.r + " L", v.r + " L per hour", v.r + " L pro Stunde"), { a: "start" })); return s; },
+      s.add(yaz(f, 186, ym, L(f, "uyarı: " + v.m + " L", "warning: " + v.m + " L", "Warnung: " + v.m + " L"), { a: "start" }), yaz(f, 186, 148 - h + 4, v.V + " L", { a: "start", cls: "b" }), yaz(f, 186, (148 - h + 4 + ym) / 2, L(f, "saatte " + v.r + " L", v.r + " L per hour", v.r + " L pro Stunde"), { a: "start" })); return s; },
     (v, f) => { const s = f.svg(320, 104), w = 30; let x = 20;
       [1, 2, 3].forEach((n) => { s.add(f.circle(x - 9, 40, 6, "obj"), f.circle(x + n * w + 9, 40, 6, "obj"));
         for (let i = 0; i < n; i++) { s.add(f.rect(x + i * w, 28, w, 24, "liq"), f.rect(x + i * w, 28, w, 24, "ln")); [9, 25].forEach((d) => s.add(f.circle(x + i * w + d, 17, 6, "obj"), f.circle(x + i * w + d, 63, 6, "obj"))); }
@@ -152,9 +152,9 @@
         T("x ve y gerçek sayıları için x ∈ [{a}, {b}) ve y ∈ ({c}, {d}] olduğuna göre 2x − y ifadesi kaç farklı tam sayı değeri alabilir?",
           "For real numbers x in [{a}, {b}) and y in ({c}, {d}], how many different integer values can 2x − y take?",
           "Für reelle Zahlen x ∈ [{a}, {b}) und y ∈ ({c}, {d}]: Wie viele verschiedene ganzzahlige Werte kann 2x − y annehmen?"),
-        T(["{=2*a} ≤ 2x &lt; {=2*b} ve −{d} ≤ −y &lt; −{c}.", "Toplanırsa {=2*a-d} ≤ 2x − y &lt; {=2*b-c}.", "Tam sayı sayısı {=2*b-c} − ({=2*a-d}) = {x}."],
-          ["{=2*a} ≤ 2x &lt; {=2*b} and −{d} ≤ −y &lt; −{c}.", "Adding: {=2*a-d} ≤ 2x − y &lt; {=2*b-c}.", "Number of integers: {=2*b-c} − ({=2*a-d}) = {x}."],
-          ["{=2*a} ≤ 2x &lt; {=2*b} und −{d} ≤ −y &lt; −{c}.", "Addiert: {=2*a-d} ≤ 2x − y &lt; {=2*b-c}.", "Anzahl ganzer Zahlen: {=2*b-c} − ({=2*a-d}) = {x}."])),
+        T(["{=2*a} ≤ 2x &lt; {=2*b} ve −{d} ≤ −y &lt; −{c}.", "Toplanırsa {=2*a-d} ≤ 2x − y &lt; {=2*b-c}.", "{=2*a-d} sayısından {=2*b-c-1} sayısına kadar {x} tam sayı vardır."],
+          ["{=2*a} ≤ 2x &lt; {=2*b} and −{d} ≤ −y &lt; −{c}.", "Adding: {=2*a-d} ≤ 2x − y &lt; {=2*b-c}.", "From {=2*a-d} to {=2*b-c-1} there are {x} integers."],
+          ["{=2*a} ≤ 2x &lt; {=2*b} und −{d} ≤ −y &lt; −{c}.", "Addiert: {=2*a-d} ≤ 2x − y &lt; {=2*b-c}.", "Von {=2*a-d} bis {=2*b-c-1} gibt es {x} ganze Zahlen."])),
       // k3: tam kısım ve ondalık kısım
       K({ a: { min: 3, max: 12 }, r: { min: 1, max: 23 }, P: "a * a + r", x: "r", d1: "2 * a + 1 - r", d2: "a", d3: "2 * a", d4: "a + r" }, ["r <= 2 * a", "r != a", "r != 2 * a"], "",
         T("√{P} sayısının tam kısmı n, ondalık kısmı ise d = √{P} − n'dir. d · (√{P} + n) çarpımı kaçtır?",
@@ -236,7 +236,7 @@
     (v, f) => { const s = f.svg(320, 80); s.add(f.rect(50, 14, 220, 52, "obj", 10), yaz(f, 160, 40, v.Lo + " < 2x + " + v.c + " ≤ " + v.Hi, { size: 18, cls: "b" })); return s; },
     (v, f) => { const s = f.svg(320, 170); s.add(f.line(60, 82, 260, 46, "ln thick"), f.poly([[160, 66], [142, 150], [178, 150]], "obj"), f.line(110, 150, 210, 150, "ln thick"));
       [[60, 82, v.a, v.b], [260, 46, v.c, v.d]].forEach(([x, y, k, kg]) => { s.add(f.line(x, y, x, y + 34, "ln"), f.line(x - 52, y + 34, x + 52, y + 34, "ln thick")); for (let i = 0; i < k; i++) s.add(f.rect(x - 52 + i * 14, y + 21, 12, 12, "liq"), f.rect(x - 52 + i * 14, y + 21, 12, 12, "ln"));
-        s.add(f.rect(x + 20, y + 13, 34, 20, "obj", 4), yaz(f, x + 37, y + 23, kg + " kg", { size: 11 })); }); return s; },
+        s.add(f.rect(x + 18, y + 11, 38, 22, "obj", 4), yaz(f, x + 37, y + 22, kg + " kg", { size: 11 })); }); return s; },
     (v, f) => { const s = f.svg(320, 150); s.add(f.rect(70, 24, 180, 90, "ln thick"), yaz(f, 160, 134, "(x + " + v.k + ") cm"), yaz(f, 46, 69, "x cm"), yaz(f, 160, 69, L(f, "tel: " + v.Lt + " cm", "wire: " + v.Lt + " cm", "Draht: " + v.Lt + " cm"), { cls: "b" })); return s; },
     (v, f) => { const o = { x: 46, y: 28, w: 220, h: 130, xmax: v.r, ymax: v.n, xticks: [v.r], yticks: [v.n], pts: [[0, v.n], [v.r, 0]] };
       const s = f.svg(320, 180); s.add(f.graph(o), yaz(f, 46 + 220 * 0.45, 28 + 130 * 0.45 - 12, "y = f(x)", { a: "start", cls: "b" })); return s; },
