@@ -700,4 +700,8 @@ QB.curriculum({
   "mat-12-dizi-gunluk-orta": 12,
   "mat-12-dizi-gunluk-zor": 12,
   "yazili-mat-12-dizi-gunluk": 12,
+  "mat-11-fonksiyon-tasarim-kolay": 11,
+  "mat-11-fonksiyon-tasarim-orta": 11,
+  "mat-11-fonksiyon-tasarim-zor": 11,
+  "yazili-mat-11-fonksiyon-tasarim": 11,
 });
