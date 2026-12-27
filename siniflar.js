@@ -590,5 +590,6 @@
     "matematik-9-mutlak-fonksiyon-bes.js": "9 tyt",
     "matematik-x12-ortak.js": "*",
     "matematik-x12-veri-okuma.js": "12 ayt",
+    "matematik-x12-veri-karar.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

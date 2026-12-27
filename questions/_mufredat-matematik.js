@@ -739,4 +739,13 @@ QB.curriculum({
   "mat-12x-veri-egilim-tahmin": 12,
   "mat-12x-veri-histogram": 12,
   "mat-12x-veri-dagilim-yargi": 12,
+  "mat-12x-veri-iliski-yargi": 12,
+  "mat-12x-veri-egilim-yargi": 12,
+  "mat-12x-veri-artik": 12,
+  "mat-12x-veri-orneklem": 12,
+  "mat-12x-veri-aykiri": 12,
+  "mat-12x-veri-eksik": 12,
+  "mat-12x-veri-karar": 12,
+  "mat-12x-veri-alt-grup": 12,
+  "mat-12x-yazili-veri-rapor": 12,
 });

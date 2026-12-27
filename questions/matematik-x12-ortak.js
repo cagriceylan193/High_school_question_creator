@@ -16,7 +16,7 @@
   // sayısal kurgu. ek: { unit, decimals, figure, kesir, eksi: true (negatif değer olabilir) }
   const K = (vars, y, ds, where, text, steps, ek = {}) => {
     const { eksi, unit, ...o } = ek;
-    return { vars: { ...vars, y }, where: [...where, ...(eksi ? [] : ["y > 0", ...ds.map((d) => `(${d}) > 0`)]), ...ayri(["y", ...ds]), ...uzak("y", ds)], answer: "y", unit: unit === undefined ? "" : Array.isArray(unit) ? uc(unit) : unit, decimals: ek.kesir ? 6 : 0, distractors: ds, text: uc(text), steps: adim(steps), figure: undefined, kesir: undefined, ...o };
+    return { vars: y === "y" ? vars : { ...vars, y }, where: [...where, ...(eksi ? [] : ["y > 0", ...ds.map((d) => `(${d}) > 0`)]), ...ayri(["y", ...ds]), ...uzak("y", ds)], answer: "y", unit: unit === undefined ? "" : Array.isArray(unit) ? uc(unit) : unit, decimals: ek.kesir ? 6 : 0, distractors: ds, text: uc(text), steps: adim(steps), figure: undefined, kesir: undefined, ...o };
   };
   const kalip = (id, topic, level, kurgular) => QB.add({ id, subject: "matematik", topic, grade: 12, level, ...kurgular[0], scenarios: kurgular });
   // I, II, III kurgusu: yargilar = [[tr, en, de, doğruluk], …]; s1, s2, s3 bayrakları kendiliğinden eklenir (1 → doğru sayı yazılır)
