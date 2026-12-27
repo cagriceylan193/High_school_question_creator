@@ -51,7 +51,7 @@
         return s;
       } }),
     // --- |parabol|: tepeden m'yi bulma ---
-    K({ p: { min: 3, max: 8 }, w: { min: 2, max: 5 }, s: "2 * p", h: "w * w", x: "p * p - w * w", d1: "p * p + w * w", d2: "p * p", d3: "s * s - w * w", d4: "w * w + p" }, ["p > w"],
+    K({ p: { min: 3, max: 12 }, w: { min: 2, max: 6 }, s: "2 * p", h: "w * w", x: "p * p - w * w", d1: "p * p + w * w", d2: "p * p", d3: "s * s - w * w", d4: "w * w + p" }, ["p > w"],
       T("y = |x² − {s}x + m| fonksiyonunun grafiği x eksenine iki noktada değiyor ve bu iki nokta arasında kalan tepenin yüksekliği {h} birimdir (şekil). Buna göre m kaçtır?",
         "The graph of y = |x² − {s}x + m| touches the x-axis at two points, and the hump between these points has height {h} (figure). What is m?",
         "Der Graph von y = |x² − {s}x + m| berührt die x-Achse in zwei Punkten; der Höcker dazwischen hat die Höhe {h} (Abbildung). Wie groß ist m?"),
@@ -136,7 +136,7 @@
         return s;
       } }),
     // --- zincir indirim + kupon: ters ---
-    K({ i: { min: 1, max: 4 }, t: { min: 2, max: 12 }, a: "pick(i, 20, 25, 10, 40)", b: "pick(i, 25, 20, 30, 25)", u: "pick(i, 100, 100, 100, 100)", P: "u * t", c: { values: [10, 20, 30] }, S: "P * (100 - a) * (100 - b) / 10000 - c", x: "P", d1: "S * 100 / (100 - a - b)", d2: "S * (100 + a) * (100 + b) / 10000 + c", d3: "(S + c) * 100 / (100 - a)", d4: "S + c + P * (a + b) / 100" }, ["S > 0", "d1 == round(d1)", "d2 == round(d2)", "d3 == round(d3)"],
+    K({ i: { min: 1, max: 4 }, t: { min: 2, max: 12 }, a: "pick(i, 20, 25, 10, 40)", b: "pick(i, 25, 20, 30, 25)", u: "pick(i, 100, 100, 100, 100)", P: "u * t", c: { values: [10, 20, 30] }, S: "P * (100 - a) * (100 - b) / 10000 - c", x: "P", d1: "round(S * 100 / (100 - a - b))", d2: "round(S * (100 + a) * (100 + b) / 10000) + c", d3: "round((S + c) * 100 / (100 - a))", d4: "S + c + P * (a + b) / 100" }, ["S > 0"],
       T("Bir mağaza bir montun etiket fiyatından önce %{a}, kalan tutardan ayrıca %{b} indirim yapıyor; kasada {c} TL'lik hediye çeki de düşülüyor (şekil). Müşteri {S} TL ödediğine göre montun etiket fiyatı kaç TL'dir?",
         "A shop takes {a}% off the price tag of a jacket, then another {b}% off the reduced price, and finally subtracts a {c} TL voucher (figure). The customer pays {S} TL. What is the tag price in TL?",
         "Ein Geschäft gibt auf den Preis einer Jacke zuerst {a} % und dann {b} % auf den reduzierten Preis; an der Kasse wird noch ein {c}-TL-Gutschein abgezogen (Abbildung). Der Kunde zahlt {S} TL. Wie hoch war der Etikettpreis (TL)?"),

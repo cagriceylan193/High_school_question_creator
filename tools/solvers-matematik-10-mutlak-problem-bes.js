@@ -10,7 +10,7 @@ const enbuyuk = (fn, a, b, n = 20000) => { let m = -Infinity; for (let i = 0; i 
 S["mat-10-mutlak-orta-bes"] = (s) => {
   const k = s.kurgu || 1;
   if (k === 1) return yuv(kokler((x) => 2 * Math.abs(x - s.a) - Math.abs(x - s.b) - s.c, -60.0013, 60).reduce((t, x) => t + x, 0));
-  if (k === 2) return ara((m) => Math.abs(-Math.min(...Array.from({ length: 2001 }, (_, i) => { const x = s.s / 2 - 10 + i / 100; return x * x - s.s * x + m; })) - s.h) < 1e-6, -50, 100, 1);
+  if (k === 2) return ara((m) => Math.abs(-Math.min(...Array.from({ length: 2001 }, (_, i) => { const x = s.s / 2 - 10 + i / 100; return x * x - s.s * x + m; })) - s.h) < 1e-6, -50, 200, 1);
   if (k === 3) {
     let say = 0;
     for (let t = -200; t <= 200; t++) {

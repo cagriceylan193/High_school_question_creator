@@ -48,7 +48,7 @@
         return s;
       } }),
     // --- diskriminant: katsayı tablosu ---
-    K({ a: { min: 2, max: 4 }, b: { min: 5, max: 12 }, c: { min: 1, max: 5 }, x: "b * b - 4 * a * c", d1: "b * b + 4 * a * c", d2: "b * b - 2 * a * c", d3: "b - 4 * a * c", d4: "b * b - a * c" }, ["b * b - 4 * a * c > 0"],
+    K({ a: { min: 2, max: 4 }, b: { min: 5, max: 12 }, c: { min: 2, max: 6 }, x: "b * b - 4 * a * c", d1: "b * b + 4 * a * c", d2: "b * b - 2 * a * c", d3: "b * b - 4 * a", d4: "b * b - a * c" }, ["b * b - 4 * a * c > 0"],
       T("Tabloda ax² + bx + c = 0 ikinci derece denkleminin katsayıları verilmiştir. Bu denklemin diskriminantı (Δ) kaçtır?",
         "The table gives the coefficients of the quadratic equation ax² + bx + c = 0. What is its discriminant Δ?",
         "Die Tabelle gibt die Koeffizienten der quadratischen Gleichung ax² + bx + c = 0. Wie groß ist die Diskriminante Δ?"),
@@ -253,7 +253,7 @@
         return s;
       } }),
     // --- açıortay teoremi: doğrudan ---
-    K({ m: { min: 2, max: 7 }, n: { min: 2, max: 7 }, t: { min: 1, max: 5 }, k: { min: 1, max: 4 }, c: "m * t", b: "n * t", p: "m * k", x: "n * k", d1: "p * m / n", d2: "p", d3: "p + n - m", d4: "b - p" }, ["m != n", "gcd(m, n) == 1", "n * k + m * k < c + b", "m * k + n * k > abs(c - b)", "t * (m + n) > k * (m + n)", "d1 == round(2 * d1) / 2"],
+    K({ m: { min: 2, max: 9 }, n: { min: 2, max: 9 }, t: { min: 1, max: 6 }, k: { min: 1, max: 5 }, c: "m * t", b: "n * t", p: "m * k", x: "n * k", d1: "p * m / n", d2: "p", d3: "p + n - m", d4: "b - p" }, ["m != n", "gcd(m, n) == 1", "n * k + m * k < c + b", "m * k + n * k > abs(c - b)", "t * (m + n) > k * (m + n)", "d1 == round(2 * d1) / 2"],
       T("ABC üçgeninde [AD], A açısının açıortayıdır ve D noktası [BC] üzerindedir. |AB| = {c} cm, |AC| = {b} cm ve |BD| = {p} cm olduğuna göre |DC| kaç cm'dir?",
         "In triangle ABC, [AD] bisects angle A and D lies on [BC]. If |AB| = {c} cm, |AC| = {b} cm and |BD| = {p} cm, how long is |DC| in cm?",
         "Im Dreieck ABC halbiert [AD] den Winkel bei A, D liegt auf [BC]. |AB| = {c} cm, |AC| = {b} cm, |BD| = {p} cm. Wie lang ist |DC| in cm?"),
@@ -270,7 +270,7 @@
         return s;
       } }),
     // --- ağırlık merkezi ---
-    K({ m: { min: 3, max: 30 }, x: "2 * m", d1: "m", d2: "3 * m / 2", d3: "3 * m", d4: "3 * m - 1" }, ["(3 * m) % 2 == 0"],
+    K({ m: { min: 3, max: 32 }, x: "2 * m", d1: "m", d2: "4 * m", d3: "3 * m", d4: "6 * m" }, [],
       T("ABC üçgeninde G ağırlık merkezi, D noktası [BC] kenarının orta noktasıdır (şekil). |AD| = {=3*m} cm olduğuna göre |AG| kaç cm'dir?",
         "In triangle ABC, G is the centroid and D the midpoint of [BC] (figure). If |AD| = {=3*m} cm, how long is |AG| in cm?",
         "Im Dreieck ABC ist G der Schwerpunkt und D der Mittelpunkt von [BC] (Abbildung). |AD| = {=3*m} cm. Wie lang ist |AG| in cm?"),
@@ -282,7 +282,7 @@
         const E = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2];
         s.add(f.poly([A, Bp, C], "liq"), f.polyline([A, Bp, C, A], "ln"), f.line(A[0], A[1], D[0], D[1], "plot"), f.line(Bp[0], Bp[1], E[0], E[1], "dash"));
         geo(f, s, null, [["A", A, 0, -11], ["B", Bp, -10, 8], ["C", C, 10, 8], ["D", D, 0, 14], ["G", G, 13, -4]]);
-        s.add(et(f, 52, 24, "|AD| = " + 3 * v.m + " cm", { a: "start" }));
+        s.add(et(f, 12, 24, "|AD| = " + 3 * v.m + " cm", { a: "start" }));
         return s;
       } }),
     // --- kelebek benzerliği ---

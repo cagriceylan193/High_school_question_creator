@@ -157,7 +157,7 @@
         return s;
       }),
     // --- küp kesitleri ---
-    yargi({ a: { min: 3, max: 14 } }, [],
+    yargi({ a: { min: 3, max: 32 } }, [],
       son("Ayrıtı {a} cm olan bir küp veriliyor (şekilde taralı bölge, karşılıklı iki ayrıttan geçen düzlemin kesitidir).",
         "A cube of edge {a} cm is given (the shaded region in the figure is the section by the plane through two opposite edges).",
         "Gegeben ist ein Würfel mit Kante {a} cm (die schattierte Fläche ist der Schnitt mit der Ebene durch zwei gegenüberliegende Kanten)."),
@@ -168,7 +168,7 @@
         ["The section through opposite edges is a rectangle with sides {a} and the face diagonal {a}√2: area {=a*a}√2 cm².", "A section parallel to the base is congruent to it: area {=a*a} cm².", "The three vertices are a face diagonal {a}√2 cm apart."],
         ["Der Schnitt durch gegenüberliegende Kanten ist ein Rechteck mit Seiten {a} und Flächendiagonale {a}√2: Inhalt {=a*a}√2 cm².", "Ein Schnitt parallel zur Grundfläche ist ihr kongruent: {=a*a} cm².", "Die drei Ecken haben je den Abstand {a}√2 cm (Flächendiagonale)."]),
       (v, f) => {
-        const s = f.svg(320, 190), e = 70 + v.a * 3, d = e * 0.42, x = 160 - (e + d) / 2, y = 166;
+        const s = f.svg(320, 190), e = 70 + Math.min(v.a, 20) * 3, d = e * 0.42, x = 160 - (e + d) / 2, y = 166;
         const P = [[x, y], [x + e, y], [x + e + d, y - d * 0.7], [x + d, y - d * 0.7]], U = P.map(([px, py]) => [px, py - e]);
         s.add(f.poly([P[0], P[2], U[2], U[0]], "liq"), f.polyline([P[0], P[1], P[2], U[2], U[3], U[0], P[0]], "ln"), f.polyline([U[0], U[1], U[2]], "ln"), f.line(P[1][0], P[1][1], U[1][0], U[1][1], "ln"), f.polyline([P[0], P[3], P[2]], "dash"), f.line(P[3][0], P[3][1], U[3][0], U[3][1], "dash"), f.line(P[0][0], P[0][1], P[2][0], P[2][1], "dash"), f.line(P[0][0], P[0][1], U[0][0], U[0][1], "ln"), f.line(U[0][0], U[0][1], U[2][0], U[2][1], "ln"));
         s.add(et(f, (P[0][0] + P[1][0]) / 2, y + 12, v.a + " cm"));
