@@ -620,4 +620,7 @@ QB.curriculum({
   "yazili-mat-10-veri-arastirma": 10,
   "mat-10-problem-zor-uc": 10,
   "mat-10-sayi-yargi": 10,
+  "mat-10-trig-orta-uc": 10,
+  "yazili-mat-10-kati-model": 10,
+  "mat-10-fonksiyon-yargi-uc": 10,
 });
