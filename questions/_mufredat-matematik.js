@@ -840,4 +840,8 @@ QB.curriculum({
   "mat-12-kati-duzenek-orta": 12,
   "mat-12-kati-duzenek-zor": 12,
   "yazili-mat-12-kati-duzenek": 12,
+  "mat-11-veri-duzenek-kolay": 11,
+  "mat-11-veri-duzenek-orta": 11,
+  "mat-11-veri-duzenek-zor": 11,
+  "yazili-mat-11-veri-duzenek": 11,
 });
