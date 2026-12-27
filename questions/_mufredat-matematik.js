@@ -732,4 +732,8 @@ QB.curriculum({
   "mat-11-analitik-saha-orta": 11,
   "mat-11-analitik-saha-zor": 11,
   "yazili-mat-11-analitik-saha": 11,
+  "mat-11-olasilik-saha-kolay": 11,
+  "mat-11-olasilik-saha-orta": 11,
+  "mat-11-olasilik-saha-zor": 11,
+  "yazili-mat-11-olasilik-saha": 11,
 });
