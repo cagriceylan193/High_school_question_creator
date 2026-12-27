@@ -692,4 +692,7 @@ QB.curriculum({
   "mat-10-mutlak-orta-bes": 10,
   "mat-10-problem-orta-bes": 10,
   "mat-10-problem-zor-bes": 10,
+  "mat-10-kati-kolay-iki": 10,
+  "mat-10-kati-yargi-bes": 10,
+  "mat-10-veri-yargi-bes": 10,
 });
