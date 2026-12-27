@@ -748,4 +748,10 @@ QB.curriculum({
   "mat-12x-veri-karar": 12,
   "mat-12x-veri-alt-grup": 12,
   "mat-12x-yazili-veri-rapor": 12,
+  "mat-12x-limit-grafik-oku": 12,
+  "mat-12x-limit-asimptot-model": 12,
+  "mat-12x-limit-asimptot-yargi": 12,
+  "mat-12x-sureklilik-parametre": 12,
+  "mat-12x-sureklilik-yargi": 12,
+  "mat-12x-limit-degisim-orani": 12,
 });
