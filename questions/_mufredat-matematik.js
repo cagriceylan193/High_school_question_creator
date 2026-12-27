@@ -587,4 +587,10 @@ QB.curriculum({
   "mat-9-olasilik-yargi": 9,
   "mat-9-kati-yargi": 9,
   "mat-9-kati-hacim-zor": 9,
+  "mat-9-sayi-yargi": 9,
+  "mat-9-cebir-yargi": 9,
+  "mat-9-esitsizlik-zor": 9,
+  "mat-9-sayi-yargi": 9,
+  "mat-9-cebir-yargi": 9,
+  "mat-9-esitsizlik-zor": 9,
 });
