@@ -584,4 +584,7 @@ QB.curriculum({
   "mat-9-mantik-bulmaca-zor": 9,
   "mat-9-veri-yargi": 9,
   "mat-9-veri-degisim-zor": 9,
+  "mat-9-olasilik-yargi": 9,
+  "mat-9-kati-yargi": 9,
+  "mat-9-kati-hacim-zor": 9,
 });
