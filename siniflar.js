@@ -598,5 +598,10 @@
     "matematik-11-log-atolye.js": "11 ayt",
     "matematik-11-fonksiyon-atolye.js": "11 ayt",
     "matematik-12-rasyonel-atolye.js": "12 ayt",
+    "matematik-11-mutlak-duzenek.js": "11 ayt",
+    "matematik-11-denklem-duzenek.js": "11 ayt",
+    "matematik-12-kati-duzenek.js": "12 ayt",
+    "matematik-11-veri-duzenek.js": "11 ayt",
+    "matematik-12-dizi-duzenek.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
