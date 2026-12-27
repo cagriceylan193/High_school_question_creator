@@ -143,7 +143,7 @@
       L3(["AB eğimi {=dy/dx:k}; doğru y eksenini (0, {n}) noktasında keser.", "C'den A ve B'ye göre alan: ½ · (t − {n}) · {dx} = {=dx*h/2}.", "t − {n} = {h}, t = {x}."],
         ["Slope of AB is {=dy/dx:k}; the line meets the y-axis at (0, {n}).", "Area with C on the y-axis: ½ · (t − {n}) · {dx} = {=dx*h/2}.", "t − {n} = {h}, t = {x}."],
         ["Die Steigung von AB ist {=dy/dx:k}; die Gerade schneidet die y-Achse in (0, {n}).", "Fläche mit C auf der y-Achse: ½ · (t − {n}) · {dx} = {=dx*h/2}.", "t − {n} = {h}, t = {x}."]), { kesir: true }),
-    K({ m: { values: [3, 4, 5] }, n: { min: 1, max: 4 }, k: { min: 2, max: 6 }, x1: { min: 1, max: 2 }, g: { min: 1, max: 2 }, r: "(m - 2) * k + n",
+    K({ m: { values: [3, 4, 5] }, n: { min: 1, max: 4 }, k: { min: 2, max: 6 }, x1: { min: 1, max: 2 }, g: { min: 1, max: 3 }, r: "(m - 2) * k + n",
       x: "k", d1: "m * k + n", d2: "(r + n) / (m - 2)", d3: "(r - n) / m", d4: "r - n" }, ["k != x1", "k != x1 + g", "m * (x1 + g) + n <= 20", "m * k + n <= 30"],
       T("A({x1}, {=m*x1+n}) ve B({=x1+g}, {=m*(x1+g)+n}) noktaları veriliyor. C(k, 2k + {r}) noktası için A, B, C noktaları bir üçgen oluşturmuyorsa k kaçtır?",
         "Points A({x1}, {=m*x1+n}) and B({=x1+g}, {=m*(x1+g)+n}) are given. If A, B and C(k, 2k + {r}) do not form a triangle, what is k?",
@@ -173,7 +173,7 @@
     // şehir planı
     (v, f) => {
       const A = [v.u * v.j, v.s * v.j + v.n], B = [A[0] + v.u * v.t, A[1] + v.s * v.t], P = [A[0] + v.u * v.g - v.s * v.w, A[1] + v.s * v.g + v.u * v.w];
-      return duzlem(f, { nokta: ad(["A", "B", "P"], [A, B, P]), cizgi: [[A, B]], sinir: [[0, 0]] });
+      return duzlem(f, { nokta: ad(["A", "B", "P"], [A, B, P]), cizgi: [[A, B]], sinir: [[0, 0], [0, P[1] + 3]] });
     },
     // drone rotası
     (v, f) => {

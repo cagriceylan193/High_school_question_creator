@@ -216,7 +216,7 @@
       L3(["ABC'de: |AC|² = {=a*k}² + {=b*k}² − {=a*k} · {=b*k}, |AC| = {=c*k} m.", "ADC'de: cos D = ({=e*k}² + {=g*k}² − {=c*k}²) ÷ (2 · {=e*k} · {=g*k}).", "cos D = {=x:k}."],
         ["In ABC: |AC|² = {=a*k}² + {=b*k}² − {=a*k} · {=b*k}, |AC| = {=c*k} m.", "In ADC: cos D = ({=e*k}² + {=g*k}² − {=c*k}²) ÷ (2 · {=e*k} · {=g*k}).", "cos D = {=x:k}."],
         ["In ABC: |AC|² = {=a*k}² + {=b*k}² − {=a*k} · {=b*k}, |AC| = {=c*k} m.", "In ADC: cos D = ({=e*k}² + {=g*k}² − {=c*k}²) ÷ (2 · {=e*k} · {=g*k}).", "cos D = {=x:k}."]), { kesir: true }),
-    K({ i: { min: 1, max: 4 }, pa: "pick(i, 3, 4, 3, 4)", ha: "5", pb: "pick(i, 5, 5, 12, 12)", pg: "pick(i, 56, 63, 63, 56)", c: "pick(i, 56, 63, 63, 56)", t: "pick(i, 25, 25, 60, 60)", h: "pick(i, 15, 20, 36, 48)", k: { min: 1, max: 6 },
+    K({ i: { min: 1, max: 4 }, pa: "pick(i, 3, 4, 3, 4)", ha: "5", pb: "pick(i, 5, 5, 12, 12)", pg: "pick(i, 56, 63, 63, 56)", c: "pick(i, 56, 63, 63, 56)", t: "pick(i, 25, 25, 60, 60)", h: "pick(i, 15, 20, 36, 48)", k: { min: 1, max: 7 },
       x: "h * k", d1: "t * k", d2: "c * k * pa / ha", d3: "c * k * pb / 13", d4: "t * k * pb / 13" }, [],
       T("Yerdeki A ve B noktaları arasında {=c*k} m vardır; bu noktaların üzerindeki T balonu için sin(m(TAB)) = {pa}/{ha}, sin(m(TBA)) = {pb}/13 ve sin(m(ATB)) = {pg}/65 olarak ölçülüyor; TAB ve TBA açıları dardır (şekil). Balonun yerden yüksekliği kaç m'dir?",
         "Points A and B on the ground are {=c*k} m apart; for balloon T above them sin(m(TAB)) = {pa}/{ha}, sin(m(TBA)) = {pb}/13 and sin(m(ATB)) = {pg}/65, with angles TAB and TBA acute (figure). How high is the balloon, in m?",
