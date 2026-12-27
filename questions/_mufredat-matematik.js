@@ -605,4 +605,13 @@ QB.curriculum({
   "mat-9-olasilik-yargi": 9,
   "mat-9-kati-yargi": 9,
   "mat-9-kati-hacim-zor": 9,
+  "mat-10-dogru-yargi": 10,
+  "mat-10-uzaklik-zor": 10,
+  "mat-10-bolen-nokta-uygulama": 10,
+  "mat-10-yardimci-eleman-yargi": 10,
+  "yazili-mat-10-geometri-tasarim": 10,
+  "mat-10-alan-parcalama": 10,
+  "yazili-mat-10-kati-ambalaj": 10,
+  "mat-10-kati-yargi": 10,
+  "mat-10-kati-kolay": 10,
 });
