@@ -279,11 +279,10 @@
         ["gcd({a}, {b}) = {g}, lcm({a}, {b}) = {E}.", "In 720 minutes there are {=floor(720 / E)} multiples of the lcm; with 07:00 that makes {=floor(720 / E) + 1}.", "The next joint departure is after {E} minutes."],
         ["ggT({a}, {b}) = {g}, kgV({a}, {b}) = {E}.", "In 720 Minuten liegen {=floor(720 / E)} Vielfache des kgV; mit 07.00 Uhr sind es {=floor(720 / E) + 1}.", "Das nächste gemeinsame Ablegen ist nach {E} Minuten."]),
       (v, f) => {
-        const s = f.svg(320, 112), tm = Math.max(v.a, v.b) * 3, X = (t) => 46 + (t / tm) * 250;
+        // yalnız ilk sefer aralığı çizilir: ortak kalkış anı şekilden okunmaz
+        const s = f.svg(320, 112), tm = Math.max(v.a, v.b) * 1.15, X = (t) => 46 + (t / tm) * 236;
         [[34, v.a, "A"], [78, v.b, "B"]].forEach(([y, d, ad]) => {
-          s.add(f.line(46, y, 306, y, "ln"), et(f, 24, y + 4, ad));
-          for (let t = 0; t <= tm; t += d) s.add(f.circle(X(t), y, 3.5, "dot"));
-          s.add(f.dimH(X(0), X(d), y - 16, d + L(f, " dk", " min", " min")));
+          s.add(f.line(46, y, 286, y, "ln"), f.line(286, y, 306, y, "dash"), et(f, 24, y + 4, ad), f.circle(X(0), y, 3.5, "dot"), f.circle(X(d), y, 3.5, "dot"), f.dimH(X(0), X(d), y - 16, d + L(f, " dk", " min", " min")));
         });
         s.add(f.text(46, 102, "07.00", { size: 11 }));
         return s;
