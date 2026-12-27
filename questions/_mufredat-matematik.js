@@ -656,4 +656,8 @@ QB.curriculum({
   "mat-12-limit-uygulama-orta": 12,
   "mat-12-limit-uygulama-zor": 12,
   "yazili-mat-12-limit-uygulama": 12,
+  "mat-11-trig-saha-kolay": 11,
+  "mat-11-trig-saha-orta": 11,
+  "mat-11-trig-saha-zor": 11,
+  "yazili-mat-11-trig-saha": 11,
 });
