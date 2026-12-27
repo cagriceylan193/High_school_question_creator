@@ -698,4 +698,8 @@ QB.curriculum({
   "yazili-mat-9-cebir-model": 9,
   "mat-9-sayi-zor-uc": 9,
   "mat-9-esitsizlik-yargi": 9,
+  "mat-9-mantik-kolay-bes": 9,
+  "mat-9-mantik-zor-bes": 9,
+  "mat-9-kume-orta-bes": 9,
+  "yazili-mat-9-kume-anket-iki": 9,
 });
