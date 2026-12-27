@@ -39,7 +39,7 @@ S["mat-9-mantik-bulmaca-zor"] = (s) => {
   return Array.from({ length: s.N }, (_, i) => i + 1).filter((x) => { const p = x % s.m === 0, q = x % s.k === 0; return (!p || q) && x > s.t; }).length;
 };
 
-S["mat-9-veri-yargi"] = (s) => {
+S["mat-9-veri-yargi"] = { statements: (s) => {
   const k = s.kurgu || 1;
   if (k === 1) {
     const A = [s.a0, s.a1, s.a2, s.a3, s.a4], B = [s.b0, s.b1, s.b2, s.b3, s.b4];
@@ -48,7 +48,7 @@ S["mat-9-veri-yargi"] = (s) => {
   if (k === 2) {
     const veri = [s.c1, s.c2, s.c3, s.c4, s.c5].flatMap((c, i) => Array(c).fill(10 * i + 5));
     const med = orta(veri);
-    return [veri.filter((v) => v < 20).length >= s.c1 + s.c2, med > s.gl && med < s.gl + 10, (100 * veri.filter((v) => v >= 30).length) / veri.length === s.P];
+    return [veri.filter((v) => v < 20).length === s.c1 + s.c2 + (s.s1 ? 0 : 2), med > s.gl && med < s.gl + 10, (100 * veri.filter((v) => v >= 30).length) / veri.length === s.P];
   }
   if (k === 3) {
     const uret = (m, d) => [m - d, m - d, m, m, m + d, m + d], X = uret(s.M, s.a), Y = uret(s.MY, s.b);
@@ -62,7 +62,7 @@ S["mat-9-veri-yargi"] = (s) => {
   const A = [s.a1, s.a2, s.a3, s.a4, s.a5, s.a6], B = [s.b1, s.b2, s.b3, s.b4, s.b5, s.b6];
   const artis = (l) => Math.max(...l.slice(1).map((v, i) => v - l[i]));
   return [s.s1 ? aciklik(A) > aciklik(B) : aciklik(A) < aciklik(B), ort(A) === s.R, s.s3 ? artis(A) > artis(B) : artis(B) > artis(A)];
-};
+} };
 
 S["mat-9-veri-degisim-zor"] = (s) => {
   const k = s.kurgu || 1;

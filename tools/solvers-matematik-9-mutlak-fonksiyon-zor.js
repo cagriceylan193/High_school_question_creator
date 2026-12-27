@@ -21,7 +21,7 @@ S["mat-9-mutlak-iki-adim"] = (s) => {
   for (const boy of ara(s.A - s.t, s.A + s.t, 1)) for (const bind of ara(s.o - s.s, s.o + s.s, 1)) { let L = boy; for (let i = 1; i < s.n; i++) L += boy - bind; en = Math.max(en, L); }
   return en;
 };
-S["mat-9-mutlak-grafik-yargi"] = (s) => {
+S["mat-9-mutlak-grafik-yargi"] = { statements: (s) => {
   const k = s.kurgu || 1;
   const azalan = (g, lo, hi) => ara(lo, hi - 0.25, 0.25).every((x) => g(x + 0.25) < g(x));
   if (k === 1) { const h = (t) => s.m * Math.abs(t - s.r) + s.k, X = s.r + s.w, d = ara(0, X, 0.5).map(h);
@@ -39,7 +39,7 @@ S["mat-9-mutlak-grafik-yargi"] = (s) => {
     return [top(tam.filter((x) => g(x) === 0)) === s.Q, tam.filter((x) => g(x) < 0).length === s.R, g(0) === s.S]; }
   const g = (x) => s.a * Math.abs(x - s.r) + s.k, d = ara(0, s.r + s.w, 0.25), v = d.map(g);
   return [Math.min(...v) === s.k && Math.max(...v) === s.M, d.filter((x) => g(x) === Math.min(...v))[0] === s.R, azalan((x) => -g(x), s.U, s.r + s.w)];
-};
+} };
 const dogru = (p, q) => (x) => p[1] + ((q[1] - p[1]) * (x - p[0])) / (q[0] - p[0]);
 const bul = (g, hedef) => ara(-200, 1000, 0.5).find((x) => Math.abs(g(x) - hedef) < 1e-7);
 const parts = (f) => ({ parts: Object.fromEntries([0, 1, 2, 3].map((i) => [i, (s) => y4(f(s)[i]())])) });

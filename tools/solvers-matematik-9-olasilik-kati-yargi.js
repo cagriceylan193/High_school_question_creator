@@ -9,7 +9,7 @@ const y4 = (v) => Math.round(v * 1e4) / 1e4;
 // z ekseni boyunca dilimleyerek hacim
 const dilim = (alan, h) => { let v = 0; const n = 400; for (let i = 0; i < n; i++) v += alan(((i + 0.5) * h) / n) * (h / n); return v; };
 
-S["mat-9-olasilik-yargi"] = (s) => {
+S["mat-9-olasilik-yargi"] = { statements: (s) => {
   const k = s.kurgu || 1;
   if (k === 1) {
     const at = [s.f1, s.f2, s.f3, s.f4, s.f5, s.f6].flatMap((c, i) => Array(c).fill(i + 1)), den = at.filter((v) => v % 2 === 0).length / at.length, teo = tam(6).filter((v) => v % 2 === 0).length / 6;
@@ -32,9 +32,9 @@ S["mat-9-olasilik-yargi"] = (s) => {
   const o = [["kız", 1, s.a], ["kız", 0, s.b], ["erkek", 1, s.c], ["erkek", 0, s.d]].flatMap(([c, g, n]) => Array(n).fill({ c, g })), say = (f) => o.filter(f).length;
   const kiz = say((x) => x.c === "kız"), erk = say((x) => x.c === "erkek");
   return [say((x) => !x.g) === s.Q, say((x) => x.c === "kız" || x.g) === s.R, s.s3 ? kiz > erk : kiz < erk];
-};
+} };
 
-S["mat-9-kati-yargi"] = (s) => {
+S["mat-9-kati-yargi"] = { statements: (s) => {
   const k = s.kurgu || 1;
   if (k === 1) {
     // açınımı küpe sar: kare merkezlerinin katlanınca baktığı yönler (artı biçimli açınım)
@@ -63,7 +63,7 @@ S["mat-9-kati-yargi"] = (s) => {
   const r = s.r, kure = dilim((z) => PI * (r * r - (z - r) ** 2), 2 * r), sil = dilim(() => PI * r * r, 2 * r), es = (a, b) => Math.abs(a - b) / b < 1e-4;
   let alanK = 0; const n = 4000; for (let i = 0; i < n; i++) { const t = (PI * (i + 0.5)) / n; alanK += 2 * PI * r * Math.sin(t) * r * (PI / n); }
   return [es(kure / sil, s.Q / 3), es(alanK, 2 * PI * r * 2 * r) === !!s.s2, es(sil - kure, (s.S * r ** 3 * PI) / 3)];
-};
+} };
 
 S["mat-9-kati-hacim-zor"] = (s) => {
   const k = s.kurgu || 1;
