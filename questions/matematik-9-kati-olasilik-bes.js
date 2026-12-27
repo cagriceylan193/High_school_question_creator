@@ -55,8 +55,8 @@
     // k2: üstü açık kutu
     K({ a: { min: 4, max: 12 }, b: { min: 3, max: 9 }, h: { min: 2, max: 8 }, x: "a * b + 2 * h * (a + b)", d1: "2 * (a * b + a * h + b * h)", d2: "a * b * h", d3: "2 * h * (a + b)", d4: "a * b + h * (a + b)" }, ["a > b"], "cm²",
       T("Taban ayrıtları {a} cm ve {b} cm, yüksekliği {h} cm olan üstü açık bir kutu yapılacaktır (şekil). Kaç cm² karton gerekir?",
-        "An open-topped pencil box has base edges {a} cm and {b} cm and height {h} cm (figure). How many cm² of card is needed?",
-        "Ein oben offener Stiftekasten hat die Grundkanten {a} cm und {b} cm und die Höhe {h} cm (Abbildung). Wie viel cm² Karton braucht man?"),
+        "An open-topped box has base edges {a} cm and {b} cm and height {h} cm (figure). How many cm² of card is needed?",
+        "Ein oben offener Kasten hat die Grundkanten {a} cm und {b} cm und die Höhe {h} cm (Abbildung). Wie viel cm² Karton braucht man?"),
       T(["Taban: {a} · {b} = {=a*b}.", "Dört yan yüz: 2 · {h} · ({a} + {b}) = {=2*h*(a+b)}.", "Toplam {x} cm²."],
         ["Base: {a} · {b} = {=a*b}.", "Four sides: 2 · {h} · ({a} + {b}) = {=2*h*(a+b)}.", "Total {x} cm²."],
         ["Boden: {a} · {b} = {=a*b}.", "Vier Seiten: 2 · {h} · ({a} + {b}) = {=2*h*(a+b)}.", "Zusammen {x} cm²."])),
