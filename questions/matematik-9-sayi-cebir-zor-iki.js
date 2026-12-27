@@ -106,9 +106,9 @@
           ["Answered: {N} − {e} = {=y+z}; d correct, {=y+z} − d wrong.", "{a}d − {if:b==1||{b}}({=y+z} − d) = {P}.", "{=a+b}d = {=P+b*(y+z)}, so d = {x}."],
           ["Beantwortet: {N} − {e} = {=y+z}; d richtig, {=y+z} − d falsch.", "{a}d − {if:b==1||{b}}({=y+z} − d) = {P}.", "{=a+b}d = {=P+b*(y+z)}, also d = {x}."])),
       K({ s: { min: 1, max: 4 }, tip: { min: 1, max: 7 }, u: "pick(tip, 3, 5, 8, 7, 20, 9, 12)", v: "pick(tip, 4, 12, 15, 24, 21, 40, 35)", w: "pick(tip, 5, 13, 17, 25, 29, 41, 37)", a: "s * u", b: "s * v", P: "2 * (a + b)", A: "a * b", x: "s * w", d1: "a + b", d2: "x * x", d3: "b - a", d4: "2 * x" }, [],
-        T("Dikdörtgen biçimli bir tablet ekranının çevresi {P} cm, alanı {A} cm²'dir (şekil). Ekranın köşegen uzunluğu kaç cm'dir?",
-          "A rectangular tablet screen has perimeter {P} cm and area {A} cm² (figure). How long is its diagonal in cm?",
-          "Ein rechteckiger Tablet-Bildschirm hat den Umfang {P} cm und den Flächeninhalt {A} cm² (Abbildung). Wie lang ist die Diagonale in cm?"),
+        T("Dikdörtgen biçimli bir ekranın çevresi {P} cm, alanı {A} cm²'dir (şekil). Ekranın köşegen uzunluğu kaç cm'dir?",
+          "A rectangular screen has perimeter {P} cm and area {A} cm² (figure). How long is its diagonal in cm?",
+          "Ein rechteckiger Bildschirm hat den Umfang {P} cm und den Flächeninhalt {A} cm² (Abbildung). Wie lang ist die Diagonale in cm?"),
         T(["Kenarlar a ve b ise a + b = {=P/2}, a · b = {A}.", "d² = a² + b² = (a + b)² − 2ab = {=(a+b)*(a+b)} − {=2*A} = {=x*x}.", "d = {x} cm."],
           ["With sides a, b: a + b = {=P/2}, ab = {A}.", "d² = (a + b)² − 2ab = {=(a+b)*(a+b)} − {=2*A} = {=x*x}.", "d = {x} cm."],
           ["Mit Seiten a, b: a + b = {=P/2}, ab = {A}.", "d² = (a + b)² − 2ab = {=(a+b)*(a+b)} − {=2*A} = {=x*x}.", "d = {x} cm."])),
@@ -136,7 +136,7 @@
       s.add(f.rect(x0, 12, W, H, "obj", 8), f.line(x0, 12 + H, x0 + W, 12, "guide"), yaz(f, x0 + W / 2, 12 + H / 2, "d = ?", { cls: "b" }), yaz(f, 275, 30, L(f, "çevre", "perimeter", "Umfang")), yaz(f, 275, 46, v.P + " cm", { cls: "b" }), yaz(f, 275, 70, L(f, "alan", "area", "Fläche")), yaz(f, 275, 86, v.A + " cm²", { cls: "b" }));
       return s; },
     (v, f) => { const s = f.svg(320, 122); s.add(f.rect(10, 8, 300, 106, "obj", 8), f.line(10, 42, 310, 42, "thin"), f.line(10, 78, 310, 78, "thin"), f.line(110, 8, 110, 114, "thin"), f.line(208, 8, 208, 114, "thin"));
-      s.add(yaz(f, 159, 25, L(f, "bugün", "today", "heute"), { cls: "b" }), yaz(f, 259, 25, L(f, v.n + " yıl sonra", "in " + v.n + " years", "in " + v.n + " Jahren"), { cls: "b", size: 11 }), yaz(f, 60, 60, L(f, "kız", "daughter", "Tochter")), yaz(f, 60, 96, L(f, "anne", "mother", "Mutter")), yaz(f, 159, 60, "c"), yaz(f, 159, 96, v.k + "c"), yaz(f, 259, 60, "c + " + v.n), yaz(f, 259, 96, v.m + " · (c + " + v.n + ")"));
+      s.add(yaz(f, 159, 25, L(f, "bugün", "today", "heute"), { cls: "b" }), yaz(f, 259, 25, L(f, v.n + " yıl sonra", "in " + v.n + " years", "in " + v.n + " Jahren"), { cls: "b", size: 11 }), yaz(f, 60, 60, L(f, "kız", "daughter", "Tochter")), yaz(f, 60, 96, L(f, "anne", "mother", "Mutter")), yaz(f, 159, 60, "?"), yaz(f, 159, 96, L(f, "kızın " + v.k + " katı", v.k + " × daughter", v.k + " × Tochter"), { size: 11 }), yaz(f, 259, 60, "?"), yaz(f, 259, 96, L(f, "kızın " + v.m + " katı", v.m + " × daughter", v.m + " × Tochter"), { size: 11 }));
       return s; },
     (v, f) => { const s = f.svg(320, 150); s.add(f.path("M40,30 Q160,4 280,30", "ln thick"), yaz(f, 160, 40, L(f, "SAHNE", "STAGE", "BÜHNE"), { size: 11 }));
       const kart = (x, a, b, c) => s.add(f.rect(x, 56, 146, 86, "obj", 8), yaz(f, x + 73, 74, a, { size: 11 }), yaz(f, x + 73, 96, b, { size: 11 }), yaz(f, x + 73, 122, c, { cls: "b" }));
