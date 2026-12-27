@@ -733,4 +733,10 @@ QB.curriculum({
   "mat-9-olasilik-yargi-bes": 9,
   "mat-9-mutlak-yargi-bes": 9,
   "mat-9-fonksiyon-yargi-bes": 9,
+  "mat-12x-veri-kutu-oku": 12,
+  "mat-12x-veri-agirlikli": 12,
+  "mat-12x-veri-iki-yonlu": 12,
+  "mat-12x-veri-egilim-tahmin": 12,
+  "mat-12x-veri-histogram": 12,
+  "mat-12x-veri-dagilim-yargi": 12,
 });

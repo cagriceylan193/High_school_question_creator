@@ -588,5 +588,7 @@
     "matematik-9-mantik-kume-bes.js": "9 tyt",
     "matematik-9-kati-olasilik-bes.js": "9 12 tyt",
     "matematik-9-mutlak-fonksiyon-bes.js": "9 tyt",
+    "matematik-x12-ortak.js": "*",
+    "matematik-x12-veri-okuma.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
