@@ -668,4 +668,7 @@ QB.curriculum({
   "mat-9-mantik-devre": 9,
   "yazili-mat-9-mantik-gerekce": 9,
   "mat-9-kume-kolay-iki": 9,
+  "mat-9-geometri-zor-uc": 9,
+  "yazili-mat-9-geometri-proje": 9,
+  "mat-9-kati-orta-iki": 9,
 });
