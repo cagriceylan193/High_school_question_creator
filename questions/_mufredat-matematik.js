@@ -800,4 +800,8 @@ QB.curriculum({
   "mat-12-dizi-atolye-orta": 12,
   "mat-12-dizi-atolye-zor": 12,
   "yazili-mat-12-dizi-atolye": 12,
+  "mat-12-turev-atolye-kolay": 12,
+  "mat-12-turev-atolye-orta": 12,
+  "mat-12-turev-atolye-zor": 12,
+  "yazili-mat-12-turev-atolye": 12,
 });
