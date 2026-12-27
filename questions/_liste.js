@@ -556,6 +556,7 @@
     "matematik-10-veri-problem-sayi-uc.js",
     "matematik-10-trig-kati-uc.js",
     "matematik-10-veri-mutlak-dort.js",
+    "matematik-10-problem-cebir-dort.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
