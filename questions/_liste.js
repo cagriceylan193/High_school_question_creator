@@ -564,6 +564,9 @@
     "matematik-10-geometri-zor-iki.js",
     "matematik-10-analitik-olasilik-iki.js",
     "matematik-10-sayma-trig-yargi.js",
+    "matematik-9-sayi-cebir-zor-iki.js",
+    "matematik-9-problem-veri-zor-iki.js",
+    "matematik-9-mantik-kume-mutlak-zor-iki.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

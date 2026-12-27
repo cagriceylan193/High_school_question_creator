@@ -653,4 +653,13 @@ QB.curriculum({
   "mat-10-sayma-yargi": 10,
   "mat-10-trig-iki-ucgen": 10,
   "mat-10-veri-yargi-iki": 10,
+  "mat-9-uslu-koklu-zor": 9,
+  "mat-9-cebir-problem-zor": 9,
+  "yazili-mat-9-sayi-kesif": 9,
+  "mat-9-hareket-zor-iki": 9,
+  "mat-9-yuzde-karisim-zor": 9,
+  "yazili-mat-9-veri-rapor": 9,
+  "mat-9-mantik-yargi": 9,
+  "mat-9-kume-problem-zor": 9,
+  "yazili-mat-9-mutlak-sapma": 9,
 });
