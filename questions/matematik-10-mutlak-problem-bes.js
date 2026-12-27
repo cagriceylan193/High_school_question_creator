@@ -37,9 +37,9 @@
       T("f(x) = 2|x − {a}| ve g(x) = |x − {b}| + {c} fonksiyonlarının grafikleri iki noktada kesişiyor (şekil). Bu iki noktanın apsisleri toplamı kaçtır?",
         "The graphs of f(x) = 2|x − {a}| and g(x) = |x − {b}| + {c} meet in two points (figure). What is the sum of the x-coordinates of these points?",
         "Die Graphen von f(x) = 2|x − {a}| und g(x) = |x − {b}| + {c} schneiden sich in zwei Punkten (Abbildung). Wie groß ist die Summe der x-Koordinaten dieser Punkte?"),
-      L3(["Sağdaki kesişimde 2(x − {a}) = x − {b} + {c}: x = {=2*a-b+c}.", "Soldaki kesişimde 2({a} − x) = {b} − x + {c}: x = {=2*a-b-c}.", "Toplam {=2*a-b+c} + ({=2*a-b-c}) = {x}."],
-        ["Right intersection: 2(x − {a}) = x − {b} + {c}, x = {=2*a-b+c}.", "Left intersection: 2({a} − x) = {b} − x + {c}, x = {=2*a-b-c}.", "Sum {=2*a-b+c} + ({=2*a-b-c}) = {x}."],
-        ["Rechter Schnittpunkt: 2(x − {a}) = x − {b} + {c}, x = {=2*a-b+c}.", "Linker Schnittpunkt: 2({a} − x) = {b} − x + {c}, x = {=2*a-b-c}.", "Summe {=2*a-b+c} + ({=2*a-b-c}) = {x}."]),
+      L3(["Sağdaki kesişimde 2(x − {a}) = x − {b} + {c}: x = {=2*a-b+c}.", "Soldaki kesişimde 2({a} − x) = {b} − x + {c}: x = {=2*a-b-c}.", "Apsisler {=2*a-b-c} ve {=2*a-b+c}; toplamları {x}."],
+        ["Right intersection: 2(x − {a}) = x − {b} + {c}, x = {=2*a-b+c}.", "Left intersection: 2({a} − x) = {b} − x + {c}, x = {=2*a-b-c}.", "The x-coordinates are {=2*a-b-c} and {=2*a-b+c}; their sum is {x}."],
+        ["Rechter Schnittpunkt: 2(x − {a}) = x − {b} + {c}, x = {=2*a-b+c}.", "Linker Schnittpunkt: 2({a} − x) = {b} − x + {c}, x = {=2*a-b-c}.", "Die x-Werte sind {=2*a-b-c} und {=2*a-b+c}; ihre Summe ist {x}."]),
       { figure: (v, f) => {
         const s = f.svg(320, 200), xl = 2 * v.a - v.b - v.c, xr = 2 * v.a - v.b + v.c, lo = Math.min(xl, 0) - 1.5, hi = xr + 1.5;
         const F = (x) => 2 * Math.abs(x - v.a), G = (x) => Math.abs(x - v.b) + v.c, top = Math.max(G(xl), G(xr)) + 2;
@@ -47,7 +47,7 @@
         const ciz = (fn, k, cls) => { const sinir = (x, yon) => { let t = x; while (fn(t) > top) t += yon * 0.05; return t; }; const A = sinir(lo, 1), B = sinir(hi, -1); return f.polyline([[p.X(A), p.Y(fn(A))], [p.X(k), p.Y(fn(k))], [p.X(B), p.Y(fn(B))]], cls); };
         s.add(ciz(F, v.a, "plot"), ciz(G, v.b, "ln"));
         nokta(f, s, p.P(xl, F(xl))); nokta(f, s, p.P(xr, F(xr)));
-        s.add(et(f, p.X(v.a) + 12, p.Y(0) - 8, "y = f(x)", { a: "start" }), et(f, p.X(v.b), p.Y(v.c) + 14, "y = g(x)"));
+        s.add(et(f, p.X(v.a), p.Y(0) + 14, "y = f(x)"), et(f, p.X(v.b) - p.X(0) > 75 ? p.X(v.b) : Math.max(p.X(v.b), p.X(0) + 6), p.Y(v.c) - 40, "y = g(x)", { a: p.X(v.b) - p.X(0) > 75 ? "end" : "start" }));
         return s;
       } }),
     // --- |parabol|: tepeden m'yi bulma ---
@@ -125,9 +125,9 @@
       T("Sabit hızla giden bir tren, yol kenarındaki bir direğin önünden {t1} saniyede, {L} m uzunluğundaki bir tünelden (ön ucu tünele girdiği andan arka ucu çıktığı ana kadar) {t2} saniyede geçiyor. Trenin boyu kaç metredir?",
         "A train at constant speed passes a pole in {t1} seconds and a {L} m tunnel (from the front entering until the rear leaving) in {t2} seconds. How long is the train in metres?",
         "Ein Zug fährt mit konstanter Geschwindigkeit in {t1} Sekunden an einem Mast vorbei und in {t2} Sekunden durch einen {L} m langen Tunnel (von der Einfahrt der Spitze bis zur Ausfahrt des Endes). Wie lang ist der Zug in Metern?"),
-      L3(["Trenin boyu ℓ ise tünelde alınan yol ℓ + {L}, direkte alınan yol ℓ kadardır.", "Hız sabit: ℓ : {t1} = (ℓ + {L}) : {t2}.", "({=t2-t1}) · ℓ = {=L*t1} ise ℓ = {x} m."],
-        ["If the train is ℓ long, it covers ℓ + {L} in the tunnel and ℓ at the pole.", "Constant speed: ℓ : {t1} = (ℓ + {L}) : {t2}.", "({=t2-t1}) · ℓ = {=L*t1}, so ℓ = {x} m."],
-        ["Ist der Zug ℓ lang, fährt er im Tunnel ℓ + {L}, am Mast ℓ.", "Konstante Geschwindigkeit: ℓ : {t1} = (ℓ + {L}) : {t2}.", "({=t2-t1}) · ℓ = {=L*t1}, also ℓ = {x} m."]),
+      L3(["Trenin boyu ℓ ise tünelde alınan yol ℓ + {L}, direkte alınan yol ℓ kadardır.", "Hız sabit: ℓ : {t1} = (ℓ + {L}) : {t2}.", "{=t2-t1} · ℓ = {=L*t1} ise ℓ = {x} m."],
+        ["If the train is ℓ long, it covers ℓ + {L} in the tunnel and ℓ at the pole.", "Constant speed: ℓ : {t1} = (ℓ + {L}) : {t2}.", "{=t2-t1} · ℓ = {=L*t1}, so ℓ = {x} m."],
+        ["Ist der Zug ℓ lang, fährt er im Tunnel ℓ + {L}, am Mast ℓ.", "Konstante Geschwindigkeit: ℓ : {t1} = (ℓ + {L}) : {t2}.", "{=t2-t1} · ℓ = {=L*t1}, also ℓ = {x} m."]),
       { unit: "m", figure: (v, f) => {
         const s = f.svg(320, 116);
         s.add(f.line(10, 80, 310, 80, "ln thick"));
@@ -145,7 +145,7 @@
         ["Vor dem Gutschein waren es {S} + {c} = {=S+c} TL.", "Nach beiden Rabatten bleiben {=(100-a)*(100-b)/100} % des Preises.", "Preis = {=S+c} : {=(100-a)*(100-b)/100} · 100 = {x} TL."]),
       { unit: "TL", figure: (v, f) => {
         const s = f.svg(320, 108), xs = [8, 90, 172, 254];
-        [["?", "TL"], ["−" + v.a + " %", ""], ["−" + v.b + " %", ""], ["−" + v.c + " TL", ""]].forEach(([u], i) => { kutu(f, s, xs[i], 30, 58, 34, i ? "liq" : "obj"); s.add(et(f, xs[i] + 29, 47, i ? u : "? TL")); if (i < 3) s.add(f.arrow(xs[i] + 61, 47, xs[i] + 80, 47, "thin")); });
+        [["?", "TL"], [L(f, "−%" + v.a, "−" + v.a + "%", "−" + v.a + " %"), ""], [L(f, "−%" + v.b, "−" + v.b + "%", "−" + v.b + " %"), ""], ["−" + v.c + " TL", ""]].forEach(([u], i) => { kutu(f, s, xs[i], 30, 58, 34, i ? "liq" : "obj"); s.add(et(f, xs[i] + 29, 47, i ? u : "? TL")); if (i < 3) s.add(f.arrow(xs[i] + 61, 47, xs[i] + 80, 47, "thin")); });
         s.add(et(f, 37, 18, L(f, "etiket", "tag", "Etikett")), et(f, 283, 18, L(f, "çek", "voucher", "Gutschein")), et(f, 160, 88, L(f, "ödenen: ", "paid: ", "gezahlt: ") + v.S + " TL"));
         return s;
       } }),
@@ -215,7 +215,7 @@
         return s;
       } }),
     // --- sonradan çıkan araç ---
-    K({ v1: { values: [40, 45, 50, 60, 70] }, dv: { values: [10, 15, 20, 30] }, h: { values: [1, 2, 3] }, m: { min: 1, max: 6 }, v2: "v1 + dv", se: "dv * m", x: "(v1 * h + se) / dv", d1: "v1 * h / dv", d2: "se / dv + h", d3: "(v1 * h + se) / v2", d4: "x + h" }, ["x == round(2 * x) / 2", "d1 == round(2 * d1) / 2"],
+    K({ v1: { values: [40, 45, 50, 60, 70] }, dv: { values: [10, 15, 20, 30] }, h: { values: [1, 2, 3] }, m: { min: 1, max: 6 }, v2: "v1 + dv", se: "dv * m", x: "(v1 * h + se) / dv", d1: "v1 * h / dv", d2: "se / dv + h", d3: "(v1 * h + se) / v2", d4: "x + h" }, ["x == round(2 * x) / 2", "d1 == round(2 * d1) / 2", "x <= 9"],
       T("Bir bisiklet yarışı düzenleyicisinin aracı saatte {v1} km sabit hızla yola çıkıyor. {h} saat sonra aynı yerden aynı yönde saatte {v2} km sabit hızla bir motosiklet yola çıkıyor. Motosiklet araca yetişip onu geçtikten sonra, motosikletin araçtan {se} km önde olması için motosikletin yola çıkışından itibaren kaç saat geçmelidir?",
         "A support vehicle sets off at {v1} km/h. {h} hours later a motorcycle leaves the same place in the same direction at {v2} km/h. It catches up, overtakes and pulls ahead. How many hours after the motorcycle starts is it {se} km ahead of the vehicle?",
         "Ein Begleitfahrzeug startet mit {v1} km/h. {h} Stunden später startet ein Motorrad am selben Ort in dieselbe Richtung mit {v2} km/h. Es holt auf und überholt. Wie viele Stunden nach dem Start des Motorrads liegt es {se} km vor dem Fahrzeug?"),

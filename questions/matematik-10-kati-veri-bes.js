@@ -180,15 +180,15 @@
         "A rectangular tank with base {p} cm × {q} cm holds water {h0} cm high. A metal cube of edge {e} cm is put in and sinks completely; nothing overflows (figure).",
         "Ein quaderförmiger Behälter mit Grundfläche {p} cm × {q} cm enthält {h0} cm hoch Wasser. Ein Metallwürfel mit Kante {e} cm sinkt ganz ein, nichts läuft über (Abbildung)."),
       [B(`Su yüksekliği {=if(s1 == 1, up, up*2):2} cm artar.`, `The water level rises by {=if(s1 == 1, up, up*2):2} cm.`, `Der Wasserstand steigt um {=if(s1 == 1, up, up*2):2} cm.`, "s1 == 1"),
-        B(`Küp yerine ayrıtı {=2*e} cm olan bir küpün yerini değiştireceği su hacmi ${sb("s2", "8", "2")} katı olurdu.`, `A cube of edge {=2*e} cm would displace ${sb("s2", "8", "2")} times as much water.`, `Ein Würfel mit Kante {=2*e} cm würde die ${sb("s2", "8", "2")}-fache Wassermenge verdrängen.`, "s2 == 1"),
+        B(`Ayrıtı {=2*e} cm olan bir küpün hacmi, kaba bırakılan küpün hacminin ${sb("s2", "8", "2")} katıdır.`, `A cube of edge {=2*e} cm has ${sb("s2", "8", "2")} times the volume of the cube put into the tank.`, `Ein Würfel mit Kante {=2*e} cm hat das ${sb("s2", "8", "2")}-fache Volumen des eingetauchten Würfels.`, "s2 == 1"),
         B(`Kaptaki küpten sonra suyun hacmi ${sb("s3", "değişmemiştir; yalnız yüksekliği artmıştır", "{=e*e*e} cm³ artmıştır")}.`, `After the cube goes in, the volume of water ${sb("s3", "has not changed; only its height has", "has increased by {=e*e*e} cm³")}.`, `Nach dem Einlegen ${sb("s3", "ist das Wasservolumen unverändert, nur der Stand ist höher", "ist das Wasservolumen um {=e*e*e} cm³ gewachsen")}.`, "s3 == 1")],
       L3(["Küp {e}³ = {=e*e*e} cm³ su yer değiştirir; yükselme {=e*e*e} / ({p} · {q}) = {=up:2} cm.", "Ayrıt 2 katına çıkınca hacim 2³ = 8 katına çıkar.", "Küp suyu eklemez, yalnız yer değiştirir; su miktarı aynıdır."],
         ["The cube displaces {e}³ = {=e*e*e} cm³; rise {=e*e*e} / ({p} · {q}) = {=up:2} cm.", "Doubling the edge multiplies the volume by 2³ = 8.", "The cube adds no water; the amount of water is unchanged."],
         ["Der Würfel verdrängt {e}³ = {=e*e*e} cm³; Anstieg {=e*e*e} / ({p} · {q}) = {=up:2} cm.", "Doppelte Kante gibt 2³ = 8-faches Volumen.", "Der Würfel fügt kein Wasser hinzu; die Wassermenge bleibt."]),
       (v, f) => {
-        const s = f.svg(320, 182), w = 170, x = 90, yb = 158, H = 130, su = (v.h0 / 22) * H, ke = Math.max(26, (v.e / v.p) * w * 0.55);
+        const s = f.svg(320, 182), yb = 158, H = 130, br = H / 22, w = v.p * br, x = 160 - w / 2, su = v.h0 * br, ke = v.e * br;
         s.add(f.rect(x, yb - su, w, su, "liq"), f.polyline([[x, yb - H], [x, yb], [x + w, yb], [x + w, yb - H]], "ln thick"), f.rect(x + w / 2 - ke / 2, yb - ke - 2, ke, ke, "obj"), f.rect(x + w / 2 - ke / 2, yb - ke - 2, ke, ke, "ln"));
-        s.add(f.arrow(x + w / 2, yb - H - 2, x + w / 2, yb - su - 6, "plot"), f.dimV(x - 18, yb - su, yb, v.h0 + " cm", true), et(f, x + w / 2, yb + 14, L(f, "taban: ", "base: ", "Boden: ") + v.p + " cm × " + v.q + " cm"), et(f, x + w / 2 + ke / 2 + 8, yb - ke / 2 - 2, v.e + " cm", { a: "start" }));
+        s.add(f.arrow(x + w / 2, yb - H - 2, x + w / 2, yb - su - 6, "plot"), f.dimV(x - 18, yb - su, yb, v.h0 + " cm", true), et(f, x + w / 2, yb + 14, L(f, "taban: ", "base: ", "Boden: ") + v.p + " cm × " + v.q + " cm"), f.dimV(x + w + 18, yb - 2 - ke, yb - 2, v.e + " cm"));
         return s;
       }),
     // --- dikdörtgeni iki kenar etrafında döndürme ---
@@ -244,9 +244,9 @@
         "A scatter plot shows the height of five seedlings against weeks since planting, with the trend line y = {m}x + {n} (y in cm, x in weeks).",
         "Ein Streudiagramm zeigt die Höhe von fünf Setzlingen nach Wochen seit der Pflanzung mit der Trendgeraden y = {m}x + {n} (y in cm, x in Wochen)."),
       [B(`Doğruya göre {x0}. haftada bir fidanın tahmini boyu {=if(s1 == 1, m*x0 + n, m*x0 - n)} cm'dir.`, `By the line, a seedling is estimated to be {=if(s1 == 1, m*x0 + n, m*x0 - n)} cm in week {x0}.`, `Laut Gerade ist ein Setzling in Woche {x0} etwa {=if(s1 == 1, m*x0 + n, m*x0 - n)} cm hoch.`, "s1 == 1"),
-        B(`Grafikte doğrunun üstünde kalan tam {=if(s2 == 1, say, ${BOZ})} fidan vardır.`, `Exactly {=if(s2 == 1, say, ${BOZ})} seedlings lie above the line.`, `Genau {=if(s2 == 1, say, ${BOZ})} Setzlinge liegen oberhalb der Geraden.`, "s2 == 1"),
+        B(`Grafikte doğrunun yukarısında kalan tam {=if(s2 == 1, say, ${BOZ})} fidan vardır.`, `Exactly {=if(s2 == 1, say, ${BOZ})} seedlings lie above the line.`, `Genau {=if(s2 == 1, say, ${BOZ})} Setzlinge liegen oberhalb der Geraden.`, "s2 == 1"),
         B(`Doğruya göre fidan boyu haftada ortalama {=if(s3 == 1, m, n)} cm artar.`, `By the line, height grows by {=if(s3 == 1, m, n)} cm per week on average.`, `Laut Gerade wächst die Höhe im Mittel um {=if(s3 == 1, m, n)} cm je Woche.`, "s3 == 1 || m == n")],
-      L3(["x = {x0} için y = {m} · {x0} + {n} = {=m*x0+n} cm.", "Grafikte doğrunun üstünde {say} nokta vardır.", "Eğim {m}: haftada {m} cm artış ({n} başlangıç değeridir)."],
+      L3(["x = {x0} için y = {m} · {x0} + {n} = {=m*x0+n} cm.", "Grafikte doğrunun yukarısında {say} nokta vardır.", "Eğim {m}: haftada {m} cm artış ({n} başlangıç değeridir)."],
         ["For x = {x0}: y = {m} · {x0} + {n} = {=m*x0+n} cm.", "{say} points lie above the line.", "The slope {m} is the weekly growth ({n} is the starting value)."],
         ["Für x = {x0}: y = {m} · {x0} + {n} = {=m*x0+n} cm.", "{say} Punkte liegen über der Geraden.", "Die Steigung {m} ist der Wochenzuwachs ({n} ist der Startwert)."]),
       (v, f) => {
