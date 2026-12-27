@@ -567,6 +567,7 @@
     "matematik-12-turev-gunluk.js",
     "matematik-12-dizi-gunluk.js",
     "matematik-11-fonksiyon-tasarim.js",
+    "matematik-11-mutlak-saha.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

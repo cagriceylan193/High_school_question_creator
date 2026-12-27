@@ -704,4 +704,8 @@ QB.curriculum({
   "mat-11-fonksiyon-tasarim-orta": 11,
   "mat-11-fonksiyon-tasarim-zor": 11,
   "yazili-mat-11-fonksiyon-tasarim": 11,
+  "mat-11-mutlak-saha-kolay": 11,
+  "mat-11-mutlak-saha-orta": 11,
+  "mat-11-mutlak-saha-zor": 11,
+  "yazili-mat-11-mutlak-saha": 11,
 });
