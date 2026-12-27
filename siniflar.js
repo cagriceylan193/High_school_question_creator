@@ -570,5 +570,11 @@
     "matematik-10-cebir-fonksiyon-iki.js": "10 tyt",
     "matematik-10-kati-problem-iki.js": "10 tyt",
     "matematik-10-veri-trig-mutlak-iki.js": "10 tyt",
+    "matematik-9-olasilik-veri-uc.js": "9 tyt",
+    "matematik-9-mantik-kume-uc.js": "9 tyt",
+    "matematik-9-geometri-kati-uc.js": "9 tyt",
+    "matematik-10-mutlak-cebir-uc.js": "10 tyt",
+    "matematik-10-veri-problem-sayi-uc.js": "10 tyt",
+    "matematik-10-trig-kati-uc.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
