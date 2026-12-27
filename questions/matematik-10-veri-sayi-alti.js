@@ -29,8 +29,8 @@
     const x0 = 46, y0 = 24, w = 244, h = o.h || 140, X = (x) => x0 + (x / xmax) * w, Y = (y) => y0 + h - (y / ymax) * h;
     for (let j = o.ys; j <= ymax; j += o.ys) s.add(f.line(x0, Y(j), x0 + w, Y(j), "grid"), f.text(x0 - 6, Y(j), String(j), { size: 10, a: "end" }));
     s.add(f.arrow(x0, Y(0), x0 + w + 16, Y(0), "thin"), f.arrow(x0, Y(0), x0, y0 - 12, "thin"));
-    for (let i = 1; i <= xmax; i++) { s.add(f.line(X(i), Y(0) - 3, X(i), Y(0) + 3, "thin")); if (!o.xsiz) s.add(f.text(X(i), Y(0) + 13, String(i), { size: 10 })); }
-    s.add(f.text(x0 + w + 6, Y(0) + 28, o.xad || "x", { size: 11, a: "end" }), f.text(x0 + 8, y0 - 14, o.yad || "y", { size: 11, a: "start" }));
+    for (let i = 1; i <= xmax; i++) { if (!o.xsiz) s.add(f.line(X(i), Y(0) - 3, X(i), Y(0) + 3, "thin"), f.text(X(i), Y(0) + 13, String(i), { size: 10 })); }
+    s.add(f.text(x0 + w + 6, Y(0) + (o.xsiz ? 14 : 28), o.xad || "x", { size: 11, a: "end" }), f.text(x0 + 8, y0 - 14, o.yad || "y", { size: 11, a: "start" }));
     return { X, Y };
   };
 
@@ -188,7 +188,7 @@
         const s = f.svg(320, 204), xm = v.w + 3, top = v.m2 * xm + v.n2, ys = top > 60 ? 20 : 10, ym = Math.ceil(top / ys) * ys;
         const p = duzlem(f, s, xm, ym, { ys, xsiz: true, xad: L(f, "hafta", "week", "Woche"), yad: L(f, "adet", "units", "Stück") });
         s.add(f.line(p.X(0), p.Y(v.n1), p.X(xm), p.Y(v.m1 * xm + v.n1), "plot"), f.line(p.X(0), p.Y(v.n2), p.X(xm), p.Y(top), "ln thick"));
-        s.add(et(f, p.X(0) + 14, p.Y(v.n1) - 12, "A"), et(f, p.X(0) + 14, p.Y(v.n2) - 10, "B"));
+        const yB = p.Y(top) - 2; s.add(et(f, p.X(xm) + 11, Math.max(p.Y(v.m1 * xm + v.n1), yB + 14), "A"), et(f, p.X(xm) + 11, yB, "B"));
         return s;
       } }),
   ];

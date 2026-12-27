@@ -80,7 +80,7 @@
         ["The cones have total volume {n} · π · {r}² · {H} / 3.", "The rise is this volume divided by the base area: ({n} · {r}² · {H} / 3) / {R}² = {t} cm.", "New depth {h0} + {t} = {x} cm."],
         ["Die Kegel haben das Gesamtvolumen {n} · π · {r}² · {H} / 3.", "Anstieg = Volumen / Grundfläche: ({n} · {r}² · {H} / 3) / {R}² = {t} cm.", "Neue Höhe {h0} + {t} = {x} cm."]),
       { unit: "cm", figure: (v, f) => {
-        const s = f.svg(320, 196), m = Math.min(90 / v.R, 120 / (v.h0 + 4)), R = v.R * m, hw = v.h0 * m, cx = 110, yb = 164, top = yb - hw - 26, ry = R * 0.24;
+        const s = f.svg(320, 196), m = Math.min(66 / v.R, 120 / (v.h0 + 4)), R = v.R * m, hw = v.h0 * m, cx = 116, yb = 164, top = yb - hw - 26, ry = R * 0.24;
         s.add(f.rect(cx - R, yb - hw, 2 * R, hw, "liq"), elips(f, cx, yb - hw, R, ry, "thin"), elips(f, cx, top, R, ry), f.line(cx - R, top, cx - R, yb, "ln"), f.line(cx + R, top, cx + R, yb, "ln"), yarim(f, cx, yb, R, ry, true), yarim(f, cx, yb, R, ry, false));
         s.add(f.dimV(cx - R - 12, yb - hw, yb, v.h0 + " cm", true), f.line(cx, yb, cx + R, yb, "dash"), et(f, cx + R / 2, yb - 9, v.R + " cm"));
         const k = Math.min(30 / v.r, 62 / v.H), r = v.r * k, H = v.H * k, x2 = 250, y2 = 132;
@@ -114,10 +114,10 @@
         ["The water forms a cone similar to the container: ratio {p}/{q}, volume ratio {=p*p*p}/{=q*q*q}.", "The whole container holds {V} · {=q*q*q} / {=p*p*p} = {=q*q*q*t} cm³.", "Water to add: {=q*q*q*t} − {V} = {x} cm³."],
         ["Das Wasser bildet einen ähnlichen Kegel: Verhältnis {p}/{q}, Volumenverhältnis {=p*p*p}/{=q*q*q}.", "Das ganze Gefäß fasst {V} · {=q*q*q} / {=p*p*p} = {=q*q*q*t} cm³.", "Noch nötig: {=q*q*q*t} − {V} = {x} cm³."]),
       { unit: "cm³", figure: (v, f) => {
-        const s = f.svg(320, 196), H = 138, R = 70, cx = 150, yt = 36, ya = yt + H, k = v.p / v.q, ry = R * 0.2;
+        const s = f.svg(320, 204), H = 138, R = 70, cx = 150, yt = 36, ya = yt + H, k = v.p / v.q, ry = R * 0.2;
         const yw = ya - H * k;
         s.add(f.poly([[cx - R * k, yw], [cx + R * k, yw], [cx, ya]], "liq"), elips(f, cx, yw, R * k, ry * k, "thin"), elips(f, cx, yt, R, ry), f.line(cx - R, yt, cx, ya, "ln"), f.line(cx + R, yt, cx, ya, "ln"));
-        s.add(f.dimV(cx + R + 16, yt, ya, "h"), f.dimV(cx - R - 14, yw, ya, (v.p === 1 ? "" : v.p) + "h/" + v.q, true), et(f, cx + R * k + 4, ya - 12, L(f, "su: ", "water: ", "Wasser: ") + v.V + " cm³", { a: "start" }));
+        s.add(f.dimV(cx + R + 16, yt, ya, "h"), f.dimV(cx - R - 14, yw, ya, (v.p === 1 ? "" : v.p) + "h/" + v.q, true), et(f, cx, ya + 16, L(f, "su: ", "water: ", "Wasser: ") + v.V + " cm³"));
         return s;
       } }),
   ];
@@ -233,7 +233,7 @@
         const F = (x) => Math.abs(x + v.a) - Math.abs(x - v.b);
         s.add(f.polyline([lo, -v.a, v.b, hi].map((x) => [X(x), Y(F(x))]), "plot"), f.line(X(-v.a), Y(-S), X(-v.a), Y(0), "dash"), f.line(X(v.b), Y(S), X(v.b), Y(0), "dash"));
         nokta(f, s, [X(-v.a), Y(-S)]); nokta(f, s, [X(v.b), Y(S)]);
-        s.add(et(f, X(-v.a), Y(0) - 11, "−" + v.a), et(f, X(v.b), Y(0) + 13, String(v.b)), et(f, X(hi) - 14, Y(S) - 11, "y = f(x)", { a: "end" }));
+        s.add(et(f, X(-v.a), Y(0) - 11, "−" + v.a), et(f, X(v.b), Y(0) + 13, String(v.b)), et(f, X(hi) + 4, Y(S) - 12, "y = f(x)", { a: "end" }));
         return s;
       } }),
     // --- |x − a| + |x − b| ≤ c ---
