@@ -692,4 +692,8 @@ QB.curriculum({
   "mat-11-analitik-rota-orta": 11,
   "mat-11-analitik-rota-zor": 11,
   "yazili-mat-11-analitik-rota": 11,
+  "mat-12-turev-gunluk-kolay": 12,
+  "mat-12-turev-gunluk-orta": 12,
+  "mat-12-turev-gunluk-zor": 12,
+  "yazili-mat-12-turev-gunluk": 12,
 });
