@@ -162,7 +162,7 @@
           ["100x − 10x = {=10*m+n} − {m} = {P}, so x = {P}/90.", "Reduced: x = {=P/g}/{=90/g}.", "p + q = {x}."],
           ["100x − 10x = {=10*m+n} − {m} = {P}, also x = {P}/90.", "Gekürzt: x = {=P/g}/{=90/g}.", "p + q = {x}."])),
       // k4: üslü denklem, bakteri
-      K({ a: { min: 1, max: 9 }, b: { min: 3, max: 9 }, t: { values: [10, 15, 20, 30] }, k: "(3 * b - a) / 2", x: "k * t", d1: "(3 * b - a) * t", d2: "(b - a) * t", d3: "3 * b * t / 2", d4: "(8 * b - a) * t / 4" }, ["(3 * b - a) % 2 == 0", "b > a", "(3 * b * t) % 2 == 0", "(8 * b - a) % 4 == 0"], "dk",
+      K({ a: { min: 1, max: 9 }, b: { min: 3, max: 9 }, t: { values: [10, 20, 30, 40] }, k: "(3 * b - a) / 2", x: "k * t", d1: "(3 * b - a) * t", d2: "(b - a) * t", d3: "3 * b * t / 2", d4: "(3 * b - a) * t / 4" }, ["(3 * b - a) % 2 == 0", "b > a"], "dk",
         T("Başlangıçta 2<sup>{a}</sup> bakteri bulunan bir kültürde bakteri sayısı her {t} dakikada 4 katına çıkmaktadır. Bakteri sayısı kaç dakika sonra 8<sup>{b}</sup> olur?",
           "A culture starts with 2<sup>{a}</sup> bacteria and the number quadruples every {t} minutes. After how many minutes are there 8<sup>{b}</sup> bacteria?",
           "Eine Kultur beginnt mit 2<sup>{a}</sup> Bakterien; ihre Zahl vervierfacht sich alle {t} Minuten. Nach wie vielen Minuten sind es 8<sup>{b}</sup>?"),
