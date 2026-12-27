@@ -47,7 +47,7 @@
   const sut = (t, i) => `pick(i, ${t.map((r) => r[i]).join(", ")})`;
   const PR = [
     // --- dik yönlerde iki bisikletli ---
-    K({ i: { min: 1, max: 9 }, t: { values: [2, 3, 4] }, v: `${sut(TRI, 0)} * ${sut(TRI, 3)}`, w: `${sut(TRI, 1)} * ${sut(TRI, 3)}`, f: "w - v", D: `${sut(TRI, 2)} * ${sut(TRI, 3)} * t`, x: "v", d1: "w", d2: "f", d3: "D / (2 * t)", d4: "D / t - f" }, [...POZ],
+    K({ i: { min: 1, max: 9 }, t: { values: [2, 3, 4] }, v: `${sut(TRI, 0)} * ${sut(TRI, 3)}`, w: `${sut(TRI, 1)} * ${sut(TRI, 3)}`, f: "w - v", D: `${sut(TRI, 2)} * ${sut(TRI, 3)} * t`, x: "v", d1: "w", d2: "f", d3: "D / (2 * t)", d4: "D / t" }, [...POZ],
       T("İki bisikletli aynı noktadan aynı anda, biri doğuya, diğeri kuzeye doğru sabit hızlarla yola çıkıyor. Kuzeye gidenin hızı doğuya gidenin hızından {f} km/sa fazladır. {t} saat sonra aralarındaki uzaklık {D} km olduğuna göre doğuya giden bisikletlinin hızı kaç km/sa'tir?",
         "Two cyclists start at the same time from the same point, one heading east and one north, at constant speeds. The northbound one is {f} km/h faster than the eastbound one. After {t} hours they are {D} km apart. How fast is the eastbound cyclist in km/h?",
         "Zwei Radfahrende starten gleichzeitig vom selben Punkt, einer nach Osten, einer nach Norden, mit konstanten Geschwindigkeiten. Die nach Norden fahrende Person ist {f} km/h schneller. Nach {t} Stunden sind sie {D} km voneinander entfernt. Wie schnell fährt die Person nach Osten (km/h)?"),
@@ -63,7 +63,7 @@
         return s;
       } }),
     // --- iki makine birlikte ---
-    K({ i: { min: 1, max: CIFT.length }, x: sut(CIFT, 0), y: sut(CIFT, 1), Tt: "x * y / (x + y)", f: "y - x", d1: "y", d2: "2 * Tt", d3: "f", d4: "Tt + f" }, [...POZ],
+    K({ i: { min: 1, max: CIFT.length }, x: sut(CIFT, 0), y: sut(CIFT, 1), Tt: "x * y / (x + y)", f: "y - x", d1: "y", d2: "2 * Tt", d3: "x + y", d4: "Tt + f" }, [...POZ],
       T("Bir baskı işini A makinesi tek başına, B makinesinin tek başına bitirdiği süreden {f} saat daha kısa sürede bitiriyor. İki makine birlikte çalıştığında iş {Tt} saatte bitiyor. A makinesi bu işi tek başına kaç saatte bitirir?",
         "Machine A alone finishes a printing job {f} hours faster than machine B alone. Working together the two machines finish it in {Tt} hours. How many hours does A need on its own?",
         "Maschine A erledigt einen Druckauftrag allein {f} Stunden schneller als Maschine B allein. Gemeinsam brauchen beide {Tt} Stunden. Wie viele Stunden braucht A allein?"),

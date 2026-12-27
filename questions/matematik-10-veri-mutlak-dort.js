@@ -29,7 +29,7 @@
     for (let i = xmin; i <= xmax; i++) s.add(f.line(X(i), Y(ymin), X(i), Y(ymax), "grid"));
     for (let j = ymin; j <= ymax; j++) s.add(f.line(X(xmin), Y(j), X(xmax), Y(j), "grid"));
     s.add(f.arrow(X(xmin) - 4, Y(0), X(xmax) + 12, Y(0), "thin"), f.text(X(xmax) + 14, Y(0) - 9, o.xad || "x", { size: 11 }), f.arrow(X(0), Y(ymin) + 4, X(0), Y(ymax) - 10, "thin"), f.text(X(0) - 7, Y(ymax) - 7, o.yad || "y", { size: 11, a: "end" }));
-    for (let i = xmin; i <= xmax; i++) if (i !== 0 && i % adim === 0) s.add(f.text(X(i), Y(0) + 12, eksi(i), { size: 10, halo: true }));
+    for (let i = xmin; i <= xmax; i++) if (i !== 0 && i % adim === 0 && !(i === -1 && ymin < 0)) s.add(f.text(X(i), Y(0) + 12, eksi(i), { size: 10, halo: true }));
     for (let j = ymin; j <= ymax; j++) if (j !== 0 && j % adim === 0) s.add(f.text(X(0) - 5, Y(j) + 4, eksi(j), { size: 10, a: "end", halo: true }));
     return { X, Y, u, P: (x, y) => [X(x), Y(y)], alt: Y(ymin) };
   };
@@ -141,7 +141,7 @@
   const vtext = (tr, en, de) => T("Şekilde f(x) = a · |x − h| + k biçimindeki f fonksiyonunun grafiği verilmiştir. " + tr, "The figure shows the graph of f, which has the form f(x) = a · |x − h| + k. " + en, "Die Abbildung zeigt den Graphen von f der Form f(x) = a · |x − h| + k. " + de);
   const MK = [
     // --- tepe noktası ---
-    K({ h: { min: 2, max: 6 }, k: { min: 1, max: 5 }, m: { values: [1, 2] }, x: "h + k", d1: "abs(h - k)", d2: "h * k", d3: "m * h + k", d4: "2 * h" }, [...POZ],
+    K({ h: { min: 2, max: 9 }, k: { min: 1, max: 6 }, m: { values: [1, 2] }, x: "h + k", d1: "abs(h - k)", d2: "h * k", d3: "m * h + k", d4: "2 * h" }, [...POZ],
       vtext("f grafiğinin tepe noktasının apsisi ile ordinatının toplamı kaçtır?", "What is the sum of the x- and y-coordinates of the vertex?", "Wie groß ist die Summe aus x- und y-Koordinate des Scheitels?"),
       L3(["Tepe noktası grafiğin kırıldığı ({h}, {k}) noktasıdır.", "Toplam: {h} + {k} = {x}."], ["The vertex is the corner point ({h}, {k}).", "Sum: {h} + {k} = {x}."], ["Der Scheitel ist der Knickpunkt ({h}, {k}).", "Summe: {h} + {k} = {x}."]),
       { figure: (v, f) => {
@@ -150,7 +150,7 @@
         return s;
       } }),
     // --- ters V: köklerin toplamı ---
-    K({ h: { min: 1, max: 7 }, n: { min: 2, max: 5 }, m: { values: [1, 2] }, x: "2 * h", d1: "h", d2: "2 * n", d3: "h + n", d4: "m * n" }, ["x > 0", "d3 > 0", "d4 > 0"],
+    K({ h: { min: 1, max: 9 }, n: { min: 2, max: 6 }, m: { values: [1, 2] }, x: "2 * h", d1: "h", d2: "2 * n", d3: "h + n", d4: "m * n" }, ["x > 0", "d3 > 0", "d4 > 0"],
       vtext("f(x) = 0 denkleminin köklerinin toplamı kaçtır?", "What is the sum of the roots of f(x) = 0?", "Wie groß ist die Summe der Lösungen von f(x) = 0?"),
       L3(["Grafik x eksenini {=h-n} ve {=h+n} noktalarında keser.", "Köklerin toplamı {=h-n} + {=h+n} = {x}."], ["The graph meets the x-axis at {=h-n} and {=h+n}.", "Sum of the roots: {=h-n} + {=h+n} = {x}."], ["Der Graph schneidet die x-Achse bei {=h-n} und {=h+n}.", "Summe: {=h-n} + {=h+n} = {x}."]),
       { figure: (v, f) => {
