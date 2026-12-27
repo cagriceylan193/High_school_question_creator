@@ -99,8 +99,8 @@
       etiket(xu, y1, v.al / 2, f.n(v.al) + "°"); etiket(xl, y2, v.al / 2, "x"); etiket(xl, y2, (180 + v.al) / 2, "y"); etiket(xu, y1, 180 + v.al / 2, "z");
       return s; },
     (v, f) => { const s = f.svg(320, 176), P = ucgen(v.b, v.c, 190, 122, 30, 24);
-      s.add(f.poly([P.A, P.B, P.C], "obj"), f.line(P.C[0], P.C[1], P.C[0] + 64, P.C[1], "ln"), f.text(P.C[0] + 70, P.C[1] + 2, "D", { size: 13, cls: "b" }));
-      koseler(s, f, P);
+      s.add(f.poly([P.A, P.B, P.C], "obj"), f.line(P.C[0], P.C[1], P.C[0] + 64, P.C[1], "ln"), f.text(P.C[0] + 72, P.C[1] + 5, "D", { size: 13, cls: "b" }));
+      koseler(s, f, { ...P, C: [P.C[0] - 12, P.C[1] + 11] });
       const ic = (p, q, r, t) => { const d = [(q[0] + r[0]) / 2 - p[0], (q[1] + r[1]) / 2 - p[1]], n = Math.hypot(d[0], d[1]); s.add(f.text(p[0] + (d[0] / n) * 27, p[1] + (d[1] / n) * 22, t, { size: 11, halo: true })); };
       ic(P.A, P.B, P.C, f.n(v.a) + "°"); ic(P.B, P.A, P.C, f.n(v.b) + "°");
       return s; },
@@ -130,7 +130,7 @@
     [["Bir yılda on iki ay vardır.", "A year has twelve months.", "Ein Jahr hat zwölf Monate."], ["Bugün hava nasıl?", "How is the weather today?", "Wie ist das Wetter heute?"]],
     [["7 sayısı çifttir.", "7 is an even number.", "7 ist eine gerade Zahl."], ["Lütfen kapıyı kapatın.", "Please close the door.", "Bitte schließt die Tür."]],
     [["Ankara Türkiye'nin başkentidir.", "Ankara is the capital of Turkey.", "Ankara ist die Hauptstadt der Türkei."], ["Ne güzel bir manzara!", "What a lovely view!", "Was für eine schöne Aussicht!"]],
-    [["Bir üçgenin iç açıları 180°'dir.", "A triangle's angles sum to 180°.", "Die Winkelsumme im Dreieck ist 180°."], ["x + 3 = 10", "x + 3 = 10", "x + 3 = 10"]],
+    [["Üçgenin iç açıları toplamı 180°'dir.", "A triangle's angles sum to 180°.", "Die Winkelsumme im Dreieck ist 180°."], ["x + 3 = 10", "x + 3 = 10", "x + 3 = 10"]],
     [["3 · 5 = 16 eder.", "3 · 5 equals 16.", "3 · 5 ergibt 16."], ["Yarın sinemaya gidelim.", "Let's go to the cinema tomorrow.", "Gehen wir morgen ins Kino."]],
     [["Dünya bir gezegendir.", "Earth is a planet.", "Die Erde ist ein Planet."], ["Kaç yaşındasın?", "How old are you?", "Wie alt bist du?"]],
   ];

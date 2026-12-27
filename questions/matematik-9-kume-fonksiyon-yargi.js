@@ -224,7 +224,7 @@
       return s; },
     (v, f) => { const s = f.svg(320, 108);
       [[40, "× " + v.a + ", + " + v.b], [190, "× " + v.c + ", − " + v.d]].forEach(([x, t], i) => s.add(f.rect(x, 30, 90, 52, "obj", 8), f.text(x + 45, 56, t, { size: 13, cls: "b" }), f.text(x + 45, 18, L(f, (i + 1) + ". makine", "machine " + (i + 1), "Maschine " + (i + 1)), { size: 12 })));
-      s.add(f.text(18, 56, "?", { size: 18, cls: "b" }), f.arrow(24, 56, 40, 56, "ln", 7), f.arrow(130, 56, 190, 56, "ln", 7), f.arrow(280, 56, 298, 56, "ln", 7), f.text(309, 56, f.n(v.y), { size: 13, cls: "b" }));
+      s.add(f.text(18, 56, "?", { size: 18, cls: "b" }), f.arrow(24, 56, 40, 56, "ln", 7), f.arrow(130, 56, 190, 56, "ln", 7), f.arrow(280, 56, 294, 56, "ln", 7), f.text(308, 56, f.n(v.y), { size: 12, cls: "b" }));
       return s; },
     (v, f) => { const s = f.svg(320, 224), y1 = 12, y0 = -10, { X, Y } = duzlem(f, s, -1, 9, y0, y1, { ay: 2 }), n = -v.m * v.z;
       const xa = Math.max(0.6, (y0 - n) / v.m), xb = Math.min(9, (y1 - n) / v.m);
