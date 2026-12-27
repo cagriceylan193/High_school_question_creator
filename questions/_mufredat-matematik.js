@@ -662,4 +662,7 @@ QB.curriculum({
   "mat-9-mantik-yargi": 9,
   "mat-9-kume-problem-zor": 9,
   "yazili-mat-9-mutlak-sapma": 9,
+  "mat-9-olasilik-zor-iki": 9,
+  "mat-9-olasilik-kolay-iki": 9,
+  "yazili-mat-9-olasilik-oyun": 9,
 });
