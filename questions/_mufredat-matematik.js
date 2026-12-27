@@ -605,4 +605,7 @@ QB.curriculum({
   "mat-10-sayma-yargi": 10,
   "mat-10-trig-iki-ucgen": 10,
   "mat-10-veri-yargi-iki": 10,
+  "mat-10-ikinci-derece-kolay": 10,
+  "mat-10-parabol-yargi-iki": 10,
+  "mat-10-ters-fonksiyon-zor": 10,
 });
