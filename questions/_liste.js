@@ -598,6 +598,11 @@
     "matematik-10-tablo-agirlik-bolen.js",
     "matematik-9-kod-kutu-deney.js",
     "matematik-11-korelasyon-paralel-islem.js",
+    "matematik-9-aci-kenar-benzer-aralik.js",
+    "matematik-10-bolen-agac-sayma.js",
+    "matematik-10-nitel-rasyonel-sayma.js",
+    "matematik-11-ustel-log-trig-model.js",
+    "matematik-9-bilimsel-niceleyici-algoritma.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
