@@ -28,9 +28,9 @@
     const X = (x) => ox + x * u, Y = (y) => oy - y * u, adim = u < 9 ? 5 : u < 17 ? 2 : 1;
     for (let i = xmin; i <= xmax; i++) s.add(f.line(X(i), Y(ymin), X(i), Y(ymax), "grid"));
     for (let j = ymin; j <= ymax; j++) s.add(f.line(X(xmin), Y(j), X(xmax), Y(j), "grid"));
-    s.add(f.arrow(X(xmin) - 4, Y(0), X(xmax) + 12, Y(0), "thin"), f.text(X(xmax) + 14, Y(0) - 9, o.xad || "x", { size: 11 }), f.arrow(X(0), Y(ymin) + 4, X(0), Y(ymax) - 10, "thin"), f.text(X(0) - 7, Y(ymax) - 7, o.yad || "y", { size: 11, a: "end" }));
+    s.add(f.arrow(X(xmin) - 4, Y(0), X(xmax) + 12, Y(0), "thin"), f.text(X(xmax) + 16, Y(0) - 11, o.xad || "x", { size: 11 }), f.arrow(X(0), Y(ymin) + 4, X(0), Y(ymax) - 10, "thin"), f.text(X(0) + 9, Y(ymax) - 9, o.yad || "y", { size: 11, a: "start", halo: true }));
     for (let i = xmin; i <= xmax; i++) if (i !== 0 && i % adim === 0 && !(i === -1 && ymin < 0)) s.add(f.text(X(i), Y(0) + 12, eksi(i), { size: 10, halo: true }));
-    for (let j = ymin; j <= ymax; j++) if (j !== 0 && j % adim === 0) s.add(f.text(X(0) - 5, Y(j) + 4, eksi(j), { size: 10, a: "end", halo: true }));
+    for (let j = ymin; j <= ymax; j++) if (j !== 0 && j % adim === 0) s.add(f.text(X(0) - 5, Y(j), eksi(j), { size: 10, a: "end", halo: true }));
     return { X, Y, u, P: (x, y) => [X(x), Y(y)], alt: Y(ymin) };
   };
   const say = (points, answer, text, solution, extra) => ({ kind: "number", points, unit: "", answer, text: L3(...text), solution: L3(...solution), partial: undefined, model: undefined, rubric: undefined, kesir: false, ...(extra || {}) });
@@ -129,7 +129,7 @@
         const s = f.svg(320, 196), x0 = 40, W = 250, y0 = 14, H = 140, w = (W * v.w1) / 100;
         [[x0, w, v.h1, L(f, "9. sınıf", "grade 9", "Stufe 9"), v.w1], [x0 + w, W - w, v.h2, L(f, "10. sınıf", "grade 10", "Stufe 10"), 100 - v.w1]].forEach(([x, gen, h, ad, pay]) => {
           const hh = (H * h) / 100;
-          s.add(f.rect(x, y0 + H - hh, gen, hh, "liq"), f.rect(x, y0, gen, H, "ln"), f.line(x, y0 + H - hh, x + gen, y0 + H - hh, "ln"), et(f, x + gen / 2, y0 + H - hh - 6, "%" + h), f.text(x + gen / 2, y0 + H + 15, ad, { size: 10 }), f.text(x + gen / 2, y0 + H + 29, "%" + pay, { size: 11 }));
+          s.add(f.rect(x, y0 + H - hh, gen, hh, "liq"), f.rect(x, y0, gen, H, "ln"), f.line(x, y0 + H - hh, x + gen, y0 + H - hh, "ln"), et(f, x + gen / 2, y0 + H - hh - 9, "%" + h), f.text(x + gen / 2, y0 + H + 15, ad, { size: 10 }), f.text(x + gen / 2, y0 + H + 29, "%" + pay, { size: 11 }));
         });
         return s;
       } }),
@@ -155,7 +155,7 @@
       L3(["Grafik x eksenini {=h-n} ve {=h+n} noktalarında keser.", "Köklerin toplamı {=h-n} + {=h+n} = {x}."], ["The graph meets the x-axis at {=h-n} and {=h+n}.", "Sum of the roots: {=h-n} + {=h+n} = {x}."], ["Der Graph schneidet die x-Achse bei {=h-n} und {=h+n}.", "Summe: {=h-n} + {=h+n} = {x}."]),
       { figure: (v, f) => {
         const s = f.svg(320, 232), d = kafes(f, s, Math.min(-1, v.h - v.n - 2), v.h + v.n + 2, -v.m - 1, v.m * v.n + 1);
-        s.add(f.polyline([d.P(v.h - v.n - 1, -v.m), d.P(v.h, v.m * v.n), d.P(v.h + v.n + 1, -v.m)], "plot"));
+        s.add(f.polyline([d.P(v.h - v.n - 0.5 / v.m, -0.5), d.P(v.h, v.m * v.n), d.P(v.h + v.n + 0.5 / v.m, -0.5)], "plot"));
         return s;
       } }),
     // --- grafik dışındaki bir değer ---
@@ -189,7 +189,7 @@
       { figure: (v, f) => {
         const s = f.svg(320, 232), yari = v.n + 1, xa = Math.min(-1, v.h - yari - 1), d = kafes(f, s, xa, v.h + yari + 1, -1, v.k + v.m * yari + 1);
         Vciz(f, s, d, v.h, v.m, v.k, v.h - yari, v.h + yari);
-        s.add(f.line(d.X(xa), d.Y(v.c), d.X(v.h + yari + 1), d.Y(v.c), "ln"), et(f, d.X(v.h + yari) - 4, d.Y(v.c) + 14, "y = " + v.c, { a: "end" }));
+        s.add(f.line(d.X(xa), d.Y(v.c), d.X(v.h + yari + 1), d.Y(v.c), "ln"), et(f, d.X(v.h + yari + 1) + 4, d.Y(v.c) - 6, "y = " + v.c, { a: "start" }));
         return s;
       } }),
   ];

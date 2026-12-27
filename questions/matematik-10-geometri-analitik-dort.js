@@ -28,9 +28,9 @@
     const X = (x) => ox + x * u, Y = (y) => oy - y * u, adim = u < 9 ? 5 : u < 17 ? 2 : 1;
     for (let i = xmin; i <= xmax; i++) s.add(f.line(X(i), Y(ymin), X(i), Y(ymax), "grid"));
     for (let j = ymin; j <= ymax; j++) s.add(f.line(X(xmin), Y(j), X(xmax), Y(j), "grid"));
-    s.add(f.arrow(X(xmin) - 4, Y(0), X(xmax) + 12, Y(0), "thin"), f.text(X(xmax) + 13, Y(0) - 5, o.xad || "x", { size: 11 }), f.arrow(X(0), Y(ymin) + 4, X(0), Y(ymax) - 10, "thin"), f.text(X(0) - 7, Y(ymax) - 7, o.yad || "y", { size: 11, a: "end" }));
+    s.add(f.arrow(X(xmin) - 4, Y(0), X(xmax) + 12, Y(0), "thin"), f.text(X(xmax) + 16, Y(0) - 11, o.xad || "x", { size: 11 }), f.arrow(X(0), Y(ymin) + 4, X(0), Y(ymax) - 10, "thin"), f.text(X(0) + 9, Y(ymax) - 9, o.yad || "y", { size: 11, a: "start", halo: true }));
     for (let i = xmin; i <= xmax; i++) if (i !== 0 && i % adim === 0) s.add(f.text(X(i), Y(0) + 12, eksi(i), { size: 10, halo: true }));
-    for (let j = ymin; j <= ymax; j++) if (j !== 0 && j % adim === 0) s.add(f.text(X(0) - 5, Y(j) + 4, eksi(j), { size: 10, a: "end", halo: true }));
+    for (let j = ymin; j <= ymax; j++) if (j !== 0 && j % adim === 0) s.add(f.text(X(0) - 5, Y(j), eksi(j), { size: 10, a: "end", halo: true }));
     return { X, Y, u, P: (x, y) => [X(x), Y(y)], alt: Y(ymin) };
   };
   const say = (points, answer, text, solution, extra) => ({ kind: "number", points, unit: "", answer, text: L3(...text), solution: L3(...solution), partial: undefined, model: undefined, rubric: undefined, kesir: false, ...(extra || {}) });
@@ -51,7 +51,7 @@
   };
   const DIK = [[6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [7, 24, 25], [20, 21, 29]];
   // [BC, AC, AB, alan]: alanı tam sayı olan üçgenler
-  const HERON = [[14, 15, 13, 84], [21, 17, 10, 84], [20, 15, 7, 42], [17, 10, 9, 36], [20, 13, 11, 66], [21, 20, 13, 126], [37, 26, 15, 156], [36, 29, 25, 360], [15, 13, 4, 24], [28, 25, 17, 210]];
+  const HERON = [[14, 13, 15, 84], [14, 15, 13, 84], [39, 25, 40, 468], [39, 40, 25, 468]];
   // ---------- 1) Açık uçlu: üçgende özel doğru parçaları ----------
   const FOLD = [[8, 4, 5], [9, 3, 5], [16, 8, 10], [18, 6, 10], [18, 12, 13], [25, 5, 13], [24, 12, 15], [27, 9, 15], [25, 15, 17], [32, 8, 17], [32, 16, 20], [36, 12, 20], [36, 24, 26], [32, 24, 25], [49, 7, 25], [40, 20, 25], [45, 15, 25], [49, 21, 29], [50, 20, 29], [50, 10, 26], [48, 24, 30], [50, 30, 34], [54, 18, 30], [54, 36, 39], [64, 16, 34], [49, 35, 37]];
   const GI = [
@@ -92,7 +92,7 @@
         const s = f.svg(320, 190), g = yerles(v.a, v.b, v.c, 220, 120, 28), D = g.P((v.a * v.c) / (v.b + v.c), 0);
         uc(f, s, [g.B, g.C, g.A]); s.add(f.line(g.A[0], g.A[1], D[0], D[1], "plot"));
         kose(f, s, g.A, "A", 0, -8); kose(f, s, g.B, "B", -10, 14); kose(f, s, g.C, "C", 10, 14); kose(f, s, D, "D", 0, 16);
-        s.add(et(f, (g.A[0] + g.B[0]) / 2 - 8, (g.A[1] + g.B[1]) / 2, v.c + " m", { a: "end" }), et(f, (g.A[0] + g.C[0]) / 2 + 8, (g.A[1] + g.C[1]) / 2, v.b + " m", { a: "start" }), f.dimH(g.B[0], g.C[0], g.B[1] + 30, v.a + " m", true));
+        s.add(et(f, (g.A[0] + g.B[0]) / 2 - 12, (g.A[1] + g.B[1]) / 2 - 4, v.c + " m", { a: "end" }), et(f, (g.A[0] + g.C[0]) / 2 + 12, (g.A[1] + g.C[1]) / 2 - 4, v.b + " m", { a: "start" }), f.dimH(g.B[0], g.C[0], g.B[1] + 30, v.a + " m", true));
         return s;
       },
       parts: [
@@ -232,7 +232,7 @@
       { figure: (v, f) => {
         const s = f.svg(320, 230), d = kafes(f, s, -1, v.u + 3, 0, v.yu + 2);
         const x1 = v.u + 1;
-        s.add(f.line(d.X(-0.3), d.Y(v.n - 0.3 * v.m), d.X(x1), d.Y(Math.min(v.yu + 2, v.n + v.m * x1)), "plot"));
+        s.add(f.line(d.X(0), d.Y(v.n), d.X(x1), d.Y(Math.min(v.yu + 2, v.n + v.m * x1)), "plot"));
         nokta(f, s, d.P(0, v.n)); nokta(f, s, d.P(v.u, v.yu)); s.add(et(f, d.X(v.u) + 9, d.Y(v.yu) + 5, "d", { a: "start" }));
         return s;
       } }),
@@ -245,8 +245,8 @@
       { figure: (v, f) => {
         const s = f.svg(320, 232), top = Math.max(v.s, v.n + v.m) + 2, d = kafes(f, s, -1, v.r + 3, 0, top);
         const x1 = Math.min(v.r + 3, (top - v.n) / v.m);
-        s.add(f.line(d.X(-0.3), d.Y(v.n - 0.3 * v.m), d.X(x1), d.Y(v.n + v.m * x1), "plot"));
-        nokta(f, s, d.P(0, v.n)); nokta(f, s, d.P(1, v.n + v.m)); noktaAd(f, s, d, v.r, v.s, "P");
+        s.add(f.line(d.X(0), d.Y(v.n), d.X(x1), d.Y(v.n + v.m * x1), "plot"));
+        nokta(f, s, d.P(0, v.n)); nokta(f, s, d.P(1, v.n + v.m)); noktaAd(f, s, d, v.r, v.s, "P", { sol: true });
         const xd = v.r > x1 / 2 + 0.75 ? x1 * 0.55 : x1 * 0.85;
         s.add(et(f, d.X(xd) + 8, d.Y(v.n + v.m * xd) + 8, "d", { a: "start" }));
         return s;
@@ -280,7 +280,7 @@
         const s = f.svg(320, 232), xm = Math.ceil(v.c / 4) + 1, ym = Math.ceil(v.c / 3) + 1, k = Math.min(250 / xm, 190 / ym), X = (x) => 40 + x * k, Y = (y) => 210 - y * k;
         s.add(f.arrow(X(0) - 8, Y(0), X(xm) + 12, Y(0), "thin"), f.arrow(X(0), Y(0) + 8, X(0), Y(ym) - 6, "thin"), f.text(X(xm) + 14, Y(0) - 7, "x", { size: 11 }), f.text(X(0) - 8, Y(ym) - 2, "y", { size: 11, a: "end" }));
         s.add(f.line(X(0), Y(v.c / 3), X(v.c / 4), Y(0), "plot"));
-        nokta(f, s, [X(v.px), Y(v.py)]); s.add(et(f, X(v.px) + 6, Y(v.py) - 8, "P(" + v.px + ", " + v.py + ")", { a: "start" }), et(f, X(v.c / 8) + 8, Y(v.c / 6) - 4, "4x + 3y = " + v.c, { a: "start" }));
+        nokta(f, s, [X(v.px), Y(v.py)]); s.add(et(f, X(v.px) + (v.px > 4 ? -5 : 6), Y(v.py) - 11, "P(" + v.px + ", " + v.py + ")", { a: v.px > 4 ? "end" : "start" }), et(f, X(v.c / 8) + 8, Y(v.c / 6) - 4, "4x + 3y = " + v.c, { a: "start" }));
         return s;
       } }),
     // --- iki rampa ve zemin ---
@@ -290,10 +290,10 @@
         "In der Seitenansicht einer Skateanlage ist der Boden die x-Achse, die zwei Rampen sind die Geraden y = {if:m == 1||{m}}x und y = −{if:n == 1||{n}}x + {=n*W} (Meter, Abbildung). Welchen Flächeninhalt (m²) hat das Dreieck zwischen Rampen und Boden?"),
       L3(["Doğrular {if:m == 1||{m}}x = −{if:n == 1||{n}}x + {=n*W} iken kesişir: x = {=n*k}, y = {h}.", "Taban, ikinci rampanın x eksenini kestiği {W} m'dir.", "Alan {W} · {h} / 2 = {x} m²."], ["The lines meet when {if:m == 1||{m}}x = −{if:n == 1||{n}}x + {=n*W}: x = {=n*k}, y = {h}.", "The base ends where the second ramp meets the x-axis: {W} m.", "Area {W} · {h} / 2 = {x} m²."], ["Schnitt bei {if:m == 1||{m}}x = −{if:n == 1||{n}}x + {=n*W}: x = {=n*k}, y = {h}.", "Grundseite bis zum Schnitt der zweiten Rampe mit der x-Achse: {W} m.", "Fläche {W} · {h} / 2 = {x} m²."]),
       { unit: "m²", figure: (v, f) => {
-        const s = f.svg(320, 180), kk = Math.min(240 / v.W, 120 / v.h), X = (x) => 40 + x * kk, Y = (y) => 144 - y * kk, ax = v.n * v.k;
+        const s = f.svg(320, 180), kk = Math.min(225 / v.W, 120 / v.h), X = (x) => 64 + x * kk, Y = (y) => 144 - y * kk, ax = v.n * v.k;
         s.add(f.poly([[X(0), Y(0)], [X(ax), Y(v.h)], [X(v.W), Y(0)]], "liq"), f.arrow(16, Y(0), 306, Y(0), "thin"), f.arrow(X(0), Y(0) + 8, X(0), 8, "thin"), f.text(304, Y(0) + 14, "x", { size: 11 }), f.text(X(0) - 8, 16, "y", { size: 11, a: "end" }));
         s.add(f.line(X(0), Y(0), X(ax), Y(v.h), "plot"), f.line(X(ax), Y(v.h), X(v.W), Y(0), "ln"));
-        s.add(et(f, X(ax / 2) - 8, Y(v.h / 2) - 6, "y = " + (v.m === 1 ? "" : v.m) + "x", { a: "end" }), et(f, X((ax + v.W) / 2) + 8, Y(v.h / 2) - 6, "y = −" + (v.n === 1 ? "" : v.n) + "x + " + v.n * v.W, { a: "start" }), et(f, X(0), Y(0) + 16, "O"));
+        s.add(et(f, X(0) - 6, Y(v.h / 2) - 6, "y = " + (v.m === 1 ? "" : v.m) + "x", { a: "end" }), et(f, X((ax + v.W) / 2) + 8, Y(v.h / 2) - 6, "y = −" + (v.n === 1 ? "" : v.n) + "x + " + v.n * v.W, { a: "start" }), et(f, X(0), Y(0) + 16, "O"));
         return s;
       } }),
     // --- ayna doğrusuna göre yansıma ---

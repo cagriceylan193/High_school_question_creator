@@ -28,7 +28,7 @@
     const X = (x) => ox + x * u, Y = (y) => oy - y * u, adim = u < 9 ? 5 : u < 17 ? 2 : 1;
     for (let i = xmin; i <= xmax; i++) s.add(f.line(X(i), Y(ymin), X(i), Y(ymax), "grid"));
     for (let j = ymin; j <= ymax; j++) s.add(f.line(X(xmin), Y(j), X(xmax), Y(j), "grid"));
-    s.add(f.arrow(X(xmin) - 4, Y(0), X(xmax) + 12, Y(0), "thin"), f.text(X(xmax) + 13, Y(0) - 5, o.xad || "x", { size: 11 }), f.arrow(X(0), Y(ymin) + 4, X(0), Y(ymax) - 10, "thin"), f.text(X(0) - 7, Y(ymax) - 7, o.yad || "y", { size: 11, a: "end" }));
+    s.add(f.arrow(X(xmin) - 4, Y(0), X(xmax) + 12, Y(0), "thin"), f.text(X(xmax) + 13, Y(0) - 5, o.xad || "x", { size: 11 }), f.arrow(X(0), Y(ymin) + 4, X(0), Y(ymax) - 10, "thin"), f.text(X(0) + 9, Y(ymax) - 9, o.yad || "y", { size: 11, a: "start", halo: true }));
     for (let i = xmin; i <= xmax; i++) if (i !== 0 && i % adim === 0) s.add(f.text(X(i), Y(0) + 12, eksi(i), { size: 10, halo: true }));
     for (let j = ymin; j <= ymax; j++) if (j !== 0 && j % adim === 0) s.add(f.text(X(0) - 5, Y(j) + 4, eksi(j), { size: 10, a: "end", halo: true }));
     return { X, Y, u, P: (x, y) => [X(x), Y(y)], alt: Y(ymin) };
@@ -127,8 +127,8 @@
   // ---------- 2) Model yargıları ----------
   const eksen = (f, s, o) => {
     const x0 = 46, y0 = 24, w = 236, h = 128, X = (x) => x0 + (x / o.xm) * w, Y = (y) => y0 + h - (y / o.ym) * h;
-    s.add(f.arrow(x0 - 6, Y(0), x0 + w + 18, Y(0), "thin"), f.arrow(x0, Y(0) + 6, x0, 10, "thin"), f.text(x0 + w + 14, Y(0) - 8, o.x, { size: 11 }), f.text(x0 + 8, 14, o.y, { size: 11, a: "start" }));
-    const iz = (x, y) => { s.add(f.line(X(x), Y(0), X(x), Y(y), "dash"), f.line(x0, Y(y), X(x), Y(y), "dash"), et(f, X(x), Y(0) + 13, String(x)), et(f, x0 - 6, Y(y) + 4, String(y), { a: "end" })); };
+    s.add(f.arrow(x0 - 6, Y(0), x0 + w + 18, Y(0), "thin"), f.arrow(x0, Y(0) + 6, x0, 10, "thin"), f.text(x0 + w + 18, Y(0) + 14, o.x, { size: 11 }), f.text(x0 + 8, 14, o.y, { size: 11, a: "start" }));
+    const iz = (x, y) => { s.add(f.line(X(x), Y(0), X(x), Y(y), "dash"), f.line(x0, Y(y), X(x), Y(y), "dash"), et(f, X(x), Y(0) + 13, String(x)), et(f, x0 - 6, Y(y), String(y), { a: "end" })); };
     return { X, Y, P: (x, y) => [X(x), Y(y)], iz };
   };
   const PY = [
@@ -148,7 +148,7 @@
         return s;
       }),
     // --- fiyat ve satış tablosu ---
-    yargi({ M: { values: [40, 50, 60, 70] }, b: { min: 1, max: 4 }, t: { values: [10, 20] } }, [],
+    yargi({ M: { values: [40, 50, 60, 70] }, b: { min: 2, max: 5 }, t: { values: [10, 20] } }, [],
       incele("Bir kantinde bir ürünün satış sayısı fiyatın doğrusal bir fonksiyonudur; denemelerin sonuçları tabloda verilmiştir. Gelir = fiyat × satış sayısıdır.", "In a canteen the number of items sold is a linear function of the price; trial results are in the table. Revenue = price × number sold.", "In einer Kantine ist die verkaufte Stückzahl eine lineare Funktion des Preises; Versuchsergebnisse stehen in der Tabelle. Umsatz = Preis × Stückzahl."),
       [B("Fiyat {=M+10} TL olursa {=if(s1 == 1, b * (M - 10), b * (M + 10))} ürün satılır.", "At {=M+10} TL, {=if(s1 == 1, b * (M - 10), b * (M + 10))} items are sold.", "Bei {=M+10} TL werden {=if(s1 == 1, b * (M - 10), b * (M + 10))} Stück verkauft.", "s1 == 1"),
         B("Geliri en büyük yapan fiyat {=if(s2 == 1, M, M + 10)} TL'dir.", "The revenue is greatest at a price of {=if(s2 == 1, M, M + 10)} TL.", "Der Umsatz ist beim Preis {=if(s2 == 1, M, M + 10)} TL am größten.", "s2 == 1"),
@@ -272,7 +272,7 @@
       },
       parts: [
         say(2, "a + b - c", ["f(x) ≤ 0 eşitsizliğini sağlayan pozitif tam sayıların sayısı kaçtır?", "How many positive integers satisfy f(x) ≤ 0?", "Wie viele positive ganze Zahlen erfüllen f(x) ≤ 0?"], ["f ≤ 0 için x ≤ {a} ya da {c} < x ≤ {b}; pozitif tam sayılar {a} + {=b-c} = {=a+b-c} tanedir.", "f ≤ 0 for x ≤ {a} or {c} < x ≤ {b}; positive integers: {a} + {=b-c} = {=a+b-c}.", "f ≤ 0 für x ≤ {a} oder {c} < x ≤ {b}; positive ganze Zahlen: {a} + {=b-c} = {=a+b-c}."]),
-        say(2, "a * (a + 1) / 2 + (b * (b + 1) - c * (c + 1)) / 2", ["Bu pozitif tam sayıların toplamı kaçtır?", "What is the sum of these positive integers?", "Wie groß ist die Summe dieser positiven ganzen Zahlen?"], ["1'den {a} sayısına kadar toplam {=a*(a+1)/2}; {=c+1} ile {b} arası toplam {=(b*(b+1)-c*(c+1))/2}. Toplam {=a*(a+1)/2+(b*(b+1)-c*(c+1))/2}.", "1 to {a} adds to {=a*(a+1)/2}; {=c+1} to {b} adds to {=(b*(b+1)-c*(c+1))/2}; total {=a*(a+1)/2+(b*(b+1)-c*(c+1))/2}.", "1 bis {a}: {=a*(a+1)/2}; {=c+1} bis {b}: {=(b*(b+1)-c*(c+1))/2}; zusammen {=a*(a+1)/2+(b*(b+1)-c*(c+1))/2}."]),
+        say(2, "a * (a + 1) / 2 + (b * (b + 1) - c * (c + 1)) / 2", ["Bu pozitif tam sayıların toplamı kaçtır?", "What is the sum of these positive integers?", "Wie groß ist die Summe dieser positiven ganzen Zahlen?"], ["x ≤ {a} olanların toplamı {=a*(a+1)/2}; {=c+1} ile {b} arasındakilerin (uçlar dâhil) toplamı {=(b*(b+1)-c*(c+1))/2}. Toplam {=a*(a+1)/2+(b*(b+1)-c*(c+1))/2}.", "1 to {a} adds to {=a*(a+1)/2}; {=c+1} to {b} adds to {=(b*(b+1)-c*(c+1))/2}; total {=a*(a+1)/2+(b*(b+1)-c*(c+1))/2}.", "1 bis {a}: {=a*(a+1)/2}; {=c+1} bis {b}: {=(b*(b+1)-c*(c+1))/2}; zusammen {=a*(a+1)/2+(b*(b+1)-c*(c+1))/2}."]),
         say(2, "a * b / (-c)", ["f(0) kaçtır? (Kesir olarak yazabilirsiniz.)", "What is f(0)? (A fraction is fine.)", "Wie groß ist f(0)? (Als Bruch möglich.)"], ["f(0) = (−{a})(−{b}) / (−{c}) = −{=a*b/c:k}.", "f(0) = (−{a})(−{b}) / (−{c}) = −{=a*b/c:k}.", "f(0) = (−{a})(−{b}) / (−{c}) = −{=a*b/c:k}."], { kesir: true }),
         say(2, "c", ["f(x) ifadesini tanımsız yapan x değeri kaçtır?", "For which x is f(x) not defined?", "Für welches x ist f(x) nicht definiert?"], ["Payda x − {c} = 0 iken f tanımsızdır: x = {c}.", "f is not defined when x − {c} = 0: x = {c}.", "f ist für x − {c} = 0 nicht definiert: x = {c}."]),
         yazi(["f(x) ≤ 0 eşitsizliğini çözerken iki tarafı (x − {c}) ile çarpmak neden doğru olmaz? Açıklayınız.", "Why is it wrong to multiply both sides of f(x) ≤ 0 by (x − {c})? Explain.", "Warum darf man beide Seiten von f(x) ≤ 0 nicht mit (x − {c}) multiplizieren? Erkläre."],
