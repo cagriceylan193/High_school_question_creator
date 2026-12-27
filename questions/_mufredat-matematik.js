@@ -707,4 +707,7 @@ QB.curriculum({
   "mat-9-olasilik-yargi-bes": 9,
   "mat-9-mutlak-yargi-bes": 9,
   "mat-9-fonksiyon-yargi-bes": 9,
+  "mat-9-kati-zor-alti": 9,
+  "mat-9-kume-zor-alti": 9,
+  "mat-9-kume-yargi-alti": 9,
 });
