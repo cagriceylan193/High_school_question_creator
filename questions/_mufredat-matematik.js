@@ -836,4 +836,8 @@ QB.curriculum({
   "mat-11-denklem-duzenek-orta": 11,
   "mat-11-denklem-duzenek-zor": 11,
   "yazili-mat-11-denklem-duzenek": 11,
+  "mat-12-kati-duzenek-kolay": 12,
+  "mat-12-kati-duzenek-orta": 12,
+  "mat-12-kati-duzenek-zor": 12,
+  "yazili-mat-12-kati-duzenek": 12,
 });
