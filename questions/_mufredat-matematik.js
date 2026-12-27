@@ -644,4 +644,8 @@ QB.curriculum({
   "mat-12-cember-konum-orta": 12,
   "mat-12-cember-konum-zor": 12,
   "yazili-mat-12-cember-konum": 12,
+  "mat-12-dizi-uygulama-kolay": 12,
+  "mat-12-dizi-uygulama-orta": 12,
+  "mat-12-dizi-uygulama-zor": 12,
+  "yazili-mat-12-dizi-uygulama": 12,
 });
