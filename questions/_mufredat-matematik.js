@@ -768,4 +768,8 @@ QB.curriculum({
   "mat-11-dortgen-atolye-orta": 11,
   "mat-11-dortgen-atolye-zor": 11,
   "yazili-mat-11-dortgen-atolye": 11,
+  "mat-11-mutlak-atolye-kolay": 11,
+  "mat-11-mutlak-atolye-orta": 11,
+  "mat-11-mutlak-atolye-zor": 11,
+  "yazili-mat-11-mutlak-atolye": 11,
 });
