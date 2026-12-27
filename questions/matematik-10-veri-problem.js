@@ -229,19 +229,18 @@
         s.add(f.dimH(x0, x0 + W, y0 + H + 16, v.a + " m", true), f.dimV(x0 + W + 14, y0, y0 + H, v.b + " m"), f.dimH(x0 + W * 0.4, x0 + W * 0.4 + p, y0 - 8, "x"));
         return s;
       }, unit: T("m", "m", "m") }),
-    // --- akıntılı nehir ---
-    K({ v: { min: 8, max: 20 }, c: { min: 2, max: 6 }, j: { values: [1, 2, 3] }, D: "j * lcm(v + c, v - c)", S: "D / (v + c) + D / (v - c)", x: "c", d1: "v - c", d2: "v + c", d3: "2 * D / S", d4: "2 * c" }, ["c < v / 2", "D <= 150", "S <= 16", "S >= 3"],
-      T("Durgun sudaki hızı saatte {v} km olan bir tekne, akıntılı bir nehirde {D} km uzaktaki iskeleye gidip geri dönüyor. Gidiş ve dönüş toplam {S} saat sürdüğüne göre akıntının hızı saatte kaç km'dir?",
-        "A boat that travels {v} km/h in still water goes to a pier {D} km away on a flowing river and back. The round trip takes {S} h. What is the speed of the current in km/h?",
-        "Ein Boot, das in stillem Wasser {v} km/h fährt, fährt auf einem Fluss zu einem {D} km entfernten Steg und zurück. Hin und zurück dauern {S} h. Wie schnell ist die Strömung (km/h)?"),
-      L3(["{D}/({v} + c) + {D}/({v} − c) = {S}.", "Payda eşitlenince {=2*D*v} = {S} · ({=v*v} − c²); c² = {=c*c}, c = {x}."], ["{D}/({v} + c) + {D}/({v} − c) = {S}.", "Clearing denominators: {=2*D*v} = {S} · ({=v*v} − c²); c² = {=c*c}, c = {x}."], ["{D}/({v} + c) + {D}/({v} − c) = {S}.", "Mit Hauptnenner: {=2*D*v} = {S} · ({=v*v} − c²); c² = {=c*c}, c = {x}."]),
+    // --- çürüyen elmalar ---
+    K({ n: { values: [60, 80, 100, 120, 150, 160, 200, 240] }, u: { values: [12, 15, 18, 20, 25] }, p: { values: [5, 6, 8, 10] }, r: { values: [5, 10, 15, 20] }, C: "n * u", G: "(n - r) * (u + p) - n * u", x: "n", d1: "n - r", d2: "G / p", d3: "n + r", d4: "G / p + r" }, ["G > 0", "(r * u) % p == 0", "G / p != n - r", "r * 4 <= n"],
+      T("Bir manav {C} TL ödeyerek bir miktar elma alıyor. Elmaların {r} kg kadarı çürüyor. Manav kalan elmaları, kilogramını alış fiyatından {p} TL fazlaya satıp tüm alışverişten {G} TL kâr ediyor. Manav kaç kg elma almıştır?",
+        "A greengrocer buys some apples for {C} TL. {r} kg of them rot. He sells the rest at {p} TL per kg above the buying price and makes a total profit of {G} TL. How many kg of apples did he buy?",
+        "Ein Obsthändler kauft Äpfel für {C} TL. {r} kg verderben. Den Rest verkauft er pro kg {p} TL über dem Einkaufspreis und macht insgesamt {G} TL Gewinn. Wie viele kg hat er gekauft?"),
+      L3(["x kg alınsın: alış fiyatı {C}/x TL. (x − {r})({C}/x + {p}) = {C} + {G}.", "Düzenlenince {p}x² − {=p*r+G}x − {=r*C} = 0; pozitif kök x = {x}."], ["Let x kg be bought at {C}/x TL per kg: (x − {r})({C}/x + {p}) = {C} + {G}.", "This gives {p}x² − {=p*r+G}x − {=r*C} = 0; positive root x = {x}."], ["x kg zu {C}/x TL je kg: (x − {r})({C}/x + {p}) = {C} + {G}.", "Daraus {p}x² − {=p*r+G}x − {=r*C} = 0; positive Lösung x = {x}."]),
       { figure: (v, f) => {
-        const s = f.svg(320, 122);
-        s.add(f.rect(10, 30, 300, 56, "liq"), f.line(10, 30, 310, 30, "ln"), f.line(10, 86, 310, 86, "ln"), f.rect(10, 14, 26, 16, "obj"), f.rect(284, 14, 26, 16, "obj"));
-        s.add(f.poly([[70, 62], [118, 62], [106, 74], [80, 74]], "liq2"), f.polyline([[70, 62], [118, 62], [106, 74], [80, 74], [70, 62]], "ln"), f.line(94, 62, 94, 46, "ln"), f.arrow(180, 58, 244, 58, "ln", 7), f.text(212, 46, L(f, "akıntı", "current", "Strömung"), { size: 11 }));
-        s.add(f.dimH(23, 297, 100, v.D + " km", true));
+        const s = f.svg(320, 134);
+        [0, 1, 2, 3].forEach((i) => { const x = 22 + i * 72; bos(f, s, x, 44, 62, 44, i === 3 ? "obj" : "liq2"); [0, 1, 2].forEach((k) => s.add(f.circle(x + 12 + k * 19, 40, 9, i === 3 ? "liq" : "liq2"), f.circle(x + 12 + k * 19, 40, 9, "ln"))); });
+        s.add(f.line(238, 44, 300, 88, "ln thick"), f.line(300, 44, 238, 88, "ln thick"), f.text(269, 108, v.r + " kg " + L(f, "çürük", "rotten", "verdorben"), { size: 12 }), f.text(104, 108, L(f, "toplam alış", "total cost", "Einkauf") + ": " + v.C + " TL", { size: 12 }));
         return s;
-      }, unit: T("km/sa", "km/h", "km/h") }),
+      }, unit: T("kg", "kg", "kg") }),
   ];
   QB.add({ subject: "matematik", grade: 10, id: "mat-10-problem-denklem", topic: "mat-problemler", level: 2, kesir: true, ...PD[0], scenarios: [{}, ...PD.slice(1)] });
 })();

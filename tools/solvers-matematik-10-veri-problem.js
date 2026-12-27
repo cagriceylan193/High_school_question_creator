@@ -44,7 +44,6 @@ S["mat-10-problem-denklem"] = (s) => {
   }
   if (k === 3) return ilk(1, 400, (n) => eq(s.C / n - s.C / (n + s.k), s.p));
   if (k === 4) return ilk(1, Math.min(s.a, s.b) - 1, (w) => (s.a - w) * (s.b - w) === s.R);
-  for (let i = 1; i < s.v * 100; i++) { const c = i / 100; if (eq(s.D / (s.v + c) + s.D / (s.v - c), s.S)) return c; }
-  return NaN;
+  return ilk(s.r + 1, 2000, (n) => eq((n - s.r) * (s.C / n + s.p) - s.C, s.G));
 };
 module.exports = S;
