@@ -588,5 +588,10 @@
     "matematik-9-mantik-kume-bes.js": "9 tyt",
     "matematik-9-kati-olasilik-bes.js": "9 12 tyt",
     "matematik-9-mutlak-fonksiyon-bes.js": "9 tyt",
+    "matematik-11-yamuk-deltoid-eskenar.js": "11 ayt",
+    "matematik-11-duzgun-icbukey-cokgen.js": "11 ayt",
+    "matematik-11-egilim-bolge-bileske.js": "11 ayt",
+    "matematik-12-hazir-veri-dizi.js": "12 ayt",
+    "matematik-12-polinom-rasyonel-asimptot.js": "12 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

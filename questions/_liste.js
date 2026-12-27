@@ -588,6 +588,11 @@
     "matematik-9-mantik-kume-bes.js",
     "matematik-9-kati-olasilik-bes.js",
     "matematik-9-mutlak-fonksiyon-bes.js",
+    "matematik-11-yamuk-deltoid-eskenar.js",
+    "matematik-11-duzgun-icbukey-cokgen.js",
+    "matematik-11-egilim-bolge-bileske.js",
+    "matematik-12-hazir-veri-dizi.js",
+    "matematik-12-polinom-rasyonel-asimptot.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
