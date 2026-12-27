@@ -588,6 +588,7 @@
     "matematik-12-polinom-atolye.js",
     "matematik-12-kati-atolye.js",
     "matematik-12-limit-atolye.js",
+    "matematik-11-denklem-atolye.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

@@ -788,4 +788,8 @@ QB.curriculum({
   "mat-12-limit-atolye-orta": 12,
   "mat-12-limit-atolye-zor": 12,
   "yazili-mat-12-limit-atolye": 12,
+  "mat-11-denklem-atolye-kolay": 11,
+  "mat-11-denklem-atolye-orta": 11,
+  "mat-11-denklem-atolye-zor": 11,
+  "yazili-mat-11-denklem-atolye": 11,
 });
