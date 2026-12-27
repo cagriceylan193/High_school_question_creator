@@ -662,4 +662,13 @@ QB.curriculum({
   "mat-9-mantik-yargi": 9,
   "mat-9-kume-problem-zor": 9,
   "yazili-mat-9-mutlak-sapma": 9,
+  "mat-10-ikinci-derece-kolay": 10,
+  "mat-10-parabol-yargi-iki": 10,
+  "mat-10-ters-fonksiyon-zor": 10,
+  "mat-10-kati-birlesik-iki": 10,
+  "mat-10-problem-kolay": 10,
+  "yazili-mat-10-problem-karar": 10,
+  "mat-10-veri-zor": 10,
+  "mat-10-trig-yargi-iki": 10,
+  "mat-10-mutlak-fonksiyon-iki": 10,
 });
