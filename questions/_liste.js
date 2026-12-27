@@ -547,6 +547,7 @@
     "matematik-10-trig-fonksiyon-acik.js",
     "matematik-10-veri-problem.js",
     "matematik-10-geometri-zor-iki.js",
+    "matematik-10-analitik-olasilik-iki.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

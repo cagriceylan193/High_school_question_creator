@@ -599,4 +599,7 @@ QB.curriculum({
   "mat-10-aciortay-zor": 10,
   "mat-10-kenarortay-zor": 10,
   "mat-10-oklid-uygulama": 10,
+  "mat-10-ucgen-analitik-zor": 10,
+  "yazili-mat-10-analitik-harita": 10,
+  "mat-10-olasilik-yargi": 10,
 });
