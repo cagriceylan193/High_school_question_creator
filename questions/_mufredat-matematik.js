@@ -756,4 +756,8 @@ QB.curriculum({
   "mat-11-log-saha-orta": 11,
   "mat-11-log-saha-zor": 11,
   "yazili-mat-11-log-saha": 11,
+  "mat-12-turev-saha-kolay": 12,
+  "mat-12-turev-saha-orta": 12,
+  "mat-12-turev-saha-zor": 12,
+  "yazili-mat-12-turev-saha": 12,
 });
