@@ -728,4 +728,8 @@ QB.curriculum({
   "mat-12-polinom-saha-orta": 12,
   "mat-12-polinom-saha-zor": 12,
   "yazili-mat-12-polinom-saha": 12,
+  "mat-11-analitik-saha-kolay": 11,
+  "mat-11-analitik-saha-orta": 11,
+  "mat-11-analitik-saha-zor": 11,
+  "yazili-mat-11-analitik-saha": 11,
 });

@@ -573,6 +573,7 @@
     "matematik-11-dortgen-saha.js",
     "matematik-12-limit-saha.js",
     "matematik-12-polinom-saha.js",
+    "matematik-11-analitik-saha.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
