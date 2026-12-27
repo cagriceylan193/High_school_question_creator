@@ -613,6 +613,11 @@
     "matematik-10-yukseklik-disteget-ters.js",
     "matematik-9-parcali-yildiz-basabas.js",
     "matematik-11-tanjant-oran-isaret.js",
+    "matematik-9-us-yol-uclu.js",
+    "matematik-11-sinalan-serpme-bileske.js",
+    "matematik-10-kalan-ekok-gelir.js",
+    "matematik-11-aciortay-yukseklik-yamuk.js",
+    "matematik-10-yonlu-bagimsiz-ucgentur.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
