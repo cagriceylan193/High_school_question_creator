@@ -672,4 +672,8 @@ QB.curriculum({
   "mat-11-olasilik-oyun-orta": 11,
   "mat-11-olasilik-oyun-zor": 11,
   "yazili-mat-11-olasilik-oyun": 11,
+  "mat-12-polinom-tasarim-kolay": 12,
+  "mat-12-polinom-tasarim-orta": 12,
+  "mat-12-polinom-tasarim-zor": 12,
+  "yazili-mat-12-polinom-tasarim": 12,
 });
