@@ -608,4 +608,7 @@ QB.curriculum({
   "mat-10-ikinci-derece-kolay": 10,
   "mat-10-parabol-yargi-iki": 10,
   "mat-10-ters-fonksiyon-zor": 10,
+  "mat-10-kati-birlesik-iki": 10,
+  "mat-10-problem-kolay": 10,
+  "yazili-mat-10-problem-karar": 10,
 });
