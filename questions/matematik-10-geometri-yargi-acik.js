@@ -34,7 +34,7 @@
     const g = [ps.reduce((t, p) => t + Q(p)[0], 0) / ps.length, ps.reduce((t, p) => t + Q(p)[1], 0) / ps.length];
     for (const n of names) {
       const q = Q(n), d = (o.yon && o.yon[n]) || (() => { const vx = q[0] - g[0], vy = q[1] - g[1], l = Math.hypot(vx, vy) || 1; return [vx / l, vy / l]; })();
-      s.add(f.circle(q[0], q[1], 3, "dot"), et(f, q[0] + 13 * d[0], q[1] + 13 * d[1] + 4, n));
+      s.add(f.circle(q[0], q[1], 3, "dot"), et(f, q[0] + 13 * d[0], q[1] + (d[1] < -0.7 ? 17 : 13) * d[1] + 4, n));
     }
     // ölçü yazısı: parçanın ortasında, yan = [nx, ny] birim yönünde
     for (const [a, b, yazi, yan, t] of o.olcu || []) {

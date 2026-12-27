@@ -93,7 +93,7 @@
     ],
   };
   const KULAH = {
-    vars: { j: { min: 1, max: 5 }, k: { min: 1, max: 2 }, r: "pick(j, 3, 5, 6, 4, 8)", h: "pick(j, 4, 12, 8, 3, 6)", l: "pick(j, 5, 13, 10, 5, 10)", n: { values: [50, 100, 150, 200, 250] } },
+    vars: { j: { values: [1, 3, 4, 5] }, k: { min: 1, max: 2 }, r: "pick(j, 3, 5, 6, 4, 8)", h: "pick(j, 4, 12, 8, 3, 6)", l: "pick(j, 5, 13, 10, 5, 10)", n: { values: [50, 100, 150, 200, 250] } },
     where: ["h * k <= 26", "r * k <= 12"],
     text: metin("Bir dondurmacı, taban yarıçapı {=r*k} cm, yüksekliği {=h*k} cm olan dik koni biçiminde külahlar (şekil) hazırlıyor; {n} adet külah sipariş edecektir. Külahın ağzı açıktır. π = 3 alınız.",
       "An ice-cream maker uses right cone cups with base radius {=r*k} cm and height {=h*k} cm (figure) and orders {n} of them. The cup is open at the top. Take π = 3.",
