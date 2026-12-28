@@ -1146,3 +1146,14 @@ input[type="text"], input[type="number"], input[type="password"], input[type="em
 /* Beta rozeti logonun üstüne binmez: masaüstünde site adının yanında, telefonda altında */
 .beta-tag { position: static; align-self: center; transform: none; background: transparent; line-height: 1; }
 @media (max-width: 640px) { .beta-tag { font-size: 9.5px; padding: 2px 6px; } }
+/* Uzun konu adları (ör. "EXPONENTIAL- UND LOGARITHMUSFUNKTIONEN") dar ekranda satır kırar, kartı taşırmaz */
+.q-body { min-width: 0; }
+.q-subject { min-width: 0; overflow-wrap: anywhere; }
+/* Dar telefonda (≤380 px) site adı ☰ düğmesine değmesin (geniş yazı tipli cihazlarda da) */
+@media screen and (max-width: 380px) {
+  .brand { font-size: 17px; letter-spacing: -0.02em; }
+}
+/* Uzun sözcükler (Almanca) metin sayfalarında ve ders fiyatında satır kırar */
+main { overflow-wrap: break-word; }
+.tutor-price { white-space: normal; }
+h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
