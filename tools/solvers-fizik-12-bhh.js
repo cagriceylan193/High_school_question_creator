@@ -373,4 +373,240 @@ S["fiz12-bhh-iki-kutle-yay-acik"] = { parts: {
   2: (s) => { const E = 0.5 * s.k * Math.pow(s.x0 / 100, 2); return ikr(Math.sqrt(2 * E / (s.m1 * (1 + s.m1 / s.m2))), 2); },
 } };
 
+// b12-sarkac-hizalanma: iki salınıcının fazları zamanla simüle edilir; t, faz farkının tam bir salınıma (ya da yarıma)
+// ulaştığı ilk an olarak küçük adımlarla taranıp ikiye bölme ile bulunur (kapalı formül kullanılmaz).
+const hzR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const hzPer = (L, g = Math.PI * Math.PI) => 2 * Math.PI * Math.sqrt(L / g);
+const hzIlk = (Ts, hedef = 1) => { // en kısa ve en uzun periyot arasındaki faz farkı ilk kez 'hedef' salınım olduğunda
+  const fark = (t) => { const ph = Ts.map((T) => t / T); return Math.max(...ph) - Math.min(...ph); };
+  let lo = 0, hi = 1e-3; while (fark(hi) < hedef) { lo = hi; hi *= 1.5; }
+  for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (fark(m) < hedef) lo = m; else hi = m; } return hi;
+};
+const hzUc = (Ts) => { // üç salınıcının hepsinin tam sayı faz farkına ulaştığı ilk an (0,001 s adımla)
+  for (let n = 1; n < 2000000; n++) { const t = n / 1000, ph = Ts.map((T) => t / T); if (ph.every((p) => Math.abs(p - ph[0] - Math.round(p - ph[0])) < 1e-6)) return t; } return NaN;
+};
+S["fiz12-bhh-sarkac-hizalanma-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]), 1);
+  if (k === 2) return hzR(hzIlk([s.T1, s.T2]), 1);
+  if (k === 3) return hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]) / hzPer(s.L1), 0);
+  if (k === 4) { let lo = s.T2 * 1.0001, hi = 100 * s.T2; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (hzIlk([m, s.T2]) > s.t) lo = m; else hi = m; } return hzR(lo, 2); }
+  return hzR(hzIlk([1 / s.f1, 1 / s.f2]), 1);
+};
+S["fiz12-bhh-sarkac-hizalanma-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const T1 = hzPer(s.L1); let lo = 1e-4, hi = s.L1 * 0.9999; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (hzIlk([T1, hzPer(m)]) < s.t) lo = m; else hi = m; } return hzR(lo, 2); }
+  if (k === 2) return hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]) / hzPer(s.L2), 0);
+  if (k === 3) return hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)], 0.5), 1);
+  if (k === 4) { const g = (Math.PI * Math.PI) / s.kk; return hzR(hzIlk([hzPer(s.L1, g), hzPer(s.L2, g)]), 1); }
+  { const Ts = 2 * Math.PI * Math.sqrt(s.m / 10) * Math.sqrt(10) / Math.PI; return hzR(hzIlk([hzPer(s.L), Ts]), 1); }
+};
+S["fiz12-bhh-sarkac-hizalanma-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return hzR(hzUc([s.T1, s.T2, s.T3]), 1);
+  if (k === 2) return hzR(hzIlk([hzPer(s.L1, 9.8), hzPer(s.L2, 9.8)]), 1);
+  if (k === 3) { let lo = s.L2 * 1.0001, hi = 100 * s.L2; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (hzIlk([hzPer(m), hzPer(s.L2)]) / hzPer(s.L2) > s.n2) lo = m; else hi = m; } return hzR(lo, 2); }
+  if (k === 4) { const T = (m) => 2 * Math.PI * Math.sqrt(m / s.k) * Math.sqrt(10) / Math.PI; return hzR(hzIlk([T(s.m1), T(s.m2)]), 1); }
+  { const g = (Math.PI * Math.PI) * (1 + (s.jj === 3 ? -s.a : s.a) / 10); return hzR(hzIlk([hzPer(s.L1, g), hzPer(s.L2, g)]), 1); }
+};
+S["fiz12-bhh-sarkac-hizalanma-acik"] = { parts: {
+  0: (s) => hzR(hzPer(s.L1), 1),
+  1: (s) => hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]), 1),
+  2: (s) => hzR(hzIlk([hzPer(s.L1), hzPer(s.L2)]) / hzPer(s.L2), 0),
+} };
+
+// b12-yay-asansor: kabin içindeki hareket sayısal olarak (küçük adımlı Runge–Kutta) benzetilir: ẍ = g + a(t) − (k/m)x,
+// x yayın uzaması (aşağı +). Genlik, en büyük uzama, hız ve enerji bu benzetimden okunur; kapalı formül kullanılmaz.
+const yaR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const yaSim = (m, k, aF, tSon, g = 10, adim = 4000) => {
+  let x = (m * g) / k, v = 0, t = 0; const h = tSon / adim; let xMax = x, xMin = x, vMax = 0;
+  const f = (tt, xx) => g + aF(tt) - (k / m) * xx;
+  for (let i = 0; i < adim; i++) {
+    const k1 = f(t, x), l1 = v, k2 = f(t + h / 2, x + (h / 2) * l1), l2 = v + (h / 2) * k1, k3 = f(t + h / 2, x + (h / 2) * l2), l3 = v + (h / 2) * k2, k4 = f(t + h, x + h * l3), l4 = v + h * k3;
+    x += (h / 6) * (l1 + 2 * l2 + 2 * l3 + l4); v += (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4); t += h;
+    xMax = Math.max(xMax, x); xMin = Math.min(xMin, x); vMax = Math.max(vMax, Math.abs(v));
+  }
+  return { x, v, xMax, xMin, vMax };
+};
+const yaT = (m, k) => 2 * Math.PI * Math.sqrt(m / k);
+const yaSabit = (m, k, a) => yaSim(m, k, () => a, 3 * yaT(m, k));
+S["fiz12-bhh-yay-asansor-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { // periyodu benzetimden: iki ardışık en büyük uzama arası
+    const m = s.m, kk = s.k, T0 = yaT(m, kk), N = 20000, h = (3 * T0) / N; let x = (m * 10) / kk, v = 0, t = 0, onceV = 0; const tep = [];
+    for (let i = 0; i < N; i++) { const acc = 10 + s.a - (kk / m) * x; v += acc * h; x += v * h; t += h; if (onceV > 0 && v <= 0) tep.push(t); onceV = v; }
+    return yaR(((tep[1] - tep[0]) * 3) / Math.PI, 1); // π = 3 ile verilen değere çevir
+  }
+  if (k === 2) { const r = yaSabit(s.m, s.k, s.a); return yaR(((r.xMax + r.xMin) / 2) * 100, 1); }
+  if (k === 3) { const r = yaSabit(s.m, s.k, s.a); return yaR(((r.xMax - r.xMin) / 2) * 100, 1); }
+  if (k === 4) return yaR(s.k * yaSabit(s.m, s.k, s.a).xMax, 1);
+  return yaR(yaSabit(s.m, s.k, -s.a).xMin * 100, 1);
+};
+const yaBul = (fn, hedef, lo, hi) => { for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (fn(m) < hedef) lo = m; else hi = m; } return (lo + hi) / 2; };
+S["fiz12-bhh-yay-asansor-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yaR(yaBul((a) => { const r = yaSabit(s.m, s.k, a); return ((r.xMax - r.xMin) / 2) * 100; }, s.A, 0, 50), 1);
+  if (k === 2) return yaR(yaSabit(s.m, s.k, s.a).vMax, 2);
+  if (k === 3) return yaR(yaBul((a) => 1 * yaSabit(s.m, 1, a).xMax, s.F, 0, 50), 1);
+  if (k === 4) { const mk = Math.pow(s.T / (2 * 3), 2), r = yaSabit(mk, 1, s.a); return yaR(((r.xMax - r.xMin) / 2) * 100, 1); }
+  { const ke = 1 / (1 / s.k1 + 1 / s.k2), r = yaSabit(s.m, ke, s.a); return yaR(((r.xMax - r.xMin) / 2) * 100, 1); }
+};
+S["fiz12-bhh-yay-asansor-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return yaR(yaBul((a) => { const r = yaSabit(1, 1, a); return r.xMax / 10; }, s.xm / s.x0, 0, 50), 1);
+  if (k === 2) return yaR(yaBul((a) => yaSabit(s.m, 1, a).xMax, s.Fm, 0, 100), 1);
+  if (k === 3 || k === 4) {
+    const T = yaT(s.m, s.k), tau = k === 3 ? T / 2 : T / 4, N = 24000, h = (tau + 3 * T) / N;
+    let x = (s.m * 10) / s.k, v = 0, mx = -1e9, mn = 1e9;
+    for (let i = 0; i < N; i++) { const t = i * h, acc = 10 + (t < tau ? s.a : 0) - (s.k / s.m) * x; v += acc * h; x += v * h; if (t > tau) { mx = Math.max(mx, x); mn = Math.min(mn, x); } }
+    return yaR(((mx - mn) / 2) * 100, 1);
+  }
+  { const r = yaSabit(s.m, s.k, s.a); return yaR(0.5 * s.m * r.vMax * r.vMax, 3); }
+};
+S["fiz12-bhh-yay-asansor-acik"] = { parts: {
+  0: (s) => yaR((yaT(s.m, s.k) * 3) / Math.PI, 2),
+  1: (s) => { const r = yaSabit(s.m, s.k, s.a); return yaR(((r.xMax - r.xMin) / 2) * 100, 1); },
+  2: (s) => yaR(s.k * yaSabit(s.m, s.k, s.a).xMax, 1),
+} };
+
+// b12-golge: çivinin açısı φ = ωt (ω = 2πf, π = 3) ile zamanda ilerletilir, gölgenin konumu y = r·sin φ'dir; hız ve ivme
+// sayısal türevle, istenen konuma varış anı ikiye bölmeyle bulunur. Kapalı v = ω√(r² − x²) formülü kullanılmaz.
+const gzR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const gzY = (r, w, t) => r * Math.sin(w * t);
+const gzV = (r, w, t, h = 1e-6) => (gzY(r, w, t + h) - gzY(r, w, t - h)) / (2 * h);
+const gzA = (r, w, t, h = 1e-4) => Math.abs((gzY(r, w, t + h) - 2 * gzY(r, w, t) + gzY(r, w, t - h)) / (h * h));
+const gzVmax = (r, w) => { let m = 0; for (let i = 0; i <= 4000; i++) m = Math.max(m, Math.abs(gzV(r, w, (i / 4000) * (2 * 3) / w))); return m; };
+const gzAmax = (r, w) => { let m = 0; for (let i = 0; i <= 4000; i++) m = Math.max(m, gzA(r, w, (i / 4000) * (2 * 3) / w)); return m; };
+const gzVar = (r, w, x) => { let lo = 0, hi = (2 * Math.PI) / (4 * w); for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (gzY(r, w, m) < x) lo = m; else hi = m; } return lo; }; // ilk varış
+S["fiz12-bhh-golge-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return gzR(gzVmax(s.r / 100, 6 * s.f), 2);
+  if (k === 2) { const w = (6 * s.n) / 60; return gzR((2 * 3) / w, 2); }
+  if (k === 3) { let yol = 0, w = 1, yp = 0; for (let i = 1; i <= 60000; i++) { const y = gzY(s.r, w, ((i / 60000) * 2 * Math.PI) / w); yol += Math.abs(y - yp); yp = y; } return gzR(yol, 0); } // bir tam tur
+  if (k === 4) return gzR(gzAmax(s.r / 100, 6 * s.f), 2);
+  { const w = 2 * Math.PI * s.f, t0 = Math.PI / (2 * w); let tm = t0, ym = 1; for (let i = 0; i <= 200000; i++) { const t = t0 + (i / 200000) / s.f, y = gzY(1, w, t); if (y < ym) { ym = y; tm = t; } } return gzR(tm - t0, 2); }
+};
+S["fiz12-bhh-golge-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const w = 6 * s.f, t = gzVar(s.r / 100, w, s.x / 100); return gzR(Math.abs(gzV(s.r / 100, w, t)), 2); }
+  if (k === 2) { let lo = 0.001, hi = 10; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, w = s.vm / m; if (gzAmax(m, w) > s.am) lo = m; else hi = m; } return gzR(lo * 100, 1); }
+  if (k === 3) { let lo = 1, hi = 1000; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (gzVmax(s.r / 100, (6 * m) / 60) < s.vm) lo = m; else hi = m; } return gzR(lo, 0); }
+  if (k === 4) { const w = 6 * s.f, t = gzVar(s.r / 100, w, s.x / 100); return gzR(gzA(s.r / 100, w, t), 2); }
+  { const w = 6 * s.f, t = ((s.al * Math.PI) / 180) / w; const vx = -(s.r / 100) * w * Math.sin(w * t), vy = (s.r / 100) * w * Math.cos(w * t); return gzR(Math.abs(vy) + 0 * vx, 2); }
+};
+S["fiz12-bhh-golge-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const w = 6 * s.f, R = s.r / 100; let lo = 0, hi = Math.PI / (2 * w); for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (Math.abs(gzV(R, w, m)) > s.v) lo = m; else hi = m; } return gzR(100 * gzY(R, w, lo), 1); }
+  if (k === 2) { let lo = 0.01, hi = 100; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, w = (2 * Math.PI) / m, t = gzVar(1, w, 0.5); if (t < s.t) lo = m; else hi = m; } const w = 6 / lo; return gzR(gzVmax(s.r / 100, w), 2); }
+  if (k === 3) { const w = 6 * s.f; return gzR(s.m * w * w, 1); }
+  if (k === 4) { const w = 6 * s.f, t = gzVar(s.r / 100, w, s.x / 100), v = gzV(s.r / 100, w, t); return gzR(1000 * 0.5 * s.m * v * v, 1); }
+  { const w = (6 * s.n) / 60; let lo = 0.0001, hi = 10; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (gzAmax(m, w) < s.am) lo = m; else hi = m; } return gzR(100 * lo, 0); }
+};
+S["fiz12-bhh-golge-acik"] = { parts: {
+  0: (s) => gzR(60 / s.n, 2),
+  1: (s) => gzR(gzVmax(s.r / 100, s.n / 10), 2),
+  2: (s) => gzR(gzAmax(s.r / 100, s.n / 10), 2),
+} };
+
+// b12-etkin-g: sarkaç, yerçekimi ve ek sabit ivme vektörüyle (ax, ay) adım adım (RK4) salındırılır; periyot, denge açısından
+// aynı yönde iki ardışık geçişin arasındaki süredir. Yay–kütle sıvıda ayrıca benzetilir. g_etkin formülü kullanılmaz.
+const etR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const etPer = (L, ax, ay) => { // ay < 0: aşağı
+  const te = Math.atan2(ax, -ay), f = (t) => (ax * Math.cos(t) + ay * Math.sin(t)) / L, dt = 2e-4 * Math.sqrt(L);
+  let th = te + 0.004, w = 0, t = 0, gecis = [];
+  for (let i = 0; i < 4e5 && gecis.length < 2; i++) {
+    const k1t = w, k1w = f(th), k2t = w + (dt / 2) * k1w, k2w = f(th + (dt / 2) * k1t), k3t = w + (dt / 2) * k2w, k3w = f(th + (dt / 2) * k2t), k4t = w + dt * k3w, k4w = f(th + dt * k3t);
+    const nth = th + (dt / 6) * (k1t + 2 * k2t + 2 * k3t + k4t), nw = w + (dt / 6) * (k1w + 2 * k2w + 2 * k3w + k4w);
+    if (th < te && nth >= te) gecis.push(t + (dt * (te - th)) / (nth - th));
+    th = nth; w = nw; t += dt;
+  }
+  return gecis[1] - gecis[0];
+};
+const etSivi = (L, rb, rl) => etPer(L, 0, -10 * (1 - rl / rb));
+const etYayPer = (m, k, rb) => { // sıvıda düşey yay–kütle: y'' = −(k/m)y − g + g·ρ_su/ρ_c
+  const f = (y) => -(k / m) * y - 10 + (10 * 1000) / rb, dt = 2e-5; let y = 0.01, v = 0, t = 0, ye = (-10 + 10000 / rb) / (k / m), g = [];
+  for (let i = 0; i < 2e6 && g.length < 2; i++) { const a1 = f(y), a2 = f(y + (dt / 2) * v), a3 = f(y + (dt / 2) * (v + (dt / 2) * a1)), a4 = f(y + dt * (v + (dt / 2) * a2));
+    const ny = y + dt * v + ((dt * dt) / 6) * (a1 + a2 + a3), nv = v + (dt / 6) * (a1 + 2 * a2 + 2 * a3 + a4); if (y < ye && ny >= ye) g.push(t + (dt * (ye - y)) / (ny - y)); y = ny; v = nv; t += dt; }
+  return g[1] - g[0];
+};
+S["fiz12-bhh-etkin-g-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return etR(etSivi(s.L, s.rb, 1000), 2);
+  if (k === 2) return etR(etSivi(1, s.rb, s.rl) / etPer(1, 0, -10), 2);
+  if (k === 3) return etR(etPer(s.L, 0, -10 - (s.q * s.E) / s.m), 2);
+  if (k === 4) return etR(etPer(s.L, 0, -10 + (s.q * s.E) / s.m), 2);
+  return etR(etYayPer(s.m, s.k, s.rb), 2);
+};
+S["fiz12-bhh-etkin-g-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let lo = 1, hi = s.rb - 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (etSivi(1, s.rb, m) / etPer(1, 0, -10) < s.Tl / s.Ta) lo = m; else hi = m; } return etR((lo + hi) / 2, 0); }
+  if (k === 2) { const T0 = etPer(1, 0, -10); let lo = 0, hi = 1000; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (etPer(1, 0, -10 - (m * s.E) / s.m) > T0 / s.n) lo = m; else hi = m; } return etR((lo + hi) / 2, 1); }
+  if (k === 3) { const T0 = etPer(1, 0, -10); let lo = 0, hi = (10 * s.m) / s.q; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (etPer(1, 0, -10 + (s.q * m) / s.m) < s.n * T0) lo = m; else hi = m; } return etR((lo + hi) / 2, 1); }
+  if (k === 4) { const T0 = etPer(1, 0, -10); let lo = s.rl * 1.01, hi = 1e6; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (etSivi(1, m, s.rl) / T0 > s.r) lo = m; else hi = m; } return etR((lo + hi) / 2, 0); }
+  { let lo = 0.01, hi = 10; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (etSivi(m, s.rb, 1000) < s.T) lo = m; else hi = m; } return etR((lo + hi) / 2, 2); }
+};
+S["fiz12-bhh-etkin-g-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return etR(etPer(s.L, 0, -10 * (1 - 1000 / s.rb) - s.a), 2);
+  if (k === 2) { const Ta = etPer(1, 0, -10), Ts = etSivi(1, s.rb, s.rl); return etR(3600 * (1 - Ta / Ts), 0); }
+  if (k === 3) return etR(etPer(s.L, (s.q * s.E) / s.m, -10), 2);
+  if (k === 4) return etR(etPer(1, 0, -10 + s.a) / etPer(1, 0, -10 - s.a), 2);
+  { let lo = 0, hi = 1000; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (etPer(1, 0, -10 - (m * s.E) / s.m) / etPer(1, 0, -10) > s.T / s.T0) lo = m; else hi = m; } return etR((lo + hi) / 2, 1); }
+};
+S["fiz12-bhh-etkin-g-acik"] = { parts: {
+  0: (s) => etR(etPer(s.L, 0, -10), 2),
+  1: (s) => { const T = etSivi(1, s.rb, s.rl); return etR((4 * Math.PI * Math.PI) / (T * T), 2); },
+  2: (s) => etR(etSivi(s.L, s.rb, s.rl), 2),
+} };
+
+// b12-surtunmeli-salinim: m·x'' = −kx − μmg·işaret(v) hareket denklemi küçük adımlarla çözülür; v'nin işaret değiştirdiği
+// anlarda blok bir uçtadır, |kx| ≤ μmg ise durur. Yarım salınım sayısı, yol, süre ve son konum benzetimden okunur.
+const ssR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const ssSim = (m, k, mu, A0) => { // A0 (m); dönüş: {uclar: [...], yol, t, son, vmaks, vO}
+  const f = mu * m * 10, w = Math.sqrt(k / m), dt = (2 * Math.PI) / w / 40000;
+  let x = A0, v = 0, t = 0, yol = 0, uclar = [A0], vmaks = 0, vO = null, yon = -1;
+  if (Math.abs(k * x) <= f) return { uclar, yol, t, son: x, vmaks, vO };
+  for (let i = 0; i < 4e6; i++) {
+    const a = (-k * x - f * yon) / m, nv = v + a * dt, nx = x + nv * dt;
+    if (nv * yon <= 0 && Math.abs(v) > 0) { // uç
+      const p = Math.abs(v) / Math.abs(v - nv); x = x + p * dt * v; t += p * dt; yol += Math.abs(p * dt * v); uclar.push(x); v = 0;
+      if (Math.abs(k * x) <= f) return { uclar, yol, t, son: x, vmaks, vO };
+      yon = -yon; continue;
+    }
+    if (vO === null && x > 0 && nx <= 0) vO = Math.abs(nv);
+    yol += Math.abs(nx - x); x = nx; v = nv; t += dt; vmaks = Math.max(vmaks, Math.abs(v));
+  }
+  return { uclar, yol, t, son: x, vmaks, vO };
+};
+const ssB = (s) => ssSim(s.m, s.k, s.mu, s.A / 100);
+S["fiz12-bhh-surtunmeli-salinim-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const r = ssB(s); return ssR(((r.uclar[0] + r.uclar[1]) / 2) * 100, 2); } // ilk yarım salınımın merkezi
+  if (k === 2) return ssR(Math.abs(ssB(s).uclar[1]) * 100, 2);
+  if (k === 3) { const r = ssSim(s.m, s.k, s.mu, s.A / 100); return ssR(r.vmaks, 2); }
+  if (k === 4) { const r = ssSim(s.m, s.k, s.mu, 0.5); return ssR(r.t / (r.uclar.length - 1), 2); }
+  { const r = ssB(s), x1 = r.uclar[1]; return ssR(0.5 * s.k * ((s.A / 100) ** 2 - x1 * x1), 2); }
+};
+S["fiz12-bhh-surtunmeli-salinim-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ssR(ssB(s).uclar.length - 1, 0);
+  if (k === 2) { let lo = 0.001, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2, r = ssSim(s.m, s.k, m, 0.5), dA = (r.uclar[0] - r.uclar[2]) * 100; if (dA < s.dA) lo = m; else hi = m; } return ssR((lo + hi) / 2, 2); }
+  if (k === 3) return ssR(ssB(s).yol * 100, 1);
+  if (k === 4) return ssR(Math.abs(ssB(s).son) * 100, 2);
+  return ssR(ssB(s).vO, 2);
+};
+S["fiz12-bhh-surtunmeli-salinim-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return ssR(ssB(s).t, 2);
+  if (k === 2) { const r = ssB(s); return ssR(0.5 * s.k * ((s.A / 100) ** 2 - r.son * r.son), 3); }
+  if (k === 3) { let lo = 0.0001, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2, r = ssSim(s.m, s.k, m, s.A / 100), A4 = r.uclar[4] === undefined ? -1 : r.uclar[4] * 100; if (A4 > s.A4) lo = m; else hi = m; } return ssR((lo + hi) / 2, 2); }
+  if (k === 4) { const r = ssB(s); return ssR(0.5 * s.m * r.vmaks * r.vmaks, 3); }
+  { const r = ssB(s), w = Math.sqrt(s.k / s.m); return ssR(r.vmaks / (w * s.A / 100), 3); }
+};
+S["fiz12-bhh-surtunmeli-salinim-acik"] = { parts: {
+  0: (s) => { const r = ssB(s); return ssR(((r.uclar[0] + r.uclar[1]) / 2) * 100, 2); },
+  1: (s) => ssR(Math.abs(ssB(s).uclar[1]) * 100, 2),
+  2: (s) => ssR(ssB(s).uclar.length - 1, 0),
+} };
+
 module.exports = S;
