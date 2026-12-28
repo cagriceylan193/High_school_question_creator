@@ -74,17 +74,17 @@
 
   // --- Okunabilirlik (G2): yazı tipi (el yazısı / düz) ve boyut (normal / büyük) ---------------------
   // Tema gibi <html data-font="plain" data-size="lg"> ile; sayfa başındaki satır içi betik de uygular.
-  // Varsayılan "sorular düz" (data-font yok: soru metni, şıklar ve çözümler düz, başlıklar ve arayüz el yazısı),
-  // "hand" her şey el yazısı, "plain" her şey düz; normal boy. Şekiller (SVG) ve PDF etkilenmez.
-  const TEXT_OPTS = { font: ["mixed", "hand", "plain"], size: ["md", "lg"] };
+  // Varsayılan düz yazı tipi (sistem yazısı); "hand" isteğe bağlı el yazısı; normal boy. Şekiller (SVG) ve PDF etkilenmez.
+  const TEXT_OPTS = { font: ["plain", "hand"], size: ["md", "lg"] };
   function getTextOpt(k) {
     const v = storageGet("qb-" + k);
     return TEXT_OPTS[k].includes(v) ? v : TEXT_OPTS[k][0];
   }
   function applyTextOpts() {
     const root = document.documentElement;
-    const f = getTextOpt("font");
-    if (f === "mixed") delete root.dataset.font; else root.dataset.font = f;
+    // Seçilmişse <html data-font="plain|hand">; seçilmemişse öznitelik yok (düz)
+    const f = storageGet("qb-font");
+    if (TEXT_OPTS.font.includes(f)) root.dataset.font = f; else delete root.dataset.font;
     if (getTextOpt("size") === "lg") root.dataset.size = "lg"; else delete root.dataset.size;
   }
   applyTextOpts();
@@ -125,6 +125,8 @@
         const r = el("input", { type: "radio", name: "view-" + name, id, value: v });
         r.checked = current === v;
         r.addEventListener("change", () => apply(v));
+        // Zaten seçili (varsayılan) seçeneğe basmak da seçimi kaydeder; change o zaman gelmez
+        r.addEventListener("click", () => { if (r.checked) apply(v); });
         const lab = el("label", { class: `chip view-${name}-${v}`, for: id }, r, text);
         if (langAttr) lab.lang = v;
         fs.append(lab);
@@ -133,7 +135,7 @@
     };
     panel.append(
       group("theme", "themeLabel", THEMES.map((m) => [m, t(THEME_KEY[m])]), getTheme(), setTheme),
-      group("font", "textFont", [["mixed", t("textMixed")], ["hand", t("textHand")], ["plain", t("textPlain")]], getTextOpt("font"), (v) => { storageSet("qb-font", v); applyTextOpts(); }),
+      group("font", "textFont", [["plain", t("textPlain")], ["hand", t("textHand")]], getTextOpt("font"), (v) => { storageSet("qb-font", v); applyTextOpts(); }),
       group("size", "textSize", [["md", t("textNormal")], ["lg", t("textLarge")]], getTextOpt("size"), (v) => { storageSet("qb-size", v); applyTextOpts(); }),
       group("lang", "langLabel", QB.LANGS.map((l) => [l, I18N[l] ? I18N[l].langName : l]), lang, (v) => { reopenView = true; setLang(v); }, true));
     const wrap = popover(btn, panel, () => { const c = panel.querySelector("input:checked"); if (c) c.focus(); });
