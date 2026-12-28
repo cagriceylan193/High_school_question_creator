@@ -65,4 +65,283 @@ S["fiz12-vektor-romorkor-zor"] = (s) => {
   return r((s.F - s.T0) / (2 * bilesen(1, s.th)[0]), 1);
 };
 S["fiz12-vektor-romorkor-acik"] = { parts: { 0: (s) => r(2 * bilesen(s.T, s.th)[0], 1), 1: (s) => r(bilesen(s.T, s.th)[1], 1) } };
+// --- v12-halka-ip: halkanın yeri, |PA| + |PB| = L elipsi üzerinde potansiyel enerji (W ve yatay F için) en küçük
+//     olacak biçimde taranarak bulunur; gerilme, halkadaki kuvvet dengesinden (T·(u_A + u_B) + kuvvetler = 0) çıkar. ---
+const hiR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+// A (0,0), B (d, −D); W aşağı, F +x yönünde. Döndürür: { P, T, uA, uB }
+const hiCoz = (d, L, D, W, F) => {
+  const U = (x, y) => W * y - F * x; // potansiyel (y yukarı)
+  const a = L / 2, c = Math.hypot(d, D) / 2, b = Math.sqrt(a * a - c * c), mx = d / 2, my = -D / 2, ang = Math.atan2(-D, d);
+  const nok = (t) => { const ex = a * Math.cos(t), ey = b * Math.sin(t); return [mx + ex * Math.cos(ang) - ey * Math.sin(ang), my + ex * Math.sin(ang) + ey * Math.cos(ang)]; };
+  let bt = 0, bu = Infinity; for (let i = 0; i < 2000; i++) { const t = i / 2000 * 2 * Math.PI, [x, y] = nok(t), u = U(x, y); if (u < bu) { bu = u; bt = t; } }
+  let lo = bt - 4e-3, hi = bt + 4e-3; for (let i = 0; i < 70; i++) { const m1 = lo + (hi - lo) * 0.382, m2 = lo + (hi - lo) * 0.618; if (U(...nok(m1)) < U(...nok(m2))) hi = m2; else lo = m1; }
+  const P = nok((lo + hi) / 2), la = Math.hypot(P[0], P[1]), lb = Math.hypot(d - P[0], -D - P[1]);
+  const uA = [-P[0] / la, -P[1] / la], uB = [(d - P[0]) / lb, (-D - P[1]) / lb];
+  const T = Math.hypot(F, W) / Math.hypot(uA[0] + uB[0], uA[1] + uB[1]);
+  return { P, T, uA };
+};
+const hiAci = (u) => Math.atan2(Math.abs(u[0]), u[1]) * 180 / Math.PI;
+S["fiz12-vektor-halka-ip-kolay"] = (s) => {
+  const k = s.kurgu, d = s.d, L = s.L;
+  if (k === 1) return hiR(hiCoz(d, L, 0, s.W, 0).T, 1);
+  if (k === 2) return hiR(hiAci(hiCoz(d, L, s.k === 2 ? 1 : 0, 1, 0).uA), 0);
+  if (k === 3) return hiR(-hiCoz(d, L, 0, 1, 0).P[1], 2);
+  if (k === 4) return hiR(s.Tm / hiCoz(d, L, 0, 1, 0).T, 1);
+  { const L2 = 2 * Math.hypot(s.h, d / 2); return hiR(hiCoz(d, L2, 0, s.W, 0).T, 1); }
+};
+S["fiz12-vektor-halka-ip-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let lo = 0.01 * s.L, hi = 0.999 * s.L; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (hiCoz(m, s.L, 0, s.W, 0).T < s.T) lo = m; else hi = m; } return hiR((lo + hi) / 2, 2); }
+  if (k === 2) return hiR(hiCoz(s.d, s.L, s.D, 1, 0).P[0], 2);
+  if (k === 3) { let lo = s.d * 1.0001, hi = s.d * 50; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (hiCoz(s.d, m, 0, s.W, 0).T > s.Tm) lo = m; else hi = m; } return hiR(hi, 2); }
+  if (k === 4) { const d = 6, s1 = Math.sqrt(1 - s.c1 * s.c1), s2 = Math.sqrt(1 - s.c2 * s.c2); return hiR(hiCoz(d, d / s1, 0, 1, 0).T / hiCoz(d, d / s2, 0, 1, 0).T, 2); }
+  return hiR(hiCoz(s.d, s.d / s.sn, 0, s.W, 0).T, 1);
+};
+S["fiz12-vektor-halka-ip-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return hiR(-hiCoz(s.d, s.L, s.D, 1, 0).P[1], 2);
+  if (k === 2) return hiR(hiCoz(s.d, s.L, 0, s.W, s.F).T, 1);
+  if (k === 3) { let lo = 0, hi = 5 * s.W; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (hiCoz(s.d, s.L, 0, s.W, m).T < s.T) lo = m; else hi = m; } return hiR((lo + hi) / 2, 1); }
+  if (k === 4) { // gerilme Q: halka dengesi 2Q cos θ = W ⇒ θ; ip boyu bu açıyı verecek biçimde aranır
+    let lo = s.d * 1.0001, hi = s.d * 50; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (hiCoz(s.d, m, 0, s.W, 0).T > s.Q) lo = m; else hi = m; } return hiR(-hiCoz(s.d, (lo + hi) / 2, 0, 1, 0).P[1], 2); }
+  { const L2 = 2 * Math.hypot(s.h, s.d / 2); return hiR(s.T / hiCoz(s.d, L2, 0, 1, 0).T, 1); }
+};
+S["fiz12-vektor-halka-ip-acik"] = { parts: {
+  0: (s) => hiR(hiAci(hiCoz(s.d, s.L, 0, 1, 0).uA), 0),
+  1: (s) => hiR(hiCoz(s.d, s.L, 0, s.W, 0).T, 1),
+  2: (s) => hiR(-hiCoz(s.d, s.L, 0, 1, 0).P[1], 2),
+} };
+
+// --- v12-balon: balondaki kuvvetler vektör olarak toplanır; bilinmeyen ip kuvvetleri 2×2 doğrusal sistemle (Cramer),
+//     ip açısı ise kuvvet bileşkesinin yönünden bulunur; net kaldırma özkütlelerden ayrı ayrı hesaplanır. ---
+const baR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const baNet = (V, m) => 1.2 * 10 * V - 0.18 * 10 * V - m * 10;
+// ip balonu aşağı ve yana çeker; ip dışındaki kuvvetlerin bileşkesi (F, L) ⇒ ip kuvveti −(F, L)
+const baIp = (F, L) => ({ T: Math.hypot(F, L), th: Math.atan2(F, L) * 180 / Math.PI });
+const baTan = (a) => ({ 37: 0.75, 53: 4 / 3, 45: 1, 30: Math.tan(Math.PI / 6) })[a];
+const baSC = (a) => (a === 37 ? [0.6, 0.8] : [0.8, 0.6]);
+S["fiz12-vektor-balon-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return baR(baIp(s.F, s.L).T, 1);
+  if (k === 2) return baR(baIp(s.F, s.L).th, 0);
+  if (k === 3) return baR(baNet(s.V, s.m), 1);
+  if (k === 4) return baR(s.L * baTan(s.th), 1);
+  return baR(s.T * baSC(s.th)[0], 1);
+};
+S["fiz12-vektor-balon-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return baR(baIp(s.F, baNet(s.V, s.m)).T, 1);
+  if (k === 2) return baR(baIp(s.F, baNet(s.V, s.m)).th, 1);
+  if (k === 3) { let lo = 0, hi = s.Tm; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (baIp(m, s.L).T < s.Tm) lo = m; else hi = m; } return baR(lo, 1); }
+  if (k === 4) { const L = 1, F1 = L * Math.tan(s.t1 * Math.PI / 180), F2 = F1 * Math.pow(s.v2 / s.v1, 2); return baR(baIp(F2, L).th, 1); }
+  { const th = baIp(s.L * s.q, s.L).th; return baR(s.l * Math.cos(th * Math.PI / 180), 1); }
+};
+S["fiz12-vektor-balon-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const [, c] = baSC(s.th), L = s.T * c; let lo = 0, hi = 100; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (baNet(m, s.m) < L) lo = m; else hi = m; } return baR(lo, 2); }
+  if (k === 2) return baR(baIp(s.F, baNet(s.V * (1 - s.p / 100), s.m)).th, 1);
+  if (k === 3) { const [sn, cs] = baSC(s.th); // T1 (rüzgâr yönünün tersindeki ip) ve T2: u1 = (−sn, −cs), u2 = (sn, −cs); T1u1 + T2u2 + (F, L) = 0
+    const a11 = -sn, a12 = sn, a21 = -cs, a22 = -cs, b1 = -s.F, b2 = -s.L, d = a11 * a22 - a12 * a21; const T1 = (b1 * a22 - a12 * b2) / d, T2 = (a11 * b2 - b1 * a21) / d; return baR(Math.max(T1, T2), 1); }
+  if (k === 4) { let lo = 0, hi = 200; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, F = s.F1 * Math.pow(m / s.v1, 2); if (baIp(F, s.L).T < s.Tm) lo = m; else hi = m; } return baR(lo, 1); }
+  { let lo = 0.01, hi = 100; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2, L = baNet(m, s.m); if (L <= 0 || s.F / L > s.tg) lo = m; else hi = m; } return baR(hi, 2); } // tan θ = F/L ≤ metindeki tan θ_max
+};
+S["fiz12-vektor-balon-acik"] = { parts: {
+  0: (s) => baR(baNet(s.V, s.m), 1),
+  1: (s) => baR(baIp(s.F, baNet(s.V, s.m)).T, 1),
+  2: (s) => baR(baIp(s.F, baNet(s.V, s.m)).th, 1),
+} };
+
+// --- v12-ust-uste-boru: silindir merkezlerinin koordinatları kurulur; temas kuvvetleri merkezleri birleştiren birim
+//     vektörler boyunca alınıp her silindirin dengesi 2×2 doğrusal sistemle (Cramer) çözülür. ---
+const boR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const boCoz = (u1, u2, Fx, Fy) => { const d = u1[0] * u2[1] - u1[1] * u2[0]; return [(-Fx * u2[1] + Fy * u2[0]) / d, (-u1[0] * Fy + u1[1] * Fx) / d]; };
+// hendek: alttaki (r1) sol duvarda, üstteki (r2) sağ duvarda; üstteki silindirde P (alttakinden itme) ve N (sağ duvardan, −x)
+const boHendek = (r1, r2, D, Wu) => { const xl = r1, yl = r1, xu = D - r2, yu = yl + Math.sqrt(Math.pow(r1 + r2, 2) - Math.pow(xu - xl, 2)), L = r1 + r2;
+  const uP = [(xu - xl) / L, (yu - yl) / L], uN = [-1, 0]; const [P, N] = boCoz(uP, uN, 0, -Wu); return { P, N }; };
+// piramit: üstteki iki temas kuvvetiyle; alttaki merkezler ±(2r + g)/2
+const boPir = (r, g, W) => { const h = Math.sqrt(4 * r * r - Math.pow((2 * r + g) / 2, 2)), dx = (2 * r + g) / 2; const u1 = [dx / (2 * r), h / (2 * r)], u2 = [-dx / (2 * r), h / (2 * r)]; const [P1] = boCoz(u1, u2, 0, -W); return { P: P1, f: P1 * u1[0] }; };
+const boC = (j) => [0.6, 0.8][j - 1];
+S["fiz12-vektor-ust-uste-boru-kolay"] = (s) => {
+  const k = s.kurgu, D = 2 * s.r + 2 * s.r * boC(s.j);
+  if (k === 1) return boR(boHendek(s.r, s.r, D, s.W).P, 1);
+  if (k === 2 || k === 5) return boR(boHendek(s.r, s.r, D, s.W).N, 1);
+  if (k === 3) return boR(s.W + s.W, 1);
+  { const { P } = boHendek(s.r, s.r, D, 1); return boR(Math.asin(1 / P) * 180 / Math.PI, 0); }
+};
+S["fiz12-vektor-ust-uste-boru-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return boR(boHendek(s.r, s.r, s.D, s.W).P, 1);
+  if (k === 2) { const D = 2 * s.r + 2 * s.r * boC(s.j); return boR(s.N / boHendek(s.r, s.r, D, 1).N, 1); }
+  if (k === 3) { let lo = 2 * s.r * 1.0001, hi = 4 * s.r * 0.9999; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (boHendek(s.r, s.r, m, s.W).N < s.Nm) lo = m; else hi = m; } return boR(lo, 2); }
+  const g = [0, 0.4, 0.8][s.i - 1], q = boPir(1, g, s.W); return boR(k === 4 ? q.P : q.f, 1);
+};
+S["fiz12-vektor-ust-uste-boru-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return boR(boHendek(s.r1, s.r2, s.D, s.W).P, 1);
+  if (k === 2) { const g = [0, 0.4, 0.8][s.i - 1], q = boPir(1, g, 1); return boR(q.f / 1.5, 2); }
+  if (k === 3) { const D = 2 * s.r + 2 * s.r * boC(s.j), N = boHendek(s.r, s.r, D, s.W2).N; return boR(Math.hypot(N, s.W1 + s.W2), 1); }
+  if (k === 4) { let lo = 0, hi = 2 * s.r * 0.999; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (boPir(s.r, m, s.W).P < s.P) lo = m; else hi = m; } return boR(lo, 2); }
+  { const D = 2 * s.r + 2 * s.r * boC(s.j); return boR(boHendek(s.r, s.r, D, s.W + s.F).N, 1); }
+};
+S["fiz12-vektor-ust-uste-boru-acik"] = { parts: {
+  0: (s) => boR(boHendek(s.r, s.r, 2 * s.r + 2 * s.r * boC(s.j), s.W).P, 1),
+  1: (s) => boR(boHendek(s.r, s.r, 2 * s.r + 2 * s.r * boC(s.j), s.W).N, 1),
+  2: (s) => boR(2 * s.W, 0),
+} };
+
+// v12-kuvvet-masasi: halkadaki ip kuvvetleri m·g; denge ⇒ vektör toplamı sıfır. Açılar ip doğrultularından
+// (birim vektörlerle) sayısal olarak bulunur; kosinüs teoremi kullanılmaz.
+const kmE = (d) => [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)];
+const kmTop = (L) => L.reduce((a, [m, d]) => { const e = kmE(d); return [a[0] + m * e[0], a[1] + m * e[1]]; }, [0, 0]);
+const kmBoy = (L) => Math.hypot(...kmTop(L));
+// iki ip arasındaki açı (0–180°): |m1·e0 + m2·eθ| = m3 (θ arttıkça bileşke azalır)
+const kmAciBul = (m1, m2, m3) => { let lo = 0, hi = 180; for (let i = 0; i < 100; i++) { const t = (lo + hi) / 2; if (kmBoy([[m1, 0], [m2, t]]) > m3) lo = t; else hi = t; } return (lo + hi) / 2; };
+// bileşkeyi dengeleyen ipin 0° ipiyle yaptığı küçük açı
+const kmUcuncu = (L) => { const [x, y] = kmTop(L); let d = (Math.atan2(-y, -x) * 180) / Math.PI; d = ((d % 360) + 360) % 360; return Math.min(d, 360 - d); };
+S["fiz12-vektor-kuvvet-masasi-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(kmBoy([[s.m1, 0], [s.m2, 90]]), 0);
+  if (k === 2) return r(kmUcuncu([[s.m1, 0], [s.m2, 90]]), 0);
+  if (k === 3) return r(s.m * Math.sqrt(2 + 2 * (2 * s.c * s.c - 1)), 1);
+  if (k === 4) return r(kmAciBul(s.m, s.m, s.m3), 0);
+  return r(kmAciBul(s.m1, s.m2, s.m3), 0);
+};
+S["fiz12-vektor-kuvvet-masasi-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(kmAciBul(s.m1, s.m2, s.m3), 1);
+  if (k === 2) return r(kmBoy([[s.m1, 0], [s.m2, s.th]]), 1);
+  if (k === 3) return r(kmUcuncu([[s.m1, 0], [s.m2, s.th]]), 1);
+  if (k === 4) return r(kmBoy([[s.m1, 0], [s.m2, 90], [s.m3, 180]]), 1);
+  { let lo = 0, hi = 10 * s.m3; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (kmBoy([[m, 0], [m, s.th]]) < s.m3) lo = m; else hi = m; } return r(lo, 1); }
+};
+S["fiz12-vektor-kuvvet-masasi-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const t = kmAciBul(s.m1, s.m2, s.m3); return r(kmUcuncu([[s.m1, 0], [s.m2, t]]), 1); }
+  if (k === 2) return r(kmAciBul(s.m, s.m, s.m3 + s.d), 1);
+  if (k === 3) return r(kmAciBul(s.m1, s.m2, (s.F / 10) * 1000), 1);
+  if (k === 4) return r(kmAciBul(s.m1, s.m2, s.mm), 1);
+  { const a = kmE(0), b = kmE(60), c = kmE(210); const [m1] = coz(a, b, s.m3 * c[0], s.m3 * c[1]); return r(m1, 1); }
+};
+S["fiz12-vektor-kuvvet-masasi-acik"] = { parts: {
+  0: (s) => r(kmBoy([[s.m1, 0], [s.m2, 90]]), 0),
+  1: (s) => r((kmBoy([[s.m1, 0], [s.m2, 90]]) / 1000) * 10, 2),
+  2: (s) => r(kmUcuncu([[s.m1, 0], [s.m2, 90]]), 1),
+} };
+
+// v12-avize: n özdeş zincir; her zincirin birim vektörü bağlantı noktasından kancaya; düşey bileşenlerin toplamı ağırlığı dengeler.
+// Bileşenler gerçekten üç boyutta toplanır (yatay toplamın sıfır olduğu da denetlenir).
+const avCoz = (W, n, d, h, T0 = 0) => {
+  let sx = 0, sy = 0, sz = 0; const L = Math.hypot(d, h);
+  for (let k = 0; k < n; k++) { const f = (2 * Math.PI * k) / n; sx += (d * Math.cos(f)) / L; sy += (d * Math.sin(f)) / L; sz += h / L; }
+  if (Math.abs(sx) > 1e-9 || Math.abs(sy) > 1e-9) throw new Error("avize: yatay toplam sıfır değil");
+  return (W - T0) / sz; // her zincirin gerilmesi
+};
+const avH = (L, a) => Math.sqrt(L * L - a * a);
+S["fiz12-vektor-avize-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(avCoz(10 * s.m, 3, s.a, avH(s.L, s.a)), 1);
+  if (k === 2) { const c = SIN[s.be], sn = COS[s.be]; return r(avCoz(10 * s.m, 4, sn, c), 1); }
+  if (k === 3) { const T = avCoz(10 * s.m, 3, s.a, avH(s.L, s.a)); return r((T * s.a) / s.L, 1); }
+  if (k === 4) { const T1 = avCoz(10, 4, s.a, avH(s.L, s.a)); return r(s.T / T1, 1); }
+  return r(avCoz(10 * s.m, 3, s.a, avH(s.L2, s.a)), 1);
+};
+S["fiz12-vektor-avize-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(s.Tm / avCoz(10, 3, s.a, avH(s.L, s.a)), 1);
+  if (k === 2) { let lo = s.a * 1.0001, hi = 100 * s.a; for (let i = 0; i < 120; i++) { const L = (lo + hi) / 2; if (avCoz(10 * s.m, 3, s.a, avH(L, s.a)) > s.Tm) lo = L; else hi = L; } return r(lo, 2); }
+  if (k === 3) return r(avCoz(10 * s.m, 4, s.a, s.h), 1);
+  if (k === 4) { let lo = 0, hi = 89.999; for (let i = 0; i < 100; i++) { const t = (lo + hi) / 2; const T = avCoz(10 * s.m, 3, Math.sin((t * Math.PI) / 180), Math.cos((t * Math.PI) / 180)); if (T < s.T) lo = t; else hi = t; } return r(lo, 1); }
+  return r(avCoz(10 * s.m, 3, s.a, avH(s.L, s.a), s.T0), 1);
+};
+S["fiz12-vektor-avize-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(avCoz(10 * s.m, s.n, s.a, s.h), 1);
+  if (k === 2) return r(s.Tm / avCoz(10, 4, s.a, s.h), 1);
+  if (k === 3) return r(avCoz(10 * s.m, 3, s.a, s.h1) - avCoz(10 * s.m, 3, s.a, s.h1 + s.dh), 1);
+  if (k === 4) return r(avCoz(10 * s.m, 3, s.a - s.b, s.h), 1);
+  { let lo = 0, hi = 100 * s.h; for (let i = 0; i < 120; i++) { const d = (lo + hi) / 2; if (avCoz(1, s.n, d, s.h) < 1) lo = d; else hi = d; } return r(lo, 2); }
+};
+S["fiz12-vektor-avize-acik"] = { parts: {
+  0: (s) => r(Math.hypot(s.h, s.a), 2),
+  1: (s) => r(avCoz(10 * s.m, s.n, s.a, s.h), 1),
+  2: (s) => r((avCoz(10 * s.m, s.n, s.a, s.h) * s.a) / Math.hypot(s.h, s.a), 1),
+} };
+
+// v12-yuklu-sarkac: kürede mg (aşağı), F (yatay), T (ip boyunca); ip doğrultusu birim vektörüyle 2×2 sistem (coz) çözülür.
+const ysK = 9e9;
+// ip düşeyle th derece (sin/cos verilir); bilinen yatay kuvvet yoksa: T ve F bilinmeyen → coz(ip yönü, yatay yön, 0, −mg)
+const ysDenge = (W, sn, cs) => { const [T, F] = coz([-sn, cs], [1, 0], 0, -W); return { T, F }; };
+const ysTan = (W, F) => (Math.atan2(F, W) * 180) / Math.PI; // F ve W verilince açı (iki kuvvetin bileşkesi ipe paralel)
+S["fiz12-vektor-yuklu-sarkac-kolay"] = (s) => {
+  const k = s.kurgu, W = (s.m || 0) / 100;
+  if (k === 1) return r(ysDenge(W, 0.6, 0.8).F, 2);
+  if (k === 2) return r(ysDenge(W, 0.6, 0.8).T, 2);
+  if (k === 3) return r(2 * s.L * 0.6, 0);
+  if (k === 4) return r((s.F / ysDenge(1, 0.6, 0.8).F / 10) * 1000, 0);
+  return r(ysDenge(W, Math.SQRT1_2, Math.SQRT1_2).T, 2);
+};
+S["fiz12-vektor-yuklu-sarkac-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const F = ysDenge(s.m / 100, 0.6, 0.8).F, d = (2 * s.L * 0.6) / 100; return r(Math.sqrt((F * d * d) / ysK) * 1e6, 2); }
+  if (k === 2) { const d = (2 * s.L * 0.6) / 100, F = (ysK * (s.q * 1e-6) ** 2) / (d * d); return r((F / ysDenge(1, 0.6, 0.8).F / 10) * 1000, 1); }
+  if (k === 3) return r(ysTan(s.m / 100, s.F), 1);
+  if (k === 4) return r(Math.hypot(s.F, s.m / 100), 2);
+  { const F = ysDenge(s.m1 / 100, 0.6, 0.8).F; return r(ysTan(s.m2 / 100, F), 1); }
+};
+S["fiz12-vektor-yuklu-sarkac-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { const F = ysDenge(s.m / 100, Math.SQRT1_2, Math.SQRT1_2).F, d = (2 * s.L * Math.SQRT1_2) / 100; return r(Math.sqrt((F * d * d) / ysK) * 1e6, 2); }
+  if (k === 2) { const F = ysDenge(s.m / 100, 0.6, 0.8).F, d = s.q * 1e-6 * Math.sqrt(ysK / F); return r((d / (2 * 0.6)) * 100, 1); }
+  if (k === 3) return r(ysDenge(s.m / 100, 0.6, 0.8).F / (s.q * 1e-6), 0);
+  if (k === 4) return r(Math.hypot(s.m / 100, s.q * 1e-6 * s.E), 3);
+  { const d = (2 * s.L * 0.6) / 100, F = (ysK * s.q1 * s.q2 * 1e-12) / (d * d); return r((F / ysDenge(1, 0.6, 0.8).F / 10) * 1000, 1); }
+};
+S["fiz12-vektor-yuklu-sarkac-acik"] = { parts: {
+  0: (s) => r(ysDenge(s.m / 100, 0.6, 0.8).F, 2),
+  1: (s) => r(2 * s.L * 0.6, 0),
+  2: (s) => { const F = r(ysDenge(s.m / 100, 0.6, 0.8).F, 2), d = r(2 * s.L * 0.6, 0) / 100; return r(d * Math.sqrt(F / ysK) * 1e6, 2); },
+} };
+
+// v12-asimetrik-ip: düğümün konumu iki çemberin kesişimi olarak koordinatla bulunur (A orijinde, B (d, e)'de);
+// ip birim vektörleri düğümden askılara yönelir ve 2×2 sistem (coz) çözülür. Kosinüs teoremi kullanılmaz.
+const asKnot = (a, b, d, e = 0) => { // A(0,0) merkezli a, B(d,e) merkezli b çemberlerinin alttaki kesişimi
+  const D = Math.hypot(d, e), x = (a * a - b * b + D * D) / (2 * D), y = Math.sqrt(a * a - x * x), ux = d / D, uy = e / D;
+  const p = [x * ux, x * uy], c1 = [p[0] + y * uy, p[1] - y * ux], c2 = [p[0] - y * uy, p[1] + y * ux];
+  return c1[1] < c2[1] ? c1 : c2;
+};
+const asCoz = (a, b, d, e, W, F = 0) => { // F: b ipine doğru (+x) yatay kuvvet
+  const K = asKnot(a, b, d, e), uA = [(0 - K[0]) / a, (0 - K[1]) / a], uB = [(d - K[0]) / b, (e - K[1]) / b];
+  const [T1, T2] = coz(uA, uB, F, -W); return { T1, T2, K, uA, uB };
+};
+const asD = (v) => (v * 180) / Math.PI;
+S["fiz12-vektor-asimetrik-ip-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(asCoz(s.a, s.b, s.d, 0, s.W).T1, 0);
+  if (k === 2) return r(asCoz(s.a, s.b, s.d, 0, s.W).T2, 0);
+  if (k === 3) return r(-asKnot(s.a, s.b, s.d)[1], 2);
+  if (k === 4) return r(asCoz(s.a, s.a, s.d, 0, s.W).T1, 1);
+  { const q = asCoz(s.a, s.b, s.d, 0, s.W); return r(Math.abs(q.T1 * q.uA[0]), 1); }
+};
+S["fiz12-vektor-asimetrik-ip-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(asCoz(s.a, s.b, s.d, 0, s.W).T1, 1);
+  if (k === 2) { const q = asCoz(s.a, s.b, s.d, 0, 1); return r(s.Tm / Math.max(q.T1, q.T2), 1); }
+  if (k === 3) { const q = asCoz(s.a, s.b, s.d, 0, 1); return r(asD(Math.acos(q.uA[0] * q.uB[0] + q.uA[1] * q.uB[1])), 1); }
+  if (k === 4) { const q = asCoz(s.a, s.b, s.d, 0, 1); return r(q.T1 / q.T2, 2); }
+  { const q = asCoz(s.a, s.b, s.d, 0, 1); return r(s.T1 / q.T1, 1); }
+};
+S["fiz12-vektor-asimetrik-ip-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return r(asCoz(s.a, s.b, s.d, s.e, s.W).T1, 1);
+  if (k === 2) { const q = asCoz(s.a, s.b, s.d, 0, 1); return r(s.Tm / Math.max(q.T1, q.T2), 1); }
+  if (k === 3) return r(asCoz(s.a, s.b, s.d, 0, s.W, s.F).T1, 1);
+  if (k === 4) return r(-asKnot(s.a, s.b, s.d)[1], 2);
+  { let lo = 0, hi = 10 * s.W; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (asCoz(s.a, s.b, s.d, 0, s.W, m).T2 > 0) lo = m; else hi = m; } return r(lo, 1); }
+};
+S["fiz12-vektor-asimetrik-ip-acik"] = { parts: {
+  0: (s) => r(asCoz(s.a, s.b, s.d, 0, 10 * s.m).T1, 1),
+  1: (s) => r(asCoz(s.a, s.b, s.d, 0, 10 * s.m).T2, 1),
+  2: (s) => r(-asKnot(s.a, s.b, s.d)[1], 2),
+} };
+
 module.exports = S;

@@ -431,4 +431,47 @@ S["fiz12-atom-moderator-acik"] = { parts: {
   2: (s) => mor(mor(Math.log(s.E0 * 1e6 / 0.025), 1) / [0.725, 0.158][s.i - 1], 0),
 } };
 
+// a12-zincir-denge: çekirdek sayıları küçük zaman adımlarıyla (dN/dt = −λN, ürün +λN) sayısal ilerletilir; denge,
+// uzun benzetim sonundaki N_Y/N_X oranından; birikme ise benzetimle okunur. λ = ln 2/T½ (verilen 0,693 ile).
+const zdR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const zdSim = (lam, N0, tSon, adim = 20000) => { // lam: [λ1, λ2, ...] zincir; N0: başlangıç dizisi
+  let N = N0.slice(); const h = tSon / adim;
+  for (let i = 0; i < adim; i++) { const d = N.map((n, j) => -lam[j] * n + (j > 0 ? lam[j - 1] * N[j - 1] : 0)); N = N.map((n, j) => n + h * d[j]); }
+  return N;
+};
+const zdDenge = (Tlist) => { // Tlist: yarı ömürler (aynı birim); dengedeki N_j/N_0
+  const lam = Tlist.map((T) => Math.log(2) / T), tSon = 40 * Math.max(...Tlist.slice(1)), N = zdSim(lam, [1].concat(Tlist.slice(1).map(() => 0)), tSon, 40000);
+  return N.map((n) => n / N[0]);
+};
+const zdBirik = (TY, t) => { const lam = [1e-12, Math.log(2) / TY], N = zdSim(lam, [1, 0], t, 20000); return (lam[1] * N[1]) / (lam[0] * N[0]); }; // A_Y/A_X
+S["fiz12-atom-zincir-denge-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return zdR(s.NX * 1e4 * zdDenge([s.TX * 365, s.TY])[1], 2);
+  if (k === 2) return zdR((0.693 * s.NX * 1e20) / (s.TX * 365 * 86400) / 1e6, 2);
+  if (k === 3) return zdR(100 * zdBirik(s.TY, s.t), 1);
+  if (k === 4) { let lo = 0, hi = 50 * s.TY; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (zdBirik(s.TY, m) < s.fr) lo = m; else hi = m; } return zdR(lo, 1); }
+  return zdR(s.mX * 1e6 * zdDenge([s.TX * 365, s.TY])[1] * (s.AY / s.AX), 2);
+};
+S["fiz12-atom-zincir-denge-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) { let lo = 1, hi = 1e5; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (s.TY / (m * 365) * s.NX * 1e4 > s.NY) lo = m; else hi = m; } return zdR(lo, 0); }
+  if (k === 2) { let lo = 0.01, hi = 100; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (zdBirik(m, s.t) > s.r) lo = m; else hi = m; } return zdR(lo, 2); }
+  if (k === 3) return zdR((2 * 0.693 * s.NX * 1e20) / (s.TX * 365 * 86400) / 1e6, 2);
+  if (k === 4) return zdR(s.AXv * zdBirik(s.TY, s.t), 2);
+  { const AY = s.AXv * 1e6 * zdBirik(s.TY, s.n * s.TY); return zdR((AY * s.TY * 86400) / 0.693 / 1e12, 2); }
+};
+S["fiz12-atom-zincir-denge-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return zdR((s.TYd / (s.TX * 365 * 24 * 60)) * 1e9, 2);
+  if (k === 2) return zdR(s.NX * 1e4 * zdDenge([s.TX * 365, s.TY, s.TZ])[2], 2);
+  if (k === 3) return zdR(1 + zdBirik(s.TY, s.t), 2);
+  if (k === 4) { let lo = 0, hi = 50 * s.TY; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (100 * (1 - zdBirik(s.TY, m)) > s.p) lo = m; else hi = m; } return zdR(lo, 1); }
+  { const NXNY = ((s.mX * 1e6) / s.AX) / (s.mY / s.AY); return zdR((s.TY * NXNY) / 365, 0); }
+};
+S["fiz12-atom-zincir-denge-acik"] = { parts: {
+  0: (s) => zdR((0.693 * s.NX * 1e20) / (s.TX * 365 * 86400) / 1e6, 2),
+  1: (s) => zdR(s.NX * 1e4 * zdDenge([s.TX * 365, s.TY])[1], 2),
+  2: (s) => { let lo = 0, hi = 50 * s.TY; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (zdBirik(s.TY, m) < 0.9) lo = m; else hi = m; } return zdR(lo, 1); },
+} };
+
 module.exports = S;

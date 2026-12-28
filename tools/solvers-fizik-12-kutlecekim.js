@@ -500,4 +500,40 @@ S["fiz12-kutlecekim-tutulma-acik"] = { parts: {
   2: (s) => tuRn(100 * tuPay(tuTh(s.j), 0), 1),
 } };
 
+// k12-derinlik-g: gezegen ince kabuklara bölünür; r noktasındaki çekim, yalnız r'nin içindeki kabukların kütlesinden
+// (kabuk teoremi) sayısal toplamla bulunur: g(r) = G·ΣΔM/r². İş ve oranlar bu sayısal g(r) ile hesaplanır.
+const dgR = (x, k) => Math.round(x * Math.pow(10, k)) / Math.pow(10, k);
+const dgIc = (r, R, rho = (rr) => 1, N = 400) => { let M = 0, Mt = 0; const h = R / N; for (let i = 0; i < N; i++) { const a = i * h, b = a + h, p = rho((a + b) / 2), dm = (4 / 3) * Math.PI * (b * b * b - a * a * a) * p; Mt += dm; if (b <= r) M += dm; else if (a < r) M += (4 / 3) * Math.PI * (r * r * r - a * a * a) * p; } return { M, Mt }; };
+const dgOran = (r, R, rho) => { const q = dgIc(r, R, rho); return (q.M / (r * r)) / (q.Mt / (R * R)); }; // g(r)/g(R)
+const dgCek = (r, R, g0) => g0 * dgOran(r, R); // düzgün
+S["fiz12-kutlecekim-derinlik-g-kolay"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return dgR(dgCek(6400 - s.d, 6400, 10), 2);
+  if (k === 2) return dgR(s.m * dgCek(6400 - s.d, 6400, 10), 0);
+  if (k === 3) { let lo = 0, hi = 6400; for (let i = 0; i < 60; i++) { const d = (lo + hi) / 2; if (dgOran(6400 - d, 6400) > s.p) lo = d; else hi = d; } return dgR(lo, 0); }
+  if (k === 4) { const gd = dgCek(6400 - s.d, 6400, 1), gh = Math.pow(6400 / (6400 + s.d), 2); return dgR(gd / gh, 3); }
+  { const g0 = (6.67e-11 * s.M) / Math.pow(s.R * 1000, 2); return dgR(dgCek(s.fr * s.R, s.R, g0), 2); }
+};
+S["fiz12-kutlecekim-derinlik-g-orta"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return dgR(dgCek(1740 - s.d, 1740, 1.62), 2);
+  if (k === 2) { let lo = s.d * 1.001, hi = 1e6; for (let i = 0; i < 100; i++) { const R = (lo + hi) / 2; if (dgCek(R - s.d, R, s.g0) < s.g) lo = R; else hi = R; } return dgR(lo, 0); }
+  if (k === 3) { const T = 1 / Math.sqrt(dgOran(6400 - s.d, 6400)); return dgR(86400 * (T - 1), 0); }
+  if (k === 4) return dgR(s.m * (10 - dgCek(6400 - s.d, 6400, 10)), 2);
+  { const q = dgIc(s.fr, 1); return dgR((100 * q.M) / q.Mt, 1); }
+};
+S["fiz12-kutlecekim-derinlik-g-zor"] = (s) => {
+  const k = s.kurgu;
+  if (k === 1) return dgR(dgOran(0.5, 1, (rr) => (rr < 0.5 ? s.k : 1)), 2);
+  if (k === 2) { let lo = 0, hi = 6400; for (let i = 0; i < 80; i++) { const d = (lo + hi) / 2; const kay = 86400 * (1 - Math.sqrt(dgOran(6400 - d, 6400))); if (kay < s.D) lo = d; else hi = d; } return dgR(lo, 1); }
+  if (k === 3) { const N = 4000, R = 6400, a = R - s.d, h = (R - a) / N; let W = 0; for (let i = 0; i < N; i++) { const r = a + (i + 0.5) * h; W += s.m * 10 * (r / R) * h * 1000; } return dgR(W / 1e6, 2); }
+  if (k === 4) return dgR((dgOran(s.R1 - s.d, s.R1) * s.R1) / (dgOran(s.R2 - s.d, s.R2) * s.R2), 2); // aynı yoğunlukta g(R) ∝ R
+  { let lo = s.d2 * 1.001, hi = 1e6; for (let i = 0; i < 100; i++) { const R = (lo + hi) / 2; if (dgOran(R - s.d1, R) / dgOran(R - s.d2, R) > s.g1 / s.g2) lo = R; else hi = R; } return dgR(lo, 0); }
+};
+S["fiz12-kutlecekim-derinlik-g-acik"] = { parts: {
+  0: (s) => dgR(dgCek(6400 - s.d, 6400, 10), 2),
+  1: (s) => dgR(s.m * dgCek(6400 - s.d, 6400, 10), 0),
+  2: (s) => { const q = dgIc(6400 - s.d, 6400); return dgR((100 * q.M) / q.Mt, 1); },
+} };
+
 module.exports = S;
