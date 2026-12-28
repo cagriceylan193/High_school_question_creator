@@ -1407,14 +1407,16 @@ button, a.button, label.button.file { min-height: 44px; }
 .demo-text { display: grid; gap: 10px; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
 .demo-text .q-fig svg { margin-inline: auto; width: 100%; max-width: 360px; max-height: 250px; }
 .demo-text .v { background: none; padding: 0; font-weight: 700; }
-.demo-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.demo-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 8px; }
+.demo-choices.is-long { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
 .demo-choices button { min-width: 0; padding: 7px 8px 5px; border-width: 2px; border-color: var(--line-strong); background: var(--surface); color: var(--ink); font-size: 16px; text-align: left; }
-.demo-choices button:hover { background: var(--accent-soft); border-color: var(--accent); }
+.demo-choices button:hover { background: var(--surface); }
+@media (hover: hover) { .demo-choices button:hover { background: var(--accent-soft); border-color: var(--accent); } }
 .demo-choices .letter { color: var(--muted); margin-right: 5px; }
 .demo-choices .is-right, .demo-choices .is-right:hover { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
 .demo-choices .is-wrong, .demo-choices .is-wrong:hover { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); text-decoration: line-through; }
 .demo-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 48px; border-top: 2px dashed var(--line-strong); padding-top: 8px; font-size: 16px; line-height: 1.3; }
-.demo-foot .ghost { flex: none; padding-inline: 4px; color: var(--accent); }
+.demo-foot .ghost { flex: none; min-height: 44px; padding-inline: 4px; color: var(--accent); }
 .demo-result { color: var(--muted); }
 .demo-result.is-ok { color: var(--ok); font-weight: 700; }
 .demo-result.is-bad { color: var(--bad); font-weight: 700; }

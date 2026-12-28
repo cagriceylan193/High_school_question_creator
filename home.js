@@ -8,8 +8,8 @@
   // Soru dosyaları sayfayı bekletmeden iner (index.html: data-sonra); sıradaki kalıbın dosyası gelir
   // gelmez çizilir, hepsinin inmesi beklenmez. Listede olmayan kalıp atlanır.
   const ORNEK = {
-    fizik: ["fiz-hareket-vt-alan", "fiz10-mercek-boy", "fiz-elektrik-paralel", "fiz-kuvvet-iki-blok", "fiz12-momentum-pt-grafik-net-kuvvet", "fiz-optik-golge", "fiz-dalga-yay", "fiz-elektrostatik-dokunma"],
-    matematik: ["mat-tyt-cember-daire", "mat-12-integral-ortalama", "mat-10-carkifelek", "mat-11-dogru-eksen-ucgen", "mat-9-venn-uc", "mat-12-koni-su", "mat-12-limit-grafik", "mat-9-ucgen-dis-aci"],
+    fizik: ["fiz-hareket-vt-alan", "fiz-elektrik-paralel", "fiz-kuvvet-iki-blok", "fiz12-momentum-pt-grafik-net-kuvvet", "fiz-optik-golge", "fiz-dalga-yay", "fiz-elektrostatik-dokunma"],
+    matematik: ["mat-tyt-cember-daire", "mat-12-integral-ortalama", "mat-10-carkifelek", "mat-11-dogru-eksen-ucgen", "mat-9-venn-uc", "mat-9-ucgen-dis-aci"],
   };
   const turn = { fizik: 0, matematik: 0 };
   let ders = "fizik";
@@ -53,6 +53,9 @@
     $("demoTopic").className = "demo-topic " + ders;
     $("demoTopic").textContent = inst ? UI.topicName(QB.topicOf(inst.tpl)) : "";
     $("demoText").innerHTML = inst ? QB.render(inst, lang, true) : "";
+    // Birimli ya da uzun şıklar iki sütunda, kısa sayılar yan yana: değer ile birimi ayrı satıra düşmesin
+    const long = inst && inst.choices.some((c, i) => QB.choiceText(inst, i, lang).length > 5);
+    $("demoChoices").classList.toggle("is-long", !!long);
     $("demoChoices").replaceChildren(...(inst ? inst.choices : []).map((c, i) => {
       const b = el("button", { type: "button" },
         el("span", { class: "letter" }, QB.LETTERS[i] + ")"), el("span", { html: QB.choiceHtml(inst, i, lang) }));
@@ -131,19 +134,34 @@
     return box.firstChild;
   }
 
+  // Kartlar soru dosyaları inmeden, konu adlarından çizilir (sayfa sonradan kaymaz); dosyalar gelince
+  // bağlantıya sınıf eklenir ve sorusu olmayan konu düşer.
   // Her ders kendi bölümünde (index.html: data-ders); açık olmayan dersin bölümü gizlenir.
   function renderTopics() {
     document.querySelectorAll(".topic-grid[data-ders]").forEach((box) => {
       const ders = box.dataset.ders;
       const section = box.closest("section");
-      box.innerHTML = "";
-      const keys = UI.topicKeys().filter((k) => UI.subjectOfTopic(k) === ders);
+      const old = {};
+      [...box.children].forEach((a) => { old[a.dataset.konu] = a; });
+      const keys = (QB_HAZIR ? UI.topicKeys() : Object.keys(QB_I18N.tr.topics)).filter((k) => UI.subjectOfTopic(k) === ders);
       if (section) section.hidden = !QB.SUBJECTS.includes(ders) || !keys.length;
-      for (const key of keys) box.append(topicCard(key, ders));
+      Object.keys(old).forEach((k) => { if (!keys.includes(k)) old[k].remove(); });
+      for (const key of keys) {
+        const a = old[key] || box.appendChild(topicCard(key));
+        a.href = topicHref(key, ders);
+        a.lastChild.textContent = UI.topicName(key);
+      }
     });
   }
 
-  function topicCard(key, ders) {
+  // Kartta yalnız konu adı görünür (kullanıcı isteği); kalıp/sınıf bilgisi gösterilmez.
+  function topicCard(key) {
+    return el("a", { class: "topic-card", "data-konu": key }, simge(key), el("span", { class: "topic-name" }));
+  }
+
+  function topicHref(key, ders) {
+    const base = "sorular.html?ders=" + ders + "&konu=" + encodeURIComponent(key);
+    if (!QB_HAZIR) return base;
     const tpls = QB.active().filter((x) => QB.topicOf(x) === key);
     // Maarif (2026) programındaki sınıflar; bağlantı konunun en çok sorusu olan sınıfı seçili açar
     const counts = {};
@@ -155,10 +173,7 @@
     const inG = (g) => QB.poolFor(g, "*").filter((x) => QB.topicOf(x) === key).length;
     const most = QB.GROUPS.reduce((a, g) => (inG(g) > inG(a) ? g : a), QB.GROUPS[0]);
     if (inG(group) * 2 < inG(most)) group = most;
-    const href = "sorular.html?ders=" + ders + "&konu=" + encodeURIComponent(key) + "&sinif=" + group;
-    // Kartta yalnız konu adı görünür (kullanıcı isteği); kalıp/sınıf bilgisi gösterilmez.
-    return el("a", { class: "topic-card", href },
-      simge(key), el("span", { class: "topic-name" }, UI.topicName(key)));
+    return base + "&sinif=" + group;
   }
 
   // Başlığın ikinci yarısı (virgülden sonrası) tahtada vurgu rengiyle ve altı çizili yazılır.
@@ -173,10 +188,11 @@
   }
 
   $("demoReroll").addEventListener("click", () => { turn[ders]++; shown = null; renderDemo(); });
-  UI.onLang(() => { accentTitle(); renderTabs(); renderDemo(); if (QB_HAZIR) renderTopics(); });
+  UI.onLang(() => { accentTitle(); renderTabs(); renderDemo(); renderTopics(); });
   accentTitle();
   renderTabs();
   renderDemo();
+  renderTopics();
   // Soru dosyası indikçe: örnek hâlâ boşsa yeniden dene (load olayı kabarcıklanmaz, yakalama aşamasında duyulur)
   const dene = (e) => { if (!shown && e.target.tagName === "SCRIPT") { shown = nextDemo(); if (shown) renderDemo(); } };
   document.addEventListener("load", dene, true);
