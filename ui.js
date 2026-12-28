@@ -177,10 +177,24 @@
     ["account", "hesap.html", "navAccount"],
   ];
 
+  // Birden çok ders açıksa (config.js → activeSubjects) "Sorular" yerine her ders için ayrı sekme
+  // (Fizik, Matematik): soru sayfası o dersle açılır (?ders=…).
+  const SUBJECT_TABS = { fizik: "navPhysics", matematik: "navMath" };
+  let navSubject = "";
   // Henüz açılmamış bölümler menüde gösterilmez (config.js → tutoring.live / showInMenu).
   function menuItems() {
     const tut = (globalThis.QB_CONFIG && QB_CONFIG.tutoring) || {};
-    return NAV.filter(([key]) => key !== "tutor" || tut.live || tut.showInMenu);
+    const subs = ((globalThis.QB_CONFIG && QB_CONFIG.activeSubjects) || []).filter((s) => SUBJECT_TABS[s]);
+    const out = [];
+    for (const item of NAV) {
+      if (item[0] === "tutor" && !(tut.live || tut.showInMenu)) continue;
+      if (item[0] === "questions" && subs.length > 1) {
+        subs.forEach((s) => out.push(["questions:" + s, "sorular.html?ders=" + s, SUBJECT_TABS[s]]));
+        continue;
+      }
+      out.push(item);
+    }
+    return out;
   }
 
   function renderHeader() {
@@ -197,8 +211,11 @@
 
     const nav = el("nav", { class: "nav", "aria-label": t("menu") });
     const me = globalThis.QBA && globalThis.QBA.current();
+    // Soru sayfasında seçili dersin sekmesi işaretli (sayfadaki ders seçimi değişince güncellenir)
+    const sub = page === "questions" && globalThis.QB && QB.SUBJECTS ? navSubject || initialSubject("qb-ders") : "";
     for (const [key, href, label] of menuItems()) {
-      const a = el("a", { href, "aria-current": key === page ? "page" : false, "aria-label": t(label) }, el("span", { class: "nav-label" }, t(label)));
+      const current = key === page || (sub && key === "questions:" + sub);
+      const a = el("a", { href, "aria-current": current ? "page" : false, "aria-label": t(label) }, el("span", { class: "nav-label" }, t(label)));
       if (key === "account") {
         a.classList.add("nav-account");
         if (me) a.prepend(el("span", { class: "avatar", "aria-hidden": "true" }, me.name.trim().charAt(0).toLocaleUpperCase("tr-TR")));
@@ -464,7 +481,17 @@
       const id = box.id + "-" + s;
       const input = el("input", { type: "radio", name: box.id + "-s", id, value: s });
       input.checked = QB.subject() === s;
-      input.addEventListener("change", () => { QB.setSubject(s); if (onChange) onChange(s); });
+      input.addEventListener("change", () => {
+        QB.setSubject(s);
+        // Üst menüdeki ders sekmesi ve bağlantıdaki ?ders=… seçimle birlikte değişir (yenileyince aynı ders)
+        navSubject = s;
+        if (params.has("ders") && typeof history !== "undefined" && history.replaceState) {
+          params.set("ders", s);
+          try { history.replaceState(history.state, "", location.pathname + "?" + params.toString() + location.hash); } catch { /* yok say */ }
+        }
+        renderHeader();
+        if (onChange) onChange(s);
+      });
       box.append(el("label", { class: "chip grade-chip", for: id }, input, subjectName(s)));
     }
   }
