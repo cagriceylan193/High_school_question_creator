@@ -1097,6 +1097,96 @@ button, a.button, label.button.file { min-height: 44px; }
 .bar-subject { font-size: 15px; margin: 14px 0 4px; }
 
 /* =====================================================================================
+   Yerleşim düzeltmeleri (#341). Tahta kimliği aynı; yalnız boşluk, hizalama ve dar ekran.
+   ===================================================================================== */
+@media screen {
+  /* Konu kartları: ad ve ok aynı hizada, satırlar eşit yükseklikte */
+  .topic-grid { grid-auto-rows: 1fr; }
+  .topic-card { align-content: center; min-height: 58px; }
+  .topic-name { min-width: 0; overflow-wrap: break-word; }
+  .demo-head .ghost { flex: none; padding-inline: 0; }
+
+  /* Formlar: ipucu metni etiketten ayrılsın, onay kutuları büyüsün */
+  form.grid { gap: 18px; }
+  label.field { align-content: start; }
+  .grade-field > p.small.muted, label.field > .small.muted { font-weight: 400; font-size: 15px; line-height: 1.5; }
+  .subject-field { margin-bottom: 16px; }
+  #filters { display: grid; gap: 18px; }
+  #filters .chips { margin-top: 6px; }
+  .grade-field .chips { margin-block: 8px; }
+  .check-inline { gap: 10px; line-height: 1.4; }
+  .check-inline input[type="checkbox"] { width: 20px; height: 20px; flex: none; }
+  .chip input[type="checkbox"] { width: 17px; height: 17px; flex: none; }
+
+  /* Sınav başlığı: boş durum satırı yer kaplamasın */
+  #pdfStatus:empty { position: absolute; }
+
+  /* Soru: şıkların yuvarlağı soru metniyle aynı hizada; alt/üst simge satır aralığını bozmaz */
+  .q .choices { margin-left: -14px; }
+  .q :is(sub, sup) { line-height: 0; }
+  .q:has(> .q-flag) .q-subject { margin-bottom: 6px; }
+
+  /* Açık uçlu cevap: sayı ve seçim kutusunda ikinci çerçeve yok; uzun cevapta kutu, form alanı renginde */
+  .answer-box { border-color: var(--line-strong); }
+  .answer-box:focus-within { border-color: var(--hi); }
+  .answer-box textarea:focus { box-shadow: none; }
+  .part-answer.answer-box:not(:has(textarea)) { border: 0; padding-block: 0; padding-right: 0; }
+
+  @media (min-width: 561px) {
+    #startForm .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .part-answer.answer-box:not(:has(textarea)) { padding-left: 36px; }
+    .part > .rubric { margin-left: 36px; }
+  }
+  @media (min-width: 761px) {
+    .steps li:first-child { padding-left: 0; }
+  }
+  @media (max-width: 860px) {
+    .hero-inner { gap: 26px; }
+  }
+  @media (max-width: 760px) {
+    /* Adımlar: numara başlığın solunda */
+    .steps li { grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding: 16px 0; }
+    .steps li::before { grid-row: 1 / span 2; margin: 0; }
+    .steps h3 { font-size: 27px; align-self: center; }
+    .steps li > p { grid-column: 2; }
+    .q .choices { margin-left: -8px; }
+    .ep-count { white-space: normal; }
+  }
+  @media (max-width: 560px) {
+    /* Ana sayfa: düğmeler yan yana, konular iki sütun (41 kartlık tek sütun yerine) */
+    .hero .actions { width: 100%; gap: 10px; }
+    .hero .actions .button { flex: 1 1 auto; padding-inline: 12px; }
+    .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 10px; }
+    .topic-card { padding: 10px 12px; min-height: 56px; }
+    .topic-name { font-size: 20px; -webkit-hyphens: auto; hyphens: auto; }
+    .topic-arrow { display: none; }
+
+    /* Panel: üst üste binen çift çizgiler yerine yalnız bölüm arası tek çizgi */
+    main .panel:not(.panel .panel, .acc-grid .panel) { border-bottom: 0; padding-bottom: 0; }
+    .wrap > .panel:first-child, #exam > .panel, .tabs ~ .panel { border-top: 0; padding-top: 0; }
+    .grade-field { padding: 14px 12px; }
+    .grade-field > .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grade-field > .chips .chip { justify-content: center; text-align: center; padding-inline: 4px; font-size: 20px; }
+    form > .actions > .primary, #checkBtn { flex: 1 1 100%; }
+
+    .exam-head h1 { font-size: 30px; line-height: 1.1; }
+    .exam-head > * { width: 100%; }
+    .exam-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .exam-tools button { padding-inline: 8px; }
+    .exam-tools .check-inline { min-width: 0; gap: 8px; font-size: 15px; }
+    .exam-tools .check-inline span { min-width: 0; overflow-wrap: anywhere; }
+
+    /* Soru: metin ve şekil numaranın altında kartın tam genişliğini kullanır */
+    .q-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 8px; }
+    .q-body { display: contents; }
+    .q-body > * { grid-column: 1 / -1; min-width: 0; }
+    .q-body > .q-subject { grid-column: 2; min-height: 30px; margin-bottom: 0; }
+    .part-answer.answer-box:not(:has(textarea)) { padding-left: 0; }
+    .part-head { grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; }
+    .part-pts { grid-column: 2; }
+    .part-answer.answer-box:has(textarea) { padding-inline: 10px; }
+  }
+}
    PROFESYONEL KATMAN: tutarlı köşe yuvarlaklığı, ince çizgiler, hafif gölge; süs ve karalama yok.
    ===================================================================================== */
 h1, h2, h3, .brand, .display { font-family: var(--hand); letter-spacing: -0.015em; }
@@ -1157,3 +1247,16 @@ input[type="text"], input[type="number"], input[type="password"], input[type="em
 main { overflow-wrap: break-word; }
 .tutor-price { white-space: normal; }
 h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
+/* #341 yerleşim düzeltmeleriyle uyum: o bölüm tahta yazı boyutlarına göre yazılmıştı; sade tasarımda ölçüler */
+@media screen and (max-width: 760px) {
+  .steps h3 { font-size: 17px; }
+}
+@media screen and (max-width: 560px) {
+  .topic-name { font-size: 15px; }
+  .grade-field > .chips .chip { font-size: 15px; }
+  .exam-head h1 { font-size: 24px; line-height: 1.25; }
+  /* Kart görünümü: #341'in tahta için kaldırdığı üst/alt kenarlar ve boşluk geri */
+  main .panel:not(.panel .panel, .acc-grid .panel), .wrap > .panel:first-child, #exam > .panel, .tabs ~ .panel {
+    border: 1px solid var(--line); padding: 18px 16px;
+  }
+}
