@@ -673,6 +673,8 @@
     "matematik-11-fonksiyon-optimum.js",
     "matematik-11-trig-hareket.js",
     "matematik-11-veri-eksik.js",
+    "matematik-11-dortgen-hareket.js",
+    "matematik-11-ustel-surec.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
