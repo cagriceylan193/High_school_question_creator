@@ -645,6 +645,7 @@
     "matematik-9-algoritma-zor.js",
     "matematik-9-mutlak-zor.js",
     "matematik-9-cebir-zor.js",
+    "matematik-10-olasilik-zor-kosullu.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

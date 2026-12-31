@@ -904,4 +904,7 @@ QB.curriculum({
   "mat-9-ozdeslik-sayisal": 9,
   "mat-9-oran-denklem": 9,
   "mat-9-esitsizlik-tam-sayi": 9,
+  "mat-10-ikinci-cekilis": 10,
+  "mat-10-kosullu-venn": 10,
+  "mat-10-bagimsiz-tekrar": 10,
 });
