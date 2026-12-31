@@ -636,5 +636,6 @@
     "matematik-11-log-denklem.js": "11 ayt",
     "matematik-11-radyan-kurgu.js": "11 ayt",
     "matematik-11-veri-model.js": "11 ayt",
+    "matematik-11-fonksiyon-islem.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

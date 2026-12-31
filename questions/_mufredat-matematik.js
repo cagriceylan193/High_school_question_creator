@@ -890,4 +890,8 @@ QB.curriculum({
   "mat-11-veri-model-orta": 11,
   "mat-11-veri-model-zor": 11,
   "yazili-mat-11-veri-model": 11,
+  "mat-11-fonksiyon-islem-kolay": 11,
+  "mat-11-fonksiyon-islem-orta": 11,
+  "mat-11-fonksiyon-islem-zor": 11,
+  "yazili-mat-11-fonksiyon-islem": 11,
 });
