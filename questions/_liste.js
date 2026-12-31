@@ -625,6 +625,7 @@
     "matematik-11-tersustel-ickare-trigsayi.js",
     "matematik-10-kalan-tamkare-rakam.js",
     "matematik-10-kumeli-satir-iliski.js",
+    "matematik-9-zar-siklik-kart.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

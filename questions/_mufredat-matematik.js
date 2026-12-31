@@ -844,4 +844,7 @@ QB.curriculum({
   "mat-10-kumeli-sutun": 10,
   "mat-10-satir-yuzde": 10,
   "mat-10-iliski-eksik": 10,
+  "mat-9-iki-zar": 9,
+  "mat-9-goreli-siklik": 9,
+  "mat-9-kart-olay": 9,
 });
