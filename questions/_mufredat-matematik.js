@@ -919,4 +919,7 @@ QB.curriculum({
   "mat-9-paydali-denklem": 9,
   "mat-9-esitsizlik-orta": 9,
   "mat-9-ifade-deger": 9,
+  "mat-10-fonksiyon-sema-kolay": 10,
+  "mat-10-karesel-oteleme-kolay": 10,
+  "mat-10-dogrusal-ters-kolay": 10,
 });
