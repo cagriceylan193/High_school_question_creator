@@ -65,7 +65,7 @@
       (v, f) => cubuk(f, [[Array.from({ length: v.m }, () => [3, "?"]).concat([[2, "+" + v.c, "liq2"]]), "= " + v.T]]),
       (v, f) => cubuk(f, [[[[4, L(f, "küçük", "younger", "jünger")]], ""], [[[4, L(f, "küçük", "younger", "jünger")], [2, "+" + v.d, "liq2"]], ""]], L(f, "toplam " + v.S + " yaş", "total " + v.S + " years", "zusammen " + v.S + " Jahre")),
       (v, f) => cubuk(f, [[[[4, "n"], [4, "n + 1", "liq2"], [4, "n + 2"]], "= " + v.S]]),
-      (v, f) => cubuk(f, [[[[3, v.b + " TL", "liq2"]].concat(Array.from({ length: 4 }, () => [2, v.a + " TL"])).concat([[2, "…"]]), "→ " + v.T + " TL"]], L(f, "kumbara: başlangıç ve günlük ekleme", "money box: start and daily additions", "Spardose: Start und tägliche Einzahlungen")),
+      (v, f) => cubuk(f, [[[[3, v.b + " TL", "liq2"]].concat(Array.from({ length: 4 }, () => [2, String(v.a)])).concat([[2, "…"]]), "→ " + v.T + " TL"]], L(f, "turuncu: başlangıç, mavi: günlük ekleme (TL)", "orange: start, blue: daily addition (TL)", "orange: Start, blau: tägliche Einzahlung (TL)")),
       (v, f) => { const s = f.svg(310, 150), w = Math.min(220, 40 * v.k), h = 40; s.add(f.rect(155 - w / 2, 40, w, h, "liq"), f.rect(155 - w / 2, 40, w, h, "thin"), f.text(155, 32, v.k + "x", { size: 12 }), f.text(155 - w / 2 - 8, 64, "x", { size: 12, a: "end" }), f.text(155, 112, L(f, "çevre " + v.P + " cm", "perimeter " + v.P + " cm", "Umfang " + v.P + " cm"), { size: 11, cls: "mut" })); return s; },
     ],
     "mat-9-ifade-yazma-kolay": [
