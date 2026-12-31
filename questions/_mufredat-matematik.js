@@ -1018,4 +1018,8 @@ QB.curriculum({
   "mat-11-veri-karar-orta": 11,
   "mat-11-veri-karar-zor": 11,
   "yazili-mat-11-veri-karar": 11,
+  "mat-11-log-sayma-kolay": 11,
+  "mat-11-log-sayma-orta": 11,
+  "mat-11-log-sayma-zor": 11,
+  "yazili-mat-11-log-sayma": 11,
 });
