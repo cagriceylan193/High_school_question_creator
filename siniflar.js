@@ -624,5 +624,6 @@
     "matematik-11-esas-ln-sekizgen.js": "11 ayt",
     "matematik-11-tersustel-ickare-trigsayi.js": "11 ayt",
     "matematik-11-log-kurgu.js": "11 ayt",
+    "matematik-11-fonksiyon-kurgu.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
