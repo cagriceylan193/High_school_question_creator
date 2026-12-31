@@ -928,4 +928,7 @@ QB.curriculum({
   "mat-9-sozde-kod-kolay": 9,
   "mat-9-akis-kolay": 9,
   "mat-9-liste-kural-kolay": 9,
+  "mat-10-agac-kolay": 10,
+  "mat-10-bagimsiz-kolay": 10,
+  "mat-10-sayma-kolay": 10,
 });
