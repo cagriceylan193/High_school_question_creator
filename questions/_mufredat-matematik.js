@@ -868,4 +868,7 @@ QB.curriculum({
   "mat-9-histogram-sinif": 9,
   "mat-9-ceyrek-acikligi": 9,
   "mat-9-orneklem-evren": 9,
+  "mat-10-dogrusal-model-kolay": 10,
+  "mat-10-karesel-model-kolay": 10,
+  "mat-10-rasyonel-model-kolay": 10,
 });
