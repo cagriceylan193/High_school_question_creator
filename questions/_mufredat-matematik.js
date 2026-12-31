@@ -1062,4 +1062,8 @@ QB.curriculum({
   "mat-11-log-geometri-orta": 11,
   "mat-11-log-geometri-zor": 11,
   "yazili-mat-11-log-geometri": 11,
+  "mat-11-log-tahmin-kolay": 11,
+  "mat-11-log-tahmin-orta": 11,
+  "mat-11-log-tahmin-zor": 11,
+  "yazili-mat-11-log-tahmin": 11,
 });
