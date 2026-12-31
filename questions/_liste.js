@@ -640,6 +640,7 @@
     "matematik-11-dortgen-tasarim.js",
     "matematik-11-ustel-esitsizlik.js",
     "matematik-11-trig-denklem.js",
+    "matematik-11-ters-kurgu.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

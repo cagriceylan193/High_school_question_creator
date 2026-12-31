@@ -906,4 +906,8 @@ QB.curriculum({
   "mat-11-trig-denklem-orta": 11,
   "mat-11-trig-denklem-zor": 11,
   "yazili-mat-11-trig-denklem": 11,
+  "mat-11-ters-kurgu-kolay": 11,
+  "mat-11-ters-kurgu-orta": 11,
+  "mat-11-ters-kurgu-zor": 11,
+  "yazili-mat-11-ters-kurgu": 11,
 });
