@@ -662,6 +662,7 @@
     "matematik-9-olasilik-orta-uc.js",
     "matematik-9-veri-zor-govde.js",
     "matematik-10-trig-ozdeslik-sinus.js",
+    "matematik-9-algoritma-orta-uc.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

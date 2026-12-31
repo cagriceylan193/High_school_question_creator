@@ -662,5 +662,6 @@
     "matematik-9-olasilik-orta-uc.js": "9 tyt",
     "matematik-9-veri-zor-govde.js": "9 tyt",
     "matematik-10-trig-ozdeslik-sinus.js": "10 tyt",
+    "matematik-9-algoritma-orta-uc.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

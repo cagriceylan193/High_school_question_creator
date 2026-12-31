@@ -955,4 +955,7 @@ QB.curriculum({
   "mat-10-ozdeslik-ifade-orta": 10,
   "mat-10-sinus-teoremi-orta": 10,
   "mat-10-trig-sekil-orta": 10,
+  "mat-9-dongu-sonuc-orta": 9,
+  "mat-9-akis-karar-orta": 9,
+  "mat-9-oruntu-adim-orta": 9,
 });
