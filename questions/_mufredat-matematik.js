@@ -985,4 +985,7 @@ QB.curriculum({
   "mat-9-dogrusal-sifir-kolay": 9,
   "mat-9-dogrusal-kural-kolay": 9,
   "mat-9-artan-azalan-kolay": 9,
+  "mat-9-uslu-ifade-zor": 9,
+  "mat-9-koklu-ifade-zor": 9,
+  "mat-9-aralik-kume-zor": 9,
 });

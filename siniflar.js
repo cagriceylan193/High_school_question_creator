@@ -672,5 +672,6 @@
     "matematik-10-trig-zor-uc.js": "10 tyt",
     "matematik-10-sayilar-zor-uc.js": "10 tyt",
     "matematik-9-fonksiyon-kolay-uc.js": "9 tyt",
+    "matematik-9-sayilar-zor-uc.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
