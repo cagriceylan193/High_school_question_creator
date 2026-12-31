@@ -937,4 +937,7 @@ QB.curriculum({
   "mat-9-dagilma-kolay": 9,
   "mat-9-denklem-model-kolay": 9,
   "mat-9-ifade-yazma-kolay": 9,
+  "mat-9-parcali-orta": 9,
+  "mat-9-isaret-orta": 9,
+  "mat-9-dogru-donusum-orta": 9,
 });

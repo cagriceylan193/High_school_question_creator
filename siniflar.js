@@ -656,5 +656,6 @@
     "matematik-10-olasilik-sayma-kolay-uc.js": "10 tyt",
     "matematik-10-analitik-kolay-uc.js": "10 tyt",
     "matematik-9-cebir-kolay-uc.js": "9 tyt",
+    "matematik-9-fonksiyon-orta-uc.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
