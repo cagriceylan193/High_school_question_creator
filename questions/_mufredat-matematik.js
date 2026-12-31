@@ -878,4 +878,12 @@ QB.curriculum({
   "mat-11-bileske-model-orta": 11,
   "mat-11-bileske-model-zor": 11,
   "yazili-mat-11-bileske-model": 11,
+  "mat-11-log-denklem-kolay": 11,
+  "mat-11-log-denklem-orta": 11,
+  "mat-11-log-denklem-zor": 11,
+  "yazili-mat-11-log-denklem": 11,
+  "mat-11-radyan-kurgu-kolay": 11,
+  "mat-11-radyan-kurgu-orta": 11,
+  "mat-11-radyan-kurgu-zor": 11,
+  "yazili-mat-11-radyan-kurgu": 11,
 });
