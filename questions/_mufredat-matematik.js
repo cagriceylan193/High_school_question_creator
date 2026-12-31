@@ -856,4 +856,7 @@ QB.curriculum({
   "mat-10-birim-cember-yukseklik": 10,
   "mat-10-egim-tanjant": 10,
   "mat-10-ozdeslik-deger": 10,
+  "mat-10-karekok-esitsizlik": 10,
+  "mat-10-ortalama-maliyet": 10,
+  "mat-10-oteleme-karesel": 10,
 });
