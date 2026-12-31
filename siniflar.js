@@ -648,5 +648,6 @@
     "matematik-11-dortgen-alan.js": "11 ayt",
     "matematik-11-fonksiyon-parcali.js": "11 ayt",
     "matematik-11-birim-cember.js": "11 ayt",
+    "matematik-11-bileske-grafik.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
