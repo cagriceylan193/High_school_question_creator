@@ -880,4 +880,7 @@ QB.curriculum({
   "mat-10-karesel-denklem-kolay": 10,
   "mat-10-karekok-denklem-kolay": 10,
   "mat-10-rasyonel-denklem-kolay": 10,
+  "mat-9-aralik-fark-tumleme": 9,
+  "mat-9-kesisim-en-az-en-cok": 9,
+  "mat-9-uc-aralik": 9,
 });
