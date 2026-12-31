@@ -13,7 +13,7 @@ const enBuyuk = (g, a, b) => { for (let i = 0; i < 300; i++) { const p = a + (b 
 const esas = (d) => { let x = d; while (x >= 360) x -= 360; while (x < 0) x += 360; return x; };
 S["mat-11-radyan-kurgu-kolay"] = (s) => {
   if (s.kurgu === 1) return yuv(arasi(nok((s.k * 180) / s.n), nok((-s.l * 180) / s.n)), 4);
-  if (s.kurgu === 2) { const [a, b] = U[s.i - 1]; let lo = 0, hi = 1; for (let i = 0; i < 100; i++) { const k = (lo + hi) / 2; if (Math.hypot(a * s.g * k, b * s.g * k) > 1) hi = k; else lo = k; } return yuv(lo, 12); }
+  if (s.kurgu === 2) { const [a, b] = U[s.i - 1]; let lo = 0, hi = 1; for (let i = 0; i < 100; i++) { const k = (lo + hi) / 2; if (Math.hypot(a * s.g * k, b * s.g * k) > 1) hi = k; else lo = k; } return yuv(1 / lo, 6); }
   if (s.kurgu === 3) { const x = Math.asin(s.m / 10); return yuv(s.a * Math.sin(Math.PI - x) + s.b * Math.sin(Math.PI + x) + s.c * Math.cos(Math.PI / 2 - x), 5); }
   if (s.kurgu === 4) { const th = (s.r * s.j) / 4 / s.r; let t = 0; const n = 20000; for (let i = 0; i < n; i++) t += Math.hypot(...[0, 1].map((e) => nok(((th * (i + 1)) / n) * (180 / Math.PI), s.r + s.d)[e] - nok(((th * i) / n) * (180 / Math.PI), s.r + s.d)[e])); return yuv(t, 4); }
   const th = (s.a / s.b) * 180; return yuv((s.V * th) / 240, 4);
