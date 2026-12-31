@@ -994,4 +994,7 @@ QB.curriculum({
   "mat-9-ucgen-kenar-sayma-zor": 9,
   "mat-9-benzerlik-zor": 9,
   "mat-9-donusum-zor": 9,
+  "mat-9-esitsizlik-model-zor": 9,
+  "mat-9-denklem-kurma-zor": 9,
+  "mat-9-oruntu-zor": 9,
 });
