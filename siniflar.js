@@ -624,5 +624,6 @@
     "matematik-11-esas-ln-sekizgen.js": "11 ayt",
     "matematik-11-tersustel-ickare-trigsayi.js": "11 ayt",
     "matematik-10-kalan-tamkare-rakam.js": "10 tyt",
+    "matematik-10-kumeli-satir-iliski.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

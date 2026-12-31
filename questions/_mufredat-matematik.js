@@ -841,4 +841,7 @@ QB.curriculum({
   "mat-10-kalan-ortak": 10,
   "mat-10-tamkare-carpan": 10,
   "mat-10-rakam-bolunme": 10,
+  "mat-10-kumeli-sutun": 10,
+  "mat-10-satir-yuzde": 10,
+  "mat-10-iliski-eksik": 10,
 });
