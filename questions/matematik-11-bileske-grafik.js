@@ -53,7 +53,7 @@
     for (let v = lo; v <= hi; v++) if (v !== 0) s.add(f.text(X(0) - 7, Y(v), f.n(v * yk), { size: 11, a: "end" }));
     s.add(f.text(X(0) - (lo < 0 ? 7 : 8), Y(0) + (lo < 0 ? 0 : 11), "0", { size: 11, a: "end" }));
     let x = w - 6;
-    [...S].reverse().forEach((g) => { if (!g.ad) return; const gen = 8 * g.ad.length + 4; s.add(f.text(x, 12, g.ad, { size: 13, a: "end" }), f.line(x - gen - 24, 12, x - gen - 4, 12, g.cls)); x -= gen + 40; });
+    [...S].reverse().forEach((g) => { if (!g.ad) return; const gen = 8 * g.ad.length + 4; s.add(f.text(x - (g.ad.length > 1 ? 8 : 0), 12, g.ad, { size: 13, a: "end" }), f.line(x - gen - 24, 12, x - gen - 4, 12, g.cls)); x -= gen + 40; });
     return s;
   };
   const cizgi = (L, cls, ad) => ({ p: L.map((v, i) => [i, v]), cls, ad });
