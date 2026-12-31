@@ -668,5 +668,6 @@
     "matematik-10-problem-model-orta.js": "10 tyt",
     "matematik-10-cebir-denklem-orta.js": "10 tyt",
     "matematik-10-analitik-zor-uc.js": "10 tyt",
+    "matematik-10-cebir-zor-uc.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
