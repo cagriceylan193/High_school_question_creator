@@ -970,4 +970,8 @@ QB.curriculum({
   "mat-11-veri-tahmin-orta": 11,
   "mat-11-veri-tahmin-zor": 11,
   "yazili-mat-11-veri-tahmin": 11,
+  "mat-11-trig-olcme-kolay": 11,
+  "mat-11-trig-olcme-orta": 11,
+  "mat-11-trig-olcme-zor": 11,
+  "yazili-mat-11-trig-olcme": 11,
 });

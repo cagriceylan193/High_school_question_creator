@@ -656,6 +656,7 @@
     "matematik-11-ustel-durum.js",
     "matematik-11-fonksiyon-simetri.js",
     "matematik-11-veri-tahmin.js",
+    "matematik-11-trig-olcme.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
