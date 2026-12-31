@@ -946,4 +946,7 @@ QB.curriculum({
   "mat-9-uc-kume-orta": 9,
   "mat-9-kapalilik-orta": 9,
   "mat-9-uc-bolunme-orta": 9,
+  "mat-9-iki-zar-orta": 9,
+  "mat-9-siklik-tablo-orta": 9,
+  "mat-9-en-az-bir-orta": 9,
 });

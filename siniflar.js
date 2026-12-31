@@ -659,5 +659,6 @@
     "matematik-9-fonksiyon-orta-uc.js": "9 tyt",
     "matematik-10-aci-model-kolay-uc.js": "10 tyt",
     "matematik-9-kume-orta-uc.js": "9 tyt",
+    "matematik-9-olasilik-orta-uc.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
