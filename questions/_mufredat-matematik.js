@@ -954,4 +954,8 @@ QB.curriculum({
   "mat-11-dortgen-katlama-orta": 11,
   "mat-11-dortgen-katlama-zor": 11,
   "yazili-mat-11-dortgen-katlama": 11,
+  "mat-11-cokgen-desen-kolay": 11,
+  "mat-11-cokgen-desen-orta": 11,
+  "mat-11-cokgen-desen-zor": 11,
+  "yazili-mat-11-cokgen-desen": 11,
 });

@@ -652,6 +652,7 @@
     "matematik-11-birim-cember.js",
     "matematik-11-bileske-grafik.js",
     "matematik-11-dortgen-katlama.js",
+    "matematik-11-cokgen-desen.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
