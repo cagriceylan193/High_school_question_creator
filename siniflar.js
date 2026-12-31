@@ -643,5 +643,6 @@
     "matematik-10-veri-zor-tablo.js": "10 tyt",
     "matematik-9-fonksiyon-zor-dogru.js": "9 tyt",
     "matematik-9-algoritma-zor.js": "9 tyt",
+    "matematik-9-mutlak-zor.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

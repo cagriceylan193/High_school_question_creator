@@ -898,4 +898,7 @@ QB.curriculum({
   "mat-9-cizge-yol": 9,
   "mat-9-rakam-sifre": 9,
   "mat-9-arama-dongu": 9,
+  "mat-9-mutlak-uzaklik-toplam": 9,
+  "mat-9-mutlak-cift-esitsizlik": 9,
+  "mat-9-mutlak-ic-ice": 9,
 });
