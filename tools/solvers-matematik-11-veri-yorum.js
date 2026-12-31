@@ -8,7 +8,7 @@ const ort = (l) => l.reduce((t, x) => t + x, 0) / l.length;
 const dogru = ([x1, y1], [x2, y2]) => (x) => y1 + ((y2 - y1) * (x - x1)) / (x2 - x1);
 S["mat-11-veri-yorum-kolay"] = (s) => {
   if (s.kurgu === 1) { const P = [s.a, s.b, s.c, s.d, s.e, s.g, s.h].map((y, i) => [i + 1, y]), A = P[2]; return P.filter(([x, y]) => x > A[0] && y < A[1]).reduce((t, [x]) => t + x, 0); }
-  if (s.kurgu === 2) { const T = [s.a, s.b, s.c, s.d, s.e, s.g], C = T.map((y, i) => (i + 1 === s.j ? y + s.s : y)); return T[C.findIndex((y, i) => y !== T[i])]; }
+  if (s.kurgu === 2) { const P = [s.a, s.b, s.c, s.d, s.e, s.g, s.h].map((y, i) => ({ kg: i + 1, y })), agir = [...P].sort((m, n) => n.kg - m.kg)[0], iyi = [...P].sort((m, n) => n.y - m.y)[0]; return iyi.y - agir.y; }
   if (s.kurgu === 3) { const xs = [s.l]; for (const g of [s.p, s.q, s.r, s.t, s.w]) xs.push(xs[xs.length - 1] + g); let c = 0; for (let x = 0; x <= 40; x++) if (x > Math.min(...xs) && x < Math.max(...xs) && !xs.includes(x)) c++; return c; }
   if (s.kurgu === 4) { const K = dogru([1, s.a + s.b], [4, 4 * s.a + s.b]), L = dogru([1, s.c + s.n], [4, 4 * s.c + s.n]); return yuv(K(s.d) - K(0) - (L(s.d) - L(0)), 5); }
   const t = (x) => s.m * x + s.n; return 2 * t(s.p) - t(2 * s.p);
