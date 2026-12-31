@@ -664,6 +664,7 @@
     "matematik-11-ters-durum.js",
     "matematik-11-veri-tablo.js",
     "matematik-11-fonksiyon-yineleme.js",
+    "matematik-11-tanjant-kurgu.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

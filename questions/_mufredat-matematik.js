@@ -1002,4 +1002,8 @@ QB.curriculum({
   "mat-11-fonksiyon-yineleme-orta": 11,
   "mat-11-fonksiyon-yineleme-zor": 11,
   "yazili-mat-11-fonksiyon-yineleme": 11,
+  "mat-11-tanjant-kurgu-kolay": 11,
+  "mat-11-tanjant-kurgu-orta": 11,
+  "mat-11-tanjant-kurgu-zor": 11,
+  "yazili-mat-11-tanjant-kurgu": 11,
 });
