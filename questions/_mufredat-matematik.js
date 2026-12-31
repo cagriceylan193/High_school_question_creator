@@ -970,4 +970,7 @@ QB.curriculum({
   "mat-10-karekok-denklem-orta": 10,
   "mat-10-rasyonel-denklem-cebir-orta": 10,
   "mat-10-isaret-tablosu-orta": 10,
+  "mat-10-dogru-parametre-zor": 10,
+  "mat-10-esit-uzaklik-zor": 10,
+  "mat-10-oranli-nokta-zor": 10,
 });
