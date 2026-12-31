@@ -25,7 +25,7 @@ S["mat-11-trig-hareket-zor"] = (s) => {
   const faz = () => { const L = []; for (let a = 3; a <= 15; a++) for (let b = 4; b <= 16; b += 2) { let ilk = 0; for (let t = 1; t <= 500 && !ilk; t++) if (t % a === 0 && Math.cos((2 * Math.PI * t) / b + Math.PI) > 1 - 1e-9) ilk = t; if (ilk && ilk !== b / 2 && ilk !== a && ilk / a <= 16) L.push([a, b, ilk]); } return L; };
   if (s.kurgu === 1) return faz()[s.i - 1][2];
   if (s.kurgu === 2) { let x = 0, y = -s.R; const don = (dk, T) => { const n = 1000 * dk, d = (2 * Math.PI) / (1000 * T); for (let i = 0; i < n; i++) [x, y] = [x * Math.cos(d) - y * Math.sin(d), x * Math.sin(d) + y * Math.cos(d)]; }; don(s.p, s.A); don(s.q, s.B); return yuv(s.b + s.R + y, 4); }
-  if (s.kurgu === 3) { const [c, b] = [[0.5, 120], [0, 120], [0.8, 60], [0.8, 90], [0.6, 60]][s.i - 1], yukA = -s.L * c; const d = ilkKok((d) => -d - (s.L - d) * Math.cos(b * R) - yukA, 0, s.L - 0.001); return yuv(d, 5); }
+  if (s.kurgu === 3) { const [c, b] = [[0.7, 60], [0.6, 90], [0.8, 60], [0.8, 90], [0.6, 60]][s.i - 1], yukA = -s.L * c; const d = ilkKok((d) => -d - (s.L - d) * Math.cos(b * R) - yukA, 0, s.L - 0.001); return yuv(d, 5); }
   if (s.kurgu === 4) { const y = (t) => s.d * Math.cos((2 * Math.PI * t) / s.T), t1 = ilkKok((t) => y(t) - s.d / 2, 0, s.T / 2), t2 = ilkKok(y, 0, s.T / 2); return yuv((y(t1) - y(t2)) / (t2 - t1) - (y(0) - y(t1)) / t1, 5); }
   { let U = [s.R, s.H], V = [s.r, 0]; const d1 = s.a * R, d2 = s.b * R, don = ([x, y], d) => [x * Math.cos(d) - y * Math.sin(d), x * Math.sin(d) + y * Math.cos(d)]; let u = [s.R, 0]; for (let t = 0; t < s.t; t++) { u = don(u, d1); V = don(V, d2); } U = [u[0], s.H + u[1]]; return yuv(U[1] + V[1], 4); }
 };
