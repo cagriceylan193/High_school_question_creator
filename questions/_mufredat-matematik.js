@@ -910,4 +910,7 @@ QB.curriculum({
   "mat-9-gruplanmis-veri": 9,
   "mat-9-veri-donusum": 9,
   "mat-9-ortalama-kosul": 9,
+  "mat-10-kenarortay-kolay": 10,
+  "mat-10-aciortay-kolay": 10,
+  "mat-10-teget-cevrel-kolay": 10,
 });
