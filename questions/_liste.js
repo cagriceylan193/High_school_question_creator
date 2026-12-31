@@ -658,6 +658,7 @@
     "matematik-9-cebir-kolay-uc.js",
     "matematik-9-fonksiyon-orta-uc.js",
     "matematik-10-aci-model-kolay-uc.js",
+    "matematik-9-kume-orta-uc.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

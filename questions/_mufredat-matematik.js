@@ -943,4 +943,7 @@ QB.curriculum({
   "mat-10-yonlu-aci-kolay": 10,
   "mat-10-pusula-aci-kolay": 10,
   "mat-10-karekok-model-kolay": 10,
+  "mat-9-uc-kume-orta": 9,
+  "mat-9-kapalilik-orta": 9,
+  "mat-9-uc-bolunme-orta": 9,
 });
