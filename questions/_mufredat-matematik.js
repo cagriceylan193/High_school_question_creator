@@ -895,4 +895,7 @@ QB.curriculum({
   "mat-9-iki-dogru-alan": 9,
   "mat-9-iki-kosul-dogrusal": 9,
   "mat-9-model-karsilastirma": 9,
+  "mat-9-cizge-yol": 9,
+  "mat-9-rakam-sifre": 9,
+  "mat-9-arama-dongu": 9,
 });
