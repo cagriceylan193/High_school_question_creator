@@ -635,5 +635,6 @@
     "matematik-11-bileske-model.js": "11 ayt",
     "matematik-11-log-denklem.js": "11 ayt",
     "matematik-11-radyan-kurgu.js": "11 ayt",
+    "matematik-11-dortgen-tasarim.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
