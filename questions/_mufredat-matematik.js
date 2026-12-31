@@ -883,4 +883,7 @@ QB.curriculum({
   "mat-9-aralik-fark-tumleme": 9,
   "mat-9-kesisim-en-az-en-cok": 9,
   "mat-9-uc-aralik": 9,
+  "mat-10-trig-kenar-kolay": 10,
+  "mat-10-ozel-aci-deger": 10,
+  "mat-10-birim-cember-koordinat": 10,
 });
