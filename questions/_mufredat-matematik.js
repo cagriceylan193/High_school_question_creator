@@ -934,4 +934,8 @@ QB.curriculum({
   "mat-11-fonksiyon-parcali-orta": 11,
   "mat-11-fonksiyon-parcali-zor": 11,
   "yazili-mat-11-fonksiyon-parcali": 11,
+  "mat-11-veri-yorum-kolay": 11,
+  "mat-11-veri-yorum-orta": 11,
+  "mat-11-veri-yorum-zor": 11,
+  "yazili-mat-11-veri-yorum": 11,
 });
