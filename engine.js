@@ -869,7 +869,7 @@
   //   {=a*b}    → hesaplanan ifade
   //   {=a/b:1}  → hesaplanan ifade, 1 ondalık
   // ---------------------------------------------------------------------------
-  function fill(text, inst, lang, mark) {
+  function fill(text, inst, lang, mark, plain) {
     const wrap = mark ? (s) => `<span class="v">${s}</span>` : (s) => s;
     // {if:koşul|doğruysa|yanlışsa} → koşula göre metin
     // (dallar içinde {x} gibi yer tutucular ve iç içe bir {if:…} kullanılabilir)
@@ -877,7 +877,7 @@
     for (let k = 0; k < 4 && text.includes("{if:"); k++) text = text.replace(IF, (m, c, a, b) => (evaluate(c, inst.scope) ? a : b));
     // {poly:a,b,c} → a·x² + b·x + c düzgün işaretlerle ("2x² − x + 3"; 0 terim yazılmaz, 1 katsayı gizlenir)
     text = text.replace(/\{poly:([^{}]+)\}/g, (m, body) => wrap(polyString(body.split(",").map((e) => evaluate(e, inst.scope)), lang)));
-    return text.replace(/\{(=)?\s*([^{}]+?)\s*(?::(\d+|k))?\}/g, (m, eq, body, dd) => {
+    const out = text.replace(/\{(=)?\s*([^{}]+?)\s*(?::(\d+|k))?\}/g, (m, eq, body, dd) => {
       // {=a/b:k} → sadeleştirilmiş kesir (3/4)
       if (dd === "k") return wrap(fracString(eq ? evaluate(body, inst.scope) : inst.scope[body], lang));
       let v, d = dd !== undefined ? Number(dd) : undefined;
@@ -895,6 +895,16 @@
       }
       return wrap(formatNum(v, d, lang));
     }).replace(NBSP_UNIT, "$1\u00A0").replace(NBSP_TRIG, "$1\u00A0");
+    return inst.ver === 1 || plain ? out : scripts(out);
+  }
+  // Düz yazılmış alt/üst simgeler (x_son, d_{su}, 2^3, 2^(n−1)) <sub>/<sup> olur; HTML etiketlerinin içine dokunmaz.
+  const SUB_RE = /(?<=[\p{L}\p{N})])_(?:\{([^{}<>]+)\}|([\p{L}\d]+))/gu;
+  const SUP_RE = /(?<=[\p{L}\p{N})])\^(?:\{([^{}<>]+)\}|\(([^()<>]+)\)|([−-]?[\p{L}\d]+))/gu;
+  function scripts(html) {
+    if (!/[_^]/.test(html)) return html;
+    return html.split(/(<[^>]*>)/).map((x, i) => (i % 2 ? x : x
+      .replace(SUB_RE, (m, a, b) => `<sub>${a || b}</sub>`)
+      .replace(SUP_RE, (m, a, b, c) => `<sup>${a || b || c}</sup>`))).join("");
   }
   // Sayı ile birimi (20 m/s) ve "sin 30°" gibi ifadeleri aynı satırda tutar (dar ekranda
   // "20" bir satırda, "m/s" alt satırda kalmasın). Yalnızca görünümü etkiler.
@@ -923,6 +933,8 @@
     f.t = (field) => localized(field, lang);
     f.et = (tr, en, de) => (f.dimHalo ? localized({ tr, en, de }, lang) : tr); // şekil etiketi: v2'de üç dilde, v1'de eskisi gibi Türkçe
     let svg = String(inst.tpl.figure(inst.scope, f));
+    // Şekil yazısındaki "2^4", "2^x" → 2⁴, 2ˣ (yalnız v2)
+    if (inst.ver !== 1) svg = svg.replace(/\^([\dxnt−]+)(?=[^<>]*<\/)/g, (m, u) => [...u].map((k) => "⁰¹²³⁴⁵⁶⁷⁸⁹ˣⁿᵗ⁻"["0123456789xnt−".indexOf(k)]).join(""));
     // Ekran okuyucular için ad: şekildeki yazılar (ör. "F = 10 N, 37°") — role="img" içeriği okunmaz
     if (/^<svg\b/.test(svg) && !/^<svg[^>]*aria-label=/.test(svg)) {
       const words = [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").trim()).filter(Boolean);
@@ -987,7 +999,7 @@
       case "statements": return stmtLabel(c.k, lang);
       case "order": return orderLabel(inst, c.k, false);
       case "changes": return c.k.split(",").map((o) => L[o]).join(" / ");
-      case "kavram": case "ifade": return fill(localized(c.t, lang), inst, lang).replace(/<[^>]+>/g, "");
+      case "kavram": case "ifade": return fill(localized(c.t, lang), inst, lang, false, true).replace(/<[^>]+>/g, "");
       default: return valueString(inst, c.v, lang);
     }
   }
