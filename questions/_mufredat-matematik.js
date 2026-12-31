@@ -894,4 +894,12 @@ QB.curriculum({
   "mat-11-fonksiyon-islem-orta": 11,
   "mat-11-fonksiyon-islem-zor": 11,
   "yazili-mat-11-fonksiyon-islem": 11,
+  "mat-11-dortgen-tasarim-kolay": 11,
+  "mat-11-dortgen-tasarim-orta": 11,
+  "mat-11-dortgen-tasarim-zor": 11,
+  "yazili-mat-11-dortgen-tasarim": 11,
+  "mat-11-ustel-esitsizlik-kolay": 11,
+  "mat-11-ustel-esitsizlik-orta": 11,
+  "mat-11-ustel-esitsizlik-zor": 11,
+  "yazili-mat-11-ustel-esitsizlik": 11,
 });
