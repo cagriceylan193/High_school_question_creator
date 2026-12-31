@@ -644,5 +644,6 @@
     "matematik-11-duzgun-cokgen.js": "11 ayt",
     "matematik-11-log-ozellik.js": "11 ayt",
     "matematik-11-dortgen-alan.js": "11 ayt",
+    "matematik-11-fonksiyon-parcali.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

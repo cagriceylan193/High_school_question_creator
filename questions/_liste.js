@@ -644,6 +644,7 @@
     "matematik-11-duzgun-cokgen.js",
     "matematik-11-log-ozellik.js",
     "matematik-11-dortgen-alan.js",
+    "matematik-11-fonksiyon-parcali.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
