@@ -964,4 +964,7 @@ QB.curriculum({
   "mat-10-bolen-toplam-orta": 10,
   "mat-10-kalan-problem-orta": 10,
   "mat-10-ebob-ekok-problem-orta": 10,
+  "mat-10-ters-fonksiyon-problem-orta": 10,
+  "mat-10-denklem-kur-orta": 10,
+  "mat-10-rasyonel-denklem-orta": 10,
 });
