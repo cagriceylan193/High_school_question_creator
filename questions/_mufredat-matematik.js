@@ -949,4 +949,7 @@ QB.curriculum({
   "mat-9-iki-zar-orta": 9,
   "mat-9-siklik-tablo-orta": 9,
   "mat-9-en-az-bir-orta": 9,
+  "mat-9-govde-yaprak-zor": 9,
+  "mat-9-nokta-grafik-zor": 9,
+  "mat-9-yaniltici-grafik-zor": 9,
 });
