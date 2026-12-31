@@ -982,4 +982,7 @@ QB.curriculum({
   "mat-10-ebob-ekok-cift-zor": 10,
   "mat-10-bolen-ileri-zor": 10,
   "mat-10-kuvvet-bolunme-zor": 10,
+  "mat-9-dogrusal-sifir-kolay": 9,
+  "mat-9-dogrusal-kural-kolay": 9,
+  "mat-9-artan-azalan-kolay": 9,
 });

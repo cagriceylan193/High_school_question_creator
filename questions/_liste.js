@@ -671,6 +671,7 @@
     "matematik-10-cebir-zor-uc.js",
     "matematik-10-trig-zor-uc.js",
     "matematik-10-sayilar-zor-uc.js",
+    "matematik-9-fonksiyon-kolay-uc.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
