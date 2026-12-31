@@ -862,4 +862,7 @@ QB.curriculum({
   "mat-9-dogrusal-isaret": 9,
   "mat-9-dogrusal-maks-min": 9,
   "mat-9-mutlak-parcali": 9,
+  "mat-9-liste-ornek-uzay": 9,
+  "mat-9-uc-asamali-agac": 9,
+  "mat-9-deney-teori": 9,
 });

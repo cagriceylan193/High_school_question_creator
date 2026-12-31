@@ -631,5 +631,6 @@
     "matematik-10-birimcember-egim-ozdeslik.js": "10 tyt",
     "matematik-10-karekok-maliyet-oteleme.js": "10 tyt",
     "matematik-9-isaret-maksmin-mutlakparca.js": "9 tyt",
+    "matematik-9-ornekuzay-agac-deney.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
