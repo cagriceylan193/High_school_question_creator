@@ -874,4 +874,7 @@ QB.curriculum({
   "mat-9-mutlak-uzaklik-kolay": 9,
   "mat-9-mutlak-fonksiyon-deger": 9,
   "mat-9-tolerans-uc-kolay": 9,
+  "mat-10-iki-yonlu-okuma": 10,
+  "mat-10-kosullu-oran-kolay": 10,
+  "mat-10-kumeli-sutun-okuma": 10,
 });
