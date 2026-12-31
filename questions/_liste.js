@@ -652,6 +652,7 @@
     "matematik-11-birim-cember.js",
     "matematik-11-bileske-grafik.js",
     "matematik-11-ustel-durum.js",
+    "matematik-11-fonksiyon-simetri.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

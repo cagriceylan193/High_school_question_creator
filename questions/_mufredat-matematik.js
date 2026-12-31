@@ -954,4 +954,8 @@ QB.curriculum({
   "mat-11-ustel-durum-orta": 11,
   "mat-11-ustel-durum-zor": 11,
   "yazili-mat-11-ustel-durum": 11,
+  "mat-11-fonksiyon-simetri-kolay": 11,
+  "mat-11-fonksiyon-simetri-orta": 11,
+  "mat-11-fonksiyon-simetri-zor": 11,
+  "yazili-mat-11-fonksiyon-simetri": 11,
 });
