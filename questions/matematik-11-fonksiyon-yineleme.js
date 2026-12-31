@@ -30,7 +30,7 @@
   const uygula = (f, x, n) => { for (let i = 0; i < n; i++) x = f(x); return x; };
 
   // ---------- şekil yardımcıları ----------
-  const et = (f, x, y, t, o) => f.text(x, y, t, Object.assign({ size: 13 }, o));
+  const et = (f, x, y, t, o) => f.text(x, y - 4.5, t, Object.assign({ size: 13 }, o));
   // yönlü ok: düğümler arasında hafif eğik (ikili döngüde iki ok ayrı görünür)
   const ok = (f, s, a, b, kavis = 11, r = 14) => {
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d, c = [(a[0] + b[0]) / 2 + uy * kavis, (a[1] + b[1]) / 2 - ux * kavis];
@@ -225,11 +225,12 @@
     return R;
   })();
   const tahta = (f, m, s0, t0) => {
+    const yakin = (i) => (i === t0 && [1, m - 1].includes(Math.abs(s0 - t0)) ? 15 : 0); // komşu karelerde iki yazı üst üste binmesin
     const s = f.svg(250, 250), cx = 125, cy = 125, R = 100;
     for (let i = 1; i <= m; i++) {
       const q = ((i - 1) / m) * 2 * Math.PI - Math.PI / 2, x = cx + R * Math.cos(q), y = cy + R * Math.sin(q);
       s.add(f.circle(x, y, 13, i === s0 || i === t0 ? "liq" : "obj"), f.circle(x, y, 13, "thin"), et(f, x, y + 4.5, f.n(i), { size: 12, cls: i === s0 || i === t0 ? "b" : "" }));
-      if (i === s0 || i === t0) s.add(et(f, cx + (R - 30) * Math.cos(q), cy + (R - 30) * Math.sin(q) + 4, f.t(i === s0 ? { tr: "baş", en: "start", de: "Start" } : { tr: "hedef", en: "goal", de: "Ziel" }), { size: 12 }));
+      if (i === s0 || i === t0) s.add(et(f, cx + (R - 38 - yakin(i)) * Math.cos(q), cy + (R - 34 - yakin(i)) * Math.sin(q) + 4, f.t(i === s0 ? { tr: "baş", en: "start", de: "Start" } : { tr: "hedef", en: "goal", de: "Ziel" }), { size: 12 }));
     }
     const yay = []; for (let k = 0; k <= 30; k++) { const q = ((-120 + k * 8) * Math.PI) / 180; yay.push([cx + 30 * Math.cos(q), cy + 30 * Math.sin(q)]); }
     s.add(f.polyline(yay.slice(0, 29), "ln"), f.arrow(...yay[26], ...yay[30], "ln", 9));
