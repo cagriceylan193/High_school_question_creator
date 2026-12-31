@@ -974,4 +974,12 @@ QB.curriculum({
   "mat-11-trig-olcme-orta": 11,
   "mat-11-trig-olcme-zor": 11,
   "yazili-mat-11-trig-olcme": 11,
+  "mat-11-dort-islem-durum-kolay": 11,
+  "mat-11-dort-islem-durum-orta": 11,
+  "mat-11-dort-islem-durum-zor": 11,
+  "yazili-mat-11-dort-islem-durum": 11,
+  "mat-11-log-karsilastirma-kolay": 11,
+  "mat-11-log-karsilastirma-orta": 11,
+  "mat-11-log-karsilastirma-zor": 11,
+  "yazili-mat-11-log-karsilastirma": 11,
 });
