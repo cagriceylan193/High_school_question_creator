@@ -925,4 +925,7 @@ QB.curriculum({
   "mat-9-kume-problem-kolay": 9,
   "mat-9-aralik-uzunluk-kolay": 9,
   "mat-9-kume-islem-kolay": 9,
+  "mat-9-sozde-kod-kolay": 9,
+  "mat-9-akis-kolay": 9,
+  "mat-9-liste-kural-kolay": 9,
 });

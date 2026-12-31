@@ -652,5 +652,6 @@
     "matematik-9-cebir-orta-uc.js": "9 tyt",
     "matematik-10-fonksiyon-kolay-uc.js": "10 tyt",
     "matematik-9-kume-kolay-uc.js": "9 tyt",
+    "matematik-9-algoritma-kolay-uc.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
