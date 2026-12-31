@@ -940,4 +940,7 @@ QB.curriculum({
   "mat-9-parcali-orta": 9,
   "mat-9-isaret-orta": 9,
   "mat-9-dogru-donusum-orta": 9,
+  "mat-10-yonlu-aci-kolay": 10,
+  "mat-10-pusula-aci-kolay": 10,
+  "mat-10-karekok-model-kolay": 10,
 });
