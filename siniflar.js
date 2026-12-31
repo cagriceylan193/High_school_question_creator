@@ -649,5 +649,7 @@
     "matematik-11-fonksiyon-parcali.js": "11 ayt",
     "matematik-11-veri-yorum.js": "11 ayt",
     "matematik-11-log-olcek.js": "11 ayt",
+    "matematik-11-birim-cember.js": "11 ayt",
+    "matematik-11-bileske-grafik.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -942,4 +942,12 @@ QB.curriculum({
   "mat-11-log-olcek-orta": 11,
   "mat-11-log-olcek-zor": 11,
   "yazili-mat-11-log-olcek": 11,
+  "mat-11-birim-cember-kolay": 11,
+  "mat-11-birim-cember-orta": 11,
+  "mat-11-birim-cember-zor": 11,
+  "yazili-mat-11-birim-cember": 11,
+  "mat-11-bileske-grafik-kolay": 11,
+  "mat-11-bileske-grafik-orta": 11,
+  "mat-11-bileske-grafik-zor": 11,
+  "yazili-mat-11-bileske-grafik": 11,
 });
