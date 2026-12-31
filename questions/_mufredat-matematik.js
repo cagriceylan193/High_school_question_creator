@@ -886,4 +886,7 @@ QB.curriculum({
   "mat-10-trig-kenar-kolay": 10,
   "mat-10-ozel-aci-deger": 10,
   "mat-10-birim-cember-koordinat": 10,
+  "mat-9-geri-koymadan-uc": 9,
+  "mat-9-iki-zar-birlesim": 9,
+  "mat-9-olasilik-karsilastirma": 9,
 });

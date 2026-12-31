@@ -639,5 +639,6 @@
     "matematik-10-cebir-kolay.js": "10 tyt",
     "matematik-9-kume-zor.js": "9 tyt",
     "matematik-10-trig-kolay.js": "10 tyt",
+    "matematik-9-olasilik-zor.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
