@@ -667,5 +667,6 @@
     "matematik-11-ustel-log-grafik.js": "11 ayt",
     "matematik-11-fonksiyon-yineleme.js": "11 ayt",
     "matematik-11-tanjant-kurgu.js": "11 ayt",
+    "matematik-11-cokgen-durum.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
