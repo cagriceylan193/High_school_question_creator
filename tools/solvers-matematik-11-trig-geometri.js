@@ -27,7 +27,7 @@ S["mat-11-trig-geometri-kolay"] = (s) => {
   { const [, q, h] = UC[s.i - 1], R = s.k * h, x = s.z * s.k * q, y = Math.sqrt(R * R - x * x); return yuv(alan([[-R, 0], [x, y], [x, -y]]), 9); }
 };
 S["mat-11-trig-geometri-orta"] = (s) => {
-  if (s.kurgu === 1) { const hedef = (s.a * s.L) / 3; return yuv(kok((L) => { const F = (x) => s.a * Math.sin((PI * x) / L), r = kokler((x) => F(x) - s.a / 2, 0, L, 2000); return (r[1] - r[0]) * (s.a / 2) - hedef; }, 1, 200), 3); }
+  if (s.kurgu === 1) { const F = (x) => s.a * Math.sin((PI * x) / s.L); return yuv(alan([0, s.L / 6, s.L / 2, (5 * s.L) / 6, s.L].map((x) => [x, F(x)])), 4); }
   if (s.kurgu === 2) { const A = s.m * Math.SQRT2, F = (x) => A * Math.sin((PI * x) / s.L), G = (x) => A * Math.cos((PI * x) / s.L), r = kokler((x) => F(x) - G(x), 0.0137, 3 * s.L, 6000).slice(0, 3); return yuv(alan(r.map((x) => [x, F(x)])), 3); }
   if (s.kurgu === 3) { const [, q, h] = UC[s.i - 1], t = Math.acos(q / h), R = s.k * h; return yuv(alan([[R, 0], [R * Math.cos(t), R * Math.sin(t)], [R, R * Math.tan(t)]]), 9); }
   if (s.kurgu === 4) { const [p, q, h] = UC[s.i - 1], K = 1 + q / h; const t = kok((u) => alan([nk(u), [0, 1], [-1, 0], [0, -1]]) - K, 0.001, PI / 2 - 0.001); return yuv(Math.tan(t), 9); }
