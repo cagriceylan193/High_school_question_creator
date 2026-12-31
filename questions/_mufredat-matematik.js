@@ -952,4 +952,7 @@ QB.curriculum({
   "mat-9-govde-yaprak-zor": 9,
   "mat-9-nokta-grafik-zor": 9,
   "mat-9-yaniltici-grafik-zor": 9,
+  "mat-10-ozdeslik-ifade-orta": 10,
+  "mat-10-sinus-teoremi-orta": 10,
+  "mat-10-trig-sekil-orta": 10,
 });

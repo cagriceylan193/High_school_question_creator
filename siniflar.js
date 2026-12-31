@@ -661,5 +661,6 @@
     "matematik-9-kume-orta-uc.js": "9 tyt",
     "matematik-9-olasilik-orta-uc.js": "9 tyt",
     "matematik-9-veri-zor-govde.js": "9 tyt",
+    "matematik-10-trig-ozdeslik-sinus.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
