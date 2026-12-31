@@ -967,4 +967,7 @@ QB.curriculum({
   "mat-10-ters-fonksiyon-problem-orta": 10,
   "mat-10-denklem-kur-orta": 10,
   "mat-10-rasyonel-denklem-orta": 10,
+  "mat-10-karekok-denklem-orta": 10,
+  "mat-10-rasyonel-denklem-cebir-orta": 10,
+  "mat-10-isaret-tablosu-orta": 10,
 });

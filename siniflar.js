@@ -666,5 +666,6 @@
     "matematik-10-sayilar-kolay-uc.js": "10 tyt",
     "matematik-10-sayilar-orta-uc.js": "10 tyt",
     "matematik-10-problem-model-orta.js": "10 tyt",
+    "matematik-10-cebir-denklem-orta.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

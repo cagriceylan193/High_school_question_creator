@@ -666,6 +666,7 @@
     "matematik-10-sayilar-kolay-uc.js",
     "matematik-10-sayilar-orta-uc.js",
     "matematik-10-problem-model-orta.js",
+    "matematik-10-cebir-denklem-orta.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
