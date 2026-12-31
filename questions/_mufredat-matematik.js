@@ -1054,4 +1054,12 @@ QB.curriculum({
   "mat-11-trig-geometri-orta": 11,
   "mat-11-trig-geometri-zor": 11,
   "yazili-mat-11-trig-geometri": 11,
+  "mat-11-dortgen-oran-kolay": 11,
+  "mat-11-dortgen-oran-orta": 11,
+  "mat-11-dortgen-oran-zor": 11,
+  "yazili-mat-11-dortgen-oran": 11,
+  "mat-11-log-geometri-kolay": 11,
+  "mat-11-log-geometri-orta": 11,
+  "mat-11-log-geometri-zor": 11,
+  "yazili-mat-11-log-geometri": 11,
 });
