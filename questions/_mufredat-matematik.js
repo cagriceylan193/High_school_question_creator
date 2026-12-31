@@ -950,4 +950,8 @@ QB.curriculum({
   "mat-11-bileske-grafik-orta": 11,
   "mat-11-bileske-grafik-zor": 11,
   "yazili-mat-11-bileske-grafik": 11,
+  "mat-11-ustel-durum-kolay": 11,
+  "mat-11-ustel-durum-orta": 11,
+  "mat-11-ustel-durum-zor": 11,
+  "yazili-mat-11-ustel-durum": 11,
 });
