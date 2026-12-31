@@ -629,6 +629,8 @@
     "matematik-11-fonksiyon-kurgu.js",
     "matematik-11-veri-kurgu.js",
     "matematik-11-cokgen-kurgu.js",
+    "matematik-11-trig-grafik.js",
+    "matematik-11-ustel-kurgu.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

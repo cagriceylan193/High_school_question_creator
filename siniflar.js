@@ -629,5 +629,7 @@
     "matematik-11-fonksiyon-kurgu.js": "11 ayt",
     "matematik-11-veri-kurgu.js": "11 ayt",
     "matematik-11-cokgen-kurgu.js": "11 ayt",
+    "matematik-11-trig-grafik.js": "11 ayt",
+    "matematik-11-ustel-kurgu.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
