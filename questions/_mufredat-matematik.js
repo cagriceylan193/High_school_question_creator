@@ -859,4 +859,7 @@ QB.curriculum({
   "mat-10-karekok-esitsizlik": 10,
   "mat-10-ortalama-maliyet": 10,
   "mat-10-oteleme-karesel": 10,
+  "mat-9-dogrusal-isaret": 9,
+  "mat-9-dogrusal-maks-min": 9,
+  "mat-9-mutlak-parcali": 9,
 });

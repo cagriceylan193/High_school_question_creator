@@ -630,5 +630,6 @@
     "matematik-10-rasyonel-dogrusal-karesel.js": "10 tyt",
     "matematik-10-birimcember-egim-ozdeslik.js": "10 tyt",
     "matematik-10-karekok-maliyet-oteleme.js": "10 tyt",
+    "matematik-9-isaret-maksmin-mutlakparca.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
