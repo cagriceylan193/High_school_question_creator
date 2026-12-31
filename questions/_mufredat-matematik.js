@@ -850,4 +850,7 @@ QB.curriculum({
   "mat-9-aralik-tamsayi": 9,
   "mat-9-aralik-parametre": 9,
   "mat-9-kume-esitsizlik": 9,
+  "mat-10-hiz-rasyonel": 10,
+  "mat-10-dogrusal-kesisim": 10,
+  "mat-10-karesel-esitsizlik": 10,
 });
