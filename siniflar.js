@@ -628,5 +628,6 @@
     "matematik-9-zar-siklik-kart.js": "9 tyt",
     "matematik-9-aralik-parametre-kume.js": "9 tyt",
     "matematik-10-rasyonel-dogrusal-karesel.js": "10 tyt",
+    "matematik-10-birimcember-egim-ozdeslik.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

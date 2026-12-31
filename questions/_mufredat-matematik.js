@@ -853,4 +853,7 @@ QB.curriculum({
   "mat-10-hiz-rasyonel": 10,
   "mat-10-dogrusal-kesisim": 10,
   "mat-10-karesel-esitsizlik": 10,
+  "mat-10-birim-cember-yukseklik": 10,
+  "mat-10-egim-tanjant": 10,
+  "mat-10-ozdeslik-deger": 10,
 });

@@ -628,6 +628,7 @@
     "matematik-9-zar-siklik-kart.js",
     "matematik-9-aralik-parametre-kume.js",
     "matematik-10-rasyonel-dogrusal-karesel.js",
+    "matematik-10-birimcember-egim-ozdeslik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
