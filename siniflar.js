@@ -640,5 +640,6 @@
     "matematik-11-dortgen-tasarim.js": "11 ayt",
     "matematik-11-ustel-esitsizlik.js": "11 ayt",
     "matematik-11-duzgun-cokgen.js": "11 ayt",
+    "matematik-11-log-ozellik.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
