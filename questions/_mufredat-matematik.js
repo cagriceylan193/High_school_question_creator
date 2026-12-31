@@ -938,4 +938,8 @@ QB.curriculum({
   "mat-11-veri-yorum-orta": 11,
   "mat-11-veri-yorum-zor": 11,
   "yazili-mat-11-veri-yorum": 11,
+  "mat-11-log-olcek-kolay": 11,
+  "mat-11-log-olcek-orta": 11,
+  "mat-11-log-olcek-zor": 11,
+  "yazili-mat-11-log-olcek": 11,
 });

@@ -648,5 +648,6 @@
     "matematik-11-dortgen-alan.js": "11 ayt",
     "matematik-11-fonksiyon-parcali.js": "11 ayt",
     "matematik-11-veri-yorum.js": "11 ayt",
+    "matematik-11-log-olcek.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
