@@ -32,7 +32,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Hangi konular var?",
-      a: "Fizikte 9, 10 ve 11. sınıflar için Maarif programındaki (2026) konular, 12. sınıf konuları ve YKS (TYT/AYT) konuları var: hareket, kuvvet ve Newton yasaları, sürtünme ve limit hız, atışlar, çembersel hareket, iş-güç-enerji, basınç ve kaldırma kuvveti, ısı ve sıcaklık, elektrik, manyetizma, optik, dalgalar, momentum, tork ve modern fizik. Soru sayfasında sınıfını seçince o sınıfın konuları listelenir. Diğer dersler zamanla eklenecek.",
+      a: "Fizikte 9, 10 ve 11. sınıflar için Maarif programındaki (2026) konular, 12. sınıf konuları ve YKS (TYT/AYT) konuları var: hareket, kuvvet ve Newton yasaları, sürtünme ve limit hız, atışlar, çembersel hareket, iş-güç-enerji, basınç ve kaldırma kuvveti, ısı ve sıcaklık, elektrik, manyetizma, optik, dalgalar, momentum, tork ve modern fizik. Matematikte sayılar, denklemler, fonksiyonlar, olasılık, veri, geometri, analitik geometri, trigonometri, logaritma, diziler, katı cisimler, limit, türev ve integral var. Soru sayfasında dersini ve sınıfını seçince konular listelenir.",
     },
     {
       q: "Soru tipleri ve zorluk seviyeleri neler?",
@@ -103,7 +103,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Which topics are available?",
-      a: "In physics: the topics of the Turkish Maarif curriculum (2026) for grades 9, 10 and 11, grade 12 topics and the university entrance exam (TYT/AYT) topics — motion, force and Newton's laws, friction and terminal velocity, projectile motion, circular motion, work, power and energy, pressure and buoyancy, heat and temperature, electricity, magnetism, optics, waves, momentum, torque and modern physics. When you pick your grade on the questions page, its topics are listed. Other subjects will be added over time.",
+      a: "In physics: the topics of the Turkish Maarif curriculum (2026) for grades 9, 10 and 11, grade 12 topics and the university entrance exam (TYT/AYT) topics — motion, force and Newton's laws, friction and terminal velocity, projectile motion, circular motion, work, power and energy, pressure and buoyancy, heat and temperature, electricity, magnetism, optics, waves, momentum, torque and modern physics. In maths: numbers, equations, functions, probability, data, geometry, analytic geometry, trigonometry, logarithms, sequences, solids, limits, derivatives and integrals. When you pick your subject and grade on the questions page, the topics are listed.",
     },
     {
       q: "What question types and difficulty levels are there?",
@@ -174,7 +174,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Welche Themen gibt es?",
-      a: "In Physik: die Themen des türkischen Maarif-Lehrplans (2026) für die Klassen 9, 10 und 11, Themen der Klasse 12 und der Hochschulaufnahmeprüfung (TYT/AYT) — Bewegung, Kraft und newtonsche Gesetze, Reibung und Grenzgeschwindigkeit, Würfe, Kreisbewegung, Arbeit, Leistung und Energie, Druck und Auftrieb, Wärme und Temperatur, Elektrizität, Magnetismus, Optik, Wellen, Impuls, Drehmoment und moderne Physik. Wenn du auf der Aufgabenseite deine Klasse wählst, werden ihre Themen angezeigt. Weitere Fächer folgen.",
+      a: "In Physik: die Themen des türkischen Maarif-Lehrplans (2026) für die Klassen 9, 10 und 11, Themen der Klasse 12 und der Hochschulaufnahmeprüfung (TYT/AYT) — Bewegung, Kraft und newtonsche Gesetze, Reibung und Grenzgeschwindigkeit, Würfe, Kreisbewegung, Arbeit, Leistung und Energie, Druck und Auftrieb, Wärme und Temperatur, Elektrizität, Magnetismus, Optik, Wellen, Impuls, Drehmoment und moderne Physik. In Mathematik: Zahlen, Gleichungen, Funktionen, Wahrscheinlichkeit, Daten, Geometrie, analytische Geometrie, Trigonometrie, Logarithmen, Folgen, Körper, Grenzwerte, Ableitungen und Integrale. Wenn du auf der Aufgabenseite Fach und Klasse wählst, werden die Themen angezeigt.",
     },
     {
       q: "Welche Aufgabentypen und Schwierigkeitsstufen gibt es?",
