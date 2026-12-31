@@ -934,4 +934,7 @@ QB.curriculum({
   "mat-10-uzaklik-kolay": 10,
   "mat-10-egim-kolay": 10,
   "mat-10-bolen-nokta-kolay": 10,
+  "mat-9-dagilma-kolay": 9,
+  "mat-9-denklem-model-kolay": 9,
+  "mat-9-ifade-yazma-kolay": 9,
 });
