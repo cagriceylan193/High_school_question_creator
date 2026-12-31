@@ -986,4 +986,8 @@ QB.curriculum({
   "mat-11-ters-durum-orta": 11,
   "mat-11-ters-durum-zor": 11,
   "yazili-mat-11-ters-durum": 11,
+  "mat-11-veri-tablo-kolay": 11,
+  "mat-11-veri-tablo-orta": 11,
+  "mat-11-veri-tablo-zor": 11,
+  "yazili-mat-11-veri-tablo": 11,
 });
