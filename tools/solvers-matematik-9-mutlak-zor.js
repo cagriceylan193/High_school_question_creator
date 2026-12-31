@@ -24,7 +24,7 @@ S["mat-9-mutlak-cift-esitsizlik"] = (s) => {
   if (k === 4) { let n = 0; for (let i = -40000; i <= 40000; i++) { const x = i / 1000; if (A(x - s.a) <= s.r1 && A(x - s.b) <= s.r2) n++; } return r((n - 1) / 1000); }
   return say((x) => A(x - s.a) + A(x + s.a) <= s.c);
 };
-S["mat-9-mutlak-ic-ice"] = (s) => {
+S["mat-9-mutlak-grafik-kesisim"] = (s) => {
   const k = s.kurgu || 1;
   if (k === 1) return r(kokler((x) => A(A(x - s.a) - s.b) - s.c).reduce((p, q) => p + q, 0));
   if (k === 2) return r(kokler((x) => A(x - s.a) - A(2 * x - s.b)).reduce((p, q) => p + q, 0));

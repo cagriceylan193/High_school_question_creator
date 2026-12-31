@@ -1,6 +1,7 @@
-// MATEMATİK · 9. sınıf (Maarif MAT.9.2 mutlak değer: sayı doğrusunda uzaklık, mutlak değerli denklem ve
-// eşitsizlikler, mutlak değer fonksiyonu), zor düzey: uzaklıklar toplamının en küçük değeri; iki koşullu mutlak
-// değer eşitsizlikleri; iç içe ve iki taraflı mutlak değerli denklemler (şekilli, sayı doğrusu).
+// MATEMATİK · 9. sınıf (Maarif MAT.9.1 mutlak değerin aralık bağlamında kullanımı, MAT.9.2 mutlak değer fonksiyonu:
+// parçalı gösterim, en küçük ve en büyük değer, grafik), zor düzey: uzaklıklar toplamı fonksiyonunun en küçük ve
+// en büyük değeri; mutlak değerle verilen uzaklık koşullarının belirttiği aralıklar; mutlak değer fonksiyonlarının
+// grafikleri ve kesişimleri (şekilli: sayı doğrusu ve grafik).
 // Kalıplar 9. sınıfta çıkar; Maarif eşlemesi _mufredat-matematik.js'te.
 // Her kalıp kendi ailesidir; 5 kurgu, her kurgunun kendi şekli vardır. Tüm metinler bu proje için özgün olarak yazılmıştır.
 // Cevaplar kodla hesaplanır; tools/solvers-matematik-9-mutlak-zor.js tam sayıları ve küçük adımlı gerçek sayıları
@@ -71,11 +72,11 @@
       (v, f) => dogru(f, Math.min(v.a - v.r1, v.b - v.r2) - 1, Math.max(v.a + v.r1, v.b + v.r2) + 1, [[v.a, "a"], [v.b, "b"]], { not: L(f, "iki merkez", "two centres", "zwei Mittelpunkte") }),
       (v, f) => dogru(f, -v.a - 3, v.a + 3, [[-v.a, "−" + v.a], [v.a, String(v.a)]], { not: L(f, "−" + v.a + " ve " + v.a + " noktalarına uzaklıklar", "distances to −" + v.a + " and " + v.a, "Abstände zu −" + v.a + " und " + v.a) }),
     ],
-    "mat-9-mutlak-ic-ice": [
-      (v, f) => dogru(f, v.a - v.b - v.c - 1, v.a + v.b + v.c + 1, [[v.a, "a"]], { not: "||x − a| − " + v.b + "| = " + v.c }),
-      (v, f) => dogru(f, Math.min(0, v.r2, v.r1) - 2, Math.max(v.r1, v.r2, v.a, v.b / 2) + 2, [[v.a, "a"], [v.b / 2, "b/2"]], { not: L(f, "x − a ve 2x − b ifadelerinin sıfır olduğu yerler", "where x − a and 2x − b are zero", "Nullstellen von x − a und 2x − b") }),
-      (v, f) => dogru(f, Math.min(0, -v.bb) - 2, v.a + 3, [[v.a, "a"], [-v.bb, ""]], { not: L(f, "sağ taraf negatif olamaz: x ≥ " + (-v.bb), "right side cannot be negative: x ≥ " + (-v.bb), "rechte Seite nicht negativ: x ≥ " + (-v.bb)) }),
-      (v, f) => dogru(f, -1, v.a + 2, [[0, "0"], [v.a, "a"]], { not: L(f, "x ≥ 0 olmalı", "x must be ≥ 0", "x muss ≥ 0 sein") }),
+    "mat-9-mutlak-grafik-kesisim": [
+      (v, f) => grafik(f, [[(x) => Math.abs(Math.abs(x - v.a) - v.b), v.a - v.b - v.c - 1, v.a + v.b + v.c + 1]], { x: [Math.min(-1, v.a - v.b - v.c - 2), v.a + v.b + v.c + 2], y: [-1, v.b + v.c + 2], yatay: [[v.c, "y = " + v.c]], not: "f(x) = ||x − " + v.a + "| − " + v.b + "|" }),
+      (v, f) => { const lo = Math.min(0, v.r2, v.r1, v.a) - 2, hi = Math.max(v.r1, v.r2, v.a, v.b / 2) + 2; return grafik(f, [[(x) => Math.abs(x - v.a), lo, hi], [(x) => Math.abs(2 * x - v.b), lo, hi]], { x: [lo, hi], y: [-1, Math.max(Math.abs(v.r1 - v.a), Math.abs(v.r2 - v.a)) + 3], nokta: [[v.r1, Math.abs(v.r1 - v.a), ""], [v.r2, Math.abs(v.r2 - v.a), ""]], not: L(f, "f ve g grafikleri", "graphs of f and g", "Graphen von f und g") }); },
+      (v, f) => grafik(f, [[(x) => Math.abs(x - v.a), Math.min(0, -v.bb) - 1, v.a + 4], [(x) => x + v.bb, Math.min(0, -v.bb) - 1, v.a + 4]], { x: [Math.min(-1, -v.bb - 2), v.a + 4], y: [-2, v.a + v.bb + 5], not: L(f, "f(x) = |x − a| ve eğik doğru", "f(x) = |x − a| and a slanted line", "f(x) = |x − a| und eine schräge Gerade") }),
+      (v, f) => grafik(f, [[(x) => Math.abs(x - v.a), -1, v.a * 1.6 + 1], [(x) => x, -1, v.a * 1.6 + 1]], { x: [-1, v.a * 1.6 + 2], y: [-1, v.a * 1.6 + 2], not: L(f, "f(x) = |x − " + v.a + "| ve y = x", "f(x) = |x − " + v.a + "| and y = x", "f(x) = |x − " + v.a + "| und y = x") }),
       (v, f) => dogru(f, v.a - 3, v.b + 3, [[v.a, "A"], [v.b, "B"]], { not: L(f, "uzaklıklar toplamı " + v.c + " sayısından küçük", "sum of distances less than " + v.c, "Abstandssumme kleiner als " + v.c) }),
     ],
   };
@@ -101,9 +102,9 @@
     scenarios: [
       {},
       K({ a: { min: -3, max: 4 }, g: { min: 2, max: 6 }, e: { min: 1, max: 5 }, b: "a + g", d: "g + 2 * e", x: "b + e", d1: "d", d2: "b + 2 * e", d3: "b", d4: "a + b + e" }, ["x > 0", "d3 > 0", "d4 > 0", "d4 != x"],
-        T(`|${MX("a")}| + |${MX("b")}| = {d} denklemini sağlayan iki sayıdan büyük olanı kaçtır (şekil)?`,
-          `Of the two numbers satisfying |${MX("a")}| + |${MX("b")}| = {d}, what is the larger one (figure)?`,
-          `Welche der beiden Zahlen mit |${MX("a")}| + |${MX("b")}| = {d} ist die größere (Abbildung)?`),
+        T(`f(x) = |${MX("a")}| + |${MX("b")}| fonksiyonu {d} değerini iki farklı x için alır (şekil). Bu iki x değerinden büyük olanı kaçtır?`,
+          `The function f(x) = |${MX("a")}| + |${MX("b")}| takes the value {d} at two different x (figure). What is the larger of these x values?`,
+          `Die Funktion f(x) = |${MX("a")}| + |${MX("b")}| nimmt den Wert {d} an zwei Stellen x an (Abbildung). Welche der beiden ist die größere?`),
         S(["{a} ile {b} arasındaki her noktada toplam {g} olur; {d} daha büyük olduğundan kökler bu aralığın dışındadır.", "x > {b} iken toplam 2x − {=a+b} olur: 2x − {=a+b} = {d}.", "x = {x}; öbür kök simetrik olarak {=a-e} bulunur."],
           ["At every point between {a} and {b} the sum is {g}; since {d} is larger, the roots lie outside.", "For x > {b} the sum is 2x − {=a+b}: 2x − {=a+b} = {d}.", "x = {x}; the other root is symmetric at {=a-e}."],
           ["Zwischen {a} und {b} ist die Summe überall {g}; da {d} größer ist, liegen die Lösungen außerhalb.", "Für x > {b} ist die Summe 2x − {=a+b}: 2x − {=a+b} = {d}.", "x = {x}; die andere Lösung liegt symmetrisch bei {=a-e}."])),
@@ -175,37 +176,37 @@
     ],
   });
 
-  // ---------- 3) İç içe ve iki taraflı mutlak değerli denklemler ----------
+  // ---------- 3) Mutlak değer fonksiyonlarının grafikleri ve kesişimleri ----------
   add({
-    id: "mat-9-mutlak-ic-ice", topic: "mat-mutlak", level: 3,
+    id: "mat-9-mutlak-grafik-kesisim", topic: "mat-mutlak", level: 3,
     ...K({ a: { min: 1, max: 6 }, b: { min: 1, max: 6 }, c: { min: 1, max: 6 }, x: "2 * a * if(b > c, 2, 1) + if(b == c, a, 0)", d1: "a", d2: "5 * a", d3: "6 * a", d4: "a + b + c" }, [],
-      T(`||x − {a}| − {b}| = {c} denklemini sağlayan bütün x gerçek sayılarının toplamı kaçtır (şekil)?`,
-        `What is the sum of all real x satisfying ||x − {a}| − {b}| = {c} (figure)?`,
-        `Wie groß ist die Summe aller reellen x mit ||x − {a}| − {b}| = {c} (Abbildung)?`),
+      T(`Şekilde f(x) = ||x − {a}| − {b}| fonksiyonunun grafiği ve y = {c} doğrusu verilmiştir. Grafik ile doğrunun ortak noktalarının apsisleri toplamı kaçtır?`,
+        `The figure shows the graph of f(x) = ||x − {a}| − {b}| and the line y = {c}. What is the sum of the x-coordinates of their common points?`,
+        `Die Abbildung zeigt den Graphen von f(x) = ||x − {a}| − {b}| und die Gerade y = {c}. Wie groß ist die Summe der x-Koordinaten ihrer gemeinsamen Punkte?`),
       S(["Dıştaki mutlak değer açılır: |x − {a}| = {=b+c} ya da |x − {a}| = {=b-c}.", "{if:b > c|İki eşitlik de pozitif uzaklık verir; her biri {a} etrafında simetrik iki kök, toplamı {=2*a}.|}{if:b == c|İlki iki kök (toplamı {=2*a}), ikincisi yalnız x = {a} kökünü verir.|}{if:b < c|Uzaklık negatif olamayacağından yalnız ilki iki kök verir; toplamları {=2*a}.|}", "Köklerin toplamı {x}."],
         ["Open the outer bars: |x − {a}| = {=b+c} or |x − {a}| = {=b-c}.", "{if:b > c|Both give a positive distance; each has two roots symmetric about {a}, adding to {=2*a}.|}{if:b == c|The first gives two roots (sum {=2*a}), the second only x = {a}.|}{if:b < c|A distance cannot be negative, so only the first gives two roots; they add to {=2*a}.|}", "The sum of the roots is {x}."],
         ["Äußere Beträge auflösen: |x − {a}| = {=b+c} oder |x − {a}| = {=b-c}.", "{if:b > c|Beide liefern einen positiven Abstand; je zwei Lösungen symmetrisch um {a}, Summe {=2*a}.|}{if:b == c|Die erste liefert zwei Lösungen (Summe {=2*a}), die zweite nur x = {a}.|}{if:b < c|Ein Abstand ist nie negativ, nur die erste liefert zwei Lösungen; Summe {=2*a}.|}", "Die Summe der Lösungen ist {x}."])),
-    // Kurgular: iç içe mutlak değerde köklerin toplamı, iki mutlak değerin eşitliği, sağ tarafı değişkenli denklem, mutlak değerin değişkenden küçük olması, uzaklıklar toplamının sınırlandığı tam sayılar
+    // Kurgular: iç içe mutlak değer grafiğinin yatay doğruyla ortak noktaları, iki mutlak değer grafiğinin kesişimi, mutlak değer grafiği ile eğik doğru, grafiğin y = x doğrusunun altında kaldığı yer, iki eve uzaklıklar toplamıyla buluşma noktaları
     scenarios: [
       {},
       K({ a: { min: -3, max: 6 }, s: { min: 1, max: 6 }, b: "3 * s - a", r1: "b - a", r2: "s", x: "r1 + r2", d1: "b", d2: "a + b", d3: "x + 1", d4: "2 * x" }, ["s != a", "x > 0", "d1 > 0", "d2 > 0", "r1 != r2"],
-        T(`|${MX("a")}| = |{if:b < 0|2x + {=-b}|}{if:b == 0|2x|}{if:b > 0|2x − {b}|}| denkleminin köklerinin toplamı kaçtır (şekil)?`,
-          `What is the sum of the roots of |${MX("a")}| = |{if:b < 0|2x + {=-b}|}{if:b == 0|2x|}{if:b > 0|2x − {b}|}| (figure)?`,
-          `Wie groß ist die Summe der Lösungen von |${MX("a")}| = |{if:b < 0|2x + {=-b}|}{if:b == 0|2x|}{if:b > 0|2x − {b}|}| (Abbildung)?`),
+        T(`Şekilde f(x) = |${MX("a")}| ve g(x) = |{if:b < 0|2x + {=-b}|}{if:b == 0|2x|}{if:b > 0|2x − {b}|}| fonksiyonlarının grafikleri verilmiştir. İki grafiğin kesişim noktalarının apsisleri toplamı kaçtır?`,
+          `The figure shows the graphs of f(x) = |${MX("a")}| and g(x) = |{if:b < 0|2x + {=-b}|}{if:b == 0|2x|}{if:b > 0|2x − {b}|}|. What is the sum of the x-coordinates of their intersection points?`,
+          `Die Abbildung zeigt die Graphen von f(x) = |${MX("a")}| und g(x) = |{if:b < 0|2x + {=-b}|}{if:b == 0|2x|}{if:b > 0|2x − {b}|}|. Wie groß ist die Summe der x-Koordinaten ihrer Schnittpunkte?`),
         S(["İki ifade ya eşittir ya da birbirinin tersidir.", "x − ({a}) = 2x − ({b}) ise x = {r1}; x − ({a}) = −(2x − ({b})) ise 3x = {=a+b}, x = {r2}.", "Kökler toplamı {r1} + {r2} = {x}."],
           ["The two expressions are either equal or opposite.", "x − ({a}) = 2x − ({b}) gives x = {r1}; x − ({a}) = −(2x − ({b})) gives 3x = {=a+b}, x = {r2}.", "Sum of roots {r1} + {r2} = {x}."],
           ["Die beiden Terme sind gleich oder entgegengesetzt.", "x − ({a}) = 2x − ({b}) ergibt x = {r1}; x − ({a}) = −(2x − ({b})) ergibt 3x = {=a+b}, x = {r2}.", "Summe der Lösungen {r1} + {r2} = {x}."])),
       K({ r: { min: 1, max: 9 }, t: { min: 1, max: 6 }, a: "r + t", bb: "t - r", x: "r", d1: "a", d2: "a + bb", d3: "r + 1", d4: "r + t + 3" }, ["d2 > 0", "d2 != x", "d2 != d1"],
-        T(`|x − {a}| = ${PX("bb")} denkleminin kökü kaçtır (şekil)?`,
-          `What is the root of |x − {a}| = ${PX("bb")} (figure)?`,
-          `Welche Lösung hat |x − {a}| = ${PX("bb")} (Abbildung)?`),
+        T(`Şekilde f(x) = |x − {a}| fonksiyonunun grafiği ile g(x) = ${PX("bb")} doğrusu verilmiştir. Grafiklerin kesiştiği noktanın apsisi kaçtır?`,
+          `The figure shows the graph of f(x) = |x − {a}| and the line g(x) = ${PX("bb")}. What is the x-coordinate of their intersection point?`,
+          `Die Abbildung zeigt den Graphen von f(x) = |x − {a}| und die Gerade g(x) = ${PX("bb")}. Welche x-Koordinate hat ihr Schnittpunkt?`),
         S([`x ≥ {a} iken denklem x − {a} = ${PX("bb")} olur; bu {=-a} = {bb} demektir ve yanlıştır.`, `x < {a} iken {a} − x = ${PX("bb")}, yani 2x = {=a-bb}.`, "x = {x}; sağ taraf {=x+bb} olup negatif değildir, kök geçerlidir."],
           [`For x ≥ {a} the equation reads x − {a} = ${PX("bb")}, i.e. {=-a} = {bb}, which is false.`, `For x < {a}: {a} − x = ${PX("bb")}, so 2x = {=a-bb}.`, "x = {x}; the right side is {=x+bb}, not negative, so the root is valid."],
           [`Für x ≥ {a} lautet die Gleichung x − {a} = ${PX("bb")}, also {=-a} = {bb}, das ist falsch.`, `Für x < {a}: {a} − x = ${PX("bb")}, also 2x = {=a-bb}.`, "x = {x}; die rechte Seite ist {=x+bb}, nicht negativ, die Lösung gilt."])),
       K({ h: { min: 1, max: 8 }, a: "2 * h", x: "h", d1: "a", d2: "h + 1", d3: "3 * h", d4: "a + 1" }, [],
-        T(`|x − {a}| ≤ x eşitsizliğinin çözüm kümesindeki en küçük sayı kaçtır (şekil)?`,
-          `What is the smallest number in the solution set of |x − {a}| ≤ x (figure)?`,
-          `Was ist die kleinste Zahl der Lösungsmenge von |x − {a}| ≤ x (Abbildung)?`),
+        T(`Şekilde f(x) = |x − {a}| fonksiyonunun grafiği ile y = x doğrusu verilmiştir. f grafiğinin doğrunun altında ya da üzerinde kaldığı x değerlerinden en küçüğü kaçtır?`,
+          `The figure shows the graph of f(x) = |x − {a}| and the line y = x. What is the smallest x for which the graph of f lies on or below the line?`,
+          `Die Abbildung zeigt den Graphen von f(x) = |x − {a}| und die Gerade y = x. Was ist das kleinste x, für das der Graph von f auf oder unter der Geraden liegt?`),
         S(["Sağ taraf x olduğundan çözüm için x ≥ 0 olmalıdır.", "x ≥ {a} iken eşitsizlik x − {a} ≤ x olur ve hep doğrudur; x < {a} iken {a} − x ≤ x, yani x ≥ {h}.", "Çözüm kümesi x ≥ {h}; en küçük sayı {x}."],
           ["Because the right side is x, a solution needs x ≥ 0.", "For x ≥ {a} it reads x − {a} ≤ x, always true; for x < {a}, {a} − x ≤ x, so x ≥ {h}.", "The solution set is x ≥ {h}; its smallest number is {x}."],
           ["Weil rechts x steht, braucht eine Lösung x ≥ 0.", "Für x ≥ {a}: x − {a} ≤ x, stets wahr; für x < {a}: {a} − x ≤ x, also x ≥ {h}.", "Lösungsmenge x ≥ {h}; die kleinste Zahl ist {x}."])),
