@@ -916,4 +916,7 @@ QB.curriculum({
   "mat-9-torba-kolay": 9,
   "mat-9-harf-kart-kolay": 9,
   "mat-9-cark-zar-kolay": 9,
+  "mat-9-paydali-denklem": 9,
+  "mat-9-esitsizlik-orta": 9,
+  "mat-9-ifade-deger": 9,
 });
