@@ -961,4 +961,7 @@ QB.curriculum({
   "mat-10-asal-carpan-kolay": 10,
   "mat-10-ebob-ekok-kolay": 10,
   "mat-10-bolunme-kolay": 10,
+  "mat-10-bolen-toplam-orta": 10,
+  "mat-10-kalan-problem-orta": 10,
+  "mat-10-ebob-ekok-problem-orta": 10,
 });
