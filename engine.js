@@ -883,6 +883,11 @@
         if (d === undefined) d = inst.dec[body];
       }
       if (v instanceof NameRef) return wrap((NAMES[lang] || NAMES.tr)[v.i]);
+      // Sıfırdan farklı küçük değer "0" diye yazılmasın (ör. 8 μT = 0,000008 T); v1 metni dondurulmuş, değişmez
+      if (inst.ver !== 1 && typeof v === "number" && Math.abs(v) > 1e-10 && round(v, d ?? 4) === 0) {
+        v = Number(v.toPrecision(3));
+        d = Math.min(12, 2 - Math.floor(Math.log10(Math.abs(v))));
+      }
       return wrap(formatNum(v, d, lang));
     }).replace(NBSP_UNIT, "$1\u00A0").replace(NBSP_TRIG, "$1\u00A0");
   }

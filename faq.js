@@ -4,7 +4,7 @@ globalThis.QB_FAQ = {
   tr: [
     {
       q: "Bu site ne işe yarar?",
-      a: "Lise öğrencileri için fizik alıştırma ve sınav sorusu üretir. Her soru bir kalıptır: soru aynıdır, sayılar her öğrenci için farklıdır. Cevabını yazdıktan sonra doğru olup olmadığını hemen görürsün.",
+      a: "Lise öğrencileri için matematik ve fizikte alıştırma ve sınav sorusu üretir. Her soru bir kalıptır: soru aynıdır, sayılar her öğrenci için farklıdır. Cevabını yazdıktan sonra doğru olup olmadığını hemen görürsün.",
     },
     {
       q: "Neden arkadaşımın soruları benimkinden farklı?",
@@ -75,7 +75,7 @@ globalThis.QB_FAQ = {
   en: [
     {
       q: "What is this site for?",
-      a: "It generates physics practice and exam questions for high school students. Each question is a pattern: the question stays the same while the numbers change for every student. After you type your answer you immediately see whether it is right.",
+      a: "It generates maths and physics practice and exam questions for high school students. Each question is a pattern: the question stays the same while the numbers change for every student. After you type your answer you immediately see whether it is right.",
     },
     {
       q: "Why are my friend's questions different from mine?",
@@ -146,7 +146,7 @@ globalThis.QB_FAQ = {
   de: [
     {
       q: "Wofür ist diese Seite?",
-      a: "Sie erzeugt Physik-Übungs- und Prüfungsaufgaben für die Oberstufe. Jede Aufgabe ist ein Muster: Die Frage bleibt gleich, die Zahlen ändern sich für jeden Schüler. Nach der Eingabe siehst du sofort, ob deine Antwort stimmt.",
+      a: "Sie erzeugt Übungs- und Prüfungsaufgaben in Mathematik und Physik für die Oberstufe. Jede Aufgabe ist ein Muster: Die Frage bleibt gleich, die Zahlen ändern sich für jeden Schüler. Nach der Eingabe siehst du sofort, ob deine Antwort stimmt.",
     },
     {
       q: "Warum hat mein Mitschüler andere Aufgaben als ich?",
