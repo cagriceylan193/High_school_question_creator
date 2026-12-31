@@ -631,5 +631,6 @@
     "matematik-11-cokgen-kurgu.js": "11 ayt",
     "matematik-11-trig-grafik.js": "11 ayt",
     "matematik-11-ustel-kurgu.js": "11 ayt",
+    "matematik-11-log-denklem.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
