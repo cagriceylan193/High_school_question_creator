@@ -907,4 +907,7 @@ QB.curriculum({
   "mat-10-ikinci-cekilis": 10,
   "mat-10-kosullu-venn": 10,
   "mat-10-bagimsiz-tekrar": 10,
+  "mat-9-gruplanmis-veri": 9,
+  "mat-9-veri-donusum": 9,
+  "mat-9-ortalama-kosul": 9,
 });

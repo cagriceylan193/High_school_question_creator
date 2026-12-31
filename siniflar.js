@@ -646,5 +646,6 @@
     "matematik-9-mutlak-zor.js": "9 tyt",
     "matematik-9-cebir-zor.js": "9 tyt",
     "matematik-10-olasilik-zor-kosullu.js": "10 tyt",
+    "matematik-9-veri-zor-grup.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
