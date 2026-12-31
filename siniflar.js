@@ -663,5 +663,6 @@
     "matematik-11-trig-esitlik.js": "11 ayt",
     "matematik-11-ters-durum.js": "11 ayt",
     "matematik-11-veri-tablo.js": "11 ayt",
+    "matematik-11-fonksiyon-yineleme.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
