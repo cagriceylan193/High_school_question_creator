@@ -680,6 +680,7 @@
     "matematik-11-dortgen-oran.js",
     "matematik-11-log-geometri.js",
     "matematik-11-fonksiyon-duzenek.js",
+    "matematik-11-cokgen-aci.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

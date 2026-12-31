@@ -1066,4 +1066,8 @@ QB.curriculum({
   "mat-11-fonksiyon-duzenek-orta": 11,
   "mat-11-fonksiyon-duzenek-zor": 11,
   "yazili-mat-11-fonksiyon-duzenek": 11,
+  "mat-11-cokgen-aci-kolay": 11,
+  "mat-11-cokgen-aci-orta": 11,
+  "mat-11-cokgen-aci-zor": 11,
+  "yazili-mat-11-cokgen-aci": 11,
 });
