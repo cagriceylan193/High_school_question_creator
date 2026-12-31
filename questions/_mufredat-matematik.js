@@ -922,4 +922,8 @@ QB.curriculum({
   "mat-11-veri-deney-orta": 11,
   "mat-11-veri-deney-zor": 11,
   "yazili-mat-11-veri-deney": 11,
+  "mat-11-periyot-model-kolay": 11,
+  "mat-11-periyot-model-orta": 11,
+  "mat-11-periyot-model-zor": 11,
+  "yazili-mat-11-periyot-model": 11,
 });

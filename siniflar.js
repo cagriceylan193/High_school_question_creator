@@ -644,5 +644,6 @@
     "matematik-11-duzgun-cokgen.js": "11 ayt",
     "matematik-11-log-ozellik.js": "11 ayt",
     "matematik-11-veri-deney.js": "11 ayt",
+    "matematik-11-periyot-model.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
