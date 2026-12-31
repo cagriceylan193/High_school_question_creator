@@ -800,14 +800,16 @@
   }
 
   // Cevaba ya da başka bir şıkka %4'ten yakın düşen dolgu şıkkı (opts[from] ve sonrası) uzağa taşır; ör. 1641 nm ↔ 1640 nm.
-  // Rastgele sayı tüketmez: diğer şıklar, sıra ve doğru harf aynı kalır (#293). Yazarın çeldiricilerine dokunmaz.
-  const MIN_GAP = 0.04;
-  function spreadFillers(opts, from, key, keepSign, unit) {
+  // Rastgele sayı tüketmez: diğer şıklar, sıra ve doğru harf aynı kalır (#293).
+  // Yazarın çeldiricisi yalnız cevap yuvarlanmışsa ve fark %1'den küçükse taşınır (ör. 22,9 ↔ 23; #354): öğrencinin ara
+  // yuvarlaması yanlış şıkka düşebilir. Yakınlık bilerekse kalıba yakinCeldirici: true yazılır.
+  const MIN_GAP = 0.04, NEAR_AUTHOR = 0.01;
+  function spreadFillers(opts, from, key, keepSign, unit, rounded) {
     const a = opts[0], gap = Math.abs(a) * MIN_GAP;
     if (gap <= unit) return; // en küçük basamak farkı zaten yeterince büyük
     const clear = (v, i) => keepSign(v) && opts.every((o, j) => j === i || Math.abs(o - v) >= gap - unit * 1e-6);
-    for (let i = from; i < opts.length; i++) {
-      if (clear(opts[i], i)) continue;
+    for (let i = 1; i < opts.length; i++) {
+      if (i < from ? !rounded || Math.abs(opts[i] - a) >= Math.abs(a) * NEAR_AUTHOR : clear(opts[i], i)) continue;
       const side = opts[i] < a ? -1 : 1, start = Math.max(Math.abs(opts[i] - a), gap);
       for (let k = 0; k < 60; k++) {
         const dist = start + (gap * k) / 2;
@@ -853,7 +855,10 @@
       seen.add(v);
       opts.push(v);
     }
-    if (ver !== 1) spreadFillers(opts, nFixed, key, keepSign, unit);
+    if (ver !== 1) {
+      const rounded = !tpl.kesir && !(tpl.yakinCeldirici || (tpl.base && tpl.base.yakinCeldirici)) && Math.abs(answer - opts[0]) > 1e-9 * Math.max(1, Math.abs(answer));
+      spreadFillers(opts, nFixed, key, keepSign, unit, rounded);
+    }
     return shuffle(opts.map((v, i) => ({ v, correct: i === 0 })), rng);
   }
 
