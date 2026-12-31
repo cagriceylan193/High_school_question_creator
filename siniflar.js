@@ -626,5 +626,6 @@
     "matematik-10-kalan-tamkare-rakam.js": "10 tyt",
     "matematik-10-kumeli-satir-iliski.js": "10 tyt",
     "matematik-9-zar-siklik-kart.js": "9 tyt",
+    "matematik-9-aralik-parametre-kume.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

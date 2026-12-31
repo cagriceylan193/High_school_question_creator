@@ -847,4 +847,7 @@ QB.curriculum({
   "mat-9-iki-zar": 9,
   "mat-9-goreli-siklik": 9,
   "mat-9-kart-olay": 9,
+  "mat-9-aralik-tamsayi": 9,
+  "mat-9-aralik-parametre": 9,
+  "mat-9-kume-esitsizlik": 9,
 });
