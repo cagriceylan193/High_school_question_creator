@@ -922,4 +922,7 @@ QB.curriculum({
   "mat-10-fonksiyon-sema-kolay": 10,
   "mat-10-karesel-oteleme-kolay": 10,
   "mat-10-dogrusal-ters-kolay": 10,
+  "mat-9-kume-problem-kolay": 9,
+  "mat-9-aralik-uzunluk-kolay": 9,
+  "mat-9-kume-islem-kolay": 9,
 });
