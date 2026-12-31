@@ -656,5 +656,6 @@
     "matematik-11-ustel-durum.js": "11 ayt",
     "matematik-11-fonksiyon-simetri.js": "11 ayt",
     "matematik-11-dort-islem-durum.js": "11 ayt",
+    "matematik-11-log-karsilastirma.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
