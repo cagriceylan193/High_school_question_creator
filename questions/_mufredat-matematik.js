@@ -1000,4 +1000,5 @@ QB.curriculum({
   "mat-9-bagimsiz-olasilik-zor": 9,
   "mat-9-baglac-sayma-zor": 9,
   "mat-9-algoritma-izleme-zor": 9,
+  "mat-9-mutlak-aralik-zor": 9,
 });
