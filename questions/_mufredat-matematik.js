@@ -991,4 +991,7 @@ QB.curriculum({
   "mat-10-bolen-liste-kolay": 10,
   "mat-10-kalan-kolay": 10,
   "mat-10-asal-sayi-kolay": 10,
+  "mat-9-ucgen-kenar-sayma-zor": 9,
+  "mat-9-benzerlik-zor": 9,
+  "mat-9-donusum-zor": 9,
 });
