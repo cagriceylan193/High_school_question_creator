@@ -1050,4 +1050,8 @@ QB.curriculum({
   "mat-11-veri-sacilim-orta": 11,
   "mat-11-veri-sacilim-zor": 11,
   "yazili-mat-11-veri-sacilim": 11,
+  "mat-11-trig-geometri-kolay": 11,
+  "mat-11-trig-geometri-orta": 11,
+  "mat-11-trig-geometri-zor": 11,
+  "yazili-mat-11-trig-geometri": 11,
 });
