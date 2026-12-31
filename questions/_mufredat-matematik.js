@@ -1002,4 +1002,8 @@ QB.curriculum({
   "mat-11-yamuk-kurgu-orta": 11,
   "mat-11-yamuk-kurgu-zor": 11,
   "yazili-mat-11-yamuk-kurgu": 11,
+  "mat-11-ustel-log-grafik-kolay": 11,
+  "mat-11-ustel-log-grafik-orta": 11,
+  "mat-11-ustel-log-grafik-zor": 11,
+  "yazili-mat-11-ustel-log-grafik": 11,
 });

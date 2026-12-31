@@ -664,6 +664,7 @@
     "matematik-11-ters-durum.js",
     "matematik-11-veri-tablo.js",
     "matematik-11-yamuk-kurgu.js",
+    "matematik-11-ustel-log-grafik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
