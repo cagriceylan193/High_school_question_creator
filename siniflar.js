@@ -680,5 +680,6 @@
     "matematik-9-mantik-zor-uc.js": "9 tyt",
     "matematik-9-mutlak-aralik-zor.js": "9 tyt",
     "matematik-10-analitik-orta-iki.js": "10 tyt",
+    "matematik-10-olasilik-zor-dort.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
