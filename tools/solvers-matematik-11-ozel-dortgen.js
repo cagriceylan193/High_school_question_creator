@@ -40,11 +40,13 @@ S["yazili-mat-11-ozel-dortgen"] = { parts: (() => {
   // E başlangıç noktası: B = (g, 0), C noktası |CE| ve |CB| uzunluklarından
   const P2 = (s) => { const g = s.a - s.c, x = kok((t) => t * t - (t - g) * (t - g) - (s.l * s.l - s.m * s.m), -1e4, 1e4), h = Math.sqrt(s.l * s.l - x * x); return { E: [0, 0], B: [g, 0], C: [x, h], A: [-s.c, 0], D: [x - s.c, h] }; };
   const P3 = (s) => { const M = [s.a / 2, 0], D = [0, s.a], C = [s.a, s.a], G = [0, kok((y) => uz([0, y], M) - uz([0, y], D), 0, s.a)], H = [s.a, kok((y) => uz([s.a, y], M) - uz([s.a, y], D), 0, s.a)], C1 = yans(C, G, H), N = kes(M, C1, [s.a, 0], C); return { G, H, N }; };
+  // eşkenar dörtgenin yarım düşey köşegeni: kenar s, yarım yatay köşegen g iken uzunluk koşulundan
+  const yari = (s, g) => kok((y) => uz([g, 0], [0, y]) - s.s, 0, s.s);
   const hole = (s) => [[-s.q, 0], [0, -s.p], [s.q, 0], [0, s.p]];
   return {
-    0: (s) => yuv([() => { const k = P1(s); return aci(k.F, k.D, k.C); }, () => { const k = P2(s); return uz(k.E, k.B) + uz(k.B, k.C) + uz(k.C, k.E); }, () => uz([0, 0], P3(s).G), () => alan([[0, 0], [s.a, 0], [s.c, s.h], [0, s.h]]), () => { const h = hole(s); return h.reduce((t, p, i) => t + uz(p, h[(i + 1) % 4]), 0); }][s.kurgu - 1](), 5),
-    1: (s) => yuv([() => { const k = P1(s); return aci(k.B, k.C, k.E) + aci(k.D, k.C, k.F); }, () => P2(s).C[1], () => uz([s.a, 0], P3(s).N), () => kok((x) => alan([[0, 0], [x, 0], [0, s.h]]) - alan([[0, 0], [s.a, 0], [s.c, s.h], [0, s.h]]) / 2, 0, s.a), () => alan(hole(s))][s.kurgu - 1](), 5),
-    2: (s) => yuv([() => { const k = P1(s); return aci(k.A, k.E, k.C) + aci(k.A, k.F, k.C); }, () => { const k = P2(s); return alan([k.A, k.B, k.C, k.D]); }, () => uz([s.a, s.a], P3(s).H), () => { const x = (s.a + s.c) / 2; return uz([x, 0], [0, s.h]); }, () => s.w * s.t - alan(hole(s))][s.kurgu - 1](), 5),
+    0: (s) => yuv([() => { const k = P1(s); return aci(k.F, k.D, k.C); }, () => { const k = P2(s); return uz(k.E, k.B) + uz(k.B, k.C) + uz(k.C, k.E); }, () => uz([0, 0], P3(s).G), () => 2 * s.n * yari(s, s.q), () => { const h = hole(s); return h.reduce((t, p, i) => t + uz(p, h[(i + 1) % 4]), 0); }][s.kurgu - 1](), 5),
+    1: (s) => yuv([() => { const k = P1(s); return aci(k.B, k.C, k.E) + aci(k.D, k.C, k.F); }, () => P2(s).C[1], () => uz([s.a, 0], P3(s).N), () => { const y = yari(s, s.q); return s.n * alan([[s.q, 0], [0, y], [-s.q, 0], [0, -y]]); }, () => alan(hole(s))][s.kurgu - 1](), 5),
+    2: (s) => yuv([() => { const k = P1(s); return aci(k.A, k.E, k.C) + aci(k.A, k.F, k.C); }, () => { const k = P2(s); return alan([k.A, k.B, k.C, k.D]); }, () => uz([s.a, s.a], P3(s).H), () => 2 * s.n * (yari(s, s.p) - yari(s, s.q)), () => s.w * s.t - alan(hole(s))][s.kurgu - 1](), 5),
   };
 })() };
 module.exports = S;

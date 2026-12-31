@@ -40,7 +40,7 @@ S["yazili-mat-11-bileske-model"] = { parts: (() => {
   const b = (s) => (t) => { const u = s.a + s.b * t; return u >= s.L ? u - s.k : u; };
   return {
     0: (s) => yuv([() => h(s)(s.t), () => P(s)(2 * s.a), () => g(s)(s.w), () => kok((x) => k(s)(x) - s.v, s.a + 1e-9, s.a + 1e4), () => b(s)(s.t1)][s.kurgu - 1](), 5),
-    1: (s) => yuv([() => h(s)(0) - h(s)(1), () => { const f = P(s); let m = Infinity, M = -Infinity; for (let i = 0; i <= 8000; i++) { const u = f(i / 1000); m = Math.min(m, u); M = Math.max(M, u); } return M - m; }, () => g(s)(s.a * s.z + s.b), () => { const r = [kok((x) => k(s)(x) - x, -1e4, s.a - 1e-9), kok((x) => k(s)(x) - x, s.a + 1e-9, 1e4)]; return r[0] + r[1]; }, () => b(s)(s.t0)][s.kurgu - 1](), 5),
+    1: (s) => yuv([() => h(s)(0) - h(s)(1), () => { const f = P(s); let m = Infinity, M = -Infinity; for (let i = 0; i <= 8000; i++) { const u = f(i / 1000); m = Math.min(m, u); M = Math.max(M, u); } return M - m; }, () => g(s)(s.a * s.z + s.b), () => kok((x) => k(s)(x) - x, s.a + 1e-9, 1e4), () => b(s)(s.t0)][s.kurgu - 1](), 5),
     2: (s) => yuv([() => kok((t) => h(s)(t), 0, 1e4), () => say(s), () => { let m = Infinity; for (let i = -2000; i <= 2000; i++) m = Math.min(m, g(s)(i / 100)); return m; }, () => k(s)(k(s)(k(s)(s.u))), () => { for (let t = 1; t <= 60; t++) if (b(s)(t) === s.a + s.b * s.t2 - s.k) return t; return NaN; }][s.kurgu - 1](), 5),
   };
 })() };
