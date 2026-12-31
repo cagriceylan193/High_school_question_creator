@@ -998,4 +998,6 @@ QB.curriculum({
   "mat-9-denklem-kurma-zor": 9,
   "mat-9-oruntu-zor": 9,
   "mat-9-bagimsiz-olasilik-zor": 9,
+  "mat-9-baglac-sayma-zor": 9,
+  "mat-9-algoritma-izleme-zor": 9,
 });
