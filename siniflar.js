@@ -676,5 +676,6 @@
     "matematik-11-dortgen-hareket.js": "11 ayt",
     "matematik-11-ustel-surec.js": "11 ayt",
     "matematik-11-dortgen-oran.js": "11 ayt",
+    "matematik-11-log-geometri.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
