@@ -913,4 +913,7 @@ QB.curriculum({
   "mat-10-kenarortay-kolay": 10,
   "mat-10-aciortay-kolay": 10,
   "mat-10-teget-cevrel-kolay": 10,
+  "mat-9-torba-kolay": 9,
+  "mat-9-harf-kart-kolay": 9,
+  "mat-9-cark-zar-kolay": 9,
 });

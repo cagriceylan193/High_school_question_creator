@@ -648,6 +648,7 @@
     "matematik-10-olasilik-zor-kosullu.js",
     "matematik-9-veri-zor-grup.js",
     "matematik-10-yardimci-eleman-kolay.js",
+    "matematik-9-olasilik-kolay-uc.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
