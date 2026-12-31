@@ -640,6 +640,7 @@
     "matematik-9-kume-zor.js",
     "matematik-10-trig-kolay.js",
     "matematik-9-olasilik-zor.js",
+    "matematik-10-veri-zor-tablo.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

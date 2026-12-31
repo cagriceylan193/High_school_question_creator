@@ -889,4 +889,7 @@ QB.curriculum({
   "mat-9-geri-koymadan-uc": 9,
   "mat-9-iki-zar-birlesim": 9,
   "mat-9-olasilik-karsilastirma": 9,
+  "mat-10-yuzdeden-tablo": 10,
+  "mat-10-iliski-guc": 10,
+  "mat-10-yigili-sutun": 10,
 });
