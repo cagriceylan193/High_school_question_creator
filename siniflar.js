@@ -623,5 +623,10 @@
     "matematik-10-icerme-faktoriyel-teget.js": "10 tyt",
     "matematik-11-esas-ln-sekizgen.js": "11 ayt",
     "matematik-11-tersustel-ickare-trigsayi.js": "11 ayt",
+    "matematik-10-kalan-tamkare-rakam.js": "10 tyt",
+    "matematik-10-kumeli-satir-iliski.js": "10 tyt",
+    "matematik-9-zar-siklik-kart.js": "9 tyt",
+    "matematik-9-aralik-parametre-kume.js": "9 tyt",
+    "matematik-10-rasyonel-dogrusal-karesel.js": "10 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
