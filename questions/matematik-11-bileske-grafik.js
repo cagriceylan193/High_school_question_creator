@@ -61,6 +61,8 @@
 
   // ---------- 1) kolay ----------
   const AR6 = artanlar(9, 7);
+  // en az iki ayrı yerde dik çıkan artan diziler (grafik y = x gibi görünmesin)
+  const AR3 = AR6.filter((L) => L.filter((v, i) => i > 0 && v - L[i - 1] > 1).length >= 2);
   const T5 = uret(5101, 70, (z) => { const F = yuru(z, 7, 0, 9, 4), G = AR6[z(0, AR6.length - 1)], a = z(1, 6), m = G.indexOf(F[a]); return ayrik(F, G) && m >= 1 && m !== a && farkli([m, F[a], a, G[a], m + 1]) && m + 1 > 0 && G[a] > 0 && F[a] > 0 ? { F, G, a, m } : null; });
   const T4 = uret(4101, 60, (z) => ({ F: yuru(z, 7, 1, 7) }));
   const f7 = (ad, e) => oku(ad, 7, e);
@@ -73,7 +75,7 @@
       ["f fonksiyonunun tanım kümesi [{a}, {=a+p+q}], g fonksiyonunun tanım kümesi [{=a+p}, {=a+p+q+r}] aralığıdır (grafikler şekilde). f + g fonksiyonunun tanım kümesinde kaç tam sayı vardır?", "The domain of f is [{a}, {=a+p+q}] and the domain of g is [{=a+p}, {=a+p+q+r}] (graphs in the figure). How many integers does the domain of f + g contain?", "Die Definitionsmenge von f ist [{a}, {=a+p+q}], die von g ist [{=a+p}, {=a+p+q+r}] (Graphen in der Abbildung). Wie viele ganze Zahlen enthält die Definitionsmenge von f + g?"],
       [["f + g yalnız iki fonksiyonun da tanımlı olduğu x değerlerinde tanımlıdır.", "f + g is defined only where both functions are defined.", "f + g ist nur dort definiert, wo beide Funktionen definiert sind."], "[{a}, {=a+p+q}] ∩ [{=a+p}, {=a+p+q+r}] = [{=a+p}, {=a+p+q}]", ["Tam sayılar {=a+p}, …, {=a+p+q}: {y} tane", "The integers {=a+p}, …, {=a+p+q} are {y} numbers.", "Die ganzen Zahlen {=a+p}, …, {=a+p+q} sind {y} Stück."]], {
         figure: (u, f) => { const c = u.a + u.p, b = c + u.q, d = b + u.r; return graf(f, { n: d, hi: 7, bx: 24, s: [{ p: [[u.a, 1], [Math.floor((u.a + b) / 2), 3], [b, 2]], cls: "plot", ad: "f" }, { p: [[c, 5], [Math.ceil((c + d) / 2), 4], [d, 6]], cls: "ln thick", ad: "g" }] }); } }),
-    K({ j: ar(1, AR6.length), ...degisken(AR6, "v", (k) => k), i: ar(1, 3), k: ar(4, 6) }, "i + k", [`${oku("v", 7, "i")} + ${oku("v", 7, "k")}`, "i * k", "k - i", "i + k + 1"], [`${oku("v", 7, "i")} != i`, `${oku("v", 7, "k")} != k`],
+    K({ j: ar(1, AR3.length), ...degisken(AR3, "v", (k) => k), i: ar(1, 3), k: ar(4, 6) }, "i + k", [`${oku("v", 7, "i")} + ${oku("v", 7, "k")}`, "i * k", "k - i", "i + k + 1"], [`${oku("v", 7, "i")} != i`, `${oku("v", 7, "k")} != k`],
       ["Şekilde bire bir ve örten f fonksiyonunun tersi olan f<sup>−1</sup> fonksiyonunun grafiği verilmiştir (köşeler ızgara noktalarındadır). f({=" + oku("v", 7, "i") + "}) + f({=" + oku("v", 7, "k") + "}) kaçtır?", "The figure shows the graph of f<sup>−1</sup>, the inverse of a one-to-one and onto function f (the corners are grid points). What is f({=" + oku("v", 7, "i") + "}) + f({=" + oku("v", 7, "k") + "})?", "Die Abbildung zeigt den Graphen von f<sup>−1</sup>, der Umkehrfunktion einer bijektiven Funktion f (die Eckpunkte sind Gitterpunkte). Wie groß ist f({=" + oku("v", 7, "i") + "}) + f({=" + oku("v", 7, "k") + "})?"],
       [["f(a) = b olması f<sup>−1</sup>(b) = a demektir: grafikte değeri a olan noktanın apsisi aranır.", "f(a) = b means f<sup>−1</sup>(b) = a: look for the x-value where the graph has height a.", "f(a) = b bedeutet f<sup>−1</sup>(b) = a: gesucht ist die Stelle, an der der Graph die Höhe a hat."], "f<sup>−1</sup>({i}) = {=" + oku("v", 7, "i") + "}, f<sup>−1</sup>({k}) = {=" + oku("v", 7, "k") + "}", "{i} + {k} = {y}"], {
         figure: (u, f) => { const V = liste(u, "v", 7); return graf(f, { n: 6, hi: 10, by: 20, s: [cizgi(V, "plot", "f⁻¹")] }); } }),
