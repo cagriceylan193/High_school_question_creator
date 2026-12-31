@@ -892,4 +892,7 @@ QB.curriculum({
   "mat-10-yuzdeden-tablo": 10,
   "mat-10-iliski-guc": 10,
   "mat-10-yigili-sutun": 10,
+  "mat-9-iki-dogru-alan": 9,
+  "mat-9-iki-kosul-dogrusal": 9,
+  "mat-9-model-karsilastirma": 9,
 });

@@ -641,5 +641,6 @@
     "matematik-10-trig-kolay.js": "10 tyt",
     "matematik-9-olasilik-zor.js": "9 tyt",
     "matematik-10-veri-zor-tablo.js": "10 tyt",
+    "matematik-9-fonksiyon-zor-dogru.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
