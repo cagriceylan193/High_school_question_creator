@@ -901,4 +901,7 @@ QB.curriculum({
   "mat-9-mutlak-uzaklik-toplam": 9,
   "mat-9-mutlak-cift-esitsizlik": 9,
   "mat-9-mutlak-grafik-kesisim": 9,
+  "mat-9-ozdeslik-sayisal": 9,
+  "mat-9-oran-denklem": 9,
+  "mat-9-esitsizlik-tam-sayi": 9,
 });
