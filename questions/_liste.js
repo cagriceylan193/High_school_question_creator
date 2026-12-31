@@ -679,6 +679,7 @@
     "matematik-9-olasilik-zor-dort.js",
     "matematik-9-mantik-zor-uc.js",
     "matematik-9-mutlak-aralik-zor.js",
+    "matematik-10-analitik-orta-iki.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
