@@ -865,4 +865,7 @@ QB.curriculum({
   "mat-9-liste-ornek-uzay": 9,
   "mat-9-uc-asamali-agac": 9,
   "mat-9-deney-teori": 9,
+  "mat-9-histogram-sinif": 9,
+  "mat-9-ceyrek-acikligi": 9,
+  "mat-9-orneklem-evren": 9,
 });

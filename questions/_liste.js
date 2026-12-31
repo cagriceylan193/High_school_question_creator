@@ -632,6 +632,7 @@
     "matematik-10-karekok-maliyet-oteleme.js",
     "matematik-9-isaret-maksmin-mutlakparca.js",
     "matematik-9-ornekuzay-agac-deney.js",
+    "matematik-9-histogram-ceyrek-orneklem.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
