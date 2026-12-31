@@ -59,7 +59,7 @@ S["yazili-mat-11-veri-kurgu"] = { parts: {
     () => { const b = [s.h + s.g + s.k, s.h + s.g + s.k - s.e - 3], k = [s.h + s.e, s.h]; return top(b) / b.length - top(k) / k.length; },
     () => { const A = SIKI[s.q - 1], B = GEVSEK[s.r - 1], sec = top(A.map(Math.abs)) < top(B.map(Math.abs)) ? 0 : 1; return sec === 0 ? s.p + s.n : NaN; },
     () => { let x = 0; while (s.m * x + s.n < s.m * s.k + s.n) x++; return x; },
-    () => Math.max(...boy(s).map((t) => Math.abs(t - ort(s)))),
+    () => Math.max(...boy(s).map((t) => Math.abs(ort(s) + s.w * (t - ort(s)) - ort(s)))),
   ][s.kurgu - 1](), 4),
 } };
 module.exports = S;
