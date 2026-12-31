@@ -988,4 +988,7 @@ QB.curriculum({
   "mat-9-uslu-ifade-zor": 9,
   "mat-9-koklu-ifade-zor": 9,
   "mat-9-aralik-kume-zor": 9,
+  "mat-10-bolen-liste-kolay": 10,
+  "mat-10-kalan-kolay": 10,
+  "mat-10-asal-sayi-kolay": 10,
 });
