@@ -671,6 +671,7 @@
     "matematik-11-log-sayma.js",
     "matematik-11-cokgen-durum.js",
     "matematik-11-fonksiyon-optimum.js",
+    "matematik-11-dortgen-hareket.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

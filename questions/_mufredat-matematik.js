@@ -1030,4 +1030,8 @@ QB.curriculum({
   "mat-11-fonksiyon-optimum-orta": 11,
   "mat-11-fonksiyon-optimum-zor": 11,
   "yazili-mat-11-fonksiyon-optimum": 11,
+  "mat-11-dortgen-hareket-kolay": 11,
+  "mat-11-dortgen-hareket-orta": 11,
+  "mat-11-dortgen-hareket-zor": 11,
+  "yazili-mat-11-dortgen-hareket": 11,
 });

@@ -671,5 +671,6 @@
     "matematik-11-log-sayma.js": "11 ayt",
     "matematik-11-cokgen-durum.js": "11 ayt",
     "matematik-11-fonksiyon-optimum.js": "11 ayt",
+    "matematik-11-dortgen-hareket.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
