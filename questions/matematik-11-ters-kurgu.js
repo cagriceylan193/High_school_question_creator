@@ -122,7 +122,7 @@
     K({ a: ar(2, 5), b: ar(1, 9), k: ar(2, 9), d: ar(1, 12) }, "a * a * k / d + b", ["b + d", "a * k / d + b", "a * a * k / d", "a * a * k / d + a * b"], [TAM("a * a * k / d", 2), "d * d != a * a * k"],
       ["x ≠ 0 için f(x) = {k}/x, her x için g(x) = {a}x + {b} ve h = g ∘ f ∘ g⁻¹ olsun (şekil bir kez h uygulamayı gösterir). (h ∘ h ∘ h)({=b+d}) kaçtır?", "Let f(x) = {k}/x for x ≠ 0, g(x) = {a}x + {b}, and h = g ∘ f ∘ g⁻¹ (the figure shows one application of h). What is (h ∘ h ∘ h)({=b+d})?", "Sei f(x) = {k}/x für x ≠ 0, g(x) = {a}x + {b} und h = g ∘ f ∘ g⁻¹ (die Abbildung zeigt eine Anwendung von h). Wie groß ist (h ∘ h ∘ h)({=b+d})?"],
       [["f(f(x)) = x olduğundan h ∘ h = g ∘ f ∘ f ∘ g⁻¹ birim fonksiyondur; h ∘ h ∘ h = h.", "Since f(f(x)) = x, h ∘ h = g ∘ f ∘ f ∘ g⁻¹ is the identity; so h ∘ h ∘ h = h.", "Wegen f(f(x)) = x ist h ∘ h = g ∘ f ∘ f ∘ g⁻¹ die Identität; also h ∘ h ∘ h = h."], "g⁻¹({=b+d}) = {d} / {a}", "f({d}/{a}) = {=a*k} / {d}", "g({=a*k} / {d}) = {=a*a*k} / {d} + {b} = {=y:2}"], { decimals: 2,
-        figure: (u, f) => kutular(f, [[f.n(u.b + u.d), 34], ["g⁻¹", 38], ["f", 34], ["g", 34], ["h", 34]], 280) }),
+        figure: (u, f) => kutular(f, [[f.n(u.b + u.d), 34], ["g⁻¹", 38], ["f", 34], ["g", 34], [`h(${f.n(u.b + u.d)})`, 44]], 280) }),
   ]);
 
   // ---------- 4) açık uçlu ----------
