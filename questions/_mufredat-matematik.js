@@ -982,4 +982,8 @@ QB.curriculum({
   "mat-11-log-karsilastirma-orta": 11,
   "mat-11-log-karsilastirma-zor": 11,
   "yazili-mat-11-log-karsilastirma": 11,
+  "mat-11-ters-durum-kolay": 11,
+  "mat-11-ters-durum-orta": 11,
+  "mat-11-ters-durum-zor": 11,
+  "yazili-mat-11-ters-durum": 11,
 });
