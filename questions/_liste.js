@@ -623,6 +623,10 @@
     "matematik-10-icerme-faktoriyel-teget.js",
     "matematik-11-esas-ln-sekizgen.js",
     "matematik-11-tersustel-ickare-trigsayi.js",
+    "matematik-11-dortgen-kurgu.js",
+    "matematik-11-trig-kurgu.js",
+    "matematik-11-log-kurgu.js",
+    "matematik-11-fonksiyon-kurgu.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

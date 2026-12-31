@@ -623,5 +623,9 @@
     "matematik-10-icerme-faktoriyel-teget.js": "10 tyt",
     "matematik-11-esas-ln-sekizgen.js": "11 ayt",
     "matematik-11-tersustel-ickare-trigsayi.js": "11 ayt",
+    "matematik-11-dortgen-kurgu.js": "11 ayt",
+    "matematik-11-trig-kurgu.js": "11 ayt",
+    "matematik-11-log-kurgu.js": "11 ayt",
+    "matematik-11-fonksiyon-kurgu.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
