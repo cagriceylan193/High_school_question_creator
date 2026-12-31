@@ -854,4 +854,8 @@ QB.curriculum({
   "mat-11-fonksiyon-kurgu-orta": 11,
   "mat-11-fonksiyon-kurgu-zor": 11,
   "yazili-mat-11-fonksiyon-kurgu": 11,
+  "mat-11-trig-grafik-kolay": 11,
+  "mat-11-trig-grafik-orta": 11,
+  "mat-11-trig-grafik-zor": 11,
+  "yazili-mat-11-trig-grafik": 11,
 });
