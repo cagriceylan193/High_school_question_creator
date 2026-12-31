@@ -636,6 +636,7 @@
     "matematik-10-model-kolay.js",
     "matematik-9-mutlak-kolay.js",
     "matematik-10-veri-kolay.js",
+    "matematik-10-cebir-kolay.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

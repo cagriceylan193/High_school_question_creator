@@ -877,4 +877,7 @@ QB.curriculum({
   "mat-10-iki-yonlu-okuma": 10,
   "mat-10-kosullu-oran-kolay": 10,
   "mat-10-kumeli-sutun-okuma": 10,
+  "mat-10-karesel-denklem-kolay": 10,
+  "mat-10-karekok-denklem-kolay": 10,
+  "mat-10-rasyonel-denklem-kolay": 10,
 });
