@@ -986,4 +986,8 @@ QB.curriculum({
   "mat-11-dortgen-koordinat-orta": 11,
   "mat-11-dortgen-koordinat-zor": 11,
   "yazili-mat-11-dortgen-koordinat": 11,
+  "mat-11-trig-esitlik-kolay": 11,
+  "mat-11-trig-esitlik-orta": 11,
+  "mat-11-trig-esitlik-zor": 11,
+  "yazili-mat-11-trig-esitlik": 11,
 });
