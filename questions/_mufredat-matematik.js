@@ -979,4 +979,7 @@ QB.curriculum({
   "mat-10-kosinus-teoremi-zor": 10,
   "mat-10-ozdeslik-zor": 10,
   "mat-10-ucgen-alan-trig-zor": 10,
+  "mat-10-ebob-ekok-cift-zor": 10,
+  "mat-10-bolen-ileri-zor": 10,
+  "mat-10-kuvvet-bolunme-zor": 10,
 });
