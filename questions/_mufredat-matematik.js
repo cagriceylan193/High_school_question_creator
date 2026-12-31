@@ -958,4 +958,7 @@ QB.curriculum({
   "mat-9-dongu-sonuc-orta": 9,
   "mat-9-akis-karar-orta": 9,
   "mat-9-oruntu-adim-orta": 9,
+  "mat-10-asal-carpan-kolay": 10,
+  "mat-10-ebob-ekok-kolay": 10,
+  "mat-10-bolunme-kolay": 10,
 });
