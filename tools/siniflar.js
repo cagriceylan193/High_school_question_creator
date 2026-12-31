@@ -200,8 +200,13 @@ function run(opt = {}) {
   return { errors, warnings, summary: `Sınıfa göre yükleme: ${Object.keys(map).length} dosya haritada, ${errors.length} hata` };
 }
 
-// Ana sayfa verisi: home.js'in konu kartları (UI.topicKeys sırası, bağlantıdaki sınıf) ve canlı örnek havuzunun
-// ilk kalıplarının dosyaları. home.js aynı kuralı yedek olarak tarayıcıda da uygular (konular.js yoksa).
+// Ana sayfadaki örnek soru: kısa metinli, şekilli, çoktan seçmeli kalıplar; sırayla gösterilir ("Başka örnek").
+const ORNEK = {
+  fizik: ["fiz-hareket-vt-alan", "fiz-elektrik-paralel", "fiz-kuvvet-iki-blok", "fiz12-momentum-pt-grafik-net-kuvvet", "fiz-optik-golge", "fiz-dalga-yay"],
+  matematik: ["mat-tyt-cember-daire", "mat-12-integral-ortalama", "mat-10-carkifelek", "mat-11-dogru-eksen-ucgen", "mat-9-venn-uc", "mat-9-ucgen-dis-aci"],
+};
+
+// Ana sayfa verisi (home.js): konu kartları (UI.topicKeys sırası, bağlantıdaki sınıf) ve örnek kalıplar [id, dosya].
 function anaSayfa(full) {
   const QB = full.QB, I18N = full.ctx.QB_I18N || {};
   const order = Object.keys((I18N.tr && I18N.tr.topics) || {});
@@ -219,12 +224,16 @@ function anaSayfa(full) {
     if (inG(group) * 2 < inG(most)) group = most;
     return [key, group];
   });
-  const pool = act.filter((x) => !x.figure && ["mc", "open"].includes(QB.kindOf(x))).slice(0, 12);
-  const ornek = [...new Set(pool.map((t) => full.fileOf.get(t.id)))];
+  const ornek = {};
+  for (const [ders, ids] of Object.entries(ORNEK)) ornek[ders] = ids.map((id) => {
+    const t = act.find((x) => x.id === id);
+    if (!t || QB.kindOf(t) !== "mc") throw new Error(`ana sayfa örneği '${id}' yok ya da test sorusu değil (tools/siniflar.js → ORNEK)`);
+    return [id, full.fileOf.get(id)];
+  });
   return { konular, ornek };
 }
 function anaText(a) {
-  return `// Ana sayfa: konu kartları [konu, bağlantıdaki sınıf] ve canlı örnek kalıplarının dosyaları.
+  return `// Ana sayfa: konu kartları [konu, bağlantıdaki sınıf] ve örnek sorular [kalıp, dosya].
 // ELLE DÜZENLEME: node tools/siniflar.js --yaz üretir; check.js güncelliğini denetler. Kullanan: home.js.
 (function (g) {
   "use strict";
