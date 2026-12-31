@@ -259,7 +259,7 @@
   }
   $("resumeBtn").addEventListener("click", () => {
     const d0 = loadSaved();
-    qbSinifYukle(d0 && QB.GROUPS.includes(d0.group) ? [d0.group] : "hepsi", resume);
+    qbSinifYukle(d0 && QB.GROUPS.includes(d0.group) ? [d0.group] : "hepsi", resume, (d0 && d0.subject) || "*");
   });
   function resume() {
     const d = loadSaved();

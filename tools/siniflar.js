@@ -6,8 +6,12 @@
 //   node tools/siniflar.js           denetle (check.js de çağırır)
 // Haritada olmayan dosya her grupta yüklenir (güvenli varsayılan; yalnız indirme büyür). Kalıbı olmayan ya da
 // hiçbir gruba girmeyen dosya "*" (her zaman) yazılır: başka dosyaların kullandığı yardımcıları tanımlayabilir.
-// Denetim: (1) her dosyanın kalıpları haritadaki gruplarına uyar; (2) her grup için yalnız o grubun dosyaları
-// yüklenince havuz, sorular ve sınavlar tüm dosyalar yüklendiğindekiyle birebir aynıdır.
+// Ders: dosya adının başı dersi söyler ("matematik-…" matematik, "fizik…" fizik); sayfa yalnız seçili dersin
+// dosyalarını indirir. Bu yüzden ders adıyla başlayan dosyada yalnız o dersin kalıbı olur (denetlenir).
+// Denetim: (1) her dosyanın kalıpları haritadaki gruplarına ve adındaki derse uyar; (2) her ders × grup için
+// yalnız o dosyalar yüklenince havuz, sorular ve sınavlar tüm dosyalar yüklendiğindekiyle birebir aynıdır.
+// Ana sayfa (konular.js, --yaz üretir): konu kartları ve bağlantıları, canlı örneğin dosyaları; ana sayfa böylece
+// soru bankasını indirmeden açılır.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -15,6 +19,12 @@ const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "siniflar.js");
+const OUT_ANA = path.join(ROOT, "konular.js");
+// Dosyanın dersi adından (questions/_liste.js'teki sinifaGore ile aynı kural); ders adıyla başlamıyorsa null (her ders)
+function dersOf(f, SUBJECTS) {
+  const m = /^([a-zçğıöşü]+)[-.]/.exec(f);
+  return m && SUBJECTS.includes(m[1]) ? m[1] : null;
+}
 
 // sorular.html sırasıyla motor + liste; dosya: true → yükle (yoksa hepsi)
 function load(root, want) {
@@ -71,14 +81,15 @@ function sig(QB, items) {
 }
 
 // Bir grubun yalnız kendi dosyalarıyla yüklenmiş hâli tam yüklemeyle aynı mı?
-function compareGroup(full, map, g, errors, seeds) {
-  const need = (f) => !(f in map) || map[f] === "*" || map[f].split(" ").includes(g);
+function compareGroup(full, map, g, errors, seeds, subj) {
+  const S = full.QB.SUBJECTS;
+  const need = (f) => !(f in map) || map[f] === "*" || (map[f].split(" ").includes(g) && (!dersOf(f, S) || dersOf(f, S) === subj));
   const sub = load(ROOT, need);
-  if (sub.QB.problems.length) errors.push(`siniflar: ${g} grubu tek başına yüklenince ${sub.QB.problems.length} kalıp reddedildi (ilk: ${sub.QB.problems[0].id}: ${sub.QB.problems[0].message})`);
-  const a = full.QB.poolFor(g, "*").map((t) => t.id), b = sub.QB.poolFor(g, "*").map((t) => t.id);
+  if (sub.QB.problems.length) errors.push(`siniflar: ${g} grubu (${subj}) tek başına yüklenince ${sub.QB.problems.length} kalıp reddedildi (ilk: ${sub.QB.problems[0].id}: ${sub.QB.problems[0].message})`);
+  const a = full.QB.poolFor(g, subj).map((t) => t.id), b = sub.QB.poolFor(g, subj).map((t) => t.id);
   if (a.join() !== b.join()) {
     const eksik = a.filter((id) => !b.includes(id));
-    errors.push(`siniflar: ${g} grubunun havuzu tek başına yüklenince farklı (${a.length} ↔ ${b.length}; eksik ilk: ${eksik.slice(0, 3).join(", ")}). node tools/siniflar.js --yaz`);
+    errors.push(`siniflar: ${g} grubunun (${subj}) havuzu tek başına yüklenince farklı (${a.length} ↔ ${b.length}; eksik ilk: ${eksik.slice(0, 3).join(", ")}). node tools/siniflar.js --yaz`);
     return;
   }
   const byId = (QB) => new Map(QB.templates.map((t) => [t.id, t]));
@@ -94,8 +105,8 @@ function compareGroup(full, map, g, errors, seeds) {
       }
     }
   }
-  // Sınavlar: her ders × birkaç ayar × iki sürüm
-  for (const subj of full.QB.SUBJECTS) {
+  // Sınavlar: birkaç ayar × iki sürüm
+  {
   const topics = [...new Set(full.QB.poolFor(g, subj).map((t) => full.QB.topicOf(t)))];
   const sets = [
     { count: 10 }, { count: 30 }, { count: 44, levels: [2] }, { count: 8, topics: topics.slice(0, 1) },
@@ -124,21 +135,25 @@ function zincir(full, map, errors) {
   let cur = -1, n = 0;
   const add0 = QB.add;
   QB.add = function (tpl) { if (tpl && typeof tpl === "object") key.set(tpl, cur * 1e6 + n++); return add0.apply(this, arguments); };
-  const done = new Set();
-  const need = (f, set) => !(f in map) || map[f] === "*" || map[f].split(" ").some((x) => set.has(x));
+  const done = [];
+  const S = QB.SUBJECTS;
+  const need = (f, g, subj) => !(f in map) || map[f] === "*" || (map[f].split(" ").includes(g) && (!dersOf(f, S) || dersOf(f, S) === subj));
   const yuklu = new Set();
-  for (const g of [...QB.GROUPS].reverse()) {
-    done.add(g);
+  // Ders × grup çiftleri ters sırada (önce son dersin son grubu): tarayıcıda dersler ve sınıflar ayrı ayrı iner
+  const pairs = [];
+  for (const subj of S) for (const g of QB.GROUPS) pairs.push([subj, g]);
+  for (const [subj, g] of pairs.reverse()) {
+    done.push([subj, g]);
     for (const f of LISTE) {
-      if (yuklu.has(f) || !need(f, new Set([g]))) continue;
+      if (yuklu.has(f) || !need(f, g, subj)) continue;
       yuklu.add(f);
       cur = LISTE.indexOf(f);
       run("questions/" + f);
     }
     QB.templates.sort((a, b) => (key.has(a) ? key.get(a) : Infinity) - (key.has(b) ? key.get(b) : Infinity));
-    for (const x of done) {
-      if (full.QB.poolFor(x, "*").map((t) => t.id).join() !== QB.poolFor(x, "*").map((t) => t.id).join()) {
-        errors.push(`siniflar: gruplar sırayla yüklenince ${x} havuzunun sırası tam yüklemeden farklı (${[...done].join(", ")} sonrası)`);
+    for (const [s2, x] of done) {
+      if (full.QB.poolFor(x, s2).map((t) => t.id).join() !== QB.poolFor(x, s2).map((t) => t.id).join()) {
+        errors.push(`siniflar: ders ve gruplar sırayla yüklenince ${s2} ${x} havuzunun sırası tam yüklemeden farklı`);
         return;
       }
     }
@@ -165,12 +180,60 @@ function run(opt = {}) {
     else if (map[f] !== g) warnings.push(`siniflar.js: ${f} '${map[f]}' yazıyor, '${g}' yeterli; node tools/siniflar.js --yaz`);
   }
   for (const f of Object.keys(map)) if (!(f in want)) warnings.push(`siniflar.js: ${f} artık listede yok; node tools/siniflar.js --yaz`);
+  {
+    const full0 = load(ROOT), S = full0.QB.SUBJECTS;
+    const yanlis = new Map();
+    for (const t of full0.QB.templates) {
+      const f = full0.fileOf.get(t.id), d = dersOf(f, S);
+      if (d && want[f] !== "*" && t.subject !== d) yanlis.set(f, t.id);
+    }
+    for (const [f, id] of yanlis) errors.push(`siniflar: ${f} adı '${dersOf(f, S)}' dersini söylüyor ama ${id} başka dersin kalıbı; dosyanın adı dersiyle başlamalı (sayfa yalnız seçili dersin dosyalarını indirir)`);
+    const ana = anaSayfa(full0);
+    if (!fs.existsSync(OUT_ANA)) errors.push("konular.js yok: node tools/siniflar.js --yaz");
+    else if (fs.readFileSync(OUT_ANA, "utf8") !== anaText(ana)) errors.push("konular.js eski (ana sayfanın konu kartları ya da örnekleri değişti): node tools/siniflar.js --yaz");
+  }
   if (!errors.length && !opt.hizli) {
     const full = load(ROOT);
-    for (const g of full.QB.GROUPS) compareGroup(full, map, g, errors, opt.seeds || 2);
+    for (const subj of full.QB.SUBJECTS) for (const g of full.QB.GROUPS) compareGroup(full, map, g, errors, opt.seeds || 2, subj);
     zincir(full, map, errors);
   }
   return { errors, warnings, summary: `Sınıfa göre yükleme: ${Object.keys(map).length} dosya haritada, ${errors.length} hata` };
+}
+
+// Ana sayfa verisi: home.js'in konu kartları (UI.topicKeys sırası, bağlantıdaki sınıf) ve canlı örnek havuzunun
+// ilk kalıplarının dosyaları. home.js aynı kuralı yedek olarak tarayıcıda da uygular (konular.js yoksa).
+function anaSayfa(full) {
+  const QB = full.QB, I18N = full.ctx.QB_I18N || {};
+  const order = Object.keys((I18N.tr && I18N.tr.topics) || {});
+  const act = QB.active();
+  const keys = [...new Set(act.map(QB.topicOf).filter(Boolean))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  const konular = keys.map((key) => {
+    const tpls = act.filter((x) => QB.topicOf(x) === key);
+    const counts = {};
+    tpls.forEach((x) => { const g = QB.maarifGrade(x); if (g) counts[g] = (counts[g] || 0) + 1; });
+    const grades = Object.keys(counts).map(Number).sort((a, b) => a - b);
+    const best = grades.slice().sort((a, b) => counts[b] - counts[a] || a - b)[0];
+    let group = best ? String(best) : tpls.some((x) => Number(x.grade) >= 11) ? "ayt" : "tyt";
+    const inG = (g) => QB.poolFor(g, "*").filter((x) => QB.topicOf(x) === key).length;
+    const most = QB.GROUPS.reduce((a, g) => (inG(g) > inG(a) ? g : a), QB.GROUPS[0]);
+    if (inG(group) * 2 < inG(most)) group = most;
+    return [key, group];
+  });
+  const pool = act.filter((x) => !x.figure && ["mc", "open"].includes(QB.kindOf(x))).slice(0, 12);
+  const ornek = [...new Set(pool.map((t) => full.fileOf.get(t.id)))];
+  return { konular, ornek };
+}
+function anaText(a) {
+  return `// Ana sayfa: konu kartları [konu, bağlantıdaki sınıf] ve canlı örnek kalıplarının dosyaları.
+// ELLE DÜZENLEME: node tools/siniflar.js --yaz üretir; check.js güncelliğini denetler. Kullanan: home.js.
+(function (g) {
+  "use strict";
+  g.QB_ANA = {
+    konular: ${JSON.stringify(a.konular)},
+    ornek: ${JSON.stringify(a.ornek)},
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);
+`;
 }
 
 if (require.main === module) {
@@ -178,7 +241,8 @@ if (require.main === module) {
   if (argv[0] === "--yaz") {
     const map = compute(ROOT);
     fs.writeFileSync(OUT, text(map));
-    console.log(`siniflar.js: ${Object.keys(map).length} dosya yazıldı`);
+    fs.writeFileSync(OUT_ANA, anaText(anaSayfa(load(ROOT))));
+    console.log(`siniflar.js: ${Object.keys(map).length} dosya yazıldı; konular.js yazıldı`);
     process.exit(0);
   }
   const t0 = Date.now();
@@ -189,4 +253,4 @@ if (require.main === module) {
   process.exit(r.errors.length ? 1 : 0);
 }
 
-module.exports = { run, compute, zincir };
+module.exports = { run, compute, zincir, dersOf, anaSayfa };

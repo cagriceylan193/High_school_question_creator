@@ -627,6 +627,7 @@
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
   g.qbSinifYukle = (gs, fn) => fn();
+  g.qbDosyaYukle = (files, fn) => fn();
   g.qbSinifHazir = () => true;
   g.qbGrupVar = (gr) => g.QB.poolFor(gr).length > 0;
   g.qbKalipVar = () => g.QB.active().length > 0;
@@ -649,21 +650,22 @@
       document.head.appendChild(s);
     }
   } else if (sc && sc.hasAttribute("data-sinif") && g.QB_SINIF && g.QB && document.readyState === "loading") {
-    sinifaGore(g.QB_SINIF, sc.getAttribute("data-sinif") || "qb-grade");
+    sinifaGore(g.QB_SINIF, sc.getAttribute("data-sinif") || "qb-grade", sc.getAttribute("data-ders"));
   } else if (typeof document !== "undefined" && document.readyState === "loading") {
     // Tarayıcıda, sayfa ayrıştırılırken: eşzamanlı <script> satırları yaz. Böylece dosyalar bu sırayla ve
     // bu dosyadan sonraki betiklerden (ui.js, app.js…) ÖNCE çalışır, eskiden HTML'de yazılı satırlar gibi.
     document.write(LISTE.map((f) => '<script src="questions/' + f + '"><\/script>').join(""));
   }
-  // Sorular ve öğretmen sayfası (data-sinif[=son sınıfın saklandığı anahtar]): yalnız gereken sınıfın/sınavın dosyaları iner. Hangi dosyanın hangi
-  // gruba kalıp verdiği kökteki siniflar.js'te (QB_SINIF) yazılı; haritada olmayan dosya her zaman iner.
-  // Açılışta bağlantıdaki ?sinif=…, bu tarayıcıda son seçilen sınıf ve yarım kalan sınavın sınıfı yüklenir;
-  // sınıfsız konu/tekrar/ad+kod bağlantısında ya da grupsuz kayıtta hepsi. Sonra seçilen sınıf
-  // qbSinifYukle([g], fn) ile arka planda gelir. Sıra: kalıplar her zaman listedeki sırasına dizilir
-  // (QB.templates yerinde sıralanır), böylece havuz ve sınavlar hepsi yüklenmiş gibi birebir aynıdır
-  // (denetim: node tools/siniflar.js).
-  function sinifaGore(MAP, gradeKey) {
-    const QB = g.QB, GR = QB.GROUPS;
+  // Sorular, öğretmen, Hesabım ve ana sayfa (data-sinif[=son sınıfın saklandığı anahtar], data-ders[=son dersin
+  // anahtarı]): yalnız gereken ders × sınıfın dosyaları iner. Hangi dosyanın hangi gruba kalıp verdiği kökteki
+  // siniflar.js'te (QB_SINIF), dersi dosya adının başında ("matematik-…", "fizik…"); haritada olmayan dosya her
+  // zaman iner. Açılışta bağlantıdaki ?sinif=… ve ?ders=…, bu tarayıcıda son seçilen sınıf ve ders, yarım kalan
+  // sınavın sınıfı ve dersi yüklenir; sınıfsız konu/tekrar/ad+kod bağlantısında ya da grupsuz kayıtta hepsi. Sonra
+  // seçilen sınıf qbSinifYukle([g], fn) ile (o anki derste) arka planda gelir. Sıra: kalıplar her zaman listedeki
+  // sırasına dizilir (QB.templates yerinde sıralanır), böylece havuz ve sınavlar hepsi yüklenmiş gibi birebir
+  // aynıdır (denetim: node tools/siniflar.js).
+  function sinifaGore(MAP, gradeKey, dersKey) {
+    const QB = g.QB, GR = QB.GROUPS, S = QB.SUBJECTS || ["fizik"];
     const sira = new Map(LISTE.map((f, i) => [f, i]));
     const anahtar = new WeakMap();
     let say = 0;
@@ -675,29 +677,44 @@
       return add0.apply(this, arguments);
     };
     const gruplar = (f) => (Object.prototype.hasOwnProperty.call(MAP, f) ? MAP[f] : null);
-    const gerek = (f, gs) => { const m = gruplar(f); return m === null || m === "*" || m.split(" ").some((x) => gs.has(x)); };
+    // Dosyanın dersi adından (tools/siniflar.js dersOf ile aynı); ders adıyla başlamıyorsa her derse sayılır
+    const dersOf = (f) => { const m = /^([a-zçğıöşü]+)[-.]/.exec(f); return m && S.includes(m[1]) ? m[1] : null; };
+    // ders × grup anahtarları ("fizik|9"); set içinde aranır
+    const gerek = (f, keys) => {
+      const m = gruplar(f);
+      if (m === null || m === "*") return true;
+      const d = dersOf(f);
+      return m.split(" ").some((x) => (d ? keys.has(d + "|" + x) : S.some((s) => keys.has(s + "|" + x))));
+    };
     const dosya = new Map();      // dosya → Promise (çalıştı ya da hata verdi)
-    const hazirGrup = new Set();  // dosyaları çalışmış gruplar
+    const hazir = new Set();      // dosyaları çalışmış "ders|grup" anahtarları
     let hepsi = false;
 
     // Açılışta gerekenler
     const p = new URLSearchParams(location.search);
     const ilk = new Set();
+    const storage = (k) => { try { return k ? localStorage.getItem(k) : null; } catch (e) { return null; } };
+    // Ders: ui.js initialSubject ile aynı sıra (bağlantı, konu, öğretmen kodu, son seçilen); data-ders yoksa her ders
+    let ders = null;
+    if (dersKey) {
+      const u = p.get("ders"), konu = p.get("konu");
+      ders = S.includes(u) ? u : konu ? (/^mat-/.test(konu.split(",")[0]) ? "matematik" : "fizik") : p.get("kod") ? S[0] : S.includes(storage(dersKey)) ? storage(dersKey) : S[0];
+    }
+    const ekle = (gr, d) => { if (!GR.includes(gr)) return; for (const s of d ? [d] : S) ilk.add(s + "|" + gr); };
     const urlG = p.get("sinif");
-    if (GR.includes(urlG)) ilk.add(urlG);
+    ekle(urlG, ders);
     if (p.get("tekrar") || (!GR.includes(urlG) && (p.get("konu") || (p.get("ad") && p.get("kod"))))) hepsi = true;
     try {
-      const sg = localStorage.getItem(gradeKey);
-      if (GR.includes(sg)) ilk.add(sg);
+      ekle(storage(gradeKey), ders);
       // Yarım kalan sınav yalnız sorular sayfasında (öğretmen sayfası data-sinif="qb-t-grade",
-      // Hesabım data-sinif="-" verir: açılışta yalnız yardımcı dosyalar, gerekeni sayfa ister)
-      const d = gradeKey === "qb-grade" ? JSON.parse(localStorage.getItem("qb-exam") || "null") : null;
-      if (d && Array.isArray(d.ids) && d.ids.length) { if (GR.includes(d.group)) ilk.add(d.group); else hepsi = true; }
+      // Hesabım ve ana sayfa data-sinif="-" verir: açılışta yalnız yardımcı dosyalar, gerekeni sayfa ister)
+      const d = gradeKey === "qb-grade" ? JSON.parse(storage("qb-exam") || "null") : null;
+      if (d && Array.isArray(d.ids) && d.ids.length) { if (GR.includes(d.group)) ekle(d.group, S.includes(d.subject) ? d.subject : null); else hepsi = true; }
     } catch (e) { /* bozuk kayıt: app.js de yok sayar */ }
     const ilkDosya = LISTE.filter((f) => hepsi || gerek(f, ilk));
     // Eşzamanlı satırlar: bu dosyadan sonraki betiklerden (app.js…) önce çalışırlar
     ilkDosya.forEach((f) => dosya.set(f, Promise.resolve()));
-    (hepsi ? GR : [...ilk]).forEach((x) => hazirGrup.add(x));
+    if (hepsi) { for (const s of S) for (const x of GR) hazir.add(s + "|" + x); } else ilk.forEach((k) => hazir.add(k));
     document.write(ilkDosya.map((f) => '<script src="questions/' + f + '"><\/script>').join(""));
 
     const sirala = () => {
@@ -717,21 +734,27 @@
       }
       return dosya.get(f);
     };
-    g.qbSinifHazir = (gr) => hazirGrup.has(gr);
-    g.qbSinifYukle = (gs, fn) => {
-      const ist = gs === "hepsi" ? GR.slice() : gs.filter((x) => GR.includes(x));
-      if (ist.every((x) => hazirGrup.has(x))) return fn();
-      const set = new Set(ist);
-      const gerekli = LISTE.filter((f) => gs === "hepsi" || gerek(f, set));
+    const simdiki = () => (QB.subject ? QB.subject() : S[0]);
+    g.qbSinifHazir = (gr, d) => hazir.has((d || simdiki()) + "|" + gr);
+    // gs: gruplar ya da "hepsi"; d: ders (yoksa o anki ders; "*" her ders)
+    g.qbSinifYukle = (gs, fn, d) => {
+      const dersler = gs === "hepsi" || d === "*" ? S : [d || simdiki()];
+      const keys = new Set();
+      for (const s of dersler) for (const x of gs === "hepsi" ? GR : gs.filter((y) => GR.includes(y))) keys.add(s + "|" + x);
+      if ([...keys].every((k) => hazir.has(k))) return fn();
+      const gerekli = LISTE.filter((f) => gs === "hepsi" || gerek(f, keys));
       Promise.all(gerekli.map(indir)).then(() => {
         sirala();
-        ist.forEach((x) => hazirGrup.add(x));
+        keys.forEach((k) => hazir.add(k));
         fn();
       });
     };
-    // Grubun seçili derste sorusu var mı (inmemiş dosyalar için haritadan; matematik dosyaları "matematik-" ile başlar)
-    const dersOf = (f) => (/^matematik-/.test(f) ? "matematik" : "fizik");
-    g.qbGrupVar = (gr) => QB.poolFor(gr).length > 0 || LISTE.some((f) => { const m = gruplar(f); return m && m !== "*" && m.split(" ").includes(gr) && dersOf(f) === QB.subject(); });
+    // Belirli dosyalar (ana sayfanın canlı örneği): indir, sırala, fn
+    g.qbDosyaYukle = (files, fn) => {
+      Promise.all(files.filter((f) => sira.has(f)).map(indir)).then(() => { sirala(); fn(); });
+    };
+    // Grubun seçili derste sorusu var mı (inmemiş dosyalar için haritadan)
+    g.qbGrupVar = (gr) => QB.poolFor(gr).length > 0 || LISTE.some((f) => { const m = gruplar(f); const d = dersOf(f); return m && m !== "*" && m.split(" ").includes(gr) && (!d || d === simdiki()); });
     g.qbKalipVar = () => QB.active().length > 0 || GR.some(g.qbGrupVar);
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);

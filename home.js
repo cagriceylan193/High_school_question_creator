@@ -4,8 +4,9 @@
   const { t, el } = UI;
   const $ = (id) => document.getElementById(id);
 
-  // Örnekte gösterilecek şablonlar sırayla döner ("Başka örnek" butonu). Soru dosyaları sayfayı
-  // bekletmeden yüklenir (index.html: data-sonra); liste dosyalar gelince dolar (qbHazir).
+  // Örnekte gösterilecek şablonlar sırayla döner ("Başka örnek" butonu). Ana sayfa soru bankasını indirmez:
+  // konu kartları ve örnek kalıpların dosyaları konular.js'te (node tools/siniflar.js --yaz üretir); yalnız o
+  // birkaç dosya arka planda iner. konular.js yoksa eskisi gibi bütün dosyalar beklenir.
   let pool = [];
   let turn = 0;
   const STUDENTS = [0, 3, 6]; // QB.NAMES listesindeki sıra numaraları
@@ -27,9 +28,18 @@
     });
   }
 
+  const ANA = globalThis.QB_ANA;
+  function topicCard(key, group) {
+    const href = "sorular.html?konu=" + encodeURIComponent(key) + "&sinif=" + group;
+    // Kartta yalnız konu adı görünür (kullanıcı isteği); kalıp/sınıf bilgisi gösterilmez.
+    return el("a", { class: "topic-card", href },
+      el("span", { class: "topic-name" }, UI.topicName(key)),
+      el("span", { class: "topic-arrow", "aria-hidden": "true" }, "→"));
+  }
   function renderTopics() {
     const box = $("topicCards");
     box.innerHTML = "";
+    if (ANA) { for (const [key, group] of ANA.konular) box.append(topicCard(key, group)); return; }
     for (const key of UI.topicKeys()) {
       const tpls = QB.active().filter((x) => QB.topicOf(x) === key);
       // Maarif (2026) programındaki sınıflar; bağlantı konunun en çok sorusu olan sınıfı seçili açar
@@ -42,11 +52,7 @@
       const inG = (g) => QB.poolFor(g, "*").filter((x) => QB.topicOf(x) === key).length;
       const most = QB.GROUPS.reduce((a, g) => (inG(g) > inG(a) ? g : a), QB.GROUPS[0]);
       if (inG(group) * 2 < inG(most)) group = most;
-      const href = "sorular.html?konu=" + encodeURIComponent(key) + "&sinif=" + group;
-      // Kartta yalnız konu adı görünür (kullanıcı isteği); kalıp/sınıf bilgisi gösterilmez.
-      box.append(el("a", { class: "topic-card", href },
-        el("span", { class: "topic-name" }, UI.topicName(key)),
-        el("span", { class: "topic-arrow", "aria-hidden": "true" }, "→")));
+      box.append(topicCard(key, group));
     }
   }
 
@@ -62,11 +68,14 @@
   }
 
   $("demoReroll").addEventListener("click", () => { turn++; renderDemo(); });
-  UI.onLang(() => { accentTitle(); if (QB_HAZIR) { renderDemo(); renderTopics(); } });
+  let ready = false;
+  UI.onLang(() => { accentTitle(); if (ANA) renderTopics(); if (ready) { renderDemo(); if (!ANA) renderTopics(); } });
   accentTitle();
-  qbHazir(() => {
+  const fill = () => {
+    ready = true;
     pool = QB.active().filter((x) => !x.figure && ["mc", "open"].includes(QB.kindOf(x)));
     renderDemo();
-    renderTopics();
-  });
+    if (!ANA) renderTopics();
+  };
+  if (ANA) { renderTopics(); qbDosyaYukle(ANA.ornek, fill); } else qbSinifYukle("hepsi", fill);
 })();

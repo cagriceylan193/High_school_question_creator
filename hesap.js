@@ -181,7 +181,7 @@
 
     // Konu çubukları ve geçmiş kalıplara bakar. Sayfa soru dosyalarını beklemeden açılır (data-sinif="-":
     // açılışta yalnız yardımcı dosyalar); geçmişi olan hesapta hepsi arka planda iner, inince yeniden çiz.
-    if (!h.length || QB.GROUPS.every((g) => qbSinifHazir(g))) {
+    if (!h.length || QB.SUBJECTS.every((s) => QB.GROUPS.every((g) => qbSinifHazir(g, s)))) {
       renderTopicBars(h);
       renderHistory(h);
     } else {

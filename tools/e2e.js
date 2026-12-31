@@ -814,7 +814,7 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
 
     // 2j) Okunabilirlik (G2): "Aa" kutusundan düz yazı tipi + büyük boy; Esc kapatır ve odak düğmeye döner;
     //     seçim yenilemede boyamadan önce uygulanır; şekiller el yazısında kalır; 320 px'te başlık ve tüm
-    //     şablonlar taşmaz. Varsayılan "sorular düz": soru metni düz, başlıklar ve şekiller el yazısı.
+    //     şablonlar taşmaz. Varsayılan düz yazı tipi; El yazısı isteğe bağlı.
     {
       const ctx = await browser.newContext(devices["iPhone SE"]);
       await block(ctx);
@@ -823,10 +823,12 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       watch(page, errs);
       await page.goto(BASE + "sorular.html?ad=Yazi%20Deneme&kod=YAZI-E2E&sinif=10&n=4");
       await page.waitForSelector("#exam:not([hidden])");
-      if ((await page.evaluate(() => document.documentElement.dataset.font || "")) !== "") fail("yazı seçeneği: varsayılan 'sorular düz' olmalı (data-font yok)");
+      if ((await page.evaluate(() => document.documentElement.dataset.font || "")) !== "") fail("yazı seçeneği: varsayılan düz olmalı (data-font yok)");
+      const figFont = () => page.evaluate(() => { const f = document.querySelector(".fig"); return f ? getComputedStyle(f).fontFamily : ""; });
+      const fig0 = await figFont();
       {
-        const d = await page.evaluate(() => ({ q: getComputedStyle(document.querySelector(".q-text")).fontFamily, h: getComputedStyle(document.querySelector("#examTitle")).fontFamily, fig: (document.querySelector(".q-text .fig") && getComputedStyle(document.querySelector(".q-text .fig")).fontFamily) || "Kalam" }));
-        if (/Kalam/.test(d.q) || !/Caveat/.test(d.h) || !/Kalam/.test(d.fig)) fail(`yazı seçeneği: varsayılanda soru metni düz, başlık ve şekiller el yazısı olmalı (${JSON.stringify(d)})`);
+        const d = await page.evaluate(() => ({ q: getComputedStyle(document.querySelector(".q-text")).fontFamily, h: getComputedStyle(document.querySelector("#examTitle")).fontFamily }));
+        if (/Kalam|Caveat/.test(d.q + d.h) || /Kalam|Caveat/.test(fig0)) fail(`yazı seçeneği: varsayılanda soru, başlık ve şekil düz yazı tipinde olmalı (${JSON.stringify({ ...d, fig: fig0 })})`);
       }
       await page.tap("#viewToggle");
       if ((await page.getAttribute("#viewToggle", "aria-expanded")) !== "true" || !(await page.isVisible("#viewPanel"))) fail("yazı seçeneği: kutu açılmadı");
@@ -841,11 +843,13 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
         const q = getComputedStyle(document.querySelector(".q-text")), f = document.querySelector(".fig");
         return { font: q.fontFamily, fs: parseFloat(q.fontSize), fig: f ? getComputedStyle(f).fontFamily : "Kalam", sw: document.documentElement.scrollWidth - document.documentElement.clientWidth };
       });
-      if (/Kalam/.test(r.font) || r.fs < 19 || !/Kalam/.test(r.fig)) fail(`yazı seçeneği: yenilemeden sonra uygulanmadı ya da şekil etkilendi (${JSON.stringify(r)})`);
+      if (/Kalam/.test(r.font) || r.fs < 19 || (fig0 && r.fig !== fig0 && r.fig !== "Kalam")) fail(`yazı seçeneği: yenilemeden sonra uygulanmadı ya da şekil etkilendi (${JSON.stringify(r)})`);
       if (r.sw > 0) fail(`yazı seçeneği (320 px): yatay taşma ${r.sw} px`);
       // Tüm şablonlar düz + büyük yazıyla 320 px'te
       for (const lang of ["tr"]) {
         await page.goto(BASE + "sorular.html?dil=" + lang);
+        // Sayfa yalnız seçilen ders ve sınıfın dosyalarını indirir: denetim için hepsini getir
+        await page.evaluate(() => new Promise((r) => qbSinifYukle("hepsi", r)));
         const bad = await page.evaluate(() => {
           document.getElementById("start").hidden = true;
           document.getElementById("exam").hidden = false;
@@ -1125,6 +1129,8 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       watch(page, errs);
       for (const lang of ["tr", "en", "de"]) {
         await page.goto(BASE + "sorular.html?dil=" + lang);
+        // Sayfa yalnız seçilen ders ve sınıfın dosyalarını indirir: denetim için hepsini getir
+        await page.evaluate(() => new Promise((r) => qbSinifYukle("hepsi", r)));
         const bad = await page.evaluate(() => {
           document.getElementById("start").hidden = true;
           document.getElementById("exam").hidden = false;

@@ -7,9 +7,6 @@
   <!-- Tema (Sistem / Açık / Koyu) ve yazı seçenekleri (düz yazı tipi, büyük boy) boyamadan önce uygulansın: titreme olmasın -->
   <script>try{var t=localStorage.getItem("qb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var f=localStorage.getItem("qb-font"),z=localStorage.getItem("qb-size");if(f==="plain"||f==="hand")document.documentElement.setAttribute("data-font",f);if(z==="lg")document.documentElement.setAttribute("data-size",z)}catch(e){}</script>
   <title>Sorular · Soru Üreteci</title>
-  <!-- El yazısı yazı tipleri yerelde (fonts/, SIL OFL); Google Fonts'a bağlı değil -->
-  <link rel="preload" href="fonts/kalam-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/caveat-brush-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -119,7 +116,7 @@
   <!-- Soru dosyaları: questions/_liste.js (tek liste; HTML'e satır eklenmez) -->
   <script src="figures.js"></script>
   <script src="siniflar.js"></script>
-  <script src="questions/_liste.js" data-sinif></script>
+  <script src="questions/_liste.js" data-sinif data-ders="qb-ders"></script>
   <script src="account.js"></script>
   <script src="ui.js"></script>
   <script src="feedback.js"></script>
