@@ -721,7 +721,7 @@
       if (tpl.kesir && !fracParts(answer, 1000)) continue;
       const d = tpl.decimals ?? (tpl.kesir ? 6 : Number.isInteger(round(answer, 6)) ? 0 : 2);
       let choices = null;
-      if (type === "mc") choices = buildChoices(tpl, scope, answer, d, rng);
+      if (type === "mc") choices = buildChoices(tpl, scope, answer, d, rng, ver);
       return { ...base, answer, d, choices };
     }
     throw new Error(`${maxTries} denemede 'where' koşullarını sağlayan sayı bulunamadı`);
@@ -799,7 +799,25 @@
     return list.map((k) => ({ k, correct: k === correct }));
   }
 
-  function buildChoices(tpl, scope, answer, d, rng) {
+  // Cevaba ya da başka bir şıkka %4'ten yakın düşen dolgu şıkkı (opts[from] ve sonrası) uzağa taşır; ör. 1641 nm ↔ 1640 nm.
+  // Rastgele sayı tüketmez: diğer şıklar, sıra ve doğru harf aynı kalır (#293). Yazarın çeldiricilerine dokunmaz.
+  const MIN_GAP = 0.04;
+  function spreadFillers(opts, from, key, keepSign, unit) {
+    const a = opts[0], gap = Math.abs(a) * MIN_GAP;
+    if (gap <= unit) return; // en küçük basamak farkı zaten yeterince büyük
+    const clear = (v, i) => keepSign(v) && opts.every((o, j) => j === i || Math.abs(o - v) >= gap - unit * 1e-6);
+    for (let i = from; i < opts.length; i++) {
+      if (clear(opts[i], i)) continue;
+      const side = opts[i] < a ? -1 : 1, start = Math.max(Math.abs(opts[i] - a), gap);
+      for (let k = 0; k < 60; k++) {
+        const dist = start + (gap * k) / 2;
+        const v = [side, -side].map((s) => key(a + s * dist)).find((x) => clear(x, i));
+        if (v !== undefined) { opts[i] = v; break; }
+      }
+    }
+  }
+
+  function buildChoices(tpl, scope, answer, d, rng, ver) {
     const n = tpl.choices ?? CONFIG.choiceCount ?? 5;
     const key = (x) => round(x, d);
     const opts = [key(answer)];
@@ -827,6 +845,7 @@
     }
     // Yeterli çeldirici yoksa doğru cevaba yakın değerler üret.
     const unit = Math.pow(10, -d);
+    const nFixed = opts.length;
     for (let guard = 0; opts.length < n && guard < 400; guard++) {
       const spread = Math.max(unit, Math.abs(answer) * 0.25) * (1 + guard / 20);
       const v = key(answer + (rng() < 0.5 ? -1 : 1) * (unit + rng() * spread));
@@ -834,6 +853,7 @@
       seen.add(v);
       opts.push(v);
     }
+    if (ver !== 1) spreadFillers(opts, nFixed, key, keepSign, unit);
     return shuffle(opts.map((v, i) => ({ v, correct: i === 0 })), rng);
   }
 
