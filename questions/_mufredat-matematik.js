@@ -976,4 +976,7 @@ QB.curriculum({
   "mat-10-kesisim-sistem-zor": 10,
   "mat-10-rasyonel-esitsizlik-zor": 10,
   "mat-10-ters-rasyonel-zor": 10,
+  "mat-10-kosinus-teoremi-zor": 10,
+  "mat-10-ozdeslik-zor": 10,
+  "mat-10-ucgen-alan-trig-zor": 10,
 });
