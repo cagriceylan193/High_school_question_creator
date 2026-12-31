@@ -47,7 +47,7 @@
   };
   // çubuk model: satırlar [[[uzunluk, etiket, sınıf], ...], sağ etiket]
   const cubuk = (f, satir, not) => {
-    const s = f.svg(310, 26 + 40 * satir.length + (not ? 20 : 0)), top = Math.max(...satir.map(([p]) => p.reduce((t, [u]) => t + u, 0))), k = 230 / top;
+    const s = f.svg(310, 26 + 40 * satir.length + (not ? 20 : 0)), top = Math.max(...satir.map(([p]) => p.reduce((t, [u]) => t + u, 0))), k = 200 / top;
     satir.forEach(([parca, sag], i) => { let x = 20; const y = 16 + 40 * i; parca.forEach(([u, et, cl]) => { s.add(f.rect(x, y, u * k, 28, cl || "liq"), f.rect(x, y, u * k, 28, "thin"), f.text(x + (u * k) / 2, y + 19, et, { size: 11 })); x += u * k; }); if (sag) s.add(f.text(x + 10, y + 19, sag, { size: 11, a: "start", cls: "b" })); });
     if (not) s.add(f.text(155, 26 + 40 * satir.length + 8, not, { size: 11, cls: "mut" }));
     return s;
