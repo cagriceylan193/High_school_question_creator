@@ -871,4 +871,7 @@ QB.curriculum({
   "mat-10-dogrusal-model-kolay": 10,
   "mat-10-karesel-model-kolay": 10,
   "mat-10-rasyonel-model-kolay": 10,
+  "mat-9-mutlak-uzaklik-kolay": 9,
+  "mat-9-mutlak-fonksiyon-deger": 9,
+  "mat-9-tolerans-uc-kolay": 9,
 });

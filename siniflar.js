@@ -634,5 +634,6 @@
     "matematik-9-ornekuzay-agac-deney.js": "9 tyt",
     "matematik-9-histogram-ceyrek-orneklem.js": "9 tyt",
     "matematik-10-model-kolay.js": "10 tyt",
+    "matematik-9-mutlak-kolay.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
