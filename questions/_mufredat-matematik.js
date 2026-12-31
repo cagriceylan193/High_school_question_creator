@@ -997,4 +997,5 @@ QB.curriculum({
   "mat-9-esitsizlik-model-zor": 9,
   "mat-9-denklem-kurma-zor": 9,
   "mat-9-oruntu-zor": 9,
+  "mat-9-bagimsiz-olasilik-zor": 9,
 });

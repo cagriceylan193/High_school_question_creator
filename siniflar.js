@@ -676,5 +676,6 @@
     "matematik-10-sayilar-kolay-iki.js": "10 tyt",
     "matematik-9-geometri-zor-dort.js": "9 tyt",
     "matematik-9-problem-zor-dort.js": "9 tyt",
+    "matematik-9-olasilik-zor-dort.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
