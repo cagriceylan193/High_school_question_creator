@@ -1022,4 +1022,12 @@ QB.curriculum({
   "mat-11-log-sayma-orta": 11,
   "mat-11-log-sayma-zor": 11,
   "yazili-mat-11-log-sayma": 11,
+  "mat-11-cokgen-durum-kolay": 11,
+  "mat-11-cokgen-durum-orta": 11,
+  "mat-11-cokgen-durum-zor": 11,
+  "yazili-mat-11-cokgen-durum": 11,
+  "mat-11-fonksiyon-optimum-kolay": 11,
+  "mat-11-fonksiyon-optimum-orta": 11,
+  "mat-11-fonksiyon-optimum-zor": 11,
+  "yazili-mat-11-fonksiyon-optimum": 11,
 });
