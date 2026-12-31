@@ -926,4 +926,12 @@ QB.curriculum({
   "mat-11-periyot-model-orta": 11,
   "mat-11-periyot-model-zor": 11,
   "yazili-mat-11-periyot-model": 11,
+  "mat-11-dortgen-alan-kolay": 11,
+  "mat-11-dortgen-alan-orta": 11,
+  "mat-11-dortgen-alan-zor": 11,
+  "yazili-mat-11-dortgen-alan": 11,
+  "mat-11-fonksiyon-parcali-kolay": 11,
+  "mat-11-fonksiyon-parcali-orta": 11,
+  "mat-11-fonksiyon-parcali-zor": 11,
+  "yazili-mat-11-fonksiyon-parcali": 11,
 });
