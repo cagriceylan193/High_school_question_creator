@@ -1017,4 +1017,5 @@ QB.curriculum({
   "yazili-mat-9-mutlak-model": 9,
   "yazili-mat-9-veri-yorum": 9,
   "yazili-mat-10-sinus-teoremi": 10,
+  "yazili-mat-10-kategorik-karar": 10,
 });

@@ -694,5 +694,6 @@
     "matematik-9-mutlak-acik.js": "9",
     "matematik-9-veri-acik.js": "9",
     "matematik-10-sinus-acik.js": "10",
+    "matematik-10-kategorik-acik.js": "10",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
