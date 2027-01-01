@@ -135,7 +135,7 @@
 
   // ---------- 4) açık uçlu ----------
   const say = (N) => [0, 1, 2, 3].map((i) => `if((v${i} - ${N}) * (v${i + 1} - ${N}) < 0, 1, 0)`).join(" + ");
-  yazili("yazili-mat-11-bileske-model", "mat-fonksiyon", 11, 2, [
+  yazili("yazili-mat-11-bileske-modeli", "mat-fonksiyon", 11, 2, [
     { vars: { m: ar(2, 9), v: "30 * m", T: ar(6, 24), t: ar(2, 12) }, where: ["m * t / 5 < T - 1", TAM("150 * T / v", 2), "150 * T / v <= 60"],
       text: ["Bir balon yerden kalkıp dakikada {v} m yükseliyor: t dakika sonraki yüksekliği h(t) = {v}t metredir. h metre yükseklikte hava sıcaklığı S(h) = {T} − h/150 derece Celsius'tur (şekil).", "A balloon leaves the ground and rises {v} m per minute: after t minutes its height is h(t) = {v}t metres. At a height of h metres the air temperature is S(h) = {T} − h/150 degrees Celsius (figure).", "Ein Ballon startet am Boden und steigt {v} m pro Minute: nach t Minuten ist seine Höhe h(t) = {v}t Meter. In h Metern Höhe beträgt die Lufttemperatur S(h) = {T} − h/150 Grad Celsius (Abbildung)."],
       figure: (u, f) => { const s = f.svg(250, 160); s.add(f.line(10, 148, 240, 148, "ln"), f.circle ? f.circle(120, 46, 26, "obj") : f.poly(Array.from({ length: 24 }, (_, i) => [120 + 26 * Math.cos(i * Math.PI / 12), 46 + 26 * Math.sin(i * Math.PI / 12)]), "obj"), f.line(102, 64, 112, 86, "thin"), f.line(138, 64, 128, 86, "thin"), f.rect(110, 86, 20, 14, "obj"), f.arrow(70, 148, 70, 92, "acc", 7), f.text(62, 118, "h(t)", { size: 13, a: "end" }), f.text(176, 40, `S(h)`, { size: 13 })); return s; },
