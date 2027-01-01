@@ -38,11 +38,11 @@ S["mat-11-log-tablo-zor"] = (s) => {
 };
 S["yazili-mat-11-log-tablo"] = { parts: (() => {
   const AV = (n) => [1.26, 1.58, 2, 2.51, 3.16, 3.98, 5.01, 6.31, 7.94][n - 1];
-  const N = (s) => [42, 63, 84, 126, 147, 168][s.i - 1], c = (s) => s.c;
+  const N = (s) => [42, 63, 84, 126, 147, 168][s.i - 1];
   return {
-    0: (s) => yuv([() => carpan(N(s)), () => 10 ** s.k, () => ara((a) => yakin(lg(a, s.b ** s.p), s.p), 2, 50), () => ara((t) => (1 - c(s)) + t === 1, -50, 50), () => s.k + Math.round(Math.log10(AV(s.i)) * 10) / 10][s.kurgu - 1](), 4),
-    1: (s) => yuv([() => String(BigInt(N(s)) ** BigInt(s.n)).length, () => Math.round(10 ** (0.3 * s.j)), () => ara((K) => yakin(lg(s.b, K), s.r)), () => ara((a) => yakin(lg(a, s.b - s.c + s.c), 1), 2, 50), () => AV(Math.round(10 * Math.log10(AV(s.i) * AV(s.j))))][s.kurgu - 1](), 4),
-    2: (s) => yuv([() => 845 / Math.round(carpan(N(s)) * 1000), () => { let t = 0, L = s.k; while (L < s.k + 3 * s.m - 1e-9) { t += s.d; L += 0.3 * s.j; } return t; }, () => lg(s.b, s.b ** s.r * s.b ** s.q), () => ara((x) => x + s.c > 0 && yakin(lg(s.b, x + s.c), s.n), -20, 2000), () => AV(Math.round(10 * Math.log10(Math.sqrt(AV(2 * s.m)))))][s.kurgu - 1](), 2),
+    0: (s) => yuv([() => carpan(N(s)), () => 10 ** s.k, () => ara((a) => yakin(lg(a, s.b ** s.p), s.p), 2, 50), () => ara((a) => yakin(lg(a, s.b ** s.s), s.s), 2, 50), () => s.k + Math.round(Math.log10(AV(s.i)) * 10) / 10][s.kurgu - 1](), 4),
+    1: (s) => yuv([() => String(BigInt(N(s)) ** BigInt(s.n)).length, () => Math.round(10 ** (0.3 * s.j)), () => ara((K) => yakin(lg(s.b, K), s.r)), () => { let n = 0; for (let x = 1; x <= 3000; x++) { const v = lg(s.b, x); if (v > s.p + 1e-9 && v <= s.p + 1 + 1e-9) n++; } return n; }, () => AV(Math.round(10 * Math.log10(AV(s.i) * AV(s.j))))][s.kurgu - 1](), 4),
+    2: (s) => yuv([() => 845 / Math.round(carpan(N(s)) * 1000), () => { let t = 0, L = s.k; while (L < s.k + 3 * s.m - 1e-9) { t += s.d; L += 0.3 * s.j; } return t; }, () => lg(s.b, s.b ** s.r * s.b ** s.q), () => { let n = 0; for (let x = 1; x <= s.N; x++) { const v = lg(s.b, x); if (Math.abs(v - Math.round(v)) < 1e-9) n++; } return n; }, () => AV(Math.round(10 * Math.log10(Math.sqrt(AV(2 * s.m)))))][s.kurgu - 1](), 2),
   };
 })() };
 module.exports = S;
