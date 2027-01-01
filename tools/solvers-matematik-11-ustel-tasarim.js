@@ -31,28 +31,30 @@ S["mat-11-ustel-tasarim-zor"] = (s) => {
   if (s.kurgu === 4) { let n = 0; for (let b = 2; b <= 100; b++) for (let a = 1; a <= 200; a++) if (a * b ** 0 >= s.Lo && a * b ** s.n <= s.U) n++; return n; }
   { const l = []; for (let m = 1; m <= 12; m++) for (let k = 1; k <= 300; k++) if (2 ** m + k === s.V && 2 ** (s.p + m) + k === s.W) l.push(m + k); return tek(l); }
 };
+// hasat planı saat saat benzetilir
+const hasat = (s, kez) => { let n = s.N, alinan = 0, toplam = 0; for (let t = 1; t <= 2 * s.h * kez; t++) { if (t % s.h === 0) n *= 2; if (t % (2 * s.h) === 0) { alinan = n / 2; n -= alinan; toplam += alinan; } } return { kalan: n, alinan, toplam }; };
 // fiyat, ısı kaybı ve tracer miktarı zaman/kalınlık adımlarıyla izlenir
 const yalitim = (kalinlik, hedef) => tek(tara(200, (x) => Math.abs(0.5 ** (x / kalinlik) - hedef) < 1e-12));
 S["yazili-mat-11-ustel-tasarim"] = { parts: {
   0: (s) => {
     if (s.kurgu === 1) return yuv(kok((h) => s.A * 2 ** (-s.T / h) - s.B, 0.5, 1000), 5);
     if (s.kurgu === 2) return yalitim(s.a, 1 / 2 ** s.m);
-    if (s.kurgu === 3) return yuv(Math.sqrt((s.a * s.b ** 3) / (s.a * s.b)), 8);
-    if (s.kurgu === 4) return tek(tara(s.L0, (x) => Math.abs(kat(x, s.h, s.T) - kat(s.L0, 2 * s.h, s.T)) < 1e-6));
+    if (s.kurgu === 3) { let p = 1; while (p * 2 <= s.N) p *= 2; return p; }
+    if (s.kurgu === 4) return hasat(s, 1).alinan;
     return yuv(s.D * 0.5 ** (s.T / 2), 10);
   },
   1: (s) => {
     if (s.kurgu === 1) { let f = s.A; for (let t = s.h; t <= 2 * s.h; t += s.h) f /= 2; return yuv(f, 6); }
     if (s.kurgu === 2) return yalitim(s.b, 1 / 2 ** s.m);
-    if (s.kurgu === 3) return tek(tara(500, (k) => [2, 3].some((b) => k * b === s.a * s.b && k * b ** 3 === s.a * s.b ** 3)));
-    if (s.kurgu === 4) return yuv(kat(s.L0, 2 * s.h, s.T), 6);
+    if (s.kurgu === 3) { let n = s.N, mac = 0; while (n & (n - 1)) { n--; mac++; } return mac; }
+    if (s.kurgu === 4) return hasat(s, s.k).kalan;
     return tek([2, 3, 4, 6, 12].filter((h) => s.D * 0.5 ** (s.T / h) >= s.D / 2 ** (s.T / s.h) - E && s.D * 0.5 ** ((2 * s.T) / h) <= s.D / 2 ** ((2 * s.T) / s.h) + E));
   },
   2: (s) => {
     if (s.kurgu === 1) { let son = 0; for (let t = 0; t <= 1000; t++) if (s.A * 2 ** (-t / s.h) >= 2 * s.B - 1e-7) son = t; return son; }
     if (s.kurgu === 2) return Math.abs(yalitim(s.a, 1 / 2 ** s.m) * s.p - yalitim(s.b, 1 / 2 ** s.m) * s.q);
-    if (s.kurgu === 3) { let x = 1; while (s.a * s.b ** x <= s.X) x++; return x; }
-    if (s.kurgu === 4) return tek(tara(2000, (t) => Math.abs(kat(s.K0, s.h, t) / kat(s.L0, 2 * s.h, t) - 2 ** s.j) < 1e-9));
+    if (s.kurgu === 3) { let n = s.N, tur = 0; while (n & (n - 1)) n--; if (n < s.N) tur++; while (n > 1) { n /= 2; tur++; } return tur; }
+    if (s.kurgu === 4) return hasat(s, 3).toplam;
     return yuv(s.D * 0.5 ** (s.T / s.h) - s.D * 0.5 ** ((2 * s.T) / s.h), 10);
   },
 } };

@@ -43,22 +43,22 @@ S["yazili-mat-11-cokgen-karar"] = { parts: {
   0: (s) => {
     if (s.kurgu === 1) return yuv(icAci(s.n) - icAci(6), 6);
     if (s.kurgu === 2) { let n = 0; while (n * s.ah < s.S - 1e-9) n++; return n; }
-    if (s.kurgu === 3) return 6 * s.pk + kosegen(6) * s.pd;
+    if (s.kurgu === 3) return yuv(boy(duzgun(6, s.s), [[0, 1], [1, 2], [2, 3]]), 4);
     if (s.kurgu === 4) return yuv(s.b * Math.sin(rad(30)), 6);
     return yuv(Math.hypot(s.w, s.h), 6);
   },
   1: (s) => {
     if (s.kurgu === 1) return kosegen(s.n) - kosegen(6);
     if (s.kurgu === 2) { let n = 0; while (n * alan(duzgun(4, s.s)) < s.S - 1e-6) n++; return n; }
-    if (s.kurgu === 3) { let n = 3; while ((n + 1) * s.pk + kosegen(n + 1) * s.pd <= s.B) n++; return n; }
+    if (s.kurgu === 3) { const P = duzgun(6, s.s); return yuv(yak(boy(P, [[0, 2]]), 1.73) + boy(P, [[2, 3]]), 4); }
     const o = s.b * Math.cos(rad(30));
     if (s.kurgu === 4) return yuv(alan([[0, 0], [s.a, 0], [s.a + o, s.b / 2], [o, s.b / 2]]), 6);
     { const P = [[0, 0], [s.w, 0], [s.w, s.h], [0, s.h], [s.w / 2, 0], [s.w, s.h / 2], [s.w / 2, s.h], [0, s.h / 2]]; return yuv(boy(P, [[0, 2], [4, 6], [5, 7]]), 6); }
   },
   2: (s) => {
-    if (s.kurgu === 1) return yuv(s.p * Math.abs(cevre(duzgun(s.n, s.b)) - cevre(duzgun(6, s.a))), 4);
+    if (s.kurgu === 1) { const tutar = (n, a) => { const P = duzgun(n, a); return P.length * s.q + cevre(P) * s.p; }; return yuv(Math.abs(tutar(s.n, s.b) - tutar(6, s.a)), 4); }
     if (s.kurgu === 2) { let n = 0, k = 0; while (n * s.ah < s.S - 1e-9) n++; while (k * s.s * s.s < s.S - 1e-9) k++; return Math.min(n * s.ph, k * s.pk); }
-    if (s.kurgu === 3) { let n = 3; while ((n + 1) * s.pk + kosegen(n + 1) * s.pd <= s.B) n++; return s.B - n * s.pk - kosegen(n) * s.pd; }
+    if (s.kurgu === 3) { const P = duzgun(6, s.s); return yuv((boy(P, [[0, 1], [1, 2], [2, 3]]) - boy(P, [[0, 3]])) / s.v, 5); }
     if (s.kurgu === 4) { const o = s.b * Math.cos(rad(30)); return yuv((alan([[0, 0], [s.a, 0], [s.a, s.b], [0, s.b]]) - alan([[0, 0], [s.a, 0], [s.a + o, s.b / 2], [o, s.b / 2]])) * s.p, 4); }
     { const P = [[0, 0], [s.w, 0], [s.w, s.h], [0, s.h], [s.w / 2, 0], [s.w, s.h / 2], [s.w / 2, s.h], [0, s.h / 2]]; return yuv(s.p * Math.abs(boy(P, [[0, 2], [4, 6], [5, 7]]) - boy(P, [[0, 2], [1, 3]])), 4); }
   },
