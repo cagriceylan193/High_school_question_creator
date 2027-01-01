@@ -1,6 +1,6 @@
 // MATEMATİK · 10. sınıf, üçgende yardımcı elemanlar ve alan (açık uçlu, #306): levhanın denge noktası, açıortayla
-// yol ayrımı, çubuklarla üçgen eşitsizliği, paralel yollar arasında eş alanlı parseller, açılarla kenar sıralaması.
-// Tüm metinler bu proje için özgün yazılmıştır; tools/solvers-matematik-10-geometri-acik.js koordinatlarla ve tarayarak bağımsız çözer.
+// yol ayrımı, kenar orta dikmelerle ortak su deposu, paralel yollar arasında eş alanlı parseller, kosinüs teoremiyle iskeleler.
+// Tüm metinler bu proje için özgün yazılmıştır; tools/solvers-matematik-10-geometri-acik.js koordinatlarla bağımsız çözer.
 (function () {
   "use strict";
   const T = (tr, en, de) => ({ tr, en, de });
@@ -135,27 +135,27 @@
           [["D'nin kollara eşit uzaklıkta olduğunu kullanır.", "Uses that D is equidistant from the arms.", "Nutzt den gleichen Abstand zu den Schenkeln."], ["Alanları iki farklı biçimde oranlar.", "Compares the areas in two ways.", "Vergleicht die Flächen auf zwei Arten."]]),
       ],
     },
-    // --- 3) çubuklarla üçgen eşitsizliği ---
+    // --- 3) kenar orta dikmelerle ortak su deposu ---
     {
-      vars: { a: { min: 4, max: 12 }, d: { min: 2, max: 9 }, b: "a + d", ck: "floor((a + b - 1) / 2) - floor(d / 2)" },
-      where: ["2 * a > b"],
-      text: gir("Bir öğrenci maket için uzunlukları {a} cm ve {b} cm olan iki çubuk kullanıyor. Üçüncü çubuğun uzunluğu c, tam sayı santimetre olacak ve üç çubuk uç uca eklenerek bir üçgen oluşturulacaktır.",
-        "For a model a student uses two rods {a} cm and {b} cm long. The third rod has a whole-number length c in cm, and the three rods are joined end to end to form a triangle.",
-        "Für ein Modell nutzt jemand zwei Stäbe mit {a} cm und {b} cm Länge. Der dritte Stab hat eine ganzzahlige Länge c in cm; die drei Stäbe sollen ein Dreieck bilden."),
-      figure: (v, f) => { const s = f.svg(320, 140), u = 260 / (2 * v.b); [[v.a, f.n(v.a) + " cm"], [v.b, f.n(v.b) + " cm"], [0, "c = ?"]].forEach(([l, t], i) => { const w = l ? l * u * 1.6 : 120; s.add(f.rect(30, 20 + 38 * i, w, 14, i === 2 ? "obj" : "liq"), f.rect(30, 20 + 38 * i, w, 14, "ln"), f.text(40 + w, 32 + 38 * i, t, { size: 12, a: "start", cls: "b" })); }); return s; },
+      vars: { it: { min: 1, max: 4 }, m: { min: 1, max: 3 }, p: "m * pick(it, 3, 5, 8, 7)", q: "m * pick(it, 4, 12, 15, 24)", hp: "m * pick(it, 5, 13, 17, 25)" },
+      where: [],
+      text: gir("Üç köyün yerleri dik üçgen oluşturuyor: A köyünden B köyüne doğu yönünde {p} km, A köyünden C köyüne kuzey yönünde {q} km gidiliyor. Üç köye eşit uzaklıkta bir su deposu yapılacaktır; depo, üçgenin kenar orta dikmelerinin kesiştiği M noktasına konacaktır.",
+        "Three villages form a right triangle: from village A it is {p} km east to village B and {q} km north to village C. A water tank equally far from all three villages will be built at point M, where the perpendicular bisectors of the sides meet.",
+        "Drei Dörfer bilden ein rechtwinkliges Dreieck: von A sind es {p} km nach Osten bis B und {q} km nach Norden bis C. Ein Wasserspeicher mit gleichem Abstand zu allen drei Dörfern wird im Punkt M gebaut, wo sich die Mittelsenkrechten schneiden."),
+      figure: (v, f) => { const k = Math.min(200 / v.p, 150 / v.q), A = [50, 180], B = [50 + v.p * k, 180], C = [50, 180 - v.q * k], M = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2], s = cizim(f, { A, B, C, M }, ["A", "B", "C"], [["A", "B"], ["A", "C"], ["B", "C"], ["M", "A", "dash"]], { A: [-10, 14], B: [8, 14], C: [-12, 0], M: [10, -8] }, [[(A[0] + B[0]) / 2, 198, f.n(v.p) + " km"], [40, (A[1] + C[1]) / 2, f.n(v.q) + " km", "end"]]); s.add(f.rect(50, 170, 10, 10, "ln"), f.dot(M[0], M[1], 4)); return s; },
       parts: [
-        say(2, "2 * a - 1", ["c kaç farklı değer alabilir?", "How many values can c take?", "Wie viele Werte kann c annehmen?"],
-          ["Üçgen eşitsizliği: {b} − {a} &lt; c &lt; {b} + {a}, yani {=d+1} ≤ c ≤ {=a+b-1}: {=2*a-1} değer.", "Triangle inequality: {b} − {a} &lt; c &lt; {b} + {a}, so {=d+1} ≤ c ≤ {=a+b-1}: {=2*a-1} values.", "Dreiecksungleichung: {b} − {a} &lt; c &lt; {b} + {a}, also {=d+1} ≤ c ≤ {=a+b-1}: {=2*a-1} Werte."],
-          { partial: [{ points: 1, text: L3("Eşitsizliğin bir yanını doğru kurar.", "Sets up one side of the inequality.", "Stellt eine Seite der Ungleichung auf.") }] }),
-        say(2, "2 * b + 1", ["Oluşan üçgenin çevresi en az kaç cm olabilir?", "What is the smallest possible perimeter of the triangle in cm?", "Wie klein kann der Umfang des Dreiecks höchstens sein (cm)?"],
-          ["c en az {=d+1}: {a} + {b} + {=d+1} = {=2*b+1}.", "c is at least {=d+1}: {a} + {b} + {=d+1} = {=2*b+1}.", "c ist mindestens {=d+1}: {a} + {b} + {=d+1} = {=2*b+1}."]),
-        say(2, "a + b - 1", ["c en çok kaç cm olabilir?", "What is the largest possible c in cm?", "Wie groß kann c höchstens sein (cm)?"],
-          ["c &lt; {=a+b} ve c tam sayı: en çok {=a+b-1}.", "c &lt; {=a+b} and c is an integer: at most {=a+b-1}.", "c &lt; {=a+b}, c ganzzahlig: höchstens {=a+b-1}."]),
-        say(2, "ck", ["c'nin çift sayı olduğu kaç farklı üçgen kurulabilir?", "For how many triangles is c an even number?", "Bei wie vielen Dreiecken ist c gerade?"],
-          ["{=d+1} ile {=a+b-1} arasındaki çift sayılar sayılınca {ck} bulunur.", "Counting the even numbers from {=d+1} to {=a+b-1} gives {ck}.", "Gerade Zahlen von {=d+1} bis {=a+b-1}: {ck}."]),
-        yazi(["c = {=a+b} cm seçilirse üç çubukla neden üçgen kurulamaz? Çubukların durumunu anlatarak açıklayınız.", "Why can no triangle be made if c = {=a+b} cm? Explain by describing how the rods lie.", "Warum entsteht mit c = {=a+b} cm kein Dreieck? Beschreibe die Lage der Stäbe."],
-          ["c = {a} + {b} olursa {a} cm ve {b} cm'lik çubuklar uç uca eklenince tam c uzunluğunu kaplar; üç çubuk aynı doğru üzerinde yatar ve üçüncü köşe oluşmaz. Üçgen için iki kenarın toplamı üçüncü kenardan kesin olarak büyük olmalıdır; bu yüzden c &lt; {=a+b} gerekir.", "If c = {a} + {b}, the {a} cm and {b} cm rods laid end to end cover exactly c; all three lie on one line and no third corner appears. For a triangle the sum of any two sides must be strictly greater than the third, so c &lt; {=a+b} is needed.", "Ist c = {a} + {b}, decken die Stäbe {a} cm und {b} cm aneinandergelegt genau c ab; alle drei liegen auf einer Geraden, es entsteht keine dritte Ecke. Im Dreieck muss die Summe zweier Seiten echt größer als die dritte sein, also c &lt; {=a+b}."],
-          [["Çubukların doğrusal olduğunu belirtir.", "States that the rods lie on a line.", "Nennt die Lage auf einer Geraden."], ["Kesin eşitsizlik gerektiğini açıklar.", "Explains that a strict inequality is needed.", "Erklärt die echte Ungleichung."]]),
+        say(2, "hp", ["B ve C köyleri arasındaki düz uzaklık kaç km'dir?", "What is the straight-line distance between villages B and C in km?", "Wie weit (km) liegen B und C in Luftlinie auseinander?"],
+          ["Pisagor: √({p}² + {q}²) = √{=p*p+q*q} = {hp}.", "Pythagoras: √({p}² + {q}²) = √{=p*p+q*q} = {hp}.", "Pythagoras: √({p}² + {q}²) = √{=p*p+q*q} = {hp}."]),
+        say(2, "hp / 2", ["Depo her köye kaç km uzaklıktadır?", "How far, in km, is the tank from each village?", "Wie weit (km) ist der Speicher von jedem Dorf entfernt?"],
+          ["Dik üçgende kenar orta dikmeler hipotenüsün orta noktasında kesişir; uzaklık {hp} / 2 = {=hp/2}.", "In a right triangle the perpendicular bisectors meet at the midpoint of the hypotenuse; the distance is {hp} / 2 = {=hp/2}.", "Im rechtwinkligen Dreieck schneiden sich die Mittelsenkrechten im Mittelpunkt der Hypotenuse; Abstand {hp} / 2 = {=hp/2}."],
+          { partial: [{ points: 1, text: L3("M'nin hipotenüsün orta noktası olduğunu bulur ama uzaklığı hesaplamaz.", "Finds that M is the midpoint but not the distance.", "Erkennt den Mittelpunkt, berechnet aber den Abstand nicht.") }] }),
+        say(2, "p * q / hp", ["A köyünden BC yoluna en kısa yol (A'dan inen yükseklik) kaç km'dir? Sadeleştirilmiş kesir olarak yazınız.", "What is the shortest path from A to road BC (the height from A), in km? Give a fraction in lowest terms.", "Wie lang ist der kürzeste Weg von A zur Straße BC (Höhe von A) in km? Als gekürzter Bruch."],
+          ["Alan iki yoldan: {p} · {q} / 2 = {hp} · h / 2, h = {=p*q} / {hp} = {=p*q/hp:k}.", "Area two ways: {p} · {q} / 2 = {hp} · h / 2, so h = {=p*q} / {hp} = {=p*q/hp:k}.", "Fläche zweifach: {p} · {q} / 2 = {hp} · h / 2, h = {=p*q} / {hp} = {=p*q/hp:k}."], { kesir: true }),
+        say(2, "q / 2", ["Deponun AB yoluna uzaklığı kaç km'dir?", "How far, in km, is the tank from road AB?", "Wie weit (km) ist der Speicher von der Straße AB entfernt?"],
+          ["M, [BC]'nin orta noktasıdır; AB'ye uzaklığı C'nin uzaklığının yarısıdır: {q} / 2 = {=q/2}.", "M is the midpoint of [BC]; its distance to AB is half of C's distance: {q} / 2 = {=q/2}.", "M ist Mittelpunkt von [BC]; sein Abstand zu AB ist halb so groß wie der von C: {q} / 2 = {=q/2}."]),
+        yazi(["Deponun neden hipotenüsün orta noktasında olduğunu açıklayınız. Üçgeni bir dikdörtgene tamamlamayı kullanabilirsiniz.", "Explain why the tank is at the midpoint of the hypotenuse. You may complete the triangle to a rectangle.", "Erkläre, warum der Speicher im Mittelpunkt der Hypotenuse liegt. Du kannst das Dreieck zu einem Rechteck ergänzen."],
+          ["Üçgene dördüncü bir D köşesi eklenirse ABDC dikdörtgeni oluşur. Dikdörtgenin köşegenleri eşittir ve birbirini ortalar; [BC] ile [AD]'nin kesiştiği M noktası dört köşeye de {=hp/2} km uzaktır. Üç köye eşit uzaklıktaki nokta tek olduğu için kenar orta dikmelerin kesiştiği nokta M'dir, yani hipotenüsün orta noktasıdır.", "Adding a fourth vertex D gives rectangle ABDC. Its diagonals are equal and bisect each other, so M, where [BC] and [AD] meet, is {=hp/2} km from all four corners. The point equally far from the three villages is unique, so the perpendicular bisectors meet at M, the midpoint of the hypotenuse.", "Mit einer vierten Ecke D entsteht das Rechteck ABDC. Seine Diagonalen sind gleich lang und halbieren sich; ihr Schnittpunkt M ist {=hp/2} km von allen vier Ecken entfernt. Der Punkt mit gleichem Abstand zu den drei Dörfern ist eindeutig, also schneiden sich die Mittelsenkrechten in M, dem Mittelpunkt der Hypotenuse."],
+          [["Dikdörtgene tamamlama ya da eşit uzaklık fikrini kullanır.", "Uses the rectangle or the equal-distance idea.", "Nutzt das Rechteck oder den gleichen Abstand."], ["Kenar orta dikmelerin kesişimini hipotenüsün orta noktasıyla ilişkilendirir.", "Links the bisectors' intersection to the midpoint.", "Verbindet den Schnittpunkt mit dem Mittelpunkt."]]),
       ],
     },
     // --- 4) paralel yollar arasında eş alanlı parseller ---
@@ -180,27 +180,27 @@
           [["Tabanların aynı olduğunu belirtir.", "States that the bases are the same.", "Nennt die gleiche Grundseite."], ["Paralellik nedeniyle yüksekliklerin eşit olduğunu açıklar.", "Explains equal heights from the parallel roads.", "Erklärt gleiche Höhen durch Parallelität."]]),
       ],
     },
-    // --- 5) açılarla kenar sıralaması ---
+    // --- 5) kosinüs teoremiyle iki iskele arası ---
     {
-      vars: { al: { values: [40, 44, 50, 56, 60, 64, 70, 76, 80] }, be: { values: [30, 36, 40, 46, 50, 54, 64, 70] }, ga: "180 - al - be" },
-      where: ["ga > 20", "ga != al", "ga != be", "al != be"],
-      text: gir("Bir kamp alanında üç kazık üçgen biçiminde çakılıp iplerle birleştiriliyor. Kazıklar A, B ve C noktalarıdır. Ölçümlere göre A köşesindeki açı {al}°, B köşesindeki açı {be}°'dir.",
-        "On a campsite three pegs are driven in as a triangle and joined with ropes. The pegs are A, B and C. The angle at A measures {al}° and the angle at B {be}°.",
-        "Auf einem Zeltplatz werden drei Heringe als Dreieck eingeschlagen und mit Seilen verbunden. Die Heringe sind A, B und C. Der Winkel bei A misst {al}°, der bei B {be}°."),
-      figure: (v, f) => cizim(f, { A: PA, B: PB, C: PC }, ["A", "B", "C"], [["A", "B"], ["B", "C"], ["C", "A"]], { A: [0, -8], B: [-10, 8], C: [10, 8] }, [[150, 60, f.n(v.al) + "°"], [70, 172, f.n(v.be) + "°"], [248, 172, "?"]]),
+      vars: { it: { min: 1, max: 5 }, m: { min: 1, max: 3 }, b: "m * pick(it, 3, 5, 7, 8, 5)", c: "m * pick(it, 8, 8, 15, 15, 21)", a: "m * pick(it, 7, 7, 13, 13, 19)" },
+      where: [],
+      text: gir("Bir gölün kıyısındaki A noktasından iki tekne yola çıkıyor. Birinci tekne {b} km giderek B iskelesine, ikinci tekne {c} km giderek C iskelesine varıyor. İki teknenin rotaları arasındaki açı 60°'dir.",
+        "Two boats leave point A on the shore of a lake. The first travels {b} km to pier B and the second {c} km to pier C. The angle between their routes is 60°.",
+        "Zwei Boote fahren vom Punkt A am Seeufer ab. Das erste fährt {b} km bis zum Steg B, das zweite {c} km bis zum Steg C. Der Winkel zwischen ihren Routen beträgt 60°."),
+      figure: (v, f) => { const k = Math.min(230 / v.c, 150 / (v.b * 0.866)), A = [40, 180], C = [40 + v.c * k, 180], B = [40 + v.b * k * 0.5, 180 - v.b * k * 0.866]; return cizim(f, { A, B, C }, ["A", "B", "C"], [["A", "B"], ["A", "C"], ["B", "C", "dash"]], { A: [-10, 14], B: [0, -10], C: [10, 14] }, [[(A[0] + B[0]) / 2 - 8, (A[1] + B[1]) / 2, f.n(v.b) + " km", "end"], [(A[0] + C[0]) / 2, 198, f.n(v.c) + " km"], [A[0] + 30, A[1] - 8, "60°", "start"]]); },
       parts: [
-        say(2, "ga", ["C köşesindeki açı kaç derecedir?", "What is the angle at C in degrees?", "Wie groß ist der Winkel bei C?"],
-          ["180° − {al}° − {be}° = {ga}°.", "180° − {al}° − {be}° = {ga}°.", "180° − {al}° − {be}° = {ga}°."]),
-        say(2, "max(al, max(be, ga))", ["En uzun ipin karşısındaki açı kaç derecedir?", "What is the angle opposite the longest rope, in degrees?", "Wie groß ist der Winkel gegenüber dem längsten Seil?"],
-          ["Üçgende en uzun kenar en büyük açının karşısındadır: açılar {al}°, {be}°, {ga}°; en büyüğü {=max(al,max(be,ga))}°.", "The longest side lies opposite the largest angle: the angles are {al}°, {be}°, {ga}°; the largest is {=max(al,max(be,ga))}°.", "Die längste Seite liegt dem größten Winkel gegenüber: {al}°, {be}°, {ga}°; der größte ist {=max(al,max(be,ga))}°."],
-          { partial: [{ points: 1, text: L3("C açısını doğru bulur ama karşılaştırmayı yanlış yapar.", "Finds angle C but compares wrongly.", "Findet C, vergleicht aber falsch.") }] }),
-        say(2, "180 - al", ["A köşesindeki dış açı kaç derecedir?", "What is the exterior angle at A, in degrees?", "Wie groß ist der Außenwinkel bei A?"],
-          ["180° − {al}° = {=180-al}° (bu değer {be}° + {ga}° toplamına eşittir).", "180° − {al}° = {=180-al}° (equal to {be}° + {ga}°).", "180° − {al}° = {=180-al}° (gleich {be}° + {ga}°)."]),
-        say(2, "90 + al / 2", ["B ve C açılarının açıortayları I noktasında kesişiyor. BIC açısı kaç derecedir?", "The bisectors of angles B and C meet at I. What is angle BIC in degrees?", "Die Winkelhalbierenden von B und C schneiden sich in I. Wie groß ist der Winkel BIC?"],
-          ["BIC = 180° − ({be}° + {ga}°) / 2 = 180° − {=(be+ga)/2}° = {=90+al/2}°.", "BIC = 180° − ({be}° + {ga}°) / 2 = 180° − {=(be+ga)/2}° = {=90+al/2}°.", "BIC = 180° − ({be}° + {ga}°) / 2 = 180° − {=(be+ga)/2}° = {=90+al/2}°."]),
-        yazi(["İplerin uzunluklarını en kısadan en uzuna sıralayınız ve sıralamayı açı-kenar bağıntısıyla gerekçelendiriniz.", "Order the ropes from shortest to longest and justify the order with the angle–side relation.", "Ordne die Seile von kurz nach lang und begründe mit der Winkel-Seiten-Beziehung."],
-          ["Bir üçgende büyük açının karşısında büyük kenar bulunur. Açılar A: {al}°, B: {be}°, C: {ga}° olduğundan kenarlar karşı açıların sırasıyla aynı sırada dizilir: |BC| A'nın, |AC| B'nin, |AB| C'nin karşısındadır. En küçük açının karşısındaki ip en kısa, en büyük açının karşısındaki ip en uzundur.", "In a triangle the larger angle is opposite the longer side. With A: {al}°, B: {be}°, C: {ga}°, the sides are ordered like their opposite angles: |BC| is opposite A, |AC| opposite B, |AB| opposite C. The rope opposite the smallest angle is shortest, the one opposite the largest angle longest.", "Im Dreieck liegt dem größeren Winkel die längere Seite gegenüber. Mit A: {al}°, B: {be}°, C: {ga}° sind die Seiten wie ihre Gegenwinkel geordnet: |BC| gegenüber A, |AC| gegenüber B, |AB| gegenüber C. Das Seil gegenüber dem kleinsten Winkel ist am kürzesten, gegenüber dem größten am längsten."],
-          [["Her kenarın karşısındaki açıyı doğru eşler.", "Matches each side with its opposite angle.", "Ordnet jeder Seite den Gegenwinkel zu."], ["Sıralamayı doğru yazar ve bağıntıyla gerekçelendirir.", "Writes the correct order with the relation as reason.", "Schreibt die Reihenfolge mit Begründung."]]),
+        say(2, "a", ["B ve C iskeleleri arasındaki uzaklık kaç km'dir?", "How far apart are piers B and C, in km?", "Wie weit (km) liegen die Stege B und C auseinander?"],
+          ["Kosinüs teoremi: |BC|² = {b}² + {c}² − 2 · {b} · {c} · cos 60° = {=b*b} + {=c*c} − {=b*c} = {=a*a}; |BC| = {a}.", "Law of cosines: |BC|² = {b}² + {c}² − 2 · {b} · {c} · cos 60° = {=b*b} + {=c*c} − {=b*c} = {=a*a}; |BC| = {a}.", "Kosinussatz: |BC|² = {b}² + {c}² − 2 · {b} · {c} · cos 60° = {=b*b} + {=c*c} − {=b*c} = {=a*a}; |BC| = {a}."],
+          { partial: [{ points: 1, text: L3("Teoremi doğru kurar ama cos 60° değerini yanlış kullanır.", "Sets up the law but uses a wrong value for cos 60°.", "Stellt den Satz auf, nimmt aber cos 60° falsch.") }] }),
+        say(2, "a + b + c", ["A, B ve C arasındaki üçgen rotanın toplam uzunluğu kaç km'dir?", "What is the total length of the triangular route A, B, C in km?", "Wie lang ist die dreieckige Route A, B, C insgesamt (km)?"],
+          ["{b} + {c} + {a} = {=a+b+c}.", "{b} + {c} + {a} = {=a+b+c}.", "{b} + {c} + {a} = {=a+b+c}."]),
+        say(2, "b * b + c * c + b * c", ["Rotalar arasındaki açı 120° olsaydı |BC|² kaç km² olurdu?", "If the angle between the routes were 120°, what would |BC|² be in km²?", "Wäre der Winkel 120°, wie groß wäre |BC|² in km²?"],
+          ["cos 120° = −1/2: {=b*b} + {=c*c} + {=b*c} = {=b*b+c*c+b*c}.", "cos 120° = −1/2: {=b*b} + {=c*c} + {=b*c} = {=b*b+c*c+b*c}.", "cos 120° = −1/2: {=b*b} + {=c*c} + {=b*c} = {=b*b+c*c+b*c}."]),
+        say(2, "b * b + c * c", ["Rotalar arasındaki açı 90° olsaydı |BC|² kaç km² olurdu?", "If the angle were 90°, what would |BC|² be in km²?", "Wäre der Winkel 90°, wie groß wäre |BC|² in km²?"],
+          ["cos 90° = 0, teorem Pisagor'a dönüşür: {=b*b} + {=c*c} = {=b*b+c*c}.", "cos 90° = 0, the law becomes Pythagoras: {=b*b} + {=c*c} = {=b*b+c*c}.", "cos 90° = 0, der Satz wird zu Pythagoras: {=b*b} + {=c*c} = {=b*b+c*c}."]),
+        yazi(["Açı 60°, 90° ve 120° iken bulduğunuz üç |BC|² değerini sıralayınız. Açı büyüdükçe iskeleler arası uzaklığın neden arttığını kosinüs teoremindeki −2bc · cos A terimiyle açıklayınız.", "Order the three values of |BC|² for 60°, 90° and 120°. Explain with the term −2bc · cos A why the distance grows as the angle grows.", "Ordne die drei Werte von |BC|² für 60°, 90° und 120°. Erkläre mit dem Term −2bc · cos A, warum der Abstand mit dem Winkel wächst."],
+          ["{=a*a} < {=b*b+c*c} < {=b*b+c*c+b*c}. |BC|² = {b}² + {c}² − 2 · {b} · {c} · cos A ifadesinde yalnız cos A değişir. 0° ile 180° arasında açı büyüdükçe cos A azalır: 60°'de 1/2, 90°'de 0, 120°'de −1/2 olur. Bu yüzden çıkarılan terim küçülür, sonra eklenen bir terime döner ve |BC| artar.", "{=a*a} < {=b*b+c*c} < {=b*b+c*c+b*c}. In |BC|² = {b}² + {c}² − 2 · {b} · {c} · cos A only cos A changes. Between 0° and 180°, cos A decreases as A grows: 1/2 at 60°, 0 at 90°, −1/2 at 120°. So the subtracted term shrinks and then becomes an added term, and |BC| grows.", "{=a*a} < {=b*b+c*c} < {=b*b+c*c+b*c}. In |BC|² = {b}² + {c}² − 2 · {b} · {c} · cos A ändert sich nur cos A. Zwischen 0° und 180° nimmt cos A mit wachsendem Winkel ab: 1/2 bei 60°, 0 bei 90°, −1/2 bei 120°. Der abgezogene Term wird kleiner und dann zu einem addierten Term; |BC| wächst."],
+          [["Üç değeri doğru sıralar.", "Orders the three values correctly.", "Ordnet die drei Werte richtig."], ["cos A'nın açı büyüdükçe azaldığını kullanarak açıklar.", "Explains using that cos A decreases as A grows.", "Begründet mit dem fallenden cos A."]]),
       ],
     },
   ];
