@@ -1309,3 +1309,10 @@ main a.topic-card:hover { border-color: var(--ders); }
 .finder-cta a { margin-left: 2px; }
 #reqView .notice .actions { margin-top: 8px; }
 .req-uid { font-family: var(--code); overflow-wrap: anywhere; user-select: all; }
+/* "Öğretmen bul" WhatsApp sürümü */
+.finder-contact { display: grid; gap: 4px; margin: 0; }
+.finder-contact dt { color: var(--muted); font-size: var(--fs-sm); }
+.finder-contact dd { margin: 0 0 8px; font-size: var(--fs-md); font-weight: 600; overflow-wrap: anywhere; }
+.finder-contact .is-empty { justify-self: start; padding: 4px 10px; border: 2px dashed var(--warn); border-radius: var(--radius-sm); color: var(--warn); }
+#contactBox:not([hidden]) { display: grid; gap: 18px; }
+#tcWa[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }

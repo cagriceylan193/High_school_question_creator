@@ -49,12 +49,16 @@ globalThis.QB_CONFIG = {
     currency: "TL",
   },
 
-  // "Öğretmen bul" (ogretmen-bul.html): velinin öğretmen isteği formu; istekler istekler.html'de
-  // yalnız yöneticiye görünür. live: true olsa bile privacyOwner ve privacyContact (aşağıda) boşsa
-  // form kapalı kalır. Açmadan önce firebase/firestore.rules yayınlanmalı.
+  // "Öğretmen bul" (ogretmen-bul.html). live: true olsa bile gereken bilgiler boşsa bölüm kapalı
+  // kalır ve menüde görünmez ("contact": privacyOwner + whatsapp; "form": privacyOwner + privacyContact).
+  // mode: "contact" = WhatsApp düğmesi; veli hazır mesajı düzenleyip kendisi gönderir, site veri kaydetmez.
+  //       "form"    = veli formu; istekler Firestore'a yazılır, istekler.html'de yalnız yöneticiye görünür.
+  //                   Açmadan önce README → "Öğretmen bul" adımları (kurallar, yurt dışı aktarım) tamamlanmalı.
+  // whatsapp: ülke koduyla numara, ör. "+90 5xx xxx xx xx" (sitede ve depoda herkese açık olur).
+  //   +90 500 000 00 00 ÖRNEKTİR: bu değer durdukça live: true olsa bile bölüm kapalı kalır. Gerçek numara yalnız buraya yazılır.
   // showNotice: form sonradan kapatılırsa, kayıtlar silinene dek true yapın; gizlilik metnindeki bölüm görünür kalır.
-  // keepMonths: isteklerin en uzun saklanma süresi; dolmadan bir ay önce yönetici sayfasında silme uyarısı çıkar.
-  teacherFinder: { live: false, showNotice: false, keepMonths: 6 },
+  // keepMonths: velinin bilgilerinin en uzun saklanma süresi (gizlilik metninde yazar; silmeyi siz yaparsınız).
+  teacherFinder: { live: false, mode: "contact", whatsapp: "+90 500 000 00 00", showNotice: false, keepMonths: 6 },
 
   // Beta geri bildirimi (feedback.js). Google Form'un "formResponse" adresi ve 4 kısa yanıt
   // sorusunun entry.NNN alan adları (README → "Beta geri bildirimi"). formAction boşken

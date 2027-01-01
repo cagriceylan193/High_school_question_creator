@@ -49,6 +49,14 @@ globalThis.QB_PRIVACY = {
 <section data-needs="feedback"><h2>Beta geri bildirimi</h2>
 <p>“Geri bildirim” panelinden gönderdiğin puan, yorum ve isteğe bağlı takma ad, bağlam bilgisiyle (sayfa, sınıf, konu, dil, tema; sınav sayfasında sınav kodu ve soru numarası) birlikte <b>Google Formlar</b>'da saklanır. Geri bildirim için ad veya e-posta istenmez, IP adresi kaydedilmez; yorumuna kişisel bilgi yazmamanı rica ederiz.</p></section>
 
+<section data-needs="finderContact" id="ogretmen-iletisim"><h2>“Öğretmen bul” sayfasından bize yazarsanız (veliler için)</h2>
+<p>Site bu sayfada hiçbir bilginizi kaydetmez; düğme WhatsApp'ı açar, mesajı siz gönderirsiniz.</p>
+<p><b>Hangi bilgiler?</b> Mesajınızda yazdıklarınız, telefon numaranız ve WhatsApp'ta görünen adınız ile profil bilgileriniz. Çocuğunuzun adını, kimlik numarasını ve sağlık bilgilerini yazmayın.</p>
+<p><b>Amaç ve hukuki sebep:</b> Size cevap vermek ve uygun bir öğretmen bulmanıza yardımcı olmak. Bilgileriniz, isteğiniz üzerine yapılacak ders görüşmesi için gerekli olduğu ölçüde işlenir (KVKK madde 5/2-c). Reklam için kullanılmaz ve satılmaz.</p>
+<p><b>Kimler görür?</b> Yalnız veri sorumlusu. Bilgileriniz bir öğretmene, size hangi bilginin kime verileceği sorulup açık rızanız alınmadan verilmez.</p>
+<p><b>Nerede saklanır?</b> Veri sorumlusunun WhatsApp hesabında. Mesajlar WhatsApp (Meta) altyapısından geçer; bilgileriniz bu nedenle yurt dışındaki sunuculara aktarılabilir. Bunu istemiyorsanız WhatsApp'tan yazmayın. WhatsApp'ın kendi işlediği veriler için WhatsApp'ın gizlilik politikası geçerlidir.</p>
+<p><b>Ne kadar süre?</b> İşiniz bitince, en geç {months} ay içinde silinir. Daha önce silinmesini istemek ya da KVKK'nın 11. maddesindeki haklarınızı kullanmak için yazın: {contact}.</p></section>
+
 <section data-needs="finder" id="ogretmen-bul"><h2>“Öğretmen bul” formu (veliler için)</h2>
 <p><b>Hangi bilgiler?</b> Adınız soyadınız, telefonunuz, istediğiniz ders, sınıf, ders şekli; yazdıysanız şehir, bütçe ve notunuz; verdiğiniz onaylar ve gönderme zamanı. Çocuğunuzun adı istenmez; nota çocuğunuzun adını ya da sağlık bilgisi yazmayın. Sizinle görüştükten sonra isteğinize kısa bir not ve durum bilgisi (arandı, eşleşti gibi) ekleyebiliriz.</p>
 <p><b>Amaç:</b> Sizi arayıp isteğinize uygun bir öğretmen bulmak. Bilgiler reklam için kullanılmaz ve satılmaz.</p>
@@ -108,6 +116,14 @@ globalThis.QB_PRIVACY = {
 <section data-needs="feedback"><h2>Beta feedback</h2>
 <p>The rating, comment and optional nickname you send from the “Feedback” panel are stored in <b>Google Forms</b> together with context (page, grade, topic, language, theme; on the test page the test code and question number). Feedback does not ask for your name or email and no IP address is recorded; please do not write personal details in your comment.</p></section>
 
+<section data-needs="finderContact" id="ogretmen-iletisim"><h2>If you write to us from the “Find a teacher” page (for parents)</h2>
+<p>The site does not store any of your information on this page; the button opens WhatsApp and you send the message yourself.</p>
+<p><b>Which information?</b> What you write in your message, your phone number, and the name and profile details visible on WhatsApp. Please do not include your child's name, ID number or health information.</p>
+<p><b>Purpose and legal basis:</b> To reply to you and help you find a suitable teacher. Your information is processed only as far as needed to arrange lessons at your request (KVKK Article 5/2-c). It is not used for advertising and not sold.</p>
+<p><b>Who sees it?</b> Only the data controller. Your information is not given to a teacher unless you are told what would be shared with whom and give your explicit consent.</p>
+<p><b>Where is it stored?</b> In the data controller's WhatsApp account. Messages pass through WhatsApp's (Meta's) infrastructure, so your information may be transferred to servers abroad. If you do not want this, please do not write on WhatsApp. WhatsApp's own privacy policy applies to the data WhatsApp itself processes.</p>
+<p><b>How long?</b> It is deleted once your request is settled, within {months} months at the latest. To have it deleted earlier or to use your rights under Article 11 of the KVKK, write to: {contact}.</p></section>
+
 <section data-needs="finder" id="ogretmen-bul"><h2>“Find a teacher” form (for parents)</h2>
 <p><b>Which information?</b> Your full name, phone number, the subject, grade and lesson type you want; city, budget and note if you enter them; the consents you give and the time of sending. We do not ask for your child's name; please do not write your child's name or health information in the note. After talking to you we may add a short note and a status (such as called or matched) to your request.</p>
 <p><b>Purpose:</b> To phone you and find a teacher who suits your request. The information is not used for advertising and not sold.</p>
@@ -166,6 +182,14 @@ globalThis.QB_PRIVACY = {
 
 <section data-needs="feedback"><h2>Beta-Feedback</h2>
 <p>Bewertung, Kommentar und freiwilliger Spitzname aus dem „Feedback“-Fenster werden zusammen mit dem Kontext (Seite, Klasse, Thema, Sprache, Farbschema; auf der Testseite Testcode und Fragennummer) in <b>Google Formulare</b> gespeichert. Für Feedback werden weder Name noch E-Mail abgefragt und keine IP-Adresse gespeichert; bitte schreib keine persönlichen Daten in deinen Kommentar.</p></section>
+
+<section data-needs="finderContact" id="ogretmen-iletisim"><h2>Wenn Sie uns über die Seite „Lehrkraft finden“ schreiben (für Eltern)</h2>
+<p>Die Website speichert auf dieser Seite keine Ihrer Angaben; die Schaltfläche öffnet WhatsApp, und Sie senden die Nachricht selbst ab.</p>
+<p><b>Welche Angaben?</b> Der Inhalt Ihrer Nachricht, Ihre Telefonnummer sowie Ihr bei WhatsApp sichtbarer Name und Ihre Profilangaben. Bitte nennen Sie weder den Namen Ihres Kindes noch Ausweisnummer oder Gesundheitsangaben.</p>
+<p><b>Zweck und Rechtsgrundlage:</b> Ihnen zu antworten und bei der Suche nach einer passenden Lehrkraft zu helfen. Ihre Angaben werden nur verarbeitet, soweit es für die von Ihnen gewünschte Unterrichtsvereinbarung nötig ist (KVKK Artikel 5/2-c). Sie werden nicht für Werbung verwendet und nicht verkauft.</p>
+<p><b>Wer sieht sie?</b> Nur der Verantwortliche. An eine Lehrkraft werden Ihre Angaben erst weitergegeben, wenn Sie erfahren haben, was an wen geht, und ausdrücklich eingewilligt haben.</p>
+<p><b>Wo werden sie gespeichert?</b> Im WhatsApp-Konto des Verantwortlichen. Nachrichten laufen über die Infrastruktur von WhatsApp (Meta); Ihre Angaben können daher an Server im Ausland übermittelt werden. Wenn Sie das nicht möchten, schreiben Sie bitte nicht über WhatsApp. Für die von WhatsApp selbst verarbeiteten Daten gilt die Datenschutzrichtlinie von WhatsApp.</p>
+<p><b>Wie lange?</b> Sie werden nach Erledigung, spätestens nach {months} Monaten gelöscht. Für eine frühere Löschung oder Ihre Rechte nach Artikel 11 KVKK schreiben Sie an: {contact}.</p></section>
 
 <section data-needs="finder" id="ogretmen-bul"><h2>Formular „Lehrkraft finden“ (für Eltern)</h2>
 <p><b>Welche Angaben?</b> Ihr Vor- und Nachname, Ihre Telefonnummer, gewünschtes Fach, Klasse und Unterrichtsform; falls angegeben Stadt, Budget und Notiz; Ihre Einwilligungen und der Zeitpunkt des Absendens. Der Name Ihres Kindes wird nicht abgefragt; bitte tragen Sie in die Notiz weder den Namen Ihres Kindes noch Gesundheitsangaben ein. Nach dem Gespräch mit Ihnen können wir Ihrer Anfrage eine kurze Notiz und einen Status (etwa angerufen oder vermittelt) hinzufügen.</p>
