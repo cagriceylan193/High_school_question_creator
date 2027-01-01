@@ -1118,4 +1118,12 @@ QB.curriculum({
   "mat-11-dortgen-plan-orta": 11,
   "mat-11-dortgen-plan-zor": 11,
   "yazili-mat-11-dortgen-plan": 11,
+  "mat-11-trig-bulmaca-kolay": 11,
+  "mat-11-trig-bulmaca-orta": 11,
+  "mat-11-trig-bulmaca-zor": 11,
+  "yazili-mat-11-trig-bulmaca": 11,
+  "mat-11-ustel-karar-kolay": 11,
+  "mat-11-ustel-karar-orta": 11,
+  "mat-11-ustel-karar-zor": 11,
+  "yazili-mat-11-ustel-karar": 11,
 });

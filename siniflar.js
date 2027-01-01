@@ -693,5 +693,7 @@
     "matematik-11-fonksiyon-bulmaca.js": "11 ayt",
     "matematik-11-veri-cikarim.js": "11 ayt",
     "matematik-11-dortgen-plan.js": "11 ayt",
+    "matematik-11-trig-bulmaca.js": "11 ayt",
+    "matematik-11-ustel-karar.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -693,6 +693,8 @@
     "matematik-11-fonksiyon-bulmaca.js",
     "matematik-11-veri-cikarim.js",
     "matematik-11-dortgen-plan.js",
+    "matematik-11-trig-bulmaca.js",
+    "matematik-11-ustel-karar.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
