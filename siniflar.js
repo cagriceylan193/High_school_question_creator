@@ -689,5 +689,6 @@
     "fizik-madde-aile403-acik.js": "*",
     "fizik-basinc-aile403-acik.js": "9",
     "fizik-manyetizma-aile403-acik.js": "11",
+    "fizik-dalga-aile403-acik.js": "10",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

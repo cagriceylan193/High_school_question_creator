@@ -215,4 +215,21 @@ S["yazili-manyetizma-iki-makara-alan"] = { parts: (() => {
   };
 })() };
 
+// --- dalga (açık uçlu) ---
+S["yazili-dalga-yay-boyuna-sikisma"] = { parts: (() => {
+  const lam = (s) => [0, s.d / 3, 2 * s.e, s.d / 4, s.lam, s.Ly / s.nL][s.kurgu]; // cm
+  const f = (s) => s.kurgu === 2 ? 1 / s.T : s.kurgu === 3 ? s.nG / s.t : s.ff; // Hz
+  return { 1: (s) => lam(s), 2: (s) => lam(s) * f(s) };
+})() };
+S["yazili-dalga-ip-gerginlik-tablo"] = { parts: (() => {
+  const F1 = (s) => s.kurgu === 1 ? s.m1 / 1000 * gK : s.kurgu === 4 ? s.m1 * gK : s.F1; // N
+  const kat = (s) => [0, 9, 9, 16, 4, 0.25][s.kurgu]; // son satırın gerilmesi / ilk satırınki (tablodan)
+  const mu = (s) => F1(s) / (s.v1 * s.v1); // kg/m, v = √(F/μ)
+  return {
+    0: (s) => Math.sqrt(kat(s) * F1(s) / mu(s)),
+    1: (s) => mu(s) * 1000,
+    2: (s) => s.l / Math.sqrt(s.F4 / mu(s)),
+  };
+})() };
+
 module.exports = S;

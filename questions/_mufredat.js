@@ -2153,4 +2153,7 @@ QB.curriculum({
   "yazili-manyetizma-yayli-cubuk-denge": 11,  // FİZ.11.2.8 manyetik kuvvet: yaylı çubukta denge (açık uçlu)
   "yazili-manyetizma-motor-cerceve-kuvvet": 11,  // FİZ.11.2.9 elektrik motoru ilkesi: çerçevede kuvvet çifti (açık uçlu)
   "yazili-manyetizma-iki-makara-alan": 11,  // FİZ.11.2.6 akım makarasının içindeki alan: iki makara (açık uçlu)
+  // --- questions/fizik-dalga-aile403-acik.js (#403) ---
+  "yazili-dalga-yay-boyuna-sikisma": 10,  // FİZ.10.4.3 boyuna dalga: sarmal yayda sıkışma ve seyrelme (açık uçlu)
+  "yazili-dalga-ip-gerginlik-tablo": 10,  // FİZ.10.4.4 ipte dalga sürati ve gerilme kuvveti: ölçüm tablosu (açık uçlu)
 });
