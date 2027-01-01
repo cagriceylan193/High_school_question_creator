@@ -1370,4 +1370,8 @@ QB.curriculum({
   "mat-11-ustel-gunluk-orta": 11,
   "mat-11-ustel-gunluk-zor": 11,
   "yazili-mat-11-ustel-gunluk": 11,
+  "mat-11-cokgen-gunluk-kolay": 11,
+  "mat-11-cokgen-gunluk-orta": 11,
+  "mat-11-cokgen-gunluk-zor": 11,
+  "yazili-mat-11-cokgen-gunluk": 11,
 });

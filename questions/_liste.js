@@ -756,6 +756,7 @@
     "matematik-11-fonksiyon-zincir.js",
     "matematik-11-trig-gunluk.js",
     "matematik-11-ustel-gunluk.js",
+    "matematik-11-cokgen-gunluk.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
