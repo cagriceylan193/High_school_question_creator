@@ -1004,4 +1004,5 @@ QB.curriculum({
   "mat-10-dogru-kurma-orta": 10,
   "mat-10-koordinat-olcu-orta": 10,
   "mat-10-sayma-olasilik-zor": 10,
+  "yazili-mat-10-mutlak-karar": 10,
 });
