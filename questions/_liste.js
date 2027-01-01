@@ -667,6 +667,10 @@
     "matematik-11-ustel-log-grafik.js",
     "matematik-11-fonksiyon-yineleme.js",
     "matematik-11-tanjant-kurgu.js",
+    "matematik-11-veri-karar.js",
+    "matematik-11-log-sayma.js",
+    "matematik-11-cokgen-durum.js",
+    "matematik-11-fonksiyon-optimum.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
