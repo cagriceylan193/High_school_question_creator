@@ -34,4 +34,11 @@ S["mat-10-yuzde-tablo-orta"] = (s) => {
   if (s.kurgu === 4) { const satir = tara((n) => esit((n * (100 - s.p)) / 100, s.h), 1); return (satir * s.p) / 100; }
   return 2 * tara((b) => 2 * b + b === 3 * s.e, 1);
 };
+S["mat-10-capraz-denklem-zor"] = (s) => {
+  if (s.kurgu === 1) { const N = 7 * s.x + 2 * s.p - s.q, x = tara((x) => x + (2 * x + s.p) + (3 * x - s.q) + (x + s.p) === N, 1); return 3 * x - s.q; }
+  if (s.kurgu === 2) { const i = s.i - 1, p = [40, 30, 60, 25, 20][i], q = [25, 45, 40, 50, 30][i], N = s.j * [13, 50, 25, 6, 25][i]; return tara((k) => esit((k * p) / 100, ((N - k) * q) / 100), 1); }
+  if (s.kurgu === 3) { for (let a = 0; a <= 100; a += 0.5) { const b = a - s.d; if (b >= 0 && esit((a + b) / 2, s.g)) return a; } return NaN; }
+  if (s.kurgu === 4) return tara((n) => esit((s.nA * s.pA + n * s.pB) / (s.nA + n), s.g), 1);
+  const servis = (s.A * s.pA + (s.N - s.A) * s.pB) / 100; return tara((g) => esit((g * s.pA + (s.N - g) * s.pB) / 100, servis), 1);
+};
 module.exports = S;
