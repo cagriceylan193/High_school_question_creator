@@ -693,5 +693,6 @@
     "matematik-9-kume-acik.js": "9",
     "matematik-9-mutlak-acik.js": "9",
     "matematik-10-veri-acik.js": "10",
+    "matematik-9-kati-acik.js": "9",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
