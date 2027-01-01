@@ -688,5 +688,6 @@
     "matematik-11-trig-sayma.js": "11 ayt",
     "matematik-11-ustel-oran.js": "11 ayt",
     "matematik-11-dortgen-cikarim.js": "11 ayt",
+    "matematik-11-trig-sinir.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

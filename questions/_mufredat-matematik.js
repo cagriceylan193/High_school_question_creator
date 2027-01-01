@@ -1098,4 +1098,8 @@ QB.curriculum({
   "mat-11-dortgen-cikarim-orta": 11,
   "mat-11-dortgen-cikarim-zor": 11,
   "yazili-mat-11-dortgen-cikarim": 11,
+  "mat-11-trig-sinir-kolay": 11,
+  "mat-11-trig-sinir-orta": 11,
+  "mat-11-trig-sinir-zor": 11,
+  "yazili-mat-11-trig-sinir": 11,
 });
