@@ -1493,4 +1493,11 @@ QB.curriculum({
   "mat-9-dogrusal-karar-zor": 9,
   "mat-9-ucgen-aci-kolay": 9,
   "mat-9-ucgen-kenar-karar-zor": 9,
+  "mat-9-kume-venn-oku-kolay": 9,
+  "mat-9-alt-kume-kolay": 9,
+  "mat-9-kume-gosterim-kolay": 9,
+  "mat-9-kume-tumleme-kolay": 9,
+  "mat-9-kume-problem-model-zor": 9,
+  "mat-9-alt-kume-kosul-zor": 9,
+  "mat-9-kume-fark-model-zor": 9,
 });
