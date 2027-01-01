@@ -1110,4 +1110,8 @@ QB.curriculum({
   "mat-11-fonksiyon-bulmaca-orta": 11,
   "mat-11-fonksiyon-bulmaca-zor": 11,
   "yazili-mat-11-fonksiyon-bulmaca": 11,
+  "mat-11-trig-bulmaca-kolay": 11,
+  "mat-11-trig-bulmaca-orta": 11,
+  "mat-11-trig-bulmaca-zor": 11,
+  "yazili-mat-11-trig-bulmaca": 11,
 });
