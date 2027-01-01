@@ -123,7 +123,7 @@
   // ---------- 4) açık uçlu ----------
   const NE = [[3, 2, 4, 5, 6, 5, 0.079], [2, 1, 3, 4, 3, 2, 0.176], [3, 2, 5, 6, 5, 4, 0.097], [2, 1, 2, 3, 4, 3, 0.125]];
   const AP = [[20, 0.699], [30, 0.523], [40, 0.398], [60, 0.222], [80, 0.097]];
-  yazili("yazili-mat-11-ustel-surec", "mat-logaritma", 11, 2, [
+  yazili("yazili-mat-11-ustel-sureci", "mat-logaritma", 11, 2, [
     { vars: { N: ar(2, 40), p: ar(2, 12), k: ar(2, 4), m: ar(5, 7) }, where: ["k < m"],
       text: ["Bir besiyerinde {N} mg maya vardır ve mayanın kütlesi her {p} saatte iki katına çıkıyor (log 2 ≈ {=0.301:3}).", "A culture medium contains {N} mg of yeast, and the mass of the yeast doubles every {p} hours (log 2 ≈ {=0.301:3}).", "In einem Nährmedium befinden sich {N} mg Hefe; die Masse der Hefe verdoppelt sich alle {p} Stunden (log 2 ≈ {=0.301:3})."],
       figure: (u, f) => tablo(f, [[dil(f, "zaman (saat)", "time (h)", "Zeit (h)"), "0", f.n(u.p), f.n(2 * u.p)], [dil(f, "maya (mg)", "yeast (mg)", "Hefe (mg)"), f.n(u.N), f.n(2 * u.N), f.n(4 * u.N)]], { c0: 104, c: 52 }),

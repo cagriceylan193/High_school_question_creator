@@ -1,6 +1,6 @@
 // MATEMATİK · 11. sınıf istenen koşulları sağlayan sinüs, kosinüs ve tanjant modeli kurma, radyan ve yay hesabı: kolay, orta, zor, açık uçlu.
 // Metinler ve şekiller bu proje için özgün yazılmıştır; her kurgu ayrı bir düzenektir. Cevapları
-// tools/solvers-matematik-11-trig-tasarim.js tarama ve benzetimle bağımsız olarak bulur.
+// tools/solvers-matematik-11-trig-proje.js tarama ve benzetimle bağımsız olarak bulur.
 (function () {
   "use strict";
   const uc = (t) => ({ tr: t[0], en: t[1], de: t[2] });
@@ -54,7 +54,7 @@
   const birim = (f, a, ad) => { const s = f.svg(260, 240), R = 85, cx = 125, cy = 122; s.add(f.circle(cx, cy, R, "ln"), f.arrow(cx - R - 20, cy, cx + R + 25, cy, "thin", 7), f.arrow(cx, cy + R + 20, cx, cy - R - 22, "thin", 7)); yazi(s, f, cx + R + 28, cy - 12, "x", { cls: "mut" }); yazi(s, f, cx + 12, cy - R - 20, "y", { cls: "mut" }); const p = [cx + R * Math.cos(a * D), cy - R * Math.sin(a * D)]; s.add(f.line(cx, cy, p[0], p[1], "ln"), f.dot(p[0], p[1], 3.5), f.polyline(yayP(cx, cy, 26, 0, a), "thin")); yazi(s, f, cx + 44 * Math.cos((a / 2) * D) + 4, cy - 44 * Math.sin((a / 2) * D), a + "°", { size: 12 }); yazi(s, f, cx + (R + 15) * Math.cos(a * D), cy - (R + 15) * Math.sin(a * D), ad); return s; };
 
   // ---------- 1) kolay ----------
-  kalip("mat-11-trig-tasarim-kolay", "mat-trigonometri", 11, 1, [
+  kalip("mat-11-trig-proje-kolay", "mat-trigonometri", 11, 1, [
     // duvar boyundan açı katsayısı
     K({ k: v(2, 3, 4, 5, 6, 8, 9, 10, 12), n: ar(2, 8) }, "k", ["2 * k", "360 / k", "k * n", "n"], ["360 * n % k == 0"],
       ["{=360*n/k} cm uzunluğundaki dekoratif bir duvarın üst kenarı h(x) = c + a sin(kx°) biçiminde tasarlanacaktır (x santimetre). Duvarda tam {n} dalga olması için k kaç olmalıdır?", "The top edge of a decorative wall {=360*n/k} cm long is to be designed as h(x) = c + a sin(kx°) (x in centimetres). What must k be so that the wall has exactly {n} full waves?", "Die Oberkante einer {=360*n/k} cm langen Zierwand soll die Form h(x) = c + a sin(kx°) haben (x in Zentimetern). Wie groß muss k sein, damit die Wand genau {n} vollständige Wellen hat?"],
@@ -78,7 +78,7 @@
   ]);
 
   // ---------- 2) orta ----------
-  kalip("mat-11-trig-tasarim-orta", "mat-trigonometri", 11, 2, [
+  kalip("mat-11-trig-proje-orta", "mat-trigonometri", 11, 2, [
     // bir ara değer ile en büyük değerden en küçük değer
     K({ M: ar(200, 300), j: ar(5, 40), q: ar(4, 20) }, "M - 4 * j", ["M - 2 * j", "M - 3 * j", "M - j", "4 * j"], [],
       ["Bir dalga duvarının üst kenarı h(x) = c + a sin(360x / {=12*q})° cm (a &gt; 0) olacaktır. En yüksek nokta {M} cm, x = {q} cm'deki yükseklik ise {=M-j} cm olarak isteniyor. Duvarın üst kenarının en alçak noktası yerden kaç cm yüksektedir?", "The top edge of a wave wall is to be h(x) = c + a sin(360x / {=12*q})° cm (a &gt; 0). The highest point should be {M} cm, and the height at x = {q} cm should be {=M-j} cm. How high in cm is the lowest point of the top edge?", "Die Oberkante einer Wellenwand soll h(x) = c + a sin(360x / {=12*q})° cm (a &gt; 0) sein. Der höchste Punkt soll bei {M} cm liegen, und an der Stelle x = {q} cm soll die Höhe {=M-j} cm betragen. Wie viele cm hoch liegt der tiefste Punkt der Oberkante?"],
@@ -103,7 +103,7 @@
 
   // ---------- 3) zor ----------
   const UC = "pick(i, 12, 16, 24, 24, 40, 48, 30)", DC = "pick(i, 16, 12, 10, 18, 30, 14, 16)", HP = "pick(i, 20, 20, 26, 30, 50, 50, 34)";
-  kalip("mat-11-trig-tasarim-zor", "mat-trigonometri", 11, 3, [
+  kalip("mat-11-trig-proje-zor", "mat-trigonometri", 11, 3, [
     // koşullardan modeli kurup bir noktadaki yükseklik
     K({ n: ar(3, 6), q: ar(5, 15), j: ar(5, 30), m: ar(40, 90), s: ar(1, 2) }, "m + j", ["m + 3 * j", "m + 2 * j", "m", "m + 4 * j"], ["s < n"],
       ["{=12*q*n} cm uzunluğundaki bir duvarın üst kenarında tam {n} dalga oluşturan h(x) = c + a sin(bx°) cm (a, b &gt; 0) modeli kurulacaktır. En alçak yükseklik {m} cm, en yüksek yükseklik {=m+4*j} cm olacaktır. Sol uçtan {=12*q*s+7*q} cm uzaktaki noktada yükseklik kaç cm olur?", "A model h(x) = c + a sin(bx°) cm (a, b &gt; 0) is to give the top edge of a wall {=12*q*n} cm long exactly {n} waves. The lowest height is to be {m} cm and the greatest {=m+4*j} cm. What is the height in cm at the point {=12*q*s+7*q} cm from the left end?", "Ein Modell h(x) = c + a sin(bx°) cm (a, b &gt; 0) soll der Oberkante einer {=12*q*n} cm langen Wand genau {n} Wellen geben. Die kleinste Höhe soll {m} cm und die größte {=m+4*j} cm betragen. Wie viele cm beträgt die Höhe im Abstand {=12*q*s+7*q} cm vom linken Ende?"],
@@ -127,7 +127,7 @@
   ]);
 
   // ---------- 4) açık uçlu ----------
-  yazili("yazili-mat-11-trig-tasarim", "mat-trigonometri", 11, 2, [
+  yazili("yazili-mat-11-trig-proje", "mat-trigonometri", 11, 2, [
     // gün boyu ışık programı
     { vars: { j: ar(1, 4), h: ar(5, 40), m: ar(10, 60) }, where: [],
       text: ["Bir sergi salonunun ışık düzeyi B(t) = c + a sin(πt/{=6*j}) birim (a &gt; 0, t saat) olacak biçimde programlanıyor. En loş değer {m} birim, en parlak değer {=m+4*h} birimdir.", "The light level of an exhibition hall is programmed as B(t) = c + a sin(πt/{=6*j}) units (a &gt; 0, t in hours). The dimmest value is {m} units and the brightest {=m+4*h} units.", "Die Lichtstärke eines Ausstellungsraums wird als B(t) = c + a sin(πt/{=6*j}) Einheiten programmiert (a &gt; 0, t in Stunden). Der dunkelste Wert ist {m} Einheiten, der hellste {=m+4*h} Einheiten."],

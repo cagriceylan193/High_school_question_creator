@@ -645,10 +645,10 @@
     "matematik-11-log-ozellik.js": "11 ayt",
     "matematik-11-veri-deney.js": "11 ayt",
     "matematik-11-periyot-model.js": "11 ayt",
-    "matematik-11-dortgen-alan.js": "11 ayt",
+    "matematik-11-dortgen-alanlar.js": "11 ayt",
     "matematik-11-fonksiyon-parcali.js": "11 ayt",
     "matematik-11-veri-yorum.js": "11 ayt",
-    "matematik-11-log-olcek.js": "11 ayt",
+    "matematik-11-log-olcekli.js": "11 ayt",
     "matematik-11-birim-cember.js": "11 ayt",
     "matematik-11-bileske-grafik.js": "11 ayt",
     "matematik-11-dortgen-katlama.js": "11 ayt",
@@ -706,6 +706,6 @@
     "matematik-11-veri-bulmaca.js": "11 ayt",
     "matematik-11-cokgen-bulmaca.js": "11 ayt",
     "matematik-11-log-hareket.js": "11 ayt",
-    "matematik-11-trig-tasarim.js": "11 ayt",
+    "matematik-11-trig-proje.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

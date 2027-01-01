@@ -105,7 +105,7 @@
   ]);
 
   // ---------- 4) açık uçlu ----------
-  yazili("yazili-mat-11-dortgen-tasarim", "mat-geometri", 11, 2, [
+  yazili("yazili-mat-11-dortgen-tasarimi", "mat-geometri", 11, 2, [
     { vars: { i: v(1, 4), k: ar(1, 8), x: "pick(i, 3, 5, 8, 7) * k", y2: "pick(i, 4, 12, 15, 24) * k", c: "pick(i, 5, 13, 17, 25) * k", a: ar(14, 60), b: ar(8, 40) }, where: ["a > x + 3", "b > y2 + 2", "a <= 70", "b <= 60", "a > b"],
       text: ["Boyutları |AB| = {a} cm ve |AD| = {b} cm olan dikdörtgen bir levhanın C köşesi, düz bir kesimle ayrılıyor. Kesim DC kenarındaki E ve BC kenarındaki F noktalarını birleştiriyor; |EC| = {x} cm, |CF| = {y2} cm'dir.", "A straight cut removes corner C of a rectangular board with |AB| = {a} cm and |AD| = {b} cm. The cut joins point E on DC and point F on BC, where |EC| = {x} cm and |CF| = {y2} cm.", "Von einer rechteckigen Platte mit |AB| = {a} cm und |AD| = {b} cm wird die Ecke C mit einem geraden Schnitt abgetrennt. Der Schnitt verbindet E auf DC mit F auf BC; es ist |EC| = {x} cm und |CF| = {y2} cm."],
       figure: (u, f) => { const { a, b, x, y2 } = u, E = sekil(f, { A: [0, 0], B: [a, 0], C: [a, b], D: [0, b], E: [a - x, b], F: [a, b - y2] }, { w: 240, h: 160, pad: 50 }); return E.cok("ABFED", "obj").cz("E", "C", "dash").cz("C", "F", "dash").ad("ABCDEF", { E: [0, -13], F: [14, 0] }).ol("B", "A", `${f.n(a)} cm`, 15).ol("A", "D", `${f.n(b)} cm`, 24).s; },
