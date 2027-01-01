@@ -783,6 +783,7 @@
     "matematik-9-kumeler-model.js": "9 tyt",
     "matematik-9-mantik-algoritma.js": "9 tyt",
     "matematik-9-sayilar-veri.js": "9 tyt",
+    "matematik-9-cebir-denklem.js": "9 tyt",
     "matematik-11-cokgen-olcek.js": "11 ayt",
     "matematik-11-trig-parca.js": "11 ayt",
   };
