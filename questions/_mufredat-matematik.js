@@ -1434,4 +1434,10 @@ QB.curriculum({
   "mat-10-teget-parca-kolay": 10,
   "mat-10-cevrel-merkez-kolay": 10,
   "mat-10-ucgen-merkez-zor": 10,
+  "mat-10-capraz-okuma-kolay": 10,
+  "mat-10-kosullu-yuzde-kolay": 10,
+  "mat-10-kumeli-grafik-kolay": 10,
+  "mat-10-iki-degisken-kolay": 10,
+  "mat-10-iliski-yok-zor": 10,
+  "mat-10-iki-yonlu-karsilastir-orta": 10,
 });

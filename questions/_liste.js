@@ -771,6 +771,8 @@
     "matematik-12-cember-plan.js",
     "matematik-10-ucgen-kolay.js",
     "matematik-10-ucgen-merkez.js",
+    "matematik-10-veri-iki-kolay.js",
+    "matematik-10-veri-iki-iliski.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];

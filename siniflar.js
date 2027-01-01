@@ -771,6 +771,8 @@
     "matematik-12-cember-plan.js": "12 ayt",
     "matematik-10-ucgen-kolay.js": "10 tyt",
     "matematik-10-ucgen-merkez.js": "10 tyt",
+    "matematik-10-veri-iki-kolay.js": "10 tyt",
+    "matematik-10-veri-iki-iliski.js": "10 tyt",
     "matematik-11-cokgen-olcek.js": "11 ayt",
     "matematik-11-trig-parca.js": "11 ayt",
   };
