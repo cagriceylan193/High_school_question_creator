@@ -30,4 +30,22 @@ S["mat-11-fonksiyon-hata-zor"] = (s) => {
   if (s.kurgu === 4) { const g = (y) => 1 / (y - s.k), tanimli = (x) => x >= s.a && Number.isFinite(g(Math.sqrt(x - s.a))), ogr = (x) => x >= s.a && x !== s.k, l = aralik(0, 200); return top(l.filter((x) => tanimli(x) !== ogr(x))); }
   { const yk = 2 * s.b + s.e * s.t, d = tara((d) => s.b + d === yk, -100, 300), c = 0, a = s.e + c, h = (x) => a * x + s.b - (c * x + d); return tara((x) => esit(h(x), 0), -100, 100, 0.25); }
 };
+const tekF = (s) => new Map([-3, -2, -1, 0, 1, 2, 3].map((x, i) => [x, [s.c3, s.c2, s.c1, s.c0, s.d1, s.d2, s.d3][i]]));
+const kareF = (s) => [0, 1, 2, 3, 4, 5, 6].map((i) => s["h" + i]);
+const dogrusalKume = (s) => aralik(-300, 300).filter((x) => Number.isFinite(Math.sqrt(x - s.a)) && Number.isFinite(Math.sqrt(s.a + s.w - x)));
+const birlesim = (s) => aralik(-s.N, s.N).filter((x) => x - s.a >= 0 || s.a + s.w - x >= 0);
+const gor = (s) => aralik(s.p, s.a * s.p + s.b + s.g).map((x) => s.a * x + s.b);
+const par = (s, i) => {
+  const k = s.kurgu;
+  if (i === 0) return [() => { const f = (x) => s.m * x + s.n; return f(s.p + s.q); }, () => Math.min(...gor(s)), () => tekF(s).get(-s.p), () => kareF(s)[kareF(s)[s.a]], () => dogrusalKume(s).length][k - 1]();
+  if (i === 1) return [() => { const f = (x) => s.m * x + s.n; return f(s.p) + f(s.q); }, () => Math.max(...gor(s)), () => -tekF(s).get(s.p), () => kareF(s)[s.a] ** 2, () => birlesim(s).length][k - 1]();
+  return [
+    () => { const f = (x) => s.m * x + s.n; return tara((c) => [[1, 2], [3, 7]].every(([p, q]) => esit(f(p + q) - c, f(p) - c + f(q) - c)), -100, 100); },
+    () => { const g = gor(s), lo = Math.min(...g), hi = Math.max(...g); return aralik(s.p, s.a * s.p + s.b + s.g).filter((x) => x >= lo && x <= hi).length; },
+    () => { const F = tekF(s); return [...F.keys()].filter((x) => F.get(-x) === -F.get(x)).length; },
+    () => { const F = kareF(s); return aralik(0, 6).filter((x) => F[F[x]] === F[x] * F[x]).length; },
+    () => { const d = new Set(dogrusalKume(s)); return birlesim(s).filter((x) => !d.has(x)).length; },
+  ][k - 1]();
+};
+S["yazili-mat-11-fonksiyon-hata"] = { parts: { 0: (s) => par(s, 0), 1: (s) => par(s, 1), 2: (s) => par(s, 2) } };
 module.exports = S;
