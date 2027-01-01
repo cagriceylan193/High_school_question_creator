@@ -753,6 +753,10 @@
     "matematik-12-veri-dagilim.js": "12 ayt",
     "matematik-12-veri-grafik.js": "12 ayt",
     "matematik-12-veri-tahmin.js": "12 ayt",
+    "matematik-12-veri-risk.js": "12 ayt",
+    "matematik-12-veri-zaman.js": "12 ayt",
+    "matematik-12-veri-temizleme.js": "12 ayt",
+    "matematik-12-veri-konum.js": "12 ayt",
     "matematik-11-cokgen-olcek.js": "11 ayt",
     "matematik-11-trig-parca.js": "11 ayt",
   };

@@ -753,6 +753,10 @@
     "matematik-12-veri-dagilim.js",
     "matematik-12-veri-grafik.js",
     "matematik-12-veri-tahmin.js",
+    "matematik-12-veri-risk.js",
+    "matematik-12-veri-zaman.js",
+    "matematik-12-veri-temizleme.js",
+    "matematik-12-veri-konum.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];
