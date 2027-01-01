@@ -1,4 +1,4 @@
-// "Öğretmen bul". mode: "contact" iken yalnız iletişim bilgisi gösterilir ve form kapalıdır (config.js);
+// "Öğretmen bul". mode: "contact" iken yalnız WhatsApp düğmesi gösterilir ve form kapalıdır (config.js);
 // mode: "form" iken velinin öğretmen isteği formu. Firebase kütüphanesi yüklenmez; istek Firestore'un
 // REST adresine gönderilir. Kişisel bilgi tarayıcıda saklanmaz, adrese ya da konsola yazılmaz.
 (function () {
@@ -216,24 +216,22 @@
 
   // --- Dil ve açık/kapalı durumu ------------------------------------------------------
   // Yalnız metinler yenilenir; yazılanlar ve seçimler olduğu gibi kalır
-  // İletişim sürümü: ad ve adres config.js'ten; boşsa yeri belirgin biçimde boş görünür
+  // WhatsApp sürümü: ad ve numara config.js'ten; yoksa çerçeveli örnek görünür ve düğme çalışmaz
   function paintContact() {
-    const owner = String(C.privacyOwner || "").trim(), contact = String(C.privacyContact || "").trim();
+    const owner = String(C.privacyOwner || "").trim(), phone = UI.finderPhone();
     const fill = (id, text, empty) => {
       $(id).textContent = text || t(empty);
       $(id).classList.toggle("is-empty", !text);
     };
     fill("tcOwner", owner, "tcNoOwner");
-    fill("tcContact", contact, "tcNoContact");
-    const isMail = /^[^\s@]+@[^\s@]+$/.test(contact);
-    $("tcMail").hidden = !(live && isMail);
+    fill("tcContact", phone && "+" + phone.replace(/^90(\d{3})(\d{3})(\d{2})(\d{2})$/, "90 $1 $2 $3 $4"), "tcNoContact");
+    $("tcWa").hidden = false;
     $("tcCopy").hidden = !live;
-    if (!$("tcMail").hidden) {
-      const s = ["fizik", "matematik"].includes(urlSubject) ? UI.subjectName(urlSubject) : "";
-      const g = ["9", "10", "11", "12"].includes(urlGrade) ? UI.gradeName(urlGrade) : "";
-      const body = [`${t("tcMailSubject")}: ${s}`, `${t("tfGrade")}: ${g}`, `${t("tfMode")}: `, `${t("tfCity")}: `].join("\r\n");
-      $("tcMail").href = `mailto:${encodeURIComponent(contact).replace(/%40/g, "@")}?subject=${encodeURIComponent(t("tcSubject"))}&body=${encodeURIComponent(body)}`;
-    }
+    if (!live) { $("tcWa").removeAttribute("href"); $("tcWa").setAttribute("aria-disabled", "true"); return; }
+    const s = ["fizik", "matematik"].includes(urlSubject) ? UI.subjectName(urlSubject) : "";
+    const g = ["9", "10", "11", "12"].includes(urlGrade) ? UI.gradeName(urlGrade) : "";
+    const msg = [t("tcHello"), `${t("tcMsgSubject")}: ${s}`, `${t("tfGrade")}: ${g}`, `${t("tcMsgMode")}: `, `${t("tfCity")}: `].join("\n");
+    $("tcWa").href = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
   }
   function paint() {
     if (contactMode) paintContact();

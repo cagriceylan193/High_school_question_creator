@@ -26,7 +26,7 @@
       <h1 data-i18n="tfTitle">Öğretmen bul</h1>
       <p class="notice" id="closedNote" role="status" data-i18n="tfClosed" hidden></p>
       <!-- method="post": betik çalışmazsa bilgiler adres satırına yazılmasın; alanlar betik açana dek kapalı -->
-      <!-- mode: "contact" → yalnız iletişim bilgisi; veli kendisi yazar, sayfa hiçbir şey göndermez ve kaydetmez -->
+      <!-- mode: "contact" → WhatsApp düğmesi; veli mesajı kendisi gönderir, sayfa hiçbir şey göndermez ve kaydetmez -->
       <div id="contactBox" class="grid" hidden>
         <p class="lead" data-i18n="tcLead"></p>
         <dl class="finder-contact">
@@ -34,17 +34,10 @@
           <dt data-i18n="tcHow"></dt><dd id="tcContact"></dd>
         </dl>
         <div class="actions">
-          <a class="button primary" id="tcMail" data-i18n="tcMail" hidden></a>
+          <a class="button primary" id="tcWa" target="_blank" rel="noopener noreferrer" data-i18n="tcWa" hidden></a>
           <button type="button" id="tcCopy" data-i18n="tcCopy" hidden></button>
         </div>
-        <div>
-          <h2 data-i18n="tcWrite"></h2>
-          <ul>
-            <li data-i18n="tcWrite1"></li>
-            <li data-i18n="tcWrite2"></li>
-            <li data-i18n="tcWrite3"></li>
-          </ul>
-        </div>
+        <p data-i18n="tcReady"></p>
         <p class="small" data-i18n="tcDont"></p>
         <p class="small" data-i18n="tcPrivacy"></p>
         <p class="small"><a class="prose-link" href="gizlilik.html#ogretmen-iletisim" target="_blank" rel="noopener" data-i18n="tfNoticeLink"></a></p>

@@ -104,7 +104,7 @@ python3 -m http.server 8000
 
 İki sürümü vardır (`config.js` → `teacherFinder.mode`):
 
-- **`"contact"` (varsayılan):** `ogretmen-bul.html` yalnız ad ve iletişim bilgisi gösterir, veli kendisi yazar; site hiçbir veri kaydetmez. Açmak için `privacyOwner` ve `privacyContact` alanlarını doldurup `live: true` yapın (bu bilgiler sitede ve depoda herkese açık olur). Gelen mesajları gizlilik metnindeki sürede (`keepMonths`) silmek ve bilgiyi bir öğretmene vermeden önce velinin onayını almak size düşer.
+- **`"contact"` (varsayılan):** `ogretmen-bul.html` WhatsApp düğmesi gösterir; veli hazır mesajı düzenleyip kendisi gönderir, site hiçbir veri kaydetmez. Açmak için `privacyOwner` ve `teacherFinder.whatsapp` (ülke koduyla) alanlarını doldurup `live: true` yapın (bu bilgiler sitede ve depoda herkese açık olur). Gelen mesajları gizlilik metnindeki sürede (`keepMonths`) silmek ve bilgiyi bir öğretmene vermeden önce velinin onayını almak size düşer.
 - **`"form"`:** aşağıdaki veli formu ve istek listesi. Veriler yurt dışında (Almanya) saklandığından açmadan önce KVKK'nın yurt dışı aktarım koşulları bir hukukçuyla netleştirilmeli.
 
 ### Veli formu ve istek listesi

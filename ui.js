@@ -187,10 +187,17 @@
   // "Öğretmen bul" yalnız açıkça açılmış VE veri sorumlusu bilgileri yazılmışsa görünür
   function finderOpen() {
     const C = globalThis.QB_CONFIG || {};
-    return !!(C.teacherFinder && C.teacherFinder.live && String(C.privacyOwner || "").trim() && String(C.privacyContact || "").trim());
+    return !!(C.teacherFinder && C.teacherFinder.live && String(C.privacyOwner || "").trim()
+      && (finderForm() ? String(C.privacyContact || "").trim() : finderPhone()));
   }
-  // Veli formu (veri toplar) yalnız mode: "form" iken; aksi hâlde sayfa yalnız iletişim bilgisi gösterir
+  // Veli formu (veri toplar) yalnız mode: "form" iken; aksi hâlde sayfada yalnız WhatsApp düğmesi vardır
   const finderForm = () => ((globalThis.QB_CONFIG || {}).teacherFinder || {}).mode === "form";
+  // WhatsApp numarası: ülke koduyla, yalnız rakam ("905xxxxxxxxx"); boş, geçersiz ya da örnek numaraysa ""
+  const SAMPLE_PHONE = "905000000000";
+  function finderPhone() {
+    const d = String(((globalThis.QB_CONFIG || {}).teacherFinder || {}).whatsapp || "").replace(/[^0-9]/g, "");
+    return d !== SAMPLE_PHONE && /^[1-9][0-9]{9,14}$/.test(d) && !/^90(?![0-9]{10}$)/.test(d) ? d : "";
+  }
   // Henüz açılmamış bölümler menüde gösterilmez (config.js → teacherFinder, tutoring).
   function menuItems() {
     const tut = (globalThis.QB_CONFIG && QB_CONFIG.tutoring) || {};
@@ -728,6 +735,7 @@
     scrollBehavior,
     finderOpen,
     finderForm,
+    finderPhone,
   };
   // Tebeşir pürüzü: başlıklar koyu modda (kara tahta) bu SVG süzgeciyle hafifçe "tozlu" çizilir.
   // CSS: filter: var(--chalkf) → koyu modda url(#chalk), açık modda ve yazdırmada none.

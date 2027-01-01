@@ -1135,33 +1135,35 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
           return r.fulfill({ status: reply.status, headers: { "Access-Control-Allow-Origin": "*" }, contentType: "application/json", body: "{}" });
         });
         await ctx.route(/\/config\.js$/, (r) => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(ROOT, "config.js"), "utf8")
-          + `\nQB_CONFIG.teacherFinder.mode = "${mode}"; QB_CONFIG.teacherFinder.live = ${live};`
-          + `QB_CONFIG.privacyOwner = "${live ? "Deneme Okulu" : ""}"; QB_CONFIG.privacyContact = "${live ? contact : ""}";\n` }));
+          + `\nQB_CONFIG.teacherFinder.mode = "${mode}"; QB_CONFIG.teacherFinder.live = ${live}; QB_CONFIG.teacherFinder.whatsapp = "${live && mode === "contact" ? contact : ""}";`
+          + `QB_CONFIG.privacyOwner = "${live ? "Deneme Okulu" : ""}"; QB_CONFIG.privacyContact = "${live && mode === "form" ? contact : ""}";\n` }));
         const page = await ctx.newPage();
         page.on("pageerror", (e) => errs.push(e.message));
         return { ctx, page, sent, reply };
       };
       const before = failures.length;
 
-      // İletişim sürümü: kapalıyken boş yerler görünür ve menüde yok; açıkken adres, e-posta bağlantısı; form hep kapalı
-      for (const live of [false, true]) {
-        const { ctx, page, sent } = await openPage(live, undefined, "contact", "deneme@example.com");
+      // WhatsApp sürümü: kapalıyken boş yerler görünür ve menüde yok; numarasız ya da örnek numarayla açılmaz; açıkken hazır mesajlı WhatsApp bağlantısı; form hep kapalı
+      for (const [live, no] of [[false, ""], [true, "0555"], [true, "+90 500 000 00 00"], [true, "+90 500 000 00 01"]]) {
+        const on = no.endsWith("01"); // canlı ama numara geçersiz ya da örnek: kapalı kalmalı
+        const { ctx, page, sent } = await openPage(live, undefined, "contact", no);
         await page.goto(BASE + "ogretmen-bul.html?ders=fizik&sinif=12");
         const st = await page.evaluate(() => ({
           box: !!document.getElementById("contactBox").offsetParent, form: !!document.getElementById("finderForm").offsetParent,
           off: document.getElementById("finderSet").disabled, note: !document.getElementById("closedNote").hidden,
           empty: document.querySelectorAll("#contactBox .is-empty").length, copy: !!document.getElementById("tcCopy").offsetParent,
-          menu: document.querySelectorAll('#siteNav a[href="ogretmen-bul.html"]').length, mail: document.getElementById("tcMail").offsetParent ? decodeURIComponent(document.getElementById("tcMail").href) : "",
+          menu: document.querySelectorAll('#siteNav a[href="ogretmen-bul.html"]').length, wa: document.getElementById("tcWa").hasAttribute("href") ? decodeURIComponent(document.getElementById("tcWa").href) : "",
         }));
-        const good = st.box && !st.form && st.off && (live
-          ? !st.note && !st.empty && st.copy && st.menu === 1 && st.mail.startsWith("mailto:deneme@example.com?") && st.mail.includes("Ders: Fizik") && st.mail.includes("12. sınıf")
-          : st.note && st.empty === 2 && !st.copy && !st.menu && !st.mail);
-        if (!good) fail(`öğretmen bul (iletişim, ${live ? "açık" : "kapalı"}): ${JSON.stringify(st)}`);
+        const good = st.box && !st.form && st.off && (on
+          ? !st.note && !st.empty && st.copy && st.menu === 1 && st.wa.startsWith("https://wa.me/905000000001?text=Merhaba") && st.wa.includes("\nDers: Fizik\nSınıf: 12. sınıf\n")
+          : st.note && st.empty === (live ? 1 : 2) && !st.copy && !st.menu && !st.wa);
+        if (!good) fail(`öğretmen bul (WhatsApp, ${live}, "${no}"): ${JSON.stringify(st)}`);
         await page.evaluate(() => document.getElementById("finderForm").requestSubmit());
         await page.goto(BASE + "gizlilik.html");
         const secs = await page.evaluate(() => ["ogretmen-iletisim", "ogretmen-bul"].map((i) => !!document.getElementById(i)).join());
-        if (secs !== `${live},false`) fail(`gizlilik (iletişim, ${live}): bölümler ${secs}`);
-        if (sent.length) fail("öğretmen bul (iletişim): istek gönderildi");
+        if (secs !== `${on},false`) fail(`gizlilik (WhatsApp, ${live}, "${no}"): bölümler ${secs}`);
+        if (on && !(await page.textContent("#ogretmen-iletisim")).includes("WhatsApp +905000000001")) fail("gizlilik (WhatsApp): başvuru numarası yok");
+        if (sent.length) fail("öğretmen bul (WhatsApp): istek gönderildi");
         await ctx.close();
       }
 
