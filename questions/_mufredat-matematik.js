@@ -1454,4 +1454,12 @@ QB.curriculum({
   "mat-11-dortgen-surec-orta": 11,
   "mat-11-dortgen-surec-zor": 11,
   "yazili-mat-11-dortgen-surec": 11,
+  "mat-11-trig-surec-kolay": 11,
+  "mat-11-trig-surec-orta": 11,
+  "mat-11-trig-surec-zor": 11,
+  "yazili-mat-11-trig-surec": 11,
+  "mat-11-fonksiyon-surec-kolay": 11,
+  "mat-11-fonksiyon-surec-orta": 11,
+  "mat-11-fonksiyon-surec-zor": 11,
+  "yazili-mat-11-fonksiyon-surec": 11,
 });
