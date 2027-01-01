@@ -1477,4 +1477,13 @@ QB.curriculum({
   "yazili-mat-9-mantik-karar": 9,
   "yazili-mat-9-olasilik-model": 9,
   "yazili-mat-10-ucgen-karar": 10,
+  "yazili-mat-9-kume-islem": 9,
+  "yazili-mat-9-mutlak-model": 9,
+  "yazili-mat-9-veri-yorum": 9,
+  "yazili-mat-10-sinus-teoremi": 10,
+  "yazili-mat-10-kategorik-karar": 10,
+  "yazili-mat-9-ucgen-aci-kenar": 9,
+  "yazili-mat-10-karekok-model": 10,
+  "yazili-mat-9-denklem-esitsizlik": 9,
+  "yazili-mat-10-kosinus-teoremi": 10,
 });
