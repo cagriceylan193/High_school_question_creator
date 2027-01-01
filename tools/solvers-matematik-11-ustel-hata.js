@@ -20,4 +20,21 @@ S["mat-11-ustel-hata-orta"] = (s) => {
   if (s.kurgu === 4) { let m = s.k * ku(2, s.n), h = 0; while (m > s.k) { m /= 2; h++; } return (s.n * s.j * ku(2, s.n)) / h; }
   { for (let c = -50; c < 100; c++) if (ku(s.b, 0) + c === s.w) return ku(s.b, s.n) + c; }
 };
+// [lo, hi] aralığında işaret değiştiren g'nin kökü (ikiye bölme)
+const kok = (g, lo, hi) => { let a = lo, b = hi; const i = Math.sign(g(a)); for (let n = 0; n < 200; n++) { const m = (a + b) / 2; if (Math.sign(g(m)) === i) a = m; else b = m; } return (a + b) / 2; };
+S["mat-11-ustel-hata-zor"] = (s) => {
+  if (s.kurgu === 1) { const x = kok((t) => Math.pow(s.b, t + s.n) - Math.pow(s.b, t) - Math.pow(s.b, s.m), -30, 30); return Math.pow(s.b, x + s.n); }
+  if (s.kurgu === 2) { let g = 1, o = 1, t = 0; while (!(g > s.k * o)) { g *= s.r; o += s.r - 1; t += s.h; } return t; }
+  if (s.kurgu === 3) {
+    const t = 6 * s.h, hA = s.h, hB = (s.i + 1) * s.h, W = [9, 17][s.i - 1] * s.j, ort = (hA + hB) / 2;
+    const gercek = 2 * kok((m) => m * (Math.pow(0.5, t / hA) + Math.pow(0.5, t / hB)) - W, 0, 1e7), ogr = kok((m) => m * Math.pow(0.5, t / ort) - W, 0, 1e7);
+    return yuv(ogr - gercek, 4);
+  }
+  if (s.kurgu === 4) { const F = s.k * ku(s.a, 3), G = s.a * ku(s.k, 3); for (let k = 1; k <= 60; k++) for (let a = 1; a <= 60; a++) if (k * ku(a, 3) === F && a * ku(k, 3) === G) return k * ku(a, 2); }
+  {
+    const us = (x) => (s.q - s.p) * x + s.p * s.q; let og = 0, dg = 0;
+    for (let x = -s.L; x <= s.L; x++) { if (x * x > us(x)) og++; if (Math.pow(1 / s.b, (x * x - us(x))) > 1) dg++; }
+    return og - dg;
+  }
+};
 module.exports = S;
