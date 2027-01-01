@@ -1358,4 +1358,8 @@ QB.curriculum({
   "mat-12-veri-dagilim-orta": 12,
   "mat-12-veri-dagilim-zor": 12,
   "yazili-mat-12-veri-dagilim": 12,
+  "mat-12-veri-grafik-kolay": 12,
+  "mat-12-veri-grafik-orta": 12,
+  "mat-12-veri-grafik-zor": 12,
+  "yazili-mat-12-veri-grafik": 12,
 });

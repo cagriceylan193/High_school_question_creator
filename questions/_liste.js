@@ -751,6 +751,7 @@
     "matematik-11-veri-parca.js",
     "matematik-12-veri-endeks.js",
     "matematik-12-veri-dagilim.js",
+    "matematik-12-veri-grafik.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];
