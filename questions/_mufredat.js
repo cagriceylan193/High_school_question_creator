@@ -2123,4 +2123,7 @@ QB.curriculum({
   "fiz12-bhh-iki-kutle-yay-orta": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-iki-kutle-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-iki-kutle-yay-acik": 0,  // BHH Maarif'te yok (AYT)
+  // --- questions/fizik-elektrostatik-aile403.js (#403) ---
+  "fiz10-elektrostatik-farkli-yaricap-zor": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-ht1-coulomb-dokunma-zor": 0,  // elektrostatik/Coulomb 10. sınıf Maarif'te yok (TYT)
 });
