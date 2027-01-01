@@ -33,21 +33,21 @@ S["yazili-mat-11-log-oran"] = { parts: {
   0: (s) => {
     if (s.kurgu === 1) { const t = kok((z) => s.p * z + s.q * z + s.r * z - s.s * (s.p + s.q + s.r), 0, 20); return yuv(2 ** (s.p * t), 5); }
     if (s.kurgu === 2) { const x = s.x0 * 2 ** s.m; return yuv((s.k * s.m) / lg(2, x / s.x0), 5); }
-    if (s.kurgu === 3) return yuv(s.u * Math.log10(10 ** s.j), 5);
+    if (s.kurgu === 3) { const k = 2 ** s.c; return yuv(k * 1 ** (s.n / s.m), 5); }
     if (s.kurgu === 4) { let kat = 1; for (let t = s.h; t <= s.T; t += s.h) kat *= 2; return kat; }
     return basamak(10 ** s.a, s.n);
   },
   1: (s) => {
     if (s.kurgu === 1) { const a = 2 ** (s.s * s.p), c = 2 ** (s.s * s.r); return yuv(lg(a, c), 12); }
     if (s.kurgu === 2) { const S1 = (x) => s.k * lg(2, x / s.x0); return yuv(kok((c) => S1(c * 100) - S1(100) - s.d * s.k, 1.01, 100), 5); }
-    if (s.kurgu === 3) return yuv(s.u * (Math.log10(100 * s.c ** s.p) - Math.log10(s.c ** s.p)), 5);
+    if (s.kurgu === 3) { const y = (x) => 2 ** s.c * x ** (s.n / s.m); return yuv(y(7 * 2 ** (s.m * s.i)) / y(7), 5); }
     if (s.kurgu === 4) { const z = ((s.s + 2) / s.w) * s.T; return Math.round(2 ** z); }
     { for (let m = 1; m < 500; m++) if (basamak(10 ** s.b, m) === basamak(10 ** s.a, s.n)) return m; return NaN; }
   },
   2: (s) => {
     if (s.kurgu === 1) return yuv(2 ** (s.s * s.r) / 2 ** (s.s * s.q), 6);
     if (s.kurgu === 2) { const S1 = (x) => s.k * lg(2, x / s.x0); return yuv(S1(s.x0 * 2 ** s.n) / S1(s.x0 * 2 ** s.m), 12); }
-    if (s.kurgu === 3) return yuv(Math.log10(s.c ** s.p) / Math.log10(s.c ** s.q), 12);
+    if (s.kurgu === 3) { const x = 2 ** (s.m * s.j), y = 2 ** s.c * x ** (s.n / s.m); return yuv(Math.log(y) / Math.log(x), 12); }
     if (s.kurgu === 4) { for (let t = 1; t <= 2000; t++) if (Math.abs(((s.s + 2) / s.w) * t - t / s.h - s.e) < 1e-9) return t; return NaN; }
     return yuv(basamak(10 ** s.a, 2 * s.n) / basamak(10 ** s.a, s.n), 12);
   },
