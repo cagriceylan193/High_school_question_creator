@@ -781,6 +781,7 @@
     "matematik-9-olasilik-model.js": "9 tyt",
     "matematik-9-mutlak-fonksiyon-geo.js": "9 tyt",
     "matematik-9-kumeler-model.js": "9 tyt",
+    "matematik-9-mantik-algoritma.js": "9 tyt",
     "matematik-11-cokgen-olcek.js": "11 ayt",
     "matematik-11-trig-parca.js": "11 ayt",
   };
