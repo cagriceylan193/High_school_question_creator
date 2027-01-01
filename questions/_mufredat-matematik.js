@@ -1505,4 +1505,11 @@ QB.curriculum({
   "mat-9-dongu-izleme-kolay": 9,
   "mat-9-siralama-model-zor": 9,
   "mat-9-arama-sayma-kolay": 9,
+  "mat-9-uslu-gosterim-kolay": 9,
+  "mat-9-koklu-gosterim-kolay": 9,
+  "mat-9-ozdeslik-kolay": 9,
+  "mat-9-ozdeslik-model-zor": 9,
+  "mat-9-merkezi-egilim-kolay": 9,
+  "mat-9-siklik-tablosu-kolay": 9,
+  "mat-9-veri-karsilastir-kolay": 9,
 });
