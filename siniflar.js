@@ -779,6 +779,7 @@
     "matematik-10-trig-zor.js": "10 tyt",
     "matematik-10-sayilar-kolay.js": "10 tyt",
     "matematik-9-olasilik-model.js": "9 tyt",
+    "matematik-9-mutlak-fonksiyon-geo.js": "9 tyt",
     "matematik-11-cokgen-olcek.js": "11 ayt",
     "matematik-11-trig-parca.js": "11 ayt",
   };
