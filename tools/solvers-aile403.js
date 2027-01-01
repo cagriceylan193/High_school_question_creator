@@ -146,4 +146,24 @@ S["yazili-vektor-yol-yer-degistirme"] = { parts: (() => {
   return { 0: yol, 1: yd, 2: (s) => yd(s) / s.t };
 })() };
 
+// ---- 9 madde (açık uçlu): kütle ve hacim toplamlarıyla ----
+S["yazili-madde-karisim-hedef-ozkutle"] = { parts: {
+  0: (s) => (s.d1 * s.V1 + s.d2 * s.V2) / (s.V1 + s.V2),
+  1: (s) => { // eklenecek hacmi ikiye bölmeyle ara: karışım özkütlesi eklenen hacimle tekdüze değişir
+    const d = (x) => (s.d1 * s.V1 + s.d2 * (s.V2 + x)) / (s.V1 + s.V2 + x); let lo = 0, hi = 1e6;
+    const art = s.d2 > s.d1; for (let k = 0; k < 200; k++) { const m = (lo + hi) / 2; if ((d(m) < s.dt) === art) lo = m; else hi = m; } return (lo + hi) / 2; },
+} };
+S["yazili-madde-kutle-hacim-grafik-iki-madde"] = { parts: {
+  0: (s) => (s.dK * s.VK) / s.VK,
+  1: (s) => { const V = 1, m = s.dK * V + s.dL * V; return m / (2 * V); },
+} };
+S["yazili-madde-kilcal-boru-yukseklik"] = { parts: {
+  1: (s) => (s.h1 * s.r1) / s.H,
+  0: (s) => { const C = s.h1 * s.r1; return C / s.r2; }, // Jurin: h·r sabit
+} };
+S["yazili-madde-ici-bos-cisim-bosluk"] = { parts: {
+  0: (s) => s.m / s.d,
+  1: (s) => s.V - s.m / s.d,
+} };
+
 module.exports = S;

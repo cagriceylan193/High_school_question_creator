@@ -2140,4 +2140,9 @@ QB.curriculum({
   "yazili-vektor-ayni-dogrultu-net-kuvvet": 9,  // FİZ.9.2.3 aynı doğrultudaki vektörler: net kuvvet ve dengeleyici (açık uçlu)
   "yazili-vektor-dik-kuvvetler-bileske-aci": 9,  // FİZ.9.2.4 dik iki kuvvetin bileşkesi ve doğrultusu (açık uçlu)
   "yazili-vektor-yol-yer-degistirme": 9,  // FİZ.9.2.2 skaler yol ve vektörel yer değiştirme (açık uçlu)
+  // --- questions/fizik-madde-aile403-acik.js (#403) ---
+  "yazili-madde-karisim-hedef-ozkutle": 0,  // özkütle ve karışımlar Maarif programında yok (TYT)
+  "yazili-madde-kutle-hacim-grafik-iki-madde": 0,  // özkütle Maarif programında yok (TYT)
+  "yazili-madde-kilcal-boru-yukseklik": 0,  // kılcallık Maarif programında yok (TYT)
+  "yazili-madde-ici-bos-cisim-bosluk": 0,  // özkütle Maarif programında yok (TYT)
 });

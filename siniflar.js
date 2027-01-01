@@ -686,5 +686,6 @@
     "fizik-vektor-aile403.js": "9 ayt",
     "fizik-kaldirma-aile403-acik.js": "9",
     "fizik-vektor-aile403-acik.js": "9",
+    "fizik-madde-aile403-acik.js": "*",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
