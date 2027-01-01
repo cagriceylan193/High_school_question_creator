@@ -24,7 +24,7 @@ S["mat-11-trig-karar-orta"] = (s) => {
   { const M = [(t) => s.c + 2 * s.h * sn(30 * t), (t) => s.c + 2 * s.h * cs(30 * t), (t) => s.c - 2 * s.h * cs(30 * t), (t) => s.c - 2 * s.h * sn(30 * t)]; const u = M.filter((f) => Math.abs(f(0) - s.y0) < E && Math.abs(f(3) - s.y3) < E); return u.length === 1 ? yuv(u[0](s.T)) : NaN; }
 };
 S["mat-11-trig-karar-zor"] = (s) => {
-  if (s.kurgu === 1) { const d = (t) => s.c + 2 * s.h * sn(30 * t); let g = s.A; while (d(g) < s.c - s.h - E) g++; let t = g + s.L; while (d(t) < s.c + s.h - E) t++; return t; }
+  if (s.kurgu === 1) { const d = (t) => s.c + 2 * s.h * sn(30 * t); let g = s.A; while (d(g) < s.c - s.h - E) g++; let t = g + s.L; while (d(t) < s.c + s.h - E) t++; return t - g; }
   if (s.kurgu === 2) { let en = 0; for (let a = 1; a <= 200; a++) { let ok = true; for (let t = 0; t <= 7 + E; t += 0.05) { const h = s.c + a * sn(30 * t); if (h > s.U + 1e-7 || h < s.F - 1e-7) { ok = false; break; } } if (ok) en = a; } return en; }
   if (s.kurgu === 3) { for (let t = 1; t <= 5000; t++) if (sn((360 * t) / s.p) > 1 - E && cs((360 * (t - s.s)) / s.q) > 1 - E) return t; return NaN; }
   if (s.kurgu === 4) { const v = (t) => s.c + 2 * s.k * sn(15 * (t - s.s)); let en = null; for (let g = 6; g + s.L <= s.b; g++) { let ok = true; for (let t = g; t <= g + s.L + E; t += 1 / 60) if (v(t) > s.c - s.k + 1e-7) { ok = false; break; } if (ok) en = g; } return en; }
