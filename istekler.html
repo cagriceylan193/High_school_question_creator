@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <!-- Tema (Sistem / Açık / Koyu) ve yazı seçenekleri (düz yazı tipi, büyük boy) boyamadan önce uygulansın: titreme olmasın -->
+  <script>try{var t=localStorage.getItem("qb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var f=localStorage.getItem("qb-font"),z=localStorage.getItem("qb-size");if(f==="plain"||f==="hand")document.documentElement.setAttribute("data-font",f);if(z==="lg")document.documentElement.setAttribute("data-size",z)}catch(e){}</script>
+  <title>Öğretmen istekleri · Soru Üreteci</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="siteHeader" data-page="requests"></header>
+
+  <main class="wrap">
+    <h1 data-i18n="rqTitle">Öğretmen istekleri</h1>
+    <section class="panel" id="loginBox" hidden>
+      <form id="loginForm" class="grid" method="post">
+        <label class="field"><span data-i18n="email"></span>
+          <input type="email" id="loginEmail" autocomplete="username" required>
+        </label>
+        <label class="field"><span data-i18n="password"></span>
+          <input type="password" id="loginPassword" autocomplete="current-password" required>
+        </label>
+        <label class="check-inline"><input type="checkbox" id="loginRemember"> <span data-i18n="rqRemember"></span></label>
+        <p class="error small" id="loginErr" role="alert" hidden></p>
+        <div class="actions"><button type="submit" class="primary" id="loginBtn" data-i18n="rqSignIn"></button></div>
+      </form>
+    </section>
+    <div id="reqView"></div>
+  </main>
+  <footer id="siteFooter"></footer>
+
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="engine.js"></script>
+  <script src="account.js"></script>
+  <script src="ui.js"></script>
+  <script src="feedback.js"></script>
+  <script src="cloud.js"></script>
+  <script src="istekler.js"></script>
+</body>
+</html>
