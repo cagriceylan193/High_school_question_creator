@@ -1437,4 +1437,6 @@ QB.curriculum({
   "mat-10-capraz-okuma-kolay": 10,
   "mat-10-kosullu-yuzde-kolay": 10,
   "mat-10-kumeli-grafik-kolay": 10,
+  "mat-10-iki-degisken-kolay": 10,
+  "mat-10-iliski-yok-zor": 10,
 });
