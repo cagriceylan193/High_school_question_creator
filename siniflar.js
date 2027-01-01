@@ -767,6 +767,8 @@
     "matematik-12-turev-model.js": "12",
     "matematik-12-kati-gorunum.js": "12 ayt",
     "matematik-12-kati-olcek.js": "12 ayt",
+    "matematik-12-cember-olcum.js": "12 ayt",
+    "matematik-12-cember-plan.js": "12 ayt",
     "matematik-11-cokgen-olcek.js": "11 ayt",
     "matematik-11-trig-parca.js": "11 ayt",
   };
