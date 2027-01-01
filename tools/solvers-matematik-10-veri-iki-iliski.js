@@ -21,4 +21,11 @@ S["mat-10-iliski-yok-zor"] = (s) => {
   if (s.kurgu === 4) { const T = ((s.n1 + s.n2) * s.p) / 100; return tara((x) => esit((T - x) / s.n1, x / s.n2)); }
   const p1 = (100 * ((s.n1 * s.p1) / 100)) / s.n1; return tara((x) => esit(p1 - (100 * x) / s.n2, s.d));
 };
+S["mat-10-iki-yonlu-karsilastir-orta"] = (s) => {
+  if (s.kurgu === 1) return (s.n1 * s.p1) / 100 - (s.n2 * s.p2) / 100;
+  if (s.kurgu === 2) { const M = [[s.n1 - (s.n1 * s.p1) / 100, (s.n1 * s.p1) / 100], [s.n2 - (s.n2 * s.p2) / 100, (s.n2 * s.p2) / 100]]; return (100 * M[0][1]) / sut(M, 1); }
+  if (s.kurgu === 3) { const M = [[s.e1, s.n1 - s.e1], [s.e2, s.n2 - s.e2]]; return (100 * M[0][0]) / sat(M, 0) - (100 * M[1][0]) / sat(M, 1); }
+  if (s.kurgu === 4) { const satir1 = s.a + s.b, sutun2 = s.b + s.d, x12 = tara((x) => s.a + x === satir1); return tara((x) => x12 + x === sutun2); }
+  return (s.n1 * s.p1) / 100 + (s.n2 * s.p2) / 100;
+};
 module.exports = S;

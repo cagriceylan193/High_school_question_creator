@@ -1439,4 +1439,5 @@ QB.curriculum({
   "mat-10-kumeli-grafik-kolay": 10,
   "mat-10-iki-degisken-kolay": 10,
   "mat-10-iliski-yok-zor": 10,
+  "mat-10-iki-yonlu-karsilastir-orta": 10,
 });
