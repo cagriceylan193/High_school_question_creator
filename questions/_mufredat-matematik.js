@@ -1254,4 +1254,8 @@ QB.curriculum({
   "mat-11-trig-oran-orta": 11,
   "mat-11-trig-oran-zor": 11,
   "yazili-mat-11-trig-oran": 11,
+  "mat-11-fonksiyon-sinama-kolay": 11,
+  "mat-11-fonksiyon-sinama-orta": 11,
+  "mat-11-fonksiyon-sinama-zor": 11,
+  "yazili-mat-11-fonksiyon-sinama": 11,
 });
