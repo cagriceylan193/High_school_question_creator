@@ -24,13 +24,12 @@ S["mat-9-ozdeslik-kolay"] = (s) => {
   if (s.kurgu === 1) { const x = 7; return ((x + s.a) * (x + s.a) - x * x - s.a * s.a) / x; }
   if (s.kurgu === 2) { const n = 10 * s.m + s.d; return n * n; }
   if (s.kurgu === 3) return s.a * s.a - (s.a - s.d) * (s.a - s.d);
-  if (s.kurgu === 4) return s.x * s.x + s.z * s.z;
-  // x − 1/x = a kökünü sayısal bul
-  const a = s.a, x = (a + Math.sqrt(a * a + 4)) / 2; return Math.round(x * x + 1 / (x * x));
+  if (s.kurgu === 4) { for (let m = 0; m <= 100; m++) { const x = 17; if ((x - s.a) * (x + m) === x * x - s.a * s.a) return m; } return NaN; }
+  { const x = 13; return ((x + s.a) * (x + s.b) - x * x - s.a * s.b) / x; }
 };
 S["mat-9-ozdeslik-model-zor"] = (s) => {
-  if (s.kurgu === 1) { for (let a = 1; a < 100; a++) for (let b = 1; b < a; b++) if (a * a - b * b === s.p * s.p - s.q * s.q && a + b === s.p + s.q) return a - b; return NaN; }
-  if (s.kurgu === 2) { for (let a = 1; a < 50; a++) for (let b = 1; b < 50; b++) if (a * a + b * b === s.x * s.x + s.z * s.z && a * b === s.x * s.z) return a + b; return NaN; }
+  if (s.kurgu === 1) { for (let a = 1; a < 50; a++) for (let b = 1; b < 50; b++) if ((a + b) * (a + b) === (s.x + s.z) * (s.x + s.z) && (a - b) * (a - b) === (s.x - s.z) * (s.x - s.z)) return a * b; return NaN; }
+  if (s.kurgu === 2) { const artis = 2 * s.d * s.x + s.d * s.d; for (let x = 1; x < 200; x++) if ((x + s.d) * (x + s.d) - x * x === artis) return x; return NaN; }
   if (s.kurgu === 3) { const t = Math.pow(10, s.k); return (t - s.m) * (t + s.m); }
   if (s.kurgu === 4) { for (let m = 0; m < 50; m++) if (2 * m === 2 * s.a) return m * m; return NaN; }
   return kokTam(s.n * (s.n + 1) * (s.n + 2) * (s.n + 3) + 1);
