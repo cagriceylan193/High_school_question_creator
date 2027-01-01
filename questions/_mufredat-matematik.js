@@ -1427,4 +1427,11 @@ QB.curriculum({
   "yazili-mat-12-cember-plan": 12,
   "yazili-mat-12-cember-kare": 12,
   "yazili-mat-12-cember-tegetler": 12,
+  "mat-10-yukseklik-kolay": 10,
+  "mat-10-orta-taban-kolay": 10,
+  "mat-10-esit-uzaklik-kolay": 10,
+  "mat-10-agirlik-alan-kolay": 10,
+  "mat-10-teget-parca-kolay": 10,
+  "mat-10-cevrel-merkez-kolay": 10,
+  "mat-10-ucgen-merkez-zor": 10,
 });
