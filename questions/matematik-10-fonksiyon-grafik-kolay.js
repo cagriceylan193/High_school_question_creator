@@ -3,7 +3,8 @@
 // karekök fonksiyonunda değer ve tanım kümesi, rasyonel fonksiyonun tanımsız olduğu değer, paylaşılan kira modeli,
 // değerden girdiye; grafik dönüşümleri (öteleme, yansıma, uzama) ve modeller (bahçe alanı, fren mesafesi, düşme süresi,
 // ortalama gider, bayrak koşusu), tablodan kural ve değer; zor: parabol ile doğru, rasyonel fonksiyonun tersi, karekök
-// denkleminin geçerli kökü, duvar kenarında en büyük alan, köklerden tepe noktası (#306, 9-10 test payı). Metinler ve şekiller bu proje için özgündür. Cevapları
+// denkleminin geçerli kökü, duvar kenarında en büyük alan, köklerden tepe noktası; çift kök, en küçük değer, kısıtlı
+// parabolün tersi, grafikten katsayı bulma (#306, 9-10 test payı). Metinler ve şekiller bu proje için özgündür. Cevapları
 // tools/solvers-matematik-10-fonksiyon-grafik-kolay.js fonksiyonları doğrudan hesaplayıp tarayarak bağımsız bulur.
 (function () {
   "use strict";
@@ -239,5 +240,33 @@
       ["Şekilde f(x) = −x² + bx + c parabolünün grafiği verilmiştir; grafik x eksenini x = {r} ve x = {=r+d} noktalarında kesiyor. Parabolün tepe noktasının ordinatı kaçtır?", "The figure shows the parabola f(x) = −x² + bx + c; it meets the x-axis at x = {r} and x = {=r+d}. What is the y-coordinate of its vertex?", "Die Abbildung zeigt die Parabel f(x) = −x² + bx + c; sie schneidet die x-Achse bei x = {r} und x = {=r+d}. Welche y-Koordinate hat ihr Scheitel?"],
       [["f(x) = −(x − ({r}))(x − {=r+d}); tepe köklerin ortasında: x = {=r+d/2}", "f(x) = −(x − ({r}))(x − {=r+d}); the vertex is midway between the roots: x = {=r+d/2}", "f(x) = −(x − ({r}))(x − {=r+d}); der Scheitel liegt mittig: x = {=r+d/2}"], ["f({=r+d/2}) = {=d/2} · {=d/2} = {y}", "f({=r+d/2}) = {=d/2} · {=d/2} = {y}", "f({=r+d/2}) = {=d/2} · {=d/2} = {y}"]],
       { figure: (u, f) => duzlem(f, { x0: -7, x1: 9, y0: -6, y1: 18, izgara: false, egriler: [{ f: (x) => -(x - u.r) * (x - u.r - u.d) }], noktalar: [{ x: u.r, y: 0, ad: String(u.r).replace("-", "−"), dy: 14 }, { x: u.r + u.d, y: 0, ad: String(u.r + u.d).replace("-", "−"), dy: 14 }, { x: u.r + u.d / 2, y: (u.d * u.d) / 4, ad: "T" }] }) }),
+  ]);
+
+  kalip("mat-10-fonksiyon-parametre-zor", "mat-fonksiyon", 10, 3, [
+    // 1: çift kök koşulundan parametre
+    K({ m: ar(2, 6), c: "m * m - m" }, "m", ["m - 1", "m + 1", "2 * m", "c"], ["c != m + 1", "c != 2 * m"],
+      ["m pozitif bir tam sayıdır. y = x² − 2mx + m + {c} parabolü x eksenine tek bir noktada değiyor (şekil). m kaçtır?", "m is a positive integer. The parabola y = x² − 2mx + m + {c} touches the x-axis at exactly one point (figure). What is m?", "m ist eine positive ganze Zahl. Die Parabel y = x² − 2mx + m + {c} berührt die x-Achse in genau einem Punkt (Abbildung). Wie groß ist m?"],
+      [["Tek ortak nokta: Δ = 4m² − 4(m + {c}) = 0 ⇒ m² − m − {c} = 0", "One common point: Δ = 4m² − 4(m + {c}) = 0 ⇒ m² − m − {c} = 0", "Ein gemeinsamer Punkt: Δ = 4m² − 4(m + {c}) = 0 ⇒ m² − m − {c} = 0"], ["(m − {m})(m + {=m-1}) = 0; pozitif kök m = {y}", "(m − {m})(m + {=m-1}) = 0; the positive root is m = {y}", "(m − {m})(m + {=m-1}) = 0; die positive Lösung ist m = {y}"]],
+      { figure: (u, f) => duzlem(f, { x0: -2, x1: 10, y0: -2, y1: 10, izgara: false, egriler: [{ f: (x) => (x - u.m) ** 2 }], noktalar: [{ x: u.m, y: 0, ad: "(m, 0)", dy: 14 }] }) }),
+    // 2: en küçük değerden sabit terim
+    K({ p: ar(1, 5), k: ar(1, 9) }, "k + p * p", ["k", "p * p", "k - p * p + 30", "k + 2 * p"], ["k + 2 * p != k + p * p", "k != p * p"],
+      ["f(x) = x² − {=2*p}x + q fonksiyonunun alabileceği en küçük değer {k} tür (şekil). q kaçtır?", "The least value of f(x) = x² − {=2*p}x + q is {k} (figure). What is q?", "Der kleinste Wert von f(x) = x² − {=2*p}x + q ist {k} (Abbildung). Wie groß ist q?"],
+      [["f(x) = (x − {p})² + q − {=p*p}; en küçük değer q − {=p*p}", "f(x) = (x − {p})² + q − {=p*p}; the least value is q − {=p*p}", "f(x) = (x − {p})² + q − {=p*p}; der kleinste Wert ist q − {=p*p}"], ["q − {=p*p} = {k} ⇒ q = {y}", "q − {=p*p} = {k} ⇒ q = {y}", "q − {=p*p} = {k} ⇒ q = {y}"]],
+      { figure: (u, f) => duzlem(f, { x0: -2, x1: 8, y0: -1, y1: 20, izgara: false, yatay: [u.k], egriler: [{ f: (x) => (x - u.p) ** 2 + u.k }], noktalar: [{ x: u.p, y: u.k, ad: "y = " + u.k, dy: 16 }] }) }),
+    // 3: kısıtlanmış parabolün tersi
+    K({ a: ar(1, 4), b: ar(1, 5), t: ar(2, 5) }, "a + t", ["a - t + 10", "t", "a + t * t", "b + t"], ["a - t + 10 != a + t", "b + t != a + t"],
+      ["x ≥ {a} için tanımlı f(x) = (x − {a})² + {b} fonksiyonunun grafiği şekilde verilmiştir. f⁻¹({=b+t*t}) kaçtır?", "The figure shows f(x) = (x − {a})² + {b}, defined for x ≥ {a}. What is f⁻¹({=b+t*t})?", "Die Abbildung zeigt f(x) = (x − {a})² + {b}, definiert für x ≥ {a}. Wie groß ist f⁻¹({=b+t*t})?"],
+      [["f(x) = {=b+t*t}: (x − {a})² = {=t*t}", "f(x) = {=b+t*t}: (x − {a})² = {=t*t}", "f(x) = {=b+t*t}: (x − {a})² = {=t*t}"], ["x ≥ {a} olduğundan x − {a} = {t}; x = {y}", "Since x ≥ {a}, x − {a} = {t}; x = {y}", "Wegen x ≥ {a} ist x − {a} = {t}; x = {y}"]],
+      { figure: (u, f) => duzlem(f, { x0: -1, x1: 10, y0: -1, y1: 32, izgara: false, egriler: [{ f: (x) => (x - u.a) ** 2 + u.b, a: u.a, bas: true }], noktalar: [{ x: u.a + u.t, y: u.b + u.t * u.t, ad: "(?, " + (u.b + u.t * u.t) + ")", a: "end", dx: -8 }] }) }),
+    // 4: rasyonel fonksiyonun grafiğinden bilinmeyen katsayı
+    K({ a: ar(1, 4), c: ar(1, 4), d: ar(1, 3), q: ar(5, 12), p: "c + d" }, "q * d - a * p", ["q * d", "q - a * p", "q * d + a * p", "a * p"], ["q * d - a * p > 0", "q - a * p != q * d - a * p", "q != a"],
+      ["f(x) = ({a}x + m) / (x − {c}) fonksiyonunun grafiği ({p}, {q}) noktasından geçiyor (şekil). m kaçtır?", "The graph of f(x) = ({a}x + m) / (x − {c}) passes through ({p}, {q}) (figure). What is m?", "Der Graph von f(x) = ({a}x + m) / (x − {c}) verläuft durch ({p}, {q}) (Abbildung). Wie groß ist m?"],
+      [["({a} · {p} + m) / ({p} − {c}) = {q}", "({a} · {p} + m) / ({p} − {c}) = {q}", "({a} · {p} + m) / ({p} − {c}) = {q}"], ["{=a*p} + m = {q} · {d} = {=q*d}; m = {y}", "{=a*p} + m = {q} · {d} = {=q*d}; m = {y}", "{=a*p} + m = {q} · {d} = {=q*d}; m = {y}"]],
+      { figure: (u, f) => { const m = u.q * u.d - u.a * u.p; return duzlem(f, { x0: -4, x1: 12, y0: -8, y1: 16, izgara: false, dikey: [u.c], yatay: [u.a], egriler: [{ f: (x) => (u.a * x + m) / (x - u.c), b: u.c - 0.05 }, { f: (x) => (u.a * x + m) / (x - u.c), a: u.c + 0.05 }], noktalar: [{ x: u.p, y: u.q, ad: "(" + u.p + ", " + u.q + ")" }] }); } }),
+    // 5: karekök fonksiyonu iki noktadan geçiyor
+    K({ q: ar(1, 4), e: ar(1, 3), p: ar(0, 3), r: "p + 2", s: "q + e" }, "(s * s - q * q) / 2", ["s * s - q * q", "s - q", "(s * s - q * q) / 2 + 1", "q * q"], ["(s * s - q * q) % 2 == 0", "q * q * 2 - (s * s - q * q) * p >= 0", "s - q != (s * s - q * q) / 2", "q * q != (s * s - q * q) / 2"],
+      ["f(x) = √(ax + b) fonksiyonunun grafiği ({p}, {q}) ve ({r}, {s}) noktalarından geçiyor (şekil). a kaçtır?", "The graph of f(x) = √(ax + b) passes through ({p}, {q}) and ({r}, {s}) (figure). What is a?", "Der Graph von f(x) = √(ax + b) verläuft durch ({p}, {q}) und ({r}, {s}) (Abbildung). Wie groß ist a?"],
+      [["Kareler: {p}a + b = {=q*q} ve {r}a + b = {=s*s}", "Squaring: {p}a + b = {=q*q} and {r}a + b = {=s*s}", "Quadrieren: {p}a + b = {=q*q} und {r}a + b = {=s*s}"], ["Çıkarınca 2a = {=s*s-q*q}; a = {y}", "Subtracting: 2a = {=s*s-q*q}; a = {y}", "Subtrahieren: 2a = {=s*s-q*q}; a = {y}"]],
+      { figure: (u, f) => { const a = (u.s * u.s - u.q * u.q) / 2, b = u.q * u.q - a * u.p, x0 = -b / a; return duzlem(f, { x0: Math.min(-1, Math.floor(x0) - 1), x1: u.r + 4, y0: -1, y1: u.s + 3, izgara: false, egriler: [{ f: (x) => Math.sqrt(a * x + b), a: x0, bas: true }], noktalar: [{ x: u.p, y: u.q, ad: "(" + u.p + ", " + u.q + ")" }, { x: u.r, y: u.s, ad: "(" + u.r + ", " + u.s + ")" }] }); } }),
   ]);
 })();

@@ -47,4 +47,11 @@ S["mat-10-fonksiyon-karma-zor"] = (s) => {
   if (s.kurgu === 4) { const L = 4 * s.k; let en = 0; for (let x = 0; x <= L / 2; x += 0.001) en = Math.max(en, x * (L - 2 * x)); return Math.round(en * 1000) / 1000; }
   const f = (x) => -(x - s.r) * (x - s.r - s.d); let en = -Infinity; for (let x = -20; x <= 20; x += 0.001) en = Math.max(en, f(x)); return Math.round(en * 1000) / 1000;
 };
+S["mat-10-fonksiyon-parametre-zor"] = (s) => {
+  if (s.kurgu === 1) { const c = s.m * s.m - s.m; return tara((m) => Math.abs(4 * m * m - 4 * (m + c)) < 1e-9, 1, 50, 1)[0]; }
+  if (s.kurgu === 2) return tara((q) => { let en = Infinity; for (let x = -10; x <= 20; x += 0.01) en = Math.min(en, x * x - 2 * s.p * x + q); return Math.abs(en - s.k) < 1e-6; }, 0, 60, 1)[0];
+  if (s.kurgu === 3) { const f = (x) => (x - s.a) ** 2 + s.b; return tara((x) => x >= s.a && Math.abs(f(x) - (s.b + s.t * s.t)) < 1e-9, -20, 40, 1)[0]; }
+  if (s.kurgu === 4) { const p = s.c + s.d; return tara((m) => Math.abs((s.a * p + m) / (p - s.c) - s.q) < 1e-9, -100, 200, 1)[0]; }
+  const p = s.p, r = s.p + 2, q = s.q, t = s.q + s.e; return tara((a) => { const b = q * q - a * p; return Math.abs(Math.sqrt(Math.max(0, a * r + b)) - t) < 1e-9; }, 1, 100, 1)[0];
+};
 module.exports = S;
