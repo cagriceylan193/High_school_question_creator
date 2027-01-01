@@ -60,9 +60,9 @@
     "mat-12-hiz-alan": [
       (v, f) => hizGrafik(f, [[0, 0], [v.t1, v.V], [v.t1 + v.dt, v.V], [v.t1 + v.dt + v.t4, 0]]),
       (v, f) => hizGrafik(f, [[0, v.v0], [v.T, v.v1]]),
-      (v, f) => hizGrafik(f, [[0, 0], [v.h, v.V], [v.h + v.dt, v.V], [2 * v.h + v.dt, 0]], { not: "ortalama hız = ?" }),
+      (v, f) => hizGrafik(f, [[0, 0], [v.h, v.V], [v.h + v.dt, v.V], [2 * v.h + v.dt, 0]], { not: f.et("ortalama hız = ?", "average speed = ?", "Durchschnittsgeschwindigkeit = ?") }),
       (v, f) => hizGrafik(f, [[0, v.a], [v.T, -v.b]]),
-      (v, f) => hizGrafik(f, [[0, 0], [v.t1, v.V], [v.t1 + v.dt, v.V], [v.t1 + v.dt + v.t4, 0]], { gizliV: v.V, not: "alınan yol " + v.D + " m" }),
+      (v, f) => hizGrafik(f, [[0, 0], [v.t1, v.V], [v.t1 + v.dt, v.V], [v.t1 + v.dt + v.t4, 0]], { gizliV: v.V, not: f.et("alınan yol ", "distance ", "Strecke ") + v.D + " m" }),
     ],
     "mat-12-teget-egim": [
       (v, f) => tegetGrafik(f, v, { ikinci: ["B", 0] }),

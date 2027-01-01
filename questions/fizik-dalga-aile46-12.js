@@ -52,7 +52,7 @@
         const s = f.svg(340, 220), xs = 110, xe = 110 + 300 * v.L;
         s.add(f.rect(80, 30, xe - 56, 150, v.q === 1 ? "liq" : "liq2"), f.rect(80, 30, xe - 56, 150, "ln", 2), D46_yandan(f, { xs, xe, px: 16 * v.dxl }),
           f.text(12, 76, "λ = " + f.n(v.lam) + " nm", { a: "start", size: 12, halo: true }), f.text(xs + 8, 40, "d = " + f.n(v.d) + " mm", { a: "start", size: 12, halo: true }),
-          f.text(xs + 8, 168, "d' = ?", { a: "start", cls: "b", halo: true }), f.text(xe - 12, 40, "Δx' = ?", { a: "end", cls: "b", halo: true }),
+          f.text(xs + 8, 168, "d' = ?", { a: "start", cls: "b", halo: true }), f.text(xe + 34, 108, "Δx' = ?", { a: "start", cls: "b", halo: true }),
           f.dimH(xs, xe, 196, "L = " + f.n(v.L) + " m", true), f.text(xs + (xe - xs) / 2 + 20, 140, v.q === 1 ? FC(f, ...D46_su) : FC(f, ...D46_yag), { size: 12, halo: true }));
         return s;
       },

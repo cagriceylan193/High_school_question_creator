@@ -11,7 +11,7 @@
   // Güneş + paralel ışınlar + düşey cisim + yerdeki gölge. o: {tan (yükselme açısının tanjantı), cisimEt, golgeEt, duvar: {x}, aci}
   const gunesFig = (f, o) => {
     const s = f.svg(340, 232), yb = 186, x0 = 96, tn = o.tan, H = Math.min(120, 150 * tn);
-    s.add(f.ground(16, 332, yb), f.circle(30, 30, 14, "acc"));
+    s.add(f.ground(16, 332, yb), f.circle(30, 30, 14, "lamp"));
     const xs = x0 + H / tn; // gölge ucu
     if (o.duvar) {
       const xw = o.duvar.x, yw = yb - (H - (xw - x0) * tn);

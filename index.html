@@ -6,8 +6,16 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <!-- Tema (Sistem / Açık / Koyu) ve yazı seçenekleri (düz yazı tipi, büyük boy) boyamadan önce uygulansın: titreme olmasın -->
   <script>try{var t=localStorage.getItem("qb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var f=localStorage.getItem("qb-font"),z=localStorage.getItem("qb-size");if(f==="plain"||f==="hand")document.documentElement.setAttribute("data-font",f);if(z==="lg")document.documentElement.setAttribute("data-size",z)}catch(e){}</script>
-  <title>Soru Üreteci · Lise Fizik</title>
-  <meta name="description" content="Lise öğrencileri için kişiye özel fizik soruları: kalıp aynı, sayılar farklı. Türkçe, İngilizce, Almanca.">
+  <title>Soru Üreteci · Lise Matematik ve Fizik</title>
+  <meta name="description" content="Lise öğrencileri için matematik ve fizik soruları: 9–12. sınıf, TYT ve AYT; şekilli, grafikli, kolaydan zora. Cevaplar anında kontrol edilir, üyelik gerekmez.">
+  <link rel="canonical" href="https://cagriceylan193.github.io/High_school_question_creator/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Soru Üreteci">
+  <meta property="og:title" content="Soru Üreteci · Lise Matematik ve Fizik">
+  <meta property="og:description" content="Lise öğrencileri için matematik ve fizik soruları: 9–12. sınıf, TYT ve AYT; şekilli, grafikli, kolaydan zora. Cevaplar anında kontrol edilir, üyelik gerekmez.">
+  <meta property="og:url" content="https://cagriceylan193.github.io/High_school_question_creator/">
+  <meta property="og:image" content="https://cagriceylan193.github.io/High_school_question_creator/assets/paylasim.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,26 +34,43 @@
           </div>
         </div>
 
-        <div class="demo" aria-labelledby="demoTitle">
-          <div class="demo-head">
-            <h2 id="demoTitle" class="small-caps" data-i18n="demoTitle"></h2>
-            <button type="button" id="demoReroll" class="ghost" data-i18n="demoReroll"></button>
+        <!-- Örnek soru: gerçek bir kalıptan, şeklini motor çizer; şıkka basınca hemen denetlenir (home.js) -->
+        <div class="demo fizik" role="group" aria-labelledby="demoTitle">
+          <h2 id="demoTitle" class="sr-only" data-i18n="demoTitle"></h2>
+          <div id="demoTabs" class="demo-tabs"></div>
+          <div id="demoPaper" class="demo-paper">
+            <p id="demoTopic" class="demo-topic"></p>
+            <div id="demoText" class="demo-text"></div>
+            <div id="demoChoices" class="demo-choices"></div>
+            <div class="demo-foot">
+              <p id="demoResult" class="demo-result" role="status"></p>
+              <button type="button" id="demoReroll" class="ghost" data-i18n="demoReroll"></button>
+            </div>
           </div>
-          <div id="demoCards" class="demo-cards" aria-live="polite"></div>
-          <p class="muted small" data-i18n="demoNote"></p>
         </div>
       </div>
     </section>
 
-    <!-- Tahtadaki formül karalamaları: yalnız süs, ekran okuyucudan gizli -->
-    <div class="scribbles" aria-hidden="true">
-      <span class="f1">d = m / V</span>
-      <span class="f2">n₁·sin θ₁ = n₂·sin θ₂</span>
-      <span class="f3">F = m·a &nbsp; v = λ·f</span>
-      <span class="f4">Δx = v₀t + ½at²</span>
-      <span class="f5">E = ½mv² ✓</span>
-      <svg viewBox="0 0 150 120" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M10 110 L140 110 L140 40 Z"/><rect x="78" y="58" width="26" height="22" transform="rotate(-28 91 69)"/><path d="M92 62 L70 34 M70 34 l2 10 M70 34 l9 4" stroke="var(--hi)"/><path d="M118 110 a22 22 0 0 1 4 -14"/></svg>
-    </div>
+    <!-- Konu kartları ders ders: her bölüm yalnız o dersin konularını gösterir (home.js) -->
+    <section class="band fizik" id="fizik" aria-labelledby="topicsFizik">
+      <div class="band-inner">
+        <div class="band-head">
+          <h2 id="topicsFizik" data-i18n="topicsTitle"></h2>
+          <p class="muted" data-i18n="topicsLead"></p>
+        </div>
+        <div id="topicCards" class="topic-grid" data-ders="fizik"></div>
+      </div>
+    </section>
+
+    <section class="band matematik" id="matematik" aria-labelledby="topicsMatematik">
+      <div class="band-inner">
+        <div class="band-head">
+          <h2 id="topicsMatematik" data-i18n="topicsMathTitle"></h2>
+          <p class="muted" data-i18n="topicsLead"></p>
+        </div>
+        <div id="topicCardsMat" class="topic-grid" data-ders="matematik"></div>
+      </div>
+    </section>
 
     <section class="band" id="nasil">
       <div class="band-inner">
@@ -55,16 +80,6 @@
           <li><h3 data-i18n="step2Title"></h3><p class="muted" data-i18n="step2Text"></p></li>
           <li><h3 data-i18n="step3Title"></h3><p class="muted" data-i18n="step3Text"></p></li>
         </ol>
-      </div>
-    </section>
-
-    <section class="band alt">
-      <div class="band-inner">
-        <div class="band-head">
-          <h2 data-i18n="topicsTitle"></h2>
-          <p class="muted" data-i18n="topicsLead"></p>
-        </div>
-        <div id="topicCards" class="topic-grid"></div>
       </div>
     </section>
 

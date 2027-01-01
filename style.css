@@ -343,6 +343,8 @@ ol.questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px
 .fig { color: var(--ink); font-family: var(--font); }
 .fig text { fill: currentColor; font-size: 13px; }
 .fig text.mut { fill: var(--muted); font-size: 12px; }
+/* Vurgu renkli yazı: .fig .acc (çizgi) dolguyu kaldırır; yazıda dolgu geri verilir. halo kuralından önce durmalı. */
+.fig text.acc { fill: var(--accent); stroke: none; }
 .fig text.halo { paint-order: stroke; stroke: var(--fig-obj); stroke-width: 4px; stroke-linejoin: round; }
 .fig .ln { stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .fig .ln.thick { stroke-width: 3; }
@@ -588,17 +590,7 @@ code { font-family: var(--code); font-size: 0.92em; }
 .hero .lead { font-size: var(--fs-md); line-height: 1.6; }
 .hero .actions { margin-top: 4px; }
 
-.demo {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px;
-  display: grid; gap: 14px; min-width: 0; box-shadow: var(--shadow);
-}
-.demo-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .small-caps { font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.demo-cards { display: grid; gap: 10px; }
-.demo-card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; display: grid; gap: 6px; background: var(--surface-2); }
-.demo-student { font-size: 13px; color: var(--muted); }
-.demo-text { font-size: 15px; overflow-wrap: anywhere; }
-.demo-answer { font-family: var(--mono); font-size: var(--fs-sm); color: var(--ok); }
 .v {
   font-family: var(--mono); font-weight: 500; color: var(--accent); background: var(--accent-soft);
   padding: 0 4px; border-radius: 4px; font-variant-numeric: tabular-nums;
@@ -620,16 +612,6 @@ code { font-family: var(--code); font-size: 0.92em; }
   background: var(--accent-soft); color: var(--accent); font-family: var(--mono); font-weight: 500;
 }
 @media (max-width: 760px) { .steps { grid-template-columns: minmax(0, 1fr); } }
-
-.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; }
-.topic-card {
-  position: relative; display: grid; gap: 4px; padding: 16px 44px 16px 18px; border: 1px solid var(--line); border-radius: var(--radius);
-  color: var(--ink); text-decoration: none; background: var(--surface-2); transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
-}
-.topic-card:hover { border-color: var(--accent); background: var(--surface); }
-.topic-name { font-weight: 500; }
-.topic-arrow { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 18px; transition: right 0.15s; }
-.topic-card:hover .topic-arrow { right: 12px; }
 
 .features { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .features li { display: grid; gap: 6px; align-content: start; border-top: 2px solid var(--accent); padding-top: 14px; }
@@ -782,9 +764,6 @@ code { font-family: var(--code); font-size: 0.92em; }
 .samples .ans { white-space: normal; }
 .weak-topics { margin: 0; color: var(--ink); }
 
-@media screen {
-  main a.topic-card { color: var(--ink); text-decoration: none; }
-}
 
 /* Beta etiketi ve geri bildirim (feedback.js) */
 .beta-tag {
@@ -1100,12 +1079,6 @@ button, a.button, label.button.file { min-height: 44px; }
    Yerleşim düzeltmeleri (#341). Tahta kimliği aynı; yalnız boşluk, hizalama ve dar ekran.
    ===================================================================================== */
 @media screen {
-  /* Konu kartları: ad ve ok aynı hizada, satırlar eşit yükseklikte */
-  .topic-grid { grid-auto-rows: 1fr; }
-  .topic-card { align-content: center; min-height: 58px; }
-  .topic-name { min-width: 0; overflow-wrap: break-word; }
-  .demo-head .ghost { flex: none; padding-inline: 0; }
-
   /* Formlar: ipucu metni etiketten ayrılsın, onay kutuları büyüsün */
   form.grid { gap: 18px; }
   label.field { align-content: start; }
@@ -1137,15 +1110,12 @@ button, a.button, label.button.file { min-height: 44px; }
     .part-answer.answer-box:not(:has(textarea)) { padding-left: 36px; }
     .part > .rubric { margin-left: 36px; }
   }
-  @media (min-width: 761px) {
-    .steps li:first-child { padding-left: 0; }
-  }
   @media (max-width: 860px) {
     .hero-inner { gap: 26px; }
   }
   @media (max-width: 760px) {
     /* Adımlar: numara başlığın solunda */
-    .steps li { grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding: 16px 0; }
+    .steps li { grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding: 16px; }
     .steps li::before { grid-row: 1 / span 2; margin: 0; }
     .steps h3 { font-size: 27px; align-self: center; }
     .steps li > p { grid-column: 2; }
@@ -1153,13 +1123,9 @@ button, a.button, label.button.file { min-height: 44px; }
     .ep-count { white-space: normal; }
   }
   @media (max-width: 560px) {
-    /* Ana sayfa: düğmeler yan yana, konular iki sütun (41 kartlık tek sütun yerine) */
+    /* Ana sayfa: düğmeler yan yana */
     .hero .actions { width: 100%; gap: 10px; }
     .hero .actions .button { flex: 1 1 auto; padding-inline: 12px; }
-    .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 10px; }
-    .topic-card { padding: 10px 12px; min-height: 56px; }
-    .topic-name { font-size: 20px; -webkit-hyphens: auto; hyphens: auto; }
-    .topic-arrow { display: none; }
 
     /* Panel: üst üste binen çift çizgiler yerine yalnız bölüm arası tek çizgi */
     main .panel:not(.panel .panel, .acc-grid .panel) { border-bottom: 0; padding-bottom: 0; }
@@ -1199,7 +1165,7 @@ h2, h3 { font-weight: 650; }
 .brand { font-weight: 700; letter-spacing: -0.01em; }
 
 /* Kartlar ve kutular */
-.panel, .q, .hist-item, .stats, .table-scroll, .profile, .topic-card, .demo-card, .steps li {
+.panel, .q, .hist-item, .stats, .table-scroll, .profile, .topic-card, .demo-paper, .steps li {
   border-radius: var(--radius-lg);
 }
 .q { box-shadow: var(--shadow-sm); }
@@ -1252,7 +1218,6 @@ h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
   .steps h3 { font-size: 17px; }
 }
 @media screen and (max-width: 560px) {
-  .topic-name { font-size: 15px; }
   .grade-field > .chips .chip { font-size: 15px; }
   .exam-head h1 { font-size: 24px; line-height: 1.25; }
   /* Kart görünümü: #341'in tahta için kaldırdığı üst/alt kenarlar ve boşluk geri */
@@ -1262,3 +1227,58 @@ h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
 }
 /* Cevap anahtarı ve örnek çözüm: dar ekranda uzun (Almanca) sözcükler kutudan taşmasın */
 .rubric > *, .meb-key > * { min-width: 0; overflow-wrap: anywhere; }
+
+/* =====================================================================================
+   Ana sayfa (#312, #352): denenebilen örnek soru; konular ders ders, simgeli kartlarla.
+   Fizik = vurgu rengi (--accent), matematik = ikinci renk (--ders-mat).
+   ===================================================================================== */
+:root { --ders-mat: #8a3fa8; }
+@media screen and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ders-mat: #d09be8; } }
+@media screen { :root[data-theme="dark"] { --ders-mat: #d09be8; } }
+.fizik { --ders: var(--accent); }
+.matematik { --ders: var(--ders-mat); }
+.demo { min-width: 0; display: grid; gap: 10px; }
+.demo-tabs { display: flex; gap: 8px; }
+.demo-tabs button { padding: 8px 16px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+.demo-tabs .fizik, .demo-tabs .matematik { --ders: var(--accent); }
+.demo-tabs .matematik { --ders: var(--ders-mat); }
+.demo-tabs button[aria-pressed="true"] { background: var(--ders); border-color: var(--ders); color: var(--accent-ink); }
+.demo-paper {
+  display: grid; gap: 12px; align-content: start; min-height: 440px; padding: 20px;
+  background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--ders); box-shadow: var(--shadow);
+}
+.demo-topic { font-weight: 650; color: var(--ders); }
+.demo-text { display: grid; gap: 10px; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; min-width: 0; }
+.demo-text .q-fig svg { display: block; margin-inline: auto; width: 100%; max-width: 360px; max-height: 250px; }
+.demo-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.demo-choices.is-long { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.demo-choices button { min-width: 0; padding: 8px 10px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 500; text-align: left; }
+.demo-choices button:hover { border-color: var(--ders); }
+.demo-choices .letter { color: var(--muted); margin-right: 5px; }
+.demo-choices .is-right, .demo-choices .is-right:hover { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.demo-choices .is-wrong, .demo-choices .is-wrong:hover { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); text-decoration: line-through; }
+.demo-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 48px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 15px; }
+.demo-foot .ghost { flex: none; padding-inline: 4px; }
+.demo-result { color: var(--muted); }
+.demo-result.is-ok { color: var(--ok); font-weight: 600; }
+.demo-result.is-bad { color: var(--bad); font-weight: 600; }
+
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+main a.topic-card {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 60px; padding: 12px 14px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color 0.15s;
+}
+main a.topic-card:hover { border-color: var(--ders); }
+.topic-icon { display: block; width: 32px; height: 32px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.topic-icon .vurgu { stroke: var(--ders); stroke-width: 2.4; }
+.topic-name { min-width: 0; font-weight: 500; line-height: 1.3; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+@media (min-width: 561px) and (max-width: 1024px) {
+  .topic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .demo-paper { min-height: 400px; padding: 16px; }
+  .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  main a.topic-card { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; padding: 10px 12px; }
+  .topic-icon { width: 26px; height: 26px; }
+  .topic-name { font-size: 15px; }
+}

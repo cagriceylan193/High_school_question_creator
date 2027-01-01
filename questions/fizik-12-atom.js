@@ -804,7 +804,7 @@
   // aktF: aktivite–zaman eğrisi; o: {nT: gösterilen yarı ömür sayısı, isaret: [t/T, etiket], ust: [], alt}
   const aktF = (f, o) => {
     const s = f.svg(340, 206), x0 = 40, y0 = 160, W = 190, Hh = 120, n = o.nT || 4;
-    s.add(f.arrow(x0, y0, x0 + W + 16, y0, "ln", 6), f.arrow(x0, y0, x0, y0 - Hh - 16, "ln", 6), H(f, x0 + W + 18, y0 - 10, "t", { size: 11 }), H(f, x0 - 6, y0 - Hh - 18, "A", { size: 11, a: "end" }));
+    s.add(f.arrow(x0, y0, x0 + W + 16, y0, "ln", 6), f.arrow(x0, y0, x0, y0 - Hh - 16, "ln", 6), H(f, x0 + W + 26, y0 + 4, "t", { size: 11 }), H(f, x0 - 6, y0 - Hh - 18, "A", { size: 11, a: "end" }));
     let d = ""; for (let i = 0; i <= 60; i++) { const u = i / 60 * n, x = x0 + W * u / n, y = y0 - Hh * Math.pow(0.5, u); d += (i ? " L " : "M ") + x.toFixed(1) + " " + y.toFixed(1); }
     s.add(f.path(d, "acc"));
     for (let k = 1; k <= n; k++) { const x = x0 + W * k / n; s.add(f.line(x, y0 - 3, x, y0 + 3, "ln"), f.text(x, y0 + 14, k === 1 ? "T½" : k + "T½", { size: 9 })); }

@@ -390,7 +390,7 @@
           const ra = 26;
           s.add(f.dot(X(0), Y(0), 3), f.path(`M${X(0) + ra},${Y(0)} A${ra},${ra} 0 0 0 ${X(0) + ra * Math.cos(A)},${Y(0) - ra * Math.sin(A)}`, "thin"),
             f.text(X(0) + 10, Y(0) + 30, "α = " + f.$("al") + "°", { a: "start", halo: true }), f.text(X(0) - 4, Y(0) + 14, "O", { cls: "b", halo: true }),
-            f.text(X(Lm) - 4, Y(0) + 14, "M_1", { a: "end", halo: true }), f.text(X(Lm * Math.cos(A)) + 8, Y(Lm * Math.sin(A)) - 2, "M_2", { a: "start", halo: true }));
+            f.text(X(Lm) - 4, Y(0) + 14, "M_1", { a: "end", halo: true }), f.text(X(Lm * Math.cos(A)) - 8, Y(Lm * Math.sin(A)) - 10, "M_2", { a: "end", halo: true }));
           return s;
         },
         steps: T(
@@ -411,10 +411,11 @@
           "In a submarine periscope two plane mirrors are mounted at 45°, {H} m apart vertically, so that a horizontal ray entering at the top leaves horizontally at the bottom. A ship lies {a} m to the left of the upper mirror and at the same height as it; the observer's eye is {e} m to the right of the lower mirror. How far from the observer's eye does the image of the ship appear, in m?",
           "In einem U-Boot-Periskop sind zwei ebene Spiegel unter 45° im senkrechten Abstand von {H} m angebracht, sodass ein waagerecht oben eintretender Strahl unten wieder waagerecht austritt. Ein Schiff liegt {a} m links des oberen Spiegels in gleicher Höhe; das Auge des Beobachters befindet sich {e} m rechts des unteren Spiegels. Wie weit vom Auge entfernt erscheint das Bild des Schiffs, in m?"),
         figure: (v, f) => {
-          const k = 255 / (v.a + v.e + 0.1), kh = Math.min(k, 120 / v.H), x0 = 24, yt = 38, xm = x0 + v.a * k, yb = yt + v.H * kh, xe = xm + Math.max(v.e * k, 38);
-          const s = f.svg(380, 210);
+          const k = 255 / (v.a + v.e + 0.1), kh = Math.min(k, 120 / v.H), x0 = 24, yt = 62, xm = x0 + v.a * k, yb = yt + v.H * kh, xe = xm + Math.max(v.e * k, 38);
+          const s = f.svg(380, 234);
+          // yatay gelen ışın aşağı, aşağı inen ışın sağa yansır: iki ayna da "\\" yönünde ve birbirine paralel
           s.add(f.rect(xm - 14, yt - 20, 28, yb - yt + 40, "obj"),
-            f.line(xm - 12, yt + 12, xm + 12, yt - 12, "mirror"), f.line(xm - 12, yb + 12, xm + 12, yb - 12, "mirror"),
+            f.line(xm - 12, yt - 12, xm + 12, yt + 12, "mirror"), f.line(xm - 12, yb - 12, xm + 12, yb + 12, "mirror"),
             f.arrow(x0 + 18, yt, xm - 2, yt, "acc", 8), f.arrow(xm, yt + 2, xm, yb - 2, "acc", 8), f.arrow(xm + 2, yb, xe - 12, yb, "acc", 8),
             f.circle(xe, yb, 7, "obj"), f.dot(xe - 2, yb, 2), f.circle(x0 + 8, yt, 8, "ghost"),
             f.dimH(x0 + 8, xm, yt - 34, f.$("a") + " m", false), f.dimV(xm - 34, yt, yb, f.$("H") + " m", true), f.dimH(xm, xe, yb + 34, f.$("e") + " m", true),
@@ -1184,7 +1185,7 @@
           figure: (v, f) => {
             const s = f.svg(320, 168), k = 2, xo = 40, xm1 = 130, xm2 = xm1 + v.dl * k, xi2 = 2 * xm2 - xo, Ay = 100;
             s.add(f.line(xm1, 30, xm1, 130, "dash"), ayna(f, xm2, 30, xm2, 130, 1, 0), f.arrow(xo, Ay, xo, Ay - 38, "ln", 7), f.arrow(xi2, Ay, xi2, Ay - 38, "ghost", 7),
-              f.text(xo, Ay + 13, FC(f, "mum", "candle", "Kerze"), { cls: "mut", size: 11 }), f.text(xi2, Ay + 13, FC(f, "yeni görüntü", "new image", "neues Bild"), { cls: "mut", size: 11 }), f.text(xm1, 20, FC(f, "eski", "old", "alt"), { cls: "mut", size: 11 }), f.text(xm2 + 4, 20, FC(f, "yeni", "new", "neu"), { cls: "mut", size: 11 }),
+              f.text(xo, Ay + 13, FC(f, "mum", "candle", "Kerze"), { cls: "mut", size: 11 }), f.text(xi2, Ay + 13, FC(f, "yeni görüntü", "new image", "neues Bild"), { cls: "mut", size: 11 }), f.text(xm1 + 2, 20, FC(f, "eski", "old", "alt"), { a: "end", cls: "mut", size: 11 }), f.text(xm2 + 2, 20, FC(f, "yeni", "new", "neu"), { a: "start", cls: "mut", size: 11 }),
               f.dimH(xm1, xm2, Ay + 34, "Δ = " + f.$("dl") + " cm", true, true));
             return s;
           },

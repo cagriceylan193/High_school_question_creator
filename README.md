@@ -48,7 +48,7 @@ Ortaokul öğrencileri (ör. 7. sınıf basınç) için **9. sınıf → Basın�
 
 | Sayfa | Ne işe yarar |
 |---|---|
-| `index.html` | Ana sayfa: sitenin tanıtımı, aynı sorunun üç öğrenciye nasıl farklı sayılarla çıktığını gösteren canlı örnek, konu listesi. |
+| `index.html` | Ana sayfa: sitenin tanıtımı, denenebilen örnek soru, fizik ve matematik konu kartları. |
 | `sorular.html` | Soru sayfası: öğrenci adını ve sınav kodunu yazar, konu seçer, kendi sorularını çözer, "Kontrol et" ile sonucunu görür. |
 | `sss.html` | Sık sorulan sorular (içerik `faq.js` dosyasında, 3 dilde). |
 | `ogretmen.html` | Öğretmen sayfası: cevap anahtarı, öğrenci linki, yazdırılabilir ve PDF kâğıtlar, şablon önizleme. |
@@ -56,7 +56,7 @@ Ortaokul öğrencileri (ör. 7. sınıf basınç) için **9. sınıf → Basın�
 
 Öğretmen sayfasının verdiği link (`sorular.html?kod=...&n=...&konu=...&dil=...`) öğrencilere gönderilir. Linke `&ad=Ali` eklenirse sınav doğrudan açılır.
 
-Şu an sitede **yalnızca fizik** açık. Diğer dersleri açmak için `config.js` içindeki `activeSubjects` listesine ders adını ekleyin (ör. `["fizik", "matematik"]`). Matematik, kimya ve geometri örnekleri `questions/ornekler.js` içinde hazır bekliyor.
+Sitede **fizik** ve **matematik** açık (`config.js` → `activeSubjects`). Başka bir ders açmak için adını bu listeye ekleyin; kimya ve geometri örnekleri `questions/ornekler.js` içinde.
 
 > **Not:** Her şey tarayıcıda çalıştığı için teknik bilgisi olan bir öğrenci cevapları hesaplayabilir. Not verilen sınavlar için öğretmen sayfasından **kâğıt çıktı** alın; çevrim içi sayfa alıştırma için idealdir.
 

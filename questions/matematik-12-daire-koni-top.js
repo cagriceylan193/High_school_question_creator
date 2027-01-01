@@ -51,7 +51,7 @@
     koniCiz(f, s, 245, yz - H2 + 12, yz + 12, R2);
     s.add(f.text(90, yz - H1 / 2, "h = " + v.t * v.k + " cm", { size: 12, halo: true }), f.text(90, yz + R1 * 0.28 + 14, "r = " + v.m * v.r + " cm", { size: 12, cls: "mut" }));
     s.add(f.text(245 + R2 + 8, yz - H2 / 2 + 12, v.k + " cm", { size: 12, a: "start", halo: true }), f.text(245, yz - H2 + 12 - R2 * 0.28 - 10, "r = " + v.r + " cm", { size: 12, cls: "mut" }));
-    s.add(f.text(90, 16, "kap", { size: 12, cls: "mut" }), f.text(245, 16, "bardak", { size: 12, cls: "mut" }));
+    s.add(f.text(90, 16, f.et("kap", "container", "Behälter"), { size: 12, cls: "mut" }), f.text(245, 16, f.et("bardak", "cup", "Becher"), { size: 12, cls: "mut" }));
     return s;
   };
   // tepesi aşağıda koni, yüksekliğinin yarısına kadar su
@@ -62,7 +62,7 @@
     s.add(f.line(cx - R / 2, ym, cx, yb, "ln"), f.line(cx + R / 2, ym, cx, yb, "ln"), elips(f, cx, ym, R / 2, (R / 2) * 0.28, "ln"));
     s.add(f.line(cx + R + 18, yt, cx + R + 18, yb, "thin"), f.line(cx + R + 12, ym, cx + R + 24, ym, "thin"));
     s.add(f.text(cx + R + 26, (yt + ym) / 2, "h/2", { size: 12, a: "start" }), f.text(cx + R + 26, (ym + yb) / 2, "h/2", { size: 12, a: "start" }));
-    s.add(f.text(cx, 16, "V = " + v.V + " cm³", { size: 12, cls: "mut" }), f.text(cx - R / 2 - 12, ym + 26, "su", { size: 12, halo: true }));
+    s.add(f.text(cx, 16, "V = " + v.V + " cm³", { size: 12, cls: "mut" }), f.text(cx - R / 2 - 12, ym + 26, f.et("su", "water", "Wasser"), { size: 12, halo: true }));
     return s;
   };
   // sıçrayan top: hs = tepe yükseklikleri (ilk bırakış dahil), et = yükseklik yazıları (boş olanlar yazılmaz)
@@ -97,7 +97,7 @@
         s.add(f.line(X(0), Y(0), X(1), Y(0), "ln"), f.line(X(0), Y(0), X(0), Y(1), "ln"), f.path(`M${X(1)},${Y(0)} A${L},${L} 0 0 0 ${X(0)},${Y(1)}`, "acc"));
         s.add(f.polyline([[X(0) + 10, Y(0)], [X(0) + 10, Y(0) - 10], [X(0), Y(0) - 10]], "thin"));
         harf(f, s, X, Y, [["O", 0, 0, -10, 10], ["A", 1, 0, 10, 10], ["B", 0, 1, -10, -8]]); s.add(f.text(X(0.5), Y(0) + 14, v.r + " cm", { size: 12 }));
-      }, { alt: "Çevre = ?" }),
+      }, { alt: f.et("Çevre = ?", "perimeter = ?", "Umfang = ?") }),
       (v, f) => kutu(f, (s, X, Y, L) => {
         s.add(f.path(`M${X(1)},${Y(0)} A${L},${L} 0 0 0 ${X(0)},${Y(1)} A${L},${L} 0 0 0 ${X(1)},${Y(0)} Z`, "liq"));
         s.add(f.rect(X(0), Y(1), L, L, "ln"), f.path(`M${X(1)},${Y(0)} A${L},${L} 0 0 0 ${X(0)},${Y(1)}`, "ln"), f.path(`M${X(0)},${Y(1)} A${L},${L} 0 0 0 ${X(1)},${Y(0)}`, "ln"));
@@ -123,13 +123,13 @@
       (v, f) => silindirKoni(f, v),
       (v, f) => tersKoni(f, v),
       (v, f) => f.katiSekli({ tur: "koni", r: v.r, h: v.h, etR: v.r + " cm", etL: v.l + " cm" }),
-      (v, f) => f.katiSekli({ tur: "silindir", r: v.r, h: v.h, etR: v.r + " cm", etH: v.h + " cm", icKoni: true, alt: "koni biçiminde oyulmuş" }),
+      (v, f) => f.katiSekli({ tur: "silindir", r: v.r, h: v.h, etR: v.r + " cm", etH: v.h + " cm", icKoni: true, alt: f.et("koni biçiminde oyulmuş", "cone-shaped hollow", "kegelförmig ausgehöhlt") }),
     ],
     "mat-12-sicrayan-top": [
       (v, f) => top(f, [1, v.p / v.q, (v.p / v.q) ** 2, (v.p / v.q) ** 3], [v.h + " m", "", v.n === 2 ? "?" : "", v.n === 3 ? "?" : ""]),
-      (v, f) => top(f, [1, v.p / v.q, (v.p / v.q) ** 2, (v.p / v.q) ** 3, (v.p / v.q) ** 4], [v.h + " m"], { alt: "durana kadar alınan toplam yol = ?" }),
-      (v, f) => top(f, [1, 0.5, 0.25, 0.125, 0.0625], [v.h + " m", "", "", "", ""], { alt: v.c + " m'nin altına ilk kez kaçıncı sıçrayışta iner?" }),
-      (v, f) => top(f, [1, v.p / v.q, (v.p / v.q) ** 2], [v.h + " m", "", ""], { alt: "yere 3. kez değene kadarki yol = ?" }),
+      (v, f) => top(f, [1, v.p / v.q, (v.p / v.q) ** 2, (v.p / v.q) ** 3, (v.p / v.q) ** 4], [v.h + " m"], { alt: f.et("durana kadar alınan toplam yol = ?", "total distance until it stops = ?", "Gesamtstrecke bis zum Stillstand = ?") }),
+      (v, f) => top(f, [1, 0.5, 0.25, 0.125, 0.0625], [v.h + " m", "", "", "", ""], { alt: f.et(v.c + " m'nin altına ilk kez kaçıncı sıçrayışta iner?", "after which bounce is it first below " + v.c + " m?", "nach welchem Aufprall erstmals unter " + v.c + " m?") }),
+      (v, f) => top(f, [1, v.p / v.q, (v.p / v.q) ** 2], [v.h + " m", "", ""], { alt: f.et("yere 3. kez değene kadarki yol = ?", "distance until the 3rd bounce = ?", "Strecke bis zum 3. Aufprall = ?") }),
       (v, f) => top(f, [1, v.p / v.q, (v.p / v.q) ** 2, (v.p / v.q) ** 3, (v.p / v.q) ** 4], ["?", "", v.y + " m", "", v.z + " m"]),
     ],
   };

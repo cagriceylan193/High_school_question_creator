@@ -362,6 +362,7 @@
   add({
     id: "fiz9-genlesme", topic: "isi", grade: 9, level: 2,
     celdiriciIsaret: true,   // #42: yuvarlama artığı "0" çeldiricisi alınmaz (yalnız v2)
+    yakinCeldirici: true,    // #354: ilk boy (2 m) ile son boy (2,002 m) bilerek yakın
     vars: { L0: { values: [10, 20, 50, 100] }, k: { values: [1, 1.2, 2, 2.4] }, dT: { values: [20, 25, 40, 50] }, dL: "L0 * k * dT / 100" },
     answer: "dL", unit: "mm",
     distractors: ["L0 * k * dT / 1000", "L0 * k * dT / 10", "L0 * k / 100", "2 * dL"],

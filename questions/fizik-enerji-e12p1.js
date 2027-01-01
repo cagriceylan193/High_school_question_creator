@@ -537,7 +537,7 @@
         where: [isInt("y", 1), ...dist(["y", "v0 * v0 / (2 * 10 * sn)", "m * v0 * v0 / (2 * fs)", "m * v0 * v0 / (2 * (10 * m + fs))", "m * v0 * v0 / (10 * m * sn + fs)"], 1)],
         answer: "y", distractors: ["v0 * v0 / (2 * 10 * sn)", "m * v0 * v0 / (2 * fs)", "m * v0 * v0 / (2 * (10 * m + fs))", "m * v0 * v0 / (10 * m * sn + fs)"],
         figure: (v, f) => {
-          const a = v.i === 1 ? 37 : 30, s = f.svg(340, 190), o = { x: 40, yb: 160, L: 250, aci: a, aciEt: a + "°", zemin: true, blok: { s: 0.15, w: 34, h: 24, et: v.m + " kg" } };
+          const a = v.i === 1 ? 37 : 30, s = f.svg(340, 190), o = { x: 40, yb: 160, L: 165, aci: a, aciEt: a + "°", zemin: true, blok: { s: 0.15, w: 34, h: 24, et: v.m + " kg" } };
           s.add(f.egikDuzlem(o));
           const [px, py] = f.egikNokta(o, 0.3), r = (a * Math.PI) / 180;
           s.add(f.arrow(px - 30 * Math.sin(r), py - 30 * Math.cos(r), px - 30 * Math.sin(r) + 40 * Math.cos(r), py - 30 * Math.cos(r) - 40 * Math.sin(r), "ln", 7), H(f, px - 36 * Math.sin(r) - 6, py - 36 * Math.cos(r) - 6, "v₀ = " + v.v0 + " m/s", { cls: "b", a: "end" }));
@@ -733,7 +733,7 @@
         vars: { m: { values: [1, 2, 4, 5] }, k: { values: [400, 500, 800, 1000, 2000] }, x: { values: [10, 20, 25, 40] }, hc: "(k * pow(x / 100, 2) / (2 * 10 * m) - x / 100) * 100", y: "x" },
         where: ["hc >= 10", "hc <= 200", isInt("hc"), ...dist(["y", "sqrt(2 * 10 * m * hc / 100 / k) * 100", "10 * m / k * 100", "2 * 10 * m / k * 100", "x + 10 * m / k * 100"])],
         answer: "y", distractors: ["sqrt(2 * 10 * m * hc / 100 / k) * 100", "10 * m / k * 100", "2 * 10 * m / k * 100", "x + 10 * m / k * 100"],
-        figure: (v, f) => yayD(f, { yT: 130, dimV: [[200, 66, 130, v.hc + " cm", false]], ust: (s, xc) => s.add(f.nesne("block", xc - 18, 40, 36, 26, v.m + " kg"), f.line(xc - 40, 66, xc + 60, 66, "dash")), et: [[150, 204, "k = " + v.k + " N/m", "mut"], [100, 52, "v₀ = 0", "b", "end"]] }),
+        figure: (v, f) => yayD(f, { yT: 130, dimV: [[200, 66, 130, f.n(Math.round(v.hc)) + " cm", false]], ust: (s, xc) => s.add(f.nesne("block", xc - 18, 40, 36, 26, v.m + " kg"), f.line(xc - 40, 66, xc + 60, 66, "dash")), et: [[150, 204, "k = " + v.k + " N/m", "mut"], [100, 52, "v₀ = 0", "b", "end"]] }),
         text: X((w) => w("Yere dik olarak sabitlenmiş, yay sabiti {k} N/m olan bir yayın üst ucunda hafif bir tabla vardır. Kütlesi {m} kg olan bir blok, tablanın {hc} cm yukarısından durgun hâlde bırakılıyor. Hava direnci, tablanın ve yayın kütlesi ihmal edildiğine göre yay en fazla kaç cm sıkışır?",
           "A spring with spring constant {k} N/m stands vertically on the ground with a light plate on top. A {m} kg block is released from rest {hc} cm above the plate. Ignoring air resistance and the masses of the plate and spring, what is the greatest compression of the spring, in cm?",
           "Eine senkrecht am Boden befestigte Feder mit der Federkonstante {k} N/m trägt oben eine leichte Platte. Ein Block der Masse {m} kg wird {hc} cm über der Platte aus der Ruhe losgelassen. Um wie viele cm wird die Feder höchstens gestaucht, wenn Luftwiderstand sowie die Massen von Platte und Feder vernachlässigt werden?")),

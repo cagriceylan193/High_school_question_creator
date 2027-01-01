@@ -46,15 +46,15 @@
   const SEKIL = {
     "mat-9-ucgen-cubuk": [
       (v, f) => cubuklar(f, [[v.a, v.a + " cm"], [v.b, v.b + " cm", "liq2"], [Math.max(v.a, v.b), "? cm", "ghost"]]),
-      (v, f) => cubuklar(f, [[v.a, v.a + " cm"], [v.b, v.b + " cm", "liq2"], [v.a + v.b - 1, "en uzun ?", "ghost"]]),
-      (v, f) => cubuklar(f, [[v.a, v.a + " cm"], [v.b, v.b + " cm", "liq2"], [Math.max(v.a, v.b), "c cm", "ghost"]], { alt: "c'nin alabileceği değerlerin toplamı = ?" }),
+      (v, f) => cubuklar(f, [[v.a, v.a + " cm"], [v.b, v.b + " cm", "liq2"], [v.a + v.b - 1, f.et("en uzun ?", "at most ?", "höchstens ?"), "ghost"]]),
+      (v, f) => cubuklar(f, [[v.a, v.a + " cm"], [v.b, v.b + " cm", "liq2"], [Math.max(v.a, v.b), "c cm", "ghost"]], { alt: f.et("c'nin alabileceği değerlerin toplamı = ?", "sum of all possible values of c = ?", "Summe aller möglichen Werte von c = ?") }),
       (v, f) => cubuklar(f, Array.from({ length: v.n }, (_, i) => [i + 1, (i + 1) + " cm", ["liq", "liq2", "liq3"][i % 3]])),
-      (v, f) => cubuklar(f, [[v.a, v.a + " cm"], [v.b, v.b + " cm", "liq2"], [v.a + v.b - 1, "c cm", "ghost"]], { alt: "c en uzun kenar, üçgen geniş açılı" }),
+      (v, f) => cubuklar(f, [[v.a, v.a + " cm"], [v.b, v.b + " cm", "liq2"], [v.a + v.b - 1, "c cm", "ghost"]], { alt: f.et("c en uzun kenar, üçgen geniş açılı", "c is the longest side, obtuse triangle", "c ist die längste Seite, stumpfwinklig") }),
     ],
     "mat-9-sihirli-kare": [
       (v, f) => kare(f, sec(MS(v), [1, 2, 4, 7], 0)),
-      (v, f) => kare(f, sec(MS(v), [4], -1), { alt: "Sihirli toplam = ?" }),
-      (v, f) => kare(f, sec(MS(v), [0, 4, 8], -1), { alt: "Dokuz sayının toplamı = ?" }),
+      (v, f) => kare(f, sec(MS(v), [4], -1), { alt: f.et("Sihirli toplam = ?", "magic sum = ?", "Zaubersumme = ?") }),
+      (v, f) => kare(f, sec(MS(v), [0, 4, 8], -1), { alt: f.et("Dokuz sayının toplamı = ?", "sum of the nine numbers = ?", "Summe der neun Zahlen = ?") }),
       (v, f) => kare(f, sec(MS(v), [0, 8], 4)),
       (v, f) => kare(f, sec(MS(v), [2, 4], 6)),
     ],

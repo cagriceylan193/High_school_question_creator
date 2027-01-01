@@ -55,7 +55,7 @@
     s.add(f.rect(x0, y0, a * k, a * k, "ghost"), f.poly(tri.map((n) => P(...V[n])), "liq2"), f.rect(x0, y0, a * k, a * k, "ln"), f.poly(tri.map((n) => P(...V[n])), "ln"));
     const yer = { A: [-8, -6, "end"], B: [8, -6, "start"], C: [8, 12, "start"], D: [-8, 12, "end"] };
     Object.keys(V).forEach((n) => { const p = P(...V[n]); const d = yer[n] || [V[n][0] >= a ? 8 : V[n][0] <= 0 ? -8 : 0, V[n][1] >= a ? 14 : V[n][1] <= 0 ? -8 : 0, V[n][0] >= a ? "start" : V[n][0] <= 0 ? "end" : "middle"]; s.add(f.dot(p[0], p[1]), f.text(p[0] + d[0], p[1] + d[1], n, { size: 12, cls: "b", a: d[2] })); });
-    (et.parca || []).forEach(([x1, y1, x2, y2, t]) => { const p = P(x1, y1), q = P(x2, y2), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); s.add(f.text((p[0] + q[0]) / 2 + (dy / l) * 14, (p[1] + q[1]) / 2 - (dx / l) * 14, t, { size: 11, cls: "b", halo: true })); });
+    (et.parca || []).forEach(([x1, y1, x2, y2, t]) => { const p = P(x1, y1), q = P(x2, y2), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), u = l < 34 ? 30 : 14; s.add(f.text((p[0] + q[0]) / 2 + (dy / l) * u, (p[1] + q[1]) / 2 - (dx / l) * u, t, { size: 11, cls: "b", halo: true })); });
     if (et.alt) s.add(f.text(160, 206, et.alt, { size: 11, cls: "mut" }));
     return s;
   };

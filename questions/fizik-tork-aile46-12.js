@@ -36,7 +36,7 @@
         s.add(f.line(xr - 10, y(xr - 10), xs - 18, y(xs - 18), "ln thick"), f.rect(xr - 16, y(xr) - 6, 14, 12, "obj", 3),
           f.poly([[xs - 22, y(xs - 22) - 4], [xs + 26, y(xs + 26) + 4], [xs + 22, y(xs + 22) + 14], [xs - 20, y(xs - 20) + 8]], "obj"),
           f.path(`M ${xs - 18} ${y(xs - 18) - 3} Q ${xs + 2} ${y(xs) - 22} ${xs + 22} ${y(xs + 22) + 2} Z`, "liq2"), f.dot(xs, y(xs) - 6, 3),
-          f.circle(xf, y(xf), 7, "obj"), f.text(xf, y(xf) - 52, FC(f, "dayanak", "pivot", "Drehpunkt"), { size: 11, cls: "mut", halo: true }),
+          f.circle(xf, y(xf), 7, "obj"), f.text(xf + 8, y(xf) - 15, FC(f, "dayanak", "pivot", "Drehpunkt"), { a: "start", size: 11, cls: "mut", halo: true }),
           f.arrow(xr - 6, y(xr) - 44, xr - 6, y(xr) - 8, "acc", 8), f.text(xr + 2, y(xr) - 48, "F_1 = ?", { a: "start", cls: "b", halo: true, size: 12 }),
           f.arrow(xf, y(xf) + 44, xf, y(xf) + 9, "acc", 8), f.text(xf + 8, y(xf) + 40, "F_2 = ?", { a: "start", cls: "b", halo: true, size: 12 }),
           f.text(xs, y(xs) - 34, FC(f, "toprak ", "soil ", "Erde ") + f.n(v.m) + " kg", { size: 12, halo: true }),
