@@ -715,6 +715,7 @@
     "matematik-11-fonksiyon-cikarim.js",
     "matematik-11-log-tablo.js",
     "matematik-11-trig-hata.js",
+    "matematik-11-dortgen-hata.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
