@@ -58,13 +58,13 @@ S["yazili-mat-11-dortgen-hata"] = { parts: (() => {
   const olc = (s) => { const p = s.p + s.s - s.s, q = s.q; return { p, q, r: uz([0, 0], [p, q]) }; };
   const dort = (s) => { const A = 180 - (180 - s.A); return { A, D: 360 - A - s.B - s.C, yanlisD: 360 - (180 - s.A) - s.B - s.C }; };
   const plan = (s) => { const P = pk(s.b, s.h * 2, s.h).map(([x, y]) => [x * s.k, y * s.k]); return { taban: uz(P[0], P[1]), alan: alan(P), plan: alan(pk(s.b, s.h * 2, s.h)) }; };
-  const nokta = (s) => { const A = [0, 0], B = [12, 0], C = [15, 8], D = [3, 8], E = [9, 8], F = kes(A, E, B, D), k = (12 * s.t) / alan([A, B, C, D]); return { ade: k * alan([A, D, E]), dfe: k * alan([D, F, E]), bcef: k * alan([B, C, E, F]) }; };
+  const nokta = (s) => { const A = [0, 0], B = [12, 0], C = [15, 8], D = [3, 8], E = [3 + 12 / s.n, 8], F = kes(A, E, B, D), W = (s.n * s.n - 1) * s.t, k = W / (alan([B, C, D]) - alan([A, D, E])); return { tum: k * alan([A, B, C, D]), dfe: k * alan([D, F, E]), bcef: k * alan([B, C, E, F]) }; };
   const oda = (s) => { let tum = 0, ortak = 0; for (let x = 0; x < s.a; x++) for (let y = 0; y < s.d; y++) { const p = y < s.b, q = x < s.c; if (p || q) tum++; if (p && q) ortak++; } return { tum, ortak, cev: cevre([[0, 0], [s.a, 0], [s.a, s.b], [s.c, s.b], [s.c, s.d], [0, s.d]]) }; };
   const F = [
     [(s) => olc(s).p, (s) => olc(s).p * olc(s).q, (s) => olc(s).r],
     [(s) => dort(s).A, (s) => dort(s).D, (s) => Math.abs(dort(s).yanlisD - dort(s).D)],
     [(s) => plan(s).taban, (s) => plan(s).alan, (s) => plan(s).alan / (plan(s).plan * s.k)],
-    [(s) => nokta(s).ade, (s) => nokta(s).dfe, (s) => nokta(s).bcef],
+    [(s) => nokta(s).tum, (s) => nokta(s).dfe, (s) => nokta(s).bcef],
     [(s) => oda(s).ortak, (s) => oda(s).tum, (s) => oda(s).cev],
   ];
   return [0, 1, 2].map((i) => (s) => yuv(F[s.kurgu - 1][i](s), 4));
