@@ -37,4 +37,27 @@ S["mat-11-ustel-hata-zor"] = (s) => {
     return og - dg;
   }
 };
+S["yazili-mat-11-ustel-hata"] = { parts: {
+  0: (s) => {
+    if (s.kurgu === 1) { const v1 = ku(ku(s.b, s.p), s.m); for (let k = 0; k < 100; k++) if (Math.abs(ku(s.b, k) / v1 - 1) < 1e-9) return k; }
+    if (s.kurgu === 2) return yuv(1 / ku(1 / s.b, s.p), 6);
+    if (s.kurgu === 3) { let N = 432 * s.j; for (let t = 1; t <= 2 * s.h; t++) if (t % s.h === 0) N *= 2; return N; }
+    if (s.kurgu === 4) { const dogru = kok((x) => Math.pow(s.a, x) * Math.pow(s.c, x) - ku(s.a * s.c, s.m), -20, 20), ogr = kok((x) => Math.pow(s.a * s.c, 2 * x) - ku(s.a * s.c, s.m), -20, 20); return yuv(dogru - ogr, 6); }
+    { let m = 40 * s.j; for (let i = 0; i < 2; i++) m /= 2; return m; }
+  },
+  1: (s) => {
+    if (s.kurgu === 1) { const oran = ku(ku(s.b, s.p), s.m) / ku(s.b, s.p + s.m); return Math.round(Math.log(oran) / Math.log(s.b)); }
+    if (s.kurgu === 2) { let en = -Infinity; for (let x = -60; x <= 60; x++) if (ku(1 / s.b, x) > ku(s.b, s.p) * (1 + 1e-9)) en = Math.max(en, x); return en; }
+    if (s.kurgu === 3) { let N = 432 * s.j; for (let t = 0; t < s.h; t++) N = (N * 2) / s.h; return yuv(N, 6); }
+    if (s.kurgu === 4) { const ogr = kok((x) => Math.pow(s.a * s.c, 2 * x) - ku(s.a * s.c, s.m), -20, 20); return yuv(Math.pow(s.a, ogr) * Math.pow(s.c, ogr), 6); }
+    { let m = 40 * s.j, t = 0; const hedef = (40 * s.j) / ku(2, s.k); while (m > hedef * (1 + 1e-9)) { m /= 2; t += s.h; } return t; }
+  },
+  2: (s) => {
+    if (s.kurgu === 1) return yuv(kok((x) => s.m * x - (x + s.m), -50, 50), 9);
+    if (s.kurgu === 2) { let n = 0; for (let x = -200; x <= s.L; x++) if (ku(1 / s.b, x) <= ku(s.b, s.p) * (1 + 1e-9)) n++; return n; }
+    if (s.kurgu === 3) { let N = 432 * s.j, t = 0; while (N < 432 * s.j * ku(2, s.k)) { N *= 2; t += s.h; } return t; }
+    if (s.kurgu === 4) { const g = (x) => ku(s.a, x) * ku(s.c, x); return g(s.m + 1) - g(s.m); }
+    { let m = 40 * s.j; for (let d = 0; d < 2; d++) m = m / 2 + 40 * s.j; return m; }
+  },
+} };
 module.exports = S;
