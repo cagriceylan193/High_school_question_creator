@@ -10,7 +10,7 @@ const yakin = (a, b) => Math.abs(a - b) < 1e-9;
 
 S["mat-11-log-tablo-kolay"] = (s) => {
   if (s.kurgu === 1) { const x1 = s.s, x3 = s.s * s.r * s.r, a = Math.pow(x3 / x1, 1 / (2 * s.d)); return yuv(x1 * a ** s.d, 4); }
-  if (s.kurgu === 2) { const m = [2.4, 3.6, 4.5, 6.4, 7.2, 8.1], L = m.map((x) => Math.round(Math.log10(x) * 1000)), hedef = L[s.i - 1] + 1000 * s.k, tam = Math.floor(hedef / 1000), j = L.indexOf(hedef - 1000 * tam); return yuv(m[j] * 10 ** tam); }
+  if (s.kurgu === 2) { const m = [1.8, 2.4, 2.7, 3.6, 4.5, 5.4, 6.4, 7.2, 8.1, 9.6], L = m.map((x) => Math.round(Math.log10(x) * 1000)), hedef = L[s.i - 1] + 1000 * s.k, tam = Math.floor(hedef / 1000), j = L.indexOf(hedef - 1000 * tam); return yuv(m[j] * 10 ** tam); }
   if (s.kurgu === 3) { const x = [s.h + 1, s.h + s.b, s.h + s.b * s.b], h = x[0] - 1, a = x[1] - h; return ara((t) => t > h && yakin(lg(a, t - h), s.n)); }
   if (s.kurgu === 4) { const w = (s.A + 2 * s.B) / 10; return yuv(kok((v) => s.A / 10 + 2 * v - w, -100, 100)); }
   if (s.kurgu === 5) { const M = 2 ** (s.k * s.p), N = 2 ** (s.k * s.q), a = 2, b = kok((t) => lg(t, M) - s.p, 1.0001, 100); return yuv(lg(b, N), 5) + 0 * a; }
