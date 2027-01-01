@@ -1130,4 +1130,8 @@ QB.curriculum({
   "mat-11-fonksiyon-karar-orta": 11,
   "mat-11-fonksiyon-karar-zor": 11,
   "yazili-mat-11-fonksiyon-karar": 11,
+  "mat-11-veri-karsilastir-kolay": 11,
+  "mat-11-veri-karsilastir-orta": 11,
+  "mat-11-veri-karsilastir-zor": 11,
+  "yazili-mat-11-veri-karsilastir": 11,
 });
