@@ -54,4 +54,11 @@ S["mat-10-fonksiyon-parametre-zor"] = (s) => {
   if (s.kurgu === 4) { const p = s.c + s.d; return tara((m) => Math.abs((s.a * p + m) / (p - s.c) - s.q) < 1e-9, -100, 200, 1)[0]; }
   const p = s.p, r = s.p + 2, q = s.q, t = s.q + s.e; return tara((a) => { const b = q * q - a * p; return Math.abs(Math.sqrt(Math.max(0, a * r + b)) - t) < 1e-9; }, 1, 100, 1)[0];
 };
+S["mat-10-fonksiyon-cikarim-zor"] = (s) => {
+  if (s.kurgu === 1) { const f = (x) => (x + s.a) / s.b, ters = (y) => tara((x) => Math.abs(f(x) - y) < 1e-9, -500, 500, 1)[0]; return ters(ters(s.k)); }
+  if (s.kurgu === 2) { let n = 0; for (let x = -50; x <= 50; x++) { const pay = x - s.a, payda = x - (s.a + s.d); if (payda !== 0 && pay / payda <= 0) n++; } return n; }
+  if (s.kurgu === 3) { const a = (s.a * s.p * s.p) / (s.p * s.p); return a * s.r * s.r; }
+  if (s.kurgu === 4) { const f = (x) => Math.sqrt(x - s.a) + s.b; let en = -Infinity, ek = Infinity; for (let x = s.a; x <= s.a + s.t * s.t + 1e-9; x += 0.01) { en = Math.max(en, f(x)); ek = Math.min(ek, f(x)); } return Math.round((en - ek) * 1000) / 1000; }
+  let en = 0; for (let x = 0; x <= 4 * s.m; x += 0.001) en = Math.max(en, x * (2 * s.k * s.m - s.k * x)); return Math.round(en * 1000) / 1000;
+};
 module.exports = S;

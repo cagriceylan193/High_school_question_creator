@@ -1454,4 +1454,5 @@ QB.curriculum({
   "mat-10-fonksiyon-tablo-kolay": 10,
   "mat-10-fonksiyon-karma-zor": 10,
   "mat-10-fonksiyon-parametre-zor": 10,
+  "mat-10-fonksiyon-cikarim-zor": 10,
 });
