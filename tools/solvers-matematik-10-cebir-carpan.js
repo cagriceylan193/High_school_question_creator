@@ -10,12 +10,12 @@ S["mat-10-carpan-denklem-kolay"] = (s) => {
   if (s.kurgu === 4) return kokler((x) => x * x - s.a * s.a).filter((x) => x > 0)[0];
   const p = (x) => (x - s.p) * (x - s.q); return p(0);
 };
-S["mat-10-kok-iliski-zor"] = (s) => {
-  if (s.kurgu === 1) { for (let m = 3; m <= 100; m++) { const k = kokler((x) => x * x - (m + 2) * x + 2 * m); if (Math.max(...k) - Math.min(...k) === s.d) return m; } return NaN; }
-  if (s.kurgu === 2) return kokler((x) => x * x - (s.r + s.q) * x + s.r * s.q).reduce((t, x) => t + x * x, 0);
-  if (s.kurgu === 3) { const [a, b] = kokler((x) => x * x - (s.r + s.q) * x + s.r * s.q); return a * a * b + a * b * b; }
-  if (s.kurgu === 4) { let en = -Infinity; for (let m = -200; m <= 200; m++) if (4 * s.k * s.k - 4 * m > 0) en = m; return en; }
-  const buyuk = Math.max(...kokler((x) => x * x - (s.r + s.s) * x + s.r * s.s)); return -(buyuk * buyuk - s.t * buyuk);
+S["mat-10-denklem-donusum-zor"] = (s) => {
+  if (s.kurgu === 1) return kokler((x) => x ** 4 - (s.a * s.a + s.b * s.b) * x * x + s.a * s.a * s.b * s.b).filter((x) => x > 0).reduce((t, x) => t + x, 0);
+  if (s.kurgu === 2) return Math.max(...kokler((x) => (x - 1) ** 2 - (s.p + s.q) * (x - 1) + s.p * s.q));
+  if (s.kurgu === 3) { let t = 0; for (let x = 0; x <= 200; x++) if (Math.abs(x - (s.a + s.b) * Math.sqrt(x) + s.a * s.b) < 1e-9) t += x; return t; }
+  if (s.kurgu === 4) { const c = s.r * s.s; for (let m = -100; m <= 100; m++) if (s.r * s.r + m * s.r - c === 0) { const k = kokler((x) => x * x + m * x - c); if (k.length === 1) return Math.abs(k[0]); return Math.abs(k.find((x) => x !== s.r)); } return NaN; }
+  return kokler((x) => (x !== -1 ? x + 1 + (s.a * s.b) / (x + 1) - (s.a + s.b) : 1)).reduce((t, x) => t * x, 1);
 };
 S["mat-10-esitsizlik-tamsayi-zor"] = (s) => {
   let n = 0;
