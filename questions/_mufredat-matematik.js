@@ -1158,4 +1158,12 @@ QB.curriculum({
   "mat-11-trig-karsilastirma-orta": 11,
   "mat-11-trig-karsilastirma-zor": 11,
   "yazili-mat-11-trig-karsilastirma": 11,
+  "mat-11-log-hareket-kolay": 11,
+  "mat-11-log-hareket-orta": 11,
+  "mat-11-log-hareket-zor": 11,
+  "yazili-mat-11-log-hareket": 11,
+  "mat-11-trig-tasarim-kolay": 11,
+  "mat-11-trig-tasarim-orta": 11,
+  "mat-11-trig-tasarim-zor": 11,
+  "yazili-mat-11-trig-tasarim": 11,
 });
