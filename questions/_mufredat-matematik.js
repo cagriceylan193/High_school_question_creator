@@ -1374,4 +1374,8 @@ QB.curriculum({
   "mat-12-veri-zaman-orta": 12,
   "mat-12-veri-zaman-zor": 12,
   "yazili-mat-12-veri-zaman": 12,
+  "mat-12-veri-temizleme-kolay": 12,
+  "mat-12-veri-temizleme-orta": 12,
+  "mat-12-veri-temizleme-zor": 12,
+  "yazili-mat-12-veri-temizleme": 12,
 });
