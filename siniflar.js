@@ -809,5 +809,11 @@
     "fizik-elektrostatik-aile403.js": "tyt",
     "fizik-kaldirma-aile403.js": "9 tyt",
     "fizik-vektor-aile403.js": "9 ayt",
+    "fizik-kaldirma-aile403-acik.js": "9",
+    "fizik-vektor-aile403-acik.js": "9",
+    "fizik-madde-aile403-acik.js": "*",
+    "fizik-basinc-aile403-acik.js": "9",
+    "fizik-manyetizma-aile403-acik.js": "11",
+    "fizik-dalga-aile403-acik.js": "10",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

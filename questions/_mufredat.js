@@ -2132,4 +2132,28 @@ QB.curriculum({
   "fiz11-vektor-izgara-bileske-kolay": 9,  // FİZ.9.2.4 bileşenlerle bileşke ve fark (kareli zemin)
   "fiz11-vektor-hiz-degisim-zor": 9,  // FİZ.9.2.4 hız değişimi vektörü (vektör farkı) ve ortalama ivme
   "fiz11-vektor-kosinus-zor": 9,  // FİZ.9.2.4 paralelkenar yöntemiyle bileşke; ikinci adımda ivme, süre, denge
+  // --- questions/fizik-kaldirma-aile403-acik.js (#403) ---
+  "yazili-kaldirma-balon-en-buyuk-yuk": 9,  // FİZ.9.3.6 kaldırma kuvveti (gazlarda): balonun taşıyabileceği yük (açık uçlu)
+  "yazili-kaldirma-yuzen-blok-en-buyuk-yuk": 9,  // FİZ.9.3.6 yüzen cisimde kaldırma kuvveti ve en büyük yük (açık uçlu)
+  // --- questions/fizik-vektor-aile403-acik.js (#403) ---
+  "yazili-vektor-kareli-uc-kuvvet-bileske": 9,  // FİZ.9.2.4 bileşenlerle üç kuvvetin bileşkesi (açık uçlu)
+  "yazili-vektor-ayni-dogrultu-net-kuvvet": 9,  // FİZ.9.2.3 aynı doğrultudaki vektörler: net kuvvet ve dengeleyici (açık uçlu)
+  "yazili-vektor-dik-kuvvetler-bileske-aci": 9,  // FİZ.9.2.4 dik iki kuvvetin bileşkesi ve doğrultusu (açık uçlu)
+  "yazili-vektor-yol-yer-degistirme": 9,  // FİZ.9.2.2 skaler yol ve vektörel yer değiştirme (açık uçlu)
+  // --- questions/fizik-madde-aile403-acik.js (#403) ---
+  "yazili-madde-karisim-hedef-ozkutle": 0,  // özkütle ve karışımlar Maarif programında yok (TYT)
+  "yazili-madde-kutle-hacim-grafik-iki-madde": 0,  // özkütle Maarif programında yok (TYT)
+  "yazili-madde-kilcal-boru-yukseklik": 0,  // kılcallık Maarif programında yok (TYT)
+  "yazili-madde-ici-bos-cisim-bosluk": 0,  // özkütle Maarif programında yok (TYT)
+  // --- questions/fizik-basinc-aile403-acik.js (#403) ---
+  "yazili-basinc-u-borusu-iki-sivi": 9,  // FİZ.9.3.2 durgun sıvılarda basınç: U borusunda iki sıvı (açık uçlu)
+  "yazili-basinc-barometre-yukseklik": 9,  // FİZ.9.3.4 açık hava basıncı: barometre ve yükseklik (açık uçlu)
+  "yazili-basinc-kapak-kuvveti": 9,  // FİZ.9.3.2 durgun sıvılarda basınç kuvveti: düşey kapak (açık uçlu)
+  // --- questions/fizik-manyetizma-aile403-acik.js (#403) ---
+  "yazili-manyetizma-yayli-cubuk-denge": 11,  // FİZ.11.2.8 manyetik kuvvet: yaylı çubukta denge (açık uçlu)
+  "yazili-manyetizma-motor-cerceve-kuvvet": 11,  // FİZ.11.2.9 elektrik motoru ilkesi: çerçevede kuvvet çifti (açık uçlu)
+  "yazili-manyetizma-iki-makara-alan": 11,  // FİZ.11.2.6 akım makarasının içindeki alan: iki makara (açık uçlu)
+  // --- questions/fizik-dalga-aile403-acik.js (#403) ---
+  "yazili-dalga-yay-boyuna-sikisma": 10,  // FİZ.10.4.3 boyuna dalga: sarmal yayda sıkışma ve seyrelme (açık uçlu)
+  "yazili-dalga-ip-gerginlik-tablo": 10,  // FİZ.10.4.4 ipte dalga sürati ve gerilme kuvveti: ölçüm tablosu (açık uçlu)
 });
