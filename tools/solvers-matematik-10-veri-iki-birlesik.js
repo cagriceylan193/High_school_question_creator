@@ -27,4 +27,11 @@ S["mat-10-tablo-grafik-kolay"] = (s) => {
   if (s.kurgu === 4) return [s.a1, s.a2, s.a3].reduce((t, x) => t + x, 0);
   return [s.a, s.b, s.c, s.d, s.e, s.g].sort((x, y) => y - x)[0];
 };
+S["mat-10-yuzde-tablo-orta"] = (s) => {
+  if (s.kurgu === 1) { const robotik = (s.n * s.p) / 100; return tara((n) => esit((n * s.p) / 100, robotik), 1); }
+  if (s.kurgu === 2) return s.n1 - (s.n1 * s.p1) / 100 + (s.n2 - (s.n2 * s.p2) / 100);
+  if (s.kurgu === 3) { const K = s.m * (s.a + s.b), G = s.k * (s.c + s.d); return (K * s.a) / (s.a + s.b) + (G * s.c) / (s.c + s.d); }
+  if (s.kurgu === 4) { const satir = tara((n) => esit((n * (100 - s.p)) / 100, s.h), 1); return (satir * s.p) / 100; }
+  return 2 * tara((b) => 2 * b + b === 3 * s.e, 1);
+};
 module.exports = S;
