@@ -1338,5 +1338,8 @@ QB.curriculum({
   "mat-11-ustel-olcek-orta": 11,
   "mat-11-ustel-olcek-zor": 11,
   "yazili-mat-11-ustel-olcek": 11,
+  "mat-11-veri-parca-kolay": 11,
+  "mat-11-veri-parca-orta": 11,
+  "mat-11-veri-parca-zor": 11,
   "yazili-mat-11-veri-parca": 11,
 });
