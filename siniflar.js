@@ -707,5 +707,6 @@
     "matematik-11-cokgen-bulmaca.js": "11 ayt",
     "matematik-11-log-hareket.js": "11 ayt",
     "matematik-11-trig-proje.js": "11 ayt",
+    "matematik-11-fonksiyon-hareket.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
