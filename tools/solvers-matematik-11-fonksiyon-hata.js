@@ -15,4 +15,11 @@ S["mat-11-fonksiyon-hata-kolay"] = (s) => {
   if (s.kurgu === 4) { const A = aralik(1, s.N); return top(A.filter((x) => x - s.q !== 0)); }
   { const W = s.m * (s.q + s.k), fp = tara((t) => esit(s.m * (t + s.k), W), -100, 200); return s.m * fp + s.k; }
 };
+S["mat-11-fonksiyon-hata-orta"] = (s) => {
+  if (s.kurgu === 1) { const f = (x) => x * x + s.d, g = (x) => x - s.c; return tara((t) => esit(f(g(t)), g(f(t))), -100, 100, 0.5); }
+  if (s.kurgu === 2) { const D = (s.a - 1) * s.j; return tara((b) => { const ters = (x) => { const y = tara((t) => esit(s.a * t + b, x), -300, 300, 0.5); return y; }; return [b, s.a * 3 + b].every((x) => esit(ters(x) - (x / s.a - b), D)); }, 1, 200); }
+  if (s.kurgu === 3) { const W = s.k * s.t * (s.t + s.c), f = (x) => s.k * x, c = tara((c) => esit(f(s.t) * (s.t + c), W), -50, 100); return f(s.t + c); }
+  if (s.kurgu === 4) { const F = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => s["f" + i]), ters = (y) => 1 + F.indexOf(y); return aralik(1, 8).filter((x) => F[x - 1] === ters(x)).length; }
+  return tara((q) => { if (q % s.k !== 0) return false; const dogru = aralik(-50, 900).filter((x) => s.k * x >= s.p && s.k * x <= q), ogr = (x) => x >= s.k * s.p && x <= s.k * q; return dogru.filter(ogr).length === s.N; }, 1, 400);
+};
 module.exports = S;
