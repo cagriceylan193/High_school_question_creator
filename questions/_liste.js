@@ -692,7 +692,7 @@
     "matematik-10-geometri-acik.js",
     "matematik-9-kume-acik.js",
     "matematik-9-mutlak-acik.js",
-    "matematik-10-veri-acik.js",
+    "matematik-9-veri-acik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
