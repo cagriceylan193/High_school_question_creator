@@ -1,7 +1,10 @@
 rules_version = '2';
 
 // Soru Üreteci · Firestore güvenlik kuralları
-// Her öğrenci yalnızca kendi verisini okuyup yazabilir; başka hiçbir şeye erişilemez.
+// Her öğrenci yalnızca kendi verisini okuyup yazabilir.
+// "Öğretmen bul" istekleri (teacherRequests): herkes yalnız GÖNDEREBİLİR; okuma, güncelleme ve silme yalnız
+// yöneticide. Yönetici = admins/{uid} belgesi olan hesap; bu belge yalnız Firebase konsolundan eklenir.
+// Başka hiçbir şeye erişilemez. Deneme: tools/kurallar-test.js
 // Firebase konsolunda: Firestore Database → Kurallar (Rules) sekmesine yapıştırıp "Yayınla".
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -42,7 +45,47 @@ service cloud.firestore {
       }
     }
 
-    // Diğer her şey kapalı.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function validRequest(d) {
+      return d.keys().hasOnly(['subjects', 'grade', 'mode', 'city', 'budget', 'note', 'name', 'phone',
+                               'consentGuardian', 'consentShare', 'consentAbroad', 'notice', 'lang', 'status', 'created'])
+        && d.keys().hasAll(['subjects', 'grade', 'mode', 'city', 'budget', 'note', 'name', 'phone',
+                            'consentGuardian', 'consentShare', 'consentAbroad', 'notice', 'lang', 'status', 'created'])
+        && d.subjects is list && d.subjects.size() > 0 && d.subjects.size() <= 2
+        && d.subjects.hasOnly(['fizik', 'matematik'])
+        && d.grade in ['9', '10', '11', '12', 'mezun']
+        && d.mode in ['online', 'yuzyuze', 'farketmez']
+        && d.city is string && d.city.size() <= 60 && (d.mode == 'online' || d.city.size() > 0)
+        && d.budget is int && d.budget >= 0 && d.budget <= 100000
+        && d.note is string && d.note.size() <= 500
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 80
+        && d.phone is string && d.phone.matches('^[+][0-9]{8,15}$')
+        && d.consentGuardian == true && d.consentShare == true && d.consentAbroad == true
+        && d.notice is string && d.notice.size() <= 20
+        && d.lang in ['tr', 'en', 'de']
+        && d.status == 'yeni'
+        && d.created == request.time;
+    }
+
+    // Yönetici yalnız durum ve kendi notunu değiştirebilir; velinin yazdıkları ve onayları değişmez.
+    function validRequestUpdate(d, old) {
+      return d.diff(old).affectedKeys().hasOnly(['status', 'adminNote', 'updated'])
+        && d.status in ['yeni', 'arandi', 'eslesti', 'kapandi']
+        && (!('adminNote' in d) || (d.adminNote is string && d.adminNote.size() <= 1000))
+        && d.updated == request.time;
+    }
+
+    match /teacherRequests/{rid} {
+      allow create: if validRequest(request.resource.data);
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && validRequestUpdate(request.resource.data, resource.data);
+    }
+
+    // Diğer her şey kapalı (admins dahil: kimse siteden yönetici ekleyemez ya da listeyi okuyamaz).
     match /{document=**} {
       allow read, write: if false;
     }
