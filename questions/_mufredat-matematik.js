@@ -1226,4 +1226,8 @@ QB.curriculum({
   "mat-11-fonksiyon-hata-orta": 11,
   "mat-11-fonksiyon-hata-zor": 11,
   "yazili-mat-11-fonksiyon-hata": 11,
+  "mat-11-veri-oran-kolay": 11,
+  "mat-11-veri-oran-orta": 11,
+  "mat-11-veri-oran-zor": 11,
+  "yazili-mat-11-veri-oran": 11,
 });
