@@ -1398,4 +1398,8 @@ QB.curriculum({
   "mat-12-polinom-tablo-orta": 12,
   "mat-12-polinom-tablo-zor": 12,
   "yazili-mat-12-polinom-tablo": 12,
+  "mat-12-polinom-uc-kolay": 12,
+  "mat-12-polinom-uc-orta": 12,
+  "mat-12-polinom-uc-zor": 12,
+  "yazili-mat-12-polinom-uc": 12,
 });

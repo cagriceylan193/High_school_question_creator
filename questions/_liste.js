@@ -761,6 +761,7 @@
     "matematik-12-veri-bolge.js",
     "matematik-12-polinom-katlilik.js",
     "matematik-12-polinom-tablo.js",
+    "matematik-12-polinom-uc.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];
