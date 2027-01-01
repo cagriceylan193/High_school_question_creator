@@ -1013,4 +1013,5 @@ QB.curriculum({
   "yazili-mat-9-mantik-karar": 9,
   "yazili-mat-9-olasilik-model": 9,
   "yazili-mat-10-ucgen-karar": 10,
+  "yazili-mat-9-kume-islem": 9,
 });
