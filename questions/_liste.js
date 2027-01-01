@@ -776,6 +776,7 @@
     "matematik-11-veri-surec.js",
     "matematik-11-fonksiyon-geometri.js",
     "matematik-11-trig-surec.js",
+    "matematik-11-fonksiyon-surec.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
