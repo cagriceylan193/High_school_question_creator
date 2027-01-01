@@ -2135,4 +2135,9 @@ QB.curriculum({
   // --- questions/fizik-kaldirma-aile403-acik.js (#403) ---
   "yazili-kaldirma-balon-en-buyuk-yuk": 9,  // FİZ.9.3.6 kaldırma kuvveti (gazlarda): balonun taşıyabileceği yük (açık uçlu)
   "yazili-kaldirma-yuzen-blok-en-buyuk-yuk": 9,  // FİZ.9.3.6 yüzen cisimde kaldırma kuvveti ve en büyük yük (açık uçlu)
+  // --- questions/fizik-vektor-aile403-acik.js (#403) ---
+  "yazili-vektor-kareli-uc-kuvvet-bileske": 9,  // FİZ.9.2.4 bileşenlerle üç kuvvetin bileşkesi (açık uçlu)
+  "yazili-vektor-ayni-dogrultu-net-kuvvet": 9,  // FİZ.9.2.3 aynı doğrultudaki vektörler: net kuvvet ve dengeleyici (açık uçlu)
+  "yazili-vektor-dik-kuvvetler-bileske-aci": 9,  // FİZ.9.2.4 dik iki kuvvetin bileşkesi ve doğrultusu (açık uçlu)
+  "yazili-vektor-yol-yer-degistirme": 9,  // FİZ.9.2.2 skaler yol ve vektörel yer değiştirme (açık uçlu)
 });

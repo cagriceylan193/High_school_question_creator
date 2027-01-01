@@ -685,5 +685,6 @@
     "fizik-kaldirma-aile403.js": "9 tyt",
     "fizik-vektor-aile403.js": "9 ayt",
     "fizik-kaldirma-aile403-acik.js": "9",
+    "fizik-vektor-aile403-acik.js": "9",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
