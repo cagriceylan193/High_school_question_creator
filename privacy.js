@@ -1,7 +1,7 @@
-// Gizlilik ve aydınlatma metni (gizlilik.html). {owner}, {contact} → config.js
+// Gizlilik ve aydınlatma metni (gizlilik.html). {owner}, {contact}, {months} → config.js
 // Bu metin sitenin gerçekte topladığı verilere göre yazılmıştır; site değişirse güncelleyin.
 globalThis.QB_PRIVACY = {
-  updated: "2026-11-29",
+  updated: "2027-01-01",
   tr: {
     title: "Gizlilik ve aydınlatma metni",
     ownerFallback: "Bu siteyi yayınlayan öğretmen",
@@ -10,6 +10,8 @@ globalThis.QB_PRIVACY = {
     body: `
 <h2>Kısaca</h2>
 <p>Siteyi hesap açmadan veya <b>e-postasız hesapla</b> kullanırsan hiçbir bilgin bir sunucuya gönderilmez; her şey kendi tarayıcında kalır. Sadece <b>e-posta ile hesap</b> açarsan aşağıdaki veriler Google Firebase'de saklanır. Reklam, analiz veya izleme çerezi kullanılmaz.</p>
+
+<p data-needs="finder">Ayrı bir bölüm olan <a href="#ogretmen-bul">“Öğretmen bul” formunu</a> yalnız veliler doldurur; o bilgiler bize gönderilir.</p>
 
 <h2>Veri sorumlusu</h2>
 <p>{owner}. İletişim: {contact}.</p>
@@ -47,6 +49,14 @@ globalThis.QB_PRIVACY = {
 <section data-needs="feedback"><h2>Beta geri bildirimi</h2>
 <p>“Geri bildirim” panelinden gönderdiğin puan, yorum ve isteğe bağlı takma ad, bağlam bilgisiyle (sayfa, sınıf, konu, dil, tema; sınav sayfasında sınav kodu ve soru numarası) birlikte <b>Google Formlar</b>'da saklanır. Geri bildirim için ad veya e-posta istenmez, IP adresi kaydedilmez; yorumuna kişisel bilgi yazmamanı rica ederiz.</p></section>
 
+<section data-needs="finder" id="ogretmen-bul"><h2>“Öğretmen bul” formu (veliler için)</h2>
+<p><b>Hangi bilgiler?</b> Adınız soyadınız, telefonunuz, istediğiniz ders, sınıf, ders şekli; yazdıysanız şehir, bütçe ve notunuz; verdiğiniz onaylar ve gönderme zamanı. Çocuğunuzun adı istenmez; nota çocuğunuzun adını ya da sağlık bilgisi yazmayın. Sizinle görüştükten sonra isteğinize kısa bir not ve durum bilgisi (arandı, eşleşti gibi) ekleyebiliriz.</p>
+<p><b>Amaç:</b> Sizi arayıp isteğinize uygun bir öğretmen bulmak. Bilgiler reklam için kullanılmaz ve satılmaz.</p>
+<p><b>Kimler görür?</b> Listeyi yalnız veri sorumlusu görür. Uygun bir öğretmen bulunursa, onayınıza dayanarak iletişim ve ders bilgileriniz o öğretmenle paylaşılır.</p>
+<p><b>Nerede saklanır?</b> Google Firebase'in Almanya'daki sunucularında. Bu, yurt dışına aktarım sayılır ve formda ayrıca onayınız istenir.</p>
+<p><b>Hukuki sebep:</b> KVKK kapsamında açık rızanız. Formu yalnız 18 yaşından büyük veli ya da yasal temsilci doldurabilir.</p>
+<p><b>Ne kadar süre?</b> En geç {months} ay içinde silinir. Daha önce silinmesini istemek, bilgilerinize erişmek ya da onayınızı geri almak için veri sorumlusuna yazın: {contact}.</p></section>
+
 <h2>Bu cihazda saklananlar</h2>
 <p>Seçtiğin dil, son yazdığın ad, e-postasız hesaplar ve oturum bilgisi tarayıcının yerel depolamasında tutulur. Tarayıcı verilerini silerek bunları kaldırabilirsin.</p>
 `,
@@ -59,6 +69,8 @@ globalThis.QB_PRIVACY = {
     body: `
 <h2>In short</h2>
 <p>If you use the site without an account or with an <b>account without email</b>, nothing is sent to a server; everything stays in your own browser. Only if you create an <b>email account</b> is the data below stored in Google Firebase. No advertising, analytics or tracking cookies are used.</p>
+
+<p data-needs="finder">The separate <a href="#ogretmen-bul">“Find a teacher” form</a> is for parents only; that information is sent to us.</p>
 
 <h2>Data controller</h2>
 <p>{owner}. Contact: {contact}.</p>
@@ -96,6 +108,14 @@ globalThis.QB_PRIVACY = {
 <section data-needs="feedback"><h2>Beta feedback</h2>
 <p>The rating, comment and optional nickname you send from the “Feedback” panel are stored in <b>Google Forms</b> together with context (page, grade, topic, language, theme; on the test page the test code and question number). Feedback does not ask for your name or email and no IP address is recorded; please do not write personal details in your comment.</p></section>
 
+<section data-needs="finder" id="ogretmen-bul"><h2>“Find a teacher” form (for parents)</h2>
+<p><b>Which information?</b> Your full name, phone number, the subject, grade and lesson type you want; city, budget and note if you enter them; the consents you give and the time of sending. We do not ask for your child's name; please do not write your child's name or health information in the note. After talking to you we may add a short note and a status (such as called or matched) to your request.</p>
+<p><b>Purpose:</b> To phone you and find a teacher who suits your request. The information is not used for advertising and not sold.</p>
+<p><b>Who sees it?</b> Only the data controller sees the list. If a suitable teacher is found, your contact and lesson details are shared with that teacher, based on your consent.</p>
+<p><b>Where is it stored?</b> On Google Firebase servers in Germany. This counts as a transfer abroad, and the form asks for your consent to it separately.</p>
+<p><b>Legal basis:</b> Your explicit consent under the KVKK. Only a parent or legal guardian over 18 may fill in the form.</p>
+<p><b>How long?</b> It is deleted within {months} months at the latest. To have it deleted earlier, to access your information or to withdraw your consent, contact the data controller: {contact}.</p></section>
+
 <h2>Stored on this device</h2>
 <p>Your chosen language, the last name you typed, accounts without email and sign-in state are kept in your browser's local storage. Clearing your browser data removes them.</p>
 `,
@@ -108,6 +128,8 @@ globalThis.QB_PRIVACY = {
     body: `
 <h2>Kurz gesagt</h2>
 <p>Wenn du die Seite ohne Konto oder mit einem <b>Konto ohne E-Mail</b> nutzt, wird nichts an einen Server geschickt; alles bleibt in deinem eigenen Browser. Nur wenn du ein <b>E-Mail-Konto</b> anlegst, werden die unten genannten Daten bei Google Firebase gespeichert. Es werden keine Werbe-, Analyse- oder Tracking-Cookies verwendet.</p>
+
+<p data-needs="finder">Das gesonderte <a href="#ogretmen-bul">Formular „Lehrkraft finden“</a> ist nur für Eltern; diese Angaben werden an uns gesendet.</p>
 
 <h2>Verantwortlicher</h2>
 <p>{owner}. Kontakt: {contact}.</p>
@@ -144,6 +166,14 @@ globalThis.QB_PRIVACY = {
 
 <section data-needs="feedback"><h2>Beta-Feedback</h2>
 <p>Bewertung, Kommentar und freiwilliger Spitzname aus dem „Feedback“-Fenster werden zusammen mit dem Kontext (Seite, Klasse, Thema, Sprache, Farbschema; auf der Testseite Testcode und Fragennummer) in <b>Google Formulare</b> gespeichert. Für Feedback werden weder Name noch E-Mail abgefragt und keine IP-Adresse gespeichert; bitte schreib keine persönlichen Daten in deinen Kommentar.</p></section>
+
+<section data-needs="finder" id="ogretmen-bul"><h2>Formular „Lehrkraft finden“ (für Eltern)</h2>
+<p><b>Welche Angaben?</b> Ihr Vor- und Nachname, Ihre Telefonnummer, gewünschtes Fach, Klasse und Unterrichtsform; falls angegeben Stadt, Budget und Notiz; Ihre Einwilligungen und der Zeitpunkt des Absendens. Der Name Ihres Kindes wird nicht abgefragt; bitte tragen Sie in die Notiz weder den Namen Ihres Kindes noch Gesundheitsangaben ein. Nach dem Gespräch mit Ihnen können wir Ihrer Anfrage eine kurze Notiz und einen Status (etwa angerufen oder vermittelt) hinzufügen.</p>
+<p><b>Zweck:</b> Sie anzurufen und eine passende Lehrkraft zu finden. Die Angaben werden nicht für Werbung verwendet und nicht verkauft.</p>
+<p><b>Wer sieht sie?</b> Nur der Verantwortliche sieht die Liste. Wird eine passende Lehrkraft gefunden, werden Ihre Kontakt- und Unterrichtsangaben aufgrund Ihrer Einwilligung an diese Lehrkraft weitergegeben.</p>
+<p><b>Wo werden sie gespeichert?</b> Auf Servern von Google Firebase in Deutschland. Das gilt als Übermittlung ins Ausland; im Formular wird dafür gesondert Ihre Einwilligung eingeholt.</p>
+<p><b>Rechtsgrundlage:</b> Ihre ausdrückliche Einwilligung nach dem KVKK. Nur ein Elternteil oder eine gesetzliche Vertretung über 18 darf das Formular ausfüllen.</p>
+<p><b>Wie lange?</b> Sie werden spätestens nach {months} Monaten gelöscht. Für eine frühere Löschung, Auskunft oder den Widerruf Ihrer Einwilligung wenden Sie sich an den Verantwortlichen: {contact}.</p></section>
 
 <h2>Auf diesem Gerät gespeichert</h2>
 <p>Deine Sprachwahl, der zuletzt eingegebene Name, Konten ohne E-Mail und der Anmeldestatus liegen im lokalen Speicher deines Browsers. Wenn du die Browserdaten löschst, werden sie entfernt.</p>
