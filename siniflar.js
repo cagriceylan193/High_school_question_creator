@@ -715,5 +715,6 @@
     "matematik-11-fonksiyon-cikarim.js": "11 ayt",
     "matematik-11-log-tablo.js": "11 ayt",
     "matematik-11-trig-hata.js": "11 ayt",
+    "matematik-11-ustel-cikarim.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
