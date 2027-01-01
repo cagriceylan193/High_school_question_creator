@@ -806,6 +806,9 @@
     "matematik-9-mantik-acik.js",
     "matematik-9-olasilik-acik.js",
     "matematik-10-geometri-acik.js",
+    "fizik-elektrostatik-aile403.js",
+    "fizik-kaldirma-aile403.js",
+    "fizik-vektor-aile403.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

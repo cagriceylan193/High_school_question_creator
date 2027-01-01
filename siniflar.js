@@ -806,5 +806,8 @@
     "matematik-9-mantik-acik.js": "9",
     "matematik-9-olasilik-acik.js": "9",
     "matematik-10-geometri-acik.js": "10",
+    "fizik-elektrostatik-aile403.js": "tyt",
+    "fizik-kaldirma-aile403.js": "9 tyt",
+    "fizik-vektor-aile403.js": "9 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
