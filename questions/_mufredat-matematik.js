@@ -1447,4 +1447,6 @@ QB.curriculum({
   "mat-10-capraz-denklem-zor": 10,
   "mat-10-veri-karar-orta": 10,
   "mat-10-veri-cikarim-zor": 10,
+  "mat-10-parabol-okuma-kolay": 10,
+  "mat-10-karekok-rasyonel-kolay": 10,
 });
