@@ -750,6 +750,7 @@
     "matematik-11-ustel-olcek.js": "11 ayt",
     "matematik-11-veri-parca.js": "11 ayt",
     "matematik-12-veri-endeks.js": "12 ayt",
+    "matematik-12-veri-dagilim.js": "12 ayt",
     "matematik-11-cokgen-olcek.js": "11 ayt",
     "matematik-11-trig-parca.js": "11 ayt",
   };

@@ -1354,4 +1354,8 @@ QB.curriculum({
   "mat-12-veri-endeks-orta": 12,
   "mat-12-veri-endeks-zor": 12,
   "yazili-mat-12-veri-endeks": 12,
+  "mat-12-veri-dagilim-kolay": 12,
+  "mat-12-veri-dagilim-orta": 12,
+  "mat-12-veri-dagilim-zor": 12,
+  "yazili-mat-12-veri-dagilim": 12,
 });
