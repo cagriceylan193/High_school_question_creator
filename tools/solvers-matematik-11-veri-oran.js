@@ -15,4 +15,11 @@ S["mat-11-veri-oran-kolay"] = (s) => {
   if (s.kurgu === 4) { let yol = 0; for (let t = 0; t < 3600; t++) yol += (s.w * s.t) / s.t; return yuv(yol / 1000); }
   { const t = dizi(s, "t", 5), h = dizi(s, "h", 5); return tara((v) => [0, 1, 2, 3].every((i) => h[i] + v * (t[i + 1] - t[i]) >= h[i + 1] - 1e-9), 0, 40); }
 };
+S["mat-11-veri-oran-orta"] = (s) => {
+  if (s.kurgu === 1) { const haftalikKg = Math.round((7 * s.m) / 100 * 100) / 100; return yuv(tara((g) => esit((g * 7) / 100, haftalikKg), 0, 200)); }
+  if (s.kurgu === 2) { const oran = (V) => Math.round((s.i / 10 + (20 * s.q) / V) * 100) / 100, M = (V) => oran(V) * V; return yuv(kok((d) => M(s.V1) + d * (s.V2 - s.V1) - M(s.V2), 0, 100), 4); }
+  if (s.kurgu === 3) { const V = s.a + s.k * s.g, b = s.a + (s.k - 1) * s.g, hA = (V - s.a) / s.T, hB = (V - b) / s.T; return tara((k) => esit(hB * k, hA), 0, 20, 0.5); }
+  if (s.kurgu === 4) { const ort = Math.round((10 * (s.p * s.t1 + s.q * s.t2)) / (s.t1 + s.t2)); return tara((v) => { let n = 0; for (let h = 0; h < s.t1 + s.t2; h++) n += h < s.t1 ? 10 * s.p : v; return esit(n / (s.t1 + s.t2), ort); }, 0, 500); }
+  { const d = (100 * s.L) / s.c, cA = (s.L / d) * 100, cB = cA - s.f; return yuv(kok((km) => (cB * km) / 100 - s.L, 0, 100000), 4); }
+};
 module.exports = S;
