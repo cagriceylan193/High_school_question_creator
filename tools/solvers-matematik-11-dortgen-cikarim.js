@@ -41,7 +41,7 @@ S["mat-11-dortgen-cikarim-zor"] = (s) => {
     for (let i = 0; i < 200; i++) { const m = lo + (hi - lo) / 3, n = hi - (hi - lo) / 3; if (f(m) < f(n)) lo = m; else hi = n; } return Math.round(f(lo) * 1000) / 1000; }
   if (s.kurgu === 2) return say(1, s.a - 1, (c) => { const x = (s.e * s.e - s.g * s.g + s.a * s.a - c * c) / (2 * (s.a + c)); return s.e * s.e - (x + c) ** 2 > 1e-7; });
   if (s.kurgu === 3) { let en = 0; const o = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; for (let d = 1; d < 180; d++) { const t = (d * Math.PI) / 180, A = [-s.e / 2, 0], C = [s.e / 2, 0], B = [(-s.g / 2) * Math.cos(t), (-s.g / 2) * Math.sin(t)], D = [-B[0], -B[1]]; en = Math.max(en, alan([o(A, B), o(B, C), o(C, D), o(D, A)])); } return yuv(en); }
-  if (s.kurgu === 4) return say(1, s.P, (c) => { const a = s.P - 2 * s.l - c; return a > c && (a - c) / 2 < s.l; });
+  if (s.kurgu === 4) { let n = 0; for (let b = s.k; b < s.q; b++) for (let c = 1; c < 2 * s.q; c++) { const a = 2 * s.q - 2 * b - c; if (a > c && b * b - ((a - c) / 2) ** 2 > 1e-9) n++; } return n; }
   return say(1, s.h - 1, (a) => a <= s.h - a && s.S / (a * (s.h - a)) <= 1);
 };
 // eş iki dik üçgeni her kenar boyunca iki biçimde birleştirip oluşan dörtgenleri listeler
@@ -70,7 +70,7 @@ const Y = [
     let enAB = 0, enAlan = 0, enK = null; for (let i = 1; i < 18000; i++) { const k = K(i / 100); enAB = Math.max(enAB, uz(k[0], k[1])); if (alan(k) > enAlan) { enAlan = alan(k); enK = k; } }
     return [() => Math.ceil(enAB - 1e-9) - 1, () => yuv(enAlan), () => yuv(cevre(enK))]; },
   (s) => { const y = yamuk(s); return [() => yuv(y.h), () => yuv(alan(y.K)), () => yuv(y.x)]; },
-  (s) => { const { lo, hi } = tara(s.e, s.g); return [() => Math.ceil(hi - 1e-3) - 1, () => Math.floor(lo + 1e-3) + 1, () => yuv(cevre([[-s.e / 2, 0], [0, -s.g / 2], [s.e / 2, 0], [0, s.g / 2]]))]; },
+  (s) => { const { lo, hi } = tara(s.e, s.g); return [() => Math.ceil(hi - 1e-3) - 1, () => Math.floor(lo + 1e-3) + 1, () => { let n = 0; for (let c = 1; c < 3 * (s.e + s.g); c++) if (c > lo + 1e-3 && c < hi - 1e-3) n++; return n; }]; },
   (s) => { const x = Math.sqrt(s.a * s.a - s.h * s.h), y = Math.sqrt(s.b * s.b - s.h * s.h), B = [x, -s.h], D = [x, s.h], C1 = [x + y, 0], C2 = [x - y, 0]; return [() => yuv(uz([0, 0], C1)), () => yuv(uz([0, 0], C2)), () => yuv(alan([[0, 0], B, C1, D]) - alan([[0, 0], B, C2, D]))]; },
 ];
 S["yazili-mat-11-dortgen-cikarim"] = { parts: Object.fromEntries([0, 1, 2].map((m) => [m, (s) => Y[s.kurgu - 1 || 0](s)[m]()])) };
