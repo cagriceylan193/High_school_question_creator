@@ -752,5 +752,6 @@
     "matematik-11-cokgen-olcek.js": "11 ayt",
     "matematik-11-trig-parca.js": "11 ayt",
     "matematik-11-fonksiyon-zincir.js": "11 ayt",
+    "matematik-11-trig-gunluk.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
