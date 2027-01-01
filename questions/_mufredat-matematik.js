@@ -1370,4 +1370,8 @@ QB.curriculum({
   "mat-12-veri-risk-orta": 12,
   "mat-12-veri-risk-zor": 12,
   "yazili-mat-12-veri-risk": 12,
+  "mat-12-veri-zaman-kolay": 12,
+  "mat-12-veri-zaman-orta": 12,
+  "mat-12-veri-zaman-zor": 12,
+  "yazili-mat-12-veri-zaman": 12,
 });
