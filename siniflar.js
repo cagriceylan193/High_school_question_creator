@@ -756,5 +756,6 @@
     "matematik-11-fonksiyon-zincir.js": "11 ayt",
     "matematik-11-trig-gunluk.js": "11 ayt",
     "matematik-11-log-zincir.js": "11 ayt",
+    "matematik-11-veri-zincir.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
