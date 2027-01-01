@@ -782,6 +782,7 @@
     "matematik-9-mutlak-fonksiyon-geo.js",
     "matematik-9-kumeler-model.js",
     "matematik-9-mantik-algoritma.js",
+    "matematik-9-sayilar-veri.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];
