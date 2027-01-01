@@ -682,5 +682,6 @@
     "matematik-10-analitik-orta-iki.js": "10 tyt",
     "matematik-10-olasilik-zor-dort.js": "10 tyt",
     "matematik-10-mutlak-acik.js": "10",
+    "matematik-10-problem-acik.js": "10",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

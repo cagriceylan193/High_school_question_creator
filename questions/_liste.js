@@ -682,6 +682,7 @@
     "matematik-10-analitik-orta-iki.js",
     "matematik-10-olasilik-zor-dort.js",
     "matematik-10-mutlak-acik.js",
+    "matematik-10-problem-acik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
