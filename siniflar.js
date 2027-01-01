@@ -698,5 +698,6 @@
     "matematik-9-ucgen-acik.js": "9",
     "matematik-10-karekok-acik.js": "10",
     "matematik-9-denklem-acik.js": "9",
+    "matematik-10-kosinus-acik.js": "10",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
