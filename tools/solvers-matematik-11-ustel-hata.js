@@ -56,7 +56,7 @@ S["yazili-mat-11-ustel-hata"] = { parts: {
     if (s.kurgu === 1) return yuv(kok((x) => s.m * x - (x + s.m), -50, 50), 9);
     if (s.kurgu === 2) { let n = 0; for (let x = -200; x <= s.L; x++) if (ku(1 / s.b, x) <= ku(s.b, s.p) * (1 + 1e-9)) n++; return n; }
     if (s.kurgu === 3) { let N = 432 * s.j, t = 0; while (N < 432 * s.j * ku(2, s.k)) { N *= 2; t += s.h; } return t; }
-    if (s.kurgu === 4) { const g = (x) => ku(s.a, x) * ku(s.c, x); return g(s.m + 1) - g(s.m); }
+    if (s.kurgu === 4) { const g = (x) => ku(s.a, x) * ku(s.c, x); return g(s.m) - g(s.m - 1); }
     { let m = 40 * s.j; for (let d = 0; d < 2; d++) m = m / 2 + 40 * s.j; return m; }
   },
 } };
