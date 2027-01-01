@@ -719,5 +719,6 @@
     "matematik-11-veri-sinama.js": "11 ayt",
     "matematik-11-ustel-cikarim.js": "11 ayt",
     "matematik-11-trig-cikarim.js": "11 ayt",
+    "matematik-11-fonksiyon-hata.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

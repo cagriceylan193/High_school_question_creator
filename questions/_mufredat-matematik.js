@@ -1222,4 +1222,8 @@ QB.curriculum({
   "mat-11-trig-cikarim-orta": 11,
   "mat-11-trig-cikarim-zor": 11,
   "yazili-mat-11-trig-cikarim": 11,
+  "mat-11-fonksiyon-hata-kolay": 11,
+  "mat-11-fonksiyon-hata-orta": 11,
+  "mat-11-fonksiyon-hata-zor": 11,
+  "yazili-mat-11-fonksiyon-hata": 11,
 });
