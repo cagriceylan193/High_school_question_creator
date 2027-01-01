@@ -42,7 +42,7 @@
         const gz = (r, ad, m, yon) => {
           const x = cx + k * r, R = 3.5 + 1.2 * m;
           s.add(f.path(`M ${cx + k * r * Math.cos(0.5)} ${cy - k * r * Math.sin(0.5)} A ${k * r} ${k * r} 0 0 1 ${cx + k * r * Math.cos(0.5)} ${cy + k * r * Math.sin(0.5)}`, "dash"),
-            f.circle(x, cy, R, "obj"), f.text(x + 6, cy - R - 10, ad + " (" + f.n(m) + " M_⊕)", { a: "start", cls: "b", halo: true, size: 12 }),
+            f.circle(x, cy, R, "obj"), f.text(x + 6, r === Math.max(v.rK, v.rL) ? cy - R - 10 : cy - 44, ad + " (" + f.n(m) + " M_⊕)", { a: "start", cls: "b", halo: true, size: 12 }),
             f.dimH(cx, x, cy + yon, "r_" + ad + " = " + f.n(r) + " " + K44_AB(f), yon > 0, true));
         };
         gz(v.rK, "K", v.mK, v.rK < v.rL ? 26 : 54);

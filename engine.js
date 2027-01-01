@@ -721,7 +721,7 @@
       if (tpl.kesir && !fracParts(answer, 1000)) continue;
       const d = tpl.decimals ?? (tpl.kesir ? 6 : Number.isInteger(round(answer, 6)) ? 0 : 2);
       let choices = null;
-      if (type === "mc") choices = buildChoices(tpl, scope, answer, d, rng);
+      if (type === "mc") choices = buildChoices(tpl, scope, answer, d, rng, ver);
       return { ...base, answer, d, choices };
     }
     throw new Error(`${maxTries} denemede 'where' koşullarını sağlayan sayı bulunamadı`);
@@ -799,7 +799,27 @@
     return list.map((k) => ({ k, correct: k === correct }));
   }
 
-  function buildChoices(tpl, scope, answer, d, rng) {
+  // Cevaba ya da başka bir şıkka %4'ten yakın düşen dolgu şıkkı (opts[from] ve sonrası) uzağa taşır; ör. 1641 nm ↔ 1640 nm.
+  // Rastgele sayı tüketmez: diğer şıklar, sıra ve doğru harf aynı kalır (#293).
+  // Yazarın çeldiricisi yalnız cevap yuvarlanmışsa ve fark %1'den küçükse taşınır (ör. 22,9 ↔ 23; #354): öğrencinin ara
+  // yuvarlaması yanlış şıkka düşebilir. Yakınlık bilerekse kalıba yakinCeldirici: true yazılır.
+  const MIN_GAP = 0.04, NEAR_AUTHOR = 0.01;
+  function spreadFillers(opts, from, key, keepSign, unit, rounded) {
+    const a = opts[0], gap = Math.abs(a) * MIN_GAP;
+    if (gap <= unit) return; // en küçük basamak farkı zaten yeterince büyük
+    const clear = (v, i) => keepSign(v) && opts.every((o, j) => j === i || Math.abs(o - v) >= gap - unit * 1e-6);
+    for (let i = 1; i < opts.length; i++) {
+      if (i < from ? !rounded || Math.abs(opts[i] - a) >= Math.abs(a) * NEAR_AUTHOR : clear(opts[i], i)) continue;
+      const side = opts[i] < a ? -1 : 1, start = Math.max(Math.abs(opts[i] - a), gap);
+      for (let k = 0; k < 60; k++) {
+        const dist = start + (gap * k) / 2;
+        const v = [side, -side].map((s) => key(a + s * dist)).find((x) => clear(x, i));
+        if (v !== undefined) { opts[i] = v; break; }
+      }
+    }
+  }
+
+  function buildChoices(tpl, scope, answer, d, rng, ver) {
     const n = tpl.choices ?? CONFIG.choiceCount ?? 5;
     const key = (x) => round(x, d);
     const opts = [key(answer)];
@@ -827,12 +847,17 @@
     }
     // Yeterli çeldirici yoksa doğru cevaba yakın değerler üret.
     const unit = Math.pow(10, -d);
+    const nFixed = opts.length;
     for (let guard = 0; opts.length < n && guard < 400; guard++) {
       const spread = Math.max(unit, Math.abs(answer) * 0.25) * (1 + guard / 20);
       const v = key(answer + (rng() < 0.5 ? -1 : 1) * (unit + rng() * spread));
       if (!keepSign(v) || seen.has(v)) continue;
       seen.add(v);
       opts.push(v);
+    }
+    if (ver !== 1) {
+      const rounded = !tpl.kesir && !(tpl.yakinCeldirici || (tpl.base && tpl.base.yakinCeldirici)) && Math.abs(answer - opts[0]) > 1e-9 * Math.max(1, Math.abs(answer));
+      spreadFillers(opts, nFixed, key, keepSign, unit, rounded);
     }
     return shuffle(opts.map((v, i) => ({ v, correct: i === 0 })), rng);
   }
@@ -844,7 +869,7 @@
   //   {=a*b}    → hesaplanan ifade
   //   {=a/b:1}  → hesaplanan ifade, 1 ondalık
   // ---------------------------------------------------------------------------
-  function fill(text, inst, lang, mark) {
+  function fill(text, inst, lang, mark, plain) {
     const wrap = mark ? (s) => `<span class="v">${s}</span>` : (s) => s;
     // {if:koşul|doğruysa|yanlışsa} → koşula göre metin
     // (dallar içinde {x} gibi yer tutucular ve iç içe bir {if:…} kullanılabilir)
@@ -852,7 +877,7 @@
     for (let k = 0; k < 4 && text.includes("{if:"); k++) text = text.replace(IF, (m, c, a, b) => (evaluate(c, inst.scope) ? a : b));
     // {poly:a,b,c} → a·x² + b·x + c düzgün işaretlerle ("2x² − x + 3"; 0 terim yazılmaz, 1 katsayı gizlenir)
     text = text.replace(/\{poly:([^{}]+)\}/g, (m, body) => wrap(polyString(body.split(",").map((e) => evaluate(e, inst.scope)), lang)));
-    return text.replace(/\{(=)?\s*([^{}]+?)\s*(?::(\d+|k))?\}/g, (m, eq, body, dd) => {
+    const out = text.replace(/\{(=)?\s*([^{}]+?)\s*(?::(\d+|k))?\}/g, (m, eq, body, dd) => {
       // {=a/b:k} → sadeleştirilmiş kesir (3/4)
       if (dd === "k") return wrap(fracString(eq ? evaluate(body, inst.scope) : inst.scope[body], lang));
       let v, d = dd !== undefined ? Number(dd) : undefined;
@@ -863,8 +888,23 @@
         if (d === undefined) d = inst.dec[body];
       }
       if (v instanceof NameRef) return wrap((NAMES[lang] || NAMES.tr)[v.i]);
+      // Sıfırdan farklı küçük değer "0" diye yazılmasın (ör. 8 μT = 0,000008 T); v1 metni dondurulmuş, değişmez
+      if (inst.ver !== 1 && typeof v === "number" && Math.abs(v) > 1e-10 && round(v, d ?? 4) === 0) {
+        v = Number(v.toPrecision(3));
+        d = Math.min(12, 2 - Math.floor(Math.log10(Math.abs(v))));
+      }
       return wrap(formatNum(v, d, lang));
     }).replace(NBSP_UNIT, "$1\u00A0").replace(NBSP_TRIG, "$1\u00A0");
+    return inst.ver === 1 || plain ? out : scripts(out);
+  }
+  // Düz yazılmış alt/üst simgeler (x_son, d_{su}, 2^3, 2^(n−1)) <sub>/<sup> olur; HTML etiketlerinin içine dokunmaz.
+  const SUB_RE = /(?<=[\p{L}\p{N})])_(?:\{([^{}<>]+)\}|([\p{L}\d]+))/gu;
+  const SUP_RE = /(?<=[\p{L}\p{N})])\^(?:\{([^{}<>]+)\}|\(([^()<>]+)\)|([−-]?[\p{L}\d]+))/gu;
+  function scripts(html) {
+    if (!/[_^]/.test(html)) return html;
+    return html.split(/(<[^>]*>)/).map((x, i) => (i % 2 ? x : x
+      .replace(SUB_RE, (m, a, b) => `<sub>${a || b}</sub>`)
+      .replace(SUP_RE, (m, a, b, c) => `<sup>${a || b || c}</sup>`))).join("");
   }
   // Sayı ile birimi (20 m/s) ve "sin 30°" gibi ifadeleri aynı satırda tutar (dar ekranda
   // "20" bir satırda, "m/s" alt satırda kalmasın). Yalnızca görünümü etkiler.
@@ -891,7 +931,10 @@
       return formatNum(v, d ?? inst.dec[key], lang);
     };
     f.t = (field) => localized(field, lang);
+    f.et = (tr, en, de) => (f.dimHalo ? localized({ tr, en, de }, lang) : tr); // şekil etiketi: v2'de üç dilde, v1'de eskisi gibi Türkçe
     let svg = String(inst.tpl.figure(inst.scope, f));
+    // Şekil yazısındaki "2^4", "2^x" → 2⁴, 2ˣ (yalnız v2)
+    if (inst.ver !== 1) svg = svg.replace(/\^([\dxnt−]+)(?=[^<>]*<\/)/g, (m, u) => [...u].map((k) => "⁰¹²³⁴⁵⁶⁷⁸⁹ˣⁿᵗ⁻"["0123456789xnt−".indexOf(k)]).join(""));
     // Ekran okuyucular için ad: şekildeki yazılar (ör. "F = 10 N, 37°") — role="img" içeriği okunmaz
     if (/^<svg\b/.test(svg) && !/^<svg[^>]*aria-label=/.test(svg)) {
       const words = [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").trim()).filter(Boolean);
@@ -956,7 +999,7 @@
       case "statements": return stmtLabel(c.k, lang);
       case "order": return orderLabel(inst, c.k, false);
       case "changes": return c.k.split(",").map((o) => L[o]).join(" / ");
-      case "kavram": case "ifade": return fill(localized(c.t, lang), inst, lang).replace(/<[^>]+>/g, "");
+      case "kavram": case "ifade": return fill(localized(c.t, lang), inst, lang, false, true).replace(/<[^>]+>/g, "");
       default: return valueString(inst, c.v, lang);
     }
   }

@@ -172,7 +172,7 @@
       if (kind === "yuruyus") { // A'dan 37° kuzeydoğu a, sonra kuzey b, sonra batıya A'nın tam kuzeyine
         const k = 150 / (0.8 * v.a + v.b), xA = 100, yA = 182, [x1, y1] = yon(xA, yA, k * v.a, 53), y2 = y1 - k * v.b, s = f.svg(340, 204);
         s.add(f.dot(xA, yA, 3.5), f.arrow(xA, yA, x1, y1, "acc", 8), f.arrow(x1, y1, x1, y2, "acc", 8), f.arrow(x1, y2, xA + 3, y2, "acc", 8), f.dot(xA, y2, 3.5));
-        s.add(f.dashed(xA, yA, xA, y2 + 4), aci(f, xA, yA, 30, 90, 53), lg(f, xA + 10, yA - 40, "37°"), lg(f, xA - 8, yA + 4, "A", "end", "b"), lg(f, xA - 8, y2, "B", "end", "b"));
+        s.add(f.dashed(xA, yA, xA, y2 + 4), aci(f, xA, yA, 30, 90, 53), yA - y1 < 52 ? lg(f, xA + 5, y1 - 12, "37°") : lg(f, xA + 10, yA - 40, "37°"), lg(f, xA - 8, yA + 4, "A", "end", "b"), lg(f, xA - 8, y2, "B", "end", "b"));
         s.add(lg(f, (xA + x1) / 2 + 10, (yA + y1) / 2 + 8, f.$("a") + " m", "start", "b"), lg(f, x1 + 10, (y1 + y2) / 2, f.$("b") + " m", "start", "b"));
         s.add(lg(f, xA - 10, (yA + y2) / 2, "AB = ?", "end", "b"), kuzey(f, 310, 40));
         return s;

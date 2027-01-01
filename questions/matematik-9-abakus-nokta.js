@@ -55,18 +55,18 @@
 
   const SEKIL = {
     "mat-9-abakus-taban": [
-      (v, f) => abakus(f, [[ust(v.b, 2), v.c2], [ust(v.b, 1), v.c1], ["1", v.c0]], { baslik: v.b + " tabanında abaküs" }),
-      (v, f) => abakus(f, [[ust(v.b, 2), "?"], [ust(v.b, 1), "?"], ["1", "?"]], { baslik: v.b + " tabanında abaküs" }),
-      (v, f) => abakus(f, [[ust(v.b, 3), v.c3], [ust(v.b, 2), v.c2], [ust(v.b, 1), v.c1], ["1", v.c0]], { baslik: v.b + " tabanında abaküs" }),
-      (v, f) => abakus(f, [["b²", 1], ["b", 1], ["1", 1]], { baslik: "b tabanında abaküs" }),
-      (v, f) => abakus(f, [[ust(v.b, 2), v.b - 1], [ust(v.b, 1), v.b - 1], ["1", v.b - 1]], { baslik: v.b + " tabanında abaküs" }),
+      (v, f) => abakus(f, [[ust(v.b, 2), v.c2], [ust(v.b, 1), v.c1], ["1", v.c0]], { baslik: f.et(v.b + " tabanında abaküs", "abacus in base " + v.b, "Abakus zur Basis " + v.b) }),
+      (v, f) => abakus(f, [[ust(v.b, 2), "?"], [ust(v.b, 1), "?"], ["1", "?"]], { baslik: f.et(v.b + " tabanında abaküs", "abacus in base " + v.b, "Abakus zur Basis " + v.b) }),
+      (v, f) => abakus(f, [[ust(v.b, 3), v.c3], [ust(v.b, 2), v.c2], [ust(v.b, 1), v.c1], ["1", v.c0]], { baslik: f.et(v.b + " tabanında abaküs", "abacus in base " + v.b, "Abakus zur Basis " + v.b) }),
+      (v, f) => abakus(f, [["b²", 1], ["b", 1], ["1", 1]], { baslik: f.et("b tabanında abaküs", "abacus in base b", "Abakus zur Basis b") }),
+      (v, f) => abakus(f, [[ust(v.b, 2), v.b - 1], [ust(v.b, 1), v.b - 1], ["1", v.b - 1]], { baslik: f.et(v.b + " tabanında abaküs", "abacus in base " + v.b, "Abakus zur Basis " + v.b) }),
     ],
     "mat-10-nokta-sayma": [
       (v, f) => ikiDogru(f, v.m, v.n, { alt: "d₁ ∥ d₂" }),
-      (v, f) => ikiDogru(f, v.m, v.n, { alt: "En çok kaç doğru?" }),
+      (v, f) => ikiDogru(f, v.m, v.n, { alt: f.et("En çok kaç doğru?", "at most how many lines?", "höchstens wie viele Geraden?") }),
       (v, f) => cemberNokta(f, v.n, { ucgen: true }),
       (v, f) => cemberNokta(f, v.n, { kiris: true }),
-      (v, f) => ikiDogru(f, v.m, v.n, { alt: "Köşeleri bu noktalar olan dörtgenler" }),
+      (v, f) => ikiDogru(f, v.m, v.n, { alt: f.et("Köşeleri bu noktalar olan dörtgenler", "quadrilaterals with these corners", "Vierecke mit diesen Ecken") }),
     ],
   };
   const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };

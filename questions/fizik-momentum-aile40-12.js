@@ -199,7 +199,7 @@
       3: (v, f) => { // maytap: düşey atılır, tepede iki parça düşey zıt yönde (yan yana kaydırılmış çizim)
         const s = f.svg(340, 228), zy = 196, H = v.v0 * v.v0 / 20, k = 140 / 45, cx = 150, by = zy - H * k;
         s.add(f.ground(60, 280, zy), f.dashed(cx, zy, cx, by), f.kisi(cx - 26, zy, 40, 1),
-          f.dimV(cx - 70, by, zy, "H = ?", true), f.arrow(cx + 14, zy - 6, cx + 14, zy - 40, "ln", 7), et(f, cx + 20, zy - 24, "v_0 = " + f.n(v.v0) + " m/s", "start"));
+          f.dimV(cx - 70, by, zy, "H = ?", true), f.arrow(cx + 14, zy - 6, cx + 14, zy - 40, "ln", 7), et(f, cx + 14, zy + 22, "v_0 = " + f.n(v.v0) + " m/s", "middle"));
         for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; s.add(f.line(cx + 5 * Math.cos(a), by + 5 * Math.sin(a), cx + 10 * Math.cos(a), by + 10 * Math.sin(a), "thin")); }
         s.add(f.circle(cx + 22, by - 8, 4, "obj"), f.arrow(cx + 22, by - 14, cx + 22, by - 40, "acc", 8), et(f, cx + 32, by - 40, "m_1 = " + f.n(v.m1) + " g", "start"), et(f, cx + 32, by - 24, "v_1 = " + f.n(v.v1) + " m/s", "start"),
           f.circle(cx + 22, by + 10, 5, "obj"), f.arrow(cx + 22, by + 17, cx + 22, by + 43, "acc", 8), et(f, cx + 32, by + 24, "m_2 = " + f.n(v.m2) + " g", "start"), et(f, cx + 32, by + 40, "v_2 = ?", "start"),

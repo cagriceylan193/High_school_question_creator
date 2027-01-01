@@ -23,7 +23,7 @@
   // koordinat düzlemi: dünya penceresi, eşit ölçek
   const duzlem = (f, x0, x1, y0, y1, o = {}) => {
     const s = f.svg(320, 230), sc = Math.min(270 / (x1 - x0), 190 / (y1 - y0)), ox = 25 - x0 * sc, oy = 210 + y0 * sc, P = (x, y) => [ox + x * sc, oy - y * sc];
-    const [ax0] = P(x0, 0), [ax1] = P(x1, 0), [, ay0] = P(0, y0), [, ay1] = P(0, y1);
+    const [ax0] = P(Math.min(x0, 0), 0), [ax1] = P(x1, 0), [, ay0] = P(0, Math.min(y0, 0)), [, ay1] = P(0, y1); // eksenler O noktasında kesişir
     s.add(f.arrow(ax0, oy, ax1 + 6, oy, "thin"), f.arrow(ox, ay0, ox, ay1 - 6, "thin"), f.text(ax1 + 4, oy + 14, "x", { size: 11 }), f.text(ox - 10, ay1 - 4, "y", { size: 11 }), f.text(ox - 8, oy + 12, "O", { size: 10, halo: true }));
     // ax + by = c doğrusunu pencereye kırparak çiz
     const dogru = (a, b, c, cls, et) => {

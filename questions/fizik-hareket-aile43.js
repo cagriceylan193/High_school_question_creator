@@ -206,7 +206,7 @@
           answer: "vp", distractors: ["v", "3 * v", "v1", "4 * v"],
           figure: (v, f) => {
             const s = f.svg(340, 206), tm = 2 * v.v / v.a * 1.1;
-            s.add(f.graph({ x: 50, y: 20, w: 190, h: 120, xmax: tm, ymax: 2.3 * v.v, xticks: [v.t1], yticks: [v.v, v.v1], xLabel: "t (s)", yLabel: "v (m/s)", pts: [[0, v.v], [tm, v.v]] }),
+            s.add(f.graph({ x: 50, y: 20, w: 190, h: 120, xmax: tm, ymax: 2.3 * v.v, xticks: [v.t1], yticks: Math.abs(v.v1 - v.v) < 0.3 * v.v ? [v.v] : [v.v, v.v1], xLabel: "t (s)", yLabel: "v (m/s)", pts: [[0, v.v], [tm, v.v]] }),
               f.line(50, 140, 50 + 190 * (tm / tm), 140 - 120 * (v.a * tm / (2.3 * v.v)), "plot"), f.text(50, 172, FC(f, "sabit hızlı araç: v = ", "constant-speed car: v = ", "Auto, konstant: v = ") + f.$("v") + " m/s", { a: "start", halo: true, size: 12 }),
               f.text(50, 192, FC(f, "ivmeli araç: t = ", "accelerating car: t = ", "Auto, beschleunigt: t = ") + f.$("t1") + " s, v = " + f.$("v1") + " m/s", { a: "start", halo: true, size: 12 }));
             return s;

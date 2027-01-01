@@ -461,8 +461,9 @@
       const [dx, dy] = v, tx = cur + Math.max(0, -dx), ty = dy > 0 ? KROW - 1 : (dy < 0 ? 1 : (i % 2 ? 3 : 7));
       const X1 = x0 + tx * KC, Y1 = y0 + ty * KC, X2 = X1 + dx * KC, Y2 = Y1 - dy * KC;
       s.add(f.arrow(X1, Y1, X2, Y2, "acc", 7), f.dot(X1, Y1));
-      const lx = (X1 + X2) / 2 + (dy === 0 ? 0 : 9), ly = (Y1 + Y2) / 2 - (dy === 0 ? 7 : 0);
-      s.add(f.text(lx, ly, "F" + "₁₂₃₄"[i], { a: dy === 0 ? "middle" : "start", cls: "b", halo: true }));
+      // ad, okun ortasından oka dik 13 px yukarıda (kısa okta ucu örtmez)
+      const u = 13 / Math.hypot(dx, dy) * (dx > 0 ? -1 : 1), nx = dx === 0 ? 13 : dy * u, ny = dx === 0 ? 0 : dx * u;
+      s.add(f.text((X1 + X2) / 2 + nx, (Y1 + Y2) / 2 + ny, "F" + "₁₂₃₄"[i], { cls: "b", halo: true }));
       cur += Math.abs(dx) + 1;
     });
     s.add(f.text(8, 198, o.cap, { a: "start", cls: "mut", halo: true }));
@@ -636,9 +637,9 @@
     o.acilar.forEach((a, i) => {
       const x = ox + L * Math.cos(a * Math.PI / 180), y = oy - L * Math.sin(a * Math.PI / 180);
       if (o.kesik === i) s.add(f.dashed(ox, oy, x, y), f.text(x, y - 10, "✕", { cls: "b", halo: true }));
-      else s.add(f.arrow(ox, oy, x, y, "acc", 8), f.text(x + 14 * Math.cos(a * Math.PI / 180), y - 14 * Math.sin(a * Math.PI / 180), o.et, { cls: "b", halo: true }));
+      else s.add(f.arrow(ox, oy, x, y, "acc", 8), f.text(x + (12 + 3.6 * o.et.length * Math.abs(Math.cos(a * Math.PI / 180))) * Math.cos(a * Math.PI / 180), y - 14 * Math.sin(a * Math.PI / 180), o.et, { cls: "b", halo: true }));
     });
-    if (o.aciEt) s.add(f.text(ox + 26, oy - 34, o.aciEt, { a: "start", cls: "mut", halo: true }));
+    if (o.aciEt) { const b = (o.acilar[0] + o.acilar[1]) * Math.PI / 360; s.add(f.text(ox + 36 * Math.cos(b), oy - 30 * Math.sin(b), o.aciEt, { cls: "mut", halo: true })); } // ilk iki kuvvetin açıortayında
     if (o.alt) s.add(f.arrow(ox, oy, ox, oy + 90, "", 8), f.text(ox + 8, oy + 80, o.alt, { a: "start", cls: "b", halo: true }));
     if (o.cap) s.add(f.text(8, 212, o.cap, { a: "start", cls: "mut", halo: true }));
     return s;

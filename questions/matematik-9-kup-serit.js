@@ -32,7 +32,7 @@
     for (let i = 1; i < a; i++) { L(P(i, 0, 0), P(i, 0, c)); L(P(i, 0, c), P(i, b, c)); }
     for (let j = 1; j < c; j++) { L(P(0, 0, j), P(a, 0, j)); L(P(a, 0, j), P(a, b, j)); }
     for (let m = 1; m < b; m++) { L(P(a, m, 0), P(a, m, c)); L(P(0, m, c), P(a, m, c)); }
-    if (o.ustBos) { const q = P(a / 2, b / 2, c); s.add(f.text(q[0], q[1], "boyasız", { size: 11, halo: true })); }
+    if (o.ustBos) { const q = P(a / 2, b / 2, c); s.add(f.text(q[0], q[1], f.et("boyasız", "unpainted", "unbemalt"), { size: 11, halo: true })); }
     if (o.alt) s.add(f.text(W / 2, H - 10, o.alt, { size: 12, cls: "mut" }));
     return s;
   };
@@ -52,27 +52,27 @@
   const harcama = (f, v) => {
     const s = f.svg(330, 150), x0 = 30, U = 52, kx = x0 + v.u * U, kw = (5 - v.u) * U;
     for (let j = 0; j < 5; j++) s.add(f.rect(x0 + j * U, 20, U, 30, j < v.u ? "liq2" : "obj"), f.rect(x0 + j * U, 20, U, 30, "ln"));
-    s.add(f.text(x0 + (v.u * U) / 2, 64, "1. gün", { size: 11, cls: "mut" }));
+    s.add(f.text(x0 + (v.u * U) / 2, 64, f.et("1. gün", "day 1", "1. Tag"), { size: 11, cls: "mut" }));
     for (let j = 0; j < 3; j++) s.add(f.rect(kx + (j * kw) / 3, 84, kw / 3, 30, j === 0 ? "liq3" : "obj"), f.rect(kx + (j * kw) / 3, 84, kw / 3, 30, "ln"));
     s.add(f.line(kx, 50, kx, 84, "dash"), f.line(kx + kw, 50, kx + kw, 84, "dash"));
-    s.add(f.text(kx - 8, 99, "2. gün", { size: 11, cls: "mut", a: "end" }), f.text(kx + (2 * kw) / 3, 130, "kalan " + v.l + " TL", { size: 12, halo: true }));
+    s.add(f.text(kx - 8, 99, f.et("2. gün", "day 2", "2. Tag"), { size: 11, cls: "mut", a: "end" }), f.text(kx + (2 * kw) / 3, 130, f.et("kalan ", "left ", "Rest ") + v.l + " TL", { size: 12, halo: true }));
     return s;
   };
 
   const SEKIL = {
     "mat-9-boyali-kup": [
-      (v, f) => izgaraKup(f, v.n, v.n, v.n, { alt: "2 yüzü boyalı küp sayısı = ?" }),
-      (v, f) => izgaraKup(f, v.n, v.n, v.n, { alt: "Yalnız 1 yüzü boyalı küp sayısı = ?" }),
-      (v, f) => izgaraKup(f, v.n, v.n, v.n, { alt: "Hiç boyası olmayan küp sayısı = ?" }),
-      (v, f) => izgaraKup(f, v.a, v.b, v.c, { alt: v.a + " × " + v.b + " × " + v.c + " prizma" }),
+      (v, f) => izgaraKup(f, v.n, v.n, v.n, { alt: f.et("2 yüzü boyalı küp sayısı = ?", "cubes with 2 painted faces = ?", "Würfel mit 2 bemalten Flächen = ?") }),
+      (v, f) => izgaraKup(f, v.n, v.n, v.n, { alt: f.et("Yalnız 1 yüzü boyalı küp sayısı = ?", "cubes with exactly 1 painted face = ?", "Würfel mit genau 1 bemalten Fläche = ?") }),
+      (v, f) => izgaraKup(f, v.n, v.n, v.n, { alt: f.et("Hiç boyası olmayan küp sayısı = ?", "cubes with no paint = ?", "Würfel ohne Farbe = ?") }),
+      (v, f) => izgaraKup(f, v.a, v.b, v.c, { alt: v.a + " × " + v.b + " × " + v.c + f.et(" prizma", " box", " Quader") }),
       (v, f) => izgaraKup(f, v.n, v.n, v.n, { ustBos: true }),
     ],
     "mat-9-serit-model": [
-      (v, f) => serit(f, [["Ece", v.p, "?"], ["Can", v.q, "", "liq2"]], { not: "toplam " + v.t + " TL" }),
-      (v, f) => serit(f, [["Ece", v.p, ""], ["Can", v.q, "fark " + v.t + " TL", "liq2"]]),
+      (v, f) => serit(f, [["Ece", v.p, "?"], ["Can", v.q, "", "liq2"]], { not: f.et("toplam ", "total ", "zusammen ") + v.t + " TL" }),
+      (v, f) => serit(f, [["Ece", v.p, ""], ["Can", v.q, f.et("fark ", "difference ", "Unterschied ") + v.t + " TL", "liq2"]]),
       (v, f) => serit(f, [["Ada", v.p, ""], ["Bora", v.q, "?", "liq2"], ["Cem", v.r, "", "liq3"]], { u: 20 }),
       (v, f) => harcama(f, v),
-      (v, f) => serit(f, [["Ece", v.p, "", "liq"], ["Can", v.q, "", "liq2"], ["eşit pay", (v.p + v.q) / 2, "", "liq3"]]),
+      (v, f) => serit(f, [["Ece", v.p, "", "liq"], ["Can", v.q, "", "liq2"], [f.et("eşit pay", "equal share", "gleich viel"), (v.p + v.q) / 2, "", "liq3"]]),
     ],
   };
   const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };

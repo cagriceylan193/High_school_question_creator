@@ -136,7 +136,7 @@
         where: ["abs(sqrt(2 * D * a1 * a2 / (a1 + a2)) - round(sqrt(2 * D * a1 * a2 / (a1 + a2)))) < 0.000001"],
         answer: "sqrt(2 * D * a1 * a2 / (a1 + a2))", decimals: 0,
         distractors: ["sqrt(2 * D * a1)", "sqrt(D * (a1 + a2))", "sqrt(D * a1 * a2 / (a1 + a2))", "sqrt(2 * D * a1 * a2 / (a1 + a2)) / 2"],
-        figure: (v, f) => duraklar(f, v, { sol: ivmeler(f, v), alt: "v_max = ?" }),
+        figure: (v, f) => duraklar(f, v, { sol: ivmeler(f, v), alt: "v_{max} = ?" }),
         text: X((w) => w("Bir metro treni A durağında durgun hâlden {a1} m/s² ivmeyle hızlanıyor, ardından {a2} m/s² ivmeyle yavaşlayarak {D} m ötedeki B durağında duruyor. Tren bu yolu olabilecek en kısa sürede, yani sabit hızla gitmeden hızlanma ve yavaşlamadan ibaret bir hareketle alıyor. Trenin ulaştığı en büyük sürat kaç m/s'dir?",
           "A metro train starts from rest at station A, speeds up at {a1} m/s², then slows down at {a2} m/s² and stops at station B, {D} m away. It covers the distance in the shortest possible time, that is, only speeding up and then slowing down with no constant-speed part. What is the train's top speed, in m/s?",
           "Eine U-Bahn fährt in Station A aus der Ruhe mit {a1} m/s² an, bremst dann mit {a2} m/s² und hält in der {D} m entfernten Station B. Sie legt die Strecke in kürzester Zeit zurück, also nur mit Beschleunigen und Bremsen ohne Phase konstanter Geschwindigkeit. Welche Höchstgeschwindigkeit erreicht sie, in m/s?")),
@@ -149,7 +149,7 @@
         answer: "sqrt(2 * D * (a1 + a2) / (a1 * a2))", unit: "s",
         distractors: ["sqrt(D * (a1 + a2) / (2 * a1 * a2))", "sqrt(2 * D / a1) + sqrt(2 * D / a2)", "sqrt(2 * D / a1)", "1.5 * sqrt(2 * D * (a1 + a2) / (a1 * a2))"],
         figure: (v, f) => {
-          const s = duraklar(f, v, { depo: true, ic: "robot", A: FC(f, "raf 1", "shelf 1", "Regal 1"), B: FC(f, "raf 2", "shelf 2", "Regal 2"), sol: ivmeler(f, v), alt: "t_min = ?" });
+          const s = duraklar(f, v, { depo: true, ic: "robot", A: FC(f, "raf 1", "shelf 1", "Regal 1"), B: FC(f, "raf 2", "shelf 2", "Regal 2"), sol: ivmeler(f, v), alt: "t_{min} = ?" });
           s.add(f.rect(14, 74, 40, 44, "obj"), f.rect(306, 74, 40, 44, "obj"), f.line(14, 96, 54, 96, "thin"), f.line(306, 96, 346, 96, "thin"));
           return s;
         },
@@ -169,7 +169,7 @@
           const s = f.svg(300, 220);
           s.add(f.rect(120, 12, 70, 196, "thin"), f.ground(60, 250, 208), f.rect(130, 168, 50, 38, "obj", 2), f.line(155, 12, 155, 168, "thin"),
             f.line(116, 30, 194, 30, "dash"), f.dimV(214, 30, 208, "H = " + f.n(v.H) + " m"), f.text(104, 24, FC(f, "son kat", "top floor", "oberstes Stockwerk"), { a: "end" }),
-            f.text(10, 110, "a = " + f.n(v.a) + " m/s²", { a: "start" }), f.text(10, 130, "v_max = " + f.n(v.vL) + " m/s", { a: "start" }), f.text(10, 150, "t = ?", { a: "start" }));
+            f.text(10, 110, "a = " + f.n(v.a) + " m/s²", { a: "start" }), f.text(10, 130, "v_{max} = " + f.n(v.vL) + " m/s", { a: "start" }), f.text(10, 150, "t = ?", { a: "start" }));
           return s;
         },
         text: X((w) => w("Bir gökdelendeki yük asansörü zeminden durgun hâlden kalkıp {H} m yukarıdaki son katta durgun hâle geliyor. Asansör en çok {a} m/s² ile hızlanıp yavaşlayabiliyor ve güvenlik için sürati {vL} m/s'yi aşamıyor. Bu yolculuk en az kaç s sürer?",
@@ -204,7 +204,7 @@
         where: ["a1 != a2"],
         answer: "v * v * (a1 + a2) / (2 * a1 * a2)", unit: "m", decimals: 0,
         distractors: ["v * v / (2 * a1)", "v * v / (2 * a2)", "v * v / (a1 + a2)", "v * v / (2 * (a1 + a2))"],
-        figure: (v, f) => duraklar(f, v, { D: "D = ?", sol: ivmeler(f, v), sag: "v_max = " + f.n(v.v) + " m/s" }),
+        figure: (v, f) => duraklar(f, v, { D: "D = ?", sol: ivmeler(f, v), sag: "v_{max} = " + f.n(v.v) + " m/s" }),
         text: X((w) => w("Hızlı bir tren bir istasyondan durgun hâlden {a1} m/s² ivmeyle kalkıp {v} m/s'ye ulaşıyor ve hemen {a2} m/s² ile yavaşlayarak bir sonraki istasyonda duruyor; arada sabit hızla gittiği bir bölüm yok. İki istasyon arası kaç m'dir?",
           "A fast train leaves a station from rest at {a1} m/s², reaches {v} m/s and immediately slows down at {a2} m/s², stopping at the next station; there is no part at constant speed in between. How far apart are the two stations, in m?",
           "Ein Schnellzug fährt aus der Ruhe mit {a1} m/s² aus einem Bahnhof, erreicht {v} m/s und bremst sofort mit {a2} m/s² bis zum Halt im nächsten Bahnhof; dazwischen fährt er nicht mit konstanter Geschwindigkeit. Wie weit liegen die Bahnhöfe auseinander, in m?")),
@@ -273,7 +273,7 @@
           const s = f.svg(360, 190);
           s.add(f.poly([[20, 40], [20, 176], [340, 176]], "obj"), f.dot(60, 57, 4), f.dot(180, 108, 4), f.dot(300, 159, 4),
             f.text(70, 82, "A: " + f.n(v.vA) + " m/s", { a: "start", halo: true }), f.text(186, 95, "M", { a: "start", cls: "b" }), f.text(292, 170, "B: " + f.n(v.vB) + " m/s", { a: "end", halo: true }),
-            f.simgeBuyuk("sled", 62, 46, 0.9), f.text(330, 30, "t_AM / t_AB = ?", { a: "end" }));
+            f.simgeBuyuk("sled", 62, 46, 0.9), f.text(330, 30, "t_{AM} / t_{AB} = ?", { a: "end" }));
           return s;
         },
         text: X((w) => w("Karla kaplı düz bir yamaçta sabit ivmeyle kayan bir kızak A bayrağından {vA} m/s, B bayrağından {vB} m/s süratle geçiyor. M noktası A ile B'nin tam ortasıdır. Kızağın A'dan B'ye gidiş süresinin ne kadarlık kesri A–M bölümünde geçer?",

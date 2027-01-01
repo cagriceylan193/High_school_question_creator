@@ -75,10 +75,10 @@
     ],
     "mat-10-silindir-sargi": [
       (v, f) => silindir(f, v.r, v.h, { sarim: v.n, alt: "π = 3" }),
-      (v, f) => silindir(f, v.r, v.h, { sarim: v.n, etH: "h = ?", alt: "ip " + v.L + " cm, π = 3" }),
+      (v, f) => silindir(f, v.r, v.h, { sarim: v.n, etH: "h = ?", alt: f.et("ip ", "string ", "Schnur ") + v.L + " cm, π = 3" }),
       (v, f) => silindir(f, v.r, v.h, { karsi: true, alt: "π = 3" }),
       (v, f) => acinim(f, v.r, v.h, { en: "2π · " + v.r }),
-      (v, f) => acinim(f, v.r, v.h, { pay: v.p, en: "çevre + " + v.p + " cm" }),
+      (v, f) => acinim(f, v.r, v.h, { pay: v.p, en: f.et("çevre + ", "circumference + ", "Umfang + ") + v.p + " cm" }),
     ],
   };
   const sekilli = (t) => { const fg = SEKIL[t.id]; if (fg) { t.figure = fg[0] || undefined; (t.scenarios || []).forEach((sc, i) => { if (i > 0) sc.figure = fg[i] || undefined; }); } return t; };

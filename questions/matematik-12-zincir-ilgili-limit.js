@@ -48,7 +48,7 @@
   const merdiven = (f, o) => {
     const s = f.svg(320, 204), W = 70, G = 170;
     s.add(f.rect(W - 16, 20, 16, 150, "liq3"), f.line(W, 20, W, G, "ln thick"), f.line(20, G, 300, G, "ln thick"), f.line(W, 50, 200, G, "ln thick"), f.circle(W, 50, 3, "obj"), f.circle(200, G, 3, "obj"));
-    s.add(f.arrow(208, G - 10, 250, G - 10, "acc"), f.text(230, G - 18, o.v, { size: 11, cls: "b" }), f.arrow(W + 10, 56, W + 10, 90, "acc"), f.text(W + 16, 76, "?", { size: 13, cls: "b", a: "start", halo: true }));
+    s.add(f.arrow(208, G - 10, 250, G - 10, "acc"), f.text(230, G - 24, o.v, { size: 11, cls: "b" }), f.arrow(W - 28, 56, W - 28, 90, "acc"), f.text(W - 36, 76, "?", { size: 13, cls: "b", a: "end", halo: true }));
     s.add(f.text(150, 100, o.L, { size: 12, cls: "b", halo: true }), f.text((W + 200) / 2, G + 16, o.taban, { size: 11, cls: "b" }));
     return s;
   };

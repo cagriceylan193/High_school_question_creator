@@ -120,7 +120,7 @@
         where: [tieYok("v0 * v0 * sn * sn / (2 * 10 * cs)", 10)],
         answer: "v0 * v0 * sn * sn / (2 * 10 * cs)",
         distractors: ["v0 * v0 * sn * sn / (2 * 10)", "v0 * v0 * sn / (2 * 10 * cs)", "v0 * v0 * sn * sn / (10 * cs)", "v0 * v0 / (2 * 10)"],
-        figure: (v, f) => egikFig(f, v, { v: "v₀ = " + v.v0 + " m/s", dik: "d_max = ?", sag: ["θ = " + v.th + "°"] }),
+        figure: (v, f) => egikFig(f, v, { v: "v₀ = " + v.v0 + " m/s", dik: "d_{max} = ?", sag: ["θ = " + v.th + "°"] }),
         text: X((w) => w("Eğim açısı {th}° olan bir yamacın tepesinden {v0} m/s hızla yatay atılan bir top, yamaca çarpana kadar yamaçtan uzaklaşıp yeniden yaklaşıyor. Uçuş boyunca topun yamaç yüzeyine olan dik uzaklığı en fazla kaç metre olur? (g = 10 m/s²; " + SIN.tr + "; hava direnci yok)",
           "A ball thrown horizontally at {v0} m/s from the top of a slope inclined at {th}° first moves away from the slope and then back towards it until it lands. What is the greatest perpendicular distance, in metres, between the ball and the slope surface during the flight? (g = 10 m/s²; " + SIN.en + "; no air resistance)",
           "Ein vom Gipfel eines Hangs mit {th}° Neigung mit {v0} m/s waagerecht geworfener Ball entfernt sich zuerst vom Hang und nähert sich ihm dann wieder bis zum Aufprall. Wie groß ist der größte senkrechte Abstand zwischen Ball und Hangoberfläche in Metern? (g = 10 m/s²; " + SIN.de + "; kein Luftwiderstand)")),

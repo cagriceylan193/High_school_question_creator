@@ -61,7 +61,7 @@
       s.add(f.polyline(pts, "plot"));
       s.add(f.dashed(xb, yc, xs, yc), f.dashed(xb, yc, xs, yc - 26), f.dashed(xb, yc, xs, yc + 26));
       s.add(f.dimH(xb, xs, 182, "L = " + f.n(v.L) + " m"));
-      s.add(f.text(xs - 10, yc - 40, "?", { cls: "b" }), f.dimV(xs - 18, yc - 26, yc + 26, ""));
+      s.add(f.dimHalo ? f.text(xs - 28, yc - 10, "?", { cls: "b", halo: true }) : f.text(xs - 10, yc - 40, "?", { cls: "b" }), f.dimV(xs - 18, yc - 26, yc + 26, ""));
       return s;
     },
   });
@@ -231,7 +231,7 @@
       // gözlemcileri yerleştir: aynı taraftakiler dıştan içe sıralanır
       const left = [], right = [];
       for (const n of ["K", "L", "M"]) (v["p" + n] === 1 ? right : left).push(n);
-      const slots = { 1: [234, 296], 2: [44, 106] };
+      const slots = f.dimHalo ? { 1: [237, 309], 2: [33, 108] } : { 1: [234, 296], 2: [44, 106] };
       const place = (arr, side) => arr.forEach((n, i) => {
         const x = side === 1 ? slots[1][i] : slots[2][slots[2].length - 1 - i];
         const m = v["m" + n], dir = m === 0 ? 0 : (m === 1) === (side === 1) ? -1 : 1;

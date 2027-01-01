@@ -198,9 +198,9 @@
         figure: (v, f) => {
           const s = f.svg(340, 200);
           const nm = [[{ tr: "tost m.", en: "toaster", de: "Toaster" }, "R1"], [{ tr: "lamba", en: "lamp", de: "Lampe" }, "R2"], [{ tr: "şarj aleti", en: "charger", de: "Ladegerät" }, "R3"]];
-          s.add(f.line(60, 30, 60, 170), f.line(300, 30, 300, 170));
+          s.add(f.polyline([[60, 40], [60, 168], [24, 168]]), f.polyline([[300, 40], [300, 184], [24, 184]])); // iki ray da prize gider
           nm.forEach(([t, k], i) => { const y = 40 + i * 55; s.add(f.resistor(60, y, 300, y, f.t(t) + " · " + f.$(k) + " Ω"), f.dot(60, y), f.dot(300, y)); });
-          s.add(f.line(20, 170, 60, 170), f.line(300, 170, 320, 170), f.rect(4, 160, 18, 20, "obj", 3), f.text(13, 192, f.$("V") + " V", { cls: "mut" }));
+          s.add(f.rect(6, 160, 18, 32, "obj", 3), f.text(6, 150, f.$("V") + " V", { cls: "mut", a: "start" }));
           return s;
         },
         steps: {
@@ -250,7 +250,7 @@
           const s = f.svg(320, 200);
           s.add(f.resistor(80, 40, 280, 40, "R_1 = " + f.$("R1") + " Ω"), f.resistor(80, 100, 280, 100, "R_2 = ?"));
           s.add(f.line(80, 40, 80, 160), f.line(280, 40, 280, 160), f.dot(80, 100), f.dot(280, 100), f.battery(80, 160, 280, 160, f.$("V") + " V"));
-          s.add(f.arrow(46, 140, 46, 80, "acc"), f.line(46, 160, 80, 160), f.line(46, 140, 46, 160), f.text(40, 70, f.$("I") + " A", { a: "start", cls: "mut" }));
+          s.add(f.arrow(68, 150, 68, 112, "acc", 8), f.text(60, 131, f.$("I") + " A", { a: "end", cls: "mut" })); // ana koldaki akım
           return s;
         },
         steps: {

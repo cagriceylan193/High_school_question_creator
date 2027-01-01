@@ -72,7 +72,7 @@ sed -n '<başlangıç>,<sonraki bölümün satırı - 1>p' docs/sahne-katalogu.m
 ```
 Bölümler: Temel, Devre, Mekanik, BHH, Kütle çekim, … Tüm kataloğu okuma. Konunun bölümünde nesne yoksa kural 7'deki ekleme yolu.
 
-- **Maarif sınıfı (7 Ara, sürüm 4'ten sonra):** `iskelet.js` artık `--maarif <0|9-12>` ister (Maarif sınıfı; `--sinif` eski programın sınıfıdır, varsayılan yok); `_maarif.js` FİZ koduna bak, müfredat satırına FİZ kodunu yoruma yaz. Şekil etiketleri f.$ ile tr/en/de; çeldirici '0 birim' çıkmasın (yeni kalıpta `celdiriciIsaret`); şekil metinde olmayan büyüklük yazmaz.
+- **Maarif sınıfı (7 Ara, sürüm 4'ten sonra):** `iskelet.js` artık `--maarif <0|9-12>` ister (Maarif sınıfı; `--sinif` eski programın sınıfıdır, varsayılan yok); `_maarif.js` FİZ koduna bak, müfredat satırına FİZ kodunu yoruma yaz. Şekil etiketleri f.$ ile tr/en/de; çeldirici '0 birim' çıkmasın (yeni kalıpta `celdiriciIsaret`; yuvarlanmış cevaba %1'den yakın çeldiriciyi motor uzağa taşır, yakınlık bilerekse `yakinCeldirici: true`); şekil metinde olmayan büyüklük yazmaz.
 
 ## 5b. Matematik kalıpları (#212)
 - Dosya `questions/matematik-<konu>.js`, `subject: "matematik"`, konu `mat-…`; Maarif sınıfı `questions/_mufredat-matematik.js` (TYT pilotu 0).

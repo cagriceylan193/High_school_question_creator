@@ -57,15 +57,15 @@
   const SEKIL = {
     "mat-10-benzer-cisim": [
       (v, f) => kutular(f, v.a, v.b, v.c, v.k, [v.a + " cm", v.b + " cm", v.c + " cm"], [v.k * v.a + " cm", "", ""]),
-      (v, f) => kutular(f, v.a, v.b, v.c, v.k, [v.a + " cm", v.b + " cm", v.c + " cm"], ["", "", v.k * v.c + " cm"], { alt: "Yüzey alanları oranı = ?" }),
-      (v, f) => kutular(f, 2, 2, 3, v.k, ["", "", v.h + " cm"], ["", "", "?"], { alt: "Hacimler oranı " + v.k * v.k * v.k }),
-      (v, f) => kutular(f, 2, 2, 2, v.k, ["kova", "", ""], ["depo", "", ""]),
-      (v, f) => kutular(f, 3, 2, 2, v.k, ["maket", "", ""], ["heykel", "", ""], { alt: "Benzerlik oranı 1 : " + v.k }),
+      (v, f) => kutular(f, v.a, v.b, v.c, v.k, [v.a + " cm", v.b + " cm", v.c + " cm"], ["", "", v.k * v.c + " cm"], { alt: f.dimHalo ? f.t({ tr: "Büyük prizmanın yüzey alanı = ?", en: "surface area of the big box = ?", de: "Oberfläche des großen Quaders = ?" }) : "Yüzey alanları oranı = ?" }),
+      (v, f) => kutular(f, 2, 2, 3, v.k, ["", "", v.h + " cm"], ["", "", "?"], { alt: f.et("Hacimler oranı ", "volume ratio ", "Volumenverhältnis ") + v.k * v.k * v.k }),
+      (v, f) => kutular(f, 2, 2, 2, v.k, [f.et("kova", "bucket", "Eimer"), "", ""], [f.et("depo", "tank", "Tank"), "", ""]),
+      (v, f) => kutular(f, 3, 2, 2, v.k, [f.et("maket", "model", "Modell"), "", ""], [f.et("heykel", "statue", "Statue"), "", ""], { alt: f.et("Benzerlik oranı 1 : ", "scale 1 : ", "Maßstab 1 : ") + v.k }),
     ],
     "mat-9-mutlak-dogru": [
       (v, f) => dogru(f, v.a - v.b - 2, v.a + v.b + 2, { noktalar: [[v.a, "a"]], ok: [v.a, v.a + v.b, String(v.b)] }),
       (v, f) => dogru(f, v.a - v.b - 2, v.a + v.b + 2, { aralik: [v.a - v.b, v.a + v.b, false, false] }),
-      (v, f) => dogru(f, v.a - v.b - 2, v.a + v.b + 2, { aralik: [v.a - v.b, v.a + v.b, true, true], alt: "Tam sayıların toplamı = ?" }),
+      (v, f) => dogru(f, v.a - v.b - 2, v.a + v.b + 2, { aralik: [v.a - v.b, v.a + v.b, true, true], alt: f.et("Tam sayıların toplamı = ?", "sum of the integers = ?", "Summe der ganzen Zahlen = ?") }),
       (v, f) => dogru(f, v.p - 2, v.q + 2, { aralik: [v.p, v.q, true, true] }),
       (v, f) => dogru(f, v.a - v.b - 2, v.a + v.b + 2, { noktalar: [[v.a - v.b, "x₁"], [v.a + v.b, "x₂"]], ok: [v.a - v.b, v.a, String(v.b)] }),
     ],
