@@ -61,4 +61,20 @@ S["mat-10-olasilik-karma-zor"] = (s) => {
   if (s.kurgu === 4) { const x = P(s.i, 20, 30, 40, 40, 20, 10), a = P(s.i, 8, 7, 6, 2, 9, 6), b = P(s.i, 3, 1, 4, 7, 4, 1), HA = x * a, HB = (100 - x) * b; return Math.round((100 * HA) / (HA + HB) * 1e9) / 1e9; }
   const r = P(s.i, 1, 2, 3, 4, 1, 2), b = P(s.i, 9, 8, 7, 6, 4, 3), n = r + b; let c = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if ((i < r) === (j < r)) c++; return Math.round((100 * c) / (n * n) * 1e9) / 1e9;
 };
+const uclu3 = [[2, 3, 4], [2, 3, 5], [3, 4, 5], [1, 2, 3], [2, 5, 6]];
+S["mat-10-ekok-model-kolay"] = (s) => {
+  if (s.kurgu === 1) { const [p, q] = ikili[s.i - 1]; let c = 0; for (let n = 1; n < s.N; n++) if (n % p === 0 && n % q === 0) c++; return c; }
+  if (s.kurgu === 2 || s.kurgu === 4) { const l = uclu3[s.j - 1].map((x) => x * s.g); let g = 1; for (let d = 1; d <= Math.min(...l); d++) if (l.every((x) => x % d === 0)) g = d; return s.kurgu === 4 ? g : l.reduce((t, x) => t + x / g, 0); }
+  const [p, q] = ikili[s.i - 1], a = s.g * p, b = s.g * q;
+  if (s.kurgu === 3) return ekok(a, b);
+  return ebob(a, b) + ekok(a, b);
+};
+S["mat-10-asal-bolen-model-kolay"] = (s) => {
+  if (s.kurgu === 1) return 2 ** s.a * 3 ** s.b * 5 ** s.c;
+  if (s.kurgu === 2) { const a = P(s.i, 10, 20, 30, 40, 50, 60); let c = 0; for (let n = a; n <= a + 20; n++) if (asal(n)) c++; return c; }
+  const n = P(s.i, 120, 144, 180, 196, 200, 240, 252, 300);
+  if (s.kurgu === 3) return bolenler(n).filter((d) => d >= 10 && d <= 99).length;
+  if (s.kurgu === 4) { const m = P(s.i, 77, 91, 143, 187, 221, 35, 65, 85); for (let p = 2; p < m; p++) if (asal(p) && m % p === 0 && asal(m / p)) return p + m / p; return NaN; }
+  return asallar(n).reduce((t, x) => t * x, 1);
+};
 module.exports = S;

@@ -1474,6 +1474,8 @@ QB.curriculum({
   "mat-10-bolen-kolay": 10,
   "mat-10-bolunebilme-kolay": 10,
   "mat-10-ebob-ekok-kolay": 10,
+  "mat-10-ekok-model-kolay": 10,
+  "mat-10-asal-bolen-model-kolay": 10,
   "mat-10-sayilar-karma-zor": 10,
   "mat-10-sayilar-model-zor": 10,
   "mat-10-olasilik-karma-zor": 10,
