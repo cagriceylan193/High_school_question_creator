@@ -1479,4 +1479,8 @@ QB.curriculum({
   "mat-10-sayilar-karma-zor": 10,
   "mat-10-sayilar-model-zor": 10,
   "mat-10-olasilik-karma-zor": 10,
+  "mat-9-olasilik-temel-kolay": 9,
+  "mat-9-olasilik-ornek-kolay": 9,
+  "mat-9-olasilik-model-zor": 9,
+  "mat-9-olasilik-cikarim-zor": 9,
 });
