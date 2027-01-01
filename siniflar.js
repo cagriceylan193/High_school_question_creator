@@ -739,5 +739,9 @@
     "matematik-11-cokgen-karar.js": "11 ayt",
     "matematik-11-trig-karar.js": "11 ayt",
     "matematik-11-log-sinama.js": "11 ayt",
+    "matematik-11-log-karar.js": "11 ayt",
+    "matematik-11-dortgen-olcek.js": "11 ayt",
+    "matematik-11-ustel-sinama.js": "11 ayt",
+    "matematik-11-cokgen-sinama.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
