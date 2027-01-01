@@ -1451,4 +1451,6 @@ QB.curriculum({
   "mat-10-karekok-rasyonel-kolay": 10,
   "mat-10-grafik-donusum-kolay": 10,
   "mat-10-fonksiyon-model-kolay": 10,
+  "mat-10-fonksiyon-tablo-kolay": 10,
+  "mat-10-fonksiyon-karma-zor": 10,
 });

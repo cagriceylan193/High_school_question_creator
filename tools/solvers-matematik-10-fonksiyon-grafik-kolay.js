@@ -33,4 +33,18 @@ S["mat-10-fonksiyon-model-kolay"] = (s) => {
   if (s.kurgu === 4) { let top = s.F; for (let i = 0; i < s.n; i++) top += s.c; return top / s.n; }
   return s.L / s.n;
 };
+S["mat-10-fonksiyon-tablo-kolay"] = (s) => {
+  if (s.kurgu === 1) { const c = s.c, f = (x) => x * x + c; return f(s.x); }
+  if (s.kurgu === 2) return tara((x) => Math.abs(Math.sqrt(Math.max(0, x - s.a)) - s.k) < 1e-9 && x >= s.a, 0, 200, 1)[0];
+  if (s.kurgu === 3) return s.k / s.x;
+  if (s.kurgu === 4) { const v = [0, 1, 2, 3].map((x) => s.a * x * x + s.b * x + s.c), d1 = [v[1] - v[0], v[2] - v[1], v[3] - v[2]], d2 = d1[2] - d1[1]; return v[3] + d1[2] + d2; }
+  return tara((x) => Math.abs(s.a * x + s.b - (s.a * s.t + s.b)) < 1e-9, -50, 50, 1)[0];
+};
+S["mat-10-fonksiyon-karma-zor"] = (s) => {
+  if (s.kurgu === 1) { const l = kok((x) => x * x - ((s.p + s.q) * x - s.p * s.q), -20, 20.0001); return Math.max(...l) - Math.min(...l); }
+  if (s.kurgu === 2) { const t = s.c + s.d, q = s.a + s.e, b = q * s.d - s.a * t, f = (x) => (s.a * x + b) / (x - s.c); return tara((x) => Math.abs(x - s.c) > 1e-9 && Math.abs(f(x) - q) < 1e-9, -50, 50, 1)[0]; }
+  if (s.kurgu === 3) { const a = s.t * s.t - s.t - s.b, l = kok((x) => Math.sqrt(x + a) - (x - s.b), -a, 100); return l[0]; }
+  if (s.kurgu === 4) { const L = 4 * s.k; let en = 0; for (let x = 0; x <= L / 2; x += 0.001) en = Math.max(en, x * (L - 2 * x)); return Math.round(en * 1000) / 1000; }
+  const f = (x) => -(x - s.r) * (x - s.r - s.d); let en = -Infinity; for (let x = -20; x <= 20; x += 0.001) en = Math.max(en, f(x)); return Math.round(en * 1000) / 1000;
+};
 module.exports = S;
