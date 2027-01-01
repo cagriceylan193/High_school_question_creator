@@ -1487,4 +1487,10 @@ QB.curriculum({
   "mat-9-olasilik-tablo-kolay": 9,
   "mat-9-olasilik-sayi-zor": 9,
   "mat-9-olasilik-oyun-zor": 9,
+  "mat-9-mutlak-model-zor": 9,
+  "mat-9-mutlak-grafik-alan-zor": 9,
+  "mat-9-dogrusal-tablo-kolay": 9,
+  "mat-9-dogrusal-karar-zor": 9,
+  "mat-9-ucgen-aci-kolay": 9,
+  "mat-9-ucgen-kenar-karar-zor": 9,
 });

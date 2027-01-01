@@ -779,6 +779,7 @@
     "matematik-10-trig-zor.js",
     "matematik-10-sayilar-kolay.js",
     "matematik-9-olasilik-model.js",
+    "matematik-9-mutlak-fonksiyon-geo.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];
