@@ -699,5 +699,6 @@
     "matematik-11-veri-karsilastir.js": "11 ayt",
     "matematik-11-trig-duzenek.js": "11 ayt",
     "matematik-11-log-duzen.js": "11 ayt",
+    "matematik-11-ustel-tablo.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

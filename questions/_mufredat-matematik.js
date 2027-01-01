@@ -1142,4 +1142,8 @@ QB.curriculum({
   "mat-11-log-duzen-orta": 11,
   "mat-11-log-duzen-zor": 11,
   "yazili-mat-11-log-duzen": 11,
+  "mat-11-ustel-tablo-kolay": 11,
+  "mat-11-ustel-tablo-orta": 11,
+  "mat-11-ustel-tablo-zor": 11,
+  "yazili-mat-11-ustel-tablo": 11,
 });
