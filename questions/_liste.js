@@ -776,6 +776,7 @@
     "matematik-10-veri-iki-birlesik.js",
     "matematik-10-fonksiyon-grafik-kolay.js",
     "matematik-10-cebir-carpan.js",
+    "matematik-10-trig-zor.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];

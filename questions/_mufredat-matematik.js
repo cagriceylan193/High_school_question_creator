@@ -1463,4 +1463,7 @@ QB.curriculum({
   "mat-10-esitsizlik-okuma-kolay": 10,
   "mat-10-esitsizlik-parametre-zor": 10,
   "mat-10-denklem-model-zor": 10,
+  "mat-10-trig-kenar-kolay": 10,
+  "mat-10-trig-karma-zor": 10,
+  "mat-10-trig-model-zor": 10,
 });
