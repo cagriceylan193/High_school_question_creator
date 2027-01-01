@@ -32,4 +32,19 @@ S["mat-10-denklem-problem-orta"] = (s) => {
   if (s.kurgu === 4) { const A = (s.s - s.k) ** 2; return kokler((x) => (x - s.k) ** 2 - A).filter((x) => x - s.k > 0)[0]; }
   const H = 5 * s.p * s.q; return Math.min(...kokler((t) => -5 * t * t + 5 * (s.p + s.q) * t - H).filter((t) => t > 0));
 };
+S["mat-10-kok-bulma-kolay"] = (s) => {
+  if (s.kurgu === 1) return Math.max(...kokler((x) => (x - s.a) ** 2 - s.b * s.b));
+  if (s.kurgu === 2) { for (let d = -100; d <= 100; d++) { let ok = true; for (const x of [-3, 0, 2, 5]) if ((x + s.a) ** 2 - d !== x * x + 2 * s.a * x + s.c) ok = false; if (ok) return d; } return NaN; }
+  if (s.kurgu === 3) { const k = kokler((x) => (x - s.p) * (x - s.q)); return Math.max(...k) - Math.min(...k); }
+  if (s.kurgu === 4) { for (let c = -200; c <= 200; c++) if (s.r * s.r - (s.r + s.s) * s.r + c === 0) return c; return NaN; }
+  return kokler((x) => x * x - s.c - (s.n * s.n - s.c)).filter((x) => x > 0)[0];
+};
+S["mat-10-esitsizlik-okuma-kolay"] = (s) => {
+  let n = 0;
+  if (s.kurgu === 1) { for (let x = -100; x <= 100; x++) if ((x - s.p) * (x - s.q) < 0) n++; return n; }
+  if (s.kurgu === 2) { let en = -Infinity; for (let x = -100; x <= 100; x++) if ((x - s.a) * (x - s.b) <= 0) en = x; return en; }
+  if (s.kurgu === 3) { for (let x = -100; x <= 100; x++) if (x * x <= s.k * s.k) n++; return n; }
+  if (s.kurgu === 4) { for (let x = 1; x <= 100; x++) if (x * x > s.k * s.k) return x; return NaN; }
+  for (let x = -100; x <= 100; x++) if (-x * x + (s.a + s.b) * x - s.a * s.b > 0) n++; return n;
+};
 module.exports = S;

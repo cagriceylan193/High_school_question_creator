@@ -1,5 +1,6 @@
 // MATEMATİK · 10. sınıf (Maarif Nicelikler ve Değişimler: ikinci dereceden denklemler): kolay test kalıpları.
-// Cebir karolarıyla çarpanlara ayırma, ortak çarpan, tam kare ve iki kare farkı, köklerden denklem kurma; orta: sayfa numaraları, halı, çerçeve, kesilen kare ve yukarı atılan top
+// Cebir karolarıyla çarpanlara ayırma, ortak çarpan, tam kare ve iki kare farkı, köklerden denklem kurma, kare köklü denklem, tam kareye tamamlama,
+// grafikten kök ve eşitsizlik okuma; orta: sayfa numaraları, halı, çerçeve, kesilen kare ve yukarı atılan top
 // problemleri; zor: değişken değiştirerek çözülen denklemler
 // (t = x², u = x − 1, t = √x, rasyonel ifade), eşitsizliklerin tam sayı çözümleri (#306, 9-10
 // test payı). Metinler ve şekiller bu proje için özgündür. Cevapları tools/solvers-matematik-10-cebir-carpan.js
@@ -201,5 +202,61 @@
       ["Yukarı atılan bir topun t saniye sonraki yüksekliği h(t) = −5t² + {=5*(p+q)}t metredir. Top {=5*p*q} m yüksekliğe ilk kez kaçıncı saniyede ulaşır (şekil)?", "The height of a ball thrown upwards is h(t) = −5t² + {=5*(p+q)}t metres after t seconds. After how many seconds does it first reach a height of {=5*p*q} m (figure)?", "Die Höhe eines hochgeworfenen Balls nach t Sekunden ist h(t) = −5t² + {=5*(p+q)}t Meter. Nach wie vielen Sekunden erreicht er zum ersten Mal {=5*p*q} m (Abbildung)?"],
       [["−5t² + {=5*(p+q)}t = {=5*p*q} ⇒ t² − {=p+q}t + {=p*q} = 0", "−5t² + {=5*(p+q)}t = {=5*p*q} ⇒ t² − {=p+q}t + {=p*q} = 0", "−5t² + {=5*(p+q)}t = {=5*p*q} ⇒ t² − {=p+q}t + {=p*q} = 0"], ["t = {p} ya da t = {q}; ilk kez t = {y}", "t = {p} or t = {q}; first at t = {y}", "t = {p} oder t = {q}; zuerst bei t = {y}"]],
       { figure: (u, f) => duzlem(f, { x0: -1, x1: u.p + u.q + 1, y0: -5, y1: 5 * ((u.p + u.q) / 2) ** 2 + 10, izgara: false, yatay: [5 * u.p * u.q], egriler: [{ f: (t) => -5 * t * t + 5 * (u.p + u.q) * t, a: 0, b: u.p + u.q }], noktalar: [{ x: u.p, y: 5 * u.p * u.q, ad: "?", a: "end", dx: -8 }, { x: u.q, y: 5 * u.p * u.q }] }) }),
+  ]);
+
+  kalip("mat-10-kok-bulma-kolay", "mat-cebir", 10, 1, [
+    // 1: (x − a)² = b² biçimindeki denklem
+    K({ a: ar(1, 6), b: ar(1, 6) }, "a + b", ["a * b + 1", "a + b + 1", "2 * b", "a + 2 * b"], [],
+      ["(x − {a})² = {=b*b} denkleminin büyük kökü kaçtır (şekil)?", "What is the larger root of (x − {a})² = {=b*b} (figure)?", "Wie groß ist die größere Lösung von (x − {a})² = {=b*b} (Abbildung)?"],
+      [["x − {a} = {b} ya da x − {a} = −{b}", "x − {a} = {b} or x − {a} = −{b}", "x − {a} = {b} oder x − {a} = −{b}"], ["Büyük kök {a} + {b} = {y}", "The larger root is {a} + {b} = {y}", "Die größere Lösung ist {a} + {b} = {y}"]],
+      { figure: (u, f) => dogru(f, u.a - u.b - 1, u.a + u.b + 1, [[u.a, "a"], [u.a - u.b, ""], [u.a + u.b, ""]], { aralik: [[u.a - u.b, u.a + u.b]], not: dil(f, "a noktasına uzaklık " + u.b + " olan iki nokta", "two points at distance " + u.b + " from a", "zwei Punkte im Abstand " + u.b + " von a") }) }),
+    // 2: tam kareye tamamlama
+    K({ a: ar(2, 5), c: ar(1, 20) }, "a * a - c", ["a * a + c", "a * a", "2 * a", "a * a - c + 1"], ["c < a * a"],
+      ["x² + {=2*a}x + {c} = 0 denklemi (x + {a})² = d biçiminde yazılıyor. Şekildeki karolar (x + {a})² karesini gösteriyor. d kaçtır?", "The equation x² + {=2*a}x + {c} = 0 is written as (x + {a})² = d. The tiles in the figure show the square (x + {a})². What is d?", "Die Gleichung x² + {=2*a}x + {c} = 0 wird als (x + {a})² = d geschrieben. Die Kacheln zeigen das Quadrat (x + {a})². Wie groß ist d?"],
+      [["(x + {a})² = x² + {=2*a}x + {=a*a}", "(x + {a})² = x² + {=2*a}x + {=a*a}", "(x + {a})² = x² + {=2*a}x + {=a*a}"], ["x² + {=2*a}x = −{c} ⇒ (x + {a})² = {=a*a} − {c} = {y}", "x² + {=2*a}x = −{c} ⇒ (x + {a})² = {=a*a} − {c} = {y}", "x² + {=2*a}x = −{c} ⇒ (x + {a})² = {=a*a} − {c} = {y}"]],
+      { figure: (u, f) => karo(f, u.a, u.a) }),
+    // 3: grafikten köklerin okunması
+    K({ p: ar(-5, -1), q: ar(1, 5) }, "q - p", ["q", "0 - p", "q - p + 1", "q - p - 1"], ["q != 0 - p"],
+      ["Şekilde y = f(x) ikinci dereceden fonksiyonunun grafiği verilmiştir. f(x) = 0 denkleminin kökleri arasındaki uzaklık kaç birimdir?", "The figure shows the graph of the quadratic function y = f(x). How far apart are the roots of f(x) = 0?", "Die Abbildung zeigt den Graphen der quadratischen Funktion y = f(x). Wie weit liegen die Lösungen von f(x) = 0 auseinander?"],
+      [["Grafik x eksenini x = −{=-p} ve x = {q} noktalarında keser", "The graph crosses the x-axis at x = −{=-p} and x = {q}", "Der Graph schneidet die x-Achse bei x = −{=-p} und x = {q}"], ["Uzaklık {q} − (−{=-p}) = {y}", "Distance {q} − (−{=-p}) = {y}", "Abstand {q} − (−{=-p}) = {y}"]],
+      { figure: (u, f) => duzlem(f, { x0: u.p - 2, x1: u.q + 2, y0: -Math.ceil(((u.q - u.p) ** 2) / 8) - 1, y1: 5, egriler: [{ f: (x) => ((x - u.p) * (x - u.q)) / 2 }] }) }),
+    // 4: kökü bilinen denklemde sabit terim
+    K({ r: ar(1, 6), s: ar(2, 8) }, "r * s", ["r + s", "r * r", "s * s", "r * s + r"], ["r != s"],
+      ["x² − {=r+s}x + c = 0 denkleminin bir kökü {r} tür (şekil). c kaçtır?", "One root of x² − {=r+s}x + c = 0 is {r} (figure). What is c?", "Eine Lösung von x² − {=r+s}x + c = 0 ist {r} (Abbildung). Wie groß ist c?"],
+      [["x = {r} yazılır: {=r*r} − {=(r+s)*r} + c = 0", "Substitute x = {r}: {=r*r} − {=(r+s)*r} + c = 0", "Einsetzen von x = {r}: {=r*r} − {=(r+s)*r} + c = 0"], ["c = {=(r+s)*r} − {=r*r} = {y}", "c = {=(r+s)*r} − {=r*r} = {y}", "c = {=(r+s)*r} − {=r*r} = {y}"]],
+      { figure: (u, f) => { const s = f.svg(300, 150); s.add(f.rect(20, 45, 70, 44, "liq2"), f.rect(20, 45, 70, 44, "ln"), et(f, 55, 72, "x = " + u.r, { size: 13, cls: "b" }), f.arrow(94, 67, 120, 67, "ln", 6), f.rect(124, 45, 130, 44, "liq"), f.rect(124, 45, 130, 44, "ln"), et(f, 189, 72, "x² − " + (u.r + u.s) + "x + c", { size: 12 }), f.arrow(258, 67, 276, 67, "ln", 6), et(f, 290, 72, "0", { size: 13, cls: "b" }), et(f, 150, 126, dil(f, "kök denklemi sağlar", "a root satisfies the equation", "eine Lösung erfüllt die Gleichung"), { size: 11, cls: "mut" })); return s; } }),
+    // 5: karesi bilinen sayı
+    K({ n: ar(3, 12), c: ar(2, 30) }, "n", ["n * n", "n + 1", "2 * n", "n - 1"], ["n * n - c > 0"],
+      ["Pozitif bir sayının karesinden {c} çıkarılınca {=n*n-c} elde ediliyor (şekil). Sayı kaçtır?", "When {c} is subtracted from the square of a positive number, the result is {=n*n-c} (figure). What is the number?", "Subtrahiert man {c} vom Quadrat einer positiven Zahl, erhält man {=n*n-c} (Abbildung). Wie lautet die Zahl?"],
+      [["x² − {c} = {=n*n-c} ⇒ x² = {=n*n}", "x² − {c} = {=n*n-c} ⇒ x² = {=n*n}", "x² − {c} = {=n*n-c} ⇒ x² = {=n*n}"], ["x pozitif: x = {y}", "x is positive: x = {y}", "x ist positiv: x = {y}"]],
+      { figure: (u, f) => { const s = f.svg(300, 140), T = 240, w = Math.max(40, Math.min(T - 60, (T * u.c) / (u.n * u.n))); s.add(f.rect(30, 30, T, 34, "liq"), f.rect(30, 30, T, 34, "ln"), et(f, 150, 52, "x²", { size: 13, cls: "b" }), f.rect(30, 74, w, 34, "liq2"), f.rect(30, 74, w, 34, "ln"), f.rect(30 + w, 74, T - w, 34, "ln"), et(f, 30 + w / 2, 96, String(u.c), { size: 12 }), et(f, 30 + w + (T - w) / 2, 96, String(u.n * u.n - u.c), { size: 12 }), et(f, 150, 130, "x² = " + u.c + " + " + (u.n * u.n - u.c), { size: 11, cls: "mut" })); return s; } }),
+  ]);
+
+  kalip("mat-10-esitsizlik-okuma-kolay", "mat-cebir", 10, 1, [
+    // 1: grafikten f(x) < 0 tam sayıları
+    K({ p: ar(-5, 0), q: ar(1, 6) }, "q - p - 1", ["q - p", "q - p + 1", "q", "q - p - 2"], ["q - p >= 4", "q != q - p - 1"],
+      ["Şekilde y = f(x) ikinci dereceden fonksiyonunun grafiği verilmiştir. f(x) < 0 eşitsizliğini sağlayan kaç tam sayı vardır?", "The figure shows the graph of the quadratic function y = f(x). How many integers satisfy f(x) < 0?", "Die Abbildung zeigt den Graphen der quadratischen Funktion y = f(x). Wie viele ganze Zahlen erfüllen f(x) < 0?"],
+      [["Grafik {if:p < 0|−{=-p}|0} < x < {q} aralığında x ekseninin altındadır", "The graph is below the x-axis for {if:p < 0|−{=-p}|0} < x < {q}", "Der Graph liegt für {if:p < 0|−{=-p}|0} < x < {q} unter der x-Achse"], ["Aradaki tam sayılar: {y} tane", "Integers in between: {y}", "Ganze Zahlen dazwischen: {y}"]],
+      { figure: (u, f) => duzlem(f, { x0: u.p - 2, x1: u.q + 2, y0: -Math.ceil(((u.q - u.p) ** 2) / 8) - 1, y1: 5, egriler: [{ f: (x) => ((x - u.p) * (x - u.q)) / 2 }] }) }),
+    // 2: çarpanlı eşitsizliğin en büyük tam sayı çözümü
+    K({ a: ar(-4, 1), b: ar(2, 9) }, "b", ["b - 1", "b + 1", "2 * b", "b + 2"], ["a < b - 1", "a != 0"],
+      ["(x {if:a < 0|+ {=-a}|− {a}})(x − {b}) ≤ 0 eşitsizliğini sağlayan en büyük tam sayı kaçtır (şekil)?", "What is the largest integer satisfying (x {if:a < 0|+ {=-a}|− {a}})(x − {b}) ≤ 0 (figure)?", "Was ist die größte ganze Zahl, die (x {if:a < 0|+ {=-a}|− {a}})(x − {b}) ≤ 0 erfüllt (Abbildung)?"],
+      [["Çarpım iki kökün arasında negatif, köklerde sıfırdır: {if:a < 0|−{=-a}|{a}} ≤ x ≤ {b}", "The product is negative between the roots and zero at them: {if:a < 0|−{=-a}|{a}} ≤ x ≤ {b}", "Das Produkt ist zwischen den Nullstellen negativ und dort null: {if:a < 0|−{=-a}|{a}} ≤ x ≤ {b}"], ["En büyük tam sayı {y}", "The largest integer is {y}", "Die größte ganze Zahl ist {y}"]],
+      { figure: (u, f) => dogru(f, u.a - 2, u.b + 2, [[u.a, String(u.a).replace("-", "−")], [u.b, "b"]], { aralik: [[u.a, u.b]], not: dil(f, "işaret: +  |  −  |  +", "sign: +  |  −  |  +", "Vorzeichen: +  |  −  |  +") }) }),
+    // 3: x² ≤ k²
+    K({ k: ar(2, 7) }, "2 * k + 1", ["2 * k", "2 * k - 1", "k", "2 * k + 2"], [],
+      ["x² ≤ {=k*k} eşitsizliğini sağlayan kaç tam sayı vardır (şekil)?", "How many integers satisfy x² ≤ {=k*k} (figure)?", "Wie viele ganze Zahlen erfüllen x² ≤ {=k*k} (Abbildung)?"],
+      [["x² ≤ {=k*k} ⇔ −{k} ≤ x ≤ {k}", "x² ≤ {=k*k} ⇔ −{k} ≤ x ≤ {k}", "x² ≤ {=k*k} ⇔ −{k} ≤ x ≤ {k}"], ["−{k} ile {k} arasında sıfır dahil {y} tam sayı", "From −{k} to {k}, zero included: {y} integers", "Von −{k} bis {k}, die Null eingeschlossen: {y} ganze Zahlen"]],
+      { figure: (u, f) => duzlem(f, { x0: -u.k - 2, x1: u.k + 2, y0: -2, y1: (u.k + 1.5) ** 2, izgara: false, yatay: [u.k * u.k], egriler: [{ f: (x) => x * x }], noktalar: [{ x: -u.k, y: u.k * u.k }, { x: u.k, y: u.k * u.k }, { x: -u.k - 1.8, y: u.k * u.k, ad: "y = " + u.k * u.k, a: "start", dx: 0, dy: -8, nokta: false }] }) }),
+    // 4: x² > k² için en küçük pozitif tam sayı
+    K({ k: ar(2, 9) }, "k + 1", ["k", "k + 2", "k * k", "2 * k"], [],
+      ["x² > {=k*k} eşitsizliğini sağlayan en küçük pozitif tam sayı kaçtır (şekil)?", "What is the smallest positive integer satisfying x² > {=k*k} (figure)?", "Was ist die kleinste positive ganze Zahl, die x² > {=k*k} erfüllt (Abbildung)?"],
+      [["x² > {=k*k} ⇔ x < −{k} ya da x > {k}", "x² > {=k*k} ⇔ x < −{k} or x > {k}", "x² > {=k*k} ⇔ x < −{k} oder x > {k}"], ["{k} çözüm değildir (eşitlik); en küçük pozitif çözüm {y}", "{k} is not a solution (equality); the smallest positive solution is {y}", "{k} ist keine Lösung (Gleichheit); die kleinste positive Lösung ist {y}"]],
+      { figure: (u, f) => dogru(f, -u.k - 3, u.k + 3, [[-u.k, "−k"], [u.k, "k"]], { aralik: [[-u.k - 3, -u.k], [u.k, u.k + 3]], not: "x² > " + u.k * u.k }) }),
+    // 5: kârın pozitif olduğu üretim miktarları
+    K({ a: ar(1, 5), b: ar(5, 14) }, "b - a - 1", ["b - a", "b - a + 1", "b", "b - a - 2"], ["b - a >= 4"],
+      ["Bir atölyede günde x ürün yapılınca kâr K(x) = −x² + {=a+b}x − {=a*b} bin TL oluyor (şekil). Kârın pozitif olduğu kaç farklı x tam sayı değeri vardır?", "When a workshop makes x items a day, the profit is K(x) = −x² + {=a+b}x − {=a*b} thousand TL (figure). For how many integer values of x is the profit positive?", "Stellt eine Werkstatt x Stück am Tag her, beträgt der Gewinn K(x) = −x² + {=a+b}x − {=a*b} Tausend TL (Abbildung). Für wie viele ganzzahlige x ist der Gewinn positiv?"],
+      [["K(x) = −(x − {a})(x − {b}) > 0 ⇔ {a} < x < {b}", "K(x) = −(x − {a})(x − {b}) > 0 ⇔ {a} < x < {b}", "K(x) = −(x − {a})(x − {b}) > 0 ⇔ {a} < x < {b}"], ["Aradaki tam sayılar: {y} tane", "Integers in between: {y}", "Ganze Zahlen dazwischen: {y}"]],
+      { figure: (u, f) => duzlem(f, { x0: -1, x1: u.b + 2, y0: -6, y1: ((u.b - u.a) / 2) ** 2 + 2, izgara: false, egriler: [{ f: (x) => -(x - u.a) * (x - u.b), a: 0, b: u.b + 1.5 }], noktalar: [{ x: u.a, y: 0 }, { x: u.b, y: 0 }, { x: (u.a + u.b) / 2, y: ((u.b - u.a) / 2) ** 2, ad: "K(x)", a: "middle", dx: 0, dy: -14, nokta: false }] }) }),
   ]);
 })();
