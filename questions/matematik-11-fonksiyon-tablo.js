@@ -31,7 +31,7 @@
   const P5 = [31524, 24153, 45132, 53214, 25413, 41532, 35421, 52134, 23451, 51423];
   // değer tabloları: her tablo [[başlık, değerler...], [ad, değerler...], ...]
   const tablo = (f, ...tb) => {
-    const n = Math.max(...tb.map((t) => t[0].length - 1)), lw = 62, cw = Math.min(52, 250 / n), rh = 25, W = lw + cw * n + 8;
+    const n = Math.max(...tb.map((t) => t[0].length - 1)), lw = 62, cw = Math.min(tb.some((t) => t.some((r) => r.slice(1).some((h) => String(h).length > 6))) ? 62 : 52, 250 / n), rh = 25, W = lw + cw * n + 8;
     const s = f.svg(W, tb.reduce((h, t) => h + t.length * rh + 14, -6));
     let y = 4;
     tb.forEach((t) => {
