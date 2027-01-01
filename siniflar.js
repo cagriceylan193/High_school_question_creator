@@ -725,5 +725,7 @@
     "matematik-11-veri-oran.js": "11 ayt",
     "matematik-11-dortgen-kesit.js": "11 ayt",
     "matematik-11-log-hata.js": "11 ayt",
+    "matematik-11-ustel-hata.js": "11 ayt",
+    "matematik-11-trig-oran.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
