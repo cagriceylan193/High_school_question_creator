@@ -1462,4 +1462,8 @@ QB.curriculum({
   "mat-11-fonksiyon-surec-orta": 11,
   "mat-11-fonksiyon-surec-zor": 11,
   "yazili-mat-11-fonksiyon-surec": 11,
+  "mat-11-log-surec-kolay": 11,
+  "mat-11-log-surec-orta": 11,
+  "mat-11-log-surec-zor": 11,
+  "yazili-mat-11-log-surec": 11,
 });
