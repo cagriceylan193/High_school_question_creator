@@ -692,11 +692,6 @@
     "matematik-10-geometri-acik.js": "10",
     "matematik-9-kume-acik.js": "9",
     "matematik-9-mutlak-acik.js": "9",
-<<<<<<< HEAD
-    "matematik-10-veri-acik.js": "10",
-    "matematik-9-kati-acik.js": "9",
-=======
     "matematik-9-veri-acik.js": "9",
->>>>>>> gelistirme/306-a4
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
