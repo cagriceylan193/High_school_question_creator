@@ -35,7 +35,7 @@ S["mat-11-dortgen-tasarim-zor"] = (s) => {
   if (s.kurgu === 4) { const { W, H, p, q } = s, O = [W / 2, H / 2]; const solAlan = (x) => { const g = (y) => x + ((O[0] - x) * y) / O[1]; let t = 0; const n = 20000; for (let i = 0; i < n; i++) { const y = ((i + 0.5) * H) / n, en = y > H - q ? W - p : W; t += Math.min(Math.max(g(y), 0), en) * (H / n); } return t; }; return yuv(kok((x) => solAlan(x) - (W * H - p * q) / 2, 0, W / 2), 2); }
   { const n = s.n, ic = 180 - 360 / n, delik = 360 - 2 * ic; let p = [0, 0], yol = 0, d = 0, m = 0; do { p = [p[0] + s.a * yon(d)[0], p[1] + s.a * yon(d)[1]]; yol += s.a; d += 180 - delik; m++; } while (Math.hypot(...p) > 1e-6 && m < 100); return yuv(yol, 5); }
 };
-S["yazili-mat-11-dortgen-tasarim"] = { parts: (() => {
+S["yazili-mat-11-dortgen-tasarimi"] = { parts: (() => {
   const bes = (s) => [[0, 0], [s.a, 0], [s.a, s.b - s.y2], [s.a - s.x, s.b], [0, s.b]];
   // AE: DE ile CE'nin dik olduğu küçük kök
   const ae = (s) => kok((x) => (-x) * (s.a - x) + s.b * s.b, 0, s.a / 2);
