@@ -771,6 +771,7 @@
     "matematik-11-dortgen-yorum.js",
     "matematik-11-log-yorum.js",
     "matematik-11-cokgen-yorum.js",
+    "matematik-11-veri-surec.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

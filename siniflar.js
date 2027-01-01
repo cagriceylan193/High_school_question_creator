@@ -771,5 +771,6 @@
     "matematik-11-dortgen-yorum.js": "11 ayt",
     "matematik-11-log-yorum.js": "11 ayt",
     "matematik-11-cokgen-yorum.js": "11 ayt",
+    "matematik-11-veri-surec.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
