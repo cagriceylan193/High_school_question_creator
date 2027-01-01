@@ -52,4 +52,11 @@ S["mat-10-analitik-model-zor"] = (s) => {
   if (s.kurgu === 4) { const A = [s.x0 + s.t1, s.s * s.t1], B = [s.x0 + s.t2, s.s * s.t2]; for (let x = -50; x <= 50; x++) if (Math.abs((A[1] - 0) * (B[0] - x) - (B[1] - 0) * (A[0] - x)) < 1e-9) return x; return NaN; }
   const p = [3, 5, 8, 6][s.i - 1] * s.k, q = [4, 12, 6, 8][s.i - 1] * s.k, A = [s.a1, s.a2], B = [s.a1 + p, s.a2], C = [s.a1, s.a2 + q]; return Math.round((uz(A, B) + uz(B, C) + uz(C, A)) * 1e9) / 1e9;
 };
+S["mat-10-trig-aci-kolay"] = (s) => {
+  if (s.kurgu === 1) { const h = 2 * s.k, B = [h * Math.cos(dr(30)), h * Math.sin(dr(30))]; return Math.round(B[1] * 1e9) / 1e9; }
+  if (s.kurgu === 2) return Math.round(s.d * Math.tan(dr(45)) * 1e9) / 1e9;
+  if (s.kurgu === 3) { const [p, q, c] = uclu[s.i - 1], B = [0, s.k * p], A = [s.k * q, 0]; return Math.round((c * uz(B, [0, 0])) / uz(A, B) * 1e9) / 1e9; }
+  if (s.kurgu === 4) { const A = dr(30), B = dr(90), C = Math.PI - A - B, Ap = [0, 0], Cp = [s.b, 0], t = (s.b * Math.sin(C)) / Math.sin(A + C), Bp = [t * Math.cos(A), t * Math.sin(A)]; return Math.round(uz(Bp, Cp) * 1e9) / 1e9; }
+  const [p, q, c] = uclu[s.i - 1], a = Math.acos(q / c); return Math.round(s.k * c * Math.sin(a) * 1e9) / 1e9;
+};
 module.exports = S;

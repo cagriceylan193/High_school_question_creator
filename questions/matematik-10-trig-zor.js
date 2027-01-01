@@ -142,6 +142,34 @@
       { figure: (u, f) => ucAci(f, [3, 5, 7, 8, 5, 16][u.i - 1], [8, 8, 15, 15, 21, 21][u.i - 1], 60, { adAB: cm([3, 5, 7, 8, 5, 16][u.i - 1]), adAC: cm([8, 8, 15, 15, 21, 21][u.i - 1]), adBC: "?", aciA: "60°" }) }),
   ]);
 
+  kalip("mat-10-trig-aci-kolay", "mat-trigonometri", 10, 1, [
+    // 1: 30° karşısındaki dik kenar
+    K({ k: ar(2, 15) }, "k", ["2 * k", "k + 1", "3 * k", "k + 2"], [],
+      ["C açısı dik olan ABC üçgeninde A açısı 30° ve |AB| = {=2*k} cm dir (şekil). |BC| kaç cm dir? (sin 30° = 1/2)", "In triangle ABC with a right angle at C, angle A is 30° and |AB| = {=2*k} cm (figure). How long is |BC|, in cm? (sin 30° = 1/2)", "Im Dreieck ABC mit rechtem Winkel bei C ist der Winkel A 30° und |AB| = {=2*k} cm (Abbildung). Wie lang ist |BC|, in cm? (sin 30° = 1/2)"],
+      [["sin 30° = |BC| / |AB|", "sin 30° = |BC| / |AB|", "sin 30° = |BC| / |AB|"], ["|BC| = {=2*k} · 1/2 = {y}", "|BC| = {=2*k} · 1/2 = {y}", "|BC| = {=2*k} · 1/2 = {y}"]],
+      { figure: (u, f) => dikU(f, 1, Math.sqrt(3), { karsi: "x", hip: cm(2 * u.k), aciAd: "30°" }) }),
+    // 2: 45° ile ağacın boyu
+    K({ d: ar(4, 30) }, "d", ["2 * d", "d + 1", "d / 2 + d", "d + 2"], ["d % 2 == 0"],
+      ["Yere uzanan bir kişi, kendisinden {d} m uzaktaki ağacın tepesini yerle 45° lik açıyla görüyor (şekil). Ağacın boyu kaç m dir? (tan 45° = 1)", "A person lying on the ground sees the top of a tree {d} m away at a 45° angle to the ground (figure). How tall is the tree, in m? (tan 45° = 1)", "Eine auf dem Boden liegende Person sieht die Spitze eines {d} m entfernten Baums unter 45° zum Boden (Abbildung). Wie hoch ist der Baum, in m? (tan 45° = 1)"],
+      [["tan 45° = ağacın boyu / uzaklık", "tan 45° = tree height / distance", "tan 45° = Baumhöhe / Abstand"], ["Boy = {d} · 1 = {y}", "Height = {d} · 1 = {y}", "Höhe = {d} · 1 = {y}"]],
+      { figure: (u, f) => { const T = tuval(f, 300, 220), G = [60, 185], A = [230, 185], Tp = [230, 35]; T.cz([20, 185], [285, 185]).cz(A, Tp, "plot").cz(G, Tp, "dash").dik(A, G, Tp, 8).nok(G).nok(Tp); T.s.add(f.circle(230, 30, 18, "liq2")); aci(T, G, A, Tp, 26, "45°"); T.orta(G, A, u.d + " m", 14); T.orta(A, Tp, "h", 12); return T.s; } }),
+    // 3: kenarlardan sinüs
+    K({ i: ar(1, 4), k: ar(1, 3) }, "pick(i, 3, 5, 8, 7)", ["pick(i, 4, 12, 15, 24)", "pick(i, 5, 13, 17, 25)", "pick(i, 3, 5, 8, 7) + 1", "k * pick(i, 3, 5, 8, 7) + 2"], ["k * pick(i, 3, 5, 8, 7) + 2 != pick(i, 4, 12, 15, 24)", "k * pick(i, 3, 5, 8, 7) + 2 != pick(i, 5, 13, 17, 25)"],
+      ["C açısı dik olan ABC üçgeninde |BC| = {=k*pick(i,3,5,8,7)} cm ve |AB| = {=k*pick(i,5,13,17,25)} cm dir (şekil). {=pick(i,5,13,17,25)} · sin A kaçtır?", "In triangle ABC with a right angle at C, |BC| = {=k*pick(i,3,5,8,7)} cm and |AB| = {=k*pick(i,5,13,17,25)} cm (figure). What is {=pick(i,5,13,17,25)} · sin A?", "Im Dreieck ABC mit rechtem Winkel bei C ist |BC| = {=k*pick(i,3,5,8,7)} cm und |AB| = {=k*pick(i,5,13,17,25)} cm (Abbildung). Wie groß ist {=pick(i,5,13,17,25)} · sin A?"],
+      [["sin A = |BC| / |AB| = {=k*pick(i,3,5,8,7)} / {=k*pick(i,5,13,17,25)} = {=pick(i,3,5,8,7)}/{=pick(i,5,13,17,25)}", "sin A = |BC| / |AB| = {=k*pick(i,3,5,8,7)} / {=k*pick(i,5,13,17,25)} = {=pick(i,3,5,8,7)}/{=pick(i,5,13,17,25)}", "sin A = |BC| / |AB| = {=k*pick(i,3,5,8,7)} / {=k*pick(i,5,13,17,25)} = {=pick(i,3,5,8,7)}/{=pick(i,5,13,17,25)}"], ["{=pick(i,5,13,17,25)} · sin A = {y}", "{=pick(i,5,13,17,25)} · sin A = {y}", "{=pick(i,5,13,17,25)} · sin A = {y}"]],
+      { figure: (u, f) => dikU(f, [3, 5, 8, 7][u.i - 1], [4, 12, 15, 24][u.i - 1], { karsi: cm(u.k * [3, 5, 8, 7][u.i - 1]), hip: cm(u.k * [5, 13, 17, 25][u.i - 1]), aciAd: "A", not: dil(f, "sin A = karşı / hipotenüs", "sin A = opposite / hypotenuse", "sin A = Gegenkathete / Hypotenuse") }) }),
+    // 4: sinüs teoremiyle kenar
+    K({ b: ar(4, 30, 2) }, "b / 2", ["b", "2 * b", "b / 2 + 1", "b / 2 + 2"], [],
+      ["ABC üçgeninde sin A = 1/2, sin B = 1 ve |AC| = {b} cm dir (şekil). Sinüs teoremine göre |BC| kaç cm dir?", "In triangle ABC, sin A = 1/2, sin B = 1 and |AC| = {b} cm (figure). By the law of sines, how long is |BC|, in cm?", "Im Dreieck ABC ist sin A = 1/2, sin B = 1 und |AC| = {b} cm (Abbildung). Wie lang ist |BC| nach dem Sinussatz, in cm?"],
+      [["|BC| / sin A = |AC| / sin B", "|BC| / sin A = |AC| / sin B", "|BC| / sin A = |AC| / sin B"], ["|BC| = {b} · (1/2) / 1 = {y}", "|BC| = {b} · (1/2) / 1 = {y}", "|BC| = {b} · (1/2) / 1 = {y}"]],
+      { figure: (u, f) => ucAci(f, Math.sqrt(3), 2, 30, { adAC: cm(u.b), adBC: "x", aciA: "A", aciB: "B" }) }),
+    // 5: kosinüsten sinüs
+    K({ i: ar(1, 4), k: v(1, 2) }, "k * pick(i, 3, 5, 8, 7)", ["k * pick(i, 4, 12, 15, 24)", "k * pick(i, 5, 13, 17, 25)", "k * pick(i, 3, 5, 8, 7) + k", "k * (pick(i, 5, 13, 17, 25) - pick(i, 4, 12, 15, 24)) + 10"], [],
+      ["Dar açı A için cos A = {=pick(i,4,12,15,24)}/{=pick(i,5,13,17,25)} tir (şekil). {=k*pick(i,5,13,17,25)} · sin A kaçtır?", "For an acute angle A, cos A = {=pick(i,4,12,15,24)}/{=pick(i,5,13,17,25)} (figure). What is {=k*pick(i,5,13,17,25)} · sin A?", "Für einen spitzen Winkel A gilt cos A = {=pick(i,4,12,15,24)}/{=pick(i,5,13,17,25)} (Abbildung). Wie groß ist {=k*pick(i,5,13,17,25)} · sin A?"],
+      [["Komşu kenar {=pick(i,4,12,15,24)}, hipotenüs {=pick(i,5,13,17,25)} ⇒ karşı kenar {=pick(i,3,5,8,7)} (Pisagor)", "Adjacent {=pick(i,4,12,15,24)}, hypotenuse {=pick(i,5,13,17,25)} ⇒ opposite {=pick(i,3,5,8,7)} (Pythagoras)", "Ankathete {=pick(i,4,12,15,24)}, Hypotenuse {=pick(i,5,13,17,25)} ⇒ Gegenkathete {=pick(i,3,5,8,7)} (Pythagoras)"], ["sin A = {=pick(i,3,5,8,7)}/{=pick(i,5,13,17,25)}; {=k*pick(i,5,13,17,25)} · sin A = {y}", "sin A = {=pick(i,3,5,8,7)}/{=pick(i,5,13,17,25)}; {=k*pick(i,5,13,17,25)} · sin A = {y}", "sin A = {=pick(i,3,5,8,7)}/{=pick(i,5,13,17,25)}; {=k*pick(i,5,13,17,25)} · sin A = {y}"]],
+      { figure: (u, f) => dikU(f, [3, 5, 8, 7][u.i - 1], [4, 12, 15, 24][u.i - 1], { komsu: String([4, 12, 15, 24][u.i - 1]), hip: String([5, 13, 17, 25][u.i - 1]), karsi: "x", aciAd: "A", ad: ["A", "", ""] }) }),
+  ]);
+
   kalip("mat-10-trig-karma-zor", "mat-trigonometri", 10, 3, [
     // 1: ortak dik kenarlı iki dik üçgen
     K({ p: v(2, 3, 5), q: ar(2, 6), r: ar(3, 12), k: ar(2, 5) }, "k * p", ["k * q", "k * r", "k * (r - q)", "k * p + k"], ["r > q", "p == 1 || q % p != 0", "p == 1 || r % p != 0", "4 * p >= r"],
