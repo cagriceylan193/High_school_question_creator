@@ -2145,4 +2145,12 @@ QB.curriculum({
   "yazili-madde-kutle-hacim-grafik-iki-madde": 0,  // özkütle Maarif programında yok (TYT)
   "yazili-madde-kilcal-boru-yukseklik": 0,  // kılcallık Maarif programında yok (TYT)
   "yazili-madde-ici-bos-cisim-bosluk": 0,  // özkütle Maarif programında yok (TYT)
+  // --- questions/fizik-basinc-aile403-acik.js (#403) ---
+  "yazili-basinc-u-borusu-iki-sivi": 9,  // FİZ.9.3.2 durgun sıvılarda basınç: U borusunda iki sıvı (açık uçlu)
+  "yazili-basinc-barometre-yukseklik": 9,  // FİZ.9.3.4 açık hava basıncı: barometre ve yükseklik (açık uçlu)
+  "yazili-basinc-kapak-kuvveti": 9,  // FİZ.9.3.2 durgun sıvılarda basınç kuvveti: düşey kapak (açık uçlu)
+  // --- questions/fizik-manyetizma-aile403-acik.js (#403) ---
+  "yazili-manyetizma-yayli-cubuk-denge": 11,  // FİZ.11.2.8 manyetik kuvvet: yaylı çubukta denge (açık uçlu)
+  "yazili-manyetizma-motor-cerceve-kuvvet": 11,  // FİZ.11.2.9 elektrik motoru ilkesi: çerçevede kuvvet çifti (açık uçlu)
+  "yazili-manyetizma-iki-makara-alan": 11,  // FİZ.11.2.6 akım makarasının içindeki alan: iki makara (açık uçlu)
 });

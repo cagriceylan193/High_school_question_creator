@@ -687,6 +687,8 @@
     "fizik-kaldirma-aile403-acik.js",
     "fizik-vektor-aile403-acik.js",
     "fizik-madde-aile403-acik.js",
+    "fizik-basinc-aile403-acik.js",
+    "fizik-manyetizma-aile403-acik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

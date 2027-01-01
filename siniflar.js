@@ -687,5 +687,7 @@
     "fizik-kaldirma-aile403-acik.js": "9",
     "fizik-vektor-aile403-acik.js": "9",
     "fizik-madde-aile403-acik.js": "*",
+    "fizik-basinc-aile403-acik.js": "9",
+    "fizik-manyetizma-aile403-acik.js": "11",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
