@@ -1190,4 +1190,8 @@ QB.curriculum({
   "mat-11-trig-tablo-orta": 11,
   "mat-11-trig-tablo-zor": 11,
   "yazili-mat-11-trig-tablo": 11,
+  "mat-11-veri-proje-kolay": 11,
+  "mat-11-veri-proje-orta": 11,
+  "mat-11-veri-proje-zor": 11,
+  "yazili-mat-11-veri-proje": 11,
 });
