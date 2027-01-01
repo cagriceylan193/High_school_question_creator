@@ -140,7 +140,7 @@
   const FJ = "pick(j, (h0 + h1) / 2, h1, (h1 + h2) / 2)";
   kalip("mat-11-fonksiyon-oran-zor", "mat-fonksiyon", 11, 3, [
     // ardışık toplamların oranından tabanı, toplamdan katsayıyı bulma
-    K({ A: ar(2, 12), t: v(2, 3) }, "A * pow(t, 5)", ["A * pow(t, 4)", "A * (t + t * t) * t * t", "A * (t + t * t) * t * t * t", "A * pow(t, 6)"], ["A * pow(t, 5) <= 1500"],
+    K({ A: ar(2, 30), t: v(2, 3) }, "A * pow(t, 5)", ["A * pow(t, 4)", "A * (t + t * t) * t * t", "A * (t + t * t) * t * t * t", "A * pow(t, 6)"], ["A * pow(t, 5) <= 1500"],
       ["f(x) = k · b<sup>x</sup> (b &gt; 0) fonksiyonu için (f(3) + f(4)) / (f(1) + f(2)) = {=t*t} ve f(1) + f(2) = {=A*(t+t*t)} olduğuna göre f(5) kaçtır?", "For f(x) = k · b<sup>x</sup> (b &gt; 0) we have (f(3) + f(4)) / (f(1) + f(2)) = {=t*t} and f(1) + f(2) = {=A*(t+t*t)}. What is f(5)?", "Für f(x) = k · b<sup>x</sup> (b &gt; 0) gilt (f(3) + f(4)) / (f(1) + f(2)) = {=t*t} und f(1) + f(2) = {=A*(t+t*t)}. Wie groß ist f(5)?"],
       [["f(3) + f(4) = b<sup>2</sup> · (f(1) + f(2)) olduğundan oran b<sup>2</sup> = {=t*t}, b = {t}", "Since f(3) + f(4) = b<sup>2</sup> · (f(1) + f(2)), the ratio is b<sup>2</sup> = {=t*t}, so b = {t}", "Wegen f(3) + f(4) = b<sup>2</sup> · (f(1) + f(2)) ist das Verhältnis b<sup>2</sup> = {=t*t}, also b = {t}"], "f(1) + f(2) = k · ({t} + {=t*t}) = {=A*(t+t*t)} ⇒ k = {A}", "f(5) = {A} · {t}<sup>5</sup> = {y}"], { decimals: 1 }),
     // toplam maliyet doğrularından ortalama maliyet oranı
