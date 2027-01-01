@@ -1449,4 +1449,6 @@ QB.curriculum({
   "mat-10-veri-cikarim-zor": 10,
   "mat-10-parabol-okuma-kolay": 10,
   "mat-10-karekok-rasyonel-kolay": 10,
+  "mat-10-grafik-donusum-kolay": 10,
+  "mat-10-fonksiyon-model-kolay": 10,
 });
