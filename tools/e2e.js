@@ -731,6 +731,8 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       if (!groups.length || groups.some((g, i) => !g.includes(String(i + 1)))) fail(`şık grupları: adsız grup (${JSON.stringify(groups)})`);
       // Sekmeler
       for (const [url, a, b, pb] of [["ogretmen.html", "tab-key", "tab-preview", "panel-preview"], ["hesap.html", "tabLogin", "tabRegister", "registerForm"]]) {
+        // Kayıt sekmesi, e-posta kaydı açıkken denenir (config.js → emailSignup)
+        if (url === "hesap.html") await page.route("**/config.js", (r) => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(ROOT, "config.js"), "utf8").replace("emailSignup: false", "emailSignup: true") }));
         await page.goto(BASE + url);
         await page.focus("#" + a);
         await page.keyboard.press("ArrowRight");
@@ -740,6 +742,13 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
         }, [a, b, pb]);
         if (t.focus !== b || t.sel !== "true" || t.tab.join() !== "-1,0" || !t.panel || t.role !== "tabpanel" || t.lab !== b || t.ctl !== pb) fail(`sekmeler (${url}): ${JSON.stringify(t)}`);
       }
+      // E-posta kaydı kapalı: kayıt formu görünmez, signUp reddeder, giriş ve e-postasız hesap açık
+      await page.unroute("**/config.js");
+      await page.route("**/config.js", (r) => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(ROOT, "config.js"), "utf8").replace("emailSignup: true", "emailSignup: false") }));
+      await page.goto(BASE + "hesap.html");
+      const kapali = await page.evaluate(async () => ({ sekme: document.getElementById("tabRegister").offsetParent, form: document.getElementById("registerForm").offsetParent, giris: !!document.getElementById("loginForm").offsetParent, yerel: !!document.getElementById("signupForm").offsetParent, hata: await QBC.signUp({ name: "x", email: "x@example.com", password: "123456" }).then(() => "", (e) => e.code) }));
+      if (kapali.sekme || kapali.form || !kapali.giris || !kapali.yerel || kapali.hata !== "qb/signup-closed") fail(`e-posta kaydı kapalı: ${JSON.stringify(kapali)}`);
+      await page.unroute("**/config.js");
       await ctx.close();
       // Dokunma hedefleri (320 px dokunmatik)
       const m = await browser.newContext({ ...devices["iPhone SE"], reducedMotion: "reduce" });

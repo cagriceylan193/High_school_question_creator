@@ -1,7 +1,7 @@
 // Gizlilik ve aydınlatma metni (gizlilik.html). {owner}, {contact} → config.js
 // Bu metin sitenin gerçekte topladığı verilere göre yazılmıştır; site değişirse güncelleyin.
 globalThis.QB_PRIVACY = {
-  updated: "2026-11-29",
+  updated: "2027-01-01",
   tr: {
     title: "Gizlilik ve aydınlatma metni",
     ownerFallback: "Bu siteyi yayınlayan öğretmen",
@@ -10,6 +10,7 @@ globalThis.QB_PRIVACY = {
     body: `
 <h2>Kısaca</h2>
 <p>Siteyi hesap açmadan veya <b>e-postasız hesapla</b> kullanırsan hiçbir bilgin bir sunucuya gönderilmez; her şey kendi tarayıcında kalır. Sadece <b>e-posta ile hesap</b> açarsan aşağıdaki veriler Google Firebase'de saklanır. Reklam, analiz veya izleme çerezi kullanılmaz.</p>
+<p data-needs="signupClosed">Şu an e-posta ile yeni hesap açılamıyor; aşağıdakiler daha önce açılmış e-posta hesapları için geçerlidir.</p>
 
 <h2>Veri sorumlusu</h2>
 <p>{owner}. İletişim: {contact}.</p>
@@ -59,6 +60,7 @@ globalThis.QB_PRIVACY = {
     body: `
 <h2>In short</h2>
 <p>If you use the site without an account or with an <b>account without email</b>, nothing is sent to a server; everything stays in your own browser. Only if you create an <b>email account</b> is the data below stored in Google Firebase. No advertising, analytics or tracking cookies are used.</p>
+<p data-needs="signupClosed">New email accounts cannot be created at the moment; the following applies to email accounts created earlier.</p>
 
 <h2>Data controller</h2>
 <p>{owner}. Contact: {contact}.</p>
@@ -108,6 +110,7 @@ globalThis.QB_PRIVACY = {
     body: `
 <h2>Kurz gesagt</h2>
 <p>Wenn du die Seite ohne Konto oder mit einem <b>Konto ohne E-Mail</b> nutzt, wird nichts an einen Server geschickt; alles bleibt in deinem eigenen Browser. Nur wenn du ein <b>E-Mail-Konto</b> anlegst, werden die unten genannten Daten bei Google Firebase gespeichert. Es werden keine Werbe-, Analyse- oder Tracking-Cookies verwendet.</p>
+<p data-needs="signupClosed">Zurzeit können keine neuen E-Mail-Konten angelegt werden; das Folgende gilt für früher angelegte E-Mail-Konten.</p>
 
 <h2>Verantwortlicher</h2>
 <p>{owner}. Kontakt: {contact}.</p>

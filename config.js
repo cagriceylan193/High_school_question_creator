@@ -30,6 +30,10 @@ globalThis.QB_CONFIG = {
     appId: "1:103963102137:web:a0e92c7f04a4c9edbb4468",
   },
 
+  // E-posta ile YENİ hesap açma. false: kayıt formu gizlenir, eski hesaplar girmeye devam eder, yeni gelenler
+  // e-postasız hesap açar. Açmadan önce aşağıdaki privacyOwner ve privacyContact alanlarını doldurun (KVKK).
+  emailSignup: false,
+
   // Yapay zekâ asistanı: worker/ klasöründeki ara sunucunun adresi
   // (ör. "https://soru-ureteci-asistan.ADINIZ.workers.dev"). Boşsa asistan görünmez.
   assistant: {

@@ -57,7 +57,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Hesap nasıl çalışır?",
-      a: "<a href=\"hesap.html\">Hesabım</a> sayfasında iki seçenek var. <b>E-posta ile hesap:</b> her cihazdan aynı e-posta ve şifreyle girersin, sınavların bulutta saklanır; şifreni unutursan sıfırlama bağlantısı istenebilir. <b>E-postasız hesap:</b> e-posta vermeden açılır, geçmişin yalnızca o cihazdaki tarayıcıda durur (başka cihaza “Yedek indir / Yedek yükle” ile taşınır). İki durumda da “Cevapları kontrol et”e bastığın her sınav kaydedilir; tarihi, puanı ve konuları listelenir ve şekilleriyle tekrar incelenebilir. E-postasız hesaptaki sınavlarını sonradan e-posta hesabına aktarabilirsin.",
+      a: "<a href=\"hesap.html\">Hesabım</a> sayfasında iki seçenek var. <b>E-posta ile hesap:</b> her cihazdan aynı e-posta ve şifreyle girersin, sınavların bulutta saklanır; şifreni unutursan sıfırlama bağlantısı istenebilir. <b>E-postasız hesap:</b> e-posta vermeden açılır, geçmişin yalnızca o cihazdaki tarayıcıda durur (başka cihaza “Yedek indir / Yedek yükle” ile taşınır). İki durumda da “Cevapları kontrol et”e bastığın her sınav kaydedilir; tarihi, puanı ve konuları listelenir ve şekilleriyle tekrar incelenebilir. E-postasız hesaptaki sınavlarını sonradan e-posta hesabına aktarabilirsin. <span data-needs=\"signupClosed\">E-postayla yeni hesap açma şimdilik kapalı; eski hesaplar girebilir.</span>",
     },
     {
       q: "Soruları PDF olarak nasıl indiririm?",
@@ -128,7 +128,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "How does the account work?",
-      a: "The <a href=\"hesap.html\">My account</a> page has two options. <b>Email account:</b> sign in from any device with the same email and password; your exams are stored in the cloud, and you can request a reset link if you forget your password. <b>Account without email:</b> no email needed; your history stays only in the browser on that device (move it with “Download backup / Load backup”). Either way, every exam you check with “Check answers” is saved with its date, score and topics, and you can review it again with its diagrams. You can later copy exams from an account without email into an email account.",
+      a: "The <a href=\"hesap.html\">My account</a> page has two options. <b>Email account:</b> sign in from any device with the same email and password; your exams are stored in the cloud, and you can request a reset link if you forget your password. <b>Account without email:</b> no email needed; your history stays only in the browser on that device (move it with “Download backup / Load backup”). Either way, every exam you check with “Check answers” is saved with its date, score and topics, and you can review it again with its diagrams. You can later copy exams from an account without email into an email account. <span data-needs=\"signupClosed\">New email accounts are closed for now; existing ones can still sign in.</span>",
     },
     {
       q: "How do I download the questions as a PDF?",
@@ -199,7 +199,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Wie funktioniert das Konto?",
-      a: "Auf der Seite <a href=\"hesap.html\">Mein Konto</a> gibt es zwei Möglichkeiten. <b>E-Mail-Konto:</b> Du meldest dich auf jedem Gerät mit derselben E-Mail und demselben Passwort an; deine Prüfungen werden in der Cloud gespeichert, und bei vergessenem Passwort kannst du einen Link anfordern. <b>Konto ohne E-Mail:</b> ohne E-Mail-Adresse; dein Verlauf bleibt nur im Browser dieses Geräts (mit „Sicherung herunterladen / laden“ übertragbar). In beiden Fällen wird jede mit „Antworten prüfen“ abgeschlossene Prüfung mit Datum, Ergebnis und Themen gespeichert und kann samt Abbildungen erneut angesehen werden. Prüfungen aus einem Konto ohne E-Mail kannst du später in ein E-Mail-Konto übernehmen.",
+      a: "Auf der Seite <a href=\"hesap.html\">Mein Konto</a> gibt es zwei Möglichkeiten. <b>E-Mail-Konto:</b> Du meldest dich auf jedem Gerät mit derselben E-Mail und demselben Passwort an; deine Prüfungen werden in der Cloud gespeichert, und bei vergessenem Passwort kannst du einen Link anfordern. <b>Konto ohne E-Mail:</b> ohne E-Mail-Adresse; dein Verlauf bleibt nur im Browser dieses Geräts (mit „Sicherung herunterladen / laden“ übertragbar). In beiden Fällen wird jede mit „Antworten prüfen“ abgeschlossene Prüfung mit Datum, Ergebnis und Themen gespeichert und kann samt Abbildungen erneut angesehen werden. Prüfungen aus einem Konto ohne E-Mail kannst du später in ein E-Mail-Konto übernehmen. <span data-needs=\"signupClosed\">Neue E-Mail-Konten sind zurzeit nicht möglich; bestehende können sich weiter anmelden.</span>",
     },
     {
       q: "Wie lade ich die Aufgaben als PDF herunter?",
