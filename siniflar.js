@@ -779,5 +779,6 @@
     "matematik-11-dortgen-surec.js": "11 ayt",
     "matematik-11-trig-surec.js": "11 ayt",
     "matematik-11-fonksiyon-surec.js": "11 ayt",
+    "matematik-11-ustel-duzenek.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
