@@ -1,5 +1,5 @@
 // Matematik · 10. sınıf üçgen (açık uçlu) için bağımsız çözücüler: üçgenleri koordinat düzlemine yerleştirir,
-// alanları köşe koordinatlarından, uzunlukları uzaklıktan, açıları vektörlerden hesaplar; çubuklarda c'yi tarar.
+// alanları köşe koordinatlarından, uzunlukları uzaklıktan hesaplar; eşit uzaklıktaki noktayı tarayarak bulur.
 const S = {};
 const alan = (P, Q, R) => Math.abs((Q[0] - P[0]) * (R[1] - P[1]) - (R[0] - P[0]) * (Q[1] - P[1])) / 2;
 const uz = (P, Q) => Math.hypot(P[0] - Q[0], P[1] - Q[1]);
@@ -18,19 +18,20 @@ const coz = (s) => {
     return [() => yuv(uz(B, D)), () => yuv(uz(D, C)), () => alan(A, B, D) / alan(A, D, C), () => yuv((S0 * alan(A, B, D)) / alan(A, B, C))];
   }
   if (k === 3) {
-    const a = s.a, b = s.a + s.d, olur = []; for (let c = 1; c < 200; c++) if (a + b > c && a + c > b && b + c > a) olur.push(c);
-    return [() => olur.length, () => a + b + Math.min(...olur), () => Math.max(...olur), () => olur.filter((c) => c % 2 === 0).length];
+    const A = [0, 0], B = [s.p, 0], C = [0, s.q];
+    // üç köye eşit uzaklıktaki noktayı kaba ızgarada arayıp ince adımlarla daralt
+    let M = [0, 0], best = Infinity;
+    for (let st = Math.max(s.p, s.q) / 20; st > 1e-7; st /= 4) { const [x0, y0] = M; for (let i = -40; i <= 40; i++) for (let j = -40; j <= 40; j++) { const P = [x0 + i * st, y0 + j * st], d = [uz(P, A), uz(P, B), uz(P, C)], e = Math.max(...d) - Math.min(...d); if (e < best) { best = e; M = P; } } }
+    const hA = (2 * alan(A, B, C)) / uz(B, C);
+    return [() => yuv(uz(B, C)), () => yuv(uz(M, A)), () => hA, () => yuv(Math.abs(M[1]))];
   }
   if (k === 4) {
     const A = [0, 0], B = [s.c, 0], C1 = [-17, s.h], C2 = [s.c / 3, s.h], C3 = [s.c + 29, s.h], E = [s.e, 0], X = [5, s.h], Y = [5 + s.d, s.h];
     return [() => yuv(alan(A, B, C1)), () => yuv(alan(A, E, C2)), () => alan(A, E, C2) / alan(A, B, C3), () => yuv(alan(A, X, Y))];
   }
-  const r = (d) => (d * Math.PI) / 180, ga = 180 - s.al - s.be;
-  const A = [0, 0], B = [1, 0], bb = Math.sin(r(s.be)) / Math.sin(r(ga)), C = [bb * Math.cos(r(s.al)), bb * Math.sin(r(s.al))];
-  const a = uz(B, C), b = uz(A, C), c = uz(A, B), I = [(a * A[0] + b * B[0] + c * C[0]) / (a + b + c), (a * A[1] + b * B[1] + c * C[1]) / (a + b + c)];
-  const aci = (P, O, Q) => (Math.acos(((P[0] - O[0]) * (Q[0] - O[0]) + (P[1] - O[1]) * (Q[1] - O[1])) / (uz(P, O) * uz(Q, O))) * 180) / Math.PI;
-  const enUzun = Math.max(a, b, c), karsi = enUzun === a ? aci(B, A, C) : enUzun === b ? aci(A, B, C) : aci(A, C, B);
-  return [() => yuv(aci(A, C, B)), () => yuv(karsi), () => yuv(180 - aci(B, A, C)), () => yuv(aci(B, I, C))];
+  const r = (d) => (d * Math.PI) / 180, A = [0, 0];
+  const uzak = (aci) => uz([s.b * Math.cos(r(aci)), s.b * Math.sin(r(aci))], [s.c, 0]);
+  return [() => yuv(uzak(60)), () => yuv(s.b + s.c + uzak(60)), () => yuv(uzak(120) ** 2), () => yuv(uzak(90) ** 2)];
 };
 S["yazili-mat-10-ucgen-karar"] = { parts: Object.fromEntries([0, 1, 2, 3].map((i) => [i, (s) => coz(s)[i]()])) };
 module.exports = S;
