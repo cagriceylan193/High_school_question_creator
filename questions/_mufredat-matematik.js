@@ -1466,4 +1466,8 @@ QB.curriculum({
   "mat-11-log-surec-orta": 11,
   "mat-11-log-surec-zor": 11,
   "yazili-mat-11-log-surec": 11,
+  "mat-11-veri-hareket-kolay": 11,
+  "mat-11-veri-hareket-orta": 11,
+  "mat-11-veri-hareket-zor": 11,
+  "yazili-mat-11-veri-hareket": 11,
 });

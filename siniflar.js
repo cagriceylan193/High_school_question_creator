@@ -780,5 +780,6 @@
     "matematik-11-trig-surec.js": "11 ayt",
     "matematik-11-fonksiyon-surec.js": "11 ayt",
     "matematik-11-log-surec.js": "11 ayt",
+    "matematik-11-veri-hareket.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
