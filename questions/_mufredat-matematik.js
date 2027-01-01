@@ -1418,4 +1418,8 @@ QB.curriculum({
   "mat-11-ustel-yorum-orta": 11,
   "mat-11-ustel-yorum-zor": 11,
   "yazili-mat-11-ustel-yorum": 11,
+  "mat-11-dortgen-yorum-kolay": 11,
+  "mat-11-dortgen-yorum-orta": 11,
+  "mat-11-dortgen-yorum-zor": 11,
+  "yazili-mat-11-dortgen-yorum": 11,
 });
