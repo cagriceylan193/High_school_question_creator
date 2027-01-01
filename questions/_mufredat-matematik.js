@@ -1434,4 +1434,8 @@ QB.curriculum({
   "mat-11-ustel-geometri-orta": 11,
   "mat-11-ustel-geometri-zor": 11,
   "yazili-mat-11-ustel-geometri": 11,
+  "mat-11-cokgen-hareket-kolay": 11,
+  "mat-11-cokgen-hareket-orta": 11,
+  "mat-11-cokgen-hareket-zor": 11,
+  "yazili-mat-11-cokgen-hareket": 11,
 });

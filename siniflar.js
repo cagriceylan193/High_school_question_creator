@@ -772,5 +772,6 @@
     "matematik-11-log-yorum.js": "11 ayt",
     "matematik-11-cokgen-yorum.js": "11 ayt",
     "matematik-11-ustel-geometri.js": "11 ayt",
+    "matematik-11-cokgen-hareket.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
