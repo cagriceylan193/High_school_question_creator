@@ -747,5 +747,9 @@
     "matematik-11-trig-olcek.js": "11 ayt",
     "matematik-11-fonksiyon-olcek.js": "11 ayt",
     "matematik-11-cokgen-tasarim.js": "11 ayt",
+    "matematik-11-ustel-olcek.js": "11 ayt",
+    "matematik-11-veri-parca.js": "11 ayt",
+    "matematik-11-cokgen-olcek.js": "11 ayt",
+    "matematik-11-trig-parca.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
