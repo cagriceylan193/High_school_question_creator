@@ -2,7 +2,7 @@
 // katı olduğu, genel toplama göre hücre yüzdeleri, iki yılın birleşik yüzdesi, rastgele seçilen kişi için hücre
 // olasılığı, grup büyüklüğü oranından toplam) ve zor test (genel yüzdeden grup yüzdesi, gruplar ayrıyken ve birlikteyken
 // tersine dönen karşılaştırma, oranları eşitleyen yer değiştirme, bilinmeyen grup büyüklüğü, iki günün birleşik yüzdesi)
-// (#306, 9-10 test payı). Metinler ve şekiller bu proje için özgündür. Cevapları
+// ve kolay test (kırtasiye, eczane, kümes hayvanları, tatilde kitap okuma, en kalabalık hücre) (#306, 9-10 test payı). Metinler ve şekiller bu proje için özgündür. Cevapları
 // tools/solvers-matematik-10-veri-iki-birlesik.js tablo hücrelerinden bağımsız bulur.
 (function () {
   "use strict";
@@ -68,6 +68,15 @@
     if (not) s.add(et(f, W / 2, H - 10, not, { size: 11, cls: "mut" }));
     return s;
   };
+  // kumeli: gruplar (x ekseni) × seriler; her sütunun değeri üstüne yazılır
+  const kumeli = (f, gruplar, seriler, { birim, not } = {}) => {
+    const W = 320, H = 246, s = f.svg(W, H), x0 = 44, y0 = H - 52 - (not ? 16 : 0), y1 = 34, tum = seriler.flatMap((q) => q.d), vmax = Math.max(...tum) * 1.15, gw = (W - x0 - 14) / gruplar.length, bw = (gw * 0.7) / seriler.length, sinif = ["liq", "liq2", "plot"];
+    s.add(f.arrow(x0, y0, W - 8, y0, "ln", 7), f.arrow(x0, y0, x0, y1 - 16, "ln", 7), et(f, x0 + 6, y1 - 18, birim || "", { size: 11, cls: "mut", a: "start" }));
+    gruplar.forEach((g, i) => { seriler.forEach((q, k) => { const h = (q.d[i] / vmax) * (y0 - y1), x = x0 + i * gw + gw * 0.15 + k * bw; if (q.gizli === i) { const hh = (y0 - y1) * 0.5; s.add(f.rect(x, y0 - hh, bw, hh, "dash"), et(f, x + bw / 2, y0 - hh / 2 + 4, "?", { size: 12, cls: "b" })); return; } s.add(f.rect(x, y0 - h, bw, h, sinif[k]), f.rect(x, y0 - h, bw, h, "ln"), et(f, x + bw / 2, y0 - h - 6, f.n(q.d[i]), { size: 11, halo: true })); }); s.add(et(f, x0 + i * gw + gw / 2, y0 + 15, g, { size: 11 })); });
+    seriler.forEach((q, k) => { const lx = 60 + k * 120, ly = y0 + 34; s.add(f.rect(lx, ly - 9, 14, 10, sinif[k]), f.rect(lx, ly - 9, 14, 10, "ln"), et(f, lx + 20, ly, q.ad, { size: 11, a: "start" })); });
+    if (not) s.add(et(f, W / 2, H - 6, not, { size: 11, cls: "mut" }));
+    return s;
+  };
   const d3 = (f, tr, en, de) => dil(f, tr, en, de);
 
   kalip("mat-10-capraz-oran-orta", "mat-veri", 10, 2, [
@@ -124,5 +133,33 @@
       ["Yüzdelik yığılmış sütun grafiği, bir kitap fuarında cumartesi ve pazar günü kitap alan ve almayan ziyaretçilerin yüzdelerini gösteriyor. Cumartesi {n1} yüz, pazar {n2} yüz ziyaretçi gelmiştir (şekil). İki günün ziyaretçileri birlikte düşünülürse kitap almayanların yüzdesi kaçtır?", "The percentage stacked bar chart shows the shares of visitors to a book fair who did and did not buy a book on Saturday and Sunday. There were {n1} hundred visitors on Saturday and {n2} hundred on Sunday (figure). Taking both days together, what percentage did not buy a book?", "Das gestapelte Prozentdiagramm zeigt die Anteile der Besucher einer Buchmesse, die am Samstag und Sonntag ein Buch kauften oder nicht. Am Samstag kamen {n1} hundert, am Sonntag {n2} hundert Besucher (Abbildung). Wie viel Prozent kauften an beiden Tagen zusammen kein Buch?"],
       [["Kitap alanlar: {n1} · %{p1} + {n2} · %{p2} = {=(n1*p1+n2*p2)/100} yüz kişi", "Buyers: {p1}% of {n1} + {p2}% of {n2} = {=(n1*p1+n2*p2)/100} hundred", "Käufer: {p1} % von {n1} + {p2} % von {n2} = {=(n1*p1+n2*p2)/100} hundert"], ["Alanlar %{=(n1*p1+n2*p2)/(n1+n2)}; almayanlar %{y}", "Buyers {=(n1*p1+n2*p2)/(n1+n2)}%; non-buyers {y}%", "Käufer {=(n1*p1+n2*p2)/(n1+n2)} %; Nichtkäufer {y} %"]],
       { figure: (u, f) => yigili(f, [d3(f, "Cumartesi", "Saturday", "Samstag"), d3(f, "Pazar", "Sunday", "Sonntag")], [u.p1, u.p2], [100, 100], { yuzde: true, adAlt: d3(f, "Kitap aldı", "Bought", "Gekauft"), adUst: d3(f, "Almadı", "Did not", "Nicht"), not: d3(f, "Cumartesi " + u.n1 + " yüz, pazar " + u.n2 + " yüz kişi", u.n1 + " hundred on Sat, " + u.n2 + " hundred on Sun", "Sa " + u.n1 + " hundert, So " + u.n2 + " hundert") }) }),
+  ]);
+
+  kalip("mat-10-tablo-grafik-kolay", "mat-veri", 10, 1, [
+    // 1: kırtasiye, bir sütunun genel toplama oranı
+    K({ T: v(50, 100, 200), c1: ar(5, 40), k1: ar(5, 40), c2: ar(5, 40), k2: "T - c1 - k1 - c2" }, "100 * (k1 + k2) / T", ["100 * (c1 + c2) / T", "k1 + k2", "100 * k1 / T", "100 * (k1 + k2) / T + 10"], ["k2 >= 5", "100 * (k1 + k2) % T == 0", "100 * k1 % T == 0", "2 * (k1 + k2) != T"],
+      ["Bir kırtasiyede cuma ve cumartesi günü satılan çizgili ve kareli defterler tabloda verilmiştir (şekil). İki günde satılan bütün defterlerin yüzde kaçı karelidir?", "The lined and squared notebooks sold in a stationery shop on Friday and Saturday are in the table (figure). What percentage of all notebooks sold on the two days were squared?", "Die am Freitag und Samstag in einem Schreibwarenladen verkauften linierten und karierten Hefte stehen in der Tabelle (Abbildung). Wie viel Prozent aller an beiden Tagen verkauften Hefte waren kariert?"],
+      [["Kareli: {k1} + {k2} = {=k1+k2}; bütün defterler {T}", "Squared: {k1} + {k2} = {=k1+k2}; all notebooks {T}", "Kariert: {k1} + {k2} = {=k1+k2}; alle Hefte {T}"], ["{=k1+k2} / {T} = %{y}", "{=k1+k2} / {T} = {y}%", "{=k1+k2} / {T} = {y} %"]],
+      { figure: (u, f) => tab(f, ["", d3(f, "Çizgili", "Lined", "Liniert"), d3(f, "Kareli", "Squared", "Kariert")], [[d3(f, "Cuma", "Friday", "Freitag"), u.c1, u.k1], [d3(f, "Cumartesi", "Saturday", "Samstag"), u.c2, u.k2]]) }),
+    // 2: eczane, sütun toplamından eksik hücre
+    K({ r1: ar(10, 50), s1: ar(10, 50), r2: ar(10, 50), s2: ar(10, 50) }, "s2", ["s1 + s2", "s1", "r2", "s1 + s2 - r2"], ["s2 != s1", "s2 != r2", "s1 + s2 - r2 > 0", "s1 + s2 - r2 != s2"],
+      ["Bir eczanede bir günde yapılan satışlar, reçeteli ya da reçetesiz olmasına ve sabah ya da öğleden sonra yapılmasına göre tabloda verilmiştir; bir hücre okunamıyor (şekil). Öğleden sonra kaç reçetesiz satış yapılmıştır?", "A pharmacy's sales on one day are in the table by prescription or not and by morning or afternoon; one cell is unreadable (figure). How many sales without a prescription were made in the afternoon?", "Die Verkäufe einer Apotheke an einem Tag stehen nach Rezept oder ohne und nach Vormittag oder Nachmittag in der Tabelle; eine Zelle ist unleserlich (Abbildung). Wie viele Verkäufe ohne Rezept gab es am Nachmittag?"],
+      [["Reçetesiz sütununun toplamı {=s1+s2}; sabah {s1}", "The no-prescription column totals {=s1+s2}; morning {s1}", "Die Spalte ohne Rezept ergibt {=s1+s2}; Vormittag {s1}"], ["{=s1+s2} − {s1} = {y}", "{=s1+s2} − {s1} = {y}", "{=s1+s2} − {s1} = {y}"]],
+      { figure: (u, f) => tab(f, ["", d3(f, "Reçeteli", "Prescription", "Mit Rezept"), d3(f, "Reçetesiz", "No prescription", "Ohne Rezept")], [[d3(f, "Sabah", "Morning", "Vormittag"), u.r1, u.s1], [d3(f, "Öğleden sonra", "Afternoon", "Nachmittag"), u.r2, "?"], [d3(f, "Toplam", "Total", "Summe"), u.r1 + u.r2, u.s1 + u.s2]], { ilk: 124, en: 110 }) }),
+    // 3: iki köyde kümes hayvanları, iki seri toplamının farkı
+    K({ t1: ar(20, 90), o1: ar(10, 60), t2: ar(20, 90), o2: ar(10, 60) }, "t1 + t2 - o1 - o2", ["t1 + t2", "o1 + o2", "t1 - o1", "t2 - o2 + t1"], ["t1 + t2 > o1 + o2 + 6", "t1 > o1"],
+      ["Kümeli sütun grafiği iki köydeki tavuk ve ördek sayılarını gösteriyor (şekil). İki köydeki tavukların sayısı, ördeklerin sayısından kaç fazladır?", "The grouped bar chart shows the numbers of chickens and ducks in two villages (figure). How many more chickens than ducks are there in the two villages?", "Das gruppierte Säulendiagramm zeigt die Zahl der Hühner und Enten in zwei Dörfern (Abbildung). Wie viele Hühner mehr als Enten gibt es in den beiden Dörfern?"],
+      [["Tavuklar: {t1} + {t2} = {=t1+t2}; ördekler: {o1} + {o2} = {=o1+o2}", "Chickens: {t1} + {t2} = {=t1+t2}; ducks: {o1} + {o2} = {=o1+o2}", "Hühner: {t1} + {t2} = {=t1+t2}; Enten: {o1} + {o2} = {=o1+o2}"], ["Fark: {y}", "Difference: {y}", "Unterschied: {y}"]],
+      { figure: (u, f) => kumeli(f, [d3(f, "Çayır köyü", "Çayır", "Çayır"), d3(f, "Pınar köyü", "Pınar", "Pınar")], [{ ad: d3(f, "Tavuk", "Chickens", "Hühner"), d: [u.t1, u.t2] }, { ad: d3(f, "Ördek", "Ducks", "Enten"), d: [u.o1, u.o2] }], { birim: d3(f, "hayvan", "animals", "Tiere") }) }),
+    // 4: yığılmış sütun, üç sınıfta alt parçaların toplamı
+    K({ a1: ar(8, 24), t1: ar(26, 36), a2: ar(8, 24), t2: ar(26, 36), a3: ar(8, 24), t3: ar(26, 36) }, "a1 + a2 + a3", ["t1 + t2 + t3", "t1 + t2 + t3 - a1 - a2 - a3", "a1 + a2", "a1 + a2 + a3 + 10"], ["2 * (a1 + a2 + a3) != t1 + t2 + t3"],
+      ["Yığılmış sütun grafiği üç sınıfta tatilde kitap okuyan ve okumayan öğrencilerin sayısını gösteriyor; alt parçalar okuyanları, sütunların üstündeki sayılar sınıf mevcudunu gösteriyor (şekil). Üç sınıfta tatilde kitap okuyan toplam kaç öğrenci vardır?", "The stacked bar chart shows how many students in three classes did or did not read a book in the holiday; the lower parts are readers and the numbers on top are class sizes (figure). How many students in the three classes read a book in the holiday?", "Das gestapelte Säulendiagramm zeigt, wie viele Schüler in drei Klassen in den Ferien ein Buch gelesen haben und wie viele nicht; die unteren Teile sind Leser, die Zahlen oben die Klassengrößen (Abbildung). Wie viele Schüler der drei Klassen haben in den Ferien ein Buch gelesen?"],
+      [["Alt parçalar: {a1}, {a2}, {a3}", "The lower parts: {a1}, {a2}, {a3}", "Die unteren Teile: {a1}, {a2}, {a3}"], ["Toplam: {y} öğrenci", "Total: {y} students", "Insgesamt: {y} Schüler"]],
+      { figure: (u, f) => yigili(f, ["10-A", "10-B", "10-C"], [u.a1, u.a2, u.a3], [u.t1, u.t2, u.t3], { adAlt: d3(f, "Okudu", "Read", "Gelesen"), adUst: d3(f, "Okumadı", "Did not", "Nicht"), birim: d3(f, "öğrenci", "students", "Schüler") }) }),
+    // 5: tablodaki en büyük hücre
+    K({ a: ar(10, 60), b: ar(10, 60), c: ar(10, 60), d: ar(10, 60), e: ar(10, 60), g: ar(10, 60) }, "max(a, max(b, max(c, max(d, max(e, g)))))", ["min(a, min(b, min(c, min(d, min(e, g)))))", "a + b + c", "max(a, max(b, c))", "d + e + g"], ["a != b", "c != d", "e != g", "max(a, max(b, c)) != max(a, max(b, max(c, max(d, max(e, g)))))"],
+      ["Bir okulda öğrencilerin ve öğretmenlerin sabah içtiği sıcak içecek tabloda verilmiştir (şekil). Tablodaki en kalabalık grup, yani belli bir içeceği seçen öğrenci ya da öğretmenlerin en büyük sayısı kaçtır?", "The table shows the hot drink that students and teachers at a school have in the morning (figure). What is the largest group in the table, i.e. the largest number of students or teachers choosing one drink?", "Die Tabelle zeigt, welches warme Getränk Schüler und Lehrkräfte einer Schule morgens trinken (Abbildung). Wie groß ist die größte Gruppe der Tabelle, also die größte Zahl von Schülern oder Lehrkräften mit demselben Getränk?"],
+      [["Altı hücreyi karşılaştır: {a}, {b}, {c}, {d}, {e}, {g}", "Compare the six cells: {a}, {b}, {c}, {d}, {e}, {g}", "Vergleiche die sechs Zellen: {a}, {b}, {c}, {d}, {e}, {g}"], ["En büyüğü {y}", "The largest is {y}", "Die größte ist {y}"]],
+      { figure: (u, f) => tab(f, ["", d3(f, "Çay", "Tea", "Tee"), d3(f, "Süt", "Milk", "Milch"), d3(f, "Bitki çayı", "Herbal tea", "Kräutertee")], [[d3(f, "Öğrenci", "Students", "Schüler"), u.a, u.b, u.c], [d3(f, "Öğretmen", "Teachers", "Lehrkräfte"), u.d, u.e, u.g]], { en: 84 }) }),
   ]);
 })();

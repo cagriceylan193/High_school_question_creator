@@ -20,4 +20,11 @@ S["mat-10-birlesik-oran-zor"] = (s) => {
   if (s.kurgu === 4) { const cocuk = (s.nA * s.pA + s.x * s.pB) / 100; return tara((x) => esit((s.nA * s.pA) / 100 + (x * s.pB) / 100, cocuk), 1); }
   const alan = (s.n1 * s.p1) / 100 + (s.n2 * s.p2) / 100; return 100 - (100 * alan) / (s.n1 + s.n2);
 };
+S["mat-10-tablo-grafik-kolay"] = (s) => {
+  if (s.kurgu === 1) { const M = [[s.c1, s.k1], [s.c2, s.T - s.c1 - s.k1 - s.c2]]; return (100 * (M[0][1] + M[1][1])) / (M[0][0] + M[0][1] + M[1][0] + M[1][1]); }
+  if (s.kurgu === 2) { const sutunToplam = s.s1 + s.s2; return tara((x) => s.s1 + x === sutunToplam); }
+  if (s.kurgu === 3) return s.t1 + s.t2 - (s.o1 + s.o2);
+  if (s.kurgu === 4) return [s.a1, s.a2, s.a3].reduce((t, x) => t + x, 0);
+  return [s.a, s.b, s.c, s.d, s.e, s.g].sort((x, y) => y - x)[0];
+};
 module.exports = S;

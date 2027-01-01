@@ -1442,4 +1442,5 @@ QB.curriculum({
   "mat-10-iki-yonlu-karsilastir-orta": 10,
   "mat-10-capraz-oran-orta": 10,
   "mat-10-birlesik-oran-zor": 10,
+  "mat-10-tablo-grafik-kolay": 10,
 });
