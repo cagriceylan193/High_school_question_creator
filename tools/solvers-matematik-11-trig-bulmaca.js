@@ -31,14 +31,14 @@ S["mat-11-trig-bulmaca-zor"] = (s) => {
   const t = ara((x) => cs(x) - s.q / s.c, 0, 90), K = [sn(180 + t), cs(90 - t), cs(180 - t), sn(90 + t), tn((s.j === 1 ? 180 : 90) + t)]; return yuv(Math.max(...K) - Math.min(...K));
 };
 S["yazili-mat-11-trig-bulmaca"] = { parts: (() => {
-  const t3 = (s) => ara((x) => cs(x) + s.q / s.c, 90, 180), t4 = (s) => ara((x) => sn(x) - s.p / s.c, 90, 180), t5 = (s) => ara((x) => tn(x) - (s.S * s.T * s.p) / s.q, ...bolge(s.j));
+  const t3 = (s) => ara((x) => cs(x) + s.q / s.c, 90, 180), t4 = (s) => ara((x) => sn(x) - (s.S * s.p) / s.c, ...bolge(s.j)), t5 = (s) => ara((x) => tn(x) - (s.S * s.T * s.p) / s.q, ...bolge(s.j));
   // grafik: c ve a, en büyük ve en küçük değerden
   const g = (s) => { const a = 2 * s.h, c = a + s.d, V = []; for (let x = 0; x <= 360; x++) V.push(c - a * sn(x)); return { f: (x) => c - a * sn(x), M: Math.max(...V), m: Math.min(...V) }; };
   const leke = (hedef, g2) => { for (let n = -100; n <= 100; n++) if (Math.abs(g2(n) - hedef) < 1e-9) return n; return NaN; };
   return {
     0: (s) => yuv([() => (g(s).M + g(s).m) / 2, () => leke(s.k, (n) => n * sn(150)), () => sn(t3(s)), () => cs(t4(s)), () => sn(t5(s))][s.kurgu - 1]()),
     1: (s) => yuv([() => (g(s).M - g(s).m) / 2, () => leke(s.m + s.n, (n) => n * tn(135) + s.m), () => cs(180 - t3(s)), () => tn(t4(s)), () => sn(t5(s)) * cs(t5(s))][s.kurgu - 1]()),
-    2: (s) => yuv([() => { const y = s.j === 1 ? 3 * s.h + s.d : s.h + s.d; for (let x = 1; x < 360; x++) if (Math.abs(g(s).f(x) - y) < 1e-9) return x; return NaN; }, () => leke(1 - s.k - s.m, (n) => n * cs(240) + tn(225)), () => tn(t3(s)), () => sn(270 - t4(s)) + cs(90 + t4(s)), () => cs(t5(s)) ** 2 - sn(t5(s)) ** 2][s.kurgu - 1]()),
+    2: (s) => yuv([() => { const y = s.j === 1 ? 3 * s.h + s.d : s.h + s.d; for (let x = 1; x < 360; x++) if (Math.abs(g(s).f(x) - y) < 1e-9) return x; return NaN; }, () => leke(1 - s.k - s.m, (n) => n * cs(240) + tn(225)), () => tn(s.j === 1 ? t3(s) : 180 - t3(s)), () => sn(270 - t4(s)) + cs(90 + t4(s)), () => cs(t5(s)) ** 2 - sn(t5(s)) ** 2][s.kurgu - 1]()),
   };
 })() };
 module.exports = S;
