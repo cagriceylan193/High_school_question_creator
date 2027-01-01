@@ -635,6 +635,10 @@
     "matematik-11-bileske-model.js",
     "matematik-11-log-denklem.js",
     "matematik-11-radyan-kurgu.js",
+    "matematik-11-veri-model.js",
+    "matematik-11-fonksiyon-islem.js",
+    "matematik-11-dortgen-tasarim.js",
+    "matematik-11-ustel-esitsizlik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
