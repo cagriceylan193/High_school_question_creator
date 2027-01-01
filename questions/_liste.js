@@ -749,6 +749,7 @@
     "matematik-11-cokgen-tasarim.js",
     "matematik-11-ustel-olcek.js",
     "matematik-11-veri-parca.js",
+    "matematik-12-veri-endeks.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];
