@@ -105,4 +105,131 @@ S["fiz11-vektor-kosinus-zor"] = (s) => {
   return NaN;
 };
 
+// ---- 9 kaldırma (açık uçlu): Arşimet, SI; yük = kaldırma kuvveti − ağırlıklar ----
+S["yazili-kaldirma-balon-en-buyuk-yuk"] = { parts: {
+  0: (s) => s.dh * s.V * gK,
+  1: (s) => { const Fk = s.dh * s.V * gK, Ggaz = s.dg * s.V * gK, Gkilif = s.mk * gK; return (Fk - Ggaz - Gkilif) / gK; },
+} };
+S["yazili-kaldirma-yuzen-blok-en-buyuk-yuk"] = { parts: {
+  0: (s) => { // yüzme: d_c·A·H = d_s·A·h (A = 1 m² alınır, oran bağımsız)
+    const A = 1, H = s.H / 100, G = s.dc * 1000 * A * H * gK; return G / (s.ds * 1000 * A * gK) * 100; },
+  1: (s) => { const V = (s.a / 100) * (s.a / 100) * (s.H / 100), Fk = s.ds * 1000 * V * gK, G = s.dc * 1000 * V * gK; return (Fk - G) / gK; },
+} };
+
+// ---- 9 vektör (açık uçlu) ----
+S["yazili-vektor-kareli-uc-kuvvet-bileske"] = { parts: (() => {
+  const set = (s) => { const k = s.t - 1; return [[[-1, 3], [5, 0], [-4, -1], [-3, 5], [0, -5]][k], [[5, 0], [-2, -4], [1, 5], [-5, 1], [4, 2]][k], [[2, 5], [3, -4], [-3, 4], [5, -2], [4, -3]][k]]; };
+  return { 0: (s) => { const [a, b, c] = set(s); return s.s * boy(topla(a, b, c)); }, 1: (s) => { const [a, b] = set(s); return s.s * boy(topla(a, b)); } };
+})() };
+S["yazili-vektor-ayni-dogrultu-net-kuvvet"] = { parts: (() => {
+  const net = (s) => { const art = [s.p1, s.p2].filter((x) => x !== undefined), eks = [s.m1, s.m2, s.m3].filter((x) => x !== undefined);
+    return art.reduce((t, x) => t + x, 0) - eks.reduce((t, x) => t + x, 0); };
+  return { 0: (s) => Math.abs(net(s)), 2: (s) => Math.abs(net(s)) };
+})() };
+S["yazili-vektor-dik-kuvvetler-bileske-aci"] = { parts: {
+  0: (s) => boy([s.F1, s.F2]),
+  1: (s) => Math.round(Math.atan2(s.F2, s.F1) * 180 / Math.PI),
+} };
+S["yazili-vektor-yol-yer-degistirme"] = { parts: (() => {
+  const yollar = (s) => { // [parçalar listesi (dx, dy)] → yol ve yer değiştirme
+    switch (s.kurgu) {
+      case 1: { const a = [60, 120, 90][s.t0 - 1], b = [80, 160, 120][s.t0 - 1]; return [[b, 0], [0, a]]; }
+      case 2: { const n = 600, P = []; for (let i = 0; i < n; i++) { const a0 = Math.PI - Math.PI * i / n, a1 = Math.PI - Math.PI * (i + 1) / n; P.push([s.r * (Math.cos(a1) - Math.cos(a0)), s.r * (Math.sin(a1) - Math.sin(a0))]); } return P; }
+      case 3: { const h = [9, 12, 15][s.t0 - 1], d = [12, 16, 20][s.t0 - 1]; return [[0, h], [d, 0]]; }
+      case 4: { const x1 = [200, 300, 500][s.t0 - 1], y = [600, 1200, 900][s.t0 - 1], x2 = [600, 600, 700][s.t0 - 1]; return [[x1, 0], [0, y], [x2, 0]]; }
+      case 5: { const P = []; for (let i = 0; i < s.n; i++) P.push([i % 2 === 0 ? s.L : -s.L, 0]); return P; }
+    }
+    return [];
+  };
+  const yol = (s) => { const P = yollar(s); let L = P.reduce((t, p) => t + boy(p), 0); if (s.kurgu === 2) L = L * 3 / Math.PI; return L; }; // π = 3 kabulü
+  const yd = (s) => boy(topla(...yollar(s)));
+  return { 0: yol, 1: yd, 2: (s) => yd(s) / s.t };
+})() };
+
+// ---- 9 madde (açık uçlu): kütle ve hacim toplamlarıyla ----
+S["yazili-madde-karisim-hedef-ozkutle"] = { parts: {
+  0: (s) => (s.d1 * s.V1 + s.d2 * s.V2) / (s.V1 + s.V2),
+  1: (s) => { // eklenecek hacmi ikiye bölmeyle ara: karışım özkütlesi eklenen hacimle tekdüze değişir
+    const d = (x) => (s.d1 * s.V1 + s.d2 * (s.V2 + x)) / (s.V1 + s.V2 + x); let lo = 0, hi = 1e6;
+    const art = s.d2 > s.d1; for (let k = 0; k < 200; k++) { const m = (lo + hi) / 2; if ((d(m) < s.dt) === art) lo = m; else hi = m; } return (lo + hi) / 2; },
+} };
+S["yazili-madde-kutle-hacim-grafik-iki-madde"] = { parts: {
+  0: (s) => (s.dK * s.VK) / s.VK,
+  1: (s) => { const V = 1, m = s.dK * V + s.dL * V; return m / (2 * V); },
+} };
+S["yazili-madde-kilcal-boru-yukseklik"] = { parts: {
+  1: (s) => (s.h1 * s.r1) / s.H,
+  0: (s) => { const C = s.h1 * s.r1; return C / s.r2; }, // Jurin: h·r sabit
+} };
+S["yazili-madde-ici-bos-cisim-bosluk"] = { parts: {
+  0: (s) => s.m / s.d,
+  1: (s) => s.V - s.m / s.d,
+} };
+
+// ---- 10 basınç (açık uçlu): P = d·g·h, SI ----
+S["yazili-basinc-u-borusu-iki-sivi"] = { parts: {
+  0: (s) => { const PA = s.dA * 1000 * gK * (s.D / 100); return PA / (gK * (s.hB / 100)) / 1000; }, // aynı düzeyde basınç eşitliği
+  1: (s) => { const PA = s.dA * 1000 * gK * (s.D / 100); return PA; }, // ara yüzeyde sol koldaki basınç = sağ koldaki Δ sütununun basıncı
+} };
+S["yazili-basinc-barometre-yukseklik"] = { parts: {
+  0: (s) => 13600 * gK * (Math.abs(s.h0 - s.h1) / 1000),
+  1: (s) => { const dP = 13600 * gK * (Math.abs(s.h0 - s.h1) / 1000); return dP / (1.2 * gK); },
+} };
+S["yazili-basinc-kapak-kuvveti"] = { parts: {
+  0: (s) => s.d * gK * s.h2 / 1000,
+  1: (s) => { // kapağı ince yatay şeritlere bölüp topla
+    const n = 20000, dh = (s.h2 - s.h1) / n; let F = 0; for (let i = 0; i < n; i++) { const h = s.h1 + (i + 0.5) * dh; F += s.d * gK * h * s.b * dh; } return F / 1000; },
+} };
+
+// --- manyetizma (açık uçlu) ---
+S["yazili-manyetizma-yayli-cubuk-denge"] = { parts: (() => {
+  const P = (s) => { // [B (T), alandaki boy (m), kütle (kg), yay sayısı]
+    const B = s.kurgu === 5 ? s.BmT / 1000 : s.B, boyCm = s.kurgu === 4 ? s.d : s.L, kutleG = s.kurgu === 5 ? s.lam * s.L : s.m;
+    return [B, boyCm / 100, kutleG / 1000, s.kurgu === 2 ? 1 : 2]; };
+  return {
+    1: (s) => { const [B, L, m] = P(s); return m * gK / (B * L); }, // B·I·L = m·g
+    2: (s) => { const [, , m, n] = P(s); return (m * gK + m * gK) / n / s.k * 100; }, // ters akım: yaylar 2mg taşır
+  };
+})() };
+
+S["yazili-manyetizma-motor-cerceve-kuvvet"] = { parts: (() => {
+  const P = (s) => { // [sarım, B (T), I (A), a (m), b (cm)]
+    const B = s.kurgu === 3 ? s.BmT / 1000 : s.BT, I = s.kurgu === 4 ? s.e / s.R : s.I, a = s.kurgu === 5 ? s.Pc / 4 : s.a, b = s.kurgu === 5 ? s.Pc / 4 : s.b;
+    return [s.Ns, B, I, a / 100, b]; };
+  return {
+    1: (s) => { const [n, B, I, a] = P(s); return n * B * I * a; }, // her sarımdaki tel parçası
+    2: (s) => { const [n, B, I, a, b] = P(s); return n * B * I * a * b; }, // kuvvet çifti: F · b
+  };
+})() };
+S["yazili-manyetizma-iki-makara-alan"] = { parts: (() => {
+  const mu0 = 4 * 3 * 1e-7;
+  const P = (s) => { // [NK, IK, ℓK (m), NL, IL, ℓL (m)]
+    const NK = s.kurgu === 5 ? s.tel / (2 * 3 * s.rK / 100) : s.NK, NL = s.kurgu === 5 ? s.tel / (2 * 3 * s.rL / 100) : s.NL;
+    const IK = s.kurgu === 4 ? s.eK / s.RK : s.IK, IL = s.kurgu === 4 ? s.eL / s.RL : s.kurgu === 3 ? IK : s.IL;
+    return [NK, IK, s.lK / 100, NL, IL, s.lL / 100]; };
+  const B = (N, I, l) => mu0 * N * I / l;
+  return {
+    0: (s) => { const p = P(s); return B(p[0], p[1], p[2]) * 1000; },
+    1: (s) => { const p = P(s); return B(p[0], p[1], p[2]) / B(p[3], p[4], p[5]); },
+    2: (s) => { const p = P(s); return B(p[0], p[1], p[2]) * p[5] / (mu0 * p[3]); },
+  };
+})() };
+
+// --- dalga (açık uçlu) ---
+S["yazili-dalga-yay-boyuna-sikisma"] = { parts: (() => {
+  const lam = (s) => [0, s.d / 3, 2 * s.e, s.d / 4, s.lam, s.Ly / s.nL][s.kurgu]; // cm
+  const f = (s) => s.kurgu === 2 ? 1 / s.T : s.kurgu === 3 ? s.nG / s.t : s.ff; // Hz
+  return { 1: (s) => lam(s), 2: (s) => lam(s) * f(s) };
+})() };
+S["yazili-dalga-ip-gerginlik-tablo"] = { parts: (() => {
+  const F1 = (s) => s.kurgu === 1 ? s.m1 / 1000 * gK : s.kurgu === 4 ? s.m1 * gK : s.F1; // N
+  const kat = (s) => [0, 9, 9, 16, 4, 0.25][s.kurgu]; // son satırın gerilmesi / ilk satırınki (tablodan)
+  const mu = (s) => F1(s) / (s.v1 * s.v1); // kg/m, v = √(F/μ)
+  return {
+    0: (s) => Math.sqrt(kat(s) * F1(s) / mu(s)),
+    1: (s) => mu(s) * 1000,
+    2: (s) => s.l / Math.sqrt(s.F4 / mu(s)),
+  };
+})() };
+
 module.exports = S;
