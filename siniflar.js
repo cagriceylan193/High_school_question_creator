@@ -682,5 +682,6 @@
     "matematik-10-analitik-orta-iki.js": "10 tyt",
     "matematik-10-olasilik-zor-dort.js": "10 tyt",
     "fizik-elektrostatik-aile403.js": "tyt",
+    "fizik-kaldirma-aile403.js": "9 tyt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

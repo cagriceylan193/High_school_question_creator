@@ -51,4 +51,21 @@ S["fiz10-elektrostatik-ht1-coulomb-dokunma-zor"] = (s) => {
   return NaN;
 };
 
+// ---- 10 kaldırma: seviye değişimi. Her durumda yer değiştiren sıvı hacmi kuvvet dengesinden (SI) bulunur; Δh = ΔV / A ----
+const gK = 10, rhoSu = 1000;
+const yerDegisen = (Fk, rho) => Fk / (rho * gK); // m³
+S["fiz10-kaldirma-seviye-zor"] = (s) => {
+  const A = s.A * 1e-4; let V1, V2; // m³; önce / sonra yer değiştiren hacim
+  switch (s.kurgu) {
+    case 1: { const V = s.V * 1e-6, G = s.d * 1000 * V * gK; V1 = yerDegisen(G, rhoSu); V2 = V; return Math.abs(V2 - V1) / A * 1000; }
+    case 2: { const m = s.m / 1000, G = m * gK; V1 = yerDegisen(G, rhoSu); V2 = m / 2500; return Math.abs(V1 - V2) / A * 1000; }
+    case 3: { const m = s.m / 1000; V1 = yerDegisen(m * gK, 1200); V2 = m / 1000; return Math.abs(V2 - V1) / A * 1000; }
+    case 4: { // batıkta F_k = G + T, yüzerken F_k = G → fark T
+      const dF = s.T; return yerDegisen(dF, 800) / A * 1000; }
+    case 5: { const dk = [2500, 8000][s.i - 1], A1 = 0.02, m = A1 * (s.h1 / 1000) * rhoSu; // A'dan bağımsız: keyfi 200 cm² ile benzet
+      V1 = yerDegisen(m * gK, rhoSu); V2 = m / dk; return (V1 - V2) / A1 * 1000; }
+  }
+  return NaN;
+};
+
 module.exports = S;

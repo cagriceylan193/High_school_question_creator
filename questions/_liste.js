@@ -682,6 +682,7 @@
     "matematik-10-analitik-orta-iki.js",
     "matematik-10-olasilik-zor-dort.js",
     "fizik-elektrostatik-aile403.js",
+    "fizik-kaldirma-aile403.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

@@ -2126,4 +2126,6 @@ QB.curriculum({
   // --- questions/fizik-elektrostatik-aile403.js (#403) ---
   "fiz10-elektrostatik-farkli-yaricap-zor": 0,  // elektriklenme Maarif programında yok (TYT)
   "fiz10-elektrostatik-ht1-coulomb-dokunma-zor": 0,  // elektrostatik/Coulomb 10. sınıf Maarif'te yok (TYT)
+  // --- questions/fizik-kaldirma-aile403.js (#403) ---
+  "fiz10-kaldirma-seviye-zor": 9,  // FİZ.9.3.6 kaldırma kuvveti ve yer değiştiren sıvı (seviye değişimi)
 });
