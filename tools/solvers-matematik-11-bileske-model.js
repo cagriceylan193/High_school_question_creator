@@ -30,7 +30,7 @@ S["mat-11-bileske-model-zor"] = (s) => {
   if (s.kurgu === 4) { const f = (x) => x / 2 + s.c; return yuv(kok((x) => f(f(f(x))) - s.V, -1e5, 1e5), 5); }
   { const f = (x) => (s.a * x + s.b) / (x - s.c); const x2 = kok((x) => (s.a * x + s.b) - s.c * (x - s.c), -1e5, 1e5); void f; return yuv(s.c + x2, 5); }
 };
-S["yazili-mat-11-bileske-model"] = { parts: (() => {
+S["yazili-mat-11-bileske-modeli"] = { parts: (() => {
   const h = (s) => (t) => s.T - (s.v * t) / 150;
   const P = (s) => dugum([s.v0, s.v1, s.v2, s.v3, s.v4]);
   // y = N doğrusunun parçalı doğrusal grafiği kestiği nokta sayısı ince tarama ile
