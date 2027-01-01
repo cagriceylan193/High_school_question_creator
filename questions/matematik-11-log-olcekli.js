@@ -1,6 +1,6 @@
 // MATEMATİK · 11. sınıf (Maarif MAT.11 üstel ve logaritmik fonksiyonlar): grafik, tanım kümesi, artan ve azalanlık, basamak sayısı, model ve denklem (#305).
 // Metinler ve şekiller bu proje için özgün yazılmıştır; her kurgu ayrı bir düzenektir. Cevapları
-// tools/solvers-matematik-11-log-olcek.js sayma, tarama ya da sayısal hesapla bağımsız olarak bulur.
+// tools/solvers-matematik-11-log-olcekli.js sayma, tarama ya da sayısal hesapla bağımsız olarak bulur.
 (function () {
   "use strict";
   const uc = (t) => ({ tr: t[0], en: t[1], de: t[2] });
@@ -46,7 +46,7 @@
   const lg = (b, x) => Math.log(x) / Math.log(b);
   const pow = Math.pow, sqrt = Math.sqrt;
   // ---------- 1) kolay ----------
-  kalip("mat-11-log-olcek-kolay", "mat-logaritma", 11, 1, [
+  kalip("mat-11-log-olcekli-kolay", "mat-logaritma", 11, 1, [
     K({ b: ar(2, 12), k: ar(2, 6), a: ar(1, 9) }, "pow(b, k)",
       ["pow(b, k - 1)", "pow(b, k + 1)", "b * k", "2 * pow(b, k)"],
       ["pow(b, k) <= 1100"],
@@ -78,7 +78,7 @@
   ]);
 
   // ---------- 2) orta ----------
-  kalip("mat-11-log-olcek-orta", "mat-logaritma", 11, 2, [
+  kalip("mat-11-log-olcekli-orta", "mat-logaritma", 11, 2, [
     K({ b: ar(2, 7), p: ar(2, 6), q: ar(1, 9), r: ar(2, 20) }, "ceil((r + q) / (p - 1)) - 1",
       ["ceil((r + q) / (p - 1))", "ceil((r - q) / (p - 1)) - 1", "ceil((r + q) / p) - 1", "r + q - 1"],
       ["r > q + p", "y >= 3"],
@@ -110,7 +110,7 @@
   ]);
 
   // ---------- 3) zor ----------
-  kalip("mat-11-log-olcek-zor", "mat-logaritma", 11, 3, [
+  kalip("mat-11-log-olcekli-zor", "mat-logaritma", 11, 3, [
     K({ b: ar(2, 8), p: ar(1, 3), d: ar(1, 2), a: ar(1, 9) }, "pow(b, p + d) - pow(b, p)",
       ["pow(b, p + d) - pow(b, p) + 1", "pow(b, p + d) - pow(b, p) - 1", "pow(b, d)", "pow(b, p + d) - 1"],
       ["pow(b, p + d) <= 1300"],
@@ -142,7 +142,7 @@
   ]);
 
   // ---------- 4) açık uçlu ----------
-  yazili("yazili-mat-11-log-olcek", "mat-logaritma", 11, 2, [
+  yazili("yazili-mat-11-log-olcekli", "mat-logaritma", 11, 2, [
     { vars: { a: ar(1, 9), b: ar(2, 4), k: ar(2, 4) }, where: ["pow(b, k) <= 300"],
       text: ["Şekilde g(x) = {k} − log<sub>{b}</sub>(x − {a}) fonksiyonunun grafiği verilmiştir.", "The figure shows the graph of g(x) = {k} − log<sub>{b}</sub>(x − {a}).", "Die Abbildung zeigt den Graphen von g(x) = {k} − log<sub>{b}</sub>(x − {a})."],
       figure: (u, f) => { const xm = u.a + pow(u.b, u.k) * 1.3, F = (t) => u.k - lg(u.b, t - u.a), E = eksen(f, { x: [0, xm], y: [-1, u.k + 3], w: 290, h: 200 }); E.cerceve().fn(F, u.a + 0.001 * xm, xm, "plot", 500); E.s.add(f.line(E.X(u.a), E.Y(-1), E.X(u.a), E.Y(u.k + 3), "dash")); return E.s; },
