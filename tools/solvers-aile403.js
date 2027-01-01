@@ -68,4 +68,41 @@ S["fiz10-kaldirma-seviye-zor"] = (s) => {
   return NaN;
 };
 
+// ---- 11 vektör: bileşenlerle (x, y) vektör toplama; açı verilen vektörler cos/sin ile bileşene ayrılır ----
+const vek = (b, aci) => [b * Math.cos(aci * Math.PI / 180), b * Math.sin(aci * Math.PI / 180)];
+const topla = (...v) => v.reduce((t, x) => [t[0] + x[0], t[1] + x[1]], [0, 0]);
+const boy = (v) => Math.hypot(v[0], v[1]);
+S["fiz11-vektor-izgara-bileske-kolay"] = (s) => {
+  if (s.kurgu === 5) { const K = [[4, 4], [5, 1], [1, 5], [6, 2]][s.j - 1], L = [[1, 0], [1, -2], [4, 1], [-2, -4]][s.j - 1]; return s.s * boy(topla(K, [-L[0], -L[1]])); }
+  const a = [[1, 3], [4, 1], [5, 2], [-1, 4], [5, -1]][s.i - 1], b = [[2, 1], [0, 2], [1, 6], [4, 0], [3, 7]][s.i - 1];
+  return s.s * boy(topla(a, b));
+};
+S["fiz11-vektor-hiz-degisim-zor"] = (s) => {
+  const fark = (v1, v2) => boy(topla(v2, [-v1[0], -v1[1]]));
+  switch (s.kurgu) {
+    case 1: { const v1 = [[12, 0], [16, 0], [15, 0], [20, 0]][s.i - 1], v2 = [0, [16, 12, 20, 15][s.i - 1]]; return fark(v1, v2) / s.t; }
+    case 2: return fark([s.v1, 0], [-s.v2, 0]) / (s.tm / 1000);
+    case 3: { const sure = (Math.PI * s.r / s.v) * (3.14 / Math.PI); return fark([s.v, 0], [-s.v, 0]) / sure; }
+    case 4: return fark(vek(s.v, 0), vek(s.v, 60)) / s.t;
+    case 5: { const al = s.j === 1 ? Math.asin(0.6) * 180 / Math.PI : Math.asin(0.8) * 180 / Math.PI; // bant x ekseni; gelen −y bileşenli, giden +y
+      return fark(vek(s.v, -al), vek(s.v, al)) / (s.tm / 1000); }
+  }
+  return NaN;
+};
+S["fiz11-vektor-kosinus-zor"] = (s) => {
+  const P60 = [[3, 5], [5, 3], [7, 8], [8, 7], [5, 16], [16, 5]], P120 = [[3, 8], [8, 3], [5, 8], [8, 5], [7, 15], [15, 7], [8, 15], [5, 21]];
+  const R = (p, th) => boy(topla(vek(p[0] * s.s, 0), vek(p[1] * s.s, th)));
+  switch (s.kurgu) {
+    case 1: return (R(P60[s.i - 1], 60) * 1000 - s.Dk * 1000) / (s.m * 1000);
+    case 2: return R(P60[s.i - 1], 60) / s.vy * 60;
+    case 3: return s.L / R(P120[s.i - 1], 120) * 60;
+    case 4: return (R(P120[s.i - 1], 120) - s.fs) / s.m;
+    case 5: { // F₁ + F₂ + F₃ = 0; |F₃| bilinir: F₂ büyüklüğünü ikiye bölmeyle ara
+      const F1 = P60[s.i - 1][0] * s.s, F3 = [7, 7, 13, 13, 19, 19][s.i - 1] * s.s;
+      let lo = 0, hi = 1000; for (let k = 0; k < 200; k++) { const m = (lo + hi) / 2; if (boy(topla(vek(F1, 0), vek(m, 60))) < F3) lo = m; else hi = m; }
+      return (lo + hi) / 2; }
+  }
+  return NaN;
+};
+
 module.exports = S;
