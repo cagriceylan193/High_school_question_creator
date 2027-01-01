@@ -778,6 +778,7 @@
     "matematik-10-cebir-carpan.js",
     "matematik-10-trig-zor.js",
     "matematik-10-sayilar-kolay.js",
+    "matematik-9-olasilik-model.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];
