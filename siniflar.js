@@ -723,5 +723,6 @@
     "matematik-11-log-cikarim.js": "11 ayt",
     "matematik-11-fonksiyon-hata.js": "11 ayt",
     "matematik-11-veri-oran.js": "11 ayt",
+    "matematik-11-dortgen-kesit.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
