@@ -1500,4 +1500,9 @@ QB.curriculum({
   "mat-9-kume-problem-model-zor": 9,
   "mat-9-alt-kume-kosul-zor": 9,
   "mat-9-kume-fark-model-zor": 9,
+  "mat-9-robot-komut-kolay": 9,
+  "mat-9-karar-yapisi-kolay": 9,
+  "mat-9-dongu-izleme-kolay": 9,
+  "mat-9-siralama-model-zor": 9,
+  "mat-9-arama-sayma-kolay": 9,
 });
