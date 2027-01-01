@@ -1306,4 +1306,8 @@ QB.curriculum({
   "mat-11-ustel-sinama-orta": 11,
   "mat-11-ustel-sinama-zor": 11,
   "yazili-mat-11-ustel-sinama": 11,
+  "mat-11-cokgen-sinama-kolay": 11,
+  "mat-11-cokgen-sinama-orta": 11,
+  "mat-11-cokgen-sinama-zor": 11,
+  "yazili-mat-11-cokgen-sinama": 11,
 });
