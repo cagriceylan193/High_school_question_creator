@@ -768,5 +768,6 @@
     "matematik-11-trig-yorum.js": "11 ayt",
     "matematik-11-fonksiyon-yorum.js": "11 ayt",
     "matematik-11-log-yorum.js": "11 ayt",
+    "matematik-11-cokgen-yorum.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
