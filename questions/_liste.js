@@ -647,6 +647,10 @@
     "matematik-11-periyot-model.js",
     "matematik-11-dortgen-alanlar.js",
     "matematik-11-fonksiyon-parcali.js",
+    "matematik-11-veri-yorum.js",
+    "matematik-11-log-olcekli.js",
+    "matematik-11-birim-cember.js",
+    "matematik-11-bileske-grafik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
