@@ -48,4 +48,31 @@ S["mat-11-trig-oran-zor"] = (s) => {
       const oran = (X[1] - X[0]) / (X[2] - X[1]); if (Math.abs(oran - (s.w === 1 ? 0.5 : 2)) < 1e-6) return m - a; }
   }
 };
+const u3 = [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25], [24, 7, 25], [20, 21, 29], [21, 20, 29]];
+const F1 = [2, 4, 4, 5, 5, 2, 5], F2 = [3, 3, 5, 4, 2, 5, 3];
+// III. bölgede x / y = q / p olan noktanın açısı
+const aci3 = (s) => { const [p, q] = u3[s.i - 1]; return kok((a) => p * cs(a) - q * sn(a), 180.0001, 269.9999); };
+S["yazili-mat-11-trig-oran"] = { parts: {
+  0: (s) => {
+    if (s.kurgu === 1) { const p = (f) => { const yari = kok((t) => Math.sin(2 * Math.PI * f * t), 0.25 / f, 0.75 / f); return 2 * yari; }; return yuv(p(F1[s.i - 1] * s.g) / p(F2[s.i - 1] * s.g), 6); }
+    if (s.kurgu === 2) return yuv((yayboyu(s.R, 2 * Math.PI, 100000) * (3 / Math.PI) * s.n) / 100, 1);
+    if (s.kurgu === 3) return yuv(cs(aci3(s)), 3);
+    if (s.kurgu === 4) { const yol = kok((t) => yayboyu(s.r, 1, 20000) * t - s.r * s.t, 0, 1000); return yuv(yol, 4); }
+    return yuv(yayboyu(s.a + s.d, (s.th % 360) * R) / yayboyu(s.a, (s.th % 360) * R), 6);
+  },
+  1: (s) => {
+    if (s.kurgu === 1) { const a = F1[s.i - 1] * s.g, b = F2[s.i - 1] * s.g; for (let t = 1; t <= 100000; t++) { const sn1 = t / 10000; if (Math.abs(a * sn1 - Math.round(a * sn1)) < 1e-9 && Math.abs(b * sn1 - Math.round(b * sn1)) < 1e-9) return yuv(sn1 * 1000, 1); } }
+    if (s.kurgu === 2) { let tur = 0, yol = 0; const hedef = 6 * s.R * s.n; while (yol < hedef - 1e-6) { yol += 6 * s.r; tur++; } return tur; }
+    if (s.kurgu === 3) { const a = aci3(s); return yuv(-s.k * (sn(a) / cs(a)), 3); }
+    if (s.kurgu === 4) return yuv(yayboyu(s.R, s.t, 200000), 2);
+    return yuv((yayboyu(s.a + s.d, s.th * R, 200000) * 3) / Math.PI, 1);
+  },
+  2: (s) => {
+    if (s.kurgu === 1) { const f = F2[s.i - 1] * s.g; let say = 0; const N = f * 40; for (let i = 0; i < N; i++) { const a = Math.sin((2 * Math.PI * f * (i - 1)) / N), b = Math.sin((2 * Math.PI * f * i) / N), c = Math.sin((2 * Math.PI * f * (i + 1)) / N); if (b > a + 1e-9 && b > c + 1e-9) say++; } return say; }
+    if (s.kurgu === 2) { let a = 0; for (let i = 0; i < s.R * s.a / s.r; i++) a = (a + 1) % 360; return a; }
+    if (s.kurgu === 3) { const a = aci3(s); const P = [cs(a), sn(a)], T = [-1, -sn(a) / cs(a)]; return yuv(Math.hypot(...T) / Math.hypot(...P), 3); }
+    if (s.kurgu === 4) return yuv(yayboyu(s.R, s.t) / yayboyu(s.r, s.t), 2);
+    return yuv(Math.abs((s.a + s.d) * sn(s.th)) - Math.abs(s.a * sn(s.th)), 6);
+  },
+} };
 module.exports = S;
