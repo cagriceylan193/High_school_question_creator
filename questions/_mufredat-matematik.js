@@ -1326,4 +1326,12 @@ QB.curriculum({
   "mat-11-trig-olcek-orta": 11,
   "mat-11-trig-olcek-zor": 11,
   "yazili-mat-11-trig-olcek": 11,
+  "mat-11-fonksiyon-olcek-kolay": 11,
+  "mat-11-fonksiyon-olcek-orta": 11,
+  "mat-11-fonksiyon-olcek-zor": 11,
+  "yazili-mat-11-fonksiyon-olcek": 11,
+  "mat-11-cokgen-tasarim-kolay": 11,
+  "mat-11-cokgen-tasarim-orta": 11,
+  "mat-11-cokgen-tasarim-zor": 11,
+  "yazili-mat-11-cokgen-tasarim": 11,
 });
