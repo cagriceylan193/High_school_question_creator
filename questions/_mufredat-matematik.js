@@ -1512,4 +1512,9 @@ QB.curriculum({
   "mat-9-merkezi-egilim-kolay": 9,
   "mat-9-siklik-tablosu-kolay": 9,
   "mat-9-veri-karsilastir-kolay": 9,
+  "mat-9-denge-denklem-kolay": 9,
+  "mat-9-esitsizlik-model-kolay": 9,
+  "mat-9-denklem-kurma-orta": 9,
+  "mat-9-denklem-parametre-zor": 9,
+  "mat-9-esitsizlik-karar-zor": 9,
 });
