@@ -5,7 +5,7 @@
 // Siteyi kendi küçük sunucusuyla açar ve şunları dener:
 //   1) Her sayfa masaüstü (1280 px) ve telefonda (iPhone SE 320 px, iPhone 13 390 px) konsol hatası
 //      vermeden açılıyor, yatay kaydırma yok.
-//   1a) 7 sayfa × 3 dil × açık/koyu tema: konsol hatası yok, kırık bağlantı yok, hiçbir sayfada
+//   1a) 9 sayfa × 3 dil × açık/koyu tema: konsol hatası yok, kırık bağlantı yok, hiçbir sayfada
 //       laboratuvar.html bağlantısı yok (laboratuvar ayrı klasöre taşındı).
 //   1b) Laboratuvar (laboratuvar-uygulama/) kendi sunucusunda, klasör kök olarak açılır: 3 dil × 2 tema,
 //       her deney 320 px'te taşmadan açılır, bir deney çalışır ve PDF raporu iner.
@@ -105,7 +105,7 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
   const block = (ctx) => ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   try {
     // 1) Sayfalar
-    const PAGES = ["index", "sorular", "ogretmen", "sss", "hesap", "gizlilik", "ders"];
+    const PAGES = ["index", "sorular", "ogretmen", "sss", "hesap", "gizlilik", "ders", "ogretmen-bul", "istekler"];
     for (const [name, opt] of [["1280", { viewport: { width: 1280, height: 900 } }], ["320", devices["iPhone SE"]], ["390", devices["iPhone 13"]]]) {
       const ctx = await browser.newContext(opt);
       await block(ctx);
@@ -124,7 +124,7 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
     }
     ok("sayfalar açıldı (3 ekran genişliği)");
 
-    // 1a) 7 sayfa × 3 dil × açık/koyu tema: konsol hatası, kırık bağlantı, laboratuvar bağlantısı
+    // 1a) 9 sayfa × 3 dil × açık/koyu tema: konsol hatası, kırık bağlantı, laboratuvar bağlantısı
     {
       const cache = new Map();
       let n = 0, links = 0;
@@ -809,7 +809,7 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
         }
         await c2.close();
       }
-      ok("başlık: Görünüm düğmesi + ☰ menü; site adı tam, taşma yok (7 sayfa × 3 dil × 6 genişlik)");
+      ok(`başlık: Görünüm düğmesi + ☰ menü; site adı tam, taşma yok (${PAGES.length} sayfa × 3 dil × 6 genişlik)`);
     }
 
     // 2j) Okunabilirlik (G2): "Aa" kutusundan düz yazı tipi + büyük boy; Esc kapatır ve odak düğmeye döner;
@@ -1118,6 +1118,122 @@ const listen = (srv) => new Promise((resolve) => srv.listen(0, "127.0.0.1", () =
       if (sw2 > 0) fail(`öğretmen (320 px): şablon önizlemesi sayfayı ${sw2} px yana kaydırıyor`);
       if (!(sw > 0) && !(sw2 > 0)) ok("öğretmen cevap anahtarı ve şablon önizlemesi telefonda taşmıyor");
       await ctx.close();
+    }
+
+    // 5) "Öğretmen bul": kapalı form, açık form (doğrulama, gönderim gövdesi, hata, tuzak alan), sonuç bağlantısı
+    {
+      const COMMIT = /^https:\/\/firestore\.googleapis\.com\/.*documents:commit/;
+      const errs = [];
+      const openPage = async (live, opt) => {
+        const ctx = await browser.newContext(opt || devices["iPhone 13"]);
+        await block(ctx);
+        const sent = [];
+        const reply = { status: 200, abort: false };
+        await ctx.route(COMMIT, (r) => {
+          sent.push({ url: r.request().url(), body: r.request().postDataJSON() });
+          if (reply.abort) return r.abort();
+          return r.fulfill({ status: reply.status, headers: { "Access-Control-Allow-Origin": "*" }, contentType: "application/json", body: "{}" });
+        });
+        if (live) await ctx.route(/\/config\.js$/, (r) => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(ROOT, "config.js"), "utf8")
+          + '\nQB_CONFIG.teacherFinder.live = true; QB_CONFIG.privacyOwner = "Deneme Okulu"; QB_CONFIG.privacyContact = "iletişim deneme";\n' }));
+        const page = await ctx.newPage();
+        page.on("pageerror", (e) => errs.push(e.message));
+        return { ctx, page, sent, reply };
+      };
+      const before = failures.length;
+
+      // Kapalı (depodaki ayar)
+      {
+        const { ctx, page, sent } = await openPage(false);
+        await page.goto(BASE + "ogretmen-bul.html");
+        const st = await page.evaluate(() => ({
+          off: [...document.querySelectorAll("#finderForm input, #finderForm textarea, #finderForm button")].every((e) => e.matches(":disabled")),
+          note: !document.getElementById("closedNote").hidden, noindex: !!document.querySelector('meta[name=robots][content=noindex]'),
+          menu: document.querySelectorAll('#siteNav a[href="ogretmen-bul.html"]').length,
+        }));
+        if (!st.off || !st.note || !st.noindex || st.menu) fail(`öğretmen bul (kapalı): ${JSON.stringify(st)}`);
+        await page.evaluate(() => document.getElementById("finderForm").requestSubmit());
+        await page.waitForTimeout(300);
+        if (sent.length) fail("öğretmen bul (kapalı): istek gönderildi");
+        await ctx.close();
+      }
+
+      // Açık
+      {
+        const { ctx, page, sent, reply } = await openPage(true);
+        await page.goto(BASE + "ogretmen-bul.html?ders=fizik&sinif=10");
+        if (!(await page.$('#siteNav a[href="ogretmen-bul.html"]'))) fail("öğretmen bul: menüde yok");
+        if (!(await page.isChecked('input[value=fizik]')) || !(await page.isChecked('input[name=grade][value="10"]'))) fail("öğretmen bul: bağlantıdan ön doldurma olmadı");
+        if (await page.$$eval("#finderForm .consents input", (a) => a.some((i) => i.checked))) fail("öğretmen bul: onay önceden işaretli");
+        await page.uncheck("input[value=fizik]");
+        await page.click("#sendBtn");
+        const bad = await page.$$eval(".field-err:not([hidden])", (a) => a.map((e) => e.id.slice(4)));
+        if (bad.join() !== "subjects,mode,name,phone,consentGuardian,consentShare,consentAbroad") fail("öğretmen bul: eksik alan hataları: " + bad.join());
+        if ((await page.evaluate(() => document.activeElement.value)) !== "fizik") fail("öğretmen bul: odak ilk hatalı alanda değil");
+        await page.check("input[value=matematik]");
+        await page.check("input[value=yuzyuze]");
+        await page.click("#sendBtn");
+        if (!(await page.isVisible("#err-city")) || (await page.getAttribute("#city", "aria-invalid")) !== "true") fail("öğretmen bul: yüz yüzede şehir zorunlu olmalı");
+        await page.fill("#city", "Kadıköy");
+        await page.check("input[value=online]");
+        if (await page.isVisible("#city")) fail("öğretmen bul: online'da şehir gizlenmeli");
+        await page.fill("#name", "Deneme Veli");
+        for (const i of ["consentGuardian", "consentShare", "consentAbroad"]) await page.check("#" + i);
+        for (const [raw, ok_] of [["123", false], ["0532 111 22", false], ["+90 532 111", false], ["532 111 22 33 4", false]]) {
+          await page.fill("#phone", raw);
+          await page.click("#sendBtn");
+          if ((await page.isVisible("#err-phone")) === ok_) fail(`öğretmen bul: telefon "${raw}" kabul edildi`);
+        }
+        await page.fill("#budget", "12,5");
+        await page.fill("#phone", "0532 111 22 33");
+        await page.click("#sendBtn");
+        if (!(await page.isVisible("#err-budget"))) fail("öğretmen bul: ondalık bütçe kabul edildi");
+        if (sent.length) fail("öğretmen bul: hatalı formda istek gitti");
+        await page.fill("#budget", "500");
+        // Dil değişince yazılanlar durur
+        await page.evaluate(() => UI.setLang("de"));
+        if ((await page.inputValue("#name")) !== "Deneme Veli") fail("öğretmen bul: dil değişince yazılanlar kayboldu");
+        reply.status = 403;
+        await page.click("#sendBtn");
+        await page.waitForSelector("#sendErr:not([hidden])");
+        if ((await page.inputValue("#phone")) !== "0532 111 22 33" || !(await page.isChecked("#consentShare"))) fail("öğretmen bul: 403'te girilenler kayboldu");
+        const body = sent[0].body.writes[0];
+        const f = body.update.fields;
+        const want = "budget,city,consentAbroad,consentGuardian,consentShare,grade,lang,mode,name,note,notice,phone,status,subjects";
+        if (Object.keys(f).sort().join() !== want) fail("öğretmen bul: alan listesi: " + Object.keys(f).sort().join());
+        if (f.phone.stringValue !== "+905321112233" || f.city.stringValue !== "" || f.budget.integerValue !== "500" || f.status.stringValue !== "yeni"
+          || f.grade.stringValue !== "10" || f.notice.stringValue !== "2027-01-01" || f.subjects.arrayValue.values.map((v) => v.stringValue).join() !== "matematik") fail("öğretmen bul: alan değerleri: " + JSON.stringify(f));
+        if (!/\/teacherRequests\/[A-Za-z0-9]{20}$/.test(body.update.name) || body.currentDocument.exists !== false
+          || body.updateTransforms[0].fieldPath !== "created" || body.updateTransforms[0].setToServerValue !== "REQUEST_TIME") fail("öğretmen bul: commit gövdesi: " + JSON.stringify(body));
+        // Ağ hatası → aynı kimlikle tekrar; 409 başarı sayılır
+        reply.abort = true;
+        await page.click("#sendBtn");
+        await page.waitForFunction(() => document.getElementById("sendErr").dataset.key === "tfSendNetwork" && !document.getElementById("sendBtn").hasAttribute("aria-disabled"));
+        reply.abort = false; reply.status = 409;
+        await page.click("#sendBtn");
+        await page.waitForSelector("#done:not([hidden])");
+        if (new Set(sent.map((s) => s.body.writes[0].update.name)).size !== 1) fail("öğretmen bul: tekrar denemede kimlik değişti");
+        if ((await page.evaluate(() => document.activeElement.id)) !== "done") fail("öğretmen bul: teşekkür mesajı odaklanmadı");
+        const stored = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]) + location.href);
+        if (/Deneme|5321112233/.test(stored)) fail("öğretmen bul: kişisel bilgi depolamada ya da adreste");
+        // Tuzak alan
+        const n = sent.length;
+        await page.goto(BASE + "ogretmen-bul.html");
+        await page.$eval("input[name=website]", (i) => (i.value = "x"));
+        await page.click("#sendBtn");
+        await page.waitForSelector("#done:not([hidden])");
+        if (sent.length !== n) fail("öğretmen bul: tuzak alan doluyken istek gitti");
+
+        // Sınav sonucunun altındaki bağlantı
+        await page.goto(BASE + "sorular.html?ad=Baglanti%20Deneme&kod=OB-E2E&sinif=10&n=3");
+        await page.waitForSelector("#exam:not([hidden])");
+        await checkExam(page);
+        const href = await page.getAttribute("#finderCta a", "href").catch(() => "");
+        if (!(await page.isVisible("#finderCta")) || !/^ogretmen-bul\.html\?ders=(fizik|matematik)&sinif=10$/.test(href)) fail("öğretmen bul: sonuç altındaki bağlantı: " + href);
+        await ctx.close();
+      }
+      if (errs.length) fail("öğretmen bul: " + errs.join(" | "));
+      if (failures.length === before) ok("öğretmen bul: kapalı form, doğrulama, telefon, commit gövdesi, hata/tekrar, tuzak alan, sonuç bağlantısı");
     }
 
     // 4) Tüm şablonlar dar ekranda taşmıyor

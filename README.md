@@ -100,6 +100,27 @@ python3 -m http.server 8000
 
 `?emulator` parametresi yalnızca `localhost` / `127.0.0.1` adreslerinde çalışır ve gerçek projeye dokunmadan emülatörleri kullanır.
 
+## Öğretmen bul (veli formu ve istek listesi)
+
+`ogretmen-bul.html` velinin doldurduğu form, `istekler.html` yalnız yöneticinin görebildiği istek listesidir (yeni, arandı, eşleşti, kapandı; not ve silme). İstek listesine siteden bağlantı verilmez; asıl koruma Firestore kurallarındadır: herkes yalnız istek **gönderebilir**, okuma, güncelleme ve silme yalnız yöneticidedir.
+
+Form kapalı gelir. Açmak için sırayla:
+
+1. `config.js` → `privacyOwner` ve `privacyContact` alanlarını doldurun; `gizlilik.html` metnini gözden geçirin. Bu iki alan boşken form açılmaz.
+2. Firebase konsolu → **Firestore Database → Kurallar**: `firebase/firestore.rules` içeriğini yapıştırıp **Yayınla**.
+3. Yönetici hesabı: e-posta hesabınızla `istekler.html` sayfasına girin (hesabınız yoksa **Authentication → Kullanıcı ekle**). Sayfa “yetkisi yok” deyip hesap kodunuzu gösterir. **Firestore Database → Veri**: `admins` adlı koleksiyonda belge kimliği bu kod olan bir belge oluşturun (alan gerekmez). Bu kodu ve e-postanızı depoya yazmayın.
+4. `config.js` → `teacherFinder.live: true`.
+
+Formu kapatırken `live: false` yeterli değildir; gönderimi sunucuda da durdurmak için kurallardaki `teacherRequests` → `allow create` satırını `if false` yapıp yayınlayın.
+
+`teacherFinder.keepMonths`: gizlilik metnindeki saklama süresi. Süresi dolan istekler kendiliğinden silinmez; istek listesi uyarır, **Eskileri sil** düğmesiyle silinir. Gizlilik metninin bu bölümü değişirse `ogretmen-bul.js` içindeki `NOTICE` tarihini de güncelleyin (her isteğe kaydedilir).
+
+Kuralları denemek (gerçek projeye dokunmaz):
+
+```bash
+firebase emulators:exec --only auth,firestore --project demo-soru "node tools/kurallar-test.js"
+```
+
 ## Yapay zekâ asistanı
 
 Soru sayfasında her sorunun altında **Yardım iste** paneli vardır. Öğrenci hazır sorulardan birini seçer (“Soruyu anlamadım”, “İpucu ver”, “Kavramı açıkla”) ya da kendi sorusunu yazar; asistan sorunun metnini ve şeklini (resim olarak) görerek akış hâlinde cevap verir.
@@ -549,6 +570,8 @@ account.js         Hesaplar ve sınav geçmişi (tarayıcı önbelleği)
 cloud.js           E-posta ile hesap: Firebase giriş ve Firestore eşitleme
 assistant.js       Yapay zekâ asistanı paneli (öğrenci tarafı)
 ders.html          Özel ders buluşturma (ders.js)
+ogretmen-bul.html  "Öğretmen bul" veli formu (ogretmen-bul.js)
+istekler.html      Öğretmen istekleri, yalnız yönetici (istekler.js)
 laboratuvar-uygulama/  Sanal laboratuvar (ayrı uygulama; sitede bağlantısı yok)
 worker/            Asistan ara sunucusu (Cloudflare Worker, Claude API)
 gizlilik.html      Gizlilik ve aydınlatma metni (privacy.js)

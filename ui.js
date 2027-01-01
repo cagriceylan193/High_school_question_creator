@@ -173,6 +173,7 @@
   const NAV = [
     ["home", "index.html", "navHome"],
     ["questions", "sorular.html", "navQuestions"],
+    ["finder", "ogretmen-bul.html", "navFinder"],
     ["tutor", "ders.html", "navTutor"],
     ["faq", "sss.html", "navFaq"],
     ["teacher", "ogretmen.html", "navTeacher"],
@@ -183,12 +184,18 @@
   // (Fizik, Matematik): soru sayfası o dersle açılır (?ders=…).
   const SUBJECT_TABS = { fizik: "navPhysics", matematik: "navMath" };
   let navSubject = "";
-  // Henüz açılmamış bölümler menüde gösterilmez (config.js → tutoring.live / showInMenu).
+  // "Öğretmen bul" formu yalnız açıkça açılmış VE veri sorumlusu bilgileri yazılmışsa çalışır
+  function finderOpen() {
+    const C = globalThis.QB_CONFIG || {};
+    return !!(C.teacherFinder && C.teacherFinder.live && String(C.privacyOwner || "").trim() && String(C.privacyContact || "").trim());
+  }
+  // Henüz açılmamış bölümler menüde gösterilmez (config.js → teacherFinder, tutoring).
   function menuItems() {
     const tut = (globalThis.QB_CONFIG && QB_CONFIG.tutoring) || {};
     const subs = ((globalThis.QB_CONFIG && QB_CONFIG.activeSubjects) || []).filter((s) => SUBJECT_TABS[s]);
     const out = [];
     for (const item of NAV) {
+      if (item[0] === "finder" && !finderOpen()) continue;
       if (item[0] === "tutor" && !(tut.live || tut.showInMenu)) continue;
       if (item[0] === "questions" && subs.length > 1) {
         subs.forEach((s) => out.push(["questions:" + s, "sorular.html?ders=" + s, SUBJECT_TABS[s]]));
@@ -717,6 +724,7 @@
     storageRemove,
     confirm: confirmDialog,
     scrollBehavior,
+    finderOpen,
   };
   // Tebeşir pürüzü: başlıklar koyu modda (kara tahta) bu SVG süzgeciyle hafifçe "tozlu" çizilir.
   // CSS: filter: var(--chalkf) → koyu modda url(#chalk), açık modda ve yazdırmada none.
