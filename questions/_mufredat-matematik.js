@@ -1134,4 +1134,12 @@ QB.curriculum({
   "mat-11-veri-karsilastir-orta": 11,
   "mat-11-veri-karsilastir-zor": 11,
   "yazili-mat-11-veri-karsilastir": 11,
+  "mat-11-trig-duzenek-kolay": 11,
+  "mat-11-trig-duzenek-orta": 11,
+  "mat-11-trig-duzenek-zor": 11,
+  "yazili-mat-11-trig-duzenek": 11,
+  "mat-11-log-duzen-kolay": 11,
+  "mat-11-log-duzen-orta": 11,
+  "mat-11-log-duzen-zor": 11,
+  "yazili-mat-11-log-duzen": 11,
 });
