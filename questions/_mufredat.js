@@ -2132,4 +2132,17 @@ QB.curriculum({
   "fiz11-vektor-izgara-bileske-kolay": 9,  // FİZ.9.2.4 bileşenlerle bileşke ve fark (kareli zemin)
   "fiz11-vektor-hiz-degisim-zor": 9,  // FİZ.9.2.4 hız değişimi vektörü (vektör farkı) ve ortalama ivme
   "fiz11-vektor-kosinus-zor": 9,  // FİZ.9.2.4 paralelkenar yöntemiyle bileşke; ikinci adımda ivme, süre, denge
+  // --- questions/fizik-kaldirma-aile403-acik.js (#403) ---
+  "yazili-kaldirma-balon-en-buyuk-yuk": 9,  // FİZ.9.3.6 kaldırma kuvveti (gazlarda): balonun taşıyabileceği yük (açık uçlu)
+  "yazili-kaldirma-yuzen-blok-en-buyuk-yuk": 9,  // FİZ.9.3.6 yüzen cisimde kaldırma kuvveti ve en büyük yük (açık uçlu)
+  // --- questions/fizik-vektor-aile403-acik.js (#403) ---
+  "yazili-vektor-kareli-uc-kuvvet-bileske": 9,  // FİZ.9.2.4 bileşenlerle üç kuvvetin bileşkesi (açık uçlu)
+  "yazili-vektor-ayni-dogrultu-net-kuvvet": 9,  // FİZ.9.2.3 aynı doğrultudaki vektörler: net kuvvet ve dengeleyici (açık uçlu)
+  "yazili-vektor-dik-kuvvetler-bileske-aci": 9,  // FİZ.9.2.4 dik iki kuvvetin bileşkesi ve doğrultusu (açık uçlu)
+  "yazili-vektor-yol-yer-degistirme": 9,  // FİZ.9.2.2 skaler yol ve vektörel yer değiştirme (açık uçlu)
+  // --- questions/fizik-madde-aile403-acik.js (#403) ---
+  "yazili-madde-karisim-hedef-ozkutle": 0,  // özkütle ve karışımlar Maarif programında yok (TYT)
+  "yazili-madde-kutle-hacim-grafik-iki-madde": 0,  // özkütle Maarif programında yok (TYT)
+  "yazili-madde-kilcal-boru-yukseklik": 0,  // kılcallık Maarif programında yok (TYT)
+  "yazili-madde-ici-bos-cisim-bosluk": 0,  // özkütle Maarif programında yok (TYT)
 });
