@@ -1409,4 +1409,5 @@ QB.curriculum({
   "mat-12-dizi-plan-zor": 12,
   "yazili-mat-12-dizi-plan": 12,
   "yazili-mat-12-dizi-sigma": 12,
+  "yazili-mat-12-turev-model": 12,
 });

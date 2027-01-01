@@ -764,6 +764,7 @@
     "matematik-12-polinom-uc.js",
     "matematik-12-dizi-sekil.js",
     "matematik-12-dizi-plan.js",
+    "matematik-12-turev-model.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];
