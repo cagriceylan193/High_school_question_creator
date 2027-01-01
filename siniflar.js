@@ -732,5 +732,6 @@
     "matematik-11-veri-olcek.js": "11 ayt",
     "matematik-11-cokgen-hata.js": "11 ayt",
     "matematik-11-log-oran.js": "11 ayt",
+    "matematik-11-trig-sinama.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
