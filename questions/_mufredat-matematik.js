@@ -1350,4 +1350,8 @@ QB.curriculum({
   "mat-11-trig-parca-orta": 11,
   "mat-11-trig-parca-zor": 11,
   "yazili-mat-11-trig-parca": 11,
+  "mat-11-fonksiyon-zincir-kolay": 11,
+  "mat-11-fonksiyon-zincir-orta": 11,
+  "mat-11-fonksiyon-zincir-zor": 11,
+  "yazili-mat-11-fonksiyon-zincir": 11,
 });
