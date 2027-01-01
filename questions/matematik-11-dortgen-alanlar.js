@@ -1,6 +1,6 @@
 // MATEMATİK · 11. sınıf (Maarif MAT.11 dörtgenler): dörtgenlerde alanın bölüşümü, hareketli nokta, değişmeyen ve en büyük/en küçük alan, ızgara üzerinde dörtgen (#305).
 // Metinler ve şekiller bu proje için özgün yazılmıştır; her kurgu ayrı bir düzenektir. Cevapları
-// tools/solvers-matematik-11-dortgen-alan.js koordinat kurarak ve sayısal tarama ile bağımsız olarak bulur.
+// tools/solvers-matematik-11-dortgen-alanlar.js koordinat kurarak ve sayısal tarama ile bağımsız olarak bulur.
 (function () {
   "use strict";
   const uc = (t) => ({ tr: t[0], en: t[1], de: t[2] });
@@ -33,7 +33,7 @@
   const mt = (f, t) => `${f.n(t)} m`;
 
   // ---------- 1) kolay ----------
-  kalip("mat-11-dortgen-alan-kolay", "mat-geometri", 11, 1, [
+  kalip("mat-11-dortgen-alanlar-kolay", "mat-geometri", 11, 1, [
     K({ a: v(4, 6, 8, 10, 12, 14, 16, 18, 20), d: ar(2, 7), b: "a + d" }, "a * a / 4", ["a * a / 2", "b * b / 4", "a * b / 4", "a * a / 8"], [],
       ["Bir kenarı {a} cm olan ABCD karesinin köşegenleri O noktasında kesişiyor. Bir kenarı {b} cm olan ikinci bir karton karenin bir köşesi O noktasına iğneleniyor ve karton O çevresinde döndürülüp şekildeki gibi bırakılıyor. İki karenin üst üste gelen bölgesinin alanı kaç cm²'dir?", "The diagonals of square ABCD with side {a} cm meet at O. A second cardboard square with side {b} cm has one corner pinned at O; it is turned about O and left as in the figure. What is the area of the region where the two squares overlap, in cm²?", "Die Diagonalen des Quadrats ABCD mit der Seite {a} cm schneiden sich in O. Eine Ecke eines zweiten Kartonquadrats mit der Seite {b} cm wird in O festgesteckt; der Karton wird um O gedreht und wie in der Abbildung liegen gelassen. Wie groß ist der Flächeninhalt des Bereichs, in dem sich die Quadrate überdecken, in cm²?"],
       [["Karton karenin O'daki iki kenarı birbirine diktir; bu iki doğru ABCD'yi döndürme açısı ne olursa olsun dört eş parçaya ayırır.", "The two edges of the cardboard at O are perpendicular; whatever the angle, these two lines cut ABCD into four congruent parts.", "Die beiden Kartonkanten in O stehen senkrecht aufeinander; bei jedem Drehwinkel zerlegen diese Geraden ABCD in vier kongruente Teile."], ["Üst üste gelen bölge bu parçalardan biridir: {a}² / 4 = {y} cm²", "The overlap is one of these parts: {a}² / 4 = {y} cm²", "Die Überdeckung ist einer dieser Teile: {a}² / 4 = {y} cm²"]],
@@ -57,7 +57,7 @@
   ]);
 
   // ---------- 2) orta ----------
-  kalip("mat-11-dortgen-alan-orta", "mat-geometri", 11, 2, [
+  kalip("mat-11-dortgen-alanlar-orta", "mat-geometri", 11, 2, [
     K({ s: ar(3, 40) }, "18 * s", ["9 * s", "6 * s", "12 * s", "3 * s"], [],
       ["ABCD paralelkenarında E noktası [BC], F noktası [CD] üzerindedir. [AE] ve [AF] doğru parçaları paralelkenarı alanları eşit üç parçaya ayırıyor (şekil). CEF üçgeninin alanı {s} cm² olduğuna göre paralelkenarın alanı kaç cm²'dir?", "In parallelogram ABCD, E lies on [BC] and F on [CD]. The segments [AE] and [AF] cut the parallelogram into three parts of equal area (figure). The area of triangle CEF is {s} cm². What is the area of the parallelogram, in cm²?", "Im Parallelogramm ABCD liegt E auf [BC] und F auf [CD]. Die Strecken [AE] und [AF] zerlegen das Parallelogramm in drei flächengleiche Teile (Abbildung). Das Dreieck CEF hat den Inhalt {s} cm². Wie groß ist die Fläche des Parallelogramms, in cm²?"],
       [["ABE üçgeni alanın üçte biridir ve ABC yarısıdır: |BE| = (2/3) · |BC|, yani |CE| = |BC| / 3. Aynı biçimde |CF| = |CD| / 3.", "Triangle ABE is one third of the area and ABC is half: |BE| = (2/3) · |BC|, so |CE| = |BC| / 3. Likewise |CF| = |CD| / 3.", "Das Dreieck ABE ist ein Drittel der Fläche, ABC die Hälfte: |BE| = (2/3) · |BC|, also |CE| = |BC| / 3. Ebenso |CF| = |CD| / 3."], ["CEF, BCD üçgeninin 1/3 oranlı küçüğüdür: alanı BCD'nin 1/9'u, paralelkenarın 1/18'idir.", "CEF is triangle BCD scaled by 1/3: one ninth of BCD, so one eighteenth of the parallelogram.", "CEF ist das mit 1/3 verkleinerte Dreieck BCD: ein Neuntel von BCD, also ein Achtzehntel des Parallelogramms."], "18 · {s} = {y} cm²"],
@@ -81,7 +81,7 @@
   ]);
 
   // ---------- 3) zor ----------
-  kalip("mat-11-dortgen-alan-zor", "mat-geometri", 11, 3, [
+  kalip("mat-11-dortgen-alanlar-zor", "mat-geometri", 11, 3, [
     K({ a: ar(8, 30), b: ar(6, 24) }, "a * b - (a + b) * (a + b) / 8", ["a * b / 2", "a * b / 4", "a * b - (a + b) * (a + b) / 16", "(a + b) * (a + b) / 8"], ["a != b", TAM("(a + b) / 4"), "a + b < 4 * b", "a + b < 4 * a"],
       ["|AB| = {a} m, |BC| = {b} m olan ABCD dikdörtgeni biçimindeki bir salonda K, L, M, N noktaları sırasıyla [AB], [BC], [CD], [DA] üzerinde |AK| = |BL| = |CM| = |DN| = x olacak biçimde alınıp KLMN dörtgenine halı seriliyor (şekil). Halının alanı en az kaç m² olabilir?", "In a hall shaped like rectangle ABCD with |AB| = {a} m and |BC| = {b} m, points K, L, M, N are taken on [AB], [BC], [CD], [DA] with |AK| = |BL| = |CM| = |DN| = x, and a carpet is laid on quadrilateral KLMN (figure). What is the smallest possible area of the carpet, in m²?", "In einem Saal in Form des Rechtecks ABCD mit |AB| = {a} m und |BC| = {b} m liegen K, L, M, N auf [AB], [BC], [CD], [DA] mit |AK| = |BL| = |CM| = |DN| = x; auf das Viereck KLMN wird ein Teppich gelegt (Abbildung). Wie groß ist der Teppich mindestens, in m²?"],
       [["Köşelerde kesilen dört dik üçgen: iki tanesi x · ({a} − x) / 2, iki tanesi x · ({b} − x) / 2 alanındadır.", "Four right triangles are cut off at the corners: two of area x · ({a} − x) / 2 and two of area x · ({b} − x) / 2.", "An den Ecken werden vier rechtwinklige Dreiecke abgeschnitten: zwei mit x · ({a} − x) / 2 und zwei mit x · ({b} − x) / 2."], ["Halı: {=a*b} − x({=a+b} − 2x) = 2x² − {=a+b}x + {=a*b}", "Carpet: {=a*b} − x({=a+b} − 2x) = 2x² − {=a+b}x + {=a*b}", "Teppich: {=a*b} − x({=a+b} − 2x) = 2x² − {=a+b}x + {=a*b}"], ["Parabolün tepesi x = {=(a+b)/4}: 2 · {=(a+b)/4}² − {=a+b} · {=(a+b)/4} + {=a*b} = {y} m²", "The vertex is at x = {=(a+b)/4}: 2 · {=(a+b)/4}² − {=a+b} · {=(a+b)/4} + {=a*b} = {y} m²", "Scheitel bei x = {=(a+b)/4}: 2 · {=(a+b)/4}² − {=a+b} · {=(a+b)/4} + {=a*b} = {y} m²"]],
@@ -105,7 +105,7 @@
   ]);
 
   // ---------- 4) açık uçlu ----------
-  yazili("yazili-mat-11-dortgen-alan", "mat-geometri", 11, 2, [
+  yazili("yazili-mat-11-dortgen-alanlar", "mat-geometri", 11, 2, [
     { vars: { m: ar(1, 5), n: ar(1, 5), t: ar(2, 12), S: "2 * (m + n) * t" }, where: ["m != n", "gcd(m, n) == 1"],
       text: ["Alanı {S} cm² olan ABCD paralelkenarında P noktası [AC] köşegeni üzerinde |AP| : |PC| = {m} : {n} olacak biçimde alınıyor ve [PB], [PD] çiziliyor (şekil).", "In parallelogram ABCD with area {S} cm², point P is taken on the diagonal [AC] with |AP| : |PC| = {m} : {n}, and [PB] and [PD] are drawn (figure).", "Im Parallelogramm ABCD mit dem Flächeninhalt {S} cm² liegt der Punkt P auf der Diagonale [AC] mit |AP| : |PC| = {m} : {n}; [PB] und [PD] werden gezeichnet (Abbildung)."],
       figure: (u, f) => { const A = [0, 0], B = [12, 0], C = [16, 8], D = [4, 8], t = u.m / (u.m + u.n), P = [16 * t, 8 * t]; const E = sekil(f, { A, B, C, D, P }, { w: 230, h: 140 }); E.cok("PBCD", "liq").cok("ABCD", "ln").cz("A", "C").cz("P", "B").cz("P", "D").nk("P").ad("ABCD").yaz("P", "P", t < 0.5 ? 12 : -9, t < 0.5 ? -13 : 16, { cls: "b" }); return E.s; },

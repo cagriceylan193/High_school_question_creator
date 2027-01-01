@@ -31,7 +31,7 @@ S["mat-11-ustel-surec-zor"] = (s) => {
     const l90 = LOG[9] + 1, lP = s.P === 1 ? 0 : s.P === 10 ? 1 : s.P === 15 ? L3 + 1 - L2 : LOG[s.P]; let x = 0; while (((x + 1) / s.d) * L2 <= l90 - lP) x++; return x; }
   const T = kok((t) => s.A0 * 0.5 ** (s.t1 / t) - s.A1, 0.01, 1000); return yuv(ilk((h) => s.A1 * 0.5 ** (h / T) <= s.c * (1 + 1e-9)), 4);
 };
-S["yazili-mat-11-ustel-surec"] = { parts: {
+S["yazili-mat-11-ustel-sureci"] = { parts: {
   0: (s) => [
     () => tekrar(s.k, s.N, (x) => 2 * x),
     () => yuv(tekrar(1, s.N0, (x) => ((x * s.up1) / s.up2) * s.kp / s.kd)),
