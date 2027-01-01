@@ -683,5 +683,6 @@
     "matematik-11-cokgen-aci.js": "11 ayt",
     "matematik-11-log-tahmin.js": "11 ayt",
     "matematik-11-trig-dalga.js": "11 ayt",
+    "matematik-11-trig-sayma.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

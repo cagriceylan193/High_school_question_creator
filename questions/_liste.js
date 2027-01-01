@@ -683,6 +683,7 @@
     "matematik-11-cokgen-aci.js",
     "matematik-11-log-tahmin.js",
     "matematik-11-trig-dalga.js",
+    "matematik-11-trig-sayma.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
