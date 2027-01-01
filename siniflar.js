@@ -764,5 +764,6 @@
     "matematik-11-trig-zincir.js": "11 ayt",
     "matematik-11-cokgen-parca.js": "11 ayt",
     "matematik-11-trig-yorum.js": "11 ayt",
+    "matematik-11-fonksiyon-yorum.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
