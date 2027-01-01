@@ -2132,4 +2132,7 @@ QB.curriculum({
   "fiz11-vektor-izgara-bileske-kolay": 9,  // FİZ.9.2.4 bileşenlerle bileşke ve fark (kareli zemin)
   "fiz11-vektor-hiz-degisim-zor": 9,  // FİZ.9.2.4 hız değişimi vektörü (vektör farkı) ve ortalama ivme
   "fiz11-vektor-kosinus-zor": 9,  // FİZ.9.2.4 paralelkenar yöntemiyle bileşke; ikinci adımda ivme, süre, denge
+  // --- questions/fizik-kaldirma-aile403-acik.js (#403) ---
+  "yazili-kaldirma-balon-en-buyuk-yuk": 9,  // FİZ.9.3.6 kaldırma kuvveti (gazlarda): balonun taşıyabileceği yük (açık uçlu)
+  "yazili-kaldirma-yuzen-blok-en-buyuk-yuk": 9,  // FİZ.9.3.6 yüzen cisimde kaldırma kuvveti ve en büyük yük (açık uçlu)
 });

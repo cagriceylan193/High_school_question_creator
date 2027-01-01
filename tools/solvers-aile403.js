@@ -105,4 +105,15 @@ S["fiz11-vektor-kosinus-zor"] = (s) => {
   return NaN;
 };
 
+// ---- 9 kaldırma (açık uçlu): Arşimet, SI; yük = kaldırma kuvveti − ağırlıklar ----
+S["yazili-kaldirma-balon-en-buyuk-yuk"] = { parts: {
+  0: (s) => s.dh * s.V * gK,
+  1: (s) => { const Fk = s.dh * s.V * gK, Ggaz = s.dg * s.V * gK, Gkilif = s.mk * gK; return (Fk - Ggaz - Gkilif) / gK; },
+} };
+S["yazili-kaldirma-yuzen-blok-en-buyuk-yuk"] = { parts: {
+  0: (s) => { // yüzme: d_c·A·H = d_s·A·h (A = 1 m² alınır, oran bağımsız)
+    const A = 1, H = s.H / 100, G = s.dc * 1000 * A * H * gK; return G / (s.ds * 1000 * A * gK) * 100; },
+  1: (s) => { const V = (s.a / 100) * (s.a / 100) * (s.H / 100), Fk = s.ds * 1000 * V * gK, G = s.dc * 1000 * V * gK; return (Fk - G) / gK; },
+} };
+
 module.exports = S;
