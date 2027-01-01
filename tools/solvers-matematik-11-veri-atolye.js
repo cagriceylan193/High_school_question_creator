@@ -37,9 +37,11 @@ S["mat-11-veri-atolye-zor"] = (s) => {
   return top([s.p, s.q, s.r, s.t].map((v) => { let k = 0; for (let i = 0; i < v; i++) for (let j = 0; j < v; j++) k++; return k; }));
 };
 const lim = (s) => (x) => s.m * s.x1 - s.n + ((s.m * (s.x1 + s.e) - s.n - (s.m * s.x1 - s.n)) / s.e) * (x - s.x1);
+// tablodaki (yaş, fiyat) çiftleri
+const bisiklet = (s) => [s.e1, s.e2, s.e3, s.e4, s.e5].map((e, t) => [t + 1, s.N - s.m * (t + 1) + e]);
 S["yazili-mat-11-veri-atolye"] = { parts: {
-  0: (s) => yuv([() => s.a ** 2 / s.k, () => SIRA[s.i - 1].filter((v, i) => v === i + 1).length, () => adim(s, s.x0), () => (s.n * s.Y) / s.n, () => lim(s)(11) - lim(s)(10)][s.kurgu - 1](), 4),
-  1: (s) => yuv([() => kok((x) => (x * x) / s.k - (s.b * s.b) / s.k, 0, 500), () => top(SIRA[s.i - 1].map((v, i) => (v - i - 1) ** 2)), () => adim(s, s.x0 + s.d), () => s.Y + s.m * (s.X + s.d) - s.m * s.X, () => lim(s)(s.k)][s.kurgu - 1](), 4),
-  2: (s) => yuv([() => ((s.z * 37) ** 2 / s.k) / (37 ** 2 / s.k), () => pear([1, 2, 3, 4, 5], SIRA[s.i - 1]), () => adim({ ...s, b: s.a }, s.x0 + s.d) - adim(s, s.x0 + s.d), () => kok((b) => s.m * s.X + b - s.Y, -500, 500), () => s.p * lim(s)(s.k)][s.kurgu - 1](), 4),
+  0: (s) => yuv([() => s.a ** 2 / s.k, () => kok((y) => y + s.m * s.j - s.N, 0, 100), () => adim(s, s.x0), () => (s.n * s.Y) / s.n, () => lim(s)(11) - lim(s)(10)][s.kurgu - 1](), 4),
+  1: (s) => yuv([() => kok((x) => (x * x) / s.k - (s.b * s.b) / s.k, 0, 500), () => bisiklet(s).filter(([x, y]) => y + s.m * x > s.N).length, () => adim(s, s.x0 + s.d), () => s.Y + s.m * (s.X + s.d) - s.m * s.X, () => lim(s)(s.k)][s.kurgu - 1](), 4),
+  2: (s) => yuv([() => ((s.z * 37) ** 2 / s.k) / (37 ** 2 / s.k), () => bisiklet(s).map(([x, y]) => Math.abs(y + s.m * x - s.N)).sort((a, b) => b - a)[0], () => adim({ ...s, b: s.a }, s.x0 + s.d) - adim(s, s.x0 + s.d), () => kok((b) => s.m * s.X + b - s.Y, -500, 500), () => s.p * lim(s)(s.k)][s.kurgu - 1](), 4),
 } };
 module.exports = S;
