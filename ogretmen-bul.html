@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <!-- Tema (Sistem / Açık / Koyu) ve yazı seçenekleri (düz yazı tipi, büyük boy) boyamadan önce uygulansın: titreme olmasın -->
+  <script>try{var t=localStorage.getItem("qb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var f=localStorage.getItem("qb-font"),z=localStorage.getItem("qb-size");if(f==="plain"||f==="hand")document.documentElement.setAttribute("data-font",f);if(z==="lg")document.documentElement.setAttribute("data-size",z)}catch(e){}</script>
+  <title>Öğretmen bul · Soru Üreteci</title>
+  <meta name="description" content="Matematik ve fizik dersi için veli öğretmen isteği formu.">
+  <link rel="canonical" href="https://cagriceylan193.github.io/High_school_question_creator/ogretmen-bul.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Soru Üreteci">
+  <meta property="og:title" content="Öğretmen bul · Soru Üreteci">
+  <meta property="og:description" content="Matematik ve fizik dersi için veli öğretmen isteği formu.">
+  <meta property="og:url" content="https://cagriceylan193.github.io/High_school_question_creator/ogretmen-bul.html">
+  <meta property="og:image" content="https://cagriceylan193.github.io/High_school_question_creator/assets/paylasim.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="siteHeader" data-page="finder"></header>
+
+  <main class="wrap">
+    <section class="panel finder">
+      <h1 data-i18n="tfTitle">Öğretmen bul</h1>
+      <p class="notice" id="closedNote" role="status" data-i18n="tfClosed" hidden></p>
+      <!-- method="post": betik çalışmazsa bilgiler adres satırına yazılmasın; alanlar betik açana dek kapalı -->
+      <form id="finderForm" class="grid" method="post" novalidate>
+        <p class="lead" data-i18n="tfLead"></p>
+        <fieldset class="finder-set" id="finderSet" disabled>
+          <fieldset>
+            <legend data-i18n="tfSubjects"></legend>
+            <div class="chips" id="fSubjects"></div>
+            <p class="error small field-err" id="err-subjects" hidden></p>
+          </fieldset>
+          <fieldset>
+            <legend data-i18n="tfGrade"></legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="grade" value="9"> <span data-grade="9">9. sınıf</span></label>
+              <label class="chip"><input type="radio" name="grade" value="10"> <span data-grade="10">10. sınıf</span></label>
+              <label class="chip"><input type="radio" name="grade" value="11"> <span data-grade="11">11. sınıf</span></label>
+              <label class="chip"><input type="radio" name="grade" value="12"> <span data-grade="12">12. sınıf</span></label>
+              <label class="chip"><input type="radio" name="grade" value="mezun"> <span data-i18n="tfGraduate">Mezun</span></label>
+            </div>
+            <p class="error small field-err" id="err-grade" hidden></p>
+          </fieldset>
+          <fieldset>
+            <legend data-i18n="tfMode"></legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="mode" value="online"> <span data-i18n="tfOnline">Online</span></label>
+              <label class="chip"><input type="radio" name="mode" value="yuzyuze"> <span data-i18n="tfInPerson">Yüz yüze</span></label>
+              <label class="chip"><input type="radio" name="mode" value="farketmez"> <span data-i18n="tfEither">Fark etmez</span></label>
+            </div>
+            <p class="error small field-err" id="err-mode" hidden></p>
+          </fieldset>
+          <div id="cityWrap">
+            <label class="field"><span data-i18n="tfCity"></span>
+              <input type="text" id="city" name="city" maxlength="60" autocomplete="address-level2">
+            </label>
+            <p class="error small field-err" id="err-city" hidden></p>
+          </div>
+          <div>
+            <label class="field"><span data-i18n="tfBudget"></span>
+              <input type="text" id="budget" name="budget" maxlength="6" inputmode="numeric" autocomplete="off">
+            </label>
+            <p class="error small field-err" id="err-budget" hidden></p>
+          </div>
+          <div>
+            <label class="field"><span data-i18n="tfNote"></span>
+              <textarea id="note" name="note" rows="3" maxlength="500" aria-describedby="noteHelp"></textarea>
+            </label>
+            <p class="small muted" id="noteHelp" data-i18n="tfNoteHelp"></p>
+          </div>
+          <div>
+            <label class="field"><span data-i18n="tfName"></span>
+              <input type="text" id="name" name="name" maxlength="80" autocomplete="name" required>
+            </label>
+            <p class="error small field-err" id="err-name" hidden></p>
+          </div>
+          <div>
+            <label class="field"><span data-i18n="tfPhone"></span>
+              <input type="tel" id="phone" name="phone" maxlength="30" autocomplete="tel" required aria-describedby="phoneHelp">
+            </label>
+            <p class="small muted" id="phoneHelp" data-i18n="tfPhoneHelp"></p>
+            <p class="error small field-err" id="err-phone" hidden></p>
+          </div>
+          <div class="hp-field" aria-hidden="true">
+            <input type="text" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <p class="small"><a class="prose-link" href="gizlilik.html#ogretmen-bul" target="_blank" rel="noopener" data-i18n="tfNoticeLink"></a></p>
+          <fieldset class="consents">
+            <legend data-i18n="tfConsents"></legend>
+            <div><label class="check-inline"><input type="checkbox" name="consentGuardian" id="consentGuardian" required> <span data-i18n="tfGuardian"></span></label>
+              <p class="error small field-err" id="err-consentGuardian" hidden></p></div>
+            <div><label class="check-inline"><input type="checkbox" name="consentShare" id="consentShare" required> <span data-i18n="tfShare"></span></label>
+              <p class="error small field-err" id="err-consentShare" hidden></p></div>
+            <div><label class="check-inline"><input type="checkbox" name="consentAbroad" id="consentAbroad" required> <span data-i18n="tfAbroad"></span></label>
+              <p class="error small field-err" id="err-consentAbroad" hidden></p></div>
+          </fieldset>
+          <p class="error" id="sendErr" role="alert" hidden></p>
+          <div class="actions">
+            <button type="submit" class="primary" id="sendBtn" data-i18n="tfSubmit"></button>
+            <span class="small muted" data-i18n="tfFree"></span>
+          </div>
+        </fieldset>
+      </form>
+      <div class="notice" id="done" tabindex="-1" hidden>
+        <h2 data-i18n="tfDoneTitle"></h2>
+        <p data-i18n="tfDone"></p>
+      </div>
+    </section>
+  </main>
+  <footer id="siteFooter"></footer>
+
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="engine.js"></script>
+  <script src="account.js"></script>
+  <script src="ui.js"></script>
+  <script src="feedback.js"></script>
+  <script src="ogretmen-bul.js"></script>
+</body>
+</html>
