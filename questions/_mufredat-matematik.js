@@ -1358,4 +1358,12 @@ QB.curriculum({
   "mat-11-dortgen-gunluk-orta": 11,
   "mat-11-dortgen-gunluk-zor": 11,
   "yazili-mat-11-dortgen-gunluk": 11,
+  "mat-11-fonksiyon-zincir-kolay": 11,
+  "mat-11-fonksiyon-zincir-orta": 11,
+  "mat-11-fonksiyon-zincir-zor": 11,
+  "yazili-mat-11-fonksiyon-zincir": 11,
+  "mat-11-trig-gunluk-kolay": 11,
+  "mat-11-trig-gunluk-orta": 11,
+  "mat-11-trig-gunluk-zor": 11,
+  "yazili-mat-11-trig-gunluk": 11,
 });
