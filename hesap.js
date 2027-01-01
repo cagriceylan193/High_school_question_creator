@@ -44,6 +44,15 @@
     $("resetForm").hidden = m !== "reset";
     msg($("cloudMsg"), "");
   }
+  // Yeni e-posta kaydı kapalıysa (config.js → emailSignup) yalnız giriş kalır; e-postasız hesap üstte ve açık gelir
+  if (!QBC.signupOpen) {
+    $("cloudTabs").hidden = true;
+    $("loginForm").removeAttribute("role");
+    $("loginForm").removeAttribute("aria-labelledby");
+    $("signupClosed").hidden = false;
+    $("cloudPanel").before($("localPanel"));
+    $("localPanel").open = true;
+  }
   $("tabLogin").addEventListener("click", () => setCloudMode("login"));
   $("tabRegister").addEventListener("click", () => setCloudMode("register"));
   $("forgotBtn").addEventListener("click", () => { $("rsEmail").value = $("liEmail").value; setCloudMode("reset"); });
@@ -148,7 +157,7 @@
     renderSync();
 
     // E-postasız hesaptan e-posta hesabına geçiş önerisi
-    $("upgradePanel").hidden = u.cloud || !QBC.state.available;
+    $("upgradePanel").hidden = u.cloud || !QBC.state.available || !QBC.signupOpen;
 
     // Bulut hesabındayken bu cihazdaki e-postasız hesapların sınavlarını aktar
     const have = new Set(u.history.map((a) => a.id));

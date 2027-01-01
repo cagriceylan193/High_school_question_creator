@@ -25,6 +25,7 @@
   try { if (local && new URLSearchParams(location.search).has("emulator")) sessionStorage.setItem("qb-emulator", "1"); } catch { /* yok say */ }
   const EMU = local && (() => { try { return sessionStorage.getItem("qb-emulator") === "1"; } catch { return false; } })();
 
+  const signupOpen = (globalThis.QB_CONFIG || {}).emailSignup !== false; // yeni e-posta kaydı (config.js)
   const state = { ready: false, available: !!(CFG && CFG.apiKey), user: null, sync: "idle", error: "" };
   const listeners = new Set();
   let auth = null, db = null, loading = null;
@@ -157,6 +158,7 @@
   }
 
   async function signUp({ name, cls, email, password, remember }) {
+    if (!signupOpen) throw Object.assign(new Error("E-posta kaydı kapalı"), { code: "qb/signup-closed" });
     await init();
     await setPersistence(remember);
     name = String(name).trim();
@@ -221,6 +223,7 @@
     if (c === "auth/too-many-requests") return "errMany";
     if (c === "auth/network-request-failed" || c === "unavailable" || c === "qb/load") return "errNetwork";
     if (c === "auth/operation-not-allowed" || c === "auth/configuration-not-found") return "errDisabled";
+    if (c === "qb/signup-closed") return "signupClosed";
     if (c === "auth/unauthorized-domain") return "errDomain";
     if (c === "permission-denied") return "errPerm";
     if (c === "auth/requires-recent-login") return "errRecent";
@@ -229,6 +232,7 @@
 
   globalThis.QBC = {
     state,
+    signupOpen,
     init,
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     sync, push, remove,

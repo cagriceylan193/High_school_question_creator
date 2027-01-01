@@ -75,6 +75,10 @@ Giriş yapan öğrencinin “Cevapları kontrol et”e bastığı her sınav kay
 
 Bir sınav kaydı soruların kendisini değil, onları yeniden üretmek için gerekenleri tutar (tohum, şablon kimlikleri, cevaplar); kayıtlar çok küçüktür. Not: Bir şablonun değişkenleri sonradan değiştirilirse eski kayıtlarda o sorunun sayıları da değişir.
 
+### E-posta kaydını açma / kapama
+
+`config.js` → `emailSignup: false` iken e-posta ile **yeni** hesap açılamaz; eski hesaplar girmeye devam eder. Açmadan önce `privacyOwner` ve `privacyContact` alanlarını doldurun. Bu ayar sayfadaki formu kapatır; Firebase tarafında da kapatmak için: Authentication → Ayarlar → Kullanıcı işlemleri → “Oluşturmayı etkinleştir” işaretini kaldırın.
+
 ### Firebase kurulumu (e-posta ile hesap için)
 
 Proje bilgileri `config.js` içindeki `firebase` alanındadır (bunlar gizli değildir; verileri Firestore kuralları korur). Firebase konsolunda yapılması gerekenler:

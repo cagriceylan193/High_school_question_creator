@@ -53,6 +53,7 @@
           const d = UI.el("details", { "data-i": i, id: "s" + (i + 1) },
             UI.el("summary", {}, item.q),
             UI.el("div", { class: "faq-answer", html: item.a }));
+          if (QB_CONFIG.emailSignup !== false) d.querySelectorAll('[data-needs="signupClosed"]').forEach((x) => x.remove());
           d.open = open.has(String(i)) || location.hash === "#s" + (i + 1);
           list.append(d);
         });
