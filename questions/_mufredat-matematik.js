@@ -1466,4 +1466,7 @@ QB.curriculum({
   "mat-10-trig-kenar-kolay": 10,
   "mat-10-trig-karma-zor": 10,
   "mat-10-trig-model-zor": 10,
+  "mat-10-trig-oran-zor": 10,
+  "mat-10-bolen-kesisim-zor": 10,
+  "mat-10-analitik-model-zor": 10,
 });

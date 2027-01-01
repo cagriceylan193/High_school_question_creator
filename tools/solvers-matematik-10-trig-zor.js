@@ -31,4 +31,25 @@ S["mat-10-trig-model-zor"] = (s) => {
   if (s.kurgu === 4) { const a = s.k * [5, 3, 7, 8, 5][s.i - 1], b = s.k * [8, 8, 15, 15, 21][s.i - 1], A = [0, 0], B = [b, 0], D = [a * Math.cos(dr(60)), a * Math.sin(dr(60))], C = [b + D[0], D[1]]; return Math.round(Math.min(uz(D, B), uz(A, C)) * 1e9) / 1e9; }
   return Math.round(alan([0, 0], [s.a, 0], [s.b * Math.cos(dr(150)), s.b * Math.sin(dr(150))]) * 1e9) / 1e9;
 };
+S["mat-10-trig-oran-zor"] = (s) => {
+  if (s.kurgu === 1 || s.kurgu === 2) { const [p, q, c] = uclu[s.i - 1], A = [q, 0], B = [0, p], C = [0, 0], aA = Math.atan2(p, q), sa = uz(B, C) / uz(A, B), ca = uz(A, C) / uz(A, B); if (s.kurgu === 1) return Math.round(c * (Math.sin(aA) + Math.cos(aA)) * 1e9) / 1e9; return Math.round(s.k * c * (ca - sa) * 1e9) / 1e9; }
+  if (s.kurgu === 3) { const c = [3 / 5, 4 / 5, 5 / 13][s.j - 1], L = s.t * [5, 5, 13][s.j - 1], B = [0, 0], A = [L * c, L * Math.sqrt(1 - c * c)], C = [2 * A[0], 0]; return Math.round(uz(B, C) * 1e9) / 1e9; }
+  if (s.kurgu === 4) { const g1 = s.a * s.a, g2 = s.b * s.b; for (let h = 1; h <= 100; h++) { const a1 = Math.atan(h / g1), a2 = Math.atan(h / g2); if (Math.abs(a1 + a2 - Math.PI / 2) < 1e-9) return h; } return NaN; }
+  const [p, q, c] = uclu[s.i - 1], x = Math.atan2(p, q); return Math.round(c * c * Math.sin(x) * Math.cos(x) * 1e9) / 1e9;
+};
+S["mat-10-bolen-kesisim-zor"] = (s) => {
+  if (s.kurgu === 1) { // P = B + (B − A) t doğrusunda |PA| = 2|PB| olan B'nin ötesindeki nokta taranır
+    for (let t = 0.01; t <= 3; t += 0.01) { const P = [s.b1 + (s.b1 - s.a1) * t, s.b2 + (s.b2 - s.a2) * t]; if (Math.abs(uz(P, [s.a1, s.a2]) - 2 * uz(P, [s.b1, s.b2])) < 1e-6) return Math.round((P[0] + P[1]) * 1e6) / 1e6; } return NaN; }
+  if (s.kurgu === 2) { for (let x = -30; x <= 30; x++) for (let y = -30; y <= 30; y++) if (x - s.a1 === s.c1 - s.b1 && y - s.a2 === s.c2 - s.b2) return x + y; return NaN; }
+  if (s.kurgu === 3) { const c1 = s.v - s.m * s.u, c2 = s.v + s.n * s.u; for (let x = -50; x <= 50; x++) if (s.m * x + c1 === -s.n * x + c2) return x + (s.m * x + c1); return NaN; }
+  if (s.kurgu === 4) { const Y = 1 + s.s * s.t; for (let k = -50; k <= 50; k++) if (k !== 2 && Math.abs((Y - 1) / (k - 2) - s.s) < 1e-12) return k; return NaN; }
+  const C0 = [[3, 4], [6, 8], [5, 12], [8, 6], [4, 3]][s.i - 1], B = [3 * s.g1 - s.a1 - C0[0], 3 * s.g2 - s.a2 - C0[1]]; for (let x = -50; x <= 50; x++) for (let y = -50; y <= 50; y++) if (s.a1 + B[0] + x === 3 * s.g1 && s.a2 + B[1] + y === 3 * s.g2) return Math.round(uz([0, 0], [x, y]) * 1e9) / 1e9; return NaN;
+};
+S["mat-10-analitik-model-zor"] = (s) => {
+  if (s.kurgu === 1) { const d1 = [3, 4, 5, 12][s.i - 1], e1 = [4, 3, 12, 5][s.i - 1], A = [s.c - d1, e1], B = [s.c + e1, d1]; for (let x = -50; x <= 50; x++) if (Math.abs(uz([x, 0], A) - uz([x, 0], B)) < 1e-9) return x; return NaN; }
+  if (s.kurgu === 2) { const A = [s.a1, s.a2], B = [s.a1 + 3 * s.d1, s.a2 + 3 * s.d2]; for (let t = 0; t <= 1; t += 1 / 300) { const D = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]; if (Math.abs(2 * uz(A, D) - uz(D, B)) < 1e-6) return Math.round((D[0] + D[1]) * 1e6) / 1e6; } return NaN; }
+  if (s.kurgu === 3) { const P = [[0, s.c], [s.w, s.m * s.w + s.c], [s.w, s.m * s.w + s.c + s.h], [0, s.c + s.h]]; let a = 0; for (let i = 0; i < 4; i++) { const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % 4]; a += x1 * y2 - x2 * y1; } return Math.abs(a) / 2; }
+  if (s.kurgu === 4) { const A = [s.x0 + s.t1, s.s * s.t1], B = [s.x0 + s.t2, s.s * s.t2]; for (let x = -50; x <= 50; x++) if (Math.abs((A[1] - 0) * (B[0] - x) - (B[1] - 0) * (A[0] - x)) < 1e-9) return x; return NaN; }
+  const p = [3, 5, 8, 6][s.i - 1] * s.k, q = [4, 12, 6, 8][s.i - 1] * s.k, A = [s.a1, s.a2], B = [s.a1 + p, s.a2], C = [s.a1, s.a2 + q]; return Math.round((uz(A, B) + uz(B, C) + uz(C, A)) * 1e9) / 1e9;
+};
 module.exports = S;
