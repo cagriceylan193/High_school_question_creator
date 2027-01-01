@@ -13,4 +13,11 @@ S["mat-11-ustel-hata-kolay"] = (s) => {
   if (s.kurgu === 4) { let fark = 8 * s.k, o = s.R + 8 * s.k; for (let i = 0; i < s.n; i++) { fark /= 2; o /= 2; } return s.R + fark - o; }
   { for (let M0 = 1; M0 < 100000; M0++) { let y = M0; for (let i = 0; i < s.n + 1; i++) y *= s.r; if (y === s.a * ku(s.r, s.n + 1)) { let z = M0; for (let i = 0; i < s.n; i++) z *= s.r; return z; } } }
 };
+S["mat-11-ustel-hata-orta"] = (s) => {
+  if (s.kurgu === 1) { const yanlis = s.j * (100 + 2 * s.p); for (let P = 1; P < 100000; P++) if (Math.abs(P * (1 + (2 * s.p) / 100) - yanlis) < 1e-6) { let N = P; for (let i = 0; i < 2; i++) N += (N * s.p) / 100; return yuv(N); } }
+  if (s.kurgu === 2) { for (let x = 0; x < 200; x++) { let T = 0; for (let i = 0; i < s.b; i++) T += ku(s.b, x); if (T === ku(s.b, s.b * s.w)) return x; } }
+  if (s.kurgu === 3) { let a = 0; for (let t = 1; t < 100; t++) { let c = 0; for (let x = 1; x <= s.M; x++) if (x < t) c++; if (c === s.s) { a = t; break; } } let c = 0; for (let x = 1; x <= s.M; x++) if (ku(1 / s.b, x) < ku(1 / s.b, a)) c++; return c; }
+  if (s.kurgu === 4) { let m = s.k * ku(2, s.n), h = 0; while (m > s.k) { m /= 2; h++; } return (s.n * s.j * ku(2, s.n)) / h; }
+  { for (let c = -50; c < 100; c++) if (ku(s.b, 0) + c === s.w) return ku(s.b, s.n) + c; }
+};
 module.exports = S;
