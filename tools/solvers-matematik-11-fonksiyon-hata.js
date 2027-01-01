@@ -27,7 +27,7 @@ S["mat-11-fonksiyon-hata-zor"] = (s) => {
     for (let d = -40; d <= 40; d++) for (let t = -60; t <= 60; t++) { const f = (x) => s.a * x + s.b, g = (x) => x + d; if (g(f(t)) === s.a * s.t + s.b + s.d && f(g(t)) - g(f(t)) === (s.a - 1) * s.d) return t + d; } return NaN; }
   if (s.kurgu === 2) { const f = (x) => s.m * x, g = (x) => x + s.m * s.j, ft = (y) => tara((x) => esit(f(x), y), -300, 300), gt = (y) => tara((x) => esit(g(x), y), -400, 400), k = tara((k) => esit((k - s.m * s.j) / s.m, s.W), -100, 600); return tara((x) => esit(f(g(x)), k), -400, 400); }
   if (s.kurgu === 3) { const W = s.m * s.L, h = s.m * s.e, f = (x) => (x < 0 || x > W ? 0 : s.H * (1 - Math.abs(x - W / 2) / (W / 2))), dogru = (x) => f(s.m * x - h), yanlis = (x) => f(s.m * (x - h)), n = 400000, A = 0, B = 40; let t = 0; for (let i = 0; i < n; i++) { const x = A + ((i + 0.5) * (B - A)) / n; t += Math.min(dogru(x), yanlis(x)); } return yuv((t * (B - A)) / n, 3); }
-  if (s.kurgu === 4) { const g = (y) => 1 / (y - s.k), tanimli = (x) => x >= s.a && Number.isFinite(g(Math.sqrt(x - s.a))), ogr = (x) => x >= s.a && x !== s.k, l = aralik(0, 200); return top(l.filter((x) => tanimli(x) !== ogr(x))); }
+  if (s.kurgu === 4) { const g = (y) => 1 / (y - s.k), tanimli = (x) => x >= s.a && Number.isFinite(g(Math.sqrt(x - s.a))), ogr = (x) => x >= s.a && x !== s.k, l = aralik(0, 600); return top(l.filter((x) => tanimli(x) !== ogr(x))); }
   { const yk = 2 * s.b + s.e * s.t, d = tara((d) => s.b + d === yk, -100, 300), c = 0, a = s.e + c, h = (x) => a * x + s.b - (c * x + d); return tara((x) => esit(h(x), 0), -100, 100, 0.25); }
 };
 const tekF = (s) => new Map([-3, -2, -1, 0, 1, 2, 3].map((x, i) => [x, [s.c3, s.c2, s.c1, s.c0, s.d1, s.d2, s.d3][i]]));
