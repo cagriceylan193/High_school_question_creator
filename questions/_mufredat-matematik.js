@@ -1010,4 +1010,5 @@ QB.curriculum({
   "yazili-mat-10-sayi-kalan": 10,
   "yazili-mat-10-olasilik-karar": 10,
   "yazili-mat-9-fonksiyon-yorum": 9,
+  "yazili-mat-9-mantik-karar": 9,
 });
