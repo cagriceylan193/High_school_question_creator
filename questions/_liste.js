@@ -758,6 +758,7 @@
     "matematik-11-ustel-gunluk.js",
     "matematik-11-cokgen-gunluk.js",
     "matematik-11-ustel-parca.js",
+    "matematik-11-dortgen-zincir.js",
     "matematik-11-log-zincir.js",
     "matematik-11-veri-zincir.js",
   ];
