@@ -2123,4 +2123,13 @@ QB.curriculum({
   "fiz12-bhh-iki-kutle-yay-orta": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-iki-kutle-yay-zor": 0,  // BHH Maarif'te yok (AYT)
   "fiz12-bhh-iki-kutle-yay-acik": 0,  // BHH Maarif'te yok (AYT)
+  // --- questions/fizik-elektrostatik-aile403.js (#403) ---
+  "fiz10-elektrostatik-farkli-yaricap-zor": 0,  // elektriklenme Maarif programında yok (TYT)
+  "fiz10-elektrostatik-ht1-coulomb-dokunma-zor": 0,  // elektrostatik/Coulomb 10. sınıf Maarif'te yok (TYT)
+  // --- questions/fizik-kaldirma-aile403.js (#403) ---
+  "fiz10-kaldirma-seviye-zor": 9,  // FİZ.9.3.6 kaldırma kuvveti ve yer değiştiren sıvı (seviye değişimi)
+  // --- questions/fizik-vektor-aile403.js (#403) ---
+  "fiz11-vektor-izgara-bileske-kolay": 9,  // FİZ.9.2.4 bileşenlerle bileşke ve fark (kareli zemin)
+  "fiz11-vektor-hiz-degisim-zor": 9,  // FİZ.9.2.4 hız değişimi vektörü (vektör farkı) ve ortalama ivme
+  "fiz11-vektor-kosinus-zor": 9,  // FİZ.9.2.4 paralelkenar yöntemiyle bileşke; ikinci adımda ivme, süre, denge
 });
