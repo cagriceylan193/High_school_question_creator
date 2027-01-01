@@ -740,6 +740,7 @@
     "matematik-11-trig-karar.js",
     "matematik-11-log-sinama.js",
     "matematik-11-log-karar.js",
+    "matematik-11-dortgen-olcek.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
