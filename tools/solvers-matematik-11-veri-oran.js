@@ -29,4 +29,13 @@ S["mat-11-veri-oran-zor"] = (s) => {
   if (s.kurgu === 4) { const B = s.a * s.t1 + s.b * s.w, vana = s.a - s.b; let su = B, t = 0; while (su > 1e-9) { su -= vana / 100; t++; } return yuv(t / 100, 2); }
   { const L1 = s.k * s.z + s.k * s.p, L2 = L1 + s.k * s.d, e = (L2 - L1) / s.d, L0 = L1 - e * s.p; return yuv(kok((m) => L0 + e * m - 2 * L0, 0, 100), 4); }
 };
+const yazi = (s, i) => {
+  const k = s.kurgu;
+  if (k === 1) { const t1 = s.w + s.a, t2 = t1 + s.d, y1 = s.r * s.a, y2 = s.r * (s.a + s.d), r = (y2 - y1) / (t2 - t1); return [() => r, () => tara((w) => esit(r * (t1 - w), y1), 0, t1, 0.5), () => { let n = 0; for (let dk = 1; dk <= t2; dk++) if (dk > t1 - y1 / r) n += r; return n / t2; }][i](); }
+  if (k === 2) { const dA = s.t / s.q, dB = s.t / s.p; return [() => kok((d) => (dA / s.t) * d - 1, 0, 100), () => (dB / s.t) * 60, () => { let a = 0, b = 0; for (let m = 0; m < s.t; m++) { a += dA / s.t; b += dB / s.t; } return b - a; }][i](); }
+  if (k === 3) { const aK = 10 * s.x, aL = 10 * s.b, nK = 100 * s.x * s.a, nL = 100 * s.b * (s.a + s.d); return [() => nK / aK, () => (nK + nL) / (aK + aL), () => tara((n) => esit((nK + n) / aK, (nL - n) / aL), 0, 20000)][i](); }
+  if (k === 4) { const y = (kwh) => s.m * kwh + 10 * s.n, yz = (mwh) => y(1000 * mwh) / 100; return [() => yz(1) - yz(0), () => yz(0), () => yz(s.x / 10) * 100][i](); }
+  { const e = (100 * 0 + (s.m * s.a + s.n) - s.n) / s.a, h = (x) => e * x + s.n, olc = [1, 2, 3, 4, 5, 6].map((x) => [x, s.m * x + s.n + s["e" + x]]); return [() => h(1) - h(0), () => h(6) / h(0), () => olc.filter(([x, y]) => y > h(x)).length][i](); }
+};
+S["yazili-mat-11-veri-oran"] = { parts: { 0: (s) => yuv(yazi(s, 0), 4), 1: (s) => yuv(yazi(s, 1), 4), 2: (s) => yuv(yazi(s, 2), 4) } };
 module.exports = S;
