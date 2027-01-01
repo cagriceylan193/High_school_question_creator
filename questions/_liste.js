@@ -751,6 +751,10 @@
     "matematik-11-veri-parca.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
+    "matematik-11-log-parca.js",
+    "matematik-11-dortgen-gunluk.js",
+    "matematik-11-fonksiyon-zincir.js",
+    "matematik-11-trig-gunluk.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
