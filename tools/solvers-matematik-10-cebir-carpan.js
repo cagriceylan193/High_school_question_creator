@@ -17,4 +17,12 @@ S["mat-10-kok-iliski-zor"] = (s) => {
   if (s.kurgu === 4) { let en = -Infinity; for (let m = -200; m <= 200; m++) if (4 * s.k * s.k - 4 * m > 0) en = m; return en; }
   const buyuk = Math.max(...kokler((x) => x * x - (s.r + s.s) * x + s.r * s.s)); return -(buyuk * buyuk - s.t * buyuk);
 };
+S["mat-10-esitsizlik-tamsayi-zor"] = (s) => {
+  let n = 0;
+  if (s.kurgu === 1) { for (let x = -100; x <= 100; x++) if ((x - s.a) * (x - s.a - s.d) < 0) n++; return n; }
+  if (s.kurgu === 2) { for (let x = -s.n; x <= s.n; x++) if ((x - s.a) * (x - s.a - s.d) >= 0) n++; return n; }
+  if (s.kurgu === 3) { for (let m = -100; m <= 200; m++) { let hep = true; for (let x = -50; x <= 50; x += 0.25) if (x * x - 2 * s.k * x + m <= 0) { hep = false; break; } if (hep) return m; } return NaN; }
+  if (s.kurgu === 4) { for (let x = -100; x <= 100; x++) if (x * x < s.k * s.k && x > s.a) n++; return n; }
+  for (let x = 1; x < s.L / 2; x++) if (x * (s.L / 2 - x) > s.A) n++; return n;
+};
 module.exports = S;

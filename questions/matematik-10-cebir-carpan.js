@@ -1,6 +1,6 @@
 // MATEMATİK · 10. sınıf (Maarif Nicelikler ve Değişimler: ikinci dereceden denklemler): kolay test kalıpları.
 // Cebir karolarıyla çarpanlara ayırma, ortak çarpan, tam kare ve iki kare farkı, köklerden denklem kurma; zor: kökler ve katsayılar arasındaki bağıntılar,
-// iki farklı kök koşulu, ortak kök (#306, 9-10
+// iki farklı kök koşulu, ortak kök, eşitsizliklerin tam sayı çözümleri (#306, 9-10
 // test payı). Metinler ve şekiller bu proje için özgündür. Cevapları tools/solvers-matematik-10-cebir-carpan.js
 // denklemlerin köklerini tarayarak bağımsız bulur.
 (function () {
@@ -111,7 +111,7 @@
   const dogru = (f, a, b, noktalar, { not, aralik = [] } = {}) => {
     const s = f.svg(300, 112), X = (x) => 22 + ((x - a) / (b - a)) * 256;
     s.add(f.arrow(8, 60, 294, 60, "ln", 7));
-    for (let x = a; x <= b; x++) s.add(f.line(X(x), 56, X(x), 64, "ln"), et(f, X(x), 80, String(x).replace("-", "−"), { size: 10, cls: "mut" }));
+    for (let x = a; x <= b; x++) { s.add(f.line(X(x), 56, X(x), 64, "ln")); if (b - a <= 14 || x % 2 === 0) s.add(et(f, X(x), 80, String(x).replace("-", "−"), { size: 10, cls: "mut" })); }
     aralik.forEach(([p, q]) => s.add(f.line(X(p), 60, X(q), 60, "plot")));
     noktalar.forEach(([x, ad]) => { s.add(f.dot(X(x), 60, 3.6)); if (ad) s.add(et(f, X(x), 44, ad, { size: 10, cls: "b" })); });
     if (not) s.add(et(f, 150, 104, not, { size: 11, cls: "mut" }));
@@ -144,5 +144,33 @@
       ["x² − {=r+s}x + {=r*s} = 0 denkleminin büyük kökü, x² − {t}x + c = 0 denkleminin de bir köküdür (şekil). c kaçtır?", "The larger root of x² − {=r+s}x + {=r*s} = 0 is also a root of x² − {t}x + c = 0 (figure). What is c?", "Die größere Lösung von x² − {=r+s}x + {=r*s} = 0 ist auch eine Lösung von x² − {t}x + c = 0 (Abbildung). Wie groß ist c?"],
       [["(x − {r})(x − {s}) = 0; büyük kök {s}", "(x − {r})(x − {s}) = 0; the larger root is {s}", "(x − {r})(x − {s}) = 0; die größere Lösung ist {s}"], ["{s}² − {t} · {s} + c = 0 ⇒ c = {y}", "{s}² − {t} · {s} + c = 0 ⇒ c = {y}", "{s}² − {t} · {s} + c = 0 ⇒ c = {y}"]],
       { figure: (u, f) => dogru(f, 0, 14, [[u.r, "x₁"], [u.s, dil(f, "ortak kök", "common root", "gemeinsam")]], { not: "x² − " + u.t + "x + c = 0" }) }),
+  ]);
+
+  kalip("mat-10-esitsizlik-tamsayi-zor", "mat-cebir", 10, 3, [
+    // 1: ikinci dereceden eşitsizliğin tam sayı çözümleri
+    K({ a: ar(-6, 2), d: ar(3, 9) }, "d - 1", ["d", "d + 1", "d - 2", "2 * d - 1"], [],
+      ["x² {if:2 * a + d < 0|+ {=-(2*a+d)}x|}{if:2 * a + d > 0|− {=2*a+d}x|} {if:a * (a + d) < 0|− {=-a*(a+d)}|+ {=a*(a+d)}} < 0 eşitsizliğini sağlayan kaç tam sayı vardır (şekil)?", "How many integers satisfy x² {if:2 * a + d < 0|+ {=-(2*a+d)}x|}{if:2 * a + d > 0|− {=2*a+d}x|} {if:a * (a + d) < 0|− {=-a*(a+d)}|+ {=a*(a+d)}} < 0 (figure)?", "Wie viele ganze Zahlen erfüllen x² {if:2 * a + d < 0|+ {=-(2*a+d)}x|}{if:2 * a + d > 0|− {=2*a+d}x|} {if:a * (a + d) < 0|− {=-a*(a+d)}|+ {=a*(a+d)}} < 0 (Abbildung)?"],
+      [["Kökler {a} ve {=a+d}; parabol yukarı açılır, kökler arasında negatiftir", "The roots are {a} and {=a+d}; the parabola opens upwards and is negative between them", "Die Nullstellen sind {a} und {=a+d}; die Parabel ist dazwischen negativ"], ["({a}, {=a+d}) aralığında {y} tam sayı", "{y} integers in ({a}, {=a+d})", "{y} ganze Zahlen in ({a}, {=a+d})"]],
+      { figure: (u, f) => duzlem(f, { x0: u.a - 2, x1: u.a + u.d + 2, y0: -((u.d / 2) ** 2) - 1, y1: 6, izgara: false, egriler: [{ f: (x) => (x - u.a) * (x - u.a - u.d) }], noktalar: [{ x: u.a, y: 0 }, { x: u.a + u.d, y: 0 }] }) }),
+    // 2: iki koşulun ortak tam sayı çözümleri
+    K({ n: ar(5, 9), a: ar(-3, 0), d: ar(2, 5) }, "2 * n + 1 - (d - 1)", ["2 * n + 1", "d - 1", "2 * n - d", "2 * n + 2 - (d - 1)"], ["a + d <= n", "a >= 0 - n"],
+      ["Hem (x {if:a < 0|+ {=-a}|− {a}})(x − {=a+d}) ≥ 0 hem de −{n} ≤ x ≤ {n} koşulunu sağlayan kaç tam sayı vardır (şekil)?", "How many integers satisfy both (x {if:a < 0|+ {=-a}|− {a}})(x − {=a+d}) ≥ 0 and −{n} ≤ x ≤ {n} (figure)?", "Wie viele ganze Zahlen erfüllen sowohl (x {if:a < 0|+ {=-a}|− {a}})(x − {=a+d}) ≥ 0 als auch −{n} ≤ x ≤ {n} (Abbildung)?"],
+      [["−{n}…{n} arasında {=2*n+1} tam sayı var; çarpım negatif olanlar ({a}, {=a+d}) içindekiler: {=d-1} tane", "There are {=2*n+1} integers from −{n} to {n}; the product is negative only inside ({a}, {=a+d}): {=d-1} of them", "Von −{n} bis {n} gibt es {=2*n+1} ganze Zahlen; negativ ist das Produkt nur in ({a}, {=a+d}): {=d-1}"], ["{=2*n+1} − {=d-1} = {y}", "{=2*n+1} − {=d-1} = {y}", "{=2*n+1} − {=d-1} = {y}"]],
+      { figure: (u, f) => dogru(f, -u.n - 1, u.n + 1, [[-u.n, ""], [u.n, ""], [u.a, String(u.a).replace("-", "−")], [u.a + u.d, String(u.a + u.d)]], { aralik: [[-u.n, u.n]], not: "−" + u.n + " ≤ x ≤ " + u.n }) }),
+    // 3: her x için pozitiflik koşulu
+    K({ k: ar(2, 8) }, "k * k + 1", ["k * k", "k * k - 1", "2 * k + 1", "k * k + 2"], [],
+      ["x² − {=2*k}x + m ifadesinin her gerçek x için pozitif olması isteniyor (şekil). m'nin alabileceği en küçük tam sayı değeri kaçtır?", "The expression x² − {=2*k}x + m must be positive for every real x (figure). What is the smallest integer value of m?", "Der Term x² − {=2*k}x + m soll für jedes reelle x positiv sein (Abbildung). Was ist der kleinste ganzzahlige Wert von m?"],
+      [["Parabol x eksenini kesmemeli: Δ = {=4*k*k} − 4m < 0", "The parabola must not meet the x-axis: Δ = {=4*k*k} − 4m < 0", "Die Parabel darf die x-Achse nicht treffen: Δ = {=4*k*k} − 4m < 0"], ["m > {=k*k}; en küçük tam sayı {y}", "m > {=k*k}; the smallest integer is {y}", "m > {=k*k}; die kleinste ganze Zahl ist {y}"]],
+      { figure: (u, f) => duzlem(f, { x0: -2, x1: 2 * u.k + 2, y0: -3, y1: 10, izgara: false, egriler: [{ f: (x) => x * x - 2 * u.k * x + u.k * u.k + 1 }], noktalar: [{ x: u.k, y: 1, ad: dil(f, "x eksenine değmemeli", "must not touch the x-axis", "darf die x-Achse nicht berühren"), dy: -14, a: "middle", dx: 0 }] }) }),
+    // 4: karesi ve doğrusal koşul birlikte
+    K({ k: ar(4, 9), a: ar(-3, 2) }, "k - 1 - a", ["2 * k - 1", "k - a", "k - 1 + a", "k - 2 - a"], ["a < k - 2", "k - 1 + a != k - 1 - a"],
+      ["Hem x² < {=k*k} hem de x > {a} eşitsizliğini sağlayan kaç tam sayı vardır (şekil)?", "How many integers satisfy both x² < {=k*k} and x > {a} (figure)?", "Wie viele ganze Zahlen erfüllen sowohl x² < {=k*k} als auch x > {a} (Abbildung)?"],
+      [["x² < {=k*k} ⇔ −{k} < x < {k}", "x² < {=k*k} ⇔ −{k} < x < {k}", "x² < {=k*k} ⇔ −{k} < x < {k}"], ["{a} < x < {k}: {y} tam sayı", "{a} < x < {k}: {y} integers", "{a} < x < {k}: {y} ganze Zahlen"]],
+      { figure: (u, f) => dogru(f, -u.k - 1, u.k + 1, [[-u.k, "−" + u.k], [u.k, String(u.k)], [u.a, "a = " + String(u.a).replace("-", "−")]], { not: "x² < " + u.k * u.k + ", x > " + String(u.a).replace("-", "−") }) }),
+    // 5: bahçe alanı için kenar aralığı
+    K({ L: v(20, 24, 28, 32), A: v(32, 36, 48, 60, 64) }, "(L / 2) - 2 * (L / 4 - sqrt(L * L / 16 - A)) - 1", ["L / 2", "L / 4", "(L / 2) - 2 * (L / 4 - sqrt(L * L / 16 - A))", "sqrt(L * L / 16 - A)"], ["L * L / 16 - A > 0", "sqrt(L * L / 16 - A) == floor(sqrt(L * L / 16 - A))", "(L / 2) - 2 * (L / 4 - sqrt(L * L / 16 - A)) - 1 > 0"],
+      ["Çevresi {L} m olan dikdörtgen bir bahçenin alanının {A} m²'den büyük olması isteniyor. Bir kenar x m ise x({=L/2} − x) > {A} olmalıdır (şekil). x'in alabileceği kaç tam sayı değeri vardır?", "A rectangular garden with perimeter {L} m must have an area greater than {A} m². With one side x m, x({=L/2} − x) > {A} (figure). How many integer values can x take?", "Ein rechteckiger Garten mit {L} m Umfang soll mehr als {A} m² Fläche haben. Mit einer Seite x m gilt x({=L/2} − x) > {A} (Abbildung). Wie viele ganzzahlige Werte kann x annehmen?"],
+      [["x² − {=L/2}x + {A} < 0; kökler {=L/4-sqrt(L*L/16-A)} ve {=L/4+sqrt(L*L/16-A)}", "x² − {=L/2}x + {A} < 0; roots {=L/4-sqrt(L*L/16-A)} and {=L/4+sqrt(L*L/16-A)}", "x² − {=L/2}x + {A} < 0; Nullstellen {=L/4-sqrt(L*L/16-A)} und {=L/4+sqrt(L*L/16-A)}"], ["Aradaki tam sayılar: {y} tane", "Integers in between: {y}", "Ganze Zahlen dazwischen: {y}"]],
+      { figure: (u, f) => { const s = f.svg(300, 190); s.add(f.rect(80, 30, 150, 100, "liq"), f.rect(80, 30, 150, 100, "ln"), et(f, 155, 22, "x", { size: 12, cls: "b" }), et(f, 72, 84, (u.L / 2) + " − x", { size: 12, cls: "b", a: "end" }), et(f, 155, 86, dil(f, "alan > " + u.A + " m²", "area > " + u.A + " m²", "Fläche > " + u.A + " m²"), { size: 12 }), et(f, 150, 170, dil(f, "çevre: " + u.L + " m", "perimeter: " + u.L + " m", "Umfang: " + u.L + " m"), { size: 11, cls: "mut" })); return s; } }),
   ]);
 })();
