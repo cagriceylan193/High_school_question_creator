@@ -1008,4 +1008,5 @@ QB.curriculum({
   "yazili-mat-10-problem-plan": 10,
   "yazili-mat-9-sayi-model": 9,
   "yazili-mat-10-sayi-kalan": 10,
+  "yazili-mat-10-olasilik-karar": 10,
 });
