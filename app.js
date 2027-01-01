@@ -698,12 +698,27 @@
   function renderWeak() {
     const box = $("weakTopics");
     box.hidden = !exam.checked;
+    renderFinderCta();
     if (!exam.checked) return;
     const r = results();
     const miss = {};
     exam.items.forEach((inst, qi) => { if (!inst.error && !r.ok[qi]) { const k = QB.topicOf(inst.tpl); miss[k] = (miss[k] || 0) + 1; } });
     const list = Object.keys(miss).sort((a, b) => miss[b] - miss[a]).map((k) => `${UI.topicName(k)} (${miss[k]})`);
     box.textContent = list.length ? t("weakTopics", { list: list.join(", ") }) : t("allCorrect");
+  }
+
+  // Yanlış ya da boş soru varsa "Öğretmen bul" formuna bağlantı (form açıksa). Bağlantıya yalnız
+  // ders ve sınıf eklenir; kişisel bilgi eklenmez.
+  function renderFinderCta() {
+    const box = $("finderCta");
+    const r = exam.checked && UI.finderOpen() ? results() : null;
+    const missed = r ? exam.items.find((inst, qi) => !inst.error && !r.ok[qi]) : null;
+    box.hidden = !missed;
+    box.textContent = "";
+    if (!missed) return;
+    const q = new URLSearchParams({ ders: exam.subject || UI.subjectOfTopic(QB.topicOf(missed.tpl)) });
+    if (["9", "10", "11", "12"].includes(exam.group)) q.set("sinif", exam.group);
+    box.append(t("finderCta") + " ", UI.el("a", { href: "ogretmen-bul.html?" + q, target: "_blank", rel: "noopener" }, t("finderCtaLink")));
   }
 
   // Beta geri bildirimi (feedback.js): kontrolden sonra "Bu sınav nasıldı?" bağlantısı ve sınav bağlamı.

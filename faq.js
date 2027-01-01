@@ -53,7 +53,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Adım ve cevaplarım bir yere kaydediliyor mu?",
-      a: "Hesap açmazsan ya da e-postasız hesap kullanırsan hiçbir bilgi sunucuya gönderilmez; her şey kendi tarayıcında kalır. E-posta ile hesap açarsan adın, e-postan ve çözdüğün sınavlar Google Firebase'de yalnızca senin erişebileceğin şekilde saklanır; ayrıntılar <a href=\"gizlilik.html\">aydınlatma metninde</a>. Puanını öğretmenin görmez; sınavı kâğıtta yapıyorsanız cevaplarını kâğıda yaz.",
+      a: "Hesap açmazsan ya da e-postasız hesap kullanırsan soru çözerken hiçbir bilgi sunucuya gönderilmez; her şey kendi tarayıcında kalır. E-posta ile hesap açarsan adın, e-postan ve çözdüğün sınavlar Google Firebase'de yalnızca senin erişebileceğin şekilde saklanır; ayrıntılar <a href=\"gizlilik.html\">aydınlatma metninde</a>. Puanını öğretmenin görmez; sınavı kâğıtta yapıyorsanız cevaplarını kâğıda yaz.",
     },
     {
       q: "Hesap nasıl çalışır?",
@@ -124,7 +124,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Are my name and answers saved anywhere?",
-      a: "Without an account, or with an account without email, nothing is sent to a server; everything stays in your own browser. With an email account, your name, email and solved exams are stored in Google Firebase where only you can access them; see the <a href=\"gizlilik.html\">privacy notice</a> for details. Your teacher doesn't see your score; if the exam is on paper, write your answers on the paper.",
+      a: "Without an account, or with an account without email, nothing you do while solving questions is sent to a server; everything stays in your own browser. With an email account, your name, email and solved exams are stored in Google Firebase where only you can access them; see the <a href=\"gizlilik.html\">privacy notice</a> for details. Your teacher doesn't see your score; if the exam is on paper, write your answers on the paper.",
     },
     {
       q: "How does the account work?",
@@ -195,7 +195,7 @@ globalThis.QB_FAQ = {
     },
     {
       q: "Werden mein Name und meine Antworten gespeichert?",
-      a: "Ohne Konto oder mit einem Konto ohne E-Mail wird nichts an einen Server geschickt; alles bleibt in deinem eigenen Browser. Mit einem E-Mail-Konto werden Name, E-Mail und gelöste Prüfungen bei Google Firebase gespeichert, nur du hast Zugriff; Einzelheiten in den <a href=\"gizlilik.html\">Datenschutzhinweisen</a>. Deine Lehrkraft sieht dein Ergebnis nicht; bei einer Prüfung auf Papier schreibst du die Antworten aufs Blatt.",
+      a: "Ohne Konto oder mit einem Konto ohne E-Mail wird beim Lösen der Aufgaben nichts an einen Server geschickt; alles bleibt in deinem eigenen Browser. Mit einem E-Mail-Konto werden Name, E-Mail und gelöste Prüfungen bei Google Firebase gespeichert, nur du hast Zugriff; Einzelheiten in den <a href=\"gizlilik.html\">Datenschutzhinweisen</a>. Deine Lehrkraft sieht dein Ergebnis nicht; bei einer Prüfung auf Papier schreibst du die Antworten aufs Blatt.",
     },
     {
       q: "Wie funktioniert das Konto?",
