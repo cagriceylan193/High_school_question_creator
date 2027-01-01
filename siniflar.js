@@ -797,5 +797,14 @@
     "matematik-9-mutlak-aralik-zor.js": "9 tyt",
     "matematik-10-analitik-orta-iki.js": "10 tyt",
     "matematik-10-olasilik-zor-dort.js": "10 tyt",
+    "matematik-10-mutlak-acik.js": "9",
+    "matematik-10-problem-acik.js": "*",
+    "matematik-9-sayi-acik.js": "9",
+    "matematik-10-sayi-acik.js": "10",
+    "matematik-10-olasilik-acik.js": "10",
+    "matematik-9-fonksiyon-acik.js": "9",
+    "matematik-9-mantik-acik.js": "9",
+    "matematik-9-olasilik-acik.js": "9",
+    "matematik-10-geometri-acik.js": "10",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

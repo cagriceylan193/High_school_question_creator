@@ -1468,4 +1468,13 @@ QB.curriculum({
   "mat-10-dogru-kurma-orta": 10,
   "mat-10-koordinat-olcu-orta": 10,
   "mat-10-sayma-olasilik-zor": 10,
+  "yazili-mat-10-mutlak-karar": 9,
+  "yazili-mat-10-problem-plan": 0,
+  "yazili-mat-9-sayi-model": 9,
+  "yazili-mat-10-sayi-kalan": 10,
+  "yazili-mat-10-olasilik-karar": 10,
+  "yazili-mat-9-fonksiyon-yorum": 9,
+  "yazili-mat-9-mantik-karar": 9,
+  "yazili-mat-9-olasilik-model": 9,
+  "yazili-mat-10-ucgen-karar": 10,
 });
