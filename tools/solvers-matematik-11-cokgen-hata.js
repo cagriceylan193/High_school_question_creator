@@ -27,7 +27,7 @@ S["mat-11-cokgen-hata-orta"] = (s) => {
 };
 S["mat-11-cokgen-hata-zor"] = (s) => {
   if (s.kurgu === 1) { const q = ara((q) => Math.abs(s.p * s.a + q * (180 - s.b) - 360) < 1e-9, 1, 100); return s.p + q; }
-  if (s.kurgu === 2) { const n = []; for (let k = 3; k <= 40; k++) for (let x = 1; x < 180; x++) if (ic(k) + x === s.W) n.push(k); return n.length === 1 ? kosegen(n[0]) : NaN; }
+  if (s.kurgu === 2) { const n = new Set(); for (let k = 3; k <= 40; k++) for (let x = 1; x < 180; x++) { const b = x % 10, a = Math.floor(x / 10) % 10, z = x - 10 * a - b + 10 * b + a; if (z !== x && ic(k) - x + z === s.W) n.add(k); } return n.size === 1 ? kosegen([...n][0]) : NaN; }
   if (s.kurgu === 3) { return yuv(ara((x) => { const r = (ic(2 * s.k) - s.k * x) / s.k; return Math.abs(s.k * x + s.k * (360 - r) - s.W) < 1e-6; }, 1, 179, 0.5)); }
   if (s.kurgu === 4) { const k = ara((k) => kosegen(k) === s.W, 5, 100), q = k - s.p; return kosegen(s.p + q - 2); }
   if (s.kurgu === 5) { let x = 0, y = 0; const P = [[0, 0]]; [s.a, s.b, s.a, s.b, s.a].forEach((L, i) => { x += L * Math.cos((i * Math.PI) / 3); y += L * Math.sin((i * Math.PI) / 3); P.push([x, y]); }); return yuv(((alan(P) - alan(altigen(s.a))) * 4) / Math.sqrt(3), 4); }
