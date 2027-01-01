@@ -716,5 +716,6 @@
     "matematik-11-log-tablo.js": "11 ayt",
     "matematik-11-trig-hata.js": "11 ayt",
     "matematik-11-dortgen-hata.js": "11 ayt",
+    "matematik-11-veri-sinama.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
