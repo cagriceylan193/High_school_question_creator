@@ -48,4 +48,11 @@ S["mat-10-veri-karar-orta"] = (s) => {
   if (s.kurgu === 4) return Math.max((s.n1 * (100 - s.p1)) / 100, (s.n2 * (100 - s.p2)) / 100);
   const M = [[s.a, s.b], [s.c, s.T - s.a - s.b - s.c]]; return (100 * (M[0][0] + M[1][0])) / (M[0][0] + M[0][1] + M[1][0] + M[1][1]);
 };
+S["mat-10-veri-cikarim-zor"] = (s) => {
+  if (s.kurgu === 1) { const r1 = [s.a, s.b, s.c], r2 = [s.k * s.a, s.k * s.b]; return tara((x) => esit(r2[0] / (r2[0] + r2[1] + x), r1[0] / (s.a + s.b + s.c)), 1); }
+  if (s.kurgu === 2) return (s.N * (s.p + s.d)) / 100 - (s.N * s.p) / 100;
+  if (s.kurgu === 3) { const kiz = (s.N * s.p) / 100; return tara((x) => esit((100 * (kiz + x)) / (s.N + x), s.q), 1, 5000); }
+  if (s.kurgu === 4) { const i = s.i - 1, a = [50, 40, 60, 20, 20][i], b = [30, 20, 50, 60, 40][i], c = [20, 20, 25, 10, 10][i], N = 1000, kiz = (N * a) / 100, yk = (kiz * b) / 100, ye = ((N - kiz) * c) / 100; return (100 * yk) / (yk + ye); }
+  const K = (s.E * s.a + (s.N - s.E) * s.b) / 100; return tara((x) => esit((x * s.a) / 100 + ((s.N - x) * s.b) / 100, K), 1);
+};
 module.exports = S;
