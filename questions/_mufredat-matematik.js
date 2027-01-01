@@ -1402,4 +1402,12 @@ QB.curriculum({
   "mat-12-polinom-uc-orta": 12,
   "mat-12-polinom-uc-zor": 12,
   "yazili-mat-12-polinom-uc": 12,
+  "mat-12-dizi-sekil-kolay": 12,
+  "mat-12-dizi-sekil-zor": 12,
+  "yazili-mat-12-dizi-sekil": 12,
+  "mat-12-dizi-plan-kolay": 12,
+  "mat-12-dizi-plan-zor": 12,
+  "yazili-mat-12-dizi-plan": 12,
+  "yazili-mat-12-dizi-sigma": 12,
+  "yazili-mat-12-turev-model": 12,
 });

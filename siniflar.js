@@ -762,6 +762,9 @@
     "matematik-12-polinom-katlilik.js": "12 ayt",
     "matematik-12-polinom-tablo.js": "12 ayt",
     "matematik-12-polinom-uc.js": "12 ayt",
+    "matematik-12-dizi-sekil.js": "12 ayt",
+    "matematik-12-dizi-plan.js": "12 ayt",
+    "matematik-12-turev-model.js": "12",
     "matematik-11-cokgen-olcek.js": "11 ayt",
     "matematik-11-trig-parca.js": "11 ayt",
   };
