@@ -126,7 +126,7 @@
   const biri = (u, p) => { let t = 0; return [0, ...adlar(p, 6).map((a) => (t += u[a]))]; };
   const yv = adlar("y", 9);
   yazili("yazili-mat-11-fonksiyon-yorum", "mat-fonksiyon", 11, 2, [
-    { vars: { ...degisken(ff, v(1, 2, 3)), ...degisken(gg, v(0, 1, 2, 3)), a: ar(1, 5) }, where: [...fark.map((e) => `${e} >= 1`), `${mx(fark)} >= 3`, `${fark.map((e) => `floor((${e}) / ${mx(fark)})`).join(" + ")} == 1`],
+    { vars: { ...degisken(ff, v(1, 2, 3)), ...degisken(gg, v(0, 1, 2, 4)), a: ar(1, 5) }, where: [...fark.map((e) => `${e} >= 1`), `${mx(fark)} >= 3`, `${mx(fark)} > ${fark[5]}`, `${fark.map((e) => `floor((${e}) / ${mx(fark)})`).join(" + ")} == 1`],
       text: ["Boş bir depoya ilk t saatte giren toplam su f(t), depodan çıkan toplam su g(t) (ton) olarak şekilde verilmiştir.", "The figure shows the total water f(t) that has flowed into an empty tank and the total water g(t) that has flowed out during the first t hours (tonnes).", "Die Abbildung zeigt das in den ersten t Stunden insgesamt in einen leeren Behälter geflossene Wasser f(t) und das abgeflossene Wasser g(t) (in Tonnen)."],
       figure: (u, f) => grafik(f, { cz: [yol(biri(u, "p")), yol(biri(u, "q"))], xm: 6, ym: Math.max(biri(u, "p")[6], biri(u, "q")[6]) + 1, ax: "t", ay: "ton", lej: ["f", "g"] }),
       parts: [M("", `${sec("a", ft.slice(1))} - ${sec("a", gt.slice(1))}`, 0, ["(f − g)({a}) kaç tondur?", "How many tonnes is (f − g)({a})?", "Wie viele Tonnen sind (f − g)({a})?"], eT(`{=${sec("a", ft.slice(1))}} − {=${sec("a", gt.slice(1))}} = {=${sec("a", ft.slice(1))} - ${sec("a", gt.slice(1))}}`)),
