@@ -687,6 +687,10 @@
     "matematik-11-fonksiyon-grafik.js",
     "matematik-11-trig-sayma.js",
     "matematik-11-ustel-oran.js",
+    "matematik-11-dortgen-cikarim.js",
+    "matematik-11-trig-sinir.js",
+    "matematik-11-log-bulmaca.js",
+    "matematik-11-fonksiyon-bulmaca.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
