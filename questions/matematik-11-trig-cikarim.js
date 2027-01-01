@@ -73,7 +73,7 @@
     K({ c: ar(2, 9), d: v(10, 12, 15, 18, 20, 24, 30, 36, 40, 45, 60) }, "360 / d * c", ["360 / d * (c + 1)", "c", "360 / d", "c * (360 / d + 1)"], [],
       ["f(x) = {c} + sin x fonksiyonunun x = 0°, {d}°, {=2*d}°, …, {=360-d}° için aldığı değerlerin toplamı kaçtır?", "What is the sum of the values of f(x) = {c} + sin x at x = 0°, {d}°, {=2*d}°, …, {=360-d}°?", "Wie groß ist die Summe der Werte von f(x) = {c} + sin x für x = 0°, {d}°, {=2*d}°, …, {=360-d}°?"],
       [["Bu açılar birim çemberde x eksenine göre simetrik yerleşir: sin(360° − x) = −sin x. Sinüs terimleri birbirini götürür.", "These angles are placed symmetrically about the x-axis on the unit circle: sin(360° − x) = −sin x. The sine terms cancel.", "Diese Winkel liegen auf dem Einheitskreis symmetrisch zur x-Achse: sin(360° − x) = −sin x. Die Sinusterme heben sich auf."], ["Değer sayısı 360 / {d} = {=360/d}", "Number of values: 360 / {d} = {=360/d}", "Anzahl der Werte: 360 / {d} = {=360/d}"], "{=360/d} · {c} = {y}"], {
-        figure: (u, f) => { const E = eksen(f, { x: [0, 385], y: [-1.7, 1.7], w: 270, h: 140, sol: 44, ay: "y" }).cerceve(); E.fn((x) => si(x), 0, 360, "plot", 120); for (let x = 0; x < 360; x += u.d) E.nk(x, si(x)); E.s.add(f.text(E.X(0) - 7, E.Y(0), "y = " + u.c, { size: 12, a: "end" })); E.xt(180, "180°", 14, -22).xt(360, "360°", -12, -2); return E.s; } }),
+        figure: (u, f) => { const E = eksen(f, { x: [0, 385], y: [-1.7, 1.7], w: 280, h: 140, sol: 54, ay: "y" }).cerceve(); E.fn((x) => si(x), 0, 360, "plot", 120); for (let x = 0; x < 360; x += u.d) E.nk(x, si(x)); E.s.add(f.text(E.X(0) - 11, E.Y(0), "y = " + u.c, { size: 12, a: "end" })); E.xt(180, "180°", 14, -22).xt(360, "360°", -12, -2); return E.s; } }),
   ]);
 
   // ---------- 2) orta ----------
