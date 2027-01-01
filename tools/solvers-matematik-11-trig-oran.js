@@ -32,4 +32,20 @@ S["mat-11-trig-oran-orta"] = (s) => {
   if (s.kurgu === 4) { const m = (6 * s.r * s.n * s.N1) / s.N2; let yol = 0, tur = 0; while (yol < m - 1e-6) { yol += (s.N1 / s.N2) * 2 * 3 * s.r; tur++; } return tur; }
   { const T = s.p + s.q + s.s, acilar = [s.p, s.q, s.s].map((k) => { let a = 0; while (Math.abs(a / 360 - k / T) > 1e-9) a++; return a; }); return Math.max(...acilar) - Math.min(...acilar); }
 };
+S["mat-11-trig-oran-zor"] = (s) => {
+  if (s.kurgu === 1) { const [p, q, c] = U[s.i - 1]; const x = kok((t) => q * c * s.k * sn(t) - p * c * s.k * cs(t), 180, 270); return yuv(q * c * s.k * sn(x), 6); }
+  if (s.kurgu === 2) { const N = s.a * s.b * (s.b % 4) + 4 * s.a * s.b * (s.n - 1) + s.e; let say = 0; for (let t = 0; t <= N; t++) if (t % (4 * s.a) === s.a && t % (4 * s.b) === s.b) say++; return say; }
+  if (s.kurgu === 3) {
+    const th = (2 * (360 * s.t + [30, 150, 210, 330][s.i - 1])) / s.m, N1 = (s.N * s.m) / 2;
+    let phi = 0; const adim = 1000; for (let i = 0; i < adim; i++) phi -= ((th / adim) * N1) / s.N; // dişler eşit sayıda ilerler
+    return yuv(s.H + s.r * sn(phi), 6);
+  }
+  if (s.kurgu === 4) { const v = 1, n = kok((t) => (v * t) / s.r - (v * t) / (s.r + s.d) - 2 * Math.PI, 1e-6, 1e7); return yuv((v * n) / (2 * Math.PI * (s.r + s.d)), 2); }
+  {
+    const d = s.w === 1 ? s.c + s.j : s.c - s.j, M = s.c + 2 * s.j;
+    // orta çizgi m ve genlik a taranır: en büyük değer M, doğru y = d'nin kesim aralıklarının oranı istenen
+    for (let a = 1; a <= 100; a++) { const m = M - a, h = (d - m) / a; if (Math.abs(h) >= 1) continue; const X = []; let once = Math.sin(0.5 * R) - h; for (let x = 1; X.length < 3 && x < 1500; x++) { const simdi = sn(x + 0.5) - h; if (once < 0 && simdi >= 0 && !X.length) X.push(kok((t) => sn(t) - h, x - 0.5, x + 0.5)); else if (X.length && once * simdi < 0) X.push(kok((t) => sn(t) - h, x - 0.5, x + 0.5)); once = simdi; }
+      const oran = (X[1] - X[0]) / (X[2] - X[1]); if (Math.abs(oran - (s.w === 1 ? 0.5 : 2)) < 1e-6) return m - a; }
+  }
+};
 module.exports = S;
