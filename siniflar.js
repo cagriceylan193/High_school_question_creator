@@ -659,5 +659,9 @@
     "matematik-11-trig-olcme.js": "11 ayt",
     "matematik-11-dort-islem-durum.js": "11 ayt",
     "matematik-11-log-karsilastirma.js": "11 ayt",
+    "matematik-11-dortgen-koordinat.js": "11 ayt",
+    "matematik-11-trig-esitlik.js": "11 ayt",
+    "matematik-11-ters-durum.js": "11 ayt",
+    "matematik-11-veri-tablo.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
