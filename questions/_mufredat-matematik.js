@@ -1461,4 +1461,6 @@ QB.curriculum({
   "mat-10-denklem-problem-orta": 10,
   "mat-10-kok-bulma-kolay": 10,
   "mat-10-esitsizlik-okuma-kolay": 10,
+  "mat-10-esitsizlik-parametre-zor": 10,
+  "mat-10-denklem-model-zor": 10,
 });

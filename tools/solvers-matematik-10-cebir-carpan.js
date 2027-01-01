@@ -47,4 +47,19 @@ S["mat-10-esitsizlik-okuma-kolay"] = (s) => {
   if (s.kurgu === 4) { for (let x = 1; x <= 100; x++) if (x * x > s.k * s.k) return x; return NaN; }
   for (let x = -100; x <= 100; x++) if (-x * x + (s.a + s.b) * x - s.a * s.b > 0) n++; return n;
 };
+S["mat-10-esitsizlik-parametre-zor"] = (s) => {
+  let n = 0;
+  if (s.kurgu === 1) { for (let m = 2; m <= 100; m++) { let c = 0; for (let x = -100; x <= 100; x++) if (x * x - (m + 1) * x + m < 0) c++; if (c === s.n) return m; } return NaN; }
+  if (s.kurgu === 2) { for (let x = -100; x <= 100; x++) if ((x + s.p) * (x - s.q) <= 0 && x * x >= 4) n++; return n; }
+  if (s.kurgu === 3) { for (let x = -100; x <= 100; x++) if (x !== -s.b && (x - s.a) / (x + s.b) <= 0) n++; return n; }
+  if (s.kurgu === 4) { for (let x = 0; x <= 100; x++) if (-x * x + (s.p + s.q) * x - (s.p * s.q - s.T) >= s.T) return x; return NaN; }
+  let en = NaN; for (let x = 1; x <= 100; x++) if (x * (x + s.d) <= s.A) en = x; return en;
+};
+S["mat-10-denklem-model-zor"] = (s) => {
+  if (s.kurgu === 1) { const D = (s.v * (s.v + 10)) / 10; for (let x = 1; x <= 500; x++) if (Math.abs(D / x - D / (x + 10) - 1) < 1e-9) return x; return NaN; }
+  if (s.kurgu === 2) { const [L, d] = [[14, 5], [34, 13], [28, 10], [46, 17]][s.i - 1]; let en = NaN; for (let x = 1; x < L / 2; x++) if (x * x + (L / 2 - x) ** 2 === d * d) en = Math.max(x, L / 2 - x); return en; }
+  if (s.kurgu === 3) { const S2 = s.x * s.x + (s.x + 2) ** 2; for (let n = 2; n <= 200; n += 2) if (n * n + (n + 2) ** 2 === S2) return n; return NaN; }
+  if (s.kurgu === 4) { const T = 5 * s.n * (s.n - 2); for (let k = 3; k <= 200; k++) if (Math.abs(T / (k - 2) - T / k - 10) < 1e-9) return k; return NaN; }
+  const h = (s.k * s.k + 1) / s.k; for (let x = 2; x <= 100; x++) if (Math.abs(x + 1 / x - h) < 1e-9) return x; return NaN;
+};
 module.exports = S;
