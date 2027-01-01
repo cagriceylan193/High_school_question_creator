@@ -15,7 +15,7 @@ S["mat-11-log-sinama-kolay"] = (s) => {
   if (s.kurgu === 2) return say(-s.L, s.L, (x) => (x - s.p) * (x - s.q) > 0 && !(x - s.p > 0 && x - s.q > 0));
   if (s.kurgu === 3) { const xs = [1, s.b, s.b ** 2, s.b ** 3], olcum = xs.map((x, j) => Math.round(s.c + s.m * lg(s.b, x)) + (j === s.w - 1 ? s.e : 0)), kotu = xs.filter((x, j) => Math.abs(olcum[j] - (s.c + s.m * lg(s.b, x))) > E); return kotu.length === 1 ? yuv(s.c + s.m * lg(s.b, kotu[0])) : NaN; }
   if (s.kurgu === 4) return say(-200, 200, (m) => { const a = (m - s.p) / s.q; return a > 0 && Math.abs(a - 1) > E && !(lg(a, 3) > lg(a, 2)); });
-  { const I = Math.pow(10, s.L / 10); let top = 0; for (let i = 0; i < s.N; i++) top += I; return yuv(s.N * s.L - 10 * Math.log10(top), 4); }
+  { const kuv = (n) => { const L = []; for (let q = 1; q <= 6; q++) for (let p = 1; p <= 30; p++) if (BigInt(n) ** BigInt(q) === BigInt(s.B) ** BigInt(p)) L.push(p / q); return L[0]; }; return say(2, s.N, (n) => { const t = kuv(n); return t !== undefined && !Number.isInteger(t); }); }
 };
 S["mat-11-log-sinama-orta"] = (s) => {
   if (s.kurgu === 1) return ilk(1, (x) => lg(s.b, x) > lg(s.b * s.b, x + s.k) + E);
