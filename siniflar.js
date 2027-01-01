@@ -728,5 +728,6 @@
     "matematik-11-ustel-hata.js": "11 ayt",
     "matematik-11-trig-oran.js": "11 ayt",
     "matematik-11-fonksiyon-sinama.js": "11 ayt",
+    "matematik-11-fonksiyon-oran.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
