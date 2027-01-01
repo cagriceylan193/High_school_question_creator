@@ -696,5 +696,6 @@
     "matematik-10-sinus-acik.js": "10",
     "matematik-10-kategorik-acik.js": "10",
     "matematik-9-ucgen-acik.js": "9",
+    "matematik-10-karekok-acik.js": "10",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
