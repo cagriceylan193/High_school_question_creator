@@ -35,7 +35,7 @@ const yazi = (s, i) => {
   if (k === 2) { const vA = s.c / (s.q * s.c), vB = s.e / (s.p * s.e); return [() => kok((d) => vA * d - 1, 0, 100), () => vB * 60, () => { let x = 0, z = 0; for (let m = 0; m < s.q * s.c; m++) { x += vA; z += vB; } return z - x; }][i](); }
   if (k === 3) { const aK = 10 * s.x, aL = 10 * s.b, nK = 100 * s.x * s.a, nL = 100 * s.b * (s.a + s.d); return [() => nK / aK, () => (nK + nL) / (aK + aL), () => tara((n) => esit((nK + n) / aK, (nL - n) / aL), 0, 20000)][i](); }
   if (k === 4) { const y = (kwh) => s.m * kwh + 10 * s.n, yz = (mwh) => y(1000 * mwh) / 100; return [() => yz(1) - yz(0), () => yz(0), () => yz(s.x / 10) * 100][i](); }
-  { const e = (100 * 0 + (s.m * s.a + s.n) - s.n) / s.a, h = (x) => e * x + s.n, olc = [1, 2, 3, 4, 5, 6].map((x) => [x, s.m * x + s.n + s["e" + x]]); return [() => h(1) - h(0), () => h(6) / h(0), () => olc.filter(([x, y]) => y > h(x)).length][i](); }
+  { const e = (100 * 0 + (s.m * s.a + s.n) - s.n) / s.a, h = (x) => e * x + s.n, olc = [1, 2, 3, 4, 5, 6].map((x) => [x, s.m * x + s.n + s["e" + x]]); return [() => h(1) - h(0), () => h(6) / h(0), () => { let t = 0; for (let i = 1; i < 6; i++) t += olc[i][1] - olc[i - 1][1]; return t / 5; }][i](); }
 };
 S["yazili-mat-11-veri-oran"] = { parts: { 0: (s) => yuv(yazi(s, 0), 4), 1: (s) => yuv(yazi(s, 1), 4), 2: (s) => yuv(yazi(s, 2), 4) } };
 module.exports = S;
