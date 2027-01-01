@@ -25,4 +25,11 @@ S["mat-10-esitsizlik-tamsayi-zor"] = (s) => {
   if (s.kurgu === 4) { for (let x = -100; x <= 100; x++) if (x * x < s.k * s.k && x > s.a) n++; return n; }
   for (let x = 1; x < s.L / 2; x++) if (x * (s.L / 2 - x) > s.A) n++; return n;
 };
+S["mat-10-denklem-problem-orta"] = (s) => {
+  if (s.kurgu === 1) { const P = s.n * (s.n + 1); return kokler((n) => n * n + n - P).filter((n) => n > 0)[0]; }
+  if (s.kurgu === 2) { const A = s.x * (s.x + s.d); return kokler((x) => x * (x + s.d) - A).filter((x) => x > 0)[0]; }
+  if (s.kurgu === 3) { const T = (s.a + 2 * s.x) * (s.b + 2 * s.x); return kokler((x) => (s.a + 2 * x) * (s.b + 2 * x) - T).filter((x) => x > 0)[0]; }
+  if (s.kurgu === 4) { const A = (s.s - s.k) ** 2; return kokler((x) => (x - s.k) ** 2 - A).filter((x) => x - s.k > 0)[0]; }
+  const H = 5 * s.p * s.q; return Math.min(...kokler((t) => -5 * t * t + 5 * (s.p + s.q) * t - H).filter((t) => t > 0));
+};
 module.exports = S;

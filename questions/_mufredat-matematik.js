@@ -1458,4 +1458,5 @@ QB.curriculum({
   "mat-10-carpan-denklem-kolay": 10,
   "mat-10-kok-iliski-zor": 10,
   "mat-10-esitsizlik-tamsayi-zor": 10,
+  "mat-10-denklem-problem-orta": 10,
 });
