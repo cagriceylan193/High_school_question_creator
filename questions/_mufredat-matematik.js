@@ -1422,4 +1422,9 @@ QB.curriculum({
   "mat-12-cember-olcum-orta": 12,
   "mat-12-cember-olcum-zor": 12,
   "yazili-mat-12-cember-olcum": 12,
+  "mat-12-cember-plan-orta": 12,
+  "mat-12-cember-plan-zor": 12,
+  "yazili-mat-12-cember-plan": 12,
+  "yazili-mat-12-cember-kare": 12,
+  "yazili-mat-12-cember-tegetler": 12,
 });
