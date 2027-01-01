@@ -699,6 +699,7 @@
     "matematik-11-veri-karsilastir.js",
     "matematik-11-trig-duzenek.js",
     "matematik-11-log-duzen.js",
+    "matematik-11-dortgen-bulmaca.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
