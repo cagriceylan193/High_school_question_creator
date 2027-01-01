@@ -1114,4 +1114,8 @@ QB.curriculum({
   "mat-11-veri-cikarim-orta": 11,
   "mat-11-veri-cikarim-zor": 11,
   "yazili-mat-11-veri-cikarim": 11,
+  "mat-11-dortgen-plan-kolay": 11,
+  "mat-11-dortgen-plan-orta": 11,
+  "mat-11-dortgen-plan-zor": 11,
+  "yazili-mat-11-dortgen-plan": 11,
 });
