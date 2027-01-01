@@ -33,4 +33,33 @@ S["mat-9-olasilik-cikarim-zor"] = (s) => {
   if (s.kurgu === 4) return s.p + s.q;
   const l = new Set(); for (let a = 1; a <= s.n; a++) for (let b = 1; b <= s.n; b++) if (a !== b) l.add(10 * a + b); return l.size;
 };
+S["mat-9-olasilik-zar-kolay"] = (s) => {
+  if (s.kurgu === 1) return [1, 2, 3, 4, 5, 6].filter((x) => x > s.k).length;
+  if (s.kurgu === 2) return zar().filter(([i, j]) => i + j < s.k).length;
+  if (s.kurgu === 3) { const t = [s.r, s.b, 20 - s.r - s.b]; return yuzde(Math.max(...t), 20); }
+  if (s.kurgu === 4) return yuzde(s.a, s.T);
+  let c = 0; for (const p of ["Y", "T"]) for (let z = 1; z <= 6; z++) if (p === "T" && z > s.k) c++; return c;
+};
+S["mat-9-olasilik-tablo-kolay"] = (s) => {
+  const h = [[s.a, s.b], [s.c, s.T - s.a - s.b - s.c]];
+  if (s.kurgu === 1) return yuzde(h[0][0] + h[0][1], s.T);
+  if (s.kurgu === 2) return yuzde(h[0][0] + h[1][0], s.T);
+  if (s.kurgu === 3) return yuzde(h[1][1], s.T);
+  if (s.kurgu === 4) return yuzde(s.T - h[0][0], s.T);
+  return yuzde(h[0][1] + h[1][0], s.T);
+};
+S["mat-9-olasilik-sayi-zor"] = (s) => {
+  if (s.kurgu === 1) { let c = 0; for (let n = 10; n <= 99; n++) if (Math.floor(n / 10) + (n % 10) === s.k) c++; return c; }
+  if (s.kurgu === 2) { const N = P(s.i, 20, 25, 50, 100); let c = 0; for (let k = 1; k <= N; k++) if (Number.isInteger(Math.sqrt(k))) c++; return yuzde(c, N); }
+  if (s.kurgu === 3) return zar().filter(([a, b]) => b - a >= s.d).length;
+  if (s.kurgu === 4) { let c = 0; for (let i = 0; i < s.n; i++) for (let j = 0; j < s.n; j++) if (i < s.r && j < s.r) c++; return yuzde(c, s.n * s.n); }
+  const m = P(s.i, 5, 15, 20); for (let p6 = 1; p6 <= 99; p6++) { const p = p6 / m; if (Math.abs(5 * p + p6 - 100) < 1e-9) return p6; } return NaN;
+};
+S["mat-9-olasilik-oyun-zor"] = (s) => {
+  if (s.kurgu === 1) return Math.round(((s.a * s.k) / 360 / (s.a / 360)) * 1e9) / 1e9;
+  if (s.kurgu === 2) { const r = P(s.i, 4, 5, 3, 8, 16, 7) - 1, b = P(s.i, 7, 6, 8, 13, 10, 19); return yuzde(r, r + b); }
+  if (s.kurgu === 3) { let c = 0; for (let k = 0; k < 100; k++) { const A = k < s.p, B = k >= s.p - s.r && k < s.p - s.r + s.q; if (A || B) c++; } return c; }
+  if (s.kurgu === 4) { let c = 0; for (let k = 0; k < 60 * s.m; k++) if (k % 6 === 3) c++; return c; }
+  for (let k = 1; k < s.n; k++) if (k === s.n - k) return k; return NaN;
+};
 module.exports = S;

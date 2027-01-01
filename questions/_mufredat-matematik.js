@@ -1483,4 +1483,8 @@ QB.curriculum({
   "mat-9-olasilik-ornek-kolay": 9,
   "mat-9-olasilik-model-zor": 9,
   "mat-9-olasilik-cikarim-zor": 9,
+  "mat-9-olasilik-zar-kolay": 9,
+  "mat-9-olasilik-tablo-kolay": 9,
+  "mat-9-olasilik-sayi-zor": 9,
+  "mat-9-olasilik-oyun-zor": 9,
 });
