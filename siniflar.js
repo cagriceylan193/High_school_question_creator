@@ -776,5 +776,6 @@
     "matematik-11-veri-surec.js": "11 ayt",
     "matematik-11-fonksiyon-geometri.js": "11 ayt",
     "matematik-11-log-duzenek.js": "11 ayt",
+    "matematik-11-dortgen-surec.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
