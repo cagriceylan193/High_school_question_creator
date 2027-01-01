@@ -1446,4 +1446,8 @@ QB.curriculum({
   "mat-11-fonksiyon-geometri-orta": 11,
   "mat-11-fonksiyon-geometri-zor": 11,
   "yazili-mat-11-fonksiyon-geometri": 11,
+  "mat-11-log-duzenek-kolay": 11,
+  "mat-11-log-duzenek-orta": 11,
+  "mat-11-log-duzenek-zor": 11,
+  "yazili-mat-11-log-duzenek": 11,
 });
