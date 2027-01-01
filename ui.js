@@ -184,11 +184,13 @@
   // (Fizik, Matematik): soru sayfası o dersle açılır (?ders=…).
   const SUBJECT_TABS = { fizik: "navPhysics", matematik: "navMath" };
   let navSubject = "";
-  // "Öğretmen bul" formu yalnız açıkça açılmış VE veri sorumlusu bilgileri yazılmışsa çalışır
+  // "Öğretmen bul" yalnız açıkça açılmış VE veri sorumlusu bilgileri yazılmışsa görünür
   function finderOpen() {
     const C = globalThis.QB_CONFIG || {};
     return !!(C.teacherFinder && C.teacherFinder.live && String(C.privacyOwner || "").trim() && String(C.privacyContact || "").trim());
   }
+  // Veli formu (veri toplar) yalnız mode: "form" iken; aksi hâlde sayfa yalnız iletişim bilgisi gösterir
+  const finderForm = () => ((globalThis.QB_CONFIG || {}).teacherFinder || {}).mode === "form";
   // Henüz açılmamış bölümler menüde gösterilmez (config.js → teacherFinder, tutoring).
   function menuItems() {
     const tut = (globalThis.QB_CONFIG && QB_CONFIG.tutoring) || {};
@@ -725,6 +727,7 @@
     confirm: confirmDialog,
     scrollBehavior,
     finderOpen,
+    finderForm,
   };
   // Tebeşir pürüzü: başlıklar koyu modda (kara tahta) bu SVG süzgeciyle hafifçe "tozlu" çizilir.
   // CSS: filter: var(--chalkf) → koyu modda url(#chalk), açık modda ve yazdırmada none.

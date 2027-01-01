@@ -100,16 +100,23 @@ python3 -m http.server 8000
 
 `?emulator` parametresi yalnızca `localhost` / `127.0.0.1` adreslerinde çalışır ve gerçek projeye dokunmadan emülatörleri kullanır.
 
-## Öğretmen bul (veli formu ve istek listesi)
+## Öğretmen bul
+
+İki sürümü vardır (`config.js` → `teacherFinder.mode`):
+
+- **`"contact"` (varsayılan):** `ogretmen-bul.html` yalnız ad ve iletişim bilgisi gösterir, veli kendisi yazar; site hiçbir veri kaydetmez. Açmak için `privacyOwner` ve `privacyContact` alanlarını doldurup `live: true` yapın (bu bilgiler sitede ve depoda herkese açık olur). Gelen mesajları gizlilik metnindeki sürede (`keepMonths`) silmek ve bilgiyi bir öğretmene vermeden önce velinin onayını almak size düşer.
+- **`"form"`:** aşağıdaki veli formu ve istek listesi. Veriler yurt dışında (Almanya) saklandığından açmadan önce KVKK'nın yurt dışı aktarım koşulları bir hukukçuyla netleştirilmeli.
+
+### Veli formu ve istek listesi
 
 `ogretmen-bul.html` velinin doldurduğu form, `istekler.html` yalnız yöneticinin görebildiği istek listesidir (yeni, arandı, eşleşti, kapandı; not ve silme). İstek listesine siteden bağlantı verilmez; asıl koruma Firestore kurallarındadır: herkes yalnız istek **gönderebilir**, okuma, güncelleme ve silme yalnız yöneticidedir.
 
-Form kapalı gelir. Açmak için sırayla:
+Form kapalıdır. Açmak için sırayla:
 
 1. `config.js` → `privacyOwner` ve `privacyContact` alanlarını doldurun; `gizlilik.html` metnini gözden geçirin. Bu iki alan boşken form açılmaz.
 2. Firebase konsolu → **Firestore Database → Kurallar**: `firebase/firestore.rules` içeriğini yapıştırıp **Yayınla**.
 3. Yönetici hesabı: e-posta hesabınızla `istekler.html` sayfasına girin (hesabınız yoksa **Authentication → Kullanıcı ekle**). Sayfa “yetkisi yok” deyip hesap kodunuzu gösterir. **Firestore Database → Veri**: `admins` adlı koleksiyonda belge kimliği bu kod olan bir belge oluşturun (alan gerekmez). Bu kodu ve e-postanızı depoya yazmayın.
-4. `config.js` → `teacherFinder.live: true`.
+4. `config.js` → `teacherFinder.mode: "form"` ve `live: true`.
 
 Formu kapatırken `live: false` yeterli değildir; gönderimi sunucuda da durdurmak için kurallardaki `teacherRequests` → `allow create` satırını `if false` yapıp yayınlayın. Kayıtlı istekler silinene dek `showNotice: true` bırakın; gizlilik metnindeki bölüm görünür kalır.
 

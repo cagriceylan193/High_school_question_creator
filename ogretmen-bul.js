@@ -1,4 +1,5 @@
-// "Öğretmen bul": velinin öğretmen isteği formu. Firebase kütüphanesi yüklenmez; istek Firestore'un
+// "Öğretmen bul". mode: "contact" iken yalnız iletişim bilgisi gösterilir ve form kapalıdır (config.js);
+// mode: "form" iken velinin öğretmen isteği formu. Firebase kütüphanesi yüklenmez; istek Firestore'un
 // REST adresine gönderilir. Kişisel bilgi tarayıcıda saklanmaz, adrese ya da konsola yazılmaz.
 (function () {
   "use strict";
@@ -9,7 +10,9 @@
   const TIMEOUT = 15000;
   const $ = (id) => document.getElementById(id);
   const form = $("finderForm");
-  const open = UI.finderOpen();
+  const live = UI.finderOpen();
+  const contactMode = !UI.finderForm();
+  const open = live && !contactMode; // form yalnız bu durumda etkin ve gönderebilir
 
   // cloud.js ile aynı yerel test bayrağı: http://localhost:...?emulator → Firestore emülatörü
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -213,7 +216,27 @@
 
   // --- Dil ve açık/kapalı durumu ------------------------------------------------------
   // Yalnız metinler yenilenir; yazılanlar ve seçimler olduğu gibi kalır
+  // İletişim sürümü: ad ve adres config.js'ten; boşsa yeri belirgin biçimde boş görünür
+  function paintContact() {
+    const owner = String(C.privacyOwner || "").trim(), contact = String(C.privacyContact || "").trim();
+    const fill = (id, text, empty) => {
+      $(id).textContent = text || t(empty);
+      $(id).classList.toggle("is-empty", !text);
+    };
+    fill("tcOwner", owner, "tcNoOwner");
+    fill("tcContact", contact, "tcNoContact");
+    const isMail = /^[^\s@]+@[^\s@]+$/.test(contact);
+    $("tcMail").hidden = !(live && isMail);
+    $("tcCopy").hidden = !live;
+    if (!$("tcMail").hidden) {
+      const s = ["fizik", "matematik"].includes(urlSubject) ? UI.subjectName(urlSubject) : "";
+      const g = ["9", "10", "11", "12"].includes(urlGrade) ? UI.gradeName(urlGrade) : "";
+      const body = [`${t("tcMailSubject")}: ${s}`, `${t("tfGrade")}: ${g}`, `${t("tfMode")}: `, `${t("tfCity")}: `].join("\r\n");
+      $("tcMail").href = `mailto:${encodeURIComponent(contact).replace(/%40/g, "@")}?subject=${encodeURIComponent(t("tcSubject"))}&body=${encodeURIComponent(body)}`;
+    }
+  }
   function paint() {
+    if (contactMode) paintContact();
     document.title = t("tfTitle") + " · " + t("appName");
     form.querySelectorAll("[data-subject]").forEach((e) => { e.textContent = UI.subjectName(e.dataset.subject); });
     form.querySelectorAll("[data-grade]").forEach((e) => { e.textContent = UI.gradeName(e.dataset.grade); });
@@ -223,8 +246,14 @@
   UI.onLang(paint);
   paint();
   syncCity();
+  form.hidden = contactMode;
+  $("contactBox").hidden = !contactMode;
+  $("tcCopy").addEventListener("click", async () => {
+    const sel = () => { const r = document.createRange(); r.selectNodeContents($("tcContact")); getSelection().removeAllRanges(); getSelection().addRange(r); };
+    try { await navigator.clipboard.writeText($("tcContact").textContent); $("tcCopy").textContent = t("copied"); } catch { sel(); /* elle kopyalansın */ }
+  });
   if (open) $("finderSet").disabled = false;
-  else {
+  if (!live) {
     $("closedNote").hidden = false;
     document.head.append(UI.el("meta", { name: "robots", content: "noindex" }));
   }

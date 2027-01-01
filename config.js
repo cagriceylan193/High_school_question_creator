@@ -49,12 +49,14 @@ globalThis.QB_CONFIG = {
     currency: "TL",
   },
 
-  // "Öğretmen bul" (ogretmen-bul.html): velinin öğretmen isteği formu; istekler istekler.html'de
-  // yalnız yöneticiye görünür. live: true olsa bile privacyOwner ve privacyContact (aşağıda) boşsa
-  // form kapalı kalır. Açmadan önce firebase/firestore.rules yayınlanmalı.
+  // "Öğretmen bul" (ogretmen-bul.html). live: true olsa bile privacyOwner ve privacyContact (aşağıda)
+  // boşsa bölüm kapalı kalır ve menüde görünmez.
+  // mode: "contact" = yalnız ad ve iletişim bilgisi gösterilir, veli kendisi yazar, site veri kaydetmez.
+  //       "form"    = veli formu; istekler Firestore'a yazılır, istekler.html'de yalnız yöneticiye görünür.
+  //                   Açmadan önce README → "Öğretmen bul" adımları (kurallar, yurt dışı aktarım) tamamlanmalı.
   // showNotice: form sonradan kapatılırsa, kayıtlar silinene dek true yapın; gizlilik metnindeki bölüm görünür kalır.
-  // keepMonths: isteklerin en uzun saklanma süresi; dolmadan bir ay önce yönetici sayfasında silme uyarısı çıkar.
-  teacherFinder: { live: false, showNotice: false, keepMonths: 6 },
+  // keepMonths: velinin bilgilerinin en uzun saklanma süresi (gizlilik metninde yazar; silmeyi siz yaparsınız).
+  teacherFinder: { live: false, mode: "contact", showNotice: false, keepMonths: 6 },
 
   // Beta geri bildirimi (feedback.js). Google Form'un "formResponse" adresi ve 4 kısa yanıt
   // sorusunun entry.NNN alan adları (README → "Beta geri bildirimi"). formAction boşken
