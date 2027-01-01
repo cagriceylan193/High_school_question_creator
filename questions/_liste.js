@@ -764,6 +764,7 @@
     "matematik-11-trig-zincir.js",
     "matematik-11-cokgen-parca.js",
     "matematik-11-ustel-zincir.js",
+    "matematik-11-cokgen-zincir.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

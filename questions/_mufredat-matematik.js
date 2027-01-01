@@ -1402,4 +1402,8 @@ QB.curriculum({
   "mat-11-ustel-zincir-orta": 11,
   "mat-11-ustel-zincir-zor": 11,
   "yazili-mat-11-ustel-zincir": 11,
+  "mat-11-cokgen-zincir-kolay": 11,
+  "mat-11-cokgen-zincir-orta": 11,
+  "mat-11-cokgen-zincir-zor": 11,
+  "yazili-mat-11-cokgen-zincir": 11,
 });
