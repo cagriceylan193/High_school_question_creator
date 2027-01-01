@@ -1150,4 +1150,12 @@ QB.curriculum({
   "mat-11-fonksiyon-tablo-orta": 11,
   "mat-11-fonksiyon-tablo-zor": 11,
   "yazili-mat-11-fonksiyon-tablo": 11,
+  "mat-11-ustel-tablo-kolay": 11,
+  "mat-11-ustel-tablo-orta": 11,
+  "mat-11-ustel-tablo-zor": 11,
+  "yazili-mat-11-ustel-tablo": 11,
+  "mat-11-trig-karsilastirma-kolay": 11,
+  "mat-11-trig-karsilastirma-orta": 11,
+  "mat-11-trig-karsilastirma-zor": 11,
+  "yazili-mat-11-trig-karsilastirma": 11,
 });
