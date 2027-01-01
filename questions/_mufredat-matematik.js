@@ -1386,4 +1386,8 @@ QB.curriculum({
   "mat-12-veri-birlesik-orta": 12,
   "mat-12-veri-birlesik-zor": 12,
   "yazili-mat-12-veri-birlesik": 12,
+  "mat-12-veri-bolge-kolay": 12,
+  "mat-12-veri-bolge-orta": 12,
+  "mat-12-veri-bolge-zor": 12,
+  "yazili-mat-12-veri-bolge": 12,
 });

@@ -758,6 +758,7 @@
     "matematik-12-veri-temizleme.js",
     "matematik-12-veri-konum.js",
     "matematik-12-veri-birlesik.js",
+    "matematik-12-veri-bolge.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];
