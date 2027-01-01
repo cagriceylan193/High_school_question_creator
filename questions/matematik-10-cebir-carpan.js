@@ -1,5 +1,6 @@
 // MATEMATİK · 10. sınıf (Maarif Nicelikler ve Değişimler: ikinci dereceden denklemler): kolay test kalıpları.
-// Cebir karolarıyla çarpanlara ayırma, ortak çarpan, tam kare ve iki kare farkı, köklerden denklem kurma (#306, 9-10
+// Cebir karolarıyla çarpanlara ayırma, ortak çarpan, tam kare ve iki kare farkı, köklerden denklem kurma; zor: kökler ve katsayılar arasındaki bağıntılar,
+// iki farklı kök koşulu, ortak kök (#306, 9-10
 // test payı). Metinler ve şekiller bu proje için özgündür. Cevapları tools/solvers-matematik-10-cebir-carpan.js
 // denklemlerin köklerini tarayarak bağımsız bulur.
 (function () {
@@ -92,5 +93,56 @@
       ["Kökleri {p} ve {q} olan ikinci dereceden denklem x² + bx + c = 0 biçiminde yazılıyor (şekil). c kaçtır?", "The quadratic equation with roots {p} and {q} is written as x² + bx + c = 0 (figure). What is c?", "Die quadratische Gleichung mit den Lösungen {p} und {q} wird als x² + bx + c = 0 geschrieben (Abbildung). Wie groß ist c?"],
       [["(x − {p})(x − {q}) = x² − {=p+q}x + {=p*q}", "(x − {p})(x − {q}) = x² − {=p+q}x + {=p*q}", "(x − {p})(x − {q}) = x² − {=p+q}x + {=p*q}"], ["c = {p} · {q} = {y}", "c = {p} · {q} = {y}", "c = {p} · {q} = {y}"]],
       { figure: (u, f) => { const s = f.svg(300, 110), X = (x) => 30 + (x / 10) * 240; s.add(f.arrow(10, 60, 294, 60, "ln", 7)); for (let x = 0; x <= 10; x++) s.add(f.line(X(x), 56, X(x), 64, "ln"), et(f, X(x), 80, String(x), { size: 10, cls: "mut" })); s.add(f.dot(X(u.p), 60, 4), f.dot(X(u.q), 60, 4), et(f, X(u.p), 44, dil(f, "kök", "root", "Lösung"), { size: 10, cls: "b" }), et(f, X(u.q), 44, dil(f, "kök", "root", "Lösung"), { size: 10, cls: "b" }), et(f, 150, 102, "x² + bx + c = 0", { size: 11, cls: "mut" })); return s; } }),
+  ]);
+  // koordinat düzlemi: [x0, x1] × [y0, y1]; egriler: [{ f, cls, a, b }] (a, b: çizim aralığı); noktalar: [{ x, y, ad, dx, dy }]
+  const duzlem = (f, { x0 = -6, x1 = 6, y0 = -6, y1 = 6, W = 300, H = 260, egriler = [], noktalar = [], izgara = true, dikey = [], yatay = [] } = {}) => {
+    const s = f.svg(W, H), m = 22, X = (x) => m + ((x - x0) / (x1 - x0)) * (W - 2 * m), Y = (y) => H - m - ((y - y0) / (y1 - y0)) * (H - 2 * m);
+    if (izgara) { for (let x = Math.ceil(x0); x <= x1; x++) s.add(f.line(X(x), Y(y0), X(x), Y(y1), "thin")); for (let y = Math.ceil(y0); y <= y1; y++) s.add(f.line(X(x0), Y(y), X(x1), Y(y), "thin")); }
+    s.add(f.arrow(X(x0), Y(0), X(x1) + 8, Y(0), "ln", 7), f.arrow(X(0), Y(y0), X(0), Y(y1) - 8, "ln", 7), et(f, X(x1) + 4, Y(0) + 16, "x", { size: 11, cls: "mut" }), et(f, X(0) - 10, Y(y1) - 2, "y", { size: 11, cls: "mut" }), et(f, X(0) - 8, Y(0) + 14, "0", { size: 10, cls: "mut" }));
+    if (izgara) { for (let x = Math.ceil(x0); x <= x1; x++) if (x && x % 2 === 0) s.add(et(f, X(x), Y(0) + 12, String(x).replace("-", "−"), { size: 9, cls: "mut", halo: true })); for (let y = Math.ceil(y0); y <= y1; y++) if (y && y % 2 === 0) s.add(et(f, X(0) - 4, Y(y) + 3, String(y).replace("-", "−"), { size: 9, cls: "mut", a: "end", halo: true })); }
+    dikey.forEach((x) => s.add(f.line(X(x), Y(y0), X(x), Y(y1), "dash")));
+    yatay.forEach((y) => s.add(f.line(X(x0), Y(y), X(x1), Y(y), "dash")));
+    egriler.forEach((e) => { const a = e.a ?? x0, b = e.b ?? x1, p = []; for (let i = 0; i <= 200; i++) { const x = a + ((b - a) * i) / 200, y = e.f(x); if (isFinite(y) && y >= y0 - 0.5 && y <= y1 + 0.5) p.push([X(x), Y(Math.max(y0 - 0.5, Math.min(y1 + 0.5, y)))]); else if (p.length > 1) { s.add(f.polyline(p.splice(0), e.cls || "plot")); } else p.length = 0; } if (p.length > 1) s.add(f.polyline(p, e.cls || "plot")); if (e.bas) s.add(f.dot(X(a), Y(e.f(a)), 3.2)); });
+    noktalar.forEach((q) => { s.add(f.dot(X(q.x), Y(q.y), 3)); if (q.ad) s.add(et(f, X(q.x) + (q.dx ?? 8), Y(q.y) + (q.dy ?? -8), q.ad, { size: 11, halo: true, a: q.a || "start" })); });
+    return s;
+  };
+
+  // sayı doğrusu: işaretli noktalar ve isteğe bağlı aralıklar
+  const dogru = (f, a, b, noktalar, { not, aralik = [] } = {}) => {
+    const s = f.svg(300, 112), X = (x) => 22 + ((x - a) / (b - a)) * 256;
+    s.add(f.arrow(8, 60, 294, 60, "ln", 7));
+    for (let x = a; x <= b; x++) s.add(f.line(X(x), 56, X(x), 64, "ln"), et(f, X(x), 80, String(x).replace("-", "−"), { size: 10, cls: "mut" }));
+    aralik.forEach(([p, q]) => s.add(f.line(X(p), 60, X(q), 60, "plot")));
+    noktalar.forEach(([x, ad]) => { s.add(f.dot(X(x), 60, 3.6)); if (ad) s.add(et(f, X(x), 44, ad, { size: 10, cls: "b" })); });
+    if (not) s.add(et(f, 150, 104, not, { size: 11, cls: "mut" }));
+    return s;
+  };
+
+  kalip("mat-10-kok-iliski-zor", "mat-cebir", 10, 3, [
+    // 1: bir kökü bilinen denklemde kökler farkından parametre
+    K({ d: ar(1, 8) }, "d + 2", ["d", "2 * d", "d + 4", "d + 3"], ["d != 2"],
+      ["m > 2 olmak üzere x² − (m + 2)x + 2m = 0 denkleminin kökleri arasındaki fark {d} tür (şekil). m kaçtır?", "For m > 2, the roots of x² − (m + 2)x + 2m = 0 differ by {d} (figure). What is m?", "Für m > 2 unterscheiden sich die Lösungen von x² − (m + 2)x + 2m = 0 um {d} (Abbildung). Wie groß ist m?"],
+      [["Çarpanlar: (x − 2)(x − m) = 0; kökler 2 ve m", "Factors: (x − 2)(x − m) = 0; the roots are 2 and m", "Faktoren: (x − 2)(x − m) = 0; die Lösungen sind 2 und m"], ["m − 2 = {d} ⇒ m = {y}", "m − 2 = {d} ⇒ m = {y}", "m − 2 = {d} ⇒ m = {y}"]],
+      { figure: (u, f) => dogru(f, 0, 12, [[2, "2"], [u.d + 2, "m"]], { aralik: [[2, u.d + 2]], not: dil(f, "kökler arası " + u.d, "roots " + u.d + " apart", "Abstand " + u.d) }) }),
+    // 2: köklerin kareleri toplamı
+    K({ r: ar(1, 6), q: ar(1, 6) }, "r * r + q * q", ["(r + q) * (r + q)", "r + q", "2 * r * q", "r * r + q * q + 2"], ["r != q"],
+      ["x² − {=r+q}x + {=r*q} = 0 denkleminin kökleri x₁ ve x₂ dir (şekil). x₁² + x₂² kaçtır?", "The roots of x² − {=r+q}x + {=r*q} = 0 are x₁ and x₂ (figure). What is x₁² + x₂²?", "Die Lösungen von x² − {=r+q}x + {=r*q} = 0 sind x₁ und x₂ (Abbildung). Wie groß ist x₁² + x₂²?"],
+      [["x₁ + x₂ = {=r+q}, x₁ · x₂ = {=r*q}", "x₁ + x₂ = {=r+q}, x₁ · x₂ = {=r*q}", "x₁ + x₂ = {=r+q}, x₁ · x₂ = {=r*q}"], ["x₁² + x₂² = {=r+q}² − 2 · {=r*q} = {y}", "x₁² + x₂² = {=r+q}² − 2 · {=r*q} = {y}", "x₁² + x₂² = {=r+q}² − 2 · {=r*q} = {y}"]],
+      { figure: (u, f) => { const s = f.svg(300, 150); s.add(f.rect(30, 30, 110, 60, "liq"), f.rect(30, 30, 110, 60, "ln"), f.rect(160, 30, 110, 60, "liq2"), f.rect(160, 30, 110, 60, "ln"), et(f, 85, 56, "x₁ + x₂", { size: 12, cls: "b" }), et(f, 85, 76, String(u.r + u.q), { size: 13 }), et(f, 215, 56, "x₁ · x₂", { size: 12, cls: "b" }), et(f, 215, 76, String(u.r * u.q), { size: 13 }), et(f, 150, 124, "x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ = ?", { size: 12 })); return s; } }),
+    // 3: x₁²x₂ + x₁x₂²
+    K({ r: ar(1, 5), q: ar(2, 6) }, "r * q * (r + q)", ["r * q", "r + q", "r * q + r + q", "(r + q) * (r + q)"], ["r != q"],
+      ["x² − {=r+q}x + {=r*q} = 0 denkleminin kökleri x₁ ve x₂ olduğuna göre x₁²x₂ + x₁x₂² kaçtır (şekil)?", "The roots of x² − {=r+q}x + {=r*q} = 0 are x₁ and x₂. What is x₁²x₂ + x₁x₂² (figure)?", "Die Lösungen von x² − {=r+q}x + {=r*q} = 0 sind x₁ und x₂. Wie groß ist x₁²x₂ + x₁x₂² (Abbildung)?"],
+      [["x₁²x₂ + x₁x₂² = x₁x₂(x₁ + x₂)", "x₁²x₂ + x₁x₂² = x₁x₂(x₁ + x₂)", "x₁²x₂ + x₁x₂² = x₁x₂(x₁ + x₂)"], ["= {=r*q} · {=r+q} = {y}", "= {=r*q} · {=r+q} = {y}", "= {=r*q} · {=r+q} = {y}"]],
+      { figure: (u, f) => { const s = f.svg(300, 150); s.add(f.rect(30, 30, 110, 60, "liq"), f.rect(30, 30, 110, 60, "ln"), f.rect(160, 30, 110, 60, "liq2"), f.rect(160, 30, 110, 60, "ln"), et(f, 85, 56, dil(f, "kökler toplamı", "sum of roots", "Summe"), { size: 11, cls: "b" }), et(f, 85, 76, "−b / a", { size: 13 }), et(f, 215, 56, dil(f, "kökler çarpımı", "product of roots", "Produkt"), { size: 11, cls: "b" }), et(f, 215, 76, "c / a", { size: 13 }), et(f, 150, 124, "x² − " + (u.r + u.q) + "x + " + u.r * u.q + " = 0", { size: 12, cls: "mut" })); return s; } }),
+    // 4: iki farklı gerçek kök için en büyük tam sayı
+    K({ k: ar(2, 9) }, "k * k - 1", ["k * k", "k * k + 1", "2 * k", "k * k - 2"], [],
+      ["x² − {=2*k}x + m = 0 denkleminin iki farklı gerçek kökü olduğuna göre m'nin alabileceği en büyük tam sayı değeri kaçtır (şekil)?", "The equation x² − {=2*k}x + m = 0 has two distinct real roots. What is the largest integer value of m (figure)?", "Die Gleichung x² − {=2*k}x + m = 0 hat zwei verschiedene reelle Lösungen. Was ist der größte ganzzahlige Wert von m (Abbildung)?"],
+      [["Δ = {=4*k*k} − 4m > 0 ⇒ m < {=k*k}", "Δ = {=4*k*k} − 4m > 0 ⇒ m < {=k*k}", "Δ = {=4*k*k} − 4m > 0 ⇒ m < {=k*k}"], ["En büyük tam sayı m = {y}", "The largest integer m = {y}", "Das größte ganzzahlige m = {y}"]],
+      { figure: (u, f) => duzlem(f, { x0: -2, x1: 2 * u.k + 2, y0: -4, y1: 10, izgara: false, egriler: [{ f: (x) => x * x - 2 * u.k * x + u.k * u.k - 2, cls: "plot" }, { f: (x) => x * x - 2 * u.k * x + u.k * u.k, cls: "dash" }], noktalar: [{ x: u.k, y: 0, ad: "m = " + u.k * u.k, dy: -12, dx: 10 }] }) }),
+    // 5: ortak kökten sabit terim
+    K({ r: ar(1, 4), s: ar(5, 8), t: ar(9, 14) }, "s * (t - s)", ["r * (t - r)", "s * t", "r * s", "t - s"], ["s * (t - s) != r * (t - r)"],
+      ["x² − {=r+s}x + {=r*s} = 0 denkleminin büyük kökü, x² − {t}x + c = 0 denkleminin de bir köküdür (şekil). c kaçtır?", "The larger root of x² − {=r+s}x + {=r*s} = 0 is also a root of x² − {t}x + c = 0 (figure). What is c?", "Die größere Lösung von x² − {=r+s}x + {=r*s} = 0 ist auch eine Lösung von x² − {t}x + c = 0 (Abbildung). Wie groß ist c?"],
+      [["(x − {r})(x − {s}) = 0; büyük kök {s}", "(x − {r})(x − {s}) = 0; the larger root is {s}", "(x − {r})(x − {s}) = 0; die größere Lösung ist {s}"], ["{s}² − {t} · {s} + c = 0 ⇒ c = {y}", "{s}² − {t} · {s} + c = 0 ⇒ c = {y}", "{s}² − {t} · {s} + c = 0 ⇒ c = {y}"]],
+      { figure: (u, f) => dogru(f, 0, 14, [[u.r, "x₁"], [u.s, dil(f, "ortak kök", "common root", "gemeinsam")]], { not: "x² − " + u.t + "x + c = 0" }) }),
   ]);
 })();
