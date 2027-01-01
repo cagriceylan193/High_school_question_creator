@@ -767,6 +767,7 @@
     "matematik-12-turev-model.js",
     "matematik-12-kati-gorunum.js",
     "matematik-12-kati-olcek.js",
+    "matematik-12-cember-olcum.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];
