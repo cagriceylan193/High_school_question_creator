@@ -1242,4 +1242,8 @@ QB.curriculum({
   "mat-11-dortgen-kesit-orta": 11,
   "mat-11-dortgen-kesit-zor": 11,
   "yazili-mat-11-dortgen-kesit": 11,
+  "mat-11-log-hata-kolay": 11,
+  "mat-11-log-hata-orta": 11,
+  "mat-11-log-hata-zor": 11,
+  "yazili-mat-11-log-hata": 11,
 });
