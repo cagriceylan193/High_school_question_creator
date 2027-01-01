@@ -689,5 +689,6 @@
     "matematik-9-fonksiyon-acik.js": "9",
     "matematik-9-mantik-acik.js": "9",
     "matematik-9-olasilik-acik.js": "9",
+    "matematik-10-geometri-acik.js": "10",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
