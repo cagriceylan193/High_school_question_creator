@@ -41,4 +41,11 @@ S["mat-10-capraz-denklem-zor"] = (s) => {
   if (s.kurgu === 4) return tara((n) => esit((s.nA * s.pA + n * s.pB) / (s.nA + n), s.g), 1);
   const servis = (s.A * s.pA + (s.N - s.A) * s.pB) / 100; return tara((g) => esit((g * s.pA + (s.N - g) * s.pB) / 100, servis), 1);
 };
+S["mat-10-veri-karar-orta"] = (s) => {
+  if (s.kurgu === 1) return Math.max((100 * s.m1) / s.n1, (100 * s.m2) / s.n2);
+  if (s.kurgu === 2) return Math.min(...[s.e1, s.e2, s.e3].map((e) => (100 * e) / 20));
+  if (s.kurgu === 3) return Math.max(...[s.a, s.b, s.c].map((x) => Math.abs((100 * x) / 20 - (100 * (20 - x)) / 20)));
+  if (s.kurgu === 4) return Math.max((s.n1 * (100 - s.p1)) / 100, (s.n2 * (100 - s.p2)) / 100);
+  const M = [[s.a, s.b], [s.c, s.T - s.a - s.b - s.c]]; return (100 * (M[0][0] + M[1][0])) / (M[0][0] + M[0][1] + M[1][0] + M[1][1]);
+};
 module.exports = S;

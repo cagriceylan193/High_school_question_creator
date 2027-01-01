@@ -1445,4 +1445,5 @@ QB.curriculum({
   "mat-10-tablo-grafik-kolay": 10,
   "mat-10-yuzde-tablo-orta": 10,
   "mat-10-capraz-denklem-zor": 10,
+  "mat-10-veri-karar-orta": 10,
 });
