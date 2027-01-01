@@ -22,4 +22,11 @@ S["mat-11-veri-oran-orta"] = (s) => {
   if (s.kurgu === 4) { const ort = Math.round((10 * (s.p * s.t1 + s.q * s.t2)) / (s.t1 + s.t2)); return tara((v) => { let n = 0; for (let h = 0; h < s.t1 + s.t2; h++) n += h < s.t1 ? 10 * s.p : v; return esit(n / (s.t1 + s.t2), ort); }, 0, 500); }
   { const d = (100 * s.L) / s.c, cA = (s.L / d) * 100, cB = cA - s.f; return yuv(kok((km) => (cB * km) / 100 - s.L, 0, 100000), 4); }
 };
+S["mat-11-veri-oran-zor"] = (s) => {
+  if (s.kurgu === 1) { const x2 = s.x1 + s.d, y1 = 10 * s.n + s.m * s.x1, y2 = 10 * s.n + s.m * x2, m = (y2 - y1) / s.d, c = y1 - m * s.x1; return tara((x) => (c + m * x) / x < s.m + s.r - 1e-9, 1, 2000); }
+  if (s.kurgu === 2) { const F = (C) => 1.8 * C + 32, A = (C) => s.a * C, B = (C) => s.b * F(C); return yuv(B(20 + s.D) - B(20) - (A(20 + s.D) - A(20)), 4); }
+  if (s.kurgu === 3) { const u = (s.n5 - s.n0) / 5, v = (s.a5 - s.a0) / 5; return tara((t) => esit((s.a0 + v * t) / (s.n0 + u * t), s.r), 0, 100, 0.5); }
+  if (s.kurgu === 4) { const B = s.a * s.t1 + s.b * s.w, vana = s.a - s.b; let su = B, t = 0; while (su > 1e-9) { su -= vana / 100; t++; } return yuv(t / 100, 2); }
+  { const L1 = s.k * s.z + s.k * s.p, L2 = L1 + s.k * s.d, e = (L2 - L1) / s.d, L0 = L1 - e * s.p; return yuv(kok((m) => L0 + e * m - 2 * L0, 0, 100), 4); }
+};
 module.exports = S;
