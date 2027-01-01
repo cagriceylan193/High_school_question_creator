@@ -686,6 +686,7 @@
     "matematik-9-sayi-acik.js",
     "matematik-10-sayi-acik.js",
     "matematik-10-olasilik-acik.js",
+    "matematik-9-fonksiyon-acik.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.

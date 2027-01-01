@@ -686,5 +686,6 @@
     "matematik-9-sayi-acik.js": "9",
     "matematik-10-sayi-acik.js": "10",
     "matematik-10-olasilik-acik.js": "10",
+    "matematik-9-fonksiyon-acik.js": "9",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
