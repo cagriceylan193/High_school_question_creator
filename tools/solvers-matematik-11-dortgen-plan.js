@@ -10,7 +10,7 @@ const kes = (A, B) => B.reduce((P, a, i) => { const b = B[(i + 1) % B.length], y
 const dik = (x, y, X, Y) => [[x, y], [X, y], [X, Y], [x, Y]];
 S["mat-11-dortgen-plan-kolay"] = (s) => {
   if (s.kurgu === 1) return yuv(alan([[0, 0], [s.L, 0], [s.L, s.w], [s.w, s.w]]));
-  if (s.kurgu === 2) { const t = s.t, a = 3 * t; return yuv(alan([[t, 0], [a - t, 0], [a, t], [a, a - t], [a - t, a], [t, a], [0, a - t], [0, t]])); }
+  if (s.kurgu === 2) return yuv(alan([[0, 0], [s.a, 0], [s.a, s.b], [s.b, s.a], [0, s.a]]));
   if (s.kurgu === 3) { const A = [0, 0], B = [s.c + s.e, 0], C = [2 + s.c, s.h], D = [2, s.h], E = [C[0] - (D[0] - A[0]), 0]; return yuv(alan([A, B, C, D]) - alan([A, E, C, D])); }
   if (s.kurgu === 4) return yuv(s.a * uz([0, 0], [s.b / 10, s.h / 10]), 4);
   { let n = 0; while ((n + 1) * s.b + s.k <= s.L) n++; return n; }
