@@ -4,15 +4,17 @@
   "use strict";
   const t = UI.t, el = UI.el;
   const $ = (id) => document.getElementById(id);
-  const LIMIT = 300;
+  const PAGE = 300; // "Daha fazla göster" bu kadar artırır
   const TIMEOUT = 15000;
   const STATUS = [["yeni", "rqNew"], ["arandi", "rqCalled"], ["eslesti", "rqMatched"], ["kapandi", "rqClosed"]];
   const MODES = { online: "tfOnline", yuzyuze: "tfInPerson", farketmez: "tfEither" };
   const keep = ((QB_CONFIG.teacherFinder || {}).keepMonths) || 6;
+  // Silme uyarısı süre dolmadan bir ay önce çıkar (gizlilik metni: en geç keep ay içinde silinir)
+  const warn = Math.max(1, keep - 1);
 
   let uid = null, email = "";
   let phase = "loading"; // loading | signedOut | denied | error | list
-  let items = [], old = [], filter = "all", gen = 0, loginErr = null, listErr = "";
+  let items = [], old = [], filter = "all", gen = 0, limit = PAGE, loginErr = null, listErr = "";
 
   const db = () => firebase.firestore();
   const col = () => db().collection("teacherRequests");
@@ -30,13 +32,13 @@
 
   function cutoff() {
     const d = new Date();
-    d.setMonth(d.getMonth() - keep);
+    d.setMonth(d.getMonth() - warn);
     return d;
   }
 
   function wipe() {
     gen++;
-    items = []; old = []; filter = "all"; listErr = "";
+    items = []; old = []; filter = "all"; limit = PAGE; listErr = "";
     $("reqView").textContent = "";
     document.querySelectorAll("dialog.qb-dialog").forEach((d) => d.remove());
   }
@@ -47,9 +49,9 @@
     render();
     try {
       const [snap, oldSnap] = await Promise.all([
-        col().orderBy("created", "desc").limit(LIMIT).get({ source: "server" }),
-        // Son 300'ün dışında kalan eski kayıtlar da bulunsun diye ayrı sorgu
-        col().where("created", "<", cutoff()).orderBy("created", "asc").limit(LIMIT).get({ source: "server" }),
+        col().orderBy("created", "desc").limit(limit).get({ source: "server" }),
+        // Gösterilenlerin dışında kalan eski kayıtlar da bulunsun diye ayrı sorgu
+        col().where("created", "<", cutoff()).orderBy("created", "asc").limit(PAGE).get({ source: "server" }),
       ]);
       if (mine !== gen) return; // eski hesaptan ya da eski yenilemeden gelen cevap
       const drafts = new Map(items.filter((x) => x.draft !== undefined).map((x) => [x.id, x.draft]));
@@ -143,7 +145,7 @@
 
   async function removeOld() {
     const mine = gen, ids = old.slice();
-    const ok = await UI.confirm({ text: t("rqOldAsk", { n: ids.length, m: keep }), ok: t("rqOldDelete"), cancel: t("rqCancel") });
+    const ok = await UI.confirm({ text: t("rqOldAsk", { n: ids.length, m: warn }), ok: t("rqOldDelete"), cancel: t("rqCancel") });
     if (!ok || mine !== gen) return;
     try {
       const batch = db().batch();
@@ -238,7 +240,7 @@
     if (listErr) view.append(el("p", { class: "error", role: "alert" }, t(listErr)));
     if (old.length) {
       view.append(el("div", { class: "notice" },
-        el("p", {}, t("rqOld", { n: old.length, m: keep })),
+        el("p", {}, t("rqOld", { n: old.length, m: warn, k: keep })),
         el("div", { class: "actions" }, button("rqOldBtn", t("rqOldDelete"), removeOld, "danger"))));
     }
     const bar = el("div", { class: "actions req-filters", role: "group", "aria-label": t("rqFilter") });
@@ -249,10 +251,13 @@
       bar.append(b);
     }
     view.append(bar);
-    if (items.length >= LIMIT) view.append(el("p", { class: "small muted" }, t("rqCapped", { n: LIMIT })));
     const shown = items.filter((x) => filter === "all" || x.status === filter);
     if (!shown.length) view.append(el("p", { class: "muted" }, t("rqEmpty")));
     else view.append(el("ul", { class: "req-list" }, ...shown.map(card)));
+    if (items.length >= limit) {
+      view.append(el("p", { class: "small muted" }, t("rqCapped", { n: limit })),
+        el("div", { class: "actions" }, button("rqMore", t("rqMore"), () => { limit += PAGE; load(); })));
+    }
     // Yeniden çizimden sonra odak ve kaydırma yerinde kalsın
     if (active && !focus(active)) focus("f-" + filter);
     else if (sel) $(active).setSelectionRange(sel[0], sel[1]);

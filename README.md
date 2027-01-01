@@ -111,9 +111,9 @@ Form kapalı gelir. Açmak için sırayla:
 3. Yönetici hesabı: e-posta hesabınızla `istekler.html` sayfasına girin (hesabınız yoksa **Authentication → Kullanıcı ekle**). Sayfa “yetkisi yok” deyip hesap kodunuzu gösterir. **Firestore Database → Veri**: `admins` adlı koleksiyonda belge kimliği bu kod olan bir belge oluşturun (alan gerekmez). Bu kodu ve e-postanızı depoya yazmayın.
 4. `config.js` → `teacherFinder.live: true`.
 
-Formu kapatırken `live: false` yeterli değildir; gönderimi sunucuda da durdurmak için kurallardaki `teacherRequests` → `allow create` satırını `if false` yapıp yayınlayın.
+Formu kapatırken `live: false` yeterli değildir; gönderimi sunucuda da durdurmak için kurallardaki `teacherRequests` → `allow create` satırını `if false` yapıp yayınlayın. Kayıtlı istekler silinene dek `showNotice: true` bırakın; gizlilik metnindeki bölüm görünür kalır.
 
-`teacherFinder.keepMonths`: gizlilik metnindeki saklama süresi. Süresi dolan istekler kendiliğinden silinmez; istek listesi uyarır, **Eskileri sil** düğmesiyle silinir. Gizlilik metninin bu bölümü değişirse `ogretmen-bul.js` içindeki `NOTICE` tarihini de güncelleyin (her isteğe kaydedilir).
+`teacherFinder.keepMonths`: gizlilik metnindeki saklama süresi. Süresi dolan istekler kendiliğinden silinmez; istek listesi süre dolmadan bir ay önce uyarır, **Eskileri sil** düğmesiyle silinir. Gizlilik metninin bu bölümü değişirse `ogretmen-bul.js` içindeki `NOTICE` tarihini de güncelleyin (her isteğe kaydedilir).
 
 Kuralları denemek (gerçek projeye dokunmaz):
 

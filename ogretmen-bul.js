@@ -36,7 +36,7 @@
 
   // Dönüş: "+905xxxxxxxxx" biçimi ya da "" (geçersiz)
   function normalizePhone(raw) {
-    const s = String(raw).trim();
+    const s = String(raw).replace(/\(0\)/g, "").trim(); // "+49 (0)151…" → alan kodu sıfırı atılır
     const d = s.replace(/[^0-9]/g, "");
     let out = "";
     if (s.startsWith("+")) out = "+" + d;
