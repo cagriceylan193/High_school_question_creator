@@ -91,11 +91,11 @@
   // ---------- 2) orta ----------
   kalip("mat-11-log-zincir-orta", "mat-logaritma", 11, 2, [
     // 1: iç içe tanım kümesi
-    K({ a: v(2, 3, 5, 10), b: ar(2, 7), c: ar(2, 5) }, "pow(b, c) - 1", ["c - 1", "b * c - 1", "pow(c, b) - 1", "pow(b, c - 1) - 1"], ["pow(b, c) <= 5000"],
+    K({ a: v(2, 3, 5, 10), b: ar(2, 11), c: ar(2, 5) }, "pow(b, c) - 1", ["c - 1", "b * c - 1", "pow(c, b) - 1", "pow(b, c - 1) - 1"], ["pow(b, c) <= 5000"],
       ["f(x) = log<sub>{a}</sub>({c} − log<sub>{b}</sub> x) fonksiyonunun en geniş tanım kümesinde kaç tam sayı vardır?", "How many integers are in the largest domain of f(x) = log<sub>{a}</sub>({c} − log<sub>{b}</sub> x)?", "Wie viele ganze Zahlen liegen in der größtmöglichen Definitionsmenge von f(x) = log<sub>{a}</sub>({c} − log<sub>{b}</sub> x)?"],
       [["İçteki logaritma için x > 0 gerekir.", "The inner logarithm needs x > 0.", "Für den inneren Logarithmus gilt x > 0."], ["Dıştaki için {c} − log<sub>{b}</sub> x > 0, yani x < {b}<sup>{c}</sup> = {=pow(b,c)}", "The outer one needs {c} − log<sub>{b}</sub> x > 0, so x < {b}<sup>{c}</sup> = {=pow(b,c)}", "Für den äußeren gilt {c} − log<sub>{b}</sub> x > 0, also x < {b}<sup>{c}</sup> = {=pow(b,c)}"], ["0 < x < {=pow(b,c)} aralığında {y} tam sayı vardır.", "The interval 0 < x < {=pow(b,c)} contains {y} integers.", "Das Intervall 0 < x < {=pow(b,c)} enthält {y} ganze Zahlen."]]),
     // 2: negatif çıkan tam sayılar
-    K({ a: v(2, 3, 5, 10), b: ar(2, 9), c: ar(1, 3) }, "pow(b, c + 1) - pow(b, c) - 1", ["pow(b, c) - 1", "pow(b, c + 1) - 1", "b - 2", "pow(b, c + 1)"], ["pow(b, c + 1) <= 1000", "y > 2"],
+    K({ a: v(2, 3, 5, 10), b: ar(2, 12), c: ar(1, 3) }, "pow(b, c + 1) - pow(b, c) - 1", ["pow(b, c) - 1", "pow(b, c + 1) - 1", "b - 2", "pow(b, c + 1)"], ["pow(b, c + 1) <= 15000", "y > 2"],
       ["f(x) = log<sub>{a}</sub>(log<sub>{b}</sub> x − {c}) olduğuna göre f(x) < 0 eşitsizliğini sağlayan kaç tam sayı vardır?", "Given f(x) = log<sub>{a}</sub>(log<sub>{b}</sub> x − {c}), how many integers satisfy f(x) < 0?", "Gegeben ist f(x) = log<sub>{a}</sub>(log<sub>{b}</sub> x − {c}). Wie viele ganze Zahlen erfüllen f(x) < 0?"],
       [["f(x) < 0 için içteki ifade 0 ile 1 arasında olmalıdır: 0 < log<sub>{b}</sub> x − {c} < 1", "f(x) < 0 needs the inner expression between 0 and 1: 0 < log<sub>{b}</sub> x − {c} < 1", "f(x) < 0 verlangt, dass der innere Ausdruck zwischen 0 und 1 liegt: 0 < log<sub>{b}</sub> x − {c} < 1"], ["{c} < log<sub>{b}</sub> x < {=c+1} ⇒ {=pow(b,c)} < x < {=pow(b,c+1)}", "{c} < log<sub>{b}</sub> x < {=c+1} ⇒ {=pow(b,c)} < x < {=pow(b,c+1)}", "{c} < log<sub>{b}</sub> x < {=c+1} ⇒ {=pow(b,c)} < x < {=pow(b,c+1)}"], "{=pow(b,c+1)} − {=pow(b,c)} − 1 = {y}"]),
     // 3: bileşik tabana geçiş
