@@ -759,6 +759,7 @@
     "matematik-12-veri-konum.js": "12 ayt",
     "matematik-12-veri-birlesik.js": "12 ayt",
     "matematik-12-veri-bolge.js": "12 ayt",
+    "matematik-12-polinom-katlilik.js": "12 ayt",
     "matematik-11-cokgen-olcek.js": "11 ayt",
     "matematik-11-trig-parca.js": "11 ayt",
   };

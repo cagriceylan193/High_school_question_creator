@@ -1390,4 +1390,8 @@ QB.curriculum({
   "mat-12-veri-bolge-orta": 12,
   "mat-12-veri-bolge-zor": 12,
   "yazili-mat-12-veri-bolge": 12,
+  "mat-12-polinom-katlilik-kolay": 12,
+  "mat-12-polinom-katlilik-orta": 12,
+  "mat-12-polinom-katlilik-zor": 12,
+  "yazili-mat-12-polinom-katlilik": 12,
 });
