@@ -1006,4 +1006,5 @@ QB.curriculum({
   "mat-10-sayma-olasilik-zor": 10,
   "yazili-mat-10-mutlak-karar": 10,
   "yazili-mat-10-problem-plan": 10,
+  "yazili-mat-9-sayi-model": 9,
 });

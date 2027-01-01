@@ -683,5 +683,6 @@
     "matematik-10-olasilik-zor-dort.js": "10 tyt",
     "matematik-10-mutlak-acik.js": "10",
     "matematik-10-problem-acik.js": "10",
+    "matematik-9-sayi-acik.js": "9",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
