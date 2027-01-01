@@ -777,6 +777,7 @@
     "matematik-10-fonksiyon-grafik-kolay.js": "10 tyt",
     "matematik-10-cebir-carpan.js": "10 tyt",
     "matematik-10-trig-zor.js": "10 tyt",
+    "matematik-10-sayilar-kolay.js": "10 tyt",
     "matematik-11-cokgen-olcek.js": "11 ayt",
     "matematik-11-trig-parca.js": "11 ayt",
   };
