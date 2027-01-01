@@ -770,6 +770,7 @@
     "matematik-12-cember-olcum.js",
     "matematik-12-cember-plan.js",
     "matematik-10-ucgen-kolay.js",
+    "matematik-10-ucgen-merkez.js",
     "matematik-11-cokgen-olcek.js",
     "matematik-11-trig-parca.js",
   ];
