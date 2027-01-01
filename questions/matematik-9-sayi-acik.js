@@ -1,5 +1,5 @@
 // MATEMATİK · 9. sınıf, sayılar (açık uçlu, #306): karekökle bahçe ölçüsü, düşme süresinde kök, fotoğraf büyütmede
-// kesirli kuvvetler, bilimsel gösterimle karşılaştırma ve kesirlerle harçlık planı. Her kurgunun kendi bağlamı ve şekli vardır.
+// kesirli kuvvetler, bilimsel gösterimle karşılaştırma ve kare farkı özdeşliğiyle oturma düzeni. Her kurgunun kendi bağlamı ve şekli vardır.
 // Tüm metinler bu proje için özgün yazılmıştır; tools/solvers-matematik-9-sayi-acik.js sayarak ve adım adım hesaplayarak bağımsız çözer.
 (function () {
   "use strict";
@@ -185,34 +185,32 @@
           [["Görüşün yanlış olduğunu söyler.", "States that the claim is false.", "Sagt, dass die Aussage falsch ist."], ["Negatif üssü 1 / 10<sup>n</sup> olarak yorumlar.", "Interprets the negative exponent as 1 / 10<sup>n</sup>.", "Deutet den negativen Exponenten als 1 / 10<sup>n</sup>."]]),
       ],
     },
-    // --- 5) kesirlerle harçlık planı ---
+    // --- 5) kare farkı özdeşliğiyle oturma düzeni ---
     {
-      vars: { a: { values: [3, 4, 5] }, b: { values: [3, 4, 5] }, i: { min: 1, max: 4 }, c: "pick(i, 1, 2, 1, 3)", d: "pick(i, 2, 5, 3, 5)", H: { values: [600, 900, 1200, 1500, 1800, 2400, 3000, 3600] },
-        kit: "H / a", k1: "H - H / a", ul: "k1 / b", k2: "k1 - k1 / b", ye: "k2 * c / d", bir: "k2 - k2 * c / d" },
-      where: ["kit == round(kit)", "ul == round(ul)", "ye == round(ye)"],
-      text: gir("Bir öğrenci aylık {H} TL harçlığını şöyle planlıyor: harçlığın 1/{a} kadarı kitaplara, kalan paranın 1/{b} kadarı ulaşıma, ondan sonra kalan paranın {c}/{d} kadarı yemeğe ayrılacak; geriye kalan para biriktirilecek.",
-        "A student plans a monthly allowance of {H} TL: 1/{a} of it for books, 1/{b} of the rest for transport, then {c}/{d} of what remains for food; the money left is saved.",
-        "Jemand plant ein monatliches Taschengeld von {H} TL: 1/{a} für Bücher, 1/{b} des Rests für Fahrten, danach {c}/{d} des verbleibenden Geldes für Essen; der Rest wird gespart."),
+      vars: { m: { values: [30, 40, 50, 60] }, k: { min: 2, max: 9 }, j: { min: 2, max: 9 }, N: "(m - k) * (m + k)" },
+      where: ["j != k"],
+      text: gir("Bir spor salonunda kare biçimli {m} × {m} koltuk düzeni planlanıyordu. Sahne ve çıkışlar için düzen değiştirildi: sıra sayısı {k} azaltıldı, her sıradaki koltuk sayısı {k} artırıldı.",
+        "A sports hall was planned with a square {m} × {m} seating layout. For the stage and exits the layout was changed: the number of rows went down by {k} and the seats in each row went up by {k}.",
+        "Eine Halle sollte quadratisch mit {m} × {m} Sitzen bestuhlt werden. Wegen Bühne und Ausgängen wurde geändert: {k} Reihen weniger, dafür {k} Sitze mehr pro Reihe."),
       figure: (v, f) => {
-        const s = f.svg(320, 136), x0 = 14, W = 292, parca = [[v.kit, L(f, "kitap", "books", "Bücher"), "liq"], [v.ul, L(f, "ulaşım", "transport", "Fahrten"), "liq2"], [v.ye, L(f, "yemek", "food", "Essen"), "obj"], [v.bir, L(f, "birikim", "savings", "Sparen"), "liq"]];
-        let x = x0;
-        parca.forEach(([m, ad, cls], i) => { const w = (W * m) / v.H; s.add(f.rect(x, 40, w, 34, cls), f.rect(x, 40, w, 34, "ln"), f.text(x + w / 2, i % 2 ? 90 : 30, ad, { size: 11, cls: "b", halo: true })); x += w; });
-        s.add(f.dimH(x0, x0 + W, 124, f.n(v.H) + " TL"));
+        const s = f.svg(320, 170), u = 120 / v.m, x0 = 30, y0 = 20, a = v.m * u, d = v.k * u;
+        s.add(f.rect(x0, y0, a, a, "liq2"), f.rect(x0, y0, a + d, a - d, "liq"), f.rect(x0, y0, a + d, a - d, "ln"), f.rect(x0, y0, a, a, "dash"),
+          f.dimH(x0, x0 + a + d, y0 + a + 20, f.n(v.m) + " + " + f.n(v.k)), f.text(x0 + a + d + 8, y0 + (a - d) / 2 + 4, f.n(v.m) + " − " + f.n(v.k), { size: 11, a: "start" }));
         return s;
       },
       parts: [
-        say(2, "ul", ["Ulaşıma kaç TL ayrılır?", "How many TL go to transport?", "Wie viele TL sind für Fahrten?"],
-          ["Kitap: {H} / {a} = {kit}; kalan {k1}. Ulaşım: {k1} / {b} = {ul}.", "Books: {H} / {a} = {kit}; left {k1}. Transport: {k1} / {b} = {ul}.", "Bücher: {H} / {a} = {kit}; Rest {k1}. Fahrten: {k1} / {b} = {ul}."]),
-        say(2, "ye", ["Yemeğe kaç TL ayrılır?", "How many TL go to food?", "Wie viele TL sind für Essen?"],
-          ["Kalan {k1} − {ul} = {k2}; yemek {k2} · {c}/{d} = {ye}.", "Left {k1} − {ul} = {k2}; food {k2} · {c}/{d} = {ye}.", "Rest {k1} − {ul} = {k2}; Essen {k2} · {c}/{d} = {ye}."]),
-        say(2, "bir", ["Ayda kaç TL biriktirilir?", "How many TL are saved per month?", "Wie viele TL werden monatlich gespart?"],
-          ["{k2} − {ye} = {bir}.", "{k2} − {ye} = {bir}.", "{k2} − {ye} = {bir}."]),
-        say(2, "bir / H", ["Biriken para harçlığın kaçta kaçıdır? Sadeleştirilmiş kesir olarak yazınız.", "What fraction of the allowance is saved? Give it in lowest terms.", "Welcher Bruchteil des Taschengeldes wird gespart? Gekürzt angeben."],
-          ["{=(a-1)}/{a} · {=(b-1)}/{b} · {=(d-c)}/{d} = {=bir/H:k}.", "{=(a-1)}/{a} · {=(b-1)}/{b} · {=(d-c)}/{d} = {=bir/H:k}.", "{=(a-1)}/{a} · {=(b-1)}/{b} · {=(d-c)}/{d} = {=bir/H:k}."],
-          { kesir: true, partial: [{ points: 1, text: L3("Kalan kesirleri çarparak kurar ama sadeleştirmez ya da bir adımı atlar.", "Multiplies the remaining fractions but does not simplify or skips a step.", "Multipliziert die Restbrüche, kürzt aber nicht oder lässt einen Schritt aus.") }] }),
-        yazi(["Bir öğrenci harcanan kısmı 1/{a} + 1/{b} + {c}/{d} toplamıyla bulmaya çalışıyor. Bu yöntemin neden yanlış olduğunu açıklayınız.", "A student tries to find the spent part as 1/{a} + 1/{b} + {c}/{d}. Explain why this method is wrong.", "Jemand will den ausgegebenen Anteil als 1/{a} + 1/{b} + {c}/{d} berechnen. Erkläre, warum das falsch ist."],
-          ["Kesirler aynı bütünün parçaları değildir. 1/{a} tüm harçlığın, 1/{b} kitaptan sonra kalanın, {c}/{d} ise ulaşımdan sonra kalanın parçasıdır. Farklı bütünlerin kesirleri doğrudan toplanamaz; her adımda kalan miktar hesaplanmalıdır. Doğru hesapla harcanan kısım 1 − {=bir/H:k} olur.", "The fractions are not parts of the same whole. 1/{a} is of the whole allowance, 1/{b} of what was left after books and {c}/{d} of what was left after transport. Fractions of different wholes cannot be added directly; the remainder must be found at each step. Correctly, the spent part is 1 − {=bir/H:k}.", "Die Brüche beziehen sich nicht auf dasselbe Ganze: 1/{a} auf das ganze Geld, 1/{b} auf den Rest nach den Büchern, {c}/{d} auf den Rest nach den Fahrten. Brüche verschiedener Ganzer darf man nicht einfach addieren; man muss jeden Rest berechnen. Richtig ist der ausgegebene Anteil 1 − {=bir/H:k}."],
-          [["Kesirlerin farklı bütünlere ait olduğunu belirtir.", "States that the fractions refer to different wholes.", "Nennt die verschiedenen Ganzen."], ["Doğru yöntemi (kalanı adım adım bulmayı) açıklar.", "Explains the correct method (finding the rest step by step).", "Erklärt das richtige Vorgehen (Rest schrittweise)."]]),
+        say(2, "N", ["Yeni düzende kaç koltuk vardır?", "How many seats are in the new layout?", "Wie viele Sitze hat die neue Anordnung?"],
+          ["({m} − {k})({m} + {k}) = {m}² − {k}² = {=m*m} − {=k*k} = {N}.", "({m} − {k})({m} + {k}) = {m}² − {k}² = {=m*m} − {=k*k} = {N}.", "({m} − {k})({m} + {k}) = {m}² − {k}² = {=m*m} − {=k*k} = {N}."]),
+        say(2, "k * k", ["Kare düzene göre kaç koltuk eksiktir?", "How many seats fewer than the square layout is that?", "Wie viele Sitze weniger als quadratisch sind das?"],
+          ["{=m*m} − {N} = {=k*k}, yani {k}².", "{=m*m} − {N} = {=k*k}, that is {k}².", "{=m*m} − {N} = {=k*k}, also {k}²."],
+          { partial: [{ points: 1, text: L3("Farkı bulur ama k² olduğunu göstermez.", "Finds the difference but does not show it is k².", "Findet die Differenz, zeigt aber nicht k².") }] }),
+        say(2, "(m - j) * (m + j)", ["Sıra sayısı {j} azaltılıp her sıraya {j} koltuk eklenseydi kaç koltuk olurdu?", "If the rows went down by {j} and each row got {j} more seats, how many seats would there be?", "Bei {j} Reihen weniger und {j} Sitzen mehr pro Reihe: wie viele Sitze?"],
+          ["{m}² − {j}² = {=m*m} − {=j*j} = {=m*m-j*j}.", "{m}² − {j}² = {=m*m} − {=j*j} = {=m*m-j*j}.", "{m}² − {j}² = {=m*m} − {=j*j} = {=m*m-j*j}."]),
+        say(2, "(m - 1) * (m + 1) + 1", ["Salon görevlisi 49 · 51 çarpımını zihinden 2500 − 1 olarak hesaplıyor. Aynı yolla ({m} − 1)({m} + 1) + 1 kaçtır?", "An attendant works out 49 · 51 mentally as 2500 − 1. In the same way, what is ({m} − 1)({m} + 1) + 1?", "Jemand rechnet 49 · 51 im Kopf als 2500 − 1. Was ergibt ebenso ({m} − 1)({m} + 1) + 1?"],
+          ["({m} − 1)({m} + 1) = {m}² − 1, bu yüzden sonuç {m}² = {=m*m}.", "({m} − 1)({m} + 1) = {m}² − 1, so the result is {m}² = {=m*m}.", "({m} − 1)({m} + 1) = {m}² − 1, also ist das Ergebnis {m}² = {=m*m}."]),
+        yazi(["Sıra sayısı kaç azaltılıp sıradaki koltuk sayısı aynı kadar artırılırsa artırılsın, koltuk sayısının hiçbir zaman {=m*m} sayısını geçemeyeceğini özdeşlikle açıklayınız. Şekildeki alanlarla da ilişkilendiriniz.", "Use an identity to explain why, however many rows are removed and seats per row added by the same number, the total can never exceed {=m*m}. Relate it to the areas in the figure.", "Erkläre mit einer Identität, warum die Sitzzahl nie über {=m*m} steigt, egal um wie viel man Reihen abzieht und Sitze pro Reihe hinzufügt. Verbinde es mit den Flächen."],
+          ["({m} − x)({m} + x) = {m}² − x² özdeşliğine göre koltuk sayısı her zaman {m}²'den x² kadar azdır ve x² hiçbir zaman negatif olmaz. Şekilde üstte kaldırılan {m} × x şerit, sağa eklenen ({m} − x) × x şeritten x × x kadar büyüktür; bu kare kaybı gösterir. En çok koltuk x = 0 iken, yani kare düzende olur.", "By the identity ({m} − x)({m} + x) = {m}² − x², the seat count is always x² less than {m}², and x² is never negative. In the figure the removed {m} × x strip is x × x larger than the ({m} − x) × x strip added on the side; that square is the loss. The maximum is at x = 0, the square layout.", "Nach ({m} − x)({m} + x) = {m}² − x² ist die Sitzzahl immer um x² kleiner als {m}², und x² ist nie negativ. Im Bild ist der entfernte {m} × x Streifen um ein x × x Quadrat größer als der angefügte ({m} − x) × x Streifen. Das Maximum liegt bei x = 0, der quadratischen Anordnung."],
+          [["Kare farkı özdeşliğini kullanır.", "Uses the difference of squares.", "Nutzt die dritte binomische Formel."], ["x²'nin negatif olmadığını ve alan farkını açıklar.", "Explains x² ≥ 0 and the area difference.", "Erklärt x² ≥ 0 und die Flächendifferenz."]]),
       ],
     },
   ];

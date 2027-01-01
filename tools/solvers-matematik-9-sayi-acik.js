@@ -1,5 +1,5 @@
 // Matematik · 9. sınıf sayılar (açık uçlu) için bağımsız çözücüler: kareleri tarayarak, adım adım büyüterek
-// ve kalan parayı sırayla hesaplayarak bulur. Kesirli cevaplar ondalık değer olarak döner.
+// ve koltukları tek tek sayarak bulur. Kesirli cevaplar ondalık değer olarak döner.
 const S = {};
 const coz = (s) => {
   const k = s.kurgu || 1;
@@ -27,8 +27,9 @@ const coz = (s) => {
     const sac = s.a * 1e-5, vir = s.b * 1e-8, kag = s.c * 1e-5;
     return [() => Math.round(sac / vir), () => Math.round(1e-3 / vir), () => Math.round(kag / sac), () => Math.round((s.N * kag) / 1e-3 * 1e6) / 1e6];
   }
-  let kalan = s.H; kalan -= s.H / s.a; const ul = kalan / s.b; kalan -= ul; const ye = (kalan * s.c) / s.d; kalan -= ye;
-  return [() => ul, () => ye, () => kalan, () => kalan / s.H];
+  const koltuk = (sira, sutun) => { let n = 0; for (let r = 0; r < sira; r++) for (let c = 0; c < sutun; c++) n++; return n; };
+  const yeni = koltuk(s.m - s.k, s.m + s.k);
+  return [() => yeni, () => koltuk(s.m, s.m) - yeni, () => koltuk(s.m - s.j, s.m + s.j), () => koltuk(s.m - 1, s.m + 1) + 1];
 };
 S["yazili-mat-9-sayi-model"] = { parts: Object.fromEntries([0, 1, 2, 3].map((i) => [i, (s) => coz(s)[i]()])) };
 module.exports = S;
