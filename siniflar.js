@@ -703,5 +703,7 @@
     "matematik-11-fonksiyon-tablo.js": "11 ayt",
     "matematik-11-ustel-tablo.js": "11 ayt",
     "matematik-11-trig-karsilastirma.js": "11 ayt",
+    "matematik-11-veri-bulmaca.js": "11 ayt",
+    "matematik-11-cokgen-bulmaca.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

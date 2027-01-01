@@ -1158,4 +1158,12 @@ QB.curriculum({
   "mat-11-trig-karsilastirma-orta": 11,
   "mat-11-trig-karsilastirma-zor": 11,
   "yazili-mat-11-trig-karsilastirma": 11,
+  "mat-11-veri-bulmaca-kolay": 11,
+  "mat-11-veri-bulmaca-orta": 11,
+  "mat-11-veri-bulmaca-zor": 11,
+  "yazili-mat-11-veri-bulmaca": 11,
+  "mat-11-cokgen-bulmaca-kolay": 11,
+  "mat-11-cokgen-bulmaca-orta": 11,
+  "mat-11-cokgen-bulmaca-zor": 11,
+  "yazili-mat-11-cokgen-bulmaca": 11,
 });
