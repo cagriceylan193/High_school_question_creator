@@ -1,4 +1,4 @@
-// Matematik · questions/matematik-11-dortgen-alan.js için bağımsız çözümler: dörtgenler koordinatla kurulur,
+// Matematik · questions/matematik-11-dortgen-alanlar.js için bağımsız çözümler: dörtgenler koordinatla kurulur,
 // alanlar köşe koordinatlarından ölçülür, bilinmeyenler tarama ya da ikiye bölme ile bulunur.
 "use strict";
 const S = {};
@@ -11,7 +11,7 @@ const kok = (f, a, b) => { const s = Math.sign(f(a)); for (let i = 0; i < 80; i+
 // dışbükey çokgeni x*cos + y*sin <= c yarım düzlemiyle kırp
 const kirp = (l, n, c) => { const r = []; l.forEach((p, i) => { const q = l[(i + 1) % l.length], u = p[0] * n[0] + p[1] * n[1] - c, v = q[0] * n[0] + q[1] * n[1] - c; if (u <= 0) r.push(p); if (u * v < 0) r.push(ara(p, q, u / (u - v))); }); return r; };
 
-S["mat-11-dortgen-alan-kolay"] = (s) => {
+S["mat-11-dortgen-alanlar-kolay"] = (s) => {
   if (s.kurgu === 1) { // O'da köşesi olan dik açılı bölgeyle kareyi kırp
     const h = s.a / 2, t = 0.3, kare = [[-h, -h], [h, -h], [h, h], [-h, h]];
     return yuv(alan(kirp(kirp(kare, [-Math.cos(t), -Math.sin(t)], 0), [Math.sin(t), -Math.cos(t)], 0)), 4);
@@ -29,7 +29,7 @@ S["mat-11-dortgen-alan-kolay"] = (s) => {
   const h = 10, hedef = alan([[0, 0], [s.p, 0], [s.p + 3, h], [3, h]]);
   return yuv(kok((x) => alan([[0, 0], [s.q, 0], [2 + x, h], [2, h]]) - hedef, 0, 500), 4);
 };
-S["mat-11-dortgen-alan-orta"] = (s) => {
+S["mat-11-dortgen-alanlar-orta"] = (s) => {
   if (s.kurgu === 1) { // eşit alanlı E, F'yi ara, CEF'i birim paralelkenarda ölç
     const A = [0, 0], B = [6, 0], C = [8, 5], D = [2, 5], T = alan([A, B, C, D]);
     const E = ara(B, C, kok((t) => alan([A, B, ara(B, C, t)]) - T / 3, 0, 1)), F = ara(D, C, kok((t) => alan([A, ara(D, C, t), D]) - T / 3, 0, 1));
@@ -49,7 +49,7 @@ S["mat-11-dortgen-alan-orta"] = (s) => {
   const oran = (alan([E, B, C, D]) - alan([A, E, D])) / alan([A, B, C, D]);
   return yuv(s.F / oran, 3);
 };
-S["mat-11-dortgen-alan-zor"] = (s) => {
+S["mat-11-dortgen-alanlar-zor"] = (s) => {
   if (s.kurgu === 1) { let en = Infinity; const ust = Math.min(s.a, s.b); for (let i = 0; i <= ust * 100; i++) { const x = i / 100; en = Math.min(en, alan([[x, 0], [s.a, x], [s.a - x, s.b], [0, s.b - x]])); } return yuv(en, 3); }
   if (s.kurgu === 2) { let en = 0; for (let i = 0; i <= s.W * 100; i++) { const x = i / 100, y = x <= s.W - s.p ? s.H : s.H - (x - (s.W - s.p)); en = Math.max(en, x * y); } return yuv(en, 3); }
   if (s.kurgu === 3) { // E'nin yerini alan oranından ara, sonra ölçekle
@@ -71,5 +71,5 @@ const YAZILI = [
     const C = [x, Math.sqrt(l * l - (c - x) * (c - x))], D = [c - x, C[1]]; return [uz([0, 0], C), C[1], alan([[0, 0], [c, 0], C, D])]; },
   (s) => { const AC = Math.hypot(s.a, s.b), C = [AC, 0], Bx = (s.a * s.a) / AC, B = [Bx, -(s.a * s.b) / AC], x = (s.g * s.g - s.e * s.e + AC * AC) / (2 * AC), D = [x, Math.sqrt(s.g * s.g - x * x)]; const u = [-C[0], 0], v = [D[0] - C[0], D[1]]; return [uz([0, 0], C), (Math.acos((u[0] * v[0] + u[1] * v[1]) / (uz([0, 0], C) * uz(C, D))) * 180) / Math.PI, alan([[0, 0], B, C, D])]; },
 ];
-S["yazili-mat-11-dortgen-alan"] = { parts: Object.fromEntries([0, 1, 2].map((j) => [j, (s) => yuv(YAZILI[s.kurgu - 1](s)[j], 3)])) };
+S["yazili-mat-11-dortgen-alanlar"] = { parts: Object.fromEntries([0, 1, 2].map((j) => [j, (s) => yuv(YAZILI[s.kurgu - 1](s)[j], 3)])) };
 module.exports = S;

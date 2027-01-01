@@ -645,7 +645,7 @@
     "matematik-11-log-ozellik.js",
     "matematik-11-veri-deney.js",
     "matematik-11-periyot-model.js",
-    "matematik-11-dortgen-alan.js",
+    "matematik-11-dortgen-alanlar.js",
     "matematik-11-fonksiyon-parcali.js",
   ];
   g.QB_LISTE = LISTE;
