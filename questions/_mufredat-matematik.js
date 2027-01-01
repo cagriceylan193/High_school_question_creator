@@ -1410,4 +1410,12 @@ QB.curriculum({
   "yazili-mat-12-dizi-plan": 12,
   "yazili-mat-12-dizi-sigma": 12,
   "yazili-mat-12-turev-model": 12,
+  "mat-12-kati-gorunum-kolay": 12,
+  "mat-12-kati-gorunum-zor": 12,
+  "yazili-mat-12-kati-gorunum": 12,
+  "mat-12-kati-olcek-kolay": 12,
+  "mat-12-kati-paket-kolay": 12,
+  "mat-12-kati-olcek-zor": 12,
+  "yazili-mat-12-kati-olcek": 12,
+  "yazili-mat-12-kati-paket": 12,
 });
