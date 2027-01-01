@@ -708,6 +708,7 @@
     "matematik-11-log-hareket.js",
     "matematik-11-trig-proje.js",
     "matematik-11-fonksiyon-hareket.js",
+    "matematik-11-dortgen-karar.js",
   ];
   g.QB_LISTE = LISTE;
   // Sınıfa göre yükleme (data-sinif) yoksa her şey yüklüdür: bu yardımcılar hemen çalışır.
