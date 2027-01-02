@@ -1482,4 +1482,8 @@ QB.curriculum({
   "mat-11-trig-zamanlama-orta": 11,
   "mat-11-trig-zamanlama-zor": 11,
   "yazili-mat-11-trig-zamanlama": 11,
+  "mat-11-dortgen-duzenek-kolay": 11,
+  "mat-11-dortgen-duzenek-orta": 11,
+  "mat-11-dortgen-duzenek-zor": 11,
+  "yazili-mat-11-dortgen-duzenek": 11,
 });

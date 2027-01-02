@@ -779,6 +779,7 @@
     "matematik-11-dortgen-surec.js",
     "matematik-11-trig-surec.js",
     "matematik-11-trig-zamanlama.js",
+    "matematik-11-dortgen-duzenek.js",
     "matematik-11-fonksiyon-surec.js",
     "matematik-11-ustel-duzenek.js",
     "matematik-11-cokgen-surec.js",
