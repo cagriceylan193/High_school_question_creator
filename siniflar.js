@@ -785,5 +785,7 @@
     "matematik-11-cokgen-surec.js": "11 ayt",
     "matematik-11-log-surec.js": "11 ayt",
     "matematik-11-veri-hareket.js": "11 ayt",
+    "matematik-11-fonksiyon-tahmin.js": "11 ayt",
+    "matematik-11-veri-geometri.js": "11 ayt",
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

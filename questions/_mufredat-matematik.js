@@ -1486,4 +1486,12 @@ QB.curriculum({
   "mat-11-dortgen-duzenek-orta": 11,
   "mat-11-dortgen-duzenek-zor": 11,
   "yazili-mat-11-dortgen-duzenek": 11,
+  "mat-11-fonksiyon-tahmin-kolay": 11,
+  "mat-11-fonksiyon-tahmin-orta": 11,
+  "mat-11-fonksiyon-tahmin-zor": 11,
+  "yazili-mat-11-fonksiyon-tahmin": 11,
+  "mat-11-veri-geometri-kolay": 11,
+  "mat-11-veri-geometri-orta": 11,
+  "mat-11-veri-geometri-zor": 11,
+  "yazili-mat-11-veri-geometri": 11,
 });
