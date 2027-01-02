@@ -1482,4 +1482,8 @@ QB.curriculum({
   "mat-11-fonksiyon-tahmin-orta": 11,
   "mat-11-fonksiyon-tahmin-zor": 11,
   "yazili-mat-11-fonksiyon-tahmin": 11,
+  "mat-11-veri-geometri-kolay": 11,
+  "mat-11-veri-geometri-orta": 11,
+  "mat-11-veri-geometri-zor": 11,
+  "yazili-mat-11-veri-geometri": 11,
 });
